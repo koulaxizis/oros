@@ -274,6 +274,51 @@
       }) };
     });
   }
+  // Πίνακας proposal 14 (BR-TODAY-69): the orders to send, read live
+  // from each WooCommerce shop in Connected services (GET /orders,
+  // status processing, read only, at most every 5 minutes unless asked).
+  // No customer's name, address, email or phone: number, date, items,
+  // total. Stock records the sale (stock down) and marks it completed,
+  // each on its own button there. Never under Sensitive work.
+  // → Promise<null | { strict: true } | { shops: [{ acct, name, err?, list: [order], more }] }>
+  var SHIP_MS = 5 * 60000, SHIP_MAX = 20, shipMemo = null;
+  function shipText(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]+/g, " ").trim().slice(0, n) : ""; }
+  function shipOrder(o) {
+    if (!o || typeof o !== "object" || !(typeof o.id === "number" && o.id > 0 && o.id < 1e12)) return null;
+    var n = 0;
+    (Array.isArray(o.line_items) ? o.line_items : []).slice(0, 100).forEach(function (l) {
+      if (l && typeof l.quantity === "number" && l.quantity > 0 && l.quantity <= 1e6) n += l.quantity;
+    });
+    var tot = Math.round(parseFloat(o.total) * 100);
+    return { id: o.id, no: shipText(String(o.number || o.id), 30), at: shipText(String(o.date_created || ""), 16).replace("T", " "),
+             n: n, total: isFinite(tot) ? tot : 0, cur: /^[A-Z]{3}$/.test(o.currency || "") ? o.currency : "EUR" };
+  }
+  function ship(fresh) {
+    if (strictOn()) return Promise.resolve({ strict: true });
+    var Lk = root.orosLinks, accts = [];
+    try { accts = Lk && typeof Lk.list === "function" ? (Lk.list("woo") || []).filter(function (a) { return a && a.id && a.d !== 1; }) : []; } catch (e) { accts = []; }
+    if (!accts.length) return Promise.resolve(null);
+    if (!fresh && shipMemo && Date.now() - shipMemo.at < SHIP_MS) return Promise.resolve(shipMemo.v);
+    var path = "/orders?status=processing&per_page=" + (SHIP_MAX + 1) + "&orderby=date&order=asc";
+    return Promise.all(accts.slice(0, 5).map(function (a) {
+      var one = { acct: String(a.id), name: shipText(a.name || String(a.site || "").replace(/^https?:\/\//, ""), 80), list: [], more: false };
+      return Lk.hasKeys(a.id).then(function (ok) {
+        if (!ok) { one.err = "keys"; return one; }
+        return Lk.call(a.id, [{ m: "GET", path: path }]).then(function (res) {
+          var x = res && res[0];
+          if (!x || Lk.statusCode(x)) { one.err = "read"; return one; }
+          var list = (Array.isArray(x.data) ? x.data : []).map(shipOrder).filter(Boolean);
+          one.more = list.length > SHIP_MAX;
+          one.list = list.slice(0, SHIP_MAX);
+          return one;
+        });
+      }).then(null, function () { one.err = "read"; return one; });
+    })).then(function (shops) {
+      var v = { shops: shops };
+      shipMemo = { at: Date.now(), v: v };
+      return v;
+    });
+  }
   // Πίνακας W9 (BR-TODAY-30): the inputs of the cash forecast, from the
   // Budget and Billing providers' cash(ctx, days) (read-only), when
   // they are switched on in the summary. Never under Sensitive work.
@@ -682,6 +727,7 @@
     timer: timer,
     board: board,
     aiUse: aiUse,
+    ship: ship,
     strict: function () { return strictOn(); },   // Πίνακας proposal 10: names hide under Sensitive work
     askText: A.askText
   };

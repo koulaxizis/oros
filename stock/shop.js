@@ -137,10 +137,18 @@
       body.appendChild(el("div", "dlg-actions").appendChild(button(t("connect"), "", toSettings)).parentNode);
       return;
     }
+    // Πίνακας proposal 14 (BR-TODAY-69): { tab: "orders", acct?, order? }
+    // opens on the open orders of that shop, read now, with that order
+    // marked; nothing is written before a button here.
+    var start = api.start && typeof api.start === "object" && api.start.tab === "orders" ? api.start : null;
+    if (start && typeof start.acct === "string" && start.acct !== cache.acct && accts.some(function (a) { return a.id === start.acct; })) cache.acct = "";
     if (!accts.some(function (a) { return a.id === cache.acct; })) {
-      cache = { acct: accts[0].id, products: null, plan: null, orders: null, ost: "open", filt: { pub: true, brand: 0 } };
+      var first = start && accts.some(function (a) { return a.id === start.acct; }) ? start.acct : accts[0].id;
+      cache = { acct: first, products: null, plan: null, orders: null, ost: "open", filt: { pub: true, brand: 0 } };
     }
-    var tab = "products";
+    var tab = start ? "orders" : "products";
+    var mark = start && typeof start.order === "number" && start.order > 0 ? start.order : 0, autoLoad = !!start, allAges = false;
+    if (start) { cache.ost = "open"; cache.orders = null; }
 
     function toSettings() {
       dlg.close();
@@ -371,12 +379,14 @@
         status.textContent = t("ordLoading");
         var after = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 19);
         var q = { status: ST[cache.ost], after: after, per_page: 50, orderby: "date", order: "desc" };
+        if (allAges) delete q.after;   // the Dashboard's open orders have no age limit
+
         call([{ m: "GET", path: "/orders" + L.query(q) }]).then(function (res) {
           cache.orders = (Array.isArray(res[0]) ? res[0] : []).map(W.normOrder).filter(Boolean);
           draw();
         }, function (e) { status.textContent = errText(e); status.classList.add("warn"); });
       }
-      sel.addEventListener("change", function () { cache.ost = sel.value; cache.orders = null; load(); });
+      sel.addEventListener("change", function () { allAges = false; cache.ost = sel.value; cache.orders = null; load(); });
       var r = el("div", "fld-row");
       r.appendChild(api.field(t("ord"), sel, "st-shop-ost"));
       var lb = el("div", "fld");
@@ -384,15 +394,18 @@
       r.appendChild(lb);
       pane.appendChild(r);
       pane.appendChild(status);
+      if (!cache.orders && autoLoad) { autoLoad = false; allAges = true; load(); return; }
       if (!cache.orders) return;
-      status.textContent = t("ordDays");
+      if (!allAges) status.textContent = t("ordDays");
       if (!cache.orders.length) { pane.appendChild(el("p", "hint", t("ordNone"))); return; }
       var list = el("ul", "vlist shop-list");
       cache.orders.forEach(function (o) { list.appendChild(orderRow(o)); });
       pane.appendChild(list);
+      var hl = mark ? list.querySelector(".shop-row.hl") : null;
+      if (hl) setTimeout(function () { try { hl.scrollIntoView({ block: "center" }); } catch (e) {} }, 0);
     }
     function orderRow(o) {
-      var li = el("li", "shop-row");
+      var li = el("li", "shop-row" + (mark && o.id === mark ? " hl" : ""));
       var who = o.bill.company || o.bill.name || o.bill.email || "—";
       li.appendChild(el("div", "shop-name", "#" + o.no + " · " + who));
       li.appendChild(el("div", "hint", [when(o.at), moneyIn(o.total, o.cur), t("st_" + o.st), o.pay].filter(Boolean).join(" · ")));

@@ -217,6 +217,11 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.ship": "Orders to send", "d.ship": "Your shop's orders waiting to be sent, read live: number, date, items and total, without names",
+      "sh.shop": "Shop", "sh.again": "Read again", "sh.wait": "Reading your shop…", "sh.strict": "Hidden during Sensitive work",
+      "sh.none": "Nothing waiting to be sent", "sh.keys": "{s}: no keys on this device. Enter them in Settings › Connected services.", "sh.err": "{s}: could not be read now",
+      "sh.n": "{n} to send", "sh.items": "{n} items", "sh.row": "Order {no}, {d}, {n} items, {a}", "sh.more": "and more: open Stock",
+      "sh.hint": "Record the sale (stock down) and Completed are in Stock's shop window, on each order.",
       "w.usage": "orOS use", "d.usage": "Which apps you use and for how long, today or the last 7 days, from Screen time on this device",
       "us.set": "Screen time", "us.off": "Screen time is off on this device. Turn it on in Settings › Screen time to see your use here.",
       "us.range": "Range", "us.today": "Today", "us.week": "7 days", "us.lt1": "under 1 min", "us.desk": "Desktop", "us.sens": "Sensitive work",
@@ -472,6 +477,11 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.ship": "Παραγγελίες για αποστολή", "d.ship": "Οι παραγγελίες του καταστήματός σου που περιμένουν αποστολή, ζωντανά: αριθμός, ημερομηνία, τεμάχια και σύνολο, χωρίς ονόματα",
+      "sh.shop": "Κατάστημα", "sh.again": "Νέα ανάγνωση", "sh.wait": "Διαβάζω το κατάστημά σου…", "sh.strict": "Κρυφό όσο είναι ενεργή η Ευαίσθητη εργασία",
+      "sh.none": "Τίποτα δεν περιμένει αποστολή", "sh.keys": "{s}: δεν υπάρχουν κλειδιά σε αυτή τη συσκευή. Πέρασέ τα στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.", "sh.err": "{s}: δεν διαβάστηκε τώρα",
+      "sh.n": "{n} για αποστολή", "sh.items": "{n} τεμ.", "sh.row": "Παραγγελία {no}, {d}, {n} τεμάχια, {a}", "sh.more": "και άλλες: άνοιξε το Απόθεμα",
+      "sh.hint": "Η Καταγραφή πώλησης (μείωση αποθέματος) και το Ολοκληρώθηκε είναι στο παράθυρο καταστήματος του Αποθέματος, σε κάθε παραγγελία.",
       "w.usage": "Χρήση του orOS", "d.usage": "Ποιες εφαρμογές χρησιμοποιείς και πόσο, σήμερα ή τις τελευταίες 7 μέρες, από τον Χρόνο οθόνης αυτής της συσκευής",
       "us.set": "Χρόνος οθόνης", "us.off": "Ο Χρόνος οθόνης είναι κλειστός σε αυτή τη συσκευή. Άνοιξέ τον στις Ρυθμίσεις › Χρόνος οθόνης για να βλέπεις εδώ τη χρήση σου.",
       "us.range": "Διάστημα", "us.today": "Σήμερα", "us.week": "7 μέρες", "us.lt1": "κάτω από 1 λεπ.", "us.desk": "Επιφάνεια εργασίας", "us.sens": "Ευαίσθητη εργασία",
@@ -781,6 +791,18 @@
       }
     } catch (e) {}
   })();
+  // Πίνακας proposal 14: the orders to send join a saved layout once,
+  // after Coming up.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-ship")) return;
+      localStorage.setItem("oros-today-ship", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["ship"], ["soon", "today", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας proposal 10: orOS use joins a saved layout once, after AI use.
   (function () {
     try {
@@ -1025,6 +1047,7 @@
       focusLoad(res);
       glanceLoad(res);
       custLoad(res);
+      shipLoad(res, false);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1482,6 +1505,7 @@
     if (id === "glance") return glanceWidget(it, res);
     if (L.isCust(id)) return custWidget(it, res);
     if (id === "usage") return usageWidget(it, res);
+    if (id === "ship") return shipWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -3930,6 +3954,88 @@
       sel("a", t("cu.app"), (last.apps || []).filter(function (a) { return a.on; }).map(function (a) { return [a.id, a.name]; }), L.opt(it, "a"));
       sel("d", t("cu.days"), [["7", t("cu.d7")], ["14", t("cu.d14")]], L.opt(it, "d"));
     }
+  }
+
+  // ---------- Πίνακας proposal 14 (BR-TODAY-69): orders to send ----------
+  // The shop's orders waiting to be sent (WooCommerce "processing"),
+  // read live through Connected services (host.ship, kept 5 minutes):
+  // number, date, items and total, never a customer's name. A row opens
+  // Stock's shop window at that order, where Record the sale (stock
+  // down) and Completed are; without Stock, the Shop app. Read only.
+  var shipRes, shipSeq = 0;
+  function shipLoad(res, fresh) {
+    var H = host(), my = ++shipSeq;
+    if (!H || typeof H.ship !== "function" || L.ids(layout).indexOf("ship") < 0) return;
+    H.ship(!!fresh).then(function (o) {
+      if (my !== shipSeq) return;
+      var was = JSON.stringify(shipRes);
+      shipRes = { today: res.today, v: o || null };
+      if ((fresh || was !== JSON.stringify(shipRes)) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function shipDate(at, today) {
+    var d = String(at || "").slice(0, 10);
+    if (d === today) return t("today");
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    if (!m) return "";
+    try { return new Date(+m[1], +m[2] - 1, +m[3], 12).toLocaleDateString(loc(), { day: "numeric", month: "short" }); } catch (e) { return d; }
+  }
+  function shipWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.ship !== "function") return null;
+    var r = shipRes ? shipRes.v : undefined;
+    if (r === null && !editing) return null;            // no shop connected
+    var stock = (res.apps || []).some(function (a) { return a.id === "stock"; });
+    function go(acct, order) {
+      if (editing) return;
+      if (stock) H.open("stock", order ? { view: "shop", tab: "orders", acct: acct, order: order } : { view: "shop", tab: "orders", acct: acct });
+      else H.open("shop");
+    }
+    var box = chartShell(it, "ship-w", t("w.ship"), "");
+    var head = box.querySelector(".cash-head");
+    var again = el("button", "det-act cash-open", t("sh.again"));
+    again.type = "button";
+    again.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) { shipRes = undefined; render(); shipLoad(res, true); } });
+    head.appendChild(again);
+    if (r === undefined) { box.appendChild(el("div", "more", t("sh.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("d.ship"))); return box; }
+    if (r.strict) { box.appendChild(el("div", "more", t("sh.strict"))); return box; }
+    var shops = r.shops || [], total = 0, many = shops.length > 1;
+    shops.forEach(function (s) { total += s.list.length; });
+    var big = el("div", "cash-big", total ? t("sh.n", { n: total + (shops.some(function (s) { return s.more; }) ? "+" : "") }) : t("sh.none"));
+    box.appendChild(big);
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 6 : 12;
+    shops.forEach(function (s) {
+      var name = s.name || t("sh.shop");
+      if (s.err) { box.appendChild(el("div", "more warn", t(s.err === "keys" ? "sh.keys" : "sh.err", { s: name }))); return; }
+      if (!s.list.length) return;
+      if (many) box.appendChild(el("div", "ship-shop", name));
+      var ul = el("ul", "ship-list");
+      s.list.slice(0, cap).forEach(function (o) {
+        var li = el("li");
+        var b = el("button", "ship-row");
+        b.type = "button";
+        var d = shipDate(o.at, res.today), a = cashMoney(o.total, o.cur);
+        b.appendChild(el("span", "ship-no", "#" + o.no));
+        b.appendChild(el("span", "ship-d", d));
+        b.appendChild(el("span", "ship-n", t("sh.items", { n: o.n })));
+        b.appendChild(el("span", "ship-a", a));
+        b.setAttribute("aria-label", t("sh.row", { no: o.no, d: d, n: o.n, a: a }));
+        b.title = t("sh.hint");
+        b.addEventListener("click", function () { go(s.acct, o.id); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (s.more || s.list.length > cap) {
+        var m = el("button", "det-act ship-more", t("sh.more"));
+        m.type = "button";
+        m.addEventListener("click", function () { go(s.acct, 0); });
+        box.appendChild(m);
+      }
+    });
+    if (total && it.size !== "S") box.appendChild(el("div", "more", t("sh.hint")));
+    return box;
   }
 
   // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a
