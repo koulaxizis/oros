@@ -130,6 +130,7 @@
   function dflt() {
     return {
       tool: "brush", fg: "#000000", bg: "#ffffff", panel: "layers", panelOpen: !phone, doc: "",
+      meta: { creator: "", copyright: "", credit: "" },                 // IMG-META: this device's own, under each picture's
       brush: { size: 20, hard: 80, opacity: 100, flow: 100, lockAlpha: false },
       eraser: { size: 30, hard: 80, opacity: 100, flow: 100 },
       clone: { size: 40, hard: 60, opacity: 100, flow: 100 },

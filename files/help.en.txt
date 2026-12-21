@@ -46,6 +46,9 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 ### Make pictures smaller
 - Select one or more pictures and choose `Make smaller…` in the menu. Pick the longest side (1280 px for messages, 1920 px for screens, 2560 px, or the same size), the format (JPG for photos, WebP for smaller files, PNG for drawings), the quality and, if you like, a size the file must stay under: Files lowers the quality, then the size, step by step until it fits. New files "name (small).jpg" go next to the originals, which stay as they are. `Remove location and camera details` is on; untick it to keep them in a JPG (the picture is saved upright).
 
+### Picture information
+- `Picture information…` (in the menu, for JPEG, PNG and WebP pictures) shows and changes the creator, copyright, credit, title and description written inside the file, where photo programs, agencies and sites read them. With several pictures selected, only the fields you fill in are written into each. The picture itself does not change, an AI mark stays, and a picture with Content Credentials (C2PA) is left as it is, because a change would break their seal.
+
 ### Remove hidden details
 - `Remove hidden details` (in the menu) makes a clean copy, "name (clean).ext", next to each selected photo (JPEG, PNG, WebP), PDF, or Word, Excel, PowerPoint or OpenDocument file. The original stays as it is.
 - It removes what the file says about who made it, where, when and with what: GPS location and camera details from photos; author, program, dates and earlier saved versions from PDFs; author, last editor, dates, company, template, custom properties and Word's editing-session codes from office files. The picture and the text stay byte for byte; a turned photo keeps only its orientation.

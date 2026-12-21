@@ -1642,6 +1642,9 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 .batch-field input[type="number"], .batch-field select { background: var(--bg, #17161a); color: var(--text, #eee); border: 1px solid var(--border, #2c2b31); border-radius: 6px; }
 .batch-field input[type="number"] { max-width: 110px; }
 .batch-field input:focus, .batch-field select:focus { border-color: var(--accent, #6d4aff); outline: none; }
+#dlg-meta .batch-field textarea { font: inherit; font-size: 13px; padding: 6px 8px; width: 100%; box-sizing: border-box; resize: vertical; background: var(--bg, #17161a); color: var(--text, #eee); border: 1px solid var(--border, #2c2b31); border-radius: 6px; }
+#dlg-meta .batch-field textarea:focus { border-color: var(--accent, #6d4aff); outline: none; }
+#dlg-meta .batch-field:last-child { flex-basis: 100%; }
 .batch-check { font-size: 13px; display: flex; align-items: center; gap: 4px; }
 .batch-prev { list-style: none; margin: 4px 0 0; padding: 6px 8px; max-height: 38vh; overflow: auto; border: 1px solid var(--border, #2c2b31); border-radius: 6px; font-size: 12px; }
 .batch-prev li { display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 3px 0; min-width: 0; }

@@ -102,6 +102,10 @@
     rotate: { kind: "size", args: { deg: { t: "num", lo: -359, hi: 359, def: null, req: 1 } } },
     flip: { kind: "size", args: { dir: { t: "enum", v: ["h", "v"], def: "h", req: 1 } } },
     rename: { kind: "doc", args: { title: { t: "str", max: 80, req: 1 } } },
+    // IMG-META: what every exported JPEG/PNG/WebP carries (remove: the
+    // fields taken off, comma separated)
+    meta: { kind: "doc", args: { creator: { t: "str", max: 200 }, copyright: { t: "str", max: 300 }, credit: { t: "str", max: 200 },
+      title: { t: "str", max: 200 }, description: { t: "str", max: 2000 }, remove: { t: "str", max: 100 } } },
     // PL-AI (Chris 2026-11-22 «δώσε στο Photolab πλήρη δυνατότητες χρήσης AI»):
     // the image AI the owner chose in the Assistant (Settings › Pictures),
     // or prov for one of the others set up there; nobg runs on the device.
@@ -153,6 +157,7 @@
     "rotate: the whole picture by deg (90, 180, -90 or any angle)",
     "flip: the whole picture, dir h (left-right) | v (top-bottom)",
     "rename: the project's name becomes title",
+    "meta: the picture information written into every exported JPG/PNG/WebP (IPTC/XMP, where photo programs and agencies read it): creator (several: separated by ;), copyright, credit, title, description; left out stays; remove (field names, comma separated) takes those off; the AI mark is never touched",
     "generate: AI draws a new picture from the words in prompt, in English (it reads best), as a new photo layer on top: style " + AI_STYLES.slice(1).join("|") + ", w, h (its size, the canvas when left out; scaled to cover it), x, y, title (the layer's name)",
     "nobg: remove the background of the picked photo layers (as a mask, which can be painted further; on this device, nothing is sent)",
     "portrait: portrait blur, the background (and anything far from the subject) blurred by depth like a camera's portrait mode, as a new top layer with a mask that can be painted further: amt (strength 1-100, 50 by default), bokeh (true: bright spots become round discs); on this device, nothing is sent",
@@ -396,6 +401,19 @@
         var nm = String(st.title).trim().slice(0, 80);
         if (!nm || nm === doc.name) return 0;
         doc.name = nm;
+        return 1;
+      case "meta":
+        var mt = {}, had = doc.meta || {}, chg = 0;
+        Object.keys(had).forEach(function (k) { mt[k] = had[k]; });
+        var off = String(st.remove || "").split(/[\s,]+/);
+        ["creator", "copyright", "credit", "title", "description"].forEach(function (k) {
+          var v = off.indexOf(k) >= 0 ? "" : typeof st[k] === "string" ? st[k].replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim() : "";
+          if (!v && off.indexOf(k) < 0) return;                 // left out: stays
+          if (had[k] !== undefined && v === had[k]) return;
+          mt[k] = v; chg = 1;
+        });
+        if (!chg) return 0;
+        doc.meta = mt;
         return 1;
       case "adjlayer":
         if (doc.layers.length >= MAX_LAYERS) { note(env, "maxLayers"); return 0; }

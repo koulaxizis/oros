@@ -162,7 +162,7 @@
   // GX-2: out (a local write folder or a folder of Claude's) gets a copy
   var saved = [], outFail = [];
   function exportPic(s) {
-    return PL.io.render(s.fmt, s.quality / 100, 1).then(function (blob) {
+    return PL.io.renderOut(s.fmt, s.quality / 100, 1).then(function (blob) {
       if (!blob) return null;
       var ext = s.fmt === "webp" && blob.type !== "image/webp" ? "png" : s.fmt, name = PL.io.fileName(ext);
       return PL.io.saveToPictures(blob, name).then(function (p) {

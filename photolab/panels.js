@@ -313,6 +313,40 @@
     var n = textIn(st.doc.name);
     PL.dialog({ title: t("dlg.rename"), ok: t("btn.save"), body: [field(t("f.name"), n)], onOk: function () { PL.renameDoc(n.value); } });
   }
+  // IMG-META: the picture information every exported JPEG/PNG/WebP
+  // carries (io.js metaPut). The first three can also be this device's
+  // own, under every picture that has none of its own.
+  function metaDialog() {
+    var have = PL.io.metaFields(), own = st.doc.meta || {}, ins = {}, rows = [];
+    ["creator", "copyright", "credit", "title", "description"].forEach(function (k) {
+      var i;
+      if (k === "description") { i = el("textarea"); i.rows = 3; i.maxLength = C.META_MAX[k]; i.value = have[k] || ""; }
+      else i = textIn(have[k] || "", C.META_MAX[k]);
+      if (k === "creator") i.placeholder = t("hint.metaCreator");
+      ins[k] = i;
+      rows.push(field(t("f.meta." + k), i));
+    });
+    var mine = check(t("f.metaMine"), false);
+    rows.push(mine);
+    rows.push(hint(t("hint.meta")));
+    if (st.doc.layers.some(function (L) { return L.ai && L.vis !== 0; })) rows.push(hint(t("hint.metaAi")));
+    PL.dialog({ title: t("dlg.meta"), ok: t("btn.save"), body: rows, onOk: function () {
+      var m = {};
+      Object.keys(ins).forEach(function (k) {
+        var v = ins[k].value.trim();
+        if (v !== (have[k] || "") || own[k] !== undefined) m[k] = v;
+      });
+      if (mine.input.checked) {
+        PL.prefs.meta = { creator: ins.creator.value.trim(), copyright: ins.copyright.value.trim(), credit: ins.credit.value.trim() };
+        PL.savePrefs();
+      }
+      var next = C.normMeta(m);
+      if (JSON.stringify(next || null) === JSON.stringify(st.doc.meta || null)) return;
+      PL.docChange(t("step.meta"), function () { if (next) st.doc.meta = next; else delete st.doc.meta; }, []);
+    } });
+  }
+  PL.panels = PL.panels || {};
+  PL.panels.metaDialog = metaDialog;
   function renameLayer(L) {
     var n = textIn(L.name);
     PL.dialog({ title: t("dlg.renameLayer"), ok: t("btn.save"), body: [field(t("f.name"), n)], onOk: function () {
@@ -950,6 +984,7 @@
       { id: "projects", run: function () { PL.closeProject(); } , on: has },
       "-",
       { id: "rename", run: renameDialog, on: has },
+      { id: "meta", run: metaDialog, on: has },
       { id: "export", k: "Ctrl+Shift+S", run: function () { exportDialog(false); }, on: has },
       { id: "exportOros", run: function () { PL.io.exportImage("oros"); }, on: function () { return has() && PL.io.canPackage(); } },
       { id: "toPictures", run: function () { exportDialog(true); }, on: has },

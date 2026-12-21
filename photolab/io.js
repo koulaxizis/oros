@@ -96,7 +96,7 @@
       PL.busy(false);
       if (img.scaled) PL.toast(t("msg.scaled", { w: img.w, h: img.h }));
       if (asLayer && st.doc) PL.ops.pasteImage(img, null, null, baseName(file.name));
-      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); });
+      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); return metaFrom(file); });
     }, function (e) {
       PL.busy(false);
       PL.toast(t(e && e.message === "big" ? "msg.tooBig" : "msg.notPicture"));
@@ -696,11 +696,62 @@
     if (!ai) return blob;
     return imageAI().then(function (IA) { return IA.markBlob(blob, AI_INFO); }, function () { return blob; });
   }
+  // IMG-META: the picture's creator, copyright, … (st.doc.meta, with this
+  // device's own defaults under it) written into an exported JPEG, PNG or
+  // WebP by ../imgmeta.js, after the AI mark (which it keeps).
+  var metaP = null;
+  function imgMeta() {
+    if (window.orosImgMeta) return Promise.resolve(window.orosImgMeta);
+    if (!metaP) {
+      metaP = new Promise(function (res, rej) {
+        var sc = document.createElement("script");
+        sc.src = "../imgmeta.js";
+        sc.onload = function () { if (window.orosImgMeta) res(window.orosImgMeta); else rej(new Error("load")); };
+        sc.onerror = function () { rej(new Error("load")); };
+        document.head.appendChild(sc);
+      });
+      metaP.catch(function () { metaP = null; });
+    }
+    return metaP;
+  }
+  function metaFields() {
+    var f = {}, dev = PL.prefs && PL.prefs.meta || {}, own = st.doc && st.doc.meta || {};
+    ["creator", "copyright", "credit"].forEach(function (k) { if (typeof dev[k] === "string" && dev[k].trim()) f[k] = dev[k].trim(); });
+    Object.keys(own).forEach(function (k) { f[k] = own[k]; });
+    return f;
+  }
+  function metaPut(blob) {
+    var f = metaFields();
+    if (!blob || !/^image\/(jpeg|png|webp)$/.test(blob.type) || !Object.keys(f).some(function (k) { return f[k]; })) return blob;
+    return imgMeta().then(function (M) {
+      return blob.arrayBuffer().then(function (ab) {
+        var r = M.write(new Uint8Array(ab), f);
+        return r.how === "xmp" ? new Blob([r.bytes], { type: blob.type }) : blob;
+      });
+    }).catch(function () { return blob; });
+  }
+  // every picture that leaves Photo Lab as a file: the AI mark, then the
+  // picture information
+  function finish(blob) { return Promise.resolve(aiMark(blob)).then(metaPut); }
+  function renderOut(fmt, q, scale) { return render(fmt, q, scale).then(finish); }
+  // an opened JPEG/PNG/WebP brings its picture information along
+  function metaFrom(file) {
+    if (!file || !/\.(jpe?g|jfif|png|webp)$/i.test(file.name || "") || !st.doc) return Promise.resolve();
+    var doc = st.doc;
+    return imgMeta().then(function (M) {
+      return file.arrayBuffer().then(function (ab) {
+        var f = M.read(new Uint8Array(ab)).fields;
+        if (!Object.keys(f).length || st.doc !== doc) return;
+        doc.meta = PL.C.normMeta(f);
+        PL.changed();
+      });
+    }).catch(function () {});
+  }
   function exportImage(fmt, q, scale, toPictures) {
     if (!st.doc) return;
     PL.busy(true);
     if (fmt === "oros") fmt = "orosphoto";
-    (fmt === "orosphoto" ? renderPackage() : LAYERED[fmt] ? renderLayered(fmt) : render(fmt, q, scale).then(aiMark)).then(function (blob) {
+    (fmt === "orosphoto" ? renderPackage() : LAYERED[fmt] ? renderLayered(fmt) : renderOut(fmt, q, scale)).then(function (blob) {
       PL.busy(false);
       if (!blob) { PL.toast(t("msg.exportFail")); return; }
       if (fmt === "webp" && blob.type !== "image/webp") { PL.toast(t("msg.noWebp")); fmt = "png"; }
@@ -849,7 +900,7 @@
     sendTo: sendTo, canSend: function () { return !!sendApi(); },
     saveThumb: saveThumb, wire: wire, sendBack: sendBack, openLrPreset: openLrPreset,
     IMG_EXT: IMG_EXT, RAW_ACCEPT: RAW_ACCEPT, RAW_MAX: RAW_MAX, rawPixels: rawPixels, source: source,
-    dialogHost: dialogHost, saveToPictures: saveToPictures, render: render, fileName: fileName,
+    dialogHost: dialogHost, saveToPictures: saveToPictures, render: render, renderOut: renderOut, finish: finish, metaFields: metaFields, imgMeta: imgMeta, fileName: fileName,
     canPackage: pkgReady, openPackageFolder: openPackageFolder, isPackageFile: isPackageFile
   };
 })();

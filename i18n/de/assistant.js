@@ -1098,7 +1098,7 @@ orosPack("de", "assistant", {
  "ed.op.margins": "Ränder (mm)",
  "ed.op.master": "Musterseite",
  "ed.op.merge": "Zellen verbinden",
- "ed.op.meta": "Dokumentangaben",
+ "ed.op.meta": "Dokumentangaben", "ed.op.meta.photolab": "Bildangaben", "ed.f.meta.creator": "Urheber", "ed.f.meta.copyright": "Copyright", "ed.f.meta.credit": "Bildnachweis", "ed.f.meta.title": "Titel", "ed.f.meta.description": "Beschreibung",
  "ed.op.move": "Verschieben",
  "ed.op.move.mindmap": "Ideen verschieben",
  "ed.op.movepage": "Seite verschieben",

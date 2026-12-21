@@ -459,6 +459,26 @@
       "exp.left.d": "Deletes itself in {n} d",
       "exp.left.h": "Deletes itself in {n} h",
       "exp.left.m": "Deletes itself in {n} min",
+      "menu.meta": "Picture information\u2026",
+      "meta.title1": "Picture information: {name}",
+      "meta.titleN": "Picture information of {n} pictures",
+      "meta.f.creator": "Creator",
+      "meta.f.copyright": "Copyright",
+      "meta.f.credit": "Credit",
+      "meta.f.title": "Title",
+      "meta.f.description": "Description",
+      "meta.keep": "as each picture has it",
+      "meta.creatorHint": "Several names: separate with ;",
+      "meta.note1": "Written into the file, where photo programs and agencies read it. The picture itself does not change. An empty field removes it.",
+      "meta.noteN": "Only the fields you fill in are written into each picture; the others stay as they are. The pictures themselves do not change.",
+      "meta.ai": "This picture is marked as made with AI. The mark stays.",
+      "meta.c2pa": "This picture carries Content Credentials (C2PA). Changing it would break their seal, so it stays as it is.",
+      "meta.save": "Save in the file",
+      "meta.working": "Picture information {n}/{t}\u2026",
+      "meta.done": "Saved in {n} pictures.",
+      "meta.same": "{n} already had it.",
+      "meta.skipC2pa": "{n} with Content Credentials left as they are.",
+      "meta.failed": "{n} could not be changed (only JPG, PNG and WebP up to {mb} MB).",
       "shrink.title": "Make {n} pictures smaller",
       "shrink.long": "Longest side",
       "shrink.l1280": "1280 px (messages)",
@@ -941,6 +961,26 @@
       "exp.left.d": "Σβήνεται σε {n} μ.",
       "exp.left.h": "Σβήνεται σε {n} ώ.",
       "exp.left.m": "Σβήνεται σε {n} λεπ.",
+      "menu.meta": "Στοιχεία εικόνας\u2026",
+      "meta.title1": "Στοιχεία εικόνας: {name}",
+      "meta.titleN": "Στοιχεία για {n} εικόνες",
+      "meta.f.creator": "Δημιουργός",
+      "meta.f.copyright": "Πνευματικά δικαιώματα",
+      "meta.f.credit": "Πίστωση",
+      "meta.f.title": "Τίτλος",
+      "meta.f.description": "Περιγραφή",
+      "meta.keep": "όπως τα έχει κάθε εικόνα",
+      "meta.creatorHint": "Πολλά ονόματα: χώρισέ τα με ;",
+      "meta.note1": "Γράφονται μέσα στο αρχείο, όπου τα διαβάζουν τα προγράμματα φωτογραφίας και τα πρακτορεία. Η ίδια η εικόνα δεν αλλάζει. Ένα άδειο πεδίο σβήνεται.",
+      "meta.noteN": "Γράφονται σε κάθε εικόνα μόνο τα πεδία που συμπληρώνεις· τα άλλα μένουν όπως είναι. Οι ίδιες οι εικόνες δεν αλλάζουν.",
+      "meta.ai": "Η εικόνα έχει σήμανση ότι φτιάχτηκε με AI. Η σήμανση μένει.",
+      "meta.c2pa": "Η εικόνα έχει Content Credentials (C2PA). Μια αλλαγή θα έσπαγε τη σφραγίδα τους, γι' αυτό μένει όπως είναι.",
+      "meta.save": "Αποθήκευση στο αρχείο",
+      "meta.working": "Στοιχεία εικόνας {n}/{t}\u2026",
+      "meta.done": "Αποθηκεύτηκαν σε {n} εικόνες.",
+      "meta.same": "{n} τα είχαν ήδη.",
+      "meta.skipC2pa": "{n} με Content Credentials έμειναν όπως είναι.",
+      "meta.failed": "{n} δεν άλλαξαν (μόνο JPG, PNG και WebP έως {mb} MB).",
       "shrink.title": "Μικρότερες {n} εικόνες",
       "shrink.long": "Μεγαλύτερη πλευρά",
       "shrink.l1280": "1280 px (μηνύματα)",
@@ -1688,6 +1728,138 @@
       transientNote(msg || t("toast.opFail"));
     }, function () { transientNote(t("toast.opFail")); })
       .then(function () { shrinkBusy = false; setJob(""); io.refresh(); });
+  }
+  // ---------- «Picture information» (IMG-META, image tools study P6) ----------
+  // Creator, copyright, credit, title and description of the selected
+  // JPEG/PNG/WebP pictures, read from and written into each file's XMP
+  // by ../imgmeta.js (the picture itself stays byte for byte, the AI
+  // mark stays, a file with Content Credentials is left alone). One
+  // picture: its fields, an empty field removes it. Several: only the
+  // fields filled in are written, the rest stay as each file has them.
+  var META_MAX_MB = 200, metaBusy = false;
+  function metaPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) {
+      return !dirs[p] && !CORE.isTrashPath(p) && /\.(jpe?g|jfif|png|webp)$/i.test(baseName(p));
+    });
+  }
+  function metaLib() {
+    return cleanScript("../imgmeta.js", function () { return !!window.orosImgMeta; }).then(function () { return window.orosImgMeta; });
+  }
+  function metaDialog() {
+    var paths = metaPaths(), io = DISK_IO;
+    if (!paths.length) return;
+    if (metaBusy) { transientNote(t("zip.busy")); return; }
+    var M, first = { fields: {}, c2pa: false, ai: false };
+    metaLib().then(function (lib) {
+      M = lib;
+      if (paths.length > 1) return null;
+      return io.stat(paths[0]).then(function (st) {
+        if (st && st.size > META_MAX_MB * 1048576) return null;
+        return io.read(paths[0]).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { first = M.read(new Uint8Array(ab)); });
+      });
+    }).then(function () { metaForm(paths, M, first); }, function () { transientNote(t("toast.opFail")); });
+  }
+  function metaForm(paths, M, first) {
+    var old = $("dlg-meta");
+    if (old) old.remove();
+    var one = paths.length === 1;
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-meta";
+    dlg.className = "f-dialog";
+    var form = document.createElement("form");
+    form.method = "dialog";
+    form.autocomplete = "off";
+    var h = document.createElement("h3");
+    h.textContent = one ? tfmt("meta.title1", { name: baseName(paths[0]) }) : tfmt("meta.titleN", { n: paths.length });
+    form.appendChild(h);
+    var grid = document.createElement("div");
+    grid.className = "batch-grid";
+    var inputs = {};
+    M.FIELDS.forEach(function (k) {
+      var i = k === "description" ? document.createElement("textarea") : batchInput("text", k);
+      if (k === "description") { i.name = k; i.rows = 3; i.spellcheck = true; }
+      i.maxLength = M.MAX[k];
+      i.value = one ? first.fields[k] || "" : "";
+      if (!one) i.placeholder = t("meta.keep");
+      else if (k === "creator") i.placeholder = t("meta.creatorHint");
+      inputs[k] = batchField(grid, "meta.f." + k, i);
+    });
+    form.appendChild(grid);
+    var note = document.createElement("p");
+    note.className = "batch-hint";
+    note.textContent = t(one ? "meta.note1" : "meta.noteN");
+    form.appendChild(note);
+    if (one && first.ai) {
+      var ai = document.createElement("p");
+      ai.className = "batch-hint";
+      ai.textContent = t("meta.ai");
+      form.appendChild(ai);
+    }
+    if (one && first.c2pa) {
+      var cp = document.createElement("p");
+      cp.className = "hint clean-warn";
+      cp.textContent = t("meta.c2pa");
+      form.appendChild(cp);
+    }
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = t("dlg.cancel");
+    cancel.addEventListener("click", function () { dlg.close(); });
+    var go = document.createElement("button");
+    go.type = "submit";
+    go.className = "primary";
+    go.textContent = t("meta.save");
+    go.disabled = one && first.c2pa;
+    row.appendChild(cancel);
+    row.appendChild(go);
+    form.appendChild(row);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var f = {};
+      M.FIELDS.forEach(function (k) {
+        var v = inputs[k].value.trim();
+        if (one ? v !== (first.fields[k] || "") : v) f[k] = v;
+      });
+      dlg.close();
+      if (Object.keys(f).length) metaRun(paths, M, f);
+    });
+    dlg.appendChild(form);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function metaRun(paths, M, f) {
+    var io = DISK_IO, n = { xmp: 0, same: 0, c2pa: 0, bad: 0 };
+    metaBusy = true;
+    setJob(tfmt("meta.working", { n: 0, t: paths.length }));
+    paths.reduce(function (ch, p, i) {
+      return ch.then(function () {
+        return io.stat(p).then(function (st) {
+          if (st && st.size > META_MAX_MB * 1048576) { n.bad++; return; }
+          return io.read(p).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
+            var r = M.write(new Uint8Array(ab), f);
+            if (r.how === "xmp") {
+              return io.write(p, new Blob([r.bytes], { type: { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" }[M.kindOf(r.bytes)] }))
+                .then(function () { io.done(p); n.xmp++; });
+            }
+            if (r.how === "same") n.same++;
+            else if (r.how === "c2pa") n.c2pa++;
+            else n.bad++;
+          });
+        }).catch(function () { n.bad++; }).then(function () { setJob(tfmt("meta.working", { n: i + 1, t: paths.length })); });
+      });
+    }, Promise.resolve()).then(function () {
+      var msg = [];
+      if (n.xmp) msg.push(tfmt("meta.done", { n: n.xmp }));
+      if (n.same) msg.push(tfmt("meta.same", { n: n.same }));
+      if (n.c2pa) msg.push(tfmt("meta.skipC2pa", { n: n.c2pa }));
+      if (n.bad) msg.push(tfmt("meta.failed", { n: n.bad, mb: META_MAX_MB }));
+      transientNote(msg.join(" ") || t("toast.opFail"));
+    }).then(function () { metaBusy = false; setJob(""); io.refresh(); });
   }
   function cleanReport(results) {
     var old = document.getElementById("dlg-clean");
@@ -6684,6 +6856,9 @@
     }
     if (view !== "trash" && shrinkPaths().length) {
       ctxMenu.appendChild(mkItem("", "menu.shrink", shrinkDialog));
+    }
+    if (view !== "trash" && metaPaths().length) {
+      ctxMenu.appendChild(mkItem("", "menu.meta", metaDialog));
     }
     if (view !== "trash" && !many && !p.dir && !CORE.isTrashPath(p.path)) {
       ctxMenu.appendChild(mkItem(CLOCK_SVG, "exp.menu", function () { expDialog(p); }));
