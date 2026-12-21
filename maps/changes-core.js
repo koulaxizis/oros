@@ -24,6 +24,14 @@
   function str(s, max) {
     return typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 200) : "";
   }
+  // The values as typed (strings only), for the checks before upload (E4).
+  function cpSet(o) {
+    var out = {}, n = 0;
+    Object.keys(o && typeof o === "object" ? o : {}).forEach(function (k) {
+      if (typeof o[k] === "string" && k.length <= 255 && n++ < 200) out[k] = o[k].slice(0, 1000);
+    });
+    return out;
+  }
   function vals(o) { return o && typeof o === "object" ? Object.keys(o).map(function (k) { return o[k]; }) : []; }
 
   // set / was → [{ k, from, to }]: "" means none (added or removed).
@@ -40,7 +48,7 @@
   // The four slices' data → rows, oldest first.
   //   src = { places: {edits}, entrances: {items}, quests: {answers}, notes: {drafts} }
   //   me: this device's id, srv: "live" | "dev"
-  // row = { kind, id, m, op, title, lat, lon, diff[], mine, err, note?, q?, text? }
+  // row = { kind, id, m, op, title, lat, lon, t?, oid?, set?, diff[], mine, err, note?, q?, text? }
   function collect(src, me, srv) {
     src = src || {};
     var rows = [];
@@ -53,13 +61,13 @@
     }
     vals(src.places && src.places.edits).forEach(function (e) {
       push("places", e, { op: e.op, title: str((e.set && e.set.name) || e.name, 120),
-        lat: e.lat, lon: e.lon, t: e.t, oid: e.oid, diff: e.op === "delete" ? [] : diff(e.set, e.was) });
+        lat: e.lat, lon: e.lon, t: e.t, oid: e.oid, set: cpSet(e.set), diff: e.op === "delete" ? [] : diff(e.set, e.was) });
     });
     vals(src.entrances && src.entrances.items).forEach(function (x) {
-      push("entrances", x, { op: x.op, title: str(x.name, 120), lat: x.lat, lon: x.lon, oid: x.oid, diff: diff(x.set, x.was) });
+      push("entrances", x, { op: x.op, title: str(x.name, 120), lat: x.lat, lon: x.lon, t: "n", oid: x.oid, set: cpSet(x.set), diff: diff(x.set, x.was) });
     });
     vals(src.quests && src.quests.answers).forEach(function (a) {
-      push("quests", a, { op: "modify", q: a.q, title: str(a.name, 120), lat: a.lat, lon: a.lon, t: a.t, oid: a.oid, diff: diff(a.set, a.was) });
+      push("quests", a, { op: "modify", q: a.q, title: str(a.name, 120), lat: a.lat, lon: a.lon, t: a.t, oid: a.oid, set: cpSet(a.set), diff: diff(a.set, a.was) });
     });
     vals(src.notes && src.notes.drafts).forEach(function (d) {
       push("notes", d, { op: d.kind, title: "", lat: d.lat, lon: d.lon, note: d.note || 0, text: str(d.text, 300), diff: [] });

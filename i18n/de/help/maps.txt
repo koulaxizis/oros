@@ -186,6 +186,7 @@ Der Hochlade-Knopf links (mit einer Zahl) öffnet `Meine OSM-Änderungen`, wie i
 - `Alles hochladen` sendet die Änderungen dieses Geräts mit einem Kommentar: Orte, Eingänge, Antworten (ein Änderungssatz pro Fragentyp), dann Hinweise. Änderungen von einem anderen Gerät stehen auch da und werden von dort hochgeladen.
 - War das Satellitenbild auf der Karte, nennen die Änderungssätze es (`imagery_used`), wie iD und JOSM; nimm den Haken bei `Ich habe das Bild benutzt` weg, wenn du nicht davon abgezeichnet hast.
 - `Gesendet` zeigt die Änderungssätze dieses Geräts, jeder mit einem Link zu seiner Seite auf OpenStreetMap.
+- Vor dem Hochladen wird jede Änderung geprüft, wie in iD und StreetComplete: ein neuer Ort weniger als 30 m von einem mit derselben Art oder demselben Namen, ein neues Geschäft, Café oder eine Schule ohne Namen, ein ersetzter Tag (mit dem heutigen), Werte nur aus Leerzeichen, mit überzähligen Leerzeichen oder einem überzähligen `;`, und Werte über 255 Zeichen. Die Prüfungen warnen nur: Hochladen geht trotzdem. Die Hochlade-Dialoge für Orte, Eingänge und Fragen nennen die Anzahl, mit `Ansehen`.
 
 ## Fragen (wie StreetComplete)
 

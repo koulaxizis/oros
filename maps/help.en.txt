@@ -186,6 +186,7 @@ The upload button on the left (with a number) opens `My OSM changes`, as in OsmA
 - `Upload all` sends this device's changes with one comment: places, entrances, quest answers (one changeset per quest type), then notes. Changes made on another device are listed too, and upload from that device.
 - When the satellite imagery was on the map, the changesets name it (`imagery_used`), as iD and JOSM do; untick `I used the imagery` if you didn't trace from it.
 - `Sent` lists the changesets this device made, each with a link to its page on OpenStreetMap.
+- Before upload each change is checked, as iD and StreetComplete do: a new place within 30 m of one with the same type or name, a new shop, café or school without a name, a tag that has been replaced (with today's tag), values with only spaces, extra spaces or a stray `;`, and values over 255 characters. The checks only warn: you can still upload. The upload dialogs of places, entrances and quests say how many there are, with `See them`.
 
 ## Quests (StreetComplete style)
 

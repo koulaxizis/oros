@@ -978,6 +978,7 @@
     var dlg = el("dialog", "osm-dlg");
     dlg.appendChild(el("h3", "", t("up.title")));
     dlg.appendChild(el("p", "osm-hint", t("up.count", { n: list.length })));
+    if (H.chgWarnBox) { var wbox = H.chgWarnBox("places", function () { close(); }); if (wbox) dlg.appendChild(wbox); }   // wave E4
     var lab = el("label", "osm-lab", t("up.comment"));
     var inp = el("input", "osm-in");
     inp.value = osmComment();

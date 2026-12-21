@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Maps — changes.js ("My OSM changes", maps wave E3, v1.0.0)
+// orOS Maps — changes.js ("My OSM changes", maps wave E3, v1.1.0 with the checks before upload of E4)
 //
 // One place for everything waiting to go to OpenStreetMap, as in
 // OsmAnd's "OSM edits": place edits, entrances, quest answers and note
@@ -49,7 +49,12 @@
       "chg.up.signin": "Sign in to OpenStreetMap to upload (Maps settings).", "chg.up.offline": "You're offline. Your changes wait here.",
       "chg.up.busy": "Uploading…", "chg.up.done": "Uploaded. {n} still waiting.", "chg.up.alldone": "All uploaded.",
       "chg.sent.none": "Nothing sent from this device yet.",
-      "chg.sent.row": "{n} changes", "chg.sent.row1": "1 change", "chg.sent.open": "Open on OpenStreetMap", "chg.close": "Close"
+      "chg.sent.row": "{n} changes", "chg.sent.row1": "1 change", "chg.sent.open": "Open on OpenStreetMap", "chg.close": "Close",
+      "chg.w.dup": "Maybe already on the map, {m} m away: {s}", "chg.w.noname": "No name. If the sign has none, that's fine.",
+      "chg.w.dep": "Old tag {a}: today {b}", "chg.w.dep0": "Old tag {a}: no longer used",
+      "chg.w.empty": "{k} is only spaces", "chg.w.space": "{k} has extra spaces or a stray ;", "chg.w.long": "{k} is longer than 255 characters",
+      "chg.w.sum": "{n} things to look at before upload. You can still upload.", "chg.w.sum1": "1 thing to look at before upload. You can still upload.",
+      "chg.w.see": "See them"
     },
     el: {
       "chg.btn": "Οι αλλαγές μου στο OSM", "chg.title": "Οι αλλαγές μου στο OSM",
@@ -66,7 +71,12 @@
       "chg.up.signin": "Συνδέσου στο OpenStreetMap για να ανεβάσεις (Ρυθμίσεις Χαρτών).", "chg.up.offline": "Είσαι εκτός σύνδεσης. Οι αλλαγές σου περιμένουν εδώ.",
       "chg.up.busy": "Ανεβαίνουν…", "chg.up.done": "Ανέβηκαν. Περιμένουν ακόμα {n}.", "chg.up.alldone": "Ανέβηκαν όλες.",
       "chg.sent.none": "Δεν έχει σταλεί τίποτα από αυτή τη συσκευή ακόμα.",
-      "chg.sent.row": "{n} αλλαγές", "chg.sent.row1": "1 αλλαγή", "chg.sent.open": "Άνοιγμα στο OpenStreetMap", "chg.close": "Κλείσιμο"
+      "chg.sent.row": "{n} αλλαγές", "chg.sent.row1": "1 αλλαγή", "chg.sent.open": "Άνοιγμα στο OpenStreetMap", "chg.close": "Κλείσιμο",
+      "chg.w.dup": "Ίσως υπάρχει ήδη στον χάρτη, {m} μ. μακριά: {s}", "chg.w.noname": "Χωρίς όνομα. Αν δεν έχει πινακίδα με όνομα, εντάξει.",
+      "chg.w.dep": "Παλιά ετικέτα {a}: σήμερα {b}", "chg.w.dep0": "Παλιά ετικέτα {a}: δεν χρησιμοποιείται πια",
+      "chg.w.empty": "Το {k} έχει μόνο κενά", "chg.w.space": "Το {k} έχει περιττά κενά ή ένα ; που περισσεύει", "chg.w.long": "Το {k} ξεπερνά τους 255 χαρακτήρες",
+      "chg.w.sum": "{n} σημεία να δεις πριν το ανέβασμα. Μπορείς να ανεβάσεις και έτσι.", "chg.w.sum1": "1 σημείο να δεις πριν το ανέβασμα. Μπορείς να ανεβάσεις και έτσι.",
+      "chg.w.see": "Δες τα"
     }
   };
   if (window.orosI18n) window.orosI18n.table(STR, "maps", LANG);
@@ -102,6 +112,59 @@
     return { places: d(mod("places")), entrances: d(mod("entrances")), quests: d(mod("quests")), notes: d(mod("notes")) };
   }
   function rows() { return C.collect(source(), A.deviceId(), A.server()); }
+
+  // ---------- checks before upload (wave E4, osmcheck-core.js) ----------
+  var K = window.OrosMapsCheck;
+  var table = null, tableP = null;
+  function loadTable() {
+    if (tableP || !K) return;
+    tableP = fetch("deprecated-tags.json").then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { table = K.normTable(j); if (open) render(); paintBtn(); }, function () { tableP = null; });
+  }
+  // What is on the map now (base tags of changed elements, places near new ones).
+  function ctx(list) {
+    var base = {}, near = [];
+    function add(o) {
+      Object.keys(o || {}).forEach(function (k) {
+        var p = o[k];
+        if (!p || !p.tags || !(p.id > 0)) return;
+        base[p.t + p.id] = p.tags;
+        near.push({ key: p.t + p.id, lat: p.lat, lon: p.lon, tags: p.tags });
+      });
+    }
+    try { var P = mod("places"); if (P && P.places) add(P.places()); } catch (e) {}
+    try { var Q = mod("quests"); if (Q && Q.els) add(Q.els()); } catch (e) {}
+    (list || []).forEach(function (r) {
+      if (r.kind === "places" && r.op === "create") near.push({ key: "c" + r.id, lat: r.lat, lon: r.lon, tags: r.set || {} });
+    });
+    return { table: table || [], base: base, near: near };
+  }
+  function warnings(list) {
+    if (!K) return { by: {}, n: 0 };
+    loadTable();
+    try { return K.checkAll(list, ctx(list)); } catch (e) { return { by: {}, n: 0 }; }
+  }
+  function warnText(w) {
+    if (w.code === "dup") return t("w.dup", { m: w.m, s: w.name || w.what });
+    if (w.code === "noname") return t("w.noname");
+    if (w.code === "deprecated") return w.to ? t("w.dep", { a: w.from, b: w.to }) : t("w.dep0", { a: w.from });
+    return t("w." + w.code, { k: w.k });
+  }
+  function sumText(n) { return n === 1 ? t("w.sum1") : t("w.sum", { n: n }); }
+  // For the upload dialogs of places, entrances and quests: a line with
+  // the count and "See them" (null when nothing needs a look).
+  H.chgWarnBox = function (kind, closeDlg) {
+    var list = C.sendable(rows()).filter(function (r) { return r.kind === kind; });
+    var n = warnings(list).n;
+    if (!n) return null;
+    var box = el("div", "chg-warnbox");
+    box.appendChild(el("p", "osm-small", sumText(n)));
+    box.appendChild(button(t("w.see"), "osm-mini chg-see", function () {
+      if (closeDlg) closeDlg();
+      openSheet("wait");
+    }));
+    return box;
+  };
 
   // ---------- imagery used, history ----------
   function imgUsed() {
@@ -157,7 +220,7 @@
     }
     return t("op." + r.op);
   }
-  function rowEl(r) {
+  function rowEl(r, warn) {
     var li = el("li", "osm-row draft chg-row" + (r.err ? " err" : ""));
     var body = el("div", "osm-row-body");
     var head = opText(r) + (r.title ? ": " + r.title : "");
@@ -177,6 +240,11 @@
         ul.appendChild(x);
       });
       body.appendChild(ul);
+    }
+    if (warn && warn.length) {
+      var wl = el("ul", "chg-warn");
+      warn.forEach(function (w) { wl.appendChild(el("li", "chg-w-" + w.code, warnText(w))); });
+      body.appendChild(wl);
     }
     if (!r.mine) body.appendChild(el("div", "osm-row-s", t("other")));
     if (r.err) body.appendChild(el("div", "osm-row-s chg-err", r.err));
@@ -201,12 +269,13 @@
   }
   function renderWait(body, list) {
     if (!list.length) { body.appendChild(el("p", "osm-hint", t("none"))); return; }
+    var W = warnings(list);
     C.KINDS.forEach(function (k) {
       var part = list.filter(function (r) { return r.kind === k; });
       if (!part.length) return;
       body.appendChild(el("div", "osm-lab", t("k." + k) + " · " + part.length));
       var ul = el("ul", "osm-list chg-list");
-      part.forEach(function (r) { ul.appendChild(rowEl(r)); });
+      part.forEach(function (r) { ul.appendChild(rowEl(r, W.by[r.id])); });
       body.appendChild(ul);
     });
     var send = C.sendable(list);
@@ -227,6 +296,7 @@
       cl.appendChild(document.createTextNode(" " + t("img", { s: im })));
       foot.appendChild(cl);
     }
+    if (W.n) foot.appendChild(el("p", "osm-small chg-wsum", sumText(W.n)));
     var go = button(busy ? t("up.busy") : t("up", { n: send.length }), "osm-btn primary chg-up", function () {
       uploadAll(inp.value);
     });
@@ -310,6 +380,7 @@
   function paintBtn() {
     if (!btn) return;
     var n = rows().length;
+    if (n) loadTable();
     var show = n > 0 || hist.list.length > 0 || !!A.account();
     btn.hidden = !show;
     badge.textContent = n > 99 ? "99+" : String(n);

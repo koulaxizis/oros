@@ -2276,6 +2276,11 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .chg-diff s { color: var(--text-dim); }
 .chg-note { white-space: pre-wrap; }
 .chg-err { color: var(--danger); }
+.chg-warn { list-style: none; margin: 6px 0 0; padding: 0 0 0 8px; border-left: 3px solid var(--warn, #e0a000); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.chg-warn li { margin: 2px 0; }
+.chg-wsum { color: var(--text-dim); margin: 0 0 8px; }
+.chg-warnbox { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; padding: 8px 10px; border-left: 3px solid var(--warn, #e0a000); background: var(--accent-soft); border-radius: 6px; }
+.chg-warnbox p { margin: 0; flex: 1 1 180px; }
 .chg-foot { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 4px; display: flex; flex-direction: column; gap: 6px; }
 .chg-foot .osm-btn { width: 100%; min-height: 40px; }
 .chg-open { text-decoration: none; display: inline-flex; align-items: center; }
