@@ -214,6 +214,10 @@
       "gl.kind": "Goal", "gl.per": "Period", "gl.target": "Target (amount or number)", "gl.add": "Add goal", "gl.need": "Pick a goal and a target above zero.",
       "gl.full": "Up to {n} goals: remove one first.", "gl.del": "Remove the goal {n}",
       "gl.hint": "Income from Budget, sales from Billing's issued documents, orders from Shop, habits from Habits (days done, or the sum of a number habit). Goals follow you to all your devices.",
+      "w.glance": "Week at a glance", "d.glance": "Today and the next six days side by side; drag a task or an event onto another day",
+      "wg.today": "Today", "wg.tomorrow": "Tomorrow", "wg.late": "late", "wg.none": "Nothing", "wg.more": "+{n}", "wg.moreN": "{n} more on {d}",
+      "wg.hint": "Drag a to-do or one of your own events onto another day (on a phone: hold, then drag; with the keyboard: Alt+← or Alt+→). To-Do moves the to-do with Undo; Calendar opens the event with the new day, saved on Save.",
+      "wg.moveKey": "Alt+← or Alt+→ moves it a day", "wg.moved": "{t} → {d}", "wg.wait": "Reading the week…",
       "w.focus": "Focus", "d.focus": "Start or stop the Timesheet timer on one of today's tasks, or a pomodoro in Time, and see today's tracked time",
       "fc.none": "Turn Timesheet on in the summary to use this card.", "fc.noname": "Timer without a description", "fc.since": "Running since {t}",
       "fc.stop": "Stop", "fc.pomo": "Pomodoro", "fc.start": "Start timer", "fc.task": "Task to work on", "fc.pick": "Pick one of today's tasks",
@@ -450,6 +454,10 @@
       "gl.kind": "Στόχος", "gl.per": "Περίοδος", "gl.target": "Στόχος (ποσό ή αριθμός)", "gl.add": "Προσθήκη στόχου", "gl.need": "Διάλεξε στόχο και ποσό πάνω από το μηδέν.",
       "gl.full": "Έως {n} στόχοι: αφαίρεσε πρώτα έναν.", "gl.del": "Αφαίρεση του στόχου {n}",
       "gl.hint": "Τα έσοδα από τα Έσοδα & Έξοδα, οι πωλήσεις από τα εκδομένα παραστατικά της Τιμολόγησης, οι παραγγελίες από το Κατάστημα, οι συνήθειες από τις Συνήθειες (μέρες που έγιναν ή το άθροισμα μιας αριθμητικής). Οι στόχοι σε ακολουθούν σε όλες τις συσκευές σου.",
+      "w.glance": "Η εβδομάδα με μια ματιά", "d.glance": "Σήμερα και οι επόμενες έξι μέρες δίπλα δίπλα· σύρε μια εργασία ή ένα γεγονός σε άλλη μέρα",
+      "wg.today": "Σήμερα", "wg.tomorrow": "Αύριο", "wg.late": "εκπρόθεσμο", "wg.none": "Τίποτα", "wg.more": "+{n}", "wg.moreN": "Άλλα {n} την {d}",
+      "wg.hint": "Σύρε μια εργασία των Εργασιών ή ένα δικό σου γεγονός σε άλλη μέρα (στο κινητό: κράτα πατημένο και σύρε· με το πληκτρολόγιο: Alt+← ή Alt+→). Οι Εργασίες τη μεταφέρουν με Αναίρεση· το Ημερολόγιο ανοίγει το γεγονός με τη νέα μέρα και το αποθηκεύει με την Αποθήκευση.",
+      "wg.moveKey": "Alt+← ή Alt+→ το μετακινεί μια μέρα", "wg.moved": "{t} → {d}", "wg.wait": "Διαβάζω την εβδομάδα…",
       "w.focus": "Συγκέντρωση", "d.focus": "Ξεκίνα ή σταμάτα το χρονόμετρο των Ωρών εργασίας σε μια από τις σημερινές εργασίες, ή ένα pomodoro στην Ώρα, και δες τον χρόνο της ημέρας",
       "fc.none": "Άνοιξε τις Ώρες εργασίας στη σύνοψη για να δουλέψει αυτή η κάρτα.", "fc.noname": "Χρονόμετρο χωρίς περιγραφή", "fc.since": "Μετράει από τις {t}",
       "fc.stop": "Στάση", "fc.pomo": "Pomodoro", "fc.start": "Έναρξη χρονομέτρου", "fc.task": "Εργασία για να δουλέψεις", "fc.pick": "Διάλεξε μια σημερινή εργασία",
@@ -743,6 +751,18 @@
       }
     } catch (e) {}
   })();
+  // Πίνακας proposal 9: the week at a glance joins a saved layout once,
+  // after Your day.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-glance")) return;
+      localStorage.setItem("oros-today-glance", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["glance"], ["agenda", "goals", "focus", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας proposal 7: Goals joins a saved layout once, after Focus.
   (function () {
     try {
@@ -947,6 +967,7 @@
       cashLoad(res);
       statsLoad(res);
       focusLoad(res);
+      glanceLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1401,6 +1422,7 @@
     if (id === "btns") return btnsWidget(it);
     if (id === "focus") return focusWidget(it, res);
     if (id === "goals") return goalsWidget(it, res);
+    if (id === "glance") return glanceWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -3368,6 +3390,181 @@
       bar.appendChild(fill);
       box.appendChild(bar);
     }
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 9 (BR-TODAY-65): the week at a glance ----------
+  // Today (with the late tasks) and the next six days side by side. A
+  // to-do or an own event that does not repeat can be dragged onto
+  // another day (mouse; a long press on touch; Alt+←/→ from the
+  // keyboard); the app does it: To-Do moves the to-do with Undo
+  // ({ later: { list, item, to } }), Calendar opens the event with
+  // that day, saved on Save ({ postpone: { ev, date, to } }). The
+  // Dashboard writes nothing.
+  var GL_DAYS = 6, GL_SHOW = 5;
+  var glanceRes = null, glanceSeq = 0, glDrag = false;
+  function glanceLoad(res) {
+    var H = host(), my = ++glanceSeq;
+    if (!H || typeof H.days !== "function" || L.ids(layout).indexOf("glance") < 0) return;
+    H.days(GL_DAYS).then(function (o) {
+      if (my !== glanceSeq) return;
+      var was = JSON.stringify(glanceRes);
+      glanceRes = { today: res.today, v: o && o.today === res.today && Array.isArray(o.rows) ? o.rows : [] };
+      if (was !== JSON.stringify(glanceRes) && !editing && !glDrag && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  // How a row moves to another day, or null when it cannot.
+  function glanceMove(r) {
+    var tg = r && r.target;
+    if (r.app === "todo" && r.kind === "task" && tg && typeof tg.list === "string" && typeof tg.item === "string") {
+      return { k: "later", app: "todo", to: function (d) { return { later: { list: tg.list, item: tg.item, to: d } }; } };
+    }
+    if (r.app === "calendar") {
+      var a = (r.acts || []).filter(function (x) { return x && x.k === "postpone" && x.target && x.target.postpone; })[0];
+      if (a) return { k: "postpone", app: "calendar", to: function (d) { return { postpone: Object.assign({}, a.target.postpone, { to: d }) }; } };
+    }
+    return null;
+  }
+  function glanceLabel(d, i) {
+    if (i === 0) return t("wg.today");
+    if (i === 1) return t("wg.tomorrow");
+    try { return new Date(d + "T12:00:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric" }); }
+    catch (e) { return d.slice(8, 10); }
+  }
+  function glanceDo(r, d, label) {
+    var m = glanceMove(r), H = host();
+    if (!m || !H || !d || d === r.due) return;
+    say(t("wg.moved", { t: r.title, d: label }));
+    H.act({ k: m.k, app: m.app, target: m.to(d) });
+  }
+  function glanceDayAt(x, y) {
+    var n = document.elementFromPoint(x, y);
+    n = n && n.closest ? n.closest(".wg-day") : null;
+    return n;
+  }
+  function glanceDrag(chip, r, box, after) {
+    var st = null, moved = false;
+    function begin() {
+      st.on = true; glDrag = true;
+      chip.classList.add("wg-drag");
+      box.classList.add("wg-dragging");
+    }
+    function mark(n) {
+      box.querySelectorAll(".wg-day.drop").forEach(function (x) { if (x !== n) x.classList.remove("drop"); });
+      if (n && box.contains(n)) n.classList.add("drop");
+    }
+    function mv(e) {
+      if (!st || e.pointerId !== st.id) return;
+      var dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if (!st.on) {
+        if (st.touch) { if (Math.abs(dx) + Math.abs(dy) > 10) end(null); return; }   // a scroll
+        if (Math.abs(dx) + Math.abs(dy) < 6) return;
+        begin();
+      }
+      e.preventDefault();
+      chip.style.transform = "translate(" + dx + "px," + dy + "px)";
+      mark(glanceDayAt(e.clientX, e.clientY));
+    }
+    function end(e) {
+      if (!st || (e && e.pointerId !== st.id)) return;
+      clearTimeout(st.timer);
+      var on = st.on;
+      st = null; glDrag = false;
+      document.removeEventListener("pointermove", mv, true);
+      document.removeEventListener("pointerup", end, true);
+      document.removeEventListener("pointercancel", end, true);
+      chip.style.transform = "";
+      chip.classList.remove("wg-drag");
+      box.classList.remove("wg-dragging");
+      mark(null);
+      if (!on) return;
+      moved = true;
+      setTimeout(function () { moved = false; }, 0);
+      var n = e && e.type === "pointerup" ? glanceDayAt(e.clientX, e.clientY) : null;
+      if (n && box.contains(n)) glanceDo(r, n.getAttribute("data-day"), n.getAttribute("data-label"));
+      after();
+    }
+    chip.addEventListener("pointerdown", function (e) {
+      if (editing || st || (e.pointerType === "mouse" && e.button !== 0)) return;
+      st = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType === "touch", timer: 0 };
+      if (st.touch) st.timer = setTimeout(function () { if (st && !st.on) begin(); }, 450);
+      document.addEventListener("pointermove", mv, true);
+      document.addEventListener("pointerup", end, true);
+      document.addEventListener("pointercancel", end, true);
+    });
+    chip.addEventListener("touchmove", function (e) { if (st && st.on) e.preventDefault(); }, { passive: false });
+    chip.addEventListener("contextmenu", function (e) { if (st) e.preventDefault(); });
+    return function () { return moved; };
+  }
+  function glanceWidget(it, res) {
+    var H = host(), A = parentWin() && parentWin().OrosTodayAgg;
+    if (!H || typeof H.days !== "function" || !A) return null;
+    var rows = glanceRes && glanceRes.today === res.today ? glanceRes.v : undefined;
+    var box = chartShell(it, "glance-w", t("w.glance"), "");
+    if (rows === undefined) { box.appendChild(el("div", "more", t("wg.wait"))); return box; }
+    var today = res.today, days = [];
+    for (var i = 0; i <= GL_DAYS; i++) days.push(A.addDays(today, i));
+    var grid = el("div", "wg-days");
+    var all = ui.wgAll || (ui.wgAll = {});
+    days.forEach(function (d, i) {
+      var label = glanceLabel(d, i);
+      var mine = rows.filter(function (r) { return i === 0 ? r.due <= d : r.due === d; }).sort(function (a, b) {
+        var la = a.due < today ? 0 : 1, lb = b.due < today ? 0 : 1;
+        if (la !== lb) return la - lb;
+        if (a.time !== b.time) return a.time === null ? 1 : b.time === null ? -1 : a.time < b.time ? -1 : 1;
+        return a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1;
+      });
+      var col = el("div", "wg-day" + (i === 0 ? " wg-now" : ""));
+      col.setAttribute("data-day", d);
+      col.setAttribute("data-label", label);
+      col.setAttribute("role", "group");
+      col.setAttribute("aria-label", label);
+      var hd = el("div", "wg-head");
+      hd.appendChild(el("span", "wg-name", label));
+      if (mine.length) hd.appendChild(el("span", "wg-n", String(mine.length)));
+      col.appendChild(hd);
+      var ul = el("ul", "wg-list");
+      mine.forEach(function (r, j) {
+        if (j >= GL_SHOW && !all[d]) return;
+        var li = el("li", "");
+        var m = glanceMove(r), late = r.due < today;
+        var c = el("button", "wg-chip" + (late ? " late" : "") + (r.kind === "event" ? " ev" : "") + (m ? " can" : ""));
+        c.type = "button";
+        if (r.time) c.appendChild(el("span", "time", r.time));
+        c.appendChild(el("span", "wg-t", r.title));
+        var info = appInfo(r.app);
+        var tip = info.name + (late ? " · " + t("wg.late") : "") + (m ? " · " + t("wg.moveKey") : "");
+        c.title = tip;
+        c.setAttribute("aria-label", (r.time ? r.time + " " : "") + r.title + " · " + tip);
+        var dragged = m ? glanceDrag(c, r, box, function () { if (last) render(); }) : null;
+        c.addEventListener("click", function () { if (editing || (dragged && dragged())) return; H.open(r.app, r.target); });
+        if (m) {
+          c.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Alt+ArrowRight");
+          c.addEventListener("keydown", function (e) {
+            if (editing || !e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+            e.preventDefault();
+            var k = Math.max(0, Math.min(GL_DAYS, (late ? 0 : i) + (e.key === "ArrowRight" ? 1 : -1)));
+            glanceDo(r, days[k], glanceLabel(days[k], k));
+          });
+        }
+        li.appendChild(c);
+        ul.appendChild(li);
+      });
+      if (mine.length > GL_SHOW && !all[d]) {
+        var mb = el("button", "det-act wg-more", t("wg.more", { n: mine.length - GL_SHOW }));
+        mb.type = "button";
+        mb.setAttribute("aria-label", t("wg.moreN", { n: mine.length - GL_SHOW, d: label }));
+        mb.addEventListener("click", function () { all[d] = true; render(); });
+        var lm = el("li", "");
+        lm.appendChild(mb);
+        ul.appendChild(lm);
+      }
+      if (!mine.length) ul.appendChild(el("li", "wg-none", t("wg.none")));
+      col.appendChild(ul);
+      grid.appendChild(col);
+    });
+    box.appendChild(grid);
+    if (editing) box.appendChild(el("div", "more", t("wg.hint")));
     return box;
   }
 

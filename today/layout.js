@@ -71,7 +71,8 @@
     plan:    { kind: "tile", sizes: ["M", "L", "F"], def: "L" },  //   this year's plan against actual
     clients: { kind: "tile", sizes: ALL, def: "M" },              //   revenue by client
     week:    { kind: "tile", sizes: ["M", "L", "F"], def: "M" },  //   revenue by week
-    goals:   { kind: "tile", sizes: ALL, def: "M" }               // Πίνακας proposal 7 (BR-TODAY-64): goals with progress
+    goals:   { kind: "tile", sizes: ALL, def: "M" },              // Πίνακας proposal 7 (BR-TODAY-64): goals with progress
+    glance:  { kind: "tile", sizes: ["M", "L", "F"], def: "F" }   // Πίνακας proposal 9 (BR-TODAY-65): the week at a glance, drag to another day
   };
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
@@ -83,18 +84,18 @@
   var EXT_SPEC = { kind: "list", sizes: ALL, def: "M", ext: true };
   function isExt(id) { return typeof id === "string" && EXT_RE.test(id); }
   function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : null; }
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
   // Πίνακας item 20 (BR-TODAY-52): no clock in the default and the work
   // profiles (the top bar has the time); Customise adds it back.
   var PROFILES = {
-    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "goals", "ask", "tips", "agenda", "overdue", "today", "soon", "flow", "owed", "titles", "cats", "plan", "clients", "week", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
-    freelancer: ["top", "attn", "kpi", "quick", "btns", "focus", "goals", "agenda", "overdue", "today", "soon", "flow", "owed", "clients", "week", "cats", "plan", "cash", "events", "todos", "feeds"],
+    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "goals", "ask", "tips", "agenda", "glance", "overdue", "today", "soon", "flow", "owed", "titles", "cats", "plan", "clients", "week", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
+    freelancer: ["top", "attn", "kpi", "quick", "btns", "focus", "goals", "agenda", "glance", "overdue", "today", "soon", "flow", "owed", "clients", "week", "cats", "plan", "cash", "events", "todos", "feeds"],
     shop:       ["top", "attn", "kpi", "quick", "btns", "goals", "overdue", "today", "soon", "titles", "week", "flow", "owed", "cats", "cash", "feeds", "events", "todos"],
-    creator:    ["top", "attn", "tips", "agenda", "today", "soon", "events", "todos", "habits"],
-    student:    ["top", "attn", "agenda", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
+    creator:    ["top", "attn", "tips", "agenda", "glance", "today", "soon", "events", "todos", "habits"],
+    student:    ["top", "attn", "agenda", "glance", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
     home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "habits", "events"]
   };
   var PROFILE_ORDER = ["all", "freelancer", "shop", "creator", "student", "home"];
@@ -813,7 +814,8 @@
     weather: ["life"], water: ["life"], habits: ["life"], together: ["life"],
     events: ["work"], todos: ["work"], cash: ["money"], ai: ["money", "work"], kpi: ["money", "shop"],
     flow: ["money"], owed: ["money"], titles: ["shop"], quick: "*", btns: "*", focus: ["work"],
-    cats: ["money"], plan: ["money"], clients: ["money", "work"], week: ["money", "shop"], goals: "*"
+    cats: ["money"], plan: ["money"], clients: ["money", "work"], week: ["money", "shop"], goals: "*",
+    glance: ["work", "life"]
   };
   // Πίνακας W26: the number row joins a saved layout once, under
   // Attention (today.js keeps the "once" on the device).

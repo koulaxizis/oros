@@ -923,6 +923,25 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .focus-w .fc-btn.primary { background: var(--accent); color: var(--accent-fg, #fff); border-color: var(--accent); }
 .focus-w .fc-bar { height: 6px; margin: 0 12px 10px; border-radius: 3px; background: var(--border); overflow: hidden; }
 .focus-w .fc-fill { display: block; height: 100%; background: var(--accent); }
+/* Πίνακας proposal 9 (BR-TODAY-65): the week at a glance */
+.glance-w .wg-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 12px 10px; }
+.glance-w.size-M .wg-days { grid-template-columns: 1fr; }
+.glance-w .wg-day { min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
+.glance-w .wg-day.wg-now { border-color: var(--accent); }
+.glance-w .wg-day.drop { background: var(--accent-soft); border-style: dashed; border-color: var(--accent); }
+.glance-w .wg-head { display: flex; justify-content: space-between; gap: 4px; font-size: 0.8rem; font-weight: 600; margin: 0 2px 4px; }
+.glance-w .wg-n { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.glance-w .wg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.glance-w .wg-chip { display: flex; gap: 4px; width: 100%; min-height: 32px; align-items: center; text-align: start; font: inherit; font-size: 0.8rem; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-bg); color: inherit; cursor: pointer; }
+.glance-w .wg-chip.can { cursor: grab; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.glance-w .wg-chip.ev { border-inline-start: 3px solid var(--accent); }
+.glance-w .wg-chip.late .wg-t { color: var(--danger); }
+.glance-w .wg-chip .time { font-variant-numeric: tabular-nums; opacity: 0.75; }
+.glance-w .wg-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glance-w .wg-chip.wg-drag { position: relative; z-index: 5; pointer-events: none; cursor: grabbing; box-shadow: 0 6px 16px var(--shadow); opacity: 0.92; }
+.glance-w .wg-none { font-size: 0.75rem; opacity: 0.55; padding: 2px; }
+.glance-w .wg-more { font-size: 0.75rem; }
+@media (max-width: 760px) { .glance-w .wg-days { grid-template-columns: 1fr; } .glance-w .wg-chip { min-height: 40px; } }
 /* Πίνακας proposal 6 (BR-TODAY-63): plan line and the four new charts */
 .plan-chart .plan-line { stroke: var(--text, currentColor); stroke-width: 2; stroke-dasharray: 4 3; opacity: 0.8; }
 .plan-chart .bar-out.over { opacity: 0.9; }

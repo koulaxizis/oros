@@ -33,7 +33,7 @@ test("the widget is on the board and only opens the apps", () => {
   assert.ok(L.PROFILES.freelancer.includes("focus"));
   assert.ok(L.inTab("focus", "work"));
   const tj = read("today/today.js");
-  const i = tj.indexOf("  function focusWidget(it, res) {"), j = tj.indexOf("  // Πίνακας W7: the shell's command bar");
+  const i = tj.indexOf("  function focusWidget(it, res) {"), j = tj.indexOf("  // ---------- Πίνακας proposal 9 (BR-TODAY-65)");
   assert.ok(i > 0 && j > i);
   const w = tj.slice(i, j);
   assert.doesNotMatch(w, /localStorage|innerHTML|fetch\(/);

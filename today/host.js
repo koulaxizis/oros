@@ -251,6 +251,29 @@
       return apps.filter(function (a) { return n[a.id]; }).map(function (a) { return { id: a.id, name: a.name, n: n[a.id] }; });
     });
   }
+  // Πίνακας proposal 9 (BR-TODAY-65): the week at a glance. The rows
+  // (clean, as the summary has them) of today and the next `days` days
+  // (1–13), with the late tasks under today; top lines and rows with no
+  // day are left out. Same providers and switches as the summary.
+  // → Promise<{ today, rows: [row] }>
+  function days(n) {
+    n = Math.max(1, Math.min(13, Math.floor(Number(n)) || 6));
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), apps = todayApps(), now = Date.now(), today = A.ymdOf(new Date(now)), on = {};
+    apps.forEach(function (a) { on[a.id] = A.appOn(data, a.id); });
+    return Promise.all(apps.filter(function (a) { return on[a.id]; }).map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, horizon: n, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: strictOn() };
+      return A.run(root.orosTodayProviders, ctx, { enabled: function (id) { return !!on[id]; } });
+    }).then(function (res) {
+      var last = A.addDays(today, n);
+      return { today: today, rows: res.rows.filter(function (r) {
+        if (r.kind === "info" || !r.due || r.due > last) return false;
+        return r.due >= today || r.kind === "task";
+      }) };
+    });
+  }
   // Πίνακας W9 (BR-TODAY-30): the inputs of the cash forecast, from the
   // Budget and Billing providers' cash(ctx, days) (read-only), when
   // they are switched on in the summary. Never under Sensitive work.
@@ -642,6 +665,7 @@
     agenda: agenda,
     agendaApps: agendaApps,
     week: week,
+    days: days,
     open: open,
     done: done,
     act: act,
