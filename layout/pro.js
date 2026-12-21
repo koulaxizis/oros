@@ -85,6 +85,7 @@
   // margins, bleed, slug and gutter are in mm; the trim in st.u.
   // a starter book (LY-N1): layout/starters.js where it is loaded
   function starter() { return node ? require("./starters.js") : root.LY_START; }
+  function houseLib() { try { return node ? require("./house.js") : root.LY_HOUSE || null; } catch (e) { return null; } }
   function retrimLib() { return node ? require("./retrim.js") : root.LY_RETRIM; }
   function coverKit() { return node ? require("../designkit/cover.js") : root.orosDK && root.orosDK.cover; }
   // LY-COVER (Γ8): the spine in mm for a cover create step: spine typed (≥ 0)
@@ -328,10 +329,14 @@
     function inR(n) { return !rg || (n >= rg[0] && n <= rg[1]); }
     if (rg) o.pages_shown = rg[0] === rg[1] ? String(rg[0]) : rg[0] + "-" + rg[1];
     if (rg && rg[0] > order.length) o.pages_note = "The document has " + order.length + " pages.";
+    // a house style's pages: front, body or back (chat-20261212-7 #2)
+    var HL = houseLib(), hsRole = null;
+    if (HL && HL.houseOf(doc) && HL.pageRoles) hsRole = HL.pageRoles(doc).map(function (r) { return r.role; });
     o.page_list = order.map(function (p, i) { return [p, i]; }).filter(function (x) { return inR(x[1] + 1); }).slice(0, MAX_PAGES_OUT).map(function (x) {
       var p = x[0], i = x[1];
       var e = { page: i + 1, number: labels[i].label, side: M.sideOf(doc, i) === "L" ? "left" : "right", id: p.id };
       if (p.ms) e.master = msName[p.ms] || "";
+      if (hsRole) e.part = hsRole[i] + (p.ext && p.ext.hsr ? " (set)" : "");
       var sc = M.secOfPage(p);
       if (sc) e.section = { start: sc.n >= 0 ? sc.n : "continues", numstyle: sc.f, prefix: sc.pre };
       var ps = M.pageSize(doc, p);
@@ -457,6 +462,7 @@
       // E4 / E7: colour by swatch name, small caps, position, next style, GREP styles
       styleLook(p, e);
       if (p.ext && p.ext.next && psName[p.ext.next]) e.next = psName[p.ext.next];
+      if (p.ext && typeof p.ext.tabr === "string") e.right_tab = !p.ext.tabr ? "off" : ({ ".": "dots", "\u00b7": "middots", "_": "line", "-": "dashes", " ": "space" })[p.ext.tabr] || "dots";
       if (p.ext && Array.isArray(p.ext.grep) && p.ext.grep.length) e.grep = p.ext.grep.map(function (r) { return { grep: r.re, character_style: csName[r.cs] || r.cs }; });
       return e;
     });
@@ -557,6 +563,7 @@
     return 1;
   }
   var PS_SET = { size: 1, lead: 1, align: 1, track: 1, sb: 1, sa: 1, fi: 1, li: 1, ri: 1 };
+  var RIGHT_TAB = { dots: ".", middots: "\u00b7", line: "_", dashes: "-", space: " ", off: null };
   function defStyle(doc, st, now, idf, env) {
     var para = st.kind !== "char", list = para ? doc.pstyles : doc.cstyles, pre = para ? "ps" : "cs";
     if (!st.name) return 0;
@@ -624,6 +631,14 @@
           var rules = (Array.isArray(x.grep) ? x.grep : []).filter(function (r) { return r && r.re !== st.grep; }).concat([{ re: String(st.grep), cs: gcs.id }]).slice(-10);
           if (JSON.stringify(rules) !== JSON.stringify(x.grep || [])) { x.grep = rules; n = 1; }
         }
+      }
+      // house style wave (inbox chat-20261212-8 #3): the line's last tab
+      // is a right tab with a leader (designkit text.js ext.tabr)
+      if (st.right_tab && RIGHT_TAB[st.right_tab] !== undefined) {
+        var tr = RIGHT_TAB[st.right_tab];
+        // off is kept as "" (none, also for contents layout_book makes)
+        if (tr === null) tr = "";
+        if (x.tabr !== tr) { x.tabr = tr; n = 1; }
       }
       // LY-HLVL: the heading level (outprof.js setLevel reads ext.lvl)
       if (typeof st.level === "number" && st.level >= 0 && st.level <= 3 && x.lvl !== Math.floor(st.level)) { x.lvl = Math.floor(st.level); n = 1; }
@@ -1167,9 +1182,17 @@
   function housePages(doc, house, meta, st, now, idf, fill) {
     var nid = idf || M.newId, out = { front: 0, back: 0, blank: 0 };
     if (!house) return out;
-    var ho = M.pagesInOrder(house), bi = -1;
-    ho.forEach(function (p, i) { if (bi < 0 && p.ext && p.ext.hs === "body") bi = i; });
-    var front = bi < 0 ? ho.slice() : ho.slice(0, bi), back = bi < 0 ? [] : ho.slice(bi + 1);
+    var HL = houseLib(), front, back;
+    if (HL && HL.pageRoles) {
+      // its pages' parts worked out from what is on them (chat-20261212-7 #2)
+      var pr = HL.pageRoles(house);
+      front = pr.filter(function (r) { return r.role === "front"; }).map(function (r) { return r.pg; });
+      back = pr.filter(function (r) { return r.role === "back"; }).map(function (r) { return r.pg; });
+    } else {
+      var ho = M.pagesInOrder(house), bi = -1;
+      ho.forEach(function (p, i) { if (bi < 0 && p.ext && p.ext.hs === "body") bi = i; });
+      front = bi < 0 ? ho.slice() : ho.slice(0, bi); back = bi < 0 ? [] : ho.slice(bi + 1);
+    }
     if (st.where === "front") back = [];
     if (st.where === "back") front = [];
     if (st.where === "none") { front = []; back = []; }
