@@ -475,6 +475,41 @@
       try { return p.consign(ctx) || []; } catch (x) { return null; }
     });
   }
+  // Πίνακας proposal 29 (BR-TODAY-84): the Studio projects and Layout
+  // documents changed last, through each app's own search provider
+  // (studio/search.js, layout/search.js: names and change times; the
+  // text is dropped): [{ app, name, id, t, when }] newest first (≤ 12); null when both are off;
+  // { strict: true } during Sensitive work (it names documents).
+  var RECENT_APPS = ["studio", "layout"];
+  function recentWork() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read();
+    var apps = allApps().filter(function (a) {
+      return RECENT_APPS.indexOf(a.id) >= 0 && a.type === "internal" && A.appOn(data, a.id) &&
+        typeof a.url === "string" && /^[a-z0-9_-]+\/$/.test(a.url);
+    });
+    if (!apps.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return Promise.all(apps.map(function (a) {
+      return loadOne(a.url + "search.js" + (version ? "?v=" + encodeURIComponent(version) : "")).then(function () {
+        var list = root.orosSearchProviders || [], p = null;
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === a.id) p = list[i];
+        if (!p || typeof p.search !== "function") return [];
+        var hits = [];
+        try { hits = p.search({ q: "", lang: lang(), readJSON: readJSON, readRaw: readRaw }) || []; } catch (x) { return []; }
+        return (Array.isArray(hits) ? hits : []).filter(function (h) {
+          return h && typeof h.id === "string" && h.id.length <= 64 && typeof h.when === "number" && h.when > 0;
+        }).map(function (h) {
+          return { app: a.id, name: String(a.name || a.id).slice(0, 60), id: h.id, t: String(h.title || "").slice(0, 120), when: h.when };
+        });
+      });
+    })).then(function (all) {
+      var out = [].concat.apply([], all);
+      out.sort(function (x, y) { return y.when - x.when; });
+      return out.slice(0, 12);
+    }, function () { return null; });
+  }
   // Πίνακας proposal 25 (BR-TODAY-83): Publishing's titles in the works
   // (provider stages(ctx)); null when it is off.
   function pubStages() {
@@ -900,6 +935,7 @@
     mailClients: mailClients,
     newsPulse: newsPulse,
     pubStages: pubStages,
+    recentWork: recentWork,
     board: board,
     aiUse: aiUse,
     ship: ship,

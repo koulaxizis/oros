@@ -217,6 +217,8 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.recent": "Recent work", "d.recent": "The Studio projects and Layout documents you changed last, to pick up where you left off",
+      "rw.today": "today, {t}", "rw.yday": "yesterday, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Nothing yet: your Studio projects and Layout documents show here",
       "w.pubplan": "Titles in the works", "d.pubplan": "Each title's late and next release-plan step and its release day, from Publishing",
       "pp.late": "late: {s}", "pp.lateN": "{n} steps late", "pp.next": "{s}, {d}", "pp.steps": "{a} of {b} steps done", "pp.rel": "release {d}",
       "pp.kb": "steps on its Kanban card", "pp.row": "{t}: {a}", "pp.empty": "No title in the works: add one in Publishing",
@@ -531,6 +533,8 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.recent": "Πρόσφατη δουλειά", "d.recent": "Τα έργα του Studio και τα έγγραφα του Layout που άλλαξες τελευταία, για να συνεχίσεις από εκεί που σταμάτησες",
+      "rw.today": "σήμερα, {t}", "rw.yday": "χθες, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Τίποτα ακόμη: εδώ φαίνονται τα έργα σου στο Studio και τα έγγραφα στο Layout",
       "w.pubplan": "Τίτλοι σε εξέλιξη", "d.pubplan": "Για κάθε τίτλο, το βήμα του πλάνου έκδοσης που άργησε, το επόμενο και η μέρα κυκλοφορίας, από τις Εκδόσεις",
       "pp.late": "καθυστερεί: {s}", "pp.lateN": "{n} βήματα καθυστερούν", "pp.next": "{s}, {d}", "pp.steps": "{a} από {b} βήματα έγιναν", "pp.rel": "κυκλοφορία {d}",
       "pp.kb": "τα βήματα είναι στην κάρτα Kanban", "pp.row": "{t}: {a}", "pp.empty": "Κανένας τίτλος σε εξέλιξη: πρόσθεσε έναν στις Εκδόσεις",
@@ -895,6 +899,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 29: Recent work joins a saved layout once, after
+  // Titles in the works.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-recent")) return;
+      localStorage.setItem("oros-today-recent", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["recent"], ["pubplan", "news", "soon"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1331,6 +1347,7 @@
       mailcliLoad(res);
       newsLoad(res);
       pubplanLoad(res);
+      recentLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1813,6 +1830,7 @@
     if (id === "mailcli") return mailcliWidget(it);
     if (id === "news") return newsWidget(it);
     if (id === "pubplan") return pubplanWidget(it);
+    if (id === "recent") return recentWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4705,6 +4723,58 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 29 (BR-TODAY-84): recent work ----------
+  // The Studio projects and Layout documents changed last (host
+  // recentWork, through their own search providers: name and time
+  // only), newest first; a row opens the project or the document.
+  // Hidden during Sensitive work. Read only.
+  var rwRes, rwSeq = 0;
+  function recentLoad(res) {
+    var H = host(), my = ++rwSeq;
+    if (!H || typeof H.recentWork !== "function" || L.ids(layout).indexOf("recent") < 0) return;
+    H.recentWork().then(function (o) {
+      if (my !== rwSeq) return;
+      var was = JSON.stringify(rwRes);
+      rwRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(rwRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function rwWhen(ms) {
+    try {
+      var d = new Date(ms), now = new Date(), y = new Date(now.getTime() - 86400000);
+      var hm = d.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" });
+      if (d.toDateString() === now.toDateString()) return t("rw.today", { t: hm });
+      if (d.toDateString() === y.toDateString()) return t("rw.yday", { t: hm });
+      return d.toLocaleDateString(loc(), { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+    } catch (e) { return ""; }
+  }
+  function recentWidget(it) {
+    var H = host();
+    if (!H || typeof H.recentWork !== "function") return null;
+    var r = rwRes ? rwRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "rw-w", t("w.recent"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r || !r.length) { box.appendChild(el("div", "more", t("rw.empty"))); return box; }
+    var ul = el("ul", "rs-list");
+    r.slice(0, it.size === "S" ? 3 : it.size === "M" ? 6 : 12).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n"), w = rwWhen(x.when);
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.t));
+      b.appendChild(el("span", "rs-a", w));
+      b.appendChild(el("span", "rs-p", x.name));
+      b.setAttribute("aria-label", t("rw.row", { t: x.t, a: x.name, w: w }));
+      b.addEventListener("click", function () {
+        if (!editing) H.open(x.app, x.app === "studio" ? { project: x.id } : { doc: x.id });
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
     return box;
   }
 
