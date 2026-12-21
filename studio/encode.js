@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — audio file encoders (v1.3.0; MP3 also streams a long mix in parts; 1.3.0 Opus opts.comments, AI-MARK-A)
+// orOS Studio — audio file encoders (v1.2.0; MP3 also streams a long mix in parts)
 // Pure code, no DOM: what Export writes besides WAV.
 //   - MP3: an MPEG-1 Layer III encoder written for orOS (CBR 128, 192
 //     or 320 kbit/s, 44.1 or 48 kHz, mono or stereo). Long blocks only,
@@ -732,9 +732,6 @@
     var tags = [];
     if (opts.title) tags.push("TITLE=" + opts.title);
     tags.push("ENCODER=orOS Studio");
-    (Array.isArray(opts.comments) ? opts.comments.slice(0, 16) : []).forEach(function (c) {   // AI-MARK-A (core.js aiTags)
-      if (typeof c === "string" && /^[A-Z][A-Z0-9_]{0,31}=./.test(c)) tags.push(c.slice(0, 400));
-    });
     w.packet(opusTags(opts.vendor || "orOS Studio", tags), 0, false); w.flush();
     var gp = 0, end = pre + (opts.total != null ? opts.total : Infinity);
     packets.forEach(function (p, i) {
@@ -793,7 +790,7 @@
           enc.close();
           var pre = head ? new DataView(head.buffer, head.byteOffset).getUint16(10, true) : 312;
           var hd = head || opusHead(ch, pre, 48000);
-          resolve(oggOpus(packets, { head: hd, total: n, title: opts.title, comments: opts.comments, vendor: "orOS Studio (WebCodecs)" }));
+          resolve(oggOpus(packets, { head: hd, total: n, title: opts.title, vendor: "orOS Studio (WebCodecs)" }));
         }, reject);
       }
       feed();

@@ -19,6 +19,13 @@
 // none was changed since the Assistant changed it, so a late Undo
 // never takes away newer work. Undo data: IndexedDB oros-atelier-assist
 // (store "undo"), this device only, 30 days, 50 entries.
+// AT-PIC (Chris 2026-12-15): add what=photo and bg path name picture
+// files in Claude's folders (Settings › orOS Gate, as Layout's place):
+// they are read first (a cloud-only orOS Drive file in memory through
+// orosVault.peek, never written back), stored as Atelier assets and
+// passed to the commands as env.pics; add's cutout then removes the new
+// photo's background here, on the device. Nothing in Claude's folders
+// is written, moved or deleted.
 // ============================================================
 (function () {
   "use strict";
@@ -146,6 +153,69 @@
   function cutPhotos(doc, st) {
     return C.pick(doc, st).filter(function (it) { return it.ax.k === "photo" && !it.ax.vid && it.a && !/-cutout\.png$/i.test(it.nm || ""); });
   }
+  // ---------- AT-PIC: pictures from Claude's folders ----------
+  var PIC_RX = /\.(jpe?g|png|webp|gif|bmp|tiff?|avif)$/i, MAX_PIC = 80 * 1024 * 1024;
+  var SECRET_FILE = /(^\.env)|(^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$)|(\.(kdbx|kdb|pem|key|p12|pfx|jks|keystore|asc|gpg|ovpn|ppk)$)/i;
+  function shellWin() { try { return window.parent && window.parent !== window ? window.parent : window; } catch (e) { return window; } }
+  // as layout/pro.js normPath: a clean /internal/… path, no dot segment
+  function normPath(f) {
+    var s = String(f == null ? "" : f).normalize("NFC").trim().replace(/\s*›\s*/g, "/").replace(/\\/g, "/").replace(/\/+/g, "/").replace(/\/$/, "");
+    if (!s || s.length > 1024) return "";
+    if (s.indexOf("/internal/") !== 0) s = "/internal/" + s.replace(/^\/+/, "");
+    var segs = s.slice(10).split("/");
+    for (var i = 0; i < segs.length; i++) if (!segs[i] || segs[i].charAt(0) === "." || /[\u0000-\u001f]/.test(segs[i])) return "";
+    return s;
+  }
+  function claudeFolders() {
+    var l = [];
+    try { var g = shellWin().orosGate; l = g && typeof g.folders === "function" ? g.folders() : []; } catch (e) { l = []; }
+    return (Array.isArray(l) ? l : []).map(normPath).filter(Boolean);
+  }
+  function picWhy(path) {
+    var n = normPath(path);
+    if (!n) return "not a path on the orOS disk";
+    var fl = claudeFolders();
+    if (!fl.some(function (f) { return n === f || n.indexOf(f + "/") === 0; })) return "not inside one of Claude's folders (Settings › orOS Gate › Claude's folders)";
+    if (SECRET_FILE.test(n.slice(n.lastIndexOf("/") + 1)) || !PIC_RX.test(n)) return "not a picture";
+    return "";
+  }
+  function readBytes(n) {
+    var W = shellWin(), V = null, F = null;
+    try { V = W.orosVault && typeof W.orosVault.peek === "function" ? W.orosVault : null; F = W.orosFS || window.orosFS || null; } catch (e) {}
+    try { if (V && V.isRemoteOnly && V.isRemoteOnly(n)) return V.peek(n).then(function (b) { return new Blob([b]); }); } catch (e) {}
+    if (!F) return Promise.reject(new Error("no disk"));
+    return Promise.resolve(F.read(n)).then(function (b) { return b instanceof Blob ? b : new Blob([b]); });
+  }
+  var picCache = {};
+  // steps → Promise<{ pics: { path: { a, iw, ih, nm } }, fails: [notes] }>
+  function loadPics(steps) {
+    var want = [], pics = {}, fails = [];
+    steps.forEach(function (st) {
+      var p = (st.op === "add" && st.what === "photo") || st.op === "bg" ? String(st.path || "").trim() : "";
+      if (p && want.indexOf(p) < 0) want.push(p);
+    });
+    var A = AT.A;
+    var chain = Promise.resolve();
+    want.forEach(function (p) {
+      chain = chain.then(function () {
+        var why = picWhy(p), n = normPath(p);
+        if (why) { fails.push("picture not placed: " + p.slice(0, 300) + " (" + why + ")"); return; }
+        if (picCache[n]) { pics[p] = picCache[n]; return; }
+        return readBytes(n).then(function (blob) {
+          if (blob.size > MAX_PIC) throw new Error("bigger than 80 MB");
+          var name = n.slice(n.lastIndexOf("/") + 1);
+          return A.importFile(new File([blob], name, { type: blob.type || "" })).then(function (r) {
+            if (AT.noteUpload) AT.noteUpload(r.id);
+            pics[p] = picCache[n] = { a: r.id, iw: r.w, ih: r.h, nm: name };
+          }, function () { throw new Error("the file is not a picture this device can open"); });
+        }).then(null, function (e) {
+          fails.push("picture not placed: " + p.slice(0, 300) + " (" + (e && (e.name === "NotFoundError" || /not.?found|could not be found/i.test(String(e.message || ""))) ? "no such file" : e && e.message ? String(e.message).slice(0, 120) : "the file could not be read") + ")");
+        });
+      });
+    });
+    return chain.then(function () { return { pics: pics, fails: fails }; });
+  }
+
   function sizeName(z) { return Math.round(z.w) + " × " + Math.round(z.h) + " " + (z.u || "px"); }
 
   var busy = false;
@@ -163,7 +233,10 @@
     if (AT.ed && AT.ed.exitText) AT.ed.exitText();
     AT.endGesture();
     var steps = chk.steps, notes = [], snaps = [], made = [], per = [], files = [], total = 0, docsChanged = 0, cut = 0, saved = [], outFail = [];
-    var slow = steps.some(function (s) { var k = C.CATALOG[s.op].kind; return k === "async" || k === "out"; });
+    var slow = steps.some(function (s) { var k = C.CATALOG[s.op].kind; return k === "async" || k === "out" || (s.op === "add" && s.cutout); });
+    var pics = {};
+    // AT-PIC: the commands' env, with the pictures read first; added: the new photos
+    function envP() { var e = env(notes); e.pics = pics; e.added = []; return e; }
     var CUT = window.AtelierCutout, cutOne = AT.recipes && AT.recipes.cutOne;
     var ctl = new AbortController(), stat = null, dlg = AT.$("dlg");
     if (slow) {
@@ -193,6 +266,21 @@
       total += o.k;
       docsChanged++;
     }
+    // Background removal on the device; count: each counts as a change
+    // (cutout); a new photo's (add cutout) is part of its add.
+    function cutJobs(jobs, count) {
+      if (!jobs.length) return;
+      if (!CUT || !cutOne) { if (notes.indexOf("noCut") < 0) notes.push("noCut"); return; }
+      var c2 = Promise.resolve();
+      jobs.forEach(function (j, i) {
+        c2 = c2.then(function () {
+          if (ctl.signal.aborted) return;
+          if (stat) stat.textContent = t("as.cutting", { i: i + 1, n: jobs.length });
+          return cutOne(j.o.w, j.it, ctl.signal).then(function () { if (count) j.o.k++; cut++; });
+        });
+      });
+      return c2;
+    }
     function oneDoc(start) {
       var works = [start], chain = Promise.resolve();
       steps.forEach(function (st) {
@@ -200,7 +288,15 @@
           if (ctl.signal.aborted) return;
           var kind = C.CATALOG[st.op].kind;
           if (kind === "new") return;
-          if (kind === "doc" || (kind === "size" && !st.copies)) { works.forEach(function (o) { o.k += C.apply(o.w, st, env(notes)); }); return; }
+          if (kind === "doc" || (kind === "size" && !st.copies)) {
+            var cj0 = [];
+            works.forEach(function (o) {
+              var e = envP();
+              o.k += C.apply(o.w, st, e);
+              e.added.forEach(function (x) { if (x.cut) cj0.push({ o: o, it: x.it }); });
+            });
+            return cutJobs(cj0, false);
+          }
           if (kind === "size") {
             // the designs so far are kept; their copies are the new work
             var next = [];
@@ -255,29 +351,26 @@
               return c4;
             }, function () { if (notes.indexOf("noCut") < 0) notes.push("noCut"); });
           }
-          if (!CUT || !cutOne) { if (notes.indexOf("noCut") < 0) notes.push("noCut"); return; }
           var jobs = [];
           works.forEach(function (o) { cutPhotos(o.w, st).forEach(function (it) { jobs.push({ o: o, it: it }); }); });
-          var c2 = Promise.resolve();
-          jobs.forEach(function (j, i) {
-            c2 = c2.then(function () {
-              if (ctl.signal.aborted) return;
-              if (stat) stat.textContent = t("as.cutting", { i: i + 1, n: jobs.length });
-              return cutOne(j.o.w, j.it, ctl.signal).then(function () { j.o.k++; cut++; });
-            });
-          });
-          return c2;
+          return cutJobs(jobs, true);
         });
       });
       return chain.then(function () { works.forEach(commit); });
     }
-    var chain = Promise.resolve();
+    var needPics = steps.some(function (s) { return (s.op === "add" && s.what === "photo") || (s.op === "bg" && s.path); });
+    var chain = !needPics ? Promise.resolve() : loadPics(steps).then(function (r) {
+      pics = r.pics;
+      r.fails.forEach(function (f) { if (notes.indexOf(f) < 0) notes.push(f); });
+    });
     if (fresh) {
       // create: the new design is made first; Undo removes it
-      var nd = C.makeNew(steps[0], env(notes));
-      AT.addDocs([nd], "");
-      made.push(nd.id);
-      chain = oneDoc({ id: nd.id, w: JSON.parse(JSON.stringify(AT.findDoc(nd.id))), before: null, k: 0, made: 1 });
+      chain = chain.then(function () {
+        var nd = C.makeNew(steps[0], env(notes));
+        AT.addDocs([nd], "");
+        made.push(nd.id);
+        return oneDoc({ id: nd.id, w: JSON.parse(JSON.stringify(AT.findDoc(nd.id))), before: null, k: 0, made: 1 });
+      });
     } else {
       ids.forEach(function (id) {
         chain = chain.then(function () {

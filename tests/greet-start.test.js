@@ -124,7 +124,7 @@ test("greeting: hours as the Start page, Today's line, the guards", () => {
 });
 
 test("greeting: Settings switch on this device, styles, strings and help", () => {
-  assert.match(SHELL, /greet: SOLO \? null : \{ on: greetOn\(\) \},/);
+  assert.match(SHELL, /greet: SOLO \? null : \{ on: greetOn\(\)(, dash: dashStartOn\(\))? \},/);
   assert.match(cut(SHELL, "settingsSet"), /case "greet":\s+greetSetUser\(!!value\);/);
   assert.match(read("settings/settings.js"), /switchBtn\(!!greet\.on, "greet", function \(v\) \{ set\("greet", v\); \}/);
   const core = read("settings/core.js"), de = read("i18n/de/settings.js");

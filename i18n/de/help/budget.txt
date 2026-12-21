@@ -61,6 +61,9 @@ Krypto bei Coinbase oder Binance: `Mengen aus Coinbase oder Binance` liest den T
 
 Eine Wohnung, ein Auto oder etwas Wertvolles ohne Marktpreis: Wähle `Wohnung, Auto oder anderer Wertgegenstand`, gib seinen `Wert` und den Tag dieses Werts ein (aus einem Gutachten, Anzeigen für Ähnliches oder dem, was du bezahlt hast) und, wenn du magst, seine Veränderung pro Jahr (etwa −15 für ein Auto, +2 bis +5 für eine Wohnung). Budget schreibt den Wert ab diesem Tag von selbst fort und zählt ihn heute zu deinem Nettovermögen; aktualisiere ihn, wann immer du es besser weißt.
 
+## Jahresplan
+Oben im Tab `Plan` hält der `Jahresplan`, was du in jedem Monat des Jahres einzunehmen und auszugeben erwartest, je Bereich: ein ruhiger Sommer, ein voller Dezember. Die Pfeile wechseln das Jahr. Wähle unter `Bereich` einen Bereich und tippe auf einen Monat, um seine `Einnahmen` und `Ausgaben` einzutragen; `Auch für die übrigen Monate` füllt die folgenden Monate mit, und ein leeres Feld entfernt diesen Plan. `Alle Bereiche` zählt die Bereiche zusammen. Jeder Monat zeigt den Plan neben dem, was wirklich ein- und ausging (`Tatsächlich`), und das Ergebnis; die Kacheln oben tun dasselbe für das ganze Jahr. Einträge zählen in ihrem Bereich; ohne Bereiche ist alles ein Plan. Claude kann denselben Plan über orOS Gate (`budget_plan`) lesen und füllen, auch je Kategorie; der Plan eines Monats ist dann seine Summe oder, ohne Summe, die Summe seiner Kategorien. Du wirst benachrichtigt und kannst es rückgängig machen.
+
 ## Umschläge
 Die Umschlagmethode (nullbasiert, wie bei YNAB) ist optional. Öffne den Tab `Plan` und drücke `Umschlagmethode starten`. Ab dann gilt:
 - `Zuzuweisen` ist das Geld, das noch keine Aufgabe hat: was deine Konten beim Start hatten, plus die Einnahmen seitdem, minus das, was du zugewiesen hast. Verteile es, bis dort 0 steht.
@@ -114,7 +117,7 @@ Eine Einnahmenkategorie kann als passives Einkommen zählen: Drücke `Passiv` da
 `Währung` legt die Hauptwährung fest, in der jede Summe steht (siehe Währungen). Ein Wechsel rechnet die vorhandenen Beträge nicht um.
 
 ## Synchronisierung und Sicherung
-Einträge, Konten, Umbuchungen, Kategorien, Limits, Umschläge, Sparziele, wiederkehrende Einträge und ihre Erinnerungen, Regeln, Bankprofile und die Währung synchronisieren über die [orOS-Synchronisierung](help:t/sync). Der offene Tab, deine CSV-Wahl und die Erinnerungsstunde bleiben auf diesem Gerät. Belegdateien reisen mit Vault Drive.
+Einträge, Konten, Umbuchungen, Kategorien, Limits, der Jahresplan, Umschläge, Sparziele, wiederkehrende Einträge und ihre Erinnerungen, Regeln, Bankprofile und die Währung synchronisieren über die [orOS-Synchronisierung](help:t/sync). Der offene Tab, deine CSV-Wahl und die Erinnerungsstunde bleiben auf diesem Gerät. Belegdateien reisen mit Vault Drive.
 
 Im Menü `Mehr`:
 - `Exportieren`: Wähle einen Zeitraum (`Dieser Monat`, dieses Jahr, letztes Jahr oder `Alles`) und speichere als `CSV`, `Excel` oder `PDF-Bericht`. Wähle für CSV griechisches Excel oder andere Apps, etwa die orOS-[Tabelle](app:spreadsheet). `In Tabelle öffnen` öffnet die Einträge und eine Zusammenfassung direkt in der [Tabelle](app:spreadsheet).

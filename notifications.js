@@ -22,7 +22,7 @@
   // mirrored arrays). "time" (alarms) and "system" (sync/version/
   // sc results) joined the toggleable universe: suppression is a
   // user decision there too.
-  const KNOWN_APPS = ['calendar', 'cycle', 'mood', 'todo', 'habits', 'time', 'system', 'weather', 'notes', 'quote', 'contacts', 'files', 'kanban', 'prompter', 'storage', 'spreadsheet', 'minimalism', 'television', 'plants', 'water', 'budget', 'health', 'garage', 'stock', 'petcare', 'feeds', 'travel', 'baby', 'chores', 'timesheet', 'shelf', 'mail', 'today', 'diary', 'stickies', 'crm', 'invoices', 'newsletter', 'maps', 'meals', 'flashcards', 'together', 'household', 'typing', 'automations', 'gamecenter', 'discover'];
+  const KNOWN_APPS = ['calendar', 'cycle', 'mood', 'todo', 'habits', 'time', 'system', 'weather', 'notes', 'quote', 'contacts', 'files', 'kanban', 'prompter', 'storage', 'spreadsheet', 'minimalism', 'television', 'plants', 'water', 'budget', 'health', 'garage', 'stock', 'petcare', 'feeds', 'travel', 'baby', 'chores', 'timesheet', 'shelf', 'mail', 'today', 'diary', 'stickies', 'crm', 'invoices', 'newsletter', 'maps', 'meals', 'flashcards', 'together', 'household', 'typing', 'automations', 'gamecenter', 'discover', 'programs'];
 
   // ——— Runtime state ———
   // NOT-R3: intervalId/pendingToasts/lastFireTimestamp removed —
@@ -1623,6 +1623,24 @@
     getSlice: () => state.slice
   };
 
+  // NOTIF-USB: one notice from a program on orOS USB.
+  function onDeskNotify(e) {
+    var n = null;
+    try { n = JSON.parse(String((e && e.detail) || '')); } catch (x) { return; }
+    if (!n || typeof n !== 'object') return;
+    var app = String(n.app || '').trim().slice(0, 80);
+    var summary = String(n.summary || '').trim().slice(0, 200);
+    var body = String(n.body || '').trim().slice(0, 1000);
+    var key = String(n.key || '').slice(0, 120);
+    if (!summary) summary = app;
+    if (!summary || !key) return;
+    emitCandidate({
+      ns: 'programs', type: 'program', key: key,
+      title: app && app !== summary ? app + ': ' + summary : summary,
+      body: body, ttlDays: 2
+    });
+  }
+
   // ===== INITIALIZATION =====
 
   function init() {
@@ -1642,6 +1660,15 @@
     // NT-1: no storage key (this module is always live, a closed-app
     // proxy is never needed) — and the merge function as 5th argument.
     window.orosSync.registerSlice('notifs', notifSliceGet, notifSliceSet, null, notifMerge);
+
+    // NOTIF-USB: programs on orOS USB (Flatpak programs such as Steam or
+    // Proton Mail Bridge) post the computer's desktop notifications; the
+    // USB's System extension hands them here (oros-usb system/notify.go)
+    // as a JSON string. Plain text only, inbox + toast like any app, its
+    // own switch ("programs"); the attribute tells the extension someone
+    // listens (it shows its own pop-up otherwise).
+    document.addEventListener('oros-desk-notify', onDeskNotify);
+    try { document.documentElement.setAttribute('data-oros-desk-notify', '1'); } catch (e) {}
 
     // Build GNOME-style toast stack container (top-right, below taskbar)
     ensureToastStack();

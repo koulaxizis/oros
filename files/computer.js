@@ -54,6 +54,7 @@
       "c.up":          "Go to parent folder",
       "c.refresh":     "Refresh",
       "c.dupes":       "Find duplicates here",
+      "c.space":       "What takes space here",
       "c.newFolder":   "New folder",
       "c.newFolderName": "New folder",
       "c.trash":       "Trash of this computer",
@@ -118,6 +119,14 @@
       "c.e.inside":    "A folder cannot go into itself",
       "c.e.verify":    "The copy did not match the original; the original was kept",
       "c.e.notempty":  "The folder is not empty",
+      "c.bt":          "Send to a phone (Bluetooth)",
+      "c.btPick":      "Send to which device?",
+      "c.btNone":      "No paired phone. Pair it first in the System panel › Bluetooth.",
+      "c.btSending":   "Sending “{name}” to {d}. Accept it on the phone.",
+      "c.btDone":      "“{name}” reached {d}",
+      "c.btFail":      "“{name}” did not reach {d}: {m}",
+      "c.btError":     "Could not send “{name}”: {m}",
+      "c.btBig":       "“{name}” is over 1 GB, too big for Bluetooth. Copy it with Drive or a USB cable instead.",
       "c.e.offline":   "orOS cannot reach the computer's files right now",
       "c.e.off":       "The Local disk is switched off in Settings › System",
       "c.e.norecycle": "This drive has no Recycle Bin. Delete it in Windows' File Explorer if you are sure.",
@@ -161,6 +170,7 @@
       "c.up":          "Στον γονικό φάκελο",
       "c.refresh":     "Ανανέωση",
       "c.dupes":       "Εύρεση διπλότυπων εδώ",
+      "c.space":       "Τι πιάνει χώρο εδώ",
       "c.newFolder":   "Νέος φάκελος",
       "c.newFolderName": "Νέος φάκελος",
       "c.trash":       "Κάδος αυτού του υπολογιστή",
@@ -225,6 +235,14 @@
       "c.e.inside":    "Ένας φάκελος δεν μπορεί να μπει μέσα στον εαυτό του",
       "c.e.verify":    "Το αντίγραφο δεν ταίριαξε με το πρωτότυπο· το πρωτότυπο κρατήθηκε",
       "c.e.notempty":  "Ο φάκελος δεν είναι άδειος",
+      "c.bt":          "Αποστολή σε κινητό (Bluetooth)",
+      "c.btPick":      "Σε ποια συσκευή να σταλεί;",
+      "c.btNone":      "Δεν υπάρχει συζευγμένο κινητό. Κάνε πρώτα σύζευξη από τον πίνακα Συστήματος › Bluetooth.",
+      "c.btSending":   "Στέλνεται το «{name}» στο {d}. Αποδέξου το στο κινητό.",
+      "c.btDone":      "Το «{name}» έφτασε στο {d}",
+      "c.btFail":      "Το «{name}» δεν έφτασε στο {d}: {m}",
+      "c.btError":     "Δεν στάλθηκε το «{name}»: {m}",
+      "c.btBig":       "Το «{name}» ξεπερνά το 1 GB, είναι πολύ μεγάλο για Bluetooth. Πέρασέ το με το Drive ή με καλώδιο USB.",
       "c.e.offline":   "Το orOS δεν φτάνει αυτή τη στιγμή στα αρχεία του υπολογιστή",
       "c.e.off":       "Ο Τοπικός δίσκος είναι κλειστός στις Ρυθμίσεις › Σύστημα",
       "c.e.norecycle": "Αυτός ο δίσκος δεν έχει Κάδο Ανακύκλωσης. Αν είσαι σίγουρος, διάγραψέ το από την Εξερεύνηση αρχείων των Windows.",
@@ -432,6 +450,10 @@
     // the home folder (all disks at once would be too much).
     if (ctx && ctx.findDupes) bar.appendChild(btn("tool", '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/></svg>', t("c.dupes"), function () {
       ctx.findDupes(cwd === PREFIX || trashMode ? PREFIX + "/home" : cwd, "computer");
+    }));
+    // Files › Space over this folder (SPACE-1), the home folder at the top.
+    if (ctx && ctx.findSpace) bar.appendChild(btn("tool", '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>', t("c.space"), function () {
+      ctx.findSpace(cwd === PREFIX || trashMode ? PREFIX + "/home" : cwd, "computer");
     }));
     var host = $("bar");
     if (host) host.appendChild(bar);
@@ -793,6 +815,7 @@
       list.splice(1, 0, { label: t("c.zip"), value: "zip" });
       if (!r.dir && /\.zip$/i.test(r.name)) list.splice(1, 0, { label: t("c.extract"), value: "extract" });
     }
+    if (!r.dir && btOn) list.splice(list.length - 2, 0, { label: t("c.bt"), value: "bt" });
     if (!r.dir) list.unshift({ label: t("c.preview"), value: "preview" });
     dialog(r.name, null, list, "cmp-acts").then(function (v) {
       if (v === "oros") { if (r.dir) { leave(); if (ctx && ctx.openDrive) ctx.openDrive(m.path); } else openInOros(r, m); }
@@ -802,7 +825,83 @@
       else if (v === "disk") copyToDisk([r]);
       else if (v === "rename") rename(r);
       else if (v === "trash") remove(r);
+      else if (v === "bt") sendToPhone(r);
     });
+  }
+
+  // ---------- Bluetooth (BT-FILES, orOS USB) ----------
+  // A file of this computer goes to a paired phone through the launcher
+  // (op btsend → oros-system, obexd); the phone's person accepts it there.
+  // btOn: the launcher has the call (GET bluetooth answered once).
+  var btOn = false;
+  function btProbe() {
+    api.bluetooth().then(function () { btOn = true; }, function () { btOn = false; });
+  }
+  function pickPhone() {
+    return api.bluetooth().then(function (st) {
+      var devs = (st && st.devices) || [];
+      if (!devs.length) { toast(t("c.btNone")); return null; }
+      if (devs.length === 1) return devs[0];
+      var btns = devs.map(function (d) { return { label: String(d.name || d.mac), value: d }; });
+      btns.push({ label: t("c.cancel"), value: null });
+      return dialog(t("c.btPick"), null, btns, "cmp-acts");
+    });
+  }
+  // Files of the orOS disk (from Files' menu): each one is handed to the
+  // launcher as a copy that lives only for its send; folders are skipped.
+  var BT_MAX = 1024 * 1048576;
+  function phoneFrom(paths) {
+    var fs = disk();
+    if (!btOn || !fs || !paths || !paths.length) return Promise.resolve();
+    return pickPhone().then(function (d) {
+      if (!d) return;
+      var dev = String(d.mac), dn = String(d.name || d.mac);
+      var chain = Promise.resolve();
+      paths.slice(0, 20).forEach(function (p) {
+        var name = C.baseName(p);
+        chain = chain.then(function () {
+          return fs.stat(p).then(function (st) {
+            if (!st || st.dir) return;
+            if (st.size > BT_MAX) { toast(t("c.btBig", { name: name })); return; }
+            return fs.read(p).then(function (b) {
+              return api.btPut(dev, name, b instanceof Blob ? b : new Blob([b]));
+            }).then(function (res) {
+              toast(t("c.btSending", { name: name, d: dn }));
+              watchSend(res && res.id, name, dn);
+            });
+          }).catch(function (e) {
+            toast(t("c.btError", { name: name, m: (e && (e.message || e.code)) || "" }));
+          });
+        });
+      });
+      return chain;
+    });
+  }
+  function sendToPhone(r) {
+    pickPhone().then(function (d) {
+      if (!d) return;
+      var name = String(d.name || d.mac);
+      return api.op({ op: "btsend", path: r.path, dev: String(d.mac) }).then(function (res) {
+        toast(t("c.btSending", { name: r.name, d: name }));
+        watchSend(res && res.id, r.name, name);
+      });
+    }).catch(function (e) {
+      toast(t("c.btError", { name: r.name, m: (e && (e.message || e.code)) || "" }));
+    });
+  }
+  function watchSend(id, file, dev) {
+    if (!id) return;
+    var tries = 0;
+    var timer = setInterval(function () {
+      if (++tries > 400) { clearInterval(timer); return; }   // 10 minutes
+      api.bluetooth().then(function (st) {
+        var s = ((st && st.sends) || []).filter(function (x) { return x && x.id === id; })[0];
+        if (!s || (s.status !== "done" && s.status !== "failed")) return;
+        clearInterval(timer);
+        if (s.status === "done") toast(t("c.btDone", { name: file, d: dev }));
+        else toast(t("c.btFail", { name: file, d: dev, m: String(s.error || "") }));
+      }, function () {});
+    }, 1500);
   }
 
   // ---------- preview ----------
@@ -1217,6 +1316,7 @@
       available = ok;
       if (!ok) return;
       api.roots().then(function (r) { win = C.isWindows(r); if (active) load(); }, function () {});
+      btProbe();
       if (ctx.onAvailable) ctx.onAvailable();
       var view = readView();
       if (pendingAt) enter(pendingAt);
@@ -1279,6 +1379,9 @@
     exportFrom: exportFrom,
     isActive: function () { return active; },
     isAvailable: function () { return available; },
+    // BT-FILES: the launcher sends over Bluetooth (orOS USB).
+    canPhone: function () { return available && btOn; },
+    phoneFrom: phoneFrom,
     icon: ICON.pc
   };
 })();

@@ -138,6 +138,7 @@
       var mode = host.pref("prMode");
       $("pr-qs").value = String(host.pref("prQs"));
       $("pr-sw").value = String(host.pref("prSw"));
+      $("pr-feel").value = host.pref("prFeel");
       $("pr-key").value = String(host.pref("prKey"));
       $("pr-scale").value = host.pref("prScale");
       $("pr-fit").disabled = !host.pref("prScale");
@@ -250,7 +251,7 @@
       out.style.width = Math.max(0, w - c.len * z) + "px";
       var on = {};
       sel.forEach(function (i) { on[i] = true; });
-      var frag = document.createDocumentFragment(), bb = C.beatSec(bpm());
+      var frag = document.createDocumentFragment(), bb = C.beatSec(bpm()), sung = lyricsOf(c);
       c.n.forEach(function (q, i) {
         if (q[1] < c.off - 1e-9) return;                        // trimmed away at the clip's start
         var d = el("div", "pr-note" + (on[i] ? " sel" : "") + (q[1] >= c.off + c.len ? " out" : ""));
@@ -265,6 +266,8 @@
         var bpos = C.barBeat(origin(c) + q[1], bpm(), sig());
         d.setAttribute("aria-label", t("pr.note", { name: noteName(c, q[0]), bar: bpos.bar, beat: bpos.beat, len: host.numTxt(q[2] / bb, 2), v: q[3] }));
         if (q[2] * z > 34 && rh >= 16) d.appendChild(el("span", "pr-nl", noteName(c, q[0])));
+        var sy = sung && sung[q[1] + "|" + q[0]];
+        if (sy) { d.classList.add("has-ly"); d.appendChild(el("span", "pr-ly", sy)); d.setAttribute("aria-label", d.getAttribute("aria-label") + " · " + sy); }
         frag.appendChild(d);
       });
       gr.appendChild(frag);
@@ -273,6 +276,22 @@
       sc.hidden = !stepOn;
       sc.style.left = ((stepAt - c.off) * z) + "px";
       tick(host.position());
+    }
+    // STUDIO-TH TH-4: the syllable each note sings ("start|pitch" → text);
+    // theory.js loads on demand, then the roll draws again
+    var lyWait = false;
+    function lyricsOf(c) {
+      if (!c.ly) return null;
+      var TH = typeof window !== "undefined" && window.StudioTheory;
+      if (!TH) {
+        if (!lyWait && host.theory) { lyWait = true; host.theory().then(function () { lyWait = false; renderSoon(); }, function () { lyWait = false; }); }
+        return null;
+      }
+      var out = {};
+      TH.lyricMap(c.n.filter(function (q) { return q[1] >= c.off - 1e-9 && q[1] < c.off + c.len - 1e-9; }), c.ly, 0.03).map.forEach(function (m) {
+        if (m.tok) out[m.topAt + "|" + m.top] = m.tok.hold ? "_" : m.tok.t;
+      });
+      return out;
     }
     // the other clips' notes, under this clip's (STUDIO-DAW D5)
     function ghosts(c, gr, w, z, rh) {
@@ -414,11 +433,23 @@
       host.live(t("pr.quantized", { n: n }));
     }
     // ---------- STUDIO-DAW D5: more tools ----------
+    // STUDIO-TH TH-3: humanize with a feel (StudioTheory.feel: time and
+    // velocity only, never pitch; the downbeat, ornaments and accents stay).
+    // Without theory.js (it loads on demand) the old even humanize runs.
     function humanize() {
       var c = clip();
       if (!c || !c.n.length) return;
-      setNotes(N.humanize(c.n, sel, Math.min(0.012, C.beatSec(bpm()) / 24), 8, Math.random, c.off));
-      host.live(t("pr.humanized", { n: sel.length || c.n.length }));
+      var go = function (TH) {
+        var c2 = clip();
+        if (!c2 || c2.id !== c.id || !c2.n.length) return;
+        var n = sel.length || c2.n.length;
+        if (TH && TH.feel) setNotes(TH.feel(c2.n, sel, { feel: host.pref("prFeel"), origin: origin(c2), spb: C.beatSec(bpm()), sig: sig(), rnd: Math.random, min: c2.off }));
+        else setNotes(N.humanize(c2.n, sel, Math.min(0.012, C.beatSec(bpm()) / 24), 8, Math.random, c2.off));
+        host.live(t("pr.humanized", { n: n }));
+      };
+      if (typeof window !== "undefined" && window.StudioTheory) go(window.StudioTheory);
+      else if (host.theory) host.theory().then(go, function () { go(null); });
+      else go(null);
     }
     function legato() {
       var c = clip();
@@ -934,6 +965,9 @@
       [["pr-qs", "prQs"], ["pr-sw", "prSw"]].forEach(function (x) {
         $(x[0]).addEventListener("change", function () { var v = Math.max(0, Math.min(100, parseInt($(x[0]).value, 10) || 0)); host.pref(x[1], v); $(x[0]).value = String(v); });
       });
+      var fs = $("pr-feel");
+      [["tight", "pr.feel.tight"], ["medium", "pr.feel.medium"], ["loose", "pr.feel.loose"], ["lofi", "pr.feel.lofi"], ["laiko", "pr.feel.laiko"]].forEach(function (x) { var o = el("option", "", t(x[1])); o.value = x[0]; fs.appendChild(o); });
+      fs.addEventListener("change", function () { host.pref("prFeel", fs.value); });
       var ks = $("pr-key");
       N.NOTE_NAMES.forEach(function (nm, i) { var o = el("option", "", nm); o.value = String(i); ks.appendChild(o); });
       ks.addEventListener("change", function () { host.pref("prKey", parseInt(ks.value, 10) || 0); render(); });

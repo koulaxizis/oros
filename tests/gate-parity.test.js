@@ -17,7 +17,7 @@ test.before(async () => { R = await import("../relay/gate.js"); });
 function assistantTools() {
   return C.toolsFor({ data: 1, summary: 1, entries: 1, openFile: 1, rebuild: 1, house: 1, epub: 1, changes: 1, creates: ["todo"], links: 1,
                       partnerLinks: 1, actions: ["timer"], history: 1, edits: { writer: 1 }, recipes: ["layout"], newsletter: 1,
-                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, pubLink: 1, budget: 1, bankNow: 1, invRecord: 1, stockGate: 1, nlGroups: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, printful: 1, mailerlite: 1, buffer: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1, mail: 1 });
+                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, pubLink: 1, budget: 1, bankNow: 1, invRecord: 1, invReceived: 1, stockGate: 1, nlGroups: 1, files: "write", fonts: 1, mockup: 1, music: 1, shop: "write", github: 1, printful: 1, mailerlite: 1, buffer: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1, mail: 1 });
 }
 
 // A tool on one side only: { twin: [tools on the other side that do the
@@ -37,7 +37,7 @@ const GATE_ONLY = {
   // invoices_record: the Assistant has it since INV-EXT-AS (Chris 2026-11-28)
   invoices_payment: { twin: ["change_item"] },     // INV-PAY: change_item action complete on an invoice (amount, date, how)
   // LINK-5 (Chris 2026-12-12 card «Αλάνθαστο Budget» 5)
-  invoices_received: { why: "LINK-5: supplier invoices that Claude reads from the owner's files outside orOS (the PC folder of expenses); inside orOS the owner adds one in Invoices › Received." },
+  // invoices_received: the Assistant has it since GATE-PAR #18 (Chris 2026-12-18)
   // ST-GATE (Chris 2026-12-01 card «Ναι, stock_shop_sync»)
   // stock_count, stock_shop_sync: the Assistant has them since GATE-PAR #17 (Chris 2026-12-11)
   // GATE-FILES F2: the Assistant runs on the device and reads the live disk (files_read); a download link is for a cloud thread with orOS closed
@@ -46,6 +46,8 @@ const GATE_ONLY = {
   // G-S4 (inbox chat-20261207-7): the relay runs them as edit_in_app's stems / tomidi
   studio_stems: { twin: ["edit_in_app"] },
   studio_to_midi: { twin: ["edit_in_app"] },
+  // MT-ASR (inbox glarolykoi-20261214-montage-asr): the relay runs it as edit_in_app's Montage transcribe
+  transcribe: { twin: ["edit_in_app"] },
   montage_import: { twin: ["edit_in_app"] },
   photolab_import: { twin: ["edit_in_app"] },
   // mail_list / mail_attachment: the Assistant has them since AS-MAIL (Chris 2026-12-11, parity gap #16)

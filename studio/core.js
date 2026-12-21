@@ -117,7 +117,7 @@
   var MIN_RATE     = 0.25, MAX_RATE = 4;
   var FX_ID_RE     = /^[a-z0-9_]{1,40}$/;
   var BR_ID_RE     = /^(vst3|clap):[\x21-\x7e]{1,200}$/;   // a plugin on orOS Bridge (bridge.js)
-  var MAX_FX_STATE = 4096;         // numbers a plugin's own state may hold (fx item .st)
+  var MAX_FX_STATE = 8192;         // numbers a plugin's own state may hold (fx item .st; P2 part 2: Room Tone 4104, Sampler 4099)
   var FXU_RE       = /^f[a-z0-9]{6,20}$/;
   var BRIDGE_FX    = "bridge";         // D8: the chain slot of an orOS Bridge plugin (fx item .br)
   var BR_PLUGIN_RE = /^(vst3|clap):[\x21-\x7e]{1,200}$/;
@@ -142,6 +142,15 @@
   function cmpStr(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
   function round(n, d) { var f = Math.pow(10, d); return Math.round(n * f) / f; }
   function num(v, a, b, def, d) { return isNum(v) ? round(clamp(v, a, b), d) : def; }
+  // TH-4: lyrics: lines kept, other control characters gone, at most
+  // MAX_LYRICS characters and 400 lines, spaces at line ends trimmed
+  var MAX_LYRICS = 6000;
+  function normLyrics(s) {
+    if (typeof s !== "string") return "";
+    var t = s.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").split("\n").slice(0, 400)
+      .map(function (l) { return l.replace(/[ \u00a0]+/g, " ").replace(/\s+$/, ""); }).join("\n").replace(/^\n+|\n+$/g, "");
+    return t.slice(0, MAX_LYRICS);
+  }
   function clipLine(s, n) {
     return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
   }
@@ -218,13 +227,13 @@
   }
   function keySet(list) { var o = {}; list.forEach(function (k) { o[k] = 1; }); return o; }
   var KNOWN = {
-    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref", "rpp", "lt"]),
+    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref", "rpp", "lt", "tu"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
-    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn", "ai", "aig"]),
+    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp", "ly"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
@@ -261,7 +270,9 @@
       if (hasF) o.f = f;
       // st: what the plugin saves beyond its sliders (@serialize: an instrument's own pattern)
       if (Array.isArray(x.st) && x.st.length && x.st.length <= MAX_FX_STATE && x.st.every(isNum)) {
-        o.st = x.st.map(function (v) { return round(clamp(v, -1e9, 1e9), 6); });
+        // 9 significant digits (P2 part 2): a learnt noise profile holds tiny
+        // values that 6 decimals would zero; float32 (REAPER) needs 9
+        o.st = x.st.map(function (v) { var r = +clamp(v, -1e9, 1e9).toPrecision(9); return r === 0 ? 0 : r; });
       }
       if (typeof x.sc === "string" && TRACK_RE.test(x.sc)) o.sc = x.sc;
       // STUDIO-DAW E3: pl = 1 runs beside the slot before it (same input, outputs
@@ -718,6 +729,8 @@
     if (rl) o.rpp = rl;
     var lt = normLt(x.lt);                          // LD-MATCH
     if (lt) o.lt = lt;
+    var tu = normTunings(x.tu);                     // TUN-SONG
+    if (tu) o.tu = tu;
     return keepExtras(o, x, KNOWN.projects);
   }
   // ---------- RPP-RT wave RT1: the REAPER project a song is linked to ----------
@@ -754,6 +767,94 @@
     if (!x || typeof x !== "object" || !isNum(x.i) || !isNum(x.tp)) return null;
     return { i: round(clamp(x.i, LT_I[0], LT_I[1]), 1), tp: round(clamp(x.tp, LT_TP[0], LT_TP[1]), 1) };
   }
+  // ---------- TUN-SONG: the song's own tunings (NULL JSFX 4.5 User 1-8) ----------
+  // tu (optional, on projects): { "1".."8": Scala text } for the Tuning
+  // slider's User 1-8 of NULL's pitched instruments (null-jsfx B39 P7).
+  // REAPER reads them from Data/null_jsfx_tuning/user-0N.txt; Studio hands
+  // the same text to the web runtime under that name (file_string). The
+  // text is kept short: the comment lines (!) go, the lines after the 12th
+  // pitch go (the reader stops there), so the plugin reads the same 12
+  // values. scalaParse mirrors the JSFX reader (tun_num, tun_user) line for
+  // line: a file it would play as Equal is refused here.
+  var TUN_SLOTS = 8, TUN_LINE = 120, TUN_DESC = 200, TUN_MAX = 2048, TUN_IN_MAX = 64 * 1024;
+  function tunNum(ln) {
+    var i = 0, n = ln.length, c = n > 0 ? ln.charCodeAt(0) : 0, sg = 1, x = 0, dot = false, den = 0, d = 0, fi = 0, fk = 0;
+    var at = function (j) { return j < n ? ln.charCodeAt(j) : 0; };
+    while (i < n && (c === 32 || c === 9)) { i++; c = at(i); }
+    if (c === 45) { sg = -1; i++; c = at(i); }
+    while (i < n && c >= 48 && c <= 57) { x = x * 10 + c - 48; d++; i++; c = at(i); }
+    if (c === 46) {
+      dot = true; i++; c = at(i);
+      while (i < n && c >= 48 && c <= 57) { fi = fi * 10 + c - 48; fk++; i++; c = at(i); }
+      x += fi / Math.pow(10, fk);
+    } else if (c === 47 && d > 0) {
+      i++; c = at(i);
+      while (i < n && c >= 48 && c <= 57) { den = den * 10 + c - 48; i++; c = at(i); }
+    }
+    return d > 0 || dot ? { x: x * sg, dot: dot, den: den } : null;
+  }
+  // text → { ok, desc, cents: [12] (key 0..11 off equal, 0 first), text (short) }
+  // or { ok: false, why: "notes" | "bad" | "big" }
+  function scalaParse(text) {
+    if (typeof text !== "string" || text.length > TUN_IN_MAX) return { ok: false, why: "big" };
+    var lines = text.replace(/\r\n?/g, "\n").split("\n");
+    if (lines.length && lines[lines.length - 1] === "" && /\n$/.test(text.replace(/\r\n?/g, "\n"))) lines.pop();
+    var st = 0, cnt = 0, j = 0, ok = true, w = 0, desc = "", keep = [], u = [], k;
+    for (k = 0; k < lines.length && w < 1000 && j < 12; k++) {
+      var ln = lines[k];
+      w++;
+      if (ln.charCodeAt(0) === 33) continue;                       // ! comment
+      if (st === 0) { st = 1; desc = ln; keep.push(ln.slice(0, TUN_DESC)); continue; }
+      var q = tunNum(ln);
+      if (st === 1) { if (q) cnt = q.x; else ok = false; st = 2; keep.push(ln.slice(0, TUN_LINE)); continue; }
+      if (q && (q.dot || (q.x > 0 && q.den >= 0))) {
+        u.push((q.dot ? q.x : 1200 * Math.log(q.x / (q.den > 0 ? q.den : 1)) / Math.log(2)) - 100 * (j + 1));
+      } else ok = false;
+      keep.push(ln.slice(0, TUN_LINE));
+      j++;
+    }
+    if (!ok || cnt !== 12 || j !== 12) return { ok: false, why: ok && st === 2 && cnt !== 12 ? "notes" : "bad" };
+    var out = keep.join("\n") + "\n";
+    if (out.length > TUN_MAX) return { ok: false, why: "big" };
+    var cents = [0];
+    for (k = 0; k < 11; k++) cents.push(Math.round(u[k] * 1e6) / 1e6);
+    return { ok: true, desc: desc.trim().slice(0, 80), cents: cents, text: out };
+  }
+  function normTunings(x) {
+    if (!isPlain(x)) return null;
+    var o = {}, n = 0;
+    for (var s = 1; s <= TUN_SLOTS; s++) {
+      var v = x[String(s)];
+      if (typeof v !== "string") continue;
+      var r = scalaParse(v);
+      if (r.ok) { o[String(s)] = r.text; n++; }
+    }
+    return n ? o : null;
+  }
+  function tuningPath(slot) { return "null_jsfx_tuning/user-0" + (slot | 0) + ".txt"; }
+  // the files a NULL instrument opens (file_open of tuningPath), for the
+  // web runtime: { "null_jsfx_tuning/user-0N.txt": { channels: 0, srate: 0, data: [], text } }
+  function tuningFiles(tu) {
+    var o = null;
+    if (!isPlain(tu)) return null;
+    for (var s = 1; s <= TUN_SLOTS; s++) {
+      var v = tu[String(s)];
+      if (typeof v === "string") (o || (o = {}))[tuningPath(s)] = { channels: 0, srate: 0, data: [], text: v };
+    }
+    return o;
+  }
+  // a NULL instrument's Tuning slider with User slots, or null
+  function tuningSlider(FX) {
+    var l = FX && FX.sliders ? FX.sliders.filter(function (sl) { return sl.name === "Tuning" && sl.enums && sl.enums.indexOf("User 1") >= 0; }) : [];
+    return l[0] || null;
+  }
+  // the User slot (1-8) a Tuning value chooses, or 0
+  function tuningSlot(sl, v) {
+    if (!sl || !sl.enums) return 0;
+    var k = Math.round(v - sl.min), u = sl.enums.indexOf("User 1");
+    return u >= 0 && k >= u && k < u + TUN_SLOTS ? k - u + 1 : 0;
+  }
+
   // One pass of «Match the target»: the NULL Maximizer's Input Gain moves
   // by the miss, clamped to its range (-12..+12 dB) and rounded to 0.1 dB.
   // → { gain, done, end: "" | "hi" (it needs more than +12) | "lo", fail }
@@ -1090,11 +1191,15 @@
     });
     return out.sort(function (a, b) { return a[0] - b[0]; });
   }
-  // The project's key: { k: 0 (C)..11, s: a scale of notes.js }
+  // The project's key: { k: 0 (C)..11, s: a scale of notes.js, d?: a dromos
+  // on the same tonic (TH-2: the score check lists notes outside it) }
   var KEY_SCALES = ["major", "minor", "harm", "dorian", "mixo", "penta", "mpenta", "blues"];
+  var DROMOI = ["major", "minor", "niaventi", "rast", "usak", "hijaz", "hijazkiar", "sabah", "pireotikos", "nikriz"];
   function normKey(x) {
     if (!x || typeof x !== "object" || !isNum(x.k) || x.k !== Math.round(x.k) || x.k < 0 || x.k > 11 || KEY_SCALES.indexOf(x.s) < 0) return null;
-    return { k: x.k, s: x.s };
+    var o = { k: x.k, s: x.s };
+    if (DROMOI.indexOf(x.d) >= 0) o.d = x.d;
+    return o;
   }
   // NULL effects that tune to a key: the key's slider, the scale's slider
   // and the scale's value there (no value: the effect has no such scale)
@@ -1130,23 +1235,6 @@
     });
     return changed ? out : items;
   }
-  // ai (optional, on sources; ACE-3): the ACE-Step job that made this sound,
-  // so «Another version» can run it again: { t task, k track ("" none),
-  // c caption, l lyrics, g language, lm 0|1, s seed, a, d (song seconds),
-  // fb, tb (the bars asked for), src [track ids it listened to] }.
-  var AI_WORD_RE = /^[a-z0-9_]{1,20}$/;
-  function normAi(x) {
-    if (!x || typeof x !== "object" || typeof x.t !== "string" || !AI_WORD_RE.test(x.t)) return null;
-    var o = { t: x.t, k: typeof x.k === "string" && AI_WORD_RE.test(x.k) ? x.k : "",
-              c: typeof x.c === "string" ? x.c.replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 400) : "",
-              l: typeof x.l === "string" ? x.l.replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").slice(0, 4000) : "",
-              g: typeof x.g === "string" && /^[a-z]{2,8}$/.test(x.g) ? x.g : "unknown", lm: x.lm === 1 ? 1 : 0,
-              s: isNum(x.s) ? Math.floor(clamp(x.s, 0, 2147483647)) : 0, a: num(x.a, 0, MAX_SEC, 0, 3), d: num(x.d, 0, MAX_SEC, 0, 3),
-              fb: Math.round(num(x.fb, 1, 2000, 1, 0)), tb: Math.round(num(x.tb, 1, 2000, 1, 0)), src: [] };
-    if (o.tb < o.fb) o.tb = o.fb;
-    if (Array.isArray(x.src)) x.src.slice(0, 64).forEach(function (id) { if (okId(id, "t") && o.src.indexOf(id) < 0) o.src.push(id); });
-    return o;
-  }
   function normSource(x) {
     if (!x || typeof x !== "object" || !okId(x.id, "s") || !okM(x.m) || !okId(x.p, "p")) return null;
     if (typeof x.path !== "string" || !SRC_PATH_RE.test(x.path) || x.path.indexOf("/..") >= 0) return null;
@@ -1162,9 +1250,6 @@
     var st = normSt(x.st);
     if (st) o.st = st;
     if (st && st.k === "tuned") { var tn = normTn(x.tn); if (tn.length) o.tn = tn; }
-    var ai = normAi(x.ai);
-    if (ai) o.ai = ai;
-    if (x.aig === 1) o.aig = 1;                   // AI-MARK-A: the sound was made by a generative AI (ACE-Step)
     return keepExtras(o, x, KNOWN.sources);
   }
   // The sounds a project's clips play that carry a licence card, in the
@@ -1276,6 +1361,8 @@
       o.n = normNotes(x.n);
       var cc = normCc(x.cc);
       if (cc.length) o.cc = cc;
+      var ly = normLyrics(x.ly);                    // STUDIO-TH TH-4: the clip's lyrics, a syllable per note onset
+      if (ly) o.ly = ly;
     }
     // STUDIO-DAW D0
     if (!midi) {
@@ -1642,6 +1729,7 @@
     var d = at - c.at;
     var left = Object.assign({}, c, { len: round(d, 6), fo: 0 });
     var right = Object.assign({}, c, { id: newId, at: round(at, 6), off: round(c.off + d * (isMidi(c) ? 1 : clipRate(c)), 6), len: round(c.len - d, 6), fi: 0 });
+    delete right.ly;                                             // TH-4: the lyrics stay with the first part
     left.fi = Math.min(left.fi, left.len);
     right.fo = Math.min(right.fo, right.len);
     if (isMidi(c)) {                                             // each half keeps the notes that start in it
@@ -2480,75 +2568,24 @@
     return out;
   }
 
-  // ---------- AI-MARK-A: sound made with AI, marked in the file (EU AI Act art. 50(2)) ----------
-  // As orOS marks AI pictures (imgai.js AI-MARK): the IPTC digital source
-  // type, trainedAlgorithmicMedia for a sound an AI made (ACE-Step's own
-  // result as Studio keeps it) and compositeWithTrainedAlgorithmicMedia for
-  // a mix, stem or export with such a sound in it. WAV: an XMP packet in a
-  // `_PMX` chunk (Adobe's XMP place in RIFF); FLAC and Opus: comments
-  // DIGITALSOURCETYPE and COMMENT; MP3: ID3 TXXX DigitalSourceType and COMM.
-  var AI_DST = "http://cv.iptc.org/newscodes/digitalsourcetype/";
-  var AI_BY = "ACE-Step 1.5";
-  function aiType(ai) { return ai === "gen" ? "trainedAlgorithmicMedia" : "compositeWithTrainedAlgorithmicMedia"; }
-  function aiText(ai) { return (ai === "gen" ? "Made with AI" : "Contains parts made with AI") + " (" + AI_BY + ")"; }
-  function aiXmp(ai) {
-    return '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>' +
-      '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
-      '<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"' +
-      ' xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"' +
-      ' Iptc4xmpExt:DigitalSourceType="' + AI_DST + aiType(ai) + '" xmp:CreatorTool="orOS Studio">' +
-      '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">' + aiText(ai) + '</rdf:li></rdf:Alt></dc:description>' +
-      '</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>';
-  }
-  function wavAiChunk(ai) {
-    var x = unescape(encodeURIComponent(aiXmp(ai))), n = x.length, buf = new Uint8Array(8 + n + (n & 1)), dv = new DataView(buf.buffer);
-    buf.set([95, 80, 77, 88], 0);                       // "_PMX"
-    dv.setUint32(4, n, true);
-    for (var i = 0; i < n; i++) buf[8 + i] = x.charCodeAt(i);
-    return buf;
-  }
-  // tags for the encoders: comments ["KEY=value"] (FLAC, Opus) and ID3 tags (MP3)
-  function aiTags(ai) {
-    if (ai !== "gen" && ai !== "edit") return null;
-    return { comments: ["DIGITALSOURCETYPE=" + AI_DST + aiType(ai), "COMMENT=" + aiText(ai)],
-             id3: { txxx: [{ desc: "DigitalSourceType", value: AI_DST + aiType(ai) }], comment: { text: aiText(ai), lang: "eng" } } };
-  }
-  function isAiSource(s) { return !!s && (s.aig === 1 || !!s.ai); }
-  // "edit" when a clip of an AI sound plays in [a, b) of the project (only:
-  // a track id or a set of them, as renderMix takes), else null
-  function aiInMix(dat, pid, a, b, only) {
-    var inSet = function (tid) { return !only || (typeof only === "string" ? only === tid : !!only[tid]); };
-    var hit = ofProject(dat, "clips", pid).some(function (c) {
-      if (isMidi(c) || c.mu || !inSet(c.t) || c.at >= b || c.at + (c.len || 0) <= a) return false;
-      return isAiSource(find(dat, "sources", c.s));
-    });
-    return hit ? "edit" : null;
-  }
-
   // ---------- WAV (PCM 16 or 24 bit, 1 or 2 channels) ----------
   // the 44-byte header of a WAV of n frames (a long mix writes it, then its parts' samples)
-  // mark (wavAiChunk, AI-MARK-A): a chunk between "fmt " and "data", so a
-  // reader finds it at the start; the header is then 44 + its length
-  function wavHeader(n, ch, rate, bits, mark) {
+  function wavHeader(n, ch, rate, bits) {
     bits = bits === 24 ? 24 : 16;
-    var k = mark && mark.length ? mark.length : 0;
-    var bps = bits / 8, size = n * ch * bps, buf = new Uint8Array(44 + k), dv = new DataView(buf.buffer);
+    var bps = bits / 8, size = n * ch * bps, buf = new Uint8Array(44), dv = new DataView(buf.buffer);
     function str(off, s) { for (var i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); }
-    str(0, "RIFF"); dv.setUint32(4, 36 + k + size, true); str(8, "WAVE");
+    str(0, "RIFF"); dv.setUint32(4, 36 + size, true); str(8, "WAVE");
     str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
     dv.setUint32(24, rate, true); dv.setUint32(28, rate * ch * bps, true); dv.setUint16(32, ch * bps, true); dv.setUint16(34, bits, true);
-    if (k) buf.set(mark, 36);
-    str(36 + k, "data"); dv.setUint32(40 + k, size, true);
+    str(36, "data"); dv.setUint32(40, size, true);
     return buf;
   }
-  // ai ("gen" | "edit", AI-MARK-A): the XMP chunk `_PMX` before the samples
-  function wavBytes(channels, rate, bits, ai) {
+  function wavBytes(channels, rate, bits) {
     bits = bits === 24 ? 24 : 16;
     var ch = channels.length, n = ch ? channels[0].length : 0, bps = bits / 8;
-    var head = wavHeader(n, ch, rate, bits, ai ? wavAiChunk(ai) : null);
-    var size = n * ch * bps, buf = new Uint8Array(head.length + size), dv = new DataView(buf.buffer);
-    buf.set(head, 0);
-    var o = head.length, max = bits === 24 ? 8388607 : 32767;
+    var size = n * ch * bps, buf = new Uint8Array(44 + size), dv = new DataView(buf.buffer);
+    buf.set(wavHeader(n, ch, rate, bits), 0);
+    var o = 44, max = bits === 24 ? 8388607 : 32767;
     for (var i = 0; i < n; i++) {
       for (var c = 0; c < ch; c++) {
         var v = Math.round(clamp(channels[c][i] || 0, -1, 1) * max);
@@ -2743,6 +2780,7 @@
     normFz: normFz, freezeSig: freezeSig, freezeBlock: freezeBlock,
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
+    normTunings: normTunings, scalaParse: scalaParse, tuningFiles: tuningFiles, tuningPath: tuningPath, tuningSlider: tuningSlider, tuningSlot: tuningSlot, TUN_SLOTS: TUN_SLOTS,
     normLt: normLt, matchStep: matchStep, matchCeil: matchCeil, MATCH_PASSES: MATCH_PASSES, MATCH_TOL: MATCH_TOL, LT_I: LT_I, LT_TP: LT_TP,
     normRef: normRef, refGainDb: refGainDb, tonalBalance: tonalBalance, refAt: refAt,
     TPL_KINDS: TPL_KINDS, MAX_TPL: MAX_TPL, MAX_TPL_D: MAX_TPL_D, normTpl: normTpl, tplList: tplList, tplBody: tplBody, tplRow: tplRow,
@@ -2762,14 +2800,14 @@
     clipEnd: clipEnd, projectEnd: projectEnd, moveClip: moveClip, trimStart: trimStart, trimEnd: trimEnd,
     splitClip: splitClip, fadeGainAt: fadeGainAt, exportRange: exportRange,
     LONG_SEC: LONG_SEC, PART_SEC: PART_SEC, PART_PRE: PART_PRE, PART_XF: PART_XF, partPlan: partPlan, joinPart: joinPart,
-    peaks: peaks, wavBytes: wavBytes, wavHeader: wavHeader, wavAiChunk: wavAiChunk, aiXmp: aiXmp, aiTags: aiTags, isAiSource: isAiSource, aiInMix: aiInMix, fileName: fileName, sourcePath: sourcePath, extOf: extOf,
+    peaks: peaks, wavBytes: wavBytes, wavHeader: wavHeader, fileName: fileName, sourcePath: sourcePath, extOf: extOf,
     clipLine: clipLine,
     MAX_FX: MAX_FX, FX_ID_RE: FX_ID_RE, normFx: normFx, BRIDGE_FX: BRIDGE_FX, bridgeSlot: bridgeSlot, POS_STEPS: POS_STEPS,
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
     keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, arrange: arrange, sectionSlots: sectionSlots, TR_PRE: TR_PRE, splitAtTimes: splitAtTimes, quantizeSlices: quantizeSlices, drumClip: drumClip, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,
-    MAX_NOTES: MAX_NOTES, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
+    MAX_NOTES: MAX_NOTES, MAX_LYRICS: MAX_LYRICS, normLyrics: normLyrics, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
     isMidi: isMidi, retimeClip: retimeClip, followsTempo: followsTempo, clipNotes: clipNotes, toRtttl: toRtttl,
     LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,
     // STUDIO-DAW D0
@@ -2792,7 +2830,7 @@
     // STUDIO-DAW E1
     MAX_TAKES: MAX_TAKES, COMP_XF: COMP_XF, MIN_ROUND: MIN_ROUND, isTake: isTake, laneNums: laneNums, takesOfTrack: takesOfTrack,
     allClipsOfTrack: allClipsOfTrack, cutRange: cutRange, compTake: compTake, loopRounds: loopRounds, compRound: compRound,
-    MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey,
+    MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, DROMOI: DROMOI, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey,
     // STUDIO-DAW R1/R2
     KEY_RE: KEY_RE, keyCombo: keyCombo, normKeymap: normKeymap, keyTable: keyTable, keysOfAction: keysOfAction,
     navPoint: navPoint, fitZoom: fitZoom, clipboardOf: clipboardOf, pasteClips: pasteClips,

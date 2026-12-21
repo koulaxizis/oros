@@ -3,6 +3,125 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.62.01
+- **First visits start with what orOS is.** Someone who opens useoros.online for the first time in a browser tab now sees [the welcome page](https://useoros.online/welcome/), with every form of orOS and an Open orOS button. Nothing changes for you: a browser that already uses orOS, an installed orOS, the apps and every link still open orOS directly, and [useoros.online/os](https://useoros.online/os/) always does.
+
+## Version 10.62.00
+- **A year plan in Budget.** Budget › Plan now starts with a Year plan: for each month, how much you expect to earn and spend, per area (or for everything without an area), next to what really came in and went out. Pick an area, tap a month to set it, and tick "Also for the rest of the year" to fill the months after it in one go. The envelopes stay below it as before.
+- **Claude and the Assistant can fill the plan.** Through orOS Gate (budget_plan) and the Assistant, a whole year can be read or entered at once (up to 200 cells, all or none), per month, area, income or expense and, if you like, per category. You are notified and can undo it, as with other Budget changes.
+
+## Version 10.61.00
+- **What an effect learnt goes to REAPER and back.** Noise Reduction's noise profile, Drum Machine's pattern and the other things a NULL JSFX effect learns in Studio are now written into a linked REAPER project by Save to REAPER, and come back into Studio when you open it from REAPER (JSFX and CLAP).
+- **Your own tunings per song.** NULL JSFX instruments with Tuning (from NULL JSFX 4.5) play your own Scala tunings on User 1 to User 8: load a file under the Tuning control. Each song keeps its own files, Save to REAPER writes them beside the project, and the orOS Studio script in REAPER puts them where REAPER reads them.
+- **Rhythms and bands in the Assistant.** Ask the Assistant (and Claude through orOS Gate) about a rhythm, a meter or a band style: it answers from NULL JSFX's rhythm reference, with the drum, bass and strum parts (beta, check them by ear).
+
+## Version 10.60.00
+- **Software Center on orOS USB and orOS Portable.** The programs that are not orOS itself (Steam and the other game stores, REAPER, Windows plugins, local AI, Claude, Tor Browser, add-ons, developer mode) now have their own Software Center, with shelves and cards, instead of filling the System menu. Open it from the menu (System › Software Center) or from the System menu. When an orOS app does the same job, the Software Center shows it first with Open. For example, REAPER shows Studio first.
+
+## Version 10.59.00
+- **Public transport: which stop, and can I make it.** In Maps › Public transport, a stop's departures board now says how many minutes on foot the stop is from you and lists the other stops around it, so you can pick the closest one. Each departure says `You'll make it`, `Hurry` or `Too late` from your walk and the time it leaves, also for the live OASA arrivals at Athens bus stops, and every time is marked live or from the timetable.
+
+## Version 10.58.00
+- **The Assistant records invoices you received.** When Invoices may change, the Assistant can now record invoices from your suppliers (for example a printer's invoice from a mail attachment or a file) in Invoices' received invoices, as Claude already does through orOS Gate: supplier, number, dates, net and VAT, and whether it was paid. The card lists every invoice; untick what to leave out, then apply. Invoices that are already there are greyed and skipped, and you can undo it from the change history.
+
+## Version 10.57.02
+- **Credits brought up to date.** Info › Credits & licences now also lists eight online services orOS already used: Cloudflare's DNS over HTTPS (Newsletter's sender check), the Canva Connect API (Atelier › Import from Canva), NASA's Image and Video Library and Sepia Search (PeerTube) for free films in Television, the Free-TV list behind the free-to-air badge, Buffer and Printful for the Assistant, and the Toggl, Clockify, Harvest and Kimai imports in Timesheet.
+- **Checksums for every download.** The Android apps, Koulaxizis Apps and the browser add-on now have a `.sha256` file beside each download, like orOS Portable, so you can check a file before you install it: `sha256sum -c oros.apk.sha256`.
+
+## Version 10.57.01
+- **orOS Drive 0.11.1 on Android.** The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.11.1: a Dropbox account is told apart by the account itself, not its email, so two accounts with one email never mix, and Open orOS goes straight to the orOS desktop.
+
+## Version 10.57.00
+- **Files keeps its memory with big Drive folders.** With a computer's folders in Drive (tens of thousands of files) every sync downloaded and rewrote the whole list of files, and on orOS USB the page ran out of memory and froze. Now the list in hand is used while nothing changed in the cloud, a burst of saves goes up in one write a minute later, and the automatic look waits five minutes after a big read. Your changes stay queued on the device until they are up; Sync now, coming back to orOS and going online still sync at once.
+- **Programs' notifications on orOS USB.** Programs on the computer (Steam, Proton Mail Bridge and other Flatpak programs) show their notifications in orOS's notification centre; Settings › Notifications has a switch for them.
+- **Send a file to a phone over Bluetooth (orOS USB).** In Files, a file's menu on the Local disk and on the orOS disk has `Send to a phone (Bluetooth)`; the phone must be paired. Files a phone sends wait for your Accept and go to Downloads.
+
+## Version 10.56.00
+- **The Dashboard's feed folder on every device.** Set the folder of feed files once, on any device, and the Dashboard uses it on all of them.
+
+## Version 10.55.00
+- **Zip files from Mail for Claude.** Through orOS Gate, Claude can keep a mailed archive as it came, see a ZIP's file list, or put a ZIP's files in a folder of Claude's: only new files, each one you can undo, never a program, a script, an archive inside it or a path outside the folder. The Assistant can do the same, with a card for each file.
+
+## Version 10.54.00
+- **The Dashboard at the start.** Open the Dashboard when orOS starts: a new switch in Settings › Appearance, on this device. On a new device the Dashboard is also the first icon of the Dock.
+
+## Version 10.53.00
+- **Score check in Studio.** A track's menu and the piano roll's `Score check` list, most serious first, what a player would question in a part: clashing notes, parallel fifths and octaves, notes outside the key or dromos, leaps, ranges, and the chords; each finding takes you to its bar. The Assistant and Claude can run it too, and check the notes they write.
+- **Greek dromoi.** The key can also be a dromos (rast, ousak, hijaz, hijazkiar, sabah, pireotiko, nikriz…), and `Find the dromos` suggests one from the melody, with the note that tells it apart from its neighbour.
+- **Humanize with a feel.** The piano roll's Humanize takes a feel: tight, medium, loose, lo-fi or laïko.
+- **Lyrics on MIDI clips.** `Lyrics…` in the piano roll puts the words on the notes, split into syllables the Greek way (νύ-χτα, μια, καρ-διά), and checks the prosody: a stressed syllable on a weak beat, syllables without a note. Lyrics travel in MIDI files and in Save to REAPER, as REAPER's own lyric events.
+- **Tuning by ear.** The Tune window zooms (`−` `+`, Ctrl + wheel), shows a playhead you can place, and plays a note as soon as you move it. A small script, in the help, does the same in REAPER.
+
+## Version 10.52.00
+- **Sound with AI has left Studio.** Making new parts with ACE-Step through orOS Bridge, and the AI mark that came with it, are gone; orOS Bridge 0.17 no longer installs ACE-Step. The Assistant still helps in Studio as before: writing parts, notes, effects, sends and automation.
+
+## Version 10.51.01
+- **The Downloads page follows new releases sooner.** The versions of orOS Portable and Setup, orOS USB and orOS Drive on the Downloads page are now checked with every orOS update as well, not only a few times a day.
+
+## Version 10.51.00
+- **Dashboard and your sites.** A shop with orOS Connect can send lines for Attention and its own widgets (figures, lists, alerts), which orOS draws itself; add them in Customise under From your sites. Feed files also read feeds from an https address, every 5 to 60 minutes. Opening the Dashboard and Refresh bring a fresh read of the shop.
+- **Ask the Dashboard.** A question about your day, the briefing, a new evening briefing and a weekly review, all through the Assistant with your own AI service; and Read my day aloud with this device's voices.
+- **Plan my day, Next meeting and Note it.** The Assistant puts what you type in the right app, asking first. What has been late for two weeks moves to Forgotten in Attention.
+- **The Dashboard everywhere.** What you hide in Attention follows you to your other devices; the Android widget is now orOS Dashboard with a NOW count; the Dashboard is the first item of the desktop's right-click menu.
+- **Do it from the Dashboard.** Paid, Next column, A day later and Sort right on the lines of Attention; each app asks or offers Undo.
+- **The command bar at the top of the Dashboard.** Search everything, add a task or an event, or run a command.
+- **Your day hour by hour.** A bar of what is booked and free, and tasks dragged or planned into a free stretch become a Calendar event.
+- **Cash for the next 30 days.** Today's balance, where it will be, the lowest day and the next payments, from Budget and Billing.
+- **Morning and evening notices.** The morning notice now names the first three things of Now, and an evening notice about tomorrow can be turned on in the Dashboard's settings.
+- **Claude reads your Dashboard.** Claude through orOS Gate and the Assistant can read your whole Dashboard, only from the apps you allow.
+- **AI use on the Dashboard.** What the Assistant used on your own keys this month, and Claude's requests through orOS Gate today.
+
+## Version 10.50.01
+- **Ten new Studio effects from NULL JSFX 4.3.** Drum Kit, Sample Keys and Master EQ; Assisted De-Esser, Gate, Limiter, Saturation and Width; and Ambi Encoder with Ambi Binaural, to place sound around you and hear it on headphones. The other NULL effects get the fixes of 4.3.
+
+## Version 10.50.00
+- **Dashboard layouts and modes.** Save screens by name and carry them to another device. Work, Home, Travel and Focus each keep their own screen, change with a tap or on a schedule, and can switch orOS to light or dark. Focus shows only what needs you now.
+- **The Dashboard on its own.** It can be installed as an app of its own, and as an Android app.
+
+## Version 10.49.00
+- **Dashboard windows and groups.** Give a widget your own name, make its text bigger or smaller, minimise it to its title, and put widgets in groups with a heading you can rename, move, minimise or remove. One text size for every widget too. Small tiles take a quarter of a wide screen again.
+
+## Version 10.48.01
+- **Claude's notes go into shared files again while orOS is open.** Since 10.45.01, a computer with a big orOS Drive refused every note Claude added to a file while orOS was open, because reading all of orOS Drive took longer than the few seconds a note may wait. orOS now checks only that one file: when it is the same as in orOS Drive, the note is written at once; only a file that changed on another device waits for orOS Drive.
+
+## Version 10.48.00
+- **Claude can set up your Newsletter list and bring your subscribers.** Through the Gate (and the Assistant), Claude can make a list when Newsletter has none, with its sender, postal address and language, together with its recipient groups. It can also add people to a list, for example when you move it from MailerLite, by Newsletter's own import rules: someone who unsubscribed or was deleted is never added again, and people who must confirm get the confirmation e-mail. Claude sees only counts, never addresses, and you can undo it from the notice.
+
+## Version 10.47.00
+- **Today is now the Dashboard.** The app keeps everything it showed and gets a 12-column grid with four tile sizes (S, M, L, full width) and ready-made profiles (Everything, Freelancer, Small e-shop, Creator, Student, Home), with Undo. Every widget is on to start.
+- **New Attention widget.** It gathers what needs you from every app and from feed files in a folder of your orOS disk: now, soon, deadlines and good to know. Each item says why you see it and can wait until tomorrow or Monday, be marked "I know", or have its source muted. "Hide amounts" hides money for screen sharing. Settings choose which areas show; personal, health and family stay off until you turn them on.
+
+## Version 10.46.00
+- **Claude puts pictures into your Atelier designs.** Through the Gate, Claude can place a picture from its folders on the orOS disk, with a shape such as a circle, a drop shadow or a soft glow, and blur. A page background can now be a radial gradient (a glow from the centre) or a picture, blurred if you like. Claude can also have a new picture's background removed: that happens only on your device, when orOS runs, never in the cloud.
+
+## Version 10.45.01
+- **Claude's notes in shared files no longer bring back old text.** Before Claude adds to or edits a file through the Gate, orOS first reads orOS Drive. If it cannot in a few seconds (it was just opened or updated), nothing is written and Claude tries again a minute later, so an old copy on this device never goes up over newer text from your other devices.
+
+## Version 10.45.00
+- **Claude sees which page each paragraph lands on.** When Claude reads a Layout document that was last laid out on this device, each paragraph says the page it starts on, and pictures set inside the text count on the page where they actually land.
+- **A document's name is enough.** When Claude names a document, the change goes to that document, never to the one open in Layout.
+- **Page pictures name their page.** Page pictures from Claude are named by position and printed page number, for example `page-013 (p15).png`; at most 60 are made at once, and the answer names the pages left for another round.
+- **Shorter reads.** Claude can read a document again without the long command guide.
+
+## Version 10.44.00
+- **Subtitles and transcripts from speech, also through Claude and the Assistant.** Montage can now turn the speech of a project, or of a sound or video file, into text on the computer itself (Whisper tiny, base or small; Greek, English, German or automatic), for talks of up to 3 hours, ten minutes at a time. Claude (through orOS Gate, the new tool «transcribe») and the Assistant can add subtitles to a part of a project, first removing the old ones there, or write a file's transcript as .srt, .vtt and .json next to it in Claude's folders. Export now also makes .srt, .vtt and .json subtitles. A long job shows its progress with Cancel, and Undo takes the subtitles or files away.
+
+## Version 10.43.01
+- **orOS Drive 0.10.1 for Android.** The orOS Drive app in the Koulaxizis Apps / F-Droid repo moves to 0.10.1. When many files wait to go up, Drive now sends deletions and the smallest files first, across all folders, and makes room for new changes every three minutes, so one big folder no longer holds up a small file in another (like REAPER's lock file).
+
+## Version 10.43.00
+- **Repeating events and longer reminders, also through Claude and the Assistant.** A reminder can now come 7, 14 or 30 days before an event, and an event can have up to five reminders: use «+ Another reminder» in the event window. Claude (through orOS Gate) and the Assistant can make an event repeat every day, week, month or year, until a date or for a number of times, stop a repeat, and set its reminders. Shared household events keep one reminder.
+- **Birthdays in a contact's details.** When Claude or the Assistant reads a contact, it now sees the contact's birthdays and anniversaries, and an event's repeat and reminders.
+
+## Version 10.42.00
+- **Check a download's checksum.** Paste the checksum a site gives (MD5, SHA-1, SHA-256 or SHA-512) into Files' information panel, and Files says whether the file matches, also over 1 GB.
+- **Rename photos by the day they were taken.** Rename all has a Date mode (2026-12-19_134501.jpg).
+- **Make pictures smaller.** Right-click › Make smaller… makes a lighter copy for mail and the web, without hidden details.
+- **Breaks.** Settings › Screen time › Breaks can remind you to rest your eyes (20-20-20) and to stand up; off at first.
+- **Shut down later.** On orOS USB and Portable, Quick settings › Power › Later… shuts down, restarts or sleeps the computer when you choose, also with orOS closed.
+- **Keep awake for long jobs.** Keep awake now also works with orOS behind other windows, and keeps the computer awake by itself while Studio renders, Photo Lab runs a batch or Files syncs for long.
+- **What takes space.** Files › Space shows what takes room, folder by folder, and on orOS USB and Portable frees space by cleaning temporary files, thumbnails, the Recycle Bin and caches.
+
 ## Version 10.41.01
 - **A page that shows what orOS is.** [useoros.online/welcome](https://useoros.online/welcome/) presents every form of orOS in English, Greek and German: in the browser, as an app, on Android, Windows, Linux and Mac, Portable, the Live USB that starts a PC as a full Linux-based system, Drive, Bridge and the side tools. [useoros.online/os](https://useoros.online/os/) always opens orOS itself.
 
@@ -13,10 +132,6 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 
 ## Version 10.40.01
 - **The Author Portal finds more authors.** A Publishing author linked to a CRM partner by name now counts, and a shop you no longer have counts as your first shop. When Claude or the Assistant tries a push, every card that stays out says why (no partner, no name in Revenue Splitter, another shop) and what to check.
-
-## Version 10.40.00
-- **Sound with AI in Studio.** Studio can make new parts for your song with ACE-Step 1.5 on your own computer through orOS Bridge 0.16: pick a range, say what you want, and `Make it now` places the result as a new track, with progress and Stop. Long parts are made in pieces that meet on the bar, `Another version` adds a new take, and Claude or the Assistant can ask for a part through the Gate (one Undo). It is optional: nothing is downloaded until you press `Install ACE-Step` in the dialog, which shows what your computer has, warns on slower machines and never blocks them, and can remove everything again.
-- **Sound made with AI says so inside the file.** Exports, stems, audiobook chapters and podcast episodes that contain a part made with AI carry a mark in the file (WAV, FLAC, Opus and MP3), as the EU AI Act asks. The privacy page explains it.
 
 ## Version 10.39.01
 - **Frozen tracks in Studio stop using the processor.** A frozen track plays its frozen audio, and its effects (and its clips' own effects) no longer keep running unheard in the background, so the performance meter drops when you freeze a heavy track.

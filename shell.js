@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.41.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.62.01";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -6670,6 +6670,28 @@
     for (var i = 0; i < state.apps.length; i++) if (state.apps[i].id === id) return true;
     return false;
   }
+  // SC-3: the Software Center of orOS USB / Portable (oros-usb SC-2).
+  function softCenterHere() {
+    return document.documentElement.getAttribute("data-oros-sys-soft") === "1";
+  }
+  function openSoftCenter() {
+    closeMenu();
+    document.dispatchEvent(new CustomEvent("oros-soft", { detail: "open" }));
+  }
+  // Its "Try orOS's own first" opens an orOS app by id (event
+  // "oros-app-open"); only an app this orOS lists, the normal way.
+  document.documentElement.setAttribute("data-oros-app-open", "1");
+  document.addEventListener("oros-app-open", function (e) {
+    var id = String((e && e.detail) || "");
+    if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
+    openAppById(id);
+  });
+  // The extension says it is there after orOS drew its menu.
+  try {
+    new MutationObserver(function () {
+      if (document.getElementById("app-menu")) renderMenu();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-sys-soft"] });
+  } catch (e) {}
   // HELPER-1 (Settings › Connected services, synced through gate/gate.js):
   // "both" | "assistant" | "claude". With "claude" the Assistant leaves
   // the menu and every way into it opens Claude instead.
@@ -6918,6 +6940,8 @@
     opts = opts || {};
     cmdModule().then(function () {
       closeMenu();
+      var caret = typeof text === "function";
+      if (caret) text = cmdClean(text);
       window.orosCmdBar.open({
         lang: function () { return langBase(); },
         parse: cmdParse,
@@ -6933,6 +6957,7 @@
         data: cmdData,
         today: opts.today && hasApp("today") ? cmdTodayRows : null,
         full: !!opts.full,
+        caret: caret,
         closed: opts.closed || null
       }, text);
     }, function () {
@@ -6940,7 +6965,16 @@
     });
   }
   // The Android widget's command button (phone.js, ?phone-quick=cmd).
-  window.__orosOpenCmdBar = function () { openCmdBar(); };
+  // Πίνακας W7: the Dashboard's field hands over what was typed.
+  // text may be a function read when the bar opens (the bar loads on
+  // first use), so what is typed meanwhile is not lost.
+  function cmdClean(text) {
+    if (typeof text === "function") { try { text = text(); } catch (e) { text = ""; } }
+    return typeof text === "string" ? text.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trimStart().slice(0, 300) : undefined;
+  }
+  window.__orosOpenCmdBar = function (text) {
+    openCmdBar(typeof text === "function" ? text : cmdClean(text));
+  };
 
   // Quick window (QW, 4.x): "#quick[=text]" opens the bar at once (the
   // manifest shortcut, the phone's shortcut, tile and widget);
@@ -7639,7 +7673,18 @@
         catAll[c] = (catAll[c] || 0) + 1;
         (cats[c] = cats[c] || []).push(app);
       });
+      // SC-3 (Software Center, oros-usb SC-2): orOS USB and Portable put
+      // the programs that are not orOS itself in a window of the System
+      // extension; while it says so (data-oros-sys-soft) the System
+      // category lists it, and its row opens it (event "oros-soft").
+      // Not an app: no star, no Dock, nothing in apps.json.
+      if (softCenterHere()) {
+        (cats.system = cats.system || []).push({ id: "softcenter", _soft: true, name: "Software Center", category: "System", icon: "shop" });
+        if (!catRaw.system) catRaw.system = "System";
+        catAll.system = (catAll.system || 0) + 1;
+      }
       function appLabelOf(app) {
+        if (app._soft) return window.t("menu.softCenter");
         var nameKey = "app." + app.id;
         var tName = window.t(nameKey);
         return (tName === nameKey) ? app.name : tName;   // #4: translated name, fallback to apps.json
@@ -7671,7 +7716,7 @@
             // Search words (apps.json "words" + app.<id>.words): an app is
             // also found by what people call what it does (Lyric Sync =
             // songbook, chords, setlist).
-            var wk = "app." + app.id + ".words", tw = window.t(wk);
+            var wk = app._soft ? "menu.softCenter.words" : "app." + app.id + ".words", tw = window.t(wk);
             return [appLabelOf(app), app.name, app.id, cl, app.words || "", tw === wk ? "" : tw].some(function (f) {
               return menuFold(f).indexOf(q) !== -1;
             });
@@ -7745,7 +7790,7 @@
           var btn = document.createElement("button");
           btn.className = "menu-item" + (mtActive() && appLive(app.id) ? " mt-open" : "");
           btn.setAttribute("data-app", app.id);
-          if (!firstMatch && q) firstMatch = app;
+          if (!firstMatch && q && !app._soft) firstMatch = app;
           var label = app._alias ? app._aliasLabel : appLabelOf(app);
           if (ICONS[app.icon]) {
             btn.innerHTML =
@@ -7762,6 +7807,11 @@
             stO.title = window.t("st.over");
             stO.setAttribute("aria-label", window.t("st.over"));
             btn.appendChild(stO);
+          }
+          if (app._soft) {
+            btn.addEventListener("click", openSoftCenter);
+            catList.appendChild(btn);
+            return;
           }
           btn.addEventListener("click", function () { openApp(app); });
           // Favourites (launcher.js): the star at the end of the row.
@@ -11467,6 +11517,15 @@
         { name: "iptv-org", url: "https://github.com/iptv-org/iptv",
           by: "iptv-org contributors", lic: "Unlicense (public domain)",
           k: "cr.iptv-org" },
+        { name: "Free-TV/IPTV", url: "https://github.com/Free-TV/IPTV",
+          by: "Free-TV contributors", lic: { k: "cr.lic.free-tv" },
+          k: "cr.free-tv" },
+        { name: "NASA Image and Video Library", url: "https://images.nasa.gov/",
+          by: "NASA", lic: { k: "cr.lic.nasa-images" },
+          k: "cr.nasa-images" },
+        { name: "Sepia Search (PeerTube)", url: "https://sepiasearch.org/",
+          by: "Framasoft; each video by its uploader", lic: { k: "cr.lic.sepia-search" },
+          k: "cr.sepia-search" },
         { name: "Wikidata", url: "https://www.wikidata.org/",
           by: "Wikidata editors, Wikimedia Foundation", lic: "CC0 (data)",
           k: "cr.wikidata" },
@@ -11611,6 +11670,18 @@
         { name: "Raindrop.io API", url: "https://developer.raindrop.io/",
           by: "Raindrop.io; your own account", lic: { k: "cr.lic.invoice-ninja" },
           k: "cr.raindrop-io" },
+        { name: "Toggl Track, Clockify, Harvest, Kimai", url: "https://engineering.toggl.com/docs/",
+          by: "Each provider; your own account", lic: { k: "cr.lic.todoist-api" },
+          k: "cr.time-trackers" },
+        { name: "Buffer API", url: "https://developers.buffer.com/",
+          by: "Buffer, Inc.; your own account", lic: { k: "cr.lic.anthropic-openai" },
+          k: "cr.buffer-api" },
+        { name: "Printful API", url: "https://developers.printful.com/docs/",
+          by: "Printful, Inc.; your own store", lic: { k: "cr.lic.invoice-ninja" },
+          k: "cr.printful-api" },
+        { name: "Canva Connect API", url: "https://www.canva.dev/docs/connect/",
+          by: "Canva Pty Ltd; your own account", lic: { k: "cr.lic.canva-connect" },
+          k: "cr.canva-connect" },
         { name: "Lichess API", url: "https://lichess.org/api",
           by: "Lichess.org (open source, AGPL-3.0); your own account", lic: { k: "cr.lic.lichess-api" },
           k: "cr.lichess-api" },
@@ -11638,6 +11709,9 @@
         { name: "timologisi.online", url: "https://www.timologisi.online/",
           by: "Novus Conceptus; your own account", lic: { k: "cr.lic.timologisi-online" },
           k: "cr.timologisi-online" },
+        { name: "Cloudflare DNS over HTTPS (1.1.1.1)", url: "https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/",
+          by: "Cloudflare, Inc.", lic: { k: "cr.lic.cloudflare-doh" },
+          k: "cr.cloudflare-doh" },
         { name: "Dropbox", url: "https://www.dropbox.com/",
           by: "Dropbox, Inc.", lic: { k: "cr.lic.gpodder-net" },
           k: "cr.dropbox" },
@@ -11710,7 +11784,10 @@
       items: [
         { name: "Since Us", url: "https://f-droid.org/packages/app.sinceus",
           by: "DerDieDasLian", lic: { k: "cr.lic.ideas" },
-          k: "cr.since-us" }
+          k: "cr.since-us" },
+        { name: "music-skill", url: "https://github.com/owoevan-dev/music-skill",
+          by: "owoevan-dev", lic: { k: "cr.lic.ideas" },
+          k: "cr.music-skill" }
       ]
     }
   ];
@@ -13924,9 +14001,10 @@
   var CALREM_DATA_KEY  = "oros-calendar-data";
   var CALREM_FIRED_KEY = "oros-cal-reminders-fired";
   var CALREM_FIRED_MAX = 500;
-  // Longest preset = 7200 min (5 days); +3-day tail so a reminder
-  // that came due while the tab slept still catches up on open.
-  var CALREM_STOP_MS   = (7200 + 3 * 1440) * 60000;
+  // Longest preset = 43200 min (30 days, GL-CAL-YEARLY; 7200 before);
+  // +3-day tail so a reminder that came due while the tab slept still
+  // catches up on open.
+  var CALREM_STOP_MS   = (43200 + 3 * 1440) * 60000;
 
   function calRemFiredRead() {
     try {
@@ -13987,15 +14065,26 @@
     var due = null;          // earliest due wins — no flood
     var firedArr = null;     // lazy: read the log once, only if needed
 
+    function isFired(k) {
+      if (firedArr === null) firedArr = calRemFiredRead();
+      return firedArr.indexOf(k) !== -1;
+    }
+    var OCC = window.OrosCalOccur;
     function check(ev, remindMin, ts, occYmd) {
       if (ts < now) return;                      // already started — skip
+      // Several reminders (GL-CAL-YEARLY, occur.js 2.1.0): the latest
+      // one already due counts; the older due ones are claimed with it.
+      if (OCC && typeof OCC.dueReminder === "function") {
+        var r = OCC.dueReminder(ev, occYmd, ts, now, isFired);
+        if (r && (!due || r.remTs < due.remTs)) {
+          due = { ev: ev, remTs: r.remTs, startTs: ts, remKey: r.key, claim: r.claim };
+        }
+        return;
+      }
       var remTs = ts - remindMin * 60000;
       if (remTs > now) return;                   // not due yet
       var remKey = "rem:" + ev.id + ":" + occYmd;
-      if (firedArr === null) firedArr = calRemFiredRead();
-      for (var f = 0; f < firedArr.length; f++) {
-        if (firedArr[f] === remKey) return;
-      }
+      if (isFired(remKey)) return;
       if (!due || remTs < due.remTs) {
         due = { ev: ev, remTs: remTs, startTs: ts, remKey: remKey };
       }
@@ -14023,7 +14112,7 @@
     }
 
     if (due) {
-      calRemFiredAdd(due.remKey);   // mutate BEFORE notify — no double-fire
+      (due.claim || [due.remKey]).forEach(function (k) { if (k === due.remKey || !isFired(k)) calRemFiredAdd(k); });   // mutate BEFORE notify — no double-fire
       // Wave 1B: the reminder flows through the unified notification
       // system — inbox history + badge + styled toast + per-app
       // toggle + quiet hours. calRemNotify (bespoke overlay + web
@@ -15178,7 +15267,7 @@
       wxdesk: (!SOLO && window.orosWxDesk) ? window.orosWxDesk.snapshot() : null,   // WX-DESK-1
       wpaccent: wpAccSnapshot(),                                                     // WPACC-1, this device
       me: { name: meName(), max: ME_MAX },
-      greet: SOLO ? null : { on: greetOn() },
+      greet: SOLO ? null : { on: greetOn(), dash: dashStartOn() },   // DASH-START: this device
       tips: SOLO ? null : { on: !!tipsRead().on },
       zoom: SOLO ? null : { on: zoomOn(), feel: feelNow(), feels: ["calm", "lively", "bouncy"] },   // ZOOM-1 + FEEL-1 (this device)
       osk: settingsOsk(),
@@ -15280,6 +15369,7 @@
       case "screentime":      if (window.orosScreenTime) { window.orosScreenTime.setOn(!!value); settingsNotify(); } return;   // ST-1
       case "screentimeClear": if (window.orosScreenTime) { window.orosScreenTime.clear(); settingsNotify(); } return;
       case "screentimeBed":     if (window.orosScreenTime && window.orosScreenTime.setBed) { window.orosScreenTime.setBed(value); settingsNotify(); } return;   // S3: { on, from, to, days, sleep } (any of them)
+      case "screentimeBreaks":  if (window.orosScreenTime && window.orosScreenTime.setBreaks) { window.orosScreenTime.setBreaks(value, function () { settingsNotify(); }); } return;   // BRK-1: { eyes, stand, every }
       case "screentimeBedSkip": if (window.orosScreenTime && window.orosScreenTime.bedSkip) { window.orosScreenTime.bedSkip(!!value); settingsNotify(); } return;   // S3: Not tonight
       case "screentimeLimit":   // S2: { id, min } (0 = no limit)
         if (window.orosScreenTime && window.orosScreenTime.setLimit && value && typeof value === "object") {
@@ -15303,6 +15393,7 @@
       case "uiFont":       uifSetUser(value); return;
       case "me:name":      meSetName(value); return;
       case "greet":        greetSetUser(!!value); return;
+      case "dashstart":    dashStartSet(!!value); return;   // DASH-START
       case "tips":         tipsSetUser(!!value); return;
       case "zoom":         zoomSetUser(!!value); return;   // ZOOM-1
       case "feel":         feelSetUser(String(value || "")); return;   // FEEL-1
@@ -17151,13 +17242,33 @@
     var ids = shopBgAccts().map(function (a) { return a.id; });
     var now = Date.now(), mine = bankBgJson("oros-shop-bg") || {};
     if (!shopBgDue(bankBgJson("oros-shop-data"), ids, mine, now)) return;
-    try { localStorage.setItem("oros-shop-bg", JSON.stringify({ at: now, err: typeof mine.err === "string" ? mine.err : "" })); } catch (e) { return; }
+    shopBgStart(app, now, mine, "shopbg=1");
+  }
+  function shopBgStart(app, now, mine, query) {
+    try { localStorage.setItem("oros-shop-bg", JSON.stringify({ at: now, err: typeof mine.err === "string" ? mine.err : "" })); } catch (e) { return false; }
     var f = bgFrame("shopbg");
     shopBg = { el: f };
     shopBg.timer = setTimeout(function () { shopBgEnd(null); }, SHOPBG_LIMIT);
     document.body.appendChild(f);
-    frameGo(f, bgUrl(app, "shopbg=1"));
+    frameGo(f, bgUrl(app, query));
+    return true;
   }
+  // Πίνακας W3 (PIN-REF): the Dashboard asks for a read when it opens
+  // (a shop's last read 5+ minutes old) and on its Refresh (fresh: 1+
+  // minute old, the shop skips its kept answer); at most one hidden
+  // run a minute per device, never while Shop is open (it reads itself).
+  window.orosShopBgNow = function (o) {
+    var fresh = !!(o && o.fresh === true), age = fresh ? 60000 : 5 * 60000;
+    if (shopBg || SOLO || navigator.onLine === false || appLive("shop")) return false;
+    var app = davBgApp("shop");
+    if (!app) return false;
+    var ids = shopBgAccts().map(function (a) { return a.id; });
+    var now = Date.now(), mine = bankBgJson("oros-shop-bg") || {};
+    if (typeof mine.at === "number" && mine.at <= now && now - mine.at < 60000) return false;
+    var d = bankBgJson("oros-shop-data"), shops = d && d.shops && typeof d.shops === "object" ? d.shops : {};
+    if (!ids.some(function (id) { var e = shops[id]; return !e || typeof e.m !== "number" || now - e.m >= age; })) return false;
+    return shopBgStart(app, now, mine, "shopbg=1&age=" + (age / 1000) + (fresh ? "&fresh=1" : ""));
+  };
   function shopBgEnd(r) {
     if (!shopBg) return;
     var b = shopBg;
@@ -18861,7 +18972,40 @@
   }
   function greetStart() {
     if (SOLO) return;
-    lateWhen(function () { setTimeout(greetMaybe, 700); });
+    lateWhen(function () { setTimeout(dashMaybe, 500); setTimeout(greetMaybe, 700); });
+  }
+  // DASH-START (Πίνακας W13, Chris 2026-12-20): "Open the Dashboard when
+  // orOS starts", off until turned on, this device only (oros-greet
+  // .dash). Same quiet rules as the greeting: never on a new person's
+  // first start or the tour, over an app, a link, a share or the
+  // profiles screen; it waits for the unlock. The Dashboard opening ends
+  // the greeting.
+  var dashTries = 0;
+  function dashStartOn() { return !!greetRead().dash; }
+  function dashStartSet(on) {
+    var g = greetRead();
+    if (on) g.dash = 1; else delete g.dash;
+    greetWrite(g);
+    settingsNotify();
+  }
+  function dashMaybe() {
+    if (SOLO || !dashStartOn() || !hasApp("today")) return;
+    var tour = false, first = false;
+    try { tour = localStorage.getItem(TOUR_KEY) === "1"; first = localStorage.getItem(VERSION_KEY) === null; } catch (e) { return; }
+    if (tour || first || tourBox || profilesBusy) return;
+    if (state.running || late.open) return;
+    var L = window.orosLock;
+    if (L && L.isLocked && L.isLocked()) {
+      if (L.onChange) {
+        var off = L.onChange(function () { if (!L.isLocked()) { off(); setTimeout(dashMaybe, 300); } });
+      }
+      return;
+    }
+    if (document.getElementById("oro-splash") || document.hidden || document.readyState !== "complete") {
+      if (++dashTries < 20) setTimeout(dashMaybe, 500);
+      return;
+    }
+    openAppById("today");
   }
   function greetMaybe() {
     if (SOLO || greetBox) return;
@@ -20623,7 +20767,13 @@
       grey: function (on, fadeMs) {
         if (window.orosA11y && window.orosA11y.overlayFilter) window.orosA11y.overlayFilter("bedtime", on ? "grey" : null, { fadeMs: fadeMs });
       },
-      focus: function () { return window.orosFocus || null; }
+      focus: function () { return window.orosFocus || null; },
+      // BRK-1: breaks wait while a game is in front (or Game mode holds the screen)
+      game: function () {
+        var a = state.running;
+        if (a && a.category === "Games") return true;
+        try { return !!(window.__orosGameQuiet && window.__orosGameQuiet()); } catch (e) { return false; }
+      }
     });
   });
   // Desktop widgets (widgets.js, a shell component like launcher.js):
