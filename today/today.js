@@ -217,6 +217,10 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.rs": "Creators' shares", "d.rs": "What each shop still owes its creators (Revenue Splitter), with Paid to record the payment in Budget",
+      "rs.owed": "{a} to pay", "rs.none": "Nothing owed to creators", "rs.paid": "Paid", "rs.paidTo": "Record the payment to {n} in Budget",
+      "rs.row": "{n}: {a} to pay, {p} paid", "rs.payd": "{p} paid", "rs.note": "Revenue Splitter · {n}", "rs.more": "{n} more in Shop",
+      "rs.hint": "Paid opens a new expense in Budget with the amount filled in; nothing is saved until you save it there.",
       "w.sites": "Your sites", "d.sites": "Each site's updates, backup, SSL, errors and Site Health, as its orOS Connect sends them",
       "si.upd": "Updates", "si.bak": "Backup", "si.ssl": "SSL", "si.err": "Errors", "si.hlt": "Site Health", "si.ok": "No warning",
       "si.none": "No site sends a digest yet. Connect a site with orOS Connect in Shop.", "si.need": "Backup and SSL need orOS Connect 1.8 or newer on the site",
@@ -481,6 +485,10 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.rs": "Μερίδια δημιουργών", "d.rs": "Τι χρωστά ακόμη κάθε κατάστημα στους δημιουργούς του (Revenue Splitter), με το Πληρώθηκε για καταχώριση της πληρωμής στα Έσοδα & Έξοδα",
+      "rs.owed": "{a} για πληρωμή", "rs.none": "Δεν χρωστάς τίποτα σε δημιουργούς", "rs.paid": "Πληρώθηκε", "rs.paidTo": "Καταχώριση της πληρωμής προς {n} στα Έσοδα & Έξοδα",
+      "rs.row": "{n}: {a} για πληρωμή, {p} πληρωμένα", "rs.payd": "{p} πληρωμένα", "rs.note": "Revenue Splitter · {n}", "rs.more": "{n} ακόμη στο Κατάστημα",
+      "rs.hint": "Το Πληρώθηκε ανοίγει νέο έξοδο στα Έσοδα & Έξοδα με το ποσό συμπληρωμένο· τίποτα δεν αποθηκεύεται πριν το αποθηκεύσεις εκεί.",
       "w.sites": "Οι ιστότοποί σου", "d.sites": "Ενημερώσεις, αντίγραφο ασφαλείας, SSL, σφάλματα και Υγεία ιστότοπου για κάθε site, όπως τα στέλνει το orOS Connect του",
       "si.upd": "Ενημερώσεις", "si.bak": "Αντίγραφο", "si.ssl": "SSL", "si.err": "Σφάλματα", "si.hlt": "Υγεία ιστότοπου", "si.ok": "Καμία ειδοποίηση",
       "si.none": "Κανένα site δεν στέλνει ακόμη σύνοψη. Σύνδεσε ένα site με το orOS Connect στο Κατάστημα.", "si.need": "Το αντίγραφο και το SSL θέλουν orOS Connect 1.8 ή νεότερο στο site",
@@ -795,6 +803,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 21: creators' shares join a saved layout once,
+  // after Owed.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-rs")) return;
+      localStorage.setItem("oros-today-rs", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["rs"], ["owed", "flow", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1527,6 +1547,7 @@
     if (id === "usage") return usageWidget(it, res);
     if (id === "ship") return shipWidget(it, res);
     if (id === "sites") return sitesWidget(it, res);
+    if (id === "rs") return rsWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -4122,6 +4143,64 @@
     f.appendChild(el("span", "more", t("si.need")));
     if (anyOld) f.appendChild(X.refreshBtn(ctx));
     box.appendChild(f);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 21 (BR-TODAY-71): creators' shares ----------
+  // What each shop still owes its creators (Revenue Splitter, the digest's
+  // splits from Shop's last read, today/ext.js splits()). A name opens
+  // Shop's Partners tab at that creator; Paid opens a new expense in
+  // Budget with the note and the amount filled in (budget newTx), saved
+  // only there. Money follows Hide amounts; Sensitive work hides it.
+  function rsWidget(it, res) {
+    var X = window.OrosTodayExt, ctx = attnCtx(), H = host();
+    if (!H || !X || typeof X.splits !== "function") return null;
+    var shops = X.splits(ctx);
+    if (!shops.length && !editing) return null;
+    var box = chartShell(it, "rs-w", t("w.rs"), "");
+    if (!shops.length) { box.appendChild(el("div", "more", t("d.rs"))); return box; }
+    if (H.strict && H.strict()) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    var budget = (res.apps || []).some(function (a) { return a.id === "budget"; });
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 5 : 10, many = shops.length > 1, any = false;
+    shops.forEach(function (s) {
+      var cur = s.cur || "EUR", owed = s.rows.filter(function (r) { return r.rem > 0; }), sum = 0;
+      owed.forEach(function (r) { sum += r.rem; });
+      if (many) box.appendChild(el("div", "ship-shop", s.site || s.acct));
+      if (!owed.length) { box.appendChild(el("div", "more", t("rs.none"))); return; }
+      any = true;
+      box.appendChild(el("div", "cash-big", t("rs.owed", { a: cashMoney(sum, cur) })));
+      var ul = el("ul", "rs-list");
+      owed.slice(0, cap).forEach(function (r) {
+        var li = el("li", "rs-row"), a = cashMoney(r.rem, cur), p = cashMoney(r.pay, cur);
+        var nb = el("button", "rs-n");
+        nb.type = "button";
+        nb.appendChild(el("span", "rs-name", r.n));
+        nb.appendChild(el("span", "rs-a", a));
+        if (it.size !== "S") nb.appendChild(el("span", "rs-p", t("rs.payd", { p: p })));
+        nb.setAttribute("aria-label", t("rs.row", { n: r.n, a: a, p: p }));
+        nb.addEventListener("click", function () { if (!editing) H.open("shop", { shop: s.acct, view: "partners", q: r.n }); });
+        li.appendChild(nb);
+        if (budget) {
+          var pb = el("button", "det-act rs-pay", t("rs.paid"));
+          pb.type = "button";
+          pb.title = t("rs.hint");
+          pb.setAttribute("aria-label", t("rs.paidTo", { n: r.n }));
+          pb.addEventListener("click", function () {
+            if (!editing) H.open("budget", { newTx: { n: t("rs.note", { n: r.n }), a: r.rem } });
+          });
+          li.appendChild(pb);
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (owed.length > cap) {
+        var m = el("button", "det-act ship-more", t("rs.more", { n: owed.length - cap }));
+        m.type = "button";
+        m.addEventListener("click", function () { if (!editing) H.open("shop", { shop: s.acct, view: "partners" }); });
+        box.appendChild(m);
+      }
+    });
+    if (any && budget && it.size !== "S") box.appendChild(el("div", "more", t("rs.hint")));
     return box;
   }
 

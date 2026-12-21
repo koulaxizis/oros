@@ -991,6 +991,19 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .sites-w .site-s { min-width: 0; overflow-wrap: anywhere; }
 .sites-w .site-w { grid-column: 2; color: var(--text-dim); font-size: .85em; overflow-wrap: anywhere; }
 .sites-w .x-foot { margin: 2px 12px 6px; }
+/* Πίνακας proposal 21 (BR-TODAY-71): creators' shares */
+.rs-w .cash-big { margin: 2px 12px 4px; font-size: 1.25rem; }
+.rs-w .ship-shop { margin: 6px 12px 2px; font-weight: 700; font-size: .9em; overflow-wrap: anywhere; }
+.rs-w .rs-list { list-style: none; margin: 2px 12px 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rs-w .rs-row { display: flex; align-items: center; gap: 8px; }
+.rs-w .rs-n { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 0 10px; min-height: 36px; padding: 4px 6px; text-align: start; font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.rs-w .rs-n:hover { background: var(--accent-soft); }
+.rs-w .rs-n:focus-visible, .rs-w .rs-pay:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.rs-w .rs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.rs-w .rs-a { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rs-w .rs-p { grid-column: 1 / -1; color: var(--text-dim); font-size: .85em; }
+.rs-w .rs-pay { flex: 0 0 auto; }
+.rs-w .ship-more { margin: 0 12px 4px; }
 /* Πίνακας proposal 12 (BR-TODAY-66): your own cards */
 .cust-w .cust-num { display: block; width: calc(100% - 24px); margin: 2px 12px 10px; padding: 4px 0; text-align: start; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
 .cust-w .cust-num:hover { background: var(--accent-soft); }

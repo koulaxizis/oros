@@ -119,6 +119,27 @@
     return w ? w.sizes : null;
   }
 
+  // Πίνακας proposal 21 (BR-TODAY-71): what each shop owes its creators
+  // (Revenue Splitter, digest x.splits, Shop's last read) →
+  // [{ acct, site, cur, m, since, rows: [{ n, inc, pay, rem }] }], owed first.
+  function splits(ctx) {
+    if (!shopAllowed() || !shopOn(ctx)) return [];
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
+    var out = [];
+    if (isObj(d) && isObj(d.shops)) Object.keys(d.shops).sort().forEach(function (a) {
+      var e = d.shops[a], x = isObj(e) && isObj(e.x) ? e.x : null;
+      if (!x || !isObj(x.splits) || !Array.isArray(x.splits.rows)) return;
+      var rows = x.splits.rows.filter(function (r) { return isObj(r) && typeof r.n === "string" && r.n; }).map(function (r) {
+        return { n: r.n.slice(0, 80), inc: Number(r.inc) || 0, pay: Number(r.pay) || 0, rem: Number(r.rem) || 0 };
+      }).sort(function (p, q) { return q.rem - p.rem || (p.n < q.n ? -1 : p.n > q.n ? 1 : 0); }).slice(0, 50);
+      if (!rows.length) return;
+      out.push({ acct: a, site: typeof x.site === "string" ? x.site : "", cur: typeof e.cur === "string" && /^[A-Z]{3}$/.test(e.cur) ? e.cur : "",
+                 m: Number(e.m) || 0, since: typeof x.splits.since === "string" ? x.splits.since : "", rows: rows });
+    });
+    return out;
+  }
+
   // ---------- PIN-REF: ask for a read ----------
   var askedAt = 0;
   function ask(fresh) {
@@ -271,6 +292,7 @@
   window.OrosTodayExt = {
     sites: sites, signals: signals, catalogue: catalogue, name: name, sizes: sizes,
     widget: widget, ask: ask, ageOf: ageOf, staleSites: staleSites, refreshBtn: refreshBtn, when: when,
-    allowed: function (ctx) { return shopAllowed() && shopOn(ctx); }, openUrl: openUrl   // Πίνακας proposal 20 (BR-TODAY-70)
+    allowed: function (ctx) { return shopAllowed() && shopOn(ctx); }, openUrl: openUrl,   // Πίνακας proposal 20 (BR-TODAY-70)
+    splits: splits                                                                          // Πίνακας proposal 21 (BR-TODAY-71)
   };
 })();
