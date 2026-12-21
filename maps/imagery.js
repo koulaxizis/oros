@@ -505,7 +505,6 @@
   }
 
   // ---------- the button ----------
-  var ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" rx="1" transform="rotate(45 12 12)"/><path d="M4 8l3-3 3 3-3 3zM14 18l3-3 3 3-3 3z"/><path d="M3 21c2-1 3-2 4-4"/></svg>';
   var Btn = L.Control.extend({
     options: { position: "topright" },
     onAdd: function () {
@@ -513,7 +512,7 @@
       var b = L.DomUtil.create("a", "", wrap);
       b.href = "#"; b.setAttribute("role", "button");
       b.title = t("btn"); b.setAttribute("aria-label", t("btn"));
-      b.innerHTML = ICON;
+      b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" rx="1" transform="rotate(45 12 12)"/><path d="M4 8l3-3 3 3-3 3zM14 18l3-3 3 3-3 3z"/><path d="M3 21c2-1 3-2 4-4"/></svg>';
       L.DomEvent.disableClickPropagation(wrap);
       L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); if (open) closeSheet(); else openSheet(); });
       return wrap;
