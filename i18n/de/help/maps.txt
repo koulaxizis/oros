@@ -178,6 +178,15 @@ Der Satelliten-Knopf unter dem Ebenen-Knopf öffnet `Satellitenbilder`, den Hint
 
 Die Wahl bleibt auf diesem Gerät, wie der Kartenstil.
 
+### Meine OSM-Änderungen
+
+Der Hochlade-Knopf links (mit einer Zahl) öffnet `Meine OSM-Änderungen`, wie in OsmAnd: alles, was zu OpenStreetMap gehen soll, in einer Liste, nach Orten, Eingängen, Antworten auf Fragen und Hinweisen. Jede Änderung sagt, was sie tut, Schlüssel für Schlüssel (der alte Wert durchgestrichen, dann der neue).
+
+- `Zeigen` bringt dich hin. `Rückgängig`, zweimal getippt, verwirft die Änderung, wie es der Bereich des Orts, Eingangs, der Frage oder des Hinweises täte.
+- `Alles hochladen` sendet die Änderungen dieses Geräts mit einem Kommentar: Orte, Eingänge, Antworten (ein Änderungssatz pro Fragentyp), dann Hinweise. Änderungen von einem anderen Gerät stehen auch da und werden von dort hochgeladen.
+- War das Satellitenbild auf der Karte, nennen die Änderungssätze es (`imagery_used`), wie iD und JOSM; nimm den Haken bei `Ich habe das Bild benutzt` weg, wenn du nicht davon abgezeichnet hast.
+- `Gesendet` zeigt die Änderungssätze dieses Geräts, jeder mit einem Link zu seiner Seite auf OpenStreetMap.
+
 ## Fragen (wie StreetComplete)
 
 Hilf OpenStreetMap, indem du kleine Fragen zu deiner Umgebung beantwortest. Du musst keine Tags kennen.

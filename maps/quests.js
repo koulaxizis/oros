@@ -1035,6 +1035,7 @@
         if (!items.length) return;
         var csId = 0;
         var tags = { comment: comment, created_by: "orOS Maps " + (H.ver || ""), locale: LANG, source: "survey", "orOS:quest_type": qid };
+        if (H.csTags) tags = H.csTags(tags);        // wave E3
         return A.request("PUT", "/api/0.6/changeset/create", null, srv, { body: P.changesetXml(tags), text: true })
           .then(function (id) {
             csId = parseInt(String(id).trim(), 10);
@@ -1053,6 +1054,7 @@
               if (ovEls[k]) ovEls[k] = { t: "w", id: ovEls[k].id, lat: ovEls[k].lat, lon: ovEls[k].lon, ts: 0, tags: it.tags, geom: ovEls[k].geom };
             });
             used.forEach(function (a) { dropAnswer(a.id); });
+            if (H.csDone) H.csDone("quests", csId, used.length, comment, srv, qid);   // wave E3: history
             sent += used.length;
             countDone(used.length, qid);
           });
@@ -1158,6 +1160,7 @@
     els: function () { return els; },
     open: function () { return open().map(function (x) { return { key: x.el.t + x.el.id, q: x.q.id, mode: x.mode }; }); },
     setMode: setMode, show: show, upload: upload,
+    drop: function (id) { dropAnswer(id); paint(); if (panelOpen()) render(); },   // wave E3
     overlay: function (id) { if (id !== undefined) setOverlay(id); return ovId; },
     ovEls: function () { return ovEls; },
     showOv: showOv

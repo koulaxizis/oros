@@ -1053,6 +1053,7 @@
     return prep.then(function () {
       if (!items.length) return null;
       var tags = { comment: comment, created_by: "orOS Maps " + (H.ver || ""), locale: LANG, source: "survey" };
+      if (H.csTags) tags = H.csTags(tags);          // wave E3: imagery_used when the imagery was used
       return A.request("PUT", "/api/0.6/changeset/create", null, srv, { body: P.changesetXml(tags), text: true })
         .then(function (id) {
           csId = parseInt(String(id).trim(), 10);
@@ -1062,7 +1063,10 @@
         }).then(function (xml) {
           var res = P.parseDiffResult(xml);
           return A.request("PUT", "/api/0.6/changeset/" + csId + "/close", null, srv, { text: true, body: "" })
-            .catch(function () {}).then(function () { return res; });
+            .catch(function () {}).then(function () {
+              if (H.csDone) H.csDone("places", csId, items.length, comment, srv);   // wave E3: history
+              return res;
+            });
         });
     }).then(function (res) {
       uploading = false;
@@ -1173,7 +1177,9 @@
   window.__orosMapsPoi = {
     data: function () { return P.normalizeEdits(data); },
     places: function () { return places; },
-    setMode: setMode, show: show, upload: upload, loadPresets: loadPresets
+    setMode: setMode, show: show, upload: upload, loadPresets: loadPresets,
+    // wave E3 (changes.js): undo one waiting change from the changes list
+    drop: function (id) { dropEdit(id); paint(); if (panelOpen()) render(); }
   };
   boot();
 })();

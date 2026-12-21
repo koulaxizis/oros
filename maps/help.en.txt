@@ -178,6 +178,15 @@ The satellite button under the layers button opens `Satellite imagery`, the back
 
 The choice stays on this device, like the map style.
 
+### My OSM changes
+
+The upload button on the left (with a number) opens `My OSM changes`, as in OsmAnd: everything waiting to go to OpenStreetMap in one list, grouped as places, entrances, quest answers and notes. Each change says what it does, key by key (old value struck through, then the new one).
+
+- `Show` takes you there. `Undo`, tapped twice, drops the change, as the place, entrance, quest or note panel would.
+- `Upload all` sends this device's changes with one comment: places, entrances, quest answers (one changeset per quest type), then notes. Changes made on another device are listed too, and upload from that device.
+- When the satellite imagery was on the map, the changesets name it (`imagery_used`), as iD and JOSM do; untick `I used the imagery` if you didn't trace from it.
+- `Sent` lists the changesets this device made, each with a link to its page on OpenStreetMap.
+
 ## Quests (StreetComplete style)
 
 Help OpenStreetMap by answering small questions about what's around you. You don't need to know any tags.

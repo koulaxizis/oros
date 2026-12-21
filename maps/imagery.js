@@ -245,6 +245,25 @@
   }
   function satOn() { return H.currentBase && H.currentBase() === "satellite"; }
 
+  // E3: which imagery was on the map since the last upload (this tab
+  // only), for the changeset tag imagery_used.
+  var USED_KEY = "oros-maps-img-used";
+  function noteUsed() {
+    if (!satOn()) return;
+    var d = describe(prefs.src), name = IC.imageryUsed(d.name, d.date);
+    if (!name) return;
+    var list = [];
+    try { list = JSON.parse(sessionStorage.getItem(USED_KEY) || "[]"); } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    if (list.indexOf(name) < 0) list.push(name);
+    try { sessionStorage.setItem(USED_KEY, JSON.stringify(list.slice(-5))); } catch (e) { /* tag only */ }
+  }
+  function usedSince() {
+    var list = [];
+    try { list = JSON.parse(sessionStorage.getItem(USED_KEY) || "[]"); } catch (e) { list = []; }
+    return Array.isArray(list) ? list.filter(function (x) { return typeof x === "string"; }).join(";").slice(0, 255) : "";
+  }
+
   // Map over the image (the OSM map at 0–80 %), only on the satellite layer.
   var overLayer = null;
   function paneOf(name, z) {
@@ -325,7 +344,7 @@
     divider.setAttribute("aria-valuemax", "95");
   }
   map.on("move zoom viewreset resize zoomend moveend", clip);
-  map.on("baselayerchange", function () { paintOver(); paintCompare(); if (showTrk) paintTracks(); });
+  map.on("baselayerchange", function () { paintOver(); paintCompare(); if (showTrk) paintTracks(); noteUsed(); });
 
   // ---------- when the image was taken (Wayback metadata) ----------
   var layerInfo = {};                       // metadata URL → Promise of its ?f=json
@@ -474,6 +493,7 @@
     capKey = "";
     applyBase();
     if (H.setBase && !satOn()) H.setBase("satellite");
+    noteUsed();
     render();
   }
   function row(id, name, sub, tags) {
@@ -656,6 +676,7 @@
     } else {
       loadIndex().then(function () { if (!applyBase()) { prefs.src = IC.ESRI; savePrefs(); } }, function () {});
     }
+    setTimeout(noteUsed, 0);
     if (prefs.cmp && prefs.cmp.indexOf(IC.WB) !== 0 && prefs.cmp !== IC.ESRI) loadIndex().then(paintCompare, function () {});
   }
 
@@ -674,6 +695,8 @@
     open: openSheet, close: closeSheet,
     loaded: function () { return { index: index ? index.length : 0, wb: wb.length }; },
     capture: function () { return capVal; },
+    usedSince: usedSince,
+    clearUsed: function () { try { sessionStorage.removeItem(USED_KEY); } catch (e) {} noteUsed(); },
     offset: function () { return curOff(prefs.src); },
     nudge: nudge,
     tracks: function (on) { showTrk = !!on; paintTracks(); return trkIn; }
