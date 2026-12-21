@@ -16334,3 +16334,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `rpp.js` 1.12.0 (`spState`/`spFrom`, clip.sp ↔ first `<TAKEFX` unit NULL Spectral Edit, Time Base Source, Playrate = clip rate), `studio.js` `clipTransport` (take FX in source time / playrate), spectral edits allowed in linked songs, `package.js` `CLIP_D0` keeps the R-wave clip fields; `studio/nullfx` from null-jsfx 4.6 (221e501: Violin, Percussion fills/endings, sample-rate follow) and its sw.js precache block as the workflow wrote it. Decision in Part IX (2026-12-21 · Spectral edits as NULL Spectral Edit).
 - **Shared files:** What's new EN/EL; `shell.js`; `sw.js` (nullfx block, from the workflow).
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.70.00 and #1611; REAPER 7.86 on Chris's PC (CLAP) 2026-12-21: take FX opened, Apply take FX removed the tone only inside the edit (rate 1 and 1.25). Not tested: real phone, Safari, Dropbox.
+
+### 2026-12-22 — orOS 10.71.01 — Gate approvals list: Approve goes through, says why one waits, live file deletions held (GATE-YES, #1580)
+- **Why:** Chris 2026-12-21 «Το πατάω από το κινητό αλλά δεν φαίνεται να προχωράει» (two held Atelier edits, "Answered: 0", no question); inbox 2026-12-21: three `files_delete` refused at once with "owner did not confirm".
+- **Changes:** Part IX GATE-YES: list yes → `preEd` (no second count ask; stale A1 / Layout docs P3 still asked, 2 min); `applyQueue` reports why per row, `waitingAnswer` retries `elsewhere`/`busy` 3 × 5 s; Settings «Answering…» + `gt.wait.left.*` + `gt.wait.rm` (EN/EL/DE); live `files_delete` with `askLast` none → `__held`.
+- **Shared files:** What's new EN/EL; `shell.js`. No sw.js or relay change.
+- **Verified:** `node --test tests/*.test.js` after merging main 10.71.00; Settings list in the real shell at 400 px with a stubbed gate. Not tested: real phone, Safari, the live relay box, Dropbox.
