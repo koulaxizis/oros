@@ -355,6 +355,7 @@
       site: false,
       db: true,
       dbRe: /^[a-f0-9]{32}$/,
+      dbLocal: true,                    // the id goes in the query variables, never to the relay as db
       host: "api.cloudflare.com",
       root: "/client/v4",
       keys: [{ k: "key", re: /^[A-Za-z0-9_-]{30,80}$/ }],
@@ -836,7 +837,12 @@
   var CF_Q = "query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){aiInferenceAdaptiveGroups(limit:100,filter:{date:$d}){sum{totalNeurons}}}}}";
   function okCfVars(v) {
     return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 2 &&
-      typeof v.a === "string" && /^[a-f0-9]{32}$/.test(v.a) && typeof v.d === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.d);
+      has(v, "a") && has(v, "d") && typeof v.a === "string" && /^[a-f0-9]{32}$/.test(v.a) && okCfDay(v.d);
+  }
+  function okCfDay(d) {
+    if (typeof d !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)) return false;
+    var t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+    return new Date(t).toISOString().slice(0, 10) === d;
   }
   var WHOLE = {
     // AIQ-1: the query and its variables, both

@@ -228,3 +228,72 @@ test("wiring: slice, widget, bar card, settings and strings in EN/EL/DE", () => 
     assert.ok(k in packs.settings, k + " in DE");
   }
 });
+
+// Wave 2: the relay's "cfai" row (relay/ext.js), the same rules as links.
+test("relay cfai: one fixed query, exactly { a, d }, only the caller's token, nothing echoed", async () => {
+  const { handle } = await import("../relay/core.js");
+  const X = await import("../relay/ext.js");
+  const KEY = ["cf", "A1b2C3d4E5f6g7H8".repeat(3)].join("_");     // made up at run time
+  const ENV_TOKEN = ["env", "Z9y8X7w6V5u4T3s2".repeat(3)].join("_");
+  const acct = "0123456789abcdef0123456789abcdef";
+  assert.strictEqual(X.CF_Q, Q.CF_Q, "relay, links and aiquota send the same query");
+  const wire = (r) => (r.body ? { m: r.m, path: r.path, body: JSON.stringify(r.body) } : r);
+  const gql = (q, vars) => ({ m: "POST", path: "/graphql", body: JSON.stringify({ query: q, variables: vars }) });
+  const b = (o) => Object.assign({ op: "ext", p: "cfai", key: KEY, reqs: [wire(Q.cfReq(acct, T0))] }, o || {});
+  assert.strictEqual(X.validExt(b()), "");
+  assert.strictEqual(X.validExt(b({ reqs: [{ m: "GET", path: "/user/tokens/verify" }] })), "");
+  // a changed query, another operation, an extra or missing variable, a bad a or d
+  for (const [why, r] of [
+    ["changed query", gql(Q.CF_Q.replace("limit:100", "limit:10000"), { a: acct, d: "2026-12-21" })],
+    ["whitespace", gql(" " + Q.CF_Q, { a: acct, d: "2026-12-21" })],
+    ["other operation", gql("query{viewer{zones{zoneTag}}}", {})],
+    ["extra variable", gql(Q.CF_Q, { a: acct, d: "2026-12-21", z: 1 })],
+    ["missing variable", gql(Q.CF_Q, { a: acct })],
+    ["no variables", { m: "POST", path: "/graphql", body: JSON.stringify({ query: Q.CF_Q }) }],
+    ["extra body key", { m: "POST", path: "/graphql", body: JSON.stringify({ query: Q.CF_Q, variables: { a: acct, d: "2026-12-21" }, operationName: "x" }) }],
+    ["upper-case a", gql(Q.CF_Q, { a: acct.toUpperCase(), d: "2026-12-21" })],
+    ["short a", gql(Q.CF_Q, { a: acct.slice(1), d: "2026-12-21" })],
+    ["no such day", gql(Q.CF_Q, { a: acct, d: "2026-02-30" })],
+    ["month 13", gql(Q.CF_Q, { a: acct, d: "2026-13-01" })],
+    ["date and time", gql(Q.CF_Q, { a: acct, d: "2026-12-21T00:00:00Z" })],
+    ["another path", { m: "POST", path: "/graphql/x", body: JSON.stringify({ query: Q.CF_Q, variables: { a: acct, d: "2026-12-21" } }) }],
+    ["another method", { m: "GET", path: "/graphql" }],
+    ["accounts list", { m: "GET", path: "/accounts" }],
+    ["a query on verify", { m: "GET", path: "/user/tokens/verify?x=1" }]
+  ]) assert.notStrictEqual(X.validExt(b({ reqs: [r] })), "", why);
+  // the links copy says the same about a day
+  assert.notStrictEqual(L.checkReq("cfai", { m: "POST", path: "/graphql", body: { query: Q.CF_Q, variables: { a: acct, d: "2026-02-30" } } }), "");
+  assert.strictEqual(X.validExt(b({ host: "evil.example.com" })), "host");
+  assert.strictEqual(X.validExt(b({ db: acct })), "db");
+  assert.strictEqual(X.validExt(b({ key: "nope" })), "key");
+  assert.strictEqual(X.validExt(b({ key: undefined })), "key", "no token: no call, never the relay's own");
+  assert.strictEqual(X.validExt(b({ reqs: [wire(Q.cfReq(acct, T0)), { m: "GET", path: "/user/tokens/verify" }, { m: "GET", path: "/user/tokens/verify" }] })), "reqs");
+  // the call: fixed host and path, the caller's Bearer, no redirect; the env token is never used
+  const calls = [];
+  const f = async (url, init) => { calls.push({ url, init }); return new Response('{"data":{"viewer":{"accounts":[{"aiInferenceAdaptiveGroups":[{"sum":{"totalNeurons":42}}]}]}},"errors":null}', { status: 200 }); };
+  const ORIGIN = "https://useoros.online";
+  const env = { ALLOWED_ORIGINS: ORIGIN, CF_API_TOKEN: ENV_TOKEN, CLOUDFLARE_API_TOKEN: ENV_TOKEN, CF_ACCOUNT_ID: "f".repeat(32) };
+  const res = await handle(new Request("https://relay.example/v1", { method: "POST",
+    headers: { Origin: ORIGIN, "Content-Type": "application/json", "CF-Connecting-IP": "10.7.0.21" },
+    body: JSON.stringify(b()) }), env, null, Date.now(), f);
+  const json = await res.json();
+  assert.strictEqual(json.ok, true);
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls[0].url, "https://api.cloudflare.com/client/v4/graphql");
+  assert.strictEqual(calls[0].init.method, "POST");
+  assert.strictEqual(calls[0].init.redirect, "manual");
+  assert.ok(calls[0].init.signal, "a timeout");
+  assert.strictEqual(calls[0].init.headers.Authorization, "Bearer " + KEY);
+  assert.deepStrictEqual(JSON.parse(calls[0].init.body).variables, { a: acct, d: "2026-12-21" });
+  const all = JSON.stringify(calls) + JSON.stringify(json);
+  assert.strictEqual(all.indexOf(ENV_TOKEN), -1, "never a token of the relay's own");
+  assert.strictEqual(all.indexOf("f".repeat(32)), -1, "never an account of the relay's own");
+  assert.strictEqual(JSON.stringify(json).indexOf(KEY), -1, "the token is not echoed");
+  assert.strictEqual(Q.cfNeurons(JSON.parse(json.data.res[0].body)), 42);
+  // ≤ 256 KB back
+  const big = await X.runExt(b(), async () => new Response("x".repeat(300 * 1024), { status: 200 }));
+  assert.deepStrictEqual(big.res[0], { status: 200, err: "too-big" });
+  // a network fault: a code, never e.message
+  const bad = await X.runExt(b(), async () => { throw new Error("connect to https://api.cloudflare.com/?token=" + KEY); });
+  assert.deepStrictEqual(bad.res[0], { err: "network" });
+});

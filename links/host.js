@@ -497,7 +497,7 @@
     else if (a.p !== "woo") {                          // the person's own site, one key
       var sp = L.siteParts(a.site);
       body.host = sp.host; body.base = sp.base; body.key = keys.key;
-      if (a.db) body.db = a.db;
+      if (a.db && !L.PLATFORMS[a.p].dbLocal) body.db = a.db;   // AIQ-1: Cloudflare's account id rides in the query, not as a database
     } else {
       var parts = L.siteParts(a.site);
       body.host = parts.host; body.base = parts.base;
