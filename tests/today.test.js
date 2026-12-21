@@ -273,8 +273,8 @@ test("settled: no cloud = now; locked = never; otherwise after the merge or a gr
 
 test("askText: the row's own words only, bounded, both languages", () => {
   const r = row("plants", { title: "Fern: water", time: "09:00", text: "Kitchen" });
-  assert.equal(A.askText(r, "Plant Care", "2026-10-11", "en"), "From my Today summary (2026-10-11): Plant Care · Fern: water (09:00) — Kitchen");
-  assert.equal(A.askText(row("x", { title: "A" }), "X", "2026-10-11", "el"), "Από τη σύνοψη «Σήμερα» (2026-10-11): X · A");
+  assert.equal(A.askText(r, "Plant Care", "2026-10-11", "en"), "From my Dashboard (2026-10-11): Plant Care · Fern: water (09:00) — Kitchen");
+  assert.equal(A.askText(row("x", { title: "A" }), "X", "2026-10-11", "el"), "Από τον Πίνακα (2026-10-11): X · A");
   assert.ok(A.askText(row("x", { title: "a".repeat(160), text: "b".repeat(240) }), "n".repeat(500), "2026-10-11", "en").length <= 2000);
 });
 

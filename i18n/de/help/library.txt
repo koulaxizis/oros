@@ -2,7 +2,7 @@
 Die Bibliothek ist dein E-Book-Reader. Öffne EPUB-, PDF- und FB2-Bücher sowie CBZ- und CBR-Comics von der orOS-Disk oder aus kostenlosen Online-Katalogen, behalte deine Stelle auf jedem Gerät und markiere, setze Lesezeichen und mach Notizen beim Lesen.
 
 ## Erste Schritte
-Bücher, die schon auf der orOS-Disk sind, erscheinen von selbst: Die Bibliothek sucht bei jedem Öffnen nach EPUB-, PDF-, FB2- (auch `.fb2.zip`), CBZ- und CBR-Dateien. Um mehr hinzuzufügen, tippe oder klicke auf `Hinzufügen` und wähle `Von diesem Gerät…`, `Von der orOS-Disk…` oder `Aus Online-Katalogen…`. Bücher von diesem Gerät werden in den Ordner `Books` der Disk kopiert. Du kannst auch Dateien ins Fenster ziehen oder ein Buch aus Dateien mit der Bibliothek öffnen.
+Bücher, die schon auf der orOS-Disk sind, erscheinen von selbst: Die Bibliothek sucht bei jedem Öffnen nach EPUB-, PDF-, FB2- (auch `.fb2.zip`), CBZ- und CBR-Dateien. Um mehr hinzuzufügen, tippe oder klicke auf `Hinzufügen` und wähle `Von diesem Gerät…`, `Von der orOS-Disk…` oder `Aus Online-Katalogen…`. Bücher von diesem Gerät werden in den Ordner `Books` der Disk kopiert. Du kannst auch Dateien ins Fenster ziehen oder ein Buch aus Dateien mit der Bibliothek öffnen. Ein Doppelklick auf ein Buch in Dateien liest es nur, als `Vorschau`: Nichts wird behalten, bis du auf `Hinzufügen` tippst.
 
 Tippe auf ein Cover, um zu lesen. Die Reihe `Weiterlesen` oben bringt dich zurück an die Stelle, an der du aufgehört hast.
 
