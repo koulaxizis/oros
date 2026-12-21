@@ -253,11 +253,11 @@
   }
   // Πίνακας proposal 9 (BR-TODAY-65): the week at a glance. The rows
   // (clean, as the summary has them) of today and the next `days` days
-  // (1–13), with the late tasks under today; top lines and rows with no
+  // (1–14), with the late tasks under today; top lines and rows with no
   // day are left out. Same providers and switches as the summary.
   // → Promise<{ today, rows: [row] }>
   function days(n) {
-    n = Math.max(1, Math.min(13, Math.floor(Number(n)) || 6));
+    n = Math.max(1, Math.min(14, Math.floor(Number(n)) || 6));
     var e = env(), version = "";
     try { version = e ? e.version : ""; } catch (x) {}
     var data = read(), apps = todayApps(), now = Date.now(), today = A.ymdOf(new Date(now)), on = {};

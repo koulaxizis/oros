@@ -48,7 +48,7 @@ test("only to-dos and own non-repeating events move, and only through their apps
 
 test("the widget writes nothing: no storage, no innerHTML, no fetch, acts through the host", () => {
   const tj = read("today/today.js");
-  const w = slice(tj, "  // ---------- Πίνακας proposal 9 (BR-TODAY-65)", "  // Πίνακας W7: the shell's command bar");
+  const w = slice(tj, "  // ---------- Πίνακας proposal 9 (BR-TODAY-65)", "  // ---------- Πίνακας proposal 12 (BR-TODAY-66)");
   assert.doesNotMatch(w, /localStorage|sessionStorage|innerHTML|fetch\(/);
   assert.match(w, /H\.act\(\{ k: m\.k, app: m\.app, target: m\.to\(d\) \}\)/);
   assert.match(w, /if \(!m \|\| !H \|\| !d \|\| d === r\.due\) return;/);
@@ -60,7 +60,7 @@ test("the widget writes nothing: no storage, no innerHTML, no fetch, acts throug
 test("host days(n): the summary's rows from today to n days on, late tasks under today", () => {
   const h = read("today/host.js");
   const d = slice(h, "  function days(n) {", "\n  // Πίνακας W9 (BR-TODAY-30)");
-  assert.match(d, /Math\.max\(1, Math\.min\(13,/);
+  assert.match(d, /Math\.max\(1, Math\.min\(14,/);
   assert.match(d, /r\.kind === "info" \|\| !r\.due \|\| r\.due > last/);
   assert.match(d, /r\.due >= today \|\| r\.kind === "task"/);
   assert.match(h, /days: days,/);

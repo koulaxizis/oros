@@ -942,6 +942,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .glance-w .wg-none { font-size: 0.75rem; opacity: 0.55; padding: 2px; }
 .glance-w .wg-more { font-size: 0.75rem; }
 @media (max-width: 760px) { .glance-w .wg-days { grid-template-columns: 1fr; } .glance-w .wg-chip { min-height: 40px; } }
+/* Πίνακας proposal 12 (BR-TODAY-66): your own cards */
+.cust-w .cust-num { display: block; width: calc(100% - 24px); margin: 2px 12px 10px; padding: 4px 0; text-align: start; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
+.cust-w .cust-num:hover { background: var(--accent-soft); }
+.cust-w .cust-num:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Πίνακας proposal 6 (BR-TODAY-63): plan line and the four new charts */
 .plan-chart .plan-line { stroke: var(--text, currentColor); stroke-width: 2; stroke-dasharray: 4 3; opacity: 0.8; }
 .plan-chart .bar-out.over { opacity: 0.9; }

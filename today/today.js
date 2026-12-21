@@ -214,6 +214,13 @@
       "gl.kind": "Goal", "gl.per": "Period", "gl.target": "Target (amount or number)", "gl.add": "Add goal", "gl.need": "Pick a goal and a target above zero.",
       "gl.full": "Up to {n} goals: remove one first.", "gl.del": "Remove the goal {n}",
       "gl.hint": "Income from Budget, sales from Billing's issued documents, orders from Shop, habits from Habits (days done, or the sum of a number habit). Goals follow you to all your devices.",
+      "w.cust": "Your own card", "d.cust": "One number or one app's list, chosen by you",
+      "cu.what": "Shows", "cu.num": "A number", "cu.list": "A list", "cu.app": "App", "cu.days": "Days", "cu.pick": "Choose…",
+      "cu.d0": "Late and today", "cu.d7": "Next 7 days", "cu.d14": "Next 14 days", "cu.listOf": "{a}: {d}",
+      "cu.g.money": "Money", "cu.g.per": "Periods and habits", "cu.g.count": "How many, per app",
+      "cu.late": "{a}: late", "cu.today": "{a}: today", "cu.week": "{a}: next 7 days",
+      "cu.unset": "Customise chooses what this card shows: one number or one app's list.", "cu.gone": "This number is not there now (its app is off or has no data).",
+      "cu.none": "Nothing here", "cu.moreN": "{n} more in the app",
       "w.glance": "Week at a glance", "d.glance": "Today and the next six days side by side; drag a task or an event onto another day",
       "wg.today": "Today", "wg.tomorrow": "Tomorrow", "wg.late": "late", "wg.none": "Nothing", "wg.more": "+{n}", "wg.moreN": "{n} more on {d}",
       "wg.hint": "Drag a to-do or one of your own events onto another day (on a phone: hold, then drag; with the keyboard: Alt+← or Alt+→). To-Do moves the to-do with Undo; Calendar opens the event with the new day, saved on Save.",
@@ -454,6 +461,13 @@
       "gl.kind": "Στόχος", "gl.per": "Περίοδος", "gl.target": "Στόχος (ποσό ή αριθμός)", "gl.add": "Προσθήκη στόχου", "gl.need": "Διάλεξε στόχο και ποσό πάνω από το μηδέν.",
       "gl.full": "Έως {n} στόχοι: αφαίρεσε πρώτα έναν.", "gl.del": "Αφαίρεση του στόχου {n}",
       "gl.hint": "Τα έσοδα από τα Έσοδα & Έξοδα, οι πωλήσεις από τα εκδομένα παραστατικά της Τιμολόγησης, οι παραγγελίες από το Κατάστημα, οι συνήθειες από τις Συνήθειες (μέρες που έγιναν ή το άθροισμα μιας αριθμητικής). Οι στόχοι σε ακολουθούν σε όλες τις συσκευές σου.",
+      "w.cust": "Δική σου κάρτα", "d.cust": "Ένας αριθμός ή η λίστα μιας εφαρμογής, όπως τα διαλέγεις",
+      "cu.what": "Δείχνει", "cu.num": "Έναν αριθμό", "cu.list": "Μια λίστα", "cu.app": "Εφαρμογή", "cu.days": "Μέρες", "cu.pick": "Διάλεξε…",
+      "cu.d0": "Εκπρόθεσμα και σήμερα", "cu.d7": "Επόμενες 7 μέρες", "cu.d14": "Επόμενες 14 μέρες", "cu.listOf": "{a}: {d}",
+      "cu.g.money": "Χρήματα", "cu.g.per": "Περίοδοι και συνήθειες", "cu.g.count": "Πόσα, ανά εφαρμογή",
+      "cu.late": "{a}: εκπρόθεσμα", "cu.today": "{a}: σήμερα", "cu.week": "{a}: επόμενες 7 μέρες",
+      "cu.unset": "Από την Προσαρμογή διαλέγεις τι δείχνει η κάρτα: έναν αριθμό ή τη λίστα μιας εφαρμογής.", "cu.gone": "Αυτός ο αριθμός δεν υπάρχει τώρα (η εφαρμογή του είναι κλειστή ή δεν έχει δεδομένα).",
+      "cu.none": "Τίποτα εδώ", "cu.moreN": "Άλλα {n} στην εφαρμογή",
       "w.glance": "Η εβδομάδα με μια ματιά", "d.glance": "Σήμερα και οι επόμενες έξι μέρες δίπλα δίπλα· σύρε μια εργασία ή ένα γεγονός σε άλλη μέρα",
       "wg.today": "Σήμερα", "wg.tomorrow": "Αύριο", "wg.late": "εκπρόθεσμο", "wg.none": "Τίποτα", "wg.more": "+{n}", "wg.moreN": "Άλλα {n} την {d}",
       "wg.hint": "Σύρε μια εργασία των Εργασιών ή ένα δικό σου γεγονός σε άλλη μέρα (στο κινητό: κράτα πατημένο και σύρε· με το πληκτρολόγιο: Alt+← ή Alt+→). Οι Εργασίες τη μεταφέρουν με Αναίρεση· το Ημερολόγιο ανοίγει το γεγονός με τη νέα μέρα και το αποθηκεύει με την Αποθήκευση.",
@@ -968,6 +982,7 @@
       statsLoad(res);
       focusLoad(res);
       glanceLoad(res);
+      custLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1423,6 +1438,7 @@
     if (id === "focus") return focusWidget(it, res);
     if (id === "goals") return goalsWidget(it, res);
     if (id === "glance") return glanceWidget(it, res);
+    if (L.isCust(id)) return custWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -2088,8 +2104,8 @@
   var detSeq = 0;
 
   // ---------- 2b. Customise (wave 48) ----------
-  function wName(id) { return L.isExt(id) ? (window.OrosTodayExt ? window.OrosTodayExt.name(id, attnCtx()) : id) : t("w." + id); }
-  function wDesc(id) { var x = L.isExt(id) && window.OrosSignal ? window.OrosSignal.parseExtId(id) : null; return x ? t("x.d", { s: x.producer }) : t("d." + id); }
+  function wName(id) { return L.isCust(id) ? t("w.cust") : L.isExt(id) ? (window.OrosTodayExt ? window.OrosTodayExt.name(id, attnCtx()) : id) : t("w." + id); }
+  function wDesc(id) { if (L.isCust(id)) return t("d.cust"); var x = L.isExt(id) && window.OrosSignal ? window.OrosSignal.parseExtId(id) : null; return x ? t("x.d", { s: x.producer }) : t("d." + id); }
   function iconButton(cls, svg, label, onClick) {
     var b = el("button", "e-btn " + cls);
     b.type = "button";
@@ -2113,7 +2129,7 @@
     }, 0);
   }
   // ---------- Windows and groups (Πίνακας W2a) ----------
-  function shownName(it) { return it.name || wName(it.id); }
+  function shownName(it) { return it.name || (L.isCust(it.id) && last ? custName(it, last) : wName(it.id)); }
   function groupName(g) {
     var gs = L.groups(layout), n = 1;
     gs.forEach(function (x, i) { if (x.id === g.id) n = i + 1; });
@@ -2318,6 +2334,7 @@
     });
     more.appendChild(sel);
     optTools(it, more);
+    custTools(it, more);
     return more;
   }
   // Proposal 11 (BR-TODAY-61): the card's own settings (layout.js OPTS),
@@ -2720,6 +2737,25 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+    // Πίνακας proposal 12: a card of your own (one number or one list)
+    var cu = el("button", "add-btn add-cust");
+    cu.type = "button";
+    cu.appendChild(plusIcon());
+    var ct = el("span", "txt");
+    ct.appendChild(el("strong", "", t("w.cust")));
+    ct.appendChild(el("span", "e-desc", t("d.cust")));
+    cu.appendChild(ct);
+    cu.setAttribute("aria-label", t("e.addOne", { w: t("w.cust") }));
+    cu.disabled = custItems().length >= L.CUST_MAX;
+    cu.addEventListener("click", function () {
+      var n = L.newCust(layout);
+      if (!n) return;
+      setLayout(n.l);
+      render();
+      say(t("e.added", { w: t("w.cust") }));
+      focusLater(n.id, "opt-s");
+    });
+    box.appendChild(cu);
     extCatalogue(box);
     var reset = el("button", "txt-btn", t("e.reset"));
     reset.type = "button";
@@ -3568,6 +3604,161 @@
     return box;
   }
 
+  // ---------- Πίνακας proposal 12 (BR-TODAY-66): your own cards ----------
+  // A card "u:<n>" shows one number or one app's list, chosen in
+  // Customise (its item options, device-local like the layout). Numbers:
+  // the number row (this month and this year), the goal measures
+  // (income, sales, orders, each habit; w/m/y) and per app how many are
+  // late, today and in the next 7 days. Lists: an app's rows (late and
+  // today, or the next 7 or 14 days). Read only; a tap opens the app.
+  var CUST_KEY = /^[A-Za-z0-9._:~-]{1,60}$/, CUST_ROWS = 8;
+  var custRes = null, custSeq = 0;
+  function custItems() { return L.norm(layout).items.filter(function (x) { return L.isCust(x.id); }); }
+  function custLoad(res) {
+    var H = host(), my = ++custSeq;
+    if (!H || typeof H.days !== "function" || !custItems().some(function (x) { return L.opt(x, "s") === "l" && L.opt(x, "d") && L.opt(x, "d") !== "0"; })) return;
+    H.days(14).then(function (o) {
+      if (my !== custSeq) return;
+      var was = JSON.stringify(custRes);
+      custRes = { today: res.today, v: o && o.today === res.today && Array.isArray(o.rows) ? o.rows : [] };
+      if (was !== JSON.stringify(custRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  var GOAL_APP = { in: "budget", sales: "invoices", orders: "shop", habit: "habits" };
+  // The numbers there are now: → [{ k, label, v, app, grp }]
+  // An app's counts are listed when it has rows now or keep (the card's
+  // own key) names it, so the list stays short.
+  function custNums(res, keep) {
+    var out = [], seen = {}, r = statsOf(res);
+    function add(k, label, v, app, grp) {
+      if (seen[k] || !CUST_KEY.test(k)) return;
+      seen[k] = 1;
+      out.push({ k: k, label: label, v: v, app: app, grp: grp });
+    }
+    if (r && !r.strict) {
+      kpiTiles(r, "m").concat(kpiTiles(r, "ytd")).forEach(function (x) { add(x.k, t(x.k), x.v, x.app, "money"); });
+      GOAL_KINDS.forEach(function (k) {
+        var hs = k === "habit" ? (r.habits && Array.isArray(r.habits.list) ? r.habits.list : []) : [null];
+        hs.forEach(function (h) {
+          GOAL_PERS[k].forEach(function (p) {
+            var g = { k: k, p: p };
+            if (h) g.h = h.id;
+            var x = goalNow(g, r, res.today);
+            if (x) add("g:" + k + ":" + p + (h ? ":" + h.id : ""), goalName(g, x), goalFmt(x, x.v), GOAL_APP[k], "per");
+          });
+        });
+      });
+    }
+    var g = res.groups || {}, cnt = {}, wk = {};
+    function c(row, w) { if (row && row.app) { (cnt[row.app] = cnt[row.app] || { late: 0, today: 0 })[w]++; } }
+    (g.overdue || []).forEach(function (row) { c(row, "late"); });
+    (g.today || []).forEach(function (row) { c(row, "today"); });
+    if (weekRes && weekRes.today === res.today) weekRes.list.forEach(function (x) { wk[x.id] = x.n; });
+    (res.apps || []).filter(function (a) { return a.on; }).forEach(function (a) {
+      if (!cnt[a.id] && !wk[a.id] && String(keep || "").indexOf("c:" + a.id + ":") !== 0) return;
+      var n = cnt[a.id] || { late: 0, today: 0 };
+      add("c:" + a.id + ":late", t("cu.late", { a: a.name }), String(n.late), a.id, "count");
+      add("c:" + a.id + ":today", t("cu.today", { a: a.name }), String(n.today), a.id, "count");
+      add("c:" + a.id + ":week", t("cu.week", { a: a.name }), String(wk[a.id] || 0), a.id, "count");
+    });
+    return out;
+  }
+  // One app's rows for the card: late and today from the summary, or
+  // the next 7 / 14 days from host days(14). undefined = still reading.
+  function custRows(res, app, d) {
+    var g = res.groups || {};
+    if (!d || d === "0") return (g.overdue || []).concat(g.today || []).filter(function (r) { return r.app === app && r.kind !== "info"; });
+    var rows = custRes && custRes.today === res.today ? custRes.v : undefined;
+    if (rows === undefined) return undefined;
+    var A = parentWin() && parentWin().OrosTodayAgg, lastDay = A ? A.addDays(res.today, +d) : res.today;
+    return rows.filter(function (r) { return r.app === app && r.due <= lastDay; });
+  }
+  function custName(it, res) {
+    if (it.name) return it.name;
+    var s = L.opt(it, "s");
+    if (s === "n" && res) {
+      var x = custNums(res, L.opt(it, "k")).filter(function (n) { return n.k === L.opt(it, "k"); })[0];
+      if (x) return x.label;
+    }
+    if (s === "l" && L.opt(it, "a")) return t("cu.listOf", { a: appInfo(L.opt(it, "a")).name, d: t("cu.d" + (L.opt(it, "d") || "0")) });
+    return t("w.cust");
+  }
+  function custWidget(it, res) {
+    var H = host();
+    if (!H) return null;
+    var s = L.opt(it, "s"), title = custName(it, res);
+    var box = chartShell(it, "cust-w", title, "");
+    if (s === "n" && L.opt(it, "k")) {
+      var r = statsOf(res), k = L.opt(it, "k");
+      var x = custNums(res, k).filter(function (n) { return n.k === k; })[0];
+      if (!x) { box.appendChild(el("div", "more", r === undefined && !/^c:/.test(k) ? t("cs.wait") : r && r.strict ? t("k.strict") : t("cu.gone"))); return box; }
+      var b = el("button", "cust-num");
+      b.type = "button";
+      b.appendChild(el("span", "cash-big", x.v));
+      b.setAttribute("aria-label", t("k.open", { k: x.label, v: x.v, app: appInfo(x.app).name }));
+      b.addEventListener("click", function () { if (!editing) H.open(x.app); });
+      box.appendChild(b);
+      return box;
+    }
+    if (s === "l" && L.opt(it, "a")) {
+      var app = L.opt(it, "a"), rows = custRows(res, app, L.opt(it, "d"));
+      if (rows === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+      var head = box.querySelector(".cash-head"), open = el("button", "det-act cash-open", t("cs.open"));
+      open.type = "button";
+      open.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) H.open(app); });
+      head.appendChild(open);
+      var ul = el("ul", "rows");
+      rows.slice(0, CUST_ROWS).forEach(function (r) { ul.appendChild(rowEl(r, !!(r.due && r.due < res.today), res.today)); });
+      if (!rows.length) ul.appendChild(el("li", "more w-none", t("cu.none")));
+      box.appendChild(ul);
+      if (rows.length > CUST_ROWS) box.appendChild(el("div", "more", t("cu.moreN", { n: rows.length - CUST_ROWS })));
+      return box;
+    }
+    box.appendChild(el("div", "more", t("cu.unset")));
+    return box;
+  }
+  // Customise: what the card shows (selects; a change re-draws).
+  function custTools(it, more) {
+    if (!L.isCust(it.id) || !last) return;
+    function sel(k, label, opts, val, groups) {
+      var lab = el("label", "e-opt");
+      lab.appendChild(el("span", "e-opt-k", label));
+      var s0 = el("select", "e-in opt-" + k);
+      s0.setAttribute("aria-label", t("e.opt", { k: label, w: custName(it, last) }));
+      var o0 = el("option", "", k === "d" ? t("cu.d0") : t("cu.pick"));
+      o0.value = "";
+      s0.appendChild(o0);
+      var gs = {};
+      opts.forEach(function (o) {
+        var parent = s0;
+        if (groups && o[2]) {
+          if (!gs[o[2]]) { gs[o[2]] = el("optgroup"); gs[o[2]].label = t("cu.g." + o[2]); s0.appendChild(gs[o[2]]); }
+          parent = gs[o[2]];
+        }
+        var op = el("option", "", o[1]);
+        op.value = o[0];
+        parent.appendChild(op);
+      });
+      s0.value = val;
+      s0.addEventListener("change", function () {
+        setLayout(L.setOpt(layout, it.id, k, s0.value));
+        if (last) { custLoad(last); statsLoad(last); }
+        render();
+        focusLater(it.id, "opt-" + k);
+      });
+      lab.appendChild(s0);
+      more.appendChild(lab);
+    }
+    var s = L.opt(it, "s");
+    sel("s", t("cu.what"), [["n", t("cu.num")], ["l", t("cu.list")]], s);
+    if (s === "n") {
+      sel("k", t("cu.num"), custNums(last, L.opt(it, "k")).map(function (x) { return [x.k, x.label + " (" + x.v + ")", x.grp]; }), L.opt(it, "k"), true);
+    } else if (s === "l") {
+      sel("a", t("cu.app"), (last.apps || []).filter(function (a) { return a.on; }).map(function (a) { return [a.id, a.name]; }), L.opt(it, "a"));
+      sel("d", t("cu.days"), [["7", t("cu.d7")], ["14", t("cu.d14")]], L.opt(it, "d"));
+    }
+  }
+
   // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a
   // field on the Dashboard with what was typed: the same commands,
   // quick add, app list and search of your data, no second engine.
@@ -3625,7 +3816,7 @@
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
     var on = L.ids(layout);
-    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals"].some(function (id) { return on.indexOf(id) >= 0; })) return;
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals"].some(function (id) { return on.indexOf(id) >= 0; }) && !on.some(L.isCust)) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);

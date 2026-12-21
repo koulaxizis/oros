@@ -83,7 +83,15 @@
   var EXT_MAX = 24;
   var EXT_SPEC = { kind: "list", sizes: ALL, def: "M", ext: true };
   function isExt(id) { return typeof id === "string" && EXT_RE.test(id); }
-  function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : null; }
+  // Πίνακας proposal 12 (BR-TODAY-66): the person's own cards, "u:<n>"
+  // (n 1..CUST_MAX), each one number or one app's list, set in its item
+  // options (cleanOpts): s "n" (a number) | "l" (a list), k the number's
+  // key, a the list's app, d its days ("0" today, "7", "14").
+  var CUST_RE = /^u:([1-9]|1[0-2])$/;
+  var CUST_MAX = 12;
+  var CUST_SPEC = { kind: "tile", sizes: ALL, def: "M", cust: true };
+  function isCust(id) { return typeof id === "string" && CUST_RE.test(id); }
+  function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : isCust(id) ? CUST_SPEC : null; }
   var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
@@ -283,6 +291,16 @@
     n.items = n.items.filter(function (x) { return x.id !== id; });
     return n;
   }
+  // A new own card (proposal 12) at the end: the first free "u:<n>", or
+  // null when CUST_MAX are on the board. → { l, id } | null
+  function newCust(l) {
+    var n = norm(l), have = ids(n);
+    for (var i = 1; i <= CUST_MAX; i++) {
+      var id = "u:" + i;
+      if (have.indexOf(id) < 0) { n.items.push({ id: id, size: CUST_SPEC.def }); return { l: norm(n), id: id }; }
+    }
+    return null;
+  }
   function setSize(l, id, size) {
     var n = norm(l);
     n.items.forEach(function (x) {
@@ -326,7 +344,18 @@
     cats:   { per: ["m", "q", "ytd", "12m"], k: ["i"] },
     plan:   { k: ["i"] }
   };
+  var CUST_KEY = /^[A-Za-z0-9._:~-]{1,60}$/, APP_ID = /^[a-z0-9][a-z0-9_-]{0,39}$/, CUST_DAYS = ["0", "7", "14"];
+  function cleanCust(raw) {
+    if (!isObj(raw)) return null;
+    var o = {};
+    if (raw.s === "n" || raw.s === "l") o.s = raw.s;
+    if (typeof raw.k === "string" && CUST_KEY.test(raw.k)) o.k = raw.k;
+    if (typeof raw.a === "string" && APP_ID.test(raw.a)) o.a = raw.a;
+    if (CUST_DAYS.indexOf(raw.d) >= 0) o.d = raw.d;
+    return Object.keys(o).length ? o : null;
+  }
   function cleanOpts(id, raw) {
+    if (isCust(id)) return cleanCust(raw);
     var spec0 = OPTS[id];
     if (!spec0 || !isObj(raw)) return null;
     var o = {}, any = false;
@@ -843,6 +872,7 @@
     tab = normTab(tab);
     if (tab === "all") return true;
     if (isExt(widgetId)) return tab === "shop";
+    if (isCust(widgetId)) return true;
     var w = Object.prototype.hasOwnProperty.call(W_TABS, widgetId) ? W_TABS[widgetId] : [];
     return w === "*" || w.indexOf(tab) >= 0;
   }
@@ -872,7 +902,7 @@
   }
 
   var api = {
-    VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, EXT_MAX: EXT_MAX, isExt: isExt, spec: spec, DEFAULT: DEFAULT, SIZES: SIZES,
+    VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, EXT_MAX: EXT_MAX, isExt: isExt, CUST_MAX: CUST_MAX, isCust: isCust, newCust: newCust, spec: spec, DEFAULT: DEFAULT, SIZES: SIZES,
     PROFILES: PROFILES, PROFILE_ORDER: PROFILE_ORDER, profile: profile, profileOf: profileOf,
     defaults: defaults, norm: norm, parse: parse, isDefault: isDefault, ids: ids, hidden: hidden,
     move: move, moveId: moveId, reorder: reorder, add: add, remove: remove, setSize: setSize, nextSize: nextSize,
