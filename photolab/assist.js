@@ -103,7 +103,7 @@
   }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   // One command on the open project → Promise<how many changed>.
-  function runStep(s, notes) {
+  function runStep(s, notes, flag) {
     var d = st.doc, kind = C.CATALOG[s.op].kind, k = C.apply(copy(d), s, env(notes));
     if (!k) return Promise.resolve(0);
     if (kind === "doc") {
@@ -125,7 +125,7 @@
       return Promise.resolve(p).then(function () { return k; });
     }
     if (s.op === "watermark") { PL.recipes.watermark(s); return Promise.resolve(1); }
-    if (kind === "ai") return PL.aiedit ? PL.aiedit.run(s, notes) : Promise.resolve(0);   // PL-AI
+    if (kind === "ai") return PL.aiedit ? PL.aiedit.run(s, notes, flag) : Promise.resolve(0);   // PL-AI
     // pixels (and dup): each picked layer in turn, the whole layer
     var list = C.pick(d, s).map(function (L) { return L.id; }), done = 0, chain = Promise.resolve();
     var j = s.op === "dup" ? null : RS.job(s);
@@ -206,7 +206,7 @@
     busy = true;
     PL.tools.cancel();
     if (PL.tools.transforming()) PL.tools.endTransform(true);
-    var steps = chk.steps, notes = [], snaps = [], per = [], total = 0, files = 0, stopped = false;
+    var steps = chk.steps, notes = [], snaps = [], per = [], total = 0, files = 0, stopped = false, aiFailed = false;
     var first = st.doc ? st.doc.id : "";
     var dlg = progress(ids.length > 1 ? t("as.working", { n: ids.length }) : t("as.working1"), function () { stopped = true; });
     var chain = Promise.resolve();
@@ -218,13 +218,15 @@
         return open.then(function (ok) {
           if (ok === false || !st.doc || st.doc.id !== id) { if (notes.indexOf("openFail") < 0) notes.push("openFail"); return; }
           return PL.saveNow().then(function () {
-            var before = copy(st.doc), k = 0, c2 = Promise.resolve();
+            var before = copy(st.doc), k = 0, c2 = Promise.resolve(), flag = {};
             if (st.sel) { st.sel = null; PL.view.selChanged(); }
             steps.forEach(function (s) {
               c2 = c2.then(function () {
-                if (stopped) return;
+                // AI-FIX (Chris 2026-12-21): a failed AI step ends this
+                // picture's steps, so no save shows a picture it did not make
+                if (stopped || flag.failed) return;
                 if (C.CATALOG[s.op].kind === "out") return exportPic(s).then(function (p) { if (p) files++; });
-                return runStep(s, notes).then(function (n) { k += n; });
+                return runStep(s, notes, flag).then(function (n) { k += n; if (flag.failed) { aiFailed = true; if (notes.indexOf("aiStopped") < 0) notes.push("aiStopped"); } });
               });
             });
             return c2.then(function () { return PL.saveNow(); }).then(function () {
@@ -251,6 +253,7 @@
         var p = show && (!st.doc || st.doc.id !== show) ? PL.openProject(show) : !show && ids.length > 1 ? PL.closeProject(false) : Promise.resolve();
         return p.then(function () {
           var rep = err && !rec ? { failed: 1, why: "error" }
+            : aiFailed && !rec && !files ? { failed: 1, why: "ai", notes: notes.slice() }
             : { ok: 1, n: total, d: snaps.length, per: per.slice(0, 50), cut: 0, made: 0, files: files, notes: notes.slice(), tok: rec ? rec.tok : "" };
           if (stopped) rep.stopped = 1;
           if (rep.ok && saved.length) rep.saved = saved.slice(0, 60);

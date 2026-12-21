@@ -93,6 +93,19 @@ test("view, targets, preview and outline for the Assistant", () => {
   assert.strictEqual(K.outline({}), null);
 });
 
+test("AI-FIX: a mockup by its id, and an unnamed one as \"Book mockup\" (the name mockup_render shows)", () => {
+  const st = store(3);
+  st.prj[2].nm = "";
+  const v = K.view(st), unnamed = st.prj[2].id;
+  assert.deepStrictEqual(K.targets(v, null, "", "named", unnamed).docs.map((d) => d.id), [unnamed]);
+  assert.deepStrictEqual(K.targets(v, null, "", "named", "Book mockup").docs.map((d) => d.id), [unnamed]);
+  const miss = K.targets(v, null, "", "named", "Περιοδικό").err;
+  assert.match(miss, /"Book mockup" \(id /);
+  assert.doesNotMatch(miss, /Untitled/);
+  assert.strictEqual(K.outline(v.docs.filter((d) => d.id === unnamed)[0]).name, "Book mockup");
+  assert.strictEqual(K.outline(v.docs.filter((d) => d.id === unnamed)[0]).id, unnamed);
+});
+
 test("wiring: Assistant, Gate, card strings, precache", () => {
   const as = read("assistant/assistant.js"), core = read("assistant/core.js"), gate = read("gate/gate.js"), sw = read("sw.js"), de = read("i18n/de/assistant.js");
   assert.match(as, /mockups: \{ mod: "MockupsCommands", data: "oros-mockups-data", prefs: "oros-mockups-prefs", open: "cur", view: 1 \}/);

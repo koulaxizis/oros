@@ -1074,7 +1074,9 @@
     var lab = typeof labelOf === "function" ? labelOf : function (p) { return p.nm || ""; };
     var live = (Array.isArray(list) ? list : []).filter(function (p) { return p && !p.del && known(p); });
     var q = foldName(name), names = live.map(lab);
-    var hit = live.filter(function (p) { return foldName(lab(p)) === q; });
+    // AI-FIX (Chris 2026-12-21): a mockup is also found by its id
+    var hit = live.filter(function (p) { return p.id && p.id === String(name || "").trim(); });
+    if (!hit.length) hit = live.filter(function (p) { return foldName(lab(p)) === q; });
     if (!hit.length) hit = live.filter(function (p) { return q && foldName(lab(p)).indexOf(q) >= 0; });
     if (!hit.length) return { err: "none", names: names.slice(0, 30) };
     if (hit.length > 1 && !hit.every(function (p) { return foldName(lab(p)) === foldName(lab(hit[0])); })) return { err: "several", names: hit.map(lab).slice(0, 20) };

@@ -868,6 +868,8 @@ orosPack("de", "assistant", {
  "ed.note.aiLittle": "Das Hintergrund-Werkzeug fand in einer Ebene kaum ein Motiv und ließ sie, wie sie war.",
  "ed.note.aiNoCut": "Das Hintergrund-Werkzeug konnte nicht geladen werden.",
  "ed.note.aiUpFail": "Das Bild konnte auf diesem Gerät nicht vergrößert werden (das Modell wurde nicht geladen oder lief nicht).",
+ "ed.note.aiStopped": "Ein Bild-KI-Schritt ist fehlgeschlagen, daher wurden die folgenden Schritte dieses Bildes (und seine Speicherungen) nicht ausgeführt.",
+ "ed.note.aiFellBack": "Die gewählte Bild-KI hat auf diesem Gerät keinen Schlüssel, daher hat das kostenlose AI Horde das Bild gemacht.",
  "ed.v.prov.device": "dieses Gerät (Real-ESRGAN)",
  "ed.note.aiNoObject": "Die intelligente Auswahl fand an dieser Stelle kein Objekt.",
  "ed.note.aiNoSmart": "Intelligente Auswahl und Einfärben konnten nicht geladen werden.",

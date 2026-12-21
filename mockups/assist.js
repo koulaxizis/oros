@@ -115,25 +115,26 @@
         if (!nid) throw new Error("full");
         ids = [nid]; made = 1;
       }
-      // 3. the changes, each mockup saved once
+      // 3. the changes and the pictures, step by step: an export draws the
+      // mockup as the steps before it left it (AI-FIX, Chris 2026-12-21:
+      // scene A, export, scene B, export gave two pictures of scene B)
+      var ex = Promise.resolve();
       ids.forEach(function (id) {
-        var p = H.find(id), before = clone(p), k = 0;
-        chk.steps.forEach(function (s) { if (K.CATALOG[s.op].kind === "doc") k += K.apply(p, s, env); });
-        if (!k || same(p, before)) return;
-        var m = H.save(p);
-        if (!m) return;
-        if (!fresh) rec.docs.push({ id: id, before: before, m: m });
-        per.push({ name: p.nm || t("untitled"), n: k });
-        total += k;
-      });
-      // 4. the pictures (export), as Save makes them
-      var outs = chk.steps.filter(function (s) { return s.op === "export"; }), ex = Promise.resolve();
-      ids.forEach(function (id) {
-        outs.forEach(function (s) {
+        var p0 = H.find(id), before = clone(p0), k = 0, p = clone(p0), m = 0;
+        var keep = function () {
+          if (!k || same(p, H.find(id))) return;
+          var mm = H.save(p);
+          if (mm) { m = mm; p = clone(H.find(id) || p); }
+        };
+        chk.steps.forEach(function (s) {
+          if (K.CATALOG[s.op].kind === "doc") { ex = ex.then(function () { k += K.apply(p, s, env); }); return; }
+          if (s.op !== "export") return;
           ex = ex.then(function () {
-            var p = H.find(id);
-            K.apply(p, s, env);
-            if (!same(p, H.find(id))) H.save(p);
+            keep();
+            var q = H.find(id);
+            K.apply(q, s, env);
+            if (!same(q, H.find(id))) { var mq = H.save(q); if (mq && k) m = mq; }
+            p = H.find(id) || p;
             return H.exportAs(id, s.fmt).then(function (f) {
               if (!f) { outFail.push({ to: s.out || "Pictures", why: "error" }); return; }
               files++;
@@ -148,6 +149,14 @@
               });
             }).then(null, function () { outFail.push({ to: s.out || "Pictures", why: "error" }); });
           });
+        });
+        ex = ex.then(function () {
+          keep();
+          if (!k || !m) return;
+          if (!fresh) rec.docs.push({ id: id, before: before, m: m });
+          var cur = H.find(id) || p;
+          per.push({ name: cur.nm || t("untitled"), n: k });
+          total += k;
         });
       });
       return ex;

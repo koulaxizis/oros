@@ -196,15 +196,20 @@
     var list = [];
     if (designs === "all") list = docs.slice();
     else if (designs === "named") {
-      var q = norm(name);
-      if (!q) return { ok: false, err: "give the mockup's name" };
-      list = docs.filter(function (d) { return norm(d.name) === q; });
-      if (!list.length) list = docs.filter(function (d) { return norm(d.name).indexOf(q) >= 0; });
-      if (!list.length) return { ok: false, err: "no mockup is called " + JSON.stringify(String(name).slice(0, 80)) + "; mockups: " + docs.slice(0, 30).map(function (d) { return JSON.stringify(d.name || "Untitled"); }).join(", ") };
-      if (list.length > 1 && !docs.some(function (d) { return norm(d.name) === q; })) {
-        return { ok: false, err: "several mockups match " + JSON.stringify(String(name).slice(0, 80)) + ": " + list.slice(0, 20).map(function (d) { return JSON.stringify(d.name); }).join(", ") + "; give the whole name" };
+      // AI-FIX (Chris 2026-12-21): the same names as mockup_render (an
+      // unnamed one is "Book mockup") and every mockup by its id too
+      var q = norm(name), lab = function (d) { return d.name || "Book mockup"; };
+      var said = function (l) { return l.slice(0, 30).map(function (d) { return JSON.stringify(lab(d)) + " (id " + d.id + ")"; }).join(", "); };
+      if (!q) return { ok: false, err: "give the mockup's name or id" };
+      list = docs.filter(function (d) { return d.id === String(name).trim(); });
+      if (!list.length) list = docs.filter(function (d) { return norm(lab(d)) === q; });
+      if (!list.length) list = docs.filter(function (d) { return norm(lab(d)).indexOf(q) >= 0; });
+      if (!list.length) return { ok: false, err: "no mockup is called " + JSON.stringify(String(name).slice(0, 80)) + "; mockups: " + said(docs) };
+      if (list.length > 1 && !docs.some(function (d) { return norm(lab(d)) === q; })) {
+        return { ok: false, err: "several mockups match " + JSON.stringify(String(name).slice(0, 80)) + ": " + said(list.slice(0, 20)) + "; give the whole name or the id" };
       }
-      if (list.length > 1) list = list.filter(function (d) { return norm(d.name) === q; });
+      if (list.length > 1) list = list.filter(function (d) { return norm(lab(d)) === q; });
+      if (list.length > 1) return { ok: false, err: "several mockups are called " + JSON.stringify(String(name).slice(0, 80)) + ": " + said(list.slice(0, 20)) + "; give the id" };
     } else {
       var o = null;
       docs.forEach(function (d) { if (d.id === open) o = d; });
@@ -235,7 +240,7 @@
     var p = doc && doc.store;
     if (!p) return null;
     function pic(v) { return v ? "set" : ""; }
-    var o = { name: p.nm || "", product: "book", show_as: p.show, unit: "mm",
+    var o = { id: p.id, name: p.nm || "Book mockup", product: "book", show_as: p.show, unit: "mm",
       book: { trim: p.bk.trim, w: p.bk.w, h: p.bk.h, npages: p.bk.pages, bind: p.bk.bind, paper: p.bk.paper, finish: p.bk.fin, spine_mm: Math.round(M.dims(p.bk).spineMm * 10) / 10 },
       cover: { mode: p.art.mode, front: pic(p.art.front), back: pic(p.art.back), spine: pic(p.art.spine), wrap: pic(p.art.wrap), c: p.art.c, sptext: p.art.spT },
       scene: { th: p.sc.cam.th, ph: p.sc.cam.ph, turn: p.sc.turn, zoom: p.sc.cam.zoom, place: p.sc.place, bg: p.sc.bg.k, c1: p.sc.bg.c1, c2: p.sc.bg.c2, surf: p.sc.surf, shadow: p.sc.shadow },

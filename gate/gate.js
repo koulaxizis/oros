@@ -4867,7 +4867,11 @@
               var names = [];
               ["oros-mockups-data", "oros-mockups-goods"].forEach(function (k) {
                 var d = readStore(k);
-                (isObj(d) && Array.isArray(d.prj) ? d.prj : []).forEach(function (x) { if (isObj(x) && !x.del && typeof x.nm === "string" && x.nm.trim()) names.push(x.nm.trim().slice(0, 120)); });
+                (isObj(d) && Array.isArray(d.prj) ? d.prj : []).forEach(function (x) {
+                  if (!isObj(x) || x.del) return;
+                  if (typeof x.nm === "string" && x.nm.trim()) names.push(x.nm.trim().slice(0, 120));
+                  if (typeof x.id === "string" && x.id) names.push(x.id.slice(0, 120));   // AI-FIX: by id too, also unnamed ones
+                });
               });
               var mt = JSON.stringify({ tpl: names.slice(0, 300) }), mb = utf8Len(mt);
               if (size + mb <= COPY_MAX) { ans.__mock = mt; size += mb; }

@@ -77,7 +77,10 @@
   }
   // The AI for a command → Promise<{ IA, cf, key }>; rejects with a note
   // key ("aiNoKey", "aiNoMask", "aiNone") the Assistant explains.
-  function ai(prov, need) {
+  // AI-FIX (Chris 2026-12-21): with no AI named (prov) and the owner's
+  // choice lacking its key on this device, a picture from words is made
+  // by the free AI Horde instead (note aiFellBack), never a silent nothing.
+  function ai(prov, need, notes) {
     return imageAI().then(function (IA) {
       var pref = IA.readPref(), cf;
       if (prov) cf = IA.conf(prov === pref.prov ? pref : { prov: prov });
@@ -85,7 +88,12 @@
       if (!cf) throw { note: "aiNone" };
       if (need === "mask" && !cf.p.mask) throw { note: "aiNoMask" };
       return (cf.p.keyId ? readKey(cf.p.keyId) : Promise.resolve("")).then(function (key) {
-        if (cf.p.key === "yes" && !key) throw { note: "aiNoKey" };
+        if (cf.p.key === "yes" && !key) {
+          var free = !prov && need !== "mask" && cf.pid !== "horde" ? IA.conf({ prov: "horde" }) : null;
+          if (!free) throw { note: "aiNoKey" };
+          if (notes && notes.indexOf("aiFellBack") < 0) notes.push("aiFellBack");
+          return readKey(free.p.keyId).then(function (k2) { return { IA: IA, cf: free, key: k2 }; });
+        }
         return { IA: IA, cf: cf, key: key };
       });
     });
@@ -178,9 +186,9 @@
   }
 
   // ---------- the commands ----------
-  function generate(s) {
+  function generate(s, notes) {
     var d = st.doc, w = Math.round(s.w || d.w), h = Math.round(s.h || d.h);
-    return ai(s.prov, "").then(function (A) {
+    return ai(s.prov, "", notes).then(function (A) {
       var req = A.IA.buildGenerate(A.cf, A.key, { prompt: A.IA.styled(s.prompt, s.style), w: w, h: h, n: 1 });
       return A.IA.run(req);
     }).then(function (list) { return bitmap(list[0]); }).then(function (bmp) {
@@ -310,12 +318,15 @@
   }
 
   var RUN = { generate: generate, fill: fill, expand: expand, upscale: upscale, nobg: nobg, portrait: portrait, smartselect: smartselect, colorize: colorize, image: image };
-  function run(s, notes) {
+  // flag (optional): flag.failed = true when the step failed, so the
+  // caller stops the picture's later steps and saves (AI-FIX).
+  function run(s, notes, flag) {
     var f = RUN[s.op];
     if (!f) return Promise.resolve(0);
     return f(s, notes).then(function (n) { return n || 0; }, function (e) {
       var k = e && e.note ? e.note : e && e.code ? "aiErr." + e.code : "aiFail";
       if (notes.indexOf(k) < 0) notes.push(k);
+      if (flag) flag.failed = true;
       try { if (!(e && e.note)) console.warn("[orOS] photolab AI", s.op, e); } catch (x) {}
       return 0;
     });
