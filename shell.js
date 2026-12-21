@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.66.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.67.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11495,6 +11495,9 @@
         { name: "Wikipedia", url: "https://www.wikipedia.org/",
           by: "Wikimedia Foundation, Wikipedia contributors", lic: "CC BY-SA 4.0 (text)",
           k: "cr.wikipedia" },
+        { name: "Wikivoyage", url: "https://www.wikivoyage.org/",
+          by: "Wikimedia Foundation, Wikivoyage contributors", lic: "CC BY-SA 4.0 (text)",
+          k: "cr.wikivoyage" },
         { name: "Tavily", url: "https://tavily.com/",
           by: "Tavily", lic: { k: "cr.lic.tavily" },
           k: "cr.tavily" },
@@ -11522,6 +11525,12 @@
         { name: "OASA Telematics", url: "https://telematics.oasa.gr/",
           by: "OASA (Athens Urban Transport Organisation)", lic: { k: "cr.lic.oasa-telematics" },
           k: "cr.oasa-telematics" },
+        { name: "orOS transit packs (data.gov.gr)", url: "https://github.com/koulaxizis/oros-transit",
+          by: "OASA, OSY, STASY, OSETH via data.gov.gr; built by orOS", lic: "CC BY 4.0",
+          k: "cr.oros-transit" },
+        { name: "nextbike GBFS", url: "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_gv/gbfs.json",
+          by: "nextbike GmbH", lic: "CC0 1.0",
+          k: "cr.nextbike-gbfs" },
         { name: "OpenStreetMap API", url: "https://operations.osmfoundation.org/policies/api/",
           by: "OpenStreetMap Foundation; data by OpenStreetMap contributors", lic: "ODbL (data)",
           k: "cr.openstreetmap-api" },

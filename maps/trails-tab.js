@@ -42,7 +42,7 @@
       "trt.climb": "↗ {up} ↘ {down}", "trt.lohi": "Lowest {lo} · highest {hi}",
       "trt.time": "About {t} on foot (DIN 33466 hiking rule)", "trt.time.rev": "About {t} the other way",
       "trt.op": "Looked after by", "trt.site": "Website",
-      "trt.start": "Go to the start", "trt.save": "Save to My tracks", "trt.saved": "Saved to My tracks",
+      "trt.start": "Go to the start", "trt.start.pt": "By public transport", "trt.save": "Save to My tracks", "trt.saved": "Saved to My tracks",
       "trt.savefail": "Couldn't save it to My tracks.", "trt.gpx": "Download GPX", "trt.gpx.no": "Couldn't make the GPX file.",
       "trt.wt": "Waymarked Trails", "trt.osm": "OpenStreetMap",
       "trt.u.m": "{n} m", "trt.u.km": "{n} km", "trt.u.h": "{h} h {m} min", "trt.u.min": "{m} min"
@@ -62,7 +62,7 @@
       "trt.climb": "↗ {up} ↘ {down}", "trt.lohi": "Χαμηλότερο {lo} · ψηλότερο {hi}",
       "trt.time": "Περίπου {t} με τα πόδια (κανόνας πεζοπορίας DIN 33466)", "trt.time.rev": "Περίπου {t} αντίστροφα",
       "trt.op": "Τη φροντίζει", "trt.site": "Ιστότοπος",
-      "trt.start": "Πήγαινε στην αρχή", "trt.save": "Αποθήκευση στις διαδρομές μου", "trt.saved": "Αποθηκεύτηκε στις διαδρομές μου",
+      "trt.start": "Πήγαινε στην αρχή", "trt.start.pt": "Με ΜΜΜ", "trt.save": "Αποθήκευση στις διαδρομές μου", "trt.saved": "Αποθηκεύτηκε στις διαδρομές μου",
       "trt.savefail": "Δεν αποθηκεύτηκε στις διαδρομές μου.", "trt.gpx": "Λήψη GPX", "trt.gpx.no": "Δεν φτιάχτηκε το αρχείο GPX.",
       "trt.wt": "Waymarked Trails", "trt.osm": "OpenStreetMap",
       "trt.u.m": "{n} μ.", "trt.u.km": "{n} χλμ.", "trt.u.h": "{h} ώ. {m} λεπ.", "trt.u.min": "{m} λεπ."
@@ -351,6 +351,12 @@
       var s = tr.start;
       A.close();
       if (H.routeTo) H.routeTo({ lat: s[0], lon: s[1], name: titleOf(r) });
+    }));
+    // Transit T7: to the trailhead by public transport
+    if (H.openTransit) act.appendChild(A.button(t("trt.start.pt"), "trt-pt", function () {
+      var s = tr.start;
+      A.close();
+      H.openTransit({ me: true }, { lat: s[0], lon: s[1], name: titleOf(r) });
     }));
     act.appendChild(A.button(t("trt.save"), "", saveTrack));
     act.appendChild(A.button(t("trt.gpx"), "", downloadGpx));
