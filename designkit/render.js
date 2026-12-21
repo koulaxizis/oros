@@ -19,6 +19,11 @@
   if (typeof module !== "undefined" && module.exports) { M = require("./model.js"); T = require("./text.js"); VEC = require("./vector.js"); }
   else { M = root.orosDK.model; T = root.orosDK.text; }
   function vec() { return VEC || (root.orosDK && root.orosDK.vector) || null; }
+  // Greek typography checks (designkit/greekcheck.js, T3): Node loads
+  // it here; a page that does not load it gets no Greek checks
+  var GK = null;
+  if (typeof module !== "undefined" && module.exports) { try { GK = require("./greekcheck.js"); } catch (e) { GK = null; } }
+  function gk() { return GK || (root.orosDK && root.orosDK.greek) || null; }
 
   // ---------- 1. Geometry ----------
   function rad(d) { return d * Math.PI / 180; }
@@ -548,7 +553,7 @@
   function pfOf(doc) {
     var x = (doc && doc.setup && doc.setup.ext && doc.setup.ext.pf) || {};
     var ink = Number(x.ink), safe = Number(x.safe);
-    return { ink: ink >= 200 && ink <= 400 ? ink : 300, safe: safe >= 0 && safe <= 36 ? safe : 72 / 25.4 * 3, bop: x.bop !== 0 };
+    return { ink: ink >= 200 && ink <= 400 ? ink : 300, safe: safe >= 0 && safe <= 36 ? safe : 72 / 25.4 * 3, bop: x.bop !== 0, gr: x.gr !== 0 };
   }
   // a swatch's inks in % (0..100 each), or null for an RGB one with no
   // profile to convert it
@@ -638,10 +643,71 @@
       }
     });
     printChecks(doc, L, opts, order, add, out);
+    greekChecks(doc, L, order, out);
     out.sort(function (a, b) {
       return (order[a.pg] - order[b.pg]) || (a.sev === b.sev ? 0 : a.sev === "err" ? -1 : 1) || M.cmpStr(a.code + a.id, b.code + b.id);
     });
     return out;
+  }
+
+  // T3: Greek typography (designkit/greekcheck.js), in a Greek
+  // document only (setup.ext.lang el, or no language and Greek text),
+  // unless setup.ext.pf.gr is 0. One warning per text frame and rule
+  // ("gr_<rule>"), on the frame where the first such paragraph starts:
+  // n = how many, chars = up to three excerpts. Checks only: nothing
+  // changes the text.
+  var GK_CACHE = {};
+  function docGreek(doc) {
+    var l = doc.setup && doc.setup.ext && doc.setup.ext.lang;
+    if (typeof l === "string" && l) return /^el\b|^el-|^el$|^grc/.test(l);
+    var G = gk(), s = "";
+    (doc.stories || []).slice(0, 30).forEach(function (st) { (st.paras || []).slice(0, 20).forEach(function (p) { s += paraPlain(p) + " "; }); });
+    return !!(G && G.greekText(s));
+  }
+  function paraPlain(p) {
+    return (p.runs || []).map(function (r) { return r.ext && (r.ext.fn || r.ext.xr || r.ext.obj) ? " " : typeof r.t === "string" ? r.t : ""; }).join("");
+  }
+  // [{ p, rule, ex }] for a story, cached by its text
+  function storyIssues(st) {
+    var G = gk(), key = st.id, txt = (st.paras || []).map(paraPlain), sig = txt.join("\u2029");
+    var hit = GK_CACHE[key];
+    if (hit && hit.sig === sig) return hit.list;
+    var list = [];
+    txt.forEach(function (t, p) { G.check(t).forEach(function (f) { list.push({ p: p, rule: f.rule, ex: f.ex }); }); });
+    GK_CACHE[key] = { sig: sig, list: list };
+    return list;
+  }
+  function greekIssues(doc, L) {
+    var G = gk();
+    if (!G || !pfOf(doc).gr || !docGreek(doc)) return [];
+    // where each paragraph starts: story → paragraph → frame
+    var at = {};
+    Object.keys(L.frames || {}).forEach(function (fid) {
+      var it = M.find(doc.items, fid);
+      if (!it || !it.story) return;
+      var m = at[it.story] = at[it.story] || {};
+      (L.frames[fid].lines || []).forEach(function (ln) { if (typeof ln.p === "number" && !(ln.p in m)) m[ln.p] = it; });
+    });
+    var out = [];
+    (doc.stories || []).forEach(function (st) {
+      if (!at[st.id]) return;
+      storyIssues(st).forEach(function (f) {
+        var it = at[st.id][f.p];
+        if (it) out.push({ it: it, story: st.id, p: f.p, rule: f.rule, ex: f.ex });
+      });
+    });
+    return out;
+  }
+  function greekChecks(doc, L, order, out) {
+    var byKey = {};
+    greekIssues(doc, L).forEach(function (f) {
+      if (order[f.it.pg] === undefined || f.it.hide) return;
+      var k = f.rule + ":" + f.it.id, x = byKey[k];
+      if (!x) { x = byKey[k] = { sev: "warn", code: "gr_" + f.rule, id: f.it.id, pg: f.it.pg, n: 0, chars: [] }; out.push(x); }
+      x.n++;
+      if (x.chars.length < 3 && x.chars.indexOf(f.ex) < 0) x.chars.push(f.ex);
+    });
+    Object.keys(byKey).forEach(function (k) { byKey[k].chars = byKey[k].chars.join(" · "); });
   }
 
   // LY-W9: too much ink, small text in rich black, hairlines, text
@@ -1088,7 +1154,7 @@
 
   var api = {
     corners: corners, bbox: bbox, itemBox: itemBox, toLocal: toLocal, imageRect: imageRect, flipOf: flipOf, wrapShape: wrapShape, alphaProfile: alphaProfile, adjNorm: adjNorm, adjOf: adjOf, adjKey: adjKey, applyAdj: applyAdj, ADJ_ORDER: ADJ_ORDER, effectivePpi: effectivePpi, uniform: uniform,
-    gridOf: gridOf, pathOf: pathOf, computeLayout: computeLayout, computeMasterLayout: computeMasterLayout, preflight: preflight, setView: setView, pfOf: pfOf, inksOf: inksOf, overprints: overprints,
+    gridOf: gridOf, pathOf: pathOf, computeLayout: computeLayout, computeMasterLayout: computeMasterLayout, preflight: preflight, greekIssues: greekIssues, docGreek: docGreek, paraPlain: paraPlain, gk: gk, setView: setView, pfOf: pfOf, inksOf: inksOf, overprints: overprints,
     drawItem: drawItem, feather: feather, fxImage: fxImage, drawPage: drawPage, pathCmds: pathCmds, gradGeom: gradGeom, drawMaster: drawMaster, renderPage: renderPage, roundRectPath: roundRectPath
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

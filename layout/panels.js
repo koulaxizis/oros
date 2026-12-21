@@ -2512,7 +2512,7 @@
         var b = el("button", "pf-item " + x.sev);
         b.type = "button";
         b.appendChild(el("span", "pf-dot"));
-        var msg = x.code === "ppi" && it ? t("pf.ppi", { n: Math.round(R.effectivePpi(it)) }) : x.code === "glyph" ? t("pf.glyph", { c: x.chars || "" }) : t("pf." + x.code, { n: x.n, m: x.m });
+        var msg = x.code === "ppi" && it ? t("pf.ppi", { n: Math.round(R.effectivePpi(it)) }) : x.code === "glyph" ? t("pf.glyph", { c: x.chars || "" }) : t("pf." + x.code, { n: x.n, m: x.m, c: x.chars || "" });
         b.appendChild(el("span", "", msg + (it ? " · " + typeName(it) : "")));
         b.addEventListener("click", function () { close(); ED.gotoItem(x.id); });
         li.appendChild(b);
