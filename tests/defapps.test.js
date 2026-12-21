@@ -99,6 +99,7 @@ test("files: a type with a chosen app opens there, not in the preview", () => {
   const src = read("files/files.js");
   const fn = new Function("deps",
     "var fileOpenApi = deps.api, appsForFile = deps.apps, isTextExt = deps.isText, isImageExt = deps.isImage, CORE = { extOf: function (n) { return n.split('.').pop(); } };\n" +
+    "var viewKindOf = deps.view || function () { return ''; };\n" +
     cut(src, "chosenApp") + "\n" + cut(src, "opensInApp") + "\nreturn opensInApp;");
   const prefs = { ".txt": "pad", ".md": "ask" };
   const deps = {
@@ -114,4 +115,14 @@ test("files: a type with a chosen app opens there, not in the preview", () => {
   assert.equal(opens("a.zip"), false);
   // an older shell without choice(): the preview as before
   assert.equal(fn(Object.assign({}, deps, { api: () => ({}) }))("a.txt"), false);
+  // OPEN-ALL: a video plays in the Preview unless an app was chosen for it
+  const vdeps = Object.assign({}, deps, {
+    view: (n) => (/\.(mp4|mp3)$/.test(n) ? "video" : ""),
+    apps: (n) => (/\.mp4$/.test(n) ? ["montage"] : /\.mp3$/.test(n) ? ["music"] : deps.apps(n))
+  });
+  prefs[".mp4"] = "montage";
+  assert.equal(fn(vdeps)("a.mp4"), true);    // Montage chosen
+  assert.equal(fn(vdeps)("a.mp3"), false);   // no choice: the Preview
+  prefs[".mp4"] = "view";
+  assert.equal(fn(vdeps)("a.mp4"), false);   // the Preview on purpose
 });

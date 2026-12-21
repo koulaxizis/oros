@@ -57,9 +57,24 @@
     { id: "garamond", text: { id: "fs_eb_garamond", name: "EB Garamond", fb: "serif" }, accent: { id: "fs_fira_sans", name: "Fira Sans", fb: "sans" } },
     { id: "literata", text: { id: "fs_literata", name: "Literata", fb: "serif" }, accent: { id: "fs_open_sans", name: "Open Sans", fb: "sans" } },
     { id: "alegreya", text: { id: "fs_alegreya", name: "Alegreya", fb: "serif" }, accent: { id: "fs_alegreya_sans", name: "Alegreya Sans", fb: "sans" } },
+    // the Greek Font Society's faces (T1, inbox chat-20261212-2 source 7): Fontsource has
+    // GFS Didot in regular only, so its italic and bold are Noto Serif's
+    { id: "gfs", text: { id: "fs_gfs_didot", name: "GFS Didot", fb: "serif" }, accent: { id: "fs_gfs_neohellenic", name: "GFS Neohellenic", fb: "sans" } },
     { id: "sans", text: { id: "fs_fira_sans", name: "Fira Sans", fb: "sans" }, accent: { id: "fs_fira_sans", name: "Fira Sans", fb: "sans" } }
   ];
   var MARGINS = { tight: 0.82, normal: 1, wide: 1.2 };
+  // Margin canons (T2): from the page's own proportions, the same on
+  // every kind. vdg = Van de Graaf (inside and head 1/9 of the width
+  // and height, outside and foot twice that); twelfths the same with
+  // 1/12 (more text on the page); tschichold 2:3:4:6 from 1/9 of the
+  // width (on a 2:3 page it is Van de Graaf).
+  var CANONS = ["vdg", "twelfths", "tschichold"];
+  function canon(name, w, h) {
+    if (name === "vdg") return { t: h / 9, b: 2 * h / 9, i: w / 9, o: 2 * w / 9 };
+    if (name === "twelfths") return { t: h / 12, b: 2 * h / 12, i: w / 12, o: 2 * w / 12 };
+    if (name === "tschichold") { var u = w / 9; return { t: 1.5 * u, b: 3 * u, i: u, o: 2 * u }; }
+    return null;
+  }
   var FRONT = ["half", "title", "copy", "ded", "toc"];
 
   function kindOf(id) { return KINDS.filter(function (k) { return k.id === id; })[0] || null; }
@@ -80,8 +95,9 @@
   // inside margin is narrower than its outside, its foot deeper than
   // its head; picture books and magazines keep them even.
   function marginsFor(kind, w, h, how) {
-    var f = MARGINS[how] || 1, k = kindOf(kind) || KINDS[0], m;
-    if (k.prose) m = { t: h * 0.085, b: h * 0.115, i: w * 0.12, o: w * 0.145 };
+    var f = MARGINS[how] || 1, k = kindOf(kind) || KINDS[0], m = canon(how, w, h);
+    if (m) f = 1;
+    else if (k.prose) m = { t: h * 0.085, b: h * 0.115, i: w * 0.12, o: w * 0.145 };
     else if (kind === "magazine") m = { t: h * 0.05, b: h * 0.06, i: w * 0.07, o: w * 0.065 };
     else if (kind === "zine") m = { t: w * 0.08, b: w * 0.09, i: w * 0.08, o: w * 0.08 };
     else m = { t: Math.min(w, h) * 0.085, b: Math.min(w, h) * 0.1, i: w * 0.09, o: w * 0.085 };
@@ -514,7 +530,7 @@
     return M.normDoc(d);
   }
 
-  var api = { KINDS: KINDS, PAIRS: PAIRS, TRIMS: TRIMS, FRONT: FRONT, MARGINS: MARGINS, kindOf: kindOf, frontFor: frontFor, marginsFor: marginsFor, bodySize: bodySize, build: build };
+  var api = { KINDS: KINDS, PAIRS: PAIRS, TRIMS: TRIMS, FRONT: FRONT, MARGINS: MARGINS, CANONS: CANONS, canon: canon, kindOf: kindOf, frontFor: frontFor, marginsFor: marginsFor, bodySize: bodySize, build: build };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LY_START = api;
 })(typeof window !== "undefined" ? window : this);

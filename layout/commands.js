@@ -74,7 +74,9 @@
     color: { t: "enum", v: ["rgb", "cmyk"], def: "rgb" }, icc: { t: "enum", v: ["", "fogra39"], def: "" },
     // a starter book (LY-N1, layout/starters.js) and its type pair
     starter: { t: "enum", v: ["", "novel", "stories", "poetry", "essay", "study", "children", "photo", "cookbook", "catalogue", "magazine", "workbook", "zine"], def: "" },
-    pair: { t: "enum", v: ["", "noto", "garamond", "literata", "alegreya", "sans"], def: "" },
+    pair: { t: "enum", v: ["", "noto", "garamond", "literata", "alegreya", "gfs", "sans"], def: "" },
+    // a margin canon from the page's proportions (T2, layout/starters.js canon)
+    canon: { t: "enum", v: ["", "vdg", "twelfths", "tschichold"], def: "" },
     // LY-COVER (Γ8): a cover spread for any trim w × h: back · spine · front, the spine from
     // pages × the paper's thickness per sheet (or typed), fold guides; inner adds the inside of the cover
     cover: { t: "bool", def: 0 }, book_pages: { t: "int", lo: 0, hi: 5000, def: 0 }, sheet: { t: "num", lo: 0, hi: 1, def: 0, dp: 3 },
@@ -258,14 +260,28 @@
   CATALOG.defstyle.args.next = { t: "str", max: 60 };
   CATALOG.defstyle.args.orphans = { t: "int", lo: 0, hi: 9, def: 0 };
   CATALOG.defstyle.args.widows = { t: "int", lo: 0, hi: 9, def: 0 };
+  // T4 (chat-20261212-2): the most lines in a row that end in a hyphen
+  // (0 = no limit; -1 = as it is; a style without one allows 2)
+  CATALOG.defstyle.args.hyph_lines = { t: "int", lo: -1, hi: 9, def: -1 };
   // LY-HLVL (inbox chat-20261212-5): the heading level of a paragraph
   // style (contents, EPUB headings, PDF bookmarks); 0 = not a heading
   CATALOG.defstyle.args.level = { t: "int", lo: 0, hi: 3, def: -1 };
+  // GL-L5-GAPS 6: a paragraph style whose paragraphs name their section;
+  // a running head's {section} shows the page's one (designkit render.js
+  // runningHeads, text.js ext.fld "sec")
+  CATALOG.defstyle.args.section = OO;
+  // house style wave (chat-20261212-8 #3): a right tab with a leader
+  CATALOG.defstyle.args.right_tab = { t: "enum", v: ["", "dots", "middots", "line", "dashes", "space", "off"], def: "" };
   // E6 (Chris 2026-11-29): the document's language, Publishing title and
   // bleed per side; overprint by colour; the editions (Export › Editions)
   CATALOG.setup = { kind: "doc", args: { language: { t: "str", max: 20 }, publishing_title: { t: "str", max: 200 },
+    greek_checks: { t: "enum", v: ["", "on", "off"], def: "" },
     bleed_top: MMv(-1, 25, -1), bleed_bottom: MMv(-1, 25, -1), bleed_inside: MMv(-1, 25, -1), bleed_outside: MMv(-1, 25, -1) } };
   CATALOG.overprint = { kind: "doc", args: { state: { t: "enum", v: ["", "on", "off"], def: "" }, swatch: { t: "str", max: 300 }, frame: { t: "str", max: 400 }, black: OO } };
+  // T6 (chat-20261212-2): the document's hyphenation exceptions
+  // (setup.ext.hyx): act add | remove | clear, words as "αυ-το-κί-νη-το"
+  // (breaks only there) or a word without "-" (never breaks)
+  CATALOG.hyphenation = { kind: "doc", args: { act: { t: "enum", v: ["add", "remove", "clear"], def: "add" }, words: { t: "list", of: { t: "str", max: 64 }, max: 400 } } };
   CATALOG.edition = { kind: "doc", args: { act: { t: "enum", v: ["list", "set", "remove", "export"], def: "list" }, edition: { t: "str", max: 60 },
     kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
     cover_doc: { t: "str", max: 200 }, back_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO, epub_a11y: { t: "str", max: 120 },
@@ -297,9 +313,17 @@
   CATALOG.notes = { kind: "doc", args: { kind: { t: "enum", v: ["", "foot", "end"], def: "" }, style: { t: "str", max: 60 }, numbering: { t: "enum", v: ["", "doc", "story"], def: "" } } };
   // GL-L5-GAPS 20: the contents from paragraph styles, page numbers from the layout
   CATALOG.contents = { kind: "doc", args: { title_styles: { t: "str", max: 600, req: 1 }, entry_styles: { t: "str", max: 200 }, sep: { t: "str", max: 30 }, page: { t: "int", lo: 0, hi: 9999, def: 0 }, title: { t: "str", max: 120 } } };
+  // GL-L5-GAPS 16: a .txt/.md file of the orOS disk (or local:) into a
+  // story, one paragraph a line, [Style] and {Character style|text} as
+  // the frame command's text; Layout reads the file (proassist.js env.text)
+  CATALOG.importtext = { kind: "async", args: { story: { t: "str", max: 80, req: 1 }, path: { t: "str", max: 1024, req: 1 },
+    at: { t: "enum", v: ["end", "start", "replace"], def: "end" }, style: { t: "str", max: 60 } } };
   CATALOG.unlink = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
   CATALOG.setname = { kind: "doc", args: { name: { t: "str", max: 120 } } };
-  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  // house style wave (chat-20261212-7 #2, -8 #1, -10): a page's part of
+  // the book in a house style document (ext.hsr; auto = from what is on it)
+  CATALOG.pagerole = { kind: "doc", args: { pages: { t: "str", max: 200, req: 1 }, role: { t: "enum", v: ["front", "body", "back", "auto"], def: "auto", req: 1 } } };
+  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "importtext", "pagerole", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine", "hyphenation"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -322,7 +346,8 @@
     "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|cm|pt|in|px, n pages, facing (facing pages, default true), " +
     "side right|left (the side of the first page), mm the bleed on every side in mm, or bt bb bi bo for top, bottom, inside and outside (-1 = as mm), slug in mm, " +
     "margins t b i o in mm (-1 = 15; or margins \"t b i o\" as one text, one number = all four), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
-    "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, Fira Sans); " +
+    "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|gfs|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, GFS Didot + GFS Neohellenic (Didot has no italic or bold: Noto Serif stands in), Fira Sans); " +
+    "canon vdg|twelfths|tschichold (margins from the page's proportions: vdg = Van de Graaf, inside and head 1/9 of the width and height, outside and foot twice that; twelfths the same with 1/12, more text; tschichold 2:3:4:6 from 1/9 of the width; with or without a starter; t b i o given still win; also margins \"vdg\"); " +
     "cover true: a cover spread instead, for any trim w × h in mm (one page: back cover · spine · front cover, flaps when flap > 0 mm, bleed mm all round, fold guides at the spine and flaps, the title on the front and the spine): " +
     "the spine = the book's pages (book_pages) / 2 sheets × sheet (the paper's thickness per sheet in mm, e.g. 0.115 for 150 g silk) + 0.5 mm, or paper u70|u80|u90|u100|bulk80|bulk90|c115|c135|c150|silk150 for a typical thickness, or spine in mm as the printer gave it (wins); " +
     "inner true adds page 2, the inside of the cover (inside front · spine · inside back, same guides), for a printed inner cover; place pictures and texts on it with place, frame and picture" +
@@ -336,10 +361,11 @@
     "bold ital caps under on|off, color (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name such as Black), a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
     "smallcaps on|off (small capitals: lower-case letters drawn as smaller capitals), position sup | sub | normal (superscript, subscript; mostly for character styles, e.g. 1st, H2O), " +
     "grep with grep_cs (paragraph styles: every match of the regular expression grep, flags g and u, gets the character style grep_cs, e.g. grep \"\\\\d+\" grep_cs Numbers; the same grep again replaces its rule, at most 10; grep_clear true removes them all), " +
-    "level (paragraph styles: its heading level 1-3 for the contents, the EPUB's headings and the PDF's bookmarks; 0 = not a heading), " +
+    "level (paragraph styles: its heading level 1-3 for the contents, the EPUB's headings and the PDF's bookmarks; 0 = not a heading), section on|off (paragraph styles: its paragraphs name the section they open, which a running head's {section} shows on the pages that follow), right_tab dots|middots|line|dashes|space|off (paragraph styles: the last tab of a line is a right tab, so the page number after it ends at the right edge, with dot, middle dot, line or dash leaders, or space for none; contents pages), " +
     "next (paragraph styles: the style the next paragraph gets when Enter is pressed at the end of one in this style, e.g. a heading's next is Body text; none removes it), " +
-    "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there; any also undoes a start its base style has), hyph on|off, " +
+    "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there; any also undoes a start its base style has; it moves the paragraph along its story's chain, to the next column or frame, or the next frame on a new, odd or even page; a story's first paragraph needs none; in a free frame that is not chained there is nowhere to go, so the text from that paragraph on is overset), hyph on|off, " +
     "orphans 1-9 (the fewest lines of a paragraph left at the foot of a column) widows 1-9 (the fewest carried over to the next column), 0 = as it is. " +
+    "hyph_lines 0-9 the most lines in a row that end in a hyphen (a style without one allows 2; 0 = no limit). " +
     "A style name in another language than its own (Λεζάντα for Caption) changes that style; the result says so" +
     "\nstyleset: set play makes the styles of a play (lang el|en names): Speaker (character), Cast list heading, Cast list, Act heading (new page), Scene heading, Dialogue (speaker up to \":\" nested), Stage direction, Song; changes no existing style" +
     "\nframe: a new text frame on page `page`: x y w h in mm from the page's top left (-1 = the margins), lines the paragraphs, one per entry (\"[Style name] text\" picks a paragraph style, " +
@@ -377,6 +403,8 @@
     "notes: kind foot | end, style the notes' paragraph style (auto = the built-in one), numbering doc (through the document) | story (from 1 in each story)" +
     "\ncontents: a contents page from paragraph styles with page numbers from the layout: title_styles «Style:level» comma-separated (levels 1-3, e.g. «Chapter title:1, Section:2»), entry_styles the entries' styles per level (comma-separated, optional), " +
     "sep the text between title and page (default a tab; in a Greek book « | σελ. »), title the heading (default in the document's language: Περιεχόμενα / Contents / Inhalt), page where a new contents frame goes (default 1; an existing contents story is refilled in place); run it again after changes to bring the numbers up to date" +
+    "\nimporttext: the text file `path` (.txt or .md on the orOS disk as files_list shows it, or local:<root>/…; up to 2 MB) into story `story` (a story id or a frame of it), one paragraph per line (empty lines skipped), " +
+    "a line may start with [Paragraph style] and hold {Character style|text}, as frame text; style the style of untagged lines; at end (default) | start | replace (an empty story is filled); use it for long text instead of a big frame or retext call" +
     "\nframemod: the frames `frame` (ids as the document's frames list shows, comma-separated; text or picture) get x y (mm from the page's top left) w h (mm; -1 = as it is), " +
     "stroke (an outline colour, as fill; on text and picture frames too) or nostroke true, sw the outline width in pt (-1 = as it is), corner rounded corners in mm (-1 = as it is; not on lines, ellipses or paths), ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill (#rrggbb, cmyk(c,m,y,k) or a swatch's name) or nofill true, opacity 0-100 (-1 = as it is), rot degrees around the frame's centre (0 = upright; -999 or empty = as it is); del true removes them " +
     "(x and y may be negative, into the bleed and slug, down to -(bleed + slug) of that edge, e.g. -3 for a picture to the bleed edge; -1 exactly leaves it as it is; w and h up to the trim plus both bleeds); " +
@@ -384,7 +412,8 @@
     "(a story goes with its last frame; with other frames in its chain the text flows on in them); " +
     "wrap: text of other frames goes around it: none | box (its frame) | ell (an ellipse in the frame) | shape (its outline: a path's curve, a turned box) | alpha (a picture's opaque part, its transparent edges let the text in), wrap_mm the distance in mm (-1 = as it is); " +
     "anchor inline puts the first frame `frame` (a picture or shape) into the text of `anchor_in` (a text frame id or story id) at paragraph `anchor_para` (1 = the first), anchor_at start|end of it: it then sits on the line like a big letter and moves with the text; anchor off frees it where it is (remove_host true also removes the paragraph it leaves behind when that holds nothing but spaces)" +
-    "\nmasterfield: on the master `master` (by name), kind pagenum = the page number | runhead = a running head with `text` ({title} = the document's name), " +
+    "\npagerole: in a house style document, the pages `pages` (e.g. 1-4,9) get role front (front matter) | body (the sample chapter; layout_book puts the book's text there) | back (back matter) | auto (from what is on them: the pages from the first title or page of running text to the last running text are the body, the rest before and after front and back); layout_book and house_pages read the parts each time, so pages can be added, moved or removed in the house style itself; read_in_app shows each page's part" +
+    "\nmasterfield: on the master `master` (by name), kind pagenum = the page number | runhead = a running head with `text` ({title} = the document's name, {section} = the title of the section the page is in: the last paragraph up to that page whose style has section on, see defstyle), " +
     "pos bc|bo|bi (bottom centre, outside, inside) | tc|to|ti (top), from_edge the distance from the trim edge in mm (-1 = 10), font and size (pt, 0 = 9) as defstyle; a second call changes it in place; " +
     "hide a page list (e.g. 1-6,23) keeps it off those pages of that master (front matter, picture pages), show puts it back there; remove true takes it off the master; lang el|en names its style" +
     "\ncolormode: the document's colour becomes color cmyk (for print; icc fogra39, Coated FOGRA39, the default) or rgb (screen); swatches keep their values, the print PDF converts pictures and RGB colours to the profile" +
@@ -437,8 +466,11 @@
     "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80% (80% = 29.83 × 24 mm, the GS1 minimum scanners read); " +
     "a barcode already on that page is replaced at its place (x, y given = moved): send barcode again for another size, never framemod or group on its parts (it stops being one barcode); " +
     "a magazine: issn (\"1234-5679\", its check digit right) makes the EAN-13 977… with \"ISSN …\" above (the linked title's ISBN is not used), issue = 2 digits for the EAN-2 add-on (the issue number, e.g. 05), variant = the 2-digit price/variant code inside the EAN (default 00)" +
+    "\nhyphenation: the document's hyphenation exceptions, for the Greek words the rules cut wrong: act add (words like \"πέμ-πτη\" break only at their -, a word without - never breaks; the same word again replaces it), remove (by word, with or without -), clear (all); at most 400 words of up to 64 letters, Greek only; matched whatever the case and accents; read back as hyph_exceptions; a house style's list goes into the books made from it" +
     "\nsetup: the document's language (language: el, en, de, en-GB, grc …; auto = the linked Publishing title's), publishing_title (the Publishing title's name: the book's ISBNs, people and details come from it; none = no link), " +
-    "and the bleed per side in mm (bleed_top, bleed_bottom, bleed_inside, bleed_outside; -1 = as it is; read back as bleed_mm)" +
+    "and the bleed per side in mm (bleed_top, bleed_bottom, bleed_inside, bleed_outside; -1 = as it is; read back as bleed_mm), " +
+    "greek_checks on | off (Greek typography checks in preflight and in read-back greek_checks: quotes «» with “” inside, ? for ;, spaces before punctuation, accents in capitals, final -ν, 1.234,50, κ.λπ. π.χ., – —, …, Greek and Latin letters in one word, double spaces; " +
+    "checks only, nothing changes by itself: fix each with para act text find/repl; on by default in a Greek document)" +
     "\noverprint: state on | off for the colours swatch (names, comma-separated) or the colours (fill, outline, gradient) of the frames `frame`; the PDF overprints by colour, so every object in that colour does (the note names them); " +
     "white never overprints; black on | off = 100 % black overprints (on by default); read back: swatches[].overprint and print_checks" +
     "\nedition: the document's editions as Export › Editions shows them (read_in_app lists them under editions): act list answers at once; act set changes edition `edition` (its name, or print, ebook, epub for the first of that kind) " +
@@ -484,6 +516,10 @@
       if (okPg(o.dest)) delete o.dest;
     }
     // create margins "t b i o" (one number = all four, two = t/b and i/o, as CSS)
+    if (o.op === "create" && typeof o.margins === "string" && /^\s*(canon\s+)?(vdg|twelfths|tschichold)\s*$/i.test(o.margins)) {
+      if (!given2(o.canon)) o.canon = o.margins.trim().split(/\s+/).pop().toLowerCase();
+      delete o.margins;
+    }
     if (o.op === "create" && given2(o.margins)) {
       var mv = o.margins, nums;
       if (mv && typeof mv === "object" && !Array.isArray(mv)) nums = [mv.t, mv.b, mv.i, mv.o];
@@ -610,8 +646,9 @@
     // E6
     var lgBad = steps.filter(function (st) { return st.op === "setup" && st.language && st.language !== "auto" && !/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|\d{3}))?$/.test(st.language); })[0];
     if (lgBad) return { ok: false, err: "setup: language is a language code such as el, en, de, en-GB or grc (auto = the Publishing title's)" };
-    if (steps.some(function (st) { return st.op === "setup" && !st.language && !st.publishing_title && !(st.bleed_top >= 0 || st.bleed_bottom >= 0 || st.bleed_inside >= 0 || st.bleed_outside >= 0); })) return { ok: false, err: "setup needs language, publishing_title or a bleed side" };
+    if (steps.some(function (st) { return st.op === "setup" && !st.language && !st.publishing_title && !st.greek_checks && !(st.bleed_top >= 0 || st.bleed_bottom >= 0 || st.bleed_inside >= 0 || st.bleed_outside >= 0); })) return { ok: false, err: "setup needs language, publishing_title, greek_checks or a bleed side" };
     if (steps.some(function (st) { return st.op === "overprint" && (st.swatch || st.frame) && !st.state; })) return { ok: false, err: "overprint needs state on or off for swatch or frame" };
+    if (steps.some(function (st) { return st.op === "hyphenation" && st.act !== "clear" && !(st.words && st.words.length); })) return { ok: false, err: "hyphenation add and remove need words (e.g. [\"αυ-το-κί-νη-το\"], or a word without - that never breaks)" };
     if (steps.some(function (st) { return st.op === "overprint" && !st.swatch && !st.frame && !st.black; })) return { ok: false, err: "overprint needs swatch (colour names), frame (ids) or black on|off" };
     if (steps.some(function (st) { return st.op === "edition" && st.act !== "list" && !st.edition; })) return { ok: false, err: "edition set, remove and export need edition (its name, or print, ebook, epub)" };
     if (steps.some(function (st) { return st.op === "edition" && st.skip_pages && st.skip_pages !== "none" && !/^\d{1,5}(-\d{1,5})?(,\d{1,5}(-\d{1,5})?)*$/.test(String(st.skip_pages).replace(/\s+/g, "")); })) return { ok: false, err: "edition: skip_pages are page positions like 1-2,5 (none = no pages left out)" };
@@ -647,6 +684,8 @@
     });
     if (badPart) return { ok: false, err: badPart };
     if (steps.some(function (st) { return st.op === "place" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "place: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
+    if (steps.some(function (st) { return st.op === "importtext" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "importtext: path is a file on the orOS disk (as files_list shows it) or local:<root>/…" };
+    if (steps.some(function (st) { return st.op === "importtext" && !/\.(txt|md|markdown|text)$/i.test(String(st.path).trim()); })) return { ok: false, err: "importtext: path is a .txt or .md file" };
     if (steps.some(function (st) { return st.op === "place" && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "place: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
     // E5: a focal point or an offset, not both; alt is one picture's
     var picBad = "";
@@ -813,6 +852,7 @@
     if (st.op === "charstyle") return applyCharStyle(doc, st, env, now);
     if (st.op === "setup") return PRO.setSetup(doc, st, now, env.pub !== undefined ? env.pub : pubData(), env.notes);
     if (st.op === "overprint") return PRO.setOverprint(doc, st, now, env.notes);
+    if (st.op === "hyphenation") return PRO.setHyphenation(doc, st, now, env.notes);
     if (st.op === "edition") {
       if (st.act === "list" || st.act === "export") return 0;   // list: answered at once; export: Layout makes the file (proassist.js)
       return PRO.setEdition(doc, st, now, { docs: env.docs, pub: env.pub !== undefined ? env.pub : pubData() }, env.notes);
@@ -951,6 +991,18 @@
     if (st.op === "chain" || st.op === "unlink") return applyChain(doc, st, env, now);
     if (st.op === "para") return applyPara(doc, st, env, now);
     if (st.op === "note") return applyNote(doc, st, env, now);
+    if (st.op === "importtext") return applyImportText(doc, st, env, now);
+    if (st.op === "pagerole") {
+      var test = S.pageTest(st.pages), order = M.pagesInOrder(doc), nr = 0;
+      order.forEach(function (pg, i) {
+        if (!test(i + 1, order.length)) return;
+        var x = pg.ext || {}, want = st.role === "auto" ? undefined : st.role;
+        if (x.hsr === want) return;
+        if (want) x.hsr = want; else delete x.hsr;
+        pg.ext = x; M.touch(pg, now); nr++;
+      });
+      return nr;
+    }
     if (st.op === "notes") return applyNotes(doc, st, env, now);
     if (st.op === "contents") return applyContents(doc, st, env, now);
     if (st.op === "framemod") {
@@ -1206,6 +1258,32 @@
   // GL-L5-GAPS 4: the note's reference goes right after the n-th
   // occurrence of `after` in the story (one piece: ext.fn id, ext.ft
   // its text, as the Story Editor's ¹ menu makes it)
+  // GL-L5-GAPS 16: a text file into a story (its id, or a frame of it).
+  // env.text is the file Layout read (proassist.js); without it (a
+  // preview) the step counts when the story is there.
+  var IMPORT_MAX = 20000;
+  function applyImportText(doc, st, env, now) {
+    var sid = String(st.story), fr = M.find(doc.items, sid);
+    if (fr && fr.t === "text" && fr.story) sid = fr.story;
+    var s0 = M.story(doc, sid);
+    if (!s0) { zNote(env, "importtext: no story " + st.story + " (read_in_app lists the stories)"); return 0; }
+    if (typeof env.text !== "string") return 1;
+    var lines = env.text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n").filter(function (l) { return l.trim(); });
+    if (!lines.length) { zNote(env, "importtext: the file has no text"); return 0; }
+    if (lines.length > IMPORT_MAX) { zNote(env, "importtext: only the first " + IMPORT_MAX + " paragraphs were taken (the file has " + lines.length + ")"); lines = lines.slice(0, IMPORT_MAX); }
+    var odd = {};
+    lines.forEach(function (l) { var m = /^\s*\[([^\[\]]{1,60})\]/.exec(l); if (m && !PRO.styleNamed(doc.pstyles, m[1])) odd[m[1]] = 1; });
+    var oddList = Object.keys(odd);
+    if (oddList.length) zNote(env, "importtext: no paragraph style " + oddList.slice(0, 8).map(function (x) { return "«" + x + "»"; }).join(", ") + (oddList.length > 8 ? " …" : "") + "; those lines kept their [tag] as text");
+    if (st.style && !PRO.styleNamed(doc.pstyles, st.style)) zNote(env, "importtext: no paragraph style «" + String(st.style).slice(0, 60) + "»; untagged lines took the basic style");
+    var paras = PRO.parseParas(doc, lines, st.style);
+    var cur = s0.paras || [], empty = cur.length === 1 && !(cur[0].runs || []).some(function (r) { return r.f || (typeof r.t === "string" && r.t.trim()); });
+    if (st.at === "replace" || empty) s0.paras = paras;
+    else if (st.at === "start") s0.paras = paras.concat(cur);
+    else s0.paras = cur.concat(paras);
+    M.touch(s0, now);
+    return paras.length;
+  }
   function applyNote(doc, st, env, now) {
     var s0 = M.story(doc, st.story);
     if (!s0) { zNote(env, "note: no story " + st.story + " (read_in_app lists the stories)"); return 0; }

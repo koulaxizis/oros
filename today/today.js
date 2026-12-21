@@ -55,6 +55,17 @@
   }
   // orosI18n (../i18n.js): the full language code, a pack language included.
   var LANG = window.orosI18n ? window.orosI18n.lang() : appLang();
+  // P7 (BR-TODAY-54): one language on the Πίνακας, the orOS one. A
+  // language that changes while the page is open (chosen in Settings,
+  // or pulled from another device by sync, which the shell writes to
+  // localStorage "oros-lang") reloads the page in it.
+  function langNow() { try { return window.orosI18n ? window.orosI18n.lang() : appLang(); } catch (e) { return LANG; } }
+  function followLang() {
+    if (langNow() === LANG) return false;
+    try { location.reload(); } catch (e) {}
+    return true;
+  }
+  window.addEventListener("storage", function (e) { if (e && e.key === "oros-lang") setTimeout(followLang, 50); });
   function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
   var I18N = {
     en: {
@@ -124,6 +135,11 @@
       "s.tips": "Tips of the day", "s.tipsN": "{n} kinds of tip are off on this device.", "s.tipsN1": "One kind of tip is off on this device.", "s.tipsNone": "Every kind of tip is on.",
       "s.tipsOn": "Show muted tips again", "s.tipsDone": "Every kind of tip is on again.",
       "w.agenda": "Your day", "d.agenda": "Today's times in order, with the free stretches between them",
+      "td.btn": "Tidy up", "td.done": "Cards put in the order that fills every row.", "td.undo": "Undo", "td.undone": "The order from before is back.",
+      "td.same": "Already tidy: every row is full.", "td.solid": "The board has no holes.", "td.gaps": "The board still has holes.",
+      "td.gapsBy": "Holes beside: {w}.", "q.title": "Quiet", "q.open": "Open {w} (nothing in it right now)",
+      "hh.auto": "Height: auto", "hh.S": "Height: low", "hh.M": "Height: medium", "hh.L": "Height: tall", "e.height": "Height of {w}: {s}",
+      "fl.all": "Whole year", "fl.data": "Only months with money", "ag.sugg": "Suggestion: {a} {f}–{t}", "ag.other": "Another task…", "ag.suggAt": "Plan {a} at {f}",
       "ag.plan": "Plan here", "ag.planAt": "Plan a task at {f}", "ag.drag": "Drag a task onto a free stretch, or tap Plan here:",
       "ag.from": "Planned from the Dashboard ({a})",
       "ag.free": "Free {f}–{t} ({d})", "ag.fit": "{n} tasks without a time could go here", "ag.fit1": "a task without a time could go here",
@@ -190,6 +206,117 @@
       "f.eRead": "could not be read",
       "f.change": "Change folder",
       // Πίνακας W7: the command bar
+      "w.goals": "Goals", "d.goals": "Your goals for income, sales, orders and habits, with how far you are and whether you are on pace",
+      "gl.k.in": "Income", "gl.k.sales": "Sales", "gl.k.orders": "Orders", "gl.k.habit": "A habit", "gl.habit": "Habit",
+      "gl.p.w": "this week", "gl.p.m": "this month", "gl.p.y": "this year", "gl.name": "{k} {p}",
+      "gl.of": "{v} of {t} ({p}%)", "gl.pace.done": "reached", "gl.pace.ok": "on pace", "gl.pace.behind": "behind pace",
+      "gl.nodata": "Target {t}: nothing to measure yet", "gl.empty": "No goals yet: Edit adds one (income, sales, orders or a habit).",
+      "gl.kind": "Goal", "gl.per": "Period", "gl.target": "Target (amount or number)", "gl.add": "Add goal", "gl.need": "Pick a goal and a target above zero.",
+      "gl.full": "Up to {n} goals: remove one first.", "gl.del": "Remove the goal {n}",
+      "gl.hint": "Income from Budget, sales from Billing's issued documents, orders from Shop, habits from Habits (days done, or the sum of a number habit). Goals follow you to all your devices.",
+      "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
+      "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
+      "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.report": "Your week", "d.report": "This week from Monday against all of last week: money in and out, invoiced, shop sales, hours and habits. On Sunday it is the week's report",
+      "rp.sun": "Sunday report", "rp.range": "{a} – {b}", "rp.in": "Money in", "rp.out": "Money out", "rp.inv": "Invoiced", "rp.shop": "Shop sales",
+      "rp.orders": "{n} orders", "rp.orders1": "1 order", "rp.hours": "Hours tracked", "rp.habits": "Habit check-ins", "rp.last": "last week {v}",
+      "rp.copy": "Copy as text", "rp.copied": "Week report copied", "rp.none": "Nothing counted this week yet", "rp.title": "Week {a} – {b}",
+      "w.renew": "Renewals and expiries", "d.renew": "What expires or renews in the next 60 days: car papers from Garage, documents from Files and Passwords, yearly expenses from Budget",
+      "rn.late": "since {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Nothing expires or renews in the next {n} days",
+      "w.recent": "Recent work", "d.recent": "The Studio projects and Layout documents you changed last, to pick up where you left off",
+      "rw.today": "today, {t}", "rw.yday": "yesterday, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Nothing yet: your Studio projects and Layout documents show here",
+      "w.pubplan": "Titles in the works", "d.pubplan": "Each title's late and next release-plan step and its release day, from Publishing",
+      "pp.late": "late: {s}", "pp.lateN": "{n} steps late", "pp.next": "{s}, {d}", "pp.steps": "{a} of {b} steps done", "pp.rel": "release {d}",
+      "pp.kb": "steps on its Kanban card", "pp.row": "{t}: {a}", "pp.empty": "No title in the works: add one in Publishing",
+      "w.news": "Newsletter", "d.news": "The next issue that goes out, and how many new subscribers each list has: numbers only, never who",
+      "nw.next": "Next send", "nw.subj": "“{s}”", "nw.at": "{d}, {t}", "nw.none": "Nothing scheduled", "nw.drafts": "{n} drafts", "nw.drafts1": "1 draft",
+      "nw.sending": "Sending: {a} of {b}", "nw.paused": "Paused: {a} of {b} sent", "nw.on": "{n} subscribers", "nw.on1": "1 subscriber",
+      "nw.d7": "+{n} this week", "nw.d30": "+{n} in 30 days", "nw.row": "{l}: {a}, {b}", "nw.empty": "No lists yet: make one in Newsletter",
+      "w.mailcli": "Mail from clients", "d.mailcli": "Per mail account, how many messages from your clients are unread and how many wait 2+ days for a reply: counts only, never who or what",
+      "mc.unread": "{n} unread", "mc.unread1": "1 unread", "mc.wait": "{n} waiting 2+ days", "mc.wait1": "1 waiting 2+ days", "mc.row": "{a}: {u}, {w}", "mc.empty": "Nothing from your clients waits for you",
+      "mc.hint": "Clients are the emails in CRM and Billing. Counted from what Mail last fetched on this device.",
+      "w.consign": "Bookstore consignments", "d.consign": "The shops that hold your books on consignment: copies there, what they should bring, and the next settlement day",
+      "cn.due": "settle by {d}", "cn.late": "settlement due since {d}", "cn.none": "no set settlement day", "cn.held": "{n} copies there", "cn.held1": "1 copy there",
+      "cn.value": "≈ {a} to collect", "cn.last": "last settled {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "No books on consignment",
+      "w.returns": "Cancellations and refunds", "d.returns": "Your shop's cancelled and refunded orders this month and this year, against the completed ones",
+      "rt.mo": "This month", "rt.yr": "This year", "rt.line": "{c} cancelled · {r} refunded", "rt.amt": "{a} refunded", "rt.rate": "{p} of orders",
+      "rt.none": "No cancellations or refunds this month", "rt.see": "See them", "rt.seeFor": "See the cancelled and refunded orders of {s}",
+      "w.gatechg": "Claude's changes today", "d.gatechg": "What Claude changed through orOS Gate today, on every device, with Undo",
+      "gc.none": "Claude changed nothing today", "gc.items": "{n} items", "gc.item1": "1 item", "gc.undo": "Undo", "gc.undoFor": "Undo {w}", "gc.done": "Undone",
+      "gc.more": "{n} more in Settings › orOS Gate", "gc.hint": "Undo opens Settings › orOS Gate and undoes that change there.", "gc.n": "{n} changes", "gc.n1": "1 change",
+      "w.sync": "Sync", "d.sync": "Whether this device is in sync with your cloud: last sync, files waiting for orOS Drive, apps waiting or held back, last backup",
+      "sy.off": "Sync is off on this device", "sy.offline": "Offline: changes wait here", "sy.err": "The last sync failed", "sy.busy": "Syncing…", "sy.ok": "Up to date",
+      "sy.last": "Last sync {w}", "sy.files": "{n} files wait to go up to orOS Drive", "sy.files1": "1 file waits to go up to orOS Drive", "sy.fileErr": "orOS Drive: an upload failed; it tries again",
+      "sy.wait": "{n} apps wait to merge", "sy.wait1": "1 app waits to merge", "sy.held": "{n} apps held back from the cloud: check them", "sy.held1": "1 app held back from the cloud: check it",
+      "sy.bk": "Last cloud backup {w}", "sy.bkNone": "No cloud backup from this device yet", "sy.open": "Sync settings",
+      "w.tax": "Tax days", "d.tax": "The next VAT return and EFKA contribution, with an estimate from Billing and Budget (Greece)",
+      "op.vp": "VAT return", "op.ef": "EFKA", "tx.q": "Every quarter", "tx.m": "Every month", "tx.off": "No VAT",
+      "tx.pq": "Q{q} {y}", "tx.vat": "VAT {p}", "tx.efka": "EFKA {p}", "tx.by": "by {d}", "tx.in": "in {n} days", "tx.in1": "tomorrow", "tx.in0": "today",
+      "tx.pay": "≈ {a} to pay", "tx.back": "≈ {a} to carry forward", "tx.sofar": "so far", "tx.calc": "{o} on your documents − {i} on received invoices",
+      "tx.efA": "≈ {a}", "tx.efNone": "Add EFKA as a recurring expense in Budget to see the amount",
+      "tx.note": "Estimate: weekends and public holidays are counted; an extension or your accountant's figures come first.",
+      "tx.row": "{w}, {d}, {l}: {a}", "tx.none": "Turn on Billing to see the VAT days",
+      "w.daily": "Shop sales per day", "d.daily": "Your shop's orders and sales for each of the last weeks, from Store Pulse",
+      "dy.last7": "Last 7 days: {a} · {o} orders", "dy.prev7": "the 7 before: {a}", "dy.day": "{d}: {a}, {o} orders", "dy.aria": "Sales per day, last {n} days",
+      "dy.need": "{s}: daily sales need Store Pulse 1.10 and orOS Connect 1.9 on the site", "dy.best": "Best day: {d}, {a}",
+      "w.runout": "Runs out soon", "d.runout": "Products in Stock that run out within 90 days at the pace of the last 30, with a print or reorder card for Kanban",
+      "ro.left": "{q} left", "ro.days": "about {n} days", "ro.d0": "out of stock", "ro.d1": "about 1 day", "ro.card": "Kanban card", "ro.cardFor": "Make a Kanban card to reprint or reorder {n}",
+      "ro.title": "Reprint / reorder: {n}", "ro.notes": "{q} left in Stock, about {d} days at the pace of the last 30 days (from the Dashboard).",
+      "ro.row": "{n}: {q} left, {d}", "ro.none": "Nothing runs out within 90 days", "ro.hint": "Kanban card opens Kanban's new card with the title filled in; it is added only when you press Enter there.",
+      "w.pre": "Pre-orders", "d.pre": "Each pre-order title's copies ordered so far, beside its print run from Publishing",
+      "pr.copies": "{n} copies pre-ordered", "pr.orders": "{n} orders", "pr.run": "of a print run of {n}", "pr.noRun": "no print run set",
+      "pr.rel": "out {d}", "pr.tba": "date to be announced", "pr.end": "pre-orders end {d}", "pr.row": "{t}: {c}, {r}",
+      "pr.over": "Pre-orders are above the print run", "pr.setRun": "Set the print run in Publishing, on the title",
+      "w.bill": "To invoice", "d.bill": "Time and extra charges from Timesheet not invoiced yet, per client, with Invoice now",
+      "bi.total": "{a} to invoice", "bi.none": "Nothing left to invoice", "bi.noCli": "No client", "bi.inv": "Invoice now",
+      "bi.invTo": "Invoice {c} now", "bi.since": "since {d}", "bi.row": "{c}: {t}, {a}, since {d}", "bi.more": "{n} more in Timesheet",
+      "bi.hint": "Invoice now opens a new invoice in Billing with these hours, filled in; nothing is saved until you save it there.",
+      "w.rs": "Creators' shares", "d.rs": "What each shop still owes its creators (Revenue Splitter), with Paid to record the payment in Budget",
+      "rs.owed": "{a} to pay", "rs.none": "Nothing owed to creators", "rs.paid": "Paid", "rs.paidTo": "Record the payment to {n} in Budget",
+      "rs.row": "{n}: {a} to pay, {p} paid", "rs.payd": "{p} paid", "rs.note": "Revenue Splitter · {n}", "rs.more": "{n} more in Shop",
+      "rs.hint": "Paid opens a new expense in Budget with the amount filled in; nothing is saved until you save it there.",
+      "w.sites": "Your sites", "d.sites": "Each site's updates, backup, SSL, errors and Site Health, as its orOS Connect sends them",
+      "si.upd": "Updates", "si.bak": "Backup", "si.ssl": "SSL", "si.err": "Errors", "si.hlt": "Site Health", "si.ok": "No warning",
+      "si.none": "No site sends a digest yet. Connect a site with orOS Connect in Shop.", "si.need": "Backup and SSL need orOS Connect 1.8 or newer on the site",
+      "si.row": "{c}: {s}", "si.open": "Opens the site's admin page in a new tab",
+      "w.ship": "Orders to send", "d.ship": "Your shop's orders waiting to be sent, read live: number, date, items and total, without names",
+      "sh.shop": "Shop", "sh.again": "Read again", "sh.wait": "Reading your shop…", "sh.strict": "Hidden during Sensitive work",
+      "sh.none": "Nothing waiting to be sent", "sh.keys": "{s}: no keys on this device. Enter them in Settings › Connected services.", "sh.err": "{s}: could not be read now",
+      "sh.n": "{n} to send", "sh.items": "{n} items", "sh.row": "Order {no}, {d}, {n} items, {a}", "sh.more": "and more: open Stock",
+      "sh.hint": "Record the sale (stock down) and Completed are in Stock's shop window, on each order.",
+      "w.usage": "orOS use", "d.usage": "Which apps you use and for how long, today or the last 7 days, from Screen time on this device",
+      "us.set": "Screen time", "us.off": "Screen time is off on this device. Turn it on in Settings › Screen time to see your use here.",
+      "us.range": "Range", "us.today": "Today", "us.week": "7 days", "us.lt1": "under 1 min", "us.desk": "Desktop", "us.sens": "Sensitive work",
+      "us.strict": "App names are hidden during Sensitive work", "us.app": "{a}: {d}", "us.none": "Nothing counted yet",
+      "us.local": "Only on this device, from Screen time",
+      "w.cust": "Your own card", "d.cust": "One number or one app's list, chosen by you",
+      "cu.what": "Shows", "cu.num": "A number", "cu.list": "A list", "cu.app": "App", "cu.days": "Days", "cu.pick": "Choose…",
+      "cu.d0": "Late and today", "cu.d7": "Next 7 days", "cu.d14": "Next 14 days", "cu.listOf": "{a}: {d}",
+      "cu.g.money": "Money", "cu.g.per": "Periods and habits", "cu.g.count": "How many, per app",
+      "cu.late": "{a}: late", "cu.today": "{a}: today", "cu.week": "{a}: next 7 days",
+      "cu.unset": "Customise chooses what this card shows: one number or one app's list.", "cu.gone": "This number is not there now (its app is off or has no data).",
+      "cu.none": "Nothing here", "cu.moreN": "{n} more in the app",
+      "w.glance": "Week at a glance", "d.glance": "Today and the next six days side by side; drag a task or an event onto another day",
+      "wg.today": "Today", "wg.tomorrow": "Tomorrow", "wg.late": "late", "wg.none": "Nothing", "wg.more": "+{n}", "wg.moreN": "{n} more on {d}",
+      "wg.hint": "Drag a to-do or one of your own events onto another day (on a phone: hold, then drag; with the keyboard: Alt+← or Alt+→). To-Do moves the to-do with Undo; Calendar opens the event with the new day, saved on Save.",
+      "wg.moveKey": "Alt+← or Alt+→ moves it a day", "wg.moved": "{t} → {d}", "wg.wait": "Reading the week…",
+      "w.focus": "Focus", "d.focus": "Start or stop the Timesheet timer on one of today's tasks, or a pomodoro in Time, and see today's tracked time",
+      "fc.none": "Turn Timesheet on in the summary to use this card.", "fc.noname": "Timer without a description", "fc.since": "Running since {t}",
+      "fc.stop": "Stop", "fc.pomo": "Pomodoro", "fc.start": "Start timer", "fc.task": "Task to work on", "fc.pick": "Pick one of today's tasks",
+      "fc.what": "What are you working on?", "fc.day": "Today: {d}", "fc.dayGoal": "Today: {d} of {g}",
+      "w.btns": "My actions", "d.btns": "Your own buttons for what you do often: each one runs a few words as if typed in the command bar",
+      "bt.manage": "Edit", "bt.done": "Done", "bt.empty": "Put here what you do often. Tap a suggestion to add it, or make your own under Edit.",
+      "bt.label": "Button name", "bt.q": "Words to run", "bt.qph": "e.g. spent 3 on coffee", "bt.add": "Add", "bt.del": "Remove {l}", "bt.up": "Move {l} up",
+      "bt.hint": "Anything the command bar understands: \u201cdrank water\u201d, \u201ctimer 25m\u201d, \u201copen billing\u201d, \u201cspent \u201d (opens the bar to finish).",
+      "bt.full": "Up to {n} buttons.", "bt.need": "Fill in both fields.",
+      "bt.s1l": "Water", "bt.s1q": "drank water", "bt.s2l": "Timer 25′", "bt.s2q": "timer 25m", "bt.s3l": "New expense", "bt.s3q": "spent ", "bt.s4l": "Billing", "bt.s4q": "open billing",
+      "dd.pick": "Tap a month to see what it is made of", "dd.close": "Close", "dd.in": "Money in", "dd.out": "Money out", "dd.none": "No category",
+      "dd.seeO": "See the expenses", "dd.seeI": "See the income", "dd.month": "{m}: in {i} · out {o} · {n}", "dd.net": "net {a}", "dd.part": "{g}: {n} documents",
+      "dd.late": "{d} days late", "dd.notyet": "not due yet", "dd.open": "Open {x}", "dd.title": "See {x} in Shop",
+      "w.quick": "Quick entry", "d.quick": "Add an expense, an income, a task, an appointment, a note or a Kanban card in a few fields: the app opens with it filled in and you save there",
+      "qe.expense": "Expense", "qe.income": "Income", "qe.todo": "Task", "qe.event": "Appointment", "qe.note": "Note", "qe.card": "Card",
+      "qe.amount": "Amount", "qe.what": "What for", "qe.date": "Date", "qe.time": "Time", "qe.task": "What to do", "qe.title": "Title", "qe.text": "Note",
+      "qe.go": "Continue in {a}", "qe.hint": "Opens {a} with this filled in. Nothing is saved until you press Save there.", "qe.need": "Fill in the field first.", "qe.kinds": "What to add",
       "w.cmd": "Command or search", "d.cmd": "Search all your apps, add a task or an event, or run a command, without AI",
       "c.ph": "Search, add or run… e.g. dentist tomorrow 10", "c.hint": "Also from anywhere: Ctrl+Alt+Shift+K",
       // Πίνακας W9: the cash of the next 30 days
@@ -202,7 +329,11 @@
       // Πίνακας W12: AI use
       "w.kpi": "Your numbers", "d.kpi": "Balance, this month's money in and out, what you are owed and the month's orders, from Budget, Billing and Shop",
       "k.bal": "Balance", "k.in": "In this month", "k.out": "Out this month", "k.owed": "Owed to you", "k.owedLate": "{m} late", "k.owedNone": "nothing late",
-      "k.orders": "Orders this month", "k.wait": "{n} waiting", "k.prev": "last month {m}", "k.open": "{k}: {v}. Open {app}",
+      "k.orders": "Orders this month", "k.wait": "{n} waiting", "k.prev": "last month {m}", "k.yoy": "last year {m} ({p})", "k.yoyNone": "nothing a year ago",
+      "pd.aria": "Period of the numbers and the money chart", "pd.m": "Month", "pd.q": "Quarter", "pd.ytd": "This year", "pd.12m": "12 months",
+      "w.cashN": "Cash · next {n} days", "op.per": "Period", "op.ly": "Last year", "op.days": "Days ahead", "op.rows": "Titles shown",
+      "op.follow": "Like the Dashboard", "op.show": "Shown", "op.hide": "Hidden", "op.auto": "By size", "e.opt": "{k} of {w}",
+      "k.in.q": "In, last 3 months", "k.out.q": "Out, last 3 months", "k.in.ytd": "In this year", "k.out.ytd": "Out this year", "k.in.12m": "In, 12 months", "k.out.12m": "Out, 12 months", "fl.ly": "a year ago", "k.open": "{k}: {v}. Open {app}",
       "k.strict": "Hidden during Sensitive work", "k.none": "Budget, Billing and Shop fill this row as you use them.",
       "w.flow": "Money in and out", "d.flow": "Your money in and out month by month, from Budget, with this month against your average",
       "fl.in": "In", "fl.out": "Out", "fl.net": "This month {a}", "fl.avg": "Average of the last {n} months: in {i}, out {o}",
@@ -210,6 +341,14 @@
       "w.owed": "Owed to you · you owe", "d.owed": "What clients owe you, by how late, and the bills and creators' shares you still have to pay, from Billing and Shop",
       "ow.total": "{a} from {n} documents", "ow.due": "Not due yet", "ow.a": "1–30 days late", "ow.b": "31–60 days late", "ow.c": "Over 60 days late",
       "ow.nothing": "Nobody owes you anything.", "ow.iowe": "You owe:", "ow.bills": "bills {a} ({n})", "ow.creators": "creators {a} ({s})",
+      "w.cats": "Categories", "d.cats": "Where the money went (or came from) by category, over the period you pick, from Budget",
+      "w.plan": "Plan and actual", "d.plan": "This year's plan from Budget against what happened, month by month",
+      "w.clients": "Clients", "d.clients": "Who brought in the most in the last 12 months, from Billing's issued documents",
+      "w.week": "Sales by week", "d.week": "Billing's issued documents over the last 8 weeks",
+      "ct.out": "Expenses · {p}", "ct.in": "Income · {p}", "ct.list": "See the entries",
+      "pl.in": "Income {y}: {a} of {p} planned (planned months so far)", "pl.out": "Expenses {y}: {a} of {p} planned (planned months so far)", "pl.tip": "{a} of {p}", "pl.actual": "Actual", "pl.plan": "Plan",
+      "cl.sub": "Last 12 months, issued documents", "wk.sub": "This week {a}", "wk.prev": "last week {a}", "wk.aria": "Sales by week, this week {a}", "wk.of": "Week of {d}",
+      "op.k": "Show", "op.kO": "Expenses", "op.kI": "Income",
       "w.titles": "Best titles", "d.titles": "Your shop's best titles this year and this month's orders, from Shop",
       "ti.month": "This month: {o} orders {g}", "ti.q": "{q} sold", "ti.aria": "Best titles of the year",
       "w.ai": "AI use · this month", "d.ai": "What the Assistant used on your own AI keys this month, and Claude's requests through orOS Gate today",
@@ -270,7 +409,7 @@
       emptyNext: "Δες παρακάτω τι έρχεται.",
       off: "Η ημερήσια σύνοψη είναι κλειστή. Άνοιξέ τη από τις Ρυθμίσεις (το γρανάζι).",
       oldNote: "Η ειδοποίηση ήταν για τις {d}. Εδώ είναι το σήμερα.",
-      noShell: "Άνοιξε το «Σήμερα» μέσα από το orOS για να δεις τη μέρα σου.",
+      noShell: "Άνοιξε τον Πίνακα μέσα από το orOS για να δεις τη μέρα σου.",
       ask: "Ρώτα τον Βοηθό γι' αυτό", done: "Έγινε (ανοίγει την εφαρμογή)", asked: "Άνοιξε στον Βοηθό. Τίποτα δεν στέλνεται πριν πατήσεις Αποστολή.",
       brief: "Ενημέρωση ημέρας από τον Βοηθό (στέλνει τη σύνοψη της ημέρας στην υπηρεσία AI σου· τις εφαρμογές «Ρώτα πρώτα» τις βλέπεις πριν)",
       "s.title": "Ρυθμίσεις Πίνακα",
@@ -320,6 +459,11 @@
       "s.tips": "Συμβουλές της ημέρας", "s.tipsN": "{n} είδη συμβουλών είναι κλειστά σε αυτή τη συσκευή.", "s.tipsN1": "Ένα είδος συμβουλής είναι κλειστό σε αυτή τη συσκευή.", "s.tipsNone": "Όλα τα είδη συμβουλών είναι ανοιχτά.",
       "s.tipsOn": "Εμφάνιση ξανά των κλειστών συμβουλών", "s.tipsDone": "Όλα τα είδη συμβουλών άνοιξαν ξανά.",
       "w.agenda": "Η μέρα σου", "d.agenda": "Οι σημερινές ώρες με τη σειρά, με τα ελεύθερα διαστήματα ανάμεσα",
+      "td.btn": "Τακτοποίηση", "td.done": "Οι κάρτες μπήκαν στη σειρά που γεμίζει κάθε γραμμή.", "td.undo": "Αναίρεση", "td.undone": "Γύρισε η προηγούμενη σειρά.",
+      "td.same": "Ήδη τακτοποιημένος: κάθε γραμμή είναι γεμάτη.", "td.solid": "Ο πίνακας δεν έχει κενά.", "td.gaps": "Ο πίνακας έχει ακόμη κενά.",
+      "td.gapsBy": "Κενά δίπλα σε: {w}.", "q.title": "Ήσυχα", "q.open": "Άνοιξε: {w} (δεν έχει κάτι τώρα)",
+      "hh.auto": "Ύψος: αυτόματο", "hh.S": "Ύψος: χαμηλό", "hh.M": "Ύψος: μεσαίο", "hh.L": "Ύψος: ψηλό", "e.height": "Ύψος του {w}: {s}",
+      "fl.all": "Όλος ο χρόνος", "fl.data": "Μόνο μήνες με κινήσεις", "ag.sugg": "Πρόταση: {a} {f}–{t}", "ag.other": "Άλλη εργασία…", "ag.suggAt": "Βάλε «{a}» στις {f}",
       "ag.plan": "Βάλ' το εδώ", "ag.planAt": "Βάλε μια εργασία στις {f}", "ag.drag": "Σύρε μια εργασία σε ένα κενό ή πάτα «Βάλ' το εδώ»:",
       "ag.from": "Από τον Πίνακα ({a})",
       "ag.free": "Ελεύθερα {f}–{t} ({d})", "ag.fit": "{n} εργασίες χωρίς ώρα χωράνε εδώ", "ag.fit1": "μια εργασία χωρίς ώρα χωράει εδώ",
@@ -384,6 +528,117 @@
       "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
       "f.eRead": "δεν μπόρεσε να διαβαστεί",
       "f.change": "Αλλαγή φακέλου",
+      "w.goals": "Στόχοι", "d.goals": "Οι στόχοι σου για έσοδα, πωλήσεις, παραγγελίες και συνήθειες, με το πόσο έχεις φτάσει και αν είσαι στον ρυθμό",
+      "gl.k.in": "Έσοδα", "gl.k.sales": "Πωλήσεις", "gl.k.orders": "Παραγγελίες", "gl.k.habit": "Μια συνήθεια", "gl.habit": "Συνήθεια",
+      "gl.p.w": "αυτή την εβδομάδα", "gl.p.m": "αυτόν τον μήνα", "gl.p.y": "φέτος", "gl.name": "{k} {p}",
+      "gl.of": "{v} από {t} ({p}%)", "gl.pace.done": "επιτεύχθηκε", "gl.pace.ok": "στον ρυθμό", "gl.pace.behind": "πίσω από τον ρυθμό",
+      "gl.nodata": "Στόχος {t}: τίποτα να μετρηθεί ακόμη", "gl.empty": "Δεν έχεις στόχους ακόμη: το Επεξεργασία προσθέτει (έσοδα, πωλήσεις, παραγγελίες ή συνήθεια).",
+      "gl.kind": "Στόχος", "gl.per": "Περίοδος", "gl.target": "Στόχος (ποσό ή αριθμός)", "gl.add": "Προσθήκη στόχου", "gl.need": "Διάλεξε στόχο και ποσό πάνω από το μηδέν.",
+      "gl.full": "Έως {n} στόχοι: αφαίρεσε πρώτα έναν.", "gl.del": "Αφαίρεση του στόχου {n}",
+      "gl.hint": "Τα έσοδα από τα Έσοδα & Έξοδα, οι πωλήσεις από τα εκδομένα παραστατικά της Τιμολόγησης, οι παραγγελίες από το Κατάστημα, οι συνήθειες από τις Συνήθειες (μέρες που έγιναν ή το άθροισμα μιας αριθμητικής). Οι στόχοι σε ακολουθούν σε όλες τις συσκευές σου.",
+      "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
+      "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
+      "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.report": "Η εβδομάδα σου", "d.report": "Αυτή η εβδομάδα από τη Δευτέρα απέναντι σε όλη την προηγούμενη: έσοδα και έξοδα, τιμολογήσεις, πωλήσεις καταστήματος, ώρες και συνήθειες. Την Κυριακή είναι η αναφορά της εβδομάδας",
+      "rp.sun": "Αναφορά Κυριακής", "rp.range": "{a} – {b}", "rp.in": "Έσοδα", "rp.out": "Έξοδα", "rp.inv": "Τιμολογήσεις", "rp.shop": "Πωλήσεις καταστήματος",
+      "rp.orders": "{n} παραγγελίες", "rp.orders1": "1 παραγγελία", "rp.hours": "Ώρες εργασίας", "rp.habits": "Συνήθειες που έγιναν", "rp.last": "προηγ. εβδομάδα {v}",
+      "rp.copy": "Αντιγραφή ως κείμενο", "rp.copied": "Η αναφορά της εβδομάδας αντιγράφηκε", "rp.none": "Τίποτα δεν μετρήθηκε ακόμη αυτή την εβδομάδα", "rp.title": "Εβδομάδα {a} – {b}",
+      "w.renew": "Ανανεώσεις και λήξεις", "d.renew": "Ό,τι λήγει ή ανανεώνεται τις επόμενες 60 μέρες: χαρτιά του αυτοκινήτου από το Γκαράζ, έγγραφα από τα Αρχεία και τους Κωδικούς, ετήσια έξοδα από τα Έσοδα & Έξοδα",
+      "rn.late": "από {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Τίποτα δεν λήγει ούτε ανανεώνεται τις επόμενες {n} μέρες",
+      "w.recent": "Πρόσφατη δουλειά", "d.recent": "Τα έργα του Studio και τα έγγραφα του Layout που άλλαξες τελευταία, για να συνεχίσεις από εκεί που σταμάτησες",
+      "rw.today": "σήμερα, {t}", "rw.yday": "χθες, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Τίποτα ακόμη: εδώ φαίνονται τα έργα σου στο Studio και τα έγγραφα στο Layout",
+      "w.pubplan": "Τίτλοι σε εξέλιξη", "d.pubplan": "Για κάθε τίτλο, το βήμα του πλάνου έκδοσης που άργησε, το επόμενο και η μέρα κυκλοφορίας, από τις Εκδόσεις",
+      "pp.late": "καθυστερεί: {s}", "pp.lateN": "{n} βήματα καθυστερούν", "pp.next": "{s}, {d}", "pp.steps": "{a} από {b} βήματα έγιναν", "pp.rel": "κυκλοφορία {d}",
+      "pp.kb": "τα βήματα είναι στην κάρτα Kanban", "pp.row": "{t}: {a}", "pp.empty": "Κανένας τίτλος σε εξέλιξη: πρόσθεσε έναν στις Εκδόσεις",
+      "w.news": "Ενημερωτικό δελτίο", "d.news": "Το επόμενο τεύχος που φεύγει και πόσους νέους συνδρομητές έχει κάθε λίστα: μόνο αριθμοί, ποτέ ποιοι",
+      "nw.next": "Επόμενη αποστολή", "nw.subj": "«{s}»", "nw.at": "{d}, {t}", "nw.none": "Τίποτα προγραμματισμένο", "nw.drafts": "{n} πρόχειρα", "nw.drafts1": "1 πρόχειρο",
+      "nw.sending": "Αποστολή: {a} από {b}", "nw.paused": "Σε παύση: στάλθηκαν {a} από {b}", "nw.on": "{n} συνδρομητές", "nw.on1": "1 συνδρομητής",
+      "nw.d7": "+{n} αυτή την εβδομάδα", "nw.d30": "+{n} σε 30 μέρες", "nw.row": "{l}: {a}, {b}", "nw.empty": "Καμία λίστα ακόμη: φτιάξε μία στο Ενημερωτικό δελτίο",
+      "w.mailcli": "Αλληλογραφία από πελάτες", "d.mailcli": "Ανά λογαριασμό, πόσα μηνύματα από τους πελάτες σου είναι αδιάβαστα και πόσα περιμένουν απάντηση 2+ μέρες: μόνο αριθμοί, ποτέ ποιος ή τι",
+      "mc.unread": "{n} αδιάβαστα", "mc.unread1": "1 αδιάβαστο", "mc.wait": "{n} περιμένουν 2+ μέρες", "mc.wait1": "1 περιμένει 2+ μέρες", "mc.row": "{a}: {u}, {w}", "mc.empty": "Τίποτα από τους πελάτες σου δεν σε περιμένει",
+      "mc.hint": "Πελάτες είναι τα email στο CRM και στην Τιμολόγηση. Μετριούνται από ό,τι έφερε τελευταία η Αλληλογραφία σε αυτή τη συσκευή.",
+      "w.consign": "Παρακαταθήκες βιβλιοπωλείων", "d.consign": "Τα καταστήματα που έχουν τα βιβλία σου σε παρακαταθήκη: αντίτυπα εκεί, τι πρέπει να φέρουν και η επόμενη εκκαθάριση",
+      "cn.due": "εκκαθάριση έως {d}", "cn.late": "η εκκαθάριση εκκρεμεί από {d}", "cn.none": "χωρίς ορισμένη εκκαθάριση", "cn.held": "{n} αντίτυπα εκεί", "cn.held1": "1 αντίτυπο εκεί",
+      "cn.value": "≈ {a} για είσπραξη", "cn.last": "τελευταία εκκαθάριση {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "Κανένα βιβλίο σε παρακαταθήκη",
+      "w.returns": "Ακυρώσεις και επιστροφές", "d.returns": "Οι ακυρωμένες παραγγελίες και οι επιστροφές χρημάτων του καταστήματός σου τον μήνα και τη χρονιά, απέναντι στις ολοκληρωμένες",
+      "rt.mo": "Αυτόν τον μήνα", "rt.yr": "Φέτος", "rt.line": "{c} ακυρωμένες · {r} με επιστροφή", "rt.amt": "{a} επιστράφηκαν", "rt.rate": "{p} των παραγγελιών",
+      "rt.none": "Καμία ακύρωση ή επιστροφή αυτόν τον μήνα", "rt.see": "Δες τες", "rt.seeFor": "Δες τις ακυρωμένες παραγγελίες και τις επιστροφές του {s}",
+      "w.gatechg": "Αλλαγές του Claude σήμερα", "d.gatechg": "Ό,τι άλλαξε σήμερα ο Claude μέσω του orOS Gate, σε κάθε συσκευή, με Αναίρεση",
+      "gc.none": "Ο Claude δεν άλλαξε τίποτα σήμερα", "gc.items": "{n} στοιχεία", "gc.item1": "1 στοιχείο", "gc.undo": "Αναίρεση", "gc.undoFor": "Αναίρεση: {w}", "gc.done": "Αναιρέθηκε",
+      "gc.more": "{n} ακόμη στις Ρυθμίσεις › orOS Gate", "gc.hint": "Η Αναίρεση ανοίγει τις Ρυθμίσεις › orOS Gate και αναιρεί εκεί αυτή την αλλαγή.", "gc.n": "{n} αλλαγές", "gc.n1": "1 αλλαγή",
+      "w.sync": "Συγχρονισμός", "d.sync": "Αν αυτή η συσκευή είναι συγχρονισμένη με το cloud σου: τελευταίος συγχρονισμός, αρχεία που περιμένουν για το orOS Drive, εφαρμογές που περιμένουν ή κρατήθηκαν, τελευταίο αντίγραφο",
+      "sy.off": "Ο συγχρονισμός είναι κλειστός σε αυτή τη συσκευή", "sy.offline": "Χωρίς σύνδεση: οι αλλαγές περιμένουν εδώ", "sy.err": "Ο τελευταίος συγχρονισμός απέτυχε", "sy.busy": "Συγχρονίζει…", "sy.ok": "Ενημερωμένος",
+      "sy.last": "Τελευταίος συγχρονισμός {w}", "sy.files": "{n} αρχεία περιμένουν να ανέβουν στο orOS Drive", "sy.files1": "1 αρχείο περιμένει να ανέβει στο orOS Drive", "sy.fileErr": "orOS Drive: ένα ανέβασμα απέτυχε· ξαναδοκιμάζει",
+      "sy.wait": "{n} εφαρμογές περιμένουν συγχώνευση", "sy.wait1": "1 εφαρμογή περιμένει συγχώνευση", "sy.held": "{n} εφαρμογές κρατήθηκαν από το cloud: έλεγξέ τες", "sy.held1": "1 εφαρμογή κρατήθηκε από το cloud: έλεγξέ την",
+      "sy.bk": "Τελευταίο αντίγραφο στο cloud {w}", "sy.bkNone": "Δεν υπάρχει ακόμη αντίγραφο στο cloud από αυτή τη συσκευή", "sy.open": "Ρυθμίσεις συγχρονισμού",
+      "w.tax": "Φορολογικές ημερομηνίες", "d.tax": "Η επόμενη δήλωση ΦΠΑ και η εισφορά ΕΦΚΑ, με εκτίμηση από την Τιμολόγηση και τα Έσοδα & Έξοδα (Ελλάδα)",
+      "op.vp": "Δήλωση ΦΠΑ", "op.ef": "ΕΦΚΑ", "tx.q": "Κάθε τρίμηνο", "tx.m": "Κάθε μήνα", "tx.off": "Χωρίς ΦΠΑ",
+      "tx.pq": "{q}ο τρίμηνο {y}", "tx.vat": "ΦΠΑ {p}", "tx.efka": "ΕΦΚΑ {p}", "tx.by": "έως {d}", "tx.in": "σε {n} μέρες", "tx.in1": "αύριο", "tx.in0": "σήμερα",
+      "tx.pay": "≈ {a} για πληρωμή", "tx.back": "≈ {a} πιστωτικό υπόλοιπο", "tx.sofar": "μέχρι σήμερα", "tx.calc": "{o} στα παραστατικά σου − {i} στα τιμολόγια αγορών",
+      "tx.efA": "≈ {a}", "tx.efNone": "Βάλε τον ΕΦΚΑ ως επαναλαμβανόμενο έξοδο στα Έσοδα & Έξοδα για να φαίνεται το ποσό",
+      "tx.note": "Εκτίμηση: μετρά Σαββατοκύριακα και αργίες· μια παράταση ή τα ποσά του λογιστή σου έχουν προτεραιότητα.",
+      "tx.row": "{w}, {d}, {l}: {a}", "tx.none": "Άνοιξε την Τιμολόγηση για να φαίνονται οι ημερομηνίες ΦΠΑ",
+      "w.daily": "Πωλήσεις καταστήματος ανά μέρα", "d.daily": "Οι παραγγελίες και οι πωλήσεις του καταστήματός σου για κάθε μέρα των τελευταίων εβδομάδων, από το Store Pulse",
+      "dy.last7": "Τελευταίες 7 μέρες: {a} · {o} παραγγελίες", "dy.prev7": "οι 7 πριν: {a}", "dy.day": "{d}: {a}, {o} παραγγελίες", "dy.aria": "Πωλήσεις ανά μέρα, τελευταίες {n} μέρες",
+      "dy.need": "{s}: οι ημερήσιες πωλήσεις θέλουν Store Pulse 1.10 και orOS Connect 1.9 στο site", "dy.best": "Καλύτερη μέρα: {d}, {a}",
+      "w.runout": "Τελειώνει σύντομα", "d.runout": "Προϊόντα στο Απόθεμα που τελειώνουν μέσα σε 90 μέρες με τον ρυθμό των τελευταίων 30, με κάρτα ανατύπωσης ή παραγγελίας στο Kanban",
+      "ro.left": "μένουν {q}", "ro.days": "περίπου {n} μέρες", "ro.d0": "εξαντλήθηκε", "ro.d1": "περίπου 1 μέρα", "ro.card": "Κάρτα Kanban", "ro.cardFor": "Φτιάξε κάρτα Kanban για ανατύπωση ή παραγγελία: {n}",
+      "ro.title": "Ανατύπωση / παραγγελία: {n}", "ro.notes": "Μένουν {q} στο Απόθεμα, περίπου {d} μέρες με τον ρυθμό των τελευταίων 30 ημερών (από τον Πίνακα).",
+      "ro.row": "{n}: μένουν {q}, {d}", "ro.none": "Τίποτα δεν τελειώνει μέσα σε 90 μέρες", "ro.hint": "Η Κάρτα Kanban ανοίγει νέα κάρτα στο Kanban με τον τίτλο συμπληρωμένο· προστίθεται μόνο όταν πατήσεις Enter εκεί.",
+      "w.pre": "Προπαραγγελίες", "d.pre": "Πόσα αντίτυπα έχει προπαραγγείλει κάθε τίτλος, δίπλα στο τιράζ του από τις Εκδόσεις",
+      "pr.copies": "{n} αντίτυπα σε προπαραγγελία", "pr.orders": "{n} παραγγελίες", "pr.run": "από τιράζ {n}", "pr.noRun": "χωρίς τιράζ",
+      "pr.rel": "κυκλοφορεί {d}", "pr.tba": "ημερομηνία προς ανακοίνωση", "pr.end": "οι προπαραγγελίες λήγουν {d}", "pr.row": "{t}: {c}, {r}",
+      "pr.over": "Οι προπαραγγελίες ξεπερνούν το τιράζ", "pr.setRun": "Όρισε το τιράζ στις Εκδόσεις, στον τίτλο",
+      "w.bill": "Για τιμολόγηση", "d.bill": "Χρόνος και επιπλέον χρεώσεις από τις Ώρες εργασίας που δεν τιμολογήθηκαν ακόμη, ανά πελάτη, με το Τιμολόγησε τώρα",
+      "bi.total": "{a} για τιμολόγηση", "bi.none": "Δεν μένει τίποτα για τιμολόγηση", "bi.noCli": "Χωρίς πελάτη", "bi.inv": "Τιμολόγησε τώρα",
+      "bi.invTo": "Τιμολόγηση τώρα: {c}", "bi.since": "από {d}", "bi.row": "{c}: {t}, {a}, από {d}", "bi.more": "{n} ακόμη στις Ώρες εργασίας",
+      "bi.hint": "Το Τιμολόγησε τώρα ανοίγει νέο τιμολόγιο στην Τιμολόγηση με αυτές τις ώρες συμπληρωμένες· τίποτα δεν αποθηκεύεται πριν το αποθηκεύσεις εκεί.",
+      "w.rs": "Μερίδια δημιουργών", "d.rs": "Τι χρωστά ακόμη κάθε κατάστημα στους δημιουργούς του (Revenue Splitter), με το Πληρώθηκε για καταχώριση της πληρωμής στα Έσοδα & Έξοδα",
+      "rs.owed": "{a} για πληρωμή", "rs.none": "Δεν χρωστάς τίποτα σε δημιουργούς", "rs.paid": "Πληρώθηκε", "rs.paidTo": "Καταχώριση της πληρωμής προς {n} στα Έσοδα & Έξοδα",
+      "rs.row": "{n}: {a} για πληρωμή, {p} πληρωμένα", "rs.payd": "{p} πληρωμένα", "rs.note": "Revenue Splitter · {n}", "rs.more": "{n} ακόμη στο Κατάστημα",
+      "rs.hint": "Το Πληρώθηκε ανοίγει νέο έξοδο στα Έσοδα & Έξοδα με το ποσό συμπληρωμένο· τίποτα δεν αποθηκεύεται πριν το αποθηκεύσεις εκεί.",
+      "w.sites": "Οι ιστότοποί σου", "d.sites": "Ενημερώσεις, αντίγραφο ασφαλείας, SSL, σφάλματα και Υγεία ιστότοπου για κάθε site, όπως τα στέλνει το orOS Connect του",
+      "si.upd": "Ενημερώσεις", "si.bak": "Αντίγραφο", "si.ssl": "SSL", "si.err": "Σφάλματα", "si.hlt": "Υγεία ιστότοπου", "si.ok": "Καμία ειδοποίηση",
+      "si.none": "Κανένα site δεν στέλνει ακόμη σύνοψη. Σύνδεσε ένα site με το orOS Connect στο Κατάστημα.", "si.need": "Το αντίγραφο και το SSL θέλουν orOS Connect 1.8 ή νεότερο στο site",
+      "si.row": "{c}: {s}", "si.open": "Ανοίγει τη σελίδα διαχείρισης του site σε νέα καρτέλα",
+      "w.ship": "Παραγγελίες για αποστολή", "d.ship": "Οι παραγγελίες του καταστήματός σου που περιμένουν αποστολή, ζωντανά: αριθμός, ημερομηνία, τεμάχια και σύνολο, χωρίς ονόματα",
+      "sh.shop": "Κατάστημα", "sh.again": "Νέα ανάγνωση", "sh.wait": "Διαβάζω το κατάστημά σου…", "sh.strict": "Κρυφό όσο είναι ενεργή η Ευαίσθητη εργασία",
+      "sh.none": "Τίποτα δεν περιμένει αποστολή", "sh.keys": "{s}: δεν υπάρχουν κλειδιά σε αυτή τη συσκευή. Πέρασέ τα στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.", "sh.err": "{s}: δεν διαβάστηκε τώρα",
+      "sh.n": "{n} για αποστολή", "sh.items": "{n} τεμ.", "sh.row": "Παραγγελία {no}, {d}, {n} τεμάχια, {a}", "sh.more": "και άλλες: άνοιξε το Απόθεμα",
+      "sh.hint": "Η Καταγραφή πώλησης (μείωση αποθέματος) και το Ολοκληρώθηκε είναι στο παράθυρο καταστήματος του Αποθέματος, σε κάθε παραγγελία.",
+      "w.usage": "Χρήση του orOS", "d.usage": "Ποιες εφαρμογές χρησιμοποιείς και πόσο, σήμερα ή τις τελευταίες 7 μέρες, από τον Χρόνο οθόνης αυτής της συσκευής",
+      "us.set": "Χρόνος οθόνης", "us.off": "Ο Χρόνος οθόνης είναι κλειστός σε αυτή τη συσκευή. Άνοιξέ τον στις Ρυθμίσεις › Χρόνος οθόνης για να βλέπεις εδώ τη χρήση σου.",
+      "us.range": "Διάστημα", "us.today": "Σήμερα", "us.week": "7 μέρες", "us.lt1": "κάτω από 1 λεπ.", "us.desk": "Επιφάνεια εργασίας", "us.sens": "Ευαίσθητη εργασία",
+      "us.strict": "Τα ονόματα των εφαρμογών κρύβονται όσο είναι ενεργή η Ευαίσθητη εργασία", "us.app": "{a}: {d}", "us.none": "Δεν μετρήθηκε τίποτα ακόμη",
+      "us.local": "Μόνο σε αυτή τη συσκευή, από τον Χρόνο οθόνης",
+      "w.cust": "Δική σου κάρτα", "d.cust": "Ένας αριθμός ή η λίστα μιας εφαρμογής, όπως τα διαλέγεις",
+      "cu.what": "Δείχνει", "cu.num": "Έναν αριθμό", "cu.list": "Μια λίστα", "cu.app": "Εφαρμογή", "cu.days": "Μέρες", "cu.pick": "Διάλεξε…",
+      "cu.d0": "Εκπρόθεσμα και σήμερα", "cu.d7": "Επόμενες 7 μέρες", "cu.d14": "Επόμενες 14 μέρες", "cu.listOf": "{a}: {d}",
+      "cu.g.money": "Χρήματα", "cu.g.per": "Περίοδοι και συνήθειες", "cu.g.count": "Πόσα, ανά εφαρμογή",
+      "cu.late": "{a}: εκπρόθεσμα", "cu.today": "{a}: σήμερα", "cu.week": "{a}: επόμενες 7 μέρες",
+      "cu.unset": "Από την Προσαρμογή διαλέγεις τι δείχνει η κάρτα: έναν αριθμό ή τη λίστα μιας εφαρμογής.", "cu.gone": "Αυτός ο αριθμός δεν υπάρχει τώρα (η εφαρμογή του είναι κλειστή ή δεν έχει δεδομένα).",
+      "cu.none": "Τίποτα εδώ", "cu.moreN": "Άλλα {n} στην εφαρμογή",
+      "w.glance": "Η εβδομάδα με μια ματιά", "d.glance": "Σήμερα και οι επόμενες έξι μέρες δίπλα δίπλα· σύρε μια εργασία ή ένα γεγονός σε άλλη μέρα",
+      "wg.today": "Σήμερα", "wg.tomorrow": "Αύριο", "wg.late": "εκπρόθεσμο", "wg.none": "Τίποτα", "wg.more": "+{n}", "wg.moreN": "Άλλα {n} την {d}",
+      "wg.hint": "Σύρε μια εργασία των Εργασιών ή ένα δικό σου γεγονός σε άλλη μέρα (στο κινητό: κράτα πατημένο και σύρε· με το πληκτρολόγιο: Alt+← ή Alt+→). Οι Εργασίες τη μεταφέρουν με Αναίρεση· το Ημερολόγιο ανοίγει το γεγονός με τη νέα μέρα και το αποθηκεύει με την Αποθήκευση.",
+      "wg.moveKey": "Alt+← ή Alt+→ το μετακινεί μια μέρα", "wg.moved": "{t} → {d}", "wg.wait": "Διαβάζω την εβδομάδα…",
+      "w.focus": "Συγκέντρωση", "d.focus": "Ξεκίνα ή σταμάτα το χρονόμετρο των Ωρών εργασίας σε μια από τις σημερινές εργασίες, ή ένα pomodoro στην Ώρα, και δες τον χρόνο της ημέρας",
+      "fc.none": "Άνοιξε τις Ώρες εργασίας στη σύνοψη για να δουλέψει αυτή η κάρτα.", "fc.noname": "Χρονόμετρο χωρίς περιγραφή", "fc.since": "Μετράει από τις {t}",
+      "fc.stop": "Στάση", "fc.pomo": "Pomodoro", "fc.start": "Έναρξη χρονομέτρου", "fc.task": "Εργασία για να δουλέψεις", "fc.pick": "Διάλεξε μια σημερινή εργασία",
+      "fc.what": "Σε τι δουλεύεις;", "fc.day": "Σήμερα: {d}", "fc.dayGoal": "Σήμερα: {d} από {g}",
+      "w.btns": "Οι ενέργειές μου", "d.btns": "Δικά σου κουμπιά για ό,τι κάνεις συχνά: το καθένα τρέχει λίγες λέξεις σαν να τις έγραψες στη γραμμή εντολών",
+      "bt.manage": "Επεξεργασία", "bt.done": "Τέλος", "bt.empty": "Βάλε εδώ ό,τι κάνεις συχνά. Πάτα μια πρόταση για να την προσθέσεις ή φτιάξε δική σου από την Επεξεργασία.",
+      "bt.label": "Όνομα κουμπιού", "bt.q": "Λέξεις που τρέχει", "bt.qph": "π.χ. ξόδεψα 3€ καφές", "bt.add": "Προσθήκη", "bt.del": "Αφαίρεση: {l}", "bt.up": "Μετακίνηση πάνω: {l}",
+      "bt.hint": "Ό,τι καταλαβαίνει η γραμμή εντολών: «ένα ποτήρι νερό», «χρονόμετρο 25 λεπτά», «άνοιξε τιμολόγηση», «ξόδεψα » (ανοίγει τη γραμμή για να το συμπληρώσεις).",
+      "bt.full": "Έως {n} κουμπιά.", "bt.need": "Συμπλήρωσε και τα δύο πεδία.",
+      "bt.s1l": "Νερό", "bt.s1q": "ένα ποτήρι νερό", "bt.s2l": "Χρονόμετρο 25′", "bt.s2q": "χρονόμετρο 25 λεπτά", "bt.s3l": "Νέο έξοδο", "bt.s3q": "ξόδεψα ", "bt.s4l": "Τιμολόγηση", "bt.s4q": "άνοιξε τιμολόγηση",
+      "dd.pick": "Πάτα έναν μήνα για να δεις από τι αποτελείται", "dd.close": "Κλείσιμο", "dd.in": "Έσοδα", "dd.out": "Έξοδα", "dd.none": "Χωρίς κατηγορία",
+      "dd.seeO": "Δες τα έξοδα", "dd.seeI": "Δες τα έσοδα", "dd.month": "{m}: έσοδα {i} · έξοδα {o} · {n}", "dd.net": "καθαρό {a}", "dd.part": "{g}: {n} παραστατικά",
+      "dd.late": "{d} μέρες καθυστέρηση", "dd.notyet": "δεν έχει λήξει", "dd.open": "Άνοιγμα: {x}", "dd.title": "Δες το «{x}» στο Κατάστημα",
+      "w.quick": "Γρήγορη καταχώριση", "d.quick": "Πρόσθεσε έξοδο, έσοδο, εργασία, ραντεβού, σημείωση ή κάρτα Kanban με λίγα πεδία: η εφαρμογή ανοίγει με αυτά συμπληρωμένα και αποθηκεύεις εκεί",
+      "qe.expense": "Έξοδο", "qe.income": "Έσοδο", "qe.todo": "Εργασία", "qe.event": "Ραντεβού", "qe.note": "Σημείωση", "qe.card": "Κάρτα",
+      "qe.amount": "Ποσό", "qe.what": "Για τι", "qe.date": "Ημερομηνία", "qe.time": "Ώρα", "qe.task": "Τι να γίνει", "qe.title": "Τίτλος", "qe.text": "Σημείωση",
+      "qe.go": "Συνέχεια: {a}", "qe.hint": "Ανοίγει η εφαρμογή «{a}» με αυτά συμπληρωμένα. Τίποτα δεν αποθηκεύεται πριν πατήσεις Αποθήκευση εκεί.", "qe.need": "Συμπλήρωσε πρώτα το πεδίο.", "qe.kinds": "Τι προσθέτεις",
       "w.cmd": "Εντολή ή αναζήτηση", "d.cmd": "Αναζήτηση σε όλες τις εφαρμογές σου, προσθήκη εργασίας ή γεγονότος, ή μια εντολή, χωρίς AI",
       "c.ph": "Ψάξε, πρόσθεσε ή τρέξε… π.χ. οδοντίατρος αύριο 10", "c.hint": "Και από οπουδήποτε: Ctrl+Alt+Shift+K",
       "w.cash": "Ταμείο · επόμενες 30 μέρες", "d.cash": "Το υπόλοιπό σου σήμερα και σε 30 μέρες, από τις επαναλαμβανόμενες κινήσεις και τα δάνεια στα Έσοδα & Έξοδα και τα τιμολόγια",
@@ -394,7 +649,11 @@
       "cs.wait": "Υπολογίζεται…", "cs.hint": "Μόνο πρόβλεψη: τίποτα δεν καταχωρείται. Πάτα για τα Έσοδα & Έξοδα.", "cs.chart": "Υπόλοιπο μέρα με τη μέρα", "cs.open": "Άνοιγμα",
       "w.kpi": "Τα νούμερά σου", "d.kpi": "Υπόλοιπο, έσοδα και έξοδα του μήνα, τι σου χρωστάνε και οι παραγγελίες του μήνα, από τα Έσοδα & Έξοδα, την Τιμολόγηση και το Κατάστημα",
       "k.bal": "Υπόλοιπο", "k.in": "Έσοδα μήνα", "k.out": "Έξοδα μήνα", "k.owed": "Σου χρωστάνε", "k.owedLate": "{m} καθυστερούν", "k.owedNone": "τίποτα σε καθυστέρηση",
-      "k.orders": "Παραγγελίες μήνα", "k.wait": "{n} σε αναμονή", "k.prev": "προηγ. μήνας {m}", "k.open": "{k}: {v}. Άνοιγμα: {app}",
+      "k.orders": "Παραγγελίες μήνα", "k.wait": "{n} σε αναμονή", "k.prev": "προηγ. μήνας {m}", "k.yoy": "πέρσι {m} ({p})", "k.yoyNone": "τίποτα πέρσι",
+      "pd.aria": "Περίοδος των αριθμών και του γραφήματος", "pd.m": "Μήνας", "pd.q": "Τρίμηνο", "pd.ytd": "Φέτος", "pd.12m": "12 μήνες",
+      "w.cashN": "Ταμείο · επόμενες {n} μέρες", "op.per": "Περίοδος", "op.ly": "Πέρσι", "op.days": "Μέρες μπροστά", "op.rows": "Τίτλοι που φαίνονται",
+      "op.follow": "Όπως ο Πίνακας", "op.show": "Φαίνεται", "op.hide": "Κρυφό", "op.auto": "Ανάλογα με το μέγεθος", "e.opt": "{k}: {w}",
+      "k.in.q": "Έσοδα τριμήνου", "k.out.q": "Έξοδα τριμήνου", "k.in.ytd": "Έσοδα φέτος", "k.out.ytd": "Έξοδα φέτος", "k.in.12m": "Έσοδα 12 μηνών", "k.out.12m": "Έξοδα 12 μηνών", "fl.ly": "πέρσι", "k.open": "{k}: {v}. Άνοιγμα: {app}",
       "k.strict": "Κρυφά όσο είναι ενεργή η Ευαίσθητη εργασία", "k.none": "Τα Έσοδα & Έξοδα, η Τιμολόγηση και το Κατάστημα γεμίζουν αυτή τη σειρά καθώς τα χρησιμοποιείς.",
       "w.flow": "Έσοδα και έξοδα", "d.flow": "Τα έσοδα και τα έξοδά σου μήνα με τον μήνα, από τα Έσοδα & Έξοδα, με τον τρέχοντα μήνα δίπλα στον μέσο όρο",
       "fl.in": "Έσοδα", "fl.out": "Έξοδα", "fl.net": "Αυτόν τον μήνα {a}", "fl.avg": "Μέσος όρος των τελευταίων {n} μηνών: έσοδα {i}, έξοδα {o}",
@@ -402,6 +661,14 @@
       "w.owed": "Σου χρωστάνε · χρωστάς", "d.owed": "Τι σου χρωστάνε οι πελάτες, ανάλογα με την καθυστέρηση, και οι λογαριασμοί και τα μερίδια δημιουργών που έχεις να πληρώσεις, από την Τιμολόγηση και το Κατάστημα",
       "ow.total": "{a} από {n} παραστατικά", "ow.due": "Δεν έληξαν", "ow.a": "1–30 μέρες καθυστέρηση", "ow.b": "31–60 μέρες καθυστέρηση", "ow.c": "Πάνω από 60 μέρες",
       "ow.nothing": "Κανείς δεν σου χρωστάει.", "ow.iowe": "Χρωστάς:", "ow.bills": "λογαριασμοί {a} ({n})", "ow.creators": "δημιουργοί {a} ({s})",
+      "w.cats": "Κατηγορίες", "d.cats": "Πού πήγαν (ή από πού ήρθαν) τα χρήματα ανά κατηγορία, στην περίοδο που διαλέγεις, από τα Έσοδα & Έξοδα",
+      "w.plan": "Πλάνο και πραγματικά", "d.plan": "Το φετινό πλάνο από τα Έσοδα & Έξοδα απέναντι σε ό,τι έγινε, μήνα με μήνα",
+      "w.clients": "Πελάτες", "d.clients": "Ποιοι έφεραν τα περισσότερα τους τελευταίους 12 μήνες, από τα εκδομένα παραστατικά της Τιμολόγησης",
+      "w.week": "Πωλήσεις ανά εβδομάδα", "d.week": "Τα εκδομένα παραστατικά της Τιμολόγησης τις τελευταίες 8 εβδομάδες",
+      "ct.out": "Έξοδα · {p}", "ct.in": "Έσοδα · {p}", "ct.list": "Δες τις κινήσεις",
+      "pl.in": "Έσοδα {y}: {a} από {p} του πλάνου (στους μήνες με πλάνο ως τώρα)", "pl.out": "Έξοδα {y}: {a} από {p} του πλάνου (στους μήνες με πλάνο ως τώρα)", "pl.tip": "{a} από {p}", "pl.actual": "Πραγματικά", "pl.plan": "Πλάνο",
+      "cl.sub": "Τελευταίοι 12 μήνες, εκδομένα παραστατικά", "wk.sub": "Αυτή την εβδομάδα {a}", "wk.prev": "την προηγούμενη {a}", "wk.aria": "Πωλήσεις ανά εβδομάδα, αυτή την εβδομάδα {a}", "wk.of": "Εβδομάδα από {d}",
+      "op.k": "Δείχνει", "op.kO": "Έξοδα", "op.kI": "Έσοδα",
       "w.titles": "Κορυφαίοι τίτλοι", "d.titles": "Οι τίτλοι του καταστήματός σου με τις περισσότερες πωλήσεις φέτος και οι παραγγελίες του μήνα, από το Κατάστημα",
       "ti.month": "Αυτόν τον μήνα: {o} παραγγελίες {g}", "ti.q": "{q} πωλήσεις", "ti.aria": "Κορυφαίοι τίτλοι της χρονιάς",
       "w.ai": "Χρήση AI · αυτόν τον μήνα", "d.ai": "Τι χρησιμοποίησε ο Βοηθός με τα δικά σου κλειδιά AI αυτόν τον μήνα, και τα αιτήματα του Claude μέσω του orOS Gate σήμερα",
@@ -458,6 +725,7 @@
     return n;
   }
   var SVG = {
+    tidy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11M3 12h18M3 18h11"/><path d="M18 3l3 3-3 3"/><path d="M18 15l3 3-3 3"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
@@ -615,6 +883,298 @@
       }
     } catch (e) {}
   })();
+  // Πίνακας P1: quick entry joins a saved layout once, under the number row.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-quick")) return;
+      localStorage.setItem("oros-today-quick", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["quick"], ["kpi", "attn", "cmd", "top"]);
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας P2: the own buttons join a saved layout once, after quick entry.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-btns")) return;
+      localStorage.setItem("oros-today-btns", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["btns"], ["quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 3: Focus joins a saved layout once, after the own buttons.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-focus")) return;
+      localStorage.setItem("oros-today-focus", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 32: Your week joins a saved layout once, after
+  // Ask (else Goals or the number row).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-report")) return;
+      localStorage.setItem("oros-today-report", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["report"], ["ask", "goals", "kpi"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 30: Renewals and expiries joins a saved layout
+  // once, after Recent work.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-renew")) return;
+      localStorage.setItem("oros-today-renew", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["renew"], ["recent", "mailcli", "soon"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 29: Recent work joins a saved layout once, after
+  // Titles in the works.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-recent")) return;
+      localStorage.setItem("oros-today-recent", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["recent"], ["pubplan", "news", "soon"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 25: Titles in the works joins a saved layout once,
+  // after Newsletter.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-pubplan")) return;
+      localStorage.setItem("oros-today-pubplan", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["pubplan"], ["news", "pre", "titles"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 24: Newsletter joins a saved layout once, after
+  // Mail from clients.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-news")) return;
+      localStorage.setItem("oros-today-news", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["news"], ["mailcli", "tax", "soon"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 23: Mail from clients joins a saved layout once,
+  // after Tax days.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-mailcli")) return;
+      localStorage.setItem("oros-today-mailcli", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["mailcli"], ["tax", "mail", "inbox"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 22: Bookstore consignments joins a saved layout
+  // once, after Runs out soon.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-consign")) return;
+      localStorage.setItem("oros-today-consign", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["consign"], ["runout", "pre", "titles"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 17: Cancellations and refunds joins a saved layout
+  // once, after Shop sales per day.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-returns")) return;
+      localStorage.setItem("oros-today-returns", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["returns"], ["daily", "week", "titles"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 28: Claude's changes today joins a saved layout
+  // once, after orOS use.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-gatechg")) return;
+      localStorage.setItem("oros-today-gatechg", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["gatechg"], ["usage", "ai", "cash"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 27: Sync joins a saved layout once, at the end.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-sync")) return;
+      localStorage.setItem("oros-today-sync", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["sync"], ["usage", "ai", "cash"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 31: Tax days joins a saved layout once, after
+  // Unbilled time.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-tax")) return;
+      localStorage.setItem("oros-today-tax", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["tax"], ["bill", "owed", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας BR-TODAY-75: Shop sales per day joins a saved layout once,
+  // after Revenue by week.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-daily")) return;
+      localStorage.setItem("oros-today-daily", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["daily"], ["week", "titles", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 16: Runs out soon joins a saved layout once, after
+  // Pre-orders.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-runout")) return;
+      localStorage.setItem("oros-today-runout", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["runout"], ["pre", "titles", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 15: Pre-orders join a saved layout once, after the
+  // shop's titles.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-pre")) return;
+      localStorage.setItem("oros-today-pre", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["pre"], ["titles", "owed", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 26: To invoice joins a saved layout once, after
+  // Creators' shares (or Owed).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-bill")) return;
+      localStorage.setItem("oros-today-bill", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["bill"], ["rs", "owed", "flow", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 21: creators' shares join a saved layout once,
+  // after Owed.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-rs")) return;
+      localStorage.setItem("oros-today-rs", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["rs"], ["owed", "flow", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 20: your sites join a saved layout once, after the
+  // orders to send.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-sites")) return;
+      localStorage.setItem("oros-today-sites", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["sites"], ["ship", "soon", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 14: the orders to send join a saved layout once,
+  // after Coming up.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-ship")) return;
+      localStorage.setItem("oros-today-ship", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["ship"], ["soon", "today", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 10: orOS use joins a saved layout once, after AI use.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-usage")) return;
+      localStorage.setItem("oros-today-usage", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["usage"], ["ai", "cash", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 9: the week at a glance joins a saved layout once,
+  // after Your day.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-glance")) return;
+      localStorage.setItem("oros-today-glance", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["glance"], ["agenda", "goals", "focus", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 7: Goals joins a saved layout once, after Focus.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-goals")) return;
+      localStorage.setItem("oros-today-goals", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["goals"], ["focus", "btns", "quick", "kpi", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 6: the four new charts join a saved layout once.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-charts2")) return;
+      localStorage.setItem("oros-today-charts2", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["cats", "plan", "clients", "week"], ["flow", "owed", "titles", "kpi", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας W27: the charts join a saved layout once on this device.
   (function () {
     try {
@@ -627,6 +1187,7 @@
     } catch (e) {}
   })();
   function setLayout(next) {
+    beforeTidy = null;                               // P3: Undo only right after «Τακτοποίηση»
     layout = L.norm(next);
     try {
       if (L.isDefault(layout)) localStorage.removeItem(LAYOUT_KEY);
@@ -637,9 +1198,18 @@
 
   // Tabs (Πίνακας W22, BR-TODAY-37): which lens is open, this device only.
   var TAB_KEY = "oros-today-tab";
-  var tab = (function () { try { return L.normTab(localStorage.getItem(TAB_KEY)); } catch (e) { return "all"; } })();
+  // Πίνακας proposal 13 (BR-TODAY-68): your own tabs, this device only.
+  var OWN_KEY = "oros-today-tabs";
+  var own = (function () { try { return L.normOwn(JSON.parse(localStorage.getItem(OWN_KEY) || "null")); } catch (e) { return L.normOwn(null); } })();
+  function setOwn(o) {
+    own = L.normOwn(o);
+    try { if (own.tabs.length) localStorage.setItem(OWN_KEY, JSON.stringify(own)); else localStorage.removeItem(OWN_KEY); } catch (e) {}
+    if (L.isOwnTab(tab) && !L.ownTab(own, tab)) setTab("all");
+  }
+  function tabOf(id) { return L.isOwnTab(id) && L.ownTab(own, id) ? id : L.normTab(id); }
+  var tab = (function () { try { return tabOf(localStorage.getItem(TAB_KEY)); } catch (e) { return "all"; } })();
   function setTab(id) {
-    tab = L.normTab(id);
+    tab = tabOf(id);
     try { if (tab === "all") localStorage.removeItem(TAB_KEY); else localStorage.setItem(TAB_KEY, tab); } catch (e) {}
   }
   // Simple view (Πίνακας W23, BR-TODAY-38): on for a device that opens
@@ -674,6 +1244,10 @@
   }
   function isSimple() { return simple && !editing && sets.mode !== "focus"; }
   function lens() { return editing || sets.mode === "focus" ? "all" : tab; }
+  // A card in the open tab: an own tab lists its cards; the others as before.
+  function inLens(id) { var l = lens(); return L.isOwnTab(l) ? L.ownHas(own, l, id) : L.inTab(id, l); }
+  // The lens for the rows inside lists: an own tab filters none.
+  function rowLens() { var l = lens(); return L.isOwnTab(l) ? "all" : l; }
   function areaOf(app) {
     var S = window.OrosSignal, m = S && S.APP_AREA;
     return m && typeof app === "string" && Object.prototype.hasOwnProperty.call(m, app) ? m[app] : "";
@@ -688,14 +1262,16 @@
     var bar = el("div", "tabs");
     bar.setAttribute("role", "tablist");
     bar.setAttribute("aria-label", t("tab.bar"));
-    L.TAB_IDS.forEach(function (id, i) {
-      var on = id === tab;
+    var ids = L.TAB_IDS.concat(own.tabs.map(function (x) { return x.id; }));
+    ids.forEach(function (id, i) {
+      var on = id === tab, mine = L.ownTab(own, id);
       var b = el("button", "tab");
       b.type = "button";
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", on ? "true" : "false");
       b.tabIndex = on ? 0 : -1;
-      b.appendChild(el("span", "tab-name", t("tab." + id)));
+      b.appendChild(el("span", "tab-name", mine ? mine.name : t("tab." + id)));
+      if (mine) b.className += " own";
       var n = counts && counts[id] ? counts[id] : 0;
       if (n && id !== "all") {
         b.appendChild(el("span", "count", String(n)));
@@ -704,13 +1280,13 @@
       b.addEventListener("click", function () { if (id !== tab) { setTab(id); render(); focusTab(); } });
       b.addEventListener("keydown", function (e) {
         var k = e.key, j = -1;
-        if (k === "ArrowRight" || k === "ArrowDown") j = (i + 1) % L.TAB_IDS.length;
-        else if (k === "ArrowLeft" || k === "ArrowUp") j = (i + L.TAB_IDS.length - 1) % L.TAB_IDS.length;
+        if (k === "ArrowRight" || k === "ArrowDown") j = (i + 1) % ids.length;
+        else if (k === "ArrowLeft" || k === "ArrowUp") j = (i + ids.length - 1) % ids.length;
         else if (k === "Home") j = 0;
-        else if (k === "End") j = L.TAB_IDS.length - 1;
+        else if (k === "End") j = ids.length - 1;
         if (j < 0) return;
         e.preventDefault();
-        setTab(L.TAB_IDS[j]);
+        setTab(ids[j]);
         render();
         focusTab();
       });
@@ -781,6 +1357,7 @@
   var last = null, oldDay = "", seq = 0, assist = null;
 
   function refresh() {
+    if (followLang()) return;
     var H = host(), my = ++seq;
     if (!H) { renderNoShell(); return; }
     var D = discHost(), dp = Promise.resolve(null);
@@ -794,6 +1371,21 @@
       weekAhead(res);
       cashLoad(res);
       statsLoad(res);
+      focusLoad(res);
+      glanceLoad(res);
+      custLoad(res);
+      shipLoad(res, false);
+      billLoad(res);
+      preLoad(res);
+      runoutLoad(res);
+      taxLoad(res);
+      consignLoad(res);
+      mailcliLoad(res);
+      newsLoad(res);
+      pubplanLoad(res);
+      recentLoad(res);
+      renewLoad(res);
+      reportLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -870,7 +1462,7 @@
     document.body.classList.toggle("has-tabs", !!tb);
     if (!editing && sets.mode === "focus") main.appendChild(el("div", "note", t("m.focusNote")));
     var on = L.ids(layout);
-    var parts = L.partsInTab(L.distribute(res.groups, on), lens(), areaOf);
+    var parts = L.partsInTab(L.distribute(res.groups, on), rowLens(), areaOf);
     // "Nothing for today": nothing late or due today in any widget.
     var due = 0, soon = 0;
     on.forEach(function (id) {
@@ -886,9 +1478,11 @@
     // Groups and windows (Πίνακας W2a): a group's heading stands
     // before its widgets; a minimised group shows the heading only.
     var k = 0;
-    function put(node) {
+    function put(node, gid, it) {
       if (!node) return;
       node.setAttribute("data-i", String(k++));
+      if (gid) node.setAttribute("data-gm", gid);
+      if (it && it.h && !editing) { node.setAttribute("data-h", it.h); node.classList.add("h-fixed"); }
       cols.appendChild(node);
     }
     var at = 0, shown = 0, empties = [];
@@ -898,12 +1492,12 @@
     L.blocks(layout).sort(function (a, b) { return editing ? 0 : cmdFirst(b) - cmdFirst(a); }).forEach(function (b) {
       if (ev && !cmdFirst(b)) { put(ev); ev = null; }
       var list = b.item ? [b.item] : b.items;
-      if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length));
+      if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length), b.group.id);
       list.forEach(function (it) {
         var i = at++;
         if (editing) { put(editCard(it, i)); return; }
         if (b.group && b.group.min) return;
-        if (!L.inTab(it.id, lens())) return;
+        if (!inLens(it.id)) return;
         if (isSimple() && SIMPLE_IDS.indexOf(it.id) < 0) return;
         var node = widget(it, parts, res, !due && emptyAt === it.id && lens() === "all", soon);
         if (node && it.id !== "cmd" && it.id !== "ask") shown++;
@@ -915,15 +1509,27 @@
           empties.push([node, it]);
           return;
         }
-        put(win(node, it));
+        put(win(node, it), b.group ? b.group.id : "", it);
       });
     });
     if (ev) put(ev);
-    empties.forEach(function (x) { put(win(x[0], x[1])); });
+    // P1: an empty card opened on this page comes back as a card; the
+    // rest are one «Ήσυχα» line at the end.
+    var quiet = [];
+    empties.forEach(function (x) {
+      if (ui.openEmpty && ui.openEmpty[x[1].id]) put(win(x[0], x[1]), "", x[1]);
+      else quiet.push(x);
+    });
+    if (quiet.length) put(quietStrip(quiet));
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
+    var tbtn = $("tidy-btn");
+    if (tbtn) tbtn.hidden = editing || !MID || !MID.matches || isSimple() || layout.items.length < 2;
+    var tb2 = tidyBar(), gn = gapNote();
+    if (tb2) main.appendChild(tb2);
+    if (gn) main.appendChild(gn);
     main.appendChild(cols);
     // flow() keeps only the widgets in #cols, so this line goes after it.
-    if (layout.items.length && !editing && lens() !== "all" && !shown) main.appendChild(el("div", "empty tab-empty", t("tab.empty")));
+    if (layout.items.length && !editing && lens() !== "all" && !shown) main.appendChild(el("div", "empty tab-empty", L.isOwnTab(lens()) ? t("ot.empty") : t("tab.empty")));
     if (isSimple()) {
       var more = el("div", "simple-more");
       var mb2 = el("button", "txt-btn", t("sv.more"));
@@ -958,7 +1564,7 @@
   function withoutCovered(parts, on) {
     var A = window.OrosTodayAttn;
     covNow = null;
-    if (editing || on.indexOf("attn") < 0 || !L.inTab("attn", lens()) || !A || typeof A.covered !== "function") return parts;
+    if (editing || on.indexOf("attn") < 0 || !inLens("attn") || !A || typeof A.covered !== "function") return parts;
     covNow = A.covered(attnCtx());
     var out = {};
     Object.keys(parts).forEach(function (id) {
@@ -1074,69 +1680,137 @@
     return id === "cmd" ? 3 : id === "attn" ? 2 : id === "kpi" ? 1 : 0;
   }
 
-  // Masonry (wave 49): from 900 px a run of one-column widgets is two
-  // stacks (layout.js stack), so Coming up goes on under a short
-  // Overdue instead of below a long Today. Narrower, and while
-  // customising, the widgets stay in the plain grid in their order.
+  // A board without holes (Πίνακας no-gaps, BR-TODAY-54, Chris
+  // 2026-12-21 «Να είναι solid ο πίνακας, χωρίς κενά»). From 600 px the
+  // cards are measured at their width, then placed by layout.js pack on
+  // a grid of ROW-pixel rows: dense (short cards fill the hole beside a
+  // tall one), each row filled to 12 columns, each card stretched down
+  // to its neighbours. A group stays together. Phones keep the plain
+  // single column. The move is animated (FLIP, 180 ms, not with reduced
+  // motion); Customise shows the plain list in the person's order.
   var WIDE = window.matchMedia ? window.matchMedia("(min-width: 900px)") : null;
-  var GAP = 12;
-  // Πίνακας item 21 (BR-TODAY-52): a row that ends before the right
-  // edge gets its last card widened to the edge, so no hole is left
-  // (from 600 px; one card at a time, top to bottom).
-  function fillRows(cols) {
-    if (!cols || editing || cols.clientWidth < 560) return;
-    var gap = parseFloat(getComputedStyle(cols).columnGap) || GAP, W = cols.clientWidth;
-    var colW = (W - 11 * gap) / 12, left0 = cols.getBoundingClientRect().left;
-    for (var pass = 0; pass < 40; pass++) {
-      var rows = {}, kids = [].slice.call(cols.children);
-      kids.forEach(function (n) {
-        if (!n.offsetHeight) return;
-        var r = n.getBoundingClientRect(), top = Math.round(r.top);
-        var x = { n: n, l: r.left - left0, r: r.right - left0 };
-        if (!rows[top] || rows[top].r < x.r) rows[top] = x;
-      });
-      var tops = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }), fixed = false;
-      for (var k = 0; k < tops.length; k++) {
-        var last = rows[tops[k]];
-        if (W - last.r < colW / 2) continue;
-        var span = Math.round((W - last.l + gap) / (colW + gap));
-        if (span < 1 || last.n.style.gridColumn === "span " + span) continue;
-        last.n.style.gridColumn = "span " + span;
-        fixed = true;
-        break;
-      }
-      if (!fixed) return;
-    }
+  var MID = window.matchMedia ? window.matchMedia("(min-width: 600px)") : null;
+  var GAP = 12, ROW = 4;
+  var SPANS = { S: 3, M: 6, L: 9, F: 12 }, SPANS_MID = { S: 6, M: 6, L: 12, F: 12 };
+  var lastRects = {}, packInfo = { gaps: 0, near: [] }, packAgain = 0;
+  function spanOfSize(size) { return ((WIDE && WIDE.matches) ? SPANS : SPANS_MID)[size] || 12; }
+  function spanOf(n) {
+    if (n.classList.contains("w-grp") || n.classList.contains("w-quiet") || !n.classList.contains("w")) return 12;
+    var m = /(?:^|\s)size-([SMLF])(?:\s|$)/.exec(n.className);
+    return m ? spanOfSize(m[1]) : 12;
   }
+  function keyOf(n) {
+    var id = n.getAttribute("data-id"), g = n.getAttribute("data-g");
+    return id ? "w:" + id : g ? "g:" + g : n.classList.contains("w-quiet") ? "quiet" : "";
+  }
+  function reduced() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
   function flow() {
     var cols = $("cols");
     if (!cols || editing) return;
     var nodes = [].slice.call(cols.querySelectorAll(".w[data-i]"));
     nodes.sort(function (a, b) { return +a.getAttribute("data-i") - +b.getAttribute("data-i"); });
     if (!nodes.length) return;
+    cols.classList.remove("packed");
     cols.textContent = "";
-    nodes.forEach(function (n) { n.style.gridColumn = ""; cols.appendChild(n); });
-    if (!WIDE || !WIDE.matches) { fillRows(cols); return; }
-    function one(n) { return n.classList.contains("size-M"); }
-    var hs = nodes.map(function (n) { return n.offsetHeight + GAP; });
-    for (var i = 0; i < nodes.length;) {
-      var j = i;
-      while (j < nodes.length && one(nodes[j])) j++;
-      if (j - i >= 2) {
-        var m = el("div", "mason"), c = [el("div", "mcol"), el("div", "mcol")];
-        cols.insertBefore(m, nodes[i]);
-        m.appendChild(c[0]);
-        m.appendChild(c[1]);
-        L.stack(hs.slice(i, j)).forEach(function (k, x) { c[k].appendChild(nodes[i + x]); });
+    nodes.forEach(function (n) { n.style.gridColumn = ""; n.style.gridRow = ""; cols.appendChild(n); });
+    if (!MID || !MID.matches || cols.clientWidth < 560) { lastRects = {}; packInfo = { gaps: 0, near: [] }; return; }
+    // 1. measure each card at its own width
+    var cards = nodes.map(function (n) {
+      var w = spanOf(n);
+      n.style.gridColumn = "span " + w;
+      return { n: n, w: w };
+    });
+    cards.forEach(function (c) {
+      var fix = c.n.getAttribute("data-h"), px = fix && L.HEIGHT_PX[fix] ? L.HEIGHT_PX[fix] : c.n.offsetHeight;
+      c.h = Math.ceil((px + GAP) / ROW);
+      c.seg = c.n.getAttribute("data-gm") || (c.n.getAttribute("data-g") || "");
+    });
+    // 2. place
+    var res = L.pack(cards.map(function (c) { return { w: c.w, h: c.h, seg: c.seg }; }), 12);
+    cols.classList.add("packed");
+    res.places.forEach(function (p, i) {
+      var n = cards[i].n;
+      n.style.gridColumn = (p.x + 1) + " / span " + p.w;
+      n.style.gridRow = (p.y + 1) + " / span " + p.h;
+    });
+    packInfo = { gaps: res.gaps, near: (res.near || []).map(function (i) { return cards[i].n.getAttribute("data-id"); }).filter(Boolean) };
+    // 3. animate from where each card was
+    var now = {}, anim = !reduced() && typeof nodes[0].animate === "function";
+    nodes.forEach(function (n) {
+      var k = keyOf(n);
+      if (!k) return;
+      var r = { x: n.offsetLeft, y: n.offsetTop };
+      now[k] = r;
+      var o = lastRects[k];
+      if (anim && o && (Math.abs(o.x - r.x) > 1 || Math.abs(o.y - r.y) > 1)) {
+        try { n.animate([{ transform: "translate(" + (o.x - r.x) + "px," + (o.y - r.y) + "px)" }, { transform: "none" }], { duration: 180, easing: "ease-out" }); } catch (e) {}
       }
-      i = j > i ? j : i + 1;
-    }
-    fillRows(cols);
+    });
+    lastRects = now;
+    // 4. a card whose content grew after it was measured: once more
+    var over = nodes.some(function (n) { return !n.getAttribute("data-h") && n.scrollHeight > n.clientHeight + 2; });
+    if (over && packAgain < 2) { packAgain++; requestAnimationFrame(flow); } else packAgain = 0;
   }
 
   if (WIDE) {
     if (WIDE.addEventListener) WIDE.addEventListener("change", flow);
     else if (WIDE.addListener) WIDE.addListener(flow);
+  }
+  var flowTimer = null;
+  window.addEventListener("resize", function () { clearTimeout(flowTimer); flowTimer = setTimeout(flow, 120); });
+
+  // P3 «Τακτοποίηση»: one tap puts the cards in the order that fills
+  // every row (layout.js tidy); one Undo brings the order back.
+  var beforeTidy = null;
+  function tidyNow() {
+    var widths = {};
+    L.norm(layout).items.forEach(function (x) { widths[x.id] = spanOfSize(x.size); });
+    var next = L.tidy(layout, widths, 12);
+    if (JSON.stringify(next.items) === JSON.stringify(L.norm(layout).items)) { toast(t("td.same")); return; }
+    var prev = L.norm(layout);
+    setLayout(next);
+    beforeTidy = prev;
+    render();
+    say(t("td.done"));
+  }
+  function tidyBar() {
+    if (!beforeTidy || editing) return null;
+    var bar = el("div", "tidy-bar");
+    bar.appendChild(el("span", "", t("td.done")));
+    var u = el("button", "txt-btn", t("td.undo"));
+    u.type = "button";
+    u.addEventListener("click", function () { setLayout(beforeTidy); render(); say(t("td.undone")); });
+    bar.appendChild(u);
+    return bar;
+  }
+  // P4: Customise names the cards beside a hole the last board had.
+  function gapNote() {
+    if (!editing || !MID || !MID.matches) return null;
+    var p = el("p", "gap-note" + (packInfo.gaps ? " has-gaps" : ""));
+    if (!packInfo.gaps) { p.textContent = t("td.solid"); return p; }
+    var names = packInfo.near.map(function (id) { var it = L.norm(layout).items.filter(function (x) { return x.id === id; })[0]; return it ? shownName(it) : ""; }).filter(Boolean);
+    p.textContent = names.length ? t("td.gapsBy", { w: names.join(", ") }) : t("td.gaps");
+    var b = el("button", "txt-btn", t("td.btn"));
+    b.type = "button";
+    b.addEventListener("click", function () { setEditing(false); tidyNow(); });
+    p.appendChild(b);
+    return p;
+  }
+  // P1: the cards with nothing in them now are one line, «Ήσυχα: …»;
+  // a tap opens that card for this page.
+  function quietStrip(list) {
+    var box = el("section", "w w-quiet size-F");
+    box.appendChild(el("span", "q-title", t("q.title")));
+    var ul = el("span", "q-list");
+    list.forEach(function (x) {
+      var b = el("button", "q-item", shownName(x[1]));
+      b.type = "button";
+      b.setAttribute("aria-label", t("q.open", { w: shownName(x[1]) }));
+      b.addEventListener("click", function () { ui.openEmpty = ui.openEmpty || {}; ui.openEmpty[x[1].id] = true; render(); focusLater(x[1].id, "group-head"); });
+      ul.appendChild(b);
+    });
+    box.appendChild(ul);
+    return box;
   }
 
   function shellOf(it) {
@@ -1162,12 +1836,41 @@
     if (id === "clock") return clockTile(it);
     if (id === "ask") return askWidget(it, res);
     if (id === "cmd") return cmdWidget(it);
+    if (id === "quick") return quickWidget(it);
+    if (id === "btns") return btnsWidget(it);
+    if (id === "focus") return focusWidget(it, res);
+    if (id === "goals") return goalsWidget(it, res);
+    if (id === "glance") return glanceWidget(it, res);
+    if (L.isCust(id)) return custWidget(it, res);
+    if (id === "usage") return usageWidget(it, res);
+    if (id === "ship") return shipWidget(it, res);
+    if (id === "sites") return sitesWidget(it, res);
+    if (id === "rs") return rsWidget(it, res);
+    if (id === "bill") return billWidget(it, res);
+    if (id === "pre") return preWidget(it, res);
+    if (id === "runout") return runoutWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
     if (id === "flow") return flowWidget(it, res);
     if (id === "owed") return owedWidget(it, res);
     if (id === "titles") return titlesWidget(it, res);
+    if (id === "cats") return catsWidget(it, res);
+    if (id === "plan") return planWidget(it, res);
+    if (id === "clients") return clientsWidget(it, res);
+    if (id === "week") return weekWidget(it, res);
+    if (id === "daily") return dailyWidget(it, res);
+    if (id === "tax") return taxWidget(it, res);
+    if (id === "sync") return syncWidget(it);
+    if (id === "gatechg") return gatechgWidget(it);
+    if (id === "returns") return returnsWidget(it, res);
+    if (id === "consign") return consignWidget(it);
+    if (id === "mailcli") return mailcliWidget(it);
+    if (id === "news") return newsWidget(it);
+    if (id === "pubplan") return pubplanWidget(it);
+    if (id === "recent") return recentWidget(it);
+    if (id === "renew") return renewWidget(it);
+    if (id === "report") return reportWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -1218,9 +1921,9 @@
   }
   function attnCtx() {
     return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
-             check: checkRow, res: last, focus: sets.mode === "focus", tab: lens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
+             check: checkRow, res: last, focus: sets.mode === "focus", tab: rowLens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
              showAll: function () { setSimple(false); if (last) render(); },
-             openSources: function () { setTab = "src"; settingsDialog(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
+             openSources: function () { setPane = "src"; settingsDialog(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
   // Πίνακας items 9 + 12 (BR-TODAY-53): the lines grouped by tab
@@ -1302,7 +2005,11 @@
     var apps = (res.apps || []).map(function (a) { return a.id; });
     try { apps = env().apps().map(function (a) { return a.id; }); } catch (e) {}
     var A = parentWin() && parentWin().OrosTodayAgg;
-    var list = T.make({ groups: res.groups, facts: res.facts || {}, today: res.today, now: Date.now(), lang: LANG, apps: apps });
+    // proposal 8 (BR-TODAY-60): the money the Dashboard already read
+    var st = statsOf(res), cf = cashRes && cashRes.today === res.today ? cashRes.v : null, money = null;
+    if (st && !st.strict) money = { budget: st.budget || null, invoices: st.invoices || null, cash: cf && cf.known ? cf : null };
+    var list = T.make({ groups: res.groups, facts: res.facts || {}, today: res.today, now: Date.now(), lang: LANG, apps: apps,
+                        money: money, fmt: function (c, cur) { return cashMoney(c, cur); } });
     // the same cleaning as a row's actions
     if (A && typeof A.cleanAct === "function") list.forEach(function (tp) {
       tp.acts = tp.acts.map(function (a) { return A.cleanAct(a, a.app); }).filter(Boolean);
@@ -1368,18 +2075,24 @@
     var D = window.OrosTodayDay;
     if (!D) return null;
     var sh = D.shape(res.groups, Date.now());
+    // Πίνακας item 15 (BR-TODAY-50): only to-dos and cards (To-Do,
+    // Kanban). P6: the first ones are suggested on the free stretches
+    // (drawn on the strip and in the list); the rest stay as chips.
+    var allT = D.unplaced(res.groups).filter(function (r) { return PLAN_APPS.indexOf(r.app) >= 0; });
+    var canPlan = allT.length > 0 && calNew();
+    var sug = canPlan && D.suggest ? D.suggest(sh, allT) : [];
+    var taken = sug.map(function (x) { return x.row; });
+    var todo = allT.filter(function (r) { return taken.indexOf(r) < 0; });
     var box = shellOf(it);
     box.className += " group agenda";
     var head = el("div", "group-head static");
     head.appendChild(el("span", "", t("w.agenda")));
     box.appendChild(head);
     // Πίνακας W8: the day at a glance (08:00–22:00), busy and free.
-    if (sh.items.length || sh.gaps.length) box.appendChild(dayStrip(D.strip(sh, Date.now())));
-    // Πίνακας item 15 (BR-TODAY-50): only to-dos and cards (To-Do,
-    // Kanban), the first CHIPS_MAX on one line, then «+N» for the rest.
-    var todo = D.unplaced(res.groups).filter(function (r) { return PLAN_APPS.indexOf(r.app) >= 0; }), canPlan = todo.length > 0 && calNew();
+    if (sh.items.length || sh.gaps.length) box.appendChild(dayStrip(D.strip(sh, Date.now(), sug)));
+    // The first CHIPS_MAX on one line, then «+N» for the rest.
     // Tasks with no time, as chips to drag onto a free stretch.
-    if (canPlan && sh.gaps.length) {
+    if (canPlan && sh.gaps.length && todo.length) {
       var chips = el("div", "plan-chips one-line");
       chips.appendChild(el("span", "hint", t("ag.drag")));
       todo.forEach(function (r, i) {
@@ -1394,7 +2107,7 @@
         var c = el("span", "plan-chip", r.title);
         c.draggable = true;
         c.addEventListener("dragstart", function (e) {
-          try { e.dataTransfer.setData("text/x-oros-plan", String(i)); e.dataTransfer.effectAllowed = "copy"; } catch (x) {}
+          try { e.dataTransfer.setData("text/x-oros-plan", String(allT.indexOf(r))); e.dataTransfer.effectAllowed = "copy"; } catch (x) {}
         });
         chips.appendChild(c);
       });
@@ -1410,9 +2123,13 @@
       if (!said && sh.fit && g.min >= 60) { lab += " · " + (sh.fit === 1 ? t("ag.fit1") : t("ag.fit", { n: sh.fit })); said = true; }
       tx.appendChild(el("span", "gap-label", lab));
       li.appendChild(tx);
-      if (canPlan) planGap(li, g, todo, res.today);
+      var sg = sugByGap[gapAt.indexOf(g)];
+      if (sg) li.appendChild(suggLine(g, sg, res.today));
+      if (canPlan) planGap(li, g, allT, res.today, !!sg);
       return li;
     }
+    var gapAt = sh.gaps, sugByGap = {};
+    sug.forEach(function (x) { sugByGap[x.gap] = x; });
     sh.items.forEach(function (x) {
       while (gi < sh.gaps.length && sh.gaps[gi].to <= x.from) ul.appendChild(gapEl(sh.gaps[gi++]));
       ul.appendChild(rowEl(x.row, false, res.today));
@@ -1432,8 +2149,19 @@
     p.__orosOpenCalendarNew({ date: today, start: s.start, end: s.end, title: String(r.title).slice(0, 80),
       note: t("ag.from", { a: appInfo(r.app).name || r.app }).slice(0, 500) });
   }
-  function planGap(li, g, todo, today) {
-    var b = el("button", "det-act plan-here", t("ag.plan"));
+  // P6: «Πρόταση: task 10:00–10:30» with one tap to plan it there.
+  function suggLine(g, x, today) {
+    var d = el("div", "sugg");
+    d.appendChild(el("span", "sugg-t", t("ag.sugg", { a: x.row.title, f: x.from, t: x.to })));
+    var b = el("button", "det-act sugg-go", t("ag.plan"));
+    b.type = "button";
+    b.setAttribute("aria-label", t("ag.suggAt", { a: x.row.title, f: x.from }));
+    b.addEventListener("click", function () { planIn(g, x.row, today); });
+    d.appendChild(b);
+    return d;
+  }
+  function planGap(li, g, todo, today, other) {
+    var b = el("button", "det-act plan-here", other ? t("ag.other") : t("ag.plan"));
     b.type = "button";
     b.setAttribute("aria-label", t("ag.planAt", { f: g.from }));
     b.setAttribute("aria-expanded", "false");
@@ -1473,7 +2201,7 @@
       var s = el("span", "ds-" + p.k);
       s.style.left = p.left + "%";
       s.style.width = p.width + "%";
-      s.title = p.from + "–" + p.to;
+      s.title = (p.title ? p.title + " · " : "") + p.from + "–" + p.to;
       bar.appendChild(s);
     });
     if (st.now !== null) { var n = el("span", "ds-now"); n.style.left = st.now + "%"; bar.appendChild(n); }
@@ -1798,8 +2526,8 @@
   var detSeq = 0;
 
   // ---------- 2b. Customise (wave 48) ----------
-  function wName(id) { return L.isExt(id) ? (window.OrosTodayExt ? window.OrosTodayExt.name(id, attnCtx()) : id) : t("w." + id); }
-  function wDesc(id) { var x = L.isExt(id) && window.OrosSignal ? window.OrosSignal.parseExtId(id) : null; return x ? t("x.d", { s: x.producer }) : t("d." + id); }
+  function wName(id) { return L.isCust(id) ? t("w.cust") : L.isExt(id) ? (window.OrosTodayExt ? window.OrosTodayExt.name(id, attnCtx()) : id) : t("w." + id); }
+  function wDesc(id) { if (L.isCust(id)) return t("d.cust"); var x = L.isExt(id) && window.OrosSignal ? window.OrosSignal.parseExtId(id) : null; return x ? t("x.d", { s: x.producer }) : t("d." + id); }
   function iconButton(cls, svg, label, onClick) {
     var b = el("button", "e-btn " + cls);
     b.type = "button";
@@ -1823,7 +2551,7 @@
     }, 0);
   }
   // ---------- Windows and groups (Πίνακας W2a) ----------
-  function shownName(it) { return it.name || wName(it.id); }
+  function shownName(it) { return it.name || (L.isCust(it.id) && last ? custName(it, last) : wName(it.id)); }
   function groupName(g) {
     var gs = L.groups(layout), n = 1;
     gs.forEach(function (x, i) { if (x.id === g.id) n = i + 1; });
@@ -2001,6 +2729,17 @@
       focusLater(it.id, "font");
     });
     more.appendChild(fz);
+    // P2: the card's height, «Αυτόματο» (from its content) by default
+    var hv = it.h || "auto";
+    var hb = el("button", "e-btn height", t("hh." + hv));
+    hb.type = "button";
+    hb.setAttribute("aria-label", t("e.height", { w: nm, s: t("hh." + hv) }));
+    hb.addEventListener("click", function () {
+      setLayout(L.setHeight(layout, it.id, L.nextHeight(it.h)));
+      render();
+      focusLater(it.id, "height");
+    });
+    more.appendChild(hb);
     more.appendChild(smallCheck(t("e.min"), it.min, function (on) { setLayout(L.setMin(layout, it.id, on)); }));
     var sel = el("select", "e-in grp");
     sel.setAttribute("aria-label", t("e.grp", { w: nm }));
@@ -2016,7 +2755,47 @@
       focusLater(it.id, "grp");
     });
     more.appendChild(sel);
+    optTools(it, more);
+    custTools(it, more);
+    own.tabs.forEach(function (x) {
+      more.appendChild(smallCheck(t("ot.in", { t: x.name }), L.ownHas(own, x.id, it.id), function (on) { setOwn(L.setOwnMember(own, x.id, it.id, on)); }));
+    });
     return more;
+  }
+  // Proposal 11 (BR-TODAY-61): the card's own settings (layout.js OPTS),
+  // one select each; the first choice is the default.
+  var OPT_DEF = { per: "op.follow", ly: "op.show", days: "", rows: "op.auto", k: "op.kO", vp: "tx.q", ef: "op.show" };
+  function optLabel(k, v) {
+    if (k === "per") return t("pd." + v);
+    if (k === "ly") return t("op.hide");
+    if (k === "k") return t("op.kI");
+    if (k === "vp") return t("tx." + v);
+    if (k === "ef") return t("op.hide");
+    return v;
+  }
+  function optTools(it, more) {
+    var spec0 = L.OPTS[it.id];
+    if (!spec0) return;
+    Object.keys(spec0).forEach(function (k) {
+      var lab = el("label", "e-opt");
+      lab.appendChild(el("span", "e-opt-k", t("op." + k)));
+      var s0 = el("select", "e-in opt-" + k);
+      s0.setAttribute("aria-label", t("e.opt", { k: t("op." + k), w: shownName(it) }));
+      var o0 = el("option", "", k === "days" ? String(CASH_DAYS) : t(OPT_DEF[k]));
+      o0.value = "";
+      s0.appendChild(o0);
+      spec0[k].forEach(function (v) { var o = el("option", "", optLabel(k, v)); o.value = v; s0.appendChild(o); });
+      s0.value = L.opt(it, k);
+      s0.addEventListener("change", function () {
+        setLayout(L.setOpt(layout, it.id, k, s0.value));
+        if (k === "days" && last) cashLoad(last);
+        if (k === "vp" && last) taxLoad(last);
+        render();
+        focusLater(it.id, "opt-" + k);
+      });
+      lab.appendChild(s0);
+      more.appendChild(lab);
+    });
   }
   function editCard(it, i) {
     var w = L.spec(it.id), name = shownName(it), count = layout.items.length;
@@ -2339,6 +3118,50 @@
     });
     box.appendChild(ul);
   }
+  // Πίνακας proposal 13 (BR-TODAY-68): your own tabs in Customise: a
+  // name makes one, each can be renamed or removed; a card joins a tab
+  // with its tick in the card's own settings.
+  function ownTabsBox(box) {
+    box.appendChild(el("h2", "", t("ot.title")));
+    box.appendChild(el("p", "hint", t("ot.hint")));
+    var ul = el("ul", "own-tabs");
+    own.tabs.forEach(function (x) {
+      var li = el("li", "own-tab");
+      li.appendChild(nameInput("own-in", x.name, x.name, t("ot.name", { t: x.name }), function (v) { setOwn(L.renameOwnTab(own, x.id, v)); render(); }));
+      li.appendChild(el("span", "count", t("ot.n", { n: x.ids.length })));
+      li.appendChild(iconButton("remove", SVG.x, t("ot.del", { t: x.name }), function () {
+        setOwn(L.removeOwnTab(own, x.id));
+        render();
+        say(t("ot.deleted", { t: x.name }));
+        var n = document.querySelector(".own-new");
+        if (n) n.focus();
+      }));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (own.tabs.length >= L.OWN_MAX) { box.appendChild(el("p", "hint", t("ot.full", { n: L.OWN_MAX }))); return; }
+    var form = el("form", "own-add");
+    var inp = el("input", "e-in own-new");
+    inp.type = "text";
+    inp.maxLength = 40;
+    inp.placeholder = t("ot.ph");
+    inp.setAttribute("aria-label", t("ot.new"));
+    var add = el("button", "det-act", t("ot.add"));
+    add.type = "submit";
+    form.appendChild(inp);
+    form.appendChild(add);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var r = L.addOwnTab(own, inp.value);
+      if (!r) { inp.focus(); return; }
+      setOwn(r.o);
+      render();
+      say(t("ot.added", { t: L.ownTab(own, r.id).name }));
+      var n = document.querySelector(".own-new");
+      if (n) n.focus();
+    });
+    box.appendChild(form);
+  }
   function addPanel() {
     var box = el("section", "add-panel");
     box.appendChild(profilesBox());
@@ -2386,6 +3209,26 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+    // Πίνακας proposal 12: a card of your own (one number or one list)
+    var cu = el("button", "add-btn add-cust");
+    cu.type = "button";
+    cu.appendChild(plusIcon());
+    var ct = el("span", "txt");
+    ct.appendChild(el("strong", "", t("w.cust")));
+    ct.appendChild(el("span", "e-desc", t("d.cust")));
+    cu.appendChild(ct);
+    cu.setAttribute("aria-label", t("e.addOne", { w: t("w.cust") }));
+    cu.disabled = custItems().length >= L.CUST_MAX;
+    cu.addEventListener("click", function () {
+      var n = L.newCust(layout);
+      if (!n) return;
+      setLayout(n.l);
+      render();
+      say(t("e.added", { w: t("w.cust") }));
+      focusLater(n.id, "opt-s");
+    });
+    box.appendChild(cu);
+    ownTabsBox(box);
     extCatalogue(box);
     var reset = el("button", "txt-btn", t("e.reset"));
     reset.type = "button";
@@ -2535,6 +3378,2002 @@
     if (R.active()) { R.stop(); return; }
     R.read({ text: speakLines(res).join("\n"), lang: LANG, app: "today" });
   }
+  // Πίνακας proposal 5 (BR-TODAY-59): one period for the number row and the
+  // money chart (this device), compared with the same months a year
+  // earlier (Budget stats `py`).
+  var PERIODS = ["m", "q", "ytd", "12m"], PD_KEY = "oros-today-period";
+  var period = (function () { try { var v = localStorage.getItem(PD_KEY); return PERIODS.indexOf(v) >= 0 ? v : "m"; } catch (e) { return "m"; } })();
+  function setPeriod(v) {
+    if (PERIODS.indexOf(v) < 0 || v === period) return;
+    period = v;
+    try { if (v === "m") localStorage.removeItem(PD_KEY); else localStorage.setItem(PD_KEY, v); } catch (e) {}
+    render();
+  }
+  // How many of the last months the period covers (the current one included).
+  function periodLen(ms, p) {
+    var n = ms.length;
+    p = p || period;
+    if (!n) return 0;
+    if (p === "q") return Math.min(3, n);
+    if (p === "12m") return n;
+    if (p === "ytd") return Math.min(n, +ms[n - 1].mk.slice(5, 7));
+    return 1;
+  }
+  function pct(now, before) {
+    if (!before) return "";
+    var p = Math.round((now - before) / before * 100);
+    return (p > 0 ? "+" : "") + p + "%";
+  }
+  function periodSum(list, k, len) {
+    return list.slice(list.length - len).reduce(function (a, m) { return a + (m[k] || 0); }, 0);
+  }
+  // Πίνακας P1 (BR-TODAY-56): quick entry. A few fields per kind,
+  // handed to the shell (__orosQuickEntry), which opens the app's own
+  // form or prefill through the command bar's bridge: the Dashboard
+  // never writes, the user saves in the app. The last kind used is
+  // remembered on this device.
+  var QE = ["expense", "income", "todo", "event", "note", "card"];
+  var QE_APP = { expense: "budget", income: "budget", todo: "todo", event: "calendar", note: "notes", card: "kanban" };
+  var QK_KEY = "oros-today-qk";
+  var qeKind = (function () { try { var k = localStorage.getItem(QK_KEY); return QE.indexOf(k) >= 0 ? k : "expense"; } catch (e) { return "expense"; } })();
+  function qeShell() {
+    var p = parentWin();
+    try {
+      var so = p && p.orosSolo, solo = !!(so && so.has && so.has(so.id));
+      return p && !solo && typeof p.__orosQuickEntry === "function" ? p : null;
+    } catch (e) { return null; }
+  }
+  function qeAppName(id) {
+    var p = parentWin(), n = "";
+    try { n = p && typeof p.t === "function" ? p.t("app." + id) : ""; } catch (e) { n = ""; }
+    return typeof n === "string" && n && n !== "app." + id ? n : id;
+  }
+  function qeField(form, type, label, name, opts) {
+    var uid = "qe" + Math.random().toString(36).slice(2, 8);
+    var wrap = el("div", "qe-f qe-" + name);
+    var lab = el("label", "", label);
+    lab.htmlFor = uid;
+    var inp = el(type === "textarea" ? "textarea" : "input");
+    inp.id = uid;
+    inp.name = name;
+    if (type !== "textarea") inp.type = type;
+    Object.keys(opts || {}).forEach(function (k) { inp.setAttribute(k, opts[k]); });
+    wrap.appendChild(lab);
+    wrap.appendChild(inp);
+    form.appendChild(wrap);
+    return inp;
+  }
+  function quickWidget(it) {
+    if (!qeShell() && !editing) return null;
+    var box = chartShell(it, "quick-w", t("w.quick"), "");
+    var kinds = el("div", "qe-kinds");
+    kinds.setAttribute("role", "group");
+    kinds.setAttribute("aria-label", t("qe.kinds"));
+    var form = el("form", "qe-form");
+    form.noValidate = true;
+    var msg = el("div", "more qe-msg");
+    msg.setAttribute("aria-live", "polite");
+    function draw() {
+      while (form.firstChild) form.removeChild(form.firstChild);
+      Array.prototype.forEach.call(kinds.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-k") === qeKind ? "true" : "false"); });
+      var k = qeKind, first = null;
+      if (k === "expense" || k === "income") {
+        first = qeField(form, "text", t("qe.amount"), "amount", { inputmode: "decimal", autocomplete: "off", maxlength: "14" });
+        qeField(form, "text", t("qe.what"), "note", { maxlength: "140", autocomplete: "off" });
+        qeField(form, "date", t("qe.date"), "date", {}).value = (last && last.today) || "";
+      } else if (k === "todo") {
+        first = qeField(form, "text", t("qe.task"), "text", { maxlength: "300", autocomplete: "off" });
+      } else if (k === "event") {
+        first = qeField(form, "text", t("qe.title"), "title", { maxlength: "200", autocomplete: "off" });
+        qeField(form, "date", t("qe.date"), "date", {}).value = (last && last.today) || "";
+        qeField(form, "time", t("qe.time"), "start", {});
+      } else if (k === "note") {
+        first = qeField(form, "textarea", t("qe.text"), "text", { maxlength: "20000", rows: "3" });
+      } else {
+        first = qeField(form, "text", t("qe.title"), "title", { maxlength: "300", autocomplete: "off" });
+      }
+      var a = qeAppName(QE_APP[k]);
+      var go = el("button", "det-act qe-go", t("qe.go", { a: a }));
+      go.type = "submit";
+      go.title = t("qe.hint", { a: a });
+      form.appendChild(go);
+      msg.textContent = "";
+      return first;
+    }
+    QE.forEach(function (k) {
+      var b = el("button", "chip qe-k", t("qe." + k));
+      b.type = "button";
+      b.setAttribute("data-k", k);
+      b.addEventListener("click", function () {
+        if (editing) return;
+        qeKind = k;
+        try { localStorage.setItem(QK_KEY, k); } catch (e) {}
+        var f = draw();
+        if (f) f.focus();
+      });
+      kinds.appendChild(b);
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (editing) return;
+      var p = qeShell(), f = {};
+      Array.prototype.forEach.call(form.elements, function (x) { if (x.name) f[x.name] = x.value; });
+      if (!p || !p.__orosQuickEntry(qeKind, f)) { msg.textContent = t("qe.need"); return; }
+      draw();
+    });
+    box.appendChild(kinds);
+    box.appendChild(form);
+    box.appendChild(msg);
+    draw();
+    return box;
+  }
+  // Πίνακας P2 (BR-TODAY-57): the person's own action buttons, kept in
+  // the synced settings slice (agg `btns`), so they follow every
+  // device. A tap hands the words to the shell (__orosRunCommand): the
+  // command bar's own parse and bridge, as if typed and Enter pressed.
+  var btnEdit = false;
+  function btnHost() {
+    var p = parentWin();
+    try {
+      var so = p && p.orosSolo, solo = !!(so && so.has && so.has(so.id));
+      return p && !solo && typeof p.__orosRunCommand === "function" && p.OrosTodayAgg && host() ? p : null;
+    } catch (e) { return null; }
+  }
+  function btnList() {
+    var p = btnHost(), H = host();
+    try { return p && H ? p.OrosTodayAgg.btnsOf(H.settings()) : []; } catch (e) { return []; }
+  }
+  function btnSave(list) {
+    var H = host();
+    if (H && typeof H.setSetting === "function") H.setSetting("btns", list);
+    render();
+  }
+  function btnClean(v, n) { return String(v || "").replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n); }
+  function btnsWidget(it) {
+    var p = btnHost();
+    if (!p && !editing) return null;
+    var list = btnList(), max = (p && p.OrosTodayAgg.BTN_MAX) || 12;
+    var box = chartShell(it, "btns-w", t("w.btns"), "");
+    var head = box.querySelector(".cash-head");
+    var mg = el("button", "txt-btn bt-manage", t(btnEdit ? "bt.done" : "bt.manage"));
+    mg.type = "button";
+    mg.setAttribute("aria-pressed", btnEdit ? "true" : "false");
+    mg.addEventListener("click", function () { if (!editing) { btnEdit = !btnEdit; render(); } });
+    if (head) head.appendChild(mg);
+    var row = el("div", "bt-row");
+    list.forEach(function (b, i) {
+      var one = el("span", "bt-one");
+      var go = el("button", "bt-go", b.l);
+      go.type = "button";
+      go.title = b.q;
+      go.addEventListener("click", function () { if (!editing && !btnEdit) { var w = btnHost(); if (w) w.__orosRunCommand(b.q); } });
+      one.appendChild(go);
+      if (btnEdit) {
+        if (i > 0) {
+          var up = el("button", "icon-btn bt-up", "\u2191");
+          up.type = "button";
+          up.setAttribute("aria-label", t("bt.up", { l: b.l }));
+          up.addEventListener("click", function () { var n = list.slice(); n.splice(i - 1, 0, n.splice(i, 1)[0]); btnSave(n); });
+          one.appendChild(up);
+        }
+        var del = el("button", "icon-btn bt-del", "\u00d7");
+        del.type = "button";
+        del.setAttribute("aria-label", t("bt.del", { l: b.l }));
+        del.addEventListener("click", function () { var n = list.slice(); n.splice(i, 1); btnSave(n); });
+        one.appendChild(del);
+      }
+      row.appendChild(one);
+    });
+    if (list.length) box.appendChild(row);
+    if (!list.length && !btnEdit) {
+      box.appendChild(el("div", "more", t("bt.empty")));
+      var sug = el("div", "bt-row bt-sugg");
+      [1, 2, 3, 4].forEach(function (k) {
+        var s = el("button", "chip bt-add1", "+ " + t("bt.s" + k + "l"));
+        s.type = "button";
+        s.title = t("bt.s" + k + "q");
+        s.addEventListener("click", function () {
+          if (editing) return;
+          var n = btnList();
+          if (n.length >= max) return;
+          n.push({ l: btnClean(t("bt.s" + k + "l"), 40), q: btnClean(t("bt.s" + k + "q"), 300) });
+          btnSave(n);
+        });
+        sug.appendChild(s);
+      });
+      box.appendChild(sug);
+    }
+    if (btnEdit) {
+      var form = el("form", "qe-form bt-form");
+      form.noValidate = true;
+      var l = qeField(form, "text", t("bt.label"), "l", { maxlength: "40", autocomplete: "off" });
+      var q = qeField(form, "text", t("bt.q"), "q", { maxlength: "300", autocomplete: "off", placeholder: t("bt.qph") });
+      var add = el("button", "det-act", t("bt.add"));
+      add.type = "submit";
+      form.appendChild(add);
+      var msg = el("div", "more qe-msg");
+      msg.setAttribute("aria-live", "polite");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var lv = btnClean(l.value, 40), qv = btnClean(q.value, 300);
+        if (!lv || !qv) { msg.textContent = t("bt.need"); return; }
+        var n = btnList();
+        if (n.length >= max) { msg.textContent = t("bt.full", { n: max }); return; }
+        n.push({ l: lv, q: qv });
+        btnSave(n);
+      });
+      box.appendChild(form);
+      box.appendChild(el("div", "more bt-hint", t("bt.hint")));
+      box.appendChild(msg);
+    }
+    return box;
+  }
+  // Πίνακας proposal 7 (BR-TODAY-64): «Στόχοι», the person's goals with
+  // their progress and pace (synced in the "today" slice, field goals).
+  // The numbers come from the stats the Dashboard already reads: Budget
+  // income, Billing revenue, shop orders and Habits. Nothing is written
+  // anywhere but the goals themselves.
+  var goalEdit = false;
+  var GOAL_KINDS = ["in", "sales", "orders", "habit"];
+  var GOAL_PERS = { in: ["m", "y"], sales: ["w", "m", "y"], orders: ["m", "y"], habit: ["w", "m", "y"] };
+  function goalList() {
+    var p = btnHost(), H = host();
+    try { return p && H && typeof p.OrosTodayAgg.goalsOf === "function" ? p.OrosTodayAgg.goalsOf(H.settings()) : []; } catch (e) { return []; }
+  }
+  function goalSave(list) {
+    var H = host();
+    if (H && typeof H.setSetting === "function") H.setSetting("goals", list);
+    render();
+  }
+  // → { v (value now), cur (money) | "", u (unit), n (habit name) } or null
+  function goalNow(g, r, today) {
+    if (!r) return null;
+    var b = r.budget, iv = r.invoices, sh = r.shop, hb = r.habits;
+    if (g.k === "in") {
+      if (!b || !Array.isArray(b.months) || !b.months.length) return null;
+      var ms = b.months, v = 0;
+      if (g.p === "m") v = ms[ms.length - 1].i;
+      else ms.forEach(function (m) { if (m.mk.slice(0, 4) === today.slice(0, 4)) v += m.i; });
+      return { v: v, cur: b.cur, u: "" };
+    }
+    if (g.k === "sales") {
+      if (!iv || typeof iv.mo !== "number") return null;
+      return { v: g.p === "w" ? (iv.wk && iv.wk.length ? iv.wk[iv.wk.length - 1].a : 0) : g.p === "m" ? iv.mo : iv.yr, cur: iv.cur, u: "" };
+    }
+    if (g.k === "orders") {
+      if (!sh || !Array.isArray(sh.shops)) return null;
+      var o = 0, any = false;
+      sh.shops.forEach(function (x) { var q = g.p === "y" ? x.year : x.month; if (q) { any = true; o += q.o; } });
+      return any ? { v: o, cur: "", u: "" } : null;
+    }
+    if (g.k === "habit") {
+      var h = hb && Array.isArray(hb.list) ? hb.list.filter(function (x) { return x.id === g.h; })[0] : null;
+      if (!h) return null;
+      return { v: h[g.p] || 0, cur: "", u: h.num ? h.u : "", n: h.n, num: h.num };
+    }
+    return null;
+  }
+  // How far into the period today is (0..1), for the pace.
+  function goalFrac(p, today) {
+    var d = new Date(today + "T12:00:00");
+    if (p === "w") return ((d.getDay() + 6) % 7 + 1) / 7;
+    if (p === "m") return d.getDate() / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    var y0 = new Date(d.getFullYear(), 0, 1), y1 = new Date(d.getFullYear() + 1, 0, 1);
+    return Math.min(1, (d - y0) / (y1 - y0) + 1 / 365);
+  }
+  function goalPace(v, tgt, frac) {
+    if (v >= tgt) return "done";
+    return v >= tgt * frac * 0.9 ? "ok" : "behind";
+  }
+  function goalFmt(x, n) {
+    if (x.cur) return cashMoney(n, x.cur);
+    return String(Math.round(n * 100) / 100) + (x.u ? " " + x.u : "");
+  }
+  function goalName(g, x) {
+    var k = g.k === "habit" ? (x && x.n ? x.n : t("gl.habit")) : t("gl.k." + g.k);
+    return t("gl.name", { k: k, p: t("gl.p." + g.p) });
+  }
+  function goalsWidget(it, res) {
+    var p = btnHost();
+    if (!p && !editing) return null;
+    var list = goalList(), r = statsOf(res), max = (p && p.OrosTodayAgg.GOAL_MAX) || 8;
+    var box = chartShell(it, "goals-w", t("w.goals"), "");
+    var head = box.querySelector(".cash-head");
+    var mg = el("button", "txt-btn bt-manage", t(goalEdit ? "bt.done" : "bt.manage"));
+    mg.type = "button";
+    mg.setAttribute("aria-pressed", goalEdit ? "true" : "false");
+    mg.addEventListener("click", function () { if (!editing) { goalEdit = !goalEdit; render(); } });
+    if (head) head.appendChild(mg);
+    var ul = el("ul", "gl-list");
+    list.forEach(function (g, i) {
+      var x = r && !r.strict ? goalNow(g, r, res.today) : null;
+      var li = el("li", "gl-one");
+      var top = el("div", "gl-top");
+      top.appendChild(el("span", "gl-n", goalName(g, x)));
+      if (goalEdit) {
+        var del = el("button", "icon-btn bt-del", "\u00d7");
+        del.type = "button";
+        del.setAttribute("aria-label", t("gl.del", { n: goalName(g, x) }));
+        del.addEventListener("click", function () { var n = list.slice(); n.splice(i, 1); goalSave(n); });
+        top.appendChild(del);
+      }
+      li.appendChild(top);
+      var tgt = x ? x : { cur: g.k === "in" || g.k === "sales" ? (r && r.budget && r.budget.cur) || "EUR" : "", u: "" };
+      if (!x) {
+        li.appendChild(el("div", "more", r === undefined ? t("cs.wait") : r && r.strict ? t("k.strict") : t("gl.nodata", { t: goalFmt(tgt, g.t) })));
+      } else {
+        var pc = Math.min(100, Math.round(x.v / g.t * 100)), pace = goalPace(x.v, g.t, goalFrac(g.p, res.today));
+        var bar = el("div", "gl-bar " + pace);
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", "100");
+        bar.setAttribute("aria-valuenow", String(pc));
+        var line = t("gl.of", { v: goalFmt(x, x.v), t: goalFmt(x, g.t), p: pc });
+        bar.setAttribute("aria-label", goalName(g, x) + ": " + line + ", " + t("gl.pace." + pace));
+        var fill = el("span", "gl-fill");
+        fill.style.width = pc + "%";
+        bar.appendChild(fill);
+        li.appendChild(bar);
+        li.appendChild(el("div", "more gl-v", line + " · " + t("gl.pace." + pace)));
+      }
+      ul.appendChild(li);
+    });
+    if (list.length) box.appendChild(ul);
+    if (!list.length && !goalEdit) box.appendChild(el("div", "more", t("gl.empty")));
+    if (goalEdit) {
+      var form = el("form", "qe-form gl-form");
+      form.noValidate = true;
+      function sel(name, label, opts) {
+        var uid = "gl" + Math.random().toString(36).slice(2, 8);
+        var wrap = el("div", "qe-f qe-" + name);
+        var lab = el("label", "", label);
+        lab.htmlFor = uid;
+        var sl = el("select", "e-in");
+        sl.id = uid;
+        opts.forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; sl.appendChild(op); });
+        wrap.appendChild(lab);
+        wrap.appendChild(sl);
+        form.appendChild(wrap);
+        return sl;
+      }
+      var habits = r && r.habits && Array.isArray(r.habits.list) ? r.habits.list : [];
+      var kinds = GOAL_KINDS.filter(function (k) { return k !== "habit" || habits.length; });
+      var kSel = sel("k", t("gl.kind"), kinds.map(function (k) { return [k, t("gl.k." + k)]; }));
+      var pSel = sel("p", t("gl.per"), ["w", "m", "y"].map(function (v) { return [v, t("gl.p." + v)]; }));
+      var hSel = habits.length ? sel("h", t("gl.habit"), habits.map(function (h) { return [h.id, h.n]; })) : null;
+      var tIn = qeField(form, "number", t("gl.target"), "t", { min: "1", step: "any", inputmode: "decimal" });
+      function sync() {
+        var ok = GOAL_PERS[kSel.value];
+        Array.prototype.forEach.call(pSel.options, function (o) { o.disabled = ok.indexOf(o.value) < 0; });
+        if (ok.indexOf(pSel.value) < 0) pSel.value = ok[ok.length > 2 ? 1 : 0];
+        if (hSel) hSel.parentNode.hidden = kSel.value !== "habit";
+      }
+      kSel.addEventListener("change", sync);
+      pSel.value = "m";
+      sync();
+      var add = el("button", "det-act", t("gl.add"));
+      add.type = "submit";
+      form.appendChild(add);
+      var msg = el("div", "more qe-msg");
+      msg.setAttribute("aria-live", "polite");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var k = kSel.value, pv = pSel.value, num = parseFloat(String(tIn.value).replace(",", "."));
+        var money = k === "in" || k === "sales";
+        var tv = Math.round(money ? num * 100 : num);
+        if (!(tv >= 1) || tv > 1e11 || GOAL_PERS[k].indexOf(pv) < 0) { msg.textContent = t("gl.need"); return; }
+        var n = goalList();
+        if (n.length >= max) { msg.textContent = t("gl.full", { n: max }); return; }
+        var g = { k: k, p: pv, t: tv };
+        if (k === "habit") { if (!hSel || !hSel.value) { msg.textContent = t("gl.need"); return; } g.h = hSel.value; }
+        n.push(g);
+        goalSave(n);
+      });
+      box.appendChild(form);
+      box.appendChild(el("div", "more bt-hint", t("gl.hint")));
+      box.appendChild(msg);
+    }
+    return box;
+  }
+  // Πίνακας proposal 3 (BR-TODAY-62): «Συγκέντρωση», the Timesheet timer
+  // and Time's pomodoro from the Dashboard, tied to one of today's
+  // tasks. The Dashboard never writes: Start, Stop and Pomodoro open
+  // the apps with their own targets ({ startTimer }, { toggle },
+  // { stopTimer }, Time's pomodoro pane) and they do the work.
+  var focusRes = null, focusSeq = 0, focusTick = 0, FOCUS_TASKS = 12;
+  function focusLoad(res) {
+    var H = host(), my = ++focusSeq;
+    if (!H || typeof H.timer !== "function" || L.ids(layout).indexOf("focus") < 0) return;
+    H.timer().then(function (o) {
+      if (my !== focusSeq) return;
+      var was = JSON.stringify(focusRes);
+      focusRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(focusRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function hm(ms) {
+    var m = Math.max(0, Math.floor(ms / 60000));
+    return Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60);
+  }
+  function hms(ms) {
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    return hm(sec * 1000) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60);
+  }
+  // The source key Timesheet keeps on the entry (todo:<task>, kanban:<card>).
+  function focusSrc(r) {
+    var parts = String(r.id == null ? "" : r.id).split("/"), id = "";
+    if (r.app === "todo") id = parts[parts.length - 1];
+    else if (r.app === "kanban") id = parts[1] || "";
+    var k = r.app + ":" + id;
+    return id && /^(todo|kanban):[A-Za-z0-9_.:-]{1,90}$/.test(k) ? k : "";
+  }
+  function focusTasks(res) {
+    var g = res.groups || {}, out = [], seen = {};
+    (g.overdue || []).concat(g.today || []).forEach(function (r) {
+      if (!r || r.kind !== "task" || (r.app !== "todo" && r.app !== "kanban") || typeof r.title !== "string" || !r.title.trim()) return;
+      var k = r.app + "|" + r.id;
+      if (seen[k] || out.length >= FOCUS_TASKS) return;
+      seen[k] = 1;
+      out.push(r);
+    });
+    return out;
+  }
+  function focusPaint() {
+    document.querySelectorAll(".focus-w .fc-el").forEach(function (n) {
+      var st = +n.getAttribute("data-s");
+      if (st > 0) n.textContent = hms(Date.now() - st);
+    });
+  }
+  function focusWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.timer !== "function") return null;
+    var r = focusRes && focusRes.today === res.today ? focusRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "focus-w", t("w.focus"), r ? "timesheet" : "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("fc.none"))); return box; }
+    function act(label, cls, fn) {
+      var b = el("button", "chip fc-btn" + (cls ? " " + cls : ""), label);
+      b.type = "button";
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) fn(); });
+      return b;
+    }
+    var row = el("div", "fc-row");
+    if (r.run) {
+      var what = [r.run.name, r.run.desc].filter(Boolean).join(" · ") || t("fc.noname");
+      var now = el("div", "fc-now");
+      now.appendChild(el("span", "fc-what", what));
+      var elp = el("span", "fc-el", hms(Date.now() - r.run.s));
+      elp.setAttribute("data-s", String(r.run.s));
+      elp.setAttribute("role", "timer");
+      elp.setAttribute("aria-label", t("fc.since", { t: hm((function (d) { return (d.getHours() * 60 + d.getMinutes()) * 60000; })(new Date(r.run.s))) }));
+      now.appendChild(elp);
+      box.appendChild(now);
+      row.appendChild(act(t("fc.stop"), "primary", function () { H.open("timesheet", { stopTimer: true }); }));
+      row.appendChild(act(t("fc.pomo"), "", function () { H.open("time", { pane: "pomodoro" }); }));
+      if (!focusTick) focusTick = setInterval(focusPaint, 1000);
+    } else {
+      var tasks = focusTasks(res);
+      var sel = el("select", "e-in fc-task");
+      sel.setAttribute("aria-label", t("fc.task"));
+      var o0 = el("option", "", t("fc.pick"));
+      o0.value = "";
+      sel.appendChild(o0);
+      tasks.forEach(function (x, i) { var o = el("option", "", x.title); o.value = String(i); sel.appendChild(o); });
+      var inp = el("input", "e-in fc-in");
+      inp.type = "text";
+      inp.maxLength = 200;
+      inp.placeholder = t("fc.what");
+      inp.setAttribute("aria-label", t("fc.what"));
+      if (ui.fcText) inp.value = ui.fcText;
+      sel.addEventListener("change", function () { var x = tasks[+sel.value]; if (sel.value !== "" && x) inp.value = x.title; });
+      inp.addEventListener("input", function () { ui.fcText = inp.value; });
+      if (tasks.length) box.appendChild(sel);
+      box.appendChild(inp);
+      row.appendChild(act(t("fc.start"), "primary", function () {
+        var title = inp.value.replace(/\s+/g, " ").trim().slice(0, 200), x = sel.value !== "" ? tasks[+sel.value] : null;
+        ui.fcText = "";
+        if (!title) { H.open("timesheet", { toggle: true }); return; }
+        var st = { title: title };
+        var src = x && x.title === title ? focusSrc(x) : "";
+        if (src) st.src = src;
+        H.open("timesheet", { startTimer: st });
+      }));
+      row.appendChild(act(t("fc.pomo"), "", function () { H.open("time", { pane: "pomodoro" }); }));
+      if (focusTick) { clearInterval(focusTick); focusTick = 0; }
+    }
+    box.appendChild(row);
+    var day = r.goal ? t("fc.dayGoal", { d: hm(r.ms), g: hm(r.goal) }) : t("fc.day", { d: hm(r.ms) });
+    var foot = el("div", "more fc-day", day);
+    box.appendChild(foot);
+    if (r.goal) {
+      var bar = el("div", "fc-bar");
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", "100");
+      var pc = Math.min(100, Math.round(r.ms / r.goal * 100));
+      bar.setAttribute("aria-valuenow", String(pc));
+      bar.setAttribute("aria-label", day);
+      var fill = el("span", "fc-fill");
+      fill.style.width = pc + "%";
+      bar.appendChild(fill);
+      box.appendChild(bar);
+    }
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 9 (BR-TODAY-65): the week at a glance ----------
+  // Today (with the late tasks) and the next six days side by side. A
+  // to-do or an own event that does not repeat can be dragged onto
+  // another day (mouse; a long press on touch; Alt+←/→ from the
+  // keyboard); the app does it: To-Do moves the to-do with Undo
+  // ({ later: { list, item, to } }), Calendar opens the event with
+  // that day, saved on Save ({ postpone: { ev, date, to } }). The
+  // Dashboard writes nothing.
+  var GL_DAYS = 6, GL_SHOW = 5;
+  var glanceRes = null, glanceSeq = 0, glDrag = false;
+  function glanceLoad(res) {
+    var H = host(), my = ++glanceSeq;
+    if (!H || typeof H.days !== "function" || L.ids(layout).indexOf("glance") < 0) return;
+    H.days(GL_DAYS).then(function (o) {
+      if (my !== glanceSeq) return;
+      var was = JSON.stringify(glanceRes);
+      glanceRes = { today: res.today, v: o && o.today === res.today && Array.isArray(o.rows) ? o.rows : [] };
+      if (was !== JSON.stringify(glanceRes) && !editing && !glDrag && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  // How a row moves to another day, or null when it cannot.
+  function glanceMove(r) {
+    var tg = r && r.target;
+    if (r.app === "todo" && r.kind === "task" && tg && typeof tg.list === "string" && typeof tg.item === "string") {
+      return { k: "later", app: "todo", to: function (d) { return { later: { list: tg.list, item: tg.item, to: d } }; } };
+    }
+    if (r.app === "calendar") {
+      var a = (r.acts || []).filter(function (x) { return x && x.k === "postpone" && x.target && x.target.postpone; })[0];
+      if (a) return { k: "postpone", app: "calendar", to: function (d) { return { postpone: Object.assign({}, a.target.postpone, { to: d }) }; } };
+    }
+    return null;
+  }
+  function glanceLabel(d, i) {
+    if (i === 0) return t("wg.today");
+    if (i === 1) return t("wg.tomorrow");
+    try { return new Date(d + "T12:00:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric" }); }
+    catch (e) { return d.slice(8, 10); }
+  }
+  function glanceDo(r, d, label) {
+    var m = glanceMove(r), H = host();
+    if (!m || !H || !d || d === r.due) return;
+    say(t("wg.moved", { t: r.title, d: label }));
+    H.act({ k: m.k, app: m.app, target: m.to(d) });
+  }
+  function glanceDayAt(x, y) {
+    var n = document.elementFromPoint(x, y);
+    n = n && n.closest ? n.closest(".wg-day") : null;
+    return n;
+  }
+  function glanceDrag(chip, r, box, after) {
+    var st = null, moved = false;
+    function begin() {
+      st.on = true; glDrag = true;
+      chip.classList.add("wg-drag");
+      box.classList.add("wg-dragging");
+    }
+    function mark(n) {
+      box.querySelectorAll(".wg-day.drop").forEach(function (x) { if (x !== n) x.classList.remove("drop"); });
+      if (n && box.contains(n)) n.classList.add("drop");
+    }
+    function mv(e) {
+      if (!st || e.pointerId !== st.id) return;
+      var dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if (!st.on) {
+        if (st.touch) { if (Math.abs(dx) + Math.abs(dy) > 10) end(null); return; }   // a scroll
+        if (Math.abs(dx) + Math.abs(dy) < 6) return;
+        begin();
+      }
+      e.preventDefault();
+      chip.style.transform = "translate(" + dx + "px," + dy + "px)";
+      mark(glanceDayAt(e.clientX, e.clientY));
+    }
+    function end(e) {
+      if (!st || (e && e.pointerId !== st.id)) return;
+      clearTimeout(st.timer);
+      var on = st.on;
+      st = null; glDrag = false;
+      document.removeEventListener("pointermove", mv, true);
+      document.removeEventListener("pointerup", end, true);
+      document.removeEventListener("pointercancel", end, true);
+      chip.style.transform = "";
+      chip.classList.remove("wg-drag");
+      box.classList.remove("wg-dragging");
+      mark(null);
+      if (!on) return;
+      moved = true;
+      setTimeout(function () { moved = false; }, 0);
+      var n = e && e.type === "pointerup" ? glanceDayAt(e.clientX, e.clientY) : null;
+      if (n && box.contains(n)) glanceDo(r, n.getAttribute("data-day"), n.getAttribute("data-label"));
+      after();
+    }
+    chip.addEventListener("pointerdown", function (e) {
+      if (editing || st || (e.pointerType === "mouse" && e.button !== 0)) return;
+      st = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType === "touch", timer: 0 };
+      if (st.touch) st.timer = setTimeout(function () { if (st && !st.on) begin(); }, 450);
+      document.addEventListener("pointermove", mv, true);
+      document.addEventListener("pointerup", end, true);
+      document.addEventListener("pointercancel", end, true);
+    });
+    chip.addEventListener("touchmove", function (e) { if (st && st.on) e.preventDefault(); }, { passive: false });
+    chip.addEventListener("contextmenu", function (e) { if (st) e.preventDefault(); });
+    return function () { return moved; };
+  }
+  function glanceWidget(it, res) {
+    var H = host(), A = parentWin() && parentWin().OrosTodayAgg;
+    if (!H || typeof H.days !== "function" || !A) return null;
+    var rows = glanceRes && glanceRes.today === res.today ? glanceRes.v : undefined;
+    var box = chartShell(it, "glance-w", t("w.glance"), "");
+    if (rows === undefined) { box.appendChild(el("div", "more", t("wg.wait"))); return box; }
+    var today = res.today, days = [];
+    for (var i = 0; i <= GL_DAYS; i++) days.push(A.addDays(today, i));
+    var grid = el("div", "wg-days");
+    var all = ui.wgAll || (ui.wgAll = {});
+    days.forEach(function (d, i) {
+      var label = glanceLabel(d, i);
+      var mine = rows.filter(function (r) { return i === 0 ? r.due <= d : r.due === d; }).sort(function (a, b) {
+        var la = a.due < today ? 0 : 1, lb = b.due < today ? 0 : 1;
+        if (la !== lb) return la - lb;
+        if (a.time !== b.time) return a.time === null ? 1 : b.time === null ? -1 : a.time < b.time ? -1 : 1;
+        return a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1;
+      });
+      var col = el("div", "wg-day" + (i === 0 ? " wg-now" : ""));
+      col.setAttribute("data-day", d);
+      col.setAttribute("data-label", label);
+      col.setAttribute("role", "group");
+      col.setAttribute("aria-label", label);
+      var hd = el("div", "wg-head");
+      hd.appendChild(el("span", "wg-name", label));
+      if (mine.length) hd.appendChild(el("span", "wg-n", String(mine.length)));
+      col.appendChild(hd);
+      var ul = el("ul", "wg-list");
+      mine.forEach(function (r, j) {
+        if (j >= GL_SHOW && !all[d]) return;
+        var li = el("li", "");
+        var m = glanceMove(r), late = r.due < today;
+        var c = el("button", "wg-chip" + (late ? " late" : "") + (r.kind === "event" ? " ev" : "") + (m ? " can" : ""));
+        c.type = "button";
+        if (r.time) c.appendChild(el("span", "time", r.time));
+        c.appendChild(el("span", "wg-t", r.title));
+        var info = appInfo(r.app);
+        var tip = info.name + (late ? " · " + t("wg.late") : "") + (m ? " · " + t("wg.moveKey") : "");
+        c.title = tip;
+        c.setAttribute("aria-label", (r.time ? r.time + " " : "") + r.title + " · " + tip);
+        var dragged = m ? glanceDrag(c, r, box, function () { if (last) render(); }) : null;
+        c.addEventListener("click", function () { if (editing || (dragged && dragged())) return; H.open(r.app, r.target); });
+        if (m) {
+          c.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Alt+ArrowRight");
+          c.addEventListener("keydown", function (e) {
+            if (editing || !e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+            e.preventDefault();
+            var k = Math.max(0, Math.min(GL_DAYS, (late ? 0 : i) + (e.key === "ArrowRight" ? 1 : -1)));
+            glanceDo(r, days[k], glanceLabel(days[k], k));
+          });
+        }
+        li.appendChild(c);
+        ul.appendChild(li);
+      });
+      if (mine.length > GL_SHOW && !all[d]) {
+        var mb = el("button", "det-act wg-more", t("wg.more", { n: mine.length - GL_SHOW }));
+        mb.type = "button";
+        mb.setAttribute("aria-label", t("wg.moreN", { n: mine.length - GL_SHOW, d: label }));
+        mb.addEventListener("click", function () { all[d] = true; render(); });
+        var lm = el("li", "");
+        lm.appendChild(mb);
+        ul.appendChild(lm);
+      }
+      if (!mine.length) ul.appendChild(el("li", "wg-none", t("wg.none")));
+      col.appendChild(ul);
+      grid.appendChild(col);
+    });
+    box.appendChild(grid);
+    if (editing) box.appendChild(el("div", "more", t("wg.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 10 (BR-TODAY-67): orOS use ----------
+  // Which apps you use and for how long, today or the last 7 days, from
+  // Screen time on this device only (Chris 2026-12-21: the Dashboard may
+  // read it here; never orOS Gate, the Assistant, Automations or sync).
+  // Read only (rangeUse, no write); off = a line and Settings. Under
+  // Sensitive work only the total. Next to «AI use».
+  var USAGE_TOP = 5;
+  function stHost() {
+    var p = parentWin();
+    try { return p && p.orosScreenTime && typeof p.orosScreenTime.rangeUse === "function" ? p.orosScreenTime : null; } catch (e) { return null; }
+  }
+  function usDur(secs) { return secs < 60 ? t("us.lt1") : dur(Math.round(secs / 60)); }
+  function usageWidget(it, res) {
+    var S = stHost(), H = host();
+    if (!S || !H) return null;
+    var n = ui.usN === 7 ? 7 : 1, u = null;
+    try { u = S.rangeUse(n); } catch (e) { u = null; }
+    if (!u) return null;
+    var box = chartShell(it, "usage-w", t("w.usage"), "");
+    var head = box.querySelector(".cash-head");
+    function settings() { if (!editing) H.open("settings", { section: "screentime" }); }
+    var set = el("button", "det-act cash-open", t("us.set"));
+    set.type = "button";
+    set.addEventListener("click", function (e) { e.stopPropagation(); settings(); });
+    head.appendChild(set);
+    if (!u.on) {
+      box.appendChild(el("div", "more", t("us.off")));
+      return box;
+    }
+    var g = el("div", "pd-pick");
+    g.setAttribute("role", "group");
+    g.setAttribute("aria-label", t("us.range"));
+    [1, 7].forEach(function (v) {
+      var b = el("button", "chip pd-k", t(v === 1 ? "us.today" : "us.week"));
+      b.type = "button";
+      b.setAttribute("aria-pressed", v === n ? "true" : "false");
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (editing || v === n) return; ui.usN = v; saveUi(); render(); });
+      g.appendChild(b);
+    });
+    box.appendChild(g);
+    box.appendChild(el("div", "cash-big", usDur(u.total)));
+    if (n === 7 && u.days.length) {
+      var top = Math.max.apply(null, u.days.map(function (d) { return d.total; }).concat([1]));
+      var bars = el("div", "us-days");
+      bars.setAttribute("aria-hidden", "true");
+      u.days.forEach(function (d) {
+        var c = el("span", "us-day");
+        var f = el("span", "us-fill");
+        f.style.height = Math.max(2, Math.round(d.total / top * 100)) + "%";
+        c.appendChild(f);
+        c.title = d.day + " · " + usDur(d.total);
+        bars.appendChild(c);
+      });
+      box.appendChild(bars);
+    }
+    if (H.strict && H.strict()) { box.appendChild(el("div", "more", t("us.strict"))); return box; }
+    var list = u.apps.slice(0, USAGE_TOP), max = list.length ? list[0].secs || 1 : 1;
+    var ul = el("ul", "us-apps");
+    list.forEach(function (a) {
+      var nm = a.id === "~desk" ? t("us.desk") : a.id === "~sens" ? t("us.sens") : (a.name || appInfo(a.id).name || a.id);
+      var li = el("li");
+      var b = el("button", "us-app");
+      b.type = "button";
+      b.appendChild(el("span", "us-n", nm));
+      b.appendChild(el("span", "us-t", usDur(a.secs)));
+      var bar = el("span", "us-bar");
+      var fill = el("span", "us-fill");
+      fill.style.width = Math.max(2, Math.round(a.secs / max * 100)) + "%";
+      bar.appendChild(fill);
+      b.appendChild(bar);
+      b.setAttribute("aria-label", t("us.app", { a: nm, d: usDur(a.secs) }));
+      if (a.id.charAt(0) === "~") b.disabled = true;
+      else b.addEventListener("click", function () { if (!editing) H.open(a.id); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    if (!list.length) ul.appendChild(el("li", "more", t("us.none")));
+    box.appendChild(ul);
+    box.appendChild(el("div", "more us-local", t("us.local")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 12 (BR-TODAY-66): your own cards ----------
+  // A card "u:<n>" shows one number or one app's list, chosen in
+  // Customise (its item options, device-local like the layout). Numbers:
+  // the number row (this month and this year), the goal measures
+  // (income, sales, orders, each habit; w/m/y) and per app how many are
+  // late, today and in the next 7 days. Lists: an app's rows (late and
+  // today, or the next 7 or 14 days). Read only; a tap opens the app.
+  var CUST_KEY = /^[A-Za-z0-9._:~-]{1,60}$/, CUST_ROWS = 8;
+  var custRes = null, custSeq = 0;
+  function custItems() { return L.norm(layout).items.filter(function (x) { return L.isCust(x.id); }); }
+  function custLoad(res) {
+    var H = host(), my = ++custSeq;
+    if (!H || typeof H.days !== "function" || !custItems().some(function (x) { return L.opt(x, "s") === "l" && L.opt(x, "d") && L.opt(x, "d") !== "0"; })) return;
+    H.days(14).then(function (o) {
+      if (my !== custSeq) return;
+      var was = JSON.stringify(custRes);
+      custRes = { today: res.today, v: o && o.today === res.today && Array.isArray(o.rows) ? o.rows : [] };
+      if (was !== JSON.stringify(custRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  var GOAL_APP = { in: "budget", sales: "invoices", orders: "shop", habit: "habits" };
+  // The numbers there are now: → [{ k, label, v, app, grp }]
+  // An app's counts are listed when it has rows now or keep (the card's
+  // own key) names it, so the list stays short.
+  function custNums(res, keep) {
+    var out = [], seen = {}, r = statsOf(res);
+    function add(k, label, v, app, grp) {
+      if (seen[k] || !CUST_KEY.test(k)) return;
+      seen[k] = 1;
+      out.push({ k: k, label: label, v: v, app: app, grp: grp });
+    }
+    if (r && !r.strict) {
+      kpiTiles(r, "m").concat(kpiTiles(r, "ytd")).forEach(function (x) { add(x.k, t(x.k), x.v, x.app, "money"); });
+      GOAL_KINDS.forEach(function (k) {
+        var hs = k === "habit" ? (r.habits && Array.isArray(r.habits.list) ? r.habits.list : []) : [null];
+        hs.forEach(function (h) {
+          GOAL_PERS[k].forEach(function (p) {
+            var g = { k: k, p: p };
+            if (h) g.h = h.id;
+            var x = goalNow(g, r, res.today);
+            if (x) add("g:" + k + ":" + p + (h ? ":" + h.id : ""), goalName(g, x), goalFmt(x, x.v), GOAL_APP[k], "per");
+          });
+        });
+      });
+    }
+    var g = res.groups || {}, cnt = {}, wk = {};
+    function c(row, w) { if (row && row.app) { (cnt[row.app] = cnt[row.app] || { late: 0, today: 0 })[w]++; } }
+    (g.overdue || []).forEach(function (row) { c(row, "late"); });
+    (g.today || []).forEach(function (row) { c(row, "today"); });
+    if (weekRes && weekRes.today === res.today) weekRes.list.forEach(function (x) { wk[x.id] = x.n; });
+    (res.apps || []).filter(function (a) { return a.on; }).forEach(function (a) {
+      if (!cnt[a.id] && !wk[a.id] && String(keep || "").indexOf("c:" + a.id + ":") !== 0) return;
+      var n = cnt[a.id] || { late: 0, today: 0 };
+      add("c:" + a.id + ":late", t("cu.late", { a: a.name }), String(n.late), a.id, "count");
+      add("c:" + a.id + ":today", t("cu.today", { a: a.name }), String(n.today), a.id, "count");
+      add("c:" + a.id + ":week", t("cu.week", { a: a.name }), String(wk[a.id] || 0), a.id, "count");
+    });
+    return out;
+  }
+  // One app's rows for the card: late and today from the summary, or
+  // the next 7 / 14 days from host days(14). undefined = still reading.
+  function custRows(res, app, d) {
+    var g = res.groups || {};
+    if (!d || d === "0") return (g.overdue || []).concat(g.today || []).filter(function (r) { return r.app === app && r.kind !== "info"; });
+    var rows = custRes && custRes.today === res.today ? custRes.v : undefined;
+    if (rows === undefined) return undefined;
+    var A = parentWin() && parentWin().OrosTodayAgg, lastDay = A ? A.addDays(res.today, +d) : res.today;
+    return rows.filter(function (r) { return r.app === app && r.due <= lastDay; });
+  }
+  function custName(it, res) {
+    if (it.name) return it.name;
+    var s = L.opt(it, "s");
+    if (s === "n" && res) {
+      var x = custNums(res, L.opt(it, "k")).filter(function (n) { return n.k === L.opt(it, "k"); })[0];
+      if (x) return x.label;
+    }
+    if (s === "l" && L.opt(it, "a")) return t("cu.listOf", { a: appInfo(L.opt(it, "a")).name, d: t("cu.d" + (L.opt(it, "d") || "0")) });
+    return t("w.cust");
+  }
+  function custWidget(it, res) {
+    var H = host();
+    if (!H) return null;
+    var s = L.opt(it, "s"), title = custName(it, res);
+    var box = chartShell(it, "cust-w", title, "");
+    if (s === "n" && L.opt(it, "k")) {
+      var r = statsOf(res), k = L.opt(it, "k");
+      var x = custNums(res, k).filter(function (n) { return n.k === k; })[0];
+      if (!x) { box.appendChild(el("div", "more", r === undefined && !/^c:/.test(k) ? t("cs.wait") : r && r.strict ? t("k.strict") : t("cu.gone"))); return box; }
+      var b = el("button", "cust-num");
+      b.type = "button";
+      b.appendChild(el("span", "cash-big", x.v));
+      b.setAttribute("aria-label", t("k.open", { k: x.label, v: x.v, app: appInfo(x.app).name }));
+      b.addEventListener("click", function () { if (!editing) H.open(x.app); });
+      box.appendChild(b);
+      return box;
+    }
+    if (s === "l" && L.opt(it, "a")) {
+      var app = L.opt(it, "a"), rows = custRows(res, app, L.opt(it, "d"));
+      if (rows === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+      var head = box.querySelector(".cash-head"), open = el("button", "det-act cash-open", t("cs.open"));
+      open.type = "button";
+      open.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) H.open(app); });
+      head.appendChild(open);
+      var ul = el("ul", "rows");
+      rows.slice(0, CUST_ROWS).forEach(function (r) { ul.appendChild(rowEl(r, !!(r.due && r.due < res.today), res.today)); });
+      if (!rows.length) ul.appendChild(el("li", "more w-none", t("cu.none")));
+      box.appendChild(ul);
+      if (rows.length > CUST_ROWS) box.appendChild(el("div", "more", t("cu.moreN", { n: rows.length - CUST_ROWS })));
+      return box;
+    }
+    box.appendChild(el("div", "more", t("cu.unset")));
+    return box;
+  }
+  // Customise: what the card shows (selects; a change re-draws).
+  function custTools(it, more) {
+    if (!L.isCust(it.id) || !last) return;
+    function sel(k, label, opts, val, groups) {
+      var lab = el("label", "e-opt");
+      lab.appendChild(el("span", "e-opt-k", label));
+      var s0 = el("select", "e-in opt-" + k);
+      s0.setAttribute("aria-label", t("e.opt", { k: label, w: custName(it, last) }));
+      var o0 = el("option", "", k === "d" ? t("cu.d0") : t("cu.pick"));
+      o0.value = "";
+      s0.appendChild(o0);
+      var gs = {};
+      opts.forEach(function (o) {
+        var parent = s0;
+        if (groups && o[2]) {
+          if (!gs[o[2]]) { gs[o[2]] = el("optgroup"); gs[o[2]].label = t("cu.g." + o[2]); s0.appendChild(gs[o[2]]); }
+          parent = gs[o[2]];
+        }
+        var op = el("option", "", o[1]);
+        op.value = o[0];
+        parent.appendChild(op);
+      });
+      s0.value = val;
+      s0.addEventListener("change", function () {
+        setLayout(L.setOpt(layout, it.id, k, s0.value));
+        if (last) { custLoad(last); statsLoad(last); }
+        render();
+        focusLater(it.id, "opt-" + k);
+      });
+      lab.appendChild(s0);
+      more.appendChild(lab);
+    }
+    var s = L.opt(it, "s");
+    sel("s", t("cu.what"), [["n", t("cu.num")], ["l", t("cu.list")]], s);
+    if (s === "n") {
+      sel("k", t("cu.num"), custNums(last, L.opt(it, "k")).map(function (x) { return [x.k, x.label + " (" + x.v + ")", x.grp]; }), L.opt(it, "k"), true);
+    } else if (s === "l") {
+      sel("a", t("cu.app"), (last.apps || []).filter(function (a) { return a.on; }).map(function (a) { return [a.id, a.name]; }), L.opt(it, "a"));
+      sel("d", t("cu.days"), [["7", t("cu.d7")], ["14", t("cu.d14")]], L.opt(it, "d"));
+    }
+  }
+
+  // ---------- Πίνακας proposal 14 (BR-TODAY-69): orders to send ----------
+  // The shop's orders waiting to be sent (WooCommerce "processing"),
+  // read live through Connected services (host.ship, kept 5 minutes):
+  // number, date, items and total, never a customer's name. A row opens
+  // Stock's shop window at that order, where Record the sale (stock
+  // down) and Completed are; without Stock, the Shop app. Read only.
+  var shipRes, shipSeq = 0;
+  function shipLoad(res, fresh) {
+    var H = host(), my = ++shipSeq;
+    if (!H || typeof H.ship !== "function" || L.ids(layout).indexOf("ship") < 0) return;
+    H.ship(!!fresh).then(function (o) {
+      if (my !== shipSeq) return;
+      var was = JSON.stringify(shipRes);
+      shipRes = { today: res.today, v: o || null };
+      if ((fresh || was !== JSON.stringify(shipRes)) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function shipDate(at, today) {
+    var d = String(at || "").slice(0, 10);
+    if (d === today) return t("today");
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    if (!m) return "";
+    try { return new Date(+m[1], +m[2] - 1, +m[3], 12).toLocaleDateString(loc(), { day: "numeric", month: "short" }); } catch (e) { return d; }
+  }
+  function shipWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.ship !== "function") return null;
+    var r = shipRes ? shipRes.v : undefined;
+    if (r === null && !editing) return null;            // no shop connected
+    var stock = (res.apps || []).some(function (a) { return a.id === "stock"; });
+    function go(acct, order) {
+      if (editing) return;
+      if (stock) H.open("stock", order ? { view: "shop", tab: "orders", acct: acct, order: order } : { view: "shop", tab: "orders", acct: acct });
+      else H.open("shop");
+    }
+    var box = chartShell(it, "ship-w", t("w.ship"), "");
+    var head = box.querySelector(".cash-head");
+    var again = el("button", "det-act cash-open", t("sh.again"));
+    again.type = "button";
+    again.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) { shipRes = undefined; render(); shipLoad(res, true); } });
+    head.appendChild(again);
+    if (r === undefined) { box.appendChild(el("div", "more", t("sh.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("d.ship"))); return box; }
+    if (r.strict) { box.appendChild(el("div", "more", t("sh.strict"))); return box; }
+    var shops = r.shops || [], total = 0, many = shops.length > 1;
+    shops.forEach(function (s) { total += s.list.length; });
+    var big = el("div", "cash-big", total ? t("sh.n", { n: total + (shops.some(function (s) { return s.more; }) ? "+" : "") }) : t("sh.none"));
+    box.appendChild(big);
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 6 : 12;
+    shops.forEach(function (s) {
+      var name = s.name || t("sh.shop");
+      if (s.err) { box.appendChild(el("div", "more warn", t(s.err === "keys" ? "sh.keys" : "sh.err", { s: name }))); return; }
+      if (!s.list.length) return;
+      if (many) box.appendChild(el("div", "ship-shop", name));
+      var ul = el("ul", "ship-list");
+      s.list.slice(0, cap).forEach(function (o) {
+        var li = el("li");
+        var b = el("button", "ship-row");
+        b.type = "button";
+        var d = shipDate(o.at, res.today), a = cashMoney(o.total, o.cur);
+        b.appendChild(el("span", "ship-no", "#" + o.no));
+        b.appendChild(el("span", "ship-d", d));
+        b.appendChild(el("span", "ship-n", t("sh.items", { n: o.n })));
+        b.appendChild(el("span", "ship-a", a));
+        b.setAttribute("aria-label", t("sh.row", { no: o.no, d: d, n: o.n, a: a }));
+        b.title = t("sh.hint");
+        b.addEventListener("click", function () { go(s.acct, o.id); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (s.more || s.list.length > cap) {
+        var m = el("button", "det-act ship-more", t("sh.more"));
+        m.type = "button";
+        m.addEventListener("click", function () { go(s.acct, 0); });
+        box.appendChild(m);
+      }
+    });
+    if (total && it.size !== "S") box.appendChild(el("div", "more", t("sh.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 20 (BR-TODAY-70): your sites ----------
+  // Each site's health, from the attention items its orOS Connect
+  // digest sends (Shop's last read, today/ext.js sites(); orOS Connect
+  // 1.8.0): updates (core, plugins, themes, PHP), backup, SSL, errors
+  // (fatal errors, paused extensions) and Site Health. A row with a
+  // warning opens the site's own admin page in a new tab. Nothing is
+  // asked of the site here; Refresh asks Shop for a read. Read only.
+  var SITE_CHECKS = [
+    ["upd", ["orc-updates-core", "orc-updates-plugins", "orc-updates-themes", "orc-php-eol"]],
+    ["bak", ["orc-backup-old", "orc-backup-none"]],
+    ["ssl", ["orc-ssl-expiry"]],
+    ["err", ["orc-fatal-errors", "orc-paused-extensions"]],
+    ["hlt", ["orc-health-critical"]]
+  ];
+  // A site's cleaned attention list → [{ c, list }] in SITE_CHECKS order.
+  function siteChecks(att) {
+    return SITE_CHECKS.map(function (c) {
+      return { c: c[0], list: (att || []).filter(function (s) {
+        return c[1].some(function (k) { return s.id === k || s.id.indexOf(k + "-") === 0; });
+      }) };
+    });
+  }
+  function sitesWidget(it, res) {
+    var X = window.OrosTodayExt, ctx = attnCtx();
+    if (!X || typeof X.sites !== "function" || !X.allowed(ctx)) return null;
+    var list = X.sites();
+    if (!list.length && !editing) return null;
+    var box = chartShell(it, "sites-w", t("w.sites"), "");
+    if (!list.length) { box.appendChild(el("div", "more", t("si.none"))); return box; }
+    var anyOld = false;
+    list.slice(0, it.size === "S" ? 1 : 6).forEach(function (s) {
+      var age = X.ageOf(s.m);
+      if (age) anyOld = true;
+      var sec = el("div", "site-b" + (age ? " x-" + age : ""));
+      var hd = el("div", "site-h");
+      hd.appendChild(el("span", "site-n", s.site));
+      if (s.m) hd.appendChild(el("span", "site-at" + (age === "stale" ? " late" : ""), X.when(ctx, s.m)));
+      sec.appendChild(hd);
+      var ul = el("ul", "site-checks");
+      siteChecks(s.att).forEach(function (c) {
+        var top = c.list[0], li = el("li");
+        var b = el("button", "site-c" + (top ? " lv-" + top.level : " ok"));
+        b.type = "button";
+        var st = top ? (c.list.length > 1 ? top.title + " +" + (c.list.length - 1) : top.title) : t("si.ok");
+        b.appendChild(el("span", "site-k", t("si." + c.c)));
+        b.appendChild(el("span", "site-s", st));
+        if (top && top.why && it.size !== "S") b.appendChild(el("span", "site-w", top.why));
+        b.setAttribute("aria-label", t("si.row", { c: t("si." + c.c), s: st }));
+        var link = top && (top.link || (c.list.filter(function (x) { return x.link; })[0] || {}).link);
+        if (link) {
+          b.title = t("si.open");
+          b.addEventListener("click", function () { if (!editing) X.openUrl(link); });
+        } else b.disabled = true;
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      box.appendChild(sec);
+    });
+    var f = el("div", "det-acts x-foot");
+    f.appendChild(el("span", "more", t("si.need")));
+    if (anyOld) f.appendChild(X.refreshBtn(ctx));
+    box.appendChild(f);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 21 (BR-TODAY-71): creators' shares ----------
+  // What each shop still owes its creators (Revenue Splitter, the digest's
+  // splits from Shop's last read, today/ext.js splits()). A name opens
+  // Shop's Partners tab at that creator; Paid opens a new expense in
+  // Budget with the note and the amount filled in (budget newTx), saved
+  // only there. Money follows Hide amounts; Sensitive work hides it.
+  function rsWidget(it, res) {
+    var X = window.OrosTodayExt, ctx = attnCtx(), H = host();
+    if (!H || !X || typeof X.splits !== "function") return null;
+    var shops = X.splits(ctx);
+    if (!shops.length && !editing) return null;
+    var box = chartShell(it, "rs-w", t("w.rs"), "");
+    if (!shops.length) { box.appendChild(el("div", "more", t("d.rs"))); return box; }
+    if (H.strict && H.strict()) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    var budget = (res.apps || []).some(function (a) { return a.id === "budget"; });
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 5 : 10, many = shops.length > 1, any = false;
+    shops.forEach(function (s) {
+      var cur = s.cur || "EUR", owed = s.rows.filter(function (r) { return r.rem > 0; }), sum = 0;
+      owed.forEach(function (r) { sum += r.rem; });
+      if (many) box.appendChild(el("div", "ship-shop", s.site || s.acct));
+      if (!owed.length) { box.appendChild(el("div", "more", t("rs.none"))); return; }
+      any = true;
+      box.appendChild(el("div", "cash-big", t("rs.owed", { a: cashMoney(sum, cur) })));
+      var ul = el("ul", "rs-list");
+      owed.slice(0, cap).forEach(function (r) {
+        var li = el("li", "rs-row"), a = cashMoney(r.rem, cur), p = cashMoney(r.pay, cur);
+        var nb = el("button", "rs-n");
+        nb.type = "button";
+        nb.appendChild(el("span", "rs-name", r.n));
+        nb.appendChild(el("span", "rs-a", a));
+        if (it.size !== "S") nb.appendChild(el("span", "rs-p", t("rs.payd", { p: p })));
+        nb.setAttribute("aria-label", t("rs.row", { n: r.n, a: a, p: p }));
+        nb.addEventListener("click", function () { if (!editing) H.open("shop", { shop: s.acct, view: "partners", q: r.n }); });
+        li.appendChild(nb);
+        if (budget) {
+          var pb = el("button", "det-act rs-pay", t("rs.paid"));
+          pb.type = "button";
+          pb.title = t("rs.hint");
+          pb.setAttribute("aria-label", t("rs.paidTo", { n: r.n }));
+          pb.addEventListener("click", function () {
+            if (!editing) H.open("budget", { newTx: { n: t("rs.note", { n: r.n }), a: r.rem } });
+          });
+          li.appendChild(pb);
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (owed.length > cap) {
+        var m = el("button", "det-act ship-more", t("rs.more", { n: owed.length - cap }));
+        m.type = "button";
+        m.addEventListener("click", function () { if (!editing) H.open("shop", { shop: s.acct, view: "partners" }); });
+        box.appendChild(m);
+      }
+    });
+    if (any && budget && it.size !== "S") box.appendChild(el("div", "more", t("rs.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 26 (BR-TODAY-72): to invoice ----------
+  // Timesheet's time and extra charges not invoiced yet, per client
+  // (host.unbilled → provider unbilled, the To invoice tab's own sums).
+  // Invoice now = Timesheet { tab: "bill", invoice: cid }: Billing's new
+  // invoice for that client, filled, saved only on Save (W17). Read only.
+  var billRes, billSeq = 0;
+  function billLoad(res) {
+    var H = host(), my = ++billSeq;
+    if (!H || typeof H.unbilled !== "function" || L.ids(layout).indexOf("bill") < 0) return;
+    H.unbilled().then(function (o) {
+      if (my !== billSeq) return;
+      var was = JSON.stringify(billRes);
+      billRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(billRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function billWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.unbilled !== "function") return null;
+    var r = billRes ? billRes.v : undefined;
+    if (r === null && !editing) return null;            // no Timesheet
+    if (r && !r.strict && !r.rows.length && !editing) return null;
+    var box = chartShell(it, "bill-w", t("w.bill"), "timesheet");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("d.bill"))); return box; }
+    if (r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r.rows.length) { box.appendChild(el("div", "more", t("bi.none"))); return box; }
+    var inv = (res.apps || []).some(function (a) { return a.id === "invoices"; }), sum = 0;
+    r.rows.forEach(function (x) { sum += x.amount; });
+    box.appendChild(el("div", "cash-big", t("bi.total", { a: cashMoney(sum, r.cur) })));
+    var cap = it.size === "S" ? 2 : it.size === "M" ? 4 : 10;
+    var ul = el("ul", "rs-list");
+    r.rows.slice(0, cap).forEach(function (x) {
+      var li = el("li", "rs-row"), c = x.name || t("bi.noCli"), a = cashMoney(x.amount, r.cur);
+      var tm = x.ms > 0 ? dur(Math.round(x.ms / 60000)) : "", d = shipDate(x.since, res.today);
+      var nb = el("button", "rs-n");
+      nb.type = "button";
+      nb.appendChild(el("span", "rs-name", c));
+      nb.appendChild(el("span", "rs-a", a));
+      if (it.size !== "S") nb.appendChild(el("span", "rs-p", [tm, d ? t("bi.since", { d: d }) : ""].filter(Boolean).join(" · ")));
+      nb.setAttribute("aria-label", t("bi.row", { c: c, t: tm || "0", a: a, d: d || "—" }));
+      nb.addEventListener("click", function () { if (!editing) H.open("timesheet", { tab: "bill" }); });
+      li.appendChild(nb);
+      if (inv) {
+        var pb = el("button", "det-act rs-pay", t("bi.inv"));
+        pb.type = "button";
+        pb.title = t("bi.hint");
+        pb.setAttribute("aria-label", t("bi.invTo", { c: c }));
+        pb.addEventListener("click", function () { if (!editing) H.open("timesheet", { tab: "bill", invoice: x.cid }); });
+        li.appendChild(pb);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (r.rows.length > cap) {
+      var m = el("button", "det-act ship-more", t("bi.more", { n: r.rows.length - cap }));
+      m.type = "button";
+      m.addEventListener("click", function () { if (!editing) H.open("timesheet", { tab: "bill" }); });
+      box.appendChild(m);
+    }
+    if (inv && it.size !== "S") box.appendChild(el("div", "more", t("bi.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 15 (BR-TODAY-73): pre-orders ----------
+  // Each shop's pre-order titles (digest dates.pre, Shop's last read,
+  // ext.js preorders()) with the copies and orders so far (titles rows),
+  // beside the title's print run from Publishing (host.runs, matched by
+  // the format's shop product). A title opens in Publishing when it is
+  // there, else Shop. Read only.
+  var preRuns = [], preSeq = 0;
+  function preLoad(res) {
+    var H = host(), my = ++preSeq;
+    if (!H || typeof H.runs !== "function" || L.ids(layout).indexOf("pre") < 0) return;
+    H.runs().then(function (l) {
+      if (my !== preSeq) return;
+      var was = JSON.stringify(preRuns);
+      preRuns = Array.isArray(l) ? l : [];
+      if (was !== JSON.stringify(preRuns) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function preTitle(pid) {
+    for (var i = 0; i < preRuns.length; i++) if (preRuns[i].pids.indexOf(pid) >= 0) return preRuns[i];
+    return null;
+  }
+  function preWidget(it, res) {
+    var X = window.OrosTodayExt, ctx = attnCtx(), H = host();
+    if (!H || !X || typeof X.preorders !== "function") return null;
+    var shops = X.preorders(ctx);
+    if (!shops.length && !editing) return null;
+    var box = chartShell(it, "pre-w", t("w.pre"), "");
+    if (!shops.length) { box.appendChild(el("div", "more", t("d.pre"))); return box; }
+    var cap = it.size === "S" ? 2 : it.size === "M" ? 4 : 10, many = shops.length > 1, pub = (res.apps || []).some(function (a) { return a.id === "publish"; });
+    shops.forEach(function (s) {
+      if (many) box.appendChild(el("div", "ship-shop", s.site || s.acct));
+      var ul = el("ul", "pre-list");
+      s.rows.slice(0, cap).forEach(function (r) {
+        var ti = preTitle(r.id), run = ti ? ti.run : 0, li = el("li");
+        var b = el("button", "pre-row");
+        b.type = "button";
+        var copies = t("pr.copies", { n: r.q }), runTx = run ? t("pr.run", { n: run }) : t("pr.noRun");
+        b.appendChild(el("span", "pre-t", r.n));
+        b.appendChild(el("span", "pre-q" + (run && r.q > run ? " over" : ""), copies + " · " + runTx));
+        if (run) {
+          var bar = el("span", "us-bar" + (r.q > run ? " over" : ""));
+          var fill = el("span", "us-fill");
+          fill.style.width = Math.max(2, Math.min(100, Math.round(r.q / run * 100))) + "%";
+          bar.appendChild(fill);
+          b.appendChild(bar);
+        }
+        if (it.size !== "S") {
+          var bits = [r.r ? t("pr.rel", { d: shipDate(r.r, res.today) }) : t("pr.tba")];
+          if (r.pe) bits.push(t("pr.end", { d: shipDate(r.pe, res.today) }));
+          if (r.o) bits.push(t("pr.orders", { n: r.o }));
+          b.appendChild(el("span", "pre-m", bits.join(" · ")));
+        }
+        b.setAttribute("aria-label", t("pr.row", { t: r.n, c: copies, r: runTx }) + (run && r.q > run ? ". " + t("pr.over") : ""));
+        if (ti && pub && !run) b.title = t("pr.setRun");
+        b.addEventListener("click", function () {
+          if (editing) return;
+          if (ti && pub) H.open("publish", { title: ti.id });
+          else H.open("shop", { shop: s.acct, view: "products" });
+        });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    });
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 16 (BR-TODAY-74): runs out soon ----------
+  // Stock's products that run out within 90 days at the pace of the last
+  // 30 (host.runout → provider runout). A name opens the product in
+  // Stock; Kanban card opens Kanban's quick add with "Reprint / reorder:
+  // <name>" and a note filled in, due a week before the day it runs out
+  // ({ asNew }): added only on Enter there. Read only.
+  var roRes, roSeq = 0;
+  function runoutLoad(res) {
+    var H = host(), my = ++roSeq;
+    if (!H || typeof H.runout !== "function" || L.ids(layout).indexOf("runout") < 0) return;
+    H.runout().then(function (o) {
+      if (my !== roSeq) return;
+      var was = JSON.stringify(roRes);
+      roRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(roRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function roQty(q) {
+    try { return new Intl.NumberFormat(loc(), { maximumFractionDigits: 3 }).format(q / 1000); } catch (e) { return String(q / 1000); }
+  }
+  function roDue(today, days) {
+    var A = parentWin() && parentWin().OrosTodayAgg;
+    try { return A ? A.addDays(today, Math.max(0, days - 7)) : ""; } catch (e) { return ""; }
+  }
+  function runoutWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.runout !== "function") return null;
+    var r = roRes ? roRes.v : undefined;
+    if ((r === null || (r && !r.length)) && !editing) return null;
+    var box = chartShell(it, "ro-w", t("w.runout"), "stock");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("d.runout"))); return box; }
+    if (!r.length) { box.appendChild(el("div", "more", t("ro.none"))); return box; }
+    var kb = (res.apps || []).some(function (a) { return a.id === "kanban"; });
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 5 : 10;
+    var ul = el("ul", "rs-list");
+    r.slice(0, cap).forEach(function (x) {
+      var li = el("li", "rs-row"), q = roQty(x.q);
+      var d = x.out ? t("ro.d0") : x.days === 1 ? t("ro.d1") : t("ro.days", { n: x.days });
+      var nb = el("button", "rs-n");
+      nb.type = "button";
+      nb.appendChild(el("span", "rs-name", x.n));
+      nb.appendChild(el("span", "rs-a" + (x.days <= 14 ? " late" : ""), d));
+      if (it.size !== "S") nb.appendChild(el("span", "rs-p", t("ro.left", { q: q })));
+      nb.setAttribute("aria-label", t("ro.row", { n: x.n, q: q, d: d }));
+      nb.addEventListener("click", function () { if (!editing) H.open("stock", { item: x.id }); });
+      li.appendChild(nb);
+      if (kb) {
+        var cb = el("button", "det-act rs-pay", t("ro.card"));
+        cb.type = "button";
+        cb.title = t("ro.hint");
+        cb.setAttribute("aria-label", t("ro.cardFor", { n: x.n }));
+        cb.addEventListener("click", function () {
+          if (editing) return;
+          var nv = { title: t("ro.title", { n: x.n }), note: t("ro.notes", { q: q, d: x.days }) }, due = roDue(res.today, x.days);
+          if (due) nv.due = due;
+          H.open("kanban", { asNew: nv });
+        });
+        li.appendChild(cb);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (kb && it.size !== "S") box.appendChild(el("div", "more", t("ro.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας BR-TODAY-75: the shop's sales per day ----------
+  // Store Pulse 1.10.0 / orOS Connect 1.9.0 sales.daily (Shop's last
+  // read, shop provider stats daily): gross per day for the last 28 (M)
+  // or 56 days (L, F), this week against the one before, the best day.
+  // A shop on an older Store Pulse gets one line. Read only.
+  function dailyAt(s, i) {
+    var d = new Date(s + "T12:00:00");
+    d.setDate(d.getDate() + i);
+    return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+  }
+  function dailyWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "daily-w", t("w.daily"), "shop");
+    var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return x.daily || x.dailyErr; }); });
+    if (st !== false) return st;
+    var want = it.size === "M" ? 28 : 56;
+    r.shop.shops.forEach(function (x) {
+      if (r.shop.shops.length > 1 && (x.daily || x.dailyErr)) box.appendChild(el("div", "day-head", x.a));
+      if (!x.daily) { if (x.dailyErr) box.appendChild(el("div", "more", t("dy.need", { s: x.a }))); return; }
+      var cur = x.cur || "EUR", n = Math.min(want, x.daily.g.length), off = x.daily.g.length - n;
+      var g = x.daily.g.slice(off), o = x.daily.o.slice(off), sum = function (a, i, j) { var v = 0; for (var k = Math.max(0, i); k < j; k++) v += a[k] || 0; return v; };
+      var l7 = sum(g, n - 7, n), p7 = sum(g, n - 14, n - 7), lo = sum(o, n - 7, n);
+      box.appendChild(el("div", "more", t("dy.last7", { a: cashMoney(l7, cur), o: lo }) + (n >= 14 ? " · " + t("dy.prev7", { a: cashMoney(p7, cur) }) : "")));
+      var hi = 1, best = -1;
+      g.forEach(function (v, i) { if (v > hi) { hi = v; best = i; } });
+      var W = 600, Hh = 120, top = 6, base = 100, slot = W / n, bw = Math.max(2, slot * 0.7);
+      var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart daily-chart", role: "img", "aria-label": t("dy.aria", { n: n }) });
+      g.forEach(function (v, i) {
+        var day = dailyAt(x.daily.s, off + i), xx = i * slot + slot / 2, hh = (base - top) * Math.max(0, v) / hi;
+        var rc = svgEl("rect", { x: (xx - bw / 2).toFixed(1), y: (base - hh).toFixed(1), width: bw.toFixed(1), height: Math.max(0, hh).toFixed(1), rx: 1,
+                                class: "bar-in" + (i >= n - 7 ? " now" : "") });
+        var tt = svgEl("title");
+        tt.textContent = t("dy.day", { d: dayShort(day), a: cashMoney(v, cur), o: o[i] || 0 });
+        rc.appendChild(tt);
+        svg.appendChild(rc);
+        if (i % 7 === (n - 1) % 7) {
+          var lab = svgEl("text", { x: xx.toFixed(1), y: Hh - 4, "text-anchor": i === n - 1 ? "end" : "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") });
+          lab.textContent = dayShort(day);
+          svg.appendChild(lab);
+        }
+      });
+      box.appendChild(svg);
+      if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
+    });
+    staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 32 (BR-TODAY-86): the week report ----------
+  // host.weekReport: this week from Monday to today against all of last
+  // week (money in/out, invoiced, shop sales and orders, hours, habit
+  // check-ins); on Sunday it is marked as the week's report. «Copy as
+  // text» puts the same lines on the clipboard (amounts as shown, so
+  // Hide amounts keeps them hidden). Read only.
+  var rpRes, rpSeq = 0;
+  function reportLoad(res) {
+    var H = host(), my = ++rpSeq;
+    if (!H || typeof H.weekReport !== "function" || L.ids(layout).indexOf("report") < 0) return;
+    H.weekReport().then(function (o) {
+      if (my !== rpSeq) return;
+      var was = JSON.stringify(rpRes);
+      rpRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(rpRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function rpHours(ms) {
+    var m = Math.round((ms || 0) / 60000);
+    return Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60);
+  }
+  function reportLines(r) {
+    var out = [];
+    // a line with nothing this week and nothing last week is left out
+    if (r.money && (r.money.i || r.money.pi)) out.push({ k: t("rp.in"), v: cashMoney(r.money.i, r.money.cur), p: cashMoney(r.money.pi, r.money.cur), up: r.money.i >= r.money.pi, app: "budget" });
+    if (r.money && (r.money.o || r.money.po)) out.push({ k: t("rp.out"), v: cashMoney(r.money.o, r.money.cur), p: cashMoney(r.money.po, r.money.cur), up: r.money.o <= r.money.po, app: "budget" });
+    if (r.inv && (r.inv.a || r.inv.p)) out.push({ k: t("rp.inv"), v: cashMoney(r.inv.a, r.inv.cur || "EUR"), p: cashMoney(r.inv.p, r.inv.cur || "EUR"), up: r.inv.a >= r.inv.p, app: "invoices" });
+    if (r.shop && (r.shop.g || r.shop.pg || r.shop.o)) {
+      out.push({ k: t("rp.shop"), v: cashMoney(r.shop.g, r.shop.cur) + " · " + (r.shop.o === 1 ? t("rp.orders1") : t("rp.orders", { n: r.shop.o })),
+                 p: cashMoney(r.shop.pg, r.shop.cur), up: r.shop.g >= r.shop.pg, app: "shop" });
+    }
+    if (r.hours) out.push({ k: t("rp.hours"), v: rpHours(r.hours.ms), p: rpHours(r.hours.p), up: r.hours.ms >= r.hours.p, app: "timesheet" });
+    if (r.habits && r.habits.of) out.push({ k: t("rp.habits"), v: String(r.habits.n), p: "", up: true, app: "habits" });
+    return out;
+  }
+  function reportWidget(it) {
+    var H = host();
+    if (!H || typeof H.weekReport !== "function") return null;
+    var r = rpRes ? rpRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "rp-w", t("w.report"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r) { box.appendChild(el("div", "more", t("rp.none"))); return box; }
+    var range = t("rp.range", { a: cnDate(r.from), b: cnDate(r.to) });
+    var sub = el("div", "rp-sub", range);
+    if (r.sun) { box.classList.add("rp-sunday"); sub.appendChild(el("span", "rp-badge", t("rp.sun"))); }
+    box.appendChild(sub);
+    var lines = reportLines(r), ul = el("ul", "rp-list");
+    if (!lines.length) { box.appendChild(el("div", "more", t("rp.none"))); return box; }
+    lines.forEach(function (x) {
+      var li = el("li", "rp-row"), b = el("button", "rp-n");
+      b.type = "button";
+      b.appendChild(el("span", "rp-k", x.k));
+      b.appendChild(el("span", "rp-v", x.v));
+      if (x.p) b.appendChild(el("span", "rp-p" + (x.up ? " up" : " down"), t("rp.last", { v: x.p })));
+      b.addEventListener("click", function () { if (!editing) H.open(x.app); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    var cp = el("button", "det-act rp-copy", t("rp.copy"));
+    cp.type = "button";
+    cp.addEventListener("click", function () {
+      if (editing) return;
+      var txt = [t("rp.title", { a: cnDate(r.from), b: cnDate(r.to) })].concat(lines.map(function (x) {
+        return x.k + ": " + x.v + (x.p ? " (" + t("rp.last", { v: x.p }) + ")" : "");
+      })).join("\n");
+      try {
+        navigator.clipboard.writeText(txt).then(function () { toast(t("rp.copied")); }, function () {});
+      } catch (e) {}
+    });
+    var row = el("div", "det-acts rp-acts");
+    row.appendChild(cp);
+    box.appendChild(row);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 30 (BR-TODAY-85): renewals and expiries ----------
+  // host.renewals(60): Garage renewals, Files and Passwords expiries
+  // (their own Today rows with a 60-day horizon, plain during Sensitive
+  // work) and Budget's yearly expenses, by day; late ones in red. A row
+  // opens the app at the item. Read only.
+  var rnRes, rnSeq = 0;
+  function renewLoad(res) {
+    var H = host(), my = ++rnSeq;
+    if (!H || typeof H.renewals !== "function" || L.ids(layout).indexOf("renew") < 0) return;
+    H.renewals(60).then(function (o) {
+      if (my !== rnSeq) return;
+      var was = JSON.stringify(rnRes);
+      rnRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(rnRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function renewWidget(it) {
+    var H = host();
+    if (!H || typeof H.renewals !== "function") return null;
+    var r = rnRes ? rnRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "rn-w", t("w.renew"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (!r || !r.rows.length) { box.appendChild(el("div", "more", t("rn.empty", { n: r ? r.days : 60 }))); return box; }
+    var ul = el("ul", "rs-list");
+    r.rows.slice(0, it.size === "S" ? 3 : it.size === "M" ? 6 : 12).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n"), late = x.due < r.today;
+      var d = t(late ? "rn.late" : "rn.on", { d: cnDate(x.due) });
+      var sub = x.name + (x.a > 0 ? " · " + cashMoney(x.a, x.cur || "EUR") : "");
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.title));
+      b.appendChild(el("span", "rs-a" + (late ? " late" : ""), d));
+      b.appendChild(el("span", "rs-p", sub));
+      b.setAttribute("aria-label", t("rn.row", { t: x.title, d: d, a: sub }));
+      b.addEventListener("click", function () { if (!editing) H.open(x.app, x.target || null); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 29 (BR-TODAY-84): recent work ----------
+  // The Studio projects and Layout documents changed last (host
+  // recentWork, through their own search providers: name and time
+  // only), newest first; a row opens the project or the document.
+  // Hidden during Sensitive work. Read only.
+  var rwRes, rwSeq = 0;
+  function recentLoad(res) {
+    var H = host(), my = ++rwSeq;
+    if (!H || typeof H.recentWork !== "function" || L.ids(layout).indexOf("recent") < 0) return;
+    H.recentWork().then(function (o) {
+      if (my !== rwSeq) return;
+      var was = JSON.stringify(rwRes);
+      rwRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(rwRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function rwWhen(ms) {
+    try {
+      var d = new Date(ms), now = new Date(), y = new Date(now.getTime() - 86400000);
+      var hm = d.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" });
+      if (d.toDateString() === now.toDateString()) return t("rw.today", { t: hm });
+      if (d.toDateString() === y.toDateString()) return t("rw.yday", { t: hm });
+      return d.toLocaleDateString(loc(), { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+    } catch (e) { return ""; }
+  }
+  function recentWidget(it) {
+    var H = host();
+    if (!H || typeof H.recentWork !== "function") return null;
+    var r = rwRes ? rwRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "rw-w", t("w.recent"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r || !r.length) { box.appendChild(el("div", "more", t("rw.empty"))); return box; }
+    var ul = el("ul", "rs-list");
+    r.slice(0, it.size === "S" ? 3 : it.size === "M" ? 6 : 12).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n"), w = rwWhen(x.when);
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.t));
+      b.appendChild(el("span", "rs-a", w));
+      b.appendChild(el("span", "rs-p", x.name));
+      b.setAttribute("aria-label", t("rw.row", { t: x.t, a: x.name, w: w }));
+      b.addEventListener("click", function () {
+        if (!editing) H.open(x.app, x.app === "studio" ? { project: x.id } : { doc: x.id });
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 25 (BR-TODAY-83): titles in the works ----------
+  // Publishing's provider stages (host.pubStages): per title not out of
+  // print, its first late release-plan step (red), else the next one,
+  // steps done of all and the release day; late titles first. A row
+  // opens the title in Publishing. Read only.
+  var ppRes, ppSeq = 0;
+  function pubplanLoad(res) {
+    var H = host(), my = ++ppSeq;
+    if (!H || typeof H.pubStages !== "function" || L.ids(layout).indexOf("pubplan") < 0) return;
+    H.pubStages().then(function (o) {
+      if (my !== ppSeq) return;
+      var was = JSON.stringify(ppRes);
+      ppRes = { today: res.today, v: o ? o.v : null };
+      if (was !== JSON.stringify(ppRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function pubplanWidget(it) {
+    var H = host();
+    if (!H || typeof H.pubStages !== "function") return null;
+    var r = ppRes ? ppRes.v : undefined;
+    if ((r === null || (r && !r.length)) && !editing) return null;
+    var box = chartShell(it, "pp-w", t("w.pubplan"), "publish");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (!r || !r.length) { box.appendChild(el("div", "more", t("pp.empty"))); return box; }
+    var ul = el("ul", "rs-list");
+    r.slice(0, it.size === "S" ? 3 : it.size === "M" ? 5 : 10).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n");
+      var a = x.late ? (x.late > 1 && it.size === "S" ? t("pp.lateN", { n: x.late }) : t("pp.late", { s: x.lk.s }))
+            : x.nx ? t("pp.next", { s: x.nx.s, d: cnDate(x.nx.d) }) : x.rel ? t("pp.rel", { d: cnDate(x.rel) }) : "";
+      var sub = [];
+      if (x.kb) sub.push(t("pp.kb"));
+      else if (x.total) sub.push(t("pp.steps", { a: x.done, b: x.total }));
+      if (x.late > 1 && it.size !== "S") sub.push(t("pp.lateN", { n: x.late }));
+      if (x.rel && (x.late || x.nx)) sub.push(t("pp.rel", { d: cnDate(x.rel) }));
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.t));
+      b.appendChild(el("span", "rs-a" + (x.late ? " late" : ""), a));
+      if (sub.length) b.appendChild(el("span", "rs-p", sub.join(" · ")));
+      b.setAttribute("aria-label", t("pp.row", { t: x.t, a: a }));
+      b.addEventListener("click", function () { if (!editing) H.open("publish", { title: x.id }); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 24 (BR-TODAY-82): Newsletter ----------
+  // Newsletter's provider pulse (host.newsPulse): the issue being sent or
+  // the next scheduled one (opens it), the drafts, and per list the
+  // active subscribers and the new ones of 7 and 30 days (opens the
+  // list). Numbers only: never a subscriber's address or name.
+  var nwRes, nwSeq = 0;
+  function newsLoad(res) {
+    var H = host(), my = ++nwSeq;
+    if (!H || typeof H.newsPulse !== "function" || L.ids(layout).indexOf("news") < 0) return;
+    H.newsPulse().then(function (o) {
+      if (my !== nwSeq) return;
+      var was = JSON.stringify(nwRes);
+      nwRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(nwRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function nwWhen(ms) {
+    try {
+      var d = new Date(ms);
+      return t("nw.at", { d: d.toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" }),
+                          t: d.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) });
+    } catch (e) { return ""; }
+  }
+  function nwN(n) {
+    try { return new Intl.NumberFormat(loc()).format(n); } catch (e) { return String(n); }
+  }
+  function newsWidget(it) {
+    var H = host();
+    if (!H || typeof H.newsPulse !== "function") return null;
+    var r = nwRes ? nwRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "nw-w", t("w.news"), "newsletter");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (!r || !r.lists || !r.lists.length) { box.appendChild(el("div", "more", t("nw.empty"))); return box; }
+    var top = el("button", "nw-next"), x = r.sending || r.next;
+    top.type = "button";
+    top.appendChild(el("span", "nw-k", t("nw.next")));
+    if (x) {
+      top.appendChild(el("span", "nw-s", t("nw.subj", { s: x.s })));
+      top.appendChild(el("span", "nw-t" + (r.sending && r.sending.paused ? " late" : ""),
+        r.sending ? t(r.sending.paused ? "nw.paused" : "nw.sending", { a: r.sending.a, b: r.sending.b }) : nwWhen(x.when)));
+    } else {
+      top.appendChild(el("span", "nw-s", t("nw.none")));
+      if (r.drafts) top.appendChild(el("span", "nw-t", r.drafts === 1 ? t("nw.drafts1") : t("nw.drafts", { n: r.drafts })));
+    }
+    top.addEventListener("click", function () { if (!editing) H.open("newsletter", x ? { issue: x.id } : null); });
+    box.appendChild(top);
+    if (it.size === "S" && x) return box;
+    var ul = el("ul", "rs-list");
+    r.lists.slice(0, it.size === "S" ? 2 : it.size === "M" ? 4 : 8).forEach(function (l) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n");
+      var a = l.on === 1 ? t("nw.on1") : t("nw.on", { n: nwN(l.on) }), w7 = t("nw.d7", { n: l.d7 });
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", l.n));
+      b.appendChild(el("span", "rs-a" + (l.d7 ? " up" : ""), w7));
+      b.appendChild(el("span", "rs-p", a + (it.size !== "S" ? " · " + t("nw.d30", { n: l.d30 }) : "")));
+      b.setAttribute("aria-label", t("nw.row", { l: l.n, a: a, b: w7 }));
+      b.addEventListener("click", function () { if (!editing) H.open("newsletter", { list: l.id }); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 23 (BR-TODAY-81): mail from clients ----------
+  // Per mail account, the messages from your clients (emails in CRM and
+  // Billing) in its Inbox as Mail last cached them on this device:
+  // unread, and 2+ days without a reply. Counts only, never a sender or
+  // a subject; hidden during Sensitive work. A row opens that Inbox.
+  var mcRes, mcSeq = 0;
+  function mailcliLoad(res) {
+    var H = host(), my = ++mcSeq;
+    if (!H || typeof H.mailClients !== "function" || L.ids(layout).indexOf("mailcli") < 0) return;
+    H.mailClients().then(function (o) {
+      if (my !== mcSeq) return;
+      var was = JSON.stringify(mcRes);
+      mcRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(mcRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function mailcliWidget(it) {
+    var H = host();
+    if (!H || typeof H.mailClients !== "function") return null;
+    var r = mcRes ? mcRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "mc-w", t("w.mailcli"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r || !r.length) {
+      box.appendChild(el("div", "more", t("mc.empty")));
+      if (it.size !== "S") box.appendChild(el("div", "more mc-hint", t("mc.hint")));
+      return box;
+    }
+    var ul = el("ul", "rs-list");
+    r.slice(0, it.size === "S" ? 3 : 8).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n");
+      var u = x.unread === 1 ? t("mc.unread1") : t("mc.unread", { n: x.unread }), w = x.wait === 1 ? t("mc.wait1") : t("mc.wait", { n: x.wait });
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.who));
+      b.appendChild(el("span", "rs-a" + (x.wait ? " late" : ""), x.wait ? w : u));
+      if (x.wait && x.unread) b.appendChild(el("span", "rs-p", u));
+      b.setAttribute("aria-label", t("mc.row", { a: x.who, u: u, w: w }));
+      b.addEventListener("click", function () { if (!editing) H.open("mail", { acct: x.acct, folder: "INBOX" }); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (it.size !== "S") box.appendChild(el("div", "more mc-hint", t("mc.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 22 (BR-TODAY-80): consignments ----------
+  // Stock's consignment shops (host.consign → provider consign): copies
+  // held there, what they should bring (sale price less the shop's
+  // discount), the last and the next settlement (red once due). A row
+  // opens Stock's Consignment, where the settlement is made. Read only.
+  var cnRes, cnSeq = 0;
+  function consignLoad(res) {
+    var H = host(), my = ++cnSeq;
+    if (!H || typeof H.consign !== "function" || L.ids(layout).indexOf("consign") < 0) return;
+    H.consign().then(function (o) {
+      if (my !== cnSeq) return;
+      var was = JSON.stringify(cnRes);
+      cnRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(cnRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function cnDate(ymd) {
+    try { return new Date(ymd + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "short" }); } catch (e) { return ymd; }
+  }
+  function consignWidget(it) {
+    var H = host();
+    if (!H || typeof H.consign !== "function") return null;
+    var r = cnRes ? cnRes.v : undefined;
+    if ((r === null || (r && !r.length)) && !editing) return null;
+    var box = chartShell(it, "cn-w", t("w.consign"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (!r || !r.length) { box.appendChild(el("div", "more", t("cn.empty"))); return box; }
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 5 : 10, ul = el("ul", "rs-list");
+    r.slice(0, cap).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n");
+      var d = x.due ? t(x.late ? "cn.late" : "cn.due", { d: cnDate(x.due) }) : t("cn.none");
+      var u = x.units === 1000 ? t("cn.held1") : t("cn.held", { n: roQty(x.units) });
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.n));
+      b.appendChild(el("span", "rs-a" + (x.late ? " late" : ""), d));
+      var sub = u + (x.value > 0 ? " · " + t("cn.value", { a: cashMoney(x.value, x.cur || "EUR") }) : "") +
+                (x.last && it.size !== "S" ? " · " + t("cn.last", { d: cnDate(x.last) }) : "");
+      b.appendChild(el("span", "rs-p", sub));
+      b.setAttribute("aria-label", t("cn.row", { n: x.n, d: d, u: u }));
+      b.addEventListener("click", function () { if (!editing) H.open("stock", { view: "cons" }); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 17 (BR-TODAY-79): cancellations and refunds ----------
+  // Store Pulse's cancelled and refunded orders of the month and the
+  // year (shop provider stats back: counts and the refunded amount), as
+  // a share of the orders (completed + cancelled). «See them» opens
+  // Stock's shop orders on «Cancelled or refunded». Read only.
+  function rtPct(v) {
+    try { return new Intl.NumberFormat(loc(), { style: "percent", maximumFractionDigits: 1 }).format(v); } catch (e) { return Math.round(v * 100) + "%"; }
+  }
+  function returnsWidget(it, res) {
+    var r = statsOf(res), H = host();
+    var box = chartShell(it, "rt-w", t("w.returns"), "");
+    var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return x.back; }); });
+    if (st !== false) return st;
+    var stock = (res.apps || []).some(function (a) { return a.id === "stock"; });
+    r.shop.shops.forEach(function (x) {
+      if (!x.back) return;
+      var name = x.site || x.a, cur = x.cur || "EUR";
+      if (r.shop.shops.length > 1) box.appendChild(el("div", "day-head", name));
+      var ul = el("ul", "rt-list");
+      [["month", "rt.mo"], ["year", "rt.yr"]].forEach(function (k) {
+        var p = x.back[k[0]];
+        if (!p || (k[0] === "year" && it.size === "S")) return;
+        var li = el("li", "rt-row");
+        li.appendChild(el("span", "rt-k", t(k[1])));
+        if (!p.ca && !p.rf) {
+          li.appendChild(el("span", "rt-v", k[0] === "month" ? t("rt.none") : t("rt.line", { c: 0, r: 0 })));
+        } else {
+          var all = p.o + p.ca, share = all > 0 ? (p.ca + p.rf) / all : 0;
+          li.appendChild(el("span", "rt-v", t("rt.line", { c: p.ca, r: p.rf })));
+          var sub = (p.ra ? t("rt.amt", { a: cashMoney(p.ra, cur) }) : "") + (all > 0 ? (p.ra ? " · " : "") + t("rt.rate", { p: rtPct(share) }) : "");
+          if (sub) li.appendChild(el("span", "rt-p" + (share >= 0.1 ? " late" : ""), sub));
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      var m = x.back.month || {};
+      if (H && (m.ca || m.rf || (x.back.year && (x.back.year.ca || x.back.year.rf)))) {
+        var b = el("button", "det-act rt-see", t("rt.see"));
+        b.type = "button";
+        b.setAttribute("aria-label", t("rt.seeFor", { s: name }));
+        b.addEventListener("click", function () {
+          if (editing) return;
+          if (stock) H.open("stock", { view: "shop", tab: "orders", acct: x.a, ost: "back" });
+          else H.open("shop");
+        });
+        var row = el("div", "det-acts rt-acts");
+        row.appendChild(b);
+        box.appendChild(row);
+      }
+    });
+    staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 28 (BR-TODAY-78): Claude's changes ----------
+  // What Claude changed through orOS Gate today, on every device (host
+  // gateChanges: the Gate's synced change list), newest first. Undo opens
+  // Settings › orOS Gate with { undo: id }: Settings undoes that change
+  // with the Gate's own code and says how it went; the Dashboard itself
+  // never writes.
+  function gcTime(ms) {
+    try { return new Date(ms).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+  function gatechgWidget(it) {
+    var H = host();
+    if (!H || typeof H.gateChanges !== "function") return null;
+    var l = H.gateChanges();
+    if (!l || (!l.length && !editing)) return null;
+    var box = chartShell(it, "gc-w", t("w.gatechg") + (l.length ? " · " + (l.length === 1 ? t("gc.n1") : t("gc.n", { n: l.length })) : ""), "");
+    if (!l.length) { box.appendChild(el("div", "more", t("gc.none"))); return box; }
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 6 : 12, ul = el("ul", "rs-list");
+    l.slice(0, cap).forEach(function (e) {
+      var li = el("li", "rs-row gc-row" + (e.done ? " done" : ""));
+      var what = e.name + (e.n ? " · " + e.n : "");
+      var tx = el("span", "gc-t");
+      tx.appendChild(el("span", "gc-time", gcTime(e.t)));
+      tx.appendChild(el("span", "rs-name", what));
+      var sub = (e.k ? (e.k === 1 ? t("gc.item1") : t("gc.items", { n: e.k })) : "") + (e.dv && it.size !== "S" ? (e.k ? " · " : "") + e.dv : "");
+      if (sub) tx.appendChild(el("span", "rs-p", sub));
+      li.appendChild(tx);
+      if (e.done) li.appendChild(el("span", "gc-done", t("gc.done")));
+      else if (e.undo) {
+        var b = el("button", "det-act rs-pay", t("gc.undo"));
+        b.type = "button";
+        b.setAttribute("aria-label", t("gc.undoFor", { w: gcTime(e.t) + " " + what }));
+        b.addEventListener("click", function () { if (!editing) H.open("settings", { section: "services", item: "gate", undo: e.id }); });
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (l.length > cap) box.appendChild(el("div", "more", t("gc.more", { n: l.length - cap })));
+    else if (it.size === "L" && l.some(function (e) { return e.undo; })) box.appendChild(el("div", "more", t("gc.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 27 (BR-TODAY-77): sync ----------
+  // This device's sync state from the shell (host.syncInfo → orosMonitor
+  // syncInfo: counts and times, no account or app names): off, offline,
+  // failed, syncing or up to date; the last sync, files waiting for orOS
+  // Drive, apps waiting to merge or held back, the last cloud backup.
+  // The card opens Settings › Sync; it never syncs or changes anything.
+  function syAgo(ms) {
+    var s = Math.round((ms - Date.now()) / 1000);
+    try {
+      var rf = new Intl.RelativeTimeFormat(loc(), { numeric: "auto" });
+      if (s > -60) return rf.format(0, "second");
+      if (s > -3600) return rf.format(Math.round(s / 60), "minute");
+      if (s > -86400) return rf.format(Math.round(s / 3600), "hour");
+      return rf.format(Math.round(s / 86400), "day");
+    } catch (e) { return new Date(ms).toLocaleString(); }
+  }
+  function syncWidget(it) {
+    var H = host();
+    if (!H || typeof H.syncInfo !== "function") return null;
+    var s = H.syncInfo();
+    if (!s) return null;
+    var box = chartShell(it, "sy-w", t("w.sync"), "");
+    var f = s.files || null, head, lvl = "";
+    if (!s.connected) head = t("sy.off");
+    else if (!s.online) { head = t("sy.offline"); lvl = "warn"; }
+    else if (s.err) { head = t("sy.err"); lvl = "late"; }
+    else if (s.level === "busy") head = t("sy.busy");
+    else { head = t("sy.ok"); lvl = "ok"; }
+    var b = el("button", "sy-head" + (lvl ? " " + lvl : ""));
+    b.type = "button";
+    b.appendChild(el("span", "sy-dot"));
+    b.appendChild(el("span", "sy-t", head));
+    b.setAttribute("aria-label", head + ". " + t("sy.open"));
+    b.addEventListener("click", function () { if (!editing) H.open("settings", { section: "sync" }); });
+    box.appendChild(b);
+    if (!s.connected) return box;
+    var ul = el("ul", "sy-list"), at = Math.max(s.okAt || 0, f && f.lastOkAt || 0);
+    function line(text, warn) { ul.appendChild(el("li", "sy-l" + (warn ? " late" : ""), text)); }
+    if (at) line(t("sy.last", { w: syAgo(at) }));
+    if (s.held) line(s.held === 1 ? t("sy.held1") : t("sy.held", { n: s.held }), true);
+    if (it.size !== "S") {
+      if (f && f.queued) line(f.queued === 1 ? t("sy.files1") : t("sy.files", { n: f.queued }));
+      if (f && f.lastError) line(t("sy.fileErr"), true);
+      if (s.deferred) line(s.deferred === 1 ? t("sy.wait1") : t("sy.wait", { n: s.deferred }));
+      if (s.backupAt) line(t("sy.bk", { w: syAgo(s.backupAt) }), Date.now() - s.backupAt > 8 * 864e5);
+      else line(t("sy.bkNone"));
+    }
+    if (ul.childNodes.length) box.appendChild(ul);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 31 (BR-TODAY-76): tax days ----------
+  // The next VAT returns (quarterly, or monthly as the card's setting
+  // says) with an estimate from Billing (VAT on issued documents minus
+  // VAT on received invoices, by date, up to today) and the next EFKA
+  // day with the amount Budget knows (a recurring expense named EFKA).
+  // Days: the last working day of the next month, weekends and Greek
+  // public holidays counted (invoices/today.js taxDays). Read only: a
+  // line opens Billing or Budget.
+  var txRes, txSeq = 0;
+  function taxItem() { return (layout.items || []).filter(function (x) { return x.id === "tax"; })[0] || null; }
+  function taxLoad(res) {
+    var H = host(), my = ++txSeq;
+    if (!H || typeof H.tax !== "function" || L.ids(layout).indexOf("tax") < 0) return;
+    var vp = L.opt(taxItem(), "vp") || "q";
+    H.tax(vp).then(function (o) {
+      if (my !== txSeq) return;
+      var was = JSON.stringify(txRes);
+      txRes = { today: res.today, vp: vp, v: o || null };
+      if (was !== JSON.stringify(txRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function txDate(ymd) {
+    try { return new Date(ymd + "T12:00:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" }); }
+    catch (e) { return ymd; }
+  }
+  function txLeft(today, ymd) {
+    var n = Math.round((new Date(ymd + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
+    return n <= 0 ? t("tx.in0") : n === 1 ? t("tx.in1") : t("tx.in", { n: n });
+  }
+  function txPeriod(p) {
+    var y = p.from.slice(0, 4), m = +p.from.slice(5, 7);
+    if (p.from.slice(0, 7) === p.to.slice(0, 7)) {
+      try { return new Date(p.from + "T12:00:00").toLocaleDateString(loc(), { month: "long", year: "numeric" }); }
+      catch (e) { return p.from.slice(0, 7); }
+    }
+    return t("tx.pq", { q: Math.floor((m - 1) / 3) + 1, y: y });
+  }
+  function txRow(today, what, due, amount, sub, onOpen, late) {
+    var li = el("li", "rs-row tx-row"), b = el("button", "rs-n");
+    b.type = "button";
+    b.appendChild(el("span", "rs-name", what));
+    b.appendChild(el("span", "rs-a" + (late ? " late" : ""), txLeft(today, due)));
+    b.appendChild(el("span", "rs-p", t("tx.by", { d: txDate(due) }) + (amount ? " · " + amount : "")));
+    if (sub) b.appendChild(el("span", "rs-p tx-sub", sub));
+    b.setAttribute("aria-label", t("tx.row", { w: what, d: txDate(due), l: txLeft(today, due), a: amount || "" }));
+    b.addEventListener("click", function () { if (!editing) onOpen(); });
+    li.appendChild(b);
+    return li;
+  }
+  function taxWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.tax !== "function") return null;
+    var r = txRes ? txRes.v : undefined;
+    var box = chartShell(it, "tx-w", t("w.tax"), "invoices");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) {
+      if (!editing) return null;
+      box.appendChild(el("div", "more", t("tx.none")));
+      return box;
+    }
+    var today = txRes.today, cur = r.cur || "EUR", ul = el("ul", "rs-list");
+    (r.vat || []).slice(0, it.size === "S" ? 1 : 2).forEach(function (p) {
+      var net = (p.out || 0) - (p.inp || 0);
+      var amt = net >= 0 ? t("tx.pay", { a: cashMoney(net, cur) }) : t("tx.back", { a: cashMoney(-net, cur) });
+      if (p.open) amt += " (" + t("tx.sofar") + ")";
+      var sub = it.size === "S" ? "" : t("tx.calc", { o: cashMoney(p.out || 0, cur), i: cashMoney(p.inp || 0, cur) });
+      ul.appendChild(txRow(today, t("tx.vat", { p: txPeriod(p) }), p.due, amt, sub, function () {
+        H.open("invoices", { dash: { from: p.from, to: p.to < today ? p.to : today } });
+      }, !p.open && p.due <= today));
+    });
+    if (L.opt(it, "ef") !== "off" && r.efka) {
+      var ef = r.ef, mp = txPeriod({ from: r.efka.m + "-01", to: r.efka.m + "-28" });
+      ul.appendChild(txRow(today, t("tx.efka", { p: mp }), r.efka.due, ef ? t("tx.efA", { a: cashMoney(ef.a, ef.cur || cur) }) : "",
+        ef || it.size === "S" ? "" : t("tx.efNone"), function () {
+          if (ef && ef.rec) H.open("budget", { rec: ef.rec });
+          else H.open("budget", { newTx: ef ? { n: "ΕΦΚΑ", a: ef.a } : { n: "ΕΦΚΑ" } });   // i18n-inline-ok: the fund's own name, the one Budget looks for
+        }, r.efka.due <= today));
+    }
+    box.appendChild(ul);
+    if (it.size !== "S") box.appendChild(el("div", "more", t("tx.note")));
+    return box;
+  }
+
   // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a
   // field on the Dashboard with what was typed: the same commands,
   // quick add, app list and search of your data, no second engine.
@@ -2592,7 +5431,7 @@
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
     var on = L.ids(layout);
-    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles"].some(function (id) { return on.indexOf(id) >= 0; })) return;
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily", "returns"].some(function (id) { return on.indexOf(id) >= 0; }) && !on.some(L.isCust)) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);
@@ -2600,14 +5439,22 @@
       if (was !== JSON.stringify(statsRes) && !editing && !document.querySelector(".w.dragging")) render();
     }, function () {});
   }
-  function kpiTiles(v) {
+  function kpiTiles(v, p) {
     var out = [], b = v.budget, iv = v.invoices, sh = v.shop;
+    p = p || period;
     if (b && b.cur) {
       var ms = b.months || [], cur = ms[ms.length - 1], prev = ms[ms.length - 2];
       if (typeof b.bal === "number") out.push({ k: "k.bal", v: cashMoney(b.bal, b.cur), app: "budget", tab: "money", neg: b.bal < 0 });
       if (cur) {
-        out.push({ k: "k.in", v: cashMoney(cur.i, b.cur), sub: prev ? t("k.prev", { m: cashMoney(prev.i, b.cur) }) : "", app: "budget", tab: "money" });
-        out.push({ k: "k.out", v: cashMoney(cur.o, b.cur), sub: prev ? t("k.prev", { m: cashMoney(prev.o, b.cur) }) : "", app: "budget", tab: "money" });
+        var len = periodLen(ms, p), py = Array.isArray(b.py) && b.py.length === ms.length ? b.py : null;
+        ["i", "o"].forEach(function (k) {
+          var now = periodSum(ms, k, len), sub = "";
+          if (py) {
+            var was = periodSum(py, k, len);
+            sub = was ? t("k.yoy", { m: cashMoney(was, b.cur), p: pct(now, was) }) : (p === "m" && prev ? t("k.prev", { m: cashMoney(prev[k], b.cur) }) : t("k.yoyNone"));
+          } else if (p === "m" && prev) sub = t("k.prev", { m: cashMoney(prev[k], b.cur) });
+          out.push({ k: (k === "i" ? "k.in" : "k.out") + (p === "m" ? "" : "." + p), v: cashMoney(now, b.cur), sub: sub, app: "budget", tab: "money" });
+        });
       }
     }
     if (iv && iv.cur && (iv.n || iv.bills)) {
@@ -2621,6 +5468,28 @@
     }
     return out;
   }
+  // Proposal 11 (BR-TODAY-61): a card with its own period changes only
+  // itself; otherwise the picker sets the Dashboard's period.
+  function perOf(it) { return L.opt(it, "per") || period; }
+  function periodPicker(it) {
+    var cur = perOf(it), own = !!L.opt(it, "per");
+    var g = el("div", "pd-pick");
+    g.setAttribute("role", "group");
+    g.setAttribute("aria-label", t("pd.aria"));
+    PERIODS.forEach(function (v) {
+      var b = el("button", "chip pd-k", t("pd." + v));
+      b.type = "button";
+      b.setAttribute("aria-pressed", v === cur ? "true" : "false");
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (editing) return;
+        if (own) { if (v !== cur) { setLayout(L.setOpt(layout, it.id, "per", v)); render(); } }
+        else setPeriod(v);
+      });
+      g.appendChild(b);
+    });
+    return g;
+  }
   function kpiWidget(it, res) {
     var r = statsRes && statsRes.today === res.today ? statsRes.v : undefined;
     if (r === null && !editing) return null;
@@ -2630,8 +5499,9 @@
     if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
     if (r === null) { box.appendChild(el("div", "more", t("k.none"))); return box; }
     if (r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
-    var tab = lens(), list = kpiTiles(r).filter(function (x) { return tab === "all" || x.tab === tab; });
+    var tab = rowLens(), list = kpiTiles(r, perOf(it)).filter(function (x) { return tab === "all" || x.tab === tab; });
     if (!list.length) return editing ? box : null;
+    if (list.some(function (x) { return x.app === "budget"; })) box.appendChild(periodPicker(it));
     var row = el("div", "kpi-row");
     list.forEach(function (x) {
       var b = el("button", "kpi" + (x.warn ? " warn" : "") + (x.neg ? " neg" : ""));
@@ -2687,9 +5557,22 @@
     var box = chartShell(it, "flow-w", t("w.flow"), "budget");
     var st = chartState(box, r, function (v) { return v.budget && Array.isArray(v.budget.months) && v.budget.months.some(function (m) { return m.i || m.o; }); });
     if (st !== false) return st;
-    var b = r.budget, cur = b.cur, ms = b.months.slice(it.size === "M" ? -6 : -12), n = ms.length;
+    // Proposal 5 (BR-TODAY-59): «Φέτος» shows January to now; the other
+    // periods keep the last 12 months (6 at size M) to see the trend.
+    var b = r.budget, cur = b.cur, want = perOf(it) === "ytd" ? Math.max(1, +b.months[b.months.length - 1].mk.slice(5, 7)) : 12;
+    if (it.size === "M") want = Math.min(want, 6);
+    var ms = b.months.slice(-want), pys = L.opt(it, "ly") !== "off" && Array.isArray(b.py) && b.py.length === b.months.length ? b.py.slice(-want) : null;
+    // P5: only the months with money in or out (from the first one), so
+    // the bars are wider; «Όλος ο χρόνος» shows every month.
+    var first = 0;
+    while (first < ms.length - 1 && !ms[first].i && !ms[first].o) first++;
+    var cut = first > 0 && !ui.flowAll;
+    if (cut) { ms = ms.slice(first); if (pys) pys = pys.slice(first); }
+    var n = ms.length;
     var hi = 1;
     ms.forEach(function (m) { hi = Math.max(hi, m.i, m.o); });
+    var ly = pys && pys.some(function (m) { return m.i || m.o; });
+    if (ly) pys.forEach(function (m) { hi = Math.max(hi, m.i, m.o); });
     var W = 600, Hh = 170, top = 8, base = 140, slot = W / n, bw = Math.max(4, slot * 0.32);
     var past = ms.slice(0, -1).filter(function (m) { return m.i || m.o; });
     var avgI = past.length ? past.reduce(function (a, m) { return a + m.i; }, 0) / past.length : 0;
@@ -2698,16 +5581,32 @@
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart", role: "img",
       "aria-label": t("fl.aria", { i: cashMoney(now.i, cur), o: cashMoney(now.o, cur), ai: cashMoney(Math.round(avgI), cur), ao: cashMoney(Math.round(avgO), cur) }) });
     function h(v) { return (base - top) * v / hi; }
+    var ghosts = [];
     ms.forEach(function (m, i) {
       var x = i * slot + slot / 2;
+      if (ly) {          // proposal 5: a year ago, as outlines behind the bars
+        var pm = pys[i];
+        ghosts.push(svgEl("rect", { x: (x - bw - 1).toFixed(1), y: (base - h(pm.i)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(pm.i)).toFixed(1), rx: 2, class: "bar-ly in" }));
+        ghosts.push(svgEl("rect", { x: (x + 1).toFixed(1), y: (base - h(pm.o)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(pm.o)).toFixed(1), rx: 2, class: "bar-ly out" }));
+      }
       var gi = svgEl("rect", { x: (x - bw - 1).toFixed(1), y: (base - h(m.i)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.i)).toFixed(1), rx: 2, class: "bar-in" + (i === n - 1 ? " now" : "") });
       var go = svgEl("rect", { x: (x + 1).toFixed(1), y: (base - h(m.o)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.o)).toFixed(1), rx: 2, class: "bar-out" + (i === n - 1 ? " now" : "") });
       var tip = monthShort(m.mk) + ": " + t("fl.in") + " " + cashMoney(m.i, cur) + " · " + t("fl.out") + " " + cashMoney(m.o, cur);
+      if (ly && (pys[i].i || pys[i].o)) tip += " (" + t("fl.ly") + ": " + cashMoney(pys[i].i, cur) + " · " + cashMoney(pys[i].o, cur) + ")";
       [gi, go].forEach(function (r0) { var tt = svgEl("title"); tt.textContent = tip; r0.appendChild(tt); svg.appendChild(r0); });
-      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 10, "text-anchor": "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") });
+      // P4 (BR-TODAY-58): the whole month slot is a button that opens
+      // what the month is made of under the chart.
+      var hit = svgEl("rect", { x: (i * slot).toFixed(1), y: 0, width: slot.toFixed(1), height: Hh, class: "bar-hit" + (ui.flowSel === m.mk ? " sel" : ""),
+                                 tabindex: 0, role: "button", "aria-pressed": ui.flowSel === m.mk ? "true" : "false", "aria-label": tip });
+      function pick() { if (editing) return; ui.flowSel = ui.flowSel === m.mk ? "" : m.mk; saveUi(); render(); }
+      hit.addEventListener("click", function (e) { e.stopPropagation(); pick(); });
+      hit.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      svg.appendChild(hit);
+      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 10, "text-anchor": "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") + (ui.flowSel === m.mk ? " sel" : "") });
       lab.textContent = monthShort(m.mk);
       svg.appendChild(lab);
     });
+    ghosts.forEach(function (g) { svg.appendChild(g); });     // on top of the bars, so a year ago shows
     if (avgO) svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: (base - h(avgO)).toFixed(1), y2: (base - h(avgO)).toFixed(1), class: "avg-out" }));
     svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: base, y2: base, class: "bar-base" }));
     box.appendChild(svg);
@@ -2716,9 +5615,72 @@
     var o = el("span", "leg out"); o.appendChild(el("i")); o.appendChild(document.createTextNode(t("fl.out") + " " + cashMoney(now.o, cur))); leg.appendChild(o);
     var net = now.i - now.o;
     leg.appendChild(el("span", "leg net" + (net < 0 ? " neg" : ""), t("fl.net", { a: (net > 0 ? "+" : "") + cashMoney(net, cur) })));
+    if (ly) { var lg = el("span", "leg ly"); lg.appendChild(el("i")); lg.appendChild(document.createTextNode(t("fl.ly"))); leg.appendChild(lg); }
     box.appendChild(leg);
     if (past.length) box.appendChild(el("div", "more", t("fl.avg", { i: cashMoney(Math.round(avgI), cur), o: cashMoney(Math.round(avgO), cur), n: past.length })));
+    var selM = null;
+    ms.forEach(function (m) { if (m.mk === ui.flowSel) selM = m; });
+    if (selM) box.appendChild(flowDetail(selM, cur));
+    else if (it.size !== "S") box.appendChild(el("div", "more dd-pick", t("dd.pick")));
+    if (first > 0) {
+      var all = el("button", "txt-btn fl-all", ui.flowAll ? t("fl.data") : t("fl.all"));
+      all.type = "button";
+      all.setAttribute("aria-pressed", ui.flowAll ? "true" : "false");
+      all.addEventListener("click", function () { ui.flowAll = !ui.flowAll; saveUi(); render(); });
+      box.appendChild(all);
+    }
     return box;
+  }
+  // P4 (BR-TODAY-58): one month of the money chart, by main category,
+  // with the way into Budget's list of that month.
+  function ddList(rows, cur) {
+    var hi = 1;
+    rows.forEach(function (r0) { hi = Math.max(hi, r0.a); });
+    var ul = el("ul", "hbars dd-bars");
+    rows.forEach(function (r0) {
+      var li = el("li", "hbar");
+      li.appendChild(el("span", "hb-n", r0.n || t("dd.none")));
+      var track = el("span", "hb-track"), fill = el("span", "hb-fill");
+      fill.style.width = Math.max(2, r0.a / hi * 100).toFixed(1) + "%";
+      track.appendChild(fill);
+      li.appendChild(track);
+      li.appendChild(el("span", "hb-v", cashMoney(r0.a, cur)));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function ddClose(onClose) {
+    var x = el("button", "icon-btn dd-x", "\u00d7");
+    x.type = "button";
+    x.setAttribute("aria-label", t("dd.close"));
+    x.addEventListener("click", function (e) { e.stopPropagation(); onClose(); });
+    return x;
+  }
+  function ddGo(label, app, target) {
+    var b = el("button", "det-act dd-go", label);
+    b.type = "button";
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) { var H = host(); if (H) H.open(app, target); } });
+    return b;
+  }
+  function flowDetail(m, cur) {
+    var d = el("div", "dd");
+    var head = el("div", "dd-head");
+    var net = m.i - m.o;
+    head.appendChild(el("strong", "", t("dd.month", { m: monthShort(m.mk) + " " + m.mk.slice(0, 4), i: cashMoney(m.i, cur), o: cashMoney(m.o, cur), n: t("dd.net", { a: (net > 0 ? "+" : "") + cashMoney(net, cur) }) })));
+    head.appendChild(ddClose(function () { ui.flowSel = ""; saveUi(); render(); }));
+    d.appendChild(head);
+    var cols = el("div", "dd-cols");
+    [["oc", "dd.out", "o", "dd.seeO"], ["ic", "dd.in", "i", "dd.seeI"]].forEach(function (c) {
+      var rows = Array.isArray(m[c[0]]) ? m[c[0]] : [];
+      if (!rows.length) return;
+      var col = el("div", "dd-col");
+      col.appendChild(el("div", "day-head", t(c[1])));
+      col.appendChild(ddList(rows, cur));
+      col.appendChild(ddGo(t(c[3]), "budget", { list: c[2], mk: m.mk }));
+      cols.appendChild(col);
+    });
+    d.appendChild(cols);
+    return d;
   }
   function owedWidget(it, res) {
     var r = statsOf(res);
@@ -2747,9 +5709,42 @@
       var leg = el("div", "chart-leg");
       parts.forEach(function (p) {
         if (!(p[1] > 0)) return;
-        var l = el("span", "leg age-" + p[0]); l.appendChild(el("i")); l.appendChild(document.createTextNode(t("ow." + p[0]) + " " + cashMoney(p[1], cur))); leg.appendChild(l);
+        var has = Array.isArray(iv.list) && iv.list.some(function (x) { return x.g === p[0]; });
+        var l = el(has ? "button" : "span", "leg age-" + p[0] + (has ? " dd-leg" : "") + (ui.owedSel === p[0] ? " sel" : ""));
+        l.appendChild(el("i")); l.appendChild(document.createTextNode(t("ow." + p[0]) + " " + cashMoney(p[1], cur)));
+        if (has) {
+          l.type = "button";
+          l.setAttribute("aria-pressed", ui.owedSel === p[0] ? "true" : "false");
+          l.addEventListener("click", function (e) { e.stopPropagation(); if (editing) return; ui.owedSel = ui.owedSel === p[0] ? "" : p[0]; saveUi(); render(); });
+        }
+        leg.appendChild(l);
       });
       box.appendChild(leg);
+      // P4: the documents behind the part picked, each one opens in Billing
+      var sel = ui.owedSel && Array.isArray(iv.list) ? iv.list.filter(function (x) { return x.g === ui.owedSel; }) : [];
+      if (sel.length) {
+        var dd = el("div", "dd");
+        var dh = el("div", "dd-head");
+        dh.appendChild(el("strong", "", t("dd.part", { g: t("ow." + ui.owedSel), n: sel.length })));
+        dh.appendChild(ddClose(function () { ui.owedSel = ""; saveUi(); render(); }));
+        dd.appendChild(dh);
+        var dl = el("ul", "cash-next dd-docs");
+        sel.slice(0, 12).forEach(function (x) {
+          var li = el("li", "in");
+          var b = el("button", "dd-doc", "");
+          b.type = "button";
+          var name = [x.num, x.who].filter(Boolean).join(" · ");
+          b.appendChild(el("span", "cash-t", name));
+          b.appendChild(el("span", "cash-a", cashMoney(x.bal, cur)));
+          b.appendChild(el("span", "dd-when", x.late > 0 ? t("dd.late", { d: x.late }) : t("dd.notyet")));
+          b.setAttribute("aria-label", t("dd.open", { x: name }));
+          b.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) { var H = host(); if (H) H.open("invoices", { invoice: x.id }); } });
+          li.appendChild(b);
+          dl.appendChild(li);
+        });
+        dd.appendChild(dl);
+        box.appendChild(dd);
+      }
       if (iv.top && iv.top.length && it.size !== "S") {
         var ul = el("ul", "cash-next");
         iv.top.forEach(function (x) {
@@ -2781,8 +5776,15 @@
       x.titles.forEach(function (r0) { hi = Math.max(hi, r0.q); });
       var ul = el("ul", "hbars");
       ul.setAttribute("aria-label", t("ti.aria"));
-      x.titles.slice(0, it.size === "M" || it.size === "S" ? 5 : 8).forEach(function (r0) {
-        var li = el("li", "hbar");
+      x.titles.slice(0, +L.opt(it, "rows") || (it.size === "M" || it.size === "S" ? 5 : 8)).forEach(function (r0) {
+        var li = el("li", "hbar dd-row");
+        // P4: a title opens Shop's products on it
+        li.tabIndex = 0;
+        li.setAttribute("role", "button");
+        li.setAttribute("aria-label", t("dd.title", { x: r0.n }));
+        var go = function (e) { e.stopPropagation(); if (!editing) { var H = host(); if (H) H.open("shop", { shop: x.a, view: "products", q: r0.n }); } };
+        li.addEventListener("click", go);
+        li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(e); } });
         li.appendChild(el("span", "hb-n", r0.n));
         var track = el("span", "hb-track");
         var fill = el("span", "hb-fill");
@@ -2796,6 +5798,114 @@
     });
     staleNote(box, r.shop.shops);
     return box;
+  }
+
+  // ---------- Πίνακας proposal 6 (BR-TODAY-63): four more charts ----------
+  // Categories (Budget, over the card's period), plan against actual
+  // (Budget's year plan), clients and weeks (Billing's issued
+  // documents). Read-only, amounts through cashMoney (Hide amounts).
+  function catRows(ms, key) {
+    var by = {}, order = [];
+    ms.forEach(function (m) {
+      (m[key] || []).forEach(function (c) {
+        var n = c.n || "";
+        if (!(n in by)) { by[n] = 0; order.push(n); }
+        by[n] += c.a;
+      });
+    });
+    return order.map(function (n) { return { n: n, a: by[n] }; }).filter(function (x) { return x.a > 0; })
+      .sort(function (a, b) { return b.a - a.a || (a.n < b.n ? -1 : 1); }).slice(0, 6);
+  }
+  function catsWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "cats-w", t("w.cats"), "budget");
+    var st = chartState(box, r, function (v) { return v.budget && Array.isArray(v.budget.months) && v.budget.months.some(function (m) { return (m.oc && m.oc.length) || (m.ic && m.ic.length); }); });
+    if (st !== false) return st;
+    var b = r.budget, inc = L.opt(it, "k") === "i", per = perOf(it);
+    var len = periodLen(b.months, per), ms = b.months.slice(b.months.length - len);
+    var rows = catRows(ms, inc ? "ic" : "oc");
+    box.appendChild(el("div", "more", t(inc ? "ct.in" : "ct.out", { p: t("pd." + per) })));
+    if (!rows.length) { box.appendChild(el("div", "more", t("k.none"))); return box; }
+    box.appendChild(ddList(rows, b.cur));
+    var last = ms[ms.length - 1];
+    box.appendChild(ddGo(t("ct.list"), "budget", { list: inc ? "i" : "o", mk: last.mk }));
+    return box;
+  }
+  function planWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "plan-w", t("w.plan"), "budget");
+    var st = chartState(box, r, function (v) { return v.budget && v.budget.plan && Array.isArray(v.budget.plan.months); });
+    if (st !== false) return st;
+    var b = r.budget, pl = b.plan, k = L.opt(it, "k") === "i" ? "i" : "o", cur = b.cur;
+    var nowM = +res.today.slice(5, 7), ms = pl.months;
+    var P = 0, A = 0;
+    // the sums cover only the months that have a plan, up to this one
+    ms.slice(0, nowM).forEach(function (m) { if (m["p" + k] > 0) { P += m["p" + k]; A += m["a" + k]; } });
+    box.appendChild(el("div", "more", t(k === "i" ? "pl.in" : "pl.out", { a: cashMoney(A, cur), p: cashMoney(P, cur), y: pl.y })));
+    var hi = 1;
+    ms.forEach(function (m) { hi = Math.max(hi, m["p" + k], m["a" + k]); });
+    var W = 600, Hh = 150, top = 8, base = 124, slot = W / 12, bw = Math.max(4, slot * 0.5);
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart plan-chart", role: "img", "aria-label": t(k === "i" ? "pl.in" : "pl.out", { a: cashMoney(A, cur), p: cashMoney(P, cur), y: pl.y }) });
+    function h(v) { return (base - top) * v / hi; }
+    ms.forEach(function (m, i) {
+      var x = i * slot + slot / 2, p = m["p" + k], a = i < nowM ? m["a" + k] : 0;
+      var over = k === "o" ? a > p && p > 0 : a < p && i < nowM - 1;
+      var ra = svgEl("rect", { x: (x - bw / 2).toFixed(1), y: (base - h(a)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(a)).toFixed(1), rx: 2, class: "bar-" + (k === "i" ? "in" : "out") + (over ? " over" : "") });
+      var tt = svgEl("title");
+      tt.textContent = monthShort(m.mk) + ": " + t("pl.tip", { a: cashMoney(a, cur), p: cashMoney(p, cur) });
+      ra.appendChild(tt);
+      svg.appendChild(ra);
+      if (p > 0) svg.appendChild(svgEl("line", { x1: (x - bw / 2 - 3).toFixed(1), x2: (x + bw / 2 + 3).toFixed(1), y1: (base - h(p)).toFixed(1), y2: (base - h(p)).toFixed(1), class: "plan-line" }));
+      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 8, "text-anchor": "middle", class: "bar-lab" + (i === nowM - 1 ? " now" : "") });
+      lab.textContent = monthShort(m.mk);
+      svg.appendChild(lab);
+    });
+    box.appendChild(svg);
+    var leg = el("div", "chart-leg");
+    var l1 = el("span", "leg " + (k === "i" ? "in" : "out")); l1.appendChild(el("i")); l1.appendChild(document.createTextNode(t("pl.actual")));
+    var l2 = el("span", "leg plan"); l2.appendChild(el("i")); l2.appendChild(document.createTextNode(t("pl.plan")));
+    leg.appendChild(l1); leg.appendChild(l2);
+    box.appendChild(leg);
+    return box;
+  }
+  function clientsWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "clients-w", t("w.clients"), "invoices");
+    var st = chartState(box, r, function (v) { return v.invoices && Array.isArray(v.invoices.cli) && v.invoices.cli.length; });
+    if (st !== false) return st;
+    var iv = r.invoices;
+    box.appendChild(el("div", "more", t("cl.sub")));
+    box.appendChild(ddList(iv.cli.map(function (c) { return { n: c.who, a: c.a }; }), iv.cur));
+    return box;
+  }
+  function weekWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "week-w", t("w.week"), "invoices");
+    var st = chartState(box, r, function (v) { return v.invoices && Array.isArray(v.invoices.wk) && v.invoices.wk.some(function (w) { return w.a; }); });
+    if (st !== false) return st;
+    var iv = r.invoices, wk = iv.wk, cur = iv.cur, n = wk.length, now = wk[n - 1], prev = wk[n - 2];
+    box.appendChild(el("div", "more", t("wk.sub", { a: cashMoney(now.a, cur) }) + (prev ? " · " + t("wk.prev", { a: cashMoney(prev.a, cur) }) : "")));
+    var hi = 1;
+    wk.forEach(function (w) { hi = Math.max(hi, w.a); });
+    var W = 600, Hh = 140, top = 8, base = 114, slot = W / n, bw = Math.max(6, slot * 0.55);
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart week-chart", role: "img", "aria-label": t("wk.aria", { a: cashMoney(now.a, cur) }) });
+    wk.forEach(function (w, i) {
+      var x = i * slot + slot / 2, v = Math.max(0, w.a), hh = (base - top) * v / hi;
+      var rc = svgEl("rect", { x: (x - bw / 2).toFixed(1), y: (base - hh).toFixed(1), width: bw.toFixed(1), height: hh.toFixed(1), rx: 2, class: "bar-in" + (i === n - 1 ? " now" : "") });
+      var tt = svgEl("title");
+      tt.textContent = t("wk.of", { d: dayShort(w.w) }) + ": " + cashMoney(w.a, cur);
+      rc.appendChild(tt);
+      svg.appendChild(rc);
+      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 8, "text-anchor": "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") });
+      lab.textContent = dayShort(w.w);
+      svg.appendChild(lab);
+    });
+    box.appendChild(svg);
+    return box;
+  }
+  function dayShort(ymd) {
+    try { return new Date(ymd + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "numeric" }); }
+    catch (e) { return ymd.slice(8, 10) + "/" + ymd.slice(5, 7); }
   }
 
   // Πίνακας W18 (BR-TODAY-45): a chart from a shop read older than an
@@ -2816,13 +5926,19 @@
   }
 
   var CASH_DAYS = 30, cashRes = null, cashSeq = 0;
+  // Proposal 11: the cash card's own number of days (14, 30, 60 or 90).
+  function cashDays() {
+    var c = L.norm(layout).items.filter(function (x) { return x.id === "cash"; })[0];
+    return +L.opt(c, "days") || CASH_DAYS;
+  }
   function cashLoad(res) {
     var H = host(), my = ++cashSeq;
-    if (!H || typeof H.cash !== "function" || L.ids(layout).indexOf("cash") < 0) return;
-    H.cash(CASH_DAYS).then(function (o) {
+    if (!H || typeof H.cash !== "function" || (L.ids(layout).indexOf("cash") < 0 && L.ids(layout).indexOf("tips") < 0)) return;
+    var days = cashDays();
+    H.cash(days).then(function (o) {
       if (my !== cashSeq) return;
       var C = window.OrosTodayCash;
-      var v = !o ? { off: true } : o.strict ? { strict: true } : (C ? C.forecast(o, res.today, CASH_DAYS) : null);
+      var v = !o ? { off: true } : o.strict ? { strict: true } : (C ? C.forecast(o, res.today, days) : null);
       var was = JSON.stringify(cashRes);
       cashRes = { today: res.today, v: v };
       if (was !== JSON.stringify(cashRes) && !editing && !document.querySelector(".w.dragging")) render();
@@ -2885,7 +6001,8 @@
     var box = shellOf(it);
     box.className += " tile cash-w";
     var head = el("div", "cash-head");
-    head.appendChild(el("div", "tile-label", t("w.cash")));
+    var dn = r && r.days ? r.days : cashDays();
+    head.appendChild(el("div", "tile-label", dn === CASH_DAYS ? t("w.cash") : t("w.cashN", { n: dn })));
     var open = el("button", "det-act cash-open", t("cs.open"));
     open.type = "button";
     open.title = t("cs.hint");
@@ -3113,7 +6230,7 @@
 
   // ---------- 4. Settings dialog ----------
   // ---------- Πίνακας W16: settings tabs + search ----------
-  var setTab = "gen";
+  var setPane = "gen";
   function fold(x) { return String(x || "").toLocaleLowerCase(LANG).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function setTabs(body, panes) {
     var find = el("input", "set-find");
@@ -3133,13 +6250,13 @@
       pp[1].setAttribute("role", "tabpanel");
       pp[1].setAttribute("aria-labelledby", b.id);
       b.setAttribute("aria-controls", pp[1].id);
-      b.addEventListener("click", function () { setTab = pp[0]; show(); });
+      b.addEventListener("click", function () { setPane = pp[0]; show(); });
       b.addEventListener("keydown", function (e) {
         var i = btns.indexOf(b), n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : -2;
         if (n === -2) return;
         e.preventDefault();
         n = (n + btns.length) % btns.length;
-        setTab = panes[n][0]; show(); btns[n].focus();
+        setPane = panes[n][0]; show(); btns[n].focus();
       });
       bar.appendChild(b);
       return b;
@@ -3149,10 +6266,10 @@
       bar.hidden = !!q;
       var hits = 0;
       panes.forEach(function (pp, i) {
-        var on = q ? true : pp[0] === setTab;
+        var on = q ? true : pp[0] === setPane;
         pp[1].hidden = !on;
-        btns[i].setAttribute("aria-selected", pp[0] === setTab ? "true" : "false");
-        btns[i].tabIndex = pp[0] === setTab ? 0 : -1;
+        btns[i].setAttribute("aria-selected", pp[0] === setPane ? "true" : "false");
+        btns[i].tabIndex = pp[0] === setPane ? 0 : -1;
         Array.prototype.forEach.call(pp[1].children, function (n) {
           if (!q) { n.hidden = false; return; }
           var m = fold(n.textContent).indexOf(q) >= 0 || Array.prototype.some.call(n.querySelectorAll("input[placeholder]"), function (x) { return fold(x.placeholder).indexOf(q) >= 0; });
@@ -3167,7 +6284,7 @@
     body.appendChild(bar);
     body.appendChild(none);
     panes.forEach(function (pp) { body.appendChild(pp[1]); });
-    if (!panes.some(function (pp) { return pp[0] === setTab; })) setTab = "gen";
+    if (!panes.some(function (pp) { return pp[0] === setPane; })) setPane = "gen";
     show();
     // The open tab takes the focus, not the search (no keyboard popping up on a phone).
     btns.forEach(function (b) { b.autofocus = b.getAttribute("aria-selected") === "true"; });
@@ -3420,6 +6537,8 @@
     iconBtn("brief-btn", SVG.brief, t("brief"));
     $("brief-btn").addEventListener("click", function () { briefing(); });
     iconBtn("refresh-btn", SVG.refresh, t("refresh"));
+    iconBtn("tidy-btn", SVG.tidy, t("td.btn"));
+    $("tidy-btn").addEventListener("click", tidyNow);
     iconBtn("set-btn", SVG.gear, t("settings"));
     setEditing(false);
     $("set-title").textContent = t("s.title");
@@ -3445,6 +6564,15 @@
     if (H) {
       var off = H.onChange(function () { if (!document.querySelector("dialog[open]")) refresh(); });
       window.addEventListener("pagehide", off);
+      // Πίνακας proposal 27: the sync card follows the shell's sync state
+      // (at most once a second; nothing while a card is dragged or edited).
+      if (typeof H.onSync === "function") {
+        var syT = 0, syOff = H.onSync(function () {
+          if (syT || L.ids(layout).indexOf("sync") < 0) return;
+          syT = setTimeout(function () { syT = 0; if (last && !editing && !document.querySelector(".w.dragging, dialog[open]")) render(); }, 1000);
+        });
+        window.addEventListener("pagehide", syOff);
+      }
     }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
     // A new day while the tab stays open.

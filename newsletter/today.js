@@ -9,6 +9,8 @@
 //   - new subscribers in the last 24 hours, as a line for today
 // Opens through Newsletter's own deep link (__orosOpenAt: { issue } /
 // { list }).
+// Πίνακας proposal 24 (BR-TODAY-82): pulse(ctx), the next send and new
+// subscribers per list, numbers only.
 // ============================================================
 (function (root) {
   "use strict";
@@ -71,10 +73,48 @@
                    target: lists.length === 1 ? { list: lists[0] } : null });
       }
       return out;
+    },
+    // Πίνακας proposal 24 (BR-TODAY-82): the next send and the new
+    // subscribers, per list, as numbers: { next: { id, list, s, when } |
+    // null, sending: { id, list, s, a, b } | null, drafts, lists: [{ id,
+    // n, on, d7, d30 }] } (new = subscribed in the last 7 / 30 days and
+    // not gone since). Never an address or a name of a subscriber.
+    pulse: function (ctx) {
+      var C = root.OrosNewsletterCore;
+      if (!C) return null;
+      var d = C.parse(ctx.readRaw(C.STORAGE_KEY));
+      if (!d) return null;
+      return pulse(C, d, ctx.now, W[ctx.lang] || W.en);
     }
   };
+  function pulse(C, d, now, w) {
+    var lists = {}, out = { next: null, sending: null, drafts: 0, lists: [] };
+    C.live(d.lists).forEach(function (l) {
+      lists[l.id] = { id: l.id, n: String(l.name || "").slice(0, 80), on: 0, d7: 0, d30: 0 };
+    });
+    C.live(d.issues).forEach(function (x) {
+      if (!lists[x.list]) return;
+      if (x.st === "draft") out.drafts++;
+      else if (x.st === "sched" && typeof x.when === "number" && (!out.next || x.when < out.next.when)) {
+        out.next = { id: x.id, list: x.list, s: subj(x, w), when: x.when };
+      } else if ((x.st === "sending" || x.st === "paused") && !out.sending) {
+        var p = C.progress(d, x);
+        out.sending = { id: x.id, list: x.list, s: subj(x, w), a: p.sent, b: p.total, paused: x.st === "paused" };
+      }
+    });
+    var d7 = now - 7 * 86400000, d30 = now - 30 * 86400000;
+    C.live(d.subs).forEach(function (s) {
+      var l = lists[s.list], st = C.status(s);
+      if (!l || (st !== "on" && st !== "pend")) return;
+      if (st === "on") l.on++;
+      if (typeof s.at === "number" && s.at >= d30 && s.at <= now + 86400000) { l.d30++; if (s.at >= d7) l.d7++; }
+    });
+    Object.keys(lists).forEach(function (k) { out.lists.push(lists[k]); });
+    out.lists.sort(function (a, b) { return b.on - a.on || (a.n < b.n ? -1 : 1); });
+    return out;
+  }
 
-  if (typeof module !== "undefined" && module.exports) module.exports = PROVIDER;
+  if (typeof module !== "undefined" && module.exports) { module.exports = PROVIDER; module.exports.pulseOf = pulse; }
   if (root && root.document) {
     var list = root.orosTodayProviders = root.orosTodayProviders || [];
     for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === PROVIDER.id) return;

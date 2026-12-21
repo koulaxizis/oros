@@ -209,5 +209,9 @@ orosPack("de", "shop", {
  "e.busy": "Der Shop ist beschäftigt; versuche es in einer Minute erneut.",
  "e.other": "Der Shop konnte gerade nicht gefragt werden.",
  "e.load": "Dieser Teil konnte nicht geladen werden. Prüfe die Verbindung und öffne den Reiter erneut.",
- "os.on-hold": "In Wartestellung"
+ "os.on-hold": "In Wartestellung",
+ "ship": "Bestellungen zu versenden: {n}",
+ "wait": "Bestellungen warten auf Zahlung: {n}",
+ "pay": "{s} bezahlen: {m}",
+ "payw": "Revenue Splitter · {s}"
 });

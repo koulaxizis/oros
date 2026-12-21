@@ -610,12 +610,15 @@
     "maps/quests-core.js",
     "maps/quests.js",
     "maps/search.js",
+    "maps/terrain.js",
+    "maps/today.js",
     "maps/tools-core.js",
     "maps/tools.js",
     "maps/tracks.js",
     "maps/trails-tab.js",
     "maps/trails.js",
     "maps/transit.js",
+    "maps/tt.js",
     "maps/where.js"
    ]
   },
