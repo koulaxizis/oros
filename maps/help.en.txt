@@ -174,6 +174,7 @@ The satellite button under the layers button opens `Satellite imagery`, the back
 - Under `On the map` Maps says when the image at the middle of the map was taken, how sharp it is (metres per pixel) and by whom, where Esri gives it (Esri World Imagery and Wayback).
 - `Map over the image` lays the OpenStreetMap map on top, from 0 to 80 %, so you see what is mapped and what is on the ground together.
 - `Compare with` puts a second imagery on the right of a divider you drag, for example an older Wayback release against today's, to see what was built or knocked down.
+- `Line up the image`: if the image sits a few metres off the map or your own GPS tracks, move it with the arrows (steps of 0.1, 0.5 or 2 m, `Reset` puts it back). `Show my GPS tracks here` draws your tracks in view over the image in magenta, to line it up with. The shift is kept for that imagery around that place (about 10 km), as in JOSM.
 
 The choice stays on this device, like the map style.
 

@@ -174,6 +174,7 @@ Der Satelliten-Knopf unter dem Ebenen-Knopf öffnet `Satellitenbilder`, den Hint
 - Unter `Auf der Karte` steht, wann das Bild in der Kartenmitte aufgenommen wurde, wie scharf es ist (Meter pro Pixel) und von wem, wo Esri es angibt (Esri World Imagery und Wayback).
 - `Karte über dem Bild` legt die OpenStreetMap-Karte darüber, von 0 bis 80 %, damit du siehst, was kartiert ist und was vor Ort steht.
 - `Vergleichen mit` zeigt ein zweites Bild rechts einer Trennlinie, die du ziehst, zum Beispiel eine ältere Wayback-Ausgabe neben der heutigen, um zu sehen, was gebaut oder abgerissen wurde.
+- `Bild ausrichten`: wenn das Bild ein paar Meter neben der Karte oder deinen eigenen GPS-Strecken liegt, verschieb es mit den Pfeilen (Schritte von 0,1, 0,5 oder 2 m, `Zurücksetzen` stellt es zurück). `Meine GPS-Strecken hier zeigen` zeichnet deine Strecken im Bild in Magenta darüber, zum Ausrichten. Die Verschiebung bleibt für dieses Bild in dieser Gegend (etwa 10 km), wie in JOSM.
 
 Die Wahl bleibt auf diesem Gerät, wie der Kartenstil.
 

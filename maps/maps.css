@@ -2251,3 +2251,13 @@ body.trn-itin .route-alt { opacity: 0.25; }
   background: var(--accent); color: var(--accent-ink, #fff); box-shadow: 0 2px 8px var(--shadow);
 }
 .img-split:focus-visible { outline: 2px solid var(--text); }
+/* Wave E2: line up the image */
+.img-al-now { font-size: 13px; font-weight: 700; margin: 2px 0 6px; }
+.img-pad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; justify-content: center; margin: 4px 0 8px; }
+.img-pad .img-arrow { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; }
+.img-pad .img-up { grid-column: 2; grid-row: 1; }
+.img-pad .img-left { grid-column: 1; grid-row: 2; }
+.img-pad .img-right { grid-column: 3; grid-row: 2; }
+.img-pad .img-down { grid-column: 2; grid-row: 3; }
+.img-chk { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 10px; min-height: 32px; }
+.img-chk input { width: 18px; height: 18px; accent-color: var(--accent); }
