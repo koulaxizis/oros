@@ -178,3 +178,16 @@ td:first-child { min-width: 140px; overflow-wrap: anywhere; }
 }
 
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+
+/* BYHAND-1: Change in the shop (change.js) */
+.ch-f { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.ch-f input, .ch-f select, .ch-f textarea { font: inherit; color: inherit; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-height: 36px; max-width: 100%; }
+.ch-f textarea { min-height: 90px; resize: vertical; }
+.ch-check { flex-direction: row; align-items: center; }
+.ch-check input { min-height: 0; width: 18px; height: 18px; }
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0 12px; }
+.ch-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.ch-bar .filter { flex: 1 1 200px; margin: 0; }
+.ch-hit { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 4px 0; cursor: pointer; }
+.ch-hit:hover strong, .ch-hit:focus-visible strong { color: var(--accent); }
+.sec .tw { margin: 8px 0; }

@@ -85,6 +85,7 @@ orosPack("de", "shop", {
  "tab.partners": "Partneranteile",
  "tab.products": "Produkte",
  "tab.stores": "Kommissionen",
+ "tab.change": "Ändern",
  "tab.today": "Heute",
  "total": "Summe",
  "upd": "Aktualisiert {t}",
