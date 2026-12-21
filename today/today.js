@@ -217,6 +217,10 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.news": "Newsletter", "d.news": "The next issue that goes out, and how many new subscribers each list has: numbers only, never who",
+      "nw.next": "Next send", "nw.subj": "“{s}”", "nw.at": "{d}, {t}", "nw.none": "Nothing scheduled", "nw.drafts": "{n} drafts", "nw.drafts1": "1 draft",
+      "nw.sending": "Sending: {a} of {b}", "nw.paused": "Paused: {a} of {b} sent", "nw.on": "{n} subscribers", "nw.on1": "1 subscriber",
+      "nw.d7": "+{n} this week", "nw.d30": "+{n} in 30 days", "nw.row": "{l}: {a}, {b}", "nw.empty": "No lists yet: make one in Newsletter",
       "w.mailcli": "Mail from clients", "d.mailcli": "Per mail account, how many messages from your clients are unread and how many wait 2+ days for a reply: counts only, never who or what",
       "mc.unread": "{n} unread", "mc.unread1": "1 unread", "mc.wait": "{n} waiting 2+ days", "mc.wait1": "1 waiting 2+ days", "mc.row": "{a}: {u}, {w}", "mc.empty": "Nothing from your clients waits for you",
       "mc.hint": "Clients are the emails in CRM and Billing. Counted from what Mail last fetched on this device.",
@@ -524,6 +528,10 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.news": "Ενημερωτικό δελτίο", "d.news": "Το επόμενο τεύχος που φεύγει και πόσους νέους συνδρομητές έχει κάθε λίστα: μόνο αριθμοί, ποτέ ποιοι",
+      "nw.next": "Επόμενη αποστολή", "nw.subj": "«{s}»", "nw.at": "{d}, {t}", "nw.none": "Τίποτα προγραμματισμένο", "nw.drafts": "{n} πρόχειρα", "nw.drafts1": "1 πρόχειρο",
+      "nw.sending": "Αποστολή: {a} από {b}", "nw.paused": "Σε παύση: στάλθηκαν {a} από {b}", "nw.on": "{n} συνδρομητές", "nw.on1": "1 συνδρομητής",
+      "nw.d7": "+{n} αυτή την εβδομάδα", "nw.d30": "+{n} σε 30 μέρες", "nw.row": "{l}: {a}, {b}", "nw.empty": "Καμία λίστα ακόμη: φτιάξε μία στο Ενημερωτικό δελτίο",
       "w.mailcli": "Αλληλογραφία από πελάτες", "d.mailcli": "Ανά λογαριασμό, πόσα μηνύματα από τους πελάτες σου είναι αδιάβαστα και πόσα περιμένουν απάντηση 2+ μέρες: μόνο αριθμοί, ποτέ ποιος ή τι",
       "mc.unread": "{n} αδιάβαστα", "mc.unread1": "1 αδιάβαστο", "mc.wait": "{n} περιμένουν 2+ μέρες", "mc.wait1": "1 περιμένει 2+ μέρες", "mc.row": "{a}: {u}, {w}", "mc.empty": "Τίποτα από τους πελάτες σου δεν σε περιμένει",
       "mc.hint": "Πελάτες είναι τα email στο CRM και στην Τιμολόγηση. Μετριούνται από ό,τι έφερε τελευταία η Αλληλογραφία σε αυτή τη συσκευή.",
@@ -881,6 +889,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 24: Newsletter joins a saved layout once, after
+  // Mail from clients.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-news")) return;
+      localStorage.setItem("oros-today-news", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["news"], ["mailcli", "tax", "soon"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1291,6 +1311,7 @@
       taxLoad(res);
       consignLoad(res);
       mailcliLoad(res);
+      newsLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1771,6 +1792,7 @@
     if (id === "returns") return returnsWidget(it, res);
     if (id === "consign") return consignWidget(it);
     if (id === "mailcli") return mailcliWidget(it);
+    if (id === "news") return newsWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4663,6 +4685,71 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 24 (BR-TODAY-82): Newsletter ----------
+  // Newsletter's provider pulse (host.newsPulse): the issue being sent or
+  // the next scheduled one (opens it), the drafts, and per list the
+  // active subscribers and the new ones of 7 and 30 days (opens the
+  // list). Numbers only: never a subscriber's address or name.
+  var nwRes, nwSeq = 0;
+  function newsLoad(res) {
+    var H = host(), my = ++nwSeq;
+    if (!H || typeof H.newsPulse !== "function" || L.ids(layout).indexOf("news") < 0) return;
+    H.newsPulse().then(function (o) {
+      if (my !== nwSeq) return;
+      var was = JSON.stringify(nwRes);
+      nwRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(nwRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function nwWhen(ms) {
+    try {
+      var d = new Date(ms);
+      return t("nw.at", { d: d.toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" }),
+                          t: d.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) });
+    } catch (e) { return ""; }
+  }
+  function nwN(n) {
+    try { return new Intl.NumberFormat(loc()).format(n); } catch (e) { return String(n); }
+  }
+  function newsWidget(it) {
+    var H = host();
+    if (!H || typeof H.newsPulse !== "function") return null;
+    var r = nwRes ? nwRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "nw-w", t("w.news"), "newsletter");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (!r || !r.lists || !r.lists.length) { box.appendChild(el("div", "more", t("nw.empty"))); return box; }
+    var top = el("button", "nw-next"), x = r.sending || r.next;
+    top.type = "button";
+    top.appendChild(el("span", "nw-k", t("nw.next")));
+    if (x) {
+      top.appendChild(el("span", "nw-s", t("nw.subj", { s: x.s })));
+      top.appendChild(el("span", "nw-t" + (r.sending && r.sending.paused ? " late" : ""),
+        r.sending ? t(r.sending.paused ? "nw.paused" : "nw.sending", { a: r.sending.a, b: r.sending.b }) : nwWhen(x.when)));
+    } else {
+      top.appendChild(el("span", "nw-s", t("nw.none")));
+      if (r.drafts) top.appendChild(el("span", "nw-t", r.drafts === 1 ? t("nw.drafts1") : t("nw.drafts", { n: r.drafts })));
+    }
+    top.addEventListener("click", function () { if (!editing) H.open("newsletter", x ? { issue: x.id } : null); });
+    box.appendChild(top);
+    if (it.size === "S" && x) return box;
+    var ul = el("ul", "rs-list");
+    r.lists.slice(0, it.size === "S" ? 2 : it.size === "M" ? 4 : 8).forEach(function (l) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n");
+      var a = l.on === 1 ? t("nw.on1") : t("nw.on", { n: nwN(l.on) }), w7 = t("nw.d7", { n: l.d7 });
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", l.n));
+      b.appendChild(el("span", "rs-a" + (l.d7 ? " up" : ""), w7));
+      b.appendChild(el("span", "rs-p", a + (it.size !== "S" ? " · " + t("nw.d30", { n: l.d30 }) : "")));
+      b.setAttribute("aria-label", t("nw.row", { l: l.n, a: a, b: w7 }));
+      b.addEventListener("click", function () { if (!editing) H.open("newsletter", { list: l.id }); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
     return box;
   }
 
