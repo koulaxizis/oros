@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.62.03
+- **orOS no longer runs out of memory when left open.** Every app you closed, and the Shop's figures read in the background every 15 minutes, stayed in memory until orOS was restarted; after an hour or so a computer (above all orOS USB) could freeze or close orOS. Closed apps now let their memory go at once, Montage lets its video and sound go when you close it, and if memory ever runs high anyway, orOS restarts itself while you are away and nothing waits for the cloud, reopens your apps and tells you.
+
 ## Version 10.62.02
 - **Claude reaches your orOS more reliably while it runs in the background.** If the connection to orOS Gate breaks without notice (after sleep, a network change or a server restart), orOS now notices within about two minutes and reconnects by itself, also while it is minimised or in the tray. On the installed orOS, the tray icon's menu says when Claude cannot reach orOS, and a click opens orOS so it reconnects (this part comes with the next Setup/Portable release).
 
