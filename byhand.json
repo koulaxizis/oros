@@ -68,7 +68,7 @@
     "kanban_add_columns": { "app": "kanban", "how": { "en": "+ Add a column, or rename a column from its menu", "el": "+ Προσθήκη στήλης, ή μετονομασία από το μενού της στήλης", "de": "+ Spalte hinzufügen oder über ihr Menü umbenennen" } },
     "kanban_change_card": { "app": "kanban", "how": { "en": "Open the card and change it", "el": "Άνοιγμα της κάρτας και αλλαγή", "de": "Die Karte öffnen und ändern" } },
     "kanban_move_cards": { "app": "kanban", "how": { "en": "Drag the card to another column", "el": "Σύρσιμο της κάρτας σε άλλη στήλη", "de": "Die Karte in eine andere Spalte ziehen" } },
-    "portal_push": { "app": "kanban", "how": { "en": "Board menu › Author Portal › Send the production list", "el": "Μενού πίνακα › Author Portal › Αποστολή της λίστας παραγωγής", "de": "Board-Menü › Author Portal › Die Produktionsliste senden" } },
+    "portal_push": { "app": "crm", "how": { "en": "CRM › Contracts › Production stage… › Send now (the list of cards ticked in Kanban)", "el": "CRM › Λήξεις › Στάδιο παραγωγής… › Αποστολή τώρα (η λίστα των καρτών που τσεκάρεις στο Kanban)", "de": "CRM › Verträge › Produktionsstand… › Jetzt senden (die Liste der in Kanban angehakten Karten)" } },
     "publish_titles": { "app": "publish", "how": { "en": "Publishing › Titles", "el": "Εκδόσεις › Τίτλοι", "de": "Verlag › Titel" } },
     "publish_link_kanban": { "app": "publish", "how": { "en": "Title › Kanban card › Link", "el": "Τίτλος › Κάρτα Kanban › Σύνδεση", "de": "Titel › Kanban-Karte › Verknüpfen" } },
     "stock_items": { "app": "stock", "how": { "en": "Stock › Products", "el": "Αποθήκη › Προϊόντα", "de": "Lager › Produkte" } },
