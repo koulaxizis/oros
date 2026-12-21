@@ -458,7 +458,7 @@ orosPack("de", "layout", {
  "ep.c.big-file": "Eine Seite über 300 KB (Kapitel teilen)",
  "ep.c.big-img": "Ein Bild über 4 Megapixel",
  "ep.c.big-book": "Das Buch ist über 100 MB",
- "ep.c.no-a11y": "Keine Barrierefreiheits-Metadaten",
+ "ep.c.no-a11y": "Keine Barrierefreiheits-Metadaten", "ep.c.se-section": "Eine Textseite, die nicht sagt, was sie ist (epub:type an body oder section)", "ep.c.se-empty-p": "Leere Absätze als Abstand (Ränder oder einen Szenenwechsel verwenden)", "ep.c.se-quotes": "Gerade Anführungszeichen (\") im Text: typografische lesen sich besser", "ep.c.se-dots": "Drei Punkte statt der Auslassungspunkte …", "ep.c.se-landmarks": "Die Orientierungspunkte sagen nicht, wo das Buch beginnt (bodymatter)",
  "ep.textPic": "Seite {n}: ein Bild, das größtenteils Text ist. Ein umfließendes EPUB kann es weder vergrößern noch vorlesen: setze den Text als Text oder nimm ein festes Layout",
  "ep.overText": "Seite {n}: ein Textrahmen liegt über einem Bild mit Text; im E-Book erscheinen sie getrennt",
  "ep.ocrOff": "Bilder wurden nicht auf Text geprüft: die Texterkennung ist noch nicht auf diesem Gerät (Bildmenü › Text aus dem Bild lädt sie einmal)",
