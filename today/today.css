@@ -611,6 +611,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 }
 .e-in.name-in { flex: 1 1 160px; }
 .e-in.grp { flex: 0 1 auto; max-width: 100%; }
+.e-opt { display: inline-flex; align-items: center; gap: 6px; font-size: .9em; }
+.e-opt .e-in { flex: 0 1 auto; max-width: 100%; }
 .e-btn.font { padding: 0 8px; border-color: var(--border); font-size: 0.8rem; font-weight: 700; }
 .e-check { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; min-height: 36px; }
 .e-font-all { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 4px; font-weight: 600; }

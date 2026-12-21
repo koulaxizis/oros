@@ -379,6 +379,8 @@ orosPack("de", "today", {
  "w.quick": "Schnelleingabe",
  "k.yoy": "Vorjahr {m} ({p})", "k.yoyNone": "nichts im Vorjahr",
  "pd.aria": "Zeitraum der Zahlen und der Geldgrafik", "pd.m": "Monat", "pd.q": "Quartal", "pd.ytd": "Dieses Jahr", "pd.12m": "12 Monate",
+ "w.cashN": "Kasse · nächste {n} Tage", "op.per": "Zeitraum", "op.ly": "Letztes Jahr", "op.days": "Tage voraus", "op.rows": "Gezeigte Titel",
+ "op.follow": "Wie die Übersicht", "op.show": "Sichtbar", "op.hide": "Ausgeblendet", "op.auto": "Nach Größe", "e.opt": "{k} von {w}",
  "k.in.q": "Einnahmen, 3 Monate", "k.out.q": "Ausgaben, 3 Monate", "k.in.ytd": "Einnahmen dieses Jahr", "k.out.ytd": "Ausgaben dieses Jahr", "k.in.12m": "Einnahmen, 12 Monate", "k.out.12m": "Ausgaben, 12 Monate", "fl.ly": "vor einem Jahr",
  "dd.pick": "Tippe auf einen Monat, um zu sehen, woraus er besteht", "dd.close": "Schließen", "dd.in": "Einnahmen", "dd.out": "Ausgaben", "dd.none": "Ohne Kategorie",
  "dd.seeO": "Ausgaben ansehen", "dd.seeI": "Einnahmen ansehen", "dd.month": "{m}: Einnahmen {i} · Ausgaben {o} · {n}", "dd.net": "netto {a}", "dd.part": "{g}: {n} Belege",

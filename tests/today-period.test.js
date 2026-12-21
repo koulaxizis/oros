@@ -27,11 +27,12 @@ test("Budget's stats carry the same twelve months a year earlier", () => {
 test("the period: four choices on this device, sums and a year-ago line", () => {
   const tj = read("today/today.js");
   assert.match(tj, /var PERIODS = \["m", "q", "ytd", "12m"\], PD_KEY = "oros-today-period";/);
-  const i = tj.indexOf("  function periodLen(ms) {"), j = tj.indexOf("  function kpiTiles(v) {");
+  const i = tj.indexOf("  function periodLen(ms, p) {"), j = tj.indexOf("  function kpiTiles(v, p) {");
   const f = new Function("period", tj.slice(i, tj.indexOf("\n  }\n", tj.indexOf("function periodSum")) + 4) + "\nreturn { periodLen, pct, periodSum };");
   const ms = Array.from({ length: 12 }, (_, k) => ({ mk: "2026-" + String(k + 1).padStart(2, "0"), i: 10, o: 1 }));
   assert.equal(f("m").periodLen(ms), 1);
   assert.equal(f("q").periodLen(ms), 3);
+  assert.equal(f("m").periodLen(ms, "q"), 3, "a card's own period wins (BR-TODAY-61)");
   assert.equal(f("ytd").periodLen(ms), 12);
   assert.equal(f("ytd").periodLen(ms.slice(0, 7).map((m, k) => ({ ...m, mk: "2027-" + String(k + 1).padStart(2, "0") }))), 7);
   assert.equal(f("12m").periodSum(ms, "i", 3), 30);

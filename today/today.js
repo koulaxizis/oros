@@ -233,6 +233,8 @@
       "k.bal": "Balance", "k.in": "In this month", "k.out": "Out this month", "k.owed": "Owed to you", "k.owedLate": "{m} late", "k.owedNone": "nothing late",
       "k.orders": "Orders this month", "k.wait": "{n} waiting", "k.prev": "last month {m}", "k.yoy": "last year {m} ({p})", "k.yoyNone": "nothing a year ago",
       "pd.aria": "Period of the numbers and the money chart", "pd.m": "Month", "pd.q": "Quarter", "pd.ytd": "This year", "pd.12m": "12 months",
+      "w.cashN": "Cash · next {n} days", "op.per": "Period", "op.ly": "Last year", "op.days": "Days ahead", "op.rows": "Titles shown",
+      "op.follow": "Like the Dashboard", "op.show": "Shown", "op.hide": "Hidden", "op.auto": "By size", "e.opt": "{k} of {w}",
       "k.in.q": "In, last 3 months", "k.out.q": "Out, last 3 months", "k.in.ytd": "In this year", "k.out.ytd": "Out this year", "k.in.12m": "In, 12 months", "k.out.12m": "Out, 12 months", "fl.ly": "a year ago", "k.open": "{k}: {v}. Open {app}",
       "k.strict": "Hidden during Sensitive work", "k.none": "Budget, Billing and Shop fill this row as you use them.",
       "w.flow": "Money in and out", "d.flow": "Your money in and out month by month, from Budget, with this month against your average",
@@ -445,6 +447,8 @@
       "k.bal": "Υπόλοιπο", "k.in": "Έσοδα μήνα", "k.out": "Έξοδα μήνα", "k.owed": "Σου χρωστάνε", "k.owedLate": "{m} καθυστερούν", "k.owedNone": "τίποτα σε καθυστέρηση",
       "k.orders": "Παραγγελίες μήνα", "k.wait": "{n} σε αναμονή", "k.prev": "προηγ. μήνας {m}", "k.yoy": "πέρσι {m} ({p})", "k.yoyNone": "τίποτα πέρσι",
       "pd.aria": "Περίοδος των αριθμών και του γραφήματος", "pd.m": "Μήνας", "pd.q": "Τρίμηνο", "pd.ytd": "Φέτος", "pd.12m": "12 μήνες",
+      "w.cashN": "Ταμείο · επόμενες {n} μέρες", "op.per": "Περίοδος", "op.ly": "Πέρσι", "op.days": "Μέρες μπροστά", "op.rows": "Τίτλοι που φαίνονται",
+      "op.follow": "Όπως ο Πίνακας", "op.show": "Φαίνεται", "op.hide": "Κρυφό", "op.auto": "Ανάλογα με το μέγεθος", "e.opt": "{k}: {w}",
       "k.in.q": "Έσοδα τριμήνου", "k.out.q": "Έξοδα τριμήνου", "k.in.ytd": "Έσοδα φέτος", "k.out.ytd": "Έξοδα φέτος", "k.in.12m": "Έσοδα 12 μηνών", "k.out.12m": "Έξοδα 12 μηνών", "fl.ly": "πέρσι", "k.open": "{k}: {v}. Άνοιγμα: {app}",
       "k.strict": "Κρυφά όσο είναι ενεργή η Ευαίσθητη εργασία", "k.none": "Τα Έσοδα & Έξοδα, η Τιμολόγηση και το Κατάστημα γεμίζουν αυτή τη σειρά καθώς τα χρησιμοποιείς.",
       "w.flow": "Έσοδα και έξοδα", "d.flow": "Τα έσοδα και τα έξοδά σου μήνα με τον μήνα, από τα Έσοδα & Έξοδα, με τον τρέχοντα μήνα δίπλα στον μέσο όρο",
@@ -2211,7 +2215,39 @@
       focusLater(it.id, "grp");
     });
     more.appendChild(sel);
+    optTools(it, more);
     return more;
+  }
+  // Proposal 11 (BR-TODAY-61): the card's own settings (layout.js OPTS),
+  // one select each; the first choice is the default.
+  var OPT_DEF = { per: "op.follow", ly: "op.show", days: "", rows: "op.auto" };
+  function optLabel(k, v) {
+    if (k === "per") return t("pd." + v);
+    if (k === "ly") return t("op.hide");
+    return v;
+  }
+  function optTools(it, more) {
+    var spec0 = L.OPTS[it.id];
+    if (!spec0) return;
+    Object.keys(spec0).forEach(function (k) {
+      var lab = el("label", "e-opt");
+      lab.appendChild(el("span", "e-opt-k", t("op." + k)));
+      var s0 = el("select", "e-in opt-" + k);
+      s0.setAttribute("aria-label", t("e.opt", { k: t("op." + k), w: shownName(it) }));
+      var o0 = el("option", "", k === "days" ? String(CASH_DAYS) : t(OPT_DEF[k]));
+      o0.value = "";
+      s0.appendChild(o0);
+      spec0[k].forEach(function (v) { var o = el("option", "", optLabel(k, v)); o.value = v; s0.appendChild(o); });
+      s0.value = L.opt(it, k);
+      s0.addEventListener("change", function () {
+        setLayout(L.setOpt(layout, it.id, k, s0.value));
+        if (k === "days" && last) cashLoad(last);
+        render();
+        focusLater(it.id, "opt-" + k);
+      });
+      lab.appendChild(s0);
+      more.appendChild(lab);
+    });
   }
   function editCard(it, i) {
     var w = L.spec(it.id), name = shownName(it), count = layout.items.length;
@@ -2742,12 +2778,13 @@
     render();
   }
   // How many of the last months the period covers (the current one included).
-  function periodLen(ms) {
+  function periodLen(ms, p) {
     var n = ms.length;
+    p = p || period;
     if (!n) return 0;
-    if (period === "q") return Math.min(3, n);
-    if (period === "12m") return n;
-    if (period === "ytd") return Math.min(n, +ms[n - 1].mk.slice(5, 7));
+    if (p === "q") return Math.min(3, n);
+    if (p === "12m") return n;
+    if (p === "ytd") return Math.min(n, +ms[n - 1].mk.slice(5, 7));
     return 1;
   }
   function pct(now, before) {
@@ -3024,20 +3061,21 @@
       if (was !== JSON.stringify(statsRes) && !editing && !document.querySelector(".w.dragging")) render();
     }, function () {});
   }
-  function kpiTiles(v) {
+  function kpiTiles(v, p) {
     var out = [], b = v.budget, iv = v.invoices, sh = v.shop;
+    p = p || period;
     if (b && b.cur) {
       var ms = b.months || [], cur = ms[ms.length - 1], prev = ms[ms.length - 2];
       if (typeof b.bal === "number") out.push({ k: "k.bal", v: cashMoney(b.bal, b.cur), app: "budget", tab: "money", neg: b.bal < 0 });
       if (cur) {
-        var len = periodLen(ms), py = Array.isArray(b.py) && b.py.length === ms.length ? b.py : null;
+        var len = periodLen(ms, p), py = Array.isArray(b.py) && b.py.length === ms.length ? b.py : null;
         ["i", "o"].forEach(function (k) {
           var now = periodSum(ms, k, len), sub = "";
           if (py) {
             var was = periodSum(py, k, len);
-            sub = was ? t("k.yoy", { m: cashMoney(was, b.cur), p: pct(now, was) }) : (period === "m" && prev ? t("k.prev", { m: cashMoney(prev[k], b.cur) }) : t("k.yoyNone"));
-          } else if (period === "m" && prev) sub = t("k.prev", { m: cashMoney(prev[k], b.cur) });
-          out.push({ k: (k === "i" ? "k.in" : "k.out") + (period === "m" ? "" : "." + period), v: cashMoney(now, b.cur), sub: sub, app: "budget", tab: "money" });
+            sub = was ? t("k.yoy", { m: cashMoney(was, b.cur), p: pct(now, was) }) : (p === "m" && prev ? t("k.prev", { m: cashMoney(prev[k], b.cur) }) : t("k.yoyNone"));
+          } else if (p === "m" && prev) sub = t("k.prev", { m: cashMoney(prev[k], b.cur) });
+          out.push({ k: (k === "i" ? "k.in" : "k.out") + (p === "m" ? "" : "." + p), v: cashMoney(now, b.cur), sub: sub, app: "budget", tab: "money" });
         });
       }
     }
@@ -3052,15 +3090,24 @@
     }
     return out;
   }
-  function periodPicker() {
+  // Proposal 11 (BR-TODAY-61): a card with its own period changes only
+  // itself; otherwise the picker sets the Dashboard's period.
+  function perOf(it) { return L.opt(it, "per") || period; }
+  function periodPicker(it) {
+    var cur = perOf(it), own = !!L.opt(it, "per");
     var g = el("div", "pd-pick");
     g.setAttribute("role", "group");
     g.setAttribute("aria-label", t("pd.aria"));
     PERIODS.forEach(function (v) {
       var b = el("button", "chip pd-k", t("pd." + v));
       b.type = "button";
-      b.setAttribute("aria-pressed", v === period ? "true" : "false");
-      b.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) setPeriod(v); });
+      b.setAttribute("aria-pressed", v === cur ? "true" : "false");
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (editing) return;
+        if (own) { if (v !== cur) { setLayout(L.setOpt(layout, it.id, "per", v)); render(); } }
+        else setPeriod(v);
+      });
       g.appendChild(b);
     });
     return g;
@@ -3074,9 +3121,9 @@
     if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
     if (r === null) { box.appendChild(el("div", "more", t("k.none"))); return box; }
     if (r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
-    var tab = lens(), list = kpiTiles(r).filter(function (x) { return tab === "all" || x.tab === tab; });
+    var tab = lens(), list = kpiTiles(r, perOf(it)).filter(function (x) { return tab === "all" || x.tab === tab; });
     if (!list.length) return editing ? box : null;
-    if (list.some(function (x) { return x.app === "budget"; })) box.appendChild(periodPicker());
+    if (list.some(function (x) { return x.app === "budget"; })) box.appendChild(periodPicker(it));
     var row = el("div", "kpi-row");
     list.forEach(function (x) {
       var b = el("button", "kpi" + (x.warn ? " warn" : "") + (x.neg ? " neg" : ""));
@@ -3134,9 +3181,9 @@
     if (st !== false) return st;
     // Proposal 5 (BR-TODAY-59): «Φέτος» shows January to now; the other
     // periods keep the last 12 months (6 at size M) to see the trend.
-    var b = r.budget, cur = b.cur, want = period === "ytd" ? Math.max(1, +b.months[b.months.length - 1].mk.slice(5, 7)) : 12;
+    var b = r.budget, cur = b.cur, want = perOf(it) === "ytd" ? Math.max(1, +b.months[b.months.length - 1].mk.slice(5, 7)) : 12;
     if (it.size === "M") want = Math.min(want, 6);
-    var ms = b.months.slice(-want), pys = Array.isArray(b.py) && b.py.length === b.months.length ? b.py.slice(-want) : null;
+    var ms = b.months.slice(-want), pys = L.opt(it, "ly") !== "off" && Array.isArray(b.py) && b.py.length === b.months.length ? b.py.slice(-want) : null;
     // P5: only the months with money in or out (from the first one), so
     // the bars are wider; «Όλος ο χρόνος» shows every month.
     var first = 0;
@@ -3351,7 +3398,7 @@
       x.titles.forEach(function (r0) { hi = Math.max(hi, r0.q); });
       var ul = el("ul", "hbars");
       ul.setAttribute("aria-label", t("ti.aria"));
-      x.titles.slice(0, it.size === "M" || it.size === "S" ? 5 : 8).forEach(function (r0) {
+      x.titles.slice(0, +L.opt(it, "rows") || (it.size === "M" || it.size === "S" ? 5 : 8)).forEach(function (r0) {
         var li = el("li", "hbar dd-row");
         // P4: a title opens Shop's products on it
         li.tabIndex = 0;
@@ -3393,13 +3440,19 @@
   }
 
   var CASH_DAYS = 30, cashRes = null, cashSeq = 0;
+  // Proposal 11: the cash card's own number of days (14, 30, 60 or 90).
+  function cashDays() {
+    var c = L.norm(layout).items.filter(function (x) { return x.id === "cash"; })[0];
+    return +L.opt(c, "days") || CASH_DAYS;
+  }
   function cashLoad(res) {
     var H = host(), my = ++cashSeq;
     if (!H || typeof H.cash !== "function" || (L.ids(layout).indexOf("cash") < 0 && L.ids(layout).indexOf("tips") < 0)) return;
-    H.cash(CASH_DAYS).then(function (o) {
+    var days = cashDays();
+    H.cash(days).then(function (o) {
       if (my !== cashSeq) return;
       var C = window.OrosTodayCash;
-      var v = !o ? { off: true } : o.strict ? { strict: true } : (C ? C.forecast(o, res.today, CASH_DAYS) : null);
+      var v = !o ? { off: true } : o.strict ? { strict: true } : (C ? C.forecast(o, res.today, days) : null);
       var was = JSON.stringify(cashRes);
       cashRes = { today: res.today, v: v };
       if (was !== JSON.stringify(cashRes) && !editing && !document.querySelector(".w.dragging")) render();
@@ -3462,7 +3515,8 @@
     var box = shellOf(it);
     box.className += " tile cash-w";
     var head = el("div", "cash-head");
-    head.appendChild(el("div", "tile-label", t("w.cash")));
+    var dn = r && r.days ? r.days : cashDays();
+    head.appendChild(el("div", "tile-label", dn === CASH_DAYS ? t("w.cash") : t("w.cashN", { n: dn })));
     var open = el("button", "det-act cash-open", t("cs.open"));
     open.type = "button";
     open.title = t("cs.hint");

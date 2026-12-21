@@ -109,6 +109,7 @@
     if (x.f) o.f = x.f;
     if (x.g) o.g = x.g;
     if (x.h) o.h = x.h;
+    if (x.o) o.o = Object.assign({}, x.o);
     return o;
   }
   function copy(items) { return items.map(copyItem); }
@@ -159,6 +160,8 @@
         if (fontOf(x.f)) it.f = x.f;
         if (typeof x.g === "string") it.g = x.g;
         if (HEIGHTS.indexOf(x.h) > 0) it.h = x.h;
+        var op = cleanOpts(id, x.o);
+        if (op) it.o = op;
       }
       items.push(it);
     });
@@ -303,6 +306,34 @@
   // Customise (its content scrolls inside).
   function setHeight(l, id, h) {
     return each(l, id, function (x) { if (HEIGHTS.indexOf(h) > 0) x.h = h; else delete x.h; });
+  }
+  // Πίνακας proposal 11 (BR-TODAY-61): a card's own settings, kept with
+  // the card on this device (item field o). Only the keys and values
+  // listed here; a missing key is the default (the period follows the
+  // Dashboard's, last year shows, cash looks 30 days ahead, titles by size).
+  var OPTS = {
+    kpi:    { per: ["m", "q", "ytd", "12m"] },
+    flow:   { per: ["m", "q", "ytd", "12m"], ly: ["off"] },
+    cash:   { days: ["14", "60", "90"] },
+    titles: { rows: ["3", "5", "8"] }
+  };
+  function cleanOpts(id, raw) {
+    var spec0 = OPTS[id];
+    if (!spec0 || !isObj(raw)) return null;
+    var o = {}, any = false;
+    Object.keys(spec0).forEach(function (k) {
+      if (typeof raw[k] === "string" && spec0[k].indexOf(raw[k]) >= 0) { o[k] = raw[k]; any = true; }
+    });
+    return any ? o : null;
+  }
+  function opt(item, k) { return item && isObj(item.o) && typeof item.o[k] === "string" ? item.o[k] : ""; }
+  function setOpt(l, id, k, v) {
+    return each(l, id, function (x) {
+      var o = Object.assign({}, x.o || {});
+      if (v) o[k] = v; else delete o[k];
+      var c = cleanOpts(id, o);
+      if (c) x.o = c; else delete x.o;
+    });
   }
   function nextHeight(h) { return HEIGHTS[(Math.max(0, HEIGHTS.indexOf(h || "auto")) + 1) % HEIGHTS.length]; }
   function setGlobalFont(l, f) {
@@ -844,7 +875,7 @@
     addAuto: addAuto, dropAuto: dropAuto, setChips: setChips,
     withKpi: withKpi, withNew: withNew, TABS: TABS, TAB_IDS: TAB_IDS, normTab: normTab, inTab: inTab, areaInTab: areaInTab, partsInTab: partsInTab,
     distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack,
-    HEIGHTS: HEIGHTS, HEIGHT_PX: HEIGHT_PX, setHeight: setHeight, nextHeight: nextHeight, pack: pack, tidy: tidy, LEAD: LEAD
+    HEIGHTS: HEIGHTS, HEIGHT_PX: HEIGHT_PX, setHeight: setHeight, nextHeight: nextHeight, OPTS: OPTS, opt: opt, setOpt: setOpt, pack: pack, tidy: tidy, LEAD: LEAD
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosTodayLayout = api;
