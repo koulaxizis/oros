@@ -19,7 +19,8 @@
 //       clips   [{ id, t, s?, at, off, len, gain, fi, fo, name?, n? }] }
 //     fx = the NULL JSFX chain as core.js keeps it ({ u, id, on, s,
 //     sc? }), except that file sliders (Convolution's IR) are
-//     f: { slider: { media, name } } instead of a disk path.
+//     f: { slider: { media, name } } instead of a disk path (a NULL
+//     Sample Keys set Studio keeps: { keys: id }, P4).
 //     media = "<sha256>.<ext>" in media/ ("" when the file was not on
 //     this device when it was saved).
 //   parse(content, o)          content.json → a NEW project: fresh ids
@@ -62,7 +63,9 @@
       if (x.f) {
         var f = {}, any = false;
         Object.keys(x.f).forEach(function (sl) {
-          f[sl] = { media: keys[x.f[sl]] || "", name: stemOf(x.f[sl]) };
+          // P4: a NULL Sample Keys set Studio keeps is named by its id (the set itself is not packed)
+          var km = /^\/internal\/Studio\/keys\/([a-z0-9][a-z0-9-]{0,39})\.txt$/.exec(x.f[sl]);
+          f[sl] = km ? { keys: km[1] } : { media: keys[x.f[sl]] || "", name: stemOf(x.f[sl]) };
           any = true;
         });
         if (any) o.f = f;
@@ -196,6 +199,7 @@
           var f = {};
           Object.keys(x.f).forEach(function (sl) {
             var v = x.f[sl];
+            if (v && typeof v === "object" && typeof v.keys === "string" && C.keysMapPath(v.keys)) { f[sl] = C.keysMapPath(v.keys); return; }   // P4
             if (!v || typeof v !== "object" || !okKey(v.media)) return;
             var path = C.fxFilePath(u, str(v.name, 40) || "file", extOfKey(v.media));
             f[sl] = path;

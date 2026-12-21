@@ -104,3 +104,70 @@ test("P4: wired in Studio (linked songs convert, the set plays from the disk, Sa
     assert.ok(read("i18n/de/studio.js").indexOf('"' + k + '"') >= 0, k + " in DE");
   });
 });
+
+// ---------- part 2: Save to REAPER (NULL JSFX inbox nulljsfx-20261221-p4-setfile-reply) ----------
+const R = require(path.join(ROOT, "studio/rpp.js"));
+const SP = require(path.join(ROOT, "studio/package.js"));
+const NS = require(path.join(ROOT, "studio/nullfx/runtime/null-state.js"));
+const FXDIR = path.join(ROOT, "studio/nullfx/fx");
+const PARAMS = JSON.parse(fs.readFileSync(path.join(FXDIR, "params.json"), "utf8")).plugins;
+const meta = (id) => {
+  const f = path.join(FXDIR, id + ".js");
+  if (!fs.existsSync(f)) return null;
+  const m = /var FX = (\{.*\});\s*$/m.exec(fs.readFileSync(f, "utf8"));
+  const pm = PARAMS[id], x = JSON.parse(m[1]);
+  return pm ? Object.assign(x, { params: pm.sliders, clap: pm.clap, jsfx: pm.jsfx, name: x.name || pm.name }) : x;
+};
+const G = (n) => "{" + String(n).padStart(8, "0") + "-0000-4000-8000-000000000000}";
+const RPP = ["<REAPER_PROJECT 0.1 \"7.86/win64\" 1765100000", "  TEMPO 120 4 4 0", "  MASTER_VOLUME 1 0 -1 -1 1",
+  "  <TRACK " + G(1), "    NAME Keys", "    VOLPAN 1 0 -1 -1 1", "    TRACKID " + G(1), "  >", ">"].join("\r\n") + "\r\n";
+const O = () => ({ base: "/internal/Drive/PC/Songs/Test", fxMeta: meta, nullState: NS, name: "Test", guid: (() => { let n = 7000; return () => G(++n); })() });
+function open(text, o) {
+  const pk = R.toPackage(text, o);
+  const p = SP.parse(pk.content, { newId: (k) => C.newId(k, Math.random), now: 1 });
+  const L = R.linkOf(text, o, p.ids);
+  return { link: L.link, cur: { project: p.project, tracks: p.tracks, clips: p.clips, sources: p.sources } };
+}
+const stateOf = (text) => R.dpfState(/<STATE\r\n([\s\S]*?)\r\n\s*>/.exec(text)[1].replace(/\s+/g, ""));
+
+test("P4: setfile spelling both ways (forward slashes; only sets Studio keeps)", () => {
+  assert.equal(R.keysSetfile({ id: "sample_keys", f: { "13": "/internal/Studio/keys/u-ab12cd34.txt" } }), "studio/u-ab12cd34.txt");
+  assert.equal(R.keysSetfile({ id: "sample_keys", f: { "13": "/internal/Studio/fx/x.txt" } }), null);
+  assert.equal(R.keysSetfile({ id: "sampler", f: { "13": "/internal/Studio/keys/a.txt" } }), null);
+  assert.equal(R.keysFromSetfile("studio/upright-piano.txt"), "/internal/Studio/keys/upright-piano.txt");
+  assert.equal(R.keysFromSetfile("studio\\upright-piano.txt"), "/internal/Studio/keys/upright-piano.txt");
+  assert.equal(R.keysFromSetfile("C:/Users/x/set.txt"), null);
+  assert.equal(R.keysFromSetfile("studio/../x.txt"), null);
+});
+
+test("P4: Save to REAPER writes Sample Keys (CLAP) with setfile studio/<id>.txt; it opens again as the same set; another set rewrites it", { skip: !meta("sample_keys") || !PARAMS.sample_keys }, () => {
+  const o = O(), x = open(RPP, o), c = JSON.parse(JSON.stringify(x.cur));
+  c.tracks[0].fx = [{ u: "fsk000001", id: "sample_keys", on: true, s: { "12": 1, "13": 1 }, f: { "13": "/internal/Studio/keys/u-ab12cd34.txt" } }];
+  const r = R.patch(RPP, c, x.link, o);
+  assert.ok(!r.report.some((q) => q.k === "rt.fxfile"), "the set travels: " + JSON.stringify(r.report));
+  assert.match(r.text, /tech\.nulljsfx\.sample_keys/);
+  assert.equal(stateOf(r.text).setfile, "studio/u-ab12cd34.txt");
+  const y = open(r.text, o), sk = y.cur.tracks[0].fx.filter((q) => q.id === "sample_keys")[0];
+  assert.equal(sk.f["13"], "/internal/Studio/keys/u-ab12cd34.txt");
+  const c2 = JSON.parse(JSON.stringify(y.cur));
+  c2.tracks[0].fx = c2.tracks[0].fx.map((q) => q.id === "sample_keys" ? Object.assign({}, q, { f: { "13": "/internal/Studio/keys/upright-piano.txt" } }) : q);
+  const r2 = R.patch(r.text, c2, y.link, o);
+  assert.equal(stateOf(r2.text).setfile, "studio/upright-piano.txt");
+  assert.equal((r2.text.match(/tech\.nulljsfx\.sample_keys/g) || []).length, 1, "the same plugin, not a second one");
+  // an IR (Convolution) is still reported
+  const c3 = JSON.parse(JSON.stringify(x.cur));
+  c3.tracks[0].fx = [{ u: "fcv000001", id: "convolution", on: true, s: {}, f: { "1": "/internal/Studio/fx/s1-ir.wav" } }];
+  if (meta("convolution") && PARAMS.convolution) assert.ok(R.patch(RPP, c3, x.link, o).report.some((q) => q.k === "rt.fxfile"));
+});
+
+test("P4: sets beside the .rpp and REAPER's script copies them into Data/null_jsfx_keys/studio", () => {
+  const st = read("studio/studio.js"), lua = read("studio/reaper/orOS-Studio.lua");
+  assert.match(st, /function rppKeys\(rppPath, pid\)/);
+  assert.match(st, /if \(base\) rppKeysIn\(base, r\.pid\)/);
+  assert.match(st, /"\/null_jsfx_keys\/"/);
+  assert.match(lua, /Use this song's sample sets"\)/);
+  assert.match(lua, /"Data" \.\. S \.\. "null_jsfx_keys" \.\. S \.\. "studio"/);
+  assert.match(lua, /elseif choice == 6 then sets\(\) end/);
+  assert.equal(st.split('"rt.keys": ').length - 1, 2);
+  assert.ok(read("i18n/de/studio.js").indexOf('"rt.keys"') >= 0);
+});

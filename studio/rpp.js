@@ -24,11 +24,12 @@
 //                          the item's take FX (Time Base Source, Playrate =
 //                          the clip's rate, the edits as its state), both
 //                          ways; anything else stays a take FX.
-//                          1.13.0 (P4): a new effect with a file slider (a
-//                          Sample Keys set, an IR) is written with its
-//                          settings and reported (rt.fxfile): the file
-//                          stays in Studio until NULL JSFX resolves a set
-//                          path inside REAPER's Data folder.
+//                          1.13.0 (P4): a Sample Keys set Studio keeps
+//                          (/internal/Studio/keys/<id>.txt) is a CLAP's
+//                          setfile "studio/<id>.txt" (resolved by NULL under
+//                          Data/null_jsfx_keys), both ways; other file
+//                          sliders (an IR, a JSFX's Set File index) are
+//                          reported (rt.fxfile).
 //                          1.7.0 (P1, orOS-20261208-parity-1): also new NULL
 //                          effects (the project's NULL form, else o.nullForm,
 //                          else CLAP), their PARMENV lanes, new lanes of
@@ -284,6 +285,16 @@
     return { parts: parts, tail: cur };
   }
   function partIs(p, str) { if (p.length !== str.length) return false; for (var i = 0; i < str.length; i++) if (p[i] !== str.charCodeAt(i)) return false; return true; }
+  // P4 (NULL JSFX inbox nulljsfx-20261221-p4-setfile-reply): a Sample Keys
+  // set Studio keeps (/internal/Studio/keys/<id>.txt) is the CLAP's
+  // `setfile` "studio/<id>.txt", which NULL resolves under REAPER's
+  // Data/null_jsfx_keys (orOS-Studio.lua copies the sets there); and back
+  var KEYS_SET_RE = /^\/internal\/Studio\/keys\/([a-z0-9][a-z0-9-]{0,39})\.txt$/, SETFILE_RE = /^studio\/([a-z0-9][a-z0-9-]{0,39})\.txt$/;
+  function keysSetfile(slot) {
+    var m = slot && slot.id === "sample_keys" && slot.f ? KEYS_SET_RE.exec(slot.f["13"] || "") : null;
+    return m ? "studio/" + m[1] + ".txt" : null;
+  }
+  function keysFromSetfile(v) { var m = SETFILE_RE.exec(String(v || "").replace(/\\/g, "/")); return m ? "/internal/Studio/keys/" + m[1] + ".txt" : null; }
   function dpfState(b64) {
     var sp = dpfSplit(b64), parts = sp.parts, at = -1, out = {};
     for (var j = 0; j < parts.length; j++) if (partIs(parts[j], "__dpf_state_begin__")) { at = j; break; }
@@ -447,6 +458,11 @@
           if (st && NS && learnsMeta(meta) && it.tag !== "VST" && it.tag !== "VST3") {
             var kv = dpfState(st.lines.map(function (l) { return l.raw; }).join("")), arr2 = kv ? NS.fromDpf(id, kv) : null;
             if (Array.isArray(arr2) && arr2.length) slot.st = arr2;
+          }
+          // P4: Sample Keys' set file, when it is one Studio keeps
+          if (st && id === "sample_keys" && (it.tag === "CLAP" || it.tag === "CLAPi")) {
+            var kvs = dpfState(st.lines.map(function (l) { return l.raw; }).join("")), kp = kvs ? keysFromSetfile(kvs.setfile) : null;
+            if (kp) slot.f = { "13": { keys: kp.replace(/^.*\//, "").replace(/\.txt$/, "") } };   // package form (package.js)
           }
         }
         out.push(slot);
@@ -835,7 +851,7 @@
   // lacks what the form needs: slot { id, on, s }, meta = fxMeta(id)
   function fxUnitText(slot, meta, form, fxid, NS) {
     if (!meta || !Array.isArray(meta.params)) return null;
-    var learnt = learnsMeta(meta) && Array.isArray(slot.st) && slot.st.length ? slot.st : null, lost = !!learnt;
+    var learnt = learnsMeta(meta) && Array.isArray(slot.st) && slot.st.length ? slot.st : null, lost = !!learnt, fileOk = false;
     var val = function (e) { var v = slot.s && slot.s[String(e.slider)]; return numTxt(typeof v === "number" && isFinite(v) ? v : (typeof e.def === "number" ? e.def : 0)); };
     var body;
     if (form === "js" || form === "gfx") {
@@ -855,6 +871,8 @@
       var bytes = [], put = function (s) { utf8Out(s).forEach(function (x) { bytes.push(x); }); bytes.push(0); };
       // P2 part 2: the learnt state as the CLAP keeps it (NULLState.toDpf)
       var kv = learnt && NS ? NS.toDpf(slot.id, learnt) : null;
+      var sfile = keysSetfile(slot);
+      if (sfile) { kv = Object.assign({}, kv || {}, { setfile: sfile }); fileOk = true; }
       if (kv && Object.keys(kv).length) {
         put("__dpf_state_begin__");
         Object.keys(kv).forEach(function (k) { put(k); put(kv[k]); });
@@ -869,7 +887,7 @@
       for (var q = 0; q < b64.length; q += 128) st.push("    " + b64.slice(q, q + 128));
       body = ["<CLAP " + tok(cl.reaper) + " " + tok(cl.id) + " \"\"", "  CFG 4 0 0 \"\"", "  <STATE"].concat(st, ["  >", ">"]);
     }
-    return { lost: lost, head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
+    return { lost: lost, fileOk: fileOk, head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
   }
   // the plugin name REAPER puts after " / " in a lane's name: a CLAP gets
   // the plugin's name, a JSFX its desc: line, the GFX form with " GFX"
@@ -1097,6 +1115,11 @@
         // into its state in the .rpp (part 2); where it cannot, it is reported
         // and REAPER's own learnt state stays in the file untouched
         if (learns(ss.id) && JSON.stringify(ss.st || null) !== JSON.stringify(ps.st || null)) { if (writeLearnt(a, ss)) w(); else note("rt.learnt", label + ": " + ss.id); }
+        // P4: another Sample Keys set on a linked CLAP (its setfile)
+        if (ss.id === "sample_keys" && JSON.stringify(ss.f || null) !== JSON.stringify(ps.f || null)) {
+          var sf = keysSetfile(ss), stK = kid(a.n, "STATE"), nbK = sf && stK && (a.kind === "CLAP" || a.kind === "CLAPi") ? dpfStateWrite(stK.lines.map(function (l) { return l.raw; }).join(""), { setfile: sf }) : null;
+          if (nbK) { setState(stK, nbK); w(); } else note("rt.fxfile", label + ": " + ss.id);
+        }
         // its lanes
         Object.keys(at.l).forEach(function (pkKey) {
           var la = at.l[pkKey];
@@ -1140,8 +1163,9 @@
         var meta = fxMetaP(x.id), g = guid(), tx = fxUnitText(x, meta, formP, g, NS);
         if (!tx) { note("rt.newfx", label + ": " + x.id); return; }
         if (tx.lost) note("rt.learnt", label + ": " + x.id);
-        // P4: what a file slider opens (a Sample Keys set, an IR) stays in Studio for now
-        if (x.f && Object.keys(x.f).length) note("rt.fxfile", label + ": " + x.id);
+        // P4: what a file slider opens stays in Studio (an IR; a Sample Keys set in a JSFX,
+        // whose Set File slider is an index into REAPER's folder): only a CLAP's set travels
+        if (x.f && Object.keys(x.f).length && !tx.fileOk) note("rt.fxfile", label + ": " + x.id);
         made.push({ x: x, meta: meta, g: g, tx: tx });
       });
       if (made.length && !chain) {
@@ -1644,7 +1668,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.13.0", spState: spState, spFrom: spFrom, dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.13.0", spState: spState, spFrom: spFrom, keysSetfile: keysSetfile, keysFromSetfile: keysFromSetfile, dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);
