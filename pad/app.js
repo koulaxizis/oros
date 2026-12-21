@@ -57,6 +57,7 @@
       "m.saveAs": "Save as…", "m.goto": "Go to line…", "m.replace": "Find and replace", "m.wrap": "Word wrap", "m.nums": "Line numbers",
       "m.ws": "Show spaces and tabs", "m.brackets": "Close brackets and quotes", "m.bigger": "Larger text", "m.smaller": "Smaller text",
       "m.closeTab": "Close tab", "m.closeOthers": "Close other saved tabs", "m.help": "Help",
+      "btn.run": "Run", "m.run": "Run…", "run.noLoad": "Run could not load.",
       "btn.preview": "Preview", "aria.preview": "Markdown preview", "aria.compare": "Comparison of two tabs", "aria.keys": "Extra keys",
       "pv.fail": "The preview could not load.",
       "m.tools": "Tools…", "m.compare": "Compare with another tab…", "m.keys": "Key row (Tab, brackets, arrows)",
@@ -137,6 +138,7 @@
       "m.saveAs": "Αποθήκευση ως…", "m.goto": "Μετάβαση σε γραμμή…", "m.replace": "Εύρεση και αντικατάσταση", "m.wrap": "Αναδίπλωση γραμμών", "m.nums": "Αριθμοί γραμμών",
       "m.ws": "Εμφάνιση κενών και tab", "m.brackets": "Αυτόματο κλείσιμο αγκυλών και εισαγωγικών", "m.bigger": "Μεγαλύτερα γράμματα", "m.smaller": "Μικρότερα γράμματα",
       "m.closeTab": "Κλείσιμο καρτέλας", "m.closeOthers": "Κλείσιμο των άλλων αποθηκευμένων καρτελών", "m.help": "Βοήθεια",
+      "btn.run": "Εκτέλεση", "m.run": "Εκτέλεση…", "run.noLoad": "Η Εκτέλεση δεν φόρτωσε.",
       "btn.preview": "Προεπισκόπηση", "aria.preview": "Προεπισκόπηση Markdown", "aria.compare": "Σύγκριση δύο καρτελών", "aria.keys": "Επιπλέον πλήκτρα",
       "pv.fail": "Η προεπισκόπηση δεν φόρτωσε.",
       "m.tools": "Εργαλεία…", "m.compare": "Σύγκριση με άλλη καρτέλα…", "m.keys": "Σειρά πλήκτρων (Tab, αγκύλες, βέλη)",
@@ -268,7 +270,8 @@
     up: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
     eye: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     clock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
+    check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>'
   };
   function paintIcons(rootEl) {
     [].forEach.call((rootEl || document).querySelectorAll("[data-ico]"), function (n) { n.innerHTML = ICO[n.getAttribute("data-ico")] || ""; });
@@ -1695,6 +1698,7 @@
       { label: t("m.replace"), fn: function () { F.openSearchPanel(view); } },
       { label: t("m.goto"), fn: gotoLine },
       { label: t("m.tools"), fn: toolsMenu },
+      { label: t("m.run"), fn: runMenu },
       { label: t("m.compare"), fn: compareMenu },
       null,
       { label: t("m.wrap"), on: prefs.wrap, fn: function () { toggle("wrap"); } },
@@ -1818,6 +1822,39 @@
     loadDevUI().then(function (u) { if (u) u.toolsMenu(); else basicTools(); });
   }
   function closeDev() { if (devUI) devUI.closeDev(); }
+
+  // ---------- 15b3. Run (RUN-1, ΑΥΤ-6) ----------
+  // A JavaScript console and SQL on the CSV tabs and Base tables, in the
+  // side panel of pad/devui.js. pad/run.js loads the first time Run…
+  // opens; the code runs only in the sealed box pad/run.html (sandboxed
+  // frame, no orOS data), and only when the person runs it.
+  var runUI = null, runUIP = null;
+  function loadRun() {
+    if (runUI) return Promise.resolve(runUI);
+    if (!runUIP) runUIP = loadDevUI().then(function (u) {
+      if (!u || !u.showDev) return null;
+      return new Promise(function (resolve) {
+        var sc = document.createElement("script");
+        sc.src = "run.js" + (SCRIPT_V ? "?v=" + SCRIPT_V : "");
+        sc.onload = function () {
+          runUI = typeof window.PadRun === "function" ? window.PadRun({
+            v: SCRIPT_V, lang: LANG, t: t, toast: toast, el: el, button: button, choose: choose,
+            view: function () { return view; }, active: function () { return active; },
+            tabs: function () { return tabs.map(function (x) { return { name: x.name, lang: x.lang, text: function () { return textOfTab(x); } }; }); },
+            addTab: addTab, activate: activate
+          }, u) : null;
+          resolve(runUI);
+        };
+        sc.onerror = function () { resolve(null); };
+        document.head.appendChild(sc);
+      });
+    }).then(function (r) { runUIP = null; return r; });
+    return runUIP;
+  }
+  function runMenu() { if (view) loadRun().then(function (r) { if (r) r.runMenu(); else toast(t("run.noLoad")); }); }
+  function runNow() { if (view) loadRun().then(function (r) { if (r) r.runNow(); else toast(t("run.noLoad")); }); }
+  function canRun(tab) { return !!tab && (tab.lang === "javascript" || tab.lang === "sql"); }
+  function paintRunBtn() { $("btn-run").hidden = !canRun(active); }
   // Without pad/devui.js (it did not load): the wave 3 list.
   function basicTools() {
     choose(t("tools.title"), [
@@ -1855,6 +1892,7 @@
   }
   function canPreview(tab) { return !!tab && tab.lang === "markdown"; }
   function paintPreviewBtn() {
+    paintRunBtn();
     var b = $("btn-preview"), on = canPreview(active);
     b.hidden = !on;
     b.setAttribute("aria-pressed", on && preview ? "true" : "false");
@@ -2106,6 +2144,7 @@
     $("btn-save").addEventListener("click", function () { save(); });
     $("btn-find").addEventListener("click", function () { if (view) F.openSearchPanel(view); });
     $("btn-preview").addEventListener("click", togglePreview);
+    $("btn-run").addEventListener("click", runNow);
     $("cmp-close").addEventListener("click", closeCompare);
     $("cmp-next").addEventListener("click", function () { stepCompare(1); });
     $("cmp-prev").addEventListener("click", function () { stepCompare(-1); });
@@ -2149,6 +2188,7 @@
       if (mod && !e.altKey && e.code === "KeyS") { e.preventDefault(); if (e.shiftKey) saveAs(); else save(); return; }
       if (mod && !e.altKey && !e.shiftKey && e.code === "KeyO") { e.preventDefault(); onOpen(); return; }
       if (mod && !e.altKey && !e.shiftKey && e.code === "KeyG") { e.preventDefault(); gotoLine(); return; }
+      if (mod && !e.altKey && e.shiftKey && (e.code === "Enter" || e.code === "NumpadEnter")) { e.preventDefault(); runNow(); return; }
       if (e.altKey && !mod && !e.shiftKey && e.code === "KeyN") { e.preventDefault(); newTab(); return; }
       if (e.altKey && !mod && !e.shiftKey && e.code === "KeyT") { e.preventDefault(); toolsMenu(); return; }
       if (e.altKey && !mod && !e.shiftKey && e.code === "KeyW") { e.preventDefault(); if (active) closeTab(active); return; }

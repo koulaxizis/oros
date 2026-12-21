@@ -61,6 +61,12 @@ Pad ist ein Editor für reinen Text und Code, im Geist von Notepad++. Es öffnet
 - `In Textwerkzeugen öffnen` schickt die Auswahl (oder die Datei) an die [Textwerkzeuge](app:texttools) für Base64, URL, HTML-Entitäten und ihre anderen Kodierer.
 - Alles läuft auf diesem Gerät, auch offline. Nichts, was du prüfst, umwandelst oder hashst, wird irgendwohin geschickt oder gespeichert.
 
+## Code ausführen
+- `Ausführen…` unter `Mehr`, die Schaltfläche `Ausführen` in der oberen Leiste (JavaScript- und SQL-Dateien) oder [[Ctrl+Shift+Enter]] führt den Tab aus, oder nur die Auswahl. Die Ergebnisse erscheinen im Bereich neben dem Text; schreib darunter weiter und drück [[Enter]] ([[Shift+Enter]] für eine neue Zeile, [[↑]] für das zuvor Geschriebene).
+- `JavaScript-Konsole`: `console.log`, `console.table`, Fehler mit ihrer Zeile. Variablen bleiben zwischen den Läufen, bis du den Bereich schließt. `Stoppen` beendet Code, der zu lange läuft; der nächste Lauf beginnt neu.
+- `SQL auf deinen Tabellen` (SQLite): Jeder in Pad offene CSV- oder TSV-Tab ist eine Tabelle mit dem Namen der Datei, jede Base-Tabelle eine Tabelle namens Base_Tabelle. Zahlen bleiben Zahlen, also funktionieren `SUM` und `ORDER BY`. `Als CSV-Tab öffnen` macht aus einem Ergebnis einen neuen Tab. Die Tabellen sind Kopien: Deine Dateien und Base ändern sich von hier aus nie.
+- Der Code läuft in einer versiegelten Box: Sie sieht deine orOS-Daten, Dateien, Passwörter und Anmeldungen nicht, und nichts bleibt, wenn du den Bereich schließt. Eine Datei zu öffnen führt sie nie aus. Ins Internet geht sie nur, wenn dein Code es verlangt.
+
 ## Vorschau und Vergleich
 - `Vorschau` in der oberen Leiste (für Markdown-Dateien) zeigt den Text formatiert, auf einem breiten Bildschirm neben dem Editor, auf einem schmalen an seiner Stelle. Sie folgt beim Tippen. Links öffnen sich in einem neuen Fenster, Bilder werden nicht angezeigt.
 - `Mit einem anderen Tab vergleichen…` unter `Mehr` zeigt zwei offene Tabs Zeile für Zeile: Zeilen nur links sind rot, Zeilen nur rechts grün, und lange Abschnitte gleicher Zeilen werden eingeklappt. `Nächste Änderung` und `Vorherige Änderung` (oder [[F7]] und [[Shift+F7]]) springen zwischen den Änderungen, [[Esc]] schließt den Vergleich.
@@ -73,7 +79,7 @@ Pad ist ein Editor für reinen Text und Code, im Geist von Notepad++. Es öffnet
 ## Tastenkürzel
 - [[Ctrl+S]]: speichern. [[Ctrl+Shift+S]]: speichern unter.
 - [[Ctrl+O]]: öffnen.
-- [[Alt+N]]: neuer Tab. [[Alt+W]]: Tab schließen. [[Alt+T]]: Werkzeuge.
+- [[Alt+N]]: neuer Tab. [[Alt+W]]: Tab schließen. [[Alt+T]]: Werkzeuge. [[Ctrl+Shift+Enter]]: ausführen.
 - [[Alt+PageDown]] und [[Alt+PageUp]]: nächster und vorheriger Tab.
 - [[Ctrl+F]]: suchen und ersetzen. [[Ctrl+G]]: gehe zu Zeile.
 - [[Ctrl+Z]] und [[Ctrl+Y]]: rückgängig und wiederholen. [[Ctrl+D]]: den nächsten Treffer des ausgewählten Worts auswählen. [[Alt+↑]] und [[Alt+↓]]: Zeile verschieben. [[Ctrl+/]]: Zeile auskommentieren.

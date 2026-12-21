@@ -783,7 +783,8 @@
    "app": "pad",
    "files": [
     "pad/app.js",
-    "pad/devui.js"
+    "pad/devui.js",
+    "pad/run.js"
    ]
   },
   {
