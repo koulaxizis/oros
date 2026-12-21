@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.62.02
+- **Claude reaches your orOS more reliably while it runs in the background.** If the connection to orOS Gate breaks without notice (after sleep, a network change or a server restart), orOS now notices within about two minutes and reconnects by itself, also while it is minimised or in the tray. On the installed orOS, the tray icon's menu says when Claude cannot reach orOS, and a click opens orOS so it reconnects (this part comes with the next Setup/Portable release).
+
 ## Version 10.62.01
 - **First visits start with what orOS is.** Someone who opens useoros.online for the first time in a browser tab now sees [the welcome page](https://useoros.online/welcome/), with every form of orOS and an Open orOS button. Nothing changes for you: a browser that already uses orOS, an installed orOS, the apps and every link still open orOS directly, and [useoros.online/os](https://useoros.online/os/) always does.
 
