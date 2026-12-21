@@ -682,6 +682,7 @@
     timer: timer,
     board: board,
     aiUse: aiUse,
+    strict: function () { return strictOn(); },   // Πίνακας proposal 10: names hide under Sensitive work
     askText: A.askText
   };
   registerSlice();

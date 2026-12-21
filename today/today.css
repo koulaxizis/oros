@@ -905,10 +905,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .hbar.dd-row:focus-visible, .dd-docs .dd-doc:focus-visible, .chart-leg .dd-leg:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 1px; }
 
 /* Πίνακας proposal 5 (BR-TODAY-59): one period, a year ago */
-.kpi-w .pd-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
-.kpi-w .pd-k { min-height: 30px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; font-size: .88em; cursor: pointer; }
-.kpi-w .pd-k[aria-pressed="true"] { background: var(--accent, #d4b13a); color: var(--accent-ink, #111); border-color: transparent; }
-.kpi-w .pd-k:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.kpi-w .pd-pick, .usage-w .pd-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.kpi-w .pd-k, .usage-w .pd-k { min-height: 30px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; font-size: .88em; cursor: pointer; }
+.kpi-w .pd-k[aria-pressed="true"], .usage-w .pd-k[aria-pressed="true"] { background: var(--accent, #d4b13a); color: var(--accent-ink, #111); border-color: transparent; }
+.kpi-w .pd-k:focus-visible, .usage-w .pd-k:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
 .flow-chart .bar-ly { fill: none; stroke-width: 1.5; stroke-dasharray: 3 2; opacity: .9; pointer-events: none; }
 .flow-chart .bar-ly.in { stroke: #fff3c4; }
 
@@ -942,6 +942,20 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .glance-w .wg-none { font-size: 0.75rem; opacity: 0.55; padding: 2px; }
 .glance-w .wg-more { font-size: 0.75rem; }
 @media (max-width: 760px) { .glance-w .wg-days { grid-template-columns: 1fr; } .glance-w .wg-chip { min-height: 40px; } }
+/* Πίνακας proposal 10 (BR-TODAY-67): orOS use */
+.usage-w .pd-pick { margin: 0 12px 4px; }
+.usage-w .cash-big { margin: 2px 12px 4px; font-size: 1.4rem; }
+.usage-w .us-days { display: flex; align-items: flex-end; gap: 4px; height: 36px; margin: 2px 12px 6px; }
+.usage-w .us-day { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; background: var(--border); border-radius: 3px; overflow: hidden; }
+.usage-w .us-day .us-fill { display: block; width: 100%; background: var(--accent); }
+.usage-w .us-apps { list-style: none; margin: 2px 12px 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.usage-w .us-app { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; min-height: 36px; padding: 4px 6px; text-align: start; font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.usage-w .us-app:disabled { cursor: default; opacity: 1; }
+.usage-w .us-app:not(:disabled):hover { background: var(--accent-soft); }
+.usage-w .us-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usage-w .us-t { font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.usage-w .us-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.usage-w .us-bar .us-fill { display: block; height: 100%; background: var(--accent); }
 /* Πίνακας proposal 12 (BR-TODAY-66): your own cards */
 .cust-w .cust-num { display: block; width: calc(100% - 24px); margin: 2px 12px 10px; padding: 4px 0; text-align: start; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
 .cust-w .cust-num:hover { background: var(--accent-soft); }

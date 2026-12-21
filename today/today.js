@@ -214,6 +214,11 @@
       "gl.kind": "Goal", "gl.per": "Period", "gl.target": "Target (amount or number)", "gl.add": "Add goal", "gl.need": "Pick a goal and a target above zero.",
       "gl.full": "Up to {n} goals: remove one first.", "gl.del": "Remove the goal {n}",
       "gl.hint": "Income from Budget, sales from Billing's issued documents, orders from Shop, habits from Habits (days done, or the sum of a number habit). Goals follow you to all your devices.",
+      "w.usage": "orOS use", "d.usage": "Which apps you use and for how long, today or the last 7 days, from Screen time on this device",
+      "us.set": "Screen time", "us.off": "Screen time is off on this device. Turn it on in Settings › Screen time to see your use here.",
+      "us.range": "Range", "us.today": "Today", "us.week": "7 days", "us.lt1": "under 1 min", "us.desk": "Desktop", "us.sens": "Sensitive work",
+      "us.strict": "App names are hidden during Sensitive work", "us.app": "{a}: {d}", "us.none": "Nothing counted yet",
+      "us.local": "Only on this device, from Screen time",
       "w.cust": "Your own card", "d.cust": "One number or one app's list, chosen by you",
       "cu.what": "Shows", "cu.num": "A number", "cu.list": "A list", "cu.app": "App", "cu.days": "Days", "cu.pick": "Choose…",
       "cu.d0": "Late and today", "cu.d7": "Next 7 days", "cu.d14": "Next 14 days", "cu.listOf": "{a}: {d}",
@@ -461,6 +466,11 @@
       "gl.kind": "Στόχος", "gl.per": "Περίοδος", "gl.target": "Στόχος (ποσό ή αριθμός)", "gl.add": "Προσθήκη στόχου", "gl.need": "Διάλεξε στόχο και ποσό πάνω από το μηδέν.",
       "gl.full": "Έως {n} στόχοι: αφαίρεσε πρώτα έναν.", "gl.del": "Αφαίρεση του στόχου {n}",
       "gl.hint": "Τα έσοδα από τα Έσοδα & Έξοδα, οι πωλήσεις από τα εκδομένα παραστατικά της Τιμολόγησης, οι παραγγελίες από το Κατάστημα, οι συνήθειες από τις Συνήθειες (μέρες που έγιναν ή το άθροισμα μιας αριθμητικής). Οι στόχοι σε ακολουθούν σε όλες τις συσκευές σου.",
+      "w.usage": "Χρήση του orOS", "d.usage": "Ποιες εφαρμογές χρησιμοποιείς και πόσο, σήμερα ή τις τελευταίες 7 μέρες, από τον Χρόνο οθόνης αυτής της συσκευής",
+      "us.set": "Χρόνος οθόνης", "us.off": "Ο Χρόνος οθόνης είναι κλειστός σε αυτή τη συσκευή. Άνοιξέ τον στις Ρυθμίσεις › Χρόνος οθόνης για να βλέπεις εδώ τη χρήση σου.",
+      "us.range": "Διάστημα", "us.today": "Σήμερα", "us.week": "7 μέρες", "us.lt1": "κάτω από 1 λεπ.", "us.desk": "Επιφάνεια εργασίας", "us.sens": "Ευαίσθητη εργασία",
+      "us.strict": "Τα ονόματα των εφαρμογών κρύβονται όσο είναι ενεργή η Ευαίσθητη εργασία", "us.app": "{a}: {d}", "us.none": "Δεν μετρήθηκε τίποτα ακόμη",
+      "us.local": "Μόνο σε αυτή τη συσκευή, από τον Χρόνο οθόνης",
       "w.cust": "Δική σου κάρτα", "d.cust": "Ένας αριθμός ή η λίστα μιας εφαρμογής, όπως τα διαλέγεις",
       "cu.what": "Δείχνει", "cu.num": "Έναν αριθμό", "cu.list": "Μια λίστα", "cu.app": "Εφαρμογή", "cu.days": "Μέρες", "cu.pick": "Διάλεξε…",
       "cu.d0": "Εκπρόθεσμα και σήμερα", "cu.d7": "Επόμενες 7 μέρες", "cu.d14": "Επόμενες 14 μέρες", "cu.listOf": "{a}: {d}",
@@ -761,6 +771,17 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 10: orOS use joins a saved layout once, after AI use.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-usage")) return;
+      localStorage.setItem("oros-today-usage", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["usage"], ["ai", "cash", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1439,6 +1460,7 @@
     if (id === "goals") return goalsWidget(it, res);
     if (id === "glance") return glanceWidget(it, res);
     if (L.isCust(id)) return custWidget(it, res);
+    if (id === "usage") return usageWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -3601,6 +3623,88 @@
     });
     box.appendChild(grid);
     if (editing) box.appendChild(el("div", "more", t("wg.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 10 (BR-TODAY-67): orOS use ----------
+  // Which apps you use and for how long, today or the last 7 days, from
+  // Screen time on this device only (Chris 2026-12-21: the Dashboard may
+  // read it here; never orOS Gate, the Assistant, Automations or sync).
+  // Read only (rangeUse, no write); off = a line and Settings. Under
+  // Sensitive work only the total. Next to «AI use».
+  var USAGE_TOP = 5;
+  function stHost() {
+    var p = parentWin();
+    try { return p && p.orosScreenTime && typeof p.orosScreenTime.rangeUse === "function" ? p.orosScreenTime : null; } catch (e) { return null; }
+  }
+  function usDur(secs) { return secs < 60 ? t("us.lt1") : dur(Math.round(secs / 60)); }
+  function usageWidget(it, res) {
+    var S = stHost(), H = host();
+    if (!S || !H) return null;
+    var n = ui.usN === 7 ? 7 : 1, u = null;
+    try { u = S.rangeUse(n); } catch (e) { u = null; }
+    if (!u) return null;
+    var box = chartShell(it, "usage-w", t("w.usage"), "");
+    var head = box.querySelector(".cash-head");
+    function settings() { if (!editing) H.open("settings", { section: "screentime" }); }
+    var set = el("button", "det-act cash-open", t("us.set"));
+    set.type = "button";
+    set.addEventListener("click", function (e) { e.stopPropagation(); settings(); });
+    head.appendChild(set);
+    if (!u.on) {
+      box.appendChild(el("div", "more", t("us.off")));
+      return box;
+    }
+    var g = el("div", "pd-pick");
+    g.setAttribute("role", "group");
+    g.setAttribute("aria-label", t("us.range"));
+    [1, 7].forEach(function (v) {
+      var b = el("button", "chip pd-k", t(v === 1 ? "us.today" : "us.week"));
+      b.type = "button";
+      b.setAttribute("aria-pressed", v === n ? "true" : "false");
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (editing || v === n) return; ui.usN = v; saveUi(); render(); });
+      g.appendChild(b);
+    });
+    box.appendChild(g);
+    box.appendChild(el("div", "cash-big", usDur(u.total)));
+    if (n === 7 && u.days.length) {
+      var top = Math.max.apply(null, u.days.map(function (d) { return d.total; }).concat([1]));
+      var bars = el("div", "us-days");
+      bars.setAttribute("aria-hidden", "true");
+      u.days.forEach(function (d) {
+        var c = el("span", "us-day");
+        var f = el("span", "us-fill");
+        f.style.height = Math.max(2, Math.round(d.total / top * 100)) + "%";
+        c.appendChild(f);
+        c.title = d.day + " · " + usDur(d.total);
+        bars.appendChild(c);
+      });
+      box.appendChild(bars);
+    }
+    if (H.strict && H.strict()) { box.appendChild(el("div", "more", t("us.strict"))); return box; }
+    var list = u.apps.slice(0, USAGE_TOP), max = list.length ? list[0].secs || 1 : 1;
+    var ul = el("ul", "us-apps");
+    list.forEach(function (a) {
+      var nm = a.id === "~desk" ? t("us.desk") : a.id === "~sens" ? t("us.sens") : (a.name || appInfo(a.id).name || a.id);
+      var li = el("li");
+      var b = el("button", "us-app");
+      b.type = "button";
+      b.appendChild(el("span", "us-n", nm));
+      b.appendChild(el("span", "us-t", usDur(a.secs)));
+      var bar = el("span", "us-bar");
+      var fill = el("span", "us-fill");
+      fill.style.width = Math.max(2, Math.round(a.secs / max * 100)) + "%";
+      bar.appendChild(fill);
+      b.appendChild(bar);
+      b.setAttribute("aria-label", t("us.app", { a: nm, d: usDur(a.secs) }));
+      if (a.id.charAt(0) === "~") b.disabled = true;
+      else b.addEventListener("click", function () { if (!editing) H.open(a.id); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    if (!list.length) ul.appendChild(el("li", "more", t("us.none")));
+    box.appendChild(ul);
+    box.appendChild(el("div", "more us-local", t("us.local")));
     return box;
   }
 
