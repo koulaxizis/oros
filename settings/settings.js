@@ -1816,9 +1816,12 @@
     }
     var answer = function (ids, yes) {
       if (gateWaitBusy) return;
-      gateWaitBusy = true; gateWaitMsg = "";
+      gateWaitBusy = true; gateWaitMsg = t("gt.wait.busy"); render();   // GATE-YES: something happens at once
       G.waitingAnswer(ids, yes).then(function (done) {
-        gateWaitBusy = false; gateWaitMsg = t("gt.wait.done", { n: (done || []).length }); render();
+        // GATE-YES: and why the ones not done are still waiting
+        var w = done && done.why || {}, msg = [t("gt.wait.done", { n: (done || []).length })];
+        ["held", "elsewhere", "busy", "later"].forEach(function (k) { if (w[k]) msg.push(t("gt.wait.left." + k, { n: w[k] })); });
+        gateWaitBusy = false; gateWaitMsg = msg.join(" "); render();
       }, function () { gateWaitBusy = false; gateWaitMsg = t("gt.wait.fail"); render(); });
     };
     var when = function (ms) { return ms ? gateWhen(ms) : "…"; };
@@ -1839,6 +1842,7 @@
         r.appendChild(el("div", "gt-wait-what", what));
         var detail = kind === "folder" ? it.path : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
         if (detail) r.appendChild(el("div", "gt-wait-path", detail));
+        if (it.rm) r.appendChild(el("div", "hint", t("gt.wait.rm")));   // GATE-YES
         if (it.by) r.appendChild(el("div", "hint", t("gt.wait.by", { who: it.by })));
         if (it.why) r.appendChild(el("div", "hint", t("gt.wait.why", { why: it.why })));
         r.appendChild(el("div", "hint", t("gt.wait.when", { when: when(it.asked), exp: when(it.exp) })));
