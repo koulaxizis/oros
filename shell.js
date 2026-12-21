@@ -4866,9 +4866,9 @@
         deliverShare();
         gameResumeStart();
         appsResumeStart();   // RS-1
-        memgTell();          // MEM-1: a reload by the memory guard says so
         greetStart();
         safeStart();
+        memgTell();          // MEM-1: a reload by the memory guard says so
         supportAskStart();   // SUP-1: once, after 30 days
         if (SOLO) soloStart();
         // Files from the system's "Open with" (fileopen.js) wait for the app list.
