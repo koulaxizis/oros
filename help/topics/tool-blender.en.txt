@@ -1,0 +1,23 @@
+# Blender
+Blender is a full 3D program. orOS can ask it to render a scene into a picture.
+
+Licence: GPL-2.0-or-later. Home page: [https://www.blender.org](https://www.blender.org).
+
+## Without it
+[Mockups](app:mockups) draws its 3D books and goods itself in the browser.
+
+## What it adds
+A photo-real render of a .blend scene. orOS starts Blender without running any script inside the file (scripts never run), so a file from someone else cannot run code.
+
+## Which orOS apps use it
+- [Mockups](app:mockups): render a scene (blender-render)
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick Blender and press `Install`.
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it for your user only, through winget.
+- The `Guide` button there opens this page; `Remove` takes it away again. orOS keeps working the same without it.
+
+> Every job works by hand in the app; the Assistant and Claude use the same jobs.
+
+## Safe by design
+orOS reaches the tool only through orOS Bridge on this computer, and only for a closed list of fixed jobs: never a command, a path or a script from a page or from the Assistant. Your files stay on this computer.

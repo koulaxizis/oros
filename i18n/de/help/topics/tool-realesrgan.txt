@@ -1,0 +1,23 @@
+# Real-ESRGAN (ncnn)
+Real-ESRGAN (ncnn) vergrößert Bilder 2× oder 4× mit KI, auf der Grafikkarte dieses Computers.
+
+Lizenz: BSD-3-Clause / MIT. Startseite: [https://github.com/xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN).
+
+## Ohne es
+[Photo Lab](app:photolab) vergrößert Bilder mit demselben Real-ESRGAN-Modell im Browser (`Mit KI vergrößern`), auf der Grafikkarte, wo der Browser es erlaubt.
+
+## Was es hinzufügt
+Viel schnelleres Vergrößern großer Bilder und ganzer Ordner, mit der Grafikkarte über Vulkan.
+
+## Welche orOS-Apps es nutzen
+- [Photo Lab](app:photolab): mit KI vergrößern (upscale-gpu)
+
+## Installieren
+- Auf orOS USB: öffne das `Softwarecenter`, geh zu `Werkzeuge`, wähle Real-ESRGAN (ncnn) und drück `Installieren`.
+- Unter Windows (orOS Portable oder installiertes orOS): Dasselbe `Softwarecenter` installiert es nur für deinen Benutzer, über winget.
+- Die Schaltfläche `Anleitung` dort öffnet diese Seite; `Entfernen` nimmt es wieder weg. orOS funktioniert ohne es genauso.
+
+> Jede Aufgabe geht auch von Hand in der App; der Assistent und Claude nutzen dieselben Aufgaben.
+
+## Sicher gebaut
+orOS erreicht das Werkzeug nur über orOS Bridge auf diesem Computer und nur für eine geschlossene Liste fester Aufgaben: nie ein Befehl, ein Pfad oder ein Skript von einer Seite oder vom Assistenten. Deine Dateien bleiben auf diesem Computer.

@@ -6704,6 +6704,15 @@
     if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
     openAppById(id);
   });
+  // TOOL-GUIDE (SC-4, Chris 2026-12-21): the center's Guide button opens a
+  // tool's guide page in Help (event "oros-help-open", detail
+  // "t/tool-<id>"); only those routes, nothing else.
+  document.documentElement.setAttribute("data-oros-help-open", "1");
+  document.addEventListener("oros-help-open", function (e) {
+    var r = String((e && e.detail) || "");
+    if (!/^t\/tool-[a-z0-9-]{1,40}$/.test(r)) return;
+    openHelp(r);
+  });
   // The extension says it is there after orOS drew its menu.
   try {
     new MutationObserver(function () {

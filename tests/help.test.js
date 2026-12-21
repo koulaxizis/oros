@@ -258,3 +258,21 @@ test("offline: once Help is precached, every page is precached", () => {
     .map((p) => p.file));
   want.forEach((u) => assert.ok(list.includes(`"${u}"`), `sw.js PRECACHE_URLS: add "${u}"`));
 });
+
+test("TOOL-GUIDE: a guide per local tool (EN, EL, DE), grouped, opened by the Software Center", () => {
+  const ids = ["ghostscript", "qpdf", "imagemagick", "exiftool", "tesseract", "ffmpeg", "pandoc", "blender", "realesrgan"];
+  const list = JSON.parse(read("help/topics.json")).topics;
+  ids.forEach((id) => {
+    const tp = list.find((x) => x.id === "tool-" + id);
+    assert.ok(tp && tp.group === "tools", id);
+    ["en", "el"].forEach((l) => {
+      const pg = H.parsePage(read(`help/topics/tool-${id}.${l}.txt`));
+      assert.ok(pg.title && pg.blocks.filter((b) => b.t === "h2").length === 5, id + " " + l);
+    });
+    assert.ok(H.parsePage(read(`i18n/de/help/topics/tool-${id}.txt`)).title, id + " de");
+  });
+  const sh = read("shell.js");
+  assert.ok(sh.includes('document.documentElement.setAttribute("data-oros-help-open", "1")'));
+  assert.ok(sh.includes("if (!/^t\\/tool-[a-z0-9-]{1,40}$/.test(r)) return;"));
+  assert.ok(read("help/help.js").includes('t("nav.tools")') && read("i18n/de/help.js").includes('"nav.tools"'));
+});

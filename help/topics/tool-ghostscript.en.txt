@@ -1,0 +1,26 @@
+# Ghostscript
+Ghostscript reads and writes PDF and PostScript. orOS uses it to make a PDF smaller for e-mail or the web, or ready for a printer, and to check that a PDF opens cleanly.
+
+Licence: AGPL-3.0. Home page: [https://ghostscript.com](https://ghostscript.com).
+
+Its licence (AGPL) means orOS never ships it inside itself: it is installed on its own, from the Software Center.
+
+## Without it
+[Files](app:files) can check a PDF and make it smaller in the browser (qpdf, built in). Layout and Scanner & PDF make their PDFs themselves.
+
+## What it adds
+Stronger compression: pictures inside the PDF are made smaller with the presets screen, e-book, printer and prepress.
+
+## Which orOS apps use it
+- [Files](app:files): compress a PDF (pdf-compress), check a PDF (pdf-check)
+- [Layout](app:layout): a smaller copy of an exported PDF (pdf-compress)
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick Ghostscript and press `Install`.
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it for your user only, through winget.
+- The `Guide` button there opens this page; `Remove` takes it away again. orOS keeps working the same without it.
+
+> Every job works by hand in the app; the Assistant and Claude use the same jobs.
+
+## Safe by design
+orOS reaches the tool only through orOS Bridge on this computer, and only for a closed list of fixed jobs: never a command, a path or a script from a page or from the Assistant. Your files stay on this computer.
