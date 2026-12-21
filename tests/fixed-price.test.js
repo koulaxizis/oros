@@ -157,3 +157,64 @@ test("Today: an event on the day, and a line 30 days ahead past the horizon", ()
   // past the day: nothing
   assert.equal(TD.collect(ctx("2027-01-02")).some((x) => x.id === "fp-a1"), false);
 });
+
+// ---------- W3: Stock's till and price lists ----------
+const P = require("../stock/pos-core.js");
+
+test("Stock: lines and price lists under 90% of a book inside the window, by ISBN in barcode or SKU", () => {
+  const idx = {};
+  C.fpList(C.normalize({ titles: [{ id: "a1", m: 1, t: "Άμμος", st: "out", rel: "2026-06-01", fmts: [{ id: "f1", k: "pb", isbn: "9786185321000", price: 15 }] }] }), "2026-12-21")
+    .forEach((r) => { idx[r.isbn] = { t: r.t, floor: r.floor, until: r.until }; });
+  const data = { items: [
+    { id: "i1", name: "Άμμος", bc: "9786185321000", price: 1415, vat: 6 },       // 15.00 with VAT 6%
+    { id: "i2", name: "Άλλο", sku: "978-618-5321-01-7", price: 900, vat: 6 },     // not in Publishing
+    { id: "i3", name: "Μπλουζάκι", bc: "5201234567890", price: 1000, vat: 24 }
+  ], pls: [{ id: "pres", name: "Παρουσίαση", pct: -40, p: {} }, { id: "ten", name: "−10%", pct: -10, p: {} }] };
+  assert.equal(P.fpKey(data.items[1]), "9786185321017");
+  assert.equal(P.fpKey(data.items[2]), "");
+  // −20%: 12.00 gross < 13.50
+  const under = P.fpUnder(data, [{ i: "i1", q: 1000, p: 1132, vat: 6 }, { i: "i3", q: 1000, p: 500, vat: 24 }, { i: P.OTHER, q: 1000, p: 1, vat: 6 }], idx);
+  assert.deepEqual(under, [{ i: "i1", n: "Άμμος", g: 1200, f: 1350, until: "2027-11-30" }]);
+  // exactly −10% is allowed
+  assert.deepEqual(P.fpUnder(data, [{ i: "i1", q: 1000, p: 1274, vat: 6 }], idx), []);
+  assert.deepEqual(P.fpPlUnder(data, "pres", idx).map((x) => x.i), ["i1"]);
+  assert.deepEqual(P.fpPlUnder(data, "ten", idx), []);
+  assert.deepEqual(P.fpUnder(data, [{ i: "i1", q: 1000, p: 1, vat: 6 }], {}), [], "no Publishing data, no warning");
+});
+
+// ---------- W3: Shop reads the shop's products by SKU = ISBN (read only) ----------
+const S = require("../shop/core.js");
+
+test("Shop: asks only GET /products by ISBN, allowed by Links, and lists products under the floor", () => {
+  const L = require("../links/core.js");
+  const rows = C.fpList(C.normalize({ titles: [
+    { id: "a1", m: 1, t: "Άμμος", st: "out", rel: "2026-06-01", fmts: [{ id: "f1", k: "pb", isbn: "978-618-5321-00-0", price: 15 }, { id: "f2", k: "eb", isbn: "", price: 8 }] },
+    { id: "a2", m: 1, t: "Νερό", st: "out", rel: "2026-10-01", fmts: [{ id: "f1", k: "pb", isbn: "9786185321017", price: 20 }] },
+    { id: "a3", m: 1, t: "Παλιό", st: "out", rel: "2020-01-01", fmts: [{ id: "f1", k: "pb", isbn: "9789600000000", price: 10 }] }
+  ] }), "2026-12-21");
+  const idx = S.fpIndex(rows);
+  assert.deepEqual(Object.keys(idx).sort(), ["9786185321000", "9786185321017"]);
+  const calls = S.fpReqs(idx);
+  assert.equal(calls.length, 1);
+  calls[0].forEach((r) => {
+    assert.equal(r.m, "GET");
+    assert.match(r.path, /^\/products\?sku=[0-9-]+&per_page=5$/);
+    assert.equal(L.checkReq("woo", r), "", r.path);
+  });
+  // at most FP_MAX asks, 10 per call
+  const many = {};
+  for (let i = 0; i < 50; i++) many["97861853" + String(i).padStart(5, "0")] = { isbn: "", floor: 1, t: "x", until: "2027-01-31" };
+  const mc = S.fpReqs(many);
+  assert.equal(mc.reduce((n, c) => n + c.length, 0), S.FP_MAX);
+  assert.ok(mc.every((c) => c.length <= 10));
+  // answers: one under (12.00 < 13.50), one at the floor (18.00 = 90% of 20), a draft, a failure, an unknown SKU
+  const res = [
+    { status: 200, data: [{ id: 7, name: "Άμμος &amp; θάλασσα", sku: "978-618-5321-00-0", price: "12.00", on_sale: true, status: "publish" }] },
+    { status: 200, data: [{ id: 8, name: "Νερό", sku: "9786185321017", price: "18.00", status: "publish" }, { id: 9, name: "Νερό draft", sku: "9786185321017", price: "1", status: "draft" }] },
+    { status: 500, data: null },
+    { status: 200, data: [{ id: 10, name: "Άλλο", sku: "9789600000000", price: "1" }] }
+  ];
+  const code = (a) => (a.status >= 400 ? "server" : "");
+  assert.deepEqual(S.fpShop(idx, res, code), [{ id: 7, n: "Άμμος & θάλασσα", t: "Άμμος", p: 1200, f: 1350, until: "2027-11-30", sale: true }]);
+  assert.deepEqual(S.fpShop({}, res, code), [], "no Publishing data, no warning");
+});

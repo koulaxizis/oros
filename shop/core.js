@@ -430,12 +430,58 @@
   // i18n-inline-ok: final sigma folded for name matching, data not text
   function fold(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ς/g, "σ"); }
 
+  // ---------- FBP W3: the fixed book price (ν. 4549/2018), read only ----------
+  // rows = OrosPublishCore.fpList(): book formats still inside their 18
+  // months. The shop's products are asked for by SKU = the format's ISBN
+  // (as written and as 13 digits); nothing is written to the shop and
+  // nothing is kept (device-local, this session only).
+  var FP_MAX = 30;                       // asks per read (3 calls of 10)
+  function fpDigits(v) { return String(v || "").replace(/[\s-]/g, ""); }
+  function fpIndex(rows) {
+    var idx = {};
+    (rows || []).forEach(function (r) {
+      var k = r && fpDigits(r.isbn);
+      if (k && /^97[89]\d{10}$/.test(k) && !has(idx, k) && r.floor > 0) idx[k] = r;
+    });
+    return idx;
+  }
+  function fpReqs(idx) {
+    var skus = [];
+    Object.keys(idx || {}).forEach(function (k) {
+      var raw = String(idx[k].isbn || "").replace(/\s/g, "");
+      [k, raw].forEach(function (s) { if (/^[0-9-]{13,17}$/.test(s) && skus.indexOf(s) < 0) skus.push(s); });
+    });
+    skus = skus.slice(0, FP_MAX);
+    var out = [];
+    for (var i = 0; i < skus.length; i += 10)
+      out.push(skus.slice(i, i + 10).map(function (s) { return { m: "GET", path: "/products?sku=" + s + "&per_page=5" }; }));
+    return out;
+  }
+  // answers (any order, failures skipped) → products under the floor:
+  // [{ id, n (product), t (title), p (price, cents), f (floor, cents), until, sale }]
+  function fpShop(idx, res, statusCode) {
+    var out = [], seen = {};
+    (res || []).forEach(function (a) {
+      if (!a || (statusCode && statusCode(a)) || !Array.isArray(a.data)) return;
+      a.data.forEach(function (x) {
+        if (!isObj(x)) return;
+        var k = fpDigits(x.sku), r = k && has(idx, k) ? idx[k] : null, id = int(x.id);
+        if (!r || seen[id] || (x.status && x.status !== "publish")) return;
+        seen[id] = true;
+        var p = cents(x.price), f = Math.round(r.floor * 100);
+        if (p > 0 && p < f) out.push({ id: id, n: name(x.name) || r.t, t: r.t, p: p, f: f, until: r.until, sale: x.on_sale === true });
+      });
+    });
+    return out.sort(function (a, b) { return a.until < b.until ? -1 : a.until > b.until ? 1 : a.n.localeCompare(b.n); });
+  }
+
   var api = {
     VER: VER, KEY: KEY, AREAS: AREAS, PIN_AREAS: PIN_AREAS, PULL_MS: PULL_MS,
     cents: cents, name: name, dayOf: dayOf,
     reqs: reqs, parseSales: parseSales, parseTop: parseTop, parseDigest: parseDigest, fromAnswers: fromAnswers,
     empty: empty, normalize: normalize, serialize: serialize, merge: merge, put: put,
-    period: period, pDates: pDates, products: products, partners: partners, stores: stores, tabs: tabs, stale: stale, old: old, OLD_MS: OLD_MS, missing: missing, fold: fold
+    period: period, pDates: pDates, products: products, partners: partners, stores: stores, tabs: tabs, stale: stale, old: old, OLD_MS: OLD_MS, missing: missing, fold: fold,
+    FP_MAX: FP_MAX, fpIndex: fpIndex, fpReqs: fpReqs, fpShop: fpShop
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosShopCore = api;
