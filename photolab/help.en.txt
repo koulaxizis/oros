@@ -54,6 +54,7 @@ The tool bar is on the left (at the bottom on a phone). The bar above the pictur
 - `File` › `Picture information…`: the creator, copyright, credit, title and description written into every JPG, PNG and WebP you export or save (IPTC/XMP, where photo programs and agencies read them). A picture you open brings its own along; tick `Use creator, copyright and credit for all my pictures on this device` to have them in every picture. An AI picture keeps its AI mark next to them.
 - `File` › `Send to…` saves the picture as a PNG in Pictures and sends it on: to Mail as an attachment, to Layout onto a page, or to someone.
 - `Export…` also makes `AVIF` (the smallest files for the web; not for a picture with AI layers, since AVIF cannot keep the AI mark), `PNG, smaller` (the same pixels in a smaller file), and for a printer `JPG for print (CMYK)` and `TIFF for print (CMYK)`: the colours converted to the Coated FOGRA39 profile (ISO Coated v2), which goes inside the file. All of them are made on this device; `Batch process…` offers AVIF, the smaller PNG and the print JPG too.
+- `File` › `Programs on this computer…` (on a computer with orOS Bridge): the picture as it looks now, to a program installed there: ImageMagick converts it or makes a CMYK file for print, Real-ESRGAN enlarges it 4× on the graphics card (it opens as a new picture), ExifTool lists every hidden detail. Results go to Pictures. Each job also names the way to do it in Photo Lab without the program.
 On a phone all menus are under the menu button.
 
 ## Select subject and remove background

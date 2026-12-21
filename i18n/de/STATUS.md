@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 56976 of 57024 (99%)
+- Strings: 57079 of 57127 (99%)
 - Help pages: 173 of 173 (100%)
 - Shown in the language list: yes
 
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 1348 / 1353 (25 in the code) |
+| files | 99% | 1351 / 1356 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
@@ -87,6 +87,7 @@ en and el); translators change them there, not in a pack.
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
 | links | 100% | 2 / 2 |
+| localtools | 100% | 99 / 99 |
 | lyricsync | 100% | 299 / 299 |
 | mahjong | 100% | 70 / 70 |
 | mail | 100% | 520 / 520 |
@@ -117,7 +118,7 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 1071 / 1071 |
+| photolab | 100% | 1072 / 1072 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 351 / 351 |

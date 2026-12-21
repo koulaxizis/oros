@@ -980,6 +980,50 @@
       return K.open({ canvas: c, title: C.cleanName(d.name) || "" });
     }).then(null, function () { PL.toast(t("msg.ocrFail")); });
   }
+  // LOCAL-TOOLS (image tools study P10, Chris 2026-12-21): the picture
+  // as it looks now, to a program on this computer through orOS Bridge
+  // (closed list, ../localtools.js). Results go to Pictures; a picture
+  // enlarged 4x opens as a new picture. Each job names its way in Photo Lab.
+  function localToolsHere() { return !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || ""); }
+  function localTools() {
+    var d = st.doc;
+    if (!d) return;
+    function lib() {
+      if (window.OrosLocalTools) return Promise.resolve(window.OrosLocalTools);
+      return new Promise(function (ok, fail) {
+        var sc = document.createElement("script");
+        sc.src = "../localtools.js";
+        sc.onload = function () { if (window.OrosLocalTools) ok(window.OrosLocalTools); else fail(new Error("load")); };
+        sc.onerror = function () { fail(new Error("load")); };
+        document.head.appendChild(sc);
+      });
+    }
+    PL.busy(true);
+    Promise.all([lib(), PL.io.renderOut("png", 1, 1)]).then(function (r) {
+      PL.busy(false);
+      var LT = r[0], blob = r[1];
+      if (!blob) { PL.toast(t("msg.exportFail")); return; }
+      var name = PL.io.fileName("png");
+      return LT.dialog({
+        doc: document, lang: PL.LANG, files: [{ name: name, blob: blob }],
+        only: ["image-cmyk", "image-convert", "upscale-gpu", "meta-read"],
+        save: function (nm, b) {
+          if (/ \(4x\)\.png$/.test(nm)) {
+            return PL.io.openPictureFile(new File([b], nm, { type: "image/png" }), false);
+          }
+          return PL.io.saveToPictures(b, nm);
+        },
+        inside: function (key) {
+          if (key === "upscale") PL.enlargeTool().then(function (E) { E.open(); }, function () {});
+          else if (key === "meta") metaDialog();
+          else exportDialog(false);
+        },
+        guide: function (id) {
+          try { window.parent.document.dispatchEvent(new window.parent.CustomEvent("oros-help-open", { detail: "t/tool-" + id })); } catch (e) {}
+        }
+      });
+    }, function () { PL.busy(false); PL.toast(t("msg.exportFail")); });
+  }
   function hasSel() { return !!st.sel; }
   function hasMask() { var L = st.doc && PL.layer(); return !!(L && L.mk); }
   // Browsers keep Ctrl+N, Ctrl+T and Ctrl+Shift+N, so New, Free
@@ -994,6 +1038,7 @@
       "-",
       { id: "rename", run: renameDialog, on: has },
       { id: "meta", run: metaDialog, on: has },
+      { id: "localTools", run: localTools, on: function () { return has() && localToolsHere(); } },
       { id: "export", k: "Ctrl+Shift+S", run: function () { exportDialog(false); }, on: has },
       { id: "exportOros", run: function () { PL.io.exportImage("oros"); }, on: function () { return has() && PL.io.canPackage(); } },
       { id: "toPictures", run: function () { exportDialog(true); }, on: has },

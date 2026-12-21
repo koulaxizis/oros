@@ -442,6 +442,9 @@
       "menu.pdfTools": "Open in Scanner & PDF",
       "menu.pdfCheck": "Check PDF",
       "menu.pdfSmall": "Make PDF smaller…",
+      "menu.localTools": "Programs on this computer…",
+      "lt.big": "Too big to send from here (over {mb} MB).",
+      "lt.none": "No program on this computer works on these files.",
       "pdfq.title": "PDF check",
       "pdfq.checking": "Checking PDF {n}/{t}…",
       "pdfq.ok": "{name}: no problems found.",
@@ -970,6 +973,9 @@
       "menu.pdfTools": "Άνοιγμα στο Σαρωτής & PDF",
       "menu.pdfCheck": "Έλεγχος PDF",
       "menu.pdfSmall": "Μικρότερο PDF…",
+      "menu.localTools": "Προγράμματα σε αυτόν τον υπολογιστή…",
+      "lt.big": "Πολύ μεγάλο για αποστολή από εδώ (πάνω από {mb} MB).",
+      "lt.none": "Κανένα πρόγραμμα του υπολογιστή δεν δουλεύει με αυτά τα αρχεία.",
       "pdfq.title": "Έλεγχος PDF",
       "pdfq.checking": "Έλεγχος PDF {n}/{t}…",
       "pdfq.ok": "{name}: δεν βρέθηκε πρόβλημα.",
@@ -2121,6 +2127,67 @@
       transientNote(msg.join(" ") || t("toast.opFail"));
       DISK_IO.refresh();
     });
+  }
+  // ---------- LOCAL-TOOLS (image tools study P10, Chris 2026-12-21):
+  // a program on this computer (Ghostscript, Tesseract, FFmpeg…) through
+  // orOS Bridge, closed list (../localtools.js). Outputs go next to the
+  // originals under new names; the originals stay as they are. Each job
+  // also names its way inside orOS, which works without the program.
+  var LT_MAX_MB = 4096;
+  function localToolPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) { return !dirs[p] && !CORE.isTrashPath(p); });
+  }
+  function localToolsHere() {
+    // orOS Bridge runs on a computer; phones and tablets have none
+    var ua = (navigator.userAgent || "");
+    return !/Android|iPhone|iPad|Mobile/i.test(ua);
+  }
+  function localTools() {
+    var paths = localToolPaths().slice(0, 50), io = DISK_IO;
+    if (!paths.length) return;
+    cleanScript("../localtools.js", function () { return !!window.OrosLocalTools; }).then(function () {
+      var LT = window.OrosLocalTools;
+      if (!LT.actionsFor(paths.map(baseName)).length) { transientNote(t("lt.none")); return; }
+      return paths.reduce(function (ch, p) {
+        return ch.then(function (acc) {
+          return io.stat(p).then(function (st) {
+            if (st && st.size > LT_MAX_MB * 1048576) throw new Error("big");
+            return io.read(p);
+          }).then(function (b) { acc.push({ name: baseName(p), blob: b, path: p }); return acc; });
+        });
+      }, Promise.resolve([])).then(function (files) {
+        return LT.dialog({
+          doc: document, files: files, lang: LANG,
+          save: function (name, blob, src) {
+            var parent = io.parent(src.path);
+            return io.list(parent).then(function (list) {
+              var nm = uniqueName(name, list.map(function (e) { return e.name; }));
+              var dst = join(parent, nm);
+              return io.write(dst, blob).then(function () { io.done(dst); DISK_IO.refresh(); return nm; });
+            });
+          },
+          inside: function (key, fl) { localInside(key, fl.map(function (f) { return f.path; })); },
+          guide: function (id) {
+            try { window.parent.document.dispatchEvent(new window.parent.CustomEvent("oros-help-open", { detail: "t/tool-" + id })); } catch (e) {}
+          }
+        });
+      }, function () { transientNote(tfmt("lt.big", { mb: LT_MAX_MB })); });
+    }, function () { transientNote(t("toast.opFail")); });
+  }
+  // The way inside orOS for a job (the selection is unchanged).
+  function localInside(key, paths) {
+    function open(app, o) { try { window.parent.__orosOpenAt(app, o || {}); } catch (e) {} }
+    if (key === "pdfSmall") pdfSmallDialog();
+    else if (key === "pdfCheck") pdfCheck();
+    else if (key === "meta") metaDialog();
+    else if (key === "image") shrinkDialog();
+    else if (key === "ocr") open("scanpdf", { paths: paths });
+    else if (key === "doc") convertSelection();
+    else if (key === "cmyk" || key === "upscale") openInApp(paths[0], false);
+    else if (key === "media") open("montage");
+    else if (key === "render") open("mockups");
   }
   function cleanReport(results) {
     var old = document.getElementById("dlg-clean");
@@ -7109,6 +7176,9 @@
     if (view !== "trash" && pdfqPaths().length) {
       ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfCheck", pdfCheck));
       ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfSmall", pdfSmallDialog));
+    }
+    if (view !== "trash" && localToolsHere() && localToolPaths().length) {
+      ctxMenu.appendChild(mkItem(APP_SVG, "menu.localTools", localTools));
     }
     if (view !== "trash" && transferPaths().length) {
       ctxMenu.appendChild(mkItem(TRANSFER_SVG, "menu.transfer", sendWithTransfer));

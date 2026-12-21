@@ -457,6 +457,7 @@ orosPack("de", "photolab", {
  "menu.removeBg": "Hintergrund entfernen…",
  "menu.rename": "Umbenennen…",
  "menu.meta": "Bildangaben…",
+ "menu.localTools": "Programme auf diesem Computer…",
  "dlg.meta": "Bildangaben",
  "f.meta.creator": "Urheber",
  "f.meta.copyright": "Copyright",
