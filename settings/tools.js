@@ -32,6 +32,7 @@
       "tl.off.used": "Kept for use without internet: {have} of {total} MB.",
       "tl.off.room": "This device has about {free} MB free for orOS, and this needs {need} MB. Free some space or download one pack at a time.",
       "tl.off.sticky": "The browser keeps these files for good.",
+      "tl.off.stick": "They are kept once in this orOS's own folder (on the stick), for every user and browser profile.",
       "tl.off.loose": "The browser may clear these files when the device runs low on space; orOS asked it to keep them.",
       "tl.off.fail.download": "A file could not be downloaded. Check the connection and try again: what arrived is kept.",
       "tl.off.fail.hash": "A file did not arrive whole, so it was not kept. Try again.",
@@ -92,6 +93,7 @@
       "tl.off.used": "Για χρήση χωρίς internet: {have} από {total} MB.",
       "tl.off.room": "Η συσκευή έχει περίπου {free} MB ελεύθερα για το orOS και αυτό θέλει {need} MB. Ελευθέρωσε χώρο ή κατέβασε ένα πακέτο τη φορά.",
       "tl.off.sticky": "Ο browser κρατά αυτά τα αρχεία μόνιμα.",
+      "tl.off.stick": "Φυλάγονται μία φορά στον φάκελο αυτού του orOS (στο stick), για κάθε χρήστη και κάθε προφίλ browser.",
       "tl.off.loose": "Ο browser μπορεί να σβήσει αυτά τα αρχεία αν γεμίσει η συσκευή· το orOS του ζήτησε να τα κρατήσει.",
       "tl.off.fail.download": "Ένα αρχείο δεν κατέβηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά: ό,τι ήρθε μένει.",
       "tl.off.fail.hash": "Ένα αρχείο δεν ήρθε ολόκληρο, οπότε δεν κρατήθηκε. Δοκίμασε ξανά.",
@@ -313,8 +315,10 @@
         return Promise.all(d.packs.map(P.files)).then(function (lists) {
           off.defs = d.packs.filter(function (p) { return p && ID_RE.test(p.id || ""); });
           d.packs.forEach(function (p, i) { off.files[p.id] = lists[i]; });
-          return Promise.all([P.held(P.all(lists)), P.persisted(), P.estimate()]);
-        }).then(function (r) { off.held = r[0]; off.sticky = r[1]; off.est = r[2]; off.P = P; });
+          return P.syncStick().then(null, function () {}).then(function () {
+            return Promise.all([P.held(P.all(lists)), P.persisted(), P.estimate(), P.stick()]);
+          });
+        }).then(function (r) { off.held = r[0]; off.sticky = r[1]; off.est = r[2]; off.onStick = r[3]; off.P = P; });
       });
     }).then(null, function () { off.failed = true; }).then(function () { off.loading = false; ctx.render(); });
   }
@@ -366,7 +370,7 @@
     }
     var P = off.P, every = offAll(), sAll = P.status(every, off.held);
     c.appendChild(el("p", "hint", t("tl.off.used", { have: Math.round(sAll.haveBytes / 1e6), total: mb(sAll.bytes) }) +
-      (sAll.have ? " " + t(off.sticky ? "tl.off.sticky" : "tl.off.loose") : "")));
+      (off.onStick ? " " + t("tl.off.stick") : sAll.have ? " " + t(off.sticky ? "tl.off.sticky" : "tl.off.loose") : "")));
     off.defs.forEach(function (p) {
       var st = P.status(off.files[p.id], off.held), ctl = null;
       var state = st.n && st.have === st.n ? t("tl.off.kept") : st.have ? t("tl.off.part", { p: Math.floor(100 * st.haveBytes / st.bytes) }) : t("tl.off.none");

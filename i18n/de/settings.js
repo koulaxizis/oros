@@ -2332,5 +2332,6 @@ orosPack("de", "settings", {
  "tl.off.sw": "orOS selbst öffnet sich auf diesem Gerät ohne Internet.",
  "tl.off.nosw": "orOS selbst ist auf diesem Gerät noch nicht für die Nutzung ohne Internet gespeichert: Öffne es noch einmal mit Internet und prüfe dann erneut.",
  "tl.off.llm": "Das Modell des Assistenten auf diesem Gerät (WebLLM, etwa 1 GB) wird im Assistenten › Einstellungen geladen.",
- "tl.off.llmOpen": "Assistent öffnen"
+ "tl.off.llmOpen": "Assistent öffnen",
+ "tl.off.stick": "Sie werden einmal im eigenen Ordner dieses orOS (auf dem Stick) aufbewahrt, für jeden Benutzer und jedes Browserprofil."
 });

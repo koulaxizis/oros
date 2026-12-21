@@ -3323,7 +3323,15 @@ function packFetch(event, request, url) {
   event.respondWith(packReady.then(function () {
     if (!packServes(key)) return fetch(request);
     return caches.open(PACK_CACHE).then(function (c) { return c.match(key); }).then(function (hit) {
-      return hit || fetch(request);
+      if (!hit) return fetch(request);
+      // orOS Portable / installers / USB: the file is on the stick, once
+      // for every profile (oros-portable launcher/packs.go).
+      if (hit.headers.get("X-Oros-Where") === "stick") {
+        return fetch(self.location.origin + "/__oros/packs/f/" + key.replace(/^https:\/\//, ""), { cache: "no-store" }).then(function (r) {
+          return r.ok ? r : fetch(request);
+        }, function () { return fetch(request); });
+      }
+      return hit;
     });
   }));
   return true;

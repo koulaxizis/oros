@@ -29,6 +29,8 @@
 //   kept() / setKept(ids) → the packs chosen on this device
 //   refresh() → fetches again what the mirrors changed in the kept packs
 //   persist() → navigator.storage.persist(); estimate() → { usage, quota }
+//   stick() → true in orOS Portable / installers / USB (files on the stick)
+//   syncStick() → this profile's marks follow what the stick holds
 // UMD: window.OrosPacks or module.exports (tests/packs.test.js).
 // ============================================================
 (function (root) {
@@ -114,6 +116,60 @@
     });
   }
   api.root = here;
+
+  // orOS Portable, the installers and orOS USB (the launcher at
+  // localhost:47800, oros-portable launcher/packs.go): the packs live once
+  // on the stick for every profile and user. Here the cache holds only a
+  // small mark per file ("X-Oros-Where: stick") and sw.js reads the file
+  // from the launcher.
+  var stickP = null;
+  api.stick = function () {
+    if (stickP) return stickP;
+    var h = root.location.hostname;
+    stickP = h !== "localhost" && h !== "127.0.0.1" ? Promise.resolve(false) :
+      root.fetch(here + "__oros-portable", { cache: "no-store" }).then(function (r) {
+        return r.ok ? r.text() : "";
+      }).then(function (t) { return t === "oros-portable"; }, function () { return false; });
+    return stickP;
+  };
+  function stickCall(what, body) {
+    return root.fetch(here + "__oros/packs/" + what, body ? {
+      method: "POST", credentials: "same-origin", cache: "no-store",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    } : { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw err(r.status === 409 ? "busy" : "download");
+      return r.json();
+    });
+  }
+  function mine(f) { return f.url.indexOf(root.location.origin + "/") === 0; }
+  // The marks follow what the stick holds (another profile may have
+  // downloaded or removed a pack).
+  function syncMarks(have) {
+    return root.caches.open(CACHE).then(function (c) {
+      return c.keys().then(function (ks) {
+        var set = new Set(have), jobs = [];
+        ks.forEach(function (q) {
+          var u = key(q.url);
+          jobs.push(c.match(q).then(function (r) {
+            if (r && r.headers.get("X-Oros-Where") === "stick") {
+              if (!set.has(u)) return c.delete(q);
+              set.delete(u);
+            }
+          }));
+        });
+        return Promise.all(jobs).then(function () {
+          return Promise.all(Array.from(set).map(function (u) {
+            return c.put(u, new Response("", { headers: { "X-Oros-Sha": "stick", "X-Oros-Where": "stick" } }));
+          }));
+        });
+      });
+    }).then(tellSW);
+  }
+  api.syncStick = function () {
+    return api.stick().then(function (on) {
+      return on ? stickCall("state").then(function (s) { return syncMarks(s.have || []); }) : null;
+    });
+  };
   api.load = function () {
     if (defs) return Promise.resolve(defs);
     var v = root.orosI18n && root.orosI18n.ver;
@@ -153,6 +209,16 @@
   // counts as missing, and get() replaces it.
   api.held = function (files) {
     if (!root.caches) return Promise.resolve(new Set());
+    return api.stick().then(function (on) {
+      if (!on) return heldHere(files);
+      return stickCall("state").then(function (st) {
+        var set = new Set(st.have || []);
+        (files || []).forEach(function (f) { if (mine(f)) set.add(f.url); }); // orOS's own files are on the stick already
+        return set;
+      });
+    });
+  };
+  function heldHere(files) {
     return root.caches.open(CACHE).then(function (c) {
       return c.keys().then(function (ks) {
         var want = {};
@@ -164,7 +230,7 @@
         }));
       }).then(function (us) { return new Set(us.filter(Boolean)); });
     });
-  };
+  }
   function mark(f) { return f.sha || "size:" + f.size; }
   function tellSW() {
     try {
@@ -182,6 +248,29 @@
   // Sequential, so the progress is honest and a phone's memory holds
   // one file (at most 95 MB) at a time.
   api.get = function (files, opts) {
+    return api.stick().then(function (on) { return on ? getStick(files, opts || {}) : getHere(files, opts); });
+  };
+  function getStick(files, opts) {
+    var onBytes = opts.onBytes || function () {}, cancelled = opts.cancelled || function () { return false; };
+    var list = files.filter(function (f) { return !mine(f); }).map(function (f) { return { url: f.url, size: f.size, sha: f.sha || "" }; });
+    if (!list.length) return Promise.resolve(null);
+    return stickCall("get", { files: list }).then(function () {
+      var seen = 0, asked = false;
+      return new Promise(function (ok, no) {
+        (function poll() {
+          if (cancelled() && !asked) { asked = true; stickCall("stop", {}).then(null, function () {}); }
+          stickCall("state").then(function (st) {
+            if (st.done > seen) { onBytes(st.done - seen); seen = st.done; }
+            if (st.busy) { setTimeout(poll, 700); return; }
+            syncMarks(st.have || []).then(function () {
+              if (st.error) no(err(st.error)); else ok(null);
+            }, no);
+          }, no);
+        })();
+      });
+    });
+  }
+  function getHere(files, opts) {
     opts = opts || {};
     var onBytes = opts.onBytes || function () {}, cancelled = opts.cancelled || function () { return false; };
     return Promise.all([api.held(files), root.caches.open(CACHE)]).then(function (r) {
@@ -212,13 +301,20 @@
       }
       return next();
     });
-  };
+  }
   api.drop = function (files, keep) {
     var stay = new Set((keep || []).map(function (f) { return f.url; }));
+    return api.stick().then(function (on) {
+      if (!on) return dropHere(files, stay);
+      var urls = files.filter(function (f) { return !mine(f) && !stay.has(f.url); }).map(function (f) { return f.url; });
+      return stickCall("drop", { urls: urls }).then(function (st) { return syncMarks(st.have || []); });
+    });
+  };
+  function dropHere(files, stay) {
     return root.caches.open(CACHE).then(function (c) {
       return Promise.all(files.filter(function (f) { return !stay.has(f.url); }).map(function (f) { return c.delete(f.url); }));
     }).then(tellSW);
-  };
+  }
   // Online, once a day (shell.js, only once a pack was downloaded): a
   // file the mirrors changed since it was kept is fetched again, so an
   // app never gets an old model from the cache.
@@ -252,7 +348,12 @@
   };
   api.estimate = function () {
     var s = root.navigator.storage;
-    return s && s.estimate ? s.estimate().then(function (e) { return { usage: e.usage || 0, quota: e.quota || 0 }; }, function () { return null; }) : Promise.resolve(null);
+    if (stickP) return stickP.then(function (on) { return on ? null : est(); });
+    return est();
   };
+  function est() {
+    var s = root.navigator.storage;
+    return s && s.estimate ? s.estimate().then(function (e) { return { usage: e.usage || 0, quota: e.quota || 0 }; }, function () { return null; }) : Promise.resolve(null);
+  }
   root.OrosPacks = api;
 })(typeof self !== "undefined" ? self : this);

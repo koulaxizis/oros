@@ -111,3 +111,13 @@ test("the shell refreshes kept packs once a day, only where packs were kept", ()
   assert.match(part, /DAY_MS/);
   assert.match(part, /navigator\.onLine/);
 });
+
+test("on orOS Portable / USB the files live once on the stick and sw.js reads them from the launcher", () => {
+  const src = read("packs.js"), sw = read("sw.js");
+  assert.match(src, /__oros-portable/);
+  assert.match(src, /"X-Oros-Where": "stick"/);
+  assert.match(src, /stickCall\("get", \{ files: list \}\)/);
+  assert.match(src, /h !== "localhost" && h !== "127\.0\.0\.1"/, "only the launcher's own address asks the launcher");
+  assert.match(sw, /hit\.headers\.get\("X-Oros-Where"\) === "stick"/);
+  assert.match(sw, /"\/__oros\/packs\/f\/" \+ key\.replace/);
+});
