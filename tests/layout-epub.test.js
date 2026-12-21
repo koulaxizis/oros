@@ -232,7 +232,10 @@ test("Publishing keeps one EPUB-ready row per format of the title, with a previe
   assert.deepEqual(P.cleanEps("nope", fids), []);
   for (const bad of ["/internal/Layout/EPUB/../Passwords/a.epub", "/internal/Layout/EPUB/a/b.epub", "/internal/Layout/EPUB/a.pdf"]) assert.equal(P.EPS_RE.test(bad), false, bad);
   const lib = fs.readFileSync(path.join(ROOT, "library/app.js"), "utf8");
-  assert.match(lib, /PREVIEW_RE = \/\^\\\/internal\\\/Layout\\\/EPUB\\\/\[\^\/\]\{1,200\}\\\.epub\$\//);
+  // OPEN-ALL V3: Library previews any book file of the orOS disk (Files'
+  // Preview too), never a "." or ".." segment, only a known book format.
+  assert.match(lib, /PREVIEW_RE = \/\^\\\/internal\\\//);
+  assert.match(lib, /PREVIEW_RE\.test\(pv\.path\) && !\/\\\/\\\.\\\.\?\(\\\/\|\$\)\/\.test\(pv\.path\) && C\.formatOf\(pv\.path\)/);
 });
 
 test("fixed layout: one page per file at the print size, text as text over the page picture", async () => {

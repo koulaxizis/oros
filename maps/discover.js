@@ -50,14 +50,20 @@
       "dsc.one.supermarket": "Shop", "dsc.one.bakery": "Bakery", "dsc.one.pharmacy": "Pharmacy", "dsc.one.atm": "ATM / bank",
       "dsc.one.fuel": "Fuel / charging", "dsc.one.toilets": "Toilets", "dsc.one.museum": "Sight", "dsc.one.park": "Park",
       "dsc.open": "Open now", "dsc.area": "Search this area", "dsc.loading": "Loading…",
-      "dsc.offline": "You're offline. Discover needs a connection.", "dsc.fail": "The service didn't answer. Try again in a moment.",
+      "dsc.pd.get": "Place details", "dsc.pd.getting": "Place details…", "dsc.pd.del": "Remove place details ({s})",
+      "dsc.pd.done": "{n} places kept for {p}", "dsc.pd.fail": "Place details didn't download. Try again later.", "dsc.pd.offline": "You're offline. Place details need a connection to download.",
+      "dsc.pd.deleted": "Place details removed", "dsc.pd.from": "From the place details kept with your offline map ({d})",
+      "dsc.pd.wheel.yes": "Wheelchair accessible", "dsc.pd.wheel.limited": "Partly wheelchair accessible", "dsc.pd.wheel.no": "Not wheelchair accessible",
+      "dsc.pd.diet.vegan": "Vegan options", "dsc.pd.diet.vegetarian": "Vegetarian options", "dsc.pd.diet.gluten_free": "Gluten-free options",
+      "dsc.pd.cards.yes": "Cards accepted", "dsc.pd.cards.no": "No cards",
+      "dsc.offline": "You're offline. Discover needs a connection (Places also work over an offline map with its place details).", "dsc.fail": "The service didn't answer. Try again in a moment.",
       "dsc.none": "Nothing found around here.", "dsc.none.open": "Nothing open right now around here.",
       "dsc.n.places": "{n} places within {d}", "dsc.n.open": "{n} open of {all} within {d}",
       "dsc.s.open": "Open", "dsc.s.closes": "Open · closes {t}", "dsc.s.24": "Open 24 hours", "dsc.s.closed": "Closed",
       "dsc.s.opens": "Closed · opens {t}", "dsc.s.unknown": "Hours unknown",
       "dsc.go": "Go here", "dsc.save": "Save", "dsc.saved": "Saved to Saved places", "dsc.hours": "Opening hours",
       "dsc.site": "Website", "dsc.call": "Call",
-      "dsc.w.read": "Read on Wikipedia", "dsc.w.n": "{n} articles within {d}",
+      "dsc.w.read": "Read on Wikipedia", "dsc.w.readv": "Read the travel guide", "dsc.w.pt": "By public transport", "dsc.w.n": "{n} articles within {d}",
       "dsc.p.zoom": "Zoom in closer to see photos.", "dsc.p.n": "{n} photos in view", "dsc.p.open": "Open in Panoramax",
       "dsc.p.by": "By {b}", "dsc.p.look": "Photo looking {dir}", "dsc.unnamed": "No name",
       "dsc.dir.0": "north", "dsc.dir.1": "north-east", "dsc.dir.2": "east", "dsc.dir.3": "south-east",
@@ -85,14 +91,20 @@
       "dsc.one.supermarket": "Κατάστημα", "dsc.one.bakery": "Φούρνος", "dsc.one.pharmacy": "Φαρμακείο", "dsc.one.atm": "ATM / τράπεζα",
       "dsc.one.fuel": "Καύσιμα / φόρτιση", "dsc.one.toilets": "Τουαλέτες", "dsc.one.museum": "Αξιοθέατο", "dsc.one.park": "Πάρκο",
       "dsc.open": "Ανοιχτά τώρα", "dsc.area": "Αναζήτηση σε αυτή την περιοχή", "dsc.loading": "Φόρτωση…",
-      "dsc.offline": "Είσαι εκτός σύνδεσης. Η Ανακάλυψη θέλει σύνδεση.", "dsc.fail": "Η υπηρεσία δεν απάντησε. Δοκίμασε ξανά σε λίγο.",
+      "dsc.pd.get": "Στοιχεία μερών", "dsc.pd.getting": "Στοιχεία μερών…", "dsc.pd.del": "Αφαίρεση στοιχείων μερών ({s})",
+      "dsc.pd.done": "Κρατήθηκαν {n} μέρη για: {p}", "dsc.pd.fail": "Τα στοιχεία μερών δεν κατέβηκαν. Δοκίμασε ξανά αργότερα.", "dsc.pd.offline": "Είσαι εκτός σύνδεσης. Τα στοιχεία μερών θέλουν σύνδεση για να κατέβουν.",
+      "dsc.pd.deleted": "Τα στοιχεία μερών αφαιρέθηκαν", "dsc.pd.from": "Από τα στοιχεία μερών του χάρτη εκτός σύνδεσης ({d})",
+      "dsc.pd.wheel.yes": "Προσβάσιμο με αμαξίδιο", "dsc.pd.wheel.limited": "Εν μέρει προσβάσιμο με αμαξίδιο", "dsc.pd.wheel.no": "Όχι προσβάσιμο με αμαξίδιο",
+      "dsc.pd.diet.vegan": "Vegan επιλογές", "dsc.pd.diet.vegetarian": "Χορτοφαγικές επιλογές", "dsc.pd.diet.gluten_free": "Επιλογές χωρίς γλουτένη",
+      "dsc.pd.cards.yes": "Δέχεται κάρτες", "dsc.pd.cards.no": "Όχι κάρτες",
+      "dsc.offline": "Είσαι εκτός σύνδεσης. Η Ανακάλυψη θέλει σύνδεση (τα Μέρη δουλεύουν και πάνω σε χάρτη εκτός σύνδεσης με τα στοιχεία μερών του).", "dsc.fail": "Η υπηρεσία δεν απάντησε. Δοκίμασε ξανά σε λίγο.",
       "dsc.none": "Δεν βρέθηκε τίποτα εδώ γύρω.", "dsc.none.open": "Τίποτα ανοιχτό αυτή τη στιγμή εδώ γύρω.",
       "dsc.n.places": "{n} μέρη σε {d}", "dsc.n.open": "{n} ανοιχτά από {all} σε {d}",
       "dsc.s.open": "Ανοιχτό", "dsc.s.closes": "Ανοιχτό · κλείνει {t}", "dsc.s.24": "Ανοιχτό όλο το 24ωρο", "dsc.s.closed": "Κλειστό",
       "dsc.s.opens": "Κλειστό · ανοίγει {t}", "dsc.s.unknown": "Άγνωστο ωράριο",
       "dsc.go": "Πήγαινε εδώ", "dsc.save": "Αποθήκευση", "dsc.saved": "Αποθηκεύτηκε στις Αποθηκευμένες τοποθεσίες", "dsc.hours": "Ωράριο",
       "dsc.site": "Ιστότοπος", "dsc.call": "Κλήση",
-      "dsc.w.read": "Διάβασε στη Wikipedia", "dsc.w.n": "{n} άρθρα σε {d}",
+      "dsc.w.read": "Διάβασε στη Wikipedia", "dsc.w.readv": "Διάβασε τον ταξιδιωτικό οδηγό", "dsc.w.pt": "Με ΜΜΜ", "dsc.w.n": "{n} άρθρα σε {d}",
       "dsc.p.zoom": "Μεγέθυνε τον χάρτη για να δεις φωτογραφίες.", "dsc.p.n": "{n} φωτογραφίες στην οθόνη", "dsc.p.open": "Άνοιγμα στο Panoramax",
       "dsc.p.by": "Από {b}", "dsc.p.look": "Φωτογραφία προς {dir}", "dsc.unnamed": "Χωρίς όνομα",
       "dsc.dir.0": "βορρά", "dsc.dir.1": "βορειοανατολικά", "dsc.dir.2": "ανατολή", "dsc.dir.3": "νοτιοανατολικά",
@@ -112,7 +124,7 @@
     }
   };
   if (window.orosI18n) window.orosI18n.table(STR, "maps", LANG);
-  function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : (loc()); }
+  function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : LANG; }
   // Decimal comma (Greek, German…): what the language's locale writes.
   function comma() { if (LANG === "el") return true; if (LANG === "en") return false; try { return (1.5).toLocaleString(loc()).indexOf(",") >= 0; } catch (e) { return false; } }
   function t(k, vars) {
@@ -183,7 +195,7 @@
 
   // ---------- device-local prefs ----------
   var TABS = ["places", "wiki", "photos"], EXT = {}, wantTab = "";
-  var prefs = { tab: "places", cat: "restaurant", open: 0 };
+  var prefs = { tab: "places", cat: "restaurant", open: 0, voy: 0 };
   try {
     var pr = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
     if (pr && typeof pr === "object") {
@@ -191,6 +203,7 @@
       else if (/^[a-z]{1,20}$/.test(pr.tab || "")) wantTab = pr.tab;   // a tab a later module adds
       if (DC.catById(pr.cat)) prefs.cat = pr.cat;
       prefs.open = pr.open ? 1 : 0;
+      prefs.voy = pr.voy ? 1 : 0;
     }
   } catch (e) {}
   function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
@@ -240,8 +253,12 @@
   function load() {
     var tab = prefs.tab, my = ++seq;
     err = ""; moved = false;
-    if (!online()) { busy = ""; err = "offline"; render(); return; }
     var c = center(), r = viewRadius(), req;
+    if (!online()) {
+      // T8: Places from the details kept with an offline pack
+      if (!EXT[tab] && tab === "places") { busy = tab; render(); keptPlaces(c, r, my); return; }
+      busy = ""; err = "offline"; render(); return;
+    }
     if (EXT[tab]) {
       req = EXT[tab].fetch({ c: c, r: r, bounds: map.getBounds(), zoom: map.getZoom() });
       if (!req) { busy = ""; res[tab] = null; paint(); render(); return; }
@@ -250,7 +267,14 @@
       var b = map.getBounds();
       req = fetch(DC.photosUrl(b.getSouth(), b.getWest(), b.getNorth(), b.getEast(), 150)).then(json).then(function (j) { return DC.parsePhotos(j); });
     } else if (tab === "wiki") {
-      req = fetch(DC.wikiUrl(LANG, c.lat, c.lon, Math.min(10000, r))).then(json).then(function (j) { return DC.parseWiki(j, LANG, c); });
+      // Wikipedia or (T7) Wikivoyage; a Wikivoyage with nothing here in
+      // the app language asks the English one
+      var site = prefs.voy ? "wikivoyage" : "wikipedia";
+      req = fetch(DC.wikiUrl(LANG, c.lat, c.lon, Math.min(10000, r), site)).then(json).then(function (j) { return DC.parseWiki(j, LANG, c, site); })
+        .then(function (items) {
+          if (items.length || site !== "wikivoyage" || LANG === "en") return items;
+          return fetch(DC.wikiUrl("en", c.lat, c.lon, Math.min(10000, r), site)).then(json).then(function (j) { return DC.parseWiki(j, "en", c, site); });
+        });
     } else {
       var cat = prefs.cat;
       req = fetch(OVERPASS, {
@@ -268,11 +292,142 @@
       paint(); render();
     }, function () {
       if (my !== seq) return;
+      if (tab === "places") { keptPlaces(c, r, my); return; }   // T8: Overpass down → kept details
       busy = ""; err = "fail";
       render();
     });
   }
   function json(r) { if (!r.ok) throw new Error(r.status); return r.json(); }
+
+  // ---------- place details kept with offline packs (maps transit T8) ----------
+  // OPFS "maps-places/<pack id>.json" = DC.compactArea of the pack's box.
+  // A ready offline pack (offline.js) gets a "Place details" button; the
+  // file follows the pack when it is updated and goes when it is deleted.
+  var PDIR = "maps-places", pkept = null, pjobs = {}, pbtns = {};
+  function opfsOk() {
+    return !!(navigator.storage && typeof navigator.storage.getDirectory === "function" &&
+              typeof FileSystemFileHandle !== "undefined" && FileSystemFileHandle.prototype &&
+              typeof FileSystemFileHandle.prototype.createWritable === "function");
+  }
+  var pRootP = null;
+  function pRoot() {
+    if (!pRootP) pRootP = navigator.storage.getDirectory().then(function (r) { return r.getDirectoryHandle(PDIR, { create: true }); });
+    return pRootP;
+  }
+  function pFile(id) { return id.replace(/[^\w.-]/g, "_") + ".json"; }
+  // owner pack id → { bbox, at, bytes, rows | null (not read yet) }
+  function pIndex() {
+    if (pkept) return Promise.resolve(pkept);
+    if (!opfsOk()) return Promise.resolve(pkept = {});
+    return pRoot().then(function (root) {
+      var out = {}, it = root.entries(), all = [];
+      function next() {
+        return it.next().then(function (r) {
+          if (r.done) return;
+          var h = r.value[1];
+          if (h.kind === "file" && /\.json$/.test(r.value[0])) {
+            all.push(h.getFile().then(function (f) { return f.text().then(function (txt) {
+              var j = JSON.parse(txt);
+              if (j && j.v === 1 && typeof j.owner === "string" && Array.isArray(j.bbox) && Array.isArray(j.rows)) out[j.owner] = { file: r.value[0], bbox: j.bbox, at: j.at || 0, bytes: f.size, rows: j.rows };
+            }); }).catch(function () {}));
+          }
+          return next();
+        });
+      }
+      return next().then(function () { return Promise.all(all); }).then(function () { return (pkept = out); });
+    }).catch(function () { return (pkept = {}); });
+  }
+  function keptPlaces(c, r, my) {
+    pIndex().then(function (idx) {
+      if (my !== seq) return;
+      var own = Object.keys(idx).map(function (k) { return idx[k]; }).filter(function (k) {
+        return c.lon >= k.bbox[0] && c.lon <= k.bbox[2] && c.lat >= k.bbox[1] && c.lat <= k.bbox[3];
+      });
+      busy = "";
+      if (!own.length) { err = online() ? "fail" : "offline"; render(); return; }
+      var rows = own.length === 1 ? own[0].rows : own.reduce(function (a, k) { return a.concat(k.rows); }, []);
+      var items = DC.nearbyKept(rows, prefs.cat, c.lat, c.lon, r, LANG), seen = {};
+      items = items.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; return true; });
+      res.places = { items: items, at: c, r: r, cat: prefs.cat, kept: Math.min.apply(null, own.map(function (k) { return k.at; })) };
+      paint(); render();
+    });
+  }
+  function pLabel(m) {
+    var k = pkept && pkept[m.id];
+    if (pjobs[m.id]) return t("pd.getting");
+    return k ? t("pd.del", { s: fmtBytes(k.bytes) }) : t("pd.get");
+  }
+  function fmtBytes(n) { var mb = n / 1048576; return mb >= 1 ? mb.toLocaleString(loc(), { maximumFractionDigits: 1 }) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+  function pAct(m) {
+    if (!opfsOk()) return null;
+    var b = el("button", "osm-mini pd-btn" + (pkept && pkept[m.id] ? " danger pd-del" : " pd-get"), pLabel(m));
+    b.type = "button";
+    b.disabled = !!pjobs[m.id];
+    pbtns[m.id] = b;
+    b.addEventListener("click", function () {
+      if (pkept && pkept[m.id]) pRemove(m.id).then(function () { toast(t("pd.deleted")); pRefresh(m); });
+      else pGet(m);
+    });
+    if (!pkept) pIndex().then(function () { pRefresh(m); });
+    return b;
+  }
+  function pRefresh(m) {
+    var b = pbtns[m.id];
+    if (!b || !b.isConnected) return;
+    var nb = pAct(m);
+    if (nb) b.replaceWith(nb);
+  }
+  function pRemove(id) {
+    var k = pkept && pkept[id];
+    if (!k) return Promise.resolve();
+    delete pkept[id];
+    return pRoot().then(function (root) { return root.removeEntry(k.file); }).catch(function () {});
+  }
+  function pWrite(id, obj) {
+    var name = pFile(id), txt = JSON.stringify(obj);
+    return pRoot().then(function (root) { return root.getFileHandle(name, { create: true }); })
+      .then(function (fh) { return fh.createWritable().then(function (w) { return w.write(txt).then(function () { return w.close(); }); }); })
+      .then(function () { return { file: name, bytes: txt.length }; });
+  }
+  function pGet(m) {
+    if (pjobs[m.id]) return;
+    if (!online()) { toast(t("pd.offline")); return; }
+    var q = DC.areaQuery(m.bbox);
+    if (!q) return;
+    pjobs[m.id] = 1;
+    pRefresh(m);
+    fetch(OVERPASS, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(q) })
+      .then(json)
+      .then(function (j) {
+        var pack = DC.compactArea(j, Date.now());
+        if (!pack.rows.length) throw new Error("empty");
+        pack.owner = m.id; pack.bbox = m.bbox.slice();
+        return pIndex().then(function () { return pWrite(m.id, pack); }).then(function (f) {
+          pkept[m.id] = { file: f.file, bbox: pack.bbox, at: pack.at, bytes: f.bytes, rows: pack.rows };
+          return pack.rows.length;
+        });
+      })
+      .then(function (n) { delete pjobs[m.id]; toast(t("pd.done", { n: n.toLocaleString(loc()), p: m.name || "" })); pRefresh(m); },
+            function () { delete pjobs[m.id]; toast(t("pd.fail")); pRefresh(m); });
+  }
+  H.packActs = H.packActs || [];
+  H.packActs.push(pAct);
+  var prevMoved = H.packMoved, prevRemoved = H.packRemoved;
+  H.packMoved = function (from, to) {
+    if (prevMoved) prevMoved(from, to);
+    pIndex().then(function (idx) {
+      var k = idx[from];
+      if (!k) return;
+      var obj = { v: 1, at: k.at, owner: to, bbox: k.bbox, rows: k.rows };
+      return pWrite(to, obj).then(function (f) {
+        return pRemove(from).then(function () { pkept[to] = { file: f.file, bbox: k.bbox, at: k.at, bytes: f.bytes, rows: k.rows }; });
+      });
+    }).catch(function () {});
+  };
+  H.packRemoved = function (id) {
+    if (prevRemoved) prevRemoved(id);
+    pIndex().then(function () { return pRemove(id); });
+  };
 
   var moveTimer = null;
   map.on("moveend", function () {
@@ -352,6 +507,12 @@
       hh.textContent = t("hours") + ": " + p.hours;
       w.appendChild(hh);
     }
+    // T8: wheelchair, diets, cards (OSM tags, as OsmAnd shows them)
+    var facts = [];
+    if (p.wheel) facts.push(t("pd.wheel." + p.wheel));
+    (p.diet || []).forEach(function (d) { facts.push(t("pd.diet." + d)); });
+    if (p.cards) facts.push(t("pd.cards." + p.cards));
+    if (facts.length) w.appendChild(el("div", "dsc-pop-s dsc-facts", facts.join(" · ")));
     var links = el("div", "dsc-links");
     if (p.phone) links.appendChild(link(t("call") + " " + p.phone, "tel:" + p.phone.replace(/[^\d+]/g, "")));
     if (p.site) links.appendChild(link(t("site"), p.site));
@@ -373,9 +534,10 @@
     if (x.thumb) { var im = el("img", "dsc-thumb"); im.src = x.thumb; im.alt = ""; im.loading = "lazy"; w.appendChild(im); }
     w.appendChild(el("b", "", x.title));
     if (x.desc) w.appendChild(el("div", "dsc-pop-s", x.desc));
-    w.appendChild(link(t("w.read"), x.url));
+    w.appendChild(link(/wikivoyage\.org\//.test(x.url) ? t("w.readv") : t("w.read"), x.url));
     var act = el("div", "pop-actions");
     act.appendChild(button(t("go"), "", function () { map.closePopup(); setMode(false); if (H.routeTo) H.routeTo({ lat: x.lat, lon: x.lon, name: x.title }); }));
+    if (H.openTransit) act.appendChild(button(t("w.pt"), "dsc-pt", function () { map.closePopup(); setMode(false); H.openTransit({ me: true }, { lat: x.lat, lon: x.lon, name: x.title }); }));
     w.appendChild(act);
     return w;
   }
@@ -465,6 +627,7 @@
     var txt = "";
     if (cur && cur.cat === prefs.cat) txt = prefs.open && !outCat ? t("n.open", { n: list.length, all: cur.items.length, d: fmtDist(cur.r) }) : t("n.places", { n: list.length, d: fmtDist(cur.r) });
     if (!statusLine(body, txt) || !cur) return;
+    if (cur.kept) body.appendChild(el("p", "osm-small dsc-kept", t("pd.from", { d: new Date(cur.kept).toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" }) })));
     if (!list.length) { body.appendChild(el("p", "osm-hint dsc-none", prefs.open && !outCat ? t("none.open") : t("none"))); return; }
     var ul = el("ul", "osm-list dsc-list"), now = new Date();
     list.slice(0, 100).forEach(function (p) {
@@ -488,6 +651,19 @@
   }
   function renderWiki(body) {
     var cur = res.wiki;
+    // T7: Wikipedia or Wikivoyage (travel guides)
+    var sw = el("div", "dsc-wsrc");
+    sw.setAttribute("role", "group");
+    [["0", "Wikipedia"], ["1", "Wikivoyage"]].forEach(function (o) {
+      var b = button(o[1], "osm-mini dsc-wsrc-b" + (String(prefs.voy) === o[0] ? " on" : ""), function () {
+        if (String(prefs.voy) === o[0]) return;
+        prefs.voy = +o[0]; savePrefs(); res.wiki = null; load();
+      });
+      b.setAttribute("aria-pressed", String(prefs.voy) === o[0] ? "true" : "false");
+      b.setAttribute("data-voy", o[0]);
+      sw.appendChild(b);
+    });
+    body.appendChild(sw);
     if (!statusLine(body, cur ? t("w.n", { n: cur.items.length, d: fmtDist(cur.r) }) : "") || !cur) return;
     if (!cur.items.length) { body.appendChild(el("p", "osm-hint dsc-none", t("none"))); return; }
     var ul = el("ul", "osm-list dsc-list");

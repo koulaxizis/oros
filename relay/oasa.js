@@ -12,7 +12,9 @@
 //
 // Request:  POST /v1 { op: "oasa", act, p1 }
 //   act: getStopArrivals | getRoutesForStop | getStopNameAndXY
-//   p1:  OASA stop code, ^\d{1,10}$ (e.g. "061260")
+//        | getBusLocation (Maps transit T6: where the buses of one
+//          route are now; p1 is then the OASA route code)
+//   p1:  OASA stop code or route code, ^\d{1,10}$ (e.g. "061260")
 // Answer:   { ok: true, data: <OASA JSON, or null> }
 //   or      { ok: false, error: { code: "upstream" | "timeout" | "too-big" | "bad-request" } }
 // ============================================================
@@ -23,7 +25,7 @@ export const OASA_LIMITS = {
   cacheSec: 15
 };
 const BASE = "https://telematics.oasa.gr/api/";
-const ACTS = { getStopArrivals: 1, getRoutesForStop: 1, getStopNameAndXY: 1 };
+const ACTS = { getStopArrivals: 1, getRoutesForStop: 1, getStopNameAndXY: 1, getBusLocation: 1 };
 const CODE_RE = /^\d{1,10}$/;
 
 export class OasaError extends Error {

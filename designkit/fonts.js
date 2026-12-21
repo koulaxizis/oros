@@ -704,6 +704,11 @@
     });
     return Object.keys(ids).sort();
   }
+  // Free families offered by name (Layout's type pairs) that have
+  // fewer faces than regular, bold, italic and bold italic: the faces
+  // they have. Fontsource's GFS Didot is regular only, so its italic
+  // is the fallback's italic, not the regular drawn upright (T1).
+  var FS_ONLY = { fs_gfs_didot: ["r"] };
   function fontsourceUrls(id) {
     var slug = fsSlug(id);
     function files(w, st) { return SUBSETS.map(function (s) { return CDN + slug + "@latest/" + s + "-" + w + "-" + st + ".ttf"; }); }
@@ -716,13 +721,16 @@
     docFonts(doc).forEach(function (e) { byId[e.id] = e; });
     famsUsed(doc).forEach(function (id) {
       var e = byId[id] || fromLibrary(id) || { id: id, name: id.indexOf("fs_") === 0 ? fsName(id) : id, fb: "serif" }, urls;
-      if (id.indexOf("fs_") === 0) urls = fontsourceUrls(id);
-      else {
+      if (id.indexOf("fs_") === 0) {
+        urls = fontsourceUrls(id);
+        // a free family with fewer faces than the four: the others are its fallback's
+        if (FS_ONLY[id]) Object.keys(urls).forEach(function (v) { if (FS_ONLY[id].indexOf(v) < 0) urls[v] = []; });
+      } else {
         if (!e.r) return;
         urls = {};
         ["r", "b", "i", "bi"].forEach(function (v) { urls[v] = e[v] ? ["asset:" + e[v]] : []; });
       }
-      if (!T.registerFamily(id, { name: e.name, urls: urls, fallback: e.fb })) return;
+      if (!T.registerFamily(id, { name: e.name, urls: urls, fallback: e.fb, only: FS_ONLY[id] ? 1 : 0 })) return;
       ["r", "b", "i", "bi"].forEach(function (v) { keys.push(id + "-" + v); });
     });
     return keys;

@@ -44,7 +44,7 @@
       sent: "Sent to the shop: {n}", sendFail: "{n} could not be sent",
       took: "Counted at the shop's quantity", countRef: "WooCommerce",
       importFirst: "Import the products first: these shop products aren't in Stock yet.",
-      ord: "Status", ordOpen: "To process", ordDone: "Completed", ordAll: "All",
+      ord: "Status", ordOpen: "To process", ordDone: "Completed", ordBack: "Cancelled or refunded", ordAll: "All",
       ordLoad: "Show orders", ordLoading: "Reading orders…", ordNone: "No orders in the last 30 days.",
       ordDays: "Last 30 days, newest first.",
       recSale: "Record the sale", recorded: "Sale recorded", invoice: "Invoice", crm: "Customer in CRM",
@@ -79,7 +79,7 @@
       sent: "Στάλθηκαν στο κατάστημα: {n}", sendFail: "{n} δεν στάλθηκαν",
       took: "Καταμετρήθηκε στην ποσότητα του καταστήματος", countRef: "WooCommerce",
       importFirst: "Κάνε πρώτα εισαγωγή: αυτά τα προϊόντα του καταστήματος δεν είναι ακόμα στο Απόθεμα.",
-      ord: "Κατάσταση", ordOpen: "Προς εκτέλεση", ordDone: "Ολοκληρωμένες", ordAll: "Όλες",
+      ord: "Κατάσταση", ordOpen: "Προς εκτέλεση", ordDone: "Ολοκληρωμένες", ordBack: "Ακυρωμένες ή με επιστροφή", ordAll: "Όλες",
       ordLoad: "Δείξε τις παραγγελίες", ordLoading: "Διαβάζω τις παραγγελίες…", ordNone: "Καμία παραγγελία τις τελευταίες 30 ημέρες.",
       ordDays: "Τελευταίες 30 ημέρες, οι νεότερες πρώτες.",
       recSale: "Καταχώριση πώλησης", recorded: "Η πώληση καταχωρίστηκε", invoice: "Παραστατικό", crm: "Πελάτης στο CRM",
@@ -137,10 +137,18 @@
       body.appendChild(el("div", "dlg-actions").appendChild(button(t("connect"), "", toSettings)).parentNode);
       return;
     }
+    // Πίνακας proposal 14 (BR-TODAY-69): { tab: "orders", acct?, order? }
+    // opens on the open orders of that shop, read now, with that order
+    // marked; nothing is written before a button here.
+    var start = api.start && typeof api.start === "object" && api.start.tab === "orders" ? api.start : null;
+    if (start && typeof start.acct === "string" && start.acct !== cache.acct && accts.some(function (a) { return a.id === start.acct; })) cache.acct = "";
     if (!accts.some(function (a) { return a.id === cache.acct; })) {
-      cache = { acct: accts[0].id, products: null, plan: null, orders: null, ost: "open", filt: { pub: true, brand: 0 } };
+      var first = start && accts.some(function (a) { return a.id === start.acct; }) ? start.acct : accts[0].id;
+      cache = { acct: first, products: null, plan: null, orders: null, ost: "open", filt: { pub: true, brand: 0 } };
     }
-    var tab = "products";
+    var tab = start ? "orders" : "products";
+    var mark = start && typeof start.order === "number" && start.order > 0 ? start.order : 0, autoLoad = !!start, allAges = false;
+    if (start) { cache.ost = start.ost === "back" ? "back" : "open"; cache.orders = null; }
 
     function toSettings() {
       dlg.close();
@@ -362,21 +370,24 @@
     }
 
     // ---------- Orders ----------
-    var ST = { open: "processing,on-hold,pending", done: "completed", all: "" };
+    // Πίνακας proposal 17: "back" = cancelled and refunded orders
+    var ST = { open: "processing,on-hold,pending", done: "completed", back: "cancelled,refunded", all: "" };
     function drawOrders(pane) {
-      var sel = api.selectInput([["open", t("ordOpen")], ["done", t("ordDone")], ["all", t("ordAll")]], cache.ost);
+      var sel = api.selectInput([["open", t("ordOpen")], ["done", t("ordDone")], ["back", t("ordBack")], ["all", t("ordAll")]], cache.ost);
       var status = el("p", "hint");
       status.setAttribute("aria-live", "polite");
       function load() {
         status.textContent = t("ordLoading");
         var after = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 19);
         var q = { status: ST[cache.ost], after: after, per_page: 50, orderby: "date", order: "desc" };
+        if (allAges) delete q.after;   // the Dashboard's open orders have no age limit
+
         call([{ m: "GET", path: "/orders" + L.query(q) }]).then(function (res) {
           cache.orders = (Array.isArray(res[0]) ? res[0] : []).map(W.normOrder).filter(Boolean);
           draw();
         }, function (e) { status.textContent = errText(e); status.classList.add("warn"); });
       }
-      sel.addEventListener("change", function () { cache.ost = sel.value; cache.orders = null; load(); });
+      sel.addEventListener("change", function () { allAges = false; cache.ost = sel.value; cache.orders = null; load(); });
       var r = el("div", "fld-row");
       r.appendChild(api.field(t("ord"), sel, "st-shop-ost"));
       var lb = el("div", "fld");
@@ -384,15 +395,18 @@
       r.appendChild(lb);
       pane.appendChild(r);
       pane.appendChild(status);
+      if (!cache.orders && autoLoad) { autoLoad = false; allAges = true; load(); return; }
       if (!cache.orders) return;
-      status.textContent = t("ordDays");
+      if (!allAges) status.textContent = t("ordDays");
       if (!cache.orders.length) { pane.appendChild(el("p", "hint", t("ordNone"))); return; }
       var list = el("ul", "vlist shop-list");
       cache.orders.forEach(function (o) { list.appendChild(orderRow(o)); });
       pane.appendChild(list);
+      var hl = mark ? list.querySelector(".shop-row.hl") : null;
+      if (hl) setTimeout(function () { try { hl.scrollIntoView({ block: "center" }); } catch (e) {} }, 0);
     }
     function orderRow(o) {
-      var li = el("li", "shop-row");
+      var li = el("li", "shop-row" + (mark && o.id === mark ? " hl" : ""));
       var who = o.bill.company || o.bill.name || o.bill.email || "—";
       li.appendChild(el("div", "shop-name", "#" + o.no + " · " + who));
       li.appendChild(el("div", "hint", [when(o.at), moneyIn(o.total, o.cur), t("st_" + o.st), o.pay].filter(Boolean).join(" · ")));

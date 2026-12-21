@@ -7594,9 +7594,12 @@ function transientNote(title, body) {
     if (target && target.openFile) { if (recFile) recFile.openTarget(target.openFile); return; }
     // Πίνακας W6: { postpone: { ev, date } } → that event's window with
     // its day one later (a span keeps its length); saved only on Save.
+    // Πίνακας proposal 9 (BR-TODAY-65): with to (a day from today on,
+    // the week at a glance) the window has that day instead.
     var pp = target && typeof target === "object" ? target.postpone : null;
     if (pp && typeof pp === "object" && typeof pp.ev === "string" && typeof pp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pp.date)) {
       postponeWant = pp.date;
+      postponeTo = typeof pp.to === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pp.to) && pp.to >= todayYMD() && dAdd(pp.to, 0) === pp.to ? pp.to : "";
       __orosCalendarOpen(pp.ev, pp.date);
       return;
     }
@@ -7749,7 +7752,7 @@ function transientNote(title, body) {
   // DL_BRIDGE contract (shell sends __orosOpenCalendar(evId, ymd)).
   // The DL_BRIDGE wraps this as a 2-arg call for backward-compat
   // with the shell's generic routing pattern.
-  var postponeWant = "";
+  var postponeWant = "", postponeTo = "";
   function __orosCalendarOpen(evId, ymd) {
     // CA2: the shell's live path calls __calDeepLink({ id, date }) —
     // an OBJECT payload — while the staged/boot path calls this with
@@ -7782,16 +7785,16 @@ function transientNote(title, body) {
 
     // Paint settle first (mirrors the checkReminders boot sweep
     // timing — dialogs need the paints finished before showModal).
-    var later = postponeWant === ymd && !validRecur(ev.recur);
-    postponeWant = "";
+    var later = postponeWant === ymd && !validRecur(ev.recur), laterTo = later ? postponeTo : "";
+    postponeWant = ""; postponeTo = "";
     setTimeout(function () {
       if (validRecur(ev.recur)) showSerChooser(ev, ymd);
       else {
         openDlg(ev);
         if (later && $("ev-date")) {                 // Πίνακας W6
-          var span = OCC.spanOf(ev);
-          $("ev-date").value = dAdd(ev.date, 1);
-          if ($("ev-date-end")) $("ev-date-end").value = span ? dAdd(ev.date, 1 + span) : "";
+          var span = OCC.spanOf(ev), by = laterTo ? Math.round((dparse(laterTo) - dparse(ev.date)) / 86400000) : 1;
+          $("ev-date").value = dAdd(ev.date, by);
+          if ($("ev-date-end")) $("ev-date-end").value = span ? dAdd(ev.date, by + span) : "";
         }
       }
     }, 60);

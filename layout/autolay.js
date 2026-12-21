@@ -225,6 +225,18 @@
     return { heads: heads, eps: Array.isArray(c.eps) ? c.eps.map(function (id) { return typeof id === "string" && M.find(d.pstyles, id) ? id : ""; }) : [],
              sep: typeof c.sep === "string" && c.sep.length <= 30 && c.sep.indexOf("\n") < 0 ? c.sep : "" };
   }
+  var TOC_ENTRY = { en: "Contents entry", el: "Καταχώριση περιεχομένων" };   // i18n-inline-ok: a style's own name in both languages, as the seeds
+  function tocEntryStyle(d, base) {
+    if (T.resolvePs(T.byId(d.pstyles), base).tabr !== undefined) return base;   // its own choice ("" = none)
+    // the contents' own style takes the right tab; a style other text uses gets one of its own on it
+    var other = base === "ps-base" || d.stories.some(function (s) { return !(s.ext && s.ext.hs === "toc") && s.paras.some(function (p) { return p.ps === base; }); });
+    var own = M.find(d.pstyles, base);
+    if (!other && own) { own.ext = own.ext || {}; own.ext.tabr = "."; own.m = Math.max(own.m || 1, d.m || 1); return base; }
+    var id = "ps-tocentry", have = M.find(d.pstyles, id);
+    if (!have) d.pstyles.push({ id: id, m: d.m || 1, name: { en: TOC_ENTRY.en, el: TOC_ENTRY.el }, base: base, ext: { tabr: "." } });
+    else if (have.base !== base) { have.base = base; have.m = Math.max(have.m || 1, d.m || 1); }
+    return id;
+  }
   function toc(d, L) {
     var h = H.houseOf(d), sx = d.setup.ext && d.setup.ext.start, cfg = tocCfg(d);
     // a book made from a starter (LY-N1) names its chapter titles' style
@@ -262,6 +274,10 @@
     });
     entries.sort(function (a, b) { return a.k - b.k || a.o - b.o; });
     var ps = tpl ? tpl.p.ps : (plain[0] && plain[0].ps) || "ps-base", sep = cfg && cfg.sep ? cfg.sep : tpl ? tpl.sep : "\t";
+    // house style wave (chat-20261212-8 #3): numbers after a tab end at
+    // the right edge with dot leaders (a style of its own on the entries'
+    // style, unless that style already has a right tab)
+    if (sep === "\t" && !(cfg && cfg.eps.some(Boolean))) ps = tocEntryStyle(d, ps);
     var attrs = {};
     if (tpl && tpl.p.runs[0]) Object.keys(tpl.p.runs[0]).forEach(function (k) { if (k !== "t" && k !== "f") attrs[k] = tpl.p.runs[0][k]; });
     st.paras = before.concat(entries.map(function (e) {
@@ -539,6 +555,8 @@
     meta = meta || {};
     if (!H.houseOf(house)) return null;
     var now = opts.now || 1;
+    // its pages worked out from what is on them (chat-20261212-7 #2)
+    house = H.canon(house, now);
     // pictures (wordin "img" entries) go with the paragraph after them
     var px = I ? I.pictures(list || []) : { list: list || [], pics: [] };
     var s = structure(px.list, opts), mk = null, nt = null;

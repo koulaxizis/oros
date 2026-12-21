@@ -1059,8 +1059,9 @@ relay address for this purpose only.
 ## Maps: live bus arrivals in Athens (op `oasa`)
 
 `POST /v1 { op: "oasa", act, p1 }` with `act` one of `getStopArrivals`,
-`getRoutesForStop`, `getStopNameAndXY` and `p1` an OASA stop code
-(`^\d{1,10}$`). The relay builds `https://telematics.oasa.gr/api/?act=<act>&p1=<p1>`
+`getRoutesForStop`, `getStopNameAndXY`, `getBusLocation` and `p1` an
+OASA stop code, or for `getBusLocation` an OASA route code (where the
+buses of that route are now; Maps transit T6) (`^\d{1,10}$`). The relay builds `https://telematics.oasa.gr/api/?act=<act>&p1=<p1>`
 itself, GETs it without cookies and without following redirects
 (a 3xx is an error), with an 8 s timeout, reads at most 64 KB and
 returns the parsed JSON (`null` when no bus is coming). Errors are

@@ -3,6 +3,39 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.70.00
+- **Layout: house styles that know a book's kind.** A house style now names each page's role (half title, title, copyright, contents, chapter opening) and learns from any document, and its report no longer stops the next job. Right-aligned tabs in paragraph styles, a `{section}` running head, and a style's font fetched by itself when it is missing.
+- **Greek typesetting checks and better hyphenation.** Preflight checks Greek quotes, dashes, the ano teleia and accents, warns about rivers and too many hyphens in a row, and Greek words now break by vowels, accents and consonant groups, with your own exceptions per document. GFS Didot borrows a matching italic and bold where it has none, and new page grids (Van de Graaf, twelfths, Tschichold).
+- **Cleaner e-books.** EPUB keeps front and body matter apart, gives each chapter its own section, turns scene breaks into real breaks and starts the paragraph after a title without an indent.
+- **Bring in text.** A .txt or .md file goes straight into a story, and the read-back shows names in other languages too.
+
+## Version 10.69.00
+- **Videos and songs play in Files.** A double click plays a video or a song in Files' own Preview, without copying it into Music or opening Montage: speed, picture in picture, full screen, subtitles next to the video (.srt/.vtt, Greek ones too), the folder's songs as a list with shuffle and repeat, and a bar that keeps playing when you close the Preview. A file the browser can't play gets “Make a copy that plays”. Montage and Music stay under “Open with…”, or pick them in Settings › Default apps.
+- **Every picture opens in Files.** iPhone photos (HEIC), camera RAW, TIFF scans, Photoshop files and SVG drawings show in the Preview too, with no 10 MB limit: zoom with the wheel, a pinch or a double click, move around a zoomed picture, swipe or use the arrows for the folder's other pictures, turn the view and see the details (camera, date, place).
+- **Documents open in Files, read-only.** Word, OpenDocument and RTF documents show as a page, spreadsheets and CSV as tables, PowerPoint and OpenDocument presentations slide by slide. Books and PDFs open in Library as a preview, without being added. Text files up to 5 MB, Greek text from older programs reads right, and web pages show without their scripts.
+- **Archives, fonts and every other file open in Files.** 7z, RAR and tar archives (also .tar.gz, .tar.xz, .gz) open like ZIP files: see what is inside, open any file in it straight in the Preview, extract one file or all. Fonts show their Greek and Latin letters. Any other file gets a card with Download, Open with… and Open as text. On the orOS USB stick and in the desktop apps, the files of This computer open in the same Preview.
+
+## Version 10.68.00
+- **A Dashboard without gaps.** Cards fill the rows and grow to fit, quiet cards fold into one line, windows have heights, Tidy has Undo, Your day suggests tasks for free slots, and the Dashboard follows the orOS language. Orders to send, orders waiting for payment and creators to pay now stand in Needs you. See [Dashboard](help:a/today).
+- **Do more from the Dashboard.** Quick entry adds an expense, income, task, appointment, note or Kanban card in a few fields; My actions are your own buttons; Focus starts the Timesheet timer on one of today's tasks and opens a pomodoro; the week at a glance lets you drag a to-do or an event onto another day.
+- **Numbers you can open.** Tap a month, a part of Owed to you or a title to see what is behind it. Pick Month, Quarter, This year or 12 months, compared with a year earlier. Four more charts (categories, plan and actual, clients, sales by week), Goals with progress and pace, tips with a button each, and settings for every card.
+- **Your own Dashboard.** Your own cards (one number or one app's list) and your own tabs, such as Publishing or Sound; tabs open again when clicked. orOS use shows which apps you use and for how long, from Screen time on this device only.
+- **Shop and publishing.** Orders to send, live, with a tap to the order in Stock; your sites with updates, backup, SSL and errors (orOS Connect 1.8); what you owe each creator with Paid into Budget; sales per day (Store Pulse 1.10); cancellations and refunds; pre-orders beside the print run (Publishing now has a print run on each title); products that run out soon with a reprint card for Kanban; bookstore consignments; titles in the works; Newsletter's next send and new subscribers.
+- **Work and home.** Time still to invoice per client with Invoice now; the next VAT return and EFKA contribution with an estimate; mail from clients, unread or waiting 2+ days (counts only); recent Studio projects and Layout documents; renewals and expiries for the next 60 days; the Sync card; Claude's changes today with Undo; and Your week compared with last week, the week's report on Sunday with Copy as text.
+
+## Version 10.67.00
+- **Maps: public transport like Citymapper, also without internet.** Download a city's timetables once (Athens buses, metro, ISAP and tram; Thessaloniki buses) and stop boards, lines and trip planning work without a connection; days the official timetable does not cover yet are marked estimate.
+- **Home and Work, Go mode.** One tap plans a trip home or to work, with the same trip on foot, by bike and by car next to it and when to leave. `▶ Go` follows the trip with you: walk to the stop and whether you make it, the wait, the stops to go and `Get off now` with a vibration and voice, and the best station exit. The trip can be pinned to Today.
+- **Live and shared.** Athens buses move live on the map and Go counts with their live arrival. Shared bikes show where an operator publishes open data (nextbike in Alimos for now).
+- **Step-free and how far.** `♿ Step-free trips`, a map of how far you get in 15–60 minutes by public transport, trailheads by public transport, and Wikivoyage travel guides in Discover.
+- **Like OsmAnd.** Contour lines and hill shading over any map, kept with offline maps; place details and opening hours without internet; offline maps can update themselves (not on mobile data).
+- **Like StreetComplete.** 46 new quests (90 in all), interest profiles (walking, cycling, public transport, hiking, accessibility), quests at your stop while you wait, and stops the timetable has but OpenStreetMap doesn't.
+- **My timetables for KTEL and ferries.** Write the times, or read them from a photo or PDF of the timetable on your device; see the next departure, the walk to the stop and whether you make it. They are yours and sync.
+
+## Version 10.66.00
+- **Claude can change one paragraph in Layout.** Through orOS Gate or the Assistant, Claude can give one paragraph (by its number or by words in it) a paragraph style, add a paragraph after it with a picture or shape anchored in it, remove an empty paragraph, or change text only inside that paragraph. A paragraph that holds text, a note or a picture is never removed.
+- **A picture lets go of its paragraph cleanly.** When a picture anchored in the text is set free and its paragraph is left empty, that empty paragraph can be removed in the same step, so no blank line stays behind.
+
 ## Version 10.65.01
 - **Studio has the NULL JSFX 4.5 effects.** New in Studio: Spectral Edit, Tuning on the pitched instruments (the per-song tunings from 10.61.00 now play), No Note in Pitch Correction, MPE on more instruments, Bass's World Phrase and Strum's World Rhythm, and the rhythm reference the Assistant answers from.
 

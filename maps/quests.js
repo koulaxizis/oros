@@ -45,6 +45,11 @@
       "qst.settings": "Settings",
       "qst.set.title": "Which quests to show",
       "qst.set.all": "All on",
+      "qst.gap.title": "A stop missing on the map?", "qst.gap.text": "The public timetable has the stop “{n}” here, but OpenStreetMap has no stop within 60 m. If there is a stop, leave a note so mappers can add it.",
+      "qst.gap.note": "Leave a note", "qst.gap.notetext": "The public transport timetable (GTFS) has the bus stop “{n}” (stop code {id}) about here, but OpenStreetMap has no stop near it. Please check on the spot.",
+      "qst.prof": "What do you care about?", "qst.prof.hint": "A profile turns on only its questions. You can still change each one below.",
+      "qst.prof.all": "Everything", "qst.prof.walk": "Walking", "qst.prof.bike": "Cycling", "qst.prof.transit": "Public transport",
+      "qst.prof.hike": "Hiking", "qst.prof.access": "Accessibility",
       "qst.skip": "Can't say", "qst.hide": "Hide here", "qst.gone": "It's not there any more",
       "qst.same": "Still the same",
       "qst.recheck": "Last checked {d}: {v}. Is it still right?",
@@ -103,6 +108,11 @@
       "qst.settings": "Ρυθμίσεις",
       "qst.set.title": "Ποιες ερωτήσεις να φαίνονται",
       "qst.set.all": "Όλες ανοιχτές",
+      "qst.gap.title": "Λείπει στάση από τον χάρτη;", "qst.gap.text": "Το δημόσιο δρομολόγιο έχει εδώ τη στάση «{n}», αλλά το OpenStreetMap δεν έχει στάση σε 60 μ. Αν υπάρχει στάση, άφησε μια σημείωση για να την προσθέσουν οι χαρτογράφοι.",
+      "qst.gap.note": "Άφησε σημείωση", "qst.gap.notetext": "Το δρομολόγιο των συγκοινωνιών (GTFS) έχει εδώ περίπου τη στάση λεωφορείου «{n}» (κωδικός στάσης {id}), αλλά το OpenStreetMap δεν έχει στάση κοντά. Παρακαλώ ελέγξτε επί τόπου.",
+      "qst.prof": "Τι σε ενδιαφέρει;", "qst.prof.hint": "Ένα προφίλ ανοίγει μόνο τις δικές του ερωτήσεις. Μπορείς ακόμα να αλλάξεις την καθεμία παρακάτω.",
+      "qst.prof.all": "Όλα", "qst.prof.walk": "Πεζός", "qst.prof.bike": "Ποδηλάτης", "qst.prof.transit": "Μέσα μεταφοράς",
+      "qst.prof.hike": "Πεζοπόρος", "qst.prof.access": "Προσβασιμότητα",
       "qst.skip": "Δεν ξέρω", "qst.hide": "Κρύψε εδώ", "qst.gone": "Δεν υπάρχει πια",
       "qst.same": "Ισχύει ακόμα",
       "qst.recheck": "Ελέγχθηκε {d}: {v}. Ισχύει ακόμα;",
@@ -309,6 +319,7 @@
       els = next;
       paint();
       render();
+      loadGaps(bb);
     }, function () {
       busy = false; failed = true;
       render();
@@ -338,6 +349,46 @@
       mk.on("click", function () { show(k, x.q.id); });
       layer.addLayer(mk);
     });
+    gaps.forEach(function (g) {
+      var h = el("span", "", "🚏");
+      h.appendChild(el("i", "", "?"));
+      var mk = L.marker([g.lat, g.lon], { icon: L.divIcon({ className: "qst-pin qst-gap", html: h, iconSize: [34, 34], iconAnchor: [17, 17] }), keyboard: true, title: t("gap.title") });
+      mk.bindPopup(function () { return gapPopup(g); }, { maxWidth: 280 });
+      layer.addLayer(mk);
+    });
+  }
+
+  // ---------- T9: timetable stops that OpenStreetMap does not have ----------
+  // The bus stops of the timetables on this device (transit.js packs) with
+  // no stop in the loaded OSM data within 60 m: a hint to look on the spot
+  // and leave an OSM note. Nothing is sent unless the person sends the note.
+  var gaps = [];
+  function stopQuestsOn() {
+    return ["stop_name", "bus_shelter", "bus_bench", "stop_route_ref", "stop_lit"].some(function (id) { return data.set.off.indexOf(id) < 0; });
+  }
+  function loadGaps(bb) {
+    gaps = [];
+    var T = window.__orosMapsTransit;
+    if (!T || !T.packStops || !stopQuestsOn()) return;
+    var c = bb.getCenter();
+    T.packStops(c.lat, c.lng, c.distanceTo(bb.getNorthEast())).then(function (stops) {
+      if (!modeOn || ovId || box !== bb) return;
+      gaps = Q.gtfsGaps(stops.filter(function (x) { return bb.contains([x.lat, x.lon]); }), els, 60);
+      if (gaps.length) paint();
+    });
+  }
+  function gapPopup(g) {
+    var w = el("div", "qst-gap-pop");
+    w.appendChild(el("b", "", t("gap.title")));
+    w.appendChild(el("p", "osm-small", t("gap.text", { n: g.name || "—" })));
+    var N = window.__orosMapsNotes;
+    if (N && N.newNote) {
+      w.appendChild(button(t("gap.note"), "osm-mini", function () {
+        map.closePopup();
+        N.newNote(g.lat, g.lon, t("gap.notetext", { n: g.name || "?", id: g.id }));
+      }));
+    }
+    return w;
   }
   function nameOf(e) {
     var tg = e.tags || {};
@@ -849,6 +900,23 @@
     row.appendChild(l1); row.appendChild(l2);
     tb.appendChild(row);
     body.appendChild(tb);
+    // T9: interest profiles
+    if (Q.PROFILES) {
+      body.appendChild(el("h4", "qst-set-h", t("prof")));
+      body.appendChild(el("p", "osm-small", t("prof.hint")));
+      var chips = el("div", "ent-chips qst-prof"), curP = Q.profileOf(data.set.off);
+      ["all"].concat(Q.PROFILES.map(function (p) { return p.id; })).forEach(function (pid) {
+        var pr = Q.PROFILES.filter(function (p) { return p.id === pid; })[0];
+        var b = button((pr ? pr.icon + " " : "") + t("prof." + pid), "osm-mini ent-chip" + (curP === pid ? " on" : ""), function () {
+          data.set = { m: 0, off: Q.profileOff(pid) || [] };
+          stamp(data.set); saveData(); paint(); render();
+        });
+        b.dataset.prof = pid;
+        b.setAttribute("aria-pressed", curP === pid ? "true" : "false");
+        chips.appendChild(b);
+      });
+      body.appendChild(chips);
+    }
     body.appendChild(el("h4", "qst-set-h", t("set.title")));
     Q.QUESTS.forEach(function (q) {
       var lab = el("label", "heat-check qst-set");
