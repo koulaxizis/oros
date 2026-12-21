@@ -10,6 +10,8 @@
 //   - ensure(ctx, ids, onStep): downloads and decodes the packs;
 //     get(id) is the StudioSfz.Instrument once it is ready.
 //   - kept(id) / forget(id): whether a pack is on the device; removes it.
+//   - raw(id): the pack's .sfz text and its files undecoded (P4: Studio
+//     makes a NULL Sample Keys set of it for a song linked to REAPER).
 //   - Instruments the person imported (an SFZ folder) live on the orOS
 //     disk in /internal/Studio/instruments/<id>/ (instrument.sfz, the
 //     samples, info.json { name }), so Vault Drive takes them to the
@@ -133,6 +135,18 @@
       }));
     });
   }
+  // STUDIO-NULL-PARITY P4: a pack's own files, not decoded, for NULL JSFX's
+  // sfz2null (which makes it a Sample Keys set): { entry, text, read(name)
+  // → Promise<ArrayBuffer> }
+  function raw(id) {
+    return Promise.all([catalog(), USER_RE.test(id) && !byId[id] ? scan() : null]).then(function () {
+      var p = byId[id];
+      if (!p) throw new Error("unknown");
+      return source(id, p.sfz).then(function (r) { return r.text(); }).then(function (text) {
+        return { entry: p, text: text, read: function (name) { return source(id, name).then(function (r) { return r.arrayBuffer(); }); } };
+      });
+    });
+  }
   function isReady(ids) { return (ids || []).every(function (id) { return !!insts[id]; }); }
   function kept(id) {
     var p = byId[id];
@@ -206,7 +220,7 @@
     BASE: BASE, CACHE: CACHE, ID_RE: ID_RE, MAX_BYTES: MAX_BYTES,
     catalog: catalog, list: function () { return list; }, find: function (id) { return byId[id] || null; },
     get: function (id) { return insts[id] || null; }, state: function (id) { return states[id] || ""; },
-    ensure: ensure, isReady: isReady, kept: kept, forget: forget,
+    ensure: ensure, raw: raw, isReady: isReady, kept: kept, forget: forget,
     DISK_DIR: DISK_DIR, USER_RE: USER_RE, useDisk: function (fn) { getFs = fn; }, scan: scan, save: save,
     users: function () { return users; }, samples: sampleList, sampleBlob: sampleBlob
   };

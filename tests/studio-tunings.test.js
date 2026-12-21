@@ -130,7 +130,7 @@ test("TUN-SONG: wired in Studio (Tuning row, chain files, Save to REAPER, REAPER
   assert.match(st, /function rppTunings\(rppPath, pid\)/);
   assert.match(st, /\/null_jsfx_tuning"/);
   assert.match(st, /if \(base\) rppTuningsIn\(base, r\.pid\)/);
-  assert.match(w, /"studio-fx-chain" \(v1\.6\.0\)/);
+  assert.match(w, /"studio-fx-chain" \(v1\.7\.0\)/);
   assert.match(w, /P\.setFiles = function \(s, files\)/);
   assert.match(lua, /Use this song's tunings"\)/);
   assert.match(lua, /"Data" \.\. S \.\. "null_jsfx_tuning"/);

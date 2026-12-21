@@ -85,7 +85,7 @@ test("P2: an effect without @serialize never reports state", () => {
 
 test("P2: the page keeps a real change of the state with the song, as one undo step", () => {
   const fx = read("studio/fx.js"), w = read("studio/fxchain.worklet.js");
-  assert.match(w, /"studio-fx-chain" \(v1\.[56]\.0\)/);
+  assert.match(w, /"studio-fx-chain" \(v1\.[567]\.0\)/);
   assert.match(fx, /m\.type === "state"\) \{ if \(ch\.onstate\) ch\.onstate\(m\); \}/);
   assert.match(fx, /if \(!offline\) ch\.onstate = function \(m\) \{ stateFromAudio\(key, m\.uid, m\.data, ch\); \};/);
   assert.match(fx, /if \(!FX \|\| !FX\.serialize \|\| !data \|\| !data\.length\) return;/);

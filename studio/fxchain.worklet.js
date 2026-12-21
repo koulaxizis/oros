@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — effect chain processor "studio-fx-chain" (v1.6.0)
+// orOS Studio — effect chain processor "studio-fx-chain" (v1.7.0)
 // Studio's own AudioWorklet processor for a chain of NULL JSFX effects.
 // It speaks the same messages as NULL JSFX's "null-fx-chain"
 // (nullfx/runtime/null-worklet.js, MIT License, driven through
@@ -49,6 +49,11 @@
 //     the song's Scala tunings as null_jsfx_tuning/user-0N.txt) are what
 //     the effect's file_open(path) and file_string read; when they change
 //     the effect runs @init again and reads them (NULL JSFX setFiles).
+//   - files (v1.7.0, STUDIO-NULL-PARITY P4): message "files" { uid, files }
+//     (NULLFXNode Chain.setFiles: { name: { channels, srate, data } }, e.g.
+//     Sample Keys' set as "slider13" and its audio under the path the map
+//     names) are added to what the effect opens; it runs @init again and
+//     reads them (its learnt state is carried over).
 //   - performance (v1.4.0, PERF-1): message "perf" { on } times every
 //     block with Date.now() (the only clock an AudioWorklet has, 1 ms
 //     steps: the average over many blocks is good, the worst block is
@@ -130,6 +135,14 @@
         if (s && m.data) {
           s.fx.files["slider" + m.i] = { channels: m.channels | 0, srate: +m.srate, data: m.data };
           this.setSl(s, m.i, +m.v);
+        }
+        break;
+      case "files":
+        if (s && m.files && typeof m.files === "object") {
+          var st = s.FX.serialize ? s.fx.getState() : null;
+          for (var fk in m.files) if (m.files[fk] && m.files[fk].data) s.fx.files[fk] = m.files[fk];
+          s.fx.init();
+          if (st) s.fx.setState(st);
         }
         break;
       case "peek": if (s) this.peek(s, m.req); break;

@@ -2626,6 +2626,35 @@
   function fxFilePath(u, name, ext) {
     return sourcePath(u, name, ext).replace("/internal/Studio/audio/", "/internal/Studio/fx/");
   }
+  // STUDIO-NULL-PARITY P4: a sample instrument (an oros-sounds pack or an
+  // imported "u-" one) made into a NULL Sample Keys set (format 2, null-jsfx
+  // sfz2null.js): the map <KEYS_DIR><id>.txt and its audio
+  // <KEYS_DIR>audio/<id>.wav, which the map names as "studio/audio/<id>.wav"
+  // (inside null_jsfx_keys, as REAPER's Data/null_jsfx_keys/studio holds it)
+  var KEYS_DIR = "/internal/Studio/keys/";
+  var KEYS_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+  function keysMapPath(id) { return KEYS_ID_RE.test(id) ? KEYS_DIR + id + ".txt" : null; }
+  function keysAudioRel(id) { return KEYS_ID_RE.test(id) ? "studio/audio/" + id + ".wav" : null; }
+  // the audio path a format 2 map names (its numbers as file_var reads
+  // them), or null
+  function keysMapAudio(nums) {
+    if (!nums || nums[0] !== 2 || nums.length < 6) return null;
+    var n = nums[5] | 0, b = [];
+    if (n < 1 || n > 240 || nums.length < 6 + n) return null;
+    for (var i = 0; i < n; i++) { var c = nums[6 + i]; if (!(c >= 1 && c <= 255) || c !== Math.floor(c)) return null; b.push(String.fromCharCode(c)); }
+    var s;
+    try { s = decodeURIComponent(escape(b.join(""))); } catch (e) { return null; }
+    if (s.charAt(0) === "/" || /\\|(^|\/)\.\.(\/|$)|[\u0000-\u001f]/.test(s)) return null;
+    return s;
+  }
+  // where the audio of the map at mapPath is on the orOS disk: Sample Keys
+  // looks in the map's own folder for the path after its first folder
+  // ("studio/audio/x.wav" beside ".../studio/x.txt" → ".../studio/audio/x.wav")
+  function keysAudioFor(mapPath, rel) {
+    if (typeof mapPath !== "string" || typeof rel !== "string") return null;
+    var tail = rel.indexOf("/") >= 0 ? rel.slice(rel.indexOf("/") + 1) : rel;
+    return tail ? mapPath.replace(/\/[^\/]*$/, "") + "/" + tail : null;
+  }
 
   // ---------- Names ----------
   function fileName(name, ext) {
@@ -2804,6 +2833,7 @@
     clipLine: clipLine,
     MAX_FX: MAX_FX, FX_ID_RE: FX_ID_RE, normFx: normFx, BRIDGE_FX: BRIDGE_FX, bridgeSlot: bridgeSlot, POS_STEPS: POS_STEPS,
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,
+    KEYS_DIR: KEYS_DIR, keysMapPath: keysMapPath, keysAudioRel: keysAudioRel, keysMapAudio: keysMapAudio, keysAudioFor: keysAudioFor,
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
     keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, arrange: arrange, sectionSlots: sectionSlots, TR_PRE: TR_PRE, splitAtTimes: splitAtTimes, quantizeSlices: quantizeSlices, drumClip: drumClip, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,

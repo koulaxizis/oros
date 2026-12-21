@@ -24,6 +24,11 @@
 //                          the item's take FX (Time Base Source, Playrate =
 //                          the clip's rate, the edits as its state), both
 //                          ways; anything else stays a take FX.
+//                          1.13.0 (P4): a new effect with a file slider (a
+//                          Sample Keys set, an IR) is written with its
+//                          settings and reported (rt.fxfile): the file
+//                          stays in Studio until NULL JSFX resolves a set
+//                          path inside REAPER's Data folder.
 //                          1.7.0 (P1, orOS-20261208-parity-1): also new NULL
 //                          effects (the project's NULL form, else o.nullForm,
 //                          else CLAP), their PARMENV lanes, new lanes of
@@ -1135,6 +1140,8 @@
         var meta = fxMetaP(x.id), g = guid(), tx = fxUnitText(x, meta, formP, g, NS);
         if (!tx) { note("rt.newfx", label + ": " + x.id); return; }
         if (tx.lost) note("rt.learnt", label + ": " + x.id);
+        // P4: what a file slider opens (a Sample Keys set, an IR) stays in Studio for now
+        if (x.f && Object.keys(x.f).length) note("rt.fxfile", label + ": " + x.id);
         made.push({ x: x, meta: meta, g: g, tx: tx });
       });
       if (made.length && !chain) {
@@ -1637,7 +1644,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.12.0", spState: spState, spFrom: spFrom, dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.13.0", spState: spState, spFrom: spFrom, dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);
