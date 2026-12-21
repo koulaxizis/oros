@@ -17,6 +17,8 @@
     { "id": "reset" },
     { "id": "troubleshooting" },
     { "id": "faq" },
+    { "id": "tools", "gen": true },
+    { "id": "byhand", "gen": true },
     { "id": "tool-ghostscript", "group": "tools" },
     { "id": "tool-qpdf", "group": "tools" },
     { "id": "tool-imagemagick", "group": "tools" },

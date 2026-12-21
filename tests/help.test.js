@@ -38,7 +38,11 @@ const PENDING = [
 
 const apps = JSON.parse(read("apps.json")).apps.filter((a) => a.type !== "external");
 const appIds = new Set(apps.map((a) => a.id));
-const topics = JSON.parse(read("help/topics.json")).topics.map((t) => t.id);
+// Generated topics (gen: true, TOOLS-1/BYHAND-1) are built from tools.json and
+// byhand.json by help/gen.js: they have no page files but are valid link targets.
+const topicList = JSON.parse(read("help/topics.json")).topics;
+const allTopics = topicList.map((t) => t.id);
+const topics = topicList.filter((t) => !t.gen).map((t) => t.id);
 const LANGS = ["en", "el"];
 
 // Every page file in the repo: topics + <app>/help.<lang>.txt.
@@ -227,7 +231,7 @@ test("pages: every link resolves", () => {
       } else if (tg.kind === "help") {
         const [k, id, sec] = tg.route.split("/");
         const file = k === "t" ? `help/topics/${id}.${p.lang}.txt` : `${id}/help.${p.lang}.txt`;
-        if (k === "t") assert.ok(topics.includes(id), `${p.file}: unknown topic ${m[2]}`);
+        if (k === "t") assert.ok(allTopics.includes(id), `${p.file}: unknown topic ${m[2]}`);
         else assert.ok(exists(`${id}/index.html`), `${p.file}: unknown app ${m[2]}`);
         if (exists(file) && sec) {
           assert.ok(sectionIds(file).has(sec), `${p.file}: no section "${sec}" in ${file}`);
