@@ -19,6 +19,13 @@ Each format keeps its ISBN, price, pages, size (width × height in mm), spine, w
 
 The ISBN field checks the number as you type: a wrong check digit, a missing digit, or a number another title already uses. `Next free` fills in the next unused number of your blocks.
 
+### Fixed book price
+In Greece (law 4549/2018) a book's price to the public may go at most 10% under the publisher's price for 18 months, counted from its release month. Under the release date a title says `Fixed book price until 31 Dec 2026: at most 10% off`, or `Free price since …` once the 18 months are over, and each format shows its `Lowest price to the public`. The list shows `Fixed to …` on those titles, and the chips `Inside the 18 months`, `Free price` and `Month missing` filter them.
+- If you know only the year, pick `Only the year is known` under `Fixed book price`: the months are counted from January and the title says `Month missing` until you give the month.
+- Magazines (ISSN) and books given away are outside: pick `Outside: magazine (ISSN)` or `Outside: free of charge`.
+- A new edition with a new ISBN starts its own 18 months: make it a new title with its own release date.
+- orOS only shows the dates; it never changes a price. Sales to bookshops (wholesale), to the author, to public bodies and to non-profit cultural bodies are allowed below 90%.
+
 ### Barcode
 `Barcode` on a format with an ISBN shows the EAN-13 for the back cover, with "ISBN …" above the bars. `Download SVG` gives a vector at the standard size (about 37 × 29 mm), `Download PNG` a sharp picture. Leave a white margin around it when you place it.
 

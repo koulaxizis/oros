@@ -73,6 +73,10 @@
       "sec.main": "The book", "sec.ppl": "People", "sec.fmts": "Formats", "sec.texts": "Texts", "sec.cover": "Cover",
       "f.t": "Title", "f.sub": "Subtitle", "f.ser": "Series", "f.sn": "No. in series", "f.st": "Status",
       "f.rel": "Release date", "f.lang": "Language",
+      "fp.in": "Fixed book price until {d}: at most 10% off", "fp.free": "Free price since {d}", "fp.noMonth": "Month missing: counted from January.",
+      "fp.exempt": "Outside the fixed book price", "fp.floor": "Lowest price to the public until {d}: {p}", "fp.mode": "Fixed book price",
+      "fp.m.": "Counted from the release month", "fp.m.y": "Only the year is known (from January)", "fp.m.issn": "Outside: magazine (ISSN)", "fp.m.free": "Outside: free of charge",
+      "fp.all": "Any price", "fp.c.in": "Inside the 18 months", "fp.c.free": "Free price", "fp.c.nm": "Month missing", "fp.b.in": "Fixed to {d}", "fp.b.nm": "Month missing",
       "f.blurb": "Back-cover text", "f.bio": "About the author", "f.kw": "Keywords (comma separated)", "f.notes": "Notes (only for you)",
       "role.a": "Author", "role.t": "Translator", "role.i": "Illustrator", "role.e": "Editor", "role.c": "Cover design",
       "role.n": "Narrator", "role.o": "Other",
@@ -555,6 +559,10 @@
       "sec.main": "Το βιβλίο", "sec.ppl": "Πρόσωπα", "sec.fmts": "Μορφές", "sec.texts": "Κείμενα", "sec.cover": "Εξώφυλλο",
       "f.t": "Τίτλος", "f.sub": "Υπότιτλος", "f.ser": "Σειρά", "f.sn": "Αρ. στη σειρά", "f.st": "Κατάσταση",
       "f.rel": "Ημερομηνία κυκλοφορίας", "f.lang": "Γλώσσα",
+      "fp.in": "Ενιαία τιμή έως {d}: έως 10% έκπτωση", "fp.free": "Ελεύθερη τιμή από {d}", "fp.noMonth": "Λείπει ο μήνας: μετρά από τον Ιανουάριο.",
+      "fp.exempt": "Εκτός ενιαίας τιμής", "fp.floor": "Κατώτατη τιμή στο κοινό έως {d}: {p}", "fp.mode": "Ενιαία τιμή βιβλίου",
+      "fp.m.": "Από τον μήνα κυκλοφορίας", "fp.m.y": "Μόνο το έτος είναι γνωστό (από Ιανουάριο)", "fp.m.issn": "Εκτός: περιοδικό (ISSN)", "fp.m.free": "Εκτός: δωρεάν",
+      "fp.all": "Κάθε τιμή", "fp.c.in": "Μέσα στο 18μηνο", "fp.c.free": "Ελεύθερη τιμή", "fp.c.nm": "Λείπει ο μήνας", "fp.b.in": "Ενιαία έως {d}", "fp.b.nm": "Λείπει ο μήνας",
       "f.blurb": "Κείμενο οπισθόφυλλου", "f.bio": "Για τον συγγραφέα", "f.kw": "Λέξεις-κλειδιά (με κόμμα)", "f.notes": "Σημειώσεις (μόνο για σένα)",
       "role.a": "Συγγραφέας", "role.t": "Μεταφραστής", "role.i": "Εικονογράφος", "role.e": "Επιμελητής", "role.c": "Σχεδιασμός εξωφύλλου",
       "role.n": "Αφηγητής", "role.o": "Άλλο",
@@ -1091,10 +1099,17 @@
 
   // ---------- 2. Storage, prefs, sync slice ----------
   var data = C.empty();
-  var prefs = { tab: "titles", sort: "rel", st: "", kind: "" };
+  var prefs = { tab: "titles", sort: "rel", st: "", kind: "", fp: "" };
   var view = { name: "list", id: "" };    // list | title | isbn | roy | subs | posts | cost
   var TABS = ["titles", "isbn", "roy", "subs", "posts", "cost"];
 
+  // FBP: list filter by the fixed book price window
+  var FP_CHIPS = ["in", "free", "nm"];
+  function fpOf(tt) { return C.fixedPrice(tt, todayYmd()); }
+  function fpMatch(tt, k) {
+    var w = fpOf(tt);
+    return k === "nm" ? w.noMonth && w.st === "in" : w.st === k;
+  }
   function load() {
     try { data = C.normalize(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")); }
     catch (e) { data = C.empty(); }
@@ -1104,6 +1119,7 @@
       if (["rel", "t", "m"].indexOf(p.sort) >= 0) prefs.sort = p.sort;
       if (C.STATUS.indexOf(p.st) >= 0) prefs.st = p.st;
       if (p.kind === "book" || p.kind === "mus") prefs.kind = p.kind;
+      if (FP_CHIPS.indexOf(p.fp) >= 0) prefs.fp = p.fp;
       // a distributor report's columns, as chosen last time (wave M4)
       if (p.dist && typeof p.dist.h === "string" && p.dist.h.length <= 2000 && p.dist.map && typeof p.dist.map === "object") {
         var dm = {};
@@ -1290,6 +1306,20 @@
       });
       sec.appendChild(kc);
     } else if (prefs.kind) prefs.kind = "";
+    // FBP: inside the 18 months / free price / month missing, once a title has a window
+    var fpn = {};
+    FP_CHIPS.forEach(function (k) { fpn[k] = data.titles.filter(function (x) { return fpMatch(x, k); }).length; });
+    if (fpn["in"] || fpn.free) {
+      var fc = el("div", "chips fp-chips");
+      fc.setAttribute("aria-label", t("fp.mode"));
+      [""].concat(FP_CHIPS).forEach(function (k) {
+        if (k && !fpn[k] && prefs.fp !== k) return;
+        var c = button(k ? t("fp.c." + k) + " · " + fpn[k] : t("fp.all"), "chip", function () { prefs.fp = k; savePrefs(); renderList(); });
+        c.setAttribute("aria-pressed", prefs.fp === k ? "true" : "false");
+        fc.appendChild(c);
+      });
+      sec.appendChild(fc);
+    }
     var ul = el("ul", "rows");
     ul.id = "rows";
     sec.appendChild(ul);
@@ -1302,6 +1332,7 @@
     dropThumbs();
     ul.textContent = "";
     var rows = C.list(data, { q: listQ, st: prefs.st, kind: prefs.kind }, prefs.sort, LOCALE);
+    if (prefs.fp) rows = rows.filter(function (x) { return fpMatch(x, prefs.fp); });
     if (!rows.length) { ul.appendChild(el("li", "empty", t("empty.list"))); return; }
     rows.forEach(function (tt) {
       var li = el("li");
@@ -1326,6 +1357,8 @@
       var side = el("span", "tside");
       side.appendChild(el("span", "badge st-" + tt.st, t("st." + tt.st)));
       if (tt.rel) side.appendChild(el("span", "muted", fmtDate(tt.rel)));
+      var fw = fpOf(tt);
+      if (fw.st === "in") side.appendChild(el("span", "badge fp" + (fw.noMonth ? " gap" : ""), fw.noMonth ? t("fp.b.nm") : t("fp.b.in", { d: fmtDate(fw.until) })));
       var g = C.gaps(tt, data);
       if (g.length && tt.st !== "oop") side.appendChild(el("span", "badge gap", t("gaps.n", { n: g.length })));
       var cb = ctrBadge(tt);
@@ -1411,6 +1444,7 @@
     commit(C.put(data, "titles", next, Date.now()), !rebuild);
     if (rebuild) return;
     refreshGaps();
+    renderFp();
   }
   // One pending write at a time: typing in another field first writes
   // the pending one (so a quick move from field to field loses nothing);
@@ -1478,11 +1512,25 @@
     st.addEventListener("change", function () { writeTitle({ st: st.value }); });
     g1.appendChild(field(t("f.st"), st));
     var rel = input("date", tt.rel);
-    rel.addEventListener("change", function () { if (!rel.value || C.okYmd(rel.value)) { writeTitle({ rel: rel.value }); renderPlan(); } });
+    rel.addEventListener("change", function () { if (!rel.value || C.okYmd(rel.value)) { writeTitle({ rel: rel.value }); renderPlan(); renderFp(); } });
     g1.appendChild(field(t("f.rel"), rel));
+    if (!music) {
+      // FBP: how the fixed book price window is counted, or that it does not apply
+      var fpm = select([["", t("fp.m.")], ["y", t("fp.m.y")], ["issn", t("fp.m.issn")], ["free", t("fp.m.free")]], tt.fpx || (tt.relp === "y" ? "y" : ""));
+      fpm.addEventListener("change", function () {
+        var v = fpm.value;
+        writeTitle({ relp: v === "y" ? "y" : undefined, fpx: v === "issn" || v === "free" ? v : undefined });
+        renderFp();
+      });
+      g1.appendChild(field(t("fp.mode"), fpm));
+      var fpLine = el("p", "fp-line muted small wide");
+      fpLine.id = "ed-fp";
+      g1.appendChild(fpLine);
+    }
     textField("lang", t("f.lang"), 40);
     s1.appendChild(g1);
     sec.appendChild(s1);
+    renderFp();
 
     // Music release (wave M1): type, label, ℗ and ©, tracks, editions
     if (music) {
@@ -1587,6 +1635,26 @@
     // To other apps (wave P2); for a release with wave M3
     if (!music) sec.appendChild(sendBox(tt));
     refreshGaps();
+  }
+  // FBP: the title's window under its release fields, and each format's lowest price
+  function renderFp() {
+    var box = $("ed-fp"), tt = currentTitle();
+    if (!box || !tt) return;
+    var w = fpOf(tt), parts = [];
+    if (w.st === "in") parts.push(t("fp.in", { d: fmtDate(w.until) }));
+    else if (w.st === "free") parts.push(t("fp.free", { d: fmtDate(w.free) }));
+    else if (w.st === "exempt") parts.push(t("fp.exempt"));
+    if (w.st === "in" && w.noMonth) parts.push(t("fp.noMonth"));
+    box.textContent = parts.join(" ");
+    box.hidden = !parts.length;
+    box.className = "fp-line small wide" + (w.st === "in" ? " fp-in" : " muted");
+    [].forEach.call(document.querySelectorAll(".fp-floor[data-fmt]"), function (p) { fpFloorInto(p, tt, p.dataset.fmt); });
+  }
+  function fpFloorInto(p, tt, fid) {
+    var w = fpOf(tt), f = tt.fmts.filter(function (x) { return x.id === fid; })[0];
+    var on = w.st === "in" && f && f.price > 0;
+    p.hidden = !on;
+    p.textContent = on ? t("fp.floor", { d: fmtDate(w.until), p: money(C.fpFloor(f.price)) }) : "";
   }
   function refreshGaps() {
     var gp = $("ed-gaps"), tt = currentTitle();
@@ -1725,6 +1793,12 @@
       grid.appendChild(field(label, i));
     }
     numField("price", t("fmt.price", { cur: data.set.cur }), "0.01", 1e6);
+    if (!C.isMusic(tt)) {
+      var flo = el("p", "fp-floor muted small");
+      flo.dataset.fmt = f.id;
+      grid.appendChild(flo);
+      fpFloorInto(flo, tt, f.id);
+    }
     if (f.k === "pb" || f.k === "hb" || f.k === "ot") {
       numField("pages", t("fmt.pages"), "1", 100000);
       numField("w", t("fmt.w"), "0.1", 2000);

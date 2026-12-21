@@ -9335,7 +9335,7 @@
       var r = id === "budget" ? G.budgetLines(readStore("oros-budget-data"), args, null, ymdNow(), { M: (shM && shM.OrosBudgetMatch) || null, inv: null })
             : id === "invoices" ? (X ? G.invoiceList(X, readStore("oros-invoices-data"), args, ymdNow()) : null)
             : id === "stock" ? (X ? G.stockItems(X, readStore("oros-stock-data"), args) : null)
-            : G.publishTitles(readStore("oros-publish-data"), args, X ? { K: X, kanban: readStore("oros-kanban-data") } : null);
+            : G.publishTitles(readStore("oros-publish-data"), args, X ? { K: X, kanban: readStore("oros-kanban-data") } : null, ymdNow());
       if (!r) return { content: "Error: " + app.name + " could not be loaded; try again in a moment.", err: 1 };
       if (!r.ok) return { content: "Error: " + r.err, err: 1 };
       var dd = r.data, rows = dd.lines || dd.documents || dd.items || dd.titles || [];
