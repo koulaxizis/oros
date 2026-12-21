@@ -283,9 +283,9 @@
       }
       ln.runs.forEach(function (r) {
         if (!r.t) return;
-        var g = [], x = r.x, prev = "";
-        for (var i = 0; i < r.t.length; i++) {
-          var ch = r.t[i];
+        var g = [], x = r.x, prev = "", cs = T.clusters(r.t);
+        for (var i = 0; i < cs.length; i++) {
+          var ch = cs[i];
           if (r.kern && prev) x += T.kernPair(r.key, prev, ch, r.size);
           var w = T.measure(r.key, ch, r.size, r.track || 0), d = x + w / 2 + shift;
           x += w; prev = ch;
@@ -839,9 +839,10 @@
         }
         if (r.track || r.kern) {
           // letter by letter: tracking and pair kerning (LY-KERN) as layout measured them
-          var x = r.x, prev = "";
-          for (var i = 0; i < r.t.length; i++) {
-            var ch = r.t[i];
+          // (one piece per drawn character: an emoji stays whole, EMOJI-W)
+          var x = r.x, prev = "", cs = T.clusters(r.t);
+          for (var i = 0; i < cs.length; i++) {
+            var ch = cs[i];
             if (r.kern && prev) x += T.kernPair(r.key, prev, ch, r.size);
             ctx.fillText(ch, x, r.y);
             x += T.measure(r.key, ch, r.size, r.track);

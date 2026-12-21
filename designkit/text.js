@@ -497,15 +497,66 @@
   // Width of a string in points. track = 1/1000 em added after
   // every character (InDesign's tracking unit).
   // kern: add the font's pair kerning (LY-KERN) between neighbours.
+  // EMOJI-W: joiners, variation selectors, skin tones, tags and the
+  // keycap mark take no room; an emoji (pictograph or flag letter)
+  // that neither the face nor its fallback draws is drawn by the
+  // host's colour emoji font, so it is measured as the host draws it
+  // (canvas, once per character) or 1.25 em without one, never as the
+  // face's missing-glyph box (an emoji at the start of a line was
+  // measured a third of its width and overlapped the next letters).
+  // A pictograph joined to the one before (ZWJ) and the second flag
+  // letter of a pair add nothing: the host draws one picture.
+  var PICTO = (function () { try { return new RegExp("\\p{Extended_Pictographic}", "u"); } catch (e) { return null; } })();
+  function zeroWidth(cp) {
+    return cp === 0x200D || (cp >= 0xFE00 && cp <= 0xFE0F) || (cp >= 0x1F3FB && cp <= 0x1F3FF) ||
+      (cp >= 0xE0020 && cp <= 0xE007F) || cp === 0x20E3;
+  }
+  function isFlagLetter(cp) { return cp >= 0x1F1E6 && cp <= 0x1F1FF; }
+  function isPicto(cp) {
+    if (cp < 0xA9) return false;
+    if (isFlagLetter(cp)) return true;
+    return PICTO ? PICTO.test(String.fromCodePoint(cp)) : (cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF);
+  }
+  var emojiEm = {}, emojiCtx = null;
+  function hostEm(cp) {
+    if (emojiEm[cp] !== undefined) return emojiEm[cp];
+    var em = 1.25;
+    try {
+      if (emojiCtx === null) {
+        emojiCtx = false;
+        var cv = typeof OffscreenCanvas === "function" ? new OffscreenCanvas(8, 8) :
+          (typeof document !== "undefined" && document.createElement ? document.createElement("canvas") : null);
+        if (cv) emojiCtx = cv.getContext("2d") || false;
+      }
+      if (emojiCtx) {
+        emojiCtx.font = "100px sans-serif";
+        var hw = emojiCtx.measureText(String.fromCodePoint(cp)).width / 100;
+        if (hw > 0.3 && hw < 3) em = hw;
+      }
+    } catch (e) {}
+    emojiEm[cp] = em;
+    return em;
+  }
   function measure(key, str, size, track, kern) {
     var m = metrics(key);
     if (!m) return str.length * size * 0.5;
     var fb = m.fb ? metrics(m.fb) : null;
-    var w = 0, n = 0, prev = -1;
+    var w = 0, n = 0, prev = -1, zwj = false, flags = 0;
     for (var i = 0; i < str.length; i++) {
       var cp = str.codePointAt(i);
       if (cp > 0xFFFF) i++;
-      var gid = m.map[cp];
+      if (zeroWidth(cp)) { zwj = cp === 0x200D; continue; }
+      var gid = m.map[cp], joined = zwj;
+      zwj = false;
+      if (gid === undefined && !(fb && fb !== m && fb.map[cp] !== undefined) && isPicto(cp)) {
+        if (isFlagLetter(cp)) { flags++; if (flags % 2 === 0) continue; } else flags = 0;
+        if (joined) continue;
+        w += hostEm(cp);
+        prev = -1;
+        n++;
+        continue;
+      }
+      flags = 0;
       if (gid === undefined && fb && fb !== m && fb.map[cp] !== undefined) w += (fb.adv[fb.map[cp]] || 0) / fb.upm;
       else w += (m.adv[gid || 0] || 0) / m.upm;
       if (kern && prev >= 0) w += kernEm(m, prev, cp);
@@ -513,6 +564,24 @@
       n++;
     }
     return w * size + (track ? n * track * size / 1000 : 0);
+  }
+  // The characters of a string as the host draws them (EMOJI-W): an
+  // emoji with its joiners, selectors, skin tone or flag partner is one
+  // piece, so letter-by-letter drawing never splits a picture (nor a
+  // surrogate pair) and measures each piece as measure() does.
+  var GSEG = (function () { try { return typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null; } catch (e) { return null; } })();
+  function clusters(str) {
+    str = String(str || "");
+    if (GSEG) return Array.from(GSEG.segment(str), function (g) { return g.segment; });
+    var cs = Array.from(str), res = [], flag = false;
+    cs.forEach(function (c) {
+      var cp = c.codePointAt(0), last = res.length - 1;
+      var glue = last >= 0 && (zeroWidth(cp) || (cp >= 0x300 && cp <= 0x36F) || res[last].slice(-1) === "\u200D" ||
+        (isFlagLetter(cp) && flag));
+      flag = isFlagLetter(cp) ? !flag || !glue : false;
+      if (glue) res[last] += c; else res.push(c);
+    });
+    return res;
   }
   // Characters of a string that neither the face nor its fallback
   // draws (LY-W6 glyph check); spaces and controls do not count. An
@@ -2045,7 +2114,7 @@
 
   var api = {
     FAMILIES: FAMILIES, FAMILY_IDS: FAMILY_IDS, DEFAULT_PS: DEFAULT_PS, PS_KEYS: PS_KEYS, CS_KEYS: CS_KEYS,
-    fontKey: fontKey, fontFile: fontFile, cssFamily: cssFamily, cssStack: cssStack, fallbackKey: fallbackKey, allKeys: allKeys, FAM_RE: FAM_RE, kernPair: kernPair,
+    fontKey: fontKey, fontFile: fontFile, cssFamily: cssFamily, cssStack: cssStack, fallbackKey: fallbackKey, allKeys: allKeys, FAM_RE: FAM_RE, kernPair: kernPair, clusters: clusters,
     registerFamily: registerFamily, setFetcher: setFetcher, generation: generation, unicodeRange: unicodeRange,
     parseTTF: parseTTF, register: register, load: load, isLoaded: isLoaded, setBaseUrl: setBaseUrl,
     fontBase64: fontBase64, faceParts: faceParts, metrics: metrics, measure: measure, ascent: ascent, descent: descent,

@@ -501,7 +501,9 @@
       var w = posN(o.before) ? "before" : "after";
       o.at = w;
       if (!given2(o.page)) o.page = +o[w];
-      delete o.before; delete o.after;
+      var w2 = w === "before" ? "after" : "before";
+      delete o[w];
+      if (posN(o[w2]) || o[w2] === null || o[w2] === undefined) delete o[w2];   // an out-of-range other one stays, so it is refused (GATE-PL11)
     }
     return o;
   }
