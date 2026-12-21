@@ -80,7 +80,7 @@ test("Shop's stats: the month, best titles, owed to creators", () => {
 
 test("the shell asks only switched-on apps and nothing under Sensitive work", () => {
   const h = read("today/host.js");
-  assert.match(h, /var STATS_APPS = \["budget", "invoices", "shop"\];/);
+  assert.match(h, /var STATS_APPS = \["budget", "invoices", "shop", "habits"\];/);
   assert.match(h, /if \(strictOn\(\)\) return Promise\.resolve\(\{ strict: true \}\);\n    return Promise\.all\(apps\.map\(function \(a\) \{ return loadApp\(a, version\); \}\)\)\.then\(function \(\) \{\n      var ctx = \{ today: today, now: now,/);
   assert.match(h, /stats: stats,/);
 });

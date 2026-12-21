@@ -95,6 +95,7 @@
         var mo = isObj(s.month) ? s.month : null;
         var o = { a: a, cur: typeof e.cur === "string" ? e.cur : "", at: Number(e.m) };
         if (mo) o.month = { o: Number(mo.o) || 0, g: Number(mo.g) || 0, pe: Number(mo.pe) || 0 };
+        if (isObj(s.year)) o.year = { o: Number(s.year.o) || 0 };      // Πίνακας proposal 7: a yearly orders goal
         if (isObj(x.titles) && Array.isArray(x.titles.rows)) {
           o.titles = x.titles.rows.slice(0, 8).map(function (r) { return { n: String(r.n || ""), q: Number(r.q) || 0, s: Number(r.s) || 0 }; });
         }

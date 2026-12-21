@@ -929,3 +929,13 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .plan-chart .bar-in.over { opacity: 0.3; }
 .chart-leg .leg.plan i { background: transparent; border-top: 2px dashed var(--text, currentColor); height: 0; align-self: center; }
 .cats-w .dd-go, .clients-w .dd-go { margin: 0 12px 10px; }
+/* Πίνακας proposal 7 (BR-TODAY-64): Goals */
+.goals-w .gl-list { list-style: none; margin: 4px 12px 8px; padding: 0; display: grid; gap: 10px; }
+.goals-w .gl-top { display: flex; align-items: center; gap: 6px; }
+.goals-w .gl-n { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.goals-w .gl-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; margin: 4px 0 2px; }
+.goals-w .gl-fill { display: block; height: 100%; background: var(--accent); }
+.goals-w .gl-bar.behind .gl-fill { background: var(--warn, #d08a2c); }
+.goals-w .gl-bar.done .gl-fill { background: var(--ok, #3fa66b); }
+.goals-w .gl-v { margin: 0; padding: 0; }
+.goals-w .gl-form .qe-f[hidden] { display: none; }

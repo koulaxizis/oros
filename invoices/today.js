@@ -159,16 +159,19 @@
       var from = ctx.addDays(ctx.today, -365), wd = new Date(ctx.today + "T12:00:00").getDay();
       var mon = ctx.addDays(ctx.today, -((wd + 6) % 7)), wk = [];
       for (var w = 7; w >= 0; w--) wk.push({ w: ctx.addDays(mon, -7 * w), a: 0 });
+      var mo = 0, yr = 0, m1 = ctx.today.slice(0, 8) + "01", y1 = ctx.today.slice(0, 5) + "01-01";
       var byCli = {}, full = ["counts", "sign", "totals", "partyName"].every(function (f) { return typeof C[f] === "function"; });
       if (full) C.live(data.docs || []).forEach(function (d) {
         if (!d || !C.counts(d) || d.cur !== cur || typeof d.date !== "string" || d.date > ctx.today || d.date < from) return;
         var a = C.sign(d) * C.totals(d).total;
         if (!ctx.strict) { var nm = C.partyName(data, d); if (nm) byCli[nm] = (byCli[nm] || 0) + a; }
         for (var j = wk.length - 1; j >= 0; j--) if (d.date >= wk[j].w) { wk[j].a += a; break; }
+        if (d.date >= y1) yr += a;
+        if (d.date >= m1) mo += a;
       });
       var cli = Object.keys(byCli).filter(function (k) { return byCli[k] > 0; }).sort(function (a, b) { return byCli[b] - byCli[a] || (a < b ? -1 : 1); })
         .slice(0, 6).map(function (k) { return { who: k, a: byCli[k] }; });
-      return { cur: cur, owed: owed, n: n, age: age, top: top, iowe: iowe, bills: bills, other: Object.keys(per).length > 1, list: list.slice(0, 40), cli: cli, wk: wk };
+      return { cur: cur, owed: owed, n: n, age: age, top: top, iowe: iowe, bills: bills, other: Object.keys(per).length > 1, list: list.slice(0, 40), cli: cli, wk: wk, mo: mo, yr: yr };
     }
   };
 

@@ -206,6 +206,14 @@
       "f.eRead": "could not be read",
       "f.change": "Change folder",
       // Πίνακας W7: the command bar
+      "w.goals": "Goals", "d.goals": "Your goals for income, sales, orders and habits, with how far you are and whether you are on pace",
+      "gl.k.in": "Income", "gl.k.sales": "Sales", "gl.k.orders": "Orders", "gl.k.habit": "A habit", "gl.habit": "Habit",
+      "gl.p.w": "this week", "gl.p.m": "this month", "gl.p.y": "this year", "gl.name": "{k} {p}",
+      "gl.of": "{v} of {t} ({p}%)", "gl.pace.done": "reached", "gl.pace.ok": "on pace", "gl.pace.behind": "behind pace",
+      "gl.nodata": "Target {t}: nothing to measure yet", "gl.empty": "No goals yet: Edit adds one (income, sales, orders or a habit).",
+      "gl.kind": "Goal", "gl.per": "Period", "gl.target": "Target (amount or number)", "gl.add": "Add goal", "gl.need": "Pick a goal and a target above zero.",
+      "gl.full": "Up to {n} goals: remove one first.", "gl.del": "Remove the goal {n}",
+      "gl.hint": "Income from Budget, sales from Billing's issued documents, orders from Shop, habits from Habits (days done, or the sum of a number habit). Goals follow you to all your devices.",
       "w.focus": "Focus", "d.focus": "Start or stop the Timesheet timer on one of today's tasks, or a pomodoro in Time, and see today's tracked time",
       "fc.none": "Turn Timesheet on in the summary to use this card.", "fc.noname": "Timer without a description", "fc.since": "Running since {t}",
       "fc.stop": "Stop", "fc.pomo": "Pomodoro", "fc.start": "Start timer", "fc.task": "Task to work on", "fc.pick": "Pick one of today's tasks",
@@ -434,6 +442,14 @@
       "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
       "f.eRead": "δεν μπόρεσε να διαβαστεί",
       "f.change": "Αλλαγή φακέλου",
+      "w.goals": "Στόχοι", "d.goals": "Οι στόχοι σου για έσοδα, πωλήσεις, παραγγελίες και συνήθειες, με το πόσο έχεις φτάσει και αν είσαι στον ρυθμό",
+      "gl.k.in": "Έσοδα", "gl.k.sales": "Πωλήσεις", "gl.k.orders": "Παραγγελίες", "gl.k.habit": "Μια συνήθεια", "gl.habit": "Συνήθεια",
+      "gl.p.w": "αυτή την εβδομάδα", "gl.p.m": "αυτόν τον μήνα", "gl.p.y": "φέτος", "gl.name": "{k} {p}",
+      "gl.of": "{v} από {t} ({p}%)", "gl.pace.done": "επιτεύχθηκε", "gl.pace.ok": "στον ρυθμό", "gl.pace.behind": "πίσω από τον ρυθμό",
+      "gl.nodata": "Στόχος {t}: τίποτα να μετρηθεί ακόμη", "gl.empty": "Δεν έχεις στόχους ακόμη: το Επεξεργασία προσθέτει (έσοδα, πωλήσεις, παραγγελίες ή συνήθεια).",
+      "gl.kind": "Στόχος", "gl.per": "Περίοδος", "gl.target": "Στόχος (ποσό ή αριθμός)", "gl.add": "Προσθήκη στόχου", "gl.need": "Διάλεξε στόχο και ποσό πάνω από το μηδέν.",
+      "gl.full": "Έως {n} στόχοι: αφαίρεσε πρώτα έναν.", "gl.del": "Αφαίρεση του στόχου {n}",
+      "gl.hint": "Τα έσοδα από τα Έσοδα & Έξοδα, οι πωλήσεις από τα εκδομένα παραστατικά της Τιμολόγησης, οι παραγγελίες από το Κατάστημα, οι συνήθειες από τις Συνήθειες (μέρες που έγιναν ή το άθροισμα μιας αριθμητικής). Οι στόχοι σε ακολουθούν σε όλες τις συσκευές σου.",
       "w.focus": "Συγκέντρωση", "d.focus": "Ξεκίνα ή σταμάτα το χρονόμετρο των Ωρών εργασίας σε μια από τις σημερινές εργασίες, ή ένα pomodoro στην Ώρα, και δες τον χρόνο της ημέρας",
       "fc.none": "Άνοιξε τις Ώρες εργασίας στη σύνοψη για να δουλέψει αυτή η κάρτα.", "fc.noname": "Χρονόμετρο χωρίς περιγραφή", "fc.since": "Μετράει από τις {t}",
       "fc.stop": "Στάση", "fc.pomo": "Pomodoro", "fc.start": "Έναρξη χρονομέτρου", "fc.task": "Εργασία για να δουλέψεις", "fc.pick": "Διάλεξε μια σημερινή εργασία",
@@ -723,6 +739,17 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 7: Goals joins a saved layout once, after Focus.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-goals")) return;
+      localStorage.setItem("oros-today-goals", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["goals"], ["focus", "btns", "quick", "kpi", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1373,6 +1400,7 @@
     if (id === "quick") return quickWidget(it);
     if (id === "btns") return btnsWidget(it);
     if (id === "focus") return focusWidget(it, res);
+    if (id === "goals") return goalsWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -3049,6 +3077,173 @@
     }
     return box;
   }
+  // Πίνακας proposal 7 (BR-TODAY-64): «Στόχοι», the person's goals with
+  // their progress and pace (synced in the "today" slice, field goals).
+  // The numbers come from the stats the Dashboard already reads: Budget
+  // income, Billing revenue, shop orders and Habits. Nothing is written
+  // anywhere but the goals themselves.
+  var goalEdit = false;
+  var GOAL_KINDS = ["in", "sales", "orders", "habit"];
+  var GOAL_PERS = { in: ["m", "y"], sales: ["w", "m", "y"], orders: ["m", "y"], habit: ["w", "m", "y"] };
+  function goalList() {
+    var p = btnHost(), H = host();
+    try { return p && H && typeof p.OrosTodayAgg.goalsOf === "function" ? p.OrosTodayAgg.goalsOf(H.settings()) : []; } catch (e) { return []; }
+  }
+  function goalSave(list) {
+    var H = host();
+    if (H && typeof H.setSetting === "function") H.setSetting("goals", list);
+    render();
+  }
+  // → { v (value now), cur (money) | "", u (unit), n (habit name) } or null
+  function goalNow(g, r, today) {
+    if (!r) return null;
+    var b = r.budget, iv = r.invoices, sh = r.shop, hb = r.habits;
+    if (g.k === "in") {
+      if (!b || !Array.isArray(b.months) || !b.months.length) return null;
+      var ms = b.months, v = 0;
+      if (g.p === "m") v = ms[ms.length - 1].i;
+      else ms.forEach(function (m) { if (m.mk.slice(0, 4) === today.slice(0, 4)) v += m.i; });
+      return { v: v, cur: b.cur, u: "" };
+    }
+    if (g.k === "sales") {
+      if (!iv || typeof iv.mo !== "number") return null;
+      return { v: g.p === "w" ? (iv.wk && iv.wk.length ? iv.wk[iv.wk.length - 1].a : 0) : g.p === "m" ? iv.mo : iv.yr, cur: iv.cur, u: "" };
+    }
+    if (g.k === "orders") {
+      if (!sh || !Array.isArray(sh.shops)) return null;
+      var o = 0, any = false;
+      sh.shops.forEach(function (x) { var q = g.p === "y" ? x.year : x.month; if (q) { any = true; o += q.o; } });
+      return any ? { v: o, cur: "", u: "" } : null;
+    }
+    if (g.k === "habit") {
+      var h = hb && Array.isArray(hb.list) ? hb.list.filter(function (x) { return x.id === g.h; })[0] : null;
+      if (!h) return null;
+      return { v: h[g.p] || 0, cur: "", u: h.num ? h.u : "", n: h.n, num: h.num };
+    }
+    return null;
+  }
+  // How far into the period today is (0..1), for the pace.
+  function goalFrac(p, today) {
+    var d = new Date(today + "T12:00:00");
+    if (p === "w") return ((d.getDay() + 6) % 7 + 1) / 7;
+    if (p === "m") return d.getDate() / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    var y0 = new Date(d.getFullYear(), 0, 1), y1 = new Date(d.getFullYear() + 1, 0, 1);
+    return Math.min(1, (d - y0) / (y1 - y0) + 1 / 365);
+  }
+  function goalPace(v, tgt, frac) {
+    if (v >= tgt) return "done";
+    return v >= tgt * frac * 0.9 ? "ok" : "behind";
+  }
+  function goalFmt(x, n) {
+    if (x.cur) return cashMoney(n, x.cur);
+    return String(Math.round(n * 100) / 100) + (x.u ? " " + x.u : "");
+  }
+  function goalName(g, x) {
+    var k = g.k === "habit" ? (x && x.n ? x.n : t("gl.habit")) : t("gl.k." + g.k);
+    return t("gl.name", { k: k, p: t("gl.p." + g.p) });
+  }
+  function goalsWidget(it, res) {
+    var p = btnHost();
+    if (!p && !editing) return null;
+    var list = goalList(), r = statsOf(res), max = (p && p.OrosTodayAgg.GOAL_MAX) || 8;
+    var box = chartShell(it, "goals-w", t("w.goals"), "");
+    var head = box.querySelector(".cash-head");
+    var mg = el("button", "txt-btn bt-manage", t(goalEdit ? "bt.done" : "bt.manage"));
+    mg.type = "button";
+    mg.setAttribute("aria-pressed", goalEdit ? "true" : "false");
+    mg.addEventListener("click", function () { if (!editing) { goalEdit = !goalEdit; render(); } });
+    if (head) head.appendChild(mg);
+    var ul = el("ul", "gl-list");
+    list.forEach(function (g, i) {
+      var x = r && !r.strict ? goalNow(g, r, res.today) : null;
+      var li = el("li", "gl-one");
+      var top = el("div", "gl-top");
+      top.appendChild(el("span", "gl-n", goalName(g, x)));
+      if (goalEdit) {
+        var del = el("button", "icon-btn bt-del", "\u00d7");
+        del.type = "button";
+        del.setAttribute("aria-label", t("gl.del", { n: goalName(g, x) }));
+        del.addEventListener("click", function () { var n = list.slice(); n.splice(i, 1); goalSave(n); });
+        top.appendChild(del);
+      }
+      li.appendChild(top);
+      var tgt = x ? x : { cur: g.k === "in" || g.k === "sales" ? (r && r.budget && r.budget.cur) || "EUR" : "", u: "" };
+      if (!x) {
+        li.appendChild(el("div", "more", r === undefined ? t("cs.wait") : r && r.strict ? t("k.strict") : t("gl.nodata", { t: goalFmt(tgt, g.t) })));
+      } else {
+        var pc = Math.min(100, Math.round(x.v / g.t * 100)), pace = goalPace(x.v, g.t, goalFrac(g.p, res.today));
+        var bar = el("div", "gl-bar " + pace);
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", "100");
+        bar.setAttribute("aria-valuenow", String(pc));
+        var line = t("gl.of", { v: goalFmt(x, x.v), t: goalFmt(x, g.t), p: pc });
+        bar.setAttribute("aria-label", goalName(g, x) + ": " + line + ", " + t("gl.pace." + pace));
+        var fill = el("span", "gl-fill");
+        fill.style.width = pc + "%";
+        bar.appendChild(fill);
+        li.appendChild(bar);
+        li.appendChild(el("div", "more gl-v", line + " · " + t("gl.pace." + pace)));
+      }
+      ul.appendChild(li);
+    });
+    if (list.length) box.appendChild(ul);
+    if (!list.length && !goalEdit) box.appendChild(el("div", "more", t("gl.empty")));
+    if (goalEdit) {
+      var form = el("form", "qe-form gl-form");
+      form.noValidate = true;
+      function sel(name, label, opts) {
+        var uid = "gl" + Math.random().toString(36).slice(2, 8);
+        var wrap = el("div", "qe-f qe-" + name);
+        var lab = el("label", "", label);
+        lab.htmlFor = uid;
+        var sl = el("select", "e-in");
+        sl.id = uid;
+        opts.forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; sl.appendChild(op); });
+        wrap.appendChild(lab);
+        wrap.appendChild(sl);
+        form.appendChild(wrap);
+        return sl;
+      }
+      var habits = r && r.habits && Array.isArray(r.habits.list) ? r.habits.list : [];
+      var kinds = GOAL_KINDS.filter(function (k) { return k !== "habit" || habits.length; });
+      var kSel = sel("k", t("gl.kind"), kinds.map(function (k) { return [k, t("gl.k." + k)]; }));
+      var pSel = sel("p", t("gl.per"), ["w", "m", "y"].map(function (v) { return [v, t("gl.p." + v)]; }));
+      var hSel = habits.length ? sel("h", t("gl.habit"), habits.map(function (h) { return [h.id, h.n]; })) : null;
+      var tIn = qeField(form, "number", t("gl.target"), "t", { min: "1", step: "any", inputmode: "decimal" });
+      function sync() {
+        var ok = GOAL_PERS[kSel.value];
+        Array.prototype.forEach.call(pSel.options, function (o) { o.disabled = ok.indexOf(o.value) < 0; });
+        if (ok.indexOf(pSel.value) < 0) pSel.value = ok[ok.length > 2 ? 1 : 0];
+        if (hSel) hSel.parentNode.hidden = kSel.value !== "habit";
+      }
+      kSel.addEventListener("change", sync);
+      pSel.value = "m";
+      sync();
+      var add = el("button", "det-act", t("gl.add"));
+      add.type = "submit";
+      form.appendChild(add);
+      var msg = el("div", "more qe-msg");
+      msg.setAttribute("aria-live", "polite");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var k = kSel.value, pv = pSel.value, num = parseFloat(String(tIn.value).replace(",", "."));
+        var money = k === "in" || k === "sales";
+        var tv = Math.round(money ? num * 100 : num);
+        if (!(tv >= 1) || tv > 1e11 || GOAL_PERS[k].indexOf(pv) < 0) { msg.textContent = t("gl.need"); return; }
+        var n = goalList();
+        if (n.length >= max) { msg.textContent = t("gl.full", { n: max }); return; }
+        var g = { k: k, p: pv, t: tv };
+        if (k === "habit") { if (!hSel || !hSel.value) { msg.textContent = t("gl.need"); return; } g.h = hSel.value; }
+        n.push(g);
+        goalSave(n);
+      });
+      box.appendChild(form);
+      box.appendChild(el("div", "more bt-hint", t("gl.hint")));
+      box.appendChild(msg);
+    }
+    return box;
+  }
   // Πίνακας proposal 3 (BR-TODAY-62): «Συγκέντρωση», the Timesheet timer
   // and Time's pomodoro from the Dashboard, tied to one of today's
   // tasks. The Dashboard never writes: Start, Stop and Pomodoro open
@@ -3233,7 +3428,7 @@
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
     var on = L.ids(layout);
-    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week"].some(function (id) { return on.indexOf(id) >= 0; })) return;
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals"].some(function (id) { return on.indexOf(id) >= 0; })) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);

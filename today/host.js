@@ -311,7 +311,7 @@
       try { return p.focus(ctx); } catch (x) { return null; }
     });
   }
-  var STATS_APPS = ["budget", "invoices", "shop"];
+  var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
     var e = env(), version = "";
     try { version = e ? e.version : ""; } catch (x) {}
@@ -323,7 +323,7 @@
       var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
                   addDays: A.addDays, diff: A.diff, strict: false };
       var out = {}, any = false;
-      ["budget", "invoices", "shop"].forEach(function (id) {
+      ["budget", "invoices", "shop", "habits"].forEach(function (id) {
         if (!apps.some(function (a) { return a.id === id; })) return;
         var p = provider(id), r = null;
         if (p && typeof p.stats === "function") { try { r = p.stats(ctx); } catch (x) { r = null; } }
