@@ -293,6 +293,17 @@
     opts = opts || {};
     var swName = {};
     (doc.swatches || []).forEach(function (w) { swName[w.id] = nameOf(w.name) || w.id; });
+    // GL-L5-GAPS 8: a built-in style's names in the other languages
+    // (Emphasis is also its Greek name): any of them finds it in a command;
+    // GL-L5-GAPS 6: a style that names sections
+    function alsoNames(sv, e) {
+      var n = sv.name;
+      if (sv.ext && sv.ext.sec) e.section = true;
+      if (!n || typeof n !== "object") return;
+      var more = [];
+      Object.keys(n).forEach(function (k) { var v = typeof n[k] === "string" ? n[k].trim() : ""; if (v && v !== e.name && more.indexOf(v) < 0) more.push(v); });
+      if (more.length) e.also = more;
+    }
     // a style's colour by swatch name, small caps and position
     function styleLook(sv, e) {
       if (sv.color) e.color = swName[sv.color] || sv.color;
@@ -448,6 +459,7 @@
     (doc.stories || []).forEach(function (st) { (st.paras || []).forEach(function (p) { var k = p.ps || "ps-base"; used[k] = (used[k] || 0) + 1; }); });
     o.paragraph_styles = (doc.pstyles || []).map(function (p) {
       var e = { name: psName[p.id], paragraphs: used[p.id] || 0 };
+      alsoNames(p, e);
       if (p.base) e.based_on = psName[p.base] || p.base;
       ["font", "size", "lead", "align", "b", "i", "caps", "track", "sb", "sa", "fi", "li", "ri"].forEach(function (k) { if (p[k] !== undefined && p[k] !== "" && p[k] !== 0) e[k] = p[k]; });
       if (p.ext && p.ext.fam) e.family = p.ext.fam;
@@ -462,6 +474,7 @@
     });
     o.character_styles = (doc.cstyles || []).map(function (c) {
       var e = { name: csName[c.id] };
+      alsoNames(c, e);
       if (c.base && csName[c.base]) e.based_on = csName[c.base];
       ["font", "b", "i", "u", "size", "caps", "track"].forEach(function (k) { if (c[k] !== undefined && c[k] !== "" && c[k] !== 0) e[k] = c[k]; });
       if (c.ext && c.ext.fam) e.family = c.ext.fam;
@@ -627,6 +640,9 @@
       }
       // LY-HLVL: the heading level (outprof.js setLevel reads ext.lvl)
       if (typeof st.level === "number" && st.level >= 0 && st.level <= 3 && x.lvl !== Math.floor(st.level)) { x.lvl = Math.floor(st.level); n = 1; }
+      // GL-L5-GAPS 6: its paragraphs name their section (render.js runningHeads)
+      if (st.section === "on" && x.sec !== 1) { x.sec = 1; n = 1; }
+      if (st.section === "off" && x.sec !== undefined) { delete x.sec; n = 1; }
       if (st.next) {
         if (/^none$/i.test(st.next)) { if (x.next) { delete x.next; n = 1; } }
         else {
@@ -1563,7 +1579,18 @@
   // (a page list) keeps them off chosen pages (a hidden copy that
   // detaches them there, ext.mfh), show puts them back; remove takes
   // them off the master. → number of things changed, -1 no master.
-  var MF_NAME = { el: { pn: "Αριθμός σελίδας", rh: "Τρέχων τίτλος", L: " (αριστερή)", R: " (δεξιά)" }, en: { pn: "Page number", rh: "Running head", L: " (left)", R: " (right)" } };
+  var MF_NAME = { el: { pn: "Αριθμός σελίδας", rh: "Τρέχων τίτλος", L: " (αριστερή)", R: " (δεξιά)", sec: "Ενότητα" }, en: { pn: "Page number", rh: "Running head", L: " (left)", R: " (right)", sec: "Section" } };
+  // GL-L5-GAPS 6: {section} in a running head is the page's section title
+  // (a run with ext.fld "sec": designkit text.js; its own text shows where
+  // there is none)
+  function headRuns(text, fb) {
+    var out = [], parts = text.split("{section}");
+    parts.forEach(function (t, i) {
+      if (i) out.push({ t: fb, ext: { fld: "sec" } });
+      if (t) out.push({ t: t });
+    });
+    return out.length ? out : [{ t: text }];
+  }
   function masterField(doc, st, now, idf, pagesOf) {
     var ms = styleNamed(doc.masters, st.master);
     if (!ms) return -1;
@@ -1598,7 +1625,7 @@
       var ps = styleNamed(doc.pstyles, sname);
       var mg = M.margins(doc, sd || "R");
       var geo = { x: r3(mg.l), w: r3(Math.max(10, s.w - mg.l - mg.r)), h: h, y: r3(top ? dist : s.h - dist - h) };
-      var paras = [{ ps: ps ? ps.id : "ps-base", runs: kind === "pn" ? [{ f: "pn" }] : [{ t: text.slice(0, 200) }] }];
+      var paras = [{ ps: ps ? ps.id : "ps-base", runs: kind === "pn" ? [{ f: "pn" }] : headRuns(text.slice(0, 200), N.sec) }];
       var it = mine.filter(function (x) { return (x.side || "") === sd; })[0];
       if (!it) {
         var sid = nid("st"), id = nid("it");

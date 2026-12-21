@@ -261,6 +261,10 @@
   // LY-HLVL (inbox chat-20261212-5): the heading level of a paragraph
   // style (contents, EPUB headings, PDF bookmarks); 0 = not a heading
   CATALOG.defstyle.args.level = { t: "int", lo: 0, hi: 3, def: -1 };
+  // GL-L5-GAPS 6: a paragraph style whose paragraphs name their section;
+  // a running head's {section} shows the page's one (designkit render.js
+  // runningHeads, text.js ext.fld "sec")
+  CATALOG.defstyle.args.section = OO;
   // E6 (Chris 2026-11-29): the document's language, Publishing title and
   // bleed per side; overprint by colour; the editions (Export › Editions)
   CATALOG.setup = { kind: "doc", args: { language: { t: "str", max: 20 }, publishing_title: { t: "str", max: 200 },
@@ -297,9 +301,14 @@
   CATALOG.notes = { kind: "doc", args: { kind: { t: "enum", v: ["", "foot", "end"], def: "" }, style: { t: "str", max: 60 }, numbering: { t: "enum", v: ["", "doc", "story"], def: "" } } };
   // GL-L5-GAPS 20: the contents from paragraph styles, page numbers from the layout
   CATALOG.contents = { kind: "doc", args: { title_styles: { t: "str", max: 600, req: 1 }, entry_styles: { t: "str", max: 200 }, sep: { t: "str", max: 30 }, page: { t: "int", lo: 0, hi: 9999, def: 0 }, title: { t: "str", max: 120 } } };
+  // GL-L5-GAPS 16: a .txt/.md file of the orOS disk (or local:) into a
+  // story, one paragraph a line, [Style] and {Character style|text} as
+  // the frame command's text; Layout reads the file (proassist.js env.text)
+  CATALOG.importtext = { kind: "async", args: { story: { t: "str", max: 80, req: 1 }, path: { t: "str", max: 1024, req: 1 },
+    at: { t: "enum", v: ["end", "start", "replace"], def: "end" }, style: { t: "str", max: 60 } } };
   CATALOG.unlink = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
   CATALOG.setname = { kind: "doc", args: { name: { t: "str", max: 120 } } };
-  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "importtext", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -336,7 +345,7 @@
     "bold ital caps under on|off, color (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name such as Black), a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
     "smallcaps on|off (small capitals: lower-case letters drawn as smaller capitals), position sup | sub | normal (superscript, subscript; mostly for character styles, e.g. 1st, H2O), " +
     "grep with grep_cs (paragraph styles: every match of the regular expression grep, flags g and u, gets the character style grep_cs, e.g. grep \"\\\\d+\" grep_cs Numbers; the same grep again replaces its rule, at most 10; grep_clear true removes them all), " +
-    "level (paragraph styles: its heading level 1-3 for the contents, the EPUB's headings and the PDF's bookmarks; 0 = not a heading), " +
+    "level (paragraph styles: its heading level 1-3 for the contents, the EPUB's headings and the PDF's bookmarks; 0 = not a heading), section on|off (paragraph styles: its paragraphs name the section they open, which a running head's {section} shows on the pages that follow), " +
     "next (paragraph styles: the style the next paragraph gets when Enter is pressed at the end of one in this style, e.g. a heading's next is Body text; none removes it), " +
     "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there; any also undoes a start its base style has), hyph on|off, " +
     "orphans 1-9 (the fewest lines of a paragraph left at the foot of a column) widows 1-9 (the fewest carried over to the next column), 0 = as it is. " +
@@ -377,6 +386,8 @@
     "notes: kind foot | end, style the notes' paragraph style (auto = the built-in one), numbering doc (through the document) | story (from 1 in each story)" +
     "\ncontents: a contents page from paragraph styles with page numbers from the layout: title_styles «Style:level» comma-separated (levels 1-3, e.g. «Chapter title:1, Section:2»), entry_styles the entries' styles per level (comma-separated, optional), " +
     "sep the text between title and page (default a tab; in a Greek book « | σελ. »), title the heading (default in the document's language: Περιεχόμενα / Contents / Inhalt), page where a new contents frame goes (default 1; an existing contents story is refilled in place); run it again after changes to bring the numbers up to date" +
+    "\nimporttext: the text file `path` (.txt or .md on the orOS disk as files_list shows it, or local:<root>/…; up to 2 MB) into story `story` (a story id or a frame of it), one paragraph per line (empty lines skipped), " +
+    "a line may start with [Paragraph style] and hold {Character style|text}, as frame text; style the style of untagged lines; at end (default) | start | replace (an empty story is filled); use it for long text instead of a big frame or retext call" +
     "\nframemod: the frames `frame` (ids as the document's frames list shows, comma-separated; text or picture) get x y (mm from the page's top left) w h (mm; -1 = as it is), " +
     "stroke (an outline colour, as fill; on text and picture frames too) or nostroke true, sw the outline width in pt (-1 = as it is), corner rounded corners in mm (-1 = as it is; not on lines, ellipses or paths), ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill (#rrggbb, cmyk(c,m,y,k) or a swatch's name) or nofill true, opacity 0-100 (-1 = as it is), rot degrees around the frame's centre (0 = upright; -999 or empty = as it is); del true removes them " +
     "(x and y may be negative, into the bleed and slug, down to -(bleed + slug) of that edge, e.g. -3 for a picture to the bleed edge; -1 exactly leaves it as it is; w and h up to the trim plus both bleeds); " +
@@ -384,7 +395,7 @@
     "(a story goes with its last frame; with other frames in its chain the text flows on in them); " +
     "wrap: text of other frames goes around it: none | box (its frame) | ell (an ellipse in the frame) | shape (its outline: a path's curve, a turned box) | alpha (a picture's opaque part, its transparent edges let the text in), wrap_mm the distance in mm (-1 = as it is); " +
     "anchor inline puts the first frame `frame` (a picture or shape) into the text of `anchor_in` (a text frame id or story id) at paragraph `anchor_para` (1 = the first), anchor_at start|end of it: it then sits on the line like a big letter and moves with the text; anchor off frees it where it is (remove_host true also removes the paragraph it leaves behind when that holds nothing but spaces)" +
-    "\nmasterfield: on the master `master` (by name), kind pagenum = the page number | runhead = a running head with `text` ({title} = the document's name), " +
+    "\nmasterfield: on the master `master` (by name), kind pagenum = the page number | runhead = a running head with `text` ({title} = the document's name, {section} = the title of the section the page is in: the last paragraph up to that page whose style has section on, see defstyle), " +
     "pos bc|bo|bi (bottom centre, outside, inside) | tc|to|ti (top), from_edge the distance from the trim edge in mm (-1 = 10), font and size (pt, 0 = 9) as defstyle; a second call changes it in place; " +
     "hide a page list (e.g. 1-6,23) keeps it off those pages of that master (front matter, picture pages), show puts it back there; remove true takes it off the master; lang el|en names its style" +
     "\ncolormode: the document's colour becomes color cmyk (for print; icc fogra39, Coated FOGRA39, the default) or rgb (screen); swatches keep their values, the print PDF converts pictures and RGB colours to the profile" +
@@ -646,6 +657,8 @@
     });
     if (badPart) return { ok: false, err: badPart };
     if (steps.some(function (st) { return st.op === "place" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "place: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
+    if (steps.some(function (st) { return st.op === "importtext" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "importtext: path is a file on the orOS disk (as files_list shows it) or local:<root>/…" };
+    if (steps.some(function (st) { return st.op === "importtext" && !/\.(txt|md|markdown|text)$/i.test(String(st.path).trim()); })) return { ok: false, err: "importtext: path is a .txt or .md file" };
     if (steps.some(function (st) { return st.op === "place" && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "place: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
     // E5: a focal point or an offset, not both; alt is one picture's
     var picBad = "";
@@ -950,6 +963,7 @@
     if (st.op === "chain" || st.op === "unlink") return applyChain(doc, st, env, now);
     if (st.op === "para") return applyPara(doc, st, env, now);
     if (st.op === "note") return applyNote(doc, st, env, now);
+    if (st.op === "importtext") return applyImportText(doc, st, env, now);
     if (st.op === "notes") return applyNotes(doc, st, env, now);
     if (st.op === "contents") return applyContents(doc, st, env, now);
     if (st.op === "framemod") {
@@ -1205,6 +1219,32 @@
   // GL-L5-GAPS 4: the note's reference goes right after the n-th
   // occurrence of `after` in the story (one piece: ext.fn id, ext.ft
   // its text, as the Story Editor's ¹ menu makes it)
+  // GL-L5-GAPS 16: a text file into a story (its id, or a frame of it).
+  // env.text is the file Layout read (proassist.js); without it (a
+  // preview) the step counts when the story is there.
+  var IMPORT_MAX = 20000;
+  function applyImportText(doc, st, env, now) {
+    var sid = String(st.story), fr = M.find(doc.items, sid);
+    if (fr && fr.t === "text" && fr.story) sid = fr.story;
+    var s0 = M.story(doc, sid);
+    if (!s0) { zNote(env, "importtext: no story " + st.story + " (read_in_app lists the stories)"); return 0; }
+    if (typeof env.text !== "string") return 1;
+    var lines = env.text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n").filter(function (l) { return l.trim(); });
+    if (!lines.length) { zNote(env, "importtext: the file has no text"); return 0; }
+    if (lines.length > IMPORT_MAX) { zNote(env, "importtext: only the first " + IMPORT_MAX + " paragraphs were taken (the file has " + lines.length + ")"); lines = lines.slice(0, IMPORT_MAX); }
+    var odd = {};
+    lines.forEach(function (l) { var m = /^\s*\[([^\[\]]{1,60})\]/.exec(l); if (m && !PRO.styleNamed(doc.pstyles, m[1])) odd[m[1]] = 1; });
+    var oddList = Object.keys(odd);
+    if (oddList.length) zNote(env, "importtext: no paragraph style " + oddList.slice(0, 8).map(function (x) { return "«" + x + "»"; }).join(", ") + (oddList.length > 8 ? " …" : "") + "; those lines kept their [tag] as text");
+    if (st.style && !PRO.styleNamed(doc.pstyles, st.style)) zNote(env, "importtext: no paragraph style «" + String(st.style).slice(0, 60) + "»; untagged lines took the basic style");
+    var paras = PRO.parseParas(doc, lines, st.style);
+    var cur = s0.paras || [], empty = cur.length === 1 && !(cur[0].runs || []).some(function (r) { return r.f || (typeof r.t === "string" && r.t.trim()); });
+    if (st.at === "replace" || empty) s0.paras = paras;
+    else if (st.at === "start") s0.paras = paras.concat(cur);
+    else s0.paras = cur.concat(paras);
+    M.touch(s0, now);
+    return paras.length;
+  }
   function applyNote(doc, st, env, now) {
     var s0 = M.story(doc, st.story);
     if (!s0) { zNote(env, "note: no story " + st.story + " (read_in_app lists the stories)"); return 0; }
