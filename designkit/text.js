@@ -633,6 +633,9 @@
     if (x.tabs !== undefined) out.tabs = tabsOf(x.tabs);
     if (x.grep !== undefined) out.grep = grepOf(x.grep);
     if (x.bl !== undefined) out.bl = x.bl ? 1 : 0;
+    // hyl (0-9, T4): the most lines in a row that end in a hyphen
+    // (0 = no limit; unset = 2, as book typography asks)
+    if (x.hyl !== undefined) { var hl = Math.floor(Number(x.hyl)); out.hyl = isFinite(hl) ? Math.max(0, Math.min(9, hl)) : 2; }
     // composition (LY-W6): comp "p" the paragraph composer (else the
     // line-by-line one); ws [min, max] word spacing in % of a space
     // (min 50-100, max 100-400) a justified line may use; ls the most
@@ -1358,7 +1361,7 @@
     function footKey() { return fi * 64 + col; }
     function footRoom() { var k = foot[footKey()]; return k ? k.h + FN_SEP : 0; }
 
-    var fi = 0, col = 0, y = 0, colTop = true, curPi = 0, curLen = 0;
+    var fi = 0, col = 0, y = 0, colTop = true, curPi = 0, curLen = 0, hyRun = 0;
     var geom = null;
 
     function colGeom() {
@@ -1625,6 +1628,7 @@
     // --- one paragraph; false = ran out of frames ---
     function layoutPara(toks, ps, opt) {
       var ti = 0, firstLine = true, done = 0;
+      hyRun = 0;
       if (!colTop) y += ps.sb;          // ignored at the top of a column
       else if (ps.sink) y += ps.sink;   // where a sunk opening starts
       var hangBul = null;
@@ -1658,7 +1662,7 @@
         if (!usePlan) return -1;
         if (!plan || plan[at] === undefined) {
           var cw = geom.x1 - geom.x0 - ps.ri;
-          plan = kpPlan(toks, at, function (k) { var n = done + k; return Math.max(1, cw - liAt(n) - (n === 0 && !dc ? ps.fi : 0)); }, ps, geom.f.ctx || {});
+          plan = kpPlan(toks, at, function (k) { var n = done + k; return Math.max(1, cw - liAt(n) - (n === 0 && !dc ? ps.fi : 0)); }, ps, geom.f.ctx || {}, hyRun);
           if (!plan) { usePlan = false; return -1; }
         }
         return plan[at];
@@ -1767,7 +1771,7 @@
       var slk = geom.f.slack > 0 ? geom.f.slack : 0;
       var line = { col: col, frame: geom.f.id, y: base, d: desc, h: lead, runs: [], maxSize: 0, next: ti, base: base,
                    p: curPi, o0: tokO(toks[ti]), o1: curLen, cx0: geom.x0, cx1: geom.x1, x0: segs[0][0] };
-      var broke = false;
+      var broke = false, hyl = ps.hyl === undefined ? 2 : ps.hyl, hyFull = hyl > 0 && hyRun >= hyl;
       for (var si = 0; si < segs.length; si++) {
         var sx0 = segs[si][0], sx1 = segs[si][1], avail = sx1 - sx0;
         // does a line `lw` wide still fit? Scribus's frames (sfit) end a
@@ -1822,7 +1826,9 @@
             // line ends one break earlier
             hyph = breakHyph(pendingSp);
             while (hyph && items.length > 1) {
-              if (!over(w - spSum * shrF + (hyph.hy ? measure(hyph.a.key, "-", hyph.a.size, hyph.a.track) * (ps.opt ? 0 : 1) : 0))) break;
+              // T4: enough lines in a row end in a hyphen: this one
+              // ends between words, one break earlier
+              if (!(hyFull && hyph.hy) && !over(w - spSum * shrF + (hyph.hy ? measure(hyph.a.key, "-", hyph.a.size, hyph.a.track) * (ps.opt ? 0 : 1) : 0))) break;
               var last = items.pop();
               w -= last.w + last.spW; spaces -= last.nsp; spSum -= last.spW; ti = last.ti;
               hyph = breakHyph(last.sp);
@@ -1908,6 +1914,7 @@
         if (broke || ti >= toks.length) break;
       }
       if (!line.maxSize) line.maxSize = ps.size;
+      if (hyph && hyph.hy && items && items.length) line.hy = 1;
       line.next = ti;
       if (ti < toks.length) line.o1 = tokO(toks[ti]);
       return line;
@@ -1943,7 +1950,9 @@
     // to wsMin; ragged (left, centre, right): every line may fall short
     // and how short counts (with balanced ragged lines the last line
     // too, so a heading's lines come out even).
-    function kpPlan(toks, from, widthAt, ps, ctx) {
+    function kpPlan(toks, from, widthAt, ps, ctx, hc0) {
+      // T4: at most hyl lines in a row end in a hyphen (hc counts them)
+      var hyl = ps.hyl === undefined ? 2 : ps.hyl;
       var n = toks.length;
       if (n - from > 3000) return null;
       var just = ps.align === "j", mx = (ps.wsMax || 133) - 100, mn = 100 - (ps.wsMin < 100 ? ps.wsMin : 100);
@@ -1967,9 +1976,9 @@
         else if (tk.k === "br") cands.push({ i: i, next: i + 1, forced: 1 });
       }
       cands.push({ i: n, next: n, forced: 1, end: 1 });
-      var active = [{ start: from, line: 0, total: 0, prev: null, hy: 0 }], last = null;
+      var active = [{ start: from, line: 0, total: 0, prev: null, hy: hc0 > 0 ? 1 : 0, hc: hc0 || 0 }], last = null;
       for (var ci = 0; ci < cands.length; ci++) {
-        var c = cands[ci], best = null, keep = [];
+        var c = cands[ci], best = {}, nb = 0, keep = [];
         for (var ai = 0; ai < active.length; ai++) {
           var a = active[ai];
           if (a.start >= c.i) { keep.push(a); continue; }
@@ -1982,20 +1991,29 @@
           if (r < -1) {
             // too long from here on: this start is done, unless nothing
             // else is left (one word wider than the line)
-            if (active.length === 1 && !keep.length && !best) { r = -1; } else continue;
+            if (active.length === 1 && !keep.length && !nb) { r = -1; } else continue;
           }
           keep.push(a);
+          if (c.hy && hyl > 0 && a.hc >= hyl) continue;
           // badness grows with the cube of how far the spaces go; not
           // capped, so a very loose line never ties with a merely loose one
           var bad = 100 * Math.pow(Math.min(Math.abs(r), 100), 3);
           var pen = just ? c.pen : c.pen / 5;
           var d = Math.pow(1 + bad, 2) + (pen ? pen * pen : 0) + (c.hy && a.hy ? 3000 : 0);
           var tot = a.total + d;
-          if (!best || tot < best.total) best = { start: c.next, line: a.line + 1, total: tot, prev: a, hy: c.hy ? 1 : 0, cand: c };
+          // with a limit, the best way here for each count of hyphens
+          // in a row, so a cheap run now never blocks a better line later
+          var hc = c.hy ? a.hc + 1 : 0, bk = hyl > 0 ? hc : 0;
+          if (!best[bk]) nb++;
+          if (!best[bk] || tot < best[bk].total) best[bk] = { start: c.next, line: a.line + 1, total: tot, prev: a, hy: c.hy ? 1 : 0, hc: hc, cand: c };
         }
         active = keep;
         if (c.forced) active = [];
-        if (best) { active.push(best); if (c.end) last = best; }
+        Object.keys(best).forEach(function (k) {
+          var b = best[k];
+          active.push(b);
+          if (c.end && (!last || b.total < last.total)) last = b;
+        });
         if (!active.length && !c.end) return null;
       }
       if (!last) return null;
@@ -2014,7 +2032,8 @@
       return sp[sp.length - 1];
     }
     function commit(line) {
-      delete line.maxSize; delete line.next; delete line.base; delete line.objH;
+      hyRun = line.hy ? hyRun + 1 : 0;
+      delete line.maxSize; delete line.next; delete line.base; delete line.objH; delete line.hy;
       // an endnote's line: not the story's text (the caret and the
       // Story Editor leave it alone)
       if (curPi >= realN) { line.fn = 1; line.runs.forEach(function (r) { delete r.o; delete r.n; }); }

@@ -70,7 +70,9 @@ test("Greek order: accents, breathings, case and final sigma set aside", () => {
 test("paragraph composer: no looser than line by line, same text, same frame", () => {
   const text = TXT + " " + TXT + " " + TXT;
   [220, 260, 300].forEach((w) => {
-    const a = lay({ ws: [80, 133] }, w, text), b = lay({ ws: [80, 133], comp: "p" }, w, text);
+    // hyl 0: no limit on hyphens in a row, so both composers choose
+    // from the same breaks (T4's limit is checked in layout-composer)
+    const a = lay({ ws: [80, 133], hyl: 0 }, w, text), b = lay({ ws: [80, 133], comp: "p", hyl: 0 }, w, text);
     const ws = (ls) => ls.filter((l) => l.ws).map((l) => l.ws);
     const rms = (v) => Math.sqrt(v.reduce((s, x) => s + (x - 100) * (x - 100), 0) / v.length);
     assert.ok(Math.max(...ws(b)) <= Math.max(...ws(a)), w + ": the loosest line is no looser");

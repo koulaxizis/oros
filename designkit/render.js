@@ -638,6 +638,7 @@
       }
     });
     printChecks(doc, L, opts, order, add, out);
+    riverChecks(doc, L, order, add, out);
     out.sort(function (a, b) {
       return (order[a.pg] - order[b.pg]) || (a.sev === b.sev ? 0 : a.sev === "err" ? -1 : 1) || M.cmpStr(a.code + a.id, b.code + b.id);
     });
@@ -695,6 +696,48 @@
         var y = out[out.length - 1];
         if (y.id === it.id && y.code === "safe") y.n = Math.round(pf.safe * 25.4 / 72 * 10) / 10;
       }
+    });
+  }
+
+  // T4: rivers, white gaps between words that line up down four or
+  // more lines of a column (loose justified lines make them). A gap is
+  // at least 0.4 em wide; two gaps on lines one after the other line
+  // up when they overlap by half the narrower one. One warning per
+  // frame, n = how many rivers.
+  var RV_GAP = 0.4, RV_LINES = 4;
+  function lineGaps(ln) {
+    var g = [], rs = (ln.runs || []).filter(function (r) { return !r.lbl && !r.dc && r.t !== undefined; });
+    for (var i = 1; i < rs.length; i++) {
+      var a = rs[i - 1], b = rs[i], x0 = a.x + (a.w || 0), x1 = b.x, sz = Math.max(a.size || 0, b.size || 0);
+      if (sz > 0 && x1 - x0 >= sz * RV_GAP && String(a.t).trim() && String(b.t).trim()) g.push([x0, x1]);
+    }
+    return g;
+  }
+  function rivers(lines) {
+    var n = 0, prev = null, prevLen = null, prevLn = null;
+    lines.forEach(function (ln) {
+      var gaps = lineGaps(ln), len = gaps.map(function () { return 1; });
+      // a line right below the last one, in the same column
+      var next = prevLn && ln.col === prevLn.col && ln.frame === prevLn.frame && ln.y > prevLn.y && ln.y - prevLn.y <= (ln.h || 0) * 1.6 + 0.01;
+      if (next) gaps.forEach(function (g, i) {
+        prev.forEach(function (h, j) {
+          var ov = Math.min(g[1], h[1]) - Math.max(g[0], h[0]);
+          if (ov >= Math.min(g[1] - g[0], h[1] - h[0]) / 2 && prevLen[j] + 1 > len[i]) len[i] = prevLen[j] + 1;
+        });
+        if (len[i] === RV_LINES) n++;
+      });
+      prev = gaps; prevLen = len; prevLn = ln;
+    });
+    return n;
+  }
+  function riverChecks(doc, L, order, add, out) {
+    doc.items.forEach(function (it) {
+      if (it.t !== "text" || it.hide || order[it.pg] === undefined || order[it.pg] >= 100000) return;
+      var f = (L.frames || {})[it.id], n = f && f.lines && f.lines.length >= RV_LINES ? rivers(f.lines) : 0;
+      if (!n) return;
+      add("warn", "river", it);
+      var x = out[out.length - 1];
+      if (x.id === it.id && x.code === "river") x.n = n;
     });
   }
 
@@ -1088,7 +1131,7 @@
 
   var api = {
     corners: corners, bbox: bbox, itemBox: itemBox, toLocal: toLocal, imageRect: imageRect, flipOf: flipOf, wrapShape: wrapShape, alphaProfile: alphaProfile, adjNorm: adjNorm, adjOf: adjOf, adjKey: adjKey, applyAdj: applyAdj, ADJ_ORDER: ADJ_ORDER, effectivePpi: effectivePpi, uniform: uniform,
-    gridOf: gridOf, pathOf: pathOf, computeLayout: computeLayout, computeMasterLayout: computeMasterLayout, preflight: preflight, setView: setView, pfOf: pfOf, inksOf: inksOf, overprints: overprints,
+    gridOf: gridOf, pathOf: pathOf, computeLayout: computeLayout, computeMasterLayout: computeMasterLayout, preflight: preflight, rivers: rivers, setView: setView, pfOf: pfOf, inksOf: inksOf, overprints: overprints,
     drawItem: drawItem, feather: feather, fxImage: fxImage, drawPage: drawPage, pathCmds: pathCmds, gradGeom: gradGeom, drawMaster: drawMaster, renderPage: renderPage, roundRectPath: roundRectPath
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

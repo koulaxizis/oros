@@ -1305,6 +1305,8 @@
         var g3 = el("div", "grid2");
         g3.appendChild(field(t("sty.orph"), optNum(st.ext, "orph", 1, 9)));
         g3.appendChild(field(t("sty.wid"), optNum(st.ext, "wid", 1, 9)));
+        // T4: the most lines in a row that end in a hyphen
+        g3.appendChild(field(t("sty.hyl"), optNum(st.ext, "hyl", 0, 9)));
         g3.appendChild(field(t("sty.brk"), select([["", t("sty.inherit")], ["any", t("sty.brkAny")], ["col", t("sty.brkCol")], ["page", t("sty.brkPage")], ["odd", t("sty.brkOdd")], ["even", t("sty.brkEven")]],
           st.ext.brk || "", function (v) { if (v) st.ext.brk = v; else delete st.ext.brk; })));
         g3.appendChild(field(t("sty.sink") + " (pt)", optNum(st.ext, "sink", 0, 600)));

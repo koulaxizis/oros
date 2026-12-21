@@ -258,6 +258,9 @@
   CATALOG.defstyle.args.next = { t: "str", max: 60 };
   CATALOG.defstyle.args.orphans = { t: "int", lo: 0, hi: 9, def: 0 };
   CATALOG.defstyle.args.widows = { t: "int", lo: 0, hi: 9, def: 0 };
+  // T4 (chat-20261212-2): the most lines in a row that end in a hyphen
+  // (0 = no limit; -1 = as it is; a style without one allows 2)
+  CATALOG.defstyle.args.hyph_lines = { t: "int", lo: -1, hi: 9, def: -1 };
   // LY-HLVL (inbox chat-20261212-5): the heading level of a paragraph
   // style (contents, EPUB headings, PDF bookmarks); 0 = not a heading
   CATALOG.defstyle.args.level = { t: "int", lo: 0, hi: 3, def: -1 };
@@ -340,6 +343,7 @@
     "next (paragraph styles: the style the next paragraph gets when Enter is pressed at the end of one in this style, e.g. a heading's next is Body text; none removes it), " +
     "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there; any also undoes a start its base style has), hyph on|off, " +
     "orphans 1-9 (the fewest lines of a paragraph left at the foot of a column) widows 1-9 (the fewest carried over to the next column), 0 = as it is. " +
+    "hyph_lines 0-9 the most lines in a row that end in a hyphen (a style without one allows 2; 0 = no limit). " +
     "A style name in another language than its own (Λεζάντα for Caption) changes that style; the result says so" +
     "\nstyleset: set play makes the styles of a play (lang el|en names): Speaker (character), Cast list heading, Cast list, Act heading (new page), Scene heading, Dialogue (speaker up to \":\" nested), Stage direction, Song; changes no existing style" +
     "\nframe: a new text frame on page `page`: x y w h in mm from the page's top left (-1 = the margins), lines the paragraphs, one per entry (\"[Style name] text\" picks a paragraph style, " +
