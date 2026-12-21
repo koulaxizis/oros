@@ -33,6 +33,25 @@
   var PROVIDER = {
     id: "stock",
     keys: [KEY],
+    // Πίνακας proposal 16 (BR-TODAY-74): products that run out soon at
+    // the pace of the last 30 days (core.outRate: sales, returns to the
+    // supplier and losses) → [{ id, n, q, unit, days, out }] for items
+    // that are not archived, with a pace, gone within 90 days (≤ 20,
+    // soonest first; q in thousandths, days rounded down). Read-only.
+    runout: function (ctx) {
+      var C = root.OrosStockCore, raw = ctx.readJSON(KEY);
+      if (!C || !raw || !Array.isArray(raw.items) || !raw.items.length) return [];
+      var data = C.merge(raw, raw, ctx.now), out = [];
+      C.stockRows(data).forEach(function (r) {
+        if (r.item.arch || r.od) return;
+        var rate = C.outRate(data, r.item.id, ctx.today, 30);
+        if (!(rate > 0)) return;
+        var days = r.q > 0 ? Math.floor(r.q / rate) : 0;
+        if (days > 90) return;
+        out.push({ id: r.item.id, n: String(r.item.name || "").slice(0, 120), q: r.q, days: days, out: r.q <= 0, sku: String(r.item.sku || "").slice(0, 40) });
+      });
+      return out.sort(function (a, b) { return a.days - b.days || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0); }).slice(0, 20);
+    },
     collect: function (ctx) {
       var C = root.OrosStockCore, raw = ctx.readJSON(KEY);
       if (!C || !raw || !Array.isArray(raw.items) || !raw.items.length) return [];

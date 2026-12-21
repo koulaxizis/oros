@@ -217,6 +217,10 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.runout": "Runs out soon", "d.runout": "Products in Stock that run out within 90 days at the pace of the last 30, with a print or reorder card for Kanban",
+      "ro.left": "{q} left", "ro.days": "about {n} days", "ro.d0": "out of stock", "ro.d1": "about 1 day", "ro.card": "Kanban card", "ro.cardFor": "Make a Kanban card to reprint or reorder {n}",
+      "ro.title": "Reprint / reorder: {n}", "ro.notes": "{q} left in Stock, about {d} days at the pace of the last 30 days (from the Dashboard).",
+      "ro.row": "{n}: {q} left, {d}", "ro.none": "Nothing runs out within 90 days", "ro.hint": "Kanban card opens Kanban's new card with the title filled in; it is added only when you press Enter there.",
       "w.pre": "Pre-orders", "d.pre": "Each pre-order title's copies ordered so far, beside its print run from Publishing",
       "pr.copies": "{n} copies pre-ordered", "pr.orders": "{n} orders", "pr.run": "of a print run of {n}", "pr.noRun": "no print run set",
       "pr.rel": "out {d}", "pr.tba": "date to be announced", "pr.end": "pre-orders end {d}", "pr.row": "{t}: {c}, {r}",
@@ -493,6 +497,10 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.runout": "Τελειώνει σύντομα", "d.runout": "Προϊόντα στο Απόθεμα που τελειώνουν μέσα σε 90 μέρες με τον ρυθμό των τελευταίων 30, με κάρτα ανατύπωσης ή παραγγελίας στο Kanban",
+      "ro.left": "μένουν {q}", "ro.days": "περίπου {n} μέρες", "ro.d0": "εξαντλήθηκε", "ro.d1": "περίπου 1 μέρα", "ro.card": "Κάρτα Kanban", "ro.cardFor": "Φτιάξε κάρτα Kanban για ανατύπωση ή παραγγελία: {n}",
+      "ro.title": "Ανατύπωση / παραγγελία: {n}", "ro.notes": "Μένουν {q} στο Απόθεμα, περίπου {d} μέρες με τον ρυθμό των τελευταίων 30 ημερών (από τον Πίνακα).",
+      "ro.row": "{n}: μένουν {q}, {d}", "ro.none": "Τίποτα δεν τελειώνει μέσα σε 90 μέρες", "ro.hint": "Η Κάρτα Kanban ανοίγει νέα κάρτα στο Kanban με τον τίτλο συμπληρωμένο· προστίθεται μόνο όταν πατήσεις Enter εκεί.",
       "w.pre": "Προπαραγγελίες", "d.pre": "Πόσα αντίτυπα έχει προπαραγγείλει κάθε τίτλος, δίπλα στο τιράζ του από τις Εκδόσεις",
       "pr.copies": "{n} αντίτυπα σε προπαραγγελία", "pr.orders": "{n} παραγγελίες", "pr.run": "από τιράζ {n}", "pr.noRun": "χωρίς τιράζ",
       "pr.rel": "κυκλοφορεί {d}", "pr.tba": "ημερομηνία προς ανακοίνωση", "pr.end": "οι προπαραγγελίες λήγουν {d}", "pr.row": "{t}: {c}, {r}",
@@ -823,6 +831,18 @@
       }
     } catch (e) {}
   })();
+  // Πίνακας proposal 16: Runs out soon joins a saved layout once, after
+  // Pre-orders.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-runout")) return;
+      localStorage.setItem("oros-today-runout", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["runout"], ["pre", "titles", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας proposal 15: Pre-orders join a saved layout once, after the
   // shop's titles.
   (function () {
@@ -1130,6 +1150,7 @@
       shipLoad(res, false);
       billLoad(res);
       preLoad(res);
+      runoutLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1592,6 +1613,7 @@
     if (id === "rs") return rsWidget(it, res);
     if (id === "bill") return billWidget(it, res);
     if (id === "pre") return preWidget(it, res);
+    if (id === "runout") return runoutWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -4376,6 +4398,73 @@
       });
       box.appendChild(ul);
     });
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 16 (BR-TODAY-74): runs out soon ----------
+  // Stock's products that run out within 90 days at the pace of the last
+  // 30 (host.runout → provider runout). A name opens the product in
+  // Stock; Kanban card opens Kanban's quick add with "Reprint / reorder:
+  // <name>" and a note filled in, due a week before the day it runs out
+  // ({ asNew }): added only on Enter there. Read only.
+  var roRes, roSeq = 0;
+  function runoutLoad(res) {
+    var H = host(), my = ++roSeq;
+    if (!H || typeof H.runout !== "function" || L.ids(layout).indexOf("runout") < 0) return;
+    H.runout().then(function (o) {
+      if (my !== roSeq) return;
+      var was = JSON.stringify(roRes);
+      roRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(roRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function roQty(q) {
+    try { return new Intl.NumberFormat(loc(), { maximumFractionDigits: 3 }).format(q / 1000); } catch (e) { return String(q / 1000); }
+  }
+  function roDue(today, days) {
+    var A = parentWin() && parentWin().OrosTodayAgg;
+    try { return A ? A.addDays(today, Math.max(0, days - 7)) : ""; } catch (e) { return ""; }
+  }
+  function runoutWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.runout !== "function") return null;
+    var r = roRes ? roRes.v : undefined;
+    if ((r === null || (r && !r.length)) && !editing) return null;
+    var box = chartShell(it, "ro-w", t("w.runout"), "stock");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("d.runout"))); return box; }
+    if (!r.length) { box.appendChild(el("div", "more", t("ro.none"))); return box; }
+    var kb = (res.apps || []).some(function (a) { return a.id === "kanban"; });
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 5 : 10;
+    var ul = el("ul", "rs-list");
+    r.slice(0, cap).forEach(function (x) {
+      var li = el("li", "rs-row"), q = roQty(x.q);
+      var d = x.out ? t("ro.d0") : x.days === 1 ? t("ro.d1") : t("ro.days", { n: x.days });
+      var nb = el("button", "rs-n");
+      nb.type = "button";
+      nb.appendChild(el("span", "rs-name", x.n));
+      nb.appendChild(el("span", "rs-a" + (x.days <= 14 ? " late" : ""), d));
+      if (it.size !== "S") nb.appendChild(el("span", "rs-p", t("ro.left", { q: q })));
+      nb.setAttribute("aria-label", t("ro.row", { n: x.n, q: q, d: d }));
+      nb.addEventListener("click", function () { if (!editing) H.open("stock", { item: x.id }); });
+      li.appendChild(nb);
+      if (kb) {
+        var cb = el("button", "det-act rs-pay", t("ro.card"));
+        cb.type = "button";
+        cb.title = t("ro.hint");
+        cb.setAttribute("aria-label", t("ro.cardFor", { n: x.n }));
+        cb.addEventListener("click", function () {
+          if (editing) return;
+          var nv = { title: t("ro.title", { n: x.n }), note: t("ro.notes", { q: q, d: x.days }) }, due = roDue(res.today, x.days);
+          if (due) nv.due = due;
+          H.open("kanban", { asNew: nv });
+        });
+        li.appendChild(cb);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (kb && it.size !== "S") box.appendChild(el("div", "more", t("ro.hint")));
     return box;
   }
 

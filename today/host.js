@@ -412,6 +412,22 @@
       try { return p.runs(ctx) || []; } catch (x) { return []; }
     });
   }
+  // Πίνακας proposal 16 (BR-TODAY-74): Stock's products that run out
+  // soon (provider runout(ctx)), or null when Stock is off. Names of
+  // products only, nothing hidden under Sensitive work.
+  function runout() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "stock" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("stock");
+      if (!p || typeof p.runout !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return p.runout(ctx) || []; } catch (x) { return null; }
+    });
+  }
   var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
     var e = env(), version = "";
@@ -760,6 +776,7 @@
     timer: timer,
     unbilled: unbilled,
     runs: runs,
+    runout: runout,
     board: board,
     aiUse: aiUse,
     ship: ship,
