@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.70.00
+- **Layout: house styles that know a book's kind.** A house style now names each page's role (half title, title, copyright, contents, chapter opening) and learns from any document, and its report no longer stops the next job. Right-aligned tabs in paragraph styles, a `{section}` running head, and a style's font fetched by itself when it is missing.
+- **Greek typesetting checks and better hyphenation.** Preflight checks Greek quotes, dashes, the ano teleia and accents, warns about rivers and too many hyphens in a row, and Greek words now break by vowels, accents and consonant groups, with your own exceptions per document. GFS Didot borrows a matching italic and bold where it has none, and new page grids (Van de Graaf, twelfths, Tschichold).
+- **Cleaner e-books.** EPUB keeps front and body matter apart, gives each chapter its own section, turns scene breaks into real breaks and starts the paragraph after a title without an indent.
+- **Bring in text.** A .txt or .md file goes straight into a story, and the read-back shows names in other languages too.
+
 ## Version 10.69.00
 - **Videos and songs play in Files.** A double click plays a video or a song in Files' own Preview, without copying it into Music or opening Montage: speed, picture in picture, full screen, subtitles next to the video (.srt/.vtt, Greek ones too), the folder's songs as a list with shuffle and repeat, and a bar that keeps playing when you close the Preview. A file the browser can't play gets “Make a copy that plays”. Montage and Music stay under “Open with…”, or pick them in Settings › Default apps.
 - **Every picture opens in Files.** iPhone photos (HEIC), camera RAW, TIFF scans, Photoshop files and SVG drawings show in the Preview too, with no 10 MB limit: zoom with the wheel, a pinch or a double click, move around a zoomed picture, swipe or use the arrows for the folder's other pictures, turn the view and see the details (camera, date, place).
