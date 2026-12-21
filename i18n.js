@@ -346,8 +346,11 @@
     // back/forward cache): read it once now and on every return.
     refresh(Object.keys(MOVED));
     try { w.addEventListener("pageshow", function (e) { if (e && e.persisted) refresh(Object.keys(MOVED)); }); } catch (e) {}
+    // MEM-1: a window that went (a closed or background app frame) is
+    // dropped at once; held here it kept that whole frame in memory.
+    function prune() { wins = wins.filter(function (x) { try { return !x.closed && !!x.document; } catch (e) { return false; } }); }
     function fire(k, was, now, src) {
-      wins = wins.filter(function (x) { try { return !x.closed && !!x.document; } catch (e) { return false; } });
+      prune();
       wins.forEach(function (x) {
         if (x === src) return;
         try {
@@ -360,7 +363,8 @@
       v: 1, id: mark.id,
       moved: function (k) { return Object.prototype.hasOwnProperty.call(MOVED, k); },
       get: get, set: set,
-      join: function (x) { if (wins.indexOf(x) === -1) wins.push(x); },
+      join: function (x) { prune(); if (wins.indexOf(x) === -1) wins.push(x); },
+      leave: function (x) { wins = wins.filter(function (y) { return y !== x; }); prune(); },
       // Settings › Device: characters per moved key (in IndexedDB now)
       sizes: function () { var o = {}; Object.keys(MOVED).forEach(function (k) { var t = get(k); if (t !== null) o[k] = t.length; }); return o; },
       flushed: function () { return new Promise(function (ok) { (function look(n) { if ((!flushing && !Object.keys(queue).length) || n > 200) ok(); else setTimeout(function () { look(n + 1); }, 25); })(0); }); }
@@ -369,6 +373,10 @@
 
   // ---- this window's localStorage, for the moved keys only ----
   store.join(w);
+  // MEM-1: the frame's page goes (closed app, finished background run).
+  if (store === top && typeof store.leave === "function") {
+    try { w.addEventListener("pagehide", function () { try { store.leave(w); } catch (e) {} }); } catch (e) {}
+  }
   proto.getItem = function (k) {
     if (this === ls && store.moved(String(k))) return store.get(String(k));
     return oGet.apply(this, arguments);
@@ -644,4 +652,36 @@
     var msg = r && typeof r === "object" ? (r.name ? r.name + ": " : "") + (r.message || "") : String(r);
     put({ kind: "promise", msg: msg === "Error: " || !msg ? "(no message)" : msg, at: "" });
   });
+})();
+
+// MEM-1 (2026-12-21): a closed app frame leaves nothing alive in the
+// shell. An app's watchPalette observes the shell's <html> with a
+// MutationObserver; the shell's node keeps that observer, its callback
+// and with it the whole closed frame (its document, scripts and data)
+// for as long as orOS runs. Every hidden background run (Shop every
+// 15 min, Stock hourly, CalDAV) and every closed app added one copy,
+// until the renderer hit its memory limit and crashed. Observers this
+// frame puts on another document are let go when the frame's page goes.
+(function () {
+  "use strict";
+  var w = window;
+  if (w.top === w || w.__orosFrameGc) return;
+  var MO = w.MutationObserver;
+  if (typeof MO !== "function" || !MO.prototype || typeof MO.prototype.observe !== "function") return;
+  w.__orosFrameGc = 1;
+  var observe = MO.prototype.observe, held = [];
+  MO.prototype.observe = function (target) {
+    try {
+      var doc = target && (target.nodeType === 9 ? target : target.ownerDocument);
+      if (doc && doc !== w.document && held.indexOf(this) === -1) held.push(this);
+    } catch (e) { /* observe() reports a bad target itself */ }
+    return observe.apply(this, arguments);
+  };
+  function letGo() {
+    var l = held;
+    held = [];
+    for (var i = 0; i < l.length; i++) { try { l[i].disconnect(); } catch (e) {} }
+  }
+  w.addEventListener("pagehide", letGo);
+  w.addEventListener("unload", letGo);
 })();

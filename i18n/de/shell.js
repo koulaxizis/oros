@@ -164,6 +164,7 @@ orosPack("de", "shell", {
  "shopbg.err.auth": "Der Shop hat seinen Schlüssel abgelehnt: orOS kann die Zahlen des Shops nicht lesen. Prüfe den Schlüssel in Einstellungen › Verbundene Dienste.",
  "shopbg.err.notfound": "Die REST-API des Shops wurde unter seiner Adresse nicht gefunden: orOS kann die Zahlen des Shops nicht lesen.",
  "shopbg.err.other": "orOS konnte die Zahlen des Shops gerade nicht lesen. Es versucht es in 15 Minuten erneut.",
+ "memguard.reloaded": "orOS hat sich in deiner Abwesenheit neu gestartet, um Speicher freizugeben. Deine Arbeit ist gespeichert und deine Apps sind wieder offen.",
  "app.stock": "Bestand",
  "app.storage": "Inventar",
  "app.studio": "Studio",
