@@ -83,6 +83,13 @@
       "fmt.n.jxl": "JPEG XL (.jxl)", "fmt.n.tiff": "TIFF (.tiff)", "fmt.n.gif": "GIF (.gif)", "fmt.n.bmp": "Bitmap (.bmp)",
       "fmt.n.ico": "Icon (.ico)", "fmt.n.qoi": "QOI (.qoi)", "fmt.n.jp2": "JPEG 2000 (.jp2)", "fmt.n.tga": "Targa (.tga)",
       "fmt.n.pdf": "PDF with the picture (.pdf)",
+      "fmt.g.av": "Sound and video",
+      "fmt.av.hint": "Videos to another video format, or only their sound; any sound to another sound format. On this device with what orOS already has, nothing to download. Some formats depend on the browser (M4A needs a browser that makes AAC, such as Chrome or Edge on Windows). MP3 is made at 192 kbit/s, up to 2 hours; FLAC up to 30 minutes.",
+      "fmt.n.mp4": "MP4 video (.mp4)", "fmt.n.webm": "WebM video (.webm)", "fmt.n.mkv": "Matroska video (.mkv)", "fmt.n.mov": "QuickTime video (.mov)",
+      "fmt.n.mp3": "MP3 sound (.mp3)", "fmt.n.wav": "WAV sound (.wav)", "fmt.n.flac": "FLAC sound, lossless (.flac)", "fmt.n.ogg": "Ogg Opus sound (.ogg)", "fmt.n.m4a": "M4A sound, AAC (.m4a)",
+      "err.toolong": "This sound is too long for this format here (MP3 up to 2 hours, FLAC up to 30 minutes).",
+      "err.codec": "This browser can't make this format from this file. Try another format, or Chrome or Edge.",
+      "err.nosound": "This file has no sound to keep.",
       "out.title": "Where the orOS files go", "out.titleAny": "Where the converted files go",
       "out.zip": "Download all as .zip", "out.folder": "Save to a folder in Files", "out.each": "Save each file",
       "out.zip.hint": "One .zip with every converted file, downloaded when the list is done.",
@@ -147,6 +154,13 @@
       "fmt.n.jxl": "JPEG XL (.jxl)", "fmt.n.tiff": "TIFF (.tiff)", "fmt.n.gif": "GIF (.gif)", "fmt.n.bmp": "Bitmap (.bmp)",
       "fmt.n.ico": "Εικονίδιο (.ico)", "fmt.n.qoi": "QOI (.qoi)", "fmt.n.jp2": "JPEG 2000 (.jp2)", "fmt.n.tga": "Targa (.tga)",
       "fmt.n.pdf": "PDF με την εικόνα (.pdf)",
+      "fmt.g.av": "Ήχος και βίντεο",
+      "fmt.av.hint": "Βίντεο σε άλλη μορφή βίντεο, ή μόνο ο ήχος τους· κάθε ήχος σε άλλη μορφή ήχου. Πάνω στη συσκευή, με ό,τι έχει ήδη το orOS, χωρίς κατέβασμα. Κάποιες μορφές εξαρτώνται από τον browser (το M4A θέλει browser που φτιάχνει AAC, όπως το Chrome ή το Edge στα Windows). Το MP3 γίνεται στα 192 kbit/s, έως 2 ώρες· το FLAC έως 30 λεπτά.",
+      "fmt.n.mp4": "Βίντεο MP4 (.mp4)", "fmt.n.webm": "Βίντεο WebM (.webm)", "fmt.n.mkv": "Βίντεο Matroska (.mkv)", "fmt.n.mov": "Βίντεο QuickTime (.mov)",
+      "fmt.n.mp3": "Ήχος MP3 (.mp3)", "fmt.n.wav": "Ήχος WAV (.wav)", "fmt.n.flac": "Ήχος FLAC, χωρίς απώλειες (.flac)", "fmt.n.ogg": "Ήχος Ogg Opus (.ogg)", "fmt.n.m4a": "Ήχος M4A, AAC (.m4a)",
+      "err.toolong": "Αυτός ο ήχος είναι πολύ μεγάλος για αυτή τη μορφή εδώ (MP3 έως 2 ώρες, FLAC έως 30 λεπτά).",
+      "err.codec": "Αυτός ο browser δεν φτιάχνει αυτή τη μορφή από αυτό το αρχείο. Δοκίμασε άλλη μορφή, ή το Chrome ή το Edge.",
+      "err.nosound": "Αυτό το αρχείο δεν έχει ήχο να κρατηθεί.",
       "out.title": "Πού πάνε τα αρχεία orOS", "out.titleAny": "Πού πάνε τα αρχεία που μετατράπηκαν",
       "out.zip": "Λήψη όλων ως .zip", "out.folder": "Αποθήκευση σε φάκελο στα Αρχεία", "out.each": "Αποθήκευση ενός ενός",
       "out.zip.hint": "Ένα .zip με όλα τα αρχεία που μετατράπηκαν, κατεβαίνει όταν τελειώσει η λίστα.",
@@ -561,7 +575,7 @@
     if (!sel.options.length) {
       var o = document.createElement("option");
       o.value = "oros"; o.textContent = t("fmt.oros"); sel.appendChild(o);
-      [["fmt.g.doc", A ? A.docTo : []], ["fmt.g.pic", A ? A.picTo : []]].forEach(function (g) {
+      [["fmt.g.doc", A ? A.docTo : []], ["fmt.g.pic", A ? A.picTo : []], ["fmt.g.av", A ? A.avTo : []]].forEach(function (g) {
         if (!g[1].length) return;
         var grp = document.createElement("optgroup");
         grp.label = t(g[0]);
@@ -574,8 +588,8 @@
     }
     sel.value = A || prefs.fmt === "oros" ? prefs.fmt : "oros";
     if (sel.value !== prefs.fmt) sel.value = "oros";
-    var pic = A && A.picTo.indexOf(sel.value) !== -1;
-    $("fmt-hint").textContent = t(sel.value === "oros" ? "fmt.oros.hint" : pic ? "fmt.pic.hint" : "fmt.other.hint");
+    var pic = A && A.picTo.indexOf(sel.value) !== -1, av = A && A.avTo.indexOf(sel.value) !== -1;
+    $("fmt-hint").textContent = t(sel.value === "oros" ? "fmt.oros.hint" : pic ? "fmt.pic.hint" : av ? "fmt.av.hint" : "fmt.other.hint");
     $("out-title").textContent = t(sel.value === "oros" ? "out.title" : "out.titleAny");
     dropHint();
   }

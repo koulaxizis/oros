@@ -36,7 +36,7 @@ test("every format has its name in English, Greek and German", () => {
     assert.equal((src.match(new RegExp('"' + k.replace(/\./g, "\\.") + '"', "g")) || []).length, 2, k + " in en and el");
     assert.ok(de[k], "de " + k);
   }
-  ["fmt.title", "fmt.oros", "fmt.oros.hint", "fmt.other.hint", "out.titleAny", "fmt.g.doc", "fmt.g.pic", "fmt.pic.hint"].forEach((k) => assert.ok(de[k], "de " + k));
+  ["fmt.title", "fmt.oros", "fmt.oros.hint", "fmt.other.hint", "out.titleAny", "fmt.g.doc", "fmt.g.pic", "fmt.pic.hint", "fmt.g.av", "fmt.av.hint", "err.toolong", "err.codec", "err.nosound"].forEach((k) => assert.ok(de[k], "de " + k));
 });
 
 test("the page loads anyformat.js before converter.js; the worker downloads and runs nothing itself", () => {
@@ -105,4 +105,50 @@ test("pictures: the worker makes no request and runs nothing; the glue is the un
   assert.equal(p.hosted[0].p, "magick/0.0.47/magick.wasm");
   assert.ok(p.hosted[0].size > 10e6 && p.hosted[0].size < 100e6);
   assert.ok(p.apps.includes("converter"));
+});
+
+// CONV-3: sound and video with Mediabunny and Studio's own MP3/FLAC encoders.
+test("sound and video: plan, sound never becomes a video, picker inputs per output", () => {
+  assert.deepEqual(A.plan("Clip.MOV", ".mp4"), { engine: "av", out: "mp4", mime: "video/mp4", video: true, max: A.AV_MAX });
+  assert.equal(A.plan("clip.mp4", ".mp3").video, false);
+  assert.equal(A.plan("song.mp3", ".mp4"), null);
+  assert.equal(A.plan("song.mp3", ".mp3"), null);
+  assert.equal(A.plan("song.wav", ".flac").out, "flac");
+  assert.deepEqual(A.fromFor(".webm"), A.AV_VIDEO_IN);
+  assert.deepEqual(A.fromFor(".mp3"), A.AV_VIDEO_IN.concat(A.AV_SOUND_IN));
+  for (const ext of Object.keys(A.AV_WRITE)) { assert.ok(!A.WRITE[ext] && !A.PIC_WRITE[ext], ext + " belongs to one engine"); }
+  assert.ok(A.AV_LONG.mp3 >= 3600 && A.AV_LONG.flac >= 600);
+});
+
+test("sound and video: the 16-bit WAV reader takes RIFF, skips other chunks, keeps odd offsets", () => {
+  function wav(extra, ch, rate, samples) {
+    const data = new Int16Array(samples), head = 12 + extra.length + 24 + 8;
+    const b = new ArrayBuffer(head + data.byteLength), v = new DataView(b), u = new Uint8Array(b);
+    const put = (o, s) => { for (let i = 0; i < 4; i++) u[o + i] = s.charCodeAt(i); };
+    put(0, "RIFF"); v.setUint32(4, b.byteLength - 8, true); put(8, "WAVE");
+    u.set(extra, 12);
+    let o = 12 + extra.length;
+    put(o, "fmt "); v.setUint32(o + 4, 16, true); v.setUint16(o + 8, 1, true); v.setUint16(o + 10, ch, true); v.setUint32(o + 12, rate, true); v.setUint16(o + 22, 16, true);
+    o += 24; put(o, "data"); v.setUint32(o + 4, data.byteLength, true);
+    for (let i = 0; i < samples; i++) v.setInt16(o + 8 + i * 2, i - 3, true);
+    return b;
+  }
+  const w = A.wavPcm(wav([], 2, 44100, 8));
+  assert.deepEqual([w.rate, w.ch, w.frames, w.data[0], w.data[7]], [44100, 2, 4, -3, 4]);
+  // a LIST chunk of 3 bytes (+1 pad) puts data at an even offset; 1 byte + pad likewise
+  const odd = new Uint8Array([76, 73, 83, 84, 1, 0, 0, 0, 9, 0]);
+  const w2 = A.wavPcm(wav(Array.from(odd), 1, 22050, 5));
+  assert.deepEqual([w2.rate, w2.ch, w2.frames, w2.data[4]], [22050, 1, 5, 1]);
+  assert.equal(A.wavPcm(new ArrayBuffer(4)), null);
+});
+
+test("sound and video: Mediabunny and Studio's encoders come from orOS itself, nothing is downloaded", () => {
+  const src = read("converter/anyformat.js");
+  assert.match(src, /script\("vendor\/mediabunny\.min\.js", "Mediabunny"\)/);
+  assert.match(src, /script\("studio\/encode\.js", "StudioEncode"\)/);
+  assert.match(src, /script\("studio\/flac\.js", "StudioFlac"\)/);
+  const D = JSON.parse(read("packs.json"));
+  assert.ok(!D.packs.some((p) => /mediabunny/.test(JSON.stringify(p))));
+  const C = require("../converter/core.js");
+  for (const c of ["toolong", "codec", "nosound"]) assert.equal(C.errorCode(Object.assign(new Error(c), { code: c })), c);
 });

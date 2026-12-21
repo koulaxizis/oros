@@ -161,7 +161,7 @@
   // Error → one of the contract's codes, or "failed".
   function errorCode(err) {
     var c = err && typeof err === "object" ? err.code : "";
-    return c === "unsupported" || c === "bad" || c === "toobig" ? c : "failed";
+    return c === "unsupported" || c === "bad" || c === "toobig" || c === "toolong" || c === "codec" || c === "nosound" ? c : "failed";
   }
 
   // A disk path the Converter may read: under /internal, no "." or

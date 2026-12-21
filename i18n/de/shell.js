@@ -418,7 +418,7 @@ orosPack("de", "shell", {
  "cr.lichess-puzzle": "Aufgaben für den Aufgabentrainer, offline (Schach)",
  "cr.lrclib": "Songtexte, nur wenn du danach fragst (Musik)",
  "cr.mailerlite-mailchimp": "Verbundene Dienste: Abonnenten synchronisieren (Newsletter)",
- "cr.mediabunny": "Videodateien lesen und schreiben (Montage)",
+ "cr.mediabunny": "Video- und Tondateien lesen und schreiben (Montage, Konverter)",
  "cr.meteoalarm": "Amtliche Wetterwarnungen (Wetter)",
  "cr.demucs": "Ein Lied in Gesang, Schlagzeug, Bass und Rest trennen (Studio)",
  "cr.signalsmith": "Das Tempo eines Clips mit gleicher Tonhöhe, und seine Tonhöhe verschieben (Studio)",
