@@ -231,7 +231,9 @@
       // Πίνακας W12: AI use
       "w.kpi": "Your numbers", "d.kpi": "Balance, this month's money in and out, what you are owed and the month's orders, from Budget, Billing and Shop",
       "k.bal": "Balance", "k.in": "In this month", "k.out": "Out this month", "k.owed": "Owed to you", "k.owedLate": "{m} late", "k.owedNone": "nothing late",
-      "k.orders": "Orders this month", "k.wait": "{n} waiting", "k.prev": "last month {m}", "k.open": "{k}: {v}. Open {app}",
+      "k.orders": "Orders this month", "k.wait": "{n} waiting", "k.prev": "last month {m}", "k.yoy": "last year {m} ({p})", "k.yoyNone": "nothing a year ago",
+      "pd.aria": "Period of the numbers and the money chart", "pd.m": "Month", "pd.q": "Quarter", "pd.ytd": "This year", "pd.12m": "12 months",
+      "k.in.q": "In, last 3 months", "k.out.q": "Out, last 3 months", "k.in.ytd": "In this year", "k.out.ytd": "Out this year", "k.in.12m": "In, 12 months", "k.out.12m": "Out, 12 months", "fl.ly": "a year ago", "k.open": "{k}: {v}. Open {app}",
       "k.strict": "Hidden during Sensitive work", "k.none": "Budget, Billing and Shop fill this row as you use them.",
       "w.flow": "Money in and out", "d.flow": "Your money in and out month by month, from Budget, with this month against your average",
       "fl.in": "In", "fl.out": "Out", "fl.net": "This month {a}", "fl.avg": "Average of the last {n} months: in {i}, out {o}",
@@ -441,7 +443,9 @@
       "cs.wait": "Υπολογίζεται…", "cs.hint": "Μόνο πρόβλεψη: τίποτα δεν καταχωρείται. Πάτα για τα Έσοδα & Έξοδα.", "cs.chart": "Υπόλοιπο μέρα με τη μέρα", "cs.open": "Άνοιγμα",
       "w.kpi": "Τα νούμερά σου", "d.kpi": "Υπόλοιπο, έσοδα και έξοδα του μήνα, τι σου χρωστάνε και οι παραγγελίες του μήνα, από τα Έσοδα & Έξοδα, την Τιμολόγηση και το Κατάστημα",
       "k.bal": "Υπόλοιπο", "k.in": "Έσοδα μήνα", "k.out": "Έξοδα μήνα", "k.owed": "Σου χρωστάνε", "k.owedLate": "{m} καθυστερούν", "k.owedNone": "τίποτα σε καθυστέρηση",
-      "k.orders": "Παραγγελίες μήνα", "k.wait": "{n} σε αναμονή", "k.prev": "προηγ. μήνας {m}", "k.open": "{k}: {v}. Άνοιγμα: {app}",
+      "k.orders": "Παραγγελίες μήνα", "k.wait": "{n} σε αναμονή", "k.prev": "προηγ. μήνας {m}", "k.yoy": "πέρσι {m} ({p})", "k.yoyNone": "τίποτα πέρσι",
+      "pd.aria": "Περίοδος των αριθμών και του γραφήματος", "pd.m": "Μήνας", "pd.q": "Τρίμηνο", "pd.ytd": "Φέτος", "pd.12m": "12 μήνες",
+      "k.in.q": "Έσοδα τριμήνου", "k.out.q": "Έξοδα τριμήνου", "k.in.ytd": "Έσοδα φέτος", "k.out.ytd": "Έξοδα φέτος", "k.in.12m": "Έσοδα 12 μηνών", "k.out.12m": "Έξοδα 12 μηνών", "fl.ly": "πέρσι", "k.open": "{k}: {v}. Άνοιγμα: {app}",
       "k.strict": "Κρυφά όσο είναι ενεργή η Ευαίσθητη εργασία", "k.none": "Τα Έσοδα & Έξοδα, η Τιμολόγηση και το Κατάστημα γεμίζουν αυτή τη σειρά καθώς τα χρησιμοποιείς.",
       "w.flow": "Έσοδα και έξοδα", "d.flow": "Τα έσοδα και τα έξοδά σου μήνα με τον μήνα, από τα Έσοδα & Έξοδα, με τον τρέχοντα μήνα δίπλα στον μέσο όρο",
       "fl.in": "Έσοδα", "fl.out": "Έξοδα", "fl.net": "Αυτόν τον μήνα {a}", "fl.avg": "Μέσος όρος των τελευταίων {n} μηνών: έσοδα {i}, έξοδα {o}",
@@ -2722,6 +2726,34 @@
     if (R.active()) { R.stop(); return; }
     R.read({ text: speakLines(res).join("\n"), lang: LANG, app: "today" });
   }
+  // Πίνακας proposal 5 (BR-TODAY-59): one period for the number row and the
+  // money chart (this device), compared with the same months a year
+  // earlier (Budget stats `py`).
+  var PERIODS = ["m", "q", "ytd", "12m"], PD_KEY = "oros-today-period";
+  var period = (function () { try { var v = localStorage.getItem(PD_KEY); return PERIODS.indexOf(v) >= 0 ? v : "m"; } catch (e) { return "m"; } })();
+  function setPeriod(v) {
+    if (PERIODS.indexOf(v) < 0 || v === period) return;
+    period = v;
+    try { if (v === "m") localStorage.removeItem(PD_KEY); else localStorage.setItem(PD_KEY, v); } catch (e) {}
+    render();
+  }
+  // How many of the last months the period covers (the current one included).
+  function periodLen(ms) {
+    var n = ms.length;
+    if (!n) return 0;
+    if (period === "q") return Math.min(3, n);
+    if (period === "12m") return n;
+    if (period === "ytd") return Math.min(n, +ms[n - 1].mk.slice(5, 7));
+    return 1;
+  }
+  function pct(now, before) {
+    if (!before) return "";
+    var p = Math.round((now - before) / before * 100);
+    return (p > 0 ? "+" : "") + p + "%";
+  }
+  function periodSum(list, k, len) {
+    return list.slice(list.length - len).reduce(function (a, m) { return a + (m[k] || 0); }, 0);
+  }
   // Πίνακας P1 (BR-TODAY-56): quick entry. A few fields per kind,
   // handed to the shell (__orosQuickEntry), which opens the app's own
   // form or prefill through the command bar's bridge: the Dashboard
@@ -2994,8 +3026,15 @@
       var ms = b.months || [], cur = ms[ms.length - 1], prev = ms[ms.length - 2];
       if (typeof b.bal === "number") out.push({ k: "k.bal", v: cashMoney(b.bal, b.cur), app: "budget", tab: "money", neg: b.bal < 0 });
       if (cur) {
-        out.push({ k: "k.in", v: cashMoney(cur.i, b.cur), sub: prev ? t("k.prev", { m: cashMoney(prev.i, b.cur) }) : "", app: "budget", tab: "money" });
-        out.push({ k: "k.out", v: cashMoney(cur.o, b.cur), sub: prev ? t("k.prev", { m: cashMoney(prev.o, b.cur) }) : "", app: "budget", tab: "money" });
+        var len = periodLen(ms), py = Array.isArray(b.py) && b.py.length === ms.length ? b.py : null;
+        ["i", "o"].forEach(function (k) {
+          var now = periodSum(ms, k, len), sub = "";
+          if (py) {
+            var was = periodSum(py, k, len);
+            sub = was ? t("k.yoy", { m: cashMoney(was, b.cur), p: pct(now, was) }) : (period === "m" && prev ? t("k.prev", { m: cashMoney(prev[k], b.cur) }) : t("k.yoyNone"));
+          } else if (period === "m" && prev) sub = t("k.prev", { m: cashMoney(prev[k], b.cur) });
+          out.push({ k: (k === "i" ? "k.in" : "k.out") + (period === "m" ? "" : "." + period), v: cashMoney(now, b.cur), sub: sub, app: "budget", tab: "money" });
+        });
       }
     }
     if (iv && iv.cur && (iv.n || iv.bills)) {
@@ -3009,6 +3048,19 @@
     }
     return out;
   }
+  function periodPicker() {
+    var g = el("div", "pd-pick");
+    g.setAttribute("role", "group");
+    g.setAttribute("aria-label", t("pd.aria"));
+    PERIODS.forEach(function (v) {
+      var b = el("button", "chip pd-k", t("pd." + v));
+      b.type = "button";
+      b.setAttribute("aria-pressed", v === period ? "true" : "false");
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) setPeriod(v); });
+      g.appendChild(b);
+    });
+    return g;
+  }
   function kpiWidget(it, res) {
     var r = statsRes && statsRes.today === res.today ? statsRes.v : undefined;
     if (r === null && !editing) return null;
@@ -3020,6 +3072,7 @@
     if (r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
     var tab = lens(), list = kpiTiles(r).filter(function (x) { return tab === "all" || x.tab === tab; });
     if (!list.length) return editing ? box : null;
+    if (list.some(function (x) { return x.app === "budget"; })) box.appendChild(periodPicker());
     var row = el("div", "kpi-row");
     list.forEach(function (x) {
       var b = el("button", "kpi" + (x.warn ? " warn" : "") + (x.neg ? " neg" : ""));
@@ -3075,16 +3128,22 @@
     var box = chartShell(it, "flow-w", t("w.flow"), "budget");
     var st = chartState(box, r, function (v) { return v.budget && Array.isArray(v.budget.months) && v.budget.months.some(function (m) { return m.i || m.o; }); });
     if (st !== false) return st;
-    var b = r.budget, cur = b.cur, ms = b.months.slice(it.size === "M" ? -6 : -12);
+    // Proposal 5 (BR-TODAY-59): «Φέτος» shows January to now; the other
+    // periods keep the last 12 months (6 at size M) to see the trend.
+    var b = r.budget, cur = b.cur, want = period === "ytd" ? Math.max(1, +b.months[b.months.length - 1].mk.slice(5, 7)) : 12;
+    if (it.size === "M") want = Math.min(want, 6);
+    var ms = b.months.slice(-want), pys = Array.isArray(b.py) && b.py.length === b.months.length ? b.py.slice(-want) : null;
     // P5: only the months with money in or out (from the first one), so
     // the bars are wider; «Όλος ο χρόνος» shows every month.
     var first = 0;
     while (first < ms.length - 1 && !ms[first].i && !ms[first].o) first++;
     var cut = first > 0 && !ui.flowAll;
-    if (cut) ms = ms.slice(first);
+    if (cut) { ms = ms.slice(first); if (pys) pys = pys.slice(first); }
     var n = ms.length;
     var hi = 1;
     ms.forEach(function (m) { hi = Math.max(hi, m.i, m.o); });
+    var ly = pys && pys.some(function (m) { return m.i || m.o; });
+    if (ly) pys.forEach(function (m) { hi = Math.max(hi, m.i, m.o); });
     var W = 600, Hh = 170, top = 8, base = 140, slot = W / n, bw = Math.max(4, slot * 0.32);
     var past = ms.slice(0, -1).filter(function (m) { return m.i || m.o; });
     var avgI = past.length ? past.reduce(function (a, m) { return a + m.i; }, 0) / past.length : 0;
@@ -3093,11 +3152,18 @@
     var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart", role: "img",
       "aria-label": t("fl.aria", { i: cashMoney(now.i, cur), o: cashMoney(now.o, cur), ai: cashMoney(Math.round(avgI), cur), ao: cashMoney(Math.round(avgO), cur) }) });
     function h(v) { return (base - top) * v / hi; }
+    var ghosts = [];
     ms.forEach(function (m, i) {
       var x = i * slot + slot / 2;
+      if (ly) {          // proposal 5: a year ago, as outlines behind the bars
+        var pm = pys[i];
+        ghosts.push(svgEl("rect", { x: (x - bw - 1).toFixed(1), y: (base - h(pm.i)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(pm.i)).toFixed(1), rx: 2, class: "bar-ly in" }));
+        ghosts.push(svgEl("rect", { x: (x + 1).toFixed(1), y: (base - h(pm.o)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(pm.o)).toFixed(1), rx: 2, class: "bar-ly out" }));
+      }
       var gi = svgEl("rect", { x: (x - bw - 1).toFixed(1), y: (base - h(m.i)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.i)).toFixed(1), rx: 2, class: "bar-in" + (i === n - 1 ? " now" : "") });
       var go = svgEl("rect", { x: (x + 1).toFixed(1), y: (base - h(m.o)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.o)).toFixed(1), rx: 2, class: "bar-out" + (i === n - 1 ? " now" : "") });
       var tip = monthShort(m.mk) + ": " + t("fl.in") + " " + cashMoney(m.i, cur) + " · " + t("fl.out") + " " + cashMoney(m.o, cur);
+      if (ly && (pys[i].i || pys[i].o)) tip += " (" + t("fl.ly") + ": " + cashMoney(pys[i].i, cur) + " · " + cashMoney(pys[i].o, cur) + ")";
       [gi, go].forEach(function (r0) { var tt = svgEl("title"); tt.textContent = tip; r0.appendChild(tt); svg.appendChild(r0); });
       // P4 (BR-TODAY-58): the whole month slot is a button that opens
       // what the month is made of under the chart.
@@ -3111,6 +3177,7 @@
       lab.textContent = monthShort(m.mk);
       svg.appendChild(lab);
     });
+    ghosts.forEach(function (g) { svg.appendChild(g); });     // on top of the bars, so a year ago shows
     if (avgO) svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: (base - h(avgO)).toFixed(1), y2: (base - h(avgO)).toFixed(1), class: "avg-out" }));
     svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: base, y2: base, class: "bar-base" }));
     box.appendChild(svg);
@@ -3119,6 +3186,7 @@
     var o = el("span", "leg out"); o.appendChild(el("i")); o.appendChild(document.createTextNode(t("fl.out") + " " + cashMoney(now.o, cur))); leg.appendChild(o);
     var net = now.i - now.o;
     leg.appendChild(el("span", "leg net" + (net < 0 ? " neg" : ""), t("fl.net", { a: (net > 0 ? "+" : "") + cashMoney(net, cur) })));
+    if (ly) { var lg = el("span", "leg ly"); lg.appendChild(el("i")); lg.appendChild(document.createTextNode(t("fl.ly"))); leg.appendChild(lg); }
     box.appendChild(leg);
     if (past.length) box.appendChild(el("div", "more", t("fl.avg", { i: cashMoney(Math.round(avgI), cur), o: cashMoney(Math.round(avgO), cur), n: past.length })));
     var selM = null;

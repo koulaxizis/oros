@@ -154,6 +154,8 @@
       }
       var y = +ctx.today.slice(0, 4), m = +ctx.today.slice(5, 7), months = [], idx = {};
       var F = root.OrosBudgetFeed, cats = {}, byI = {}, byO = {};
+      // Πίνακας P5 (BR-TODAY-59): the same twelve months a year earlier.
+      var py = [], pidx = {};
       (Array.isArray(raw.cats) ? raw.cats : []).forEach(function (c) { if (c && typeof c.id === "string") cats[c.id] = c; });
       for (var i = 11; i >= 0; i--) {
         var mm = m - i, yy = y;
@@ -161,11 +163,17 @@
         var mk = yy + "-" + (mm < 10 ? "0" : "") + mm;
         idx[mk] = months.length;
         months.push({ mk: mk, i: 0, o: 0 });
+        var pmk = (yy - 1) + mk.slice(4);
+        pidx[pmk] = py.length;
+        py.push({ mk: pmk, i: 0, o: 0 });
       }
       (Array.isArray(raw.tx) ? raw.tx : []).forEach(function (x) {
         if (!x || typeof x.d !== "string" || typeof x.a !== "number" || x.d > ctx.today) return;
+        if (x.src === "pl" && !(x.ac && acc[x.ac])) return;
+        var pk = pidx[x.d.slice(0, 7)];
+        if (pk !== undefined) { if (x.k === "i") py[pk].i += x.a; else if (x.k === "o") py[pk].o += x.a; return; }
         var k = idx[x.d.slice(0, 7)];
-        if (k === undefined || (x.src === "pl" && !(x.ac && acc[x.ac]))) return;
+        if (k === undefined) return;
         if (x.k === "i") months[k].i += x.a; else if (x.k === "o") months[k].o += x.a;
         // Πίνακας P4 (BR-TODAY-58): what each month is made of, by main
         // category (a subcategory counts under its main one).
@@ -185,7 +193,7 @@
         });
       }
       months.forEach(function (mo, i) { mo.ic = top(byI[i]); mo.oc = top(byO[i]); });
-      return { cur: cur, bal: bal, months: months };
+      return { cur: cur, bal: bal, months: months, py: py };
     }
   };
 

@@ -901,3 +901,14 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .hbar.dd-row { cursor: pointer; border-radius: 6px; }
 .hbar.dd-row:hover { background: rgba(127,127,127,.1); }
 .hbar.dd-row:focus-visible, .dd-docs .dd-doc:focus-visible, .chart-leg .dd-leg:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 1px; }
+
+/* Πίνακας proposal 5 (BR-TODAY-59): one period, a year ago */
+.kpi-w .pd-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.kpi-w .pd-k { min-height: 30px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; font-size: .88em; cursor: pointer; }
+.kpi-w .pd-k[aria-pressed="true"] { background: var(--accent, #d4b13a); color: var(--accent-ink, #111); border-color: transparent; }
+.kpi-w .pd-k:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.flow-chart .bar-ly { fill: none; stroke-width: 1.5; stroke-dasharray: 3 2; opacity: .9; pointer-events: none; }
+.flow-chart .bar-ly.in { stroke: #fff3c4; }
+
+.flow-chart .bar-ly.out { stroke: #e06c75; }
+.chart-leg .leg.ly i { background: transparent; border: 1.5px dashed currentColor; box-sizing: border-box; }

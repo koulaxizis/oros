@@ -213,6 +213,7 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - In Customise, each card has **Height**: auto (from its content, the default), low, medium or tall. With a fixed height the content scrolls inside the card. Customise also says if the board still has holes, and beside which cards.
 - **Money in and out** shows only the months with money in or out, so the bars are wider. Use **Whole year** to see every month.
 - Tap a month in **Money in and out** to see what it is made of, by category, with **See the expenses** and **See the income** for that month in Budget. In **Owed to you**, tap a part of the colours to list its documents; each one opens in Billing. A title in **Best titles** opens it in Shop.
+- Above the numbers, pick the period: **Month**, **Quarter**, **This year** or **12 months**. Money in and out follow it, each compared with the same months a year earlier; the chart shows a year earlier as dashed outlines. The choice stays on this device.
 - **Your day** suggests your tasks with no time in the free stretches (dashed on the line of the day). Use `Plan here` to make the Calendar event, or **Another task…** to pick another one.
 - The Dashboard always speaks the orOS language. If you change the language, or another device changes it through sync, it switches by itself.
 
