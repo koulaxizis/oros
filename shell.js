@@ -13431,10 +13431,57 @@
     }, function () {});
   }
 
+  // AIQ-1 (AI usage): the figures aiquota.js reads (never a key) and its
+  // few settings travel in slice "aiquota" (key oros-aiquota-data), so a
+  // phone shows what the PC read. Registered here at boot, small; the
+  // merge is aiquota.js's own law: per source the newer reading (at),
+  // the settings by m. aiquota.js itself loads only where it is shown.
+  var AIQ_KEY = "oros-aiquota-data";
+  function aiqMerge(a, b) {
+    var Q = window.orosAIQuota;
+    if (Q && typeof Q.merge === "function") return Q.merge(a, b);
+    function o(x) { return x && typeof x === "object" && !Array.isArray(x) ? x : {}; }
+    a = o(a); b = o(b);
+    var sa = o(a.src), sb = o(b.src), src = {};
+    ["claude", "api", "cf", "groq"].forEach(function (k) {
+      var x = o(sa[k]), y = o(sb[k]);
+      var w = (Number(y.at) || 0) > (Number(x.at) || 0) ? sb[k] : (sa[k] || sb[k]);
+      if (w) src[k] = w;
+    });
+    var ta = o(a.set), tb = o(b.set);
+    return { v: 1, src: src, set: (Number(tb.m) || 0) > (Number(ta.m) || 0) ? tb : ta };
+  }
+  // Settings › Connected services › AI usage writes its settings here
+  // (the Settings app owns no data): interval, Groq model, budget.
+  window.__orosAiqSet = function (f) {
+    if (!f || typeof f !== "object") return false;
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(AIQ_KEY) || "null"); } catch (e) {}
+    if (!d || typeof d !== "object") d = { v: 1, src: {}, set: {} };
+    if (!d.set || typeof d.set !== "object") d.set = {};
+    if ([0, 5, 15, 30, 60].indexOf(f.iv) !== -1) d.set.iv = f.iv;
+    if (typeof f.model === "string" && /^[A-Za-z0-9._\/:-]{1,80}$/.test(f.model)) d.set.model = f.model;
+    if (typeof f.cap === "number" && isFinite(f.cap) && f.cap >= 0 && f.cap <= 1e7) d.set.cap = Math.round(f.cap * 100) / 100;
+    d.set.m = Date.now();
+    try { localStorage.setItem(AIQ_KEY, JSON.stringify(d)); } catch (e) { return false; }
+    if (window.orosSync && typeof window.orosSync.markDirty === "function") { try { window.orosSync.markDirty(); } catch (e) {} }
+    return true;
+  };
+  function registerAiqSlice() {
+    var S = window.orosSync;
+    if (!S || typeof S.registerSlice !== "function") return;
+    S.registerSlice("aiquota", function () {
+      try { return JSON.parse(localStorage.getItem(AIQ_KEY) || "null") || { v: 1, src: {}, set: {} }; } catch (e) { return { v: 1, src: {}, set: {} }; }
+    }, function (d) {
+      try { localStorage.setItem(AIQ_KEY, JSON.stringify(d)); } catch (e) {}
+    }, AIQ_KEY, aiqMerge);
+  }
+
   function initSyncIntegration() {
     registerShellSlice();
     registerMeSlice();
     registerLookSlice();     // LOOK-1: computers only, while the switch is on
+    registerAiqSlice();      // AIQ-1
     // WPPIC-1: a pulled picture shows once Vault Drive brought its file
     if (window.orosVault && typeof window.orosVault.onStatus === "function") {
       window.orosVault.onStatus(function (k) { if (k === "done" || k === "fetched") wppicFetch(); });
@@ -20973,6 +21020,8 @@
       phone: wgIsPhone,
       phoneUrl: function () { return window.orosWidgets.model.phoneUrlOf(location); },
       qr: wgQr,
+      version: function () { return APP_VERSION; },     // AIQ-1: aiquota.js from the precache
+      strict: function () { return !!strictLevelNow(); },  // AIQ-1: Sensitive work hides the Claude API figures
       running: function () { return !!state.running; },
       open: function (id) { openAppById(id); },
       openDay: function (ymd) { window.__orosOpenCalendar("-", ymd); },
