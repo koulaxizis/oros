@@ -372,9 +372,7 @@
 
   // ---- this window's localStorage, for the moved keys only ----
   store.join(w);
-  if (store === top && typeof store.leave === "function") {
-    try { w.addEventListener("pagehide", function () { try { store.leave(w); } catch (e) {} }); } catch (e) {}
-  }
+  if (store === top && store.leave) w.addEventListener("pagehide", function () { store.leave(w); });
   proto.getItem = function (k) {
     if (this === ls && store.moved(String(k))) return store.get(String(k));
     return oGet.apply(this, arguments);
@@ -653,26 +651,12 @@
 })();
 
 // MEM-1: observers a frame puts on the shell (watchPalette) go with the page (Bible IX).
-(function () {
-  "use strict";
-  var w = window;
-  if (w.top === w || w.__orosFrameGc) return;
-  var MO = w.MutationObserver;
-  if (typeof MO !== "function" || !MO.prototype || typeof MO.prototype.observe !== "function") return;
-  w.__orosFrameGc = 1;
-  var observe = MO.prototype.observe, held = [];
-  MO.prototype.observe = function (target) {
-    try {
-      var doc = target && (target.nodeType === 9 ? target : target.ownerDocument);
-      if (doc && doc !== w.document && held.indexOf(this) === -1) held.push(this);
-    } catch (e) {}
-    return observe.apply(this, arguments);
+(function (w) {
+  var P = w.MutationObserver && w.MutationObserver.prototype, ob = P && P.observe, held = [];
+  if (w.top === w || !ob) return;
+  P.observe = function (n) {
+    try { if ((n.nodeType === 9 ? n : n.ownerDocument) !== w.document) held.push(this); } catch (e) {}
+    return ob.apply(this, arguments);
   };
-  function letGo() {
-    var l = held;
-    held = [];
-    for (var i = 0; i < l.length; i++) { try { l[i].disconnect(); } catch (e) {} }
-  }
-  w.addEventListener("pagehide", letGo);
-  w.addEventListener("unload", letGo);
-})();
+  w.addEventListener("pagehide", function () { held.splice(0).forEach(function (o) { try { o.disconnect(); } catch (e) {} }); });
+})(window);
