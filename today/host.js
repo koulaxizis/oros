@@ -460,6 +460,21 @@
     try { if (window.orosMonitor && typeof window.orosMonitor.onChange === "function") return window.orosMonitor.onChange(fn); } catch (x) {}
     return function () {};
   }
+  // Πίνακας proposal 22 (BR-TODAY-80): Stock's consignment shops
+  // (provider consign(ctx)), or null when Stock is off.
+  function consign() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "stock" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("stock");
+      if (!p || typeof p.consign !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return p.consign(ctx) || []; } catch (x) { return null; }
+    });
+  }
   // Πίνακας proposal 28 (BR-TODAY-78): Claude's changes through orOS
   // Gate since the start of today, from every device (orosGate.changes,
   // synced), newest first: when, which app, which tool, how many items,
@@ -834,6 +849,7 @@
     syncInfo: syncInfo,
     onSync: onSync,
     gateChanges: gateChanges,
+    consign: consign,
     board: board,
     aiUse: aiUse,
     ship: ship,

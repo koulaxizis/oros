@@ -1106,3 +1106,12 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .rt-w .rt-p { grid-column: 1 / -1; text-align: end; color: var(--text-dim); font-size: .85em; }
 .rt-w .rt-p.late { color: var(--warn, #c0392b); font-weight: 600; }
 .rt-w .rt-acts { margin: 0 12px 8px; }
+.cn-w .rs-list { list-style: none; margin: 2px 12px 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.cn-w .rs-row { display: flex; align-items: center; gap: 8px; }
+.cn-w .rs-n { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 0 10px; min-height: 36px; padding: 4px 6px; text-align: start; font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.cn-w .rs-n:hover { background: var(--accent-soft); }
+.cn-w .rs-n:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.cn-w .rs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.cn-w .rs-a { white-space: nowrap; color: var(--text-dim); }
+.cn-w .rs-a.late { color: var(--warn, #c0392b); font-weight: 600; }
+.cn-w .rs-p { grid-column: 1 / -1; color: var(--text-dim); font-size: .85em; }

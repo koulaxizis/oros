@@ -217,6 +217,9 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.consign": "Bookstore consignments", "d.consign": "The shops that hold your books on consignment: copies there, what they should bring, and the next settlement day",
+      "cn.due": "settle by {d}", "cn.late": "settlement due since {d}", "cn.none": "no set settlement day", "cn.held": "{n} copies there", "cn.held1": "1 copy there",
+      "cn.value": "≈ {a} to collect", "cn.last": "last settled {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "No books on consignment",
       "w.returns": "Cancellations and refunds", "d.returns": "Your shop's cancelled and refunded orders this month and this year, against the completed ones",
       "rt.mo": "This month", "rt.yr": "This year", "rt.line": "{c} cancelled · {r} refunded", "rt.amt": "{a} refunded", "rt.rate": "{p} of orders",
       "rt.none": "No cancellations or refunds this month", "rt.see": "See them", "rt.seeFor": "See the cancelled and refunded orders of {s}",
@@ -518,6 +521,9 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.consign": "Παρακαταθήκες βιβλιοπωλείων", "d.consign": "Τα καταστήματα που έχουν τα βιβλία σου σε παρακαταθήκη: αντίτυπα εκεί, τι πρέπει να φέρουν και η επόμενη εκκαθάριση",
+      "cn.due": "εκκαθάριση έως {d}", "cn.late": "η εκκαθάριση εκκρεμεί από {d}", "cn.none": "χωρίς ορισμένη εκκαθάριση", "cn.held": "{n} αντίτυπα εκεί", "cn.held1": "1 αντίτυπο εκεί",
+      "cn.value": "≈ {a} για είσπραξη", "cn.last": "τελευταία εκκαθάριση {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "Κανένα βιβλίο σε παρακαταθήκη",
       "w.returns": "Ακυρώσεις και επιστροφές", "d.returns": "Οι ακυρωμένες παραγγελίες και οι επιστροφές χρημάτων του καταστήματός σου τον μήνα και τη χρονιά, απέναντι στις ολοκληρωμένες",
       "rt.mo": "Αυτόν τον μήνα", "rt.yr": "Φέτος", "rt.line": "{c} ακυρωμένες · {r} με επιστροφή", "rt.amt": "{a} επιστράφηκαν", "rt.rate": "{p} των παραγγελιών",
       "rt.none": "Καμία ακύρωση ή επιστροφή αυτόν τον μήνα", "rt.see": "Δες τες", "rt.seeFor": "Δες τις ακυρωμένες παραγγελίες και τις επιστροφές του {s}",
@@ -869,6 +875,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 22: Bookstore consignments joins a saved layout
+  // once, after Runs out soon.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-consign")) return;
+      localStorage.setItem("oros-today-consign", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["consign"], ["runout", "pre", "titles"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1253,6 +1271,7 @@
       preLoad(res);
       runoutLoad(res);
       taxLoad(res);
+      consignLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1731,6 +1750,7 @@
     if (id === "sync") return syncWidget(it);
     if (id === "gatechg") return gatechgWidget(it);
     if (id === "returns") return returnsWidget(it, res);
+    if (id === "consign") return consignWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4623,6 +4643,53 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 22 (BR-TODAY-80): consignments ----------
+  // Stock's consignment shops (host.consign → provider consign): copies
+  // held there, what they should bring (sale price less the shop's
+  // discount), the last and the next settlement (red once due). A row
+  // opens Stock's Consignment, where the settlement is made. Read only.
+  var cnRes, cnSeq = 0;
+  function consignLoad(res) {
+    var H = host(), my = ++cnSeq;
+    if (!H || typeof H.consign !== "function" || L.ids(layout).indexOf("consign") < 0) return;
+    H.consign().then(function (o) {
+      if (my !== cnSeq) return;
+      var was = JSON.stringify(cnRes);
+      cnRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(cnRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function cnDate(ymd) {
+    try { return new Date(ymd + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "short" }); } catch (e) { return ymd; }
+  }
+  function consignWidget(it) {
+    var H = host();
+    if (!H || typeof H.consign !== "function") return null;
+    var r = cnRes ? cnRes.v : undefined;
+    if ((r === null || (r && !r.length)) && !editing) return null;
+    var box = chartShell(it, "cn-w", t("w.consign"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (!r || !r.length) { box.appendChild(el("div", "more", t("cn.empty"))); return box; }
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 5 : 10, ul = el("ul", "rs-list");
+    r.slice(0, cap).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n");
+      var d = x.due ? t(x.late ? "cn.late" : "cn.due", { d: cnDate(x.due) }) : t("cn.none");
+      var u = x.units === 1000 ? t("cn.held1") : t("cn.held", { n: roQty(x.units) });
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.n));
+      b.appendChild(el("span", "rs-a" + (x.late ? " late" : ""), d));
+      var sub = u + (x.value > 0 ? " · " + t("cn.value", { a: cashMoney(x.value, x.cur || "EUR") }) : "") +
+                (x.last && it.size !== "S" ? " · " + t("cn.last", { d: cnDate(x.last) }) : "");
+      b.appendChild(el("span", "rs-p", sub));
+      b.setAttribute("aria-label", t("cn.row", { n: x.n, d: d, u: u }));
+      b.addEventListener("click", function () { if (!editing) H.open("stock", { view: "cons" }); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
     return box;
   }
 

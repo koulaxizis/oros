@@ -38,6 +38,35 @@
     // supplier and losses) → [{ id, n, q, unit, days, out }] for items
     // that are not archived, with a pace, gone within 90 days (≤ 20,
     // soonest first; q in thousandths, days rounded down). Read-only.
+    // Πίνακας proposal 22 (BR-TODAY-80): each consignment shop (a
+    // warehouse with consignment on, not archived): what it holds (units,
+    // and what it should bring at the sale price less the shop's
+    // discount), the last settlement and the next one (every n months
+    // from the last, else from the first delivery; "" when n = 0).
+    // → [{ id, n, units, value, cur, last, due, late }] soonest first.
+    consign: function (ctx) {
+      var C = root.OrosStockCore, raw = ctx.readJSON(KEY);
+      if (!C || typeof C.consList !== "function" || !raw || !Array.isArray(raw.whs)) return [];
+      var data = C.merge(raw, raw, ctx.now), items = {}, out = [];
+      (data.items || []).forEach(function (it) { items[it.id] = it; });
+      var cur = data.settings && typeof data.settings.cur === "string" ? data.settings.cur : "EUR";
+      C.consList(data).forEach(function (r) {
+        var w = r.wh.id, held = C.qtyIn(data, w), units = 0, value = 0;
+        Object.keys(held).forEach(function (i) {
+          var q = held[i];
+          if (!(q > 0)) return;
+          units += q;
+          var p = items[i] && items[i].price > 0 ? items[i].price : 0;
+          value += Math.round(q / 1000 * p * (100 - (r.cons.disc || 0)) / 100);
+        });
+        var last = C.lastSettle(data, w), since = last || (typeof C.firstIn === "function" ? C.firstIn(data, w) : "");
+        var due = r.cons.every > 0 && since && units > 0 ? C.addMonths(since, r.cons.every) : "";
+        if (!units && !due) return;
+        out.push({ id: w, n: String(r.wh.name || ""), units: units, value: value, cur: cur, last: last, due: due, late: !!due && due <= ctx.today });
+      });
+      out.sort(function (a, b) { return (a.due || "9999") < (b.due || "9999") ? -1 : (a.due || "9999") > (b.due || "9999") ? 1 : (a.n < b.n ? -1 : 1); });
+      return out.slice(0, 20);
+    },
     runout: function (ctx) {
       var C = root.OrosStockCore, raw = ctx.readJSON(KEY);
       if (!C || !raw || !Array.isArray(raw.items) || !raw.items.length) return [];
