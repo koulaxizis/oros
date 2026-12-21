@@ -112,3 +112,15 @@ test("Writer saves equations as LaTeX and offers Insert › Equation", () => {
   assert.ok(html.indexOf("../mathkit/mathkit.js") < html.indexOf('src="io.js'), "mathkit before io.js (Markdown import)");
   assert.ok(/data-app="[^"]*\bmathkit\b/.test(html));
 });
+
+test("Slides: an equation item keeps its LaTeX and never turns", () => {
+  const C = require("../slides/core.js").OrosSlidesCore;
+  const x = C.normItem({ id: "it-abc123", m: 1, s: "sl-abc123", k: "math", x: 10, y: 20, w: 300, h: 100, r: 45, mt: { x: "\\frac{a}{b}", d: false }, fc: "t:a1" });
+  assert.ok(x, "math is a known kind");
+  assert.deepStrictEqual(x.mt, { x: "\\frac{a}{b}", d: false });
+  assert.strictEqual(x.r, 0);
+  assert.strictEqual(x.fc, "t:a1");
+  const y = C.normItem({ id: "it-abc124", m: 1, s: "sl-abc123", k: "math", mt: { x: "a\u0000b" } });
+  assert.strictEqual(y.mt.x, "a b");
+  assert.strictEqual(y.fc, "t:fg");
+});

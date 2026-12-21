@@ -196,7 +196,7 @@
         ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(function (h) {
           var hd = el("div", "hd hd-" + h); hd.setAttribute("data-h", h); box.appendChild(hd);
         });
-        if (it.k !== "table" && it.k !== "chart") { var rot = el("div", "hd hd-rot"); rot.setAttribute("data-h", "rot"); box.appendChild(rot); }
+        if (it.k !== "table" && it.k !== "chart" && it.k !== "math") { var rot = el("div", "hd hd-rot"); rot.setAttribute("data-h", "rot"); box.appendChild(rot); }
       }
       ov.appendChild(box);
     } else if (sel.length > 1) {
@@ -359,7 +359,7 @@
           if (!x) return;
           var c = rotP(o.x + o.w / 2 - gc.x, o.y + o.h / 2 - gc.y, da);
           x.x = Math.round(gc.x + c.x - o.w / 2); x.y = Math.round(gc.y + c.y - o.h / 2);
-          if (x.k !== "table" && x.k !== "chart") x.r = ((Math.round((o.r || 0) + da) % 360) + 540) % 360 - 180;
+          if (x.k !== "table" && x.k !== "chart" && x.k !== "math") x.r = ((Math.round((o.r || 0) + da) % 360) + 540) % 360 - 180;
           x.m = nw; C.touchSlide(dt, x.s, nw);
         });
       });
@@ -443,6 +443,7 @@
       else if (it.k === "image" && !it.img) SL.io.placeImage(it.id);
       else if (it.k === "table" && d.was && !it.lk) SL.dlg.table(it.id);
       else if (it.k === "chart" && d.was && !it.lk) SL.dlg.chart(it.id);
+      else if (it.k === "math" && d.was && !it.lk) SL.dlg.math(it.id);
       else drawOverlay();
       return;
     }
@@ -458,6 +459,7 @@
     else if (it.k === "image") SL.io.placeImage(it.id);
     else if (it.k === "table") SL.dlg.table(it.id);
     else if (it.k === "chart") SL.dlg.chart(it.id);
+    else if (it.k === "math" && !it.lk) SL.dlg.math(it.id);
   }
 
   // ---------- 4. Item edits, insert tools, clipboard ----------
@@ -539,6 +541,7 @@
       ED.addItem({ k: "line", x: Math.round(w / 2 - 300), y: 499, w: 600, h: 2, st: "t:fg", sw: 6 });
     } else if (kind === "table") SL.newTable();
     else if (kind === "chart") SL.newChart();
+    else if (kind === "math") SL.dlg.math(null);
   };
 
   // Group / ungroup the selection (one undo step each).
@@ -1064,6 +1067,7 @@
     tb("line", t("tool.line"), function () { ED.insert("line"); });
     tb("table", t("tool.table"), function () { ED.insert("table"); });
     tb("chart", t("tool.chart"), function () { ED.insert("chart"); });
+    if (window.OrosMath) tb("math", SL.mathWord("btn"), function () { ED.insert("math"); });
     host.appendChild(el("span", "spacer"));
     var fmt = tb("format", t("tool.format"), function () { SL.panels.toggle(); }, "tool-format");
     fmt.id = "tool-format";

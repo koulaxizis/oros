@@ -36,6 +36,8 @@
 //                        \htmlClass…), errors drawn in place, never
 //                        thrown; offline without KaTeX the source stays
 //   load() → Promise<katex>
+//   picture(tex, { w, h, px, color, display }) → Promise<{ canvas, w, h } | null>
+//                        the equation drawn into a canvas (Slides, Layout)
 //   palette({ onInsert(str), tex, display, lang })  the equation
 //                        window: type LaTeX or pick symbols, live preview
 //   insert(textarea, str)  puts str at the caret (browser Undo works)
@@ -203,29 +205,34 @@
     if (root.katex && root.katex.render) return Promise.resolve(root.katex);
     if (loading) return loading;
     var doc = root.document;
-    loading = new Promise(function (resolve, reject) {
-      if (!doc.querySelector("link[data-om-katex]")) {
-        var l = doc.createElement("link");
-        l.rel = "stylesheet";
-        l.href = base + "katex.min.css";
-        l.setAttribute("data-om-katex", "");
-        doc.head.appendChild(l);
-      }
+    var css = new Promise(function (resolve) {
+      var l = doc.querySelector("link[data-om-katex]");
+      if (l) { resolve(); return; }
+      l = doc.createElement("link");
+      l.rel = "stylesheet";
+      l.href = base + "katex.min.css";
+      l.setAttribute("data-om-katex", "");
+      l.onload = l.onerror = function () { resolve(); };
+      doc.head.appendChild(l);
+    });
+    var js = new Promise(function (resolve, reject) {
       var sc = doc.createElement("script");
       sc.src = base + "katex.min.js";
       sc.onload = function () { root.katex && root.katex.render ? resolve(root.katex) : reject(new Error("no-katex")); };
       sc.onerror = function () { reject(new Error("no-katex")); };
       doc.head.appendChild(sc);
     });
+    loading = Promise.all([js, css]).then(function (r) { return r[0]; });
     loading.catch(function () { loading = null; });
     return loading;
   }
 
   var OPTS = { throwOnError: false, trust: false, strict: "ignore", maxSize: 20, maxExpand: 500, output: "htmlAndMathml" };
-  function draw(K, el, tex, display) {
+  function draw(K, el, tex, display, html) {
     var o = {};
     Object.keys(OPTS).forEach(function (k) { o[k] = OPTS[k]; });
     o.displayMode = !!display;
+    if (html) o.output = "html";
     try { K.render(String(tex).slice(0, MAX), el, o); return true; }
     catch (e) { el.textContent = tex; el.classList.add("om-bad"); return false; }
   }
@@ -285,6 +292,70 @@
       }
       return n;
     }, function () { return 0; });
+  }
+
+  // ---------- 4b. An equation as a picture (canvas apps, PDF) ----------
+  // KaTeX's HTML inside an SVG <foreignObject>, with the KaTeX fonts
+  // embedded as data: URLs (an SVG picture loads nothing itself), drawn
+  // into a canvas: w × h units at px pixels per unit, the equation
+  // scaled to fit and centred. Chromium and Firefox keep the canvas
+  // readable (PNG/PDF export); where a browser does not, drawing still
+  // shows it. Resolves null when KaTeX is missing.
+  var faces = null;
+  function fontCss() {
+    if (faces) return faces;
+    faces = fetch(base + "katex.min.css").then(function (r) { return r.text(); }).then(function (css) {
+      var names = {}, re = /url\((fonts\/[A-Za-z0-9_-]+\.woff2)\)/g, m;
+      while ((m = re.exec(css))) names[m[1]] = 1;
+      return Promise.all(Object.keys(names).map(function (n) {
+        return fetch(base + n).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+          var b = new Uint8Array(buf), str = "";
+          for (var i = 0; i < b.length; i += 0x8000) str += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+          return [n, "data:font/woff2;base64," + root.btoa(str)];
+        });
+      })).then(function (pairs) {
+        pairs.forEach(function (p) { css = css.split("url(" + p[0] + ")").join("url(" + p[1] + ")"); });
+        // the .woff / .ttf fallbacks are not shipped: an SVG picture could not load them anyway
+        return css.replace(/,\s*url\(fonts\/[^)]+\)\s*format\("(?:woff|truetype)"\)/g, "");
+      });
+    });
+    faces.catch(function () { faces = null; });
+    return faces;
+  }
+  function picture(tex, o) {
+    o = o || {};
+    var doc = root.document, W = Math.max(1, +o.w || 0), H = Math.max(1, +o.h || 0), px = Math.min(4, Math.max(0.25, +o.px || 1));
+    return Promise.all([load(), fontCss()]).then(function (r) {
+      var K = r[0], css = r[1];
+      var box = doc.createElement("div");
+      box.style.cssText = "position:absolute;left:-99999px;top:0;display:inline-block;white-space:nowrap;padding:.15em .2em;font-size:48px;line-height:1.2;color:" +
+        (/^#[0-9a-fA-F]{3,8}$/.test(o.color || "") ? o.color : "#000");
+      draw(K, box, tex, o.display !== false, true);
+      doc.body.appendChild(box);
+      return (doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve()).then(function () {
+        var rc = box.getBoundingClientRect(), w = Math.max(1, Math.ceil(rc.width)), h = Math.max(1, Math.ceil(rc.height));
+        box.style.position = "static";
+        box.style.left = "0";
+        var xml = new root.XMLSerializer().serializeToString(box);
+        box.remove();
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject x="0" y="0" width="' + w + '" height="' + h +
+          '"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[' + css.replace(/\]\]>/g, "") + ']]></style>' + xml + "</div></foreignObject></svg>";
+        return new Promise(function (resolve) {
+          var img = new root.Image();
+          img.onload = function () {
+            var cw = W ? Math.round(W * px) : Math.round(w * px), ch = H ? Math.round(H * px) : Math.round(h * px);
+            if (!o.w || !o.h) { cw = Math.round(w * px); ch = Math.round(h * px); }
+            var cv = doc.createElement("canvas");
+            cv.width = Math.max(1, cw); cv.height = Math.max(1, ch);
+            var k = Math.min(cv.width / w, cv.height / h), dw = w * k, dh = h * k;
+            try { cv.getContext("2d").drawImage(img, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh); } catch (e) { resolve(null); return; }
+            resolve({ canvas: cv, w: w, h: h });
+          };
+          img.onerror = function () { resolve(null); };
+          img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        });
+      });
+    }, function () { return null; });
   }
 
   // ---------- 5. Inserting into a textarea ----------
@@ -432,7 +503,7 @@
   var api = {
     VERSION: VERSION, MAX: MAX, STRINGS: STRINGS, GROUPS: GROUPS, OPTS: OPTS,
     at: at, split: split, has: has, wrap: wrap,
-    node: node, append: append, typeset: typeset, strip: strip, watch: watch, load: load, palette: palette, insert: insert, t: t
+    node: node, append: append, typeset: typeset, strip: strip, watch: watch, picture: picture, load: load, palette: palette, insert: insert, t: t
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OrosMath = api;
