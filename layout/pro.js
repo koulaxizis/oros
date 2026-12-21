@@ -113,6 +113,9 @@
     var side = function (v) { return typeof v === "number" && v >= 0 ? v : bl; };
     var bt = side(st.bt), bb = side(st.bb), bi = side(st.bi), bo = side(st.bo);
     var mg = function (v, d) { return typeof v === "number" && v >= 0 ? v : d; };
+    // a margin canon (T2) where no margin is given; t b i o given still win
+    var cn = st.canon && starter() ? starter().canon(st.canon, w / MM, h / MM) : null;
+    if (cn) ["t", "b", "i", "o"].forEach(function (k) { if (!(typeof st[k] === "number" && st[k] >= 0)) st[k] = Math.round(cn[k] * 100) / 100; });
     var doc = M.newDoc({
       name: st.title || "", w: w, h: h, unit: u === "px" ? "pt" : u, bleed: Math.max(bt, bb, bi, bo) * MM,
       mt: mg(st.t, 15) * MM, mb: mg(st.b, 15) * MM, mi: mg(st.i, 15) * MM, mo: mg(st.o, 15) * MM,
@@ -131,7 +134,7 @@
   function fromStarter(SK, st, w, h, now) {
     var LYw = !node && root.LY;
     var doc = SK.build({
-      kind: st.starter, w: w, h: h, pair: st.pair || "", now: now, name: st.title || "",
+      kind: st.starter, w: w, h: h, pair: st.pair || "", margins: st.canon || "", now: now, name: st.title || "",
       meta: { title: st.title || "" }, t: LYw && LYw.t, names: LYw && LYw.startUI && LYw.startUI.names
     });
     var s = doc.setup, x = s.ext || {};

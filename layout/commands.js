@@ -74,7 +74,9 @@
     color: { t: "enum", v: ["rgb", "cmyk"], def: "rgb" }, icc: { t: "enum", v: ["", "fogra39"], def: "" },
     // a starter book (LY-N1, layout/starters.js) and its type pair
     starter: { t: "enum", v: ["", "novel", "stories", "poetry", "essay", "study", "children", "photo", "cookbook", "catalogue", "magazine", "workbook", "zine"], def: "" },
-    pair: { t: "enum", v: ["", "noto", "garamond", "literata", "alegreya", "sans"], def: "" },
+    pair: { t: "enum", v: ["", "noto", "garamond", "literata", "alegreya", "gfs", "sans"], def: "" },
+    // a margin canon from the page's proportions (T2, layout/starters.js canon)
+    canon: { t: "enum", v: ["", "vdg", "twelfths", "tschichold"], def: "" },
     // LY-COVER (Γ8): a cover spread for any trim w × h: back · spine · front, the spine from
     // pages × the paper's thickness per sheet (or typed), fold guides; inner adds the inside of the cover
     cover: { t: "bool", def: 0 }, book_pages: { t: "int", lo: 0, hi: 5000, def: 0 }, sheet: { t: "num", lo: 0, hi: 1, def: 0, dp: 3 },
@@ -313,7 +315,8 @@
     "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|cm|pt|in|px, n pages, facing (facing pages, default true), " +
     "side right|left (the side of the first page), mm the bleed on every side in mm, or bt bb bi bo for top, bottom, inside and outside (-1 = as mm), slug in mm, " +
     "margins t b i o in mm (-1 = 15; or margins \"t b i o\" as one text, one number = all four), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
-    "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, Fira Sans); " +
+    "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|gfs|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, GFS Didot + GFS Neohellenic (Didot has no italic or bold: Noto Serif stands in), Fira Sans); " +
+    "canon vdg|twelfths|tschichold (margins from the page's proportions: vdg = Van de Graaf, inside and head 1/9 of the width and height, outside and foot twice that; twelfths the same with 1/12, more text; tschichold 2:3:4:6 from 1/9 of the width; with or without a starter; t b i o given still win; also margins \"vdg\"); " +
     "cover true: a cover spread instead, for any trim w × h in mm (one page: back cover · spine · front cover, flaps when flap > 0 mm, bleed mm all round, fold guides at the spine and flaps, the title on the front and the spine): " +
     "the spine = the book's pages (book_pages) / 2 sheets × sheet (the paper's thickness per sheet in mm, e.g. 0.115 for 150 g silk) + 0.5 mm, or paper u70|u80|u90|u100|bulk80|bulk90|c115|c135|c150|silk150 for a typical thickness, or spine in mm as the printer gave it (wins); " +
     "inner true adds page 2, the inside of the cover (inside front · spine · inside back, same guides), for a printed inner cover; place pictures and texts on it with place, frame and picture" +
@@ -472,6 +475,10 @@
       if (okPg(o.dest)) delete o.dest;
     }
     // create margins "t b i o" (one number = all four, two = t/b and i/o, as CSS)
+    if (o.op === "create" && typeof o.margins === "string" && /^\s*(canon\s+)?(vdg|twelfths|tschichold)\s*$/i.test(o.margins)) {
+      if (!given2(o.canon)) o.canon = o.margins.trim().split(/\s+/).pop().toLowerCase();
+      delete o.margins;
+    }
     if (o.op === "create" && given2(o.margins)) {
       var mv = o.margins, nums;
       if (mv && typeof mv === "object" && !Array.isArray(mv)) nums = [mv.t, mv.b, mv.i, mv.o];
