@@ -40,7 +40,7 @@
     "files_link": { "app": "files", "how": { "en": "Right-click › Share › Link", "el": "Δεξί κλικ › Κοινοποίηση › Σύνδεσμος", "de": "Rechtsklick › Teilen › Link" } },
     "files_upload": { "app": "files", "how": { "en": "Files › Upload, or drag files into the window", "el": "Αρχεία › Μεταφόρτωση, ή σύρσιμο αρχείων στο παράθυρο", "de": "Dateien › Hochladen oder Dateien ins Fenster ziehen" } },
     "mockup_render": { "app": "mockups", "how": { "en": "Open a mockup › Picture › Export", "el": "Άνοιγμα μοκέτας › Εικόνα › Εξαγωγή", "de": "Ein Mockup öffnen › Bild › Exportieren" } },
-    "music_rhythms": { "app": "studio", "how": { "en": "Help › Rhythms (meter, grouping, tempo, grooves and the band of each style)", "el": "Βοήθεια › Ρυθμοί (μέτρο, ομαδοποίηση, τέμπο, grooves και η μπάντα κάθε ύφους)", "de": "Hilfe › Rhythmen (Takt, Gruppierung, Tempo, Grooves und die Band jedes Stils)" } },
+    "music_rhythms": { "app": "studio", "how": { "en": "Rhythms, next to the key (meter, grouping, tempo, grooves and the band of each style)", "el": "Ρυθμοί, δίπλα στην κλίμακα (μέτρο, ομαδοποίηση, τέμπο, grooves και η μπάντα κάθε ύφους)", "de": "Rhythmen, neben der Tonart (Takt, Gruppierung, Tempo, Grooves und die Band jedes Stils)" } },
     "studio_import": { "app": "studio", "how": { "en": "Studio › Import a project", "el": "Studio › Εισαγωγή έργου", "de": "Studio › Ein Projekt importieren" } },
     "studio_stems": { "app": "studio", "how": { "en": "Clip › Split into parts", "el": "Κλιπ › Χωρισμός σε μέρη", "de": "Clip › In Teile aufteilen" } },
     "studio_to_midi": { "app": "studio", "how": { "en": "Clip › To MIDI", "el": "Κλιπ › Σε MIDI", "de": "Clip › Zu MIDI" } },
