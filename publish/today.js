@@ -59,6 +59,21 @@
       if (late.length) out.push({ id: "subs", due: null, title: tr(ctx.lang, "td.subs", { n: late.length }), kind: "info", target: { view: "subs" },
                                acts: [{ k: "list", target: { view: "subs" } }] });
       return out;
+    },
+    // Πίνακας proposal 15 (BR-TODAY-73): each title's shop products and
+    // print run, so the Dashboard can put a title's pre-orders beside it:
+    // [{ id, t, run, rel, pids: [product id] }] for titles with a shop
+    // product (≤ 200). Read-only.
+    runs: function (ctx) {
+      var d = ctx.readJSON(KEY), out = [];
+      (d && Array.isArray(d.titles) ? d.titles : []).forEach(function (x) {
+        if (!x || typeof x !== "object" || x.del || typeof x.id !== "string" || typeof x.t !== "string") return;
+        var pids = (Array.isArray(x.fmts) ? x.fmts : []).map(function (f) { return f && f.wp && typeof f.wp.id === "number" ? f.wp.id : 0; }).filter(function (n) { return n > 0; });
+        if (!pids.length) return;
+        var run = typeof x.run === "number" && x.run > 0 && x.run <= 1000000 ? Math.round(x.run) : 0;
+        out.push({ id: x.id, t: x.t.slice(0, 200), run: run, rel: typeof x.rel === "string" ? x.rel : "", pids: pids.slice(0, 12) });
+      });
+      return out.slice(0, 200);
     }
     // no open(): Today falls back to __orosOpenAt("publish", target)
   };

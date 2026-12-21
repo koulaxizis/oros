@@ -397,6 +397,21 @@
       try { return p.unbilled(ctx); } catch (x) { return null; }
     });
   }
+  // Πίνακας proposal 15 (BR-TODAY-73): Publishing's titles with their
+  // shop products and print run (provider runs(ctx)), or [].
+  function runs() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "publish" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve([]);
+    return loadApp(app, version).then(function () {
+      var p = provider("publish");
+      if (!p || typeof p.runs !== "function") return [];
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return p.runs(ctx) || []; } catch (x) { return []; }
+    });
+  }
   var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
     var e = env(), version = "";
@@ -744,6 +759,7 @@
     stats: stats,
     timer: timer,
     unbilled: unbilled,
+    runs: runs,
     board: board,
     aiUse: aiUse,
     ship: ship,

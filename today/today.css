@@ -1016,6 +1016,19 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .bill-w .rs-p { grid-column: 1 / -1; color: var(--text-dim); font-size: .85em; }
 .bill-w .rs-pay { flex: 0 0 auto; }
 .bill-w .ship-more { margin: 0 12px 4px; }
+/* Πίνακας proposal 15 (BR-TODAY-73): pre-orders */
+.pre-w .ship-shop { margin: 6px 12px 2px; font-weight: 700; font-size: .9em; overflow-wrap: anywhere; }
+.pre-w .pre-list { list-style: none; margin: 2px 12px 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pre-w .pre-row { display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 40px; padding: 5px 6px; text-align: start; font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.pre-w .pre-row:hover { background: var(--accent-soft); }
+.pre-w .pre-row:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.pre-w .pre-t { font-weight: 600; overflow-wrap: anywhere; }
+.pre-w .pre-q { font-variant-numeric: tabular-nums; }
+.pre-w .pre-q.over { color: var(--warn, #c0392b); font-weight: 600; }
+.pre-w .pre-m { color: var(--text-dim); font-size: .85em; }
+.pre-w .us-bar { display: block; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.pre-w .us-bar .us-fill { display: block; height: 100%; background: var(--accent); }
+.pre-w .us-bar.over .us-fill { background: var(--warn, #c0392b); }
 /* Πίνακας proposal 12 (BR-TODAY-66): your own cards */
 .cust-w .cust-num { display: block; width: calc(100% - 24px); margin: 2px 12px 10px; padding: 4px 0; text-align: start; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
 .cust-w .cust-num:hover { background: var(--accent-soft); }

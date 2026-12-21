@@ -140,6 +140,30 @@
     return out;
   }
 
+  // Πίνακας proposal 15 (BR-TODAY-73): each shop's pre-order titles
+  // (digest x.dates.pre, state preorder or tba) with this year's copies
+  // and orders of that product (x.titles rows, same id) →
+  // [{ acct, site, m, rows: [{ id, n, r, pe, st, q, o }] }], soonest first.
+  function preorders(ctx) {
+    if (!shopAllowed() || !shopOn(ctx)) return [];
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
+    var out = [];
+    if (isObj(d) && isObj(d.shops)) Object.keys(d.shops).sort().forEach(function (a) {
+      var e = d.shops[a], x = isObj(e) && isObj(e.x) ? e.x : null;
+      var pre = x && isObj(x.dates) && Array.isArray(x.dates.pre) ? x.dates.pre : [];
+      var by = {};
+      (x && isObj(x.titles) && Array.isArray(x.titles.rows) ? x.titles.rows : []).forEach(function (r) { if (isObj(r) && r.id > 0) by[r.id] = r; });
+      var rows = pre.filter(function (p) { return isObj(p) && typeof p.n === "string" && p.n && (p.st === "preorder" || p.st === "tba"); }).map(function (p) {
+        var t = by[p.id] || {};
+        return { id: Number(p.id) || 0, n: p.n.slice(0, 120), r: typeof p.r === "string" ? p.r : "", pe: typeof p.pe === "string" ? p.pe : "", st: p.st,
+                 q: Number(t.q) || 0, o: Number(t.o) || 0 };
+      }).sort(function (p, q) { return (p.r || "9999") < (q.r || "9999") ? -1 : (p.r || "9999") > (q.r || "9999") ? 1 : (p.n < q.n ? -1 : 1); }).slice(0, 30);
+      if (rows.length) out.push({ acct: a, site: typeof x.site === "string" ? x.site : "", m: Number(e.m) || 0, rows: rows });
+    });
+    return out;
+  }
+
   // ---------- PIN-REF: ask for a read ----------
   var askedAt = 0;
   function ask(fresh) {
@@ -293,6 +317,7 @@
     sites: sites, signals: signals, catalogue: catalogue, name: name, sizes: sizes,
     widget: widget, ask: ask, ageOf: ageOf, staleSites: staleSites, refreshBtn: refreshBtn, when: when,
     allowed: function (ctx) { return shopAllowed() && shopOn(ctx); }, openUrl: openUrl,   // Πίνακας proposal 20 (BR-TODAY-70)
-    splits: splits                                                                          // Πίνακας proposal 21 (BR-TODAY-71)
+    splits: splits,                                                                         // Πίνακας proposal 21 (BR-TODAY-71)
+    preorders: preorders                                                                    // Πίνακας proposal 15 (BR-TODAY-73)
   };
 })();

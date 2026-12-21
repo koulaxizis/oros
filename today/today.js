@@ -217,6 +217,10 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.pre": "Pre-orders", "d.pre": "Each pre-order title's copies ordered so far, beside its print run from Publishing",
+      "pr.copies": "{n} copies pre-ordered", "pr.orders": "{n} orders", "pr.run": "of a print run of {n}", "pr.noRun": "no print run set",
+      "pr.rel": "out {d}", "pr.tba": "date to be announced", "pr.end": "pre-orders end {d}", "pr.row": "{t}: {c}, {r}",
+      "pr.over": "Pre-orders are above the print run", "pr.setRun": "Set the print run in Publishing, on the title",
       "w.bill": "To invoice", "d.bill": "Time and extra charges from Timesheet not invoiced yet, per client, with Invoice now",
       "bi.total": "{a} to invoice", "bi.none": "Nothing left to invoice", "bi.noCli": "No client", "bi.inv": "Invoice now",
       "bi.invTo": "Invoice {c} now", "bi.since": "since {d}", "bi.row": "{c}: {t}, {a}, since {d}", "bi.more": "{n} more in Timesheet",
@@ -489,6 +493,10 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.pre": "Προπαραγγελίες", "d.pre": "Πόσα αντίτυπα έχει προπαραγγείλει κάθε τίτλος, δίπλα στο τιράζ του από τις Εκδόσεις",
+      "pr.copies": "{n} αντίτυπα σε προπαραγγελία", "pr.orders": "{n} παραγγελίες", "pr.run": "από τιράζ {n}", "pr.noRun": "χωρίς τιράζ",
+      "pr.rel": "κυκλοφορεί {d}", "pr.tba": "ημερομηνία προς ανακοίνωση", "pr.end": "οι προπαραγγελίες λήγουν {d}", "pr.row": "{t}: {c}, {r}",
+      "pr.over": "Οι προπαραγγελίες ξεπερνούν το τιράζ", "pr.setRun": "Όρισε το τιράζ στις Εκδόσεις, στον τίτλο",
       "w.bill": "Για τιμολόγηση", "d.bill": "Χρόνος και επιπλέον χρεώσεις από τις Ώρες εργασίας που δεν τιμολογήθηκαν ακόμη, ανά πελάτη, με το Τιμολόγησε τώρα",
       "bi.total": "{a} για τιμολόγηση", "bi.none": "Δεν μένει τίποτα για τιμολόγηση", "bi.noCli": "Χωρίς πελάτη", "bi.inv": "Τιμολόγησε τώρα",
       "bi.invTo": "Τιμολόγηση τώρα: {c}", "bi.since": "από {d}", "bi.row": "{c}: {t}, {a}, από {d}", "bi.more": "{n} ακόμη στις Ώρες εργασίας",
@@ -815,6 +823,18 @@
       }
     } catch (e) {}
   })();
+  // Πίνακας proposal 15: Pre-orders join a saved layout once, after the
+  // shop's titles.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-pre")) return;
+      localStorage.setItem("oros-today-pre", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["pre"], ["titles", "owed", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας proposal 26: To invoice joins a saved layout once, after
   // Creators' shares (or Owed).
   (function () {
@@ -1109,6 +1129,7 @@
       custLoad(res);
       shipLoad(res, false);
       billLoad(res);
+      preLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1570,6 +1591,7 @@
     if (id === "sites") return sitesWidget(it, res);
     if (id === "rs") return rsWidget(it, res);
     if (id === "bill") return billWidget(it, res);
+    if (id === "pre") return preWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -4287,6 +4309,73 @@
       box.appendChild(m);
     }
     if (inv && it.size !== "S") box.appendChild(el("div", "more", t("bi.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 15 (BR-TODAY-73): pre-orders ----------
+  // Each shop's pre-order titles (digest dates.pre, Shop's last read,
+  // ext.js preorders()) with the copies and orders so far (titles rows),
+  // beside the title's print run from Publishing (host.runs, matched by
+  // the format's shop product). A title opens in Publishing when it is
+  // there, else Shop. Read only.
+  var preRuns = [], preSeq = 0;
+  function preLoad(res) {
+    var H = host(), my = ++preSeq;
+    if (!H || typeof H.runs !== "function" || L.ids(layout).indexOf("pre") < 0) return;
+    H.runs().then(function (l) {
+      if (my !== preSeq) return;
+      var was = JSON.stringify(preRuns);
+      preRuns = Array.isArray(l) ? l : [];
+      if (was !== JSON.stringify(preRuns) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function preTitle(pid) {
+    for (var i = 0; i < preRuns.length; i++) if (preRuns[i].pids.indexOf(pid) >= 0) return preRuns[i];
+    return null;
+  }
+  function preWidget(it, res) {
+    var X = window.OrosTodayExt, ctx = attnCtx(), H = host();
+    if (!H || !X || typeof X.preorders !== "function") return null;
+    var shops = X.preorders(ctx);
+    if (!shops.length && !editing) return null;
+    var box = chartShell(it, "pre-w", t("w.pre"), "");
+    if (!shops.length) { box.appendChild(el("div", "more", t("d.pre"))); return box; }
+    var cap = it.size === "S" ? 2 : it.size === "M" ? 4 : 10, many = shops.length > 1, pub = (res.apps || []).some(function (a) { return a.id === "publish"; });
+    shops.forEach(function (s) {
+      if (many) box.appendChild(el("div", "ship-shop", s.site || s.acct));
+      var ul = el("ul", "pre-list");
+      s.rows.slice(0, cap).forEach(function (r) {
+        var ti = preTitle(r.id), run = ti ? ti.run : 0, li = el("li");
+        var b = el("button", "pre-row");
+        b.type = "button";
+        var copies = t("pr.copies", { n: r.q }), runTx = run ? t("pr.run", { n: run }) : t("pr.noRun");
+        b.appendChild(el("span", "pre-t", r.n));
+        b.appendChild(el("span", "pre-q" + (run && r.q > run ? " over" : ""), copies + " · " + runTx));
+        if (run) {
+          var bar = el("span", "us-bar" + (r.q > run ? " over" : ""));
+          var fill = el("span", "us-fill");
+          fill.style.width = Math.max(2, Math.min(100, Math.round(r.q / run * 100))) + "%";
+          bar.appendChild(fill);
+          b.appendChild(bar);
+        }
+        if (it.size !== "S") {
+          var bits = [r.r ? t("pr.rel", { d: shipDate(r.r, res.today) }) : t("pr.tba")];
+          if (r.pe) bits.push(t("pr.end", { d: shipDate(r.pe, res.today) }));
+          if (r.o) bits.push(t("pr.orders", { n: r.o }));
+          b.appendChild(el("span", "pre-m", bits.join(" · ")));
+        }
+        b.setAttribute("aria-label", t("pr.row", { t: r.n, c: copies, r: runTx }) + (run && r.q > run ? ". " + t("pr.over") : ""));
+        if (ti && pub && !run) b.title = t("pr.setRun");
+        b.addEventListener("click", function () {
+          if (editing) return;
+          if (ti && pub) H.open("publish", { title: ti.id });
+          else H.open("shop", { shop: s.acct, view: "products" });
+        });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    });
     return box;
   }
 
