@@ -242,6 +242,9 @@
   // app offers (agg.js ACTS, already cleaned): the first is a button on
   // the line, all of them in «⋯». Each app does the work itself.
   var rowActs = {};
+  // Πίνακας W19 (BR-TODAY-46): the keys x (known) and s (tomorrow) of
+  // each line drawn, by its key.
+  var keyActs = {};
   function actsFrom(res) {
     var map = {}, g = res && res.groups || {};
     function one(r) {
@@ -254,9 +257,92 @@
     (g.soon || []).forEach(function (d) { (d && d.rows || []).forEach(one); });
     return map;
   }
+  // Πίνακας W21 (BR-TODAY-48): the tasks Today can tick (the app does it,
+  // through its own receiver), by the same key as rowActs.
+  function doneFrom(res) {
+    var map = {}, g = res && res.groups || {};
+    function one(r) {
+      if (!r || !r.done || r.kind !== "task" || typeof r.app !== "string") return;
+      var rid = String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60);
+      if (rid) map[r.app + ":" + rid] = { app: r.app, done: r.done };
+    }
+    (g.overdue || []).forEach(one);
+    (g.today || []).forEach(one);
+    return map;
+  }
+  var rowDone = {};
+  // W21: on a touch screen a line swipes: right = done (a task Today can
+  // tick) or «Το ξέρω», left = «Αύριο». Past SWIPE_PX it acts; less springs
+  // back. Mouse and pen are left alone; the page still scrolls up and down.
+  var SWIPE_PX = 80;
+  function swipe(li, onRight, onLeft, labels) {
+    var x0 = 0, y0 = 0, dx = 0, on = false, moved = false, id = null, swiped = 0;
+    // the click that follows a swipe does not open the line
+    li.addEventListener("click", function (ev) { if (Date.now() - swiped < 500) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+    function reset() { li.style.transform = ""; li.classList.remove("swiping", "sw-r", "sw-l"); li.removeAttribute("data-swipe"); on = false; id = null; }
+    li.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "touch" || e.target.closest(".attn-det, .attn-more, .attn-act")) return;
+      x0 = e.clientX; y0 = e.clientY; dx = 0; on = true; moved = false; id = e.pointerId;
+    });
+    li.addEventListener("pointermove", function (e) {
+      if (!on || e.pointerId !== id) return;
+      var mx = e.clientX - x0, my = e.clientY - y0;
+      if (!moved) {
+        if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { reset(); return; }   // a scroll
+        if (Math.abs(mx) < 10) return;
+        moved = true;
+        try { li.setPointerCapture(id); } catch (err) {}
+        li.classList.add("swiping");
+      }
+      dx = mx;
+      li.style.transform = "translateX(" + Math.max(-140, Math.min(140, dx)) + "px)";
+      li.classList.toggle("sw-r", dx > 0);
+      li.classList.toggle("sw-l", dx < 0);
+      li.setAttribute("data-swipe", dx > 0 ? labels.r : labels.l);
+    });
+    function end(e) {
+      if (!on || (e && e.pointerId !== id)) return;
+      var d = dx, was = moved;
+      reset();
+      if (!was) return;
+      swiped = Date.now();
+      if (d >= SWIPE_PX) onRight();
+      else if (d <= -SWIPE_PX) onLeft();
+    }
+    li.addEventListener("pointerup", end);
+    li.addEventListener("pointercancel", function () { reset(); });
+  }
   function runAct(ctx, a) {
     var H = ctx.host();
     if (H && typeof H.act === "function") H.act(a);
+  }
+  var GROUP_MIN = 3, openSrc = {};       // session: which source groups are open
+  function srcGroup(ctx, level, src, items, today) {
+    var li = ctx.el("li", "row attn-src");
+    var k = level + "|" + src, open = !!openSrc[k];
+    var b = ctx.el("button", "open attn-src-btn");
+    b.type = "button";
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    var chev = ctx.el("span", "attn-chev", open ? "▾" : "▸");
+    chev.setAttribute("aria-hidden", "true");
+    b.appendChild(chev);
+    var tx = ctx.el("span", "txt");
+    tx.appendChild(ctx.el("span", "r-title", src + " · " + items.length));
+    tx.appendChild(ctx.el("span", "r-meta", items[0].title));
+    b.appendChild(tx);
+    li.appendChild(b);
+    var inner = ctx.el("ul", "rows attn-src-list");
+    inner.hidden = !open;
+    items.forEach(function (s) { inner.appendChild(itemEl(ctx, s, today)); });
+    li.appendChild(inner);
+    b.addEventListener("click", function () {
+      var o = inner.hidden;
+      inner.hidden = !o;
+      if (o) openSrc[k] = 1; else delete openSrc[k];
+      b.setAttribute("aria-expanded", o ? "true" : "false");
+      chev.textContent = o ? "▾" : "▸";
+    });
+    return li;
   }
   function itemEl(ctx, s, today) {
     var li = ctx.el("li", "row attn-row lv-" + s.level);
@@ -304,6 +390,17 @@
     if (s.action && s.action.kind !== "app") acts.appendChild(button(ctx, "det-act", s.action.label, function () { openItem(ctx, s); }));
     acts0.forEach(function (a) { acts.appendChild(button(ctx, "det-act", ctx.t("act." + a.k), function () { runAct(ctx, a); })); });
     function done(st, msg) { state = st; if (!save(state)) ctx.toast(ctx.t("s.fail")); else ctx.toast(msg); ctx.render(); }
+    li.setAttribute("data-k", s.key);
+    keyActs[s.key] = {
+      x: function () { done(S.snooze(state, s, "change", today), ctx.t("a.hidKnown")); },
+      s: function () { done(S.snooze(state, s, "tomorrow", today), ctx.t("a.hidTomorrow")); }
+    };
+    var tick = s.producer === "oros" ? rowDone[s.id] : null;
+    swipe(li, function () {
+      var H = ctx.host();
+      if (tick && H && typeof H.done === "function") H.done(tick.app, tick.done);
+      else keyActs[s.key].x();
+    }, function () { keyActs[s.key].s(); }, { r: ctx.t(tick ? "sw.done" : "a.known"), l: ctx.t("a.tomorrow") });
     acts.appendChild(button(ctx, "det-act", ctx.t("a.tomorrow"), function () { done(S.snooze(state, s, "tomorrow", today), ctx.t("a.hidTomorrow")); }));
     acts.appendChild(button(ctx, "det-act", ctx.t("a.monday"), function () { done(S.snooze(state, s, "monday", today), ctx.t("a.hidMonday")); }));
     acts.appendChild(button(ctx, "det-act", ctx.t("a.known"), function () { done(S.snooze(state, s, "change", today), ctx.t("a.hidKnown")); }));
@@ -319,6 +416,66 @@
     return li;
   }
 
+  // Πίνακας W22 (BR-TODAY-37): a tab keeps the signals of its areas.
+  function inTab(ctx, lists, tab) {
+    tab = tab || ctx.tab;
+    if (!tab || tab === "all" || typeof ctx.inTab !== "function") return lists;
+    return lists.map(function (l) { return (l || []).filter(function (s) { return ctx.inTab(s && s.area, tab); }); });
+  }
+  // How many signals each tab holds (the tab bar's counts): what the
+  // tab's Attention would list, snoozed, muted and closed areas left out.
+  function counts(ctx) {
+    var res = ctx.res;
+    if (!res || !S) return null;
+    var own = S.fromRows(res, { late1: "", lateN: "", today: "", soon: "", open: "" });
+    var lists = [own].concat(feedItems(ctx));
+    var st = S.prune(load(), res.today), out = {};
+    ["all", "money", "work", "shop", "life"].forEach(function (id) {
+      out[id] = S.rank(inTab(ctx, lists, id), st, res.today).total;
+    });
+    return out;
+  }
+
+  // Πίνακας W20 (BR-TODAY-47): how many lines of Needs you are «Τώρα»
+  // (every tab, snoozed and muted left out) for the headline.
+  function nowCount(ctx) {
+    var res = ctx.res;
+    if (!res || !S) return 0;
+    var own = S.fromRows(res, { late1: "", lateN: "", today: "", soon: "", open: "" });
+    return S.rank([own].concat(feedItems(ctx)), S.prune(load(), res.today), res.today).now.length;
+  }
+
+  // Πίνακας 11 + 14 (BR-TODAY-49): the orOS tasks this tab's Needs you
+  // holds (snoozed ones too: they were dealt with here), so Overdue,
+  // Today and Coming up leave them out. A closed area or a muted source
+  // is not covered: those tasks stay in their lists.
+  function covered(ctx) {
+    var res = ctx.res, out = {};
+    if (!res || !S) return out;
+    var st = S.normState(load());
+    inTab(ctx, [S.fromRows(res, { late1: "", lateN: "", today: "", soon: "", open: "" })])[0].forEach(function (s) {
+      if (s.area && !S.areaOn(st, s.area)) return;
+      if (st.mute[s.source]) return;
+      out[s.id] = 1;
+    });
+    return out;
+  }
+
+  // W18: names of the sources (sites, feed files, web addresses) whose
+  // last read is older than a day, each with its time.
+  function staleSources(ctx) {
+    var out = [], now = Date.now(), X = window.OrosTodayExt, DAY = 864e5;
+    if (X && typeof X.staleSites === "function") X.staleSites(ctx).forEach(function (s) { out.push(s.site + " (" + X.when(ctx, s.m) + ")"); });
+    feeds.list.forEach(function (x) {
+      if (x.feed && x.feed.ok && S.stale(x.feed, now, "file", DAY / 1000)) out.push(x.feed.name + " (" + when(ctx, x.feed.updated) + ")");
+    });
+    Object.keys(web).forEach(function (u) {
+      var f = web[u] && web[u].feed;
+      if (f && f.ok && S.stale(f, now, "url", DAY / 1000)) out.push(f.name + " (" + when(ctx, f.updated) + ")");
+    });
+    return out;
+  }
+
   function widget(it, ctx) {
     var res = ctx.res, today = res.today;
     var own = S.fromRows(res, {
@@ -327,7 +484,9 @@
     });
     state = S.prune(load(), today);
     rowActs = actsFrom(res);
-    var r = S.rank([own].concat(feedItems(ctx)), state, today);
+    keyActs = {};
+    rowDone = doneFrom(res);
+    var r = S.rank(inTab(ctx, [own].concat(feedItems(ctx))), state, today);
     var box = ctx.shellOf(it);
     box.className += " group attn";
     var head = ctx.el("div", "group-head attn-head");
@@ -344,11 +503,33 @@
     head.appendChild(hide);
     box.appendChild(head);
     if (!r.total) box.appendChild(ctx.el("div", "more", ctx.t("a.none")));
+    // Πίνακας W23 (BR-TODAY-38): the simple view lists at most ctx.max
+    // lines, the most urgent first, then one button for the rest.
+    var budget = ctx.max > 0 ? ctx.max : Infinity, cut = 0;
+    function cap(list) {
+      if (budget === Infinity) return list;
+      var keep = list.slice(0, Math.max(0, budget));
+      cut += list.length - keep.length;
+      budget -= keep.length;
+      return keep;
+    }
     function section(level, list, extra) {
+      list = cap(list);
+      if (budget !== Infinity) extra = null;
       if (!list.length && !extra) return;
       box.appendChild(ctx.el("div", "day-head attn-lv lv-" + level, ctx.t(LEVEL_HEAD[level])));
       var ul = ctx.el("ul", "rows");
-      list.forEach(function (s) { ul.appendChild(itemEl(ctx, s, today)); });
+      // Πίνακας item 18 (BR-TODAY-52): GROUP_MIN or more lines from one
+      // source fold under one line «Waymark · 6» at the first one's place.
+      // orOS's own tasks stay one per line (each is something to do).
+      var per = {}, done = {};
+      list.forEach(function (s) { if (s.producer !== "oros") per[s.source] = (per[s.source] || 0) + 1; });
+      list.forEach(function (s) {
+        if (s.producer === "oros" || per[s.source] < GROUP_MIN) { ul.appendChild(itemEl(ctx, s, today)); return; }
+        if (done[s.source]) return;
+        done[s.source] = 1;
+        ul.appendChild(srcGroup(ctx, level, s.source, list.filter(function (x) { return x.source === s.source; }), today));
+      });
       box.appendChild(ul);
       if (extra) box.appendChild(extra);
     }
@@ -372,8 +553,16 @@
     if (!ctx.focus) ["soon", "deadline", "fyi"].forEach(function (lv) {
       section(lv, r.rest.filter(function (s) { return s.level === lv; }));
     });
+    if (budget !== Infinity) {
+      cut += r.folded.length + r.forgotten.length;
+      if (cut && typeof ctx.showAll === "function") {
+        var mw = ctx.el("div", "attn-fold attn-cut");
+        mw.appendChild(button(ctx, "det-act", ctx.t("a.cutN", { n: cut }), function () { ctx.showAll(); }));
+        box.appendChild(mw);
+      }
+    }
     // «Ξεχασμένα» (W4b): folded under one button, after the rest.
-    if (r.forgotten.length && !ctx.focus) {
+    if (r.forgotten.length && !ctx.focus && budget === Infinity) {
       box.appendChild(ctx.el("div", "day-head attn-lv lv-forgot", ctx.t("a.forgot")));
       var fl = ctx.el("ul", "rows");
       r.forgotten.forEach(function (s) { fl.appendChild(itemEl(ctx, s, today)); });
@@ -404,6 +593,16 @@
         ctx.render();
       }));
       box.appendChild(foot);
+    }
+    // Πίνακας W18 (BR-TODAY-45): sources not read for over a day are
+    // named under the list, with one Refresh (their lines may be old).
+    var old = staleSources(ctx);
+    if (old.length) {
+      var sw = ctx.el("div", "attn-stale");
+      sw.appendChild(ctx.el("span", "more late", ctx.t("a.stale", { l: old.join(", ") })));
+      var X = window.OrosTodayExt;
+      if (X && typeof X.refreshBtn === "function") sw.appendChild(X.refreshBtn(ctx));
+      box.appendChild(sw);
     }
     return box;
   }
@@ -454,7 +653,8 @@
     });
     return form;
   }
-  function urlSection(ctx) {
+  // noForm (item 19): the card lists the addresses; adding is in Settings.
+  function urlSection(ctx, noForm) {
     var sec = ctx.el("div", "attn-urls");
     sec.appendChild(ctx.el("div", "day-head", ctx.t("u.title")));
     var now = Date.now();
@@ -490,6 +690,7 @@
       ul.appendChild(li);
     });
     sec.appendChild(ul);
+    if (noForm) return sec;
     var form = ctx.el("form", "attn-folder attn-url");
     var uid = "au" + Math.random().toString(36).slice(2, 8);
     var lab = ctx.el("label", "", ctx.t("u.addr"));
@@ -538,10 +739,17 @@
     head.appendChild(ctx.el("span", "", ctx.t("w.feeds")));
     box.appendChild(head);
     followFolder();
+    // Πίνακας item 19 (BR-TODAY-52): the folder and the web addresses are
+    // set in Settings › Sources; the card only shows what it reads.
+    function toSettings() {
+      var a = ctx.el("div", "det-acts");
+      if (typeof ctx.openSources === "function") a.appendChild(button(ctx, "det-act", ctx.t("f.settings"), function () { ctx.openSources(); }));
+      return a;
+    }
     if (!state.folder) {
       box.appendChild(ctx.el("div", "more", ctx.t("f.none")));
-      box.appendChild(folderForm(ctx));
-      box.appendChild(urlSection(ctx));
+      if (state.urls.length) box.appendChild(urlSection(ctx, true));
+      box.appendChild(toSettings());
       return box;
     }
     var line = ctx.el("div", "more attn-path", ctx.t("f.reads", { p: state.folder }));
@@ -567,43 +775,57 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
-    var acts = ctx.el("div", "det-acts");
-    acts.appendChild(button(ctx, "det-act", ctx.t("f.change"), function () {
-      acts.replaceWith(folderForm(ctx));
-    }));
-    box.appendChild(acts);
-    box.appendChild(urlSection(ctx));
+    if (state.urls.length) box.appendChild(urlSection(ctx, true));
+    box.appendChild(toSettings());
     return box;
   }
 
   // ---------- Settings section ----------
-  function settings(body, ctx) {
-    body.appendChild(ctx.el("div", "set-sub", ctx.t("s.attn")));
-    body.appendChild(ctx.check(ctx.t("a.hideAmounts"), ctx.t("s.hideHint"), !!state.hide, function (v) {
-      state = S.setHide(state, v); save(state); ctx.render();
-    }));
-    body.appendChild(ctx.el("div", "set-row hint", ctx.t("s.areasHint")));
-    S.AREAS.forEach(function (a) {
-      body.appendChild(ctx.check(ctx.t("ar." + a), "", S.areaOn(state, a), function (v) {
-        state = S.setArea(state, a, v); save(state); ctx.render();
+  // part (Πίνακας W16): "attn" = what Needs you shows, "src" = where it
+  // reads from (feed folder, web addresses); none = both.
+  function settings(body, ctx, part) {
+    if (part !== "src") {
+      body.appendChild(ctx.el("div", "set-sub", ctx.t("s.attn")));
+      body.appendChild(ctx.check(ctx.t("a.hideAmounts"), ctx.t("s.hideHint"), !!state.hide, function (v) {
+        state = S.setHide(state, v); save(state); ctx.render();
       }));
-    });
-    var muted = Object.keys(state.mute);
-    if (muted.length) {
-      var row = ctx.el("div", "set-row");
-      row.appendChild(ctx.el("span", "hint", ctx.t("s.mutedN", { l: muted.join(", ") })));
-      var b = button(ctx, "det-act", ctx.t("a.showAll"), function () {
-        var n = S.normState(state); n.mute = {}; state = n; save(state); b.remove(); ctx.render();
+      // The areas as chips (W16): one tap switches an area on or off.
+      var ar = ctx.el("div", "set-row set-chips");
+      ar.appendChild(ctx.el("span", "hint", ctx.t("s.areasHint")));
+      var chips = ctx.el("div", "det-acts");
+      S.AREAS.forEach(function (a) {
+        var c = button(ctx, "det-act area-chip", ctx.t("ar." + a), function () {
+          var on = !S.areaOn(state, a);
+          state = S.setArea(state, a, on); save(state);
+          c.setAttribute("aria-pressed", on ? "true" : "false");
+          ctx.render();
+        });
+        c.setAttribute("aria-pressed", S.areaOn(state, a) ? "true" : "false");
+        chips.appendChild(c);
       });
-      row.appendChild(b);
-      body.appendChild(row);
+      ar.appendChild(chips);
+      body.appendChild(ar);
+      var muted = Object.keys(state.mute);
+      if (muted.length) {
+        var row = ctx.el("div", "set-row");
+        row.appendChild(ctx.el("span", "hint", ctx.t("s.mutedN", { l: muted.join(", ") })));
+        var b = button(ctx, "det-act", ctx.t("a.showAll"), function () {
+          var n = S.normState(state); n.mute = {}; state = n; save(state); b.remove(); ctx.render();
+        });
+        row.appendChild(b);
+        body.appendChild(row);
+      }
     }
-    body.appendChild(folderForm(ctx));
-    body.appendChild(urlSection(ctx));
+    if (part !== "attn") {
+      body.appendChild(folderForm(ctx));
+      body.appendChild(urlSection(ctx));
+    }
   }
 
   window.OrosTodayAttn = {
-    widget: widget, feedsWidget: feedsWidget, settings: settings, rows: rows,
-    refreshFeeds: refreshFeeds, refreshUrls: refreshUrls, state: function () { return S.normState(state); }
+    widget: widget, feedsWidget: feedsWidget, settings: settings, rows: rows, counts: counts,
+    refreshFeeds: refreshFeeds, refreshUrls: refreshUrls, state: function () { return S.normState(state); },
+    nowCount: nowCount, covered: covered,
+    keyAct: function (k, which) { var a = keyActs[k]; if (!a || !a[which]) return false; a[which](); return true; }
   };
 })();

@@ -2342,6 +2342,72 @@
                                                       upc: { type: "string", description: "UPC-A (12 digits) or EAN-13 (13 digits)." },
                                                       catalogue_no: { type: "string" }, price: { type: "number" },
                                                       distributor: { type: "string", description: "e.g. DistroKid, CD Baby." } } };
+  // MUSIC-RHY (NULL JSFX inbox nulljsfx-20261216-rhythms, -20261218-bands,
+  // Chris: «Και γνώση στον Claude και τον orOS Assistant»): NULL JSFX's
+  // rhythm reference (null-jsfx tools/rhythms.json, copied by the nullfx
+  // sync to studio/nullfx/rhythms.json): grooves, kit patterns, bass and
+  // strum parts and the band of each style. Read only, beta; the same
+  // through orOS Gate (GATE-PAR). rhythmsAnswer() does the choosing.
+  var TOOL_RHYTHMS = {
+    name: "music_rhythms",
+    description: "NULL JSFX's rhythm reference (beta): world and Greek rhythms (meter, grouping, tempo range, percussion grooves as step " +
+      "strings, a NULL Drum Machine kit pattern, bass and strum parts) and the band that plays each style (instruments, roles, melody, " +
+      "how to build it with NULL JSFX instruments, sources). Read only; every pattern is a starting point to check by ear. Use it before " +
+      "writing drums, a bass line, a strum or a whole band for a song in Studio, or for questions like 'what is the grouping of a " +
+      "karsilamas?'. No arguments lists every rhythm and style briefly; a query, style or meter that matches up to 5 rhythms gives them in full.",
+    params: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        query: { type: "string", maxLength: 80, description: "Part of a rhythm's name (English or Greek), id or region, e.g. 'zeibekiko', 'καλαματιανός', 'Crete'." },
+        style: { type: "string", maxLength: 80, description: "A style (band) id or name, e.g. 'crete', 'laiko', 'balkan_brass'." },
+        meter: { type: "string", maxLength: 80, description: "A meter, e.g. '9/8', '7/8'." }
+      }
+    }
+  };
+  var RHY_MAX = 50, RHY_FULL = 5, RHY_BYTES = 100000;
+  function rhyFold(x) { return String(x == null ? "" : x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ"); }
+  // rhythms.json + the tool's arguments → { text } (JSON, at most RHY_BYTES) or { err }
+  function rhythmsAnswer(data, args) {
+    if (!isObj(data) || !Array.isArray(data.rhythms) || !isObj(data.styles)) return { err: "NULL JSFX's rhythm reference could not be read." };
+    args = isObj(args) ? args : {};
+    var q = typeof args.query === "string" ? rhyFold(args.query.slice(0, 80)).trim() : "";
+    var st = typeof args.style === "string" ? rhyFold(args.style.slice(0, 80)).trim() : "";
+    var me = typeof args.meter === "string" ? args.meter.slice(0, 80).replace(/\s+/g, "") : "";
+    var styleOf = function (id) { return isObj(data.styles[id]) ? data.styles[id] : null; };
+    var hits = data.rhythms.filter(function (r) {
+      if (!isObj(r)) return false;
+      if (q && [r.id, r.name, r.name_el, r.region].map(rhyFold).join(" | ").indexOf(q) < 0) return false;
+      if (st) { var s0 = styleOf(r.style); if (!s0 || [r.style, s0.name, s0.name_el].map(rhyFold).join(" | ").indexOf(st) < 0) return false; }
+      if (me && String(r.meter || "").replace(/\s+/g, "").indexOf(me) < 0) return false;
+      return true;
+    });
+    var brief = function (r) { return { id: r.id, name: r.name, name_el: r.name_el, meter: r.meter, grouping: r.grouping, tempo: r.tempo, style: r.style }; };
+    var out = { beta: "Starting points to check by ear (NULL JSFX rhythm reference).", matches: hits.length };
+    if (!q && !st && !me) {
+      out.rhythms = hits.slice(0, RHY_MAX * 2).map(brief);
+      out.styles = Object.keys(data.styles).map(function (k) { var s1 = data.styles[k] || {}; return { id: k, name: s1.name, name_el: s1.name_el, region: s1.region }; });
+    } else if (hits.length && hits.length <= RHY_FULL) {
+      out.codes = { tracks: "Step strings over the rhythm's steps (steps_per_beat 4 sixteenths, 3 triplet eighths, 2 eighths): . off, x hit, X accent, g ghost, m mute, s slap, l long; kit (NULL Drum Machine, sixteenths): . off, x hit, X accent, f flam, r roll.", parts: data.part_codes };
+      out.rhythms = hits;
+      var used = {};
+      hits.forEach(function (r) { if (r.style && styleOf(r.style)) used[r.style] = styleOf(r.style); });
+      out.styles = used;
+    } else {
+      out.rhythms = hits.slice(0, RHY_MAX).map(brief);
+      if (hits.length > RHY_MAX) out.more = hits.length - RHY_MAX;
+      if (st) { var so = {}; Object.keys(data.styles).forEach(function (k) { var s2 = data.styles[k]; if (s2 && [k, s2.name, s2.name_el].map(rhyFold).join(" | ").indexOf(st) >= 0) so[k] = s2; }); out.styles = so; }
+      if (hits.length) out.hint = "Ask with a narrower query (a name or id) for the full grooves.";
+    }
+    if (!hits.length) out.hint = "Nothing matched; call it without arguments for the list.";
+    var txt = JSON.stringify(out);
+    if (txt.length > RHY_BYTES) {
+      out.rhythms = hits.slice(0, RHY_MAX).map(brief); delete out.codes;
+      out.hint = "Too long in full: ask for one rhythm at a time.";
+      txt = JSON.stringify(out).slice(0, RHY_BYTES);
+    }
+    return { text: txt };
+  }
   // FM-7 (Settings › Fonts): the families the user can use, read only;
   // the same through orOS Gate (GATE-PAR). designkit/fonts.js overview().
   var TOOL_FONTS = {
@@ -3557,6 +3623,23 @@
         month: { type: "string", description: "YYYY-MM, a month that has ended." },
         action: { type: "string", "enum": ["close", "reopen"] } }, required: ["month", "action"] }
     },
+    // YP-1: the gate's budget_plan, same name and arguments (without cells it
+    // only reads, no card)
+    budget_plan: {
+      name: "budget_plan",
+      description: "Budget › Plan › Year plan: the year's planned income and expenses per month, per area and kind, optionally per main category, beside the actual amounts. Without cells it reads a year (the stored cells, each month's and area's plan, actual and result; by_category with categories: true). With cells it sets them, all or none, at most 200: month, kind, area (\"\" or left out = entries without an area), optionally category, and amount (0 or more; remove: true takes the cell away). The plan of a month, area and kind is its whole-kind cell when set, else the sum of its category cells. When cells are given:" + BUDGET_SAME,
+      params: { type: "object", properties: {
+        year: { type: "integer", minimum: 1900, maximum: 2199, description: "Reading: the year, e.g. 2027." },
+        area: { type: "string", maxLength: 120, description: "Reading: only this area (\"\" = entries without an area)." },
+        categories: { type: "boolean", description: "Reading: also by_category." },
+        cells: { type: "array", minItems: 1, maxItems: 200, items: { type: "object", properties: {
+          month: { type: "string", pattern: "^\\d{4}-\\d{2}$", description: "YYYY-MM." },
+          kind: { type: "string", "enum": ["income", "expense"] },
+          area: { type: "string", maxLength: 120, description: "An area name from budget_lines (areas); \"\" = entries without an area." },
+          category: { type: "string", maxLength: 120, description: "A main category of that kind; left out = the whole kind of the area." },
+          amount: { type: "string", maxLength: 20, description: "The planned amount, 0 or more, e.g. \"2400\"." },
+          remove: { type: "boolean", description: "true takes this cell away." } }, required: ["month", "kind"] } } } }
+    },
     budget_transfer: {
       name: "budget_transfer",
       description: "Turn one Budget entry (an id from budget_lines) that is really money moved between the owner's own accounts into a transfer, which counts as neither income nor an expense. The entry needs an account; other_account is the other side (an expense goes from the entry's account to it, an income comes from it). other_id: the same money already in Budget as an entry on other_account (opposite kind, same amount, at most 5 days apart); it is replaced by the same transfer. The entries are deleted. Entries from another app or a shop, with receipts or in another currency are refused." + BUDGET_SAME,
@@ -3620,7 +3703,7 @@
       params: { type: "object", properties: {} }
     }
   };
-  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules", budget_month: "month" };
+  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules", budget_month: "month", budget_plan: "plan" };
   // INV-EXT-AS (gate parity, Chris 2026-11-28 card «Ναι, με κάρτα
   // Εφαρμογή»): the gate's invoices_record, same name and arguments as
   // relay/gate.js, run with gate/gate.js's invoicesRecord / invoicesUndo
@@ -3671,6 +3754,46 @@
         } }
       },
       required: ["documents"],
+      additionalProperties: false
+    }
+  };
+
+  // GATE-PAR #18 (Chris 2026-12-18 card «Ναι, με κάρτα Εφαρμογή»): the
+  // gate's invoices_received (LINK-5), same name and arguments as
+  // relay/gate.js, run with gate/gate.js's invoicesBills / invoicesUndo
+  // after the user's yes on a card (each invoice can be left out there).
+  var TOOL_INV_RECEIVED = {
+    name: "invoices_received",
+    description: "Records invoices RECEIVED from suppliers (expenses, e.g. a printer's invoice) in Invoices' received invoices, at most 100 per call, checked all or none, as the app's Received form does; never sent anywhere. Use it for supplier invoices the user gives you or that you read (a mail attachment, a file). An invoice whose supplier (or supplier_vat_id) and number Invoices already has is skipped and listed, not refused. Amounts are decimal strings; total, when given, must equal net + vat. area: a Budget area name, and paid.account / paid.budget_line, only when the user lets you read Budget (budget_lines). paid records one payment of the whole total. It does not add anything to Budget (Budget gets the money from the bank lines). The user sees every invoice on a card, may leave some out and applies it there; they can undo it. invoice_list with received: true lists them. Returns the new ids and the skipped ones.",
+    params: {
+      type: "object",
+      properties: {
+        invoices: { type: "array", minItems: 1, maxItems: 100, items: {
+          type: "object",
+          properties: {
+            number: { type: "string", description: "The number as printed on the supplier's invoice (at most 40 characters)." },
+            supplier: { type: "string", description: "The supplier's name as on the invoice." },
+            supplier_vat_id: { type: "string", description: "The supplier's VAT number (ΑΦΜ)." },
+            date: { type: "string", description: "Issue date, YYYY-MM-DD." },
+            due: { type: "string", description: "Due date, YYYY-MM-DD." },
+            net: { type: "string", description: "Net amount, e.g. \"433.67\"." },
+            vat: { type: "string", description: "VAT amount, e.g. \"26.02\" (\"0.00\" when none)." },
+            total: { type: "string", description: "Total as printed, checked against net + vat." },
+            currency: { type: "string", description: "3-letter code; EUR when left out." },
+            area: { type: "string", description: "A Budget area name from budget_lines (areas)." },
+            note: { type: "string", description: "A note (at most 2000 characters)." },
+            paid: { type: "object", properties: {
+              method: { type: "string", enum: ["bank", "cash", "card", "iris", "paypal", "other"] },
+              date: { type: "string", description: "Payment day, YYYY-MM-DD; the invoice's date when left out." },
+              account: { type: "string", description: "The Budget account it was paid from (name or id)." },
+              budget_line: { type: "string", description: "The id from budget_lines of the expense line that paid it." }
+            }, required: ["method"], additionalProperties: false }
+          },
+          required: ["number", "supplier", "date", "net", "vat"],
+          additionalProperties: false
+        } }
+      },
+      required: ["invoices"],
       additionalProperties: false
     }
   };
@@ -5326,6 +5449,7 @@
     if (opts.data) out.push(TOOL_SEARCH, TOOL_APPS, TOOL_READ);
     if (opts.data && opts.summary) out.push(TOOL_SUMMARY);
     if (opts.fonts) out.push(TOOL_FONTS);
+    if (opts.music) out.push(TOOL_RHYTHMS);   // MUSIC-RHY
     if (opts.entries) out.push(TOOL_ENTRY);
     if (opts.openFile) out.push(TOOL_OPEN_FILE);
     if (opts.rebuild) out.push(TOOL_REBUILD);
@@ -5345,9 +5469,10 @@
     if (opts.kbCols) out.push(TOOL_KB_COLS, TOOL_KB_BOARD, TOOL_KB_CARD, TOOL_PORTAL_PUSH);   // KB-PORTAL: portal_push
     if (opts.pubLink) out.push(TOOL_PUB_LINK);   // KB-LINK2
     if (opts.budget) out.push(TOOL_BUDGET.budget_add, TOOL_BUDGET.budget_change, TOOL_BUDGET.budget_delete);   // GATE-PAR 2026-12-03
-    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances, TOOL_BUDGET.budget_rules, TOOL_BUDGET.budget_month);   // AH-3, MR-1, MC-1
+    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances, TOOL_BUDGET.budget_rules, TOOL_BUDGET.budget_month, TOOL_BUDGET.budget_plan);   // AH-3, MR-1, MC-1, YP-1
     if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
+    if (opts.invReceived) out.push(TOOL_INV_RECEIVED);   // GATE-PAR #18
     if (opts.stockGate) out.push(TOOL_STOCK_COUNT, TOOL_STOCK_SYNC);   // GATE-PAR #17
     if (opts.nlGroups) out.push(TOOL_NL_GROUPS, TOOL_NL_SUBS);   // NL-GROUPS
     if (opts.data && opts.edits && Object.keys(opts.edits).length) out.push(readAppTool(Object.keys(opts.edits)), editTool(opts.edits));
@@ -5384,7 +5509,7 @@
   var GATE_TOOLS = ["search_data", "read_item", "app_summary", "list_fonts", "read_in_app", "edit_in_app", "do_action", "change_item", "create_items", "link_contact", "link_items", "change_history", "undo_change",
                     "propose_entry", "propose_automation", "propose_rule", "newsletter_add", "newsletter_check", "book_cover",
                     "rebuild_in_layout", "learn_house_style", "layout_book", "add_house_rule", "export_epub", "export_pdf",
-                    "files_list", "files_read", "file_hash", "files_write", "files_move", "files_delete", "mockup_render"];   // AS-GHASH: file_hash, the Gate twin (read only)
+                    "files_list", "files_read", "file_hash", "files_write", "files_move", "files_delete", "mockup_render", "music_rhythms"];   // MUSIC-RHY   // AS-GHASH: file_hash, the Gate twin (read only)
   // GATE-PAR P3 (2026-11-08): the Assistant's tools that hand work to an
   // app's own window. Through the gate the app opens on the owner's
   // screen with it at once (Layout does its work and reports; a form is
@@ -5453,7 +5578,7 @@
       if (x.name === "mockup_render") x.description = x.description.replace("The user presses a button on a card first; Mockups makes it on the device and its report (the saved path, size) comes back.",   // GATE-PL10
         "Through orOS Gate it needs Mockups allowed (read is enough) and, on the orOS disk, a folder of Claude's folders with Files at «may change» (Mockups/Claude is one by itself); nothing is ever replaced. Bring the picture in first with files_upload and files_write. It runs where orOS is on screen or on the owner's computer in the tray; with nobody there (or orOS closed) it waits, encrypted, after a check against the copy, and its report comes then (files_list shows the picture). The report gives the saved path and size.");
       walk(x.params);
-      var ro = /^(search_data|read_item|app_summary|list_fonts|read_in_app|change_history|files_list|files_read|file_hash)$/.test(x.name);
+      var ro = /^(search_data|read_item|app_summary|list_fonts|read_in_app|change_history|files_list|files_read|file_hash|music_rhythms)$/.test(x.name);
       return { name: x.name, description: x.description, inputSchema: x.params || { type: "object", properties: {} },
                annotations: { readOnlyHint: ro, destructiveHint: /^(change_item|undo_change|edit_in_app|files_write|files_move|files_delete)$/.test(x.name) } };
     });
@@ -5742,6 +5867,8 @@
     if (opts.epub) lines.push("When the user wants a PDF of a Layout document for the printer, call export_pdf (preset pdfx4 unless they ask for print or screen); never make the PDF another way. When the report comes back, give the path, the TrimBox and BleedBox in mm and the preflight's errors and warnings with their pages honestly.");
     if (opts.epub) lines.push("When the user wants an e-book (EPUB) of a book they set in Layout, call export_epub with the document's name or its Publishing title; never make an EPUB by hand with other tools. Pick layout only when the user asks or the book is clearly a picture book or comic (fixed); otherwise the edition decides. When the report comes back, say honestly what came out: the check's errors (stores would refuse the file) and warnings, pictures without a description and their pages, fonts missing, no ISBN or a small cover, and where the file is; to fix a missing description or an ISBN, the user does it in Layout (Properties › Description) or Publishing, then exports again.");
     if (opts.house) lines.push("For books of a series in Layout: learn_house_style learns the series' house style from earlier books that are Layout documents (rebuild them first with rebuild_in_layout when the user has only print PDFs or Scribus files); layout_book lays out a new book from its manuscript in that house style; add_house_rule adds a rule of the user's own. Give layout_book the title; Layout fills the author, ISBN and year from the Publishing app's title of that name, so ask for them only when the user has no such title there. Before layout_book, ask the book's questions in one short message instead of laying it out at once: is everything as in the series, or does something differ (page size and margins, where chapters start, parts, chapter titles and first paragraphs, scene breaks, page numbers, contents, sections such as acknowledgements, dedication and motto, the type of each part, hyphenation and widows, and, when there are photos, where they go, their size, captions and black and white)? Ask only about what the material has; put only the answers that differ into layout_book (answers, margins, sections, typography…), never guess one, and pass attached photos that are not in the manuscript as photos. The card also offers the user every question in Layout. When a report comes back, say honestly what came out (pages, titles, titles that were guessed, quotes and dashes fixed, photos placed or left out, text that does not fit, pages to check); words are never changed, only quotes, dashes, ellipses and spaces.");
+    // MUSIC-RHY: the rhythm reference is offered in every chat
+    lines.push("For music (drums, a bass line, a strum, a band for a style; Greek and world rhythms such as zeibekiko, kalamatianos, aksak, maqsum): music_rhythms gives NULL JSFX's rhythm reference; read it before writing such parts for Studio and say that its patterns are starting points to check by ear.");
     var canChange = !opts.builtin && !opts.chatOnly && opts.apps && opts.apps.length && opts.changes && opts.changes.length;
     if (opts.files && canChange && opts.changes.some(function (a) { return /^(contacts|crm)$|\((contacts|crm)\)$/.test(a); })) {
       lines.push("When a file or message holds details of people or companies (a form, a list, business cards, a vCard, a signature), look each one up first with search_data (Contacts, and CRM for customers and partners). Someone already there gets change_item with only what is new or different (changes: one entry per person, when there are several); add phones, e-mails and websites, and replace one (old_phone…) only when the file says it changed; never drop details they have. Someone not there gets " + (opts.creates && opts.creates.length ? "create_items (all of them in one call per app)" : "propose_entry") + ". Tax numbers and tax office go to the CRM customer (tax_id, tax_office) when there is one; bank details or a bio, which have no field, go in note_add, briefly, only if the user wants them there.");
@@ -7048,7 +7175,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey, PRICES: PRICES, estCost: estCost, orBalance: orBalance,
-    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_RHYTHMS: TOOL_RHYTHMS, rhythmsAnswer: rhythmsAnswer, RHY_MAX: RHY_MAX, RHY_BYTES: RHY_BYTES, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_INV_RECEIVED: TOOL_INV_RECEIVED, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,
