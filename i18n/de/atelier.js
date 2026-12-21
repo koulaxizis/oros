@@ -31,6 +31,8 @@ orosPack("de", "atelier", {
  "ai.cutLoad": "Werkzeug wird geladen… {p}%",
  "ai.cutMissing": "Wird beim ersten Benutzen einmal heruntergeladen (etwa {mb} MB).",
  "ai.cutNeed": "Läuft auf diesem Gerät: Das Bild wird nirgendwohin gesendet. Beim ersten Mal lädt Atelier das Werkzeug herunter (etwa {mb} MB), danach geht es auch offline.",
+ "ai.cutHq": "Hohe Qualität (BiRefNet, auf der Grafikkarte): feinere Haare und Kanten",
+ "ai.cutHqNeed": "Beim ersten Mal werden etwa {mb} MB geladen; danach geht es offline.",
  "ai.cutReady": "Das Hintergrund-Werkzeug ist auf diesem Gerät ({mb} MB).",
  "ai.cutRun": "Hintergrund wird entfernt…",
  "ai.cutVideo": "Nicht für Videos.",

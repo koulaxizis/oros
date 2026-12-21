@@ -839,6 +839,7 @@ orosPack("de", "assistant", {
  "ed.op.nobg": "Hintergrund entfernen",
  "ed.op.portrait": "Porträt-Unschärfe",
  "ed.f.bokeh": "Bokeh-Lichter",
+ "ed.f.hq": "hohe Qualität (Grafikkarte)",
  "ed.op.smartselect": "Intelligente Auswahl",
  "ed.op.colorize": "Einfärben",
  "ed.f.fast": "schneller", "ed.f.only": "nur der angeklickte Teil",

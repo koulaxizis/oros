@@ -60,6 +60,7 @@ On a phone all menus are under the menu button.
 ## Select subject and remove background
 - `Select` › `Subject…` finds the main subject of the picture (a person, an animal, an object) and selects it, with a soft edge. Then adjust, copy or mask just that part.
 - `Layer` › `Remove background…` does the same and hides everything else with a layer mask on the current layer. Nothing is erased: paint the mask to fix an edge, or delete the mask to get the background back.
+- `High quality (BiRefNet, on the graphics card)`: where the browser can use the graphics card (WebGPU with 16-bit shaders, most cards of recent years), a tick in the dialog uses BiRefNet instead, with much finer hair and edges. The first time it downloads about 115 MB from the orOS model mirror (checked by SHA-256); after that it works offline, and nothing leaves your device. The choice is remembered on this device, for Atelier too.
 - Both look at the whole visible picture. Move the `Edge` slider to keep more or less around the subject, then `Apply`. One `Undo` takes it back.
 - They use the same on-device tool as Atelier's background remover. The first time, it needs a download of about 16 MB; after that it works offline, and the picture never leaves your device. If Atelier downloaded it already, there is nothing to download.
 

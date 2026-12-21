@@ -60,6 +60,7 @@ Auf dem Handy sind alle Menüs unter der Menü-Taste.
 ## Motiv auswählen und Hintergrund entfernen
 - `Auswahl` › `Motiv…` findet das Hauptmotiv des Bildes (eine Person, ein Tier, einen Gegenstand) und wählt es mit weicher Kante aus. Dann kannst du genau diesen Teil korrigieren, kopieren oder maskieren.
 - `Ebene` › `Hintergrund entfernen…` macht dasselbe und verbirgt alles andere mit einer Ebenenmaske auf der aktuellen Ebene. Nichts wird gelöscht: Male auf die Maske, um eine Kante zu korrigieren, oder lösche die Maske, um den Hintergrund zurückzubekommen.
+- `Hohe Qualität (BiRefNet, auf der Grafikkarte)`: Wo der Browser die Grafikkarte nutzen kann (WebGPU mit 16-Bit-Shadern, die meisten Karten der letzten Jahre), nimmt ein Häkchen im Dialog stattdessen BiRefNet, mit viel feineren Haaren und Kanten. Beim ersten Mal werden etwa 115 MB vom orOS-Modellspiegel geladen (per SHA-256 geprüft); danach geht es offline, und nichts verlässt dein Gerät. Die Wahl bleibt auf diesem Gerät gespeichert, auch für Atelier.
 - Beide betrachten das ganze sichtbare Bild. Bewege den Regler `Kante`, um mehr oder weniger um das Motiv zu behalten, dann `Anwenden`. Ein `Rückgängig` nimmt es zurück.
 - Sie nutzen dasselbe Werkzeug auf dem Gerät wie der Hintergrund-Entferner im Atelier. Beim ersten Mal ist ein Download von etwa 16 MB nötig; danach geht es offline, und das Bild verlässt nie dein Gerät. Hat das Atelier es schon geladen, musst du nichts laden.
 

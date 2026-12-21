@@ -260,7 +260,7 @@
       chain = chain.then(function () {
         if (C.findLayer(st.doc, id) < 0) return;
         PL.selectLayer(id, false);
-        return PL.subject.auto(st.doc.layers[C.findLayer(st.doc, id)]).then(function (ok) { if (ok) n++; else if (notes.indexOf("aiLittle") < 0) notes.push("aiLittle"); });
+        return PL.subject.auto(st.doc.layers[C.findLayer(st.doc, id)], !!s.hq).then(function (ok) { if (ok) n++; else if (notes.indexOf("aiLittle") < 0) notes.push("aiLittle"); });
       });
     });
     return chain.then(function () { return n; });

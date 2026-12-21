@@ -111,7 +111,7 @@
     // or prov for one of the others set up there; nobg runs on the device.
     generate: { kind: "ai", args: { prompt: { t: "str", max: 2000, req: 1 }, style: oneOf(AI_STYLES), prov: oneOf(PROVS),
       w: num(64, MAX_SIDE), h: num(64, MAX_SIDE), x: num(-32768, 32768), y: num(-32768, 32768), title: { t: "str", max: 80 } } },
-    nobg: { kind: "ai", args: sel({}) },
+    nobg: { kind: "ai", args: sel({ hq: { t: "bool", def: 0 } }) },
     portrait: { kind: "ai", args: { amt: { t: "int", lo: 1, hi: 100, def: 50 }, bokeh: { t: "bool", def: 0 } } },
     // SC (smart.js, on this device): the object at x, y; colours for a black-and-white picture
     smartselect: { kind: "ai", args: { x: { t: "num", lo: 0, hi: MAX_SIDE, def: null, req: 1 }, y: { t: "num", lo: 0, hi: MAX_SIDE, def: null, req: 1 }, to: { t: "enum", v: ["layer", "sel"], def: "layer" }, only: { t: "bool", def: 0 } } },
@@ -159,7 +159,7 @@
     "rename: the project's name becomes title",
     "meta: the picture information written into every exported JPG/PNG/WebP (IPTC/XMP, where photo programs and agencies read it): creator (several: separated by ;), copyright, credit, title, description; left out stays; remove (field names, comma separated) takes those off; the AI mark is never touched",
     "generate: AI draws a new picture from the words in prompt, in English (it reads best), as a new photo layer on top: style " + AI_STYLES.slice(1).join("|") + ", w, h (its size, the canvas when left out; scaled to cover it), x, y, title (the layer's name)",
-    "nobg: remove the background of the picked photo layers (as a mask, which can be painted further; on this device, nothing is sent)",
+    "nobg: remove the background of the picked photo layers (as a mask, which can be painted further; on this device, nothing is sent); hq (true: BiRefNet on the graphics card, finer hair and edges, about 115 MB the first time; without WebGPU the standard model runs)",
     "portrait: portrait blur, the background (and anything far from the subject) blurred by depth like a camera's portrait mode, as a new top layer with a mask that can be painted further: amt (strength 1-100, 50 by default), bokeh (true: bright spots become round discs); on this device, nothing is sent",
     "smartselect: the object at the canvas point x, y (a person, a cup, a car; Segment Anything on this device, nothing is sent): to layer (default: a copy of the object, background transparent, as a new top layer) | sel (it becomes the selection); only (true: only the part clicked, such as a shirt, not the whole person)",
     "colorize: colours for a black-and-white or faded photo (the whole visible picture; DDColor on this device, nothing is sent), laid on its own lightness at full size as a new top layer: amt (strength 0-150 %, 100 by default), fast (true: four times faster, a little less good)",

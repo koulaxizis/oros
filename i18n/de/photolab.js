@@ -759,6 +759,8 @@ orosPack("de", "photolab", {
  "subject.little": "Fast nichts wurde als Motiv erkannt. Versuch eine niedrigere Kante.",
  "subject.load": "Wird geladen… {p} %",
  "subject.need": "Dafür ist ein einmaliger Download von etwa {mb} MB nötig (dieselben Dateien, die das Atelier für sein Hintergrund-Werkzeug nutzt). Danach geht es offline, und nichts verlässt dein Gerät.",
+ "subject.hq": "Hohe Qualität (BiRefNet, auf der Grafikkarte): feinere Haare und Kanten",
+ "subject.hqNeed": "Beim ersten Mal werden etwa {mb} MB geladen; danach geht es offline.",
  "subject.noLoader": "das Werkzeug konnte nicht laden",
  "subject.run": "Motiv wird gesucht…",
  "tab.history": "Verlauf",
