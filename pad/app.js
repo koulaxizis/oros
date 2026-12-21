@@ -57,7 +57,7 @@
       "m.saveAs": "Save as…", "m.goto": "Go to line…", "m.replace": "Find and replace", "m.wrap": "Word wrap", "m.nums": "Line numbers",
       "m.ws": "Show spaces and tabs", "m.brackets": "Close brackets and quotes", "m.bigger": "Larger text", "m.smaller": "Smaller text",
       "m.closeTab": "Close tab", "m.closeOthers": "Close other saved tabs", "m.help": "Help",
-      "btn.run": "Run", "m.run": "Run…", "run.noLoad": "Run could not load.",
+      "btn.run": "Run", "m.run": "Run…", "m.git": "Git…", "run.noLoad": "Run could not load.",
       "btn.preview": "Preview", "aria.preview": "Markdown preview", "aria.compare": "Comparison of two tabs", "aria.keys": "Extra keys",
       "pv.fail": "The preview could not load.",
       "m.tools": "Tools…", "m.compare": "Compare with another tab…", "m.keys": "Key row (Tab, brackets, arrows)",
@@ -138,7 +138,7 @@
       "m.saveAs": "Αποθήκευση ως…", "m.goto": "Μετάβαση σε γραμμή…", "m.replace": "Εύρεση και αντικατάσταση", "m.wrap": "Αναδίπλωση γραμμών", "m.nums": "Αριθμοί γραμμών",
       "m.ws": "Εμφάνιση κενών και tab", "m.brackets": "Αυτόματο κλείσιμο αγκυλών και εισαγωγικών", "m.bigger": "Μεγαλύτερα γράμματα", "m.smaller": "Μικρότερα γράμματα",
       "m.closeTab": "Κλείσιμο καρτέλας", "m.closeOthers": "Κλείσιμο των άλλων αποθηκευμένων καρτελών", "m.help": "Βοήθεια",
-      "btn.run": "Εκτέλεση", "m.run": "Εκτέλεση…", "run.noLoad": "Η Εκτέλεση δεν φόρτωσε.",
+      "btn.run": "Εκτέλεση", "m.run": "Εκτέλεση…", "m.git": "Git…", "run.noLoad": "Η Εκτέλεση δεν φόρτωσε.",
       "btn.preview": "Προεπισκόπηση", "aria.preview": "Προεπισκόπηση Markdown", "aria.compare": "Σύγκριση δύο καρτελών", "aria.keys": "Επιπλέον πλήκτρα",
       "pv.fail": "Η προεπισκόπηση δεν φόρτωσε.",
       "m.tools": "Εργαλεία…", "m.compare": "Σύγκριση με άλλη καρτέλα…", "m.keys": "Σειρά πλήκτρων (Tab, αγκύλες, βέλη)",
@@ -1699,6 +1699,7 @@
       { label: t("m.goto"), fn: gotoLine },
       { label: t("m.tools"), fn: toolsMenu },
       { label: t("m.run"), fn: runMenu },
+      { label: t("m.git"), fn: gitMenu },
       { label: t("m.compare"), fn: compareMenu },
       null,
       { label: t("m.wrap"), on: prefs.wrap, fn: function () { toggle("wrap"); } },
@@ -1851,6 +1852,30 @@
     }).then(function (r) { runUIP = null; return r; });
     return runUIP;
   }
+  // ---------- 15b4. Git (GIT-1, ΑΥΤ-6) ----------
+  // pad/git.js with pad/gitfs.js and isomorphic-git (vendor, MIT), loaded
+  // the first time Git… opens. Repositories are folders of the orOS disk;
+  // their history stays on this device (IndexedDB "oros-pad-git").
+  var gitUI = null, gitUIP = null;
+  function loadGit() {
+    if (gitUI) return Promise.resolve(gitUI);
+    if (!gitUIP) gitUIP = loadDevUI().then(function (u) {
+      if (!u || !u.showDev) return null;
+      return u.loadScript("../vendor/isomorphic-git/buffer.min.js", function () { return window.Buffer; })
+        .then(function (B) { return B ? u.loadScript("../vendor/isomorphic-git/index.umd.min.js", function () { return window.git; }) : null; })
+        .then(function (g) { return g ? u.loadScript("gitfs.js", function () { return window.PadGitFs; }) : null; })
+        .then(function (f) { return f ? u.loadScript("git.js", function () { return window.PadGit; }) : null; })
+        .then(function (make) {
+          gitUI = typeof make === "function" ? make({
+            v: SCRIPT_V, lang: LANG, t: t, toast: toast, el: el, button: button, modal: modal, ask: ask, promptText: promptText,
+            locale: locale, shellFS: shellFS, openDiskPath: openDiskPath, addTab: addTab, activate: activate
+          }, u) : null;
+          return gitUI;
+        });
+    }).then(function (r) { gitUIP = null; return r; });
+    return gitUIP;
+  }
+  function gitMenu() { loadGit().then(function (g) { if (g) g.open(); else toast(t("run.noLoad")); }); }
   function runMenu() { if (view) loadRun().then(function (r) { if (r) r.runMenu(); else toast(t("run.noLoad")); }); }
   function runNow() { if (view) loadRun().then(function (r) { if (r) r.runNow(); else toast(t("run.noLoad")); }); }
   function canRun(tab) { return !!tab && (tab.lang === "javascript" || tab.lang === "sql"); }

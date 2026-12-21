@@ -67,6 +67,12 @@ Pad is an editor for plain text and code, in the spirit of Notepad++. It opens a
 - `SQL on your tables` (SQLite): every CSV or TSV tab open in Pad is a table named after the file, every Base table is a table named base_table. Numbers stay numbers, so `SUM` and `ORDER BY` work. `Open as CSV tab` turns a result into a new tab. The tables are copies: your files and Base never change from here.
 - The code runs in a sealed box: it cannot see your orOS data, files, passwords or sign-ins, and nothing stays after you close the panel. Opening a file never runs it. It can reach the internet only if your code asks for it.
 
+## Git
+- `Git…` in `More` makes a folder of your orOS disk a repository (`Make a folder a repository…`), or clones one from your Git host into `Git` on the disk (`Clone…`).
+- A repository shows its changed files (new, changed, deleted), each with `Open` and `Last committed version`; tick the files, write what changed and press `Commit`. Below are the last 30 commits. Switch branches in the list at the top or make one with `New branch…`.
+- The history stays on this device; the files in the folder sync as always. On another device, clone or pull to get the history. `Forget the history on this device` removes only the history, never the files.
+- Clone, `Pull` and `Push` go to your own Git host with your own account. Browsers cannot reach most Git hosts by themselves, so they go through a CORS proxy you set in `Settings`; orOS's relay is never used. A password or token is asked when the host wants one and kept only while the panel is open. Set your name and email for commits in `Settings`.
+
 ## Preview and compare
 - `Preview` in the top bar (for Markdown files) shows the text formatted, next to the editor on a wide screen and in its place on a narrow one. It follows as you type. Links open in a new window; pictures are not shown.
 - `Compare with another tab…` in `More` shows two open tabs line by line: lines only on the left are red, lines only on the right are green, and long runs of the same lines fold away. `Next change` and `Previous change` (or [[F7]] and [[Shift+F7]]) move between the changes, [[Esc]] closes the comparison.

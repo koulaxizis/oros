@@ -556,3 +556,5 @@ button { font: inherit; color: inherit; }
 .rn-in { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
   background: var(--bg); color: var(--text); font: 14px/1.4 var(--mono); resize: vertical; }
 .rn-status { min-height: 1.3em; }
+/* GIT-1: branch list in the Git panel (pad/git.js) */
+.gt-br { min-height: 40px; max-width: 12em; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: 14px var(--mono); }
