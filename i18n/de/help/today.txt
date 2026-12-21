@@ -38,6 +38,7 @@ Unter den oberen Zeilen gibt `Tipps des Tages` bis zu fünf kurze Tipps aus den 
 - bis zum Nachmittag hast du weniger als die Hälfte deines Wasserziels getrunken;
 - ein ruhiger Tag ohne Fälliges.
 `Nicht heute` blendet einen Tipp bis morgen aus. `Diese Art nicht zeigen` schaltet diese Art Tipp auf diesem Gerät aus; `Einstellungen` › `Ausgeblendete Tipps wieder zeigen` holt alle zurück. Die Karte erscheint nur, wenn es einen Tipp gibt. Die Tipps nutzen nur, was schon auf diesem Gerät ist (die Zeilen der Übersicht und das zuletzt von Wetter geladene Wetter): ohne Netz und ohne KI.
+Die Tipps schauen auch auf das Geld, das die Übersicht liest: Ausgaben über deinem Schnitt (und die Kategorie dahinter), eine Kategorie weit über dem Üblichen, Einnahmen unter der Hälfte des Üblichen nach dem 20., Belege mehr als 30 Tage überfällig und ein Kassenstand unter null. Jeder hat einen Knopf, der die Liste oder den Beleg öffnet. Sie werden auf diesem Gerät berechnet; keine KI.
 
 ## Dein Tag, morgen und die Woche
 `Dein Tag` (über `Widget hinzufügen`) zeigt die heutigen Zeiten der Reihe nach, von Anfang bis Ende (ein Termin ohne Ende zählt als eine Stunde, eine Aufgabe als eine halbe), und die freien Zeiten ab 30 Minuten zwischen jetzt und 22:00. Ist eine freie Zeit eine Stunde oder länger und hast du Aufgaben ohne Uhrzeit, sagt es, dass sie dort Platz hätten. Es schlägt nur vor: nichts wird verschoben.

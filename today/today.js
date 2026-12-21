@@ -1461,7 +1461,11 @@
     var apps = (res.apps || []).map(function (a) { return a.id; });
     try { apps = env().apps().map(function (a) { return a.id; }); } catch (e) {}
     var A = parentWin() && parentWin().OrosTodayAgg;
-    var list = T.make({ groups: res.groups, facts: res.facts || {}, today: res.today, now: Date.now(), lang: LANG, apps: apps });
+    // proposal 8 (BR-TODAY-60): the money the Dashboard already read
+    var st = statsOf(res), cf = cashRes && cashRes.today === res.today ? cashRes.v : null, money = null;
+    if (st && !st.strict) money = { budget: st.budget || null, invoices: st.invoices || null, cash: cf && cf.known ? cf : null };
+    var list = T.make({ groups: res.groups, facts: res.facts || {}, today: res.today, now: Date.now(), lang: LANG, apps: apps,
+                        money: money, fmt: function (c, cur) { return cashMoney(c, cur); } });
     // the same cleaning as a row's actions
     if (A && typeof A.cleanAct === "function") list.forEach(function (tp) {
       tp.acts = tp.acts.map(function (a) { return A.cleanAct(a, a.app); }).filter(Boolean);
@@ -3012,7 +3016,7 @@
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
     var on = L.ids(layout);
-    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles"].some(function (id) { return on.indexOf(id) >= 0; })) return;
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips"].some(function (id) { return on.indexOf(id) >= 0; })) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);
@@ -3391,7 +3395,7 @@
   var CASH_DAYS = 30, cashRes = null, cashSeq = 0;
   function cashLoad(res) {
     var H = host(), my = ++cashSeq;
-    if (!H || typeof H.cash !== "function" || L.ids(layout).indexOf("cash") < 0) return;
+    if (!H || typeof H.cash !== "function" || (L.ids(layout).indexOf("cash") < 0 && L.ids(layout).indexOf("tips") < 0)) return;
     H.cash(CASH_DAYS).then(function (o) {
       if (my !== cashSeq) return;
       var C = window.OrosTodayCash;

@@ -38,6 +38,7 @@ Under the top lines, `Tips of the day` gives up to five short tips made from you
 - by the afternoon you have drunk less than half of your water goal;
 - a quiet day with nothing due.
 `Not today` hides a tip until tomorrow. `Don't show this kind` turns that kind of tip off on this device; `Settings` › `Show muted tips again` brings them all back. The card shows only when there is a tip. The tips use only what is already on this device (the summary's rows and the weather Weather last fetched): no network and no AI.
+Tips also look at the money the Dashboard reads: spending above your average (and the category behind it), a category far above its usual, income under half its usual after the 20th, documents more than 30 days late, and cash going below zero. Each one has a button that opens the list or the document. They are worked out on this device; no AI.
 
 ## Your day, tomorrow and the week
 `Your day` (add it with `Add a widget`) lists today's times in order, from start to end (an event without an end counts as an hour, a task as half an hour), and the free stretches of 30 minutes or more between now and 22:00. When a free stretch is an hour or longer and you have tasks without a time, it says they could go there. It only suggests: nothing is moved.
