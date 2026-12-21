@@ -56,7 +56,8 @@
                    text: x.title.t, kind: "task", target: { title: x.title.id } });
       });
       var late = C.subsLate(data, ctx.today, (data.set && data.set.subDays) || 90);
-      if (late.length) out.push({ id: "subs", due: null, title: tr(ctx.lang, "td.subs", { n: late.length }), kind: "info", target: { view: "subs" } });
+      if (late.length) out.push({ id: "subs", due: null, title: tr(ctx.lang, "td.subs", { n: late.length }), kind: "info", target: { view: "subs" },
+                               acts: [{ k: "list", target: { view: "subs" } }] });
       return out;
     }
     // no open(): Today falls back to __orosOpenAt("publish", target)

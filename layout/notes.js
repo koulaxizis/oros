@@ -237,7 +237,7 @@
         var pg = page && M.find(doc.pages, page.id) ? page : M.pagesInOrder(doc)[0];
         if (!pg) return;
         var side = M.sideOf(doc, M.pagesInOrder(doc).indexOf(pg)), mg = M.margins(doc, side);
-        st = LY.ed.newStory(doc, now, [{ ps: titlePs(doc), runs: [{ t: t("toc.head") }] }, { ps: "ps-body", runs: [{ t: "…" + c.sep + "1" }] }]);
+        st = LY.ed.newStory(doc, now, [{ ps: titlePs(doc), runs: [{ t: headOf(doc) }] }, { ps: "ps-body", runs: [{ t: "…" + c.sep + "1" }] }]);
         st.ext = { hs: "toc" };
         LY.ed.addItem(doc, { t: "text", pg: pg.id, x: mg.l, y: mg.t, w: Math.max(36, doc.setup.w - mg.l - mg.r), h: Math.max(36, doc.setup.h - mg.t - mg.b), story: st.id }, now);
       }
@@ -246,6 +246,16 @@
       M.touch(st, now);
     });
     LY.toast(n < 0 ? t("au.noToc") : t("au.tocDone", { n: n }));
+  }
+  // chat-20261212-7 #3: the heading in the document's language
+  // (setup.ext.lang, else Greek when its text is mostly Greek)
+  var TOC_HEAD = { el: "Περιεχόμενα", en: "Contents", de: "Inhalt" };   // i18n-inline-ok: a document's own heading, in each language
+  function headOf(doc) {
+    var l = doc.setup.ext && typeof doc.setup.ext.lang === "string" ? doc.setup.ext.lang.slice(0, 2).toLowerCase() : "";
+    if (TOC_HEAD[l]) return TOC_HEAD[l];
+    var gr = 0, la = 0;
+    doc.stories.slice(0, 40).forEach(function (s) { var x = (s.paras || []).slice(0, 40).map(textOf).join(" "); gr += (x.match(/[\u0370-\u03ff\u1f00-\u1fff]/g) || []).length; la += (x.match(/[A-Za-z]/g) || []).length; });
+    return gr > la ? TOC_HEAD.el : t("toc.head");
   }
   function titlePs(doc) {
     var psMap = T.byId(doc.pstyles), best = "ps-body", size = 0;

@@ -64,9 +64,19 @@ async function context(browser, o) {
   // refusal goes first, the journeys' own hosts after it.
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
   if (o.extraRoutes) await o.extraRoutes(ctx);
+  // The songs answer byte ranges like archive.org does: without them a
+  // song is not seekable, and a saved position cannot come back (J1).
   if (o.audio) await ctx.route(/^https:\/\/archive\.org\/download\/ojtest\//, (r) => {
     const m = /song(\d+)/.exec(r.request().url());
-    return r.fulfill({ status: 200, headers: { "Content-Type": "audio/wav", "Access-Control-Allow-Origin": "*", "Accept-Ranges": "none" }, body: wav(o.audioSec || 6, 220 + 40 * (m ? +m[1] : 0)) });
+    const body = wav(o.audioSec || 6, 220 + 40 * (m ? +m[1] : 0));
+    const head = { "Content-Type": "audio/wav", "Access-Control-Allow-Origin": "*", "Accept-Ranges": "bytes" };
+    const rg = /^bytes=(\d*)-(\d*)$/.exec(r.request().headers().range || "");
+    if (!rg || (rg[1] === "" && rg[2] === "")) return r.fulfill({ status: 200, headers: head, body });
+    let a, b;
+    if (rg[1] === "") { a = Math.max(0, body.length - +rg[2]); b = body.length - 1; }
+    else { a = +rg[1]; b = rg[2] === "" ? body.length - 1 : Math.min(+rg[2], body.length - 1); }
+    if (a >= body.length || a > b) return r.fulfill({ status: 416, headers: Object.assign({}, head, { "Content-Range": "bytes */" + body.length }), body: "" });
+    return r.fulfill({ status: 206, headers: Object.assign({}, head, { "Content-Range": "bytes " + a + "-" + b + "/" + body.length }), body: body.subarray(a, b + 1) });
   });
   await ctx.addInitScript(({ lang }) => {
     try {

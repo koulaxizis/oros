@@ -54,7 +54,12 @@
       if (known && neg === null && bal < 0) neg = d;
     }
     var late = o.late && typeof o.late === "object" ? o.late : {};
+    // Πίνακας item 17: amounts with no day (to invoice, creators' dues):
+    // shown beside the forecast, never put on a day.
+    var mb = o.maybe && typeof o.maybe === "object" ? o.maybe : {};
+    var mIn = isCents(mb.in) && mb.in > 0 ? mb.in : 0, mOut = isCents(mb.out) && mb.out > 0 ? mb.out : 0;
     return {
+      maybe: { in: mIn, out: mOut, end: bal + mIn - mOut },
       cur: typeof o.cur === "string" && /^[A-Z]{3}$/.test(o.cur) ? o.cur : "EUR",
       known: known, start: known ? o.start : null, end: bal, low: low, neg: neg,
       ins: ins, outs: outs, series: series, next: moves.slice(0, NEXT_MAX), days: days,

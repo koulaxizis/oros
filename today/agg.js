@@ -93,6 +93,9 @@
     next:    "at",     // Kanban: { board, col, card, next: 1 } (to the next column, with Undo)
     postpone:"at",     // Calendar: { postpone: { ev, date } } (the event window a day later; saved on Save)
     sort:    "at",     // Budget: { list: "inbox" } (the bank entries still without a category)
+    // Πίνακας W17 (BR-TODAY-44): summary lines that do what they say
+    invoice: "at",     // Timesheet: { tab: "bill", invoice: cid } (Billing's new-invoice dialog, filled; saved on Save)
+    list:    "at",     // any app: the filtered list the line counts (the same target as the line)
     open:    "open"    // any app: its own item, like the row's title
   };
   var MORE_MAX = 3, MORE_LEN = 120, TIP_LEN = 200, ACTS_MAX = 3;

@@ -62,7 +62,7 @@ test("the shell asks on the tap, loads the recorder on demand, wires Quick setti
 
 test("Quick settings: the pill next to Screenshot, the time while it runs, its strings in EN/EL/DE", () => {
   const qs = read("qsettings.js");
-  assert.match(qs, /parts\.emoji, parts\.shot, parts\.rec\]\.forEach/);
+  assert.match(qs, /parts\.emoji, parts\.shot, parts\.rec, parts\.pick\]\.forEach/);
   assert.match(qs, /parts\.rec\.box\.hidden = !canRec;/);
   assert.match(qs, /then\(function \(\) \{ host\.rec\.settings\(\); \}\), t\("qs\.rec\.more"\)\);/);
   const t = (k) => ({ "qs.rec.paused": "Paused {t}" })[k];

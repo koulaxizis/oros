@@ -274,6 +274,10 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   text-align: left;
 }
 .row .open:hover { background: var(--accent-soft); }
+/* Πίνακας W15: the whole line lights up, its buttons too (Chris 2026-12-20:
+   the light stopped before ⋯). Browsers without :has keep the old look. */
+.row:has(> .open:hover:not([disabled])) { background: var(--accent-soft); }
+.row:has(> .open:hover:not([disabled])) > .open:hover { background: transparent; }
 .ico { flex: none; width: 18px; height: 18px; display: inline-flex; margin-top: 2px; color: var(--text-dim); }
 .ico svg { width: 18px; height: 18px; }
 .txt { min-width: 0; flex: 1; }
@@ -434,6 +438,24 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .disc-name { font-size: 1.05rem; overflow-wrap: anywhere; }
 .disc-line { color: var(--text-dim); font-size: 0.9rem; overflow-wrap: anywhere; }
 .disc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* Πίνακας W15: «Continue» and the weekly suggestion as one slim line
+   each, so Attention and the day start higher up. */
+.disc.slim { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; margin-bottom: 6px; border-color: var(--border); }
+.disc.slim .disc-head { flex: 1; align-items: center; gap: 8px; }
+.disc.slim .disc-head .ico { flex: none; width: 20px; height: 20px; }
+.disc.slim .disc-head .ico svg { width: 20px; height: 20px; }
+.disc.slim .disc-txt { flex-direction: row; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; }
+.disc.slim .disc-kicker { font-size: 0.72rem; flex: none; }
+.disc.slim .disc-name { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.disc.slim .disc-line { display: none; }
+.disc.slim .disc-acts { margin-top: 0; flex-wrap: nowrap; gap: 4px; flex: none; }
+.disc.slim .txt-btn { padding: 4px 10px; min-height: 32px; font-size: 0.85rem; }
+@media (max-width: 600px) {
+  .disc.slim { flex-wrap: wrap; row-gap: 4px; }
+  .disc.slim .disc-head { flex-basis: 100%; }
+  .disc.slim .disc-acts { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .disc.slim .disc-acts .txt-btn { white-space: nowrap; }
+}
 
 /* Tips of the day (T2, BR-TODAY-16) */
 .tips { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
@@ -627,3 +649,181 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .ai-provs li { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
 .ai-provs .cash-t { flex: 0 1 auto; }
 .ai-provs .cash-a { flex: 0 1 auto; min-width: 0; white-space: normal; color: var(--text-dim); }
+
+/* ---------- Πίνακας W22: tabs (BR-TODAY-37) ---------- */
+.tabs { display: flex; gap: 6px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs .tab {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 4px 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; cursor: pointer;
+}
+.tabs .tab:hover { background: var(--accent-soft); }
+.tabs .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #111); font-weight: 700; }
+.tabs .tab .count { margin: 0; }
+.tabs .tab[aria-selected="true"] .count { background: rgba(0, 0, 0, 0.18); color: inherit; }
+.tab-empty { padding: 24px 12px; text-align: center; color: var(--text-dim); }
+/* Phones: the tabs sit at the bottom, under the thumb. */
+@media (max-width: 600px) {
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--panel-bg, var(--bg)); border-top: 1px solid var(--border);
+  }
+  .tabs .tab { min-height: 40px; padding: 4px 12px; }
+  body.has-tabs #main { padding-bottom: 72px; }
+}
+
+/* ---------- Πίνακας W23: simple view (BR-TODAY-38) ---------- */
+.simple-more { display: flex; justify-content: center; padding: 8px 0 4px; }
+.simple-more .txt-btn { min-height: 40px; padding: 6px 18px; }
+.attn-cut { padding: 6px 0 8px; }
+
+/* ---------- Πίνακας W24: plain words, ⓘ on every card (BR-TODAY-39) ---------- */
+.head-row { display: flex; align-items: center; }
+.head-row > .group-head { flex: 1; min-width: 0; }
+.about-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-dim); cursor: pointer;
+}
+.head-row > .about-btn { margin-right: 6px; }
+.about-btn svg { width: 17px; height: 17px; }
+.about-btn:hover, .about-btn[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+.w-about { margin: 0 12px 8px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 0.86rem; line-height: 1.4; overflow-wrap: anywhere; }
+.w-about[hidden] { display: none; }
+
+/* ---------- Πίνακας W26: the number row (BR-TODAY-40) ---------- */
+.kpi-w { padding: 10px; }
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.kpi {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.kpi:hover { background: var(--accent-soft); }
+.kpi-k { font-size: 0.78rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi-v { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi-s { font-size: 0.8rem; color: var(--text-dim); }
+.kpi.warn .kpi-s { color: #e0a35a; }
+.kpi.neg .kpi-v { color: var(--danger); }
+@media (max-width: 600px) { .kpi-row { grid-template-columns: 1fr 1fr; } .kpi-v { font-size: 1.2rem; } }
+
+/* ---------- Πίνακας W27: charts (BR-TODAY-41) ---------- */
+.chart-w { padding: 10px 12px; }
+.flow-chart { display: block; width: 100%; height: auto; max-height: 220px; margin: 4px 0; }
+.flow-chart .bar-in { fill: var(--accent); opacity: 0.55; }
+.flow-chart .bar-out { fill: var(--danger); opacity: 0.5; }
+.flow-chart .now { opacity: 1; }
+.flow-chart .bar-base { stroke: var(--border); stroke-width: 1; }
+.flow-chart .avg-out { stroke: var(--danger); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.7; }
+.flow-chart .bar-lab { fill: var(--text-dim); font-size: 13px; }
+.flow-chart .bar-lab.now { fill: var(--text); font-weight: 700; }
+.chart-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; margin: 4px 0; }
+.chart-leg .leg { display: inline-flex; align-items: center; gap: 6px; }
+.chart-leg .leg i { width: 10px; height: 10px; border-radius: 2px; background: var(--text-dim); display: inline-block; }
+.chart-leg .leg.in i { background: var(--accent); }
+.chart-leg .leg.out i { background: var(--danger); }
+.chart-leg .leg.net { font-weight: 700; }
+.chart-leg .leg.neg { color: var(--danger); }
+.owed-big { font-size: 1.3rem; font-weight: 700; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.age-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--border); }
+.age-bar .age { display: block; height: 100%; }
+.age-bar .age.due, .chart-leg .age-due i { background: var(--text-dim); }
+.age-bar .age.a, .chart-leg .age-a i { background: #e0a35a; }
+.age-bar .age.b, .chart-leg .age-b i { background: #e07b5a; }
+.age-bar .age.c, .chart-leg .age-c i { background: var(--danger); }
+.owe-line { margin-top: 8px; font-size: 0.88rem; overflow-wrap: anywhere; }
+.hbars { list-style: none; display: grid; gap: 6px; margin: 6px 0 2px; }
+.hbar { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto; align-items: center; gap: 8px; font-size: 0.88rem; }
+.hb-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-track { height: 10px; border-radius: 5px; background: var(--border); overflow: hidden; }
+.hb-fill { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.hb-v { color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 600px) { .hbar { grid-template-columns: minmax(0, 1fr) 60px; } .hb-v { grid-column: 1 / -1; } }
+/* A chart needs the whole width of a phone. */
+@media (max-width: 599px) { #cols > .w.chart-w.kind-tile { grid-column: 1 / -1; } }
+.cash-chart .cash-low { fill: var(--danger); stroke: none; }
+.w-cash.size-L .cash-chart, .w-cash.size-F .cash-chart { height: 80px; }
+
+/* ---------- Πίνακας W25: first run (BR-TODAY-42) ---------- */
+.start-card { border: 1px solid var(--accent); border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; background: var(--panel-bg); }
+.start-kicker { display: block; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.start-q { font-size: 1.25rem; margin: 2px 0 6px; outline: none; }
+.start-body .hint { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 8px; }
+.start-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 12px; max-height: 260px; overflow-y: auto; padding: 2px; }
+.start-app { display: flex; align-items: center; gap: 6px; min-height: 32px; overflow-wrap: anywhere; }
+.start-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.start-foot .attn-sp { flex: 1; }
+
+/* Πίνακας W16 (BR-TODAY-43): settings in tabs, a search over them, areas as chips */
+.set-find {
+  width: 100%; box-sizing: border-box; margin: 8px 0 6px; padding: 8px 12px; font: inherit;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text);
+}
+.set-find:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.set-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 6px; border-bottom: 1px solid var(--border); }
+.set-tabs::-webkit-scrollbar { display: none; }
+.set-tab {
+  flex: none; min-height: 36px; padding: 4px 12px; border-radius: 999px; font: inherit; font-size: 0.9rem;
+  border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer;
+}
+.set-tab:hover { background: var(--accent-soft); }
+.set-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #111); font-weight: 700; }
+#set-body [hidden] { display: none; }
+.set-row.set-chips { display: block; }
+.area-chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.area-chip[aria-pressed="false"] { opacity: 0.7; text-decoration: line-through; }
+
+/* Πίνακας W18 (BR-TODAY-45): old reads dimmed, over a day a warning */
+.w.x-old > *:not(.x-foot):not(:first-child),
+.w.x-stale > *:not(.x-foot):not(:first-child) { opacity: 0.6; }
+.w.x-stale { border-color: var(--danger); }
+.x-foot .more.late, .attn-stale .more.late { color: var(--danger); }
+.attn-stale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px 10px; }
+.x-refresh[disabled] { opacity: 0.6; cursor: default; }
+
+/* Πίνακας W19 (BR-TODAY-46): the list of keys */
+.keys-dlg { max-width: min(420px, calc(100vw - 32px)); border: 1px solid var(--border); border-radius: 14px; background: var(--panel-bg); color: var(--text); padding: 16px 20px; }
+.keys-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
+.keys-dlg h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.keys-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; align-items: center; }
+.keys-list dd { margin: 0; }
+.keys-list kbd { display: inline-block; min-width: 1.6em; padding: 2px 8px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; font: inherit; font-size: 0.85rem; text-align: center; }
+.keys-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+
+/* Πίνακας W20 (BR-TODAY-47): the day in one sentence */
+.headline { margin: 0 0 12px; font-size: 1.05rem; line-height: 1.4; color: var(--text); }
+.headline.has-now { font-weight: 600; }
+
+/* Πίνακας W21 (BR-TODAY-48): swipe a line of Needs you on a touch screen */
+.attn-row { touch-action: pan-y; position: relative; }
+.attn-row.swiping { transition: none; z-index: 1; background: var(--panel-bg); }
+.attn-row:not(.swiping) { transition: transform 0.18s ease; }
+.attn-row.sw-r { box-shadow: inset 4px 0 0 var(--accent); }
+.attn-row.sw-l { box-shadow: inset -4px 0 0 var(--text-dim); }
+.attn-row[data-swipe]::after {
+  content: attr(data-swipe); position: absolute; top: 50%; transform: translateY(-50%);
+  font-size: 0.8rem; font-weight: 700; color: var(--accent); pointer-events: none;
+}
+.attn-row.sw-r[data-swipe]::after { right: calc(100% + 10px); }
+.attn-row.sw-l[data-swipe]::after { left: calc(100% + 10px); color: var(--text-dim); }
+@media (prefers-reduced-motion: reduce) { .attn-row:not(.swiping) { transition: none; } }
+
+/* Πίνακας items 15 + 16 (BR-TODAY-50): Your day's chips on one line;
+   an empty card folds to its title and one dim line */
+.plan-chips.one-line { flex-wrap: nowrap; overflow: hidden; }
+.plan-chips.one-line .hint { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plan-chips.one-line .plan-chip { flex: none; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-more { font: inherit; cursor: pointer; }
+.w.is-empty { opacity: 0.8; }
+.w.is-empty .w-none { font-size: 0.85rem; color: var(--text-dim); }
+.w.is-empty .group-head { padding-bottom: 2px; }
+
+/* Πίνακας item 18 (BR-TODAY-52): lines of one source under one line */
+.attn-src { display: block; padding: 0; }
+.attn-src > .attn-src-btn { width: 100%; }
+.attn-chev { width: 20px; flex: none; text-align: center; color: var(--text-dim); }
+.attn-src-list { margin: 0 0 0 16px; border-left: 2px solid var(--border); }
+.attn-src-list[hidden] { display: none; }
+.feeds > .det-acts { padding: 4px 12px 10px; margin-top: 0; }

@@ -277,6 +277,19 @@
   // files: photos besides the manuscript, missed: photos not received
   // keepFront: 1 the manuscript's front matter (and no house front pages),
   // 2 no house back pages (LY-KEEPFB), or both
+  // chat-20261212-7 #3: the contents' heading in the book's language
+  // (its own lang, else Greek when the manuscript is mostly Greek), not
+  // the language orOS is shown in
+  var TOC_HEAD = { el: "Περιεχόμενα", en: "Contents", de: "Inhalt" };   // i18n-inline-ok: a book's own heading, in each book language
+  function bookLang(list, lang) {
+    var l = typeof lang === "string" ? lang.slice(0, 2).toLowerCase() : "";
+    if (TOC_HEAD[l]) return l;
+    var txt = "";
+    try { txt = JSON.stringify(list || []).slice(0, 40000); } catch (e) {}
+    var gr = (txt.match(/[\u0370-\u03ff\u1f00-\u1fff]/g) || []).length, la = (txt.match(/[A-Za-z]/g) || []).length;
+    return gr > la ? "el" : "";
+  }
+  function tocHeadFor(list, lang) { var l = bookLang(list, lang); return l ? TOC_HEAD[l] : t("in.n.tocHead"); }
   function build(house, file, meta, keepFront, done, chat, ask) {
     var fail = function () { LY.toast(t("txt.fail")); if (done) done(null); };
     var A = window.LY_AUTO, m = {};
@@ -285,7 +298,7 @@
       LY.flushStory && LY.flushStory();
       var res = A.build(house, r.list, m, {
         now: LY.now(), pictures: r.pictures, keepFront: keepFront & 1, keepBack: keepFront & 2, name: file.name.replace(/\.[a-z]+$/i, ""),
-        sheet: sheet, names: newNames(), tocHead: t("in.n.tocHead"), extra: extra,
+        sheet: sheet, names: newNames(), tocHead: tocHeadFor(r.list, meta.lang), extra: extra,
         notes: r.notes || [], notesHead: t("in.n.notesHead")
       });
       if (!res) { fail(); return; }

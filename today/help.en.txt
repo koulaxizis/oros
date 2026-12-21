@@ -88,7 +88,7 @@ A row shows in one place only: with the `To-dos` widget on the screen, To-Do tas
 ## The daily notice
 On your first open of orOS each day after the start time (06:00 unless you change it), Today leaves one notice in the bell when something is late or due today. It shows the numbers, for example "2 overdue · 1 today", and then the first three things of `Now`, for example "First: Call the printer · Send the invoice". Opening it brings you here.
 
-The names follow your choices in `Attention`: nothing you snoozed or muted, nothing from a private area you closed, never a row of a sensitive app (one kept out of search), and nothing while Sensitive work is on. To keep only the numbers, turn off `Name the first three in the morning notice` in the Dashboard's settings.
+The names follow your choices in `Needs you`: nothing you snoozed or muted, nothing from a private area you closed, never a row of a sensitive app (one kept out of search), and nothing while Sensitive work is on. To keep only the numbers, turn off `Name the first three in the morning notice` in the Dashboard's settings.
 
 `Evening notice about tomorrow` (off until you turn it on) leaves a second notice at the hour set in `Tomorrow in the evening`, when something is on tomorrow: how many things and from what time, for example "3 tomorrow, from 09:30", with the first three names as above.
 
@@ -134,7 +134,7 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 
 ## Layouts and modes
 - `Customise › Layouts and modes`: `Save this screen` keeps the layout under a name (up to 12); `Use` puts one back (`Undo` under Profiles brings back the screen before). `Export` writes them all to a file, `Import` reads such a file on another device: only layouts come in, nothing else.
-- Modes `Work`, `Home`, `Travel` and `Focus` each keep their own screen: what you change in one mode stays in it; a mode used for the first time starts from the screen you have then. `Focus` shows only what needs you now (no Tips, Attention only `Now`).
+- Modes `Work`, `Home`, `Travel` and `Focus` each keep their own screen: what you change in one mode stays in it; a mode used for the first time starts from the screen you have then. `Focus` shows only what needs you now (no Tips, Needs you only `Now`).
 - Turn on `Mode buttons on the Dashboard` to switch with one tap; a tap holds for the rest of the day. `By schedule` goes back to the schedule.
 - `Schedule`: a mode on chosen days between two times (a time past midnight runs into the next morning). The Dashboard looks every half minute while it is open.
 - Each mode can switch the whole orOS to the light or dark theme when it starts.
@@ -143,15 +143,15 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 ## On its own (an app of its own)
 - `orOS Dashboard` can be installed by itself like the other single apps (Settings › Single apps, or the download page), with a `Customise` shortcut. On Android it is also an APK.
 
-## Attention and feed files
-- `Attention` gathers what needs you from every app (late tasks and those due today are `Now`, the next days `Soon`) and from feed files: `Now`, `Soon`, `Deadline`, `Good to know`. At most 7 `Now` items show open; the rest wait under one button.
+## Needs you and feed files
+- `Needs you` gathers what needs you from every app (late tasks and those due today are `Now`, the next days `Soon`) and from feed files: `Now`, `Soon`, `Deadline`, `Good to know`. At most 7 `Now` items show open; the rest wait under one button.
 - The `⋯` button of a line tells why it shows and lets you hide it until tomorrow, until Monday, or until it changes (`I know`), or stop a source (`Not interested`). `Show them again` brings everything back.
-- `Hide amounts` shows money as ••• when others can see your screen. In Settings you choose the areas Attention shows; health, family and personal start off.
+- `Hide amounts` shows money as ••• when others can see your screen. In Settings you choose the areas Needs you shows; health, family and personal start off.
 - `Feed files` reads a folder of the orOS disk where routines, sites or other apps write one JSON file each (the orOS feed format, version 1). Each file shows when it was last updated; one that is old or cannot be read says so.
 - What you hide (until tomorrow, until Monday, `I know`) and the sources you stop follow you to your other devices through orOS sync, and so does the feed folder (set it once on any device). The areas, `Hide amounts` and web feeds stay on this device.
 
 ## From your sites and the web
-- A shop or site with orOS Connect can send the Dashboard two things: lines for `Attention` (for example low stock or an order waiting) and its own widgets. They come with Shop's reads of that shop, every 15 minutes while orOS is open, when the Dashboard opens (a read older than 5 minutes) and when you tap Refresh.
+- A shop or site with orOS Connect can send the Dashboard two things: lines for `Needs you` (for example low stock or an order waiting) and its own widgets. They come with Shop's reads of that shop, every 15 minutes while orOS is open, when the Dashboard opens (a read older than 5 minutes) and when you tap Refresh.
 - `Customise` lists a site's widgets under `From your sites`; add the ones you want and size them like any other. A site sends data only: figures, lists and lines that orOS draws itself, never its own page or code. A widget whose plugin is not on the site yet says so; one that needs a newer orOS waits.
 - `Feed files` also reads feeds from a web address: add an https address that answers with an orOS feed and choose how often (every 5, 15, 30 or 60 minutes). No cookies are sent; the site must allow orOS to read it. A feed that could not be read says why, and its last good copy stays until it can.
 - Nothing from a site shows while Shop is locked or switched off in the Dashboard's settings.
@@ -163,7 +163,7 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 ## Cash of the next 30 days
 - `Cash · next 30 days` (in the Everything, Freelancer and Small e-shop profiles, or add it with `Add a widget`) shows your balance today, in [Budget](app:budget)'s accounts in its main currency, and what it will be in 30 days: Budget's recurring entries from tomorrow, entries you already wrote with a later day, each loan's next installment, and [Billing](app:invoices)'s invoices owed to you and received ones you have to pay, on their due days.
 - It says the lowest point and its day, or the day the balance would go below zero, the money in and out, a line of the balance day by day and the next five moves. Invoices already past their due day are summed apart, not counted on a day. Accounts in another currency are left out and counted.
-- A forecast only: nothing is booked. Tap it to open Budget. `Hide amounts` (in `Attention`) also hides these amounts, and nothing shows while Sensitive work is on.
+- A forecast only: nothing is booked. Tap it to open Budget. `Hide amounts` (in `Needs you`) also hides these amounts, and nothing shows while Sensitive work is on.
 
 ## AI use
 - `AI use · this month` (in Everything, or add it with `Add a widget`) shows the same figures as the AI card of the smart bar: what the [Assistant](app:assistant) used on your own AI keys this month (what a service itself says, such as OpenRouter's balance, else an estimate from list prices against your own monthly budget, else tokens), each service's tokens, web searches, and Tavily's free searches.
@@ -171,7 +171,20 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - Local models never count. Nothing shows while the Assistant is locked. Amounts hide with `Hide amounts` and while Sensitive work is on (tokens stay).
 
 ## Command or search
-- The field at the top of the Dashboard is orOS's command bar: type and it opens with what you typed. It searches all your apps, adds a task or an event ("dentist tomorrow 10", "spent 12€ coffee"), opens an app or runs a command, with no AI. [[Ctrl+Alt+Shift+K]] opens the same bar from anywhere.
+- The field at the top of the Dashboard is orOS's command bar: type and it opens with what you typed. It searches all your apps, adds a task or an event ("dentist tomorrow 10", "spent 12€ coffee"), opens an app or runs a command, with no AI. [[Ctrl+Alt+Shift+K]] opens the same bar from anywhere. Outside Customise the command bar and Needs you always come first, and "Continue" and the suggestion of the week are one slim line each. Under them, the tabs Everything, Money, Work, Shop & publishing and Home & me each show only what belongs there: Money keeps the money cards and the money lines of Needs you and the lists, Shop & publishing the shop, Stock and Publishing ones, and so on (a line from a site or a feed file that names no area counts as Work). The number on a tab is how many lines of Needs you it holds. On a phone the tabs sit at the bottom; arrow keys move between them. The tab you left stays open next time on this device. A device that opens the Dashboard for the first time gets the simple view: the command bar, the five most urgent lines of Needs you, Overdue, Today and Coming up, with "Show the full Dashboard" at the end. Switch it in Settings › Simple view; everyone who already used the Dashboard keeps the full one. The first time, a short card also asks three things, one step each: what you mostly do (it picks the cards), which apps it should show, and simple or full. Skip leaves everything as it is; you can change all of it later in Customise and Settings.
+- Settings (the gear) are in four tabs: General, Needs you, Sources and Notices. The field above them finds a setting in all four as you type. In Needs you, the areas are chips: tap one to show or hide it; a crossed-out chip is hidden.
+- A line of At a glance that counts something has a button that does it: "Invoice" on To invoice (with one client it opens a new invoice in Billing, filled from the hours; nothing is saved before you press Save there), and "See the list" on lines like stock to reorder, late submissions, contracts that need you or sold-out products, which opens exactly that list.
+- Data read from a site or a feed is dimmed when it is more than an hour old, with the time of the last read and Refresh. Older than a day, the card says so in red, and Needs you names the sources it has not heard from ("Old data from: …"), with one Refresh.
+- Keys (when you are not typing): [[J]] and [[K]] move to the next or previous line, [[Enter]] opens it, [[X]] on a line of Needs you means "I know" (it hides until it changes), [[S]] hides it until tomorrow, [[/]] goes to the command bar and [[?]] shows this list.
+- The first line of the Dashboard says your day in one sentence: how many things need you now, how many are late and, when the cash forecast is on the board, the lowest cash of the coming days.
+- On a touch screen, swipe a line of Needs you: to the right marks a task done (its app ticks it) or, for anything else, "I know"; to the left hides it until tomorrow. A short swipe springs back and does nothing.
+- Needs you is the one place for your tasks: a task it lists does not show again in Overdue, Today or Coming up (events, habits and the tasks of an area you closed stay there). The evening card about tomorrow comes after the command bar and Needs you.
+- Your day shows only to-dos and Kanban cards to plan, on one line: the first three, then "+N" for the rest. A card with nothing in it folds to its title and one dim line at the end of the board, so the cards with something come first. The To-Do card also leaves out what Needs you already lists.
+- The cash card also shows what may come in or go out with no day of its own: the time still to invoice in Timesheet and what your shops still owe their creators (Revenue Splitter), and where your cash ends with them. They are never put on a day of the curve.
+- Three or more lines from one site or feed in Needs you fold under one line ("glarolykoi.net · 4"); tap it to see them. Your own tasks stay one per line. The From other programs card shows what it reads; the feed folder and web addresses are set in Settings › Sources. The clock is no longer in the default board (the top bar has the time; Customise adds it), and a row that ends early has its last card widened, so no holes are left.
+- At a glance groups its lines under small headings (Money, Work, Shop & publishing, Home & me) when there are two kinds or more; name days and world days come last, under The day. On a Saturday or Sunday with nothing tracked, Timesheet's "Tracked today" line stays away.
+- "Your numbers" is a row of big figures under Needs you: your balance, this month's money in and out (with last month), what you are owed (and how much of it is late) and this month's orders. They come from Budget, Billing and Shop when those are on in the summary; tap one to open its app. "Hide amounts" hides them too, and nothing shows during Sensitive work.
+- Three charts follow it. "Money in and out" shows your Budget month by month (this month in full colour, the dashed line is your average spending). "Owed to you · you owe" shows what clients owe you, coloured by how late it is, who owes the most, and the bills and creators' shares you still have to pay. "Best titles" shows your shop's best sellers of the year and this month's orders. The 30-day cash curve marks its lowest day.
 
 ## Ask the Dashboard
 - `Ask the Dashboard` takes a question about your day ("What should I do first today?"). It goes to the Assistant with your own AI service, together with the summaries of your apps, and the answer opens there. As with every briefing, the Assistant first shows the apps set to `Ask first`; apps set to `Never` are not read.
@@ -180,8 +193,8 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - The card shows only when the Assistant is set up with a service that can read your data.
 - `Plan my day` asks for a plan of the rest of today in the free stretches between your events; `Next meeting` prepares a short card for your next meeting with other people (what is open with them, points to raise).
 - `Note it` hands what you typed to the Assistant to put in the right app (a task, an event, a note, an expense). Its cards ask before anything is added.
-- Lines in `Attention` carry their app's own action: `Paid` (Billing opens the payment, filled with what is owed), `Next column` (Kanban moves the card on, with Undo), `A day later` (Calendar opens the event a day on), `Sort` (Budget's bank entries without a category), `Tick it` (Habits), `Tomorrow` (To-Do). The first is a button on the line, the rest are in `⋯`. A window asks before anything is saved, or the app offers Undo.
-- In `Attention`, what has been late for two weeks or more moves to `Forgotten`, folded under one button: finish it, move it or let it go.
+- Lines in `Needs you` carry their app's own action: `Paid` (Billing opens the payment, filled with what is owed), `Next column` (Kanban moves the card on, with Undo), `A day later` (Calendar opens the event a day on), `Sort` (Budget's bank entries without a category), `Tick it` (Habits), `Tomorrow` (To-Do). The first is a button on the line, the rest are in `⋯`. A window asks before anything is saved, or the app offers Undo.
+- In `Needs you`, what has been late for two weeks or more moves to `Forgotten`, folded under one button: finish it, move it or let it go.
 
 ## Everywhere in orOS
 - To see it at every start, turn on `Open the Dashboard when orOS starts` in [Settings › Appearance](app:settings) (only on that device; it waits while something else opens).

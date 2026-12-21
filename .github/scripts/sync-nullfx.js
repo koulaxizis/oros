@@ -10,7 +10,7 @@
 //   node .github/scripts/sync-nullfx.js <path to a null-jsfx checkout>
 //
 // Only generated files are copied: web/runtime/*.js, web/fx/*.js and
-// web/fx/index.json (and web/fx/params.json, the parameter map), for the effects, the instruments ("instruments"
+// web/fx/index.json (and web/fx/params.json, the parameter map; tools/rhythms.json, the rhythm reference), for the effects, the instruments ("instruments"
 // in index.json, played by MIDI on instrument tracks) and the MIDI effects
 // ("midi", which sit above an instrument and change its notes). A plugin that left
 // index.json is removed. Prints a summary line per added, changed and
@@ -69,6 +69,19 @@ wanted.forEach((rel) => {
     if (wanted.indexOf(rel) < 0 && /\.(js|json)$/.test(f)) { fs.unlinkSync(path.join(abs, f)); log.push("removed " + rel); }
   });
 });
+
+// MUSIC-RHY: NULL JSFX's rhythm reference (null-jsfx tools/rhythms.json,
+// NULL JSFX 4.5+), lazy: the Assistant's music_rhythms reads it. Only a
+// JSON object with a rhythms list is copied.
+const rhySrc = path.join(path.resolve(src), "tools", "rhythms.json"), rhyDst = path.join(DEST, "rhythms.json");
+if (fs.existsSync(rhySrc)) {
+  const data = fs.readFileSync(rhySrc);
+  let j = null;
+  try { j = JSON.parse(data.toString("utf8")); } catch (e) { fail("tools/rhythms.json is not JSON: " + e.message); }
+  if (!j || !Array.isArray(j.rhythms) || !j.styles || typeof j.styles !== "object") fail("tools/rhythms.json has no rhythms or styles");
+  const old = fs.existsSync(rhyDst) ? fs.readFileSync(rhyDst) : null;
+  if (!old || !old.equals(data)) { fs.writeFileSync(rhyDst, data); log.push((old ? "changed " : "added   ") + "rhythms.json"); }
+} else if (fs.existsSync(rhyDst)) { fs.unlinkSync(rhyDst); log.push("removed rhythms.json"); }
 
 // sw.js: replace the contiguous run of "studio/nullfx/..." precache lines.
 const swPath = path.join(ROOT, "sw.js");

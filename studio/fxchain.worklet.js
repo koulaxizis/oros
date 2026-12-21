@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — effect chain processor "studio-fx-chain" (v1.5.0)
+// orOS Studio — effect chain processor "studio-fx-chain" (v1.6.0)
 // Studio's own AudioWorklet processor for a chain of NULL JSFX effects.
 // It speaks the same messages as NULL JSFX's "null-fx-chain"
 // (nullfx/runtime/null-worklet.js, MIT License, driven through
@@ -45,6 +45,10 @@
 //     after the page or the effect itself moved one of its sliders (not automation) its state goes
 //     to the page with the next report: message "state" { uid, data }.
 //     "getstate" { uid, req } asks for it now (before a save).
+//   - text files (v1.6.0, TUN-SONG): a slot's { files } ({ path: { text } },
+//     the song's Scala tunings as null_jsfx_tuning/user-0N.txt) are what
+//     the effect's file_open(path) and file_string read; when they change
+//     the effect runs @init again and reads them (NULL JSFX setFiles).
 //   - performance (v1.4.0, PERF-1): message "perf" { on } times every
 //     block with Date.now() (the only clock an AudioWorklet has, 1 ms
 //     steps: the average over many blocks is good, the worst block is
@@ -145,6 +149,7 @@
       var s = old[it.uid];
       if (!s || s.id !== it.id) s = self.make(it);
       if (!s) return;
+      self.setFiles(s, it.files);
       s.bypass = !!it.bypass;
       s.key = it.key > 0 && it.key <= KEYS ? it.key | 0 : 0;
       s.mix = mixOf(it.mix);
@@ -203,7 +208,8 @@
     if (!FX) { this.post({ type: "missing", uid: it.uid, id: it.id }); return null; }
     var fx;
     try {
-      fx = new NULLFXHost.Effect(FX, NULLRT, { srate: sampleRate, blockSize: BLOCK, sliders: it.sliders || {}, playing: this.time.playing });
+      var tf = textFiles(it.files);                 // TUN-SONG: there for the first @init
+      fx = new NULLFXHost.Effect(FX, NULLRT, { srate: sampleRate, blockSize: BLOCK, sliders: it.sliders || {}, playing: this.time.playing, files: tf });
       if (it.state) fx.setState(it.state);
     } catch (e) {
       this.post({ type: "error", uid: it.uid, id: it.id, message: String(e && e.message || e) });
@@ -211,7 +217,26 @@
     }
     var known = {};
     FX.sliders.forEach(function (sl) { known[sl.i] = fx.inst.getSlider(sl.i); });
-    return { uid: it.uid, id: it.id, FX: FX, fx: fx, bypass: false, key: 0, pins: FX.inPins.length, outs: this.outsFor(FX), known: known, pend: 0 };
+    return { uid: it.uid, id: it.id, FX: FX, fx: fx, bypass: false, key: 0, pins: FX.inPins.length, outs: this.outsFor(FX), known: known, pend: 0,
+             filesSig: it.files ? JSON.stringify(it.files) : "", filesOld: tf };
+  };
+  // TUN-SONG: text files the effect opens by path; a change runs @init again
+  // (an effect's own state, e.g. Sampler's, is carried over the new @init)
+  function textFiles(files) {
+    var o = {};
+    if (files && typeof files === "object") for (var k in files) if (files[k] && typeof files[k].text === "string") o[k] = { channels: 0, srate: 0, data: [], text: files[k].text };
+    return o;
+  }
+  P.setFiles = function (s, files) {
+    var sig = files ? JSON.stringify(files) : "";
+    if (sig === (s.filesSig || "")) return;
+    var fx = s.fx, k, now = textFiles(files);
+    for (k in (s.filesOld || {})) if (!(k in now)) delete fx.files[k];
+    for (k in now) fx.files[k] = now[k];
+    s.filesSig = sig; s.filesOld = now;
+    var st = s.FX.serialize ? fx.getState() : null;
+    fx.init();
+    if (st) fx.setState(st);
   };
   // a slider the page (or automation) sets: known, so it is not reported back
   P.setSl = function (s, i, v) {

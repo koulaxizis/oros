@@ -1,0 +1,2180 @@
+{
+ "about": "World Groove of NULL Percussion (and kit patterns of NULL Drum Machine): one entry per rhythm. Source for tools/build_rhythms.py, which writes the groove tables into percussion.jsfx, its GFX version and native PercussionGrooves.hpp, the kit patterns (kit) into drum_machine.jsfx, its GFX version and native DrumMachineKitPatterns.hpp, and the rhythm reference tools/RHYTHMS.md for Claude's skills and the orOS Assistant. Tracks are step strings over the length: . off, x hit, X accent, g ghost, m mute, s slap, l long (articulations per voice in the reference). steps_per_beat: 4 sixteenths, 3 triplet eighths, 2 eighths (a beat is a quarter note of the host's tempo). tempo: usual range in quarter notes per minute. confidence: how far the meter and grouping are backed by sources (high, medium, low); every pattern is a starting point to be checked by ear (beta). kit: optional, the rhythm as a NULL Drum Machine pattern, one string per kit_tracks voice in sixteenths (. off, x hit, X accent, f flam, r roll), up to 32 steps; the rhythms with a kit are appended to Drum Machine's Pattern list in this order. Each rhythm also has parts (bass: a line in Bass Phrase steps; strum: the strokes of the chords, both on the rhythm's own steps) and a style: the band that plays it, from styles (instruments, roles, melody, how to build it with NULL JSFX, sources), for midi-sketch and the orOS Assistant to write a whole band (4.5, beta).",
+ "tracks": [
+  "conga",
+  "tumba",
+  "bongo_hi",
+  "bongo_lo",
+  "shaker",
+  "tambourine",
+  "cowbell",
+  "claves",
+  "guiro",
+  "cabasa",
+  "triangle",
+  "davul",
+  "darbuka",
+  "bendir",
+  "defi"
+ ],
+ "kit_tracks": [
+  "kick",
+  "snare",
+  "clap",
+  "rim",
+  "closed_hat",
+  "open_hat",
+  "low_tom",
+  "high_tom",
+  "cowbell",
+  "cymbal"
+ ],
+ "part_codes": {
+  "bass": "Bass Phrase steps: . rest, - tie, r root, o octave, f fifth, l fifth below, d octave below, m minor third, q fourth, s minor seventh, n second",
+  "strum": "Strum strokes: D accented down, d down, U up, . rest"
+ },
+ "styles": {
+  "epirus": {
+   "name": "Epirus kompania",
+   "name_el": "Ηπειρώτικη κομπανία",
+   "region": "Greece: Epirus",
+   "instruments": [
+    "klarino (lead)",
+    "violin (lead, answers the klarino)",
+    "laouto (chords and bass)",
+    "defi (frame drum)"
+   ],
+   "roles": "The klarino leads with long held notes, glides between them and dense grace-note ornaments; the violin doubles or answers it. The laouto keeps the meter with a bass note on the strong beats and short chords between, and the defi marks the dance steps. Slow songs and laments (mirologi) and the shepherd tune skaros are in free rhythm: the klarino improvises over a held drone (ison) from the laouto or violin.",
+   "melody": "Mostly pentatonic (anhemitonic) melodies, often polyphonic in the villages (iso-polyphony); wide vibrato and slides on the klarino; phrases end on a long held note.",
+   "null_jsfx": "Wind (Epirus Klarino preset) as lead, String Ensemble or a second Wind (Flute model) as violin, Pluck or Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion with defi; Dromos Usak or a pentatonic Scale for the melody.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Epirus_(Greece)",
+    "https://folkworks.org/?p=938",
+    "https://www.nybooks.com/articles/2018/06/28/christopher-king-epirus-danse-macabre/"
+   ]
+  },
+  "mainland": {
+   "name": "Mainland klarino kompania (Roumeli, Thessaly, Peloponnese)",
+   "name_el": "Κομπανία της Στερεάς, της Θεσσαλίας και του Μοριά",
+   "region": "Greece: mainland",
+   "instruments": [
+    "klarino (lead)",
+    "violin",
+    "laouto",
+    "santouri (sometimes)",
+    "defi or toumbeleki"
+   ],
+   "roles": "As in Epirus but brighter and faster, with more diatonic (major and minor) melodies. The klarino plays the tune and long improvised taximia between verses; the laouto plays bass notes on the group starts and chords on the rest (in 7/8 kalamatianos: long first group, then two short).",
+   "melody": "Diatonic and dromos melodies (Usak, Hijaz), ornamented with grace notes and slides.",
+   "null_jsfx": "Wind (Epirus Klarino or Mainland Klarino preset), Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion (defi, darbuka).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Greek_folk_music",
+    "https://en.wikipedia.org/wiki/Kalamatianos",
+    "https://en.wikipedia.org/wiki/Tsamiko"
+   ]
+  },
+  "macedonia_brass": {
+   "name": "Macedonian brass band (Florina, Kozani, Pella, Kilkis)",
+   "name_el": "Χάλκινα της Μακεδονίας",
+   "region": "Greece: Western and Central Macedonia",
+   "instruments": [
+    "clarinet or saxophone (lead)",
+    "trumpets (lead and harmony)",
+    "trombone or baritone (counter-melody, offbeats)",
+    "tuba (bass)",
+    "daouli (big drum)",
+    "snare"
+   ],
+   "roles": "The clarinet or trumpet plays the tune with fast ornaments; a second trumpet harmonises in thirds; the trombone and baritone play offbeat chords and short counter-lines; the tuba plays root and fifth on the strong beats; the daouli plays the dance pattern in the odd meters (7/8, 9/8, 11/16).",
+   "melody": "Balkan modes and dromoi (Hijaz, Usak), fast runs, vibrato on held notes.",
+   "null_jsfx": "Wind (Brass Trumpet, Brass Trombone, Brass Tuba presets) on three tracks with the FX chain Brass Band, Wind (Clarinet) as lead, Percussion with davul; the rhythm's bass part for the tuba.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Macedonia_(Greece)",
+    "https://www.romarchive.eu/en/music/balkan/zourna-and-daouli-greece/"
+   ]
+  },
+  "zournas": {
+   "name": "Zournas and daouli",
+   "name_el": "Ζουρνάδες και νταούλι",
+   "region": "Greece: Central and Eastern Macedonia, Thrace (also Anatolia)",
+   "instruments": [
+    "zournas x2 (one plays the tune, one holds a drone, the ison)",
+    "daouli (davul)"
+   ],
+   "roles": "Two zournas and one daouli: the first zournas plays the tune with circular breathing and ornaments, the second holds the drone on the tonic; the daouli plays the dance with the big beater on the strong beats and the thin stick on the others. Outdoor music for processions, weddings and dances.",
+   "melody": "Narrow-range modal tunes, many grace notes, very loud.",
+   "null_jsfx": "Wind (Zournas preset) twice, the second holding the tonic, Percussion with davul.",
+   "sources": [
+    "https://www.romarchive.eu/en/music/balkan/zourna-and-daouli-greece/",
+    "https://en.wikipedia.org/wiki/Zurna",
+    "https://en.wikipedia.org/wiki/Davul"
+   ]
+  },
+  "thrace": {
+   "name": "Thrace",
+   "name_el": "Θράκη",
+   "region": "Greece: Thrace",
+   "instruments": [
+    "gaida (bagpipe, with a drone)",
+    "kaval (rim-blown flute)",
+    "zournas",
+    "lyra (Thracian)",
+    "daouli",
+    "toumbeleki"
+   ],
+   "roles": "The gaida or kaval leads; the gaida's drone sounds the whole time; the daouli or toumbeleki keeps the dance (zonaradikos 6/8, baintouska 2/4, the 7/8 and 9/8 dances).",
+   "melody": "Modal tunes over a drone, fast ornamentation (gaida), breathy low register (kaval).",
+   "null_jsfx": "Wind (Gaida preset) plus a held drone (Wind Flogera or a Pluck/Organ note on the tonic), Wind (Kaval preset), Percussion with davul.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Gaida",
+    "https://en.wikipedia.org/wiki/Kaval",
+    "https://en.wikipedia.org/wiki/Greek_folk_music"
+   ]
+  },
+  "crete": {
+   "name": "Crete",
+   "name_el": "Κρήτη",
+   "region": "Greece: Crete",
+   "instruments": [
+    "Cretan lyra (lead)",
+    "laouto (one or two)",
+    "mandolin",
+    "boulgari"
+   ],
+   "roles": "The lyra plays the tune, often with bells on its bow for the beat; the laouto plays chords and bass on the beat and doubles the tune in octaves in the fast dances (pentozali, maleviziotis); the second laouto plays the melody.",
+   "melody": "Modal (Usak-like minor, Hijaz), short repeated phrases in the dances; slow songs (mantinades, rizitika) are freer.",
+   "null_jsfx": "String Ensemble (solo) or Wind (Flute, high) as lyra, Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion with bendir.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Cretan_lyra",
+    "https://en.wikipedia.org/wiki/Music_of_Crete",
+    "https://en.wikipedia.org/wiki/Pentozali"
+   ]
+  },
+  "islands": {
+   "name": "Aegean islands (nisiotika)",
+   "name_el": "Νησιώτικα",
+   "region": "Greece: Aegean islands",
+   "instruments": [
+    "violin (lead)",
+    "laouto",
+    "santouri",
+    "lyra and tsabouna (on some islands)",
+    "toumbaki"
+   ],
+   "roles": "The violin plays the tune; the laouto plays bass and chords on the beat (ballos, syrtos); the santouri plays arpeggiated chords and doubles the tune.",
+   "melody": "Major and minor diatonic tunes, dromos Usak and Hijaz, quick turns and trills.",
+   "null_jsfx": "String Ensemble (solo violin) or Wind (Flute), Strum + Pluck for laouto, Mallets or Music Box for a santouri colour, Bass playing the rhythm's bass part.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Nisiotika",
+    "https://www.umbc.edu/MA/index/number10/holst/holst_1.htm"
+   ]
+  },
+  "pontus": {
+   "name": "Pontus",
+   "name_el": "Πόντος",
+   "region": "Pontic Greek (Black Sea)",
+   "instruments": [
+    "Pontic lyra (kemenche, lead)",
+    "daouli",
+    "touloum (bagpipe)",
+    "zournas"
+   ],
+   "roles": "The kemenche plays the tune on two strings at once (melody and a moving drone) with quick bow strokes; the daouli keeps the dance (tik 5/8, serra 7/16, omal 9/8).",
+   "melody": "Narrow-range repeated phrases, parallel fourths on the kemenche, fast tempo.",
+   "null_jsfx": "String Ensemble (short bows) or Wind as kemenche with a second voice a fourth below, Percussion with davul.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pontic_Greek_music",
+    "https://en.wikipedia.org/wiki/Kemen%C3%A7e_of_the_Black_Sea"
+   ]
+  },
+  "laiko": {
+   "name": "Laiko and rebetiko",
+   "name_el": "Λαϊκό και ρεμπέτικο",
+   "region": "Greece: urban",
+   "instruments": [
+    "bouzouki (lead)",
+    "baglamas",
+    "guitar (chords)",
+    "bass",
+    "percussion or drum kit"
+   ],
+   "roles": "The bouzouki plays the tune and taximia in dromoi; the guitar plays the rhythm in chords (down strokes on the strong beats); the bass plays root and fifth; in zeibekiko the guitar marks the 9 with a long last group.",
+   "melody": "Dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos), trills and slides.",
+   "null_jsfx": "Pluck (bouzouki colour) with a Dromos Scale, Strum + Pluck for the guitar, Bass playing the rhythm's bass part, Drum Machine or Percussion with the rhythm; FX chain Laiko Groove.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Rebetiko",
+    "https://en.wikipedia.org/wiki/Laiko",
+    "midi-sketch FORMS 1.3.0"
+   ]
+  },
+  "turkish": {
+   "name": "Turkish usul",
+   "name_el": "Τουρκικά usul",
+   "region": "Turkey",
+   "instruments": [
+    "ney, kanun, ud, violin, clarinet (melody)",
+    "darbuka, bendir, def, kudum (usul)"
+   ],
+   "roles": "The usul (rhythmic cycle) is kept by the percussion (düm on the low strokes, tek on the high); the melody instruments play the makam heterophonically.",
+   "melody": "Makam (Rast, Hicaz, Uşşak, Hüseyni) with microtones: use the Tuning tables.",
+   "null_jsfx": "Percussion with darbuka and bendir, Tuning Makam tables in the instruments, Bass playing the rhythm's bass part.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Usul_(music)",
+    "https://en.wikipedia.org/wiki/Makam"
+   ]
+  },
+  "arab": {
+   "name": "Arab iqa'at",
+   "name_el": "Αραβικά iqa'at",
+   "region": "Arab world",
+   "instruments": [
+    "oud, qanun, nay, violin (melody)",
+    "darbuka (tabla), riq, daf"
+   ],
+   "roles": "The iqa' (rhythmic mode) is kept by the darbuka (dum low, tek high) and the riq; the bass and the chords follow the dum strokes.",
+   "melody": "Maqam (Rast, Bayati, Sikah, Hijaz) with quarter tones: use the Tuning tables.",
+   "null_jsfx": "Percussion with darbuka and defi, Tuning Maqam tables, Bass playing the rhythm's bass part on the dum strokes.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Iqa%27",
+    "https://en.wikipedia.org/wiki/Arabic_maqam"
+   ]
+  },
+  "balkan_brass": {
+   "name": "Balkan (Bulgaria, North Macedonia, Roma brass)",
+   "name_el": "Βαλκάνια",
+   "region": "Balkans",
+   "instruments": [
+    "clarinet, saxophone, kaval, gaida (melody)",
+    "trumpets, tenor horns, tuba (Roma brass)",
+    "tapan (davul), darbuka"
+   ],
+   "roles": "Odd meters (7/8, 11/16) are felt as long and short beats; the tuba plays the long-short pattern, the horns play offbeat chords, the clarinet or trumpet leads with fast ornaments.",
+   "melody": "Modal and Hijaz-like tunes, fast runs.",
+   "null_jsfx": "As the Macedonian brass band: Wind Brass presets with the FX chain Brass Band, Percussion with davul.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Bulgaria",
+    "https://en.wikipedia.org/wiki/%C4%8Coček"
+   ]
+  },
+  "latin": {
+   "name": "Latin America",
+   "name_el": "Λατινική Αμερική",
+   "region": "Latin America",
+   "instruments": [
+    "bass (tumbao)",
+    "guitar, piano or tres (montuno)",
+    "percussion (clave, congas, bongos, guiro, cowbell)"
+   ],
+   "roles": "The bass anticipates the beat (tumbao), the chords repeat a short pattern (montuno, guajeo), the clave sets the two-bar frame.",
+   "melody": "Diatonic, call and response.",
+   "null_jsfx": "Bass playing the rhythm's bass part, Strum + Pluck or Keys, Percussion or Drum Machine with the rhythm.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tumbao",
+    "https://en.wikipedia.org/wiki/Clave_(rhythm)"
+   ]
+  },
+  "flamenco": {
+   "name": "Flamenco",
+   "name_el": "Φλαμένκο",
+   "region": "Spain",
+   "instruments": [
+    "flamenco guitar (rasgueado and falsetas)",
+    "palmas (hand claps)",
+    "cajón",
+    "voice"
+   ],
+   "roles": "The 12-beat compás accents 3, 6, 8, 10 and 12 (buleria, solea); the guitar strums rasgueados on the accents.",
+   "melody": "Phrygian (por arriba E, por medio A), the Andalusian cadence.",
+   "null_jsfx": "Strum + Pluck playing the rhythm's strum part, Percussion with claves and tumba.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Comp%C3%A1s",
+    "https://en.wikipedia.org/wiki/Buler%C3%ADas"
+   ]
+  },
+  "celtic": {
+   "name": "Irish and Scottish",
+   "name_el": "Ιρλανδικά και σκωτσέζικα",
+   "region": "Ireland, Scotland",
+   "instruments": [
+    "fiddle, flute, tin whistle, uilleann pipes (tune)",
+    "guitar or bouzouki (chords)",
+    "bodhrán"
+   ],
+   "roles": "The tune is played in unison with cuts and rolls; the guitar strums on the beat with off-beat ups; the bodhrán keeps jig (6/8) or reel (4/4) time.",
+   "melody": "Major and modal (Dorian, Mixolydian) tunes in AABB form.",
+   "null_jsfx": "Wind (Flogera or Flute) for the tune, Strum + Pluck for chords, Percussion with bendir.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jig",
+    "https://en.wikipedia.org/wiki/Reel_(dance)"
+   ]
+  },
+  "european": {
+   "name": "Central European dance",
+   "name_el": "Ευρωπαϊκοί χοροί",
+   "region": "Europe",
+   "instruments": [
+    "accordion, clarinet, brass (tune)",
+    "tuba or bass (oom)",
+    "guitar or brass (pah)"
+   ],
+   "roles": "Oom-pah: the bass on the strong beats, the chords on the weak ones (polka 2/4, waltz 3/4).",
+   "melody": "Major, simple harmony (I, IV, V).",
+   "null_jsfx": "Bass playing the rhythm's bass part, Strum for the off-beat chords, Wind Brass presets.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polka",
+    "https://en.wikipedia.org/wiki/Waltz"
+   ]
+  },
+  "indian": {
+   "name": "Hindustani tala",
+   "name_el": "Ινδικά tala",
+   "region": "India (North)",
+   "instruments": [
+    "tabla (tala)",
+    "tanpura (drone)",
+    "sitar, sarod, bansuri, voice (melody)"
+   ],
+   "roles": "The tabla plays the theka of the tala; the tanpura holds the drone (Sa and Pa); no chords or bass line in the classical music.",
+   "melody": "Raga, over the drone.",
+   "null_jsfx": "Percussion with the rhythm, a held drone (Organ or Wind on Sa and Pa), Wind (Flute) for a bansuri line; the bass and strum parts here are for fusion.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tala_(music)",
+    "https://en.wikipedia.org/wiki/Tanpura"
+   ]
+  },
+  "korean": {
+   "name": "Korean jangdan",
+   "name_el": "Κορεατικά jangdan",
+   "region": "Korea",
+   "instruments": [
+    "janggu (hourglass drum)",
+    "buk",
+    "gayageum, daegeum, piri (melody)"
+   ],
+   "roles": "The janggu keeps the jangdan (gutgeori: 12/8 in four beats of three).",
+   "melody": "Pentatonic modes.",
+   "null_jsfx": "Percussion with the rhythm, Wind (Flute) for daegeum lines.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jangdan"
+   ]
+  }
+ },
+ "rhythms": [
+  {
+   "id": "chasapiko",
+   "name": "Chasapiko",
+   "region": "Greece: urban (laiko, rebetiko)",
+   "meter": "4/4 (2/4 x 2)",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    60,
+    90
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Hasapiko",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "..s...s.",
+    "tumba": "X...x...",
+    "shaker": ".g.g.g.g",
+    "tambourine": "X.g.x.g."
+   },
+   "name_el": "Χασάπικο",
+   "kit": {
+    "kick": "X...x...",
+    "snare": "..x...x.",
+    "closed_hat": "x.x.x.x."
+   },
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D.U.d.U."
+   },
+   "style": "laiko"
+  },
+  {
+   "id": "chasaposerviko",
+   "name": "Chasaposerviko",
+   "region": "Greece: urban (laiko, rebetiko)",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    110,
+    150
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Hasapiko",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "..s.m.s.",
+    "tumba": "X...x...",
+    "shaker": "gggggggg",
+    "tambourine": "X.x.X.x."
+   },
+   "name_el": "Χασαποσέρβικο",
+   "kit": {
+    "kick": "X...x...",
+    "snare": "..X...X.",
+    "closed_hat": "xxxxxxxx"
+   },
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D.U.D.U."
+   },
+   "style": "laiko"
+  },
+  {
+   "id": "zeibekiko",
+   "name": "Zeibekiko",
+   "region": "Greece: urban (laiko, rebetiko)",
+   "meter": "9/8 (felt as 9/4)",
+   "grouping": "2+2+2+3",
+   "steps": 18,
+   "steps_per_beat": 4,
+   "tempo": [
+    50,
+    70
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Zeibekiko",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "..s...s...s...s.s.",
+    "tumba": "X...x...x...x.....",
+    "bongo_lo": ".......g.......g..",
+    "tambourine": "X.g.X.g.X.g.X.g.g."
+   },
+   "name_el": "Ζεϊμπέκικο",
+   "kit": {
+    "kick": "X...x...x...x.....",
+    "snare": "..x...x...x...x.x.",
+    "closed_hat": "x.x.x.x.x.x.x.x.x.",
+    "cymbal": "X................."
+   },
+   "parts": {
+    "bass": "r...l...r...l.f...",
+    "strum": "D...d...D...d.U.U."
+   },
+   "style": "laiko"
+  },
+  {
+   "id": "tsifteteli",
+   "name": "Tsifteteli",
+   "region": "Greece: urban (laiko)",
+   "meter": "4/4",
+   "grouping": "3+3+2 (doum . tek)",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    120
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tsifteteli",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "..s...s.....s...",
+    "tumba": "X.......x.......",
+    "bongo_hi": "....g.....g...g.",
+    "tambourine": "X.x.x.x.X.x.x.x."
+   },
+   "name_el": "Τσιφτετέλι",
+   "kit": {
+    "kick": "X.......x.......",
+    "snare": "..x...x.....x...",
+    "rim": "....x.....x...x.",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r..r..r.l..l..l.",
+    "strum": "D..d..d.D..d..U."
+   },
+   "style": "laiko"
+  },
+  {
+   "id": "kalamatianos",
+   "name": "Kalamatianos",
+   "region": "Greece: Peloponnese, all Greece",
+   "meter": "7/8",
+   "grouping": "3+2+2",
+   "steps": 14,
+   "steps_per_beat": 4,
+   "tempo": [
+    110,
+    140
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Kalamatianos",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "......s...s...",
+    "tumba": "X.............",
+    "shaker": ".g.g.g.g.g.g.g",
+    "tambourine": "X.g.g.X.g.X.g."
+   },
+   "name_el": "Καλαματιανός",
+   "kit": {
+    "kick": "X.............",
+    "snare": "......x...x...",
+    "rim": "..x.x...x...x.",
+    "closed_hat": "x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r.....l...f...",
+    "strum": "D...U.d.U.d.U."
+   },
+   "style": "mainland"
+  },
+  {
+   "id": "syrtos",
+   "name": "Syrtos",
+   "region": "Greece: islands, all Greece",
+   "meter": "4/4 (2/4 x 2)",
+   "grouping": "3+3+2",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    80,
+    110
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Syrtos",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "......s.....s...",
+    "tumba": "X.......x.......",
+    "bongo_lo": "...g.......g....",
+    "tambourine": "X.g.g.X.X.g.X.g."
+   },
+   "name_el": "Συρτός (νησιώτικος)",
+   "kit": {
+    "kick": "X.......x.......",
+    "snare": "......x.....x...",
+    "rim": "...x.......x....",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r..r..r.l..l..l.",
+    "strum": "D..d..d.D..d..d."
+   },
+   "style": "islands"
+  },
+  {
+   "id": "karsilamas",
+   "name": "Karsilamas",
+   "region": "Greece: Asia Minor, Thrace",
+   "meter": "9/8",
+   "grouping": "2+2+2+3",
+   "steps": 18,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    120
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Karsilamas",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "....s...s.....s...",
+    "tumba": "X...........x.....",
+    "bongo_hi": "..g...g...g...g.g.",
+    "tambourine": "X.g.X.g.X.g.X.g.g."
+   },
+   "name_el": "Καρσιλαμάς",
+   "kit": {
+    "kick": "X...........x.....",
+    "snare": "....x...x.....x...",
+    "rim": "..x...x...x...x.x.",
+    "closed_hat": "x.x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D.U.d.U.D.U.d...U."
+   },
+   "style": "laiko"
+  },
+  {
+   "id": "tsamiko",
+   "name": "Tsamiko",
+   "region": "Greece: mainland (Roumeli, Epirus)",
+   "meter": "3/4 (6/8)",
+   "grouping": "3+3",
+   "steps": 12,
+   "steps_per_beat": 4,
+   "tempo": [
+    70,
+    100
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tsamiko",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "......s.s...",
+    "tumba": "X...........",
+    "bongo_lo": "..........g.",
+    "tambourine": "X.g.g.x.x.g."
+   },
+   "name_el": "Τσάμικο",
+   "kit": {
+    "kick": "X...........",
+    "snare": "......x.x...",
+    "closed_hat": "x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r.....l.....",
+    "strum": "D...U.d....."
+   },
+   "style": "mainland"
+  },
+  {
+   "id": "ballos",
+   "name": "Ballos",
+   "region": "Greece: Aegean islands",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    100,
+    130
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Ballos",
+    "midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design)"
+   ],
+   "note": "PR 1 groove; conga, tumba and tambourine",
+   "tracks": {
+    "conga": "...s..s.",
+    "tumba": "X...x...",
+    "shaker": ".g.g.g.g",
+    "tambourine": "X.x.X.x."
+   },
+   "name_el": "Μπάλος",
+   "kit": {
+    "kick": "X...x...",
+    "snare": "...x..x.",
+    "closed_hat": "xxxxxxxx"
+   },
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D.U.d.U."
+   },
+   "style": "islands"
+  },
+  {
+   "id": "kamilierikos",
+   "name": "Kamilierikos",
+   "region": "Greece: Asia Minor, urban",
+   "meter": "9/8",
+   "grouping": "2+2+2+3",
+   "steps": 18,
+   "steps_per_beat": 4,
+   "tempo": [
+    100,
+    130
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Karsilamas",
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X.m.s.m.x.m.s.m.s.",
+    "defi": "X.g.X.g.X.g.X.g.g."
+   },
+   "name_el": "Καμηλιέρικο",
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D...d...D...d.U.U."
+   },
+   "style": "laiko"
+  },
+  {
+   "id": "antikrystos",
+   "name": "Antikrystos",
+   "region": "Greece: Asia Minor",
+   "meter": "9/8",
+   "grouping": "2+2+2+3",
+   "steps": 18,
+   "steps_per_beat": 4,
+   "tempo": [
+    70,
+    90
+   ],
+   "confidence": "low",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Antikristos",
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)"
+   ],
+   "note": "Sources differ: the Cretan antikristos is 2/4; this is the Asia Minor 9/8 one",
+   "tracks": {
+    "darbuka": "X.......s...x.s.s.",
+    "defi": "x.g.x.g.x.g.x.g.g."
+   },
+   "name_el": "Αντικρυστός (Μ. Ασία)",
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D.U.d.U.D.U.d...U."
+   },
+   "style": "laiko"
+  },
+  {
+   "id": "aptaliko",
+   "name": "Aptaliko",
+   "region": "Greece: urban (zeibekiko family)",
+   "meter": "9/4",
+   "grouping": "2+2+2+3 (quarters)",
+   "steps": 18,
+   "steps_per_beat": 2,
+   "tempo": [
+    50,
+    70
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Zeibekiko",
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)"
+   ],
+   "note": "Eighth-note grid: the 9/4 bar is 18 eighths",
+   "tracks": {
+    "darbuka": "X.m.s.mmx.m.s.ms.m",
+    "defi": "x...x...x...x.x..."
+   },
+   "name_el": "Απτάλικο",
+   "parts": {
+    "bass": "r.f.r.f.r.f.r.f.f.",
+    "strum": "D.d.D.d.D.d.D.d.U."
+   },
+   "style": "laiko"
+  },
+  {
+   "id": "syrtos_chaniotikos",
+   "name": "Syrtos Chaniotikos",
+   "region": "Greece: Crete",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    100,
+    120
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Crete",
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)"
+   ],
+   "note": "Cretan dances are led by lyra and laouto; the frame drums only mark the pulse",
+   "tracks": {
+    "bendir": "X...x...",
+    "defi": "X.gxx.g."
+   },
+   "name_el": "Συρτός χανιώτικος",
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D.U.d.U."
+   },
+   "style": "crete"
+  },
+  {
+   "id": "pentozali",
+   "name": "Pentozali",
+   "region": "Greece: Crete",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    140,
+    165
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pentozali",
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)"
+   ],
+   "note": "One source gives 8/8; most drum references and recordings 2/4 at 148-162",
+   "tracks": {
+    "bendir": "X.x.X.x.",
+    "defi": "xgxgxgxg"
+   },
+   "name_el": "Πεντοζάλι",
+   "kit": {
+    "kick": "X...X...",
+    "snare": "..x...x.",
+    "closed_hat": "xxxxxxxx",
+    "high_tom": ".......x"
+   },
+   "parts": {
+    "bass": "r.l.r.l.",
+    "strum": "DUdUDUdU"
+   },
+   "style": "crete"
+  },
+  {
+   "id": "maleviziotis",
+   "name": "Maleviziotis",
+   "region": "Greece: Crete",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    130,
+    150
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Crete",
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)"
+   ],
+   "note": "",
+   "tracks": {
+    "bendir": "X..xX.x.",
+    "defi": "x.gxx.gx"
+   },
+   "name_el": "Μαλεβιζιώτης",
+   "parts": {
+    "bass": "r..rl.l.",
+    "strum": "D.UdD.Ud"
+   },
+   "style": "crete"
+  },
+  {
+   "id": "sousta",
+   "name": "Sousta",
+   "region": "Greece: Crete, Dodecanese",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    110,
+    130
+   ],
+   "confidence": "medium",
+   "sources": [
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)",
+    "Greek Styles drum manual (CRETA: Sousta, 2/4)"
+   ],
+   "note": "",
+   "tracks": {
+    "bendir": "X..x.x..",
+    "defi": "X.g.x.gx"
+   },
+   "name_el": "Σούστα",
+   "parts": {
+    "bass": "r..fr.f.",
+    "strum": "D.UdD.U."
+   },
+   "style": "crete"
+  },
+  {
+   "id": "siganos",
+   "name": "Siganos",
+   "region": "Greece: Crete",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    80,
+    100
+   ],
+   "confidence": "low",
+   "sources": [
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)"
+   ],
+   "note": "Meter not confirmed by a source; slow Cretan dance",
+   "tracks": {
+    "bendir": "X...x...",
+    "defi": "x.g.x.g."
+   },
+   "name_el": "Σιγανός",
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D...d..."
+   },
+   "style": "crete"
+  },
+  {
+   "id": "ikariotikos",
+   "name": "Ikariotikos",
+   "region": "Greece: Aegean islands (Ikaria)",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    100,
+    140
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Ikariotikos",
+    "https://www.fortcollinsfolkdance.org/dances/pages/greece/ikariotikos/"
+   ],
+   "note": "Slow (traditional) to fast (popular versions): the same groove at another tempo",
+   "tracks": {
+    "darbuka": "X.s.x.s.",
+    "defi": "xgxgxgxg"
+   },
+   "name_el": "Ικαριώτικος",
+   "kit": {
+    "kick": "X...x...",
+    "snare": "..x...X.",
+    "rim": ".x...x..",
+    "closed_hat": "x.x.x.x."
+   },
+   "parts": {
+    "bass": "r.l.r.l.",
+    "strum": "DUdUDUdU"
+   },
+   "style": "islands"
+  },
+  {
+   "id": "pogonisios",
+   "name": "Pogonisios",
+   "region": "Greece: Epirus",
+   "meter": "4/4 (2/4 x 2)",
+   "grouping": "2+2",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    60,
+    80
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Epirus_(Greece)",
+    "https://domnasamiou.gr/song/dance-from-pogoni/?lang=en"
+   ],
+   "note": "Also called syrtos sta dyo; slow and heavy, led by clarinet",
+   "tracks": {
+    "davul": "X.....s.x...s.s.",
+    "defi": "x...g...x...g..."
+   },
+   "name_el": "Πωγωνίσιος",
+   "parts": {
+    "bass": "r.......l.......",
+    "strum": "D...U...d...U..."
+   },
+   "style": "epirus"
+  },
+  {
+   "id": "fisouni",
+   "name": "Fisouni",
+   "region": "Greece: Epirus",
+   "meter": "9/8",
+   "grouping": "2+2+2+3",
+   "steps": 18,
+   "steps_per_beat": 4,
+   "tempo": [
+    60,
+    80
+   ],
+   "confidence": "low",
+   "sources": [
+    "https://grokipedia.com/page/fisounis"
+   ],
+   "note": "One aggregator source; check by ear",
+   "tracks": {
+    "davul": "X...s...x...s...s.",
+    "defi": "x...g...x...g...g."
+   },
+   "name_el": "Φυσούνι",
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D...d...D...d.U.U."
+   },
+   "style": "epirus"
+  },
+  {
+   "id": "tik",
+   "name": "Tik",
+   "region": "Greece: Pontus",
+   "meter": "5/8",
+   "grouping": "3+2",
+   "steps": 10,
+   "steps_per_beat": 4,
+   "tempo": [
+    140,
+    180
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pontic_Greek_folk_dance",
+    "https://www.researchgate.net/publication/263559786_The_Pontic_dance_'Tik'_Ethnographic_and_rhythmic_element"
+   ],
+   "note": "Tik is a family; 5/8 is the most common, some are 7/16 (see Serra) or 2/4",
+   "tracks": {
+    "davul": "X.s.s.x.s."
+   },
+   "name_el": "Τικ",
+   "kit": {
+    "kick": "X.....x...",
+    "snare": "..x.x...x.",
+    "closed_hat": "x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r.....l...",
+    "strum": "D...U.d.U."
+   },
+   "style": "pontus"
+  },
+  {
+   "id": "serra",
+   "name": "Serra",
+   "region": "Greece: Pontus",
+   "meter": "7/16",
+   "grouping": "3+2+2",
+   "steps": 7,
+   "steps_per_beat": 4,
+   "tempo": [
+    110,
+    140
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Serra_(dance)"
+   ],
+   "note": "Starts in 7/16 and becomes even as it speeds up",
+   "tracks": {
+    "davul": "X.sx.xs"
+   },
+   "name_el": "Σέρρα (πυρρίχιος)",
+   "parts": {
+    "bass": "r..l.f.",
+    "strum": "D.Ud.d."
+   },
+   "style": "pontus"
+  },
+  {
+   "id": "omal",
+   "name": "Omal",
+   "region": "Greece: Pontus",
+   "meter": "9/8",
+   "grouping": "2+2+2+3",
+   "steps": 18,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    110
+   ],
+   "confidence": "low",
+   "sources": [
+    "https://www.socalfolkdance.org/articles/pontian_music_and_dance_boxell.htm"
+   ],
+   "note": "Omal of Trapezounta is 9/8; other omal are 2/4",
+   "tracks": {
+    "davul": "X...s...x...s.s.s."
+   },
+   "name_el": "Ομάλ",
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D...d...D...d.U.U."
+   },
+   "style": "pontus"
+  },
+  {
+   "id": "zonaradikos",
+   "name": "Zonaradikos",
+   "region": "Greece: Thrace",
+   "meter": "6/8",
+   "grouping": "3+3",
+   "steps": 12,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    120
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://socalfolkdance.org/dances/Z/Zonaradikos_D_Greek.pdf"
+   ],
+   "note": "",
+   "tracks": {
+    "davul": "X.s.s.x.s.s."
+   },
+   "name_el": "Ζωναράδικος",
+   "kit": {
+    "kick": "X.....x.....",
+    "snare": "..x.x...x.x.",
+    "closed_hat": "x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r.....l.....",
+    "strum": "D...U.d...U."
+   },
+   "style": "thrace"
+  },
+  {
+   "id": "baintouska",
+   "name": "Baintouska",
+   "region": "Greece: Thrace, Macedonia",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    120,
+    150
+   ],
+   "confidence": "low",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Macedonian_lyra"
+   ],
+   "note": "Meter not confirmed by a source",
+   "tracks": {
+    "davul": "X.sXs.s."
+   },
+   "name_el": "Μπαϊντούσκα",
+   "parts": {
+    "bass": "r.l.r.l.",
+    "strum": "D.UdD.U."
+   },
+   "style": "thrace"
+  },
+  {
+   "id": "karagouna",
+   "name": "Karagouna",
+   "region": "Greece: Thessaly",
+   "meter": "4/4 (2/4 x 2)",
+   "grouping": "2+2",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    110,
+    130
+   ],
+   "confidence": "low",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Thessaly",
+    "web search 2026-12-16 (summaries; the pages themselves could not be fetched here)"
+   ],
+   "note": "One ethnographic study gives 4/4",
+   "tracks": {
+    "davul": "X...s.s.x...s.s.",
+    "defi": "x.g.x.g.x.g.x.g."
+   },
+   "name_el": "Καραγκούνα",
+   "kit": {
+    "kick": "X.......x.......",
+    "snare": "....x.x.....x.x.",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r.......l.......",
+    "strum": "D...U...d...U..."
+   },
+   "style": "mainland"
+  },
+  {
+   "id": "duyek",
+   "name": "Duyek",
+   "region": "Turkey (usul)",
+   "meter": "8/8",
+   "grouping": "3+1+2+2",
+   "steps": 8,
+   "steps_per_beat": 2,
+   "tempo": [
+    80,
+    110
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Usul_(music)"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X.ss.xs.",
+    "defi": "x.g.x.g."
+   },
+   "kit": {
+    "kick": "X.........x.....",
+    "snare": "....x.x.....x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r..ff.l.",
+    "strum": "D..dd.U."
+   },
+   "style": "turkish"
+  },
+  {
+   "id": "curcuna",
+   "name": "Curcuna",
+   "region": "Turkey (usul)",
+   "meter": "10/8",
+   "grouping": "3+2+2+3",
+   "steps": 10,
+   "steps_per_beat": 2,
+   "tempo": [
+    90,
+    120
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Usul_(music)"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X..s.x.s..",
+    "defi": "x.gx.gx.g."
+   },
+   "parts": {
+    "bass": "r..f.l.r..",
+    "strum": "D..d.U.d.."
+   },
+   "style": "turkish"
+  },
+  {
+   "id": "aksak",
+   "name": "Aksak",
+   "region": "Turkey (usul)",
+   "meter": "9/8",
+   "grouping": "2+2+2+3",
+   "steps": 9,
+   "steps_per_beat": 2,
+   "tempo": [
+    90,
+    120
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Usul_(music)"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X.s.xxs..",
+    "defi": "x.x.x.x.g"
+   },
+   "kit": {
+    "kick": "X.......x.x.......",
+    "snare": "....x.......x.....",
+    "closed_hat": "x.x.x.x.x.x.x.x.x.",
+    "cymbal": "X................."
+   },
+   "parts": {
+    "bass": "r.f.r.f..",
+    "strum": "D.d.D.d.U"
+   },
+   "style": "turkish"
+  },
+  {
+   "id": "sofyan",
+   "name": "Sofyan",
+   "region": "Turkey (usul)",
+   "meter": "4/4",
+   "grouping": "2+1+1",
+   "steps": 8,
+   "steps_per_beat": 2,
+   "tempo": [
+    70,
+    100
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Usul_(music)"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X...s.m."
+   },
+   "parts": {
+    "bass": "r...f.l.",
+    "strum": "D...d.U."
+   },
+   "style": "turkish"
+  },
+  {
+   "id": "maqsum",
+   "name": "Maqsum",
+   "region": "Arab world (iqa')",
+   "meter": "4/4",
+   "grouping": "D T . T D . T .",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    120
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Iqa%27"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X.s...s.x...s...",
+    "defi": "xgxgxgxgxgxgxgxg"
+   },
+   "kit": {
+    "kick": "X.......x.......",
+    "snare": "..x...x.....x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r..l..r.r...l...",
+    "strum": "D..U..d.D...U..."
+   },
+   "style": "arab"
+  },
+  {
+   "id": "baladi",
+   "name": "Baladi",
+   "region": "Arab world (iqa')",
+   "meter": "4/4",
+   "grouping": "D D . T D . T .",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    80,
+    110
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Iqa%27"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X.x...s.x...s...",
+    "defi": "xgxgxgxgxgxgxgxg"
+   },
+   "kit": {
+    "kick": "X.x.....x.......",
+    "snare": "......x.....x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r.r...l.r...l...",
+    "strum": "D.D...U.d...U..."
+   },
+   "style": "arab"
+  },
+  {
+   "id": "saidi",
+   "name": "Saidi",
+   "region": "Arab world (iqa', Upper Egypt)",
+   "meter": "4/4",
+   "grouping": "D T . D D . T .",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    120
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Iqa%27"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X.s...x.x...s...",
+    "defi": "xgxgxgxgxgxgxgxg"
+   },
+   "kit": {
+    "kick": "X.....x.x.......",
+    "snare": "..x.........x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r..lr...r...l...",
+    "strum": "D..dD...d...U..."
+   },
+   "style": "arab"
+  },
+  {
+   "id": "malfuf",
+   "name": "Malfuf",
+   "region": "Arab world (iqa')",
+   "meter": "2/4",
+   "grouping": "3+3+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    100,
+    140
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Iqa%27"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X..s..s.",
+    "defi": "xgxgxgxg"
+   },
+   "kit": {
+    "kick": "X.......",
+    "snare": "...x..x.",
+    "closed_hat": "x.x.x.x."
+   },
+   "parts": {
+    "bass": "r..l..f.",
+    "strum": "D..U..d."
+   },
+   "style": "arab"
+  },
+  {
+   "id": "wahda",
+   "name": "Wahda",
+   "region": "Arab world (iqa')",
+   "meter": "4/4",
+   "grouping": "D . . . T . . .",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    60,
+    90
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Iqa%27"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X...m...s...m...",
+    "defi": "x.g.x.g.x.g.x.g."
+   },
+   "parts": {
+    "bass": "r.......l.......",
+    "strum": "D.......d......."
+   },
+   "style": "arab"
+  },
+  {
+   "id": "ayyub",
+   "name": "Ayyub",
+   "region": "Arab world (iqa', zar)",
+   "meter": "2/4",
+   "grouping": "D k D T",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    130
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Iqa%27"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X.mxs.m."
+   },
+   "parts": {
+    "bass": "r..lr.l.",
+    "strum": "D..dD.U."
+   },
+   "style": "arab"
+  },
+  {
+   "id": "rachenitsa",
+   "name": "Rachenitsa",
+   "region": "Balkans (Bulgaria)",
+   "meter": "7/8",
+   "grouping": "2+2+3",
+   "steps": 14,
+   "steps_per_beat": 4,
+   "tempo": [
+    130,
+    160
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Bulgaria",
+    "https://en.wikipedia.org/wiki/Ra%C4%8Denica"
+   ],
+   "note": "",
+   "tracks": {
+    "davul": "X...s...X.s.s."
+   },
+   "kit": {
+    "kick": "X.......X.....",
+    "snare": "....x.....x.x.",
+    "closed_hat": "x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r...f...r.....",
+    "strum": "D.U.d.U.D...U."
+   },
+   "style": "balkan_brass"
+  },
+  {
+   "id": "kopanitsa",
+   "name": "Kopanitsa",
+   "region": "Balkans (Bulgaria)",
+   "meter": "11/16",
+   "grouping": "2+2+3+2+2",
+   "steps": 11,
+   "steps_per_beat": 4,
+   "tempo": [
+    120,
+    150
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Bulgaria",
+    "https://en.wikipedia.org/wiki/Kopanica"
+   ],
+   "note": "",
+   "tracks": {
+    "davul": "X.s.X..sx.s"
+   },
+   "kit": {
+    "kick": "X...X...x..",
+    "snare": "..x....x..x",
+    "closed_hat": "x.x.x..x.x."
+   },
+   "parts": {
+    "bass": "r.f.r..f.l.",
+    "strum": "D.d.D.Ud.d."
+   },
+   "style": "balkan_brass"
+  },
+  {
+   "id": "lesnoto",
+   "name": "Lesnoto",
+   "region": "Balkans (North Macedonia)",
+   "meter": "7/8",
+   "grouping": "3+2+2",
+   "steps": 14,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    130
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Lesnoto"
+   ],
+   "note": "",
+   "tracks": {
+    "davul": "X.....s...s...",
+    "darbuka": "..m.m...m...m."
+   },
+   "kit": {
+    "kick": "X.............",
+    "snare": "......x...x...",
+    "rim": "..x.x...x...x.",
+    "closed_hat": "x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r.....f...l...",
+    "strum": "D.....d...d..."
+   },
+   "style": "balkan_brass"
+  },
+  {
+   "id": "cocek",
+   "name": "Cocek",
+   "region": "Balkans (Roma)",
+   "meter": "4/4 (2/4 x 2)",
+   "grouping": "3+3+2",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    100,
+    130
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/%C4%8Coček"
+   ],
+   "note": "",
+   "tracks": {
+    "darbuka": "X..s..s.X.s.s...",
+    "davul": "X.......X......."
+   },
+   "kit": {
+    "kick": "X.......X.......",
+    "snare": "...x..x...x.x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   },
+   "parts": {
+    "bass": "r..r..l.r..r..l.",
+    "strum": "D..d..U.D..d..U."
+   },
+   "style": "balkan_brass"
+  },
+  {
+   "id": "tango",
+   "name": "Tango",
+   "region": "Latin America (Argentina)",
+   "meter": "4/4",
+   "grouping": "habanera 3+1+2+2",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    60,
+    70
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tango_music"
+   ],
+   "note": "",
+   "tracks": {
+    "tumba": "X...x...X...x...",
+    "claves": "x..xx.x.x..xx.x."
+   },
+   "kit": {
+    "kick": "X...x...X...x...",
+    "rim": "x..xx.x.x..xx.x."
+   },
+   "parts": {
+    "bass": "r..ff.l.r..ff.l.",
+    "strum": "D..dd.d.D..dd.d."
+   },
+   "style": "latin"
+  },
+  {
+   "id": "merengue",
+   "name": "Merengue",
+   "region": "Latin America (Dominican Republic)",
+   "meter": "2/4",
+   "grouping": "2+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    120,
+    160
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Merengue_music"
+   ],
+   "note": "",
+   "tracks": {
+    "guiro": "X.xxX.xx",
+    "tumba": "X..s.ss."
+   },
+   "kit": {
+    "kick": "X...X...",
+    "rim": "...x.xx.",
+    "closed_hat": "X.xxX.xx"
+   },
+   "parts": {
+    "bass": "r.f.r.f.",
+    "strum": "DUdUDUdU"
+   },
+   "style": "latin"
+  },
+  {
+   "id": "bachata",
+   "name": "Bachata",
+   "region": "Latin America (Dominican Republic)",
+   "meter": "4/4",
+   "grouping": "4",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    120,
+    140
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bachata"
+   ],
+   "note": "",
+   "tracks": {
+    "bongo_hi": "XgxgxgxgXgxgxgxg",
+    "guiro": "x.xxx.xxx.xxx.xx",
+    "tumba": "......x.......x."
+   },
+   "kit": {
+    "kick": "X.......X.......",
+    "rim": "X.x.x.x.X.x.x.x.",
+    "closed_hat": "x.xxx.xxx.xxx.xx",
+    "low_tom": "......x.......x."
+   },
+   "parts": {
+    "bass": "r...f...l...f...",
+    "strum": "D.d.dUd.D.d.dUd."
+   },
+   "style": "latin"
+  },
+  {
+   "id": "chachacha",
+   "name": "Cha-cha-cha",
+   "region": "Latin America (Cuba)",
+   "meter": "4/4",
+   "grouping": "4 (2 3 4&1)",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    110,
+    125
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Cha-cha-ch%C3%A1_(music)"
+   ],
+   "note": "",
+   "tracks": {
+    "cowbell": "X...x...X...x...",
+    "conga": "m.s.x.xxm.s.x.xx",
+    "guiro": "l...x.x.l...x.x."
+   },
+   "kit": {
+    "kick": "X.......X.......",
+    "snare": "..x.......x.....",
+    "closed_hat": "x...x.x.x...x.x.",
+    "high_tom": "....x.xx....x.xx",
+    "cowbell": "X...x...X...x..."
+   },
+   "parts": {
+    "bass": "r.....f.l.f.f...",
+    "strum": "D...d...d.dU...."
+   },
+   "style": "latin"
+  },
+  {
+   "id": "baiao",
+   "name": "Baiao",
+   "region": "Latin America (Brazil)",
+   "meter": "2/4",
+   "grouping": "3+3+2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    80,
+    110
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bai%C3%A3o_(music)"
+   ],
+   "note": "",
+   "tracks": {
+    "tumba": "X..x..x.",
+    "triangle": "m.mxm.mx"
+   },
+   "kit": {
+    "kick": "X..x..x.",
+    "rim": "....x...",
+    "closed_hat": "x.xxx.xx"
+   },
+   "parts": {
+    "bass": "r..f..l.",
+    "strum": "D..d..U."
+   },
+   "style": "latin"
+  },
+  {
+   "id": "guaguanco",
+   "name": "Guaguanco",
+   "region": "Latin America (Cuba, rumba)",
+   "meter": "4/4",
+   "grouping": "rumba clave 3-2",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    90,
+    120
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Guaguanc%C3%B3"
+   ],
+   "note": "",
+   "tracks": {
+    "claves": "x..x...x..x.x...",
+    "tumba": "......X.......X.",
+    "conga": "m.s.m.x.m.s..x.x"
+   },
+   "parts": {
+    "bass": "r..f...l..f.r...",
+    "strum": "D..d...d..d.D..."
+   },
+   "style": "latin"
+  },
+  {
+   "id": "maracatu",
+   "name": "Maracatu",
+   "region": "Latin America (Brazil)",
+   "meter": "4/4",
+   "grouping": "4",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    80,
+    100
+   ],
+   "confidence": "low",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Maracatu"
+   ],
+   "note": "Alfaia played by the davul voice, gongue by the cowbell",
+   "tracks": {
+    "davul": "X..x..x.X.x.x...",
+    "cowbell": "x.x..x.x..x.x..."
+   },
+   "parts": {
+    "bass": "r..f..l.r.f.l...",
+    "strum": "D..d..d.D.d.d..."
+   },
+   "style": "latin"
+  },
+  {
+   "id": "buleria",
+   "name": "Buleria",
+   "region": "Spain (flamenco)",
+   "meter": "12 beats",
+   "grouping": "3+3+2+2+2 (accents 3 6 8 10 12)",
+   "steps": 12,
+   "steps_per_beat": 2,
+   "tempo": [
+    100,
+    120
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Palo_(flamenco)"
+   ],
+   "note": "Palmas on the claves, cajon on the tumba; a beat is an eighth here",
+   "tracks": {
+    "claves": "xxXxxXxXxXxX",
+    "tumba": "..X..X.X.X.X"
+   },
+   "parts": {
+    "bass": "..r..f.l.r.f",
+    "strum": "..D..d.D.d.D"
+   },
+   "style": "flamenco"
+  },
+  {
+   "id": "solea",
+   "name": "Solea",
+   "region": "Spain (flamenco)",
+   "meter": "12 beats",
+   "grouping": "3+3+2+2+2 (accents 3 6 8 10 12)",
+   "steps": 12,
+   "steps_per_beat": 2,
+   "tempo": [
+    60,
+    80
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Palo_(flamenco)"
+   ],
+   "note": "",
+   "tracks": {
+    "claves": "..X..X.X.X.X",
+    "tumba": "x.X..X.X.X.X"
+   },
+   "parts": {
+    "bass": "..r..f.l.r.f",
+    "strum": "..D..d.D.d.D"
+   },
+   "style": "flamenco"
+  },
+  {
+   "id": "polka",
+   "name": "Polka",
+   "region": "Europe (Central)",
+   "meter": "2/4",
+   "grouping": "2",
+   "steps": 8,
+   "steps_per_beat": 4,
+   "tempo": [
+    110,
+    130
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polka"
+   ],
+   "note": "",
+   "tracks": {
+    "tumba": "X...X...",
+    "conga": "..s...s."
+   },
+   "kit": {
+    "kick": "X...X...",
+    "snare": "..x...x."
+   },
+   "parts": {
+    "bass": "r...l...",
+    "strum": "..d...d."
+   },
+   "style": "european"
+  },
+  {
+   "id": "waltz",
+   "name": "Waltz",
+   "region": "Europe (Austria)",
+   "meter": "3/4",
+   "grouping": "3",
+   "steps": 12,
+   "steps_per_beat": 4,
+   "tempo": [
+    85,
+    180
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Waltz"
+   ],
+   "note": "",
+   "tracks": {
+    "tumba": "X...........",
+    "conga": "....s...s..."
+   },
+   "kit": {
+    "kick": "X...........",
+    "snare": "....x...x...",
+    "closed_hat": "x...x...x..."
+   },
+   "parts": {
+    "bass": "r...........",
+    "strum": "....d...d..."
+   },
+   "style": "european"
+  },
+  {
+   "id": "jig",
+   "name": "Jig",
+   "region": "Europe (Ireland)",
+   "meter": "6/8",
+   "grouping": "3+3",
+   "steps": 6,
+   "steps_per_beat": 3,
+   "tempo": [
+    100,
+    130
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jig"
+   ],
+   "note": "Bodhran played by the bendir voice",
+   "tracks": {
+    "bendir": "X.xX.x"
+   },
+   "parts": {
+    "bass": "r..l..",
+    "strum": "D.UD.U"
+   },
+   "style": "celtic"
+  },
+  {
+   "id": "reel",
+   "name": "Reel",
+   "region": "Europe (Ireland, Scotland)",
+   "meter": "4/4",
+   "grouping": "2+2",
+   "steps": 16,
+   "steps_per_beat": 4,
+   "tempo": [
+    100,
+    120
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Reel_(dance)"
+   ],
+   "note": "Bodhran played by the bendir voice",
+   "tracks": {
+    "bendir": "X.x.x.x.X.x.x.x."
+   },
+   "parts": {
+    "bass": "r...l...r...f...",
+    "strum": "D.U.d.U.D.U.d.U."
+   },
+   "style": "celtic"
+  },
+  {
+   "id": "keherwa",
+   "name": "Keherwa",
+   "region": "India (tala)",
+   "meter": "8 matras",
+   "grouping": "4+4",
+   "steps": 8,
+   "steps_per_beat": 2,
+   "tempo": [
+    70,
+    110
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tala_(music)"
+   ],
+   "note": "Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an eighth",
+   "tracks": {
+    "tumba": "Xx....X.",
+    "bongo_hi": "x.sssmxs"
+   },
+   "parts": {
+    "bass": "r..fr.l.",
+    "strum": "D..dD.U."
+   },
+   "style": "indian"
+  },
+  {
+   "id": "dadra",
+   "name": "Dadra",
+   "region": "India (tala)",
+   "meter": "6 matras",
+   "grouping": "3+3",
+   "steps": 6,
+   "steps_per_beat": 2,
+   "tempo": [
+    70,
+    110
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tala_(music)"
+   ],
+   "note": "Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an eighth",
+   "tracks": {
+    "tumba": "Xx.X..",
+    "bongo_hi": "xxsxss"
+   },
+   "parts": {
+    "bass": "r..l..",
+    "strum": "D.UD.U"
+   },
+   "style": "indian"
+  },
+  {
+   "id": "rupak",
+   "name": "Rupak",
+   "region": "India (tala)",
+   "meter": "7 matras",
+   "grouping": "3+2+2",
+   "steps": 7,
+   "steps_per_beat": 2,
+   "tempo": [
+    70,
+    110
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tala_(music)"
+   ],
+   "note": "Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an eighth",
+   "tracks": {
+    "tumba": "...x.x.",
+    "bongo_hi": "sssxsxs"
+   },
+   "parts": {
+    "bass": "r..l.f.",
+    "strum": "D..d.d."
+   },
+   "style": "indian"
+  },
+  {
+   "id": "jhaptaal",
+   "name": "Jhaptaal",
+   "region": "India (tala)",
+   "meter": "10 matras",
+   "grouping": "2+3+2+3",
+   "steps": 10,
+   "steps_per_beat": 2,
+   "tempo": [
+    60,
+    100
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tala_(music)"
+   ],
+   "note": "Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an eighth",
+   "tracks": {
+    "tumba": "X.xx...xx.",
+    "bongo_hi": "xsxxsssxxs"
+   },
+   "parts": {
+    "bass": "r.l..r.f..",
+    "strum": "D.d..D.d.."
+   },
+   "style": "indian"
+  },
+  {
+   "id": "teentaal",
+   "name": "Teentaal",
+   "region": "India (tala)",
+   "meter": "16 matras",
+   "grouping": "4+4+4+4",
+   "steps": 16,
+   "steps_per_beat": 2,
+   "tempo": [
+    50,
+    100
+   ],
+   "confidence": "high",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tala_(music)"
+   ],
+   "note": "Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an eighth",
+   "tracks": {
+    "tumba": "XxxxXxxxX....xxx",
+    "bongo_hi": "xxxxxxxxxssssxxx"
+   },
+   "parts": {
+    "bass": "r...l...r...f...",
+    "strum": "D.d.D.d.D.d.d.d."
+   },
+   "style": "indian"
+  },
+  {
+   "id": "gutgeori",
+   "name": "Gutgeori",
+   "region": "Korea (jangdan)",
+   "meter": "12/8",
+   "grouping": "3+3+3+3",
+   "steps": 12,
+   "steps_per_beat": 3,
+   "tempo": [
+    70,
+    90
+   ],
+   "confidence": "low",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jangdan"
+   ],
+   "note": "Janggu: gungpyeon on the tumba, chaepyeon on the high bongo",
+   "tracks": {
+    "tumba": "X.....x.....",
+    "bongo_hi": "x..x.sx..s.."
+   },
+   "parts": {
+    "bass": "r.....l.....",
+    "strum": "D..d.UD..d.U"
+   },
+   "style": "korean"
+  }
+ ]
+}

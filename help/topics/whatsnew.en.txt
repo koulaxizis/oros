@@ -3,6 +3,51 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.66.00
+- **Claude can change one paragraph in Layout.** Through orOS Gate or the Assistant, Claude can give one paragraph (by its number or by words in it) a paragraph style, add a paragraph after it with a picture or shape anchored in it, remove an empty paragraph, or change text only inside that paragraph. A paragraph that holds text, a note or a picture is never removed.
+- **A picture lets go of its paragraph cleanly.** When a picture anchored in the text is set free and its paragraph is left empty, that empty paragraph can be removed in the same step, so no blank line stays behind.
+
+## Version 10.65.01
+- **Studio has the NULL JSFX 4.5 effects.** New in Studio: Spectral Edit, Tuning on the pitched instruments (the per-song tunings from 10.61.00 now play), No Note in Pitch Correction, MPE on more instruments, Bass's World Phrase and Strum's World Rhythm, and the rhythm reference the Assistant answers from.
+
+## Version 10.65.00
+- **A Dashboard that is easier to read.** The top is compact: the command bar and «Needs you» come first, and Continue and the suggestion are one thin line each. Tabs split the board into Everything, Money, Work, Shop & publishing and Home & me (on a phone they sit at the bottom). A new device starts with a simple Dashboard of up to five cards and Show the full Dashboard; the first time, a short card asks three things (what you mostly do, which apps, simple or full). Attention is now called Needs you, Feed files From other programs, and an ⓘ on every card says what it is. See [Dashboard](help:a/today).
+- **Your numbers and charts.** A row of big figures (balance, money in and out this month, owed to you, orders) and three charts: money in and out over 6 or 12 months, owed to you and what you owe by age, and your best titles. Hide amounts shows •••.
+- **Lines that act.** Lines that count something have a button (Invoice, See the list). Keys j/k, x, s, / and ? (press ? for the list), and on a phone swipe a line of Needs you: right = done, left = tomorrow. The first line says your day in one sentence.
+- **Tidier and without repeats.** A task in Needs you no longer repeats in Overdue, Today, Coming up or To-Do. Your day fits on one line, empty cards fold to the end and rows have no holes. Lines from one site are grouped, At a glance has small groups with name days last, and there is no 0:00 line on weekends. There is no clock by default.
+- **Fresher and more honest numbers.** Old reads are dimmed with Refresh, and over a day they warn. The cash card also shows what is still to invoice and what your shops owe creators. Settings are in four tabs with a search, and the feed folder and web addresses are set in Settings › Sources.
+
+## Version 10.64.00
+- **Footnotes and a contents page through Claude.** In Layout, Claude can now put a footnote or endnote after a given word, set how notes are numbered and where they go, and make a contents page from your heading styles with page numbers. See [Layout](help:a/layout).
+- **The contents heading follows the book's language.** A Greek book gets «Περιεχόμενα» even when orOS itself is in English, and the other way round.
+
+## Version 10.63.00
+- **Pick a colour from anywhere on the screen.** Quick settings has a new Pick a colour button (Chrome, Edge, orOS Portable and orOS USB). Click any point of the screen, even outside orOS, and its HEX code is copied. The arrow shows the colour as HEX, RGB and HSL with Copy, and your last 8 colours. See [Appearance](help:t/appearance).
+- **Arrow, box and blur on a screenshot.** Screen Capture now has Arrow, Box and Blur next to Crop, with Undo mark. Blur turns a name or a number into big squares, so it cannot be read back. The marks go into Save, Copy and Copy text. See [Screen Capture](help:a/capture).
+- **A Computer card for tech support.** On orOS Portable, the installed orOS and orOS USB, Settings › Device shows the computer's system, model, processor, memory, disks, local addresses and how long it has been on, with Copy all and Save as .txt. Nothing is sent anywhere. It needs the newest Setup/Portable or USB release.
+- **Soffitta, the free small desktop tools, is easier to find.** Searching the menu for an auto-clicker points to Soffitta, and the About box and the welcome page name it.
+
+## Version 10.62.03
+- **orOS no longer runs out of memory when left open.** Every app you closed, and the Shop's figures read in the background every 15 minutes, stayed in memory until orOS was restarted; after an hour or so a computer (above all orOS USB) could freeze or close orOS. Closed apps now let their memory go at once, Montage lets its video and sound go when you close it, and if memory ever runs high anyway, orOS restarts itself while you are away and nothing waits for the cloud, reopens your apps and tells you.
+
+## Version 10.62.02
+- **Claude reaches your orOS more reliably while it runs in the background.** If the connection to orOS Gate breaks without notice (after sleep, a network change or a server restart), orOS now notices within about two minutes and reconnects by itself, also while it is minimised or in the tray. On the installed orOS, the tray icon's menu says when Claude cannot reach orOS, and a click opens orOS so it reconnects (this part comes with the next Setup/Portable release).
+
+## Version 10.62.01
+- **First visits start with what orOS is.** Someone who opens useoros.online for the first time in a browser tab now sees [the welcome page](https://useoros.online/welcome/), with every form of orOS and an Open orOS button. Nothing changes for you: a browser that already uses orOS, an installed orOS, the apps and every link still open orOS directly, and [useoros.online/os](https://useoros.online/os/) always does.
+
+## Version 10.62.00
+- **A year plan in Budget.** Budget › Plan now starts with a Year plan: for each month, how much you expect to earn and spend, per area (or for everything without an area), next to what really came in and went out. Pick an area, tap a month to set it, and tick "Also for the rest of the year" to fill the months after it in one go. The envelopes stay below it as before.
+- **Claude and the Assistant can fill the plan.** Through orOS Gate (budget_plan) and the Assistant, a whole year can be read or entered at once (up to 200 cells, all or none), per month, area, income or expense and, if you like, per category. You are notified and can undo it, as with other Budget changes.
+
+## Version 10.61.00
+- **What an effect learnt goes to REAPER and back.** Noise Reduction's noise profile, Drum Machine's pattern and the other things a NULL JSFX effect learns in Studio are now written into a linked REAPER project by Save to REAPER, and come back into Studio when you open it from REAPER (JSFX and CLAP).
+- **Your own tunings per song.** NULL JSFX instruments with Tuning (from NULL JSFX 4.5) play your own Scala tunings on User 1 to User 8: load a file under the Tuning control. Each song keeps its own files, Save to REAPER writes them beside the project, and the orOS Studio script in REAPER puts them where REAPER reads them.
+- **Rhythms and bands in the Assistant.** Ask the Assistant (and Claude through orOS Gate) about a rhythm, a meter or a band style: it answers from NULL JSFX's rhythm reference, with the drum, bass and strum parts (beta, check them by ear).
+
+## Version 10.60.00
+- **Software Center on orOS USB and orOS Portable.** The programs that are not orOS itself (Steam and the other game stores, REAPER, Windows plugins, local AI, Claude, Tor Browser, add-ons, developer mode) now have their own Software Center, with shelves and cards, instead of filling the System menu. Open it from the menu (System › Software Center) or from the System menu. When an orOS app does the same job, the Software Center shows it first with Open. For example, REAPER shows Studio first.
+
 ## Version 10.59.00
 - **Public transport: which stop, and can I make it.** In Maps › Public transport, a stop's departures board now says how many minutes on foot the stop is from you and lists the other stops around it, so you can pick the closest one. Each departure says `You'll make it`, `Hurry` or `Too late` from your walk and the time it leaves, also for the live OASA arrivals at Athens bus stops, and every time is marked live or from the timetable.
 

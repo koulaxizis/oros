@@ -59,7 +59,11 @@
     ask:     { kind: "tile", sizes: ALL, def: "F" },  // Πίνακας W4a «Ρώτα τον Πίνακα» (Π3)
     cmd:     { kind: "tile", sizes: ALL, def: "F" },  // Πίνακας W7: the command bar inside the Dashboard
     cash:    { kind: "tile", sizes: ALL, def: "L" },  // Πίνακας W9: the cash of the next 30 days (today/cash.js)
-    ai:      { kind: "tile", sizes: ALL, def: "M" }   // Πίνακας W12: AI use this month (smartbar-apps.js AI-BAL)
+    ai:      { kind: "tile", sizes: ALL, def: "M" },  // Πίνακας W12: AI use this month (smartbar-apps.js AI-BAL)
+    kpi:     { kind: "tile", sizes: ["L", "F"], def: "F" },  // Πίνακας W26: the number row (host stats)
+    flow:    { kind: "tile", sizes: ["M", "L", "F"], def: "L" },  // Πίνακας W27: money in and out, 12 months
+    owed:    { kind: "tile", sizes: ALL, def: "M" },              // Πίνακας W27: owed to you / you owe
+    titles:  { kind: "tile", sizes: ["M", "L", "F"], def: "M" }   // Πίνακας W27: the shop's best titles
   };
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
@@ -71,14 +75,16 @@
   var EXT_SPEC = { kind: "list", sizes: ALL, def: "M", ext: true };
   function isExt(id) { return typeof id === "string" && EXT_RE.test(id); }
   function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : null; }
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
+  // Πίνακας item 20 (BR-TODAY-52): no clock in the default and the work
+  // profiles (the top bar has the time); Customise adds it back.
   var PROFILES = {
-    all:        ["top", "cmd", "attn", "ask", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
-    freelancer: ["top", "attn", "agenda", "overdue", "today", "soon", "cash", "events", "todos", "clock", "feeds"],
-    shop:       ["top", "attn", "overdue", "today", "soon", "cash", "feeds", "events", "todos", "clock"],
+    all:        ["top", "cmd", "attn", "kpi", "ask", "tips", "agenda", "overdue", "today", "soon", "flow", "owed", "titles", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
+    freelancer: ["top", "attn", "kpi", "agenda", "overdue", "today", "soon", "flow", "owed", "cash", "events", "todos", "feeds"],
+    shop:       ["top", "attn", "kpi", "overdue", "today", "soon", "titles", "flow", "owed", "cash", "feeds", "events", "todos"],
     creator:    ["top", "attn", "tips", "agenda", "today", "soon", "events", "todos", "habits"],
     student:    ["top", "attn", "agenda", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
     home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "habits", "events"]
@@ -635,6 +641,82 @@
     return out;
   }
 
+  // Πίνακας W22 (BR-TODAY-37): tabs over the Dashboard, each a lens
+  // over the same screen (nothing moves, nothing is saved per tab).
+  // A tab keeps the widgets that belong to it, and inside the shared
+  // lists (Attention, top lines, Overdue, Today, Coming up) only the
+  // rows of its areas (OrosSignal.APP_AREA). A row or a signal with no
+  // area (a feed or a site that sends none) counts as Work.
+  var TABS = [
+    { id: "all", areas: null },
+    { id: "money", areas: ["money"] },
+    { id: "work", areas: ["work", "system", "learning", ""] },
+    { id: "shop", areas: ["shop"] },
+    { id: "life", areas: ["home", "health", "family", "travel", "personal"] }
+  ];
+  var TAB_IDS = TABS.map(function (x) { return x.id; });
+  // "*" = every tab (rows filtered where it is a list); [] = Everything only.
+  var W_TABS = {
+    cmd: "*", ask: "*", attn: "*", top: "*", overdue: "*", today: "*", soon: "*",
+    agenda: ["work"], tips: [], clock: [], feeds: ["work"],
+    weather: ["life"], water: ["life"], habits: ["life"], together: ["life"],
+    events: ["work"], todos: ["work"], cash: ["money"], ai: ["money", "work"], kpi: ["money", "shop"],
+    flow: ["money"], owed: ["money"], titles: ["shop"]
+  };
+  // Πίνακας W26: the number row joins a saved layout once, under
+  // Attention (today.js keeps the "once" on the device).
+  function withKpi(l) { return withNew(l, ["kpi"], ["attn", "top"]); }
+  // Πίνακας W27: new widgets join a saved layout once, after the first
+  // of `after` it has (else at the top), in the given order.
+  function withNew(l, add, after) {
+    var n = norm(l), have = ids(n);
+    var list = add.filter(function (id) { return WIDGETS[id] && have.indexOf(id) < 0; });
+    if (!list.length) return n;
+    var at = 0;
+    for (var a = 0; a < after.length && !at; a++) {
+      n.items.forEach(function (x, i) { if (x.id === after[a]) at = i + 1; });
+    }
+    var near = n.items[at - 1];
+    n.items.splice.apply(n.items, [at, 0].concat(list.map(function (id) {
+      var it = { id: id, size: WIDGETS[id].def };
+      if (near && near.g) it.g = near.g;
+      return it;
+    })));
+    return norm(n);
+  }
+  function normTab(id) { return TAB_IDS.indexOf(id) >= 0 ? id : "all"; }
+  function inTab(widgetId, tab) {
+    tab = normTab(tab);
+    if (tab === "all") return true;
+    if (isExt(widgetId)) return tab === "shop";
+    var w = Object.prototype.hasOwnProperty.call(W_TABS, widgetId) ? W_TABS[widgetId] : [];
+    return w === "*" || w.indexOf(tab) >= 0;
+  }
+  function areaInTab(area, tab) {
+    tab = normTab(tab);
+    if (tab === "all") return true;
+    var a = typeof area === "string" ? area : "";
+    for (var i = 0; i < TABS.length; i++) if (TABS[i].id === tab) return TABS[i].areas.indexOf(a) >= 0;
+    return false;
+  }
+  // parts (distribute()) with only the rows of the tab; areaOf(app) → area.
+  function partsInTab(parts, tab, areaOf) {
+    tab = normTab(tab);
+    if (tab === "all") return parts;
+    var out = {};
+    Object.keys(parts || {}).forEach(function (id) {
+      out[id] = (parts[id] || []).map(function (p) {
+        var rows = (p.rows || []).filter(function (r) { return areaInTab(areaOf(r && r.app), tab); });
+        var n = {};
+        Object.keys(p).forEach(function (k) { n[k] = p[k]; });
+        n.rows = rows;
+        if (rows.length !== (p.rows || []).length) n.more = 0;
+        return n;
+      }).filter(function (p) { return p.rows.length; });
+    });
+    return out;
+  }
+
   var api = {
     VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, EXT_MAX: EXT_MAX, isExt: isExt, spec: spec, DEFAULT: DEFAULT, SIZES: SIZES,
     PROFILES: PROFILES, PROFILE_ORDER: PROFILE_ORDER, profile: profile, profileOf: profileOf,
@@ -648,6 +730,7 @@
     savedLayout: savedLayout, exportSets: exportSets, parseImport: parseImport, importInto: importInto,
     autoMode: autoMode, modeAt: modeAt, tap: tap, switchMode: switchMode, setTheme: setTheme,
     addAuto: addAuto, dropAuto: dropAuto, setChips: setChips,
+    withKpi: withKpi, withNew: withNew, TABS: TABS, TAB_IDS: TAB_IDS, normTab: normTab, inTab: inTab, areaInTab: areaInTab, partsInTab: partsInTab,
     distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

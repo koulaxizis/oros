@@ -37,7 +37,10 @@
       }
       var ms = C.dayTotals(data, ctx.today, ctx.today, ctx.now)[ctx.today] || 0;
       var goal = data.prefs && data.prefs.goal ? data.prefs.goal * 60000 : 0;
-      if (ms > 0 || goal) {
+      // Πίνακας item 10 (BR-TODAY-53): on a Saturday or Sunday with
+      // nothing tracked there is no "Tracked today: 0:00" line.
+      var wd = new Date(ctx.today + "T12:00:00").getDay(), off = wd === 0 || wd === 6;
+      if (ms > 0 || (goal && !off)) {
         out.push({ id: "day", kind: "info", target: { day: ctx.today },
                    title: goal ? w.goal.replace("{d}", C.fmtDur(ms)).replace("{g}", C.fmtDur(goal)) : w.day.replace("{d}", C.fmtDur(ms)) });
       }
@@ -49,11 +52,30 @@
         if (un.length && amt > 0) {
           var cur = data.prefs && data.prefs.cur || "EUR";
           var what = [bms > 0 ? C.fmtDur(bms) : "", amt > 0 ? C.fmtMoney(amt, cur, ctx.lang) : ""].filter(Boolean).join(" · ");
+          // W17 (BR-TODAY-44): one client → "Invoice" opens Billing's new
+          // invoice for that client, filled (nothing saved before Save);
+          // several → "See the list" opens the To invoice tab.
           out.push({ id: "bill", kind: "info", target: { tab: "bill" }, title: w.bill.replace("{d}", what),
-                     text: un.length === 1 ? w.bill1 : w.billN.replace("{n}", un.length) });
+                     text: un.length === 1 ? w.bill1 : w.billN.replace("{n}", un.length),
+                     acts: [un.length === 1 ? { k: "invoice", target: { tab: "bill", invoice: String(un[0].cid || "") } } : { k: "list", target: { tab: "bill" } }] });
         }
       }
       return out;
+    },
+    // Πίνακας item 17 (BR-TODAY-51): the time still to invoice, as a
+    // possible income of the cash forecast (no day of its own). Read-only.
+    cash: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C || typeof C.unbilled !== "function") return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return null;
+      var amt = 0;
+      C.unbilled(data, ctx.today, ctx.now).forEach(function (r) { amt += r.amount; });
+      var cur = data.prefs && data.prefs.cur || "EUR";
+      if (!(amt > 0) || !/^[A-Z]{3}$/.test(cur)) return null;
+      var by = {};
+      by[cur] = Math.round(amt);
+      return { maybeIn: by };
     }
   };
 
