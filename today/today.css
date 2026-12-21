@@ -860,3 +860,21 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .quick-w .qe-amount { flex: 0 1 120px; }
 .quick-w .qe-go { flex: 0 0 auto; min-height: 36px; }
 .quick-w .qe-msg:empty { display: none; }
+
+/* Πίνακας P2 (BR-TODAY-57): my actions */
+.btns-w .bt-manage { margin-left: auto; }
+.btns-w .bt-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 12px 10px; }
+.btns-w .bt-one { display: inline-flex; align-items: center; gap: 2px; }
+.btns-w .bt-go { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--line, rgba(127,127,127,.35)); background: var(--card2, rgba(127,127,127,.08)); color: inherit; font: inherit; font-weight: 600; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btns-w .bt-go:hover { border-color: var(--accent, #d4b13a); }
+.btns-w .bt-go:focus-visible, .btns-w .bt-add1:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.btns-w .bt-add1 { min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px dashed var(--line, rgba(127,127,127,.5)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.btns-w .bt-up, .btns-w .bt-del { min-width: 32px; min-height: 32px; }
+.btns-w .bt-hint { margin: 0 12px 8px; }
+.btns-w .bt-form .qe-l { flex: 0 1 160px; }
+.btns-w .qe-form { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; margin: 0 12px 8px; }
+.btns-w .qe-f { display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; min-width: 0; }
+.btns-w .qe-f label { font-size: .8em; opacity: .75; }
+.btns-w .qe-f input { width: 100%; box-sizing: border-box; min-height: 36px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, rgba(127,127,127,.35)); background: var(--field, transparent); color: inherit; font: inherit; }
+.btns-w .qe-form .det-act { flex: 0 0 auto; min-height: 36px; }
+.btns-w .qe-msg:empty { display: none; }

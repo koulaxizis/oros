@@ -7032,7 +7032,21 @@
     var cmd = { kind: kind, app: QE_KINDS[kind], data: d };
     cmdModule().then(function () { cmdRun(cmd); }, function () {});
     return true;
+  };  // Πίνακας P2 (BR-TODAY-57): one of the person's own buttons runs its
+  // words as if typed in the bar and Enter pressed (the same parse and
+  // bridge, never AI); words that are no command (or half of one, like
+  // "ξόδεψα ") open the bar with them, to be finished there.
+  window.__orosRunCommand = function (text) {
+    var q = cmdClean(text);
+    if (!q || !q.trim()) return false;
+    cmdModule().then(function () {
+      var cmd = cmdParse(q);
+      if (cmd && cmd.kind !== "convert") cmdRun(cmd);
+      else openCmdBar(q);
+    }, function () { openCmdBar(q); });
+    return true;
   };
+
 
   // Quick window (QW, 4.x): "#quick[=text]" opens the bar at once (the
   // manifest shortcut, the phone's shortcut, tile and widget);

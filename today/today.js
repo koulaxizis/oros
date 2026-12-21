@@ -206,6 +206,12 @@
       "f.eRead": "could not be read",
       "f.change": "Change folder",
       // Πίνακας W7: the command bar
+      "w.btns": "My actions", "d.btns": "Your own buttons for what you do often: each one runs a few words as if typed in the command bar",
+      "bt.manage": "Edit", "bt.done": "Done", "bt.empty": "Put here what you do often. Tap a suggestion to add it, or make your own under Edit.",
+      "bt.label": "Button name", "bt.q": "Words to run", "bt.qph": "e.g. spent 3 on coffee", "bt.add": "Add", "bt.del": "Remove {l}", "bt.up": "Move {l} up",
+      "bt.hint": "Anything the command bar understands: \u201cdrank water\u201d, \u201ctimer 25m\u201d, \u201copen billing\u201d, \u201cspent \u201d (opens the bar to finish).",
+      "bt.full": "Up to {n} buttons.", "bt.need": "Fill in both fields.",
+      "bt.s1l": "Water", "bt.s1q": "drank water", "bt.s2l": "Timer 25′", "bt.s2q": "timer 25m", "bt.s3l": "New expense", "bt.s3q": "spent ", "bt.s4l": "Billing", "bt.s4q": "open billing",
       "w.quick": "Quick entry", "d.quick": "Add an expense, an income, a task, an appointment, a note or a Kanban card in a few fields: the app opens with it filled in and you save there",
       "qe.expense": "Expense", "qe.income": "Income", "qe.todo": "Task", "qe.event": "Appointment", "qe.note": "Note", "qe.card": "Card",
       "qe.amount": "Amount", "qe.what": "What for", "qe.date": "Date", "qe.time": "Time", "qe.task": "What to do", "qe.title": "Title", "qe.text": "Note",
@@ -409,6 +415,12 @@
       "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
       "f.eRead": "δεν μπόρεσε να διαβαστεί",
       "f.change": "Αλλαγή φακέλου",
+      "w.btns": "Οι ενέργειές μου", "d.btns": "Δικά σου κουμπιά για ό,τι κάνεις συχνά: το καθένα τρέχει λίγες λέξεις σαν να τις έγραψες στη γραμμή εντολών",
+      "bt.manage": "Επεξεργασία", "bt.done": "Τέλος", "bt.empty": "Βάλε εδώ ό,τι κάνεις συχνά. Πάτα μια πρόταση για να την προσθέσεις ή φτιάξε δική σου από την Επεξεργασία.",
+      "bt.label": "Όνομα κουμπιού", "bt.q": "Λέξεις που τρέχει", "bt.qph": "π.χ. ξόδεψα 3€ καφές", "bt.add": "Προσθήκη", "bt.del": "Αφαίρεση: {l}", "bt.up": "Μετακίνηση πάνω: {l}",
+      "bt.hint": "Ό,τι καταλαβαίνει η γραμμή εντολών: «ένα ποτήρι νερό», «χρονόμετρο 25 λεπτά», «άνοιξε τιμολόγηση», «ξόδεψα » (ανοίγει τη γραμμή για να το συμπληρώσεις).",
+      "bt.full": "Έως {n} κουμπιά.", "bt.need": "Συμπλήρωσε και τα δύο πεδία.",
+      "bt.s1l": "Νερό", "bt.s1q": "ένα ποτήρι νερό", "bt.s2l": "Χρονόμετρο 25′", "bt.s2q": "χρονόμετρο 25 λεπτά", "bt.s3l": "Νέο έξοδο", "bt.s3q": "ξόδεψα ", "bt.s4l": "Τιμολόγηση", "bt.s4q": "άνοιξε τιμολόγηση",
       "w.quick": "Γρήγορη καταχώριση", "d.quick": "Πρόσθεσε έξοδο, έσοδο, εργασία, ραντεβού, σημείωση ή κάρτα Kanban με λίγα πεδία: η εφαρμογή ανοίγει με αυτά συμπληρωμένα και αποθηκεύεις εκεί",
       "qe.expense": "Έξοδο", "qe.income": "Έσοδο", "qe.todo": "Εργασία", "qe.event": "Ραντεβού", "qe.note": "Σημείωση", "qe.card": "Κάρτα",
       "qe.amount": "Ποσό", "qe.what": "Για τι", "qe.date": "Ημερομηνία", "qe.time": "Ώρα", "qe.task": "Τι να γίνει", "qe.title": "Τίτλος", "qe.text": "Σημείωση",
@@ -652,6 +664,16 @@
       localStorage.setItem("oros-today-quick", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["quick"], ["kpi", "attn", "cmd", "top"]);
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας P2: the own buttons join a saved layout once, after quick entry.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-btns")) return;
+      localStorage.setItem("oros-today-btns", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["btns"], ["quick", "kpi", "attn", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1288,6 +1310,7 @@
     if (id === "ask") return askWidget(it, res);
     if (id === "cmd") return cmdWidget(it);
     if (id === "quick") return quickWidget(it);
+    if (id === "btns") return btnsWidget(it);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -2791,6 +2814,107 @@
     box.appendChild(form);
     box.appendChild(msg);
     draw();
+    return box;
+  }
+  // Πίνακας P2 (BR-TODAY-57): the person's own action buttons, kept in
+  // the synced settings slice (agg `btns`), so they follow every
+  // device. A tap hands the words to the shell (__orosRunCommand): the
+  // command bar's own parse and bridge, as if typed and Enter pressed.
+  var btnEdit = false;
+  function btnHost() {
+    var p = parentWin();
+    try {
+      var so = p && p.orosSolo, solo = !!(so && so.has && so.has(so.id));
+      return p && !solo && typeof p.__orosRunCommand === "function" && p.OrosTodayAgg && host() ? p : null;
+    } catch (e) { return null; }
+  }
+  function btnList() {
+    var p = btnHost(), H = host();
+    try { return p && H ? p.OrosTodayAgg.btnsOf(H.settings()) : []; } catch (e) { return []; }
+  }
+  function btnSave(list) {
+    var H = host();
+    if (H && typeof H.setSetting === "function") H.setSetting("btns", list);
+    render();
+  }
+  function btnClean(v, n) { return String(v || "").replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n); }
+  function btnsWidget(it) {
+    var p = btnHost();
+    if (!p && !editing) return null;
+    var list = btnList(), max = (p && p.OrosTodayAgg.BTN_MAX) || 12;
+    var box = chartShell(it, "btns-w", t("w.btns"), "");
+    var head = box.querySelector(".cash-head");
+    var mg = el("button", "txt-btn bt-manage", t(btnEdit ? "bt.done" : "bt.manage"));
+    mg.type = "button";
+    mg.setAttribute("aria-pressed", btnEdit ? "true" : "false");
+    mg.addEventListener("click", function () { if (!editing) { btnEdit = !btnEdit; render(); } });
+    if (head) head.appendChild(mg);
+    var row = el("div", "bt-row");
+    list.forEach(function (b, i) {
+      var one = el("span", "bt-one");
+      var go = el("button", "bt-go", b.l);
+      go.type = "button";
+      go.title = b.q;
+      go.addEventListener("click", function () { if (!editing && !btnEdit) { var w = btnHost(); if (w) w.__orosRunCommand(b.q); } });
+      one.appendChild(go);
+      if (btnEdit) {
+        if (i > 0) {
+          var up = el("button", "icon-btn bt-up", "\u2191");
+          up.type = "button";
+          up.setAttribute("aria-label", t("bt.up", { l: b.l }));
+          up.addEventListener("click", function () { var n = list.slice(); n.splice(i - 1, 0, n.splice(i, 1)[0]); btnSave(n); });
+          one.appendChild(up);
+        }
+        var del = el("button", "icon-btn bt-del", "\u00d7");
+        del.type = "button";
+        del.setAttribute("aria-label", t("bt.del", { l: b.l }));
+        del.addEventListener("click", function () { var n = list.slice(); n.splice(i, 1); btnSave(n); });
+        one.appendChild(del);
+      }
+      row.appendChild(one);
+    });
+    if (list.length) box.appendChild(row);
+    if (!list.length && !btnEdit) {
+      box.appendChild(el("div", "more", t("bt.empty")));
+      var sug = el("div", "bt-row bt-sugg");
+      [1, 2, 3, 4].forEach(function (k) {
+        var s = el("button", "chip bt-add1", "+ " + t("bt.s" + k + "l"));
+        s.type = "button";
+        s.title = t("bt.s" + k + "q");
+        s.addEventListener("click", function () {
+          if (editing) return;
+          var n = btnList();
+          if (n.length >= max) return;
+          n.push({ l: btnClean(t("bt.s" + k + "l"), 40), q: btnClean(t("bt.s" + k + "q"), 300) });
+          btnSave(n);
+        });
+        sug.appendChild(s);
+      });
+      box.appendChild(sug);
+    }
+    if (btnEdit) {
+      var form = el("form", "qe-form bt-form");
+      form.noValidate = true;
+      var l = qeField(form, "text", t("bt.label"), "l", { maxlength: "40", autocomplete: "off" });
+      var q = qeField(form, "text", t("bt.q"), "q", { maxlength: "300", autocomplete: "off", placeholder: t("bt.qph") });
+      var add = el("button", "det-act", t("bt.add"));
+      add.type = "submit";
+      form.appendChild(add);
+      var msg = el("div", "more qe-msg");
+      msg.setAttribute("aria-live", "polite");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var lv = btnClean(l.value, 40), qv = btnClean(q.value, 300);
+        if (!lv || !qv) { msg.textContent = t("bt.need"); return; }
+        var n = btnList();
+        if (n.length >= max) { msg.textContent = t("bt.full", { n: max }); return; }
+        n.push({ l: lv, q: qv });
+        btnSave(n);
+      });
+      box.appendChild(form);
+      box.appendChild(el("div", "more bt-hint", t("bt.hint")));
+      box.appendChild(msg);
+    }
     return box;
   }
   // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a

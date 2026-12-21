@@ -64,7 +64,8 @@
     flow:    { kind: "tile", sizes: ["M", "L", "F"], def: "L" },  // Πίνακας W27: money in and out, 12 months
     owed:    { kind: "tile", sizes: ALL, def: "M" },              // Πίνακας W27: owed to you / you owe
     titles:  { kind: "tile", sizes: ["M", "L", "F"], def: "M" },  // Πίνακας W27: the shop's best titles
-    quick:   { kind: "tile", sizes: ALL, def: "M" }               // Πίνακας P1 (BR-TODAY-56): quick entry forms
+    quick:   { kind: "tile", sizes: ALL, def: "M" },              // Πίνακας P1 (BR-TODAY-56): quick entry forms
+    btns:    { kind: "tile", sizes: ALL, def: "M" }               // Πίνακας P2 (BR-TODAY-57): the person's own action buttons
   };
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
@@ -76,16 +77,16 @@
   var EXT_SPEC = { kind: "list", sizes: ALL, def: "M", ext: true };
   function isExt(id) { return typeof id === "string" && EXT_RE.test(id); }
   function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : null; }
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
   // Πίνακας item 20 (BR-TODAY-52): no clock in the default and the work
   // profiles (the top bar has the time); Customise adds it back.
   var PROFILES = {
-    all:        ["top", "cmd", "attn", "kpi", "quick", "ask", "tips", "agenda", "overdue", "today", "soon", "flow", "owed", "titles", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
-    freelancer: ["top", "attn", "kpi", "quick", "agenda", "overdue", "today", "soon", "flow", "owed", "cash", "events", "todos", "feeds"],
-    shop:       ["top", "attn", "kpi", "quick", "overdue", "today", "soon", "titles", "flow", "owed", "cash", "feeds", "events", "todos"],
+    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "ask", "tips", "agenda", "overdue", "today", "soon", "flow", "owed", "titles", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
+    freelancer: ["top", "attn", "kpi", "quick", "btns", "agenda", "overdue", "today", "soon", "flow", "owed", "cash", "events", "todos", "feeds"],
+    shop:       ["top", "attn", "kpi", "quick", "btns", "overdue", "today", "soon", "titles", "flow", "owed", "cash", "feeds", "events", "todos"],
     creator:    ["top", "attn", "tips", "agenda", "today", "soon", "events", "todos", "habits"],
     student:    ["top", "attn", "agenda", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
     home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "habits", "events"]
@@ -772,7 +773,7 @@
     agenda: ["work"], tips: [], clock: [], feeds: ["work"],
     weather: ["life"], water: ["life"], habits: ["life"], together: ["life"],
     events: ["work"], todos: ["work"], cash: ["money"], ai: ["money", "work"], kpi: ["money", "shop"],
-    flow: ["money"], owed: ["money"], titles: ["shop"], quick: "*"
+    flow: ["money"], owed: ["money"], titles: ["shop"], quick: "*", btns: "*"
   };
   // Πίνακας W26: the number row joins a saved layout once, under
   // Attention (today.js keeps the "once" on the device).
