@@ -6993,6 +6993,46 @@
   window.__orosOpenCmdBar = function (text) {
     openCmdBar(typeof text === "function" ? text : cmdClean(text));
   };
+  // Πίνακας P1 (BR-TODAY-56): the Dashboard's quick entry forms. kind
+  // is one of QE_KINDS; fields are plain values, cleaned here into the
+  // command bar's own data shapes and run through OrosCommands.call,
+  // so each one opens the app's form or prefill, the same as a typed
+  // command: nothing is saved until the user saves there (BR-W8-6).
+  // → true when it was handed over.
+  var QE_KINDS = { expense: "budget", income: "budget", todo: "todo", event: "calendar", note: "notes", card: "kanban" };
+  function qeStr(v, n) {
+    return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "";
+  }
+  function qeDay(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; }
+  function qeData(kind, f) {
+    if (kind === "expense" || kind === "income") {
+      var c = Math.round(Number(String(f.amount == null ? "" : f.amount).replace(",", ".")) * 100);
+      if (!(c > 0 && c <= 100000000000)) return null;
+      return { cents: c, note: qeStr(f.note, 140), date: qeDay(f.date) || cmdToday() };
+    }
+    if (kind === "todo") { var tx = qeStr(f.text, 300); return tx ? { list: "", items: [{ text: tx }] } : null; }
+    if (kind === "event") {
+      var ti = qeStr(f.title, 200), dy = qeDay(f.date);
+      if (!ti || !dy) return null;
+      var ev = { date: dy, title: ti };
+      if (typeof f.start === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(f.start)) ev.start = f.start;
+      return ev;
+    }
+    if (kind === "note") {
+      var nt = typeof f.text === "string" ? f.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").slice(0, 20000).trim() : "";
+      return nt ? { title: qeStr(nt.split("\n")[0], 60), text: nt } : null;
+    }
+    var ct = qeStr(f.title, 300);
+    return ct ? { title: ct } : null;
+  }
+  window.__orosQuickEntry = function (kind, fields) {
+    if (typeof kind !== "string" || !Object.prototype.hasOwnProperty.call(QE_KINDS, kind) || !fields || typeof fields !== "object") return false;
+    var d = qeData(kind, fields);
+    if (!d) return false;
+    var cmd = { kind: kind, app: QE_KINDS[kind], data: d };
+    cmdModule().then(function () { cmdRun(cmd); }, function () {});
+    return true;
+  };
 
   // Quick window (QW, 4.x): "#quick[=text]" opens the bar at once (the
   // manifest shortcut, the phone's shortcut, tile and widget);

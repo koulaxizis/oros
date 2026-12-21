@@ -846,3 +846,17 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .attn-src-list { margin: 0 0 0 16px; border-left: 2px solid var(--border); }
 .attn-src-list[hidden] { display: none; }
 .feeds > .det-acts { padding: 4px 12px 10px; margin-top: 0; }
+
+/* Πίνακας P1 (BR-TODAY-56): quick entry */
+.quick-w .qe-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 12px 8px; }
+.quick-w .qe-k { min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.quick-w .qe-k[aria-pressed="true"] { background: var(--accent, #d4b13a); color: var(--accent-ink, #111); border-color: transparent; }
+.quick-w .qe-k:focus-visible, .quick-w .qe-go:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.quick-w .qe-form { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; margin: 0 12px 8px; }
+.quick-w .qe-f { display: flex; flex-direction: column; gap: 2px; flex: 1 1 140px; min-width: 0; }
+.quick-w .qe-f label { font-size: .8em; opacity: .75; }
+.quick-w .qe-f input, .quick-w .qe-f textarea { width: 100%; box-sizing: border-box; min-height: 36px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, rgba(127,127,127,.35)); background: var(--field, transparent); color: inherit; font: inherit; }
+.quick-w .qe-note, .quick-w .qe-text { flex-basis: 100%; }
+.quick-w .qe-amount { flex: 0 1 120px; }
+.quick-w .qe-go { flex: 0 0 auto; min-height: 36px; }
+.quick-w .qe-msg:empty { display: none; }

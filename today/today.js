@@ -206,6 +206,10 @@
       "f.eRead": "could not be read",
       "f.change": "Change folder",
       // Πίνακας W7: the command bar
+      "w.quick": "Quick entry", "d.quick": "Add an expense, an income, a task, an appointment, a note or a Kanban card in a few fields: the app opens with it filled in and you save there",
+      "qe.expense": "Expense", "qe.income": "Income", "qe.todo": "Task", "qe.event": "Appointment", "qe.note": "Note", "qe.card": "Card",
+      "qe.amount": "Amount", "qe.what": "What for", "qe.date": "Date", "qe.time": "Time", "qe.task": "What to do", "qe.title": "Title", "qe.text": "Note",
+      "qe.go": "Continue in {a}", "qe.hint": "Opens {a} with this filled in. Nothing is saved until you press Save there.", "qe.need": "Fill in the field first.", "qe.kinds": "What to add",
       "w.cmd": "Command or search", "d.cmd": "Search all your apps, add a task or an event, or run a command, without AI",
       "c.ph": "Search, add or run… e.g. dentist tomorrow 10", "c.hint": "Also from anywhere: Ctrl+Alt+Shift+K",
       // Πίνακας W9: the cash of the next 30 days
@@ -405,6 +409,10 @@
       "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
       "f.eRead": "δεν μπόρεσε να διαβαστεί",
       "f.change": "Αλλαγή φακέλου",
+      "w.quick": "Γρήγορη καταχώριση", "d.quick": "Πρόσθεσε έξοδο, έσοδο, εργασία, ραντεβού, σημείωση ή κάρτα Kanban με λίγα πεδία: η εφαρμογή ανοίγει με αυτά συμπληρωμένα και αποθηκεύεις εκεί",
+      "qe.expense": "Έξοδο", "qe.income": "Έσοδο", "qe.todo": "Εργασία", "qe.event": "Ραντεβού", "qe.note": "Σημείωση", "qe.card": "Κάρτα",
+      "qe.amount": "Ποσό", "qe.what": "Για τι", "qe.date": "Ημερομηνία", "qe.time": "Ώρα", "qe.task": "Τι να γίνει", "qe.title": "Τίτλος", "qe.text": "Σημείωση",
+      "qe.go": "Συνέχεια: {a}", "qe.hint": "Ανοίγει η εφαρμογή «{a}» με αυτά συμπληρωμένα. Τίποτα δεν αποθηκεύεται πριν πατήσεις Αποθήκευση εκεί.", "qe.need": "Συμπλήρωσε πρώτα το πεδίο.", "qe.kinds": "Τι προσθέτεις",
       "w.cmd": "Εντολή ή αναζήτηση", "d.cmd": "Αναζήτηση σε όλες τις εφαρμογές σου, προσθήκη εργασίας ή γεγονότος, ή μια εντολή, χωρίς AI",
       "c.ph": "Ψάξε, πρόσθεσε ή τρέξε… π.χ. οδοντίατρος αύριο 10", "c.hint": "Και από οπουδήποτε: Ctrl+Alt+Shift+K",
       "w.cash": "Ταμείο · επόμενες 30 μέρες", "d.cash": "Το υπόλοιπό σου σήμερα και σε 30 μέρες, από τις επαναλαμβανόμενες κινήσεις και τα δάνεια στα Έσοδα & Έξοδα και τα τιμολόγια",
@@ -633,6 +641,17 @@
       localStorage.setItem("oros-today-kpi", "1");
       if (localStorage.getItem(LAYOUT_KEY) && L.ids(layout).indexOf("kpi") < 0) {
         layout = L.withKpi(layout);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας P1: quick entry joins a saved layout once, under the number row.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-quick")) return;
+      localStorage.setItem("oros-today-quick", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["quick"], ["kpi", "attn", "cmd", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1268,6 +1287,7 @@
     if (id === "clock") return clockTile(it);
     if (id === "ask") return askWidget(it, res);
     if (id === "cmd") return cmdWidget(it);
+    if (id === "quick") return quickWidget(it);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -2672,6 +2692,106 @@
     if (!R || typeof R.read !== "function" || typeof R.isOn !== "function" || !R.isOn()) { toast(t("k.readOff")); return; }
     if (R.active()) { R.stop(); return; }
     R.read({ text: speakLines(res).join("\n"), lang: LANG, app: "today" });
+  }
+  // Πίνακας P1 (BR-TODAY-56): quick entry. A few fields per kind,
+  // handed to the shell (__orosQuickEntry), which opens the app's own
+  // form or prefill through the command bar's bridge: the Dashboard
+  // never writes, the user saves in the app. The last kind used is
+  // remembered on this device.
+  var QE = ["expense", "income", "todo", "event", "note", "card"];
+  var QE_APP = { expense: "budget", income: "budget", todo: "todo", event: "calendar", note: "notes", card: "kanban" };
+  var QK_KEY = "oros-today-qk";
+  var qeKind = (function () { try { var k = localStorage.getItem(QK_KEY); return QE.indexOf(k) >= 0 ? k : "expense"; } catch (e) { return "expense"; } })();
+  function qeShell() {
+    var p = parentWin();
+    try {
+      var so = p && p.orosSolo, solo = !!(so && so.has && so.has(so.id));
+      return p && !solo && typeof p.__orosQuickEntry === "function" ? p : null;
+    } catch (e) { return null; }
+  }
+  function qeAppName(id) {
+    var p = parentWin(), n = "";
+    try { n = p && typeof p.t === "function" ? p.t("app." + id) : ""; } catch (e) { n = ""; }
+    return typeof n === "string" && n && n !== "app." + id ? n : id;
+  }
+  function qeField(form, type, label, name, opts) {
+    var uid = "qe" + Math.random().toString(36).slice(2, 8);
+    var wrap = el("div", "qe-f qe-" + name);
+    var lab = el("label", "", label);
+    lab.htmlFor = uid;
+    var inp = el(type === "textarea" ? "textarea" : "input");
+    inp.id = uid;
+    inp.name = name;
+    if (type !== "textarea") inp.type = type;
+    Object.keys(opts || {}).forEach(function (k) { inp.setAttribute(k, opts[k]); });
+    wrap.appendChild(lab);
+    wrap.appendChild(inp);
+    form.appendChild(wrap);
+    return inp;
+  }
+  function quickWidget(it) {
+    if (!qeShell() && !editing) return null;
+    var box = chartShell(it, "quick-w", t("w.quick"), "");
+    var kinds = el("div", "qe-kinds");
+    kinds.setAttribute("role", "group");
+    kinds.setAttribute("aria-label", t("qe.kinds"));
+    var form = el("form", "qe-form");
+    form.noValidate = true;
+    var msg = el("div", "more qe-msg");
+    msg.setAttribute("aria-live", "polite");
+    function draw() {
+      while (form.firstChild) form.removeChild(form.firstChild);
+      Array.prototype.forEach.call(kinds.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-k") === qeKind ? "true" : "false"); });
+      var k = qeKind, first = null;
+      if (k === "expense" || k === "income") {
+        first = qeField(form, "text", t("qe.amount"), "amount", { inputmode: "decimal", autocomplete: "off", maxlength: "14" });
+        qeField(form, "text", t("qe.what"), "note", { maxlength: "140", autocomplete: "off" });
+        qeField(form, "date", t("qe.date"), "date", {}).value = (last && last.today) || "";
+      } else if (k === "todo") {
+        first = qeField(form, "text", t("qe.task"), "text", { maxlength: "300", autocomplete: "off" });
+      } else if (k === "event") {
+        first = qeField(form, "text", t("qe.title"), "title", { maxlength: "200", autocomplete: "off" });
+        qeField(form, "date", t("qe.date"), "date", {}).value = (last && last.today) || "";
+        qeField(form, "time", t("qe.time"), "start", {});
+      } else if (k === "note") {
+        first = qeField(form, "textarea", t("qe.text"), "text", { maxlength: "20000", rows: "3" });
+      } else {
+        first = qeField(form, "text", t("qe.title"), "title", { maxlength: "300", autocomplete: "off" });
+      }
+      var a = qeAppName(QE_APP[k]);
+      var go = el("button", "det-act qe-go", t("qe.go", { a: a }));
+      go.type = "submit";
+      go.title = t("qe.hint", { a: a });
+      form.appendChild(go);
+      msg.textContent = "";
+      return first;
+    }
+    QE.forEach(function (k) {
+      var b = el("button", "chip qe-k", t("qe." + k));
+      b.type = "button";
+      b.setAttribute("data-k", k);
+      b.addEventListener("click", function () {
+        if (editing) return;
+        qeKind = k;
+        try { localStorage.setItem(QK_KEY, k); } catch (e) {}
+        var f = draw();
+        if (f) f.focus();
+      });
+      kinds.appendChild(b);
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (editing) return;
+      var p = qeShell(), f = {};
+      Array.prototype.forEach.call(form.elements, function (x) { if (x.name) f[x.name] = x.value; });
+      if (!p || !p.__orosQuickEntry(qeKind, f)) { msg.textContent = t("qe.need"); return; }
+      draw();
+    });
+    box.appendChild(kinds);
+    box.appendChild(form);
+    box.appendChild(msg);
+    draw();
+    return box;
   }
   // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a
   // field on the Dashboard with what was typed: the same commands,
