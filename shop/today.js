@@ -96,6 +96,9 @@
         var o = { a: a, cur: typeof e.cur === "string" ? e.cur : "", at: Number(e.m) };
         if (mo) o.month = { o: Number(mo.o) || 0, g: Number(mo.g) || 0, pe: Number(mo.pe) || 0 };
         if (isObj(s.year)) o.year = { o: Number(s.year.o) || 0 };      // Πίνακας proposal 7: a yearly orders goal
+        // Πίνακας: the shop's sales per day (Store Pulse 1.10.0), or why not
+        if (isObj(s.daily) && Array.isArray(s.daily.o) && Array.isArray(s.daily.g)) o.daily = { s: String(s.daily.s || ""), o: s.daily.o.slice(0, 92), g: s.daily.g.slice(0, 92) };
+        else if (isObj(x.err) && x.err["sales.daily"]) o.dailyErr = String(x.err["sales.daily"]);
         if (isObj(x.titles) && Array.isArray(x.titles.rows)) {
           o.titles = x.titles.rows.slice(0, 8).map(function (r) { return { n: String(r.n || ""), q: Number(r.q) || 0, s: Number(r.s) || 0 }; });
         }

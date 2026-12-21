@@ -49,7 +49,7 @@
     if (root && root.OrosSignal) return root.OrosSignal;
     try { return typeof require === "function" ? require("../today/signal.js") : null; } catch (e) { return null; }
   })();
-  function isErrArea(k) { return AREAS.indexOf(k) >= 0 || PIN_AREAS.indexOf(k) >= 0; }
+  function isErrArea(k) { return AREAS.indexOf(k) >= 0 || PIN_AREAS.indexOf(k) >= 0 || k === "sales.daily"; }
   // the site's address → its producer id (host name) for the Dashboard
   function siteOf(v) { return SIG && typeof v === "string" ? SIG.siteProducer(v) : ""; }
   function pinAtt(list, site) {
@@ -126,6 +126,36 @@
     if (isObj(x.money) && x.money.share !== undefined) out.own = cents(x.money.share);
     if (isObj(x.period)) { out.from = ymd(x.period.start); out.to = ymd(x.period.end); }
     return out;
+  }
+  // Πίνακας (Store Pulse 1.10.0, orOS Connect 1.9.0): sales.daily, one
+  // row per local day, oldest first, every day present → { s: first day,
+  // o: [orders], g: [gross cents] } (≤ MAX_DAILY days, the newest kept).
+  // A gap or a row out of order ends the series there (nothing invented).
+  var MAX_DAILY = 92;
+  function pDaily(v) {
+    var rows = isObj(v) && Array.isArray(v.daily) ? v.daily.filter(isObj) : [];
+    if (!rows.length || !ymd(rows[0].d)) return null;
+    var out = { s: rows[0].d, o: [], g: [] }, want = rows[0].d;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].d !== want) break;
+      out.o.push(Math.max(0, int(rows[i].o)));
+      out.g.push(cents(rows[i].g));
+      var dd = new Date(want + "T12:00:00");
+      dd.setDate(dd.getDate() + 1);
+      want = dayOf(dd);
+    }
+    var cut = out.o.length - MAX_DAILY;
+    if (cut > 0) {
+      var d0 = new Date(out.s + "T12:00:00");
+      d0.setDate(d0.getDate() + cut);
+      out = { s: dayOf(d0), o: out.o.slice(cut), g: out.g.slice(cut) };
+    }
+    return out;
+  }
+  function nDaily(v) {           // a stored series, checked again
+    if (!isObj(v) || !ymd(v.s) || !Array.isArray(v.o) || !Array.isArray(v.g) || v.o.length !== v.g.length) return null;
+    var n = Math.min(v.o.length, MAX_DAILY);
+    return { s: v.s, o: v.o.slice(0, n).map(function (x) { return Math.max(0, int(x)); }), g: v.g.slice(0, n).map(int) };
   }
   // store-pulse/sales → { rows: [{ id, name, qty, sales, net, orders, stock }], totals }
   function pTitles(x) {
@@ -239,6 +269,8 @@
       if (k === "sales") {
         r = {};
         ["today", "month", "year"].forEach(function (s) { var p = pSales(v[s]); if (p) r[s] = p; });
+        var dy = pDaily(v.daily);
+        if (dy) r.daily = dy;
         if (!Object.keys(r).length) r = null;
       } else if (k === "titles") r = pTitles(v.year);
       else if (k === "stock") r = pStock(v.now);
@@ -316,6 +348,8 @@
             nx.sales[k] = o;
           }
         });
+        var dy = nDaily(x.sales.daily);
+        if (dy) nx.sales.daily = dy;
       }
       if (isObj(x.titles) && Array.isArray(x.titles.rows)) {
         nx.titles = { rows: x.titles.rows.filter(isObj).map(function (r) { return { id: int(r.id), n: name(r.n), q: int(r.q), s: int(r.s), nt: int(r.nt), o: int(r.o), rq: int(r.rq), st: r.st === "out" || r.st === "back" ? r.st : "" }; }).filter(function (r) { return r.n; }).slice(0, MAX_TITLES),

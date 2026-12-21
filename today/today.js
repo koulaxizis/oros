@@ -217,6 +217,9 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.daily": "Shop sales per day", "d.daily": "Your shop's orders and sales for each of the last weeks, from Store Pulse",
+      "dy.last7": "Last 7 days: {a} · {o} orders", "dy.prev7": "the 7 before: {a}", "dy.day": "{d}: {a}, {o} orders", "dy.aria": "Sales per day, last {n} days",
+      "dy.need": "{s}: daily sales need Store Pulse 1.10 and orOS Connect 1.9 on the site", "dy.best": "Best day: {d}, {a}",
       "w.runout": "Runs out soon", "d.runout": "Products in Stock that run out within 90 days at the pace of the last 30, with a print or reorder card for Kanban",
       "ro.left": "{q} left", "ro.days": "about {n} days", "ro.d0": "out of stock", "ro.d1": "about 1 day", "ro.card": "Kanban card", "ro.cardFor": "Make a Kanban card to reprint or reorder {n}",
       "ro.title": "Reprint / reorder: {n}", "ro.notes": "{q} left in Stock, about {d} days at the pace of the last 30 days (from the Dashboard).",
@@ -497,6 +500,9 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.daily": "Πωλήσεις καταστήματος ανά μέρα", "d.daily": "Οι παραγγελίες και οι πωλήσεις του καταστήματός σου για κάθε μέρα των τελευταίων εβδομάδων, από το Store Pulse",
+      "dy.last7": "Τελευταίες 7 μέρες: {a} · {o} παραγγελίες", "dy.prev7": "οι 7 πριν: {a}", "dy.day": "{d}: {a}, {o} παραγγελίες", "dy.aria": "Πωλήσεις ανά μέρα, τελευταίες {n} μέρες",
+      "dy.need": "{s}: οι ημερήσιες πωλήσεις θέλουν Store Pulse 1.10 και orOS Connect 1.9 στο site", "dy.best": "Καλύτερη μέρα: {d}, {a}",
       "w.runout": "Τελειώνει σύντομα", "d.runout": "Προϊόντα στο Απόθεμα που τελειώνουν μέσα σε 90 μέρες με τον ρυθμό των τελευταίων 30, με κάρτα ανατύπωσης ή παραγγελίας στο Kanban",
       "ro.left": "μένουν {q}", "ro.days": "περίπου {n} μέρες", "ro.d0": "εξαντλήθηκε", "ro.d1": "περίπου 1 μέρα", "ro.card": "Κάρτα Kanban", "ro.cardFor": "Φτιάξε κάρτα Kanban για ανατύπωση ή παραγγελία: {n}",
       "ro.title": "Ανατύπωση / παραγγελία: {n}", "ro.notes": "Μένουν {q} στο Απόθεμα, περίπου {d} μέρες με τον ρυθμό των τελευταίων 30 ημερών (από τον Πίνακα).",
@@ -827,6 +833,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας BR-TODAY-75: Shop sales per day joins a saved layout once,
+  // after Revenue by week.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-daily")) return;
+      localStorage.setItem("oros-today-daily", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["daily"], ["week", "titles", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1624,6 +1642,7 @@
     if (id === "plan") return planWidget(it, res);
     if (id === "clients") return clientsWidget(it, res);
     if (id === "week") return weekWidget(it, res);
+    if (id === "daily") return dailyWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4468,6 +4487,54 @@
     return box;
   }
 
+  // ---------- Πίνακας BR-TODAY-75: the shop's sales per day ----------
+  // Store Pulse 1.10.0 / orOS Connect 1.9.0 sales.daily (Shop's last
+  // read, shop provider stats daily): gross per day for the last 28 (M)
+  // or 56 days (L, F), this week against the one before, the best day.
+  // A shop on an older Store Pulse gets one line. Read only.
+  function dailyAt(s, i) {
+    var d = new Date(s + "T12:00:00");
+    d.setDate(d.getDate() + i);
+    return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+  }
+  function dailyWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "daily-w", t("w.daily"), "shop");
+    var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return x.daily || x.dailyErr; }); });
+    if (st !== false) return st;
+    var want = it.size === "M" ? 28 : 56;
+    r.shop.shops.forEach(function (x) {
+      if (r.shop.shops.length > 1 && (x.daily || x.dailyErr)) box.appendChild(el("div", "day-head", x.a));
+      if (!x.daily) { if (x.dailyErr) box.appendChild(el("div", "more", t("dy.need", { s: x.a }))); return; }
+      var cur = x.cur || "EUR", n = Math.min(want, x.daily.g.length), off = x.daily.g.length - n;
+      var g = x.daily.g.slice(off), o = x.daily.o.slice(off), sum = function (a, i, j) { var v = 0; for (var k = Math.max(0, i); k < j; k++) v += a[k] || 0; return v; };
+      var l7 = sum(g, n - 7, n), p7 = sum(g, n - 14, n - 7), lo = sum(o, n - 7, n);
+      box.appendChild(el("div", "more", t("dy.last7", { a: cashMoney(l7, cur), o: lo }) + (n >= 14 ? " · " + t("dy.prev7", { a: cashMoney(p7, cur) }) : "")));
+      var hi = 1, best = -1;
+      g.forEach(function (v, i) { if (v > hi) { hi = v; best = i; } });
+      var W = 600, Hh = 120, top = 6, base = 100, slot = W / n, bw = Math.max(2, slot * 0.7);
+      var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart daily-chart", role: "img", "aria-label": t("dy.aria", { n: n }) });
+      g.forEach(function (v, i) {
+        var day = dailyAt(x.daily.s, off + i), xx = i * slot + slot / 2, hh = (base - top) * Math.max(0, v) / hi;
+        var rc = svgEl("rect", { x: (xx - bw / 2).toFixed(1), y: (base - hh).toFixed(1), width: bw.toFixed(1), height: Math.max(0, hh).toFixed(1), rx: 1,
+                                class: "bar-in" + (i >= n - 7 ? " now" : "") });
+        var tt = svgEl("title");
+        tt.textContent = t("dy.day", { d: dayShort(day), a: cashMoney(v, cur), o: o[i] || 0 });
+        rc.appendChild(tt);
+        svg.appendChild(rc);
+        if (i % 7 === (n - 1) % 7) {
+          var lab = svgEl("text", { x: xx.toFixed(1), y: Hh - 4, "text-anchor": i === n - 1 ? "end" : "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") });
+          lab.textContent = dayShort(day);
+          svg.appendChild(lab);
+        }
+      });
+      box.appendChild(svg);
+      if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
+    });
+    staleNote(box, r.shop.shops);
+    return box;
+  }
+
   // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a
   // field on the Dashboard with what was typed: the same commands,
   // quick add, app list and search of your data, no second engine.
@@ -4525,7 +4592,7 @@
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
     var on = L.ids(layout);
-    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals"].some(function (id) { return on.indexOf(id) >= 0; }) && !on.some(L.isCust)) return;
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily"].some(function (id) { return on.indexOf(id) >= 0; }) && !on.some(L.isCust)) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);

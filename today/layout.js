@@ -79,7 +79,8 @@
     rs:      { kind: "tile", sizes: ALL, def: "M" },              // Πίνακας proposal 21 (BR-TODAY-71): what you owe each creator (Revenue Splitter)
     bill:    { kind: "tile", sizes: ALL, def: "M" },              // Πίνακας proposal 26 (BR-TODAY-72): time still to invoice, per client
     pre:     { kind: "tile", sizes: ALL, def: "M" },              // Πίνακας proposal 15 (BR-TODAY-73): pre-orders per title beside the print run
-    runout:  { kind: "tile", sizes: ALL, def: "M" }               // Πίνακας proposal 16 (BR-TODAY-74): stock that runs out in X days, print order card
+    runout:  { kind: "tile", sizes: ALL, def: "M" },              // Πίνακας proposal 16 (BR-TODAY-74): stock that runs out in X days, print order card
+    daily:   { kind: "tile", sizes: ["M", "L", "F"], def: "L" }   // Πίνακας BR-TODAY-75: the shop's sales per day (Store Pulse 1.10.0)
   };
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
@@ -99,16 +100,16 @@
   var CUST_SPEC = { kind: "tile", sizes: ALL, def: "M", cust: true };
   function isCust(id) { return typeof id === "string" && CUST_RE.test(id); }
   function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : isCust(id) ? CUST_SPEC : null; }
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance", "usage", "ship", "sites", "rs", "bill", "pre", "runout"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance", "usage", "ship", "sites", "rs", "bill", "pre", "runout", "daily"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
   // Πίνακας item 20 (BR-TODAY-52): no clock in the default and the work
   // profiles (the top bar has the time); Customise adds it back.
   var PROFILES = {
-    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "goals", "ask", "tips", "agenda", "glance", "overdue", "today", "soon", "ship", "sites", "flow", "owed", "rs", "bill", "titles", "pre", "runout", "cats", "plan", "clients", "week", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai", "usage"],
+    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "goals", "ask", "tips", "agenda", "glance", "overdue", "today", "soon", "ship", "sites", "flow", "owed", "rs", "bill", "titles", "pre", "runout", "cats", "plan", "clients", "week", "daily", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai", "usage"],
     freelancer: ["top", "attn", "kpi", "quick", "btns", "focus", "goals", "agenda", "glance", "overdue", "today", "soon", "flow", "owed", "bill", "clients", "week", "cats", "plan", "cash", "events", "todos", "feeds"],
-    shop:       ["top", "attn", "kpi", "quick", "btns", "goals", "ship", "sites", "overdue", "today", "soon", "titles", "pre", "runout", "week", "flow", "owed", "rs", "cats", "cash", "feeds", "events", "todos"],
+    shop:       ["top", "attn", "kpi", "quick", "btns", "goals", "ship", "sites", "overdue", "today", "soon", "titles", "pre", "runout", "week", "daily", "flow", "owed", "rs", "cats", "cash", "feeds", "events", "todos"],
     creator:    ["top", "attn", "tips", "agenda", "glance", "today", "soon", "events", "todos", "habits"],
     student:    ["top", "attn", "agenda", "glance", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
     home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "habits", "events"]
@@ -851,7 +852,7 @@
     events: ["work"], todos: ["work"], cash: ["money"], ai: ["money", "work"], kpi: ["money", "shop"],
     flow: ["money"], owed: ["money"], titles: ["shop"], quick: "*", btns: "*", focus: ["work"],
     cats: ["money"], plan: ["money"], clients: ["money", "work"], week: ["money", "shop"], goals: "*",
-    glance: ["work", "life"], usage: ["work", "life"], ship: ["shop"], sites: ["shop", "work"], rs: ["money", "shop"], bill: ["money", "work"], pre: ["shop"], runout: ["shop"]
+    glance: ["work", "life"], usage: ["work", "life"], ship: ["shop"], sites: ["shop", "work"], rs: ["money", "shop"], bill: ["money", "work"], pre: ["shop"], runout: ["shop"], daily: ["shop", "money"]
   };
   // Πίνακας W26: the number row joins a saved layout once, under
   // Attention (today.js keeps the "once" on the device).
