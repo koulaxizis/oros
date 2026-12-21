@@ -293,6 +293,8 @@
           e.docs = LY.data().docs;
           if (LY.pro && LY.pro.metaFor) e.meta = LY.pro.metaFor(cur);
           if (window.LY_AUTO) e.fill = window.LY_AUTO.fillFields;
+          // GL-L5-GAPS 20: contents fills its entries from the layout
+          if (window.LY_AUTO && window.LY_AUTO.toc && window.orosDK && window.orosDK.render) { e.toc = window.LY_AUTO.toc; e.layout = window.orosDK.render.computeLayout; }
           return e;
         }
         // GL-3: the steps prepare() skipped (a file it could not read) stay out

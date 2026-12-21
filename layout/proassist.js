@@ -427,7 +427,8 @@
       }).then(function (r) { return r === "skip" ? r : null; }, function (e) { skip(i, st, e); return "skip"; }).then(function (r) {
         if (r === "skip" || envs[i].skip) return;
         // the scratch copy follows, so later steps see this one
-        C.apply(scratch, st, Object.assign(envOf(envs[i]), { now: now, grey: ctx.grey || {}, notes: notes, docs: LY.data().docs, meta: metaFor(doc), fill: window.LY_AUTO ? window.LY_AUTO.fillFields : null }));
+        C.apply(scratch, st, Object.assign(envOf(envs[i]), { now: now, grey: ctx.grey || {}, notes: notes, docs: LY.data().docs, meta: metaFor(doc), fill: window.LY_AUTO ? window.LY_AUTO.fillFields : null,
+          toc: window.LY_AUTO && window.orosDK && window.orosDK.render ? window.LY_AUTO.toc : null, layout: window.orosDK && window.orosDK.render ? window.orosDK.render.computeLayout : null }));
       });
     });
     return chain.then(function () { return { envs: envs, saved: saved, skipped: skipped, stopped: stopped }; });

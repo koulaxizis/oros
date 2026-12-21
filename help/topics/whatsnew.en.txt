@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.64.00
+- **Footnotes and a contents page through Claude.** In Layout, Claude can now put a footnote or endnote after a given word, set how notes are numbered and where they go, and make a contents page from your heading styles with page numbers. See [Layout](help:a/layout).
+- **The contents heading follows the book's language.** A Greek book gets «Περιεχόμενα» even when orOS itself is in English, and the other way round.
+
 ## Version 10.63.00
 - **Pick a colour from anywhere on the screen.** Quick settings has a new Pick a colour button (Chrome, Edge, orOS Portable and orOS USB). Click any point of the screen, even outside orOS, and its HEX code is copied. The arrow shows the colour as HEX, RGB and HSL with Copy, and your last 8 colours. See [Appearance](help:t/appearance).
 - **Arrow, box and blur on a screenshot.** Screen Capture now has Arrow, Box and Blur next to Crop, with Undo mark. Blur turns a name or a number into big squares, so it cannot be read back. The marks go into Save, Copy and Copy text. See [Screen Capture](help:a/capture).
