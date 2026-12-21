@@ -475,6 +475,68 @@
       try { return p.consign(ctx) || []; } catch (x) { return null; }
     });
   }
+  // Πίνακας proposal 32 (BR-TODAY-86): the week report. This week from
+  // Monday to today (on Sunday the whole week) against all of last week:
+  // money in and out (Budget range), invoiced (Billing stats wk), shop
+  // orders and sales (Store Pulse daily series), hours tracked
+  // (Timesheet range), habit check-ins this week (Habits stats). Each
+  // part only when its app is on; { strict: true } during Sensitive work.
+  var REPORT_APPS = ["budget", "invoices", "shop", "timesheet", "habits"];
+  function weekReport() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var apps = todayApps().filter(function (a) { return REPORT_APPS.indexOf(a.id) >= 0 && A.appOn(data, a.id); });
+    if (!apps.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    var wd = new Date(today + "T12:00:00").getDay(), mon = A.addDays(today, -((wd + 6) % 7));
+    var pmon = A.addDays(mon, -7), psun = A.addDays(mon, -1), on = {};
+    apps.forEach(function (a) { on[a.id] = true; });
+    return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: false };
+      var out = { today: today, from: mon, to: A.addDays(mon, 6), pfrom: pmon, pto: psun, sun: wd === 0 }, any = false;
+      function call(id, fn, args) {
+        var p = on[id] ? provider(id) : null;
+        if (!p || typeof p[fn] !== "function") return null;
+        try { return p[fn].apply(p, [ctx].concat(args || [])); } catch (x) { return null; }
+      }
+      var b = call("budget", "range", [mon, today]), pb = call("budget", "range", [pmon, psun]);
+      if (b && pb) { out.money = { cur: b.cur, i: b.i, o: b.o, pi: pb.i, po: pb.o }; any = true; }
+      var inv = call("invoices", "stats");
+      if (inv && Array.isArray(inv.wk) && inv.wk.length >= 2) {
+        var w0 = inv.wk[inv.wk.length - 1], w1 = inv.wk[inv.wk.length - 2];
+        if (w0 && w0.w === mon && w1 && w1.w === pmon) { out.inv = { cur: inv.cur, a: w0.a, p: w1.a }; any = true; }
+      }
+      var sh = call("shop", "stats");
+      if (sh && Array.isArray(sh.shops)) {
+        var o = { cur: "", o: 0, g: 0, po: 0, pg: 0, n: 0 };
+        sh.shops.forEach(function (x) {
+          var d = x && x.daily;
+          if (!d || typeof d.s !== "string" || !Array.isArray(d.g)) return;
+          if (o.cur && x.cur && x.cur !== o.cur) return;              // one currency
+          o.cur = x.cur || o.cur || "EUR";
+          o.n++;
+          for (var i = 0; i < d.g.length; i++) {
+            var day = A.addDays(d.s, i);
+            if (day >= mon && day <= today) { o.g += Number(d.g[i]) || 0; o.o += Number(d.o[i]) || 0; }
+            else if (day >= pmon && day <= psun) { o.pg += Number(d.g[i]) || 0; o.po += Number(d.o[i]) || 0; }
+          }
+        });
+        if (o.n) { out.shop = o; any = true; }
+      }
+      var ts = call("timesheet", "range", [mon, today]), pts = call("timesheet", "range", [pmon, psun]);
+      if (ts && pts && (ts.ms || pts.ms)) { out.hours = { ms: ts.ms, p: pts.ms }; any = true; }
+      var hb = call("habits", "stats");
+      if (hb && Array.isArray(hb.list) && hb.list.length) {
+        var n = 0;
+        hb.list.forEach(function (h) { if (!h.num) n += h.w || 0; });
+        out.habits = { n: n, of: hb.list.filter(function (h) { return !h.num; }).length };
+        any = true;
+      }
+      return any ? out : null;
+    });
+  }
   // Πίνακας proposal 30 (BR-TODAY-85): renewals and expiries in the next
   // `days` days (7–120, default 60) and late ones: Garage renewals (KTEO,
   // insurance, road tax: alert keys "r…"), Files documents, Passwords
@@ -985,6 +1047,7 @@
     pubStages: pubStages,
     recentWork: recentWork,
     renewals: renewals,
+    weekReport: weekReport,
     board: board,
     aiUse: aiUse,
     ship: ship,

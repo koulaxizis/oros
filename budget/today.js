@@ -234,6 +234,22 @@
         if (yp) out.plan = { y: y, months: yp.months.map(function (mo) { return { mk: mo.mk, pi: mo.i.p, po: mo.o.p, ai: mo.i.a, ao: mo.o.a }; }) };
       }
       return out;
+    },
+    // Πίνακας proposal 32 (BR-TODAY-86): money in and out between two
+    // days (inclusive), counted as stats does (a Ledger record outside
+    // an account counts nowhere, nothing after today). Read-only.
+    range: function (ctx, from, to) {
+      var raw = ctx.readJSON(KEY);
+      if (!raw || typeof raw !== "object") return null;
+      var cur = raw.set && typeof raw.set.cur === "string" && /^[A-Z]{3}$/.test(raw.set.cur) ? raw.set.cur : "EUR";
+      var acc = {}, o = { cur: cur, i: 0, o: 0 };
+      (Array.isArray(raw.acc) ? raw.acc : []).forEach(function (a) { if (a && typeof a.id === "string") acc[a.id] = 1; });
+      (Array.isArray(raw.tx) ? raw.tx : []).forEach(function (x) {
+        if (!x || typeof x.d !== "string" || typeof x.a !== "number" || x.d < from || x.d > to || x.d > ctx.today) return;
+        if (x.src === "pl" && !(x.ac && acc[x.ac])) return;
+        if (x.k === "i") o.i += x.a; else if (x.k === "o") o.o += x.a;
+      });
+      return o;
     }
   };
 

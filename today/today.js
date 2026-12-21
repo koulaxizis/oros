@@ -217,6 +217,10 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.report": "Your week", "d.report": "This week from Monday against all of last week: money in and out, invoiced, shop sales, hours and habits. On Sunday it is the week's report",
+      "rp.sun": "Sunday report", "rp.range": "{a} – {b}", "rp.in": "Money in", "rp.out": "Money out", "rp.inv": "Invoiced", "rp.shop": "Shop sales",
+      "rp.orders": "{n} orders", "rp.orders1": "1 order", "rp.hours": "Hours tracked", "rp.habits": "Habit check-ins", "rp.last": "last week {v}",
+      "rp.copy": "Copy as text", "rp.copied": "Week report copied", "rp.none": "Nothing counted this week yet", "rp.title": "Week {a} – {b}",
       "w.renew": "Renewals and expiries", "d.renew": "What expires or renews in the next 60 days: car papers from Garage, documents from Files and Passwords, yearly expenses from Budget",
       "rn.late": "since {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Nothing expires or renews in the next {n} days",
       "w.recent": "Recent work", "d.recent": "The Studio projects and Layout documents you changed last, to pick up where you left off",
@@ -535,6 +539,10 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.report": "Η εβδομάδα σου", "d.report": "Αυτή η εβδομάδα από τη Δευτέρα απέναντι σε όλη την προηγούμενη: έσοδα και έξοδα, τιμολογήσεις, πωλήσεις καταστήματος, ώρες και συνήθειες. Την Κυριακή είναι η αναφορά της εβδομάδας",
+      "rp.sun": "Αναφορά Κυριακής", "rp.range": "{a} – {b}", "rp.in": "Έσοδα", "rp.out": "Έξοδα", "rp.inv": "Τιμολογήσεις", "rp.shop": "Πωλήσεις καταστήματος",
+      "rp.orders": "{n} παραγγελίες", "rp.orders1": "1 παραγγελία", "rp.hours": "Ώρες εργασίας", "rp.habits": "Συνήθειες που έγιναν", "rp.last": "προηγ. εβδομάδα {v}",
+      "rp.copy": "Αντιγραφή ως κείμενο", "rp.copied": "Η αναφορά της εβδομάδας αντιγράφηκε", "rp.none": "Τίποτα δεν μετρήθηκε ακόμη αυτή την εβδομάδα", "rp.title": "Εβδομάδα {a} – {b}",
       "w.renew": "Ανανεώσεις και λήξεις", "d.renew": "Ό,τι λήγει ή ανανεώνεται τις επόμενες 60 μέρες: χαρτιά του αυτοκινήτου από το Γκαράζ, έγγραφα από τα Αρχεία και τους Κωδικούς, ετήσια έξοδα από τα Έσοδα & Έξοδα",
       "rn.late": "από {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Τίποτα δεν λήγει ούτε ανανεώνεται τις επόμενες {n} μέρες",
       "w.recent": "Πρόσφατη δουλειά", "d.recent": "Τα έργα του Studio και τα έγγραφα του Layout που άλλαξες τελευταία, για να συνεχίσεις από εκεί που σταμάτησες",
@@ -903,6 +911,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 32: Your week joins a saved layout once, after
+  // Ask (else Goals or the number row).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-report")) return;
+      localStorage.setItem("oros-today-report", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["report"], ["ask", "goals", "kpi"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1365,6 +1385,7 @@
       pubplanLoad(res);
       recentLoad(res);
       renewLoad(res);
+      reportLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1849,6 +1870,7 @@
     if (id === "pubplan") return pubplanWidget(it);
     if (id === "recent") return recentWidget(it);
     if (id === "renew") return renewWidget(it);
+    if (id === "report") return reportWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4741,6 +4763,84 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 32 (BR-TODAY-86): the week report ----------
+  // host.weekReport: this week from Monday to today against all of last
+  // week (money in/out, invoiced, shop sales and orders, hours, habit
+  // check-ins); on Sunday it is marked as the week's report. «Copy as
+  // text» puts the same lines on the clipboard (amounts as shown, so
+  // Hide amounts keeps them hidden). Read only.
+  var rpRes, rpSeq = 0;
+  function reportLoad(res) {
+    var H = host(), my = ++rpSeq;
+    if (!H || typeof H.weekReport !== "function" || L.ids(layout).indexOf("report") < 0) return;
+    H.weekReport().then(function (o) {
+      if (my !== rpSeq) return;
+      var was = JSON.stringify(rpRes);
+      rpRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(rpRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function rpHours(ms) {
+    var m = Math.round((ms || 0) / 60000);
+    return Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60);
+  }
+  function reportLines(r) {
+    var out = [];
+    // a line with nothing this week and nothing last week is left out
+    if (r.money && (r.money.i || r.money.pi)) out.push({ k: t("rp.in"), v: cashMoney(r.money.i, r.money.cur), p: cashMoney(r.money.pi, r.money.cur), up: r.money.i >= r.money.pi, app: "budget" });
+    if (r.money && (r.money.o || r.money.po)) out.push({ k: t("rp.out"), v: cashMoney(r.money.o, r.money.cur), p: cashMoney(r.money.po, r.money.cur), up: r.money.o <= r.money.po, app: "budget" });
+    if (r.inv && (r.inv.a || r.inv.p)) out.push({ k: t("rp.inv"), v: cashMoney(r.inv.a, r.inv.cur || "EUR"), p: cashMoney(r.inv.p, r.inv.cur || "EUR"), up: r.inv.a >= r.inv.p, app: "invoices" });
+    if (r.shop && (r.shop.g || r.shop.pg || r.shop.o)) {
+      out.push({ k: t("rp.shop"), v: cashMoney(r.shop.g, r.shop.cur) + " · " + (r.shop.o === 1 ? t("rp.orders1") : t("rp.orders", { n: r.shop.o })),
+                 p: cashMoney(r.shop.pg, r.shop.cur), up: r.shop.g >= r.shop.pg, app: "shop" });
+    }
+    if (r.hours) out.push({ k: t("rp.hours"), v: rpHours(r.hours.ms), p: rpHours(r.hours.p), up: r.hours.ms >= r.hours.p, app: "timesheet" });
+    if (r.habits && r.habits.of) out.push({ k: t("rp.habits"), v: String(r.habits.n), p: "", up: true, app: "habits" });
+    return out;
+  }
+  function reportWidget(it) {
+    var H = host();
+    if (!H || typeof H.weekReport !== "function") return null;
+    var r = rpRes ? rpRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "rp-w", t("w.report"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r) { box.appendChild(el("div", "more", t("rp.none"))); return box; }
+    var range = t("rp.range", { a: cnDate(r.from), b: cnDate(r.to) });
+    var sub = el("div", "rp-sub", range);
+    if (r.sun) { box.classList.add("rp-sunday"); sub.appendChild(el("span", "rp-badge", t("rp.sun"))); }
+    box.appendChild(sub);
+    var lines = reportLines(r), ul = el("ul", "rp-list");
+    if (!lines.length) { box.appendChild(el("div", "more", t("rp.none"))); return box; }
+    lines.forEach(function (x) {
+      var li = el("li", "rp-row"), b = el("button", "rp-n");
+      b.type = "button";
+      b.appendChild(el("span", "rp-k", x.k));
+      b.appendChild(el("span", "rp-v", x.v));
+      if (x.p) b.appendChild(el("span", "rp-p" + (x.up ? " up" : " down"), t("rp.last", { v: x.p })));
+      b.addEventListener("click", function () { if (!editing) H.open(x.app); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    var cp = el("button", "det-act rp-copy", t("rp.copy"));
+    cp.type = "button";
+    cp.addEventListener("click", function () {
+      if (editing) return;
+      var txt = [t("rp.title", { a: cnDate(r.from), b: cnDate(r.to) })].concat(lines.map(function (x) {
+        return x.k + ": " + x.v + (x.p ? " (" + t("rp.last", { v: x.p }) + ")" : "");
+      })).join("\n");
+      try {
+        navigator.clipboard.writeText(txt).then(function () { toast(t("rp.copied")); }, function () {});
+      } catch (e) {}
+    });
+    var row = el("div", "det-acts rp-acts");
+    row.appendChild(cp);
+    box.appendChild(row);
     return box;
   }
 

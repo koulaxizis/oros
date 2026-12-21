@@ -99,6 +99,17 @@
     // { cur, rows: [{ cid, name, ms, amount, since, n }] } (≤ 20, largest
     // first; only rows with an amount). Read-only; the host keeps it from
     // the Dashboard under Sensitive work.
+    // Πίνακας proposal 32 (BR-TODAY-86): the time tracked between two
+    // days (inclusive; a running timer up to now), ms. Read-only.
+    range: function (ctx, from, to) {
+      var C = root.orosTimesheetCore;
+      if (!C) return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return null;
+      var t = C.dayTotals(data, from, to, ctx.now), ms = 0;
+      Object.keys(t).forEach(function (k) { ms += t[k]; });
+      return { ms: ms };
+    },
     unbilled: function (ctx) {
       var C = root.orosTimesheetCore;
       if (!C || typeof C.unbilled !== "function") return null;
