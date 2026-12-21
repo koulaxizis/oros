@@ -72,7 +72,7 @@
       "new.title": "New title", "new.name": "Title", "new.author": "Author (optional)", "new.go": "Create", "new.plan": "Make the release plan from the release date",
       "sec.main": "The book", "sec.ppl": "People", "sec.fmts": "Formats", "sec.texts": "Texts", "sec.cover": "Cover",
       "f.t": "Title", "f.sub": "Subtitle", "f.ser": "Series", "f.sn": "No. in series", "f.st": "Status",
-      "f.rel": "Release date", "f.lang": "Language",
+      "f.rel": "Release date", "f.run": "Print run (copies)", "f.lang": "Language",
       "f.blurb": "Back-cover text", "f.bio": "About the author", "f.kw": "Keywords (comma separated)", "f.notes": "Notes (only for you)",
       "role.a": "Author", "role.t": "Translator", "role.i": "Illustrator", "role.e": "Editor", "role.c": "Cover design",
       "role.n": "Narrator", "role.o": "Other",
@@ -554,7 +554,7 @@
       "new.title": "Νέος τίτλος", "new.name": "Τίτλος", "new.author": "Συγγραφέας (προαιρετικό)", "new.go": "Δημιουργία", "new.plan": "Φτιάξε την πορεία έκδοσης από την ημερομηνία κυκλοφορίας",
       "sec.main": "Το βιβλίο", "sec.ppl": "Πρόσωπα", "sec.fmts": "Μορφές", "sec.texts": "Κείμενα", "sec.cover": "Εξώφυλλο",
       "f.t": "Τίτλος", "f.sub": "Υπότιτλος", "f.ser": "Σειρά", "f.sn": "Αρ. στη σειρά", "f.st": "Κατάσταση",
-      "f.rel": "Ημερομηνία κυκλοφορίας", "f.lang": "Γλώσσα",
+      "f.rel": "Ημερομηνία κυκλοφορίας", "f.run": "Τιράζ (αντίτυπα)", "f.lang": "Γλώσσα",
       "f.blurb": "Κείμενο οπισθόφυλλου", "f.bio": "Για τον συγγραφέα", "f.kw": "Λέξεις-κλειδιά (με κόμμα)", "f.notes": "Σημειώσεις (μόνο για σένα)",
       "role.a": "Συγγραφέας", "role.t": "Μεταφραστής", "role.i": "Εικονογράφος", "role.e": "Επιμελητής", "role.c": "Σχεδιασμός εξωφύλλου",
       "role.n": "Αφηγητής", "role.o": "Άλλο",
@@ -1480,6 +1480,16 @@
     var rel = input("date", tt.rel);
     rel.addEventListener("change", function () { if (!rel.value || C.okYmd(rel.value)) { writeTitle({ rel: rel.value }); renderPlan(); } });
     g1.appendChild(field(t("f.rel"), rel));
+    // Πίνακας proposal 15 (BR-TODAY-73): the print run (copies), shown on
+    // the Dashboard beside the pre-orders
+    if (!music) {
+      var runIn = input("number", tt.run ? String(tt.run) : "", { min: "0", max: "1000000", step: "1", inputmode: "numeric" });
+      runIn.addEventListener("change", function () {
+        var n = Math.round(Number(runIn.value));
+        writeTitle({ run: isFinite(n) && n > 0 && n <= 1000000 ? n : 0 });
+      });
+      g1.appendChild(field(t("f.run"), runIn));
+    }
     textField("lang", t("f.lang"), 40);
     s1.appendChild(g1);
     sec.appendChild(s1);

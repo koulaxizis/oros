@@ -6302,12 +6302,14 @@
     // "Open with" an .orosbudget file (fileopen.js): { openFile: { token } },
     // the File taken once with window.parent.__orosTakeFile(token)
     if (x.openFile) { if (recFile) recFile.openTarget(x.openFile); return; }
-    // Single app (solo.js): { newTx: { n? } } → a new expense (icon
+    // Single app (solo.js): { newTx: { n?, a? } } → a new expense (icon
     // shortcut, or a shared text as its note); saved only on Save.
     if (x.newTx && typeof x.newTx === "object") {
       Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
       var nn = typeof x.newTx.n === "string" ? x.newTx.n.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NOTE_LEN) : "";
-      txDialog(null, nn ? { k: "o", n: nn } : null);
+      // Πίνακας proposal 21 (BR-TODAY-71): { a } cents, the amount filled in
+      var na = typeof x.newTx.a === "number" && isFinite(x.newTx.a) && x.newTx.a >= 1 && x.newTx.a <= 1e11 ? Math.round(x.newTx.a) : 0;
+      txDialog(null, nn || na ? { k: "o", n: nn, a: na } : null);
       return;
     }
     var rec = typeof x.rec === "string" && /^[a-z0-9]{1,24}$/.test(x.rec) ? x.rec : "";

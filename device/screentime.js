@@ -824,6 +824,32 @@
     }) };
   }
 
+  // Πίνακας proposal 10 (BR-TODAY-67, Chris 2026-12-21 «Ναι, μόνο σε
+  // αυτή τη συσκευή»): the Dashboard's «Χρήση του orOS» card reads the
+  // last `n` days (1–28, with the time not written yet) on this device.
+  // Reads only (no flush), like todayUse; never anything else reads it.
+  // → { on, total, days: [{ day, total }] (oldest first), apps: [{ id, name, secs }] }
+  function rangeUse(n) {
+    var p = read(), t = today();
+    n = Math.max(1, Math.min(KEEP_DAYS, Math.floor(Number(n)) || 7));
+    if (!p.on) return { on: false, total: 0, days: [], apps: [] };
+    var days = {}, sum = {}, list = [];
+    Object.keys(p.days).forEach(function (d) { days[d] = Object.assign({}, p.days[d]); });
+    Object.keys(pend).forEach(function (d) {
+      days[d] = days[d] || {};
+      Object.keys(pend[d]).forEach(function (id) { days[d][id] = (days[d][id] || 0) + pend[d][id] / 1000; });
+    });
+    var total = 0;
+    lastDays({ days: days }, t, n).forEach(function (v) {
+      list.push({ day: v.day, total: Math.floor(v.total) });
+      total += v.total;
+      v.apps.forEach(function (a) { sum[a.id] = (sum[a.id] || 0) + a.secs; });
+    });
+    var apps = Object.keys(sum).map(function (id) { return { id: id, name: id === DESK || id === SENS ? "" : nameOf(id), secs: Math.floor(sum[id]) }; });
+    apps.sort(function (a, b) { return b.secs - a.secs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+    return { on: true, total: Math.floor(total), days: list, apps: apps };
+  }
+
   function setOn(v) {
     var p = read();
     v = !!v;
@@ -866,6 +892,7 @@
     note: note,
     snapshot: snapshot,
     todayUse: todayUse,
+    rangeUse: rangeUse,
     setOn: setOn,
     clear: clear,
     setLimit: setLimit,

@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.67.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.68.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -67,6 +67,7 @@
     syncRestoring:   null,   // A43: name of the backup being restored
     syncOldPassFor:  null,   // A43: backup that needs its old passphrase
     syncAutoErr:     null,   // SY-L2: why the last background sync failed (cleared by a success)
+    syncOkAt:        0,      // Πίνακας proposal 27: ms of the last background sync that went through
 
     // auto-backup mode: "off" | "daily" | "weekly" | "monthly"
     autoexport:      "off"
@@ -6993,6 +6994,60 @@
   window.__orosOpenCmdBar = function (text) {
     openCmdBar(typeof text === "function" ? text : cmdClean(text));
   };
+  // Πίνακας P1 (BR-TODAY-56): the Dashboard's quick entry forms. kind
+  // is one of QE_KINDS; fields are plain values, cleaned here into the
+  // command bar's own data shapes and run through OrosCommands.call,
+  // so each one opens the app's form or prefill, the same as a typed
+  // command: nothing is saved until the user saves there (BR-W8-6).
+  // → true when it was handed over.
+  var QE_KINDS = { expense: "budget", income: "budget", todo: "todo", event: "calendar", note: "notes", card: "kanban" };
+  function qeStr(v, n) {
+    return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "";
+  }
+  function qeDay(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; }
+  function qeData(kind, f) {
+    if (kind === "expense" || kind === "income") {
+      var c = Math.round(Number(String(f.amount == null ? "" : f.amount).replace(",", ".")) * 100);
+      if (!(c > 0 && c <= 100000000000)) return null;
+      return { cents: c, note: qeStr(f.note, 140), date: qeDay(f.date) || cmdToday() };
+    }
+    if (kind === "todo") { var tx = qeStr(f.text, 300); return tx ? { list: "", items: [{ text: tx }] } : null; }
+    if (kind === "event") {
+      var ti = qeStr(f.title, 200), dy = qeDay(f.date);
+      if (!ti || !dy) return null;
+      var ev = { date: dy, title: ti };
+      if (typeof f.start === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(f.start)) ev.start = f.start;
+      return ev;
+    }
+    if (kind === "note") {
+      var nt = typeof f.text === "string" ? f.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").slice(0, 20000).trim() : "";
+      return nt ? { title: qeStr(nt.split("\n")[0], 60), text: nt } : null;
+    }
+    var ct = qeStr(f.title, 300);
+    return ct ? { title: ct } : null;
+  }
+  window.__orosQuickEntry = function (kind, fields) {
+    if (typeof kind !== "string" || !Object.prototype.hasOwnProperty.call(QE_KINDS, kind) || !fields || typeof fields !== "object") return false;
+    var d = qeData(kind, fields);
+    if (!d) return false;
+    var cmd = { kind: kind, app: QE_KINDS[kind], data: d };
+    cmdModule().then(function () { cmdRun(cmd); }, function () {});
+    return true;
+  };  // Πίνακας P2 (BR-TODAY-57): one of the person's own buttons runs its
+  // words as if typed in the bar and Enter pressed (the same parse and
+  // bridge, never AI); words that are no command (or half of one, like
+  // "ξόδεψα ") open the bar with them, to be finished there.
+  window.__orosRunCommand = function (text) {
+    var q = cmdClean(text);
+    if (!q || !q.trim()) return false;
+    cmdModule().then(function () {
+      var cmd = cmdParse(q);
+      if (cmd && cmd.kind !== "convert") cmdRun(cmd);
+      else openCmdBar(q);
+    }, function () { openCmdBar(q); });
+    return true;
+  };
+
 
   // Quick window (QW, 4.x): "#quick[=text]" opens the bar at once (the
   // manifest shortcut, the phone's shortcut, tile and widget);
@@ -13471,6 +13526,7 @@
           renderMenu();
         } else {
           setSyncDot("synced", 4000);   // transient green, then auto
+          state.syncOkAt = Date.now();   // Πίνακας proposal 27: the last background sync that went through
           if (state.syncAutoErr) { state.syncAutoErr = null; renderMenu(); }
         }
       });
@@ -17947,7 +18003,17 @@
         if (i !== -1) monListeners.splice(i, 1);
       };
     },
-    syncState: ovSyncState
+    syncState: ovSyncState,
+    // Πίνακας proposal 27 (BR-TODAY-77): the sync state for the
+    // Dashboard, counts and times only (no account, no app names).
+    syncInfo: function () {
+      var s = monSync(), S = window.orosSync, held = 0, bk = 0;
+      try { held = S && S.heldSlices ? S.heldSlices().length : 0; } catch (e) {}
+      try { bk = parseInt(localStorage.getItem("oros-sync-last-backup") || "0", 10) || 0; } catch (e) {}
+      return { connected: s.connected, provider: s.provider === "webdav" || s.provider === "dropbox" ? s.provider : (s.provider ? "other" : ""),
+               dirty: s.dirty, deferred: s.deferred, held: held, files: s.files, err: !!state.syncAutoErr,
+               okAt: state.syncOkAt || 0, backupAt: bk, online: navigator.onLine !== false, level: ovSyncState(s).level };
+    }
   };
   if (window.orosSync && window.orosSync.onAutoSync) {
     window.orosSync.onAutoSync(function (kind) { if (kind !== "start") { monChanged(); if (ov) ovRenderSys(); } });
