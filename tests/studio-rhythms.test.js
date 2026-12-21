@@ -26,7 +26,10 @@ test("finds rhythms by name (also Greek, accents aside), style and meter", () =>
 test("strings in three languages; text only; https links only", () => {
   const ks = Object.keys(R.STR.en).sort();
   assert.deepEqual(Object.keys(R.STR.el).sort(), ks);
-  assert.deepEqual(Object.keys(R.STR.de).sort(), ks);
+  // German lives in the studio pack (i18n/de/studio.js), like the rest of the app.
+  let de = null;
+  new Function("orosPack", read("i18n/de/studio.js"))((c, a, tbl) => { de = tbl; });
+  ks.forEach((k) => assert.ok(typeof de[k] === "string" && de[k].trim(), "de: " + k));
   const src = read("studio/rhythms.js");
   assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(src));
   assert.match(src, /\^https:\\\/\\\/\[\^\\s"'<>\\\\\]\+\$/);

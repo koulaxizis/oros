@@ -19,7 +19,7 @@
   var STR = {
     en: {
       title: "Rhythms", find: "Find a rhythm (name, region)", style: "Style", meter: "Meter", all: "All",
-      none: "No rhythm matches.", count: "{n} rhythms", beta: "Beta: every pattern is a starting point to check by ear (NULL JSFX rhythm reference).",
+      nomatch: "No rhythm matches.", count: "{n} rhythms", beta: "Beta: every pattern is a starting point to check by ear (NULL JSFX rhythm reference).",
       region: "Region", grouping: "Grouping", tempo: "Tempo", bpm: "{a}–{b} quarter notes per minute", steps: "{n} steps, {p} per beat",
       confidence: "Sources agree", c_high: "well", c_medium: "partly", c_low: "little",
       grooves: "Percussion (NULL Percussion)", kit: "Drum kit (NULL Drum Machine)", parts: "Bass and strum",
@@ -29,28 +29,23 @@
     },
     el: {
       title: "Ρυθμοί", find: "Βρες ρυθμό (όνομα, περιοχή)", style: "Ύφος", meter: "Μέτρο", all: "Όλα",
-      none: "Κανένας ρυθμός δεν ταιριάζει.", count: "{n} ρυθμοί", beta: "Δοκιμαστικό: κάθε μοτίβο είναι αφετηρία που ελέγχεται με το αυτί (οδηγός ρυθμών του NULL JSFX).",
+      nomatch: "Κανένας ρυθμός δεν ταιριάζει.", count: "{n} ρυθμοί", beta: "Δοκιμαστικό: κάθε μοτίβο είναι αφετηρία που ελέγχεται με το αυτί (οδηγός ρυθμών του NULL JSFX).",
       region: "Περιοχή", grouping: "Ομαδοποίηση", tempo: "Τέμπο", bpm: "{a}–{b} τέταρτα το λεπτό", steps: "{n} βήματα, {p} ανά χτύπο",
       confidence: "Συμφωνία πηγών", c_high: "μεγάλη", c_medium: "μερική", c_low: "μικρή",
       grooves: "Κρουστά (NULL Percussion)", kit: "Ντραμς (NULL Drum Machine)", parts: "Μπάσο και πενιά",
       codes: "Βήματα: . παύση, x χτύπημα, X τονισμένο, g αχνό, m σβηστό, s slap, l μακρύ. Ντραμς: f flam, r roll.",
       band: "Η μπάντα", instruments: "Όργανα", roles: "Ποιος παίζει τι", melody: "Μελωδία", nulljsfx: "Με το NULL JSFX",
       sources: "Πηγές", close: "Κλείσιμο", fail: "Ο οδηγός ρυθμών δεν διαβάστηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.", back: "Όλοι οι ρυθμοί"
-    },
-    de: {
-      title: "Rhythmen", find: "Einen Rhythmus finden (Name, Region)", style: "Stil", meter: "Takt", all: "Alle",
-      none: "Kein Rhythmus passt.", count: "{n} Rhythmen", beta: "Beta: Jedes Muster ist ein Ausgangspunkt, nach Gehör zu prüfen (Rhythmus-Referenz von NULL JSFX).",
-      region: "Region", grouping: "Gruppierung", tempo: "Tempo", bpm: "{a}–{b} Viertel pro Minute", steps: "{n} Schritte, {p} pro Schlag",
-      confidence: "Quellen stimmen überein", c_high: "gut", c_medium: "teilweise", c_low: "wenig",
-      grooves: "Perkussion (NULL Percussion)", kit: "Schlagzeug (NULL Drum Machine)", parts: "Bass und Anschlag",
-      codes: "Schritte: . aus, x Schlag, X Akzent, g Ghost, m gedämpft, s Slap, l lang. Kit: f Flam, r Wirbel.",
-      band: "Die Band", instruments: "Instrumente", roles: "Wer spielt was", melody: "Melodie", nulljsfx: "Mit NULL JSFX",
-      sources: "Quellen", close: "Schließen", fail: "Die Rhythmus-Referenz konnte nicht gelesen werden. Prüfe die Verbindung und versuche es erneut.", back: "Alle Rhythmen"
     }
   };
 
+  // German and the other pack languages come from i18n/<code>/studio.js.
+  function langOf(l) {
+    if (l && !STR[l] && root.orosI18n) root.orosI18n.table(STR, "studio", l);
+    return STR[l] ? l : "en";
+  }
   function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
-  function fold(x) { return String(x == null ? "" : x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ"); }
+  function fold(x) { return String(x == null ? "" : x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u03c2/g, "\u03c3"); }
   function str(x, max) { return typeof x === "string" ? x.slice(0, max || 400) : typeof x === "number" ? String(x) : ""; }
 
   // The rhythms that match a query, a style and a meter (the same
@@ -89,7 +84,7 @@
 
   function open(o) {
     o = o || {};
-    var doc = root.document, lang = STR[o.lang] ? o.lang : "en";
+    var doc = root.document, lang = langOf(o.lang);
     var T = function (k, v) {
       var s = STR[lang][k] || STR.en[k] || k;
       if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(String(v[n])); });
@@ -209,7 +204,7 @@
       function fill() {
         list.textContent = "";
         var hits = filter(data, state);
-        info.textContent = hits.length ? T("count", { n: hits.length }) : T("none");
+        info.textContent = hits.length ? T("count", { n: hits.length }) : T("nomatch");
         hits.forEach(function (r) {
           var li = el("li");
           var b = el("button", "rh-item"); b.type = "button";

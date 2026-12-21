@@ -121,56 +121,6 @@
       "e.auth": "Το κατάστημα αρνήθηκε το κλειδί. Οι αλλαγές θέλουν κλειδί WooCommerce Read/Write (WooCommerce › Ρυθμίσεις › Για προχωρημένους › REST API), στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.",
       "e.offline": "Είσαι εκτός σύνδεσης.", "e.denied": "Το orOS δεν στέλνει αυτό το αίτημα σε κατάστημα.", "e.notfound": "Το κατάστημα δεν έχει αυτό.",
       "e.busy": "Το κατάστημα είναι απασχολημένο· δοκίμασε σε ένα λεπτό.", "e.other": "Το κατάστημα δεν απάντησε αυτή τη στιγμή.", "e.load": "Αυτό το κομμάτι δεν φόρτωσε. Έλεγξε τη σύνδεση και άνοιξε ξανά την καρτέλα."
-    },
-    de: {
-      "ch.tab": "Ändern",
-      "ch.intro": "Ändere deinen Shop von hier: Jede Änderung wird zuerst gezeigt und geht erst, wenn du auf Anwenden drückst. Änderungen brauchen einen Read/Write-Schlüssel (Einstellungen › Verbundene Dienste).",
-      "ch.pick": "Was tun",
-      "ch.k.product": "Preis, Bestand, Gewicht und Maße",
-      "ch.k.text": "Name, Texte, Status, Kategorien und Schlagwörter",
-      "ch.k.draft": "Neues Produkt (Entwurf)",
-      "ch.k.orders": "Bestellungen",
-      "ch.k.sales": "Verkäufe zwischen zwei Tagen",
-      "ch.k.coupons": "Gutscheine",
-      "ch.find": "Produktname, SKU oder ID",
-      "ch.findBtn": "Suchen",
-      "ch.reading": "Der Shop wird gelesen…",
-      "ch.noHit": "Kein Produkt passt. Versuche andere Wörter, die SKU oder die ID.",
-      "ch.more": "{n} weitere passen; nutze mehr Wörter.",
-      "ch.variation": "Variante",
-      "ch.now": "Jetzt",
-      "ch.review": "Änderung prüfen",
-      "ch.apply": "Anwenden",
-      "ch.cancel": "Abbrechen",
-      "ch.before": "Vorher",
-      "ch.after": "Nachher",
-      "ch.field": "Feld",
-      "ch.done": "Im Shop erledigt.",
-      "ch.moved": "Es hat sich im Shop geändert, während du es angesehen hast. Nichts wurde gesendet; prüfe es erneut.",
-      "ch.leave": "Lass leer, was bleibt, wie es ist.",
-      "f.regular_price": "Preis", "f.sale_price": "Angebotspreis", "f.sale_clear": "Kein Angebotspreis",
-      "f.stock_quantity": "Bestand", "f.stock_change": "Mehr oder weniger im Bestand (z. B. -2)", "f.manage_stock": "Bestand zählen",
-      "f.stock_status": "Verfügbarkeit", "f.weight": "Gewicht", "f.length": "Länge", "f.width": "Breite", "f.height": "Höhe",
-      "f.name": "Name", "f.short_description": "Kurzbeschreibung", "f.description": "Beschreibung", "f.status": "Status",
-      "f.categories": "Kategorien (Namen, mit Komma getrennt)", "f.tags": "Schlagwörter (Namen, mit Komma getrennt)", "f.sku": "SKU", "f.virtual": "Virtuell (kein Versand)",
-      "f.note": "Notiz", "f.note_to_customer": "Die Notiz auch an den Kunden senden",
-      "f.from": "Von", "f.to": "Bis", "f.after": "Ab dem Tag", "f.code": "Code", "f.discount_type": "Art", "f.amount": "Betrag",
-      "f.expires": "Letzter gültiger Tag", "f.minimum_amount": "Mindestbestellwert", "f.usage_limit": "Nutzungen insgesamt", "f.individual_use": "Nicht mit anderen Gutscheinen",
-      "v.same": "wie es ist", "v.yes": "Ja", "v.no": "Nein",
-      "st.instock": "Vorrätig", "st.outofstock": "Nicht vorrätig", "st.onbackorder": "Nachbestellt",
-      "ps.draft": "Entwurf", "ps.pending": "Ausstehende Prüfung", "ps.private": "Privat", "ps.publish": "Veröffentlicht",
-      "os.any": "Alle", "os.pending": "Zahlung ausstehend", "os.processing": "In Bearbeitung", "os.on-hold": "In Wartestellung", "os.completed": "Abgeschlossen",
-      "os.cancelled": "Storniert", "os.refunded": "Erstattet", "os.failed": "Fehlgeschlagen",
-      "ct.percent": "Prozent", "ct.fixed_cart": "Betrag vom Warenkorb",
-      "o.list": "Bestellungen zeigen", "o.items": "Artikel", "o.total": "Summe", "o.change": "Status ändern oder Notiz hinzufügen", "o.none": "Keine Bestellung passt.",
-      "s.show": "Verkäufe zeigen", "s.total_sales": "Umsatz", "s.net_sales": "Nettoumsatz", "s.total_orders": "Bestellungen", "s.total_items": "Artikel",
-      "s.total_refunds": "Erstattungen", "s.total_discount": "Rabatte", "s.total_shipping": "Versand", "s.total_tax": "Steuer", "s.top": "Bestseller", "s.qty": "Verkauft",
-      "c.find": "Gutschein finden", "c.make": "Gutschein erstellen", "c.none": "Kein Gutschein hat diesen Code.", "c.used": "{n}-mal genutzt", "c.made": "Der Gutschein ist im Shop.",
-      "d.made": "Der Entwurf ist im Shop. Vervollständige und veröffentliche ihn in WooCommerce.",
-      "e.keys": "Dieses Gerät hat keinen Schlüssel für den Shop (Einstellungen › Verbundene Dienste).",
-      "e.auth": "Der Shop hat den Schlüssel abgelehnt. Änderungen brauchen einen WooCommerce-Schlüssel mit Read/Write (WooCommerce › Einstellungen › Erweitert › REST API), hinzugefügt in Einstellungen › Verbundene Dienste.",
-      "e.offline": "Du bist offline.", "e.denied": "orOS sendet diese Anfrage nicht an einen Shop.", "e.notfound": "Der Shop hat das nicht.",
-      "e.busy": "Der Shop ist beschäftigt; versuche es in einer Minute erneut.", "e.other": "Der Shop konnte gerade nicht gefragt werden.", "e.load": "Dieser Teil konnte nicht geladen werden. Prüfe die Verbindung und öffne den Reiter erneut."
     }
   };
   var KINDS = ["product", "text", "draft", "orders", "sales", "coupons"];
@@ -181,6 +131,11 @@
   var box = null, boxAcct = "";
   var st = null;               // the state of the open form (memory only)
 
+  // German and the other pack languages come from i18n/<code>/shop.js.
+  function langOf(l) {
+    if (l && !STR[l] && window.orosI18n) window.orosI18n.table(STR, "shop", l);
+    return STR[l] ? l : "en";
+  }
   function t(k, v) {
     var s = (STR[LANG] && STR[LANG][k]) || STR.en[k] || k;
     if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(String(v[n])); });
@@ -695,7 +650,7 @@
   // The tab: one live node, kept across the app's repaints (a read of
   // the figures every 15 minutes must not wipe a form being filled).
   function view(main, c) {
-    ctx = c; LANG = STR[c.lang] ? c.lang : "en";
+    ctx = c; LANG = langOf(c.lang);
     if (!S) {
       var wait = el("p", "note dim", t("ch.reading"));
       main.appendChild(wait);
@@ -706,5 +661,5 @@
     main.appendChild(box);
   }
 
-  window.ShopChange = { view: view, STR: STR, KINDS: KINDS, label: function (lang, k) { LANG = STR[lang] ? lang : "en"; return t(k); } };
+  window.ShopChange = { view: view, STR: STR, KINDS: KINDS, label: function (lang, k) { LANG = langOf(lang); return t(k); } };
 })();

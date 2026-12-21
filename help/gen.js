@@ -51,28 +51,15 @@
       "byhand.meta": "Για το Claude και το orOS Gate",
       "byhand.outside": "Στους δικούς σου λογαριασμούς αλλού",
       "byhand.tool": "εργαλείο"
-    },
-    de: {
-      "tools.title": "Werkzeuge",
-      "tools.intro": "Jedes Werkzeug, mit dem orOS arbeitet, wo es liegt und welche Apps es nutzen. Alles hier geht von Hand in der genannten App; der Assistent und Claude nutzen dieselben Werkzeuge.",
-      "tools.web": "In orOS eingebaut",
-      "tools.web.hint": "Läuft im Browser, also auch im installierten orOS, in orOS Portable, auf orOS USB und in den Android-Apps.",
-      "tools.hosted": "Auf den eigenen Servern von orOS",
-      "tools.hosted.hint": "Zu groß für jeden Besuch: einmal geladen, wenn eine App es zum ersten Mal braucht, von den eigenen Kopien von orOS auf GitHub Pages, dann auf diesem Gerät behalten.",
-      "tools.local": "Programme auf diesem Computer (Extras)",
-      "tools.local.hint": "Nur wo keine orOS-App den Bedarf deckt. Das Software Center installiert sie auf orOS USB und unter Windows; orOS erreicht sie über orOS Bridge für eine geschlossene Liste von Aufgaben. orOS funktioniert ohne sie genauso.",
-      "tools.licence": "Lizenz: {v}.", "tools.size": "Größe: {v} MB.", "tools.home": "Website",
-      "tools.gap": "Was es hinzufügt", "tools.guide": "Anleitung", "tools.alsoLocal": "Auf einem Computer kann es auch nutzen: {v}.", "tools.alsoWeb": "Ohne es: {v}.",
-      "tools.settings": "Einstellungen › System › Werkzeuge zeigt, was dieses Gerät hat, und installiert die Programme.",
-      "byhand.title": "Alles von Hand",
-      "byhand.intro": "Was der Assistent oder Claude (über orOS Gate) tun kann, kannst du selbst in der App tun, ohne KI. Hier ist jedes ihrer Werkzeuge mit der Schaltfläche, die dieselbe Arbeit macht.",
-      "byhand.meta": "Über Claude und orOS Gate",
-      "byhand.outside": "Bei deinen eigenen Konten anderswo",
-      "byhand.tool": "Werkzeug"
     }
   };
 
-  function langOf(l) { return l === "el" || l === "de" ? l : "en"; }
+  // Pack languages (German…) come from i18n/<code>/help.js, like help.js.
+  function langOf(l) {
+    if (l === "el" || l === "en") return l;
+    if (l && root.orosI18n && !S[l]) root.orosI18n.table(S, "help", l);
+    return S[l] ? l : "en";
+  }
   function str(lang, key, v) {
     var s = (S[lang] && S[lang][key]) || S.en[key] || key;
     return v === undefined ? s : s.replace("{v}", v);

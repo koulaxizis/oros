@@ -24,7 +24,10 @@ test("a form for each shop job, the Assistant's rules, three languages", () => {
   assert.deepEqual(M.KINDS, ["product", "text", "draft", "orders", "sales", "coupons"]);
   const ks = Object.keys(M.STR.en).sort();
   assert.deepEqual(Object.keys(M.STR.el).sort(), ks);
-  assert.deepEqual(Object.keys(M.STR.de).sort(), ks);
+  // German lives in the shop pack (i18n/de/shop.js), like the rest of the app.
+  let de = null;
+  new Function("orosPack", read("i18n/de/shop.js"))((c, a, tbl) => { de = tbl; });
+  ks.forEach((k) => assert.ok(typeof de[k] === "string" && de[k].trim(), "de: " + k));
   ["normArgs", "plan", "putReq", "textArgs", "textPlan", "textPutReq", "draftPlan", "draftReq", "ordersArgs", "ordersReq",
    "orderPlan", "orderPutReq", "orderNoteReq", "salesArgs", "salesReqs", "salesView", "couponReq", "couponsPlan", "couponsReq"]
     .forEach((f) => assert.match(SRC, new RegExp("S\\." + f + "\\("), f));
