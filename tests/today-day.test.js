@@ -17,7 +17,9 @@ test("Your day: To-Do and Kanban only, three chips then +N", () => {
 test("empty cards fold to the end; cmd, Needs you and Today stay", () => {
   assert.match(js, /var EMPTY_OK = \["cmd", "attn", "today"\];/);
   assert.match(js, /if \(node && !b\.group && EMPTY_OK\.indexOf\(it\.id\) < 0 && node\.querySelector\("\.w-none"\)\) \{/);
-  assert.match(js, /empties\.forEach\(function \(x\) \{ put\(win\(x\[0\], x\[1\]\)\); \}\);/);
+  // BR-TODAY-54 P1: they now go into one «Ήσυχα» line unless opened on this page
+  assert.match(js, /if \(ui\.openEmpty && ui\.openEmpty\[x\[1\]\.id\]\) put\(win\(x\[0\], x\[1\]\), "", x\[1\]\);/);
+  assert.match(js, /if \(quiet\.length\) put\(quietStrip\(quiet\)\);/);
   assert.match(js, /var DEDUPE_IDS = \["overdue", "today", "soon", "todos"\];/);
   ["none.\" + it.id", "ag.none", "ow.nothing", "ai.none"].forEach((k) => assert.ok(new RegExp('w-none", t\\("' + k.replace(/[.+]/g, "\\$&")).test(js), k));
 });

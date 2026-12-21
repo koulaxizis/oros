@@ -61,8 +61,26 @@
 
   var PLACE_MAX = 8, SLOT_MIN = 60;
   function pct(m) { return Math.round((Math.max(DAY_FROM, Math.min(DAY_TO, m)) - DAY_FROM) * 1000 / (DAY_TO - DAY_FROM)) / 10; }
-  function strip(sh, now) {
+  // Πίνακας P6 (BR-TODAY-54): tasks with no time as suggestions on the
+  // day's free stretches, one task per stretch, in order (the stretch's
+  // first SLOT_MIN minutes, as Plan here would take). Nothing moves
+  // until the person saves the Calendar event.
+  function suggest(sh, tasks) {
+    var list = (Array.isArray(tasks) ? tasks : []).slice(0, PLACE_MAX), out = [];
+    ((sh && sh.gaps) || []).forEach(function (g, i) {
+      if (!list.length) return;
+      var s = slot(g);
+      if (s) out.push({ gap: i, from: s.start, to: s.end, row: list.shift() });
+    });
+    return out;
+  }
+  function strip(sh, now, sugg) {
     var parts = [];
+    (Array.isArray(sugg) ? sugg : []).forEach(function (x) {
+      var a = mins(x.from), b = mins(x.to);
+      if (a === null || b === null || b <= DAY_FROM || a >= DAY_TO) return;
+      parts.push({ k: "sugg", left: pct(a), width: Math.max(0.5, pct(b) - pct(a)), from: x.from, to: x.to, title: x.row && x.row.title });
+    });
     ((sh && sh.items) || []).forEach(function (it) {
       var a = mins(it.from), b = mins(it.to);
       if (a === null || b === null || b <= DAY_FROM || a >= DAY_TO) return;
@@ -73,7 +91,7 @@
       if (a === null || b === null) return;
       parts.push({ k: "free", left: pct(a), width: Math.max(0.5, pct(b) - pct(a)), from: g.from, to: g.to });
     });
-    parts.sort(function (x, y) { return x.left - y.left; });
+    parts.sort(function (x, y) { return x.left - y.left || (x.k === "sugg") - (y.k === "sugg"); });
     var d = new Date(typeof now === "number" ? now : Date.now()), nm = d.getHours() * 60 + d.getMinutes();
     return { parts: parts, now: nm >= DAY_FROM && nm <= DAY_TO ? pct(nm) : null,
              hours: [8, 10, 12, 14, 16, 18, 20, 22].map(function (h) { return { h: pad(h), left: pct(h * 60) }; }) };
@@ -102,7 +120,7 @@
   }
 
   var api = { DAY_FROM: DAY_FROM, DAY_TO: DAY_TO, MIN_GAP: MIN_GAP, PLACE_MAX: PLACE_MAX, shape: shape, evening: evening,
-              strip: strip, unplaced: unplaced, slot: slot };
+              strip: strip, unplaced: unplaced, slot: slot, suggest: suggest };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosTodayDay = api;
 })(typeof window !== "undefined" ? window : globalThis);
