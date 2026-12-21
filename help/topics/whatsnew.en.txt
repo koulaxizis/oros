@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.65.01
+- **Studio has the NULL JSFX 4.5 effects.** New in Studio: Spectral Edit, Tuning on the pitched instruments (the per-song tunings from 10.61.00 now play), No Note in Pitch Correction, MPE on more instruments, Bass's World Phrase and Strum's World Rhythm, and the rhythm reference the Assistant answers from.
+
 ## Version 10.65.00
 - **A Dashboard that is easier to read.** The top is compact: the command bar and «Needs you» come first, and Continue and the suggestion are one thin line each. Tabs split the board into Everything, Money, Work, Shop & publishing and Home & me (on a phone they sit at the bottom). A new device starts with a simple Dashboard of up to five cards and Show the full Dashboard; the first time, a short card asks three things (what you mostly do, which apps, simple or full). Attention is now called Needs you, Feed files From other programs, and an ⓘ on every card says what it is. See [Dashboard](help:a/today).
 - **Your numbers and charts.** A row of big figures (balance, money in and out this month, owed to you, orders) and three charts: money in and out over 6 or 12 months, owed to you and what you owe by age, and your best titles. Hide amounts shows •••.
