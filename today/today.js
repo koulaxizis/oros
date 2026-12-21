@@ -217,6 +217,8 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.renew": "Renewals and expiries", "d.renew": "What expires or renews in the next 60 days: car papers from Garage, documents from Files and Passwords, yearly expenses from Budget",
+      "rn.late": "since {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Nothing expires or renews in the next {n} days",
       "w.recent": "Recent work", "d.recent": "The Studio projects and Layout documents you changed last, to pick up where you left off",
       "rw.today": "today, {t}", "rw.yday": "yesterday, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Nothing yet: your Studio projects and Layout documents show here",
       "w.pubplan": "Titles in the works", "d.pubplan": "Each title's late and next release-plan step and its release day, from Publishing",
@@ -533,6 +535,8 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.renew": "Ανανεώσεις και λήξεις", "d.renew": "Ό,τι λήγει ή ανανεώνεται τις επόμενες 60 μέρες: χαρτιά του αυτοκινήτου από το Γκαράζ, έγγραφα από τα Αρχεία και τους Κωδικούς, ετήσια έξοδα από τα Έσοδα & Έξοδα",
+      "rn.late": "από {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Τίποτα δεν λήγει ούτε ανανεώνεται τις επόμενες {n} μέρες",
       "w.recent": "Πρόσφατη δουλειά", "d.recent": "Τα έργα του Studio και τα έγγραφα του Layout που άλλαξες τελευταία, για να συνεχίσεις από εκεί που σταμάτησες",
       "rw.today": "σήμερα, {t}", "rw.yday": "χθες, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Τίποτα ακόμη: εδώ φαίνονται τα έργα σου στο Studio και τα έγγραφα στο Layout",
       "w.pubplan": "Τίτλοι σε εξέλιξη", "d.pubplan": "Για κάθε τίτλο, το βήμα του πλάνου έκδοσης που άργησε, το επόμενο και η μέρα κυκλοφορίας, από τις Εκδόσεις",
@@ -899,6 +903,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 30: Renewals and expiries joins a saved layout
+  // once, after Recent work.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-renew")) return;
+      localStorage.setItem("oros-today-renew", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["renew"], ["recent", "mailcli", "soon"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1348,6 +1364,7 @@
       newsLoad(res);
       pubplanLoad(res);
       recentLoad(res);
+      renewLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1831,6 +1848,7 @@
     if (id === "news") return newsWidget(it);
     if (id === "pubplan") return pubplanWidget(it);
     if (id === "recent") return recentWidget(it);
+    if (id === "renew") return renewWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4723,6 +4741,48 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 30 (BR-TODAY-85): renewals and expiries ----------
+  // host.renewals(60): Garage renewals, Files and Passwords expiries
+  // (their own Today rows with a 60-day horizon, plain during Sensitive
+  // work) and Budget's yearly expenses, by day; late ones in red. A row
+  // opens the app at the item. Read only.
+  var rnRes, rnSeq = 0;
+  function renewLoad(res) {
+    var H = host(), my = ++rnSeq;
+    if (!H || typeof H.renewals !== "function" || L.ids(layout).indexOf("renew") < 0) return;
+    H.renewals(60).then(function (o) {
+      if (my !== rnSeq) return;
+      var was = JSON.stringify(rnRes);
+      rnRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(rnRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function renewWidget(it) {
+    var H = host();
+    if (!H || typeof H.renewals !== "function") return null;
+    var r = rnRes ? rnRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "rn-w", t("w.renew"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (!r || !r.rows.length) { box.appendChild(el("div", "more", t("rn.empty", { n: r ? r.days : 60 }))); return box; }
+    var ul = el("ul", "rs-list");
+    r.rows.slice(0, it.size === "S" ? 3 : it.size === "M" ? 6 : 12).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n"), late = x.due < r.today;
+      var d = t(late ? "rn.late" : "rn.on", { d: cnDate(x.due) });
+      var sub = x.name + (x.a > 0 ? " · " + cashMoney(x.a, x.cur || "EUR") : "");
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.title));
+      b.appendChild(el("span", "rs-a" + (late ? " late" : ""), d));
+      b.appendChild(el("span", "rs-p", sub));
+      b.setAttribute("aria-label", t("rn.row", { t: x.title, d: d, a: sub }));
+      b.addEventListener("click", function () { if (!editing) H.open(x.app, x.target || null); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
     return box;
   }
 

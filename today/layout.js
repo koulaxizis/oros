@@ -89,7 +89,8 @@
     mailcli: { kind: "tile", sizes: ["S", "M"], def: "S" },       // Πίνακας proposal 23 (BR-TODAY-81): mail from clients, counts only
     news:    { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Πίνακας proposal 24 (BR-TODAY-82): Newsletter's next send and new subscribers
     pubplan: { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Πίνακας proposal 25 (BR-TODAY-83): Publishing's titles in the works, late and next steps
-    recent:  { kind: "tile", sizes: ["S", "M", "L"], def: "M" }   // Πίνακας proposal 29 (BR-TODAY-84): Studio projects and Layout documents changed last
+    recent:  { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Πίνακας proposal 29 (BR-TODAY-84): Studio projects and Layout documents changed last
+    renew:   { kind: "tile", sizes: ["S", "M", "L"], def: "M" }   // Πίνακας proposal 30 (BR-TODAY-85): renewals and expiries in the next 60 days
   };
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
@@ -109,19 +110,19 @@
   var CUST_SPEC = { kind: "tile", sizes: ALL, def: "M", cust: true };
   function isCust(id) { return typeof id === "string" && CUST_RE.test(id); }
   function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : isCust(id) ? CUST_SPEC : null; }
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance", "usage", "ship", "sites", "rs", "bill", "pre", "runout", "daily", "tax", "sync", "gatechg", "returns", "consign", "mailcli", "news", "pubplan", "recent"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance", "usage", "ship", "sites", "rs", "bill", "pre", "runout", "daily", "tax", "sync", "gatechg", "returns", "consign", "mailcli", "news", "pubplan", "recent", "renew"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
   // Πίνακας item 20 (BR-TODAY-52): no clock in the default and the work
   // profiles (the top bar has the time); Customise adds it back.
   var PROFILES = {
-    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "goals", "ask", "tips", "agenda", "glance", "overdue", "today", "soon", "ship", "sites", "flow", "owed", "rs", "bill", "tax", "mailcli", "news", "pubplan", "recent", "titles", "pre", "runout", "consign", "cats", "plan", "clients", "week", "daily", "returns", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai", "usage", "gatechg", "sync"],
-    freelancer: ["top", "attn", "kpi", "quick", "btns", "focus", "goals", "agenda", "glance", "overdue", "today", "soon", "flow", "owed", "bill", "tax", "mailcli", "clients", "week", "cats", "plan", "cash", "events", "todos", "feeds"],
+    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "goals", "ask", "tips", "agenda", "glance", "overdue", "today", "soon", "ship", "sites", "flow", "owed", "rs", "bill", "tax", "mailcli", "news", "pubplan", "recent", "renew", "titles", "pre", "runout", "consign", "cats", "plan", "clients", "week", "daily", "returns", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai", "usage", "gatechg", "sync"],
+    freelancer: ["top", "attn", "kpi", "quick", "btns", "focus", "goals", "agenda", "glance", "overdue", "today", "soon", "flow", "owed", "bill", "tax", "mailcli", "renew", "clients", "week", "cats", "plan", "cash", "events", "todos", "feeds"],
     shop:       ["top", "attn", "kpi", "quick", "btns", "goals", "ship", "sites", "overdue", "today", "soon", "titles", "pre", "runout", "consign", "pubplan", "week", "daily", "returns", "news", "flow", "owed", "rs", "cats", "cash", "feeds", "events", "todos"],
     creator:    ["top", "attn", "tips", "agenda", "glance", "today", "soon", "news", "pubplan", "recent", "events", "todos", "habits"],
     student:    ["top", "attn", "agenda", "glance", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
-    home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "habits", "events"]
+    home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "renew", "habits", "events"]
   };
   var PROFILE_ORDER = ["all", "freelancer", "shop", "creator", "student", "home"];
   function fromIds(list) { return list.map(function (id) { return { id: id, size: WIDGETS[id].def }; }); }
@@ -862,7 +863,7 @@
     events: ["work"], todos: ["work"], cash: ["money"], ai: ["money", "work"], kpi: ["money", "shop"],
     flow: ["money"], owed: ["money"], titles: ["shop"], quick: "*", btns: "*", focus: ["work"],
     cats: ["money"], plan: ["money"], clients: ["money", "work"], week: ["money", "shop"], goals: "*",
-    glance: ["work", "life"], usage: ["work", "life"], ship: ["shop"], sites: ["shop", "work"], rs: ["money", "shop"], bill: ["money", "work"], pre: ["shop"], runout: ["shop"], daily: ["shop", "money"], tax: ["money", "work"], sync: ["work", "life"], gatechg: ["work"], returns: ["shop"], consign: ["shop", "money"], mailcli: ["work"], news: ["work", "shop"], pubplan: ["work", "shop"], recent: ["work"]
+    glance: ["work", "life"], usage: ["work", "life"], ship: ["shop"], sites: ["shop", "work"], rs: ["money", "shop"], bill: ["money", "work"], pre: ["shop"], runout: ["shop"], daily: ["shop", "money"], tax: ["money", "work"], sync: ["work", "life"], gatechg: ["work"], returns: ["shop"], consign: ["shop", "money"], mailcli: ["work"], news: ["work", "shop"], pubplan: ["work", "shop"], recent: ["work"], renew: ["money", "life"]
   };
   // Πίνακας W26: the number row joins a saved layout once, under
   // Attention (today.js keeps the "once" on the device).

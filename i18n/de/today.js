@@ -396,6 +396,8 @@ orosPack("de", "today", {
  "ot.title": "Deine Tabs", "ot.hint": "Leg eigene Tabs an, z. B. Verlag oder Ton, und hake dann in den Einstellungen jeder Karte an, zu welchen sie gehört. Sie bleiben auf diesem Gerät.",
  "ot.name": "Name des Tabs {t}", "ot.n": "{n} Karten", "ot.del": "Tab {t} entfernen", "ot.deleted": "Tab {t} entfernt", "ot.full": "Bis zu {n} Tabs.",
  "ot.ph": "z. B. Verlag", "ot.new": "Name eines neuen Tabs", "ot.add": "Tab hinzufügen", "ot.added": "Tab {t} hinzugefügt: hake seine Karten in ihren Einstellungen an", "ot.in": "Im Tab {t}", "ot.empty": "Dieser Tab hat noch keine Karten: hake ihn unter Anpassen in den Einstellungen der gewünschten Karten an.",
+ "w.renew": "Verlängerungen und Abläufe", "d.renew": "Was in den nächsten 60 Tagen abläuft oder sich verlängert: Fahrzeugpapiere aus der Garage, Dokumente aus Dateien und Passwörtern, jährliche Ausgaben aus Budget",
+ "rn.late": "seit {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "In den nächsten {n} Tagen läuft nichts ab und verlängert sich nichts",
  "w.recent": "Zuletzt bearbeitet", "d.recent": "Die Studio-Projekte und Layout-Dokumente, die du zuletzt geändert hast, um dort weiterzumachen",
  "rw.today": "heute, {t}", "rw.yday": "gestern, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Noch nichts: hier erscheinen deine Studio-Projekte und Layout-Dokumente",
  "w.pubplan": "Titel in Arbeit", "d.pubplan": "Für jeden Titel der verspätete und der nächste Schritt des Veröffentlichungsplans und der Erscheinungstag, aus Verlag",

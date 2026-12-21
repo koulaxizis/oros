@@ -475,6 +475,54 @@
       try { return p.consign(ctx) || []; } catch (x) { return null; }
     });
   }
+  // Πίνακας proposal 30 (BR-TODAY-85): renewals and expiries in the next
+  // `days` days (7–120, default 60) and late ones: Garage renewals (KTEO,
+  // insurance, road tax: alert keys "r…"), Files documents, Passwords
+  // expiries (kind and date only), each through its own Today provider
+  // with that horizon (same switches, Sensitive work and locks as the
+  // summary), plus Budget's yearly expenses (OrosBudgetFeed). Rows
+  // [{ app, name, key, due, title, a, cur, target }] by day (≤ 30).
+  var RENEW_APPS = ["garage", "files", "passwords", "budget"];
+  function renewals(days) {
+    days = Math.max(7, Math.min(120, Math.floor(Number(days)) || 60));
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now)), last = A.addDays(today, days), on = {}, names = {};
+    var apps = todayApps().filter(function (a) { return RENEW_APPS.indexOf(a.id) >= 0 && A.appOn(data, a.id); });
+    if (!apps.length) return Promise.resolve(null);
+    apps.forEach(function (a) { on[a.id] = true; names[a.id] = String(a.name || a.id).slice(0, 60); });
+    var strict = strictOn();
+    return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, horizon: days, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: strict };
+      var provs = (root.orosTodayProviders || []).filter(function (p) { return p && p.id !== "budget" && on[p.id]; });
+      return A.run(provs, ctx, { enabled: function (id) { return !!on[id]; } });
+    }).then(function (res) {
+      var out = [];
+      res.rows.forEach(function (r) {
+        if (r.kind === "info" || !r.due || r.due > last) return;
+        if (r.app === "garage" && r.id.charAt(0) !== "r") return;       // renewals, not service plans
+        out.push({ app: r.app, name: names[r.app], key: r.key, due: r.due, title: r.title, a: 0, cur: "", target: r.target });
+      });
+      var F = root.OrosBudgetFeed, b = on.budget ? readJSON("oros-budget-data") : null;
+      if (F && b && typeof b === "object" && Array.isArray(b.rec)) {
+        var tombs = b.tombs && typeof b.tombs === "object" ? b.tombs : {};
+        var cur = b.set && typeof b.set.cur === "string" && /^[A-Z]{3}$/.test(b.set.cur) ? b.set.cur : "EUR";
+        b.rec.forEach(function (r) {
+          if (!r || typeof r !== "object" || r.f !== "y" || r.k !== "o" || typeof r.id !== "string" || typeof r.a !== "number" || !(r.a > 0)) return;
+          if (Object.prototype.hasOwnProperty.call(tombs, "rec:" + r.id)) return;
+          var occ = [];
+          try { occ = F.occurrences(r, today, last); } catch (x) {}
+          if (!occ.length) return;
+          var n = typeof r.n === "string" && r.n.trim() ? r.n.trim().slice(0, 140) : F.catNameOf(b, r.c, lang());
+          out.push({ app: "budget", name: names.budget, key: "budget:" + r.id, due: occ[0], title: n || names.budget,
+                     a: Math.round(r.a), cur: cur, target: { rec: r.id } });
+        });
+      }
+      out.sort(function (x, y) { return x.due < y.due ? -1 : x.due > y.due ? 1 : (x.key < y.key ? -1 : 1); });
+      return { today: today, days: days, rows: out.slice(0, 30) };
+    }, function () { return null; });
+  }
   // Πίνακας proposal 29 (BR-TODAY-84): the Studio projects and Layout
   // documents changed last, through each app's own search provider
   // (studio/search.js, layout/search.js: names and change times; the
@@ -936,6 +984,7 @@
     newsPulse: newsPulse,
     pubStages: pubStages,
     recentWork: recentWork,
+    renewals: renewals,
     board: board,
     aiUse: aiUse,
     ship: ship,
