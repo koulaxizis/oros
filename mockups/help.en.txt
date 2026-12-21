@@ -14,6 +14,7 @@ Make realistic 3D pictures of your book for a shop page, a post or a press kit. 
 - `Size`: ready sizes (A5, B-format, 6 × 9″ and more) or your own width and height, in mm or inches.
 - More sizes: 5.25 × 8″, 7 × 10″, 8 × 10″, comics (6.625 × 10.25″), B5, B6 (manga), A5 landscape (21 × 14.8), squares of 8 × 8″ and 25 × 25 cm.
 - `Pages` and `Paper` give the spine: pages × the thickness of one page. The white and cream papers use the figures print-on-demand services give. With `Set the spine width by hand` you type the spine your printer gave you.
+- `Periodical (thin soft cover)`: a paperback magazine with a square spine, in a thinner, softer cover than a book's, so the spine comes out a little thinner too. The sizes `17 × 24` and `14.5 × 20.5` are the usual Greek magazine and book sizes.
 - `Flaps`: on a paperback they are French flaps folded inside the cover; on a hardcover they turn the cover into a dust jacket, and `Cover under the jacket` sets the colour of the boards. Open the cover a little on the `Scene` tab to see them.
 - `Finish`: matte, gloss (shines with the light) or soft-touch. `Page edges` can be white, cream or sprayed in a colour.
 
