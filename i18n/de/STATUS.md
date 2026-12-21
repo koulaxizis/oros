@@ -2,8 +2,8 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 56163 of 56209 (99%)
-- Help pages: 164 of 164 (100%)
+- Strings: 56894 of 56942 (99%)
+- Help pages: 173 of 173 (100%)
 - Shown in the language list: yes
 
 Apps marked "English for now" do not load language packs yet: their
@@ -16,7 +16,7 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 3148 / 3149 |
+| assistant | 99% | 3221 / 3222 |
 | atelier | 100% | 1563 / 1563 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 343 / 343 |
@@ -28,10 +28,10 @@ en and el); translators change them there, not in a pack.
 | bookmarks | 100% | 235 / 235 |
 | breakout | 100% | 56 / 56 |
 | bubble | 100% | 54 / 54 |
-| budget | 100% | 1207 / 1207 |
+| budget | 100% | 1226 / 1226 |
 | calculator | 100% | 170 / 170 |
-| calendar | 100% | 654 / 654 (49 in the code) |
-| capture | 100% | 67 / 67 |
+| calendar | 100% | 660 / 660 (49 in the code) |
+| capture | 100% | 76 / 76 |
 | caravan | 100% | 170 / 170 |
 | cardkit | 100% | 9 / 9 |
 | cast | 100% | 36 / 36 |
@@ -45,12 +45,12 @@ en and el); translators change them there, not in a pack.
 | connect4 | 100% | 62 / 62 |
 | contacts | 100% | 342 / 342 |
 | converter | 100% | 68 / 68 |
-| crm | 100% | 899 / 899 |
+| crm | 100% | 911 / 911 |
 | crossword | 100% | 171 / 171 |
 | crypt | 100% | 291 / 291 |
 | cycle | 100% | 203 / 203 |
 | designkit | 100% | 214 / 214 |
-| device | 100% | 153 / 153 |
+| device | 100% | 170 / 170 |
 | diary | 100% | 237 / 237 |
 | dice | 100% | 57 / 57 |
 | discover | 100% | 3 / 3 |
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 1193 / 1198 (25 in the code) |
+| files | 99% | 1302 / 1307 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
@@ -74,7 +74,7 @@ en and el); translators change them there, not in a pack.
 | habits | 100% | 178 / 178 |
 | hangman | 100% | 53 / 53 |
 | health | 100% | 597 / 597 |
-| help | 100% | 15 / 15 |
+| help | 100% | 16 / 16 |
 | hexagon | 100% | 60 / 60 |
 | hive | 100% | 186 / 186 |
 | household | 100% | 142 / 142 |
@@ -91,7 +91,7 @@ en and el); translators change them there, not in a pack.
 | mahjong | 100% | 70 / 70 |
 | mail | 100% | 520 / 520 |
 | mancala | 100% | 61 / 61 |
-| maps | 100% | 1710 / 1710 |
+| maps | 100% | 1720 / 1720 |
 | mastermind | 100% | 74 / 74 |
 | maze | 100% | 123 / 123 |
 | meals | 100% | 466 / 466 |
@@ -100,8 +100,8 @@ en and el); translators change them there, not in a pack.
 | minesweeper | 100% | 75 / 75 |
 | minimalism | 100% | 1492 / 1492 |
 | mixer | 100% | 59 / 59 |
-| mockups | 97% | 798 / 819 |
-| montage | 100% | 406 / 406 |
+| mockups | 97% | 799 / 820 |
+| montage | 100% | 408 / 408 |
 | mood | 100% | 256 / 256 |
 | museum | 100% | 46 / 46 |
 | music | 100% | 805 / 805 |
@@ -117,7 +117,7 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 1011 / 1011 |
+| photolab | 100% | 1050 / 1050 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 351 / 351 |
@@ -139,10 +139,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2250 / 2250 |
+| settings | 100% | 2263 / 2263 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1912 / 1912 |
+| shell | 100% | 1973 / 1973 |
 | shop | 100% | 103 / 103 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -151,7 +151,7 @@ en and el); translators change them there, not in a pack.
 | slides | 100% | 427 / 427 |
 | snake | 100% | 53 / 53 |
 | solitaire | 100% | 103 / 103 |
-| solo | 100% | 114 / 114 |
+| solo | 98% | 114 / 116 |
 | split | 100% | 356 / 356 |
 | spot | 100% | 55 / 55 |
 | spreadsheet | 100% | 495 / 495 |
@@ -160,7 +160,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 813 / 813 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 2063 / 2063 (35 in the code) |
+| studio | 100% | 2075 / 2075 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
@@ -168,7 +168,7 @@ en and el); translators change them there, not in a pack.
 | tictactoe | 100% | 54 / 54 |
 | time | 100% | 414 / 414 |
 | timesheet | 100% | 382 / 382 |
-| today | 100% | 158 / 158 |
+| today | 100% | 503 / 503 |
 | todo | 100% | 320 / 320 |
 | together | 100% | 303 / 303 |
 | transfer | 100% | 188 / 188 |
@@ -186,7 +186,7 @@ en and el); translators change them there, not in a pack.
 | wiki | 100% | 404 / 404 |
 | wordle | 100% | 77 / 77 |
 | wordsearch | 100% | 112 / 112 |
-| writer | 100% | 604 / 604 |
+| writer | 100% | 606 / 606 |
 | xeri | 100% | 108 / 108 |
 | zen | 100% | 93 / 93 |
 
@@ -208,9 +208,11 @@ These show English until fixed (usually the English text changed).
 - de/files: unknown key rm.title
 - de/files: unknown key state.here
 - de/files: unknown key tree
+- de/help/capture.txt: links or key caps differ from capture/help.en.txt
 - de/help/clockwork.txt: links or key caps differ from clockwork/help.en.txt
 - de/help/layout.txt: links or key caps differ from layout/help.en.txt
 - de/help/radio.txt: links or key caps differ from radio/help.en.txt
 - de/help/settings.txt: links or key caps differ from settings/help.en.txt
 - de/help/studio.txt: links or key caps differ from studio/help.en.txt
+- de/help/today.txt: links or key caps differ from today/help.en.txt
 - de/help/topics/share.txt: links or key caps differ from help/topics/share.en.txt
