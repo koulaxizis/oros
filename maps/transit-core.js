@@ -746,7 +746,8 @@
   // The open systems in Greece (Mobility Database), each with the box
   // it serves: asked only while the map shows that box.
   var GBFS = [
-    { id: "dott-athens", name: "Dott", url: "https://gbfs.api.ridedott.com/public/v2/athens/gbfs.json", box: [37.85, 23.55, 38.10, 23.90] },
+    // Only feeds under an open licence (nextbike: CC0). Dott Athens left out:
+    // its feeds are given under a separate API licence agreement.
     { id: "nextbike-alimos", name: "nextbike Alimos", url: "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_gv/gbfs.json", box: [37.89, 23.69, 37.94, 23.75] }
   ];
   function gbfsIn(bounds) {   // bounds [s, w, n, e]

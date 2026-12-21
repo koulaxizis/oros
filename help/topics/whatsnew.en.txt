@@ -3,6 +3,15 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.67.00
+- **Maps: public transport like Citymapper, also without internet.** Download a city's timetables once (Athens buses, metro, ISAP and tram; Thessaloniki buses) and stop boards, lines and trip planning work without a connection; days the official timetable does not cover yet are marked estimate.
+- **Home and Work, Go mode.** One tap plans a trip home or to work, with the same trip on foot, by bike and by car next to it and when to leave. `▶ Go` follows the trip with you: walk to the stop and whether you make it, the wait, the stops to go and `Get off now` with a vibration and voice, and the best station exit. The trip can be pinned to Today.
+- **Live and shared.** Athens buses move live on the map and Go counts with their live arrival. Shared bikes show where an operator publishes open data (nextbike in Alimos for now).
+- **Step-free and how far.** `♿ Step-free trips`, a map of how far you get in 15–60 minutes by public transport, trailheads by public transport, and Wikivoyage travel guides in Discover.
+- **Like OsmAnd.** Contour lines and hill shading over any map, kept with offline maps; place details and opening hours without internet; offline maps can update themselves (not on mobile data).
+- **Like StreetComplete.** 46 new quests (90 in all), interest profiles (walking, cycling, public transport, hiking, accessibility), quests at your stop while you wait, and stops the timetable has but OpenStreetMap doesn't.
+- **My timetables for KTEL and ferries.** Write the times, or read them from a photo or PDF of the timetable on your device; see the next departure, the walk to the stop and whether you make it. They are yours and sync.
+
 ## Version 10.66.00
 - **Claude can change one paragraph in Layout.** Through orOS Gate or the Assistant, Claude can give one paragraph (by its number or by words in it) a paragraph style, add a paragraph after it with a picture or shape anchored in it, remove an empty paragraph, or change text only inside that paragraph. A paragraph that holds text, a note or a picture is never removed.
 - **A picture lets go of its paragraph cleanly.** When a picture anchored in the text is set free and its paragraph is left empty, that empty paragraph can be removed in the same step, so no blank line stays behind.

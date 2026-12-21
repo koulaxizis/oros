@@ -433,8 +433,8 @@ test("oasaLiveFor: the live minutes of the line the ride takes", () => {
 });
 
 test("GBFS: systems in view, discovery, free vehicles, stations", () => {
-  assert.deepEqual(X.gbfsIn([37.95, 23.70, 38.0, 23.76]).map((g) => g.id), ["dott-athens"]);
-  assert.deepEqual(X.gbfsIn([37.90, 23.70, 37.92, 23.72]).map((g) => g.id), ["dott-athens", "nextbike-alimos"]);
+  assert.deepEqual(X.gbfsIn([37.95, 23.70, 38.0, 23.76]).map((g) => g.id), []);
+  assert.deepEqual(X.gbfsIn([37.90, 23.70, 37.92, 23.72]).map((g) => g.id), ["nextbike-alimos"]);
   assert.deepEqual(X.gbfsIn([40.6, 22.9, 40.7, 23.0]), []);
   const disc = { data: { en: { feeds: [{ name: "free_bike_status", url: "https://x.example/f.json" }, { name: "system_information", url: "https://x.example/s.json" },
     { name: "station_status", url: "javascript:alert(1)" }, { name: "vehicle_types", url: "https://x.example/t.json" }] } } };
