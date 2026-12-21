@@ -76,6 +76,23 @@
       var by = {};
       by[cur] = Math.round(amt);
       return { maybeIn: by };
+    },
+    // Πίνακας proposal 3 (BR-TODAY-62): the Dashboard's Focus card, the
+    // timer that runs (start, project, description) and today's total
+    // against the daily goal. Read-only; under Sensitive work no names.
+    focus: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C) return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return { run: null, ms: 0, goal: 0 };
+      var run = C.running(data)[0] || null, out = { run: null, ms: 0, goal: 0 };
+      if (run) {
+        var p = C.project(data, run.p);
+        out.run = { s: run.s, name: !ctx.strict && p ? String(p.name || "") : "", desc: !ctx.strict ? String(run.desc || "") : "" };
+      }
+      out.ms = C.dayTotals(data, ctx.today, ctx.today, ctx.now)[ctx.today] || 0;
+      out.goal = data.prefs && data.prefs.goal ? data.prefs.goal * 60000 : 0;
+      return out;
     }
   };
 

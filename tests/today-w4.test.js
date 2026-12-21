@@ -36,8 +36,8 @@ test("W4a: the question is plain, bounded, and answered from the shared summarie
 
 test("W4a: the Ask widget is in the layout and in «Όλα»", () => {
   assert.ok(L.WIDGETS.ask);
-  assert.deepStrictEqual(L.PROFILES.all.slice(0, 7), ["top", "cmd", "attn", "kpi", "quick", "btns", "ask"], "W7 puts the command bar after the top lines, W26 the number row under Attention, P1 quick entry under it");
-  assert.deepStrictEqual(L.ids(L.defaults()).slice(0, 7), ["top", "cmd", "attn", "kpi", "quick", "btns", "ask"]);
+  assert.deepStrictEqual(L.PROFILES.all.slice(0, 8), ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "ask"], "W7 puts the command bar after the top lines, W26 the number row under Attention, P1 quick entry under it, proposal 3 Focus after the own buttons");
+  assert.deepStrictEqual(L.ids(L.defaults()).slice(0, 8), ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "ask"]);
 });
 
 test("W4a: wiring (Assistant deep link, local read aloud)", () => {

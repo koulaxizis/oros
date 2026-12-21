@@ -294,6 +294,23 @@
   // charts, from the Budget, Billing and Shop providers' stats(ctx)
   // (read-only), when they are on in the summary. Never under
   // Sensitive work. → Promise<null | { strict: true } | { budget?, invoices?, shop? }>
+  // Πίνακας proposal 3 (BR-TODAY-62): the Focus card's figures, from
+  // Timesheet's provider focus(ctx) (read-only), when Timesheet is on
+  // in the summary. → Promise<null | { run, ms, goal }>
+  function timer() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "timesheet" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("timesheet");
+      if (!p || typeof p.focus !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: strictOn() };
+      try { return p.focus(ctx); } catch (x) { return null; }
+    });
+  }
   var STATS_APPS = ["budget", "invoices", "shop"];
   function stats() {
     var e = env(), version = "";
@@ -638,6 +655,7 @@
     setAttn: setAttn,
     cash: cash,
     stats: stats,
+    timer: timer,
     board: board,
     aiUse: aiUse,
     askText: A.askText

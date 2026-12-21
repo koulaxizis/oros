@@ -206,6 +206,10 @@
       "f.eRead": "could not be read",
       "f.change": "Change folder",
       // Πίνακας W7: the command bar
+      "w.focus": "Focus", "d.focus": "Start or stop the Timesheet timer on one of today's tasks, or a pomodoro in Time, and see today's tracked time",
+      "fc.none": "Turn Timesheet on in the summary to use this card.", "fc.noname": "Timer without a description", "fc.since": "Running since {t}",
+      "fc.stop": "Stop", "fc.pomo": "Pomodoro", "fc.start": "Start timer", "fc.task": "Task to work on", "fc.pick": "Pick one of today's tasks",
+      "fc.what": "What are you working on?", "fc.day": "Today: {d}", "fc.dayGoal": "Today: {d} of {g}",
       "w.btns": "My actions", "d.btns": "Your own buttons for what you do often: each one runs a few words as if typed in the command bar",
       "bt.manage": "Edit", "bt.done": "Done", "bt.empty": "Put here what you do often. Tap a suggestion to add it, or make your own under Edit.",
       "bt.label": "Button name", "bt.q": "Words to run", "bt.qph": "e.g. spent 3 on coffee", "bt.add": "Add", "bt.del": "Remove {l}", "bt.up": "Move {l} up",
@@ -422,6 +426,10 @@
       "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
       "f.eRead": "δεν μπόρεσε να διαβαστεί",
       "f.change": "Αλλαγή φακέλου",
+      "w.focus": "Συγκέντρωση", "d.focus": "Ξεκίνα ή σταμάτα το χρονόμετρο των Ωρών εργασίας σε μια από τις σημερινές εργασίες, ή ένα pomodoro στην Ώρα, και δες τον χρόνο της ημέρας",
+      "fc.none": "Άνοιξε τις Ώρες εργασίας στη σύνοψη για να δουλέψει αυτή η κάρτα.", "fc.noname": "Χρονόμετρο χωρίς περιγραφή", "fc.since": "Μετράει από τις {t}",
+      "fc.stop": "Στάση", "fc.pomo": "Pomodoro", "fc.start": "Έναρξη χρονομέτρου", "fc.task": "Εργασία για να δουλέψεις", "fc.pick": "Διάλεξε μια σημερινή εργασία",
+      "fc.what": "Σε τι δουλεύεις;", "fc.day": "Σήμερα: {d}", "fc.dayGoal": "Σήμερα: {d} από {g}",
       "w.btns": "Οι ενέργειές μου", "d.btns": "Δικά σου κουμπιά για ό,τι κάνεις συχνά: το καθένα τρέχει λίγες λέξεις σαν να τις έγραψες στη γραμμή εντολών",
       "bt.manage": "Επεξεργασία", "bt.done": "Τέλος", "bt.empty": "Βάλε εδώ ό,τι κάνεις συχνά. Πάτα μια πρόταση για να την προσθέσεις ή φτιάξε δική σου από την Επεξεργασία.",
       "bt.label": "Όνομα κουμπιού", "bt.q": "Λέξεις που τρέχει", "bt.qph": "π.χ. ξόδεψα 3€ καφές", "bt.add": "Προσθήκη", "bt.del": "Αφαίρεση: {l}", "bt.up": "Μετακίνηση πάνω: {l}",
@@ -692,6 +700,17 @@
       }
     } catch (e) {}
   })();
+  // Πίνακας proposal 3: Focus joins a saved layout once, after the own buttons.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-focus")) return;
+      localStorage.setItem("oros-today-focus", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας W27: the charts join a saved layout once on this device.
   (function () {
     try {
@@ -873,6 +892,7 @@
       weekAhead(res);
       cashLoad(res);
       statsLoad(res);
+      focusLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1325,6 +1345,7 @@
     if (id === "cmd") return cmdWidget(it);
     if (id === "quick") return quickWidget(it);
     if (id === "btns") return btnsWidget(it);
+    if (id === "focus") return focusWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -2996,6 +3017,133 @@
     }
     return box;
   }
+  // Πίνακας proposal 3 (BR-TODAY-62): «Συγκέντρωση», the Timesheet timer
+  // and Time's pomodoro from the Dashboard, tied to one of today's
+  // tasks. The Dashboard never writes: Start, Stop and Pomodoro open
+  // the apps with their own targets ({ startTimer }, { toggle },
+  // { stopTimer }, Time's pomodoro pane) and they do the work.
+  var focusRes = null, focusSeq = 0, focusTick = 0, FOCUS_TASKS = 12;
+  function focusLoad(res) {
+    var H = host(), my = ++focusSeq;
+    if (!H || typeof H.timer !== "function" || L.ids(layout).indexOf("focus") < 0) return;
+    H.timer().then(function (o) {
+      if (my !== focusSeq) return;
+      var was = JSON.stringify(focusRes);
+      focusRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(focusRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function hm(ms) {
+    var m = Math.max(0, Math.floor(ms / 60000));
+    return Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60);
+  }
+  function hms(ms) {
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    return hm(sec * 1000) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60);
+  }
+  // The source key Timesheet keeps on the entry (todo:<task>, kanban:<card>).
+  function focusSrc(r) {
+    var parts = String(r.id == null ? "" : r.id).split("/"), id = "";
+    if (r.app === "todo") id = parts[parts.length - 1];
+    else if (r.app === "kanban") id = parts[1] || "";
+    var k = r.app + ":" + id;
+    return id && /^(todo|kanban):[A-Za-z0-9_.:-]{1,90}$/.test(k) ? k : "";
+  }
+  function focusTasks(res) {
+    var g = res.groups || {}, out = [], seen = {};
+    (g.overdue || []).concat(g.today || []).forEach(function (r) {
+      if (!r || r.kind !== "task" || (r.app !== "todo" && r.app !== "kanban") || typeof r.title !== "string" || !r.title.trim()) return;
+      var k = r.app + "|" + r.id;
+      if (seen[k] || out.length >= FOCUS_TASKS) return;
+      seen[k] = 1;
+      out.push(r);
+    });
+    return out;
+  }
+  function focusPaint() {
+    document.querySelectorAll(".focus-w .fc-el").forEach(function (n) {
+      var st = +n.getAttribute("data-s");
+      if (st > 0) n.textContent = hms(Date.now() - st);
+    });
+  }
+  function focusWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.timer !== "function") return null;
+    var r = focusRes && focusRes.today === res.today ? focusRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "focus-w", t("w.focus"), r ? "timesheet" : "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("fc.none"))); return box; }
+    function act(label, cls, fn) {
+      var b = el("button", "chip fc-btn" + (cls ? " " + cls : ""), label);
+      b.type = "button";
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) fn(); });
+      return b;
+    }
+    var row = el("div", "fc-row");
+    if (r.run) {
+      var what = [r.run.name, r.run.desc].filter(Boolean).join(" · ") || t("fc.noname");
+      var now = el("div", "fc-now");
+      now.appendChild(el("span", "fc-what", what));
+      var elp = el("span", "fc-el", hms(Date.now() - r.run.s));
+      elp.setAttribute("data-s", String(r.run.s));
+      elp.setAttribute("role", "timer");
+      elp.setAttribute("aria-label", t("fc.since", { t: hm((function (d) { return (d.getHours() * 60 + d.getMinutes()) * 60000; })(new Date(r.run.s))) }));
+      now.appendChild(elp);
+      box.appendChild(now);
+      row.appendChild(act(t("fc.stop"), "primary", function () { H.open("timesheet", { stopTimer: true }); }));
+      row.appendChild(act(t("fc.pomo"), "", function () { H.open("time", { pane: "pomodoro" }); }));
+      if (!focusTick) focusTick = setInterval(focusPaint, 1000);
+    } else {
+      var tasks = focusTasks(res);
+      var sel = el("select", "e-in fc-task");
+      sel.setAttribute("aria-label", t("fc.task"));
+      var o0 = el("option", "", t("fc.pick"));
+      o0.value = "";
+      sel.appendChild(o0);
+      tasks.forEach(function (x, i) { var o = el("option", "", x.title); o.value = String(i); sel.appendChild(o); });
+      var inp = el("input", "e-in fc-in");
+      inp.type = "text";
+      inp.maxLength = 200;
+      inp.placeholder = t("fc.what");
+      inp.setAttribute("aria-label", t("fc.what"));
+      if (ui.fcText) inp.value = ui.fcText;
+      sel.addEventListener("change", function () { var x = tasks[+sel.value]; if (sel.value !== "" && x) inp.value = x.title; });
+      inp.addEventListener("input", function () { ui.fcText = inp.value; });
+      if (tasks.length) box.appendChild(sel);
+      box.appendChild(inp);
+      row.appendChild(act(t("fc.start"), "primary", function () {
+        var title = inp.value.replace(/\s+/g, " ").trim().slice(0, 200), x = sel.value !== "" ? tasks[+sel.value] : null;
+        ui.fcText = "";
+        if (!title) { H.open("timesheet", { toggle: true }); return; }
+        var st = { title: title };
+        var src = x && x.title === title ? focusSrc(x) : "";
+        if (src) st.src = src;
+        H.open("timesheet", { startTimer: st });
+      }));
+      row.appendChild(act(t("fc.pomo"), "", function () { H.open("time", { pane: "pomodoro" }); }));
+      if (focusTick) { clearInterval(focusTick); focusTick = 0; }
+    }
+    box.appendChild(row);
+    var day = r.goal ? t("fc.dayGoal", { d: hm(r.ms), g: hm(r.goal) }) : t("fc.day", { d: hm(r.ms) });
+    var foot = el("div", "more fc-day", day);
+    box.appendChild(foot);
+    if (r.goal) {
+      var bar = el("div", "fc-bar");
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", "100");
+      var pc = Math.min(100, Math.round(r.ms / r.goal * 100));
+      bar.setAttribute("aria-valuenow", String(pc));
+      bar.setAttribute("aria-label", day);
+      var fill = el("span", "fc-fill");
+      fill.style.width = pc + "%";
+      bar.appendChild(fill);
+      box.appendChild(bar);
+    }
+    return box;
+  }
+
   // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a
   // field on the Dashboard with what was typed: the same commands,
   // quick add, app list and search of your data, no second engine.
