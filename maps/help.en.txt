@@ -165,6 +165,8 @@ A purple ring means nobody has checked the place for over 2 years (by `check_dat
 
 `Street photos` sends your own street photos to [Panoramax](https://panoramax.fr), a free and open alternative to street-view pictures, under your own account. `Connect my account` opens the Panoramax login (on panoramax.openstreetmap.fr you log in with your OpenStreetMap account; you can type another Panoramax server); tap `I have logged in` when done. `Take a photo` uses the camera; `Photo walk` takes a photo every 3, 5, 10 or 20 metres while you walk (photos wait while the position is worse than 30 m). In a place's view, `Photo for Panoramax` takes one photo for that place: after the upload the place gets `panoramax=` with the picture, as a change waiting to be sent. Photos wait on this device until you tap `Upload`; Panoramax blurs faces and number plates before showing them.
 
+`Draw a shape` (experimental) draws a new line (footway, path, track, steps, fence, wall, hedge, row of trees) or area (building, parking, playground, pitch, park, garden, grass, wood, water). Aim the cross at each corner and tap `Add point`, or tap the map; `Undo point` takes the last one back. Turn on the satellite image under Layers to trace what you see. It only makes new shapes: it never changes or joins existing ones, so join a new path to the roads later in a full editor such as iD. A saved shape waits with your other changes, is checked and goes up with them.
+
 ### Entrances and flats
 
 `Entrances and flats` in the Places panel shows the buildings around you (zoom in to street level) with their entrances: green when they have flat numbers or a letter, orange when not.

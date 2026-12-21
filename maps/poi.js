@@ -51,7 +51,7 @@
       "poi.addr.num": "House number", "poi.addr.street": "Street", "poi.addr.add": "Add address",
       "poi.addr.bad": "A number like 12, 12A or 12-14, and a street.", "poi.addr.done": "Address {n} added",
       "poi.addr.loading": "Looking for street names around…",
-      "poi.scr.btn": "Scribbles", "poi.pnx.btn": "Street photos", "poi.pnx.photo": "Photo for Panoramax",
+      "poi.scr.btn": "Scribbles", "poi.pnx.btn": "Street photos", "poi.pnx.photo": "Photo for Panoramax", "poi.trace.btn": "Draw a shape",
       "poi.upload": "Upload ({n})",
       "poi.pending": "Changes waiting: {n}",
       "poi.edit": "Edit details",
@@ -115,7 +115,7 @@
       "poi.addr.num": "Αριθμός", "poi.addr.street": "Οδός", "poi.addr.add": "Προσθήκη διεύθυνσης",
       "poi.addr.bad": "Ένας αριθμός όπως 12, 12Α ή 12-14, και μια οδός.", "poi.addr.done": "Προστέθηκε η διεύθυνση {n}",
       "poi.addr.loading": "Αναζήτηση ονομάτων δρόμων γύρω…",
-      "poi.scr.btn": "Σκαριφήματα", "poi.pnx.btn": "Φωτογραφίες δρόμου", "poi.pnx.photo": "Φωτογραφία για το Panoramax",
+      "poi.scr.btn": "Σκαριφήματα", "poi.pnx.btn": "Φωτογραφίες δρόμου", "poi.pnx.photo": "Φωτογραφία για το Panoramax", "poi.trace.btn": "Σχεδίαση σχήματος",
       "poi.upload": "Αποστολή ({n})",
       "poi.pending": "Αλλαγές σε αναμονή: {n}",
       "poi.edit": "Επεξεργασία",
@@ -279,7 +279,8 @@
       if (e.srv !== A.server()) return;
       if (e.op === "create") {
         var k = "c" + e.id;
-        out[k] = { key: k, t: "n", id: 0, lat: e.lat, lon: e.lon, tags: P.applySet({}, e.set), base: {}, edit: e };
+        out[k] = { key: k, t: e.t, id: 0, lat: e.lat, lon: e.lon, tags: P.applySet({}, e.set), base: {}, edit: e };
+        if (e.pts) { out[k].pts = e.pts; out[k].shp = e.shp; }       // wave E5: a new line or area
         return;
       }
       var v = out[e.t + e.oid];
@@ -350,6 +351,12 @@
     var v = view();
     Object.keys(v).forEach(function (k) {
       var p = v[k];
+      if (p.pts) {                                         // wave E5: a new shape waiting to upload
+        var opt = { color: "#ff2bd6", weight: 4, dashArray: "6 5", fillOpacity: 0.15 };
+        var sh = p.shp === "area" ? L.polygon(p.pts, opt) : L.polyline(p.pts, opt);
+        sh.on("click", function () { show(k); });
+        layer.addLayer(sh);
+      }
       var mk = L.marker([p.lat, p.lon], { icon: dotIcon(p), keyboard: true, title: label(p) });
       mk.on("click", function () { show(k); });
       layer.addLayer(mk);
@@ -423,6 +430,7 @@
     if (ED && ED.addrTags) row.appendChild(button(t("addr.btn"), "osm-btn poi-addr-btn", function () { go({ v: "addr" }); }));
     if (window.__orosMapsScrib) row.appendChild(button(t("scr.btn"), "osm-btn poi-scr-btn", function () { window.__orosMapsScrib.setMode(true); }));
     if (window.__orosMapsPnx) row.appendChild(button(t("pnx.btn"), "osm-btn poi-pnx-list", function () { window.__orosMapsPnx.setMode(true); }));
+    if (window.__orosMapsTrace) row.appendChild(button(t("trace.btn"), "osm-btn poi-trace-btn", function () { window.__orosMapsTrace.setMode(true); }));
     var mine = mineHere();
     if (mine.length) row.appendChild(button(t("upload", { n: mine.length }), "osm-btn primary", openUpload));
     body.appendChild(row);
@@ -548,6 +556,10 @@
           map.panTo([p.lat, p.lon]);
           go({ v: "move", key: key });
         }));
+        r2.appendChild(button(t("del"), "osm-btn", function () {
+          confirmDlg(t("del.ask", { n: label(p) }), function () { removePlace(p); });
+        }));
+      } else if (!p.id) {                                  // wave E5: a new shape not sent yet
         r2.appendChild(button(t("del"), "osm-btn", function () {
           confirmDlg(t("del.ask", { n: label(p) }), function () { removePlace(p); });
         }));
@@ -1118,6 +1130,12 @@
 
     var prep = list.reduce(function (pr, e) {
       return pr.then(function () {
+        if (e.op === "create" && e.t === "w") {            // wave E5: nodes, then the way
+          var sh = P.shapeItems(e, nextNeg);
+          nextNeg = sh.next;
+          sh.items.forEach(function (x) { items.push(x); used.push(x.type === "way" ? e : null); });
+          return;
+        }
         if (e.op === "create") {
           var it = { op: "create", type: "node", id: nextNeg--, lat: e.lat, lon: e.lon, tags: P.cleanTags(e.set) };
           byOld[it.id] = e; items.push(it); used.push(e);
@@ -1165,7 +1183,7 @@
           var res = P.parseDiffResult(xml);
           return A.request("PUT", "/api/0.6/changeset/" + csId + "/close", null, srv, { text: true, body: "" })
             .catch(function () {}).then(function () {
-              if (H.csDone) H.csDone("places", csId, items.length, comment, srv);   // wave E3: history
+              if (H.csDone) H.csDone("places", csId, used.filter(Boolean).length, comment, srv);   // wave E3: history
               return res;
             });
         });
@@ -1174,19 +1192,22 @@
       if (!res) { render(); return; }
       // Apply to the local cache so the map shows the result before
       // Overpass catches up.
+      var n = 0;
       items.forEach(function (it, i) {
         var e = used[i];
+        if (!e) return;                                    // a node of a new shape
+        n++;
         var r = res.filter(function (x) { return x.old === it.id && x.type === it.type; })[0];
         if (it.op === "delete") delete places[e.t + e.oid];
         else {
           var id = it.op === "create" ? (r && r.id) : it.id;
           if (id) places[it.type.charAt(0) + id] = { t: it.type.charAt(0), id: id,
-            lat: it.lat !== undefined ? it.lat : (places[e.t + e.oid] || {}).lat,
-            lon: it.lon !== undefined ? it.lon : (places[e.t + e.oid] || {}).lon, tags: it.tags };
+            lat: it.lat !== undefined ? it.lat : e.oid ? (places[e.t + e.oid] || {}).lat : e.lat,
+            lon: it.lon !== undefined ? it.lon : e.oid ? (places[e.t + e.oid] || {}).lon : e.lon, tags: it.tags };
         }
         dropEdit(e.id);
       });
-      toast(t("up.ok", { n: items.length }));
+      toast(t("up.ok", { n: n }));
       if (conflicts.length) setTimeout(function () { toast(t("up.conflict", { k: conflicts.join(", ") })); }, 1500);
       paint();
       if (route.v === "place" && !view()[route.key]) route = { v: "list" };
@@ -1195,7 +1216,7 @@
       uploading = false;
       if (csId) A.request("PUT", "/api/0.6/changeset/" + csId + "/close", null, srv, { text: true, body: "" }).catch(function () {});
       toast(t("up.fail", { e: apiErr(err) }));
-      if (err && err.status === 409) used.forEach(function (e) { markErr(e, "409"); });
+      if (err && err.status === 409) used.forEach(function (e) { if (e) markErr(e, "409"); });
       render();
     });
   }
@@ -1287,7 +1308,22 @@
       if (!p || p.deleted || !add) return false;
       return commit(p, P.applySet(p.tags, add), null, true);
     },
-    view: function () { return view(); }
+    view: function () { return view(); },
+    // wave E5 (trace.js): a new line or area as a waiting change; returns its key
+    addShape: function (shp, pts, tags) {
+      tags = P.cleanTags(tags);
+      var e = { id: newId(), m: 0, dev: A.deviceId(), srv: A.server(), op: "create", t: "w", oid: 0, shp: shp, pts: pts, set: tags };
+      e.name = tags.name || kindName(tags) || "";
+      var pre = idx ? P.matchPreset(idx, tags) : null;
+      e.pre = pre ? pre.id : "";
+      stamp(e);
+      var n = P.normEdit(e);
+      if (!n) return "";
+      data.edits[n.id] = n;
+      saveData();
+      paint();
+      return "c" + n.id;
+    }
   };
   boot();
 })();
