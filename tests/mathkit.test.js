@@ -101,3 +101,14 @@ test("mathkit is loaded by Notes, Wiki and Flashcards with its pack", () => {
     assert.ok(/data-app="[^"]*\bmathkit\b/.test(html), app + " pack");
   }
 });
+
+test("Writer saves equations as LaTeX and offers Insert › Equation", () => {
+  const w = fs.readFileSync(path.join(ROOT, "writer/writer.js"), "utf8");
+  const save = w.slice(w.indexOf("function editorHTMLForSave"), w.indexOf("function applyI18n"));
+  assert.ok(/OrosMath\.strip\(clone\)/.test(save), "editorHTMLForSave strips drawn equations");
+  assert.ok(/OrosMath\.watch\(EL\.editor\)/.test(w));
+  assert.ok(/eqOpen\(null\)/.test(w.slice(w.indexOf("function openInsertMenu"))));
+  const html = fs.readFileSync(path.join(ROOT, "writer/index.html"), "utf8");
+  assert.ok(html.indexOf("../mathkit/mathkit.js") < html.indexOf('src="io.js'), "mathkit before io.js (Markdown import)");
+  assert.ok(/data-app="[^"]*\bmathkit\b/.test(html));
+});

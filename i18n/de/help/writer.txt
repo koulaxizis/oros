@@ -11,6 +11,7 @@ Schreib einfach los; alles speichert sich von selbst.
 ## Schreiben und formatieren
 - Die Symbolleiste hat Rückgängig und Wiederholen, eine Liste der Absatzformate (`Standardtext`, `Überschrift 1` bis `Überschrift 4`, `Zitat`, `Codeblock`), fett, kursiv, unterstrichen, durchgestrichen, Einzug, Listen, Ausrichtung, `Horizontale Linie` und `Seitenumbruch`.
 - `Sonderzeichen` fügt griechische Buchstaben, Mathematik, Pfeile, Währungen, Satzzeichen, Symbole und Emoji ein.
+- `Einfügen` › `Formel…` öffnet ein Fenster, in dem du LaTeX schreibst (zum Beispiel `\frac{a}{b}`) oder Brüche, Wurzeln, Summen, Integrale, Matrizen, griechische Buchstaben und Symbole antippst, mit Vorschau; `In eigener Zeile` setzt sie zentriert in eine eigene Zeile. Klick eine Formel im Text an, um sie zu ändern. Formeln bleiben LaTeX: Der Markdown-Export schreibt `$…$`, und eine Markdown-Datei mit `$…$` oder `$$…$$` kommt mit gezeichneten Formeln herein.
 - `Einfügen` (die Plus-Taste neben der Liste der Absatzformate) fügt einen Link, ein Bild, eine Tabelle, eine horizontale Linie, einen Seitenumbruch, eine Fußnote oder Sonderzeichen ein, auch auf Handys und Tablets. Am Computer öffnet Alt+Rechtsklick in den Text auch ein Schnellmenü mit Formatierung, `Link einfügen`, `Bild einfügen` und `Tabelle einfügen`.
 - `Bild einfügen` hat auch ein Feld `Alternativtext`: ein paar Worte, die Bildschirmleser vorlesen und E-Books behalten. `Automatisch beschreiben` lässt dieses Gerät sie aus dem Bild vorschlagen (beim ersten Mal fragt es, ob ein Bildmodell von etwa 275 MB geladen werden soll, einmal pro Gerät; das Bild verlässt dieses Gerät nie; in einer anderen Sprache als Englisch gehen die Worte durch die Übersetzung auf dem Gerät, wenn sie installiert ist). Prüfe den Vorschlag, bevor du auf `Fertig` tippst.
 - Steht der Cursor in einer Tabelle, erscheint unter der Symbolleiste eine Leiste mit Tabellenwerkzeugen: `Zeile oberhalb`, `Zeile unterhalb`, `Spalte links`, `Spalte rechts`, `Zeile löschen`, `Spalte löschen`, `Kopfzeile` und `Tabelle löschen`.
@@ -94,6 +95,7 @@ Mit der [orOS-Synchronisierung](help:t/sync) erreichen deine Dokumente (Text, Fu
 - Nutze Überschriftenformate: Aus ihnen entsteht das Inhaltsverzeichnis. Mach vor großen Änderungen einen `Schnappschuss`.
 
 ## Grenzen
+- Formeln gehen vorerst als LaTeX-Quelltext (`$…$`) in die Exporte nach Word, ODT, PDF und reinen Text.
 - Ändern zwei Geräte den Text desselben Dokuments vor dem Synchronisieren, gewinnt der neuere Text.
 - Ein PDF enthält keine Absätze oder Formatvorlagen, also leitet der Texteditor sie aus der Seite ab: größere Buchstaben werden Überschriften, eine kurze Zeile ganz in Fett eine kleinere Überschrift, und Zeilen bis zum Rand ein Absatz. Wiederholte Kopf- und Fußzeilen und Seitenzahlen bleiben weg. Bilder und Tabellen aus einem PDF kommen nicht mit, und ein gescanntes PDF (Bilder von Seiten, ohne Text) lässt sich nicht öffnen: Mach es zuerst in [Scanner & PDF](app:scanpdf) durchsuchbar. Vergleiche das Ergebnis mit dem PDF.
 - Tabellen aus RTF und PDF kommen als reiner Text.

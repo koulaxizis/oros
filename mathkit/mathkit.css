@@ -31,3 +31,5 @@
 .om-btn { min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border, #444); background: transparent; color: var(--text, #eee); cursor: pointer; font: inherit; }
 .om-btn.om-primary { background: var(--accent, #d4af37); color: var(--bg, #14120d); border-color: var(--accent, #d4af37); font-weight: 600; }
 .om-btn[disabled] { opacity: .5; cursor: default; }
+[contenteditable="false"].om-math { cursor: pointer; border-radius: 4px; }
+[contenteditable="false"].om-math:hover { background: var(--accent-soft, rgba(212,175,55,.2)); }

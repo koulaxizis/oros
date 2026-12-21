@@ -28,6 +28,8 @@
 // Browser API:
 //   node(doc, tex, display) → <span class="om-math" data-tex> holding
 //                        the source as text until typeset() draws it
+//   strip(root)          drawn nodes back to their "$tex$" text (save)
+//   watch(el)            typesets equations added to el later (editors)
 //   typeset(root) → Promise   draws every .om-math under root with
 //                        KaTeX (vendor/katex, loaded on first use);
 //                        trust off (no \href, \url, \includegraphics,
@@ -229,7 +231,7 @@
   }
 
   function node(doc, tex, display) {
-    var e = doc.createElement(display ? "div" : "span");
+    var e = doc.createElement("span");          // a block by CSS, so it may sit in a <p>
     e.className = "om-math" + (display ? " om-display" : "");
     e.setAttribute("data-tex", String(tex).slice(0, MAX));
     e.textContent = display ? "$$" + tex + "$$" : "$" + tex + "$";
@@ -240,6 +242,33 @@
     split(text).forEach(function (p) {
       parent.appendChild(p.t === "math" ? node(doc, p.tex, p.display) : doc.createTextNode(p.v));
     });
+  }
+
+  // Back to source (for saving an editor's HTML): every drawn node holds
+  // only its "$tex$" text again. Works on a detached clone.
+  function strip(el) {
+    if (!el || !el.querySelectorAll) return el;
+    var list = el.querySelectorAll(".om-math");
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i], tex = m.getAttribute("data-tex") || "", d = m.classList.contains("om-display");
+      m.removeAttribute("data-om-done");
+      m.classList.remove("om-bad");
+      m.textContent = d ? "$$" + tex + "$$" : "$" + tex + "$";
+    }
+    return el;
+  }
+  // Draws equations that appear later in el (an editor: load, undo,
+  // paste), at most once per frame.
+  function watch(el) {
+    if (!el || typeof MutationObserver !== "function" || el.__omWatch) return;
+    var queued = false;
+    el.__omWatch = new MutationObserver(function () {
+      if (queued || !el.querySelector(".om-math:not([data-om-done])")) return;
+      queued = true;
+      (root.requestAnimationFrame || setTimeout)(function () { queued = false; typeset(el); });
+    });
+    el.__omWatch.observe(el, { childList: true, subtree: true });
+    typeset(el);
   }
 
   function typeset(el) {
@@ -403,7 +432,7 @@
   var api = {
     VERSION: VERSION, MAX: MAX, STRINGS: STRINGS, GROUPS: GROUPS, OPTS: OPTS,
     at: at, split: split, has: has, wrap: wrap,
-    node: node, append: append, typeset: typeset, load: load, palette: palette, insert: insert, t: t
+    node: node, append: append, typeset: typeset, strip: strip, watch: watch, load: load, palette: palette, insert: insert, t: t
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OrosMath = api;

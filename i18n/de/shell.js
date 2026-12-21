@@ -486,7 +486,7 @@ orosPack("de", "shell", {
  "cr.pandoc": "Dokumente in andere Formate umwandeln (Konverter, beim ersten Gebrauch geladen)",
  "cr.wasi-shim": "Pandoc im Browser ausführen (Konverter)",
  "cr.magick": "Bilder in andere Formate umwandeln (Konverter, beim ersten Gebrauch geladen)",
- "cr.katex": "Formeln darstellen (Notizen, Wiki, Karteikarten)",
+ "cr.katex": "Formeln darstellen (Notizen, Wiki, Karteikarten, Texteditor)",
  "cr.scowl-via": "Englische Wörter (Wordle, Galgenmännchen)",
  "cr.seclists-most": "Prüfung auf schwache Passwörter (Passwörter)",
  "cr.sheetjs-community": "Excel-/ODS-Dateien (Tabelle, Budget)",
