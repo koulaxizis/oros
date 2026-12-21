@@ -346,8 +346,10 @@
     // back/forward cache): read it once now and on every return.
     refresh(Object.keys(MOVED));
     try { w.addEventListener("pageshow", function (e) { if (e && e.persisted) refresh(Object.keys(MOVED)); }); } catch (e) {}
+    // MEM-1: closed frames leave the list at once.
+    function prune() { wins = wins.filter(function (x) { try { return !x.closed && !!x.document; } catch (e) { return false; } }); }
     function fire(k, was, now, src) {
-      wins = wins.filter(function (x) { try { return !x.closed && !!x.document; } catch (e) { return false; } });
+      prune();
       wins.forEach(function (x) {
         if (x === src) return;
         try {
@@ -360,7 +362,8 @@
       v: 1, id: mark.id,
       moved: function (k) { return Object.prototype.hasOwnProperty.call(MOVED, k); },
       get: get, set: set,
-      join: function (x) { if (wins.indexOf(x) === -1) wins.push(x); },
+      join: function (x) { prune(); if (wins.indexOf(x) === -1) wins.push(x); },
+      leave: function (x) { wins = wins.filter(function (y) { return y !== x; }); prune(); },
       // Settings › Device: characters per moved key (in IndexedDB now)
       sizes: function () { var o = {}; Object.keys(MOVED).forEach(function (k) { var t = get(k); if (t !== null) o[k] = t.length; }); return o; },
       flushed: function () { return new Promise(function (ok) { (function look(n) { if ((!flushing && !Object.keys(queue).length) || n > 200) ok(); else setTimeout(function () { look(n + 1); }, 25); })(0); }); }
@@ -369,6 +372,7 @@
 
   // ---- this window's localStorage, for the moved keys only ----
   store.join(w);
+  if (store === top && store.leave) w.addEventListener("pagehide", function () { store.leave(w); });
   proto.getItem = function (k) {
     if (this === ls && store.moved(String(k))) return store.get(String(k));
     return oGet.apply(this, arguments);
@@ -645,3 +649,14 @@
     put({ kind: "promise", msg: msg === "Error: " || !msg ? "(no message)" : msg, at: "" });
   });
 })();
+
+// MEM-1: observers a frame puts on the shell (watchPalette) go with the page (Bible IX).
+(function (w) {
+  var P = w.MutationObserver && w.MutationObserver.prototype, ob = P && P.observe, held = [];
+  if (w.top === w || !ob) return;
+  P.observe = function (n) {
+    try { if ((n.nodeType === 9 ? n : n.ownerDocument) !== w.document) held.push(this); } catch (e) {}
+    return ob.apply(this, arguments);
+  };
+  w.addEventListener("pagehide", function () { held.splice(0).forEach(function (o) { try { o.disconnect(); } catch (e) {} }); });
+})(window);

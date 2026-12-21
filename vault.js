@@ -62,6 +62,38 @@
   var CHURN_KEY      = "oros-vault-churn";        // device-local: { since, f: { path: [uploads, bytes] } }
   var CHURN_MAX      = 40;
   var MAX_SYNC_TRIES = 2;                         // conflict retry budget
+  // VD-BIG (2026-12-19, orOS USB live test): after every engine cycle the
+  // vault looks at the manifest, and a computer whose orOS Drive is
+  // uploading moves it every minute. A manifest that lists a computer's
+  // mirror (Chris's Documents: 84k files) costs ~500 MB of memory to
+  // fetch, open and apply; once a minute it pushed the page past
+  // Chromium's 8 GiB limit and the tab died. When the last manifest was
+  // big and this device has nothing to send, the engine's look waits
+  // BIG_GAP_MS after the last full read (a timer catches up then). Every
+  // other reason (boot, visible, online, local edits, manual) reads at
+  // once, so nothing local waits and nothing is lost; only other
+  // devices' changes show up to BIG_GAP_MS later here.
+  var BIG_MANIFEST   = 2 * 1024 * 1024;           // bytes of the encrypted manifest
+  var BIG_GAP_MS     = 5 * 60 * 1000;
+  var BIG_REASONS    = { engine: true };
+  // VD-BIG2 (live test 2026-12-19, again): with the engine's look paced
+  // the page still crossed the limit, now while files were being saved:
+  // every save ("debounce", 3 s after the last change) downloaded, opened
+  // and rewrote the whole manifest, three runs in a minute took it from
+  // 3.3 to 6.5 GB. Two answers:
+  //  · the manifest this device last read or wrote is kept in memory,
+  //    frozen, with its revision (cloudCache); while the cloud's revision
+  //    is still that one, a sync uses it instead of downloading it again.
+  //    It is kept only when the revision is certain: read before and
+  //    after the download and the same, or the one the write itself
+  //    returned and the one the cloud then reports. The conditional write
+  //    still decides; a refused one reads the cloud again (VD-5).
+  //  · with a big manifest, a save's sync waits until BIG_PUSH_GAP_MS
+  //    after the last manifest write, so a burst of saves goes up as one.
+  //    The changes are queued on this device meanwhile (nothing waits
+  //    when the page is hidden, comes back, goes online, or on "Sync now").
+  var BIG_PUSH_GAP_MS = 60 * 1000;
+  var BIG_PUSH_REASONS = { debounce: true };
   // VD-OD: files under DRIVE_ROOT (folders mirrored from computers and
   // phones by the orOS Drive app) stay in the cloud until opened, so a
   // phone's browser does not fill up with a desktop's folders.
@@ -72,6 +104,11 @@
 
   // ---------- Internal state ----------
   var syncInFlight   = false;
+  var lastPullBytes  = 0;                         // VD-BIG: size of the last manifest read
+  var lastPullAt     = 0;
+  var lastPushAt     = 0;                         // VD-BIG2: last manifest write of a big manifest
+  var cloudCache     = null;                      // VD-BIG2: { rev, id, m } (m frozen)
+  var bigTimer       = null;
   var debounceTimer  = null;
   var listeners      = [];                        // status subscribers
 
@@ -749,6 +786,38 @@
     return attempt(false);
   }
 
+  // VD-BIG2: the last big manifest read or written, by revision. Frozen,
+  // so nothing can change the copy behind the cloud's back (strict mode
+  // throws on a write). Another set of vault keys (sign-out, another
+  // cloud: LMID_KEY) makes it count for nothing.
+  function deepFreeze(m) {
+    Object.keys(m.files).forEach(function (p) { if (m.files[p]) Object.freeze(m.files[p]); });
+    if (m.dirs) Object.keys(m.dirs).forEach(function (p) { if (m.dirs[p]) Object.freeze(m.dirs[p]); });
+    Object.freeze(m.files);
+    if (m.dirs) Object.freeze(m.dirs);
+    if (m.more) Object.freeze(m.more);
+    return Object.freeze(m);
+  }
+  function cachePut(rev, m) {
+    cloudCache = rev ? { rev: rev, id: lmIdNow(), m: deepFreeze(m) } : null;
+  }
+  function cacheGet(rev) {
+    if (!cloudCache || rev === null || rev !== cloudCache.rev || cloudCache.id !== lmIdNow()) return null;
+    return cloudCache.m;
+  }
+  // The revision a manifest write returned: Dropbox answers the file's
+  // metadata; anything else (or no answer) is "not known".
+  function revOfPut(res) {
+    try {
+      if (res && typeof res.clone === "function") {
+        return res.clone().json().then(function (j) {
+          return j && typeof j.rev === "string" ? j.rev : null;
+        }, function () { return null; });
+      }
+    } catch (e) {}
+    return Promise.resolve(null);
+  }
+
   function fetchCloudManifest(lm) {
     var idle = getQueue().length === 0 && Object.keys(lm.files).length === 0 &&
                Object.keys(lm.dirs || {}).length === 0;
@@ -764,6 +833,8 @@
       if (rev !== null && rev === getRev() && getQueue().length === 0) {
         return { rev: rev, manifest: { ver: 1, files: lm.files, dirs: lm.dirs, more: lm.more || {} }, same: true };
       }
+      var hit = cacheGet(rev);
+      if (hit) return { rev: rev, manifest: hit };
       if (rev === null) {
         // No manifest in the cloud — empty vault (first run / after wipe)
         try { localStorage.setItem(ABSENT_KEY, String(Date.now())); } catch (e) {}
@@ -771,9 +842,16 @@
       }
       return ST().getObject(MANIFEST_KEY).then(function (buf) {
         if (!buf) return { rev: null, manifest: emptyManifest() };
+        lastPullBytes = buf.byteLength || 0;
+        lastPullAt = Date.now();
         return openManifest(buf).then(function (m) {
           try { localStorage.removeItem(ABSENT_KEY); } catch (e) {}
-          return { rev: rev, manifest: m };
+          if (buf.byteLength < BIG_MANIFEST) return { rev: rev, manifest: m };
+          // The download is that revision only if the cloud still says so.
+          return ST().getRevision(MANIFEST_KEY).then(function (after) {
+            if (after === rev) cachePut(rev, m);
+            return { rev: rev, manifest: m };
+          }, function () { return { rev: rev, manifest: m }; });
         });
       });
     });
@@ -1233,8 +1311,15 @@
       lm.dirs = dirsMerge(lm.dirs, null, Date.now());
       var plain = new TextEncoder().encode(JSON.stringify(doc));
       return sealV2(plain.buffer).then(function (sealed) {
+        var size = sealed.byteLength || 0;
+        plain = null;
         return ST().putObject(MANIFEST_KEY, new Blob([sealed]), cloud.rev)
           .then(function (res) {
+            cloudCache = null;
+            if (size >= BIG_MANIFEST) {
+              lastPullBytes = size;
+              lastPushAt = Date.now();
+            }
             queueSettle(done);
             try { localStorage.removeItem(ABSENT_KEY); } catch (e) {}
             // The new manifest has landed: legacy objects that no
@@ -1249,7 +1334,16 @@
             });
             noteSent(sent);
             noteChurn(sent);
-            return res;
+            if (size < BIG_MANIFEST) return res;
+            // VD-BIG2: what was just written is the cloud's manifest, if
+            // the write's own revision is the one the cloud reports now.
+            return revOfPut(res).then(function (mine) {
+              if (!mine) return res;
+              return ST().getRevision(MANIFEST_KEY).then(function (now) {
+                if (now === mine) cachePut(mine, { ver: 1, files: doc.files, dirs: doc.dirs, more: manifestMore(doc) });
+                return res;
+              }, function () { return res; });
+            });
           });
       });
     });
@@ -1540,6 +1634,27 @@
   }
 
   // ---------- Full sync (pull → apply → push-if-queued) ----------
+  // VD-BIG: the engine's look at a big manifest waits for its turn.
+  function bigWait(reason) {
+    if (lastPullBytes < BIG_MANIFEST) return 0;
+    var left = 0;
+    if (BIG_REASONS[reason] && !getQueue().length) left = lastPullAt + BIG_GAP_MS - Date.now();
+    else if (BIG_PUSH_REASONS[reason] && lastPushAt) left = lastPushAt + BIG_PUSH_GAP_MS - Date.now();
+    return left > 0 ? left : 0;
+  }
+  var bigAt = 0;
+  function armBig(ms) {
+    var at = Date.now() + ms + 1000;
+    if (bigTimer && bigAt <= at) return;            // one already comes sooner
+    if (bigTimer) clearTimeout(bigTimer);
+    bigAt = at;
+    bigTimer = setTimeout(function () {
+      bigTimer = null;
+      if (!usable()) return;
+      if (syncInFlight) { armBig(5000); return; }
+      sync("late").catch(function () {});
+    }, ms + 1000);
+  }
   // P5: a sync still running after LONG_SYNC keeps the computer awake
   // until it ends (Quick settings › Keep awake › While a long job runs).
   var LONG_SYNC = 30000;
@@ -1560,6 +1675,8 @@
   function sync(reason) {
     if (syncInFlight) return Promise.reject(new Error("vault busy"));
     if (!usable())    return Promise.resolve({ ok: true, skipped: true });
+    var wait = bigWait(reason);
+    if (wait) { armBig(wait); return Promise.resolve({ ok: true, skipped: true, later: wait }); }
     syncInFlight = true;
     var passStart = Date.now();
     emit("start", reason);
@@ -2278,6 +2395,8 @@
     // VD-SETTLE: how big a file waits, and for how long.
     settleBytes: SETTLE_BYTES,
     settleMs: SETTLE_MS,
+    bigGapMs: BIG_GAP_MS,
+    bigPushGapMs: BIG_PUSH_GAP_MS,
     settleMaxMs: SETTLE_MAX_MS
   };
 

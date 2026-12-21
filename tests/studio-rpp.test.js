@@ -223,7 +223,7 @@ test("Signalsmith Stretch is vendored with its licence and credited; .rpp reads 
   assert.match(read("CREDITS.md"), /Signalsmith Stretch/);
   assert.match(read("shell.js"), /k: "cr\.signalsmith"/);
   assert.match(read("studio/stretch.js"), /\.\.\/vendor\/signalsmith-stretch\/SignalsmithStretch\.js/);
-  assert.match(read("assistant/claudefiles.js"), /rpp: 1 \};/);
+  assert.match(read("assistant/claudefiles.js"), /rpp: 1,[^}]*\};/);
   const K = read("studio/commands.js");
   assert.match(K, /\\\.\(\?:orosstudio\|rpp\)\$\/i/);
 });
@@ -232,5 +232,5 @@ test("Studio opens the lanes REAPER showed (VIS 1)", () => {
   const js = fs.readFileSync(path.join(__dirname, "..", "studio/studio.js"), "utf8");
   assert.match(js, /rppShowLanes\(r\.pid, out\.shown\);/);
   assert.match(js, /prefs\.auto\[tr\.id\] = true; prefs\.autoSel\[tr\.id\] = k;/);
-  assert.equal(R.VERSION, "1.10.0");
+  assert.equal(R.VERSION, "1.11.0");
 });

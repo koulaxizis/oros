@@ -17,6 +17,13 @@
 --   4. Start the lock with REAPER: adds "orOS-Studio-lock.lua" to
 --      Scripts/__startup.lua (asks first), so Studio knows when REAPER has
 --      a project open.
+--   5. Use this song's tunings: orOS Studio keeps a song's Scala tunings
+--      (NULL JSFX Tuning User 1-8) beside its .rpp in "null_jsfx_tuning";
+--      REAPER's NULL instruments read them from one folder for every
+--      project (<resource path>/Data/null_jsfx_tuning). This copies the
+--      song's files there (asks first; files they replace are kept in
+--      "null_jsfx_tuning/before <date>"), then opens the project again
+--      so the instruments read them.
 -- No SWS or other extension is needed (REAPER 6.37 or later).
 
 local function msg(s) reaper.ShowConsoleMsg(s .. "\n") end
@@ -225,8 +232,43 @@ local function startup()
   dofile(lock)
 end
 
+-- 5. Use this song's tunings (TUN-SONG)
+local function readAll(p) local f = io.open(p, "rb"); if not f then return nil end; local s = f:read("*a"); f:close(); return s end
+local function tunings()
+  local src = projdir .. S .. "null_jsfx_tuning"
+  local dst = reaper.GetResourcePath() .. S .. "Data" .. S .. "null_jsfx_tuning"
+  local list, same = {}, 0
+  for k = 1, 8 do
+    local n = string.format("user-%02d.txt", k)
+    local t = readAll(src .. S .. n)
+    if t then
+      if readAll(dst .. S .. n) == t then same = same + 1 else list[#list + 1] = n end
+    end
+  end
+  if #list == 0 then
+    reaper.MB(same > 0 and "REAPER already uses this song's tunings." or
+              "This song has no tunings from orOS Studio (no null_jsfx_tuning folder beside the .rpp).", "orOS Studio", 0)
+    return
+  end
+  if not ask("Copy this song's tunings into\n" .. dst .. "?\n\n" .. table.concat(list, ", ") ..
+             "\n\nREAPER's NULL instruments read User 1-8 from there in every project. Files they replace are kept in \"before <date>\". Then the project opens again (it is saved first).") then return end
+  reaper.RecursiveCreateDirectory(dst, 0)
+  local keep = dst .. S .. "before " .. os.date("%Y-%m-%d %H%M%S")
+  for _, n in ipairs(list) do
+    if exists(dst .. S .. n) then
+      reaper.RecursiveCreateDirectory(keep, 0)
+      if not copy(dst .. S .. n, keep .. S .. n) then reaper.MB("Could not keep " .. n .. " in " .. keep .. ": nothing was copied.", "orOS Studio", 0); return end
+    end
+  end
+  local bad = {}
+  for _, n in ipairs(list) do if not copy(src .. S .. n, dst .. S .. n) then bad[#bad + 1] = n end end
+  if #bad > 0 then reaper.MB("Could not copy: " .. table.concat(bad, ", "), "orOS Studio", 0); return end
+  reaper.Main_SaveProject(proj, false)
+  reaper.Main_openProject("noprompt:" .. projfn)
+end
+
 gfx.init("orOS Studio", 0, 0, 0, reaper.GetMousePosition())
 gfx.x, gfx.y = gfx.mouse_x, gfx.mouse_y
-local choice = gfx.showmenu("Collect the project's media|Freeze the tracks Studio cannot play|Project size||Start the lock with REAPER")
+local choice = gfx.showmenu("Collect the project's media|Freeze the tracks Studio cannot play|Project size||Start the lock with REAPER||Use this song's tunings")
 gfx.quit()
-if choice == 1 then collect() elseif choice == 2 then freeze() elseif choice == 3 then report() elseif choice == 4 then startup() end
+if choice == 1 then collect() elseif choice == 2 then freeze() elseif choice == 3 then report() elseif choice == 4 then startup() elseif choice == 5 then tunings() end
