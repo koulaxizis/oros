@@ -1447,7 +1447,7 @@
       if (!tfx) {
         var src = null;
         part.forEach(function (x) { if (!Array.isArray(x) && x.tag === "SOURCE") src = x; });
-        tfx = frag(item, ["<TAKEFX", "  WNDRECT 0 0 0 0", "  SHOW 0", "  LASTSEL 0", "  DOCKED 0", ">"])[0];
+        tfx = frag(item, ["<TAKEFX", "  SHOW 0", "  LASTSEL 0", "  DOCKED 0", ">"])[0];
         var its = item.items.slice(), at0 = src ? its.indexOf(src) : -1;
         if (at0 < 0) its.push(tfx); else its.splice(at0 + 1, 0, tfx);
         setItems(item, its);

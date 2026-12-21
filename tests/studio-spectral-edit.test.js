@@ -89,7 +89,7 @@ test("P3: Save to REAPER writes a new clip's edits as NULL Spectral Edit (CLAP),
   c.clips[0].sp = SPX; c.clips[0].r = 1.25;
   const r = R.patch(base, c, x.link, o);
   assert.deepEqual(r.report, []);
-  assert.match(r.text, /<SOURCE WAVE\r\n\s+FILE "Media\\vox\.wav"\r\n\s+>\r\n\s+<TAKEFX\r\n\s+WNDRECT 0 0 0 0\r\n\s+SHOW 0\r\n\s+LASTSEL 0\r\n\s+DOCKED 0\r\n\s+BYPASS 0 0 0\r\n\s+<CLAP "CLAP: Spectral Edit \(NULL JSFX\)" tech\.nulljsfx\.spectral_edit/);
+  assert.match(r.text, /<SOURCE WAVE\r\n\s+FILE "Media\\vox\.wav"\r\n\s+>\r\n\s+<TAKEFX\r\n\s+SHOW 0\r\n\s+LASTSEL 0\r\n\s+DOCKED 0\r\n\s+BYPASS 0 0 0\r\n\s+<CLAP "CLAP: Spectral Edit \(NULL JSFX\)" tech\.nulljsfx\.spectral_edit/);
   assert.deepEqual(stateOf(r.text), NS.toDpf("spectral_edit", R.spState(SPX)));
   const pm = paramsOf(r.text);
   assert.equal(+pm.time_base, 0); assert.equal(+pm.playrate, 1.25); assert.equal(+pm.amount, 100); assert.equal(+pm.solo_edit, 0);
