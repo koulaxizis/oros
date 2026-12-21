@@ -637,6 +637,8 @@
       // and carried over to the next (widows), 1-9 (0: as it is)
       if (st.orphans > 0 && x.orph !== st.orphans) { x.orph = st.orphans; n = 1; }
       if (st.widows > 0 && x.wid !== st.widows) { x.wid = st.widows; n = 1; }
+      // T4: the most lines in a row ending in a hyphen (0 = no limit)
+      if (st.hyph_lines >= 0 && x.hyl !== st.hyph_lines) { x.hyl = st.hyph_lines; n = 1; }
       if (st.hyph === "on" || st.hyph === "off") { var hv = st.hyph === "on" ? 1 : 0; if (x.hyph !== hv) { x.hyph = hv; n = 1; } }
       // E4: GREP styles (ext.grep [{ re, cs }] ≤ 10, LY-W5a) and the next style (ext.next)
       var note = function (k) { if (env && env.notes && env.notes.indexOf(k) < 0) env.notes.push(k); };
