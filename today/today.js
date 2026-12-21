@@ -217,6 +217,11 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.sync": "Sync", "d.sync": "Whether this device is in sync with your cloud: last sync, files waiting for orOS Drive, apps waiting or held back, last backup",
+      "sy.off": "Sync is off on this device", "sy.offline": "Offline: changes wait here", "sy.err": "The last sync failed", "sy.busy": "Syncing…", "sy.ok": "Up to date",
+      "sy.last": "Last sync {w}", "sy.files": "{n} files wait to go up to orOS Drive", "sy.files1": "1 file waits to go up to orOS Drive", "sy.fileErr": "orOS Drive: an upload failed; it tries again",
+      "sy.wait": "{n} apps wait to merge", "sy.wait1": "1 app waits to merge", "sy.held": "{n} apps held back from the cloud: check them", "sy.held1": "1 app held back from the cloud: check it",
+      "sy.bk": "Last cloud backup {w}", "sy.bkNone": "No cloud backup from this device yet", "sy.open": "Sync settings",
       "w.tax": "Tax days", "d.tax": "The next VAT return and EFKA contribution, with an estimate from Billing and Budget (Greece)",
       "op.vp": "VAT return", "op.ef": "EFKA", "tx.q": "Every quarter", "tx.m": "Every month", "tx.off": "No VAT",
       "tx.pq": "Q{q} {y}", "tx.vat": "VAT {p}", "tx.efka": "EFKA {p}", "tx.by": "by {d}", "tx.in": "in {n} days", "tx.in1": "tomorrow", "tx.in0": "today",
@@ -507,6 +512,11 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.sync": "Συγχρονισμός", "d.sync": "Αν αυτή η συσκευή είναι συγχρονισμένη με το cloud σου: τελευταίος συγχρονισμός, αρχεία που περιμένουν για το orOS Drive, εφαρμογές που περιμένουν ή κρατήθηκαν, τελευταίο αντίγραφο",
+      "sy.off": "Ο συγχρονισμός είναι κλειστός σε αυτή τη συσκευή", "sy.offline": "Χωρίς σύνδεση: οι αλλαγές περιμένουν εδώ", "sy.err": "Ο τελευταίος συγχρονισμός απέτυχε", "sy.busy": "Συγχρονίζει…", "sy.ok": "Ενημερωμένος",
+      "sy.last": "Τελευταίος συγχρονισμός {w}", "sy.files": "{n} αρχεία περιμένουν να ανέβουν στο orOS Drive", "sy.files1": "1 αρχείο περιμένει να ανέβει στο orOS Drive", "sy.fileErr": "orOS Drive: ένα ανέβασμα απέτυχε· ξαναδοκιμάζει",
+      "sy.wait": "{n} εφαρμογές περιμένουν συγχώνευση", "sy.wait1": "1 εφαρμογή περιμένει συγχώνευση", "sy.held": "{n} εφαρμογές κρατήθηκαν από το cloud: έλεγξέ τες", "sy.held1": "1 εφαρμογή κρατήθηκε από το cloud: έλεγξέ την",
+      "sy.bk": "Τελευταίο αντίγραφο στο cloud {w}", "sy.bkNone": "Δεν υπάρχει ακόμη αντίγραφο στο cloud από αυτή τη συσκευή", "sy.open": "Ρυθμίσεις συγχρονισμού",
       "w.tax": "Φορολογικές ημερομηνίες", "d.tax": "Η επόμενη δήλωση ΦΠΑ και η εισφορά ΕΦΚΑ, με εκτίμηση από την Τιμολόγηση και τα Έσοδα & Έξοδα (Ελλάδα)",
       "op.vp": "Δήλωση ΦΠΑ", "op.ef": "ΕΦΚΑ", "tx.q": "Κάθε τρίμηνο", "tx.m": "Κάθε μήνα", "tx.off": "Χωρίς ΦΠΑ",
       "tx.pq": "{q}ο τρίμηνο {y}", "tx.vat": "ΦΠΑ {p}", "tx.efka": "ΕΦΚΑ {p}", "tx.by": "έως {d}", "tx.in": "σε {n} μέρες", "tx.in1": "αύριο", "tx.in0": "σήμερα",
@@ -847,6 +857,17 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 27: Sync joins a saved layout once, at the end.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-sync")) return;
+      localStorage.setItem("oros-today-sync", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["sync"], ["usage", "ai", "cash"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1671,6 +1692,7 @@
     if (id === "week") return weekWidget(it, res);
     if (id === "daily") return dailyWidget(it, res);
     if (id === "tax") return taxWidget(it, res);
+    if (id === "sync") return syncWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4566,6 +4588,57 @@
     return box;
   }
 
+  // ---------- Πίνακας proposal 27 (BR-TODAY-77): sync ----------
+  // This device's sync state from the shell (host.syncInfo → orosMonitor
+  // syncInfo: counts and times, no account or app names): off, offline,
+  // failed, syncing or up to date; the last sync, files waiting for orOS
+  // Drive, apps waiting to merge or held back, the last cloud backup.
+  // The card opens Settings › Sync; it never syncs or changes anything.
+  function syAgo(ms) {
+    var s = Math.round((ms - Date.now()) / 1000);
+    try {
+      var rf = new Intl.RelativeTimeFormat(loc(), { numeric: "auto" });
+      if (s > -60) return rf.format(0, "second");
+      if (s > -3600) return rf.format(Math.round(s / 60), "minute");
+      if (s > -86400) return rf.format(Math.round(s / 3600), "hour");
+      return rf.format(Math.round(s / 86400), "day");
+    } catch (e) { return new Date(ms).toLocaleString(); }
+  }
+  function syncWidget(it) {
+    var H = host();
+    if (!H || typeof H.syncInfo !== "function") return null;
+    var s = H.syncInfo();
+    if (!s) return null;
+    var box = chartShell(it, "sy-w", t("w.sync"), "");
+    var f = s.files || null, head, lvl = "";
+    if (!s.connected) head = t("sy.off");
+    else if (!s.online) { head = t("sy.offline"); lvl = "warn"; }
+    else if (s.err) { head = t("sy.err"); lvl = "late"; }
+    else if (s.level === "busy") head = t("sy.busy");
+    else { head = t("sy.ok"); lvl = "ok"; }
+    var b = el("button", "sy-head" + (lvl ? " " + lvl : ""));
+    b.type = "button";
+    b.appendChild(el("span", "sy-dot"));
+    b.appendChild(el("span", "sy-t", head));
+    b.setAttribute("aria-label", head + ". " + t("sy.open"));
+    b.addEventListener("click", function () { if (!editing) H.open("settings", { section: "sync" }); });
+    box.appendChild(b);
+    if (!s.connected) return box;
+    var ul = el("ul", "sy-list"), at = Math.max(s.okAt || 0, f && f.lastOkAt || 0);
+    function line(text, warn) { ul.appendChild(el("li", "sy-l" + (warn ? " late" : ""), text)); }
+    if (at) line(t("sy.last", { w: syAgo(at) }));
+    if (s.held) line(s.held === 1 ? t("sy.held1") : t("sy.held", { n: s.held }), true);
+    if (it.size !== "S") {
+      if (f && f.queued) line(f.queued === 1 ? t("sy.files1") : t("sy.files", { n: f.queued }));
+      if (f && f.lastError) line(t("sy.fileErr"), true);
+      if (s.deferred) line(s.deferred === 1 ? t("sy.wait1") : t("sy.wait", { n: s.deferred }));
+      if (s.backupAt) line(t("sy.bk", { w: syAgo(s.backupAt) }), Date.now() - s.backupAt > 8 * 864e5);
+      else line(t("sy.bkNone"));
+    }
+    if (ul.childNodes.length) box.appendChild(ul);
+    return box;
+  }
+
   // ---------- Πίνακας proposal 31 (BR-TODAY-76): tax days ----------
   // The next VAT returns (quarterly, or monthly as the card's setting
   // says) with an estimate from Billing (VAT on issued documents minus
@@ -5839,6 +5912,15 @@
     if (H) {
       var off = H.onChange(function () { if (!document.querySelector("dialog[open]")) refresh(); });
       window.addEventListener("pagehide", off);
+      // Πίνακας proposal 27: the sync card follows the shell's sync state
+      // (at most once a second; nothing while a card is dragged or edited).
+      if (typeof H.onSync === "function") {
+        var syT = 0, syOff = H.onSync(function () {
+          if (syT || L.ids(layout).indexOf("sync") < 0) return;
+          syT = setTimeout(function () { syT = 0; if (last && !editing && !document.querySelector(".w.dragging, dialog[open]")) render(); }, 1000);
+        });
+        window.addEventListener("pagehide", syOff);
+      }
     }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
     // A new day while the tab stays open.

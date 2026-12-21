@@ -67,6 +67,7 @@
     syncRestoring:   null,   // A43: name of the backup being restored
     syncOldPassFor:  null,   // A43: backup that needs its old passphrase
     syncAutoErr:     null,   // SY-L2: why the last background sync failed (cleared by a success)
+    syncOkAt:        0,      // Πίνακας proposal 27: ms of the last background sync that went through
 
     // auto-backup mode: "off" | "daily" | "weekly" | "monthly"
     autoexport:      "off"
@@ -13516,6 +13517,7 @@
           renderMenu();
         } else {
           setSyncDot("synced", 4000);   // transient green, then auto
+          state.syncOkAt = Date.now();   // Πίνακας proposal 27: the last background sync that went through
           if (state.syncAutoErr) { state.syncAutoErr = null; renderMenu(); }
         }
       });
@@ -17992,7 +17994,17 @@
         if (i !== -1) monListeners.splice(i, 1);
       };
     },
-    syncState: ovSyncState
+    syncState: ovSyncState,
+    // Πίνακας proposal 27 (BR-TODAY-77): the sync state for the
+    // Dashboard, counts and times only (no account, no app names).
+    syncInfo: function () {
+      var s = monSync(), S = window.orosSync, held = 0, bk = 0;
+      try { held = S && S.heldSlices ? S.heldSlices().length : 0; } catch (e) {}
+      try { bk = parseInt(localStorage.getItem("oros-sync-last-backup") || "0", 10) || 0; } catch (e) {}
+      return { connected: s.connected, provider: s.provider === "webdav" || s.provider === "dropbox" ? s.provider : (s.provider ? "other" : ""),
+               dirty: s.dirty, deferred: s.deferred, held: held, files: s.files, err: !!state.syncAutoErr,
+               okAt: state.syncOkAt || 0, backupAt: bk, online: navigator.onLine !== false, level: ovSyncState(s).level };
+    }
   };
   if (window.orosSync && window.orosSync.onAutoSync) {
     window.orosSync.onAutoSync(function (kind) { if (kind !== "start") { monChanged(); if (ov) ovRenderSys(); } });

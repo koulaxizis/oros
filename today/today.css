@@ -1080,3 +1080,12 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .tx-w .rs-a.late { color: var(--warn, #c0392b); font-weight: 600; }
 .tx-w .rs-p { grid-column: 1 / -1; color: var(--text-dim); font-size: .85em; }
 .tx-w .tx-sub { font-size: .8em; }
+.sy-w .sy-head { display: flex; align-items: center; gap: 8px; width: calc(100% - 24px); margin: 4px 12px; min-height: 36px; padding: 4px 6px; font: inherit; font-weight: 600; color: inherit; text-align: start; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.sy-w .sy-head:hover { background: var(--accent-soft); }
+.sy-w .sy-head:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.sy-w .sy-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--text-dim); }
+.sy-w .sy-head.ok .sy-dot { background: var(--ok, #2e9e5b); }
+.sy-w .sy-head.warn .sy-dot { background: var(--accent, #d4b13a); }
+.sy-w .sy-head.late .sy-dot { background: var(--warn, #c0392b); }
+.sy-w .sy-list { list-style: none; margin: 0 12px 8px; padding: 0 6px; display: flex; flex-direction: column; gap: 2px; color: var(--text-dim); font-size: .9em; }
+.sy-w .sy-l.late { color: var(--warn, #c0392b); font-weight: 600; }

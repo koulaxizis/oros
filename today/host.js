@@ -450,6 +450,16 @@
       return out;
     });
   }
+  // Πίνακας proposal 27 (BR-TODAY-77): this device's sync state
+  // (shell orosMonitor.syncInfo: counts and times only), and fn() on
+  // each change of it (returns the unsubscribe).
+  function syncInfo() {
+    try { return window.orosMonitor && typeof window.orosMonitor.syncInfo === "function" ? window.orosMonitor.syncInfo() : null; } catch (x) { return null; }
+  }
+  function onSync(fn) {
+    try { if (window.orosMonitor && typeof window.orosMonitor.onChange === "function") return window.orosMonitor.onChange(fn); } catch (x) {}
+    return function () {};
+  }
   var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
     var e = env(), version = "";
@@ -800,6 +810,8 @@
     runs: runs,
     runout: runout,
     tax: tax,
+    syncInfo: syncInfo,
+    onSync: onSync,
     board: board,
     aiUse: aiUse,
     ship: ship,
