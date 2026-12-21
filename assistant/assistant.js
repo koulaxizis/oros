@@ -277,6 +277,7 @@
       "img.opt.sdwebui": "Stable Diffusion WebUI / Forge on my computer (free, open source)",
       "img.opt.comfyui": "ComfyUI on my computer (free, open source)",
       "img.steps.comfyui": "Install ComfyUI on your computer (free and open source; a graphics card is fastest, a processor works too, slowly) and put an SDXL checkpoint in its models/checkpoints folder.|Start it with these options: --listen 127.0.0.1 --enable-cors-header {origin}|Leave the address as http://127.0.0.1:8188 and type the checkpoint's file name as the model (e.g. sd_xl_base_1.0.safetensors), then press Test.|Everything stays on your computer.",
+      "img.find": "Find an image AI on this computer", "img.finding": "Looking for ComfyUI and Stable Diffusion WebUI on this computer…", "img.found": "Found on this computer: {names}.", "img.findNone": "Nothing found on this computer. Start ComfyUI or WebUI with the options in its steps below, then look again.", "img.useIt": "Use {name}", "img.models": "List the models on this computer", "img.modelsN": "{n} models found: pick one in the Model field.", "img.modelsNone": "No models found. Put a checkpoint in its models folder and try again.", "img.lic.horde": "Free. Volunteers run open models (the default is AlbedoBase XL, an SDXL model under the CreativeML Open RAIL++-M licence): the pictures may be used, also commercially, within the model's use rules.", "img.lic.pollinations": "Paid with Pollen, from your own account. The pictures' use follows Pollinations' terms and the model's licence (FLUX).", "img.lic.huggingface": "A small free monthly credit, then paid, from your own account. The licence is the model's: FLUX.1-schnell (the default) is Apache-2.0.", "img.lic.openai": "Paid per picture, from your own account. Under OpenAI's terms the pictures are yours to use.", "img.lic.stability": "Paid with credits, from your own account. The pictures' use follows Stability AI's licence and terms.", "img.lic.sdwebui": "Free and on your computer: nothing leaves it. The licence is your model's (SDXL base 1.0: CreativeML Open RAIL++-M).", "img.lic.comfyui": "Free and on your computer: nothing leaves it. The licence is your checkpoint's (SDXL base 1.0: CreativeML Open RAIL++-M).",
       "img.howTo": "How to switch it on", "img.can": "Can also do: Magic edit, Magic expand.", "img.cant": "Image from text only (no Magic edit or Magic expand).",
       "img.same": "The same key as {name} for text in the Assistant.",
       "img.model": "Model (optional)", "img.base": "Address of your computer's WebUI",
@@ -1145,6 +1146,7 @@
       "img.opt.sdwebui": "Stable Diffusion WebUI / Forge στον υπολογιστή μου (δωρεάν, ανοιχτός κώδικας)",
       "img.opt.comfyui": "ComfyUI στον υπολογιστή μου (δωρεάν, ανοιχτός κώδικας)",
       "img.steps.comfyui": "Εγκατάστησε το ComfyUI στον υπολογιστή σου (δωρεάν και ανοιχτού κώδικα· πιο γρήγορο με κάρτα γραφικών, δουλεύει και με τον επεξεργαστή, αργά) και βάλε ένα μοντέλο SDXL στον φάκελο models/checkpoints.|Ξεκίνα το με αυτές τις επιλογές: --listen 127.0.0.1 --enable-cors-header {origin}|Άφησε τη διεύθυνση http://127.0.0.1:8188 και γράψε ως μοντέλο το όνομα αρχείου του (π.χ. sd_xl_base_1.0.safetensors), μετά πάτησε Δοκιμή.|Όλα μένουν στον υπολογιστή σου.",
+      "img.find": "Βρες AI εικόνας σε αυτόν τον υπολογιστή", "img.finding": "Αναζήτηση για ComfyUI και Stable Diffusion WebUI σε αυτόν τον υπολογιστή…", "img.found": "Βρέθηκε σε αυτόν τον υπολογιστή: {names}.", "img.findNone": "Δεν βρέθηκε τίποτα σε αυτόν τον υπολογιστή. Ξεκίνα το ComfyUI ή το WebUI με τις επιλογές των βημάτων του παρακάτω και ψάξε ξανά.", "img.useIt": "Χρήση του {name}", "img.models": "Δες τα μοντέλα αυτού του υπολογιστή", "img.modelsN": "Βρέθηκαν {n} μοντέλα: διάλεξε ένα στο πεδίο Μοντέλο.", "img.modelsNone": "Δεν βρέθηκαν μοντέλα. Βάλε ένα checkpoint στον φάκελο models και ξαναδοκίμασε.", "img.lic.horde": "Δωρεάν. Εθελοντές τρέχουν ανοιχτά μοντέλα (το προεπιλεγμένο είναι το AlbedoBase XL, μοντέλο SDXL με άδεια CreativeML Open RAIL++-M): οι εικόνες χρησιμοποιούνται, και εμπορικά, μέσα στους κανόνες χρήσης του μοντέλου.", "img.lic.pollinations": "Πληρώνεται με Pollen, από τον δικό σου λογαριασμό. Η χρήση των εικόνων ακολουθεί τους όρους του Pollinations και την άδεια του μοντέλου (FLUX).", "img.lic.huggingface": "Μικρή δωρεάν μηνιαία πίστωση, μετά επί πληρωμή, από τον δικό σου λογαριασμό. Η άδεια είναι του μοντέλου: το FLUX.1-schnell (προεπιλογή) είναι Apache-2.0.", "img.lic.openai": "Χρέωση ανά εικόνα, από τον δικό σου λογαριασμό. Με τους όρους της OpenAI οι εικόνες είναι δικές σου για χρήση.", "img.lic.stability": "Πληρώνεται με credits, από τον δικό σου λογαριασμό. Η χρήση των εικόνων ακολουθεί την άδεια και τους όρους της Stability AI.", "img.lic.sdwebui": "Δωρεάν και στον υπολογιστή σου: τίποτα δεν φεύγει από αυτόν. Η άδεια είναι του μοντέλου σου (SDXL base 1.0: CreativeML Open RAIL++-M).", "img.lic.comfyui": "Δωρεάν και στον υπολογιστή σου: τίποτα δεν φεύγει από αυτόν. Η άδεια είναι του checkpoint σου (SDXL base 1.0: CreativeML Open RAIL++-M).",
       "img.howTo": "Πώς το ενεργοποιείς", "img.can": "Κάνει επίσης: Μαγική επεξεργασία, Μαγική επέκταση.", "img.cant": "Μόνο Εικόνα από κείμενο (όχι Μαγική επεξεργασία ή επέκταση).",
       "img.same": "Το ίδιο κλειδί με το {name} για κείμενα στον Βοηθό.",
       "img.model": "Μοντέλο (προαιρετικό)", "img.base": "Διεύθυνση του WebUI στον υπολογιστή σου",
@@ -12693,6 +12695,34 @@
       var imPref = IA.readPref();
       imSel.value = imPref.prov;
       secI.appendChild(imSel);
+      // AI-SET (Chris 2026-12-21, proposal 3): find ComfyUI or WebUI on this
+      // computer, only when asked (Chrome asks about the local network once)
+      if (typeof IA.detectLocal === "function") {
+        var fRow = el("div", "row"), fStat = el("p", "key-status"), fUse = el("div", "row links");
+        fStat.setAttribute("role", "status");
+        var fBtn = button(t("img.find"), "small", function () {
+          fBtn.disabled = true;
+          fUse.textContent = "";
+          fStat.classList.remove("ok", "err");
+          fStat.textContent = t("img.finding");
+          IA.detectLocal().then(function (found) {
+            fStat.textContent = found.length ? t("img.found", { names: found.map(function (f) { return IA.PROVIDERS[f.pid].name; }).join(", ") }) : t("img.findNone");
+            fStat.classList.add(found.length ? "ok" : "err");
+            found.forEach(function (f) {
+              fUse.appendChild(button(t("img.useIt", { name: IA.PROVIDERS[f.pid].name }), "small", function () {
+                imPref = { prov: f.pid, base: "", model: "" };
+                imSel.value = f.pid;
+                IA.writePref(imPref);
+                drawImg();
+              }));
+            });
+          }).then(function () { fBtn.disabled = false; });
+        });
+        fRow.appendChild(fBtn);
+        secI.appendChild(fRow);
+        secI.appendChild(fStat);
+        secI.appendChild(fUse);
+      }
       var imBox = el("div", "ws-box img-box");
       secI.appendChild(imBox);
       imSel.addEventListener("change", function () {
@@ -12709,6 +12739,8 @@
         t("img.steps." + pid, { origin: siteOrigin() }).split("|").forEach(function (line) { ol.appendChild(el("li", "", line)); });
         imBox.appendChild(ol);
         imBox.appendChild(el("p", "dlg-hint", t(P.mask ? "img.can" : "img.cant")));
+        // AI-SET (Chris 2026-12-21, proposal 3): what it costs and whose the pictures are
+        imBox.appendChild(el("p", "dlg-hint img-lic", t("img.lic." + pid)));
         var stat = el("p", "key-status");
         stat.setAttribute("role", "status");
         if (P.key !== "no") {
@@ -12781,6 +12813,34 @@
         mIn.value = imPref.model;
         mIn.addEventListener("change", function () { imPref.model = mIn.value.trim(); IA.writePref(imPref); });
         if (!auto) imBox.appendChild(mIn);
+        // AI-SET: the checkpoints this computer's ComfyUI or WebUI has
+        if (P.local && typeof IA.listModels === "function") {
+          var dl = el("datalist");
+          dl.id = "as-img-models";
+          mIn.setAttribute("list", dl.id);
+          imBox.appendChild(dl);
+          var mStat = el("p", "key-status");
+          mStat.setAttribute("role", "status");
+          var mRow = el("div", "row");
+          var mBtn = button(t("img.models"), "small", function () {
+            mBtn.disabled = true;
+            mStat.classList.remove("ok", "err");
+            mStat.textContent = t("img.testing");
+            IA.listModels(IA.use(imPref)).then(function (list) {
+              dl.textContent = "";
+              list.forEach(function (m) { var o = el("option"); o.value = m; dl.appendChild(o); });
+              mStat.textContent = list.length ? t("img.modelsN", { n: list.length }) : t("img.modelsNone");
+              mStat.classList.add(list.length ? "ok" : "err");
+              if (list.length && list.indexOf(mIn.value || P.model) < 0 && !mIn.value) { mIn.value = list[0]; imPref.model = list[0]; IA.writePref(imPref); }
+            }, function () {
+              mStat.textContent = t("img.err.net", { why: "", name: P.name });
+              mStat.classList.add("err");
+            }).then(function () { mBtn.disabled = false; });
+          });
+          mRow.appendChild(mBtn);
+          imBox.appendChild(mRow);
+          imBox.appendChild(mStat);
+        }
         var tRow2 = el("div", "row");
         var tBtn2 = button(t("img.test"), "small", function () {
           tBtn2.disabled = true;

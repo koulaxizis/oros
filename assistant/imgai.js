@@ -563,6 +563,41 @@
     });
   }
 
+  // AI-SET (Chris 2026-12-21, proposal 3): an image AI on this computer.
+  // Only when the owner presses Find (Chrome then asks once about the local
+  // network): ComfyUI answers /system_stats, WebUI / Forge /sdapi/v1/options.
+  // → Promise<[{ pid, base }]>
+  var LOCAL_PROBE = { comfyui: "/system_stats", sdwebui: "/sdapi/v1/options" };
+  function getJSON(url, ms, deps) {
+    deps = deps || {};
+    var f = deps.fetch || fetch, ac = typeof AbortController === "function" ? new AbortController() : null;
+    var tm = ac ? setTimeout(function () { ac.abort(); }, ms || 2500) : 0;
+    return f(url, { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: ac ? ac.signal : undefined }).then(function (r) {
+      if (!r.ok) throw new ImageError("http", "", r.status);
+      return r.json();
+    }).then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e && e.code ? e : new ImageError("net"); });
+  }
+  function detectLocal(deps) {
+    var found = [];
+    return Promise.all(["comfyui", "sdwebui"].map(function (pid) {
+      var base = PROVIDERS[pid].defaultBase;
+      return getJSON(base + LOCAL_PROBE[pid], 2500, deps).then(function (j) { if (j && typeof j === "object") found.push({ pid: pid, base: base }); }, function () {});
+    })).then(function () { return found.sort(function (a, b) { return IDS.indexOf(a.pid) - IDS.indexOf(b.pid); }); });
+  }
+  // The checkpoints the computer has, for the Model field. → Promise<string[]>
+  function listModels(cf, deps) {
+    if (!cf || !cf.p || !cf.p.local) return Promise.resolve([]);
+    var base = cf.base.replace(/\/+$/, "");
+    var clean = function (a) { return (a || []).filter(function (x) { return typeof x === "string" && x && x.length <= 200; }).slice(0, 200); };
+    if (cf.pid === "comfyui") return getJSON(base + "/object_info/CheckpointLoaderSimple", 5000, deps).then(function (j) {
+      var r = j && j.CheckpointLoaderSimple && j.CheckpointLoaderSimple.input && j.CheckpointLoaderSimple.input.required;
+      return clean(r && Array.isArray(r.ckpt_name) && Array.isArray(r.ckpt_name[0]) ? r.ckpt_name[0] : []);
+    });
+    return getJSON(base + "/sdapi/v1/sd-models", 5000, deps).then(function (j) {
+      return clean(Array.isArray(j) ? j.map(function (m) { return m && (m.title || m.model_name); }) : []);
+    });
+  }
+
   // → Promise<Blob[]>; a request with a mark (generate, edit, expand)
   // gives its pictures marked (AI-MARK).
   function run(req, signal, deps) {
@@ -617,7 +652,7 @@
     buildGenerate: generateReq, buildEdit: editReq, buildExpand: expandReq, buildTest: buildTest, buildUpscale: buildUpscale, comfyFlow: comfyFlow,
     xmpPacket: xmpPacket, markBytes: markBytes, markBlob: markBlob, isAIBytes: isAIBytes,
     run: run, ImageError: ImageError, b64Blob: b64Blob, hordeWait: hordeWait, HORDE_ANON: HORDE_ANON,
-    onWait: null
+    onWait: null, detectLocal: detectLocal, listModels: listModels
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosImageAI = api;

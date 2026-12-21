@@ -209,3 +209,25 @@ test("AI-JOB: Photo Lab's AI by hand and the Gate's long AI jobs are wired", () 
   assert.ok(ast.includes("|| aiSlow;"));
   assert.ok(ast.includes('o.waiting = w.prov === "horde"'));
 });
+
+test("AI-SET: finds ComfyUI / WebUI on this computer and lists their models", async () => {
+  const asked = [];
+  const fetch = async (url) => {
+    asked.push(url);
+    if (url === "http://127.0.0.1:8188/system_stats") return { ok: true, json: async () => ({ system: {} }) };
+    if (url === "http://127.0.0.1:7860/sdapi/v1/options") throw new TypeError("refused");
+    if (url === "http://127.0.0.1:8188/object_info/CheckpointLoaderSimple") return { ok: true, json: async () => ({ CheckpointLoaderSimple: { input: { required: { ckpt_name: [["sd_xl_base_1.0.safetensors", "juggernaut.safetensors", 5]] } } } }) };
+    if (url === "http://127.0.0.1:7860/sdapi/v1/sd-models") return { ok: true, json: async () => ([{ title: "v1-5 [abc]" }, { model_name: "xl" }, {}]) };
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+  assert.deepEqual(await IA.detectLocal({ fetch }), [{ pid: "comfyui", base: "http://127.0.0.1:8188" }]);
+  assert.deepEqual(await IA.listModels(IA.use({ prov: "comfyui" }), { fetch }), ["sd_xl_base_1.0.safetensors", "juggernaut.safetensors"]);
+  assert.deepEqual(await IA.listModels(IA.use({ prov: "sdwebui" }), { fetch }), ["v1-5 [abc]", "xl"]);
+  assert.deepEqual(await IA.listModels(IA.use({ prov: "openai" }), { fetch }), []);   // not a computer's own
+  const as = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  IA.IDS.forEach((id) => {
+    assert.equal(as.split('"img.lic.' + id + '"').length, 3, id + " licence line in EN and EL");
+    assert.ok(de.includes('"img.lic.' + id + '"'), id + " in DE");
+  });
+  assert.ok(as.includes("IA.detectLocal().then(") && as.includes("IA.listModels(IA.use(imPref))"));
+});
