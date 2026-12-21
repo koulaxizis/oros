@@ -6,6 +6,7 @@ orosPack("de", "mathkit", {
  "preview": "Vorschau",
  "empty": "Hier erscheint die Formel.",
  "display": "In eigener Zeile",
+ "color": "Farbe",
  "insert": "Einfügen",
  "cancel": "Abbrechen",
  "loading": "Der Formelsatz wird geladen…",

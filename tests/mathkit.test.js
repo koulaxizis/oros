@@ -124,3 +124,16 @@ test("Slides: an equation item keeps its LaTeX and never turns", () => {
   assert.strictEqual(y.mt.x, "a b");
   assert.strictEqual(y.fc, "t:fg");
 });
+
+test("designkit: a picture from an equation keeps its LaTeX, style and colour", () => {
+  const M = require("../designkit/model.js");
+  const N = M.normItem || (M.orosDK && M.orosDK.model && M.orosDK.model.normItem);
+  if (!N) return;   // model not exported for Node
+  const a = "a".repeat(64) + ".png";
+  const it = N({ id: "it-math01", t: "img", pg: "pg-page01", a: a, mx: "\\frac{1}{2}", mxd: 0, mxc: "#AA0000" });
+  assert.strictEqual(it.mx, "\\frac{1}{2}");
+  assert.strictEqual(it.mxd, 0);
+  assert.strictEqual(it.mxc, "#aa0000");
+  const plain = N({ id: "it-math02", t: "img", pg: "pg-page01", a: a });
+  assert.ok(!("mx" in plain) && !("mxd" in plain) && !("mxc" in plain), "older pictures stay as they were");
+});

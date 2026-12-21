@@ -125,6 +125,7 @@
       "preview": "Preview",
       "empty": "The equation shows here.",
       "display": "On its own line",
+      "color": "Colour",
       "insert": "Insert",
       "cancel": "Cancel",
       "loading": "Loading the equation drawer…",
@@ -143,6 +144,7 @@
       "preview": "Προεπισκόπηση",
       "empty": "Η εξίσωση φαίνεται εδώ.",
       "display": "Σε δική της γραμμή",
+      "color": "Χρώμα",
       "insert": "Εισαγωγή",
       "cancel": "Άκυρο",
       "loading": "Φορτώνει ο σχεδιαστής εξισώσεων…",
@@ -331,9 +333,12 @@
       box.style.cssText = "position:absolute;left:-99999px;top:0;display:inline-block;white-space:nowrap;padding:.15em .2em;font-size:48px;line-height:1.2;color:" +
         (/^#[0-9a-fA-F]{3,8}$/.test(o.color || "") ? o.color : "#000");
       draw(K, box, tex, o.display !== false, true);
+      var kd = box.querySelector(".katex-display");
+      if (kd) kd.style.margin = "0";             // the picture is the equation, no space above or below
       doc.body.appendChild(box);
       return (doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve()).then(function () {
-        var rc = box.getBoundingClientRect(), w = Math.max(1, Math.ceil(rc.width)), h = Math.max(1, Math.ceil(rc.height));
+        var rc = box.getBoundingClientRect(), w = Math.ceil(rc.width), h = Math.ceil(rc.height);
+        if (w < 2 || h < 2) { box.remove(); return null; }   // a hidden page lays nothing out
         box.style.position = "static";
         box.style.left = "0";
         var xml = new root.XMLSerializer().serializeToString(box);
@@ -418,6 +423,16 @@
     dsp.appendChild(cb);
     dsp.appendChild(doc.createTextNode(" " + T("display")));
     form.appendChild(dsp);
+    var col = null;                       // a colour, for pictures (Layout, Atelier)
+    if (typeof opts.color === "string") {
+      var cl = el(doc, "label", "om-chk");
+      col = el(doc, "input");
+      col.type = "color";
+      col.value = /^#[0-9a-fA-F]{6}$/.test(opts.color) ? opts.color : "#000000";
+      cl.appendChild(col);
+      cl.appendChild(doc.createTextNode(" " + T("color")));
+      form.appendChild(cl);
+    }
 
     var groups = el(doc, "div", "om-groups");
     GROUPS.forEach(function (g) {
@@ -493,7 +508,7 @@
       var v = ta.value.trim();
       if (!v) return;
       close();
-      if (typeof opts.onInsert === "function") opts.onInsert(wrap(v, cb.checked));
+      if (typeof opts.onInsert === "function") opts.onInsert(wrap(v, cb.checked), { tex: v, display: cb.checked, color: col ? col.value : "" });
     });
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
     ta.focus();

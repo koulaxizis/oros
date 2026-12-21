@@ -220,6 +220,11 @@ Text auf zwei Geräten gleichzeitig geändert? Die andere Fassung wartet unter `
 - PDF-, SVG- und Bildexporte zeigen die Effekte; in PDF/X-1a zählen sie als Transparenz, und der Export meldet das. Ältere orOS-Versionen zeigen das Objekt ohne Effekte.
 - **Claude** setzt sie mit dem Befehl `effects` (Assistent).
 
+## Formeln
+
+Mehr › Formel… öffnet ein Fenster, in dem du LaTeX schreibst (zum Beispiel `\frac{a}{b}`) oder Brüche, Wurzeln, Summen, Integrale, Matrizen, griechische Buchstaben und Symbole antippst, mit Vorschau und Farbe. Die Formel kommt als Bildrahmen mit durchsichtigem Hintergrund auf die Seite, scharf genug für den Druck (etwa 1000 ppi bei 14 pt): Zieh an einer Ecke, um sie zu vergrößern, und doppelklicke sie, um sie zu ändern, in der Größe, die du ihr gegeben hast. Im PDF steht sie als Bild.
+
+
 ## Symbole
 
 Mehr › Symbole… bewahrt eine Gruppe von Objekten auf, die du immer wieder brauchst, etwa ein Logo, ein Abzeichen oder das Emblem einer Reihe. Wähle die Objekte auf einer Seite aus, gib dem Symbol einen Namen und erstelle es: Die Auswahl wird seine erste Platzierung. Platzieren setzt es auf die sichtbare Seite; verschiebe und skaliere jede Platzierung nach Belieben.

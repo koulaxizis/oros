@@ -1905,6 +1905,7 @@
       if (vecOn()) return;
       if (it && it.t === "text") { if (!LY.inframe.isOn()) editText(it.id, w); }
       else if (it && it.t === "path" && ED.vec && ED.vec.canEdit(it)) ED.vec.edit(it.id);
+      else if (it && it.t === "img" && it.mx && window.OrosMath) LY.io.placeEquation(it.id);   // AUT-5
       else if (it && it.t === "img") LY.io.placeImage(it.id);
     });
     cv.addEventListener("contextmenu", function (e) {
