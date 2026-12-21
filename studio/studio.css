@@ -1301,3 +1301,9 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .fx-tun { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 .fx-tun output { flex: 1 1 100%; font-size: .85em; opacity: .85; overflow-wrap: anywhere; }
 .fx-tun .chip { margin-top: 0; }
+
+/* LITE-1: light playback offered when the device cannot keep up */
+.lite-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; background: var(--accent-soft); border-bottom: 1px solid var(--border); color: var(--text); }
+.lite-bar[hidden] { display: none; }
+.lite-bar p { margin: 0; flex: 1 1 220px; min-width: 0; }
+.lite-acts { display: flex; flex-wrap: wrap; gap: 6px; }

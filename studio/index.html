@@ -75,6 +75,16 @@
     </div>
   </div>
 
+  <!-- LITE-1: the device cannot keep up with the effects; light playback offered -->
+  <div id="lite-bar" class="lite-bar" role="alert" hidden>
+    <p id="lite-msg"></p>
+    <div class="lite-acts">
+      <button type="button" id="lite-go" class="chip primary" data-i18n="lite.go">Light playback</button>
+      <button type="button" id="lite-always" class="chip" data-i18n="lite.always">Always on this device</button>
+      <button type="button" id="lite-no" class="chip" data-i18n="lite.no">Not now</button>
+    </div>
+  </div>
+
   <main id="view" tabindex="-1">
     <div id="sheet">
       <div class="row top">
@@ -998,6 +1008,8 @@
     <p id="pf-idle" class="hint small" data-i18n="pf.idle">Play the song to measure.</p>
     <table class="pf-table"><thead><tr><th scope="col" data-i18n="pf.track">Track</th><th scope="col" data-i18n="pf.share">Load</th><th scope="col"><span class="sr-only" data-i18n="fz.freeze">Freeze</span></th></tr></thead><tbody id="pf-rows"></tbody></table>
     <div class="dlg-actions">
+      <button type="button" id="pf-lite" class="chip" data-i18n="lite.btn">Light playback</button>
+      <button type="button" id="pf-live" class="chip" data-i18n="lite.off" hidden>All live again</button>
       <button type="button" id="pf-reset" class="chip" data-i18n="pf.reset">Reset</button>
       <button type="button" id="pf-close" class="chip primary" data-i18n="btn.close">Close</button>
     </div>
