@@ -170,3 +170,6 @@ html, body {
 .sel { min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: inherit; font: inherit; max-width: 100%; }
 .sel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #q-size { margin: 0; }
+/* Marks (QS-MARK-1): the tool row above the picture. */
+.tools-row { align-items: center; margin-bottom: 8px; -webkit-user-select: none; user-select: none; }
+.tools-row .seg { flex: 1 1 260px; }

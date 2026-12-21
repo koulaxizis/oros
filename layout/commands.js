@@ -282,9 +282,15 @@
   // GL-L5-GAPS 1: a story's frames in the order given (chain), or
   // frames out of their chain with an empty story of their own (unlink)
   CATALOG.chain = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
+  // GL-L5-GAPS 4: a footnote or endnote after given words of a story;
+  // notes: their kind, paragraph style and numbering (setup.ext.fn)
+  CATALOG.note = { kind: "doc", args: { story: { t: "str", max: 60, req: 1 }, after_words: { t: "str", max: 200, req: 1 }, text: { t: "str", max: 4000, req: 1 }, n: { t: "int", lo: 1, hi: 500, def: 1 } } };
+  CATALOG.notes = { kind: "doc", args: { kind: { t: "enum", v: ["", "foot", "end"], def: "" }, style: { t: "str", max: 60 }, numbering: { t: "enum", v: ["", "doc", "story"], def: "" } } };
+  // GL-L5-GAPS 20: the contents from paragraph styles, page numbers from the layout
+  CATALOG.contents = { kind: "doc", args: { title_styles: { t: "str", max: 600, req: 1 }, entry_styles: { t: "str", max: 200 }, sep: { t: "str", max: 30 }, page: { t: "int", lo: 0, hi: 9999, def: 0 }, title: { t: "str", max: 120 } } };
   CATALOG.unlink = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
   CATALOG.setname = { kind: "doc", args: { name: { t: "str", max: 120 } } };
-  var W3 = ["chain", "unlink", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  var W3 = ["chain", "unlink", "note", "notes", "contents", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -355,6 +361,10 @@
     "\nchain: frames = text frame ids in reading order (space or comma separated): they become one story's frames in that order (the first frame's story; its other frames follow), so the text runs through them as listed; " +
     "a frame holding the only copy of other text is refused. unlink: frames = text frame ids that leave their chain, each with an empty story of its own; the text flows on in the frames left. " +
     "Frames of one story run in their chain order; frames added without an order run page by page, top to bottom" +
+    "\nnote: a footnote (or endnote, see notes) in story `story` (an id from read_in_app stories) right after the words `after_words` (their n-th occurrence, default 1), with the note's text `text` (new lines = paragraphs); its number follows the notes before it; " +
+    "notes: kind foot | end, style the notes' paragraph style (auto = the built-in one), numbering doc (through the document) | story (from 1 in each story)" +
+    "\ncontents: a contents page from paragraph styles with page numbers from the layout: title_styles «Style:level» comma-separated (levels 1-3, e.g. «Chapter title:1, Section:2»), entry_styles the entries' styles per level (comma-separated, optional), " +
+    "sep the text between title and page (default a tab; in a Greek book « | σελ. »), title the heading (default in the document's language: Περιεχόμενα / Contents / Inhalt), page where a new contents frame goes (default 1; an existing contents story is refilled in place); run it again after changes to bring the numbers up to date" +
     "\nframemod: the frames `frame` (ids as the document's frames list shows, comma-separated; text or picture) get x y (mm from the page's top left) w h (mm; -1 = as it is), " +
     "stroke (an outline colour, as fill; on text and picture frames too) or nostroke true, sw the outline width in pt (-1 = as it is), corner rounded corners in mm (-1 = as it is; not on lines, ellipses or paths), ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill (#rrggbb, cmyk(c,m,y,k) or a swatch's name) or nofill true, opacity 0-100 (-1 = as it is), rot degrees around the frame's centre (0 = upright; -999 or empty = as it is); del true removes them " +
     "(x and y may be negative, into the bleed and slug, down to -(bleed + slug) of that edge, e.g. -3 for a picture to the bleed edge; -1 exactly leaves it as it is; w and h up to the trim plus both bleeds); " +
@@ -926,6 +936,9 @@
       return PRO.setPage(doc, String(st.frame), env.page, now) ? 1 : 0;
     }
     if (st.op === "chain" || st.op === "unlink") return applyChain(doc, st, env, now);
+    if (st.op === "note") return applyNote(doc, st, env, now);
+    if (st.op === "notes") return applyNotes(doc, st, env, now);
+    if (st.op === "contents") return applyContents(doc, st, env, now);
     if (st.op === "framemod") {
       var fmIds = String(st.frame).split(/[\s,]+/).filter(Boolean).slice(0, 200);
       var fmN = PRO.modFrame(doc, fmIds, st, now);
@@ -1101,6 +1114,112 @@
   // that has text and no other frame is refused (its text would have no
   // place). unlink: each frame named leaves its chain with an empty
   // story of its own; the text flows on in the frames left.
+  // GL-L5-GAPS 4: the note's reference goes right after the n-th
+  // occurrence of `after` in the story (one piece: ext.fn id, ext.ft
+  // its text, as the Story Editor's ¹ menu makes it)
+  function applyNote(doc, st, env, now) {
+    var s0 = M.story(doc, st.story);
+    if (!s0) { zNote(env, "note: no story " + st.story + " (read_in_app lists the stories)"); return 0; }
+    var want = String(st.after_words), seen = 0, done = false;
+    (s0.paras || []).some(function (p) {
+      var runs = p.runs || [], plain = runs.map(function (r) { return r.ext && (r.ext.fn || r.ext.xr) ? "" : typeof r.t === "string" ? r.t : ""; }).join(""), from = 0, at;
+      while (!done && (at = plain.indexOf(want, from)) >= 0) {
+        seen++; from = at + 1;
+        if (seen < (st.n || 1)) continue;
+        // the offset in plain text → the run and the place in it
+        var end = at + want.length, pos = 0;
+        for (var i = 0; i < runs.length; i++) {
+          var r = runs[i], txt = r.ext && (r.ext.fn || r.ext.xr) ? "" : typeof r.t === "string" ? r.t : "";
+          if (pos + txt.length >= end && txt.length) {
+            var cut = end - pos, mark = { t: "*", ext: { fn: "n" + M.newId("n").replace(/[^a-z0-9]/gi, "").slice(-10).toLowerCase(), ft: String(st.text).slice(0, 4000) } };
+            ["font", "size", "b", "i", "color", "cs"].forEach(function (k) { if (r[k] !== undefined) mark[k] = r[k]; });
+            var tail = Object.assign({}, r, { t: txt.slice(cut) });
+            r.t = txt.slice(0, cut);
+            runs.splice(i + 1, 0, mark);
+            if (tail.t) runs.splice(i + 2, 0, tail);
+            done = true;
+            break;
+          }
+          pos += txt.length;
+        }
+      }
+      return done;
+    });
+    if (!done) { zNote(env, "note: «" + want.slice(0, 60) + "» was found " + seen + " time(s) in story " + st.story + ", not " + (st.n || 1)); return 0; }
+    M.touch(s0, now);
+    return 1;
+  }
+  function applyNotes(doc, st, env, now) {
+    var x = doc.setup.ext ? JSON.parse(JSON.stringify(doc.setup.ext)) : {}, cur = x.fn && typeof x.fn === "object" ? x.fn : {}, o = { kind: cur.kind === "end" ? "end" : "foot" };
+    if (typeof cur.ps === "string") o.ps = cur.ps;
+    if (cur.r === "story") o.r = "story";
+    if (st.kind) o.kind = st.kind;
+    if (st.numbering) { if (st.numbering === "story") o.r = "story"; else delete o.r; }
+    if (given(st.style)) {
+      if (/^(none|auto)$/i.test(st.style)) delete o.ps;
+      else { var ps = PRO.styleNamed(doc.pstyles, st.style); if (!ps) { zNote(env, "notes: no paragraph style " + st.style); return 0; } o.ps = ps.id; }
+    }
+    if (JSON.stringify(o) === JSON.stringify(x.fn || null)) return 0;
+    x.fn = o; doc.setup.ext = x; M.touch(doc, now);
+    return 1;
+  }
+  // GL-L5-GAPS 20 (and chat-20261212-7 #3): the contents story (ext.hs
+  // "toc") made where none is, the styles kept in setup.ext.toc, the
+  // entries and page numbers filled from the layout (autolay toc) when
+  // Layout runs the command; its heading in the document's language
+  function applyContents(doc, st, env, now) {
+    var heads = [], bad = [];
+    String(st.title_styles).split(",").forEach(function (part) {
+      var m = /^\s*(.+?)\s*(?::\s*([123]))?\s*$/.exec(part);
+      if (!m || !m[1]) return;
+      var ps = PRO.styleNamed(doc.pstyles, m[1]);
+      if (!ps) bad.push(m[1]); else if (!heads.some(function (h) { return h[0] === ps.id; })) heads.push([ps.id, m[2] ? +m[2] : 1]);
+    });
+    if (bad.length) zNote(env, "contents: no paragraph style " + bad.slice(0, 5).join(", "));
+    if (!heads.length) return 0;
+    var o = { ps: heads, sep: given(st.sep) ? String(st.sep) : (langOf(doc) === "el" ? " | σελ. " : "\t") };   // i18n-inline-ok: the Greek «Title | σελ. 12» separator
+    if (given(st.entry_styles)) {
+      o.eps = String(st.entry_styles).split(",").slice(0, 3).map(function (n) { var ps = PRO.styleNamed(doc.pstyles, n.trim()); return ps ? ps.id : ""; });
+    }
+    var x = doc.setup.ext ? JSON.parse(JSON.stringify(doc.setup.ext)) : {};
+    x.toc = o; doc.setup.ext = x;
+    var tst = null;
+    doc.stories.forEach(function (s) { if (s.ext && s.ext.hs === "toc") tst = s; });
+    var title = given(st.title) ? String(st.title) : (langOf(doc) === "el" ? "Περιεχόμενα" : langOf(doc) === "de" ? "Inhalt" : "Contents");   // i18n-inline-ok: the heading in the book's own language
+    if (!tst) {
+      var order = M.pagesInOrder(doc), pg = order[(st.page || 1) - 1];
+      if (!pg) { zNote(env, "contents: no page " + st.page); return 0; }
+      var titlePs = "ps-body", size = 0;
+      doc.pstyles.forEach(function (s) { if (/^ps-h/.test(s.id) && (s.size || 0) > size) { size = s.size || 0; titlePs = s.id; } });
+      var sid = M.newId("st"), idx = order.indexOf(pg), mg = M.margins(doc, M.sideOf(doc, idx)), sz = M.pageSize(doc, pg);
+      tst = { id: sid, m: now, h: [], ext: { hs: "toc" }, paras: [{ ps: titlePs, runs: [{ t: title }] }, { ps: "ps-body", runs: [{ t: "…" + o.sep + "1" }] }] };
+      doc.stories.push(tst);
+      var z = doc.items.reduce(function (a, it) { return it.pg === pg.id ? Math.max(a, it.z || 0) : a; }, 0) + 16;
+      doc.items.push({ id: M.newId("it"), m: now, t: "text", pg: pg.id, story: sid, x: mg.l, y: mg.t, w: Math.max(36, sz.w - mg.l - mg.r), h: Math.max(36, sz.h - mg.t - mg.b), z: z, cols: 1, gut: 0, ins: 0, va: "t", sw: 0 });
+    } else if (given(st.title) && tst.paras[0] && !/\d\s*$/.test((tst.paras[0].runs || []).map(function (r) { return r.t || ""; }).join(""))) {
+      tst.paras[0].runs = [{ t: title }];
+    }
+    M.touch(doc, now);
+    if (typeof env.toc === "function" && typeof env.layout === "function") {
+      var n = env.toc(doc, env.layout(doc));
+      zNote(env, "contents: " + Math.max(0, n) + " entries with their page numbers");
+    } else zNote(env, "contents: made; the entries and page numbers are filled when Layout has the document open");
+    tst.h = [tst.m].concat(tst.h || []).slice(0, 20);
+    M.touch(tst, now);
+    return 1;
+  }
+  // the document's language: setup.ext.lang, else "el" when its text is mostly Greek
+  function langOf(doc) {
+    var l = doc.setup.ext && doc.setup.ext.lang;
+    if (typeof l === "string" && l) return l.slice(0, 2).toLowerCase();
+    var gr = 0, la = 0;
+    (doc.stories || []).slice(0, 40).forEach(function (s) {
+      if (s.ext && s.ext.hs === "toc") return;
+      var x = textOf({ paras: (s.paras || []).slice(0, 40) });
+      gr += (x.match(/[\u0370-\u03ff\u1f00-\u1fff]/g) || []).length; la += (x.match(/[A-Za-z]/g) || []).length;
+    });
+    return gr > la ? "el" : "";
+  }
   function applyChain(doc, st, env, now) {
     var ids = String(st.frames).split(/[\s,]+/).filter(Boolean).slice(0, 400), fr = [], miss = [];
     ids.forEach(function (id) { var it = M.find(doc.items, id); if (it && it.t === "text" && fr.indexOf(it) < 0) fr.push(it); else miss.push(id); });

@@ -189,6 +189,22 @@ test("client: op maps path, to and root; dev and id go as they are", async () =>
   assert.equal(f.calls[0].init.headers["Content-Type"], "application/json");
 });
 
+test("client: Bluetooth (BT-FILES) lists devices and sends a file by its API path", async () => {
+  const f = fakeFetch((url) => (url === "/__oros/fs/bluetooth"
+    ? { status: 200, headers: JSONH, json: { devices: [{ mac: "44:CB:AD:83:7E:2F", name: "ckMobile" }], sends: [] } }
+    : { status: 200, headers: JSONH, json: { ok: true, id: "k1" } }));
+  const c = C.client(f);
+  const st = await c.bluetooth();
+  assert.equal(st.devices[0].name, "ckMobile");
+  const r = await c.op({ op: "btsend", path: "/computer/home/Pictures/a.jpg", dev: "44:CB:AD:83:7E:2F" });
+  assert.equal(r.id, "k1");
+  assert.deepEqual(JSON.parse(f.calls[1].init.body), { op: "btsend", path: "/home/Pictures/a.jpg", dev: "44:CB:AD:83:7E:2F" });
+  await assert.rejects(c.op({ op: "btsend", path: "/internal/a.jpg", dev: "44:CB:AD:83:7E:2F" }), (e) => e.code === "badpath");
+  // elsewhere the launcher has no such call: Files offers nothing
+  const none = C.client(fakeFetch(() => ({ status: 404, headers: JSONH, json: { error: "notfound" } })));
+  await assert.rejects(none.bluetooth(), (e) => e.status === 404);
+});
+
 test("client: write sends replace and ifmtime; read returns the mtime", async () => {
   const f = fakeFetch((url, init) => (init.method === "PUT"
     ? { status: 200, headers: JSONH, json: { ok: true } }

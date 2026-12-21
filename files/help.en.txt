@@ -216,6 +216,7 @@ On the orOS USB stick, on a computer where orOS is installed from it, in orOS Po
 - To bring files into orOS, choose `Copy to the orOS disk…`. To take files out, select them on the orOS disk and choose `Send to Local disk…` (right-click menu or the selection bar). Names that are taken get " (2)"; nothing is overwritten.
 - Every orOS app opens and saves straight on this computer: `Open…` and `Save…` show this computer's folders and disks (Windows disks only for opening). Saving a file you opened from here replaces it in place; if it changed on the computer since you opened it, orOS offers to save your version as a copy and never overwrites the other one. Replacing any other file asks first.
 - The menu of a file or folder also has `Compress to ZIP` (the .zip lands next to it), and a .zip has `Extract here` (into a new folder named after it). A read-only disk cannot take the result.
+- On the orOS USB stick a file's menu, here and on the orOS disk, also has `Send to a phone (Bluetooth)` (files up to 1 GB). Pair the phone first in the System panel › Bluetooth (`Find devices`; the computer is visible to the phone for 3 minutes then). Accept the file on the phone; a message says when it arrived. Files a phone sends here wait for your `Accept` and go to Downloads.
 > Files on this computer are never synced. Only what you copy to the orOS disk joins orOS sync. On a stick without a persistence partition the home folder is emptied when the computer shuts down.
 
 ## Sync and backup

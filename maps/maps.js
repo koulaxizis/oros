@@ -4097,6 +4097,8 @@
     // Wave 7 (transit.js): the planner's points, a location fix, a
     // place name, and a link that reopens a public transport search.
     routeEnds: function () { return { from: routeFrom, to: routeTo }; },
+    // Transit T0: the last fix if it is fresh, never asking the device.
+    knownPos: function () { return userPosFresh() ? userPos : null; },
     locate: function (cb) {
       if (userPosFresh()) { cb(userPos); return; }
       getUserLocation(function (pos) { cb(pos || userPos || null); }, true);

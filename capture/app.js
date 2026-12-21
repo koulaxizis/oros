@@ -10,6 +10,11 @@
 // source's sound and/or the microphone mixed in, pause and resume,
 // up to MAX_BYTES held in memory → Files › Videos (optionally
 // opened in Montage).
+// Marks (QS-MARK-1, Soffitta wave 2 tool 3, Chris 2026-12-20): on the
+// picture, before Save or Copy, the tool row draws an arrow, a box or a
+// blur (pixelate, so a name or a number cannot be read back); Undo takes
+// back the last one. Marks go into the saved and copied PNG and into
+// Copy text, never into the picture Quick settings handed over.
 // Rules that apply to every orOS app:
 //   - R8: this frame has no shell globals; read every shell API
 //     from window.parent, guarded, so ?standalone still works;
@@ -48,6 +53,15 @@
       "btn.send":      "Send to an app…",
       "btn.copy":      "Copy",
       "btn.uncrop":    "Whole picture",
+      "tools":         "Tools",
+      "tool.crop":     "Crop",
+      "tool.arrow":    "Arrow",
+      "tool.box":      "Box",
+      "tool.blur":     "Blur",
+      "btn.unmark":    "Undo mark",
+      "hint.arrow":    "Drag from where the arrow starts to what it points at.",
+      "hint.box":      "Drag around what you want to point out.",
+      "hint.blur":     "Drag over what nobody should read. It is pixelated in the saved picture.",
       "btn.text":      "Copy text",
       "err.text":      "Text recognition could not start. Try again when online.",
       "btn.again":     "Take another",
@@ -117,6 +131,15 @@
       "btn.send":      "Στείλε σε εφαρμογή…",
       "btn.copy":      "Αντιγραφή",
       "btn.uncrop":    "Όλη η εικόνα",
+      "tools":         "Εργαλεία",
+      "tool.crop":     "Περικοπή",
+      "tool.arrow":    "Βέλος",
+      "tool.box":      "Πλαίσιο",
+      "tool.blur":     "Θόλωμα",
+      "btn.unmark":    "Αναίρεση σημαδιού",
+      "hint.arrow":    "Σύρε από εκεί που ξεκινά το βέλος ως αυτό που δείχνει.",
+      "hint.box":      "Σύρε γύρω από αυτό που θέλεις να δείξεις.",
+      "hint.blur":     "Σύρε πάνω σε ό,τι δεν πρέπει να διαβαστεί. Στην αποθηκευμένη εικόνα γίνεται κουκκίδες.",
       "btn.text":      "Αντιγραφή κειμένου",
       "err.text":      "Η αναγνώριση κειμένου δεν ξεκίνησε. Δοκίμασε ξανά με σύνδεση.",
       "btn.again":     "Άλλη λήψη",
@@ -192,6 +215,8 @@
     [].forEach.call(document.querySelectorAll("[data-i18n]"), function (n) { n.textContent = t(n.getAttribute("data-i18n")); });
     document.title = t("app.name") + " · orOS";
     $("mode").setAttribute("aria-label", t("mode.label"));
+    $("tools").setAttribute("aria-label", t("tools"));
+    if (shot.canvas) paintTools();
   }
 
   // ---------- 2. Options (this device only, no sync) ----------
@@ -605,7 +630,7 @@
     }
   }
 
-  var shot = { canvas: null, crop: null };
+  var shot = { canvas: null, crop: null, marks: [], tool: "crop", draft: null };
 
   function grab() {
     var v = $("live");
@@ -622,9 +647,12 @@
   function showShot(cv) {
     shot.canvas = cv;
     shot.crop = null;
+    shot.marks = [];
+    shot.draft = null;
     var view = $("shot");
     view.width = cv.width; view.height = cv.height;
-    view.getContext("2d").drawImage(cv, 0, 0);
+    paintShot();
+    paintTools();
     paintCrop();
     show("shot");
     $("b-save").focus();
@@ -652,6 +680,86 @@
     showShot(cv);
     if (target.shot === "region") toast(t("toast.region"));
     return true;
+  }
+
+  // ---------- 6b. Marks ----------
+  var MARK_RED = "#e53935";
+  function drawMark(ctx, src, m, iw, ih) {
+    if (m.k === "blur") {
+      var w = m.x1 - m.x0, h = m.y1 - m.y0, b = C.blurBlock(iw, ih);
+      var sw = Math.max(1, Math.round(w / b)), sh = Math.max(1, Math.round(h / b));
+      var tmp = document.createElement("canvas");
+      tmp.width = sw; tmp.height = sh;
+      var tc = tmp.getContext("2d");
+      tc.imageSmoothingEnabled = true;
+      tc.drawImage(src, m.x0, m.y0, w, h, 0, 0, sw, sh);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tmp, 0, 0, sw, sh, m.x0, m.y0, w, h);
+      ctx.restore();
+      return;
+    }
+    var lw = C.markWidth(iw, ih);
+    ctx.save();
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    // A thin light edge keeps the red visible on a red or dark screen.
+    [["rgba(255,255,255,.85)", lw + Math.max(2, Math.round(lw / 2))], [MARK_RED, lw]].forEach(function (st) {
+      ctx.strokeStyle = st[0]; ctx.fillStyle = st[0]; ctx.lineWidth = st[1];
+      ctx.beginPath();
+      if (m.k === "box") {
+        ctx.rect(m.x0, m.y0, m.x1 - m.x0, m.y1 - m.y0);
+        ctx.stroke();
+      } else {
+        var hd = C.arrowHead(m, lw);
+        ctx.moveTo(m.x0, m.y0); ctx.lineTo(m.x1, m.y1); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(m.x1, m.y1); ctx.lineTo(hd[0].x, hd[0].y); ctx.lineTo(hd[1].x, hd[1].y); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+    });
+    ctx.restore();
+  }
+  // The picture with its marks (and the one being drawn), at full size.
+  function marked(withDraft) {
+    var cv = shot.canvas, list = shot.marks.slice();
+    if (withDraft && shot.draft) list.push(shot.draft);
+    if (!list.length) return cv;
+    var out = document.createElement("canvas");
+    out.width = cv.width; out.height = cv.height;
+    var ctx = out.getContext("2d");
+    ctx.drawImage(cv, 0, 0);
+    list.forEach(function (m) { drawMark(ctx, cv, m, cv.width, cv.height); });
+    return out;
+  }
+  function paintShot() {
+    var view = $("shot");
+    if (!shot.canvas) return;
+    var ctx = view.getContext("2d");
+    ctx.clearRect(0, 0, view.width, view.height);
+    ctx.drawImage(marked(true), 0, 0);
+  }
+  function paintTools() {
+    [].forEach.call($("tools").children, function (b) {
+      var on = b.getAttribute("data-tool") === shot.tool;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    $("b-unmark").disabled = !shot.marks.length;   // never hidden: the picture must not jump
+    $("crop-box").setAttribute("data-tool", shot.tool);
+    $("shot-hint").textContent = t(shot.tool === "crop" ? "shot.hint" : "hint." + shot.tool);
+  }
+  function setTool(k) {
+    if (k !== "crop" && C.MARK_KINDS.indexOf(k) < 0) return;
+    if (k !== "crop") textOff();
+    shot.tool = k;
+    paintTools();
+  }
+  function unmark() {
+    if (!shot.marks.length) return;
+    textOff();
+    shot.marks.pop();
+    paintShot();
+    paintTools();
   }
 
   // ---------- 7. Crop ----------
@@ -682,21 +790,42 @@
       ev.preventDefault();
       try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       drag = pointAt(ev);
+      drag.tool = shot.tool;
     });
+    // While a mark is drawn the preview shows it; it is kept on release.
+    function markAt(ev) {
+      var p = pointAt(ev), cv = shot.canvas;
+      var a = C.toImage(drag.x, drag.y, p.w, p.h, cv.width, cv.height), b = C.toImage(p.x, p.y, p.w, p.h, cv.width, cv.height);
+      return C.mark(drag.tool, a, b, cv.width, cv.height);
+    }
     box.addEventListener("pointermove", function (ev) {
       if (!drag) return;
+      if (drag.tool !== "crop") {
+        shot.draft = markAt(ev);
+        paintShot();
+        return;
+      }
       var p = pointAt(ev);
       shot.crop = C.cropRect(drag.x, drag.y, p.x, p.y, p.w, p.h, shot.canvas.width, shot.canvas.height);
       paintCrop();
     });
-    function end() { drag = null; }
+    function end(ev) {
+      if (drag && drag.tool !== "crop" && shot.canvas) {
+        var m = ev && ev.type === "pointerup" ? markAt(ev) : null;
+        shot.draft = null;
+        if (m && shot.marks.length < C.MARK_MAX) { textOff(); shot.marks.push(m); }
+        paintShot();
+        paintTools();
+      }
+      drag = null;
+    }
     box.addEventListener("pointerup", end);
     box.addEventListener("pointercancel", end);
   }
 
   // The picture to keep: the crop, or all of it.
   function finalCanvas() {
-    var cv = shot.canvas, r = shot.crop;
+    var cv = marked(false), r = shot.crop;
     if (!r) return cv;
     var out = document.createElement("canvas");
     out.width = r.w; out.height = r.h;
@@ -800,6 +929,7 @@
     textOff();
     shot.canvas = null;
     shot.crop = null;
+    shot.marks = [];
     if (stream) { show("live"); $("b-take").focus(); }
     else start();
   }
@@ -808,6 +938,7 @@
     textOff();
     shot.canvas = null;
     shot.crop = null;
+    shot.marks = [];
     show(stream ? "live" : "idle");
   }
 
@@ -821,6 +952,15 @@
     $("b-copy").addEventListener("click", copy);
     $("b-uncrop").addEventListener("click", function () { textOff(); shot.crop = null; paintCrop(); });
     $("b-text").addEventListener("click", copyTextOf);
+    [].forEach.call($("tools").children, function (b) {
+      b.addEventListener("click", function () { setTool(b.getAttribute("data-tool")); });
+    });
+    $("b-unmark").addEventListener("click", unmark);
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && !$("v-shot").hidden && shot.marks.length) {
+        e.preventDefault(); unmark();
+      }
+    });
     $("b-again").addEventListener("click", again);
     $("b-drop").addEventListener("click", discard);
     $("opt-cursor").addEventListener("change", function () { prefs.cursor = this.checked; savePrefs(); });
