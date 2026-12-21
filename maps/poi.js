@@ -45,6 +45,13 @@
       "poi.micro": "Small things (one tap)",
       "poi.miss": "Missing: {k}", "poi.miss.name": "name", "poi.miss.opening_hours": "opening hours",
       "poi.ent.btn": "Entrances and flats",
+      "poi.old": "Ringed in purple: not checked for over 2 years. Tap to confirm or fix.",
+      "poi.addr.btn": "Addresses", "poi.addr.title": "Addresses",
+      "poi.addr.hint": "Aim the crosshair at the door, type the number and add. The street is kept for the next one.",
+      "poi.addr.num": "House number", "poi.addr.street": "Street", "poi.addr.add": "Add address",
+      "poi.addr.bad": "A number like 12, 12A or 12-14, and a street.", "poi.addr.done": "Address {n} added",
+      "poi.addr.loading": "Looking for street names around…",
+      "poi.scr.btn": "Scribbles",
       "poi.upload": "Upload ({n})",
       "poi.pending": "Changes waiting: {n}",
       "poi.edit": "Edit details",
@@ -102,6 +109,13 @@
       "poi.micro": "Μικρά πράγματα (ένα πάτημα)",
       "poi.miss": "Λείπει: {k}", "poi.miss.name": "όνομα", "poi.miss.opening_hours": "ωράριο",
       "poi.ent.btn": "Είσοδοι και διαμερίσματα",
+      "poi.old": "Με μωβ κύκλο: δεν έχουν ελεγχθεί πάνω από 2 χρόνια. Πάτα για να τα επιβεβαιώσεις ή να τα διορθώσεις.",
+      "poi.addr.btn": "Διευθύνσεις", "poi.addr.title": "Διευθύνσεις",
+      "poi.addr.hint": "Στόχευσε με το σταυρόνημα την πόρτα, γράψε τον αριθμό και πρόσθεσε. Ο δρόμος μένει για τον επόμενο.",
+      "poi.addr.num": "Αριθμός", "poi.addr.street": "Οδός", "poi.addr.add": "Προσθήκη διεύθυνσης",
+      "poi.addr.bad": "Ένας αριθμός όπως 12, 12Α ή 12-14, και μια οδός.", "poi.addr.done": "Προστέθηκε η διεύθυνση {n}",
+      "poi.addr.loading": "Αναζήτηση ονομάτων δρόμων γύρω…",
+      "poi.scr.btn": "Σκαριφήματα",
       "poi.upload": "Αποστολή ({n})",
       "poi.pending": "Αλλαγές σε αναμονή: {n}",
       "poi.edit": "Επεξεργασία",
@@ -259,7 +273,7 @@
     var out = {};
     Object.keys(places).forEach(function (k) {
       var p = places[k];
-      out[k] = { key: k, t: p.t, id: p.id, lat: p.lat, lon: p.lon, tags: p.tags, base: p.tags, edit: null };
+      out[k] = { key: k, t: p.t, id: p.id, lat: p.lat, lon: p.lon, tags: p.tags, base: p.tags, edit: null, ts: p.ts || 0 };
     });
     editList().forEach(function (e) {
       if (e.srv !== A.server()) return;
@@ -317,7 +331,13 @@
     var m = P.mainTag(v.tags);
     var col = v.deleted ? "#777" : (m && COLORS[m.k]) || "#d4af37";
     var cls = "poi-dot" + (v.edit ? " pend" : "") + (v.deleted ? " gone" : "") +
-      (!v.deleted && ED && ED.missing(v.tags).length ? " miss" : "");
+      (!v.deleted && ED && ED.missing(v.tags).length ? " miss" : "") +
+      (!v.deleted && !v.edit && ED && ED.stale && ED.stale(v.tags, v.ts) ? " old" : "");   // wave E7
+    if (!m && v.tags["addr:housenumber"]) {                                                  // wave E7: an address point
+      var sp = el("span", "poi-addr-n");
+      sp.textContent = v.tags["addr:housenumber"];
+      return L.divIcon({ className: cls + " addr", html: sp, iconSize: [34, 22], iconAnchor: [17, 11] });
+    }
     return L.divIcon({
       className: cls,
       html: '<span style="background:' + col + '"></span>',
@@ -377,11 +397,12 @@
 
   function render() {
     if (!panel) return;
-    if (route.v !== "pick" && route.v !== "move") showCross(false);
+    if (route.v !== "pick" && route.v !== "move" && route.v !== "addr") showCross(false);
     if (route.v === "place") return renderPlace(route.key);
     if (route.v === "edit") return renderEdit();
     if (route.v === "pick") return renderPick();
     if (route.v === "move") return renderMove(route.key);
+    if (route.v === "addr") return renderAddr();
     renderList();
   }
 
@@ -399,6 +420,8 @@
     var row = el("div", "osm-actions");
     row.appendChild(button(t("add"), "osm-btn", startAdd));
     if (window.__orosMapsEntrances) row.appendChild(button(t("ent.btn"), "osm-btn poi-ent-btn", function () { window.__orosMapsEntrances.setMode(true); }));
+    if (ED && ED.addrTags) row.appendChild(button(t("addr.btn"), "osm-btn poi-addr-btn", function () { go({ v: "addr" }); }));
+    if (window.__orosMapsScrib) row.appendChild(button(t("scr.btn"), "osm-btn poi-scr-btn", function () { window.__orosMapsScrib.setMode(true); }));
     var mine = mineHere();
     if (mine.length) row.appendChild(button(t("upload", { n: mine.length }), "osm-btn primary", openUpload));
     body.appendChild(row);
@@ -435,6 +458,7 @@
     }
 
     if (map.getZoom() < MIN_ZOOM) { body.appendChild(el("p", "osm-hint", t("zoomin"))); panel.appendChild(body); return; }
+    if (ED && ED.stale && Object.keys(places).some(function (k) { return ED.stale(places[k].tags, places[k].ts); })) body.appendChild(el("p", "osm-small poi-old-legend", t("old")));
     if (busy) body.appendChild(el("p", "osm-hint", t("loading")));
     else if (failed) body.appendChild(el("p", "osm-hint", t("loadfail")));
     var v = view(), c = map.getCenter();
@@ -613,6 +637,76 @@
   function startAdd() {
     if (map.getZoom() < MIN_ZOOM) map.setZoom(MIN_ZOOM);
     loadPresets().then(function () { go({ v: "pick", add: true }); }, function () {});
+  }
+
+  // ---------- addresses (maps wave E7, Every Door's address mode) ----------
+  var addrStreet = "", addrNum = "", streets = [], streetsAt = null, streetsBusy = false;
+  function loadStreets() {
+    var c = aim();
+    if (streetsBusy || !online() || (streetsAt && O.distM(streetsAt.lat, streetsAt.lng, c.lat, c.lng) < 120)) return;
+    streetsBusy = true;
+    fetch(OVERPASS, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "data=" + encodeURIComponent(ED.streetsQuery(c.lat, c.lng, 200)) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        streetsBusy = false; streetsAt = c;
+        streets = ED.parseStreets(j);
+        if (!addrStreet && streets.length) addrStreet = streets[0];
+        if (route.v === "addr") render();
+      }, function () { streetsBusy = false; if (route.v === "addr") render(); });
+  }
+  function renderAddr() {
+    panel.textContent = "";
+    showCross(true);
+    panel.appendChild(header(t("addr.title"), function () { showCross(false); go({ v: "list" }); }));
+    if (map.getZoom() < MIN_ZOOM) map.setZoom(MIN_ZOOM);
+    loadStreets();
+    var body = el("div", "osm-body");
+    body.appendChild(el("p", "osm-hint", t("addr.hint")));
+    var grid = el("div", "poi-addr-grid");
+    var l1 = el("label", "osm-lab", t("addr.num"));
+    var num = el("input", "osm-in poi-addr-num");
+    num.maxLength = 16; num.value = addrNum; num.autocomplete = "off"; num.inputMode = "text"; num.autocapitalize = "characters";
+    num.addEventListener("input", function () { addrNum = num.value; });
+    l1.appendChild(num);
+    grid.appendChild(l1);
+    var l2 = el("label", "osm-lab", t("addr.street"));
+    var st = el("input", "osm-in poi-addr-street");
+    st.maxLength = 120; st.value = addrStreet; st.autocomplete = "off";
+    var dl = el("datalist", "");
+    dl.id = "poi-addr-streets";
+    streets.forEach(function (n) { var o = el("option", ""); o.value = n; dl.appendChild(o); });
+    st.setAttribute("list", dl.id);
+    st.addEventListener("input", function () { addrStreet = st.value; });
+    l2.appendChild(st); l2.appendChild(dl);
+    grid.appendChild(l2);
+    body.appendChild(grid);
+    if (streetsBusy) body.appendChild(el("p", "osm-small", t("addr.loading")));
+    var row = el("div", "osm-actions");
+    var go1 = button(t("addr.add"), "osm-btn primary poi-addr-add", function () {
+      var tags = ED.addrTags(num.value, st.value);
+      if (!tags) { toast(t("addr.bad")); num.focus(); return; }
+      var c = aim();
+      var e = { id: newId(), m: 0, dev: A.deviceId(), srv: A.server(), op: "create", t: "n", oid: 0, lat: c.lat, lon: c.lng,
+        set: P.cleanTags(tags), name: tags["addr:street"] + " " + tags["addr:housenumber"], pre: "" };
+      stamp(e);
+      var n = P.normEdit(e);
+      if (!n) { toast(t("addr.bad")); return; }
+      data.edits[n.id] = n;
+      saveData();
+      paint();
+      toast(t("addr.done", { n: tags["addr:housenumber"] }));
+      addrStreet = tags["addr:street"]; addrNum = "";
+      render();
+      var again = panel.querySelector(".poi-addr-num");
+      if (again) { again.placeholder = ED.nextNumber(tags["addr:housenumber"]); again.focus(); }
+    });
+    row.appendChild(go1);
+    row.appendChild(button(t("cancel"), "osm-btn", function () { showCross(false); go({ v: "list" }); }));
+    body.appendChild(row);
+    panel.appendChild(body);
+    num.addEventListener("keydown", function (ev) { if (ev.key === "Enter") go1.click(); });
+    setH();
   }
 
   // ---------- move ----------

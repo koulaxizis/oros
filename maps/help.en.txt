@@ -157,6 +157,12 @@ An orange ring on a dot means the place is missing something important (its name
 
 `Add place` also has `Small things (one tap)`: a bench, litter bin, bollard, street lamp, post box, drinking water, fire hydrant, defibrillator, tree and more. Put the cross on the spot and tap one.
 
+A purple ring means nobody has checked the place for over 2 years (by `check_date`, else its last edit), as in Every Door: tap it and use `Checked today`, or fix what changed.
+
+`Addresses` adds house numbers one after another, as Every Door's address mode does: aim the crosshair at the door, type the number (12, 12A, 12-14) and `Add address`. The street is picked from the street names around and stays for the next number. Each address waits with your other changes until you upload.
+
+`Scribbles` lets you draw lines with your finger (`Draw`) and put short texts at the crosshair, for yourself while you survey: "3 shops", a missing path. They show on the map while an OpenStreetMap sheet is open, sync to your devices and never go to OpenStreetMap; delete them once mapped.
+
 ### Entrances and flats
 
 `Entrances and flats` in the Places panel shows the buildings around you (zoom in to street level) with their entrances: green when they have flat numbers or a letter, orange when not.
@@ -345,7 +351,7 @@ Your location stays on your device unless it's a route point. More in [Privacy](
 
 ## Sync and backup
 
-Saved places, your track list (names, activities, colours, folders, statistics), notes, place changes, entrance changes and quest answers waiting to be sent, hidden quests, quest settings, your answer counter, achievements and team choice, favourite groups and which group each place is in, and the upload comment sync through [orOS sync](help:t/sync). Your OpenStreetMap sign-in does not: sign in once on each device. These stay on this device: your 10 recent places, the `Avoid` choice, the public transport switches (stops, live vehicles), the quest overlay you picked, the Discover tab, kind and `Open now` choice, the kind of trails shown, the follow alerts switch and the activity for the next recording, which favourite groups are hidden or folded, your parked car and its reminder, the last route (it comes back next time you open Maps), map images saved for offline use, your offline maps (download each one on every device that needs it) and the map source you set, and the map position and style, with the trail, cycling, hill shading and contour layers you turned on, the terrain kept with your offline maps, and the walking and cycling route types with the trail router you set.
+Saved places, your track list (names, activities, colours, folders, statistics), notes, place changes, entrance changes and quest answers waiting to be sent, hidden quests, quest settings, your scribbles, your answer counter, achievements and team choice, favourite groups and which group each place is in, and the upload comment sync through [orOS sync](help:t/sync). Your OpenStreetMap sign-in does not: sign in once on each device. These stay on this device: your 10 recent places, the `Avoid` choice, the public transport switches (stops, live vehicles), the quest overlay you picked, the Discover tab, kind and `Open now` choice, the kind of trails shown, the follow alerts switch and the activity for the next recording, which favourite groups are hidden or folded, your parked car and its reminder, the last route (it comes back next time you open Maps), map images saved for offline use, your offline maps (download each one on every device that needs it) and the map source you set, and the map position and style, with the trail, cycling, hill shading and contour layers you turned on, the terrain kept with your offline maps, and the walking and cycling route types with the trail router you set.
 
 `Maps settings` shows how many map images are stored (`Clear tile cache`) and the saved route (`Forget saved route`). GPX tracks are imported and exported in `My tracks`.
 

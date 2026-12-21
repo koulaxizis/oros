@@ -283,7 +283,7 @@
     var b = [s, w, n, e].map(function (v) { return (+v).toFixed(6); }).join(",");
     var q = "[out:json][timeout:25];(";
     POI_KEYS.forEach(function (k) { q += 'nwr["' + k + '"](' + b + ");"; });
-    return q + ");out center tags qt " + LIM.places + ";";
+    return q + ");out center meta qt " + LIM.places + ";";   // meta: last edit time (stale places, wave E7)
   }
   function parseOverpass(json) {
     var out = [];
@@ -296,7 +296,8 @@
       if (!okLat(lat) || !okLon(lon)) return;
       var tags = cleanTags(el.tags || {});
       if (!isPlace(tags)) return;
-      out.push({ t: el.type.charAt(0), id: el.id, lat: lat, lon: lon, tags: tags });
+      var ts = typeof el.timestamp === "string" ? Date.parse(el.timestamp) : NaN;
+      out.push({ t: el.type.charAt(0), id: el.id, lat: lat, lon: lon, tags: tags, ts: isFinite(ts) ? ts : 0 });
     });
     return out.slice(0, LIM.places);
   }

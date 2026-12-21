@@ -2289,3 +2289,22 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .chg-foot { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 4px; display: flex; flex-direction: column; gap: 6px; }
 .chg-foot .osm-btn { width: 100%; min-height: 40px; }
 .chg-open { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ---------- maps wave E7: stale places, addresses, scribbles ---------- */
+.poi-dot.old span { box-shadow: 0 0 0 3px #a259ff; }
+.poi-dot.addr { display: flex; align-items: center; justify-content: center; }
+.poi-addr-n { display: inline-block; min-width: 22px; padding: 1px 5px; border-radius: 5px; background: var(--panel-bg); color: var(--text); border: 2px solid var(--accent); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; white-space: nowrap; }
+.poi-addr-grid { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr); gap: 8px; }
+.poi-addr-grid .osm-in { width: 100%; box-sizing: border-box; }
+.poi-old-legend { color: var(--text-dim); }
+.scrib-t { background: none; border: none; }
+.scrib-t span { display: inline-block; width: max-content; max-width: 180px; padding: 2px 6px; border-radius: 6px; border: 2px solid; background: var(--panel-bg); color: var(--text); font-size: 12px; font-weight: 600; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; box-shadow: var(--shadow); }
+.scrib-drawing { cursor: crosshair; touch-action: none; }
+.scrib-colors { display: flex; gap: 10px; margin: 8px 0; }
+.scrib-col { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; padding: 0; }
+.scrib-col.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+.scrib-sw { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; margin: 0 8px 0 2px; }
+.scrib-sheet header { display: flex; align-items: center; gap: 6px; }
+.scrib-pop { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+.scrib-delall { width: 100%; margin-top: 8px; }
+.scrib-back { font-size: 22px; line-height: 1; }
