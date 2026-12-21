@@ -212,6 +212,9 @@
       "bt.hint": "Anything the command bar understands: \u201cdrank water\u201d, \u201ctimer 25m\u201d, \u201copen billing\u201d, \u201cspent \u201d (opens the bar to finish).",
       "bt.full": "Up to {n} buttons.", "bt.need": "Fill in both fields.",
       "bt.s1l": "Water", "bt.s1q": "drank water", "bt.s2l": "Timer 25′", "bt.s2q": "timer 25m", "bt.s3l": "New expense", "bt.s3q": "spent ", "bt.s4l": "Billing", "bt.s4q": "open billing",
+      "dd.pick": "Tap a month to see what it is made of", "dd.close": "Close", "dd.in": "Money in", "dd.out": "Money out", "dd.none": "No category",
+      "dd.seeO": "See the expenses", "dd.seeI": "See the income", "dd.month": "{m}: in {i} · out {o} · {n}", "dd.net": "net {a}", "dd.part": "{g}: {n} documents",
+      "dd.late": "{d} days late", "dd.notyet": "not due yet", "dd.open": "Open {x}", "dd.title": "See {x} in Shop",
       "w.quick": "Quick entry", "d.quick": "Add an expense, an income, a task, an appointment, a note or a Kanban card in a few fields: the app opens with it filled in and you save there",
       "qe.expense": "Expense", "qe.income": "Income", "qe.todo": "Task", "qe.event": "Appointment", "qe.note": "Note", "qe.card": "Card",
       "qe.amount": "Amount", "qe.what": "What for", "qe.date": "Date", "qe.time": "Time", "qe.task": "What to do", "qe.title": "Title", "qe.text": "Note",
@@ -421,6 +424,9 @@
       "bt.hint": "Ό,τι καταλαβαίνει η γραμμή εντολών: «ένα ποτήρι νερό», «χρονόμετρο 25 λεπτά», «άνοιξε τιμολόγηση», «ξόδεψα » (ανοίγει τη γραμμή για να το συμπληρώσεις).",
       "bt.full": "Έως {n} κουμπιά.", "bt.need": "Συμπλήρωσε και τα δύο πεδία.",
       "bt.s1l": "Νερό", "bt.s1q": "ένα ποτήρι νερό", "bt.s2l": "Χρονόμετρο 25′", "bt.s2q": "χρονόμετρο 25 λεπτά", "bt.s3l": "Νέο έξοδο", "bt.s3q": "ξόδεψα ", "bt.s4l": "Τιμολόγηση", "bt.s4q": "άνοιξε τιμολόγηση",
+      "dd.pick": "Πάτα έναν μήνα για να δεις από τι αποτελείται", "dd.close": "Κλείσιμο", "dd.in": "Έσοδα", "dd.out": "Έξοδα", "dd.none": "Χωρίς κατηγορία",
+      "dd.seeO": "Δες τα έξοδα", "dd.seeI": "Δες τα έσοδα", "dd.month": "{m}: έσοδα {i} · έξοδα {o} · {n}", "dd.net": "καθαρό {a}", "dd.part": "{g}: {n} παραστατικά",
+      "dd.late": "{d} μέρες καθυστέρηση", "dd.notyet": "δεν έχει λήξει", "dd.open": "Άνοιγμα: {x}", "dd.title": "Δες το «{x}» στο Κατάστημα",
       "w.quick": "Γρήγορη καταχώριση", "d.quick": "Πρόσθεσε έξοδο, έσοδο, εργασία, ραντεβού, σημείωση ή κάρτα Kanban με λίγα πεδία: η εφαρμογή ανοίγει με αυτά συμπληρωμένα και αποθηκεύεις εκεί",
       "qe.expense": "Έξοδο", "qe.income": "Έσοδο", "qe.todo": "Εργασία", "qe.event": "Ραντεβού", "qe.note": "Σημείωση", "qe.card": "Κάρτα",
       "qe.amount": "Ποσό", "qe.what": "Για τι", "qe.date": "Ημερομηνία", "qe.time": "Ώρα", "qe.task": "Τι να γίνει", "qe.title": "Τίτλος", "qe.text": "Σημείωση",
@@ -3093,7 +3099,15 @@
       var go = svgEl("rect", { x: (x + 1).toFixed(1), y: (base - h(m.o)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.o)).toFixed(1), rx: 2, class: "bar-out" + (i === n - 1 ? " now" : "") });
       var tip = monthShort(m.mk) + ": " + t("fl.in") + " " + cashMoney(m.i, cur) + " · " + t("fl.out") + " " + cashMoney(m.o, cur);
       [gi, go].forEach(function (r0) { var tt = svgEl("title"); tt.textContent = tip; r0.appendChild(tt); svg.appendChild(r0); });
-      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 10, "text-anchor": "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") });
+      // P4 (BR-TODAY-58): the whole month slot is a button that opens
+      // what the month is made of under the chart.
+      var hit = svgEl("rect", { x: (i * slot).toFixed(1), y: 0, width: slot.toFixed(1), height: Hh, class: "bar-hit" + (ui.flowSel === m.mk ? " sel" : ""),
+                                 tabindex: 0, role: "button", "aria-pressed": ui.flowSel === m.mk ? "true" : "false", "aria-label": tip });
+      function pick() { if (editing) return; ui.flowSel = ui.flowSel === m.mk ? "" : m.mk; saveUi(); render(); }
+      hit.addEventListener("click", function (e) { e.stopPropagation(); pick(); });
+      hit.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      svg.appendChild(hit);
+      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 10, "text-anchor": "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") + (ui.flowSel === m.mk ? " sel" : "") });
       lab.textContent = monthShort(m.mk);
       svg.appendChild(lab);
     });
@@ -3107,6 +3121,10 @@
     leg.appendChild(el("span", "leg net" + (net < 0 ? " neg" : ""), t("fl.net", { a: (net > 0 ? "+" : "") + cashMoney(net, cur) })));
     box.appendChild(leg);
     if (past.length) box.appendChild(el("div", "more", t("fl.avg", { i: cashMoney(Math.round(avgI), cur), o: cashMoney(Math.round(avgO), cur), n: past.length })));
+    var selM = null;
+    ms.forEach(function (m) { if (m.mk === ui.flowSel) selM = m; });
+    if (selM) box.appendChild(flowDetail(selM, cur));
+    else if (it.size !== "S") box.appendChild(el("div", "more dd-pick", t("dd.pick")));
     if (first > 0) {
       var all = el("button", "txt-btn fl-all", ui.flowAll ? t("fl.data") : t("fl.all"));
       all.type = "button";
@@ -3115,6 +3133,57 @@
       box.appendChild(all);
     }
     return box;
+  }
+  // P4 (BR-TODAY-58): one month of the money chart, by main category,
+  // with the way into Budget's list of that month.
+  function ddList(rows, cur) {
+    var hi = 1;
+    rows.forEach(function (r0) { hi = Math.max(hi, r0.a); });
+    var ul = el("ul", "hbars dd-bars");
+    rows.forEach(function (r0) {
+      var li = el("li", "hbar");
+      li.appendChild(el("span", "hb-n", r0.n || t("dd.none")));
+      var track = el("span", "hb-track"), fill = el("span", "hb-fill");
+      fill.style.width = Math.max(2, r0.a / hi * 100).toFixed(1) + "%";
+      track.appendChild(fill);
+      li.appendChild(track);
+      li.appendChild(el("span", "hb-v", cashMoney(r0.a, cur)));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function ddClose(onClose) {
+    var x = el("button", "icon-btn dd-x", "\u00d7");
+    x.type = "button";
+    x.setAttribute("aria-label", t("dd.close"));
+    x.addEventListener("click", function (e) { e.stopPropagation(); onClose(); });
+    return x;
+  }
+  function ddGo(label, app, target) {
+    var b = el("button", "det-act dd-go", label);
+    b.type = "button";
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) { var H = host(); if (H) H.open(app, target); } });
+    return b;
+  }
+  function flowDetail(m, cur) {
+    var d = el("div", "dd");
+    var head = el("div", "dd-head");
+    var net = m.i - m.o;
+    head.appendChild(el("strong", "", t("dd.month", { m: monthShort(m.mk) + " " + m.mk.slice(0, 4), i: cashMoney(m.i, cur), o: cashMoney(m.o, cur), n: t("dd.net", { a: (net > 0 ? "+" : "") + cashMoney(net, cur) }) })));
+    head.appendChild(ddClose(function () { ui.flowSel = ""; saveUi(); render(); }));
+    d.appendChild(head);
+    var cols = el("div", "dd-cols");
+    [["oc", "dd.out", "o", "dd.seeO"], ["ic", "dd.in", "i", "dd.seeI"]].forEach(function (c) {
+      var rows = Array.isArray(m[c[0]]) ? m[c[0]] : [];
+      if (!rows.length) return;
+      var col = el("div", "dd-col");
+      col.appendChild(el("div", "day-head", t(c[1])));
+      col.appendChild(ddList(rows, cur));
+      col.appendChild(ddGo(t(c[3]), "budget", { list: c[2], mk: m.mk }));
+      cols.appendChild(col);
+    });
+    d.appendChild(cols);
+    return d;
   }
   function owedWidget(it, res) {
     var r = statsOf(res);
@@ -3143,9 +3212,42 @@
       var leg = el("div", "chart-leg");
       parts.forEach(function (p) {
         if (!(p[1] > 0)) return;
-        var l = el("span", "leg age-" + p[0]); l.appendChild(el("i")); l.appendChild(document.createTextNode(t("ow." + p[0]) + " " + cashMoney(p[1], cur))); leg.appendChild(l);
+        var has = Array.isArray(iv.list) && iv.list.some(function (x) { return x.g === p[0]; });
+        var l = el(has ? "button" : "span", "leg age-" + p[0] + (has ? " dd-leg" : "") + (ui.owedSel === p[0] ? " sel" : ""));
+        l.appendChild(el("i")); l.appendChild(document.createTextNode(t("ow." + p[0]) + " " + cashMoney(p[1], cur)));
+        if (has) {
+          l.type = "button";
+          l.setAttribute("aria-pressed", ui.owedSel === p[0] ? "true" : "false");
+          l.addEventListener("click", function (e) { e.stopPropagation(); if (editing) return; ui.owedSel = ui.owedSel === p[0] ? "" : p[0]; saveUi(); render(); });
+        }
+        leg.appendChild(l);
       });
       box.appendChild(leg);
+      // P4: the documents behind the part picked, each one opens in Billing
+      var sel = ui.owedSel && Array.isArray(iv.list) ? iv.list.filter(function (x) { return x.g === ui.owedSel; }) : [];
+      if (sel.length) {
+        var dd = el("div", "dd");
+        var dh = el("div", "dd-head");
+        dh.appendChild(el("strong", "", t("dd.part", { g: t("ow." + ui.owedSel), n: sel.length })));
+        dh.appendChild(ddClose(function () { ui.owedSel = ""; saveUi(); render(); }));
+        dd.appendChild(dh);
+        var dl = el("ul", "cash-next dd-docs");
+        sel.slice(0, 12).forEach(function (x) {
+          var li = el("li", "in");
+          var b = el("button", "dd-doc", "");
+          b.type = "button";
+          var name = [x.num, x.who].filter(Boolean).join(" · ");
+          b.appendChild(el("span", "cash-t", name));
+          b.appendChild(el("span", "cash-a", cashMoney(x.bal, cur)));
+          b.appendChild(el("span", "dd-when", x.late > 0 ? t("dd.late", { d: x.late }) : t("dd.notyet")));
+          b.setAttribute("aria-label", t("dd.open", { x: name }));
+          b.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) { var H = host(); if (H) H.open("invoices", { invoice: x.id }); } });
+          li.appendChild(b);
+          dl.appendChild(li);
+        });
+        dd.appendChild(dl);
+        box.appendChild(dd);
+      }
       if (iv.top && iv.top.length && it.size !== "S") {
         var ul = el("ul", "cash-next");
         iv.top.forEach(function (x) {
@@ -3178,7 +3280,14 @@
       var ul = el("ul", "hbars");
       ul.setAttribute("aria-label", t("ti.aria"));
       x.titles.slice(0, it.size === "M" || it.size === "S" ? 5 : 8).forEach(function (r0) {
-        var li = el("li", "hbar");
+        var li = el("li", "hbar dd-row");
+        // P4: a title opens Shop's products on it
+        li.tabIndex = 0;
+        li.setAttribute("role", "button");
+        li.setAttribute("aria-label", t("dd.title", { x: r0.n }));
+        var go = function (e) { e.stopPropagation(); if (!editing) { var H = host(); if (H) H.open("shop", { shop: x.a, view: "products", q: r0.n }); } };
+        li.addEventListener("click", go);
+        li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(e); } });
         li.appendChild(el("span", "hb-n", r0.n));
         var track = el("span", "hb-track");
         var fill = el("span", "hb-fill");

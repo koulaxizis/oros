@@ -153,6 +153,8 @@
         if (any) bal = sum;
       }
       var y = +ctx.today.slice(0, 4), m = +ctx.today.slice(5, 7), months = [], idx = {};
+      var F = root.OrosBudgetFeed, cats = {}, byI = {}, byO = {};
+      (Array.isArray(raw.cats) ? raw.cats : []).forEach(function (c) { if (c && typeof c.id === "string") cats[c.id] = c; });
       for (var i = 11; i >= 0; i--) {
         var mm = m - i, yy = y;
         while (mm < 1) { mm += 12; yy--; }
@@ -165,7 +167,24 @@
         var k = idx[x.d.slice(0, 7)];
         if (k === undefined || (x.src === "pl" && !(x.ac && acc[x.ac]))) return;
         if (x.k === "i") months[k].i += x.a; else if (x.k === "o") months[k].o += x.a;
+        // Πίνακας P4 (BR-TODAY-58): what each month is made of, by main
+        // category (a subcategory counts under its main one).
+        if (x.k === "i" || x.k === "o") {
+          var by = x.k === "i" ? (byI[k] || (byI[k] = {})) : (byO[k] || (byO[k] = {}));
+          var c = typeof x.c === "string" ? x.c : "", cat = c && cats[c];
+          if (cat && typeof cat.p === "string" && cats[cat.p]) c = cat.p;
+          if (c && !cats[c] && !(F && F.SEED_NAMES && F.SEED_NAMES.en && F.SEED_NAMES.en[c])) c = "";   // an unknown id counts as no category
+          by[c] = (by[c] || 0) + x.a;
+        }
       });
+      function top(by) {
+        return Object.keys(by || {}).sort(function (a, b) { return by[b] - by[a] || (a < b ? -1 : 1); }).slice(0, 6).map(function (c) {
+          var n = "";
+          try { n = c && F && typeof F.catNameOf === "function" ? F.catNameOf(raw, c, ctx.lang) : ""; } catch (e) { n = ""; }
+          return { n: n, a: by[c] };
+        });
+      }
+      months.forEach(function (mo, i) { mo.ic = top(byI[i]); mo.oc = top(byO[i]); });
       return { cur: cur, bal: bal, months: months };
     }
   };

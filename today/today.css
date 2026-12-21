@@ -878,3 +878,26 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .btns-w .qe-f input { width: 100%; box-sizing: border-box; min-height: 36px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, rgba(127,127,127,.35)); background: var(--field, transparent); color: inherit; font: inherit; }
 .btns-w .qe-form .det-act { flex: 0 0 auto; min-height: 36px; }
 .btns-w .qe-msg:empty { display: none; }
+
+/* Πίνακας P4 (BR-TODAY-58): drill-down */
+.flow-chart .bar-hit { fill: transparent; cursor: pointer; }
+.flow-chart .bar-hit:hover, .flow-chart .bar-hit.sel { fill: rgba(127,127,127,.12); }
+.flow-chart .bar-hit:focus-visible { outline: none; fill: rgba(127,127,127,.18); stroke: var(--accent, #d4b13a); stroke-width: 2; }
+.flow-chart .bar-lab.sel { font-weight: 700; }
+.dd { margin: 6px 12px 10px; padding: 8px 10px; border-radius: 10px; background: var(--card2, rgba(127,127,127,.08)); }
+.dd-head { display: flex; align-items: center; gap: 8px; }
+.dd-head strong { flex: 1; font-size: .92em; }
+.dd-x { min-width: 32px; min-height: 32px; }
+.dd-cols { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.dd-col { flex: 1 1 220px; min-width: 0; }
+.dd-go { margin-top: 4px; }
+.dd-pick { opacity: .7; }
+.chart-leg .dd-leg { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.chart-leg .dd-leg:hover, .chart-leg .dd-leg.sel { background: rgba(127,127,127,.14); }
+.dd-docs .dd-doc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 4px 2px; border-radius: 6px; }
+.dd-docs .dd-doc:hover { background: rgba(127,127,127,.12); }
+.dd-docs .dd-doc .cash-t { flex: 1 1 140px; min-width: 0; }
+.dd-docs .dd-when { font-size: .8em; opacity: .7; }
+.hbar.dd-row { cursor: pointer; border-radius: 6px; }
+.hbar.dd-row:hover { background: rgba(127,127,127,.1); }
+.hbar.dd-row:focus-visible, .dd-docs .dd-doc:focus-visible, .chart-leg .dd-leg:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 1px; }

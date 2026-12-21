@@ -164,6 +164,7 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - Karten, in denen gerade nichts steht, werden zu einer Zeile, **Ruhig**. Tippe auf einen Namen, um diese Karte zu öffnen.
 - Beim Anpassen hat jede Karte eine **Höhe**: automatisch (nach ihrem Inhalt, die Voreinstellung), niedrig, mittel oder hoch. Bei fester Höhe scrollt der Inhalt in der Karte. Beim Anpassen siehst du auch, ob die Übersicht noch Lücken hat und neben welchen Karten.
 - **Einnahmen und Ausgaben** zeigt nur die Monate mit Einnahmen oder Ausgaben, damit die Balken breiter sind. Mit **Ganzes Jahr** siehst du alle Monate.
+- Tippe auf einen Monat in **Einnahmen und Ausgaben**, um zu sehen, woraus er besteht, nach Kategorie, mit **Ausgaben ansehen** und **Einnahmen ansehen** für diesen Monat im Budget. Unter **Dir geschuldet** tippst du auf einen Farbteil, um seine Belege zu sehen; jeder öffnet sich in der Rechnungsstellung. Ein Titel unter **Beste Titel** öffnet sich in Shop.
 - **Dein Tag** schlägt deine Aufgaben ohne Uhrzeit in den freien Zeiten vor (gestrichelt auf der Tageslinie). Mit `Hier einplanen` legst du den Kalendertermin an, mit **Andere Aufgabe…** wählst du eine andere.
 - Die Übersicht spricht immer die Sprache von orOS. Wenn du die Sprache wechselst oder ein anderes Gerät sie über die Synchronisierung ändert, wechselt sie von selbst.
 

@@ -133,12 +133,16 @@
       var per = {};
       rows.forEach(function (r) { per[r.cur] = (per[r.cur] || 0) + r.bal; });
       var cur = ctx.cur && per[ctx.cur] ? ctx.cur : Object.keys(per).sort(function (a, b) { return per[b] - per[a]; })[0] || ctx.cur || "EUR";
-      var age = { due: 0, a: 0, b: 0, c: 0 }, who = {}, n = 0, owed = 0;
+      var age = { due: 0, a: 0, b: 0, c: 0 }, who = {}, n = 0, owed = 0, list = [];
       rows.forEach(function (r) {
         if (r.cur !== cur) return;
         n++; owed += r.bal;
         var late = r.due && r.due < ctx.today ? ctx.diff(r.due, ctx.today) : 0;
-        if (late <= 0) age.due += r.bal; else if (late <= 30) age.a += r.bal; else if (late <= 60) age.b += r.bal; else age.c += r.bal;
+        var g = late <= 0 ? "due" : late <= 30 ? "a" : late <= 60 ? "b" : "c";
+        age[g] += r.bal;
+        // Πίνακας P4 (BR-TODAY-58): the documents behind each part of
+        // the bar (no names under Sensitive work).
+        list.push({ id: String(r.id), num: String(r.num || ""), who: ctx.strict ? "" : String(r.who || ""), bal: r.bal, late: late, g: g });
         if (!ctx.strict && r.who) who[r.who] = (who[r.who] || 0) + r.bal;
       });
       var top = Object.keys(who).sort(function (a, b) { return who[b] - who[a]; }).slice(0, 3).map(function (k) { return { who: k, bal: who[k] }; });
@@ -148,7 +152,8 @@
         var v = C.billBalance(data, b);
         if (v > 0) { iowe += v; bills++; }
       });
-      return { cur: cur, owed: owed, n: n, age: age, top: top, iowe: iowe, bills: bills, other: Object.keys(per).length > 1 };
+      list.sort(function (x, y) { return y.late - x.late || y.bal - x.bal; });
+      return { cur: cur, owed: owed, n: n, age: age, top: top, iowe: iowe, bills: bills, other: Object.keys(per).length > 1, list: list.slice(0, 40) };
     }
   };
 
