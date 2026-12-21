@@ -1193,6 +1193,9 @@
     ((d && d.titles) || []).forEach(function (t) {
       if (t.st === "oop") return;
       if (t.rel) add(t.rel, { title: t.id, k: "rel", t: t.t });
+      // FBP W2: the day a deeper discount is allowed (the fixed book price ends)
+      var fw = fixedPrice(t, "");
+      if (fw.st === "in") add(fw.free, { title: t.id, k: "fp", t: t.t });
       if (!kbLinked(t)) (t.plan || []).forEach(function (s) { if (!s.done && s.d) add(s.d, { title: t.id, k: s.k, n: s.n || "", t: t.t, step: s.id }); });
     });
     // wave P12: planned posts not yet posted, "Post 10:00 · first words…"

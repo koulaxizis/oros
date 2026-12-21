@@ -117,3 +117,43 @@ test("change_item: release_month YYYY-MM or YYYY, fixed_price applies / magazine
   assert.equal(change(d, { fixed_price: "maybe" }).ok, false);
   assert.equal(change(d, { release_month: "2026-02", date: "2026-02-01" }).ok, false);
 });
+
+// ---------- W2: Calendar feed and Today ----------
+const F = require("../publish/feed.js");
+const TD = require("../publish/today.js");
+const A = require("../today/agg.js");
+
+test("Calendar feed: the day the fixed price ends, EN and EL; none for free, outside or out-of-print titles", () => {
+  const raw = { ver: 1, titles: [
+    { id: "a1", m: 1, t: "Η συμφωνία του αίματος", st: "out", rel: "2025-07-01" },
+    { id: "a2", m: 1, t: "Μ", st: "out", rel: "2025-07-01", fpx: "issn" },
+    { id: "a3", m: 1, t: "Ο", st: "oop", rel: "2025-07-01" },
+    { id: "a4", m: 1, t: "Ι", st: "prod", rel: "2026-01-01", relp: "y" }
+  ] };
+  const days = F.byDay(raw);
+  assert.deepEqual(days["2027-01-01"].filter((r) => r.k === "fp").map((r) => r.title), ["a1"]);
+  assert.deepEqual(days["2027-07-01"].map((r) => r.title), ["a4"]);
+  const r = days["2027-01-01"].filter((x) => x.k === "fp")[0];
+  assert.equal(F.label(r, "en"), "Free discount from today: Η συμφωνία του αίματος");
+  assert.equal(F.label(r, "el"), "Ελεύθερη έκπτωση από σήμερα: Η συμφωνία του αίματος");
+});
+
+test("Today: an event on the day, and a line 30 days ahead past the horizon", () => {
+  const store = { "oros-publish-data": { ver: 1, titles: [
+    { id: "a1", m: 1, t: "Η συμφωνία", st: "out", rel: "2025-07-01" },
+    { id: "a2", m: 1, t: "Τίτο", st: "out", rel: "2025-08-01" },
+    { id: "a3", m: 1, t: "Μακριά", st: "out", rel: "2026-12-01" }
+  ] } };
+  const ctx = (today) => ({ today, horizon: A.HORIZON, now: Date.parse(today + "T09:00:00Z"), lang: "el",
+    readJSON: (k) => (k in store ? JSON.parse(JSON.stringify(store[k])) : null), readRaw: (k) => (k in store ? JSON.stringify(store[k]) : null),
+    addDays: A.addDays, diff: A.diff });
+  const on = TD.collect(ctx("2026-12-30")).filter((x) => /^fp/.test(x.id));
+  assert.deepEqual(on.filter((x) => x.id === "fp-a1").map((x) => [x.due, x.kind]), [["2027-01-01", "event"]]);
+  assert.equal(on.some((x) => x.id === "fpsoon-a1"), false, "inside the horizon: the event only");
+  assert.equal(on.some((x) => x.id === "fpsoon-a2"), false, "33 days ahead: not yet");
+  const later = TD.collect(ctx("2027-01-05")).filter((x) => /^fp/.test(x.id));
+  assert.deepEqual(later.filter((x) => x.id === "fpsoon-a2").map((x) => [x.kind, x.title]), [["info", "Ελεύθερη τιμή σε 27 μέρες (01/02/2027): Τίτο"]]);
+  assert.equal(on.some((x) => /a3/.test(x.id)), false);
+  // past the day: nothing
+  assert.equal(TD.collect(ctx("2027-01-02")).some((x) => x.id === "fp-a1"), false);
+});
