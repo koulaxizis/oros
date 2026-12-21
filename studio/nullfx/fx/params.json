@@ -1,6 +1,6 @@
 {
  "format": 1,
- "suite": "4.5",
+ "suite": "4.6",
  "spec": "https://github.com/koulaxizis/null-jsfx/blob/main/web/STATE_FORMATS.md",
  "plugins": {
   "air": {"name":"Air","category":"One Slider","kind":"effect","jsfx":{"desc":"NULL Air","path":"null_jsfx/air.jsfx","gfx":"null_jsfx/gfx/air_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.air","reaper":"CLAP: Air (NULL JSFX)"},"vst3":{"file":"null_jsfx_air.vst3","reaper":"VST3: Air (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/air","states":[], "sliders": [
@@ -1664,7 +1664,9 @@
    {"slider":59,"name":"Bendir Tune","label":"Bendir Tune (st)","symbol":"bendir_tune","param":58,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
    {"slider":60,"name":"Defi Level","label":"Defi Level (dB)","symbol":"defi_level","param":59,"unit":"dB","min":-40,"max":6,"def":0,"step":0.1},
    {"slider":61,"name":"Defi Tune","label":"Defi Tune (st)","symbol":"defi_tune","param":60,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
-   {"slider":62,"name":"Folk Drum Keys","label":"Folk Drum Keys","symbol":"folk_drum_keys","param":61,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]}
+   {"slider":62,"name":"Folk Drum Keys","label":"Folk Drum Keys","symbol":"folk_drum_keys","param":61,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":63,"name":"Fill Every","label":"Fill Every","symbol":"fill_every","param":62,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Off","2","4","8"]},
+   {"slider":64,"name":"Variation","label":"Variation (%)","symbol":"variation","param":63,"unit":"%","min":0,"max":100,"def":0,"step":1}
   ]},
   "phase_align": {"name":"Phase Align","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Phase Align","path":"null_jsfx/phase_align.jsfx","gfx":"null_jsfx/gfx/phase_align_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.phase_align","reaper":"CLAP: Phase Align (NULL JSFX)"},"vst3":{"file":"null_jsfx_phase_align.vst3","reaper":"VST3: Phase Align (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/phase_align","states":[], "sliders": [
    {"slider":1,"name":"Source","label":"Source","symbol":"source","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Right to Left","Track to Sidechain"]},
@@ -2420,6 +2422,31 @@
    {"slider":9,"name":"RPM","label":"RPM","symbol":"rpm","param":8,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["33","45","78"]},
    {"slider":10,"name":"Scratches","label":"Scratches (%)","symbol":"scratches","param":9,"unit":"%","min":0,"max":100,"def":0,"step":1},
    {"slider":11,"name":"Mono","label":"Mono","symbol":"mono","param":10,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]}
+  ]},
+  "violin": {"name":"Violin","category":"Instruments","kind":"instrument","jsfx":{"desc":"NULL Violin","path":"null_jsfx/violin.jsfx","gfx":"null_jsfx/gfx/violin_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.violin","reaper":"CLAPi: Violin (NULL JSFX)"},"vst3":{"file":"null_jsfx_violin.vst3","reaper":"VST3i: Violin (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/violin","states":[], "sliders": [
+   {"slider":1,"name":"Bow Source","label":"Bow Source","symbol":"bow_source","param":0,"unit":"","min":0,"max":4,"def":0,"step":1,"enums":["Velocity","Mod Wheel","Breath CC 2","Aftertouch","Expression CC 11"]},
+   {"slider":2,"name":"Bow Speed","label":"Bow Speed (%)","symbol":"bow_speed","param":1,"unit":"%","min":0,"max":100,"def":85,"step":1},
+   {"slider":3,"name":"Bow Pressure","label":"Bow Pressure (%)","symbol":"bow_pressure","param":2,"unit":"%","min":0,"max":100,"def":50,"step":1},
+   {"slider":4,"name":"Bow Position","label":"Bow Position (%)","symbol":"bow_position","param":3,"unit":"%","min":8,"max":40,"def":13,"step":1},
+   {"slider":5,"name":"Body","label":"Body (%)","symbol":"body","param":4,"unit":"%","min":0,"max":100,"def":60,"step":1},
+   {"slider":6,"name":"Tone","label":"Tone (%)","symbol":"tone","param":5,"unit":"%","min":0,"max":100,"def":85,"step":1},
+   {"slider":7,"name":"Vibrato","label":"Vibrato (%)","symbol":"vibrato","param":6,"unit":"%","min":0,"max":100,"def":35,"step":1},
+   {"slider":8,"name":"Vibrato Rate","label":"Vibrato Rate (Hz)","symbol":"vibrato_rate","param":7,"unit":"Hz","min":3,"max":8,"def":5.5,"step":0.1},
+   {"slider":9,"name":"Vibrato Delay","label":"Vibrato Delay (ms)","symbol":"vibrato_delay","param":8,"unit":"ms","min":0,"max":2000,"def":300,"step":1},
+   {"slider":10,"name":"Attack","label":"Attack (ms)","symbol":"attack","param":9,"unit":"ms","min":1,"max":1000,"def":60,"step":1,"shape":"log"},
+   {"slider":11,"name":"Release","label":"Release (ms)","symbol":"release","param":10,"unit":"ms","min":5,"max":2000,"def":150,"step":1,"shape":"log"},
+   {"slider":12,"name":"Glide","label":"Glide (ms)","symbol":"glide","param":11,"unit":"ms","min":0,"max":500,"def":30,"step":1},
+   {"slider":13,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":12,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
+   {"slider":14,"name":"Tuning","label":"Tuning","symbol":"tuning","param":13,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":15,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":14,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
+   {"slider":16,"name":"MPE","label":"MPE","symbol":"mpe","param":15,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":17,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":16,"unit":"st","min":0,"max":96,"def":48,"step":1},
+   {"slider":18,"name":"Bend Range","label":"Bend Range (st)","symbol":"bend_range","param":17,"unit":"st","min":0,"max":24,"def":2,"step":1},
+   {"slider":19,"name":"Glide Source","label":"Glide Source","symbol":"glide_source","param":18,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Fixed","Velocity","CC 5"]},
+   {"slider":20,"name":"Ornament","label":"Ornament","symbol":"ornament","param":19,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Grace Above","Grace Below","Mordent","Trill","Turn","Kick","Fall"]},
+   {"slider":21,"name":"Ornament Keys","label":"Ornament Keys","symbol":"ornament_keys","param":20,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":22,"name":"Ornament Step","label":"Ornament Step","symbol":"ornament_step","param":21,"unit":"","min":0,"max":2,"def":1,"step":1,"enums":["Semitone","Tone","Minor Third"]},
+   {"slider":23,"name":"Ornament Speed","label":"Ornament Speed (ms)","symbol":"ornament_speed","param":22,"unit":"ms","min":20,"max":150,"def":60,"step":1}
   ]},
   "vocoder": {"name":"Vocoder","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Vocoder","path":"null_jsfx/vocoder.jsfx","gfx":"null_jsfx/gfx/vocoder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.vocoder","reaper":"CLAP: Vocoder (NULL JSFX)"},"vst3":{"file":"null_jsfx_vocoder.vst3","reaper":"VST3: Vocoder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/vocoder","states":[], "sliders": [
    {"slider":1,"name":"Carrier","label":"Carrier","symbol":"carrier","param":0,"unit":"","min":0,"max":3,"def":1,"step":1,"enums":["Right Input","Saw","Pulse","Noise"]},
