@@ -976,3 +976,11 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .goals-w .gl-bar.done .gl-fill { background: var(--ok, #3fa66b); }
 .goals-w .gl-v { margin: 0; padding: 0; }
 .goals-w .gl-form .qe-f[hidden] { display: none; }
+/* Πίνακας proposal 13 (BR-TODAY-68): your own tabs */
+.tabs .tab.own { border-style: dashed; }
+.tabs .tab.own[aria-selected="true"] { border-style: solid; }
+.add-panel .own-tabs { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.add-panel .own-tab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.add-panel .own-tab .own-in { flex: 1 1 160px; min-width: 0; }
+.add-panel .own-add { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+.add-panel .own-add .own-new { flex: 1 1 160px; min-width: 0; }

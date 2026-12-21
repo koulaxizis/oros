@@ -19,7 +19,7 @@ test("19: the feeds card has no forms; Settings › Sources has them", () => {
   assert.ok(w.indexOf("folderForm(ctx)") < 0, "no folder form in the card");
   assert.match(w, /urlSection\(ctx, true\)/);
   assert.match(attn, /if \(noForm\) return sec;/);
-  assert.match(js, /openSources: function \(\) \{ setTab = "src"; settingsDialog\(\); \}/);
+  assert.match(js, /openSources: function \(\) \{ setPane = "src"; settingsDialog\(\); \}/);
   assert.equal(js.split('"f.settings": "').length, 3);
   assert.ok(de.indexOf('"f.settings": "') >= 0);
 });

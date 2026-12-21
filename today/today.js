@@ -214,6 +214,9 @@
       "gl.kind": "Goal", "gl.per": "Period", "gl.target": "Target (amount or number)", "gl.add": "Add goal", "gl.need": "Pick a goal and a target above zero.",
       "gl.full": "Up to {n} goals: remove one first.", "gl.del": "Remove the goal {n}",
       "gl.hint": "Income from Budget, sales from Billing's issued documents, orders from Shop, habits from Habits (days done, or the sum of a number habit). Goals follow you to all your devices.",
+      "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
+      "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
+      "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
       "w.usage": "orOS use", "d.usage": "Which apps you use and for how long, today or the last 7 days, from Screen time on this device",
       "us.set": "Screen time", "us.off": "Screen time is off on this device. Turn it on in Settings › Screen time to see your use here.",
       "us.range": "Range", "us.today": "Today", "us.week": "7 days", "us.lt1": "under 1 min", "us.desk": "Desktop", "us.sens": "Sensitive work",
@@ -466,6 +469,9 @@
       "gl.kind": "Στόχος", "gl.per": "Περίοδος", "gl.target": "Στόχος (ποσό ή αριθμός)", "gl.add": "Προσθήκη στόχου", "gl.need": "Διάλεξε στόχο και ποσό πάνω από το μηδέν.",
       "gl.full": "Έως {n} στόχοι: αφαίρεσε πρώτα έναν.", "gl.del": "Αφαίρεση του στόχου {n}",
       "gl.hint": "Τα έσοδα από τα Έσοδα & Έξοδα, οι πωλήσεις από τα εκδομένα παραστατικά της Τιμολόγησης, οι παραγγελίες από το Κατάστημα, οι συνήθειες από τις Συνήθειες (μέρες που έγιναν ή το άθροισμα μιας αριθμητικής). Οι στόχοι σε ακολουθούν σε όλες τις συσκευές σου.",
+      "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
+      "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
+      "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
       "w.usage": "Χρήση του orOS", "d.usage": "Ποιες εφαρμογές χρησιμοποιείς και πόσο, σήμερα ή τις τελευταίες 7 μέρες, από τον Χρόνο οθόνης αυτής της συσκευής",
       "us.set": "Χρόνος οθόνης", "us.off": "Ο Χρόνος οθόνης είναι κλειστός σε αυτή τη συσκευή. Άνοιξέ τον στις Ρυθμίσεις › Χρόνος οθόνης για να βλέπεις εδώ τη χρήση σου.",
       "us.range": "Διάστημα", "us.today": "Σήμερα", "us.week": "7 μέρες", "us.lt1": "κάτω από 1 λεπ.", "us.desk": "Επιφάνεια εργασίας", "us.sens": "Ευαίσθητη εργασία",
@@ -843,9 +849,18 @@
 
   // Tabs (Πίνακας W22, BR-TODAY-37): which lens is open, this device only.
   var TAB_KEY = "oros-today-tab";
-  var tab = (function () { try { return L.normTab(localStorage.getItem(TAB_KEY)); } catch (e) { return "all"; } })();
+  // Πίνακας proposal 13 (BR-TODAY-68): your own tabs, this device only.
+  var OWN_KEY = "oros-today-tabs";
+  var own = (function () { try { return L.normOwn(JSON.parse(localStorage.getItem(OWN_KEY) || "null")); } catch (e) { return L.normOwn(null); } })();
+  function setOwn(o) {
+    own = L.normOwn(o);
+    try { if (own.tabs.length) localStorage.setItem(OWN_KEY, JSON.stringify(own)); else localStorage.removeItem(OWN_KEY); } catch (e) {}
+    if (L.isOwnTab(tab) && !L.ownTab(own, tab)) setTab("all");
+  }
+  function tabOf(id) { return L.isOwnTab(id) && L.ownTab(own, id) ? id : L.normTab(id); }
+  var tab = (function () { try { return tabOf(localStorage.getItem(TAB_KEY)); } catch (e) { return "all"; } })();
   function setTab(id) {
-    tab = L.normTab(id);
+    tab = tabOf(id);
     try { if (tab === "all") localStorage.removeItem(TAB_KEY); else localStorage.setItem(TAB_KEY, tab); } catch (e) {}
   }
   // Simple view (Πίνακας W23, BR-TODAY-38): on for a device that opens
@@ -880,6 +895,10 @@
   }
   function isSimple() { return simple && !editing && sets.mode !== "focus"; }
   function lens() { return editing || sets.mode === "focus" ? "all" : tab; }
+  // A card in the open tab: an own tab lists its cards; the others as before.
+  function inLens(id) { var l = lens(); return L.isOwnTab(l) ? L.ownHas(own, l, id) : L.inTab(id, l); }
+  // The lens for the rows inside lists: an own tab filters none.
+  function rowLens() { var l = lens(); return L.isOwnTab(l) ? "all" : l; }
   function areaOf(app) {
     var S = window.OrosSignal, m = S && S.APP_AREA;
     return m && typeof app === "string" && Object.prototype.hasOwnProperty.call(m, app) ? m[app] : "";
@@ -894,14 +913,16 @@
     var bar = el("div", "tabs");
     bar.setAttribute("role", "tablist");
     bar.setAttribute("aria-label", t("tab.bar"));
-    L.TAB_IDS.forEach(function (id, i) {
-      var on = id === tab;
+    var ids = L.TAB_IDS.concat(own.tabs.map(function (x) { return x.id; }));
+    ids.forEach(function (id, i) {
+      var on = id === tab, mine = L.ownTab(own, id);
       var b = el("button", "tab");
       b.type = "button";
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", on ? "true" : "false");
       b.tabIndex = on ? 0 : -1;
-      b.appendChild(el("span", "tab-name", t("tab." + id)));
+      b.appendChild(el("span", "tab-name", mine ? mine.name : t("tab." + id)));
+      if (mine) b.className += " own";
       var n = counts && counts[id] ? counts[id] : 0;
       if (n && id !== "all") {
         b.appendChild(el("span", "count", String(n)));
@@ -910,13 +931,13 @@
       b.addEventListener("click", function () { if (id !== tab) { setTab(id); render(); focusTab(); } });
       b.addEventListener("keydown", function (e) {
         var k = e.key, j = -1;
-        if (k === "ArrowRight" || k === "ArrowDown") j = (i + 1) % L.TAB_IDS.length;
-        else if (k === "ArrowLeft" || k === "ArrowUp") j = (i + L.TAB_IDS.length - 1) % L.TAB_IDS.length;
+        if (k === "ArrowRight" || k === "ArrowDown") j = (i + 1) % ids.length;
+        else if (k === "ArrowLeft" || k === "ArrowUp") j = (i + ids.length - 1) % ids.length;
         else if (k === "Home") j = 0;
-        else if (k === "End") j = L.TAB_IDS.length - 1;
+        else if (k === "End") j = ids.length - 1;
         if (j < 0) return;
         e.preventDefault();
-        setTab(L.TAB_IDS[j]);
+        setTab(ids[j]);
         render();
         focusTab();
       });
@@ -1080,7 +1101,7 @@
     document.body.classList.toggle("has-tabs", !!tb);
     if (!editing && sets.mode === "focus") main.appendChild(el("div", "note", t("m.focusNote")));
     var on = L.ids(layout);
-    var parts = L.partsInTab(L.distribute(res.groups, on), lens(), areaOf);
+    var parts = L.partsInTab(L.distribute(res.groups, on), rowLens(), areaOf);
     // "Nothing for today": nothing late or due today in any widget.
     var due = 0, soon = 0;
     on.forEach(function (id) {
@@ -1115,7 +1136,7 @@
         var i = at++;
         if (editing) { put(editCard(it, i)); return; }
         if (b.group && b.group.min) return;
-        if (!L.inTab(it.id, lens())) return;
+        if (!inLens(it.id)) return;
         if (isSimple() && SIMPLE_IDS.indexOf(it.id) < 0) return;
         var node = widget(it, parts, res, !due && emptyAt === it.id && lens() === "all", soon);
         if (node && it.id !== "cmd" && it.id !== "ask") shown++;
@@ -1147,7 +1168,7 @@
     if (gn) main.appendChild(gn);
     main.appendChild(cols);
     // flow() keeps only the widgets in #cols, so this line goes after it.
-    if (layout.items.length && !editing && lens() !== "all" && !shown) main.appendChild(el("div", "empty tab-empty", t("tab.empty")));
+    if (layout.items.length && !editing && lens() !== "all" && !shown) main.appendChild(el("div", "empty tab-empty", L.isOwnTab(lens()) ? t("ot.empty") : t("tab.empty")));
     if (isSimple()) {
       var more = el("div", "simple-more");
       var mb2 = el("button", "txt-btn", t("sv.more"));
@@ -1182,7 +1203,7 @@
   function withoutCovered(parts, on) {
     var A = window.OrosTodayAttn;
     covNow = null;
-    if (editing || on.indexOf("attn") < 0 || !L.inTab("attn", lens()) || !A || typeof A.covered !== "function") return parts;
+    if (editing || on.indexOf("attn") < 0 || !inLens("attn") || !A || typeof A.covered !== "function") return parts;
     covNow = A.covered(attnCtx());
     var out = {};
     Object.keys(parts).forEach(function (id) {
@@ -1521,9 +1542,9 @@
   }
   function attnCtx() {
     return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
-             check: checkRow, res: last, focus: sets.mode === "focus", tab: lens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
+             check: checkRow, res: last, focus: sets.mode === "focus", tab: rowLens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
              showAll: function () { setSimple(false); if (last) render(); },
-             openSources: function () { setTab = "src"; settingsDialog(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
+             openSources: function () { setPane = "src"; settingsDialog(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
   // Πίνακας items 9 + 12 (BR-TODAY-53): the lines grouped by tab
@@ -2357,6 +2378,9 @@
     more.appendChild(sel);
     optTools(it, more);
     custTools(it, more);
+    own.tabs.forEach(function (x) {
+      more.appendChild(smallCheck(t("ot.in", { t: x.name }), L.ownHas(own, x.id, it.id), function (on) { setOwn(L.setOwnMember(own, x.id, it.id, on)); }));
+    });
     return more;
   }
   // Proposal 11 (BR-TODAY-61): the card's own settings (layout.js OPTS),
@@ -2712,6 +2736,50 @@
     });
     box.appendChild(ul);
   }
+  // Πίνακας proposal 13 (BR-TODAY-68): your own tabs in Customise: a
+  // name makes one, each can be renamed or removed; a card joins a tab
+  // with its tick in the card's own settings.
+  function ownTabsBox(box) {
+    box.appendChild(el("h2", "", t("ot.title")));
+    box.appendChild(el("p", "hint", t("ot.hint")));
+    var ul = el("ul", "own-tabs");
+    own.tabs.forEach(function (x) {
+      var li = el("li", "own-tab");
+      li.appendChild(nameInput("own-in", x.name, x.name, t("ot.name", { t: x.name }), function (v) { setOwn(L.renameOwnTab(own, x.id, v)); render(); }));
+      li.appendChild(el("span", "count", t("ot.n", { n: x.ids.length })));
+      li.appendChild(iconButton("remove", SVG.x, t("ot.del", { t: x.name }), function () {
+        setOwn(L.removeOwnTab(own, x.id));
+        render();
+        say(t("ot.deleted", { t: x.name }));
+        var n = document.querySelector(".own-new");
+        if (n) n.focus();
+      }));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (own.tabs.length >= L.OWN_MAX) { box.appendChild(el("p", "hint", t("ot.full", { n: L.OWN_MAX }))); return; }
+    var form = el("form", "own-add");
+    var inp = el("input", "e-in own-new");
+    inp.type = "text";
+    inp.maxLength = 40;
+    inp.placeholder = t("ot.ph");
+    inp.setAttribute("aria-label", t("ot.new"));
+    var add = el("button", "det-act", t("ot.add"));
+    add.type = "submit";
+    form.appendChild(inp);
+    form.appendChild(add);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var r = L.addOwnTab(own, inp.value);
+      if (!r) { inp.focus(); return; }
+      setOwn(r.o);
+      render();
+      say(t("ot.added", { t: L.ownTab(own, r.id).name }));
+      var n = document.querySelector(".own-new");
+      if (n) n.focus();
+    });
+    box.appendChild(form);
+  }
   function addPanel() {
     var box = el("section", "add-panel");
     box.appendChild(profilesBox());
@@ -2778,6 +2846,7 @@
       focusLater(n.id, "opt-s");
     });
     box.appendChild(cu);
+    ownTabsBox(box);
     extCatalogue(box);
     var reset = el("button", "txt-btn", t("e.reset"));
     reset.type = "button";
@@ -3988,7 +4057,7 @@
     if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
     if (r === null) { box.appendChild(el("div", "more", t("k.none"))); return box; }
     if (r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
-    var tab = lens(), list = kpiTiles(r, perOf(it)).filter(function (x) { return tab === "all" || x.tab === tab; });
+    var tab = rowLens(), list = kpiTiles(r, perOf(it)).filter(function (x) { return tab === "all" || x.tab === tab; });
     if (!list.length) return editing ? box : null;
     if (list.some(function (x) { return x.app === "budget"; })) box.appendChild(periodPicker(it));
     var row = el("div", "kpi-row");
@@ -4719,7 +4788,7 @@
 
   // ---------- 4. Settings dialog ----------
   // ---------- Πίνακας W16: settings tabs + search ----------
-  var setTab = "gen";
+  var setPane = "gen";
   function fold(x) { return String(x || "").toLocaleLowerCase(LANG).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function setTabs(body, panes) {
     var find = el("input", "set-find");
@@ -4739,13 +4808,13 @@
       pp[1].setAttribute("role", "tabpanel");
       pp[1].setAttribute("aria-labelledby", b.id);
       b.setAttribute("aria-controls", pp[1].id);
-      b.addEventListener("click", function () { setTab = pp[0]; show(); });
+      b.addEventListener("click", function () { setPane = pp[0]; show(); });
       b.addEventListener("keydown", function (e) {
         var i = btns.indexOf(b), n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : -2;
         if (n === -2) return;
         e.preventDefault();
         n = (n + btns.length) % btns.length;
-        setTab = panes[n][0]; show(); btns[n].focus();
+        setPane = panes[n][0]; show(); btns[n].focus();
       });
       bar.appendChild(b);
       return b;
@@ -4755,10 +4824,10 @@
       bar.hidden = !!q;
       var hits = 0;
       panes.forEach(function (pp, i) {
-        var on = q ? true : pp[0] === setTab;
+        var on = q ? true : pp[0] === setPane;
         pp[1].hidden = !on;
-        btns[i].setAttribute("aria-selected", pp[0] === setTab ? "true" : "false");
-        btns[i].tabIndex = pp[0] === setTab ? 0 : -1;
+        btns[i].setAttribute("aria-selected", pp[0] === setPane ? "true" : "false");
+        btns[i].tabIndex = pp[0] === setPane ? 0 : -1;
         Array.prototype.forEach.call(pp[1].children, function (n) {
           if (!q) { n.hidden = false; return; }
           var m = fold(n.textContent).indexOf(q) >= 0 || Array.prototype.some.call(n.querySelectorAll("input[placeholder]"), function (x) { return fold(x.placeholder).indexOf(q) >= 0; });
@@ -4773,7 +4842,7 @@
     body.appendChild(bar);
     body.appendChild(none);
     panes.forEach(function (pp) { body.appendChild(pp[1]); });
-    if (!panes.some(function (pp) { return pp[0] === setTab; })) setTab = "gen";
+    if (!panes.some(function (pp) { return pp[0] === setPane; })) setPane = "gen";
     show();
     // The open tab takes the focus, not the search (no keyboard popping up on a phone).
     btns.forEach(function (b) { b.autofocus = b.getAttribute("aria-selected") === "true"; });

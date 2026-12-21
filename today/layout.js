@@ -869,6 +869,62 @@
     return norm(n);
   }
   function normTab(id) { return TAB_IDS.indexOf(id) >= 0 ? id : "all"; }
+  // Πίνακας proposal 13 (BR-TODAY-68): your own tabs (pages), e.g.
+  // «Εκδόσεις» or «Ήχος», each with the cards you put in it. This
+  // device only (today.js keeps them in "oros-today-tabs", apart from
+  // the layouts, so every mode and layout has them). A card shows in an
+  // own tab when the tab lists it; the lists in it are not filtered.
+  // { tabs: [{ id: "p1".."p8", name, ids: [widget id] }] }
+  var OWN_MAX = 8, OWN_IDS_MAX = 60, OWN_RE = /^p[1-8]$/;
+  function isOwnTab(id) { return typeof id === "string" && OWN_RE.test(id); }
+  function normOwn(raw) {
+    var out = { tabs: [] }, seen = {};
+    (isObj(raw) && Array.isArray(raw.tabs) ? raw.tabs : []).forEach(function (x) {
+      if (!isObj(x) || !isOwnTab(x.id) || seen[x.id] || out.tabs.length >= OWN_MAX) return;
+      var name = cleanName(x.name);
+      if (!name) return;
+      seen[x.id] = 1;
+      var ids = [], have = {};
+      (Array.isArray(x.ids) ? x.ids : []).forEach(function (id) {
+        if (typeof id === "string" && spec(id) && !have[id] && ids.length < OWN_IDS_MAX) { have[id] = 1; ids.push(id); }
+      });
+      out.tabs.push({ id: x.id, name: name, ids: ids });
+    });
+    return out;
+  }
+  function ownTab(o, id) { return normOwn(o).tabs.filter(function (x) { return x.id === id; })[0] || null; }
+  // → { o, id } | null (no name, or OWN_MAX tabs already)
+  function addOwnTab(o, name, first) {
+    var n = normOwn(o), nm = cleanName(name);
+    if (!nm || n.tabs.length >= OWN_MAX) return null;
+    var used = n.tabs.map(function (x) { return x.id; }), id = "";
+    for (var i = 1; i <= OWN_MAX && !id; i++) if (used.indexOf("p" + i) < 0) id = "p" + i;
+    n.tabs.push({ id: id, name: nm, ids: typeof first === "string" && spec(first) ? [first] : [] });
+    return { o: normOwn(n), id: id };
+  }
+  function renameOwnTab(o, id, name) {
+    var n = normOwn(o), nm = cleanName(name);
+    if (nm) n.tabs.forEach(function (x) { if (x.id === id) x.name = nm; });
+    return n;
+  }
+  function removeOwnTab(o, id) {
+    var n = normOwn(o);
+    n.tabs = n.tabs.filter(function (x) { return x.id !== id; });
+    return n;
+  }
+  function setOwnMember(o, tabId, wid, on) {
+    var n = normOwn(o);
+    n.tabs.forEach(function (x) {
+      if (x.id !== tabId) return;
+      x.ids = x.ids.filter(function (id) { return id !== wid; });
+      if (on && spec(wid)) x.ids.push(wid);
+    });
+    return normOwn(n);
+  }
+  function ownHas(o, tabId, wid) {
+    var x = ownTab(o, tabId);
+    return !!x && x.ids.indexOf(wid) >= 0;
+  }
   function inTab(widgetId, tab) {
     tab = normTab(tab);
     if (tab === "all") return true;
@@ -915,7 +971,9 @@
     savedLayout: savedLayout, exportSets: exportSets, parseImport: parseImport, importInto: importInto,
     autoMode: autoMode, modeAt: modeAt, tap: tap, switchMode: switchMode, setTheme: setTheme,
     addAuto: addAuto, dropAuto: dropAuto, setChips: setChips,
-    withKpi: withKpi, withNew: withNew, TABS: TABS, TAB_IDS: TAB_IDS, normTab: normTab, inTab: inTab, areaInTab: areaInTab, partsInTab: partsInTab,
+    withKpi: withKpi, withNew: withNew, TABS: TABS, TAB_IDS: TAB_IDS, normTab: normTab,
+    OWN_MAX: OWN_MAX, isOwnTab: isOwnTab, normOwn: normOwn, ownTab: ownTab, addOwnTab: addOwnTab, renameOwnTab: renameOwnTab,
+    removeOwnTab: removeOwnTab, setOwnMember: setOwnMember, ownHas: ownHas, inTab: inTab, areaInTab: areaInTab, partsInTab: partsInTab,
     distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack,
     HEIGHTS: HEIGHTS, HEIGHT_PX: HEIGHT_PX, setHeight: setHeight, nextHeight: nextHeight, OPTS: OPTS, opt: opt, setOpt: setOpt, pack: pack, tidy: tidy, LEAD: LEAD
   };
