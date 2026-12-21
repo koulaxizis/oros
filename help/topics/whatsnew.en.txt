@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.63.00
+- **Pick a colour from anywhere on the screen.** Quick settings has a new Pick a colour button (Chrome, Edge, orOS Portable and orOS USB). Click any point of the screen, even outside orOS, and its HEX code is copied. The arrow shows the colour as HEX, RGB and HSL with Copy, and your last 8 colours. See [Appearance](help:t/appearance).
+- **Arrow, box and blur on a screenshot.** Screen Capture now has Arrow, Box and Blur next to Crop, with Undo mark. Blur turns a name or a number into big squares, so it cannot be read back. The marks go into Save, Copy and Copy text. See [Screen Capture](help:a/capture).
+- **A Computer card for tech support.** On orOS Portable, the installed orOS and orOS USB, Settings › Device shows the computer's system, model, processor, memory, disks, local addresses and how long it has been on, with Copy all and Save as .txt. Nothing is sent anywhere. It needs the newest Setup/Portable or USB release.
+- **Soffitta, the free small desktop tools, is easier to find.** Searching the menu for an auto-clicker points to Soffitta, and the About box and the welcome page name it.
+
 ## Version 10.62.03
 - **orOS no longer runs out of memory when left open.** Every app you closed, and the Shop's figures read in the background every 15 minutes, stayed in memory until orOS was restarted; after an hour or so a computer (above all orOS USB) could freeze or close orOS. Closed apps now let their memory go at once, Montage lets its video and sound go when you close it, and if memory ever runs high anyway, orOS restarts itself while you are away and nothing waits for the cloud, reopens your apps and tells you.
 
