@@ -4939,7 +4939,12 @@
     if (!s || !s.disk) return Promise.resolve();
     return diskScan(app).then(function () {
       var src = editSource(app), mod = window[s.mod], a = args && typeof args === "object" ? args : {};
-      var tg = mod.targets(src.data, src.folders, src.open, a.designs || "open", a.name || "");
+      // GL-L5-SYNC: the same default as C.normEdit (a name without designs
+      // is that document, never the open one), or the named document was
+      // never read from the disk and every change to it was refused
+      var des = a.designs === undefined || a.designs === "" ? (String(a.name || "").trim() ? "named" : "open") : a.designs;
+      a = Object.assign({}, a, { designs: des });
+      var tg = mod.targets(src.data, src.folders, src.open, des, a.name || "");
       if (tg.ok && !(app === "layout" && a.designs === "named" && tg.docs.length === 1 && lyfSrcOf(tg.docs[0].id))) return editLoad(app, tg.docs.map(function (d) { return d.id; }));
       if (app !== "layout" || a.designs !== "named") return Promise.resolve();
       if (tg.ok) return editLoad(app, [tg.docs[0].id]).then(function () { return lyfScan(); }).then(function () {
@@ -5226,8 +5231,14 @@
     return editLoadFor(app, args).then(function () {
       var vr = lyVersionsRead(args, apps);
       if (vr) return vr.then(function (r) { return r.ok ? { content: r.c, ui: { k: "read", title: t(args.steps[0].op === "edition" ? "ed.op.edition" : "ed.op.versions") } } : { content: "Error: " + r.c, err: 1, ui: { k: "editErr" } }; });
-      return proposeEditNow(c, args, apps);
+      return editLoadWait(args, apps).then(function () { return proposeEditNow(c, args, apps); });
     });
+  }
+  // GL-L5-SYNC: documents the plan still waits for (changed on the disk
+  // since they were read) are read once more before a change is refused
+  function editLoadWait(args, apps) {
+    var p = editPlan(args, apps);
+    return p && p.ok && p.wait && p.wait.length ? editLoad(p.app, p.wait) : Promise.resolve();
   }
   function proposeEditNow(c, args, apps) {
     var p = editPlan(args, apps);
@@ -14578,6 +14589,11 @@
     return editLoadFor(app, args).then(function () {
       var vr = lyVersionsRead(args, apps);
       if (vr) return vr.then(function (r) { return r.ok ? { ok: true, a: [app], k: 0, c: r.c } : { ok: false, c: r.c }; });
+      return editLoadWait(args, apps).then(function () { return gateEditNow(args, apps, deadline, own, conv); });
+    });
+  }
+  function gateEditNow(args, apps, deadline, own, conv) {
+    {   // the plan's documents are read from the disk by now (gateEdit)
       var r0 = proposeEditNow(conv, args, apps);
       if (r0.err) return { ok: false, c: String(r0.content || "").replace(/^Error: /, "") };
       var p = editPlan(args, apps), a = appOf(apps, p.app), name = a ? a.name : p.app;
@@ -14646,7 +14662,7 @@
           gateWatch();
         });
       });
-    });
+    }
   }
   // The app's report → the gate's answer; with Undo in the change history.
   function gateTake(rep, p, name) {
