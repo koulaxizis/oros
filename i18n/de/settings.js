@@ -1433,6 +1433,8 @@ orosPack("de", "settings", {
  "tl.hosted": "Auf den eigenen Servern von orOS",
  "tl.hosted.hint": "Zu groß für jeden Besuch: Eine App lädt es beim ersten Bedarf aus den eigenen Kopien von orOS und behält es auf diesem Gerät. Die App, die es nutzt, zeigt, was behalten wird, und kann es entfernen.",
  "tl.local": "Programme auf diesem Computer (Extras)",
+ "tl.extra": "Programme, die du allein nutzt (Extras)",
+ "tl.extra.hint": "Installiere sie über das Software Center auf orOS USB oder Windows und öffne sie selbst. Jedes hat eine Anleitung unter Hilfe › Werkzeuge.",
  "tl.local.hint": "Nur für Aufgaben, die ein Browser nicht genauso gut kann. orOS erreicht sie über orOS Bridge, für eine feste Liste von Aufgaben, und funktioniert ohne sie genauso.",
  "tl.count": "{n} Werkzeuge",
  "tl.mb": "{n} MB",

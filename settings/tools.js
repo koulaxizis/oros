@@ -55,6 +55,8 @@
       "tl.hosted": "On orOS's own servers",
       "tl.hosted.hint": "Too big for every visit: an app downloads one the first time it needs it, from orOS's own copies, and keeps it on this device. The app that uses it shows what is kept and can remove it.",
       "tl.local": "Programs on this computer (extras)",
+      "tl.extra": "Programs you use by themselves (extras)",
+      "tl.extra.hint": "Install them from the Software Center on orOS USB or Windows, and open them yourself. Each has a guide in Help › Tools.",
       "tl.local.hint": "Only for jobs a browser cannot do as well. orOS reaches them through orOS Bridge, for a fixed list of jobs, and works the same without them.",
       "tl.count": "{n} tools",
       "tl.mb": "{n} MB",
@@ -116,6 +118,8 @@
       "tl.hosted": "Στους διακομιστές του orOS",
       "tl.hosted.hint": "Πολύ μεγάλα για κάθε επίσκεψη: μια εφαρμογή κατεβάζει ένα την πρώτη φορά που το χρειάζεται, από τα αντίγραφα του orOS, και το κρατά σε αυτή τη συσκευή. Η εφαρμογή που το χρησιμοποιεί δείχνει τι κρατιέται και μπορεί να το σβήσει.",
       "tl.local": "Προγράμματα σε αυτόν τον υπολογιστή (έξτρα)",
+      "tl.extra": "Προγράμματα που χρησιμοποιείς μόνα τους (έξτρα)",
+      "tl.extra.hint": "Τα εγκαθιστάς από το Software Center στο orOS USB ή στα Windows και τα ανοίγεις μόνος σου. Το καθένα έχει οδηγό στη Βοήθεια › Εργαλεία.",
       "tl.local.hint": "Μόνο για δουλειές που ο browser δεν κάνει το ίδιο καλά. Το orOS τα φτάνει μέσω του orOS Bridge, για μια κλειστή λίστα εργασιών, και δουλεύει το ίδιο και χωρίς αυτά.",
       "tl.count": "{n} εργαλεία",
       "tl.mb": "{n} MB",
@@ -433,12 +437,13 @@
       loadList().then(function () { if (host.isConnected) ctx.render(); }, function () { wait.textContent = t("tl.fail"); });
       return;
     }
-    var by = { web: [], hosted: [], local: [] };
+    var by = { web: [], hosted: [], local: [], extra: [] };
     list.forEach(function (x) { if (by[x.tier]) by[x.tier].push(x); });
     offCard(host, ctx);
     tier(host, ctx, "web", by.web, false);
     tier(host, ctx, "hosted", by.hosted, false);
     localCard(host, ctx, by.local);
+    if (by.extra.length) tier(host, ctx, "extra", by.extra, false);
   }
 
   window.SettingsTools = { draw: draw, STRINGS: STR, _off: off };

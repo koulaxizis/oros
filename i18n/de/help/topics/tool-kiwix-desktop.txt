@@ -1,0 +1,18 @@
+# Kiwix Desktop
+Kiwix Desktop liest ganze Offline-Bibliotheken (.zim-Dateien): Wikipedia, Wiktionary, Stack Exchange, TED-Vorträge und mehr, ohne Internet.
+
+Lizenz: GPL-3.0-or-later. Webseite: [https://kiwix.org](https://kiwix.org).
+
+## Ohne es
+Die [Bibliothek](app:library) ist der Ort, an dem orOS Bücher liest und in einer kommenden Version auch .zim-Bibliotheken.
+
+## Was es hinzufügt
+Sehr große .zim-Bibliotheken auf einem Computer, mit Volltextsuche über viele zugleich.
+
+## Installieren
+- Auf orOS USB: Öffne das `Software Center`, geh zu `Werkzeuge`, wähle Kiwix Desktop und drücke `Installieren` (von Flathub).
+- Unter Windows ist es nicht in winget: Lade es von [kiwix.org](https://kiwix.org) von Hand.
+- Die .zim-Dateien selbst gibt es auf [library.kiwix.org](https://library.kiwix.org).
+
+## Sicher gebaut
+orOS startet Kiwix Desktop nie; du öffnest es selbst. Es liest nur die Dateien auf diesem Computer.

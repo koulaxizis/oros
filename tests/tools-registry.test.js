@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, "..");
 const T = JSON.parse(fs.readFileSync(path.join(ROOT, "tools.json"), "utf8"));
 const APPS = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")).apps.map((a) => a.id);
 const LANGS = ["en", "el", "de"];
-const TIERS = ["web", "hosted", "local"];
+const TIERS = ["web", "hosted", "local", "extra"];
 
 function texts(o, what) {
   assert.ok(o && typeof o === "object", what + ": a text in each language");
@@ -60,7 +60,7 @@ test("tools.json: the list's shape", () => {
     assert.ok(typeof t.licence === "string" && t.licence.length > 1, t.id + " licence");
     assert.match(t.home, /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/|$)/, t.id + " home page");
     texts(t.what, t.id + " what");
-    assert.ok(Array.isArray(t.used) && t.used.length, t.id + ": at least one app uses it");
+    assert.ok(Array.isArray(t.used) && (t.used.length || t.tier === "extra"), t.id + ": at least one app uses it (an extra may be used by itself)");
     t.used.forEach((u) => { assert.ok(APPS.includes(u.app), t.id + ": app " + u.app); texts(u.how, t.id + " › " + u.app); });
     assert.ok(Array.isArray(t.mark) && t.mark.length, t.id + ": how to find it in an app (mark)");
   });
@@ -74,7 +74,7 @@ test("tools.json: every app named really loads the tool", () => {
 });
 
 test("tools.json: built-in and hosted tools say where they are and how big", () => {
-  T.tools.filter((t) => t.tier !== "local").forEach((t) => {
+  T.tools.filter((t) => t.tier !== "local" && t.tier !== "extra").forEach((t) => {
     assert.ok(typeof t.mb === "number" && t.mb > 0 && t.mb < 5000, t.id + " size in MB");
     assert.ok(typeof t.where === "string" && t.where.length > 3, t.id + " where");
     if (t.tier === "web") assert.ok(fs.existsSync(path.join(ROOT, t.where)), t.id + ": " + t.where + " is in orOS");
@@ -96,6 +96,24 @@ test("tools.json: a program on this computer is an extra that fills a gap, with 
     const pages = [path.join(ROOT, "help/topics", t.guide + ".en.txt"), path.join(ROOT, "help/topics", t.guide + ".el.txt"),
                    path.join(ROOT, "i18n/de/help/topics", t.guide + ".txt")];
     pages.forEach((p) => {
+      assert.ok(fs.existsSync(p), t.id + ": " + path.relative(ROOT, p));
+      const txt = fs.readFileSync(p, "utf8");
+      t.used.forEach((u) => assert.ok(txt.indexOf("(app:" + u.app + ")") >= 0, path.relative(ROOT, p) + " names " + u.app));
+    });
+  });
+});
+
+test("tools.json: an extra is a whole program from the Software Center, with a gap and a guide (AUT-9)", () => {
+  const topics = JSON.parse(fs.readFileSync(path.join(ROOT, "help/topics.json"), "utf8")).topics;
+  const extra = T.tools.filter((t) => t.tier === "extra");
+  assert.deepEqual(extra.map((t) => t.id).sort(), ["comfyui", "kiwix-desktop", "libreoffice"]);
+  extra.forEach((t) => {
+    texts(t.gap, t.id + " gap");
+    assert.equal(t.mb, undefined, t.id);
+    assert.equal(t.guide, "tool-" + t.id, t.id + " guide");
+    assert.ok(topics.some((x) => x.id === t.guide && x.group === "tools"), t.id + ": guide listed in Help");
+    [path.join(ROOT, "help/topics", t.guide + ".en.txt"), path.join(ROOT, "help/topics", t.guide + ".el.txt"),
+     path.join(ROOT, "i18n/de/help/topics", t.guide + ".txt")].forEach((p) => {
       assert.ok(fs.existsSync(p), t.id + ": " + path.relative(ROOT, p));
       const txt = fs.readFileSync(p, "utf8");
       t.used.forEach((u) => assert.ok(txt.indexOf("(app:" + u.app + ")") >= 0, path.relative(ROOT, p) + " names " + u.app));

@@ -22,6 +22,8 @@ orosPack("de", "help", {
  "tools.hosted": "Auf den eigenen Servern von orOS",
  "tools.hosted.hint": "Zu groß für jeden Besuch: einmal geladen, wenn eine App es zum ersten Mal braucht, von den eigenen Kopien von orOS auf GitHub Pages, dann auf diesem Gerät behalten.",
  "tools.local": "Programme auf diesem Computer (Extras)",
+ "tools.extra": "Programme, die du allein nutzt (Extras)",
+ "tools.extra.hint": "Ganze Programme für die seltenen Bedürfnisse, die orOS-Apps offen lassen. Das Software Center installiert sie auf orOS USB und unter Windows; du öffnest sie selbst, und orOS funktioniert ohne sie genauso.",
  "tools.local.hint": "Nur wo keine orOS-App den Bedarf deckt. Das Software Center installiert sie auf orOS USB und unter Windows; orOS erreicht sie über orOS Bridge für eine geschlossene Liste von Aufgaben. orOS funktioniert ohne sie genauso.",
  "tools.licence": "Lizenz: {v}.",
  "tools.size": "Größe: {v} MB.",
