@@ -346,8 +346,7 @@
     // back/forward cache): read it once now and on every return.
     refresh(Object.keys(MOVED));
     try { w.addEventListener("pageshow", function (e) { if (e && e.persisted) refresh(Object.keys(MOVED)); }); } catch (e) {}
-    // MEM-1: a window that went (a closed or background app frame) is
-    // dropped at once; held here it kept that whole frame in memory.
+    // MEM-1: closed frames leave the list at once.
     function prune() { wins = wins.filter(function (x) { try { return !x.closed && !!x.document; } catch (e) { return false; } }); }
     function fire(k, was, now, src) {
       prune();
@@ -373,7 +372,6 @@
 
   // ---- this window's localStorage, for the moved keys only ----
   store.join(w);
-  // MEM-1: the frame's page goes (closed app, finished background run).
   if (store === top && typeof store.leave === "function") {
     try { w.addEventListener("pagehide", function () { try { store.leave(w); } catch (e) {} }); } catch (e) {}
   }
@@ -654,14 +652,7 @@
   });
 })();
 
-// MEM-1 (2026-12-21): a closed app frame leaves nothing alive in the
-// shell. An app's watchPalette observes the shell's <html> with a
-// MutationObserver; the shell's node keeps that observer, its callback
-// and with it the whole closed frame (its document, scripts and data)
-// for as long as orOS runs. Every hidden background run (Shop every
-// 15 min, Stock hourly, CalDAV) and every closed app added one copy,
-// until the renderer hit its memory limit and crashed. Observers this
-// frame puts on another document are let go when the frame's page goes.
+// MEM-1: observers a frame puts on the shell (watchPalette) go with the page (Bible IX).
 (function () {
   "use strict";
   var w = window;
@@ -674,7 +665,7 @@
     try {
       var doc = target && (target.nodeType === 9 ? target : target.ownerDocument);
       if (doc && doc !== w.document && held.indexOf(this) === -1) held.push(this);
-    } catch (e) { /* observe() reports a bad target itself */ }
+    } catch (e) {}
     return observe.apply(this, arguments);
   };
   function letGo() {
