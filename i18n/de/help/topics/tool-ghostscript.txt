@@ -17,7 +17,7 @@ Stärkere Kompression: Bilder im PDF werden mit den Voreinstellungen Bildschirm,
 
 ## Installieren
 - Auf orOS USB: öffne das `Softwarecenter`, geh zu `Werkzeuge`, wähle Ghostscript und drück `Installieren`.
-- Unter Windows (orOS Portable oder installiertes orOS): Dasselbe `Softwarecenter` installiert es nur für deinen Benutzer, über winget.
+- Unter Windows (orOS Portable oder installiertes orOS): Installiere es selbst von ghostscript.com (das 64-Bit-Installationsprogramm für Windows). orOS Bridge findet es dort (gswin64c unter Program Files); das `Softwarecenter` zeigt es als gefunden.
 - Die Schaltfläche `Anleitung` dort öffnet diese Seite; `Entfernen` nimmt es wieder weg. orOS funktioniert ohne es genauso.
 
 > Jede Aufgabe geht auch von Hand in der App; der Assistent und Claude nutzen dieselben Aufgaben.
