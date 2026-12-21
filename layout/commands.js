@@ -264,7 +264,8 @@
   // GL-L5-GAPS 6: a paragraph style whose paragraphs name their section;
   // a running head's {section} shows the page's one (designkit render.js
   // runningHeads, text.js ext.fld "sec")
-  CATALOG.defstyle.args.section = OO;  // house style wave (chat-20261212-8 #3): a right tab with a leader
+  CATALOG.defstyle.args.section = OO;
+  // house style wave (chat-20261212-8 #3): a right tab with a leader
   CATALOG.defstyle.args.right_tab = { t: "enum", v: ["", "dots", "middots", "line", "dashes", "space", "off"], def: "" };
   // E6 (Chris 2026-11-29): the document's language, Publishing title and
   // bleed per side; overprint by colour; the editions (Export › Editions)
