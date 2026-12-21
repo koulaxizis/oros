@@ -1014,6 +1014,7 @@ var PRECACHE_URLS = [
   "designkit/docstore.js",
   "designkit/pdf.js",
   "designkit/render.js",
+  "designkit/greekcheck.js",
   "designkit/show.js",
   "designkit/templates.js",
   "designkit/cover.js",
