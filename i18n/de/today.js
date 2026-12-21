@@ -189,7 +189,7 @@ orosPack("de", "today", {
  "late1": "1 Tag überfällig",
  "lateN": "{n} Tage überfällig",
  "more": "und {n} weitere in {app}",
- "n.ask": "Aus meiner Heute-Übersicht ({d}): {a} · {t}",
+ "n.ask": "Aus meiner Übersicht ({d}): {a} · {t}",
  "n.eve": "Morgen",
  "n.first": "Zuerst: {l}",
  "n.from": "ab {t}",

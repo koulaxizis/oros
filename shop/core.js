@@ -120,6 +120,9 @@
     var out = { o: int(c.count), g: cents(c.gross), cu: int(c.customers), aov: cents(c.aov),
                 pe: int(isObj(x.pending) ? x.pending.count : 0), ca: int(isObj(x.cancelled) ? x.cancelled.count : 0),
                 rf: int(isObj(x.refunds) ? x.refunds.count : 0), ra: cents(isObj(x.refunds) ? x.refunds.amount : 0) };
+    // Πίνακας A1: orders paid and waiting to be sent (WooCommerce
+    // "processing"), when orOS Connect sends them
+    if (isObj(x.processing)) out.sh = int(x.processing.count);
     if (isObj(x.money) && x.money.share !== undefined) out.own = cents(x.money.share);
     if (isObj(x.period)) { out.from = ymd(x.period.start); out.to = ymd(x.period.end); }
     return out;
@@ -307,6 +310,7 @@
           if (isObj(x.sales[k])) {
             var s = x.sales[k], o = { o: int(s.o), g: int(s.g), cu: int(s.cu), aov: int(s.aov), pe: int(s.pe), ca: int(s.ca), rf: int(s.rf), ra: int(s.ra) };
             if (s.own !== undefined) o.own = int(s.own);
+            if (s.sh !== undefined) o.sh = int(s.sh);
             if (ymd(s.from)) o.from = s.from;
             if (ymd(s.to)) o.to = s.to;
             nx.sales[k] = o;

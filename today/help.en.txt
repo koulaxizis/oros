@@ -2,7 +2,7 @@
 The Dashboard (until December 2026 called Today) is your first screen. It gathers what your apps have for you today in one place: what is late, what is due today and what is coming up in the next three days. Every morning it can also leave one notice in the bell.
 
 ## Getting started
-Open Today from the menu or with [[Ctrl+Alt+Shift+Y]]. At the top you see the date and short lines such as the weather, who celebrates a name day, a running timer, how much water you've drunk, today's meals from [Meal Planner](app:meals) or how many unread e-mails wait in [Mail](app:mail). Tap or click one to open its app.
+Open the Dashboard from the menu or with [[Ctrl+Alt+Shift+Y]]. At the top you see the date and short lines such as the weather, who celebrates a name day, a running timer, how much water you've drunk, today's meals from [Meal Planner](app:meals) or how many unread e-mails wait in [Mail](app:mail). Tap or click one to open its app.
 
 Below come three groups:
 - `Overdue`: tasks whose day has passed, with how many days late.
@@ -26,7 +26,7 @@ Many rows have an (i) button, `Details and suggestions`. It opens a small panel 
 - `Tomorrow`: To-Do gives a late task, or one due today, tomorrow's date, with `Undo` in its message.
 - `Tick it`: [Habits](app:habits) ticks the habit for today (a habit you count opens its day there).
 - The water line has `+1 glass` next to it while today's goal is not met; [Water](app:water) adds it, with `Undo`.
-Today itself never changes anything: each app does the work with its own code. The tips are made on this device from your own data, with no network and no AI. When you ask the Assistant about a row, the details go with the question.
+The Dashboard itself never changes anything: each app does the work with its own code. The tips are made on this device from your own data, with no network and no AI. When you ask the Assistant about a row, the details go with the question.
 
 ## Tips of the day
 Under the top lines, `Tips of the day` gives up to five short tips made from your apps' rows together, for example:
@@ -42,16 +42,16 @@ Under the top lines, `Tips of the day` gives up to five short tips made from you
 ## Your day, tomorrow and the week
 `Your day` (add it with `Add a widget`) lists today's times in order, from start to end (an event without an end counts as an hour, a task as half an hour), and the free stretches of 30 minutes or more between now and 22:00. When a free stretch is an hour or longer and you have tasks without a time, it says they could go there. It only suggests: nothing is moved.
 
-From the evening, Today shows `Tomorrow` on top: what tomorrow holds and when it starts, so you can get ready tonight. It starts at 19:00; change the hour, or turn it off, in `Settings` › `Tomorrow in the evening`.
+From the evening, the Dashboard shows `Tomorrow` on top: what tomorrow holds and when it starts, so you can get ready tonight. It starts at 19:00; change the hour, or turn it off, in `Settings` › `Tomorrow in the evening`.
 
 Under `Coming up`, one line counts what each app has in the next 7 days, for example `Next 7 days: Calendar 4 · To-Do 2`.
 
 ## Widgets
-Make Today your own screen, like the widgets on a phone's home screen. Press the `Customise` button (the four squares) at the top:
+Make the Dashboard your own screen, like the widgets on a phone's home screen. Press the `Customise` button (the four squares) at the top:
 - Drag a widget by its handle (the six dots) to move it, with the mouse or a finger. The up and down arrows move it one place too, handy on a touch screen or with the keyboard.
 - The size button goes through `Small`, `Medium`, `Large` and `Full width` (see Profiles and sizes below).
 - The cross removes a widget. `Add a widget` lists the ones that are not on the screen.
-- `Back to the standard layout` brings back the four sections Today always had.
+- `Back to the standard layout` brings back the four sections the Dashboard always had.
 Press the tick to finish.
 
 The widgets:
@@ -62,7 +62,7 @@ The widgets:
 - `Habits`: the habits still to tick today.
 - `Upcoming events`: [Calendar](app:calendar) events of today and the next three days.
 - `To-dos`: [To-Do](app:todo) tasks that are late, due today or due in the next three days.
-- `Together`: your days together from [Together](app:together), in a card of its own. Together is private, so it stays out of Today until you add this card (adding it switches Together on in `Settings`).
+- `Together`: your days together from [Together](app:together), in a card of its own. Together is private, so it stays out of the Dashboard until you add this card (adding it switches Together on in `Settings`).
 
 A row shows in one place only: with the `To-dos` widget on the screen, To-Do tasks leave `Overdue`, `Today` and `Coming up` and appear there; the same goes for Habits, Calendar events, Weather and Water. Remove the widget and they go back. The widgets show what the apps switched on in `Settings` give; an app you switched off there stays empty.
 
@@ -86,7 +86,7 @@ A row shows in one place only: with the `To-dos` widget on the screen, To-Do tas
 - While [Sensitive work](help:t/sensitive) is on, Scanner & PDF, Transfer and Base give plain lines ("A transfer arrived", "Base record") without the names of documents, people, files or records.
 
 ## The daily notice
-On your first open of orOS each day after the start time (06:00 unless you change it), Today leaves one notice in the bell when something is late or due today. It shows the numbers, for example "2 overdue · 1 today", and then the first three things of `Now`, for example "First: Call the printer · Send the invoice". Opening it brings you here.
+On your first open of orOS each day after the start time (06:00 unless you change it), the Dashboard leaves one notice in the bell when something is late or due today. It shows the numbers, for example "2 overdue · 1 today", and then the first three things of `Now`, for example "First: Call the printer · Send the invoice". Opening it brings you here.
 
 The names follow your choices in `Needs you`: nothing you snoozed or muted, nothing from a private area you closed, never a row of a sensitive app (one kept out of search), and nothing while Sensitive work is on. To keep only the numbers, turn off `Name the first three in the morning notice` in the Dashboard's settings.
 
@@ -115,7 +115,7 @@ Open them with the gear button:
 - `Apps in the summary`: choose which apps take part. Apps marked `sensitive` show only when you want them: Health, Baby and Budget are on, Cycle and Mood are off until you switch them on.
 
 ## Sync and backup
-Your Today settings sync between your devices through [orOS sync](help:t/sync). Today stores nothing else: every row is read from the app it belongs to, at the moment you look. Which groups you folded stays in this tab only. Your widget layout stays on this device only, so a phone and a computer can each have their own; it is not synced.
+Your Dashboard settings sync between your devices through [orOS sync](help:t/sync). The Dashboard stores nothing else: every row is read from the app it belongs to, at the moment you look. Which groups you folded stays in this tab only. Your widget layout stays on this device only, so a phone and a computer can each have their own; it is not synced.
 
 ## On the Android home screen
 In the orOS app for Android, long-press the home screen, choose `Widgets` and add `orOS Dashboard`. Its head counts what needs you now (`NOW 3`: late, and due today), then it shows what is late, today's events and tasks and the next days, as Today does. Tap it to open Today. Its buttons add a task, a glass of water or a note. There is also a small `orOS quick add` widget with just the buttons.
@@ -149,6 +149,7 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - `Hide amounts` shows money as ••• when others can see your screen. In Settings you choose the areas Needs you shows; health, family and personal start off.
 - `Feed files` reads a folder of the orOS disk where routines, sites or other apps write one JSON file each (the orOS feed format, version 1). Each file shows when it was last updated; one that is old or cannot be read says so.
 - What you hide (until tomorrow, until Monday, `I know`) and the sources you stop follow you to your other devices through orOS sync, and so does the feed folder (set it once on any device). The areas, `Hide amounts` and web feeds stay on this device.
+- From Shop, when it read your shop in the last 2 days: orders to send, orders waiting for payment, and one line per creator you still have to pay (Revenue Splitter). WordPress updates and site health come from your site when orOS Connect sends them.
 
 ## From your sites and the web
 - A shop or site with orOS Connect can send the Dashboard two things: lines for `Needs you` (for example low stock or an order waiting) and its own widgets. They come with Shop's reads of that shop, every 15 minutes while orOS is open, when the Dashboard opens (a read older than 5 minutes) and when you tap Refresh.
@@ -213,10 +214,10 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - The Dashboard always speaks the orOS language. If you change the language, or another device changes it through sync, it switches by itself.
 
 ## Keyboard shortcuts
-- [[Ctrl+Alt+Shift+Y]] opens Today from anywhere in orOS.
+- [[Ctrl+Alt+Shift+Y]] opens the Dashboard from anywhere in orOS.
 
 ## Tips
-- To see your day without the notice, turn `Daily summary` off and open Today when you like.
+- To see your day without the notice, turn `Daily summary` off and open the Dashboard when you like.
 - A notice from an earlier day still opens today's summary.
 
 ## Limits

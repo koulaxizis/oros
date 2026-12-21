@@ -15,8 +15,10 @@
   "use strict";
   var KEY = "oros-shop-data";
   var S = {
-    en: { sales: "Shop today: {o} orders · {g}", out: "Out of stock: {n} products", settle: "Settle consignment: {s}", open: "{n} on shelf · owed {m}" },
-    el: { sales: "Κατάστημα σήμερα: {o} παραγγελίες · {g}", out: "Εξαντλημένα: {n} προϊόντα", settle: "Εκκαθάριση παρακαταθήκης: {s}", open: "{n} στο ράφι · οφείλουν {m}" }
+    en: { sales: "Shop today: {o} orders · {g}", out: "Out of stock: {n} products", settle: "Settle consignment: {s}", open: "{n} on shelf · owed {m}",
+          ship: "Orders to send: {n}", wait: "Orders waiting for payment: {n}", pay: "Pay {s}: {m}", payw: "Revenue Splitter · {s}" },
+    el: { sales: "Κατάστημα σήμερα: {o} παραγγελίες · {g}", out: "Εξαντλημένα: {n} προϊόντα", settle: "Εκκαθάριση παρακαταθήκης: {s}", open: "{n} στο ράφι · οφείλουν {m}",
+          ship: "Παραγγελίες για αποστολή: {n}", wait: "Παραγγελίες που περιμένουν πληρωμή: {n}", pay: "Πλήρωσε {s}: {m}", payw: "Revenue Splitter · {s}" }
   };
   function tr(lang, k, p) {
     if (lang && !S[lang] && root.orosI18n) root.orosI18n.table(S, "shop", lang);
@@ -51,6 +53,24 @@
         if (isObj(x.stock) && Number(x.stock.oc) > 0) {
           out.push({ id: "out-" + a, due: null, kind: "info", title: tr(ctx.lang, "out", { n: x.stock.oc }), target: { shop: a, view: "today" },
                      acts: [{ k: "list", target: { shop: a, view: "today" } }] });
+        }
+        if (ctx.today && dayOf(e.m) >= ctx.addDays(ctx.today, -2)) {
+          var sl = isObj(x.sales) ? x.sales : {}, per = isObj(sl.month) ? sl.month : (isObj(sl.year) ? sl.year : (isObj(sl.today) ? sl.today : null));
+          if (per && Number(per.sh) > 0) {
+            out.push({ id: "ship-" + a, due: null, kind: "task", title: tr(ctx.lang, "ship", { n: per.sh }), target: { shop: a, view: "today" },
+                       acts: [{ k: "list", target: { shop: a, view: "today" } }] });
+          }
+          if (per && Number(per.pe) > 0) {
+            out.push({ id: "wait-" + a, due: null, kind: "task", title: tr(ctx.lang, "wait", { n: per.pe }), target: { shop: a, view: "today" } });
+          }
+          (isObj(x.splits) && Array.isArray(x.splits.rows) ? x.splits.rows : [])
+            .filter(function (r) { return isObj(r) && r.n && Number(r.rem) > 0; })
+            .sort(function (p, q) { return Number(q.rem) - Number(p.rem) || (p.n < q.n ? -1 : 1); })
+            .slice(0, 5).forEach(function (r) {
+              out.push({ id: "pay-" + a + "-" + String(r.n).slice(0, 40), due: null, kind: "task",
+                         title: tr(ctx.lang, "pay", { s: r.n, m: amount(r.rem, cur) }), text: tr(ctx.lang, "payw", { s: a }),
+                         target: { shop: a, view: "partners", q: r.n } });
+            });
         }
         (isObj(x.stores) && Array.isArray(x.stores.rows) ? x.stores.rows : []).forEach(function (r) {
           if (!isObj(r) || !r.n || !r.due || !(Number(r.open) > 0) || r.due > last) return;

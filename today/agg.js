@@ -275,11 +275,11 @@
   var NOTE = {
     en: { "n.title": "Today", "n.over": "{n} overdue", "n.over1": "1 overdue", "n.today": "{n} today",
           "n.today1": "1 today", "n.soon": "{n} coming up", "n.soon1": "1 coming up",
-          "n.ask": "From my Today summary ({d}): {a} · {t}",
+          "n.ask": "From my Dashboard ({d}): {a} · {t}",
           "n.first": "First: {l}", "n.eve": "Tomorrow", "n.tmr": "{n} tomorrow", "n.tmr1": "1 tomorrow", "n.from": "from {t}" },
     el: { "n.title": "Σήμερα", "n.over": "{n} εκπρόθεσμα", "n.over1": "1 εκπρόθεσμο", "n.today": "{n} για σήμερα",
           "n.today1": "1 για σήμερα", "n.soon": "{n} έρχονται", "n.soon1": "1 έρχεται",
-          "n.ask": "Από τη σύνοψη «Σήμερα» ({d}): {a} · {t}",
+          "n.ask": "Από τον Πίνακα ({d}): {a} · {t}",
           "n.first": "Πρώτα: {l}", "n.eve": "Αύριο", "n.tmr": "{n} για αύριο", "n.tmr1": "1 για αύριο", "n.from": "από τις {t}" }
   };
   // A pack language (German…): English + the today pack. In the shell

@@ -123,6 +123,7 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - `Anpassen` zeigt die Widgets einer Website unter `Von deinen Websites`. Eine Website sendet nur Daten, die orOS selbst zeichnet, nie eigene Seiten oder Code.
 - `Feed-Dateien` liest auch Feeds von einer https-Adresse, alle 5, 15, 30 oder 60 Minuten. Es werden keine Cookies gesendet; die Website muss orOS das Lesen erlauben.
 - Solange Shop gesperrt oder in den Einstellungen der Übersicht ausgeschaltet ist, erscheint nichts von einer Website.
+- Aus Shop, wenn er deinen Shop in den letzten 2 Tagen gelesen hat: Bestellungen zu versenden, Bestellungen, die auf Zahlung warten, und eine Zeile je Urheber, den du noch bezahlen musst (Revenue Splitter). WordPress-Updates und der Zustand der Website kommen von der Website selbst, wenn orOS Connect sie sendet.
 
 ## Dein Tag Stunde für Stunde
 - `Dein Tag` beginnt mit einem Balken von 08:00 bis 22:00: was belegt ist, was frei ist, und eine Linie für jetzt.
