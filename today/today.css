@@ -100,6 +100,25 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 #cols > * { grid-column: 1 / -1; min-width: 0; }
 #cols > .w.kind-tile.size-S, #cols > .w.kind-tile.size-M { grid-column: span 6; }
 #cols > .empty.wide { grid-column: 1 / -1; }
+/* A board without holes (Πίνακας no-gaps, BR-TODAY-54): from 600 px
+   today.js flow places every card on rows of 4 px (layout.js pack);
+   a card fills its area, the 12 px under it is the gap. */
+#cols { position: relative; }
+#cols.packed { grid-auto-rows: 4px; row-gap: 0; align-items: stretch; }
+#cols.packed > * { margin-bottom: 12px; }
+#cols.packed > .w.h-fixed { overflow-y: auto; }
+#cols.packed > .w.w-grp { align-self: start; }
+.w-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: var(--panel-bg); border: 1px dashed var(--border); border-radius: 12px; }
+.w-quiet .q-title { font-weight: 600; color: var(--text-dim); font-size: 0.88rem; }
+.w-quiet .q-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.w-quiet .q-item { font: inherit; font-size: 0.88rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: inherit; cursor: pointer; min-height: 28px; }
+.w-quiet .q-item:hover, .w-quiet .q-item:focus-visible { background: var(--hover, rgba(127,127,127,0.12)); }
+.tidy-bar, .gap-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 0.9rem; color: var(--text-dim); }
+.gap-note.has-gaps { color: inherit; }
+.agenda .sugg { order: 5; flex-basis: calc(100% - 70px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 12px 8px 58px; font-size: 0.88rem; border-left: 3px dashed var(--accent); padding-left: 8px; }
+.agenda .sugg-t { color: var(--text-dim); }
+.day-strip .ds-sugg { position: absolute; top: 0; bottom: 0; border: 2px dashed var(--accent); border-radius: 3px; background: transparent; box-sizing: border-box; }
+.flow-w .fl-all { display: inline-block; width: auto; align-self: flex-start; margin: 4px 12px 8px; }
 @media (min-width: 600px) {
   #cols > .w.size-S:not(.edit-card), #cols > .w.size-M:not(.edit-card) { grid-column: span 6; }
 }

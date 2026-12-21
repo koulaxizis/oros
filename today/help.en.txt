@@ -203,6 +203,15 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - On Android, the `orOS Dashboard` widget shows the `NOW` count on the home screen. Android phones have no lock-screen widgets, so nothing of yours shows there.
 - [Assistant](app:assistant) and Claude through orOS Gate can read the whole Dashboard as it is now (`Now`, late, today, the next days and the 30-day cash), only from the apps you let them read, and only while orOS is open. The Assistant shows you what it would read first, unless every app in it is set to `Always`. With `Hide amounts` on, the cash goes without amounts.
 
+## A board without holes
+- From a width of 600 px the cards fill the board with no empty spaces. Short cards fit into the space beside a tall one, every row reaches the right edge, and each card stretches to the height of its neighbours. A card's place changes with a short movement (none if your system asks for less motion). On a phone the cards stay in one column.
+- **Tidy up** (the button with the lines and arrows, at the top) puts the cards in the order that fills every row. The command bar, Needs you and the number row stay first, and groups stay together. `Undo` brings the old order back.
+- Cards with nothing in them right now become one line, **Quiet**. Tap a name to open that card.
+- In Customise, each card has **Height**: auto (from its content, the default), low, medium or tall. With a fixed height the content scrolls inside the card. Customise also says if the board still has holes, and beside which cards.
+- **Money in and out** shows only the months with money in or out, so the bars are wider. Use **Whole year** to see every month.
+- **Your day** suggests your tasks with no time in the free stretches (dashed on the line of the day). Use `Plan here` to make the Calendar event, or **Another task…** to pick another one.
+- The Dashboard always speaks the orOS language. If you change the language, or another device changes it through sync, it switches by itself.
+
 ## Keyboard shortcuts
 - [[Ctrl+Alt+Shift+Y]] opens Today from anywhere in orOS.
 

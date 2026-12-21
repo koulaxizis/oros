@@ -155,6 +155,15 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - Die Übersicht ist der erste Eintrag im Rechtsklickmenü des Desktops (langes Drücken auf Touch).
 - Auf Android zeigt das Widget `orOS Übersicht` die `JETZT`-Zahl auf dem Startbildschirm. Android-Handys haben keine Sperrbildschirm-Widgets, dort erscheint also nichts von dir.
 
+## Eine Übersicht ohne Lücken
+- Ab 600 px Breite füllen die Karten die Übersicht ohne Lücken. Kurze Karten rücken in den Platz neben einer hohen Karte, jede Zeile reicht bis zum rechten Rand, und jede Karte wird so hoch wie ihre Nachbarn. Wenn eine Karte ihren Platz wechselt, bewegt sie sich kurz dorthin (gar nicht, wenn dein System weniger Bewegung wünscht). Auf dem Handy bleiben die Karten in einer Spalte.
+- **Aufräumen** (der Knopf mit den Linien und Pfeilen, oben) stellt die Karten in die Reihenfolge, die jede Zeile füllt. Befehlsleiste, Braucht dich und die Zahlenreihe bleiben vorn, und Gruppen bleiben zusammen. `Rückgängig` holt die alte Reihenfolge zurück.
+- Karten, in denen gerade nichts steht, werden zu einer Zeile, **Ruhig**. Tippe auf einen Namen, um diese Karte zu öffnen.
+- Beim Anpassen hat jede Karte eine **Höhe**: automatisch (nach ihrem Inhalt, die Voreinstellung), niedrig, mittel oder hoch. Bei fester Höhe scrollt der Inhalt in der Karte. Beim Anpassen siehst du auch, ob die Übersicht noch Lücken hat und neben welchen Karten.
+- **Einnahmen und Ausgaben** zeigt nur die Monate mit Einnahmen oder Ausgaben, damit die Balken breiter sind. Mit **Ganzes Jahr** siehst du alle Monate.
+- **Dein Tag** schlägt deine Aufgaben ohne Uhrzeit in den freien Zeiten vor (gestrichelt auf der Tageslinie). Mit `Hier einplanen` legst du den Kalendertermin an, mit **Andere Aufgabe…** wählst du eine andere.
+- Die Übersicht spricht immer die Sprache von orOS. Wenn du die Sprache wechselst oder ein anderes Gerät sie über die Synchronisierung ändert, wechselt sie von selbst.
+
 ## Tastenkürzel
 - [[Ctrl+Alt+Shift+Y]] öffnet Heute von überall in orOS.
 

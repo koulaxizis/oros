@@ -106,6 +106,7 @@
     if (x.min) o.min = true;
     if (x.f) o.f = x.f;
     if (x.g) o.g = x.g;
+    if (x.h) o.h = x.h;
     return o;
   }
   function copy(items) { return items.map(copyItem); }
@@ -115,6 +116,8 @@
   // zoom of 1 + 0.15 per step; the widget and the global step add up,
   // kept between 0.7 and 1.6).
   var FONTS = [-1, 0, 1, 2];
+  var HEIGHTS = ["auto", "S", "M", "L"];
+  var HEIGHT_PX = { S: 200, M: 360, L: 540 };
   var NAME_MAX = 40, GROUPS_MAX = 20;
   var CTRL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g;
   function cleanName(v) {
@@ -153,6 +156,7 @@
         if (x.min === true) it.min = true;
         if (fontOf(x.f)) it.f = x.f;
         if (typeof x.g === "string") it.g = x.g;
+        if (HEIGHTS.indexOf(x.h) > 0) it.h = x.h;
       }
       items.push(it);
     });
@@ -292,6 +296,13 @@
   function setFont(l, id, f) {
     return each(l, id, function (x) { if (fontOf(f)) x.f = f; else delete x.f; });
   }
+  // Πίνακας no-gaps P2 (BR-TODAY-54): a card's height is "auto" (from
+  // its content, the default, not stored) or a fixed S/M/L chosen in
+  // Customise (its content scrolls inside).
+  function setHeight(l, id, h) {
+    return each(l, id, function (x) { if (HEIGHTS.indexOf(h) > 0) x.h = h; else delete x.h; });
+  }
+  function nextHeight(h) { return HEIGHTS[(Math.max(0, HEIGHTS.indexOf(h || "auto")) + 1) % HEIGHTS.length]; }
   function setGlobalFont(l, f) {
     var n = norm(l);
     if (fontOf(f)) n.font = f; else delete n.font;
@@ -641,6 +652,105 @@
     return out;
   }
 
+  // ---------- A board without holes (Πίνακας no-gaps, BR-TODAY-54) ----------
+  // cards [{ w: columns, h: rows, seg }] in the layout's order → their
+  // places [{ x, y, w, h }] on a grid of n columns (12) and rows of a
+  // few pixels:
+  //   1. dense: each card goes to the highest, then leftmost, place
+  //      where it fits, so a short card's neighbours fill the hole under
+  //      it (Weather and Water under each other beside a tall chart);
+  //      a card in a slot beside a taller card widens to the slot, so
+  //      the cards after it stack under it;
+  //      a new seg (a group, its heading) starts under everything
+  //      before it, so a group's cards stay together
+  //   2. fill: a card grows right into free columns of its rows (a row
+  //      always reaches 12 columns), then down into free rows under it,
+  //      down to the bottom of the board, until nothing changes.
+  // gaps: the free cells left inside the board (0 when it is solid).
+  function pack(cards, n) {
+    n = n > 0 ? n : 12;
+    var grid = [], out = [], floor = 0, seg = null;
+    function row(y) { while (grid.length <= y) grid.push(new Array(n + 1).join("0").split("").map(Number)); return grid[y]; }
+    function free(x, y, w, h) {
+      if (x < 0 || x + w > n) return false;
+      for (var r = y; r < y + h; r++) { var R = row(r); for (var c = x; c < x + w; c++) if (R[c]) return false; }
+      return true;
+    }
+    function take(p, v) { for (var r = p.y; r < p.y + p.h; r++) { var R = row(r); for (var c = p.x; c < p.x + p.w; c++) R[c] = v; } }
+    var bottom = 0;
+    (Array.isArray(cards) ? cards : []).forEach(function (c) {
+      var w = Math.max(1, Math.min(n, Math.round(c && c.w) || n)), h = Math.max(1, Math.round(c && c.h) || 1);
+      var sg = c && c.seg != null ? String(c.seg) : "";
+      if (out.length && sg !== seg) floor = bottom;
+      seg = sg;
+      var y = floor, p = null;
+      for (; !p; y++) for (var x = 0; x + w <= n; x++) if (free(x, y, w, h)) { p = { x: x, y: y, w: w, h: h }; break; }
+      // a card in a slot beside a taller card takes the slot's width, so
+      // the next short card goes under it, not beside it
+      var c = p.x + p.w;
+      while (c < n && free(c, p.y, 1, p.h)) c++;
+      if (c < n && c > p.x + p.w) p.w = c - p.x;
+      out.push(p);
+      take(p, out.length);
+      bottom = Math.max(bottom, p.y + p.h);
+    });
+    // 2. fill, at most a few rounds (each round only takes free cells)
+    for (var round = 0; round < 6; round++) {
+      var grew = false;
+      out.forEach(function (p, i) {
+        while (p.x + p.w < n && free(p.x + p.w, p.y, 1, p.h)) { take({ x: p.x + p.w, y: p.y, w: 1, h: p.h }, i + 1); p.w++; grew = true; }
+      });
+      out.forEach(function (p, i) {
+        while (p.y + p.h < bottom && free(p.x, p.y + p.h, p.w, 1)) { take({ x: p.x, y: p.y + p.h, w: p.w, h: 1 }, i + 1); p.h++; grew = true; }
+      });
+      if (!grew) break;
+    }
+    // what is left: free cells, and the cards beside them (near, indices)
+    var gaps = 0, near = [];
+    function by(r, c) { var v = r >= 0 && r < bottom && c >= 0 && c < n ? grid[r][c] : 0; if (v && near.indexOf(v - 1) < 0) near.push(v - 1); }
+    for (var r = 0; r < bottom; r++) {
+      var R = row(r);
+      for (var c = 0; c < n; c++) if (!R[c]) { gaps++; by(r - 1, c); by(r, c - 1); by(r, c + 1); by(r + 1, c); }
+    }
+    near.sort(function (a, b) { return a - b; });
+    return { places: out, rows: bottom, gaps: gaps, near: near };
+  }
+  // P3 «Τακτοποίηση»: the order that leaves no holes in a row: the
+  // cards outside groups, in their order, fill rows of 12 columns; a
+  // card that does not fit the row being filled waits for the first row
+  // with room, the next cards that fit come up. The cards that open the
+  // board (command bar, Needs you, the number row) and every group stay
+  // where they are. widths: id → columns (the screen's).
+  var LEAD = ["cmd", "attn", "kpi"];
+  function tidy(l, widths, n) {
+    n = n > 0 ? n : 12;
+    var cur = norm(l), items = cur.items, out = [], run = [];
+    function wOf(x) { var v = widths && widths[x.id]; return v > 0 ? Math.min(n, v) : n; }
+    function flush() {
+      var rest = run.slice();
+      while (rest.length) {
+        var left = n, pick = [];
+        for (var i = 0; i < rest.length && left > 0; i++) {
+          if (wOf(rest[i]) <= left) { left -= wOf(rest[i]); pick.push(i); }
+        }
+        if (!pick.length) pick = [0];
+        pick.forEach(function (i) { out.push(rest[i]); });
+        rest = rest.filter(function (x, i) { return pick.indexOf(i) < 0; });
+      }
+      run = [];
+    }
+    var lead = true;
+    items.forEach(function (x) {
+      if (lead && LEAD.indexOf(x.id) >= 0) { out.push(x); return; }
+      lead = false;
+      if (x.g) { flush(); out.push(x); return; }
+      run.push(x);
+    });
+    flush();
+    cur.items = out;
+    return norm(cur);
+  }
+
   // Πίνακας W22 (BR-TODAY-37): tabs over the Dashboard, each a lens
   // over the same screen (nothing moves, nothing is saved per tab).
   // A tab keeps the widgets that belong to it, and inside the shared
@@ -731,7 +841,8 @@
     autoMode: autoMode, modeAt: modeAt, tap: tap, switchMode: switchMode, setTheme: setTheme,
     addAuto: addAuto, dropAuto: dropAuto, setChips: setChips,
     withKpi: withKpi, withNew: withNew, TABS: TABS, TAB_IDS: TAB_IDS, normTab: normTab, inTab: inTab, areaInTab: areaInTab, partsInTab: partsInTab,
-    distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack
+    distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack,
+    HEIGHTS: HEIGHTS, HEIGHT_PX: HEIGHT_PX, setHeight: setHeight, nextHeight: nextHeight, pack: pack, tidy: tidy, LEAD: LEAD
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosTodayLayout = api;

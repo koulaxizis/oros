@@ -55,6 +55,17 @@
   }
   // orosI18n (../i18n.js): the full language code, a pack language included.
   var LANG = window.orosI18n ? window.orosI18n.lang() : appLang();
+  // P7 (BR-TODAY-54): one language on the Πίνακας, the orOS one. A
+  // language that changes while the page is open (chosen in Settings,
+  // or pulled from another device by sync, which the shell writes to
+  // localStorage "oros-lang") reloads the page in it.
+  function langNow() { try { return window.orosI18n ? window.orosI18n.lang() : appLang(); } catch (e) { return LANG; } }
+  function followLang() {
+    if (langNow() === LANG) return false;
+    try { location.reload(); } catch (e) {}
+    return true;
+  }
+  window.addEventListener("storage", function (e) { if (e && e.key === "oros-lang") setTimeout(followLang, 50); });
   function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
   var I18N = {
     en: {
@@ -124,6 +135,11 @@
       "s.tips": "Tips of the day", "s.tipsN": "{n} kinds of tip are off on this device.", "s.tipsN1": "One kind of tip is off on this device.", "s.tipsNone": "Every kind of tip is on.",
       "s.tipsOn": "Show muted tips again", "s.tipsDone": "Every kind of tip is on again.",
       "w.agenda": "Your day", "d.agenda": "Today's times in order, with the free stretches between them",
+      "td.btn": "Tidy up", "td.done": "Cards put in the order that fills every row.", "td.undo": "Undo", "td.undone": "The order from before is back.",
+      "td.same": "Already tidy: every row is full.", "td.solid": "The board has no holes.", "td.gaps": "The board still has holes.",
+      "td.gapsBy": "Holes beside: {w}.", "q.title": "Quiet", "q.open": "Open {w} (nothing in it right now)",
+      "hh.auto": "Height: auto", "hh.S": "Height: low", "hh.M": "Height: medium", "hh.L": "Height: tall", "e.height": "Height of {w}: {s}",
+      "fl.all": "Whole year", "fl.data": "Only months with money", "ag.sugg": "Suggestion: {a} {f}–{t}", "ag.other": "Another task…", "ag.suggAt": "Plan {a} at {f}",
       "ag.plan": "Plan here", "ag.planAt": "Plan a task at {f}", "ag.drag": "Drag a task onto a free stretch, or tap Plan here:",
       "ag.from": "Planned from the Dashboard ({a})",
       "ag.free": "Free {f}–{t} ({d})", "ag.fit": "{n} tasks without a time could go here", "ag.fit1": "a task without a time could go here",
@@ -320,6 +336,11 @@
       "s.tips": "Συμβουλές της ημέρας", "s.tipsN": "{n} είδη συμβουλών είναι κλειστά σε αυτή τη συσκευή.", "s.tipsN1": "Ένα είδος συμβουλής είναι κλειστό σε αυτή τη συσκευή.", "s.tipsNone": "Όλα τα είδη συμβουλών είναι ανοιχτά.",
       "s.tipsOn": "Εμφάνιση ξανά των κλειστών συμβουλών", "s.tipsDone": "Όλα τα είδη συμβουλών άνοιξαν ξανά.",
       "w.agenda": "Η μέρα σου", "d.agenda": "Οι σημερινές ώρες με τη σειρά, με τα ελεύθερα διαστήματα ανάμεσα",
+      "td.btn": "Τακτοποίηση", "td.done": "Οι κάρτες μπήκαν στη σειρά που γεμίζει κάθε γραμμή.", "td.undo": "Αναίρεση", "td.undone": "Γύρισε η προηγούμενη σειρά.",
+      "td.same": "Ήδη τακτοποιημένος: κάθε γραμμή είναι γεμάτη.", "td.solid": "Ο πίνακας δεν έχει κενά.", "td.gaps": "Ο πίνακας έχει ακόμη κενά.",
+      "td.gapsBy": "Κενά δίπλα σε: {w}.", "q.title": "Ήσυχα", "q.open": "Άνοιξε: {w} (δεν έχει κάτι τώρα)",
+      "hh.auto": "Ύψος: αυτόματο", "hh.S": "Ύψος: χαμηλό", "hh.M": "Ύψος: μεσαίο", "hh.L": "Ύψος: ψηλό", "e.height": "Ύψος του {w}: {s}",
+      "fl.all": "Όλος ο χρόνος", "fl.data": "Μόνο μήνες με κινήσεις", "ag.sugg": "Πρόταση: {a} {f}–{t}", "ag.other": "Άλλη εργασία…", "ag.suggAt": "Βάλε «{a}» στις {f}",
       "ag.plan": "Βάλ' το εδώ", "ag.planAt": "Βάλε μια εργασία στις {f}", "ag.drag": "Σύρε μια εργασία σε ένα κενό ή πάτα «Βάλ' το εδώ»:",
       "ag.from": "Από τον Πίνακα ({a})",
       "ag.free": "Ελεύθερα {f}–{t} ({d})", "ag.fit": "{n} εργασίες χωρίς ώρα χωράνε εδώ", "ag.fit1": "μια εργασία χωρίς ώρα χωράει εδώ",
@@ -458,6 +479,7 @@
     return n;
   }
   var SVG = {
+    tidy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11M3 12h18M3 18h11"/><path d="M18 3l3 3-3 3"/><path d="M18 15l3 3-3 3"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
@@ -627,6 +649,7 @@
     } catch (e) {}
   })();
   function setLayout(next) {
+    beforeTidy = null;                               // P3: Undo only right after «Τακτοποίηση»
     layout = L.norm(next);
     try {
       if (L.isDefault(layout)) localStorage.removeItem(LAYOUT_KEY);
@@ -781,6 +804,7 @@
   var last = null, oldDay = "", seq = 0, assist = null;
 
   function refresh() {
+    if (followLang()) return;
     var H = host(), my = ++seq;
     if (!H) { renderNoShell(); return; }
     var D = discHost(), dp = Promise.resolve(null);
@@ -886,9 +910,11 @@
     // Groups and windows (Πίνακας W2a): a group's heading stands
     // before its widgets; a minimised group shows the heading only.
     var k = 0;
-    function put(node) {
+    function put(node, gid, it) {
       if (!node) return;
       node.setAttribute("data-i", String(k++));
+      if (gid) node.setAttribute("data-gm", gid);
+      if (it && it.h && !editing) { node.setAttribute("data-h", it.h); node.classList.add("h-fixed"); }
       cols.appendChild(node);
     }
     var at = 0, shown = 0, empties = [];
@@ -898,7 +924,7 @@
     L.blocks(layout).sort(function (a, b) { return editing ? 0 : cmdFirst(b) - cmdFirst(a); }).forEach(function (b) {
       if (ev && !cmdFirst(b)) { put(ev); ev = null; }
       var list = b.item ? [b.item] : b.items;
-      if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length));
+      if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length), b.group.id);
       list.forEach(function (it) {
         var i = at++;
         if (editing) { put(editCard(it, i)); return; }
@@ -915,12 +941,24 @@
           empties.push([node, it]);
           return;
         }
-        put(win(node, it));
+        put(win(node, it), b.group ? b.group.id : "", it);
       });
     });
     if (ev) put(ev);
-    empties.forEach(function (x) { put(win(x[0], x[1])); });
+    // P1: an empty card opened on this page comes back as a card; the
+    // rest are one «Ήσυχα» line at the end.
+    var quiet = [];
+    empties.forEach(function (x) {
+      if (ui.openEmpty && ui.openEmpty[x[1].id]) put(win(x[0], x[1]), "", x[1]);
+      else quiet.push(x);
+    });
+    if (quiet.length) put(quietStrip(quiet));
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
+    var tbtn = $("tidy-btn");
+    if (tbtn) tbtn.hidden = editing || !MID || !MID.matches || isSimple() || layout.items.length < 2;
+    var tb2 = tidyBar(), gn = gapNote();
+    if (tb2) main.appendChild(tb2);
+    if (gn) main.appendChild(gn);
     main.appendChild(cols);
     // flow() keeps only the widgets in #cols, so this line goes after it.
     if (layout.items.length && !editing && lens() !== "all" && !shown) main.appendChild(el("div", "empty tab-empty", t("tab.empty")));
@@ -1074,69 +1112,137 @@
     return id === "cmd" ? 3 : id === "attn" ? 2 : id === "kpi" ? 1 : 0;
   }
 
-  // Masonry (wave 49): from 900 px a run of one-column widgets is two
-  // stacks (layout.js stack), so Coming up goes on under a short
-  // Overdue instead of below a long Today. Narrower, and while
-  // customising, the widgets stay in the plain grid in their order.
+  // A board without holes (Πίνακας no-gaps, BR-TODAY-54, Chris
+  // 2026-12-21 «Να είναι solid ο πίνακας, χωρίς κενά»). From 600 px the
+  // cards are measured at their width, then placed by layout.js pack on
+  // a grid of ROW-pixel rows: dense (short cards fill the hole beside a
+  // tall one), each row filled to 12 columns, each card stretched down
+  // to its neighbours. A group stays together. Phones keep the plain
+  // single column. The move is animated (FLIP, 180 ms, not with reduced
+  // motion); Customise shows the plain list in the person's order.
   var WIDE = window.matchMedia ? window.matchMedia("(min-width: 900px)") : null;
-  var GAP = 12;
-  // Πίνακας item 21 (BR-TODAY-52): a row that ends before the right
-  // edge gets its last card widened to the edge, so no hole is left
-  // (from 600 px; one card at a time, top to bottom).
-  function fillRows(cols) {
-    if (!cols || editing || cols.clientWidth < 560) return;
-    var gap = parseFloat(getComputedStyle(cols).columnGap) || GAP, W = cols.clientWidth;
-    var colW = (W - 11 * gap) / 12, left0 = cols.getBoundingClientRect().left;
-    for (var pass = 0; pass < 40; pass++) {
-      var rows = {}, kids = [].slice.call(cols.children);
-      kids.forEach(function (n) {
-        if (!n.offsetHeight) return;
-        var r = n.getBoundingClientRect(), top = Math.round(r.top);
-        var x = { n: n, l: r.left - left0, r: r.right - left0 };
-        if (!rows[top] || rows[top].r < x.r) rows[top] = x;
-      });
-      var tops = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }), fixed = false;
-      for (var k = 0; k < tops.length; k++) {
-        var last = rows[tops[k]];
-        if (W - last.r < colW / 2) continue;
-        var span = Math.round((W - last.l + gap) / (colW + gap));
-        if (span < 1 || last.n.style.gridColumn === "span " + span) continue;
-        last.n.style.gridColumn = "span " + span;
-        fixed = true;
-        break;
-      }
-      if (!fixed) return;
-    }
+  var MID = window.matchMedia ? window.matchMedia("(min-width: 600px)") : null;
+  var GAP = 12, ROW = 4;
+  var SPANS = { S: 3, M: 6, L: 9, F: 12 }, SPANS_MID = { S: 6, M: 6, L: 12, F: 12 };
+  var lastRects = {}, packInfo = { gaps: 0, near: [] }, packAgain = 0;
+  function spanOfSize(size) { return ((WIDE && WIDE.matches) ? SPANS : SPANS_MID)[size] || 12; }
+  function spanOf(n) {
+    if (n.classList.contains("w-grp") || n.classList.contains("w-quiet") || !n.classList.contains("w")) return 12;
+    var m = /(?:^|\s)size-([SMLF])(?:\s|$)/.exec(n.className);
+    return m ? spanOfSize(m[1]) : 12;
   }
+  function keyOf(n) {
+    var id = n.getAttribute("data-id"), g = n.getAttribute("data-g");
+    return id ? "w:" + id : g ? "g:" + g : n.classList.contains("w-quiet") ? "quiet" : "";
+  }
+  function reduced() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
   function flow() {
     var cols = $("cols");
     if (!cols || editing) return;
     var nodes = [].slice.call(cols.querySelectorAll(".w[data-i]"));
     nodes.sort(function (a, b) { return +a.getAttribute("data-i") - +b.getAttribute("data-i"); });
     if (!nodes.length) return;
+    cols.classList.remove("packed");
     cols.textContent = "";
-    nodes.forEach(function (n) { n.style.gridColumn = ""; cols.appendChild(n); });
-    if (!WIDE || !WIDE.matches) { fillRows(cols); return; }
-    function one(n) { return n.classList.contains("size-M"); }
-    var hs = nodes.map(function (n) { return n.offsetHeight + GAP; });
-    for (var i = 0; i < nodes.length;) {
-      var j = i;
-      while (j < nodes.length && one(nodes[j])) j++;
-      if (j - i >= 2) {
-        var m = el("div", "mason"), c = [el("div", "mcol"), el("div", "mcol")];
-        cols.insertBefore(m, nodes[i]);
-        m.appendChild(c[0]);
-        m.appendChild(c[1]);
-        L.stack(hs.slice(i, j)).forEach(function (k, x) { c[k].appendChild(nodes[i + x]); });
+    nodes.forEach(function (n) { n.style.gridColumn = ""; n.style.gridRow = ""; cols.appendChild(n); });
+    if (!MID || !MID.matches || cols.clientWidth < 560) { lastRects = {}; packInfo = { gaps: 0, near: [] }; return; }
+    // 1. measure each card at its own width
+    var cards = nodes.map(function (n) {
+      var w = spanOf(n);
+      n.style.gridColumn = "span " + w;
+      return { n: n, w: w };
+    });
+    cards.forEach(function (c) {
+      var fix = c.n.getAttribute("data-h"), px = fix && L.HEIGHT_PX[fix] ? L.HEIGHT_PX[fix] : c.n.offsetHeight;
+      c.h = Math.ceil((px + GAP) / ROW);
+      c.seg = c.n.getAttribute("data-gm") || (c.n.getAttribute("data-g") || "");
+    });
+    // 2. place
+    var res = L.pack(cards.map(function (c) { return { w: c.w, h: c.h, seg: c.seg }; }), 12);
+    cols.classList.add("packed");
+    res.places.forEach(function (p, i) {
+      var n = cards[i].n;
+      n.style.gridColumn = (p.x + 1) + " / span " + p.w;
+      n.style.gridRow = (p.y + 1) + " / span " + p.h;
+    });
+    packInfo = { gaps: res.gaps, near: (res.near || []).map(function (i) { return cards[i].n.getAttribute("data-id"); }).filter(Boolean) };
+    // 3. animate from where each card was
+    var now = {}, anim = !reduced() && typeof nodes[0].animate === "function";
+    nodes.forEach(function (n) {
+      var k = keyOf(n);
+      if (!k) return;
+      var r = { x: n.offsetLeft, y: n.offsetTop };
+      now[k] = r;
+      var o = lastRects[k];
+      if (anim && o && (Math.abs(o.x - r.x) > 1 || Math.abs(o.y - r.y) > 1)) {
+        try { n.animate([{ transform: "translate(" + (o.x - r.x) + "px," + (o.y - r.y) + "px)" }, { transform: "none" }], { duration: 180, easing: "ease-out" }); } catch (e) {}
       }
-      i = j > i ? j : i + 1;
-    }
-    fillRows(cols);
+    });
+    lastRects = now;
+    // 4. a card whose content grew after it was measured: once more
+    var over = nodes.some(function (n) { return !n.getAttribute("data-h") && n.scrollHeight > n.clientHeight + 2; });
+    if (over && packAgain < 2) { packAgain++; requestAnimationFrame(flow); } else packAgain = 0;
   }
 
   if (WIDE) {
     if (WIDE.addEventListener) WIDE.addEventListener("change", flow);
     else if (WIDE.addListener) WIDE.addListener(flow);
+  }
+  var flowTimer = null;
+  window.addEventListener("resize", function () { clearTimeout(flowTimer); flowTimer = setTimeout(flow, 120); });
+
+  // P3 «Τακτοποίηση»: one tap puts the cards in the order that fills
+  // every row (layout.js tidy); one Undo brings the order back.
+  var beforeTidy = null;
+  function tidyNow() {
+    var widths = {};
+    L.norm(layout).items.forEach(function (x) { widths[x.id] = spanOfSize(x.size); });
+    var next = L.tidy(layout, widths, 12);
+    if (JSON.stringify(next.items) === JSON.stringify(L.norm(layout).items)) { toast(t("td.same")); return; }
+    var prev = L.norm(layout);
+    setLayout(next);
+    beforeTidy = prev;
+    render();
+    say(t("td.done"));
+  }
+  function tidyBar() {
+    if (!beforeTidy || editing) return null;
+    var bar = el("div", "tidy-bar");
+    bar.appendChild(el("span", "", t("td.done")));
+    var u = el("button", "txt-btn", t("td.undo"));
+    u.type = "button";
+    u.addEventListener("click", function () { setLayout(beforeTidy); render(); say(t("td.undone")); });
+    bar.appendChild(u);
+    return bar;
+  }
+  // P4: Customise names the cards beside a hole the last board had.
+  function gapNote() {
+    if (!editing || !MID || !MID.matches) return null;
+    var p = el("p", "gap-note" + (packInfo.gaps ? " has-gaps" : ""));
+    if (!packInfo.gaps) { p.textContent = t("td.solid"); return p; }
+    var names = packInfo.near.map(function (id) { var it = L.norm(layout).items.filter(function (x) { return x.id === id; })[0]; return it ? shownName(it) : ""; }).filter(Boolean);
+    p.textContent = names.length ? t("td.gapsBy", { w: names.join(", ") }) : t("td.gaps");
+    var b = el("button", "txt-btn", t("td.btn"));
+    b.type = "button";
+    b.addEventListener("click", function () { setEditing(false); tidyNow(); });
+    p.appendChild(b);
+    return p;
+  }
+  // P1: the cards with nothing in them now are one line, «Ήσυχα: …»;
+  // a tap opens that card for this page.
+  function quietStrip(list) {
+    var box = el("section", "w w-quiet size-F");
+    box.appendChild(el("span", "q-title", t("q.title")));
+    var ul = el("span", "q-list");
+    list.forEach(function (x) {
+      var b = el("button", "q-item", shownName(x[1]));
+      b.type = "button";
+      b.setAttribute("aria-label", t("q.open", { w: shownName(x[1]) }));
+      b.addEventListener("click", function () { ui.openEmpty = ui.openEmpty || {}; ui.openEmpty[x[1].id] = true; render(); focusLater(x[1].id, "group-head"); });
+      ul.appendChild(b);
+    });
+    box.appendChild(ul);
+    return box;
   }
 
   function shellOf(it) {
@@ -1368,18 +1474,24 @@
     var D = window.OrosTodayDay;
     if (!D) return null;
     var sh = D.shape(res.groups, Date.now());
+    // Πίνακας item 15 (BR-TODAY-50): only to-dos and cards (To-Do,
+    // Kanban). P6: the first ones are suggested on the free stretches
+    // (drawn on the strip and in the list); the rest stay as chips.
+    var allT = D.unplaced(res.groups).filter(function (r) { return PLAN_APPS.indexOf(r.app) >= 0; });
+    var canPlan = allT.length > 0 && calNew();
+    var sug = canPlan && D.suggest ? D.suggest(sh, allT) : [];
+    var taken = sug.map(function (x) { return x.row; });
+    var todo = allT.filter(function (r) { return taken.indexOf(r) < 0; });
     var box = shellOf(it);
     box.className += " group agenda";
     var head = el("div", "group-head static");
     head.appendChild(el("span", "", t("w.agenda")));
     box.appendChild(head);
     // Πίνακας W8: the day at a glance (08:00–22:00), busy and free.
-    if (sh.items.length || sh.gaps.length) box.appendChild(dayStrip(D.strip(sh, Date.now())));
-    // Πίνακας item 15 (BR-TODAY-50): only to-dos and cards (To-Do,
-    // Kanban), the first CHIPS_MAX on one line, then «+N» for the rest.
-    var todo = D.unplaced(res.groups).filter(function (r) { return PLAN_APPS.indexOf(r.app) >= 0; }), canPlan = todo.length > 0 && calNew();
+    if (sh.items.length || sh.gaps.length) box.appendChild(dayStrip(D.strip(sh, Date.now(), sug)));
+    // The first CHIPS_MAX on one line, then «+N» for the rest.
     // Tasks with no time, as chips to drag onto a free stretch.
-    if (canPlan && sh.gaps.length) {
+    if (canPlan && sh.gaps.length && todo.length) {
       var chips = el("div", "plan-chips one-line");
       chips.appendChild(el("span", "hint", t("ag.drag")));
       todo.forEach(function (r, i) {
@@ -1394,7 +1506,7 @@
         var c = el("span", "plan-chip", r.title);
         c.draggable = true;
         c.addEventListener("dragstart", function (e) {
-          try { e.dataTransfer.setData("text/x-oros-plan", String(i)); e.dataTransfer.effectAllowed = "copy"; } catch (x) {}
+          try { e.dataTransfer.setData("text/x-oros-plan", String(allT.indexOf(r))); e.dataTransfer.effectAllowed = "copy"; } catch (x) {}
         });
         chips.appendChild(c);
       });
@@ -1410,9 +1522,13 @@
       if (!said && sh.fit && g.min >= 60) { lab += " · " + (sh.fit === 1 ? t("ag.fit1") : t("ag.fit", { n: sh.fit })); said = true; }
       tx.appendChild(el("span", "gap-label", lab));
       li.appendChild(tx);
-      if (canPlan) planGap(li, g, todo, res.today);
+      var sg = sugByGap[gapAt.indexOf(g)];
+      if (sg) li.appendChild(suggLine(g, sg, res.today));
+      if (canPlan) planGap(li, g, allT, res.today, !!sg);
       return li;
     }
+    var gapAt = sh.gaps, sugByGap = {};
+    sug.forEach(function (x) { sugByGap[x.gap] = x; });
     sh.items.forEach(function (x) {
       while (gi < sh.gaps.length && sh.gaps[gi].to <= x.from) ul.appendChild(gapEl(sh.gaps[gi++]));
       ul.appendChild(rowEl(x.row, false, res.today));
@@ -1432,8 +1548,19 @@
     p.__orosOpenCalendarNew({ date: today, start: s.start, end: s.end, title: String(r.title).slice(0, 80),
       note: t("ag.from", { a: appInfo(r.app).name || r.app }).slice(0, 500) });
   }
-  function planGap(li, g, todo, today) {
-    var b = el("button", "det-act plan-here", t("ag.plan"));
+  // P6: «Πρόταση: task 10:00–10:30» with one tap to plan it there.
+  function suggLine(g, x, today) {
+    var d = el("div", "sugg");
+    d.appendChild(el("span", "sugg-t", t("ag.sugg", { a: x.row.title, f: x.from, t: x.to })));
+    var b = el("button", "det-act sugg-go", t("ag.plan"));
+    b.type = "button";
+    b.setAttribute("aria-label", t("ag.suggAt", { a: x.row.title, f: x.from }));
+    b.addEventListener("click", function () { planIn(g, x.row, today); });
+    d.appendChild(b);
+    return d;
+  }
+  function planGap(li, g, todo, today, other) {
+    var b = el("button", "det-act plan-here", other ? t("ag.other") : t("ag.plan"));
     b.type = "button";
     b.setAttribute("aria-label", t("ag.planAt", { f: g.from }));
     b.setAttribute("aria-expanded", "false");
@@ -1473,7 +1600,7 @@
       var s = el("span", "ds-" + p.k);
       s.style.left = p.left + "%";
       s.style.width = p.width + "%";
-      s.title = p.from + "–" + p.to;
+      s.title = (p.title ? p.title + " · " : "") + p.from + "–" + p.to;
       bar.appendChild(s);
     });
     if (st.now !== null) { var n = el("span", "ds-now"); n.style.left = st.now + "%"; bar.appendChild(n); }
@@ -2001,6 +2128,17 @@
       focusLater(it.id, "font");
     });
     more.appendChild(fz);
+    // P2: the card's height, «Αυτόματο» (from its content) by default
+    var hv = it.h || "auto";
+    var hb = el("button", "e-btn height", t("hh." + hv));
+    hb.type = "button";
+    hb.setAttribute("aria-label", t("e.height", { w: nm, s: t("hh." + hv) }));
+    hb.addEventListener("click", function () {
+      setLayout(L.setHeight(layout, it.id, L.nextHeight(it.h)));
+      render();
+      focusLater(it.id, "height");
+    });
+    more.appendChild(hb);
     more.appendChild(smallCheck(t("e.min"), it.min, function (on) { setLayout(L.setMin(layout, it.id, on)); }));
     var sel = el("select", "e-in grp");
     sel.setAttribute("aria-label", t("e.grp", { w: nm }));
@@ -2687,7 +2825,14 @@
     var box = chartShell(it, "flow-w", t("w.flow"), "budget");
     var st = chartState(box, r, function (v) { return v.budget && Array.isArray(v.budget.months) && v.budget.months.some(function (m) { return m.i || m.o; }); });
     if (st !== false) return st;
-    var b = r.budget, cur = b.cur, ms = b.months.slice(it.size === "M" ? -6 : -12), n = ms.length;
+    var b = r.budget, cur = b.cur, ms = b.months.slice(it.size === "M" ? -6 : -12);
+    // P5: only the months with money in or out (from the first one), so
+    // the bars are wider; «Όλος ο χρόνος» shows every month.
+    var first = 0;
+    while (first < ms.length - 1 && !ms[first].i && !ms[first].o) first++;
+    var cut = first > 0 && !ui.flowAll;
+    if (cut) ms = ms.slice(first);
+    var n = ms.length;
     var hi = 1;
     ms.forEach(function (m) { hi = Math.max(hi, m.i, m.o); });
     var W = 600, Hh = 170, top = 8, base = 140, slot = W / n, bw = Math.max(4, slot * 0.32);
@@ -2718,6 +2863,13 @@
     leg.appendChild(el("span", "leg net" + (net < 0 ? " neg" : ""), t("fl.net", { a: (net > 0 ? "+" : "") + cashMoney(net, cur) })));
     box.appendChild(leg);
     if (past.length) box.appendChild(el("div", "more", t("fl.avg", { i: cashMoney(Math.round(avgI), cur), o: cashMoney(Math.round(avgO), cur), n: past.length })));
+    if (first > 0) {
+      var all = el("button", "txt-btn fl-all", ui.flowAll ? t("fl.data") : t("fl.all"));
+      all.type = "button";
+      all.setAttribute("aria-pressed", ui.flowAll ? "true" : "false");
+      all.addEventListener("click", function () { ui.flowAll = !ui.flowAll; saveUi(); render(); });
+      box.appendChild(all);
+    }
     return box;
   }
   function owedWidget(it, res) {
@@ -3420,6 +3572,8 @@
     iconBtn("brief-btn", SVG.brief, t("brief"));
     $("brief-btn").addEventListener("click", function () { briefing(); });
     iconBtn("refresh-btn", SVG.refresh, t("refresh"));
+    iconBtn("tidy-btn", SVG.tidy, t("td.btn"));
+    $("tidy-btn").addEventListener("click", tidyNow);
     iconBtn("set-btn", SVG.gear, t("settings"));
     setEditing(false);
     $("set-title").textContent = t("s.title");
