@@ -3031,6 +3031,13 @@
     });
     window.addEventListener("resize", function () { if (view === "editor") { renderTimeline(); followPlayhead(); } });
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && player && player.playing()) player.pause(); });
+    // MEM-1: closing Montage lets the video decoders, the sound and the
+    // picture buffers go at once (Chris's laptop kept 1.7 GB after a
+    // video played until the frame itself was collected).
+    window.addEventListener("pagehide", function (e) {
+      if (e && e.persisted) return;
+      if (player) { try { player.dispose(); } catch (x) {} player = null; }
+    });
     wireKeyboard();
   }
 

@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.62.02";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.62.03";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -2779,6 +2779,7 @@
       tickSafe("bankBgTick", bankBgTickThrottled);       // BK-AT: Budget's banks at the set times (60s throttle)
       tickSafe("shopBgTick", shopBgTickThrottled);       // SHOP-BG: Shop reads the shops every 15 min (60s throttle)
       tickSafe("stockBgTick", stockBgTickThrottled);     // ST-SYNC: Stock follows the shop's quantities hourly (60s throttle)
+      tickSafe("memgTick", memgTickThrottled);           // MEM-1: reload at a safe point before memory runs out (60s throttle)
       tickSafe("notifTick", notifTickThrottled);         // Wave 1A: notification sweep (60s throttle)
       tickSafe("syncPendingTick", syncPendingTickThrottled); // SY-D3: "changes waiting for a merge" notice (60s throttle)
       tickSafe("wxBriefTick", wxBriefTickThrottled);     // Weather unification: daily morning briefing (60s throttle)
@@ -4867,6 +4868,7 @@
         appsResumeStart();   // RS-1
         greetStart();
         safeStart();
+        memgTell();          // MEM-1: a reload by the memory guard says so
         supportAskStart();   // SUP-1: once, after 30 days
         if (SOLO) soloStart();
         // Files from the system's "Open with" (fileopen.js) wait for the app list.
@@ -17381,6 +17383,70 @@
   });
   function stockBgStop(id) {
     if (id === "stock" && stockBg) stockBgEnd(null);
+  }
+
+  // ---------- 10u. Memory guard (MEM-1, 2026-12-21) ----------
+  // Chris's USB laptop: the renderer grew while orOS sat idle and hit
+  // its 8 GiB limit, a crash that took the screen and other apps with
+  // it. The cause (closed app frames kept alive by the shell) is fixed
+  // in i18n.js and watchPalette; this is the safety net for any leak
+  // still unknown. Once a minute the shell reads its own JavaScript
+  // memory (performance.memory, Chromium); above MEMG_HIGH it reloads
+  // itself at a safe point instead of crashing: nobody has touched
+  // orOS for MEMG_IDLE, and sync has nothing waiting to go up (or is
+  // off). Above MEMG_LAST it waits only for the idle time. A reload
+  // keeps everything: apps save as they go, and RS-1 opens the open
+  // apps again. At most once in MEMG_GAP; the next start says why.
+  //   oros-mem-guard  { at, mb } (device-local)
+  var MEMG_HIGH = 0.6, MEMG_LAST = 0.8, MEMG_CAP = 2.6e9, MEMG_IDLE = 5 * 60000, MEMG_GAP = 30 * 60000;
+  var memgInputAt = Date.now(), memgLastTick = 0;
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) {
+    window.addEventListener(t, function () { memgInputAt = Date.now(); }, { capture: true, passive: true });
+  });
+  // used, limit → "ok" | "high" | "last" (the share of the heap limit,
+  // never more than MEMG_CAP bytes for "high").
+  function memgLevel(used, limit) {
+    if (!(used > 0) || !(limit > 0)) return "ok";
+    if (used >= limit * MEMG_LAST) return "last";
+    if (used >= Math.min(limit * MEMG_HIGH, MEMG_CAP)) return "high";
+    return "ok";
+  }
+  // o: { level, idleMs, dirty, sinceLast } → reload now?
+  function memgShouldReload(o) {
+    if (!o || o.level === "ok") return false;
+    if (o.sinceLast < MEMG_GAP) return false;
+    if (o.idleMs < MEMG_IDLE) return false;
+    return o.level === "last" || !o.dirty;
+  }
+  window.__orosMemGuard = { level: memgLevel, shouldReload: memgShouldReload };   // tests
+  function memgTickThrottled() {
+    var now = Date.now();
+    if (now - memgLastTick < 60000) return;
+    memgLastTick = now;
+    memgTick(now);
+  }
+  function memgTick(now) {
+    var pm = window.performance && window.performance.memory;
+    if (!pm || osResetting) return;
+    var level = memgLevel(pm.usedJSHeapSize, pm.jsHeapSizeLimit);
+    if (level === "ok") return;
+    var last = bankBgJson("oros-mem-guard") || {}, sy = window.orosSync, dirty = false;
+    try { dirty = !!(sy && sy.isConnected() && sy.isDirty()); } catch (e) { dirty = false; }
+    var sinceLast = typeof last.at === "number" && last.at <= now ? now - last.at : Infinity;
+    if (!memgShouldReload({ level: level, idleMs: now - memgInputAt, dirty: dirty, sinceLast: sinceLast })) return;
+    var mb = Math.round(pm.usedJSHeapSize / 1048576);
+    try { localStorage.setItem("oros-mem-guard", JSON.stringify({ at: now, mb: mb, told: 0 })); } catch (e) { return; }
+    try { if (window.orosDiag) window.orosDiag.add({ app: "shell", kind: "error", msg: "memory guard: reload at " + mb + " MB" }); } catch (e) {}
+    osResetting = true;   // the unsynced-changes question stays silent: nothing waits, or the crash is closer
+    location.reload();
+  }
+  // The start after such a reload says so, once.
+  function memgTell() {
+    var last = bankBgJson("oros-mem-guard");
+    if (!last || last.told !== 0 || typeof last.at !== "number" || Date.now() - last.at > 10 * 60000) return;
+    last.told = 1;
+    try { localStorage.setItem("oros-mem-guard", JSON.stringify(last)); } catch (e) {}
+    setTimeout(function () { notifySys("info", window.t("memguard.reloaded"), "memguard"); }, 4000);
   }
 
   // ---------- 10d. Back key (BK-1) ----------
