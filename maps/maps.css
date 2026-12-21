@@ -2308,3 +2308,12 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .scrib-pop { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
 .scrib-delall { width: 100%; margin-top: 8px; }
 .scrib-back { font-size: 22px; line-height: 1; }
+
+/* ---------- maps wave E8: Panoramax street photos ---------- */
+.pnx-acc { margin: 6px 0 10px; }
+.pnx-ok { color: var(--accent, #2a7); font-weight: 600; }
+.pnx-step { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.pnx-step .osm-in { width: auto; }
+.pnx-video { display: block; width: 100%; max-height: 32vh; object-fit: cover; border-radius: 8px; background: #000; margin: 6px 0; }
+.pnx-up { width: 100%; margin-top: 8px; }
+.pnx-list .osm-row { align-items: center; }

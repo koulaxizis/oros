@@ -51,7 +51,7 @@
       "poi.addr.num": "House number", "poi.addr.street": "Street", "poi.addr.add": "Add address",
       "poi.addr.bad": "A number like 12, 12A or 12-14, and a street.", "poi.addr.done": "Address {n} added",
       "poi.addr.loading": "Looking for street names around…",
-      "poi.scr.btn": "Scribbles",
+      "poi.scr.btn": "Scribbles", "poi.pnx.btn": "Street photos", "poi.pnx.photo": "Photo for Panoramax",
       "poi.upload": "Upload ({n})",
       "poi.pending": "Changes waiting: {n}",
       "poi.edit": "Edit details",
@@ -115,7 +115,7 @@
       "poi.addr.num": "Αριθμός", "poi.addr.street": "Οδός", "poi.addr.add": "Προσθήκη διεύθυνσης",
       "poi.addr.bad": "Ένας αριθμός όπως 12, 12Α ή 12-14, και μια οδός.", "poi.addr.done": "Προστέθηκε η διεύθυνση {n}",
       "poi.addr.loading": "Αναζήτηση ονομάτων δρόμων γύρω…",
-      "poi.scr.btn": "Σκαριφήματα",
+      "poi.scr.btn": "Σκαριφήματα", "poi.pnx.btn": "Φωτογραφίες δρόμου", "poi.pnx.photo": "Φωτογραφία για το Panoramax",
       "poi.upload": "Αποστολή ({n})",
       "poi.pending": "Αλλαγές σε αναμονή: {n}",
       "poi.edit": "Επεξεργασία",
@@ -422,6 +422,7 @@
     if (window.__orosMapsEntrances) row.appendChild(button(t("ent.btn"), "osm-btn poi-ent-btn", function () { window.__orosMapsEntrances.setMode(true); }));
     if (ED && ED.addrTags) row.appendChild(button(t("addr.btn"), "osm-btn poi-addr-btn", function () { go({ v: "addr" }); }));
     if (window.__orosMapsScrib) row.appendChild(button(t("scr.btn"), "osm-btn poi-scr-btn", function () { window.__orosMapsScrib.setMode(true); }));
+    if (window.__orosMapsPnx) row.appendChild(button(t("pnx.btn"), "osm-btn poi-pnx-list", function () { window.__orosMapsPnx.setMode(true); }));
     var mine = mineHere();
     if (mine.length) row.appendChild(button(t("upload", { n: mine.length }), "osm-btn primary", openUpload));
     body.appendChild(row);
@@ -532,6 +533,9 @@
         commit(p, P.applySet(p.tags, { check_date: today() }), null);
         toast(t("checked.done"));
       }));
+      if (p.id && window.__orosMapsPnx) {   // wave E8: a street photo for this place
+        r1.appendChild(button(t("pnx.photo"), "osm-btn poi-pnx-btn", function () { window.__orosMapsPnx.photoFor(key, label(p), p.lat, p.lon); }));
+      }
       body.appendChild(r1);
       var r2 = el("div", "osm-actions");
       if (p.id) {
@@ -567,7 +571,7 @@
   }
 
   // ---------- writing pending edits ----------
-  function commit(p, tags, move) {
+  function commit(p, tags, move, quiet) {
     tags = P.cleanTags(tags);
     var e = p.edit ? data.edits[p.edit.id] : null;
     var me = A.deviceId();
@@ -584,6 +588,7 @@
       e.set = d.set; e.was = d.was;
       if (move) { e.lat = move.lat; e.lon = move.lon; }
       if (!Object.keys(d.set).length && e.lat === undefined) {
+        if (quiet) return false;
         if (p.edit) dropEdit(p.edit.id);
         toast(t("nochange"));
         paint(); go({ v: "place", key: p.key });
@@ -597,10 +602,11 @@
     e.pre = pre ? pre.id : "";
     stamp(e);
     var n = P.normEdit(e);
-    if (!n) { toast(t("nochange")); return; }
+    if (!n) { if (!quiet) toast(t("nochange")); return false; }
     data.edits[n.id] = n;
     saveData();
     paint();
+    if (quiet) { if (panelOpen()) render(); return true; }
     toast(t("saved"));
     go({ v: "place", key: n.op === "create" ? "c" + n.id : p.key });
   }
@@ -1274,7 +1280,14 @@
     places: function () { return places; },
     setMode: setMode, show: show, upload: upload, loadPresets: loadPresets,
     // wave E3 (changes.js): undo one waiting change from the changes list
-    drop: function (id) { dropEdit(id); paint(); if (panelOpen()) render(); }
+    drop: function (id) { dropEdit(id); paint(); if (panelOpen()) render(); },
+    // wave E8 (panoramax.js): add tags to a place as a waiting change, without leaving the current view
+    tagPlace: function (key, add) {
+      var p = view()[key];
+      if (!p || p.deleted || !add) return false;
+      return commit(p, P.applySet(p.tags, add), null, true);
+    },
+    view: function () { return view(); }
   };
   boot();
 })();

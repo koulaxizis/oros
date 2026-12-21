@@ -376,7 +376,6 @@
 
   // ---------- the button (only while something waits, or after a sign-in) ----------
   var btn = null, badge = null;
-  var ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
   function paintBtn() {
     if (!btn) return;
     var n = rows().length;
@@ -399,7 +398,7 @@
     if (controls) {
       btn = el("button", "chg-btn");
       btn.id = "chg-btn"; btn.type = "button";
-      btn.innerHTML = ICON;
+      btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
       badge = el("span", "chg-badge");
       btn.appendChild(badge);
       btn.addEventListener("click", function () { if (open) closeSheet(); else openSheet("wait"); });
