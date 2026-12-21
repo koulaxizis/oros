@@ -217,6 +217,9 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.pubplan": "Titles in the works", "d.pubplan": "Each title's late and next release-plan step and its release day, from Publishing",
+      "pp.late": "late: {s}", "pp.lateN": "{n} steps late", "pp.next": "{s}, {d}", "pp.steps": "{a} of {b} steps done", "pp.rel": "release {d}",
+      "pp.kb": "steps on its Kanban card", "pp.row": "{t}: {a}", "pp.empty": "No title in the works: add one in Publishing",
       "w.news": "Newsletter", "d.news": "The next issue that goes out, and how many new subscribers each list has: numbers only, never who",
       "nw.next": "Next send", "nw.subj": "“{s}”", "nw.at": "{d}, {t}", "nw.none": "Nothing scheduled", "nw.drafts": "{n} drafts", "nw.drafts1": "1 draft",
       "nw.sending": "Sending: {a} of {b}", "nw.paused": "Paused: {a} of {b} sent", "nw.on": "{n} subscribers", "nw.on1": "1 subscriber",
@@ -528,6 +531,9 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.pubplan": "Τίτλοι σε εξέλιξη", "d.pubplan": "Για κάθε τίτλο, το βήμα του πλάνου έκδοσης που άργησε, το επόμενο και η μέρα κυκλοφορίας, από τις Εκδόσεις",
+      "pp.late": "καθυστερεί: {s}", "pp.lateN": "{n} βήματα καθυστερούν", "pp.next": "{s}, {d}", "pp.steps": "{a} από {b} βήματα έγιναν", "pp.rel": "κυκλοφορία {d}",
+      "pp.kb": "τα βήματα είναι στην κάρτα Kanban", "pp.row": "{t}: {a}", "pp.empty": "Κανένας τίτλος σε εξέλιξη: πρόσθεσε έναν στις Εκδόσεις",
       "w.news": "Ενημερωτικό δελτίο", "d.news": "Το επόμενο τεύχος που φεύγει και πόσους νέους συνδρομητές έχει κάθε λίστα: μόνο αριθμοί, ποτέ ποιοι",
       "nw.next": "Επόμενη αποστολή", "nw.subj": "«{s}»", "nw.at": "{d}, {t}", "nw.none": "Τίποτα προγραμματισμένο", "nw.drafts": "{n} πρόχειρα", "nw.drafts1": "1 πρόχειρο",
       "nw.sending": "Αποστολή: {a} από {b}", "nw.paused": "Σε παύση: στάλθηκαν {a} από {b}", "nw.on": "{n} συνδρομητές", "nw.on1": "1 συνδρομητής",
@@ -889,6 +895,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 25: Titles in the works joins a saved layout once,
+  // after Newsletter.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-pubplan")) return;
+      localStorage.setItem("oros-today-pubplan", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["pubplan"], ["news", "pre", "titles"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1312,6 +1330,7 @@
       consignLoad(res);
       mailcliLoad(res);
       newsLoad(res);
+      pubplanLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1793,6 +1812,7 @@
     if (id === "consign") return consignWidget(it);
     if (id === "mailcli") return mailcliWidget(it);
     if (id === "news") return newsWidget(it);
+    if (id === "pubplan") return pubplanWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4685,6 +4705,53 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 25 (BR-TODAY-83): titles in the works ----------
+  // Publishing's provider stages (host.pubStages): per title not out of
+  // print, its first late release-plan step (red), else the next one,
+  // steps done of all and the release day; late titles first. A row
+  // opens the title in Publishing. Read only.
+  var ppRes, ppSeq = 0;
+  function pubplanLoad(res) {
+    var H = host(), my = ++ppSeq;
+    if (!H || typeof H.pubStages !== "function" || L.ids(layout).indexOf("pubplan") < 0) return;
+    H.pubStages().then(function (o) {
+      if (my !== ppSeq) return;
+      var was = JSON.stringify(ppRes);
+      ppRes = { today: res.today, v: o ? o.v : null };
+      if (was !== JSON.stringify(ppRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function pubplanWidget(it) {
+    var H = host();
+    if (!H || typeof H.pubStages !== "function") return null;
+    var r = ppRes ? ppRes.v : undefined;
+    if ((r === null || (r && !r.length)) && !editing) return null;
+    var box = chartShell(it, "pp-w", t("w.pubplan"), "publish");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (!r || !r.length) { box.appendChild(el("div", "more", t("pp.empty"))); return box; }
+    var ul = el("ul", "rs-list");
+    r.slice(0, it.size === "S" ? 3 : it.size === "M" ? 5 : 10).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n");
+      var a = x.late ? (x.late > 1 && it.size === "S" ? t("pp.lateN", { n: x.late }) : t("pp.late", { s: x.lk.s }))
+            : x.nx ? t("pp.next", { s: x.nx.s, d: cnDate(x.nx.d) }) : x.rel ? t("pp.rel", { d: cnDate(x.rel) }) : "";
+      var sub = [];
+      if (x.kb) sub.push(t("pp.kb"));
+      else if (x.total) sub.push(t("pp.steps", { a: x.done, b: x.total }));
+      if (x.late > 1 && it.size !== "S") sub.push(t("pp.lateN", { n: x.late }));
+      if (x.rel && (x.late || x.nx)) sub.push(t("pp.rel", { d: cnDate(x.rel) }));
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.t));
+      b.appendChild(el("span", "rs-a" + (x.late ? " late" : ""), a));
+      if (sub.length) b.appendChild(el("span", "rs-p", sub.join(" · ")));
+      b.setAttribute("aria-label", t("pp.row", { t: x.t, a: a }));
+      b.addEventListener("click", function () { if (!editing) H.open("publish", { title: x.id }); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
     return box;
   }
 

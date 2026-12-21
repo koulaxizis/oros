@@ -11,6 +11,8 @@
 //   - review copies to follow up (3 weeks with no review), today;
 //   - one info line while manuscripts wait for an answer too long
 //     (opens the Submissions tab).
+// Πίνακας proposal 25 (BR-TODAY-83): stages(ctx), where each title in
+// the works stands (late step, next step, release).
 // ============================================================
 (function (root) {
   "use strict";
@@ -74,11 +76,42 @@
         out.push({ id: x.id, t: x.t.slice(0, 200), run: run, rel: typeof x.rel === "string" ? x.rel : "", pids: pids.slice(0, 12) });
       });
       return out.slice(0, 200);
+    },
+    // Πίνακας proposal 25 (BR-TODAY-83): where each title in the works
+    // stands: [{ id, t, st, rel, done, total, late, lk: { s, d } | null,
+    // nx: { s, d } | null, kb }] (first late step, next open step, the
+    // step names in the user's language), titles not out of print with
+    // an open step or a release from today on, the late ones first, then
+    // by the next date (≤ 20). A title whose steps live on a Kanban card
+    // (kb) carries only its release. Read-only.
+    stages: function (ctx) {
+      var C = root.OrosPublishCore, F = root.OrosPublishFeed, raw = ctx.readJSON(KEY);
+      if (!C || !F || !raw || typeof raw !== "object") return [];
+      return stagesOf(C, F, C.normalize(raw), ctx.today, ctx.lang);
     }
     // no open(): Today falls back to __orosOpenAt("publish", target)
   };
 
-  if (typeof module !== "undefined" && module.exports) module.exports = PROVIDER;
+  function stagesOf(C, F, data, today, lang) {
+    var out = [];
+    (data.titles || []).forEach(function (x) {
+      if (!x || x.st === "oop") return;
+      var ps = C.planState(x, today), kb = C.kbLinked(x);
+      var lk = ps.late[0] || null, nx = ps.next;
+      if (!lk && !nx && !(x.rel && x.rel >= today)) return;
+      function step(s) { return s ? { s: F.stage(s.k, s.n, lang), d: s.d } : null; }
+      out.push({ id: x.id, t: String(x.t || "").slice(0, 200), st: x.st, rel: x.rel || "", done: ps.done, total: ps.total,
+                 late: ps.late.length, lk: step(lk), nx: step(nx), kb: kb ? 1 : 0 });
+    });
+    out.sort(function (a, b) {
+      if (!a.late !== !b.late) return a.late ? -1 : 1;
+      var da = a.late ? a.lk.d : a.nx ? a.nx.d : a.rel, db = b.late ? b.lk.d : b.nx ? b.nx.d : b.rel;
+      return da < db ? -1 : da > db ? 1 : (a.t < b.t ? -1 : 1);
+    });
+    return out.slice(0, 20);
+  }
+
+  if (typeof module !== "undefined" && module.exports) { module.exports = PROVIDER; module.exports.stagesOf = stagesOf; }
   if (root && root.document) {
     var list = root.orosTodayProviders = root.orosTodayProviders || [];
     for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === PROVIDER.id) return;

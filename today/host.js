@@ -475,6 +475,21 @@
       try { return p.consign(ctx) || []; } catch (x) { return null; }
     });
   }
+  // Πίνακας proposal 25 (BR-TODAY-83): Publishing's titles in the works
+  // (provider stages(ctx)); null when it is off.
+  function pubStages() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "publish" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("publish");
+      if (!p || typeof p.stages !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return { today: today, v: p.stages(ctx) || [] }; } catch (x) { return null; }
+    });
+  }
   // Πίνακας proposal 24 (BR-TODAY-82): Newsletter's next send and new
   // subscribers per list (provider pulse(ctx)); null when it is off.
   function newsPulse() {
@@ -884,6 +899,7 @@
     consign: consign,
     mailClients: mailClients,
     newsPulse: newsPulse,
+    pubStages: pubStages,
     board: board,
     aiUse: aiUse,
     ship: ship,
