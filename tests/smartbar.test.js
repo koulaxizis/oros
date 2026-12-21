@@ -930,3 +930,37 @@ test("HOME-CARDS wiring: launcher's holder, textContent cards, the lock and the 
   assert.match(Ln, /new CustomEvent\("oros-home-cards"\)/);
   assert.match(Ln, /#ld-hcards:empty\{display:none\}/);
 });
+
+test("ISL-2: islands per group (menu and actions, open apps, cards, status, clock)", () => {
+  assert.strictEqual(M.islGroup("btn-menu"), "menu");
+  assert.strictEqual(M.islGroup("oros-web-btn"), "menu");
+  assert.strictEqual(M.islGroup("oros-tor-btn"), "menu");
+  assert.strictEqual(M.islGroup("mt-btn"), "apps");
+  assert.strictEqual(M.islGroup("oros-win-bar"), "apps");
+  assert.strictEqual(M.islGroup("sb-row"), "cards");
+  assert.strictEqual(M.islGroup("sb-zone-l"), "cardsl");
+  ["bar-time", "bar-date", "qs-btn", "oros-system-btn"].forEach((id) => assert.strictEqual(M.islGroup(id), "clock"));
+  ["sync-dot-btn", "oros-taskbar-bell", "oros-tray-bar", "", "anything-new"].forEach((id) => assert.strictEqual(M.islGroup(id), "tray"));
+  // the menu's actions and the USB's windows move after the menu button
+  assert.deepStrictEqual(M.ISL_LEFT, ["oros-web-btn", "oros-tor-btn", "oros-win-bar"]);
+  // right side: cards, then status, then the clock
+  assert.ok(M.ISL_ORDER.cards < M.ISL_ORDER.tray && M.ISL_ORDER.tray < M.ISL_ORDER.clock);
+  assert.ok(M.ISL_ORDER.menu < M.ISL_ORDER.apps && M.ISL_ORDER.apps < M.ISL_ORDER.cardsl);
+});
+
+test("ISL-2: runs skip hidden buttons; a gap only between shown groups", () => {
+  const r = M.islRuns([
+    { g: "cards", w: 0 }, { g: "tray", w: 30 }, { g: "tray", w: 0 }, { g: "tray", w: 20 },
+    { g: "clock", w: 0 }, { g: "clock", w: 50 }
+  ]);
+  assert.deepStrictEqual(r.runs, [{ g: "tray", from: 1, to: 3 }, { g: "clock", from: 5, to: 5 }]);
+  assert.deepStrictEqual(r.gaps, [5]);   // the first shown island needs no gap
+  assert.deepStrictEqual(M.islRuns([{ g: "apps", w: 0 }]), { runs: [], gaps: [] });   // no open app: no island
+});
+
+test("ISL-2: the islands look paints one island per group, not two sides", () => {
+  const src = read("smartbar.js");
+  assert.ok(src.includes('layer.id = "sb-isl"'));
+  assert.ok(!/islands[^\n]*:is\(\.bar-left, \.bar-right/.test(src), "the sides are no longer the islands");
+  assert.ok(src.includes('islSet(lk === "islands")'));
+});
