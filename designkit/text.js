@@ -95,7 +95,9 @@
   }
 
   // id: [a-z0-9_]{1,64} (no "-": keys are "<family>-<variant>").
-  // spec: { name, urls: { r: [url…], b, i, bi }, fallback }
+  // spec: { name, urls: { r: [url…], b, i, bi }, fallback, only }
+  // only: the family has just the variants with urls; another one is
+  // the fallback's face (an italic stays italic), not this regular one.
   function registerFamily(id, spec) {
     if (!/^[a-z0-9_]{1,64}$/.test(id) || FAMILY_IDS.indexOf(id) >= 0) return false;
     if (FAMILIES[id] && FAMILIES[id].urls) return true;
@@ -107,6 +109,7 @@
     if (!urls.r.length) return false;
     var fb = spec.fallback && FAMILY_IDS.indexOf(spec.fallback) >= 0 ? spec.fallback : "sans";
     FAMILIES[id] = { name: String(spec.name || id), urls: urls, fallback: fb };
+    if (spec.only) FAMILIES[id].only = 1;
     return true;
   }
 
@@ -402,6 +405,7 @@
         return good;
       });
     }
+    if (f.only && !(f.urls[v] && f.urls[v].length)) return Promise.reject(new Error("font " + key + ": no such face"));
     var list = f.urls[v] && f.urls[v].length ? f.urls[v] : f.urls.r;
     return get(list).then(function (good) {
       if (good.length || list === f.urls.r) return good;
@@ -492,7 +496,8 @@
   // is still on its way (the caller re-lays out when it lands).
   function metrics(key) {
     var p = key.split("-"), fam = FAMILIES[p[0]];
-    var f = fonts[key] || fonts[p[0] + "-r"] ||
+    var none = fam && fam.only && !(fam.urls[p[1]] && fam.urls[p[1]].length);
+    var f = fonts[key] || (none ? null : fonts[p[0] + "-r"]) ||
       (fam && fam.urls ? fonts[(fam.fallback || "sans") + "-" + p[1]] : null) || fonts["sans-r"];
     return f ? f.m : null;
   }
