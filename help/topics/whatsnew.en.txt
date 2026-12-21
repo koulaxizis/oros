@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.66.00
+- **Claude can change one paragraph in Layout.** Through orOS Gate or the Assistant, Claude can give one paragraph (by its number or by words in it) a paragraph style, add a paragraph after it with a picture or shape anchored in it, remove an empty paragraph, or change text only inside that paragraph. A paragraph that holds text, a note or a picture is never removed.
+- **A picture lets go of its paragraph cleanly.** When a picture anchored in the text is set free and its paragraph is left empty, that empty paragraph can be removed in the same step, so no blank line stays behind.
+
 ## Version 10.65.01
 - **Studio has the NULL JSFX 4.5 effects.** New in Studio: Spectral Edit, Tuning on the pitched instruments (the per-song tunings from 10.61.00 now play), No Note in Pitch Correction, MPE on more instruments, Bass's World Phrase and Strum's World Rhythm, and the rhythm reference the Assistant answers from.
 

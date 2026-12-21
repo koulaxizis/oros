@@ -136,6 +136,8 @@
     // anchored in the text (W4b): the frame moves with its place in the text
     anchor: { t: "enum", v: ["", "inline", "off"], def: "" }, anchor_in: { t: "str", max: 80 }, anchor_para: { t: "int", lo: 1, hi: 99999, def: 1 },
     anchor_at: { t: "enum", v: ["start", "end"], def: "start" },
+    // GL-L5-FLOAT: anchor off also removes the paragraph that only held the picture
+    remove_host: { t: "bool", def: 0 },
     // LY-PLACE (Chris 2026-11-29): the stacking order and the page a frame is on
     order: { t: "enum", v: ["", "front", "back", "forward", "backward"], def: "" }, page: { t: "int", lo: 0, hi: 9999, def: 0 } } };
   // place (LY-PLACE): a picture as a free frame on top of an existing page
@@ -282,6 +284,13 @@
   // GL-L5-GAPS 1: a story's frames in the order given (chain), or
   // frames out of their chain with an empty story of their own (unlink)
   CATALOG.chain = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
+  // GL-L5-BODY / GL-L5-FLOAT: one paragraph of a story by number (or by
+  // the words it holds): its style, a new paragraph after it (with a
+  // picture or shape anchored in it), its removal (only when it holds no
+  // text), a replacement only inside it
+  CATALOG.para = { kind: "doc", args: { story: { t: "str", max: 80, req: 1 }, act: { t: "enum", v: ["style", "add", "del", "text"], def: "style" },
+    para: { t: "int", lo: 0, hi: 99999, def: 0 }, has: { t: "str", max: 200 }, style: { t: "str", max: 60 }, text: { t: "str", max: 20000 },
+    find: { t: "str", max: 2000 }, repl: { t: "str", max: 20000 }, frame: { t: "str", max: 60 } } };
   // GL-L5-GAPS 4: a footnote or endnote after given words of a story;
   // notes: their kind, paragraph style and numbering (setup.ext.fn)
   CATALOG.note = { kind: "doc", args: { story: { t: "str", max: 60, req: 1 }, after_words: { t: "str", max: 200, req: 1 }, text: { t: "str", max: 4000, req: 1 }, n: { t: "int", lo: 1, hi: 500, def: 1 } } };
@@ -290,7 +299,7 @@
   CATALOG.contents = { kind: "doc", args: { title_styles: { t: "str", max: 600, req: 1 }, entry_styles: { t: "str", max: 200 }, sep: { t: "str", max: 30 }, page: { t: "int", lo: 0, hi: 9999, def: 0 }, title: { t: "str", max: 120 } } };
   CATALOG.unlink = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
   CATALOG.setname = { kind: "doc", args: { name: { t: "str", max: 120 } } };
-  var W3 = ["chain", "unlink", "note", "notes", "contents", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -361,6 +370,9 @@
     "\nchain: frames = text frame ids in reading order (space or comma separated): they become one story's frames in that order (the first frame's story; its other frames follow), so the text runs through them as listed; " +
     "a frame holding the only copy of other text is refused. unlink: frames = text frame ids that leave their chain, each with an empty story of its own; the text flows on in the frames left. " +
     "Frames of one story run in their chain order; frames added without an order run page by page, top to bottom" +
+    "\npara: one paragraph of story `story` (a story or text frame id), `para` its number (1 = the first) or `has` words it holds: act style gives it (or every paragraph holding `has`) the paragraph style `style`; " +
+    "act add puts a new paragraph after paragraph `para` (0 = at the start) with `style` and `text` (none = an empty paragraph), and `frame` (a picture or shape frame, e.g. one just placed) anchored in it, so it moves with the text, centred by its style; " +
+    "act del removes paragraph `para` (or those holding `has`) only when it holds nothing but spaces (no text, note or anchored object); act text changes only that paragraph: find → repl, or text = its whole new text (one look, the first run's)" +
     "\nnote: a footnote (or endnote, see notes) in story `story` (an id from read_in_app stories) right after the words `after_words` (their n-th occurrence, default 1), with the note's text `text` (new lines = paragraphs); its number follows the notes before it; " +
     "notes: kind foot | end, style the notes' paragraph style (auto = the built-in one), numbering doc (through the document) | story (from 1 in each story)" +
     "\ncontents: a contents page from paragraph styles with page numbers from the layout: title_styles «Style:level» comma-separated (levels 1-3, e.g. «Chapter title:1, Section:2»), entry_styles the entries' styles per level (comma-separated, optional), " +
@@ -371,7 +383,7 @@
     "order front|back|forward|backward its place among the frames of its page; page n moves it to page n (1 = the first) at the same x and y " +
     "(a story goes with its last frame; with other frames in its chain the text flows on in them); " +
     "wrap: text of other frames goes around it: none | box (its frame) | ell (an ellipse in the frame) | shape (its outline: a path's curve, a turned box) | alpha (a picture's opaque part, its transparent edges let the text in), wrap_mm the distance in mm (-1 = as it is); " +
-    "anchor inline puts the first frame `frame` (a picture or shape) into the text of `anchor_in` (a text frame id or story id) at paragraph `anchor_para` (1 = the first), anchor_at start|end of it: it then sits on the line like a big letter and moves with the text; anchor off frees it where it is" +
+    "anchor inline puts the first frame `frame` (a picture or shape) into the text of `anchor_in` (a text frame id or story id) at paragraph `anchor_para` (1 = the first), anchor_at start|end of it: it then sits on the line like a big letter and moves with the text; anchor off frees it where it is (remove_host true also removes the paragraph it leaves behind when that holds nothing but spaces)" +
     "\nmasterfield: on the master `master` (by name), kind pagenum = the page number | runhead = a running head with `text` ({title} = the document's name), " +
     "pos bc|bo|bi (bottom centre, outside, inside) | tc|to|ti (top), from_edge the distance from the trim edge in mm (-1 = 10), font and size (pt, 0 = 9) as defstyle; a second call changes it in place; " +
     "hide a page list (e.g. 1-6,23) keeps it off those pages of that master (front matter, picture pages), show puts it back there; remove true takes it off the master; lang el|en names its style" +
@@ -936,6 +948,7 @@
       return PRO.setPage(doc, String(st.frame), env.page, now) ? 1 : 0;
     }
     if (st.op === "chain" || st.op === "unlink") return applyChain(doc, st, env, now);
+    if (st.op === "para") return applyPara(doc, st, env, now);
     if (st.op === "note") return applyNote(doc, st, env, now);
     if (st.op === "notes") return applyNotes(doc, st, env, now);
     if (st.op === "contents") return applyContents(doc, st, env, now);
@@ -946,7 +959,15 @@
         var tfr = M.find(doc.items, String(st.anchor_in || "")), sidA = tfr && tfr.t === "text" ? tfr.story : String(st.anchor_in || "");
         if (M.story(doc, sidA) && PRO.anchorItem(doc, fmIds[0], sidA, (st.anchor_para || 1) - 1, st.anchor_at === "end" ? -1 : 0, now)) fmN++;
         else if (env.notes && env.notes.indexOf("noAnchor") < 0) env.notes.push("noAnchor");
-      } else if (!st.del && st.anchor === "off") fmIds.forEach(function (id) { if (PRO.releaseItem(doc, id, now)) fmN++; });
+      } else if (!st.del && st.anchor === "off") fmIds.forEach(function (id) {
+        var host = st.remove_host ? hostPara(doc, id) : null;
+        if (PRO.releaseItem(doc, id, now)) {
+          fmN++;
+          // GL-L5-FLOAT: the paragraph that held only the picture goes too
+          if (host && paraEmpty(host.p) && host.s.paras.length > 1) { host.s.paras.splice(host.s.paras.indexOf(host.p), 1); M.touch(host.s, now); }
+          else if (host) zNote(env, "framemod: the paragraph that held " + id + " has text, so it was kept");
+        }
+      });
       if (st.del || (!st.wrap && !(st.wrap_mm >= 0))) return fmN;
       var wst = { wo: st.wrap_mm >= 0 ? st.wrap_mm * PT_PER_MM : -1 };
       if (st.wrap === "none" || st.wrap === "ell") { wst.wrap = st.wrap; wst.wc = "box"; }
@@ -1114,6 +1135,73 @@
   // that has text and no other frame is refused (its text would have no
   // place). unlink: each frame named leaves its chain with an empty
   // story of its own; the text flows on in the frames left.
+  // ---------- one paragraph (GL-L5-BODY, GL-L5-FLOAT) ----------
+  function special(r) { return !!(r && r.ext && (r.ext.fn || r.ext.xr || r.ext.obj)); }
+  function plainOf(p) { return (p.runs || []).map(function (r) { return special(r) ? "" : typeof r.t === "string" ? r.t : ""; }).join(""); }
+  // nothing but spaces (and no note, cross-reference or anchored object)
+  function paraEmpty(p) { return !(p.runs || []).some(special) && !plainOf(p).replace(/[\s\u00a0\u2000-\u200b\u202f\ufffc]/g, ""); }
+  function hostPara(doc, id) {
+    var hit = null;
+    doc.stories.some(function (s) { return (s.paras || []).some(function (p) { if ((p.runs || []).some(function (r) { return r.ext && r.ext.obj === id; })) { hit = { s: s, p: p }; return true; } return false; }); });
+    return hit;
+  }
+  function applyPara(doc, st, env, now) {
+    var fr = M.find(doc.items, String(st.story)), sid = fr && fr.t === "text" ? fr.story : String(st.story), s0 = M.story(doc, sid);
+    if (!s0) { zNote(env, "para: no story " + st.story + " (a story or text frame id from read_in_app)"); return 0; }
+    var paras = s0.paras || [], idx = [];
+    if (st.act === "add") {
+      var at = Math.min(st.para || 0, paras.length), ps = given(st.style) ? PRO.styleNamed(doc.pstyles, st.style) : null;
+      if (given(st.style) && !ps) { zNote(env, "para: no paragraph style " + st.style); return 0; }
+      var base = paras[Math.max(0, at - 1)] || paras[0];
+      var np = { ps: ps ? ps.id : base ? base.ps || "ps-base" : "ps-base", runs: given(st.text) ? [{ t: String(st.text) }] : [] };
+      paras.splice(at, 0, np);
+      M.touch(s0, now);
+      if (given(st.frame)) {
+        var ok = PRO.anchorItem(doc, String(st.frame), sid, at, 0, now);
+        if (!ok) zNote(env, "para: " + st.frame + " could not be anchored in the new paragraph (a picture or shape frame id)");
+      }
+      return 1;
+    }
+    if (st.para > 0) { if (st.para <= paras.length) idx = [st.para - 1]; else { zNote(env, "para: story " + sid + " has " + paras.length + " paragraphs"); return 0; } }
+    else if (given(st.has)) paras.forEach(function (p, i) { if (plainOf(p).indexOf(String(st.has)) >= 0) idx.push(i); });
+    else { zNote(env, "para: give para (1 = the first) or has"); return 0; }
+    if (!idx.length) { zNote(env, "para: no paragraph of story " + sid + " holds «" + String(st.has).slice(0, 60) + "»"); return 0; }
+    if (st.act === "style") {
+      var ps2 = PRO.styleNamed(doc.pstyles, st.style || "");
+      if (!ps2) { zNote(env, "para: no paragraph style " + (st.style || "(none given)")); return 0; }
+      var n = 0;
+      idx.forEach(function (i) { if (paras[i].ps !== ps2.id) { paras[i].ps = ps2.id; n++; } });
+      if (n) M.touch(s0, now);
+      return n;
+    }
+    if (st.act === "del") {
+      var full = idx.filter(function (i) { return !paraEmpty(paras[i]); });
+      if (full.length) { zNote(env, "para: paragraph " + full.map(function (i) { return i + 1; }).join(", ") + " of story " + sid + " holds text, a note or an anchored object, so nothing was removed (anchor off first; text can be changed with act text)"); return 0; }
+      if (idx.length >= paras.length) { zNote(env, "para: a story keeps at least one paragraph"); return 0; }
+      idx.slice().sort(function (a, b) { return b - a; }).forEach(function (i) { paras.splice(i, 1); });
+      M.touch(s0, now);
+      return idx.length;
+    }
+    // act text: one paragraph's text (find → repl inside it, or the whole plain text)
+    if (idx.length !== 1) { zNote(env, "para: act text works on one paragraph; give para"); return 0; }
+    var p = paras[idx[0]], k = 0;
+    if (given(st.find)) {
+      var f = String(st.find), rp = String(st.repl || "");
+      (p.runs || []).forEach(function (r) {
+        if (special(r) || typeof r.t !== "string" || r.t.indexOf(f) < 0) return;
+        k += r.t.split(f).length - 1; r.t = r.t.split(f).join(rp);
+      });
+      if (!k) { zNote(env, "para: «" + f.slice(0, 60) + "» is not in paragraph " + (idx[0] + 1) + " as one piece of text"); return 0; }
+    } else if (given(st.text)) {
+      if ((p.runs || []).some(special)) { zNote(env, "para: paragraph " + (idx[0] + 1) + " holds a note or an anchored object; use find and repl"); return 0; }
+      var look = {};
+      if (p.runs && p.runs[0]) Object.keys(p.runs[0]).forEach(function (key) { if (key !== "t" && key !== "f") look[key] = p.runs[0][key]; });
+      p.runs = [Object.assign(look, { t: String(st.text) })];
+      k = 1;
+    } else { zNote(env, "para: act text needs find and repl, or text"); return 0; }
+    M.touch(s0, now);
+    return k ? 1 : 0;
+  }
   // GL-L5-GAPS 4: the note's reference goes right after the n-th
   // occurrence of `after` in the story (one piece: ext.fn id, ext.ft
   // its text, as the Story Editor's ¹ menu makes it)
