@@ -1625,7 +1625,23 @@
   // still inside its 18 months under 90% of its price (Publishing's
   // data on this device, read only), and the allowed buyer (d.fpb: shop,
   // author, body; kept on the document) that the seller may name.
-  var fpCache = null;
+  // Publishing's core is fetched only when this device has Publishing
+  // data (first-open budget); quote/view.js asks through the same door.
+  var fpCache = null, fpLoading = null, fpWait = [];
+  function fpNeed(done) {
+    if (window.OrosPublishCore) return true;
+    var has = false;
+    try { has = !!localStorage.getItem("oros-publish-data"); } catch (e) { has = false; }
+    if (!has) return false;
+    if (typeof done === "function") fpWait.push(done);
+    if (!fpLoading) fpLoading = qtScript("../publish/core.js").then(function () {
+      fpCache = null;
+      var w = fpWait; fpWait = [];
+      w.forEach(function (f) { try { f(); } catch (e) { /* a closed editor */ } });
+    }, function () { fpLoading = null; fpWait = []; });
+    return false;
+  }
+  window.__orosFpNeed = fpNeed;
   function fpRows() {
     var P = window.OrosPublishCore, now = Date.now();
     if (fpCache && now - fpCache.at < 60000) return fpCache.rows;
@@ -1640,9 +1656,11 @@
     return rows;
   }
   function renderFp(d, nd) {
-    var box = edRefs && edRefs.fp, P = window.OrosPublishCore;
+    var box = edRefs && edRefs.fp;
     if (!box) return;
     box.textContent = "";
+    if (!fpNeed(renderEdTotals)) { box.hidden = true; return; }
+    var P = window.OrosPublishCore;
     var under = d.kind === "cred" || !P || !P.fpDocLines ? [] : P.fpDocLines(fpRows(), nd.lines.map(function (l) {
       return { code: l.code, name: l.d, unit: l.p / 100, disc: l.disc, vat: l.vat };
     }), nd.gDisc);

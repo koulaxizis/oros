@@ -1072,9 +1072,15 @@
   }
   function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
   function renderFp() {
-    var box = $("fp"), P = window.OrosPublishCore;
+    var box = $("fp");
     if (!box) return;
     box.textContent = "";
+    if (!window.OrosPublishCore) {   // Billing fetches Publishing's core only when there is Publishing data
+      box.hidden = true;
+      if (typeof window.__orosFpNeed === "function") window.__orosFpNeed(renderFp);
+      return;
+    }
+    var P = window.OrosPublishCore;
     var under = !cur || !P || !P.fpDocLines ? [] : P.fpDocLines(fpRows(), (cur.items || []).map(function (it) {
       return { code: it.code, name: it.desc, unit: it.price, disc: it.disc, vat: it.vat };
     }), cur.gDisc);
