@@ -76,6 +76,51 @@
       var by = {};
       by[cur] = Math.round(amt);
       return { maybeIn: by };
+    },
+    // Πίνακας proposal 3 (BR-TODAY-62): the Dashboard's Focus card, the
+    // timer that runs (start, project, description) and today's total
+    // against the daily goal. Read-only; under Sensitive work no names.
+    focus: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C) return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return { run: null, ms: 0, goal: 0 };
+      var run = C.running(data)[0] || null, out = { run: null, ms: 0, goal: 0 };
+      if (run) {
+        var p = C.project(data, run.p);
+        out.run = { s: run.s, name: !ctx.strict && p ? String(p.name || "") : "", desc: !ctx.strict ? String(run.desc || "") : "" };
+      }
+      out.ms = C.dayTotals(data, ctx.today, ctx.today, ctx.now)[ctx.today] || 0;
+      out.goal = data.prefs && data.prefs.goal ? data.prefs.goal * 60000 : 0;
+      return out;
+    },
+    // Πίνακας proposal 26 (BR-TODAY-72): the time and extra charges still
+    // to invoice, per client (core.unbilled, the To invoice tab's sums):
+    // { cur, rows: [{ cid, name, ms, amount, since, n }] } (≤ 20, largest
+    // first; only rows with an amount). Read-only; the host keeps it from
+    // the Dashboard under Sensitive work.
+    // Πίνακας proposal 32 (BR-TODAY-86): the time tracked between two
+    // days (inclusive; a running timer up to now), ms. Read-only.
+    range: function (ctx, from, to) {
+      var C = root.orosTimesheetCore;
+      if (!C) return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return null;
+      var t = C.dayTotals(data, from, to, ctx.now), ms = 0;
+      Object.keys(t).forEach(function (k) { ms += t[k]; });
+      return { ms: ms };
+    },
+    unbilled: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C || typeof C.unbilled !== "function") return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      var cur = data && data.prefs && /^[A-Z]{3}$/.test(data.prefs.cur || "") ? data.prefs.cur : "EUR";
+      if (!data) return { cur: cur, rows: [] };
+      var rows = C.unbilled(data, ctx.today, ctx.now).filter(function (r) { return r.amount > 0; }).slice(0, 20).map(function (r) {
+        var c = r.cid ? C.client(data, r.cid) : null;
+        return { cid: String(r.cid || ""), name: c && c.name ? String(c.name).slice(0, 80) : "", ms: r.ms, amount: Math.round(r.amount), since: r.since, n: r.n };
+      });
+      return { cur: cur, rows: rows };
     }
   };
 

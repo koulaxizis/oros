@@ -37,7 +37,8 @@ test("Calendar: «A day later» only for own events that do not repeat; the wind
   const p = read("calendar/today.js"), app = read("calendar/calendar.js");
   assert.match(p, /if \(own\[ev\.id\] && !OCC\.validRecur\(ev\.recur\)\) acts\.push\(\{ k: "postpone"/);
   assert.match(app, /postponeWant = pp\.date;/);
-  assert.match(app, /\$\("ev-date"\)\.value = dAdd\(ev\.date, 1\);/);
+  assert.match(app, /\$\("ev-date"\)\.value = dAdd\(ev\.date, by\);/);   // by = 1, or the day the week at a glance gave (BR-TODAY-65)
+  assert.match(app, /laterTo \? Math\.round/);
   assert.doesNotMatch(app.slice(app.indexOf("var later = postponeWant"), app.indexOf("window.__calDeepLink")), /saveState\(/, "nothing saved");
 });
 

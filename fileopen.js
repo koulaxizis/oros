@@ -256,6 +256,26 @@
     { app: "studio", path: "openPath", exts: [".rpp"] }
   ];
 
+  // OPEN-ALL: the types Files shows in its own Preview (files/viewer.js
+  // kind()). With no choice saved, a double click in Files opens the
+  // Preview; "view" saves that choice on purpose, an app id opens the
+  // app (Settings › Default apps). tests/files-viewer.test.js keeps
+  // this list equal to viewer.js.
+  var VIEW = {
+    video: [".mp4", ".m4v", ".webm", ".mov", ".mkv", ".ogv", ".avi", ".wmv", ".flv", ".3gp", ".3g2", ".m2ts", ".mpg", ".mpeg", ".vob", ".asf"],
+    audio: [".mp3", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus", ".flac", ".wav", ".wave", ".weba", ".wma", ".aif", ".aiff", ".amr", ".ac3", ".mka"],
+    image: [".png", ".jpg", ".jpeg", ".jfif", ".pjpeg", ".gif", ".webp", ".bmp", ".ico", ".cur", ".avif", ".apng", ".svg", ".heic", ".heif", ".hif", ".tif", ".tiff", ".dng", ".cr2", ".cr3", ".crw", ".nef", ".nrw", ".arw", ".srf", ".sr2", ".orf", ".raf", ".rw2", ".rwl", ".pef", ".srw", ".x3f", ".3fr", ".fff", ".iiq", ".erf", ".kdc", ".dcr", ".mrw", ".mos", ".mef", ".psd", ".psb"],
+    book: [".pdf", ".epub", ".fb2", ".cbz", ".cbr"],
+    document: [".docx", ".odt", ".rtf"],
+    sheet: [".xlsx", ".xlsm", ".xls", ".ods", ".csv", ".tsv"],
+    slides: [".pptx", ".odp"]
+  };
+  function viewKind(ext) {
+    ext = String(ext || "").toLowerCase();
+    for (var k in VIEW) if (Object.prototype.hasOwnProperty.call(VIEW, k) && VIEW[k].indexOf(ext) !== -1) return k;
+    return "";
+  }
+
   var STRINGS = {
     en: {
       "title": "Open “{name}” with",
@@ -357,26 +377,36 @@
     return extensions().filter(function (x) { return APPS_BY_EXT[x].length > 1; });
   }
 
-  // { ver: 1, map: { ".txt": "writer" | "ask" } } — anything else dropped.
+  // { ver: 1, map: { ".txt": "writer" | "ask", ".mp4": "view" } } —
+  // anything else dropped. The apps of a type are the ones Files offers
+  // (insideFor), so a song's choice of Music is kept too; "view" only
+  // for a type with a Preview.
+  function okChoice(ext, v) {
+    if (typeof v !== "string") return false;
+    var apps = insideFor(ext);
+    if (v === "view") return !!viewKind(ext) && apps.length > 0;
+    if (!apps.length) return false;
+    return v === "ask" || apps.indexOf(v) !== -1;
+  }
   function normPrefs(raw) {
     var out = { ver: 1, map: {} };
     var map = raw && typeof raw === "object" && raw.map && typeof raw.map === "object" ? raw.map : null;
     if (!map) return out;
     Object.keys(map).forEach(function (ext) {
-      var v = map[ext], apps = appsFor(ext);
-      if (!apps.length || typeof v !== "string") return;
-      if (v === "ask" || apps.indexOf(v) !== -1) out.map[ext] = v;
+      if (okChoice(ext, map[ext])) out.map[ext] = map[ext];
     });
     return out;
   }
 
   // What to do with a file: { app } or { ask: [apps] } or null (no app).
+  // A file from the system: Files' Preview ("view") and the apps only
+  // Files offers are not choices here (the first app takes it).
   function choose(name, prefs) {
     var ext = extOf(name), apps = appsFor(ext);
     if (!apps.length) return null;
     var p = normPrefs(prefs).map[ext];
     if (p === "ask") return { ask: apps, ext: ext };
-    if (p) return { app: p, ext: ext };
+    if (p && apps.indexOf(p) !== -1) return { app: p, ext: ext };
     if (apps.length === 1) return { app: apps[0], ext: ext };
     return { ask: apps, ext: ext };
   }
@@ -393,6 +423,23 @@
         out.push(byKey[k]);
       }
       byKey[k].exts.push(ext);
+    });
+    return out;
+  }
+
+  // Settings › Default apps, OPEN-ALL: one row per kind with a Preview
+  // whose types an app also opens: [{ kind: "video", exts, apps }].
+  function viewGroups() {
+    var out = [];
+    Object.keys(VIEW).forEach(function (k) {
+      var exts = [], apps = [];
+      VIEW[k].forEach(function (x) {
+        var a = insideFor(x);
+        if (!a.length) return;
+        exts.push(x);
+        a.forEach(function (id) { if (apps.indexOf(id) === -1) apps.push(id); });
+      });
+      if (exts.length) out.push({ kind: k, exts: exts, apps: apps });
     });
     return out;
   }
@@ -475,6 +522,7 @@
     extOf: extOf, appsFor: appsFor, extensions: extensions, shared: shared, groups: groups,
     normPrefs: normPrefs, choose: choose, choiceFor: choiceFor, setChoice: setChoice,
     INSIDE: INSIDE, insideFor: insideFor, chooseInside: chooseInside,
+    VIEW: VIEW, viewKind: viewKind, viewGroups: viewGroups,
     manifestHandlers: manifestHandlers, shareTarget: shareTarget, shareAccept: shareAccept,
     // The whole table, copied (the single apps' manifests, solo.js).
     table: function () {
@@ -830,18 +878,21 @@
     appsFor: appsFor,
     choice: function (ext) { return choiceFor(ext, loadPrefs()); },
     setChoice: function (ext, value) {
-      if (value && value !== "ask" && appsFor(ext).indexOf(value) === -1) return;
+      if (value && !okChoice(ext, value)) return;
       savePrefs(setChoice(loadPrefs(), ext, value));
     },
     // Settings › Default apps: one choice for several types at once
-    // (a row of groups()), and Reset all (every type asks again).
+    // (a row of groups() or viewGroups()), and Reset all (every type
+    // asks again, and the Preview opens what it shows).
     setChoices: function (exts, value) {
       var p = loadPrefs();
       (exts || []).forEach(function (ext) {
-        if (!value || value === "ask" || appsFor(ext).indexOf(value) !== -1) p = setChoice(p, ext, value);
+        if (!value || okChoice(ext, value)) p = setChoice(p, ext, value);
       });
       savePrefs(p);
     },
+    viewKind: viewKind,
+    viewGroups: viewGroups,
     resetAll: function () { savePrefs(normPrefs(null)); },
     count: function () { return Object.keys(loadPrefs().map).length; },
     // The shell (sync): told after every choice made on this device.

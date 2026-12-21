@@ -3750,9 +3750,10 @@
   // It reads this app's data and writes only through applyPlan and the
   // movement editor, like the CSV import and BR-ST-OUT.
   function shopReady() { return !!(window.OrosStockShop && window.OrosStockShop.available()); }
-  function openShop() {
+  function openShop(start) {
     if (!shopReady()) return;
     window.OrosStockShop.open({
+      start: start || null,
       lang: LANG, core: C, el: el, button: button, makeDialog: makeDialog, showDialog: showDialog,
       field: field, selectInput: selectInput, checkRow: checkRow, confirm: confirmDialog,
       toast: showToast, fmtQ: fmtQ, todayYmd: todayYmd, newId: newId,
@@ -4196,7 +4197,12 @@
     if (target.newItem && typeof target.newItem === "object") { openNewItem(target.newItem); return; }
     if (target.view === "reorder") { setTab("order"); return; }
     if (target.view === "reports") { setTab("reports"); return; }
-    if (target.view === "shop") { openShop(); return; }
+    if (target.view === "shop") {   // Πίνακας proposal 14: { view: "shop", tab: "orders", acct?, order?, ost? } (ost "back", proposal 17)
+      openShop(target.tab === "orders" ? { tab: "orders", acct: typeof target.acct === "string" ? target.acct.slice(0, 64) : "",
+        order: typeof target.order === "number" && target.order > 0 && target.order < 1e12 ? Math.floor(target.order) : 0,
+        ost: target.ost === "back" ? "back" : "" } : null);
+      return;
+    }
     if (target.view === "cons") { openConsign(); return; }
     // the Assistant's "settlement" card (publisher wave P14): that shop's
     // settlement opens; nothing is saved before the person saves it

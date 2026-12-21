@@ -19,7 +19,7 @@ test("19: the feeds card has no forms; Settings › Sources has them", () => {
   assert.ok(w.indexOf("folderForm(ctx)") < 0, "no folder form in the card");
   assert.match(w, /urlSection\(ctx, true\)/);
   assert.match(attn, /if \(noForm\) return sec;/);
-  assert.match(js, /openSources: function \(\) \{ setTab = "src"; settingsDialog\(\); \}/);
+  assert.match(js, /openSources: function \(\) \{ setPane = "src"; settingsDialog\(\); \}/);
   assert.equal(js.split('"f.settings": "').length, 3);
   assert.ok(de.indexOf('"f.settings": "') >= 0);
 });
@@ -30,11 +30,11 @@ test("20: no clock in the default and work profiles", () => {
   assert.ok(!L.ids(L.defaults()).includes("clock"));
 });
 
-test("21: a short row's last card is widened to the edge", () => {
-  assert.match(js, /function fillRows\(cols\) \{/);
-  assert.match(js, /if \(W - last\.r < colW \/ 2\) continue;/);
-  assert.match(js, /last\.n\.style\.gridColumn = "span " \+ span;/);
-  assert.match(js, /nodes\.forEach\(function \(n\) \{ n\.style\.gridColumn = ""; cols\.appendChild\(n\); \}\);/);
+test("21: a short row is filled to the edge (since BR-TODAY-54 by layout.js pack)", () => {
+  const r = L.pack([{ w: 6, h: 10 }, { w: 3, h: 10 }], 12);
+  assert.deepEqual(r.places.map((p) => [p.x, p.w]), [[0, 6], [6, 6]]);
+  assert.equal(r.gaps, 0);
+  assert.match(js, /var res = L\.pack\(cards\.map\(function \(c\) \{ return \{ w: c\.w, h: c\.h, seg: c\.seg \}; \}\), 12\);/);
 });
 
 test("help and Bible", () => {

@@ -251,6 +251,74 @@
       return apps.filter(function (a) { return n[a.id]; }).map(function (a) { return { id: a.id, name: a.name, n: n[a.id] }; });
     });
   }
+  // Πίνακας proposal 9 (BR-TODAY-65): the week at a glance. The rows
+  // (clean, as the summary has them) of today and the next `days` days
+  // (1–14), with the late tasks under today; top lines and rows with no
+  // day are left out. Same providers and switches as the summary.
+  // → Promise<{ today, rows: [row] }>
+  function days(n) {
+    n = Math.max(1, Math.min(14, Math.floor(Number(n)) || 6));
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), apps = todayApps(), now = Date.now(), today = A.ymdOf(new Date(now)), on = {};
+    apps.forEach(function (a) { on[a.id] = A.appOn(data, a.id); });
+    return Promise.all(apps.filter(function (a) { return on[a.id]; }).map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, horizon: n, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: strictOn() };
+      return A.run(root.orosTodayProviders, ctx, { enabled: function (id) { return !!on[id]; } });
+    }).then(function (res) {
+      var last = A.addDays(today, n);
+      return { today: today, rows: res.rows.filter(function (r) {
+        if (r.kind === "info" || !r.due || r.due > last) return false;
+        return r.due >= today || r.kind === "task";
+      }) };
+    });
+  }
+  // Πίνακας proposal 14 (BR-TODAY-69): the orders to send, read live
+  // from each WooCommerce shop in Connected services (GET /orders,
+  // status processing, read only, at most every 5 minutes unless asked).
+  // No customer's name, address, email or phone: number, date, items,
+  // total. Stock records the sale (stock down) and marks it completed,
+  // each on its own button there. Never under Sensitive work.
+  // → Promise<null | { strict: true } | { shops: [{ acct, name, err?, list: [order], more }] }>
+  var SHIP_MS = 5 * 60000, SHIP_MAX = 20, shipMemo = null;
+  function shipText(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]+/g, " ").trim().slice(0, n) : ""; }
+  function shipOrder(o) {
+    if (!o || typeof o !== "object" || !(typeof o.id === "number" && o.id > 0 && o.id < 1e12)) return null;
+    var n = 0;
+    (Array.isArray(o.line_items) ? o.line_items : []).slice(0, 100).forEach(function (l) {
+      if (l && typeof l.quantity === "number" && l.quantity > 0 && l.quantity <= 1e6) n += l.quantity;
+    });
+    var tot = Math.round(parseFloat(o.total) * 100);
+    return { id: o.id, no: shipText(String(o.number || o.id), 30), at: shipText(String(o.date_created || ""), 16).replace("T", " "),
+             n: n, total: isFinite(tot) ? tot : 0, cur: /^[A-Z]{3}$/.test(o.currency || "") ? o.currency : "EUR" };
+  }
+  function ship(fresh) {
+    if (strictOn()) return Promise.resolve({ strict: true });
+    var Lk = root.orosLinks, accts = [];
+    try { accts = Lk && typeof Lk.list === "function" ? (Lk.list("woo") || []).filter(function (a) { return a && a.id && a.d !== 1; }) : []; } catch (e) { accts = []; }
+    if (!accts.length) return Promise.resolve(null);
+    if (!fresh && shipMemo && Date.now() - shipMemo.at < SHIP_MS) return Promise.resolve(shipMemo.v);
+    var path = "/orders?status=processing&per_page=" + (SHIP_MAX + 1) + "&orderby=date&order=asc";
+    return Promise.all(accts.slice(0, 5).map(function (a) {
+      var one = { acct: String(a.id), name: shipText(a.name || String(a.site || "").replace(/^https?:\/\//, ""), 80), list: [], more: false };
+      return Lk.hasKeys(a.id).then(function (ok) {
+        if (!ok) { one.err = "keys"; return one; }
+        return Lk.call(a.id, [{ m: "GET", path: path }]).then(function (res) {
+          var x = res && res[0];
+          if (!x || Lk.statusCode(x)) { one.err = "read"; return one; }
+          var list = (Array.isArray(x.data) ? x.data : []).map(shipOrder).filter(Boolean);
+          one.more = list.length > SHIP_MAX;
+          one.list = list.slice(0, SHIP_MAX);
+          return one;
+        });
+      }).then(null, function () { one.err = "read"; return one; });
+    })).then(function (shops) {
+      var v = { shops: shops };
+      shipMemo = { at: Date.now(), v: v };
+      return v;
+    });
+  }
   // Πίνακας W9 (BR-TODAY-30): the inputs of the cash forecast, from the
   // Budget and Billing providers' cash(ctx, days) (read-only), when
   // they are switched on in the summary. Never under Sensitive work.
@@ -294,7 +362,333 @@
   // charts, from the Budget, Billing and Shop providers' stats(ctx)
   // (read-only), when they are on in the summary. Never under
   // Sensitive work. → Promise<null | { strict: true } | { budget?, invoices?, shop? }>
-  var STATS_APPS = ["budget", "invoices", "shop"];
+  // Πίνακας proposal 3 (BR-TODAY-62): the Focus card's figures, from
+  // Timesheet's provider focus(ctx) (read-only), when Timesheet is on
+  // in the summary. → Promise<null | { run, ms, goal }>
+  function timer() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "timesheet" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("timesheet");
+      if (!p || typeof p.focus !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: strictOn() };
+      try { return p.focus(ctx); } catch (x) { return null; }
+    });
+  }
+  // Πίνακας proposal 26 (BR-TODAY-72): Timesheet's time still to
+  // invoice per client (provider unbilled(ctx)). Never under Sensitive work.
+  // → Promise<null | { strict: true } | { cur, rows: [{ cid, name, ms, amount, since, n }] }>
+  function unbilled() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "timesheet" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return loadApp(app, version).then(function () {
+      var p = provider("timesheet");
+      if (!p || typeof p.unbilled !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: false };
+      try { return p.unbilled(ctx); } catch (x) { return null; }
+    });
+  }
+  // Πίνακας proposal 15 (BR-TODAY-73): Publishing's titles with their
+  // shop products and print run (provider runs(ctx)), or [].
+  function runs() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "publish" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve([]);
+    return loadApp(app, version).then(function () {
+      var p = provider("publish");
+      if (!p || typeof p.runs !== "function") return [];
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return p.runs(ctx) || []; } catch (x) { return []; }
+    });
+  }
+  // Πίνακας proposal 16 (BR-TODAY-74): Stock's products that run out
+  // soon (provider runout(ctx)), or null when Stock is off. Names of
+  // products only, nothing hidden under Sensitive work.
+  function runout() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "stock" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("stock");
+      if (!p || typeof p.runout !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return p.runout(ctx) || []; } catch (x) { return null; }
+    });
+  }
+  // Πίνακας proposal 31 (BR-TODAY-76): the next VAT and EFKA days with
+  // an estimate (Billing's provider tax(ctx), Budget's efka(ctx)), or
+  // null when Billing is off. Amounts only, no names.
+  function tax(vp) {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var apps = todayApps().filter(function (a) { return (a.id === "invoices" || a.id === "budget") && A.appOn(data, a.id); });
+    var inv = apps.filter(function (a) { return a.id === "invoices"; })[0], bud = apps.filter(function (a) { return a.id === "budget"; })[0];
+    if (!inv) return Promise.resolve(null);
+    var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                addDays: A.addDays, diff: A.diff, strict: false, vp: vp === "m" || vp === "off" ? vp : "q" };
+    return Promise.all([loadApp(inv, version), bud ? loadApp(bud, version) : null]).then(function () {
+      var p = provider("invoices"), b = bud ? provider("budget") : null, out = null;
+      if (!p || typeof p.tax !== "function") return null;
+      try { out = p.tax(ctx); } catch (x) { return null; }
+      if (out && b && typeof b.efka === "function") {
+        try { out.ef = b.efka(ctx); } catch (x) { out.ef = null; }
+      }
+      return out;
+    });
+  }
+  // Πίνακας proposal 27 (BR-TODAY-77): this device's sync state
+  // (shell orosMonitor.syncInfo: counts and times only), and fn() on
+  // each change of it (returns the unsubscribe).
+  function syncInfo() {
+    try { return window.orosMonitor && typeof window.orosMonitor.syncInfo === "function" ? window.orosMonitor.syncInfo() : null; } catch (x) { return null; }
+  }
+  function onSync(fn) {
+    try { if (window.orosMonitor && typeof window.orosMonitor.onChange === "function") return window.orosMonitor.onChange(fn); } catch (x) {}
+    return function () {};
+  }
+  // Πίνακας proposal 22 (BR-TODAY-80): Stock's consignment shops
+  // (provider consign(ctx)), or null when Stock is off.
+  function consign() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "stock" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("stock");
+      if (!p || typeof p.consign !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return p.consign(ctx) || []; } catch (x) { return null; }
+    });
+  }
+  // Πίνακας proposal 32 (BR-TODAY-86): the week report. This week from
+  // Monday to today (on Sunday the whole week) against all of last week:
+  // money in and out (Budget range), invoiced (Billing stats wk), shop
+  // orders and sales (Store Pulse daily series), hours tracked
+  // (Timesheet range), habit check-ins this week (Habits stats). Each
+  // part only when its app is on; { strict: true } during Sensitive work.
+  var REPORT_APPS = ["budget", "invoices", "shop", "timesheet", "habits"];
+  function weekReport() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var apps = todayApps().filter(function (a) { return REPORT_APPS.indexOf(a.id) >= 0 && A.appOn(data, a.id); });
+    if (!apps.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    var wd = new Date(today + "T12:00:00").getDay(), mon = A.addDays(today, -((wd + 6) % 7));
+    var pmon = A.addDays(mon, -7), psun = A.addDays(mon, -1), on = {};
+    apps.forEach(function (a) { on[a.id] = true; });
+    return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: false };
+      var out = { today: today, from: mon, to: A.addDays(mon, 6), pfrom: pmon, pto: psun, sun: wd === 0 }, any = false;
+      function call(id, fn, args) {
+        var p = on[id] ? provider(id) : null;
+        if (!p || typeof p[fn] !== "function") return null;
+        try { return p[fn].apply(p, [ctx].concat(args || [])); } catch (x) { return null; }
+      }
+      var b = call("budget", "range", [mon, today]), pb = call("budget", "range", [pmon, psun]);
+      if (b && pb) { out.money = { cur: b.cur, i: b.i, o: b.o, pi: pb.i, po: pb.o }; any = true; }
+      var inv = call("invoices", "stats");
+      if (inv && Array.isArray(inv.wk) && inv.wk.length >= 2) {
+        var w0 = inv.wk[inv.wk.length - 1], w1 = inv.wk[inv.wk.length - 2];
+        if (w0 && w0.w === mon && w1 && w1.w === pmon) { out.inv = { cur: inv.cur, a: w0.a, p: w1.a }; any = true; }
+      }
+      var sh = call("shop", "stats");
+      if (sh && Array.isArray(sh.shops)) {
+        var o = { cur: "", o: 0, g: 0, po: 0, pg: 0, n: 0 };
+        sh.shops.forEach(function (x) {
+          var d = x && x.daily;
+          if (!d || typeof d.s !== "string" || !Array.isArray(d.g)) return;
+          if (o.cur && x.cur && x.cur !== o.cur) return;              // one currency
+          o.cur = x.cur || o.cur || "EUR";
+          o.n++;
+          for (var i = 0; i < d.g.length; i++) {
+            var day = A.addDays(d.s, i);
+            if (day >= mon && day <= today) { o.g += Number(d.g[i]) || 0; o.o += Number(d.o[i]) || 0; }
+            else if (day >= pmon && day <= psun) { o.pg += Number(d.g[i]) || 0; o.po += Number(d.o[i]) || 0; }
+          }
+        });
+        if (o.n) { out.shop = o; any = true; }
+      }
+      var ts = call("timesheet", "range", [mon, today]), pts = call("timesheet", "range", [pmon, psun]);
+      if (ts && pts && (ts.ms || pts.ms)) { out.hours = { ms: ts.ms, p: pts.ms }; any = true; }
+      var hb = call("habits", "stats");
+      if (hb && Array.isArray(hb.list) && hb.list.length) {
+        var n = 0;
+        hb.list.forEach(function (h) { if (!h.num) n += h.w || 0; });
+        out.habits = { n: n, of: hb.list.filter(function (h) { return !h.num; }).length };
+        any = true;
+      }
+      return any ? out : null;
+    });
+  }
+  // Πίνακας proposal 30 (BR-TODAY-85): renewals and expiries in the next
+  // `days` days (7–120, default 60) and late ones: Garage renewals (KTEO,
+  // insurance, road tax: alert keys "r…"), Files documents, Passwords
+  // expiries (kind and date only), each through its own Today provider
+  // with that horizon (same switches, Sensitive work and locks as the
+  // summary), plus Budget's yearly expenses (OrosBudgetFeed). Rows
+  // [{ app, name, key, due, title, a, cur, target }] by day (≤ 30).
+  var RENEW_APPS = ["garage", "files", "passwords", "budget"];
+  function renewals(days) {
+    days = Math.max(7, Math.min(120, Math.floor(Number(days)) || 60));
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now)), last = A.addDays(today, days), on = {}, names = {};
+    var apps = todayApps().filter(function (a) { return RENEW_APPS.indexOf(a.id) >= 0 && A.appOn(data, a.id); });
+    if (!apps.length) return Promise.resolve(null);
+    apps.forEach(function (a) { on[a.id] = true; names[a.id] = String(a.name || a.id).slice(0, 60); });
+    var strict = strictOn();
+    return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, horizon: days, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: strict };
+      var provs = (root.orosTodayProviders || []).filter(function (p) { return p && p.id !== "budget" && on[p.id]; });
+      return A.run(provs, ctx, { enabled: function (id) { return !!on[id]; } });
+    }).then(function (res) {
+      var out = [];
+      res.rows.forEach(function (r) {
+        if (r.kind === "info" || !r.due || r.due > last) return;
+        if (r.app === "garage" && r.id.charAt(0) !== "r") return;       // renewals, not service plans
+        out.push({ app: r.app, name: names[r.app], key: r.key, due: r.due, title: r.title, a: 0, cur: "", target: r.target });
+      });
+      var F = root.OrosBudgetFeed, b = on.budget ? readJSON("oros-budget-data") : null;
+      if (F && b && typeof b === "object" && Array.isArray(b.rec)) {
+        var tombs = b.tombs && typeof b.tombs === "object" ? b.tombs : {};
+        var cur = b.set && typeof b.set.cur === "string" && /^[A-Z]{3}$/.test(b.set.cur) ? b.set.cur : "EUR";
+        b.rec.forEach(function (r) {
+          if (!r || typeof r !== "object" || r.f !== "y" || r.k !== "o" || typeof r.id !== "string" || typeof r.a !== "number" || !(r.a > 0)) return;
+          if (Object.prototype.hasOwnProperty.call(tombs, "rec:" + r.id)) return;
+          var occ = [];
+          try { occ = F.occurrences(r, today, last); } catch (x) {}
+          if (!occ.length) return;
+          var n = typeof r.n === "string" && r.n.trim() ? r.n.trim().slice(0, 140) : F.catNameOf(b, r.c, lang());
+          out.push({ app: "budget", name: names.budget, key: "budget:" + r.id, due: occ[0], title: n || names.budget,
+                     a: Math.round(r.a), cur: cur, target: { rec: r.id } });
+        });
+      }
+      out.sort(function (x, y) { return x.due < y.due ? -1 : x.due > y.due ? 1 : (x.key < y.key ? -1 : 1); });
+      return { today: today, days: days, rows: out.slice(0, 30) };
+    }, function () { return null; });
+  }
+  // Πίνακας proposal 29 (BR-TODAY-84): the Studio projects and Layout
+  // documents changed last, through each app's own search provider
+  // (studio/search.js, layout/search.js: names and change times; the
+  // text is dropped): [{ app, name, id, t, when }] newest first (≤ 12); null when both are off;
+  // { strict: true } during Sensitive work (it names documents).
+  var RECENT_APPS = ["studio", "layout"];
+  function recentWork() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read();
+    var apps = allApps().filter(function (a) {
+      return RECENT_APPS.indexOf(a.id) >= 0 && a.type === "internal" && A.appOn(data, a.id) &&
+        typeof a.url === "string" && /^[a-z0-9_-]+\/$/.test(a.url);
+    });
+    if (!apps.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return Promise.all(apps.map(function (a) {
+      return loadOne(a.url + "search.js" + (version ? "?v=" + encodeURIComponent(version) : "")).then(function () {
+        var list = root.orosSearchProviders || [], p = null;
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === a.id) p = list[i];
+        if (!p || typeof p.search !== "function") return [];
+        var hits = [];
+        try { hits = p.search({ q: "", lang: lang(), readJSON: readJSON, readRaw: readRaw }) || []; } catch (x) { return []; }
+        return (Array.isArray(hits) ? hits : []).filter(function (h) {
+          return h && typeof h.id === "string" && h.id.length <= 64 && typeof h.when === "number" && h.when > 0;
+        }).map(function (h) {
+          return { app: a.id, name: String(a.name || a.id).slice(0, 60), id: h.id, t: String(h.title || "").slice(0, 120), when: h.when };
+        });
+      });
+    })).then(function (all) {
+      var out = [].concat.apply([], all);
+      out.sort(function (x, y) { return y.when - x.when; });
+      return out.slice(0, 12);
+    }, function () { return null; });
+  }
+  // Πίνακας proposal 25 (BR-TODAY-83): Publishing's titles in the works
+  // (provider stages(ctx)); null when it is off.
+  function pubStages() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "publish" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("publish");
+      if (!p || typeof p.stages !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return { today: today, v: p.stages(ctx) || [] }; } catch (x) { return null; }
+    });
+  }
+  // Πίνακας proposal 24 (BR-TODAY-82): Newsletter's next send and new
+  // subscribers per list (provider pulse(ctx)); null when it is off.
+  function newsPulse() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "newsletter" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider("newsletter");
+      if (!p || typeof p.pulse !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return p.pulse(ctx); } catch (x) { return null; }
+    });
+  }
+  // Πίνακας proposal 23 (BR-TODAY-81): mail from clients per account,
+  // counts only (Mail's provider clients(ctx)); null when Mail is off,
+  // { strict: true } under Sensitive work.
+  function mailClients() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "mail" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return loadApp(app, version).then(function () {
+      var p = provider("mail");
+      if (!p || typeof p.clients !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return Promise.resolve(p.clients(ctx)).then(function (r) { return r || []; }, function () { return null; }); } catch (x) { return null; }
+    });
+  }
+  // Πίνακας proposal 28 (BR-TODAY-78): Claude's changes through orOS
+  // Gate since the start of today, from every device (orosGate.changes,
+  // synced), newest first: when, which app, which tool, how many items,
+  // from which device, undone or can be undone. null without the Gate.
+  function gateChanges() {
+    var G = root.orosGate, l = [], names = {};
+    if (!G || typeof G.changes !== "function") return null;
+    try { l = G.changes(); } catch (x) { return null; }
+    try { (typeof G.apps === "function" ? G.apps() : []).forEach(function (a) { if (a && a.id) names[a.id] = String(a.name || ""); }); } catch (x) {}
+    // Undo is offered only where Settings shows the change list (the Gate
+    // is on on this device).
+    var pref = readJSON("oros-gate"), here = !!(pref && pref.on === true);
+    var d = new Date(), from = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    return (Array.isArray(l) ? l : []).filter(function (e) { return e && typeof e.t === "number" && e.t >= from && typeof e.id === "string"; })
+      .slice(0, 40).map(function (e) {
+        var app = typeof e.app === "string" ? e.app.slice(0, 40) : "";
+        return { id: e.id.slice(0, 30), t: e.t, app: app, name: (names[app] || app).slice(0, 60), n: typeof e.n === "string" ? e.n.slice(0, 40) : "",
+                 k: typeof e.k === "number" && e.k > 0 ? Math.floor(e.k) : 0, dv: typeof e.dv === "string" ? e.dv.slice(0, 40) : "",
+                 done: !!e.done, undo: here && !!e.undo };
+      });
+  }
+  var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
     var e = env(), version = "";
     try { version = e ? e.version : ""; } catch (x) {}
@@ -306,7 +700,7 @@
       var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
                   addDays: A.addDays, diff: A.diff, strict: false };
       var out = {}, any = false;
-      ["budget", "invoices", "shop"].forEach(function (id) {
+      ["budget", "invoices", "shop", "habits"].forEach(function (id) {
         if (!apps.some(function (a) { return a.id === id; })) return;
         var p = provider(id), r = null;
         if (p && typeof p.stats === "function") { try { r = p.stats(ctx); } catch (x) { r = null; } }
@@ -625,6 +1019,7 @@
     agenda: agenda,
     agendaApps: agendaApps,
     week: week,
+    days: days,
     open: open,
     done: done,
     act: act,
@@ -638,8 +1033,25 @@
     setAttn: setAttn,
     cash: cash,
     stats: stats,
+    timer: timer,
+    unbilled: unbilled,
+    runs: runs,
+    runout: runout,
+    tax: tax,
+    syncInfo: syncInfo,
+    onSync: onSync,
+    gateChanges: gateChanges,
+    consign: consign,
+    mailClients: mailClients,
+    newsPulse: newsPulse,
+    pubStages: pubStages,
+    recentWork: recentWork,
+    renewals: renewals,
+    weekReport: weekReport,
     board: board,
     aiUse: aiUse,
+    ship: ship,
+    strict: function () { return strictOn(); },   // Πίνακας proposal 10: names hide under Sensitive work
     askText: A.askText
   };
   registerSlice();
