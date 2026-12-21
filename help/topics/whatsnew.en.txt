@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.71.00
+- **Spectral edits travel to REAPER.** In a song linked to REAPER, Save to REAPER writes a clip's spectral edits as NULL Spectral Edit in the item's take effects, set to the clip's speed, and a REAPER project with NULL Spectral Edit there opens with them as spectral edits. Take effects in Studio now play in their clip's time, as in REAPER. Songs from REAPER also keep muted and locked items, take lanes, stretch markers and take envelopes.
+- **Studio has the NULL JSFX 4.6 effects.** New: NULL Violin, a bowed string by physical modelling, and fills and endings for every World Groove rhythm in Percussion; the effects also follow a change of sample rate while they play.
+
 ## Version 10.70.00
 - **Layout: house styles that know a book's kind.** A house style now names each page's role (half title, title, copyright, contents, chapter opening) and learns from any document, and its report no longer stops the next job. Right-aligned tabs in paragraph styles, a `{section}` running head, and a style's font fetched by itself when it is missing.
 - **Greek typesetting checks and better hyphenation.** Preflight checks Greek quotes, dashes, the ano teleia and accents, warns about rivers and too many hyphens in a row, and Greek words now break by vowels, accents and consonant groups, with your own exceptions per document. GFS Didot borrows a matching italic and bold where it has none, and new page grids (Van de Graaf, twelfths, Tschichold).

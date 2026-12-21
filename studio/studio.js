@@ -2982,7 +2982,7 @@
     if (!dry) projClips().forEach(function (c) {
       var n = nodes[c.t];
       if (!n || n.br || C.isMidi(c) || !c.fx || !c.fx.length) return;
-      var k = FX.insert(a, "k" + c.id, c.fx, n.input, offline, null, extraFor ? extraFor(null, n.shift) : null);
+      var k = FX.insert(a, "k" + c.id, c.fx, n.input, offline, null, extraFor ? extraFor(null, n.shift, c) : null);
       if (k) n.takes[c.id] = k;
     });
     wireKeys(trs, nodes);
@@ -3302,6 +3302,9 @@
     return [[at, 0x99, q.p, v], [off, 0x89, q.p, 0]];
   }
   function transport(pos) { return { playing: true, tempo: proj.bpm, num: proj.sig, denom: 4, position: pos }; }
+  // P3 (NULL Spectral Edit, C35): a take FX plays in its clip's time as in
+  // REAPER, where its position is the source's seconds / the playrate
+  function clipTransport(c, pos) { return Object.assign(transport(pos), { position: c.off / C.clipRate(c) + (pos - c.at) }); }
   // every chain's transport starts (or jumps to `pos`) where its audio is heard from
   function timeAt(nodes, start, pos) {
     var late = 0;
@@ -3310,6 +3313,10 @@
       if (!n) return;
       late = n.late;
       FX.setTimeAt(tr.id, start + n.shift, transport(pos));
+      Object.keys(n.takes || {}).forEach(function (cid) {
+        var c = C.find(data, "clips", cid);
+        if (c) FX.setTimeAt("k" + c.id, start + n.shift, clipTransport(c, pos));
+      });
     });
     FX.setTimeAt("master", start + late, transport(pos));
   }
@@ -6664,7 +6671,7 @@
         var input = chain || out, tk = {};
         clips.forEach(function (c) {
           if (C.isMidi(c) || !c.fx || !c.fx.length) return;
-          var kk = FX.insert(oc, "k" + c.id, c.fx, input, true, null, null);
+          var kk = FX.insert(oc, "k" + c.id, c.fx, input, true, null, { times: [Object.assign({ at: 0 }, clipTransport(c, a0))] });
           if (kk) tk[c.id] = kk;
         });
         clips.forEach(function (c) { if (!C.isMidi(c) && C.clipEnd(c) > a0 && c.at < b) scheduleClip(oc, c, a0, b, 0, input, null, tk); });
@@ -6733,7 +6740,7 @@
         var input = chain || out, tk = {};
         clips.forEach(function (c) {
           if (C.isMidi(c) || !c.fx || !c.fx.length) return;
-          var kk = FX.insert(oc, "k" + c.id, c.fx, input, true, null, null);
+          var kk = FX.insert(oc, "k" + c.id, c.fx, input, true, null, { times: [Object.assign({ at: 0 }, clipTransport(c, 0))] });
           if (kk) tk[c.id] = kk;
         });
         clips.forEach(function (c) { if (!C.isMidi(c) && !c.mu && c.at < b) scheduleClip(oc, c, 0, b, 0, input, null, tk); });
@@ -7185,10 +7192,10 @@
       var master = oc.createGain(); master.gain.value = C.dbToGain(proj.vol);
       var nodes = {}, notes = withCc(passNotes(r.a, r.b), r.a, r.b);
       // the chains get their transport (and a NULL instrument its notes) up front
-      var late = buildTracks(oc, master, nodes, true, function (tr, shift) {
+      var late = buildTracks(oc, master, nodes, true, function (tr, shift, clip) {
         var ev = [];
         if (tr && nxOf(tr)) notes.forEach(function (q) { if (q.t === tr.id) ev = ev.concat(noteMidi(q, r.a, shift, 0)); });
-        return { times: [Object.assign({ at: shift }, transport(r.a))], midi: ev.length ? ev : null };
+        return { times: [Object.assign({ at: shift }, clip ? clipTransport(clip, r.a) : transport(r.a))], midi: ev.length ? ev : null };
       }, only, dry, brOut) / rate;
       routeMaster(oc, master, oc.destination, true, nodes, { times: [Object.assign({ at: late }, transport(r.a))] }, dry);
       schedAuto(oc, nodes, r.a, r.b, 0, true);
@@ -11323,7 +11330,6 @@
   var spx = null;                 // { id, pa, pb, pic, sel {a,b,lo,hi}, drag }
   function spxClip() { return spx && C.find(data, "clips", spx.id); }
   function openSpectral() {
-    if (rppOff()) return false;                   // RT1: Studio-only
     var c = selClip && C.find(data, "clips", selClip);
     if (!c || C.isMidi(c)) { showToast(t("ac.audioOnly")); return false; }
     if (!buffers[c.s]) { showToast(t("toast.missing")); return false; }
