@@ -218,3 +218,35 @@ test("Shop: asks only GET /products by ISBN, allowed by Links, and lists product
   assert.deepEqual(S.fpShop(idx, res, code), [{ id: 7, n: "Άμμος & θάλασσα", t: "Άμμος", p: 1200, f: 1350, until: "2027-11-30", sale: true }]);
   assert.deepEqual(S.fpShop({}, res, code), [], "no Publishing data, no warning");
 });
+
+// ---------- W4: Quote and Billing lines ----------
+test("Quote/Billing: lines under 90% after line and document discount, by ISBN code or title name", () => {
+  const rows = C.fpList(C.normalize({ titles: [
+    { id: "a1", m: 1, t: "Άμμος", st: "out", rel: "2026-06-01", fmts: [{ id: "f1", k: "pb", isbn: "9786185321000", price: 15 }, { id: "f2", k: "eb", isbn: "", price: 8 }] },
+    { id: "a3", m: 1, t: "Παλιό", st: "out", rel: "2020-01-01", fmts: [{ id: "f1", k: "pb", isbn: "9789600000000", price: 10 }] }
+  ] }), "2026-12-21");
+  // 15.00 public with 6% VAT → net 14.15; −20% line → 12.00 gross
+  const lines = [
+    { code: "978-618-5321-00-0", name: "x", unit: 14.15, disc: 20, vat: 6 },   // ISBN code: under (12.00 < 13.50)
+    { code: "", name: "ΑΜΜΟΣ", unit: 7.55, disc: 0, vat: 6 },                  // by name: 8.00 ≥ lowest floor 7.20 → fine
+    { code: "", name: "άμμος", unit: 6, disc: 0, vat: 6 },                     // by name: 6.36 < 7.20 → under
+    { code: "9789600000000", name: "Παλιό", unit: 1, disc: 0, vat: 6 },        // outside the window
+    { code: "9786185321000", name: "", unit: 0, disc: 0, vat: 6 },             // a free copy is not a sale
+    { code: "9786185321000", name: "", unit: 14.15, disc: 10, vat: 6 }         // exactly −10%: allowed
+  ];
+  assert.deepEqual(C.fpDocLines(rows, lines, 0), [
+    { i: 0, n: "Άμμος", g: 1200, f: 1350, until: "2027-11-30" },
+    { i: 2, n: "Άμμος", g: 636, f: 720, until: "2027-11-30" }
+  ]);
+  // the document discount counts too: −10% line and −5% on the document
+  assert.deepEqual(C.fpDocLines(rows, [lines[5]], 5).map((x) => x.g), [1282]);
+  assert.deepEqual(C.fpDocLines([], lines, 0), []);
+  assert.deepEqual(C.FP_BUYERS, ["shop", "author", "body"]);
+});
+
+test("Billing keeps the allowed buyer on a document", () => {
+  const IC = require("../invoices/core.js");
+  const d = IC.normDoc({ id: "doc1", m: 1, kind: "inv", st: "draft", date: "2026-12-21", fpb: "shop",
+    lines: [{ code: "9786185321000", d: "Άμμος", q: 1, unit: "", p: 1132, disc: 0, vat: 6 }] });
+  assert.equal(d.fpb, "shop");
+});

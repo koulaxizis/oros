@@ -1139,6 +1139,39 @@
     return out;
   }
 
+  // FBP W4: the lines of a quote or an invoice that sell a book inside
+  // its window under the floor. rows = fpList(); lines = [{ code, name,
+  // unit (net unit price), disc (%), vat (%) }]; gDisc = the document's
+  // discount (%). A line is the book when its code is the ISBN (13
+  // digits, hyphens and spaces ignored) or, without a code match, its
+  // name is the title (case and accents ignored; then the lowest floor
+  // of the title's formats). Free lines (unit ≤ 0) are not sales.
+  // → [{ i (line index), n (title), g (gross unit, cents), f (floor, cents), until }]
+  function fpFold(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+  function fpDocLines(rows, lines, gDisc) {
+    var byIsbn = {}, byName = {}, out = [];
+    (rows || []).forEach(function (r) {
+      if (!r || !(r.floor > 0)) return;
+      var k = String(r.isbn || "").replace(/[\s-]/g, "");
+      if (/^97[89]\d{10}$/.test(k) && !byIsbn[k]) byIsbn[k] = r;
+      var nk = fpFold(r.t);
+      if (nk && (!byName[nk] || r.floor < byName[nk].floor)) byName[nk] = r;
+    });
+    var g = 1 - (Number(gDisc) || 0) / 100;
+    (lines || []).forEach(function (l, i) {
+      if (!l) return;
+      var unit = Number(l.unit) || 0;
+      if (!(unit > 0)) return;
+      var r = byIsbn[String(l.code || "").replace(/[\s-]/g, "")] || byName[fpFold(l.name)];
+      if (!r) return;
+      var gross = Math.round(unit * (1 - (Number(l.disc) || 0) / 100) * g * (1 + (Number(l.vat) || 0) / 100) * 100);
+      var f = Math.round(r.floor * 100);
+      if (gross < f) out.push({ i: i, n: r.t, g: gross, f: f, until: r.until });
+    });
+    return out;
+  }
+  var FP_BUYERS = ["shop", "author", "body"];
+
   // ---------- Release plan (wave P4) ----------
   function addDays(ymd, n) {
     var p = ymd.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
@@ -1623,7 +1656,7 @@
     coverPath: coverPath, coversInUse: coversInUse, fromPrefill: fromPrefill,
     shopDraft: shopDraft, FEED_META: FEED_META, shopText: shopText, fromShop: fromShop, applyShop: applyShop, stockPrefill: stockPrefill, stockPrefillMed: stockPrefillMed, newsBlocks: newsBlocks, pressRelease: pressRelease,
     STAGES: STAGES, STAGE_DAYS: STAGE_DAYS, BOOK_STAGES: BOOK_STAGES, MUSIC_STAGES: MUSIC_STAGES, MUSIC_STAGE_EN: MUSIC_STAGE_EN, MAX_PLAN: MAX_PLAN, addDays: addDays, makePlan: makePlan, sortPlan: sortPlan,
-    FP_EXEMPT: FP_EXEMPT, FP_MONTHS: FP_MONTHS, FP_FLOOR: FP_FLOOR, fixedPrice: fixedPrice, fpFloor: fpFloor, fpList: fpList,
+    FP_EXEMPT: FP_EXEMPT, FP_MONTHS: FP_MONTHS, FP_FLOOR: FP_FLOOR, fixedPrice: fixedPrice, fpFloor: fpFloor, fpList: fpList, fpDocLines: fpDocLines, FP_BUYERS: FP_BUYERS,
     planState: planState, byDay: byDay, cleanKb: cleanKb, kbLinked: kbLinked,
     ROY_BASES: ROY_BASES, MAX_ROY: MAX_ROY, cleanRoy: cleanRoy, cleanStmt: cleanStmt,
     SUB_ST: SUB_ST, TPL_KEYS: TPL_KEYS, cleanSub: cleanSub, subsLate: subsLate, fillTpl: fillTpl,

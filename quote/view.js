@@ -98,6 +98,15 @@
       "items.add":            "Add item",
       "items.desc":           "Description",
       "items.code":           "Code/SKU",
+      "fp.t":                 "Fixed book price",
+      "fp.q":                 "These books are inside the 18 months of the fixed book price (law 4549/2018) and go under 90% of their price:",
+      "fp.row":               "{n}: {g} with VAT, lowest {f} until {d}",
+      "fp.who":               "Allowed buyer",
+      "fp.none":              "None: I will fix the price",
+      "fp.shop":              "Bookshop (wholesale)",
+      "fp.author":            "The author",
+      "fp.body":              "Public or non-profit cultural body",
+      "fp.ok":                "Fixed book price: price for an allowed buyer ({w}).",
       "items.qty":            "Qty",
       "items.unit_price":     "Unit Price",
       "items.disc":           "Disc %",
@@ -260,6 +269,15 @@
       "items.add":            "Προσθήκη",
       "items.desc":           "Περιγραφή",
       "items.code":           "Κωδικός/SKU",
+      "fp.t":                 "Ενιαία τιμή βιβλίου",
+      "fp.q":                 "Αυτά τα βιβλία είναι μέσα στο 18μηνο της ενιαίας τιμής (ν. 4549/2018) και πέφτουν κάτω από το 90% της τιμής τους:",
+      "fp.row":               "{n}: {g} με ΦΠΑ, κατώτατη {f} έως {d}",
+      "fp.who":               "Επιτρεπτός αγοραστής",
+      "fp.none":              "Κανένας: θα διορθώσω την τιμή",
+      "fp.shop":              "Βιβλιοπωλείο (χονδρική)",
+      "fp.author":            "Ο συγγραφέας",
+      "fp.body":              "Δημόσιος ή μη κερδοσκοπικός πολιτιστικός φορέας",
+      "fp.ok":                "Ενιαία τιμή: τιμή επιτρεπτού αγοραστή ({w}).",
       "items.qty":            "Ποσότητα",
       "items.unit_price":     "Τιμή Μονάδας",
       "items.disc":           "Έκδ %",
@@ -1030,6 +1048,79 @@
     $("grand-total-val").textContent = money(tt.total, cur ? cur.currency : "EUR");
     updateInstalmentSum();
     renderConversion();
+    renderFp();
+  }
+
+  // FBP W4 (fixed book price, ν. 4549/2018): lines that sell a book still
+  // inside its 18 months under 90% (Publishing's data on this device,
+  // read only); the seller may name an allowed buyer (cur.fpb: shop,
+  // author, body; kept on the quote). A warning, never a block.
+  var fpCache = null;
+  function fpRows() {
+    var P = window.OrosPublishCore, now = Date.now();
+    if (fpCache && now - fpCache.at < 60000) return fpCache.rows;
+    var rows = [], d = new Date();
+    var today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    if (P && P.fpList) {
+      try {
+        var raw = JSON.parse(localStorage.getItem("oros-publish-data") || "null");
+        if (raw && typeof raw === "object") rows = P.fpList(P.normalize(raw), today);
+      } catch (e) { rows = []; }
+    }
+    fpCache = { at: now, rows: rows };
+    return rows;
+  }
+  function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
+  function renderFp() {
+    var box = $("fp"), P = window.OrosPublishCore;
+    if (!box) return;
+    box.textContent = "";
+    var under = !cur || !P || !P.fpDocLines ? [] : P.fpDocLines(fpRows(), (cur.items || []).map(function (it) {
+      return { code: it.code, name: it.desc, unit: it.price, disc: it.disc, vat: it.vat };
+    }), cur.gDisc);
+    box.hidden = !under.length;
+    if (!under.length) return;
+    var who = P.FP_BUYERS.indexOf(cur.fpb) >= 0 ? cur.fpb : "";
+    box.className = "fp-box" + (who ? "" : " warn");
+    var h = document.createElement("strong");
+    h.textContent = t("fp.t");
+    box.appendChild(h);
+    var p = document.createElement("p");
+    p.className = "hint";
+    p.textContent = who ? fill(t("fp.ok"), { w: t("fp." + who) }) : t("fp.q");
+    box.appendChild(p);
+    if (!who) {
+      var ul = document.createElement("ul");
+      ul.className = "fp-list";
+      under.forEach(function (x) {
+        var li = document.createElement("li");
+        li.textContent = fill(t("fp.row"), { n: x.n, g: money(x.g / 100, cur.currency), f: money(x.f / 100, cur.currency), d: fmtDate(x.until) });
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    var lab = document.createElement("label");
+    lab.textContent = t("fp.who");
+    lab.setAttribute("for", "qv-fp-who");
+    var sel = document.createElement("select");
+    sel.id = "qv-fp-who";
+    [["", t("fp.none")]].concat(P.FP_BUYERS.map(function (k) { return [k, t("fp." + k)]; })).forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0];
+      op.textContent = o[1];
+      sel.appendChild(op);
+    });
+    sel.value = who;
+    sel.addEventListener("change", function () {
+      if (sel.value) cur.fpb = sel.value; else delete cur.fpb;
+      editCommitted();
+      renderFp();
+    });
+    var row = document.createElement("div");
+    row.className = "fp-who";
+    row.appendChild(lab);
+    row.appendChild(sel);
+    box.appendChild(row);
   }
 
   // ---------- 6. Line items + δόσεις UI ----------
@@ -3115,6 +3206,7 @@
     "        </div>",
     "",
     "        <div id=\"qv-items-container\"></div>",
+    "        <div id=\"qv-fp\" class=\"fp-box\" hidden></div>",
     "",
     "        <div class=\"totals-section\">",
     "          <div class=\"total-row\">",

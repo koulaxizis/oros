@@ -122,7 +122,11 @@
       "ed.kind": "Kind", "ed.series": "Numbering", "ed.client": "Client", "ed.noClient": "No client (one-off)",
       "ed.newClient": "New client", "ed.fromQuotes": "From the quotes' clients", "ed.editClient": "Edit client", "ed.date": "Date", "ed.due": "Due",
       "ed.dueNone": "No due date", "ed.dueNow": "On receipt", "ed.dueDays": "{n} days",
-      "ed.cur": "Currency", "ed.lines": "Items", "ed.addLine": "Add item", "ed.code": "Code", "ed.desc": "Description",
+      "ed.cur": "Currency", "ed.lines": "Items", "ed.addLine": "Add item",
+      "fp.t": "Fixed book price", "fp.q": "These books are inside the 18 months of the fixed book price (law 4549/2018) and go under 90% of their price:",
+      "fp.row": "{n}: {g} with VAT, lowest {f} until {d}", "fp.who": "Allowed buyer", "fp.none": "None: I will fix the price",
+      "fp.shop": "Bookshop (wholesale)", "fp.author": "The author", "fp.body": "Public or non-profit cultural body",
+      "fp.ok": "Fixed book price: price for an allowed buyer ({w}).", "ed.code": "Code", "ed.desc": "Description",
       "ed.qty": "Qty", "ed.unit": "Unit", "ed.price": "Unit price", "ed.disc": "Disc. %", "ed.vat": "VAT %",
       "ed.amount": "Amount", "ed.removeLine": "Remove item", "ed.up": "Move up",
       "ed.gDisc": "Discount on the total (%)", "ed.wht": "Withholding tax (%)",
@@ -287,7 +291,11 @@
       "ed.kind": "Είδος", "ed.series": "Σειρά αρίθμησης", "ed.client": "Πελάτης", "ed.noClient": "Χωρίς πελάτη (λιανική)",
       "ed.newClient": "Νέος πελάτης", "ed.fromQuotes": "Από τους πελάτες των προσφορών", "ed.editClient": "Επεξεργασία πελάτη", "ed.date": "Ημερομηνία", "ed.due": "Λήξη",
       "ed.dueNone": "Χωρίς λήξη", "ed.dueNow": "Με την παραλαβή", "ed.dueDays": "{n} ημέρες",
-      "ed.cur": "Νόμισμα", "ed.lines": "Είδη και υπηρεσίες", "ed.addLine": "Προσθήκη γραμμής", "ed.code": "Κωδικός", "ed.desc": "Περιγραφή",
+      "ed.cur": "Νόμισμα", "ed.lines": "Είδη και υπηρεσίες", "ed.addLine": "Προσθήκη γραμμής",
+      "fp.t": "Ενιαία τιμή βιβλίου", "fp.q": "Αυτά τα βιβλία είναι μέσα στο 18μηνο της ενιαίας τιμής (ν. 4549/2018) και πέφτουν κάτω από το 90% της τιμής τους:",
+      "fp.row": "{n}: {g} με ΦΠΑ, κατώτατη {f} έως {d}", "fp.who": "Επιτρεπτός αγοραστής", "fp.none": "Κανένας: θα διορθώσω την τιμή",
+      "fp.shop": "Βιβλιοπωλείο (χονδρική)", "fp.author": "Ο συγγραφέας", "fp.body": "Δημόσιος ή μη κερδοσκοπικός πολιτιστικός φορέας",
+      "fp.ok": "Ενιαία τιμή: τιμή επιτρεπτού αγοραστή ({w}).", "ed.code": "Κωδικός", "ed.desc": "Περιγραφή",
       "ed.qty": "Ποσ.", "ed.unit": "Μον.", "ed.price": "Τιμή μονάδας", "ed.disc": "Έκπτ. %", "ed.vat": "ΦΠΑ %",
       "ed.amount": "Αξία", "ed.removeLine": "Αφαίρεση γραμμής", "ed.up": "Μετακίνηση πάνω",
       "ed.gDisc": "Έκπτωση στο σύνολο (%)", "ed.wht": "Παρακράτηση φόρου (%)",
@@ -1350,6 +1358,11 @@
       rc.hidden = true;
       edRefs.rc = rc;
       lc.appendChild(rc);
+      // FBP W4: books inside the fixed book price under 90% (warn, never block)
+      var fpb = el("div", "fp-box");
+      fpb.hidden = true;
+      edRefs.fp = fpb;
+      lc.appendChild(fpb);
       var tot = el("div", "totals");
       edRefs.totals = tot;
       lc.appendChild(tot);
@@ -1606,6 +1619,51 @@
       if (a) a.textContent = money(C.lineNet(l), d.cur);
     });
     totalsBlock(edRefs.totals, nd, null);
+    renderFp(d, nd);
+  }
+  // FBP W4 (fixed book price, ν. 4549/2018): the lines that sell a book
+  // still inside its 18 months under 90% of its price (Publishing's
+  // data on this device, read only), and the allowed buyer (d.fpb: shop,
+  // author, body; kept on the document) that the seller may name.
+  var fpCache = null;
+  function fpRows() {
+    var P = window.OrosPublishCore, now = Date.now();
+    if (fpCache && now - fpCache.at < 60000) return fpCache.rows;
+    var rows = [];
+    if (P && P.fpList) {
+      try {
+        var raw = JSON.parse(localStorage.getItem("oros-publish-data") || "null");
+        if (raw && typeof raw === "object") rows = P.fpList(P.normalize(raw), C.today());
+      } catch (e) { rows = []; }
+    }
+    fpCache = { at: now, rows: rows };
+    return rows;
+  }
+  function renderFp(d, nd) {
+    var box = edRefs && edRefs.fp, P = window.OrosPublishCore;
+    if (!box) return;
+    box.textContent = "";
+    var under = d.kind === "cred" || !P || !P.fpDocLines ? [] : P.fpDocLines(fpRows(), nd.lines.map(function (l) {
+      return { code: l.code, name: l.d, unit: l.p / 100, disc: l.disc, vat: l.vat };
+    }), nd.gDisc);
+    box.hidden = !under.length;
+    if (!under.length) return;
+    var who = P.FP_BUYERS.indexOf(d.fpb) >= 0 ? d.fpb : "";
+    box.className = "fp-box" + (who ? "" : " warn");
+    box.appendChild(el("strong", "", t("fp.t")));
+    if (who) box.appendChild(el("p", "hint", t("fp.ok", { w: t("fp." + who) })));
+    else {
+      box.appendChild(el("p", "hint", t("fp.q")));
+      var ul = el("ul", "fp-list");
+      under.forEach(function (x) { ul.appendChild(el("li", "", t("fp.row", { n: x.n, g: money(x.g, d.cur), f: money(x.f, d.cur), d: day(x.until) }))); });
+      box.appendChild(ul);
+    }
+    var s = select([["", t("fp.none")]].concat(P.FP_BUYERS.map(function (k) { return [k, t("fp." + k)]; })), who);
+    s.addEventListener("change", function () {
+      if (s.value) d.fpb = s.value; else delete d.fpb;
+      touch();
+    });
+    box.appendChild(field(t("fp.who"), s));
   }
   // The totals table (editor, viewer): subtotal, discount, net, VAT per
   // rate, total, withholding, payable; plus paid/balance on the viewer.
