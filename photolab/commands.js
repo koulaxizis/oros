@@ -124,7 +124,7 @@
     image: { kind: "ai", args: { path: { t: "str", max: 1024, req: 1 }, x: num(-32768, 32768), y: num(-32768, 32768), w: num(1, MAX_SIDE), h: num(1, MAX_SIDE),
       fit: oneOf(["", "contain", "cover"]), title: { t: "str", max: 80 } } },
     create: { kind: "new", args: { from: { t: "str", max: 1024, req: 1 }, title: { t: "str", max: 80 } } },
-    export: { kind: "out", args: { fmt: { t: "enum", v: ["jpg", "png", "webp"], def: "jpg" }, quality: { t: "int", lo: 10, hi: 100, def: 90 }, out: { t: "str", max: 1030 } } }
+    export: { kind: "out", args: { fmt: { t: "enum", v: ["jpg", "png", "webp", "avif", "pngs", "cmykjpg", "cmyktif"], def: "jpg" }, quality: { t: "int", lo: 10, hi: 100, def: 90 }, out: { t: "str", max: 1030 } } }
   };
   var ORDER = Object.keys(CATALOG);
   var MAX_STEPS = 40;
@@ -169,7 +169,7 @@
     "image: a picture file from Claude's folders on the orOS disk (path, an /internal/ path as files_write or files_upload gave it; Claude's own pictures, ComfyUI's or any other) as a new photo layer: x, y, w, h, fit contain|cover (the canvas), title",
     "create: open a picture file from Claude's folders as a NEW Photo Lab project (only as the one command, with designs new): from (its /internal/ path), title",
     "prov (generate, fill, expand, upscale): the image AI to use, " + PROVS.slice(1).join("|") + "; left out, the one the owner chose in the Assistant (Settings › Pictures). It must be set up there (key or address); fill and expand need openai, stability, sdwebui or comfyui. What is sent goes straight from the owner's device to that AI (the box or picture, and the prompt)",
-    "export: save the picture into the Pictures folder: fmt jpg|png|webp, quality (10-100, jpg and webp); out (a folder of Claude's on the orOS disk such as Drive/Photos with Files at «may change») also saves it there, never over a file, and the answer lists the paths"
+    "export: save the picture into the Pictures folder: fmt jpg|png|webp|avif (smallest; not for a picture with AI layers, which keeps its AI mark in jpg, png or webp)|pngs (a PNG made smaller, no loss)|cmykjpg|cmyktif (print: CMYK in the Coated FOGRA39 profile, embedded), quality (10-100, jpg, webp, avif and cmykjpg); out (a folder of Claude's on the orOS disk such as Drive/Photos with Files at «may change») also saves it there, never over a file, and the answer lists the paths"
   ].join("\n");
 
   // ---------- 1. Checking ----------

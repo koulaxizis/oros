@@ -164,7 +164,7 @@
   function exportPic(s) {
     return PL.io.renderOut(s.fmt, s.quality / 100, 1).then(function (blob) {
       if (!blob) return null;
-      var ext = s.fmt === "webp" && blob.type !== "image/webp" ? "png" : s.fmt, name = PL.io.fileName(ext);
+      var ext = s.fmt === "webp" && blob.type !== "image/webp" ? "png" : PL.io.extOf(s.fmt), name = PL.io.fileName(ext);
       return PL.io.saveToPictures(blob, name).then(function (p) {
         if (p) saved.push(p);
         if (!s.out) return p;
@@ -244,7 +244,10 @@
                 // AI-FIX (Chris 2026-12-21): a failed AI step ends this
                 // picture's steps, so no save shows a picture it did not make
                 if (stopped || flag.failed) return;
-                if (C.CATALOG[s.op].kind === "out") return exportPic(s).then(function (p) { if (p) files++; });
+                if (C.CATALOG[s.op].kind === "out") return exportPic(s).then(function (p) { if (p) files++; }, function (e) {
+                  if (!e || e.message !== "aiAvif") throw e;
+                  if (notes.indexOf("aiAvif") < 0) notes.push("aiAvif");   // IMG-ENC: an AI picture keeps its mark, so no AVIF
+                });
                 return runStep(s, notes, flag).then(function (n) { k += n; if (flag.failed) { aiFailed = true; if (notes.indexOf("aiStopped") < 0) notes.push("aiStopped"); } });
               });
             });

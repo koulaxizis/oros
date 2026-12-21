@@ -488,13 +488,14 @@
       "shrink.fmt": "Save as",
       "shrink.jpg": "JPG (photos)",
       "shrink.webp": "WebP (smaller)",
+      "shrink.avif": "AVIF (smallest, newer programs)",
       "shrink.png": "PNG (drawings, no loss)",
       "shrink.q": "Quality (40\u201395)",
       "shrink.under": "Under (MB)",
       "shrink.underNone": "no limit",
       "shrink.strip": "Remove location and camera details",
       "shrink.note": "New files \u201cname (small).jpg\u201d go next to the originals, which stay as they are.",
-      "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP and PNG keep no location or camera details.",
+      "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP, AVIF and PNG keep no location or camera details.",
       "shrink.go": "Make smaller",
       "shrink.working": "Making pictures smaller\u2026 {n} of {t}",
       "shrink.done": "{n} made smaller: {a} \u2192 {b}.",
@@ -990,13 +991,14 @@
       "shrink.fmt": "Αποθήκευση ως",
       "shrink.jpg": "JPG (φωτογραφίες)",
       "shrink.webp": "WebP (μικρότερο)",
+      "shrink.avif": "AVIF (το μικρότερο, νεότερα προγράμματα)",
       "shrink.png": "PNG (σχέδια, χωρίς απώλεια)",
       "shrink.q": "Ποιότητα (40\u201395)",
       "shrink.under": "Κάτω από (MB)",
       "shrink.underNone": "χωρίς όριο",
       "shrink.strip": "Αφαίρεση τοποθεσίας και στοιχείων κάμερας",
       "shrink.note": "Τα νέα αρχεία «όνομα (small).jpg» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι.",
-      "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
+      "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP, AVIF και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
       "shrink.go": "Κάνε τες μικρότερες",
       "shrink.working": "Μικραίνουν οι εικόνες\u2026 {n} από {t}",
       "shrink.done": "{n} έγιναν μικρότερες: {a} \u2192 {b}.",
@@ -1575,7 +1577,7 @@
   }
   function shrinkPrefs() {
     var d = prefs && prefs.shrink || {};
-    return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
+    return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png", "avif"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
              q: d.q >= 40 && d.q <= 95 ? d.q : 82, under: d.under > 0 ? d.under : "", strip: d.strip !== false };
   }
   function shrinkDialog() {
@@ -1597,7 +1599,7 @@
     grid.className = "batch-grid";
     var long = batchField(grid, "shrink.long", batchSelect("long", [["1280", "shrink.l1280"], ["1920", "shrink.l1920"], ["2560", "shrink.l2560"], ["0", "shrink.lKeep"]]));
     long.value = String(pr.long);
-    var fmt = batchField(grid, "shrink.fmt", batchSelect("fmt", [["jpg", "shrink.jpg"], ["webp", "shrink.webp"], ["png", "shrink.png"]]));
+    var fmt = batchField(grid, "shrink.fmt", batchSelect("fmt", [["jpg", "shrink.jpg"], ["webp", "shrink.webp"], ["avif", "shrink.avif"], ["png", "shrink.png"]]));
     fmt.value = pr.fmt;
     var q = batchField(grid, "shrink.q", batchInput("number", "q", String(pr.q)));
     q.min = "40"; q.max = "95"; q.step = "1";
@@ -1650,7 +1652,19 @@
     document.body.appendChild(dlg);
     try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
   }
+  // IMG-ENC: AVIF and PNG go through ../imgenc.js (libavif; oxipng makes
+  // the PNG smaller without any loss)
   function shrinkEncode(bmp, w, h, o, try1) {
+    if (o.fmt === "avif" || o.fmt === "png") {
+      var c2 = document.createElement("canvas");
+      c2.width = Math.max(1, Math.round(w * try1.scale)); c2.height = Math.max(1, Math.round(h * try1.scale));
+      var g2 = c2.getContext("2d");
+      g2.imageSmoothingQuality = "high";
+      g2.drawImage(bmp, 0, 0, c2.width, c2.height);
+      return cleanScript("../imgenc.js", function () { return !!window.orosImgEnc; }).then(function () {
+        return window.orosImgEnc.encodeCanvas(c2, o.fmt === "png" ? "pngs" : "avif", try1.q / 100);
+      }).then(function (b) { c2.width = c2.height = 0; return b; }, function (e) { c2.width = c2.height = 0; throw e; });
+    }
     var cw = Math.max(1, Math.round(w * try1.scale)), ch = Math.max(1, Math.round(h * try1.scale));
     var c = document.createElement("canvas");
     c.width = cw; c.height = ch;

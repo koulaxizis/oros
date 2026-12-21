@@ -385,25 +385,34 @@
 
   function exportDialog(toPictures) {
     var d = st.doc;
-    var fmts = [["png", "PNG"], ["jpg", "JPG"], ["webp", "WebP"], ["psd", t("fmt.psd")], ["ora", t("fmt.ora")]];
+    var fmts = [["png", "PNG"], ["jpg", "JPG"], ["webp", "WebP"]];
+    // IMG-ENC: AVIF (not for an AI picture: it could not keep the AI mark),
+    // a smaller PNG, and CMYK for print
+    if (!PL.io.aiOn()) fmts.push(["avif", t("fmt.avif")]);
+    fmts.push(["pngs", t("fmt.pngs")], ["cmykjpg", t("fmt.cmykjpg")], ["cmyktif", t("fmt.cmyktif")], ["psd", t("fmt.psd")], ["ora", t("fmt.ora")]);
     // The whole project as an orOS file (not for the Pictures folder).
     if (!toPictures && PL.io.canPackage()) fmts.push(["oros", t("fmt.oros")]);
     var fmt = select(fmts, toPictures && pr().exportFmt === "oros" ? "png" : pr().exportFmt);
+    if (fmt.selectedIndex < 0) fmt.value = "png";
     var q = range(t("f.quality"), pr().exportQ, 10, 100);
     var scale = numIn(100, 1, 400), scaleF = field(t("f.scalePct"), scale);
     var size = el("p", "hint"), jpg = hint(t("hint.jpg")), layered = hint(t("hint.layered")), oros = hint(t("hint.oros"));
+    var enc = hint(""), ENC_HINT = { avif: "hint.avif", pngs: "hint.pngs", cmykjpg: "hint.cmyk", cmyktif: "hint.cmyk" };
     function upd() {
       var lay = fmt.value === "psd" || fmt.value === "ora" || fmt.value === "oros";
-      q.hidden = fmt.value === "png" || lay;
+      q.hidden = fmt.value === "png" || fmt.value === "pngs" || fmt.value === "cmyktif" || lay;
       scaleF.hidden = lay;
-      jpg.hidden = fmt.value !== "jpg";
+      jpg.hidden = fmt.value !== "jpg" && fmt.value !== "cmykjpg";
+      enc.hidden = !ENC_HINT[fmt.value];
+      enc.textContent = ENC_HINT[fmt.value] ? t(ENC_HINT[fmt.value]) : "";
       layered.hidden = !lay || fmt.value === "oros";
       oros.hidden = fmt.value !== "oros";
       var k = lay ? 1 : Math.max(1, +scale.value || 100) / 100;
       size.textContent = t("export.size", { w: Math.max(1, Math.round(d.w * k)), h: Math.max(1, Math.round(d.h * k)) });
     }
     fmt.addEventListener("change", upd); scale.addEventListener("input", upd); upd();
-    var body = [field(t("f.format"), fmt), q, scaleF, size, jpg, layered, oros];
+    var body = [field(t("f.format"), fmt), q, scaleF, size, jpg, enc, layered, oros];
+    if (PL.io.aiOn()) body.push(hint(t("hint.aiAvif")));
     PL.dialog({
       title: t(toPictures ? "dlg.toPictures" : "dlg.export"), ok: t(toPictures ? "btn.save" : "btn.export"), body: body,
       onOk: function () {
