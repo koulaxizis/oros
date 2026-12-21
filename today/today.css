@@ -1089,3 +1089,13 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .sy-w .sy-head.late .sy-dot { background: var(--warn, #c0392b); }
 .sy-w .sy-list { list-style: none; margin: 0 12px 8px; padding: 0 6px; display: flex; flex-direction: column; gap: 2px; color: var(--text-dim); font-size: .9em; }
 .sy-w .sy-l.late { color: var(--warn, #c0392b); font-weight: 600; }
+.gc-w .rs-list { list-style: none; margin: 2px 12px 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.gc-w .gc-row { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.gc-w .gc-t { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: auto 1fr; gap: 0 8px; }
+.gc-w .gc-time { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.gc-w .rs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.gc-w .rs-p { grid-column: 2; color: var(--text-dim); font-size: .85em; }
+.gc-w .gc-row.done .rs-name { text-decoration: line-through; color: var(--text-dim); font-weight: 400; }
+.gc-w .gc-done { flex: 0 0 auto; color: var(--text-dim); font-size: .85em; }
+.gc-w .rs-pay { flex: 0 0 auto; }
+.gc-w .rs-pay:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }

@@ -460,6 +460,27 @@
     try { if (window.orosMonitor && typeof window.orosMonitor.onChange === "function") return window.orosMonitor.onChange(fn); } catch (x) {}
     return function () {};
   }
+  // Πίνακας proposal 28 (BR-TODAY-78): Claude's changes through orOS
+  // Gate since the start of today, from every device (orosGate.changes,
+  // synced), newest first: when, which app, which tool, how many items,
+  // from which device, undone or can be undone. null without the Gate.
+  function gateChanges() {
+    var G = root.orosGate, l = [], names = {};
+    if (!G || typeof G.changes !== "function") return null;
+    try { l = G.changes(); } catch (x) { return null; }
+    try { (typeof G.apps === "function" ? G.apps() : []).forEach(function (a) { if (a && a.id) names[a.id] = String(a.name || ""); }); } catch (x) {}
+    // Undo is offered only where Settings shows the change list (the Gate
+    // is on on this device).
+    var pref = readJSON("oros-gate"), here = !!(pref && pref.on === true);
+    var d = new Date(), from = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    return (Array.isArray(l) ? l : []).filter(function (e) { return e && typeof e.t === "number" && e.t >= from && typeof e.id === "string"; })
+      .slice(0, 40).map(function (e) {
+        var app = typeof e.app === "string" ? e.app.slice(0, 40) : "";
+        return { id: e.id.slice(0, 30), t: e.t, app: app, name: (names[app] || app).slice(0, 60), n: typeof e.n === "string" ? e.n.slice(0, 40) : "",
+                 k: typeof e.k === "number" && e.k > 0 ? Math.floor(e.k) : 0, dv: typeof e.dv === "string" ? e.dv.slice(0, 40) : "",
+                 done: !!e.done, undo: here && !!e.undo };
+      });
+  }
   var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
     var e = env(), version = "";
@@ -812,6 +833,7 @@
     tax: tax,
     syncInfo: syncInfo,
     onSync: onSync,
+    gateChanges: gateChanges,
     board: board,
     aiUse: aiUse,
     ship: ship,

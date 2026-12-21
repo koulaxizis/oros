@@ -1778,6 +1778,26 @@
     var p = parentWin();
     try { return p && p.orosGate && typeof p.orosGate.enable === "function" ? p.orosGate : null; } catch (e) { return null; }
   }
+  // Undo one of Claude's changes and say how it went (the list's Undo,
+  // and the Dashboard's Undo: { section: "services", item: "gate", undo: id }, Πίνακας
+  // proposal 28).
+  function gateUndoRun(G, id) {
+    Promise.resolve(G.undo(id)).then(function (r) {
+      r = r || { ok: false };
+      gateNote = "";
+      gateChgOpen = true;
+      if (!r.ok) gateUndoMsg = r.later ? t("gt.undo.later") : t("gt.undo.fail");
+      else gateUndoMsg = r.kept ? t("gt.undo.kept", { n: r.n, k: r.kept }) : t("gt.undo.done", { n: r.n });
+      render();
+    }, function () { gateChgOpen = true; gateUndoMsg = t("gt.undo.fail"); render(); });
+  }
+  function gateUndoTarget(tg) {
+    if (!tg || typeof tg !== "object" || tg.section !== "services" || tg.item !== "gate" || typeof tg.undo !== "string" || !/^[a-z0-9]{4,30}$/.test(tg.undo)) return;
+    var G = gateApi();
+    gateChgOpen = true;
+    if (!G || typeof G.canUndo !== "function" || !G.canUndo(tg.undo)) { gateUndoMsg = t("gt.undo.fail"); setTimeout(render, 0); return; }
+    gateUndoRun(G, tg.undo);
+  }
   function gateItems(n) { return n === 1 ? t("gt.log.item1") : t("gt.log.items", { n: n }); }
   function gateWhen(ms) {
     return new Date(ms).toLocaleString(document.documentElement.lang || undefined, { dateStyle: "short", timeStyle: "short" });
@@ -2201,14 +2221,7 @@
           if (e.undo) {
             ln.appendChild(button(t("gt.undo"), "gt.undo:" + e.id, function () {
               // a change made with the Assistant's tools answers later (a Promise)
-              Promise.resolve(G.undo(e.id)).then(function (r) {
-                r = r || { ok: false };
-                gateNote = "";
-                gateChgOpen = true;
-                if (!r.ok) gateUndoMsg = r.later ? t("gt.undo.later") : t("gt.undo.fail");
-                else gateUndoMsg = r.kept ? t("gt.undo.kept", { n: r.n, k: r.kept }) : t("gt.undo.done", { n: r.n });
-                render();
-              });
+              gateUndoRun(G, e.id);
             }, "btn-sm"));
           }
           list.appendChild(ln);
@@ -6494,6 +6507,7 @@
     current = C.sectionOf(target) || loadUi();
     toPart(C.partOf(target && typeof target === "object" ? target.section : target));
     try { if (!target && sessionStorage.getItem(TR_KEY) === "1") { current = "language"; setTimeout(openTranslate, 0); } } catch (e) {}
+    gateUndoTarget(target);   // Πίνακας proposal 28: Undo pressed on the Dashboard
     // { section, item }: item = a FIND row id, lit up like a search pick.
     window.__orosOpenAt = function (tg) {
       var id = C.sectionOf(tg);
@@ -6501,6 +6515,7 @@
       var it = tg && typeof tg === "object" && typeof tg.item === "string" ? C.findItem(tg.item) : null;
       if (it && it[1] === id) findPick({ section: id, item: it[0] });
       else go(tg && typeof tg === "object" ? tg.section : tg, true);
+      gateUndoTarget(tg);
     };
 
     var S = shell();

@@ -217,6 +217,9 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.gatechg": "Claude's changes today", "d.gatechg": "What Claude changed through orOS Gate today, on every device, with Undo",
+      "gc.none": "Claude changed nothing today", "gc.items": "{n} items", "gc.item1": "1 item", "gc.undo": "Undo", "gc.undoFor": "Undo {w}", "gc.done": "Undone",
+      "gc.more": "{n} more in Settings › orOS Gate", "gc.hint": "Undo opens Settings › orOS Gate and undoes that change there.", "gc.n": "{n} changes", "gc.n1": "1 change",
       "w.sync": "Sync", "d.sync": "Whether this device is in sync with your cloud: last sync, files waiting for orOS Drive, apps waiting or held back, last backup",
       "sy.off": "Sync is off on this device", "sy.offline": "Offline: changes wait here", "sy.err": "The last sync failed", "sy.busy": "Syncing…", "sy.ok": "Up to date",
       "sy.last": "Last sync {w}", "sy.files": "{n} files wait to go up to orOS Drive", "sy.files1": "1 file waits to go up to orOS Drive", "sy.fileErr": "orOS Drive: an upload failed; it tries again",
@@ -512,6 +515,9 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.gatechg": "Αλλαγές του Claude σήμερα", "d.gatechg": "Ό,τι άλλαξε σήμερα ο Claude μέσω του orOS Gate, σε κάθε συσκευή, με Αναίρεση",
+      "gc.none": "Ο Claude δεν άλλαξε τίποτα σήμερα", "gc.items": "{n} στοιχεία", "gc.item1": "1 στοιχείο", "gc.undo": "Αναίρεση", "gc.undoFor": "Αναίρεση: {w}", "gc.done": "Αναιρέθηκε",
+      "gc.more": "{n} ακόμη στις Ρυθμίσεις › orOS Gate", "gc.hint": "Η Αναίρεση ανοίγει τις Ρυθμίσεις › orOS Gate και αναιρεί εκεί αυτή την αλλαγή.", "gc.n": "{n} αλλαγές", "gc.n1": "1 αλλαγή",
       "w.sync": "Συγχρονισμός", "d.sync": "Αν αυτή η συσκευή είναι συγχρονισμένη με το cloud σου: τελευταίος συγχρονισμός, αρχεία που περιμένουν για το orOS Drive, εφαρμογές που περιμένουν ή κρατήθηκαν, τελευταίο αντίγραφο",
       "sy.off": "Ο συγχρονισμός είναι κλειστός σε αυτή τη συσκευή", "sy.offline": "Χωρίς σύνδεση: οι αλλαγές περιμένουν εδώ", "sy.err": "Ο τελευταίος συγχρονισμός απέτυχε", "sy.busy": "Συγχρονίζει…", "sy.ok": "Ενημερωμένος",
       "sy.last": "Τελευταίος συγχρονισμός {w}", "sy.files": "{n} αρχεία περιμένουν να ανέβουν στο orOS Drive", "sy.files1": "1 αρχείο περιμένει να ανέβει στο orOS Drive", "sy.fileErr": "orOS Drive: ένα ανέβασμα απέτυχε· ξαναδοκιμάζει",
@@ -857,6 +863,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 28: Claude's changes today joins a saved layout
+  // once, after orOS use.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-gatechg")) return;
+      localStorage.setItem("oros-today-gatechg", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["gatechg"], ["usage", "ai", "cash"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1693,6 +1711,7 @@
     if (id === "daily") return dailyWidget(it, res);
     if (id === "tax") return taxWidget(it, res);
     if (id === "sync") return syncWidget(it);
+    if (id === "gatechg") return gatechgWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4585,6 +4604,48 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 28 (BR-TODAY-78): Claude's changes ----------
+  // What Claude changed through orOS Gate today, on every device (host
+  // gateChanges: the Gate's synced change list), newest first. Undo opens
+  // Settings › orOS Gate with { undo: id }: Settings undoes that change
+  // with the Gate's own code and says how it went; the Dashboard itself
+  // never writes.
+  function gcTime(ms) {
+    try { return new Date(ms).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+  function gatechgWidget(it) {
+    var H = host();
+    if (!H || typeof H.gateChanges !== "function") return null;
+    var l = H.gateChanges();
+    if (!l || (!l.length && !editing)) return null;
+    var box = chartShell(it, "gc-w", t("w.gatechg") + (l.length ? " · " + (l.length === 1 ? t("gc.n1") : t("gc.n", { n: l.length })) : ""), "");
+    if (!l.length) { box.appendChild(el("div", "more", t("gc.none"))); return box; }
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 6 : 12, ul = el("ul", "rs-list");
+    l.slice(0, cap).forEach(function (e) {
+      var li = el("li", "rs-row gc-row" + (e.done ? " done" : ""));
+      var what = e.name + (e.n ? " · " + e.n : "");
+      var tx = el("span", "gc-t");
+      tx.appendChild(el("span", "gc-time", gcTime(e.t)));
+      tx.appendChild(el("span", "rs-name", what));
+      var sub = (e.k ? (e.k === 1 ? t("gc.item1") : t("gc.items", { n: e.k })) : "") + (e.dv && it.size !== "S" ? (e.k ? " · " : "") + e.dv : "");
+      if (sub) tx.appendChild(el("span", "rs-p", sub));
+      li.appendChild(tx);
+      if (e.done) li.appendChild(el("span", "gc-done", t("gc.done")));
+      else if (e.undo) {
+        var b = el("button", "det-act rs-pay", t("gc.undo"));
+        b.type = "button";
+        b.setAttribute("aria-label", t("gc.undoFor", { w: gcTime(e.t) + " " + what }));
+        b.addEventListener("click", function () { if (!editing) H.open("settings", { section: "services", item: "gate", undo: e.id }); });
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (l.length > cap) box.appendChild(el("div", "more", t("gc.more", { n: l.length - cap })));
+    else if (it.size === "L" && l.some(function (e) { return e.undo; })) box.appendChild(el("div", "more", t("gc.hint")));
     return box;
   }
 
