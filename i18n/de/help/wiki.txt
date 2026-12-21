@@ -29,6 +29,7 @@ Bilder werden größer, wenn du darauf tippst. Eine kleine Zahl in Klammern, etw
 - `[[Category:Name]]` ordnet den Artikel einer Kategorie zu. `[[:Category:Name]]` ist stattdessen ein Link auf die Kategorie.
 - `#REDIRECT [[Article]]` in der ersten Zeile macht eine Seite zur Weiterleitung: Wer sie öffnet, landet bei diesem Artikel.
 - `[[File:…|Caption]]` ein Bild, `{{gallery … }}` mehrere, `{{infobox … }}` der Infokasten, `Text[^1]` mit einer Zeile `[^1]: Quelle` ein Einzelnachweis.
+- Formeln in LaTeX: `$a^2+b^2=c^2$` mitten in der Zeile, `$$ … $$` in einer eigenen Zeile. Die Schaltfläche `∑` öffnet ein Fenster, in dem du LaTeX schreibst oder Brüche, Wurzeln, Summen, griechische Buchstaben und Symbole antippst, mit Vorschau. Ein Preis wie `$5` bleibt Text; `\$` ist ein einfaches Dollarzeichen.
 
 ## Bilder und Galerien
 Im Editor fügt die Schaltfläche 🖼 ein Bild ein: `Von diesem Gerät`, `Foto aufnehmen` (auf dem Handy) oder `Aus Dateien`. Dann schreibst du eine `Bildunterschrift` und wählst eine `Position` (`Rechts`, `Links`, `Mitte` oder `Volle Breite`) und eine `Größe`. Die Schaltfläche ▤ fügt mehrere Bilder auf einmal als Galerie ein.

@@ -106,7 +106,7 @@ orosPack("de", "flashcards", {
  "f.dayStart": "Ein neuer Lerntag beginnt um",
  "f.deck": "Stapel",
  "f.extra": "Extra (mit der Antwort gezeigt)",
- "f.fmtHint": "**fett**, *kursiv*, Zeilen mit - oder 1. am Anfang werden Listen.",
+ "f.fmtHint": "**fett**, *kursiv*, Zeilen mit - oder 1. am Anfang werden Listen, $x^2$ eine Formel.",
  "f.front": "Vorderseite",
  "f.kind": "Kartentyp",
  "f.media": "Bilder und Töne",

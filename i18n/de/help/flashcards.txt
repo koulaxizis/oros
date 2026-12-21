@@ -25,6 +25,7 @@ Tags (Wörter, durch Leerzeichen getrennt) helfen dir, Karten später zu finden.
 - `Aufnehmen` nimmt deine Stimme mit dem Mikrofon auf; tippe noch einmal, um zu stoppen. Aufnahmen bleiben auf deinen Geräten.
 - Bilder werden verkleinert (höchstens 1600 Pixel) und ohne versteckte Details wie den Aufnahmeort gespeichert. Töne dürfen bis zu 10 MB groß sein.
 - Die Knöpfe über den Feldern fügen einfache Formatierung hinzu: `**fett**`, `*kursiv*`, und Zeilen, die mit `- ` oder `1. ` beginnen, werden Listen.
+- Formeln: LaTeX zwischen Dollarzeichen, `$x^2$` mitten in der Zeile oder `$$ … $$` in einer eigenen Zeile. Der Knopf `∑` öffnet ein Fenster, in dem du LaTeX schreibst oder Brüche, Wurzeln, griechische Buchstaben und Symbole antippst, mit Vorschau; er setzt die Formel an die Cursorstelle.
 - Wenn eine Karte erscheint, spielen ihre Töne von selbst. Das schaltest du in den Einstellungen oben aus.
 - Ein Bild oder Ton, das auf einem anderen Gerät hinzugefügt wurde, zeigt `Noch nicht auf diesem Gerät`, bis Vault Drive es kopiert hat.
 

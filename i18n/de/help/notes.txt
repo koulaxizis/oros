@@ -36,6 +36,7 @@ Seiten werden als reiner Text gespeichert, daher ändert sich an deinen Notizen 
 - `> ` beginnt ein Zitat, drei Backticks in einer eigenen Zeile beginnen und beenden einen Codeblock, `---` zeichnet eine Linie.
 - Tabellen: eine Zeile wie `| Name | Telefon |`, dann `|---|---|`, dann eine Zeile pro Eintrag.
 - `[Text](https://example.org)` ergibt einen Link; Adressen, die mit http:// oder https:// beginnen, werden von selbst zu Links. Links öffnen sich in einem neuen Tab.
+- Formeln: LaTeX zwischen Dollarzeichen, `$a^2+b^2=c^2$` mitten in der Zeile, `$$` davor und danach für eine Formel in eigener Zeile (auch `\(…\)` und `\[…\]`, wie in Obsidian und Pandoc). Die Schaltfläche `Formel` öffnet ein Fenster, in dem du LaTeX schreibst oder Brüche, Wurzeln, Summen, griechische Buchstaben und Symbole antippst, mit Vorschau; `Einfügen` setzt sie an die Cursorstelle. Ein Preis wie `$5` bleibt Text. Schreib `\$` für ein einfaches Dollarzeichen.
 
 Die Tasten der Symbolleiste fügen das für dich um den markierten Text oder an der Schreibmarke ein. Drück eine Taste noch einmal, um es wieder zu entfernen.
 

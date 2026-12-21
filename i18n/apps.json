@@ -629,6 +629,12 @@
    ]
   },
   {
+   "app": "mathkit",
+   "files": [
+    "mathkit/mathkit.js"
+   ]
+  },
+  {
    "app": "maze",
    "files": [
     "maze/maze.js"

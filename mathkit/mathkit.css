@@ -1,0 +1,33 @@
+/* ============================================================
+   orOS mathkit — equations (AUT-5). Uses the app's palette
+   variables (--bg, --panel-bg, --text, --text-dim, --accent,
+   --border); fallbacks for a page without them.
+   ============================================================ */
+.om-math { white-space: nowrap; }
+.om-math.om-display { display: block; text-align: center; margin: .6em 0; overflow-x: auto; overflow-y: hidden; white-space: normal; }
+.om-math:not([data-om-done]) { font-family: ui-monospace, monospace; color: var(--text-dim, #888); }
+.om-math .katex-display { margin: 0; }
+.om-bad { color: var(--danger, #e06c75); }
+
+.om-dlg { width: min(560px, calc(100vw - 16px)); max-height: calc(100vh - 16px); padding: 0; border: 1px solid var(--border, #444); border-radius: var(--radius, 10px); background: var(--panel-bg, #1d1a13); color: var(--text, #eee); box-shadow: 0 12px 40px var(--shadow, rgba(0,0,0,.5)); }
+.om-dlg::backdrop { background: rgba(0, 0, 0, .45); }
+.om-form { display: flex; flex-direction: column; gap: 8px; padding: 14px; max-height: calc(100vh - 20px); overflow: auto; box-sizing: border-box; }
+.om-h { margin: 0 0 2px; font-size: 1.1rem; }
+.om-lab, .om-pvl { font-size: .85rem; color: var(--text-dim, #aaa); }
+.om-tex { width: 100%; box-sizing: border-box; font: 15px/1.4 ui-monospace, monospace; padding: 8px; border-radius: 8px; border: 1px solid var(--border, #444); background: var(--bg, #14120d); color: var(--text, #eee); resize: vertical; }
+.om-tex:focus-visible, .om-key:focus-visible, .om-btn:focus-visible { outline: 2px solid var(--accent, #d4af37); outline-offset: 1px; }
+.om-hint { margin: 0; font-size: .8rem; color: var(--text-dim, #aaa); }
+.om-pv { min-height: 54px; padding: 8px; border-radius: 8px; background: var(--bg, #14120d); border: 1px dashed var(--border, #444); overflow-x: auto; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+.om-dim { color: var(--text-dim, #aaa); font-size: .85rem; }
+.om-chk { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.om-groups { display: flex; flex-direction: column; gap: 4px; }
+.om-grp summary { cursor: pointer; min-height: 32px; line-height: 32px; font-weight: 600; }
+.om-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 6px; }
+.om-key { min-width: 40px; min-height: 40px; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--border, #444); background: var(--bg, #14120d); color: var(--text, #eee); cursor: pointer; font-size: 1rem; }
+.om-key:hover { border-color: var(--accent, #d4af37); }
+.om-key.om-tpl { font-size: .85rem; }
+.om-key .om-math { pointer-events: none; }
+.om-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; position: sticky; bottom: -14px; padding: 8px 0; background: var(--panel-bg, #1d1a13); }
+.om-btn { min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border, #444); background: transparent; color: var(--text, #eee); cursor: pointer; font: inherit; }
+.om-btn.om-primary { background: var(--accent, #d4af37); color: var(--bg, #14120d); border-color: var(--accent, #d4af37); font-weight: 600; }
+.om-btn[disabled] { opacity: .5; cursor: default; }
