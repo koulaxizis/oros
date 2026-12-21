@@ -505,6 +505,7 @@
     o.bleed_sides_mm = { top: mm(b.t), bottom: mm(b.b), inside: mm(b.i), outside: mm(b.o) };
     o.editions = editionsOut(doc, opts.docs, opts.pub);
     o.print_checks = printChecksOut(doc, opts.livePf);
+    o.greek_checks = greekChecksOut(doc);
     o.swatches.forEach(function (e, i) { var w = doc.swatches[i]; if (w && w.ext && w.ext.op) e.overprint = true; });
     if (opts.lastExport) o.last_export = opts.lastExport;
     // E2: each barcode with its ISBN, price code, place and size (its group's box)
@@ -2102,7 +2103,12 @@
   // side in mm (-1 = as it is; all four the same keeps one bleed). → 0|1
   function setSetup(doc, st, now, data, notes) {
     var s = doc.setup, ext = Object.assign({}, s.ext || {});
-    var before = JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed]);
+    var before = JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed, ext.pf]);
+    if (st.greek_checks === "on" || st.greek_checks === "off") {
+      var pf = Object.assign({}, ext.pf || {});
+      if (st.greek_checks === "on") delete pf.gr; else pf.gr = 0;
+      if (Object.keys(pf).length) ext.pf = pf; else delete ext.pf;
+    }
     if (st.language === "auto") delete ext.lang;
     else if (st.language) ext.lang = st.language;
     if (st.publishing_title === "none") delete ext.pub;
@@ -2118,7 +2124,7 @@
       else ext.bl = bl;
     }
     if (Object.keys(ext).length) s.ext = ext; else delete s.ext;
-    if (JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed]) === before) return 0;
+    if (JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed, ext.pf]) === before) return 0;
     doc.m = Math.max(now, (doc.m || 0) + 1);
     return 1;
   }
@@ -2300,6 +2306,27 @@
   // ink in a frame's colours, outlines under 0.25 pt, white that
   // overprints), always fresh; small rich-black text and missing glyphs
   // need Layout's own check (preflight_now)
+  // T3: the Greek typography checks (designkit/greekcheck.js) by
+  // story and paragraph, so Claude can fix them with para act text
+  // (checks only: nothing changes by itself). off = setup.ext.pf.gr 0
+  // or not a Greek document.
+  function greekChecksOut(doc) {
+    var R = Rp(), G = R && R.gk ? R.gk() : null;
+    if (!G || !R.docGreek) return { on: false };
+    if (!R.pfOf(doc).gr) return { on: false, why: "off (setup greek_checks on)" };
+    if (!R.docGreek(doc)) return { on: false, why: "not a Greek document" };
+    var counts = {}, list = [], n = 0;
+    (doc.stories || []).forEach(function (st) {
+      (st.paras || []).forEach(function (p, i) {
+        G.check(R.paraPlain(p)).forEach(function (f) {
+          n++;
+          counts[f.rule] = (counts[f.rule] || 0) + 1;
+          if (list.length < 60) list.push({ story: st.id, para: i + 1, rule: f.rule, text: f.ex });
+        });
+      });
+    });
+    return { on: true, total: n, by_rule: counts, first: list };
+  }
   function printChecksOut(doc, live) {
     var R = Rp(), pf = R && R.pfOf ? R.pfOf(doc) : { ink: 300, bop: true }, pos = {}, out = { ink_limit_percent: pf.ink, black_overprints: !!pf.bop, too_much_ink: [], hairlines: [], white_overprints: [] };
     M.pagesInOrder(doc).forEach(function (p, i) { pos[p.id] = i + 1; });
