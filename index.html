@@ -35,7 +35,29 @@
   <link rel="preload" as="script" href="notifications.js?v=10.62.00">
   <link rel="preload" as="script" href="webpush.js?v=10.62.00">
   <!-- /BOOT-P1 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-VPHyDFuRJXqfe2q0meITZbVd8yUrQwNq1Ba7/dB0LNY=' 'sha256-esDToQxSvtWgUesYZyOXQr+uq4VrlmTD/BrlFspl0cE='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-Ow8enzzmloFVDW17K0cMlr0nGoy9xT+YE6FenSmhVMM=' 'sha256-VPHyDFuRJXqfe2q0meITZbVd8yUrQwNq1Ba7/dB0LNY=' 'sha256-esDToQxSvtWgUesYZyOXQr+uq4VrlmTD/BrlFspl0cE='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <!-- FRONT-DOOR (WELCOME-1 stage 3, Chris 2026-12-14): a first visit to
+       useoros.online in a plain browser tab goes to the welcome page. Every
+       other entry opens the OS as before: any query or hash (Dropbox ?code=,
+       ?gate=, ?open=, ?solo=, ?source=pwa&apk=, share and file launches), an
+       installed app (standalone), a frame, the launchers' localhost, offline,
+       and any browser that already holds orOS data (oros-*, also the
+       oros-front-door mark that /os/ sets). FRONT_DOOR = false turns it off. -->
+  <script>
+  (function () {
+    var FRONT_DOOR = true;
+    try {
+      if (!FRONT_DOOR || window.top !== window) return;
+      if (!/^(www\.)?useoros\.online$/.test(location.hostname)) return;
+      if (location.pathname !== "/" || location.search || location.hash) return;
+      if (navigator.onLine === false || navigator.standalone) return;
+      if (!window.matchMedia || !matchMedia("(display-mode: browser)").matches) return;
+      if (/^android-app:/.test(document.referrer)) return;
+      for (var i = 0; i < localStorage.length; i++) if (/^oros/.test(localStorage.key(i) || "")) return;
+      location.replace("/welcome/");
+    } catch (e) {}
+  })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="orOS — A static operating system in your browser. Mobile-friendly, works offline, no cookies, no tracking.">
   <title>orOS</title>
