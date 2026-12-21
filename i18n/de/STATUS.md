@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 57084 of 57132 (99%)
+- Strings: 57100 of 57148 (99%)
 - Help pages: 173 of 173 (100%)
 - Shown in the language list: yes
 
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 1351 / 1356 (25 in the code) |
+| files | 99% | 1367 / 1372 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |

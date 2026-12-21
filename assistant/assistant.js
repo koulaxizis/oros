@@ -7128,6 +7128,24 @@
       });
     });
   }
+  // DQ-1 (2026-12-21): a file of a computer's orOS Drive folder that is
+  // not in orOS yet may still be in that computer's upload queue: the
+  // read asks orOS Drive there to send it first (vault.js wantFirst,
+  // vault/want.json; the ask lasts an hour, moves it up the queue only,
+  // never deletes or downloads anything). "" = nothing was asked.
+  function pcAsk(p) {
+    var m = /^\/internal\/Drive\/([^/]+)\/[^/]+\/./.exec(p || "");
+    if (!m) return Promise.resolve("");
+    var V = null;
+    try { var sh = shell(); V = sh && sh.orosVault; } catch (e) { V = null; }
+    if (!V || typeof V.wantFirst !== "function") return Promise.resolve("");
+    var q = typeof V.driveQueue === "function" ? V.driveQueue().catch(function () { return []; }) : Promise.resolve([]);
+    return Promise.all([V.wantFirst([p]), q]).then(function (r) {
+      var mine = (r[1] || []).filter(function (x) { return x.device === m[1]; })[0];
+      var left = mine && mine.files > 0 ? " Its orOS Drive still had " + mine.files + " file(s) to send up when it last wrote." : "";
+      return "orOS Drive on the computer \"" + m[1] + "\" was asked to send it first if it is still waiting to go up there (the ask lasts an hour; it never makes up a file)." + left + " Read it again in a few minutes, while that computer is on.";
+    }, function () { return ""; });
+  }
   function filesRead(c, a, apps) {
     a = a && typeof a === "object" ? a : {};
     if (typeof a.path === "string" && /^local:/i.test(a.path.trim())) return localRead(a, apps);
@@ -7136,7 +7154,9 @@
       var CF = x.CF, p = CF.normPath(a.path), why = CF.reach(p, x.folders);
       if (why) return cfErr(why);
       return cfStat(x.fs, p).then(function (st) {
-        if (!st) return cfErr("\"" + CF.show(p) + "\" is not there.");
+        if (!st) return pcAsk(p).then(function (asked) {
+          return cfErr("\"" + CF.show(p) + "\" is not there." + (asked ? " " + asked : ""));
+        });
         if (st.dir) return cfErr("\"" + CF.show(p) + "\" is a folder; use files_list.");
         var name = p.slice(p.lastIndexOf("/") + 1), kind = CF.kindOf(name);
         var head = { path: CF.show(p), kind: kind, size: st.size || 0 };

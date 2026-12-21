@@ -1919,6 +1919,86 @@
     } catch (e) {}
   }
 
+  // ---------- DQ-1 · computers' upload queues, "send this first" (2026-12-21) ----------
+  // orOS Drive on a computer writes, with the manifest commits it makes
+  // anyway, what it still has to send up: top-level "queue" maps a
+  // computer (Drive/<device>) to { t, n, b, next: [{ p, s }] } (at most
+  // 20 names, in the order they go). This device only reads it (it is
+  // kept as one of the manifest fields this version does not own, so
+  // every rewrite here carries it on). "Send this first" is vault/
+  // want.json, sealed like the manifest and written only by orOS:
+  // { ver: 1, want: { <vault path>: <ms asked> } }. orOS Drive reads it
+  // once per pass; an ask older than an hour counts for nothing, and
+  // an ask only moves a file up that computer's queue (it never sends
+  // what would not go, downloads or deletes anything).
+  var WANT_KEY = "want.json", WANT_FOR = 3600000, WANT_MAX = 50, QUEUE_NEXT = 20;
+  function drivePath(p) {
+    if (typeof p !== "string" || p.length > 4096 || p.indexOf(ROOT_PATH + "/Drive/") !== 0) return false;
+    return p.slice(ROOT_PATH.length + 1).split("/").every(function (seg) { return seg && seg !== "." && seg !== ".."; });
+  }
+  function cleanQueue(raw, now) {
+    var out = [];
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0, 50).forEach(function (dev) {
+      var q = raw[dev];
+      if (!q || typeof q !== "object" || dev.length > 200 || dev.indexOf("/") >= 0) return;
+      var n = Math.max(0, Math.floor(+q.n || 0)), b = Math.max(0, +q.b || 0), at = +q.t || 0;
+      if (!isFinite(n) || !isFinite(b) || !isFinite(at)) return;
+      var next = (Array.isArray(q.next) ? q.next : []).slice(0, QUEUE_NEXT).filter(function (x) {
+        return x && drivePath(x.p);
+      }).map(function (x) { return { path: x.p, size: Math.max(0, +x.s || 0) }; });
+      out.push({ device: dev, at: at, files: n, bytes: b, next: next });
+    });
+    return out.sort(function (a, b) { return a.device < b.device ? -1 : a.device > b.device ? 1 : 0; });
+  }
+  // What each computer's orOS Drive still has to send, as of the
+  // manifest this device applied last: [{ device, at, files, bytes, next: [{ path, size }] }].
+  function driveQueue() {
+    return odLoad().then(function () {
+      return cleanQueue((getLocalManifest().more || {}).queue, Date.now());
+    });
+  }
+  // Ask the computers' orOS Drive to send these vault paths first.
+  // Resolves the number of asks now in the list.
+  function wantFirst(paths) {
+    var ask = (Array.isArray(paths) ? paths : [paths]).filter(drivePath).slice(0, WANT_MAX);
+    if (!ask.length) return Promise.reject(new Error("want-path"));
+    if (!usable()) return Promise.reject(new Error("vault-off"));
+    var tries = 0;
+    function once() {
+      return loadVaultKeys(false).then(function (k) {
+        if (!k) throw new Error("vault-empty");
+        return ST().getRevision(WANT_KEY);
+      }).then(function (rev) {
+        var read = rev === null ? Promise.resolve(null) : ST().getObject(WANT_KEY).then(function (buf) {
+          if (!buf) return null;
+          return openV2(buf).then(function (plain) {
+            try { return JSON.parse(new TextDecoder().decode(plain)); } catch (e) { return null; }
+          }, function () { return null; });
+        });
+        return read.then(function (doc) {
+          var now = Date.now(), want = {};
+          var old = doc && doc.ver === 1 && doc.want && typeof doc.want === "object" ? doc.want : {};
+          Object.keys(old).forEach(function (p) {
+            var at = +old[p];
+            if (drivePath(p) && at > 0 && now - at <= WANT_FOR && at - now <= 300000) want[p] = at;
+          });
+          ask.forEach(function (p) { want[p] = now; });
+          var keep = Object.keys(want).sort(function (a, b) { return want[b] - want[a]; }).slice(0, WANT_MAX), out = {};
+          keep.forEach(function (p) { out[p] = want[p]; });
+          return sealV2(new TextEncoder().encode(JSON.stringify({ ver: 1, want: out })).buffer).then(function (sealed) {
+            // Create only when there is none, else only over the revision read.
+            return ST().putObject(WANT_KEY, new Blob([sealed]), rev === null ? null : rev);
+          }).then(function () { return keep.length; });
+        });
+      }).catch(function (e) {
+        if (e && e.message === "storage-conflict" && ++tries < 3) return once();
+        throw e;
+      });
+    }
+    return once();
+  }
+
   // ---------- Public API ----------
   // ---------- VD-GC · clean-up of unused objects (2026-10-31) ----------
   // Deleted and replaced files leave their encrypted objects in the
@@ -2387,6 +2467,11 @@
     isKeptOfflineAll: function (path) { return allFolders().some(function (f) { return under(path, f); }); },
     setKeptOfflineAll: setKeptOfflineAll,
     _allMerge: allMerge, _allClean: allClean,
+
+    // DQ-1: computers' upload queues; ask for files first.
+    driveQueue: driveQueue,
+    wantFirst: wantFirst,
+    _cleanQueue: cleanQueue,
 
     // VD-GC: clean-up of unused cloud objects, only when asked.
     usage: gcUsage,
