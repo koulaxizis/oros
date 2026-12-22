@@ -11450,6 +11450,19 @@
     view.scrollLeft = Math.max(0, a * zoom() - 12);
   }
 
+  // ASK-AI (Chris 2026-12-21): "Ask the AI to…" first in the clip and
+  // track menus, about the picked clips or the track (read_in_app ids)
+  function askAiBtn(m, ctx, x, y) {
+    var A = window.orosAskAI;
+    if (!A || typeof A.on !== "function" || !A.on()) return;
+    ctx.doc = proj ? String(proj.name || "") : "";
+    var b = el("button", "cx-item");
+    b.type = "button";
+    b.setAttribute("role", "menuitem");
+    b.appendChild(el("span", "cx-lbl", A.label()));
+    b.addEventListener("click", function () { closeClipMenu(); A.open(ctx, { clientX: x, clientY: y }); });
+    m.appendChild(b);
+  }
   // -- the clip menu (right-click, long press, Shift+F10) --
   var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear", "spectral",
                   "split", "dup", "copy", "cut", "paste", "glue", "group", "ungroup", "roll", "del"];
@@ -11459,6 +11472,7 @@
     closeClipMenu();
     var acts = ACTS(), tab = keyTab(acts), midi = C.isMidi(c), n = selIds().length, m = el("div", "cx-menu");
     m.id = "cx-menu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", clipName(c));
+    askAiBtn(m, { kind: "clip", label: n > 1 ? "" : clipName(c), ids: selIds().slice() }, x, y);
     CX_ITEMS.forEach(function (id) {
       if (midi && (id === "reverse" || id === "normalize" || /^(rate|sm)/.test(id))) return;
       if (id === "smClear" && !selClips().some(function (x) { return x && x.sm; })) return;
@@ -11523,6 +11537,7 @@
       var a = acts.filter(function (q) { return q.id === id; })[0];
       if (a) item(actName(a), C.keysOfAction(tab, id)[0], function () { runAction(id, null); }, "", checked);
     };
+    askAiBtn(m, { kind: "track", label: trLabel(tr), ids: [tid] }, x, y);
     item(t("trm.props"), "", function () { openTrack(tid); });
     act("tSolo", !!tr.solo); act("tMute", !!tr.mute); act("tArm", prefs.arm === tid); act("tDup");
     var sw = el("div", "trm-swatches");
