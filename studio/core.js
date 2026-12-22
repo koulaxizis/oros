@@ -2568,24 +2568,29 @@
     return out;
   }
 
-  // ---------- WAV (PCM 16 or 24 bit, 1 or 2 channels) ----------
+  // ---------- WAV (PCM 16 or 24 bit, or 32-bit float, 1 or 2 channels) ----------
   // the 44-byte header of a WAV of n frames (a long mix writes it, then its parts' samples)
+  // bits 32: IEEE float (format 3), the samples exactly as Studio plays them (P5 prints)
   function wavHeader(n, ch, rate, bits) {
-    bits = bits === 24 ? 24 : 16;
+    bits = bits === 24 || bits === 32 ? bits : 16;
     var bps = bits / 8, size = n * ch * bps, buf = new Uint8Array(44), dv = new DataView(buf.buffer);
     function str(off, s) { for (var i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); }
     str(0, "RIFF"); dv.setUint32(4, 36 + size, true); str(8, "WAVE");
-    str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, bits === 32 ? 3 : 1, true); dv.setUint16(22, ch, true);
     dv.setUint32(24, rate, true); dv.setUint32(28, rate * ch * bps, true); dv.setUint16(32, ch * bps, true); dv.setUint16(34, bits, true);
     str(36, "data"); dv.setUint32(40, size, true);
     return buf;
   }
   function wavBytes(channels, rate, bits) {
-    bits = bits === 24 ? 24 : 16;
+    bits = bits === 24 || bits === 32 ? bits : 16;
     var ch = channels.length, n = ch ? channels[0].length : 0, bps = bits / 8;
     var size = n * ch * bps, buf = new Uint8Array(44 + size), dv = new DataView(buf.buffer);
     buf.set(wavHeader(n, ch, rate, bits), 0);
     var o = 44, max = bits === 24 ? 8388607 : 32767;
+    if (bits === 32) {
+      for (var j = 0; j < n; j++) for (var c2 = 0; c2 < ch; c2++) { var f = channels[c2][j]; dv.setFloat32(o, isFinite(f) ? f : 0, true); o += 4; }
+      return buf;
+    }
     for (var i = 0; i < n; i++) {
       for (var c = 0; c < ch; c++) {
         var v = Math.round(clamp(channels[c][i] || 0, -1, 1) * max);
