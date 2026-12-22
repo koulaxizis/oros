@@ -34,7 +34,11 @@ test("polytonic: hyphenation by base letters, monotonic unchanged", () => {
   const cut = (w) => T.hyphenGreek(w).map((o, i, a) => w.slice(i ? a[i - 1] : 0, o)).concat([w.slice(T.hyphenGreek(w).slice(-1)[0] || 0)]).join("-");
   assert.equal(cut("ἄνθρωπος"), "ἄν-θρω-πος");
   assert.equal(cut("ψυχῇ"), "ψυ-χῇ");
-  assert.equal(cut("προϊστάμενος"), "προ-ϊ-στά-με-νος", "a dialytika starts a syllable");
+  // οϊ may be one syllable (κο-ροϊ-δεύω) or two (προ-ϊ-στά-με-νος):
+  // never cut (T6); the document's exceptions take the second
+  assert.equal(cut("προϊστάμενος"), "προϊ-στά-με-νος");
+  assert.deepEqual(T.hyphenWord("προϊστάμενος", ["προ-ϊ-στά-με-νος"]), [3, 4, 7, 9]);
+  assert.equal(cut("πρωί") + cut("πραΰνω"), "πρωίπραΰ-νω");
   assert.equal(cut("άνθρωπος"), "άν-θρω-πος");
   assert.deepEqual(T.hyphenGreek("ᾠδή"), []);
   // polytonic words break inside a paragraph too
@@ -70,7 +74,9 @@ test("Greek order: accents, breathings, case and final sigma set aside", () => {
 test("paragraph composer: no looser than line by line, same text, same frame", () => {
   const text = TXT + " " + TXT + " " + TXT;
   [220, 260, 300].forEach((w) => {
-    const a = lay({ ws: [80, 133] }, w, text), b = lay({ ws: [80, 133], comp: "p" }, w, text);
+    // hyl 0: no limit on hyphens in a row, so both composers choose
+    // from the same breaks (T4's limit is checked in layout-composer)
+    const a = lay({ ws: [80, 133], hyl: 0 }, w, text), b = lay({ ws: [80, 133], comp: "p", hyl: 0 }, w, text);
     const ws = (ls) => ls.filter((l) => l.ws).map((l) => l.ws);
     const rms = (v) => Math.sqrt(v.reduce((s, x) => s + (x - 100) * (x - 100), 0) / v.length);
     assert.ok(Math.max(...ws(b)) <= Math.max(...ws(a)), w + ": the loosest line is no looser");

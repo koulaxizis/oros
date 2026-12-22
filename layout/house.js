@@ -190,11 +190,74 @@
     for (var bp = 0; bp < pages.length && firstTitle > 0; bp++) if (bodyChars[bp] >= FULL_PAGE) { firstTitle = Math.min(firstTitle, bp); break; }
     res.front = firstTitle > 0 ? pages.slice(0, Math.min(firstTitle, MAX_EDGE)).map(function (p) { return p.id; }) : [];
     res.back = lastBody >= 0 && lastBody < pages.length - 1 ? pages.slice(Math.max(lastBody + 1, pages.length - MAX_EDGE)).map(function (p) { return p.id; }) : [];
+    // a house style learned again (chat-20261212-8 #1): its own roles
+    // and its pages' parts (marked by hand or worked out)
+    var hs = houseOf(doc);
+    if (hs) {
+      hsRoles(doc, hs, res, psMap);
+      var pr = pageRoles(doc);
+      res.front = pr.filter(function (r) { return r.role === "front"; }).map(function (r) { return r.pg.id; });
+      res.back = pr.filter(function (r) { return r.role === "back"; }).map(function (r) { return r.pg.id; });
+    } else if (pages.some(function (p) { return p.ext && PART[p.ext.hsr]; })) {
+      var pm = pageRoles(doc);
+      res.front = pm.filter(function (r) { return r.role === "front"; }).map(function (r) { return r.pg.id; });
+      res.back = pm.filter(function (r) { return r.role === "back"; }).map(function (r) { return r.pg.id; });
+    }
+    // only pages with something of their own on them, and never a
+    // picture page of the body (chat-20261212-9 #2, -10); a page marked
+    // by hand stays
+    var own = {};
+    doc.items.forEach(function (it) { if (!it.hide) (own[it.pg] = own[it.pg] || []).push(it); });
+    // a blank left-hand page right after a kept page (its back, a
+    // facing book) stays
+    var keepRun = function (ids) {
+      var out = [], prevKept = false;
+      ids.forEach(function (id) {
+        var p = M.find(doc.pages, id), at = pgIdx[id], ok;
+        if (p && p.ext && PART[p.ext.hsr]) ok = true;
+        else if (picPage(doc, own[id] || [])) ok = false;
+        else if (emptyPage(doc, own[id] || [])) ok = prevKept && !!doc.setup.facing && M.sideOf(doc, at) === "L";
+        else ok = true;
+        if (ok) out.push(id);
+        prevKept = ok && !emptyPage(doc, own[id] || []);
+      });
+      return out;
+    };
+    res.front = keepRun(res.front);
+    res.back = keepRun(res.back);
     // the master most body pages use
     var ms = mode(seq.filter(function (q) { return q.ps === body && q.at >= 0; }).map(function (q) { return pages[q.at].ms || ""; }));
     res.bodyMaster = ms ? ms.v : "";
     res.pics = picStudy(doc, pgIdx, bodyChars);
     return res;
+  }
+  // a page with nothing of its own (its master only, or empty text frames)
+  function emptyPage(doc, items) {
+    return !items.some(function (it) {
+      if (it.t !== "text") return true;
+      var st = M.find(doc.stories, it.story);
+      return !!st && st.paras.some(function (p) { return textOf(p).trim() || (p.runs || []).some(function (r) { return r.f && r.f !== "pn"; }); });
+    });
+  }
+  // a picture page: a picture of half the page or more and no text of
+  // more than a caption
+  function picPage(doc, items) {
+    var u = doc.setup, big = false, chars = 0;
+    items.forEach(function (it) {
+      if (it.t === "img" && it.w * it.h >= u.w * u.h / 2) big = true;
+      if (it.t === "text") { var st = M.find(doc.stories, it.story); if (st) st.paras.forEach(function (p) { chars += textOf(p).trim().length; }); }
+    });
+    return big && chars <= 300;
+  }
+  // a house style's own roles (styles by id) as looks of the study
+  function hsRoles(doc, hs, res, psMap) {
+    Object.keys(hs.roles || {}).forEach(function (role) {
+      var id = hs.roles[role];
+      if (!M.find(doc.pstyles, id)) return;
+      var ps = T.resolvePs(psMap, id), key = "hs|" + id;
+      if (!res.looks[key]) res.looks[key] = { ps: id, plain: true, a: { size: ps.size, b: ps.b ? 1 : 0, i: ps.i ? 1 : 0, font: ps.font, fam: ps.fam || "", align: ps.align, fi: ps.fi, li: ps.li, ri: ps.ri, lead: ps.lead } };
+      res.roles[role] = key;
+    });
   }
   // Page numbers (LY-IN): the frames of only page-number fields, on
   // the pages or on their masters → { on: { page index: 1 }, geo: {
@@ -394,7 +457,7 @@
     });
     d.pages = kept;
     d.rec = [];
-    var marks = markFields(d, rep);
+    var marks = markFields(d, rep, opts.metas && rep.doc.id ? opts.metas[rep.doc.id] : null);
     // the house: roles of the work, rules from the works and the Greek set
     var rules = worksRules(S).map(function (r) { r.src = "works"; return r; })
       .concat(GREEK.map(function (r) { return { code: r.code, a: JSON.parse(JSON.stringify(r.a)), src: "greek" }; }));
@@ -421,7 +484,7 @@
     d.setup.ext.wmap = wmapOf(ro);
     apply(d);
     d = M.normDoc(d);
-    var report = { works: S.length, skipped: docs.length - S.length, pages: d.pages.length, front: rep.front.length, back: rep.back.length, toc: marks.toc, isbn: marks.isbn, title: marks.title, roles: Object.keys(ro).length, rules: rules.length, from: rep.doc.name || "" };
+    var report = { works: S.length, skipped: docs.length - S.length, pages: d.pages.length, front: rep.front.length, back: rep.back.length, toc: marks.toc, isbn: marks.isbn, title: marks.title, names: marks.names || 0, roles: Object.keys(ro).length, rules: rules.length, from: rep.doc.name || "" };
     return { doc: d, report: report };
   }
 
@@ -433,7 +496,7 @@
   var TOC_LINE = /(\t|\s{2,}|\.{3,}|\u2026+|\s)\d{1,4}\s*$/;
   var ISBN = /97[89](?:[-\u2010-\u2013 ]?\d){10}/g;
   var QUOTED = /^(\u00ab[^\u00ab\u00bb]+\u00bb|\u201c[^\u201c\u201d]+\u201d)$/;
-  function markFields(d, rep) {
+  function markFields(d, rep, meta) {
     var out = { toc: false, isbn: 0, title: false }, front = {};
     rep.front.forEach(function (id) { front[id] = 1; });
     var onPage = {};
@@ -485,6 +548,25 @@
       keep.t = QUOTED.test(tt) ? tt.charAt(0) + "{title}" + tt.charAt(tt.length - 1) : "{title}";
       best.p.runs = [keep];
       out.title = true;
+    }
+    // the work's own names (its Publishing title: author, title,
+    // subtitle) wherever they still stand → fields (chat-20261212-9 #3)
+    out.names = 0;
+    if (meta) {
+      [["author", "{author}"], ["subtitle", "{subtitle}"], ["title", "{title}"]].forEach(function (kv) {
+        var v = String(meta[kv[0]] || "").replace(/\s+/g, " ").trim();
+        if (v.length < 3) return;
+        d.stories.forEach(function (st) {
+          if (!onPage[st.id] || (st.ext && st.ext.hs)) return;
+          st.paras.forEach(function (p) {
+            (p.runs || []).forEach(function (r) {
+              if (typeof r.t !== "string" || r.t.indexOf(v) < 0) return;
+              r.t = r.t.split(v).join(kv[1]);
+              out.names++;
+            });
+          });
+        });
+      });
     }
     return out;
   }
@@ -611,9 +693,86 @@
     return { paras: out, n: n };
   }
 
+  // ---------- 5. The pages of a house style (inbox chat-20261212-7 #2,
+  // -8 #1, -10) ----------
+  // Each page's part of the book, worked out again whenever the house
+  // style is used, so a house style document can be edited (pages
+  // added, moved, a sample chapter written in it): 1. a page marked by
+  // hand (pagerole: ext.hsr front|body|back) is that; 2. the house's
+  // body page (ext.hs "body") and the pages that hold its titles or a
+  // page of its running text are body pages; without such a page, the
+  // first page with a title (or a page of running text) to the last
+  // with running text; 3. what lies before the first body page is
+  // front matter, after the last one back matter, between them body.
+  // → [{ pg, role }] in page order
+  var PART = { front: 1, body: 1, back: 1 };
+  function pageRoles(d) {
+    var order = M.pagesInOrder(d), h = houseOf(d), ro = (h && h.roles) || {}, idx = {};
+    order.forEach(function (p, i) { idx[p.id] = i; });
+    var titleAt = {}, bodyChars = {};
+    d.items.forEach(function (it) {
+      if (it.t !== "text" || idx[it.pg] === undefined) return;
+      var st = M.find(d.stories, it.story);
+      if (!st || (st.ext && st.ext.hs)) return;
+      (st.paras || []).forEach(function (p) {
+        var t = textOf(p).trim();
+        if (!t) return;
+        if (ro.title && p.ps === ro.title) titleAt[idx[it.pg]] = 1;
+        if (ro.body && (p.ps === ro.body || p.ps === ro.first)) bodyChars[idx[it.pg]] = (bodyChars[idx[it.pg]] || 0) + t.length;
+      });
+    });
+    // by hand (pagerole) first, then the part learning gave the page
+    var marked = order.map(function (p) { var x = p.ext || {}; return PART[x.hsr] ? x.hsr : PART[x.hs] ? x.hs : ""; });
+    var isBody = order.map(function (p, i) {
+      if (marked[i]) return marked[i] === "body";
+      return !!titleAt[i] || bodyChars[i] >= FULL_PAGE;
+    });
+    var first = isBody.indexOf(true), last = isBody.lastIndexOf(true);
+    // after the first body page, the pages with running text still belong to it
+    if (first >= 0) for (var k = last + 1; k < order.length; k++) if (!marked[k] && bodyChars[k] > 0) last = k;
+    return order.map(function (p, i) {
+      var role = marked[i] || (first < 0 ? "front" : i < first ? "front" : i > last ? "back" : "body");
+      return { pg: p, role: role };
+    });
+  }
+  // The house style as layout_book and house_pages use it: its front
+  // pages, one empty body page (the master of its first body page),
+  // its back pages; the body pages' own frames and stories go.
+  function canon(house, now) {
+    var d = JSON.parse(JSON.stringify(house)), roles = pageRoles(d);
+    var body = roles.filter(function (r) { return r.role === "body"; });
+    var tpl = body[0] ? body[0].pg : null;
+    var plain = tpl && tpl.ext && tpl.ext.hs === "body" && body.length === 1 && !d.items.some(function (it) { return it.pg === tpl.id; });
+    var changed = !plain || roles.some(function (r) { return r.role !== "body" && (!r.pg.ext || r.pg.ext.hs !== r.role); });
+    if (!changed) return house;
+    var gone = {};
+    body.forEach(function (r) { gone[r.pg.id] = 1; });
+    var bp = { id: tpl ? tpl.id : M.newId("pg"), m: stamp(now), pos: 0, ms: tpl ? tpl.ms || "" : (roles[0] && roles[0].pg.ms) || "", ext: { hs: "body" } };
+    var pages = [];
+    roles.forEach(function (r) {
+      if (r.role === "body") { if (r.pg === tpl) pages.push(bp); return; }
+      r.pg.ext = r.pg.ext || {};
+      r.pg.ext.hs = r.role;
+      pages.push(r.pg);
+    });
+    if (!tpl) {
+      var lf = -1;
+      pages.forEach(function (p, i) { if (p.ext.hs === "front") lf = i; });
+      pages.splice(lf + 1, 0, bp);
+    }
+    pages.forEach(function (p, i) { p.pos = (i + 1) * 1024; });
+    d.pages = pages;
+    d.items = d.items.filter(function (it) { return !gone[it.pg]; });
+    var used = {};
+    d.items.forEach(function (it) { if (it.story) used[it.story] = 1; });
+    d.stories = d.stories.filter(function (st) { return used[st.id]; });
+    if (d.guides) d.guides = d.guides.filter(function (g) { return !gone[g.pg]; });
+    return M.normDoc(d);
+  }
+
   var api = {
     ROLES: ROLES, GREEK: GREEK, study: study, learn: learn, apply: apply, fixText: fixText, houseOf: houseOf, wmapOf: wmapOf,
-    isSep: isSep, pnOnly: pnOnly, pnItems: pnItems, cloneMaster: cloneMaster, pnAt: pnAt
+    isSep: isSep, pnOnly: pnOnly, pnItems: pnItems, cloneMaster: cloneMaster, pnAt: pnAt, pageRoles: pageRoles, canon: canon
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LY_HOUSE = api;

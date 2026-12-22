@@ -105,6 +105,8 @@ html, body {
 .hintbox .chip, .hintbox .link { margin-top: 10px; display: inline-block; }
 .note { margin: 6px 0; }
 .note.warn { color: var(--danger); }
+.fp-list { margin: 6px 0 0; padding-left: 20px; }
+.fp-list li { margin: 4px 0; }
 .dim { color: var(--text-dim); }
 .small { font-size: 13px; }
 .link { color: var(--accent); }

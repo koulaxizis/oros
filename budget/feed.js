@@ -136,7 +136,7 @@
     return out;
   }
 
-  var api = { occurrences: occurrences, rowsOn: rowsOn, SEED_NAMES: SEED_NAMES };
+  var api = { occurrences: occurrences, rowsOn: rowsOn, catNameOf: catNameOf, SEED_NAMES: SEED_NAMES };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OrosBudgetFeed = api;
 })(typeof window !== "undefined" ? window : this);

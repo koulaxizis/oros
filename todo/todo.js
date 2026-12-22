@@ -108,6 +108,7 @@
       "toast.undone":  "Restored",
       "toast.ticked":  "Done: {t}",
       "toast.later":   "Moved to tomorrow: {t}",
+      "toast.laterTo": "Moved to {d}: {t}",
       "toast.already": "That task is already done",
       "toast.gone":    "That task is no longer on your lists",
       "toast.cleared": "Completed items cleared",
@@ -301,6 +302,7 @@
       "toast.undone":  "Επαναφέρθηκε",
       "toast.ticked":  "Έγινε: {t}",
       "toast.later":   "Μεταφέρθηκε για αύριο: {t}",
+      "toast.laterTo": "Μεταφέρθηκε για {d}: {t}",
       "toast.already": "Η εργασία έχει ήδη γίνει",
       "toast.gone":    "Η εργασία δεν υπάρχει πια στις λίστες σου",
       "toast.cleared": "Καθαρίστηκαν οι ολοκληρωμένες εργασίες",
@@ -5566,6 +5568,9 @@
   // item } } gives an open task tomorrow's date with the task's own
   // field stamp (TD-3: only "due"), Undo puts the old date back.
   // Gone or already done → a note, nothing written.
+  // Πίνακας proposal 9 (BR-TODAY-65): { later: { list, item, to } }
+  // with to = a day from today on (the week at a glance, dragged onto
+  // that day) gives the task that date instead, the same way.
   function laterFromToday(d) {
     if (!d || typeof d.list !== "string" || typeof d.item !== "string") return;
     if (document.querySelector("dialog[open]")) return;
@@ -5576,7 +5581,10 @@
     if (item.done) { showToast(t("toast.already"), false); return; }
     var tm = isoToDate(todayISO()); tm.setDate(tm.getDate() + 1);
     var old = item.due || null, next = dateToISO(tm);
-    if (old === next) { showToast(t("toast.later").replace("{t}", item.text || ""), false); return; }
+    var to = typeof d.to === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.to) && d.to >= todayISO() && dateToISO(isoToDate(d.to)) === d.to ? d.to : "";
+    if (to) next = to;
+    var said = to && to !== dateToISO(tm) ? t("toast.laterTo").replace("{d}", fmtDue(to)) : t("toast.later");
+    if (old === next) { showToast(said.replace("{t}", item.text || ""), false); return; }
     item.due = next;
     touchField(item, "due");
     save(); scheduleRender();
@@ -5590,7 +5598,7 @@
       showToast(t("toast.undone"), false);
     };
     undoViewList = view.activeList;
-    showToast(t("toast.later").replace("{t}", item.text || ""), true);
+    showToast(said.replace("{t}", item.text || ""), true);
   }
   window.__orosOpenAt = openSearchTarget;
   try {

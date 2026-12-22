@@ -24,7 +24,13 @@
 
   var MAX = 5;
   var STATE_KEY = "oros-today-tips";
-  var RULES = ["rain", "heat", "cold", "late", "busy", "water", "quiet"];
+  var RULES = ["rain", "heat", "cold", "late", "busy", "water", "quiet", "spend", "cat", "late30", "cashneg", "income"];
+  // Πίνακας proposal 8 (BR-TODAY-60): money insights from the numbers
+  // the Dashboard already read (Budget / Billing stats, the cash
+  // forecast). SPEND_UP: this month's spending over the average by 20%;
+  // CAT_UP: a category at 1.5× its usual and at least CAT_MIN more;
+  // INCOME_DAY: from this day of the month, income under half its usual.
+  var SPEND_UP = 1.2, CAT_UP = 1.5, CAT_MIN = 5000, INCOME_DAY = 20, AVG_MONTHS = 6, LATE_DAYS = 30;
   var RAIN_POP = 50, HOT_C = 32, COLD_C = 1, LATE_N = 3, LATE_OLD = 7, BUSY_N = 4, WATER_HOUR = 14;
 
   var W = {
@@ -37,7 +43,13 @@
       "tp.late0": "{n} tasks are late: start with the oldest, or give them new dates.",
       "tp.busy": "A busy day: {n} things with a time, the first at {f} and the last at {l}. Leave some room between them.",
       "tp.water": "Only {a} of {g} of water so far: a glass now helps.",
-      "tp.quiet": "A quiet day with nothing due: a good moment for a habit, a walk or a game."
+      "tp.quiet": "A quiet day with nothing due: a good moment for a habit, a walk or a game.",
+      "tp.spend": "This month's spending is already {a}, above your average of {v}. Most of it: {c}.",
+      "tp.cat": "{c} this month: {a}, usually {v}.",
+      "tp.late30": "{n} documents are more than 30 days late ({a}). The oldest: {x}, {d} days.",
+      "tp.cashneg": "Your cash goes below zero on {d} ({a}). See what is paid before then.",
+      "tp.income": "This month's income is {a}, under half your usual {v}. Anything left to invoice?",
+      "tp.nocat": "no category"
     },
     el: {
       "tp.rain": "Πιθανή βροχή σήμερα ({p}%): πάρε ομπρέλα για τις {t}, {e}.",
@@ -48,7 +60,13 @@
       "tp.late0": "{n} εργασίες καθυστερούν: ξεκίνα από την παλαιότερη ή δώσε τους νέες ημερομηνίες.",
       "tp.busy": "Γεμάτη μέρα: {n} πράγματα με ώρα, το πρώτο στις {f} και το τελευταίο στις {l}. Άφησε λίγο χρόνο ανάμεσα.",
       "tp.water": "Μόνο {a} από {g} νερό ως τώρα: ένα ποτήρι τώρα βοηθά.",
-      "tp.quiet": "Ήσυχη μέρα χωρίς εκκρεμότητες: καλή στιγμή για μια συνήθεια, μια βόλτα ή ένα παιχνίδι."
+      "tp.quiet": "Ήσυχη μέρα χωρίς εκκρεμότητες: καλή στιγμή για μια συνήθεια, μια βόλτα ή ένα παιχνίδι.",
+      "tp.spend": "Τα έξοδα του μήνα είναι ήδη {a}, πάνω από τον μέσο όρο σου ({v}). Τα περισσότερα: {c}.",
+      "tp.cat": "{c} αυτόν τον μήνα: {a}, συνήθως {v}.",
+      "tp.late30": "{n} παραστατικά καθυστερούν πάνω από 30 μέρες ({a}). Το παλαιότερο: {x}, {d} μέρες.",
+      "tp.cashneg": "Το ταμείο πέφτει κάτω από το μηδέν στις {d} ({a}). Δες τι πληρώνεται ως τότε.",
+      "tp.income": "Τα έσοδα του μήνα είναι {a}, κάτω από το μισό του συνηθισμένου ({v}). Μένει κάτι να τιμολογήσεις;",
+      "tp.nocat": "χωρίς κατηγορία"
     }
   };
   function words(lang) {
@@ -127,6 +145,55 @@
     if (wa && num(wa.total) !== null && num(wa.goal) && wa.total < wa.goal / 2 && new Date(now).getHours() >= WATER_HOUR &&
         !out.some(function (t) { return t.rule === "heat"; })) {
       add("water", fill(w["tp.water"], { a: ml(wa.total, lang), g: ml(wa.goal, lang) }), sipAct());
+    }
+    // 8. money (proposal 8): input.money = { budget, invoices, cash }
+    // from the Dashboard's own reads; amounts through input.fmt (so
+    // «Κρύψε τα ποσά» covers them).
+    var mo = isObj(input && input.money) ? input.money : null;
+    var fmt = input && typeof input.fmt === "function" ? input.fmt : function (c) { return String(Math.round(c) / 100); };
+    var b = mo && isObj(mo.budget) && Array.isArray(mo.budget.months) && mo.budget.months.length > 1 ? mo.budget : null;
+    if (b) {
+      var ms = b.months, mc = ms[ms.length - 1], past = ms.slice(0, -1).slice(-AVG_MONTHS);
+      var pO = past.filter(function (m) { return m.o > 0; }), pI = past.filter(function (m) { return m.i > 0; });
+      var avgO = pO.length ? pO.reduce(function (x, m) { return x + m.o; }, 0) / pO.length : 0;
+      var avgI = pI.length ? pI.reduce(function (x, m) { return x + m.i; }, 0) / pI.length : 0;
+      var listO = [{ k: "list", app: "budget", target: { list: "o", mk: mc.mk } }];
+      function catName(n) { return n ? n : w["tp.nocat"]; }
+      if (pO.length >= 2 && avgO > 0 && mc.o > avgO * SPEND_UP) {
+        var top = Array.isArray(mc.oc) && mc.oc[0] ? catName(mc.oc[0].n) : w["tp.nocat"];
+        add("spend", fill(w["tp.spend"], { a: fmt(mc.o, b.cur), v: fmt(Math.round(avgO), b.cur), c: top }), listO);
+      }
+      if (pO.length >= 2 && Array.isArray(mc.oc)) {
+        var best = null;
+        mc.oc.forEach(function (c) {
+          if (!c || !c.n) return;
+          var sum = 0;
+          past.forEach(function (m) { (Array.isArray(m.oc) ? m.oc : []).forEach(function (x) { if (x && x.n === c.n) sum += x.a; }); });
+          var avg = sum / past.length;
+          if (avg > 0 && c.a >= avg * CAT_UP && c.a - avg >= CAT_MIN && (!best || c.a - avg > best.d)) best = { n: c.n, a: c.a, v: avg, d: c.a - avg };
+        });
+        if (best) add("cat", fill(w["tp.cat"], { c: best.n, a: fmt(best.a, b.cur), v: fmt(Math.round(best.v), b.cur) }), listO);
+      }
+      var dom = today ? +today.slice(8, 10) : 0;
+      if (pI.length >= 2 && avgI > 0 && dom >= INCOME_DAY && mc.i < avgI / 2) {
+        add("income", fill(w["tp.income"], { a: fmt(mc.i, b.cur), v: fmt(Math.round(avgI), b.cur) }),
+          apps.invoices ? [{ k: "open", app: "invoices", target: {} }] : [{ k: "list", app: "budget", target: { list: "i", mk: mc.mk } }]);
+      }
+    }
+    var iv = mo && isObj(mo.invoices) && Array.isArray(mo.invoices.list) ? mo.invoices : null;
+    if (iv) {
+      var old30 = iv.list.filter(function (x) { return x && x.late > LATE_DAYS; });
+      if (old30.length) {
+        var sum30 = old30.reduce(function (x, d) { return x + (d.bal || 0); }, 0), o0 = old30[0];
+        add("late30", fill(w["tp.late30"], { n: old30.length, a: fmt(sum30, iv.cur), x: [o0.num, o0.who].filter(Boolean).join(" · ") || "—", d: o0.late }),
+          [{ k: "open", app: "invoices", target: { invoice: o0.id } }]);
+      }
+    }
+    var cf = mo && isObj(mo.cash) ? mo.cash : null;
+    if (cf && cf.known && isObj(cf.low) && cf.low.a < 0 && typeof cf.low.d === "string") {
+      var neg = cf.neg || cf.low.d;
+      add("cashneg", fill(w["tp.cashneg"], { d: String(neg).slice(8, 10) + "/" + String(neg).slice(5, 7), a: fmt(cf.low.a, cf.cur) }),
+        [{ k: "open", app: "budget", target: {} }]);
     }
     // 7. a quiet day
     var due = late.length + todays.filter(function (r) { return r.kind === "task" || r.time; }).length;

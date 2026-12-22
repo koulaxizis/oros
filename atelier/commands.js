@@ -134,6 +134,9 @@
       x: num(-20000, 20000), y: num(-20000, 20000), w: num(0.5, 20000), h: num(0.5, 20000), font: { t: "font" }, size: num(2, 2000), c: { t: "color" },
       align: oneOf(["", "l", "c", "r", "j"]), bold: ONOFF, fill: { t: "color" }, shape: oneOf([""].concat(SHAPES)), icon: { t: "str", max: 60 }, anim: oneOf(["", "none"].concat(ANIMS)),
       path: { t: "str", max: 1024 }, cutout: { t: "bool" } } },
+    // AT-DUP (shared inbox 2026-12-21): a copy of each design, and whole designs deleted
+    duplicate: { kind: "copy", args: { title: { t: "str", max: 120 } } },
+    "delete": { kind: "del", args: {} },
     brand: { kind: "doc", args: { fonts: { t: "bool", def: 1 }, palette: { t: "bool", def: 1 } } },
     resize: { kind: "size", args: { sizes: { t: "list", of: SIZE, min: 1, max: 12 }, copies: { t: "bool", def: 1 } } },
     export: { kind: "out", args: { fmt: { t: "enum", v: ["png", "jpg", "pdf"], def: "png" }, scale: { t: "enum", v: [1, 2, 3], def: 1 }, dpi: { t: "enum", v: [150, 300], def: 300 }, out: { t: "str", max: 1030 } } },
@@ -142,6 +145,11 @@
   };
   // AT-PIC: a new photo takes every field of photo (shape is add's own)
   Object.keys(PHOTO).forEach(function (k) { if (!CATALOG.add.args[k]) CATALOG.add.args[k] = PHOTO[k]; });
+  // AT-ADD2 (shared inbox 2026-12-21): a new text takes textstyle's text
+  // fields, and any new element place's opacity and rot, in the same step
+  var ADD_TEXT = ["ital", "under", "caps", "lh", "track", "effect", "outline", "outline_w", "curve"];
+  ADD_TEXT.forEach(function (k) { CATALOG.add.args[k] = CATALOG.textstyle.args[k]; });
+  ["opacity", "rot"].forEach(function (k) { CATALOG.add.args[k] = CATALOG.place.args[k]; });
   var ORDER = Object.keys(CATALOG);
   var MAX_STEPS = 40;
   // Commands that pick elements: the ones that remove need a pick.
@@ -172,10 +180,12 @@
     "rename: the design's name becomes `title`",
     "animate: the entrance animation of the picked elements (for video, GIF and the preview): anim " + ANIMS.join("|") + " (type: texts only) or none",
     "pagetime: for `pages`, secs (how long each page shows in a video, 1-60) and trans (the transition to it: " + TRANSITIONS.join("|") + ")",
-    "add: a new element on page `page` (1 = first): what text (needs text; font, size, c, align l|c|r|j, bold) | shape (shape, fill) | icon (icon = a word for it, like heart, phone, star; c) | line (c) | photo (needs path: a picture file in Claude's folders on the orOS disk, as files_list shows it; w or h alone keeps its proportions, both crop it to fill the box; shape for its mask, e.g. circle, and every field of photo, e.g. shadow_kind glow, blur; cutout true removes its background on the device when the commands run); x, y, w, h in the design's unit (left out: centred, a sensible size); anim. Fonts: any Fontsource family by id (fs_ + its Fontsource id with _ for -, e.g. fs_eb_garamond, fs_noto_serif_display, fs_gfs_didot, fs_inter) works in add and textstyle without a collection; ital and bold use the family's own files where it has them (GFS Didot has only regular)",
+    "add: a new element on page `page` (1 = first): what text (needs text; font, size, c, align l|c|r|j, bold) | shape (shape, fill) | icon (icon = a word for it, like heart, phone, star; c) | line (c) | photo (needs path: a picture file in Claude's folders on the orOS disk, as files_list shows it; w or h alone keeps its proportions, both crop it to fill the box; shape for its mask, e.g. circle, and every field of photo, e.g. shadow_kind glow, blur; cutout true removes its background on the device when the commands run); x, y, w, h in the design's unit (left out: centred, a sensible size); anim; a text also takes ital, under, caps, lh, track, effect, outline, outline_w, curve as textstyle sets them, and every element opacity and rot as place sets them. Fonts: any Fontsource family by id (fs_ + its Fontsource id with _ for -, e.g. fs_eb_garamond, fs_noto_serif_display, fs_gfs_didot, fs_inter) works in add and textstyle without a collection; ital and bold use the family's own files where it has them (GFS Didot has only regular)",
     "brand: use the user's brand kit: fonts (titles get the heading font, the rest the body font) and palette (the design's main colours become the kit's colours, white and black stay); false skips one",
     "resize: new sizes: sizes [{w, h, u px|mm}] (1-12); copies true (the default) keeps the design and makes a copy per size, and the commands after it change the copies; copies false changes the design itself to the first size",
     "export: the designs as files: fmt png|jpg|pdf, scale 1|2|3 (png, jpg), dpi 150|300 (pdf); with out (a folder of Claude's on the orOS disk such as Drive/Designs with Files at «may change») they are saved there (never over a file) and the answer lists them, else the user saves them",
+    "duplicate: a copy of each design under title (left out: «<name> (copy)»), in the same folder; the commands after it change the copy and the design stays as it is (a routine reuses a prototype: designs named, duplicate, then settext / add…)",
+    "delete: (alone) the designs go away whole; the owner is always asked on the device first, with each design's name, pages and last change, and nothing goes without their Delete; Undo brings them back; dry_run shows what would go. Name one of two designs with the same name by its id (read_in_app shows it; several ids comma separated)",
     "create: a new design (only as the first command, with designs new): title, w, h, u px|mm, n pages (1-100), fill (background colour); the commands after it fill it in (add, bg, pagetime…)"
   ].join("\n");
 
@@ -229,6 +239,10 @@
     if (raw.op === "pagetime" && st.secs === null && !st.trans) return { err: "pagetime: give secs or trans" };
     if (raw.op === "add" && st.what === "text" && !given(st.text)) return { err: "add: a text needs text" };
     if (raw.op === "add" && st.what === "icon" && !given(st.icon)) return { err: "add: an icon needs icon (a word for it)" };
+    if (raw.op === "add" && st.what !== "text") {
+      var tf = ADD_TEXT.filter(function (k) { return given(st[k]); });
+      if (tf.length) return { err: "add: " + tf.join(", ") + (tf.length > 1 ? " are" : " is") + " for what text" };
+    }
     if (raw.op === "brand" && !st.fonts && !st.palette) return { err: "brand: fonts and palette are both false" };
     return { step: st };
   }
@@ -245,6 +259,7 @@
     });
     if (errs.length) return { ok: false, err: errs.slice(0, 6).join(". ") };
     if (steps.some(function (st, i) { return st.op === "create" && i > 0; })) return { ok: false, err: "create can only be the first command" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "delete"; })) return { ok: false, err: "delete goes alone (send it as its own edit_in_app call)" };
     return { ok: true, steps: steps };
   }
 
@@ -660,7 +675,7 @@
         doc.items.forEach(function (it) { stamp(it, nw); });
         return 1;
       }
-      case "export": case "create": return 0;
+      case "export": case "create": case "duplicate": case "delete": return 0;   // AT-DUP: done by assist.js
       case "bleed": {
         if (!doc.setup || doc.setup.unit !== "mm") { note(env, "screenBleed"); return 0; }
         var v = r2(st.mm * PT_PER.mm);
@@ -742,12 +757,36 @@
       if (st.y === null) spec.y = r2((H - spec.h) / 2);
     }
     if (st.anim && st.anim !== "none" && !(st.anim === "type" && k !== "text")) spec.an = st.anim;
-    if (env.addItem) return env.addItem(doc, pg.id, spec, env.now) ? 1 : 0;
-    var it = { id: newId(env, "it"), m: env.now, t: k === "line" ? "line" : "rect", pg: pg.id, x: spec.x, y: spec.y, w: spec.w, h: spec.h, z: 1, ax: {} };
-    Object.keys(spec).forEach(function (f) { if (["x", "y", "w", "h", "ext"].indexOf(f) < 0) it.ax[f] = spec[f]; });
-    if (spec.ext) it.ext = spec.ext;
-    doc.items.push(it);
+    var it;
+    if (env.addItem) it = env.addItem(doc, pg.id, spec, env.now);
+    else {
+      it = { id: newId(env, "it"), m: env.now, t: k === "line" ? "line" : "rect", pg: pg.id, x: spec.x, y: spec.y, w: spec.w, h: spec.h, z: 1, ax: {} };
+      Object.keys(spec).forEach(function (f) { if (["x", "y", "w", "h", "ext"].indexOf(f) < 0) it.ax[f] = spec[f]; });
+      if (spec.ext) it.ext = spec.ext;
+      doc.items.push(it);
+    }
+    if (!it) return 0;
+    addLook(doc, it, st, env);
     return 1;
+  }
+  // AT-ADD2: what add takes of textstyle and place, set as those set it;
+  // a text's box follows its new look (height, centred when y was left out)
+  function addLook(doc, it, st, env) {
+    var styled = it.ax && it.ax.k === "text" && ADD_TEXT.some(function (k) { return given(st[k]); });
+    if (styled) {
+      var ts = { op: "textstyle" };
+      Object.keys(CATALOG.textstyle.args).forEach(function (k) {
+        var sp = CATALOG.textstyle.args[k];
+        ts[k] = ADD_TEXT.indexOf(k) >= 0 && given(st[k]) ? st[k] : sp.def !== undefined ? sp.def : null;
+      });
+      editItem(it, ts, doc);
+      if (env.textHeight && st.h === null) {
+        it.h = r2(env.textHeight(it));
+        if (st.y === null) it.y = r2((doc.setup.h - it.h) / 2);
+      }
+    }
+    if (st.opacity !== null && st.opacity !== undefined && st.opacity !== 100) it.op = st.opacity;
+    if (st.rot !== null && st.rot !== undefined && st.rot !== 0) it.rot = st.rot;
   }
 
   // AT-PIC: a picture file as a new photo. w or h alone keeps its
@@ -774,6 +813,7 @@
     }
     if (!it) return 0;
     editItem(it, Object.assign({}, st, { op: "photo" }), doc);
+    addLook(doc, it, st, env);
     if (env.normItem) {
       var n = env.normItem(it), i = doc.items.indexOf(it);
       if (n && i >= 0) { doc.items[i] = n; it = n; }
@@ -913,7 +953,26 @@
     else if (designs === "named") {
       var q = norm(name);
       if (!q) return { ok: false, err: "give the design's name" };
+      // AT-DUP (as Layout's AS-DUP, LY-IDS): a design is also named by its
+      // id (read_in_app shows it), several by ids comma separated, and a
+      // name two designs share is never taken as both of them
+      var byId = docs.filter(function (d) { return d.id === String(name).trim(); });
+      if (byId.length) return { ok: true, docs: [{ id: byId[0].id, name: byId[0].name || "" }] };
+      var idl = String(name).split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+      if (idl.length > 1 && idl.every(function (x) { return /^doc-[A-Za-z0-9_-]{4,40}$/.test(x); })) {
+        var seenI = {}, many = [];
+        for (var ii = 0; ii < idl.length && ii < 60; ii++) {
+          var hit = docs.filter(function (d) { return d.id === idl[ii]; })[0];
+          if (!hit) return { ok: false, err: "no design has the id " + JSON.stringify(idl[ii]) };
+          if (!seenI[hit.id]) { seenI[hit.id] = 1; many.push({ id: hit.id, name: hit.name || "" }); }
+        }
+        return { ok: true, docs: many };
+      }
       list = docs.filter(function (d) { return norm(d.name) === q; });
+      if (list.length > 1) {
+        return { ok: false, err: list.length + " designs are called " + JSON.stringify(String(name).slice(0, 80)) + " (ids " + list.slice(0, 20).map(function (d) { return d.id; }).join(", ") +
+          "); give the id of the one you mean as name (read_in_app shows each one), or several ids comma separated" };
+      }
       if (!list.length) list = docs.filter(function (d) { return norm(d.name).indexOf(q) >= 0; });
       if (!list.length) return { ok: false, err: "no design is called " + JSON.stringify(String(name).slice(0, 80)) + "; designs: " + docs.slice(0, 30).map(function (d) { return JSON.stringify(d.name || "Untitled"); }).join(", ") };
       if (list.length > 1 && !docs.some(function (d) { return norm(d.name) === q; })) {
@@ -940,6 +999,18 @@
   // designs; files: designs exported.
   function preview(data, ids, steps, ctx) {
     var docs = data && Array.isArray(data.docs) ? data.docs : [], out = { n: 0, d: 0, per: [], cut: 0, made: 0, files: 0, notes: [] };
+    // AT-DUP: delete removes whole designs (counted as removals, so the owner is asked)
+    if (steps.length && steps[0].op === "delete") {
+      out.rm = 0;
+      ids.forEach(function (id) {
+        var src = docs.filter(function (d) { return d.id === id; })[0];
+        if (!src) return;
+        out.n++; out.d++; out.rm++;
+        out.per.push({ id: id, name: src.name || "", n: 1, pages: Array.isArray(src.pages) ? src.pages.length : 0, m: typeof src.m === "number" ? src.m : 0 });
+      });
+      out.del = 1;
+      return out;
+    }
     function run(w, list, name, id) {
       var k = 0, env = { now: 1, notes: out.notes, brand: ctx && ctx.brand || null };
       list.forEach(function (st) {
@@ -947,6 +1018,7 @@
         if (kind === "async") { out.cut += apply(w, st, env); return; }
         if (kind === "out") { out.files++; return; }
         if (kind === "size" && st.copies) { out.made += st.sizes.length; return; }
+        if (kind === "copy") { out.made++; return; }
         k += apply(w, st, env);
       });
       out.n += k;
@@ -999,7 +1071,7 @@
   // style: the stored My style profile (optional)
   function outline(doc, style) {
     var pages = pagesOf(doc), n = 0, cut = false;
-    var o = { name: doc.name || "", size: inUnit(doc, doc.setup.w) + " × " + inUnit(doc, doc.setup.h) + " " + unitOf(doc), pages: [] };
+    var o = { id: doc.id, name: doc.name || "", size: inUnit(doc, doc.setup.w) + " × " + inUnit(doc, doc.setup.h) + " " + unitOf(doc), pages: [] };
     var my = styleOf(style, styleKind(doc.setup.w, doc.setup.h));
     if (my) o.style = my;
     if (unitOf(doc) === "mm") o.bleed_mm = r2((doc.setup.bleed || 0) / PT_PER.mm);

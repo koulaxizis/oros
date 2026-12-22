@@ -379,7 +379,13 @@
     function level(ps) { if (!(ps in lvl)) lvl[ps] = O.level(doc, ps); return lvl[ps]; }
     EP = { n: 0, notes: [], xr: L && L.xr };
     var anchors = {};
-    function newChapter() { flushNotes(); cur = { n: chapters.length + 1, html: [], title: "", ids: 0, notes: [] }; chapters.push(cur); }
+    // T5 (Standard Ebooks manual): chapters before the first heading are
+    // front matter, the rest body matter; a chapter that opens with a
+    // level 1-2 heading is one <section epub:type="chapter">
+    var seenHead = false;
+    // only page marks and anchors (nothing a reader sees)
+    function onlyMarks(h) { return !String(h).replace(/<span[^>]*><\/span>/g, "").replace(/^<div>\s*<\/div>$/, ""); }
+    function newChapter() { flushNotes(); cur = { n: chapters.length + 1, html: [], title: "", ids: 0, notes: [], front: !seenHead }; chapters.push(cur); }
     function flushNotes() { if (cur && EP.notes.length) { cur.notes = cur.notes.concat(EP.notes); EP.notes = []; } }
     function aidAttr(para) {
       var a = para.ext && para.ext.aid;
@@ -464,6 +470,9 @@
         var hid = "h" + (++cur.ids);
         var ha = aidAttr(para);
         if (ha) cur.html.push("<span" + ha + "></span>");
+        var bare = cur.html.every(onlyMarks);
+        if (!seenHead && lv <= 2) { seenHead = true; if (bare) cur.front = false; }
+        if (!cur.sec && lv <= 2 && !cur.front && bare) cur.sec = hid;
         cur.html.push("<h" + lv + " id=\"" + hid + "\" class=\"" + para.ps + "\">" + inner + "</h" + lv + ">");
         heads.push({ t: text.slice(0, 300), lvl: lv, file: cur.n, id: hid });
         if (!cur.title) cur.title = text.slice(0, 200);
@@ -484,12 +493,21 @@
           report.joined = (report.joined || 0) + 1;
           return;
         }
+        // a scene break (only * ⁂ ✻ ⸻ ~ # · • – — and spaces): <hr/>, its
+        // marks shown by CSS (Standard Ebooks manual)
+        if (text.length <= 24 && /^[\s*\u2042\u273b\u2e3b~#\u00b7\u2022\u2013\u2014\u2731\u2733\u274b\u2051\u2234\u2235\u25c6\u25c7\u2766\u2767]+$/.test(text) && /\S/.test(text)) {
+          cur.html.push(mk + "<hr class=\"sb\" data-sb=\"" + esc(text.replace(/\s+/g, " ").trim()) + "\"/>");
+          report.sceneBreaks = (report.sceneBreaks || 0) + 1;
+          lastP = null;
+          return;
+        }
         cur.html.push("<p" + aidAttr(para) + " class=\"" + para.ps + "\">" + inner + "</p>");
         lastP = { ch: cur, at: cur.html.length - 1, st: e.st.id, page: e.page, text: text };
       }
     });
     closeList();
     if (!chapters.length) newChapter();
+    if (!seenHead) chapters.forEach(function (c0) { c0.front = false; });   // no chapter headings: all of it is the body
     flushNotes();
     // cross-references: to the chapter file their paragraph went to
     chapters.forEach(function (ch) {
@@ -519,7 +537,9 @@
     return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE html>\n" +
       "<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\" xml:lang=\"" + lang + "\" lang=\"" + lang + "\">\n" +
       "<head>\n<meta charset=\"UTF-8\"/>\n<title>" + esc(ch.title || title) + "</title>\n<link rel=\"stylesheet\" type=\"text/css\" href=\"../css/book.css\"/>\n</head>\n" +
-      "<body>\n" + ch.html.join("\n") + "\n</body>\n</html>\n";
+      "<body epub:type=\"" + (ch.front ? "frontmatter" : "bodymatter") + "\">\n" +
+      (ch.sec ? "<section epub:type=\"chapter\" role=\"doc-chapter\" aria-labelledby=\"" + ch.sec + "\">\n" + ch.html.join("\n") + "\n</section>" : ch.html.join("\n")) +
+      "\n</body>\n</html>\n";
   }
 
   // nested <ol> of the headings (a level can only go one deeper)
@@ -694,6 +714,10 @@
         css.push("sup { font-size: 0.65em; line-height: 0; }");
         css.push("figure.fig { margin: 1em 0; text-align: center; page-break-inside: avoid; break-inside: avoid; }");
         css.push("figure.fig img { max-width: 100%; height: auto; }");
+        // T5 (Standard Ebooks manual): no indent right after a heading or a
+        // scene break; a scene break is an <hr/> showing its own marks
+        css.push("h1 + p[class], h2 + p[class], h3 + p[class], h4 + p[class], h5 + p[class], h6 + p[class], hr + p[class] { text-indent: 0; }");
+        css.push("hr.sb { border: 0; height: auto; margin: 1.5em 0; text-align: center; overflow: visible; } hr.sb::after { content: attr(data-sb); }");
         css.push("figure.fig figcaption { margin-top: 0.4em; }");
         css.push("table.tbl { border-collapse: collapse; width: 100%; margin: 1em 0; } table.tbl th, table.tbl td { border: 1px solid #000; padding: 0.25em 0.4em; vertical-align: top; text-align: left; } table.tbl th { font-weight: bold; }");
         Object.keys(c.psUsed).sort().forEach(function (id) {

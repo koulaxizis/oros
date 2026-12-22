@@ -16,13 +16,18 @@
 //     repair and parking) with the kind, the height, "drinking water"
 //     yes / no / not known, seasonal and fee; a category may union
 //     several Overpass filters (q as a list).
+//   - Since maps transit wave T8 (v1.2.0): place details kept with an
+//     offline map pack (one Overpass query for every category in the
+//     pack's box, compacted to the tags Discover shows), matched to a
+//     category on the device, so Places and "Open now" work offline;
+//     wheelchair access, diets and card payment in the details.
 //   - Wikipedia geosearch URL + parsing, Panoramax search URL +
 //     parsing. All three are free, keyless and CORS-open.
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.1.0";
+  var VER = "1.2.0";
   var DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
   var DAY_MIN = 1440;
 
@@ -268,12 +273,89 @@
         phone: clean(t.phone || t["contact:phone"] || "", 60),
         site: /^https?:\/\/[^\s"<>]+$/i.test(site) ? site : "",
         addr: clean([t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" "), 120),
-        d: from ? Math.round(dist(from, { lat: lat, lon: lon })) : 0
+        d: from ? Math.round(dist(from, { lat: lat, lon: lon })) : 0,
+        wheel: /^(yes|limited|no)$/.test(t.wheelchair || "") ? t.wheelchair : "",
+        diet: ["vegan", "vegetarian", "gluten_free"].filter(function (k) { return /^(yes|only)$/.test(t["diet:" + k] || ""); }),
+        cards: cardsOf(t)
       });
     });
     out.sort(function (a, b) { return a.d - b.d || (a.id < b.id ? -1 : 1); });
     return out;
   }
+  // card payment: "yes" | "no" | "" (not known)
+  function cardsOf(t) {
+    var k = ["payment:cards", "payment:credit_cards", "payment:debit_cards", "payment:contactless"];
+    var v = k.map(function (x) { return t[x]; });
+    if (v.indexOf("yes") >= 0) return "yes";
+    if (t["payment:cards"] === "no" || (v[1] === "no" && v[2] === "no")) return "no";
+    return "";
+  }
+
+  // ---------- place details kept with an offline pack (T8) ----------
+  // One Overpass filter, as written in CATS, against a place's tags.
+  var FILTER_RE = /\["([^"]+)"(=|!=|~|!~)"([^"]*)"\]/g;
+  function matchQ(q, t) {
+    var m, n = 0;
+    FILTER_RE.lastIndex = 0;
+    while ((m = FILTER_RE.exec(q))) {
+      n++;
+      var v = t[m[1]], op = m[2];
+      if (op === "=" && v !== m[3]) return false;
+      if (op === "!=" && v === m[3]) return false;
+      if (op === "~" && (v === undefined || !new RegExp(m[3]).test(v))) return false;
+      if (op === "!~" && v !== undefined && new RegExp(m[3]).test(v)) return false;
+    }
+    return n > 0;
+  }
+  function inCat(c, t) {
+    return (Array.isArray(c.q) ? c.q : [c.q]).some(function (q) { return matchQ(q, t); });
+  }
+  //   bbox [w, s, e, n] → one query for every category in the box
+  function areaQuery(bbox) {
+    if (!Array.isArray(bbox) || bbox.length !== 4 || !bbox.every(isFinite)) return "";
+    var box = "(" + [bbox[1], bbox[0], bbox[3], bbox[2]].map(r6).join(",") + ")";
+    var parts = [];
+    CATS.forEach(function (c) { (Array.isArray(c.q) ? c.q : [c.q]).forEach(function (q) { parts.push("nwr" + q + box + ";"); }); });
+    return "[out:json][timeout:180][maxsize:268435456];(" + parts.join("") + ");out tags center;";
+  }
+  var KEEP = /^(name(:[a-z]{2})?|brand|operator|opening_hours|phone|contact:phone|contact:website|website|addr:street|addr:housenumber|ele|drinking_water|drinking_water:legal|seasonal|fee|wheelchair|diet:(vegan|vegetarian|gluten_free)|payment:(cards|credit_cards|debit_cards|contactless)|amenity|shop|tourism|leisure|natural|man_made|access)$/;
+  //   Overpass JSON → { v: 1, at, rows: [[id, lat, lon, tags]] }, only
+  //   places of a category, only the tags Discover reads
+  function compactArea(json, at) {
+    var els = json && Array.isArray(json.elements) ? json.elements : [];
+    var rows = [], seen = {};
+    for (var i = 0; i < els.length && rows.length < 200000; i++) {
+      var e = els[i];
+      if (!e || !e.tags || (e.type !== "node" && e.type !== "way" && e.type !== "relation")) continue;
+      var lat = e.type === "node" ? e.lat : e.center && e.center.lat;
+      var lon = e.type === "node" ? e.lon : e.center && e.center.lon;
+      if (typeof lat !== "number" || typeof lon !== "number") continue;
+      var id = e.type.charAt(0) + e.id;
+      if (seen[id] || !CATS.some(function (c) { return inCat(c, e.tags); })) continue;
+      seen[id] = 1;
+      var t = {};
+      Object.keys(e.tags).forEach(function (k) { if (KEEP.test(k) && typeof e.tags[k] === "string") t[k] = e.tags[k].slice(0, 600); });
+      rows.push([id, Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6, t]);
+    }
+    return { v: 1, at: typeof at === "number" ? at : 0, rows: rows };
+  }
+  //   the places of a category within the radius, from kept rows,
+  //   as parseNearby gives them (at most 200, nearest first)
+  function nearbyKept(rows, catId, lat, lon, radius, lang) {
+    var c = catById(catId);
+    if (!c || !Array.isArray(rows)) return [];
+    var from = { lat: lat, lon: lon }, r = Math.max(100, Math.min(5000, radius || 1500)), els = [];
+    for (var i = 0; i < rows.length; i++) {
+      var w = rows[i];
+      if (!Array.isArray(w) || !w[3] || dist(from, { lat: w[1], lon: w[2] }) > r || !inCat(c, w[3])) continue;
+      var type = { n: "node", w: "way", r: "relation" }[String(w[0]).charAt(0)];
+      if (!type) continue;
+      els.push(type === "node" ? { type: type, id: +String(w[0]).slice(1), lat: w[1], lon: w[2], tags: w[3] }
+                               : { type: type, id: +String(w[0]).slice(1), center: { lat: w[1], lon: w[2] }, tags: w[3] });
+    }
+    return parseNearby({ elements: els }, catId, from, lang).slice(0, 200);
+  }
+
   // Radius that covers the visible map, within limits
   function radiusFor(center, corner) {
     return Math.max(300, Math.min(5000, Math.round(dist(center, corner))));
@@ -283,17 +365,21 @@
   // The app language's Wikipedia (el, de…); a language not listed asks English.
   var WIKI_LANGS = ["en", "el", "de", "fr", "es", "it", "pt", "nl", "pl", "ru", "uk", "tr", "sv", "cs", "ro", "hu",
     "fi", "da", "no", "bg", "sr", "hr", "sq", "ja", "zh", "ko", "ar", "he", "fa", "hi"];
-  function wikiLang(lang) { return WIKI_LANGS.indexOf(lang) >= 0 ? lang : "en"; }
-  function wikiUrl(lang, lat, lon, radius) {
-    var l = wikiLang(lang);
+  // Transit T7: Wikivoyage (travel guides) on the same API, in the
+  // languages it has.
+  var VOY_LANGS = ["en", "de", "el", "fr", "it", "es", "nl", "pl", "ru", "uk", "pt", "sv", "fi", "zh", "ja", "he", "fa", "tr", "vi"];
+  function wikiLang(lang, site) { var L2 = site === "wikivoyage" ? VOY_LANGS : WIKI_LANGS; return L2.indexOf(lang) >= 0 ? lang : "en"; }
+  function wikiSite(site) { return site === "wikivoyage" ? "wikivoyage" : "wikipedia"; }
+  function wikiUrl(lang, lat, lon, radius, site) {
+    var l = wikiLang(lang, site);
     var r = Math.max(10, Math.min(10000, Math.round(radius || 5000)));
-    return "https://" + l + ".wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*" +
+    return "https://" + l + "." + wikiSite(site) + ".org/w/api.php?action=query&format=json&formatversion=2&origin=*" +
       "&generator=geosearch&ggscoord=" + r6(lat) + "%7C" + r6(lon) + "&ggsradius=" + r + "&ggslimit=50" +
       "&prop=coordinates%7Cpageimages%7Cdescription&piprop=thumbnail&pithumbsize=160&pilimit=50";
   }
-  function parseWiki(json, lang, from) {
+  function parseWiki(json, lang, from, site) {
     var pages = json && json.query && Array.isArray(json.query.pages) ? json.query.pages : [];
-    var l = wikiLang(lang), out = [];
+    var l = wikiLang(lang, site), out = [];
     pages.forEach(function (p) {
       if (!p || typeof p.title !== "string" || !Array.isArray(p.coordinates) || !p.coordinates[0]) return;
       var c = p.coordinates[0];
@@ -303,7 +389,7 @@
       out.push({
         id: "w" + (p.pageid || p.title), title: clean(p.title, 200), desc: clean(p.description || "", 200),
         lat: c.lat, lon: c.lon, thumb: th,
-        url: "https://" + l + ".wikipedia.org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_")),
+        url: "https://" + l + "." + wikiSite(site) + ".org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_")),
         d: from ? Math.round(dist(from, { lat: c.lat, lon: c.lon })) : 0
       });
     });
@@ -346,7 +432,8 @@
   var api = {
     VER: VER, DAYS: DAYS, CATS: CATS, PANORAMAX: PANORAMAX, eleOf: eleOf, kindOf: kindOf, drinkOf: drinkOf,
     parseHours: parseHours, status: status,
-    catById: catById, nearbyQuery: nearbyQuery, parseNearby: parseNearby, dist: dist, radiusFor: radiusFor,
+    catById: catById, nearbyQuery: nearbyQuery, parseNearby: parseNearby, cardsOf: cardsOf,
+    matchQ: matchQ, areaQuery: areaQuery, compactArea: compactArea, nearbyKept: nearbyKept, dist: dist, radiusFor: radiusFor,
     wikiUrl: wikiUrl, parseWiki: parseWiki, photosUrl: photosUrl, parsePhotos: parsePhotos
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
