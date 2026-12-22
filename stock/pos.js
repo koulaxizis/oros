@@ -84,7 +84,12 @@
       tillGo: "Make this device a till", tillStop: "Stop till-only mode", tillIs: "This device is a till-only device.",
       tillNeedLock: "Turn on the screen lock first. Its PIN becomes the owner's PIN.", tillLock: "Screen lock settings",
       tillQ: "From now on orOS on this device opens only the till. You get back in with the screen-lock PIN (Owner: open orOS). Go on?",
-      tillStopped: "This device is no longer a till."
+      tillStopped: "This device is no longer a till.",
+      fpT: "Fixed book price", fpQ: "These books are inside the 18 months of the fixed book price and go under 90% of their price:",
+      fpRow: "{n}: {g}, lowest {f} until {d}", fpLine: "Fixed book price: lowest {f} until {d}", fpWho: "Allowed buyer",
+      fpShop: "Bookshop (wholesale)", fpAuthor: "The author", fpBody: "Public or non-profit cultural body",
+      fpRShop: "Fixed price: bookshop", fpRAuthor: "Fixed price: author", fpRBody: "Fixed price: public/cultural body",
+      fpGo: "Charge for this buyer", fpFix: "Fix the price", fpPl: "Inside the fixed book price and under 90% with this list ({n}): {list}"
     },
     el: {
       "pos.title": "Σημείο πώλησης (POS)", pl: "Τιμοκατάλογος", retail: "Λιανική", wh: "Αποθήκη",
@@ -147,7 +152,12 @@
       tillGo: "Κάνε αυτή τη συσκευή ταμείο", tillStop: "Τέλος λειτουργίας μόνο ταμείου", tillIs: "Αυτή η συσκευή είναι μόνο ταμείο.",
       tillNeedLock: "Άνοιξε πρώτα το κλείδωμα οθόνης. Το PIN του γίνεται το PIN του ιδιοκτήτη.", tillLock: "Ρυθμίσεις κλειδώματος οθόνης",
       tillQ: "Από εδώ και πέρα το orOS σε αυτή τη συσκευή ανοίγει μόνο το ταμείο. Ξαναμπαίνεις με το PIN του κλειδώματος οθόνης (Ιδιοκτήτης: άνοιγμα orOS). Συνέχεια;",
-      tillStopped: "Η συσκευή δεν είναι πια ταμείο."
+      tillStopped: "Η συσκευή δεν είναι πια ταμείο.",
+      fpT: "Ενιαία τιμή βιβλίου", fpQ: "Αυτά τα βιβλία είναι μέσα στο 18μηνο της ενιαίας τιμής και πέφτουν κάτω από το 90% της τιμής τους:",
+      fpRow: "{n}: {g}, κατώτατη {f} έως {d}", fpLine: "Ενιαία τιμή: κατώτατη {f} έως {d}", fpWho: "Επιτρεπτός αγοραστής",
+      fpShop: "Βιβλιοπωλείο (χονδρική)", fpAuthor: "Ο συγγραφέας", fpBody: "Δημόσιος ή μη κερδοσκοπικός πολιτιστικός φορέας",
+      fpRShop: "Ενιαία τιμή: βιβλιοπωλείο", fpRAuthor: "Ενιαία τιμή: συγγραφέας", fpRBody: "Ενιαία τιμή: φορέας",
+      fpGo: "Χρέωση για αυτόν τον αγοραστή", fpFix: "Διόρθωση τιμής", fpPl: "Μέσα στην ενιαία τιμή και κάτω από 90% με αυτόν τον τιμοκατάλογο ({n}): {list}"
     }
   };
 
@@ -163,6 +173,19 @@
     return s;
   }
   function D() { return api.data(); }
+  // FBP W3: Publishing's titles inside the fixed book price, by ISBN
+  // (publish/core.js fpList, read from Publishing's own store; never written)
+  function fpIdx() {
+    var C = window.OrosPublishCore, o = {};
+    if (!C || !C.fpList) return o;
+    try {
+      var raw = JSON.parse(localStorage.getItem("oros-publish-data") || "null");
+      if (!raw || typeof raw !== "object") return o;
+      C.fpList(C.normalize(raw), api.todayYmd()).forEach(function (r) { if (r.isbn && r.floor > 0) o[r.isbn] = { t: r.t, floor: r.floor, until: r.until }; });
+    } catch (e) {}
+    return o;
+  }
+  function fpDate(ymd) { return String(ymd || "").split("-").reverse().join("/"); }
   function el(tag, cls, txt) { return api.el(tag, cls, txt); }
   function btn(label, cls, fn) { return api.button(label, cls, fn); }
   function byItem(id) { return api.byItem(id); }
@@ -516,6 +539,8 @@
       ul.innerHTML = "";
       if (!cart.length) ul.appendChild(el("li", "muted pad", t("empty")));
       var charged = cartLines();
+      var fpU = {};
+      if (P.fpUnder) P.fpUnder(D(), charged, fpIdx()).forEach(function (x) { fpU[x.i] = x; });
       cart.forEach(function (l, ix) {
         var it = lineItem(l), cl = charged[ix];
         var p = cl.p;
@@ -526,6 +551,7 @@
         sub.appendChild(el("span", "", api.money(gross(p, it.vat)) + " · " + it.vat + "%"));
         if (cl.p0) sub.appendChild(el("span", "pos-was", t("was") + " " + api.money(gross(cl.p0, it.vat))));
         bd.appendChild(sub);
+        if (fpU[l.i]) bd.appendChild(el("span", "r-sub warn pos-fp", t("fpLine", { f: api.money(fpU[l.i].f), d: fpDate(fpU[l.i].until) })));
         li.appendChild(bd);
         var db = el("button", "icon-btn ctr-btn pos-ldisc" + (l.dl ? " on" : ""), "%");
         db.type = "button";
@@ -606,7 +632,7 @@
       else { msg.textContent = t("unknown", { c: q }); msg.hidden = false; paintGrid(); }
     });
 
-    var capOk = false;
+    var capOk = false, fpOk = false;
     function charge(force) {
       if (!cart.length) return;
       var lines = cartLines();
@@ -624,6 +650,18 @@
       if (cap && pc > cap && !capOk) {
         if (isTill()) { owner(function () { capOk = true; charge(true); capOk = false; }, t("ownDisc", { p: pc })); return; }
         msg.textContent = t("discMax", { p: cap, q: pc }); msg.hidden = false; return;
+      }
+      // FBP W3: a book inside the fixed book price under 90% asks who buys (never blocks)
+      if (!fpOk && P.fpUnder) {
+        var fu = P.fpUnder(D(), lines, fpIdx());
+        if (fu.length) {
+          fpDialog(fu, function (why) {
+            saleDc = (saleDc ? why + " · " + saleDc : why).slice(0, 40);
+            fpOk = true; capOk = true;
+            try { charge(true); } finally { fpOk = false; capOk = false; }
+          });
+          return;
+        }
       }
       var pays = null;
       if (payMode === "split") {
@@ -654,6 +692,24 @@
     api.showDialog(dlg);
     paint();
     scan.focus();
+  }
+
+  // ---------- FBP W3: under the fixed book price ----------
+  // Lists the lines, asks who buys; onGo(reason) charges, Fix closes.
+  function fpDialog(rows, onGo) {
+    var dlg = api.makeDialog("st-pos-fp");
+    dlg.appendChild(el("div", "dlg-title", t("fpT")));
+    dlg.appendChild(el("p", "dlg-sub", t("fpQ")));
+    var ul = el("ul", "pos-fp-list");
+    rows.forEach(function (r) { ul.appendChild(el("li", "", t("fpRow", { n: r.n, g: api.money(r.g), f: api.money(r.f), d: fpDate(r.until) }))); });
+    dlg.appendChild(ul);
+    var who = api.selectInput([["fpRShop", t("fpShop")], ["fpRAuthor", t("fpAuthor")], ["fpRBody", t("fpBody")]], "fpRShop");
+    dlg.appendChild(api.field(t("fpWho"), who, "st-pos-fpw"));
+    var acts = el("div", "dlg-actions wrap");
+    acts.appendChild(btn(t("fpFix"), "", function () { dlg.close(); }));
+    acts.appendChild(btn(t("fpGo"), "primary", function () { dlg.close(); onGo(t(who.value)); }));
+    dlg.appendChild(acts);
+    api.showDialog(dlg);
   }
 
   // ---------- F1: discount and free item dialogs ----------
@@ -1408,6 +1464,10 @@
           api.confirm(t("plDelQ", { n: pl.name }), t("plDel"), true, function () { api.delPl(pl.id); paint(); if (onDone) onDone(); });
         }));
         r.appendChild(ra);
+        // FBP W3: books inside the fixed book price this list sells under 90%
+        var fu = P.fpPlUnder ? P.fpPlUnder(D(), pl.id, fpIdx()) : [];
+        if (fu.length) r.appendChild(el("p", "hint warn pos-fp", t("fpPl", { n: fu.length, list: fu.slice(0, 8).map(function (x) {
+          return x.n + " (" + api.money(x.g) + " < " + api.money(x.f) + ", " + fpDate(x.until) + ")"; }).join(", ") + (fu.length > 8 ? " …" : "") })));
         box.appendChild(r);
       });
     }

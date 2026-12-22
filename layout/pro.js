@@ -25,6 +25,7 @@
   if (!M) return;
   function Rd() { return node ? require("../designkit/render.js") : root.orosDK && root.orosDK.render; }
   function Tb() { return node ? require("../designkit/table.js") : root.orosDK && root.orosDK.table; }
+  function Tx() { return node ? require("../designkit/text.js") : root.orosDK && root.orosDK.text; }
   var MM = 72 / 25.4;
   var PT_PER = { pt: 1, mm: MM, cm: MM * 10, in: 72, px: 72 / 96 };
 
@@ -85,6 +86,7 @@
   // margins, bleed, slug and gutter are in mm; the trim in st.u.
   // a starter book (LY-N1): layout/starters.js where it is loaded
   function starter() { return node ? require("./starters.js") : root.LY_START; }
+  function houseLib() { try { return node ? require("./house.js") : root.LY_HOUSE || null; } catch (e) { return null; } }
   function retrimLib() { return node ? require("./retrim.js") : root.LY_RETRIM; }
   function coverKit() { return node ? require("../designkit/cover.js") : root.orosDK && root.orosDK.cover; }
   // LY-COVER (Γ8): the spine in mm for a cover create step: spine typed (≥ 0)
@@ -113,6 +115,9 @@
     var side = function (v) { return typeof v === "number" && v >= 0 ? v : bl; };
     var bt = side(st.bt), bb = side(st.bb), bi = side(st.bi), bo = side(st.bo);
     var mg = function (v, d) { return typeof v === "number" && v >= 0 ? v : d; };
+    // a margin canon (T2) where no margin is given; t b i o given still win
+    var cn = st.canon && starter() ? starter().canon(st.canon, w / MM, h / MM) : null;
+    if (cn) ["t", "b", "i", "o"].forEach(function (k) { if (!(typeof st[k] === "number" && st[k] >= 0)) st[k] = Math.round(cn[k] * 100) / 100; });
     var doc = M.newDoc({
       name: st.title || "", w: w, h: h, unit: u === "px" ? "pt" : u, bleed: Math.max(bt, bb, bi, bo) * MM,
       mt: mg(st.t, 15) * MM, mb: mg(st.b, 15) * MM, mi: mg(st.i, 15) * MM, mo: mg(st.o, 15) * MM,
@@ -131,7 +136,7 @@
   function fromStarter(SK, st, w, h, now) {
     var LYw = !node && root.LY;
     var doc = SK.build({
-      kind: st.starter, w: w, h: h, pair: st.pair || "", now: now, name: st.title || "",
+      kind: st.starter, w: w, h: h, pair: st.pair || "", margins: st.canon || "", now: now, name: st.title || "",
       meta: { title: st.title || "" }, t: LYw && LYw.t, names: LYw && LYw.startUI && LYw.startUI.names
     });
     var s = doc.setup, x = s.ext || {};
@@ -293,6 +298,17 @@
     opts = opts || {};
     var swName = {};
     (doc.swatches || []).forEach(function (w) { swName[w.id] = nameOf(w.name) || w.id; });
+    // GL-L5-GAPS 8: a built-in style's names in the other languages
+    // (Emphasis is also its Greek name): any of them finds it in a command;
+    // GL-L5-GAPS 6: a style that names sections
+    function alsoNames(sv, e) {
+      var n = sv.name;
+      if (sv.ext && sv.ext.sec) e.section = true;
+      if (!n || typeof n !== "object") return;
+      var more = [];
+      Object.keys(n).forEach(function (k) { var v = typeof n[k] === "string" ? n[k].trim() : ""; if (v && v !== e.name && more.indexOf(v) < 0) more.push(v); });
+      if (more.length) e.also = more;
+    }
     // a style's colour by swatch name, small caps and position
     function styleLook(sv, e) {
       if (sv.color) e.color = swName[sv.color] || sv.color;
@@ -328,10 +344,14 @@
     function inR(n) { return !rg || (n >= rg[0] && n <= rg[1]); }
     if (rg) o.pages_shown = rg[0] === rg[1] ? String(rg[0]) : rg[0] + "-" + rg[1];
     if (rg && rg[0] > order.length) o.pages_note = "The document has " + order.length + " pages.";
+    // a house style's pages: front, body or back (chat-20261212-7 #2)
+    var HL = houseLib(), hsRole = null;
+    if (HL && HL.houseOf(doc) && HL.pageRoles) hsRole = HL.pageRoles(doc).map(function (r) { return r.role; });
     o.page_list = order.map(function (p, i) { return [p, i]; }).filter(function (x) { return inR(x[1] + 1); }).slice(0, MAX_PAGES_OUT).map(function (x) {
       var p = x[0], i = x[1];
       var e = { page: i + 1, number: labels[i].label, side: M.sideOf(doc, i) === "L" ? "left" : "right", id: p.id };
       if (p.ms) e.master = msName[p.ms] || "";
+      if (hsRole) e.part = hsRole[i] + (p.ext && p.ext.hsr ? " (set)" : "");
       var sc = M.secOfPage(p);
       if (sc) e.section = { start: sc.n >= 0 ? sc.n : "continues", numstyle: sc.f, prefix: sc.pre };
       var ps = M.pageSize(doc, p);
@@ -448,6 +468,7 @@
     (doc.stories || []).forEach(function (st) { (st.paras || []).forEach(function (p) { var k = p.ps || "ps-base"; used[k] = (used[k] || 0) + 1; }); });
     o.paragraph_styles = (doc.pstyles || []).map(function (p) {
       var e = { name: psName[p.id], paragraphs: used[p.id] || 0 };
+      alsoNames(p, e);
       if (p.base) e.based_on = psName[p.base] || p.base;
       ["font", "size", "lead", "align", "b", "i", "caps", "track", "sb", "sa", "fi", "li", "ri"].forEach(function (k) { if (p[k] !== undefined && p[k] !== "" && p[k] !== 0) e[k] = p[k]; });
       if (p.ext && p.ext.fam) e.family = p.ext.fam;
@@ -457,11 +478,13 @@
       // E4 / E7: colour by swatch name, small caps, position, next style, GREP styles
       styleLook(p, e);
       if (p.ext && p.ext.next && psName[p.ext.next]) e.next = psName[p.ext.next];
+      if (p.ext && typeof p.ext.tabr === "string") e.right_tab = !p.ext.tabr ? "off" : ({ ".": "dots", "\u00b7": "middots", "_": "line", "-": "dashes", " ": "space" })[p.ext.tabr] || "dots";
       if (p.ext && Array.isArray(p.ext.grep) && p.ext.grep.length) e.grep = p.ext.grep.map(function (r) { return { grep: r.re, character_style: csName[r.cs] || r.cs }; });
       return e;
     });
     o.character_styles = (doc.cstyles || []).map(function (c) {
       var e = { name: csName[c.id] };
+      alsoNames(c, e);
       if (c.base && csName[c.base]) e.based_on = csName[c.base];
       ["font", "b", "i", "u", "size", "caps", "track"].forEach(function (k) { if (c[k] !== undefined && c[k] !== "" && c[k] !== 0) e[k] = c[k]; });
       if (c.ext && c.ext.fam) e.family = c.ext.fam;
@@ -483,7 +506,10 @@
     o.bleed_sides_mm = { top: mm(b.t), bottom: mm(b.b), inside: mm(b.i), outside: mm(b.o) };
     o.editions = editionsOut(doc, opts.docs, opts.pub);
     o.print_checks = printChecksOut(doc, opts.livePf);
+    o.greek_checks = greekChecksOut(doc);
     o.swatches.forEach(function (e, i) { var w = doc.swatches[i]; if (w && w.ext && w.ext.op) e.overprint = true; });
+    // T6: the document's hyphenation exceptions
+    if (Array.isArray(x.hyx) && x.hyx.length) o.hyph_exceptions = x.hyx.slice();
     if (opts.lastExport) o.last_export = opts.lastExport;
     // E2: each barcode with its ISBN, price code, place and size (its group's box)
     var bcs = [];
@@ -557,6 +583,7 @@
     return 1;
   }
   var PS_SET = { size: 1, lead: 1, align: 1, track: 1, sb: 1, sa: 1, fi: 1, li: 1, ri: 1 };
+  var RIGHT_TAB = { dots: ".", middots: "\u00b7", line: "_", dashes: "-", space: " ", off: null };
   function defStyle(doc, st, now, idf, env) {
     var para = st.kind !== "char", list = para ? doc.pstyles : doc.cstyles, pre = para ? "ps" : "cs";
     if (!st.name) return 0;
@@ -613,6 +640,8 @@
       // and carried over to the next (widows), 1-9 (0: as it is)
       if (st.orphans > 0 && x.orph !== st.orphans) { x.orph = st.orphans; n = 1; }
       if (st.widows > 0 && x.wid !== st.widows) { x.wid = st.widows; n = 1; }
+      // T4: the most lines in a row ending in a hyphen (0 = no limit)
+      if (st.hyph_lines >= 0 && x.hyl !== st.hyph_lines) { x.hyl = st.hyph_lines; n = 1; }
       if (st.hyph === "on" || st.hyph === "off") { var hv = st.hyph === "on" ? 1 : 0; if (x.hyph !== hv) { x.hyph = hv; n = 1; } }
       // E4: GREP styles (ext.grep [{ re, cs }] ≤ 10, LY-W5a) and the next style (ext.next)
       var note = function (k) { if (env && env.notes && env.notes.indexOf(k) < 0) env.notes.push(k); };
@@ -625,8 +654,19 @@
           if (JSON.stringify(rules) !== JSON.stringify(x.grep || [])) { x.grep = rules; n = 1; }
         }
       }
+      // house style wave (inbox chat-20261212-8 #3): the line's last tab
+      // is a right tab with a leader (designkit text.js ext.tabr)
+      if (st.right_tab && RIGHT_TAB[st.right_tab] !== undefined) {
+        var tr = RIGHT_TAB[st.right_tab];
+        // off is kept as "" (none, also for contents layout_book makes)
+        if (tr === null) tr = "";
+        if (x.tabr !== tr) { x.tabr = tr; n = 1; }
+      }
       // LY-HLVL: the heading level (outprof.js setLevel reads ext.lvl)
       if (typeof st.level === "number" && st.level >= 0 && st.level <= 3 && x.lvl !== Math.floor(st.level)) { x.lvl = Math.floor(st.level); n = 1; }
+      // GL-L5-GAPS 6: its paragraphs name their section (render.js runningHeads)
+      if (st.section === "on" && x.sec !== 1) { x.sec = 1; n = 1; }
+      if (st.section === "off" && x.sec !== undefined) { delete x.sec; n = 1; }
       if (st.next) {
         if (/^none$/i.test(st.next)) { if (x.next) { delete x.next; n = 1; } }
         else {
@@ -1167,9 +1207,17 @@
   function housePages(doc, house, meta, st, now, idf, fill) {
     var nid = idf || M.newId, out = { front: 0, back: 0, blank: 0 };
     if (!house) return out;
-    var ho = M.pagesInOrder(house), bi = -1;
-    ho.forEach(function (p, i) { if (bi < 0 && p.ext && p.ext.hs === "body") bi = i; });
-    var front = bi < 0 ? ho.slice() : ho.slice(0, bi), back = bi < 0 ? [] : ho.slice(bi + 1);
+    var HL = houseLib(), front, back;
+    if (HL && HL.pageRoles) {
+      // its pages' parts worked out from what is on them (chat-20261212-7 #2)
+      var pr = HL.pageRoles(house);
+      front = pr.filter(function (r) { return r.role === "front"; }).map(function (r) { return r.pg; });
+      back = pr.filter(function (r) { return r.role === "back"; }).map(function (r) { return r.pg; });
+    } else {
+      var ho = M.pagesInOrder(house), bi = -1;
+      ho.forEach(function (p, i) { if (bi < 0 && p.ext && p.ext.hs === "body") bi = i; });
+      front = bi < 0 ? ho.slice() : ho.slice(0, bi); back = bi < 0 ? [] : ho.slice(bi + 1);
+    }
     if (st.where === "front") back = [];
     if (st.where === "back") front = [];
     if (st.where === "none") { front = []; back = []; }
@@ -1563,7 +1611,18 @@
   // (a page list) keeps them off chosen pages (a hidden copy that
   // detaches them there, ext.mfh), show puts them back; remove takes
   // them off the master. → number of things changed, -1 no master.
-  var MF_NAME = { el: { pn: "Αριθμός σελίδας", rh: "Τρέχων τίτλος", L: " (αριστερή)", R: " (δεξιά)" }, en: { pn: "Page number", rh: "Running head", L: " (left)", R: " (right)" } };
+  var MF_NAME = { el: { pn: "Αριθμός σελίδας", rh: "Τρέχων τίτλος", L: " (αριστερή)", R: " (δεξιά)", sec: "Ενότητα" }, en: { pn: "Page number", rh: "Running head", L: " (left)", R: " (right)", sec: "Section" } };
+  // GL-L5-GAPS 6: {section} in a running head is the page's section title
+  // (a run with ext.fld "sec": designkit text.js; its own text shows where
+  // there is none)
+  function headRuns(text, fb) {
+    var out = [], parts = text.split("{section}");
+    parts.forEach(function (t, i) {
+      if (i) out.push({ t: fb, ext: { fld: "sec" } });
+      if (t) out.push({ t: t });
+    });
+    return out.length ? out : [{ t: text }];
+  }
   function masterField(doc, st, now, idf, pagesOf) {
     var ms = styleNamed(doc.masters, st.master);
     if (!ms) return -1;
@@ -1598,7 +1657,7 @@
       var ps = styleNamed(doc.pstyles, sname);
       var mg = M.margins(doc, sd || "R");
       var geo = { x: r3(mg.l), w: r3(Math.max(10, s.w - mg.l - mg.r)), h: h, y: r3(top ? dist : s.h - dist - h) };
-      var paras = [{ ps: ps ? ps.id : "ps-base", runs: kind === "pn" ? [{ f: "pn" }] : [{ t: text.slice(0, 200) }] }];
+      var paras = [{ ps: ps ? ps.id : "ps-base", runs: kind === "pn" ? [{ f: "pn" }] : headRuns(text.slice(0, 200), N.sec) }];
       var it = mine.filter(function (x) { return (x.side || "") === sd; })[0];
       if (!it) {
         var sid = nid("st"), id = nid("it");
@@ -2049,7 +2108,12 @@
   // side in mm (-1 = as it is; all four the same keeps one bleed). → 0|1
   function setSetup(doc, st, now, data, notes) {
     var s = doc.setup, ext = Object.assign({}, s.ext || {});
-    var before = JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed]);
+    var before = JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed, ext.pf]);
+    if (st.greek_checks === "on" || st.greek_checks === "off") {
+      var pf = Object.assign({}, ext.pf || {});
+      if (st.greek_checks === "on") delete pf.gr; else pf.gr = 0;
+      if (Object.keys(pf).length) ext.pf = pf; else delete ext.pf;
+    }
     if (st.language === "auto") delete ext.lang;
     else if (st.language) ext.lang = st.language;
     if (st.publishing_title === "none") delete ext.pub;
@@ -2065,7 +2129,33 @@
       else ext.bl = bl;
     }
     if (Object.keys(ext).length) s.ext = ext; else delete s.ext;
-    if (JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed]) === before) return 0;
+    if (JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed, ext.pf]) === before) return 0;
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return 1;
+  }
+  // T6: the document's hyphenation exceptions (setup.ext.hyx, see
+  // text.js hyphenWord): add (a word again replaces its entry), remove
+  // (by word), clear. At most 400 words and 12000 letters, so setup.ext
+  // stays far under its size limit. → number of changes
+  var HYX_WORDS = 400, HYX_CHARS = 12000;
+  function setHyphenation(doc, st, now, notes) {
+    var s = doc.setup, ext = Object.assign({}, s.ext || {}), T = Tx();
+    var cur = Array.isArray(ext.hyx) ? ext.hyx.slice() : [], before = JSON.stringify(cur);
+    var keyOf = function (w) { var x = T.hyxEntry(w); return x ? x.k : null; };
+    if (st.act === "clear") cur = [];
+    else (st.words || []).forEach(function (w) {
+      var x = T.hyxEntry(String(w));
+      if (!x) { if (notes && notes.indexOf("hyxBad") < 0) notes.push("hyxBad"); return; }
+      cur = cur.filter(function (e) { return keyOf(e) !== x.k; });
+      if (st.act === "add") cur.push(String(w).trim());
+    });
+    // the newest words stay out when the list is full
+    var total = 0, all = cur.length;
+    cur = cur.filter(function (e, i) { total += e.length; return i < HYX_WORDS && total <= HYX_CHARS; });
+    if (cur.length < all && notes && notes.indexOf("hyxFull") < 0) notes.push("hyxFull");
+    if (JSON.stringify(cur) === before) return 0;
+    if (cur.length) ext.hyx = cur; else delete ext.hyx;
+    if (Object.keys(ext).length) s.ext = ext; else delete s.ext;
     doc.m = Math.max(now, (doc.m || 0) + 1);
     return 1;
   }
@@ -2247,6 +2337,27 @@
   // ink in a frame's colours, outlines under 0.25 pt, white that
   // overprints), always fresh; small rich-black text and missing glyphs
   // need Layout's own check (preflight_now)
+  // T3: the Greek typography checks (designkit/greekcheck.js) by
+  // story and paragraph, so Claude can fix them with para act text
+  // (checks only: nothing changes by itself). off = setup.ext.pf.gr 0
+  // or not a Greek document.
+  function greekChecksOut(doc) {
+    var R = Rp(), G = R && R.gk ? R.gk() : null;
+    if (!G || !R.docGreek) return { on: false };
+    if (!R.pfOf(doc).gr) return { on: false, why: "off (setup greek_checks on)" };
+    if (!R.docGreek(doc)) return { on: false, why: "not a Greek document" };
+    var counts = {}, list = [], n = 0;
+    (doc.stories || []).forEach(function (st) {
+      (st.paras || []).forEach(function (p, i) {
+        G.check(R.paraPlain(p)).forEach(function (f) {
+          n++;
+          counts[f.rule] = (counts[f.rule] || 0) + 1;
+          if (list.length < 60) list.push({ story: st.id, para: i + 1, rule: f.rule, text: f.ex });
+        });
+      });
+    });
+    return { on: true, total: n, by_rule: counts, first: list };
+  }
   function printChecksOut(doc, live) {
     var R = Rp(), pf = R && R.pfOf ? R.pfOf(doc) : { ink: 300, bop: true }, pos = {}, out = { ink_limit_percent: pf.ink, black_overprints: !!pf.bop, too_much_ink: [], hairlines: [], white_overprints: [] };
     M.pagesInOrder(doc).forEach(function (p, i) { pos[p.id] = i + 1; });
@@ -2281,7 +2392,7 @@
     return out;
   }
 
-  var api = { settleSizes: settleSizes, sameOwnSize: sameOwnSize, setSetup: setSetup, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, issnOk: issnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
+  var api = { settleSizes: settleSizes, sameOwnSize: sameOwnSize, setSetup: setSetup, setHyphenation: setHyphenation, HYX_WORDS: HYX_WORDS, HYX_CHARS: HYX_CHARS, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, issnOk: issnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
               ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };

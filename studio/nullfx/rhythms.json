@@ -394,7 +394,19 @@
     "bass": "r...l...",
     "strum": "D.U.d.U."
    },
-   "style": "laiko"
+   "style": "laiko",
+   "fill": {
+    "conga": "..s.....",
+    "tumba": "X.x.ggxX",
+    "shaker": ".g.gx...",
+    "tambourine": "X.g.X..."
+   },
+   "ending": {
+    "conga": "..s.....",
+    "tumba": "X...X.X.",
+    "shaker": ".g.g....",
+    "tambourine": "X.g.x..."
+   }
   },
   {
    "id": "chasaposerviko",
@@ -430,7 +442,19 @@
     "bass": "r...l...",
     "strum": "D.U.D.U."
    },
-   "style": "laiko"
+   "style": "laiko",
+   "fill": {
+    "conga": "..s.....",
+    "tumba": "X.x.ggxX",
+    "shaker": "ggggX...",
+    "tambourine": "X.x.X..."
+   },
+   "ending": {
+    "conga": "..s.m...",
+    "tumba": "X...X.X.",
+    "shaker": "ggggg...",
+    "tambourine": "X.x.X..."
+   }
   },
   {
    "id": "zeibekiko",
@@ -467,7 +491,19 @@
     "bass": "r...l...r...l.f...",
     "strum": "D...d...D...d.U.U."
    },
-   "style": "laiko"
+   "style": "laiko",
+   "fill": {
+    "conga": "..s...s...s.......",
+    "tumba": "X...x...x.x.gggxxX",
+    "bongo_lo": ".......g..........",
+    "tambourine": "X.g.X.g.X.g.X....."
+   },
+   "ending": {
+    "conga": "..s...s...s.......",
+    "tumba": "X...x...x...X..X..",
+    "bongo_lo": ".......g..........",
+    "tambourine": "X.g.X.g.X.g.X....."
+   }
   },
   {
    "id": "tsifteteli",
@@ -504,7 +540,19 @@
     "bass": "r..r..r.l..l..l.",
     "strum": "D..d..d.D..d..U."
    },
-   "style": "laiko"
+   "style": "laiko",
+   "fill": {
+    "conga": "..s...s.........",
+    "tumba": "X.....x.x.x.ggxX",
+    "bongo_hi": "....g.....g.....",
+    "tambourine": "X.x.x.x.X.x.X..."
+   },
+   "ending": {
+    "conga": "..s...s.....s...",
+    "tumba": "X.......x...X.X.",
+    "bongo_hi": "....g.....g.....",
+    "tambourine": "X.x.x.x.X.x.x..."
+   }
   },
   {
    "id": "kalamatianos",
@@ -541,7 +589,19 @@
     "bass": "r.....l...f...",
     "strum": "D...U.d.U.d.U."
    },
-   "style": "mainland"
+   "style": "mainland",
+   "fill": {
+    "conga": "......s.......",
+    "tumba": "X.....x.x.ggxX",
+    "shaker": ".g.g.g.g.gx...",
+    "tambourine": "X.g.g.X.g.X..."
+   },
+   "ending": {
+    "conga": "......s...s...",
+    "tumba": "X.........X.X.",
+    "shaker": ".g.g.g.g.g....",
+    "tambourine": "X.g.g.X.g.X..."
+   }
   },
   {
    "id": "syrtos",
@@ -578,7 +638,19 @@
     "bass": "r..r..r.l..l..l.",
     "strum": "D..d..d.D..d..d."
    },
-   "style": "islands"
+   "style": "islands",
+   "fill": {
+    "conga": "......s.........",
+    "tumba": "X.....x.x.x.ggxX",
+    "bongo_lo": "...g.......g....",
+    "tambourine": "X.g.g.X.X.g.X..."
+   },
+   "ending": {
+    "conga": "......s.....s...",
+    "tumba": "X.......x...X.X.",
+    "bongo_lo": "...g.......g....",
+    "tambourine": "X.g.g.X.X.g.X..."
+   }
   },
   {
    "id": "karsilamas",
@@ -615,7 +687,19 @@
     "bass": "r...f...r...f.l...",
     "strum": "D.U.d.U.D.U.d...U."
    },
-   "style": "laiko"
+   "style": "laiko",
+   "fill": {
+    "conga": "....s...s.........",
+    "tumba": "X.......x.x.gggxxX",
+    "bongo_hi": "..g...g...g.......",
+    "tambourine": "X.g.X.g.X.g.X....."
+   },
+   "ending": {
+    "conga": "....s...s.........",
+    "tumba": "X...........X..X..",
+    "bongo_hi": "..g...g...g.......",
+    "tambourine": "X.g.X.g.X.g.X....."
+   }
   },
   {
    "id": "tsamiko",
@@ -651,7 +735,19 @@
     "bass": "r.....l.....",
     "strum": "D...U.d....."
    },
-   "style": "mainland"
+   "style": "mainland",
+   "fill": {
+    "conga": "............",
+    "tumba": "X.x.x.gggxxX",
+    "bongo_lo": "............",
+    "tambourine": "X.g.g.X....."
+   },
+   "ending": {
+    "conga": "......s.....",
+    "tumba": "X.....X..X..",
+    "bongo_lo": "............",
+    "tambourine": "X.g.g.x....."
+   }
   },
   {
    "id": "ballos",
@@ -687,7 +783,19 @@
     "bass": "r...l...",
     "strum": "D.U.d.U."
    },
-   "style": "islands"
+   "style": "islands",
+   "fill": {
+    "conga": "...s....",
+    "tumba": "X.x.ggxX",
+    "shaker": ".g.gx...",
+    "tambourine": "X.x.X..."
+   },
+   "ending": {
+    "conga": "...s....",
+    "tumba": "X...X.X.",
+    "shaker": ".g.g....",
+    "tambourine": "X.x.X..."
+   }
   },
   {
    "id": "kamilierikos",
@@ -716,7 +824,15 @@
     "bass": "r...f...r...f.l...",
     "strum": "D...d...D...d.U.U."
    },
-   "style": "laiko"
+   "style": "laiko",
+   "fill": {
+    "darbuka": "X.m.s.m.x.x.gggssX",
+    "defi": "X.g.X.g.X.g.X....."
+   },
+   "ending": {
+    "darbuka": "X.m.s.m.x.m.X..X..",
+    "defi": "X.g.X.g.X.g.X....."
+   }
   },
   {
    "id": "antikrystos",
@@ -745,7 +861,15 @@
     "bass": "r...f...r...f.l...",
     "strum": "D.U.d.U.D.U.d...U."
    },
-   "style": "laiko"
+   "style": "laiko",
+   "fill": {
+    "darbuka": "X.......x.x.gggssX",
+    "defi": "x.g.x.g.x.g.X....."
+   },
+   "ending": {
+    "darbuka": "X.......s...X..X..",
+    "defi": "x.g.x.g.x.g.x....."
+   }
   },
   {
    "id": "aptaliko",
@@ -774,7 +898,15 @@
     "bass": "r.f.r.f.r.f.r.f.f.",
     "strum": "D.d.D.d.D.d.D.d.U."
    },
-   "style": "laiko"
+   "style": "laiko",
+   "fill": {
+    "darbuka": "X.m.s.mmxxxxgggssX",
+    "defi": "x...x...x...X....."
+   },
+   "ending": {
+    "darbuka": "X.m.s.mmx.m.X..X..",
+    "defi": "x...x...x...x....."
+   }
   },
   {
    "id": "syrtos_chaniotikos",
@@ -803,7 +935,15 @@
     "bass": "r...l...",
     "strum": "D.U.d.U."
    },
-   "style": "crete"
+   "style": "crete",
+   "fill": {
+    "bendir": "X.x.ggxX",
+    "defi": "X.gxX..."
+   },
+   "ending": {
+    "bendir": "X...X.X.",
+    "defi": "X.gxx..."
+   }
   },
   {
    "id": "pentozali",
@@ -838,7 +978,15 @@
     "bass": "r.l.r.l.",
     "strum": "DUdUDUdU"
    },
-   "style": "crete"
+   "style": "crete",
+   "fill": {
+    "bendir": "X.x.ggxX",
+    "defi": "xgxgX..."
+   },
+   "ending": {
+    "bendir": "X.x.X.X.",
+    "defi": "xgxgx..."
+   }
   },
   {
    "id": "maleviziotis",
@@ -867,7 +1015,15 @@
     "bass": "r..rl.l.",
     "strum": "D.UdD.Ud"
    },
-   "style": "crete"
+   "style": "crete",
+   "fill": {
+    "bendir": "X.xxggxX",
+    "defi": "x.gxX..."
+   },
+   "ending": {
+    "bendir": "X..xX.X.",
+    "defi": "x.gxx..."
+   }
   },
   {
    "id": "sousta",
@@ -896,7 +1052,15 @@
     "bass": "r..fr.f.",
     "strum": "D.UdD.U."
    },
-   "style": "crete"
+   "style": "crete",
+   "fill": {
+    "bendir": "X.xxggxX",
+    "defi": "X.g.X..."
+   },
+   "ending": {
+    "bendir": "X..xX.X.",
+    "defi": "X.g.x..."
+   }
   },
   {
    "id": "siganos",
@@ -924,7 +1088,15 @@
     "bass": "r...l...",
     "strum": "D...d..."
    },
-   "style": "crete"
+   "style": "crete",
+   "fill": {
+    "bendir": "X.x.ggxX",
+    "defi": "x.g.X..."
+   },
+   "ending": {
+    "bendir": "X...X.X.",
+    "defi": "x.g.x..."
+   }
   },
   {
    "id": "ikariotikos",
@@ -959,7 +1131,15 @@
     "bass": "r.l.r.l.",
     "strum": "DUdUDUdU"
    },
-   "style": "islands"
+   "style": "islands",
+   "fill": {
+    "darbuka": "X.x.ggsX",
+    "defi": "xgxgX..."
+   },
+   "ending": {
+    "darbuka": "X.s.X.X.",
+    "defi": "xgxgx..."
+   }
   },
   {
    "id": "pogonisios",
@@ -988,7 +1168,15 @@
     "bass": "r.......l.......",
     "strum": "D...U...d...U..."
    },
-   "style": "epirus"
+   "style": "epirus",
+   "fill": {
+    "davul": "X.x.x.x.ggggsssX",
+    "defi": "x...g...X......."
+   },
+   "ending": {
+    "davul": "X.....s.X...X...",
+    "defi": "x...g...x......."
+   }
   },
   {
    "id": "fisouni",
@@ -1016,7 +1204,15 @@
     "bass": "r...f...r...f.l...",
     "strum": "D...d...D...d.U.U."
    },
-   "style": "epirus"
+   "style": "epirus",
+   "fill": {
+    "davul": "X...s...x.x.gggssX",
+    "defi": "x...g...x...X....."
+   },
+   "ending": {
+    "davul": "X...s...x...X..X..",
+    "defi": "x...g...x...g....."
+   }
   },
   {
    "id": "tik",
@@ -1049,7 +1245,13 @@
     "bass": "r.....l...",
     "strum": "D...U.d.U."
    },
-   "style": "pontus"
+   "style": "pontus",
+   "fill": {
+    "davul": "X.x.x.ggsX"
+   },
+   "ending": {
+    "davul": "X.s.s.X.X."
+   }
   },
   {
    "id": "serra",
@@ -1076,7 +1278,13 @@
     "bass": "r..l.f.",
     "strum": "D.Ud.d."
    },
-   "style": "pontus"
+   "style": "pontus",
+   "fill": {
+    "davul": "X.sx.gX"
+   },
+   "ending": {
+    "davul": "X.sx.X."
+   }
   },
   {
    "id": "omal",
@@ -1103,7 +1311,13 @@
     "bass": "r...f...r...f.l...",
     "strum": "D...d...D...d.U.U."
    },
-   "style": "pontus"
+   "style": "pontus",
+   "fill": {
+    "davul": "X...s...x.x.gggssX"
+   },
+   "ending": {
+    "davul": "X...s...x...X..X.."
+   }
   },
   {
    "id": "zonaradikos",
@@ -1135,7 +1349,13 @@
     "bass": "r.....l.....",
     "strum": "D...U.d...U."
    },
-   "style": "thrace"
+   "style": "thrace",
+   "fill": {
+    "davul": "X.x.x.gggssX"
+   },
+   "ending": {
+    "davul": "X.s.s.X..X.."
+   }
   },
   {
    "id": "baintouska",
@@ -1162,7 +1382,13 @@
     "bass": "r.l.r.l.",
     "strum": "D.UdD.U."
    },
-   "style": "thrace"
+   "style": "thrace",
+   "fill": {
+    "davul": "X.xXggsX"
+   },
+   "ending": {
+    "davul": "X.sXX.X."
+   }
   },
   {
    "id": "karagouna",
@@ -1196,7 +1422,15 @@
     "bass": "r.......l.......",
     "strum": "D...U...d...U..."
    },
-   "style": "mainland"
+   "style": "mainland",
+   "fill": {
+    "davul": "X.x.x.x.ggggsssX",
+    "defi": "x.g.x.g.X......."
+   },
+   "ending": {
+    "davul": "X...s.s.X...X...",
+    "defi": "x.g.x.g.x......."
+   }
   },
   {
    "id": "duyek",
@@ -1228,7 +1462,15 @@
     "bass": "r..ff.l.",
     "strum": "D..dd.U."
    },
-   "style": "turkish"
+   "style": "turkish",
+   "fill": {
+    "darbuka": "X.ssxxgX",
+    "defi": "x.g.x.X."
+   },
+   "ending": {
+    "darbuka": "X.ss.xX.",
+    "defi": "x.g.x.g."
+   }
   },
   {
    "id": "curcuna",
@@ -1255,7 +1497,15 @@
     "bass": "r..f.l.r..",
     "strum": "D..d.U.d.."
    },
-   "style": "turkish"
+   "style": "turkish",
+   "fill": {
+    "darbuka": "X..s.xxggX",
+    "defi": "x.gx.gxx.."
+   },
+   "ending": {
+    "darbuka": "X..s.x.X..",
+    "defi": "x.gx.gx..."
+   }
   },
   {
    "id": "aksak",
@@ -1288,7 +1538,15 @@
     "bass": "r.f.r.f..",
     "strum": "D.d.D.d.U"
    },
-   "style": "turkish"
+   "style": "turkish",
+   "fill": {
+    "darbuka": "X.s.xxggX",
+    "defi": "x.x.x.X.."
+   },
+   "ending": {
+    "darbuka": "X.s.xxX..",
+    "defi": "x.x.x.x.."
+   }
   },
   {
    "id": "sofyan",
@@ -1314,7 +1572,13 @@
     "bass": "r...f.l.",
     "strum": "D...d.U."
    },
-   "style": "turkish"
+   "style": "turkish",
+   "fill": {
+    "darbuka": "X...xxgX"
+   },
+   "ending": {
+    "darbuka": "X...s.X."
+   }
   },
   {
    "id": "maqsum",
@@ -1346,7 +1610,15 @@
     "bass": "r..l..r.r...l...",
     "strum": "D..U..d.D...U..."
    },
-   "style": "arab"
+   "style": "arab",
+   "fill": {
+    "darbuka": "X.s...s.x.x.ggsX",
+    "defi": "xgxgxgxgxgxgX..."
+   },
+   "ending": {
+    "darbuka": "X.s...s.x...X.X.",
+    "defi": "xgxgxgxgxgxgx..."
+   }
   },
   {
    "id": "baladi",
@@ -1378,7 +1650,15 @@
     "bass": "r.r...l.r...l...",
     "strum": "D.D...U.d...U..."
    },
-   "style": "arab"
+   "style": "arab",
+   "fill": {
+    "darbuka": "X.x...s.x.x.ggsX",
+    "defi": "xgxgxgxgxgxgX..."
+   },
+   "ending": {
+    "darbuka": "X.x...s.x...X.X.",
+    "defi": "xgxgxgxgxgxgx..."
+   }
   },
   {
    "id": "saidi",
@@ -1410,7 +1690,15 @@
     "bass": "r..lr...r...l...",
     "strum": "D..dD...d...U..."
    },
-   "style": "arab"
+   "style": "arab",
+   "fill": {
+    "darbuka": "X.s...x.x.x.ggsX",
+    "defi": "xgxgxgxgxgxgX..."
+   },
+   "ending": {
+    "darbuka": "X.s...x.x...X.X.",
+    "defi": "xgxgxgxgxgxgx..."
+   }
   },
   {
    "id": "malfuf",
@@ -1442,7 +1730,15 @@
     "bass": "r..l..f.",
     "strum": "D..U..d."
    },
-   "style": "arab"
+   "style": "arab",
+   "fill": {
+    "darbuka": "X..x.xgX",
+    "defi": "xgxgxgX."
+   },
+   "ending": {
+    "darbuka": "X..s..X.",
+    "defi": "xgxgxgx."
+   }
   },
   {
    "id": "wahda",
@@ -1469,7 +1765,15 @@
     "bass": "r.......l.......",
     "strum": "D.......d......."
    },
-   "style": "arab"
+   "style": "arab",
+   "fill": {
+    "darbuka": "X...m...x.x.ggsX",
+    "defi": "x.g.x.g.x.g.X..."
+   },
+   "ending": {
+    "darbuka": "X...m...s...X.X.",
+    "defi": "x.g.x.g.x.g.x..."
+   }
   },
   {
    "id": "ayyub",
@@ -1495,7 +1799,13 @@
     "bass": "r..lr.l.",
     "strum": "D..dD.U."
    },
-   "style": "arab"
+   "style": "arab",
+   "fill": {
+    "darbuka": "X.mxx.gX"
+   },
+   "ending": {
+    "darbuka": "X.mxs.X."
+   }
   },
   {
    "id": "rachenitsa",
@@ -1527,7 +1837,13 @@
     "bass": "r...f...r.....",
     "strum": "D.U.d.U.D...U."
    },
-   "style": "balkan_brass"
+   "style": "balkan_brass",
+   "fill": {
+    "davul": "X...x.x.gggssX"
+   },
+   "ending": {
+    "davul": "X...s...X..X.."
+   }
   },
   {
    "id": "kopanitsa",
@@ -1559,7 +1875,13 @@
     "bass": "r.f.r..f.l.",
     "strum": "D.d.D.Ud.d."
    },
-   "style": "balkan_brass"
+   "style": "balkan_brass",
+   "fill": {
+    "davul": "X.s.X..xxgX"
+   },
+   "ending": {
+    "davul": "X.s.X..sxX."
+   }
   },
   {
    "id": "lesnoto",
@@ -1592,7 +1914,15 @@
     "bass": "r.....f...l...",
     "strum": "D.....d...d..."
    },
-   "style": "balkan_brass"
+   "style": "balkan_brass",
+   "fill": {
+    "davul": "X.....x.x.ggsX",
+    "darbuka": "..m.m...m....."
+   },
+   "ending": {
+    "davul": "X.....s...X.X.",
+    "darbuka": "..m.m...m....."
+   }
   },
   {
    "id": "cocek",
@@ -1624,7 +1954,15 @@
     "bass": "r..r..l.r..r..l.",
     "strum": "D..d..U.D..d..U."
    },
-   "style": "balkan_brass"
+   "style": "balkan_brass",
+   "fill": {
+    "darbuka": "X..s..s.X.s.....",
+    "davul": "X.....x.X.x.ggsX"
+   },
+   "ending": {
+    "darbuka": "X..s..s.X.s.s...",
+    "davul": "X.......X...X.X."
+   }
   },
   {
    "id": "tango",
@@ -1655,7 +1993,15 @@
     "bass": "r..ff.l.r..ff.l.",
     "strum": "D..dd.d.D..dd.d."
    },
-   "style": "latin"
+   "style": "latin",
+   "fill": {
+    "tumba": "X...x...X.x.ggxX",
+    "claves": "x..xx.x.x..x...."
+   },
+   "ending": {
+    "tumba": "X...x...X...X.X.",
+    "claves": "x..xx.x.x..xx..."
+   }
   },
   {
    "id": "merengue",
@@ -1687,7 +2033,15 @@
     "bass": "r.f.r.f.",
     "strum": "DUdUDUdU"
    },
-   "style": "latin"
+   "style": "latin",
+   "fill": {
+    "guiro": "X.xx....",
+    "tumba": "X.xsggxX"
+   },
+   "ending": {
+    "guiro": "X.xxX...",
+    "tumba": "X..sX.X."
+   }
   },
   {
    "id": "bachata",
@@ -1721,7 +2075,17 @@
     "bass": "r...f...l...f...",
     "strum": "D.d.dUd.D.d.dUd."
    },
-   "style": "latin"
+   "style": "latin",
+   "fill": {
+    "bongo_hi": "................",
+    "guiro": "................",
+    "tumba": "ggggggggxxxxxxxX"
+   },
+   "ending": {
+    "bongo_hi": "X...............",
+    "guiro": "x...............",
+    "tumba": "X.......X......."
+   }
   },
   {
    "id": "chachacha",
@@ -1756,7 +2120,17 @@
     "bass": "r.....f.l.f.f...",
     "strum": "D...d...d.dU...."
    },
-   "style": "latin"
+   "style": "latin",
+   "fill": {
+    "cowbell": "................",
+    "conga": "ggggggggxxxxxxxX",
+    "guiro": "................"
+   },
+   "ending": {
+    "cowbell": "X...............",
+    "conga": "X.......X.......",
+    "guiro": "l..............."
+   }
   },
   {
    "id": "baiao",
@@ -1788,7 +2162,15 @@
     "bass": "r..f..l.",
     "strum": "D..d..U."
    },
-   "style": "latin"
+   "style": "latin",
+   "fill": {
+    "tumba": "X..x.xgX",
+    "triangle": "m.mxm..."
+   },
+   "ending": {
+    "tumba": "X..x..X.",
+    "triangle": "m.mxm.m."
+   }
   },
   {
    "id": "guaguanco",
@@ -1816,7 +2198,17 @@
     "bass": "r..f...l..f.r...",
     "strum": "D..d...d..d.D..."
    },
-   "style": "latin"
+   "style": "latin",
+   "fill": {
+    "claves": "x..x...x..x.....",
+    "tumba": "......X.x.x.ggxX",
+    "conga": "m.s.m.x.m.s....."
+   },
+   "ending": {
+    "claves": "x..x...x..x.x...",
+    "tumba": "......X.....X.X.",
+    "conga": "m.s.m.x.m.s....."
+   }
   },
   {
    "id": "maracatu",
@@ -1843,7 +2235,15 @@
     "bass": "r..f..l.r.f.l...",
     "strum": "D..d..d.D.d.d..."
    },
-   "style": "latin"
+   "style": "latin",
+   "fill": {
+    "davul": "ggggggggsssssssX",
+    "cowbell": "................"
+   },
+   "ending": {
+    "davul": "X.......X.......",
+    "cowbell": "x..............."
+   }
   },
   {
    "id": "buleria",
@@ -1870,7 +2270,15 @@
     "bass": "..r..f.l.r.f",
     "strum": "..D..d.D.d.D"
    },
-   "style": "flamenco"
+   "style": "flamenco",
+   "fill": {
+    "claves": "xxXxxXxXxX..",
+    "tumba": "..X..X.XxXgX"
+   },
+   "ending": {
+    "claves": "xxXxxXxXxXx.",
+    "tumba": "..X..X.X.XX."
+   }
   },
   {
    "id": "solea",
@@ -1897,7 +2305,15 @@
     "bass": "..r..f.l.r.f",
     "strum": "..D..d.D.d.D"
    },
-   "style": "flamenco"
+   "style": "flamenco",
+   "fill": {
+    "claves": "..X..X.X.X..",
+    "tumba": "x.X..X.XxXgX"
+   },
+   "ending": {
+    "claves": "..X..X.X.X..",
+    "tumba": "x.X..X.X.XX."
+   }
   },
   {
    "id": "polka",
@@ -1928,7 +2344,15 @@
     "bass": "r...l...",
     "strum": "..d...d."
    },
-   "style": "european"
+   "style": "european",
+   "fill": {
+    "tumba": "ggggxxxX",
+    "conga": "........"
+   },
+   "ending": {
+    "tumba": "X...X...",
+    "conga": "........"
+   }
   },
   {
    "id": "waltz",
@@ -1960,7 +2384,15 @@
     "bass": "r...........",
     "strum": "....d...d..."
    },
-   "style": "european"
+   "style": "european",
+   "fill": {
+    "tumba": "ggggggxxxxxX",
+    "conga": "............"
+   },
+   "ending": {
+    "tumba": "X.....X.....",
+    "conga": "............"
+   }
   },
   {
    "id": "jig",
@@ -1986,7 +2418,13 @@
     "bass": "r..l..",
     "strum": "D.UD.U"
    },
-   "style": "celtic"
+   "style": "celtic",
+   "fill": {
+    "bendir": "XxxggX"
+   },
+   "ending": {
+    "bendir": "X.xX.."
+   }
   },
   {
    "id": "reel",
@@ -2012,7 +2450,13 @@
     "bass": "r...l...r...f...",
     "strum": "D.U.d.U.D.U.d.U."
    },
-   "style": "celtic"
+   "style": "celtic",
+   "fill": {
+    "bendir": "X.x.x.x.ggggxxxX"
+   },
+   "ending": {
+    "bendir": "X.x.x.x.X...X..."
+   }
   },
   {
    "id": "keherwa",
@@ -2039,7 +2483,15 @@
     "bass": "r..fr.l.",
     "strum": "D..dD.U."
    },
-   "style": "indian"
+   "style": "indian",
+   "fill": {
+    "tumba": "XxxxggxX",
+    "bongo_hi": "x.ss...."
+   },
+   "ending": {
+    "tumba": "Xx..X.X.",
+    "bongo_hi": "x.sss..."
+   }
   },
   {
    "id": "dadra",
@@ -2066,7 +2518,15 @@
     "bass": "r..l..",
     "strum": "D.UD.U"
    },
-   "style": "indian"
+   "style": "indian",
+   "fill": {
+    "tumba": "XxxggX",
+    "bongo_hi": "xxs..."
+   },
+   "ending": {
+    "tumba": "Xx.X..",
+    "bongo_hi": "xxsx.."
+   }
   },
   {
    "id": "rupak",
@@ -2093,7 +2553,15 @@
     "bass": "r..l.f.",
     "strum": "D..d.d."
    },
-   "style": "indian"
+   "style": "indian",
+   "fill": {
+    "tumba": "...xxgX",
+    "bongo_hi": "sssxs.."
+   },
+   "ending": {
+    "tumba": "...x.X.",
+    "bongo_hi": "sssxsx."
+   }
   },
   {
    "id": "jhaptaal",
@@ -2120,7 +2588,15 @@
     "bass": "r.l..r.f..",
     "strum": "D.d..D.d.."
    },
-   "style": "indian"
+   "style": "indian",
+   "fill": {
+    "tumba": "X.xx.xxggX",
+    "bongo_hi": "xsxxsss..."
+   },
+   "ending": {
+    "tumba": "X.xx...X..",
+    "bongo_hi": "xsxxsssx.."
+   }
   },
   {
    "id": "teentaal",
@@ -2147,7 +2623,15 @@
     "bass": "r...l...r...f...",
     "strum": "D.d.D.d.D.d.d.d."
    },
-   "style": "indian"
+   "style": "indian",
+   "fill": {
+    "tumba": "XxxxXxxxXxxxggxX",
+    "bongo_hi": "xxxxxxxxxsss...."
+   },
+   "ending": {
+    "tumba": "XxxxXxxxX...X.X.",
+    "bongo_hi": "xxxxxxxxxssss..."
+   }
   },
   {
    "id": "gutgeori",
@@ -2174,7 +2658,15 @@
     "bass": "r.....l.....",
     "strum": "D..d.UD..d.U"
    },
-   "style": "korean"
+   "style": "korean",
+   "fill": {
+    "tumba": "X.....xxxggX",
+    "bongo_hi": "x..x.sx....."
+   },
+   "ending": {
+    "tumba": "X.....x..X..",
+    "bongo_hi": "x..x.sx..s.."
+   }
   }
  ]
 }

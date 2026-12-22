@@ -1,0 +1,25 @@
+# FFmpeg
+FFmpeg converts sound and video between formats.
+
+Licence: LGPL-2.1-or-later / GPL-2.0-or-later. Home page: [https://ffmpeg.org](https://ffmpeg.org).
+
+## Without it
+[Montage](app:montage) and [Studio](app:studio) export video and sound themselves in the browser, and [Files](app:files) plays what the browser can play.
+
+## What it adds
+Formats and codecs the browser lacks, and long files converted faster, with fixed presets.
+
+## Which orOS apps use it
+- [Files](app:files): convert sound or video (media-convert)
+- [Montage](app:montage): convert a video (media-convert)
+- [Studio](app:studio): convert sound (media-convert)
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick FFmpeg and press `Install`.
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it for your user only, through winget.
+- The `Guide` button there opens this page; `Remove` takes it away again. orOS keeps working the same without it.
+
+> Every job works by hand in the app; the Assistant and Claude use the same jobs.
+
+## Safe by design
+orOS reaches the tool only through orOS Bridge on this computer, and only for a closed list of fixed jobs: never a command, a path or a script from a page or from the Assistant. Your files stay on this computer.

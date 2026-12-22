@@ -1063,6 +1063,7 @@
     var failedInv = {};       // list id → true: no more invitations in this window after an error
     var failedAsk = {};       // the same for "Stay?" e-mails
     var failedWel = {};       // the same for welcome mails (W3)
+    var failedSer = {};       // the same for series mails (N1)
     var apiMax = {};          // chan id → a smaller batch after a failed relay call
     function call(name, a) { try { if (env[name]) env[name](a, arguments[2]); } catch (e) {} }
     function setState(s) { state = s; call("onState", s); }
@@ -1117,11 +1118,48 @@
         var wel = C.welcomesDue(d, lw.id, now), xw = wel.length ? C.welcomeIssue(d, lw) : null;
         if (xw) return { kind: "wel", list: lw, chan: chw, sub: wel[0], left: wel.length, issue: xw };
       }
+      // series mails (N1), on the same device: the earliest step due
+      for (var q = 0; q < lists.length; q++) {
+        var lq = lists[q], chq = C.chan(d, lq.chan);
+        if (!chq || capLeft(chq) <= 0 || failedSer[lq.id] || C.cleanOf(lq).dev !== dev) continue;
+        var sd = C.serDue(d, lq.id, now);
+        if (!sd.length) continue;
+        var xq = C.serIssue(d, find(d.sers, sd[0].ser), sd[0].i);
+        if (xq) return { kind: "ser", list: lq, chan: chq, sub: sd[0].sub, left: sd.length, issue: xq, ser: sd[0].ser, i: sd[0].i };
+      }
       var other = C.live(d.issues).filter(function (x) { return x.st === "sending"; })[0];
       if (other) return { kind: "other", issue: other };
       var paused = C.live(d.issues).filter(function (x) { return x.st === "paused"; })[0];
       if (paused) return { kind: "paused", issue: paused };
       return null;
+    }
+    function find(arr, id) { for (var i = 0; i < (arr || []).length; i++) if (arr[i].id === id && !arr[i].del) return arr[i]; return null; }
+    // a mail built from an issue or a template (images, coupons)
+    function isMail(k) { return k === "issue" || k === "wel" || k === "ser"; }
+    // a mail to one person that is marked on them (not in `sent`)
+    function isOwn(k) { return k === "inv" || k === "ask" || k === "wel" || k === "ser"; }
+    function markOwn(z, job, at) {
+      if (job.kind !== "ser") { z[job.kind] = at; return; }
+      var cur = z.sq && z.sq[job.ser];
+      z.sq = z.sq || {};
+      z.sq[job.ser] = [job.i + 1, at, cur ? cur[2] : at];
+    }
+    // the people a series job may still send to (fresh data)
+    function serSubs(d, job, now) {
+      return C.serDue(d, job.list.id, now).filter(function (q) { return q.ser === job.ser && q.i === job.i; })
+        .map(function (q) { return q.sub; });
+    }
+    // People entering or leaving series (N1), on each list's own device.
+    function enterSeries(dev, now) {
+      var n = 0;
+      change(function (d) {
+        var mine = {};
+        C.live(d.lists).forEach(function (l) { if (C.cleanOf(l).dev === dev) mine[l.id] = 1; });
+        var moves = C.serMoves(d, now).filter(function (mv) { var s = C.sub(d, mv.id); return s && mine[s.list]; });
+        if (!moves.length) return false;
+        n = C.applyMoves(d, moves, stamp);
+      });
+      if (n) changed();
     }
     // Scheduled issues whose time came start here (lock = this device).
     function startDue(dev, now) {
@@ -1178,6 +1216,7 @@
       release = release || function () {};
       var now = Date.now(), dev = devState().dev;
       startDue(dev, now);
+      enterSeries(dev, now);
       var d = read();
       var job = nextJob(d, dev, now);
       if (!job || job.kind === "other" || job.kind === "paused") {
@@ -1220,12 +1259,13 @@
       } else setState({ k: job.kind, left: job.left });
       if (C.isApi(job.chan)) { runApi(job, release); return; }
       var l = job.list, ch = job.chan, s = job.sub;
-      var p = job.kind === "issue" || job.kind === "wel" ? loadImages(job.issue, env.fs ? env.fs() : null) : Promise.resolve(true);
+      var p = isMail(job.kind) ? loadImages(job.issue, env.fs ? env.fs() : null) : Promise.resolve(true);
       p.then(function (ok) {
         if (!ok) throw { code: "noImg" };
-        if (job.kind !== "issue" && job.kind !== "wel") return null;
+        if (!isMail(job.kind)) return null;
         var f0 = read(), xi0 = job.kind === "issue" ? C.issue(f0, job.issue.id) : job.issue;
-        var next = job.kind === "issue" ? (xi0 ? C.nextSubs(f0, xi0, 100) : []) : C.welcomesDue(f0, l.id, Date.now()).slice(0, 100);
+        var next = job.kind === "issue" ? (xi0 ? C.nextSubs(f0, xi0, 100) : []) : job.kind === "ser" ? serSubs(f0, job, Date.now()).slice(0, 100)
+                                                                             : C.welcomesDue(f0, l.id, Date.now()).slice(0, 100);
         return ensureCoupons(xi0 || job.issue, next);
       }).then(function () {
         return sendCreds(ch);
@@ -1234,6 +1274,7 @@
         var fresh = read(), cur = C.sub(fresh, s.id);
         if (!cur || (job.kind === "issue" ? C.status(cur) !== "on" : job.kind === "ask" ? C.status(cur) !== "on" || cur.ask > C.lastSeen(cur)
                                                                  : job.kind === "wel" ? C.status(cur) !== "on" || !!cur.wel
+                                                                 : job.kind === "ser" ? !serSubs(fresh, job, Date.now()).some(function (q) { return q.id === cur.id; })
                                                                  : C.status(cur) !== "pend")) throw { code: "skip" };
         if (job.kind === "issue") {
           var xi = C.issue(fresh, job.issue.id);
@@ -1246,10 +1287,10 @@
       }).then(function () {
         countUsed(ch.id);
         change(function (dd) {
-          if (job.kind === "inv" || job.kind === "ask" || job.kind === "wel") {
+          if (isOwn(job.kind)) {
             var cur = C.sub(dd, s.id);
             if (!cur) return false;
-            var z = copy(cur); z[job.kind] = Date.now(); put(dd, "subs", z);
+            var z = copy(cur); markOwn(z, job, Date.now()); put(dd, "subs", z);
           } else dd.sent[job.issue.id] = (dd.sent[job.issue.id] || []).concat([s.id]);
         });
         changed();
@@ -1268,7 +1309,7 @@
     // own: sent, refused (that address bounces), or left for the next try.
     function runApi(job, release) {
       var l = job.list, ch = job.chan, max = Math.min(apiMax[ch.id] || C.API_BATCH, capLeft(ch));
-      var p = job.kind === "issue" || job.kind === "wel" ? loadImages(job.issue, env.fs ? env.fs() : null) : Promise.resolve(true);
+      var p = isMail(job.kind) ? loadImages(job.issue, env.fs ? env.fs() : null) : Promise.resolve(true);
       var batch = [];
       p.then(function (ok) {
         if (!ok) throw { code: "noImg" };
@@ -1282,11 +1323,12 @@
           subs = C.nextSubs(fresh, xi, max).filter(function (s) { return C.status(s) === "on"; });
         } else {
           subs = (job.kind === "ask" ? C.asksDue(fresh, l.id, Date.now()) : job.kind === "wel" ? C.welcomesDue(fresh, l.id, Date.now())
-                  : C.invitesDue(fresh, l.id)).slice(0, max);
+                  : job.kind === "ser" ? serSubs(fresh, job, Date.now()) : C.invitesDue(fresh, l.id)).slice(0, max);
           if (job.kind === "wel") { xi = C.welcomeIssue(fresh, C.list(fresh, l.id) || l); if (!xi) throw { code: "skip" }; }
+          if (job.kind === "ser") { xi = C.serIssue(fresh, find(fresh.sers, job.ser), job.i); if (!xi) throw { code: "skip" }; }
         }
         if (!subs.length) throw { code: "skip" };
-        return (job.kind === "issue" || job.kind === "wel" ? ensureCoupons(xi, subs) : Promise.resolve()).then(function () { return { cr: cr, subs: subs, xi: xi, fresh: fresh }; });
+        return (isMail(job.kind) ? ensureCoupons(xi, subs) : Promise.resolve()).then(function () { return { cr: cr, subs: subs, xi: xi, fresh: fresh }; });
       }).then(function (w) {
         var cr = w.cr, subs = w.subs, xi = w.xi, fresh = w.fresh;
         var lf = C.list(fresh, l.id) || l, size = 0;
@@ -1321,7 +1363,7 @@
               if (!cur) return;
               var z = copy(cur);
               if (refused.indexOf(id) >= 0) { z.off = at; z.offSt = "bounce"; }
-              else if (job.kind === "inv" || job.kind === "ask" || job.kind === "wel") z[job.kind] = at;
+              else if (isOwn(job.kind)) markOwn(z, job, at);
               else return;
               put(dd, "subs", z);
             });
@@ -1375,8 +1417,8 @@
         later(job.chan.rate * 1000);
         return;
       }
-      if (job.kind === "inv" || job.kind === "ask" || job.kind === "wel") {
-        (job.kind === "inv" ? failedInv : job.kind === "ask" ? failedAsk : failedWel)[job.list.id] = true;
+      if (isOwn(job.kind)) {
+        (job.kind === "inv" ? failedInv : job.kind === "ask" ? failedAsk : job.kind === "ser" ? failedSer : failedWel)[job.list.id] = true;
         call("notify", job.kind + "fail", { list: job.list, err: errCode(e) });
         later(1000);
         return;

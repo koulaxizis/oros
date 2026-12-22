@@ -33,6 +33,13 @@
     "migan512.onnx": { size: 26639447, sha: "8cf778c94b2b20d93ee7dca47d85468e71f2d6a07f0f91323d3b886d1ef69ab1" }
   };
   function sumOf(url) { return SUMS[String(url).split("/").pop()] || null; }
+  // AI-HQ: BiRefNet lite fp16 (koulaxizis/oros-models-large index.json)
+  var HQ_MODEL_SPEC = {
+    url: "https://koulaxizis.github.io/oros-models-large/birefnet-lite/onnx/model_fp16.onnx", v: "birefnet-lite-fp16-de15b22",
+    size: 114538221, sha: "d39b897ceb16ae654c1731f3dba0cf9b368d9cae74b5a57459b455cc8bfec402",
+    parts: [{ size: 95000000, sha: "8cdb8b933b8405da09ff9bf8185d1eb3259773f28c4aea24be1d18ef8bb0f1b4" },
+            { size: 19538221, sha: "5b5ecfba151cad73ee3b00bcaac1034e6e6473c3469e33fe271563cb0bf10c0a" }]
+  };
   var FILES_VER = "ort1.22.0-u2netp";           // a new value fetches them again
   var APPROX_MB = 16;
   var LO = 0.12, SPAN = 0.76;                   // the soft edge: below LO gone, above LO + SPAN kept
@@ -109,7 +116,7 @@
     return n ? kept / n : 0;
   }
 
-  var pure = { S: S, LO: LO, prep: prep, toMask: toMask, alphaFor: alphaFor, applyAlpha: applyAlpha, FILES: FILES, APPROX_MB: APPROX_MB, SUMS: SUMS, sumOf: sumOf };
+  var pure = { HQ_MODEL: HQ_MODEL_SPEC, S: S, LO: LO, prep: prep, toMask: toMask, alphaFor: alphaFor, applyAlpha: applyAlpha, FILES: FILES, APPROX_MB: APPROX_MB, SUMS: SUMS, sumOf: sumOf };
   if (typeof module !== "undefined" && module.exports) { module.exports = pure; return; }
 
   // ---------- Files (IndexedDB) ----------
@@ -292,6 +299,160 @@
       });
     });
   }
+  // ---------- High quality (AI-HQ, image tools study P4, Chris 2026-12-21) ----------
+  // BiRefNet lite (MIT; fp16 ONNX export by onnx-community, an unchanged
+  // copy in koulaxizis/oros-models-large, two parts checked by SHA-256
+  // through ../modelfetch.js) on the browser's graphics card (WebGPU) in
+  // cutout-hq-worker.js. About 115 MB once, plus the WebGPU runtime that
+  // Enlarge with AI shares (keys g.*). Without WebGPU it is not offered and
+  // the standard model above stays the way. The graphics card must offer
+  // 16-bit shaders ("shader-f16"), which the fp16 model needs.
+  var HQ_SIDE = 1024, HQ_MB = 115, HQ_GPU_MB = 22, HQ_LO = 0.04, HQ_SPAN = 0.92;
+  var GPU_FILES = { "g.js": "../vendor/ort/ort.webgpu.min.js", "g.mjs": "../vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
+                    "g.wasm": "../vendor/ort/ort-wasm-simd-threaded.jsep.wasm" };
+  var GPU_VER = "ort1.22.0-webgpu";              // the same keys and version as Photo Lab's Enlarge with AI
+  var HQ_MODEL = HQ_MODEL_SPEC;
+  var SELF = (function () {
+    try { return new URL(".", document.currentScript.src).href; } catch (e) { return ""; }
+  })();
+  var gpuP = null;
+  function gpuOk() {
+    if (gpuP) return gpuP;
+    var g = root.navigator && root.navigator.gpu;
+    gpuP = !g || typeof g.requestAdapter !== "function" || typeof Worker !== "function" ? Promise.resolve(false)
+      : Promise.resolve().then(function () { return g.requestAdapter({ powerPreference: "high-performance" }); })
+          // the fp16 model needs 16-bit shaders (most graphics cards of the last years have them)
+          .then(function (a) { return !!(a && a.features && a.features.has("shader-f16")); }, function () { return false; });
+    return gpuP;
+  }
+  var GPU_SPEC = (function () {
+    var o = {};
+    Object.keys(GPU_FILES).forEach(function (k) { o[k] = { url: GPU_FILES[k], v: GPU_VER }; });
+    return o;
+  })();
+  // { gpu: offered here, have: nothing to download, mb: a first download }
+  function hqState() {
+    return gpuOk().then(function (gpu) {
+      if (!gpu) return { gpu: false, have: false, mb: 0 };
+      return Promise.all([readyOf(GPU_SPEC), stored("birefnet", HQ_MODEL.v)]).then(function (r) {
+        return { gpu: true, have: r[0] && !!r[1], mb: (r[0] ? 0 : HQ_GPU_MB) + (r[1] ? 0 : HQ_MB) };
+      });
+    });
+  }
+  function fetchLib() {
+    if (root.OrosModelFetch) return Promise.resolve(root.OrosModelFetch);
+    return new Promise(function (ok, fail) {
+      var s = document.createElement("script");
+      s.src = new URL("../modelfetch.js", SELF).href;
+      s.onload = function () { if (root.OrosModelFetch) ok(root.OrosModelFetch); else fail(new Error("runtime")); };
+      s.onerror = function () { fail(new Error("runtime")); };
+      document.head.appendChild(s);
+    });
+  }
+  function hqModel(onBytes, signal) {
+    return stored("birefnet", HQ_MODEL.v).then(function (b) {
+      if (b) return b;
+      return fetchLib().then(function (F) {
+        return F.get(HQ_MODEL, { onBytes: onBytes, cancelled: function () { return !!(signal && signal.aborted); } });
+      }).then(function (blob) {
+        return tx("readwrite", function (s) { s.put({ v: HQ_MODEL.v, blob: blob }, "birefnet"); }).catch(function () {}).then(function () { return blob; });
+      });
+    });
+  }
+  var hqP = null;
+  function hqEngine(onProgress, signal) {
+    if (hqP) return hqP;
+    var p = hqP = hqState().then(function (st) {
+      if (!st.gpu) { var e = new Error("nogpu"); e.code = "nogpu"; throw e; }
+      var total = st.mb * 1048576, done = 0;
+      function bump(n) { done += n; if (onProgress) onProgress(Math.min(0.99, done / (total || 1))); }
+      return filesOf(GPU_SPEC, HQ_GPU_MB, function () {}, signal).then(function (rt) {
+        if (!st.have) bump(0);
+        return hqModel(bump, signal).then(function (model) { return { rt: rt, model: model }; });
+      });
+    }).then(function (f) {
+      if (onProgress) onProgress(1);
+      return f.model.arrayBuffer().then(function (buf) {
+        return new Promise(function (ok, fail) {
+          var w;
+          try { w = new Worker(new URL("cutout-hq-worker.js", SELF).href); } catch (e) { fail(e); return; }
+          var job = null;
+          w.onerror = function (ev) {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            var j = job; job = null;
+            if (j) j.fail(new Error("worker")); else fail(new Error("worker"));
+          };
+          w.onmessage = function (ev) {
+            var m = ev.data || {};
+            if (m.op === "ready") { ok(eng); return; }
+            if (m.op === "error") {
+              var er = new Error(m.e || "run"); er.code = m.e; er.detail = m.detail;
+              var j = job; job = null;
+              if (j) j.fail(er); else { try { w.terminate(); } catch (x) {} fail(er); }
+              return;
+            }
+            if (m.op === "mask" && job) { var d = job; job = null; d.ok(m.mask); }
+          };
+          var eng = {
+            run: function (rgba) {
+              return new Promise(function (ok2, fail2) {
+                job = { ok: ok2, fail: fail2 };
+                w.postMessage({ op: "run", rgba: rgba, side: HQ_SIDE }, [rgba.buffer]);
+              });
+            }
+          };
+          w.postMessage({ op: "init", model: buf,
+            js: URL.createObjectURL(new Blob([f.rt["g.js"]], { type: "text/javascript" })),
+            mjs: URL.createObjectURL(new Blob([f.rt["g.mjs"]], { type: "text/javascript" })),
+            wasm: URL.createObjectURL(new Blob([f.rt["g.wasm"]], { type: "application/wasm" })) }, [buf]);
+        });
+      });
+    });
+    p.catch(function () { if (hqP === p) hqP = null; });
+    return p;
+  }
+  // The last choice on this device, shared by Photo Lab and Atelier:
+  // hqPref() → bool, hqPref(bool) keeps it.
+  function hqPref(v) {
+    try {
+      if (v === undefined) return root.localStorage.getItem("oros-cut-hq") === "1";
+      root.localStorage.setItem("oros-cut-hq", v ? "1" : "0");
+    } catch (e) {}
+    return !!v;
+  }
+  // Like cut(), with BiRefNet: { w, h, mask (1024²), side, lo, span, render }.
+  function cutHQ(src, opts) {
+    opts = opts || {};
+    var w = src.naturalWidth || src.videoWidth || src.width, h = src.naturalHeight || src.videoHeight || src.height;
+    if (!w || !h) return Promise.reject(new Error("decode"));
+    var base = document.createElement("canvas");
+    base.width = w; base.height = h;
+    base.getContext("2d").drawImage(src, 0, 0, w, h);
+    return hqEngine(opts.onProgress, opts.signal).then(function (eng) {
+      if (opts.signal && opts.signal.aborted) throw new Error("abort");
+      if (opts.onRun) opts.onRun();
+      var sq = document.createElement("canvas");
+      sq.width = sq.height = HQ_SIDE;
+      var g = sq.getContext("2d", { willReadFrequently: true });
+      g.imageSmoothingQuality = "high";
+      g.drawImage(base, 0, 0, HQ_SIDE, HQ_SIDE);
+      return eng.run(g.getImageData(0, 0, HQ_SIDE, HQ_SIDE).data);
+    }).then(function (mask) {
+      return {
+        w: w, h: h, mask: mask, side: HQ_SIDE, lo: HQ_LO, span: HQ_SPAN, hq: true,
+        render: function (lo, maxSide) {
+          var cv = scaled(base, maxSide || Math.max(w, h)), cw = cv.width, ch = cv.height;
+          var g2 = cv.getContext("2d", { willReadFrequently: true });
+          var img = g2.getImageData(0, 0, cw, ch);
+          lo = Math.max(0, Math.min(0.6, lo == null ? HQ_LO : lo));
+          cv.kept = applyAlpha(img.data, alphaFor(mask, HQ_SIDE, cw, ch, lo, Math.min(1, lo + HQ_SPAN)));
+          g2.putImageData(img, 0, 0);
+          return cv;
+        }
+      };
+    });
+  }
+
   // a copy at most `side` on its long side (the same canvas when it fits)
   function scaled(cv, side) {
     var k = Math.min(1, side / Math.max(cv.width, cv.height));
@@ -306,6 +467,8 @@
     LO: LO, ready: ready, cut: cut, forget: forget, APPROX_MB: APPROX_MB,
     // for the other picture tools (inpaint.js)
     FILES: FILES, FILES_VER: FILES_VER, list: list, readyOf: readyOf, sessionOf: sessionOf, scaled: scaled,
-    filesOf: filesOf   // Photo Lab's Enlarge with AI (its own worker runs the model)
+    filesOf: filesOf,  // Photo Lab's Enlarge with AI (its own worker runs the model)
+    // AI-HQ: BiRefNet on the graphics card
+    hqState: hqState, cutHQ: cutHQ, hqPref: hqPref, HQ_SIDE: HQ_SIDE, HQ_LO: HQ_LO, HQ_SPAN: HQ_SPAN, HQ_MB: HQ_MB, HQ_MODEL: HQ_MODEL
   };
 })(typeof window !== "undefined" ? window : this);

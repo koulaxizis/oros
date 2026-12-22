@@ -1,0 +1,23 @@
+# qpdf
+qpdf checks and repairs the structure of PDF files and rewrites them without changing what they show.
+
+Licence: Apache-2.0. Home page: [https://qpdf.sourceforge.io](https://qpdf.sourceforge.io).
+
+## Without it
+[Files](app:files) runs qpdf in the browser itself (WebAssembly), so the check works in every form of orOS, also on the web.
+
+## What it adds
+The same check on very large PDFs, faster, from the program on this computer.
+
+## Which orOS apps use it
+- [Files](app:files): check a PDF (pdf-check)
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick qpdf and press `Install`.
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it for your user only, through winget.
+- The `Guide` button there opens this page; `Remove` takes it away again. orOS keeps working the same without it.
+
+> Every job works by hand in the app; the Assistant and Claude use the same jobs.
+
+## Safe by design
+orOS reaches the tool only through orOS Bridge on this computer, and only for a closed list of fixed jobs: never a command, a path or a script from a page or from the Assistant. Your files stay on this computer.

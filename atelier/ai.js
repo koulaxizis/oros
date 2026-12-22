@@ -43,6 +43,7 @@
       "ai.write": "Write",
       "ai.cutHint": "Select a photo on the page to remove its background, erase something from it or grab its subject.",
       "ai.cutNeed": "Runs on this device: the picture is not sent anywhere. The first time, Atelier downloads the tool (about {mb} MB); after that it works offline.",
+      "ai.cutHq": "High quality (BiRefNet, on the graphics card): finer hair and edges", "ai.cutHqNeed": "The first time it downloads about {mb} MB; after that it works offline.",
       "ai.cutGo": "Download and remove", "ai.cutLoad": "Downloading the tool… {p}%", "ai.cutRun": "Removing the background…",
       "ai.cutEdge": "Keep more · keep less", "ai.cutDone": "Background removed", "ai.cutFail": "The background could not be removed ({why}).",
       "ai.cutVideo": "Not for videos.", "sp.pickBtn": "Pick an object", "sp.colorBtn": "Colourize", "ai.cutLittle": "Hardly anything was left: try “Keep more”.",
@@ -75,6 +76,7 @@
       "ai.write": "Γράψε",
       "ai.cutHint": "Διάλεξε μια φωτογραφία στη σελίδα για να αφαιρέσεις το φόντο της, να σβήσεις κάτι ή να πιάσεις το θέμα της.",
       "ai.cutNeed": "Γίνεται σε αυτή τη συσκευή: η εικόνα δεν στέλνεται πουθενά. Την πρώτη φορά το Ατελιέ κατεβάζει το εργαλείο (περίπου {mb} MB)· μετά δουλεύει και χωρίς σύνδεση.",
+      "ai.cutHq": "Υψηλή ποιότητα (BiRefNet, στην κάρτα γραφικών): πιο λεπτά μαλλιά και άκρες", "ai.cutHqNeed": "Την πρώτη φορά κατεβάζει περίπου {mb} MB· μετά δουλεύει χωρίς σύνδεση.",
       "ai.cutGo": "Λήψη και αφαίρεση", "ai.cutLoad": "Λήψη του εργαλείου… {p}%", "ai.cutRun": "Αφαιρώ το φόντο…",
       "ai.cutEdge": "Κράτα περισσότερο · λιγότερο", "ai.cutDone": "Το φόντο αφαιρέθηκε", "ai.cutFail": "Το φόντο δεν αφαιρέθηκε ({why}).",
       "ai.cutVideo": "Όχι για βίντεο.", "sp.pickBtn": "Πιάσε αντικείμενο", "sp.colorBtn": "Χρωματισμός", "ai.cutLittle": "Δεν έμεινε σχεδόν τίποτα: δοκίμασε «Κράτα περισσότερο».",
@@ -569,6 +571,27 @@
         c.addEventListener("click", close);
         act.appendChild(c); act.appendChild(go);
         var needP = have ? null : body.appendChild(el("p", "hint", t("ai.cutNeed", { mb: CUT.APPROX_MB })));
+        // AI-HQ (image tools study P4): BiRefNet on the graphics card, where
+        // the browser has one; the choice is shared with Photo Lab
+        var hq = false, hqBox = body.appendChild(el("div"));
+        hqBox.hidden = true;
+        if (CUT.hqState) CUT.hqState().then(function (h) {
+          if (!h.gpu || res) return;
+          hq = CUT.hqPref();
+          var lab = el("label", "chk"), cb = el("input");
+          cb.type = "checkbox"; cb.checked = hq;
+          lab.appendChild(cb); lab.appendChild(el("span", "", t("ai.cutHq")));
+          var note = el("p", "hint", hq && !h.have ? t("ai.cutHqNeed", { mb: h.mb }) : "");
+          cb.addEventListener("change", function () {
+            hq = cb.checked;
+            CUT.hqPref(hq);
+            note.textContent = hq && !h.have ? t("ai.cutHqNeed", { mb: h.mb }) : "";
+            if (needP) needP.hidden = hq;
+          });
+          if (needP) needP.hidden = hq;
+          hqBox.appendChild(lab); hqBox.appendChild(note);
+          hqBox.hidden = false;
+        });
         body.appendChild(stage); body.appendChild(edge); body.appendChild(stat); body.appendChild(act);
         function preview() {
           var cv = res.render(lo, 480);
@@ -587,7 +610,8 @@
           stat.textContent = have ? t("ai.cutRun") : t("ai.cutLoad", { p: 0 });
           A.load(it.a).then(function (img) {
             if (!img) throw new Error(t("ai.noPic"));
-            return CUT.cut(img, {
+            hqBox.hidden = true;
+            return (hq ? CUT.cutHQ : CUT.cut)(img, {
               signal: ctl.signal,
               onProgress: function (p) { if (!have) stat.textContent = t("ai.cutLoad", { p: Math.round(p * 100) }); },
               onRun: function () { stat.textContent = t("ai.cutRun"); }
@@ -595,6 +619,7 @@
           }).then(function (r) {
             if (ctl.signal.aborted) return;
             res = r; have = true; cutHave = true;
+            if (r.hq) { lo = r.lo; rng.value = String(Math.round(lo * 100)); }
             if (needP) needP.hidden = true;
             stage.hidden = false; edge.hidden = false;
             preview();

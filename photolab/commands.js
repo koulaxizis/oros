@@ -102,12 +102,16 @@
     rotate: { kind: "size", args: { deg: { t: "num", lo: -359, hi: 359, def: null, req: 1 } } },
     flip: { kind: "size", args: { dir: { t: "enum", v: ["h", "v"], def: "h", req: 1 } } },
     rename: { kind: "doc", args: { title: { t: "str", max: 80, req: 1 } } },
+    // IMG-META: what every exported JPEG/PNG/WebP carries (remove: the
+    // fields taken off, comma separated)
+    meta: { kind: "doc", args: { creator: { t: "str", max: 200 }, copyright: { t: "str", max: 300 }, credit: { t: "str", max: 200 },
+      title: { t: "str", max: 200 }, description: { t: "str", max: 2000 }, remove: { t: "str", max: 100 } } },
     // PL-AI (Chris 2026-11-22 «δώσε στο Photolab πλήρη δυνατότητες χρήσης AI»):
     // the image AI the owner chose in the Assistant (Settings › Pictures),
     // or prov for one of the others set up there; nobg runs on the device.
     generate: { kind: "ai", args: { prompt: { t: "str", max: 2000, req: 1 }, style: oneOf(AI_STYLES), prov: oneOf(PROVS),
       w: num(64, MAX_SIDE), h: num(64, MAX_SIDE), x: num(-32768, 32768), y: num(-32768, 32768), title: { t: "str", max: 80 } } },
-    nobg: { kind: "ai", args: sel({}) },
+    nobg: { kind: "ai", args: sel({ hq: { t: "bool", def: 0 } }) },
     portrait: { kind: "ai", args: { amt: { t: "int", lo: 1, hi: 100, def: 50 }, bokeh: { t: "bool", def: 0 } } },
     // SC (smart.js, on this device): the object at x, y; colours for a black-and-white picture
     smartselect: { kind: "ai", args: { x: { t: "num", lo: 0, hi: MAX_SIDE, def: null, req: 1 }, y: { t: "num", lo: 0, hi: MAX_SIDE, def: null, req: 1 }, to: { t: "enum", v: ["layer", "sel"], def: "layer" }, only: { t: "bool", def: 0 } } },
@@ -120,7 +124,7 @@
     image: { kind: "ai", args: { path: { t: "str", max: 1024, req: 1 }, x: num(-32768, 32768), y: num(-32768, 32768), w: num(1, MAX_SIDE), h: num(1, MAX_SIDE),
       fit: oneOf(["", "contain", "cover"]), title: { t: "str", max: 80 } } },
     create: { kind: "new", args: { from: { t: "str", max: 1024, req: 1 }, title: { t: "str", max: 80 } } },
-    export: { kind: "out", args: { fmt: { t: "enum", v: ["jpg", "png", "webp"], def: "jpg" }, quality: { t: "int", lo: 10, hi: 100, def: 90 }, out: { t: "str", max: 1030 } } }
+    export: { kind: "out", args: { fmt: { t: "enum", v: ["jpg", "png", "webp", "avif", "pngs", "cmykjpg", "cmyktif"], def: "jpg" }, quality: { t: "int", lo: 10, hi: 100, def: 90 }, out: { t: "str", max: 1030 } } }
   };
   var ORDER = Object.keys(CATALOG);
   var MAX_STEPS = 40;
@@ -153,8 +157,9 @@
     "rotate: the whole picture by deg (90, 180, -90 or any angle)",
     "flip: the whole picture, dir h (left-right) | v (top-bottom)",
     "rename: the project's name becomes title",
+    "meta: the picture information written into every exported JPG/PNG/WebP (IPTC/XMP, where photo programs and agencies read it): creator (several: separated by ;), copyright, credit, title, description; left out stays; remove (field names, comma separated) takes those off; the AI mark is never touched",
     "generate: AI draws a new picture from the words in prompt, in English (it reads best), as a new photo layer on top: style " + AI_STYLES.slice(1).join("|") + ", w, h (its size, the canvas when left out; scaled to cover it), x, y, title (the layer's name)",
-    "nobg: remove the background of the picked photo layers (as a mask, which can be painted further; on this device, nothing is sent)",
+    "nobg: remove the background of the picked photo layers (as a mask, which can be painted further; on this device, nothing is sent); hq (true: BiRefNet on the graphics card, finer hair and edges, about 115 MB the first time; without WebGPU the standard model runs)",
     "portrait: portrait blur, the background (and anything far from the subject) blurred by depth like a camera's portrait mode, as a new top layer with a mask that can be painted further: amt (strength 1-100, 50 by default), bokeh (true: bright spots become round discs); on this device, nothing is sent",
     "smartselect: the object at the canvas point x, y (a person, a cup, a car; Segment Anything on this device, nothing is sent): to layer (default: a copy of the object, background transparent, as a new top layer) | sel (it becomes the selection); only (true: only the part clicked, such as a shirt, not the whole person)",
     "colorize: colours for a black-and-white or faded photo (the whole visible picture; DDColor on this device, nothing is sent), laid on its own lightness at full size as a new top layer: amt (strength 0-150 %, 100 by default), fast (true: four times faster, a little less good)",
@@ -164,7 +169,7 @@
     "image: a picture file from Claude's folders on the orOS disk (path, an /internal/ path as files_write or files_upload gave it; Claude's own pictures, ComfyUI's or any other) as a new photo layer: x, y, w, h, fit contain|cover (the canvas), title",
     "create: open a picture file from Claude's folders as a NEW Photo Lab project (only as the one command, with designs new): from (its /internal/ path), title",
     "prov (generate, fill, expand, upscale): the image AI to use, " + PROVS.slice(1).join("|") + "; left out, the one the owner chose in the Assistant (Settings › Pictures). It must be set up there (key or address); fill and expand need openai, stability, sdwebui or comfyui. What is sent goes straight from the owner's device to that AI (the box or picture, and the prompt)",
-    "export: save the picture into the Pictures folder: fmt jpg|png|webp, quality (10-100, jpg and webp); out (a folder of Claude's on the orOS disk such as Drive/Photos with Files at «may change») also saves it there, never over a file, and the answer lists the paths"
+    "export: save the picture into the Pictures folder: fmt jpg|png|webp|avif (smallest; not for a picture with AI layers, which keeps its AI mark in jpg, png or webp)|pngs (a PNG made smaller, no loss)|cmykjpg|cmyktif (print: CMYK in the Coated FOGRA39 profile, embedded), quality (10-100, jpg, webp, avif and cmykjpg); out (a folder of Claude's on the orOS disk such as Drive/Photos with Files at «may change») also saves it there, never over a file, and the answer lists the paths"
   ].join("\n");
 
   // ---------- 1. Checking ----------
@@ -396,6 +401,19 @@
         var nm = String(st.title).trim().slice(0, 80);
         if (!nm || nm === doc.name) return 0;
         doc.name = nm;
+        return 1;
+      case "meta":
+        var mt = {}, had = doc.meta || {}, chg = 0;
+        Object.keys(had).forEach(function (k) { mt[k] = had[k]; });
+        var off = String(st.remove || "").split(/[\s,]+/);
+        ["creator", "copyright", "credit", "title", "description"].forEach(function (k) {
+          var v = off.indexOf(k) >= 0 ? "" : typeof st[k] === "string" ? st[k].replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim() : "";
+          if (!v && off.indexOf(k) < 0) return;                 // left out: stays
+          if (had[k] !== undefined && v === had[k]) return;
+          mt[k] = v; chg = 1;
+        });
+        if (!chg) return 0;
+        doc.meta = mt;
         return 1;
       case "adjlayer":
         if (doc.layers.length >= MAX_LAYERS) { note(env, "maxLayers"); return 0; }
