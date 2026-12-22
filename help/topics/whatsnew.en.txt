@@ -3,6 +3,13 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.75.00
+- **Picture AI that tells you when it fails.** Photo Lab and Atelier no longer save an unchanged picture as "applied": a failed AI step stops the batch and says why, and with no key of your own orOS falls back to the free AI Horde. Claude can start a long AI job through orOS Gate and find the result in the change history later. Settings › Pictures finds a ComfyUI or Stable Diffusion WebUI on your computer, lists its models and explains how to let orOS reach it.
+- **Better pictures, on your device.** A high quality background cut-out on the graphics card (BiRefNet), AVIF files and smaller PNG files (jSquash), print CMYK as JPG or TIFF with the Coated FOGRA39 profile, and a picture's information (creator, copyright, credit, title, description) to read and write in Files and Photo Lab.
+- **PDF check and compress in Files**, with qpdf on your device: right-click a PDF for `Check PDF` or `Make PDF smaller`. The OCR text view opens a new Writer document, and Writer saves OpenDocument text (.odt). Mockups know the 17 × 24 and 14.5 × 20.5 sizes and a periodical's thin soft cover.
+- **Programs on your computer, with a guide for each.** Files and Photo Lab can run a fixed list of actions of Ghostscript, qpdf, ImageMagick, ExifTool, Tesseract, FFmpeg, Pandoc, Blender and Real-ESRGAN on your computer through the orOS Bridge, nothing else. Each program has a guide in Help: what orOS does without it, which apps use it and how to install it from the Software Center.
+- **orOS Drive's upload queue.** In Files, orOS Drive's `Waiting on the computer` shows what each computer still has to upload, and `Send first` moves a file to the front (with the next orOS Drive release on the computer, after 0.11.1). Claude asks for a computer's file the same way when it needs one.
+
 ## Version 10.74.00
 - **Series of mails in Newsletter.** A list's card now has `Series of mails`: a few mails one after the other, each one of your templates, a number of days after someone signs up (form, e-mail or the shop's checkout) or gets a tag, for example a welcome in three mails on day 0, 3 and 7. A new series is off until you turn it on; someone who leaves the list gets nothing more from it, and nobody gets more than one mail of a series a day. If orOS was closed and mails are more than a day late, Today tells you.
 

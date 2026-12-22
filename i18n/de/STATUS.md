@@ -2,8 +2,8 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 56163 of 56209 (99%)
-- Help pages: 164 of 164 (100%)
+- Strings: 58186 of 58234 (99%)
+- Help pages: 173 of 173 (100%)
 - Shown in the language list: yes
 
 Apps marked "English for now" do not load language packs yet: their
@@ -16,8 +16,8 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 3148 / 3149 |
-| atelier | 100% | 1563 / 1563 |
+| assistant | 99% | 3266 / 3267 |
+| atelier | 100% | 1569 / 1569 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 343 / 343 |
 | baby | 100% | 341 / 341 |
@@ -28,10 +28,10 @@ en and el); translators change them there, not in a pack.
 | bookmarks | 100% | 235 / 235 |
 | breakout | 100% | 56 / 56 |
 | bubble | 100% | 54 / 54 |
-| budget | 100% | 1207 / 1207 |
+| budget | 100% | 1226 / 1226 |
 | calculator | 100% | 170 / 170 |
-| calendar | 100% | 654 / 654 (49 in the code) |
-| capture | 100% | 67 / 67 |
+| calendar | 100% | 660 / 660 (49 in the code) |
+| capture | 100% | 76 / 76 |
 | caravan | 100% | 170 / 170 |
 | cardkit | 100% | 9 / 9 |
 | cast | 100% | 36 / 36 |
@@ -45,12 +45,12 @@ en and el); translators change them there, not in a pack.
 | connect4 | 100% | 62 / 62 |
 | contacts | 100% | 342 / 342 |
 | converter | 100% | 68 / 68 |
-| crm | 100% | 899 / 899 |
+| crm | 100% | 911 / 911 |
 | crossword | 100% | 171 / 171 |
 | crypt | 100% | 291 / 291 |
 | cycle | 100% | 203 / 203 |
 | designkit | 100% | 214 / 214 |
-| device | 100% | 153 / 153 |
+| device | 100% | 170 / 170 |
 | diary | 100% | 237 / 237 |
 | dice | 100% | 57 / 57 |
 | discover | 100% | 3 / 3 |
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 1193 / 1198 (25 in the code) |
+| files | 99% | 1443 / 1448 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
@@ -74,24 +74,25 @@ en and el); translators change them there, not in a pack.
 | habits | 100% | 178 / 178 |
 | hangman | 100% | 53 / 53 |
 | health | 100% | 597 / 597 |
-| help | 100% | 15 / 15 |
+| help | 100% | 16 / 16 |
 | hexagon | 100% | 60 / 60 |
 | hive | 100% | 186 / 186 |
 | household | 100% | 142 / 142 |
-| invoices | 100% | 693 / 693 |
+| invoices | 100% | 702 / 702 |
 | jigsaw | 100% | 90 / 90 |
 | kanban | 97% | 391 / 399 |
 | labels | 100% | 88 / 88 |
-| layout | 100% | 2123 / 2123 |
+| layout | 100% | 2152 / 2152 |
 | library | 100% | 330 / 330 |
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
 | links | 100% | 2 / 2 |
+| localtools | 100% | 99 / 99 |
 | lyricsync | 100% | 299 / 299 |
 | mahjong | 100% | 70 / 70 |
 | mail | 100% | 520 / 520 |
 | mancala | 100% | 61 / 61 |
-| maps | 100% | 1710 / 1710 |
+| maps | 100% | 2099 / 2099 (4 in the code) |
 | mastermind | 100% | 74 / 74 |
 | maze | 100% | 123 / 123 |
 | meals | 100% | 466 / 466 |
@@ -100,14 +101,14 @@ en and el); translators change them there, not in a pack.
 | minesweeper | 100% | 75 / 75 |
 | minimalism | 100% | 1492 / 1492 |
 | mixer | 100% | 59 / 59 |
-| mockups | 97% | 798 / 819 |
-| montage | 100% | 406 / 406 |
+| mockups | 97% | 799 / 820 |
+| montage | 100% | 408 / 408 |
 | mood | 100% | 256 / 256 |
 | museum | 100% | 46 / 46 |
 | music | 100% | 805 / 805 |
 | names | 100% | 40 / 40 |
 | netizen | 100% | 175 / 175 |
-| newsletter | 100% | 1061 / 1061 |
+| newsletter | 100% | 1097 / 1097 |
 | nonogram | 100% | 70 / 70 |
 | notes | 100% | 316 / 316 |
 | oracle | 100% | 38 / 38 |
@@ -117,16 +118,16 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 1011 / 1011 |
+| photolab | 100% | 1074 / 1074 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 351 / 351 |
 | pong | 100% | 65 / 65 |
 | prompter | 100% | 334 / 334 |
 | pubdomain | 100% | 120 / 120 |
-| publish | 100% | 886 / 886 |
+| publish | 100% | 905 / 905 |
 | qr | 100% | 249 / 249 |
-| quote | 100% | 236 / 236 |
+| quote | 100% | 245 / 245 |
 | radio | 100% | 138 / 138 |
 | realm | 100% | 199 / 199 |
 | recipes | 100% | 178 / 178 |
@@ -139,11 +140,11 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2250 / 2250 |
+| settings | 100% | 2279 / 2279 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1912 / 1912 |
-| shop | 100% | 103 / 103 |
+| shell | 100% | 1981 / 1981 |
+| shop | 100% | 112 / 112 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
 | sky | 100% | 375 / 375 |
@@ -151,16 +152,16 @@ en and el); translators change them there, not in a pack.
 | slides | 100% | 427 / 427 |
 | snake | 100% | 53 / 53 |
 | solitaire | 100% | 103 / 103 |
-| solo | 100% | 114 / 114 |
+| solo | 98% | 114 / 116 |
 | split | 100% | 356 / 356 |
 | spot | 100% | 55 / 55 |
 | spreadsheet | 100% | 495 / 495 |
 | starchart | 100% | 202 / 202 |
 | startpage | 100% | 18 / 18 |
 | stickies | 100% | 125 / 125 |
-| stock | 100% | 813 / 813 |
+| stock | 100% | 828 / 828 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 2063 / 2063 (35 in the code) |
+| studio | 100% | 2075 / 2075 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
@@ -168,8 +169,8 @@ en and el); translators change them there, not in a pack.
 | tictactoe | 100% | 54 / 54 |
 | time | 100% | 414 / 414 |
 | timesheet | 100% | 382 / 382 |
-| today | 100% | 158 / 158 |
-| todo | 100% | 320 / 320 |
+| today | 100% | 950 / 950 |
+| todo | 100% | 321 / 321 |
 | together | 100% | 303 / 303 |
 | transfer | 100% | 188 / 188 |
 | travel | 100% | 558 / 558 |
@@ -186,7 +187,7 @@ en and el); translators change them there, not in a pack.
 | wiki | 100% | 404 / 404 |
 | wordle | 100% | 77 / 77 |
 | wordsearch | 100% | 112 / 112 |
-| writer | 100% | 604 / 604 |
+| writer | 100% | 606 / 606 |
 | xeri | 100% | 108 / 108 |
 | zen | 100% | 93 / 93 |
 
@@ -208,9 +209,14 @@ These show English until fixed (usually the English text changed).
 - de/files: unknown key rm.title
 - de/files: unknown key state.here
 - de/files: unknown key tree
+- de/help/capture.txt: links or key caps differ from capture/help.en.txt
 - de/help/clockwork.txt: links or key caps differ from clockwork/help.en.txt
+- de/help/invoices.txt: links or key caps differ from invoices/help.en.txt
 - de/help/layout.txt: links or key caps differ from layout/help.en.txt
 - de/help/radio.txt: links or key caps differ from radio/help.en.txt
 - de/help/settings.txt: links or key caps differ from settings/help.en.txt
+- de/help/shop.txt: links or key caps differ from shop/help.en.txt
+- de/help/stock.txt: links or key caps differ from stock/help.en.txt
 - de/help/studio.txt: links or key caps differ from studio/help.en.txt
+- de/help/today.txt: links or key caps differ from today/help.en.txt
 - de/help/topics/share.txt: links or key caps differ from help/topics/share.en.txt

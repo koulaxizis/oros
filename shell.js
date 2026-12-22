@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.74.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.75.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -6705,6 +6705,15 @@
     if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
     openAppById(id);
   });
+  // TOOL-GUIDE (SC-4, Chris 2026-12-21): the center's Guide button opens a
+  // tool's guide page in Help (event "oros-help-open", detail
+  // "t/tool-<id>"); only those routes, nothing else.
+  document.documentElement.setAttribute("data-oros-help-open", "1");
+  document.addEventListener("oros-help-open", function (e) {
+    var r = String((e && e.detail) || "");
+    if (!/^t\/tool-[a-z0-9-]{1,40}$/.test(r)) return;
+    openHelp(r);
+  });
   // The extension says it is there after orOS drew its menu.
   try {
     new MutationObserver(function () {
@@ -11300,6 +11309,15 @@
         { name: "DDColor tiny", url: "https://github.com/piddnad/DDColor",
           by: "DDColor authors", lic: "Apache-2.0",
           k: "cr.ddcolor" },
+        { name: "BiRefNet lite (fp16 ONNX)", url: "https://github.com/ZhengPeng7/BiRefNet",
+          by: "ZhengPeng; ONNX export by onnx-community", lic: "MIT",
+          k: "cr.birefnet" },
+        { name: "jSquash (avif 2.1.1, oxipng 2.3.0)", url: "https://github.com/jamsinclair/jSquash",
+          by: "Google (Squoosh), Jamie Sinclair, libavif, libaom & oxipng contributors", lic: "Apache-2.0 (libavif, libaom: BSD-2-Clause; oxipng: MIT)",
+          k: "cr.jsquash" },
+        { name: "qpdf 12.2.0 (qpdf-wasm 0.3.1)", url: "https://qpdf.sourceforge.io",
+          by: "Jay Berkenbilt, Manfred Holger; build by Tommaso Pifferi", lic: "Apache-2.0 (build: ISC)",
+          k: "cr.qpdf" },
         { name: "DeepFilterNet3", url: "https://github.com/Rikorose/DeepFilterNet",
           by: "Hendrik Schröter", lic: "MIT / Apache-2.0",
           k: "cr.deepfilter" },

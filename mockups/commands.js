@@ -38,7 +38,7 @@
   var CATALOG = {
     create: { kind: "new", args: { title: { t: "str", max: 80 } } },
     book: { kind: "doc", args: { trim: oneOf([""].concat(TRIM_IDS)), w: num(40, 600), h: num(40, 600), npages: { t: "int", lo: 4, hi: 2000, def: null },
-      bind: oneOf([""].concat(M.BINDS)), paper: oneOf([""].concat(PAPER_IDS)), finish: oneOf([""].concat(M.FINISH)) } },
+      bind: oneOf([""].concat(M.BINDS)), paper: oneOf([""].concat(PAPER_IDS)), finish: oneOf([""].concat(M.FINISH)), periodical: oneOf(["", "yes", "no"]) } },
     cover: { kind: "doc", args: { front: PIC, back: PIC, spine: PIC, wrap: PIC, c: { t: "color" }, sptext: { t: "str", max: 80 }, sptc: { t: "color" } } },
     show: { kind: "doc", args: { show_as: oneOf([""].concat(M.SHOWS)), device: oneOf([""].concat(M.DEVICES)), dcolor: oneOf([""].concat(M.DCOLS)),
       screen: PIC, left: PIC, right: PIC } },
@@ -54,7 +54,7 @@
 
   var GUIDE = "Mockups commands (documents are 3D book mockups; pictures are files in Claude's folders on the orOS disk, given by their /internal/ path as files_write or files_upload gave them; sizes in mm):\n" + [
     "create: a NEW book mockup (only as the first command, with designs new; the commands after it set it up): title",
-    "book: trim " + TRIM_IDS.join("|") + " (a ready size) or w, h (mm); npages (page count, sets the spine); bind " + M.BINDS.join("|") + " (pb paperback, hc hardcover, ss saddle-stitched, sp spiral, bb board book, lf lay-flat); paper " + PAPER_IDS.join("|") + "; finish " + M.FINISH.join("|"),
+    "book: trim " + TRIM_IDS.join("|") + " (a ready size) or w, h (mm); npages (page count, sets the spine); bind " + M.BINDS.join("|") + " (pb paperback, hc hardcover, ss saddle-stitched, sp spiral, bb board book, lf lay-flat); paper " + PAPER_IDS.join("|") + "; finish " + M.FINISH.join("|") + "; periodical yes|no (a magazine: a paperback in a thin soft cover; gr17x24 and gr145x205 are the usual Greek magazine sizes)",
     "cover: the cover pictures front, back, spine, or wrap (one full wrap: back + spine + front); c (cover colour where there is no picture), sptext (spine text when there is no spine picture), sptc (its colour)",
     "show: what the mockup shows, show_as book (the closed book) | open (the open book, inside pages left and right) | ebook (the e-book on a device: device " + M.DEVICES.join("|") + ", dcolor " + M.DCOLS.join("|") + ", screen = the picture on its screen, e.g. the cover)",
     "scene: angle " + ANGLE_IDS.join("|") + " (a ready camera), or th (turn around, °), ph (from above, °), turn (the book's own turn, °), zoom (0.5-3); place " + M.PLACES.join("|") + "; bg none (transparent) | solid (c1) | grad (c1 to c2); surf " + M.SURFS.join("|") + "; shadow (0-1)",
@@ -126,6 +126,7 @@
         if (st.bind) k += set(bk, "bind", st.bind);
         if (st.paper) k += set(bk, "paper", st.paper);
         if (st.finish) k += set(bk, "fin", st.finish);
+        if (st.periodical) k += set(bk, "mag", st.periodical === "yes" ? 1 : 0);
         break;
       case "cover":
         ["front", "back", "spine", "wrap"].forEach(function (f) {
@@ -196,15 +197,20 @@
     var list = [];
     if (designs === "all") list = docs.slice();
     else if (designs === "named") {
-      var q = norm(name);
-      if (!q) return { ok: false, err: "give the mockup's name" };
-      list = docs.filter(function (d) { return norm(d.name) === q; });
-      if (!list.length) list = docs.filter(function (d) { return norm(d.name).indexOf(q) >= 0; });
-      if (!list.length) return { ok: false, err: "no mockup is called " + JSON.stringify(String(name).slice(0, 80)) + "; mockups: " + docs.slice(0, 30).map(function (d) { return JSON.stringify(d.name || "Untitled"); }).join(", ") };
-      if (list.length > 1 && !docs.some(function (d) { return norm(d.name) === q; })) {
-        return { ok: false, err: "several mockups match " + JSON.stringify(String(name).slice(0, 80)) + ": " + list.slice(0, 20).map(function (d) { return JSON.stringify(d.name); }).join(", ") + "; give the whole name" };
+      // AI-FIX (Chris 2026-12-21): the same names as mockup_render (an
+      // unnamed one is "Book mockup") and every mockup by its id too
+      var q = norm(name), lab = function (d) { return d.name || "Book mockup"; };
+      var said = function (l) { return l.slice(0, 30).map(function (d) { return JSON.stringify(lab(d)) + " (id " + d.id + ")"; }).join(", "); };
+      if (!q) return { ok: false, err: "give the mockup's name or id" };
+      list = docs.filter(function (d) { return d.id === String(name).trim(); });
+      if (!list.length) list = docs.filter(function (d) { return norm(lab(d)) === q; });
+      if (!list.length) list = docs.filter(function (d) { return norm(lab(d)).indexOf(q) >= 0; });
+      if (!list.length) return { ok: false, err: "no mockup is called " + JSON.stringify(String(name).slice(0, 80)) + "; mockups: " + said(docs) };
+      if (list.length > 1 && !docs.some(function (d) { return norm(lab(d)) === q; })) {
+        return { ok: false, err: "several mockups match " + JSON.stringify(String(name).slice(0, 80)) + ": " + said(list.slice(0, 20)) + "; give the whole name or the id" };
       }
-      if (list.length > 1) list = list.filter(function (d) { return norm(d.name) === q; });
+      if (list.length > 1) list = list.filter(function (d) { return norm(lab(d)) === q; });
+      if (list.length > 1) return { ok: false, err: "several mockups are called " + JSON.stringify(String(name).slice(0, 80)) + ": " + said(list.slice(0, 20)) + "; give the id" };
     } else {
       var o = null;
       docs.forEach(function (d) { if (d.id === open) o = d; });
@@ -235,8 +241,8 @@
     var p = doc && doc.store;
     if (!p) return null;
     function pic(v) { return v ? "set" : ""; }
-    var o = { name: p.nm || "", product: "book", show_as: p.show, unit: "mm",
-      book: { trim: p.bk.trim, w: p.bk.w, h: p.bk.h, npages: p.bk.pages, bind: p.bk.bind, paper: p.bk.paper, finish: p.bk.fin, spine_mm: Math.round(M.dims(p.bk).spineMm * 10) / 10 },
+    var o = { id: p.id, name: p.nm || "Book mockup", product: "book", show_as: p.show, unit: "mm",
+      book: { trim: p.bk.trim, w: p.bk.w, h: p.bk.h, npages: p.bk.pages, bind: p.bk.bind, periodical: p.bk.bind === "pb" && !!p.bk.mag, paper: p.bk.paper, finish: p.bk.fin, spine_mm: Math.round(M.dims(p.bk).spineMm * 10) / 10 },
       cover: { mode: p.art.mode, front: pic(p.art.front), back: pic(p.art.back), spine: pic(p.art.spine), wrap: pic(p.art.wrap), c: p.art.c, sptext: p.art.spT },
       scene: { th: p.sc.cam.th, ph: p.sc.cam.ph, turn: p.sc.turn, zoom: p.sc.cam.zoom, place: p.sc.place, bg: p.sc.bg.k, c1: p.sc.bg.c1, c2: p.sc.bg.c2, surf: p.sc.surf, shadow: p.sc.shadow },
       export: { fmt: p.out.fmt, ratio: p.out.ratio, size: p.out.size } };

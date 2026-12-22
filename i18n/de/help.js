@@ -9,6 +9,7 @@ orosPack("de", "help", {
  "missing.title": "Noch keine Anleitung",
  "nav.apps": "Apps",
  "nav.guide": "Anleitung",
+ "nav.tools": "Werkzeuge für diesen Computer",
  "open.app": "{app} öffnen",
  "search": "Anleitung durchsuchen…",
  "soon": "bald",

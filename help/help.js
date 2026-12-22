@@ -49,7 +49,7 @@
   var STRINGS = {
     en: {
       "title": "Help", "search": "Search the guide…", "back": "Back",
-      "nav.guide": "Guide", "nav.apps": "Apps",
+      "nav.guide": "Guide", "nav.apps": "Apps", "nav.tools": "Tools for this computer",
       "open.app": "Open {app}", "toc": "On this page",
       "missing.title": "No guide yet",
       "missing.body": "This app has no guide page yet. It is on the way.",
@@ -61,7 +61,7 @@
     },
     el: {
       "title": "Βοήθεια", "search": "Αναζήτηση στον οδηγό…", "back": "Πίσω",
-      "nav.guide": "Οδηγός", "nav.apps": "Εφαρμογές",
+      "nav.guide": "Οδηγός", "nav.apps": "Εφαρμογές", "nav.tools": "Εργαλεία για αυτόν τον υπολογιστή",
       "open.app": "Άνοιγμα: {app}", "toc": "Σε αυτή τη σελίδα",
       "missing.title": "Δεν υπάρχει οδηγός ακόμα",
       "missing.body": "Αυτή η εφαρμογή δεν έχει ακόμα σελίδα στον οδηγό. Έρχεται σύντομα.",
@@ -567,9 +567,18 @@
     var g = el("section", "nav-group");
     g.appendChild(el("h2", null, t("nav.guide")));
     topics.forEach(function (tp) {
-      g.appendChild(navItem("t/" + tp.id, tp.title || tp.id));
+      if (!tp.group) g.appendChild(navItem("t/" + tp.id, tp.title || tp.id));
     });
     nav.appendChild(g);
+    // TOOL-GUIDE (Chris 2026-12-21): the programs the Software Center can
+    // add to this computer, one guide each, in a group of their own
+    var tools = topics.filter(function (tp) { return tp.group === "tools"; });
+    if (tools.length) {
+      var gt = el("section", "nav-group");
+      gt.appendChild(el("h2", null, t("nav.tools")));
+      tools.forEach(function (tp) { gt.appendChild(navItem("t/" + tp.id, tp.title || tp.id)); });
+      nav.appendChild(gt);
+    }
     appGroups().forEach(function (grp) {
       var s = el("section", "nav-group");
       s.appendChild(el("h2", null, grp.label));
@@ -839,7 +848,7 @@
       getJson(stamped(TOPICS_URL)).then(function (d) {
         topics = (d && Array.isArray(d.topics) ? d.topics : [])
           .filter(function (x) { return x && ID_RE.test(x.id); })
-          .map(function (x) { return { id: x.id }; });
+          .map(function (x) { return x.group === "tools" ? { id: x.id, group: "tools" } : { id: x.id }; });
       }).catch(function () { topics = []; }),
       getJson(APPS_URL).then(function (d) {
         apps = (d && Array.isArray(d.apps) ? d.apps : [])

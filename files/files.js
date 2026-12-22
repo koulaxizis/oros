@@ -516,6 +516,34 @@
       "menu.extract":  "Extract here",
       "menu.convert":  "Convert to orOS",
       "menu.pdfTools": "Open in Scanner & PDF",
+      "menu.pdfCheck": "Check PDF",
+      "menu.pdfSmall": "Make PDF smaller…",
+      "menu.localTools": "Programs on this computer…",
+      "lt.big": "Too big to send from here (over {mb} MB).",
+      "lt.none": "No program on this computer works on these files.",
+      "pdfq.title": "PDF check",
+      "pdfq.checking": "Checking PDF {n}/{t}…",
+      "pdfq.ok": "{name}: no problems found.",
+      "pdfq.warn": "{name}: it opens, with warnings.",
+      "pdfq.bad": "{name}: damaged. Programs may not open it, or show it wrongly.",
+      "pdfq.locked": "{name}: locked with a password; it cannot be checked here.",
+      "pdfq.big": "{name}: bigger than {mb} MB, not checked here.",
+      "pdfq.fail": "{name}: could not be read.",
+      "pdfq.version": "PDF {v}",
+      "pdfq.pages": "pages: {n}",
+      "pdfq.encrypted": "encrypted",
+      "pdfq.linearized": "fast web view",
+      "pdfq.note": "Checked on this device by qpdf. A damaged PDF can often be saved again from the program that made it; the Software Center's qpdf or Ghostscript can repair more.",
+      "pdfq.smallTitle": "Make PDFs smaller ({n})",
+      "pdfq.lossless": "Without any loss (the same pages, packed tighter)",
+      "pdfq.pictures": "Smaller pictures too (photos as JPEG, quality 75)",
+      "pdfq.smallNote": "New files “name (small).pdf” go next to the originals, which stay as they are. Text stays text and can still be searched.",
+      "pdfq.go": "Make smaller",
+      "pdfq.working": "Making PDFs smaller {n}/{t}…",
+      "pdfq.saved": "{n} smaller: {a} → {b}.",
+      "pdfq.same": "{n} were already as small as qpdf can make them.",
+      "pdfq.lockedN": "{n} locked with a password were left.",
+      "pdfq.failed": "{n} could not be changed (damaged, or bigger than {mb} MB).",
       "menu.transfer": "Send with Transfer…",
       "menu.phone": "Send to a phone (Bluetooth)",
       "menu.clean": "Remove hidden details",
@@ -535,6 +563,26 @@
       "exp.left.d": "Deletes itself in {n} d",
       "exp.left.h": "Deletes itself in {n} h",
       "exp.left.m": "Deletes itself in {n} min",
+      "menu.meta": "Picture information\u2026",
+      "meta.title1": "Picture information: {name}",
+      "meta.titleN": "Picture information of {n} pictures",
+      "meta.f.creator": "Creator",
+      "meta.f.copyright": "Copyright",
+      "meta.f.credit": "Credit",
+      "meta.f.title": "Title",
+      "meta.f.description": "Description",
+      "meta.keep": "as each picture has it",
+      "meta.creatorHint": "Several names: separate with ;",
+      "meta.note1": "Written into the file, where photo programs and agencies read it. The picture itself does not change. An empty field removes it.",
+      "meta.noteN": "Only the fields you fill in are written into each picture; the others stay as they are. The pictures themselves do not change.",
+      "meta.ai": "This picture is marked as made with AI. The mark stays.",
+      "meta.c2pa": "This picture carries Content Credentials (C2PA). Changing it would break their seal, so it stays as it is.",
+      "meta.save": "Save in the file",
+      "meta.working": "Picture information {n}/{t}\u2026",
+      "meta.done": "Saved in {n} pictures.",
+      "meta.same": "{n} already had it.",
+      "meta.skipC2pa": "{n} with Content Credentials left as they are.",
+      "meta.failed": "{n} could not be changed (only JPG, PNG and WebP up to {mb} MB).",
       "shrink.title": "Make {n} pictures smaller",
       "shrink.long": "Longest side",
       "shrink.l1280": "1280 px (messages)",
@@ -544,13 +592,14 @@
       "shrink.fmt": "Save as",
       "shrink.jpg": "JPG (photos)",
       "shrink.webp": "WebP (smaller)",
+      "shrink.avif": "AVIF (smallest, newer programs)",
       "shrink.png": "PNG (drawings, no loss)",
       "shrink.q": "Quality (40\u201395)",
       "shrink.under": "Under (MB)",
       "shrink.underNone": "no limit",
       "shrink.strip": "Remove location and camera details",
       "shrink.note": "New files \u201cname (small).jpg\u201d go next to the originals, which stay as they are.",
-      "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP and PNG keep no location or camera details.",
+      "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP, AVIF and PNG keep no location or camera details.",
       "shrink.go": "Make smaller",
       "shrink.working": "Making pictures smaller\u2026 {n} of {t}",
       "shrink.done": "{n} made smaller: {a} \u2192 {b}.",
@@ -1074,6 +1123,34 @@
       "menu.extract":  "Αποσυμπίεση εδώ",
       "menu.convert":  "Μετατροπή σε orOS",
       "menu.pdfTools": "Άνοιγμα στο Σαρωτής & PDF",
+      "menu.pdfCheck": "Έλεγχος PDF",
+      "menu.pdfSmall": "Μικρότερο PDF…",
+      "menu.localTools": "Προγράμματα σε αυτόν τον υπολογιστή…",
+      "lt.big": "Πολύ μεγάλο για αποστολή από εδώ (πάνω από {mb} MB).",
+      "lt.none": "Κανένα πρόγραμμα του υπολογιστή δεν δουλεύει με αυτά τα αρχεία.",
+      "pdfq.title": "Έλεγχος PDF",
+      "pdfq.checking": "Έλεγχος PDF {n}/{t}…",
+      "pdfq.ok": "{name}: δεν βρέθηκε πρόβλημα.",
+      "pdfq.warn": "{name}: ανοίγει, με προειδοποιήσεις.",
+      "pdfq.bad": "{name}: είναι χαλασμένο. Τα προγράμματα μπορεί να μην το ανοίγουν ή να το δείχνουν λάθος.",
+      "pdfq.locked": "{name}: είναι κλειδωμένο με κωδικό· δεν ελέγχεται εδώ.",
+      "pdfq.big": "{name}: πάνω από {mb} MB, δεν ελέγχεται εδώ.",
+      "pdfq.fail": "{name}: δεν διαβάστηκε.",
+      "pdfq.version": "PDF {v}",
+      "pdfq.pages": "σελίδες: {n}",
+      "pdfq.encrypted": "κρυπτογραφημένο",
+      "pdfq.linearized": "γρήγορη προβολή στο web",
+      "pdfq.note": "Ελέγχθηκε σε αυτή τη συσκευή από το qpdf. Ένα χαλασμένο PDF συχνά σώζεται ξανά από το πρόγραμμα που το έφτιαξε· το qpdf ή το Ghostscript από το Κέντρο λογισμικού επισκευάζουν περισσότερα.",
+      "pdfq.smallTitle": "Μικρότερα PDF ({n})",
+      "pdfq.lossless": "Χωρίς καμία απώλεια (οι ίδιες σελίδες, πιο σφιχτά)",
+      "pdfq.pictures": "Και μικρότερες εικόνες (φωτογραφίες σε JPEG, ποιότητα 75)",
+      "pdfq.smallNote": "Τα νέα αρχεία «όνομα (small).pdf» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Το κείμενο μένει κείμενο και ψάχνεται.",
+      "pdfq.go": "Κάν' το μικρότερο",
+      "pdfq.working": "Μικρότερα PDF {n}/{t}…",
+      "pdfq.saved": "{n} μικρότερα: {a} → {b}.",
+      "pdfq.same": "{n} ήταν ήδη όσο μικρά τα κάνει το qpdf.",
+      "pdfq.lockedN": "{n} κλειδωμένα με κωδικό έμειναν.",
+      "pdfq.failed": "{n} δεν άλλαξαν (χαλασμένα ή πάνω από {mb} MB).",
       "menu.transfer": "Αποστολή με Μεταφορά…",
       "menu.phone": "Αποστολή σε κινητό (Bluetooth)",
       "menu.clean": "Αφαίρεση κρυφών στοιχείων",
@@ -1093,6 +1170,26 @@
       "exp.left.d": "Σβήνεται σε {n} μ.",
       "exp.left.h": "Σβήνεται σε {n} ώ.",
       "exp.left.m": "Σβήνεται σε {n} λεπ.",
+      "menu.meta": "Στοιχεία εικόνας\u2026",
+      "meta.title1": "Στοιχεία εικόνας: {name}",
+      "meta.titleN": "Στοιχεία για {n} εικόνες",
+      "meta.f.creator": "Δημιουργός",
+      "meta.f.copyright": "Πνευματικά δικαιώματα",
+      "meta.f.credit": "Πίστωση",
+      "meta.f.title": "Τίτλος",
+      "meta.f.description": "Περιγραφή",
+      "meta.keep": "όπως τα έχει κάθε εικόνα",
+      "meta.creatorHint": "Πολλά ονόματα: χώρισέ τα με ;",
+      "meta.note1": "Γράφονται μέσα στο αρχείο, όπου τα διαβάζουν τα προγράμματα φωτογραφίας και τα πρακτορεία. Η ίδια η εικόνα δεν αλλάζει. Ένα άδειο πεδίο σβήνεται.",
+      "meta.noteN": "Γράφονται σε κάθε εικόνα μόνο τα πεδία που συμπληρώνεις· τα άλλα μένουν όπως είναι. Οι ίδιες οι εικόνες δεν αλλάζουν.",
+      "meta.ai": "Η εικόνα έχει σήμανση ότι φτιάχτηκε με AI. Η σήμανση μένει.",
+      "meta.c2pa": "Η εικόνα έχει Content Credentials (C2PA). Μια αλλαγή θα έσπαγε τη σφραγίδα τους, γι' αυτό μένει όπως είναι.",
+      "meta.save": "Αποθήκευση στο αρχείο",
+      "meta.working": "Στοιχεία εικόνας {n}/{t}\u2026",
+      "meta.done": "Αποθηκεύτηκαν σε {n} εικόνες.",
+      "meta.same": "{n} τα είχαν ήδη.",
+      "meta.skipC2pa": "{n} με Content Credentials έμειναν όπως είναι.",
+      "meta.failed": "{n} δεν άλλαξαν (μόνο JPG, PNG και WebP έως {mb} MB).",
       "shrink.title": "Μικρότερες {n} εικόνες",
       "shrink.long": "Μεγαλύτερη πλευρά",
       "shrink.l1280": "1280 px (μηνύματα)",
@@ -1102,13 +1199,14 @@
       "shrink.fmt": "Αποθήκευση ως",
       "shrink.jpg": "JPG (φωτογραφίες)",
       "shrink.webp": "WebP (μικρότερο)",
+      "shrink.avif": "AVIF (το μικρότερο, νεότερα προγράμματα)",
       "shrink.png": "PNG (σχέδια, χωρίς απώλεια)",
       "shrink.q": "Ποιότητα (40\u201395)",
       "shrink.under": "Κάτω από (MB)",
       "shrink.underNone": "χωρίς όριο",
       "shrink.strip": "Αφαίρεση τοποθεσίας και στοιχείων κάμερας",
       "shrink.note": "Τα νέα αρχεία «όνομα (small).jpg» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι.",
-      "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
+      "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP, AVIF και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
       "shrink.go": "Κάνε τες μικρότερες",
       "shrink.working": "Μικραίνουν οι εικόνες\u2026 {n} από {t}",
       "shrink.done": "{n} έγιναν μικρότερες: {a} \u2192 {b}.",
@@ -1699,7 +1797,7 @@
   }
   function shrinkPrefs() {
     var d = prefs && prefs.shrink || {};
-    return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
+    return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png", "avif"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
              q: d.q >= 40 && d.q <= 95 ? d.q : 82, under: d.under > 0 ? d.under : "", strip: d.strip !== false };
   }
   function shrinkDialog() {
@@ -1721,7 +1819,7 @@
     grid.className = "batch-grid";
     var long = batchField(grid, "shrink.long", batchSelect("long", [["1280", "shrink.l1280"], ["1920", "shrink.l1920"], ["2560", "shrink.l2560"], ["0", "shrink.lKeep"]]));
     long.value = String(pr.long);
-    var fmt = batchField(grid, "shrink.fmt", batchSelect("fmt", [["jpg", "shrink.jpg"], ["webp", "shrink.webp"], ["png", "shrink.png"]]));
+    var fmt = batchField(grid, "shrink.fmt", batchSelect("fmt", [["jpg", "shrink.jpg"], ["webp", "shrink.webp"], ["avif", "shrink.avif"], ["png", "shrink.png"]]));
     fmt.value = pr.fmt;
     var q = batchField(grid, "shrink.q", batchInput("number", "q", String(pr.q)));
     q.min = "40"; q.max = "95"; q.step = "1";
@@ -1774,7 +1872,19 @@
     document.body.appendChild(dlg);
     try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
   }
+  // IMG-ENC: AVIF and PNG go through ../imgenc.js (libavif; oxipng makes
+  // the PNG smaller without any loss)
   function shrinkEncode(bmp, w, h, o, try1) {
+    if (o.fmt === "avif" || o.fmt === "png") {
+      var c2 = document.createElement("canvas");
+      c2.width = Math.max(1, Math.round(w * try1.scale)); c2.height = Math.max(1, Math.round(h * try1.scale));
+      var g2 = c2.getContext("2d");
+      g2.imageSmoothingQuality = "high";
+      g2.drawImage(bmp, 0, 0, c2.width, c2.height);
+      return cleanScript("../imgenc.js", function () { return !!window.orosImgEnc; }).then(function () {
+        return window.orosImgEnc.encodeCanvas(c2, o.fmt === "png" ? "pngs" : "avif", try1.q / 100);
+      }).then(function (b) { c2.width = c2.height = 0; return b; }, function (e) { c2.width = c2.height = 0; throw e; });
+    }
     var cw = Math.max(1, Math.round(w * try1.scale)), ch = Math.max(1, Math.round(h * try1.scale));
     var c = document.createElement("canvas");
     c.width = cw; c.height = ch;
@@ -1852,6 +1962,396 @@
       transientNote(msg || t("toast.opFail"));
     }, function () { transientNote(t("toast.opFail")); })
       .then(function () { shrinkBusy = false; setJob(""); io.refresh(); });
+  }
+  // ---------- «Picture information» (IMG-META, image tools study P6) ----------
+  // Creator, copyright, credit, title and description of the selected
+  // JPEG/PNG/WebP pictures, read from and written into each file's XMP
+  // by ../imgmeta.js (the picture itself stays byte for byte, the AI
+  // mark stays, a file with Content Credentials is left alone). One
+  // picture: its fields, an empty field removes it. Several: only the
+  // fields filled in are written, the rest stay as each file has them.
+  var META_MAX_MB = 200, metaBusy = false;
+  function metaPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) {
+      return !dirs[p] && !CORE.isTrashPath(p) && /\.(jpe?g|jfif|png|webp)$/i.test(baseName(p));
+    });
+  }
+  function metaLib() {
+    return cleanScript("../imgmeta.js", function () { return !!window.orosImgMeta; }).then(function () { return window.orosImgMeta; });
+  }
+  function metaDialog() {
+    var paths = metaPaths(), io = DISK_IO;
+    if (!paths.length) return;
+    if (metaBusy) { transientNote(t("zip.busy")); return; }
+    var M, first = { fields: {}, c2pa: false, ai: false };
+    metaLib().then(function (lib) {
+      M = lib;
+      if (paths.length > 1) return null;
+      return io.stat(paths[0]).then(function (st) {
+        if (st && st.size > META_MAX_MB * 1048576) return null;
+        return io.read(paths[0]).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { first = M.read(new Uint8Array(ab)); });
+      });
+    }).then(function () { metaForm(paths, M, first); }, function () { transientNote(t("toast.opFail")); });
+  }
+  function metaForm(paths, M, first) {
+    var old = $("dlg-meta");
+    if (old) old.remove();
+    var one = paths.length === 1;
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-meta";
+    dlg.className = "f-dialog";
+    var form = document.createElement("form");
+    form.method = "dialog";
+    form.autocomplete = "off";
+    var h = document.createElement("h3");
+    h.textContent = one ? tfmt("meta.title1", { name: baseName(paths[0]) }) : tfmt("meta.titleN", { n: paths.length });
+    form.appendChild(h);
+    var grid = document.createElement("div");
+    grid.className = "batch-grid";
+    var inputs = {};
+    M.FIELDS.forEach(function (k) {
+      var i = k === "description" ? document.createElement("textarea") : batchInput("text", k);
+      if (k === "description") { i.name = k; i.rows = 3; i.spellcheck = true; }
+      i.maxLength = M.MAX[k];
+      i.value = one ? first.fields[k] || "" : "";
+      if (!one) i.placeholder = t("meta.keep");
+      else if (k === "creator") i.placeholder = t("meta.creatorHint");
+      inputs[k] = batchField(grid, "meta.f." + k, i);
+    });
+    form.appendChild(grid);
+    var note = document.createElement("p");
+    note.className = "batch-hint";
+    note.textContent = t(one ? "meta.note1" : "meta.noteN");
+    form.appendChild(note);
+    if (one && first.ai) {
+      var ai = document.createElement("p");
+      ai.className = "batch-hint";
+      ai.textContent = t("meta.ai");
+      form.appendChild(ai);
+    }
+    if (one && first.c2pa) {
+      var cp = document.createElement("p");
+      cp.className = "hint clean-warn";
+      cp.textContent = t("meta.c2pa");
+      form.appendChild(cp);
+    }
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = t("dlg.cancel");
+    cancel.addEventListener("click", function () { dlg.close(); });
+    var go = document.createElement("button");
+    go.type = "submit";
+    go.className = "primary";
+    go.textContent = t("meta.save");
+    go.disabled = one && first.c2pa;
+    row.appendChild(cancel);
+    row.appendChild(go);
+    form.appendChild(row);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var f = {};
+      M.FIELDS.forEach(function (k) {
+        var v = inputs[k].value.trim();
+        if (one ? v !== (first.fields[k] || "") : v) f[k] = v;
+      });
+      dlg.close();
+      if (Object.keys(f).length) metaRun(paths, M, f);
+    });
+    dlg.appendChild(form);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function metaRun(paths, M, f) {
+    var io = DISK_IO, n = { xmp: 0, same: 0, c2pa: 0, bad: 0 };
+    metaBusy = true;
+    setJob(tfmt("meta.working", { n: 0, t: paths.length }));
+    paths.reduce(function (ch, p, i) {
+      return ch.then(function () {
+        return io.stat(p).then(function (st) {
+          if (st && st.size > META_MAX_MB * 1048576) { n.bad++; return; }
+          return io.read(p).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
+            var r = M.write(new Uint8Array(ab), f);
+            if (r.how === "xmp") {
+              return io.write(p, new Blob([r.bytes], { type: { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" }[M.kindOf(r.bytes)] }))
+                .then(function () { io.done(p); n.xmp++; });
+            }
+            if (r.how === "same") n.same++;
+            else if (r.how === "c2pa") n.c2pa++;
+            else n.bad++;
+          });
+        }).catch(function () { n.bad++; }).then(function () { setJob(tfmt("meta.working", { n: i + 1, t: paths.length })); });
+      });
+    }, Promise.resolve()).then(function () {
+      var msg = [];
+      if (n.xmp) msg.push(tfmt("meta.done", { n: n.xmp }));
+      if (n.same) msg.push(tfmt("meta.same", { n: n.same }));
+      if (n.c2pa) msg.push(tfmt("meta.skipC2pa", { n: n.c2pa }));
+      if (n.bad) msg.push(tfmt("meta.failed", { n: n.bad, mb: META_MAX_MB }));
+      transientNote(msg.join(" ") || t("toast.opFail"));
+    }).then(function () { metaBusy = false; setJob(""); io.refresh(); });
+  }
+  // ---------- «Check PDF» and «Make PDF smaller» (PDF-Q, image tools P7) ----------
+  // qpdf (../vendor/qpdf, WebAssembly) in pdfq-worker.js, with the fixed
+  // argument lists of pdfq-core.js. A check reports; a smaller copy
+  // "name (small).pdf" goes next to the original, which stays.
+  var PDFQ_MAX_MB = 200, pdfqBusy = false, pdfqW = null, pdfqSeq = 0, pdfqWait = {};
+  function pdfqPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) { return !dirs[p] && !CORE.isTrashPath(p) && /\.pdf$/i.test(baseName(p)); });
+  }
+  function pdfqJob(msg) {
+    if (!pdfqW) {
+      pdfqW = new Worker("pdfq-worker.js");
+      pdfqW.onmessage = function (ev) {
+        var m = ev.data || {}, w = pdfqWait[m.id];
+        if (w) { delete pdfqWait[m.id]; w(m); }
+      };
+      pdfqW.onerror = function () {
+        Object.keys(pdfqWait).forEach(function (k) { var w = pdfqWait[k]; delete pdfqWait[k]; w({ ok: false, error: "fail" }); });
+        try { pdfqW.terminate(); } catch (e) {}
+        pdfqW = null;
+      };
+    }
+    var id = ++pdfqSeq;
+    return new Promise(function (res) {
+      pdfqWait[id] = res;
+      msg.id = id;
+      pdfqW.postMessage(msg, [msg.bytes]);
+    });
+  }
+  function pdfqRead(path, io) {
+    return io.stat(path).then(function (st) {
+      if (st && st.size > PDFQ_MAX_MB * 1048576) throw new Error("big");
+      return io.read(path);
+    }).then(function (b) { return b.arrayBuffer(); });
+  }
+  function pdfqEach(paths, label, one) {
+    var io = DISK_IO, results = [];
+    if (pdfqBusy) { transientNote(t("zip.busy")); return Promise.resolve(null); }
+    pdfqBusy = true;
+    setJob(tfmt(label, { n: 0, t: paths.length }));
+    return paths.reduce(function (ch, p, i) {
+      return ch.then(function () { return one(p, io); }).then(function (r) {
+        results.push(r);
+        setJob(tfmt(label, { n: i + 1, t: paths.length }));
+      });
+    }, Promise.resolve()).then(function () { return results; }, function () { return results; })
+      .then(function (r) { pdfqBusy = false; setJob(""); return r; });
+  }
+  function pdfCheck() {
+    var paths = pdfqPaths().slice(0, 20);
+    if (!paths.length) return;
+    pdfqEach(paths, "pdfq.checking", function (p, io) {
+      var name = baseName(p);
+      return pdfqRead(p, io).then(function (ab) { return pdfqJob({ job: "check", bytes: ab }); }).then(function (m) {
+        return m.ok ? { name: name, check: m.check, pages: m.pages || 0 } : { name: name, err: "fail" };
+      }, function (e) { return { name: name, err: e && e.message === "big" ? "big" : "fail" }; });
+    }).then(function (results) { if (results) pdfCheckReport(results); });
+  }
+  function pdfCheckReport(results) {
+    var old = $("dlg-pdfq");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-pdfq";
+    dlg.className = "f-dialog";
+    var h = document.createElement("h3");
+    h.textContent = t("pdfq.title");
+    dlg.appendChild(h);
+    results.forEach(function (r) {
+      var box = document.createElement("div");
+      box.className = "clean-file";
+      var p = document.createElement("p");
+      var st = r.err ? (r.err === "big" ? "big" : "fail") : r.check.state;
+      p.textContent = tfmt("pdfq." + st, { name: r.name, mb: PDFQ_MAX_MB });
+      box.appendChild(p);
+      if (r.check && st !== "locked") {
+        var bits = [];
+        if (r.check.version) bits.push(tfmt("pdfq.version", { v: r.check.version }));
+        if (r.pages) bits.push(tfmt("pdfq.pages", { n: r.pages }));
+        if (r.check.encrypted) bits.push(t("pdfq.encrypted"));
+        if (r.check.linearized) bits.push(t("pdfq.linearized"));
+        if (bits.length) { var i2 = document.createElement("p"); i2.className = "hint"; i2.textContent = bits.join(" · "); box.appendChild(i2); }
+      }
+      if (r.check && r.check.problems.length) {
+        var ul = document.createElement("ul");
+        r.check.problems.slice(0, 8).forEach(function (x) { var li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+        box.appendChild(ul);
+      }
+      dlg.appendChild(box);
+    });
+    var note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = t("pdfq.note");
+    dlg.appendChild(note);
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "primary";
+    ok.textContent = t("dlg.ok");
+    ok.addEventListener("click", function () { dlg.close(); });
+    row.appendChild(ok);
+    dlg.appendChild(row);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function pdfSmallDialog() {
+    var paths = pdfqPaths();
+    if (!paths.length) return;
+    if (pdfqBusy) { transientNote(t("zip.busy")); return; }
+    var old = $("dlg-pdfsmall");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-pdfsmall";
+    dlg.className = "f-dialog";
+    var form = document.createElement("form");
+    form.method = "dialog";
+    var h = document.createElement("h3");
+    h.textContent = tfmt("pdfq.smallTitle", { n: paths.length });
+    form.appendChild(h);
+    var level = (prefs && prefs.pdfq === "pictures") ? "pictures" : "lossless";
+    ["lossless", "pictures"].forEach(function (k) {
+      var l = document.createElement("label");
+      l.className = "batch-check";
+      var r = document.createElement("input");
+      r.type = "radio"; r.name = "pdfq-level"; r.value = k; r.checked = k === level;
+      l.appendChild(r);
+      l.appendChild(document.createTextNode(" " + t("pdfq." + k)));
+      form.appendChild(l);
+    });
+    var note = document.createElement("p");
+    note.className = "batch-hint";
+    note.textContent = t("pdfq.smallNote");
+    form.appendChild(note);
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = t("dlg.cancel");
+    cancel.addEventListener("click", function () { dlg.close(); });
+    var go = document.createElement("button");
+    go.type = "submit";
+    go.className = "primary";
+    go.textContent = t("pdfq.go");
+    row.appendChild(cancel);
+    row.appendChild(go);
+    form.appendChild(row);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var pick = form.querySelector("input[name=pdfq-level]:checked");
+      var lv = pick && pick.value === "pictures" ? "pictures" : "lossless";
+      prefs.pdfq = lv;
+      savePrefs();
+      dlg.close();
+      pdfSmallRun(paths, lv);
+    });
+    dlg.appendChild(form);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function pdfSmallRun(paths, level) {
+    pdfqEach(paths, "pdfq.working", function (p, io) {
+      var name = baseName(p), before = 0;
+      return pdfqRead(p, io).then(function (ab) {
+        before = ab.byteLength;
+        return pdfqJob({ job: "smaller", level: level, bytes: ab });
+      }).then(function (m) {
+        if (!m.ok) return { name: name, err: m.error === "locked" ? "locked" : "fail" };
+        var out = new Uint8Array(m.bytes);
+        if (out.length >= before) return { name: name, same: true };
+        var parent = io.parent(p);
+        return io.list(parent).then(function (list) {
+          var nm = uniqueName(name.replace(/\.pdf$/i, "") + " (small).pdf", list.map(function (e) { return e.name; }));
+          var dst = join(parent, nm);
+          return io.write(dst, new Blob([out], { type: "application/pdf" })).then(function () {
+            io.done(dst);
+            return { name: name, out: nm, before: before, after: out.length };
+          });
+        });
+      }, function (e) { return { name: name, err: e && e.message === "big" ? "big" : "fail" }; });
+    }).then(function (results) {
+      if (!results) return;
+      var ok = results.filter(function (r) { return r.out; }), b = 0, a = 0, msg = [];
+      ok.forEach(function (r) { b += r.before; a += r.after; });
+      if (ok.length) msg.push(tfmt("pdfq.saved", { n: ok.length, a: fmtKB(b), b: fmtKB(a) }));
+      var same = results.filter(function (r) { return r.same; }).length;
+      if (same) msg.push(tfmt("pdfq.same", { n: same }));
+      var locked = results.filter(function (r) { return r.err === "locked"; }).length;
+      if (locked) msg.push(tfmt("pdfq.lockedN", { n: locked }));
+      var bad = results.filter(function (r) { return r.err && r.err !== "locked"; }).length;
+      if (bad) msg.push(tfmt("pdfq.failed", { n: bad, mb: PDFQ_MAX_MB }));
+      transientNote(msg.join(" ") || t("toast.opFail"));
+      DISK_IO.refresh();
+    });
+  }
+  // ---------- LOCAL-TOOLS (image tools study P10, Chris 2026-12-21):
+  // a program on this computer (Ghostscript, Tesseract, FFmpeg…) through
+  // orOS Bridge, closed list (../localtools.js). Outputs go next to the
+  // originals under new names; the originals stay as they are. Each job
+  // also names its way inside orOS, which works without the program.
+  var LT_MAX_MB = 4096;
+  function localToolPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) { return !dirs[p] && !CORE.isTrashPath(p); });
+  }
+  function localToolsHere() {
+    // orOS Bridge runs on a computer; phones and tablets have none
+    var ua = (navigator.userAgent || "");
+    return !/Android|iPhone|iPad|Mobile/i.test(ua);
+  }
+  function localTools() {
+    var paths = localToolPaths().slice(0, 50), io = DISK_IO;
+    if (!paths.length) return;
+    cleanScript("../localtools.js", function () { return !!window.OrosLocalTools; }).then(function () {
+      var LT = window.OrosLocalTools;
+      if (!LT.actionsFor(paths.map(baseName)).length) { transientNote(t("lt.none")); return; }
+      return paths.reduce(function (ch, p) {
+        return ch.then(function (acc) {
+          return io.stat(p).then(function (st) {
+            if (st && st.size > LT_MAX_MB * 1048576) throw new Error("big");
+            return io.read(p);
+          }).then(function (b) { acc.push({ name: baseName(p), blob: b, path: p }); return acc; });
+        });
+      }, Promise.resolve([])).then(function (files) {
+        return LT.dialog({
+          doc: document, files: files, lang: LANG,
+          save: function (name, blob, src) {
+            var parent = io.parent(src.path);
+            return io.list(parent).then(function (list) {
+              var nm = uniqueName(name, list.map(function (e) { return e.name; }));
+              var dst = join(parent, nm);
+              return io.write(dst, blob).then(function () { io.done(dst); DISK_IO.refresh(); return nm; });
+            });
+          },
+          inside: function (key, fl) { localInside(key, fl.map(function (f) { return f.path; })); },
+          guide: function (id) {
+            try { window.parent.document.dispatchEvent(new window.parent.CustomEvent("oros-help-open", { detail: "t/tool-" + id })); } catch (e) {}
+          }
+        });
+      }, function () { transientNote(tfmt("lt.big", { mb: LT_MAX_MB })); });
+    }, function () { transientNote(t("toast.opFail")); });
+  }
+  // The way inside orOS for a job (the selection is unchanged).
+  function localInside(key, paths) {
+    function open(app, o) { try { window.parent.__orosOpenAt(app, o || {}); } catch (e) {} }
+    if (key === "pdfSmall") pdfSmallDialog();
+    else if (key === "pdfCheck") pdfCheck();
+    else if (key === "meta") metaDialog();
+    else if (key === "image") shrinkDialog();
+    else if (key === "ocr") open("scanpdf", { paths: paths });
+    else if (key === "doc") convertSelection();
+    else if (key === "cmyk" || key === "upscale") openInApp(paths[0], false);
+    else if (key === "media") open("montage");
+    else if (key === "render") open("mockups");
   }
   function cleanReport(results) {
     var old = document.getElementById("dlg-clean");
@@ -6843,6 +7343,13 @@
     if (pdfToolPaths().length) {
       ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfTools", openPdfTools));
     }
+    if (view !== "trash" && pdfqPaths().length) {
+      ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfCheck", pdfCheck));
+      ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfSmall", pdfSmallDialog));
+    }
+    if (view !== "trash" && localToolsHere() && localToolPaths().length) {
+      ctxMenu.appendChild(mkItem(APP_SVG, "menu.localTools", localTools));
+    }
     if (view !== "trash" && transferPaths().length) {
       ctxMenu.appendChild(mkItem(TRANSFER_SVG, "menu.transfer", sendWithTransfer));
     }
@@ -6854,6 +7361,9 @@
     }
     if (view !== "trash" && shrinkPaths().length) {
       ctxMenu.appendChild(mkItem("", "menu.shrink", shrinkDialog));
+    }
+    if (view !== "trash" && metaPaths().length) {
+      ctxMenu.appendChild(mkItem("", "menu.meta", metaDialog));
     }
     if (view !== "trash" && !many && !p.dir && !CORE.isTrashPath(p.path)) {
       ctxMenu.appendChild(mkItem(CLOCK_SVG, "exp.menu", function () { expDialog(p); }));
