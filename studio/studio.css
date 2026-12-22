@@ -1315,3 +1315,8 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .rh-facts dd { margin: 0; }
 .rh-steps { overflow-x: auto; font-size: 13px; line-height: 1.5; padding: 8px; border-radius: 8px; background: var(--panel-bg, rgba(127,127,127,0.1)); }
 .rh-src { padding-left: 18px; word-break: break-all; }
+/* LITE-1: light playback offered when the device cannot keep up */
+.lite-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; background: var(--accent-soft); border-bottom: 1px solid var(--border); color: var(--text); }
+.lite-bar[hidden] { display: none; }
+.lite-bar p { margin: 0; flex: 1 1 220px; min-width: 0; }
+.lite-acts { display: flex; flex-wrap: wrap; gap: 6px; }
