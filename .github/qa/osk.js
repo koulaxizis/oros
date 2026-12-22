@@ -167,8 +167,8 @@ async function main() {
     const pw = page.locator("#osk-shadow input");
     await pw.tap(); await page.waitForTimeout(500);
     ok(await oskOpen(page), "a password field in a shadow root opens it");
-    await key(page, "a"); await key(page, "s");
-    ok(await pw.inputValue() === "as", "it types into the shadow root field: " + await pw.inputValue());
+    await key(page, "α"); await key(page, "σ");   // orOS in Greek: the Greek layout (LANG-0)
+    ok(await pw.inputValue() === "ασ", "it types into the shadow root field: " + await pw.inputValue());
     const kb = await page.locator("#osk").boundingBox(), pb = await pw.boundingBox();
     ok(pb.y + pb.height <= kb.y, "the panel is lifted above the keyboard");
     await special(page, "hide");
