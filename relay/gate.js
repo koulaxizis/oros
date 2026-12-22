@@ -1441,6 +1441,10 @@ export function stepErrs(ops, raw) {
 // edit_in_app's arguments against the copy's pack → { errs, docs, notes, n, fresh }.
 // ctx: { hasFile(path) → bool (in Claude's folders' copy or a waiting
 // files_write), newDocs: [names a waiting create makes] }.
+// GATE-NEWOPS: the commands besides create that make files only, per app
+// (studio/commands.js and montage/commands.js NEW_OPS), for a copy whose
+// pack does not list them (nw, before 10.81)
+export const FILE_NEW_OPS = { studio: ["stems", "tomidi"], montage: ["transcribe"] };
 export function editCheck(pack, args, ctx) {
   const a = args && typeof args === "object" ? args : {}, c = ctx || {}, out = { errs: [], docs: [], notes: [], n: 0, fresh: false };
   const app = typeof a.app === "string" ? a.app.toLowerCase() : "";
@@ -1459,6 +1463,20 @@ export function editCheck(pack, args, ctx) {
   const hasCreate = steps.some((st) => st && st.op === "create");
   let designs = a.designs === undefined || a.designs === "" ? "open" : String(a.designs);
   if (["open", "named", "folder", "all", "new"].indexOf(designs) < 0) { out.errs.push("designs must be open, named, folder, all or new"); return out; }
+  // GATE-NEWOPS: Studio's stems / tomidi and Montage's transcribe make files
+  // only (the apps' NEW_OPS, assistant/core.js normEdit): designs new, the
+  // one command of its list, its file looked for like create's
+  const fileOps = Array.isArray(pk.nw) ? pk.nw : (FILE_NEW_OPS[app] || []);
+  const fileOp = steps.find((st) => st && typeof st.op === "string" && st.op !== "create" && fileOps.indexOf(st.op) >= 0);
+  if (fileOp) {
+    if (steps.length > 1) { out.errs.push(fileOp.op + " is the only command of its list"); return out; }
+    const from = typeof fileOp.from === "string" ? fileOp.from.trim() : "";
+    const there = from && typeof c.hasFile === "function" ? c.hasFile(from) : null;
+    if (from && there === null) out.notes.push("the file " + JSON.stringify(fileShow(from).slice(0, 200)) + " is looked for when the command runs (no copy of Claude's folders to check it in)");
+    if (from && there === false) out.errs.push(fileOp.op + ": " + JSON.stringify(fileShow(from).slice(0, 200)) + " is neither in the copy of Claude's folders nor waiting in a files_write (bring it in with files_upload and files_write first)");
+    out.notes.push(fileOp.op + " makes files only (in out); it changes no document");
+    return out;
+  }
   if (hasCreate) {
     if (!steps[0] || steps[0].op !== "create") out.errs.push("create must be the first command");
     else designs = "new";

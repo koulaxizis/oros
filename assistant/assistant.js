@@ -14530,6 +14530,9 @@
           if (o && o.ok && o.docs[0]) open = String(o.docs[0].name || "").slice(0, 120);
         } catch (e) {}
         out[id] = { max: +mod.MAX_STEPS || 40, ops: ops, docs: names, open: open };
+        // GATE-NEWOPS: the commands besides create that make files only (relay editCheck)
+        var nw = Object.keys(mod.NEW_OPS || {}).filter(function (op) { return op !== "create" && ops[op]; });
+        if (nw.length) out[id].nw = nw;
       }, function () {});
     }, Promise.resolve()).then(function () { return out; });
   }
