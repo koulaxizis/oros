@@ -51,6 +51,9 @@
   // AS-SUM8 (2026-11-17): apps outside ACT whose app_summary the frame
   // answers (assistant/summary.js), read only: never a change tool.
   var SUM_READ = ["petcare", "scanpdf", "transfer", "whiteboard"];   // petcare: MAIL-GATE M5 (left ACT, read only now)
+  // RC-LIST (Glarolykoi inbox 2026-12-22): app_summary of these lists
+  // their saved automations (Layout's come with its documents), read only.
+  var RC_APPS = ["atelier", "layout", "photolab"];
   // App-specific line tools (wave 2: Invoices, Stock, Publishing).
   var LINES = { budget: "budget_lines", invoices: "invoice_list", stock: "stock_items", publish: "publish_titles", mail: "mail_list" };
   var PAGE = 500, TEXT_MAX = 1500, HITS_MAX = 60, SPAN_DAYS = 400;
@@ -1580,7 +1583,7 @@
   }
   function toolsOf(id) {
     var t = ["search_data", "read_item"];
-    if (SUMMARY[id] || ACT.indexOf(id) >= 0 || SUM_READ.indexOf(id) >= 0) t.push("app_summary");
+    if (SUMMARY[id] || ACT.indexOf(id) >= 0 || SUM_READ.indexOf(id) >= 0 || RC_APPS.indexOf(id) >= 0) t.push("app_summary");
     if (DOCS.indexOf(id) >= 0) t.push("read_in_app");
     if (LINES[id]) t.push(LINES[id]);
     if (id === "mail") t.push("mail_attachment");   // MAIL-GATE A1
@@ -4811,6 +4814,8 @@
       }
       // GATE-ACT: the everyday apps' summaries (the frame answers them)
       else if (ACT.indexOf(id) >= 0 || SUM_READ.indexOf(id) >= 0) calls.push(["app_summary", { app: id }]);
+      // RC-LIST: Atelier's and Photo Lab's saved automations (Layout's summary scans its files, so it stays out)
+      else if (id === "atelier" || id === "photolab") calls.push(["app_summary", { app: id }]);
       // budget_lines needs a range: since 6.05.02 the copy keeps its lines
       // of about 400 days (ans.__bgl, bglCopy) and the relay answers any range
       if (LINES[id] && id !== "budget") calls.push([LINES[id], {}]);

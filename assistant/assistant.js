@@ -8756,20 +8756,23 @@
     }
     return row;
   }
+  // RC-SAVED: the automations the user saved from a propose_automation
+  // draft (the synced recipes slice, so every device lists them)
+  function savedHist() { try { return C.histSaved(readStore("oros-recipes"), window.orosRecipes); } catch (e) { return []; } }
   // change_history (the model's question about earlier changes).
   function changeHistory(c, args, apps) {
     var ok = {};
     apps.forEach(function (a) { ok[a.id] = 1; });
     return histLoad().then(function () {
-      var q = C.histQuery(histList(), args, Date.now(), function (id) { return !!ok[id]; });
+      var q = C.histQuery(histList().concat(savedHist()), args, Date.now(), function (id) { return !!ok[id]; });
       if (!q.ok) return { content: "Error: " + q.err, err: 1 };
       var out = { changes: C.histForModel(q.list, Date.now()),
-                  note: "Only this device, the last 30 days, and only apps the user lets you read. The user sees them on a card with Undo." };
+                  note: "Only this device, the last 30 days, and only apps the user lets you read (an automation the user saved from a propose_automation draft is listed from every device). The user sees them on a card with Undo." };
       // the edit_in_app jobs of the last hour, with how each ended
       var jobs = GATE ? jobsForModel().filter(function (j) { return ok[j.app]; }) : [];
       if (jobs.length) out.edit_jobs = jobs;
       if (q.more) out.more = q.more;
-      return { content: JSON.stringify(out), ui: { k: "hist", ids: q.list.map(function (e) { return e.id; }) } };
+      return { content: JSON.stringify(out), ui: { k: "hist", ids: q.list.filter(function (e) { return e.kind !== "saved"; }).map(function (e) { return e.id; }) } };
     });
   }
   // undo_change (AS-UNDO): the model names its changes, the user
@@ -9196,9 +9199,14 @@
     if (a.app === "scanpdf") return Promise.resolve(S.scanpdfSigns(readStore("oros-scanpdf-sign"), { now: Date.now() }));
     if (a.app === "transfer") return Promise.resolve(S.transferHistory(readStore("oros-transfer-data")));
     if (a.app === "whiteboard") return Promise.resolve(S.whiteboardBoards(readStore("oros-whiteboard-data"), { board: a.board }));
+    // RC-LIST (Γλαρόλυκοι inbox 2026-12-22): the saved automations of
+    // Atelier and Photo Lab (Layout's come with its documents)
+    if (a.app === "atelier" || a.app === "photolab") return Promise.resolve(S.recipesList(window.orosRecipes, window.orosRecipeShare, readStore("oros-recipes"), a.app));
     // LY-LIST: every Layout document (the index, else the files)
     if (a.app === "layout") return diskScan("layout").then(function () { return lyfScan(); }).then(function (files) {
       var sum = S.layoutDocs(idxOf("layout"), {});
+      var rcL = S.recipesList(window.orosRecipes, window.orosRecipeShare, readStore("oros-recipes"), "layout", { inner: true });   // RC-LIST
+      if (sum && rcL && rcL.ok !== false) sum.automations = rcL;
       // LY-FOLDER: the Layout files in the user's folders (Layout's home «In your folders»)
       if (sum && files && files.length) {
         sum.in_folders = files.slice(0, 200).map(function (e) {
@@ -11601,7 +11609,8 @@
       acts.appendChild(button(t("entry.open", { app: name }), "primary", function () {
         ui.st = "opened";
         saveChat(c).then(function () {
-          if (!runEntry({ call: { fn: "openAt", args: [a.app, { newRecipe: draft }] } })) { ui.st = "failed"; saveChat(c); }
+          // RC-SAVED: by = who proposed it, for change_history once the user saves it
+          if (!runEntry({ call: { fn: "openAt", args: [a.app, { newRecipe: Object.assign({ by: GATE ? "claude" : "assistant" }, draft) }] } })) { ui.st = "failed"; saveChat(c); }
           renderMessages();
         });
       }));
@@ -14499,7 +14508,7 @@
     (Array.isArray(ids) ? ids : []).forEach(function (id) { ok[id] = 1; });
     return histLoad().then(function () {
       var now = Date.now();
-      return C.histForModel(C.histPrune(histList(), now).keep.filter(function (e) { return ok[e.app]; }), now);
+      return C.histForModel(C.histPrune(histList().concat(savedHist()), now).keep.filter(function (e) { return ok[e.app]; }), now);
     });
   }
   // 7.44.00: what these refs are ([{ a: app name, t: title }]), for the
@@ -14869,7 +14878,7 @@
     } else if (ui.k === "recipe") {
       var a = C.normAutomation(ui.args, function (id) { return !!have[id]; });
       if (!a.ok) return { ok: false, c: a.err };
-      app = a.app; call = [a.app, { newRecipe: { app: a.app, nm: a.nm, steps: a.steps } }];
+      app = a.app; call = [a.app, { newRecipe: { by: "claude", app: a.app, nm: a.nm, steps: a.steps } }];   // RC-SAVED
       note = "The steps are in " + (have[app] || app) + "'s automation editor on the owner's screen, for the owner to save and run.";
     } else if (ui.k === "rule") {
       var ru = C.normRule(ui.args, function (id) { return !!have[id]; });
