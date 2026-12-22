@@ -9,7 +9,7 @@
 //   fit(w, h, long)          the size with the long side at most
 //                            `long` (0 = as it is); never larger
 //   outName(name, fmt)       "Beach.jpg" → "Beach (small).jpg"
-//                            (fmt "jpg" | "webp" | "png")
+//                            (fmt "jpg" | "webp" | "png" | "avif")
 //   ladder(q, under)         the attempts to fit under a size:
 //                            [{ q, scale }…], the asked quality first,
 //                            then lower qualities down to 40, then
@@ -26,8 +26,8 @@
   "use strict";
 
   var DRAWABLE = /\.(jpe?g|jfif|png|webp|gif|bmp|avif)$/i;
-  var EXT = { jpg: "jpg", webp: "webp", png: "png" };
-  var MIME = { jpg: "image/jpeg", webp: "image/webp", png: "image/png" };
+  var EXT = { jpg: "jpg", webp: "webp", png: "png", avif: "avif" };
+  var MIME = { jpg: "image/jpeg", webp: "image/webp", png: "image/png", avif: "image/avif" };
   var SIDES = [1280, 1920, 2560, 0];
 
   function canShrink(name) { return DRAWABLE.test(String(name || "")); }

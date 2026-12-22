@@ -95,7 +95,7 @@ test("compass heading from device orientation", () => {
 
 test("Discover outdoor categories: union query, kind, height, drinking water", () => {
   const DC = require(path.join(__dirname, "..", "maps/discover-core.js"));
-  assert.equal(DC.VER, "1.1.0");
+  assert.equal(DC.VER, "1.2.0");
   const ids = DC.CATS.map((c) => c.id);
   ["water", "shelter", "peak", "camp", "bike"].forEach((id) => assert.ok(ids.includes(id), id));
   const q = DC.nearbyQuery("water", 37.9, 23.7, 2000);

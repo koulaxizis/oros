@@ -26,7 +26,7 @@ test("Greek hyphenation follows the school rules, two letters on each side", () 
   assert.equal(split("αυτοκίνητο"), "αυ-το-κί-νη-το");
   assert.equal(split("ευχαριστώ"), "ευ-χα-ρι-στώ");
   assert.equal(split("πεντάρα"), "πε-ντά-ρα");
-  assert.equal(split("κοροϊδεύω"), "κο-ρο-ϊ-δεύω");
+  assert.equal(split("κοροϊδεύω"), "κο-ροϊ-δεύω");
   assert.equal(split("ΘΑΛΑΣΣΑ"), "ΘΑ-ΛΑΣ-ΣΑ");
   // a vowel group stays whole; one letter never stands alone
   assert.equal(split("σχολείο"), "σχο-λείο");

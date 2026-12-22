@@ -59,8 +59,8 @@ test("the Dashboard draws the bar and filters Attention", () => {
   const de = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "today.js"), "utf8");
   assert.match(js, /var TAB_KEY = "oros-today-tab";/);
   assert.match(js, /bar\.setAttribute\("role", "tablist"\)/);
-  assert.match(js, /L\.partsInTab\(L\.distribute\(res\.groups, on\), lens\(\), areaOf\)/);
-  assert.match(js, /if \(!L\.inTab\(it\.id, lens\(\)\)\) return;/);
+  assert.match(js, /L\.partsInTab\(L\.distribute\(res\.groups, on\), rowLens\(\), areaOf\)/);
+  assert.match(js, /if \(!inLens\(it\.id\)\) return;/);
   assert.match(at, /S\.rank\(inTab\(ctx, \[own\]\.concat\(feedItems\(ctx\)\)\), state, today\)/);
   assert.match(at, /counts: counts/);
   ["tab.bar", "tab.all", "tab.money", "tab.work", "tab.shop", "tab.life", "tab.empty", "tab.n"].forEach((k) => {

@@ -25,8 +25,8 @@ test("Budget's stats: balance in the main currency and 12 months in/out", () => 
   assert.equal(o.bal, 100000 - 20000 + 50000 + 7000 + 1, "every entry up to today, the later one not");
   assert.equal(o.months.length, 12);
   assert.equal(o.months[0].mk, "2026-01");
-  assert.deepEqual(o.months[11], { mk: "2026-12", i: 50000, o: 20000 }, "a later entry and a Ledger record outside an account count nowhere");
-  assert.deepEqual(o.months[10], { mk: "2026-11", i: 7000, o: 0 });
+  assert.deepEqual(o.months[11], { mk: "2026-12", i: 50000, o: 20000, ic: [{ n: "", a: 50000 }], oc: [{ n: "", a: 20000 }] }, "a later entry and a Ledger record outside an account count nowhere");
+  assert.deepEqual(o.months[10], { mk: "2026-11", i: 7000, o: 0, ic: [{ n: "", a: 7000 }], oc: [] });
   assert.equal(P.stats({ ...ctx, readJSON: () => null }), null);
   const jan = P.stats({ ...ctx, today: "2026-01-15" });
   assert.equal(jan.months[0].mk, "2025-02");
@@ -80,7 +80,7 @@ test("Shop's stats: the month, best titles, owed to creators", () => {
 
 test("the shell asks only switched-on apps and nothing under Sensitive work", () => {
   const h = read("today/host.js");
-  assert.match(h, /var STATS_APPS = \["budget", "invoices", "shop"\];/);
+  assert.match(h, /var STATS_APPS = \["budget", "invoices", "shop", "habits"\];/);
   assert.match(h, /if \(strictOn\(\)\) return Promise\.resolve\(\{ strict: true \}\);\n    return Promise\.all\(apps\.map\(function \(a\) \{ return loadApp\(a, version\); \}\)\)\.then\(function \(\) \{\n      var ctx = \{ today: today, now: now,/);
   assert.match(h, /stats: stats,/);
 });

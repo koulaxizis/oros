@@ -93,6 +93,19 @@ test("view, targets, preview and outline for the Assistant", () => {
   assert.strictEqual(K.outline({}), null);
 });
 
+test("AI-FIX: a mockup by its id, and an unnamed one as \"Book mockup\" (the name mockup_render shows)", () => {
+  const st = store(3);
+  st.prj[2].nm = "";
+  const v = K.view(st), unnamed = st.prj[2].id;
+  assert.deepStrictEqual(K.targets(v, null, "", "named", unnamed).docs.map((d) => d.id), [unnamed]);
+  assert.deepStrictEqual(K.targets(v, null, "", "named", "Book mockup").docs.map((d) => d.id), [unnamed]);
+  const miss = K.targets(v, null, "", "named", "Περιοδικό").err;
+  assert.match(miss, /"Book mockup" \(id /);
+  assert.doesNotMatch(miss, /Untitled/);
+  assert.strictEqual(K.outline(v.docs.filter((d) => d.id === unnamed)[0]).name, "Book mockup");
+  assert.strictEqual(K.outline(v.docs.filter((d) => d.id === unnamed)[0]).id, unnamed);
+});
+
 test("wiring: Assistant, Gate, card strings, precache", () => {
   const as = read("assistant/assistant.js"), core = read("assistant/core.js"), gate = read("gate/gate.js"), sw = read("sw.js"), de = read("i18n/de/assistant.js");
   assert.match(as, /mockups: \{ mod: "MockupsCommands", data: "oros-mockups-data", prefs: "oros-mockups-prefs", open: "cur", view: 1 \}/);
@@ -117,4 +130,26 @@ test("wiring: Assistant, Gate, card strings, precache", () => {
   const mk = read("mockups/mockups.js");
   assert.match(mk, /window\.MockupsAssistHost = /);
   assert.match(mk, /window\.__orosOpenAt = openTargetAll/);
+});
+
+test("AI-MAG: Greek magazine sizes and a periodical's thin soft cover, in the app and by command", () => {
+  assert.deepStrictEqual([M.trimOf("gr17x24").w, M.trimOf("gr17x24").h, M.trimOf("gr145x205").w, M.trimOf("gr145x205").h], [170, 240, 145, 205]);
+  const p = M.blank("kmk3000", 1), e = env({});
+  K.check([{ op: "book", trim: "gr17x24", npages: 96, bind: "pb", periodical: "yes" }]).steps.forEach((s) => K.apply(p, s, e));
+  assert.deepStrictEqual([p.bk.w, p.bk.h, p.bk.trim, p.bk.mag], [170, 240, "gr17x24", 1]);
+  const mag = M.dims(p.bk), plain = M.dims(Object.assign({}, p.bk, { mag: 0 }));
+  assert.ok(mag.mag && !plain.mag);
+  assert.ok(mag.c < plain.c && mag.spineMm < plain.spineMm, "a thinner cover and spine");
+  // only a paperback is a periodical; a book command without it leaves it as it is
+  assert.ok(!M.dims(Object.assign({}, p.bk, { bind: "hc" })).mag);
+  assert.strictEqual(K.apply(p, K.check([{ op: "book", finish: "gloss" }]).steps[0], e), 1);
+  assert.strictEqual(p.bk.mag, 1);
+  K.apply(p, K.check([{ op: "book", periodical: "no" }]).steps[0], e);
+  assert.strictEqual(p.bk.mag, 0);
+  assert.match(K.check([{ op: "book", periodical: "maybe" }]).err, /not allowed/);
+  // kept by the store, shown in the app, said on the Assistant's card
+  p.bk.mag = 1;
+  assert.strictEqual(M.parse(JSON.stringify({ ver: 1, prj: [p], tombs: {} })).prj[0].bk.mag, 1);
+  assert.ok(read("mockups/index.html").includes('id="f-mag"') && read("mockups/mockups.js").includes('p.bk.mag = $("f-mag").checked ? 1 : 0'));
+  assert.ok(read("i18n/de/mockups.js").includes('"f.mag"') && read("i18n/de/assistant.js").includes('"ed.v.mk.periodical.yes"'));
 });

@@ -24,6 +24,11 @@ orosPack("de", "shop", {
  "err.offline": "Du bist offline. Das sind die Zahlen des letzten Abrufs.",
  "err.other": "Der Shop konnte gerade nicht gelesen werden. orOS versucht es später noch einmal.",
  "full": "Der Speicher dieses Geräts ist voll. Die Zahlen wurden nicht behalten.",
+ "fp.title": "Buchpreisbindung: Achtung",
+ "fp.text": "Diese Bücher sind noch in den 18 Monaten der Buchpreisbindung (Gesetz 4549/2018), und der Shop verkauft sie unter 90 % des Preises in Publishing.",
+ "fp.row": "{n}: {p} im Shop, mindestens {f} bis {d}",
+ "fp.sale": "im Angebot",
+ "fp.open": "In Publishing öffnen",
  "k.aov": "Durchschnittliche Bestellung",
  "k.cancelled": "Storniert",
  "k.cust": "Kunden",
@@ -101,5 +106,9 @@ orosPack("de", "shop", {
  "sales": "Shop heute: {o} Bestellungen · {g}",
  "out": "Ausverkauft: {n} Produkte",
  "settle": "Kommission abrechnen: {s}",
- "open": "{n} im Regal · offen {m}"
+ "open": "{n} im Regal · offen {m}",
+ "ship": "Bestellungen zu versenden: {n}",
+ "wait": "Bestellungen warten auf Zahlung: {n}",
+ "pay": "{s} bezahlen: {m}",
+ "payw": "Revenue Splitter · {s}"
 });
