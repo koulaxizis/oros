@@ -749,6 +749,7 @@ orosPack("de", "settings", {
  "gt.relay.need": "orOS Gate läuft nur auf einem eigenen Relay: stelle eines bereit (relay/README.md, «Deploy», kostenloser Cloudflare-Plan), trage seine Adresse in der Karte «orOS-Relay» ein und speichere. Deine anderen Geräte treten dann von selbst bei.",
  "gt.relay.now.mail": "Läuft auf deinem orOS-Relay: {url}",
  "rl.title": "orOS-Relay",
+ "rl.help": "Lesen: was auf dem Relay läuft und wie du dein eigenes betreibst",
  "rl.field": "Relay-Adresse",
  "rl.hint": "Leer = das gemeinsame Relay von orOS. Trage hier die Adresse eines Relays ein, das du selbst bereitgestellt hast (Cloudflare Workers, kostenloser Plan; relay/README.md im orOS-Code, «Deploy»). Mail, Feeds, orOS Gate und die anderen Apps nutzen alle diese eine Adresse, auf allen deinen Geräten.",
  "rl.now.shared": "orOS nutzt sein gemeinsames Relay. Ein neues orOS Gate braucht ein eigenes Relay.",

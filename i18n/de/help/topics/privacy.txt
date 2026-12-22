@@ -83,6 +83,21 @@ Bei [Kontakte](app:contacts) › `Aus einem Konto` ist es anders: Du meldest dic
 
 `Gerätestandort verwenden` und andere Standort-Schaltflächen fragen deinen Browser zuerst um Erlaubnis. Die vollständige Liste mit Mitwirkenden und Lizenzen findest du in [Einstellungen](app:settings) unter `Über orOS, Mitwirkende und Lizenzen`.
 
+## Worauf orOS sich stützt
+Alles, was du erstellst, lebt auf deinen Geräten, und orOS funktioniert ohne Verbindung. Neben den Diensten oben stützt sich orOS auf einige eigene Teile. Jedes ist kostenlos und offen wie orOS, und keines hält deine Daten:
+- **Die orOS-Website** (useoros.online, auf GitHub Pages) liefert das Web-orOS und seine Updates. Einmal geöffnet, läuft orOS auch ohne sie von deinem Gerät. orOS Portable, der orOS-USB-Stick und die installierten Apps haben ihre eigene Kopie.
+- **Das orOS-Relay** ist ein kleiner Cloudflare Worker für das, was ein Browser allein nicht kann. Es reicht Mails an deinen Mailserver weiter, liest Feeds, Seiten und verbundene Dienste, die Browsern nicht antworten, und erreicht WebDAV-Server, die Browser blockieren. Es ist auch der Treffpunkt für Sendelinks, Übertragen, das Koppeln von Geräten, Studio Remote, Haushalte, veröffentlichte Formulare und Webformulare, Newsletter-Anmeldungen, Benachrichtigungen bei geschlossenem orOS, Webhooks der Automationen und orOS Gate. Es reicht Dinge durch und behält nur, was an einem Treffpunkt warten muss, bis es abgeholt wird, verschlüsselt, wo es geht. Ohne es halten diese Funktionen an, alles andere läuft weiter.
+- **Die Kopien von Modellen und Daten von orOS** (auf GitHub Pages: Sprach-, Übersetzungs-, Bild- und Tonmodelle, Sample-Instrumente, Nahverkehrsdaten) werden nur geladen, wenn eine Funktion sie braucht, und bleiben dann auf dem Gerät.
+- **Die Synchronisierung** geht an dein eigenes Dropbox, WebDAV oder Nextcloud, nie an einen Server von orOS.
+- **Android-Apps** kommen aus dem eigenen F-Droid-Repository von orOS, über Koulaxizis Apps.
+
+## Betreibe deine eigenen
+Du brauchst die Server von orOS nie, um zu behalten, was du hast. Wenn du von nichts von uns abhängen willst:
+- **Deine eigene Kopie von orOS:** orOS Portable und der orOS-USB-Stick liefern orOS von deinem eigenen Computer oder Stick. Oder kopiere das Repository `koulaxizis/oros` (MIT) auf dein eigenes GitHub Pages oder einen beliebigen Webhost. Es sind einfache Dateien, nichts muss gebaut werden.
+- **Dein eigenes Relay:** Du brauchst ein Cloudflare-Konto, der kostenlose Plan genügt. Kopiere das Repository und gehe dann im Cloudflare-Dashboard zu Workers & Pages › Create › Import a repository, mit dem Ordner `relay`. Oder führe `npx wrangler deploy` im Ordner `relay` aus. Lege vor dem ersten Deploy deine eigenen D1-Datenbanken an (`npx wrangler d1 create` mit jedem Namen aus `relay/wrangler.toml`) und trage dort ihre IDs ein. Läuft dein orOS woanders als auf useoros.online, füge seine Adresse zu `ALLOWED_ORIGINS` hinzu. Für Benachrichtigungen bei geschlossenem orOS füge die VAPID-Schlüssel als Secrets hinzu. Alle Schritte stehen in `relay/README.md`. Trage dann die Adresse des Relays in [Einstellungen](app:settings) › Verbundene Dienste › `orOS-Relay` ein; sie folgt dir auf deine anderen Geräte.
+- **Was deinem Relay folgt:** Mail, Newsletter, Reader, Podcasts, Verbundene Dienste, orOS Gate, Studio Remote und die anderen Apps, die über ein Relay lesen. Einige Treffpunkte, die andere Menschen oder deine anderen Geräte unter einer bekannten Adresse finden müssen, bleiben auf dem orOS-Relay: Sendelinks, Übertragen, das Koppeln von Geräten, Haushalte, veröffentlichte Formulare, Benachrichtigungen bei geschlossenem orOS und Webhooks der Automationen.
+- **Ganz ohne Relay:** Übertragen sendet Dateien auch ganz ohne Internet (`Kein Internet? Mit QR-Codes verbinden`), ebenso Übertragen › In der Nähe und `Dateien in der Nähe` der Android-App (LocalSend). Die Synchronisierung funktioniert direkt mit einem WebDAV- oder Nextcloud-Server, der Browser zulässt.
+
 ## Offline arbeiten
 orOS speichert sich und seine Apps auf deinem Gerät, deshalb öffnet und funktioniert es auch ohne Verbindung: Deine Apps, deine Daten und deine Einstellungen sind alle da.
 

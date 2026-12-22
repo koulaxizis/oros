@@ -5208,7 +5208,9 @@
       }, "primary"),
       button(t("gt.relay.test"), "gt.relay.test", function () {
         test(ru.value.trim() || R.SHARED).then(function (ok) { relayNote = ok ? "gt.relay.ok" : "gt.relay.bad"; render(); });
-      })));
+      }),
+      // ΑΥΤ-10: what runs on the relay, what follows yours, and how to run your own (Help › Privacy)
+      button(t("rl.help"), "rl.help", function () { openHelpTopic("privacy"); })));
     host.appendChild(c);
   }
   function secServices(host) {
