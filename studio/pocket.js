@@ -75,18 +75,24 @@
       if (fn) b.addEventListener("click", fn);
       return b;
     }
-    function svg(path) {
-      var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    // icons as DOM nodes: [tag, attributes] per shape, all fixed in this file
+    var NS = "http://www.w3.org/2000/svg", FILL = { fill: "currentColor" };
+    function svg(shapes) {
+      var s = document.createElementNS(NS, "svg");
       s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
-      s.innerHTML = path;                              // fixed markup from this file only
+      shapes.forEach(function (sh) {
+        var e = document.createElementNS(NS, sh[0]), a = Object.assign({}, sh[2] || FILL, sh[1]);
+        Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); });
+        s.appendChild(e);
+      });
       return s;
     }
     var ICON = {
-      play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
-      stop: '<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>',
-      rec: '<circle cx="12" cy="12" r="7" fill="currentColor"/>',
-      undo: '<path d="M9 7H4V2M4 7a9 9 0 1 1-1 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-      more: '<circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/>'
+      play: [["path", { d: "M7 4l13 8-13 8z" }]],
+      stop: [["rect", { x: 6, y: 6, width: 12, height: 12, rx: 1.5 }]],
+      rec: [["circle", { cx: 12, cy: 12, r: 7 }]],
+      undo: [["path", { d: "M9 7H4V2M4 7a9 9 0 1 1-1 7" }, { fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round" }]],
+      more: [["circle", { cx: 5, cy: 12, r: 2 }], ["circle", { cx: 12, cy: 12, r: 2 }], ["circle", { cx: 19, cy: 12, r: 2 }]]
     };
 
     // ---------- the project's beat ----------
