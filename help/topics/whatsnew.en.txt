@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.73.00
+- **The fixed book price, everywhere it matters.** For 18 months from a book's release month, Greek law 4549/2018 allows at most 10% off its price. Publishing now shows each title's «Fixed book price until …», the lowest price to the public per format, a filter and a choice for year-only dates and magazines. Calendar and Today tell you the day a book's price becomes free, up to 30 days before. Stock's till, Shop, invoices and quotes warn when a book would sell under 90%, and you can name an allowed buyer (a bookshop, the author, a cultural body). Nothing is ever blocked. Claude can read the window and set a release month through orOS Gate.
+
 ## Version 10.72.00
 - **Emoji sit right in your designs.** An emoji in a text (🎂 at the start of a title, a flag, a family) now takes the room it is drawn with, so it no longer overlaps the next letters in Atelier and Layout, on screen and in exports, with letter spacing too.
 - **Claude can copy and delete whole Atelier designs.** Through orOS Gate, Claude can make a copy of a design to fill in (your template stays as it is) and delete a design, always only after you press Delete on your device; Undo brings it back. Claude can also give a new text its italics, effect, spacing and transparency in one step, and tell apart two designs with the same name.
