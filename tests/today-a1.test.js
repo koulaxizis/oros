@@ -41,6 +41,5 @@ test("the digest's processing count is kept as sh", () => {
   const src = read("shop/core.js");
   assert.match(src, /if \(isObj\(x\.processing\)\) out\.sh = int\(x\.processing\.count\);/);
   assert.match(src, /if \(s\.sh !== undefined\) o\.sh = int\(s\.sh\);/);
-  assert.match(read("i18n/de/shop.js"), /"ship": "Bestellungen zu versenden: \{n\}"/);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-55") >= 0);
 });

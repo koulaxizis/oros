@@ -3423,7 +3423,7 @@
   }
   function dkLang() {
     var A = window.MontageASR;   // the language chosen in the Assistant's Voice input, shared
-    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" || LANG === "de" ? LANG : "auto");
+    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" ? LANG : "auto");
   }
   function dkLoad() {
     if (window.OrosListen) return window.OrosListen.load().then(function () { return window.OrosListen; });
@@ -3620,7 +3620,7 @@
   function titleKey(p) { return String((p && p.title) || "").trim().toLowerCase(); }
 
   // Template pages: everything under a top-level page named Templates
-  // (or its Greek / German name), in any notebook — this notebook's first.
+  // (or its Greek name), in any notebook — this notebook's first.
   function templatePages() {
     var roots = state.pages.filter(function (p) {
       return !p.parent && namesOf("tpl.parent").indexOf(titleKey(p)) !== -1;

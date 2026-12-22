@@ -77,11 +77,10 @@ test("strings: every pcd key in EN, EL and DE", () => {
   const src = read("pcdialog.js");
   const keys = Array.from(new Set(src.match(/"pcd\.[A-Za-z.]+"/g).map((s) => s.slice(1, -1))));
   assert.ok(keys.length >= 25);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   keys.forEach((k) => {
     const n = tr.split('"' + k + '":').length - 1;
     assert.strictEqual(n, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') !== -1, k + " in DE");
   });
 });
 

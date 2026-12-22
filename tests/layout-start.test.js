@@ -34,7 +34,6 @@ function table(part) {
   return out;
 }
 const EN = table(LYJS.slice(0, EL_AT)), EL = table(LYJS.slice(EL_AT));
-const DE = table(read("i18n/de/layout.js"));
 const tEn = (k) => EN[k] || k;
 const names = (k) => ({ en: EN[k] || k, el: EL[k] || k });
 const build = (o) => S.build(Object.assign({ now: 5, t: tEn, names }, o));
@@ -201,7 +200,6 @@ test("start: every string in English, Greek and German", () => {
   keys.forEach((k) => {
     assert.ok(EN[k], "EN " + k);
     assert.ok(EL[k], "EL " + k);
-    assert.ok(DE[k], "DE " + k);
   });
   assert.ok(keys.size > 150, "keys " + keys.size);
 });

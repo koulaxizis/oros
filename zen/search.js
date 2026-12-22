@@ -17,7 +17,7 @@
     en: { "search.name": "Micro-Zen", "search.line": "{s} sessions · {m} min · {b} breaths" },
     el: { "search.name": "Μίκρο-Ζεν", "search.line": "{s} συνεδρίες · {m} λεπτά · {b} αναπνοές" }
   };
-  // A pack language (German…) shows the "zen" pack's line when the shell has it, else English (= habits/search.js).
+  // A pack language (French…) shows the "zen" pack's line when the shell has it, else English (= habits/search.js).
   function strs(lang) {
     var I = root && root.orosI18n;
     return S[lang] || (I && lang && typeof I.table === "function" ? I.table(S, "zen", lang) : S.en) || S.en;

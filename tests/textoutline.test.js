@@ -166,10 +166,6 @@ test("Layout: laid-out lines by line and colour, through outlineLines", () => {
 test("strings in EN, EL and DE; both apps offer it", () => {
   const PE = require(path.join(ROOT, "designkit/pathedit.js"));
   ["pe.toOutlines", "pe.olHint", "pe.olMissing", "pe.olNone"].forEach((k) => assert.ok(PE.STR.en[k] && PE.STR.el[k], k));
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/designkit.js"), "utf8");
-  ["pe.toOutlines", "pe.olHint", "pe.olMissing", "pe.olNone"].forEach((k) => assert.ok(de.includes('"' + k + '"'), "DE " + k));
-  const dea = fs.readFileSync(path.join(ROOT, "i18n/de/atelier.js"), "utf8");
-  ["rc.op.outlines", "rc.op.topath", "rc.olFont", "rc.olHint", "rc.tpHint"].forEach((k) => assert.ok(dea.includes('"' + k + '"'), "DE " + k));
   assert.match(fs.readFileSync(path.join(ROOT, "atelier/vector.js"), "utf8"), /VEC\.textOutline = textOutline/);
   assert.match(fs.readFileSync(path.join(ROOT, "layout/vector.js"), "utf8"), /VEC\.textOutline = textOutline/);
   assert.match(fs.readFileSync(path.join(ROOT, "atelier/assist.js"), "utf8"), /textOutline: function/);

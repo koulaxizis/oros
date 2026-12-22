@@ -175,12 +175,11 @@ test("Prompter → Typewriter: { newPage: { text } } receiver and the button (me
   assert.match(pr, /__orosOpenAt\("typewriter", \{ newPage: \{ text: text \} \}\)/);
   for (const k of ["btn.typewriter", "btn.typewriterTitle"]) {
     assert.ok(pr.split('"' + k + '":').length === 3, k + " EN + EL");
-    assert.ok(fs.readFileSync(path.join(__dirname, "..", "i18n/de/prompter.js"), "utf8").includes('"' + k + '":'), k + " DE");
   }
-  for (const f of ["prompter/help.en.txt", "prompter/help.el.txt", "i18n/de/help/prompter.txt"]) {
+  for (const f of ["prompter/help.en.txt", "prompter/help.el.txt"]) {
     assert.ok(fs.readFileSync(path.join(__dirname, "..", f), "utf8").includes("(app:typewriter)"), f);
   }
-  for (const f of ["typewriter/help.en.txt", "typewriter/help.el.txt", "i18n/de/help/typewriter.txt"]) {
+  for (const f of ["typewriter/help.en.txt", "typewriter/help.el.txt"]) {
     assert.ok(fs.readFileSync(path.join(__dirname, "..", f), "utf8").includes("(app:prompter)"), f);
   }
 });

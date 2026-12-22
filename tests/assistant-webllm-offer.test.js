@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const JS = read("assistant/assistant.js"), HTML = read("assistant/index.html"), DE = read("i18n/de/assistant.js");
+const JS = read("assistant/assistant.js"), HTML = read("assistant/index.html");
 
 test("the welcome and the offline bar offer the model on this device", () => {
   assert.match(HTML, /id="wel-webllm" data-i18n="wl.offer" hidden/);
@@ -26,6 +26,5 @@ test("strings in English, Greek and German", () => {
   ["wl.offer", "wl.offerHint", "wl.offline"].forEach((k) => {
     const n = JS.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " en+el");
-    assert.ok(DE.includes('"' + k + '":'), k + " de");
   });
 });

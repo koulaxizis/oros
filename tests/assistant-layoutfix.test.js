@@ -240,7 +240,6 @@ test("a conversation as Markdown: words, files, tools and their results", () => 
   assert.match(as, /item\(t\("chat\.export"\), "", function \(\) \{ exportChat\(c\); \}\);/);
   ["chat.export", "exp.you", "exp.ai", "exp.tools", "exp.files", "exp.saved", "ed.op.link.layout", "ed.f.half", "ed.note.badUrl"].forEach((k) => {
     assert.equal((as.match(new RegExp("\"" + k.replace(/\./g, "\\.") + "\": ", "g")) || []).length, 2, k + " EN + EL");
-    assert.match(read("i18n/de/assistant.js"), new RegExp("\"" + k.replace(/\./g, "\\.") + "\": "), k + " DE");
   });
 });
 

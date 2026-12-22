@@ -177,18 +177,14 @@ test("Montage: reads only Claude's folders, shows progress and Cancel, Undo take
   assert.match(ast, /\}, longer \? 14400000 : long \? 1800000 : 120000\);/, "a job of hours is waited for");
   assert.match(ast, /j\.state === "running" \|\| now - \(j\.ended \|\| 0\) < 3600000/, "change_history lists a long job while it runs");
   // strings
-  const de = read("i18n/de/montage.js"), dea = read("i18n/de/assistant.js");
   ["asr.file", "as.files"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   ["ed.op.subtitles", "ed.op.transcribe", "ed.f.model", "ed.v.model.small", "ed.v.lang.de", "ed.v.fmt.srt", "ed.v.fmt.vtt", "ed.f.clear.montage"].forEach((k) => {
     assert.equal(ast.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(dea.includes('"' + k + '":'), k + " DE");
   });
   // help in EN, EL, DE
   assert.match(read("montage/help.en.txt"), /`\.transcript\.json`/);
   assert.match(read("montage/help.el.txt"), /`\.transcript\.json`/);
-  assert.match(read("i18n/de/help/montage.txt"), /`\.transcript\.json`/);
   assert.match(read("montage/help.en.txt"), /listens to the first 3 hours of a project, ten minutes at a time/);
 });

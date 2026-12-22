@@ -215,12 +215,10 @@ test("previews have a line per group in EN and EL and every word exists in both 
     lines.forEach((x) => assert.ok(!/undefined/.test(x), s.app + " " + l + ": " + x));
   }));
   const src = fs.readFileSync(path.join(ROOT, "assistant/summary.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
   const keys = ["stLists", "stNbs", "stPages", "stFolders", "stUnsorted", "stTags", "stBm", "stCt", "stFav", "stItems", "stBooks",
     "stReading", "stFinished", "stUnread", "stWant", "stNow", "stDrop", "kBook", "kFilm", "kSeries", "kAlbum", "kPodcast", "kGame"];
   keys.forEach((k) => {
     assert.equal((src.match(new RegExp("\\b" + k + ":", "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '"'), "de " + k);
   });
 });
 

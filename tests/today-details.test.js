@@ -60,10 +60,9 @@ test("cleanRow: more, tip and acts are cleaned and bounded", () => {
 });
 
 test("ACTS: every kind has a label and an icon in the Today app (EN, EL, DE)", () => {
-  const src = read("today/today.js"), de = read("i18n/de/today.js");
+  const src = read("today/today.js");
   Object.keys(A.ACTS).forEach((k) => {
     assert.equal((src.match(new RegExp('"act\\.' + k + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.indexOf('"act.' + k + '":') > 0, k + " DE");
     assert.match(src, new RegExp("ACT_ICON = \\{[^}]*\\b" + k + ":"), k + " icon");
   });
 });
@@ -164,7 +163,6 @@ test("To-Do { later }: its own code, the due field stamp only, Undo puts the old
   assert.match(fn, /undoFn = function/);
   assert.match(fn, /if \(item\.done\) \{ showToast\(t\("toast\.already"\)/);
   assert.doesNotMatch(fn, /stampItemNewest|stampAll/);
-  assert.ok(read("i18n/de/todo.js").indexOf('"toast.later":') > 0);
 });
 
 test("Habits { tick: { id } }: the id wins, the name still works", () => {

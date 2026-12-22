@@ -2616,7 +2616,7 @@
 
   function fmtDay(ymd) {
     if (LANG === "en") return ymd;
-    var sep = LANG === "de" ? "." : "/";
+    var sep = "/";
     return ymd.slice(8) + sep + ymd.slice(5, 7) + sep + ymd.slice(0, 4);
   }
 

@@ -49,6 +49,8 @@
   // Why a moving wallpaper is still now (vizkit.js / wxdesk.js still reasons, VIZ-SLOW).
   var WP_STILL = ["reduced", "saver", "battery", "slow"];
   var NARROW = "(max-width: 719px)";
+  // The open call for volunteer translators (LANG-0): the guide in the repository.
+  var TR_CALL_URL = "https://github.com/koulaxizis/oros/blob/main/docs/translate/README.md";
 
   // ---------- 1. Constants, i18n, helpers ----------
   function parentWin() {
@@ -2610,7 +2612,7 @@
   // browser, asks for the code (y.linkIn). linkUi holds what is typed.
   var linkUi = { code: "", note: "" };
   function linkTime(ms) {
-    try { return new Date(ms).toLocaleTimeString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" }); }
+    try { return new Date(ms).toLocaleTimeString(LANG === "el" ? "el-GR" : "en-GB", { hour: "2-digit", minute: "2-digit" }); }
     catch (e) { return ""; }
   }
   function linkSendPart(c, y) {
@@ -3112,7 +3114,7 @@
     var d = new Date(at), now = new Date();
     var hm = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
     if (d.toDateString() === now.toDateString()) return hm;
-    try { return d.toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short" }) + " " + hm; }
+    try { return d.toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short" }) + " " + hm; }
     catch (e) { return hm; }
   }
   function cdBgBlock() {
@@ -3294,7 +3296,7 @@
         var nd = new Date(u.nextFreeAt);
         if (!isNaN(nd.getTime())) {
           c.appendChild(el("div", "hint", t("y.clean.next", {
-            date: nd.toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long" }) })));
+            date: nd.toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long" }) })));
         }
       }
       if (u.sentMost && u.sentMost.length) {
@@ -3720,7 +3722,7 @@
   // Fingerprint or face on this phone (LK-BIO): only in the orOS app and
   // in orOS Passwords on Android, where the app keeps the secret.
   function lockBioDate(at) {
-    try { return new Date(at).toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); }
+    try { return new Date(at).toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); }
     catch (e) { return new Date(at).toDateString(); }
   }
   function lockBioResult(r, pc) {
@@ -4510,12 +4512,23 @@
     if (s.osk) secOsk(host, s.osk);
     if (textRepl()) secTextRepl(host);
 
-    // Help translate (settings/translate.js, loaded on demand).
+    // Help translate (settings/translate.js, loaded on demand). With no
+    // pack language yet (LANG-0: orOS itself speaks English and Greek),
+    // the card is the open call: how a volunteer starts a language.
     if (window.orosI18n && window.orosI18n.LANGS.some(function (l) { return l.code !== "en" && l.code !== "el"; })) {
       var ct = card(t("tr.title"), "device");
       ct.appendChild(el("p", "hint", t("tr.card.hint")));
       ct.appendChild(actions(button(t("tr.open"), "tr.open", openTranslate)));
       host.appendChild(ct);
+    } else {
+      var cc = card(t("tr.title"), "device");
+      cc.appendChild(el("p", "hint", t("tr.call.hint")));
+      var how = el("a", "btn", t("tr.call.how"));
+      how.href = TR_CALL_URL;
+      how.target = "_blank";
+      how.rel = "noopener";
+      cc.appendChild(actions(how));
+      host.appendChild(cc);
     }
 
     var c2 = card(t("l.search"), "search");
@@ -5781,7 +5794,7 @@
     var c2 = card(t("x.more"));
     c2.appendChild(linkRow(t("x.device"), "x.device", function () { go("device", true); }));   // was the Device Info app
     c2.appendChild(linkRow(t("x.about"), "x.about", function () { act("info"); }));
-    // MEDIA-KIT: the site page (EN/EL only; German opens the English one).
+    // MEDIA-KIT: the site page (EN/EL only; a pack language opens the English one).
     c2.appendChild(linkRow(t("x.mediakit"), "x.mediakit", function () {
       window.open("../media-kit/?lang=" + (LANG === "el" ? "el" : "en"), "_blank", "noopener");
     }));
@@ -5981,7 +5994,7 @@
   }
   function sigDate(n) {
     try {
-      return new Date(n).toLocaleString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB",
+      return new Date(n).toLocaleString(LANG === "el" ? "el-GR" : "en-GB",
         { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
     } catch (e) { return new Date(n).toISOString(); }
   }

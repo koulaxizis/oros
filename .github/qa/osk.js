@@ -142,7 +142,7 @@ async function main() {
     ok(/hi/.test(await ed.innerText()), "contentEditable gets text");
     await ctx.close();
 
-    ({ ctx, page } = await shell(1280, "de"));
+    ({ ctx, page } = await shell(1280, "el"));
     await page.evaluate(() => {
       const t = document.createElement("textarea");
       t.id = "osk-test"; t.style.cssText = "position:fixed;top:300px;left:20px;width:300px;height:80px;z-index:5000";
@@ -150,9 +150,9 @@ async function main() {
     });
     await page.locator("#osk-test").tap(); await page.waitForTimeout(400);
     ok(await oskOpen(page), "a shell textarea opens it");
-    ok(await page.locator("#osk").getAttribute("lang") === "de", "German layout with orOS in German");
-    await key(page, "ü"); await special(page, "enter"); await key(page, "ß");
-    ok(await page.locator("#osk-test").inputValue() === "ü\nß", "textarea: German letters and a new line");
+    ok(await page.locator("#osk").getAttribute("lang") === "el", "Greek layout with orOS in Greek");
+    await key(page, "α"); await special(page, "enter"); await key(page, "β");
+    ok(await page.locator("#osk-test").inputValue() === "α\nβ", "textarea: Greek letters and a new line");
     await special(page, "hide");
     // A password field in an open shadow root near the bottom (the orOS
     // USB System panel's Wi-Fi password).

@@ -86,7 +86,7 @@ test("lines in three languages; private documents show their type only", () => {
   const line = (id, lang) => D.alertLine(all.find((a) => a.id === id), raw, lang);
   assert.strictEqual(line("d-a", "en"), "Car insurance expires in 7 days");
   assert.strictEqual(line("d-a", "el"), "Car insurance: λήγει σε 7 μέρες");
-  assert.strictEqual(line("d-a", "de"), "Car insurance läuft in 7 Tagen ab");
+  assert.strictEqual(line("d-a", "de"), "Car insurance expires in 7 days");   // German left (LANG-0)
   assert.strictEqual(line("d-b", "en"), "Passport Maria expires tomorrow", "an own edit of the ID type that is not private");
   assert.strictEqual(line("d-c", "en"), "A private document expires today", "linked to Health");
   assert.strictEqual(line("d-d", "en"), "A private document expired yesterday", "an own private type");
