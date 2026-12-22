@@ -59,6 +59,9 @@ After a sale the receipt can also go to the customer without paper: `Share PDF` 
 
 Every sale is also an ordinary `Sale` movement, so stock, reports and sync work as with any sale. Two tills selling at the same time never lose a sale.
 
+#### Fixed book price
+Books from [Publishing](app:publish) that are still inside the 18 months of the fixed book price (Greek law 4549/2018) may be sold to the public for at most 10% off. The till finds them by their ISBN (the product's barcode or SKU): a line shows `Fixed book price: lowest … until …`, and when a sale would take such a book under 90% of its price, `Charge` asks first. Choose `Fix the price`, or pick the `Allowed buyer` (a bookshop buying wholesale, the author, a public or non-profit cultural body) and `Charge for this buyer`: the reason is kept on the sale. Nothing is ever blocked. In `Price lists`, a list that would take such a book under 90% says so under its name. Without Publishing data on the device, no warning shows.
+
 #### Fairs, launches and markets
 `Events` in the till keeps a fair, a book launch or a market: its `Name`, the days (`From`, `To`), the `Stand's warehouse` (pick one, or let Stock make a new warehouse with the event's name), a `Price list` and the `Cash float per day`. Then:
 1. `Pack for the stand`: type how many of each product you take; one transfer moves them from the main warehouse to the stand.

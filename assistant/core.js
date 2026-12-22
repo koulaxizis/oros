@@ -2480,7 +2480,7 @@
       "move: folder = the folder it goes to, e.g. Pictures/2024, made when it is not there; delete = to Files' Trash, restorable there for 30 days; refs: up to 50 at once for move and delete; " +
       "nothing is overwritten; folders where apps keep their data, orOS Drive and the Trash are refused) · " +
       "publish (a title the user publishes, update: title / subtitle / series / series_no / language / keywords / blurb / bio = the author's bio / note / " +
-      "status / date = the release date / by, translator, illustrator, editor, cover_designer, narrator, other = that role's whole new list of names " +
+      "status / date = the release date / release_month = YYYY-MM or only YYYY when the day is not known / fixed_price = applies, magazine or free / by, translator, illustrator, editor, cover_designer, narrator, other = that role's whole new list of names " +
       "(comma separated; \"\" clears it) / formats = the editions to change or add, each found by its isbn, else by its format (an edition not there is added; none is removed) / " +
       "royalties = the title's whole new list of royalty terms (replaces); a music release instead of formats: release_type / record_label / genre / p_line / c_line / " +
       "tracks = the tracks to change or add (found by isrc, else title; credits, writers and masters per track) / editions = found by upc, else edition). Never guess a ref.",
@@ -2580,6 +2580,8 @@
         subtitle: { type: "string", description: "publish: the subtitle." },
         series: { type: "string", description: "publish: the series (collection)." },
         series_no: { type: "string", description: "publish: its number in the series." },
+        release_month: { type: "string", description: "publish (FBP): the release month when the day is not known, YYYY-MM (counted from that month), or only the year YYYY (the fixed book price is then counted from January and the title shows month missing)." },
+        fixed_price: { type: "string", "enum": ["applies", "magazine", "free"], description: "publish (FBP): whether the Greek fixed book price (at most 10% off for 18 months from the release month) applies: applies (default), magazine (an ISSN periodical, outside) or free (given away, outside)." },
         language: { type: "string", description: "publish: the book's language, e.g. Greek." },
         keywords: { type: "string", description: "publish: keywords, comma separated (up to 400 characters)." },
         blurb: { type: "string", description: "publish: the back-cover text (up to 4000 characters; replaces)." },
@@ -3511,7 +3513,7 @@
     publish: {
       name: "publish_titles",
       description: "Publishing: the publisher's titles with status, release date, people (authors, translators…), formats with ISBN, " +
-        "price and pages, and the blurb. By title, 500 per page. The user sees how many first and may hold them back.",
+        "price and pages, and the blurb. fixed_price: the Greek fixed book price window (inside until a day, at most 10% off, each format's lowest_public_price; free from a day; outside for magazines and free titles). By title, 500 per page. The user sees how many first and may hold them back.",
       params: { type: "object", properties: {
         query: { type: "string", description: "Only titles whose title, series, people or ISBN contains this." },
         status: { type: "string", "enum": ["idea", "in production", "published", "out of print"] },
@@ -4308,9 +4310,12 @@
   var BOOK_PICS = /\.(jpe?g|png|webp|gif)$/i, BOOK_PICS_MAX = 300;
   var TOOL_HS_LEARN = {
     name: "learn_house_style",
-    description: "Learn a house style in Layout from earlier books of a series that are Layout documents (rebuilt from print PDFs or opened from Scribus files): " +
-      "which paragraph style is the body, the titles, the first paragraph, quotes and notes, how titles open a chapter, the front and back pages, " +
-      "and the Greek typesetting rules. The result is a new Layout document, the house style, with a rules sheet. Give the documents' names as the user " +
+    description: "Learn a house style in Layout from earlier books of a series that are Layout documents (rebuilt from print PDFs, opened from Scribus files or made in Layout; " +
+      "a house style itself too, to learn it again after it was edited): " +
+      "which paragraph style is the body, the titles, the first paragraph, quotes and notes, how titles open a chapter, the front and back pages " +
+      "(only pages with something on them; never a picture page of the body; the works' author, title and subtitle as in Publishing become fields), " +
+      "and the Greek typesetting rules. A house style document can then be edited like any document (edit_in_app pagerole sets which pages are front, body or back; " +
+      "layout_book reads the parts again each time). The result is a new Layout document, the house style, with a rules sheet. Give the documents' names as the user " +
       "calls them; Layout finds them on the device. The user gets a card and presses Learn; the report is added to this tool's result.",
     params: {
       type: "object",
@@ -4509,7 +4514,7 @@
     var n = function (v) { v = Math.floor(Number(v)); return isFinite(v) && v >= 0 ? v : 0; };
     if (rep.failed) return { failed: true, why: hsStr(rep.why, 20) || "failed", missing: (Array.isArray(rep.missing) ? rep.missing : []).slice(0, HS_DOCS).map(function (s) { return hsStr(s, HS_NAME); }) };
     if (op === "learn") {
-      return { works: n(rep.works), frontPages: n(rep.front), backPages: n(rep.back), roles: n(rep.roles), rulesFromWorks: n(rep.rules),
+      return { works: n(rep.works), frontPages: n(rep.front), backPages: n(rep.back), roles: n(rep.roles), rulesFromWorks: n(rep.rules), namesAsFields: n(rep.names),
         missing: (Array.isArray(rep.missing) ? rep.missing : []).slice(0, HS_DOCS).map(function (s) { return hsStr(s, HS_NAME); }) };
     }
     if (op === "rule") return { added: true, changes: n(rep.changes) };

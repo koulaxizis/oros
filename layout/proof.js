@@ -85,6 +85,7 @@
     x.ink = ink >= 200 && ink <= 400 ? ink : 300;
     x.safe = Math.round((mm >= 0 && mm <= 12 ? mm : 3) * 72 / 25.4 * 100) / 100;
     if (o.bop === false || o.bop === 0) x.bop = 0;
+    if (o.gr === false || o.gr === 0) x.gr = 0;
     return x;
   }
 
@@ -236,7 +237,7 @@
 
   function dialog() {
     var doc = LY.doc, ui = LY.ui, pf = R.pfOf(doc);
-    var st = { ink: pf.ink, safeMm: Math.round(pf.safe * 25.4 / 72 * 10) / 10, bop: pf.bop };
+    var st = { ink: pf.ink, safeMm: Math.round(pf.safe * 25.4 / 72 * 10) / 10, bop: pf.bop, gr: pf.gr };
     LY.openDialog(t("pc.title"), function (body, close) {
       var vw = el("div");
       function drawV() {
@@ -266,6 +267,7 @@
       safe.addEventListener("input", function () { st.safeMm = parseFloat(safe.value); });
       body.appendChild(ui.field(t("pc.safe"), safe));
       body.appendChild(ui.check(t("pc.bop"), st.bop ? 1 : 0, function (v) { st.bop = !!v; }));
+      body.appendChild(ui.check(t("pc.gr"), st.gr ? 1 : 0, function (v) { st.gr = !!v; }));
       body.appendChild(el("p", "hint", t("pc.hint")));
       var act = el("div", "dlg-actions");
       act.appendChild(el("span", "spacer"));
@@ -275,7 +277,7 @@
         close();
         LY.op(function (d2, now) {
           var old = JSON.stringify(d2.setup.ext.pf || {});
-          if (old === JSON.stringify(x) || (!d2.setup.ext.pf && x.ink === 300 && Math.abs(x.safe - 72 / 25.4 * 3) < 0.01 && x.bop !== 0)) return false;
+          if (old === JSON.stringify(x) || (!d2.setup.ext.pf && x.ink === 300 && Math.abs(x.safe - 72 / 25.4 * 3) < 0.01 && x.bop !== 0 && x.gr !== 0)) return false;
           d2.setup.ext.pf = x;
           d2.m = Math.max(now, d2.m + 1);
         });

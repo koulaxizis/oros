@@ -266,7 +266,7 @@
     if (wid > 0 && okId(raw.wp.a)) out.wp = { a: raw.wp.a, id: wid };
     return out;
   }
-  var TITLE_KEYS = ["id", "m", "t", "sub", "ser", "sn", "st", "rel", "lang", "ppl", "fmts", "blurb", "bio", "kw", "notes", "cov", "plan", "roy", "rc", "eps", "mt", "kb", "run"];
+  var TITLE_KEYS = ["id", "m", "t", "sub", "ser", "sn", "st", "rel", "lang", "ppl", "fmts", "blurb", "bio", "kw", "notes", "cov", "plan", "roy", "rc", "eps", "mt", "kb", "run", "relp", "fpx"];
   // Release plan (wave P4): the steps from manuscript to presentation,
   // each with a date counted back from the release date (days).
   var STAGES = ["ms", "ed", "p1", "cov", "p2", "isbn", "p3", "print", "pres",
@@ -706,6 +706,8 @@
     if (kb) out.kb = kb;
     var run = num(raw.run, 0, 1000000, 0);   // Πίνακας proposal 15 (BR-TODAY-73): the print run, copies
     if (run > 0) out.run = run;
+    if (raw.relp === "y") out.relp = "y";                    // FBP: only the year of rel is known
+    if (FP_EXEMPT.indexOf(raw.fpx) >= 0) out.fpx = raw.fpx;  // FBP: outside the fixed book price
     // Fields of a later version ride along unchanged (bounded).
     var extra = {}, any = false;
     Object.keys(raw).forEach(function (k) {
@@ -1095,6 +1097,83 @@
     return t;
   }
 
+  // ---------- Fixed book price (FBP, Greek law 4549/2018, 2026-12-21) ----------
+  // A book's price to the public may go at most 10% under the publisher's
+  // price for 18 months counted from its release month; a title with only
+  // the year known (relp "y") counts from January of that year. until =
+  // the last day of the 17th month after the release month, free = the
+  // next day. Magazines (ISSN) and free titles are outside (fpx). Music
+  // releases, ideas and titles without a date have no window. orOS only
+  // shows the dates and warns; it never changes a price.
+  //   fixedPrice(t, today) → { st "in"|"free"|"exempt"|"none", until,
+  //     free, from, noMonth, floor 0.9 }
+  var FP_EXEMPT = ["issn", "free"];
+  var FP_MONTHS = 18, FP_FLOOR = 0.9;
+  function lastOfMonth(y, m0) { return new Date(Date.UTC(y, m0 + 1, 0)).toISOString().slice(0, 10); }
+  function fixedPrice(t, today) {
+    var out = { st: "none", until: "", free: "", from: "", noMonth: false, floor: FP_FLOOR };
+    if (!t || typeof t !== "object" || isMusic(t)) return out;
+    if (t.fpx && FP_EXEMPT.indexOf(t.fpx) >= 0) { out.st = "exempt"; return out; }
+    if (!okYmd(t.rel) || t.st === "idea") return out;
+    var y = +t.rel.slice(0, 4), m0 = t.relp === "y" ? 0 : +t.rel.slice(5, 7) - 1;
+    out.noMonth = t.relp === "y";
+    out.from = y + "-" + (m0 < 9 ? "0" : "") + (m0 + 1) + "-01";
+    out.until = lastOfMonth(y, m0 + FP_MONTHS - 1);
+    out.free = addDays(out.until, 1);
+    var d = okYmd(today) ? today : "";
+    out.st = d && d >= out.free ? "free" : "in";
+    return out;
+  }
+  // The lowest price to the public inside the window, rounded up to the cent.
+  function fpFloor(price) { var p = Number(price) || 0; return p > 0 ? Math.ceil(Math.round(p * FP_FLOOR * 1000) / 10) / 100 : 0; }
+  // Every format with an ISBN of the titles still inside the window:
+  // [{ title, t, fmt, k, isbn, price, floor, until, free, noMonth }]
+  function fpList(d, today) {
+    var out = [];
+    ((d && d.titles) || []).forEach(function (t) {
+      var w = fixedPrice(t, today);
+      if (w.st !== "in") return;
+      (t.fmts || []).forEach(function (f) {
+        out.push({ title: t.id, t: t.t, fmt: f.id, k: f.k, isbn: f.isbn || "", price: f.price || 0, floor: fpFloor(f.price),
+                   until: w.until, free: w.free, noMonth: w.noMonth });
+      });
+    });
+    return out;
+  }
+
+  // FBP W4: the lines of a quote or an invoice that sell a book inside
+  // its window under the floor. rows = fpList(); lines = [{ code, name,
+  // unit (net unit price), disc (%), vat (%) }]; gDisc = the document's
+  // discount (%). A line is the book when its code is the ISBN (13
+  // digits, hyphens and spaces ignored) or, without a code match, its
+  // name is the title (case and accents ignored; then the lowest floor
+  // of the title's formats). Free lines (unit ≤ 0) are not sales.
+  // → [{ i (line index), n (title), g (gross unit, cents), f (floor, cents), until }]
+  function fpFold(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+  function fpDocLines(rows, lines, gDisc) {
+    var byIsbn = {}, byName = {}, out = [];
+    (rows || []).forEach(function (r) {
+      if (!r || !(r.floor > 0)) return;
+      var k = String(r.isbn || "").replace(/[\s-]/g, "");
+      if (/^97[89]\d{10}$/.test(k) && !byIsbn[k]) byIsbn[k] = r;
+      var nk = fpFold(r.t);
+      if (nk && (!byName[nk] || r.floor < byName[nk].floor)) byName[nk] = r;
+    });
+    var g = 1 - (Number(gDisc) || 0) / 100;
+    (lines || []).forEach(function (l, i) {
+      if (!l) return;
+      var unit = Number(l.unit) || 0;
+      if (!(unit > 0)) return;
+      var r = byIsbn[String(l.code || "").replace(/[\s-]/g, "")] || byName[fpFold(l.name)];
+      if (!r) return;
+      var gross = Math.round(unit * (1 - (Number(l.disc) || 0) / 100) * g * (1 + (Number(l.vat) || 0) / 100) * 100);
+      var f = Math.round(r.floor * 100);
+      if (gross < f) out.push({ i: i, n: r.t, g: gross, f: f, until: r.until });
+    });
+    return out;
+  }
+  var FP_BUYERS = ["shop", "author", "body"];
+
   // ---------- Release plan (wave P4) ----------
   function addDays(ymd, n) {
     var p = ymd.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
@@ -1149,6 +1228,9 @@
     ((d && d.titles) || []).forEach(function (t) {
       if (t.st === "oop") return;
       if (t.rel) add(t.rel, { title: t.id, k: "rel", t: t.t });
+      // FBP W2: the day a deeper discount is allowed (the fixed book price ends)
+      var fw = fixedPrice(t, "");
+      if (fw.st === "in") add(fw.free, { title: t.id, k: "fp", t: t.t });
       if (!kbLinked(t)) (t.plan || []).forEach(function (s) { if (!s.done && s.d) add(s.d, { title: t.id, k: s.k, n: s.n || "", t: t.t, step: s.id }); });
     });
     // wave P12: planned posts not yet posted, "Post 10:00 · first words…"
@@ -1576,6 +1658,7 @@
     coverPath: coverPath, coversInUse: coversInUse, fromPrefill: fromPrefill,
     shopDraft: shopDraft, FEED_META: FEED_META, shopText: shopText, fromShop: fromShop, applyShop: applyShop, stockPrefill: stockPrefill, stockPrefillMed: stockPrefillMed, newsBlocks: newsBlocks, pressRelease: pressRelease,
     STAGES: STAGES, STAGE_DAYS: STAGE_DAYS, BOOK_STAGES: BOOK_STAGES, MUSIC_STAGES: MUSIC_STAGES, MUSIC_STAGE_EN: MUSIC_STAGE_EN, MAX_PLAN: MAX_PLAN, addDays: addDays, makePlan: makePlan, sortPlan: sortPlan,
+    FP_EXEMPT: FP_EXEMPT, FP_MONTHS: FP_MONTHS, FP_FLOOR: FP_FLOOR, fixedPrice: fixedPrice, fpFloor: fpFloor, fpList: fpList, fpDocLines: fpDocLines, FP_BUYERS: FP_BUYERS,
     planState: planState, byDay: byDay, cleanKb: cleanKb, kbLinked: kbLinked,
     ROY_BASES: ROY_BASES, MAX_ROY: MAX_ROY, cleanRoy: cleanRoy, cleanStmt: cleanStmt,
     SUB_ST: SUB_ST, TPL_KEYS: TPL_KEYS, cleanSub: cleanSub, subsLate: subsLate, fillTpl: fillTpl,

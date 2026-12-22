@@ -1430,8 +1430,29 @@
     if (isObj(u.prev)) back.kb = u.prev; else delete back.kb;
     return { ok: true, data: C.put(d, "titles", back, now), n: 1, kept: 0 };
   }
-  function publishTitles(raw, args, kbx) {
+  // FBP (Greek fixed book price, ν. 4549/2018): the same window as
+  // publish/core.js fixedPrice (tests/fixed-price.test.js keeps them equal):
+  // at most 10% off until the last day of the 17th month after the release
+  // month (only the year known: from January), free from the next day;
+  // magazines (ISSN) and free titles are outside; no window for music,
+  // ideas or titles without a date.
+  function fpWindow(x, today) {
+    if (isObj(x.mt)) return null;
+    if (x.fpx === "issn" || x.fpx === "free") return { state: "outside", why: x.fpx === "issn" ? "magazine" : "free" };
+    if (typeof x.rel !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.rel) || x.st === "idea") return null;
+    var y = +x.rel.slice(0, 4), m0 = x.relp === "y" ? 0 : +x.rel.slice(5, 7) - 1;
+    var until = new Date(Date.UTC(y, m0 + 18, 0)).toISOString().slice(0, 10);
+    var free = new Date(Date.UTC(y, m0 + 18, 1)).toISOString().slice(0, 10);
+    var o = { state: today >= free ? "free" : "inside", until: until, free_from: free, floor_pct: 90 };
+    if (x.relp === "y") o.month_missing = true;
+    return o;
+  }
+  function publishTitles(raw, args, kbx, today) {
     if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    if (typeof today !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(today)) {
+      var nw = new Date();
+      today = nw.getFullYear() + "-" + ("0" + (nw.getMonth() + 1)).slice(-2) + "-" + ("0" + nw.getDate()).slice(-2);
+    }
     // PUB-NODATA: no Publishing store on this device is not "no titles"; an empty answer led to a duplicate create
     if (!isObj(raw)) return { ok: false, err: "Publishing has no data on this device (it was not opened here yet), so this is not a list of the owner's titles. Do not create titles from this answer; ask again when orOS with Publishing is open." };
     var d = raw, tombs = isObj(d.tombs) ? d.tombs : {};
@@ -1460,6 +1481,8 @@
         put(o, "subtitle", x.sub); put(o, "series", x.ser);
         if (x.sn) o.series_number = x.sn;
         put(o, "status", TITLE_ST[x.st]); put(o, "release", x.rel); put(o, "language", x.lang);
+        var fw = fpWindow(x, today);
+        if (fw) o.fixed_price = fw;
         var ppl = (Array.isArray(x.ppl) ? x.ppl : []).filter(isObj).map(function (p) { return { role: ROLES[p.r] || "other", name: String(p.n || "") }; });
         if (ppl.length) o.people = ppl;
         var fm = (Array.isArray(x.fmts) ? x.fmts : []).filter(isObj).map(function (f) {
@@ -1467,6 +1490,8 @@
           put(r, "isbn", f.isbn);
           // Publishing keeps the list price in units with 2 decimals (publish/core.js), not cents
           if (typeof f.price === "number" && isFinite(f.price)) r.price = (Math.round(f.price * 100) / 100).toFixed(2);
+          // FBP: the lowest price to the public while the title is inside the window
+          if (fw && fw.state === "inside" && typeof f.price === "number" && f.price > 0) r.lowest_public_price = (Math.ceil(Math.round(f.price * 900) / 10) / 100).toFixed(2);
           if (f.pages) r.pages = f.pages;
           if (f.dur) r.duration = f.dur;
           put(r, "binding", f.bind); put(r, "paper", f.paper); put(r, "note", f.note);
@@ -4177,7 +4202,7 @@
     return out;
   }
   var core = { mailAttArgs: mailAttArgs, mailAttPick: mailAttPick, mailAttBlocked: mailAttBlocked, mailAttFile: mailAttFile, mailAttArch: mailAttArch, mailZipPath: mailZipPath, mailZipPlan: mailZipPlan, MAIL_ZIP_WHY: MAIL_ZIP_WHY, MAIL_ATT_MAX: MAIL_ATT_MAX, MAIL_ZIP_TOTAL: MAIL_ZIP_TOTAL, mailArgs: mailArgs, mailMask: mailMask, mailPlainRx: mailPlainRx, mailRef: mailRef, mailRefParse: mailRefParse, mailPick: mailPick, mailRows: mailRows, mailSummary: mailSummary, mailItem: mailItem, MAIL_NOTE: MAIL_NOTE,
-              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, NLG: NLG, publishTitles: publishTitles, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
+              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, NLG: NLG, publishTitles: publishTitles, fpWindow: fpWindow, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, planRead: planRead, plnIdG: plnIdG, PLAN_CALL: PLAN_CALL, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -4867,7 +4892,11 @@
               var names = [];
               ["oros-mockups-data", "oros-mockups-goods"].forEach(function (k) {
                 var d = readStore(k);
-                (isObj(d) && Array.isArray(d.prj) ? d.prj : []).forEach(function (x) { if (isObj(x) && !x.del && typeof x.nm === "string" && x.nm.trim()) names.push(x.nm.trim().slice(0, 120)); });
+                (isObj(d) && Array.isArray(d.prj) ? d.prj : []).forEach(function (x) {
+                  if (!isObj(x) || x.del) return;
+                  if (typeof x.nm === "string" && x.nm.trim()) names.push(x.nm.trim().slice(0, 120));
+                  if (typeof x.id === "string" && x.id) names.push(x.id.slice(0, 120));   // AI-FIX: by id too, also unnamed ones
+                });
               });
               var mt = JSON.stringify({ tpl: names.slice(0, 300) }), mb = utf8Len(mt);
               if (size + mb <= COPY_MAX) { ans.__mock = mt; size += mb; }
@@ -5057,7 +5086,7 @@
     qRun = qRun.then(function () {
       return new Promise(function (next) {
         var ended = false;
-        function end(d) { if (ended) return; ended = true; try { if (fin) fin(d); } finally { next(); } }
+        function end(d, why) { if (ended) return; ended = true; try { if (fin) fin(d, why); } finally { next(); } }
         try { applyQueueNow(sock, text, !!fin, end); } catch (e) { end(); }
       });
     });
@@ -5069,7 +5098,7 @@
     // GATE-INBOX: the box notes that this orOS took them (delivered)
     if (!hasFin) { try { if (sock.readyState === 1) sock.send(JSON.stringify({ cqd: o.cq.slice(0, 50).map(function (it) { return isObj(it) ? String(it.id) : ""; }).filter(Boolean) })); } catch (e) {} }
     queueSettled(function () { whenOpen(function () {
-      var done = [], files = false, held = [], outs = {}, mine = {};   // KB-QRES: outs = what became of each, for change_history; mine: claimed here (GATE-ONCE)
+      var done = [], files = false, held = [], outs = {}, mine = {}, why = {};   // GATE-YES: why = what kept each one that did not end here; KB-QRES: outs = what became of each, for change_history; mine: claimed here (GATE-ONCE)
       o.cq.slice(0, 50).reduce(function (chain, it) {
         return chain.then(function () {
           if (!isObj(it) || typeof it.id !== "string") return;
@@ -5133,12 +5162,13 @@
                 mine[it.id] = 1;
                 preYes = nDel;                            // the owner just said Delete to these: no second question
                 if (preset === "yes" && x.n === "files_delete") preFd = 1;   // GATE-INBOX: and files_delete's own question
+                if (preset === "yes" && x.n === "edit_in_app") preEd = 1;    // GATE-YES: and the edit's own removal question
                 askLast = "";
                 return vaultFresh(x).then(function (fresh) {
                   if (!fresh) staleKeep(sock, it, mine);  // GATE-STALE: not on an old copy (throws KEEP)
                   return run(x.n, x.a, { at: at, q: 1 });
                 });
-              }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; throw e; });   // (claim, then run)
+              }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; preEd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; preEd = 0; throw e; });   // (claim, then run)
             }).then(function (res) {
               if (res === DECL) return res;
               delete cqBusy[it.id];
@@ -5158,8 +5188,9 @@
               ranSet(it.id, outs[it.id]);
               return res;
             });
-          }).then(function (r) { if (r !== BUSY) { delete cqBusy[it.id]; done.push(it.id); } }, function (e) {
+          }).then(function (r) { if (r !== BUSY) { delete cqBusy[it.id]; done.push(it.id); } else why[it.id] = "busy"; }, function (e) {
             delete cqBusy[it.id];
+            if (e === HELD || e === CLAIMED || e === KEEP) why[it.id] = e === HELD ? "held" : e === CLAIMED ? "elsewhere" : "later";
             if (e === HELD) {
               held.push(it.id);
               // GATE-ONCE: held after this device claimed it (nobody answered here): the claim goes back
@@ -5187,7 +5218,7 @@
         changed();
         copySoon(2000);
         if (files) fileCopySoon(60000);
-        fin(done);
+        fin(done, why);
       });
     }); });
   }
@@ -5820,7 +5851,7 @@
         // KB-PUB2: the Kanban steps of linked titles, when Kanban may be read too
         var kbOk = okIds.indexOf("kanban") >= 0;
         return (kbOk ? publishKb() : Promise.resolve(null)).then(function (K) {
-          var rp = publishTitles(readStore("oros-publish-data"), args, K ? { K: K, kanban: readStore("oros-kanban-data") } : null);
+          var rp = publishTitles(readStore("oros-publish-data"), args, K ? { K: K, kanban: readStore("oros-kanban-data") } : null, localDay());
           if (!rp.ok) return { ok: false, c: rp.err };
           return { ok: true, a: [line], k: rp.data.titles.length, c: JSON.stringify(rp.data) };
         });
@@ -6831,6 +6862,14 @@
   function askDelete(n, opt) {
     var stale = isObj(opt) && Array.isArray(opt.stale) ? opt.stale.filter(function (x) { return typeof x === "string"; }).slice(0, 5) : [];
     if (!stale.length && !(isObj(opt) && opt.docs) && preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
+    // GATE-YES (Chris 2026-12-21 «Το πατάω από το κινητό αλλά δεν φαίνεται να
+    // προχωράει»): an edit the owner approved in the approvals list a moment
+    // ago is not asked again for its removals. A document changed since
+    // Claude asked (A1) and Layout documents deleted or moved (P3) are still
+    // asked by name, and the owner, who is at this screen, gets 2 minutes.
+    var listYes = preEd;
+    preEd = 0;
+    if (listYes && !stale.length && !(isObj(opt) && opt.docs)) { askLast = "yes"; return Promise.resolve(true); }
     return new Promise(function (ok) {
       var settled = false, wrap = null;
       function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
@@ -6843,7 +6882,7 @@
       // P3 (Chris 2026-12-08): Layout documents are named, with pages and last change
       wrap = dialog(tr(chg ? "gate.chg.title" : "gate.del.title"), body, docs.join("\n"), tr(chg ? "gate.chg.no" : "gate.del.no"), tr(chg ? "gate.chg.yes" : "gate.del.yes"),
         function () { end(false, "no"); }, function () { end(true, "yes"); });
-      setTimeout(function () { end(false, "none"); }, 20000);
+      setTimeout(function () { end(false, "none"); }, listYes ? 120000 : 20000);
     });
   }
 
@@ -6869,7 +6908,7 @@
   // answer given (wqPre), so the rules are the queue's own; the box drops
   // it everywhere. One notice for all of them ("N approvals are waiting"),
   // replaced, not stacked, at most once per 15 minutes.
-  var preCf = "", preFd = 0, wqPre = {}, FOLDER_ASKS_D = ["claude_folders_request", "local_folders_request"];
+  var preCf = "", preFd = 0, preEd = 0, wqPre = {}, FOLDER_ASKS_D = ["claude_folders_request", "local_folders_request"];
   var WQ = { list: [], rows: {}, at: 0 }, wqNoteId = "", wqNoteAt = 0, wqNoteN = 0, WQ_GAP = 15 * 60000;
   function wqKind(x) {
     if (!isObj(x) || typeof x.n !== "string") return "";
@@ -6897,7 +6936,7 @@
       var ps = Array.isArray(a.paths) ? a.paths : [];
       it.n = ps.length; it.paths = ps.slice(0, 10).map(function (q) { return show(isObj(q) ? q.path : q); }).filter(Boolean); it.app = "files";
     } else if (kind === "delete") { it.n = core.delCount(x.n, a); it.app = x.n === "budget_delete" ? "budget" : x.n === "kanban_change_card" ? "kanban" : one(a.app, 40); }
-    else { it.app = one(a.app, 40); it.what = one(a.sum || a.title || a.name || a.path || "", 200); }
+    else { it.app = one(a.app, 40); it.what = one(a.sum || a.title || a.name || a.path || "", 200); if (x.n === "edit_in_app" && editRemoves(a)) it.rm = true; }   // GATE-YES
     return it;
   }
   function onQlist(text) {
@@ -6929,22 +6968,43 @@
       title: n === 1 ? tr("gate.wait.note1") : tr("gate.wait.note").replace("{n}", String(n)), body: tr("gate.wait.body"), deepLink: "gate:asks", ttlDays: 14 });
     if (id) { wqNoteId = id; wqNoteAt = now; wqNoteN = n; }
   }
-  // ids answered yes (true) or no (false) → Promise<[ids handled]>
+  // ids answered yes (true) or no (false) → Promise<[ids handled]>, with
+  // .why = { held, elsewhere, busy, later: how many still wait, and why }.
+  // GATE-YES (Chris 2026-12-21): one another device holds for a moment, or
+  // that still runs here, is tried again (3 more times, 5 s apart) instead
+  // of the answer ending as "Answered: 0" with nothing said.
+  var WQ_RETRY = 3, WQ_RETRY_MS = 5000;
   function waitingAnswer(ids, yes) {
     if (!ws || ws.readyState !== 1) { var e = new Error("offline"); e.code = "offline"; return Promise.reject(e); }
-    var rows = (Array.isArray(ids) ? ids : []).map(function (id) { return WQ.rows[id]; }).filter(Boolean).slice(0, 50);
-    if (!rows.length) return Promise.resolve([]);
-    rows.forEach(function (r) { wqPre[r.id] = yes ? "yes" : "no"; delete cqHeld[r.id]; ranDrop(r.id); });
-    var sock = ws;
-    return new Promise(function (ok) {
-      applyQueue(sock, JSON.stringify({ cq: rows }), function (done) {
-        rows.forEach(function (r) { delete wqPre[r.id]; });
-        WQ.list = WQ.list.filter(function (it) { return (done || []).indexOf(it.id) < 0; });
-        waitingNotice();
-        listeners.slice().forEach(function (fn) { try { fn(); } catch (e) {} });
-        setTimeout(waitingAsk, 500);
-        ok(done || []);
+    var rows0 = (Array.isArray(ids) ? ids : []).map(function (id) { return WQ.rows[id]; }).filter(Boolean).slice(0, 50);
+    if (!rows0.length) return Promise.resolve([]);
+    var all = [], why = {};
+    function once(rows, left) {
+      if (!ws || ws.readyState !== 1) return Promise.resolve();
+      rows.forEach(function (r) { wqPre[r.id] = yes ? "yes" : "no"; delete cqHeld[r.id]; ranDrop(r.id); });
+      var sock = ws;
+      return new Promise(function (ok) {
+        applyQueue(sock, JSON.stringify({ cq: rows }), function (done, w) {
+          rows.forEach(function (r) { delete wqPre[r.id]; delete why[r.id]; });
+          (done || []).forEach(function (id) { if (all.indexOf(id) < 0) all.push(id); });
+          rows.forEach(function (r) { if (all.indexOf(r.id) < 0) why[r.id] = (w && w[r.id]) || "later"; });
+          WQ.list = WQ.list.filter(function (it) { return all.indexOf(it.id) < 0; });
+          waitingNotice();
+          listeners.slice().forEach(function (fn) { try { fn(); } catch (x) {} });
+          ok();
+        });
+      }).then(function () {
+        var again = rows.filter(function (r) { return why[r.id] === "elsewhere" || why[r.id] === "busy"; });
+        if (!again.length || left <= 0) return;
+        return new Promise(function (ok) { setTimeout(ok, WQ_RETRY_MS); }).then(function () { return once(again, left - 1); });
       });
+    }
+    return once(rows0, WQ_RETRY).then(function () {
+      setTimeout(waitingAsk, 500);
+      var out = all.slice();
+      out.why = {};
+      rows0.forEach(function (r) { if (out.indexOf(r.id) < 0) { var w = why[r.id] || "later"; out.why[w] = (out.why[w] || 0) + 1; } });
+      return out;
     });
   }
   // the list was on this screen: the box notes them shown
@@ -7980,7 +8040,10 @@
       if (res && res.ok && FILE_READ.indexOf(q.n) >= 0) fcHotAdd(q.n, q.a);   // GATE-HOT
       // 7.48.00: a deletion this screen could not ask about (nobody here)
       // is handed back to the box, which queues it for a device on screen.
-      if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app")) {   // TRAY-3: Layout's removals too
+      // GATE-YES (inbox 2026-12-21: three files_delete refused at once with
+      // "owner did not confirm", no question seen): a file deletion the
+      // device could not ask about waits in the approvals list too
+      if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app" || q.n === "files_delete")) {   // TRAY-3: Layout's removals too
         try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "__held" })); } catch (e) {}
         return;
       }

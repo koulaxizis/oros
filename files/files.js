@@ -369,6 +369,82 @@
       "pv.textFail":     "Text recognition could not start. Try again when online.",
       "pv.notFound":     "File not found.",
       "pv.bigFile":      "File is too large to preview ({n} KB). Use Edit instead.",
+      "vw.prev": "Previous",
+      "vw.next": "Next",
+      "vw.back10": "Back 10 seconds",
+      "vw.fwd10": "Forward 10 seconds",
+      "vw.speed": "Speed",
+      "vw.normal": "Normal speed",
+      "vw.shuffle": "Shuffle",
+      "vw.repeat.off": "Repeat: off",
+      "vw.repeat.all": "Repeat: the folder",
+      "vw.repeat.one": "Repeat: this one",
+      "vw.subs": "Subtitles",
+      "vw.subsOff": "Subtitles off",
+      "vw.subsAdd": "Add subtitles…",
+      "vw.pip": "Picture in picture",
+      "vw.full": "Full screen",
+      "vw.list": "Songs in this folder",
+      "vw.dock": "Playing in Files",
+      "vw.dockOpen": "Show",
+      "vw.stop": "Stop",
+      "vw.cantVideo": "This browser can't play this video (its format or codec).",
+      "vw.cantAudio": "This browser can't play this sound file (its format or codec).",
+      "vw.cantRead": "This file couldn't be read.",
+      "vw.copy": "Make a copy that plays",
+      "vw.copyTip": "A new MP4 or WebM file next to this one; the original stays as it is.",
+      "vw.copying": "Making a copy that plays…",
+      "vw.cancel": "Cancel",
+      "vw.copied": "Made “{name}”",
+      "vw.copyFail": "orOS can't read this format either. Download it, or open it with another app.",
+      "vw.copyStopped": "Stopped. Nothing was saved.",
+      "vw.prevPic": "Previous picture",
+      "vw.nextPic": "Next picture",
+      "vw.zoomIn": "Zoom in (+)",
+      "vw.zoomOut": "Zoom out (−)",
+      "vw.fitTip": "Whole picture or actual size (double click)",
+      "vw.rotL": "Turn left (Shift+R)",
+      "vw.rotR": "Turn right (R). The file stays as it is.",
+      "vw.details": "Details (I)",
+      "vw.imgFail": "This picture couldn't be shown. Download it, or open it with another app.",
+      "vw.imgBig": "This picture is too big to show here ({size}). Download it, or open it with another app.",
+      "vw.imgHuge": "This picture has too many pixels to show here. Download it, or open it with another app.",
+      "vw.iSize": "Size",
+      "vw.iFile": "File",
+      "vw.iType": "Type",
+      "vw.iFolder": "Folder",
+      "vw.iCamera": "Camera",
+      "vw.iTaken": "Taken",
+      "vw.iPlace": "Place",
+      "dv.big": "This document is too big to show here ({size}). Download it, or open it with another app.",
+      "dv.fail": "This document couldn't be shown. Download it, or open it with another app.",
+      "dv.emptySheet": "This sheet is empty.",
+      "dv.more": "Showing the first {rows} rows and {cols} columns. Open it in Spreadsheet for the rest.",
+      "dv.noSlides": "This presentation has no slides.",
+      "dv.slide": "Slide {n} of {of}",
+      "dv.hidden": "hidden",
+      "dv.chart": "Chart (not shown)",
+      "dv.table": "Table (not shown)",
+      "dv.diagram": "SmartArt (not shown)",
+      "dv.media": "Video or sound (not shown)",
+      "dv.object": "Embedded object (not shown)",
+      "dv.source": "Source",
+      "dv.asPage": "As a page",
+      "dv.noWrap": "One line each",
+      "arc.bad": "This archive can't be read: it is damaged, or of a kind orOS doesn't know.",
+      "arc.locked": "This archive is locked with a password. orOS can't open it.",
+      "arc.back": "Back to {name}",
+      "arc.openTip": "Open in the Preview",
+      "arc.extractOne": "Extract this file",
+      "arc.extractedOne": "{name} is now next to the archive",
+      "arc.extractFail": "The file couldn't be extracted",
+      "card.type": "{ext} file",
+      "card.plain": "File",
+      "card.none": "orOS has no preview for this kind of file.",
+      "card.book": "To read it in Library, put it on the orOS disk first.",
+      "card.asText": "Open as text",
+      "font.sample": "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία. Grumpy wizards make toxic brew.",
+      "font.fail": "This font can't be read.",
       "menu.open":     "Open / Enter folder",
       "menu.download": "Download",
       "menu.moveTo":   "Move to…",
@@ -440,6 +516,34 @@
       "menu.extract":  "Extract here",
       "menu.convert":  "Convert to orOS",
       "menu.pdfTools": "Open in Scanner & PDF",
+      "menu.pdfCheck": "Check PDF",
+      "menu.pdfSmall": "Make PDF smaller…",
+      "menu.localTools": "Programs on this computer…",
+      "lt.big": "Too big to send from here (over {mb} MB).",
+      "lt.none": "No program on this computer works on these files.",
+      "pdfq.title": "PDF check",
+      "pdfq.checking": "Checking PDF {n}/{t}…",
+      "pdfq.ok": "{name}: no problems found.",
+      "pdfq.warn": "{name}: it opens, with warnings.",
+      "pdfq.bad": "{name}: damaged. Programs may not open it, or show it wrongly.",
+      "pdfq.locked": "{name}: locked with a password; it cannot be checked here.",
+      "pdfq.big": "{name}: bigger than {mb} MB, not checked here.",
+      "pdfq.fail": "{name}: could not be read.",
+      "pdfq.version": "PDF {v}",
+      "pdfq.pages": "pages: {n}",
+      "pdfq.encrypted": "encrypted",
+      "pdfq.linearized": "fast web view",
+      "pdfq.note": "Checked on this device by qpdf. A damaged PDF can often be saved again from the program that made it; the Software Center's qpdf or Ghostscript can repair more.",
+      "pdfq.smallTitle": "Make PDFs smaller ({n})",
+      "pdfq.lossless": "Without any loss (the same pages, packed tighter)",
+      "pdfq.pictures": "Smaller pictures too (photos as JPEG, quality 75)",
+      "pdfq.smallNote": "New files “name (small).pdf” go next to the originals, which stay as they are. Text stays text and can still be searched.",
+      "pdfq.go": "Make smaller",
+      "pdfq.working": "Making PDFs smaller {n}/{t}…",
+      "pdfq.saved": "{n} smaller: {a} → {b}.",
+      "pdfq.same": "{n} were already as small as qpdf can make them.",
+      "pdfq.lockedN": "{n} locked with a password were left.",
+      "pdfq.failed": "{n} could not be changed (damaged, or bigger than {mb} MB).",
       "menu.transfer": "Send with Transfer…",
       "menu.phone": "Send to a phone (Bluetooth)",
       "menu.clean": "Remove hidden details",
@@ -459,6 +563,26 @@
       "exp.left.d": "Deletes itself in {n} d",
       "exp.left.h": "Deletes itself in {n} h",
       "exp.left.m": "Deletes itself in {n} min",
+      "menu.meta": "Picture information\u2026",
+      "meta.title1": "Picture information: {name}",
+      "meta.titleN": "Picture information of {n} pictures",
+      "meta.f.creator": "Creator",
+      "meta.f.copyright": "Copyright",
+      "meta.f.credit": "Credit",
+      "meta.f.title": "Title",
+      "meta.f.description": "Description",
+      "meta.keep": "as each picture has it",
+      "meta.creatorHint": "Several names: separate with ;",
+      "meta.note1": "Written into the file, where photo programs and agencies read it. The picture itself does not change. An empty field removes it.",
+      "meta.noteN": "Only the fields you fill in are written into each picture; the others stay as they are. The pictures themselves do not change.",
+      "meta.ai": "This picture is marked as made with AI. The mark stays.",
+      "meta.c2pa": "This picture carries Content Credentials (C2PA). Changing it would break their seal, so it stays as it is.",
+      "meta.save": "Save in the file",
+      "meta.working": "Picture information {n}/{t}\u2026",
+      "meta.done": "Saved in {n} pictures.",
+      "meta.same": "{n} already had it.",
+      "meta.skipC2pa": "{n} with Content Credentials left as they are.",
+      "meta.failed": "{n} could not be changed (only JPG, PNG and WebP up to {mb} MB).",
       "shrink.title": "Make {n} pictures smaller",
       "shrink.long": "Longest side",
       "shrink.l1280": "1280 px (messages)",
@@ -468,13 +592,14 @@
       "shrink.fmt": "Save as",
       "shrink.jpg": "JPG (photos)",
       "shrink.webp": "WebP (smaller)",
+      "shrink.avif": "AVIF (smallest, newer programs)",
       "shrink.png": "PNG (drawings, no loss)",
       "shrink.q": "Quality (40\u201395)",
       "shrink.under": "Under (MB)",
       "shrink.underNone": "no limit",
       "shrink.strip": "Remove location and camera details",
       "shrink.note": "New files \u201cname (small).jpg\u201d go next to the originals, which stay as they are.",
-      "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP and PNG keep no location or camera details.",
+      "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP, AVIF and PNG keep no location or camera details.",
       "shrink.go": "Make smaller",
       "shrink.working": "Making pictures smaller\u2026 {n} of {t}",
       "shrink.done": "{n} made smaller: {a} \u2192 {b}.",
@@ -851,6 +976,82 @@
       "pv.textFail":     "Η αναγνώριση κειμένου δεν ξεκίνησε. Δοκίμασε ξανά με σύνδεση.",
       "pv.notFound":     "Το αρχείο δεν βρέθηκε.",
       "pv.bigFile":      "Το αρχείο είναι πολύ μεγάλο για προεπισκόπηση ({n} KB). Χρησιμοποίησε την Επεξεργασία.",
+      "vw.prev": "Προηγούμενο",
+      "vw.next": "Επόμενο",
+      "vw.back10": "Πίσω 10 δευτερόλεπτα",
+      "vw.fwd10": "Μπροστά 10 δευτερόλεπτα",
+      "vw.speed": "Ταχύτητα",
+      "vw.normal": "Κανονική ταχύτητα",
+      "vw.shuffle": "Τυχαία σειρά",
+      "vw.repeat.off": "Επανάληψη: όχι",
+      "vw.repeat.all": "Επανάληψη: ο φάκελος",
+      "vw.repeat.one": "Επανάληψη: αυτό",
+      "vw.subs": "Υπότιτλοι",
+      "vw.subsOff": "Χωρίς υπότιτλους",
+      "vw.subsAdd": "Προσθήκη υπότιτλων…",
+      "vw.pip": "Εικόνα σε εικόνα",
+      "vw.full": "Πλήρης οθόνη",
+      "vw.list": "Τραγούδια σε αυτόν τον φάκελο",
+      "vw.dock": "Παίζει στα Αρχεία",
+      "vw.dockOpen": "Εμφάνιση",
+      "vw.stop": "Διακοπή",
+      "vw.cantVideo": "Ο browser δεν μπορεί να παίξει αυτό το βίντεο (μορφή ή codec).",
+      "vw.cantAudio": "Ο browser δεν μπορεί να παίξει αυτό το αρχείο ήχου (μορφή ή codec).",
+      "vw.cantRead": "Το αρχείο δεν διαβάστηκε.",
+      "vw.copy": "Φτιάξε αντίγραφο που παίζει",
+      "vw.copyTip": "Νέο αρχείο MP4 ή WebM δίπλα σε αυτό· το πρωτότυπο μένει όπως είναι.",
+      "vw.copying": "Φτιάχνω αντίγραφο που παίζει…",
+      "vw.cancel": "Άκυρο",
+      "vw.copied": "Δημιουργήθηκε το «{name}»",
+      "vw.copyFail": "Ούτε το orOS διαβάζει αυτή τη μορφή. Κατέβασέ το ή άνοιξέ το με άλλη εφαρμογή.",
+      "vw.copyStopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.",
+      "vw.prevPic": "Προηγούμενη εικόνα",
+      "vw.nextPic": "Επόμενη εικόνα",
+      "vw.zoomIn": "Μεγέθυνση (+)",
+      "vw.zoomOut": "Σμίκρυνση (−)",
+      "vw.fitTip": "Ολόκληρη η εικόνα ή πραγματικό μέγεθος (διπλό κλικ)",
+      "vw.rotL": "Στροφή αριστερά (Shift+R)",
+      "vw.rotR": "Στροφή δεξιά (R). Το αρχείο μένει όπως είναι.",
+      "vw.details": "Στοιχεία (I)",
+      "vw.imgFail": "Αυτή η εικόνα δεν εμφανίζεται. Κατέβασέ τη ή άνοιξέ τη με άλλη εφαρμογή.",
+      "vw.imgBig": "Η εικόνα είναι πολύ μεγάλη για προβολή εδώ ({size}). Κατέβασέ τη ή άνοιξέ τη με άλλη εφαρμογή.",
+      "vw.imgHuge": "Η εικόνα έχει πάρα πολλά pixel για προβολή εδώ. Κατέβασέ τη ή άνοιξέ τη με άλλη εφαρμογή.",
+      "vw.iSize": "Διαστάσεις",
+      "vw.iFile": "Αρχείο",
+      "vw.iType": "Τύπος",
+      "vw.iFolder": "Φάκελος",
+      "vw.iCamera": "Κάμερα",
+      "vw.iTaken": "Λήψη",
+      "vw.iPlace": "Τοποθεσία",
+      "dv.big": "Το έγγραφο είναι πολύ μεγάλο για προβολή εδώ ({size}). Κατέβασέ το ή άνοιξέ το με άλλη εφαρμογή.",
+      "dv.fail": "Αυτό το έγγραφο δεν εμφανίζεται. Κατέβασέ το ή άνοιξέ το με άλλη εφαρμογή.",
+      "dv.emptySheet": "Αυτό το φύλλο είναι κενό.",
+      "dv.more": "Φαίνονται οι πρώτες {rows} γραμμές και {cols} στήλες. Άνοιξέ το στα Υπολογιστικά φύλλα για τις υπόλοιπες.",
+      "dv.noSlides": "Αυτή η παρουσίαση δεν έχει διαφάνειες.",
+      "dv.slide": "Διαφάνεια {n} από {of}",
+      "dv.hidden": "κρυφή",
+      "dv.chart": "Γράφημα (δεν εμφανίζεται)",
+      "dv.table": "Πίνακας (δεν εμφανίζεται)",
+      "dv.diagram": "SmartArt (δεν εμφανίζεται)",
+      "dv.media": "Βίντεο ή ήχος (δεν εμφανίζεται)",
+      "dv.object": "Ενσωματωμένο αντικείμενο (δεν εμφανίζεται)",
+      "dv.source": "Κώδικας",
+      "dv.asPage": "Ως σελίδα",
+      "dv.noWrap": "Μία γραμμή η καθεμία",
+      "arc.bad": "Αυτό το συμπιεσμένο αρχείο δεν διαβάζεται: είναι χαλασμένο ή είδος που δεν γνωρίζει το orOS.",
+      "arc.locked": "Αυτό το συμπιεσμένο αρχείο έχει κωδικό. Το orOS δεν μπορεί να το ανοίξει.",
+      "arc.back": "Πίσω στο {name}",
+      "arc.openTip": "Άνοιγμα στην Προβολή",
+      "arc.extractOne": "Αποσυμπίεση αυτού του αρχείου",
+      "arc.extractedOne": "Το {name} είναι τώρα δίπλα στο συμπιεσμένο",
+      "arc.extractFail": "Το αρχείο δεν αποσυμπιέστηκε",
+      "card.type": "Αρχείο {ext}",
+      "card.plain": "Αρχείο",
+      "card.none": "Το orOS δεν έχει προβολή για αυτό το είδος αρχείου.",
+      "card.book": "Για να το διαβάσεις στη Βιβλιοθήκη, βάλ’ το πρώτα στον δίσκο του orOS.",
+      "card.asText": "Άνοιγμα ως κείμενο",
+      "font.sample": "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία. Grumpy wizards make toxic brew.",
+      "font.fail": "Αυτή η γραμματοσειρά δεν διαβάζεται.",
       "menu.open":     "Άνοιγμα / είσοδος στον φάκελο",
       "menu.download": "Λήψη",
       "menu.moveTo":   "Μετακίνηση σε…",
@@ -922,6 +1123,34 @@
       "menu.extract":  "Αποσυμπίεση εδώ",
       "menu.convert":  "Μετατροπή σε orOS",
       "menu.pdfTools": "Άνοιγμα στο Σαρωτής & PDF",
+      "menu.pdfCheck": "Έλεγχος PDF",
+      "menu.pdfSmall": "Μικρότερο PDF…",
+      "menu.localTools": "Προγράμματα σε αυτόν τον υπολογιστή…",
+      "lt.big": "Πολύ μεγάλο για αποστολή από εδώ (πάνω από {mb} MB).",
+      "lt.none": "Κανένα πρόγραμμα του υπολογιστή δεν δουλεύει με αυτά τα αρχεία.",
+      "pdfq.title": "Έλεγχος PDF",
+      "pdfq.checking": "Έλεγχος PDF {n}/{t}…",
+      "pdfq.ok": "{name}: δεν βρέθηκε πρόβλημα.",
+      "pdfq.warn": "{name}: ανοίγει, με προειδοποιήσεις.",
+      "pdfq.bad": "{name}: είναι χαλασμένο. Τα προγράμματα μπορεί να μην το ανοίγουν ή να το δείχνουν λάθος.",
+      "pdfq.locked": "{name}: είναι κλειδωμένο με κωδικό· δεν ελέγχεται εδώ.",
+      "pdfq.big": "{name}: πάνω από {mb} MB, δεν ελέγχεται εδώ.",
+      "pdfq.fail": "{name}: δεν διαβάστηκε.",
+      "pdfq.version": "PDF {v}",
+      "pdfq.pages": "σελίδες: {n}",
+      "pdfq.encrypted": "κρυπτογραφημένο",
+      "pdfq.linearized": "γρήγορη προβολή στο web",
+      "pdfq.note": "Ελέγχθηκε σε αυτή τη συσκευή από το qpdf. Ένα χαλασμένο PDF συχνά σώζεται ξανά από το πρόγραμμα που το έφτιαξε· το qpdf ή το Ghostscript από το Κέντρο λογισμικού επισκευάζουν περισσότερα.",
+      "pdfq.smallTitle": "Μικρότερα PDF ({n})",
+      "pdfq.lossless": "Χωρίς καμία απώλεια (οι ίδιες σελίδες, πιο σφιχτά)",
+      "pdfq.pictures": "Και μικρότερες εικόνες (φωτογραφίες σε JPEG, ποιότητα 75)",
+      "pdfq.smallNote": "Τα νέα αρχεία «όνομα (small).pdf» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Το κείμενο μένει κείμενο και ψάχνεται.",
+      "pdfq.go": "Κάν' το μικρότερο",
+      "pdfq.working": "Μικρότερα PDF {n}/{t}…",
+      "pdfq.saved": "{n} μικρότερα: {a} → {b}.",
+      "pdfq.same": "{n} ήταν ήδη όσο μικρά τα κάνει το qpdf.",
+      "pdfq.lockedN": "{n} κλειδωμένα με κωδικό έμειναν.",
+      "pdfq.failed": "{n} δεν άλλαξαν (χαλασμένα ή πάνω από {mb} MB).",
       "menu.transfer": "Αποστολή με Μεταφορά…",
       "menu.phone": "Αποστολή σε κινητό (Bluetooth)",
       "menu.clean": "Αφαίρεση κρυφών στοιχείων",
@@ -941,6 +1170,26 @@
       "exp.left.d": "Σβήνεται σε {n} μ.",
       "exp.left.h": "Σβήνεται σε {n} ώ.",
       "exp.left.m": "Σβήνεται σε {n} λεπ.",
+      "menu.meta": "Στοιχεία εικόνας\u2026",
+      "meta.title1": "Στοιχεία εικόνας: {name}",
+      "meta.titleN": "Στοιχεία για {n} εικόνες",
+      "meta.f.creator": "Δημιουργός",
+      "meta.f.copyright": "Πνευματικά δικαιώματα",
+      "meta.f.credit": "Πίστωση",
+      "meta.f.title": "Τίτλος",
+      "meta.f.description": "Περιγραφή",
+      "meta.keep": "όπως τα έχει κάθε εικόνα",
+      "meta.creatorHint": "Πολλά ονόματα: χώρισέ τα με ;",
+      "meta.note1": "Γράφονται μέσα στο αρχείο, όπου τα διαβάζουν τα προγράμματα φωτογραφίας και τα πρακτορεία. Η ίδια η εικόνα δεν αλλάζει. Ένα άδειο πεδίο σβήνεται.",
+      "meta.noteN": "Γράφονται σε κάθε εικόνα μόνο τα πεδία που συμπληρώνεις· τα άλλα μένουν όπως είναι. Οι ίδιες οι εικόνες δεν αλλάζουν.",
+      "meta.ai": "Η εικόνα έχει σήμανση ότι φτιάχτηκε με AI. Η σήμανση μένει.",
+      "meta.c2pa": "Η εικόνα έχει Content Credentials (C2PA). Μια αλλαγή θα έσπαγε τη σφραγίδα τους, γι' αυτό μένει όπως είναι.",
+      "meta.save": "Αποθήκευση στο αρχείο",
+      "meta.working": "Στοιχεία εικόνας {n}/{t}\u2026",
+      "meta.done": "Αποθηκεύτηκαν σε {n} εικόνες.",
+      "meta.same": "{n} τα είχαν ήδη.",
+      "meta.skipC2pa": "{n} με Content Credentials έμειναν όπως είναι.",
+      "meta.failed": "{n} δεν άλλαξαν (μόνο JPG, PNG και WebP έως {mb} MB).",
       "shrink.title": "Μικρότερες {n} εικόνες",
       "shrink.long": "Μεγαλύτερη πλευρά",
       "shrink.l1280": "1280 px (μηνύματα)",
@@ -950,13 +1199,14 @@
       "shrink.fmt": "Αποθήκευση ως",
       "shrink.jpg": "JPG (φωτογραφίες)",
       "shrink.webp": "WebP (μικρότερο)",
+      "shrink.avif": "AVIF (το μικρότερο, νεότερα προγράμματα)",
       "shrink.png": "PNG (σχέδια, χωρίς απώλεια)",
       "shrink.q": "Ποιότητα (40\u201395)",
       "shrink.under": "Κάτω από (MB)",
       "shrink.underNone": "χωρίς όριο",
       "shrink.strip": "Αφαίρεση τοποθεσίας και στοιχείων κάμερας",
       "shrink.note": "Τα νέα αρχεία «όνομα (small).jpg» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι.",
-      "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
+      "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP, AVIF και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
       "shrink.go": "Κάνε τες μικρότερες",
       "shrink.working": "Μικραίνουν οι εικόνες\u2026 {n} από {t}",
       "shrink.done": "{n} έγιναν μικρότερες: {a} \u2192 {b}.",
@@ -1073,7 +1323,12 @@
 
   // Extension → category for entry-type badges
   var TEXT_EXTS = ["txt","md","json","js","css","html","htm","xml","csv",
-                   "yml","yaml","svg","ini","cfg","conf","log","ts","py"];
+                   "yml","yaml","svg","ini","cfg","conf","log","ts","py",
+                   // OPEN-ALL V3: more plain-text kinds read in the Preview
+                   "xhtml","markdown","text","tsv","srt","vtt","lrc","m3u","m3u8","pls","cue","nfo",
+                   "sh","bash","zsh","bat","cmd","ps1","c","h","cpp","hpp","cc","cs","java","kt",
+                   "go","rs","rb","php","pl","lua","sql","toml","properties","mjs","cjs","jsx","tsx",
+                   "scss","less","tex","bib","diff","patch","gitignore","editorconfig","plist","po"];
 
   var FOLDER_SVG =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
@@ -1146,7 +1401,7 @@
   var LIVETEXT_SVG =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M8 8h8M12 8v8"/></svg>';
   var IMG_EXTS = ["png","jpg","jpeg","gif","webp","bmp","ico","avif"];
-  var PV_TEXT_LIMIT = 512 * 1024;      // 512 KB text preview cap
+  var PV_TEXT_LIMIT = 5 * 1024 * 1024;  // text preview cap (OPEN-ALL V3: was 512 KB)
 
   function isImageExt(name) {
     var dot = name.lastIndexOf(".");
@@ -1351,7 +1606,14 @@
     try { c = o.choice("." + m[1].toLowerCase()) || ""; } catch (e) { c = ""; }
     return c && c !== "ask" && appsForFile(name).indexOf(c) !== -1 ? c : "";
   }
+  // OPEN-ALL: what the Preview plays or shows (files/viewer.js) opens
+  // there on a double click; an app only when the person chose one.
+  function viewKindOf(name) {
+    var V = window.OrosViewer;
+    return V ? V.kind(name) : "";
+  }
   function opensInApp(name) {
+    if (viewKindOf(name)) return !!chosenApp(name);
     if (appsForFile(name).length && chosenApp(name)) return true;
     return !isTextExt(name) && !isImageExt(name) && CORE.extOf(name) !== "zip" && appsForFile(name).length > 0;
   }
@@ -1535,7 +1797,7 @@
   }
   function shrinkPrefs() {
     var d = prefs && prefs.shrink || {};
-    return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
+    return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png", "avif"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
              q: d.q >= 40 && d.q <= 95 ? d.q : 82, under: d.under > 0 ? d.under : "", strip: d.strip !== false };
   }
   function shrinkDialog() {
@@ -1557,7 +1819,7 @@
     grid.className = "batch-grid";
     var long = batchField(grid, "shrink.long", batchSelect("long", [["1280", "shrink.l1280"], ["1920", "shrink.l1920"], ["2560", "shrink.l2560"], ["0", "shrink.lKeep"]]));
     long.value = String(pr.long);
-    var fmt = batchField(grid, "shrink.fmt", batchSelect("fmt", [["jpg", "shrink.jpg"], ["webp", "shrink.webp"], ["png", "shrink.png"]]));
+    var fmt = batchField(grid, "shrink.fmt", batchSelect("fmt", [["jpg", "shrink.jpg"], ["webp", "shrink.webp"], ["avif", "shrink.avif"], ["png", "shrink.png"]]));
     fmt.value = pr.fmt;
     var q = batchField(grid, "shrink.q", batchInput("number", "q", String(pr.q)));
     q.min = "40"; q.max = "95"; q.step = "1";
@@ -1610,7 +1872,19 @@
     document.body.appendChild(dlg);
     try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
   }
+  // IMG-ENC: AVIF and PNG go through ../imgenc.js (libavif; oxipng makes
+  // the PNG smaller without any loss)
   function shrinkEncode(bmp, w, h, o, try1) {
+    if (o.fmt === "avif" || o.fmt === "png") {
+      var c2 = document.createElement("canvas");
+      c2.width = Math.max(1, Math.round(w * try1.scale)); c2.height = Math.max(1, Math.round(h * try1.scale));
+      var g2 = c2.getContext("2d");
+      g2.imageSmoothingQuality = "high";
+      g2.drawImage(bmp, 0, 0, c2.width, c2.height);
+      return cleanScript("../imgenc.js", function () { return !!window.orosImgEnc; }).then(function () {
+        return window.orosImgEnc.encodeCanvas(c2, o.fmt === "png" ? "pngs" : "avif", try1.q / 100);
+      }).then(function (b) { c2.width = c2.height = 0; return b; }, function (e) { c2.width = c2.height = 0; throw e; });
+    }
     var cw = Math.max(1, Math.round(w * try1.scale)), ch = Math.max(1, Math.round(h * try1.scale));
     var c = document.createElement("canvas");
     c.width = cw; c.height = ch;
@@ -1688,6 +1962,396 @@
       transientNote(msg || t("toast.opFail"));
     }, function () { transientNote(t("toast.opFail")); })
       .then(function () { shrinkBusy = false; setJob(""); io.refresh(); });
+  }
+  // ---------- «Picture information» (IMG-META, image tools study P6) ----------
+  // Creator, copyright, credit, title and description of the selected
+  // JPEG/PNG/WebP pictures, read from and written into each file's XMP
+  // by ../imgmeta.js (the picture itself stays byte for byte, the AI
+  // mark stays, a file with Content Credentials is left alone). One
+  // picture: its fields, an empty field removes it. Several: only the
+  // fields filled in are written, the rest stay as each file has them.
+  var META_MAX_MB = 200, metaBusy = false;
+  function metaPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) {
+      return !dirs[p] && !CORE.isTrashPath(p) && /\.(jpe?g|jfif|png|webp)$/i.test(baseName(p));
+    });
+  }
+  function metaLib() {
+    return cleanScript("../imgmeta.js", function () { return !!window.orosImgMeta; }).then(function () { return window.orosImgMeta; });
+  }
+  function metaDialog() {
+    var paths = metaPaths(), io = DISK_IO;
+    if (!paths.length) return;
+    if (metaBusy) { transientNote(t("zip.busy")); return; }
+    var M, first = { fields: {}, c2pa: false, ai: false };
+    metaLib().then(function (lib) {
+      M = lib;
+      if (paths.length > 1) return null;
+      return io.stat(paths[0]).then(function (st) {
+        if (st && st.size > META_MAX_MB * 1048576) return null;
+        return io.read(paths[0]).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { first = M.read(new Uint8Array(ab)); });
+      });
+    }).then(function () { metaForm(paths, M, first); }, function () { transientNote(t("toast.opFail")); });
+  }
+  function metaForm(paths, M, first) {
+    var old = $("dlg-meta");
+    if (old) old.remove();
+    var one = paths.length === 1;
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-meta";
+    dlg.className = "f-dialog";
+    var form = document.createElement("form");
+    form.method = "dialog";
+    form.autocomplete = "off";
+    var h = document.createElement("h3");
+    h.textContent = one ? tfmt("meta.title1", { name: baseName(paths[0]) }) : tfmt("meta.titleN", { n: paths.length });
+    form.appendChild(h);
+    var grid = document.createElement("div");
+    grid.className = "batch-grid";
+    var inputs = {};
+    M.FIELDS.forEach(function (k) {
+      var i = k === "description" ? document.createElement("textarea") : batchInput("text", k);
+      if (k === "description") { i.name = k; i.rows = 3; i.spellcheck = true; }
+      i.maxLength = M.MAX[k];
+      i.value = one ? first.fields[k] || "" : "";
+      if (!one) i.placeholder = t("meta.keep");
+      else if (k === "creator") i.placeholder = t("meta.creatorHint");
+      inputs[k] = batchField(grid, "meta.f." + k, i);
+    });
+    form.appendChild(grid);
+    var note = document.createElement("p");
+    note.className = "batch-hint";
+    note.textContent = t(one ? "meta.note1" : "meta.noteN");
+    form.appendChild(note);
+    if (one && first.ai) {
+      var ai = document.createElement("p");
+      ai.className = "batch-hint";
+      ai.textContent = t("meta.ai");
+      form.appendChild(ai);
+    }
+    if (one && first.c2pa) {
+      var cp = document.createElement("p");
+      cp.className = "hint clean-warn";
+      cp.textContent = t("meta.c2pa");
+      form.appendChild(cp);
+    }
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = t("dlg.cancel");
+    cancel.addEventListener("click", function () { dlg.close(); });
+    var go = document.createElement("button");
+    go.type = "submit";
+    go.className = "primary";
+    go.textContent = t("meta.save");
+    go.disabled = one && first.c2pa;
+    row.appendChild(cancel);
+    row.appendChild(go);
+    form.appendChild(row);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var f = {};
+      M.FIELDS.forEach(function (k) {
+        var v = inputs[k].value.trim();
+        if (one ? v !== (first.fields[k] || "") : v) f[k] = v;
+      });
+      dlg.close();
+      if (Object.keys(f).length) metaRun(paths, M, f);
+    });
+    dlg.appendChild(form);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function metaRun(paths, M, f) {
+    var io = DISK_IO, n = { xmp: 0, same: 0, c2pa: 0, bad: 0 };
+    metaBusy = true;
+    setJob(tfmt("meta.working", { n: 0, t: paths.length }));
+    paths.reduce(function (ch, p, i) {
+      return ch.then(function () {
+        return io.stat(p).then(function (st) {
+          if (st && st.size > META_MAX_MB * 1048576) { n.bad++; return; }
+          return io.read(p).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
+            var r = M.write(new Uint8Array(ab), f);
+            if (r.how === "xmp") {
+              return io.write(p, new Blob([r.bytes], { type: { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" }[M.kindOf(r.bytes)] }))
+                .then(function () { io.done(p); n.xmp++; });
+            }
+            if (r.how === "same") n.same++;
+            else if (r.how === "c2pa") n.c2pa++;
+            else n.bad++;
+          });
+        }).catch(function () { n.bad++; }).then(function () { setJob(tfmt("meta.working", { n: i + 1, t: paths.length })); });
+      });
+    }, Promise.resolve()).then(function () {
+      var msg = [];
+      if (n.xmp) msg.push(tfmt("meta.done", { n: n.xmp }));
+      if (n.same) msg.push(tfmt("meta.same", { n: n.same }));
+      if (n.c2pa) msg.push(tfmt("meta.skipC2pa", { n: n.c2pa }));
+      if (n.bad) msg.push(tfmt("meta.failed", { n: n.bad, mb: META_MAX_MB }));
+      transientNote(msg.join(" ") || t("toast.opFail"));
+    }).then(function () { metaBusy = false; setJob(""); io.refresh(); });
+  }
+  // ---------- «Check PDF» and «Make PDF smaller» (PDF-Q, image tools P7) ----------
+  // qpdf (../vendor/qpdf, WebAssembly) in pdfq-worker.js, with the fixed
+  // argument lists of pdfq-core.js. A check reports; a smaller copy
+  // "name (small).pdf" goes next to the original, which stays.
+  var PDFQ_MAX_MB = 200, pdfqBusy = false, pdfqW = null, pdfqSeq = 0, pdfqWait = {};
+  function pdfqPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) { return !dirs[p] && !CORE.isTrashPath(p) && /\.pdf$/i.test(baseName(p)); });
+  }
+  function pdfqJob(msg) {
+    if (!pdfqW) {
+      pdfqW = new Worker("pdfq-worker.js");
+      pdfqW.onmessage = function (ev) {
+        var m = ev.data || {}, w = pdfqWait[m.id];
+        if (w) { delete pdfqWait[m.id]; w(m); }
+      };
+      pdfqW.onerror = function () {
+        Object.keys(pdfqWait).forEach(function (k) { var w = pdfqWait[k]; delete pdfqWait[k]; w({ ok: false, error: "fail" }); });
+        try { pdfqW.terminate(); } catch (e) {}
+        pdfqW = null;
+      };
+    }
+    var id = ++pdfqSeq;
+    return new Promise(function (res) {
+      pdfqWait[id] = res;
+      msg.id = id;
+      pdfqW.postMessage(msg, [msg.bytes]);
+    });
+  }
+  function pdfqRead(path, io) {
+    return io.stat(path).then(function (st) {
+      if (st && st.size > PDFQ_MAX_MB * 1048576) throw new Error("big");
+      return io.read(path);
+    }).then(function (b) { return b.arrayBuffer(); });
+  }
+  function pdfqEach(paths, label, one) {
+    var io = DISK_IO, results = [];
+    if (pdfqBusy) { transientNote(t("zip.busy")); return Promise.resolve(null); }
+    pdfqBusy = true;
+    setJob(tfmt(label, { n: 0, t: paths.length }));
+    return paths.reduce(function (ch, p, i) {
+      return ch.then(function () { return one(p, io); }).then(function (r) {
+        results.push(r);
+        setJob(tfmt(label, { n: i + 1, t: paths.length }));
+      });
+    }, Promise.resolve()).then(function () { return results; }, function () { return results; })
+      .then(function (r) { pdfqBusy = false; setJob(""); return r; });
+  }
+  function pdfCheck() {
+    var paths = pdfqPaths().slice(0, 20);
+    if (!paths.length) return;
+    pdfqEach(paths, "pdfq.checking", function (p, io) {
+      var name = baseName(p);
+      return pdfqRead(p, io).then(function (ab) { return pdfqJob({ job: "check", bytes: ab }); }).then(function (m) {
+        return m.ok ? { name: name, check: m.check, pages: m.pages || 0 } : { name: name, err: "fail" };
+      }, function (e) { return { name: name, err: e && e.message === "big" ? "big" : "fail" }; });
+    }).then(function (results) { if (results) pdfCheckReport(results); });
+  }
+  function pdfCheckReport(results) {
+    var old = $("dlg-pdfq");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-pdfq";
+    dlg.className = "f-dialog";
+    var h = document.createElement("h3");
+    h.textContent = t("pdfq.title");
+    dlg.appendChild(h);
+    results.forEach(function (r) {
+      var box = document.createElement("div");
+      box.className = "clean-file";
+      var p = document.createElement("p");
+      var st = r.err ? (r.err === "big" ? "big" : "fail") : r.check.state;
+      p.textContent = tfmt("pdfq." + st, { name: r.name, mb: PDFQ_MAX_MB });
+      box.appendChild(p);
+      if (r.check && st !== "locked") {
+        var bits = [];
+        if (r.check.version) bits.push(tfmt("pdfq.version", { v: r.check.version }));
+        if (r.pages) bits.push(tfmt("pdfq.pages", { n: r.pages }));
+        if (r.check.encrypted) bits.push(t("pdfq.encrypted"));
+        if (r.check.linearized) bits.push(t("pdfq.linearized"));
+        if (bits.length) { var i2 = document.createElement("p"); i2.className = "hint"; i2.textContent = bits.join(" · "); box.appendChild(i2); }
+      }
+      if (r.check && r.check.problems.length) {
+        var ul = document.createElement("ul");
+        r.check.problems.slice(0, 8).forEach(function (x) { var li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+        box.appendChild(ul);
+      }
+      dlg.appendChild(box);
+    });
+    var note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = t("pdfq.note");
+    dlg.appendChild(note);
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "primary";
+    ok.textContent = t("dlg.ok");
+    ok.addEventListener("click", function () { dlg.close(); });
+    row.appendChild(ok);
+    dlg.appendChild(row);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function pdfSmallDialog() {
+    var paths = pdfqPaths();
+    if (!paths.length) return;
+    if (pdfqBusy) { transientNote(t("zip.busy")); return; }
+    var old = $("dlg-pdfsmall");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-pdfsmall";
+    dlg.className = "f-dialog";
+    var form = document.createElement("form");
+    form.method = "dialog";
+    var h = document.createElement("h3");
+    h.textContent = tfmt("pdfq.smallTitle", { n: paths.length });
+    form.appendChild(h);
+    var level = (prefs && prefs.pdfq === "pictures") ? "pictures" : "lossless";
+    ["lossless", "pictures"].forEach(function (k) {
+      var l = document.createElement("label");
+      l.className = "batch-check";
+      var r = document.createElement("input");
+      r.type = "radio"; r.name = "pdfq-level"; r.value = k; r.checked = k === level;
+      l.appendChild(r);
+      l.appendChild(document.createTextNode(" " + t("pdfq." + k)));
+      form.appendChild(l);
+    });
+    var note = document.createElement("p");
+    note.className = "batch-hint";
+    note.textContent = t("pdfq.smallNote");
+    form.appendChild(note);
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = t("dlg.cancel");
+    cancel.addEventListener("click", function () { dlg.close(); });
+    var go = document.createElement("button");
+    go.type = "submit";
+    go.className = "primary";
+    go.textContent = t("pdfq.go");
+    row.appendChild(cancel);
+    row.appendChild(go);
+    form.appendChild(row);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var pick = form.querySelector("input[name=pdfq-level]:checked");
+      var lv = pick && pick.value === "pictures" ? "pictures" : "lossless";
+      prefs.pdfq = lv;
+      savePrefs();
+      dlg.close();
+      pdfSmallRun(paths, lv);
+    });
+    dlg.appendChild(form);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function pdfSmallRun(paths, level) {
+    pdfqEach(paths, "pdfq.working", function (p, io) {
+      var name = baseName(p), before = 0;
+      return pdfqRead(p, io).then(function (ab) {
+        before = ab.byteLength;
+        return pdfqJob({ job: "smaller", level: level, bytes: ab });
+      }).then(function (m) {
+        if (!m.ok) return { name: name, err: m.error === "locked" ? "locked" : "fail" };
+        var out = new Uint8Array(m.bytes);
+        if (out.length >= before) return { name: name, same: true };
+        var parent = io.parent(p);
+        return io.list(parent).then(function (list) {
+          var nm = uniqueName(name.replace(/\.pdf$/i, "") + " (small).pdf", list.map(function (e) { return e.name; }));
+          var dst = join(parent, nm);
+          return io.write(dst, new Blob([out], { type: "application/pdf" })).then(function () {
+            io.done(dst);
+            return { name: name, out: nm, before: before, after: out.length };
+          });
+        });
+      }, function (e) { return { name: name, err: e && e.message === "big" ? "big" : "fail" }; });
+    }).then(function (results) {
+      if (!results) return;
+      var ok = results.filter(function (r) { return r.out; }), b = 0, a = 0, msg = [];
+      ok.forEach(function (r) { b += r.before; a += r.after; });
+      if (ok.length) msg.push(tfmt("pdfq.saved", { n: ok.length, a: fmtKB(b), b: fmtKB(a) }));
+      var same = results.filter(function (r) { return r.same; }).length;
+      if (same) msg.push(tfmt("pdfq.same", { n: same }));
+      var locked = results.filter(function (r) { return r.err === "locked"; }).length;
+      if (locked) msg.push(tfmt("pdfq.lockedN", { n: locked }));
+      var bad = results.filter(function (r) { return r.err && r.err !== "locked"; }).length;
+      if (bad) msg.push(tfmt("pdfq.failed", { n: bad, mb: PDFQ_MAX_MB }));
+      transientNote(msg.join(" ") || t("toast.opFail"));
+      DISK_IO.refresh();
+    });
+  }
+  // ---------- LOCAL-TOOLS (image tools study P10, Chris 2026-12-21):
+  // a program on this computer (Ghostscript, Tesseract, FFmpeg…) through
+  // orOS Bridge, closed list (../localtools.js). Outputs go next to the
+  // originals under new names; the originals stay as they are. Each job
+  // also names its way inside orOS, which works without the program.
+  var LT_MAX_MB = 4096;
+  function localToolPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) { return !dirs[p] && !CORE.isTrashPath(p); });
+  }
+  function localToolsHere() {
+    // orOS Bridge runs on a computer; phones and tablets have none
+    var ua = (navigator.userAgent || "");
+    return !/Android|iPhone|iPad|Mobile/i.test(ua);
+  }
+  function localTools() {
+    var paths = localToolPaths().slice(0, 50), io = DISK_IO;
+    if (!paths.length) return;
+    cleanScript("../localtools.js", function () { return !!window.OrosLocalTools; }).then(function () {
+      var LT = window.OrosLocalTools;
+      if (!LT.actionsFor(paths.map(baseName)).length) { transientNote(t("lt.none")); return; }
+      return paths.reduce(function (ch, p) {
+        return ch.then(function (acc) {
+          return io.stat(p).then(function (st) {
+            if (st && st.size > LT_MAX_MB * 1048576) throw new Error("big");
+            return io.read(p);
+          }).then(function (b) { acc.push({ name: baseName(p), blob: b, path: p }); return acc; });
+        });
+      }, Promise.resolve([])).then(function (files) {
+        return LT.dialog({
+          doc: document, files: files, lang: LANG,
+          save: function (name, blob, src) {
+            var parent = io.parent(src.path);
+            return io.list(parent).then(function (list) {
+              var nm = uniqueName(name, list.map(function (e) { return e.name; }));
+              var dst = join(parent, nm);
+              return io.write(dst, blob).then(function () { io.done(dst); DISK_IO.refresh(); return nm; });
+            });
+          },
+          inside: function (key, fl) { localInside(key, fl.map(function (f) { return f.path; })); },
+          guide: function (id) {
+            try { window.parent.document.dispatchEvent(new window.parent.CustomEvent("oros-help-open", { detail: "t/tool-" + id })); } catch (e) {}
+          }
+        });
+      }, function () { transientNote(tfmt("lt.big", { mb: LT_MAX_MB })); });
+    }, function () { transientNote(t("toast.opFail")); });
+  }
+  // The way inside orOS for a job (the selection is unchanged).
+  function localInside(key, paths) {
+    function open(app, o) { try { window.parent.__orosOpenAt(app, o || {}); } catch (e) {} }
+    if (key === "pdfSmall") pdfSmallDialog();
+    else if (key === "pdfCheck") pdfCheck();
+    else if (key === "meta") metaDialog();
+    else if (key === "image") shrinkDialog();
+    else if (key === "ocr") open("scanpdf", { paths: paths });
+    else if (key === "doc") convertSelection();
+    else if (key === "cmyk" || key === "upscale") openInApp(paths[0], false);
+    else if (key === "media") open("montage");
+    else if (key === "render") open("mockups");
   }
   function cleanReport(results) {
     var old = document.getElementById("dlg-clean");
@@ -2265,6 +2929,8 @@
       zipCreate: zipCreate,
       zipExtract: zipExtract,
       zipOpen: zipOpen,
+      // OPEN-ALL V4: This computer's files open in the same Preview
+      preview: function (path, src) { openPreview(path, src); },
       findDupes: openDupes,
       findSpace: openSpace,
       // DRIVE-OPEN: files of folders orOS Drive mirrors open from orOS
@@ -6115,14 +6781,15 @@
 
     // #9 FIX: binary-faithful downloads. Text files keep readText;
   // everything else streams the raw Blob with a reasonable MIME.
-  function downloadEntry(primary) {
+  // rd: read the bytes from elsewhere (the Preview's place, OPEN-ALL V4)
+  function downloadEntry(primary, rd) {
     if (!primary || primary.dir) return;
     var path = primary.path;
     var name = primary.name;
     var doDownload = function (blob, mime) {
       var m = mime || "text/plain";
       var done = function () {
-        recentsTouch(path);
+        if (!rd) recentsTouch(path);
         transientNote(t("toast.downloaded"));
       };
       var dlg = dialogHost();
@@ -6160,7 +6827,8 @@
     // a file in any other encoding (a Windows-1253 Greek .txt, a
     // UTF-16 export) came back with every non-ASCII character
     // replaced, and a UTF-8 BOM was dropped.
-    FS().read(path).then(function (blob) {
+    (rd ? rd(path) : FS().read(path)).then(function (blob) {
+      blob = vwBlob(blob, name) || blob;
       doDownload(blob, isTextExt(name) ? "text/plain" : mimeForExt(extOf(name)));
     }).catch(function () {
       transientNote(t("toast.downloadFail"));
@@ -6171,7 +6839,9 @@
     var map = {
       png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
       gif: "image/gif", webp: "image/webp", bmp: "image/bmp",
-      ico: "image/x-icon", avif: "image/avif",
+      ico: "image/x-icon", avif: "image/avif", svg: "image/svg+xml",
+      jfif: "image/jpeg", pjpeg: "image/jpeg", apng: "image/apng", cur: "image/x-icon",
+      heic: "image/heic", heif: "image/heif", hif: "image/heif", tif: "image/tiff", tiff: "image/tiff",
       pdf: "application/pdf", zip: "application/zip"
     };
     return map[ext] || "application/octet-stream";
@@ -6662,7 +7332,7 @@
     ctxMenu.appendChild(mkItem(ZIP_SVG, "menu.zip", function () {
       zipCreate(selectionPaths());
     }));
-    if (!p.dir && !many && CORE.extOf(p.name) === "zip") {
+    if (!p.dir && !many && ARC_EXT.test(p.name)) {
       ctxMenu.appendChild(mkItem(UNZIP_SVG, "menu.extract", function () {
         zipExtract(p.path);
       }));
@@ -6672,6 +7342,13 @@
     }
     if (pdfToolPaths().length) {
       ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfTools", openPdfTools));
+    }
+    if (view !== "trash" && pdfqPaths().length) {
+      ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfCheck", pdfCheck));
+      ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfSmall", pdfSmallDialog));
+    }
+    if (view !== "trash" && localToolsHere() && localToolPaths().length) {
+      ctxMenu.appendChild(mkItem(APP_SVG, "menu.localTools", localTools));
     }
     if (view !== "trash" && transferPaths().length) {
       ctxMenu.appendChild(mkItem(TRANSFER_SVG, "menu.transfer", sendWithTransfer));
@@ -6684,6 +7361,9 @@
     }
     if (view !== "trash" && shrinkPaths().length) {
       ctxMenu.appendChild(mkItem("", "menu.shrink", shrinkDialog));
+    }
+    if (view !== "trash" && metaPaths().length) {
+      ctxMenu.appendChild(mkItem("", "menu.meta", metaDialog));
     }
     if (view !== "trash" && !many && !p.dir && !CORE.isTrashPath(p.path)) {
       ctxMenu.appendChild(mkItem(CLOCK_SVG, "exp.menu", function () { expDialog(p); }));
@@ -7063,6 +7743,19 @@
 
   var pvOverlay = null;
 
+  // OPEN-ALL V4: where the Preview reads from. null = the orOS disk;
+  // else a place that hands its own stat / read / ls (This computer, a
+  // file inside an archive). Disk-only buttons (Open in, Edit, the
+  // playable copy) stay away from other places; src.buttons adds theirs.
+  var pvSrc = null;
+  var DISK_PV = {
+    stat: function (p) { return FS().stat(p); },
+    read: function (p) { return FS().read(p); },
+    ls: function (p) { return FS().ls(p); }
+  };
+  function PV() { return pvSrc || DISK_PV; }
+  function pvDisk() { return !pvSrc; }
+
   // FG5: registry of live preview object URLs — revoked on EVERY
   // close path (Esc / X button / overlay click / new preview),
   // replacing the old closePreview-reassignment hack that only
@@ -7091,6 +7784,11 @@
     pvDirty = false;
     pvDiscardUntil = 0;
     pvTextOff();
+    vwClose(force === true);
+    picStop();
+    fontStop();
+    if (!arcKeep) arcDrop();
+    arcKeep = false;
     pvRevokeAll();
     pvOverlay.remove();
     pvOverlay = null;
@@ -7098,42 +7796,694 @@
   }
 
   function pvOnKey(e) {
-    if (e.key === "Escape") { e.preventDefault(); closePreview(); }
+    if (e.key === "Escape") { e.preventDefault(); closePreview(); return; }
+    if (vw.player && vw.inOverlay && vw.player.key(e)) e.preventDefault();
+    else if (pic.view && pic.view.key(e)) e.preventDefault();
   }
 
-  function openPreview(path) {
-    var name = baseName(path);
+  // ---------- OPEN-ALL V1: the video and sound player ----------
+  // files/viewer.js builds the player; this part finds the file, its
+  // subtitles and its folder's songs, and keeps a song playing in a
+  // small bar at the bottom when the Preview closes (the dock).
+  // Speed, shuffle and repeat stay on this device (oros-files-player).
+  var VW_PREFS = "oros-files-player";
+  var vw = { player: null, url: "", inOverlay: false, path: "", dock: null, auto: false, at: 0, pics: [] };
+  function vwPrefs() {
+    try {
+      var p = JSON.parse(localStorage.getItem(VW_PREFS) || "null") || {};
+      return { rate: +p.rate || 1, shuffle: p.shuffle === true, repeat: p.repeat === "all" || p.repeat === "one" ? p.repeat : "off" };
+    } catch (e) { return { rate: 1, shuffle: false, repeat: "off" }; }
+  }
+  function vwSavePrefs(p) {
+    try { localStorage.setItem(VW_PREFS, JSON.stringify({ rate: p.rate, shuffle: p.shuffle, repeat: p.repeat })); } catch (e) {}
+  }
+  function vwStop() {
+    if (vw.player) vw.player.destroy();
+    if (vw.url && vw.url.indexOf("blob:") === 0) { try { URL.revokeObjectURL(vw.url); } catch (e) {} }
+    vw.pics.splice(0).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    vw.player = null; vw.url = ""; vw.path = ""; vw.inOverlay = false;
+    if (vw.dock) { vw.dock.remove(); vw.dock = null; }
+  }
+  // The Preview closes: a song that plays moves to the dock (unless the
+  // close was forced, as when another file opens); anything else stops.
+  function vwClose(forced) {
+    if (!vw.player || !vw.inOverlay) return;
+    var m = vw.player.media;
+    if (!forced && m && m.tagName === "AUDIO" && !m.paused && !m.ended) {
+      vwDock();
+      return;
+    }
+    vwStop();
+  }
+  function vwDockShell(path) {
+    if (vw.dock) vw.dock.remove();
+    var d = document.createElement("div");
+    d.id = "vw-dock";
+    d.setAttribute("role", "region");
+    d.setAttribute("aria-label", t("vw.dock"));
+    var slot = document.createElement("div");
+    slot.className = "vw-slot";
+    var open = document.createElement("button");
+    open.type = "button";
+    open.className = "pv-btn vw-dock-open";
+    open.textContent = t("vw.dockOpen");
+    open.addEventListener("click", function () {
+      var at = vw.path || path;
+      var tm = vw.player ? vw.player.media.currentTime : 0, playing = vw.player && !vw.player.media.paused;
+      vwStop();
+      vw.auto = playing; vw.at = tm;
+      openPreview(at);
+    });
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "pv-x";
+    x.title = t("vw.stop");
+    x.setAttribute("aria-label", t("vw.stop"));
+    x.innerHTML = X_SVG;
+    x.addEventListener("click", vwStop);
+    d.appendChild(slot);
+    d.appendChild(open);
+    d.appendChild(x);
+    document.body.appendChild(d);
+    vw.dock = d;
+    return slot;
+  }
+  function vwDock() {
+    var slot = vwDockShell(vw.path);
+    slot.appendChild(vw.player.el);
+    vw.inOverlay = false;
+  }
+  // "el" → "Ελληνικά" (in the page's language), else the tag as written.
+  function vwLangName(tag) {
+    if (!tag) return "";
+    try {
+      if (/^[a-z]{2,3}(-[A-Za-z]{2})?$/i.test(tag) && typeof Intl.DisplayNames === "function") {
+        var n = new Intl.DisplayNames([LANG], { type: "language" }).of(tag);
+        if (n && n.toLowerCase() !== tag.toLowerCase()) return n.charAt(0).toLocaleUpperCase(LOC) + n.slice(1);
+      }
+    } catch (e) {}
+    return tag;
+  }
+  function vwBlob(data, name) {
+    var tag = Object.prototype.toString.call(data);
+    if (tag === "[object Blob]" || tag === "[object File]") return data;
+    if (tag === "[object ArrayBuffer]") return new Blob([data], { type: mimeForExt(extOf(name)) });
+    if (data && typeof data.length === "number" && typeof data !== "string") return new Blob([new Uint8Array(data)], { type: mimeForExt(extOf(name)) });
+    return null;
+  }
+  function vwNames(dir, src) {
+    if (arguments.length < 2) src = pvSrc;
+    if (!src && dir === cwd && lastEntries.length) {
+      return Promise.resolve(lastEntries.filter(function (e) { return !e.dir && !e.cloud && !e.missing; }).map(function (e) { return e.name; }));
+    }
+    return (src || DISK_PV).ls(dir).then(function (list) {
+      return (list || []).filter(function (e) { return !e.dir && !(e.type === "dir" || e.kind === "directory"); }).map(function (e) { return e.name; });
+    }, function () { return []; });
+  }
+  // Music's tag reader (../music/core.js, loaded on the first song).
+  var musicCoreP = null;
+  function musicCore() {
+    if (window.OrosMusicCore) return Promise.resolve(window.OrosMusicCore);
+    if (musicCoreP) return musicCoreP;
+    musicCoreP = new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "../music/core.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "");
+      sc.onload = function () { window.OrosMusicCore ? res(window.OrosMusicCore) : rej(new Error("tags")); };
+      sc.onerror = function () { musicCoreP = null; sc.remove(); rej(new Error("tags")); };
+      document.head.appendChild(sc);
+    });
+    return musicCoreP;
+  }
+  function vwTags(blob, name) {
+    return musicCore().then(function (MC) {
+      var size = blob.size, headN = Math.min(size, 1024 * 1024);
+      return Promise.all([blob.slice(0, headN).arrayBuffer(), blob.slice(Math.max(0, size - 128)).arrayBuffer()]).then(function (r) {
+        var tg = MC.readTags({ name: name, size: size, head: new Uint8Array(r[0]), tail: new Uint8Array(r[1]) });
+        var out = { t: tg.t, a: tg.a, al: tg.al, pic: "" };
+        if (tg.pic && tg.pic.data && /^image\//.test(tg.pic.mime || "")) {
+          out.pic = URL.createObjectURL(new Blob([tg.pic.data], { type: tg.pic.mime }));
+          vw.pics.push(out.pic);
+        }
+        return out;
+      });
+    });
+  }
+  function renderMediaPreview(path, name, kind, size) {
+    vwStop();
+    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    vwBuild(path, name, kind, size, false);
+  }
+  // Builds the player into the Preview (docked false) or into the dock.
+  function vwBuild(path, name, kind, size, docked) {
+    var dir = parentOf(path), auto = vw.auto, at0 = vw.at || 0;
+    vw.auto = false; vw.at = 0;
+    var src = docked ? (vw.src || null) : pvSrc;
+    // a place with its own address for the file (This computer) plays
+    // a video from there as it goes, never read whole into memory
+    var direct = kind === "video" && src && src.url ? src.url(path) : "";
+    return Promise.all([direct ? null : (src || DISK_PV).read(path), vwNames(dir, src)]).then(function (r) {
+      var host = docked ? vwDockShell(path) : $("pv-body");
+      if (!host || (!docked && !pvOverlay)) return;
+      var blob = direct ? null : vwBlob(r[0], name);
+      if (!blob && !direct) throw new Error("unreadable");
+      var names = r[1], prefs = vwPrefs();
+      var V = window.OrosViewer;
+      var url = direct || URL.createObjectURL(blob);
+      var subs = [], pl = { list: [], at: -1 };
+      if (kind === "video") {
+        subs = V.subsFor(name, names).slice(0, 8).map(function (sf) {
+          return {
+            label: vwLangName(sf.lang) || sf.name,
+            load: function () {
+              return (src || DISK_PV).read(join(dir, sf.name)).then(function (d) {
+                var b = vwBlob(d, sf.name);
+                if (!b || b.size > 4 * 1024 * 1024) return "";
+                return b.arrayBuffer().then(function (ab) { return V.toVtt(V.decodeSubs(new Uint8Array(ab), LANG), V.extOf(sf.name)); });
+              });
+            }
+          };
+        });
+      } else {
+        pl = V.playlist(names, name);
+        if (pl.list.length > 500) pl = { list: [name], at: 0 };
+      }
+      var msg = null, p = null;
+      p = V.player({
+        kind: kind, name: name, url: url, t: function (k) { return t(k); }, lang: LANG,
+        subs: subs, list: pl.list, at: pl.at, rate: prefs.rate, shuffle: prefs.shuffle, repeat: prefs.repeat,
+        onPrefs: function (np) { vwSavePrefs(np); },
+        go: function (i, play) {
+          var next = join(dir, pl.list[i]);
+          var inDock = !vw.inOverlay;
+          vwStop();
+          vw.auto = play !== false;
+          vw.src = src;
+          if (!src) recentsTouch(next);
+          if (inDock) vwBuild(next, pl.list[i], "audio", 0, true);
+          else openPreview(next, src);
+        },
+        onError: function (code) {
+          if (msg || !p) return;
+          msg = vwCantPlay(path, name, kind, blob, code, blob ? blob.size : size);
+          p.el.appendChild(msg);
+        },
+        tags: kind === "audio" ? vwTags(blob, name) : null
+      });
+      host.innerHTML = "";
+      if (!docked) host.classList.add("vw-body");
+      host.appendChild(p.el);
+      vw.player = p; vw.url = url; vw.path = path; vw.inOverlay = !docked; vw.src = src;
+      if (at0) p.media.currentTime = at0;
+      if (auto) p.play();
+    }).catch(function () {
+      if (!docked) pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.notFound")) + "</div>");
+      else vwStop();
+    });
+  }
+  // The browser can't play it: say so, and offer what can be done.
+  function vwCantPlay(path, name, kind, blob, code, size) {
+    var box = document.createElement("div");
+    box.className = "vw-cant";
+    box.setAttribute("role", "status");
+    var p = document.createElement("p");
+    p.textContent = code === "codec" ? t(kind === "video" ? "vw.cantVideo" : "vw.cantAudio") : t("vw.cantRead");
+    box.appendChild(p);
+    var row = document.createElement("div");
+    row.className = "vw-cant-row";
+    if (code === "codec" && size <= VW_COPY_MAX && pvDisk()) {
+      var mk = document.createElement("button");
+      mk.type = "button";
+      mk.className = "pv-btn primary";
+      mk.textContent = t("vw.copy");
+      mk.title = t("vw.copyTip");
+      mk.addEventListener("click", function () { vwMakeCopy(path, name, kind, blob, box); });
+      row.appendChild(mk);
+    }
+    var dl = document.createElement("button");
+    dl.type = "button";
+    dl.className = "pv-btn";
+    dl.textContent = t("menu.download");
+    dl.addEventListener("click", function () { pvDownload(path, name); });
+    row.appendChild(dl);
+    box.appendChild(row);
+    return box;
+  }
+  // "Make a copy that plays": Mediabunny (vendor, already Montage's)
+  // reads mkv, mov, webm, mp4, ogg, MPEG-TS, wav, mp3, flac, aac and
+  // writes MP4 (H.264 + AAC) or WebM next to the file. Never changes
+  // the file itself. Up to VW_COPY_MAX (the copy is made in memory).
+  var VW_COPY_MAX = 1024 * 1024 * 1024;
+  var bunnyP = null;
+  function bunny() {
+    if (window.Mediabunny) return Promise.resolve(window.Mediabunny);
+    if (bunnyP) return bunnyP;
+    bunnyP = new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "../vendor/mediabunny.min.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "");
+      sc.onload = function () { window.Mediabunny ? res(window.Mediabunny) : rej(new Error("mb")); };
+      sc.onerror = function () { bunnyP = null; sc.remove(); rej(new Error("mb")); };
+      document.head.appendChild(sc);
+    });
+    return bunnyP;
+  }
+  function vwMakeCopy(path, name, kind, blob, box) {
+    box.textContent = "";
+    var p = document.createElement("p");
+    p.textContent = t("vw.copying");
+    var bar = document.createElement("progress");
+    bar.max = 1; bar.value = 0;
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "pv-btn";
+    cancel.textContent = t("vw.cancel");
+    box.appendChild(p); box.appendChild(bar); box.appendChild(cancel);
+    var conv = null, stopped = false;
+    cancel.addEventListener("click", function () { stopped = true; if (conv) conv.cancel(); });
+    function fail(key) {
+      box.textContent = "";
+      var m = document.createElement("p");
+      m.textContent = t(key);
+      box.appendChild(m);
+    }
+    bunny().then(function (M) {
+      var input = new M.Input({ source: new M.BlobSource(blob), formats: M.ALL_FORMATS });
+      return Promise.all([input.getPrimaryVideoTrack(), input.getPrimaryAudioTrack()]).then(function (tr) {
+        var vt = kind === "video" ? tr[0] : null, at = tr[1];
+        if (!vt && !at) throw new Error("none");
+        var vcP = vt ? M.getFirstEncodableVideoCodec(["avc", "vp9", "vp8"], { width: vt.displayWidth, height: vt.displayHeight }) : Promise.resolve(null);
+        return vcP.then(function (vc) {
+          if (vt && !vc) throw new Error("none");
+          var mp4 = !vt || vc === "avc";
+          return (at ? M.getFirstEncodableAudioCodec(mp4 ? ["aac", "opus"] : ["opus", "vorbis"]) : Promise.resolve(null)).then(function (ac) {
+            var ext = vt ? (mp4 ? "mp4" : "webm") : (ac === "aac" ? "m4a" : mp4 ? "m4a" : "weba");
+            var target = new M.BufferTarget();
+            var output = new M.Output({ format: mp4 ? new M.Mp4OutputFormat({ fastStart: "in-memory" }) : new M.WebMOutputFormat(), target: target });
+            var opts = { input: input, output: output };
+            if (vt) opts.video = { codec: vc }; else opts.video = { discard: true };
+            if (at && ac) opts.audio = { codec: ac }; else opts.audio = { discard: true };
+            return M.Conversion.init(opts).then(function (c) {
+              conv = c;
+              if (!c.isValid) throw new Error("none");
+              c.onProgress = function (f) { bar.value = f; };
+              if (stopped) { c.cancel(); throw new Error("stopped"); }
+              return c.execute();
+            }).then(function () {
+              var out = new Blob([target.buffer], { type: vt ? (mp4 ? "video/mp4" : "video/webm") : (mp4 ? "audio/mp4" : "audio/webm") });
+              var dir = parentOf(path);
+              return dstListChain(dir).then(function (taken) {
+                var nm = uniqueName(name.replace(/\.[^.]+$/, "") + " (orOS)." + ext, taken);
+                return FS().write(join(dir, nm), out).then(function () { return join(dir, nm); });
+              });
+            });
+          });
+        });
+      }).then(function (r) { if (input.dispose) input.dispose(); return r; }, function (e) { if (input.dispose) input.dispose(); throw e; });
+    }).then(function (newPath) {
+      transientNote(tfmt("vw.copied", { name: baseName(newPath) }));
+      if (parentOf(newPath) === cwd) refresh();
+      openPreview(newPath);
+    }, function (e) {
+      fail(stopped || (e && e.message === "stopped") ? "vw.copyStopped" : "vw.copyFail");
+    });
+  }
 
-    FS().stat(path).then(function (st) {
+  // ---------- OPEN-ALL V2: pictures ----------
+  // files/viewer.js shows them (zoom, move, turn the view, the folder's
+  // other pictures, details); this part reads the file and turns what
+  // the browser can't show (HEIC, TIFF, RAW, PSD) into a PNG or JPEG in
+  // memory. The file itself is never changed or copied.
+  var PIC_MAX = 200 * 1024 * 1024;     // bigger: Download / Open with…
+  var PIC_PIXELS = 100e6;              // most pixels a decoder may allocate
+  var pic = { view: null, path: "", size: 0, url: "" };
+  function picStop() {
+    if (pic.view) pic.view.destroy();
+    if (pic.url) { try { URL.revokeObjectURL(pic.url); } catch (e) {} }
+    pic.view = null; pic.path = ""; pic.url = ""; pic.size = 0;
+  }
+  function picErr(text) { var e = new Error("pic"); e.msg = text; return e; }
+  function picUrl(blob) {
+    var u = URL.createObjectURL(blob);
+    pvActiveUrls.push(u);                // FG5: revoked in pvRevokeAll()
+    return u;
+  }
+  // Pixels → a picture the <img> shows: JPEG when nothing is see-through
+  // (much faster to make than a PNG of a camera photo), else PNG.
+  function picFromCanvas(c, alpha) {
+    return new Promise(function (res, rej) {
+      c.toBlob(function (b) {
+        c.width = c.height = 0;
+        if (b) res(b); else rej(picErr(t("vw.imgFail")));
+      }, alpha ? "image/png" : "image/jpeg", 0.95);
+    });
+  }
+  function picFromRgba(im) {
+    var w = im.w, h = im.h, data = im.data;
+    if (!w || !h || !data || data.length < w * h * 4) return Promise.reject(picErr(t("vw.imgFail")));
+    var alpha = false;
+    for (var i = 3; i < w * h * 4; i += 4) if (data[i] !== 255) { alpha = true; break; }
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var px = new Uint8ClampedArray(data.buffer, data.byteOffset, w * h * 4);
+    c.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0);
+    return picFromCanvas(c, alpha);
+  }
+  // Safari shows HEIC and TIFF itself: try the browser first.
+  function picNative(blob) {
+    var u = URL.createObjectURL(blob), im = new Image();
+    im.src = u;
+    return (im.decode ? im.decode() : Promise.reject(new Error("decode"))).then(function () {
+      if (!im.naturalWidth) throw new Error("decode");
+      pvActiveUrls.push(u);
+      return u;
+    }, function (e) { URL.revokeObjectURL(u); throw e; });
+  }
+  // libheif in its own worker (heic-worker.js), closed after each photo.
+  function picHeic(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      return new Promise(function (res, rej) {
+        var w;
+        try { w = new Worker("heic-worker.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "")); }
+        catch (e) { rej(picErr(t("vw.imgFail"))); return; }
+        var tm = setTimeout(function () { w.terminate(); rej(picErr(t("vw.imgFail"))); }, 120000);
+        w.onmessage = function (ev) {
+          clearTimeout(tm); w.terminate();
+          var m = ev.data || {};
+          if (m.ok) res({ w: m.w, h: m.h, data: new Uint8Array(m.data) });
+          else rej(picErr(t(m.e === "big" ? "vw.imgHuge" : "vw.imgFail")));
+        };
+        w.onerror = function () { clearTimeout(tm); w.terminate(); rej(picErr(t("vw.imgFail"))); };
+        w.postMessage({ bytes: buf, max: PIC_PIXELS }, [buf]);
+      });
+    });
+  }
+  function picRaw(blob) {
+    var v = SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "";
+    return cleanScript("../photolab/raw.js" + v, function () { return !!(window.PhotoLab && window.PhotoLab.raw && window.PhotoLab.raw.decode); }).then(function () {
+      // half size: a quarter of the memory, still bigger than the screen
+      return window.PhotoLab.raw.decode(blob, { half: true });
+    }).then(function (r) {
+      return r.canvas ? picFromCanvas(r.canvas, false) : picFromRgba(r.img);
+    });
+  }
+  function picPsd(blob) {
+    var v = SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "";
+    return cleanScript("../photolab/psdinfo.js" + v, function () { return !!(window.PhotoLab && window.PhotoLab.psdInfo); }).then(function () {
+      return cleanScript("../photolab/psd.js" + v, function () { return !!(window.PhotoLab && window.PhotoLab.psd); });
+    }).then(function () {
+      return blob.arrayBuffer();
+    }).then(function (buf) {
+      return window.PhotoLab.psd.read(new Uint8Array(buf), { maxPixels: PIC_PIXELS });
+    }).then(function (doc) {
+      if (doc.merged) return picFromRgba(doc.merged);
+      // no merged picture saved: the visible picture layers, one on another
+      var c = document.createElement("canvas");
+      c.width = doc.w; c.height = doc.h;
+      var g = c.getContext("2d");
+      (doc.layers || []).forEach(function (ly) {
+        if (!ly.img || ly.vis === false || ly.k === "adj") return;
+        var grp = typeof ly.g === "number" && doc.groups ? doc.groups[ly.g] : null;
+        if (grp && grp.vis === false) return;
+        var lc = document.createElement("canvas");
+        lc.width = ly.img.w; lc.height = ly.img.h;
+        lc.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(ly.img.data.buffer, ly.img.data.byteOffset, ly.img.w * ly.img.h * 4), ly.img.w, ly.img.h), 0, 0);
+        g.globalAlpha = typeof ly.op === "number" ? Math.max(0, Math.min(1, ly.op > 1 ? ly.op / 255 : ly.op)) : 1;
+        g.drawImage(lc, ly.x || 0, ly.y || 0);
+      });
+      return picFromCanvas(c, true);
+    }, function (e) {
+      throw picErr(t(e && e.message === "psd-big" ? "vw.imgHuge" : "vw.imgFail"));
+    });
+  }
+  function picLoad(path, name) {
+    var V = window.OrosViewer, way = V.imageWay(name), src = PV();
+    return src.stat(path).then(function (st) {
+      var size = (st && (st.size || st.bytes)) || 0;
+      if (size > PIC_MAX) throw picErr(tfmt("vw.imgBig", { size: fmtKB(size) }));
+      return src.read(path).then(function (data) { return { size: size, data: data }; });
+    }).then(function (r) {
+      var raw = vwBlob(r.data, name);
+      if (!raw) throw picErr(t("vw.imgFail"));
+      // the type the browser needs (an SVG shows only as image/svg+xml)
+      var blob = new Blob([raw], { type: mimeForExt(extOf(name)) });
+      var done = function (url) { return { url: url, blob: raw, size: r.size || raw.size }; };
+      if (way === "native") return done(picUrl(blob));
+      if (way === "heic" || way === "tiff") {
+        return picNative(blob).then(done, function () {
+          var job = way === "heic" ? picHeic(raw) : raw.arrayBuffer().then(function (b) {
+            return V.decodeTiff(new Uint8Array(b), PIC_PIXELS).catch(function (e) {
+              throw picErr(t(e && e.message === "tiff-big" ? "vw.imgHuge" : "vw.imgFail"));
+            });
+          });
+          return job.then(function (im) { return picFromRgba(im); }).then(function (b) { return done(picUrl(b)); });
+        });
+      }
+      if (way === "raw") return picRaw(raw).then(function (b) { return done(picUrl(b)); });
+      if (way === "psd") return picPsd(raw).then(function (b) { return done(picUrl(b)); });
+      throw picErr(t("vw.imgFail"));
+    }).then(null, function (e) {
+      throw e && e.msg ? e : picErr(t("vw.imgFail"));
+    });
+  }
+  // The details: size, file, type and what the camera wrote (EXIF).
+  function picInfo(path, name, dims, blob) {
+    var rows = [
+      [t("vw.iSize"), dims.w && dims.h ? dims.w + " × " + dims.h + " px" : ""],
+      [t("vw.iFile"), pic.size ? fmtKB(pic.size) : ""],
+      [t("vw.iType"), (extOf(name) || "").toUpperCase()],
+      [t("vw.iFolder"), displayPath(parentOf(path))]
+    ];
+    if (!blob) return Promise.resolve(rows);
+    return cleanScript("photos-core.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : ""), function () { return !!window.OrosPhotosCore; }).then(function () {
+      var PH = window.OrosPhotosCore;
+      return blob.slice(0, PH.HEAD_BYTES).arrayBuffer().then(function (ab) {
+        var ex = PH.readExif(new Uint8Array(ab));
+        if (!ex) return rows;
+        var cam = [ex.make, ex.model].filter(Boolean).join(" ");
+        if (ex.make && ex.model && ex.model.toLowerCase().indexOf(ex.make.toLowerCase()) === 0) cam = ex.model;
+        rows.push([t("vw.iCamera"), cam]);
+        var ms = ex.date ? PH.exifDate(ex.date) : 0;
+        if (ms) rows.push([t("vw.iTaken"), new Date(ms).toLocaleString(LOC, { timeZone: "UTC", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })]);
+        if (typeof ex.lat === "number" && typeof ex.lon === "number" && PH.validGps(ex.lat, ex.lon)) {
+          rows.push([t("vw.iPlace"), ex.lat.toFixed(5) + ", " + ex.lon.toFixed(5)]);
+        }
+        return rows;
+      });
+    }).then(null, function () { return rows; });
+  }
+  // The Preview's title follows the picture on the stage.
+  function pvRetitle(path, size) {
+    var info = pvOverlay && pvOverlay.querySelector(".pv-info");
+    if (!info) return;
+    var st = info.querySelector("strong"), meta = info.querySelector(".pv-meta");
+    if (st) st.textContent = baseName(path);
+    if (meta) meta.textContent = parentOf(path) + (size ? " · " + fmtKB(size) : "");
+  }
+  function renderPicturePreview(path, name) {
+    picStop();
+    var dir = parentOf(path), V = window.OrosViewer;
+    vwNames(dir).then(function (names) {
+      var body = $("pv-body");
+      if (!body || !pvOverlay) return;
+      var g = V.gallery(names, name);
+      if (g.at === -1 || g.list.length > 5000) g = { list: [name], at: 0 };
+      body.textContent = "";
+      body.classList.add("vw-body");
+      var first = true;
+      pic.path = path;
+      pic.view = V.imageView({
+        t: t, name: name, list: g.list, at: g.at,
+        load: function (nm) {
+          var p = join(dir, nm);
+          pic.path = p;
+          return picLoad(p, nm);
+        },
+        shown: function (nm, r) {
+          var p = join(dir, nm);
+          pic.path = p;
+          pic.size = r ? r.size : 0;
+          if (pic.url && (!r || pic.url !== r.url)) { try { URL.revokeObjectURL(pic.url); } catch (e) {} }
+          pic.url = r ? r.url : "";
+          pvTextOff();
+          if (!first) {
+            pvRetitle(p, pic.size);
+            var acts = $("pv-actions"), ob = $("pv-open");
+            if (ob) ob.remove();
+            if (acts) acts.dataset.hasOpen = "";
+            injectOpenButton(p, nm);
+            if (pvDisk()) recentsTouch(p);
+          }
+          first = false;
+          var tb = $("pv-text");
+          if (tb) tb.hidden = !r;
+          if (r) { injectTextButton(p, nm); showAILabel(r.blob); }
+          pic.blob = r ? r.blob : null;
+        },
+        info: function (nm, dims) { return picInfo(join(dir, nm), nm, dims, pic.blob); }
+      });
+      body.appendChild(pic.view.el);
+    });
+  }
+
+  // ---------- OPEN-ALL V3: documents ----------
+  // Books and PDF: Library reads them without adding them (its
+  // preview, "Add to Library" keeps one). Word, OpenDocument and RTF,
+  // sheets and presentations show read-only in the Preview through the
+  // apps' own readers (files/docview.js draws them). Nothing is saved.
+  var DOC_MAX = 100 * 1024 * 1024;
+  function sv() { return SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : ""; }
+  function openBookPreview(path) {
+    if (path.indexOf(ROOT + "/") !== 0) return false;
+    recentsTouch(path);
+    try { window.parent.__orosOpenAt("library", { preview: { path: path } }); return true; } catch (e) { return false; }
+  }
+  function dvLoad(kind) {
+    var v = sv(), has = function (k, k2) { return function () { return !!(window[k] && (!k2 || window[k][k2])); }; };
+    var chain = cleanScript("docview.js" + v, has("OrosDocView"));
+    // the apps' own readers, in the order their pages load them
+    var deps = kind === "document" ? [["../bundle.js", "OrosBundle"], ["../writer/track.js", "WriterTrack"], ["../writer/io.js", "WriterIO"]]
+      : kind === "sheet" ? [["../vendor/xlsx.full.min.js", "XLSX"], ["../spreadsheet/sheetimport.js", "OrosSheetImport"]]
+      : [["../designkit/model.js", "orosDK", "model"], ["../designkit/text.js", "orosDK", "text"], ["../slides/core.js", "OrosSlidesCore"],
+         ["../slides/dk.js", "OrosSlidesDK"], ["../slides/pptx.js", "OrosSlidesPPTX"], ["../slides/odp.js", "OrosOdp"]];
+    deps.forEach(function (dp) {
+      chain = chain.then(function () { return cleanScript(dp[0] + (/vendor\//.test(dp[0]) ? "" : v), has(dp[1], dp[2])); });
+    });
+    return chain;
+  }
+  function dvSheetRows(XLSX, ws) {
+    if (!ws || !ws["!ref"]) return [];
+    var r = XLSX.utils.decode_range(ws["!ref"]);
+    r.e.r = Math.min(r.e.r, r.s.r + 2000);
+    r.e.c = Math.min(r.e.c, r.s.c + 200);
+    return XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "", blankrows: true, range: r });
+  }
+  function renderDocPreview(path, name, kind, size) {
+    var ext = extOf(name);
+    if (size > DOC_MAX) {
+      pvBodySet('<div class="pv-msg">' + escapeHtml(tfmt("dv.big", { size: fmtKB(size) })) + "</div>");
+      return;
+    }
+    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    var o = { t: tfmt, lang: LANG, title: name };
+    Promise.all([dvLoad(kind), PV().read(path)]).then(function (r) {
+      var blob = vwBlob(r[1], name);
+      if (!blob) throw new Error("read");
+      return blob.arrayBuffer();
+    }).then(function (ab) {
+      // the bytes in this page's own ArrayBuffer (the shell's one fails
+      // SheetJS's instanceof checks: an .ods was read as text)
+      var buf = new Uint8Array(ab).slice().buffer;
+      var DV = window.OrosDocView;
+      if (kind === "document") {
+        var IO = window.WriterIO;
+        var parsed = ext === "rtf" ? Promise.resolve(IO.parseTextOf(window.OrosViewer.decodeText(new Uint8Array(buf), LANG), "rtf")) : IO.parseZipBuf(buf, ext);
+        return parsed.then(function (payload) {
+          var body = $("pv-body");
+          if (!body || !pvOverlay) return;
+          var prep = IO.prepareImport(payload || {});
+          body.textContent = "";
+          body.classList.add("dv-body");
+          DV.word(body, prep, o);
+        });
+      }
+      if (kind === "sheet") {
+        var SI = window.OrosSheetImport, XLSX = window.XLSX, book = [];
+        if (ext === "csv" || ext === "tsv") {
+          book.push({ name: name, rows: SI.csvParse(SI.sniffDecode(buf), { rowsCap: 2001, colsCap: 201 }) });
+        } else {
+          var wb = SI.readWorkbook(XLSX, buf);
+          (wb.SheetNames || []).slice(0, 100).forEach(function (sn) { book.push({ name: sn, rows: dvSheetRows(XLSX, wb.Sheets[sn]) }); });
+        }
+        var bd = $("pv-body");
+        if (!bd || !pvOverlay) return;
+        bd.textContent = "";
+        bd.classList.add("dv-body");
+        DV.sheet(bd, book, o);
+        return;
+      }
+      // presentations: Slides' own readers, drawn slide by slide
+      var zip = window.AtelierZip.open(new Uint8Array(buf));
+      var X = window.OrosSlidesPPTX;
+      var labels = { chart: t("dv.chart"), table: t("dv.table"), diagram: t("dv.diagram"), media: t("dv.media"), object: t("dv.object") };
+      var odp = ext === "odp" || (window.OrosOdp.isOdp && window.OrosOdp.isOdp(zip));
+      return (odp ? window.OrosOdp.read(zip, { labels: labels }) : X.read(zip, { labels: labels })).then(function (plan) {
+        var bs = $("pv-body");
+        if (!bs || !pvOverlay) return;
+        bs.textContent = "";
+        bs.classList.add("dv-body");
+        var urls = {};
+        o.W = window.OrosSlidesCore.widthOf(plan.as);
+        o.pic = function (p) {
+          if (urls[p]) return urls[p];
+          var get = typeof plan.get === "function" ? plan.get(p) : zip.bytes(p, X.MAX_MEDIA);
+          urls[p] = get.then(function (b) {
+            if (!b) return "";
+            var u = URL.createObjectURL(new Blob([b], { type: X.mediaType(p) || "" }));
+            pvActiveUrls.push(u);
+            return u;
+          });
+          return urls[p];
+        };
+        DV.deck(bs, plan, o);
+      });
+    }).then(null, function () {
+      if (!pvOverlay) return;
+      pvBodySet('<div class="pv-msg">' + escapeHtml(t("dv.fail")) + "</div>");
+    });
+  }
+
+  // src: where to read (see pvSrc); left out = the orOS disk.
+  function openPreview(path, src) {
+    var name = baseName(path);
+    pvSrc = src || null;
+    PV().stat(path).then(function (st) {
       var size = (st && (st.size || st.bytes)) || 0;
       var mtime = (st && (st.mtime || st.modified)) || null;
-      // Pre-gate: reject extremely large images before loading blob
-      if (size > 10 * 1024 * 1024 && CORE.extOf(name) !== "zip") { // 10 MB threshold
+      // OPEN-ALL V1: video and sound play here, any size (the file is
+      // read from the disk as it plays, never copied).
+      var vk = viewKindOf(name);
+      if (vk === "video" || vk === "audio") {
         buildPreviewShell(path, name, size, mtime);
+        injectOpenButton(path, name);
+        renderMediaPreview(path, name, vk, size);
+        return;
+      }
+      // OPEN-ALL V2: every picture (HEIC, TIFF, RAW, PSD and SVG too),
+      // up to PIC_MAX, with the folder's other pictures.
+      if (vk === "image") {
+        buildPreviewShell(path, name, size, mtime);
+        injectOpenButton(path, name);
+        renderPicturePreview(path, name);
+        return;
+      }
+      // OPEN-ALL V3: books and PDF in Library (not added), the other
+      // documents read-only here
+      if (vk === "book" && pvDisk() && openBookPreview(path)) return;
+      if (vk === "document" || vk === "sheet" || vk === "slides") {
+        buildPreviewShell(path, name, size, mtime);
+        injectOpenButton(path, name);
+        renderDocPreview(path, name, vk, size);
+        return;
+      }
+      buildPreviewShell(path, name, size, mtime);
+      injectOpenButton(path, name);
+      // OPEN-ALL V4: archives list what is inside (each file opens
+      // here), fonts show their letters, the rest gets a card
+      if (vk === "archive" && !(src && src.arc)) { renderArchivePreview(path, size); return; }
+      if (vk === "font") { renderFontPreview(path, name, size); return; }
+      if (!isTextExt(name) || vk) {
+        if (size > PV_TEXT_LIMIT || vk) { renderFileCard(path, name, size, vk); return; }
+        renderTextPreview(path, false, size);
+        return;
+      }
+      // Gate: do not read text files larger than the preview cap
+      if (size > PV_TEXT_LIMIT) {
         pvBodySet('<div class="pv-msg">' +
           escapeHtml(tfmt("pv.bigFile", { n: Math.round(size / 1024) })) +
           "</div>");
         injectEditButton(path, name);
         return;
       }
-      buildPreviewShell(path, name, size, mtime);
-      injectOpenButton(path, name);
-
-      if (CORE.extOf(name) === "zip") {
-        renderZipPreview(path);
-      } else if (isImageExt(name)) {
-        renderImagePreview(path);
-      } else {
-        // Gate: do not read text files larger than the preview cap
-        if (size > PV_TEXT_LIMIT) {
-          pvBodySet('<div class="pv-msg">' +
-            escapeHtml(tfmt("pv.bigFile", { n: Math.round(size / 1024) })) +
-            "</div>");
-          injectEditButton(path, name);
-          return;
-        }
-        renderTextPreview(path);
-      }
+      renderTextPreview(path, false, size);
     }).catch(function () {
       buildPreviewShell(path, name, 0, null);
       pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.notFound")) + '</div>');
@@ -7198,10 +8548,20 @@
     return (bytes / (1024 * 1024)).toFixed(1) + " MB";
   }
 
-  function renderTextPreview(path) {
+  // force: "Open as text" on the card (shown even with NUL bytes)
+  function renderTextPreview(path, force, size) {
     pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
-    FS().readText(path).then(function (text) {
-      var str = String(text !== undefined ? text : "");
+    // OPEN-ALL V3: bytes, decoded as UTF-8 or else the old Windows code
+    // page (a Greek .txt from an old PC reads right), up to 5 MB
+    PV().read(path).then(function (data) {
+      var blob = vwBlob(data, baseName(path));
+      if (!blob) throw new Error("read");
+      return blob.arrayBuffer();
+    }).then(function (buf) {
+      var V = window.OrosViewer;
+      var bytes = new Uint8Array(buf);
+      if (!force && looksBinary(bytes)) throw new Error("binary");
+      var str = V ? V.decodeText(bytes, LANG) : new TextDecoder().decode(bytes);
       var name = baseName(path);
 
       if (str.length > PV_TEXT_LIMIT) {
@@ -7214,19 +8574,82 @@
 
       var ext = extOf(name);
       var html;
-      if (ext === "json") {
+      if (ext === "json" && str.length <= 1024 * 1024) {
         html = renderJsonPretty(str);
       } else if (ext === "md" || ext === "markdown") {
         html = mdToHtml(str);
         injectMdToggle(path, name, str);
+      } else if (ext === "html" || ext === "htm" || ext === "xhtml") {
+        // as a page in a sandboxed frame (no script, no network), or the source
+        cleanScript("docview.js" + sv(), function () { return !!window.OrosDocView; }).then(function () {
+          if (!pvOverlay) return;
+          pvPage(str, name);
+          injectPageToggle(name, str);
+        }, function () { pvBodySet("<pre>" + escapeHtml(str) + "</pre>"); });
+        injectEditButton(path, name);
+        return;
       } else {
         html = "<pre>" + escapeHtml(str) + "</pre>";
+        injectWrapToggle();
       }
       pvBodySet(html);
-      injectEditButton(path, name);
-    }).catch(function () {
-      pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.binary")) + "</div>");
+      if (!force) injectEditButton(path, name);
+    }).catch(function (e) {
+      if (!pvOverlay) return;
+      if (e && e.message === "binary") renderFileCard(path, baseName(path), size || 0, "");
+      else pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.notFound")) + "</div>");
     });
+  }
+  // NUL bytes in the first 8 KB (not UTF-16, which decodeText reads)
+  function looksBinary(b) {
+    if (b.length >= 2 && ((b[0] === 0xFF && b[1] === 0xFE) || (b[0] === 0xFE && b[1] === 0xFF))) return false;
+    for (var i = 0, n = Math.min(b.length, 8192); i < n; i++) if (b[i] === 0) return true;
+    return false;
+  }
+  function pvPage(str, name) {
+    var body = $("pv-body");
+    if (!body) return;
+    body.textContent = "";
+    body.classList.add("dv-body");
+    window.OrosDocView.page(body, str, { title: name });
+  }
+  function injectPageToggle(name, src) {
+    var acts = $("pv-actions");
+    if (!acts || acts.dataset.hasPage) return;
+    acts.dataset.hasPage = "1";
+    var raw = false;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pv-btn";
+    b.innerHTML = MD_SVG + "<span></span>";
+    b.querySelector("span").textContent = t("dv.source");
+    b.addEventListener("click", function () {
+      raw = !raw;
+      var body = $("pv-body");
+      if (raw) { if (body) body.classList.remove("dv-body"); pvBodySet("<pre>" + escapeHtml(src) + "</pre>"); }
+      else pvPage(src, name);
+      b.querySelector("span").textContent = t(raw ? "dv.asPage" : "dv.source");
+    });
+    acts.appendChild(b);
+  }
+  // Long lines: wrapped (the default) or one line each, scrolled sideways
+  function injectWrapToggle() {
+    var acts = $("pv-actions");
+    if (!acts || acts.dataset.hasWrap) return;
+    acts.dataset.hasWrap = "1";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pv-btn";
+    b.textContent = t("dv.noWrap");
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () {
+      var pre = $("pv-body") && $("pv-body").querySelector("pre");
+      if (!pre) return;
+      var off = pre.classList.toggle("pv-nowrap");
+      b.classList.toggle("on", off);
+      b.setAttribute("aria-pressed", off ? "true" : "false");
+    });
+    acts.appendChild(b);
   }
 
   function renderJsonPretty(str) {
@@ -7322,6 +8745,11 @@
   // "Open in Writer" (one app) / "Open with…" (several) in the preview.
   function injectOpenButton(path, name) {
     var acts = $("pv-actions"), apps = appsForFile(name);
+    if (acts && pvSrc && pvSrc.buttons && !acts.dataset.hasSrc) {
+      acts.dataset.hasSrc = "1";
+      pvSrc.buttons(acts, path, name);
+    }
+    if (!pvDisk()) return;
     if (!acts || acts.dataset.hasOpen || !apps.length) return;
     acts.dataset.hasOpen = "1";
     var b = document.createElement("button");
@@ -7372,11 +8800,14 @@
     b.addEventListener("click", function () {
       if (pvText) { pvTextOff(); return; }
       var img = $("pv-body") && $("pv-body").querySelector("img.pv-img");
-      if (!img) return;
+      if (!img || !img.getAttribute("src")) return;
+      // OPEN-ALL V2: the picture on the stage, upright and whole
+      var key = pic.view ? pic.path : path, title = pic.view ? baseName(pic.path) : name;
+      if (pic.view) pic.view.reset();
       b.classList.add("on");
       ocrKit().then(function (K) {
         if (!pvOverlay || !img.isConnected) return null;
-        return K.open({ el: img, key: path, title: name, onClose: function () { pvText = null; b.classList.remove("on"); } });
+        return K.open({ el: img, key: key, title: title, onClose: function () { pvText = null; b.classList.remove("on"); } });
       }).then(function (c) { if (c) pvText = c; else b.classList.remove("on"); }, function () {
         b.classList.remove("on");
         transientNote(t("pv.textFail"));
@@ -7387,7 +8818,7 @@
 
   function injectEditButton(path, name) {
     var acts = $("pv-actions");
-    if (!acts || acts.dataset.hasEdit) return;
+    if (!acts || acts.dataset.hasEdit || !pvDisk()) return;
     acts.dataset.hasEdit = "1";
     var b = document.createElement("button");
     b.type = "button";
@@ -7505,33 +8936,6 @@
     setTimeout(function () { ta.focus(); }, 50);
   }
 
-  function renderImagePreview(path) {
-    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
-    FS().read(path).then(function (data) {
-      var blob;
-      // The Blob comes from the shell's realm (window.parent.orosFS), so
-      // `instanceof Blob` is false inside the app frame: check the tag.
-      var tag = Object.prototype.toString.call(data);
-      if (tag === "[object Blob]" || tag === "[object File]") {
-        blob = data;
-      } else if (tag === "[object ArrayBuffer]") {
-        blob = new Blob([data]);
-      } else if (data && typeof data.length === "number" && !(typeof data === "string")) {
-        blob = new Blob([new Uint8Array(data)]);
-      } else if (typeof data === "string") {
-        blob = bs64ToBlob(data);
-      }
-      if (!blob) throw new Error("unreadable");
-      var url = URL.createObjectURL(blob);
-      pvActiveUrls.push(url);              // FG5: revoked in pvRevokeAll()
-      pvBodySet('<img class="pv-img" alt="" src="' + url + '">');
-      injectTextButton(path, name);
-      showAILabel(blob);
-    }).catch(function () {
-      pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.imageFail")) + "</div>");
-    });
-  }
-
   // AI-MARK: a picture whose XMP (IPTC digital source type) or C2PA
   // manifest says an AI made or changed it gets a "Made with AI" label.
   function looksAI(bytes) {
@@ -7557,15 +8961,6 @@
       meta.appendChild(document.createTextNode(" · "));
       meta.appendChild(tag);
     }).catch(function () {});
-  }
-
-  function bs64ToBlob(b64) {
-    try {
-      var bin = window.atob(b64);
-      var bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new Blob([bytes]);
-    } catch (e) { return null; }
   }
 
   function escapeHtml(s) {
@@ -8823,23 +10218,151 @@
     });
   }
 
-  // Read a ZIP of the disk with atelier/zip.js (AtelierZip.open).
+  // Read an archive: a ZIP with atelier/zip.js (AtelierZip.open), the
+  // others (7z, RAR, tar, tar.gz/.bz2/.xz) with libarchive.js
+  // (vendor/libarchive, already Library's for CBR: loaded on demand,
+  // in its own worker). A lone .gz is unpacked by the browser.
+  // → { names, size(name), bytes(name) → Uint8Array, all?() → { name:
+  // Blob }, close() }. Nothing in an archive is ever run.
+  var ARC_EXT = /\.(zip|7z|rar|tar|tgz|tbz2?|txz|gz|bz2|xz)$/i;
+  var arcLaP = null, arcWorker = null;
+  function arcLib() {
+    if (arcLaP) return arcLaP;
+    var base = new URL("../vendor/libarchive/", location.href).href;
+    arcLaP = import(base + "libarchive.js").then(function (m) {
+      if (!m || !m.Archive) throw new Error("bad");
+      // our own worker handle: one that fails to open is ended here
+      m.Archive.init({ getWorker: function () {
+        arcWorker = new Worker(base + "worker-bundle.js", { type: "module" });
+        return arcWorker;
+      } });
+      return m.Archive;
+    });
+    arcLaP.catch(function () { arcLaP = null; });
+    return arcLaP;
+  }
+  function arcLibOpen(u8, name) {
+    return arcLib().then(function (Archive) {
+      var file = new File([u8], name || "archive", { type: "application/octet-stream" });
+      arcWorker = null;
+      return Archive.open(file).then(function (arc) {
+        // a password-locked archive is said, never asked for
+        return arc.hasEncryptedData().then(function (locked) {
+          if (locked) throw new Error("encrypted");
+          return arc.getFilesArray();
+        }).then(function (list) {
+          var by = {}, names = [];
+          list.slice(0, 20001).forEach(function (x) {
+            if (!x || !x.file) return;
+            var n = String(x.path || "") + String(x.file.name || "");
+            if (!n || Object.prototype.hasOwnProperty.call(by, n)) return;
+            by[n] = x.file;
+            names.push(n);
+          });
+          var closed = false;
+          var close = function () { if (!closed) { closed = true; try { arc.close(); } catch (e) {} } };
+          // libarchive lists nothing for what it can't read
+          if (!names.length) { close(); throw new Error("bad"); }
+          return {
+            names: names,
+            size: function (n) { return by[n] ? by[n].size || 0 : 0; },
+            bytes: function (n) {
+              if (!by[n] || closed) return Promise.reject(new Error("bad"));
+              return by[n].extract().then(function (f) { return f.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }, function (e) {
+                // a 7z can list its names and lock only the contents
+                throw new Error(/encrypt/i.test(String(e && e.message)) ? "locked" : "bad");
+              });
+            },
+            // every file at once (one pass through a solid 7z); the
+            // worker ends after it
+            all: function () {
+              return arc.extractFiles().then(function (tree) {
+                var out = {};
+                (function walk(o, pre, depth) {
+                  if (!o || typeof o !== "object" || depth > 64) return;
+                  Object.keys(o).forEach(function (k) {
+                    var v = o[k];
+                    if (v instanceof Blob) out[pre + k] = v;
+                    else walk(v, pre + k + "/", depth + 1);
+                  });
+                })(tree, "", 0);
+                closed = true;
+                return out;
+              }, function (e) {
+                throw new Error(/encrypt/i.test(String(e && e.message)) ? "locked" : "bad");
+              });
+            },
+            close: close
+          };
+        }, function (e) {
+          try { arc.close(); } catch (x) {}
+          throw e;
+        });
+      }, function (e) {
+        if (arcWorker) { try { arcWorker.terminate(); } catch (x) {} arcWorker = null; }
+        throw e;
+      }).then(null, function (e) {
+        throw new Error(/encrypt/i.test(String(e && e.message)) ? "locked" : "bad");
+      });
+    });
+  }
+  function arcGunzip(u8) {
+    if (typeof DecompressionStream !== "function") return Promise.reject(new Error("bad"));
+    var cap = 1024 * 1048576;
+    var reader = new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    var parts = [], total = 0;
+    return (function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) return;
+        total += r.value.length;
+        if (total > cap) { try { reader.cancel(); } catch (e) {} throw new Error("big"); }
+        parts.push(r.value);
+        return pump();
+      });
+    })().then(function () {
+      var out = new Uint8Array(total), o = 0;
+      parts.forEach(function (p) { out.set(p, o); o += p.length; });
+      return out;
+    }, function (e) { throw new Error(e && e.message === "big" ? "big" : "bad"); });
+  }
+  function arcOne(name, bytes) {
+    var by = {}; by[name] = bytes;
+    return {
+      names: [name],
+      size: function (n) { return by[n] ? by[n].length : 0; },
+      bytes: function (n) { return by[n] ? Promise.resolve(by[n]) : Promise.reject(new Error("bad")); },
+      close: function () {}
+    };
+  }
   function zipOpen(path, io) {
     io = io || DISK_IO;
-    var Z = window.AtelierZip;
-    if (!Z || typeof Z.open !== "function") return Promise.reject(new Error("bad"));
+    var name = baseName(path);
     return io.stat(path).then(function (st) {
       if (st && st.size > ZIP_OPEN_MB * 1048576) throw new Error("big");
       return io.read(path);
     }).then(function (blob) {
-      return blob.arrayBuffer();
+      return (vwBlob(blob, name) || blob).arrayBuffer();
     }).then(function (buf) {
-      try { return Z.open(new Uint8Array(buf)); }
-      catch (e) { throw new Error("bad"); }
+      var u8 = new Uint8Array(buf);
+      if (u8[0] === 0x50 && u8[1] === 0x4b) {
+        var Z = window.AtelierZip;
+        if (!Z || typeof Z.open !== "function") throw new Error("bad");
+        try { var z = Z.open(u8); z.close = function () {}; return z; }
+        catch (e) { throw new Error("bad"); }
+      }
+      // a lone .gz: the browser unpacks it; a tar inside goes on to libarchive
+      if (u8[0] === 0x1f && u8[1] === 0x8b && !/\.(tgz|tar\.gz)$/i.test(name)) {
+        return arcGunzip(u8).then(function (out) {
+          var tar = out.length > 262 && String.fromCharCode(out[257], out[258], out[259], out[260], out[261]) === "ustar";
+          return tar ? arcLibOpen(out, name.replace(/\.gz$/i, ".tar")) : arcOne(name.replace(/\.gz$/i, "") || "file", out);
+        });
+      }
+      return arcLibOpen(u8, name);
     });
   }
   function zipErrorText(e) {
-    return e && e.message === "big" ? tfmt("zip.big", { mb: ZIP_OPEN_MB }) : t("zip.bad");
+    if (e && e.message === "locked") return t("arc.locked");
+    return e && e.message === "big" ? tfmt("zip.big", { mb: ZIP_OPEN_MB }) : t("arc.bad");
   }
 
   // Into a new folder named after the ZIP, next to it.
@@ -8849,12 +10372,15 @@
     zipBusy = true;
     var parent = io.parent(path);
     setJob(tfmt("zip.extracting", { n: 0, t: "…" }));
+    var zz = null;
     zipOpen(path, io).then(function (z) {
+      zz = z;
       var plan = CORE.extractPlan(z.names, z.size);
       if (plan.tooMany || plan.tooBig) { transientNote(tfmt("zip.tooBig", { n: 20000, mb: 1024 })); return null; }
       if (!plan.items.length) { transientNote(t("zip.empty")); return null; }
-      return io.list(parent).then(function (list) {
-        var base = plan.top || baseName(path).replace(/\.zip$/i, "") || t("zip.archive");
+      return Promise.all([io.list(parent), z.all ? z.all() : null]).then(function (got) {
+        var list = got[0], every = got[1];
+        var base = plan.top || baseName(path).replace(/\.tar\.(gz|bz2|xz)$/i, "").replace(ARC_EXT, "") || t("zip.archive");
         var folder = uniqueName(base, list.map(function (e) { return e.name; }));
         var dest = join(parent, folder);
         var cut = plan.top ? plan.top.length + 1 : 0;
@@ -8862,8 +10388,8 @@
           var ok = 0, fail = 0, chain = Promise.resolve();
           plan.items.forEach(function (it) {
             chain = chain.then(function () {
-              return z.bytes(it.name).then(function (b) {
-                return io.write(dest + "/" + it.rel.slice(cut), new Blob([b || new Uint8Array(0)]));
+              return (every ? (every[it.name] ? Promise.resolve(every[it.name]) : Promise.reject(new Error("bad"))) : z.bytes(it.name)).then(function (b) {
+                return io.write(dest + "/" + it.rel.slice(cut), b instanceof Blob ? b : new Blob([b || new Uint8Array(0)]));
               }).then(function () { ok++; }, function () { fail++; }).then(function () {
                 setJob(tfmt("zip.extracting", { n: ok + fail, t: plan.items.length }));
               });
@@ -8877,44 +10403,125 @@
         });
       });
     }).catch(function (e) {
-      transientNote((e && (e.message === "big" || e.message === "bad")) || !io.error ? zipErrorText(e) : (io.error(e) || zipErrorText(e)));
+      transientNote((e && (e.message === "big" || e.message === "bad" || e.message === "locked")) || !io.error ? zipErrorText(e) : (io.error(e) || zipErrorText(e)));
     }).then(function () {
+      if (zz && zz.close) zz.close();
       zipBusy = false;
       setJob("");
       io.refresh();
     });
   }
 
-  // Preview of a .zip: what is inside, and Extract.
-  function renderZipPreview(path) {
+  // ---------- OPEN-ALL V4: archives, fonts, any other file ----------
+  // An archive in the Preview: what is inside, Extract, and each file
+  // opens in the same Preview (read out of the archive in memory, never
+  // written anywhere). The open archive stays while you look inside it.
+  var arc = null;            // { path, z, plan, src } the archive open in the Preview
+  var arcKeep = false;       // the next close is a step inside it
+  function arcDrop() {
+    if (arc && arc.z && arc.z.close) { try { arc.z.close(); } catch (e) {} }
+    arc = null;
+  }
+  // The place that reads the files inside the open archive.
+  function arcSrc(a) {
+    var by = {};
+    a.plan.items.forEach(function (it) { by[a.path + "/" + it.rel] = it; });
+    var io = a.src && a.src.io ? a.src.io : DISK_IO;
+    var last = { p: "", blob: null };     // the file just opened, read once
+    return {
+      arc: a,
+      stat: function (p) { return by[p] ? Promise.resolve({ size: by[p].size }) : Promise.reject(new Error("nf")); },
+      read: function (p) {
+        if (!by[p] || arc !== a) return Promise.reject(new Error("nf"));
+        if (last.p === p && last.blob) return Promise.resolve(last.blob);
+        return a.z.bytes(by[p].name).then(function (b) {
+          last.p = p;
+          last.blob = new Blob([b], { type: mimeForExt(extOf(baseName(p))) });
+          return last.blob;
+        });
+      },
+      ls: function (dir) {
+        var out = [];
+        Object.keys(by).forEach(function (p) { if (parentOf(p) === dir) out.push({ name: baseName(p) }); });
+        return Promise.resolve(out);
+      },
+      buttons: function (acts, path, name) {
+        var back = document.createElement("button");
+        back.type = "button";
+        back.className = "pv-btn";
+        back.textContent = tfmt("arc.back", { name: baseName(a.path) });
+        back.addEventListener("click", function () { arcKeep = true; openPreview(a.path, a.src); });
+        acts.insertBefore(back, acts.firstChild);
+        var ex = document.createElement("button");
+        ex.type = "button";
+        ex.className = "pv-btn";
+        ex.innerHTML = UNZIP_SVG + "<span></span>";
+        ex.querySelector("span").textContent = t("arc.extractOne");
+        ex.addEventListener("click", function () { arcExtractOne(a, by[path], io); });
+        acts.appendChild(ex);
+      }
+    };
+  }
+  // One file out of the archive, next to it, under a free name.
+  function arcExtractOne(a, it, io) {
+    if (!it) return;
+    var parent = io.parent(a.path), leaf = it.rel.split("/").pop();
+    Promise.all([a.z.bytes(it.name), io.list(parent)]).then(function (r) {
+      var nm = uniqueName(leaf, (r[1] || []).map(function (e) { return e.name; }));
+      return io.write(join(parent, nm), new Blob([r[0]])).then(function () {
+        transientNote(tfmt("arc.extractedOne", { name: nm }));
+        io.done(null);
+        io.refresh();
+      });
+    }).catch(function (e) { transientNote(e && e.message === "locked" ? t("arc.locked") : t("arc.extractFail")); });
+  }
+  function renderArchivePreview(path, size) {
     pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    var src = pvSrc, io = src && src.io ? src.io : DISK_IO;
     var acts = $("pv-actions");
-    if (acts && !acts.dataset.hasZip) {
+    if (acts && !acts.dataset.hasZip && (!src || src.io)) {
       acts.dataset.hasZip = "1";
       var b = document.createElement("button");
       b.type = "button";
       b.className = "pv-btn";
       b.innerHTML = UNZIP_SVG + "<span></span>";
       b.querySelector("span").textContent = t("zip.extract");
-      b.addEventListener("click", function () { closePreview(true); zipExtract(path); });
+      b.addEventListener("click", function () { closePreview(true); zipExtract(path, io); });
       acts.appendChild(b);
     }
-    zipOpen(path).then(function (z) {
+    var got = arc && arc.path === path && arc.src === src ? Promise.resolve(arc) : zipOpen(path, io).then(function (z) {
+      arcDrop();
+      arc = { path: path, z: z, plan: CORE.extractPlan(z.names, z.size), src: src };
+      return arc;
+    });
+    got.then(function (a) {
       var body = $("pv-body");
-      if (!body) return;
-      var plan = CORE.extractPlan(z.names, z.size);
-      body.innerHTML = "";
+      if (!body || !pvOverlay) { if (!pvOverlay) arcDrop(); return; }
+      var plan = a.plan, inner = arcSrc(a), V = window.OrosViewer;
+      body.textContent = "";
       var info = document.createElement("p");
       info.className = "pv-zipinfo";
       info.textContent = tfmt("zip.entries", { n: plan.items.length, size: fmtKB(plan.total) });
       body.appendChild(info);
       var ul = document.createElement("ul");
       ul.className = "zip-list";
-      plan.items.slice(0, 500).forEach(function (it) {
+      plan.items.slice(0, 2000).forEach(function (it) {
         var li = document.createElement("li");
-        var n = document.createElement("span");
+        var n = document.createElement("button");
+        n.type = "button";
         n.className = "zn";
         n.textContent = it.rel;
+        n.title = t("arc.openTip");
+        n.addEventListener("click", function () {
+          // an archive in the archive: extract it first
+          if (V && V.kind(it.rel) === "archive") { arcExtractOne(a, it, io); return; }
+          var ip = a.path + "/" + it.rel;
+          inner.read(ip).then(function () {
+            if (!pvOverlay || arc !== a) return;
+            arcKeep = true;
+            openPreview(ip, inner);
+          }, function (e) { transientNote(zipErrorText(e)); });
+        });
         var s = document.createElement("span");
         s.className = "zs";
         s.textContent = fmtKB(it.size);
@@ -8922,15 +10529,121 @@
         li.appendChild(s);
         ul.appendChild(li);
       });
-      if (plan.items.length > 500) {
+      if (plan.items.length > 2000) {
         var more = document.createElement("li");
         more.textContent = "…";
         ul.appendChild(more);
       }
       body.appendChild(ul);
     }).catch(function (e) {
-      pvBodySet('<div class="pv-msg">' + escapeHtml(zipErrorText(e)) + "</div>");
+      if (pvOverlay) renderFileCard(path, baseName(path), size || 0, "archive", zipErrorText(e));
     });
+  }
+
+  // A font: its letters, Greek and Latin, at a few sizes. The browser's
+  // own font checker reads it (a font never runs anything); it is
+  // only for this Preview and leaves with it.
+  var FONT_MAX = 30 * 1024 * 1024, fontFace = null;
+  function fontStop() {
+    if (fontFace) { try { document.fonts.delete(fontFace); } catch (e) {} fontFace = null; }
+  }
+  function renderFontPreview(path, name, size) {
+    if (size > FONT_MAX || typeof FontFace !== "function") { renderFileCard(path, name, size, "font"); return; }
+    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    PV().read(path).then(function (d) {
+      var b = vwBlob(d, name);
+      if (!b) throw new Error("read");
+      return b.arrayBuffer();
+    }).then(function (buf) {
+      fontStop();
+      var fam = "oros-pv-font-" + Date.now();
+      var ff = new FontFace(fam, buf);
+      return ff.load().then(function () {
+        var body = $("pv-body");
+        if (!body || !pvOverlay) return;
+        document.fonts.add(ff);
+        fontFace = ff;
+        body.textContent = "";
+        var box = document.createElement("div");
+        box.className = "pv-font";
+        box.style.fontFamily = '"' + fam + '", system-ui';
+        // the letters by code: Greek capital + small (no final-sigma gap), Latin
+        var pairs = function (a, z) {
+          var out = [];
+          for (var c = a; c <= z; c++) if (c !== 0x3A2) out.push(String.fromCharCode(c, c + 32));
+          return out.join(" ");
+        };
+        var gr = pairs(0x391, 0x3A9), cut = gr.indexOf(String.fromCharCode(0x39D));
+        var marks = [0x3AC, 0x3AD, 0x3AE, 0x3AF, 0x3CC, 0x3CD, 0x3CE, 0x3CA, 0x3CB, 0x390, 0x3C2].map(function (c) { return String.fromCharCode(c); }).join(" ");
+        [[gr.slice(0, cut), 40], [gr.slice(cut), 40], [pairs(0x41, 0x5A), 32],
+         ["0123456789 " + marks + " \u00ab \u00bb \u20ac & @ ? !", 28],
+         [t("font.sample"), 24], [t("font.sample"), 16], ["The quick brown fox jumps over the lazy dog.", 16]].forEach(function (row) {
+          var p = document.createElement("p");
+          p.textContent = row[0];
+          p.style.fontSize = row[1] + "px";
+          box.appendChild(p);
+        });
+        body.appendChild(box);
+      });
+    }).catch(function () {
+      if (pvOverlay) renderFileCard(path, name, size, "font", t("font.fail"));
+    });
+  }
+
+  // Any file the Preview can't show: what it is, and what can be done
+  // (Download, Open with…, Open as text).
+  function renderFileCard(path, name, size, vk, note) {
+    var body = $("pv-body");
+    if (!body) return;
+    body.textContent = "";
+    body.classList.remove("vw-body", "dv-body");
+    var card = document.createElement("div");
+    card.className = "pv-card";
+    var ic = document.createElement("div");
+    ic.className = "pv-card-ic";
+    ic.innerHTML = FILE_SVG;
+    card.appendChild(ic);
+    var nm = document.createElement("strong");
+    nm.textContent = name;
+    card.appendChild(nm);
+    var ext = extOf(name);
+    var meta = document.createElement("p");
+    meta.className = "pv-card-meta";
+    meta.textContent = (ext && ext !== "file" ? tfmt("card.type", { ext: ext.toUpperCase() }) : t("card.plain")) + (size ? " · " + fmtKB(size) : "");
+    card.appendChild(meta);
+    var msg = document.createElement("p");
+    msg.textContent = note || (vk === "book" && !pvDisk() ? t("card.book") : t("card.none"));
+    card.appendChild(msg);
+    var row = document.createElement("div");
+    row.className = "pv-card-row";
+    var dl = document.createElement("button");
+    dl.type = "button";
+    dl.className = "pv-btn primary";
+    dl.textContent = t("menu.download");
+    dl.addEventListener("click", function () { pvDownload(path, name); });
+    row.appendChild(dl);
+    if (pvDisk() && appsForFile(name).length) {
+      var ow = document.createElement("button");
+      ow.type = "button";
+      ow.className = "pv-btn";
+      ow.textContent = t("pv.openWith");
+      ow.addEventListener("click", function () { closePreview(); openInApp(path, true); });
+      row.appendChild(ow);
+    }
+    if (size <= PV_TEXT_LIMIT && vk !== "archive") {
+      var tx = document.createElement("button");
+      tx.type = "button";
+      tx.className = "pv-btn";
+      tx.textContent = t("card.asText");
+      tx.addEventListener("click", function () { renderTextPreview(path, true, size); });
+      row.appendChild(tx);
+    }
+    card.appendChild(row);
+    body.appendChild(card);
+  }
+  // Download from wherever the Preview reads.
+  function pvDownload(path, name) {
+    downloadEntry({ path: path, name: name, dir: false }, pvDisk() ? null : function (p) { return PV().read(p); });
   }
 
   // ---------- 17. Wiring & boot ----------

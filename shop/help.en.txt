@@ -13,6 +13,7 @@ With more than one shop, pick one at the top.
 - `Money`: the month and the year, what is owed to partners, and with orOS Connect the costs and result per product.
 - `Products`: what sold this year, best first. Type in the box to find one.
 - `Partner shares` and `Consignments` appear only when your shop has them (orOS Connect with a revenue-sharing or consignment plugin).
+- `Fixed book price: check` appears when the shop sells a book from [Publishing](app:publish) that is still inside the 18 months of the fixed book price (law 4549/2018) below 90% of its price. Shop asks the shop only for those books, by SKU = ISBN, and changes nothing there; the check stays on this device.
 
 ## orOS Connect (optional)
 Without it, Shop shows WooCommerce's own reports, which every shop has. orOS Connect 1.4 or newer adds the rest: install it on your shop, switch on the module `Data for orOS` and pick the areas you want. It hands over totals only, never a customer's name, email, phone or address. A line under the figures tells you when an area has no source on your shop.

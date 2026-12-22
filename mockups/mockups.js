@@ -529,7 +529,7 @@
       "paper.bulky": "Thick, bulky", "paper.custom": "My own thickness",
       "f.spineIs": "Spine:", "spine.from": "{pages} pages × {cal} mm", "spine.hand": "typed by hand",
       "spine.block": "pages {b}", "f.spineOn": "Set the spine width by hand", "f.spine": "Spine width (mm)",
-      "f.flaps": "Flaps (French flaps)", "f.flapsHc": "Dust jacket with flaps", "f.flapW": "Flap width",
+      "f.mag": "Periodical (thin soft cover)", "f.flaps": "Flaps (French flaps)", "f.flapsHc": "Dust jacket with flaps", "f.flapW": "Flap width",
       "f.round": "Rounded spine", "f.band": "Headband", "f.ribbon": "Ribbon bookmark",
       "aria.bandC": "Headband colour", "aria.ribC": "Ribbon colour",
       "f.cloth": "Cover under the jacket", "f.fin": "Finish", "fin.matte": "Matte", "fin.gloss": "Gloss", "fin.soft": "Soft-touch",
@@ -1100,7 +1100,7 @@
       "paper.bulky": "Χοντρό, αφράτο", "paper.custom": "Δικό μου πάχος",
       "f.spineIs": "Ράχη:", "spine.from": "{pages} σελίδες × {cal} mm", "spine.hand": "με το χέρι",
       "spine.block": "σελίδες {b}", "f.spineOn": "Ορίζω το πάχος της ράχης με το χέρι", "f.spine": "Πάχος ράχης (mm)",
-      "f.flaps": "Αυτιά (γαλλικά αυτιά)", "f.flapsHc": "Κουβερτούρα με αυτιά", "f.flapW": "Πλάτος αυτιού",
+      "f.mag": "Περιοδικό (λεπτό μαλακό εξώφυλλο)", "f.flaps": "Αυτιά (γαλλικά αυτιά)", "f.flapsHc": "Κουβερτούρα με αυτιά", "f.flapW": "Πλάτος αυτιού",
       "f.round": "Στρογγυλή ράχη", "f.band": "Κεφαλάρι", "f.ribbon": "Κορδέλα σελιδοδείκτη",
       "aria.bandC": "Χρώμα κεφαλαριού", "aria.ribC": "Χρώμα κορδέλας",
       "f.cloth": "Εξώφυλλο κάτω από την κουβερτούρα", "f.fin": "Φινίρισμα", "fin.matte": "Ματ", "fin.gloss": "Γυαλιστερό", "fin.soft": "Soft-touch (βελούδινο)",
@@ -1748,6 +1748,8 @@
     $("wire-box").hidden = b.bind !== "sp";
     setVal("f-wire", b.wire);
     $("flaps-row").hidden = !(b.bind === "pb" || b.bind === "hc");
+    $("mag-row").hidden = b.bind !== "pb";
+    setChk("f-mag", b.mag);
     setChk("f-spineOn", b.spine > 0);
     var noSpine = b.bind === "ss" || b.bind === "sp";
     $("spine-sub").hidden = noSpine;
@@ -2551,6 +2553,7 @@
       change("book", function (p) { if (isFinite(v) && v >= 1) p.bk.spine = v; });
       $("f-spine").value = cur.bk.spine;
     });
+    $("f-mag").addEventListener("change", function () { change("book", function (p) { p.bk.mag = $("f-mag").checked ? 1 : 0; }); });
     $("f-flaps").addEventListener("change", function () { change("book", function (p) { p.bk.flaps = $("f-flaps").checked ? 1 : 0; }); });
     $("f-flapW").addEventListener("input", function () { change("book", function (p) { p.bk.flapW = +$("f-flapW").value; }); });
     ["round", "band", "ribbon"].forEach(function (k) {

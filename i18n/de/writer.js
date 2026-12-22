@@ -230,6 +230,8 @@ orosPack("de", "writer", {
  "io.docx.desc": "Bearbeitbar in Word, LibreOffice, Google Docs.",
  "io.docx.name": "Word-Dokument",
  "io.docx.note": "Große Dokumente können etwas dauern",
+ "io.odt.desc": "Bearbeitbar in LibreOffice und jedem ODF-Programm.",
+ "io.odt.name": "OpenDocument-Text",
  "io.exportfailed": "Export fehlgeschlagen",
  "io.gdocs": "Aus Google Docs…",
  "io.gdocsWait": "Melde dich bei Google an und wähle dann ein Dokument.",

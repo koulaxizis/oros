@@ -38,7 +38,11 @@ const PENDING = [
 
 const apps = JSON.parse(read("apps.json")).apps.filter((a) => a.type !== "external");
 const appIds = new Set(apps.map((a) => a.id));
-const topics = JSON.parse(read("help/topics.json")).topics.map((t) => t.id);
+// Generated topics (gen: true, TOOLS-1/BYHAND-1) are built from tools.json and
+// byhand.json by help/gen.js: they have no page files but are valid link targets.
+const topicList = JSON.parse(read("help/topics.json")).topics;
+const allTopics = topicList.map((t) => t.id);
+const topics = topicList.filter((t) => !t.gen).map((t) => t.id);
 const LANGS = ["en", "el"];
 
 // Every page file in the repo: topics + <app>/help.<lang>.txt.
@@ -227,7 +231,7 @@ test("pages: every link resolves", () => {
       } else if (tg.kind === "help") {
         const [k, id, sec] = tg.route.split("/");
         const file = k === "t" ? `help/topics/${id}.${p.lang}.txt` : `${id}/help.${p.lang}.txt`;
-        if (k === "t") assert.ok(topics.includes(id), `${p.file}: unknown topic ${m[2]}`);
+        if (k === "t") assert.ok(allTopics.includes(id), `${p.file}: unknown topic ${m[2]}`);
         else assert.ok(exists(`${id}/index.html`), `${p.file}: unknown app ${m[2]}`);
         if (exists(file) && sec) {
           assert.ok(sectionIds(file).has(sec), `${p.file}: no section "${sec}" in ${file}`);
@@ -257,4 +261,22 @@ test("offline: once Help is precached, every page is precached", () => {
   const want = ["help/topics.json"].concat(pageFiles().filter((p) => p.kind === "t" || appIds.has(p.id))
     .map((p) => p.file));
   want.forEach((u) => assert.ok(list.includes(`"${u}"`), `sw.js PRECACHE_URLS: add "${u}"`));
+});
+
+test("TOOL-GUIDE: a guide per local tool (EN, EL, DE), grouped, opened by the Software Center", () => {
+  const ids = ["ghostscript", "qpdf", "imagemagick", "exiftool", "tesseract", "ffmpeg", "pandoc", "blender", "realesrgan"];
+  const list = JSON.parse(read("help/topics.json")).topics;
+  ids.forEach((id) => {
+    const tp = list.find((x) => x.id === "tool-" + id);
+    assert.ok(tp && tp.group === "tools", id);
+    ["en", "el"].forEach((l) => {
+      const pg = H.parsePage(read(`help/topics/tool-${id}.${l}.txt`));
+      assert.ok(pg.title && pg.blocks.filter((b) => b.t === "h2").length === 5, id + " " + l);
+    });
+    assert.ok(H.parsePage(read(`i18n/de/help/topics/tool-${id}.txt`)).title, id + " de");
+  });
+  const sh = read("shell.js");
+  assert.ok(sh.includes('document.documentElement.setAttribute("data-oros-help-open", "1")'));
+  assert.ok(sh.includes("if (!/^t\\/tool-[a-z0-9-]{1,40}$/.test(r)) return;"));
+  assert.ok(read("help/help.js").includes('t("nav.tools")') && read("i18n/de/help.js").includes('"nav.tools"'));
 });
