@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.77.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.79.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11532,6 +11532,9 @@
         { name: "Esri World Imagery", url: "https://www.esri.com/",
           by: "Esri, Maxar, Earthstar Geographics", lic: { k: "cr.lic.esri-world" },
           k: "cr.esri-world" },
+        { name: "OSM Editor Layer Index", url: "https://github.com/osmlab/editor-layer-index",
+          by: "osmlab and contributors", lic: "CC BY-SA 3.0",
+          k: "cr.eli" },
         { name: "OpenTopoMap", url: "https://opentopomap.org/",
           by: "OpenTopoMap; data by OpenStreetMap contributors, SRTM", lic: "CC-BY-SA (style), ODbL (data)",
           k: "cr.opentopomap" },

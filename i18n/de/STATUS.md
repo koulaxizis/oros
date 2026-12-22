@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 58656 of 58704 (99%)
+- Strings: 58685 of 58733 (99%)
 - Help pages: 176 of 176 (100%)
 - Shown in the language list: yes
 
@@ -92,7 +92,7 @@ en and el); translators change them there, not in a pack.
 | mahjong | 100% | 70 / 70 |
 | mail | 100% | 520 / 520 |
 | mancala | 100% | 61 / 61 |
-| maps | 100% | 2099 / 2099 (4 in the code) |
+| maps | 100% | 2127 / 2127 (4 in the code) |
 | mastermind | 100% | 74 / 74 |
 | mathkit | 100% | 32 / 32 |
 | maze | 100% | 123 / 123 |
@@ -144,7 +144,7 @@ en and el); translators change them there, not in a pack.
 | settings | 100% | 2343 / 2343 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1987 / 1987 |
+| shell | 100% | 1988 / 1988 |
 | shop | 100% | 219 / 219 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |

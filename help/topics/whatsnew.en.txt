@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.79.00
+- **Islands in the top bar, one per group.** With the look `Islands` the bar now floats each group on its own: the menu with its actions, the open apps (on the USB also program windows such as Claude or REAPER), the cards, the status icons, and the clock with Quick settings.
+
+## Version 10.78.00
+- **Satellite imagery for mapping.** Maps › Layers › Satellite imagery offers only imagery that may be traced for OpenStreetMap, dated Esri Wayback images with the capture date, the map drawn over the image, and side-by-side compare.
+
 ## Version 10.77.00
 - **Every tool in one place.** Help › Tools lists every tool orOS works with and where it lives; Help › Everything by hand shows the button for each job of the Assistant and Claude. Settings › System › Tools shows them too and installs the programs on this computer.
 - **New buttons.** Studio › Rhythms, Shop › Change (prices, stock, texts, drafts, orders, sales, coupons), Pad › Tools › Site check.
