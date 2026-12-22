@@ -239,7 +239,7 @@
       "vo.title": "Speak to the Assistant", "vo.need": "What you say is turned into text on this device by the Whisper speech model; the sound never leaves the device and nothing is sent before you press Send. The model downloads once and then works offline.",
       "vo.tiny": "Small and quick ({mb} MB)", "vo.base": "More accurate, better for Greek ({mb} MB)",
       "vo.small": "Best, much better Greek, on the graphics card ({mb} MB)", "set.voiceChange": "Change the model",
-      "set.voiceLang": "The language you speak", "set.voiceLangUi": "Like orOS (Greek or German), otherwise automatic", "set.voiceLangAuto": "Find it automatically",
+      "set.voiceLang": "The language you speak", "set.voiceLangUi": "Like orOS (Greek), otherwise automatic", "set.voiceLangAuto": "Find it automatically",
       "vo.go": "Download and start", "vo.none": "Nothing was heard. Try again a little closer to the microphone.",
       "vo.fail": "Speech could not be turned into text on this device.", "vo.net": "The speech model could not be downloaded. Check the connection and try again.",
       "vo.mic": "The microphone is not available. Allow it for this app and try again.", "vo.max": "Recording stops by itself after two minutes.",
@@ -1110,7 +1110,7 @@
       "vo.title": "Μίλα στον Βοηθό", "vo.need": "Αυτό που λες γίνεται κείμενο σε αυτή τη συσκευή από το μοντέλο ομιλίας Whisper· ο ήχος δεν φεύγει ποτέ από τη συσκευή και τίποτα δεν στέλνεται πριν πατήσεις Αποστολή. Το μοντέλο κατεβαίνει μία φορά και μετά δουλεύει χωρίς σύνδεση.",
       "vo.tiny": "Μικρό και γρήγορο ({mb} MB)", "vo.base": "Πιο ακριβές, καλύτερο για ελληνικά ({mb} MB)",
       "vo.small": "Το καλύτερο, πολύ καλύτερα ελληνικά, στην κάρτα γραφικών ({mb} MB)", "set.voiceChange": "Αλλαγή μοντέλου",
-      "set.voiceLang": "Η γλώσσα που μιλάς", "set.voiceLangUi": "Όπως το orOS (ελληνικά ή γερμανικά), αλλιώς αυτόματα", "set.voiceLangAuto": "Να τη βρίσκει μόνο του",
+      "set.voiceLang": "Η γλώσσα που μιλάς", "set.voiceLangUi": "Όπως το orOS (ελληνικά), αλλιώς αυτόματα", "set.voiceLangAuto": "Να τη βρίσκει μόνο του",
       "vo.go": "Λήψη και έναρξη", "vo.none": "Δεν ακούστηκε τίποτα. Δοκίμασε ξανά λίγο πιο κοντά στο μικρόφωνο.",
       "vo.fail": "Η ομιλία δεν έγινε κείμενο σε αυτή τη συσκευή.", "vo.net": "Το μοντέλο ομιλίας δεν κατέβηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       "vo.mic": "Το μικρόφωνο δεν είναι διαθέσιμο. Επίτρεψέ το σε αυτή την εφαρμογή και δοκίμασε ξανά.", "vo.max": "Η ηχογράφηση σταματά μόνη της μετά από δύο λεπτά.",
@@ -5322,7 +5322,7 @@
   // a report note: a known key in the user's language, else the app's own words (Studio's measured numbers, an import's report)
   function edNote(k) { var s = t("ed.note." + k); return s === "ed.note." + k ? String(k) : s; }
   function edT(app, k, p) { var s = t(k + "." + app, p); return s === k + "." + app ? t(k, p) : s; }
-  function edQuote(s) { return LANG === "el" ? "\u00ab" + s + "\u00bb" : LANG === "de" ? "\u201e" + s + "\u201c" : "\u201c" + s + "\u201d"; }
+  function edQuote(s) { return LANG === "el" ? "\u00ab" + s + "\u00bb" : "\u201c" + s + "\u201d"; }
   function edName(pre, v) { var s = t(pre + v); return s === pre + v ? String(v) : s; }
   function editWords(st, mod, app) {
     var args = mod.CATALOG[st.op].args, parts = [];
@@ -12257,7 +12257,7 @@
         var ac = new AbortController(), timer = setTimeout(function () { ac.abort(); }, 30000);
         callModel(pid, [{ r: "user", text: "Reply with the single word: OK" }], {}, ac.signal, null).then(function (r) {
           var said = String(r && r.text || "").replace(/\s+/g, " ").trim().slice(0, 60);
-          tstat.textContent = t("set.testOk", { name: provName(pid), model: modelOf(pid) }) + (said ? (LANG === "el" ? " \u00ab" + said + "\u00bb" : LANG === "de" ? " \u201e" + said + "\u201c" : " \u201c" + said + "\u201d") : "");
+          tstat.textContent = t("set.testOk", { name: provName(pid), model: modelOf(pid) }) + (said ? (LANG === "el" ? " \u00ab" + said + "\u00bb" : " \u201c" + said + "\u201d") : "");
           tstat.classList.add("ok");
         }, function (e) {
           tstat.textContent = testErr(e, pid, ac.signal.aborted);
@@ -13313,12 +13313,12 @@
       document.head.appendChild(sc);
     });
   }
-  // the language the person speaks: their choice (Settings › Voice input), else Greek/German with that orOS language, else automatic
+  // the language the person speaks: their choice (Settings › Voice input), else Greek with a Greek orOS, else automatic
   function voLang() {
     var A = window.MontageASR;
-    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" || LANG === "de" ? LANG : "auto");
+    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" ? LANG : "auto");
   }
-  function voLangs() { var A = window.MontageASR; return A && A.SPEAK_AUTO ? A.SPEAK_AUTO : ["el", "en", "de"]; }
+  function voLangs() { var A = window.MontageASR; return A && A.SPEAK_AUTO ? A.SPEAK_AUTO : ["el", "en"]; }
   function voDraw(note) {
     var b = $("mic-btn");
     if (!b) return;

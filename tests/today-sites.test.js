@@ -51,13 +51,11 @@ test("the widget is on the board, reads only, opens links through ext.js", () =>
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.sites", "d.sites", "si.upd", "si.bak", "si.ssl", "si.err", "si.hlt", "si.ok", "si.none", "si.need", "si.row", "si.open"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Your sites`/);
   assert.match(read("today/help.el.txt"), /`Ιστότοποί σου`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Deine Websites`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-70 · Πίνακας proposal 20/);
 });

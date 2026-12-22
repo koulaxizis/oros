@@ -72,9 +72,7 @@ test("assistant.js: scheduled runs over the month are skipped once; runs stop at
   assert.match(SRC, /if \(ro && rtCtx\.tok >= rtCtx\.lim\) \{/);
   assert.match(SRC, /var mr = RT\.monthAdd\(data\.rr\[x\.r\.id\] \|\| null, now, x\.tok\);/);
   assert.match(SRC, /mtok: \+mtok\.value/);
-  const DE = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
   for (const k of ["rt.f.mtok", "rt.monthStop", "rt.month", "rt.lastSkip", "rt.why.month", "rt.nMonth", "rt.nMonthBody"]) {
     assert.equal(SRC.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(DE.includes('"' + k + '":'), k + " DE");
   }
 });

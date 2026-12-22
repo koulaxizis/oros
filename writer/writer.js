@@ -2938,7 +2938,7 @@ window.WriterCatHost = {
   t: t, toast: showToast, openDialog: openDialog, wConfirm: wConfirm, wPrompt: wPrompt, openMenu: openMenu,
   docs: () => state.docs.filter(d => !d.del), getDoc: getDoc, activeDoc: activeDoc, flushSave: flushSave,
   untitled: tabLabel, lang: () => window.orosLang || 'en',
-  locale: () => (window.orosLang === 'el' ? 'el-GR' : window.orosLang === 'de' ? 'de-DE' : 'en-US'),
+  locale: () => (window.orosLang === 'el' ? 'el-GR' : 'en-US'),
   fs: catFs,
   openFile: accept => { const h = dialogHost(); return h ? h.openFile(accept) : localPickFile(accept); },
   importFileAsDoc: file => ioParseFile(file).then(res => {

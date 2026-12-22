@@ -49,7 +49,7 @@ test("Whisper small (DICT-3): own keys, the WebGPU runtime, parts from the large
   assert.equal(A.MODELS.small.gpu, true);
 });
 
-test("the language you speak: a choice wins, else Greek/German orOS, else the browser's, else automatic among el/en/de", () => {
+test("the language you speak: a choice wins, else Greek orOS, else the browser's, else automatic among el/en/de", () => {
   const vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
   const src = fs.readFileSync(path.join(__dirname, "../montage/asr.js"), "utf8");
   function load(store, langs) {
@@ -62,7 +62,7 @@ test("the language you speak: a choice wins, else Greek/German orOS, else the br
     return win.MontageASR;
   }
   assert.equal(load({}, ["en-US"]).speakLang("el"), "el");
-  assert.equal(load({}, ["en-US"]).speakLang("de"), "de");
+  assert.equal(load({}, ["en-US"]).speakLang("de"), "auto");   // no German orOS any more (LANG-0)
   assert.equal(load({}, ["en-US", "el-GR"]).speakLang("en"), "el");   // English orOS, Greek browser
   assert.equal(load({}, ["en-US"]).speakLang("en"), "auto");
   const store = {}, A2 = load(store, ["en-US"]);
@@ -73,7 +73,7 @@ test("the language you speak: a choice wins, else Greek/German orOS, else the br
   assert.equal(A2.speakChoice(), "el");
   A2.setSpeakLang("");
   assert.equal(A2.speakChoice(), "");
-  assert.deepEqual(Array.from(A2.SPEAK_AUTO), ["el", "en", "de"]);
+  assert.deepEqual(Array.from(A2.SPEAK_AUTO), ["el", "en"]);
   // detection keeps to opts.langs; the Assistant and Notes pass them
   assert.match(src, /only && only\.indexOf\(code\) < 0/);
   assert.match(fs.readFileSync(path.join(__dirname, "../montage/listen.js"), "utf8"), /langs: o\.langs/);

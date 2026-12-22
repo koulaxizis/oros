@@ -68,18 +68,6 @@
       ty: { "ty-receipt": "Απόδειξη", "ty-invoice": "Τιμολόγιο", "ty-bill": "Λογαριασμός", "ty-contract": "Σύμβαση",
             "ty-warranty": "Εγγύηση", "ty-insurance": "Ασφάλιση", "ty-tax": "Φορολογικό", "ty-bank": "Τράπεζα",
             "ty-vehicle": "Όχημα", "ty-cert": "Πιστοποιητικό", "ty-other": "Άλλο" }
-    },
-    de: {
-      exIn: "{t} läuft in {n} Tagen ab", ex1: "{t} läuft morgen ab",
-      ex0: "{t} läuft heute ab", exPast: "{t} ist vor {n} Tagen abgelaufen", exPast1: "{t} ist gestern abgelaufen",
-      kp: "{t}: lange genug aufbewahrt (bis {d})",
-      feedEx: "{t} läuft ab", feedKp: "{t}: aufbewahren bis",
-      doc: "Ein Dokument", "ty-medical": "Ein medizinisches Dokument", "ty-id": "Ein Ausweis oder Pass", pv: "Ein privates Dokument",
-      sDoc: "Dokument", sTags: "Schlagwörter", sFrom: "Von", sAmt: "Betrag", sEx: "Läuft ab", sKp: "Aufbewahren bis",
-      sForever: "für immer", sNote: "Notiz", sFile: "Datei", sText: "Text",
-      ty: { "ty-receipt": "Beleg", "ty-invoice": "Rechnung", "ty-bill": "Abrechnung", "ty-contract": "Vertrag",
-            "ty-warranty": "Garantie", "ty-insurance": "Versicherung", "ty-tax": "Steuer", "ty-bank": "Bank",
-            "ty-vehicle": "Fahrzeug", "ty-cert": "Bescheinigung", "ty-other": "Sonstiges" }
     }
   };
 

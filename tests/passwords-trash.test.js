@@ -92,14 +92,12 @@ test("PW-K8 breach check: off by default, 5 hex of SHA-1 with padding, no cookie
 });
 
 test("PW-K7…K9 strings in EN, EL and DE; help in all three", () => {
-  const pm = read("passwords", "pmapp.js"), de = read("i18n", "de", "passwords.js");
+  const pm = read("passwords", "pmapp.js");
   const keys = ["v.trashConfirm", "v.trashed", "m.check", "m.trash", "tr.title", "tr.hint", "tr.restore", "tr.now", "tr.emptyAll",
                 "set.hibp", "set.hibpHint", "ck.title", "ck.pwned", "ck.reused", "ck.weak", "ck.http", "ck.exp", "ck.checking", "ck.offline"];
   for (const k of keys) {
     assert.equal(pm.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   assert.match(read("passwords", "help.en.txt"), /## Security check/);
   assert.match(read("passwords", "help.el.txt"), /## Έλεγχος ασφάλειας/);
-  assert.match(read("i18n", "de", "help", "passwords.txt"), /## Sicherheitscheck/);
 });

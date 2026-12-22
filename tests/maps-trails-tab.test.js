@@ -89,9 +89,6 @@ test("wiring: Discover tab, elevation, strings in EN, EL and DE, help", () => {
   const STR = vm.runInNewContext("(" + m[1] + ")", {});
   assert.deepEqual(Object.keys(STR.en).sort(), Object.keys(STR.el).sort(), "EN and EL have the same keys");
   ["all", "foot", "bike", "mtb"].forEach(k => assert.ok(STR.en["trt.f." + k] && STR.el["trt.f." + k]));
-  const de = read("i18n/de/maps.js");
-  Object.keys(STR.en).forEach(k => assert.ok(de.indexOf('"' + k + '"') >= 0, "de " + k));
   assert.match(read("maps/help.en.txt"), /Discover › `Trails`/);
   assert.match(read("maps/help.el.txt"), /`Μονοπάτια`/);
-  assert.match(read("i18n/de/help/maps.txt"), /`Touren`/);
 });

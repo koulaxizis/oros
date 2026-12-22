@@ -54,7 +54,7 @@
     }
   };
 
-  // Pack languages (German…) come from i18n/<code>/help.js, like help.js.
+  // Pack languages (French…) come from i18n/<code>/help.js, like help.js.
   function langOf(l) {
     if (l === "el" || l === "en") return l;
     if (l && root.orosI18n && !S[l]) root.orosI18n.table(S, "help", l);

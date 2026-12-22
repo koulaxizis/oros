@@ -145,5 +145,4 @@ test("rebuilt PDFs, Scribus files and new documents kern; the style editor has t
   assert.match(read("layout/panels.js"), /flags\.appendChild\(triState\(t\("sty\.kern"\), st\.ext, "kern"\)\);/);
   const ly = read("layout/layout.js");
   assert.equal(ly.split('"sty.kern":').length - 1, 2);
-  assert.ok(read("i18n/de/layout.js").includes('"sty.kern":'));
 });

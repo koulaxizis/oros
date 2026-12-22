@@ -57,16 +57,14 @@ test("helper: Claude only sends every way into the Assistant to Claude", () => {
 });
 
 test("helper: strings in EN, EL and DE", () => {
-  const de = read("i18n/de/settings.js"), tr = read("translations.js"), deSh = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   ["hp.title", "hp.hint", "hp.both", "hp.assistant", "hp.claude", "hp.now.both", "hp.now.assistant", "hp.now.claude",
    "hp.sure", "hp.sure.yes", "hp.sure.no", "gt.helper", "w.helper"].forEach((k) => {
     assert.ok(C.t("en", k) !== k, "en " + k);
     assert.ok(C.t("el", k) !== k, "el " + k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
   ["gate.ask.helper", "search.askClaude", "helper.copied"].forEach((k) => {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, "translations " + k);
-    assert.ok(deSh.includes('"' + k + '":'), "de shell " + k);
   });
   assert.ok(C.findItem("helper"));
 });

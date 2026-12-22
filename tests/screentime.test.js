@@ -439,20 +439,15 @@ test("shell wiring: late bundle, note() before the front app changes, Settings b
   assert.match(SHELL, /screentime: window\.orosScreenTime \? window\.orosScreenTime\.snapshot\(\) : null/);
 });
 
-test("settings: section, search rows, strings in EN/EL/DE, durations", () => {
+test("settings: section, search rows, strings in EN/EL, durations", () => {
   assert.ok(C.SECTIONS.includes("screentime"));
   assert.match(APP, /screentime: secScreenTime/);
   assert.match(APP, /ICON = \{[\s\S]*?\n    screentime: '<svg/);
   assert.match(APP, /go\("screentime", true\)/, "a link from Settings › Device");
   const keys = Object.keys(C.STRINGS.en).filter((k) => /^(st\.|s\.screentime|d\.screentime|w\.screentime)/.test(k));
   assert.ok(keys.length >= 12, "strings: " + keys.length);
-  const de = {};
-  global.orosPack = (l, n, o) => Object.assign(de, o);
-  require("../i18n/de/settings.js");
-  delete global.orosPack;
   keys.forEach((k) => {
     assert.ok(C.STRINGS.el[k], "el " + k);
-    assert.ok(de[k], "de " + k);
   });
   // The section itself loads on first open (settings/screentime.js +
   // screentime.css, Settings size budget); its own strings join the tables.
@@ -464,7 +459,6 @@ test("settings: section, search rows, strings in EN/EL/DE, durations", () => {
   assert.ok(Object.keys(own.en).length >= 8);
   Object.keys(own.en).forEach((k) => {
     assert.ok(own.el[k], "el " + k);
-    assert.ok(de[k], "de " + k);
     assert.equal(C.STRINGS.en[k], undefined, k + " lives in one place");
   });
   assert.equal(w.SettingsCore.STRINGS.en["st.hint"], own.en["st.hint"], "merged on load");
