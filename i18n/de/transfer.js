@@ -236,5 +236,7 @@ orosPack("de", "transfer", {
  "nb.stopped": "{who} hat das Senden beendet",
  "nb.late": "Keine Antwort rechtzeitig: {who} bekam ein Nein",
  "nb.fail": "{n} kamen nicht vollständig an",
- "nb.title": "Dateien aus der Nähe"
+ "nb.title": "Dateien aus der Nähe",
+ "near.phone": "„Dateien in der Nähe“ auf diesem Handy öffnen",
+ "near.st.phone": "Auf diesem Handy sendet und empfängt die orOS-App Dateien in der Nähe auf einem eigenen Bildschirm, solange er offen ist."
 });

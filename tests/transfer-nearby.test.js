@@ -76,3 +76,23 @@ test("the shell loads it, deferred, and the card writes only text", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "transfer", "nearby.js"), "utf8");
   assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML|eval\(|new Function/);
 });
+
+test("the orOS Android app has its own Files nearby screen; single apps never do (NEAR-A)", () => {
+  const G = require("../android/tools/gen.js");
+  const web = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.webmanifest"), "utf8"));
+  const xml = G.build(web)["AndroidManifest.xml"];
+  assert.match(xml, /android:name="\.NearbyActivity"[\s\S]*?android:scheme="oros-near"/);
+  assert.match(xml, /CHANGE_WIFI_MULTICAST_STATE/);
+  assert.ok(G.REMOVE_NODES.some((n) => n[0] === "activity" && n[1] === ".NearbyActivity"), "removed from single and page apps");
+  const java = fs.readFileSync(path.join(__dirname, "..", "android/app/src/main/java/online/useoros/twa/PhoneBridge.java"), "utf8");
+  assert.match(java, /o\.put\("near", FULL\)/);
+  const phone = fs.readFileSync(path.join(__dirname, "..", "phone.js"), "utf8");
+  assert.match(phone, /scheme=oros-near;package=online\.useoros\.twa;end/);
+  const nb = fs.readFileSync(path.join(__dirname, "..", "android/app/src/main/java/online/useoros/twa/Nearby.java"), "utf8");
+  assert.match(nb, /if \(!got\.equals\(want\)\) throw new java\.security\.cert\.CertificateException\("fingerprint"\)/, "https only to the announced certificate");
+  assert.match(nb, /respond\(out, 403, null\)/, "no answer is no");
+  for (const d of ["values", "values-el", "values-de"]) {
+    const s = fs.readFileSync(path.join(__dirname, "..", "android/app/src/main/res", d, "strings.xml"), "utf8");
+    for (const k of ["nb_title", "nb_accept", "nb_decline", "nb_fail_fp"]) assert.match(s, new RegExp('name="' + k + '"'), d + " " + k);
+  }
+});

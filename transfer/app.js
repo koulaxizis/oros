@@ -58,6 +58,8 @@
       "near.fail.unreachable": "{dev} cannot be reached. Is it still on the same Wi-Fi?",
       "near.fail.other": "Sending to {dev} did not work.",
       "near.from": "from {dev}",
+      "near.phone": "Open Files nearby on this phone",
+      "near.st.phone": "On this phone the orOS app sends and receives files nearby on a screen of its own, while it is open.",
       "hist.empty": "No transfers yet. Finished ones are listed here, on every device you sync.",
       "hist.sent": "Sent to {dev}", "hist.recv": "Received from {dev}", "hist.someone": "another device",
       "hist.sum": "{n} files · {s}", "hist.one": "1 file · {s}",
@@ -218,6 +220,8 @@
       "near.fail.unreachable": "Το {dev} δεν απαντά. Είναι ακόμη στο ίδιο Wi-Fi;",
       "near.fail.other": "Η αποστολή στο {dev} δεν πέτυχε.",
       "near.from": "από {dev}",
+      "near.phone": "Άνοιγμα «Αρχεία από κοντά» σε αυτό το κινητό",
+      "near.st.phone": "Σε αυτό το κινητό η εφαρμογή orOS στέλνει και δέχεται αρχεία από κοντά σε δική της οθόνη, όσο είναι ανοιχτή.",
       "hist.empty": "Καμία μεταφορά ακόμα. Όσες τελειώνουν εμφανίζονται εδώ, σε κάθε συσκευή που συγχρονίζεις.",
       "hist.sent": "Στάλθηκε σε {dev}", "hist.recv": "Λήφθηκε από {dev}", "hist.someone": "άλλη συσκευή",
       "hist.sum": "{n} αρχεία · {s}", "hist.one": "1 αρχείο · {s}",
@@ -1498,9 +1502,12 @@
   // turns it on, lists devices and sends the files chosen in Send.
   var nearSend = null, nearOff = null, nearList = [], nearAsked = false;
   function NB() { try { var p = shell(); return (p && p.orosNearby) || null; } catch (e) { return null; } }
+  function PH() { try { var p = shell(); return p && p.orosPhone && p.orosPhone.canNear && p.orosPhone.canNear() ? p.orosPhone : null; } catch (e) { return null; } }
   function nearStatus() {
     var nb = NB(), st = nb ? (nb.on() ? nb.status() : "off") : "web";
     if (st === "off" && nb && nb.on()) st = "nobridge";
+    if (PH()) { nb = null; st = "phone"; }      // the orOS Android app: its own screen (NEAR-A)
+    show("near-phone", st === "phone");
     $("near-status").textContent = t("near.st." + st);
     $("near-status").classList.toggle("warn", st === "nobridge" || st === "old" || st === "busy");
     show("near-get", st === "nobridge" || st === "old");
@@ -1558,7 +1565,7 @@
     nb.devices(full).then(nearDevs, nearStatus);
   }
   function nearOpen() {
-    var nb = NB();
+    var nb = PH() ? null : NB();
     if (nb && !nearOff) nearOff = nb.onChange(function (what) {
       if (what === "status") { nearStatus(); if (NB().status() === "ok") nearLook(false); }
       else if (what === "state") { nearStatus(); nearDevs(); }
@@ -1612,6 +1619,7 @@
   }
   function nearWire() {
     $("tab-near").addEventListener("click", function () { tab("near"); });
+    $("near-phone-go").addEventListener("click", function () { var ph = PH(); if (ph) ph.near(); });
     $("near-on").addEventListener("change", function () {
       var nb = NB();
       if (!nb) return;
