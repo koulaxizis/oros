@@ -64,6 +64,17 @@ In the bar, before you type, your last commands are listed; tap one to use it ag
 
 The same commands work in a small bar over any app: press [[Ctrl+Alt+Shift+K]]. In the orOS Android app, the magnifier button of the home-screen widgets opens the same bar. Anything that is not a command is a normal search, and with the [Assistant](app:assistant) installed the last row asks it. Commands are understood on your device; nothing is sent anywhere.
 
+### Prefixes: tell the bar where to look
+Start the line with one character and the bar looks in one place only. The character turns into a small label in front of the field; [[Backspace]] in an empty field (or a tap on the label) takes it away. With the field empty, the bar shows the prefixes in one row; tap one to start with it.
+- `/` **Files**: file and folder names and tag names in [Files](app:files), e.g. `/invoice`.
+- `>` **Settings**: your Quick settings switches (Dark style, Do Not Disturb or your focus mode, Night Light, Keep awake, Energy saver, Large text, High contrast, Colour filter, Reduce motion). [[Enter]] switches the one you picked and the bar stays open. Type to narrow the list; the settings of [Settings](app:settings) whose names match come under it.
+- `:` **Emoji** by name, in English or Greek, e.g. `:heart`. [[Enter]] copies it.
+- `@` **Time in a city** or a time zone, e.g. `@tokyo` or `@UTC`: the time there, the day when it is not today here, and the difference to your device. [[Enter]] copies the line.
+- `=` **Calculate**, e.g. `=12*3+4`, `=(120+80)*24%` or a conversion such as `=5 km in miles`. [[Enter]] copies the answer.
+- `?` **Help**: the pages of this guide, e.g. `?sync`.
+
+Nothing of this is saved: your recent commands stay as they were.
+
 ### Quick window: add a task or search from anywhere
 In the bar, a line that is not a command shows `Add task: «…»` first: press [[Enter]] and [To-Do](app:todo) adds it at once to the list that is open there, with `Undo` for a few seconds. When an app's name is the whole line, opening that app comes first. Under the apps, `In your data` shows up to six matches from your apps, the same as the menu search, and only from the apps you have switched on for search on this device.
 

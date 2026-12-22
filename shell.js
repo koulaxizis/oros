@@ -6938,6 +6938,66 @@
       });
     });
   }
+  // Π15 prefixes of the bar (commands/bar.js 1.5.0): "/" Files, ">"
+  // Settings, "?" Help: the same search as cmdData, over that one app
+  // only, when it is installed, not hidden and switched on for search
+  // on this device; at most 8 hits.
+  var CMD_SCOPED = { files: "files", settings: "settings", help: "help" };
+  function cmdScoped(which, q) {
+    var S = window.orosSearch, id = CMD_SCOPED[which];
+    if (!S || !id || S.parseQuery(q).join("").length < S.MIN_CHARS) return Promise.resolve([]);
+    var apps = searchApps().filter(function (a) { return a.id === id && !appHiddenNow(a.id) && searchEnabled(a.id); });
+    if (!apps.length) return Promise.resolve([]);
+    if (!searchReader) searchReader = S.makeReader(localStorage);
+    return S.load(apps, APP_VERSION).then(function () {
+      return S.run(window.orosSearchProviders, q, {
+        lang: langBase(), code: state.lang, readJSON: searchReader,
+        enabled: function (x) { return x === id && searchEnabled(x); }
+      });
+    }).then(function (groups) {
+      return S.top(groups, 8, 8).map(function (x) {
+        return { app: "", title: x.hit.title, snippet: x.hit.snippet || "",
+                 open: function () { openSearchHit(x.id, x.hit); } };
+      });
+    });
+  }
+  // "@": cities and time zones, with Time's own list and search
+  // (time/cities.js, time/clock-core.js, loaded on the first "@").
+  var cmdTimeLoad = null;
+  function cmdZones(q) {
+    if (!cmdTimeLoad) {
+      var load = function (src) {
+        return new Promise(function (resolve, reject) {
+          var sc = document.createElement("script");
+          sc.src = src + "?v=" + APP_VERSION;
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+      };
+      cmdTimeLoad = (window.OrosTimeCities ? Promise.resolve() : load("time/cities.js")).then(function () {
+        return window.OrosClockCore ? null : load("time/clock-core.js");
+      }).then(function () {
+        if (!window.OrosClockCore) throw new Error("time missing");
+        return window.OrosClockCore;
+      });
+      cmdTimeLoad.catch(function () { cmdTimeLoad = null; });
+    }
+    var el = langBase() === "el";
+    return cmdTimeLoad.then(function (K) {
+      return K.searchPlaces(String(q || "").slice(0, 60), { limit: 8 }).map(function (h) {
+        return { tz: h.tz, label: h.kind === "city" ? (el ? h.el : h.en) : h.tz };
+      });
+    });
+  }
+  // ":" and "@": Enter copies the line.
+  function cmdCopy(text) {
+    var txt = String(text || "");
+    if (!txt) return;
+    var done = function () { notifySys("dim", tr("cmd.copied", { text: txt })); };
+    try { navigator.clipboard.writeText(txt).then(done, function () { notifySys("dim", txt); }); }
+    catch (e) { notifySys("dim", txt); }
+  }
   // "Add task" (Quick window): one task, written by To-Do itself at
   // once ({ now: true }: the Enter is the confirmation), with Undo.
   function cmdAddTask(q) {
@@ -6983,6 +7043,11 @@
         ask: hasApp("assistant") ? function (q) { openAssistant(q); } : null,
         addTask: hasApp("todo") ? cmdAddTask : null,
         data: cmdData,
+        scoped: cmdScoped,
+        switches: window.orosQS && typeof window.orosQS.switches === "function" ? function () { return window.orosQS.switches(); } : null,
+        emoji: window.orosEmoji && typeof window.orosEmoji.find === "function" ? function (q) { return window.orosEmoji.find(q, 20); } : null,
+        zones: cmdZones,
+        copy: cmdCopy,
         today: opts.today && hasApp("today") ? cmdTodayRows : null,
         full: !!opts.full,
         caret: caret,
@@ -20720,7 +20785,11 @@
       toggle: function () { emoThen(function (api) { api.toggle(); }); },
       close: function () {},
       isOpen: function () { return false; },
-      refresh: function () {}
+      refresh: function () {},
+      // Π15: the command bar's ":" loads emoji.js the same way.
+      find: function (q, max) {
+        return emoLoad().then(function (api) { return typeof api.find === "function" ? api.find(q, max) : []; });
+      }
     };
     if (!window.orosEmoji) window.orosEmoji = emoStub;
     else window.orosEmoji.attach(emoHost);
