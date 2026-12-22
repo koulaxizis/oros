@@ -206,11 +206,20 @@
   function refresh() { return load().then(shelf); }
 
   // ---------- The reading screen ----------
+  // The app's fixed SVG icons, parsed rather than written as HTML.
+  function icon(btn, svg) {
+    try {
+      var src = String(svg);
+      if (src.indexOf("xmlns=") < 0) src = src.replace("<svg ", "<svg xmlns=\"http://www.w3.org/2000/svg\" ");
+      var d = new DOMParser().parseFromString(src, "image/svg+xml").documentElement;
+      if (d && d.nodeName.toLowerCase() === "svg") btn.appendChild(document.importNode(d, true));
+    } catch (e) {}
+  }
   function build() {
     if (built) return;
     built = true;
     var back = $("zm-close");
-    back.innerHTML = UI.back;
+    icon(back, UI.back);
     back.setAttribute("aria-label", t("zim.close"));
     back.title = t("zim.close");
     back.addEventListener("click", close);
@@ -220,7 +229,7 @@
      ["zm-rand", UI.refresh, "zim.random", function () { if (cur) cur.arc.random().then(function (e) { if (e) go(e.key, "", true); }); }]
     ].forEach(function (d) {
       var b = $(d[0]);
-      b.innerHTML = d[1];
+      icon(b, d[1]);
       b.setAttribute("aria-label", t(d[2]));
       b.title = t(d[2]);
       b.addEventListener("click", d[3]);

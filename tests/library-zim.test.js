@@ -141,7 +141,7 @@ test("zim: the Library screen is wired, cleaned and translated", () => {
   const view = fs.readFileSync(path.join(ROOT, "library/zimview.js"), "utf8");
   assert.match(view, /default-src 'none'/, "pages under a no-script CSP");
   assert.match(view, /S\.prepare\(text, base\)/, "every page goes through sanitize.js");
-  for (const m of view.match(/innerHTML\s*=\s*[^;]+/g)) assert.match(m, /= (UI\.\w+|d\[1\])$/, "innerHTML only for icons: " + m);
+  assert.doesNotMatch(view, /\.(innerHTML|outerHTML)\s*\+?=/, "no HTML written from values (icons are parsed SVG)");
   assert.match(view, /noopener,noreferrer/);
   global.window = {};
   require("../library/strings.js");
