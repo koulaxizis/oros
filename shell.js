@@ -8889,7 +8889,23 @@
       window.orosSync.registerSlice("me", meSliceGet, meSliceSet, ME_KEY, meMerge);
     }
   }
-  window.orosMe = { name: meName };
+  // PRF-1: the profiles chosen in "What will you do with orOS?", as the
+  // field "profiles" (ids in profiles.js order, space-separated), so a
+  // new device knows them. "" = Everything; absent = never chosen.
+  function meProfiles() {
+    var e = meRead().f.profiles;
+    if (!e || typeof e.v !== "string") return null;
+    return e.v.split(" ").filter(function (x) { return /^[a-z][a-z0-9]{0,15}$/.test(x); });
+  }
+  function meSetProfiles(list) {
+    var v = (Array.isArray(list) ? list : []).filter(function (x) { return /^[a-z][a-z0-9]{0,15}$/.test(x); }).join(" ").slice(0, 120);
+    var d = meRead(), cur = d.f.profiles;
+    if (cur && cur.v === v) return;
+    d.f.profiles = { v: v, t: Math.max(Date.now(), cur ? cur.t + 1 : 0) };
+    if (!meWrite(d)) return;
+    if (window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+  }
+  window.orosMe = { name: meName, profiles: meProfiles };
 
   var fopenHooked = false;
   function registerShellSlice() {
@@ -19317,7 +19333,14 @@
       lang: langBase(),
       apps: apps,
       shown: apps.filter(function (a) { return a.shown; }).map(function (a) { return a.id; }),
+      chosen: meProfiles() || [],
       done: function (r) {
+        // PRF-1: keep the choice (synced) and add the profiles' main apps
+        // to the Dock (never removes one).
+        if (r && Array.isArray(r.profiles)) meSetProfiles(r.profiles);
+        if (r && Array.isArray(r.dock) && r.dock.length && typeof L.addToDock === "function") {
+          try { L.addToDock(r.dock); } catch (e) {}
+        }
         if (r && r.hidden) {
           if (mode === "first") L.presetMenuHidden(r.hidden);
           else {

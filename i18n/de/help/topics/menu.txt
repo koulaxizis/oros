@@ -80,7 +80,7 @@ Escape im kleinen Fenster des Infobereichs schließt es. Nichts, was du dort tip
 Zu viele Apps? Blende die aus, die du nicht nutzt. Öffne [Einstellungen](app:settings) und wähle `Menü`:
 - Entferne den Haken bei einer App, um sie auszublenden, setze ihn wieder, um sie zurückzuholen. `App suchen` grenzt die Liste ein.
 - `Alle ausblenden` leert die Liste, dann kannst du nur die Apps anhaken, die du willst. `Alle zeigen` holt alle Apps zurück.
-- `Profil wählen` hakt Apps für dich an: `Zuhause`, `Arbeit / Geschäft`, `Schule`, `Kreativ` oder `Spiele`, eins oder mehrere. `Alles` hakt alle Apps an. Du kannst trotzdem jede App an- oder abhaken, bevor du `Speichern` drückst.
+- `Profil wählen` hakt Apps für dich an: `Zuhause`, `Büro und Geschäft`, `Lernen und Wissenschaft`, `Studio (Ton)`, `Fotografie`, `Video und Streaming`, `Verlag und Gestaltung`, `3D und Bauen`, `Programmieren`, `Spiele`, `Barrierefreiheit` oder `Privatsphäre`, eins oder mehrere. `Alles` hakt alle Apps an. Du kannst trotzdem jede App an- oder abhaken, bevor du `Speichern` drückst. Ein Profil legt auch seine wichtigsten Apps ins Dock (die Zeile unter den Profilen nennt sie); es nimmt nie eine App aus dem Dock. Deine Wahl reist mit der Synchronisierung, sodass deine anderen Geräte sie kennen.
 
 Wenn du orOS zum ersten Mal öffnest, kommt dieselbe Auswahl vor der Tour, als `Was machst du mit orOS?`. `Alles` ist schon gewählt: `Fortsetzen`, das × oder [[Esc]] behalten alle Apps im Menü. Nutzt du orOS schon auf einem anderen Gerät, wähle `Ich nutze orOS schon auf einem anderen Gerät` und verbinde stattdessen die [Synchronisierung](help:t/sync): Dein Menü kommt mit.
 
