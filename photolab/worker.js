@@ -7,7 +7,7 @@
 // Images travel as { w, h, data } with their buffers transferred.
 // ============================================================
 /* global importScripts, self */
-importScripts("select.js", "resample.js", "warp.js", "adjust.js", "filters.js", "psdinfo.js", "psd.js", "xcf.js", "batchcore.js", "../designkit/fx.js");
+importScripts("select.js", "resample.js", "warp.js", "adjust.js", "filters.js", "psdinfo.js", "psd.js", "xcf.js", "batchcore.js", "lens.js", "../designkit/fx.js");
 
 var PLW = self.PhotoLab;
 
@@ -28,6 +28,7 @@ function run(op, a) {
       if (a.before) A.masked(a.before, a.img, a.mask, a.ox, a.oy);
       return a.img;
     case "filter": return filtered(PLW.filters, A, a);
+    case "lens": return PLW.lens.apply(a.img, a.o);
     case "psd": return PLW.psd.read(a.bytes, a.o);
     case "psdWrite": return PLW.psd.write(a.doc);
     case "xcf": return PLW.xcf.read(a.bytes, a.o);

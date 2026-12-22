@@ -243,6 +243,7 @@ orosPack("de", "shell", {
  "cr.fedidb": "Liste öffentlicher Funkwhale-Pods (Musik)",
  "cr.fzstd": "Anki-Stapel im neuen Format (Karteikarten) und Affinity-Dateien (Layout) lesen",
  "cr.osmd": "Partituren in Studio zeichnen (Partitur…)",
+ "cr.lensfun": "Objektivprofile im Fotolabor (Objektivkorrektur…)",
  "cr.g.data": "Wortlisten und Daten",
  "cr.g.fonts": "Schriften und Symbole",
  "cr.g.libs": "Bibliotheken (in orOS enthalten, laufen auf deinem Gerät)",

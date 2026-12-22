@@ -431,6 +431,7 @@
     st.doc = doc; st.surfaces = surfaces || {};
     st.active = doc.layers.length ? doc.layers[doc.layers.length - 1].id : null;
     st.sel = null; st.hist.clear(); st.dirty = false; st.missing = 0;
+    st.lensSrc = null;                                    // LENS-1: the opened file, for its EXIF
     PL.view.resetCaches(); PL.view.selChanged(); PL.view.newBefore();
   }
   PL.showEditor = function () {

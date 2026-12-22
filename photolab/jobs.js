@@ -67,6 +67,7 @@
         var e = a.pad || 0, out = PL.F.crop(PL.F.run(a.img, a.id, a.p, a.at), e, e, a.img.w - 2 * e, a.img.h - 2 * e);
         if (a.before) A.masked(a.before, out, a.mask, a.ox, a.oy);
         return out;
+      case "lens": return window.PhotoLab.lens.apply(a.img, a.o);
       case "psd": return PL.PSD.read(a.bytes, a.o);
       case "psdWrite": return PL.PSD.write(a.doc);
       case "xcf": return loadXcf().then(function (X) { return X.read(a.bytes, a.o); });

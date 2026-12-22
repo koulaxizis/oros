@@ -96,7 +96,7 @@
       PL.busy(false);
       if (img.scaled) PL.toast(t("msg.scaled", { w: img.w, h: img.h }));
       if (asLayer && st.doc) PL.ops.pasteImage(img, null, null, baseName(file.name));
-      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); });
+      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); st.lensSrc = file; });
     }, function (e) {
       PL.busy(false);
       PL.toast(t(e && e.message === "big" ? "msg.tooBig" : "msg.notPicture"));
@@ -213,7 +213,7 @@
       if (img.scaled) notes.push(t("msg.scaled", { w: img.w, h: img.h }));
       if (notes.length) PL.toast(notes.join(" "));
       if (asLayer && st.doc) PL.ops.pasteImage(img, null, null, baseName(file.name));
-      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); });
+      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); st.lensSrc = file; });
     }, function () {
       PL.busy(false);
       PL.toast(t("msg.rawFail"));

@@ -194,6 +194,34 @@
     }
     return enlargeP;
   };
+  // LENS-1: Lens correction loads on first use (lens.js, lensui.js,
+  // the EXIF reader of Files and modelfetch.js).
+  var lensP = null;
+  PL.lensLoad = function () {
+    if (PL.lensUI) return Promise.resolve(PL.lensUI);
+    if (!lensP) {
+      var m = ((document.querySelector('script[src*="app.js?v="]') || {}).src || "").match(/[?&]v=([^&#]+)/);
+      var load = function (f, have) {
+        if (have) return Promise.resolve();
+        return new Promise(function (ok, fail) {
+          var sc = document.createElement("script");
+          sc.src = f + (m ? "?v=" + m[1] : "");
+          sc.onload = ok; sc.onerror = function () { sc.remove(); fail(new Error(f)); };
+          document.head.appendChild(sc);
+        });
+      };
+      lensP = Promise.all([
+        load("lens.js", window.PhotoLab && window.PhotoLab.lens),
+        load("../files/photos-core.js", window.OrosPhotosCore),
+        load("../modelfetch.js", window.OrosModelFetch)
+      ]).then(function () { return load("lensui.js"); }).then(function () {
+        if (!PL.lensUI) throw new Error("lens");
+        return PL.lensUI;
+      });
+      lensP.catch(function () { lensP = null; });
+    }
+    return lensP;
+  };
 
   // ---------- Dialogs ----------
   function newDialog() {
@@ -351,11 +379,12 @@
   // PRF-3: a look read from a .cube file (io.openCube).
   PL.cubeDialog = function (lut, name) { adjustDialog("cube", { lut: lut, name: name }); };
   function adjustDialog(kind, extra) {
-    var isF = isFilter(kind);
-    var tg = isF ? ops().filterTarget() : ops().adjustTarget();
+    var isF = isFilter(kind), isL = kind === "lensfix";
+    var tg = isF || isL ? ops().filterTarget() : ops().adjustTarget();
     if (!tg) return;
     var p = {}, body = [], seq = 0, timer = null;
     function run() {
+      if (isL) return ops().lensed(tg, LX().active(p) ? p : {}, 1600);
       if (isF) return ops().filtered(tg, kind, p);
       return ops().adjusted(tg, kind === "looks" ? "preset" : kind, p).then(function (img) { return { r: tg.r, img: img }; });
     }
@@ -434,6 +463,8 @@
     else if (kind === "pixelate") slider("s", t("flt.cell"), 10, 2, 200);
     else if (kind === "emboss") { slider("a", t("flt.angle"), 135, -180, 180); slider("h", t("flt.height"), 3, 1, 10); slider("amt", t("flt.amountPct"), 100, 1, 500); }
     else if (kind === "vignette") { slider("amt", t("flt.amountVig"), -50, -100, 100); slider("size", t("flt.size"), 50, 0, 100); }
+    else if (isL) body = PL.lensUI.build(p, preview);
+    if (isL) tg = { L: tg.L, r: { x: 0, y: 0, w: st.doc.w, h: st.doc.h } };
     var title = t(isF ? "fk." + kind : "adjk." + kind);
     if (isF) body.push(hint(t("hint.filter")));
     adjPreview = { L: tg.L, r: tg.r, cv: null };
@@ -446,12 +477,17 @@
       title: title, ok: t("btn.apply"), body: body, wide: kind === "fx", extra: [cmpB],
       onOk: function () {
         done();
-        if (isF) ops().applyFilter(tg, kind, p, title);
+        if (isL) { if (LX().active(p)) ops().applyLens(tg, p, title); }
+        else if (isF) ops().applyFilter(tg, kind, p, title);
         else ops().applyAdjust(tg, kind === "looks" ? "preset" : kind, p, title);
       },
       onCancel: done
     });
-    if (isF || kind === "cube") preview();
+    if (isF || isL || kind === "cube") preview();
+  }
+  function LX() { return window.PhotoLab.lens; }
+  function lensDialog() {
+    PL.lensLoad().then(function () { adjustDialog("lensfix"); }, function () { PL.toast(t("msg.failed")); });
   }
   function quickFilter(kind) {
     var tg = ops().filterTarget();
@@ -608,7 +644,8 @@
         PL.view.drawLayer(g, L, null);
         g.save();
         g.clearRect(adjPreview.r.x, adjPreview.r.y, adjPreview.r.w, adjPreview.r.h);
-        g.drawImage(adjPreview.cv, adjPreview.r.x, adjPreview.r.y);
+        // a smaller preview (Lens correction) is drawn at the area's size
+        g.drawImage(adjPreview.cv, adjPreview.r.x, adjPreview.r.y, adjPreview.r.w, adjPreview.r.h);
         g.restore();
         return true;
       }
@@ -1033,6 +1070,7 @@
     ] },
     { id: "filter", items: [
       { id: "liquify", k: "Ctrl+Shift+X", run: liquifyDialog, on: has },
+      { id: "fLensFix", run: lensDialog, on: has },
       "-",
       { id: "fGauss", run: function () { adjustDialog("gauss"); }, on: has },
       { id: "fMotion", run: function () { adjustDialog("motion"); }, on: has },

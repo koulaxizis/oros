@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 57951 of 57999 (99%)
+- Strings: 57986 of 58034 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -117,7 +117,7 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 1018 / 1018 |
+| photolab | 100% | 1044 / 1044 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 351 / 351 |
@@ -142,7 +142,7 @@ en and el); translators change them there, not in a pack.
 | settings | 100% | 2280 / 2280 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1986 / 1986 |
+| shell | 100% | 1988 / 1988 |
 | shop | 100% | 107 / 107 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -160,7 +160,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 814 / 814 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 2088 / 2088 (35 in the code) |
+| studio | 100% | 2095 / 2095 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
