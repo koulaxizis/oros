@@ -70,7 +70,9 @@ test("the report: counts only, never the book's text", () => {
   });
   assert.equal(C.houseReport("book", { toc: -1, check: [] }).contentsEntries, null);
   assert.deepEqual(C.houseReport("learn", { works: 3, front: 4, back: 2, roles: 6, rules: 3, missing: ["Book four"], from: "secret" }),
-    { works: 3, frontPages: 4, backPages: 2, roles: 6, rulesFromWorks: 3, missing: ["Book four"] });
+    { works: 3, frontPages: 4, backPages: 2, roles: 6, rulesFromWorks: 3, namesAsFields: 0, missing: ["Book four"] });
+  // chat-20261212-9 #3: how many of the works' names became fields
+  assert.equal(C.houseReport("learn", { works: 1, names: 3 }).namesAsFields, 3);
   assert.deepEqual(C.houseReport("rule", { changes: 2 }), { added: true, changes: 2 });
   assert.deepEqual(C.houseReport("book", { failed: 1, why: "noHouse" }), { failed: true, why: "noHouse", missing: [] });
   assert.equal(C.houseReport("book", null), null);

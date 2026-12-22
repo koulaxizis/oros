@@ -14,6 +14,9 @@
 // "Send to assistant" button (BR-TODAY-6); inside Mail the existing
 // Mail → Assistant bridge works per message. Opens that account's
 // Inbox (__orosOpenAt: { acct, folder: "INBOX" }).
+// Πίνακας proposal 23 (BR-TODAY-81): clients(ctx), counts of mail from
+// clients (unread, and 2+ days without a reply) from the same device
+// cache ("heads"); counts only, never a sender or a subject.
 // ============================================================
 (function (root) {
   "use strict";
@@ -70,7 +73,49 @@
     return out;
   }
 
-  function readFolders(ids) {
+  // Πίνακας proposal 23 (BR-TODAY-81): mail from your clients, counts
+  // only: per account, the messages in its Inbox (as Mail last cached
+  // them on this device, IndexedDB "heads") whose sender is a client
+  // (an email of a CRM customer or one of its people, or of a Billing
+  // client): unread ones, and ones older than 2 days still without a
+  // reply (no \Answered). Never a sender, a subject or a message.
+  // → [{ acct, who, unread, wait, at }] (accounts with any)
+  function clientEmails(crm, inv) {
+    var set = {};
+    function add(v) { var e = String(v || "").trim().toLowerCase(); if (e && e.indexOf("@") > 0 && e.length <= 200) set[e] = 1; }
+    if (crm && typeof crm === "object" && Array.isArray(crm.cust)) crm.cust.forEach(function (c) {
+      if (!c || typeof c !== "object" || c.del) return;
+      add(c.email);
+      (Array.isArray(c.people) ? c.people : []).forEach(function (p) { if (p && typeof p === "object") add(p.email); });
+    });
+    if (inv && typeof inv === "object" && Array.isArray(inv.clients)) inv.clients.forEach(function (c) {
+      if (c && typeof c === "object" && !c.del) add(c.email);
+    });
+    return set;
+  }
+  function clientCounts(accts, heads, set, nowMs) {
+    var out = [], old = nowMs - 2 * 86400000;
+    accts.forEach(function (a) {
+      var rec = heads[a.id];
+      if (!rec || !Array.isArray(rec.msgs)) return;
+      var unread = 0, wait = 0;
+      rec.msgs.forEach(function (m) {
+        if (!m || typeof m !== "object" || !m.from || typeof m.from.addr !== "string") return;
+        if (!set[m.from.addr.trim().toLowerCase()]) return;
+        var fl = Array.isArray(m.flags) ? m.flags : [];
+        if (fl.indexOf("\\Seen") < 0) unread++;
+        if (fl.indexOf("\\Answered") < 0 && typeof m.date === "number" && m.date > 0 && m.date < old) wait++;
+      });
+      if (!unread && !wait) return;
+      var who = typeof a.name === "string" && a.name.trim() ? a.name.trim() : a.email;
+      out.push({ acct: a.id, who: who.slice(0, 120), unread: unread, wait: wait, at: typeof rec.at === "number" ? rec.at : 0 });
+    });
+    return out;
+  }
+
+  function readFolders(ids) { return readStore("folders", ids); }
+  // keys of one store (no database: {}); opened without a version
+  function readStore(store, ids) {
     return new Promise(function (resolve) {
       var idb = null;
       try { idb = root.indexedDB; } catch (e) {}
@@ -83,10 +128,10 @@
       rq.onsuccess = function () {
         var db = rq.result, out = {}, left = ids.length;
         db.onversionchange = function () { db.close(); };
-        if (!db.objectStoreNames.contains("folders")) { db.close(); resolve({}); return; }
+        if (!db.objectStoreNames.contains(store)) { db.close(); resolve({}); return; }
         function done() { if (--left === 0) { db.close(); resolve(out); } }
         try {
-          var st = db.transaction("folders", "readonly").objectStore("folders");
+          var st = db.transaction(store, "readonly").objectStore(store);
           ids.forEach(function (id) {
             var g = st.get(id);
             g.onsuccess = function () { if (g.result) out[id] = g.result; done(); };
@@ -106,6 +151,17 @@
       return readFolders(accts.map(function (a) { return a.id; })).then(function (recs) {
         return rows(accts, recs, ctx.today, ctx.lang);
       });
+    },
+    clients: function (ctx) {
+      var accts = accounts(ctx.readJSON(KEY));
+      if (!accts.length) return [];
+      var set = clientEmails(ctx.readJSON("oros-crm-data"), ctx.readJSON("oros-invoices-data"));
+      if (!Object.keys(set).length) return [];
+      return readStore("heads", accts.map(function (a) { return a.id + "|INBOX"; })).then(function (got) {
+        var heads = {};
+        accts.forEach(function (a) { if (got[a.id + "|INBOX"]) heads[a.id] = got[a.id + "|INBOX"]; });
+        return clientCounts(accts, heads, set, ctx.now);
+      });
     }
   };
 
@@ -113,6 +169,8 @@
     module.exports = PROVIDER;
     module.exports.rows = rows;
     module.exports.accounts = accounts;
+    module.exports.clientEmails = clientEmails;
+    module.exports.clientCounts = clientCounts;
   }
   if (root && root.document) {
     var list = root.orosTodayProviders = root.orosTodayProviders || [];

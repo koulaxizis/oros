@@ -107,8 +107,10 @@
     order.forEach(function (p, i) { pos[p.id] = i + 1; });
     LY.R.preflight(doc, L, { isMissing: LY.A.isMissing }).forEach(function (p) {
       seen[p.code + ":" + p.id] = 1;
-      if (screenProf && !SCREEN_CODES[p.code]) return;
-      out.push({ sev: p.sev, code: p.code, id: p.id, page: pos[p.pg] || 0 });
+      if (screenProf && !SCREEN_CODES[p.code] && p.code.indexOf("gr_") !== 0) return;
+      var o = { sev: p.sev, code: p.code, id: p.id, page: pos[p.pg] || 0 };
+      if (p.code.indexOf("gr_") === 0) { o.n = p.n; o.ex = p.chars; }    // T3 Greek checks: how many, examples
+      out.push(o);
     });
     var PRO = window.LayoutPro;
     if (PRO && !screenProf) PRO.noBleed(doc).forEach(function (p) { if (!seen["bleed:" + p.id]) out.push({ sev: "warn", code: "bleed", id: p.id, page: p.page }); });

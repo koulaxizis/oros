@@ -83,6 +83,8 @@
     },
     open: function (target, win) {
       if (target && target.stage && typeof win.__orosOpenAt === "function") { win.__orosOpenAt("time", target); return; }
+      // Πίνακας proposal 3 (BR-TODAY-62): the Focus card's Pomodoro
+      if (target && target.pane === "pomodoro" && typeof win.__orosOpenTime === "function") { win.__orosOpenTime("pomodoro"); return; }
       if (typeof win.__orosOpenTime === "function") win.__orosOpenTime("alarms");
     }
   };

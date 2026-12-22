@@ -40,6 +40,8 @@ test("allowlist: act and stop code", async () => {
   assert.deepEqual(calls, ["https://telematics.oasa.gr/api/?act=getStopArrivals&p1=061260"], "fixed host, URL built by the relay");
   assert.equal(O.validOasa({ act: "getRoutesForStop", p1: "1" }), "");
   assert.equal(O.validOasa({ act: "getStopNameAndXY", p1: "0123456789" }), "");
+  assert.equal(O.validOasa({ act: "getBusLocation", p1: "2045" }), "", "T6: the buses of one route");
+  assert.equal(O.validOasa({ act: "getBusLocation", p1: "20x" }), "p1");
 });
 
 test("fetch options: GET, no redirects followed, no credentials", async () => {

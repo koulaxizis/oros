@@ -50,7 +50,11 @@
       }).concat(starts);
     },
     open: function (target, win) {
-      if (!target || typeof win.__orosOpenKanbanCard !== "function") return;
+      if (!target) return;
+      // Πίνακας proposal 16 (BR-TODAY-74): any other target (e.g. the
+      // Dashboard's { asNew }) goes to Kanban's own receiver
+      if (typeof target.card !== "string" && typeof win.__orosOpenAt === "function") { win.__orosOpenAt("kanban", target); return; }
+      if (typeof win.__orosOpenKanbanCard !== "function") return;
       win.__orosOpenKanbanCard(String(target.board || ""), String(target.col || ""), String(target.card || ""));
     }
   };

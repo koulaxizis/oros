@@ -38,6 +38,9 @@
 //     unset, as Scribus and Word). Stops are left stops; the gap of a
 //     tab never stretches in a justified line, only the spaces after
 //     the line's last tab do.
+//     A style with ext.tabr (a leader: "." "·" "_" "-", or " " for
+//     none) makes a line's last tab a right tab: what follows it ends
+//     at the right edge, the gap shows the leader (contents pages).
 //   - a line whose sizes are all smaller than its paragraph style's
 //     size takes its metrics from them (a 7 pt header in a 9.8 pt
 //     frame of a 10.5 pt style still fits, as in Scribus).
@@ -92,7 +95,9 @@
   }
 
   // id: [a-z0-9_]{1,64} (no "-": keys are "<family>-<variant>").
-  // spec: { name, urls: { r: [url…], b, i, bi }, fallback }
+  // spec: { name, urls: { r: [url…], b, i, bi }, fallback, only }
+  // only: the family has just the variants with urls; another one is
+  // the fallback's face (an italic stays italic), not this regular one.
   function registerFamily(id, spec) {
     if (!/^[a-z0-9_]{1,64}$/.test(id) || FAMILY_IDS.indexOf(id) >= 0) return false;
     if (FAMILIES[id] && FAMILIES[id].urls) return true;
@@ -104,6 +109,7 @@
     if (!urls.r.length) return false;
     var fb = spec.fallback && FAMILY_IDS.indexOf(spec.fallback) >= 0 ? spec.fallback : "sans";
     FAMILIES[id] = { name: String(spec.name || id), urls: urls, fallback: fb };
+    if (spec.only) FAMILIES[id].only = 1;
     return true;
   }
 
@@ -399,6 +405,7 @@
         return good;
       });
     }
+    if (f.only && !(f.urls[v] && f.urls[v].length)) return Promise.reject(new Error("font " + key + ": no such face"));
     var list = f.urls[v] && f.urls[v].length ? f.urls[v] : f.urls.r;
     return get(list).then(function (good) {
       if (good.length || list === f.urls.r) return good;
@@ -489,7 +496,8 @@
   // is still on its way (the caller re-lays out when it lands).
   function metrics(key) {
     var p = key.split("-"), fam = FAMILIES[p[0]];
-    var f = fonts[key] || fonts[p[0] + "-r"] ||
+    var none = fam && fam.only && !(fam.urls[p[1]] && fam.urls[p[1]].length);
+    var f = fonts[key] || (none ? null : fonts[p[0] + "-r"]) ||
       (fam && fam.urls ? fonts[(fam.fallback || "sans") + "-" + p[1]] : null) || fonts["sans-r"];
     return f ? f.m : null;
   }
@@ -700,8 +708,12 @@
     if (x.nest !== undefined) out.nest = nestOf(x.nest);
     if (x.tabw !== undefined) { var tw = Number(x.tabw); out.tabw = isFinite(tw) ? Math.max(1, Math.min(720, tw)) : 36; }
     if (x.tabs !== undefined) out.tabs = tabsOf(x.tabs);
+    if (x.tabr !== undefined) out.tabr = TABR[x.tabr] ? x.tabr : "";
     if (x.grep !== undefined) out.grep = grepOf(x.grep);
     if (x.bl !== undefined) out.bl = x.bl ? 1 : 0;
+    // hyl (0-9, T4): the most lines in a row that end in a hyphen
+    // (0 = no limit; unset = 2, as book typography asks)
+    if (x.hyl !== undefined) { var hl = Math.floor(Number(x.hyl)); out.hyl = isFinite(hl) ? Math.max(0, Math.min(9, hl)) : 2; }
     // composition (LY-W6): comp "p" the paragraph composer (else the
     // line-by-line one); ws [min, max] word spacing in % of a space
     // (min 50-100, max 100-400) a justified line may use; ls the most
@@ -909,7 +921,7 @@
   // as its base letter (breathings, accents and the iota subscript
   // set aside, ῃ is η), and a dialytika still starts a new syllable.
   // i18n-inline-ok: Greek consonant pairs a word can start with
-  var GR_ONSET = " βγ βδ βλ βρ γδ γκ γλ γν γρ δρ θλ θν θρ κλ κν κρ κτ μν μπ ντ πλ πν πρ πτ σβ σγ σθ σκ σλ σμ σν σπ στ σφ σχ τζ τμ τρ τσ φθ φλ φρ φτ χθ χλ χν χρ χτ ";
+  var GR_ONSET = " βγ βδ βλ βρ γδ γκ γλ γν γρ δρ θλ θν θρ κλ κν κρ κτ μν μπ ντ πλ πν πρ πτ σβ σγ σθ σκ σλ σμ σν σπ στ σφ σχ τζ τλ τμ τρ τσ φθ φλ φρ φτ χθ χλ χν χρ χτ ";
   var GR_LET = /^[\u0386\u0388-\u03CE\u1F00-\u1FBC\u1FC2-\u1FCC\u1FD0-\u1FDB\u1FE0-\u1FEC\u1FF2-\u1FFC]+$/;
   var HY_MIN = 2, baseCache = {};
   // a Greek letter → { b: its base letter, lower case, σ for ς; d: 1
@@ -920,9 +932,18 @@
     var d = ch.normalize ? ch.normalize("NFD") : ch;
     var b = d.charAt(0).toLowerCase();
     if (b === "\u03C2") b = "\u03C3";
-    return (baseCache[ch] = { b: b, d: d.indexOf("\u0308") !== -1 ? 1 : 0 });
+    return (baseCache[ch] = { b: b, d: d.indexOf("\u0308") !== -1 ? 1 : 0, a: /[\u0300\u0301\u0342]/.test(d) ? 1 : 0 });
   }
   var GR_VOW_BASE = "\u03B1\u03B5\u03B7\u03B9\u03BF\u03C5\u03C9";
+  // Vowels (T6, LAYOUT_CASE_STUDY §10): a digraph (αι ει οι υι ου αυ
+  // ευ ηυ) or a diphthong with a dialytika (αϊ εϊ οϊ αϋ εϋ: λαϊ-κός)
+  // is one unit; with the accent on its first letter only άι έι όι
+  // are (τάι-σμα), the rest part (ά-υ-λος);
+  // two units part only after the accented one (βά-σε-ων, τα-μεί-ου,
+  // ομι-λί-ες), or before an accented one after a plain α ε η ο ω
+  // (νε-ό-τε-ρος): an unaccented ι or digraph may glide into the next (δια,
+  // ποιος, προη-γού-με-νος), so the word is not cut there.
+  var GR_DI = " αι ει οι υι ου αυ ευ ηυ ", GR_DIA = " αι ει οι αυ ευ ";
   // word → offsets where it may break (a "-" then shows)
   function hyphenGreek(word) {
     var out = [], n = word.length;
@@ -931,25 +952,78 @@
     for (var i = 0; i < n; i++) bs.push(grBase(word[i]));
     var w = bs.map(function (x) { return x.b; }).join("");
     var vow = function (k) { return GR_VOW_BASE.indexOf(w[k]) !== -1; };
+    // the vowel unit starting at k → its end
+    var unitEnd = function (k) {
+      if (k + 1 < n && vow(k + 1)) {
+        var pr = " " + w[k] + w[k + 1] + " ";
+        // an accent on the first: άι έι όι still sound as one (τάι-σμα)
+        if (!bs[k].a ? (bs[k + 1].d ? GR_DIA : GR_DI).indexOf(pr) !== -1 : !bs[k + 1].d && " αι ει οι ".indexOf(pr) !== -1) return k + 2;
+      }
+      return k + 1;
+    };
+    var unitAcc = function (a, b) { for (var j = a; j < b; j++) if (bs[j].a) return 1; return 0; };
     var k = 0;
     while (k < n && !vow(k)) k++;
     while (k < n) {
-      // the end of this vowel group
-      var e = k + 1;
-      while (e < n && vow(e) && !bs[e].d) e++;
+      // the end of this vowel unit
+      var e = unitEnd(k);
       if (e >= n) break;
-      if (vow(e)) { out.push(e); k = e; continue; }
+      if (vow(e)) {
+        // or before an accented one after α ε η ο ω (νε-ό-τε-ρος)
+        if (unitAcc(k, e) || (e - k === 1 && "αεηοω".indexOf(w[k]) !== -1 && unitAcc(e, unitEnd(e)))) out.push(e);
+        k = e;
+        continue;
+      }
       // consonants up to the next vowel
       var c = e;
       while (c < n && !vow(c)) c++;
       if (c >= n) break;
       var at;
       if (c - e === 1) at = e;
+      // μπ, ντ, γκ before another consonant but λ, ρ: the nasal stays
+      // (πέμ-πτη, παν-τζού-ρια; κέ-ντρο, συ-γκρί-νω go on whole)
+      else if (c - e >= 3 && " μπ ντ γκ ".indexOf(" " + w.substr(e, 2) + " ") !== -1 && w[e + 2] !== "λ" && w[e + 2] !== "ρ" && GR_ONSET.indexOf(" " + w.substr(e + 1, 2) + " ") !== -1) at = e + 1;
       else at = GR_ONSET.indexOf(" " + w.substr(e, 2) + " ") !== -1 ? e : e + 1;
       out.push(at);
       k = c;
     }
     return out.filter(function (o) { return o >= HY_MIN && n - o >= HY_MIN; });
+  }
+  // Hyphenation exceptions (T6): the document's own list
+  // (setup.ext.hyx, styles.hyx), up to 2000 words of up to 64 letters:
+  // "αυ-το-κί-νη-το" breaks only there, a word without "-" never
+  // breaks. Matched by base letters (case, accents and breathings
+  // aside). Greek words only, as the hyphenation itself.
+  var HYX_MAX = 2000, HYX_LEN = 64, curHyx = null, curHyxSrc = null, hyxMemo = { k: null, m: null };
+  function hyKey(word) { var s = ""; for (var i = 0; i < word.length; i++) s += grBase(word[i]).b; return s; }
+  function hyxEntry(e) {
+    var raw = typeof e === "string" ? e.trim() : "";
+    var word = raw.replace(/-/g, "");
+    if (!raw || raw.length > HYX_LEN || word.length < 2 || !GR_LET.test(word)) return null;
+    var at = [], k = 0;
+    for (var i = 0; i < raw.length; i++) {
+      if (raw[i] !== "-") { k++; continue; }
+      if (k > 0 && k < word.length && at[at.length - 1] !== k) at.push(k);
+    }
+    return { w: word, k: hyKey(word), at: at };
+  }
+  // the list → { key: offsets } or null
+  function hyxOf(list) {
+    if (!Array.isArray(list) || !list.length) return null;
+    var key = list.length + "\n" + list.join("\n");
+    if (hyxMemo.k === key) return hyxMemo.m;
+    var map = {}, n = 0;
+    for (var i = 0; i < list.length && n < HYX_MAX; i++) {
+      var x = hyxEntry(list[i]);
+      if (x) { map[x.k] = x.at; n++; }
+    }
+    hyxMemo = { k: key, m: n ? map : null };
+    return hyxMemo.m;
+  }
+  // where a word breaks with the list (the list wins, else the rules)
+  function hyphenWord(word, list) {
+    var map = list === undefined ? curHyx : hyxOf(list), x = map ? map[hyKey(word)] : undefined;
+    return x !== undefined ? x.slice() : hyphenGreek(word);
   }
   // A word token's break points as tokens (one-part words; the "h"
   // tokens take no character: auto 1).
@@ -959,7 +1033,7 @@
     toks.forEach(function (tk) {
       var p = tk.k === "w" && tk.parts.length === 1 ? tk.parts[0] : null;
       var m = p && p.t !== null && p.t.length === p.n ? EDGE.exec(p.t) : null;
-      var at = m ? hyphenGreek(m[2]).map(function (o) { return o + m[1].length; }) : [];
+      var at = m ? hyphenWord(m[2]).map(function (o) { return o + m[1].length; }) : [];
       if (!at.length) { out.push(tk); return; }
       var from = 0;
       at.concat([p.t.length]).forEach(function (o, k) {
@@ -1153,6 +1227,9 @@
     }
     return k || "";
   }
+  // the leaders of a right tab (ext.tabr; " " = none, the tab still
+  // right-aligns what follows it)
+  var TABR = { ".": 1, "\u00b7": 1, "_": 1, "-": 1, " ": 1 };
   // a tab at `pos` (points from the left indent) → the next stop
   function tabStop(ps, pos) {
     var st = ps.tabs || [];
@@ -1215,8 +1292,8 @@
       var b = notes.base, sz = Math.max(5, Math.round(b.size * 0.8 * 10) / 10);
       ps = ps.concat([{ id: "_fn", m: 0, name: "", base: "ps-base", size: sz, lead: b.lead > 0 ? Math.max(sz * 1.15, b.lead * 0.8) : 0, align: b.align === "j" ? "j" : "l", sb: 0, sa: 1, fi: 0, li: 0, ri: 0, ext: { brk: "" } }]);
     }
-    var keepO = curObjs, keepN = curNotes, keepX = curXr;
-    var res = layoutChain({ paras: noteParas(notes, [id]) }, [{ id: "_fn", w: w, h: 1e6 }], { ps: ps, cs: st.cs });
+    var keepO = curObjs, keepN = curNotes, keepX = curXr, keepH = curHyxSrc;
+    var res = layoutChain({ paras: noteParas(notes, [id]) }, [{ id: "_fn", w: w, h: 1e6 }], { ps: ps, cs: st.cs, hyx: keepH });
     curObjs = keepO; curNotes = keepN; curXr = keepX;
     var ls = res.frames._fn.lines, last = ls[ls.length - 1];
     return { lines: ls, h: last ? last.y + last.d + 2 : 0 };
@@ -1413,6 +1490,8 @@
     var psMap = byId(styles.ps), csMap = byId(styles.cs);
     curObjs = styles.obj || null;
     curXr = styles.xr || null;
+    curHyxSrc = styles.hyx || null;
+    curHyx = hyxOf(curHyxSrc);
     var notes = curNotes = notesOf(story, styles);
     var out = { frames: {}, overset: false, placedParas: 0 };
     frames.forEach(function (f) { out.frames[f.id] = { lines: [] }; });
@@ -1427,7 +1506,7 @@
     function footKey() { return fi * 64 + col; }
     function footRoom() { var k = foot[footKey()]; return k ? k.h + FN_SEP : 0; }
 
-    var fi = 0, col = 0, y = 0, colTop = true, curPi = 0, curLen = 0;
+    var fi = 0, col = 0, y = 0, colTop = true, curPi = 0, curLen = 0, hyRun = 0;
     var geom = null;
 
     function colGeom() {
@@ -1573,7 +1652,7 @@
     function cellLines(text, psId, w) {
       var keepO = curObjs, keepN = curNotes, keepX = curXr;
       var cp = String(text || "").split("\n").map(function (s) { return { ps: psId, runs: [{ t: s }] }; });
-      var res = layoutChain({ paras: cp }, [{ id: "_tc", w: Math.max(1, w), h: 1e6 }], { ps: styles.ps, cs: styles.cs });
+      var res = layoutChain({ paras: cp }, [{ id: "_tc", w: Math.max(1, w), h: 1e6 }], { ps: styles.ps, cs: styles.cs, hyx: styles.hyx });
       curObjs = keepO; curNotes = keepN; curXr = keepX;
       var ls = res.frames._tc.lines, last = ls[ls.length - 1];
       return { lines: ls, h: last ? last.y + (last.d || 0) : 0 };
@@ -1694,6 +1773,7 @@
     // --- one paragraph; false = ran out of frames ---
     function layoutPara(toks, ps, opt) {
       var ti = 0, firstLine = true, done = 0;
+      hyRun = 0;
       if (!colTop) y += ps.sb;          // ignored at the top of a column
       else if (ps.sink) y += ps.sink;   // where a sunk opening starts
       var hangBul = null;
@@ -1727,7 +1807,7 @@
         if (!usePlan) return -1;
         if (!plan || plan[at] === undefined) {
           var cw = geom.x1 - geom.x0 - ps.ri;
-          plan = kpPlan(toks, at, function (k) { var n = done + k; return Math.max(1, cw - liAt(n) - (n === 0 && !dc ? ps.fi : 0)); }, ps, geom.f.ctx || {});
+          plan = kpPlan(toks, at, function (k) { var n = done + k; return Math.max(1, cw - liAt(n) - (n === 0 && !dc ? ps.fi : 0)); }, ps, geom.f.ctx || {}, hyRun);
           if (!plan) { usePlan = false; return -1; }
         }
         return plan[at];
@@ -1836,7 +1916,7 @@
       var slk = geom.f.slack > 0 ? geom.f.slack : 0;
       var line = { col: col, frame: geom.f.id, y: base, d: desc, h: lead, runs: [], maxSize: 0, next: ti, base: base,
                    p: curPi, o0: tokO(toks[ti]), o1: curLen, cx0: geom.x0, cx1: geom.x1, x0: segs[0][0] };
-      var broke = false;
+      var broke = false, hyl = ps.hyl === undefined ? 2 : ps.hyl, hyFull = hyl > 0 && hyRun >= hyl;
       for (var si = 0; si < segs.length; si++) {
         var sx0 = segs[si][0], sx1 = segs[si][1], avail = sx1 - sx0;
         // does a line `lw` wide still fit? Scribus's frames (sfit) end a
@@ -1891,7 +1971,9 @@
             // line ends one break earlier
             hyph = breakHyph(pendingSp);
             while (hyph && items.length > 1) {
-              if (!over(w - spSum * shrF + (hyph.hy ? measure(hyph.a.key, "-", hyph.a.size, hyph.a.track) * (ps.opt ? 0 : 1) : 0))) break;
+              // T4: enough lines in a row end in a hyphen: this one
+              // ends between words, one break earlier
+              if (!(hyFull && hyph.hy) && !over(w - spSum * shrF + (hyph.hy ? measure(hyph.a.key, "-", hyph.a.size, hyph.a.track) * (ps.opt ? 0 : 1) : 0))) break;
               var last = items.pop();
               w -= last.w + last.spW; spaces -= last.nsp; spSum -= last.spW; ti = last.ti;
               hyph = breakHyph(last.sp);
@@ -1903,6 +1985,12 @@
           spaces += nsp; spSum += spW;
           w += spW + ww; pendingSp = [];
           ti++;
+        }
+        // a right tab with a leader (ext.tabr, contents pages): the line's
+        // last tab takes the room that is left, so what follows it ends
+        // at the right edge; its run shows the leader
+        if (ps.tabr && lastTab >= 0 && !(hyph && hyph.hy) && avail - w > 0) {
+          items[lastTab].w += avail - w; items[lastTab].lead = ps.tabr; w = avail;
         }
         // optical margins (LY-W6): punctuation at the edges hangs out
         var hl = ps.opt && items.length && !items[0].tab ? hangLeft(items[0].tok, ctx) : 0;
@@ -1945,6 +2033,13 @@
           if (it.tab) {
             // the tab: a blank run, so the caret and a selection find it
             line.runs.push({ x: x, y: base, t: " ", key: it.tok.a.key, size: it.tok.a.size, color: it.tok.a.color, u: 0, track: 0, w: it.w, p: curPi, o: it.tok.o, n: 1, f: 0 });
+            if (it.lead && it.lead !== " ") {
+              // the leader: its characters right-aligned in the gap, a space
+              // clear of the text on each side; no offsets (not text)
+              var la = it.tok.a, lw = measure(la.key, it.lead, la.size, 0), sp = measure(la.key, " ", la.size, 0);
+              var nl = lw > 0 ? Math.floor((it.w - sp * 2) / lw) : 0;
+              if (nl > 0) line.runs.push({ x: x + it.w - sp - nl * lw, y: base, t: new Array(nl + 1).join(it.lead), key: la.key, size: la.size, color: la.color, u: 0, track: 0, w: nl * lw, f: 0 });
+            }
             x += it.w;
             return;
           }
@@ -1977,6 +2072,7 @@
         if (broke || ti >= toks.length) break;
       }
       if (!line.maxSize) line.maxSize = ps.size;
+      if (hyph && hyph.hy && items && items.length) line.hy = 1;
       line.next = ti;
       if (ti < toks.length) line.o1 = tokO(toks[ti]);
       return line;
@@ -2012,7 +2108,9 @@
     // to wsMin; ragged (left, centre, right): every line may fall short
     // and how short counts (with balanced ragged lines the last line
     // too, so a heading's lines come out even).
-    function kpPlan(toks, from, widthAt, ps, ctx) {
+    function kpPlan(toks, from, widthAt, ps, ctx, hc0) {
+      // T4: at most hyl lines in a row end in a hyphen (hc counts them)
+      var hyl = ps.hyl === undefined ? 2 : ps.hyl;
       var n = toks.length;
       if (n - from > 3000) return null;
       var just = ps.align === "j", mx = (ps.wsMax || 133) - 100, mn = 100 - (ps.wsMin < 100 ? ps.wsMin : 100);
@@ -2036,9 +2134,9 @@
         else if (tk.k === "br") cands.push({ i: i, next: i + 1, forced: 1 });
       }
       cands.push({ i: n, next: n, forced: 1, end: 1 });
-      var active = [{ start: from, line: 0, total: 0, prev: null, hy: 0 }], last = null;
+      var active = [{ start: from, line: 0, total: 0, prev: null, hy: hc0 > 0 ? 1 : 0, hc: hc0 || 0 }], last = null;
       for (var ci = 0; ci < cands.length; ci++) {
-        var c = cands[ci], best = null, keep = [];
+        var c = cands[ci], best = {}, nb = 0, keep = [];
         for (var ai = 0; ai < active.length; ai++) {
           var a = active[ai];
           if (a.start >= c.i) { keep.push(a); continue; }
@@ -2051,20 +2149,29 @@
           if (r < -1) {
             // too long from here on: this start is done, unless nothing
             // else is left (one word wider than the line)
-            if (active.length === 1 && !keep.length && !best) { r = -1; } else continue;
+            if (active.length === 1 && !keep.length && !nb) { r = -1; } else continue;
           }
           keep.push(a);
+          if (c.hy && hyl > 0 && a.hc >= hyl) continue;
           // badness grows with the cube of how far the spaces go; not
           // capped, so a very loose line never ties with a merely loose one
           var bad = 100 * Math.pow(Math.min(Math.abs(r), 100), 3);
           var pen = just ? c.pen : c.pen / 5;
           var d = Math.pow(1 + bad, 2) + (pen ? pen * pen : 0) + (c.hy && a.hy ? 3000 : 0);
           var tot = a.total + d;
-          if (!best || tot < best.total) best = { start: c.next, line: a.line + 1, total: tot, prev: a, hy: c.hy ? 1 : 0, cand: c };
+          // with a limit, the best way here for each count of hyphens
+          // in a row, so a cheap run now never blocks a better line later
+          var hc = c.hy ? a.hc + 1 : 0, bk = hyl > 0 ? hc : 0;
+          if (!best[bk]) nb++;
+          if (!best[bk] || tot < best[bk].total) best[bk] = { start: c.next, line: a.line + 1, total: tot, prev: a, hy: c.hy ? 1 : 0, hc: hc, cand: c };
         }
         active = keep;
         if (c.forced) active = [];
-        if (best) { active.push(best); if (c.end) last = best; }
+        Object.keys(best).forEach(function (k) {
+          var b = best[k];
+          active.push(b);
+          if (c.end && (!last || b.total < last.total)) last = b;
+        });
         if (!active.length && !c.end) return null;
       }
       if (!last) return null;
@@ -2083,7 +2190,8 @@
       return sp[sp.length - 1];
     }
     function commit(line) {
-      delete line.maxSize; delete line.next; delete line.base; delete line.objH;
+      hyRun = line.hy ? hyRun + 1 : 0;
+      delete line.maxSize; delete line.next; delete line.base; delete line.objH; delete line.hy;
       // an endnote's line: not the story's text (the caret and the
       // Story Editor leave it alone)
       if (curPi >= realN) { line.fn = 1; line.runs.forEach(function (r) { delete r.o; delete r.n; }); }
@@ -2119,7 +2227,7 @@
     parseTTF: parseTTF, register: register, load: load, isLoaded: isLoaded, setBaseUrl: setBaseUrl,
     fontBase64: fontBase64, faceParts: faceParts, metrics: metrics, measure: measure, ascent: ascent, descent: descent,
     resolvePs: resolvePs, resolveCs: resolveCs, capsText: capsText, runAttrs: runAttrs, byId: byId,
-    nestRuns: nestRuns, grepRuns: function (runs, rules) { var g = grepOf(rules); return g ? cutRuns(runs, grepCuts(textOfRuns(runs), g)) : runs; }, layoutChain: layoutChain, freeSegments: freeSegments, missingGlyphs: missingGlyphs, collate: collate, sortKey: sortKey, plainText: plainText, hasText: hasText, hyphenGreek: hyphenGreek,
+    nestRuns: nestRuns, grepRuns: function (runs, rules) { var g = grepOf(rules); return g ? cutRuns(runs, grepCuts(textOfRuns(runs), g)) : runs; }, layoutChain: layoutChain, freeSegments: freeSegments, missingGlyphs: missingGlyphs, collate: collate, sortKey: sortKey, plainText: plainText, hasText: hasText, hyphenGreek: hyphenGreek, hyphenWord: hyphenWord, hyxEntry: hyxEntry, HYX_MAX: HYX_MAX,
     LIST_FORMATS: Object.keys(LIST_FMT), listLabel: listLabel, listLabels: listLabels, notesOf: notesOf, greekNum: greekNum
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
