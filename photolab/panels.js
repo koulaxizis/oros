@@ -348,7 +348,9 @@
   var adjPreview = null;
   // Filters (photolab/filters.js) share the dialog and the preview.
   function isFilter(kind) { return PL.F.IDS.indexOf(kind) >= 0; }
-  function adjustDialog(kind) {
+  // PRF-3: a look read from a .cube file (io.openCube).
+  PL.cubeDialog = function (lut, name) { adjustDialog("cube", { lut: lut, name: name }); };
+  function adjustDialog(kind, extra) {
     var isF = isFilter(kind);
     var tg = isF ? ops().filterTarget() : ops().adjustTarget();
     if (!tg) return;
@@ -387,20 +389,35 @@
       body.unshift(scopes.node);
     } else if (kind === "threshold") slider("t", t("adj.threshold"), 128, 0, 255);
     else if (kind === "posterize") slider("n", t("adj.levels"), 4, 2, 32);
+    else if (kind === "cube") {
+      p.lut = extra.lut;
+      slider("a", t("adj.amount"), 100, 0, 100);
+      body.unshift(hint(t("hint.cube", { name: extra.name })));
+    }
     else if (kind === "looks") {
       var grid = el("div", "looks");
       p.id = "none";
+      // PRF-3: the chosen look as a .cube file for other programs.
+      var asCube = el("button", "btn ghost small", t("btn.saveCube"));
+      asCube.type = "button";
+      asCube.disabled = true;
+      asCube.addEventListener("click", function () {
+        var f = FX.filterById(p.id);
+        if (f) PL.io.saveCube(p.id, PL.listName("look", f));
+      });
       FX.FILTERS.forEach(function (f) {
         var b = el("button", "chip" + (f.id === "none" ? " on" : ""), PL.listName("look", f));
         b.type = "button";
         b.addEventListener("click", function () {
           p.id = f.id;
           [].forEach.call(grid.children, function (c) { c.classList.toggle("on", c === b); });
+          asCube.disabled = f.id === "none";
           preview();
         });
         grid.appendChild(b);
       });
       body.push(grid);
+      body.push(asCube);
     }
     else if (kind === "gauss") slider("r", t("f.radius"), 4, 1, 250);
     else if (kind === "lens") slider("r", t("f.radius"), 8, 1, 60);
@@ -434,7 +451,7 @@
       },
       onCancel: done
     });
-    if (isF) preview();
+    if (isF || kind === "cube") preview();
   }
   function quickFilter(kind) {
     var tg = ops().filterTarget();
@@ -1004,6 +1021,7 @@
     { id: "adjust", items: [
       { id: "adjFx", run: function () { adjustDialog("fx"); }, on: has },
       { id: "adjLooks", run: function () { adjustDialog("looks"); }, on: has },
+      { id: "adjCube", run: function () { PL.io.openCube(); }, on: has },
       { id: "adjHsl", k: "Ctrl+U", run: function () { adjustDialog("hsl"); }, on: has },
       { id: "adjLevels", k: "Ctrl+L", run: function () { adjustDialog("levels"); }, on: has },
       { id: "adjLr", run: function () { PL.io.openLrPreset(); }, on: has },
