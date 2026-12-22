@@ -52,7 +52,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.17.0";
+  var VER = "1.18.0";
   var KEY = "oros-smartbar";
   var KINDS = ["event", "focus", "tasks", "water", "budget", "sales",
                "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude", "alarm", "bill", "cloud",
@@ -116,6 +116,33 @@
   function islandShown(stored, width, inDockNow) { return islandOf(stored) && !inDockNow && (width || 0) >= ISLAND_W; }
   // With the island: the live pills go into it and the "playing" card
   // leaves the row (the island shows what plays). → { row: [], isl: [] }
+  // ISL-2 (Chris 2026-12-21): with the look "islands" each group of the
+  // bar floats on its own: the menu with its actions (Internet, Tor on
+  // the USB), the open apps (orOS's switcher and the USB's program
+  // windows), the cards (one island; the centre zone and ISLAND-1 keep
+  // theirs), the status icons, and the clock with Quick settings.
+  // → the group of a direct child of .bar-left / .bar-right by its id.
+  var ISL_GROUP = { "btn-menu": "menu", "oros-web-btn": "menu", "oros-tor-btn": "menu",
+                    "mt-btn": "apps", "oros-win-bar": "apps", "sb-zone-l": "cardsl", "sb-row": "cards",
+                    "bar-time": "clock", "bar-date": "clock", "qs-btn": "clock", "oros-system-btn": "clock" };
+  var ISL_ORDER = { menu: 1, apps: 2, cardsl: 3, cards: 1, tray: 2, clock: 3 };
+  var ISL_LEFT = ["oros-web-btn", "oros-tor-btn", "oros-win-bar"];   // moved after the menu button
+  function islGroup(id) { return Object.prototype.hasOwnProperty.call(ISL_GROUP, id || "") ? ISL_GROUP[id] : "tray"; }
+  // Members in bar order (sorted by ISL_ORDER, then as they stand),
+  // each { g, w } (w: shown width) → the indexes that start a group
+  // after another shown group in the same side, and the runs to paint
+  // as [{ g, from, to }] over the shown ones.
+  function islRuns(items) {
+    var runs = [], gaps = [];
+    items.forEach(function (it, i) {
+      if (!(it.w > 0)) return;
+      var last = runs[runs.length - 1];
+      if (last && last.g === it.g) { last.to = i; return; }
+      if (last) gaps.push(i);
+      runs.push({ g: it.g, from: i, to: i });
+    });
+    return { runs: runs, gaps: gaps };
+  }
   function islandSplit(rowList, on) {
     if (!on) return { row: rowList.slice(), isl: [] };
     return { row: rowList.filter(function (k) { return LIVE.indexOf(k) === -1 && k !== "playing"; }),
@@ -337,7 +364,8 @@
                 monthSpent: monthSpent, money: money, ymdOf: ymdOf, LOOKS: LOOKS, lookOf: lookOf, APPS: APPS,
                 LIVE: LIVE, liveOf: liveOf, rowOf: rowOf, liveWanted: liveWanted,
                 ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf, hiddenToday: hiddenToday,
-                ISLAND_W: ISLAND_W, islandOf: islandOf, islandShown: islandShown, islandSplit: islandSplit };
+                ISLAND_W: ISLAND_W, islandOf: islandOf, islandShown: islandShown, islandSplit: islandSplit,
+                islGroup: islGroup, islRuns: islRuns, ISL_ORDER: ISL_ORDER, ISL_LEFT: ISL_LEFT };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
 
@@ -549,15 +577,24 @@
     "html[data-oros-bar=\"solid\"]:not([data-oros-contrast=\"high\"]) #oros-bar::before { background: var(--panel-bg); box-shadow: 0 2px 10px var(--shadow); }",
     // The system's "less transparency" reaches the bar through the shell's
     // data-oros-transparency (style.css), which "Keep the glass" can overrule.
-    // SBZ-1 "islands": no strip; the left side, the centre zone and the
-    // right side each float as their own rounded group.
+    // SBZ-1 "islands": no strip. ISL-2: each group of the bar floats as
+    // its own island, painted by islPaint() under the buttons (#sb-isl);
+    // the centre zone keeps its own island.
     "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar::before { display: none; }",
-    "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar :is(.bar-left, .bar-right, #sb-zone-c:not([hidden])) {",
-    "  background: color-mix(in srgb, var(--bar-bg) 82%, transparent); border: 1px solid var(--border); border-radius: 14px;",
-    "  box-shadow: 0 4px 16px var(--shadow); padding: 0 6px; height: 34px; margin-top: 2px; box-sizing: border-box;",
+    "#sb-isl { position: absolute; inset: 0; z-index: -1; pointer-events: none; }",
+    "html:not([data-oros-bar=\"islands\"]) #sb-isl, html[data-oros-contrast=\"high\"] #sb-isl { display: none; }",
+    "#sb-isl > i, html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar #sb-zone-c:not([hidden]) {",
+    "  position: absolute; background: color-mix(in srgb, var(--bar-bg) 82%, transparent); border: 1px solid var(--border); border-radius: 14px;",
+    "  box-shadow: 0 4px 16px var(--shadow); box-sizing: border-box;",
     "  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }",
-    "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar #sb-zone-c { top: calc(env(safe-area-inset-top, 0px) + 1px); bottom: auto; }",
-    "html[data-oros-transparency][data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar :is(.bar-left, .bar-right, #sb-zone-c) { background: var(--panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }",
+    "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar #sb-zone-c { padding: 0 6px; height: 34px; top: calc(env(safe-area-inset-top, 0px) + 3px); bottom: auto; }",
+    "html[data-oros-transparency] :is(#sb-isl > i, #oros-bar #sb-zone-c) { background: var(--panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }",
+    "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar [data-isl-gap] { margin-left: 20px !important; }",
+    // Room between the two sides (inside the right side, so the bar's
+    // fit counts it); on a tight bar Internet and Tor keep their icons.
+    "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar .bar-right { padding-left: 16px; }",
+    "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar.bar-tight :is(#oros-web-btn, #oros-tor-btn) > span { display: none; }",
+    "@media (max-width: 600px) { html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar [data-isl-gap] { margin-left: 14px !important; } }",
     // ISLAND-1: one dark pill at the top centre that grows when opened;
     // it keeps its own dark colours (like the Midnight bar) in every
     // theme; high contrast gives it the theme's colours and a border.
@@ -609,6 +646,130 @@
   function applyLook() {
     var lk = lookOf(stored()), h = doc.documentElement;
     if (lk) h.setAttribute("data-oros-bar", lk); else h.removeAttribute("data-oros-bar");
+    islSet(lk === "islands");
+  }
+
+  // ---------- ISL-2: the islands, one per group ----------
+  // The buttons stay where every part of orOS (and the USB's extension)
+  // put them; only the menu's actions and the USB's program windows move
+  // after the menu button while the look is on (and back after it). Each
+  // group gets a flex order, its first shown button a gap, and #sb-isl
+  // one rounded island under each run of shown buttons, measured again
+  // whenever a button comes, goes or changes size.
+  var isl = null;
+  function islSides() {
+    var bar = doc.getElementById("oros-bar");
+    return bar ? { bar: bar, l: bar.querySelector(".bar-left"), r: bar.querySelector(".bar-right") } : null;
+  }
+  function islSet(on) {
+    if (on && !isl) {
+      var sd = islSides();
+      if (!sd || !sd.l || !sd.r) return;
+      var layer = doc.createElement("div");
+      layer.id = "sb-isl";
+      layer.setAttribute("aria-hidden", "true");
+      sd.bar.insertBefore(layer, sd.bar.firstChild);
+      isl = { sd: sd, layer: layer, raf: 0, seen: [] };
+      var q = function () { islQueue(); };
+      isl.mo = root.MutationObserver ? new root.MutationObserver(function () { islMove(); islWatch(); q(); }) : null;
+      if (isl.mo) { isl.mo.observe(sd.l, { childList: true }); isl.mo.observe(sd.r, { childList: true }); }
+      isl.ro = root.ResizeObserver ? new root.ResizeObserver(q) : null;
+      isl.onResize = q;
+      root.addEventListener("resize", q);
+      islMove();
+      islWatch();
+      islPaint();
+    } else if (!on && isl) {
+      var o = isl;
+      isl = null;
+      if (o.mo) o.mo.disconnect();
+      if (o.ro) o.ro.disconnect();
+      root.removeEventListener("resize", o.onResize);
+      if (o.raf) root.cancelAnimationFrame(o.raf);
+      o.layer.remove();
+      islBack(o.sd);
+      [o.sd.l, o.sd.r].forEach(function (side) {
+        Array.prototype.forEach.call(side.children, function (c) { c.style.order = ""; c.removeAttribute("data-isl-gap"); });
+      });
+    }
+  }
+  // The menu's actions and the program windows go after the menu button.
+  function islMove() {
+    if (!isl) return;
+    ISL_LEFT.forEach(function (id) {
+      var e = doc.getElementById(id);
+      if (e && e.parentNode === isl.sd.r) isl.sd.l.appendChild(e);
+    });
+  }
+  // …and back where the USB's extension put them: windows before its
+  // tray icons, Internet and Tor before its System button.
+  function islBack(sd) {
+    ISL_LEFT.forEach(function (id) {
+      var e = doc.getElementById(id);
+      if (!e || e.parentNode !== sd.l) return;
+      var before = doc.getElementById(id === "oros-win-bar" ? "oros-tray-bar" : "oros-system-btn");
+      if (before && before.parentNode === sd.r) sd.r.insertBefore(e, before); else sd.r.appendChild(e);
+    });
+  }
+  function islWatch() {
+    if (!isl || !isl.ro) return;
+    isl.ro.disconnect();
+    [isl.sd.l, isl.sd.r].forEach(function (side) {
+      isl.ro.observe(side);
+      Array.prototype.forEach.call(side.children, function (c) { isl.ro.observe(c); });
+    });
+  }
+  function islQueue() {
+    if (!isl || isl.raf) return;
+    isl.raf = root.requestAnimationFrame(function () { if (isl) { isl.raf = 0; islPaint(); } });
+  }
+  function islPaint() {
+    if (!isl) return;
+    var b = isl.sd.bar.getBoundingClientRect(), PAD = 6, H = 34;
+    var top = Math.round(b.height - 37), boxes = [], refit = false;
+    [isl.sd.l, isl.sd.r].forEach(function (side) {
+      var items = Array.prototype.map.call(side.children, function (c, i) {
+        var g = islGroup(c.id);
+        var ord = String(ISL_ORDER[g] || 2);
+        if (c.style.order !== ord) c.style.order = ord;
+        return { el: c, g: g, o: ISL_ORDER[g] || 2, i: i };
+      });
+      items.sort(function (x, y) { return x.o - y.o || x.i - y.i; });
+      items.forEach(function (it) {
+        var r = it.el.getBoundingClientRect();
+        it.r = r;
+        it.w = it.el.hidden || it.el.id === "sb-isl" ? 0 : r.width;
+      });
+      var res = islRuns(items);
+      items.forEach(function (it, i) {
+        var gap = res.gaps.indexOf(i) !== -1;
+        if (gap === it.el.hasAttribute("data-isl-gap")) return;
+        if (gap) it.el.setAttribute("data-isl-gap", ""); else it.el.removeAttribute("data-isl-gap");
+        refit = true;
+      });
+      res.runs.forEach(function (run) {
+        var x0 = Infinity, x1 = -Infinity;
+        for (var i = run.from; i <= run.to; i++) {
+          var it = items[i];
+          if (!(it.w > 0)) continue;
+          x0 = Math.min(x0, it.r.left); x1 = Math.max(x1, it.r.right);
+        }
+        if (x1 > x0) boxes.push([Math.round(x0 - b.left - PAD), Math.round(x1 - x0 + 2 * PAD), run.g]);
+      });
+    });
+    // A gap that came or went changes the bar's width: fit it again (the
+    // islands are measured once more when the fit has moved things).
+    if (refit && host) { call(function () { host.fit(); }); setTimeout(islQueue, 200); }
+    var sig = top + ":" + boxes.join(";");
+    if (isl.layer.getAttribute("data-sig") === sig) return;
+    isl.layer.setAttribute("data-sig", sig);
+    while (isl.layer.children.length > boxes.length) isl.layer.lastChild.remove();
+    boxes.forEach(function (bx, i) {
+      var e = isl.layer.children[i];
+      if (!e) { e = doc.createElement("i"); isl.layer.appendChild(e); }
+      e.setAttribute("data-g", bx[2]);
+      e.style.cssText = "left:" + bx[0] + "px;width:" + bx[1] + "px;top:" + top + "px;height:" + H + "px";
+    });
   }
 
   function injectCss() {
