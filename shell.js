@@ -20991,6 +20991,7 @@
     window.orosWidgets.attach({
       desktop: document.getElementById("oros-desktop"),
       lang: function () { return state.lang; },
+      strict: function () { return !!strictLevelNow(); },   // CLAUDE-W: no item names under Sensitive work
       phone: wgIsPhone,
       phoneUrl: function () { return window.orosWidgets.model.phoneUrlOf(location); },
       qr: wgQr,

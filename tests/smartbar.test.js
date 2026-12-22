@@ -530,6 +530,9 @@ test("CLAUDE-CARD claudeSummary: Gate on only, today only, approvals first, undo
   assert.strictEqual(A.claudeSummary(null, log, chg, 2, from), null);
   assert.strictEqual(A.claudeSummary(on, [], [], 0, from), null);                    // nothing to say
   assert.deepStrictEqual(A.claudeSummary(on, null, null, 1.7, from), { wait: 1, calls: 0, fail: 0, changes: 0, last: null, apps: [] });
+  // CLAUDE-W: a pause on this device shows, even with nothing else today
+  assert.deepStrictEqual(A.claudeSummary({ on: true, hold: from + 99 }, [], [], 0, from, from + 1), { wait: 0, calls: 0, fail: 0, changes: 0, last: null, apps: [], paused: true });
+  assert.strictEqual(A.claudeSummary({ on: true, hold: from - 1 }, [], [], 0, from, from + 1), null, "an ended pause says nothing");
   assert.ok(M.KINDS.includes("claude") && M.APPS.claude && A.KINDS.includes("claude"));
   assert.strictEqual(A.CLAUDE_USAGE, "https://claude.ai/settings/usage");
   const src = read("smartbar-apps.js");

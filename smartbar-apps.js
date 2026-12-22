@@ -362,10 +362,12 @@
   //   chg   = "oros-gate-changes" [{ t, app, n, done? }] (synced: every device)
   //   wait  = orosGate.waiting().length (questions waiting for the owner's yes)
   //   from  = the start of today (ms)
+  //   now   = now (ms), optional: paused (CLAUDE-W, P18) when the owner
+  //           paused Claude's changes on this device (pref.hold > now)
   // Claude's usage limits (5-hour, weekly) reach orOS from nowhere: the
   // peek only links claude.ai's own page.
-  //   → { wait, calls, fail, changes, last: { t, n } | null, apps: [ids] } | null
-  function claudeSummary(pref, log, chg, wait, from) {
+  //   → { wait, calls, fail, changes, last: { t, n } | null, apps: [ids] [, paused: true] } | null
+  function claudeSummary(pref, log, chg, wait, from, now) {
     if (!pref || typeof pref !== "object" || pref.on !== true) return null;
     var ok = function (e) { return e && typeof e === "object" && typeof e.t === "number" && e.t >= from; };
     var calls = 0, fail = 0, last = null, apps = {};
@@ -378,8 +380,11 @@
     });
     var changes = (Array.isArray(chg) ? chg : []).filter(function (e) { return ok(e) && !e.done; }).length;
     var w = typeof wait === "number" && isFinite(wait) && wait > 0 ? Math.floor(wait) : 0;
-    if (!w && !calls && !changes) return null;
-    return { wait: w, calls: calls, fail: fail, changes: changes, last: last, apps: Object.keys(apps).sort() };
+    var paused = typeof now === "number" && typeof pref.hold === "number" && pref.hold > now;
+    if (!w && !calls && !changes && !paused) return null;
+    var out = { wait: w, calls: calls, fail: fail, changes: changes, last: last, apps: Object.keys(apps).sort() };
+    if (paused) out.paused = true;
+    return out;
   }
   var CLAUDE_USAGE = "https://claude.ai/settings/usage";
 
@@ -922,8 +927,12 @@
       },
       // CLAUDE-CARD: the approvals waiting, today's requests and changes,
       // the last one, and claude.ai's own page for the usage limits.
+      // CLAUDE-W (P18): the desktop widget's block (widgets.js claudeBlock:
+      // Approve / Not now, the last changes with Undo, Pause changes) in
+      // place of the waiting and changes rows, where widgets.js is here.
       claude: function (p, kit) {
         var c = claudeNow();
+        var blk = call(function () { return root.orosWidgets.claudeBlock({ close: function () { kit.close(); } }); }) || null;
         p.appendChild(kit.el("div", "pk-sec", t("sb.claude.title")));
         var L = locNow();
         function row(name, val, fn, label) {
@@ -935,12 +944,13 @@
         }
         var gate = function (what) { return function () { kit.close(); call(function () { root.__orosOpenAt("settings", { section: "services", item: what }); }); }; };
         if (c) {
-          if (c.wait) row(t("sb.claude.wait"), numText(c.wait, L), gate("gate-wait"));
+          if (c.wait && !blk) row(t("sb.claude.wait"), numText(c.wait, L), gate("gate-wait"));
           row(t("sb.claude.calls"), numText(c.calls, L) + (c.fail ? " · " + t("sb.claude.fail").replace("{n}", numText(c.fail, L)) : ""));
-          if (c.changes) row(t("sb.claude.changes"), numText(c.changes, L), gate("gate"));
+          if (c.changes && !blk) row(t("sb.claude.changes"), numText(c.changes, L), gate("gate"));
           if (c.last) row(t("sb.claude.last"), (call(function () { return new Date(c.last.t).toLocaleTimeString(L, { hour: "2-digit", minute: "2-digit" }); }) || "") + " · " + c.last.n);
           if (c.apps.length && !strict()) row(t("sb.claude.apps"), c.apps.map(function (id) { return appName(id) || id; }).join(", "));
         }
+        if (blk) p.appendChild(blk);
         p.appendChild(kit.el("div", "pk-empty", t("sb.claude.limits")));
         p.appendChild(kit.pbtn("pk-open", t("sb.claude.usage"), function () {
           kit.close();
@@ -1317,7 +1327,7 @@
       var G = root.orosGate, d = new Date();
       var w = call(function () { return G.waiting().length; }) || 0;
       return claudeSummary(read("oros-gate"), read("oros-gate-log"), read("oros-gate-changes"), w,
-        new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime());
+        new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), d.getTime());
     }
     function budYm() { return ymdOf(new Date()).slice(0, 7); }
     function budNow() {
@@ -1355,6 +1365,8 @@
         var L = locNow(), go = function () { if (!api.peek || !api.peek("claude")) call(function () { root.__orosOpenAt("settings", { section: "services", item: c.wait ? "gate-wait" : "gate" }); }); };
         var tip = t("sb.claude.tip").replace("{n}", numText(c.calls, L)).replace("{c}", numText(c.changes, L)).replace("{w}", numText(c.wait, L));
         if (c.wait) return { v: numText(c.wait, L), l: t(c.wait === 1 ? "sb.claude.wait1" : "sb.claude.waitN"), cls: "sb-now", u: 1, tip: tip, go: go };
+        // CLAUDE-W: the pause shows, so a forgotten pause is not missed
+        if (c.paused) return { v: t("sb.claude.pausedV"), l: t("sb.claude.paused"), cls: "sb-soon", tip: t("sb.claude.paused") + " · " + tip, go: go };
         if (!c.calls) return { v: numText(c.changes, L), l: t("sb.claude.chg"), tip: tip, go: go };
         return { v: numText(c.calls, L), l: t("sb.claude.label"), tip: tip, go: go };
       },

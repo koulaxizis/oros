@@ -121,3 +121,45 @@ test("GALLERY-1 wiring: previews are inert, never paint Playing or First steps, 
     assert.ok(de.includes('"wg.gal.' + k + '":'), "DE " + k);
   }
 });
+
+// CLAUDE-W (P18): Claude's activity through orOS Gate.
+test("CLAUDE-W model: approvals not set aside, at most 3; never Passwords; last 5 changes; armed deletions; the pause", () => {
+  const wl = [{ id: "a1", kind: "folder" }, { id: "a2", kind: "delete", app: "kanban" }, { id: "a3", kind: "screen", app: "passwords" },
+    { id: "a4", kind: "screen", app: "notes" }, { id: "a5", kind: "screen", app: "todo" }, { id: "bad id!", kind: "screen" }, null];
+  const r = W.clWaitRows(wl, ["a1", "gone", 5], 3);
+  assert.equal(r.n, 4, "passwords and broken rows left out");
+  assert.deepEqual(r.rows.map((x) => x.id), ["a2", "a4", "a5"]);
+  assert.equal(r.more, 0);
+  assert.equal(r.aside, 1);
+  assert.equal(W.clWaitRows(wl, [], 2).more, 2);
+  assert.deepEqual(W.clLaterKeep(["a1", "gone", "a1", "a4"], wl), ["a1", "a4"], "answered elsewhere drops out; once each");
+  const ch = [{ id: "c1", t: 5, app: "kanban" }, { id: "c2", t: 4, app: "assistant" }, { id: "c3", t: "x", app: "budget" },
+    { id: "c4", t: 3, app: "budget" }, { id: "c5", t: 2, app: "todo" }, { id: "c6", t: 1, app: "notes" }, { id: "c7", t: 0, app: "notes" }, { id: "c8", t: 0, app: "notes" }];
+  assert.deepEqual(W.clChgRows(ch, 5).map((e) => e.id), ["c1", "c4", "c5", "c6", "c7"]);
+  assert.equal(W.clSure({ kind: "delete" }), true);
+  assert.equal(W.clSure({ kind: "screen", rm: true }), true);
+  assert.equal(W.clSure({ kind: "folder" }), false);
+  assert.equal(W.clHold(0, 10), "");
+  assert.equal(W.clHold(20, 10), "until");
+  assert.equal(W.clHold(8.64e15, 10), "long");
+  assert.ok(W.KINDS.includes("claude") && W.PREVIEW_PAINT.includes("claude"));
+  assert.ok(W.CL_NEVER.includes("passwords") && W.CL_NEVER.includes("assistant"));
+});
+
+test("CLAUDE-W wiring: only while the Gate is on, the Gate's own calls, text only through textContent, the bar's panel", () => {
+  const src = read("widgets.js");
+  assert.match(src, /var l = list\(\)\.filter\(shownNow\);/);
+  assert.match(src, /function shownNow\(kind\) \{ return kind !== "claude" \|\| gateOn\(\); \}/);
+  const blk = src.slice(src.indexOf("function clBlock("), src.indexOf("// The QR as SVG"));
+  assert.doesNotMatch(blk, /innerHTML/, "no markup from the Gate's lists");
+  assert.match(blk, /G\.waitingAnswer\(\[it\.id\], true\)/, "Approve answers through the Gate's approvals list");
+  assert.doesNotMatch(blk, /waitingAnswer\([^)]*false\)/, "Not now never refuses: the approval keeps waiting");
+  assert.match(blk, /G\.setPause\(hold \? 0 : Infinity\)/, "the same per-device pause as Settings");
+  assert.match(blk, /G\.undo\(e\.id\)/);
+  assert.match(blk, /var d = strict \? "" : clDetail\(it\);/, "no names or paths under Sensitive work");
+  assert.match(blk, /yes\.disabled = no\.disabled = b\.busy \|\| !!opts\.preview;/, "a gallery picture presses nothing");
+  assert.match(read("shell.js"), /strict: function \(\) \{ return !!strictLevelNow\(\); \},   \/\/ CLAUDE-W/);
+  const sb = read("smartbar-apps.js");
+  assert.match(sb, /root\.orosWidgets\.claudeBlock\(\{ close: function \(\) \{ kit\.close\(\); \} \}\)/);
+  assert.match(sb, /if \(blk\) p\.appendChild\(blk\);/);
+});
