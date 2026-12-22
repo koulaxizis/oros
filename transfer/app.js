@@ -28,6 +28,36 @@
     en: {
       "app.name": "Transfer",
       "tab.send": "Send", "tab.recv": "Receive", "tab.hist": "History",
+      "tab.near": "Nearby",
+      "near.intro": "Phones and computers on the same Wi-Fi that run LocalSend (free, for every system) or orOS. No internet, no account. Needs orOS Bridge 0.19 or later on this computer.",
+      "near.get": "Get orOS Bridge (free) for Windows or Linux",
+      "near.code": "Code shown in the orOS Bridge window", "near.pairGo": "Connect",
+      "near.on": "Visible to devices nearby", "near.alias": "Devices nearby see this computer as «{a}».",
+      "near.devices": "Devices nearby", "near.refresh": "Look again", "near.stop": "Stop",
+      "near.none": "No device found yet. Open LocalSend on the other device, on the same Wi-Fi, and look again.",
+      "near.pin": "PIN the other device asks for",
+      "near.recent": "Came to this computer",
+      "near.recentHint": "Accepted files go to Files › Transfers; the computer also keeps them in Downloads › orOS Nearby.",
+      "near.st.off": "Off. Turn it on to see devices nearby and to be seen by them.",
+      "near.st.nobridge": "orOS Bridge is not running on this computer. Start it, or get it below.",
+      "near.st.old": "This orOS Bridge is older than 0.19. Update it to send and receive nearby.",
+      "near.st.pair": "Type the code that the orOS Bridge window shows, to connect this page.",
+      "near.st.busy": "Another program on this computer already uses the LocalSend port. Close LocalSend on this computer and turn this on again.",
+      "near.st.ok": "On. Anything sent to this computer asks you first.",
+      "near.st.web": "Nearby works in orOS on a computer with orOS Bridge.",
+      "near.badCode": "That code did not work. Look at the orOS Bridge window and try again.",
+      "near.choose": "Choose files in Send first, then pick a device here.",
+      "near.what": "Send {what} to:", "near.send": "Send",
+      "near.asking": "Waiting for {dev} to accept…",
+      "near.sending": "{p} to {dev}",
+      "near.sent": "Sent to {dev}", "near.sentSome": "{n} of {m} sent to {dev}",
+      "near.declined": "{dev} said no",
+      "near.fail.pin": "{dev} asks for a PIN. Type it in the field above and send again.",
+      "near.fail.busy": "{dev} is busy with another transfer. Try again in a moment.",
+      "near.fail.fingerprint": "{dev} is not the device it said it was. Nothing was sent.",
+      "near.fail.unreachable": "{dev} cannot be reached. Is it still on the same Wi-Fi?",
+      "near.fail.other": "Sending to {dev} did not work.",
+      "near.from": "from {dev}",
       "hist.empty": "No transfers yet. Finished ones are listed here, on every device you sync.",
       "hist.sent": "Sent to {dev}", "hist.recv": "Received from {dev}", "hist.someone": "another device",
       "hist.sum": "{n} files · {s}", "hist.one": "1 file · {s}",
@@ -158,6 +188,36 @@
     el: {
       "app.name": "Μεταφορά",
       "tab.send": "Αποστολή", "tab.recv": "Λήψη", "tab.hist": "Ιστορικό",
+      "tab.near": "Κοντά",
+      "near.intro": "Κινητά και υπολογιστές στο ίδιο Wi-Fi με LocalSend (δωρεάν, για κάθε σύστημα) ή orOS. Χωρίς internet, χωρίς λογαριασμό. Χρειάζεται orOS Bridge 0.19 ή νεότερο σε αυτόν τον υπολογιστή.",
+      "near.get": "Κατέβασε το orOS Bridge (δωρεάν) για Windows ή Linux",
+      "near.code": "Κωδικός από το παράθυρο του orOS Bridge", "near.pairGo": "Σύνδεση",
+      "near.on": "Ορατός σε κοντινές συσκευές", "near.alias": "Οι κοντινές συσκευές βλέπουν αυτόν τον υπολογιστή ως «{a}».",
+      "near.devices": "Κοντινές συσκευές", "near.refresh": "Ξανά αναζήτηση", "near.stop": "Διακοπή",
+      "near.none": "Δεν βρέθηκε ακόμη συσκευή. Άνοιξε το LocalSend στην άλλη συσκευή, στο ίδιο Wi-Fi, και ψάξε ξανά.",
+      "near.pin": "PIN που ζητά η άλλη συσκευή",
+      "near.recent": "Ήρθαν σε αυτόν τον υπολογιστή",
+      "near.recentHint": "Όσα δέχεσαι πάνε στα Αρχεία › Transfers· ο υπολογιστής τα κρατά και στις Λήψεις › orOS Nearby.",
+      "near.st.off": "Ανενεργό. Άνοιξέ το για να βλέπεις τις κοντινές συσκευές και να σε βλέπουν.",
+      "near.st.nobridge": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή. Άνοιξέ το ή κατέβασέ το παρακάτω.",
+      "near.st.old": "Αυτό το orOS Bridge είναι παλαιότερο από το 0.19. Ενημέρωσέ το για αποστολή και λήψη από κοντά.",
+      "near.st.pair": "Γράψε τον κωδικό που δείχνει το παράθυρο του orOS Bridge, για να συνδεθεί αυτή η σελίδα.",
+      "near.st.busy": "Άλλο πρόγραμμα σε αυτόν τον υπολογιστή χρησιμοποιεί ήδη τη θύρα του LocalSend. Κλείσε το LocalSend εδώ και άνοιξέ το ξανά.",
+      "near.st.ok": "Ενεργό. Ό,τι σου στέλνουν σε ρωτά πρώτα.",
+      "near.st.web": "Η λειτουργία «Κοντά» δουλεύει στο orOS σε υπολογιστή με orOS Bridge.",
+      "near.badCode": "Ο κωδικός δεν δούλεψε. Δες το παράθυρο του orOS Bridge και δοκίμασε ξανά.",
+      "near.choose": "Διάλεξε πρώτα αρχεία στην Αποστολή και μετά μια συσκευή εδώ.",
+      "near.what": "Αποστολή {what} σε:", "near.send": "Αποστολή",
+      "near.asking": "Περιμένω να δεχτεί το {dev}…",
+      "near.sending": "{p} προς {dev}",
+      "near.sent": "Στάλθηκαν στο {dev}", "near.sentSome": "Στάλθηκαν {n} από {m} στο {dev}",
+      "near.declined": "Το {dev} αρνήθηκε",
+      "near.fail.pin": "Το {dev} ζητά PIN. Γράψ' το στο πεδίο επάνω και στείλε ξανά.",
+      "near.fail.busy": "Το {dev} είναι απασχολημένο με άλλη μεταφορά. Δοκίμασε σε λίγο.",
+      "near.fail.fingerprint": "Το {dev} δεν είναι η συσκευή που δήλωσε. Δεν στάλθηκε τίποτα.",
+      "near.fail.unreachable": "Το {dev} δεν απαντά. Είναι ακόμη στο ίδιο Wi-Fi;",
+      "near.fail.other": "Η αποστολή στο {dev} δεν πέτυχε.",
+      "near.from": "από {dev}",
       "hist.empty": "Καμία μεταφορά ακόμα. Όσες τελειώνουν εμφανίζονται εδώ, σε κάθε συσκευή που συγχρονίζεις.",
       "hist.sent": "Στάλθηκε σε {dev}", "hist.recv": "Λήφθηκε από {dev}", "hist.someone": "άλλη συσκευή",
       "hist.sum": "{n} αρχεία · {s}", "hist.one": "1 αρχείο · {s}",
@@ -1432,15 +1492,156 @@
     renderHist();
   }
 
+  // ---------- 7b. Nearby (ΑΥΤ-7): LocalSend devices through orOS Bridge ----------
+  // The shell's window.orosNearby (transfer/nearby.js) holds the bridge
+  // connection, asks about incoming transfers and saves them; this tab
+  // turns it on, lists devices and sends the files chosen in Send.
+  var nearSend = null, nearOff = null, nearList = [], nearAsked = false;
+  function NB() { try { var p = shell(); return (p && p.orosNearby) || null; } catch (e) { return null; } }
+  function nearStatus() {
+    var nb = NB(), st = nb ? (nb.on() ? nb.status() : "off") : "web";
+    if (st === "off" && nb && nb.on()) st = "nobridge";
+    $("near-status").textContent = t("near.st." + st);
+    $("near-status").classList.toggle("warn", st === "nobridge" || st === "old" || st === "busy");
+    show("near-get", st === "nobridge" || st === "old");
+    show("near-pair", st === "pair");
+    if (st === "pair" && !nearAsked) { nearAsked = true; nb.pair().catch(function () { nearAsked = false; }); }   // the bridge window shows a code
+    show("near-on-row", !!nb);
+    $("near-on").checked = !!(nb && nb.on());
+    var a = nb && st === "ok" ? nb.alias() : "";
+    $("near-alias").textContent = a ? t("near.alias", { a: a }) : "";
+    show("near-alias", !!a);
+    show("near-dev-box", st === "ok");
+    nearRecv();
+  }
+  function nearWhat() {
+    var all = expanded || [], total = all.reduce(function (n, f) { return n + f.size; }, 0);
+    $("near-what").textContent = all.length
+      ? t("near.what", { what: t(all.length === 1 ? "send.sum1" : "send.sum", { n: all.length, s: size(total) }) })
+      : t("near.choose");
+  }
+  function nearDevs() {
+    var nb = NB(), ul = $("near-devs");
+    nearWhat();
+    ul.textContent = "";
+    nearList = nb ? nb.known() : [];
+    show("near-none", !nearList.length);
+    nearList.forEach(function (d) {
+      var li = el("li");
+      var nm = el("span", "name", d.alias);
+      nm.appendChild(el("span", "dev-t", d.model || d.type));
+      li.appendChild(nm);
+      var b = el("button", "chip pri", t("near.send"));
+      b.type = "button";
+      b.disabled = !expanded || !expanded.length || !!nearSend;
+      b.setAttribute("aria-label", t("near.send") + " · " + d.alias);
+      b.addEventListener("click", function () { nearGo(d); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+  function nearRecv() {
+    var nb = NB(), list = nb ? nb.received() : [], ul = $("near-recv");
+    ul.textContent = "";
+    show("near-recv-box", list.length > 0);
+    list.slice(0, 30).forEach(function (f) {
+      var li = el("li");
+      var nm = el("span", "name", f.name);
+      nm.appendChild(el("span", "dev-t", size(f.size) + (f.from ? " · " + t("near.from", { dev: f.from }) : "")));
+      li.appendChild(nm);
+      ul.appendChild(li);
+    });
+  }
+  function nearLook(full) {
+    var nb = NB();
+    if (!nb || nb.status() !== "ok") { nearStatus(); return; }
+    nb.devices(full).then(nearDevs, nearStatus);
+  }
+  function nearOpen() {
+    var nb = NB();
+    if (nb && !nearOff) nearOff = nb.onChange(function (what) {
+      if (what === "status") { nearStatus(); if (NB().status() === "ok") nearLook(false); }
+      else if (what === "state") { nearStatus(); nearDevs(); }
+      else if (what === "received") nearRecv();
+    });
+    nearStatus();
+    if (nb && nb.on()) nb.connect().then(function () { nearStatus(); nearLook(true); });
+    nearDevs();
+  }
+  function nearGo(d) {
+    var nb = NB(), list = (expanded || []).slice(), fs = FS();
+    if (!nb || !list.length || nearSend) return;
+    var items = list.map(function (f) {
+      return { name: f.path, size: f.size, type: f.file ? f.file.type : "",
+               blob: function () { return f.file ? Promise.resolve(f.file) : fs.read(f.src); } };
+    });
+    var total = list.reduce(function (n, f) { return n + f.size; }, 0);
+    nearSend = { dev: d, id: 0 };
+    show("near-prog", true);
+    $("near-bar").value = 0;
+    $("near-prog-t").textContent = t("near.asking", { dev: d.alias });
+    nearDevs();
+    var pin = $("near-pin").value.trim();
+    nb.send(d.id, items, {
+      pin: pin,
+      onStart: function (id) { if (nearSend) nearSend.id = id; },
+      onProgress: function (p) {
+        $("near-bar").value = total ? p.sent / total : 1;
+        $("near-prog-t").textContent = t("near.sending", { p: size(p.sent) + " / " + size(total), dev: d.alias });
+      }
+    }).then(function (r) {
+      var sent = r.sent ? r.sent.length : 0;
+      if (r.state === "done" && sent) {
+        toast(sent === list.length ? t("near.sent", { dev: d.alias }) : t("near.sentSome", { n: sent, m: list.length, dev: d.alias }));
+        record({ dir: "sent", files: C.buildManifest(list), dev: d.alias, bad: r.failed || [], mode: "direct", end: "done" });
+        return;
+      }
+      if (r.state === "declined") { toast(t("near.declined", { dev: d.alias })); return; }
+      var code = ["pin", "busy", "fingerprint", "unreachable"].indexOf(r.code) >= 0 ? r.code : "other";
+      if (code === "pin") show("near-pin-field", true);
+      toast(t("near.fail." + code, { dev: d.alias }));
+    }, function (e) {
+      var c = e && e.code;
+      toast(t(c === "nobridge" || c === "old" || c === "pair" ? "near.st." + c : "near.fail.other", { dev: d.alias }));
+    }).then(function () {
+      nearSend = null;
+      show("near-prog", false);
+      nearStatus();
+      nearDevs();
+    });
+  }
+  function nearWire() {
+    $("tab-near").addEventListener("click", function () { tab("near"); });
+    $("near-on").addEventListener("change", function () {
+      var nb = NB();
+      if (!nb) return;
+      nb.setOn($("near-on").checked).then(function () { nearStatus(); if (nb.status() === "ok") nearLook(true); }, nearStatus);
+      nearStatus();
+    });
+    $("near-pair").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var nb = NB();
+      if (!nb) return;
+      nb.sendCode($("near-code").value).then(function () { $("near-code").value = ""; nearStatus(); nearLook(true); },
+        function () { toast(t("near.badCode")); nearAsked = false; nearStatus(); });
+    });
+    $("near-refresh").addEventListener("click", function () { nearLook(true); });
+    $("near-stop").addEventListener("click", function () {
+      var nb = NB();
+      if (nb && nearSend && nearSend.id) nb.cancel(nearSend.id).catch(function () {});
+    });
+  }
+
   // ---------- 8. Tabs, wiring, deep links ----------
   function tab(which) {
-    ["send", "recv", "hist"].forEach(function (k) {
+    ["send", "recv", "near", "hist"].forEach(function (k) {
       var b = $("tab-" + k), on = k === which;
       if (!b) return;
       b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on));
       show(k, on);
     });
     if (which === "hist") renderLinks(false);
+    if (which === "near") nearOpen();
   }
   function codeFromHash(h) {
     if (/^#d=/.test(String(h || ""))) return "";
@@ -1459,6 +1660,7 @@
       $("tab-send").addEventListener("click", function () { tab("send"); });
       $("tab-recv").addEventListener("click", function () { tab("recv"); });
       $("tab-hist").addEventListener("click", function () { tab("hist"); });
+      if ($("tab-near")) nearWire();
       $("hist-clear").addEventListener("click", clearHist);
       if ($("links-refresh")) $("links-refresh").addEventListener("click", function () { renderLinks(true); });
       if ($("to-cloud")) $("to-cloud").addEventListener("click", function () {
@@ -1585,6 +1787,7 @@
     if (target && target.openFile && typeof target.openFile === "object") { takeHanded([target.openFile]); return; }
     if (target && target.tab === "send") { if ($("tab-send")) tab("send"); return; }
     if (target && target.tab === "hist") { if ($("tab-hist")) tab("hist"); return; }
+    if (target && target.tab === "near") { if ($("tab-near")) tab("near"); return; }
     var c = target && typeof target.receive === "string" ? C.normCode(target.receive) : "";
     var link = target && X && X.okLink(target.link) ? target.link : "";
     if (!c) return;

@@ -20,6 +20,7 @@
     <nav id="tabs" role="tablist">
       <button type="button" role="tab" id="tab-send" class="tab on" aria-selected="true" data-i18n="tab.send">Send</button>
       <button type="button" role="tab" id="tab-recv" class="tab" aria-selected="false" data-i18n="tab.recv">Receive</button>
+      <button type="button" role="tab" id="tab-near" class="tab" aria-selected="false" data-i18n="tab.near">Nearby</button>
       <button type="button" role="tab" id="tab-hist" class="tab" aria-selected="false" data-i18n="tab.hist">History</button>
     </nav>
   </header>
@@ -139,6 +140,41 @@
           <button type="button" id="save-file" class="chip pri" hidden data-i18n="btn.save">Save</button>
           <button type="button" id="recv-again" class="chip" hidden data-i18n="btn.recvMore">Receive something else</button>
         </div>
+      </div>
+    </section>
+
+    <!-- ΑΥΤ-7 Nearby: LocalSend phones and computers on the same network, through orOS Bridge (shell's transfer/nearby.js) -->
+    <section id="near" role="tabpanel" aria-labelledby="tab-near" hidden>
+      <div class="card">
+        <p class="dim" data-i18n="near.intro">Phones and computers on the same Wi-Fi that run LocalSend (free, for every system) or orOS. No internet, no account. Needs orOS Bridge 0.19 or later on this computer.</p>
+        <p id="near-status" class="status" role="status"></p>
+        <p id="near-get" class="hint" hidden><a href="https://useoros.online/download/#bridge" target="_blank" rel="noopener noreferrer" data-i18n="near.get">Get orOS Bridge (free) for Windows or Linux</a></p>
+        <form id="near-pair" class="bar" hidden>
+          <label class="field grow"><span data-i18n="near.code">Code shown in the orOS Bridge window</span><input id="near-code" type="text" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button type="submit" class="chip pri" data-i18n="near.pairGo">Connect</button>
+        </form>
+        <label class="tick" id="near-on-row" hidden><input type="checkbox" id="near-on"><span data-i18n="near.on">Visible to devices nearby</span></label>
+        <p id="near-alias" class="hint" hidden></p>
+      </div>
+      <div id="near-dev-box" class="card" hidden>
+        <h2 class="lbl" data-i18n="near.devices">Devices nearby</h2>
+        <p id="near-what" class="hint"></p>
+        <ul id="near-devs" class="rows"></ul>
+        <label class="field" id="near-pin-field" hidden><span data-i18n="near.pin">PIN the other device asks for</span><input id="near-pin" type="text" maxlength="32" autocomplete="off" spellcheck="false"></label>
+        <p id="near-none" class="hint" hidden data-i18n="near.none">No device found yet. Open LocalSend on the other device, on the same Wi-Fi, and look again.</p>
+        <div id="near-prog" class="bar" hidden>
+          <progress id="near-bar" max="1" value="0"></progress>
+          <span id="near-prog-t" class="dim"></span>
+          <button type="button" id="near-stop" class="chip" data-i18n="near.stop">Stop</button>
+        </div>
+        <div class="bar end">
+          <button type="button" id="near-refresh" class="chip" data-i18n="near.refresh">Look again</button>
+        </div>
+      </div>
+      <div id="near-recv-box" class="card" hidden>
+        <h2 class="lbl" data-i18n="near.recent">Came to this computer</h2>
+        <p class="hint" data-i18n="near.recentHint">Accepted files go to Files › Transfers; the computer also keeps them in Downloads › orOS Nearby.</p>
+        <ul id="near-recv" class="rows"></ul>
       </div>
     </section>
 
