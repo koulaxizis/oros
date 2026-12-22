@@ -556,13 +556,15 @@
     }, true);
   }
 
-  function cutOne(doc, it, signal) {
+  // hq (AI-HQ): BiRefNet on the graphics card; without one, the standard model
+  function cutOne(doc, it, signal, hq) {
     return A.load(it.a).then(function (img) {
       if (!img) throw new Error(t("ai.noPic"));
+      if (hq && CUT.cutHQ) return CUT.cutHQ(img, { signal: signal }).catch(function () { return CUT.cut(img, { signal: signal }); });
       return CUT.cut(img, { signal: signal });
     }).then(function (res) {
       if (signal.aborted) return;
-      var cv = res.render(CUT.LO);
+      var cv = res.render(res.hq ? res.lo : CUT.LO);
       return new Promise(function (resolve, reject) {
         cv.toBlob(function (b) { if (b) resolve(b); else reject(new Error("PNG")); }, "image/png");
       }).then(function (blob) {

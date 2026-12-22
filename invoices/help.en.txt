@@ -22,6 +22,9 @@ If you issue on two devices before they sync, both may take the same number. Inv
 - `Withholding tax (%)` (for example 20 % on services by a freelancer) is taken off the amount payable; the invoice still shows the full total.
 - Under `Terms, notes and more` you can write a `VAT exemption reason` (printed when an item has 0 % VAT), the `Payment terms`, `Notes`, and choose the `PDF language` (Greek or English) for this document.
 
+## Fixed book price
+When a line sells a book from [Publishing](app:publish) that is still inside the 18 months of the fixed book price (Greek law 4549/2018) below 90% of its price, with VAT and after the line and document discounts, a `Fixed book price` box under the items says so. The line is the book when its `Code` is the ISBN or its description is the title. Pick the `Allowed buyer` (a bookshop buying wholesale, the author, a public or non-profit cultural body) and the box only notes it; the choice is kept on the document. Nothing is ever blocked. Quotes show the same box under their items.
+
 ## Payments and statuses
 Open an issued document to see it and its actions. `Mark as paid` records the whole balance as one payment; `Add payment` records part of it with its date and method (bank transfer, cash, card, IRIS, PayPal). Each document shows its status: `Unpaid`, `Partly paid`, `Paid` or `Overdue` (after its due date). A credit note lowers what the invoice it corrects still owes. Tap a payment to change or delete it.
 

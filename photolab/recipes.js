@@ -111,7 +111,7 @@
     PL.addLayer({ k: "raster", name: t("rc.wmLayer"), x: r.x, y: r.y, surface: surf }, opName("watermark"));
   }
   function exportPic(s) {
-    return PL.io.render(s.fmt, s.q / 100, 1).then(function (blob) {
+    return PL.io.renderOut(s.fmt, s.q / 100, 1).then(function (blob) {
       if (!blob) fail("msg.exportFail");
       var ext = s.fmt === "webp" && blob.type !== "image/webp" ? "png" : s.fmt;
       return PL.io.saveToPictures(blob, PL.io.fileName(ext));
