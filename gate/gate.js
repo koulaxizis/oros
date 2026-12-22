@@ -5623,6 +5623,19 @@
   // sync, rates); personal cards, the AI and Claude cards never. Only
   // while orOS is open: the cards are worked out on the device.
   var CARDS_NOTE = "app_summary with app \"cards\": what the owner's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only for the apps listed here. Only while orOS is open.";
+  // ASK-AI W5 (Chris 2026-12-21): requests the owner wrote for Claude in
+  // an app's right-click menu ("Ask the AI to…", quickmenu.js asks), the
+  // open ones of the apps Claude may read, oldest first; the owner marks
+  // them done in orOS (Assistant › Settings), after 7 days they go.
+  var ASKS_NOTE = "Requests the owner wrote for you in an app's right-click menu (Ask the AI to…), oldest first: app, when (ms), and the request, whose first line in square brackets names what the owner right-clicked (its ids for read_in_app / edit_in_app, its document, or the words to find the item with search_data). Do them only when the owner asks you to (for example «do my orOS requests»), each with the tools of its app and the usual rules; afterwards say which you did, so the owner can mark them done in orOS (Assistant › Settings › Ask the AI in the apps).";
+  function asksFor(okIds) {
+    var Q = null, list = [];
+    try { Q = root.orosQuick && typeof root.orosQuick.asks === "function" ? root.orosQuick : null; list = Q ? Q.asks() : []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) return undefined;
+    var out = list.filter(function (a) { return a && okIds.indexOf(a.app) >= 0; }).slice(0, 20)
+      .map(function (a) { return { app: a.app, at: a.at, request: String(a.q || "").slice(0, 1200) }; });
+    return out.length ? out : undefined;
+  }
   function barCards() { try { return root.orosSmartBar && typeof root.orosSmartBar.cards === "function" ? root.orosSmartBar : null; } catch (e) { return null; } }
   function cardsRun(okIds) {
     var B = barCards(), list = null;
@@ -5724,6 +5737,8 @@
           }
           return o;
         }),
+        asks: asksFor(okIds),                          // ASK-AI W5
+        asks_note: asksFor(okIds) ? ASKS_NOTE : undefined,
         cards: barCards() ? CARDS_NOTE : undefined,   // CARDS-READ
         dashboard: dashHost() && ok.length ? DASH_NOTE : undefined,   // DASH-READ
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."
