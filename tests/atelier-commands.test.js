@@ -600,3 +600,73 @@ test("AT-PIC: Atelier reads the pictures from Claude's folders only, then cuts t
   const pics = src.slice(src.indexOf("// ---------- AT-PIC"), src.indexOf("function sizeName"));
   assert.doesNotMatch(pics, /\.write\(|\.rm\(|\.mv\(|\.del/);
 });
+
+test("AT-ADD2: add takes a text's ital, effect, track and any element's opacity in one step", () => {
+  const { d } = poster();
+  const r = run(d, [{ op: "add", what: "text", text: "🎂 Σήμερα γιορτάζουμε", size: 34, align: "c", bold: "on", ital: "on", effect: "shadow", track: 40, opacity: 80, rot: 5 }]);
+  assert.equal(r.n, 1);
+  const it = r.doc.items.find((x) => x.ax && x.ax.tx === "🎂 Σήμερα γιορτάζουμε");
+  assert.ok(it);
+  assert.equal(it.ax.i, 1);
+  assert.equal(it.ax.b, 1);
+  assert.equal(it.ax.tr, 40);
+  assert.equal(it.ax.tfx.type, "shadow");
+  assert.equal(it.op, 80);
+  assert.equal(it.rot, 5);
+  // the same as add then textstyle then place
+  const two = run(d, [{ op: "add", what: "shape", shape: "circle", opacity: 50 }]);
+  assert.equal(two.doc.items.find((x) => x.ax && x.ax.k === "shape" && x.op === 50).ax.shp, "circle");
+  const bad = CMD.check([{ op: "add", what: "shape", ital: "on", track: 10 }]);
+  assert.ok(!bad.ok && /ital, track are for what text/.test(bad.err), bad.err);
+  // the text fields have textstyle's types, opacity and rot place's
+  ["ital", "effect", "track", "outline_w"].forEach((k) => assert.deepEqual(CMD.CATALOG.add.args[k], CMD.CATALOG.textstyle.args[k]));
+  ["opacity", "rot"].forEach((k) => assert.deepEqual(CMD.CATALOG.add.args[k], CMD.CATALOG.place.args[k]));
+});
+
+test("AT-DUP: duplicate and delete are design commands; delete goes alone and is counted as removals", () => {
+  const { d } = poster();
+  assert.equal(CMD.CATALOG.duplicate.kind, "copy");
+  assert.equal(CMD.CATALOG["delete"].kind, "del");
+  assert.ok(CMD.check([{ op: "duplicate", title: "Κάρτα Μαρίας" }, { op: "settext", ids: "x", text: "Χρόνια πολλά" }]).ok);
+  const alone = CMD.check([{ op: "delete" }, { op: "rename", title: "x" }]);
+  assert.ok(!alone.ok && /delete goes alone/.test(alone.err));
+  // apply leaves both to assist.js
+  assert.equal(run(d, [{ op: "duplicate" }]).n, 0);
+  const data = { docs: [d] };
+  const pv = CMD.preview(data, [d.id], steps([{ op: "delete" }]));
+  assert.equal(pv.del, 1);
+  assert.equal(pv.rm, 1);
+  assert.equal(pv.per[0].name, "Summer poster");
+  assert.equal(pv.per[0].pages, 2);
+  const pd = CMD.preview(data, [d.id], steps([{ op: "duplicate", title: "Copy" }, { op: "rename", title: "Copy 2" }]));
+  assert.equal(pd.made, 1);
+  assert.match(CMD.GUIDE, /^duplicate: /m);
+  assert.match(CMD.GUIDE, /^delete: \(alone\)/m);
+  assert.equal(CMD.outline(d).id, d.id);
+});
+
+test("AT-DUP: a name two designs share is refused with their ids; a design is named by its id or ids", () => {
+  const a = poster().d, b = clone(a);
+  b.id = "doc-twinb1234";
+  const data = { docs: [a, b] };
+  const twin = CMD.targets(data, null, "", "named", "Summer poster");
+  assert.ok(!twin.ok && /2 designs are called/.test(twin.err) && twin.err.indexOf(b.id) >= 0, twin.err);
+  const one = CMD.targets(data, null, "", "named", b.id);
+  assert.ok(one.ok);
+  assert.deepEqual(one.docs.map((x) => x.id), [b.id]);
+  const both = CMD.targets(data, null, "", "named", a.id + ", " + b.id);
+  assert.ok(both.ok, both.err);
+  assert.equal(both.docs.length, 2);
+  assert.ok(!CMD.targets(data, null, "", "named", a.id + ", doc-nothere99").ok);
+});
+
+test("AT-DUP: Atelier copies, deletes after the owner's Delete, and Undo brings deleted designs back", () => {
+  const as = read("atelier/assist.js"), core = read("atelier/core.js"), asst = read("assistant/assistant.js");
+  assert.match(as, /kind === "copy"/);
+  assert.match(as, /chk\.steps\[0\]\.op === "delete"/);
+  assert.match(as, /AT\.removeDocs\(/);
+  assert.match(as, /AT\.reviveDocs\(revive\)/);
+  assert.match(as, /if \(err && fresh\) \{ made\.forEach/);
+  assert.match(core, /AT\.reviveDocs = reviveDocs/);
+  assert.match(asst, /\(p\.app === "layout" \|\| p\.app === "atelier"\) && p\.pv && p\.pv\.del/);
+});

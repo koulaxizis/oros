@@ -202,6 +202,7 @@ orosPack("de", "todo", {
  "toast.saveFail": "Speichern fehlgeschlagen – der Speicher dieses Browsers ist voll",
  "toast.ticked": "Erledigt: {t}",
  "toast.later": "Auf morgen verschoben: {t}",
+ "toast.laterTo": "Auf {d} verschoben: {t}",
  "td.prio": "Priorität P{n}",
  "td.subs": "{d} von {n} Schritten erledigt",
  "td.tipLate": "Über eine Woche überfällig: gib ihr ein neues Datum oder streiche sie, wenn sie nicht mehr zählt.",

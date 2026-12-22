@@ -697,6 +697,7 @@
       "icon": "maps",
       "url": "maps/",
       "search": "search.js",
+      "today": ["transit-core.js", "today.js"],
       "type": "internal"
     },
     {

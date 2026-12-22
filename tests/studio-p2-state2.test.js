@@ -193,7 +193,7 @@ test("P2.2: Studio loads NULLState lazily and hands it to rpp.js on open, link a
   assert.match(js, /sc\.src = "nullfx\/runtime\/null-state\.js\?v=" \+ VER;/);
   assert.match(js, /concat\(\[rppParamsLoad\(\), rppStateLoad\(\)\]\)/);
   assert.equal((js.match(/nullState: window\.NULLState \|\| null/g) || []).length, 3);
-  assert.equal(R.VERSION, "1.11.0");
+  assert.equal(R.VERSION, "1.12.0");
 });
 
 // the real conversion, once the NULL JSFX 4.4 bundle is in studio/nullfx

@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 57100 of 57148 (99%)
+- Strings: 58183 of 58231 (99%)
 - Help pages: 173 of 173 (100%)
 - Shown in the language list: yes
 
@@ -16,7 +16,7 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 3233 / 3234 |
+| assistant | 99% | 3266 / 3267 |
 | atelier | 100% | 1569 / 1569 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 343 / 343 |
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 1367 / 1372 (25 in the code) |
+| files | 99% | 1443 / 1448 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
@@ -78,11 +78,11 @@ en and el); translators change them there, not in a pack.
 | hexagon | 100% | 60 / 60 |
 | hive | 100% | 186 / 186 |
 | household | 100% | 142 / 142 |
-| invoices | 100% | 693 / 693 |
+| invoices | 100% | 702 / 702 |
 | jigsaw | 100% | 90 / 90 |
 | kanban | 97% | 391 / 399 |
 | labels | 100% | 88 / 88 |
-| layout | 100% | 2123 / 2123 |
+| layout | 100% | 2152 / 2152 |
 | library | 100% | 330 / 330 |
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
@@ -92,7 +92,7 @@ en and el); translators change them there, not in a pack.
 | mahjong | 100% | 70 / 70 |
 | mail | 100% | 520 / 520 |
 | mancala | 100% | 61 / 61 |
-| maps | 100% | 1720 / 1720 |
+| maps | 100% | 2099 / 2099 (4 in the code) |
 | mastermind | 100% | 74 / 74 |
 | maze | 100% | 123 / 123 |
 | meals | 100% | 466 / 466 |
@@ -108,7 +108,7 @@ en and el); translators change them there, not in a pack.
 | music | 100% | 805 / 805 |
 | names | 100% | 40 / 40 |
 | netizen | 100% | 175 / 175 |
-| newsletter | 100% | 1061 / 1061 |
+| newsletter | 100% | 1097 / 1097 |
 | nonogram | 100% | 70 / 70 |
 | notes | 100% | 316 / 316 |
 | oracle | 100% | 38 / 38 |
@@ -125,9 +125,9 @@ en and el); translators change them there, not in a pack.
 | pong | 100% | 65 / 65 |
 | prompter | 100% | 334 / 334 |
 | pubdomain | 100% | 120 / 120 |
-| publish | 100% | 886 / 886 |
+| publish | 100% | 905 / 905 |
 | qr | 100% | 249 / 249 |
-| quote | 100% | 236 / 236 |
+| quote | 100% | 245 / 245 |
 | radio | 100% | 138 / 138 |
 | realm | 100% | 199 / 199 |
 | recipes | 100% | 178 / 178 |
@@ -140,11 +140,11 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2263 / 2263 |
+| settings | 100% | 2279 / 2279 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1973 / 1973 |
-| shop | 100% | 103 / 103 |
+| shell | 100% | 1978 / 1978 |
+| shop | 100% | 112 / 112 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
 | sky | 100% | 375 / 375 |
@@ -159,7 +159,7 @@ en and el); translators change them there, not in a pack.
 | starchart | 100% | 202 / 202 |
 | startpage | 100% | 18 / 18 |
 | stickies | 100% | 125 / 125 |
-| stock | 100% | 813 / 813 |
+| stock | 100% | 828 / 828 |
 | storage | 100% | 179 / 179 |
 | studio | 100% | 2075 / 2075 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
@@ -169,8 +169,8 @@ en and el); translators change them there, not in a pack.
 | tictactoe | 100% | 54 / 54 |
 | time | 100% | 414 / 414 |
 | timesheet | 100% | 382 / 382 |
-| today | 100% | 503 / 503 |
-| todo | 100% | 320 / 320 |
+| today | 100% | 950 / 950 |
+| todo | 100% | 321 / 321 |
 | together | 100% | 303 / 303 |
 | transfer | 100% | 188 / 188 |
 | travel | 100% | 558 / 558 |
@@ -211,9 +211,12 @@ These show English until fixed (usually the English text changed).
 - de/files: unknown key tree
 - de/help/capture.txt: links or key caps differ from capture/help.en.txt
 - de/help/clockwork.txt: links or key caps differ from clockwork/help.en.txt
+- de/help/invoices.txt: links or key caps differ from invoices/help.en.txt
 - de/help/layout.txt: links or key caps differ from layout/help.en.txt
 - de/help/radio.txt: links or key caps differ from radio/help.en.txt
 - de/help/settings.txt: links or key caps differ from settings/help.en.txt
+- de/help/shop.txt: links or key caps differ from shop/help.en.txt
+- de/help/stock.txt: links or key caps differ from stock/help.en.txt
 - de/help/studio.txt: links or key caps differ from studio/help.en.txt
 - de/help/today.txt: links or key caps differ from today/help.en.txt
 - de/help/topics/share.txt: links or key caps differ from help/topics/share.en.txt

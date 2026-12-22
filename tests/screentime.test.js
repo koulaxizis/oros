@@ -1,7 +1,8 @@
 // Screen time (screentime.js, ST-1): the pure model, the shell's
 // wiring and the privacy rules (device-local, never synced, never in
-// a backup, never read by the Assistant, orOS Gate, Today or
-// Automations), and the Settings section.
+// a backup, never read by the Assistant, orOS Gate or
+// Automations; the Dashboard reads it on this device only, BR-TODAY-67),
+// and the Settings section.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -400,7 +401,7 @@ test("shell side (S3): grey fades in and out, the notice with Not tonight, Sleep
   assert.deepEqual(JSON.parse(store["oros-screentime"]).days, {}, "bedtime writes no counted time");
 });
 
-test("privacy: device-local only, never in sync, backups, Assistant, Gate, Today or Automations", () => {
+test("privacy: device-local only, never in sync, backups, Assistant, Gate or Automations; the Dashboard only reads", () => {
   assert.doesNotMatch(SRC, /registerSlice|markDirty|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|orosSync/);
   const offLimits = ["sync.js", "davsync.js", "vault.js", "gate/gate.js", "today/agg.js", "today/host.js",
     "automations/host.js", "automations/hookin.js", "device/view.js"];
@@ -410,6 +411,13 @@ test("privacy: device-local only, never in sync, backups, Assistant, Gate, Today
   offLimits.filter((f) => fs.existsSync(path.join(ROOT, f))).forEach((f) => {
     assert.doesNotMatch(read(f), /oros-screentime|orosScreenTime/, f + " must not read screen time");
   });
+  // The one exception (BR-TODAY-67, Chris 2026-12-21): the Dashboard card
+  // reads rangeUse on this device, from today/today.js only, nothing else.
+  const tj = read("today/today.js");
+  const calls = tj.match(/orosScreenTime\.[A-Za-z]+/g) || [];
+  assert.deepEqual([...new Set(calls)], ["orosScreenTime.rangeUse"], "the Dashboard only reads");
+  assert.doesNotMatch(tj, /oros-screentime/);
+  assert.doesNotMatch(read("today/host.js"), /screentime|ScreenTime/i);
   // In the shell only the attach, note() and the Settings bridge use it.
   const uses = SHELL.match(/orosScreenTime/g) || [];
   assert.ok(uses.length >= 4 && uses.length <= 32, "shell uses: " + uses.length);   // +2: the BRK-1 Breaks bridge

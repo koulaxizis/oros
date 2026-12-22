@@ -74,7 +74,10 @@
   }
   // STUDIO-DAW D0 fields that travel as they are (core.js checks them on the way in)
   var TRACK_D0 = ["bus", "par", "snd", "ph", "w", "rgb"];
-  var CLIP_D0 = ["r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "grp"];
+  // (P3, 2026-12-21: also the R-wave fields, which were left out, so a REAPER
+  // song or a package lost muted and locked items, take lanes, stretch markers,
+  // take envelopes and spectral edits on the way in)
+  var CLIP_D0 = ["r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "grp", "ft", "fm", "mu", "lk", "ln", "sm", "ev", "ep", "sp"];
   var DRIVE_RE = /^\/internal\/Drive\//;
   function build(data, pid, keys, o) {
     keys = keys || {};

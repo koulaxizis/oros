@@ -1406,19 +1406,33 @@
       AT.dropFiles(files, ids).then(function (n) { toast(t("del.done", { n: n })); });
       return;
     }
-    toast(ids.length > 1 ? t("home.deleted", { n: ids.length }) : t("toast.docDeleted"), t("btn.undo"), function () {
-      // resurrect: every entity newer than the tombstone (R17)
-      var t1 = now();
-      keep.forEach(function (k) {
-        k.m = t1;
-        M.COLLECTIONS.forEach(function (c) { (k[c] || []).forEach(function (e) { e.m = t1; }); });
-        data.docs.push(M.normDoc(k));
-      });
-      data = M.normData(data);
-      save();
-      renderHome();
-    });
+    toast(ids.length > 1 ? t("home.deleted", { n: ids.length }) : t("toast.docDeleted"), t("btn.undo"), function () { reviveDocs(keep); });
+    return keep;
   }
+  // resurrect deleted designs from their copies: every entity newer than
+  // the tombstone (R17); one that is back already is left as it is
+  function reviveDocs(keep) {
+    var t1 = now(), n = 0;
+    keep.forEach(function (k0) {
+      if (!k0 || findDoc(k0.id)) return;
+      var k = JSON.parse(JSON.stringify(k0));
+      k.m = t1;
+      M.COLLECTIONS.forEach(function (c) { (k[c] || []).forEach(function (e) { e.m = t1; }); });
+      data.docs.push(M.normDoc(k));
+      n++;
+    });
+    if (!n) return 0;
+    data = M.normData(data);
+    save();
+    renderHome();
+    return n;
+  }
+  // AT-DUP: the Assistant's delete (asked on the device first) and its Undo
+  AT.removeDocs = function (ids) {
+    ids = ids.filter(function (id) { return findDoc(id); });
+    return ids.length ? removeDocs(ids, null) : [];
+  };
+  AT.reviveDocs = reviveDocs;
 
   function cardMenu(d, anchor) {
     AT.menu(anchor, [

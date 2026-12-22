@@ -150,7 +150,7 @@
           st.w = +p[0]; st.h = +p[1]; wIn.value = st.w; hIn.value = st.h; cw.hidden = true; redrawPv();
         })));
         main.appendChild(cw);
-        main.appendChild(LY.ui.field(t("new.margins"), LY.ui.seg([["tight", t("start.m.tight")], ["normal", t("start.m.normal")], ["wide", t("start.m.wide")]], st.margins, function (v) { st.margins = v; redrawPv(); })));
+        main.appendChild(LY.ui.field(t("new.margins"), LY.ui.select([["tight", t("start.m.tight")], ["normal", t("start.m.normal")], ["wide", t("start.m.wide")], ["vdg", t("start.m.vdg")], ["twelfths", t("start.m.twelfths")], ["tschichold", t("start.m.tschichold")]], st.margins, function (v) { st.margins = v; redrawPv(); })));
         main.appendChild(el("p", "hint", t("start.trimHint")));
       }
       function type() {

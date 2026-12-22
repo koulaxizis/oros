@@ -121,3 +121,37 @@ test("wiring: scripts, precache, mode button, no innerHTML with service text", (
   assert.ok(!/innerHTML = (?!ICON;|'<svg)/.test(dj), "innerHTML only for fixed icons");
   assert.match(dj, /rel = "noopener noreferrer"/);
 });
+
+test("Wikivoyage (transit T7): same API, its own languages and links", () => {
+  assert.ok(DC.wikiUrl("el", 37.97, 23.72, 5000, "wikivoyage").startsWith("https://el.wikivoyage.org/w/api.php?"));
+  assert.ok(DC.wikiUrl("hu", 37.97, 23.72, 5000, "wikivoyage").startsWith("https://en.wikivoyage.org/"), "no Hungarian Wikivoyage: English");
+  assert.ok(DC.wikiUrl("hu", 37.97, 23.72, 5000).startsWith("https://hu.wikipedia.org/"));
+  const w = DC.parseWiki({ query: { pages: [{ pageid: 7, title: "Πλάκα", coordinates: [{ lat: 37.97, lon: 23.73 }] }] } }, "el", null, "wikivoyage");
+  assert.equal(w[0].url, "https://el.wikivoyage.org/wiki/" + encodeURIComponent("Πλάκα"));
+});
+
+// Maps transit wave T8: place details kept with an offline pack
+test("offline place details: filters, area query, compact rows, nearby from kept rows", () => {
+  assert.equal(DC.matchQ('["amenity"="cafe"]', { amenity: "cafe" }), true);
+  assert.equal(DC.matchQ('["amenity"~"^(bar|pub)$"]', { amenity: "pub" }), true);
+  assert.equal(DC.matchQ('["amenity"~"^(bar|pub)$"]', { amenity: "pubx" }), false);
+  assert.equal(DC.matchQ('["amenity"="bicycle_parking"]["access"!~"^(private|customers)$"]', { amenity: "bicycle_parking", access: "private" }), false);
+  assert.equal(DC.matchQ('["amenity"="bicycle_parking"]["access"!~"^(private|customers)$"]', { amenity: "bicycle_parking" }), true);
+  const q = DC.areaQuery([23.7, 37.95, 23.76, 37.99]);
+  assert.match(q, /^\[out:json\]/); assert.match(q, /nwr\["amenity"="pharmacy"\]\(37\.95,23\.7,37\.99,23\.76\);/);
+  assert.equal(DC.areaQuery([1, 2, 3]), "");
+  const pack = DC.compactArea({ elements: [
+    { type: "node", id: 1, lat: 37.97, lon: 23.73, tags: { amenity: "cafe", name: "Κάτι", opening_hours: "24/7", wheelchair: "yes", "diet:vegan": "yes", "payment:cards": "yes", fixme: "drop me", "<b>": "x" } },
+    { type: "way", id: 2, center: { lat: 37.971, lon: 23.731 }, tags: { amenity: "pharmacy", name: "Φαρμακείο" } },
+    { type: "node", id: 3, lat: 37.97, lon: 23.73, tags: { highway: "bus_stop" } },
+    { type: "node", id: 1, lat: 37.97, lon: 23.73, tags: { amenity: "cafe" } }
+  ] }, 123);
+  assert.equal(pack.rows.length, 2, "only places of a category, once");
+  assert.deepEqual(Object.keys(pack.rows[0][3]).sort(), ["amenity", "diet:vegan", "name", "opening_hours", "payment:cards", "wheelchair"]);
+  const cafes = DC.nearbyKept(pack.rows, "cafe", 37.9701, 23.7301, 500, "el");
+  assert.equal(cafes.length, 1);
+  assert.deepEqual([cafes[0].id, cafes[0].name, cafes[0].hours, cafes[0].wheel, cafes[0].diet.join(), cafes[0].cards], ["n1", "Κάτι", "24/7", "yes", "vegan", "yes"]);
+  assert.equal(DC.nearbyKept(pack.rows, "pharmacy", 37.9701, 23.7301, 500)[0].id, "w2");
+  assert.equal(DC.nearbyKept(pack.rows, "cafe", 38.5, 23.73, 500).length, 0, "outside the radius");
+  assert.equal(DC.cardsOf({ "payment:credit_cards": "no", "payment:debit_cards": "no" }), "no");
+});
