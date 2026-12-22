@@ -85,7 +85,8 @@
       used: v.used && typeof v.used === "object" ? v.used : {},
       inbox: v.inbox && typeof v.inbox === "object" ? v.inbox : {},
       papi: v.papi && typeof v.papi === "object" ? v.papi : {},      // chan id → last read of its API events (ms)
-      cln: v.cln && typeof v.cln === "object" ? v.cln : {}           // list id → day of its last clean-up here
+      cln: v.cln && typeof v.cln === "object" ? v.cln : {},          // list id → day of its last clean-up here
+      buy: v.buy && typeof v.buy === "object" ? v.buy : {}           // list id → last purchases read here (ms, N2)
     };
     if (!v.dev) saveDev(o);
     return o;
@@ -1053,6 +1054,54 @@
     return Promise.resolve(run());
   }
 
+  // Purchases (N2/N3): the lists this device sends whose series start
+  // on orders (buy / idle, on) are read again from their shop once a
+  // day, quietly, with the shop account the person used last
+  // (Subscribers › Purchases from the shop). Lk = the shell's
+  // orosLinks. Every page must come back or nothing changes.
+  // → Promise<[{ list, n (orders), ch (people changed) } | { list, err }]>
+  var BUY_EVERY = 20 * 3600 * 1000, BUY_PAGES = 100, BUY_RETRY = 3 * 3600 * 1000;
+  function buysWanted(d, l) {
+    return C.live(d.sers).some(function (x) { return x.list === l.id && x.on && (x.trig === "buy" || x.trig === "idle"); });
+  }
+  function refreshBuys(Lk, now) {
+    now = now || Date.now();
+    if (!Lk || typeof Lk.call !== "function") return Promise.resolve([]);
+    var o = devState(), d = read(), accts = {};
+    try { (Lk.list() || []).forEach(function (a) { if (a && a.p === "woo") accts[a.id] = 1; }); } catch (e) {}
+    var due = C.live(d.lists).filter(function (l) {
+      return l.buyAcct && accts[l.buyAcct] && C.cleanOf(l).dev === o.dev && buysWanted(d, l) &&
+             now - (l.buyAt || 0) >= BUY_EVERY && now - (o.buy[l.id] || 0) >= BUY_RETRY;
+    });
+    var out = [];
+    return due.reduce(function (p, l) {
+      return p.then(function () {
+        var o2 = devState(); o2.buy[l.id] = now; saveDev(o2);
+        var buys = {}, cur = "", count = 0, page = 1;
+        function step() {
+          var reqs = page === 1 ? [{ m: "GET", path: "/data/currencies/current" }] : [];
+          reqs.push({ m: "GET", path: "/orders?status=processing,completed&per_page=100&page=" + page + "&orderby=id&order=asc" });
+          return Lk.call(l.buyAcct, reqs).then(function (res) {
+            if (page === 1) { var c = res.shift(); if (!Lk.statusCode(c) && c.data && /^[A-Z]{3}$/.test(c.data.code)) cur = c.data.code; }
+            var r = res[0], code = Lk.statusCode(r);
+            if (code) throw { code: code };
+            if (!Array.isArray(r.data)) throw { code: "server" };
+            C.purchasesOf(r.data, buys);
+            count += r.data.length;
+            if (r.data.length < 100) return null;
+            if (++page > BUY_PAGES) throw { code: "tooMany" };
+            return step();
+          });
+        }
+        return step().then(function () {
+          var ch = 0;
+          change(function (dd) { if (!C.list(dd, l.id)) return false; ch = C.applyPurchases(dd, l.id, buys, { acct: l.buyAcct, cur: cur || l.buyCur || "EUR" }, now); });
+          out.push({ list: l, n: count, ch: ch });
+        }, function (e) { out.push({ list: l, err: (e && e.code) || "network" }); });
+      });
+    }, Promise.resolve()).then(function () { return out; });
+  }
+
   // ---------- the engine ----------
   // env: { fs() → orosFS|null, dirty(), onState(state), onChange(),
   //        notify(kind, info) }   kind: "done" {issue} | "paused" {issue, err}
@@ -1454,7 +1503,7 @@
     savePass: savePass, ownPass: ownPass, delPass: delPass, sendCreds: sendCreds, relay: relay, errCode: errCode,
     images: imgData, loadImages: loadImages, filesFor: filesFor, buildFor: buildFor, confirmFor: confirmFor, sendBin: sendBin,
     pause: pause, resume: resume, finish: finish, issueFromFeed: issueFromFeed, runFeeds: runFeeds,
-    runClean: runClean, claimClean: claimClean, ensureCoupons: ensureCoupons,
+    runClean: runClean, claimClean: claimClean, refreshBuys: refreshBuys, BUY_EVERY: BUY_EVERY, ensureCoupons: ensureCoupons,
     setShopKey: setShopKey, newShopKey: newShopKey, sendHook: sendHook, shopOk: shopOk, applySignup: applySignup,
     formOn: formOn, formOff: formOff, formHere: formHere, pullForms: pullForms, openSealed: openSealed, relayUrl: relayUrl,
     applyRequest: applyRequest, markBounce: markBounce,
