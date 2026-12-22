@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.76.00
+- **Studio plays cleanly on phones.** On Android, Studio's live effects made playback sound distorted. Phone mode (on by itself on a touch screen, a switch in Studio's settings) prepares tracks with effects and instruments in memory before playing; fader, pan, mute and solo stay live. Folder and master effects, sidechain and Bridge plugins play without effects there, and a note says so.
+- **Light playback.** When a computer cannot keep up, Studio offers to prepare the heaviest tracks in memory too (Yes, Always or No, and a button in Performance).
+
 ## Version 10.75.00
 - **Picture AI that tells you when it fails.** Photo Lab and Atelier no longer save an unchanged picture as "applied": a failed AI step stops the batch and says why, and with no key of your own orOS falls back to the free AI Horde. Claude can start a long AI job through orOS Gate and find the result in the change history later. Settings › Pictures finds a ComfyUI or Stable Diffusion WebUI on your computer, lists its models and explains how to let orOS reach it.
 - **Better pictures, on your device.** A high quality background cut-out on the graphics card (BiRefNet), AVIF files and smaller PNG files (jSquash), print CMYK as JPG or TIFF with the Coated FOGRA39 profile, and a picture's information (creator, copyright, credit, title, description) to read and write in Files and Photo Lab.
