@@ -16397,3 +16397,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `maps/imagery-core.js` + `maps/imagery.js` (Layers › Satellite imagery): only imagery permitted for OSM tracing (filtered ELI copy `maps/imagery-index.json`, monthly workflow), Esri Wayback dated releases with capture date, map over the image with opacity, side-by-side compare; device-only prefs (Part IV).
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION + CREDIT_GROUPS (cr.eli, Esri row widened); CREDITS.md; translations.js + i18n/de/shell.js; `sw.js` PRECACHE_URLS (maps/imagery-core.js, maps/imagery.js, maps/imagery-index.json); i18n/apps.json.
 - **Verified:** `node --test tests/*.test.js` after merging main 10.77.00; Playwright Chromium (LANG=C.UTF-8, `?standalone`) EL 360 / EN 1280 / DE 360 with mocked Esri, Wayback and ELI hosts. Not tested: real phone, Safari, live Esri/Wayback servers.
+
+### 2026-12-22 — orOS 10.79.00 — Top bar Islands, one island per group (ISL-2, #1618)
+- **Why:** Chris 2026-12-21: the `Islands` bar look made only two islands (the menu button, and everything else); he wanted the cards together, the menu with its actions, and the running apps (USB/ISO program windows such as Claude, REAPER) each on their own.
+- **Changes:** `smartbar.js` 1.18.0 `islSet()`: groups menu / apps / left-zone cards / cards / status / clock, a `#sb-isl` layer with one rounded island per run of shown buttons, the USB's Internet, Tor and program windows after the menu button only while the look is on (Part IX ISL-2). Help Appearance EN/EL.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `node --test tests/*.test.js` after merging main 10.78.00; Playwright Chromium (LANG=C.UTF-8, `?standalone`) 360/640/800/1000/1400 px, web and with stand-in USB buttons, switching looks back and forth. Not tested: the real USB extension with real windows, a real phone, Safari.
