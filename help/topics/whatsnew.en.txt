@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.81.00
+- **English and Greek.** orOS speaks English and Greek. German is gone; anyone who wants orOS in their language can help translate it (Settings › Language & search).
+
 ## Version 10.80.00
 - **Ask the AI in every app.** Turn on `“Ask the AI to…” in every app’s right-click menu` in the Assistant's Settings. Then right-click something in any app (on a phone, press and hold) and choose `Ask the AI to…`: a line opens inside the app's window where you write what you want done with what you clicked. Nothing changes before you press `Apply`, and `Undo` takes it back. Montage gets a right-click menu on its clips, and the AI can remove the silences of a clip. With `Send it to Claude through orOS Gate` the request is kept for Claude, who sees it through orOS Gate. Never in Passwords; personal apps only when you allow it, read only.
 

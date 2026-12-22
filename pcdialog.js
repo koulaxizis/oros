@@ -29,7 +29,7 @@
 // ifmtime rule.
 //
 // Device-local: oros-pcdialog-dir (the last folder). Strings pcd.*
-// in translations.js (EN, EL), i18n/de/shell.js (DE).
+// in translations.js (EN, EL).
 // ============================================================
 (function (root) {
   "use strict";

@@ -120,7 +120,7 @@
       if (l) return l;
     } catch (e) {}
     var nav = String(navigator.language || "");
-    return /^el\b/i.test(nav) ? "el" : /^de\b/i.test(nav) ? "de" : "en";
+    return /^el\b/i.test(nav) ? "el" : "en";
   })();
   if (window.orosI18n) window.orosI18n.table(STR, "scanpdf", LANG);
   var LOC = window.orosI18n ? window.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB");

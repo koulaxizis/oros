@@ -8420,7 +8420,7 @@
   // of the person's cloud (Dropbox's 2 GB on the free plan): said when a
   // song is linked and it may not fit, and in full by the action
   // rppInfo. Numbers only: no paid plan is offered.
-  function mbText(n) { return (Math.round((n || 0) / 104857.6) / 10).toLocaleString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-US") + " MB"; }
+  function mbText(n) { return (Math.round((n || 0) / 104857.6) / 10).toLocaleString(LANG === "el" ? "el-GR" : "en-US") + " MB"; }
   function rppSizes(pid, path) {
     var fs = fsApi(), V = vaultApi(), seen = {}, paths = [path];
     C.ofProject(data, "sources", pid).forEach(function (x) { if (x.path && !seen[x.path]) { seen[x.path] = 1; paths.push(x.path); } });

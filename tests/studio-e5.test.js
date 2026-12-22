@@ -91,12 +91,10 @@ test("Studio: Transients… on the clip bar, its dialog, strings and help", () =
   assert.match(read("studio/studio.css"), /\.clip \.tx-mark \{/);
   const ids = (html.match(/id="[^"]+"/g) || []);
   assert.equal(ids.length, new Set(ids).size, "no id twice in Studio's page");
-  const de = read("i18n/de/studio.js");
   (js.match(/t\("tx\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1))
     .concat(["tx.title", "tx.sens", "tx.qSec", "tx.grid", "tx.strength", "tx.dSec", "tx.note", "tx.vel", "tx.split", "tx.quant", "tx.midi", "tx.splitDone", "tx.quantDone",
       "tx.d.kick", "tx.d.snare", "tx.d.rim", "tx.d.clap", "tx.d.hat", "tx.d.ohat", "tx.d.tom1", "tx.d.tom2", "tx.d.tom3", "tx.d.crash", "tx.d.ride"]).forEach((k) => {
       assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-      assert.ok(de.includes('"' + k + '":'), k + " in DE");
     });
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => assert.match(read(f), /^## Transient(s|en)$/m, f));
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach((f) => assert.match(read(f), /^## Transient(s|en)$/m, f));
 });

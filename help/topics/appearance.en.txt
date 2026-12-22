@@ -129,7 +129,7 @@ On a touch screen without a keyboard of its own (orOS USB on a touch laptop or t
 - The keyboard button in the top bar shows or hides it at any time. With no text field in use, its keys go to the app as key presses, for games.
 - `⇧` gives one capital letter; tap it twice for Caps Lock. `?123` and `=\<` show numbers and symbols, `abc` the letters again. `⌫` deletes (hold it to keep deleting), `↵` is Enter, the arrows move the cursor.
 - The key next to `?123` (`EN`, `ΕΛ`, `DE`) goes to the next layout. In Greek, `΄` puts the accent on the next vowel (`΄` then `α` gives `ά`) and `⇧` `¨` the diaeresis (`ϊ`, `ϋ`).
-- In `Settings`, under `Language & search`, `On-screen keyboard` sets when it shows (`When I tap a text field`, `Only from its button` or `Never`) and which layouts it has: English, Greek and German. These choices stay on this device.
+- In `Settings`, under `Language & search`, `On-screen keyboard` sets when it shows (`When I tap a text field`, `Only from its button` or `Never`) and which layouts it has: English and Greek at first, and German if you pick it. These choices stay on this device.
 
 ## Light or dark theme
 In `Settings`, under `Appearance`, choose `Dark` or `Light` next to `Theme`. orOS starts in dark mode.

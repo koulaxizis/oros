@@ -1073,6 +1073,8 @@
       "tr.title": "Help translate",
       "tr.card.hint": "Translate orOS into another language, line by line, without touching any code. What you write stays on this device until you send it.",
       "tr.open": "Open",
+      "tr.call.hint": "orOS speaks English and Greek. Would you like it in your language? Volunteers translate it line by line, without touching any code; the guide shows how to start.",
+      "tr.call.how": "How to help",
       "tx.title": "Translation on this device",
       "tx.hint": "Text Tools translates on this device with Mozilla's models. The languages you downloaded:",
       "tx.none": "No languages downloaded yet. Text Tools › Translate downloads one when you first use it.",
@@ -2890,6 +2892,8 @@
       "tr.title": "Βοήθησε στη μετάφραση",
       "tr.card.hint": "Μετάφρασε το orOS σε άλλη γλώσσα, γραμμή γραμμή, χωρίς να αγγίξεις κώδικα. Ό,τι γράφεις μένει σε αυτή τη συσκευή μέχρι να το στείλεις.",
       "tr.open": "Άνοιγμα",
+      "tr.call.hint": "Το orOS μιλά αγγλικά και ελληνικά. Θα το ήθελες στη γλώσσα σου; Εθελοντές το μεταφράζουν γραμμή γραμμή, χωρίς να αγγίξουν κώδικα· ο οδηγός δείχνει πώς ξεκινάς.",
+      "tr.call.how": "Πώς βοηθάω",
       "tx.title": "Μετάφραση στη συσκευή",
       "tx.hint": "Τα Εργαλεία κειμένου μεταφράζουν μέσα στη συσκευή με τα μοντέλα της Mozilla. Οι γλώσσες που έχεις κατεβάσει:",
       "tx.none": "Δεν έχεις κατεβάσει ακόμη γλώσσες. Τα Εργαλεία κειμένου › Μετάφραση κατεβάζουν μία την πρώτη φορά.",
@@ -3899,7 +3903,7 @@
   function mb(n, lang) {
     if (!(n >= 0)) return "";
     var g = String(Math.round(n / 1e8) / 10);
-    if (lang === "el" || lang === "de") g = g.replace(".", ",");
+    if (lang === "el") g = g.replace(".", ",");
     return n >= 1e9 ? g + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB";
   }
   // info: { version, form, ua, sw, sh, dpr, used, quota } → [[key, value]]

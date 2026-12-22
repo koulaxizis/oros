@@ -219,8 +219,6 @@ test("Assistant: who answers is named as an AI, each answer too; free plans warn
   assert.match(a, /el\("span", "who-ai", t\("who\.ai"\)\)/);
   assert.match(a, /el\("span", "msg-ai", mdl \? t\("msg\.ai", \{ model: mdl \}\) : t\("msg\.aiNoModel"\)\)/);
   assert.match(a, /if \(TRAIN_PROVS\[pid\] \|\| P\.free\) provBox\.appendChild\(el\("p", "dlg-hint train-note", t\("set\.trainFree"/);
-  const de = read("i18n/de/assistant.js");
-  ["who.ai", "who.aiTip", "msg.ai", "msg.aiNoModel", "set.trainFree"].forEach((k) => assert.ok(de.includes('"' + k + '"'), k));
 });
 
 test("Atelier PDF and SVG: the same XMP as document metadata and as SVG <metadata>", () => {

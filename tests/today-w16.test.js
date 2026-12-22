@@ -4,12 +4,11 @@ const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const js = read("today/today.js"), attn = read("today/attn.js"), de = read("i18n/de/today.js");
+const js = read("today/today.js"), attn = read("today/attn.js");
 
 test("strings in EN, EL and DE", () => {
   ["sg.gen", "sg.src", "sg.notes", "sg.find", "sg.none"].forEach((k) => {
     assert.strictEqual(js.split('"' + k + '": "').length, 3, k);
-    assert.ok(de.indexOf('"' + k + '": "') >= 0, k + " DE");
   });
 });
 
@@ -41,6 +40,5 @@ test("Attention settings split in two parts, areas as chips", () => {
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("four tabs") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("τέσσερις καρτέλες") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("vier Reiter") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-43") >= 0);
 });

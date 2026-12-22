@@ -84,5 +84,4 @@ test("wiring: relay tool, queued, newest tools, UI area field, strings", () => {
   const ui = read("budget/bankui.js");
   assert.match(ui, /dm: arSel \? arSel\.value : ""/);
   assert.equal(ui.split("rule_area:").length - 1, 2);
-  assert.match(read("i18n/de/budget.js"), /"rule_area":/);
 });

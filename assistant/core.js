@@ -5632,8 +5632,8 @@
   // one. Hits carry labels: [names] from apps that have labels (an app
   // whose hits carry none has no labels and drops out). Names compare
   // without case and accents; the seed labels (Personal, Work, Family)
-  // answer to their English, Greek and German names.
-  var LABEL_SEEDS = [["personal", "προσωπικο", "privat"], ["work", "εργασια", "arbeit"], ["family", "οικογενεια", "familie"]];
+  // answer to their English and Greek names.
+  var LABEL_SEEDS = [["personal", "προσωπικο"], ["work", "εργασια"], ["family", "οικογενεια"]];
   function foldLabel(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   }
@@ -5825,7 +5825,7 @@
                (opts.tz ? " (" + opts.tz + ")" : "");
     var lines = [
       "You are the assistant inside orOS, an offline-first personal operating system that runs in the browser, with apps for notes, tasks, calendar, contacts, documents, money, health and more.",
-      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek", de: "German" }[opts.lang] || "English") +
+      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek" }[opts.lang] || "English") +
         "; answer in the language the user writes in.",
       "Keep answers short and practical. You may use simple Markdown: **bold**, lists, `code`, code blocks. No tables, no images, no HTML.",
       // AS-EL (Chris 2026-11-27: «σπορά λέξεων», «Κάλλιστα κατάσταση», «ο στυλ»)

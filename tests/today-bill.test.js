@@ -54,13 +54,11 @@ test("the host keeps it from Sensitive work; the widget is on the board and read
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.bill", "d.bill", "bi.total", "bi.none", "bi.noCli", "bi.inv", "bi.invTo", "bi.since", "bi.row", "bi.more", "bi.hint"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`To invoice`/);
   assert.match(read("today/help.el.txt"), /`Για τιμολόγηση`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Abzurechnen`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-72 · Πίνακας proposal 26/);
 });

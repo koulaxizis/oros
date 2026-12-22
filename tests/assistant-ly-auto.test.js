@@ -9,7 +9,6 @@ const path = require("node:path");
 global.window = global.window || {};
 const C = require("../assistant/core.js");
 const SRC = fs.readFileSync(path.join(__dirname, "../assistant/assistant.js"), "utf8");
-const DE = fs.readFileSync(path.join(__dirname, "../i18n/de/assistant.js"), "utf8");
 
 test("Layout rounds count against their own, larger budget", () => {
   assert.ok(C.LAYOUT_ROUNDS >= 30 && C.LAYOUT_ROUNDS > C.TOOL_ROUNDS);
@@ -54,6 +53,5 @@ test("the in-app run uses the gate's own path, never through the gate's checks, 
 test("the setting speaks English, Greek and German", () => {
   ["set.ly", "set.lyHint", "ly.done", "ly.fail"].forEach((k) => {
     assert.equal((SRC.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(DE.indexOf('"' + k + '":') >= 0, k + " DE");
   });
 });

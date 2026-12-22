@@ -61,9 +61,7 @@ test("the app: picture drawn again, files before the entry, nothing kept, only w
   assert.match(src, /additionalData: new TextEncoder\(\)\.encode\(id\)/);
   assert.match(src, /d\.onClose\(function \(\) \{ urls\.forEach\(function \(u\) \{ URL\.revokeObjectURL\(u\); \}\)/);
   assert.match(src, /var ph = PK\.PHOTO_KINDS\.indexOf\(kind\) >= 0 && photoFs\(\) \?/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "passwords.js"), "utf8");
   for (const k of ["ph.title", "ph.hint", "ph.add", "ph.remove", "ph.alt", "ph.missing", "ph.bad", "ph.readFail", "ph.writeFail", "ph.show"]) {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
 });
