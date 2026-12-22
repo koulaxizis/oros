@@ -218,7 +218,7 @@
   // ---------- 6. One search over a list of providers ----------
   // opts: { lang, code, storage, readJSON, enabled(id) → bool, timeoutMs }
   // ctx.lang is "el" or "en" (what every provider knows); ctx.code is
-  // the shell's own language (a pack language such as "de"), for the
+  // the shell's own language (a pack language such as "fr"), for the
   // providers that read packs.
   // Resolves to [{ id, total, hits: [{…hit, score, snippet}] }] in
   // provider order; providers with no hit are left out.

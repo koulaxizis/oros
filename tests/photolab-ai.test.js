@@ -133,7 +133,10 @@ test("the relay's photolab_import is edit_in_app's create, pictures in Claude's 
 test("wiring: Photo Lab loads aiedit.js, runs kind ai through it, subject.auto, strings in EN, EL and DE", () => {
   assert.match(read("photolab/app.js"), /load\("commands\.js"\)\.then\(function \(\) \{ return load\("aiedit\.js"\); \}\)/);
   const as = read("photolab/assist.js");
-  assert.match(as, /if \(kind === "ai"\) return PL\.aiedit \? PL\.aiedit\.run\(s, notes\)/);
+  assert.match(as, /if \(kind === "ai"\) return PL\.aiedit \? PL\.aiedit\.run\(s, notes, flag\)/);
+  // AI-FIX: a failed AI step stops the picture's later steps (and its saves)
+  assert.match(as, /if \(stopped \|\| flag\.failed\) return;/);
+  assert.match(as, /aiFailed && !rec && !files \? \{ failed: 1, why: "ai"/);
   assert.match(as, /chk\.steps\[0\]\.op === "create"\) \{ create\(key, chk\.steps\[0\]\)/);
   assert.match(read("photolab/subject.js"), /PL\.subject = \{ run: run, selOf: selOf, auto: auto, cutout: cutout[,}\s]/);
   const ai = read("photolab/aiedit.js");
@@ -141,17 +144,15 @@ test("wiring: Photo Lab loads aiedit.js, runs kind ai through it, subject.auto, 
   assert.ok(read("sw.js").indexOf('"photolab/aiedit.js"') > 0);
   global.window = {};
   require(path.join(ROOT, "photolab/strings.js"));
-  const S = global.window.PL_STRINGS, pde = read("i18n/de/photolab.js");
+  const S = global.window.PL_STRINGS;
   (ai.match(/t\("ai\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1)).concat(["ai.made"]).forEach((k) => {
     assert.ok(S.en[k] && S.el[k], k + " in EN and EL");
-    assert.ok(pde.indexOf('"' + k + '":') > 0, k + " in DE");
   });
   delete global.window;
-  const asst = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const asst = read("assistant/assistant.js");
   const notes = (ai.match(/note: "ai[A-Za-z]+"/g) || []).map((x) => x.slice(7, -1)).concat(["aiFail", "aiLittle", "aiErr.key", "aiErr.limit", "aiErr.net", "aiErr.http", "aiErr.bad", "aiErr.unsupported"]);
   ["generate", "nobg", "fill", "expand", "upscale", "image"].map((o) => "ed.op." + o).concat(["ed.op.create.photolab", "ed.f.prompt", "ed.f.prov", "ed.f.f", "ed.f.path.photolab", "ed.v.fit.contain", "ed.v.fit.cover", "img.opt.comfyui", "img.steps.comfyui"])
     .concat(notes.map((k) => "ed.note." + k)).forEach((k) => {
       assert.equal(asst.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-      assert.ok(de.indexOf('"' + k + '":') > 0, k + " in DE");
     });
 });

@@ -95,7 +95,10 @@
     { k: "b5", w: 176, h: 250, n: "B5" },
     { k: "a5l", w: 210, h: 148, n: "21 × 14.8" },
     { k: "sq20", w: 203.2, h: 203.2, n: "8 × 8″" },
-    { k: "sq25", w: 250, h: 250, n: "25 × 25" }
+    { k: "sq25", w: 250, h: 250, n: "25 × 25" },
+    // AI-MAG (Chris 2026-12-21, proposal 9): the Greek magazine and book sizes
+    { k: "gr17x24", w: 170, h: 240, n: "17 × 24" },
+    { k: "gr145x205", w: 145, h: 205, n: "14.5 × 20.5" }
   ];
   // Thickness of ONE page (half a sheet), mm. White and cream follow
   // the figures print-on-demand services publish (0.002252″ and
@@ -210,6 +213,7 @@
     if (o.spine && o.spine < 1) o.spine = 1;
     o.bind = pick(b.bind, BINDS, "pb");
     o.flaps = bit(b.flaps);
+    o.mag = bit(b.mag);                 // a periodical: a thin soft cover (paperback only)
     o.flapW = num(b.flapW, LIMIT.flapW, 80, 1);
     o.round = bit(b.round);
     o.band = bit(b.band);
@@ -274,12 +278,14 @@
       d.b = 0; d.o = 0;
       // card cover; a saddle-stitched cover is a little thinner, a
       // board book's cover is a laminated board flush with the pages
-      d.c = bind === "bb" ? 1.6 : bind === "ss" ? 0.25 : 0.35;
+      // a periodical (AI-MAG) is a paperback in a thin soft cover
+      d.mag = bind === "pb" && !!b.mag;
+      d.c = bind === "bb" ? 1.6 : bind === "ss" ? 0.25 : d.mag ? 0.2 : 0.35;
       d.cs = d.c;
       d.zF = T / 2 + d.c;
       d.xE = W / 2;
       d.xS = -W / 2 - d.c;
-      d.xH = -W / 2 + (bind === "bb" ? 5 : 6);   // the score line
+      d.xH = -W / 2 + (bind === "bb" ? 5 : d.mag ? 4 : 6);   // the score line
       d.groove = 0;
       d.Hc = H;
       d.j = 0;
@@ -1074,7 +1080,9 @@
     var lab = typeof labelOf === "function" ? labelOf : function (p) { return p.nm || ""; };
     var live = (Array.isArray(list) ? list : []).filter(function (p) { return p && !p.del && known(p); });
     var q = foldName(name), names = live.map(lab);
-    var hit = live.filter(function (p) { return foldName(lab(p)) === q; });
+    // AI-FIX (Chris 2026-12-21): a mockup is also found by its id
+    var hit = live.filter(function (p) { return p.id && p.id === String(name || "").trim(); });
+    if (!hit.length) hit = live.filter(function (p) { return foldName(lab(p)) === q; });
     if (!hit.length) hit = live.filter(function (p) { return q && foldName(lab(p)).indexOf(q) >= 0; });
     if (!hit.length) return { err: "none", names: names.slice(0, 30) };
     if (hit.length > 1 && !hit.every(function (p) { return foldName(lab(p)) === foldName(lab(hit[0])); })) return { err: "several", names: hit.map(lab).slice(0, 20) };

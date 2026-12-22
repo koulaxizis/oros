@@ -307,7 +307,7 @@ test("Pad loads the tools lazily, precaches them, and shows results as text only
 });
 
 test("every new string is in English, Greek and German", () => {
-  const ui = read("pad/devui.js"), de = read("i18n/de/pad.js"), app = read("pad/app.js");
+  const ui = read("pad/devui.js"), app = read("pad/app.js");
   const body = ui.slice(ui.indexOf("window.PadDevUI"));
   const keys = [...new Set([...body.matchAll(/[^\w.]t\("([a-zA-Z0-9.]+)"/g)].map((m) => m[1]).filter((k) => !k.endsWith(".")))];
   const extra = ["ts.u.s", "ts.u.ms", "ts.u.us", "ts.u.ns", "ts.u.date", "ts.local", "ts.isoLocal", "ts.isoUtc", "ts.unixS", "ts.unixMs", "ts.rel",
@@ -321,7 +321,6 @@ test("every new string is in English, Greek and German", () => {
     const q = '"' + k + '":';
     assert.ok(en.includes(q) || appEn.includes(q), "en " + k);
     assert.ok(el.includes(q) || appEl.includes(q), "el " + k);
-    assert.ok(de.includes(q), "de " + k);
   }
-  for (const k of ["aria.dev"]) for (const part of [appEn, appEl, de]) assert.ok(part.includes('"' + k + '":'), k);
+  for (const k of ["aria.dev"]) for (const part of [appEn, appEl]) assert.ok(part.includes('"' + k + '":'), k);
 });

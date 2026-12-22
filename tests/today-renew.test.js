@@ -48,6 +48,5 @@ test("the widget is on the board, reads only, opens the item", () => {
   assert.match(w, /cashMoney\(x\.a, x\.cur \|\| "EUR"\)/);
   ["w.renew", "d.renew", "rn.late", "rn.on", "rn.row", "rn.empty"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(read("i18n/de/today.js").indexOf('"' + k + '":') > 0, k + " DE");
   });
 });

@@ -1,0 +1,23 @@
+# Real-ESRGAN (ncnn)
+Real-ESRGAN (ncnn) enlarges pictures 2× or 4× with AI, on this computer's graphics card.
+
+Licence: BSD-3-Clause / MIT. Home page: [https://github.com/xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN).
+
+## Without it
+[Photo Lab](app:photolab) enlarges pictures with the same Real-ESRGAN model in the browser (`Enlarge with AI`), on the graphics card where the browser allows it.
+
+## What it adds
+Much faster enlarging of big pictures and whole folders, with the graphics card through Vulkan.
+
+## Which orOS apps use it
+- [Photo Lab](app:photolab): enlarge with AI (upscale-gpu)
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick Real-ESRGAN (ncnn) and press `Install`.
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it for your user only, through winget.
+- The `Guide` button there opens this page; `Remove` takes it away again. orOS keeps working the same without it.
+
+> Every job works by hand in the app; the Assistant and Claude use the same jobs.
+
+## Safe by design
+orOS reaches the tool only through orOS Bridge on this computer, and only for a closed list of fixed jobs: never a command, a path or a script from a page or from the Assistant. Your files stay on this computer.

@@ -98,13 +98,11 @@ test("Settings: find, Random and From a folder, strings in EN, EL and DE", () =>
   assert.match(S, /set\("wallpaper:random", 1\)/);
   assert.match(S, /function secWpDir\(c, d\)/);
   const core = require(path.join(ROOT, "settings/core.js"));
-  const de = read("i18n/de/settings.js");
   const keys = ["a.wallpaper.find", "a.wallpaper.find.none", "a.wallpaper.random", "a.wpdir", "a.wpdir.when", "a.wpdir.mode.off",
     "a.wpdir.mode.day", "a.wpdir.mode.start", "a.wpdir.folder", "a.wpdir.next", "a.wpdir.msg.ok", "a.wpdir.msg.empty",
     "a.wpdir.msg.nofolder", "a.wpdir.msg.big", "a.wpdir.msg.fail", "a.wpdir.hint"];
   for (const k of keys) {
     for (const L of ["en", "el"]) assert.notEqual(core.t(L, k), k, L + " " + k);
-    assert.ok(de.includes('"' + k + '"'), "de " + k);
   }
   assert.ok(core.findItem("wpdir"));
 });

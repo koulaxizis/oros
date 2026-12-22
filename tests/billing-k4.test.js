@@ -50,6 +50,5 @@ test("Billing's Overview shows it, read-only", () => {
   assert.match(read("invoices/index.html"), /<div id="d-quotes" class="d-quotes" hidden><\/div>/);
   for (const k of ["dash.quotes", "dash.qRate", "dash.qToInv", "dash.qUnpaid", "dash.qNone"]) {
     assert.equal((host.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(read("i18n/de/invoices.js"), new RegExp('"' + k.replace(".", "\\.") + '":'), k);
   }
 });

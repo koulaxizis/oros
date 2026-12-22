@@ -22,7 +22,7 @@
   "use strict";
 
   var MAX_SIDE = 8192;
-  var FORMATS = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
+  var FORMATS = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", pngs: "image/png", cmykjpg: "image/jpeg" };
   var POS = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
   var MODES = ["none", "long", "w", "h", "pct"];
   var BAD_RE = /[\u0000-\u001f\u007f\\\/:*?"<>|]+/g;

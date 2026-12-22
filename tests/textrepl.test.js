@@ -173,13 +173,11 @@ test("wiring: start-up script, sync slice with a merge, frames, Settings › Lan
   const keys = ["rp.title", "rp.hint", "rp.hint.ph", "rp.never", "rp.paused", "rp.code", "rp.code.ph", "rp.text", "rp.text.ph",
     "rp.add", "rp.save", "rp.cancel", "rp.edit", "rp.del", "rp.del.confirm", "rp.err.code", "rp.err.space", "rp.err.text",
     "rp.err.full", "rp.err.store", "rp.empty", "rp.search", "rp.nomatch", "rp.count", "rp.dupe", "w.textrepl"];
-  const de = read("i18n/de/settings.js");
   for (const k of keys) {
     assert.ok(C.STRINGS.en[k], "en " + k);
     assert.ok(C.STRINGS.el[k], "el " + k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   }
-  for (const f of ["translations.js", "i18n/de/shell.js"]) assert.ok(read(f).includes('"trp.full":'), f);
+  for (const f of ["translations.js"]) assert.ok(read(f).includes('"trp.full":'), f);
   // Card 6: neither the Assistant nor orOS Gate reads the list.
   const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(path.join(dir, e.name)) : /\.js$/.test(e.name) ? [path.join(dir, e.name)] : []);
@@ -229,13 +227,12 @@ test("W2 wiring: rich text editors, the keyboard chip, import and export in Sett
   assert.match(set, /R\.importText\(/);
   assert.match(set, /R\.exportText\(\)/);
   assert.match(set, /loadScript\("\.\.\/designkit\/zipin\.js"\)/);
-  const C = require(path.join(ROOT, "settings/core.js")), de = read("i18n/de/settings.js");
+  const C = require(path.join(ROOT, "settings/core.js"));
   const keys = ["rp.io.hint", "rp.export", "rp.import", "rp.export.ok", "rp.export.fail", "rp.import.none", "rp.import.from.oros",
     "rp.import.from.gboard", "rp.import.from.plist", "rp.import.added", "rp.import.same", "rp.import.kept", "rp.import.full", "rp.import.bad"];
   for (const k of keys) {
     assert.ok(C.STRINGS.en[k], "en " + k);
     assert.ok(C.STRINGS.el[k], "el " + k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   }
-  for (const f of ["translations.js", "i18n/de/shell.js"]) assert.ok(read(f).includes('"osk.repl":'), f);
+  for (const f of ["translations.js"]) assert.ok(read(f).includes('"osk.repl":'), f);
 });

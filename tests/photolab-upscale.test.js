@@ -150,16 +150,14 @@ test("every Enlarge string is in EN, EL and DE", () => {
   global.window = {};
   require(path.join(ROOT, "photolab/strings.js"));
   const S = global.window.PL_STRINGS;
-  const de = read("i18n/de/photolab.js"), asst = read("assistant/assistant.js"), deA = read("i18n/de/assistant.js");
+  const asst = read("assistant/assistant.js");
   const keys = Object.keys(S.en).filter((k) => /^(up\.|menu\.enlarge|dlg\.enlarge|step\.enlarge|msg\.up)/.test(k));
   assert.ok(keys.length >= 20, keys.length);
   for (const k of keys) {
     assert.ok(S.el[k] && S.el[k] !== S.en[k] || k === "up.x", "el " + k);
-    assert.ok(de.indexOf(JSON.stringify(k) + ":") >= 0, "de " + k);
   }
   for (const k of ["ed.note.aiUpFail", "ed.v.prov.device"]) {
     assert.equal(asst.split('"' + k + '":').length, 3, "en + el " + k);
-    assert.ok(deA.indexOf('"' + k + '":') >= 0, "de " + k);
   }
   // the enlarge.js keys all exist
   for (const m of read("photolab/enlarge.js").matchAll(/t\("([a-zA-Z.]+)"/g)) assert.ok(S.en[m[1]], m[1]);
@@ -193,7 +191,6 @@ test("Noise removal: dn 0..1 for the model, from commands, the slider and the sa
   // the Assistant names the field
   const asst = read("assistant/assistant.js");
   assert.equal(asst.split('"ed.f.dn":').length, 3);
-  assert.ok(read("i18n/de/assistant.js").indexOf('"ed.f.dn":') >= 0);
 });
 
 test("WebGPU: the graphics card build where there is an adapter, the CPU otherwise", () => {

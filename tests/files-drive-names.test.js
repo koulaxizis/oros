@@ -85,9 +85,7 @@ test("Files: rename of a device or mirrored folder sets a shown name; slice wire
   assert.match(fnSrc(FILES, "openNameDialog"), /isLabelPath\(primary\.path\)[\s\S]*openLabelDialog\(primary\)/);
   assert.match(fnSrc(FILES, "submitNameDialog"), /DIALOG_MODE === "label"[\s\S]*namesCommit\(CORE\.nameSet/);
   assert.match(fnSrc(FILES, "listView"), /d\.decorate\(path, local\)/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/files.js"), "utf8");
   for (const k of ["dev.pc", "dev.phone", "dev.any", "f.desktop", "f.documents", "f.downloads", "f.music", "f.pictures", "f.videos", "f.camera", "lbl.title", "lbl.hint"]) {
-    assert.match(de, new RegExp('"' + k.replace(".", "\\.") + '":'), k);
   }
 });
 

@@ -53,7 +53,7 @@ test("Claude's stream reducer keeps the cached parts apart for the estimate", ()
 });
 
 test("the Assistant records the estimate, asks OpenRouter only with the key, and says it in three languages", () => {
-  const as = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const as = read("assistant/assistant.js");
   assert.match(as, /addUsage\(pid, res\.usage, turnModel\(pid\) \|\| modelOf\(pid\)\);\s*refreshBal\(pid\);/);
   const rb = as.slice(as.indexOf("function refreshBal"), as.indexOf("function addSearch"));
   assert.match(rb, /Date\.now\(\) - \(balAt\[pid\] \|\| 0\) < 60000/);      // at most once a minute
@@ -61,11 +61,9 @@ test("the Assistant records the estimate, asks OpenRouter only with the key, and
   assert.doesNotMatch(rb, /msgs|text|prompt/);                              // numbers only, nothing of the chat
   for (const k of ["set.usageEst", "set.balKey", "set.balCred", "set.balMonth", "set.cap", "set.capNone", "set.capHint"]) {
     assert.equal(as.split('"' + k + '": ').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '"'), k + " in DE");
   }
-  const tr = read("translations.js"), dsh = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["sb.ai.title", "sb.ai.tok", "sb.ai.est", "sb.ai.estTip", "sb.ai.estNote", "sb.ai.balKey", "sb.ai.balCred", "sb.ai.balMonth", "sb.ai.asOf", "sb.ai.cap"]) {
     assert.equal(tr.split('"' + k + '"').length - 1, 2, k + " in EN and EL");
-    assert.ok(dsh.includes('"' + k + '"'), k + " in DE");
   }
 });

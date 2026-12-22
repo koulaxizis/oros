@@ -42,6 +42,33 @@
       "tools.gMore": "More",
       "tools.gHint": "For the selection",
       "tools.tt": "Open in Text Tools",
+      "tools.gWeb": "Web",
+      "tools.site": "Site check…",
+      "tools.siteSub": "Is a site up, its DNS records, its sitemap",
+      "site.title": "Site check",
+      "site.addr": "Address or host name",
+      "site.status": "Status",
+      "site.dns": "DNS",
+      "site.sitemap": "Sitemap",
+      "site.type": "Record type",
+      "site.hint": "The page and the sitemap go through the orOS relay; DNS through Cloudflare's DNS-over-HTTPS. Nothing else is sent, and nothing is kept.",
+      "site.bad": "Type an address such as noxpress.tech or https://noxpress.tech/.",
+      "site.wait": "Asking…",
+      "site.fail": "It did not work ({why}).",
+      "site.strict": "Sensitive work is on: orOS sends nothing through the relay.",
+      "site.code": "HTTP status",
+      "site.final": "Final address",
+      "site.kind": "Type",
+      "site.size": "Size",
+      "site.ms": "Time",
+      "site.lm": "Last changed",
+      "site.down": "Could not be reached ({why}).",
+      "site.dnsSt": "Answer",
+      "site.none": "No records.",
+      "site.n": "{n} addresses",
+      "site.index": "A sitemap index: {n} sitemaps",
+      "site.cut": "Only the first 500 are shown.",
+      "site.insert": "Insert the list",
       "tools.ttSub": "Base64, URL, HTML entities and more",
       "json.ok": "Valid JSON.",
       "yaml.bad": "This is not valid YAML: line {line}, column {col}. {msg}",
@@ -166,6 +193,33 @@
       "tools.gMore": "Περισσότερα",
       "tools.gHint": "Για την επιλογή",
       "tools.tt": "Άνοιγμα στα Εργαλεία κειμένου",
+      "tools.gWeb": "Web",
+      "tools.site": "Έλεγχος site…",
+      "tools.siteSub": "Αν ένα site λειτουργεί, οι εγγραφές DNS του, το sitemap του",
+      "site.title": "Έλεγχος site",
+      "site.addr": "Διεύθυνση ή όνομα host",
+      "site.status": "Κατάσταση",
+      "site.dns": "DNS",
+      "site.sitemap": "Sitemap",
+      "site.type": "Είδος εγγραφής",
+      "site.hint": "Η σελίδα και το sitemap περνούν από το relay του orOS· το DNS από το DNS-over-HTTPS της Cloudflare. Τίποτε άλλο δεν στέλνεται και τίποτα δεν κρατιέται.",
+      "site.bad": "Γράψε μια διεύθυνση όπως noxpress.tech ή https://noxpress.tech/.",
+      "site.wait": "Ρωτάω…",
+      "site.fail": "Δεν δούλεψε ({why}).",
+      "site.strict": "Η ευαίσθητη δουλειά είναι ενεργή: το orOS δεν στέλνει τίποτα μέσω του relay.",
+      "site.code": "Κατάσταση HTTP",
+      "site.final": "Τελική διεύθυνση",
+      "site.kind": "Τύπος",
+      "site.size": "Μέγεθος",
+      "site.ms": "Χρόνος",
+      "site.lm": "Τελευταία αλλαγή",
+      "site.down": "Δεν απάντησε ({why}).",
+      "site.dnsSt": "Απάντηση",
+      "site.none": "Καμία εγγραφή.",
+      "site.n": "{n} διευθύνσεις",
+      "site.index": "Ευρετήριο sitemap: {n} sitemaps",
+      "site.cut": "Φαίνονται μόνο οι πρώτες 500.",
+      "site.insert": "Εισαγωγή της λίστας",
       "tools.ttSub": "Base64, URL, οντότητες HTML και άλλα",
       "json.ok": "Έγκυρο JSON.",
       "yaml.bad": "Αυτό δεν είναι έγκυρο YAML: γραμμή {line}, στήλη {col}. {msg}",
@@ -707,6 +761,20 @@
       });
     }
 
+    // BYHAND-1 (ΑΥΤ-4): the Assistant's web_check by hand, in its own
+    // file (pad/sitecheck.js): the only tool that goes on the network,
+    // and only to the address the person typed.
+    var siteP = null;
+    function siteTool() {
+      devNeeds(function (D) {
+        if (!siteP) siteP = loadScript("sitecheck.js", function () { return window.PadSiteCheck; }).then(function (f) { if (!f) siteP = null; return f; });
+        siteP.then(function (f) {
+          if (!f) { H.toast(t("dev.fail")); return; }
+          f({ t: t, H: H, D: D, sel: selText(), showDev: showDev, devNote: devNote, devRow: devRow, insertText: insertText, loadScript: loadScript });
+        });
+      });
+    }
+
     // Base64, URL and the other encoders live in Text Tools.
     function textToolsTool() {
       var text = selText() || (V() ? V().state.doc.toString() : "");
@@ -766,6 +834,9 @@
           { value: "uniq", label: t("tools.uniq"), kw: "duplicates unique" },
           { value: "trim", label: t("tools.trim"), kw: "trim whitespace" }
         ] },
+        { head: t("tools.gWeb"), rows: [
+          { value: "site", label: t("tools.site"), sub: t("tools.siteSub"), kw: "site web url dns sitemap status up down http check seo" }
+        ] },
         { head: t("tools.gMore"), rows: [
           { value: "tt", label: t("tools.tt"), sub: t("tools.ttSub"), kw: "base64 url encode decode html slug text tools" }
         ] }
@@ -785,7 +856,7 @@
           jsonCheck: jsonCheckTool, jsonSort: jsonSortTool, jsonYaml: jsonToYamlTool,
           yamlCheck: yamlCheckTool, yamlFormat: yamlFormatTool, yamlJson: yamlToJsonTool,
           hash: hashTool, uuid4: function () { uuidTool(false); }, uuid7: function () { uuidTool(true); },
-          time: timeTool, base: baseTool, color: colorTool, tt: textToolsTool, jwt: jwtTool, regex: regexTool,
+          time: timeTool, base: baseTool, color: colorTool, tt: textToolsTool, site: siteTool, jwt: jwtTool, regex: regexTool,
           az: function () { H.applyTool(function (x) { return H.C.sortLines(x, false, H.locale()); }); },
           za: function () { H.applyTool(function (x) { return H.C.sortLines(x, true, H.locale()); }); },
           uniq: function () { H.applyTool(H.C.uniqueLines); },

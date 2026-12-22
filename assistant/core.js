@@ -2480,7 +2480,7 @@
       "move: folder = the folder it goes to, e.g. Pictures/2024, made when it is not there; delete = to Files' Trash, restorable there for 30 days; refs: up to 50 at once for move and delete; " +
       "nothing is overwritten; folders where apps keep their data, orOS Drive and the Trash are refused) · " +
       "publish (a title the user publishes, update: title / subtitle / series / series_no / language / keywords / blurb / bio = the author's bio / note / " +
-      "status / date = the release date / by, translator, illustrator, editor, cover_designer, narrator, other = that role's whole new list of names " +
+      "status / date = the release date / release_month = YYYY-MM or only YYYY when the day is not known / fixed_price = applies, magazine or free / by, translator, illustrator, editor, cover_designer, narrator, other = that role's whole new list of names " +
       "(comma separated; \"\" clears it) / formats = the editions to change or add, each found by its isbn, else by its format (an edition not there is added; none is removed) / " +
       "royalties = the title's whole new list of royalty terms (replaces); a music release instead of formats: release_type / record_label / genre / p_line / c_line / " +
       "tracks = the tracks to change or add (found by isrc, else title; credits, writers and masters per track) / editions = found by upc, else edition). Never guess a ref.",
@@ -2580,6 +2580,8 @@
         subtitle: { type: "string", description: "publish: the subtitle." },
         series: { type: "string", description: "publish: the series (collection)." },
         series_no: { type: "string", description: "publish: its number in the series." },
+        release_month: { type: "string", description: "publish (FBP): the release month when the day is not known, YYYY-MM (counted from that month), or only the year YYYY (the fixed book price is then counted from January and the title shows month missing)." },
+        fixed_price: { type: "string", "enum": ["applies", "magazine", "free"], description: "publish (FBP): whether the Greek fixed book price (at most 10% off for 18 months from the release month) applies: applies (default), magazine (an ISSN periodical, outside) or free (given away, outside)." },
         language: { type: "string", description: "publish: the book's language, e.g. Greek." },
         keywords: { type: "string", description: "publish: keywords, comma separated (up to 400 characters)." },
         blurb: { type: "string", description: "publish: the back-cover text (up to 4000 characters; replaces)." },
@@ -3511,7 +3513,7 @@
     publish: {
       name: "publish_titles",
       description: "Publishing: the publisher's titles with status, release date, people (authors, translators…), formats with ISBN, " +
-        "price and pages, and the blurb. By title, 500 per page. The user sees how many first and may hold them back.",
+        "price and pages, and the blurb. fixed_price: the Greek fixed book price window (inside until a day, at most 10% off, each format's lowest_public_price; free from a day; outside for magazines and free titles). By title, 500 per page. The user sees how many first and may hold them back.",
       params: { type: "object", properties: {
         query: { type: "string", description: "Only titles whose title, series, people or ISBN contains this." },
         status: { type: "string", "enum": ["idea", "in production", "published", "out of print"] },
@@ -5630,8 +5632,8 @@
   // one. Hits carry labels: [names] from apps that have labels (an app
   // whose hits carry none has no labels and drops out). Names compare
   // without case and accents; the seed labels (Personal, Work, Family)
-  // answer to their English, Greek and German names.
-  var LABEL_SEEDS = [["personal", "προσωπικο", "privat"], ["work", "εργασια", "arbeit"], ["family", "οικογενεια", "familie"]];
+  // answer to their English and Greek names.
+  var LABEL_SEEDS = [["personal", "προσωπικο"], ["work", "εργασια"], ["family", "οικογενεια"]];
   function foldLabel(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   }
@@ -5823,7 +5825,7 @@
                (opts.tz ? " (" + opts.tz + ")" : "");
     var lines = [
       "You are the assistant inside orOS, an offline-first personal operating system that runs in the browser, with apps for notes, tasks, calendar, contacts, documents, money, health and more.",
-      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek", de: "German" }[opts.lang] || "English") +
+      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek" }[opts.lang] || "English") +
         "; answer in the language the user writes in.",
       "Keep answers short and practical. You may use simple Markdown: **bold**, lists, `code`, code blocks. No tables, no images, no HTML.",
       // AS-EL (Chris 2026-11-27: «σπορά λέξεων», «Κάλλιστα κατάσταση», «ο στυλ»)
@@ -5920,6 +5922,11 @@
     if (!opts.builtin && !opts.chatOnly && opts.history) {
       lines.push("Questions about what you changed before (\"what did you change yesterday?\", \"undo what you added to my calendar\") are answered with change_history: it lists what was added, changed or linked on this device in the last 30 days. " +
         "Tell it from the result, briefly. When the user asks you to undo something you changed, call undo_change (last: true for what you just did, or ids from change_history): the user presses Undo once on its card. Changes from other devices or older than 30 days are not there.");
+    }
+    // ASK-AI (Chris 2026-12-21): the right-click menu's "Ask the AI to…"
+    if (!opts.builtin && opts.data) {
+      lines.push("A message whose first line is in square brackets came from the right-click menu of an app: that line (in the user's language) names the app, what the user right-clicked, its ids (read_in_app's element, clip, track or item ids), its document and its ref (read_item / change_item). " +
+        "The words after it are about exactly that: act on it only, in that app (read_in_app, then edit_in_app with those ids; change_item for a ref). In an app without read_in_app (To-Do, Calendar, Kanban, Notes, Budget, Contacts, Files…) find the item with search_data by its app and the words in quotes, then change it with change_item or that app's own tool with the ref it returns. When the line says read only, change nothing and answer.");
     }
     if (!opts.builtin && opts.edits && opts.edits.length) {
       lines.push("To change anything in the user's documents in " + opts.edits.join(", ") + " (texts, fonts, colours, photos, positions, layers, pages, backgrounds, bleed), read the document with read_in_app and change it with edit_in_app; never give the user manual steps for what a command does. " +

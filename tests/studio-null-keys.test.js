@@ -101,7 +101,6 @@ test("P4: wired in Studio (linked songs convert, the set plays from the disk, Sa
   assert.match(rpp, /note\("rt\.fxfile", label \+ ": " \+ x\.id\)/);
   ["sk.busy", "sk.done", "sk.fail", "sk.noDisk", "rt.r.fxfile"].forEach((k) => {
     assert.equal(st.split('"' + k + '": ').length - 1, 2, k + " in EN and EL");
-    assert.ok(read("i18n/de/studio.js").indexOf('"' + k + '"') >= 0, k + " in DE");
   });
 });
 
@@ -169,5 +168,4 @@ test("P4: sets beside the .rpp and REAPER's script copies them into Data/null_js
   assert.match(lua, /"Data" \.\. S \.\. "null_jsfx_keys" \.\. S \.\. "studio"/);
   assert.match(lua, /elseif choice == 6 then sets\(\) end/);
   assert.equal(st.split('"rt.keys": ').length - 1, 2);
-  assert.ok(read("i18n/de/studio.js").indexOf('"rt.keys"') >= 0);
 });

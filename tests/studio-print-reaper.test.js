@@ -147,8 +147,8 @@ test("P5: 32-bit float WAV keeps the samples exactly", () => {
   assert.equal(new DataView(C.wavBytes([L], 44100, 16).buffer).getUint16(20, true), 1, "16-bit stays PCM");
 });
 
-test("P5: Studio wiring (rppSave prints, reads the .json, copies media; strings EN/EL/DE)", () => {
-  const s = read("studio/studio.js"), de = read("i18n/de/studio.js");
+test("P5: Studio wiring (rppSave prints, reads the .json, copies media; strings EN/EL)", () => {
+  const s = read("studio/studio.js");
   assert.match(s, /function printNeeded\(c\) \{ return !C\.isMidi\(c\) && !c\.ln && \(stretchNeeded\(c\) \|\| c\.rv === 1/);
   assert.match(s, /C\.wavBytes\(chans, b\.sampleRate, 32\)/);
   assert.match(s, /ensureStretch\(true\)/);
@@ -156,7 +156,6 @@ test("P5: Studio wiring (rppSave prints, reads the .json, copies media; strings 
   assert.match(s, /rppPrintSide\(R, base, text\)\.then\(function \(x\) \{ side = x; \}\)/, "import reads the .json");
   for (const k of ["rt.printing", "rt.prints", "rt.copied", "rpp.r.print"]) {
     assert.equal(s.split('"' + k + '": ').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '"'), k + " DE");
   }
   assert.equal(R.VERSION, "1.14.0");
 });

@@ -190,7 +190,7 @@
       "toast.save": "Δεν αποθηκεύτηκε: ο χώρος είναι γεμάτος"
     }
   };
-  // A pack language (German …): English + the mahjong pack.
+  // A pack language (French …): English + the mahjong pack.
   if (window.orosI18n) window.orosI18n.table(STRINGS, "mahjong", LANG);
 
   function t(key, params) {

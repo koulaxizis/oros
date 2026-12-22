@@ -137,7 +137,6 @@ test("TUN-SONG: wired in Studio (Tuning row, chain files, Save to REAPER, REAPER
   assert.match(lua, /Main_openProject\("noprompt:" \.\. projfn\)/);
   ["fx.tunHas", "fx.tunNone", "fx.tunWhere", "fx.tunLoad", "fx.tunDrop", "fx.tunSet", "fx.tunBad", "fx.tun12", "rt.tunings"].forEach((k) => {
     assert.equal(st.split('"' + k + '": ').length - 1, 2, k + " in EN and EL");
-    assert.ok(read("i18n/de/studio.js").indexOf('"' + k + '"') >= 0, k + " in DE");
   });
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => assert.match(read(f), /Scala/, f));
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach((f) => assert.match(read(f), /Scala/, f));
 });

@@ -77,9 +77,9 @@ test("T5: the check warns about the Standard Ebooks manual's common points", asy
   assert.ok(x.w.includes("se-empty-p") && x.w.includes("se-quotes") && x.w.includes("se-dots"), x.w.join());
   x = await warnsOf((fl) => sw(fl, "EPUB/nav.xhtml", (s) => s.replace(/<li><a epub:type="bodymatter"[^<]*<\/a><\/li>/, "")));
   assert.ok(x.w.includes("se-landmarks"), x.w.join());
-  // every warning has its words in English, Greek and German
-  const LY = fs.readFileSync(path.join(ROOT, "layout/layout.js"), "utf8"), DE = fs.readFileSync(path.join(ROOT, "i18n/de/layout.js"), "utf8");
+  const LY = fs.readFileSync(path.join(ROOT, "layout/layout.js"), "utf8");
+  // every warning has its words in English and Greek
   ["se-section", "se-empty-p", "se-quotes", "se-dots", "se-landmarks"].forEach((c) => {
-    assert.equal(LY.split('"ep.c.' + c + '"').length - 1, 2, c); assert.ok(DE.includes('"ep.c.' + c + '"'), c + " DE");
+    assert.equal(LY.split('"ep.c.' + c + '"').length - 1, 2, c);
   });
 });

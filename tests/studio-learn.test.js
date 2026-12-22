@@ -59,13 +59,12 @@ test("chain processor: Assisted EQ's Learn result is reported once, page and aut
 });
 
 test("page: Assisted in both pickers, the strings in EN/EL/DE, the report saved as one undo step", () => {
-  const fx = read("studio/fx.js"), rm = read("studio/remote.js"), js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const fx = read("studio/fx.js"), rm = read("studio/remote.js"), js = read("studio/studio.js");
   assert.ok(fx.includes('["One Slider", "Essentials", "Advanced", "Assisted"]'), "Studio's categories");
   assert.ok(fx.includes("cats(instrumentOf(chainOf(openKey))).forEach"), "Studio's picker");
   assert.ok(rm.includes("FXA.cats(FXA.instrumentOf(RF.items)).forEach"), "the remote's picker");
   ["fx.catAssist", "fx.catMidi"].forEach((k) => {
     assert.equal((js.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   assert.match(fx, /m\.type === "sliders"\) \{ if \(ch\.onsliders\) ch\.onsliders\(m\); \}/);
   assert.match(fx, /if \(!offline\) ch\.onsliders = function \(m\) \{ fromAudio\(key, m\.uid, m\.v, ch\); \};/);
@@ -73,7 +72,7 @@ test("page: Assisted in both pickers, the strings in EN/EL/DE, the report saved 
 });
 
 test("remote pads: the host checks every note, lets go of held notes, and the strings exist", () => {
-  const rm = read("studio/remote.js"), js = read("studio/studio.js"), de = read("i18n/de/studio.js"), html = read("studio/index.html");
+  const rm = read("studio/remote.js"), js = read("studio/studio.js"), html = read("studio/index.html");
   // the host: only a track with a NULL instrument, whole numbers 0..127, a release only for a held note
   assert.match(rm, /case "nt": \{\n\s+if \(!tr \|\| !tr\.ins \|\| !host\.note \|\| !Number\.isInteger\(c\.n\) \|\| c\.n < 0 \|\| c\.n > 127 \|\| !Number\.isInteger\(c\.v\) \|\| c\.v < 0 \|\| c\.v > 127\) return;/);
   assert.match(rm, /else if \(H\.held\[hk\]\) delete H\.held\[hk\];\n\s+else return;/);
@@ -88,7 +87,6 @@ test("remote pads: the host checks every note, lets go of held notes, and the st
   for (let n = 36; n <= 51; n++) keys.push("rp.d" + n);
   keys.forEach((k) => {
     assert.equal((js.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN/EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
 });
 

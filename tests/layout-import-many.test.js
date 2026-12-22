@@ -17,7 +17,7 @@ const zlib = require("zlib");
 
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const io = read("layout/io.js"), ly = read("layout/layout.js"), de = read("i18n/de/layout.js");
+const io = read("layout/io.js"), ly = read("layout/layout.js");
 const Z = require(path.join(ROOT, "designkit/zipin.js"));
 
 // a minimal zip writer: [{ name, data: Buffer, deflate }]
@@ -129,6 +129,5 @@ test("limits: files per batch, folder depth; only packages from a zip or a folde
 test("strings EN/EL/DE", () => {
   ["imp.disk", "imp.diskTitle", "imp.diskUp", "imp.diskGo", "imp.diskLooking", "imp.diskFound", "imp.diskNone", "imp.manyWorking", "imp.many", "imp.manyBad", "imp.full"].forEach((k) => {
     assert.equal(ly.split('"' + k + '"').length - 1, 2 + (k === "imp.disk" ? 1 : 0), "EN+EL " + k);
-    assert.ok(de.includes('"' + k + '"'), "DE " + k);
   });
 });

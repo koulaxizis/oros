@@ -308,6 +308,8 @@ const STRINGS = {
     'io.docx.name': 'Word document',
     'io.docx.desc': 'Editable in Word, LibreOffice, Google Docs.',
     'io.docx.note': 'Large documents may take a moment',
+    'io.odt.name': 'OpenDocument text',
+    'io.odt.desc': 'Editable in LibreOffice and every ODF program.',
     'io.pdf.name': 'PDF',
     'io.pdf.desc': 'Fixed layout, perfect for sharing and printing.',
     'io.rtf.name': 'RTF',
@@ -892,6 +894,8 @@ const STRINGS = {
     'io.docx.name': 'Document Word',
     'io.docx.desc': 'Επεξεργάσιμο σε Word, LibreOffice, Google Docs.',
     'io.docx.note': 'Μεγάλα έγγραφα ίσως αργήσουν',
+    'io.odt.name': 'Κείμενο OpenDocument',
+    'io.odt.desc': 'Επεξεργάσιμο στο LibreOffice και σε κάθε πρόγραμμα ODF.',
     'io.pdf.name': 'PDF',
     'io.pdf.desc': 'Σταθερή διάταξη, ιδανικό για κοινοποίηση και εκτύπωση.',
     'io.rtf.name': 'RTF',
@@ -2926,7 +2930,7 @@ window.WriterExport = {
     const got = exportSink = [];
     return new Promise(res => setTimeout(res, 200)).then(() => {
       const d = getDoc(id);
-      return fmt === 'docx' ? ioExportDocx(d) : fmt === 'md' ? ioExportMd(d) : fmt === 'html' ? ioExportHtml(d) : fmt === 'txt' ? ioExportTxt(d) : ioExportPdf(d);
+      return fmt === 'docx' ? ioExportDocx(d) : fmt === 'odt' ? ioExportOdt(d) : fmt === 'md' ? ioExportMd(d) : fmt === 'html' ? ioExportHtml(d) : fmt === 'txt' ? ioExportTxt(d) : ioExportPdf(d);
     }).then(() => { exportSink = null; return got; }, e => { exportSink = null; throw e; });
   }
 };
@@ -2934,7 +2938,7 @@ window.WriterCatHost = {
   t: t, toast: showToast, openDialog: openDialog, wConfirm: wConfirm, wPrompt: wPrompt, openMenu: openMenu,
   docs: () => state.docs.filter(d => !d.del), getDoc: getDoc, activeDoc: activeDoc, flushSave: flushSave,
   untitled: tabLabel, lang: () => window.orosLang || 'en',
-  locale: () => (window.orosLang === 'el' ? 'el-GR' : window.orosLang === 'de' ? 'de-DE' : 'en-US'),
+  locale: () => (window.orosLang === 'el' ? 'el-GR' : 'en-US'),
   fs: catFs,
   openFile: accept => { const h = dialogHost(); return h ? h.openFile(accept) : localPickFile(accept); },
   importFileAsDoc: file => ioParseFile(file).then(res => {
@@ -6844,6 +6848,7 @@ function openExportDialog() {
     { ext: 'html',    name: 'io.html.name',    desc: 'io.html.desc',    fn: () => { ioExportHtml(doc); dlg.close(); } },
     { ext: 'rtf',     name: 'io.rtf.name',     desc: 'io.rtf.desc',    note: 'io.rtf.note',  fn: () => { dlg.close(); ioExportRtf(doc); } },
     { ext: 'docx',    name: 'io.docx.name',    desc: 'io.docx.desc',    note: 'io.docx.note', fn: () => { dlg.close(); ioExportDocx(doc); } },
+    { ext: 'odt',     name: 'io.odt.name',     desc: 'io.odt.desc',     fn: () => { dlg.close(); ioExportOdt(doc); } },
     { ext: 'pdf',     name: 'io.pdf.name',     desc: 'io.pdf.desc',     fn: () => { dlg.close(); ioExportPdf(doc); } },
     { ext: 'orosdoc', name: 'io.orosdoc.name', desc: 'io.orosdoc.desc', fn: () => { ioExportOrosDoc(doc); dlg.close(); } },
     { ext: 'json',    name: 'io.json.name',    desc: 'io.json.desc',    fn: () => { ioExportJSON(); dlg.close(); } }
@@ -7258,6 +7263,41 @@ function ioExportDocx(doc) {
         showToast(t('io.exportfailed'));
       });
   });
+}
+
+/* ----- ODT-OUT (Chris 2026-12-21, image tools study proposal 8):
+   OpenDocument text, writer/odtout.js, loaded on first use ----- */
+let ioOdtP = null;
+function ioLoadOdt() {
+  if (window.WriterOdtOut) return Promise.resolve(window.WriterOdtOut);
+  if (!ioOdtP) {
+    ioOdtP = new Promise((res, rej) => {
+      const v = (document.querySelector('script[src*="writer.js?v="]') || {}).src || '', m = v.match(/[?&]v=([^&#]+)/);
+      const s = document.createElement('script');
+      s.src = 'odtout.js' + (m ? '?v=' + m[1] : '');
+      s.onload = () => window.WriterOdtOut ? res(window.WriterOdtOut) : rej(new Error('odtout'));
+      s.onerror = () => { s.remove(); rej(new Error('odtout')); };
+      document.head.appendChild(s);
+    }).catch(err => { ioOdtP = null; throw err; });
+  }
+  return ioOdtP;
+}
+function ioExportOdt(doc) {
+  flushSave();
+  showToast(t('io.busy'));
+  return ioLoadOdt().then(O => {
+    const c = ioExportClone();
+    c.querySelectorAll('mark.cmt-mark').forEach(ioUnwrap);
+    return O.build(c, {
+      title: doc.title || t('tab.untitled'), author: doc.author, lang: doc.lang && doc.lang !== 'none' ? doc.lang : '',
+      page: ioPageSizeMm(doc), margins: doc.margins, footnotes: doc.footnotes || [],
+      imageOf: window.WriterDocxOut ? window.WriterDocxOut.imageOf : null
+    });
+  }).then(files => downloadBlob(ioZipStore(files), ioBaseName(doc) + '.odt', 'application/vnd.oasis.opendocument.text'))
+    .catch(err => {
+      console.error('[orOS] writer ODT export failed:', err);
+      showToast(t('io.exportfailed'));
+    });
 }
 
 /* ===== SECTION 23: WAVE 5 — PDF EXPORTER (lazy jsPDF) ===== */
@@ -8855,6 +8895,22 @@ function wireSpell() {
     if (!hit) return;
     e.preventDefault();
     spellMenu(hit, e.clientX, e.clientY);
+  });
+  // ASK-AI (Chris 2026-12-21): a plain right-click elsewhere in the text
+  // opens the AI line about the paragraph there (Shift keeps the
+  // browser's menu; selected text keeps Writer's own Ask button).
+  EL.editor.addEventListener('contextmenu', e => {
+    if (e.defaultPrevented || e.altKey || e.shiftKey) return;
+    const A = window.orosAskAI;
+    if (!A || typeof A.on !== 'function' || !A.on()) return;
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    let n = e.target;
+    while (n && n !== EL.editor && n.parentElement !== EL.editor) n = n.parentElement;
+    const para = n && n !== EL.editor ? (n.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+    const doc = activeDoc();
+    e.preventDefault();
+    A.open({ kind: para ? 'text' : 'page', label: para, doc: doc ? String(doc.title || '') : '' }, e);
   });
   // Touch: a tap on a marked word shows the same menu under it.
   let touch = false;

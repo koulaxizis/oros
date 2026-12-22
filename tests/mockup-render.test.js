@@ -28,6 +28,7 @@ test("GATE-PL10: requests, templates, slots and names are checked", () => {
   const list = [{ id: "k1", nm: "Βυθός", kind: "book", m: 1 }, { id: "k2", nm: "Βυθός 2", kind: "book", m: 2 }, { id: "k3", nm: "Κύκλοι", kind: "book", m: 3, del: 1 }];
   assert.equal(MC.pickTemplate(list, "ΒΥΘΟΣ").p.id, "k1", "the same name first, case and accents aside");
   assert.equal(MC.pickTemplate(list, "Βυθ").err, "several");
+  assert.equal(MC.pickTemplate(list, "k1").p.id, "k1", "AI-FIX: by its id too");
   assert.equal(MC.pickTemplate(list, "Κύκλοι").err, "none", "a deleted mockup is no template");
   assert.equal(MC.renderSlot({ kind: "book", art: { mode: "parts" } }, ""), "front");
   assert.equal(MC.renderSlot({ kind: "book", art: { mode: "wrap" } }, ""), "wrap");

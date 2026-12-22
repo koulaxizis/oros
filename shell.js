@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.71.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.81.01";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -3681,7 +3681,7 @@
     var fresh = D.toNotify(all, notified);
     try { localStorage.setItem(D.NOTIFIED_KEY, JSON.stringify(D.nextNotified(all, fresh, notified))); } catch (e) {}
     if (!fresh.length) return;
-    var lang = state.lang === "el" ? "el" : state.lang === "de" ? "de" : "en";
+    var lang = state.lang === "el" ? "el" : "en";
     var lines = fresh.slice(0, 3).map(function (a) { return D.alertLine(a, raw, lang); });
     if (fresh.length > 3) lines.push(tr("n.andmore", { n: fresh.length - 3 }));
     var title = window.t("app.files");
@@ -6704,6 +6704,15 @@
     var id = String((e && e.detail) || "");
     if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
     openAppById(id);
+  });
+  // TOOL-GUIDE (SC-4, Chris 2026-12-21): the center's Guide button opens a
+  // tool's guide page in Help (event "oros-help-open", detail
+  // "t/tool-<id>"); only those routes, nothing else.
+  document.documentElement.setAttribute("data-oros-help-open", "1");
+  document.addEventListener("oros-help-open", function (e) {
+    var r = String((e && e.detail) || "");
+    if (!/^t\/tool-[a-z0-9-]{1,40}$/.test(r)) return;
+    openHelp(r);
   });
   // The extension says it is there after orOS drew its menu.
   try {
@@ -11096,14 +11105,14 @@
   // a section of useoros.online/support/, never straight to the shop or
   // the payment page: where support goes can change there with no new
   // orOS release.
-  // i18n: words in translations.js (sup.*), German in the shell pack.
+  // i18n: words in translations.js (sup.*); pack languages in their shell pack.
   var SUPPORT_PAGE = "https://useoros.online/support/";
   var SUPPORT_OPTS = [
     { hash: "#buy",    nk: "sup.buy",  k: "sup.buy.d" },
     { hash: "#donate", nk: "sup.once", k: "sup.once.d" },
     { hash: "#hire",   nk: "sup.hire", k: "sup.hire.d" }
   ];
-  // The page speaks English and Greek; German reads the English one.
+  // The page speaks English and Greek; a pack language reads the English one.
   function supportHref(opt) {
     return SUPPORT_PAGE + "?lang=" + langBase() + opt.hash;
   }
@@ -11300,6 +11309,15 @@
         { name: "DDColor tiny", url: "https://github.com/piddnad/DDColor",
           by: "DDColor authors", lic: "Apache-2.0",
           k: "cr.ddcolor" },
+        { name: "BiRefNet lite (fp16 ONNX)", url: "https://github.com/ZhengPeng7/BiRefNet",
+          by: "ZhengPeng; ONNX export by onnx-community", lic: "MIT",
+          k: "cr.birefnet" },
+        { name: "jSquash (avif 2.1.1, oxipng 2.3.0)", url: "https://github.com/jamsinclair/jSquash",
+          by: "Google (Squoosh), Jamie Sinclair, libavif, libaom & oxipng contributors", lic: "Apache-2.0 (libavif, libaom: BSD-2-Clause; oxipng: MIT)",
+          k: "cr.jsquash" },
+        { name: "qpdf 12.2.0 (qpdf-wasm 0.3.1)", url: "https://qpdf.sourceforge.io",
+          by: "Jay Berkenbilt, Manfred Holger; build by Tommaso Pifferi", lic: "Apache-2.0 (build: ISC)",
+          k: "cr.qpdf" },
         { name: "DeepFilterNet3", url: "https://github.com/Rikorose/DeepFilterNet",
           by: "Hendrik Schröter", lic: "MIT / Apache-2.0",
           k: "cr.deepfilter" },
@@ -11480,6 +11498,9 @@
         { name: "Esri World Imagery", url: "https://www.esri.com/",
           by: "Esri, Maxar, Earthstar Geographics", lic: { k: "cr.lic.esri-world" },
           k: "cr.esri-world" },
+        { name: "OSM Editor Layer Index", url: "https://github.com/osmlab/editor-layer-index",
+          by: "osmlab and contributors", lic: "CC BY-SA 3.0",
+          k: "cr.eli" },
         { name: "OpenTopoMap", url: "https://opentopomap.org/",
           by: "OpenTopoMap; data by OpenStreetMap contributors, SRTM", lic: "CC-BY-SA (style), ODbL (data)",
           k: "cr.opentopomap" },
@@ -18886,7 +18907,7 @@
   // "Show a tip the first time I open an app": on again = every app
   // gets its tip again. The tip is the first paragraph of the app's
   // own guide under its first "##" heading ("Getting started"), from
-  // <app>/help.<en|el>.txt or i18n/de/help/<app>.txt, as plain text
+  // <app>/help.<en|el>.txt or i18n/<code>/help/<app>.txt, as plain text
   // (tipFrom, ≤ 240 characters), in a bar at the bottom with "More in
   // Help" and ×. Not for games (they have their own first-game tours),
   // Help itself, external apps, a single-app window or during the tour.
@@ -18934,7 +18955,7 @@
     return end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "") + "…";
   }
   function tipUrl(id) {
-    if (state.lang === "de") return "i18n/de/help/" + id + ".txt";
+    if (state.lang !== "en" && state.lang !== "el") return "i18n/" + state.lang + "/help/" + id + ".txt";
     return id + "/help." + (state.lang === "el" ? "el" : "en") + ".txt";
   }
   function tipMaybe(app) {
@@ -20328,7 +20349,7 @@
   // has text fields too, so it gets one.
   if (window.orosOsk) {
     window.orosOsk.attach({
-      lang: function () { return state.lang; },   // "de" picks the German layout
+      lang: function () { return state.lang; },
       toast: function (msg) { scToast("err", msg); },
       changed: function () { settingsNotify(); }
     });

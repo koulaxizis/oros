@@ -167,6 +167,16 @@ An orange ring on a dot means the place is missing something important (its name
 
 Changes wait in the panel until you tap `Upload`; they go in one changeset with your upload comment. A new entrance becomes part of the building's outline. If the building changed on OpenStreetMap meanwhile, the entrance stays in the list with a message; remove it and put it again.
 
+### Satellite imagery
+
+The satellite button under the layers button opens `Satellite imagery`, the background for mapping, as in OsmAnd and iD. It lists only imagery that may be traced for OpenStreetMap, from the OSM Editor Layer Index: Esri World Imagery, the dated Esri Wayback releases, and the aerial and satellite images that cover the middle of the map (`Best here` and `Local` ones first, newest first; older ones under `Older imagery`). Your choice becomes the `Satellite` layer.
+
+- Under `On the map` Maps says when the image at the middle of the map was taken, how sharp it is (metres per pixel) and by whom, where Esri gives it (Esri World Imagery and Wayback).
+- `Map over the image` lays the OpenStreetMap map on top, from 0 to 80 %, so you see what is mapped and what is on the ground together.
+- `Compare with` puts a second imagery on the right of a divider you drag, for example an older Wayback release against today's, to see what was built or knocked down.
+
+The choice stays on this device, like the map style.
+
 ## Quests (StreetComplete style)
 
 Help OpenStreetMap by answering small questions about what's around you. You don't need to know any tags.
@@ -311,6 +321,7 @@ Each pack shows its size, its detail, when you downloaded it and the date of the
 - **Speed limits**: while you navigate by car, the Overpass API gets the next few kilometres of your route (points along it) to read the speed limits of those roads.
 - **GPS traces layer**: when it's on, the map images of public GPS traces come from OpenStreetMap (gps.tile.openstreetmap.org), like the standard map.
 - **Discover**: `Place details` on an offline pack sends the pack's box to the Overpass API once. The Overpass API gets the middle of the map and the kind of place you picked (for `Trails`, the map area you're looking at, then the number of the route you open); Wikipedia (wikipedia.org) or Wikivoyage (wikivoyage.org) gets the middle of the map; Panoramax (api.panoramax.xyz) gets the map area you're looking at, and its photos load from the servers that host them.
+- **Satellite imagery**: the tiles come from the imagery you pick (Esri by default; others from their own servers, named in the list). With the sheet open, Esri's Wayback list (amazonaws.com) and its metadata server (maptiles.arcgis.com) get the middle of the map to say when the image was taken.
 - **Elevation**: when you plan a track or open a trail in Discover, the elevation comes from AWS Terrain Tiles (Mapzen and others, on Amazon's open data registry); it gets the map tiles around your plan, not the plan itself. `Hill shading`, `Contour lines` and `Terrain` on an offline pack get the same tiles for the area you look at or download.
 - **Offline maps**: only when you check a size or download, the newest list of builds comes from Protomaps (build-metadata.protomaps.dev) and the map data from build.protomaps.com: parts of one big file, which tell the server the area you download. Map data © OpenStreetMap contributors (ODbL), vector tiles by Protomaps. A source you set yourself gets the same requests instead.
 - **GPS traces**: only when you tap `Upload`, the track (points, times, elevation) goes to the OpenStreetMap API under your account, with the visibility you chose.
