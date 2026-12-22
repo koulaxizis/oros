@@ -1,4 +1,5 @@
 // Screen Pet: the Cat (P-1, Π19) and its pose reactions (P-2).
+// The cat itself is pet-cat.js, loaded only once a pet is a Cat.
 // pet.js is a browser IIFE with no exports, so the pure parts are cut
 // out of the source by name and evaluated on their own (the loader of
 // tests/petworld.test.js). A renamed function fails loudly.
@@ -28,9 +29,12 @@ const P = new Function([
   cut("  var KINDS = ", "  function minutesBetween"),
   cut("  var TEMPORAL = ", "  // The newer anchor"),
   fn("normalizeAnchors"), fn("canonPetState"), fn("mergePetStates"),
-  cut("  var CAT_ROWS = ", "  // Colour 10"),
   fn("shadeOf"),
-].join("\n") + "\nreturn { petKind, canonPetState, mergePetStates, catGrid, shadeOf, CAT_ROWS };")();
+].join("\n") + "\nreturn { petKind, canonPetState, mergePetStates, shadeOf };")();
+// pet-cat.js (loaded on demand by pet.js): its pure sprite
+const W = {};
+new Function("window", fs.readFileSync(path.join(__dirname, "..", "pet-cat.js"), "utf8"))(W);
+P.catGrid = W.orosPetCat.grid;
 
 function pet(extra) {
   return Object.assign({ id: "p1", name: "Mochi", palette: 1, birthTs: 1000, lastFed: 2000,
@@ -148,4 +152,11 @@ test("every accessory dresses the cat with colours 5…9 only", () => {
 test("shadow colour is a darker step of the body", () => {
   assert.equal(P.shadeOf("#ffffff"), "#b8bdcc");
   assert.match(P.shadeOf("#81d4fa"), /^#[0-9a-f]{6}$/);
+});
+
+test("pet.js loads the cat only on demand, next to its own versioned src", () => {
+  assert.ok(!/var CAT_ROWS/.test(SRC), "the sprite stays out of the start-up script");
+  assert.match(SRC, /SELF_SRC\.replace\(\/pet\\\.js\(\\\?\|\$\)\/, "pet-cat\.js\$1"\)/);
+  const src = "https://useoros.online/pet.js?v=10.80.00";
+  assert.equal(src.replace(/pet\.js(\?|$)/, "pet-cat.js$1"), "https://useoros.online/pet-cat.js?v=10.80.00");
 });
