@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 58410 of 58458 (99%)
+- Strings: 58460 of 58508 (99%)
 - Help pages: 173 of 173 (100%)
 - Shown in the language list: yes
 
@@ -92,7 +92,7 @@ en and el); translators change them there, not in a pack.
 | mahjong | 100% | 70 / 70 |
 | mail | 100% | 520 / 520 |
 | mancala | 100% | 61 / 61 |
-| maps | 100% | 2099 / 2099 (4 in the code) |
+| maps | 100% | 2127 / 2127 (4 in the code) |
 | mastermind | 100% | 74 / 74 |
 | maze | 100% | 123 / 123 |
 | meals | 100% | 466 / 466 |
@@ -143,7 +143,7 @@ en and el); translators change them there, not in a pack.
 | settings | 100% | 2312 / 2312 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1981 / 1981 |
+| shell | 100% | 1982 / 1982 |
 | shop | 100% | 219 / 219 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -161,7 +161,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 828 / 828 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 2108 / 2108 (35 in the code) |
+| studio | 100% | 2129 / 2129 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
