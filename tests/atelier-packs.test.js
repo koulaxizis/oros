@@ -129,7 +129,7 @@ test("colours of a selection and changing one everywhere in it", () => {
   assert.equal(AX.recolorItem(a, "red", "#654321"), false, "only #rrggbb");
 });
 
-test("wiring: scripts loaded, strings in three languages, the panel uses the checks", () => {
+test("wiring: scripts loaded, strings in EN and EL, the panel uses the checks", () => {
   const html = read("atelier/index.html");
   assert.match(html, /designkit\/packs\.js/);
   assert.match(html, /<script src="packs\.js/);
@@ -137,11 +137,10 @@ test("wiring: scripts loaded, strings in three languages, the panel uses the che
   assert.match(ui, /PK\.iconExt\(pack, item\)/, "icons go through the check");
   assert.match(ui, /sanitizeSvg\(item\[3\]\)/, "emoji thumbnails are sanitized pictures");
   assert.doesNotMatch(ui, /innerHTML\s*=\s*[^"\s]/, "no markup from a pack");
-  const de = read("i18n/de/atelier.js");
   const keys = ui.match(/"pk\.[a-zA-Z.-]+":/g).map((k) => k.slice(1, -2));
-  new Set(keys).forEach((k) => assert.ok(de.includes('"' + k + '"'), "German: " + k));
+  new Set(keys).forEach((k) => assert.strictEqual(keys.filter((x) => x === k).length, 2, "EN and EL: " + k));
+  const core = read("atelier/core.js");
   ["ctx.colors", "ctx.colorOne", "ctx.colorsHint"].forEach((k) => {
-    assert.ok(read("atelier/core.js").includes('"' + k + '"'));
-    assert.ok(de.includes('"' + k + '"'), "German: " + k);
+    assert.strictEqual(core.split('"' + k + '"').length - 1, 2, "EN and EL: " + k);
   });
 });

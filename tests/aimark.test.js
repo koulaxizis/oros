@@ -205,7 +205,8 @@ test("wiring: Atelier and Photo Lab keep the AI flag and mark exports; Files sho
   assert.match(pa, /addPixels\(cv, x, y, s\.title \|\| t\("ai\.layerGen"\), t\("ai\.stepGen"\), false, "g"\)/);
   const pio = read("photolab/io.js");
   assert.match(pio, /function aiMark\(blob\)/);
-  assert.match(pio, /render\(fmt, q, scale\)\.then\(aiMark\)/);
+  assert.match(pio, /function finish\(blob\) \{ return Promise\.resolve\(aiMark\(blob\)\)/);
+  assert.match(pio, /renderOut\(fmt, q, scale\)\)\.then/);
   const files = read("files/files.js");
   assert.match(files, /"pv\.ai":/);
   assert.match(files, /function looksAI\(/);

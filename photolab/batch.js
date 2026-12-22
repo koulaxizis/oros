@@ -293,7 +293,7 @@
 
     // 5. Saving
     var s5 = sec(t("batch.out"));
-    var fmt = PL.ui.select([["jpg", "JPG"], ["png", "PNG"], ["webp", "WebP"]], P.fmt);
+    var fmt = PL.ui.select([["jpg", "JPG"], ["png", "PNG"], ["webp", "WebP"], ["avif", t("fmt.avif")], ["pngs", t("fmt.pngs")], ["cmykjpg", t("fmt.cmykjpg")]], P.fmt);
     var q = PL.ui.range(t("f.quality"), P.q, 10, 100);
     var pattern = PL.ui.textIn(P.pattern, 120);
     var ex = el("p", "hint bt-ex");
@@ -302,11 +302,11 @@
     var folderF = PL.ui.field(t("batch.folder"), folder);
     function example() {
       var it = items[0] || { name: "IMG_0001.jpg" };
-      var ext = fmt.value === "jpg" ? "jpg" : fmt.value;
+      var ext = PL.io.extOf(fmt.value);
       ex.textContent = t("batch.example", { name: B.fileName(pattern.value, { name: it.name, n: 1, date: new Date(), w: 0, h: 0 }).replace(/\b0\b/g, "…") + "." + ext });
     }
     function updOut() {
-      q.hidden = fmt.value === "png";
+      q.hidden = fmt.value === "png" || fmt.value === "pngs";
       folderF.hidden = dest.value !== "disk";
       example();
     }
@@ -422,6 +422,11 @@
     g.restore();
   }
   function encode(cv, fmt, q) {
+    // IMG-ENC: AVIF, a smaller PNG and CMYK for print through imgenc.js
+    if (fmt === "avif" || fmt === "pngs" || fmt === "cmykjpg") {
+      return PL.io.imgEnc().then(function (E) { return E.encodeCanvas(cv, fmt, q / 100); })
+        .then(function (b) { return { blob: b, ext: PL.io.extOf(fmt) }; }, function () { throw new Error("encode"); });
+    }
     var c = cv;
     if (fmt === "jpg") {                                     // JPEG has no transparency: white below
       c = canvas(cv.width, cv.height);

@@ -531,3 +531,8 @@ button { font: inherit; color: inherit; }
   .dv-row { grid-template-columns: minmax(0, 1fr); }
   .dv-btns { grid-column: 1; grid-row: auto; justify-content: flex-start; }
 }
+
+/* BYHAND-1: Tools › Site check */
+.dv-site { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
+.dv-sel { min-height: 32px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.dv-out ul.dv-list { margin: 6px 0 0; padding-left: 18px; font: 13px/1.45 var(--mono); overflow-wrap: anywhere; }

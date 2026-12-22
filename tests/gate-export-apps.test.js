@@ -12,7 +12,7 @@ const R = require("../recipes/core.js");
 const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 
 const APPS = {
-  slides: ["pdf", "pptx", "png"], writer: ["pdf", "docx", "md", "html", "txt"], spreadsheet: ["xlsx", "ods", "csv"],
+  slides: ["pdf", "pptx", "png"], writer: ["pdf", "docx", "odt", "md", "html", "txt"], spreadsheet: ["xlsx", "ods", "csv"],
   whiteboard: ["png", "svg", "pdf", "drawio"], mindmap: ["png", "svg", "md", "opml", "json", "oros"], studio: ["wav", "flac", "mp3", "opus"],
   montage: ["video", "sound", "gif", "srt", "vtt", "json"]
 };

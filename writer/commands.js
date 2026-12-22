@@ -61,7 +61,7 @@
     meta: { kind: "doc", args: { author: { t: "str", max: 120 }, tags: { t: "str", max: 400 }, category: { t: "str", max: 80 }, lang: oneOf(["", "auto", "en", "el", "none"]) } },
     rename: { kind: "doc", args: { title: { t: "str", max: 120, req: 1 } } },
     // GX-3: the document as a file into out (nothing in it changes)
-    export: { kind: "out", args: { fmt: { t: "enum", v: ["pdf", "docx", "md", "html", "txt"], def: "pdf" }, out: { t: "str", max: 1030, req: 1 } } }
+    export: { kind: "out", args: { fmt: { t: "enum", v: ["pdf", "docx", "odt", "md", "html", "txt"], def: "pdf" }, out: { t: "str", max: 1030, req: 1 } } }
   };
   var ORDER = Object.keys(CATALOG);
   var MAX_STEPS = 40;
@@ -79,7 +79,7 @@
     "page: paper " + PAPERS.join("|") + ", margins t, b, l, r (top, bottom, left, right in mm, 0-100), header, footer (printed on every page; a single space clears one)",
     "meta: author, tags (comma separated; replaces the list), category, lang (spelling language: auto|en|el|none)",
     "rename: the document's title becomes `title`",
-    "export: the document as a file, saved into `out` (a folder of Claude's on the orOS disk such as Drive/Texts with Files at «may change»; never over a file): fmt pdf | docx | md | html | txt; changes nothing"
+    "export: the document as a file, saved into `out` (a folder of Claude's on the orOS disk such as Drive/Texts with Files at «may change»; never over a file): fmt pdf | docx | odt | md | html | txt; changes nothing"
   ].join("\n");
 
   // ---------- 1. Checking ----------

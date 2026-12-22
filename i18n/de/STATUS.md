@@ -2,8 +2,8 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 57911 of 57959 (99%)
-- Help pages: 164 of 164 (100%)
+- Strings: 58460 of 58508 (99%)
+- Help pages: 173 of 173 (100%)
 - Shown in the language list: yes
 
 Apps marked "English for now" do not load language packs yet: their
@@ -16,8 +16,8 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 3234 / 3235 |
-| atelier | 100% | 1595 / 1595 |
+| assistant | 99% | 3269 / 3270 |
+| atelier | 100% | 1569 / 1569 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 343 / 343 |
 | baby | 100% | 341 / 341 |
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 1378 / 1383 (25 in the code) |
+| files | 99% | 1443 / 1448 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
@@ -74,7 +74,7 @@ en and el); translators change them there, not in a pack.
 | habits | 100% | 178 / 178 |
 | hangman | 100% | 53 / 53 |
 | health | 100% | 597 / 597 |
-| help | 100% | 15 / 15 |
+| help | 100% | 37 / 37 |
 | hexagon | 100% | 60 / 60 |
 | hive | 100% | 186 / 186 |
 | household | 100% | 142 / 142 |
@@ -87,11 +87,12 @@ en and el); translators change them there, not in a pack.
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
 | links | 100% | 2 / 2 |
+| localtools | 100% | 99 / 99 |
 | lyricsync | 100% | 299 / 299 |
 | mahjong | 100% | 70 / 70 |
 | mail | 100% | 520 / 520 |
 | mancala | 100% | 61 / 61 |
-| maps | 100% | 2099 / 2099 (4 in the code) |
+| maps | 100% | 2127 / 2127 (4 in the code) |
 | mastermind | 100% | 74 / 74 |
 | maze | 100% | 123 / 123 |
 | meals | 100% | 466 / 466 |
@@ -100,24 +101,24 @@ en and el); translators change them there, not in a pack.
 | minesweeper | 100% | 75 / 75 |
 | minimalism | 100% | 1492 / 1492 |
 | mixer | 100% | 59 / 59 |
-| mockups | 97% | 798 / 819 |
+| mockups | 97% | 799 / 820 |
 | montage | 100% | 408 / 408 |
 | mood | 100% | 256 / 256 |
 | museum | 100% | 46 / 46 |
 | music | 100% | 805 / 805 |
 | names | 100% | 40 / 40 |
 | netizen | 100% | 175 / 175 |
-| newsletter | 100% | 1061 / 1061 |
+| newsletter | 100% | 1097 / 1097 |
 | nonogram | 100% | 70 / 70 |
 | notes | 100% | 316 / 316 |
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
-| pad | 100% | 307 / 307 |
+| pad | 100% | 334 / 334 |
 | passwords | 99% | 675 / 679 (14 in the code) |
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 1011 / 1011 |
+| photolab | 100% | 1074 / 1074 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 351 / 351 |
@@ -139,11 +140,11 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2279 / 2279 |
+| settings | 100% | 2312 / 2312 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1979 / 1979 |
-| shop | 100% | 112 / 112 |
+| shell | 100% | 1982 / 1982 |
+| shop | 100% | 219 / 219 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
 | sky | 100% | 375 / 375 |
@@ -160,7 +161,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 828 / 828 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 2075 / 2075 (35 in the code) |
+| studio | 100% | 2129 / 2129 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
@@ -186,7 +187,7 @@ en and el); translators change them there, not in a pack.
 | wiki | 100% | 404 / 404 |
 | wordle | 100% | 77 / 77 |
 | wordsearch | 100% | 112 / 112 |
-| writer | 100% | 604 / 604 |
+| writer | 100% | 606 / 606 |
 | xeri | 100% | 108 / 108 |
 | zen | 100% | 93 / 93 |
 
@@ -208,6 +209,7 @@ These show English until fixed (usually the English text changed).
 - de/files: unknown key rm.title
 - de/files: unknown key state.here
 - de/files: unknown key tree
+- de/shop: unknown key hold
 - de/help/capture.txt: links or key caps differ from capture/help.en.txt
 - de/help/clockwork.txt: links or key caps differ from clockwork/help.en.txt
 - de/help/invoices.txt: links or key caps differ from invoices/help.en.txt

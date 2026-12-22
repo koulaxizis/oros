@@ -1,0 +1,24 @@
+# Tesseract OCR
+Tesseract OCR liest den Text in gescannten Seiten und Fotos (OCR), auf Griechisch und Englisch.
+
+Lizenz: Apache-2.0. Startseite: [https://github.com/tesseract-ocr/tesseract](https://github.com/tesseract-ocr/tesseract).
+
+## Ohne es
+[Scanner & PDF](app:scanpdf), [Photo Lab](app:photolab) und [Dateien](app:files) lesen Text im Browser mit eingebautem Tesseract (tesseract.js) und können ihn in ein neues Writer-Dokument legen.
+
+## Was es hinzufügt
+Dasselbe Lesen, schneller bei vielen Seiten, mit dem Programm auf diesem Computer.
+
+## Welche orOS-Apps es nutzen
+- [Scanner & PDF](app:scanpdf): Text gescannter Seiten (ocr)
+- [Dateien](app:files): Text eines Bildes oder PDF (ocr)
+
+## Installieren
+- Auf orOS USB: öffne das `Softwarecenter`, geh zu `Werkzeuge`, wähle Tesseract OCR und drück `Installieren`.
+- Unter Windows (orOS Portable oder installiertes orOS): Dasselbe `Softwarecenter` installiert es nur für deinen Benutzer, über winget.
+- Die Schaltfläche `Anleitung` dort öffnet diese Seite; `Entfernen` nimmt es wieder weg. orOS funktioniert ohne es genauso.
+
+> Jede Aufgabe geht auch von Hand in der App; der Assistent und Claude nutzen dieselben Aufgaben.
+
+## Sicher gebaut
+orOS erreicht das Werkzeug nur über orOS Bridge auf diesem Computer und nur für eine geschlossene Liste fester Aufgaben: nie ein Befehl, ein Pfad oder ein Skript von einer Seite oder vom Assistenten. Deine Dateien bleiben auf diesem Computer.

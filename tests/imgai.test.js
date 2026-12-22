@@ -171,3 +171,63 @@ test("AI Horde: waits for the volunteers, then returns the pictures", async () =
     await assert.rejects(IA.hordeWait(req, { id: "../x" }, null), (e) => e.code === "bad");
   } finally { delete global.fetch; }
 });
+
+test("AI-JOB: a picture that waits says its place in AI Horde's queue", async () => {
+  let checks = 0;
+  const heard = [];
+  global.fetch = async (url) => {
+    if (url.endsWith("/generate/async")) return { ok: true, json: async () => ({ id: "q-1" }) };
+    if (url.includes("/generate/check/q-1")) { checks++; return { ok: true, json: async () => ({ done: checks >= 3, is_possible: true, queue_position: 4 - checks, wait_time: 30 / checks }) }; }
+    if (url.includes("/generate/status/q-1")) return { ok: true, json: async () => ({ generations: [{ img: "AAAA" }] }) };
+    throw new Error("unexpected " + url);
+  };
+  IA.onWait = (w) => heard.push(w);
+  try {
+    const req = IA.buildGenerate(IA.use({}), "", { prompt: "p", w: 1, h: 1 });
+    await IA.run(req, null, { sleep: async () => {}, now: () => 0 });
+    assert.deepEqual(heard.map((w) => [w.prov, w.queue, w.wait]), [["horde", 3, 30], ["horde", 2, 15]]);
+    // a listener that throws never stops the picture
+    IA.onWait = () => { throw new Error("x"); };
+    checks = 0;
+    const pics = await IA.run(req, null, { sleep: async () => {}, now: () => 0 });
+    assert.equal(pics.length, 1);
+  } finally { delete global.fetch; IA.onWait = null; }
+});
+
+test("AI-JOB: Photo Lab's AI by hand and the Gate's long AI jobs are wired", () => {
+  const pan = read("photolab/panels.js"), as = read("photolab/assist.js"), ast = read("assistant/assistant.js"), str = read("photolab/strings.js"), de = read("i18n/de/photolab.js");
+  ["aiPicture", "aiFill", "aiExpand"].forEach((id) => {
+    assert.ok(pan.includes('{ id: "' + id + '"'), id);
+    assert.equal(str.split('"menu.' + id + '"').length, 3, id + " in EN and EL");
+    assert.ok(de.includes('"menu.' + id + '"'), id + " in DE");
+  });
+  assert.ok(pan.includes('PL.aiByHand({ op: "fill"') && pan.includes('PL.aiByHand(s0)') && pan.includes('PL.aiByHand(st0)'));
+  assert.ok(read("photolab/app.js").includes("A.byHand(step)"));
+  assert.ok(as.includes("PL.aiOnWait = function (w) { dlg.set(waitText(w)); prog(key, w); };"));
+  assert.ok(read("photolab/aiedit.js").includes("IA.onWait = function (w) { if (typeof PL.aiOnWait"));
+  assert.ok(/var AI_SLOW = \{ photolab: \[[^\]]*"generate"[^\]]*"fill"[^\]]*"expand"/.test(ast));
+  assert.ok(ast.includes("|| aiSlow;"));
+  assert.ok(ast.includes('o.waiting = w.prov === "horde"'));
+});
+
+test("AI-SET: finds ComfyUI / WebUI on this computer and lists their models", async () => {
+  const asked = [];
+  const fetch = async (url) => {
+    asked.push(url);
+    if (url === "http://127.0.0.1:8188/system_stats") return { ok: true, json: async () => ({ system: {} }) };
+    if (url === "http://127.0.0.1:7860/sdapi/v1/options") throw new TypeError("refused");
+    if (url === "http://127.0.0.1:8188/object_info/CheckpointLoaderSimple") return { ok: true, json: async () => ({ CheckpointLoaderSimple: { input: { required: { ckpt_name: [["sd_xl_base_1.0.safetensors", "juggernaut.safetensors", 5]] } } } }) };
+    if (url === "http://127.0.0.1:7860/sdapi/v1/sd-models") return { ok: true, json: async () => ([{ title: "v1-5 [abc]" }, { model_name: "xl" }, {}]) };
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+  assert.deepEqual(await IA.detectLocal({ fetch }), [{ pid: "comfyui", base: "http://127.0.0.1:8188" }]);
+  assert.deepEqual(await IA.listModels(IA.use({ prov: "comfyui" }), { fetch }), ["sd_xl_base_1.0.safetensors", "juggernaut.safetensors"]);
+  assert.deepEqual(await IA.listModels(IA.use({ prov: "sdwebui" }), { fetch }), ["v1-5 [abc]", "xl"]);
+  assert.deepEqual(await IA.listModels(IA.use({ prov: "openai" }), { fetch }), []);   // not a computer's own
+  const as = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  IA.IDS.forEach((id) => {
+    assert.equal(as.split('"img.lic.' + id + '"').length, 3, id + " licence line in EN and EL");
+    assert.ok(de.includes('"img.lic.' + id + '"'), id + " in DE");
+  });
+  assert.ok(as.includes("IA.detectLocal().then(") && as.includes("IA.listModels(IA.use(imPref))"));
+});

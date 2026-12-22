@@ -1301,3 +1301,22 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .fx-tun { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 .fx-tun output { flex: 1 1 100%; font-size: .85em; opacity: .85; overflow-wrap: anywhere; }
 .fx-tun .chip { margin-top: 0; }
+
+/* BYHAND-1: Rhythms (rhythms.js) */
+.rh-body { max-height: min(70dvh, 640px); overflow: auto; }
+.rh-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.rh-bar input, .rh-bar select { flex: 1 1 140px; width: auto; min-width: 0; max-width: 100%; }
+.rh-list { list-style: none; margin: 0; padding: 0; }
+.rh-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 8px 10px; margin: 2px 0; border: 1px solid var(--border); border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rh-item:hover, .rh-item:focus-visible { border-color: var(--accent); }
+.rh-name { margin: 8px 0 4px; }
+.rh-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0; }
+.rh-facts dt { color: var(--text-dim); }
+.rh-facts dd { margin: 0; }
+.rh-steps { overflow-x: auto; font-size: 13px; line-height: 1.5; padding: 8px; border-radius: 8px; background: var(--panel-bg, rgba(127,127,127,0.1)); }
+.rh-src { padding-left: 18px; word-break: break-all; }
+/* LITE-1: light playback offered when the device cannot keep up */
+.lite-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; background: var(--accent-soft); border-bottom: 1px solid var(--border); color: var(--text); }
+.lite-bar[hidden] { display: none; }
+.lite-bar p { margin: 0; flex: 1 1 220px; min-width: 0; }
+.lite-acts { display: flex; flex-wrap: wrap; gap: 6px; }

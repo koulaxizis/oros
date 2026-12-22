@@ -292,7 +292,7 @@
         c2 = c2.then(function () {
           if (ctl.signal.aborted) return;
           if (stat) stat.textContent = t("as.cutting", { i: i + 1, n: jobs.length });
-          return cutOne(j.o.w, j.it, ctl.signal).then(function () { if (count) j.o.k++; cut++; });
+          return cutOne(j.o.w, j.it, ctl.signal, j.hq).then(function () { if (count) j.o.k++; cut++; });
         });
       });
       return c2;
@@ -384,7 +384,7 @@
             }, function () { if (notes.indexOf("noCut") < 0) notes.push("noCut"); });
           }
           var jobs = [];
-          works.forEach(function (o) { cutPhotos(o.w, st).forEach(function (it) { jobs.push({ o: o, it: it }); }); });
+          works.forEach(function (o) { cutPhotos(o.w, st).forEach(function (it) { jobs.push({ o: o, it: it, hq: !!st.hq }); }); });
           return cutJobs(jobs, true);
         });
       });

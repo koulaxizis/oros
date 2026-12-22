@@ -167,6 +167,16 @@ Ein oranger Ring um einen Punkt heißt, dem Ort fehlt etwas Wichtiges (sein Name
 
 Änderungen warten im Bereich, bis du auf `Hochladen` tippst; sie gehen in einem Änderungssatz mit deinem Änderungskommentar hinaus. Ein neuer Eingang wird Teil des Gebäudeumrisses. Hat sich das Gebäude inzwischen auf OpenStreetMap geändert, bleibt der Eingang mit einer Meldung in der Liste; entferne ihn und setze ihn neu.
 
+### Satellitenbilder
+
+Der Satelliten-Knopf unter dem Ebenen-Knopf öffnet `Satellitenbilder`, den Hintergrund zum Kartieren, wie in OsmAnd und iD. Dort stehen nur Bilder, die für OpenStreetMap abgezeichnet werden dürfen, aus dem OSM Editor Layer Index: Esri World Imagery, die datierten Esri-Wayback-Ausgaben und die Luft- und Satellitenbilder, die die Kartenmitte abdecken (`Das beste hier` und `Lokal` zuerst, die neuesten zuerst; ältere unter `Ältere Bilder`). Deine Wahl wird die Ebene `Satellit`.
+
+- Unter `Auf der Karte` steht, wann das Bild in der Kartenmitte aufgenommen wurde, wie scharf es ist (Meter pro Pixel) und von wem, wo Esri es angibt (Esri World Imagery und Wayback).
+- `Karte über dem Bild` legt die OpenStreetMap-Karte darüber, von 0 bis 80 %, damit du siehst, was kartiert ist und was vor Ort steht.
+- `Vergleichen mit` zeigt ein zweites Bild rechts einer Trennlinie, die du ziehst, zum Beispiel eine ältere Wayback-Ausgabe neben der heutigen, um zu sehen, was gebaut oder abgerissen wurde.
+
+Die Wahl bleibt auf diesem Gerät, wie der Kartenstil.
+
 ## Fragen (wie StreetComplete)
 
 Hilf OpenStreetMap, indem du kleine Fragen zu deiner Umgebung beantwortest. Du musst keine Tags kennen.
@@ -311,6 +321,7 @@ Jedes Paket zeigt seine Größe, seine Details, wann du es heruntergeladen hast 
 - **Tempolimits**: während du mit dem Auto navigierst, bekommt die Overpass-API die nächsten Kilometer deiner Route (Punkte entlang der Route), um die Tempolimits dieser Straßen zu lesen.
 - **Ebene der GPS-Spuren**: wenn sie an ist, kommen die Kartenbilder der öffentlichen GPS-Spuren von OpenStreetMap (gps.tile.openstreetmap.org), wie die Standardkarte.
 - **Entdecken**: `Ortsdetails` bei einem Offline-Paket schicken das Gebiet des Pakets einmal an die Overpass-API. Die Overpass-API bekommt die Kartenmitte und die gewählte Art von Ort (bei `Touren` den Kartenausschnitt, den du ansiehst, dann die Nummer der geöffneten Route); Wikipedia (wikipedia.org) oder Wikivoyage (wikivoyage.org) bekommt die Kartenmitte; Panoramax (api.panoramax.xyz) bekommt den Kartenausschnitt, den du ansiehst, und seine Fotos laden von den Servern, die sie hosten.
+- **Satellitenbilder**: die Kacheln kommen von dem Bild, das du wählst (Esri als Vorgabe; andere von ihren eigenen Servern, in der Liste genannt). Bei offenem Bereich bekommen die Wayback-Liste von Esri (amazonaws.com) und ihr Metadaten-Server (maptiles.arcgis.com) die Kartenmitte, um zu sagen, wann das Bild aufgenommen wurde.
 - **Höhe**: wenn du eine Strecke planst oder eine Tour in Entdecken öffnest, kommt die Höhe aus den AWS Terrain Tiles (Mapzen und andere, im Open-Data-Register von Amazon); sie bekommen die Kartenkacheln rund um deinen Plan, nicht den Plan selbst. `Schummerung`, `Höhenlinien` und `Gelände` bei einem Offline-Paket bekommen dieselben Kacheln für das Gebiet, das du ansiehst oder herunterlädst.
 - **Offline-Karten**: nur wenn du eine Größe prüfst oder herunterlädst, kommt die neueste Liste der Builds von Protomaps (build-metadata.protomaps.dev) und die Kartendaten von build.protomaps.com: Teile einer großen Datei, die dem Server das Gebiet verraten, das du herunterlädst. Kartendaten © OpenStreetMap-Mitwirkende (ODbL), Vektorkacheln von Protomaps. Eine selbst eingestellte Quelle bekommt stattdessen dieselben Anfragen.
 - **GPS-Spuren**: nur wenn du auf `Hochladen` tippst, geht die Strecke (Punkte, Zeiten, Höhe) unter deinem Konto an die OpenStreetMap-API, mit der gewählten Sichtbarkeit.

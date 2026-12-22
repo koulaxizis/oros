@@ -1,8 +1,9 @@
 // ============================================================
 // orOS Shop — the app inside the shell frame
 // The person's own WooCommerce shops at a glance: today, money,
-// products, partners' shares and consignments. Read only: nothing
-// here changes the shop. Figures come through Connected services
+// products, partners' shares and consignments. The figures are read
+// only; the Change tab (shop/change.js, BYHAND-1, ΑΥΤ-4 2026-12-21)
+// changes the shop by hand, each change shown first and sent on Apply. Figures come through Connected services
 // (window.parent.orosLinks, the shop's Read key typed on the device),
 // on open and every 15 minutes while the app is on screen; the last
 // read is kept (synced, encrypted) so the app opens offline too.
@@ -43,6 +44,7 @@
       "tab.products": "Products",
       "tab.partners": "Partner shares",
       "tab.stores": "Consignments",
+      "tab.change": "Change",
       "upd": "Updated {t}",
       "upd.never": "Not read yet",
       "old": "Last read {t}: more than a day ago. orOS reads the shop by itself every 15 minutes while it is open on a device that has the shop's keys.",
@@ -146,6 +148,7 @@
       "tab.products": "Προϊόντα",
       "tab.partners": "Μερίσματα",
       "tab.stores": "Παρακαταθήκες",
+      "tab.change": "Αλλαγές",
       "upd": "Ενημέρωση {t}",
       "upd.never": "Δεν έχει διαβαστεί ακόμα",
       "old": "Τελευταία ανάγνωση {t}: πάνω από μία μέρα. Το orOS διαβάζει το κατάστημα μόνο του κάθε 15 λεπτά όσο είναι ανοιχτό σε συσκευή που έχει τα κλειδιά του.",
@@ -737,9 +740,9 @@
     if (f) note(main, t("err." + (["keys", "auth", "offline", "notfound", "denied", "busy"].indexOf(f) >= 0 ? f : "other")), "warn");
     if (e && !busy[acct.id] && C.old(e, Date.now())) note(main, t("old", { t: timeText(e.m) }), "warn");
     fpBox(main, acct);
-    if (!e) return;
-    var tabs = C.tabs(e);
-    if (tabs.indexOf(prefs.tab) < 0) prefs.tab = "today";
+    // BYHAND-1: the Change tab is there as soon as a shop is connected
+    var tabs = (e ? C.tabs(e) : []).concat(["change"]);
+    if (tabs.indexOf(prefs.tab) < 0) prefs.tab = e ? "today" : "change";
     tabs.forEach(function (k) {
       var b = el("button", "tab" + (k === prefs.tab ? " on" : ""), t("tab." + k));
       b.type = "button";
@@ -748,7 +751,39 @@
       b.addEventListener("click", function () { prefs.tab = k; savePrefs(); render(); });
       tabsBox.appendChild(b);
     });
+    if (prefs.tab === "change") { vChange(main, acct); return; }
     VIEWS[prefs.tab](main, e);
+  }
+
+  // ---------- 5b. Change in the shop (BYHAND-1) ----------
+  // shop/change.js and the Assistant's rules (assistant/shop.js) load on
+  // the first open of the tab.
+  var chLoad = null;
+  function script(src) {
+    return new Promise(function (ok, fail) {
+      var sc = document.createElement("script");
+      sc.src = src + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "");
+      sc.onload = ok; sc.onerror = fail;
+      document.head.appendChild(sc);
+    });
+  }
+  function changeLoad() {
+    if (!chLoad) {
+      chLoad = (window.OrosAssistShop ? Promise.resolve() : script("../assistant/shop.js")).then(function () {
+        return window.ShopChange ? null : script("change.js");
+      }).then(function () {
+        if (!window.OrosAssistShop || !window.ShopChange) throw new Error("change");
+        return window.OrosAssistShop;
+      });
+      chLoad.catch(function () { chLoad = null; });
+    }
+    return chLoad;
+  }
+  function vChange(main, acct) {
+    var ctx = { lang: LANG, acct: acct, links: links, render: render, load: changeLoad };
+    if (window.ShopChange && window.OrosAssistShop) { window.ShopChange.view(main, ctx); return; }
+    var wait = note(main, t("reading"));
+    changeLoad().then(function () { render(); }, function () { wait.textContent = t("err.other"); wait.className = "note warn"; });
   }
 
   function wire() {
@@ -769,7 +804,7 @@
   window.__orosOpenAt = function (target) {
     if (!target || typeof target !== "object") return;
     if (typeof target.shop === "string") prefs.acct = target.shop.slice(0, 64);
-    if (typeof target.view === "string" && VIEWS[target.view]) prefs.tab = target.view;
+    if (typeof target.view === "string" && (VIEWS[target.view] || target.view === "change")) prefs.tab = target.view;
     if (typeof target.q === "string" && filter[prefs.tab] !== undefined) filter[prefs.tab] = target.q.slice(0, 120);
     savePrefs();
     render();
