@@ -16425,3 +16425,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `assistant.js` `pdfBytesText` kept `lib` only in the first step, so `lib.OPS` threw and every PDF text read (Gate files_read, mail_attachment, read_item, attachments) failed; the document was never destroyed. Now `lib` and the loading task live outside the chain and the document is destroyed after a success and a failure. Mail `renderPdf` and `scanpdf/sign.js` destroy theirs after drawing. Rule: every pdf.js `getDocument` is destroyed on both paths.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `node --test tests/*.test.js` after merging main 10.81.00 (new `tests/assistant-pdf-leak.test.js`, fails on the old code); real pdf.js in Playwright Chromium: 10 reads leave 0 workers (10 before). Not tested: Gate end to end on a device (the laptop's live hotfix held ~3 GB for 45+ min), a real phone, Safari.
+
+### 2026-12-22 — orOS 10.81.02 — Studio packs play without an undecodable sample (SND-SKIP, #1647)
+- **Why:** USB beta.17 laptop, 2026-12-22: the vsco-percussion pack failed to load because two 253-byte ID3-only taps could not be decoded, and one bad sample failed the whole pack.
+- **Changes:** `studio/sounds.js` `load()`: a decode failure resolves null and the sample is skipped (counted as bad); a fetch failure still fails the pack, and a pack whose samples are all bad throws "undecodable". The two empty taps left oros-sounds (#11, check.js now refuses samples under 1000 bytes).
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `node --test tests/*.test.js` after merging main 10.81.01 (new `tests/studio-sounds-skip.test.js`, 3 cases that fail on the old code). Not tested: a real phone, Safari.
