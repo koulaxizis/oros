@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.72.00
+- **Emoji sit right in your designs.** An emoji in a text (🎂 at the start of a title, a flag, a family) now takes the room it is drawn with, so it no longer overlaps the next letters in Atelier and Layout, on screen and in exports, with letter spacing too.
+- **Claude can copy and delete whole Atelier designs.** Through orOS Gate, Claude can make a copy of a design to fill in (your template stays as it is) and delete a design, always only after you press Delete on your device; Undo brings it back. Claude can also give a new text its italics, effect, spacing and transparency in one step, and tell apart two designs with the same name.
+
 ## Version 10.71.01
 - **Approving Claude's questions works from any device.** In Settings › Connected services › orOS Gate › Waiting approvals, Approve is now your yes for an edit that removes things, so the edit no longer stops at a second question that was easy to miss. The list says at once that it is answering, then what is still waiting and why. A file deletion that no device could ask you about now waits in this list. Before, it was refused.
 
