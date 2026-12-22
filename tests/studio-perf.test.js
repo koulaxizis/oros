@@ -103,11 +103,11 @@ test("FRZ-1: what cannot be frozen, and why", () => {
 
 test("FRZ-1 wiring: a frozen track plays its file instead of its chain, live and in an export, at the export rate", () => {
   const st = read("studio/studio.js");
-  assert.match(st, /if \(fzBuf\(tr\)\) return \[\];/);
-  assert.match(st, /sends: \[\], takes: \{\}, br: !!post, fz: dry \? null : fzBuf\(tr\) \};/);
-  assert.match(st, /if \(tr && tr\.fz\) schedFrozen\(a, n, n\.fz, tr\.fz, ps\.from, ps\.to, ps\.start \+ n\.shift, p\.sources\);/);
-  assert.match(st, /if \(tr && tr\.fz\) schedFrozen\(oc, n, n\.fz, tr\.fz, r\.a, r\.b, n\.shift, null\);/);
-  assert.match(st, /lat\[tr\.id\] = !dry && fzBuf\(tr\) \? 0 :/);
+  assert.match(st, /if \(offline \? fzBuf\(tr\) : liveFz\(tr\)\) return \[\];/);              // LITE-1: live also a prepared track
+  assert.match(st, /var b = fzBuf\(tr\); return b \? \{ buf: b, fz: tr\.fz \} : null;/);
+  assert.match(st, /if \(n\.fz && n\.fzr\) schedFrozen\(a, n, n\.fz, n\.fzr, ps\.from, ps\.to, ps\.start \+ n\.shift, p\.sources\);/);
+  assert.match(st, /if \(n\.fz && n\.fzr\) schedFrozen\(oc, n, n\.fz, n\.fzr, r\.a, r\.b, n\.shift, null\);/);
+  assert.match(st, /lat\[tr\.id\] = fzOf\(tr\) \? 0 :/);
   assert.match(st, /var sr = prefs\.rate \|\| 48000, pid = proj\.id, sig = fzSig\(tr\)/);
   assert.match(st, /var FZ_DIR = "\/internal\/Studio\/frozen"/);
   assert.match(st, /new F\.Encoder\(chans, sr, 24,/);
@@ -136,7 +136,7 @@ test("PERF-V (Chris's PC test 2026-12-14): a frozen track's chains are dropped, 
   const s = read("studio/studio.js");
   const at = s.indexOf("FX.prune(");
   const near = s.slice(at - 400, at + 400);
-  assert.match(near, /tracks\(\)\.forEach\(function \(tr\) \{ if \(fzBuf\(tr\)\) fzIds\[tr\.id\] = 1; \}\);/);
+  assert.match(near, /tracks\(\)\.forEach\(function \(tr\) \{ if \(liveFz\(tr\)\) fzIds\[tr\.id\] = 1; \}\);/);
   assert.match(near, /tracks\(\)\.filter\(function \(tr\) \{ return !fzIds\[tr\.id\]; \}\)/, "the track's own chain");
   assert.match(near, /c\.fx && c\.fx\.length && !fzIds\[c\.t\]/, "its clips' take effects");
 });
