@@ -118,6 +118,7 @@
       "cp.style": "Style", "cp.st.groove": "With the kick", "cp.st.root": "Roots", "cp.st.walk": "Walking", "cp.st.pad": "Held", "cp.st.stabs": "Stabs", "cp.st.rhythm": "Rhythm", "cp.st.up": "Up", "cp.st.updown": "Up and down", "cp.st.down": "Down", "cp.st.steps": "Steps", "cp.st.leaps": "Leaps", "cp.st.rock": "Rock", "cp.st.four": "Four on the floor", "cp.st.half": "Half time",
       "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
       "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
+      "sc.btn": "Score…", "sc.title": "Score: {name}", "sc.scope": "Show", "sc.one": "This track", "sc.all": "All instrument tracks", "sc.chords": "Chord symbols", "sc.save": "Save as MusicXML", "sc.hint": "The notes are rounded to sixteenths and triplets for the score; the song does not change. Drum tracks are not shown yet. MusicXML opens in MuseScore, Finale, Sibelius and Dorico, and Import brings it back as notes.", "sc.load": "The score did not load. Try again.", "sc.none": "There are no notes to show.", "sc.busy": "Drawing the score…", "sc.sum": "{bars} bars, {n} notes", "mi.badScore": "{name} is not a MusicXML score Studio can read.",
       "mc.op.compose": "Compose a part", "th.btn": "Score check…", "th.title": "Score check: {name}", "th.again": "Check again", "th.none": "Nothing to question in this part.", "th.load": "The score check did not load. Try again.", "th.noMidi": "This track has no notes to check.", "th.hint": "Each line is a question for your ears, not a rule. Pick a line to go to its bar.", "th.count": "{n} things to look at.", "th.count1": "1 thing to look at.", "tu.dromos": "Dromos", "tu.noDromos": "None", "tu.findDromos": "Find the dromos", "tu.dromosFound": "The notes fit {d} on {k} ({pct} %).", "tu.noDromosFound": "There are no instrument notes to read the dromos from.", "tu.dromosHint": "With a dromos, the score check lists notes outside it as information.", "dr.major": "major", "dr.minor": "natural minor", "dr.niaventi": "niaventi (harmonic minor)", "dr.rast": "rast", "dr.usak": "usak / kiourdi", "dr.hijaz": "hijaz", "dr.hijazkiar": "hijazkiar", "dr.sabah": "sabah", "dr.pireotikos": "pireotikos", "dr.nikriz": "nikriz", "mc.op.review": "Score check", "ly.btn": "Lyrics…", "ly.title": "Lyrics: {name}", "ly.label": "Lyrics, a line for each sung line", "ly.hint": "One syllable for each note, in time order. Greek words split into syllables by themselves (καρ-διά and μια are sung as one syllable each); a hyphen splits where you want (δι-ά). For other languages put hyphens between syllables (beau-ti-ful). A _ holds the syllable over one more note. Check prosody shows stressed syllables that fall on weaker beats.", "ly.sum": "{s} syllables for {n} notes", "ly.check": "Check prosody", "ly.save": "Save", "ly.saved": "Lyrics saved", "ly.cleared": "Lyrics removed", "mc.a.lyrics": "lyrics (- clears)", "mc.a.feel": "feel (humanize)", "mc.v.tight": "tight", "mc.v.medium": "medium", "mc.v.loose": "loose", "mc.v.lofi": "lo-fi", "mc.v.laiko": "laïko", "mc.a.dromos": "dromos", "mc.a.tonic": "on (C, F#, Bb…)", "mc.a.all": "findings (on = all)", "mc.v.major": "major", "mc.v.minor": "natural minor", "mc.v.niaventi": "niaventi", "mc.v.rast": "rast", "mc.v.usak": "usak / kiourdi", "mc.v.hijaz": "hijaz", "mc.v.hijazkiar": "hijazkiar", "mc.v.sabah": "sabah", "mc.v.pireotikos": "pireotikos", "mc.v.nikriz": "nikriz", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
       "sa.btn": "Make a native instrument…", "sa.what": "What to sample", "sa.what.cur": "The sound set in its window", "sa.what.all": "Every preset of the plugin", "sa.group": "Presets", "sa.allN": "All ({n})", "sa.noGroup": "Without a group", "sa.finding": "Asking the plugin for its presets…", "sa.none": "{name} shows no presets to other programs. Choose each sound in its window and sample it on its own.", "sa.oldBridge": "Every preset needs orOS Bridge 0.13.0 or newer. Update the bridge on this computer and try again.", "sa.estAll": "{p} presets, {n} notes each: at most {time}, about {size} on your disk. Each preset becomes its own instrument.", "sa.hours": "about {n} h", "sa.mins": "about {n} min", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Continue ({k} of {n} done)", "sa.presetAt": "Preset {k} of {n}: {name}", "sa.noteAt": "(note {k} of {n})", "sa.allDone": "{n} instruments made from {name}; they are in your instruments.", "sa.left": "{n} presets made no sound or were refused and were left out.", "sa.paused": "Stopped: {k} of {n} presets are done. Continue picks up with the next one, also after closing Studio.", "sa.title": "Make a native instrument", "sa.hint": "orOS Bridge plays {name} note by note, with the sound you set in its window, and Studio keeps each note as a sample of a new instrument on your orOS disk. It then plays here with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.", "sa.name": "Name", "sa.lo": "Lowest note", "sa.hi": "Highest note", "sa.step": "A note every", "sa.step1": "semitone", "sa.stepN": "{n} semitones", "sa.vel": "Velocity layers", "sa.hold": "Hold each note (s)", "sa.tail": "Release time (s)", "sa.est": "{n} notes, about {min} min, about {mb} MB on your disk.", "sa.stop": "Stop", "sa.go": "Sample", "sa.progress": "Sampling note {k} of {n}…", "sa.saving": "Saving the instrument…", "sa.done": "{name} is ready ({n} samples) and plays on this track; the plugin's slot is off. Undo puts the plugin back.", "sa.stopped": "Stopped. Nothing was saved.", "sa.silent": "The plugin made no sound. Choose a sound in its window (Effects › Window), then try again.", "sa.fail": "The sampling did not work. Try again.",
       "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
@@ -239,7 +240,7 @@
       "more.title": "Studio settings", "sec.audio": "Sound card", "f.input": "Input (recording)", "f.output": "Output",
       "dev.default": "System default", "dev.n": "Device {n}",
       "out.hint": "This browser always plays through the system output.",
-      "sec.latency": "Recording offset", "f.latency": "Move new takes earlier by",
+      "sec.latency": "Recording offset", "f.latency": "Move new takes earlier by", "ll.on": "Low latency (orOS USB)", "ll.buf": "Buffer", "ll.ms": "{n} samples · {ms} ms", "ll.hint": "The same switch as System › Sound › Low latency: a small sound buffer for every program and the processor at full speed. Uses more battery.", "ll.now": "This browser delays the sound by about {n} ms on its way out.", "ll.restart": "The rest (the kernel's low latency) works from the next start.", "ll.err": "The switch could not be changed. Try System › Sound.",
       "lat.hint": "If takes land late against the click, raise this until they line up. The output delay the browser reports is already taken off.",
       "io.mode": "Record and play through", "io.browser": "This browser", "io.bridge": "orOS Bridge (your sound card)", "io.hint": "orOS Bridge opens your sound card itself (Windows Audio, ASIO®, JACK, PipeWire or ALSA): each take records the inputs you pick, in step with what you hear. Listen through your card's own monitoring, or through a plugin (below). The recording offset below is added on top.", "io.be": "Sound system", "io.in": "Record from the card", "io.ch": "Inputs", "io.out": "Listen through the card", "io.ex": "Sharing", "io.shared": "Shared with other programs", "io.excl": "Exclusive (lowest delay, other programs go quiet)", "io.test": "Check the inputs", "io.refresh": "Look again", "io.noBridge": "orOS Bridge is not running. Start it on this computer, then press Connect.", "io.looking": "Looking for sound cards…", "io.old": "This orOS Bridge cannot open sound cards yet. Get version 0.3.0 or newer.", "io.notRunning": "{name} (not running)", "io.nIn": "{n} channels", "io.one": "Input {n}", "io.pair": "Inputs {a} + {b} (stereo)", "io.all": "Every input, each on its own track ({n})", "io.ready": "Ready: Record now goes through {name}.", "io.none": "No sound card found. Is it plugged in? Press Look again.", "io.testing": "The card is open at {sr} Hz, about {ms} ms there and back. Play or sing to see the meters.", "io.openFail": "The sound card could not be opened. {why}", "io.prep": "Preparing the song for the sound card…", "io.pairFirst": "Pair orOS Bridge first: Settings › Record and play through.", "io.lost": "The computer could not keep up: {n} s of the take are missing.", "io.fx": "Listen through a plugin", "io.fxNone": "No plugin (the card's own monitoring)", "io.fxHint": "You hear the inputs through this plugin while you play and record, on outputs 1 and 2 of the card. Use headphones: a microphone near speakers howls. Turn your card's own direct monitoring off, or you hear yourself twice.", "io.fxGain": "Plugin level", "io.fxRec": "A take records", "io.fxDry": "The inputs as they come (the plugin stays on the track)", "io.fxWet": "The plugin's sound", "io.fxTesting": "The card is open at {sr} Hz. You hear the inputs through {name}, about {ms} ms from input to ears. Play or sing and set the sound in its window.", "io.fxOld": "This orOS Bridge cannot run a plugin on an input yet. Get version 0.5.0 or newer.", "io.fxFail": "{name} could not run on the input. The take goes on without it.", "io.fxSlow": "{name} could not keep up with the sound card and was switched off. Try a larger buffer in the card's settings.", "io.fxFailed": "{name} stopped working and was switched off.", "io.fxWinFirst": "Press Check the inputs first: the plugin opens with the card.", "io.midi": "MIDI keyboard", "io.noKeys": "No MIDI keyboard found", "io.fxInstHint": "Play your MIDI keyboard: orOS Bridge reads it itself and the instrument sounds on outputs 1 and 2 of the card. Record on an instrument track: the take keeps the notes you played, and the track keeps the instrument, ready to freeze.", "io.fxInstTesting": "The card is open at {sr} Hz. Play your keyboard: {name} answers in about {ms} ms. Set its sound in its window.", "io.fxNoKeys": "Choose the MIDI keyboard that plays {name}: Settings › Listen through a plugin.",
       "sec.metro": "Click", "f.metroVol": "Click volume",
@@ -573,6 +574,7 @@
       "cp.style": "Ύφος", "cp.st.groove": "Με το μπάσο τύμπανο", "cp.st.root": "Θεμέλια", "cp.st.walk": "Walking", "cp.st.pad": "Κρατημένες", "cp.st.stabs": "Κοφτές", "cp.st.rhythm": "Ρυθμικές", "cp.st.up": "Ανεβαίνει", "cp.st.updown": "Πάνω-κάτω", "cp.st.down": "Κατεβαίνει", "cp.st.steps": "Βηματικά", "cp.st.leaps": "Με άλματα", "cp.st.rock": "Ροκ", "cp.st.four": "Τέσσερα στο πάτωμα", "cp.st.half": "Μισός χρόνος",
       "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
       "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
+      "sc.btn": "Παρτιτούρα…", "sc.title": "Παρτιτούρα: {name}", "sc.scope": "Εμφάνιση", "sc.one": "Αυτό το κανάλι", "sc.all": "Όλα τα κανάλια οργάνων", "sc.chords": "Σύμβολα συγχορδιών", "sc.save": "Αποθήκευση ως MusicXML", "sc.hint": "Οι νότες στρογγυλεύονται σε δέκατα έκτα και τρίηχα για την παρτιτούρα· το τραγούδι δεν αλλάζει. Τα κανάλια ντραμς δεν εμφανίζονται ακόμη. Το MusicXML ανοίγει στο MuseScore, το Finale, το Sibelius και το Dorico, και η Εισαγωγή το φέρνει πίσω ως νότες.", "sc.load": "Η παρτιτούρα δεν φορτώθηκε. Δοκίμασε ξανά.", "sc.none": "Δεν υπάρχουν νότες να εμφανιστούν.", "sc.busy": "Σχεδιάζεται η παρτιτούρα…", "sc.sum": "{bars} μέτρα, {n} νότες", "mi.badScore": "Το {name} δεν είναι παρτιτούρα MusicXML που διαβάζει το Studio.",
       "mc.op.compose": "Σύνθεση μέρους", "th.btn": "Έλεγχος παρτιτούρας…", "th.title": "Έλεγχος παρτιτούρας: {name}", "th.again": "Έλεγχος ξανά", "th.none": "Τίποτα για συζήτηση σε αυτό το μέρος.", "th.load": "Ο έλεγχος παρτιτούρας δεν φορτώθηκε. Δοκίμασε ξανά.", "th.noMidi": "Αυτό το κανάλι δεν έχει νότες για έλεγχο.", "th.hint": "Κάθε γραμμή είναι ερώτηση για τα αυτιά σου, όχι κανόνας. Διάλεξε μια γραμμή για να πας στο μέτρο της.", "th.count": "{n} σημεία να δεις.", "th.count1": "1 σημείο να δεις.", "tu.dromos": "Δρόμος", "tu.noDromos": "Κανένας", "tu.findDromos": "Βρες τον δρόμο", "tu.dromosFound": "Οι νότες ταιριάζουν στο {d} στο {k} ({pct} %).", "tu.noDromosFound": "Δεν υπάρχουν νότες οργάνων για να βρεθεί ο δρόμος.", "tu.dromosHint": "Με δρόμο, ο έλεγχος παρτιτούρας δείχνει τις νότες έξω από αυτόν ως πληροφορία.", "dr.major": "ματζόρε", "dr.minor": "φυσικό μινόρε", "dr.niaventi": "νιαβέντ (αρμονικό μινόρε)", "dr.rast": "ραστ", "dr.usak": "ουσάκ / κιουρντί", "dr.hijaz": "χιτζάζ", "dr.hijazkiar": "χιτζαζκιάρ", "dr.sabah": "σαμπάχ", "dr.pireotikos": "πειραιώτικο", "dr.nikriz": "νικρίζ", "mc.op.review": "Έλεγχος παρτιτούρας", "ly.btn": "Στίχοι…", "ly.title": "Στίχοι: {name}", "ly.label": "Στίχοι, μια γραμμή για κάθε τραγουδιστή γραμμή", "ly.hint": "Μία συλλαβή για κάθε νότα, με τη σειρά του χρόνου. Οι ελληνικές λέξεις χωρίζονται μόνες τους σε συλλαβές (το καρ-διά και το μια τραγουδιούνται με συνίζηση)· μια παύλα χωρίζει όπου θέλεις (δι-ά). Σε άλλες γλώσσες βάλε παύλες ανάμεσα στις συλλαβές (beau-ti-ful). Ένα _ κρατά τη συλλαβή σε μία ακόμη νότα. Ο Έλεγχος προσωδίας δείχνει τονισμένες συλλαβές που πέφτουν σε πιο αδύναμο χρόνο.", "ly.sum": "{s} συλλαβές για {n} νότες", "ly.check": "Έλεγχος προσωδίας", "ly.save": "Αποθήκευση", "ly.saved": "Οι στίχοι αποθηκεύτηκαν", "ly.cleared": "Οι στίχοι αφαιρέθηκαν", "mc.a.lyrics": "στίχοι (- τους σβήνει)", "mc.a.feel": "αίσθηση (ανθρώπινο παίξιμο)", "mc.v.tight": "σφιχτό", "mc.v.medium": "μέτριο", "mc.v.loose": "χαλαρό", "mc.v.lofi": "lo-fi", "mc.v.laiko": "λαϊκό", "mc.a.dromos": "δρόμος", "mc.a.tonic": "στο (C, F#, Bb…)", "mc.a.all": "ευρήματα (on = όλα)", "mc.v.major": "ματζόρε", "mc.v.minor": "φυσικό μινόρε", "mc.v.niaventi": "νιαβέντ", "mc.v.rast": "ραστ", "mc.v.usak": "ουσάκ / κιουρντί", "mc.v.hijaz": "χιτζάζ", "mc.v.hijazkiar": "χιτζαζκιάρ", "mc.v.sabah": "σαμπάχ", "mc.v.pireotikos": "πειραιώτικο", "mc.v.nikriz": "νικρίζ", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
       "sa.btn": "Φτιάξε εγγενές όργανο…", "sa.what": "Τι θα δειγματοληφθεί", "sa.what.cur": "Ο ήχος που ρυθμίστηκε στο παράθυρό του", "sa.what.all": "Όλα τα presets του plugin", "sa.group": "Presets", "sa.allN": "Όλα ({n})", "sa.noGroup": "Χωρίς ομάδα", "sa.finding": "Ζητώ από το plugin τα presets του…", "sa.none": "Το {name} δεν δείχνει presets σε άλλα προγράμματα. Διάλεξε κάθε ήχο στο παράθυρό του και δειγματολήψέ τον χωριστά.", "sa.oldBridge": "Για όλα τα presets χρειάζεται orOS Bridge 0.13.0 ή νεότερο. Ενημέρωσε το bridge σε αυτόν τον υπολογιστή και δοκίμασε ξανά.", "sa.estAll": "{p} presets, {n} νότες το καθένα: το πολύ {time}, περίπου {size} στον δίσκο σου. Κάθε preset γίνεται δικό του όργανο.", "sa.hours": "περίπου {n} ώρες", "sa.mins": "περίπου {n} λεπτά", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Συνέχεια ({k} από {n} έτοιμα)", "sa.presetAt": "Preset {k} από {n}: {name}", "sa.noteAt": "(νότα {k} από {n})", "sa.allDone": "Έγιναν {n} όργανα από το {name}· είναι στα όργανά σου.", "sa.left": "{n} presets δεν έβγαλαν ήχο ή δεν φορτώθηκαν και παραλείφθηκαν.", "sa.paused": "Σταμάτησε: {k} από {n} presets είναι έτοιμα. Η Συνέχεια ξεκινά από το επόμενο, και αφού κλείσεις το Studio.", "sa.title": "Φτιάξε εγγενές όργανο", "sa.hint": "Το orOS Bridge παίζει το {name} νότα νότα, με τον ήχο που ρύθμισες στο παράθυρό του, και το Studio κρατά κάθε νότα ως sample ενός νέου οργάνου στον δίσκο του orOS σου. Μετά παίζει εδώ χωρίς bridge και χωρίς καθυστέρηση. Τα samples είναι δικά σου, για δική σου χρήση σύμφωνα με την άδεια του plugin: το orOS δεν τα μοιράζεται ποτέ.", "sa.name": "Όνομα", "sa.lo": "Χαμηλότερη νότα", "sa.hi": "Ψηλότερη νότα", "sa.step": "Μία νότα κάθε", "sa.step1": "ημιτόνιο", "sa.stepN": "{n} ημιτόνια", "sa.vel": "Επίπεδα έντασης", "sa.hold": "Διάρκεια νότας (δ)", "sa.tail": "Χρόνος σβησίματος (δ)", "sa.est": "{n} νότες, περίπου {min} λεπτά, περίπου {mb} MB στον δίσκο σου.", "sa.stop": "Διακοπή", "sa.go": "Δειγματοληψία", "sa.progress": "Δειγματοληψία νότας {k} από {n}…", "sa.saving": "Αποθήκευση του οργάνου…", "sa.done": "Το {name} είναι έτοιμο ({n} samples) και παίζει σε αυτό το κανάλι· η θέση του plugin είναι κλειστή. Η Αναίρεση φέρνει πίσω το plugin.", "sa.stopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.", "sa.silent": "Το plugin δεν έβγαλε ήχο. Διάλεξε έναν ήχο στο παράθυρό του (Εφέ › Παράθυρο) και δοκίμασε ξανά.", "sa.fail": "Η δειγματοληψία δεν πέτυχε. Δοκίμασε ξανά.",
       "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
@@ -701,7 +703,7 @@
       "more.title": "Ρυθμίσεις Studio", "sec.audio": "Κάρτα ήχου", "f.input": "Είσοδος (ηχογράφηση)", "f.output": "Έξοδος",
       "dev.default": "Προεπιλογή συστήματος", "dev.n": "Συσκευή {n}",
       "out.hint": "Αυτός ο browser παίζει πάντα από την έξοδο του συστήματος.",
-      "sec.latency": "Διόρθωση ηχογράφησης", "f.latency": "Μετακίνησε τις νέες λήψεις νωρίτερα κατά",
+      "sec.latency": "Διόρθωση ηχογράφησης", "f.latency": "Μετακίνησε τις νέες λήψεις νωρίτερα κατά", "ll.on": "Χαμηλή καθυστέρηση (orOS USB)", "ll.buf": "Buffer", "ll.ms": "{n} δείγματα · {ms} ms", "ll.hint": "Ο ίδιος διακόπτης με το Σύστημα › Ήχος › Χαμηλή καθυστέρηση: μικρό buffer ήχου για όλα τα προγράμματα και ο επεξεργαστής στο φουλ. Καταναλώνει περισσότερη μπαταρία.", "ll.now": "Αυτός ο browser καθυστερεί τον ήχο περίπου {n} ms στην έξοδο.", "ll.restart": "Το υπόλοιπο (η χαμηλή καθυστέρηση του πυρήνα) ισχύει από την επόμενη εκκίνηση.", "ll.err": "Ο διακόπτης δεν άλλαξε. Δοκίμασε από το Σύστημα › Ήχος.",
       "lat.hint": "Αν οι λήψεις πέφτουν αργά σε σχέση με τον μετρονόμο, ανέβασέ το μέχρι να συμπέσουν. Η καθυστέρηση εξόδου που δηλώνει ο browser αφαιρείται ήδη.",
       "io.mode": "Ηχογράφηση και ακρόαση μέσω", "io.browser": "Αυτού του browser", "io.bridge": "orOS Bridge (η κάρτα ήχου σου)", "io.hint": "Το orOS Bridge ανοίγει το ίδιο την κάρτα ήχου σου (Windows Audio, ASIO®, JACK, PipeWire ή ALSA): κάθε λήψη γράφει τις εισόδους που διαλέγεις, σε συγχρονισμό με αυτό που ακούς. Άκου από την παρακολούθηση της ίδιας της κάρτας ή μέσα από ένα plugin (πιο κάτω). Η διόρθωση ηχογράφησης πιο κάτω προστίθεται επιπλέον.", "io.be": "Σύστημα ήχου", "io.in": "Ηχογράφηση από την κάρτα", "io.ch": "Είσοδοι", "io.out": "Ακρόαση από την κάρτα", "io.ex": "Κοινή χρήση", "io.shared": "Κοινή με άλλα προγράμματα", "io.excl": "Αποκλειστική (η μικρότερη καθυστέρηση, τα άλλα προγράμματα σωπαίνουν)", "io.test": "Έλεγχος εισόδων", "io.refresh": "Ψάξε ξανά", "io.noBridge": "Το orOS Bridge δεν τρέχει. Άνοιξέ το σε αυτόν τον υπολογιστή και πάτα Σύνδεση.", "io.looking": "Αναζήτηση καρτών ήχου…", "io.old": "Αυτό το orOS Bridge δεν ανοίγει ακόμη κάρτες ήχου. Πάρε την έκδοση 0.3.0 ή νεότερη.", "io.notRunning": "{name} (δεν τρέχει)", "io.nIn": "{n} κανάλια", "io.one": "Είσοδος {n}", "io.pair": "Είσοδοι {a} + {b} (στέρεο)", "io.all": "Κάθε είσοδος σε δικό της κανάλι ({n})", "io.ready": "Έτοιμο: η Ηχογράφηση περνά τώρα από το {name}.", "io.none": "Δεν βρέθηκε κάρτα ήχου. Είναι συνδεδεμένη; Πάτα Ψάξε ξανά.", "io.testing": "Η κάρτα είναι ανοιχτή στα {sr} Hz, περίπου {ms} ms πήγαινε-έλα. Παίξε ή τραγούδησε για να δεις τους μετρητές.", "io.openFail": "Η κάρτα ήχου δεν άνοιξε. {why}", "io.prep": "Ετοιμάζεται το τραγούδι για την κάρτα ήχου…", "io.pairFirst": "Σύνδεσε πρώτα το orOS Bridge: Ρυθμίσεις › Ηχογράφηση και ακρόαση μέσω.", "io.lost": "Ο υπολογιστής δεν πρόλαβε: λείπουν {n} s από τη λήψη.", "io.fx": "Ακρόαση μέσα από plugin", "io.fxNone": "Χωρίς plugin (η παρακολούθηση της ίδιας της κάρτας)", "io.fxHint": "Ακούς τις εισόδους μέσα από αυτό το plugin όσο παίζεις και ηχογραφείς, στις εξόδους 1 και 2 της κάρτας. Φόρεσε ακουστικά: ένα μικρόφωνο κοντά σε ηχεία σφυρίζει. Κλείσε την άμεση παρακολούθηση της κάρτας, αλλιώς θα ακούς τον εαυτό σου δύο φορές.", "io.fxGain": "Ένταση του plugin", "io.fxRec": "Μια λήψη γράφει", "io.fxDry": "Τις εισόδους όπως έρχονται (το plugin μένει στο κανάλι)", "io.fxWet": "Τον ήχο του plugin", "io.fxTesting": "Η κάρτα είναι ανοιχτή στα {sr} Hz. Ακούς τις εισόδους μέσα από το {name}, περίπου {ms} ms από την είσοδο ως τα αυτιά σου. Παίξε ή τραγούδησε και ρύθμισε τον ήχο στο παράθυρό του.", "io.fxOld": "Αυτό το orOS Bridge δεν τρέχει ακόμη plugin σε είσοδο. Πάρε την έκδοση 0.5.0 ή νεότερη.", "io.fxFail": "Το {name} δεν μπόρεσε να τρέξει στην είσοδο. Η λήψη συνεχίζει χωρίς αυτό.", "io.fxSlow": "Το {name} δεν πρόλαβε την κάρτα ήχου και σταμάτησε. Δοκίμασε μεγαλύτερο buffer στις ρυθμίσεις της κάρτας.", "io.fxFailed": "Το {name} σταμάτησε να λειτουργεί και απενεργοποιήθηκε.", "io.fxWinFirst": "Πάτα πρώτα Έλεγχος εισόδων: το plugin ανοίγει μαζί με την κάρτα.", "io.midi": "Πληκτρολόγιο MIDI", "io.noKeys": "Δεν βρέθηκε πληκτρολόγιο MIDI", "io.fxInstHint": "Παίξε στο πληκτρολόγιο MIDI σου: το orOS Bridge το διαβάζει το ίδιο και το όργανο ακούγεται στις εξόδους 1 και 2 της κάρτας. Ηχογράφησε σε κανάλι οργάνου: η λήψη κρατά τις νότες που έπαιξες και το κανάλι κρατά το όργανο, έτοιμο για πάγωμα.", "io.fxInstTesting": "Η κάρτα είναι ανοιχτή στα {sr} Hz. Παίξε στο πληκτρολόγιο: το {name} απαντά σε περίπου {ms} ms. Ρύθμισε τον ήχο του στο παράθυρό του.", "io.fxNoKeys": "Διάλεξε το πληκτρολόγιο MIDI που παίζει το {name}: Ρυθμίσεις › Ακρόαση μέσα από plugin.",
       "sec.metro": "Μετρονόμος", "f.metroVol": "Ένταση μετρονόμου",
@@ -4703,6 +4705,46 @@
     return readBytes(f).then(function (bytes) {
       var song;
       try { song = N.readSmf(bytes); } catch (e) { showToast(t("mi.badMidi", { name: f.name })); return false; }
+      return placeSong(song, f);
+    });
+  }
+  // NOTE-1: a MusicXML score (.musicxml, .xml, or .mxl zipped) the same way
+  function isScoreFile(f) { return /\.(musicxml|mxl|xml)$/i.test(f.name || "") || /musicxml/.test(f.type || ""); }
+  function mxLoad() { return lazyScript("musicxml.js", "StudioMusicXml"); }
+  var MAX_SCORE = 20 * 1024 * 1024;
+  function scoreText(f) {
+    return f.slice(0, 2).arrayBuffer().then(function (b) {
+      var u = new Uint8Array(b);
+      if (!(u[0] === 0x50 && u[1] === 0x4b)) return f.size > MAX_SCORE ? Promise.reject(new Error("size")) : f.text();
+      return lazyScript("../designkit/zipin.js", "orosZipIn").then(function (Z) { return Z.list(f); }).then(function (list) {
+        var by = {};
+        list.forEach(function (e) { by[e.name] = e; });
+        var cont = by["META-INF/container.xml"];
+        return (cont ? cont.get(1024 * 1024).then(function (b) { return b.text(); }) : Promise.resolve("")).then(function (ct) {
+          var rf = /full-path\s*=\s*"([^"]+)"/.exec(ct), path = rf ? rf[1] : "";
+          var e = by[path] || list.filter(function (x) { return /\.(musicxml|xml)$/i.test(x.name) && x.name.indexOf("META-INF/") !== 0; })[0];
+          if (!e) throw new Error("notscore");
+          return e.get(MAX_SCORE).then(function (b) { return b.text(); });
+        });
+      });
+    });
+  }
+  function importScore(f) {
+    return Promise.all([mxLoad(), scoreText(f)]).then(function (r) {
+      var MX = r[0], sc;
+      try { sc = MX.read(r[1]); } catch (e) { showToast(t("mi.badScore", { name: f.name })); return false; }
+      if (!allClips().length && !proj.key) {                                   // an empty project takes the score's key
+        var k = MX.studioKey(sc.key);
+        if (k) put("projects", Object.assign({}, proj, { key: k }));
+      }
+      return placeSong({ bpm: sc.bpm, sig: sc.sig, tracks: sc.parts.map(function (p) {
+        return { name: p.name, prog: p.prog, ch: p.drums ? 9 : 0, notes: p.notes };
+      }) }, f);
+    }, function () { showToast(t("mi.badScore", { name: f.name })); return false; });
+  }
+  // the parts of a read file onto tracks (song: { bpm, sig: [n, d], tracks: [{ name, prog, ch, notes in beats }] })
+  function placeSong(song, f) {
+    if (song && Array.isArray(song.tracks)) {
       var parts = song.tracks.filter(function (p) { return p.notes.length; });
       if (!parts.length) { showToast(t("mi.noNotes", { name: f.name })); return false; }
       if (!allClips().length && Math.abs(song.bpm - proj.bpm) > 0.01) {             // an empty project takes the file's tempo
@@ -4721,7 +4763,8 @@
       });
       if (count) showToast(t("mi.imported", { n: count, name: f.name }));
       return count > 0;
-    });
+    }
+    return false;
   }
   // replace the notes of a clip with a file's (all its parts)
   function importMidiInto(cid) {
@@ -5491,14 +5534,14 @@
     });
   }
   function pickAudio() {
-    var dlg = dialogHost(), accept = "audio/*,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a,.aac,.webm,.mid,.midi,.orosstudio,.rpp";
+    var dlg = dialogHost(), accept = "audio/*,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a,.aac,.webm,.mid,.midi,.musicxml,.mxl,.xml,.orosstudio,.rpp";
     var p = dlg && typeof dlg.openFiles === "function" ? dlg.openFiles(accept) : localPickFiles(accept);
     Promise.resolve(p).then(function (files) { if (files && files.length) routeFiles(files); });
   }
   // audio files become clips on audio tracks, .mid files on instrument tracks (importMidi)
   // lics: licence cards by index (free sounds), optional
   function importFiles(files, lics) {
-    if (!fsApi() && files.some(function (f) { return !isMidiFile(f); })) { showToast(t("toast.noDisk")); return Promise.resolve(); }
+    if (!fsApi() && files.some(function (f) { return !isMidiFile(f) && !isScoreFile(f); })) { showToast(t("toast.noDisk")); return Promise.resolve(); }
     if (!ensureProject()) return Promise.resolve();
     var before = snapshot(), any = false;
     return files.reduce(function (p, f, fi) {
@@ -5506,6 +5549,7 @@
         if (f.size > MAX_FILE) { showToast(t("toast.tooBig", { name: f.name })); return; }
         if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
         if (isMidiFile(f)) return importMidi(f).then(function (ok) { if (ok) any = true; });
+        if (isScoreFile(f)) return importScore(f).then(function (ok) { if (ok) any = true; });
         busy(t("busy.import", { name: f.name }));
         return f.arrayBuffer().then(decode).then(function (buf) {
           var tr = C.find(data, "tracks", selTrack);
@@ -6047,6 +6091,59 @@
     });
     if (res.guess && res.guess.fit >= 0.85) $("th-guess").textContent = TH.guessLine(res.guess, lang);
   }
+  // ---------- NOTE-1 (ΠΡΦ-4): the score of a track or of the song ----------
+  // musicxml.js writes the notes as MusicXML; OpenSheetMusicDisplay (BSD-3,
+  // vendor/osmd, loaded on first use) draws it. Read only: the piano roll
+  // stays the editor. theory.js adds chord symbols when it loads.
+  var sc = { tid: "", turn: 0, xml: "", name: "" };
+  function osmdLoad() { return lazyScript("../vendor/osmd/opensheetmusicdisplay.min.js", "opensheetmusicdisplay"); }
+  function openScore(tid) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr || !proj) return;
+    sc.tid = tid;
+    $("sc-scope").value = "one";
+    showDlg("sc-dlg");
+    scRun();
+  }
+  function scRun() {
+    var paper = $("sc-paper"), sum = $("sc-sum"), turn = ++sc.turn, all = $("sc-scope").value === "all", tr = C.find(data, "tracks", sc.tid);
+    if (!proj || !tr) return;
+    sc.name = all ? (proj.name || trLabel(tr)) : trLabel(tr);
+    $("sc-title").textContent = t("sc.title", { name: sc.name });
+    paper.textContent = ""; sum.textContent = t("sc.busy"); $("sc-save").disabled = true; sc.xml = "";
+    var theory = $("sc-chords").checked ? lazyScript("theory.js", "StudioTheory").catch(function () { return null; }) : Promise.resolve(null);
+    Promise.all([mxLoad(), osmdLoad(), theory]).then(function (r) {
+      if (turn !== sc.turn || !proj) return;
+      var MX = r[0], O = r[1], TH = r[2], song = MX.fromProject(C, data, proj.id, all ? null : [sc.tid]);
+      song.title = sc.name;
+      if (TH && typeof TH.chordsOf === "function") {
+        var pitched = [];
+        song.parts.forEach(function (p) { if (!p.drums) pitched = pitched.concat(p.notes); });
+        song.chords = TH.chordsOf(pitched, MX.barsOf(song));
+      }
+      var w = MX.write(song);
+      if (!w) { sum.textContent = t("sc.none"); return; }
+      sc.xml = w.xml; $("sc-save").disabled = false;
+      var o = new O.OpenSheetMusicDisplay(paper, { backend: "svg", autoResize: false, drawTitle: true, drawPartNames: true,
+        drawComposer: false, drawCredits: false, followCursor: false });
+      return o.load(w.xml).then(function () {
+        if (turn !== sc.turn) return;
+        o.zoom = paper.clientWidth < 600 ? 0.6 : 0.85;
+        o.render();
+        sum.textContent = t("sc.sum", { bars: w.bars, n: w.notes });
+      });
+    }).catch(function () {
+      if (turn !== sc.turn) return;
+      sum.textContent = "";
+      showToast(t("sc.load"));
+    });
+  }
+  function scSave() {
+    if (!sc.xml) return;
+    var mime = "application/vnd.recordare.musicxml+xml";
+    saveBlob(new Blob([sc.xml], { type: mime }), C.fileName(sc.name || "score", "musicxml"), mime, "MusicXML", ".musicxml");
+  }
+  function scClose() { sc.turn++; hideDlg("sc-dlg"); $("sc-paper").textContent = ""; sc.xml = ""; }
   // TH-4: a MIDI clip's lyrics (a syllable per note onset)
   var lyCid = "";
   function lyNotes(c) { return c.n.filter(function (q) { return q[1] >= c.off - 1e-9 && q[1] < c.off + c.len - 1e-9; }); }
@@ -10734,11 +10831,74 @@
     $("track-down").disabled = trs.length && trs[trs.length - 1].id === tr.id;
   }
 
+  // LAT-1 (ΠΡΦ-4 part B): how long this browser delays the sound on its way
+  // out, and on orOS USB the system's Low latency switch. The System
+  // extension marks the shell document with data-oros-audio and answers
+  // "oros-audio" ({ op: "get" } or { op: "set", on, value }) with
+  // "oros-audio-done" (a JSON string); only checked numbers are shown.
+  function llDoc() {
+    try { var P = window.parent; return P && P !== window && P.document.documentElement.getAttribute("data-oros-audio") === "1" ? P : null; }
+    catch (e) { return null; }
+  }
+  function llAsk(q) {
+    var P = llDoc();
+    if (!P) return Promise.resolve(null);
+    return new Promise(function (ok) {
+      var done = false;
+      function on(e) {
+        if (done) return;
+        done = true;
+        P.document.removeEventListener("oros-audio-done", on);
+        var r = null;
+        try { r = JSON.parse(e.detail || "null"); } catch (x) { r = null; }
+        ok(r && typeof r === "object" ? r : null);
+      }
+      P.document.addEventListener("oros-audio-done", on);
+      setTimeout(function () { on({ detail: "" }); }, 15000);
+      P.document.dispatchEvent(new P.CustomEvent("oros-audio", { detail: JSON.stringify(q) }));
+    });
+  }
+  function llNum(v, max) { return typeof v === "number" && v === Math.floor(v) && v > 0 && v <= max ? v : 0; }
+  function latNow() {
+    var a = actx, s = a ? (a.baseLatency || 0) + (a.outputLatency || 0) : 0, ms = isFinite(s) && s > 0 ? Math.round(s * 1000) : 0;
+    $("lat-now").textContent = ms ? t("ll.now", { n: ms }) : "";
+  }
+  function llShow(r) {
+    var on = $("ll-on"), sel = $("ll-buf"), rate = llNum(r.rate, 768000) || 48000, q = llNum(r.quantum, 8192);
+    sel.textContent = "";
+    (Array.isArray(r.quantums) ? r.quantums : []).slice(0, 8).forEach(function (n) {
+      n = llNum(n, 8192);
+      if (!n) return;
+      var o = el("option", "", t("ll.ms", { n: n, ms: (n / rate * 1000).toFixed(1) }));
+      o.value = String(n);
+      sel.appendChild(o);
+    });
+    if (q) sel.value = String(q);
+    on.checked = r.low === true; on.disabled = false; sel.disabled = !on.checked;
+    $("ll-msg").textContent = r.error ? t("ll.err") : r.restart ? t("ll.restart") : "";
+    $("ll-box").hidden = false;
+  }
+  function llLoad() {
+    $("ll-box").hidden = true;
+    latNow();
+    llAsk({ op: "get" }).then(function (r) { if (r && r.ok) llShow(r); });
+  }
+  function llSave() {
+    var on = $("ll-on"), sel = $("ll-buf");
+    on.disabled = sel.disabled = true;
+    llAsk({ op: "set", on: on.checked, value: parseInt(sel.value, 10) || 0 }).then(function (r) {
+      if (r && r.ok) llShow(r);
+      else { on.disabled = false; sel.disabled = !on.checked; $("ll-msg").textContent = t("ll.err"); }
+      setTimeout(latNow, 800);
+    });
+  }
+
   // Settings
   function openMore() {
     renderDevices();
     renderIo();
     $("lat-in").value = String(prefs.lat); $("lat-out").textContent = t("ms", { n: prefs.lat });
+    llLoad();
     $("cin-in").value = String(prefs.cin); $("punch-in").checked = prefs.punch; $("scrub-in").checked = prefs.scrub;
     $("mvol-in").value = String(prefs.mvol); $("mvol-out").textContent = prefs.mvol + "%";
     var v = vaultApi(), usable = false;
@@ -11277,6 +11437,7 @@
       item(t("fz.unfreeze"), "", function () { unfreezeTrack(tid); });
     } else if (!C.freezeBlock(tracks(), tr, clipsOf(tid))) item(t("fz.freeze"), "", function () { freezeTrack(tid); });
     if (isInst(tr) && tr.bus !== 1) item(t("th.btn"), "", function () { openCheck(tid); });          // TH-2
+    if (isInst(tr) && tr.bus !== 1) item(t("sc.btn"), "", function () { openScore(tid); });          // NOTE-1
     item(t("trm.del"), "", function () { deleteTrack(tid); }, "danger");
     document.body.appendChild(m);
     placeMenu(m, x, y);
@@ -11861,7 +12022,7 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["th-close", "close", "btn.close"], ["ly-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["th-close", "close", "btn.close"], ["sc-close", "close", "btn.close"], ["ly-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
                  ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
@@ -12224,6 +12385,11 @@
     $("key-d").addEventListener("change", setKeyFromDlg);                     // TH-2
     $("key-dfind").addEventListener("click", findDromos);
     $("th-close").addEventListener("click", function () { hideDlg("th-dlg"); });
+    $("sc-close").addEventListener("click", scClose);
+    $("sc-dlg").addEventListener("cancel", function () { sc.turn++; $("sc-paper").textContent = ""; });
+    $("sc-scope").addEventListener("change", scRun);
+    $("sc-chords").addEventListener("change", scRun);
+    $("sc-save").addEventListener("click", scSave);
     $("ly-close").addEventListener("click", function () { hideDlg("ly-dlg"); });          // TH-4
     $("ly-save").addEventListener("click", function () { saveLyrics(); });
     $("ly-check").addEventListener("click", function () { var c = saveLyrics(); if (c) openCheck(c.t); });
@@ -12280,6 +12446,8 @@
     $("punch-in").addEventListener("change", function () { prefs.punch = $("punch-in").checked; savePrefs(); });
     $("scrub-in").addEventListener("change", function () { prefs.scrub = $("scrub-in").checked; savePrefs(); });
     $("env-btn").addEventListener("click", function () { showEnv(prefs.tenv === "v" ? "p" : prefs.tenv === "p" ? "p" : "v"); });
+    $("ll-on").addEventListener("change", llSave);
+    $("ll-buf").addEventListener("change", llSave);
     $("lat-in").addEventListener("input", function () { prefs.lat = parseInt($("lat-in").value, 10) || 0; savePrefs(); $("lat-out").textContent = t("ms", { n: prefs.lat }); });
     $("mvol-in").addEventListener("input", function () { prefs.mvol = parseInt($("mvol-in").value, 10) || 0; savePrefs(); $("mvol-out").textContent = prefs.mvol + "%"; });
     // Dialogs close on the backdrop
