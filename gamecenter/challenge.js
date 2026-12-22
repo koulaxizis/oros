@@ -46,7 +46,7 @@
   // Games where a win is not the same as a finished game.
   var WIN = ["wordle", "minesweeper", "solitaire", "hangman", "mastermind", "g2048", "bubble",
     "pong", "chess", "checkers", "reversi", "gomoku", "connect4", "dots", "tictactoe", "mancala",
-    "backgammon", "battleship", "rps", "xeri", "realm", "crypt"];
+    "backgammon", "battleship", "rps", "xeri", "realm", "crypt", "breakout"];   // breakout: break the day's phrase (Π20)
   // Games with a best score that can be beaten.
   var SCORE = ["tetris", "snake", "breakout", "bubble", "simon", "whack", "g2048"];
   // Long games: one finished game is a goal of its own.

@@ -284,7 +284,7 @@
     bubble: scoreGame("s", "w"),
     tetris: scoreGame("n"),
     snake: scoreGame("n"),
-    breakout: scoreGame("n"),
+    breakout: scoreGame("n", "w"),   // w: the day's phrases broken whole (Phrase mode, Π20)
     simon: scoreGame("n"),
     whack: scoreGame("n"),
     pong: function (d, S, X) {

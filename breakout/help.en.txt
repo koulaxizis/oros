@@ -27,8 +27,15 @@ With `Power-ups` on (the default), broken bricks sometimes drop a capsule. Catch
 
 Choose `No power-ups` for the plain game. Each mode keeps its own records: `Records` shows the best score with its date, the best level reached and the games played.
 
+## Phrase
+Choose `Phrase` and the bricks spell a phrase in big pixel letters, one brick per pixel. Each letter has its own colour, and the ball cuts through a few pixels before it turns. The words of the phrase sit in a strip above the field: break every pixel of a word and it lights up with a tick. Break them all and the phrase is yours: it shows whole, with your time and score.
+
+Every day brings a new phrase, a proverb or saying (in Greek when orOS speaks Greek, in English otherwise), the same on all your devices. `Choose the phrase` lets you play `Today's phrase` or `Your own text` instead: up to 3 lines of 12 characters, Latin and Greek capitals, digits and . , ! ? ' - : ; (accents are dropped, small letters become capitals). The preview shows how it will look.
+
+Each pixel scores 10 points, each word broken 20 × its letters, and the whole phrase 500 plus 200 for every life left. The clock runs only while the ball flies. The phrase has its own records (best score, phrases broken, best time) and they count only today's phrase; your own text is for practice and for fun. In the Game Center the daily challenges can ask you to `Break today's phrase`, and its `Play` opens Breakout in Phrase mode.
+
 ## Sync
-Your records sync between your devices through [orOS sync](help:t/sync). `Reset records` deletes them on every device after you confirm. The game in progress, the power-up choice and the sound setting stay on this device.
+Your records sync between your devices through [orOS sync](help:t/sync). `Reset records` deletes them on every device after you confirm. The game in progress, the mode, your own phrase text and the sound setting stay on this device.
 
 ## Tips
 - A game in progress is kept and reopens paused, so nothing happens until you're ready.
