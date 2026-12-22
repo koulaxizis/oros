@@ -460,6 +460,41 @@
     }
    ],
    "local": []
+  },
+  {
+   "id": "office",
+   "name": {
+    "en": "Exact office layout (LibreOffice)",
+    "el": "Ακριβής διάταξη γραφείου (LibreOffice)"
+   },
+   "what": {
+    "en": "LibreOffice as WebAssembly: PDF with Word's, Excel's and PowerPoint's own layout, old .doc, .xls and .ppt, Office ↔ OpenDocument, on this computer (computers only, about 750 MB of memory while it works).",
+    "el": "Το LibreOffice ως WebAssembly: PDF με τη διάταξη του Word, του Excel και του PowerPoint, παλιά .doc, .xls και .ppt, Office ↔ OpenDocument, σε αυτόν τον υπολογιστή (μόνο υπολογιστές, περίπου 750 MB μνήμης όσο δουλεύει)."
+   },
+   "apps": [
+    "converter"
+   ],
+   "computers": true,
+   "large": [
+    "libreoffice"
+   ],
+   "local": [
+    {
+     "p": "vendor/libreoffice/browser.worker.global.js",
+     "size": 109156,
+     "sha": "9fffabd06765f4915ff20e2a659bd7d47db26c11509ceb3291d801502576c86e"
+    },
+    {
+     "p": "vendor/libreoffice/soffice.js",
+     "size": 444077,
+     "sha": "ec4925ebc12832e7da56fe406a4a804265e58dfcb2c9cdcf5a3790c20ff8aad2"
+    },
+    {
+     "p": "vendor/libreoffice/soffice.worker.js",
+     "size": 3221,
+     "sha": "458bc142e7f837baf44a2d186a0b65b0a11ece760e5dab79ebca2789c9feeef5"
+    }
+   ]
   }
  ]
 }

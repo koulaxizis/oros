@@ -3362,7 +3362,7 @@ function strictFetch(event, url) {
 // mirrors changed). The list is read at start and again when packs.js
 // says it changed ("oros-packs-changed").
 var PACK_CACHE = "oros-packs";
-var PACK_RE = /^https:\/\/koulaxizis\.github\.io\/oros-(models(-vision|-large)?|tools)\/|\/vendor\/(ort|tesseract|bergamot)\//;
+var PACK_RE = /^https:\/\/koulaxizis\.github\.io\/oros-(models(-vision|-large)?|tools)\/|\/vendor\/(ort|tesseract|bergamot|libreoffice)\//;
 var packMarks = null, packLocal = null;
 function packBase() {
   try { return new URL("./", self.location.href).href; } catch (e) { return ""; }
@@ -3427,6 +3427,49 @@ function packFetch(event, request, url) {
   return true;
 }
 
+// ---------- LibreOffice window (OFFICE-1, ΑΥΤ-8) ----------
+// LibreOffice as WebAssembly needs cross-origin isolation, and GitHub
+// Pages sends no COOP/COEP. The worker adds them to converter/office.html
+// and the files under vendor/libreoffice/ only: no other page changes.
+// The page: network first (no-cache), then this release's copy. The
+// scripts: the copy kept with the "office" pack, then the network.
+var ISO_PAGE = "/converter/office.html", ISO_DIR = "/vendor/libreoffice/";
+function isoWanted(url) {
+  if (url.origin !== self.location.origin) return false;
+  var base = new URL("./", self.location.href).pathname;
+  var p = url.pathname.indexOf(base) === 0 ? "/" + url.pathname.slice(base.length) : url.pathname;
+  return p === ISO_PAGE || p.indexOf(ISO_DIR) === 0;
+}
+function isolated(resp) {
+  if (!resp || resp.type === "error" || resp.type === "opaque" || resp.type === "opaqueredirect" || resp.redirected) return resp;
+  var h = new Headers(resp.headers);
+  h.set("Cross-Origin-Opener-Policy", "same-origin");
+  h.set("Cross-Origin-Embedder-Policy", "require-corp");
+  h.set("Cross-Origin-Resource-Policy", "same-origin");
+  return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
+}
+function isoFetch(event, request, url) {
+  var key = url.origin + url.pathname;
+  var cached = function () { return caches.match(request, { ignoreSearch: true }); };
+  var got;
+  if (request.mode === "navigate") {
+    got = fetch(request, { cache: "no-cache" }).then(function (r) { return r && r.ok ? r : cached().then(function (c) { return c || r; }); },
+      function () { return cached().then(function (c) { return c || Response.error(); }); });
+  } else {
+    got = packReady.then(function () {
+      return packServes(key) ? caches.open(PACK_CACHE).then(function (c) { return c.match(key); }) : null;
+    }).then(function (hit) {
+      if (hit && hit.headers.get("X-Oros-Where") === "stick") {
+        return fetch(self.location.origin + "/__oros/packs/f/" + key.replace(/^https?:\/\//, ""), { cache: "no-store" }).then(function (r) {
+          return r.ok ? r : fetch(request);
+        }, function () { return fetch(request); });
+      }
+      return hit || cached().then(function (c) { return c || fetch(request); });
+    });
+  }
+  event.respondWith(got.then(isolated));
+}
+
 self.addEventListener("fetch", function (event) {
   var request = event.request;
 
@@ -3452,6 +3495,9 @@ self.addEventListener("fetch", function (event) {
   if (request.method !== "GET") return;
 
   var url = new URL(request.url);
+
+  // OFFICE-1: the LibreOffice window and its scripts, isolated (above).
+  if (isoWanted(url)) { isoFetch(event, request, url); return; }
 
   // PACKS-1: a file kept for use without internet (above).
   if (packFetch(event, request, url)) return;
