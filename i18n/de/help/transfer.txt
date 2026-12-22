@@ -44,6 +44,12 @@ Transfer sendet große Dateien und ganze Ordner von der orOS-Disk oder von diese
 - Mail sendet sie mit deinem eigenen Konto von diesem Gerät: orOS muss zu dieser Zeit hier geöffnet sein (egal welche App, Mail darf geschlossen sein). Ist orOS geschlossen, geht sie beim nächsten Öffnen von orOS auf diesem Gerät hinaus. Du bekommst eine Benachrichtigung, sobald sie gesendet ist.
 - Zum Ändern oder Absagen vorher: `Postausgang von Mail` (`Bearbeiten` oder `Löschen`). `Jetzt löschen` löscht die Dateien: Der Link in der E-Mail funktioniert dann nicht mehr.
 
+## Kein Internet: mit QR-Codes verbinden
+- Wenn es kein Internet gibt, beide Geräte aber im selben WLAN sind (oder eines im Hotspot des anderen), wähle unter `Senden` die Dateien und drücke `Kein Internet? Mit QR-Codes verbinden`. Nichts geht über das orOS-Relay.
+- Öffne auf dem anderen Gerät `Empfangen` › `Kein Internet? Code scannen` und richte die Kamera auf den Code. Es zeigt dann einen eigenen Code: Drücke auf dem sendenden Gerät `Seinen Code scannen` und richte es darauf. Die Liste kommt an, der Rest ist wie immer (Annehmen, dann gehen die Dateien direkt, Ende-zu-Ende-verschlüsselt).
+- Ohne Kamera: `Als Text kopieren` auf einem Gerät und den Text auf dem anderen einfügen (im Codefeld von `Empfangen` oder unter `Seinen Code scannen`).
+- Eine Person nach der anderen: Für die nächste beginne neu. Können sich die beiden nicht erreichen (anderes Netz, ein Gästenetz, das Geräte trennt), wird es gesagt.
+
 ## In der Nähe: Handys und Computer im selben WLAN
 - `In der Nähe` sendet und empfängt Dateien mit Handys und Computern im selben Netz, die [LocalSend](https://localsend.org) (kostenlos, für Android, iPhone, Windows, Mac und Linux) oder orOS nutzen. Kein Internet, kein Konto, kein Relay: Die Dateien gehen direkt zwischen den beiden Geräten. Es braucht orOS Bridge 0.19 oder neuer auf diesem Computer (`orOS Bridge (kostenlos) für Windows oder Linux holen`, wenn es fehlt).
 - Hake `Für Geräte in der Nähe sichtbar` an. Beim ersten Mal gib den Code ein, den das Fenster von orOS Bridge zeigt. Geräte in der Nähe sehen diesen Computer dann unter dem Namen unter dem Schalter, und `Geräte in der Nähe` listet die gefundenen (`Erneut suchen` sucht noch einmal).

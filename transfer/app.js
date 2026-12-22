@@ -91,6 +91,21 @@
             "send.sum": "{n} files · {s}", "send.sum1": "1 file · {s}",
       "send.counting": "Counting…",
       "btn.makeLink": "Create link",
+      "btn.makeQr": "No internet? Meet with QR codes",
+      "off.step1": "1. On the other device open Transfer › Receive › Scan a code, and point it at this code.",
+      "off.step2": "2. Then scan the code it shows back:",
+      "off.scanBack": "Scan its code", "off.copy": "Copy as text", "off.use": "Use",
+      "off.pastePh": "…or paste its text here",
+      "off.scan": "No internet? Scan a code",
+      "off.showBack": "Now let the sending device scan this code:",
+      "off.making": "Making the code… (a few seconds)",
+      "off.waitBack": "Waiting for the other device's code",
+      "off.answerSt": "Shown: the sending device scans it, then the list arrives here",
+      "off.notThis": "That is not the code of this transfer.",
+      "off.noCam": "No camera here, or it was not allowed. Copy the text on one device and paste it on the other instead.",
+      "off.done": "All files arrived whole on {dev}.",
+      "off.keep": "Both devices on the same Wi-Fi or one's hotspot; no internet needed. Keep this page open until the end.",
+      "err.offnodirect": "The two devices could not connect. Are both on the same Wi-Fi (or one on the other's hotspot)? Then start again.",
       "btn.makeCloud": "Send through my Dropbox", "btn.cloudDel": "Delete now",
       "hold.lab": "Keep in Dropbox for", "hold.h": "{n} hours", "hold.d": "{n} days", "hold.forever": "Until I delete it",
       "later.lab": "Email the link at a set day and time", "later.to": "To (email address)", "later.at": "Day and time",
@@ -253,6 +268,21 @@
             "send.sum": "{n} αρχεία · {s}", "send.sum1": "1 αρχείο · {s}",
       "send.counting": "Μέτρηση…",
       "btn.makeLink": "Δημιουργία συνδέσμου",
+      "btn.makeQr": "Χωρίς internet; Σύνδεση με κωδικούς QR",
+      "off.step1": "1. Στην άλλη συσκευή άνοιξε Μεταφορά › Λήψη › Σάρωση κωδικού και στόχευσε αυτόν τον κωδικό.",
+      "off.step2": "2. Μετά σάρωσε τον κωδικό που δείχνει εκείνη:",
+      "off.scanBack": "Σάρωση του κωδικού της", "off.copy": "Αντιγραφή ως κείμενο", "off.use": "Χρήση",
+      "off.pastePh": "…ή επικόλλησε εδώ το κείμενό του",
+      "off.scan": "Χωρίς internet; Σάρωση κωδικού",
+      "off.showBack": "Τώρα άφησε τη συσκευή που στέλνει να σαρώσει αυτόν τον κωδικό:",
+      "off.making": "Φτιάχνω τον κωδικό… (λίγα δευτερόλεπτα)",
+      "off.waitBack": "Περιμένω τον κωδικό της άλλης συσκευής",
+      "off.answerSt": "Εμφανίστηκε: η συσκευή που στέλνει τον σαρώνει και μετά η λίστα έρχεται εδώ",
+      "off.notThis": "Αυτός δεν είναι ο κωδικός αυτής της μεταφοράς.",
+      "off.noCam": "Δεν υπάρχει κάμερα ή δεν επιτράπηκε. Αντίγραψε το κείμενο στη μία συσκευή και επικόλλησέ το στην άλλη.",
+      "off.done": "Όλα τα αρχεία έφτασαν ακέραια στο {dev}.",
+      "off.keep": "Και οι δύο συσκευές στο ίδιο Wi-Fi ή στο hotspot της μίας· δεν χρειάζεται internet. Κράτα αυτή τη σελίδα ανοιχτή ως το τέλος.",
+      "err.offnodirect": "Οι δύο συσκευές δεν συνδέθηκαν. Είναι και οι δύο στο ίδιο Wi-Fi (ή η μία στο hotspot της άλλης); Τότε ξεκίνα ξανά.",
       "btn.makeCloud": "Αποστολή μέσω του Dropbox μου", "btn.cloudDel": "Διαγραφή τώρα",
       "hold.lab": "Διατήρηση στο Dropbox για", "hold.h": "{n} ώρες", "hold.d": "{n} ημέρες", "hold.forever": "Μέχρι να τα σβήσω",
       "later.lab": "Αποστολή του συνδέσμου με email σε ορισμένη μέρα και ώρα", "later.to": "Προς (διεύθυνση email)", "later.at": "Μέρα και ώρα",
@@ -688,6 +718,7 @@
     show("chosen-box", chosen.length > 0);
     $("drop").classList.toggle("compact", chosen.length > 0);
     $("make-link").disabled = !chosen.length;
+    if ($("make-qr")) $("make-qr").disabled = !chosen.length;
     var mc = $("make-cloud");
     if (mc) { mc.hidden = !cloudApi() || !X; mc.disabled = true; }
     if ($("hold-field")) $("hold-field").hidden = !mc || mc.hidden;
@@ -702,6 +733,7 @@
       var total = all.reduce(function (a, f) { return a + f.size; }, 0);
       $("chosen-sum").textContent = t(all.length === 1 ? "send.sum1" : "send.sum", { n: all.length, s: size(total) });
       $("make-link").disabled = !all.length;
+      if ($("make-qr")) $("make-qr").disabled = !all.length;
       if ($("make-cloud")) $("make-cloud").disabled = !all.length;
     });
   }
@@ -775,11 +807,11 @@
 
   // ---------- 6. Send: the transfer ----------
   var sender = null;
-  function qrSvg(text) {
+  function qrSvg(text, ecl) {
     var Q = window.orosQR;
     if (!Q || typeof Q.encode !== "function") return null;
     var mods;
-    try { mods = Q.encode(text, { ecl: "M" }).modules; } catch (e) { return null; }
+    try { mods = Q.encode(text, { ecl: ecl || "M" }).modules; } catch (e) { return null; }
     var n = mods.length, q = 4, sz = n + q * 2, d = "";
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (mods[y][x]) d += "M" + (x + q) + " " + (y + q) + "h1v1h-1z";
     var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
@@ -793,7 +825,8 @@
     svg.appendChild(bg); svg.appendChild(p);
     return svg;
   }
-  function startSend() {
+  function startSend(offline) {
+    offline = offline === true;
     if (!expanded || !expanded.length) return;
     var fs = FS(), list = expanded.slice();
     var manifest = C.buildManifest(list);
@@ -802,16 +835,18 @@
     list.forEach(function (f) { if (C.cleanPath(f.path)) src.push(f); });
     var code = C.newCode(), link = C.linkFor(code, location.origin), meta = metaNow();
     $("share-code").textContent = C.fmtCode(code);
-    shareNative(link, meta);
+    shareNative(offline ? "" : link, meta);
     seedArt(code, function () { artThumb($("share-match").querySelector(".th")); matchText(); show("share-match", !!A); });
     $("share-link").value = link;
     var qr = $("share-qr");
     qr.textContent = "";
-    var svg = qrSvg(link);
+    qr.classList.toggle("dense", offline);
+    var svg = offline ? null : qrSvg(link);
     if (svg) qr.appendChild(svg);
     show("pick", false); show("share", true);
     show("send-again", false); show("send-cancel", true); show("send-prog", false); show("to-cloud", false);
     cloudShare(false);
+    offSendUi(offline, code);
     $("send-detail").textContent = "";
     var blobs = {};
     function blobOf(i) {
@@ -832,6 +867,14 @@
       function log(end, bad) { if (started) record({ dir: "sent", files: manifest, dev: dev, bad: bad, mode: how, end: end }); }
       sender = new E.Transfer({
         role: "sender", code: code, dev: devName(), files: manifest, meta: meta, bg: bgBytes,
+        offline: offline,
+        onSignal: function (sig) {
+          var q = $("share-qr"), sv = qrSvg(O.offerText(code, sig), "L");
+          q.textContent = "";
+          if (sv) q.appendChild(sv);
+          offSend.text = O.offerText(code, sig);
+          $("send-status").textContent = t("off.waitBack");
+        },
         read: function (i, a, b) {
           return blobOf(i).then(function (blob) { return blob.slice(a, b).arrayBuffer(); }).then(function (buf) { return new Uint8Array(buf); });
         },
@@ -841,8 +884,8 @@
           if (info.dev) dev = info.dev;
           if (p === "connecting") st.textContent = served ? t("st.next", { n: served }) : t("st.connecting");
           else if (p === "wait") st.textContent = served ? t("st.next", { n: served }) : t("st.wait.send");
-          else if (p === "linking") st.textContent = t("st.linking", { dev: dev });
-          else if (p === "offered") st.textContent = t("st.offered", { dev: dev });
+          else if (p === "linking") st.textContent = offline && !dev ? (offSend.text ? t("off.waitBack") : t("off.making")) : t("st.linking", { dev: dev });
+          else if (p === "offered") { offCams(); show("off-send", false); if (offline) $("share-qr").textContent = ""; st.textContent = t("st.offered", { dev: dev }); }
           else if (p === "sending") {
             if (sender) how = sender.mode() || how;
             started = true;
@@ -855,14 +898,15 @@
             var bad = info.bad || [];
             served++;
             log("done", bad);
-            next(bad.length ? t("st.someBad", { n: bad.length, names: bad.slice(0, 5).map(function (i) { return manifest[i].p; }).join(", ") }) : t("st.done.many", { dev: dev || t("hist.someone"), n: served }), bad.length ? "warn" : "ok");
+            next(bad.length ? t("st.someBad", { n: bad.length, names: bad.slice(0, 5).map(function (i) { return manifest[i].p; }).join(", ") }) : t(offline ? "off.done" : "st.done.many", { dev: dev || t("hist.someone"), n: served }), bad.length ? "warn" : "ok");
           } else if (p === "error") {
             busy = false; stayAwake(false);
             log("stopped", []);
             // no direct link and too big for the relay → the same files through the sender's own Dropbox, one press
             var viaCloud = info.e === "nodirect" && !!cloudApi() && !!X;
             show("to-cloud", viaCloud);
-            var why = errText(info.e) + (viaCloud ? " " + t("nodirect.cloud") : "");
+            var why = (offline && info.e === "nodirect" ? t("err.offnodirect") : errText(info.e)) + (viaCloud ? " " + t("nodirect.cloud") : "");
+            if (offline) { offCams(); show("off-send", false); st.textContent = why; st.className = "status warn"; end(); return; }
             if (sendStopped || !AGAIN[info.e]) { st.textContent = why; st.className = "status warn"; end(); return; }
             next(why, "warn");
           }
@@ -877,6 +921,7 @@
     function next(text, cls) {
       var st = $("send-status");
       st.textContent = text; st.className = "status " + cls;
+      if (offline) { end(); return; }                            // OFF-1: one person; a new QR for the next
       sender = null;
       $("send-cancel").textContent = t("btn.closeLink");
       $("share-keep").textContent = t("share.keepMany", { n: served });
@@ -918,6 +963,63 @@
       $("send-cancel").textContent = t("btn.cancel");
     }
   }
+
+  // ---------- 6a. No internet: one QR code each way (OFF-1, ΑΥΤ-7 wave 4) ----------
+  var O = window.OrosTransferOffline || null;
+  var offSend = { text: "" }, offStops = [];
+  function offCams() { var s = offStops; offStops = []; s.forEach(function (f) { try { f(); } catch (e) {} }); show("off-cam-send", false); show("off-cam-recv", false); }
+  function offSendUi(on, code) {
+    offCams();
+    offSend = { text: "" };
+    show("off-send", on);
+    show("share-code-lab", !on); show("share-code", !on);
+    var row = $("share-link").parentNode;
+    if (row) row.hidden = on;
+    if (on) {
+      $("share-keep").textContent = t("off.keep");
+      $("share-qr").textContent = "";
+      $("off-text-send").value = "";
+      $("off-text-send").placeholder = t("off.pastePh");
+    }
+  }
+  function offCamera(which, onText) {
+    offCams();
+    if (!O) return;
+    show("off-cam-" + which, true);
+    O.scan($("off-video-" + which), onText).then(function (stop) { offStops.push(stop); }, function () {
+      show("off-cam-" + which, false);
+      if (which === "recv") { $("off-recv-err").textContent = t("off.noCam"); show("off-recv-err", true); }
+      else toast(t("off.noCam"));
+    });
+  }
+  function offAnswerIn(text) {
+    var p = O && O.parse(text);
+    if (!p || p.kind !== "answer" || !sender) { if (p) toast(t("off.notThis")); return; }
+    offCams();
+    sender.signal(p.sig).then(function (ok) { if (!ok) toast(t("off.notThis")); });
+  }
+  function offCopy(text) {
+    if (!text) return;
+    try { navigator.clipboard.writeText(text).then(function () { toast(t("copied")); }, function () {}); } catch (e) {}
+  }
+  function offWire() {
+    if (!O || !$("make-qr")) { if ($("make-qr")) $("make-qr").hidden = true; if ($("off-scan")) $("off-scan").hidden = true; return; }
+    $("make-qr").addEventListener("click", function () { startSend(true); });
+    $("off-scan-ans").addEventListener("click", function () { offCamera("send", offAnswerIn); });
+    $("off-copy").addEventListener("click", function () { offCopy(offSend.text); });
+    $("off-paste-send").addEventListener("submit", function (ev) { ev.preventDefault(); offAnswerIn($("off-text-send").value); });
+    $("off-scan").addEventListener("click", function () {
+      show("off-recv-err", false);
+      offCamera("recv", function (text) {
+        var p = O.parse(text);
+        if (!p || p.kind !== "offer") return;
+        offCams();
+        startRecv(p.code, null, p.sig);
+      });
+    });
+    $("off-answer-copy").addEventListener("click", function () { offCopy(offRecvText); });
+  }
+  var offRecvText = "";
 
   // ---------- 6b. Send through my Dropbox (TRANSFER-1 wave 4) ----------
   function cloudApi() {
@@ -1200,8 +1302,10 @@
     $("recv-detail").textContent = "";
     result = null;
   }
-  function startRecv(code, link) {
+  function startRecv(code, link, sig) {
     if (receiver) return;
+    offRecvText = "";
+    show("off-answer", false); if ($("off-answer-qr")) $("off-answer-qr").textContent = "";
     resetRecv();
     recvPhoto = false; setPhoto(null);
     seedArt(code);
@@ -1213,6 +1317,15 @@
     if (link) dev = recvDev = "Dropbox";
     receiver = new Engine({
       role: "receiver", code: code, dev: devName(), link: link,
+      offline: !!sig,
+      onSignal: function (text) {
+        offRecvText = O.answerText(text);
+        var q = $("off-answer-qr"), sv = qrSvg(offRecvText, "L");
+        q.textContent = "";
+        q.classList.add("dense");
+        if (sv) q.appendChild(sv);
+        show("off-answer", true);
+      },
       onBg: function (b) { if (receiver) { setPhoto(b.bytes, b.type); recvPhoto = true; } },
       onState: function (p, info) {
         if (info.dev) dev = recvDev = info.dev;
@@ -1220,7 +1333,8 @@
         else if (p === "busy") recvStatus(t("st.busy"));
         else if (p === "wait") recvStatus(t("st.wait.recv"));
         else if (p === "linking") recvStatus(t("st.linking", { dev: dev }));
-        else if (p === "offer") showOffer(info, dev);
+        else if (p === "answer") recvStatus(t("off.answerSt"));
+        else if (p === "offer") { show("off-answer", false); showOffer(info, dev); }
         else if (p === "receiving") {
           if (receiver) recvHow = receiver.mode() || recvHow;
           recvStatus(t(recvHow === "relay" ? "st.receivingRelay" : "st.receiving")); busy = true; stayAwake(true);
@@ -1230,7 +1344,8 @@
         else if (p === "done") finishRecv(info);
         else if (p === "error") {
           busy = false; stayAwake(false);
-          recvStatus(errText(info.e), "warn");
+          show("off-answer", false);
+          recvStatus(sig && info.e === "nodirect" ? t("err.offnodirect") : errText(info.e), "warn");
           if (sink && offerInfo) record({ dir: "recv", files: offerInfo.files, dev: dev, mode: recvHow, dest: recvDest, end: "stopped" });
           if (sink) sink.drop();
           sink = null;
@@ -1242,6 +1357,7 @@
         $("recv-detail").textContent = t("prog", { a: size(pr.bytes), b: size(pr.total) });
       }
     }).start();
+    if (sig && receiver) receiver.signal(sig).then(function (ok) { if (!ok && receiver) { recvStatus(t("off.notThis"), "warn"); receiver.cancel(); } });
   }
   function endRecv() { receiver = null; show("recv-cancel", false); show("offer", false); show("recv-again", true); }
   // The card's head: the sender's title and message (plain text), else the sizes only
@@ -1650,6 +1766,7 @@
     });
     if (which === "hist") renderLinks(false);
     if (which === "near") nearOpen();
+    if (typeof offCams === "function" && which !== "send" && which !== "recv") offCams();
   }
   function codeFromHash(h) {
     if (/^#d=/.test(String(h || ""))) return "";
@@ -1700,6 +1817,7 @@
         });
       });
       $("make-link").addEventListener("click", startSend);
+      offWire();
       $("make-cloud").addEventListener("click", startCloud);
       if ($("later-on")) $("later-on").addEventListener("change", laterShow);
       if ($("later-out")) $("later-out").addEventListener("click", function () {
@@ -1720,6 +1838,8 @@
     }
     $("code-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
+      var off = O && O.parse($("code-in").value);
+      if (off && off.kind === "offer") { startRecv(off.code, null, off.sig); return; }
       var c = C.normCode($("code-in").value);
       if (!c) { toast(t("recv.badCode")); return; }
       startRecv(c);

@@ -238,5 +238,22 @@ orosPack("de", "transfer", {
  "nb.fail": "{n} kamen nicht vollständig an",
  "nb.title": "Dateien aus der Nähe",
  "near.phone": "„Dateien in der Nähe“ auf diesem Handy öffnen",
- "near.st.phone": "Auf diesem Handy sendet und empfängt die orOS-App Dateien in der Nähe auf einem eigenen Bildschirm, solange er offen ist."
+ "near.st.phone": "Auf diesem Handy sendet und empfängt die orOS-App Dateien in der Nähe auf einem eigenen Bildschirm, solange er offen ist.",
+ "btn.makeQr": "Kein Internet? Mit QR-Codes verbinden",
+ "off.step1": "1. Öffne auf dem anderen Gerät Transfer › Empfangen › Code scannen und richte es auf diesen Code.",
+ "off.step2": "2. Scanne dann den Code, den es zurück zeigt:",
+ "off.scanBack": "Seinen Code scannen",
+ "off.copy": "Als Text kopieren",
+ "off.use": "Verwenden",
+ "off.pastePh": "…oder seinen Text hier einfügen",
+ "off.scan": "Kein Internet? Code scannen",
+ "off.showBack": "Lass jetzt das sendende Gerät diesen Code scannen:",
+ "off.making": "Code wird erstellt… (einige Sekunden)",
+ "off.waitBack": "Warte auf den Code des anderen Geräts",
+ "off.answerSt": "Angezeigt: Das sendende Gerät scannt ihn, dann kommt die Liste hier an",
+ "off.notThis": "Das ist nicht der Code dieser Übertragung.",
+ "off.noCam": "Keine Kamera hier, oder sie wurde nicht erlaubt. Kopiere stattdessen den Text auf einem Gerät und füge ihn auf dem anderen ein.",
+ "off.keep": "Beide Geräte im selben WLAN oder im Hotspot des einen; kein Internet nötig. Lass diese Seite bis zum Ende offen.",
+ "err.offnodirect": "Die beiden Geräte konnten sich nicht verbinden. Sind beide im selben WLAN (oder eines im Hotspot des anderen)? Dann beginne neu.",
+ "off.done": "Alle Dateien sind vollständig auf {dev} angekommen."
 });

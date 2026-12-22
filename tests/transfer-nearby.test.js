@@ -96,3 +96,16 @@ test("the orOS Android app has its own Files nearby screen; single apps never do
     for (const k of ["nb_title", "nb_accept", "nb_decline", "nb_fail_fp"]) assert.match(s, new RegExp('name="' + k + '"'), d + " " + k);
   }
 });
+
+test("no internet: QR texts parse only as what they are (OFF-1)", () => {
+  const O = require("../transfer/offline.js");
+  const sig = "A".repeat(60);
+  assert.deepStrictEqual(O.parse(O.offerText("7K2M9QXH4RTB", sig)), { kind: "offer", code: "7K2M9QXH4RTB", sig });
+  assert.deepStrictEqual(O.parse(" " + O.answerText(sig) + "\n"), { kind: "answer", sig });
+  assert.strictEqual(O.parse("OROST1.7K2M9QXH4RTB.<script>"), null);
+  assert.strictEqual(O.parse("OROST1.short." + sig), null);
+  assert.strictEqual(O.parse("https://evil.test/" + sig), null);
+  assert.strictEqual(O.parse("OROST2." + "A".repeat(9000)), null);
+  const html = fs.readFileSync(path.join(__dirname, "..", "transfer", "index.html"), "utf8");
+  assert.match(html, /<script src="offline\.js\?v=[^"]+"><\/script>/);
+});
