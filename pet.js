@@ -211,7 +211,10 @@
       "pal.1": "Orange",
       "pal.2": "Green",
       "pal.3": "Pink",
-      "pal.4": "Purple"
+      "pal.4": "Purple",
+      "kind.blob": "Classic",
+      "kind.cat": "Cat",
+      "kind.title": "Kind of pet"
     },
     el: {
       "hud.name":        "{name}",
@@ -319,7 +322,10 @@
       "pal.1": "Πορτοκαλί",
       "pal.2": "Πράσινο",
       "pal.3": "Ροζ",
-      "pal.4": "Μωβ"
+      "pal.4": "Μωβ",
+      "kind.blob": "Κλασικό",
+      "kind.cat": "Γάτα",
+      "kind.title": "Είδος κατοικιδίου"
     }
   };
 
@@ -383,6 +389,9 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  // P-1 (Π19): the kinds of pet. Anything else reads as the original.
+  var KINDS = ["blob", "cat"];
+  function petKind(p) { return p && p.kind === "cat" ? "cat" : "blob"; }
   function minutesBetween(fromMs, toMs) { return Math.max(0, (toMs - fromMs) / 60000); }
   function ymd(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -413,7 +422,11 @@
   //     wokeAt: <ts>,       awakeE: <number>,   // awake period start + energy at wake
   //     asleepSince: <ts|null>, asleepE: <number>  // sleep period start + energy at onset
   //   },
-  //   fm: { name: <ts>, palette: <ts> }   // per-field mtimes for non-temporal fields
+  //   fm: { name: <ts>, palette: <ts>, kind?: <ts> }   // per-field mtimes for non-temporal fields
+  //   pet.kind (P-1, Π19): "blob" (absent = blob, the original creature)
+  //   | "cat"; merged like the name by fm.kind. fm.kind is written only
+  //   once a kind was chosen, so a pet nobody switched keeps its old
+  //   canonical form (no phantom push after the update).
   // }
   var state = null;
   var runtime = null;   // per-device choreography (Part 4), never synced
@@ -856,12 +869,12 @@ function applyPetSettings(s) {
   // oros-pet-enabled/minimized stay DEVICE-LOCAL.
 
   var TEMPORAL = ["lastFed", "lastPetted"];
-  var FIELDS_LWW = ["name", "palette"];
+  var FIELDS_LWW = ["name", "palette", "kind"];
 
   // PT-3 — canonical form (R26): fixed key order, tombstones sorted,
   // and exactly ONE active energy anchor pair. Used by the getter and
   // by the merge, so a converged pet produces no phantom push.
-  var PET_KEYS = ["id", "name", "palette", "birthTs", "lastFed", "lastPetted",
+  var PET_KEYS = ["id", "name", "palette", "kind", "birthTs", "lastFed", "lastPetted",
                   "wokeAt", "awakeE", "asleepSince", "asleepE"];
 
   // The newer anchor is the active one: a pet woken AFTER it fell
@@ -891,12 +904,14 @@ function applyPetSettings(s) {
     PET_KEYS.forEach(function (k) { if (raw[k] !== undefined) pet[k] = raw[k]; });
     Object.keys(raw).sort().forEach(function (k) { if (pet[k] === undefined && raw[k] !== undefined) pet[k] = raw[k]; });
     var fm = st.fm || {};
+    var cfm = { name: fm.name || 0, palette: fm.palette || 0 };
+    if (fm.kind > 0) cfm.kind = fm.kind;
     return {
       ver: DATA_VER,
       sm: st.sm || 0,
       deleted: del,
       pet: pet,
-      fm: { name: fm.name || 0, palette: fm.palette || 0 }
+      fm: cfm
     };
   }
 
@@ -932,7 +947,7 @@ function applyPetSettings(s) {
 
     var out = {};
     Object.keys(base).forEach(function (k) { out[k] = base[k]; });
-    var fm = { name: baseFm.name || 0, palette: baseFm.palette || 0 };
+    var fm = { name: baseFm.name || 0, palette: baseFm.palette || 0, kind: baseFm.kind || 0 };
 
     if (other) {
       // Same creature on both sides — field-level reconciliation.
@@ -949,10 +964,13 @@ function applyPetSettings(s) {
         out.wokeAt = other.wokeAt;
         out.awakeE = other.awakeE;
       }
+      // A field one side lacks (kind from an older orOS) serializes
+      // as "" so the tie break stays symmetric.
+      var js = function (v) { return v === undefined ? "" : JSON.stringify(v); };
       FIELDS_LWW.forEach(function (k) {
         var fo = otherFm[k] || 0;
         if (fo > fm[k] ||
-            (fo === fm[k] && JSON.stringify(other[k]) > JSON.stringify(out[k]))) {
+            (fo === fm[k] && js(other[k]) > js(out[k]))) {
           out[k] = other[k];
           fm[k] = fo;
         }
@@ -962,7 +980,7 @@ function applyPetSettings(s) {
       // must not depend on which side happened to be the base:
       // the earlier birth, otherwise the greater serialization.
       var handled = { id: 1, lastFed: 1, lastPetted: 1, wokeAt: 1, awakeE: 1,
-                      asleepSince: 1, asleepE: 1, name: 1, palette: 1 };
+                      asleepSince: 1, asleepE: 1, name: 1, palette: 1, kind: 1 };
       Object.keys(other).forEach(function (k) {
         if (handled[k] || other[k] === undefined) return;
         if (out[k] === undefined) { out[k] = other[k]; return; }
@@ -1190,7 +1208,14 @@ function applyPetSettings(s) {
     birthdayFiredPetId: null,
     // Pet World walk (read from oros-petnest-data, never written):
     awayEl: null, awayUntil: 0, awayCheckAt: 0,
-    acc: ""                 // Pet World accessory worn (read every 2 s with the walk)
+    acc: "",                // Pet World accessory worn (read every 2 s with the walk)
+    // P-2 (Π19) the Cat's senses, desktop only, never stored:
+    typedAt: 0,             // last key pressed on the desktop (never WHICH key)
+    ptr: null,              // { x, y, at, kind } last mouse position on the desktop
+    startleAt: 0,           // a fast flick near the cat
+    chaseFor: 0,            // the resting-pointer stamp the cat already chased
+    chaseFrom: 0,
+    react: ""               // "" | watch | chase | bat | look | startle (pose only)
   };
 
   // PT-6: stageBounds() runs several times per animation frame. It
@@ -1377,7 +1402,10 @@ function applyPetSettings(s) {
 
     var sleeping = stats.asleep;
 
-    if (runtime.mode === "eat" || runtime.mode === "happy") {
+    runtime.react = "";
+    if (!sleeping && catReact(dt, now)) {
+      // the Cat's reaction moved it (or kept it still) this frame
+    } else if (runtime.mode === "eat" || runtime.mode === "happy") {
       runtime.walkTimer -= dt * 1000;
       if (runtime.walkTimer <= 0) runtime.mode = sleeping ? "idle" : "walk";
     } else if (runtime.mode === "drag") {
@@ -1477,6 +1505,105 @@ function applyPetSettings(s) {
     }
   }
 
+  // ---------- P-2 (Π19): the Cat's reactions ----------
+  // Only the Cat reacts, only on the desktop: an open app covers the
+  // pet layer (#oros-running sits above it), so it never reaches an
+  // app's controls. Off in full screen and in Sensitive work; a game
+  // is an app, so it is covered too. Reduce motion keeps the poses
+  // (sit, look, ears, wide eyes) and drops the hop and the chase walk.
+  // Nothing here is stored or synced, and a key is only counted,
+  // never read.
+  var TYPE_WATCH_MS = 3500;   // sits and watches after the last key
+  var EAR_MS = 160;           // an ear twitches on each key
+  var REST_MS = 1500;         // a mouse still this long is "resting"
+  var CHASE_MAX_MS = 15000;   // gives up on one resting pointer after this
+  var FLICK_PX_S = 2600;      // a flick this fast…
+  var FLICK_NEAR = 260;       // …this close to the cat startles it
+  var STARTLE_MS = 900;
+  function lessMotion() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+    catch (e) { return false; }
+  }
+  function catSensesOff() {
+    if (petKind(state.pet) !== "cat" || !runtime.active || !runtime.layer) return true;
+    if (runtime.awayUntil || runtime.ball || runtime.dragging) return true;
+    try { if (document.fullscreenElement || document.webkitFullscreenElement) return true; } catch (e) {}
+    var run = document.getElementById("oros-running");
+    if (run && run.classList.contains("active")) return true;
+    try {
+      var S = window.orosStrict;
+      if (S && typeof S.level === "function" && S.level()) return true;
+    } catch (e2) {}
+    return false;
+  }
+  function catCenter() {
+    var r = runtime.layer.getBoundingClientRect(), cw = SPR * PX;
+    return { x: r.left + runtime.x + cw / 2, y: r.top + runtime.y + cw / 2, top: r.top };
+  }
+  // Returns true when a reaction drives the cat this frame.
+  function catReact(dt, now) {
+    if (runtime.mode === "eat" || runtime.mode === "happy" || runtime.mode === "drag") return false;
+    if (catSensesOff()) return false;
+    var still = lessMotion();
+    if (now - runtime.startleAt < STARTLE_MS) {
+      runtime.react = "startle";
+      runtime.targetX = null;
+      runtime.mode = "idle";
+      return true;
+    }
+    if (now - runtime.typedAt < TYPE_WATCH_MS) {
+      runtime.react = "watch";
+      runtime.mode = "idle";
+      runtime.targetX = null;
+      return true;
+    }
+    var ptr = runtime.ptr;
+    if (!ptr || ptr.kind !== "mouse" || now - ptr.at < REST_MS) return false;
+    if (runtime.chaseFor === ptr.at && now - runtime.chaseFrom > CHASE_MAX_MS) return false;
+    if (runtime.chaseFor !== ptr.at) { runtime.chaseFor = ptr.at; runtime.chaseFrom = now; }
+    var c = catCenter(), cw = SPR * PX;
+    var tx = clamp(ptr.x - (c.x - runtime.x - cw / 2) - cw / 2, 0, stageBounds().w);
+    var dx = tx - runtime.x;
+    if (Math.abs(dx) > 4) runtime.dir = dx > 0 ? 1 : -1;
+    var low = ptr.y >= c.top - 30;          // the pointer rests down by the floor
+    if (!still && Math.abs(dx) > cw * 0.45) {
+      runtime.react = "chase";
+      runtime.mode = "walk";
+      runtime.targetX = null;
+      runtime.x += clamp(dx, -WALK_SPEED * 1.3 * dt, WALK_SPEED * 1.3 * dt);
+      return true;
+    }
+    runtime.mode = "idle";
+    runtime.targetX = null;
+    runtime.react = low ? "bat" : "look";
+    return true;
+  }
+  function wireCatSenses() {
+    document.addEventListener("keydown", function (e) {
+      if (!runtime.active || e.repeat) return;
+      if (e.key === "Control" || e.key === "Shift" || e.key === "Alt" || e.key === "Meta") return;
+      if (catSensesOff()) return;
+      runtime.typedAt = Date.now();
+      if (state.pet && petKind(state.pet) === "cat") { runtime.lastInteractionTs = runtime.typedAt; runtime.contemplating = false; }
+    }, true);
+    document.addEventListener("pointermove", function (e) {
+      if (!runtime.active) return;
+      var now = Date.now(), prev = runtime.ptr;
+      runtime.ptr = { x: e.clientX, y: e.clientY, at: now, kind: e.pointerType };
+      if (e.pointerType !== "mouse" || catSensesOff()) return;
+      runtime.lastInteractionTs = now;
+      runtime.contemplating = false;
+      if (!prev || prev.kind !== "mouse" || now - prev.at <= 0 || now - prev.at > 120) return;
+      var d = Math.sqrt(Math.pow(e.clientX - prev.x, 2) + Math.pow(e.clientY - prev.y, 2));
+      if (d / ((now - prev.at) / 1000) < FLICK_PX_S) return;
+      var c = catCenter();
+      if (Math.abs(e.clientX - c.x) > FLICK_NEAR || Math.abs(e.clientY - c.y) > FLICK_NEAR) return;
+      if (now - runtime.startleAt > 4000) runtime.startleAt = now;
+    }, { capture: true, passive: true });
+    document.addEventListener("pointerleave", function () { runtime.ptr = null; });
+    window.addEventListener("blur", function () { runtime.ptr = null; });
+  }
+
   // ---------- Sprite drawing ----------
 
   // The pixel art itself, as data: a 16×16 grid of colour codes
@@ -1487,6 +1614,7 @@ function applyPetSettings(s) {
   //   mood ∈ sleep|tired|happy|neutral; mode ∈ idle|walk|happy|eat;
   //   eatT = 0→1 progress of the falling kibble (eat mode), else -1.
   function spriteGrid(pose) {
+    if (pose.kind === "cat") return catGrid(pose);
     var m = pose.mood;
     var sleeping = m === "sleep";
     var frame = pose.frame | 0;
@@ -1607,10 +1735,123 @@ function applyPetSettings(s) {
     }
   }
 
+  // P-1 (Π19): the Cat, drawn in the village pixel style on the same
+  // 16×16 grid and colour codes (1 body, 2 belly, 3 eye, 6 pink, 10
+  // shadow side), facing right like the original (the canvas mirrors
+  // it for the other way). Body in profile, head turned to us, so the
+  // eyes read at 1x and the accessories sit on a real head.
+  // Letters: . empty, b body, w belly, k eye/ink, p pink, s shadow.
+  var CAT_ROWS = [
+    "........b.....b.",
+    "........bp...pb.",
+    "........bbbbbbb.",
+    "..bb....bbbbbbb.",
+    ".bb.....bkbbbkb.",
+    ".bb.....bkbbbkb.",
+    ".bb.....bbwpwbb.",
+    ".bb.bbbbbbwkwb..",
+    ".bbbbbbbbwwwb...",
+    "..bbbbbbbwwwb...",
+    "..bbbbbbbwwwb...",
+    "..bbbbbbbbbbb...",
+    "...sssssssss....",
+    "...bs.....bs....",
+    "...bs.....bs....",
+    "...ww.....ww...."
+  ];
+  var CAT_CODE = { ".": 0, b: 1, w: 2, k: 3, p: 6, s: 10 };
+  function catGrid(pose) {
+    var m = pose.mood, sleeping = m === "sleep", frame = pose.frame | 0;
+    var grid = CAT_ROWS.map(function (r) {
+      return r.split("").map(function (c) { return CAT_CODE[c]; });
+    });
+    function rect(x0, y0, x1, y1, v) {
+      for (var yy = y0; yy <= y1; yy++)
+        for (var xx = x0; xx <= x1; xx++)
+          if (yy >= 0 && yy < SPR && xx >= 0 && xx < SPR) grid[yy][xx] = v;
+    }
+    // Walking: the other step, back leg forward and front leg back
+    if (pose.legPhase === 1) {
+      rect(3, 13, 11, 15, 0);
+      rect(4, 13, 4, 14, 1); rect(5, 13, 5, 14, 10); rect(4, 15, 5, 15, 2);
+      rect(9, 13, 9, 14, 1); rect(10, 13, 10, 14, 10); rect(9, 15, 10, 15, 2);
+    }
+    // Eyes (open: two pixels tall at x 9 and 13). P-2: contemplation
+    // is a nap for the cat (eyes shut, no Zzz: it is not asleep).
+    var closed = sleeping || m === "tired" || (pose.contemplating && !sleeping);
+    if (closed) {
+      grid[4][9] = 1; grid[4][13] = 1;          // a closed lid line
+    } else if (m === "happy") {
+      grid[5][9] = 1; grid[5][13] = 1;          // smiling eyes, up high
+    }
+    // P-2 reactions (poses only; the loop moves the cat)
+    var re = pose.react || "";
+    if (!closed && re === "watch") {               // eyes down on the keyboard
+      grid[4][9] = 1; grid[4][13] = 1; grid[6][9] = 3; grid[6][13] = 3;
+    } else if (!closed && (re === "look" || re === "bat")) {   // eyes up at the pointer
+      grid[5][9] = 1; grid[5][13] = 1; grid[3][9] = 3; grid[3][13] = 3;
+    } else if (re === "startle") {                 // wide eyes, back up
+      grid[3][9] = 3; grid[3][13] = 3; grid[4][9] = 3; grid[4][13] = 3; grid[5][9] = 3; grid[5][13] = 3;
+      rect(5, 6, 7, 6, 1);
+    }
+    if (pose.ear) { grid[0][14] = 0; grid[0][13] = 1; }   // an ear twitches on a key
+    if (re === "bat" && pose.bat === 1) {           // a front paw up at the pointer
+      rect(10, 13, 11, 15, 0);
+      rect(13, 9, 14, 10, 1); grid[9][15] = 2; grid[10][15] = 2;
+      rect(11, 13, 11, 15, 1); grid[15][11] = 2;
+    }
+
+    // Mouth: open to eat, a small ω when happy
+    if (pose.mode === "eat") {
+      rect(10, 7, 12, 7, 3);
+    } else if (m === "happy") {
+      grid[7][10] = 3; grid[7][11] = 2; grid[7][12] = 3;
+    }
+    // Food falling to the mouth during the first 900 ms of eating
+    if (pose.mode === "eat" && pose.eatT >= 0 && pose.eatT <= 1) {
+      var fy = clamp(Math.round(pose.eatT * 5), 0, 5);
+      rect(10, fy, 11, fy + 1, 4);
+    }
+    if (pose.acc) dressCat(rect, grid, pose.acc);
+    // Zzz over the back (the ears take the corner the original uses)
+    if (sleeping) {
+      grid[2][5] = 3; grid[0][6] = 3; grid[1][6] = 3; grid[0][7] = 3;
+    }
+    return grid;
+  }
+  // The same six accessories, placed on the cat's head (x 8…14) and neck.
+  function dressCat(rect, grid, acc) {
+    if (acc === "bow") {
+      rect(10, 0, 10, 2, 6); rect(12, 0, 12, 2, 6); grid[1][11] = 7;
+    } else if (acc === "hat") {
+      rect(10, 0, 12, 0, 5); rect(10, 1, 12, 1, 7); rect(8, 2, 14, 2, 5);
+    } else if (acc === "glasses") {
+      rect(8, 3, 14, 3, 5); rect(8, 4, 8, 5, 5); rect(14, 4, 14, 5, 5); grid[4][11] = 5;
+    } else if (acc === "crown") {
+      rect(9, 2, 13, 2, 9);
+      grid[1][9] = 8; grid[1][11] = 6; grid[1][13] = 8; grid[0][11] = 8;
+    } else if (acc === "scarf") {
+      rect(8, 8, 13, 8, 7); rect(9, 9, 10, 9, 7);
+      grid[8][9] = 8; grid[8][12] = 8;
+    } else if (acc === "bell") {
+      rect(8, 8, 13, 8, 6); rect(10, 9, 11, 9, 8);
+    }
+  }
+
+  // Colour 10 (the cat's shadow side, light from the top left): the
+  // body colour one step darker and a little cooler.
+  function shadeOf(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.round(r * 0.72); g = Math.round(g * 0.74); b = Math.round(b * 0.8);
+    return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+
   function spriteColors(paletteIdx) {
     var pal = PALETTES[clamp(paletteIdx | 0, 0, PALETTES.length - 1)];
     return { 1: pal.body, 2: pal.belly, 3: pal.eye, 4: "#c96f4a",
-             5: "#2f2a44", 6: "#e0457b", 7: "#d64545", 8: "#ffd23f", 9: "#5aa05c" };
+             5: "#2f2a44", 6: "#e0457b", 7: "#d64545", 8: "#ffd23f", 9: "#5aa05c",
+             10: shadeOf(pal.body) };
   }
 
   function drawSprite(stats) {
@@ -1633,6 +1874,11 @@ function applyPetSettings(s) {
     } else if (runtime.mode === "eat") {
       bob = (Math.floor(runtime.frame / 5) % 2) === 0 ? 1 : 0;
     }
+    // P-2: the Cat hops when startled (not under Reduce motion) and
+    // lies a little lower while it naps.
+    var nowD = Date.now();
+    if (runtime.react === "startle" && nowD - runtime.startleAt < 300 && !lessMotion()) bob = -4;
+    else if (runtime.contemplating && petKind(state.pet) === "cat") bob = 1;
 
     var grid = spriteGrid({
       mood: mood(stats),
@@ -1642,12 +1888,16 @@ function applyPetSettings(s) {
       frame: runtime.frame,
       eatT: (runtime.mode === "eat" && runtime.eatStartTs) ? (Date.now() - runtime.eatStartTs) / 900 : -1,
       contemplating: runtime.contemplating,
-      acc: runtime.acc
+      acc: runtime.acc,
+      kind: petKind(state.pet),
+      react: runtime.react,
+      ear: runtime.react === "watch" && nowD - runtime.typedAt < EAR_MS,
+      bat: runtime.react === "bat" && !lessMotion() ? Math.floor(nowD / 350) % 2 : 0
     });
 
     // Render with direction flip
     ctx.save();
-    ctx.translate(cw / 2, cw / 2 + bob * PX * 0.4);
+    ctx.translate(cw / 2, cw / 2 + Math.round(bob * PX * 0.4));   // whole pixels: no seams between rows
     ctx.scale(runtime.dir === 1 ? 1 : -1, 1);
     ctx.translate(-cw / 2, -cw / 2);
     var colors = spriteColors(state.pet.palette);
@@ -1763,6 +2013,7 @@ function applyPetSettings(s) {
       '</div>' +
       '<div id="pet-hud-age" style="font-size:10.5px;color:var(--text-dim);text-align:center;margin:-3px 0 6px;"></div>' +
       '<div id="pet-palettes" style="display:flex;gap:6px;justify-content:center;margin:0 0 8px;"></div>' +
+      '<div id="pet-kinds" role="group" style="display:flex;gap:6px;justify-content:center;margin:-2px 0 8px;"></div>' +
       '<div class="pet-stat" id="pet-stat-food">' +
         '<span class="pet-stat-ico">🍖</span>' +
         '<span class="pet-stat-track"><span class="pet-stat-fill" id="pet-fill-food"></span></span>' +
@@ -1866,6 +2117,40 @@ function applyPetSettings(s) {
       });
       row.appendChild(s);
     });
+  }
+
+  // P-1 (Π19): Classic / Cat, a segmented pair under the swatches.
+  function buildKindRow() {
+    var row = $("pet-kinds");
+    if (!row) return;
+    row.innerHTML = "";
+    row.setAttribute("aria-label", t("kind.title"));
+    KINDS.forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-kind", k);
+      b.textContent = t("kind." + k);
+      b.style.cssText =
+        "font:inherit;font-size:11px;padding:2px 9px;border-radius:9px;cursor:pointer;" +
+        "border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;";
+      b.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        touchInteraction();
+        setKind(k);
+      });
+      row.appendChild(b);
+    });
+  }
+
+  function setKind(k) {
+    if (KINDS.indexOf(k) < 0 || k === petKind(state.pet)) return;
+    writePet(function (p, now) {
+      p.kind = k;
+      state.fm.kind = now;
+    });
+    runtime.contemplating = false;
+    refreshHUD(computeStats(Date.now(), state.pet));
   }
 
   function setPalette(i) {
@@ -1980,6 +2265,18 @@ function applyPetSettings(s) {
     $("pet-hud-age").textContent =
       t(d === 1 ? "hud.age.one" : "hud.age.many", { n: d });
 
+    var kRow = $("pet-kinds"), curKind = petKind(state.pet);
+    if (kRow) {
+      Array.prototype.forEach.call(kRow.children, function (b) {
+        var on = b.getAttribute("data-kind") === curKind;
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.style.borderColor = on ? "var(--accent, #d4af37)" : "rgba(255,255,255,.18)";
+        var label = t("kind." + b.getAttribute("data-kind"));
+        if (b.textContent !== label) b.textContent = label;
+      });
+      var kt = t("kind.title");
+      if (kRow.getAttribute("aria-label") !== kt) kRow.setAttribute("aria-label", kt);
+    }
     var cur = clamp(state.pet.palette | 0, 0, PALETTES.length - 1);
     var row = $("pet-palettes");
     if (row) {
@@ -2125,17 +2422,19 @@ function applyPetSettings(s) {
     petConfirm("confirm.newpet", { name: state.pet.name }, function () {
       state.deleted[state.pet.id] = Date.now();
       var now = Date.now();
+      var keepKind = petKind(state.pet);   // P-1: the new friend is of the same kind
       state.pet = {
         id: uid(),
         name: rndName(),
         palette: Math.floor(Math.random() * PALETTES.length),
+        kind: keepKind,
         birthTs: now,
         lastFed: now,
         lastPetted: now,
         wokeAt: now, awakeE: 100,
         asleepSince: null, asleepE: 0
       };
-      state.fm = { name: now, palette: now };
+      state.fm = { name: now, palette: now, kind: now };
       state.sm = now;
       save();
       runtime.mode = "idle";
@@ -2446,6 +2745,7 @@ function applyPetSettings(s) {
     createLayer();
     buildHUD();
     buildPaletteRow();
+    buildKindRow();
     wirePointer();
     var b = stageBounds();
     var pos = loadPos();
@@ -2533,6 +2833,7 @@ function applyPetSettings(s) {
       id: state.pet.id,
       name: state.pet.name,
       palette: clamp(state.pet.palette | 0, 0, PALETTES.length - 1),
+      kind: petKind(state.pet),
       colors: spriteColors(state.pet.palette),
       birthTs: state.pet.birthTs || now,
       ageDays: ageDays(now),
@@ -2558,7 +2859,8 @@ function applyPetSettings(s) {
       frame: typeof p.frame === "number" && isFinite(p.frame) ? p.frame : 0,
       eatT: typeof p.eatT === "number" && isFinite(p.eatT) ? p.eatT : -1,
       contemplating: !!p.contemplating,
-      acc: typeof p.acc === "string" && ACCESSORIES[p.acc] === 1 ? p.acc : ""
+      acc: typeof p.acc === "string" && ACCESSORIES[p.acc] === 1 ? p.acc : "",
+      kind: KINDS.indexOf(p.kind) >= 0 ? p.kind : petKind(state.pet)
     }).map(function (row) { return row.slice(); });
   }
 
@@ -2657,6 +2959,7 @@ function applyPetSettings(s) {
     window.__orosPetSyncApi.dirty();
   }
   wireKeyboard();
+  wireCatSenses();
   wireResize();
   wireSyncCelebration();
   if (isEnabled()) petEnable();

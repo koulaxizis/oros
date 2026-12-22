@@ -84,6 +84,7 @@
 /* Collapsed mode: show only name row, hide everything else */
 .pet-hud-collapsed #pet-hud-age,
 .pet-hud-collapsed #pet-palettes,
+.pet-hud-collapsed #pet-kinds,
 .pet-hud-collapsed .pet-stat,
 .pet-hud-collapsed .pet-hud-actions {
   display: none !important;
