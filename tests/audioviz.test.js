@@ -100,8 +100,7 @@ test("fromAnalyser reads byte arrays of any realm", () => {
 
 test("the kit writes text only through textContent; markup only from its own icons", () => {
   const src = read("audioviz.js");
-  const inner = src.match(/\.innerHTML\s*=\s*[^;]+;/g) || [];
-  inner.forEach((m) => assert.match(m, /= ICON\[/, m));
+  assert.ok(!/\.(innerHTML|outerHTML)\s*\+?=/.test(src), "no HTML from strings: icons are parsed SVG nodes");
   assert.ok(!/\beval\(|new Function/.test(src));
   assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(src), "nothing is sent");
 });

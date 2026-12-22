@@ -362,10 +362,15 @@
     }
     var opt = loadOpts();
     var mk = function (tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    // the icons: this file's own fixed SVG, parsed into DOM nodes
+    var svg = function (name) {
+      try { return doc.importNode(new win.DOMParser().parseFromString(ICON[name].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '), "image/svg+xml").documentElement, true); }
+      catch (e) { return mk("span"); }
+    };
     var btn = function (cls, icon, text, aria, fn) {
       var b = mk("button", "oav-b " + cls);
       b.type = "button";
-      if (icon) b.innerHTML = ICON[icon];          // fixed markup of this file only
+      if (icon) b.appendChild(svg(icon));
       if (text) b.appendChild(mk("span", "", text));
       if (aria) { b.setAttribute("aria-label", aria); b.title = aria; }
       b.addEventListener("click", fn);
@@ -456,7 +461,7 @@
       var p = playing();
       if (play && play._p !== p) {
         play._p = p;
-        play.innerHTML = ICON[p ? "pause" : "play"];
+        play.replaceChild(svg(p ? "pause" : "play"), play.firstChild);
         play.setAttribute("aria-label", label(p ? "pause" : "play", l)); play.title = play.getAttribute("aria-label");
       }
       MODES.forEach(function (m) { modeB[m].setAttribute("aria-pressed", opt.mode === m ? "true" : "false"); });
