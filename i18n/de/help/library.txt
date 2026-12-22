@@ -13,6 +13,13 @@ Um einen weiteren Katalog hinzuzufügen, gib seine OPDS-Adresse (OPDS 1 oder 2) 
 
 Beim ersten Mal sagt dir die Bibliothek, was online geht: nur die Seiten, die du öffnest, und die Wörter, nach denen du suchst, gesendet an die Website des Katalogs. Manche Websites lassen einen Browser nicht direkt lesen; die Bibliothek liest sie dann über das orOS-Relay, falls du eins in [Einstellungen](app:settings) › Verbundene Dienste › `orOS-Relay` eingerichtet hast. Ohne Relay sagen diese Kataloge das und lassen sich nicht lesen.
 
+## Offline-Enzyklopädien (ZIM)
+Die Bibliothek liest ZIM-Dateien, das Format von Kiwix: Wikipedia, Wiktionary, Wikivoyage, Project Gutenberg und vieles mehr, gemacht für die Nutzung ohne Internet. `Hinzufügen` → `Offline-Enzyklopädie (ZIM)…` → `Enzyklopädien bei Kiwix finden` öffnet die Kiwix-Bibliothek im Browser; lade dort eine herunter (es gibt auch kleine Ausgaben ohne Bilder), komm zurück und tippe auf `ZIM-Datei öffnen…`.
+
+Die Datei bleibt, wo sie auf diesem Gerät ist, und wird dort gelesen, daher öffnet sich auch eine sehr große sofort. Sie wird nie auf die orOS-Festplatte kopiert oder synchronisiert. Deine Enzyklopädien stehen oben in der Bibliothek unter `Enzyklopädien auf diesem Gerät`. In Chrome und Edge merkt sich die Bibliothek die Datei und fragt nur einmal um Erlaubnis; andere Browser lassen dich die Datei erneut auswählen, und die Enzyklopädie öffnet sich auf der Seite, auf der du warst.
+
+Tippe in einer Enzyklopädie in `Titel suchen…` und wähle einen Titel, oder drücke Enter für den ersten. Die Tasten oben gehen zurück und vorwärts, zur Hauptseite und zu einer zufälligen Seite; Links darin öffnen sich an Ort und Stelle, Links zu Websites werden vorher erfragt. Die Suche findet nur Titel, keine Wörter in den Seiten, und sehr alte ZIM-Dateien (xz) lassen sich noch nicht lesen: lade eine neuere Ausgabe. Seiten werden wie Buchkapitel gezeigt: nichts darin läuft und nichts lädt aus dem Internet.
+
 ## Finden und ordnen
 Die Chips filtern nach `Am Lesen`, `Nicht begonnen`, `Gelesen`, `EPUB` oder `PDF` (und `FB2` und `Comics`, sobald du solche Bücher hast). `Titel, Autor, Tag suchen…` ignoriert Akzente. Sortiere nach `Zuletzt gelesen`, `Titel`, `Autor` oder `Fortschritt` und wechsle zwischen Covern und einer Liste.
 
