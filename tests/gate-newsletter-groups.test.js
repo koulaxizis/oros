@@ -113,13 +113,13 @@ test("undo: new groups go, changed ones come back, each only while unchanged sin
 });
 
 test("wiring: Newsletter may be changed, list_apps offers the tool, queued closed, notice words, relay schema = Assistant's", () => {
-  assert.deepEqual(G.WRITES.newsletter, ["newsletter_groups", "newsletter_subscribers"]);
+  assert.deepEqual(G.WRITES.newsletter, ["newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues"]);
   assert.equal(G.writable("newsletter"), true);
   assert.ok(G.toolsOf("newsletter").indexOf("newsletter_groups") >= 0);
   assert.ok(G.QUEUED.indexOf("newsletter_groups") >= 0);
   const src = read("gate/gate.js");
   assert.match(src, /name === "newsletter_groups"\) return nlGroupsChange/);
-  assert.match(src, /calls\.push\(\["newsletter_groups", \{\}\]\)/);
+  assert.match(src, /calls\.push\(\["newsletter_groups", \{\}\]/);
   ["made or changed recipient groups in Newsletter", "ομάδες παραληπτών στο Newsletter", "Empfängergruppen im Newsletter"].forEach((w) => assert.ok(src.indexOf(w) >= 0, w));
   const rt = R.TOOLS.find((t) => t.name === "newsletter_groups");
   assert.ok(rt);
@@ -245,7 +245,7 @@ test("newsletter_subscribers refusals and wiring", () => {
   bad({ basis: "optin", people: [{ email: "a@example.org", status: "maybe" }] }, /status must be/);
   bad({ basis: "optin", source: "x", people: [{ email: "a@example.org" }] }, /source must be/);
   assert.match(G.nlSubs(C, {}, { basis: "optin", people: [{ email: "a@example.org" }] }, NOW).err, /no list yet/);
-  assert.deepEqual(G.WRITES.newsletter, ["newsletter_groups", "newsletter_subscribers"]);
+  assert.deepEqual(G.WRITES.newsletter, ["newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues"]);
   assert.ok(G.toolsOf("newsletter").indexOf("newsletter_subscribers") >= 0);
   assert.ok(G.QUEUED.indexOf("newsletter_subscribers") < 0, "addresses are never kept waiting");
   const rt = R.TOOLS.find((t) => t.name === "newsletter_subscribers");
