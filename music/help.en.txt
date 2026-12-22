@@ -148,6 +148,9 @@ The light follows the sound of songs on this device, offline copies and songs fr
 
 The light stays still when reduced motion is on, when the battery is low (under 20 % and not charging) or when the device is too busy (then it rests for a few minutes and moves again by itself). It never flashes: it brightens and fades smoothly.
 
+## Visualizer
+`Visualizer` (the bars button at the top of the full player) opens a full-window picture that follows the song: `Bars`, `Wave`, `Circle` or `Particles`, with `React`, `Chaos`, `Trails`, `Symmetry` and `Colours`, play and pause, `Full screen` and `Save picture` (a PNG of the current frame). It is the same visualizer as in Studio, with the same choices on this device. It follows the sound as the Light show does: songs whose sound cannot be read make it move on its own. It never flashes more than three times a second; with reduced motion on it shows a calm level meter.
+
 ## Play on a speaker or TV
 In the full player, the button with the screen-and-waves icon (`Play on…`) chooses where the music plays: another output of this device, a Bluetooth speaker paired in your system settings, Chromecast or AirPlay through the browser, or a smart TV or network speaker through orOS Bridge.
 - **Smart TV or network speaker (DLNA):** with [orOS Bridge](https://useoros.online/download/) 0.10.0 or newer running on a Windows or Linux computer at home, the same window lists the smart TVs, Kodi boxes and network speakers on your network. The first time, `Connect to orOS Bridge` asks for the 6-digit code the bridge shows (Studio and Scanner & PDF use the same pairing). Choose a device and it plays; the window then has pause, volume and `Back to this device`. The device fetches the stream itself, so only http and https addresses go. `Search again` looks once more.

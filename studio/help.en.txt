@@ -259,6 +259,12 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - [[Ctrl+M]] or the Mixer button (three sliders) opens the mixer under the tracks; `Full window` gives it the whole window. Each track has a strip: where it plays to (the master or a folder), `Folder` (other tracks can play into it), its effects (click a name to open the chain, the dot bypasses one, drag a name to move it), its sends (level, `Pre` before the fader or `Post` after it, × removes, `+ Send` adds one to any track that makes no loop), pan, width, phase (Ø), the meter (peak and average; the small light stays red after the sound went over 0 dB, click it to reset) and the fader. The master strip has its effects, `LUFS` and its fader.
 - In the mixer, [[←]] and [[→]] go to the next strip, [[M]] and [[S]] mute and solo the selected strip, [[Esc]] closes it. A double click puts a fader at 0 dB and the pan in the centre.
 
+## Visualizer
+- `Visualizer` (next to `Views`, or the action of the same name) fills the window with a picture that follows the master output: what you hear, after the master effects. It only listens: the mix, the meters and every export stay exactly the same.
+- Four modes: `Bars`, `Wave`, `Circle` and `Particles`. `React` sets how strongly it follows the level and the beat, `Chaos` adds a random drift, `Trails` sets how long the picture fades, `Symmetry` mirrors it 2, 4 or 8 times around the centre, and `Colours` takes the orOS accent or one of four palettes. Your choice stays on this device and is the same in Music.
+- `Full screen` hides the controls (and uses the whole screen where the browser allows it); tap anywhere or press a key to bring them back. `Save picture` saves the current frame as a PNG.
+- It never flashes more than three times a second and never turns the screen white. With reduced motion on it shows a calm level meter instead of the moving picture.
+
 ## Editing faster
 - [[Ctrl]]+click adds a clip to the selection; [[G]] groups the selected clips (a click on one selects the group), [[U]] ungroups them. Dragging a selected clip moves all of them; [[Ctrl]]+drag copies them; [[Alt]]+drag slips the sound inside a clip that stays put.
 - The small squares on the top corners of a clip are its fades: drag them; a right click picks the next shape (straight, slow start, fast start, S-curve). [[F]] fades in to the playhead, [[Shift+F]] fades out from it.
