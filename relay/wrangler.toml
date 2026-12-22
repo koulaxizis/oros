@@ -88,6 +88,12 @@ name = "RL_WEB"
 namespace_id = "1102"
 simple = { limit = 60, period = 60 }
 
+# Maps' offline packs (pm.js): one range per request, a pack is a few hundred.
+[[ratelimits]]
+name = "RL_PM"
+namespace_id = "1103"
+simple = { limit = 600, period = 60 }
+
 # Deletes expired share links and unfinished uploads (share.js purgeShares).
 [triggers]
 crons = ["17 * * * *"]
