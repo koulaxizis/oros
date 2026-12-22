@@ -26,11 +26,14 @@ function cut(src, name) {
 }
 const block = (re) => { const m = SHELL.match(re); if (!m) throw new Error("missing " + re); return m[0]; };
 
-const G = new Function([
-  block(/  var GLASS_KEY = [\s\S]*?\n  \];\n  \/\/ … and where[\s\S]*?\n  \];\n/),
-  ...["glassLoad", "glassEffective", "glassParse", "glassLum", "glassRatio", "glassOver", "glassMinAlpha", "glassPaint", "glassSel", "glassCss"].map((n) => cut(SHELL, n)),
-  "return { GLASS_STRENGTHS, GLASS_TINTS, GLASS_BLUR, GLASS_SKIN, GLASS_INK, glassLoad, glassEffective, glassParse, glassRatio, glassOver, glassMinAlpha, glassPaint, glassCss };"
+const GL = require("../glass.js")._;
+const SH = new Function([
+  block(/  var GLASS_KEY = [\s\S]*?var glassP = null;\n/),
+  ...["glassLoad", "glassEffective"].map((n) => cut(SHELL, n)),
+  "return { GLASS_STRENGTHS, GLASS_TINTS, GLASS_SKIN, glassLoad, glassEffective };"
 ].join("\n"))();
+const G = { ...SH, GLASS_BLUR: GL.BLUR, GLASS_INK: GL.INK, glassParse: GL.parse, glassRatio: GL.ratio, glassOver: GL.over,
+            glassMinAlpha: GL.minAlpha, glassPaint: GL.paint, glassCss: GL.css };
 
 // The theme colours of every skin (style.css), dark and light.
 function skinColours() {
@@ -133,6 +136,13 @@ test("one stylesheet: every surface, and reduce transparency and high contrast a
   rules[2].split("{")[0].split(",\n").forEach((sel) => assert.match(sel, /:not\(\[data-oros-contrast\]\)\[data-oros-glass-ink\]/, sel));
   // explicit looks of their own are left alone
   assert.ok(!/data-oros-bar="midnight"|data-oros-bar="solid"|ld-s-solid|ld-s-neon|ld-s-smoke/.test(css));
+});
+
+test("glass.js loads only while a Glass is in use", () => {
+  const ap = cut(SHELL, "glassApply");
+  assert.match(ap, /if \(!eff \|\| glassP\) return;/);
+  assert.match(ap, /glass\.js\?v=" \+ APP_VERSION/);
+  assert.match(read("glass.js"), /root\.orosGlass = /);
 });
 
 test("Glass travels between computers in the LOOK slice and has its settings", () => {
