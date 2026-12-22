@@ -990,8 +990,8 @@ export const TOOLS = [
             name: { type: "string", maxLength: 120, description: "The template's name (default the subject)." },
             subject: { type: "string", maxLength: 200, description: "The subject line." },
             preheader: { type: "string", maxLength: 200, description: "The short text shown after the subject in the inbox." },
-            html: { type: "string", maxLength: 100000, description: "The e-mail's HTML." },
-            text: { type: "string", maxLength: 50000, description: "Its plain-text version (optional)." }
+            html: { type: "string", maxLength: 56000, description: "The e-mail's HTML (the whole call must stay under about 60 KB)." },
+            text: { type: "string", maxLength: 6000, description: "Its plain-text version (optional; left out, Newsletter makes it from the HTML)." }
           },
           required: ["as", "subject", "html"],
           additionalProperties: false }

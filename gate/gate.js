@@ -1222,7 +1222,7 @@
   // saves an issue as a template and makes a template or a draft from
   // HTML (cleaned by Newsletter's own sanitizer). Undo (u.recs) puts each
   // record back while unchanged since.
-  var NLQ = { sers: 20, steps: 10, days: 365, issues: 100, html: 100000, text: 50000 };
+  var NLQ = { sers: 20, steps: 10, days: 365, issues: 100, html: 56000, text: 6000 };
   var NLQ_TRIG = { signup: "join", tag: "tag", order: "buy", no_order: "idle" };
   var NLQ_TRIG_OUT = { join: "signup", tag: "tag", buy: "order", idle: "no_order" };
   function nlTplOf(d, want) {
