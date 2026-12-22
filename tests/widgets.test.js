@@ -68,18 +68,19 @@ test("wiring: page, precache, shell, Settings, desktop menu", () => {
   assert.match(read("widgets.js"), /root\.__orosDeskItems = root\.__orosDeskItems \|\| \[\]\)\.push/);
 });
 
-test("strings: every wg.* key exists in EN, EL and DE", () => {
+// LANG-0 (Chris 2026-12-22): English and Greek only.
+test("strings: every wg.* key exists in EN and EL", () => {
   const src = read("widgets.js");
   const keys = new Set((src.match(/"wg\.[a-z.]+"/g) || []).map((k) => k.slice(1, -1)));
   W.KINDS.forEach((k) => keys.add("wg." + k));
+  W.SIZES.forEach((k) => keys.add("wg.size." + k));
+  Object.keys(W.LOOK_SETS).forEach((k) => keys.add("wg.looks." + k));
   const tr = read("translations.js");
   const en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
-  const de = read("i18n/de/shell.js");
   for (const k of keys) {
     if (k.endsWith(".")) continue;
     assert.ok(en.includes('"' + k + '":'), "EN " + k);
     assert.ok(el.includes('"' + k + '":'), "EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
 });
 
@@ -120,4 +121,113 @@ test("GALLERY-1 wiring: previews are inert, never paint Playing or First steps, 
     assert.equal((tr.match(new RegExp('"wg\\.gal\\.' + k + '":', "g")) || []).length, 2, "EN+EL " + k);
     assert.ok(de.includes('"wg.gal.' + k + '":'), "DE " + k);
   }
+});
+
+// ---------- Π17: sizes, big clock, weather, screen time, now playing, looks ----------
+test("WG-SIZE: Small / Large are kept per card, Medium is not stored, bad values go", () => {
+  assert.deepEqual(W.norm({ list: ["clock"], size: { clock: "l", today: "s", x: "l", sync: "m", phone: "huge" } }),
+    { v: 1, list: ["clock"], size: { clock: "l", today: "s" } });
+  assert.equal(W.norm({ list: ["clock"], size: ["l"] }).size, undefined);
+  assert.equal(W.sizeOf(null, "clock"), "m");
+  assert.equal(W.sizeOf({ size: { clock: "l" } }, "clock"), "l");
+  assert.deepEqual(W.sizeSetOf({ size: { clock: "l", today: "s" } }, "clock", "m"), { today: "s" });
+  assert.deepEqual(W.sizeSetOf(null, "weather", "l"), { weather: "l" });
+  assert.equal(W.rowsFor("s", 3, 6, 10), 3);
+  assert.equal(W.rowsFor("m", 3, 6, 10), 6);
+  assert.equal(W.rowsFor("l", 3, 6, 10), 10);
+});
+
+test("WG-ZONE: the big clock's second place is Time's first world clock; offsets from Intl", () => {
+  assert.deepEqual(W.zoneOfTime(JSON.stringify({ zones: [{ tz: "America/New_York", city: "New York" }, { tz: "Asia/Tokyo" }] })),
+    { tz: "America/New_York", city: "New York" });
+  assert.deepEqual(W.zoneOfTime(JSON.stringify({ zones: ["Europe/Paris"] })), { tz: "Europe/Paris", city: "Paris" });
+  assert.equal(W.zoneOfTime(JSON.stringify({ zones: [] })), null);
+  assert.equal(W.zoneOfTime(JSON.stringify({ zones: [{ tz: "<img>" }] })), null);
+  assert.equal(W.zoneOfTime("{oops"), null);
+  const jan = Date.UTC(2026, 0, 15, 12), jul = Date.UTC(2026, 6, 15, 12);
+  assert.equal(W.tzOffset("Europe/Athens", jan), 120);
+  assert.equal(W.tzOffset("Europe/Athens", jul), 180);
+  assert.equal(W.tzOffset("Asia/Kolkata", jan), 330);
+  assert.equal(W.tzOffset("America/New_York", jan), -300);
+  assert.equal(W.tzOffset("Nowhere/Never", jan), null);
+  assert.equal(W.zoneDiff(0), "");
+  assert.equal(W.zoneDiff(60), "+1");
+  assert.equal(W.zoneDiff(-420), "\u22127");
+  assert.equal(W.zoneDiff(330), "+5:30");
+});
+
+test("screen time card: top apps with a name, a minute or more; off gives none", () => {
+  const use = { on: true, total: 5000, apps: [{ id: "notes", name: "Notes", secs: 3000 }, { id: "", name: "", secs: 1500 },
+    { id: "todo", name: "To-Do", secs: 400 }, { id: "calc", name: "Calculator", secs: 30 }] };
+  assert.deepEqual(W.stTop(use, 3).map((a) => a.id), ["notes", "todo"]);
+  assert.deepEqual(W.stTop(use, 1).map((a) => a.id), ["notes"]);
+  assert.deepEqual(W.stTop(use, 0), []);
+  assert.deepEqual(W.stTop({ on: false, apps: use.apps }, 3), []);
+  assert.deepEqual(W.stTop(null, 3), []);
+  assert.deepEqual(W.hm(3725), { h: 1, m: 2 });
+  assert.deepEqual(W.hm(-5), { h: 0, m: 0 });
+});
+
+test("LOOKS-1: looks are checked, at most 6 kept, a picture wallpaper matches any look", () => {
+  assert.deepEqual(W.lookNorm({ skin: "lumo", wp: "nebula", icons: "glass", bar: "", n: " Mine\u0007 ", x: 1 }),
+    { skin: "lumo", wp: "nebula", icons: "glass", bar: "", n: "Mine" });
+  assert.equal(W.lookNorm({ skin: "<b>", wp: "url(x)" }), null);
+  assert.equal(W.lookNorm({}), null);
+  assert.equal(W.lookNorm([1]), null);
+  const many = Array.from({ length: 9 }, () => ({ skin: "oros" }));
+  assert.equal(W.norm({ list: [], looks: many }).looks.length, W.LOOK_MAX);
+  const now = { skin: "lumo", wp: "nebula", icons: "glass", bar: "glass", pic: false };
+  assert.equal(W.lookSame(W.LOOK_SETS.glass, now), true);
+  assert.equal(W.lookSame(W.LOOK_SETS.calm, now), false);
+  assert.equal(W.lookSame({ skin: "lumo" }, now), true, "a part a look leaves out matches");
+  assert.equal(W.lookSame(W.LOOK_SETS.glass, Object.assign({}, now, { wp: "", pic: true })), true);
+  assert.equal(W.LOOK_BUILT.length, 4);
+  W.SEASONS.forEach((k) => assert.ok(W.LOOK_SETS[k], k));
+});
+
+test("LOOKS-1: every look names a real skin, wallpaper, icon pack and bar look", () => {
+  const sh = read("shell.js"), sb = read("smartbar.js");
+  const skins = sh.slice(sh.indexOf("var SKINS = ["), sh.indexOf("var DEFAULT_WALLPAPER"));
+  const wps = sh.slice(sh.indexOf("var WALLPAPERS = ["), sh.indexOf("// ---------- Auto-backup"));
+  const packs = sh.match(/var ICON_PACKS = \[([^\]]*)\]/)[1];
+  const bars = sb.match(/var LOOKS = \[([^\]]*)\]/)[1];
+  Object.entries(W.LOOK_SETS).forEach(([id, L]) => {
+    assert.ok(skins.includes('id: "' + L.skin + '"'), id + " skin");
+    assert.ok(wps.includes('id: "' + L.wp + '"'), id + " wallpaper");
+    assert.ok(packs.includes('"' + L.icons + '"'), id + " icons");
+    assert.ok(bars.includes('"' + L.bar + '"'), id + " bar");
+  });
+});
+
+test("seasons: Orthodox Easter, Christmas, the months; the key names the season's start year", () => {
+  assert.equal(W.easterOf(2026).toDateString(), new Date(2026, 3, 12).toDateString());
+  assert.equal(W.easterOf(2027).toDateString(), new Date(2027, 4, 2).toDateString());
+  assert.equal(W.easterOf(2025).toDateString(), new Date(2025, 3, 20).toDateString());
+  assert.deepEqual(W.seasonOf(new Date(2026, 11, 22)), { id: "christmas", key: "christmas:2026" });
+  assert.deepEqual(W.seasonOf(new Date(2027, 0, 3)), { id: "christmas", key: "christmas:2026" });
+  assert.deepEqual(W.seasonOf(new Date(2027, 0, 7)), { id: "winter", key: "winter:2026" });
+  assert.equal(W.seasonOf(new Date(2026, 3, 5)).id, "easter");
+  assert.equal(W.seasonOf(new Date(2026, 3, 19)).id, "easter");
+  assert.equal(W.seasonOf(new Date(2026, 3, 20)).id, "spring");
+  assert.equal(W.seasonOf(new Date(2026, 6, 1)).id, "summer");
+  assert.equal(W.seasonOf(new Date(2026, 9, 1)).id, "autumn");
+});
+
+test("Π17 wiring: looks only from a press, picture kept, frame media never of a locked app or in Sensitive work", () => {
+  const src = read("widgets.js"), sh = read("shell.js");
+  assert.match(sh, /looks: \{ now: wgLookNow, apply: wgLookApply, swatch: wgLookSwatch \}/);
+  assert.match(sh, /weatherPeek: wxPeekData,/);
+  assert.match(sh, /media: function \(\) \{ return qsMedia\(\)\.concat\(wgFrameMedia\(\)\); \},/);
+  const fm = sh.slice(sh.indexOf("function wgFrameMedia("), sh.indexOf("function wgLookNow("));
+  assert.match(fm, /if \(strictLevelNow\(\)\) return out;/);
+  assert.match(fm, /appLockSet\(id\)/);
+  const ap = sh.slice(sh.indexOf("function wgLookApply("), sh.indexOf("function wgLookSwatch("));
+  assert.match(ap, /!wpPicOn\(\)/, "a picture wallpaper is never replaced");
+  // Only lookUse applies a look, and only buttons call it.
+  assert.equal((src.match(/L\.apply\(/g) || []).length, 1);
+  const calls = src.match(/lookUse\([^)]*\)/g) || [];
+  assert.ok(calls.length >= 3);
+  const lk = src.slice(src.indexOf("    looks: function (c) {"), src.indexOf("    // PHONE-1:"));
+  assert.doesNotMatch(lk.replace(/btn\([^\n]*lookUse[^\n]*\n/g, ""), /lookUse\(/, "the card itself never applies a look");
+  assert.match(src, /el\("span", null, name\)/, "a saved look's name through textContent");
 });

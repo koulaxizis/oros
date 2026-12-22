@@ -20596,6 +20596,76 @@
     }
     return null;
   }
+  // NOWPLAY-2 (Π17 W-2): what plays in an app window kept open in the
+  // background (multitasking) or at the side: its <audio> / <video>
+  // (same origin) and what it gave its own Media Session (title, artist,
+  // cover). Play / Pause only (its own Next / Previous stay in the app).
+  // Not the shell's own players (they are rows already), not a locked
+  // app, nothing while Sensitive work is on. The element that played
+  // last stays (paused) so the card can start it again.
+  var wgFmLast = {};
+  function wgFrameMedia() {
+    var out = [], own = { music: 1, podcasts: 1, radio: 1, mixer: 1 }, wins = [];
+    if (strictLevelNow()) return out;
+    mtList().forEach(function (r) { if (r && r.el && r.app) wins.push([r.el, r.app.id]); });
+    if (mt && mt.side && mt.side.el && mt.side.app) wins.push([mt.side.el, mt.side.app.id]);
+    var seen = {};
+    wins.forEach(function (w) {
+      var id = w[1];
+      if (own[id] || seen[id] || appLockSet(id)) return;
+      seen[id] = 1;
+      var win = null, d = null;
+      try { win = w[0].contentWindow; d = win && win.document; } catch (e) { return; }
+      if (!d || !d.querySelectorAll) return;
+      var els = [].slice.call(d.querySelectorAll("audio, video"));
+      var m = els.filter(function (x) { return !x.paused && !x.ended; })[0] || null;
+      if (m) wgFmLast[id] = m;
+      else if (wgFmLast[id] && d.contains(wgFmLast[id]) && !wgFmLast[id].ended && wgFmLast[id].currentSrc) m = wgFmLast[id];
+      else { delete wgFmLast[id]; return; }
+      var md = null, title = "", art = "";
+      try { md = win.navigator.mediaSession && win.navigator.mediaSession.metadata; } catch (e) {}
+      if (md && md.title) title = String(md.title).slice(0, 200) + (md.artist ? " · " + String(md.artist).slice(0, 120) : "");
+      try {
+        var a = md && md.artwork && md.artwork[0], src = a ? String(a.src || "") : "";
+        if (/^(blob:|https:\/\/|data:image\/)/i.test(src)) art = src;
+      } catch (e) {}
+      var k = "app." + id, name = window.t(k);
+      var dur = isFinite(m.duration) ? +m.duration || 0 : 0;
+      var el = m;
+      out.push({ id: id, name: name === k ? id : name, playing: !el.paused, title: title, art: art,
+        pos: +el.currentTime || 0, dur: dur, live: !isFinite(el.duration),
+        toggle: function () { if (el.paused) { try { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } else el.pause(); },
+        open: function () { openAppById(id); } });
+    });
+    return out;
+  }
+  // LOOKS-1 (Π17 W-3): the look shown now, applying one, and its tile.
+  // A picture wallpaper (wppic) is never replaced: the look keeps it.
+  function wgLookNow() {
+    var sb = window.orosSmartBar && window.orosSmartBar.snapshot ? window.orosSmartBar.snapshot() : null;
+    var pic = wpPicOn();
+    var wp = pic ? "" : state.wallpaper;
+    if (wp === "custom" && !(state.wpart && wpArt())) wp = "";
+    return { skin: state.skin, wp: wp, icons: state.icons, bar: sb ? (sb.look || "") : "", pic: pic };
+  }
+  function wgLookApply(L) {
+    if (!L || typeof L !== "object") return false;
+    if (typeof L.skin === "string" && isValidSkin(L.skin)) setSkinUser(L.skin);
+    var wp = typeof L.wp === "string" ? L.wp : "";
+    if (wp && wp !== state.wallpaper && findWallpaper(wp) && !wpPicOn() && !(wp === "custom" && !(state.wpart && wpArt()))) {
+      wpdirOff();                            // WPDIR-1: a pick ends "From a folder"
+      setWallpaperUser(wp);
+    }
+    if (typeof L.icons === "string" && iconsCanon(L.icons)) setIconsUser(L.icons);
+    if (typeof L.bar === "string" && window.orosSmartBar && window.orosSmartBar.setLook) window.orosSmartBar.setLook(L.bar);
+    settingsNotify();
+    return true;
+  }
+  function wgLookSwatch(L) {
+    var w = L && typeof L.wp === "string" ? findWallpaper(L.wp) : null, col = "";
+    SKINS.forEach(function (sk) { if (L && sk.id === L.skin) col = sk.color; });
+    return { bg: w && w.css ? w.css : "", accent: col };
+  }
   // Desktop widgets (widgets.js): the weather card reads the tray's
   // cache, so the shell keeps fetching while that card is shown.
   function wgWantsWeather() {
@@ -20999,7 +21069,11 @@
       openDay: function (ymd) { window.__orosOpenCalendar("-", ymd); },
       appName: function (id) { var k = "app." + id, v = window.t(k); return v === k ? "" : v; },
       weather: wgWeather,
-      media: qsMedia,
+      weatherPeek: wxPeekData,              // WG-WX (Π17): the next hours and days
+      // NOWPLAY-2 (Π17): the shell's players, then what plays in an app's
+      // own window (its Media Session), never a locked app's
+      media: function () { return qsMedia().concat(wgFrameMedia()); },
+      looks: { now: wgLookNow, apply: wgLookApply, swatch: wgLookSwatch },   // LOOKS-1 (Π17)
       mediaArt: wgMediaArt,                 // WG-MEDIA-2: the cover of what plays
       mediaTint: coverTintFor,              // COVERTINT-1: its colours
       mediaLight: { kit: wpVizKit, tap: wgMediaTap, frame: function () { return wgTap ? wgTap.h.vizFrame() : null; } },

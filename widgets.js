@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — widgets.js (desktop widgets, v1.7.0)
+// orOS — widgets.js (desktop widgets, v1.8.0)
 // ------------------------------------------------------------
 // A shell component, like launcher.js and qsettings.js: it runs IN the
 // shell document and keeps its own device-local storage. shell.js calls
@@ -47,10 +47,24 @@
 //     desktop: Focus / Break, Start / Pause / Resume, Skip, ±5 min. Same
 //     record as Time (oros-time-pmrun) and the same engine alarm, so
 //     Time, the smart bar's Focus card and this card always agree.
+//   • Π17 (1.8.0, Chris 2026-12-22): every card has a size, Small /
+//     Medium / Large (its menu); the Large Clock is the big clock (full
+//     width digits, the date and Time's first world clock). Weather at
+//     Medium adds the next hours, at Large also three days. "Screen time
+//     and focus": today's total and top apps on this device (only while
+//     Settings › Screen time is on) and the Focus timer's Start / Pause.
+//     Playing also shows what plays in an app window kept open (its Media
+//     Session: title, artist, cover; Play / Pause). "Looks": one-click
+//     sets of skin + wallpaper + icon pack + top bar look (four of orOS,
+//     up to six saved), the season's look offered in its season (Winter,
+//     Spring, Summer, Autumn, Christmas, Easter), never applied by itself;
+//     "Back to the previous look" (oros-wg-lookback, device-local). A
+//     picture wallpaper is never replaced by a look.
 //
 // oros-widgets (device-local; since LOOK-1 shared between computers by the
 // shell's "look" slice, phones keep their own):
-//   { v:1, list: ["clock","calendar",…] [, clock] }   order = list order
+//   { v:1, list: ["clock","calendar",…] [, clock] [, size: { <kind>: "s"|"l" }]
+//     [, looks: [{ skin, wp, icons, bar, n }] (at most 6)] }   order = list order
 //   Absent = the default: clock, calendar, today, weather on a wide
 //   screen that is not a phone; none on a phone or a narrow window.
 //
@@ -60,25 +74,145 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.7.0";
+  var VER = "1.8.0";
   var KEY = "oros-widgets";
   var START_KEY = "oros-start";
   // First steps, in order. "install" only where the browser offers it
   // or orOS already runs installed.
   var STEPS = ["note", "task", "wall", "icons", "import", "sync", "phone", "assistant", "install"];
-  var KINDS = ["start", "clock", "calendar", "today", "pomo", "weather", "media", "sync", "phone"];
+  var KINDS = ["start", "clock", "calendar", "today", "pomo", "screen", "weather", "media", "looks", "sync", "phone"];
   var DEFAULT = ["clock", "calendar", "today", "weather"];
   var WIDE = 760;
 
   // ---------- 1. Model (pure) ----------
   var CLOCK_STYLES = ["auto", "digits", "dots"];
+  // WG-SIZE (Π17 W-1): Small / Medium / Large per card; Medium is the
+  // card as it always was and is not stored.
+  var SIZES = ["s", "m", "l"];
   function norm(v) {
     if (!v || typeof v !== "object" || !Array.isArray(v.list)) return null;
     var out = [];
     v.list.forEach(function (k) { if (KINDS.indexOf(k) !== -1 && out.indexOf(k) === -1) out.push(k); });
     var r = { v: 1, list: out };
     if (v.clock === "digits" || v.clock === "dots") r.clock = v.clock;
+    var sz = sizeNorm(v.size);
+    if (sz) r.size = sz;
+    if (Array.isArray(v.looks)) {
+      var ls = [];
+      v.looks.forEach(function (o) { var n = lookNorm(o); if (n && ls.length < LOOK_MAX) ls.push(n); });
+      if (ls.length) r.looks = ls;
+    }
     return r;
+  }
+  function sizeNorm(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    var out = {}, any = false;
+    Object.keys(v).forEach(function (k) { if (KINDS.indexOf(k) !== -1 && (v[k] === "s" || v[k] === "l")) { out[k] = v[k]; any = true; } });
+    return any ? out : null;
+  }
+  function sizeOf(st, kind) { return (st && st.size && st.size[kind]) || "m"; }
+  // The sizes after a choice: Medium takes the card out of the map.
+  function sizeSetOf(st, kind, size) {
+    var out = {};
+    if (st && st.size) Object.keys(st.size).forEach(function (k) { out[k] = st.size[k]; });
+    if (size === "s" || size === "l") out[kind] = size; else delete out[kind];
+    return out;
+  }
+  // How many rows a list card shows at each size.
+  function rowsFor(size, s, m, l) { return size === "s" ? s : size === "l" ? l : m; }
+
+  // WG-ZONE (Π17 W-1): the big clock's second place is Time's first
+  // world clock. Its offset from here in minutes, from Intl (no table).
+  function tzOffset(tz, ms) {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric",
+        hour: "numeric", minute: "numeric" }).formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+      var asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+      return Math.round((asUtc - Math.floor(ms / 60000) * 60000) / 60000);
+    } catch (e) { return null; }
+  }
+  // "+1", "−2", "+5:30"; "" for the same time.
+  function zoneDiff(min) {
+    if (!min) return "";
+    var a = Math.abs(min), h = Math.floor(a / 60), m = a % 60;
+    return (min > 0 ? "+" : "\u2212") + h + (m ? ":" + String(m).padStart(2, "0") : "");
+  }
+  // The first zone of Time's data (oros-time-data), with its city.
+  function zoneOfTime(raw) {
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e) { return null; }
+    var z = d && Array.isArray(d.zones) ? d.zones[0] : null;
+    if (typeof z === "string") z = { tz: z };
+    if (!z || typeof z.tz !== "string" || !/^[A-Za-z_]+(\/[A-Za-z0-9_+\-]+){0,2}$/.test(z.tz)) return null;
+    var city = typeof z.city === "string" && z.city.trim() ? z.city.trim().slice(0, 40) : z.tz.split("/").pop().replace(/_/g, " ");
+    return { tz: z.tz, city: city };
+  }
+
+  // Screen time (Π17 W-2): the apps of today, longest first, the
+  // desktop and Sensitive work (no name) left out of the list.
+  function stTop(use, n) {
+    if (!use || !use.on || !Array.isArray(use.apps)) return [];
+    return use.apps.filter(function (a) { return a && a.name && a.secs >= 60; }).slice(0, Math.max(0, n));
+  }
+  // { h, m } of a number of seconds (whole minutes).
+  function hm(secs) { var m = Math.floor(Math.max(0, +secs || 0) / 60); return { h: Math.floor(m / 60), m: m % 60 }; }
+
+  // LOOKS-1 (Π17 W-3): a look is a skin, a wallpaper, an icon pack and
+  // the top bar's look, applied as one set and only by a press. The
+  // shell checks each part when it applies it.
+  var LOOK_MAX = 6;
+  var LOOK_ID = /^[a-z][a-z0-9]{0,23}$/;
+  var LOOK_SETS = {
+    calm:      { skin: "adwaita",    wp: "dusk",     icons: "classic",   bar: "" },
+    glass:     { skin: "lumo",       wp: "nebula",   icons: "glass",     bar: "glass" },
+    paper:     { skin: "oros",       wp: "sand",     icons: "paper",     bar: "solid" },
+    signal:    { skin: "signal",     wp: "dots",     icons: "thin",      bar: "midnight" },
+    winter:    { skin: "fedora",     wp: "nordic",   icons: "round",     bar: "glass" },
+    spring:    { skin: "mint",       wp: "aurora",   icons: "colourful", bar: "islands" },
+    summer:    { skin: "zorin",      wp: "terrazzo", icons: "rainbow",   bar: "islands" },
+    autumn:    { skin: "popos",      wp: "ember",    icons: "paper",     bar: "solid" },
+    christmas: { skin: "debian",     wp: "forest",   icons: "colourful", bar: "glass" },
+    easter:    { skin: "elementary", wp: "plum",     icons: "round",     bar: "islands" }
+  };
+  var LOOK_BUILT = ["calm", "glass", "paper", "signal"];
+  var SEASONS = ["winter", "spring", "summer", "autumn", "christmas", "easter"];
+  function lookNorm(o) {
+    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+    var r = {};
+    ["skin", "wp", "icons"].forEach(function (k) { if (typeof o[k] === "string" && LOOK_ID.test(o[k])) r[k] = o[k]; });
+    if (typeof o.bar === "string" && (o.bar === "" || LOOK_ID.test(o.bar))) r.bar = o.bar;
+    if (!r.skin && !r.wp && !r.icons && r.bar === undefined) return null;
+    if (typeof o.n === "string") {
+      var n = o.n.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 40);
+      if (n) r.n = n;
+    }
+    return r;
+  }
+  // The same look: every part the look sets is as it is now.
+  function lookSame(a, now) {
+    if (!a || !now) return false;
+    // A picture wallpaper is never replaced by a look: it matches any.
+    return ["skin", "wp", "icons", "bar"].every(function (k) { return a[k] === undefined || a[k] === now[k] || (k === "wp" && !!now.pic); });
+  }
+  // Orthodox Easter (Julian computus) as a date of the Gregorian calendar
+  // (the +13 days hold from 1900 to 2099).
+  function easterOf(y) {
+    var a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+    var x = d + e + 114;
+    return new Date(y, Math.floor(x / 31) - 1, (x % 31) + 1 + 13);
+  }
+  // The season of a day: Christmas 1 Dec – 6 Jan, Easter from the week
+  // before to the week after, else the season of the month (north).
+  // key: the season and the year it began, for "Not now".
+  function seasonOf(d) {
+    var y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+    var at = new Date(y, m - 1, day).getTime(), E = easterOf(y).getTime(), W = 7 * 86400000;
+    var id;
+    if (m === 12 || (m === 1 && day <= 6)) id = "christmas";
+    else if (at >= E - W - 3600000 && at <= E + W + 3600000) id = "easter";
+    else id = m <= 2 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : m <= 11 ? "autumn" : "winter";
+    return { id: id, key: id + ":" + (m <= 2 && (id === "winter" || id === "christmas") ? y - 1 : y) };
   }
   // SIGNAL-1: Automatic = dots with the Signal skin.
   function clockMode(st, skin) { return st === "digits" || st === "dots" ? st : (skin === "signal" ? "dots" : "digits"); }
@@ -285,7 +419,7 @@
     var hay = fold(it.name + " " + (placeName || ""));
     return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
   }
-  var PREVIEW_PAINT = ["clock", "calendar", "today", "pomo", "weather", "phone", "sync"];
+  var PREVIEW_PAINT = ["clock", "calendar", "today", "pomo", "screen", "weather", "looks", "phone", "sync"];
 
   var model = { VER: VER, KINDS: KINDS, DEFAULT: DEFAULT, STEPS: STEPS, norm: norm, parse: parse, listOf: listOf,
                 toggle: toggle, move: move, monthGrid: monthGrid, ymdOf: ymdOf,
@@ -293,7 +427,11 @@
                 phoneUrlOf: phoneUrlOf, CLOCK_STYLES: CLOCK_STYLES, clockMode: clockMode, GLYPHS: GLYPHS,
                 dotCells: dotCells, hhmm: hhmm, fold: fold, galMatchOf: galMatchOf, PREVIEW_PAINT: PREVIEW_PAINT,
                 PM_KEY: PM_KEY, PM_STEP: PM_STEP, pmNorm: pmNorm, pmParse: pmParse, pmRecord: pmRecord, pmSettle: pmSettle, pmLens: pmLens,
-                pmLeft: pmLeft, pmStartOf: pmStartOf, pmPauseOf: pmPauseOf, pmSkipOf: pmSkipOf, pmPlusOf: pmPlusOf, pmClock: pmClock };
+                pmLeft: pmLeft, pmStartOf: pmStartOf, pmPauseOf: pmPauseOf, pmSkipOf: pmSkipOf, pmPlusOf: pmPlusOf, pmClock: pmClock,
+                SIZES: SIZES, sizeNorm: sizeNorm, sizeOf: sizeOf, sizeSetOf: sizeSetOf, rowsFor: rowsFor,
+                tzOffset: tzOffset, zoneDiff: zoneDiff, zoneOfTime: zoneOfTime, stTop: stTop, hm: hm,
+                LOOK_MAX: LOOK_MAX, LOOK_SETS: LOOK_SETS, LOOK_BUILT: LOOK_BUILT, SEASONS: SEASONS,
+                lookNorm: lookNorm, lookSame: lookSame, easterOf: easterOf, seasonOf: seasonOf };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
 
@@ -323,10 +461,16 @@
   function wide() { return (root.innerWidth || 0) >= WIDE; }
   function list() { return listOf(stored(), wide(), phone()); }
   function clockStyle() { var s = stored(); return (s && s.clock) || "auto"; }
-  function save(l, clock) {
+  // patch: { clock, size, looks } (a part left out stays as stored).
+  function save(l, patch) {
+    var st = stored() || {}, p = patch || {};
     var rec = { v: 1, list: l };
-    var c = clock === undefined ? clockStyle() : clock;
+    var c = "clock" in p ? p.clock : st.clock;
     if (c === "digits" || c === "dots") rec.clock = c;
+    var sz = sizeNorm("size" in p ? p.size : st.size);
+    if (sz) rec.size = sz;
+    var lk = "looks" in p ? p.looks : st.looks;
+    if (lk && lk.length) rec.looks = lk.slice(0, LOOK_MAX);
     try { localStorage.setItem(KEY, JSON.stringify(rec)); }
     catch (e) { call(function () { host.toast(t("wg.savefail")); }); }
     render();
@@ -481,6 +625,71 @@
     ".wg-ga .wg-btn:not(.wg-gadd) { width: 36px; height: 36px; }",
     ".wg-ga .wg-btn:disabled { opacity: .3; cursor: default; }",
     "@media (max-width: 480px) { .wg-gi { flex-direction: column; align-items: stretch; } .wg-prev { flex-basis: auto; max-height: 100px; } }",
+    // WG-SIZE: Small / Large (Medium is the card as before)
+    ".wg-card.wg-sz-s { padding: 8px 12px; }",
+    ".wg-sz-s .wg-head { min-height: 24px; margin-bottom: 2px; }",
+    ".wg-sz-s .wg-time { font-size: 30px; }",
+    ".wg-sz-s .wg-dots { height: 30px; }",
+    ".wg-sz-s .wg-date { font-size: 12.5px; }",
+    ".wg-sz-l .wg-time { font-size: 74px; letter-spacing: -2px; line-height: 1; }",
+    ".wg-sz-l .wg-dots { height: 72px; }",
+    ".wg-sz-l .wg-date { font-size: 16px; }",
+    ".wg-zone { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 14px; }",
+    ".wg-zone b { font-size: 20px; font-variant-numeric: tabular-nums; }",
+    ".wg-zone span:last-child { margin-left: auto; color: var(--text-dim); font-size: 12px; font-variant-numeric: tabular-nums; }",
+    ".wg-sz-s .wg-cover { width: 40px; height: 40px; font-size: 18px; }",
+    ".wg-sz-l .wg-cover { width: 88px; height: 88px; font-size: 34px; border-radius: 14px; }",
+    ".wg-sz-s .wg-pm-t { font-size: 30px; }",
+    ".wg-sz-s .wg-qr, .wg-sz-s .wg-qr-wait { width: 84px; height: 84px; }",
+    ".wg-strip .wg-card.wg-sz-s { flex-basis: min(210px, 70vw); }",
+    ".wg-strip .wg-card.wg-sz-l { flex-basis: min(380px, 92vw); }",
+    // Weather at M / L: the next hours and three days
+    ".wg-wx-hrs { display: flex; gap: 2px; overflow: hidden; margin-top: 6px; }",
+    ".wg-wx-h { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11.5px; font-variant-numeric: tabular-nums; }",
+    ".wg-wx-h svg { width: 22px; height: 22px; }",
+    ".wg-wx-h b { font-size: 13px; }",
+    ".wg-wx-h .wg-pop, .wg-wx-d .wg-pop { color: var(--accent-hover, var(--accent)); font-size: 10.5px; min-height: 13px; }",
+    ".wg-wx-days { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 6px; }",
+    ".wg-wx-d { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 30px; font-variant-numeric: tabular-nums; }",
+    ".wg-wx-d svg { width: 22px; height: 22px; flex: none; }",
+    ".wg-wx-d .wg-dn { flex: 1; text-transform: capitalize; }",
+    ".wg-wx-d .wg-mn { color: var(--text-dim); }",
+    ".wg-sz-s .wg-wx .wg-temp { font-size: 26px; }",
+    ".wg-sz-s .wg-wx svg { width: 34px; height: 34px; }",
+    // Screen time and focus (Π17 W-2)
+    ".wg-st-go { display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left; padding: 2px 4px; flex-wrap: wrap; }",
+    ".wg-st-tot { font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }",
+    ".wg-st-lbl { font-size: 12.5px; color: var(--text-dim); }",
+    ".wg-st-app { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; padding: 4px 6px; font-size: 13px; }",
+    ".wg-st-app .wg-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+    ".wg-st-app .wg-n { color: var(--text-dim); font-size: 12px; font-variant-numeric: tabular-nums; }",
+    ".wg-st-app .wg-bar { grid-column: 1 / -1; height: 4px; margin: 0; }",
+    ".wg-st-focus { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }",
+    ".wg-st-focus .wg-pm-go { flex: 1; min-width: 0; flex-direction: row; align-items: baseline; gap: 8px; }",
+    ".wg-st-ft { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }",
+    ".wg-st-focus .wg-btn.wg-act { min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); font-weight: 700; }",
+    // Looks (Π17 W-3)
+    ".wg-lk-sea { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin-bottom: 8px; border: 1px solid var(--accent); border-radius: 12px; }",
+    ".wg-lk-sea .wg-what { font-size: 13.5px; font-weight: 700; }",
+    ".wg-lk-row { display: flex; gap: 6px; flex-wrap: wrap; }",
+    ".wg-lk-row .wg-btn { min-height: 36px; padding: 0 12px; border: 1px solid var(--border); font-size: 13px; }",
+    ".wg-lk-row .wg-btn.wg-act { background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); border-color: var(--accent); font-weight: 700; }",
+    ".wg-lk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }",
+    ".wg-sz-l .wg-lk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }",
+    ".wg-lk { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 58px; padding: 6px 8px; text-align: left;",
+    "  border: 2px solid var(--border); border-radius: 12px; background: var(--bg); color: #fff; overflow: hidden; }",
+    ".wg-sz-s .wg-lk { min-height: 40px; }",
+    ".wg-lk[aria-pressed=\"true\"] { border-color: var(--accent); }",
+    ".wg-lk::before { content: \"\"; position: absolute; top: 7px; left: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--lk-a, var(--accent)); }",
+    ".wg-lk span { position: relative; font-size: 12.5px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+    ".wg-lk-x { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; font-size: 16px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }",
+    ".wg-lk-cell { position: relative; }",
+    ".wg-lk-cell .wg-lk { width: 100%; }",
+    ".wg-lk-foot { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }",
+    ".wg-lk-foot .wg-btn { min-height: 36px; padding: 0 10px; border: 1px solid var(--border); font-size: 13px; }",
+    ".wg-lk-note { font-size: 12px; color: var(--text-dim); margin-top: 6px; }",
+    "html[data-oros-contrast=\"high\"] .wg-lk { background: var(--bg) !important; color: var(--text); }",
+    "html[data-oros-contrast=\"high\"] .wg-lk span, html[data-oros-contrast=\"high\"] .wg-lk-x { text-shadow: none; color: var(--text); }",
     ".wg-dlg-foot { display: flex; justify-content: flex-end; margin-top: 12px; }",
     ".wg-dlg-foot .wg-btn { padding: 8px 16px; min-height: 40px; background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); font-weight: 700; }"
   ].join("\n");
@@ -586,10 +795,16 @@
       else if (desk.firstChild !== box) desk.insertBefore(box, desk.firstChild);
     } else if (box.parentNode !== desk) desk.appendChild(box);
     box.setAttribute("aria-label", t("wg.title"));
-    var keep = {};
+    var keep = {}, st = stored();
     l.forEach(function (kind) {
       var c = cards[kind] || makeCard(kind);
       keep[kind] = c;
+      var z = sizeOf(st, kind);
+      if (c.size !== z) {
+        c.size = z;
+        c.key = "";
+        SIZES.forEach(function (x) { c.node.classList.toggle("wg-sz-" + x, x === z); });
+      }
       box.appendChild(c.node);          // appendChild moves: list order
     });
     Object.keys(cards).forEach(function (k) { if (!keep[k]) cards[k].node.remove(); });
@@ -694,9 +909,13 @@
     if (kind === "clock") {
       var cs = clockStyle();
       CLOCK_STYLES.forEach(function (st) {
-        items.push([t("wg.clock." + st), function () { save(list(), st); }, cs === st]);
+        items.push([t("wg.clock." + st), function () { save(list(), { clock: st }); }, cs === st]);
       });
     }
+    var sz = sizeOf(stored(), kind);
+    SIZES.forEach(function (z) {
+      items.push([t("wg.size." + z), function () { save(list(), { size: sizeSetOf(stored(), kind, z) }); }, sz === z]);
+    });
     items.push([t("wg.edit"), edit]);
     items.forEach(function (it) {
       var b = btn("", it[0], function () { closeMenu(); it[1](); });
@@ -906,6 +1125,7 @@
   }
   // Repaint a card's body only when what it shows changed.
   function fill(c, key, build) {
+    key = key + "|" + (c.size || "m");
     if (c.key === key) return;
     c.key = key;
     c.body.textContent = "";
@@ -944,7 +1164,83 @@
     if (was.mode === "run" && was.alarmId && was.alarmId !== next.alarmId && A) call(function () { A.remove(was.alarmId); });
     var rec = pmRecord(next);
     try { if (rec) localStorage.setItem(PM_KEY, JSON.stringify(rec)); else localStorage.removeItem(PM_KEY); } catch (e) {}
-    if (cards.pomo) { cards.pomo.key = ""; PAINT.pomo(cards.pomo); }
+    ["pomo", "screen"].forEach(function (k) { if (cards[k]) { cards[k].key = ""; PAINT[k](cards[k]); } });
+  }
+
+  // WG-ZONE: Time's first world clock now, or null (none, or a zone this
+  // browser does not know).
+  function zoneNow(now, l) {
+    var raw = null;
+    try { raw = localStorage.getItem("oros-time-data"); } catch (e) {}
+    var z = zoneOfTime(raw);
+    if (!z) return null;
+    var off = tzOffset(z.tz, now.getTime());
+    if (off === null) return null;
+    var time = call(function () { return now.toLocaleTimeString(l, { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: z.tz }); });
+    if (!time) return null;
+    return { city: z.city, time: time, diff: zoneDiff(off + now.getTimezoneOffset()) };
+  }
+
+  // "2 h 05 min", "35 min", "< 1 min"
+  function durText(secs) {
+    var x = hm(secs);
+    if (x.h) return t("wg.screen.hm").replace("{h}", x.h).replace("{m}", String(x.m).padStart(2, "0"));
+    return x.m ? t("wg.screen.min").replace("{m}", x.m) : t("wg.screen.lt");
+  }
+
+  // LOOKS-1: the look before the last one applied (device-local, so a
+  // look tried on this computer can always be undone here) and the
+  // season whose offer was put aside.
+  var LOOK_BACK_KEY = "oros-wg-lookback", LOOK_SEA_KEY = "oros-wg-season";
+  function lookBackRead() {
+    try { return lookNorm(JSON.parse(localStorage.getItem(LOOK_BACK_KEY) || "null")); } catch (e) { return null; }
+  }
+  function lookSeasonHidden(k) { try { return localStorage.getItem(LOOK_SEA_KEY) === k; } catch (e) { return false; } }
+  function lookSeasonHide(k) {
+    try { localStorage.setItem(LOOK_SEA_KEY, k); } catch (e) {}
+    if (cards.looks) { cards.looks.key = ""; PAINT.looks(cards.looks); }
+  }
+  function lookPart(cur) { var o = {}; ["skin", "wp", "icons", "bar"].forEach(function (k) { if (cur[k] !== undefined && cur[k] !== null) o[k] = cur[k]; }); return lookNorm(o); }
+  // Apply a look (only ever from a press). The look shown now is kept
+  // first, so "Back to the previous look" can bring it back.
+  function lookUse(look, cur, goingBack) {
+    var L = host.looks;
+    if (!L || !look) return;
+    var was = lookPart(cur || {});
+    if (!call(function () { return L.apply(look); })) return;
+    try {
+      if (goingBack) localStorage.removeItem(LOOK_BACK_KEY);
+      else if (was) localStorage.setItem(LOOK_BACK_KEY, JSON.stringify(was));
+    } catch (e) {}
+    setTimeout(function () { if (cards.looks) { cards.looks.key = ""; PAINT.looks(cards.looks); } }, 120);
+  }
+  function lookSave(cur) {
+    var mine = ((stored() || {}).looks || []).slice();
+    var lk = lookPart(cur);
+    if (!lk || mine.length >= LOOK_MAX) return;
+    mine.push(lk);
+    save(list(), { looks: mine });
+  }
+  function lookDrop(i) {
+    var mine = ((stored() || {}).looks || []).slice();
+    if (i < 0 || i >= mine.length) return;
+    mine.splice(i, 1);
+    save(list(), { looks: mine });
+  }
+  // A tile: the wallpaper as its background and the skin's colour as a
+  // dot (both the shell's own constants), its name through textContent.
+  function lookTile(look, name, cur, i) {
+    var cell = el("div", "wg-lk-cell");
+    var on = lookSame(look, cur);
+    var b = btn("wg-lk", null, function () { if (!on) lookUse(look, cur); }, name + (on ? " · " + t("wg.looks.on") : ""));
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    var sw = call(function () { return host.looks.swatch(look); }) || {};
+    if (typeof sw.bg === "string" && sw.bg) b.style.background = sw.bg;
+    if (typeof sw.accent === "string" && /^#[0-9a-f]{6}$/i.test(sw.accent)) b.style.setProperty("--lk-a", sw.accent);
+    b.appendChild(el("span", null, name));
+    cell.appendChild(b);
+    if (i >= 0) cell.appendChild(btn("wg-lk-x", "×", function () { lookDrop(i); }, t("wg.looks.remove").replace("{n}", name)));
+    return cell;
   }
 
   var startFacts = null, startAt = 0;
@@ -1004,24 +1300,35 @@
       var time = now.toLocaleTimeString(l, { hour: "2-digit", minute: "2-digit", hour12: false });
       var date = now.toLocaleDateString(l, { weekday: "long", day: "numeric", month: "long" });
       var mode = clockMode(clockStyle(), doc.documentElement.getAttribute("data-skin"));
-      fill(c, time + date + mode, function (b) {
-        var go = btn("wg-clock", null, function () { host.open("time"); }, t("app.time") + " · " + time);
+      // WG-ZONE: the big clock also shows Time's first world clock.
+      var z2 = c.size === "l" ? zoneNow(now, l) : null;
+      fill(c, time + date + mode + (z2 ? z2.city + z2.time + z2.diff : ""), function (b) {
+        var go = btn("wg-clock", null, function () { host.open("time"); }, t("app.time") + " · " + time + (z2 ? " · " + z2.city + " " + z2.time : ""));
         if (mode === "dots") go.appendChild(dotSvg(hhmm(now)));
         else go.appendChild(el("div", "wg-time", time));
         go.appendChild(el("div", "wg-date", date));
+        if (z2) {
+          var z = el("div", "wg-zone");
+          z.appendChild(el("span", null, z2.city));
+          z.appendChild(el("b", null, z2.time));
+          z.appendChild(el("span", null, z2.diff ? t("wg.clock.diff").replace("{d}", z2.diff) : t("wg.clock.same")));
+          go.appendChild(z);
+        }
         b.appendChild(go);
       });
     },
     calendar: function (c) {
       var now = new Date(), today = ymdOf(now);
-      if (!calAt) calAt = { y: now.getFullYear(), m: now.getMonth() };
+      if (!calAt || c.size === "s") calAt = { y: now.getFullYear(), m: now.getMonth() };
       var l = loc();
       fill(c, today + "|" + calAt.y + "-" + calAt.m + "|" + l, function (b) {
         var nav = el("div", "wg-cal-nav");
         var title = new Date(calAt.y, calAt.m, 1).toLocaleDateString(l, { month: "long", year: "numeric" });
         nav.appendChild(btn("wg-title", title, function () { host.open("calendar"); }, t("app.calendar") + " · " + title));
-        nav.appendChild(btn("wg-arrow", "‹", function () { shiftMonth(c, -1); }, t("wg.prev")));
-        nav.appendChild(btn("wg-arrow", "›", function () { shiftMonth(c, 1); }, t("wg.next")));
+        if (c.size !== "s") {
+          nav.appendChild(btn("wg-arrow", "‹", function () { shiftMonth(c, -1); }, t("wg.prev")));
+          nav.appendChild(btn("wg-arrow", "›", function () { shiftMonth(c, 1); }, t("wg.next")));
+        }
         b.appendChild(nav);
         var g = el("div", "wg-grid");
         g.setAttribute("role", "grid");
@@ -1031,7 +1338,10 @@
           w.setAttribute("aria-hidden", "true");
           g.appendChild(w);
         }
-        monthGrid(calAt.y, calAt.m).forEach(function (week) {
+        var weeks = monthGrid(calAt.y, calAt.m);
+        // Small: only this week
+        if (c.size === "s") weeks = weeks.filter(function (w) { return w.some(function (x) { return x.ymd === today; }); }).slice(0, 1);
+        weeks.forEach(function (week) {
           week.forEach(function (cell) {
             var long = new Date(cell.y, cell.m, cell.d).toLocaleDateString(l, { weekday: "long", day: "numeric", month: "long" });
             var d = btn("wg-day" + (cell.out ? " wg-out" : "") + (cell.ymd === today ? " wg-now" : ""), String(cell.d),
@@ -1069,7 +1379,8 @@
         var names = {};
         (res.apps || []).forEach(function (a) { names[a.id] = call(function () { return host.appName(a.id); }) || a.name; });
         var listEl = el("div", "wg-list");
-        rows.slice(0, 6).forEach(function (x) {
+        var max = rowsFor(c.size, 3, 6, 10);
+        rows.slice(0, max).forEach(function (x) {
           var r = x.r;
           var row = btn("wg-row", null, function () { root.orosToday.open(r.app, r.target); },
             r.title + " · " + (names[r.app] || r.app) + (x.late ? " · " + t("wg.late") : ""));
@@ -1080,13 +1391,19 @@
         });
         if (!rows.length) listEl.appendChild(el("div", "wg-empty", t("wg.today.empty")));
         b.appendChild(listEl);
-        var more = rows.length > 6 ? t("wg.today.more").replace("{n}", rows.length - 6) : t("wg.today.open");
+        var more = rows.length > max ? t("wg.today.more").replace("{n}", rows.length - max) : t("wg.today.open");
         b.appendChild(btn("wg-foot", more, function () { host.open("today"); }));
       });
     },
     weather: function (c) {
       var w = call(function () { return host.weather(); }) || null;
+      // WG-WX (Π17 W-1): Medium adds the next hours, Large also 3 days
+      // (the top bar's own forecast, the same numbers as its peek).
+      var pk = c.size !== "s" && w && !w.off && host.weatherPeek ? call(function () { return host.weatherPeek(); }) : null;
+      var hrs = pk && Array.isArray(pk.hours) ? pk.hours.slice(0, 6) : [];
+      var days = c.size === "l" && pk && Array.isArray(pk.days) ? pk.days.slice(0, 3) : [];
       var key = w ? [w.temp, w.icon, w.place, w.at, w.off].join("|") : "none";
+      key += JSON.stringify(hrs.map(function (h) { return [h.t, h.temp, h.pop, h.code]; })) + JSON.stringify(days.map(function (d) { return [d.date, d.max, d.min, d.pop]; }));
       fill(c, key + host.lang(), function (b) {
         var go = btn("wg-wx", null, function () { host.open("weather"); }, t("app.weather"));
         if (w && !w.off && typeof w.temp === "number") {
@@ -1102,6 +1419,46 @@
           go.appendChild(el("div", "wg-empty", t(w && w.off ? "wg.wx.off" : "wg.wx.none")));
         }
         b.appendChild(go);
+        if (hrs.length) {
+          var hr = el("div", "wg-wx-hrs");
+          hrs.forEach(function (h) {
+            var cell = el("div", "wg-wx-h");
+            var pop = typeof h.pop === "number" && h.pop >= 20 ? Math.round(h.pop) + "%" : "";
+            cell.setAttribute("aria-label", t("wg.wx.hour").replace("{t}", h.t).replace("{temp}", Math.round(h.temp)) + (pop ? " · " + t("wg.wx.rain").replace("{p}", pop) : ""));
+            cell.setAttribute("role", "img");
+            cell.appendChild(el("span", null, h.t));
+            var ic2 = el("span");
+            ic2.innerHTML = h.icon || "";              // the shell's own static icon
+            ic2.setAttribute("aria-hidden", "true");
+            cell.appendChild(ic2);
+            cell.appendChild(el("b", null, Math.round(h.temp) + "°"));
+            cell.appendChild(el("span", "wg-pop", pop));
+            hr.appendChild(cell);
+          });
+          b.appendChild(hr);
+        }
+        if (days.length) {
+          var dl = el("div", "wg-wx-days");
+          var l2 = loc();
+          days.forEach(function (d, i) {
+            var p = String(d.date).split("-");
+            var name = i === 0 ? t("wg.wx.today") : new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(l2, { weekday: "long" });
+            var row = el("div", "wg-wx-d");
+            var pop = typeof d.pop === "number" && d.pop >= 20 ? Math.round(d.pop) + "%" : "";
+            row.setAttribute("role", "img");
+            row.setAttribute("aria-label", name + " · " + Math.round(d.max) + "° / " + Math.round(d.min) + "°" + (pop ? " · " + t("wg.wx.rain").replace("{p}", pop) : ""));
+            var ic3 = el("span");
+            ic3.innerHTML = d.icon || "";              // the shell's own static icon
+            ic3.setAttribute("aria-hidden", "true");
+            row.appendChild(ic3);
+            row.appendChild(el("span", "wg-dn", name));
+            row.appendChild(el("span", "wg-pop", pop));
+            row.appendChild(el("b", null, Math.round(d.max) + "°"));
+            row.appendChild(el("span", "wg-mn", Math.round(d.min) + "°"));
+            dl.appendChild(row);
+          });
+          b.appendChild(dl);
+        }
       });
     },
     // WG-MEDIA-2: the player that plays (or the first one) large: its
@@ -1114,8 +1471,8 @@
     media: function (c) {
       var list2 = call(function () { return host.media(); }) || [];
       var main = list2.filter(function (m) { return m.playing; })[0] || list2[0] || null;
-      var rest = list2.filter(function (m) { return m !== main; }).slice(0, 2);
-      var light = mediaLightOn() && !!host.mediaLight;
+      var rest = list2.filter(function (m) { return m !== main; }).slice(0, rowsFor(c.size, 0, 2, 4));
+      var light = c.size !== "s" && mediaLightOn() && !!host.mediaLight;
       var key = JSON.stringify(list2.map(function (m) { return [m.id, m.title, m.playing, !!m.next, !!m.prev, !!m.live, m.dur > 0]; })) + host.lang() + light;
       fill(c, key, function (b) {
         mediaLightStop(c);
@@ -1180,14 +1537,16 @@
       // In place, every paint: the cover once it is known, the progress.
       var mp = c.mp;
       if (!mp || !main) return;
-      var art = String(call(function () { return host.mediaArt ? host.mediaArt(main.title) : ""; }) || "");
+      // NOWPLAY-2: an app's own player gives its cover itself (its Media Session)
+      var art = typeof main.art === "string" && /^(blob:|https:\/\/|data:image\/)/i.test(main.art) ? main.art
+        : String(call(function () { return host.mediaArt ? host.mediaArt(main.title) : ""; }) || "");
       if (art !== mp.art) {
         mp.art = art;
         mp.cov.style.backgroundImage = art ? 'url("' + art.replace(/["\\\n\r]/g, "") + '")' : "";
         mp.cov.classList.toggle("wg-cover-img", !!art);
       }
       // COVERTINT-1: the player takes the cover's colours (contrast checked in the shell)
-      var tn = call(function () { return host.mediaTint ? host.mediaTint(main.title) : null; });
+      var tn = main.art ? null : call(function () { return host.mediaTint ? host.mediaTint(main.title) : null; });
       tn = tn && typeof tn.bg === "string" ? tn : null;
       if ((tn ? tn.bg + tn.tint : "") !== mp.tint) {
         mp.tint = tn ? tn.bg + tn.tint : "";
@@ -1206,6 +1565,95 @@
         call(function () { host.mediaLight.tap(!!main.playing && !covered()); });
         if (main.playing && !covered()) mp.v.wake();
       }
+    },
+
+    // Π17 W-2: today's screen time on this device (Settings › Screen
+    // time, only when it is on; read only) and the Focus timer's leg with
+    // Start / Pause (the same leg as Time and the Focus timer card).
+    screen: function (c) {
+      var S = root.orosScreenTime;
+      var u = S && typeof S.todayUse === "function" ? call(function () { return S.todayUse(); }) : null;
+      var top = stTop(u, rowsFor(c.size, 0, 3, 5));
+      var now = Date.now(), st = pmNow(now), left = pmLeft(st, now, pmLensNow());
+      var ph = t(st.phase === "break" ? "wg.pomo.break" : "wg.pomo.work");
+      var key = (u ? (u.on ? "on" : "off") : "wait") + "|" + (u && u.on ? Math.floor(u.total / 60) : "") + "|" +
+        JSON.stringify(top.map(function (a) { return [a.id, a.name, Math.floor(a.secs / 60)]; })) + st.phase + st.mode + host.lang();
+      fill(c, key, function (b) {
+        var go = btn("wg-st-go", null, function () { host.settings("screentime"); }, t("wg.screen.open"));
+        if (!u) go.appendChild(el("div", "wg-empty", "…"));
+        else if (!u.on) go.appendChild(el("div", "wg-empty", t("wg.screen.off")));
+        else {
+          go.appendChild(el("div", "wg-st-tot", durText(u.total)));
+          go.appendChild(el("div", "wg-st-lbl", t("wg.screen.today")));
+          go.setAttribute("aria-label", t("wg.screen.open") + " · " + t("wg.screen.today") + " " + durText(u.total));
+        }
+        b.appendChild(go);
+        if (u && u.on && c.size !== "s") {
+          var big = top.length ? top[0].secs : 1;
+          top.forEach(function (a) {
+            var r = el("div", "wg-st-app");
+            r.appendChild(el("span", "wg-what", a.name));
+            r.appendChild(el("span", "wg-n", durText(a.secs)));
+            var bar = el("div", "wg-bar");
+            bar.setAttribute("aria-hidden", "true");
+            var f = el("span");
+            f.style.width = Math.max(4, Math.round(100 * a.secs / Math.max(1, big))) + "%";
+            bar.appendChild(f);
+            r.appendChild(bar);
+            b.appendChild(r);
+          });
+          if (!top.length) b.appendChild(el("div", "wg-empty", t("wg.screen.none")));
+        }
+        var fo = el("div", "wg-st-focus");
+        var fgo = btn("wg-pm-go", null, function () { host.open("time"); }, t("app.time"));
+        fgo.appendChild(el("span", "wg-pm-ph", ph));
+        var tm = el("span", "wg-st-ft");
+        fgo.appendChild(tm);
+        if (st.mode === "pause") fgo.appendChild(el("span", "wg-pm-st", t("wg.pomo.paused")));
+        fo.appendChild(fgo);
+        fo.appendChild(btn("wg-act", t(st.mode === "run" ? "wg.pomo.pause" : st.mode === "pause" ? "wg.pomo.resume" : "wg.pomo.start"),
+          function () { pmAct(st.mode === "run" ? "pause" : "start"); }));
+        b.appendChild(fo);
+        c.pmT = tm;
+        c.pmGo = fgo;
+      });
+      if (c.pmT) c.pmT.textContent = pmClock(left);
+      if (c.pmGo) c.pmGo.setAttribute("aria-label", t("app.time") + " · " + ph + " " + pmClock(left));
+    },
+    // Π17 W-3 (LOOKS-1): one-click looks. The four of orOS, the ones the
+    // person saved (up to 6, in oros-widgets, so they follow the look to
+    // the other computers) and, in its season, the season's look as an
+    // offer: a look changes only with a press, never by itself, and the
+    // look before it can always come back (device-local).
+    looks: function (c) {
+      var L = host.looks;
+      var cur = L ? call(function () { return L.now(); }) : null;
+      var mine = (stored() || {}).looks || [];
+      var sea = seasonOf(new Date());
+      var hidden = lookSeasonHidden(sea.key), back = lookBackRead();
+      var key = JSON.stringify([cur, mine, sea.key, hidden, back]) + host.lang();
+      fill(c, key, function (b) {
+        if (!cur) { b.appendChild(el("div", "wg-empty", t("wg.looks.none"))); return; }
+        if (!hidden && !lookSame(LOOK_SETS[sea.id], cur)) {
+          var off = el("div", "wg-lk-sea");
+          off.appendChild(el("span", "wg-what", t("wg.looks.season").replace("{s}", t("wg.looks." + sea.id))));
+          var row = el("div", "wg-lk-row");
+          row.appendChild(btn("wg-act", t("wg.looks.try"), function () { lookUse(LOOK_SETS[sea.id], cur); }, t("wg.looks.try") + " · " + t("wg.looks." + sea.id)));
+          row.appendChild(btn("", t("wg.looks.notnow"), function () { lookSeasonHide(sea.key); }));
+          off.appendChild(row);
+          b.appendChild(off);
+        }
+        var grid = el("div", "wg-lk-grid");
+        LOOK_BUILT.forEach(function (id) { grid.appendChild(lookTile(LOOK_SETS[id], t("wg.looks." + id), cur, -1)); });
+        mine.forEach(function (lk, i) { grid.appendChild(lookTile(lk, lk.n || t("wg.looks.mine").replace("{n}", i + 1), cur, i)); });
+        b.appendChild(grid);
+        var foot = el("div", "wg-lk-foot");
+        var known = mine.some(function (lk) { return lookSame(lk, cur); });
+        if (!known && mine.length < LOOK_MAX) foot.appendChild(btn("", t("wg.looks.save"), function () { lookSave(cur); }));
+        if (back && !lookSame(back, cur)) foot.appendChild(btn("", t("wg.looks.back"), function () { lookUse(back, cur, true); }));
+        if (foot.firstChild) b.appendChild(foot);
+        if (cur.pic && c.size !== "s") b.appendChild(el("div", "wg-lk-note", t("wg.looks.pic")));
+      });
     },
 
     // PHONE-1: the address of this orOS as a QR code (no secret in it)
@@ -1247,7 +1695,7 @@
         var skip = btn(null, t("wg.pomo.skip"), function () { pmAct("skip"); },
           t("wg.pomo.skipTo").replace("{p}", t(st.phase === "work" ? "wg.pomo.break" : "wg.pomo.work")));
         minus.disabled = plus.disabled = st.mode === "idle";
-        [minus, main, plus, skip].forEach(function (x) { ctl.appendChild(x); });
+        (c.size === "s" ? [main, skip] : [minus, main, plus, skip]).forEach(function (x) { ctl.appendChild(x); });
         w.appendChild(ctl);
         b.appendChild(w);
         c.pmT = tm;
