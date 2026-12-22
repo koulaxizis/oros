@@ -596,6 +596,7 @@
     "maps/fav.js",
     "maps/heat.js",
     "maps/hh.js",
+    "maps/imagery.js",
     "maps/import-ui.js",
     "maps/maps.js",
     "maps/notes.js",
