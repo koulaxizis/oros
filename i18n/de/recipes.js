@@ -93,6 +93,7 @@ orosPack("de", "recipes", {
  "sh.at.before": "vor Seite {p}",
  "sh.at.after": "nach Seite {p}",
  "sh.flow": "der Text läuft weiter",
+ "sh.sides": "Musterseiten folgen der Seite",
  "sh.pagesN": "{n} Seiten",
  "sh.pages1": "1 Seite",
  "sh.pageRange": "Seiten {a}-{b}",

@@ -484,6 +484,7 @@ orosPack("de", "assistant", {
  "ed.f.fit": "Einpassen",
  "ed.f.flip": "Spiegeln",
  "ed.f.flow": "Text läuft weiter",
+ "ed.f.by_side": "Musterseiten nach Seite",
  "ed.f.flt": "Filter",
  "ed.f.fmt": "als", "ed.f.bits": "Bit",
  "ed.v.fmt.pdf": "PDF", "ed.v.fmt.pptx": "PowerPoint (.pptx)", "ed.v.fmt.png": "PNG-Bilder", "ed.v.fmt.docx": "Word (.docx)", "ed.v.fmt.md": "Markdown", "ed.v.fmt.html": "Webseite (HTML)", "ed.v.fmt.txt": "reiner Text", "ed.v.fmt.xlsx": "Excel (.xlsx)", "ed.v.fmt.ods": "OpenDocument (.ods)", "ed.v.fmt.csv": "CSV", "ed.v.fmt.svg": "SVG", "ed.v.fmt.drawio": "draw.io", "ed.v.fmt.opml": "OPML", "ed.v.fmt.json": "JSON", "ed.v.fmt.oros": "orOS-Datei", "ed.v.fmt.wav": "WAV", "ed.v.fmt.mp3": "MP3", "ed.v.fmt.opus": "Opus", "ed.v.fmt.flac": "FLAC", "ed.v.fmt.video": "Video", "ed.v.fmt.sound": "nur Ton", "ed.v.fmt.gif": "GIF", "ed.v.fmt.jpg": "JPG", "ed.v.fmt.webp": "WebP", "ed.v.fmt.avif": "AVIF", "ed.v.fmt.pngs": "PNG, kleiner", "ed.v.fmt.cmykjpg": "JPG für den Druck (CMYK)", "ed.v.fmt.cmyktif": "TIFF für den Druck (CMYK)", "ed.f.handout": "mit den Sprechernotizen", "ed.f.fo": "Ausblenden",
