@@ -2,8 +2,8 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 58410 of 58458 (99%)
-- Help pages: 173 of 173 (100%)
+- Strings: 58656 of 58704 (99%)
+- Help pages: 176 of 176 (100%)
 - Shown in the language list: yes
 
 Apps marked "English for now" do not load language packs yet: their
@@ -44,7 +44,7 @@ en and el); translators change them there, not in a pack.
 | commands | 100% | 82 / 82 |
 | connect4 | 100% | 62 / 62 |
 | contacts | 100% | 342 / 342 |
-| converter | 100% | 68 / 68 |
+| converter | 100% | 122 / 122 |
 | crm | 100% | 911 / 911 |
 | crossword | 100% | 171 / 171 |
 | crypt | 100% | 291 / 291 |
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 1443 / 1448 (25 in the code) |
+| files | 99% | 1444 / 1449 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
@@ -74,7 +74,7 @@ en and el); translators change them there, not in a pack.
 | habits | 100% | 178 / 178 |
 | hangman | 100% | 53 / 53 |
 | health | 100% | 597 / 597 |
-| help | 100% | 37 / 37 |
+| help | 100% | 39 / 39 |
 | hexagon | 100% | 60 / 60 |
 | hive | 100% | 186 / 186 |
 | household | 100% | 142 / 142 |
@@ -94,6 +94,7 @@ en and el); translators change them there, not in a pack.
 | mancala | 100% | 61 / 61 |
 | maps | 100% | 2099 / 2099 (4 in the code) |
 | mastermind | 100% | 74 / 74 |
+| mathkit | 100% | 32 / 32 |
 | maze | 100% | 123 / 123 |
 | meals | 100% | 466 / 466 |
 | memory | 100% | 77 / 77 |
@@ -113,7 +114,7 @@ en and el); translators change them there, not in a pack.
 | notes | 100% | 316 / 316 |
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
-| pad | 100% | 334 / 334 |
+| pad | 100% | 431 / 431 |
 | passwords | 99% | 675 / 679 (14 in the code) |
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
@@ -140,10 +141,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2312 / 2312 |
+| settings | 100% | 2343 / 2343 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1981 / 1981 |
+| shell | 100% | 1987 / 1987 |
 | shop | 100% | 219 / 219 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -161,7 +162,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 828 / 828 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 2108 / 2108 (35 in the code) |
+| studio | 100% | 2129 / 2129 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
@@ -184,7 +185,7 @@ en and el); translators change them there, not in a pack.
 | whack | 100% | 51 / 51 |
 | wheel | 100% | 107 / 107 |
 | whiteboard | 100% | 304 / 304 |
-| wiki | 100% | 404 / 404 |
+| wiki | 100% | 406 / 406 |
 | wordle | 100% | 77 / 77 |
 | wordsearch | 100% | 112 / 112 |
 | writer | 100% | 606 / 606 |
