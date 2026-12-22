@@ -214,6 +214,7 @@ With the account connected, tick `Sync in the background while Calendar, Contact
 ## Keyboard shortcuts
 - [[Esc]] on a phone-sized screen goes back from a section to the list.
 - The orOS shortcuts are listed under `System` and in [Keyboard shortcuts](help:t/shortcuts).
+- `Keys in Files`, below them, changes the Files app's own keys (F2 rename, F3 second folder, Ctrl+L path and more): `Change`, then press the new keys, for example Ctrl+B or F4. orOS's Ctrl+Alt+Shift keys, the keys Files keeps (copy, paste, undo) and the browser's own are refused with the reason. These stay on this device.
 
 ## Tips
 - Buttons that can't be undone, such as `Disconnect` and `Factory reset`, ask you to tap a second time. If you don't, they go back to normal after a few seconds.

@@ -177,7 +177,7 @@
       "tabs.close":          "Close tab",
       "tabs.openNew":        "Open in a new tab",
       "pane.title":          "Second folder",
-      "pane.toggle":         "Second folder beside this one (F3)",
+      "pane.toggle":         "Second folder beside this one",
       "pane.up":             "Up one folder",
       "pane.close":          "Close the second folder",
       "pane.copyHere":       "Copy selection here",
@@ -200,6 +200,19 @@
       "kb.refresh":          "Reload the list",
       "kb.jump":             "Type a name to jump to it",
       "kb.esc":              "Close, leave Select mode",
+      "view.columns":        "Columns view",
+      "cols.pick":           "Pick a file or folder to see it here",
+      "cols.more":           "… and {n} more",
+      "cols.noPv":           "No preview for this kind of file",
+      "fk.path":             "Type a folder path",
+      "fk.tags":             "Tags of the selection",
+      "fk.view":             "Next view (list, grid, columns)",
+      "fk.where":            "Change the keys of Files in Settings › System › Keyboard shortcuts.",
+      "path.label":          "Folder path",
+      "path.missing":        "There is no folder at {p}",
+      "side.swap":           "Swap the two sides",
+      "side.same":           "The same folder on both sides",
+      "side.sort":           "Sort this side",
       "kb.copiedN":          "{n} ready to paste (Ctrl+V)",
       "kb.cutN":             "{n} cut: Ctrl+V moves them here",
       "ops.rename":          "Renaming",
@@ -784,7 +797,7 @@
       "tabs.close":          "Κλείσιμο καρτέλας",
       "tabs.openNew":        "Άνοιγμα σε νέα καρτέλα",
       "pane.title":          "Δεύτερος φάκελος",
-      "pane.toggle":         "Δεύτερος φάκελος δίπλα σε αυτόν (F3)",
+      "pane.toggle":         "Δεύτερος φάκελος δίπλα σε αυτόν",
       "pane.up":             "Ένας φάκελος πάνω",
       "pane.close":          "Κλείσιμο του δεύτερου φακέλου",
       "pane.copyHere":       "Αντιγραφή επιλογής εδώ",
@@ -807,6 +820,19 @@
       "kb.refresh":          "Ανανέωση της λίστας",
       "kb.jump":             "Γράψε ένα όνομα για να πας σε αυτό",
       "kb.esc":              "Κλείσιμο, έξοδος από την Επιλογή",
+      "view.columns":        "Προβολή στηλών",
+      "cols.pick":           "Διάλεξε ένα αρχείο ή φάκελο για να το δεις εδώ",
+      "cols.more":           "… και {n} ακόμη",
+      "cols.noPv":           "Δεν υπάρχει προεπισκόπηση για αυτό το είδος αρχείου",
+      "fk.path":             "Γράψε τη διαδρομή φακέλου",
+      "fk.tags":             "Ετικέτες της επιλογής",
+      "fk.view":             "Επόμενη προβολή (λίστα, πλέγμα, στήλες)",
+      "fk.where":            "Άλλαξε τα πλήκτρα των Αρχείων στις Ρυθμίσεις › Σύστημα › Συντομεύσεις πληκτρολογίου.",
+      "path.label":          "Διαδρομή φακέλου",
+      "path.missing":        "Δεν υπάρχει φάκελος στο {p}",
+      "side.swap":           "Αντάλλαξε τις δύο πλευρές",
+      "side.same":           "Ο ίδιος φάκελος και στις δύο πλευρές",
+      "side.sort":           "Ταξινόμηση αυτής της πλευράς",
       "kb.copiedN":          "{n} έτοιμα για επικόλληση (Ctrl+V)",
       "kb.cutN":             "Αποκοπή {n}: το Ctrl+V τα μεταφέρει εδώ",
       "ops.rename":          "Μετονομασία",
@@ -1391,6 +1417,8 @@
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
   var LIST_SVG =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>';
+  var COLS_SVG =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>';
   var CHECK_SVG =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><polyline points="8 12 11 15 16 9"/></svg>';
   var CHECK_ALL_SVG =
@@ -1456,7 +1484,7 @@
         var p = JSON.parse(raw);
         if (p && p.ver === DATA_VER && p.expanded && typeof p.last === "string") {
           prefs = p;
-          if (prefs.layout !== "grid") prefs.layout = "list";
+          if (prefs.layout !== "grid" && prefs.layout !== "columns") prefs.layout = "list";
           prefs.contents = prefs.contents === true;
           return;
         }
@@ -2461,6 +2489,7 @@
     applyViewChrome();
     paneSoon();
     if (tabsList().length > 1) tabsPaint(view === "files" ? cwd : null);
+    if (!colsOn()) colsPaint();   // other places and searches: no columns
     if (view === "trash") { renderTrashView(); return; }
     if (view === "recent") { renderRecentView(); return; }
     if (view === "tag") { renderTagView(); return; }
@@ -2471,6 +2500,7 @@
     var token = ++renderToken;
     setStatusLoading();
     paintDriveBar(cwd);
+    colsPaint();
     listView(cwd).then(function (entries) {
       if (token !== renderToken) return;      // superseded mid-flight
       var sorted = applySort(entries);
@@ -2484,7 +2514,9 @@
         for (var sp in selectedPaths) if (!shownP[sp]) delete selectedPaths[sp];   // what the filter or L9 hides is not selected
       }
       lastEntries = sorted;
+      colsApplyPick(sorted);
       renderEntries(sorted);
+      colsFocus();
       if (filtActive() && filtTotal) $("empty").hidden = true;
       filtCount();
       renderStatus(sorted.length);
@@ -2658,6 +2690,7 @@
 
   function updateActionButtons() {
     infoPaintSoon();
+    colsPreviewSoon();
     paneActs();
     var n = selectionCount();
     var special = view !== "files";
@@ -3514,9 +3547,9 @@
 
   // ---------- 5b. Sorting helpers ----------
 
-  function applySort(entries) {
-    var field = prefs.sortField || "name";
-    var asc = prefs.sortAsc !== false;
+  function applySort(entries, how) {
+    var field = (how && how.f) || prefs.sortField || "name";
+    var asc = how ? how.a !== false : prefs.sortAsc !== false;
 
     return entries.slice().sort(function (a, b) {
       // FL-Q2: dirs always first, matching fsList()'s contract —
@@ -5403,7 +5436,7 @@
   }
   var hashAuto = "";
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" || !e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!fk(e, "info")) return;
     if (typingIn(e.target) || document.querySelector("dialog[open]")) return;
     e.preventDefault();
     infoToggle();
@@ -5844,16 +5877,36 @@
       }
     }
   }
+  // P14 F-C2: the keys marked { id } are Files keys the person can
+  // change in Settings › Keyboard shortcuts (keys-core.js); the sheet
+  // shows them as they are set now ("" = off: left out).
   var KB_LIST = [
     ["↑ ↓ ← → · Home · End", "kb.move"], ["Shift + ↑ ↓", "kb.extend"],
-    ["Space", "kb.toggle"], ["Ctrl+A", "kb.all"], ["Enter", "kb.open"], ["Alt+Enter", "act.info"],
-    ["F2", "act.rename"], ["Ctrl+C · Ctrl+X · Ctrl+V", "kb.clip"], ["Delete", "kb.trash"],
+    ["Space", "kb.toggle"], ["Ctrl+A", "kb.all"], ["Enter", "kb.open"], [{ id: "info" }, "act.info"],
+    [{ id: "rename" }, "act.rename"], ["Ctrl+C · Ctrl+X · Ctrl+V", "kb.clip"], ["Delete", "kb.trash"],
     ["Shift+Delete", "kb.forever"], ["Ctrl+Z · Ctrl+Y", "kb.undo"], ["Backspace · Alt+↑", "kb.up"],
-    ["Alt+← · Alt+→", "kb.backFwd"], ["Ctrl+F · /", "kb.search"], ["Ctrl+Shift+N", "kb.newFolder"],
-    ["F5", "kb.refresh"], ["F3", "pane.title"], ["Ctrl+H", "hidden.show"], ["Ctrl+I \u00b7 Ctrl+S", "kb.filter"], ["Ctrl+Shift+I", "filter.invert"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
+    ["Alt+← · Alt+→", "kb.backFwd"], [{ id: "search", more: "/" }, "kb.search"], [{ id: "newFolder" }, "kb.newFolder"],
+    [{ id: "path" }, "fk.path"], [{ id: "tags" }, "fk.tags"], [{ id: "view" }, "fk.view"],
+    [{ id: "refresh" }, "kb.refresh"], [{ id: "pane" }, "pane.title"], [{ id: "hidden" }, "hidden.show"], [{ id: "filter", more: "Ctrl+S" }, "kb.filter"], ["Ctrl+Shift+I", "filter.invert"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
   ];
+  // The Files key, as the person set it (keys-core.js). Without the
+  // module (an old cached page) the defaults still work.
+  function fk(e, id) {
+    var K = window.OrosFilesKeys;
+    return !!(K && K.is(e, id));
+  }
+  function fkShow(id) {
+    var K = window.OrosFilesKeys;
+    return K ? K.show(K.comboFor(id)) : "";
+  }
+  function kbKeysText(k) {
+    if (typeof k === "string") return k;
+    var c = fkShow(k.id);
+    return [c, k.more || ""].filter(Boolean).join(" \u00b7 ");
+  }
   function kbSheet() {
     var dlg = $("dlg-keys");
+    if (dlg && !dlg.open) { dlg.remove(); dlg = null; }   // the keys may have changed since
     if (!dlg) {
       dlg = document.createElement("dialog");
       dlg.id = "dlg-keys";
@@ -5864,8 +5917,10 @@
       var dl = document.createElement("dl");
       dl.className = "kb-list";
       KB_LIST.forEach(function (k) {
+        var keys = kbKeysText(k[0]);
+        if (!keys) return;   // a Files key turned off
         var dt = document.createElement("dt");
-        k[0].split(" · ").forEach(function (part, i) {
+        keys.split(" \u00b7 ").forEach(function (part, i) {
           if (i) dt.appendChild(document.createTextNode(" "));
           var kbd = document.createElement("kbd");
           kbd.textContent = part;
@@ -5877,6 +5932,10 @@
         dl.appendChild(dd);
       });
       dlg.appendChild(dl);
+      var where = document.createElement("p");
+      where.className = "hint kb-where";
+      where.textContent = t("fk.where");
+      dlg.appendChild(where);
       var row = document.createElement("div");
       row.className = "dlg-row";
       var close = document.createElement("button");
@@ -5903,22 +5962,26 @@
     if (/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(k) && !e.altKey) {
       var ae = document.activeElement;
       if (!onRow && ae && ae !== document.body && !($("entries") && $("entries").contains(ae))) return;   // the tree and buttons keep their keys
+      if (colsOn() && (k === "ArrowLeft" || k === "ArrowRight") && !e.shiftKey && !ctrl) { done(); colsStep(k === "ArrowRight"); return; }
       if (prefs.layout !== "grid" && (k === "ArrowLeft" || k === "ArrowRight")) return;
       done(); kbMove(k, e); return;
     }
     if (e.altKey && !ctrl && k === "ArrowUp") { done(); $("up").click(); return; }
     if (e.altKey && !ctrl && (k === "ArrowLeft" || k === "ArrowRight")) { done(); navStep(k === "ArrowRight"); return; }
     if (k === "Backspace" && !ctrl && !e.altKey) { done(); $("up").click(); return; }
-    if (k === "F2" && !ctrl) { done(); if (!$("rename").disabled) $("rename").click(); return; }
-    if (k === "F5" && !ctrl) { done(); refresh(); return; }
+    if (fk(e, "rename")) { done(); if (!$("rename").disabled) $("rename").click(); return; }
+    if (fk(e, "refresh")) { done(); refresh(); return; }
+    if (fk(e, "path")) { done(); pathEdit(); return; }
+    if (fk(e, "tags")) { done(); tagSelection(); return; }
+    if (fk(e, "view")) { done(); setLayout(nextLayout()); return; }
     if (ctrl && !e.altKey && !e.shiftKey && lk === "a") { done(); lastEntries.forEach(function (x) { selectedPaths[entryPath(x)] = true; }); paintSelection(); updateActionButtons(); return; }
     if (ctrl && !e.altKey && !e.shiftKey && (lk === "c" || lk === "x")) {
       if (window.getSelection && String(window.getSelection())) return;   // copying page text
       done(); clipSet(lk === "x"); return;
     }
     if (ctrl && !e.altKey && !e.shiftKey && lk === "v") { done(); clipPaste(); return; }
-    if (ctrl && e.shiftKey && !e.altKey && lk === "n") { done(); if (!$("new-folder").disabled) openNameDialog("folder"); return; }
-    if ((ctrl && !e.altKey && !e.shiftKey && lk === "f") || (k === "/" && !ctrl && !e.altKey)) {
+    if (fk(e, "newFolder")) { done(); if (!$("new-folder").disabled) openNameDialog("folder"); return; }
+    if (fk(e, "search") || (k === "/" && !ctrl && !e.altKey)) {
       var si = $("search-input");
       if (si) { done(); si.focus(); try { si.select(); } catch (x) {} }
       return;
@@ -6061,6 +6124,23 @@
     savePrefs();
     panePaint();
   }
+  // The order of this side (its own, else that of the main list).
+  function paneHow() {
+    var sp = (prefs && prefs.split) || {};
+    var f = sp.f === "size" || sp.f === "date" || sp.f === "name" ? sp.f : (prefs.sortField || "name");
+    return { f: f, a: typeof sp.a === "boolean" ? sp.a : prefs.sortAsc !== false };
+  }
+  // P14 F-C3: the two sides change places; each keeps its own view
+  // (the main list its per-folder view, L8; this side its list/grid).
+  function paneSwap() {
+    if (view !== "files" || !paneOn()) return;
+    var other = prefs.split.p || ROOT, here = cwd;
+    if (other === here) return;
+    prefs.split.p = here;
+    paneSel = {};
+    savePrefs();
+    navigate(other);
+  }
   function paneIcon(dir) {
     var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
     [["width", "15"], ["height", "15"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { sv.setAttribute(a[0], a[1]); });
@@ -6114,6 +6194,34 @@
       var nm = document.createElement("span");
       nm.className = "p2-path";
       head.appendChild(nm);
+      // P14 F-C3: swap the sides, the same folder on both, and a view
+      // (list or grid) and order of its own, kept with the side.
+      head.appendChild(paneBtn("tool p2-swap", "\u21c4", t("side.swap"), paneSwap));
+      head.appendChild(paneBtn("tool p2-same", "=", t("side.same"), function () { if (view === "files") paneGo(cwd); }));
+      var lay = paneBtn("tool p2-lay", "", "", function () {
+        prefs.split.l = prefs.split.l === "grid" ? "list" : "grid";
+        savePrefs();
+        panePaint();
+      });
+      head.appendChild(lay);
+      var srt = document.createElement("select");
+      srt.className = "p2-sort";
+      srt.title = t("side.sort");
+      srt.setAttribute("aria-label", t("side.sort"));
+      [["name", true, "▲"], ["name", false, "▼"], ["size", false, "▼"], ["size", true, "▲"], ["date", false, "▼"], ["date", true, "▲"]].forEach(function (o) {
+        var op = document.createElement("option");
+        op.value = o[0] + ":" + (o[1] ? "a" : "d");
+        op.textContent = t("col." + o[0]) + " " + o[2];
+        srt.appendChild(op);
+      });
+      srt.addEventListener("change", function () {
+        var v = srt.value.split(":");
+        prefs.split.f = v[0];
+        prefs.split.a = v[1] === "a";
+        savePrefs();
+        panePaint();
+      });
+      head.appendChild(srt);
       head.appendChild(paneBtn("tool p2-x", "×", t("pane.close"), function () { paneToggle(false); }));
       pane.appendChild(head);
       var acts = document.createElement("div");
@@ -6146,12 +6254,22 @@
     pane.querySelector(".p2-path").textContent = folderLabel(path);
     pane.querySelector(".p2-path").title = shortenPath(path);
     pane.querySelector(".p2-up").disabled = path === ROOT;
+    var pgrid = prefs.split.l === "grid", how = paneHow();
+    var lb = pane.querySelector(".p2-lay");
+    lb.textContent = pgrid ? "\u2630" : "\u25a6";
+    lb.title = t(pgrid ? "view.list" : "view.grid");
+    lb.setAttribute("aria-label", lb.title);
+    pane.querySelector(".p2-sort").value = how.f + ":" + (how.a ? "a" : "d");
+    pane.querySelector(".p2-same").disabled = view !== "files" || path === cwd;
+    pane.querySelector(".p2-swap").disabled = view !== "files" || path === cwd;
+    pane.querySelector(".p2-list").classList.toggle("grid", pgrid);
     paneActs();
     listView(path).then(function (list) {
       if (tok !== paneToken) return;
       var ul = pane.querySelector(".p2-list");
       ul.textContent = "";
-      var rows = applySort(list.filter(function (e) { return !(path === ROOT && HIDDEN_ROOT.indexOf(e.name) !== -1) && (prefs.hidden || !CORE.isHiddenName(e.name)); }));
+      var rows = applySort(list.filter(function (e) { return !(path === ROOT && HIDDEN_ROOT.indexOf(e.name) !== -1) && (prefs.hidden || !CORE.isHiddenName(e.name)); }), paneHow());
+      var thumbs = 0;
       if (!rows.length) {
         var em = document.createElement("li");
         em.className = "p2-empty";
@@ -6166,6 +6284,18 @@
         li.tabIndex = 0;
         li.draggable = !e.cloud;
         li.appendChild(paneIcon(e.dir));
+        if (pgrid && !e.dir && !e.cloud && thumbs < 60 && CORE.thumbKind(e.name, null)) {
+          thumbs++;
+          makeThumb(p, e.name).then(function (url) {
+            if (!url || tok !== paneToken || !li.isConnected) return;
+            var im = document.createElement("img");
+            im.alt = "";
+            im.src = url;          // thumbCache owns it
+            im.className = "p2-thumb";
+            li.classList.add("has-thumb");
+            li.insertBefore(im, li.firstChild);
+          }, function () {});
+        }
         var n = document.createElement("span");
         n.className = "p2-name";
         n.textContent = e.disp || e.name;
@@ -6201,7 +6331,7 @@
     });
   }
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "F3" || e.ctrlKey || e.metaKey || e.altKey || kbBusy(e)) return;
+    if (!fk(e, "pane") || kbBusy(e)) return;
     if (!wideScreen(900)) return;
     e.preventDefault();
     paneToggle();
@@ -6315,9 +6445,16 @@
     if (r) r.focus();
   }
   document.addEventListener("keydown", function (e) {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || kbBusy(e)) return;
+    if (kbBusy(e)) return;
+    if (fk(e, "filter")) {
+      if (view !== "files") return;
+      e.preventDefault();
+      filtOpen();
+      return;
+    }
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     var k = (e.key || "").toLowerCase();
-    if (!e.shiftKey && (k === "i" || k === "s")) {
+    if (!e.shiftKey && k === "s") {
       if (view !== "files") return;
       e.preventDefault();
       filtOpen();
@@ -6334,7 +6471,7 @@
   // offers «Use for all folders» and «Forget for this folder».
   var viewKeyApplied = null;
   function viewKey() { return view === "files" ? cwd : "@" + view; }
-  function viewNow() { return { l: prefs.layout === "grid" ? "grid" : "list", f: prefs.sortField || "name", a: prefs.sortAsc !== false }; }
+  function viewNow() { return { l: prefs.layout === "grid" || prefs.layout === "columns" ? prefs.layout : "list", f: prefs.sortField || "name", a: prefs.sortAsc !== false }; }
   function viewDef() {
     if (!prefs.viewDef) prefs.viewDef = viewNow();
     return prefs.viewDef;
@@ -6345,7 +6482,7 @@
     var d = viewDef();
     viewKeyApplied = k;
     var v = CORE.viewFor(prefs.views, k, d).v || d;
-    prefs.layout = v.l === "grid" ? "grid" : "list";
+    prefs.layout = v.l === "grid" || v.l === "columns" ? v.l : "list";
     prefs.sortField = v.f || "name";
     prefs.sortAsc = v.a !== false;
     try { paintToggles(); updateSortIndicators(); } catch (e) {}
@@ -6382,7 +6519,7 @@
     chip.title = viewHow(prefs.views[viewKey()]);
   }
   function viewHow(v) {
-    return tfmt("view.how", { l: t(v.l === "grid" ? "view.grid" : "view.list"), f: t("col." + (v.f || "name")), d: v.a !== false ? "▲" : "▼" });
+    return tfmt("view.how", { l: t(v.l === "grid" ? "view.grid" : v.l === "columns" ? "view.columns" : "view.list"), f: t("col." + (v.f || "name")), d: v.a !== false ? "▲" : "▼" });
   }
   function viewDialog() {
     var dlg = $("dlg-view");
@@ -6460,11 +6597,10 @@
     }
     chip.hidden = false;
     chip.textContent = prefs.hidden ? t("hidden.on") : tfmt("hidden.n", { n: hiddenCount });
-    chip.title = t(prefs.hidden ? "hidden.hide" : "hidden.show") + " (Ctrl+H)";
+    chip.title = t(prefs.hidden ? "hidden.hide" : "hidden.show") + (fkShow("hidden") ? " (" + fkShow("hidden") + ")" : "");
   }
   document.addEventListener("keydown", function (e) {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || kbBusy(e)) return;
-    if ((e.key || "").toLowerCase() !== "h") return;
+    if (!fk(e, "hidden") || kbBusy(e)) return;
     e.preventDefault();
     hiddenToggle();
   });
@@ -9934,11 +10070,333 @@
   }
 
   function setLayout(layout) {
-    prefs.layout = layout === "grid" ? "grid" : "list";
+    prefs.layout = layout === "grid" || layout === "columns" ? layout : "list";
     viewKeep();
     savePrefs();
     paintToggles();
     if (searchQuery === null) refresh();
+  }
+  // The view button and its key go list → grid → columns → list; a
+  // narrow screen (no room for columns) skips the columns.
+  function nextLayout() {
+    if (prefs.layout === "list") return "grid";
+    if (prefs.layout === "grid") return wideScreen(COLS_MIN) ? "columns" : "list";
+    return "list";
+  }
+
+  // ---------- P14 F-C1 Columns view ----------
+  // A third view (Chris 2026-12-22, P14): the folders above the open one
+  // stand in columns to its left, the open folder is the working
+  // column (the normal list, with every key, menu and drag), and the
+  // last column shows what is picked there: the contents of a folder, or a
+  // picture, first page, first lines, size and tags. A click in
+  // a column on the left opens that folder with the item picked; ← and
+  // → move between the columns, ↑ ↓ inside one. Under COLS_MIN px it is
+  // the List (one folder at a time, Up goes back). Kept per device and
+  // per folder like List and Grid (L8); no data format change.
+  var COLS_MIN = 600, COLS_ROWS = 200, colsToken = 0, colsPvToken = 0, colsPvUrl = null, colsPvTimer = null;
+  var colsPick = null;   // { path, first } to pick after the next listing
+  function colsOn() {
+    return prefs.layout === "columns" && view === "files" && searchQuery === null && wideScreen(COLS_MIN);
+  }
+  function colsHost() {
+    var host = $("cols");
+    if (host) return host;
+    var wrap = $("list-wrap"), ul = $("entries");
+    if (!wrap || !ul) return null;
+    host = document.createElement("div");
+    host.id = "cols";
+    wrap.insertBefore(host, ul);
+    host.appendChild(ul);
+    if ($("empty")) host.appendChild($("empty"));
+    return host;
+  }
+  // The folders from the top down to the parent of the open folder.
+  function colsChain(dir) {
+    var out = [];
+    if (!dir || dir === ROOT || dir.indexOf(ROOT + "/") !== 0) return out;
+    var p = ROOT;
+    dir.slice(ROOT.length + 1).split("/").slice(0, -1).forEach(function (part) {
+      out.push(p);
+      p = p + "/" + part;
+    });
+    out.push(p);
+    return out;
+  }
+  // Open dir and pick an item there (or the first one) once it is listed.
+  function colsGo(dir, pick, first) {
+    colsPick = { path: pick || "", first: !!first };
+    if (dir === cwd && view === "files") { colsApplyPick(lastEntries); paintSelection(); updateActionButtons(); colsFocus(); return; }
+    navigate(dir);
+  }
+  function colsApplyPick(entries) {
+    var pk = colsPick;
+    if (!pk) return;
+    var want = pk.path;
+    if (!want && pk.first && entries.length) want = entryPath(entries[0]);
+    if (!want) return;
+    for (var i = 0; i < entries.length; i++) {
+      if (entryPath(entries[i]) === want) {
+        selectedPaths = {};
+        selectedPaths[want] = true;
+        anchorIndex = i;
+        return;
+      }
+    }
+  }
+  function colsFocus() {
+    var pk = colsPick;
+    colsPick = null;
+    if (!pk) return;
+    var row = null, rows = kbRows();
+    for (var i = 0; i < rows.length; i++) if (selectedPaths[rows[i].dataset.path]) { row = rows[i]; break; }
+    if (!row) return;
+    try { row.focus({ preventScroll: true }); row.scrollIntoView({ block: "nearest" }); } catch (x) {}
+  }
+  // ← → in the columns: out to the parent (the open folder picked), in
+  // to the picked folder (its first item picked).
+  function colsStep(right) {
+    if (right) {
+      var prim = selectionPrimary();
+      if (prim && prim.dir && selectionCount() === 1) colsGo(prim.path, "", true);
+      return;
+    }
+    if (cwd !== ROOT) colsGo(parentOf(cwd) === "/" ? ROOT : parentOf(cwd), cwd);
+  }
+  function colsRows(path) {
+    return listView(path).then(function (list) {
+      return applySort(list.filter(function (e) {
+        return !(path === ROOT && HIDDEN_ROOT.indexOf(e.name) !== -1) && (prefs.hidden || !CORE.isHiddenName(e.name));
+      }));
+    });
+  }
+  function colsRow(e, p, on, onClick) {
+    var li = document.createElement("li");
+    li.className = "mrow" + (e.dir ? " dir" : "") + (e.cloud ? " cloud" : "") + (on ? " on" : "");
+    li.dataset.path = p;
+    li.title = e.name;
+    li.appendChild(paneIcon(e.dir));
+    var n = document.createElement("span");
+    n.className = "mname";
+    n.textContent = e.disp || e.name;
+    li.appendChild(n);
+    if (e.dir) {
+      var ch = document.createElement("span");
+      ch.className = "mchev";
+      ch.setAttribute("aria-hidden", "true");
+      ch.textContent = "\u203a";
+      li.appendChild(ch);
+    }
+    li.addEventListener("click", function (ev) { ev.stopPropagation(); onClick(); });
+    return li;
+  }
+  // The columns to the left of the open folder (after every listing).
+  function colsPaint() {
+    var on = colsOn();
+    document.body.classList.toggle("cols-mode", on);
+    var host = on ? colsHost() : $("cols");
+    if (!host) return;
+    var old = host.querySelectorAll(".mcol");
+    for (var i = 0; i < old.length; i++) old[i].remove();
+    if (!on) { colsPvClear(); return; }
+    var tok = ++colsToken, chain = colsChain(cwd), ul = $("entries");
+    chain.forEach(function (dir, i) {
+      var col = document.createElement("div");
+      col.className = "mcol";
+      col.dataset.path = dir;
+      col.setAttribute("role", "group");
+      col.setAttribute("aria-label", folderLabel(dir));
+      var list = document.createElement("ul");
+      col.appendChild(list);
+      host.insertBefore(col, ul);
+      var onPath = i + 1 < chain.length ? chain[i + 1] : cwd;
+      colsRows(dir).then(function (rows) {
+        if (tok !== colsToken) return;
+        rows.slice(0, COLS_ROWS).forEach(function (e) {
+          var p = join(dir, e.name);
+          list.appendChild(colsRow(e, p, p === onPath, function () { colsGo(dir, p); }));
+        });
+        var cur = list.querySelector(".mrow.on");
+        if (cur) try { cur.scrollIntoView({ block: "nearest" }); } catch (x) {}
+      }, function () {});
+    });
+    colsPreviewSoon();
+    setTimeout(function () { if (tok === colsToken) host.scrollLeft = host.scrollWidth; }, 0);
+  }
+  function colsPreviewSoon() {
+    if (!document.body.classList.contains("cols-mode")) return;
+    clearTimeout(colsPvTimer);
+    colsPvTimer = setTimeout(colsPreview, 80);
+  }
+  function colsPvClear() {
+    var pv = $("cols-pv");
+    if (pv) pv.remove();
+    if (colsPvUrl) { try { URL.revokeObjectURL(colsPvUrl); } catch (x) {} colsPvUrl = null; }
+  }
+  // The last column: the contents of the picked folder, or the picked file.
+  function colsPreview() {
+    if (!colsOn()) return;
+    var host = colsHost();
+    if (!host) return;
+    var tok = ++colsPvToken;
+    if (colsPvUrl) { try { URL.revokeObjectURL(colsPvUrl); } catch (x) {} colsPvUrl = null; }
+    var pv = $("cols-pv");
+    if (!pv) {
+      pv = document.createElement("div");
+      pv.id = "cols-pv";
+      pv.className = "mcol-pv";
+      host.appendChild(pv);
+    }
+    pv.textContent = "";
+    var n = selectionCount();
+    var tg = n === 1 ? infoTarget() : null;
+    if (n > 1) { colsNote(pv, tfmt("info.many", { n: n })); return; }
+    if (!tg || !tg.e || tg.here) { colsNote(pv, t("cols.pick")); return; }
+    var e = tg.e, path = tg.path;
+    if (e.dir) {
+      pv.classList.add("dir");
+      var list = document.createElement("ul");
+      pv.appendChild(list);
+      colsRows(path).then(function (rows) {
+        if (tok !== colsPvToken) return;
+        if (!rows.length) { colsNote(pv, t("empty.title")); return; }
+        rows.slice(0, COLS_ROWS).forEach(function (x) {
+          var p = join(path, x.name);
+          list.appendChild(colsRow(x, p, false, function () { colsGo(path, p); }));
+        });
+        if (rows.length > COLS_ROWS) colsNote(pv, tfmt("cols.more", { n: rows.length - COLS_ROWS }));
+      }, function () { if (tok === colsPvToken) colsNote(pv, t("empty.title")); });
+      return;
+    }
+    pv.classList.remove("dir");
+    var box = document.createElement("div");
+    box.className = "mpv-box";
+    pv.appendChild(box);
+    var h = document.createElement("h3");
+    h.className = "mpv-name";
+    h.textContent = e.disp || e.name;
+    pv.appendChild(h);
+    var dl = document.createElement("dl");
+    dl.className = "info-list";
+    pv.appendChild(dl);
+    var ext = CORE.extOf(e.name);
+    infoRow(dl, t("info.kind"), ext ? tfmt("info.fileKind", { ext: ext.toUpperCase() }) : t("info.file"));
+    var sizeDd = infoRow(dl, t("info.size"), typeof e.size === "number" ? fmtKB(e.size) : "");
+    var mdd = infoRow(dl, t("info.modified"), e.mtime ? new Date(e.mtime).toLocaleString(LOC) : "");
+    var tgs = [];
+    try { var tm = tags(); tgs = tm && tm.tagsFor ? tm.tagsFor(path).map(function (x2) { return x2.n; }) : []; } catch (x3) { tgs = []; }
+    if (tgs.length) infoRow(dl, t("info.tags"), tgs.join(", "));
+    var open = document.createElement("button");
+    open.type = "button";
+    open.className = "mpv-open";
+    open.textContent = t("kb.open");
+    open.addEventListener("click", function (ev) { ev.stopPropagation(); activateEntry(e, path); });
+    pv.appendChild(open);
+    if (e.cloud) { colsNote(box, t("info.cloud")); return; }
+    var kind = CORE.thumbKind ? CORE.thumbKind(e.name) : "";
+    var st = e.mtime && typeof e.size === "number" ? Promise.resolve({ size: e.size, mtime: e.mtime }) : FS().stat(path).catch(function () { return null; });
+    st.then(function (info) {
+      if (tok !== colsPvToken) return;
+      var size = info && typeof info.size === "number" ? info.size : (e.size || 0);
+      if (info && !e.mtime && info.mtime) mdd.textContent = new Date(info.mtime).toLocaleString(LOC);
+      if (info && typeof e.size !== "number" && typeof info.size === "number") sizeDd.textContent = fmtKB(info.size);
+      if (kind === "image" && size <= 8 * 1024 * 1024) {
+        return FS().read(path).then(function (blob) {
+          if (tok !== colsPvToken || !blob) return;
+          colsPvUrl = URL.createObjectURL(blob);
+          var img = document.createElement("img");
+          img.alt = "";
+          img.src = colsPvUrl;
+          box.appendChild(img);
+        });
+      }
+      if (kind === "pdf" || kind === "image") {
+        return makeThumb(path, e.name).then(function (url) {
+          if (tok !== colsPvToken || !url) return;
+          var img = document.createElement("img");
+          img.alt = "";
+          img.src = url;        // thumbCache owns it
+          box.appendChild(img);
+        });
+      }
+      if (isTextExt(e.name) && size <= 16 * 1024 * 1024) {
+        return FS().read(path).then(function (blob) {
+          return blob ? blob.slice(0, 4096).text() : "";
+        }).then(function (txt) {
+          if (tok !== colsPvToken) return;
+          var pre = document.createElement("pre");
+          pre.className = "mpv-text";
+          pre.textContent = String(txt || "").slice(0, 3000);
+          box.appendChild(pre);
+        });
+      }
+      colsNote(box, t("cols.noPv"));
+    }).catch(function () {});
+  }
+  // P14 F-C2: Ctrl+L (or the key the person set) turns the path into a field:
+  // type a folder ("Drive/ckDesktop/Music", "/" for the top), Enter
+  // opens it, Esc puts the path back. Nothing is made: a folder that is
+  // not there says so.
+  function pathEdit() {
+    var host = $("crumbs");
+    if (!host || host.querySelector(".path-edit")) return;
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "path-edit";
+    inp.spellcheck = false;
+    inp.autocomplete = "off";
+    inp.setAttribute("aria-label", t("path.label"));
+    inp.value = view === "files" ? (cwd === ROOT ? "/" : cwd.slice(ROOT.length)) : "/";
+    host.textContent = "";
+    host.appendChild(inp);
+    var done = false;
+    function back() { if (done) return; done = true; renderCrumbs(); }
+    inp.addEventListener("keydown", function (ev) {
+      ev.stopPropagation();
+      if (ev.key === "Escape") { ev.preventDefault(); back(); return; }
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      var want = pathFromText(inp.value);
+      if (!want) { transientNote(tfmt("path.missing", { p: inp.value })); return; }
+      listView(want).then(function () {
+        done = true;
+        navigate(want);
+      }, function () { transientNote(tfmt("path.missing", { p: inp.value })); });
+    });
+    inp.addEventListener("blur", function () { setTimeout(back, 150); });
+    inp.focus();
+    try { inp.select(); } catch (x) {}
+  }
+  // A typed path → a disk path under ROOT, or "" (.. and . resolved,
+  // never above the top).
+  function pathFromText(txt) {
+    var s0 = String(txt || "").trim().replace(/\\/g, "/");
+    if (s0.indexOf(ROOT + "/") === 0 || s0 === ROOT) s0 = s0.slice(ROOT.length);
+    var out = [];
+    s0.split("/").forEach(function (part) {
+      part = part.trim();
+      if (!part || part === ".") return;
+      if (part === "..") { out.pop(); return; }
+      out.push(part);
+    });
+    if (out.some(function (x) { return x.length > 255; })) return "";
+    return out.length ? ROOT + "/" + out.join("/") : ROOT;
+  }
+  var colsWide = null;
+  window.addEventListener("resize", function () {
+    if (!prefs || prefs.layout !== "columns") return;
+    var w = wideScreen(COLS_MIN);
+    if (colsWide === null) colsWide = w;
+    if (w === colsWide) return;
+    colsWide = w;
+    paintToggles();
+    refresh();
+  });
+  function colsNote(host, text) {
+    var p = document.createElement("p");
+    p.className = "mpv-note";
+    p.textContent = text;
+    host.appendChild(p);
   }
 
   // ===== Select mode (touch screens, any screen) =====
@@ -10716,7 +11174,7 @@
       fbtn.type = "button";
       fbtn.id = "filter-btn";
       fbtn.className = "sb-toggle";
-      fbtn.title = t("filter.title") + " (Ctrl+I)";
+      fbtn.title = t("filter.title") + (fkShow("filter") ? " (" + fkShow("filter") + ")" : "");
       fbtn.setAttribute("aria-label", t("filter.title"));
       fbtn.setAttribute("aria-pressed", "false");
       var FNS = "http://www.w3.org/2000/svg", fsv = document.createElementNS(FNS, "svg");
@@ -10737,7 +11195,7 @@
       lay.id = "layout-toggle";
       lay.className = "sb-toggle";
       lay.addEventListener("click", function () {
-        setLayout(prefs.layout === "grid" ? "list" : "grid");
+        setLayout(nextLayout());
       });
       bar.appendChild(lay);
 
@@ -10807,7 +11265,7 @@
       sb2.id = "split-btn";
       sb2.className = "tool";
       sb2.type = "button";
-      sb2.title = t("pane.toggle");
+      sb2.title = t("pane.toggle") + (fkShow("pane") ? " (" + fkShow("pane") + ")" : "");
       sb2.setAttribute("aria-label", t("pane.toggle"));
       sb2.setAttribute("aria-pressed", "false");
       var NS2 = "http://www.w3.org/2000/svg", sv2 = document.createElementNS(NS2, "svg");
@@ -10911,9 +11369,11 @@
     if (cont) cont.setAttribute("aria-pressed", prefs.contents ? "true" : "false");
     var lay = $("layout-toggle");
     if (lay) {
-      var grid = prefs.layout === "grid";
-      lay.innerHTML = grid ? LIST_SVG : GRID_SVG;
-      lay.title = t(grid ? "view.list" : "view.grid");
+      // the button shows the view it goes to next (P14: list → grid → columns)
+      var nx = nextLayout();
+      lay.innerHTML = nx === "grid" ? GRID_SVG : nx === "columns" ? COLS_SVG : LIST_SVG;
+      var key = fkShow("view");
+      lay.title = t(nx === "grid" ? "view.grid" : nx === "columns" ? "view.columns" : "view.list") + (key ? " (" + key + ")" : "");
       lay.setAttribute("aria-label", lay.title);
     }
   }

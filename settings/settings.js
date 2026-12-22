@@ -5789,6 +5789,7 @@
     host.appendChild(c2);
 
     if (s.shortcuts && s.shortcuts.length) secShortcuts(host, s);
+    if (window.OrosFilesKeys) secFilesKeys(host);
 
     // STRUCT-6: the desktop features under one heading
     if (s.multitask || s.clip || s.pocket || s.cont || s.overview || s.pcfiles) {
@@ -6486,8 +6487,102 @@
     set("shortcut", { id: id, code: code });
   }
 
+  // ---------- 10c. Files' own keys (Π14 F-C2, files/keys-core.js) ----------
+  // F2, F3, Ctrl+L… of the Files app, any combination the browser lets
+  // a page have: press the new keys. A combo another Files key has asks
+  // first (Swap); orOS's Ctrl+Alt+Shift keys, Files' fixed keys and the
+  // browser's own are refused with the reason. Kept on this device.
+  var fkEdit = { id: null, conflict: null, why: "" };
+  function fkLabel(x) { return LANG === "el" ? x.el : x.en; }
+  function secFilesKeys(host) {
+    var K = window.OrosFilesKeys, tab = K.table(K.read());
+    var c = card(t("fk.title"));
+    c.setAttribute("data-fk", "1");
+    c.appendChild(el("p", "hint", t("fk.hint")));
+    var changed = false;
+    tab.forEach(function (k) {
+      if (k.combo !== k.def) changed = true;
+      var editing = fkEdit.id === k.id, hint;
+      if (!editing) hint = k.combo ? K.show(k.combo) : t("sc.off");
+      else if (fkEdit.conflict) hint = t("fk.taken", { combo: K.show(fkEdit.conflict.combo), name: fkEdit.conflict.label });
+      else if (fkEdit.why) hint = t("fk.why." + fkEdit.why.why, { combo: K.show(fkEdit.why.combo) });
+      else hint = t("fk.press");
+      var box = el("div", "actions sc-ctl");
+      if (editing && fkEdit.conflict) {
+        box.appendChild(button(t("sc.swap"), "fk.swap:" + k.id, function () {
+          var cf = fkEdit.conflict;
+          fkEdit = { id: null, conflict: null, why: "" };
+          fkPut(k.id, cf.combo, true);
+        }, "primary"));
+      }
+      if (editing) {
+        box.appendChild(button(t("sc.cancel"), "fk.cancel:" + k.id, function () {
+          fkEdit = { id: null, conflict: null, why: "" };
+          render();
+        }));
+      } else {
+        box.appendChild(button(t("sc.change"), "fk.change:" + k.id, function () {
+          fkEdit = { id: k.id, conflict: null, why: "" };
+          render();
+        }));
+        if (k.combo) box.appendChild(button(t("sc.turnoff"), "fk.off:" + k.id, function () { fkPut(k.id, "", false); }));
+        if (k.combo !== k.def) {
+          var d = button(t("sc.default"), "fk.default:" + k.id, function () { fkPut(k.id, k.def, true); });
+          d.title = K.show(k.def);
+          box.appendChild(d);
+        }
+      }
+      var r = row(fkLabel(k), box, { hint: hint, stack: true });
+      r.setAttribute("data-fk", k.id);
+      if (editing) r.classList.add("sc-editing");
+      c.appendChild(r);
+    });
+    if (changed) {
+      c.appendChild(actions(button(t("sc.resetAll"), "fk.resetAll", function () {
+        fkEdit = { id: null, conflict: null, why: "" };
+        K.write({});
+        render();
+      })));
+    }
+    host.appendChild(c);
+  }
+  function fkPut(id, combo, swap) {
+    var K = window.OrosFilesKeys;
+    var r = K.set(K.read(), id, combo, swap);
+    if (r.ok) K.write(r.map);
+    render();
+    return r;
+  }
+  function fkCapture(e) {
+    var K = window.OrosFilesKeys;
+    if (!K || !fkEdit.id || fkEdit.conflict) return;
+    if (e.key === "Escape") {
+      e.preventDefault(); e.stopImmediatePropagation();
+      fkEdit = { id: null, conflict: null, why: "" };
+      render();
+      return;
+    }
+    if (/^(Control|Alt|Shift|Meta|AltGraph|OS)$/.test(e.key || "")) return;   // wait for the key itself
+    var combo = K.comboOf(e);
+    if (!combo) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var id = fkEdit.id, why = K.refuse(combo);
+    if (why) { fkEdit = { id: id, conflict: null, why: { why: why, combo: combo } }; render(); return; }
+    var r = K.set(K.read(), id, combo, false);
+    if (!r.ok && r.why === "taken") {
+      var other = K.table(K.read()).filter(function (x) { return x.id === r.taken; })[0];
+      fkEdit = { id: id, conflict: { combo: combo, label: other ? fkLabel(other) : r.taken }, why: "" };
+      render();
+      return;
+    }
+    fkEdit = { id: null, conflict: null, why: "" };
+    if (r.ok) K.write(r.map);
+    render();
+  }
+
   // ---------- 11. Keyboard (Contract Β) + palette ----------
   function wireKeyboard() {
+    document.addEventListener("keydown", fkCapture, true);
     document.addEventListener("keydown", scCapture, true);
     document.addEventListener("keydown", function (e) {
       if (!(e.ctrlKey || e.metaKey) || !e.altKey || !e.shiftKey) return;

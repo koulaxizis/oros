@@ -42,7 +42,7 @@ test("moves carry views; the list keeps the newest 300", () => {
 
 test("wired: refresh applies, layout and sort keep, moves carry, DE strings", () => {
   assert.match(SRC, /function refresh\(\) \{\s*viewSync\(\);/);
-  assert.match(SRC, /prefs\.layout = layout === "grid" \? "grid" : "list";\s*viewKeep\(\);/);
+  assert.match(SRC, /prefs\.layout = layout === "grid" \|\| layout === "columns" \? layout : "list";\s*viewKeep\(\);/);
   assert.match(SRC, /prefs\.sortAsc = true;\s*\}\s*viewKeep\(\);/);
   assert.match(SRC, /tagsCarry\(from, to\); viewCarry\(from, to\); \}/);
   const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");

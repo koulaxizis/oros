@@ -1853,3 +1853,46 @@ body:has(#vw-dock) #list-wrap { padding-bottom: 72px; }
 .pv-card-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
 .pv-font { max-width: 900px; margin: 0 auto; padding: 8px 4px; overflow-wrap: anywhere; }
 .pv-font p { margin: 0 0 14px; line-height: 1.25; }
+/* Π14 F-C1 columns view: the folders above on the left, the open folder
+   (the normal list) in the middle, the picked item on the right */
+#cols { display: contents; }
+body.cols-mode #cols { display: flex; flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; }
+body.cols-mode #list-header,
+body.cols-mode #recents-section { display: none !important; }
+body.cols-mode #entries,
+body.cols-mode #empty { flex: 0 0 280px; width: 280px; min-width: 0; border-right: 1px solid var(--border, #2c2b31); }
+body.cols-mode #entries { overflow-y: auto; }
+body.cols-mode #entries .entry { grid-template-columns: 22px 1fr auto; }
+body.cols-mode #entries .col-date { display: none; }
+body.cols-mode #empty[hidden] { display: none; }
+.mcol { flex: 0 0 220px; width: 220px; overflow-y: auto; border-right: 1px solid var(--border, #2c2b31); }
+.mcol ul, .mcol-pv ul { list-style: none; margin: 0; padding: 4px; }
+.mrow { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; font-size: 13px; cursor: default; min-width: 0; }
+.mrow:hover { background: var(--accent-soft, #33313d); }
+.mrow.on { background: var(--accent-soft, #33313d); color: var(--text, #eee); font-weight: 600; }
+.mrow.cloud { opacity: .75; }
+.mrow .glyph { color: var(--accent, #6d4aff); display: inline-flex; }
+.mname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mchev { flex: none; color: var(--text-dim, #999); }
+.mcol-pv { flex: 1 0 260px; min-width: 260px; overflow-y: auto; padding: 10px 12px; box-sizing: border-box; }
+.mcol-pv.dir { padding: 0; }
+.mpv-box { display: flex; align-items: center; justify-content: center; min-height: 80px; margin-bottom: 8px; }
+.mpv-box img { max-width: 100%; max-height: 46vh; object-fit: contain; border-radius: 6px; background: var(--panel-bg, #232229); }
+.mpv-text { margin: 0; width: 100%; max-height: 46vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; padding: 8px; border: 1px solid var(--border, #2c2b31); border-radius: 6px; background: var(--bg, #17161a); box-sizing: border-box; }
+.mpv-name { margin: 0 0 6px; font-size: 14px; overflow-wrap: anywhere; }
+.mpv-note { color: var(--text-dim, #999); font-size: 12px; padding: 8px; margin: 0; }
+.mpv-open { font: inherit; font-size: 13px; margin-top: 8px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent, #6d4aff); background: var(--accent, #6d4aff); color: var(--accent-ink, #fff); cursor: pointer; }
+@media (max-width: 599px) { body.cols-mode #cols { display: contents; } .mcol, .mcol-pv { display: none; } }
+/* Π14 F-C2 path typed in the bar (Ctrl+L) */
+#crumbs .path-edit { flex: 1; min-width: 0; width: 100%; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; background: var(--bg, #17161a); color: var(--text, #eee); border: 1px solid var(--accent, #6d4aff); outline: none; box-sizing: border-box; }
+.kb-where { font-size: 12px; opacity: .75; margin: 10px 0 0; }
+/* Π14 F-C3 second folder: its own view and order */
+.p2-sort { font: inherit; font-size: 12px; padding: 2px 4px; border-radius: 6px; background: var(--bg, #17161a); color: var(--text, #eee); border: 1px solid var(--border, #2c2b31); max-width: 110px; }
+.p2-head .tool:disabled { opacity: .4; }
+.p2-list.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; align-content: start; }
+.p2-list.grid .p2-row { flex-direction: column; text-align: center; padding: 8px 4px; gap: 4px; }
+.p2-list.grid .p2-row .glyph svg { width: 34px; height: 34px; }
+.p2-list.grid .p2-row.has-thumb .glyph { display: none; }
+.p2-list.grid .p2-thumb { width: 100%; height: 64px; object-fit: contain; border-radius: 4px; }
+.p2-list.grid .p2-name { white-space: normal; overflow-wrap: anywhere; font-size: 12px; max-height: 3em; }
+.p2-list.grid .p2-size { display: none; }

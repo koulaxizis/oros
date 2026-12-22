@@ -51,8 +51,8 @@ test("keys are wired and skip typing, dialogs and the preview", () => {
   assert.match(busy, /typingIn\(e\.target\)/);
   assert.match(busy, /pvOverlay/);
   assert.match(busy, /dialog\[open\], #dbx-pv/);
-  for (const re of [/k === "F2"/, /k === "F5"/, /lk === "a"/, /lk === "c" \|\| lk === "x"/, /lk === "v"/, /k === "Backspace"/,
-    /k === "\?"/, /e\.button !== 3 && e\.button !== 4/, /lk === "n"/]) assert.match(SRC, re);
+  for (const re of [/fk\(e, "rename"\)/, /fk\(e, "refresh"\)/, /fk\(e, "newFolder"\)/, /lk === "a"/, /lk === "c" \|\| lk === "x"/, /lk === "v"/, /k === "Backspace"/,
+    /k === "\?"/, /e\.button !== 3 && e\.button !== 4/]) assert.match(SRC, re);
   assert.match(fnSource(SRC, "clipPaste"), /needLocal\(c\.paths\)/, "cloud-only files come down first");
   assert.match(fnSource(SRC, "clipPaste"), /performMove\(c\.paths, dst\)/);
   assert.match(SRC, /clip\.cut && clip\.paths\.indexOf\(path\) !== -1 \? " cut"/);

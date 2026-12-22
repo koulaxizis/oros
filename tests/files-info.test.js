@@ -67,7 +67,7 @@ test("the panel is wired: toolbar, row menu, Alt+Enter, safe DOM, DE strings", (
   assert.match(SRC, /mkItem\("", "menu\.checksum"/, "Checksum… in the row menu");
   assert.ok(de.includes('"menu.checksum"'));
   assert.match(SRC, /mkItem\(INFO_SVG, "act\.info"/);
-  assert.match(SRC, /e\.key !== "Enter" \|\| !e\.altKey/);
+  assert.match(SRC, /!fk\(e, "info"\)/);
   assert.match(fnSource(SRC, "updateActionButtons"), /infoPaintSoon\(\)/);
   assert.match(fnSource(SRC, "infoToggle"), /savePrefs\(\)/, "on/off remembered on this device");
   const keys = [...SRC.matchAll(/"(info\.[a-zA-Z]+)":/g)].map((m) => m[1]);
