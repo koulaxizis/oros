@@ -98,6 +98,18 @@ path data from [Simple Icons](https://simpleicons.org/) 16.35.0, Simple Icons
 collaborators, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); brand
 names and logos belong to their owners. The app icons and all other artwork are drawn for orOS.
 
+Atelier's icon and emoji packs (`designkit/packs.js`, "More icons and emoji") are
+downloaded on request from orOS's own mirror,
+[koulaxizis/oros-models `assets/`](https://github.com/koulaxizis/oros-models/tree/main/assets),
+each with its licence file there; brand logos are left out of every set:
+
+| Pack | Author | Licence |
+|---|---|---|
+| [Tabler Icons](https://tabler.io/icons) 3.61.0 (outline, solid) | © 2020-2026 Paweł Kuna | MIT |
+| [Phosphor Icons](https://phosphoricons.com/) 2.1.1 (six weights) | © 2023 Phosphor Icons (Helena Zhang, Tobias Fried) | MIT |
+| [Lucide](https://lucide.dev/) 1.94.0 | © 2026 Lucide Icons and Contributors (parts © 2013 Cole Bemis, Feather) | ISC |
+| [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (flat, high contrast) | © Microsoft Corporation | MIT |
+
 ## Word lists and data
 
 | Data | Source / authors | Licence | Used by |

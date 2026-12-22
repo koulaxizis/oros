@@ -486,6 +486,7 @@ orosPack("de", "shell", {
  "cr.shopify-storefront": "Verbundene Dienste: Shop-Produkte in einer Ausgabe (Newsletter)",
  "cr.stripe-api": "Verbundene Dienste: Zahlungen importieren (Budget)",
  "cr.tabler-icons": "Offline-Symbolbibliothek (Atelier)",
+ "cr.icon-packs": "Symbol- und Emoji-Pakete (Atelier, Download auf Wunsch)",
  "cr.simple-icons": "Symbole sozialer Netzwerke (Newsletter)",
  "cr.silero-vad": "Findet, wo gesprochen wird, auf dem Gerät, wird bei Bedarf heruntergeladen (Montage: Stille entfernen, Untertitel)",
  "cr.tavily": "Websuche, wenn gewählt (Assistent)",

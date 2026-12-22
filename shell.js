@@ -11398,6 +11398,9 @@
         { name: "Tabler Icons 3.49.0", url: "https://tabler.io/icons",
           by: "Paweł Kuna", lic: "MIT",
           k: "cr.tabler-icons" },
+        { name: "Tabler Icons, Phosphor Icons, Lucide, Fluent Emoji (packs)", url: "https://github.com/koulaxizis/oros-models/tree/main/assets",
+          by: "Paweł Kuna; Helena Zhang, Tobias Fried; Lucide Contributors; Microsoft Corporation", lic: "MIT, ISC",
+          k: "cr.icon-packs" },
         { name: "Simple Icons 16.35.0", url: "https://simpleicons.org/",
           by: "Simple Icons collaborators", lic: "CC0 1.0",
           k: "cr.simple-icons" }

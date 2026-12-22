@@ -1237,6 +1237,30 @@
       });
     }).then(null, function () { return false; });
   }
+  // SVG text from a graphics pack (wave PK-1, atelier/packs.js) on the
+  // open page as one group of shapes: size = the longer side in points,
+  // in the middle; o.cr = the credit, kept on the group's first shape.
+  // Resolves the new ids ([] when nothing could be drawn).
+  function placeSvgText(text, size, o) {
+    o = o || {};
+    return svgReader().then(function () {
+      var pg = window.LY_SVGIN.parse(String(text || ""));
+      if (!pg || !(pg.items.length || pg.pieces.length) || !AT.doc) return [];
+      var st = AT.doc.setup, k = size / Math.max(pg.w, pg.h);
+      var w = pg.w * k, h = pg.h * k;
+      var res = window.AtelierSvgIn.toSpecs(pg, { x: (st.w - w) / 2, y: (st.h - h) / 2, w: w, h: h });
+      if (!res || !res.specs.length) return [];
+      var g = res.specs.length > 1 ? M.newId("gr") : "";
+      res.specs.forEach(function (sp, i) {
+        if (g) sp.grp = g;
+        if (i === 0 && o.cr) sp.cr = o.cr;
+      });
+      return placeSpecs(null, ED.pg, res).then(function (ids) {
+        if (ids.length) ED.select(ids);
+        return ids;
+      });
+    }).then(null, function () { return []; });
+  }
   function uploadImage(replaceId) {
     pickFile("image/*").then(function (f) {
       if (!f) return;
@@ -1558,7 +1582,7 @@
 
   AT.io = {
     exportPackage: exportPackage, importAny: importAny, importFolder: importFolder, importDisk: importDisk, importMany: importMany, openFile: openFile, importPptx: importPptxFile, pdfSize: pdfSize, uploadImage: uploadImage,
-    placePhoto: placePhoto, pickFile: pickFile, saveBlob: saveBlob, exportDialog: exportDialog, resizeTo: resizeTo,
+    placePhoto: placePhoto, placeSvgText: placeSvgText, pickFile: pickFile, saveBlob: saveBlob, exportDialog: exportDialog, resizeTo: resizeTo,
     renderFiles: renderFiles, relaid: relaid, svgOf: svgOf, svgSelection: svgSelection,
     sendTo: sendTo, canSend: canSend, resizeDialog: resizeDialog, switchCopies: switchCopies
   };
