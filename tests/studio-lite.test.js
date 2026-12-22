@@ -18,7 +18,9 @@ test("LITE-1: live playback plays prepared tracks like frozen ones, exports neve
   assert.match(fn("brFx"), /if \(offline \? fzBuf\(tr\) : liveFz\(tr\)\) return \[\];/);
   const bt = fn("buildTracks");
   assert.match(bt, /if \(!offline\) return liveFz\(tr\); var b = fzBuf\(tr\); return b \? \{ buf: b, fz: tr\.fz \} : null;/);
-  assert.match(bt, /if \(lf\) \{ nodes\[tr\.id\]\.fz = lf\.buf; nodes\[tr\.id\]\.fzr = lf\.fz; \}/);
+  assert.match(bt, /if \(lf && lf\.lz\) nodes\[tr\.id\]\.lz = lf\.lz;/);
+  assert.match(bt, /else if \(lf\) \{ nodes\[tr\.id\]\.fz = lf\.buf; nodes\[tr\.id\]\.fzr = lf\.fz; \}/);
+  assert.match(fn("tick"), /if \(n\.lz\) schedLite\(a, n, ps, horizon, p\.sources\);/);
   assert.equal((S.match(/if \(n\.fz && n\.fzr\) schedFrozen\(/g) || []).length, 2, "playback and export schedule the range the node carries");
   assert.match(fn("play"), /if \(liveFz\(tr\)\) fzIds\[tr\.id\] = 1;/);
   assert.match(fn("play"), /liteWatch\(true\);/);
@@ -28,7 +30,8 @@ test("LITE-1: live playback plays prepared tracks like frozen ones, exports neve
 test("LITE-1: nothing is written: no setTrack, no disk, only memory on this device", () => {
   const run = fn("liteRun") + fn("litePrepare");
   assert.ok(!/setTrack|writeBlob|put\(|save\(\)/.test(run), "the song and the disk stay as they are");
-  assert.match(run, /lite\[id\] = \{ buf: buf, a: s0 \/ sr, b: L\.length \/ sr, sig: sig, sr: sr, pid: pid \};/);
+  assert.match(run, /var pk = litePack\(ch\[0\], ch\[1\], sr\);/);
+  assert.match(run, /lite\[id\] = \{ pc: pk\.pc, bytes: pk\.bytes,/);
   assert.match(run, /fzSig\(now\) !== sig\) return false;/, "a track changed while rendering stays live");
   assert.match(run, /liteBytes\(\) > liteCap\(\)/);
   assert.match(fn("liteBuf"), /x\.sr === actx\.sampleRate && x\.pid === proj\.id && x\.sig === fzSig\(tr\)/);
@@ -85,4 +88,44 @@ test("LITE-1: strings in EN, EL and DE, the bar in the page, the help in three l
   assert.match(read("studio/help.en.txt"), /Light playback/);
   assert.match(read("studio/help.el.txt"), /Ελαφρύ παίξιμο/);
   assert.match(read("i18n/de/help/studio.txt"), /Leichte Wiedergabe/);
+});
+
+// PHONE-2 (Chris's phone test 2026-12-22): the last tracks of a 38-track
+// song found no memory left and played dry. Prepared sound is kept as
+// 16-bit pieces without the silence, one channel when both match, and made
+// into sound a few seconds at a time just before it plays.
+test("PHONE-2: prepared sound is packed small and played back whole", () => {
+  const sr = 1000;
+  const vm = require("vm");
+  const ctx = {};
+  vm.runInNewContext("var LITE_GAP = 0.5, LITE_CHUNK = 2;" + fn("litePack") + fn("schedLite") + ";this.litePack = litePack; this.schedLite = schedLite;", ctx);
+  const n = 10 * sr, L = new Float32Array(n), R = new Float32Array(n);
+  for (let i = 1000; i < 3500; i++) { L[i] = 1.2 + 0.3 * Math.sin(i / 7); R[i] = L[i]; }        // louder than 0 dB, mono
+  for (let i = 6000; i < 9000; i++) { L[i] = 0.5 + 0.2 * Math.sin(i / 5); R[i] = -L[i]; }        // stereo
+  const pk = ctx.litePack(L, R, sr);
+  assert.equal(pk.pc.length, 2, "the silence between is not kept");
+  assert.equal(pk.pc[0].ch.length, 1, "the same in both channels: one channel");
+  assert.equal(pk.pc[1].ch.length, 2);
+  assert.equal(pk.bytes, (2500 * 1 + 3000 * 2) * 2);
+  assert.ok(pk.bytes < n * 2 * 4 / 4, "a quarter of the float copy or less");
+  // the pieces play back where they were, a few seconds at a time
+  const out = new Float32Array(n), made = [];
+  const a = { currentTime: 0, createBuffer: (c, len) => { const ch = []; for (let k = 0; k < c; k++) ch.push(new Float32Array(len)); return { length: len, numberOfChannels: c, getChannelData: (k) => ch[k] }; },
+    createBufferSource: () => ({ connect() {}, start(when, off, dur) { made.push({ when, off, dur, buf: this.buffer }); } }) };
+  const node = { id: "t1", lz: { pc: pk.pc, sr }, shift: 0, input: {} }, ps = { from: 0, to: 10, start: 0 };
+  for (let h = 1; h <= 11; h++) { a.currentTime = h - 1; ctx.schedLite(a, node, ps, h, []); }
+  made.forEach((m) => { const s0 = Math.round(m.when * sr); for (let i = 0; i < m.buf.length; i++) out[s0 + i] = m.buf.getChannelData(0)[i]; });
+  assert.ok(made.every((m) => m.buf.length <= 2 * sr), "no piece bigger than the chunk");
+  let err = 0;
+  for (let i = 0; i < n; i++) err = Math.max(err, Math.abs(out[i] - L[i]));
+  assert.ok(err < 1.5 / 32767 * 1.5, "16-bit: the sound comes back within one step (" + err + ")");
+  assert.equal(made.reduce((x, m) => x + m.buf.length, 0), 5500, "only the sound is scheduled, never the silence");
+});
+
+test("PHONE-2: a phone plays with a larger buffer and names what memory left dry", () => {
+  assert.match(S, /latencyHint: pmOn \? "playback" : "interactive"/);
+  assert.match(fn("pmPrep"), /showToast\(t\("pm\.mem", \{ list: ids\.slice\(i\)/);
+  assert.match(fn("audioBytes"), /n \+= lite\[k\]\.bytes;/);
+  for (const f of ["studio/studio.js", "i18n/de/studio.js"]) assert.match(read(f), /"pm\.mem": "[^"]*\{list\}/, f);
+  assert.equal((S.match(/"pm\.mem": /g) || []).length, 2, "EN and EL");
 });
