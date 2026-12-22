@@ -3482,10 +3482,20 @@
   // AS-OCR: an attached PDF (the reader was lost in 9.00.00, when a
   // same-named Layout report helper stayed and attached PDFs stalled).
   function pdfAttText(a, onProgress) { return pdfBytesText(b64Bytes(attMem[a.id]), onProgress); }
+  // PDF-LEAK (laptop 2026-12-22): lib was only the first step's parameter,
+  // so lib.OPS threw and every PDF read failed, and the document was never
+  // destroyed, so each read left a pdf.js worker holding the file's bytes
+  // (about 96 of them in Gate's hidden frame, until the tab crashed). The
+  // document is now always destroyed, after a success or a failure.
   function pdfBytesText(bytes, onProgress, opts) {
-    return pdfjs().then(function (lib) {
-      return lib.getDocument({ data: bytes, isEvalSupported: false, enableXfa: false,
-                               disableAutoFetch: true, disableStream: true, stopAtErrors: false }).promise;
+    var lib = null, doc = null;
+    var done = function () { if (doc) { try { doc.destroy(); } catch (e) { /* already gone */ } doc = null; } };
+    return pdfjs().then(function (l) {
+      lib = l;
+      var task = lib.getDocument({ data: bytes, isEvalSupported: false, enableXfa: false,
+                               disableAutoFetch: true, disableStream: true, stopAtErrors: false });
+      doc = task;
+      return task.promise;
     }).then(function (pdf) {
       var n = Math.min(pdf.numPages, READ_PAGES), parts = [], pics = [], chain = Promise.resolve();
       var OPS = lib.OPS || {}, IMG_OPS = [OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintJpegXObject, OPS.paintImageXObjectRepeat].filter(function (x) { return typeof x === "number"; });
@@ -3524,7 +3534,7 @@
           return text;
         });
       });
-    });
+    }).then(function (text) { done(); return text; }, function (e) { done(); throw e; });
   }
   // A document (doctext.js): Word, LibreOffice, spreadsheets, slides,
   // e-books, RTF, HTML, vCard, e-mail, text. Spreadsheets and old .doc
