@@ -1,0 +1,155 @@
+// POCKET-1: Pocket, Studio on a phone. The grid rides on project.pk
+// (pocketcore.js) and becomes MIDI clips on a drum track that the full
+// Studio plays and edits like any other.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+const P = require(path.join(ROOT, "studio/pocketcore.js"));
+const S = require(path.join(ROOT, "studio/core.js"));
+
+const TR = "tabcdefg1";
+const base = () => P.make("kit-boom", TR);
+
+test("a new beat is empty, on pattern A, and checks what it reads", () => {
+  const x = base();
+  assert.deepEqual(x, { v: 1, k: "kit-boom", tr: TR, cur: "A", sw: 0, len: {}, p: {} });
+  assert.equal(P.norm(null), null);
+  assert.equal(P.norm({ v: 2, k: "kit-boom", tr: TR }), null, "a newer version is not read as this one");
+  assert.equal(P.norm({ v: 1, k: "Kit Boom", tr: TR }), null, "a kit is a pack id");
+  assert.equal(P.norm({ v: 1, k: "kit-boom", tr: "x" }), null, "the drum track is a track id");
+  const odd = P.norm({ v: 1, k: "kit-boom", tr: TR, cur: "Z", sw: 99, len: { a: 7, b: 32 }, ch: ["A", "Q", "B"],
+    p: { a: { "36": "9...", "200": "9", "38": "<script>", "40": "...." }, b: { "36": "1" } } });
+  assert.equal(odd.cur, "A");
+  assert.equal(odd.sw, P.MAX_SW);
+  assert.deepEqual(odd.len, { b: 32 }, "only the lengths Pocket offers");
+  assert.deepEqual(odd.ch, ["A", "B"]);
+  assert.deepEqual(odd.p.a, { "36": "9..............." }, "a lane is padded to its length; bad keys, bad lanes and silent lanes go");
+  assert.equal(odd.p.b["36"].length, 32);
+});
+
+test("steps are set, toggled, made stronger, copied, cleared and lengthened", () => {
+  let x = base();
+  x = P.toggle(x, "A", 36, 0);
+  x = P.toggle(x, "A", 36, 8);
+  x = P.setStep(x, "A", 42, 2, 3);
+  assert.equal(P.laneOf(x, "A", 36), "7.......7.......");
+  assert.equal(P.stepAt(x, "A", 42, 2), 3);
+  x = P.toggle(x, "A", 36, 8);
+  assert.equal(P.laneOf(x, "A", 36), "7...............");
+  x = P.setStep(x, "A", 36, 0, 12);
+  assert.equal(P.stepAt(x, "A", 36, 0), 9, "strength is 1..9");
+  assert.equal(P.setStep(x, "A", 36, 16, 5), x, "a step past the pattern changes nothing");
+  x = P.copyPat(x, "A", "C");
+  assert.deepEqual(P.pat(x, "C"), P.pat(x, "A"));
+  x = P.setLen(x, "C", 32);
+  assert.equal(P.laneOf(x, "C", 36), "9...............9...............", "a longer pattern repeats what it had");
+  x = P.setLen(x, "C", 8);
+  assert.equal(P.laneOf(x, "C", 36), "9.......");
+  x = P.clearPat(x, "A");
+  assert.equal(P.pat(x, "A"), null);
+  assert.deepEqual(P.used(x), ["C"]);
+});
+
+test("the song is every pattern with a beat, in order, until a chain is set", () => {
+  let x = base();
+  assert.deepEqual(P.chain(x), ["A"], "nothing yet: the pattern on screen");
+  x = P.toggle(x, "B", 36, 0);
+  x = P.toggle(x, "D", 38, 4);
+  assert.deepEqual(P.chain(x), ["B", "D"]);
+  x = P.norm(Object.assign({}, x, { ch: ["D", "B", "D"] }));
+  assert.deepEqual(P.chain(x), ["D", "B", "D"]);
+});
+
+test("a pattern becomes notes in time; swing moves every second sixteenth", () => {
+  let x = base();
+  [0, 4, 8, 12].forEach((i) => { x = P.toggle(x, "A", 36, i); });
+  x = P.setStep(x, "A", 42, 1, 9);
+  const n = P.notes(x, "A", 120);          // a sixteenth = 0.125 s
+  assert.deepEqual(n.map((q) => q[1]), [0, 0.125, 0.5, 1, 1.5]);
+  assert.equal(n[1][0], 42); assert.equal(n[1][3], 127);
+  assert.equal(n[0][3], P.VEL[7]);
+  x = P.norm(Object.assign({}, x, { sw: 40 }));
+  assert.equal(P.notes(x, "A", 120)[1][1], 0.175, "the offbeat moves 40 % of a step");
+  assert.equal(P.notes(x, "A", 120)[2][1], 0.5, "the downbeats stay");
+});
+
+test("the chain lies end to end as clips; read back, a clip gives the same lanes", () => {
+  let x = base();
+  x = P.toggle(x, "A", 36, 0);
+  x = P.setLen(P.toggle(x, "B", 38, 3), "B", 32);
+  x = P.norm(Object.assign({}, x, { ch: ["A", "B", "A"], sw: 25 }));
+  const cl = P.clips(x, 100);
+  assert.deepEqual(cl.map((c) => c.pk), ["A", "B", "A"]);
+  assert.deepEqual(cl.map((c) => c.at), [0, 2.4, 7.2], "16 steps at 100 BPM = 2.4 s, 32 = 4.8 s");
+  assert.equal(cl[1].len, 4.8);
+  const back = P.readBack(cl[1].n, 100, 32, 25);
+  assert.deepEqual(back, P.pat(x, "B"), "the swung offbeat comes back to its step");
+  // the full Studio moved a note a little and made one quieter: it lands on the nearest step
+  const moved = cl[0].n.map((q) => [q[0], q[1] + 0.02, q[2], 60]);
+  assert.deepEqual(P.readBack(moved, 100, 16, 0), { "36": "4..............." });
+  assert.equal(P.nearestStep(2.39, 100, 16), 0, "the end of a pattern wraps to its start");
+});
+
+test("Pocket's clips are ordinary MIDI clips to the full Studio, and keep their letter", () => {
+  let x = P.toggle(base(), "A", 36, 0);
+  const q = P.clips(x, 120)[0];
+  const row = S.normClip({ id: "cabcdefg1", m: 1, p: "pabcdefg1", t: TR, gain: 0, fi: 0, fo: 0, at: q.at, off: 0, len: q.len, n: q.n, name: "Pocket A", pk: "A" });
+  assert.ok(S.isMidi(row));
+  assert.equal(row.pk, "A", "an older Studio keeps the letter as a field it does not know");
+  assert.deepEqual(row.n, [[36, 0, 0.1125, P.VEL[7]]]);
+  const proj = S.normProject({ id: "pabcdefg1", m: 1, name: "Rome", bpm: 120, sig: 4, pk: x });
+  assert.deepEqual(P.norm(proj.pk), x, "the grid rides on the project");
+});
+
+test("a full grid still fits the project row an older Studio keeps", () => {
+  let x = base();
+  P.LETTERS.split("").forEach((l) => {
+    x = P.setLen(x, l, 32);
+    [36, 37, 38, 39, 41, 42, 45, 46, 48, 49, 51, 70].forEach((k) => { for (let i = 0; i < 32; i += 3) x = P.setStep(x, l, k, i, 5); });
+  });
+  assert.ok(x, "8 patterns × 12 sounds × 32 steps");
+  assert.ok(JSON.stringify(x).length <= P.MAX_CHARS);
+  assert.ok(JSON.stringify(x).length < 8000, "core.js keeps up to 8000 characters of unknown fields on a row");
+});
+
+test("the kits name their keys; sounds.js keeps those names", () => {
+  const src = read("studio/sounds.js");
+  assert.match(src, /drums: drumNames\(x\.drums\)/);
+  const box = {};
+  new Function("window", src)(box);
+  // clean() is internal: run the catalog through a stubbed fetch
+  return new Promise((done) => {
+    box.caches = null;
+    global.fetch = () => Promise.resolve({ ok: true, clone() { return this; }, json: () => Promise.resolve({ packs: [
+      { id: "kit-greek", name: "Greek Percussion", kind: "drums", sfz: "instrument.sfz", bytes: 1000, files: 2,
+        drums: { "36": { en: "Daouli boom", el: "Νταούλι" }, "999": { en: "x" }, "38": { el: "no en" } } }] }) });
+    box.StudioSounds.catalog().then((l) => {
+      delete global.fetch;
+      assert.deepEqual(l[0].drums, { "36": { en: "Daouli boom", el: "Νταούλι" } });
+      done();
+    });
+  });
+});
+
+test("Studio opens Pocket on a touch screen and writes through its own edits", () => {
+  const js = read("studio/studio.js"), html = read("studio/index.html"), sw = read("sw.js");
+  assert.match(html, /id="pk-btn"/);
+  assert.match(js, /lazyScript\("pocketcore\.js", "StudioPocketCore"\)/);
+  assert.match(js, /lazyScript\("pocket\.js", "StudioPocket"\)/);
+  assert.match(js, /prefs\.pkOpen === null && touchOnly\(\)/, "a phone starts in Pocket until the person closes it");
+  assert.match(js, /if \(Pocket\) Pocket\.changed\(\)/, "an undo or another device's change shows in Pocket");
+  assert.match(js, /function pocketApply[\s\S]{0,200}edit\(function/, "one undo step per change");
+  ["studio/pocket.js", "studio/pocketcore.js"].forEach((f) => assert.ok(sw.includes('"' + f + '"'), f + " precached"));
+  const pk = read("studio/pocket.js");
+  assert.doesNotMatch(pk, /AudioWorklet|audioWorklet/, "no worklet: Android plays it without gaps (PHONE-1)");
+  assert.doesNotMatch(pk, /innerHTML\s*=\s*(?!path;)/, "markup only from this file's own icons");
+  // every string in English and Greek
+  const m = pk.match(/en: \{([\s\S]*?)\n    \},\n    el: \{([\s\S]*?)\n    \}/);
+  const keys = (s) => (s.match(/(\w+):/g) || []).map((k) => k.slice(0, -1)).sort();
+  assert.deepEqual(keys(m[2]), keys(m[1]));
+});

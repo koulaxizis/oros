@@ -1130,6 +1130,7 @@
   {
    "app": "studio",
    "files": [
+    "studio/pocket.js",
     "studio/rhythms.js",
     "studio/studio.js",
     "studio/theory.js"

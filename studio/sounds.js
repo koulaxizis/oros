@@ -63,8 +63,20 @@
       kind: /^(piano|epiano|organ|strings|lead|bass|drums)$/.test(x.kind) ? x.kind : "piano",
       lic: String(x.lic || ""), by: String(x.by || "").slice(0, 120),
       url: /^https:\/\/[^\s<>"]{1,300}$/.test(x.url || "") ? x.url : "",
-      sfz: x.sfz, bytes: x.bytes, files: x.files | 0
+      sfz: x.sfz, bytes: x.bytes, files: x.files | 0, drums: drumNames(x.drums)
     };
+  }
+  // POCKET-1: a drum kit names its keys for the pads: { "36": { en, el } }
+  function drumNames(d) {
+    var o = {}, n = 0;
+    if (!d || typeof d !== "object") return null;
+    Object.keys(d).forEach(function (k) {
+      var v = d[k];
+      if (n >= 32 || !/^\d{1,3}$/.test(k) || +k > 127 || !v || typeof v.en !== "string") return;
+      o[String(+k)] = { en: v.en.slice(0, 30), el: typeof v.el === "string" ? v.el.slice(0, 30) : v.en.slice(0, 30) };
+      n++;
+    });
+    return n ? o : null;
   }
   var cat = null, catOk = false;
   function catalog() {
