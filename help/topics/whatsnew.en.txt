@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.74.00
+- **Series of mails in Newsletter.** A list's card now has `Series of mails`: a few mails one after the other, each one of your templates, a number of days after someone signs up (form, e-mail or the shop's checkout) or gets a tag, for example a welcome in three mails on day 0, 3 and 7. A new series is off until you turn it on; someone who leaves the list gets nothing more from it, and nobody gets more than one mail of a series a day. If orOS was closed and mails are more than a day late, Today tells you.
+
 ## Version 10.73.00
 - **The fixed book price, everywhere it matters.** For 18 months from a book's release month, Greek law 4549/2018 allows at most 10% off its price. Publishing now shows each title's «Fixed book price until …», the lowest price to the public per format, a filter and a choice for year-only dates and magazines. Calendar and Today tell you the day a book's price becomes free, up to 30 days before. Stock's till, Shop, invoices and quotes warn when a book would sell under 90%, and you can name an allowed buyer (a bookshop, the author, a cultural body). Nothing is ever blocked. Claude can read the window and set a release month through orOS Gate.
 

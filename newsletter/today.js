@@ -7,6 +7,8 @@
 //   - a paused issue, as a task for today (it waits for you)
 //   - a scheduled issue, as an event on its day at its time
 //   - new subscribers in the last 24 hours, as a line for today
+//   - series mails due more than a day ago (N9: orOS was closed on the
+//     list's sending device), as a task for today
 // Opens through Newsletter's own deep link (__orosOpenAt: { issue } /
 // { list }).
 // Πίνακας proposal 24 (BR-TODAY-82): pulse(ctx), the next send and new
@@ -16,9 +18,11 @@
   "use strict";
   var W = {
     en: { "today.sending": "Sending “{s}”", prog: "{a} of {b} sent", paused: "Newsletter paused: “{s}”",
-          sched: "Newsletter goes out: “{s}”", "today.subs": "{n} new subscribers", subs1: "1 new subscriber", noSubj: "(no subject)" },
+          sched: "Newsletter goes out: “{s}”", "today.subs": "{n} new subscribers", subs1: "1 new subscriber", noSubj: "(no subject)",
+          "today.serLate": "Series “{s}”: {n} mails are late", "today.serLateHint": "They go when orOS is open on the list's sending device." },
     el: { "today.sending": "Αποστολή «{s}»", prog: "στάλθηκαν {a} από {b}", paused: "Παύση αποστολής: «{s}»",
-          sched: "Φεύγει το δελτίο: «{s}»", "today.subs": "{n} νέοι συνδρομητές", subs1: "1 νέος συνδρομητής", noSubj: "(χωρίς θέμα)" }
+          sched: "Φεύγει το δελτίο: «{s}»", "today.subs": "{n} νέοι συνδρομητές", subs1: "1 νέος συνδρομητής", noSubj: "(χωρίς θέμα)",
+          "today.serLate": "Σειρά «{s}»: {n} email καθυστερούν", "today.serLateHint": "Φεύγουν όταν το orOS είναι ανοιχτό στη συσκευή αποστολής της λίστας." }
   };
   function fill(s, p) {
     Object.keys(p || {}).forEach(function (k) { s = s.split("{" + k + "}").join(String(p[k])); });
@@ -59,6 +63,15 @@
           out.push({ id: "sched-" + x.id, due: day, time: hm(x.when), kind: "event",
                      title: fill(w.sched, { s: subj(x, w) }), target: { issue: x.id } });
         }
+      });
+      // series mails late by more than a day (N9)
+      C.live(d.sers).forEach(function (x) {
+        if (!x.on || !C.serStats) return;
+        var st = C.serStats(d, x, ctx.now);
+        if (!st.late) return;
+        out.push({ id: "serlate-" + x.id + "-" + ctx.today, due: ctx.today, kind: "task",
+                   title: fill(w["today.serLate"], { s: (x.name || "").slice(0, 80), n: st.late }), text: w["today.serLateHint"],
+                   target: { list: x.list } });
       });
       // new subscribers (active or waiting to confirm) in the last day
       var since = ctx.now - 24 * 3600 * 1000, per = {};
