@@ -1,0 +1,18 @@
+# PrusaSlicer
+PrusaSlicer prepares 3D models for 3D printers.
+
+Licence: AGPL-3.0-or-later. Home page: [https://www.prusa3d.com/page/prusaslicer_424/](https://www.prusa3d.com/page/prusaslicer_424/).
+
+## Without it
+[Mockups](app:mockups) opens 3D models to look at them. orOS does not print in 3D.
+
+## What it adds
+Prints from .stl, .3mf or .obj files: it cuts the model into layers, adds supports and writes the G-code for most printers, not only Prusa's.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick PrusaSlicer and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts PrusaSlicer; you open it yourself. It sends a print only to the printer you choose.
