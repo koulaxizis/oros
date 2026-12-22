@@ -3792,6 +3792,11 @@
       [t("page.delete"),   function () { deletePage(page.id); }]
     ];
     if (!bundleReady()) actions = actions.filter(function (a) { return a[0] !== t("menu.exportOros"); });
+    // ASK-AI: "Ask the AI to…" about this page, first (quickmenu.js)
+    var A = window.orosAskAI;
+    if (A && A.on()) actions.unshift([A.label(), function () {
+      A.open({ kind: "note", ids: [page.id], label: String(page.title || ""), doc: nb ? String(nb.name || "") : "" }, { clientX: x, clientY: y });
+    }]);
     if (shareApi()) actions.splice(actions.length - 1, 0, [t("page.share"), function () { sharePage(page); }]);
     if (sendApi()) actions.splice(actions.length - 1, 0, [t("page.sendApp"), function () { sendPage(page); }]);
     actions.forEach(function (pair) {
