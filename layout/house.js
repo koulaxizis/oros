@@ -162,7 +162,7 @@
         var u = use[lk] = use[lk] || { n: 0, chars: 0, short: 0 };
         if (t.trim()) { u.n++; u.chars += t.length; if (t.length <= 120) u.short++; }
         if (isSep(t)) seps[t.trim()] = (seps[t.trim()] || 0) + 1;
-        seq.push({ ps: lk, empty: !t.trim(), len: t.length, at: s ? pgIdx[s.pg] : -1, top: !!s && s.y <= pageTop[s.pg] + 0.5, y: s ? s.y : 0 });
+        seq.push({ ps: lk, st: st.id, empty: !t.trim(), len: t.length, at: s ? pgIdx[s.pg] : -1, top: !!s && s.y <= pageTop[s.pg] + 0.5, y: s ? s.y : 0 });
       });
     });
     var res = { doc: doc, setup: doc.setup, use: use, looks: looks, roles: roles(looks, use, seq), seps: seps, pn: pnStudy(doc, pages) };
@@ -188,6 +188,14 @@
     });
     // nor past the first page of running text
     for (var bp = 0; bp < pages.length && firstTitle > 0; bp++) if (bodyChars[bp] >= FULL_PAGE) { firstTitle = Math.min(firstTitle, bp); break; }
+    // a book without titles (a picture book, T8): the pages before the
+    // first page of running text, when they hold text of their own
+    if (firstTitle < 0) {
+      var fbp = -1, other = false;
+      seq.forEach(function (q) { if (q.ps === body && !q.empty && q.at >= 0 && (fbp < 0 || q.at < fbp)) fbp = q.at; });
+      seq.forEach(function (q) { if (q.ps !== body && !q.empty && q.at >= 0 && q.at < fbp) other = true; });
+      if (fbp > 0 && other) firstTitle = fbp;
+    }
     res.front = firstTitle > 0 ? pages.slice(0, Math.min(firstTitle, MAX_EDGE)).map(function (p) { return p.id; }) : [];
     res.back = lastBody >= 0 && lastBody < pages.length - 1 ? pages.slice(Math.max(lastBody + 1, pages.length - MAX_EDGE)).map(function (p) { return p.id; }) : [];
     // a house style learned again (chat-20261212-8 #1): its own roles
@@ -335,10 +343,12 @@
     for (var j = 1; out.title && j < seq.length; j++) {
       var q = j - 1;
       while (q >= 0 && seq[q].empty) q--;
-      if (q >= 0 && seq[q].ps === out.title && !seq[j].empty) afterTitle[seq[j].ps] = (afterTitle[seq[j].ps] || 0) + 1;
+      // only within one story: the next story's first paragraph does
+      // not follow this one's title (T8: the stories' order is their ids')
+      if (q >= 0 && seq[q].st === seq[j].st && seq[q].ps === out.title && !seq[j].empty) afterTitle[seq[j].ps] = (afterTitle[seq[j].ps] || 0) + 1;
     }
     out.subtitle = big.slice(1).filter(function (id) { return (afterTitle[id] || 0) >= use[id].n * 0.5; })
-      .sort(function (a, b) { return use[b].n - use[a].n || A[b].size - A[a].size; })[0];
+      .sort(function (a, b) { return use[b].n - use[a].n || A[b].size - A[a].size || (a < b ? -1 : 1); })[0];
     // the first paragraph: a style at body size used on the first
     // paragraph after a title or subtitle
     var heads = {};
@@ -348,10 +358,10 @@
     for (var i = 1; i < seq.length; i++) {
       var k = i - 1;
       while (k >= 0 && seq[k].empty) k--;
-      if (k >= 0 && heads[seq[k].ps] && !seq[i].empty && !heads[seq[i].ps]) after[seq[i].ps] = (after[seq[i].ps] || 0) + 1;
+      if (k >= 0 && seq[k].st === seq[i].st && heads[seq[k].ps] && !seq[i].empty && !heads[seq[i].ps]) after[seq[i].ps] = (after[seq[i].ps] || 0) + 1;
     }
     var fp = Object.keys(after).filter(function (id) { return id !== body && Math.abs(A[id].size - bs) <= bs * 0.1; })
-      .sort(function (a, b) { return after[b] - after[a]; })[0];
+      .sort(function (a, b) { return after[b] - after[a] || (a < b ? -1 : 1); })[0];
     if (fp && after[fp] >= 1) out.first = fp;
     var taken = {};
     Object.keys(out).forEach(function (r) { taken[out[r]] = 1; });
@@ -495,6 +505,16 @@
   // fields {isbn} and {title} that the automatic layout fills (LY-AUTO).
   var TOC_LINE = /(\t|\s{2,}|\.{3,}|\u2026+|\s)\d{1,4}\s*$/;
   var ISBN = /97[89](?:[-\u2010-\u2013 ]?\d){10}/g;
+  // the starters' sample names (layout/layout.js and i18n/de/layout.js
+  // sx.title, sx.author, sx.publisher, sx.isbn; a test keeps them in step):
+  // [text, field, only as a whole paragraph]
+  // i18n-inline-ok: data, the starters' own strings
+  var PLACEHOLDERS = [
+    ["Title of the book", "{title}"], ["Ο τίτλος του βιβλίου", "{title}"], ["Titel des Buches", "{title}"],
+    ["Author's name", "{author}"], ["Όνομα συγγραφέα", "{author}"], ["Name des Autors", "{author}"],
+    ["Publisher", "{publisher}", 1], ["Εκδόσεις", "{publisher}", 1], ["Verlag", "{publisher}", 1],
+    ["ISBN (add it in the book's details)", "ISBN {isbn}", 1], ["ISBN (πρόσθεσέ το στα στοιχεία του βιβλίου)", "ISBN {isbn}", 1], ["ISBN (in den Angaben zum Buch ergänzen)", "ISBN {isbn}", 1]
+  ];
   var QUOTED = /^(\u00ab[^\u00ab\u00bb]+\u00bb|\u201c[^\u201c\u201d]+\u201d)$/;
   function markFields(d, rep, meta) {
     var out = { toc: false, isbn: 0, title: false }, front = {};
@@ -545,13 +565,42 @@
       var keep = {};
       Object.keys(r0).forEach(function (k) { if (k !== "t") keep[k] = r0[k]; });
       var tt = textOf(best.p).trim();
+      best.t0 = tt;
       keep.t = QUOTED.test(tt) ? tt.charAt(0) + "{title}" + tt.charAt(tt.length - 1) : "{title}";
       best.p.runs = [keep];
       out.title = true;
     }
+    // T8: the title's own words stand on other pages too (the title
+    // page, the colophon, a running head on a master): fields there as well
+    out.names = 0;
+    var oldTitle = best ? best.t0 : "";
+    var fb = {};
+    rep.front.concat(rep.back).forEach(function (id) { fb[id] = 1; });
+    var outer = {};
+    d.items.forEach(function (it) { if (it.t === "text" && it.story && (fb[it.pg] || M.find(d.masters, it.pg))) outer[it.story] = 1; });
+    var allText = function (fn) {
+      d.stories.forEach(function (st) {
+        if (!outer[st.id] || (st.ext && st.ext.hs)) return;
+        st.paras.forEach(function (p) { (p.runs || []).forEach(function (r) { if (typeof r.t === "string" && !(r.ext && r.ext.fld)) fn(r, p); }); });
+      });
+    };
+    if (oldTitle && oldTitle.length >= 3 && !QUOTED.test(oldTitle)) {
+      allText(function (r) { if (r.t.indexOf(oldTitle) >= 0) { r.t = r.t.split(oldTitle).join("{title}"); out.names++; } });
+    }
+    // a starter's sample names (layout/starters.js sx.title, sx.author,
+    // sx.publisher in English, Greek and German) are the fields they
+    // stand for, in a document made from a starter (setup.ext.start)
+    var fromStarter = [d, rep.doc].some(function (x) { return x && x.setup && x.setup.ext && x.setup.ext.start; });
+    if (fromStarter) allText(function (r, p) {
+      PLACEHOLDERS.forEach(function (ph) {
+        if (r.t.indexOf(ph[0]) < 0) return;
+        if (ph[2] && textOf(p).trim() !== ph[0]) return;
+        r.t = r.t.split(ph[0]).join(ph[1]);
+        out.names++;
+      });
+    });
     // the work's own names (its Publishing title: author, title,
     // subtitle) wherever they still stand → fields (chat-20261212-9 #3)
-    out.names = 0;
     if (meta) {
       [["author", "{author}"], ["subtitle", "{subtitle}"], ["title", "{title}"]].forEach(function (kv) {
         var v = String(meta[kv[0]] || "").replace(/\s+/g, " ").trim();

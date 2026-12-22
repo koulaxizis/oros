@@ -39,6 +39,14 @@
     title: ["title", "τίτλος"], subtitle: ["subtitle", "υπότιτλος"], author: ["author", "συγγραφέας"],
     isbn: ["isbn"], year: ["year", "έτος"], publisher: ["publisher", "εκδότης"], editor: ["editor", "επιμέλεια"]
   };
+  // the starters' contents heading (sx.toc) in English, Greek and German
+  var TOC_SAMPLE = ["Contents", "Περιεχόμενα", "Inhalt"];   // i18n-inline-ok: data, the starters' own strings
+  // and their rights line (sx.rights), by language
+  var RIGHTS = {   // i18n-inline-ok: data, the starters' own strings
+    en: "All rights reserved. No part of this book may be reproduced without the publisher's written permission.",
+    el: "Με επιφύλαξη παντός δικαιώματος. Απαγορεύεται η αναπαραγωγή μέρους ή του συνόλου του βιβλίου χωρίς τη γραπτή άδεια του εκδότη.",
+    de: "Alle Rechte vorbehalten. Kein Teil dieses Buches darf ohne schriftliche Genehmigung des Verlags vervielfältigt werden."
+  };
   var MAX_PASSES = 12, GUESS_LEN = 80, FRONT_MAX = 40;
   var TOC_TAIL = /(\t|\s{2,}|\.{3,}|…+|\s)(\d{1,4})\s*$/;
 
@@ -63,6 +71,27 @@
       });
     });
     return n;
+  }
+
+  // T8: a field the book does not give (no author, no year) leaves
+  // nothing on the page, never "{author}"; a line that held only it
+  // (and a © or a colon) is left empty
+  function clearFields(d) {
+    var alias = {};
+    Object.keys(FIELDS).forEach(function (k) { FIELDS[k].forEach(function (a) { alias[a] = k; }); });
+    var re = /\{([^{}\s]{2,12})\}/g;
+    d.stories.forEach(function (st) {
+      if (st.ext && st.ext.hs === "toc") return;
+      st.paras.forEach(function (p) {
+        var had = false;
+        (p.runs || []).forEach(function (r) {
+          if (typeof r.t !== "string" || r.t.indexOf("{") < 0) return;
+          // {isbn} stays: each edition takes its own when it is exported (layout/outprof.js)
+          r.t = r.t.replace(re, function (m, name) { var k = alias[name.toLocaleLowerCase()]; if (!k || k === "isbn") return m; had = true; return ""; });
+        });
+        if (had && /^[\s\u00a9:\u00b7,.\-\u2013\u2014]*$/.test(textOf(p))) p.runs = [];
+      });
+    });
   }
 
   // ---------- 3. Roles ----------
@@ -103,6 +132,33 @@
         }
         return false;
       });
+      // a collection of short pieces (poems): a title of the same kind
+      // as the first one with running text, earlier on, starts the book
+      // too, and so does the first of several such titles when no piece
+      // runs past 200 characters (T8: two poems were cut as front
+      // matter). A piece is 80 characters or more: a title page's or a
+      // dedication's few short lines are not.
+      var lead = function (i) {
+        for (var k = i + 1, n = 0; k < out.length && !/^h/.test(out[k].role); k++) if ((n += textOf(out[k]).trim().length) >= 80) return true;
+        return false;
+      };
+      // a title before the start whose kind comes again from the start
+      // on, with a piece of its own (a preface before the chapters),
+      // starts the book
+      if (start > 0) {
+        var later = {};
+        for (var j = start; j < out.length; j++) if (/^h/.test(out[j].role)) later[out[j].role] = 1;
+        for (var e = 0; e < start; e++) if (/^h/.test(out[e].role) && later[out[e].role] && lead(e)) { start = e; break; }
+      }
+      if (start < 0) {
+        var seen = {};
+        out.some(function (p, i) {
+          if (!/^h/.test(p.role) || !lead(i)) return false;
+          if (seen[p.role] !== undefined) { start = seen[p.role]; return true; }
+          seen[p.role] = i;
+          return false;
+        });
+      }
       // front matter is a few short lines; running text before the first
       // title is the book's own and stays
       var before = out.slice(0, Math.max(0, start)).filter(function (p) { return p.runs.length; });
@@ -550,6 +606,28 @@
   // sheet (the book sheet, layout/intake.js), names (the new styles'
   // names), tocHead (a new contents' heading), notes (Word's notes,
   // [{ id, text }]), notesHead (their heading) }
+  // T8: a house style learned from a chapter opening of two lines
+  // (a chapter number and its title, both opening a page) has a
+  // "subtitle" that opens a page too; the manuscript's headings under
+  // a chapter title then take the document's own headings in the
+  // text (Heading 2, Heading 3) instead of a new page each
+  function opensPage(d, id) {
+    for (var k = 0, s = M.find(d.pstyles, id); s && k < 12; k++, s = s.base ? M.find(d.pstyles, s.base) : null) {
+      var b = s.ext && s.ext.brk;
+      if (b !== undefined) return b === "odd" || b === "even" || b === "page";
+    }
+    return false;
+  }
+  function sectionHeads(d, map, list) {
+    // a collection whose titles are all one level (poems under the
+    // book's title, left out as front matter) keeps them as they are
+    if (!opensPage(d, map.h1) || !list.some(function (p) { return p.role === "h1"; })) return;
+    [["h2", "ps-h2"], ["h3", "ps-h3"]].forEach(function (x) {
+      if (!opensPage(d, map[x[0]])) return;
+      if (M.find(d.pstyles, x[1]) && !opensPage(d, x[1])) map[x[0]] = x[1];
+      else if (x[0] === "h3" && map.h2 === "ps-h2") map.h3 = "ps-h2";
+    });
+  }
   function build(house, list, meta, opts) {
     opts = opts || {};
     meta = meta || {};
@@ -583,6 +661,29 @@
     if (opts.keepFront || opts.keepBack) d = dropHousePages(d, !!opts.keepFront, !!opts.keepBack);
     d.name = String(meta.title || opts.name || d.name).slice(0, 120);
     var filled = fillFields(d, meta);
+    clearFields(d);
+    // T8: the book's language (from the manuscript) when the house
+    // style names none, and a contents heading the house style took
+    // from a starter ("Contents") in that language
+    if (opts.lang && /^[a-z]{2}$/.test(opts.lang)) {
+      d.setup.ext = d.setup.ext || {};
+      if (!d.setup.ext.lang) d.setup.ext.lang = opts.lang;
+    }
+    if (RIGHTS[opts.lang]) d.stories.forEach(function (st) {
+      st.paras.forEach(function (p) {
+        var x = textOf(p).trim();
+        if (x !== RIGHTS[opts.lang] && Object.keys(RIGHTS).some(function (l) { return RIGHTS[l] === x; })) {
+          var r0 = p.runs.filter(function (r) { return typeof r.t === "string" && r.t.trim(); })[0] || {}, keep = {};
+          Object.keys(r0).forEach(function (k) { if (k !== "t") keep[k] = r0[k]; });
+          keep.t = RIGHTS[opts.lang];
+          p.runs = [keep];
+        }
+      });
+    });
+    if (opts.tocHead) d.stories.forEach(function (st) {
+      var p0 = st.ext && st.ext.hs === "toc" && st.paras[0];
+      if (p0 && TOC_SAMPLE.indexOf(textOf(p0).trim()) >= 0 && textOf(p0).trim() !== opts.tocHead) p0.runs = [{ t: String(opts.tocHead).slice(0, 80) }];
+    });
     // a running head whose detail the book does not give stays empty
     // (LY-RH), never "{author}"
     d.items.forEach(function (it) {
@@ -592,6 +693,7 @@
     });
     var map = H.wmapOf(h.roles), have = {};
     d.pstyles.forEach(function (x) { have[x.id] = 1; });
+    sectionHeads(d, map, s.list);
     var noStyle = {};
     var picsAt = {};
     s.list.forEach(function (p, i) { if (p.pics && p.pics.length) picsAt[i] = p.pics; });

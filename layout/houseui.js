@@ -300,7 +300,19 @@
     var gr = (txt.match(/[\u0370-\u03ff\u1f00-\u1fff]/g) || []).length, la = (txt.match(/[A-Za-z]/g) || []).length;
     return gr > la ? "el" : "";
   }
+  // T8: a house style whose body is verse (the poetry starter's
+  // "Verse" style, or a style named so) reads Markdown line by line
+  function verseHouse(house) {
+    var H = window.LY_HOUSE, h = H && H.houseOf(house), id = h && h.roles && h.roles.body;
+    for (var k = 0, s = id && M.find(house.pstyles, id); s && k < 12; k++, s = s.base ? M.find(house.pstyles, s.base) : null) {
+      if (s.id === "ps-verse" || /^(sk\.st\.verse|verse|vers|στίχος|στίχοι)$/i.test(String(s.name || "").trim())) return true;
+    }
+    return false;
+  }
   function tocHeadFor(list, lang) { var l = bookLang(list, lang); return l ? TOC_HEAD[l] : t("in.n.tocHead"); }
+  // T8: the notes' heading in the book's language too, as the contents'
+  var NOTES_HEAD = { el: "Σημειώσεις", en: "Notes", de: "Anmerkungen" };   // i18n-inline-ok: a book's own heading, in each book language
+  function notesHeadFor(list, lang) { var l = bookLang(list, lang); return l ? NOTES_HEAD[l] : t("in.n.notesHead"); }
   function build(house, file, meta, keepFront, done, chat, ask) {
     var fail = function () { LY.toast(t("txt.fail")); if (done) done(null); };
     var A = window.LY_AUTO, m = {};
@@ -310,7 +322,7 @@
       var res = A.build(house, r.list, m, {
         now: LY.now(), pictures: r.pictures, keepFront: keepFront & 1, keepBack: keepFront & 2, name: file.name.replace(/\.[a-z]+$/i, ""),
         sheet: sheet, names: newNames(), tocHead: tocHeadFor(r.list, meta.lang), extra: extra,
-        notes: r.notes || [], notesHead: t("in.n.notesHead")
+        notes: r.notes || [], notesHead: notesHeadFor(r.list, meta.lang), lang: bookLang(r.list, meta.lang)
       });
       if (!res) { fail(); return; }
       if (ask && ask.missed) res.report.pictures = (res.report.pictures || 0) + ask.missed;
@@ -325,7 +337,8 @@
       if (done) done(res.report);
     }
     if (!ask) LY.toast(t("au.working"));
-    LY.io.readDoc(file, null, ask && I ? { pics: 1 } : null).then(function (r) {
+    var ro = { pics: ask && I ? 1 : 0, lines: verseHouse(house) ? 1 : 0 };
+    LY.io.readDoc(file, null, ro.pics || ro.lines ? ro : null).then(function (r) {
       if (!r || !r.list.some(function (p) { return p.runs.length; })) { fail(); return; }
       if (!ask || !I) { make(r, null); return; }
       var px = I.pictures(r.list), s = A.structure(px.list, { keepFront: keepFront & 1 });
