@@ -311,7 +311,9 @@
           });
         });
       });
-      return chain;
+      // PDF-LEAK: the pages are drawn; let the document (and its worker) go.
+      var free = function () { try { doc.destroy(); } catch (e) { /* gone */ } };
+      return chain.then(free, function (e) { free(); throw e; });
     }).catch(function () {
       [].forEach.call(box.querySelectorAll(".sg-pload"), function (n) { n.textContent = t("sg.buildFail"); });
     });
