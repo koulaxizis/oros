@@ -70,9 +70,11 @@ test("every string has EN, EL and DE", () => {
   });
 });
 
-test("the shell loads it, deferred, and the card writes only text", () => {
+test("the shell loads it in the late bundle (BOOT-L1, not before the desktop), and the card writes only text", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /<script src="transfer\/nearby\.js\?v=[^"]+" defer><\/script>/);
+  const late = html.split("<template data-oros-late>").slice(1).map((x) => x.split("</template>")[0]).join("");
+  assert.match(late, /<script src="transfer\/nearby\.js\?v=[^"]+"><\/script>/);
+  assert.equal(html.split("transfer/nearby.js").length, 2, "loaded once, never before the desktop");
   const src = fs.readFileSync(path.join(__dirname, "..", "transfer", "nearby.js"), "utf8");
   assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML|eval\(|new Function/);
 });
