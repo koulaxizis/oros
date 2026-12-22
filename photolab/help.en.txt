@@ -102,6 +102,13 @@ On a phone all menus are under the menu button.
 - `Distortion`, `Vignetting` (0–200 %) and `Colour fringes` set how much of the profile is used. The `Manual` sliders work with or without a profile, also for phone cameras that aren't in the database. `Fill the frame` enlarges the result just enough to leave no empty edges.
 - Use it first, before cropping or straightening: it works from the centre of the whole picture. It changes the active layer.
 
+## Merge photos (HDR and focus stacking)
+- `File` › `Merge photos…` makes one picture from 2 to 9 photos of the same scene. `Choose photos…` picks them (JPG, PNG, WebP, HEIC where the browser reads it, and RAW).
+- `Bracketed exposures (HDR)`: shots taken darker and brighter become one with detail in the shadows and in the bright sky (exposure fusion: from each photo, what is well exposed, sharp and colourful). No tone mapping step and no halos to tune.
+- `Focus stack`: shots focused at different distances (macro, products, landscapes) become one that is sharp from front to back: from each photo, the parts that are sharpest.
+- `Align the photos` (on by default) lines them up with the middle one: small shifts, turns and the size change refocusing brings. A photo that cannot be lined up is used as it is, and a message says so. Turn it off for photos taken on a tripod.
+- The result opens as a new picture; the photos are not changed. Large photos are merged at 12 megapixels (4 on a phone), and a message says so. Moving things (people, leaves, water) can show twice.
+
 ## Batch processing
 `File` › `Batch process…` (or `Batch process` on the projects screen) does the same work on many photos at once. Your photos are never changed: new files are made.
 - `Photos`: add them `From this device…` or `From the orOS disk…` (tick photos in any folder; `Tick all here` ticks a whole folder). RAW files are fine too.

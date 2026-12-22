@@ -222,6 +222,29 @@
     }
     return lensP;
   };
+  // STACK-1: Merge photos loads on first use (stack.js, stackui.js).
+  var mergeP = null;
+  PL.mergeLoad = function () {
+    if (PL.mergeUI) return Promise.resolve(PL.mergeUI);
+    if (!mergeP) {
+      var m = ((document.querySelector('script[src*="app.js?v="]') || {}).src || "").match(/[?&]v=([^&#]+)/);
+      var load = function (f, have) {
+        if (have) return Promise.resolve();
+        return new Promise(function (ok, fail) {
+          var sc = document.createElement("script");
+          sc.src = f + (m ? "?v=" + m[1] : "");
+          sc.onload = ok; sc.onerror = function () { sc.remove(); fail(new Error(f)); };
+          document.head.appendChild(sc);
+        });
+      };
+      mergeP = load("stack.js", window.PhotoLab && window.PhotoLab.stack).then(function () { return load("stackui.js"); }).then(function () {
+        if (!PL.mergeUI) throw new Error("merge");
+        return PL.mergeUI;
+      });
+      mergeP.catch(function () { mergeP = null; });
+    }
+    return mergeP;
+  };
 
   // ---------- Dialogs ----------
   function newDialog() {
@@ -972,6 +995,7 @@
       { id: "exportOros", run: function () { PL.io.exportImage("oros"); }, on: function () { return has() && PL.io.canPackage(); } },
       { id: "toPictures", run: function () { exportDialog(true); }, on: has },
       { id: "batch", run: function () { PL.batch.open(); } },
+      { id: "merge", run: function () { PL.mergeLoad().then(function (M) { M.open(); }, function () { PL.toast(t("msg.failed")); }); } },
       { id: "recipes", run: function () { PL.recipes.open(); }, on: function () { return !!PL.recipes; } },
       { id: "wallpaper", run: function () { PL.io.setWallpaper(); }, on: function () { return has() && PL.io.canWallpaper(); } },
       { id: "sendTo", run: function () { PL.io.sendTo(); }, on: function () { return has() && PL.io.canSend(); } },
