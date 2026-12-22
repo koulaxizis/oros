@@ -48,6 +48,7 @@ Hast du auch Abonnenten bei MailerLite, Mailchimp oder Brevo, verbinde das Konto
 - `Deren Abonnenten hierher holen`: Personen auf der Plattform, die nicht auf dieser Liste sind, werden hinzugefügt, mit dem Tag der Plattform und der Grundlage `Hat eingewilligt`.
 - `Unsere bestätigten Abonnenten dorthin senden`: nur Personen mit Status `Aktiv` gehen; wer noch auf die Bestätigung wartet, nicht.
 - Abmeldungen gelten immer in beide Richtungen: wer sich auf der Plattform abgemeldet hat, wird auch hier abgemeldet, und wer sich hier abgemeldet hat (oder endgültig gelöscht wurde), wird dort abgemeldet. Wer auf einer Seite gegangen ist, wird auf der anderen nie zurückgeholt.
+- `Tag in dieser Liste` (optional, wenn du eine Gruppe verbindest): mehrere Gruppen in einer Liste, jede mit eigenem Tag. Nur Abonnenten mit dem Tag gehen an diese Gruppe, und Personen aus der Gruppe bekommen den Tag hier (neue und schon vorhandene). Abmeldungen gelten weiter für alle in beide Richtungen. Um den Tag einer Gruppe zu ändern, trenne sie und verbinde sie neu.
 - `Trennen` entfernt nur die Verknüpfung: weder hier noch dort wird jemand gelöscht.
 - Mailchimp spricht nur mit Servern, also geht es immer über das orOS-Relay; das Relay speichert nichts. Deine Schlüssel bleiben in Verbundene Dienste und kommen nie in Newsletter.
 
