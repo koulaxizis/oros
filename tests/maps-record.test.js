@@ -131,9 +131,7 @@ test("the UI wires the H5 pieces and has the strings in EN, EL and DE", () => {
   assert.match(src, /T\.PHOTO_RE\.test\(rel\)/);
   assert.match(src, /photosInUse\(id\)/);
   const keys = ["trk.act", "trk.act.hike", "trk.rec.auto", "trk.rec.pt", "trk.pt.photo", "trk.sp", "trk.pts", "trk.pace"];
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n/de/maps.js"), "utf8");
   keys.forEach(function (k) {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') >= 0, k + " in DE");
   });
 });

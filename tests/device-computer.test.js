@@ -26,7 +26,6 @@ test("the card asks only where the extension said it can, and shows checked valu
   assert.ok(!/innerHTML/.test(sec), "no innerHTML in the card");
   for (const k of ["c.computer", "pc.os", "pc.model", "pc.cpu", "pc.cores", "pc.ram", "pc.disk", "pc.ips", "pc.up", "pc.days", "pc.copy", "pc.save", "pc.wait", "pc.fail", "pc.hint", "pc.copied", "pc.file"]) {
     assert.equal(v.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(read("i18n/de/device.js").includes('"' + k + '":'), k + " DE");
   }
   assert.match(read("settings/help.en.txt"), /- `Computer` \(only in orOS Portable/);
   assert.match(read("settings/help.el.txt"), /- `Υπολογιστής` \(μόνο στο orOS Portable/);

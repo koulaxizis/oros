@@ -113,13 +113,12 @@ test("GALLERY-1 wiring: previews are inert, never paint Playing or First steps, 
   const st = read("settings/settings.js");
   assert.equal((st.match(/act\("widgets\.gallery"\)/g) || []).length, 1, "one button in Settings › Appearance");
   assert.doesNotMatch(st, /set\("(widgets|smartbar):" \+ w\.id/, "no second list of cards in Settings (structure review 8)");
-  for (const [f, re] of [["settings/core.js", /"g\.gallery": /g], ["i18n/de/settings.js", /"g\.gallery": /g]]) {
+  for (const [f, re] of [["settings/core.js", /"g\.gallery": /g]]) {
     assert.equal((read(f).match(re) || []).length, f.endsWith("core.js") ? 2 : 1, f);
   }
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["addDesk", "addBar", "startPv"]) {
     assert.equal((tr.match(new RegExp('"wg\\.gal\\.' + k + '":', "g")) || []).length, 2, "EN+EL " + k);
-    assert.ok(de.includes('"wg.gal.' + k + '":'), "DE " + k);
   }
 });
 

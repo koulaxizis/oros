@@ -260,7 +260,6 @@ test("songbook: the menu search finds Lyric Sync by its search words (EN, EL, DE
   assert.ok(/songbook/.test(ls.words) && /chords/.test(ls.words), "apps.json words");
   const tr = fs.readFileSync(path.join(ROOT, "translations.js"), "utf8");
   assert.equal((tr.match(/"app\.lyricsync\.words":/g) || []).length, 2, "EN + EL words");
-  assert.ok(fs.readFileSync(path.join(ROOT, "i18n/de/shell.js"), "utf8").includes('"app.lyricsync.words":'), "DE words");
   const sh = fs.readFileSync(path.join(ROOT, "shell.js"), "utf8");
   assert.ok(sh.includes('app.words || "", tw === wk ? "" : tw'), "menu search matches the words");
 });

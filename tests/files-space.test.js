@@ -83,12 +83,9 @@ test("EN, EL and DE strings", () => {
   const sp = read("files/space.js");
   const en = sp.slice(sp.indexOf("en: {"), sp.indexOf("el: {"));
   const el = sp.slice(sp.indexOf("el: {"), sp.indexOf("if (window.orosI18n) window.orosI18n.table"));
-  const de = read("i18n/de/files.js");
   const keys = [...en.matchAll(/"(sp\.[\w.]+)":/g)].map((m) => m[1]);
   assert.ok(keys.length > 50);
   for (const k of keys) {
     assert.ok(el.includes('"' + k + '":'), "el " + k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   }
-  for (const k of ["tree.space", "tree.spaceFail", "menu.space", "c.space"]) assert.ok(de.includes('"' + k + '":'), k);
 });

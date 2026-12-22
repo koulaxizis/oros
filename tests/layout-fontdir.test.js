@@ -18,7 +18,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const io = read("layout/io.js"), ly = read("layout/layout.js"), de = read("i18n/de/layout.js"), core = read("assistant/core.js");
+const io = read("layout/io.js"), ly = read("layout/layout.js"), core = read("assistant/core.js");
 const DKF = require("../designkit/fonts.js");
 const buf = (f) => { const b = fs.readFileSync(path.join(ROOT, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
@@ -163,6 +163,5 @@ test("LY-FONTDIR: wired into matchFonts and the rebuild report, strings in three
   assert.match(core, /o\.fontsNeedTrueType = /);
   for (const k of ["rb.fontDir", "rb.fontPs"]) {
     assert.equal(ly.split('"' + k + '"').length - 1, 2, k + " in English and Greek");
-    assert.ok(de.includes('"' + k + '"'), k + " in German");
   }
 });

@@ -47,6 +47,4 @@ test("wired: refresh filters, selection pruned, keys, reset on navigate, DE stri
   assert.match(SRC, /tabNote\(path\);\s*filtReset\(\);/);
   assert.match(SRC, /!e\.shiftKey && \(k === "i" \|\| k === "s"\)/);
   assert.match(SRC, /e\.shiftKey && k === "i"/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");
-  for (const k of new Set([...SRC.matchAll(/"(filter\.[a-zA-Z]+)":/g)].map((m) => m[1]).concat(["kb.filter"]))) assert.ok(de.includes('"' + k + '"'), k);
 });

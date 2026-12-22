@@ -69,6 +69,4 @@ test("copy, move, Trash and Drive downloads report to the list", () => {
   assert.match(fnSource(SRC, "copyEntry"), /opGate\(op\)/);
   assert.match(SRC, /ops: \{ start: opStart, step: opStep, end: opEnd \}/);
   assert.match(fnSource(DRIVE, "runFetch"), /OPS\.start\("fetch"/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");
-  for (const k of ["ops.title", "ops.copy", "ops.move", "ops.trash", "ops.fetch", "ops.of", "ops.files", "ops.running", "ops.paused", "ops.pause", "ops.resume", "ops.cancel", "ops.doneLine", "ops.cancelledLine", "ops.none"]) assert.ok(de.includes('"' + k + '"'), k);
 });

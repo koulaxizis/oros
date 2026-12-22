@@ -66,7 +66,7 @@
   var MAX_ITEMS = 300;
   var MAX_SIGNERS = 5;
   var MAX_SIG_URL = 280000;
-  var LANGS = ["en", "el", "de"];
+  var LANGS = ["en", "el"];
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var HEX_RE = /^[0-9a-f]{64}$/;
   var CODE_RE = /^(r1|q1)\.[A-Za-z0-9_.-]{60,120}$/;

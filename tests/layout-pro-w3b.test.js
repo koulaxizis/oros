@@ -87,12 +87,11 @@ test("export_pdf creep: checked, carried to Layout, the PDF uses it", () => {
 });
 
 test("the UI: page size dialog, creep field, words", () => {
-  const p = read("layout/panels.js"), l = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const p = read("layout/panels.js"), l = read("layout/layout.js");
   assert.match(p, /function pageSizeDlg\(pgId\)/);
   assert.match(p, /t\("exp\.creep"\)/);
   ["pages.size", "pages.sizeOwn", "pages.sizeTitle", "pages.sizePages", "pages.sizeDoc", "pages.sizeBad", "exp.creep"].forEach((k) => {
     assert.equal(l.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " in DE");
   });
   assert.match(read("assistant/assistant.js"), /"ed\.op\.pagesize": "Page size"/);
   assert.match(read("layout/editor.js"), /M\.pageSize\(/);

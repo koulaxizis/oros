@@ -135,7 +135,7 @@
     if (!at) return null;
     var out = { id: r.id, f: r.f, at: at, a: cleanAnswers(r.a) };
     if (r.w) out.w = 1;
-    if (r.l === "en" || r.l === "el" || r.l === "de") out.l = r.l;
+    if (r.l === "en" || r.l === "el") out.l = r.l;
     return out;
   }
   function pickAns(a, b) {

@@ -131,18 +131,15 @@ test("Screen time loads the timer on demand and draws the Breaks card", () => {
 });
 
 test("Breaks strings in EN, EL and DE", () => {
-  const tr = read("translations.js"), dsh = read("i18n/de/shell.js");
-  const set = read("settings/screentime.js"), core = read("settings/core.js"), dse = read("i18n/de/settings.js");
+  const tr = read("translations.js");
+  const set = read("settings/screentime.js"), core = read("settings/core.js");
   ["brk.eyes.title", "brk.eyes.body", "brk.eyes.start", "brk.eyes.left", "brk.stand.title", "brk.stand.body", "brk.done", "brk.stop", "brk.later", "brk.skip"].forEach((k) => {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(dsh.includes('"' + k + '"'), k + " DE");
   });
   ["st.brk.hint", "st.brk.eyes", "st.brk.eyes.hint", "st.brk.stand", "st.brk.stand.hint", "st.brk.every", "st.brk.next"].forEach((k) => {
     assert.equal(set.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(dse.includes('"' + k + '"'), k + " DE");
   });
   ["st.brk", "w.screentime-breaks"].forEach((k) => {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(dse.includes('"' + k + '"'), k + " DE");
   });
 });

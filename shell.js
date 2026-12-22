@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.80.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.81.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -3681,7 +3681,7 @@
     var fresh = D.toNotify(all, notified);
     try { localStorage.setItem(D.NOTIFIED_KEY, JSON.stringify(D.nextNotified(all, fresh, notified))); } catch (e) {}
     if (!fresh.length) return;
-    var lang = state.lang === "el" ? "el" : state.lang === "de" ? "de" : "en";
+    var lang = state.lang === "el" ? "el" : "en";
     var lines = fresh.slice(0, 3).map(function (a) { return D.alertLine(a, raw, lang); });
     if (fresh.length > 3) lines.push(tr("n.andmore", { n: fresh.length - 3 }));
     var title = window.t("app.files");
@@ -11105,14 +11105,14 @@
   // a section of useoros.online/support/, never straight to the shop or
   // the payment page: where support goes can change there with no new
   // orOS release.
-  // i18n: words in translations.js (sup.*), German in the shell pack.
+  // i18n: words in translations.js (sup.*); pack languages in their shell pack.
   var SUPPORT_PAGE = "https://useoros.online/support/";
   var SUPPORT_OPTS = [
     { hash: "#buy",    nk: "sup.buy",  k: "sup.buy.d" },
     { hash: "#donate", nk: "sup.once", k: "sup.once.d" },
     { hash: "#hire",   nk: "sup.hire", k: "sup.hire.d" }
   ];
-  // The page speaks English and Greek; German reads the English one.
+  // The page speaks English and Greek; a pack language reads the English one.
   function supportHref(opt) {
     return SUPPORT_PAGE + "?lang=" + langBase() + opt.hash;
   }
@@ -18907,7 +18907,7 @@
   // "Show a tip the first time I open an app": on again = every app
   // gets its tip again. The tip is the first paragraph of the app's
   // own guide under its first "##" heading ("Getting started"), from
-  // <app>/help.<en|el>.txt or i18n/de/help/<app>.txt, as plain text
+  // <app>/help.<en|el>.txt or i18n/<code>/help/<app>.txt, as plain text
   // (tipFrom, ≤ 240 characters), in a bar at the bottom with "More in
   // Help" and ×. Not for games (they have their own first-game tours),
   // Help itself, external apps, a single-app window or during the tour.
@@ -18955,7 +18955,7 @@
     return end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "") + "…";
   }
   function tipUrl(id) {
-    if (state.lang === "de") return "i18n/de/help/" + id + ".txt";
+    if (state.lang !== "en" && state.lang !== "el") return "i18n/" + state.lang + "/help/" + id + ".txt";
     return id + "/help." + (state.lang === "el" ? "el" : "en") + ".txt";
   }
   function tipMaybe(app) {
@@ -20349,7 +20349,7 @@
   // has text fields too, so it gets one.
   if (window.orosOsk) {
     window.orosOsk.attach({
-      lang: function () { return state.lang; },   // "de" picks the German layout
+      lang: function () { return state.lang; },
       toast: function (msg) { scToast("err", msg); },
       changed: function () { settingsNotify(); }
     });

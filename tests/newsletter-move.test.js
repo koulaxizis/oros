@@ -121,18 +121,15 @@ test("previous platform's figures: percent with one decimal, note, nothing when 
 });
 
 test("every new string exists in English, Greek and German", () => {
-  const ui = read("newsletter/newsletter.js"), de = read("i18n/de/newsletter.js");
+  const ui = read("newsletter/newsletter.js");
   const keys = ["p.hosting", "ch.hostingHint", "ck.noSpf", "ck.noDmarc", "ck.domUnread", "ck.domFirst", "oc.offer", "oc.later",
     "mv.btn", "mv.title", "mv.hint", "mv.goChan", "mv.goTest", "mv.goIssue", "pf.title", "pf.hint", "pf.open", "pf.click",
     "pf.unsub", "pf.note", "pf.notePh", "pf.here"].concat(C.MOVE_STEPS.reduce((a, k) => a.concat(["mv." + k, "mv." + k + "Hint"]), []));
   keys.forEach((k) => {
     assert.equal(ui.split('"' + k + '": ').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '": ') >= 0, k + " in DE");
   });
   // placeholders match across languages
   assert.match(ui, /"ck\.domFirst": "[^"]*\{d\}[^"]*",[^\n]*/);
-  assert.match(de, /"ck\.domFirst": "[^"]*\{d\}/);
-  assert.match(de, /"pf\.here": "[^"]*\{u\}/);
 });
 
 test("no tracking: the domain check goes to DNS-over-HTTPS only, nothing per reader", () => {
@@ -182,11 +179,10 @@ test("popupHtml: no cookies, no third parties, unknown options fall back", () =>
 });
 
 test("pop-up strings exist in English, Greek and German", () => {
-  const ui = read("newsletter/newsletter.js"), de = read("i18n/de/newsletter.js");
+  const ui = read("newsletter/newsletter.js");
   ["fm.pop", "fm.popHint", "fm.popDelay", "fm.popDelayN", "fm.popNow", "fm.popDays", "fm.popDaysN", "fm.popDay1", "fm.popTitle",
    "fm.popText", "fm.popHtml", "pop.title", "pop.text", "pop.close"].forEach((k) => {
     assert.equal(ui.split('"' + k + '": ').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '": ') >= 0, k + " in DE");
   });
 });
 
@@ -203,5 +199,4 @@ test("one-click-only lists: oc kept in the form, sent to the relay only when cho
   assert.match(ui, /if \(!l\.form \|\| l\.form\.oc\)/);
   assert.match(en, /if \(oc === 0 \|\| oc === 1\) req\.oc = oc;/);
   assert.equal(ui.split('"fm.ocOnly": ').length - 1, 2);
-  assert.ok(read("i18n/de/newsletter.js").indexOf('"fm.ocOnly": ') >= 0);
 });
