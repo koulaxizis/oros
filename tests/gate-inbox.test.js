@@ -231,14 +231,14 @@ test("GATE-YES: Approve in the list is the yes for an edit's removals, a held an
   assert.match(DEV, /var listYes = preEd;\n\s+preEd = 0;\n\s+if \(listYes && !stale\.length && !\(isObj\(opt\) && opt\.docs\)\) \{ askLast = "yes"; return Promise\.resolve\(true\); \}/);
   // a changed document (A1) or Layout documents (P3) are still asked, with 2 minutes for the owner at the screen
   assert.match(DEV, /setTimeout\(function \(\) \{ end\(false, "none"\); \}, listYes \? 120000 : 20000\);/);
-  assert.match(DEV, /preFd = 0; preEd = 0; return res; \}, function \(e\) \{ preYes = 0; preCf = ""; preFd = 0; preEd = 0; throw e; \}/);
+  assert.match(DEV, /preFd = 0; preEd = 0; preLb = 0; return res; \}, function \(e\) \{ preYes = 0; preCf = ""; preFd = 0; preEd = 0; preLb = 0; throw e; \}/);   // GATE-LBL: preLb too
   // why each one did not end here; another device's hold or a run here is tried again
   assert.match(DEV, /if \(e === HELD \|\| e === CLAIMED \|\| e === KEEP\) why\[it\.id\] = e === HELD \? "held" : e === CLAIMED \? "elsewhere" : "later";/);
   assert.match(DEV, /fin\(done, why\);/);
   assert.match(DEV, /var WQ_RETRY = 3, WQ_RETRY_MS = 5000;/);
   assert.match(DEV, /return why\[r\.id\] === "elsewhere" \|\| why\[r\.id\] === "busy";/);
   // a live file deletion nobody could answer is held for the list, not refused
-  assert.match(DEV, /askLast === "none" && \(core\.delCount\(q\.n, q\.a\) \|\| q\.n === "edit_in_app" \|\| q\.n === "files_delete"\)\) \{/);
+  assert.match(DEV, /askLast === "none" && \(core\.delCount\(q\.n, q\.a\) \|\| q\.n === "edit_in_app" \|\| q\.n === "files_delete" \|\| core\.lblAsk\(q\.n, q\.a\)\)\) \{/);   // GATE-LBL: labels too
   // the row says it removes things
   assert.match(DEV, /if \(x\.n === "edit_in_app" && editRemoves\(a\)\) it\.rm = true;/);
   const S = fs.readFileSync(path.join(__dirname, "..", "settings", "settings.js"), "utf8");

@@ -2439,7 +2439,7 @@
       "conversation, by its ref. The user sees exactly what would change (before → after) and must press " +
       "Apply; they may refuse. The result says whether it was applied. To make the same update to several " +
       "items of one app (e.g. give 16 events the same label), pass refs instead of ref: the user sees one " +
-      "card for all of them. To make DIFFERENT updates to several items of one app (e.g. several people " +
+      "card for all of them (through orOS Gate, labels on 2 items or more at once wait for the owner's yes on the device). A label the user does not have yet is made with create_labels: true (To-Do, Calendar, Notes, Contacts; the owner approves it). To make DIFFERENT updates to several items of one app (e.g. several people " +
       "from an attached list, form or business cards, each with their own phone, address…), pass changes " +
       "instead: one card, the user can untick rows. Apps and actions: " +
       "todo (complete, reopen, reschedule: date, update: title / date / note / labels / priority, move: list = another list, delete) · " +
@@ -2501,8 +2501,9 @@
         reminders: { type: "array", maxItems: 5, items: { type: "integer", "enum": [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200] },
                      description: "calendar: the event's whole new list of reminders, minutes before each (replaces; [] = none; 10080 = 7 days, 20160 = 14 days, 43200 = 30 days)." },
         location: { type: "string", description: "calendar: new location; stock: where the product is kept." },
-        label: { type: "string", description: "One label's name: calendar sets THE event's label; todo, kanban, contacts, bookmarks, feeds ADD it to the item's labels. \"none\" takes the label(s) off. Only labels the user has (search results show them); bookmarks tags are free words." },
-        labels: { type: "array", items: { type: "string" }, description: "todo, kanban, contacts, bookmarks, feeds, flashcards (tags): the item's whole new list of label names (replaces the old list; [] = none)." },
+        label: { type: "string", description: "One label's name: calendar sets THE event's label; todo, kanban, contacts, bookmarks, feeds ADD it to the item's labels. \"none\" takes the label(s) off. Only labels the user has (search results show them), unless create_labels is true; bookmarks tags are free words." },
+        labels: { type: "array", items: { type: "string" }, description: "todo, kanban, contacts, bookmarks, feeds, flashcards (tags), notes: the item's whole new list of label names (replaces the old list; [] = none)." },
+        create_labels: { type: "boolean", description: "update with label / labels: true makes the labels the app does not have yet (To-Do, Calendar, Notes in the page's notebook, Contacts), once the user approves them; Undo takes them away again while nothing else uses them." },
         priority: { type: "integer", description: "todo: 1 urgent, 2 high, 3 medium, 4 none." },
         note: { type: "string", description: "New note (replaces the old one; empty clears it; at most 1000 characters)." },
         text: { type: "string", description: "notes, wiki: the page's or article's whole new text (Markdown or wiki text; replaces it)." },
@@ -2871,12 +2872,14 @@
         "An item that looks like one already there starts unticked; the result names it with its ref, so change it with change_item instead. " +
         "The result gives a ref for every item made" + (people ? ": use a new contact's ref as contact of a CRM customer, or with link_contact" : "") + ". " +
         "Lists, notebooks, folders, boards, columns, labels, categories, Timesheet projects (a new one: timesheet_project), Garage vehicles and pets must be the user's own (search_data or list_apps shows them); " +
-        "only a To-Do list is made when none has the name. Give only what the user said or the documents show.",
+        "only a To-Do list is made when none has the name, and labels with create_labels: true (To-Do, Calendar, Notes, Contacts). Give only what the user said or the documents show.",
       params: {
         type: "object",
         properties: {
           app: { type: "string", "enum": apps, description: apps.map(function (a) { return CR_APPS[a]; }).join("; ") + "." },
-          items: { type: "array", description: "The new items, each with its own details.", items: { type: "object", properties: props } }
+          items: { type: "array", description: "The new items, each with its own details.", items: { type: "object", properties: props } },
+          // GATE-LBL (Chris 2026-12-22)
+          create_labels: { type: "boolean", description: "true: labels the items name that the app does not have yet are made with them (To-Do, Calendar, Notes in the item's notebook, Contacts). The user approves the new labels (on the card, or through orOS Gate on their device); Undo takes them away again while nothing else uses them." }
         },
         required: ["app", "items"]
       }

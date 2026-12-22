@@ -4150,6 +4150,37 @@
     if (a.action !== "delete") return 0;
     return Array.isArray(a.refs) ? Math.max(1, refsOf(a).length) : 1;
   }
+  // GATE-LBL (Chris 2026-12-22 «κατόπιν έγκρισης από μένα», «μαζική
+  // εφαρμογή ετικετών μετά από έγκρισή μου», Kanban too): a call that may
+  // make labels (create_labels, add_labels, a new board's labels) or put
+  // labels on 2 items or more at once. The device asks the owner only when
+  // it really makes a label or labels several items (askLabels); this says
+  // which calls may ask, for the approvals list and for keeping an
+  // unanswered one waiting.
+  function lblNames(a) {
+    var out = [];
+    function add(v) { if (typeof v === "string" && v.trim() && out.length < 30 && out.indexOf(v.trim().slice(0, 40)) < 0) out.push(v.trim().slice(0, 40)); }
+    function from(o) { if (!isObj(o)) return; add(o.label); if (Array.isArray(o.labels)) o.labels.forEach(function (l) { add(isObj(l) ? l.name : l); }); }
+    if (!isObj(a)) return out;
+    from(a);
+    if (Array.isArray(a.add_labels)) a.add_labels.forEach(function (l) { add(isObj(l) ? l.name : l); });
+    ["items", "cards", "changes"].forEach(function (k) { if (Array.isArray(a[k])) a[k].slice(0, 100).forEach(from); });
+    return out;
+  }
+  function lblMany(a) {
+    if (!isObj(a) || (a.action !== undefined && a.action !== "update")) return 0;
+    if (Array.isArray(a.refs) && (typeof a.label === "string" || Array.isArray(a.labels))) return Math.max(0, refsOf(a).length);
+    if (Array.isArray(a.changes)) return a.changes.filter(function (c) { return isObj(c) && (typeof c.label === "string" || Array.isArray(c.labels)); }).length;
+    return 0;
+  }
+  function lblAsk(name, a) {
+    if (!isObj(a)) return false;
+    if (name === "create_items" || name === "change_item") return a.create_labels === true || (name === "change_item" && lblMany(a) >= 2);
+    if (name === "kanban_add_cards") return a.create_labels === true;
+    if (name === "kanban_add_columns") return Array.isArray(a.add_labels) && a.add_labels.length > 0;
+    if (name === "kanban_add_board") return Array.isArray(a.labels) && a.labels.length > 0;
+    return false;
+  }
   function refsOf(a) {
     var out = [];
     function add(v) { v = String(v == null ? "" : v).replace(/^oros:/, "").trim(); if ((/^r\d{1,9}$/.test(v) || /^p-[A-Za-z0-9_-]{16}\.\d{1,2}$/.test(v)) && out.indexOf(v) < 0) out.push(v); }
@@ -4202,7 +4233,7 @@
     return out;
   }
   var core = { mailAttArgs: mailAttArgs, mailAttPick: mailAttPick, mailAttBlocked: mailAttBlocked, mailAttFile: mailAttFile, mailAttArch: mailAttArch, mailZipPath: mailZipPath, mailZipPlan: mailZipPlan, MAIL_ZIP_WHY: MAIL_ZIP_WHY, MAIL_ATT_MAX: MAIL_ATT_MAX, MAIL_ZIP_TOTAL: MAIL_ZIP_TOTAL, mailArgs: mailArgs, mailMask: mailMask, mailPlainRx: mailPlainRx, mailRef: mailRef, mailRefParse: mailRefParse, mailPick: mailPick, mailRows: mailRows, mailSummary: mailSummary, mailItem: mailItem, MAIL_NOTE: MAIL_NOTE,
-              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, NLG: NLG, publishTitles: publishTitles, fpWindow: fpWindow, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
+              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, lblAsk: lblAsk, lblNames: lblNames, lblMany: lblMany, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, NLG: NLG, publishTitles: publishTitles, fpWindow: fpWindow, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, planRead: planRead, plnIdG: plnIdG, PLAN_CALL: PLAN_CALL, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -5163,12 +5194,13 @@
                 preYes = nDel;                            // the owner just said Delete to these: no second question
                 if (preset === "yes" && x.n === "files_delete") preFd = 1;   // GATE-INBOX: and files_delete's own question
                 if (preset === "yes" && x.n === "edit_in_app") preEd = 1;    // GATE-YES: and the edit's own removal question
+                if (preset === "yes" && core.lblAsk(x.n, x.a)) preLb = 1;   // GATE-LBL: and its labels question
                 askLast = "";
                 return vaultFresh(x).then(function (fresh) {
                   if (!fresh) staleKeep(sock, it, mine);  // GATE-STALE: not on an old copy (throws KEEP)
                   return run(x.n, x.a, { at: at, q: 1 });
                 });
-              }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; preEd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; preEd = 0; throw e; });   // (claim, then run)
+              }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; preEd = 0; preLb = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; preEd = 0; preLb = 0; throw e; });   // (claim, then run)
             }).then(function (res) {
               if (res === DECL) return res;
               delete cqBusy[it.id];
@@ -5179,7 +5211,7 @@
               if (x.n === "edit_in_app" && !res.ok && askLast === "none" && editRemoves(x.a)) {
                 res = { ok: false, c: "Asked on the device and nobody answered. A queued change that removes things is never run twice, so it is not kept: check the document (read_in_app) and send it again if it is still needed." };
               }
-              else if ((x.n === "files_delete" || x.n === "local_folders_request" || x.n === "claude_folders_request" || (x.n === "edit_in_app" && !res.ok)) && askLast === "none") { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // asked, nobody answered
+              else if ((x.n === "files_delete" || x.n === "local_folders_request" || x.n === "claude_folders_request" || ((x.n === "edit_in_app" || core.lblAsk(x.n, x.a)) && !res.ok)) && askLast === "none") { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // asked, nobody answered (GATE-LBL: labels too)
               delete cqHeld[it.id];
               var entry = { t: Date.now(), n: String(x.n).slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0, q: 1 };
               if (res.u) entry.u = res.u;
@@ -6788,22 +6820,30 @@
     var mp = kbMapP(args, pFind);
     if (mp.miss) return Promise.resolve({ ok: false, c: "No board, column or card for " + mp.miss.slice(0, 5).join(", ") + " yet: the change that makes it was not applied (refused, cancelled or still waiting). Use the name (or the card's key), or app_summary kanban boards_only. Nothing was changed." });
     args = mp.a;
+    var lbAsked = false;
     return kanbanModel().then(function (M) {
       var kd = readStore("oros-kanban-data");
       var r = kanbanWrite(M, op, kd, args, at || Date.now(), kbId);
       if (!r.ok) return { ok: false, c: r.err };
       if (r.noop) return { ok: true, a: ["kanban"], k: 0, c: JSON.stringify({ done: r.text, ids: r.ids, updated: r.updated, unchanged: true }) };   // KB-KEY: a sync with nothing new
-      // KB-SUBDEL: removing subtasks is a deletion: always the owner's Delete here first
-      var nr = Array.isArray(r.removed) ? r.removed.length : 0;
-      if (!nr) return kbSave(r);
-      return askSubs(r.removed).then(function (yes) {
-        if (!yes) return { ok: false, c: askLast === "none" ? "Nobody answered on the owner's screen; nothing was removed." : "The owner chose not to remove these " + nr + " subtasks; nothing was removed." };
-        return kbSave(r);
+      // GATE-LBL (Chris 2026-12-22, Kanban too): new labels are the owner's yes here first
+      var nl = kbNewLabels(kd, r.data);
+      lbAsked = nl.length > 0;
+      var lbAsk = nl.length ? askLabels({ app: names.kanban || "Kanban", make: nl }) : Promise.resolve(true);
+      return lbAsk.then(function (lyes) {
+        if (!lyes) return { ok: false, c: askLast === "none" ? "The new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + " need the owner's yes on the device, and nobody answered there yet; nothing was changed." : "The owner did not approve the new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + "; nothing was changed." };
+        // KB-SUBDEL: removing subtasks is a deletion: always the owner's Delete here first
+        var nr = Array.isArray(r.removed) ? r.removed.length : 0;
+        if (!nr) return kbSave(r);
+        return askSubs(r.removed).then(function (yes) {
+          if (!yes) return { ok: false, c: askLast === "none" ? "Nobody answered on the owner's screen; nothing was removed." : "The owner chose not to remove these " + nr + " subtasks; nothing was removed." };
+          return kbSave(r);
+        });
       });
     }, function () { return { ok: false, c: "Kanban is not loaded on the device yet; try again in a moment." }; });
     function kbSave(r) {
       var kd = readStore("oros-kanban-data");             // read again: the owner may have changed it while asked
-      if (Array.isArray(r.removed) && r.removed.length) {
+      if ((Array.isArray(r.removed) && r.removed.length) || lbAsked) {
         r = kanbanWrite(root.OrosKanbanModel, op, kd, args, at || Date.now(), kbId);
         if (!r.ok) return { ok: false, c: r.err };
       }
@@ -6850,6 +6890,42 @@
         function () { end(false, "no"); }, function () { end(true, "yes"); });
       setTimeout(function () { end(false, "none"); }, 20000);
     });
+  }
+  // GATE-LBL (Chris 2026-12-22): new labels, or labels on 2 items or more
+  // at once, are the owner's yes here: o = { app, make: [names], n: items,
+  // titles }. A call the owner approved in Waiting approvals a moment ago
+  // (preLb) is not asked again. askLast as askDelete: "none" = nobody at
+  // this screen or no answer in 20 s (the call then waits in the list).
+  var preLb = 0;
+  function askLabels(o) {
+    o = isObj(o) ? o : {};
+    var mk = (Array.isArray(o.make) ? o.make : []).filter(function (x) { return typeof x === "string" && x; }).slice(0, 20);
+    var n = typeof o.n === "number" && o.n >= 2 ? Math.floor(o.n) : 0;
+    var app = typeof o.app === "string" && o.app ? o.app.slice(0, 40) : "orOS";
+    if (!mk.length && !n) { askLast = "yes"; return Promise.resolve(true); }
+    if (preLb) { preLb = 0; askLast = "yes"; return Promise.resolve(true); }
+    return new Promise(function (ok) {
+      var settled = false, wrap = null;
+      function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
+      if (away() || document.visibilityState !== "visible" || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
+      var body = [];
+      if (mk.length) body.push(tr("gate.lbl.make").replace("{app}", app).replace("{names}", mk.map(function (x) { return "\u201c" + x.slice(0, 40) + "\u201d"; }).join(", ")));
+      if (n) body.push(tr("gate.lbl.many").replace("{app}", app).replace("{n}", String(n)));
+      body.push(tr("gate.lbl.undo"));
+      var titles = (Array.isArray(o.titles) ? o.titles : []).filter(function (x) { return typeof x === "string" && x; });
+      var list = n ? titles.slice(0, 10).map(function (x) { return x.slice(0, 100); }).join("\n") + (titles.length > 10 ? "\n" + tr("gate.fdel.more").replace("{n}", String(titles.length - 10)) : "") : "";
+      wrap = dialog(tr("gate.lbl.title"), body.join("\n\n"), list, tr("gate.lbl.no"), tr("gate.lbl.yes"),
+        function () { end(false, "no"); }, function () { end(true, "yes"); });
+      setTimeout(function () { end(false, "none"); }, 20000);
+    });
+  }
+  // KB GATE-LBL: the labels a Kanban change makes (in after, not in before), by name
+  function kbNewLabels(before, after) {
+    var had = {}, out = [];
+    function each(d, fn) { (isObj(d) && Array.isArray(d.boards) ? d.boards : []).forEach(function (b) { if (isObj(b) && Array.isArray(b.labels)) b.labels.forEach(function (l) { if (isObj(l) && typeof l.id === "string") fn(l); }); }); }
+    each(before, function (l) { had[l.id] = 1; });
+    each(after, function (l) { if (!had[l.id] && typeof l.name === "string" && out.indexOf(l.name) < 0) out.push(l.name); });
+    return out;
   }
   // More than ASK_OVER deletions: the owner says yes on the device
   // within 20 s (the relay waits 25 s for the answer).
@@ -6914,6 +6990,7 @@
     if (!isObj(x) || typeof x.n !== "string") return "";
     if (FOLDER_ASKS_D.indexOf(x.n) >= 0) return "folder";
     if (x.n === "files_delete" || core.delCount(x.n, x.a)) return "delete";
+    if (core.lblAsk(x.n, x.a)) return "labels";      // GATE-LBL
     return "screen";
   }
   // a folder request for a path already inside Claude's folders
@@ -6936,6 +7013,13 @@
       var ps = Array.isArray(a.paths) ? a.paths : [];
       it.n = ps.length; it.paths = ps.slice(0, 10).map(function (q) { return show(isObj(q) ? q.path : q); }).filter(Boolean); it.app = "files";
     } else if (kind === "delete") { it.n = core.delCount(x.n, a); it.app = x.n === "budget_delete" ? "budget" : x.n === "kanban_change_card" ? "kanban" : one(a.app, 40); }
+    else if (kind === "labels") {                     // GATE-LBL: the names it gives, and how many items get them
+      it.app = /^kanban_/.test(x.n) ? "kanban" : one(a.app, 40);
+      it.names = core.lblNames(a).slice(0, 20);
+      it.n = core.lblMany(a);
+      it.mk = a.create_labels === true || x.n === "kanban_add_columns" || x.n === "kanban_add_board";
+      it.what = it.names.join(", ").slice(0, 200);    // Π18: the Claude widget shows what
+    }
     else { it.app = one(a.app, 40); it.what = one(a.sum || a.title || a.name || a.path || "", 200); if (x.n === "edit_in_app" && editRemoves(a)) it.rm = true; }   // GATE-YES
     return it;
   }
@@ -8043,7 +8127,7 @@
       // GATE-YES (inbox 2026-12-21: three files_delete refused at once with
       // "owner did not confirm", no question seen): a file deletion the
       // device could not ask about waits in the approvals list too
-      if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app" || q.n === "files_delete")) {   // TRAY-3: Layout's removals too
+      if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app" || q.n === "files_delete" || core.lblAsk(q.n, q.a))) {   // TRAY-3: Layout's removals too; GATE-LBL: labels
         try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "__held" })); } catch (e) {}
         return;
       }
@@ -8084,6 +8168,8 @@
       return "";
     },
     askDelete: function (n, opt) { return askDelete(n, opt); },
+    // GATE-LBL: new labels and labels on several items, asked on the device
+    askLabels: function (o) { return askLabels(o); },
     // GATE-FILES: every delete of files is asked on the device, with the names.
     askFiles: function (names) { return askFiles(names); },
     // GATE-INBOX: Settings › orOS Gate › Waiting approvals

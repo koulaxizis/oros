@@ -1845,7 +1845,7 @@
       }, function () { gateWaitBusy = false; gateWaitMsg = t("gt.wait.fail"); render(); });
     };
     var when = function (ms) { return ms ? gateWhen(ms) : "…"; };
-    ["folder", "delete", "screen"].forEach(function (kind) {
+    ["folder", "delete", "labels", "screen"].forEach(function (kind) {
       var items = list.filter(function (it) { return it.kind === kind; });
       if (!items.length) return;
       var gh = el("div", "gt-wait-head");
@@ -1858,11 +1858,13 @@
         var r = el("div", "gt-wait-row");
         var what = kind === "folder" ? t(it.write ? "gt.wait.k.write" : "gt.wait.k.read")
           : kind === "delete" ? (it.tool === "files_delete" ? t("gt.wait.k.delFiles", { n: it.n || 0 }) : t("gt.wait.k.del", { n: it.n || 0, app: appLabel(it.app) }))
+          : kind === "labels" ? (it.n >= 2 ? t("gt.wait.k.lblMany", { n: it.n, app: appLabel(it.app) }) : t("gt.wait.k.lblMake", { app: appLabel(it.app) }))   // GATE-LBL
           : t("gt.wait.k.screen", { tool: it.tool, app: appLabel(it.app) });
         r.appendChild(el("div", "gt-wait-what", what));
-        var detail = kind === "folder" ? it.path : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
+        var detail = kind === "folder" ? it.path : kind === "labels" ? (it.names || []).join(", ") : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
         if (detail) r.appendChild(el("div", "gt-wait-path", detail));
         if (it.rm) r.appendChild(el("div", "hint", t("gt.wait.rm")));   // GATE-YES
+        if (kind === "labels") r.appendChild(el("div", "hint", t(it.mk ? "gt.wait.lblHint" : "gt.wait.lblHintMany")));   // GATE-LBL
         if (it.by) r.appendChild(el("div", "hint", t("gt.wait.by", { who: it.by })));
         if (it.why) r.appendChild(el("div", "hint", t("gt.wait.why", { why: it.why })));
         r.appendChild(el("div", "hint", t("gt.wait.when", { when: when(it.asked), exp: when(it.exp) })));

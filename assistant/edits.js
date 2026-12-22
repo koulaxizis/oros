@@ -779,7 +779,7 @@
     if (miss.length) {
       return { err: appName + " has no label named \"" + miss.join("\", \"") + "\". " +
         (list.length ? "Its labels: " + list.map(function (l) { return l.names.join(" / "); }).join(", ") + ". " : "It has no labels. ") +
-        "New labels are made in " + where + ": tell the user." };
+        "New labels are made in " + where + ": tell the user, or call again with create_labels: true, which makes them once the owner approves (To-Do, Calendar, Notes, Contacts)." };
     }
     return { ids: ids };
   }
@@ -905,7 +905,7 @@
         var names = calLabels(d).map(function (l) { return calLabelNames(l).join(" / "); });
         return bad("Calendar has no label named \"" + s.label + "\". " +
           (names.length ? "Its labels: " + names.join(", ") + ". " : "It has no labels. ") +
-          "New labels are made in Calendar (Manage labels): tell the user.");
+          "New labels are made in Calendar (Manage labels): tell the user, or call again with create_labels: true, which makes them once the owner approves.");
       }
       put("labelId", lb ? lb.id : null);
     }
@@ -2886,7 +2886,122 @@
     });
   }
 
+  // ---------- 8. New labels (GATE-LBL, Chris 2026-12-22) ----------
+  // «Να μπορείς να βάζεις ετικέτες όπου χρειάζεται, κατόπιν έγκρισης από
+  // μένα»: create_items and change_item with create_labels: true make the
+  // labels the user does not have yet in To-Do, Calendar, Notes (per
+  // notebook) and Contacts, in the app's own shape, right before the
+  // items take them. The Assistant's card names them and the user's
+  // press is the yes; through orOS Gate the owner approves them on the
+  // device (gate.js askLabels). Undo takes a made label away only while
+  // nothing uses it and it is as it was made (tombstoned as the app does).
+  var LBL_APPS = ["todo", "calendar", "notes", "contacts"];
+  var LBL_MAX = { todo: 24, calendar: 40, notes: 40, contacts: 40 };     // the apps' name fields (maxlength)
+  var LBL_NEW_MAX = 20;
+  var LBL_NAMES = { todo: "To-Do", calendar: "Calendar", notes: "Notes", contacts: "Contacts" };
+  var LBL_COLORS = {
+    todo: ["#e06c75", "#ecc75f", "#87cf3e", "#4fc4cf", "#6d4aff", "#e09ecf", "#f28c5a", "#9aa4b0"],     // todo.js SWATCH_COLORS
+    notes: ["#e06c75", "#ecc75f", "#87cf3e", "#4fc4cf", "#6d4aff", "#e09ecf", "#f28c5a", "#9aa4b0"],    // notes.js LABEL_COLORS
+    calendar: ["#d4af37", "#a78bfa", "#7aa2f7", "#9ece6a", "#e06c75", "#ff9e64", "#4ec9b0", "#f28fb6"], // calendar.js LABEL_PALETTE
+    contacts: ["#d4af37", "#a78bfa", "#7aa2f7", "#9ece6a", "#e06c75", "#ff9e64", "#4ec9b0", "#f28fb6"]  // contacts.js LABEL_PALETTE
+  };
+  function lblRaw(appId, d) {
+    return (isObj(d) && Array.isArray(d.labels) ? d.labels : []).filter(function (l) { return isObj(l) && typeof l.id === "string" && l.id && typeof l.name === "string"; });
+  }
+  // The live labels a name is looked up in ([{ id, names }]); Notes: one notebook's.
+  function lblLive(appId, d, nb) {
+    if (appId === "todo") return tdLabels(d);
+    if (appId === "calendar") return calLabels(d).map(function (l) { return { id: l.id, names: calLabelNames(l) }; });
+    if (appId === "contacts") return ctLabels(d);
+    if (appId === "notes") return lblRaw(appId, d).filter(function (l) { return l.nb === nb; }).map(function (l) { return { id: l.id, names: [l.name] }; });
+    return [];
+  }
+  // want = [{ name, nb? }] → { make: [{ name, nb }] } (the names no label
+  // answers to, once each) | { err }
+  function lblMissing(appId, d, want) {
+    if (LBL_APPS.indexOf(appId) < 0) return { err: "create_labels works for To-Do, Calendar, Notes and Contacts (Kanban: create_labels on kanban_add_cards, add_labels on kanban_add_columns)." };
+    var out = [], seen = {};
+    if (!isObj(d)) d = {};
+    for (var i = 0; i < (want || []).length; i++) {
+      var w = want[i], name = line(isObj(w) ? w.name : "", 200);
+      if (!name || foldName(name) === "none") continue;
+      var nb = appId === "notes" && isObj(w) && typeof w.nb === "string" ? w.nb : null;
+      if (pickLabel(lblLive(appId, d, nb), name)) continue;
+      var k = (nb || "") + "\n" + foldName(name);
+      if (seen[k]) continue;
+      seen[k] = 1;
+      if (name.length > LBL_MAX[appId]) return { err: "The new label \"" + name + "\" has " + name.length + " characters; a " + APPS[appId].name + " label holds " + LBL_MAX[appId] + "." };
+      out.push({ name: name, nb: nb });
+    }
+    if (out.length > LBL_NEW_MAX) return { err: "At most " + LBL_NEW_MAX + " new labels at a time." };
+    return { make: out };
+  }
+  function lblUid(appId, d, now, taken) {
+    for (var i = 0; i < 50; i++) {
+      var id = (appId === "notes" ? "l" : appId === "todo" ? "" : "lbl-") + Math.floor(now).toString(36) + Math.random().toString(36).slice(2, 7);
+      if (!taken[id]) { taken[id] = 1; return id; }
+    }
+    return "lbl-" + Math.floor(now).toString(36) + Math.random().toString(36).slice(2, 14);
+  }
+  // Makes them in d (changed in place) → [{ id, name, nb, m }]
+  function lblMake(appId, d, list, now) {
+    if (!isObj(d) || !(list || []).length) return [];
+    if (!Array.isArray(d.labels)) d.labels = [];
+    var taken = {}, made = [], pal = LBL_COLORS[appId], s = stampAfter(now, 0);
+    d.labels.forEach(function (l) { if (isObj(l)) taken[l.id] = 1; });
+    list.forEach(function (x) {
+      var id = lblUid(appId, d, now, taken), used = {};
+      d.labels.forEach(function (l) { if (isObj(l) && (appId !== "notes" || l.nb === x.nb)) used[l.color] = 1; });
+      var color = pal.filter(function (c) { return !used[c]; })[0] || pal[d.labels.length % pal.length];
+      var maxPos = 0, l;
+      d.labels.forEach(function (q) { if (isObj(q) && typeof q.pos === "number" && q.pos > maxPos) maxPos = q.pos; });
+      if (appId === "todo") l = { id: id, name: x.name, color: color, mtime: s, om: 0, pos: d.labels.length };     // todo.js createNewLabel
+      else if (appId === "notes") l = { id: id, nb: x.nb, name: x.name, color: color, mtime: s, pos: maxPos + 1 };  // notes.js createLabel
+      else l = { id: id, name: x.name, color: color, mtime: s };                                                   // calendar.js / contacts.js lbl-add
+      d.labels.push(l);
+      made.push({ id: id, name: x.name, nb: x.nb || null, m: s });
+    });
+    return made;
+  }
+  function lblUsed(appId, d, id) {
+    if (appId === "todo") return (Array.isArray(d.lists) ? d.lists : []).some(function (l) { return isObj(l) && Array.isArray(l.items) && l.items.some(function (it) { return isObj(it) && Array.isArray(it.labels) && it.labels.indexOf(id) >= 0; }); });
+    if (appId === "calendar") return (Array.isArray(d.events) ? d.events : []).some(function (e) { return isObj(e) && e.labelId === id; });
+    if (appId === "contacts") return (Array.isArray(d.contacts) ? d.contacts : []).some(function (c) { return isObj(c) && Array.isArray(c.labelIds) && c.labelIds.indexOf(id) >= 0; });
+    if (appId === "notes") return (Array.isArray(d.pages) ? d.pages : []).some(function (p) { return isObj(p) && Array.isArray(p.labels) && p.labels.indexOf(id) >= 0; });
+    return true;
+  }
+  // Undo: the labels a change made go while unused and as made (d changed
+  // in place) → { gone: [names], kept: [names] }
+  function lblUnmake(appId, d, made, now) {
+    var gone = [], kept = [];
+    if (!isObj(d) || !Array.isArray(d.labels)) return { gone: gone, kept: kept };
+    (Array.isArray(made) ? made : []).forEach(function (x) {
+      if (!isObj(x) || typeof x.id !== "string") return;
+      var at = -1;
+      d.labels.forEach(function (l, i) { if (isObj(l) && l.id === x.id) at = i; });
+      if (at < 0) return;
+      var l = d.labels[at];
+      if (l.mtime !== x.m || lblUsed(appId, d, x.id)) { kept.push(String(l.name)); return; }
+      d.labels.splice(at, 1);
+      var t = stampAfter(now, l.mtime || 0);
+      if (appId === "todo") { if (!isObj(d.deleted)) d.deleted = {}; d.deleted[x.id] = Math.max(t, d.deleted[x.id] || 0); d.deleted = sortedObj(d.deleted); }
+      else if (appId === "notes") { if (!isObj(d.tombs)) d.tombs = {}; d.tombs["lbl:" + x.id] = t; }
+      else { if (!Array.isArray(d.deleted)) d.deleted = []; d.deleted.push({ id: x.id, mtime: t }); }   // calendar / contacts: the shared tombstone list
+      gone.push(String(l.name));
+    });
+    return { gone: gone, kept: kept };
+  }
+  // The label names a change_item call gives (label / labels).
+  function lblNamesOf(args) {
+    var out = [];
+    if (!isObj(args)) return out;
+    if (typeof args.label === "string") out.push(args.label);
+    if (Array.isArray(args.labels)) args.labels.forEach(function (n) { if (typeof n === "string") out.push(n); });
+    return out;
+  }
+
   var api = {
+    labels: { APPS: LBL_APPS, MAX: LBL_MAX, missing: lblMissing, make: lblMake, unmake: lblUnmake, namesOf: lblNamesOf, used: lblUsed },
     needs: needs, extend: extend, LAZY_IDS: Object.keys(LAZY),
     helpers: { has: has, isObj: isObj, clone: clone, line: line, para: para, cmpStr: cmpStr, realDate: realDate, hm: hm,
                stampAfter: stampAfter, sortedObj: sortedObj, bad: bad, foldName: foldName, localDay: kbLocalDay },

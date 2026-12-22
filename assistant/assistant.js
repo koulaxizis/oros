@@ -932,6 +932,7 @@
       "chg.textManyDel": "{name} asks to delete {n} of your items. Check them: nothing is deleted until you press Delete, and Undo brings them all back.",
       "chg.textMany": "{name} asks to make the same change to {n} of your items. Check them: nothing changes until you press Apply.",
       "chg.many": "{n} items", "f.label": "Label",
+      "lbl.new": "New labels in {app}, made with this: {names}",   // GATE-LBL
       "chg.textEach": "{name} asks to change {n} of your items, each in its own way. Check them: nothing changes until you press Apply.",
       "chg.tickHint": "Untick a row to leave it as it is.", "chg.tick": "Change {f}",
       "f.nickname": "Nickname", "f.job": "Job title", "f.website": "Website", "f.taxoffice": "Tax office",
@@ -1807,6 +1808,7 @@
       "chg.textManyDel": "Το {name} ζητά να διαγραφούν {n} στοιχεία σου. Έλεγξέ τα: τίποτα δεν διαγράφεται πριν πατήσεις Διαγραφή, και η Αναίρεση τα φέρνει όλα πίσω.",
       "chg.textMany": "Το {name} ζητά την ίδια αλλαγή σε {n} στοιχεία σου. Έλεγξέ τα: τίποτα δεν αλλάζει πριν πατήσεις Εφαρμογή.",
       "chg.many": "{n} στοιχεία", "f.label": "Ετικέτα",
+      "lbl.new": "Νέες ετικέτες στο {app}, φτιάχνονται μαζί: {names}",   // GATE-LBL
       "chg.textEach": "Το {name} ζητά να αλλάξει {n} στοιχεία σου, το καθένα διαφορετικά. Έλεγξέ τα: τίποτα δεν αλλάζει πριν πατήσεις Εφαρμογή.",
       "chg.tickHint": "Βγάλε το τικ από μια γραμμή για να μείνει όπως είναι.", "chg.tick": "Αλλαγή: {f}",
       "f.nickname": "Ψευδώνυμο", "f.job": "Ιδιότητα", "f.website": "Ιστότοπος", "f.taxoffice": "ΔΟΥ",
@@ -7532,7 +7534,80 @@
     }
     return "";
   }
+  // ---- GATE-LBL (Chris 2026-12-22 «Να μπορείς να βάζεις ετικέτες όπου
+  // χρειάζεται, κατόπιν έγκρισης από μένα» + «μαζική εφαρμογή ετικετών μετά
+  // από έγκρισή μου»): create_labels: true makes the labels a call names
+  // that the app lacks (To-Do, Calendar, Notes per notebook, Contacts),
+  // right before the items take them. The card names the new labels and
+  // the user's press is the yes; through orOS Gate the owner approves them
+  // on the device (gateAsk → askLabels), and a label change to several
+  // items at once is approved there too. Undo takes a made label away
+  // while nothing uses it (edits.js labels.unmake).
+  function lblFlag(args) {
+    if (!args || args.create_labels === undefined || args.create_labels === null) return { on: false };
+    if (typeof args.create_labels !== "boolean") return { err: "create_labels must be true or false." };
+    return { on: args.create_labels };
+  }
+  // A Notes page's notebook, from the data (else the ref's own).
+  function lblNbOf(appId, data, target) {
+    if (appId !== "notes" || !target || typeof target !== "object") return null;
+    var id = typeof target.page === "string" ? target.page : "", hit = null;
+    (data && Array.isArray(data.pages) ? data.pages : []).forEach(function (p) { if (p && p.id === id) hit = p; });
+    return hit && typeof hit.nb === "string" ? hit.nb : typeof target.nb === "string" ? target.nb : null;
+  }
+  // want = [{ name, nb }] → { data: the data with the labels made (for the
+  // card), mk: [{ name, nb }], names } | { err }. Off, or nothing new:
+  // the data as it is.
+  function lblPrep(appId, data, want, on) {
+    var none = { data: data, mk: [], names: [] };
+    if (!on || !E || !E.labels) return none;
+    if (E.labels.APPS.indexOf(appId) < 0) return { err: "create_labels works for To-Do, Calendar, Notes and Contacts; Kanban makes labels with kanban_add_cards (create_labels) or kanban_add_columns (add_labels)." };
+    var m = E.labels.missing(appId, data || {}, want);
+    if (m.err) return m;
+    if (!m.make.length) return none;
+    var d2 = data ? JSON.parse(JSON.stringify(data)) : {};
+    E.labels.make(appId, d2, m.make, nowQ());
+    return { data: d2, mk: m.make, names: m.make.map(function (x) { return x.name; }) };
+  }
+  // On Apply: the same labels made in the data as it is now (d, changed
+  // in place) → [{ id, name, nb, m }] for the undo
+  function lblMakeNow(appId, d, lb, now) {
+    if (!lb || !lb.mk.length || !E || !E.labels) return [];
+    var m = E.labels.missing(appId, d, lb.mk);
+    return m.err ? [] : E.labels.make(appId, d, m.make, now);
+  }
+  function lblWantOf(appId, data, args, target) {
+    var nb = lblNbOf(appId, data, target);
+    return (E && E.labels ? E.labels.namesOf(args) : []).map(function (n) { return { name: n, nb: nb }; });
+  }
+  // create_items: the labels its (normalized) items name → want [{ name, nb }]
+  function lblWantNew(appId, data, items) {
+    var out = [], books = [];
+    if (appId === "notes") books = (data && Array.isArray(data.notebooks) ? data.notebooks : []).filter(function (n) { return n && typeof n.id === "string" && typeof n.name === "string" && n.name.trim(); })
+      .sort(function (a, b) { return ((a.pos || 0) - (b.pos || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+    function fold(v) { return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+    (items || []).forEach(function (o) {
+      if (!o || typeof o !== "object") return;
+      var nb = null;
+      if (appId === "notes") {
+        var hit = o.nb ? books.filter(function (n) { return fold(n.name) === fold(o.nb); })[0] : books[0];
+        nb = hit ? hit.id : o.nb ? null : "nb-default";       // additems.js NT_SEED
+      }
+      var names = appId === "calendar" ? (typeof o.label === "string" && o.label ? [o.label] : []) : Array.isArray(o.labels) ? o.labels : [];
+      names.forEach(function (n) { if (typeof n === "string" && n.trim()) out.push({ name: n, nb: nb }); });
+    });
+    return out;
+  }
+  // The card's line naming the new labels.
+  function lblSaid(mkl) {
+    return mkl && mkl.length ? " New label" + (mkl.length === 1 ? "" : "s") + " made: " + mkl.map(function (x) { return x.name; }).join(", ") + "." : "";
+  }
+  function lblHint(card, names, appName) {
+    if (Array.isArray(names) && names.length) card.appendChild(el("p", "dlg-hint lbl-new", t("lbl.new", { app: appName, names: names.join(", ") })));
+  }
   function changeItem0(c, args, apps) {
+    var lf = lblFlag(args);
+    if (lf.err) return Promise.resolve({ content: "Error: " + lf.err, err: 1 });
     if (args && Array.isArray(args.changes)) return changeList(c, args, apps);
     if (args && Array.isArray(args.refs)) return changeMany(c, args, apps);
     var ch = E.normArgs(args);
@@ -7549,10 +7624,13 @@
         ? "Error: items of this app can't be changed by the assistant. Changes work for: " + changeApps(apps).map(function (a) { return a.id; }).join(", ") + "."
         : "Error: the user does not allow this app to be read any more.", err: 1 });
     }
-    var key = E.storageKey(app.id);
-    var pl = E.plan(app.id, readStore(key), r.target, ch, nowQ());
+    var key = E.storageKey(app.id), data0 = readStore(key);
+    var lb = ch.action === "update" ? lblPrep(app.id, data0, lblWantOf(app.id, data0, args, r.target), lf.on) : lblPrep(app.id, data0, [], false);
+    if (lb.err) return Promise.resolve({ content: "Error: " + lb.err, err: 1 });
+    var pl = E.plan(app.id, lb.data, r.target, ch, nowQ());
     if (!pl.ok) return Promise.resolve({ content: "Error: " + pl.err, err: 1, ui: { k: "chgErr", app: app.name } });
     var base = { k: "change", app: app.name, act: ch.action, title: pl.title, rows: pl.rows };
+    if (lb.names.length) { pl.mkl = lb.names; base.mkl = lb.names; }
     pl.tick = !pl.del && E.canTick(app.id, pl.rows);
     return askChange(app.name, pl, ch.action).then(function (ok) {
       if (!ok) {
@@ -7561,7 +7639,9 @@
       }
       var left = ok.off && ok.off[0] && ok.off[0].length ? ok.off[0] : [];
       if (left.length) ch = E.without(app.id, ch, left);
-      var d0 = readStore(key), res = E.apply(app.id, d0, r.target, ch, nowQ(), pl.before);
+      var d0 = readStore(key), dl = d0 && lb.mk.length ? JSON.parse(JSON.stringify(d0)) : d0;
+      var mkl = lblMakeNow(app.id, dl, lb, nowQ());
+      var res = E.apply(app.id, dl, r.target, ch, nowQ(), pl.before);
       if (res.ok && gateLate(d0, res.data)) res = GATE_LATE;
       if (!res.ok) {
         base.st = "failed";
@@ -7577,12 +7657,14 @@
       changeDisk(res.disk);
       if (res.target) r.target = res.target;     // KB-MOVE: the ref follows the card to its new board
       var uid = newId();
-      remember(uid, { app: app.id, key: key, undo: res.undo }, { kind: "change", app: app.id, name: app.name, act: ch.action, title: pl.title, items: [pl.title] });
+      var memC = { app: app.id, key: key, undo: res.undo };
+      if (mkl.length) memC.mkl = mkl;
+      remember(uid, memC, { kind: "change", app: app.id, name: app.name, act: ch.action, title: pl.title, items: [pl.title] });
       base.st = "done";
       base.u = uid;
       base.rows = res.rows;
       var skipped = left.length ? " The user left these out (not changed): " + left.join(", ") + "." : "";
-      return { content: JSON.stringify({ ref: ch.ref, applied: true, action: ch.action, note: "The user applied the change. They can undo it." + skipped + (res.note ? " " + res.note : "") }), ui: base };
+      return { content: JSON.stringify({ ref: ch.ref, applied: true, action: ch.action, note: "The user applied the change. They can undo it." + skipped + lblSaid(mkl) + (res.note ? " " + res.note : "") }), ui: base };
     });
   }
   // The same update to several items of one app (refs): one card, one
@@ -7636,6 +7718,13 @@
     if (del && !MANY_DEL_APPS[app.id]) return Promise.resolve({ content: "Error: several items at once can be deleted in Kanban, To-Do, Calendar, Notes, Bookmarks, Contacts and Timesheet only; delete these one at a time with ref.", err: 1 });
     if (mv && !MANY_MOVE_APPS[app.id]) return Promise.resolve({ content: "Error: several items at once can be moved in Kanban, To-Do, Notes, Bookmarks and Calendar only.", err: 1 });
     var key = E.storageKey(app.id), now = nowQ(), data = readStore(key), plans = [], bad = [], same = [];
+    // GATE-LBL: the labels it names that the app lacks, made first (create_labels)
+    var lbW = [];
+    if (!del && !mv) chs.forEach(function (x) { lbW = lbW.concat(lblWantOf(app.id, data, args, x.target)); });
+    var lb = lblPrep(app.id, data, lbW, lblFlag(args).on);
+    if (lb.err) return Promise.resolve({ content: "Error: " + lb.err, err: 1 });
+    data = lb.data;
+    var lbMany = !del && !mv && E.labels && E.labels.namesOf(args).length > 0;
     chs.forEach(function (x) {
       // Planned one after the other on the same data, as Apply writes them.
       var res = E.apply(app.id, data, x.target, x.ch, now, null);
@@ -7652,12 +7741,14 @@
     var many = plans.map(function (p) { return { title: p.pl.title, rows: p.pl.rows }; });
     var act = del ? "delete" : mv ? "move" : "update";
     var base = { k: "change", app: app.name, act: act, title: t("chg.many", { n: plans.length }), many: many };
-    return askChange(app.name, { many: many, del: del }, act).then(function (ok) {
+    if (lb.names.length) base.mkl = lb.names;
+    return askChange(app.name, { many: many, del: del, mkl: lb.names, lbn: lbMany ? plans.length : 0 }, act).then(function (ok) {
       if (!ok) {
         base.st = "declined";
         return { content: JSON.stringify({ refs: refs, applied: false, note: "The user did not apply the change. Nothing changed." }), ui: base };
       }
       var d = readStore(key), undos = [], t2 = nowQ(), fail = null, notes = [];
+      var mkl = lblMakeNow(app.id, d, lb, t2);
       plans.forEach(function (p) {
         if (fail) return;
         var res = E.apply(app.id, d, p.x.target, p.x.ch, t2, p.pl.before);
@@ -7682,11 +7773,12 @@
       markAppDirty();
       plans.forEach(function (p) { changeDisk(p.disk); if (p.moved && c.refs[p.x.ch.ref]) c.refs[p.x.ch.ref].target = p.moved; });
       if (notes.length) sameNote += " " + notes.join(" ");
-      var uid = newId();
-      remember(uid, { app: app.id, key: key, undos: undos }, { kind: "change", app: app.id, name: app.name, act: act, title: base.title, items: plans.map(function (p) { return p.pl.title; }) });
+      var uid = newId(), memM = { app: app.id, key: key, undos: undos };
+      if (mkl.length) memM.mkl = mkl;
+      remember(uid, memM, { kind: "change", app: app.id, name: app.name, act: act, title: base.title, items: plans.map(function (p) { return p.pl.title; }) });
       base.st = "done";
       base.u = uid;
-      return { content: JSON.stringify({ refs: refs, applied: true, action: act, items: plans.length, note: (del ? "The user deleted " + plans.length + " items." : mv ? "The user moved " + plans.length + " items." : "The user applied the change to " + plans.length + " items.") + " They can undo it." + sameNote }), ui: base };
+      return { content: JSON.stringify({ refs: refs, applied: true, action: act, items: plans.length, note: (del ? "The user deleted " + plans.length + " items." : mv ? "The user moved " + plans.length + " items." : "The user applied the change to " + plans.length + " items.") + " They can undo it." + lblSaid(mkl) + sameNote }), ui: base };
     });
   }
   // Different updates to several items of one app (changes: [{ ref,
@@ -7723,7 +7815,7 @@
       if (!r) { bad.push(ch.ref + ": unknown ref; find the item with search_data or app_summary first."); continue; }
       if (appId && r.app !== appId) return Promise.resolve({ content: "Error: changes must all be items of the same app.", err: 1 });
       appId = r.app;
-      chs.push({ ch: ch, target: r.target });
+      chs.push({ ch: ch, target: r.target, raw: list[i] });
     }
     if (!chs.length) return Promise.resolve({ content: "Error: nothing was proposed, because these can't be changed: " + bad.join(" · ") + " Fix them and try again.", err: 1 });
     var app = null;
@@ -7735,6 +7827,12 @@
         : "Error: the user does not allow this app to be read any more.", err: 1 });
     }
     var key = E.storageKey(app.id), now = nowQ(), data = readStore(key), plans = [], same = [];
+    // GATE-LBL: the labels the entries name that the app lacks (create_labels)
+    var lbW = [], lbN = 0;
+    chs.forEach(function (x) { var w = lblWantOf(app.id, data, x.raw, x.target); if (w.length) lbN++; lbW = lbW.concat(w); });
+    var lb = lblPrep(app.id, data, lbW, lblFlag(args).on);
+    if (lb.err) return Promise.resolve({ content: "Error: " + lb.err, err: 1 });
+    data = lb.data;
     chs.forEach(function (x) {
       var res = E.apply(app.id, data, x.target, x.ch, now, null);
       if (!res.ok && /^Nothing would change/.test(res.err)) { same.push(x.ch.ref); return; }
@@ -7750,12 +7848,14 @@
     var many = plans.map(function (p) { return { title: p.pl.title, rows: p.pl.rows }; });
     var tick = plans.every(function (p) { return E.canTick(app.id, p.pl.rows); });
     var base = { k: "change", app: app.name, act: "update", title: t("chg.many", { n: plans.length }), many: many };
-    return askChange(app.name, { many: many, tick: tick, each: true }, "update").then(function (ok) {
+    if (lb.names.length) base.mkl = lb.names;
+    return askChange(app.name, { many: many, tick: tick, each: true, mkl: lb.names, lbn: lbN }, "update").then(function (ok) {
       if (!ok) {
         base.st = "declined";
         return { content: JSON.stringify({ refs: plans.map(function (p) { return p.x.ch.ref; }), applied: false, note: "The user did not apply the changes. Nothing changed." }), ui: base };
       }
       var off = ok.off || {}, d = readStore(key), undos = [], t2 = nowQ(), fail = null, done = [], left = [], shown = [], disks = [];
+      var mkl = lblMakeNow(app.id, d, lb, t2);
       plans.forEach(function (p, i) {
         if (fail) return;
         var ch = off[i] && off[i].length ? E.without(app.id, p.x.ch, off[i]) : p.x.ch;
@@ -7786,14 +7886,15 @@
       }
       markAppDirty();
       disks.forEach(changeDisk);
-      var uid = newId();
-      remember(uid, { app: app.id, key: key, undos: undos }, { kind: "change", app: app.id, name: app.name, act: "update", title: t("chg.many", { n: shown.length }), items: shown.map(function (x) { return x.title; }) });
+      var uid = newId(), memL = { app: app.id, key: key, undos: undos };
+      if (mkl.length) memL.mkl = mkl;
+      remember(uid, memL, { kind: "change", app: app.id, name: app.name, act: "update", title: t("chg.many", { n: shown.length }), items: shown.map(function (x) { return x.title; }) });
       base.st = "done";
       base.u = uid;
       base.many = shown;
       base.title = t("chg.many", { n: shown.length });
       var leftNote = left.length ? " The user left out (not changed): " + left.join("; ") + "." : "";
-      return { content: JSON.stringify({ refs: done, applied: true, action: "update", items: done.length, note: "The user applied the changes to " + done.length + " items. They can undo them." + leftNote + sameNote }), ui: base };
+      return { content: JSON.stringify({ refs: done, applied: true, action: "update", items: done.length, note: "The user applied the changes to " + done.length + " items. They can undo them." + lblSaid(mkl) + leftNote + sameNote }), ui: base };
     });
   }
   function undoChange(c, r) {
@@ -7896,7 +7997,7 @@
   function askChange(appName, pl, action) {
     if (GATE) {
       var nDel = pl.del ? (pl.many ? pl.many.length : 1) : 0;
-      return gateAsk(appName, nDel).then(function (yes) { return yes ? true : false; });
+      return gateAsk(appName, nDel, { mk: pl.mkl, n: pl.lbn, titles: pl.many ? pl.many.map(function (m) { return m.title; }) : [pl.title] }).then(function (yes) { return yes ? true : false; });
     }
     return new Promise(function (resolve) {
       var done = false;
@@ -7931,12 +8032,14 @@
         card.appendChild(el("h3", "", t(pl.del ? "chg.ask.manyDel" : "chg.ask.many", { app: appName, n: pl.many.length })));
         card.appendChild(el("p", "consent-text", t(pl.del ? "chg.textManyDel" : pl.each ? "chg.textEach" : "chg.textMany", { name: provName(curProv()), n: pl.many.length })));
         if (pl.tick) card.appendChild(el("p", "dlg-hint", t("chg.tickHint")));
+        lblHint(card, pl.mkl, appName);          // GATE-LBL
         chgList(card, pl.many, pl.tick ? tickOf : null, pl.del);
       } else {
         card.appendChild(el("h3", "", t("chg.ask." + action, { app: appName })));
         card.appendChild(el("p", "consent-text", t("chg.text", { name: provName(curProv()) })));
         if (pl.tick) card.appendChild(el("p", "dlg-hint", t("chg.tickHint")));
         if (pl.title) card.appendChild(el("p", "entry-title", pl.title));
+        lblHint(card, pl.mkl, appName);          // GATE-LBL
         card.appendChild(chgTable(pl.rows, pl.del, pl.tick ? function (row, tr) { return tickOf(0, row, tr); } : null));
       }
       var acts = el("div", "dlg-actions");
@@ -7960,6 +8063,7 @@
                st === "undone" ? "chg.undone" : st === "declined" ? "chg.declined" : "chg.failed";
     card.appendChild(el("h3", "entry-head", t(head, { app: String(ui.app || ""), msg: String(ui.msg || "") })));
     if (ui.title) card.appendChild(el("p", "entry-title", String(ui.title)));
+    if (st !== "declined" && st !== "failed") lblHint(card, ui.mkl, String(ui.app || ""));   // GATE-LBL
     if (ui.many) chgList(card, ui.many, null, del);
     else if (rows.length) card.appendChild(chgTable(rows, del));
     if (st === "done" && undoable(ui.u)) {
@@ -8210,15 +8314,22 @@
     var key = M.storageKey(app.id);
     return (isCrm(app.id) ? crmCores() : key === "disk:flashcards" ? fcPrep() : Promise.resolve()).then(function () {
       if (app.id === "stickies" && !stickiesHost()) return { content: "Error: Sticky Notes is not running in this orOS window.", err: 1 };
-      var pl = M.plan(app.id, addRead(app.id, key), items, ctx);
+      // GATE-LBL: create_labels makes the labels the items name that the app lacks
+      var lf = lblFlag(args);
+      if (lf.err) return { content: "Error: " + lf.err, err: 1 };
+      var data0 = addRead(app.id, key), lb = lblPrep(app.id, data0, lf.on ? lblWantNew(app.id, data0, items) : [], lf.on);
+      if (lb.err) return { content: "Error: " + lb.err, err: 1 };
+      var pl = M.plan(app.id, lb.data, items, ctx);
       if (!pl.ok) return { content: "Error: " + pl.err, err: 1, ui: { k: "chgErr", app: app.name } };
       var base = { k: "create", app: app.name, rows: pl.rows };
-      return askCreate(app.name, pl.rows, false).then(function (ok) {
+      if (lb.names.length) base.mkl = lb.names;
+      return askCreate(app.name, pl.rows, false, lb.names).then(function (ok) {
         if (!ok) {
           base.st = "declined";
           return { content: JSON.stringify({ added: 0, note: "The user did not add them. Nothing was saved." }), ui: base };
         }
-        var res = M.apply(app.id, addRead(app.id, key), items, nowQ(), ok.skip, ctx);
+        var dA = addRead(app.id, key), mkl = lblMakeNow(app.id, dA, lb, nowQ());
+        var res = M.apply(app.id, dA, items, nowQ(), ok.skip, ctx);
         if (!res.ok) {
           base.st = "failed";
           base.msg = res.err;
@@ -8243,13 +8354,15 @@
           left.push(o);
         });
         var uid = newId();
-        remember(uid, { app: app.id, key: key, cr: res.undo, mod: M }, { kind: "add", app: isCrm(app.id) ? "crm" : app.of || app.id, name: app.name, items: res.made.map(function (m) { return m.title; }) });
+        var memA = { app: app.id, key: key, cr: res.undo, mod: M };
+        if (mkl.length) memA.mkl = mkl;
+        remember(uid, memA, { kind: "add", app: isCrm(app.id) ? "crm" : app.of || app.id, name: app.name, items: res.made.map(function (m) { return m.title; }) });
         base.st = "done";
         base.u = uid;
         base.added = res.made.map(function (m) { return m.i; });
         base.made = res.made.map(function (m, j) { return { i: m.i, ref: added[j] ? added[j].ref : "" }; });   // PEND-1: item index → its ref
         return { content: JSON.stringify({ app: app.id, added: added, left_out: left,
-          note: "The user added " + added.length + " record(s) to " + app.id + ". They can undo it." +
+          note: "The user added " + added.length + " record(s) to " + app.id + ". They can undo it." + lblSaid(mkl) +
                 (left.length ? " Left out by the user: " + left.length + "; those marked already are there with that ref (use change_item to add what is new)." : "") }), ui: base };
       });
     });
@@ -8447,12 +8560,12 @@
       host.appendChild(more);
     }
   }
-  function askCreate(appName, rows, link) {
+  function askCreate(appName, rows, link, mkl) {
     if (GATE) {
       var gs = {}, gl = 0;
       rows.forEach(function (row, i) { if (row.dup || row.same) gs[i] = 1; else gl++; });
       if (!gl) { gateNote = "Nothing new: every item is already there (see the refs)."; return Promise.resolve(false); }
-      return gateAsk(appName, 0).then(function (yes) { return yes ? { skip: gs } : false; });
+      return gateAsk(appName, 0, { mk: mkl, n: 0, titles: rows.map(function (row) { return row.title; }) }).then(function (yes) { return yes ? { skip: gs } : false; });
     }
     return new Promise(function (resolve) {
       var done = false;
@@ -8483,6 +8596,7 @@
       card.appendChild(el("h3", "", t(link ? "cr.askLink" : "cr.ask", { app: appName, n: rows.length })));
       card.appendChild(el("p", "consent-text", t(link === "items" ? "cr.textLinkItems" : link ? "cr.textLink" : "cr.text", { name: provName(curProv()), n: rows.length, app: appName })));
       card.appendChild(el("p", "dlg-hint", t("cr.tickHint")));
+      lblHint(card, mkl, appName);              // GATE-LBL
       crList(card, rows, cbOf);
       var acts = el("div", "dlg-actions");
       acts.appendChild(button(t(link ? "cr.noLink" : "cr.no"), "", function () { finish(false); }));
@@ -8508,6 +8622,7 @@
                st === "declined" ? (ui.link ? "cr.declinedLink" : "cr.declined") : "cr.failed";
     card.appendChild(el("h3", "entry-head", t(head, { app: String(ui.app || ""), n: made.length, msg: String(ui.msg || "") })));
     var shown = st === "done" || st === "undone" ? rows.filter(function (x, i) { return made.indexOf(i) >= 0; }) : rows;
+    if (st !== "declined" && st !== "failed") lblHint(card, ui.mkl, String(ui.app || ""));   // GATE-LBL
     crList(card, shown.map(function (x) { return { title: x.title, fields: x.fields }; }), null);
     if (st === "done" && undoable(ui.u)) {
       card.appendChild(el("p", "dlg-hint", t("chg.undoHint")));
@@ -8565,6 +8680,12 @@
     return ui.st === "done" && ui.u && hist[ui.u] && hist[ui.u].st === "undone" ? "undone" : ui.st;
   }
   function undoFail(msg) { return { ok: false, err: msg }; }
+  // GATE-LBL: the labels a create_items / change_item made (mem.mkl) go
+  // with its undo while nothing uses them and they are as made.
+  function lblUndo(mem, d, now) {
+    if (!mem || !Array.isArray(mem.mkl) || !mem.mkl.length || !E || !E.labels || !d) return;
+    try { E.labels.unmake(mem.app, d, mem.mkl, now); } catch (e) {}
+  }
   // mem → Promise<{ ok, err? }>: the app's own undo, its scripts loaded
   // first (the Assistant may have been reopened since).
   function runUndo(mem) {
@@ -8668,6 +8789,7 @@
           }
         } else res = E.undo(mem.app, readStore(mem.key), mem.undo, now);
         if (!res.ok) return res;
+        lblUndo(mem, res.data, now);                 // GATE-LBL: the labels it made, while unused
         if (!writeStore(mem.key, res.data)) return undoFail(t("chg.storage"));
         markAppDirty();
         return { ok: true };
@@ -8695,6 +8817,7 @@
       if (mem.app === "stickies" && !stickiesHost()) return undoFail(t("hist.noStickies"));
       var res = M.undo(mem.app, addRead(mem.app, mem.key), mem.cr, Date.now());
       if (!res.ok) return res;
+      lblUndo(mem, res.data, Date.now());          // GATE-LBL
       var sh = mem.app === "stickies" ? stickiesHost() : null;
       if (mem.app === "stickies" ? !(sh && sh.removeAdded(res.ids)) : !writeStore(mem.key, isCrm(mem.app) ? crmNorm(res.data) : res.data)) {
         return undoFail(t("chg.storage"));
@@ -14537,10 +14660,22 @@
     return id;
   }
   // A change is allowed only now, for this app, unless the owner paused changes.
-  function gateAsk(appName, nDel) {
+  // GATE-LBL: lab = { mk: new label names, n: items a label change goes to,
+  // titles }: new labels, or labels on 2 items or more, need the owner's
+  // yes on the device (gate.js askLabels; unanswered, the call waits in
+  // Waiting approvals).
+  function gateAsk(appName, nDel, lab) {
     var g = gateShell(), id = gateIdOf(appName);
     var why = g && typeof g.writeOk === "function" ? g.writeOk(id) : "orOS Gate is not running.";
     if (why) { gateNote = why; return Promise.resolve(false); }
+    var mk = lab && Array.isArray(lab.mk) ? lab.mk : [], ln = lab && lab.n >= 2 ? lab.n : 0;
+    if (mk.length || ln) {
+      if (typeof g.askLabels !== "function") { gateNote = "New labels and labels on several items need the owner's yes on the device, and this orOS cannot ask. Nothing was changed."; return Promise.resolve(false); }
+      return Promise.resolve(g.askLabels({ app: appName, make: mk, n: ln, titles: lab.titles || [] })).then(function (yes) {
+        if (!yes) gateNote = "The owner did not approve " + (mk.length ? "the new label" + (mk.length === 1 ? " " : "s ") + mk.join(", ") : "labels on " + ln + " items") + " on the device; nothing was changed.";
+        return !!yes;
+      });
+    }
     if (nDel > 5 && typeof g.askDelete === "function") {
       return Promise.resolve(g.askDelete(nDel)).then(function (yes) {
         if (!yes) gateNote = "The owner did not confirm deleting " + nDel + " items on the device; nothing was deleted.";

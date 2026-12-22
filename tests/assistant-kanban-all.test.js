@@ -173,7 +173,7 @@ test("KB-DEL wiring: refs take delete for Kanban only, with a delete card in EN/
   assert.match(a, /var MANY_DEL_APPS = \{ kanban: 1, todo: 1, calendar: 1, notes: 1, bookmarks: 1, contacts: 1, timesheet: 1 \};/);   // AS-MANYDEL widened it
   assert.match(a, /if \(del && !MANY_DEL_APPS\[app\.id\]\) return/);
   assert.match(a, /if \(mv && !MANY_MOVE_APPS\[app\.id\]\) return/);   // AS-MOVE: more apps move many
-  assert.match(a, /askChange\(app\.name, \{ many: many, del: del \}, act\)/);
+  assert.match(a, /askChange\(app\.name, \{ many: many, del: del, mkl: lb\.names, lbn: lbMany \? plans\.length : 0 \}, act\)/);   // GATE-LBL: new labels and bulk labels
   assert.match(a, /"chg\.ask\.manyDel": "Delete these \{n\} items from \{app\}\?"/);
   assert.match(a, /"chg\.ask\.manyDel": "Διαγραφή αυτών/);
   const de = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
