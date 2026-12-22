@@ -12,7 +12,7 @@
 //     doc: { name, w, h, m, layers: [{ id, k, name, vis, lock, op,
 //            bl, x, y, px?, tx?, sh?, aj?, fx?,
 //            mk?: { id, on, bg, px? } }] (bottom → top),
-//            gd?, sels?: [{ id, name, x, y, px? }] } }
+//            gd?, sels?: [{ id, name, x, y, px? }], meta? } }
 //   px = { key: "<sha256>.png", x, y, w, h } in the owner's own grid
 //        (the layer's x, y are added on the canvas, like tiles)
 //
@@ -241,6 +241,7 @@
     });
     if (doc.gd) out.gd = copy(doc.gd);
     if (doc.gr && doc.gr.length) out.gr = copy(doc.gr);          // layer groups (PS-4): ids are the doc's own
+    if (doc.meta) out.meta = copy(doc.meta);                     // IMG-META: creator, copyright, …
     if (doc.sels && doc.sels.length) {
       out.sels = doc.sels.map(function (v) {
         var o = { id: v.id, name: v.name, x: v.x || 0, y: v.y || 0 };
@@ -288,6 +289,7 @@
       name: C.cleanName(src.name) || o.name || "Untitled", w: src.w, h: src.h, layers: [], gd: src.gd
     };
     if (Array.isArray(src.gr)) raw.gr = src.gr;
+    if (src.meta) raw.meta = src.meta;                          // normDoc cleans it
     (Array.isArray(src.layers) ? src.layers : []).slice(0, C.MAX_LAYERS * 2).forEach(function (L) {
       if (!L || typeof L !== "object") return;
       var n = {};

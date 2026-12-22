@@ -167,6 +167,7 @@ orosPack("de", "mockups", {
  "f.env": "Umschlag",
  "f.fin": "Oberfläche",
  "f.flapW": "Klappenbreite",
+ "f.mag": "Zeitschrift (dünner weicher Umschlag)",
  "f.flaps": "Klappen (Klappenbroschur)",
  "f.flapsHc": "Schutzumschlag mit Klappen",
  "f.fmt": "Format",

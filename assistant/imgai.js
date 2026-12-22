@@ -78,6 +78,11 @@
   // (the Horde asks every client for a Client-Agent).
   var HORDE_ANON = "0000000000", HORDE_AGENT = "orOS:1.1:https://useoros.online";
   var HORDE_WAIT = 300000, HORDE_POLL = 3000;
+  // AI-JOB (Chris 2026-12-21, proposal 2): who waits for a picture hears
+  // where it is (Horde's place in the queue and its guess in seconds, or
+  // how long ComfyUI has been at it). One listener per frame: the app or
+  // job that runs the picture sets api.onWait and takes it away again.
+  function told(w) { try { if (typeof api.onWait === "function") api.onWait(w); } catch (e) {} }
 
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
@@ -483,6 +488,7 @@
       return get("/generate/check/").then(function (c) {
         if (c.faulted) throw new ImageError("http", "faulted");
         if (c.is_possible === false) { stop(); throw new ImageError("http", "no worker for this model"); }
+        if (!c.done) told({ prov: "horde", queue: Math.max(0, +c.queue_position || 0), wait: Math.max(0, +c.wait_time || 0), secs: Math.round((now() - t0) / 1000) });
         if (c.done) return get("/generate/status/").then(function (s) {
           var list = (s.generations || []).filter(function (g) { return g && !g.censored && typeof g.img === "string" && g.img; });
           if (!list.length) throw new ImageError("bad");
@@ -542,7 +548,7 @@
         if (now() - t0 > COMFY_WAIT) return Promise.reject(new ImageError("http", "timeout"));
         return call(base + "/history/" + id).then(function (r) { return r.json(); }).then(function (h) {
           var e = h && h[id];
-          if (!e) return sleep(COMFY_POLL).then(loop);
+          if (!e) { told({ prov: "comfyui", secs: Math.round((now() - t0) / 1000) }); return sleep(COMFY_POLL).then(loop); }
           if (e.status && e.status.status_str === "error") throw new ImageError("http", "ComfyUI error");
           var pics = [];
           Object.keys(e.outputs || {}).forEach(function (k) { (e.outputs[k].images || []).forEach(function (im) { if (im && im.type === "output") pics.push(im); }); });
@@ -554,6 +560,41 @@
         });
       };
       return loop();
+    });
+  }
+
+  // AI-SET (Chris 2026-12-21, proposal 3): an image AI on this computer.
+  // Only when the owner presses Find (Chrome then asks once about the local
+  // network): ComfyUI answers /system_stats, WebUI / Forge /sdapi/v1/options.
+  // → Promise<[{ pid, base }]>
+  var LOCAL_PROBE = { comfyui: "/system_stats", sdwebui: "/sdapi/v1/options" };
+  function getJSON(url, ms, deps) {
+    deps = deps || {};
+    var f = deps.fetch || fetch, ac = typeof AbortController === "function" ? new AbortController() : null;
+    var tm = ac ? setTimeout(function () { ac.abort(); }, ms || 2500) : 0;
+    return f(url, { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: ac ? ac.signal : undefined }).then(function (r) {
+      if (!r.ok) throw new ImageError("http", "", r.status);
+      return r.json();
+    }).then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e && e.code ? e : new ImageError("net"); });
+  }
+  function detectLocal(deps) {
+    var found = [];
+    return Promise.all(["comfyui", "sdwebui"].map(function (pid) {
+      var base = PROVIDERS[pid].defaultBase;
+      return getJSON(base + LOCAL_PROBE[pid], 2500, deps).then(function (j) { if (j && typeof j === "object") found.push({ pid: pid, base: base }); }, function () {});
+    })).then(function () { return found.sort(function (a, b) { return IDS.indexOf(a.pid) - IDS.indexOf(b.pid); }); });
+  }
+  // The checkpoints the computer has, for the Model field. → Promise<string[]>
+  function listModels(cf, deps) {
+    if (!cf || !cf.p || !cf.p.local) return Promise.resolve([]);
+    var base = cf.base.replace(/\/+$/, "");
+    var clean = function (a) { return (a || []).filter(function (x) { return typeof x === "string" && x && x.length <= 200; }).slice(0, 200); };
+    if (cf.pid === "comfyui") return getJSON(base + "/object_info/CheckpointLoaderSimple", 5000, deps).then(function (j) {
+      var r = j && j.CheckpointLoaderSimple && j.CheckpointLoaderSimple.input && j.CheckpointLoaderSimple.input.required;
+      return clean(r && Array.isArray(r.ckpt_name) && Array.isArray(r.ckpt_name[0]) ? r.ckpt_name[0] : []);
+    });
+    return getJSON(base + "/sdapi/v1/sd-models", 5000, deps).then(function (j) {
+      return clean(Array.isArray(j) ? j.map(function (m) { return m && (m.title || m.model_name); }) : []);
     });
   }
 
@@ -610,7 +651,8 @@
     STYLES: STYLES, STYLE_IDS: STYLE_IDS, styled: styled, MAX_PROMPT: MAX_PROMPT, sizeFor: sizeFor,
     buildGenerate: generateReq, buildEdit: editReq, buildExpand: expandReq, buildTest: buildTest, buildUpscale: buildUpscale, comfyFlow: comfyFlow,
     xmpPacket: xmpPacket, markBytes: markBytes, markBlob: markBlob, isAIBytes: isAIBytes,
-    run: run, ImageError: ImageError, b64Blob: b64Blob, hordeWait: hordeWait, HORDE_ANON: HORDE_ANON
+    run: run, ImageError: ImageError, b64Blob: b64Blob, hordeWait: hordeWait, HORDE_ANON: HORDE_ANON,
+    onWait: null, detectLocal: detectLocal, listModels: listModels
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosImageAI = api;

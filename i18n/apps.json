@@ -463,6 +463,7 @@
   {
    "app": "help",
    "files": [
+    "help/gen.js",
     "help/help.js"
    ]
   },
@@ -551,6 +552,12 @@
    "app": "links",
    "files": [
     "links/woo.js"
+   ]
+  },
+  {
+   "app": "localtools",
+   "files": [
+    "localtools.js"
    ]
   },
   {
@@ -963,7 +970,8 @@
     "settings/core.js",
     "settings/fonts.js",
     "settings/screentime.js",
-    "settings/search.js"
+    "settings/search.js",
+    "settings/tools.js"
    ]
   },
   {
@@ -993,6 +1001,7 @@
    "app": "shop",
    "files": [
     "shop/app.js",
+    "shop/change.js",
     "shop/search.js",
     "shop/today.js"
    ]
@@ -1120,6 +1129,7 @@
   {
    "app": "studio",
    "files": [
+    "studio/rhythms.js",
     "studio/studio.js",
     "studio/theory.js"
    ]

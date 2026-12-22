@@ -32,6 +32,9 @@
 //              (Connected services account acct; 1.59.00). The key is left
 //              out while empty, so older data keeps its bytes; an older
 //              device drops it in its own copy and the union restores it.
+//     sers:   [{ id, m, list, name, on (when turned on, 0 = off), trig: "join"|"tag", tag, old,
+//                steps: [{ tpl, d (days after the start) }] }]   series of mails
+//              (N1 2026-12); left out while empty, like plinks
 //     sent:   { issueId: [subId, …] },     grow-only while an issue is out
 //     supp:   [hash, …] }                   grow-only suppression list
 //   Every record may instead be a tombstone { id, m, del: 1 }.
@@ -46,7 +49,7 @@
     chans: 10, lists: 20, subs: 5000, issues: 200, blocks: 60, text: 20000, md: 50000,
     name: 120, subj: 200, pre: 200, tags: 20, tag: 40, fail: 500, why: 1000, addr: 600,
     imgBytes: 400 * 1024, email: 254, segs: 50, tpls: 50, rss: 20, archive: 500, blks: 100,
-    dataChars: 2500000, cn: 120, cols: 30, html: 100000
+    dataChars: 2500000, cn: 120, cols: 30, html: 100000, sers: 20, steps: 10, stepDays: 365
   };
   var KINDS = ["mail", "smtp"];
   var SECS = { 465: "tls", 587: "starttls" };
@@ -452,7 +455,25 @@
     // and last order (ms); left out while none
     var bn = clamp(x.bn, 1, 1e6, 0);
     if (bn) { o.bn = bn; o.bs = clamp(x.bs, 0, 1e13, 0); o.bf = nat(x.bf); o.bl = nat(x.bl); }
+    var sq = normSq(x.sq);               // where they are in each series (N1; left out while none)
+    if (sq) o.sq = sq;
     return o;
+  }
+  // A subscriber's place in the series: { serId: [n, last, start] }
+  // n = steps sent (-1 = left the series: no more of its mails), last =
+  // when the last one went, start = when they entered it.
+  function normSq(x) {
+    if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+    var o = {}, n = 0;
+    Object.keys(x).sort().forEach(function (k) {
+      var v = x[k];
+      if (n >= LIM.sers * 2 || !validId(k) || NO_KEYS[k] === 1 || !Array.isArray(v)) return;
+      var c = Math.round(Number(v[0]));
+      if (!isFinite(c) || c < -1 || c > LIM.steps) return;
+      o[k] = [c, nat(v[1]), nat(v[2])];
+      n++;
+    });
+    return n ? o : null;
   }
   // Fields a newer orOS may add to a block or a list: kept as they are
   // (short scalars only), so this device never strips them on a save.
@@ -971,6 +992,22 @@
     if (!b) return null;
     return { id: x.id, m: nat(x.m), name: oneLine(x.name, LIM.name), b: b };
   }
+  // A series of mails (N1): steps are templates sent a number of days
+  // after a person entered (signed up themselves, or got a tag), in
+  // day order. on = when it was turned on (0 = off); a new series is off.
+  var SER_TRIGS = ["join", "tag"];
+  function normSer(x) {
+    if (!validId(x.list)) return null;
+    var trig = SER_TRIGS.indexOf(x.trig) >= 0 ? x.trig : "join";
+    var tag = trig === "tag" ? normTags([x.tag])[0] || "" : "";
+    if (trig === "tag" && !tag) return null;
+    var steps = (Array.isArray(x.steps) ? x.steps : []).filter(function (p) { return p && validId(p.tpl); })
+      .slice(0, LIM.steps).map(function (p) { return { tpl: p.tpl, d: clampInt(p.d, 0, LIM.stepDays, 0) }; });
+    steps.sort(function (a, b) { return a.d - b.d; });
+    var o = { id: x.id, m: nat(x.m), list: x.list, name: oneLine(x.name, LIM.name), on: steps.length ? nat(x.on) : 0, trig: trig, steps: steps };
+    if (tag) { o.tag = tag; if (x.old === 1) o.old = 1; }
+    return o;
+  }
   function plinkId(list, acct, grp) { return "pl" + hash53("plink|" + list + "|" + acct + "|" + grp); }
   function clampInt(v, lo, hi, def) {
     v = Math.round(Number(v));
@@ -1007,6 +1044,8 @@
     if (pl.length) o.plinks = pl;
     var bk = normColl(d.blks, normBlk, 400);
     if (bk.length) o.blks = bk;
+    var sr = normColl(d.sers, normSer, LIM.sers * 4).filter(function (x) { return x.del || liveLists[x.list]; });
+    if (sr.length) o.sers = sr;
     var open = {};
     o.issues.forEach(function (x) { if (!x.del && (x.st === "sending" || x.st === "paused")) open[x.id] = 1; });
     var sent = d.sent && typeof d.sent === "object" ? d.sent : {};
@@ -1211,6 +1250,16 @@
     if (ask) o.ask = ask; else delete o.ask;
     var wel = Math.max(a.wel || 0, b.wel || 0);
     if (wel) o.wel = wel; else delete o.wel;
+    // series: per series the further place wins, "left" (-1) over any
+    // (an older orOS drops sq; the other side brings it back)
+    var sq = {};
+    [a.sq, b.sq].forEach(function (q) {
+      Object.keys(q || {}).forEach(function (k) {
+        var v = q[k], c = sq[k];
+        if (!c || (v[0] === -1 && c[0] !== -1) || (c[0] !== -1 && (v[0] > c[0] || (v[0] === c[0] && v[1] > c[1])))) sq[k] = v.slice();
+      });
+    });
+    if (Object.keys(sq).length) o.sq = sq; else delete o.sq;
     var src = a.off !== b.off ? (a.off > b.off ? a : b) : ((OFF_RANK[a.offSt] || 0) >= (OFF_RANK[b.offSt] || 0) ? a : b);
     o.off = src.off;
     o.offSt = src.off ? src.offSt : "";
@@ -1235,6 +1284,7 @@
       rss: mergeColl(A.rss, B.rss),
       plinks: mergeColl(A.plinks, B.plinks),
       blks: mergeColl(A.blks, B.blks),
+      sers: mergeColl(A.sers, B.sers),
       sent: {},
       supp: A.supp.concat(B.supp)
     };
@@ -1460,6 +1510,112 @@
     return normIssue({ id: tp.id, m: tp.m, list: l.id, subj: tp.subj, pre: tp.pre, fmt: tp.fmt, blocks: tp.blocks, md: tp.md,
                        html: tp.html, txt: tp.txt, cpn: tp.cpn, l2: tp.l2, st: "draft" });
   }
+  // ---------- series of mails (N1) ----------
+  var SER_GAP = 20 * 3600 * 1000;        // at least this long between two steps for one person
+  function sersOf(d, listId) { return live(d.sers).filter(function (x) { return x.list === listId; }); }
+  function hasTag(s, tag) {
+    var f = fold(tag);
+    return s.tags.some(function (t) { return fold(t) === f; });
+  }
+  // Who enters or leaves which series now: [{ id (sub), ser, v: [n, last, start] }].
+  // join: people who signed up themselves (form, e-mail, checkout) and
+  // became active after the series was turned on, within WEL_DAYS. tag:
+  // people who have the tag. Someone who is no longer active (or lost
+  // the tag) leaves: no more mails of that series, also if they return.
+  function serMoves(d, now) {
+    var out = [];
+    live(d.sers).forEach(function (x) {
+      if (!x.on || !x.steps.length || !list(d, x.list)) return;
+      subsOf(d, x.list).forEach(function (s) {
+        var cur = s.sq && s.sq[x.id], on = status(s) === "on";
+        if (cur) {
+          if (cur[0] >= 0 && cur[0] < x.steps.length && (!on || (x.trig === "tag" && !hasTag(s, x.tag)))) {
+            out.push({ id: s.id, ser: x.id, v: [-1, cur[1], cur[2]] });
+          }
+          return;
+        }
+        if (!on) return;
+        if (x.trig === "join") {
+          if ((s.src === "form" || s.src === "mail" || s.src === "chk") && s.conf >= x.on && now - s.conf <= WEL_DAYS * DAY) {
+            out.push({ id: s.id, ser: x.id, v: [0, 0, s.conf] });
+          }
+        } else if (hasTag(s, x.tag)) out.push({ id: s.id, ser: x.id, v: [0, 0, now] });
+      });
+    });
+    return out;
+  }
+  // Turning a series on: for a tag series without "old", the people who
+  // already have the tag are marked as left, so only new ones get it.
+  function serTurnOn(d, x, now) {
+    var y = JSON.parse(JSON.stringify(x));
+    y.on = now;
+    var marks = [];
+    if (y.trig === "tag" && !y.old) {
+      subsOf(d, y.list).forEach(function (s) {
+        if (!(s.sq && s.sq[y.id]) && hasTag(s, y.tag)) marks.push({ id: s.id, ser: y.id, v: [-1, 0, now] });
+      });
+    }
+    return { ser: y, marks: marks };
+  }
+  function applyMoves(d, moves, stampFn) {
+    var by = {};
+    moves.forEach(function (mv) { (by[mv.id] = by[mv.id] || []).push(mv); });
+    Object.keys(by).forEach(function (id) {
+      var s = sub(d, id);
+      if (!s) return;
+      var y = JSON.parse(JSON.stringify(s));
+      y.sq = y.sq || {};
+      by[id].forEach(function (mv) { y.sq[mv.ser] = mv.v; });
+      y.m = stampFn ? stampFn(y.m) : y.m + 1;
+      var r = normSub(y);
+      for (var i = 0; i < d.subs.length; i++) if (d.subs[i].id === id) { d.subs[i] = r; break; }
+    });
+    return Object.keys(by).length;
+  }
+  // Steps due on a list: [{ sub, ser, i, at (when it was due) }], the
+  // earliest first. One step a person at a time, SER_GAP apart.
+  function serDue(d, listId, now) {
+    var out = [];
+    sersOf(d, listId).forEach(function (x) {
+      if (!x.on || !x.steps.length) return;
+      subsOf(d, listId).forEach(function (s) {
+        var cur = s.sq && s.sq[x.id];
+        if (!cur || cur[0] < 0 || cur[0] >= x.steps.length || status(s) !== "on") return;
+        if (x.trig === "tag" && !hasTag(s, x.tag)) return;
+        var at = cur[2] + x.steps[cur[0]].d * DAY;
+        if (now < at || now - cur[1] < SER_GAP) return;
+        if (!serTpl(d, x, cur[0])) return;
+        out.push({ sub: s, ser: x.id, i: cur[0], at: at });
+      });
+    });
+    return out.sort(function (a, b) { return a.at - b.at || (a.sub.id < b.sub.id ? -1 : 1); });
+  }
+  function serTpl(d, x, i) {
+    var p = x && x.steps[i], tp = p ? find(d.tpls, p.tpl) : null;
+    return tp && !tp.del ? tp : null;
+  }
+  // A step's template as an issue of the list (never stored).
+  function serIssue(d, x, i) {
+    var tp = serTpl(d, x, i), l = x ? list(d, x.list) : null;
+    if (!tp || !l) return null;
+    return normIssue({ id: tp.id, m: tp.m, list: l.id, subj: tp.subj, pre: tp.pre, fmt: tp.fmt, blocks: tp.blocks, md: tp.md,
+                       html: tp.html, txt: tp.txt, cpn: tp.cpn, l2: tp.l2, st: "draft" });
+  }
+  // Where people are in a series: { now (in it), done, left, late (a
+  // step due more than a day ago that has not gone) }.
+  function serStats(d, x, now) {
+    var o = { now: 0, done: 0, left: 0, late: 0 };
+    subsOf(d, x.list).forEach(function (s) {
+      var cur = s.sq && s.sq[x.id];
+      if (!cur) return;
+      if (cur[0] === -1) { if (cur[1]) o.left++; return; }
+      if (cur[0] >= x.steps.length) { o.done++; return; }
+      o.now++;
+      if (x.on && status(s) === "on" && now - (cur[2] + x.steps[cur[0]].d * DAY) > DAY) o.late++;
+    });
+    return o;
+  }
+
   // What happened after an issue (W3 report): people of its list who
   // left from its start until REPORT_DAYS after it was done (or now),
   // by kind. Counts only.
@@ -2179,7 +2335,9 @@
     BASES: BASES, OFF_STS: OFF_STS, LOCK_STALE: LOCK_STALE, SOFT_LIMIT: SOFT_LIMIT,
     CLEAN_PEND: CLEAN_PEND, CLEAN_GONE: CLEAN_GONE, CLEAN_DFLT: CLEAN_DFLT, CLEAN_MAX: CLEAN_MAX, cleanOf: cleanOf, cleanPlan: cleanPlan, cleanApply: cleanApply,
     CLEAN_IDLE: CLEAN_IDLE, ASK_WAIT: ASK_WAIT, lastSeen: lastSeen, asksDue: asksDue,
-    welcomesDue: welcomesDue, welcomeTpl: welcomeTpl, welcomeIssue: welcomeIssue, issueReport: issueReport, WEL_DAYS: WEL_DAYS, askTimeouts: askTimeouts, idleCount: idleCount,
+    welcomesDue: welcomesDue, welcomeTpl: welcomeTpl, welcomeIssue: welcomeIssue,
+    normSer: normSer, normSq: normSq, SER_TRIGS: SER_TRIGS, SER_GAP: SER_GAP, sersOf: sersOf, serMoves: serMoves, serTurnOn: serTurnOn,
+    applyMoves: applyMoves, serDue: serDue, serTpl: serTpl, serIssue: serIssue, serStats: serStats, issueReport: issueReport, WEL_DAYS: WEL_DAYS, askTimeouts: askTimeouts, idleCount: idleCount,
     validEmail: validEmail, normEmail: normEmail, emailKey: emailKey, validHost: validHost, validColor: validColor,
     normCoupon: normCoupon, couponCode: couponCode, couponsOf: couponsOf, couponValue: couponValue, couponReq: couponReq,
     couponResult: couponResult, badCoupon: badCoupon,

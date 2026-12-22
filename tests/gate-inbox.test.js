@@ -224,3 +224,30 @@ test("device wiring: the list, answers through the queue's own rules, one notice
   const D = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "settings.js"), "utf8");
   assert.match(D, /"gt\.wait\.title": "Wartende Freigaben"/);
 });
+
+test("GATE-YES: Approve in the list is the yes for an edit's removals, a held answer is tried again, and the list says why one still waits", () => {
+  // the list's yes reaches edit_in_app's own removal question (count asks only)
+  assert.match(DEV, /if \(preset === "yes" && x\.n === "edit_in_app"\) preEd = 1;/);
+  assert.match(DEV, /var listYes = preEd;\n\s+preEd = 0;\n\s+if \(listYes && !stale\.length && !\(isObj\(opt\) && opt\.docs\)\) \{ askLast = "yes"; return Promise\.resolve\(true\); \}/);
+  // a changed document (A1) or Layout documents (P3) are still asked, with 2 minutes for the owner at the screen
+  assert.match(DEV, /setTimeout\(function \(\) \{ end\(false, "none"\); \}, listYes \? 120000 : 20000\);/);
+  assert.match(DEV, /preFd = 0; preEd = 0; return res; \}, function \(e\) \{ preYes = 0; preCf = ""; preFd = 0; preEd = 0; throw e; \}/);
+  // why each one did not end here; another device's hold or a run here is tried again
+  assert.match(DEV, /if \(e === HELD \|\| e === CLAIMED \|\| e === KEEP\) why\[it\.id\] = e === HELD \? "held" : e === CLAIMED \? "elsewhere" : "later";/);
+  assert.match(DEV, /fin\(done, why\);/);
+  assert.match(DEV, /var WQ_RETRY = 3, WQ_RETRY_MS = 5000;/);
+  assert.match(DEV, /return why\[r\.id\] === "elsewhere" \|\| why\[r\.id\] === "busy";/);
+  // a live file deletion nobody could answer is held for the list, not refused
+  assert.match(DEV, /askLast === "none" && \(core\.delCount\(q\.n, q\.a\) \|\| q\.n === "edit_in_app" \|\| q\.n === "files_delete"\)\) \{/);
+  // the row says it removes things
+  assert.match(DEV, /if \(x\.n === "edit_in_app" && editRemoves\(a\)\) it\.rm = true;/);
+  const S = fs.readFileSync(path.join(__dirname, "..", "settings", "settings.js"), "utf8");
+  assert.match(S, /\["held", "elsewhere", "busy", "later"\]\.forEach\(function \(k\) \{ if \(w\[k\]\) msg\.push\(t\("gt\.wait\.left\." \+ k, \{ n: w\[k\] \}\)\); \}\);/);
+  assert.match(S, /if \(it\.rm\) r\.appendChild\(el\("div", "hint", t\("gt\.wait\.rm"\)\)\);/);
+  const C = fs.readFileSync(path.join(__dirname, "..", "settings", "core.js"), "utf8");
+  const D = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "settings.js"), "utf8");
+  ["gt.wait.rm", "gt.wait.busy", "gt.wait.left.held", "gt.wait.left.elsewhere", "gt.wait.left.busy", "gt.wait.left.later"].forEach((k) => {
+    assert.equal((C.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
+    assert.equal((D.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 1, k + " de");
+  });
+});

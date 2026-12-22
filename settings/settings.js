@@ -1836,9 +1836,12 @@
     }
     var answer = function (ids, yes) {
       if (gateWaitBusy) return;
-      gateWaitBusy = true; gateWaitMsg = "";
+      gateWaitBusy = true; gateWaitMsg = t("gt.wait.busy"); render();   // GATE-YES: something happens at once
       G.waitingAnswer(ids, yes).then(function (done) {
-        gateWaitBusy = false; gateWaitMsg = t("gt.wait.done", { n: (done || []).length }); render();
+        // GATE-YES: and why the ones not done are still waiting
+        var w = done && done.why || {}, msg = [t("gt.wait.done", { n: (done || []).length })];
+        ["held", "elsewhere", "busy", "later"].forEach(function (k) { if (w[k]) msg.push(t("gt.wait.left." + k, { n: w[k] })); });
+        gateWaitBusy = false; gateWaitMsg = msg.join(" "); render();
       }, function () { gateWaitBusy = false; gateWaitMsg = t("gt.wait.fail"); render(); });
     };
     var when = function (ms) { return ms ? gateWhen(ms) : "…"; };
@@ -1859,6 +1862,7 @@
         r.appendChild(el("div", "gt-wait-what", what));
         var detail = kind === "folder" ? it.path : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
         if (detail) r.appendChild(el("div", "gt-wait-path", detail));
+        if (it.rm) r.appendChild(el("div", "hint", t("gt.wait.rm")));   // GATE-YES
         if (it.by) r.appendChild(el("div", "hint", t("gt.wait.by", { who: it.by })));
         if (it.why) r.appendChild(el("div", "hint", t("gt.wait.why", { why: it.why })));
         r.appendChild(el("div", "hint", t("gt.wait.when", { when: when(it.asked), exp: when(it.exp) })));
@@ -4955,6 +4959,26 @@
       return;
     }
 
+    // OPEN-ALL: videos and sounds play in Files' Preview unless an app
+    // is chosen here ("" = the Preview, the default).
+    var vg = F.viewGroups ? F.viewGroups() : [];
+    if (vg.length) {
+      var cv = card(t("f.view"), "fopen");
+      cv.appendChild(el("p", "hint", t("f.view.hint")));
+      vg.forEach(function (g) {
+        var opts = [{ value: "", label: t("f.view.preview") }].concat(g.apps.map(function (id) {
+          return { value: id, label: appName(id) };
+        }));
+        var cur = F.choice(g.exts[0]);
+        var key = "view:" + g.kind;
+        cv.appendChild(row(t("f.kind." + g.kind), select(opts, cur === "view" || cur === "ask" ? "" : cur, key, function (v) {
+          F.setChoices(g.exts, v);
+          render();
+        }), { forId: "f-" + key, hint: g.exts.join("  ") }));
+      });
+      host.appendChild(cv);
+    }
+
     var gs = F.groups ? F.groups() : F.shared().map(function (ext) { return { exts: [ext], apps: F.appsFor(ext) }; });
     if (gs.length) {
       var c3 = card(t("f.choose"), "fopen");
@@ -5638,6 +5662,32 @@
     }, function () { wait.textContent = t("dv.loadFail"); });
   }
 
+  // ---------- System › Tools (TOOLS-1, ΑΥΤ-1) ----------
+  // settings/tools.js loads on the first open only (Settings size
+  // budget) and draws the part from ../tools.json with these helpers.
+  var tlLoad = null;
+  function loadTools() {
+    if (window.SettingsTools) return Promise.resolve();
+    if (tlLoad) return tlLoad;
+    tlLoad = loadScript("tools.js");
+    tlLoad.catch(function () { tlLoad = null; });
+    return tlLoad;
+  }
+  function tlCtx() {
+    return { C: C, LANG: LANG, t: t, el: el, card: card, row: row, actions: actions, button: button,
+             linkRow: linkRow, render: render, loadScript: loadScript, openHelpTopic: openHelpTopic };
+  }
+  function secTools(host) {
+    if (window.SettingsTools) { window.SettingsTools.draw(host, tlCtx()); return; }
+    var wait = el("p", "hint", t("tl.loading"));
+    host.appendChild(wait);
+    loadTools().then(function () {
+      if (!host.isConnected) return;
+      render();
+      if (lit && lit.row[1] === "system" && lit.row[0] === "tools" && Date.now() < lit.until) lightUp(true);
+    }, function () { wait.textContent = t("dv.loadFail"); });
+  }
+
   // ---------- Section: Fonts (FM-1) ----------
   // designkit/text.js + fonts.js, Files' core (for the Trash) and
   // settings/fonts.js + fonts.css load on the first open only (Settings
@@ -6102,7 +6152,7 @@
     language: secLanguage,
     apps: both(function (host, s) { part(host, "menu"); secMenu(host, s); }, [["files", secFiles], ["solo", secSolo]]),
     services: secServices,
-    system: both(secSystem, [["device", secDevice]]),
+    system: both(secSystem, [["device", secDevice], ["tools", secTools]]),
     screentime: secScreenTime
   };
   // After a deep link to a folded part: bring its heading into view.

@@ -7,8 +7,8 @@
 // only where the orOS launcher serves its computer files API (orOS USB,
 // live stick or installed); see computer-core.js for the contract.
 //
-// What a person can do here: browse, preview pictures, video, sound and
-// text, make folders, rename, move to the computer's Trash (and put
+// What a person can do here: browse, open any file in Files' Preview
+// (OPEN-ALL V4), make folders, rename, move to the computer's Trash (and put
 // back, or empty it), open and close (eject) disks, copy files and
 // folders to the orOS disk, and (from the orOS disk, "Send to This
 // computer…") copy them here. Nothing here is synced: only what is
@@ -813,7 +813,7 @@
     ];
     if (canZip()) {
       list.splice(1, 0, { label: t("c.zip"), value: "zip" });
-      if (!r.dir && /\.zip$/i.test(r.name)) list.splice(1, 0, { label: t("c.extract"), value: "extract" });
+      if (!r.dir && /\.(zip|7z|rar|tar|tgz|tbz2?|txz|gz|bz2|xz)$/i.test(r.name)) list.splice(1, 0, { label: t("c.extract"), value: "extract" });
     }
     if (!r.dir && btOn) list.splice(list.length - 2, 0, { label: t("c.bt"), value: "bt" });
     if (!r.dir) list.unshift({ label: t("c.preview"), value: "preview" });
@@ -910,7 +910,35 @@
   var AUD = /\.(mp3|ogg|oga|wav|flac|m4a|aac|opus)$/i;
   var TXT = /\.(txt|md|csv|tsv|json|log|ini|conf|cfg|xml|html?|css|js|srt|vtt|yml|yaml)$/i;
 
+  // OPEN-ALL V4: the same Preview as the orOS disk (Files' openPreview
+  // with this place as its source: pictures, video and sound, documents,
+  // archives, fonts, text, and a card for the rest). The old small
+  // dialog stays for a Files without it.
+  function pvSource() {
+    return {
+      stat: function (p) { return api.stat(p); },
+      read: function (p) { return api.read(p).then(function (x) { return x.blob; }); },
+      ls: function (p) { return api.list(p); },
+      url: function (p) { return api.rawUrl(p); },
+      io: ZIP_IO,
+      buttons: function (acts, path, name) {
+        var pm = mirrorOf(path);
+        if (pm && !pm.mirror.paused) return;
+        var b = el("button", "pv-btn", t("c.toDisk"));
+        b.type = "button";
+        b.addEventListener("click", function () {
+          api.stat(path).then(function (st) { copyToDisk([{ path: path, name: name, dir: false, size: st.size || 0 }]); }, fail);
+        });
+        acts.insertBefore(b, acts.firstChild);
+      }
+    };
+  }
   function preview(r, note) {
+    if (ctx && ctx.preview) {
+      if (note) toast(note);
+      ctx.preview(r.path, pvSource());
+      return;
+    }
     var d = el("dialog", "cmp-dlg cmp-pv");
     var head = el("div", "cmp-pv-head");
     head.appendChild(el("strong", "", r.name));

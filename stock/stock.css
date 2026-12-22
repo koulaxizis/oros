@@ -649,3 +649,6 @@ body.till-only > :not(dialog):not(#toast) { visibility: hidden; }
 
 /* ST-OD: on-demand items (made to order, never out) */
 .pos-pq.od, .r-val.od { color: var(--accent); }
+/* FBP W3: books under the fixed book price */
+.pos-fp-list { margin: 0 0 10px; padding-left: 20px; }
+.pos-fp-list li { margin: 2px 0; }

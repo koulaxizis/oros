@@ -25,8 +25,9 @@
 // read and { catalog: true } the free catalogues (the single app's
 // icon shortcuts, SOLO-1); { openFile: { token } } takes a
 // file handed over by the shell (BR-FILE-OPEN); { path } opens a
-// book file of the orOS disk; { preview: { path } } shows an EPUB of
-// /internal/Layout/EPUB/ without adding it (Layout's EPUB export).
+// book file of the orOS disk; { preview: { path } } shows a book file
+// of the orOS disk without adding it (Layout's EPUB export, Files'
+// Preview: OPEN-ALL V3).
 // ============================================================
 (function () {
   "use strict";
@@ -582,15 +583,19 @@
       return;
     }
     if (typeof target.path === "string" && /^\/internal\/./.test(target.path)) LIB.home.openPath(target.path);
-    // Layout's EPUB export (LY-EPUB): read it without adding it; the
-    // reader keeps no place, marks or time until "Add to Library"
+    // Read a book file without adding it (LY-EPUB: Layout's EPUB
+    // export; OPEN-ALL V3: Files' double click on any PDF, EPUB, FB2,
+    // CBZ or CBR of the orOS disk); the reader keeps no place, marks
+    // or time until "Add to Library"
     var pv = target.preview;
-    if (pv && typeof pv === "object" && typeof pv.path === "string" && PREVIEW_RE.test(pv.path)) LIB.preview(pv.path);
+    if (pv && typeof pv === "object" && typeof pv.path === "string" && PREVIEW_RE.test(pv.path) && !/\/\.\.?(\/|$)/.test(pv.path) && C.formatOf(pv.path)) LIB.preview(pv.path);
   }
-  var PREVIEW_RE = /^\/internal\/Layout\/EPUB\/[^/]{1,200}\.epub$/;
+  var PREVIEW_RE = /^\/internal\/(?:[^/]{1,200}\/){0,40}[^/]{1,200}$/;
   LIB.preview = function (path) {
-    var name = path.split("/").pop().replace(/\.epub$/i, "");
-    LIB.reader.open({ id: "preview", fmt: "epub", title: name, preview: true }, path, null);
+    var name = path.split("/").pop().replace(/\.(epub|pdf|fb2|fb2\.zip|cbz|cbr)$/i, "");
+    var kind = C.kindOf(path), bk = { id: "preview", fmt: C.formatOf(path), title: name, preview: true };
+    if (C.isComic && C.isComic(kind)) bk.kind = kind;
+    LIB.reader.open(bk, path, null);
   };
   window.__orosOpenAt = function (target) { openTarget(target); };
 

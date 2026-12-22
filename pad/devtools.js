@@ -584,13 +584,65 @@
     return "";
   }
 
+  // ---------- Site check (BYHAND-1, the Assistant's web_check by hand) ----------
+  // The same rules as assistant/core.js (dnsName, dohUrl, dohShape,
+  // sitemapUrl, sitemapParse): DNS through Cloudflare's DNS-over-HTTPS
+  // (never Google), a page and a sitemap through the orOS relay (pad/
+  // devui.js, Reader's network layer: Sensitive work respected).
+  var DNS_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "CAA"];
+  var DNS_CODE = { 1: "A", 28: "AAAA", 5: "CNAME", 15: "MX", 16: "TXT", 2: "NS", 257: "CAA", 6: "SOA" };
+  var SITEMAP_MAX = 500;
+  function oneLine(v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max || 500); }
+  // "example.com", "www.example.com/x", "https://…" → an http(s) address, or ""
+  function siteUrl(u) {
+    var s = oneLine(u, 2048);
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(s) && /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}([\/?#]|$)/i.test(s)) s = "https://" + s;
+    if (!/^https?:\/\/[^\s\/?#]+/i.test(s)) return "";
+    try { var x = new URL(s); return x.protocol === "http:" || x.protocol === "https:" ? x.href : ""; } catch (e) { return ""; }
+  }
+  function dnsName(x) {
+    var s = String(x || "").trim().toLowerCase();
+    try { if (/^https?:\/\//.test(s)) s = new URL(s).hostname; } catch (e) { return ""; }
+    s = s.replace(/\/.*$/, "").replace(/\.$/, "");
+    return /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(s) ? s : "";
+  }
+  function dohUrl(name, type) {
+    var n = dnsName(name);
+    if (!n) return "";
+    return "https://cloudflare-dns.com/dns-query?name=" + encodeURIComponent(n) + "&type=" + (DNS_TYPES.indexOf(type) >= 0 ? type : "A");
+  }
+  function dohShape(j) {
+    if (!j || typeof j !== "object") return { status: "no answer", records: [] };
+    var st = { 0: "ok", 2: "server failure", 3: "no such name", 5: "refused" }[j.Status] || ("code " + j.Status);
+    return { status: st, records: (Array.isArray(j.Answer) ? j.Answer : []).slice(0, 50).map(function (a) {
+      return { name: oneLine(a && a.name, 255), type: DNS_CODE[a && a.type] || String(a && a.type), ttl: (a && a.TTL) | 0, data: oneLine(a && a.data, 500) };
+    }) };
+  }
+  function sitemapUrl(u) {
+    var x = siteUrl(u);
+    if (!x) return "";
+    try { var y = new URL(x); return /\.xml(\.gz)?$/i.test(y.pathname) ? x : y.origin + "/sitemap.xml"; } catch (e) { return ""; }
+  }
+  function sitemapParse(xml) {
+    xml = typeof xml === "string" ? xml : "";
+    var index = /<sitemapindex[\s>]/i.test(xml), out = [], m, re = /<loc>\s*([^<\s]+)\s*<\/loc>/gi, n = 0;
+    while ((m = re.exec(xml))) {
+      n++;
+      if (out.length < SITEMAP_MAX) out.push(m[1].replace(/&amp;/g, "&").slice(0, 500));
+    }
+    var o = { kind: index ? "index" : "urlset", n: n, urls: out };
+    if (n > out.length) o.cut = true;
+    return o;
+  }
+
   var api = {
     toHex: toHex, toB64: toB64, utf8: utf8, md5: md5, ALGOS: ALGOS, hashAll: hashAll, matchHash: matchHash,
     uuid4: uuid4, uuid7: uuid7, parseStamp: parseStamp, isoLocal: isoLocal, relTime: relTime, stampRows: stampRows,
     parseNumber: parseNumber, baseRows: baseRows, parseColor: parseColor, colorRows: colorRows,
     jsonTree: jsonTree, jsonCheck: jsonCheck, jsonSortKeys: jsonSortKeys, jsonToYaml: jsonToYaml, yamlStr: yamlStr,
     yamlCheck: yamlCheck, yamlFormat: yamlFormat, yamlToJson: yamlToJson, sniff: sniff,
-    jwtDecode: jwtDecode, looksJwt: looksJwt, regexFlags: regexFlags, regexRun: regexRun
+    jwtDecode: jwtDecode, looksJwt: looksJwt, regexFlags: regexFlags, regexRun: regexRun,
+    DNS_TYPES: DNS_TYPES, siteUrl: siteUrl, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.PadDev = api;

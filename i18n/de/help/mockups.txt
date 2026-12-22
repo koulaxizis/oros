@@ -12,6 +12,7 @@ Mach realistische 3D-Bilder deines Buchs für eine Shopseite, einen Post oder ei
 - `Bindung`: `Taschenbuch` hat einen weichen Umschlag bündig mit den Seiten; `Hardcover` hat Deckel, die etwas größer als die Seiten sind, eine Rille neben dem Rücken und kann einen `Runder Rücken`, ein `Kapitalband` und ein `Lesebändchen` haben.
 - `Größe`: fertige Formate (A5, B-Format, 6 × 9″ und mehr) oder eigene Breite und Höhe, in mm oder Zoll.
 - `Seiten` und `Papier` ergeben den Rücken: Seiten × die Dicke einer Seite. Weißes und cremefarbenes Papier nutzen die Werte von Print-on-Demand-Diensten. Mit `Rückenbreite von Hand festlegen` gibst du den Rücken ein, den dir deine Druckerei genannt hat.
+- `Zeitschrift (dünner weicher Umschlag)`: eine Zeitschrift als Taschenbuch mit eckigem Rücken, in einem dünneren, weicheren Umschlag als bei einem Buch, daher wird auch der Rücken etwas dünner. Die Formate `17 × 24` und `14.5 × 20.5` sind die üblichen griechischen Zeitschriften- und Buchformate.
 - `Klappen`: Beim Taschenbuch sind es Klappen, die nach innen gefaltet sind (Klappenbroschur); beim Hardcover machen sie das Cover zum Schutzumschlag, und `Einband unter dem Schutzumschlag` legt die Farbe der Deckel fest. Öffne das Cover im Tab `Szene` ein wenig, um sie zu sehen.
 - `Oberfläche`: matt, glänzend (glänzt im Licht) oder Soft-Touch. Der `Seitenschnitt` kann weiß, creme oder farbig gesprüht sein.
 

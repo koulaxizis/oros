@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.68.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.77.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -6705,6 +6705,15 @@
     if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
     openAppById(id);
   });
+  // TOOL-GUIDE (SC-4, Chris 2026-12-21): the center's Guide button opens a
+  // tool's guide page in Help (event "oros-help-open", detail
+  // "t/tool-<id>"); only those routes, nothing else.
+  document.documentElement.setAttribute("data-oros-help-open", "1");
+  document.addEventListener("oros-help-open", function (e) {
+    var r = String((e && e.detail) || "");
+    if (!/^t\/tool-[a-z0-9-]{1,40}$/.test(r)) return;
+    openHelp(r);
+  });
   // The extension says it is there after orOS drew its menu.
   try {
     new MutationObserver(function () {
@@ -11300,6 +11309,15 @@
         { name: "DDColor tiny", url: "https://github.com/piddnad/DDColor",
           by: "DDColor authors", lic: "Apache-2.0",
           k: "cr.ddcolor" },
+        { name: "BiRefNet lite (fp16 ONNX)", url: "https://github.com/ZhengPeng7/BiRefNet",
+          by: "ZhengPeng; ONNX export by onnx-community", lic: "MIT",
+          k: "cr.birefnet" },
+        { name: "jSquash (avif 2.1.1, oxipng 2.3.0)", url: "https://github.com/jamsinclair/jSquash",
+          by: "Google (Squoosh), Jamie Sinclair, libavif, libaom & oxipng contributors", lic: "Apache-2.0 (libavif, libaom: BSD-2-Clause; oxipng: MIT)",
+          k: "cr.jsquash" },
+        { name: "qpdf 12.2.0 (qpdf-wasm 0.3.1)", url: "https://qpdf.sourceforge.io",
+          by: "Jay Berkenbilt, Manfred Holger; build by Tommaso Pifferi", lic: "Apache-2.0 (build: ISC)",
+          k: "cr.qpdf" },
         { name: "DeepFilterNet3", url: "https://github.com/Rikorose/DeepFilterNet",
           by: "Hendrik Schröter", lic: "MIT / Apache-2.0",
           k: "cr.deepfilter" },
@@ -11336,6 +11354,9 @@
         { name: "LibRaw 0.22.3 (libraw-wasm 1.6.0)", url: "https://www.libraw.org/",
           by: "LibRaw LLC; wrapper by Yanis Bouane; Little-CMS, libjpeg (IJG), Emscripten", lic: { k: "cr.lic.libraw-libraw" },
           k: "cr.libraw-libraw" },
+        { name: "libheif 1.23.7 (libde265 1.0.15, libheif-js)", url: "https://github.com/strukturag/libheif",
+          by: "struktur AG, Dirk Farin; libheif-js by Kiril Vatev; Emscripten", lic: { k: "cr.lic.libheif" },
+          k: "cr.libheif" },
         { name: "RNNoise 0.1.1", url: "https://github.com/xiph/rnnoise",
           by: "Jean-Marc Valin, Xiph.Org Foundation, Mozilla, Amazon", lic: "BSD-3-Clause",
           k: "cr.rnnoise" },
