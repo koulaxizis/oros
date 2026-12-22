@@ -229,6 +229,22 @@
       back(key, { failed: 1, why: !chk.ok ? "bad" : busy ? "busy" : "gone" });
       return;
     }
+    // AT-DUP: delete reaches Atelier only after the owner's Delete on the
+    // device (the Assistant asks, naming each design; the in-app card's
+    // Apply is the owner's own press); Undo brings the designs back
+    if (chk.steps[0].op === "delete") {
+      if (AT.ed && AT.ed.exitText) AT.ed.exitText();
+      AT.endGesture();
+      if (AT.doc && ids.indexOf(AT.doc.id) >= 0) AT.goHome();
+      var gone = ids.map(function (id) { return AT.findDoc(id); }).filter(Boolean).map(function (d) { return { id: d.id, name: AT.docTitle(d) }; });
+      var keep = AT.removeDocs(gone.map(function (g) { return g.id; }));
+      var rec0 = keep.length ? { tok: newTok(), at: Date.now(), docs: keep.map(function (d) { return { id: d.id, gone: d }; }) } : null;
+      (rec0 ? put(rec0) : Promise.resolve()).then(function () {
+        back(key, { ok: 1, n: keep.length, d: keep.length, per: gone.map(function (g) { return { name: g.name, n: 1 }; }).slice(0, 50), cut: 0, made: 0, files: 0, notes: [], tok: rec0 ? rec0.tok : "" });
+        if (rec0) AT.toast(t(keep.length > 1 ? "home.deleted" : "toast.docDeleted", { n: keep.length }), t("btn.undo"), function () { undo({ tok: rec0.tok }); });
+      });
+      return;
+    }
     busy = true;
     if (AT.ed && AT.ed.exitText) AT.ed.exitText();
     AT.endGesture();
@@ -314,6 +330,22 @@
               });
             });
             works = next;
+            return;
+          }
+          if (kind === "copy") {
+            // AT-DUP: each design so far is kept; its copy is the new work
+            var dups = [];
+            works.forEach(function (o) {
+              commit(o);
+              o.k = 0;
+              var c = JSON.parse(JSON.stringify(o.w));
+              c.name = String(st.title || t("doc.copy", { name: AT.docTitle(o.w) })).slice(0, 120);
+              AT.addCopies([c], o.id).forEach(function (nid) {
+                made.push(nid);
+                dups.push({ id: nid, w: JSON.parse(JSON.stringify(AT.findDoc(nid))), before: null, k: 0, made: 1 });
+              });
+            });
+            works = dups;
             return;
           }
           if (kind === "out") {
@@ -414,6 +446,9 @@
       if (slow && dlg.open) dlg.close();
       var stopped = ctl.signal.aborted;
       // copies and new designs: their state now, so Undo can tell
+      // a new design whose commands failed half way goes again, so a retry
+      // never leaves two designs with the same name (inbox 2026-12-21)
+      if (err && fresh) { made.forEach(function (id) { AT.dropDoc(id); }); made = []; }
       var madeFp = made.filter(function (id) { return AT.findDoc(id); }).map(function (id) { return { id: id, fp: fp(AT.findDoc(id)), made: 1 }; });
       var rec = snaps.length || madeFp.length ? { tok: newTok(), at: Date.now(), docs: snaps.concat(madeFp) } : null;
       return (rec ? put(rec) : Promise.resolve()).then(function () {
@@ -454,9 +489,12 @@
       if (rec.st === "undone") { AT.toast(t("as.gone")); back(key, { failed: 1, why: "undone" }); return; }
       if (AT.ed && AT.ed.exitText) AT.ed.exitText();
       AT.endGesture();
-      var changed = rec.docs.some(function (s) { var d = AT.findDoc(s.id); return !d || fp(d) !== s.fp; });
+      // AT-DUP: designs the Assistant deleted come back (one already back stays as it is)
+      var changed = rec.docs.some(function (s) { if (s.gone) return false; var d = AT.findDoc(s.id); return !d || fp(d) !== s.fp; });
       if (changed) { AT.toast(t("as.changed")); back(key, { failed: 1, why: "changed" }); return; }
-      rec.docs.forEach(function (s) { if (s.made) AT.dropDoc(s.id); else AT.restoreDoc(s.id, s.before); });
+      var revive = rec.docs.filter(function (s) { return s.gone; }).map(function (s) { return s.gone; });
+      if (revive.length && AT.reviveDocs) AT.reviveDocs(revive);
+      rec.docs.forEach(function (s) { if (s.gone) return; if (s.made) AT.dropDoc(s.id); else AT.restoreDoc(s.id, s.before); });
       rec.st = "undone";
       rec.docs = rec.docs.map(function (s) { return { id: s.id }; });   // nothing left to undo: the copies go
       return put(rec).then(function () {

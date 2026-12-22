@@ -106,5 +106,9 @@ orosPack("de", "shop", {
  "sales": "Shop heute: {o} Bestellungen · {g}",
  "out": "Ausverkauft: {n} Produkte",
  "settle": "Kommission abrechnen: {s}",
- "open": "{n} im Regal · offen {m}"
+ "open": "{n} im Regal · offen {m}",
+ "ship": "Bestellungen zu versenden: {n}",
+ "wait": "Bestellungen warten auf Zahlung: {n}",
+ "pay": "{s} bezahlen: {m}",
+ "payw": "Revenue Splitter · {s}"
 });

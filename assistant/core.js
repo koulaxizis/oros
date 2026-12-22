@@ -4310,9 +4310,12 @@
   var BOOK_PICS = /\.(jpe?g|png|webp|gif)$/i, BOOK_PICS_MAX = 300;
   var TOOL_HS_LEARN = {
     name: "learn_house_style",
-    description: "Learn a house style in Layout from earlier books of a series that are Layout documents (rebuilt from print PDFs or opened from Scribus files): " +
-      "which paragraph style is the body, the titles, the first paragraph, quotes and notes, how titles open a chapter, the front and back pages, " +
-      "and the Greek typesetting rules. The result is a new Layout document, the house style, with a rules sheet. Give the documents' names as the user " +
+    description: "Learn a house style in Layout from earlier books of a series that are Layout documents (rebuilt from print PDFs, opened from Scribus files or made in Layout; " +
+      "a house style itself too, to learn it again after it was edited): " +
+      "which paragraph style is the body, the titles, the first paragraph, quotes and notes, how titles open a chapter, the front and back pages " +
+      "(only pages with something on them; never a picture page of the body; the works' author, title and subtitle as in Publishing become fields), " +
+      "and the Greek typesetting rules. A house style document can then be edited like any document (edit_in_app pagerole sets which pages are front, body or back; " +
+      "layout_book reads the parts again each time). The result is a new Layout document, the house style, with a rules sheet. Give the documents' names as the user " +
       "calls them; Layout finds them on the device. The user gets a card and presses Learn; the report is added to this tool's result.",
     params: {
       type: "object",
@@ -4511,7 +4514,7 @@
     var n = function (v) { v = Math.floor(Number(v)); return isFinite(v) && v >= 0 ? v : 0; };
     if (rep.failed) return { failed: true, why: hsStr(rep.why, 20) || "failed", missing: (Array.isArray(rep.missing) ? rep.missing : []).slice(0, HS_DOCS).map(function (s) { return hsStr(s, HS_NAME); }) };
     if (op === "learn") {
-      return { works: n(rep.works), frontPages: n(rep.front), backPages: n(rep.back), roles: n(rep.roles), rulesFromWorks: n(rep.rules),
+      return { works: n(rep.works), frontPages: n(rep.front), backPages: n(rep.back), roles: n(rep.roles), rulesFromWorks: n(rep.rules), namesAsFields: n(rep.names),
         missing: (Array.isArray(rep.missing) ? rep.missing : []).slice(0, HS_DOCS).map(function (s) { return hsStr(s, HS_NAME); }) };
     }
     if (op === "rule") return { added: true, changes: n(rep.changes) };

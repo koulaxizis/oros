@@ -4682,6 +4682,17 @@
       if (notes) { ed.dirty = true; shelter(); }
       return;
     }
+    // Πίνακας proposal 31 (BR-TODAY-76): a VAT period → the Overview tab
+    // with that period as a custom range.
+    if (tg.dash && typeof tg.dash === "object" && C.validDay(tg.dash.from) && C.validDay(tg.dash.to) && tg.dash.from <= tg.dash.to) {
+      if (view === "edit" && ed && ed.dirty) return;
+      prefs.dash.range = "custom";
+      prefs.dash.from = tg.dash.from;
+      prefs.dash.to = tg.dash.to;
+      savePrefs();
+      setTab("dash");
+      return;
+    }
     if (tg.recurring) {   // Today: "recurring invoice ready" → its draft in the list
       if (view === "edit" && ed && ed.dirty) return;
       runRecurring();

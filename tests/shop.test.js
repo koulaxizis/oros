@@ -148,10 +148,10 @@ test("search finds products, partners and resellers; Today shows sales, stock an
   assert.ok(hits.some((h) => h.title === "Book Corner" && h.target.view === "stores"));
   const rows = T.collect({ readJSON: () => d, lang: "en", today: "2026-11-18", horizon: 7,
     addDays: (day, n) => { const x = new Date(day + "T12:00:00"); x.setDate(x.getDate() + n); return C.dayOf(x); } });
-  assert.deepEqual(rows.map((r) => r.id), ["sales-w1", "out-w1", "settle-w1-61"]);
+  assert.deepEqual(rows.map((r) => r.id), ["sales-w1", "out-w1", "pay-w1-Partner A", "pay-w1-Partner B", "settle-w1-61"]);
   assert.equal(rows[0].title, "Shop today: 3 orders · 45.50 EUR");
-  assert.equal(rows[2].due, "2026-11-01");
-  assert.equal(rows[2].kind, "task");
+  assert.equal(rows[4].due, "2026-11-01");
+  assert.equal(rows[4].kind, "task");
   assert.deepEqual(T.collect({ readJSON: () => null }), []);
 });
 

@@ -72,7 +72,7 @@
       "new.title": "New title", "new.name": "Title", "new.author": "Author (optional)", "new.go": "Create", "new.plan": "Make the release plan from the release date",
       "sec.main": "The book", "sec.ppl": "People", "sec.fmts": "Formats", "sec.texts": "Texts", "sec.cover": "Cover",
       "f.t": "Title", "f.sub": "Subtitle", "f.ser": "Series", "f.sn": "No. in series", "f.st": "Status",
-      "f.rel": "Release date", "f.lang": "Language",
+      "f.rel": "Release date", "f.run": "Print run (copies)", "f.lang": "Language",
       "fp.in": "Fixed book price until {d}: at most 10% off", "fp.free": "Free price since {d}", "fp.noMonth": "Month missing: counted from January.",
       "fp.exempt": "Outside the fixed book price", "fp.floor": "Lowest price to the public until {d}: {p}", "fp.mode": "Fixed book price",
       "fp.m.": "Counted from the release month", "fp.m.y": "Only the year is known (from January)", "fp.m.issn": "Outside: magazine (ISSN)", "fp.m.free": "Outside: free of charge",
@@ -558,7 +558,7 @@
       "new.title": "Νέος τίτλος", "new.name": "Τίτλος", "new.author": "Συγγραφέας (προαιρετικό)", "new.go": "Δημιουργία", "new.plan": "Φτιάξε την πορεία έκδοσης από την ημερομηνία κυκλοφορίας",
       "sec.main": "Το βιβλίο", "sec.ppl": "Πρόσωπα", "sec.fmts": "Μορφές", "sec.texts": "Κείμενα", "sec.cover": "Εξώφυλλο",
       "f.t": "Τίτλος", "f.sub": "Υπότιτλος", "f.ser": "Σειρά", "f.sn": "Αρ. στη σειρά", "f.st": "Κατάσταση",
-      "f.rel": "Ημερομηνία κυκλοφορίας", "f.lang": "Γλώσσα",
+      "f.rel": "Ημερομηνία κυκλοφορίας", "f.run": "Τιράζ (αντίτυπα)", "f.lang": "Γλώσσα",
       "fp.in": "Ενιαία τιμή έως {d}: έως 10% έκπτωση", "fp.free": "Ελεύθερη τιμή από {d}", "fp.noMonth": "Λείπει ο μήνας: μετρά από τον Ιανουάριο.",
       "fp.exempt": "Εκτός ενιαίας τιμής", "fp.floor": "Κατώτατη τιμή στο κοινό έως {d}: {p}", "fp.mode": "Ενιαία τιμή βιβλίου",
       "fp.m.": "Από τον μήνα κυκλοφορίας", "fp.m.y": "Μόνο το έτος είναι γνωστό (από Ιανουάριο)", "fp.m.issn": "Εκτός: περιοδικό (ISSN)", "fp.m.free": "Εκτός: δωρεάν",
@@ -1514,7 +1514,15 @@
     var rel = input("date", tt.rel);
     rel.addEventListener("change", function () { if (!rel.value || C.okYmd(rel.value)) { writeTitle({ rel: rel.value }); renderPlan(); renderFp(); } });
     g1.appendChild(field(t("f.rel"), rel));
+    // Πίνακας proposal 15 (BR-TODAY-73): the print run (copies), shown on
+    // the Dashboard beside the pre-orders
     if (!music) {
+      var runIn = input("number", tt.run ? String(tt.run) : "", { min: "0", max: "1000000", step: "1", inputmode: "numeric" });
+      runIn.addEventListener("change", function () {
+        var n = Math.round(Number(runIn.value));
+        writeTitle({ run: isFinite(n) && n > 0 && n <= 1000000 ? n : 0 });
+      });
+      g1.appendChild(field(t("f.run"), runIn));
       // FBP: how the fixed book price window is counted, or that it does not apply
       var fpm = select([["", t("fp.m.")], ["y", t("fp.m.y")], ["issn", t("fp.m.issn")], ["free", t("fp.m.free")]], tt.fpx || (tt.relp === "y" ? "y" : ""));
       fpm.addEventListener("change", function () {

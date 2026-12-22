@@ -266,7 +266,7 @@
     if (wid > 0 && okId(raw.wp.a)) out.wp = { a: raw.wp.a, id: wid };
     return out;
   }
-  var TITLE_KEYS = ["id", "m", "t", "sub", "ser", "sn", "st", "rel", "lang", "ppl", "fmts", "blurb", "bio", "kw", "notes", "cov", "plan", "roy", "rc", "eps", "mt", "kb", "relp", "fpx"];
+  var TITLE_KEYS = ["id", "m", "t", "sub", "ser", "sn", "st", "rel", "lang", "ppl", "fmts", "blurb", "bio", "kw", "notes", "cov", "plan", "roy", "rc", "eps", "mt", "kb", "run", "relp", "fpx"];
   // Release plan (wave P4): the steps from manuscript to presentation,
   // each with a date counted back from the release date (days).
   var STAGES = ["ms", "ed", "p1", "cov", "p2", "isbn", "p3", "print", "pres",
@@ -704,6 +704,8 @@
     if (mt) out.mt = mt;
     var kb = cleanKb(raw.kb);          // KB-PUB: the Kanban card whose step columns are this title's steps
     if (kb) out.kb = kb;
+    var run = num(raw.run, 0, 1000000, 0);   // Πίνακας proposal 15 (BR-TODAY-73): the print run, copies
+    if (run > 0) out.run = run;
     if (raw.relp === "y") out.relp = "y";                    // FBP: only the year of rel is known
     if (FP_EXEMPT.indexOf(raw.fpx) >= 0) out.fpx = raw.fpx;  // FBP: outside the fixed book price
     // Fields of a later version ride along unchanged (bounded).

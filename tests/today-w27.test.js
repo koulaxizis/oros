@@ -27,7 +27,7 @@ test("charts are built node by node and amounts go through Hide amounts", () => 
   assert.ok(body.indexOf("cashMoney(") > 0);
   assert.ok(!/\$\{|\.toFixed\(2\) \+ " "/.test(body), "no own money format");
   assert.match(js, /if \(id === "flow"\) return flowWidget\(it, res\);/);
-  assert.match(js, /\["kpi", "flow", "owed", "titles"\]\.some/);
+  assert.match(js, /\["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily", "returns"\]\.some/);
   assert.match(js, /class", "cash-low"/);
 });
 

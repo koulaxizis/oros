@@ -1710,7 +1710,7 @@
     ARCHIVE_DIR: ARCHIVE_DIR, ARCH_RE: ARCH_RE, archivePath: archivePath,
     PAYS: PAYS, POS_OTHER: POS_OTHER, DC_LEN: DC_LEN, EV_SRC: EV_SRC, normEv: normEv, normSale: normSale, normPl: normPl, normZ: normZ, mergeSales: mergeSales,
     CONS_SRC: CONS_SRC, normCons: normCons, consOf: consOf, consList: consList, lastSettle: lastSettle,
-    consDue: consDue, settleMove: settleMove, consInvoice: consInvoice, addMonths: addMonths
+    consDue: consDue, settleMove: settleMove, consInvoice: consInvoice, addMonths: addMonths, firstIn: firstIn
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosStockCore = api;

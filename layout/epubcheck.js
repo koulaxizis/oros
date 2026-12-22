@@ -245,6 +245,27 @@
       // every XHTML: well formed, ids, links, pictures
       var pages = Object.keys(man).map(function (k) { return man[k]; }).filter(function (m) { return m.type === "application/xhtml+xml" && have[m.path]; });
       var idsOf = {}, links = [], chain = Promise.resolve();
+      // T5: the Standard Ebooks manual's most common points, as warnings
+      // (a page of text says what it is: body or section epub:type; no
+      // empty paragraphs for space; curly quotes; … not three stops)
+      function seCheck(x, path) {
+        var typed = false, emptyP = 0, quotes = 0, dots = 0, words = 0;
+        walk(x, function (el) {
+          var nm = local(el.name), a = el.attrs;
+          if ((nm === "body" || nm === "section") && a["epub:type"]) typed = true;
+          if (nm === "p") {
+            var tx = textOf(el);
+            if (!tx.replace(/[\s\u00a0]/g, "") && !all(el, "img").length && !all(el, "span").some(function (s0) { return s0.attrs["epub:type"]; })) emptyP++;
+            quotes += (tx.match(/"/g) || []).length;
+            dots += (tx.match(/(^|[^.])\.\.\.(?!\.)/g) || []).length;
+            words += tx.length;
+          }
+        });
+        if (!typed && words) W("se-section", path);
+        if (emptyP) W("se-empty-p", path, emptyP);
+        if (quotes) W("se-quotes", path, quotes);
+        if (dots) W("se-dots", path, dots);
+      }
       pages.forEach(function (m) {
         chain = chain.then(function () {
           return z.bytes(m.path, MAX_TEXT).then(function (b) {
@@ -273,10 +294,13 @@
             if (nm === "meta" && a.name === "viewport") m.vp = a.content || "";
           });
           idsOf[m.path] = seen;
+          if (!info.fixed && spine.indexOf(m) >= 0 && m.path !== navPath) seCheck(x, m.path);
           if (hasSvg && m.props.indexOf("svg") < 0) E("svg-prop", m.path);
           if (hasScript && m.props.indexOf("scripted") < 0) E("script", m.path);
           if (info.fixed && spine.indexOf(m) >= 0 && m.props.indexOf("nav") < 0 && !(/width\s*=\s*\d+/.test(m.vp || "") && /height\s*=\s*\d+/.test(m.vp || ""))) E("fxl-vp", m.path);
           if (m.path === navPath) {
+            var lm = all(x, "nav").filter(function (n) { return /(^|\s)landmarks(\s|$)/.test(n.attrs["epub:type"] || ""); })[0];
+            if (!lm || !all(lm, "a").some(function (a0) { return /(^|\s)bodymatter(\s|$)/.test(a0.attrs["epub:type"] || ""); })) W("se-landmarks", m.path);
             var toc = all(x, "nav").filter(function (n) { return /(^|\s)toc(\s|$)/.test(n.attrs["epub:type"] || ""); })[0];
             if (!toc || !all(toc, "li").length) E("nav-toc", m.path);
             // LY-EPL (inbox chat-20261212-6): an empty list is invalid

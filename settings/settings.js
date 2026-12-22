@@ -1778,6 +1778,26 @@
     var p = parentWin();
     try { return p && p.orosGate && typeof p.orosGate.enable === "function" ? p.orosGate : null; } catch (e) { return null; }
   }
+  // Undo one of Claude's changes and say how it went (the list's Undo,
+  // and the Dashboard's Undo: { section: "services", item: "gate", undo: id }, Πίνακας
+  // proposal 28).
+  function gateUndoRun(G, id) {
+    Promise.resolve(G.undo(id)).then(function (r) {
+      r = r || { ok: false };
+      gateNote = "";
+      gateChgOpen = true;
+      if (!r.ok) gateUndoMsg = r.later ? t("gt.undo.later") : t("gt.undo.fail");
+      else gateUndoMsg = r.kept ? t("gt.undo.kept", { n: r.n, k: r.kept }) : t("gt.undo.done", { n: r.n });
+      render();
+    }, function () { gateChgOpen = true; gateUndoMsg = t("gt.undo.fail"); render(); });
+  }
+  function gateUndoTarget(tg) {
+    if (!tg || typeof tg !== "object" || tg.section !== "services" || tg.item !== "gate" || typeof tg.undo !== "string" || !/^[a-z0-9]{4,30}$/.test(tg.undo)) return;
+    var G = gateApi();
+    gateChgOpen = true;
+    if (!G || typeof G.canUndo !== "function" || !G.canUndo(tg.undo)) { gateUndoMsg = t("gt.undo.fail"); setTimeout(render, 0); return; }
+    gateUndoRun(G, tg.undo);
+  }
   function gateItems(n) { return n === 1 ? t("gt.log.item1") : t("gt.log.items", { n: n }); }
   function gateWhen(ms) {
     return new Date(ms).toLocaleString(document.documentElement.lang || undefined, { dateStyle: "short", timeStyle: "short" });
@@ -1816,9 +1836,12 @@
     }
     var answer = function (ids, yes) {
       if (gateWaitBusy) return;
-      gateWaitBusy = true; gateWaitMsg = "";
+      gateWaitBusy = true; gateWaitMsg = t("gt.wait.busy"); render();   // GATE-YES: something happens at once
       G.waitingAnswer(ids, yes).then(function (done) {
-        gateWaitBusy = false; gateWaitMsg = t("gt.wait.done", { n: (done || []).length }); render();
+        // GATE-YES: and why the ones not done are still waiting
+        var w = done && done.why || {}, msg = [t("gt.wait.done", { n: (done || []).length })];
+        ["held", "elsewhere", "busy", "later"].forEach(function (k) { if (w[k]) msg.push(t("gt.wait.left." + k, { n: w[k] })); });
+        gateWaitBusy = false; gateWaitMsg = msg.join(" "); render();
       }, function () { gateWaitBusy = false; gateWaitMsg = t("gt.wait.fail"); render(); });
     };
     var when = function (ms) { return ms ? gateWhen(ms) : "…"; };
@@ -1839,6 +1862,7 @@
         r.appendChild(el("div", "gt-wait-what", what));
         var detail = kind === "folder" ? it.path : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
         if (detail) r.appendChild(el("div", "gt-wait-path", detail));
+        if (it.rm) r.appendChild(el("div", "hint", t("gt.wait.rm")));   // GATE-YES
         if (it.by) r.appendChild(el("div", "hint", t("gt.wait.by", { who: it.by })));
         if (it.why) r.appendChild(el("div", "hint", t("gt.wait.why", { why: it.why })));
         r.appendChild(el("div", "hint", t("gt.wait.when", { when: when(it.asked), exp: when(it.exp) })));
@@ -2201,14 +2225,7 @@
           if (e.undo) {
             ln.appendChild(button(t("gt.undo"), "gt.undo:" + e.id, function () {
               // a change made with the Assistant's tools answers later (a Promise)
-              Promise.resolve(G.undo(e.id)).then(function (r) {
-                r = r || { ok: false };
-                gateNote = "";
-                gateChgOpen = true;
-                if (!r.ok) gateUndoMsg = r.later ? t("gt.undo.later") : t("gt.undo.fail");
-                else gateUndoMsg = r.kept ? t("gt.undo.kept", { n: r.n, k: r.kept }) : t("gt.undo.done", { n: r.n });
-                render();
-              });
+              gateUndoRun(G, e.id);
             }, "btn-sm"));
           }
           list.appendChild(ln);
@@ -4942,6 +4959,26 @@
       return;
     }
 
+    // OPEN-ALL: videos and sounds play in Files' Preview unless an app
+    // is chosen here ("" = the Preview, the default).
+    var vg = F.viewGroups ? F.viewGroups() : [];
+    if (vg.length) {
+      var cv = card(t("f.view"), "fopen");
+      cv.appendChild(el("p", "hint", t("f.view.hint")));
+      vg.forEach(function (g) {
+        var opts = [{ value: "", label: t("f.view.preview") }].concat(g.apps.map(function (id) {
+          return { value: id, label: appName(id) };
+        }));
+        var cur = F.choice(g.exts[0]);
+        var key = "view:" + g.kind;
+        cv.appendChild(row(t("f.kind." + g.kind), select(opts, cur === "view" || cur === "ask" ? "" : cur, key, function (v) {
+          F.setChoices(g.exts, v);
+          render();
+        }), { forId: "f-" + key, hint: g.exts.join("  ") }));
+      });
+      host.appendChild(cv);
+    }
+
     var gs = F.groups ? F.groups() : F.shared().map(function (ext) { return { exts: [ext], apps: F.appsFor(ext) }; });
     if (gs.length) {
       var c3 = card(t("f.choose"), "fopen");
@@ -6494,6 +6531,7 @@
     current = C.sectionOf(target) || loadUi();
     toPart(C.partOf(target && typeof target === "object" ? target.section : target));
     try { if (!target && sessionStorage.getItem(TR_KEY) === "1") { current = "language"; setTimeout(openTranslate, 0); } } catch (e) {}
+    gateUndoTarget(target);   // Πίνακας proposal 28: Undo pressed on the Dashboard
     // { section, item }: item = a FIND row id, lit up like a search pick.
     window.__orosOpenAt = function (tg) {
       var id = C.sectionOf(tg);
@@ -6501,6 +6539,7 @@
       var it = tg && typeof tg === "object" && typeof tg.item === "string" ? C.findItem(tg.item) : null;
       if (it && it[1] === id) findPick({ section: id, item: it[0] });
       else go(tg && typeof tg === "object" ? tg.section : tg, true);
+      gateUndoTarget(tg);
     };
 
     var S = shell();

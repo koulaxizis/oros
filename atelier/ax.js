@@ -533,7 +533,7 @@
     var key = fontKeyOf(ax, it), size = ax.size || TEXT_DEF.size;
     var s = (ax.tx || "").replace(/\n+/g, " ");
     if (ax.caps) s = s.toLocaleUpperCase();
-    var chars = Array.from(s), x = 0, list = [];
+    var chars = T.clusters(s), x = 0, list = [];
     chars.forEach(function (ch) {
       var w = T.measure(key, ch, size, ax.tr || 0);
       list.push({ x: x, w: w, ch: ch });

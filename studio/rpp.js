@@ -19,6 +19,11 @@
 //                          and a CLAP's DPF state keys through NULL JSFX's
 //                          NULLState (o.nullState); rt.learnt only where it
 //                          cannot (VST3, no NULLState, nothing to carry).
+//                          1.12.0 (P3, Spectral Edit): a clip's spectral
+//                          edits (clip.sp) are NULL Spectral Edit, first in
+//                          the item's take FX (Time Base Source, Playrate =
+//                          the clip's rate, the edits as its state), both
+//                          ways; anything else stays a take FX.
 //                          1.7.0 (P1, orOS-20261208-parity-1): also new NULL
 //                          effects (the project's NULL form, else o.nullForm,
 //                          else CLAP), their PARMENV lanes, new lanes of
@@ -579,7 +584,13 @@
       if (semis) c.st = Math.max(-24, Math.min(24, semis));
       if (loop) c.lp = 1;
       var tfx = tkid("TAKEFX");
-      if (tfx) { var fx = clean(fxChain(tfx, null, C.MAX_TAKE_FX, name)); if (fx.length) c.fx = fx; }
+      if (tfx) {
+        var fx = clean(fxChain(tfx, null, C.MAX_TAKE_FX, name));
+        // P3: a NULL Spectral Edit first in the chain is the clip's spectral edits
+        var sp0 = fx.length && !loop ? spFrom(fx[0]) : null;
+        if (sp0) { c.sp = sp0; fx = fx.slice(1); }
+        if (fx.length) c.fx = fx;
+      }
       var cm = tl("CHANMODE");
       if (cm && cm[1] !== "0") note("chanmode", name);
       // R5: the take's volume (amplitude) and pitch (semitones) envelopes; time from the item's start
@@ -880,6 +891,38 @@
     if (r === 1) { var a = bytes[i] << 16; out += B64[a >> 18 & 63] + B64[a >> 12 & 63] + "=="; }
     else if (r === 2) { var b = (bytes[i] << 16) | (bytes[i + 1] << 8); out += B64[b >> 18 & 63] + B64[b >> 12 & 63] + B64[b >> 6 & 63] + "="; }
     return out;
+  }
+  // P3 (Spectral Edit, NULL JSFX 4.4+): Studio's clip.sp as the plugin's
+  // @serialize data (web/STATE_FORMATS.md): 1313, 1, count, then per edit
+  // a and b as whole seconds plus the fraction, lo, hi, g
+  var SE_MARK = 1313;
+  function spState(sp) {
+    var a = [SE_MARK, 1, sp.length];
+    sp.forEach(function (e) { var wa = Math.floor(e.a), wb = Math.floor(e.b); a.push(wa, r6(e.a - wa), wb, r6(e.b - wb), e.lo, e.hi, e.g); });
+    return a;
+  }
+  // a Spectral Edit slot → clip.sp, or null when Studio's spectral edits
+  // cannot say the same (bypassed, Amount not 100 %, Edits off, Project
+  // time, a solo, more or other edits than Studio keeps): it stays a take FX
+  function spFrom(x) {
+    if (!x || x.id !== "spectral_edit" || x.on === false) return null;
+    var s = x.s || {}, v = function (k, d) { var q = s[String(k)]; return typeof q === "number" ? q : d; };
+    if (v(1, 100) !== 100 || v(2, 1) !== 1 || v(3, 0) !== 0 || v(5, 0) !== 0) return null;
+    var st = x.st;
+    if (!Array.isArray(st) || st.length < 3 || +st[0] !== SE_MARK || +st[1] !== 1) return null;
+    var n = Math.round(+st[2]), out = [];
+    if (!(n >= 1) || st.length < 3 + 7 * n) return null;
+    for (var i = 0; i < n; i++) {
+      var p = 3 + 7 * i;
+      out.push({ a: +st[p] + +st[p + 1], b: +st[p + 2] + +st[p + 3], lo: +st[p + 4], hi: +st[p + 5], g: +st[p + 6] });
+    }
+    var norm = C.normSp(out);
+    if (norm.length !== out.length) return null;
+    for (var j = 0; j < out.length; j++) {
+      var o = out[j], q2 = norm[j];
+      if (Math.abs(o.a - q2.a) > 1e-3 || Math.abs(o.b - q2.b) > 1e-3 || Math.abs(o.lo - q2.lo) > 0.5 || Math.abs(o.hi - q2.hi) > 0.5 || Math.abs(o.g - q2.g) > 0.05) return null;
+    }
+    return norm;
   }
   function numTxt(v) { var x = +(+v).toPrecision(12); return String(Object.is(x, -0) ? 0 : x); }   // FX-MAP: 12 significant digits (%.12g)
   // a DPF state with new values (vals[k] for parameter k, undefined = as it was); other bytes kept
@@ -1363,10 +1406,57 @@
           }
         }
       }
-      ["fx", "ev", "ep", "sm", "lp", "rv", "sp"].forEach(function (k) {
+      // P3: the clip's spectral edits as NULL Spectral Edit, first in the take FX
+      var spCh = !same(sc.sp || [], pcl.sp || []), rCh = (sc.r || 1) !== (pcl.r || 1);
+      if (spCh || (rCh && pcl.sp && pcl.sp.length)) {
+        if (a.takes > 1) note("rt.take", label);
+        else if (sc.lp && sc.sp && sc.sp.length) note("rt.clip", label + " (sp)");
+        else spWrite(it, a.part, sc, !!(pcl.sp && pcl.sp.length), label);
+      }
+      ["fx", "ev", "ep", "sm", "lp", "rv"].forEach(function (k) {
         if (k === "fx" ? !same((sc.fx || []).map(function (x) { return [x.id, x.on, x.s]; }), (pcl.fx || []).map(function (x) { return [x.id, x.on, x.s]; })) : !same(sc[k], pcl[k])) note("rt.clip", label + " (" + k + ")");
       });
     });
+    // P3: write (or drop) NULL Spectral Edit as the first take FX of an
+    // item: Time Base 0 (Source), Playrate = the clip's rate, the edits as
+    // its state; had = the item came with it (it is the first unit)
+    function isSE(n) {
+      if (!n) return false;
+      if (n.tag === "CLAP") return n.args[1] === "tech.nulljsfx.spectral_edit";
+      return n.tag === "JS" && /null_jsfx\/(?:gfx\/)?spectral_edit(?:_gfx)?\.jsfx$/i.test(n.args[0] || "");
+    }
+    function flatUnits(pre, units, post) { var out = pre.slice(); units.forEach(function (u) { out = out.concat(u.items); }); return out.concat(post); }
+    function spWrite(item, part, sc, had, label) {
+      var tfx = null;
+      part.forEach(function (x) { if (!Array.isArray(x) && x.tag === "TAKEFX") tfx = x; });
+      var U = tfx ? fxUnits(tfx) : null, first = U && U.units[0], old = had && first && isSE(first.n) ? first : null;
+      var sp = sc.sp || [];
+      if (!sp.length) {
+        if (!old) return;
+        var rest = U.units.slice(1);
+        if (!rest.length) dropItem(item, tfx);
+        else setItems(tfx, flatUnits(U.pre, rest, U.post));
+        w(); return;
+      }
+      var form = old ? (old.n.tag === "CLAP" ? "clap" : /_gfx\.jsfx$/i.test(old.n.args[0] || "") ? "gfx" : "js") : formP;
+      var fxid = guid();
+      if (old) old.items.forEach(function (x) { if (Array.isArray(x) && x[0] === "FXID" && x[1]) fxid = x[1]; });
+      var meta = fxMetaP("spectral_edit"), slot = { id: "spectral_edit", on: true, s: { "1": 100, "2": 1, "3": 0, "4": Math.max(0.01, Math.min(100, sc.r || 1)), "5": 0 }, st: spState(sp) };
+      var tx = fxUnitText(slot, meta, form, fxid, NS);
+      if (!tx || tx.lost) { note(tx ? "rt.learnt" : "rt.newfx", label + ": spectral_edit"); return; }
+      if (!tfx) {
+        var src = null;
+        part.forEach(function (x) { if (!Array.isArray(x) && x.tag === "SOURCE") src = x; });
+        tfx = frag(item, ["<TAKEFX", "  SHOW 0", "  LASTSEL 0", "  DOCKED 0", ">"])[0];
+        var its = item.items.slice(), at0 = src ? its.indexOf(src) : -1;
+        if (at0 < 0) its.push(tfx); else its.splice(at0 + 1, 0, tfx);
+        setItems(item, its);
+        U = fxUnits(tfx);
+      }
+      var unit = frag(tfx, tx.head.concat(tx.body, tx.tail));
+      setItems(tfx, flatUnits(U.pre.concat(unit), U.units.slice(old ? 1 : 0), U.post));
+      w();
+    }
     // clips Studio added
     cur.clips.forEach(function (sc) {
       if (cG[sc.id] || sc.ln || L.z.indexOf(sc.t) >= 0) return;
@@ -1394,8 +1484,12 @@
                 "  <SOURCE " + kind, "    FILE " + tok(rel), "  >", ">");
         if (sc.fx && sc.fx.length) note("rt.clip", (s.name || "") + " (fx)");
       }
-      graft(to, Ls, null);
+      var made = graft(to, Ls, null);
       L.c[g] = sc.id; w();
+      if (!Array.isArray(sc.n) && sc.sp && sc.sp.length) {          // P3
+        if (sc.lp) note("rt.clip", (sc.name || "") + " (sp)");
+        else if (made[0]) spWrite(made[0], made[0].items, sc, false, sc.name || "");
+      }
     });
 
     // ---- the project ----
@@ -1543,7 +1637,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.11.0", dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.12.0", spState: spState, spFrom: spFrom, dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

@@ -62,7 +62,7 @@ orosPack("de", "publish", {
  "f.kw": "Schlagwörter (durch Komma getrennt)",
  "f.lang": "Sprache",
  "f.notes": "Notizen (nur für dich)",
- "f.rel": "Erscheinungsdatum",
+ "f.rel": "Erscheinungsdatum", "f.run": "Auflage (Exemplare)",
  "f.ser": "Reihe",
  "f.sn": "Nr. in der Reihe",
  "f.st": "Status",

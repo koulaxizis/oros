@@ -17,7 +17,8 @@ test("grid rows keep their height once the grid overflows", () => {
 });
 
 test("picture preview accepts a Blob from the shell's realm", () => {
-  const fn = js.slice(js.indexOf("function renderImagePreview"), js.indexOf("function bs64ToBlob"));
+  // OPEN-ALL V2: pictures are read through vwBlob (files.js)
+  const fn = js.slice(js.indexOf("function vwBlob"), js.indexOf("function vwNames"));
   assert.ok(!/data instanceof Blob/.test(fn), "instanceof Blob is false for the parent frame's Blob");
   assert.match(fn, /\[object Blob\]/);
 });
