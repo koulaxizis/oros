@@ -2834,6 +2834,8 @@
     if (sgc) host.appendChild(sgc);
     var hdc = heldCard(y);                    // SY-HOLD
     if (hdc) host.appendChild(hdc);
+    var iwc = importWaitCard(y);              // SY-IMP
+    if (iwc) host.appendChild(iwc);
 
     if (st === "off") {
       if (y.available) {
@@ -5988,6 +5990,21 @@
       row.appendChild(actions(back,
         confirmBtn(t("y.held.device"), t("y.held.device.confirm"), "y.held.device:" + h.name, function () { act("sync.held.device", h.name); }, h.cloud ? "danger" : "primary")));
       row.appendChild(el("p", "hint", t(h.cloud ? "y.held.hint" : "y.held.nocloud")));
+      c.appendChild(row);
+    });
+    return c;
+  }
+  // SY-IMP: an imported backup waits for apps that were closed; each
+  // one merges it the first time it opens. Open opens the app here.
+  function importWaitCard(y) {
+    var list = y.importWait || [];
+    if (!list.length) return null;
+    var c = card(t("y.iw.title"));
+    c.appendChild(el("p", "hint", t("y.iw.body")));
+    list.forEach(function (w) {
+      var row = el("div", "held-row");
+      row.appendChild(el("h4", null, w.label || w.name));
+      row.appendChild(actions(button(t("y.iw.open"), "y.iw.open:" + w.name, function () { act("openApp", w.name); }, "primary")));
       c.appendChild(row);
     });
     return c;
