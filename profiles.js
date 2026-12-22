@@ -88,27 +88,27 @@
   var MORE = {
     home: { dock: ["budget", "meals", "music", "maps"], packs: ["voices"], usb: [], extras: [] },
     office: { dock: ["writer", "spreadsheet", "mail", "kanban", "invoices", "crm"], packs: ["ocr", "translate"], usb: [],
-              extras: ["org.libreoffice.LibreOffice"] },
+              extras: ["libreoffice"] },
     learn: { dock: ["library", "flashcards", "writer", "wiki", "typing"], packs: ["translate", "voices", "dictation"], usb: [],
-             extras: ["org.kiwix.desktop", "org.qgis.qgis"] },
+             extras: ["kiwix-desktop", "qgis"] },
     studio: { dock: ["studio", "mixer", "music", "lyricsync"], packs: ["audio"], usb: ["lowlatency"],
               extras: ["reaper", "winplug"] },
     photo: { dock: ["photolab", "atelier", "mockups", "capture"], packs: ["image"], usb: [],
-             extras: ["org.darktable.Darktable", "net.displaycal.DisplayCAL"] },
+             extras: ["darktable", "displaycal"] },
     video: { dock: ["montage", "capture", "prompter", "studio"], packs: ["audio", "dictation"], usb: [],
-             extras: ["com.obsproject.Studio", "blender"] },
+             extras: ["obs-studio", "blender"] },
     publish: { dock: ["layout", "atelier", "writer", "mockups", "publish"], packs: ["ocr"], usb: [],
-               extras: ["org.fontforge.FontForge"] },
+               extras: ["fontforge"] },
     make: { dock: ["mockups", "pad", "whiteboard"], packs: [], usb: [],
-            extras: ["blender", "org.freecad.FreeCAD", "com.prusa3d.PrusaSlicer", "org.kicad.KiCad"] },
+            extras: ["blender", "freecad", "prusaslicer", "kicad"] },
     dev: { dock: ["pad", "texttools", "automations", "kanban"], packs: [], usb: [],
-           extras: ["com.vscodium.codium"] },
+           extras: ["vscodium"] },
     games: { dock: ["gamecenter", "chess", "solitaire", "sudoku"], packs: [], usb: ["gamemode"],
-             extras: ["com.valvesoftware.Steam", "com.heroicgameslauncher.hgl", "org.libretro.RetroArch", "org.prismlauncher.PrismLauncher"] },
+             extras: ["com.valvesoftware.Steam", "com.heroicgameslauncher.hgl", "retroarch", "prism-launcher"] },
     access: { dock: ["library", "mail", "music"], packs: ["voices", "dictation", "ocr"], usb: [],
-              extras: ["org.gnome.Orca", "nvda"] },
+              extras: ["nvda"] },
     privacy: { dock: ["mail", "transfer"], packs: [], usb: [],
-               extras: ["tor", "org.veracrypt.VeraCrypt"] }
+               extras: ["tor", "veracrypt"] }
   };
   var DOCK_MAX = 8;
 
