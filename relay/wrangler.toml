@@ -92,7 +92,7 @@ simple = { limit = 60, period = 60 }
 [[ratelimits]]
 name = "RL_PM"
 namespace_id = "1103"
-simple = { limit = 600, period = 60 }
+simple = { limit = 300, period = 60 }
 
 # Deletes expired share links and unfinished uploads (share.js purgeShares).
 [triggers]

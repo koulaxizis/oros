@@ -75,7 +75,7 @@ test("other sites, other files and bad ranges never reach the upstream", async (
     ["/pm/20261221.pmtiles", { headers: { Range: "bytes=0-" } }, 400],
     ["/pm/20261221.pmtiles", { headers: { Range: "bytes=9-1" } }, 400],
     ["/pm/20261221.pmtiles", { headers: { Range: "bytes=0-1,4-9" } }, 400],
-    ["/pm/20261221.pmtiles", { headers: { Range: "bytes=0-" + (64 * 1024 * 1024) } }, 400],
+    ["/pm/20261221.pmtiles", { headers: { Range: "bytes=0-" + (16 * 1024 * 1024) } }, 400],
     ["/pm/20261221.pmtiles", { method: "POST", headers: { Range: "bytes=0-6" } }, 405]
   ];
   for (const [p, o, code] of cases) {
@@ -85,7 +85,7 @@ test("other sites, other files and bad ranges never reach the upstream", async (
   assert.equal(calls.length, 0);
   assert.equal(P.pmRange("bytes=0-0"), 1);
   assert.equal(P.pmRange("bytes=10-19"), 10);
-  assert.equal(P.pmRange("bytes=0-" + (64 * 1024 * 1024 - 1)), 64 * 1024 * 1024);
+  assert.equal(P.pmRange("bytes=0-" + (16 * 1024 * 1024 - 1)), 16 * 1024 * 1024);
   assert.equal(P.pmRange("bytes=-5"), 0);
 });
 
@@ -100,6 +100,17 @@ test("gone builds, upstream trouble and a 200 that ignored the range", async () 
   res = await ask("/pm/20261221.pmtiles", { headers: { Range: "bytes=0-6" } }, upstream([], 200, "PMTiles and much more"));
   assert.equal(res.status, 200);
   assert.equal(await res.text(), "PMTiles", "cut at the asked length");
+  // a 200 starts at byte 0: wrong bytes for any other range
+  res = await ask("/pm/20261221.pmtiles", { headers: { Range: "bytes=100-199" } }, upstream([], 200, "x".repeat(300)));
+  assert.equal(res.status, 502, "a 200 for a range not from 0");
+  // a 206 must start where it was asked
+  res = await ask("/pm/20261221.pmtiles", { headers: { Range: "bytes=100-199" } }, upstream([], 206, "y".repeat(100), { "Content-Range": "bytes 0-99/1000" }));
+  assert.equal(res.status, 502, "a 206 from the wrong byte");
+  res = await ask("/pm/20261221.pmtiles", { headers: { Range: "bytes=100-199" } }, upstream([], 206, "z".repeat(100)));
+  assert.equal(res.status, 502, "a 206 without Content-Range");
+  res = await ask("/pm/20261221.pmtiles", { headers: { Range: "bytes=100-199" } }, upstream([], 206, "w".repeat(100), { "Content-Range": "bytes 100-199/1000" }));
+  assert.equal(res.status, 206);
+  assert.equal((await res.text()).length, 100);
   res = await ask("/pm/20261221.pmtiles", { method: "HEAD", headers: { Range: "bytes=0-6" } },
     upstream([], 206, null, { "Content-Range": "bytes 0-6/1000", "Content-Length": "7" }));
   assert.equal(res.status, 206);

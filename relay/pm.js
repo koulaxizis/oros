@@ -11,8 +11,8 @@
 //
 // The host and file name are fixed here (8-digit date only), never taken
 // from the client; one closed range of at most PM_LIMITS.rangeBytes; GET
-// without cookies, redirects are errors, a 200 is cut at the asked
-// length; the bytes stream through (nothing stored, nothing logged).
+// without cookies, redirects are errors, a 200 only for a range from
+// byte 0 (cut at the asked length), a 206 must start at the asked byte; the bytes stream through (nothing stored, nothing logged).
 // A gone build answers 404, other upstream trouble 502. Own per-IP count
 // (a pack is a few hundred ranges) and the edge limiter RL_PM if bound.
 // The orOS on the person's own computer (LOCAL_ORIGINS) uses its
@@ -20,8 +20,8 @@
 // ============================================================
 
 export const PM_LIMITS = {
-  rangeBytes: 64 * 1024 * 1024,
-  perMinute: 600,          // ranges per client IP (per isolate, best effort)
+  rangeBytes: 16 * 1024 * 1024,
+  perMinute: 300,          // ranges per client IP (per isolate, best effort)
   timeout: 60000           // ms until the upstream answers
 };
 const BASE = "https://build.protomaps.com/";
@@ -36,6 +36,8 @@ export function pmRange(v) {
   if (!(a <= b) || b - a >= PM_LIMITS.rangeBytes) return 0;
   return b - a + 1;
 }
+// The range's first byte (pmRange said it is allowed).
+function pmStart(v) { return Number(RANGE_RE.exec(v)[1]); }
 
 const hits = new Map();
 function limited(ip, now) {
@@ -104,6 +106,14 @@ export async function handlePm(request, url, origin, ip, now, fetchFn, edgeLimit
   clearTimeout(timer);
   if (res.status === 404 || res.status === 410) return plain(404, "gone", origin);
   if (res.status !== 206 && res.status !== 200) return plain(502, "upstream", origin);
+  // A 200 (the range ignored) starts at byte 0: right only for a range
+  // from 0. A 206 must start where it was asked.
+  const start = pmStart(range);
+  if (res.status === 200 && start !== 0) return plain(502, "upstream", origin);
+  if (res.status === 206) {
+    const cr = /^bytes (\d+)-\d+\//.exec(res.headers.get("Content-Range") || "");
+    if (!cr || Number(cr[1]) !== start) return plain(502, "upstream", origin);
+  }
   const h = Object.assign({ "Content-Type": "application/octet-stream", "Cache-Control": "no-store",
                             "X-Content-Type-Options": "nosniff" }, cors(origin));
   for (const k of ["Content-Range", "ETag", "Last-Modified"]) {

@@ -28,7 +28,7 @@ Mail app (browser) ──HTTPS/JSON──▶ relay (Worker) ──IMAP over TLS�
 | `forms.js` | Forms' public forms (`/fm/<k>`) and op `frm`: encrypted form definitions and sealed answers in the same D1 until the owner's device picks them up (see below) |
 | `share.js` | "Send to someone" links with an expiry: op `shr` and `/s/<id>/<i>`, encrypted pieces kept in their own D1 until they expire or are revoked (see below) |
 | `oasa.js` | Maps' `oasa` operation: live bus arrivals at Athens stops from OASA Telematics, which sends no CORS headers; fixed host, exact `act` allowlist, digit-only stop codes, 64 KB / 8 s, JSON only, 15 s shared cache (see below) |
-| `pm.js` | Maps' offline packs (`/pm/<YYYYMMDD>.pmtiles`): one byte range of the newest Protomaps daily build, which sends no CORS headers; fixed host, 8-digit date, one closed range up to 64 MB, streamed, orOS's origins only (see below) |
+| `pm.js` | Maps' offline packs (`/pm/<YYYYMMDD>.pmtiles`): one byte range of the newest Protomaps daily build, which sends no CORS headers; fixed host, 8-digit date, one closed range up to 16 MB, streamed, orOS's origins only (see below) |
 | `remote.js` | Studio Remote's meeting rooms: a Durable Object that joins two WebSockets (see below) |
 | `push.js` | Notifications with orOS closed (op `push`): one Durable Object per device holding its encrypted reminders, sent by Web Push at their time (see below) |
 | `house.js` | Households (`/h/<box>`): one Durable Object per household holding only encrypted shared documents, invites, join requests and key envelopes, with live notices over a WebSocket (see below) |
@@ -1083,10 +1083,11 @@ requests, and `build.protomaps.com` answers them without
 2026-12-22, MAPS-CORS). The relay builds
 `https://build.protomaps.com/<YYYYMMDD>.pmtiles` itself (the date is
 `^20\d{6}$`, nothing else from the client), sends one closed range of at
-most 64 MB without cookies, follows no redirect, and streams the bytes
-back as `application/octet-stream` with `Content-Range`; a 200 is cut at
-the asked length, a gone build is 404, other trouble 502. Only
-`ALLOWED_ORIGINS` and `LOCAL_ORIGINS`; 600 ranges a minute per IP (per
+most 16 MB without cookies, follows no redirect, and streams the bytes
+back as `application/octet-stream` with `Content-Range`; a 206 must start
+at the asked byte, a 200 (range ignored) is passed only for a range from
+byte 0 and cut at the asked length, a gone build is 404, other trouble 502. Only
+`ALLOWED_ORIGINS` and `LOCAL_ORIGINS`; 300 ranges a minute per IP (per
 isolate) and the edge limiter `RL_PM`. Nothing is stored or logged. The
 orOS on the person's own computer asks its launcher's
 `/__oros/maptiles` first (oros-portable `launcher/maptiles.go`).
