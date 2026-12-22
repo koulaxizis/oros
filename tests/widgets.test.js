@@ -123,7 +123,8 @@ test("GALLERY-1 wiring: previews are inert, never paint Playing or First steps, 
 });
 
 // CLAUDE-W (P18): Claude's activity through orOS Gate.
-test("CLAUDE-W model: approvals not set aside, at most 3; never Passwords; last 5 changes; armed deletions; the pause", () => {
+test("CLAUDE-W model (widgets-claude.js): approvals not set aside, at most 3; never Passwords; last 5 changes; armed deletions; the pause", () => {
+  const W = Object.assign({}, require(path.join(ROOT, "widgets-claude.js")), { KINDS: require(path.join(ROOT, "widgets.js")).KINDS, PREVIEW_PAINT: require(path.join(ROOT, "widgets.js")).PREVIEW_PAINT });
   const wl = [{ id: "a1", kind: "folder" }, { id: "a2", kind: "delete", app: "kanban" }, { id: "a3", kind: "screen", app: "passwords" },
     { id: "a4", kind: "screen", app: "notes" }, { id: "a5", kind: "screen", app: "todo" }, { id: "bad id!", kind: "screen" }, null];
   const r = W.clWaitRows(wl, ["a1", "gone", 5], 3);
@@ -150,7 +151,14 @@ test("CLAUDE-W wiring: only while the Gate is on, the Gate's own calls, text onl
   const src = read("widgets.js");
   assert.match(src, /var l = list\(\)\.filter\(shownNow\);/);
   assert.match(src, /function shownNow\(kind\) \{ return kind !== "claude" \|\| gateOn\(\); \}/);
-  const blk = src.slice(src.indexOf("function clBlock("), src.indexOf("// The QR as SVG"));
+  const blk = read("widgets-claude.js");   // loaded when first needed (start-up budget)
+  const tr = read("translations.js"), en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
+  for (const k of new Set((blk.match(/"wg\.[a-z.]+"/g) || []).map((x) => x.slice(1, -1)))) {
+    assert.ok(en.includes('"' + k + '":'), "EN " + k);
+    assert.ok(el.includes('"' + k + '":'), "EL " + k);
+  }
+  assert.match(src, /sc\.src = "widgets-claude\.js\?v=" \+ VER;/);
+  assert.match(src, /if \(!clKit\) \{ clLoad\(\); return null; \}/, "the bar's panel keeps its plain rows until it is loaded");
   assert.doesNotMatch(blk, /innerHTML/, "no markup from the Gate's lists");
   assert.match(blk, /G\.waitingAnswer\(\[it\.id\], true\)/, "Approve answers through the Gate's approvals list");
   assert.doesNotMatch(blk, /waitingAnswer\([^)]*false\)/, "Not now never refuses: the approval keeps waiting");

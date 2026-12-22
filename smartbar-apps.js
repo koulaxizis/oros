@@ -362,8 +362,7 @@
   //   chg   = "oros-gate-changes" [{ t, app, n, done? }] (synced: every device)
   //   wait  = orosGate.waiting().length (questions waiting for the owner's yes)
   //   from  = the start of today (ms)
-  //   now   = now (ms), optional: paused (CLAUDE-W, P18) when the owner
-  //           paused Claude's changes on this device (pref.hold > now)
+  //   now   = now (ms), optional: paused when pref.hold > now (CLAUDE-W)
   // Claude's usage limits (5-hour, weekly) reach orOS from nowhere: the
   // peek only links claude.ai's own page.
   //   → { wait, calls, fail, changes, last: { t, n } | null, apps: [ids] [, paused: true] } | null
@@ -927,9 +926,7 @@
       },
       // CLAUDE-CARD: the approvals waiting, today's requests and changes,
       // the last one, and claude.ai's own page for the usage limits.
-      // CLAUDE-W (P18): the desktop widget's block (widgets.js claudeBlock:
-      // Approve / Not now, the last changes with Undo, Pause changes) in
-      // place of the waiting and changes rows, where widgets.js is here.
+      // CLAUDE-W: the desktop widget's block in place of the waiting and changes rows
       claude: function (p, kit) {
         var c = claudeNow();
         var blk = call(function () { return root.orosWidgets.claudeBlock({ close: function () { kit.close(); } }); }) || null;
