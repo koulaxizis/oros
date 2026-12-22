@@ -10,7 +10,7 @@ Licence: GPL-2.0-or-later. Home page: [https://www.blender.org](https://www.blen
 A photo-real render of a .blend scene. orOS starts Blender without running any script inside the file (scripts never run), so a file from someone else cannot run code.
 
 ## Which orOS apps use it
-- [Mockups](app:mockups): render a scene (blender-render)
+- [Files](app:files): render a .blend scene (blender-render)
 
 ## Install it
 - On orOS USB: open the `Software Center`, go to `Tools`, pick Blender and press `Install`.

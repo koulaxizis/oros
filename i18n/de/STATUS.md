@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 58186 of 58234 (99%)
+- Strings: 58410 of 58458 (99%)
 - Help pages: 173 of 173 (100%)
 - Shown in the language list: yes
 
@@ -16,7 +16,7 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 3266 / 3267 |
+| assistant | 99% | 3269 / 3270 |
 | atelier | 100% | 1569 / 1569 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 343 / 343 |
@@ -74,7 +74,7 @@ en and el); translators change them there, not in a pack.
 | habits | 100% | 178 / 178 |
 | hangman | 100% | 53 / 53 |
 | health | 100% | 597 / 597 |
-| help | 100% | 16 / 16 |
+| help | 100% | 37 / 37 |
 | hexagon | 100% | 60 / 60 |
 | hive | 100% | 186 / 186 |
 | household | 100% | 142 / 142 |
@@ -113,7 +113,7 @@ en and el); translators change them there, not in a pack.
 | notes | 100% | 316 / 316 |
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
-| pad | 100% | 307 / 307 |
+| pad | 100% | 334 / 334 |
 | passwords | 99% | 675 / 679 (14 in the code) |
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
@@ -140,11 +140,11 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2279 / 2279 |
+| settings | 100% | 2312 / 2312 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
 | shell | 100% | 1981 / 1981 |
-| shop | 100% | 112 / 112 |
+| shop | 100% | 219 / 219 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
 | sky | 100% | 375 / 375 |
@@ -161,7 +161,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 828 / 828 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 2075 / 2075 (35 in the code) |
+| studio | 100% | 2108 / 2108 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
@@ -209,6 +209,7 @@ These show English until fixed (usually the English text changed).
 - de/files: unknown key rm.title
 - de/files: unknown key state.here
 - de/files: unknown key tree
+- de/shop: unknown key hold
 - de/help/capture.txt: links or key caps differ from capture/help.en.txt
 - de/help/clockwork.txt: links or key caps differ from clockwork/help.en.txt
 - de/help/invoices.txt: links or key caps differ from invoices/help.en.txt

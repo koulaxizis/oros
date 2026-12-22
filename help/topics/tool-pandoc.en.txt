@@ -10,7 +10,7 @@ Licence: GPL-2.0-or-later. Home page: [https://pandoc.org](https://pandoc.org).
 Formats Writer does not know, converted with pandoc's safe mode (--sandbox: it reads no other files and fetches nothing).
 
 ## Which orOS apps use it
-- [Writer](app:writer): convert a document (doc-convert)
+- [Files](app:files): convert a document (doc-convert)
 
 ## Install it
 - On orOS USB: open the `Software Center`, go to `Tools`, pick Pandoc and press `Install`.

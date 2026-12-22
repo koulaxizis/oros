@@ -774,6 +774,8 @@
       "kit.pna": "Chrome may ask to let this site reach devices on your local network: allow it.",
       "prov.webllm": "In-browser model (WebLLM)",
       "wl.opt": "{name} · about {gb} GB",
+      "wl.offer": "Use a free model on this device", "wl.offerHint": "No account and no key: an open model runs on this device's graphics card and works without internet.",
+      "wl.offline": "Use the model on this device",
       "wl.get": "Download the model", "wl.remove": "Remove from this device", "wl.removed": "The model was removed from this device",
       "wl.busy": "Downloading and loading… {p}%",
       "wl.ok": "Ready on this device. It works without internet.",
@@ -1647,6 +1649,8 @@
       "kit.pna": "Ο Chrome μπορεί να ζητήσει να επιτρέψεις σε αυτή τη σελίδα πρόσβαση σε συσκευές του τοπικού δικτύου: επίτρεψέ το.",
       "prov.webllm": "Μοντέλο μέσα στον browser (WebLLM)",
       "wl.opt": "{name} · περίπου {gb} GB",
+      "wl.offer": "Δωρεάν μοντέλο σε αυτή τη συσκευή", "wl.offerHint": "Χωρίς λογαριασμό και χωρίς κλειδί: ένα ανοιχτό μοντέλο τρέχει στην κάρτα γραφικών αυτής της συσκευής και δουλεύει χωρίς internet.",
+      "wl.offline": "Χρήση του μοντέλου αυτής της συσκευής",
       "wl.get": "Λήψη του μοντέλου", "wl.remove": "Αφαίρεση από αυτή τη συσκευή", "wl.removed": "Το μοντέλο αφαιρέθηκε από αυτή τη συσκευή",
       "wl.busy": "Λήψη και φόρτωση… {p}%",
       "wl.ok": "Έτοιμο σε αυτή τη συσκευή. Δουλεύει χωρίς internet.",
@@ -10793,7 +10797,17 @@
     var off = $("net");
     var offline = typeof navigator !== "undefined" && navigator.onLine === false && pid && !C.PROVIDERS[pid].local && !C.PROVIDERS[pid].device;
     off.hidden = !offline;
-    if (offline) off.textContent = t("off.line", { name: provName(pid) });
+    if (offline) {
+      off.textContent = t("off.line", { name: provName(pid) });
+      // TOOLS-1: offline, the model on this device can answer instead.
+      if (wlGpu()) {
+        var ob = el("button", "net-btn", t("wl.offline"));
+        ob.type = "button";
+        ob.addEventListener("click", useWebllm);
+        off.appendChild(document.createTextNode(" "));
+        off.appendChild(ob);
+      }
+    }
     $("new-btn").disabled = !!busy;
   }
 
@@ -10845,7 +10859,13 @@
       var sys = sysAI && (sysAI.state === "none" || sysAI.state === "off") ? sysAI.state : "";
       $("wel-text").textContent = sys === "none" ? t("wel.sys") : sys === "off" ? t("wel.text") + " " + t("sys.off") : t("wel.text");
       $("wel-local").hidden = sys !== "none";
-      $("wel-setup").classList.toggle("primary", sys !== "none");
+      // TOOLS-1 (ΑΥΤ-1): with no AI set up, a free model on this device
+      // is one tap away where the browser has WebGPU (not on orOS USB's
+      // own local AI offer, which comes first).
+      var wlOffer = sys !== "none" && wlGpu();
+      $("wel-webllm").hidden = !wlOffer;
+      if (wlOffer) $("wel-webllm").title = t("wl.offerHint");
+      $("wel-setup").classList.toggle("primary", sys !== "none" && !wlOffer);
       $("wel-setup").hidden = false;
       $("wel-brief").hidden = true;
       $("wel-brief-hint").hidden = true;
@@ -10859,6 +10879,7 @@
       $("wel-text").textContent = t("wel.ready");
       $("wel-setup").hidden = true;
       $("wel-local").hidden = true;
+      $("wel-webllm").hidden = true;
       $("wel-brief").hidden = !briefCan();
       $("wel-brief-hint").hidden = !briefCan();
       welResume();
@@ -11822,6 +11843,19 @@
   }
 
   // ---------- 9. Settings dialog ----------
+  // TOOLS-1 (ΑΥΤ-1): pick the in-browser model; the settings show its
+  // download when it is not on this device yet.
+  function useWebllm() {
+    setSetting({ prov: "webllm" });
+    fbUse = "";
+    C.probeSet("");
+    renderAll();
+    wlCheck(modelOf("webllm")).then(function (st) {
+      renderAll();
+      if (st !== "ok") settingsDialog();
+    });
+  }
+
   function settingsDialog() {
     if (document.querySelector("dialog[open]")) return;
     var dlg = makeDialog("as-set");
@@ -13584,6 +13618,7 @@
     $("settings-btn").addEventListener("click", settingsDialog);
     if ($("beside-btn")) $("beside-btn").addEventListener("click", besideTap);
     $("wel-setup").addEventListener("click", settingsDialog);
+    $("wel-webllm").addEventListener("click", useWebllm);
     $("wel-local").addEventListener("click", function () { sysAIAsk("install"); });
     $("wel-brief").addEventListener("click", startBriefing);
     $("send-btn").addEventListener("click", function () { if (busy) stop(); else send(); });

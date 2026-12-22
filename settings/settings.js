@@ -5662,6 +5662,32 @@
     }, function () { wait.textContent = t("dv.loadFail"); });
   }
 
+  // ---------- System › Tools (TOOLS-1, ΑΥΤ-1) ----------
+  // settings/tools.js loads on the first open only (Settings size
+  // budget) and draws the part from ../tools.json with these helpers.
+  var tlLoad = null;
+  function loadTools() {
+    if (window.SettingsTools) return Promise.resolve();
+    if (tlLoad) return tlLoad;
+    tlLoad = loadScript("tools.js");
+    tlLoad.catch(function () { tlLoad = null; });
+    return tlLoad;
+  }
+  function tlCtx() {
+    return { C: C, LANG: LANG, t: t, el: el, card: card, row: row, actions: actions, button: button,
+             linkRow: linkRow, render: render, loadScript: loadScript, openHelpTopic: openHelpTopic };
+  }
+  function secTools(host) {
+    if (window.SettingsTools) { window.SettingsTools.draw(host, tlCtx()); return; }
+    var wait = el("p", "hint", t("tl.loading"));
+    host.appendChild(wait);
+    loadTools().then(function () {
+      if (!host.isConnected) return;
+      render();
+      if (lit && lit.row[1] === "system" && lit.row[0] === "tools" && Date.now() < lit.until) lightUp(true);
+    }, function () { wait.textContent = t("dv.loadFail"); });
+  }
+
   // ---------- Section: Fonts (FM-1) ----------
   // designkit/text.js + fonts.js, Files' core (for the Trash) and
   // settings/fonts.js + fonts.css load on the first open only (Settings
@@ -6126,7 +6152,7 @@
     language: secLanguage,
     apps: both(function (host, s) { part(host, "menu"); secMenu(host, s); }, [["files", secFiles], ["solo", secSolo]]),
     services: secServices,
-    system: both(secSystem, [["device", secDevice]]),
+    system: both(secSystem, [["device", secDevice], ["tools", secTools]]),
     screentime: secScreenTime
   };
   // After a deep link to a folded part: bring its heading into view.

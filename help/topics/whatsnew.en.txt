@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.77.00
+- **Every tool in one place.** Help › Tools lists every tool orOS works with and where it lives; Help › Everything by hand shows the button for each job of the Assistant and Claude. Settings › System › Tools shows them too and installs the programs on this computer.
+- **New buttons.** Studio › Rhythms, Shop › Change (prices, stock, texts, drafts, orders, sales, coupons), Pad › Tools › Site check.
+- **A free model on this device.** The Assistant offers a free model on this device when no AI is set up or you are offline.
+
 ## Version 10.76.00
 - **Studio plays cleanly on phones.** On Android, Studio's live effects made playback sound distorted. Phone mode (on by itself on a touch screen, a switch in Studio's settings) prepares tracks with effects and instruments in memory before playing; fader, pan, mute and solo stay live. Folder and master effects, sidechain and Bridge plugins play without effects there, and a note says so.
 - **Light playback.** When a computer cannot keep up, Studio offers to prepare the heaviest tracks in memory too (Yes, Always or No, and a button in Performance).

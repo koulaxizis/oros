@@ -358,6 +358,13 @@
     if (pageCache[key]) return Promise.resolve(pageCache[key]);
     if (!ID_RE.test(id)) return Promise.resolve({ missing: true });
     function done(v) { pageCache[key] = v; return v; }
+    // TOOLS-1 / BYHAND-1: a page drawn from a list (help/gen.js)
+    var gen = kind === "t" && GEN[id] && topics.some(function (tp) { return tp.id === id && tp.gen; }) ? GEN[id] : null;
+    if (gen && window.OrosHelpGen) {
+      return getJson(stamped(gen[0])).then(function (list) {
+        return done({ page: parsePage(window.OrosHelpGen[gen[1]](list, genName, LANG)), lang: LANG });
+      }).catch(function () { return done({ missing: true }); });
+    }
     return packHas(kind, id)
       .then(function (has) { if (!has) throw new Error("not translated"); return getText(pageUrl(kind, id, LANG)); })
       .then(function (txt) { return done({ page: parsePage(txt), lang: LANG }); })
@@ -368,6 +375,10 @@
           .catch(function () { return done({ missing: true }); });
       });
   }
+
+  // Help › Tools and Help › Everything by hand come from these lists
+  var GEN = { tools: ["../tools.json", "toolsPage"], byhand: ["../byhand.json", "byhandPage"] };
+  function genName(id) { var a = findApp(id); return a ? appName(a) : id; }
 
   function appName(app) {
     return shellT("app." + app.id, app.name || app.id);
@@ -848,7 +859,7 @@
       getJson(stamped(TOPICS_URL)).then(function (d) {
         topics = (d && Array.isArray(d.topics) ? d.topics : [])
           .filter(function (x) { return x && ID_RE.test(x.id); })
-          .map(function (x) { return x.group === "tools" ? { id: x.id, group: "tools" } : { id: x.id }; });
+          .map(function (x) { return x.group === "tools" ? { id: x.id, group: "tools" } : x.gen === true ? { id: x.id, gen: true } : { id: x.id }; });
       }).catch(function () { topics = []; }),
       getJson(APPS_URL).then(function (d) {
         apps = (d && Array.isArray(d.apps) ? d.apps : [])

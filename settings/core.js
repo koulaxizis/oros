@@ -13,7 +13,7 @@
   // deep links (orosSettings.open("sensitive")), stored ids and search
   // rows still land on the right page and part of it.
   var SECTIONS = ["appearance", "fonts", "accessibility", "notifications", "sync", "lock", "language", "apps", "services", "system", "screentime"];
-  var ALIAS = { yours: "appearance", backup: "sync", sensitive: "lock", users: "lock", menu: "apps", files: "apps", solo: "apps", device: "system" };
+  var ALIAS = { yours: "appearance", backup: "sync", sensitive: "lock", users: "lock", menu: "apps", files: "apps", solo: "apps", device: "system", tools: "system" };
 
   // Where each setting lives: "all" = travels to every device through
   // sync, "device" = this device only. Mirrors the shell: lang, theme,
@@ -195,6 +195,7 @@
     ["dv-screen", "device", "dv.screen"],
     ["dv-features", "device", "dv.features"],
     ["dv-report", "device", "dv.report"],
+    ["tools", "tools", "s.tools"],
     ["screentime", "screentime", "st.on"],
     ["screentime-week", "screentime", "st.week", null, "st.on"],
     ["screentime-limits", "screentime", "st.limits", null, "st.on"],
@@ -268,6 +269,7 @@
       "d.language": "Language, on-screen keyboard and what the menu search looks in",
       "d.system": "Version, device, shortcuts, desktop features, reset",
       "s.device": "Device", "d.device": "Space, battery, network, screen, browser features",
+      "s.tools": "Tools", "tl.loading": "Reading the list of tools…",
       "dv.loading": "Reading this device…", "dv.loadFail": "Could not load this section. Check the connection and open it again.",
       "dv.running": "Running now", "dv.storage": "Storage", "dv.apps": "Space per app", "dv.battery": "Battery", "dv.network": "Network",
       "dv.screen": "Screen", "dv.features": "Browser features", "dv.report": "Copy report",
@@ -1987,6 +1989,7 @@
       "w.updates": "update new version refresh",
       "w.install": "pwa app desktop icon",
       "w.device": "storage browser hardware",
+      "w.tools": "tools programs ocr pdf ffmpeg models offline bridge software",
       "w.about": "credits licences licenses info",
       "w.mediakit": "media kit press logo logos wallpapers brand",
       "w.sharelinks": "share links shared",
@@ -2083,6 +2086,7 @@
       "d.language": "Γλώσσα, πληκτρολόγιο οθόνης και πού ψάχνει η αναζήτηση του μενού",
       "d.system": "Έκδοση, συσκευή, συντομεύσεις, λειτουργίες επιφάνειας εργασίας, επαναφορά",
       "s.device": "Συσκευή", "d.device": "Χώρος, μπαταρία, δίκτυο, οθόνη, δυνατότητες browser",
+      "s.tools": "Εργαλεία", "tl.loading": "Διαβάζω τη λίστα των εργαλείων…",
       "dv.loading": "Διαβάζω αυτή τη συσκευή…", "dv.loadFail": "Η ενότητα δεν φόρτωσε. Έλεγξε τη σύνδεση και άνοιξέ την ξανά.",
       "dv.running": "Ανοιχτά τώρα", "dv.storage": "Χώρος", "dv.apps": "Χώρος ανά εφαρμογή", "dv.battery": "Μπαταρία", "dv.network": "Δίκτυο",
       "dv.screen": "Οθόνη", "dv.features": "Δυνατότητες browser", "dv.report": "Αντιγραφή αναφοράς",
@@ -3801,6 +3805,7 @@
       "w.updates": "ενημέρωση νέα έκδοση",
       "w.install": "εγκατάσταση εφαρμογή εικονίδιο",
       "w.device": "συσκευή αποθηκευτικός χώρος browser",
+      "w.tools": "εργαλεία προγράμματα μοντέλα χωρίς σύνδεση",
       "w.about": "πληροφορίες άδειες ευχαριστίες",
       "w.mediakit": "media kit τύπος δημοσιογράφοι λογότυπο λογότυπα ταπετσαρίες wallpapers",
       "w.sharelinks": "κοινοποίηση σύνδεσμοι κοινόχρηστοι",
