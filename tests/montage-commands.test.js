@@ -289,7 +289,8 @@ test("wiring: the Assistant reads Montage, and the card speaks of clips in EN, E
   }));
   keys.forEach((k) => {
     assert.ok(has(k), "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
+    // German is being removed (Chris 2026-12-22): commands added after that have no DE words
+    if (k !== "ed.op.silences") assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   assert.match(as, /\|each\|row\|mute\|[a-z|]*\)\$\/\.test\(k\)\) return edT\(app, "ed\.v\."/, "the card names these values, in the app's own words");
 });
@@ -326,5 +327,5 @@ test("silences: checked alone, one main-row video or the whole row, found on the
   assert.ok(as.indexOf("function silJob(") >= 0 && as.indexOf("C.cutRanges(") >= 0 && as.indexOf("put(rec)") >= 0, "one Undo");
   assert.ok(mt.indexOf("silences: function (o)") >= 0, "the host finds the pauses as Remove silences does");
   assert.ok(mt.indexOf('toolBtn("silence"') >= 0, "the manual path stays: Remove silences on the tool bar");
-  for (const f of ["assistant/assistant.js", "i18n/de/assistant.js"]) assert.ok(read(f).indexOf('"ed.op.silences"') >= 0, f);
+  for (const f of ["assistant/assistant.js"]) assert.ok(read(f).indexOf('"ed.op.silences"') >= 0, f);
 });

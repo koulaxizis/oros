@@ -437,15 +437,6 @@ Markiere Text in einer beliebigen orOS-App und klicke ihn mit rechts an, für ei
 - [[Shift]]+Rechtsklick behält das Menü des Browsers. Textfelder behalten ihren eigenen Rechtsklick (zum Ausschneiden und Einfügen); nutze dort den Knopf. Apps mit eigenem Rechtsklick-Menü, etwa Spreadsheet, behalten es. Writer hat dafür seinen eigenen Funkel-Knopf. Passwörter und Passwortfelder werden nie angeboten.
 - Du willst den Knopf nicht? Entferne den Haken bei `Assistent-Knopf unter Text zeigen, den ich markiere` in `Dieses Menü bearbeiten…` (pro Gerät).
 
-## Die KI in jeder App fragen
-Schalte in den Einstellungen des Assistenten `„Die KI bitten, …“ im Rechtsklick-Menü jeder App` ein (anfangs aus). Klicke dann in einer App mit rechts auf etwas (am Handy oder Tablet lange tippen) und wähle `Die KI bitten, …`: Im Fenster der App öffnet sich eine Zeile. Schreib mit eigenen Worten, was mit dem Angeklickten geschehen soll, und drücke [[Enter]] oder den Pfeil.
-- Die Frage geht an die hier gewählte KI, mit der App, dem Angeklickten und seinem Dokument. Antwort und Karte kommen im kleinen Assistentenfenster (oder im ganzen Assistenten, wenn er offen ist oder neben der App steht). Nichts ändert sich, bevor du auf `Anwenden` tippst, und `Rückgängig` nimmt es zurück.
-- Mit `An Claude über orOS Gate senden` (oder `Nur Claude` in Einstellungen › Verbundene Dienste) geht die Anfrage an Claude: orOS kann Claude nicht selbst starten, also bewahrt es die Anfrage auf, kopiert sie und öffnet Claude. Füge sie dort ein oder sag Claude später „erledige meine orOS-Anfragen“: Claude sieht die offenen über orOS Gate, nur für die Apps, die es lesen darf. Markiere jede in diesen Einstellungen als `Erledigt` (oder `Entfernen`); nach 7 Tagen verschwinden sie von selbst.
-- In Montage einen Clip auf der Zeitleiste rechts anklicken (oder lange tippen): Zuerst kommt `Die KI bitten, …`, dann die Werkzeuge des Clips. Die KI kann auch die Pausen eines Clips entfernen, wie `Stille entfernen`.
-- Apps mit eigenem Rechtsklick-Menü setzen `Die KI bitten, …` dort an den Anfang. Anderswo bietet ein kleines Menü es zusammen mit der Hilfe der App an. [[Ctrl+Alt+Shift+Q]] ohne Markierung öffnet die Zeile für die App im Vordergrund.
-- Nie in Passwörtern. Die persönlichen Apps (Mail, Tagebuch, Stimmung, Zyklus, Gesundheit, Baby, Training, Zusammen, Stammbaum, Haustiere, Wasser, Zen) zeigen es nur mit `Auch in den persönlichen Apps`, und dann liest und antwortet die KI nur.
-- [[Shift]]+Rechtsklick behält das Menü des Browsers; Textfelder behalten ihres.
-
 ## Von außerhalb von orOS
 - Am Computer klickst du mit rechts auf das orOS-Symbol in der Taskleiste oder im Dock (unter Android drückst du lange auf das Symbol der orOS-App): `Ask the Assistant` öffnet den Assistenten für sich allein, ohne den Desktop.
 - Teile Text oder einen Link aus einer anderen App mit orOS (`Teilen` unter Android): orOS fragt, wohin er soll, und der `Assistent` ist eine der Möglichkeiten. Ein Link kann wie bisher auch zu Lesezeichen, Notizen und den anderen Apps.
