@@ -132,7 +132,12 @@
       "c.late": "overdue",
       "c.asOf": "As of {d}",
       "total": "Total",
-      "full": "This device is out of storage space. The figures were not kept."
+      "full": "This device is out of storage space. The figures were not kept.",
+      "fp.title": "Fixed book price: check",
+      "fp.text": "These books are still inside the 18 months of the fixed book price (law 4549/2018), and the shop sells them below 90% of the price in Publishing.",
+      "fp.row": "{n}: {p} in the shop, lowest {f} until {d}",
+      "fp.sale": "on sale",
+      "fp.open": "Open in Publishing"
     },
     el: {
       "app.name": "Κατάστημα",
@@ -231,7 +236,12 @@
       "c.late": "εκπρόθεσμη",
       "c.asOf": "Στις {d}",
       "total": "Σύνολο",
-      "full": "Ο χώρος αποθήκευσης της συσκευής γέμισε. Τα νούμερα δεν κρατήθηκαν."
+      "full": "Ο χώρος αποθήκευσης της συσκευής γέμισε. Τα νούμερα δεν κρατήθηκαν.",
+      "fp.title": "Ενιαία τιμή βιβλίου: προσοχή",
+      "fp.text": "Αυτά τα βιβλία είναι ακόμη μέσα στους 18 μήνες της ενιαίας τιμής (ν. 4549/2018) και το κατάστημα τα πουλά κάτω από το 90% της τιμής στις Εκδόσεις.",
+      "fp.row": "{n}: {p} στο κατάστημα, κατώτατη {f} έως {d}",
+      "fp.sale": "σε προσφορά",
+      "fp.open": "Άνοιγμα στις Εκδόσεις"
     }
   };
 
@@ -372,6 +382,7 @@
       if (e.fail) { fail[acct.id] = e.fail; return; }
       delete fail[acct.id];
       keep(C.put(data, e));
+      if (!BG) fpRead(acct, fresh);
     }, function (err) {
       fail[acct.id] = (err && err.code) || "other";
     }).then(function () {
@@ -390,8 +401,53 @@
         read(a, false);
       }
     });
+    var cur = current();
+    if (cur && !busy[cur.id]) fpRead(cur, false);   // FBP W3: also when the figures are fresh
   }
   var failAt = {};
+
+  // FBP W3: books inside their fixed price window that the shop sells
+  // under 90% (read only, by SKU = ISBN; kept in memory, never stored).
+  var fpSeen = {};                      // account id → { m, list }
+  var FP_EVERY = 30 * 60 * 1000;
+  function fpIndex() {
+    var P = window.OrosPublishCore;
+    if (!P || !P.fpList) return {};
+    try {
+      var raw = JSON.parse(localStorage.getItem("oros-publish-data") || "null");
+      return raw && typeof raw === "object" ? C.fpIndex(P.fpList(P.normalize(raw), C.dayOf(new Date()))) : {};
+    } catch (e) { return {}; }
+  }
+  function fpRead(acct, fresh) {
+    var L = links(), was = fpSeen[acct.id];
+    if (!L || (was && !fresh && Date.now() - was.m < FP_EVERY)) return;
+    var idx = fpIndex(), calls = C.fpReqs(idx);
+    if (!calls.length) { fpSeen[acct.id] = { m: Date.now(), list: [] }; return; }
+    var all = [];
+    calls.reduce(function (chain, reqs) {
+      return chain.then(function () { return Promise.resolve(L.call(acct.id, reqs)).then(function (res) { all = all.concat(res || []); }); });
+    }, Promise.resolve()).then(function () {
+      fpSeen[acct.id] = { m: Date.now(), list: C.fpShop(idx, all, L.statusCode) };
+      render();
+    }, function () { /* the warning waits for the next read */ });
+  }
+  function fpBox(main, acct) {
+    var f = fpSeen[acct.id];
+    if (!f || !f.list.length) return;
+    var cur = (data.shops[acct.id] || {}).cur || "";
+    var s = section(main, t("fp.title"));
+    s.classList.add("hintbox", "fp");
+    note(s, t("fp.text"), "warn");
+    var ul = el("ul", "fp-list");
+    f.list.forEach(function (x) {
+      ul.appendChild(el("li", "", t("fp.row", { n: x.n, p: money(x.p, cur), f: money(x.f, cur), d: dayText(x.until) }) + (x.sale ? " · " + t("fp.sale") : "")));
+    });
+    s.appendChild(ul);
+    var b = el("button", "chip", t("fp.open"));
+    b.type = "button";
+    b.addEventListener("click", function () { openAt("publish", null); });
+    s.appendChild(b);
+  }
 
   // SHOP-BG: the shell's hidden run (?shopbg=1): every shop whose last
   // read (on any device, synced) is older than 15 minutes is read once,
@@ -683,6 +739,7 @@
     var f = fail[acct.id];
     if (f) note(main, t("err." + (["keys", "auth", "offline", "notfound", "denied", "busy"].indexOf(f) >= 0 ? f : "other")), "warn");
     if (e && !busy[acct.id] && C.old(e, Date.now())) note(main, t("old", { t: timeText(e.m) }), "warn");
+    fpBox(main, acct);
     // BYHAND-1: the Change tab is there as soon as a shop is connected
     var tabs = (e ? C.tabs(e) : []).concat(["change"]);
     if (tabs.indexOf(prefs.tab) < 0) prefs.tab = e ? "today" : "change";

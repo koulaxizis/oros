@@ -1128,7 +1128,7 @@ orosPack("de", "assistant", {
  "ed.op.rename": "Umbenennen",
  "ed.op.rename.mindmap": "Neuer Titel",
  "ed.op.replace": "Text ersetzen",
- "ed.op.resize": "Neue Größen",
+ "ed.op.resize": "Neue Größen", "ed.op.duplicate": "Kopie des Designs", "ed.op.delete.atelier": "Design löschen (nach deinem Löschen; Rückgängig holt es zurück)",
  "ed.op.resize.photolab": "Bildgröße",
  "ed.op.rotate": "Drehen",
  "ed.op.set": "Zellwerte",
