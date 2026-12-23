@@ -91,7 +91,7 @@ test("discography shelves and track lists", () => {
 });
 
 test("Wikidata + Wikipedia: language order, summary, photo", () => {
-  assert.match(A.wdUrl("Q1299"), /ids=Q1299&props=sitelinks&sitefilter=elwiki%7Cenwiki%7Cdewiki&format=json&origin=\*/);
+  assert.match(A.wdUrl("Q1299"), /ids=Q1299&props=sitelinks&sitefilter=elwiki%7Cenwiki&format=json&origin=\*/);
   assert.equal(A.wdUrl("1299"), "");
   const sl = A.parseSitelinks({ entities: { Q1299: { sitelinks: { enwiki: { title: "The Beatles" }, elwiki: { title: "Μπιτλς" }, frwiki: { title: "Les Beatles" } } } } }, "Q1299");
   assert.deepEqual(sl, { el: "Μπιτλς", en: "The Beatles" });

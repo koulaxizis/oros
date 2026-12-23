@@ -1220,6 +1220,7 @@
    "app": "transfer",
    "files": [
     "transfer/app.js",
+    "transfer/nearby.js",
     "transfer/search.js",
     "transfer/today.js"
    ]

@@ -112,20 +112,16 @@ test("every lock string exists in English, Greek and German", () => {
   global.window = global.window || {};
   const shellKeys = read("lock.js").match(/"lock\.[a-zA-Z.]+"/g).map((k) => JSON.parse(k));
   const tr = read("translations.js");
-  const de = read("i18n/de/shell.js");
   new Set(shellKeys.concat(["menu.lock", "lock.recovered"])).forEach((k) => {
     if (/\.$/.test(k)) return;                   // a prefix ("lock.info." + part)
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k + " in en + el");
-    assert.ok(de.includes('"' + k + '":'), k + " in de");
   });
   const S = require("../settings/core.js");
   const setKeys = read("settings/settings.js").match(/"l\.[a-zA-Z.]+"/g).map((k) => JSON.parse(k));
-  const deSet = read("i18n/de/settings.js");
   ["s.lock", "d.lock"].concat(setKeys).forEach((k) => {
     if (/\.$/.test(k)) return;                   // a prefix ("l.msg." + code)
     assert.ok(S.STRINGS.en[k], k + " en");
     assert.ok(S.STRINGS.el[k], k + " el");
-    assert.ok(deSet.includes('"' + k + '":'), k + " de");
   });
   ["wrong", "pin", "short", "long", "storage", "busy", "crypto", "wait", "mismatch", "working", "on", "off", "changed"]
     .forEach((c) => { assert.ok(S.STRINGS.en["l.msg." + c] && S.STRINGS.el["l.msg." + c], "l.msg." + c); });
@@ -258,15 +254,15 @@ test("sensitive work: every checkup item has its words in EN, EL and DE and a re
   const ids = [...fn.matchAll(/id: "([A-Za-z]+)"/g)].map((m) => m[1]);
   assert.ok(ids.length >= 14, "items listed");
   assert.match(lk, /audit: strictAudit/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   const cut = core.indexOf("\n    el: {"), en = core.slice(0, cut), el = core.slice(cut);
   for (const id of ids) {
-    for (const [name, src] of [["en", en], ["el", el], ["de", de]]) {
+    for (const [name, src] of [["en", en], ["el", el]]) {
       assert.ok(src.includes('"sv.i.' + id + '"'), name + " sv.i." + id);
     }
   }
   for (const st of ["ok", "advice", "info", "check"]) {
-    for (const src of [en, el, de]) assert.ok(src.includes('"sv.st.a.' + st + '"'), "sv.st.a." + st);
+    for (const src of [en, el]) assert.ok(src.includes('"sv.st.a.' + st + '"'), "sv.st.a." + st);
   }
   const C = require("../settings/core.js");
   const ss = read("settings/settings.js");

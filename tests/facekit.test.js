@@ -153,8 +153,6 @@ test("facekit: the share window and Photo Lab use it, loaded on demand", () => {
   // loaded on first use, not with the page (first-open budget)
   assert.doesNotMatch(src("photolab/index.html"), /faces\.js/);
   assert.match(src("photolab/panels.js"), /s\.src = "faces\.js" \+/);
-  const de = src("i18n/de/share.js") + src("i18n/de/photolab.js");
-  ["fxFail", "fxHint", "menu.fBlurFaces", "faces.need"].forEach((k) => assert.ok(de.includes('"' + k + '"'), k));
   // not loaded at boot
   assert.doesNotMatch(src("index.html"), /facekit\.js/);
 });

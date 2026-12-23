@@ -40,8 +40,7 @@
 
   var STR = {
     en: { show: "Show me an example", note: "This is an example. Nothing is saved.", mine: "Start my own", close: "Close", label: "Example", tpl: "Or start from a template:" },
-    el: { show: "Δείξε μου ένα παράδειγμα", note: "Αυτό είναι παράδειγμα. Δεν αποθηκεύεται τίποτα.", mine: "Ξεκινώ το δικό μου", close: "Κλείσιμο", label: "Παράδειγμα", tpl: "Ή ξεκίνα από ένα πρότυπο:" },
-    de: { show: "Zeig mir ein Beispiel", note: "Das ist ein Beispiel. Nichts wird gespeichert.", mine: "Mit eigenem beginnen", close: "Schließen", label: "Beispiel", tpl: "Oder beginne mit einer Vorlage:" }
+    el: { show: "Δείξε μου ένα παράδειγμα", note: "Αυτό είναι παράδειγμα. Δεν αποθηκεύεται τίποτα.", mine: "Ξεκινώ το δικό μου", close: "Κλείσιμο", label: "Παράδειγμα", tpl: "Ή ξεκίνα από ένα πρότυπο:" }
   };
 
   // emptykit-ex.js next to this file, with the same ?v=.
@@ -57,7 +56,7 @@
     try { if (root.orosI18n && typeof root.orosI18n.lang === "function") l = root.orosI18n.lang(); } catch (e) {}
     if (!l) try { l = root.document.documentElement.lang || ""; } catch (e) {}
     l = String(l).slice(0, 2).toLowerCase();
-    return l === "el" || l === "de" ? l : "en";
+    return l === "el" ? l : "en";
   }
 
   // Index of the children that become the title and the text: the

@@ -82,15 +82,13 @@ test("shell, bundle and Settings wiring", () => {
   assert.match(shell, /wxdesk: \(!SOLO && window\.orosWxDesk\) \? window\.orosWxDesk\.snapshot\(\) : null/);
   const st = read("settings/settings.js");
   assert.match(st, /switchBtn\(!!s\.wxdesk\.on, "wxdesk:on"/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   for (const k of ["a.wallpaper.wx", "a.wallpaper.wx.hint", "a.wallpaper.wx.none"]) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
 });
 
 test("help EN/EL/DE", () => {
   assert.match(read("help/topics/appearance.en.txt"), /`Weather on the desktop`/);
   assert.match(read("help/topics/appearance.el.txt"), /`Καιρός στην επιφάνεια εργασίας`/);
-  assert.match(read("i18n/de/help/topics/appearance.txt"), /`Wetter auf dem Desktop`/);
 });

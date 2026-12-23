@@ -138,11 +138,8 @@ test("wiring: Photo Lab, its batch, Files and Atelier offer the new files; an AI
   assert.match(at, /encodeCanvas\(cv, kind, 0\.92\)/);
   for (const k of ["fmt.avif", "fmt.pngs", "fmt.cmykjpg", "fmt.cmyktif", "hint.cmyk", "msg.aiAvif"]) {
     assert.ok(read("photolab/strings.js").split('"' + k + '"').length >= 3, k);
-    assert.ok(read("i18n/de/photolab.js").includes('"' + k + '"'), k + " DE");
   }
   for (const k of ["exp.avif", "exp.cmyk", "exp.cmykHint"]) {
     assert.ok(read("atelier/core.js").split('"' + k + '"').length >= 3, k);
-    assert.ok(read("i18n/de/atelier.js").includes('"' + k + '"'), k + " DE");
   }
-  assert.ok(read("i18n/de/assistant.js").includes('"ed.note.aiAvif"'));
 });
