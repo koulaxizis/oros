@@ -15375,6 +15375,12 @@
         held: (S && typeof S.heldSlices === "function") ? S.heldSlices().map(function (h) {
           return { name: h.name, label: syncAppLabel(h.name), why: h.why, at: h.at, was: h.was, now: h.now, cloud: !!h.cloud };
         }) : [],
+        // SY-IMP: apps an imported backup still waits for (merged the
+        // first time each app opens here; nothing is lost meanwhile).
+        importWait: (S && typeof S.importWaiting === "function") ? (function () {
+          try { return S.importWaiting().map(function (n) { return { name: n, label: syncAppLabel(n) }; }); }
+          catch (e) { return []; }
+        })() : [],
         oldPassFor: state.syncOldPassFor,
         msg: state.syncMsg ? { kind: state.syncMsg.kind, text: state.syncMsg.text }
            : (state.syncAutoErr ? { kind: "err", text: state.syncAutoErr } : null)
