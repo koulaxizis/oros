@@ -18,25 +18,35 @@
 // zoom, iris circle, wipe clip, fade to black), a colour look from a
 // .cube table (layer lut: the table as an n²×n picture, asked from
 // source({ k: "lut" })), chroma key (ck), border and rounded corners
-// (bd), and a reframe focus for fill (fc). Titles are drawn with the 2D canvas into a
+// (bd), a reframe focus for fill (fc), and from keyframes (KF-2) a free
+// rotation (ang, degrees, around the layer's box), filter and look strength
+// (fs 0..1) and blur (bl 0..100). Titles are drawn with the 2D canvas into a
 // texture and cached until their text or size changes.
 // ============================================================
 (function (root) {
   "use strict";
 
   var VS = "#version 300 es\n" +
-    "in vec2 p;uniform vec4 r;uniform int rot;uniform bool fl;out vec2 uv;\n" +
+    "in vec2 p;uniform vec4 r;uniform int rot;uniform bool fl;uniform float ang;uniform vec2 rc;uniform vec2 res;out vec2 uv;\n" +
     "void main(){vec2 q=p;if(fl)q.x=1.0-q.x;\n" +
     " if(rot==1)q=vec2(q.y,1.0-q.x);else if(rot==2)q=vec2(1.0-q.x,1.0-q.y);else if(rot==3)q=vec2(1.0-q.y,q.x);\n" +
-    " uv=q;vec2 d=r.xy+p*r.zw;gl_Position=vec4(d.x*2.0-1.0,1.0-d.y*2.0,0.0,1.0);}";
+    " uv=q;vec2 d=r.xy+p*r.zw;\n" +
+    // KF-2 free rotation (ang radians, clockwise) around rc, in pixels so the picture keeps its shape
+    " if(ang!=0.0){vec2 w=(d-rc)*res;float cs=cos(ang),sn=sin(ang);d=rc+vec2(w.x*cs-w.y*sn,w.x*sn+w.y*cs)/res;}\n" +
+    " gl_Position=vec4(d.x*2.0-1.0,1.0-d.y*2.0,0.0,1.0);}";
   var FS = "#version 300 es\nprecision highp float;\n" +
     "uniform sampler2D t;uniform sampler2D lt;uniform float ln;uniform float a;uniform float bri;uniform vec4 lk;uniform mat3 fm;uniform vec3 fo;\n" +
     "uniform vec4 clip;uniform vec2 res;uniform bool solid;uniform vec3 col;uniform float iris;in vec2 uv;out vec4 o;\n" +
-    "uniform vec4 ck;uniform vec2 kc;uniform vec4 rr;uniform vec3 rd;uniform vec3 bc;\n" +
-    "void main(){vec2 f=vec2(gl_FragCoord.x/res.x,1.0-gl_FragCoord.y/res.y);\n" +
+    "uniform vec4 ck;uniform vec2 kc;uniform vec4 rr;uniform vec3 rd;uniform vec3 bc;uniform float ang;uniform vec2 rc;uniform float bl;uniform float lst;\n" +
+    "void main(){vec2 f0=vec2(gl_FragCoord.x/res.x,1.0-gl_FragCoord.y/res.y);vec2 f=f0;\n" +
+    // a rotated layer tests its box and corners where the point was before the turn
+    " if(ang!=0.0){vec2 w=(f0-rc)*res;float cs=cos(ang),sn=sin(ang);f=rc+vec2(w.x*cs+w.y*sn,-w.x*sn+w.y*cs)/res;}\n" +
     " if(f.x<clip.x||f.x>clip.z||f.y<clip.y||f.y>clip.w)discard;\n" +
-    " if(iris>=0.0){vec2 d=(f-0.5)*res/max(res.x,res.y);if(length(d)>iris*0.7072)discard;}\n" +
-    " vec4 c=solid?vec4(col,1.0):texture(t,uv);\n" +
+    " if(iris>=0.0){vec2 d=(f0-0.5)*res/max(res.x,res.y);if(length(d)>iris*0.7072)discard;}\n" +
+    " vec4 c;if(solid)c=vec4(col,1.0);else if(bl>0.0){\n" +
+    // KF-2 blur: 32 taps on a Vogel spiral, radius bl texels
+    "  vec2 px=bl/vec2(textureSize(t,0));c=vec4(0.0);for(int i=0;i<32;i++){float fi=float(i);float rr0=sqrt((fi+0.5)/32.0);float th=fi*2.39996;c+=texture(t,uv+vec2(cos(th),sin(th))*rr0*px);}c/=32.0;}\n" +
+    " else c=texture(t,uv);\n" +
     // chroma key (MontageCore.chromaKey): distance in the CbCr plane
     " if(ck.w>0.5){vec2 q=vec2(-0.1687*c.r-0.3313*c.g+0.5*c.b,0.5*c.r-0.4187*c.g-0.0813*c.b);\n" +
     "  float bs=distance(q,kc)-ck.x;float l0=dot(c.rgb,vec3(0.2126,0.7152,0.0722));\n" +
@@ -47,7 +57,7 @@
     " c.rgb=clamp(fm*c.rgb+fo,0.0,1.0);\n" +
     " if(ln>1.0){vec3 q=clamp(c.rgb,0.0,1.0)*(ln-1.0);float b0=floor(q.b),b1=min(b0+1.0,ln-1.0);\n" +
     "  vec2 rg=(q.rg+0.5)/vec2(ln*ln,ln);\n" +
-    "  c.rgb=mix(texture(lt,rg+vec2(b0/ln,0.0)).rgb,texture(lt,rg+vec2(b1/ln,0.0)).rgb,q.b-b0);}\n" +
+    "  c.rgb=mix(c.rgb,mix(texture(lt,rg+vec2(b0/ln,0.0)).rgb,texture(lt,rg+vec2(b1/ln,0.0)).rgb,q.b-b0),lst);}\n" +
     // rounded corners and a border inside the region rr (frame fractions)
     " if(rd.z>0.5){vec2 q2=(f-rr.xy)*res;vec2 hs=rr.zw*res*0.5;vec2 e=abs(q2-hs)-(hs-vec2(rd.x));\n" +
     "  float sd=length(max(e,0.0))+min(max(e.x,e.y),0.0)-rd.x;\n" +
@@ -87,6 +97,11 @@
   // compositor works on its own).
   function ckParams(ck) {
     return { sim: ck.tol / 100 * 0.3, sm: Math.max(0.001, ck.soft / 100 * 0.2), sp: Math.max(0.001, ck.sp / 100 * 0.3) };
+  }
+  // A filter at strength q (0 none … 1 full): its matrix and offset mixed with no change.
+  function filterAt(f, q) {
+    if (q >= 1) return f;
+    return [f[0].map(function (v, i) { return ID[i] + (v - ID[i]) * q; }), f[1].map(function (v) { return v * q; })];
   }
   // Transpose a row-major 3x3 for uniformMatrix3fv (column-major).
   function colMajor(m) { return [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]; }
@@ -221,7 +236,7 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var U = {};
-    ["r", "rot", "fl", "t", "lt", "ln", "a", "bri", "lk", "fm", "fo", "clip", "res", "solid", "col", "iris", "ck", "kc", "rr", "rd", "bc"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ["r", "rot", "fl", "t", "lt", "ln", "a", "bri", "lk", "fm", "fo", "clip", "res", "solid", "col", "iris", "ck", "kc", "rr", "rd", "bc", "ang", "rc", "bl", "lst"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     var tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -256,8 +271,14 @@
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     var titles = {};                                  // layer id → { key, cv }
 
-    function quad(rect, rot, fl, alpha, bri, lk, flt, clip, solidCol, iris) {
-      var f = FILTERS[flt] || FILTERS.none;
+    // ex (KF-2, optional): { ang degrees around rc, fs filter strength 0..1, bl blur texels }
+    function quad(rect, rot, fl, alpha, bri, lk, flt, clip, solidCol, iris, ex) {
+      var f = filterAt(FILTERS[flt] || FILTERS.none, ex && ex.fs >= 0 ? ex.fs : 1);
+      var ang = ex && ex.ang ? ex.ang * Math.PI / 180 : 0, rc = ex && ex.rc || { x: 0.5, y: 0.5 };
+      gl.uniform1f(U.ang, ang);
+      gl.uniform2f(U.rc, rc.x, rc.y);
+      gl.uniform1f(U.bl, ex && ex.bl > 0 ? ex.bl : 0);
+      gl.uniform1f(U.lst, ex && ex.fs >= 0 ? ex.fs : 1);
       gl.uniform4f(U.r, rect.x, rect.y, rect.w, rect.h);
       gl.uniform1i(U.rot, (rot || 0) / 90);
       gl.uniform1i(U.fl, fl ? 1 : 0);
@@ -290,6 +311,7 @@
         };
         // the wipe shows [clip0, clip1] of the frame; a fill picture is cut to its box
         var clip = [L.clip ? L.clip[0] : -9, -9, L.clip ? L.clip[1] : 9, 9];
+        var ex = L.ang || L.fs >= 0 || L.bl > 0 ? { ang: L.ang || 0, rc: { x: box.x + box.w / 2, y: box.y + box.h / 2 }, fs: L.fs >= 0 ? L.fs : 1 } : null;
         if (L.k === "shape") {
           seen[L.id] = 1;
           var sw = box.w * fw, shh = box.h * fh, skey = "shape|" + JSON.stringify(L.sh) + "|" + Math.round(sw) + "x" + Math.round(shh);
@@ -297,12 +319,12 @@
           if (!sc0) sc0 = titles[L.id] = { key: "", cv: document.createElement("canvas") };
           if (sc0.key !== skey) { drawShape(sc0.cv, L.sh, sw, shh); sc0.key = skey; }
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sc0.cv);
-          quad(box, 0, false, L.alpha, L.bri, null, "none", clip, null, iris);
+          quad(box, 0, false, L.alpha, L.bri, null, "none", clip, null, iris, ex);
           return;
         }
         if (L.k === "title") {
           seen[L.id] = 1;
-          if (L.bg) quad(box, 0, false, L.alpha, L.bri, null, "none", clip, hexRgb(L.bg), iris);
+          if (L.bg) quad(box, 0, false, L.alpha, L.bri, null, "none", clip, hexRgb(L.bg), iris, ex);
           var pw = box.w * fw, ph = box.h * fh;
           var key = JSON.stringify(L.text) + "|" + Math.round(pw) + "x" + Math.round(ph) + "|" + fh;
           var tt = titles[L.id];
@@ -316,7 +338,7 @@
           var an = titleAnim(L.text.an, L.local || 0);
           var r = { x: box.x + box.w * (1 - an.s) / 2, y: box.y + an.dy + box.h * (1 - an.s) / 2, w: box.w * an.s, h: box.h * an.s };
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tt.cv);
-          quad(r, 0, false, L.alpha * an.a, L.bri, null, "none", clip, null, iris);
+          quad(r, 0, false, L.alpha * an.a, L.bri, null, "none", clip, null, iris, ex);
           return;
         }
         var s = source(L);
@@ -338,7 +360,8 @@
           var reg = L.fit === "fill" ? box : rect, bp = borderPx(L.bd, reg.w * fw, reg.h * fh, fw, fh), bcol = hexRgb(L.bd.col);
           gl.uniform4f(U.rr, reg.x, reg.y, reg.w, reg.h); gl.uniform3f(U.rd, bp.r, bp.w, 1); gl.uniform3f(U.bc, bcol[0], bcol[1], bcol[2]);
         }
-        quad(rect, L.rot, L.fl, L.alpha, L.bri, L.lk, L.flt, clip, null, iris);
+        if (ex && L.bl > 0) ex.bl = L.bl / 100 * 0.04 * Math.min(s.w, s.h);   // blur 100 = 4 % of the picture's shorter side
+        quad(rect, L.rot, L.fl, L.alpha, L.bri, L.lk, L.flt, clip, null, iris, ex);
         gl.uniform1f(U.ln, 0);
         if (L.ck) gl.uniform4f(U.ck, 0, 1, 1, 0);
         if (L.bd) gl.uniform3f(U.rd, 0, 0, 0);
@@ -357,7 +380,7 @@
     return { draw: draw, dispose: dispose, gl: gl };
   }
 
-  var api = { create: create, placeIn: placeIn, borderPx: borderPx, keyCbCr: keyCbCr, ckParams: ckParams, titleAnim: titleAnim, FILTERS: Object.keys(FILTERS), FONTS: Object.keys(FONTS) };
+  var api = { create: create, placeIn: placeIn, filterAt: filterAt, borderPx: borderPx, keyCbCr: keyCbCr, ckParams: ckParams, titleAnim: titleAnim, FILTERS: Object.keys(FILTERS), FONTS: Object.keys(FONTS) };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.MontageGL = api;
 })(typeof window !== "undefined" ? window : this);

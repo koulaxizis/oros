@@ -411,23 +411,66 @@
   }
 
   // ---------- Keyframes ----------
-  // kf = [{ t, x, y, s, o, v }] sorted by t (seconds into the clip): x, y
-  // move the picture (fraction of the frame), s scales it, o opacity
-  // 0-100 (pictures and titles); v volume 0-200 (video and sound). A clip
-  // takes only the keys it can use. Between two keys values change at an
-  // even pace (so a cut between keys changes nothing); before the first
-  // and after the last they hold.
+  // kf = [{ t, x, y, s, o, v, e?, …more }] sorted by t (seconds into the
+  // clip). Every key holds x, y (move the picture, fraction of the
+  // frame), s (scale), o (opacity 0-100, pictures and titles) and v
+  // (volume 0-200, video and sound) as far as the clip uses them.
+  // KF-2 (ΠΡΦ-6): the clip's other settings can move too, each only in
+  // the keys that set it ("sparse"): r rotation in degrees, lb lc ls lt
+  // the look (brightness, contrast, saturation, temperature), fs the
+  // strength of the filter and colour look, bl blur, bw br the border
+  // width and corners, ct cs the chroma key's tolerance and softness, tz
+  // a title's text size. A setting no key holds stays as the clip has it.
+  // e is how a key goes to the next one: "s" smooth, "i" speeding up,
+  // "o" slowing down, "h" hold (jumps at the next key), none = even pace.
+  // Before the first and after the last key values hold, and a cut
+  // between keys changes nothing (kfSplit).
   var MAX_KEYS = 60;
   var KF_PROPS = { x: [0, -2, 2], y: [0, -2, 2], s: [1, 0.1, 5], o: [100, 0, 100], v: [100, 0, 200] };
+  var KF_MORE = {
+    r: [-360, 360], lb: [-100, 100], lc: [-100, 100], ls: [-100, 100], lt: [-100, 100], fs: [0, 100],
+    bl: [0, 100], bw: [0, 10], br: [0, 50], ct: [0, 100], cs: [0, 100], tz: [2, 40]
+  };
+  var EASES = ["s", "i", "o", "h"];
   function kfProps(it) {
     var out = [];
     if (it.k !== "audio") out.push("x", "y", "s", "o");
     if (it.k === "video" || it.k === "audio") out.push("v");
     return out;
   }
+  // The settings of a clip that keys can move besides kfProps.
+  function kfMore(it) {
+    var out = [];
+    if (it.k === "audio") return out;
+    out.push("r");
+    if (it.k === "video" || it.k === "image") {
+      out.push("lb", "lc", "ls", "lt", "fs", "bl", "bw", "br");
+      if (it.ck) out.push("ct", "cs");
+    }
+    if (it.k === "title") out.push("tz");
+    return out;
+  }
+  // What a setting is when no key holds it: the clip's own value.
+  function kfStill(it, k) {
+    if (k in KF_PROPS) return KF_PROPS[k][0];
+    var lk = it.lk || {}, bd = it.bd || {}, ck = it.ck || {};
+    switch (k) {
+      case "lb": return lk.b || 0;
+      case "lc": return lk.c || 0;
+      case "ls": return lk.s || 0;
+      case "lt": return lk.t || 0;
+      case "fs": return 100;
+      case "bw": return bd.w || 0;
+      case "br": return bd.r || 0;
+      case "ct": return isNum(ck.tol) ? ck.tol : 40;
+      case "cs": return isNum(ck.soft) ? ck.soft : 25;
+      case "tz": return it.text ? it.text.sz : 8;
+      default: return 0;
+    }
+  }
   function normKf(v, it) {
     if (!Array.isArray(v)) return [];
-    var props = kfProps(it), byT = {};
+    var props = kfProps(it), more = kfMore(it), byT = {};
     v.slice(0, MAX_KEYS * 2).forEach(function (raw) {
       var o = obj(raw);
       if (!o || !isNum(o.t)) return;
@@ -436,48 +479,96 @@
         var d = KF_PROPS[k];
         key[k] = r3(num(o[k], d[0], d[1], d[2]));
       });
+      more.forEach(function (k) {
+        if (isNum(o[k])) key[k] = r3(clamp(o[k], KF_MORE[k][0], KF_MORE[k][1]));
+      });
+      if (EASES.indexOf(o.e) >= 0) key.e = o.e;
       byT[key.t] = key;
     });
     return Object.keys(byT).map(function (k) { return byT[k]; })
       .sort(function (a, b) { return a.t - b.t; }).slice(0, MAX_KEYS);
   }
-  // Values of every keyframed property `local` seconds into the clip.
+  // 0..1 along a step from one key to the next, by the first key's ease.
+  function ease(e, q) {
+    if (e === "h") return q >= 1 ? 1 : 0;
+    if (e === "s") return q * q * (3 - 2 * q);
+    if (e === "i") return q * q;
+    if (e === "o") return 1 - (1 - q) * (1 - q);
+    return q;
+  }
+  function between(keys, local, k) {
+    var a = keys[0], b = keys[keys.length - 1];
+    if (local <= a.t) return a[k];
+    if (local >= b.t) return b[k];
+    for (var i = 1; i < keys.length; i++) if (keys[i].t >= local) { a = keys[i - 1]; b = keys[i]; break; }
+    var q = b.t > a.t ? (local - a.t) / (b.t - a.t) : 0;
+    return a[k] + (b[k] - a[k]) * ease(a.e, q);
+  }
+  // Values of every keyframed property `local` seconds into the clip;
+  // the KF-2 settings only when a key holds them.
   function kfAt(it, local) {
     var out = {}, keys = it.kf || [], props = kfProps(it);
     props.forEach(function (k) { out[k] = KF_PROPS[k][0]; });
     if (!keys.length) return out;
-    var a = keys[0], b = keys[keys.length - 1];
-    if (local <= a.t) b = a;
-    else if (local >= b.t) a = b;
-    else for (var i = 1; i < keys.length; i++) if (keys[i].t >= local) { a = keys[i - 1]; b = keys[i]; break; }
-    var q = b.t > a.t ? (local - a.t) / (b.t - a.t) : 0;
-    props.forEach(function (k) { out[k] = a[k] + (b[k] - a[k]) * q; });
+    props.forEach(function (k) { out[k] = between(keys, local, k); });
+    kfMore(it).forEach(function (k) {
+      var ks = keys.filter(function (x) { return k in x; });
+      if (ks.length) out[k] = between(ks, local, k);
+    });
+    return out;
+  }
+  // Every setting keys can move, at `local`: kfAt plus the clip's own
+  // values of the ones no key holds (what the Keyframes panel shows).
+  function kfAll(it, local) {
+    var out = kfAt(it, local);
+    kfMore(it).forEach(function (k) { if (!(k in out)) out[k] = kfStill(it, k); });
     return out;
   }
   // The keys of a clip after setting `vals` at `local` (a key within half
-  // a frame at 60 fps is the same key), or removing it (vals null).
+  // a frame at 60 fps is the same key), or removing it (vals null). A
+  // KF-2 setting goes only into the key at `local`; when it is the first
+  // key to hold it, the others take what the clip had, so nothing before
+  // or after jumps. vals.e sets the key's ease ("" = even pace).
   function kfSet(it, local, vals) {
-    var keys = (it.kf || []).filter(function (k) { return Math.abs(k.t - local) > 1 / 120; });
+    var old = it.kf || [], same = null;
+    var keys = old.filter(function (k) { if (Math.abs(k.t - local) > 1 / 120) return true; same = k; return false; });
     if (vals) {
-      var key = kfAt(it, local);
-      Object.keys(vals).forEach(function (k) { if (k in key) key[k] = vals[k]; });
-      key.t = local;
+      var now = kfAt(it, local), key = { t: local };
+      kfProps(it).forEach(function (k) { key[k] = now[k]; });
+      kfMore(it).forEach(function (k) { if (k in now) key[k] = now[k]; });
+      if (same && same.e) key.e = same.e;
+      Object.keys(vals).forEach(function (k) {
+        if (k === "e") { if (EASES.indexOf(vals.e) >= 0) key.e = vals.e; else delete key.e; return; }
+        if (k in KF_PROPS) key[k] = vals[k];
+        else if (k in KF_MORE && kfMore(it).indexOf(k) >= 0) {
+          if (!old.some(function (x) { return k in x; })) {
+            var still = kfStill(it, k);
+            keys = keys.map(function (x) { var y = Object.assign({}, x); y[k] = still; return y; });
+          }
+          key[k] = vals[k];
+        }
+      });
       keys.push(key);
     }
     return normKf(keys, it);
   }
   // A clip cut at `local`: the keys of each side, with a key at the cut
-  // so that both halves keep moving exactly as before.
+  // so that nothing jumps at the cut (with an ease other than even pace
+  // or hold the step across the cut keeps its ends, its curve is redone
+  // on each side).
   function kfSplit(it, local) {
     var keys = it.kf || [];
     if (!keys.length) return [[], []];
     var mid = kfAt(it, local), left = [], right = [];
+    var prev = keys.filter(function (k) { return k.t < local; }).pop();
     keys.forEach(function (k) {
       if (k.t < local) left.push(k);
       else if (k.t > local) right.push(Object.assign({}, k, { t: k.t - local }));
     });
-    left.push(Object.assign({}, mid, { t: local }));
-    right.unshift(Object.assign({}, mid, { t: 0 }));
+    var cut = Object.assign({}, mid);
+    if (prev && prev.e === "h") cut.e = "h";
+    left.push(Object.assign({}, cut, { t: local }));
+    right.unshift(Object.assign({}, cut, { t: 0 }));
     return [normKf(left, it), normKf(right, it)];
   }
 
@@ -674,6 +765,20 @@
       var w = b0.w * k.s, h = b0.h * k.s;
       L.box = { x: b0.x + (b0.w - w) / 2 + k.x, y: b0.y + (b0.h - h) / 2 + k.y, w: w, h: h };
       L.alpha *= k.o / 100;
+      // KF-2: the other settings, only those a key holds
+      if ("r" in k && k.r) L.ang = k.r;
+      if (L.lk && ("lb" in k || "lc" in k || "ls" in k || "lt" in k)) {
+        L.lk = { b: "lb" in k ? k.lb : L.lk.b, c: "lc" in k ? k.lc : L.lk.c, s: "ls" in k ? k.ls : L.lk.s, t: "lt" in k ? k.lt : L.lk.t };
+      }
+      if ("fs" in k && k.fs < 100) L.fs = k.fs / 100;
+      if ("bl" in k && k.bl > 0) L.bl = k.bl;
+      if ("bw" in k || "br" in k) {
+        var bd = it.bd || { w: 0, col: "#ffffff", r: 0 };
+        var bw = "bw" in k ? k.bw : bd.w, br = "br" in k ? k.br : bd.r;
+        if (bw > 0 || br > 0) L.bd = { w: bw, col: bd.col, r: br }; else delete L.bd;
+      }
+      if (L.ck && ("ct" in k || "cs" in k)) L.ck = { col: L.ck.col, tol: "ct" in k ? k.ct : L.ck.tol, soft: "cs" in k ? k.cs : L.ck.soft, sp: L.ck.sp };
+      if (L.text && "tz" in k) L.text = Object.assign({}, L.text, { sz: r3(k.tz) });
     }
     return L;
   }
@@ -763,7 +868,7 @@
   // A segment carries its clip's volume keys as kv [[t, 0..2], …], and
   // a speed curve as out + sr (srcPieces reads it).
   function volKeys(seg, it) {
-    if (it.kf && it.kf.some(function (k) { return k.v !== 100; })) seg.kv = it.kf.map(function (k) { return [k.t, k.v / 100]; });
+    if (it.kf && it.kf.some(function (k) { return k.v !== 100; })) seg.kv = it.kf.map(function (k) { return k.e ? [k.t, k.v / 100, k.e] : [k.t, k.v / 100]; });
     if (hasRamp(it)) { seg.out = it.out; seg.sr = it.sr; }
     return seg;
   }
@@ -776,7 +881,7 @@
       if (local <= a[0]) b = a;
       else if (local >= b[0]) a = b;
       else for (var j = 1; j < kv.length; j++) if (kv[j][0] >= local) { a = kv[j - 1]; b = kv[j]; break; }
-      g *= a[1] + (b[1] - a[1]) * (b[0] > a[0] ? (local - a[0]) / (b[0] - a[0]) : 0);
+      g *= a[1] + (b[1] - a[1]) * ease(a[2], b[0] > a[0] ? (local - a[0]) / (b[0] - a[0]) : 0);
     }
     if (seg.fi > 0 && local < seg.fi) g *= clamp(local / seg.fi, 0, 1);
     if (seg.fo > 0 && local > seg.dur - seg.fo) g *= clamp((seg.dur - local) / seg.fo, 0, 1);
@@ -1329,7 +1434,7 @@
     addItem: addItem, setItem: setItem, delItem: delItem, moveMain: moveMain,
     split: split, cutRanges: cutRanges, duplicate: duplicate, detachSound: detachSound, restoreProject: restoreProject, undeleteProject: undeleteProject, replaceSrc: replaceSrc,
     projectList: projectList, fmtTime: fmtTime, exportName: exportName,
-    kfAt: kfAt, kfSet: kfSet, kfSplit: kfSplit, kfProps: kfProps, MAX_KEYS: MAX_KEYS,
+    kfAt: kfAt, kfAll: kfAll, kfSet: kfSet, kfSplit: kfSplit, kfProps: kfProps, kfMore: kfMore, kfStill: kfStill, KF_MORE: KF_MORE, EASES: EASES, ease: ease, MAX_KEYS: MAX_KEYS,
     parseCube: parseCube, lutPixels: lutPixels, srcTime: srcTime,
     parseSrt: parseSrt, toSrt: toSrt, subCues: subCues, cuesSrt: cuesSrt, cuesVtt: cuesVtt, cuesJson: cuesJson, addSubtitles: addSubtitles, subsIn: subsIn, clearSubs: clearSubs, speechPiece: speechPiece, setTexts: setTexts, freezeAt: freezeAt, SUB_BOX: SUB_BOX, DUCK_RAMP: DUCK_RAMP,
     hasRamp: hasRamp, fwdPos: fwdPos, fwdLocal: fwdLocal, rateAt: rateAt, srAt: srAt, srSet: srSet, rampPreset: rampPreset,

@@ -170,9 +170,11 @@
       "kf.at": "{t} into this clip", "kf.here": "Key here", "kf.none": "No key here",
       "kf.prev": "Previous key", "kf.next": "Next key", "kf.back": "−½ s", "kf.fwd": "+½ s",
       "kf.add": "Add key", "kf.del": "Remove key", "kf.clear": "Remove all keys",
-      "kf.hint": "Move the playhead and change a value: a key is set there. Montage glides from one key to the next.",
+      "kf.hint": "Move the playhead and change a value: a key is set there. Montage goes from one key to the next the way you chose. A setting moves only once a key holds it; until then it stays as the clip has it.",
       "kf.x": "Left – right", "kf.y": "Top – bottom", "kf.s": "Size", "kf.o": "Opacity", "kf.v": "Volume",
       "kf.full": "{n} keys: the most a clip can have.",
+      "kf.r": "Rotation", "kf.fs": "Filter and look strength", "kf.bl": "Blur", "kf.gColour": "Colour", "kf.gMore": "Effects",
+      "kf.ease": "From this key to the next", "ease.l": "Even", "ease.s": "Smooth", "ease.i": "Speed up", "ease.o": "Slow down", "ease.h": "Hold",
       "tool.reverse": "Reverse", "tool.forward": "Forwards", "toast.reversed": "This clip now plays backwards, without sound.",
       "lut.title": "Colour look (.cube)", "lut.open": "Open a .cube file", "lut.remove": "Remove the look",
       "lut.hint": "A 3D LUT from a colour-grading app or a LUT pack (.cube, up to 64 points a side).",
@@ -334,9 +336,11 @@
       "kf.at": "{t} μέσα στο clip", "kf.here": "Υπάρχει key εδώ", "kf.none": "Κανένα key εδώ",
       "kf.prev": "Προηγούμενο key", "kf.next": "Επόμενο key", "kf.back": "−½ δ", "kf.fwd": "+½ δ",
       "kf.add": "Πρόσθεσε key", "kf.del": "Αφαίρεσε key", "kf.clear": "Αφαίρεσε όλα τα key",
-      "kf.hint": "Μετακίνησε την κεφαλή και άλλαξε μια τιμή: μπαίνει key εκεί. Το Μοντάζ περνά ομαλά από το ένα key στο επόμενο.",
+      "kf.hint": "Μετακίνησε την κεφαλή και άλλαξε μια τιμή: μπαίνει key εκεί. Το Μοντάζ περνά από το ένα key στο επόμενο όπως διάλεξες. Μια ρύθμιση κινείται μόνο όταν την κρατά κάποιο key· μέχρι τότε μένει όπως την έχει το clip.",
       "kf.x": "Αριστερά – δεξιά", "kf.y": "Πάνω – κάτω", "kf.s": "Μέγεθος", "kf.o": "Αδιαφάνεια", "kf.v": "Ένταση",
       "kf.full": "{n} key: τα περισσότερα που χωράει ένα clip.",
+      "kf.r": "Περιστροφή", "kf.fs": "Ένταση φίλτρου και look", "kf.bl": "Θόλωμα", "kf.gColour": "Χρώμα", "kf.gMore": "Εφέ",
+      "kf.ease": "Από αυτό το key στο επόμενο", "ease.l": "Σταθερά", "ease.s": "Ομαλά", "ease.i": "Επιτάχυνση", "ease.o": "Επιβράδυνση", "ease.h": "Κράτημα",
       "tool.reverse": "Ανάποδα", "tool.forward": "Κανονικά", "toast.reversed": "Αυτό το clip παίζει πια ανάποδα, χωρίς ήχο.",
       "lut.title": "Χρωματικό look (.cube)", "lut.open": "Άνοιξε αρχείο .cube", "lut.remove": "Βγάλε το look",
       "lut.hint": "Ένα 3D LUT από πρόγραμμα χρωματικής διόρθωσης ή πακέτο LUT (.cube, έως 64 σημεία ανά πλευρά).",
@@ -1543,7 +1547,7 @@
       nav.appendChild(b);
     });
     body.appendChild(nav);
-    var v = C.kfAt(it, local), props = C.kfProps(it);
+    var v = C.kfAll(it, local), props = C.kfProps(it), more = C.kfMore(it);
     function set(k, val) {
       var cur0 = selItem(), vals = {};
       vals[k] = val;
@@ -1559,6 +1563,23 @@
       rangeField(body, t("kf.o"), 0, 100, 1, Math.round(v.o), pct, function (x) { set("o", x); });
     }
     if (props.indexOf("v") >= 0) rangeField(body, t("kf.v"), 0, 200, 1, Math.round(v.v), pct, function (x) { set("v", x); });
+    // KF-2: every other setting of the clip, each moving only once a key holds it
+    var deg = function (x) { return Math.round(x) + "°"; }, plain = function (x) { return String(Math.round(x)); };
+    var MORE = [
+      ["r", "kf.r", -360, 360, 1, deg], ["lb", "p.bright", -100, 100, 1, plain], ["lc", "p.contrast", -100, 100, 1, plain],
+      ["ls", "p.sat", -100, 100, 1, plain], ["lt", "p.temp", -100, 100, 1, plain], ["fs", "kf.fs", 0, 100, 1, pct],
+      ["bl", "kf.bl", 0, 100, 1, plain], ["bw", "p.border", 0, 10, 0.1, function (x) { return x.toFixed(1); }], ["br", "p.corners", 0, 50, 1, pct],
+      ["ct", "ck.tol", 0, 100, 1, plain], ["cs", "ck.soft", 0, 100, 1, plain], ["tz", "p.textSize", 2, 40, 0.5, function (x) { return x.toFixed(1); }]
+    ];
+    MORE.forEach(function (m) {
+      if (more.indexOf(m[0]) < 0) return;
+      if (m[0] === "lb") body.appendChild(el("p", "kf-group", t("kf.gColour")));
+      if (m[0] === "bl") body.appendChild(el("p", "kf-group", t("kf.gMore")));
+      rangeField(body, t(m[1]), m[2], m[3], m[4], v[m[0]], m[5], function (x) { set(m[0], x); });
+    });
+    var k0 = keyAt();
+    chipField(body, t("kf.ease"), [["", t("ease.l")], ["s", t("ease.s")], ["i", t("ease.i")], ["o", t("ease.o")], ["h", t("ease.h")]],
+      k0 && k0.e ? k0.e : "", function (e) { set("e", e); });
     body.appendChild(el("p", "hint small", t("kf.hint")));
     actions(body, [
       [t("kf.clear"), "", function () { live({ kf: [] }); go(local); }],

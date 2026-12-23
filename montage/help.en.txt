@@ -37,7 +37,10 @@ With a clip selected:
 `Keyframes` makes a clip move, grow, fade or change volume while it plays (a slow zoom on a photo, a picture that slides in, music that rises).
 1. Select the clip and tap `Keyframes`. The panel shows the values at the playhead.
 2. Change `Left – right`, `Top – bottom`, `Size`, `Opacity` or (for clips with sound) `Volume`: a key is set at the playhead.
-3. Move with `+½ s`, `−½ s`, `Previous key` and `Next key`, and change values again. Between two keys Montage changes them at an even pace; before the first key and after the last one they stay put.
+3. Move with `+½ s`, `−½ s`, `Previous key` and `Next key`, and change values again. Before the first key and after the last one values stay put.
+4. `From this key to the next` chooses how the key goes to the next one: `Even` (the same pace all the way), `Smooth` (starts and ends gently), `Speed up`, `Slow down`, or `Hold` (stays, then jumps at the next key).
+
+Every other setting can move too: `Rotation` (any angle), under `Colour` the `Brightness`, `Contrast`, `Saturation`, `Warmth` and `Filter and look strength` (how much of the clip's filter and colour look shows), and under `Effects` `Blur`, `Border`, `Rounded corners`, the chroma key's `Tolerance` and `Soft edge`, and a title's `Text size`. Such a setting moves only once a key holds it: until then it stays as the clip has it.
 
 `Add key` keeps the current values at the playhead, `Remove key` takes it away, `Remove all keys` starts over. Small diamonds on the clip in the timeline show its keys. Keys belong to the clip: `Split` and `Duplicate` keep the motion as it was, but trimming the start of a clip shifts its keys with it. A clip can have up to 60 keys.
 
