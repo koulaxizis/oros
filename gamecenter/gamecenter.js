@@ -20,6 +20,9 @@
 //     games already played, through the shell side
 //     (window.parent.orosChallenges, gamecenter/host.js), with "Not
 //     this game", mute (the Game Center notification switch) and hide
+//   - "Computer games" (PCGAMES-1, pcgames.js): the games Steam, Heroic
+//     and Lutris installed on this computer, started through the orOS
+//     launcher; on the web a line on where it works
 // Data: none of its own here (the challenges' synced slice
 // "gamechal" lives in gamecenter/host.js, in the shell).
 // Sections:
@@ -35,6 +38,7 @@
   var CORE = window.orosGameCore;
   var DK = window.orosDaily || null;
   var RESUME = window.orosResume || null;   // gamekit/resume.js (GR-1)
+  var PCG = window.OrosPCGames || null;     // pcgames.js (PCGAMES-1)
 
   // ---------- 1. Constants, i18n, helpers ----------
   function appLang() {
@@ -105,6 +109,16 @@
       "all.g.rpg": "RPG & Adventure",
       "all.g.idle": "Idle",
       "all.g.defense": "Tower defense",
+      "pc.title": "Computer games",
+      "pc.note": "{n} games on this computer",
+      "pc.note1": "1 game on this computer",
+      "pc.none": "No games from Steam, Heroic or Lutris on this computer yet. Install one of them from the Software Center, then your games show here.",
+      "pc.web": "On orOS USB, orOS Portable and the orOS apps for Windows and Linux, the games you installed with Steam, Heroic (GOG, Epic, Amazon) or Lutris show here and start with one click.",
+      "pc.from": "From {p}",
+      "pc.starting": "Starting {g} in {p}…",
+      "pc.busy": "One moment, a game is starting.",
+      "pc.gone": "{g} is no longer installed.",
+      "pc.fail": "{p} did not start. Open it once on its own, then try again.",
       "ach.title": "Achievements",
       "ach.note": "{n} of {k}",
       "ach.done": "Done",
@@ -201,6 +215,16 @@
       "all.g.rpg": "RPG και περιπέτεια",
       "all.g.idle": "Χαλαρά",
       "all.g.defense": "Άμυνα",
+      "pc.title": "Παιχνίδια υπολογιστή",
+      "pc.note": "{n} παιχνίδια σε αυτόν τον υπολογιστή",
+      "pc.note1": "1 παιχνίδι σε αυτόν τον υπολογιστή",
+      "pc.none": "Δεν υπάρχουν ακόμη παιχνίδια από Steam, Heroic ή Lutris σε αυτόν τον υπολογιστή. Βάλε ένα από αυτά από το Κέντρο λογισμικού και τα παιχνίδια σου θα εμφανιστούν εδώ.",
+      "pc.web": "Στο orOS USB, στο orOS Portable και στις εφαρμογές orOS για Windows και Linux, τα παιχνίδια που έβαλες με Steam, Heroic (GOG, Epic, Amazon) ή Lutris εμφανίζονται εδώ και ξεκινούν με ένα πάτημα.",
+      "pc.from": "Από {p}",
+      "pc.starting": "Ξεκινά το {g} στο {p}…",
+      "pc.busy": "Μια στιγμή, ένα παιχνίδι ξεκινά.",
+      "pc.gone": "Το {g} δεν είναι πια εγκατεστημένο.",
+      "pc.fail": "Το {p} δεν ξεκίνησε. Άνοιξέ το μία φορά μόνο του και δοκίμασε ξανά.",
       "ach.title": "Επιτεύγματα",
       "ach.note": "{n} από {k}",
       "ach.done": "Έγινε",
@@ -353,6 +377,7 @@
     renderChal();
     renderToday(sum);
     renderAll(sum);
+    renderPC();
     renderAch(sum);
     renderStats(sum);
   }
@@ -589,6 +614,56 @@
     });
     $("all-note").textContent = t("all.note", { n: n });
     filterAll();
+  }
+
+  // Computer games (PCGAMES-1): what Steam, Heroic and Lutris installed
+  // here, through the orOS launcher; on the web only how to get it.
+  var pcList = null, pcAsked = 0;
+  function renderPC() {
+    if (!PCG) return;
+    if (!PCG.local(location)) { pcShow(null); return; }
+    var now = Date.now();
+    if (pcList && now - pcAsked < 15000) { pcShow(pcList); return; }
+    pcAsked = now;
+    PCG.list(window.fetch.bind(window)).then(function (g) { pcList = g; pcShow(g); });
+  }
+  function pcShow(games) {
+    var grid = $("pc-grid"), note = $("pc-note"), msg = $("pc-msg");
+    $("pc-block").hidden = false;
+    grid.textContent = "";
+    if (!games) { note.textContent = ""; msg.textContent = t("pc.web"); msg.hidden = false; return; }
+    note.textContent = games.length === 1 ? t("pc.note1") : games.length ? t("pc.note", { n: num(games.length) }) : "";
+    msg.textContent = t("pc.none");
+    msg.hidden = !!games.length;
+    games.forEach(function (g) {
+      var p = PCG.fromName(g.from), li = el("li", "all-item"), b = el("button", "all-tile pc-tile");
+      b.type = "button";
+      var ico = el("span", "all-ico pc-ico");
+      ico.textContent = g.name.charAt(0);
+      if (g.cover) {
+        var im = el("img", "pc-cover");
+        im.alt = "";
+        im.decoding = "async";
+        im.addEventListener("load", function () { ico.textContent = ""; ico.appendChild(im); });
+        im.src = PCG.coverURL(g.id);
+      }
+      b.appendChild(ico);
+      var txt = el("span", "all-txt");
+      txt.appendChild(el("span", "all-name", g.name));
+      txt.appendChild(el("span", "all-sub", t("pc.from", { p: p })));
+      b.appendChild(txt);
+      b.setAttribute("aria-label", g.name + ", " + t("pc.from", { p: p }));
+      b.addEventListener("click", function () {
+        showToast(t("pc.starting", { g: g.name, p: p }));
+        PCG.start(window.fetch.bind(window), g.id).then(function (r) {
+          if (r === "busy") showToast(t("pc.busy"));
+          else if (r === "gone") { showToast(t("pc.gone", { g: g.name })); pcList = null; renderPC(); }
+          else if (r === "fail") showToast(t("pc.fail", { p: p }));
+        });
+      });
+      li.appendChild(b);
+      grid.appendChild(li);
+    });
   }
 
   function filterAll() {
