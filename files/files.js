@@ -445,6 +445,14 @@
       "card.asText": "Open as text",
       "font.sample": "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία. Grumpy wizards make toxic brew.",
       "font.fail": "This font can't be read.",
+      "m3d.tris": "{n} triangles", "m3d.units": "units", "m3d.reset": "Whole model", "m3d.wire": "Wireframe",
+      "m3d.hint": "Drag to turn, Shift+drag to move, wheel to zoom, double click for the whole model.",
+      "m3d.hintTouch": "Drag to turn, pinch to zoom, two fingers to move, double tap for the whole model.",
+      "m3d.label": "3D view of {f}. Arrow keys turn it, + and - zoom, 0 shows it whole.",
+      "m3d.big": "This 3D file is too big to show here.", "m3d.many": "This model has too many triangles to show on this device.",
+      "m3d.packed": "This glTF is compressed (Draco or meshopt), which the Preview can't read yet.",
+      "m3d.side": "This model needs other files from its folder that aren't there.",
+      "m3d.fail": "This 3D file can't be read.", "m3d.noGL": "This device can't draw 3D here (no WebGL).",
       "menu.open":     "Open / Enter folder",
       "menu.download": "Download",
       "menu.moveTo":   "Move to…",
@@ -1052,6 +1060,14 @@
       "card.asText": "Άνοιγμα ως κείμενο",
       "font.sample": "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία. Grumpy wizards make toxic brew.",
       "font.fail": "Αυτή η γραμματοσειρά δεν διαβάζεται.",
+      "m3d.tris": "{n} τρίγωνα", "m3d.units": "μονάδες", "m3d.reset": "Όλο το μοντέλο", "m3d.wire": "Σκελετός",
+      "m3d.hint": "Σύρε για να το γυρίσεις, Shift+σύρσιμο για μετακίνηση, ροδέλα για ζουμ, διπλό κλικ για όλο το μοντέλο.",
+      "m3d.hintTouch": "Σύρε για να το γυρίσεις, τσίμπημα για ζουμ, δύο δάχτυλα για μετακίνηση, διπλό πάτημα για όλο το μοντέλο.",
+      "m3d.label": "Προβολή 3D του {f}. Τα βελάκια το γυρίζουν, τα + και - κάνουν ζουμ, το 0 το δείχνει ολόκληρο.",
+      "m3d.big": "Αυτό το αρχείο 3D είναι πολύ μεγάλο για προβολή εδώ.", "m3d.many": "Αυτό το μοντέλο έχει πάρα πολλά τρίγωνα για αυτή τη συσκευή.",
+      "m3d.packed": "Αυτό το glTF είναι συμπιεσμένο (Draco ή meshopt) και η Προβολή δεν το διαβάζει ακόμη.",
+      "m3d.side": "Αυτό το μοντέλο χρειάζεται κι άλλα αρχεία από τον φάκελό του που δεν υπάρχουν.",
+      "m3d.fail": "Αυτό το αρχείο 3D δεν διαβάζεται.", "m3d.noGL": "Αυτή η συσκευή δεν μπορεί να σχεδιάσει 3D εδώ (χωρίς WebGL).",
       "menu.open":     "Άνοιγμα / είσοδος στον φάκελο",
       "menu.download": "Λήψη",
       "menu.moveTo":   "Μετακίνηση σε…",
@@ -7801,6 +7817,7 @@
     vwClose(force === true);
     picStop();
     fontStop();
+    modelStop();
     if (!arcKeep) arcDrop();
     arcKeep = false;
     pvRevokeAll();
@@ -8484,6 +8501,7 @@
       // here), fonts show their letters, the rest gets a card
       if (vk === "archive" && !(src && src.arc)) { renderArchivePreview(path, size); return; }
       if (vk === "font") { renderFontPreview(path, name, size); return; }
+      if (vk === "model") { renderModelPreview(path, name, size); return; }
       if (!isTextExt(name) || vk) {
         if (size > PV_TEXT_LIMIT || vk) { renderFileCard(path, name, size, vk); return; }
         renderTextPreview(path, false, size);
@@ -10606,6 +10624,109 @@
 
   // Any file the Preview can't show: what it is, and what can be done
   // (Download, Open with…, Open as text).
+  // ---------- 3D-1 (profiles study, wave 7A): 3D models ----------
+  // files/model3d.js reads STL, OBJ, 3MF, glTF/GLB; files/view3d.js
+  // (three.js, loaded on first use) draws them. Read-only: nothing in
+  // the file runs, a .gltf's .bin and an .obj's .mtl are read only from
+  // the same folder of the same disk, never fetched.
+  var MODEL_MAX = 200 * 1024 * 1024, MODEL_MAX_PHONE = 50 * 1024 * 1024, model3d = null, model3dP = null;
+  function modelStop() {
+    if (model3d) { try { model3d.destroy(); } catch (e) {} model3d = null; }
+  }
+  function modelLib() {
+    if (!model3dP) model3dP = Promise.all([
+      cleanScript("model3d.js" + sv(), function () { return !!window.OrosModel3D; }),
+      cleanScript("../atelier/zip.js" + sv(), function () { return !!window.AtelierZip; }),
+      import("./view3d.js" + sv())
+    ]).then(function (r) { return r[2]; }, function (e) { model3dP = null; throw e; });
+    return model3dP;
+  }
+  function modelNumber(x) {
+    var a = Math.abs(x);
+    return (a >= 100 ? Math.round(x) : a >= 10 ? Math.round(x * 10) / 10 : Math.round(x * 100) / 100).toLocaleString(LOC);
+  }
+  function renderModelPreview(path, name, size) {
+    var phone = coarsePointer();
+    if (size > (phone ? MODEL_MAX_PHONE : MODEL_MAX)) { renderFileCard(path, name, size, "model", t("m3d.big")); return; }
+    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    var M, kind = "", dir = parentOf(path);
+    function side(n) {
+      return PV().read((dir === "/" ? "" : dir) + "/" + n).then(function (d) {
+        var b = vwBlob(d, n);
+        if (!b) throw new Error("model-side");
+        return b.arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+      }, function () { throw new Error("model-side"); });
+    }
+    modelLib().then(function (V) {
+      M = window.OrosModel3D;
+      kind = M.kind(name);
+      return PV().read(path).then(function (d) {
+        var b = vwBlob(d, name);
+        if (!b) throw new Error("read");
+        return b.arrayBuffer();
+      }).then(function (ab) {
+        var bytes = new Uint8Array(ab), opt = { maxTris: phone ? 500000 : M.MAX_TRIS };
+        if (kind === "stl") return M.parseSTL(bytes, opt);
+        if (kind === "glb") return M.parseGLB(bytes, opt);
+        if (kind === "3mf") return M.parse3MF(window.AtelierZip.open(bytes), opt);
+        var text = new TextDecoder("utf-8").decode(bytes);
+        if (kind === "obj") {
+          var mtl = M.objNeeds(text);
+          return (mtl ? side(mtl).then(function (u) { return new TextDecoder("utf-8").decode(u); }, function () { return ""; }) : Promise.resolve(""))
+            .then(function (m) { return M.parseOBJ(text, { maxTris: opt.maxTris, mtl: m }); });
+        }
+        var json;
+        try { json = JSON.parse(text); } catch (e) { throw new Error("model"); }
+        var bufs = [], needs = M.gltfNeeds(json);
+        if (needs.length < ((json && json.buffers) || []).length) throw new Error("model-side");
+        return Promise.all(needs.map(function (n) {
+          if (n.data) { bufs[n.i] = n.data; return null; }
+          return side(n.name).then(function (u) { bufs[n.i] = u; });
+        })).then(function () { return M.parseGLTF(json, bufs, opt); });
+      }).then(function (model) {
+        var body = $("pv-body");
+        if (!body || !pvOverlay) return;
+        modelStop();
+        body.textContent = "";
+        var wrap = document.createElement("div");
+        wrap.className = "v3d";
+        var stage = document.createElement("div");
+        stage.className = "v3d-stage";
+        wrap.appendChild(stage);
+        var bar = document.createElement("div");
+        bar.className = "v3d-bar";
+        var info = document.createElement("span");
+        info.className = "v3d-info";
+        var d = M.size(model), unit = model.unit === "mm" ? " mm" : model.unit === "m" ? " m" : "";
+        info.textContent = tfmt("m3d.tris", { n: model.tris.toLocaleString(LOC) }) + " · " +
+          d.map(modelNumber).join(" × ") + (unit || " " + t("m3d.units"));
+        bar.appendChild(info);
+        var wire = false;
+        [["m3d.reset", function () { if (model3d) model3d.reset(); }],
+         ["m3d.wire", function (b) { wire = !wire; b.setAttribute("aria-pressed", wire ? "true" : "false"); if (model3d) model3d.wire(wire); }]].forEach(function (x) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pv-btn";
+          b.textContent = t(x[0]);
+          if (x[0] === "m3d.wire") b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", function () { x[1](b); });
+          bar.appendChild(b);
+        });
+        var hint = document.createElement("span");
+        hint.className = "v3d-hint";
+        hint.textContent = t(phone ? "m3d.hintTouch" : "m3d.hint");
+        bar.appendChild(hint);
+        wrap.appendChild(bar);
+        body.appendChild(wrap);
+        try { model3d = V.view(stage, model, { label: tfmt("m3d.label", { f: name }) }); }
+        catch (e) { modelStop(); renderFileCard(path, name, size, "model", t("m3d.noGL")); }
+      });
+    }).catch(function (e) {
+      if (!pvOverlay) return;
+      var m = e && e.message;
+      renderFileCard(path, name, size, "model", t(m === "model-big" ? "m3d.many" : m === "model-packed" ? "m3d.packed" : m === "model-side" ? "m3d.side" : "m3d.fail"));
+    });
+  }
   function renderFileCard(path, name, size, vk, note) {
     var body = $("pv-body");
     if (!body) return;

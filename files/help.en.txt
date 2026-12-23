@@ -101,6 +101,7 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 - Tap `Import files` to pick one or more files, or drop files from your computer onto the list. If a file with the same name already exists, choose `Overwrite` or `Keep both`.
 - Open a file to preview it. Images (PNG, JPG, GIF, WebP, BMP, ICO, AVIF) are shown as pictures. Markdown files are shown formatted, with a `Source` button for the raw text. A picture whose details say an AI made or changed it shows `Made with AI` next to its name.
 - Tap `Edit` to change a text file and `Save` to write it to the disk. Markdown files show a live preview next to the editor. Closing with unsaved changes warns you first; close again to discard them.
+- 3D models (STL, OBJ, 3MF, glTF and GLB) open in a 3D view: drag to turn the model, the wheel or a pinch to zoom, Shift+drag or two fingers to move it, and a double click (or `Whole model`) shows it whole again. Under it are its triangles and its size (in mm for 3MF, metres for glTF; STL and OBJ have no unit, slicers read them as mm). `Wireframe` shows the triangles. Colours come from the file; textures are not shown. A .gltf reads its .bin files, and an .obj its .mtl colours, only from the same folder.
 
 ### Copy text from a picture
 - In a picture's preview, and in the Photos viewer, press `Text` (the frame with a T; in Photos the round button at the bottom right). orOS reads the text in the picture on this device: the words found are marked on the picture.
@@ -118,7 +119,7 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 - Text files show up to 5 MB, also Greek text saved by older programs (Windows-1253). `One line each` stops wrapping long lines. A web page (.html) shows as a page, with its scripts, forms, links and pictures from the internet left out; `Source` shows its code.
 - Fonts (TTF, OTF, WOFF) show their letters, Greek and Latin, at a few sizes. Any other file shows a card with its type and size, `Download`, `Open with…` when an orOS app reads it, and `Open as text` for files up to 5 MB.
 - To open videos in Montage, songs in Music, pictures in Photo Lab or documents in their app on a double click instead, pick the app in [Settings](app:settings) › `Default apps` › `Preview or app`.
-- A file the preview cannot show (an orOS document, an old Word .doc…) opens straight in the orOS app that reads it when you double-click it, or tap it twice on a touch screen. Text, pictures, archives and fonts still open in the preview, unless you picked an app for that type in [Settings](app:settings) › `Default apps` (for example Pad for .txt): then they open there.
+- A file the preview cannot show (an orOS document, an old Word .doc…) opens straight in the orOS app that reads it when you double-click it, or tap it twice on a touch screen. Text, pictures, archives, fonts and 3D models still open in the preview, unless you picked an app for that type in [Settings](app:settings) › `Default apps` (for example Pad for .txt): then they open there.
 - The preview has `Open in …` (one app reads the file) or `Open with…` (several do: pick one, and tick `Always use this app` to skip the question next time). Right-click a file, or use `More actions`, for `Open with…` too.
 - Songs play in [Music](app:music). A song outside the `Music` folder is copied there first, so Music keeps it.
 - `Send to an app…` in the same menu sends the selected files (up to 10): as attachments of a new message in [Mail](app:mail), ticked on the Send tab of [Transfer](app:transfer), as pages in [Scanner & PDF](app:scanpdf) (PDFs and pictures), or one file to the app that reads it: a picture to Photo Lab, Layout, Atelier or the wallpaper (it asks first; it syncs, up to 20 MB), a book to Library, a song to Music.
@@ -276,6 +277,7 @@ The disk lives in this browser. When [orOS sync](help:t/sync) is connected and u
 - To send a whole folder somewhere, compress it to ZIP and download the .zip.
 
 ## Limits
+- 3D models open up to 200 MB and 2 million triangles (50 MB and 500,000 on a phone or tablet). Compressed glTF (Draco, meshopt) doesn't open yet.
 - Text previews go up to 5 MB, pictures up to 200 MB and documents up to 100 MB. Bigger files can still be downloaded.
 - Files that aren't UTF-8 text can't be edited here. Download them instead.
 - Searching inside files reads text files up to 4 MB and PDFs up to 30 MB (the first 300 pages); bigger or unreadable files are skipped and counted. Scanned PDFs without a text layer can't be searched.

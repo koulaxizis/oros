@@ -11,7 +11,8 @@
 //
 // V1: video and sound.  V2: pictures.  V3: documents.
 //   kind(name)            "video" | "audio" | "image" | "book" | "document"
-//                         | "sheet" | "slides" | "" (V3: documents)
+//                         | "sheet" | "slides" | "archive" | "font" | "model"
+//                         (3D-1) | ""
 //   decodeText(bytes, lang)  = decodeSubs: UTF-8, else the old code page
 //   imageWay(name)        how a picture is shown: "native" (the browser,
 //                         SVG too, in an <img> where no script runs),
@@ -55,6 +56,7 @@
   // OPEN-ALL V4: archives (ZIP itself, the rest through libarchive) and fonts
   var ARCHIVE = ["zip", "7z", "rar", "tar", "tgz", "gz", "tbz", "tbz2", "bz2", "txz", "xz"];
   var FONT = ["ttf", "otf", "woff", "woff2"];
+  var MODEL = ["stl", "obj", "3mf", "glb", "gltf"];     // 3D-1 (files/model3d.js)
   var SUB_EXT = ["vtt", "srt"];
   var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
@@ -78,6 +80,7 @@
     if (DECK.indexOf(x) !== -1) return "slides";
     if (ARCHIVE.indexOf(x) !== -1) return "archive";
     if (FONT.indexOf(x) !== -1) return "font";
+    if (MODEL.indexOf(x) !== -1) return "model";
     return "";
   }
   function imageWay(name) {
