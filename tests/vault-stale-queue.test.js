@@ -114,3 +114,17 @@ test("a file edited here and deleted elsewhere still stays (VD-4 as before)", as
   await A.sync();
   assert.equal(await A.read(P), "v1 + edit on B");
 });
+
+// VD-KEY1: callers that ask at once share one read of the key file.
+test("the vault key file is read once for callers that ask at the same time", async () => {
+  const db = new BinDropbox();
+  const A = await vaultDevice(db, "A");
+  await A.write(P, "v1");
+  await A.vault.sync("hide");
+  const B = await vaultDevice(db, "B");
+  db.log.length = 0;
+  await Promise.all([B.vault.sync("boot"), B.vault.pathFresh(P), B.vault.pathFresh(Q)]);
+  const keyReads = db.log.filter((x) => x.device === "B" && x.op === "download" && /key\.json$/.test(x.path));
+  assert.equal(keyReads.length, 1, JSON.stringify(keyReads));
+  assert.equal(await B.read(P), "v1");
+});

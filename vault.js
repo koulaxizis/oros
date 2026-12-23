@@ -682,8 +682,21 @@
 
   // create = true only on the push path: a vault with nothing in it
   // needs no key yet.
+  // VD-KEY1 (2026-12-23): callers that ask while the key file is being read
+  // share that one read (at a start with the network down six asked within
+  // a second, each its own download of vault/key.json).
+  var keysLoading = [null, null];
   function loadVaultKeys(create) {
     if (vaultKeys) return Promise.resolve(vaultKeys);
+    var slot = create ? 1 : 0;
+    if (keysLoading[slot]) return keysLoading[slot];
+    var p = loadVaultKeysOnce(create);
+    keysLoading[slot] = p;
+    function clear() { if (keysLoading[slot] === p) keysLoading[slot] = null; }
+    p.then(clear, clear);
+    return p;
+  }
+  function loadVaultKeysOnce(create) {
     return ST().getObject(KEY_FILE).then(function (buf) {
       if (buf) {
         var doc;
