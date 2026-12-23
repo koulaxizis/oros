@@ -16419,3 +16419,15 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `i18n/de/` and every inline `de:` table removed; LANGS en/el; a stored "de" opens English; Settings › Language & search shows the open call (docs/translate/README.md); public pages, help and F-Droid texts without German; emoji names EN/EL; OSK default layouts en/el; Montage auto speech EN/EL. Kept as plain choices until the languages-on-demand catalog: Thorsten voice, Translate de pairs, QWERTZ layout, ASR "de", OCR deu. Part IX LANG-0. Companions: oros-portable #86, oros-usb #85, oros-sounds #9, oros-transit #2.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change (no new precached files; hashes come from the release stamp).
 - **Verified:** `node --test tests/*.test.js` after merging main 10.80.00; Playwright Chromium (LANG=C.UTF-8, `?standalone`) 360/1280 px: language list English/Ελληνικά, the open call EN/EL, a stored "de" opens English, public pages without DE. Not tested: a real phone, Safari, Dropbox.
+
+### 2026-12-22 — orOS 10.81.01 — Gate/Assistant PDF reads work and free their pdf.js worker (PDF-LEAK, #1645)
+- **Why:** USB beta.17 laptop, 2026-12-22: after a crash about 96 pdf.js workers were alive in Gate's hidden frame `assistant/?gate=1`, renderer 2.2 → 3.9 GB in 4 min.
+- **Changes:** `assistant.js` `pdfBytesText` kept `lib` only in the first step, so `lib.OPS` threw and every PDF text read (Gate files_read, mail_attachment, read_item, attachments) failed; the document was never destroyed. Now `lib` and the loading task live outside the chain and the document is destroyed after a success and a failure. Mail `renderPdf` and `scanpdf/sign.js` destroy theirs after drawing. Rule: every pdf.js `getDocument` is destroyed on both paths.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `node --test tests/*.test.js` after merging main 10.81.00 (new `tests/assistant-pdf-leak.test.js`, fails on the old code); real pdf.js in Playwright Chromium: 10 reads leave 0 workers (10 before). Not tested: Gate end to end on a device (the laptop's live hotfix held ~3 GB for 45+ min), a real phone, Safari.
+
+### 2026-12-22 — orOS 10.81.02 — Studio packs play without an undecodable sample (SND-SKIP, #1647)
+- **Why:** USB beta.17 laptop, 2026-12-22: the vsco-percussion pack failed to load because two 253-byte ID3-only taps could not be decoded, and one bad sample failed the whole pack.
+- **Changes:** `studio/sounds.js` `load()`: a decode failure resolves null and the sample is skipped (counted as bad); a fetch failure still fails the pack, and a pack whose samples are all bad throws "undecodable". The two empty taps left oros-sounds (#11, check.js now refuses samples under 1000 bytes).
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `node --test tests/*.test.js` after merging main 10.81.01 (new `tests/studio-sounds-skip.test.js`, 3 cases that fail on the old code). Not tested: a real phone, Safari.
