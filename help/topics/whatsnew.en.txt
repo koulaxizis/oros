@@ -7,6 +7,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 - **Sample instruments in REAPER songs.** In a song linked to REAPER, a sample instrument (orOS Sounds or your own) becomes a NULL Sample Keys set the first time you choose it, so REAPER plays the same notes from the same file. Save to REAPER puts the set beside the song; in REAPER, the orOS Studio script's «Use this song's sample sets» copies it where NULL Sample Keys finds it (NULL JSFX after 4.6).
 - **Print for REAPER.** A clip whose sound only Studio makes (stretched with the pitch kept, moved in semitones, formants, stretch markers, a pitch envelope, reversed) is printed every time you save to REAPER: REAPER plays exactly the sound Studio plays, and the take it came from stays one click away. A clip you add from outside the song's folder (a stem, a recording) is copied into its Media folder.
 
+## Version 10.81.02
+- **Studio sound packs.** A pack with one damaged sample now plays without it instead of failing to load. Two empty tap samples were removed from the percussion pack, which had stopped loading because of them.
+
 ## Version 10.81.01
 - **PDFs through orOS Gate.** Claude can read PDFs through orOS Gate again (files, mail attachments, items): every PDF read failed. Each read also left part of the PDF reader in memory, so on a computer left on for long, as on orOS USB, orOS slowed down and crashed. Mail’s PDF preview and Sign’s pages free their memory too.
 

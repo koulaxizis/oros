@@ -99,22 +99,32 @@
       var parsed = S.parse(text), names = S.samples(parsed.regions), bufs = {}, done = 0;
       if (!names.length) throw new Error("empty");
       // a few at a time: phones decode slowly and run out of memory
-      var queue = names.slice(), fail = null;
+      // SND-SKIP (USB laptop 2026-12-22): a sample that arrives but cannot be
+      // decoded (two empty files in vsco-percussion) is left out, so its
+      // keys stay silent and the rest of the pack plays; a sample that
+      // cannot be fetched (offline) still fails the pack, as before.
+      var queue = names.slice(), fail = null, bad = 0;
       function next() {
         if (fail || !queue.length) return Promise.resolve();
         var n = queue.shift();
         return source(id, n).then(function (r) { return r.arrayBuffer(); })
           .then(function (ab) {
-            return new Promise(function (res, rej) {
-              var pr = ctx.decodeAudioData(ab, res, rej);
-              if (pr && typeof pr.then === "function") pr.then(res, rej);
+            return new Promise(function (res) {
+              var settled = false;
+              var ok = function (b) { if (!settled) { settled = true; res(b); } };
+              var no = function () { if (!settled) { settled = true; res(null); } };
+              try {
+                var pr = ctx.decodeAudioData(ab, ok, no);
+                if (pr && typeof pr.then === "function") pr.then(ok, no);
+              } catch (e) { no(); }
             });
           })
-          .then(function (b) { bufs[n] = b; done++; if (onStep) onStep(id, done, names.length); }, function (e) { fail = e; })
+          .then(function (b) { if (b) bufs[n] = b; else bad++; done++; if (onStep) onStep(id, done, names.length); }, function (e) { fail = e; })
           .then(next);
       }
       return Promise.all([next(), next(), next(), next()]).then(function () {
         if (fail) throw fail;
+        if (bad >= names.length) throw new Error("undecodable");
         insts[id] = new S.Instrument(parsed.regions, bufs);
         states[id] = "ok";
         return insts[id];
