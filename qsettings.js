@@ -447,6 +447,7 @@
     text: SV + '<path d="M4 7V5h11v2"/><path d="M9.5 5v14"/><path d="M7 19h5"/><path d="M14 13v-1.5h7V13"/><path d="M17.5 11.5V19"/><path d="M16 19h3"/></svg>',
     contrast: SV + '<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
     filter: SV + '<circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg>',
+    mag: SV + '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M10.5 7.5v6M7.5 10.5h6"/></svg>',
     keys: SV + '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
     more: SV + '<path d="M9 6l6 6-6 6"/></svg>',
     restart: SV + '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
@@ -814,6 +815,13 @@
     }, then(function () {
       call(function () { root.__orosOpenAt("settings", { section: "accessibility", item: "colourfilter" }); });
     }), t("qs.filter.more"));
+    // Magnifier (MAG-1, magnifier.js): tap = off / the last zoom; the
+    // arrow = Settings › Accessibility.
+    parts.mag = pill(IC.mag, function () {
+      host.a11y.set("magnifier", "toggle"); paint();
+    }, then(function () {
+      call(function () { root.__orosOpenAt("settings", { section: "accessibility", item: "magnifier" }); });
+    }), t("qs.mag.more"));
     parts.osk = pill(IC.keys, function () {
       var O = root.orosOsk;
       if (!O) return;
@@ -862,7 +870,7 @@
     // keeps the click's permission and the panel hides nothing.
     parts.pick = pill(IC.drop, function () { close(); pickColour(); },
       function () { setSub(sub === "pick" ? "" : "pick"); }, t("qs.pick.more"));
-    [parts.net, parts.sync, parts.dark, parts.night, parts.bed, parts.dnd, parts.awake, parts.saver, parts.gate, parts.big, parts.contrast, parts.filter, parts.osk, parts.clip, parts.read, parts.emoji, parts.shot, parts.rec, parts.pick].forEach(function (p) { grid.appendChild(p.box); });
+    [parts.net, parts.sync, parts.dark, parts.night, parts.bed, parts.dnd, parts.awake, parts.saver, parts.gate, parts.big, parts.contrast, parts.filter, parts.mag, parts.osk, parts.clip, parts.read, parts.emoji, parts.shot, parts.rec, parts.pick].forEach(function (p) { grid.appendChild(p.box); });
     panel.appendChild(grid);
 
     parts.shotMenu = el("div", "qs-menu");
@@ -1169,6 +1177,8 @@
     setPill(parts.contrast, t("qs.contrast"), "", a.high, true);
     parts.filter.box.hidden = !a.fx;
     if (a.fx) setPill(parts.filter, t("qs.filter"), t("qs.filter." + (a.filter !== "off" ? a.filter : a.last)), a.filter !== "off", true);
+    parts.mag.box.hidden = !a.mags;
+    if (a.mags) setPill(parts.mag, t("qs.mag"), String(a.mag || a.magLast).replace(".", t("qs.mag.dec")) + "\u00d7", !!a.mag, true);
 
     var O = root.orosOsk;
     var oskOk = !!(O && call(function () { return O.snapshot && O.snapshot(); }));

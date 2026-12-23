@@ -27,6 +27,8 @@ orOS has a set of keyboard shortcuts that work everywhere: on the desktop and in
 - [[Ctrl+Alt+Shift+,]]: `Pocket`
 - [[Ctrl+Alt+Shift+B]]: `Move the app to the other screen`
 - [[Ctrl+Alt+Shift+Z]]: `Read the selected text aloud`
+- [[Ctrl+Alt+Shift+=]]: `Magnifier: turn on or zoom in`
+- [[Ctrl+Alt+Shift+-]]: `Magnifier: zoom out or turn off`
 - [[Ctrl+Alt+Shift+G]]: `Take a screenshot (orOS USB)`
 - [[Ctrl+Alt+Shift+J]]: `Screen reader on / off (orOS USB)`
 - [[Ctrl+Alt+Shift+D]]: `Switch screens: extend, duplicate or one only (orOS USB)`

@@ -1905,6 +1905,12 @@
   //            system setting follows this switch too.
   //   transp   true: reduce transparency (no blur, solid panels);
   //            also on while the system asks for it, unless glass.
+  //   mag      0 | 1.5 | 2 | 3 | 4 | 6 | 8: the magnifier (MAG-1,
+  //            magnifier.js, loaded only while on): the whole screen of
+  //            orOS scaled around the pointer, focus or text cursor;
+  //            magLast = the zoom Ctrl+Alt+Shift+= and Quick settings
+  //            turn on again; magFocus (default true) = follow the
+  //            keyboard focus and the text cursor too.
   //   glass    true: keep the glass even while the system asks for less
   //            transparency (GLASS-KEEP: Windows asks as soon as its
   //            Transparency effects or Energy saver go off, which took
@@ -1919,6 +1925,7 @@
   var A11Y_FILTERS = ["off", "grey", "protan", "deutan", "tritan", "invert"];
   var A11Y_STRENGTHS = [25, 50, 75, 100];
   var A11Y_POINTERS = ["normal", "large", "xl"];
+  var A11Y_MAGS = [1.5, 2, 3, 4, 6, 8];                  // = magnifier.js STEPS
   var A11Y_CSS =
     // Reduce motion (W2): CSS animations and transitions end at once
     // (transitionend/animationend still fire, so code waiting on them goes on).
@@ -1954,7 +1961,10 @@
       pointer: A11Y_POINTERS.indexOf(v.pointer) !== -1 ? v.pointer : "normal",
       motion: v.motion === true,
       transp: v.transp === true,
-      glass: v.glass === true
+      glass: v.glass === true,
+      mag: A11Y_MAGS.indexOf(v.mag) !== -1 ? v.mag : 0,
+      magLast: A11Y_MAGS.indexOf(v.magLast) !== -1 ? v.magLast : 2,
+      magFocus: v.magFocus !== false
     };
   }
   function a11yMq(q) {
@@ -2008,6 +2018,7 @@
     if (!w || !d || !d.documentElement) return;
     a11yMark(d);
     if (window.orosUiFont) window.orosUiFont.frame(d);   // FM-5
+    if (window.orosMag) window.orosMag.frame(f);         // MAG-1: follow the pointer in it
     var r = d.documentElement, z = a11yZoom();
     if (r.hasAttribute("data-oros-zoom")) { r.style.removeProperty("zoom"); r.removeAttribute("data-oros-zoom"); }
     if (z === 1) return;
@@ -2039,8 +2050,32 @@
     }
     return a11yFxP;
   }
+  // MAG-1: magnifier.js loads the first time the magnifier is turned on.
+  var a11yMagP = null;
+  function a11yMagLoad() {
+    if (window.orosMag) return Promise.resolve(window.orosMag);
+    if (!a11yMagP) {
+      a11yMagP = new Promise(function (ok, fail) {
+        var sc = document.createElement("script");
+        sc.src = "magnifier.js?v=" + APP_VERSION;
+        sc.onload = function () { if (window.orosMag) ok(window.orosMag); else fail(new Error("magnifier")); };
+        sc.onerror = function () { sc.remove(); fail(new Error("magnifier")); };
+        document.head.appendChild(sc);
+      });
+      a11yMagP.catch(function () { a11yMagP = null; });
+    }
+    return a11yMagP;
+  }
+  function a11yMagApply() {
+    if (!window.orosMag) {
+      if (a11y.mag) a11yMagLoad().then(function (M) { appFrames().forEach(function (f) { M.frame(f); }); a11yMagApply(); }, function () {});
+      return;
+    }
+    window.orosMag.apply({ zoom: a11y.mag, focus: a11y.magFocus });
+  }
   function a11yApply() {
     var root = document.documentElement, z = a11yZoom(), hi = a11yHigh();
+    a11yMagApply();
     if (!window.orosA11yFx && a11yFxWanted()) a11yFxLoad().then(a11yApply, function () {});
     if (window.orosA11yFx) window.orosA11yFx.apply(a11y);   // before marking documents
     a11yMark(document);
@@ -2089,6 +2124,19 @@
     } else if (name === "pointerSize") {
       if (A11Y_POINTERS.indexOf(value) === -1 || value === a11y.pointer) return;
       a11y.pointer = value;
+    } else if (name === "magnifier") {
+      // a zoom, 0 (off), "toggle" (Quick settings), "in" / "out" (the keys)
+      var mz = a11y.mag;
+      if (value === "toggle") mz = mz ? 0 : a11y.magLast;
+      else if (value === "in") mz = !mz ? a11y.magLast : (A11Y_MAGS.filter(function (x) { return x > mz; })[0] || mz);
+      else if (value === "out") mz = A11Y_MAGS.filter(function (x) { return x < mz; }).pop() || 0;
+      else mz = Number(value);
+      if ((mz !== 0 && A11Y_MAGS.indexOf(mz) === -1) || mz === a11y.mag) return;
+      a11y.mag = mz;
+      if (mz) a11y.magLast = mz;
+    } else if (name === "magFocus") {
+      if (!!value === a11y.magFocus) return;
+      a11y.magFocus = !!value;
     } else return;
     try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); }
     catch (e) { scToast("err", window.t("a11y.savefail")); }
@@ -2112,7 +2160,9 @@
       // system already asks for it (the real query, not the switch)
       motion: a11y.motion, motionSys: a11ySysMotion(),
       transp: a11y.transp, transpSys: a11yMq("(prefers-reduced-transparency: reduce)"),
-      glass: a11y.glass                                    // GLASS-KEEP
+      glass: a11y.glass,                                   // GLASS-KEEP
+      // MAG-1 (absent = an older bundle without the magnifier)
+      mag: a11y.mag, mags: A11Y_MAGS.slice(), magLast: a11y.magLast, magFocus: a11y.magFocus
     };
   }
   // For other features (Screen time's Bedtime): a temporary filter on
@@ -12602,6 +12652,8 @@
     { id: "pocket", code: "Comma", label: "sc.desc.pocket", fn: function() { if (window.orosPocket) window.orosPocket.toggle(); } },
     { id: "screen", key: "b", label: "sc.desc.screen", fn: function() { scrMove(); } },
     { id: "read", key: "z", label: "sc.desc.read", fn: function() { if (window.orosRead) window.orosRead.toggle(); } },
+    { id: "magin", code: "Equal", label: "sc.desc.magin", fn: function() { a11ySetUser("magnifier", "in"); } },     // MAG-1
+    { id: "magout", code: "Minus", label: "sc.desc.magout", fn: function() { a11ySetUser("magnifier", "out"); } },
     // orOS USB only (oros-usb System extension, PrtSc also takes a shot).
     { id: "usb-shot",    key: "g", label: "sc.desc.usbshot",    usb: true },
     { id: "usb-reader",  key: "j", label: "sc.desc.usbreader",  usb: true },
@@ -15594,6 +15646,8 @@
       case "colourFilter":
       case "filterStrength":
       case "pointerSize":
+      case "magnifier":
+      case "magFocus":
       case "reduceMotion":
       case "reduceTransparency":
       case "keepGlass": a11ySetUser(name, value); return;
