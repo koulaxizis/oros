@@ -8100,6 +8100,35 @@
     waitingRefresh: function () { waitingAsk(); },
     waitingAnswer: function (ids, yes) { return waitingAnswer(ids, yes); },
     waitingSeen: function (ids) { waitingSeen(ids); },
+    // PIN-NOTE (Πίνακας Λ6, Chris 2026-12-23 «Ναι σε όλα»): the owner's
+    // one-line test note from the Dashboard goes to a project's inbox
+    // file (Claude/<folder>/inbox/<name>.md, a Markdown file inside
+    // Claude's folders) as a keyed append, the same append files_write
+    // makes (GATE-APPEND: a key already in the file adds nothing), and
+    // only once this device's copy of that file is as the cloud has it
+    // (GATE-FRESH / GATE-PATH; else nothing is written and the Dashboard
+    // keeps the note to send later). It is the owner's own press, not
+    // Claude's change: it is not in Claude's change list.
+    // → Promise<{ ok } | { ok: false, why: "off"|"path"|"stale"|"tools"|"write", c? }>
+    note: function (path, text, key) {
+      var p = pref();
+      if (!p.on) return Promise.resolve({ ok: false, why: "off" });
+      path = typeof path === "string" ? path.normalize("NFC") : "";
+      if (!/^Claude\/[^/\\]{1,60}\/inbox\/[^/\\]{1,60}\.md$/.test(path) || /(^|\/)\.\.?(\/|$)/.test(path) || /[\u0000-\u001f]/.test(path))
+        return Promise.resolve({ ok: false, why: "path" });
+      if (typeof text !== "string" || !text || text.length > 4000 || typeof key !== "string" || !/^[A-Za-z0-9._-]{8,80}$/.test(key) || text.indexOf(key) < 0)
+        return Promise.resolve({ ok: false, why: "path" });
+      var a = { path: path, text: text, mode: "append", key: key };
+      return addEditFresh(a, Date.now(), LIVE_WAIT_MS).then(function (fresh) {
+        if (!fresh) return { ok: false, why: "stale" };
+        return actFrame().then(function (AF) {
+          if (!AF) return { ok: false, why: "tools" };
+          return AF.run("files_write", a).then(function (r) {
+            return r && r.ok ? { ok: true } : { ok: false, why: "write", c: String(r && r.c || "").slice(0, 300) };
+          }, function () { return { ok: false, why: "write" }; });
+        });
+      }, function () { return { ok: false, why: "stale" }; });
+    },
     // F2: drop Claude's closed copy now (Sensitive work, Settings) → Promise<{ ok }>;
     // rejects with e.code "gate-off" | "offline" | "locked"
     dropCopy: function () { return dropCopyNow(); },

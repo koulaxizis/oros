@@ -91,8 +91,25 @@
     pubplan: { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Πίνακας proposal 25 (BR-TODAY-83): Publishing's titles in the works, late and next steps
     recent:  { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Πίνακας proposal 29 (BR-TODAY-84): Studio projects and Layout documents changed last
     renew:   { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Πίνακας proposal 30 (BR-TODAY-85): renewals and expiries in the next 60 days
-    report:  { kind: "tile", sizes: ["M", "L", "F"], def: "L" }   // Πίνακας proposal 32 (BR-TODAY-86): the week report against last week
+    report:  { kind: "tile", sizes: ["M", "L", "F"], def: "L" },  // Πίνακας proposal 32 (BR-TODAY-86): the week report against last week
+    // Πίνακας Λ5–Λ28 (BR-TODAY-87, Chris 2026-12-23): the Village's rows (today/village.js)
+    listen:   { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ5 what waits to be heard or seen (+ Λ6 test note)
+    bench:    { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ7 tests on a device (+ Λ6 test note)
+    gateok:   { kind: "tile", sizes: ["S", "M", "L"], def: "S" },  // Λ8 Gate approvals waiting
+    gig:      { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ9 the next live job
+    posts:    { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ11 today's post
+    press:    { kind: "tile", sizes: ["S", "M", "L"], def: "S" },  // Λ15 press clipping
+    releases: { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ17 releases of the last 7 days
+    roads:    { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ19 roads to launch (milestones)
+    prs:      { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ20 pull requests
+    shopgate: { kind: "tile", sizes: ["S", "M", "L"], def: "S" },  // Λ21 shop gate (write window, plugins on test)
+    rest:     { kind: "tile", sizes: ["S", "M"], def: "S" },       // Λ22 the next break
+    fridge:   { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ24 Sticky Notes on the fridge
+    hours:    { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ25 the week's hourglass (Timesheet)
+    boards:   { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ26 notice boards (Kanban)
+    material: { kind: "tile", sizes: ["S", "M", "L"], def: "M" }   // Λ28 ready material (Files)
   };
+  var VILLAGE = ["listen", "bench", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material"];
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
   // data (today/ext.js). The sizes it offers come with its
@@ -111,19 +128,19 @@
   var CUST_SPEC = { kind: "tile", sizes: ALL, def: "M", cust: true };
   function isCust(id) { return typeof id === "string" && CUST_RE.test(id); }
   function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : isCust(id) ? CUST_SPEC : null; }
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance", "usage", "ship", "sites", "rs", "bill", "pre", "runout", "daily", "tax", "sync", "gatechg", "returns", "consign", "mailcli", "news", "pubplan", "recent", "renew", "report"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance", "usage", "ship", "sites", "rs", "bill", "pre", "runout", "daily", "tax", "sync", "gatechg", "returns", "consign", "mailcli", "news", "pubplan", "recent", "renew", "report"].concat(VILLAGE);
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
   // Πίνακας item 20 (BR-TODAY-52): no clock in the default and the work
   // profiles (the top bar has the time); Customise adds it back.
   var PROFILES = {
-    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "goals", "ask", "report", "tips", "agenda", "glance", "overdue", "today", "soon", "ship", "sites", "flow", "owed", "rs", "bill", "tax", "mailcli", "news", "pubplan", "recent", "renew", "titles", "pre", "runout", "consign", "cats", "plan", "clients", "week", "daily", "returns", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai", "usage", "gatechg", "sync"],
-    freelancer: ["top", "attn", "kpi", "quick", "btns", "focus", "goals", "report", "agenda", "glance", "overdue", "today", "soon", "flow", "owed", "bill", "tax", "mailcli", "renew", "clients", "week", "cats", "plan", "cash", "events", "todos", "feeds"],
+    all:        ["top", "cmd", "attn", "kpi", "quick", "btns", "focus", "goals", "ask", "report", "tips", "agenda", "glance", "overdue", "today", "soon", "ship", "sites", "flow", "owed", "rs", "bill", "tax", "mailcli", "news", "pubplan", "recent", "renew", "titles", "pre", "runout", "consign", "cats", "plan", "clients", "week", "daily", "returns", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai", "usage", "gatechg", "sync"].concat(VILLAGE),
+    freelancer: ["top", "attn", "kpi", "quick", "btns", "focus", "goals", "report", "agenda", "glance", "overdue", "today", "soon", "flow", "owed", "bill", "tax", "mailcli", "renew", "clients", "week", "cats", "plan", "cash", "events", "todos", "feeds", "gig", "hours", "boards"],
     shop:       ["top", "attn", "kpi", "quick", "btns", "goals", "ship", "sites", "overdue", "today", "soon", "titles", "pre", "runout", "consign", "pubplan", "week", "daily", "returns", "news", "flow", "owed", "rs", "cats", "cash", "report", "feeds", "events", "todos"],
-    creator:    ["top", "attn", "tips", "agenda", "glance", "today", "soon", "news", "pubplan", "recent", "events", "todos", "habits"],
+    creator:    ["top", "attn", "tips", "agenda", "glance", "today", "soon", "news", "pubplan", "recent", "events", "todos", "habits", "listen", "posts", "press", "material"],
     student:    ["top", "attn", "agenda", "glance", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
-    home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "renew", "habits", "events"]
+    home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "renew", "habits", "events", "fridge", "rest"]
   };
   var PROFILE_ORDER = ["all", "freelancer", "shop", "creator", "student", "home"];
   function fromIds(list) { return list.map(function (id) { return { id: id, size: WIDGETS[id].def }; }); }
@@ -864,7 +881,10 @@
     events: ["work"], todos: ["work"], cash: ["money"], ai: ["money", "work"], kpi: ["money", "shop"],
     flow: ["money"], owed: ["money"], titles: ["shop"], quick: "*", btns: "*", focus: ["work"],
     cats: ["money"], plan: ["money"], clients: ["money", "work"], week: ["money", "shop"], goals: "*",
-    glance: ["work", "life"], usage: ["work", "life"], ship: ["shop"], sites: ["shop", "work"], rs: ["money", "shop"], bill: ["money", "work"], pre: ["shop"], runout: ["shop"], daily: ["shop", "money"], tax: ["money", "work"], sync: ["work", "life"], gatechg: ["work"], returns: ["shop"], consign: ["shop", "money"], mailcli: ["work"], news: ["work", "shop"], pubplan: ["work", "shop"], recent: ["work"], renew: ["money", "life"], report: ["money", "work", "shop"]
+    glance: ["work", "life"], usage: ["work", "life"], ship: ["shop"], sites: ["shop", "work"], rs: ["money", "shop"], bill: ["money", "work"], pre: ["shop"], runout: ["shop"], daily: ["shop", "money"], tax: ["money", "work"], sync: ["work", "life"], gatechg: ["work"], returns: ["shop"], consign: ["shop", "money"], mailcli: ["work"], news: ["work", "shop"], pubplan: ["work", "shop"], recent: ["work"], renew: ["money", "life"], report: ["money", "work", "shop"],
+    listen: ["work"], bench: ["work"], gateok: ["work"], gig: ["work"], posts: ["work", "shop"], press: ["work", "shop"],
+    releases: ["work"], roads: ["work"], prs: ["work"], shopgate: ["shop", "work"], rest: ["life"], fridge: ["work", "life"],
+    hours: ["work"], boards: ["work"], material: ["work"]
   };
   // Πίνακας W26: the number row joins a saved layout once, under
   // Attention (today.js keeps the "once" on the device).
@@ -978,7 +998,7 @@
   }
 
   var api = {
-    VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, EXT_MAX: EXT_MAX, isExt: isExt, CUST_MAX: CUST_MAX, isCust: isCust, newCust: newCust, spec: spec, DEFAULT: DEFAULT, SIZES: SIZES,
+    VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, VILLAGE: VILLAGE.slice(), EXT_MAX: EXT_MAX, isExt: isExt, CUST_MAX: CUST_MAX, isCust: isCust, newCust: newCust, spec: spec, DEFAULT: DEFAULT, SIZES: SIZES,
     PROFILES: PROFILES, PROFILE_ORDER: PROFILE_ORDER, profile: profile, profileOf: profileOf,
     defaults: defaults, norm: norm, parse: parse, isDefault: isDefault, ids: ids, hidden: hidden,
     move: move, moveId: moveId, reorder: reorder, add: add, remove: remove, setSize: setSize, nextSize: nextSize,

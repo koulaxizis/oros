@@ -151,6 +151,36 @@
       }
       return out;
     },
+    // Πίνακας Λ9 (BR-TODAY-87, Chris 2026-12-23): the stage of the next
+    // live job. Your own events (series included, household calendars
+    // too) from today to `days` days on (1–60), with their label's
+    // name, earliest first, ≤ 20: { id, date, start, end, title, place,
+    // note (first line), label }. Read-only.
+    next: function (ctx, days) {
+      var OCC = root.OrosCalOccur, cal = OCC ? ctx.readJSON("oros-calendar-data") : null;
+      if (!cal || !Array.isArray(cal.events)) return [];
+      var hh = ctx.readJSON("oros-calendar-hh"), lbl = {};
+      (Array.isArray(cal.labels) ? cal.labels : []).concat(hh && Array.isArray(hh.labels) ? hh.labels : []).forEach(function (l) {
+        if (l && typeof l.id === "string" && typeof l.name === "string") lbl[l.id] = l.name.slice(0, 40);
+      });
+      var all = { events: cal.events.concat(hh && Array.isArray(hh.events) ? hh.events : []), deleted: Array.isArray(cal.deleted) ? cal.deleted : [] };
+      var n = Math.max(1, Math.min(60, Math.floor(Number(days)) || 30)), out = [];
+      for (var e = 0; e <= n && out.length < 20; e++) {
+        var on = ctx.addDays(ctx.today, e);
+        OCC.eventsOn(all, on).forEach(function (ev) {
+          if (out.length >= 20) return;
+          var inst = typeof OCC.instanceOn === "function" ? OCC.instanceOn(ev, on) : null;
+          var first = inst ? inst.date : ev.date;
+          if (first !== on) return;                       // a span counts on its first day
+          var start = inst ? inst.start : (typeof ev.start === "string" ? ev.start : null);
+          var note = typeof ev.note === "string" ? ev.note.split(/\r?\n/).filter(function (x) { return x.trim(); })[0] || "" : "";
+          out.push({ id: String(ev.id || "").slice(0, 80), date: on, start: start || "", end: (inst ? inst.end : ev.end) || "",
+                     title: (typeof ev.title === "string" ? ev.title : "").slice(0, 120), place: (typeof ev.location === "string" ? ev.location.trim() : "").slice(0, 200),
+                     note: note.slice(0, 160), label: lbl[ev.labelId] || "", occ: inst && OCC.validRecur(ev.recur) ? inst.occ : on });
+        });
+      }
+      return out;
+    },
     open: function (target, win) {
       if (target && target.pet === true) {
         if (typeof win.__orosOpenPet === "function") win.__orosOpenPet(null);

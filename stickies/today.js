@@ -63,6 +63,18 @@
       });
       return rows;
     },
+    // Πίνακας Λ24 (BR-TODAY-87, Chris 2026-12-23): the notes on the
+    // fridge. The live notes (not faded), newest first, ≤ 12: id, the
+    // first line (≤ 80), the colour, whether it rings. Read-only.
+    notes: function (ctx) {
+      var C = core(), d = ctx.readJSON(KEY);
+      if (!C || !d) return [];
+      var list = C.live(C.merge(d, null));
+      if (typeof C.newestFirst === "function") list = C.newestFirst(list);
+      return list.slice(0, 12).map(function (n) {
+        return { id: String(n.id), t: String(C.firstLine(n.text) || "").slice(0, 80), c: C.COLORS.indexOf(n.color) >= 0 ? n.color : C.COLORS[0], ring: !!n.ring };
+      });
+    },
     open: function (target, win) {
       var id = target && typeof target.note === "string" ? target.note : "";
       if (win && typeof win.__orosOpenStickies === "function") win.__orosOpenStickies(id);

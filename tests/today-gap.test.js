@@ -184,6 +184,6 @@ test("apps.json loads each provider after its core; the shell passes Sensitive w
   assert.deepEqual(get("transfer").today, ["core.js", "today.js"]);
   assert.deepEqual(get("base").today, ["feed.js", "today.js"]);
   const host = read("today/host.js");
-  assert.equal((host.match(/strict: strictOn\(\)/g) || []).length, 5, "build, agenda, week, the Focus card (BR-TODAY-62) and the week at a glance (BR-TODAY-65)");
+  assert.equal((host.match(/strict: strictOn\(\)/g) || []).length, 6, "build, agenda, week, the Focus card (BR-TODAY-62), the week at a glance (BR-TODAY-65) and the Village rows' provCall (BR-TODAY-87)");
   assert.match(host, /S\.level\(\)/);
 });

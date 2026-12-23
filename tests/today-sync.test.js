@@ -21,7 +21,7 @@ test("the shell gives counts and times only", () => {
 
 test("the widget is on the board, reads only, opens Settings › Sync", () => {
   assert.deepEqual(L.WIDGETS.sync.sizes, ["S", "M", "L"]);
-  assert.equal(L.PROFILES.all[L.PROFILES.all.length - 1], "sync");
+  assert.equal(L.PROFILES.all[L.PROFILES.all.length - 1 - L.VILLAGE.length], "sync", "last before the Village rows (BR-TODAY-87)");
   assert.ok(L.inTab("sync", "work") && L.inTab("sync", "life") && !L.inTab("sync", "money"));
   const tj = read("today/today.js");
   const i = tj.indexOf("  // ---------- Πίνακας proposal 27 (BR-TODAY-77)"), j = tj.indexOf("  // ---------- Πίνακας proposal 31 (BR-TODAY-76)");

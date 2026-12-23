@@ -110,6 +110,19 @@
       Object.keys(t).forEach(function (k) { ms += t[k]; });
       return { ms: ms };
     },
+    // Πίνακας Λ25 (BR-TODAY-87): the week's hourglass. ms per day
+    // between two days (inclusive; a running timer up to now) and the
+    // daily goal in minutes (0 = none). Read-only, no score.
+    days: function (ctx, from, to) {
+      var C = root.orosTimesheetCore;
+      if (!C) return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return null;
+      var t = C.dayTotals(data, from, to, ctx.now), out = {};
+      Object.keys(t).forEach(function (k) { if (t[k] > 0) out[k] = t[k]; });
+      var g = data.prefs && typeof data.prefs.goal === "number" && data.prefs.goal > 0 ? Math.floor(data.prefs.goal) : 0;
+      return { days: out, goal: g };
+    },
     unbilled: function (ctx) {
       var C = root.orosTimesheetCore;
       if (!C || typeof C.unbilled !== "function") return null;

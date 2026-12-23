@@ -49,6 +49,30 @@
         };
       }).concat(starts);
     },
+    // Πίνακας Λ26 (BR-TODAY-87, Chris 2026-12-23): a notice board per
+    // board. The boards that are not archived (templates left out), in
+    // their order, ≤ 12: id, name, each column's name and card count,
+    // and the cards late or due today outside the last column.
+    // Read-only.
+    boards: function (ctx) {
+      var raw = ctx.readJSON(KEY);
+      if (!raw || !Array.isArray(raw.boards)) return [];
+      var out = [];
+      raw.boards.forEach(function (bd) {
+        if (out.length >= 12 || !bd || typeof bd !== "object" || bd.archived || /^tpl-/.test(bd.id || "")) return;
+        var cols = Array.isArray(bd.columns) ? bd.columns : [], late = 0, today = 0;
+        var cl = cols.slice(0, 12).map(function (c, ci) {
+          var cards = c && Array.isArray(c.cards) ? c.cards.filter(function (x) { return x && typeof x === "object"; }) : [];
+          if (ci < cols.length - 1 || cols.length === 1) cards.forEach(function (x) {
+            if (typeof x.due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.due)) return;
+            if (x.due < ctx.today) late++; else if (x.due === ctx.today) today++;
+          });
+          return { id: c && typeof c.id === "string" ? c.id.slice(0, 60) : "", n: c && typeof c.name === "string" ? c.name.slice(0, 40) : "", k: cards.length };
+        });
+        out.push({ id: String(bd.id || "").slice(0, 60), name: typeof bd.name === "string" ? bd.name.slice(0, 60) : "", cols: cl, late: late, today: today });
+      });
+      return out;
+    },
     open: function (target, win) {
       if (!target) return;
       // Πίνακας proposal 16 (BR-TODAY-74): any other target (e.g. the

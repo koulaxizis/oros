@@ -237,7 +237,7 @@
       "mc.hint": "Clients are the emails in CRM and Billing. Counted from what Mail last fetched on this device.",
       "w.consign": "Bookstore consignments", "d.consign": "The shops that hold your books on consignment: copies there, what they should bring, and the next settlement day",
       "cn.due": "settle by {d}", "cn.late": "settlement due since {d}", "cn.none": "no set settlement day", "cn.held": "{n} copies there", "cn.held1": "1 copy there",
-      "cn.value": "≈ {a} to collect", "cn.last": "last settled {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "No books on consignment",
+      "cn.value": "≈ {a} to collect", "cn.last": "last settled {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "No books on consignment", "cn.reprint": "Reprint soon: {l}",
       "w.returns": "Cancellations and refunds", "d.returns": "Your shop's cancelled and refunded orders this month and this year, against the completed ones",
       "rt.mo": "This month", "rt.yr": "This year", "rt.line": "{c} cancelled · {r} refunded", "rt.amt": "{a} refunded", "rt.rate": "{p} of orders",
       "rt.none": "No cancellations or refunds this month", "rt.see": "See them", "rt.seeFor": "See the cancelled and refunded orders of {s}",
@@ -559,7 +559,7 @@
       "mc.hint": "Πελάτες είναι τα email στο CRM και στην Τιμολόγηση. Μετριούνται από ό,τι έφερε τελευταία η Αλληλογραφία σε αυτή τη συσκευή.",
       "w.consign": "Παρακαταθήκες βιβλιοπωλείων", "d.consign": "Τα καταστήματα που έχουν τα βιβλία σου σε παρακαταθήκη: αντίτυπα εκεί, τι πρέπει να φέρουν και η επόμενη εκκαθάριση",
       "cn.due": "εκκαθάριση έως {d}", "cn.late": "η εκκαθάριση εκκρεμεί από {d}", "cn.none": "χωρίς ορισμένη εκκαθάριση", "cn.held": "{n} αντίτυπα εκεί", "cn.held1": "1 αντίτυπο εκεί",
-      "cn.value": "≈ {a} για είσπραξη", "cn.last": "τελευταία εκκαθάριση {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "Κανένα βιβλίο σε παρακαταθήκη",
+      "cn.value": "≈ {a} για είσπραξη", "cn.last": "τελευταία εκκαθάριση {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "Κανένα βιβλίο σε παρακαταθήκη", "cn.reprint": "Ανατύπωση σύντομα: {l}",
       "w.returns": "Ακυρώσεις και επιστροφές", "d.returns": "Οι ακυρωμένες παραγγελίες και οι επιστροφές χρημάτων του καταστήματός σου τον μήνα και τη χρονιά, απέναντι στις ολοκληρωμένες",
       "rt.mo": "Αυτόν τον μήνα", "rt.yr": "Φέτος", "rt.line": "{c} ακυρωμένες · {r} με επιστροφή", "rt.amt": "{a} επιστράφηκαν", "rt.rate": "{p} των παραγγελιών",
       "rt.none": "Καμία ακύρωση ή επιστροφή αυτόν τον μήνα", "rt.see": "Δες τες", "rt.seeFor": "Δες τις ακυρωμένες παραγγελίες και τις επιστροφές του {s}",
@@ -713,10 +713,13 @@
   };
   if (window.orosI18n) window.orosI18n.table(I18N, "today", LANG);
   function t(k, vars) {
-    var s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
+    var s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || vgT(k);
     if (vars) Object.keys(vars).forEach(function (v) { s = s.split("{" + v + "}").join(String(vars[v])); });
     return s;
   }
+  // Πίνακας Λ5–Λ28 (BR-TODAY-87): the Village rows keep their own
+  // words (today/village.js); their names show in Customise too.
+  function vgT(k) { var V = window.OrosTodayVillage; return V && /^[wd]\./.test(k) ? V.t(k) : k; }
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -983,6 +986,18 @@
       localStorage.setItem("oros-today-mailcli", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["mailcli"], ["tax", "mail", "inbox"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας Λ5–Λ28 (BR-TODAY-87): the Village rows join a saved layout
+  // once, after Sync (a row with nothing to show stays hidden).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-village")) return;
+      localStorage.setItem("oros-today-village", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, L.VILLAGE, ["sync", "gatechg", "usage"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1387,6 +1402,7 @@
       renewLoad(res);
       reportLoad(res);
       aiLoad(res);
+      if (window.OrosTodayVillage) window.OrosTodayVillage.load(villageCtx(), L.ids(layout), false);   // BR-TODAY-87
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
         window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
@@ -1871,6 +1887,7 @@
     if (id === "recent") return recentWidget(it);
     if (id === "renew") return renewWidget(it);
     if (id === "report") return reportWidget(it);
+    if (L.VILLAGE.indexOf(id) >= 0) return window.OrosTodayVillage ? window.OrosTodayVillage.widget(id, it, villageCtx()) : null;   // BR-TODAY-87
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -1924,6 +1941,13 @@
              check: checkRow, res: last, focus: sets.mode === "focus", tab: rowLens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
              showAll: function () { setSimple(false); if (last) render(); },
              openSources: function () { setPane = "src"; settingsDialog(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
+  }
+
+  // Πίνακας Λ5–Λ28 (BR-TODAY-87): the Village rows' context.
+  function villageCtx() {
+    var c = attnCtx();
+    c.editing = function () { return editing; };
+    return c;
   }
 
   // Πίνακας items 9 + 12 (BR-TODAY-53): the lines grouped by tab
@@ -4660,7 +4684,7 @@
   var roRes, roSeq = 0;
   function runoutLoad(res) {
     var H = host(), my = ++roSeq;
-    if (!H || typeof H.runout !== "function" || L.ids(layout).indexOf("runout") < 0) return;
+    if (!H || typeof H.runout !== "function" || (L.ids(layout).indexOf("runout") < 0 && L.ids(layout).indexOf("consign") < 0)) return;   // Λ13: consignments warn of a reprint too
     H.runout().then(function (o) {
       if (my !== roSeq) return;
       var was = JSON.stringify(roRes);
@@ -5141,6 +5165,16 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+    // Πίνακας Λ13 (BR-TODAY-87): the titles that run out within 30 days
+    // (Stock's runout, the same rows as Runs out soon) under the shelves
+    // of the partners, so a reprint is ordered in time.
+    var ro = roRes && Array.isArray(roRes.v) ? roRes.v.filter(function (x) { return x.out || x.days <= 30; }) : [];
+    if (ro.length && it.size !== "S") {
+      var rp = el("button", "more cn-reprint late", t("cn.reprint", { l: ro.slice(0, 3).map(function (x) { return x.n; }).join(", ") }));
+      rp.type = "button";
+      rp.addEventListener("click", function () { if (!editing) H.open("stock", { view: "reorder" }); });
+      box.appendChild(rp);
+    }
     return box;
   }
 
