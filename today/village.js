@@ -45,6 +45,7 @@
   var OLD_FILE_MS = 8 * 86400000;            // the contract: written at least every 7 days
   var KINDS = ["decide", "test", "paste", "sign-in", "publish", "send", "reply", "review", "pc", "listen", "see", "device"];
   var PR_STATES = ["review", "ci-red", "queue"];
+  var PRESS_KINDS = ["review", "interview", "mention", "listing", "radio", "tv"];
   var SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
   var YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
   var CTRL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g;
@@ -121,12 +122,15 @@
       if (!out.shop.win) out.shop = null;
     } else out.shop = null;
     out.announce = list(o.announce, 30).map(function (x) {
-      return { date: ymd(x.date), title: plain(x.title, 120), kind: plain(x.kind, 30).toLowerCase() };
+      var k = plain(x.kind, 30).toLowerCase(), tm = /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time) ? x.time : "";
+      return { date: ymd(x.date), title: plain(x.title, 120), kind: k, time: tm, link: https(x.link), done: x.done === true };
     }).filter(function (x) { return x.date && x.title; });
-    // press (Λ15): [{ title, outlet, date, link }]: the newest review
-    // or mention in the press, read when a project writes it.
+    // press (Λ15, CONTRACT-v1 «Press and Instagram»): [{ date, outlet,
+    // kind, title, about, link, quote? }], newest first, at most 20.
     out.press = list(o.press, 20).map(function (x) {
-      return { title: plain(x.title, 120), outlet: plain(x.outlet, 60), date: ymd(x.date), link: https(x.link) };
+      var k = plain(x.kind, 20).toLowerCase();
+      return { title: plain(x.title, 120), outlet: plain(x.outlet, 60), date: ymd(x.date), link: https(x.link),
+               kind: PRESS_KINDS.indexOf(k) >= 0 ? k : "", about: plain(x.about, 80), quote: plain(x.quote, 200) };
     }).filter(function (x) { return x.title && x.date; });
     return out;
   }
@@ -210,21 +214,21 @@
       o.announce.forEach(function (x) {
         var d = dayDiff(today, x.date);
         if (d < 0 || d > days) return;
-        out.push({ p: o.p, name: o.name, updated: o.updated, date: x.date, title: x.title, kind: x.kind, insta: /insta/.test(x.kind) });
+        out.push({ p: o.p, name: o.name, updated: o.updated, date: x.date, time: x.time, title: x.title, kind: x.kind, link: x.link, done: x.done, insta: x.kind === "instagram" });
       });
     });
     return out.sort(function (a, b) {
-      return a.date < b.date ? -1 : a.date > b.date ? 1 : (b.insta - a.insta) || byName(a, b);
+      return a.date < b.date ? -1 : a.date > b.date ? 1 : (b.insta - a.insta) || (a.time < b.time ? -1 : a.time > b.time ? 1 : 0) || byName(a, b);
     });
   }
-  // Λ15: the newest press items of the last 60 days, newest first.
+  // Λ15: the newest press items of the last 30 days, newest first.
   function press(offices, today) {
     var out = [];
     offices.forEach(function (o) {
       o.press.forEach(function (x) {
         var age = dayDiff(x.date, today);
-        if (age < 0 || age > 60) return;
-        out.push({ p: o.p, name: o.name, updated: o.updated, title: x.title, outlet: x.outlet, date: x.date, link: x.link });
+        if (age < 0 || age > 30) return;
+        out.push({ p: o.p, name: o.name, updated: o.updated, title: x.title, outlet: x.outlet, date: x.date, link: x.link, kind: x.kind, about: x.about, quote: x.quote });
       });
     });
     return out.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : byName(a, b); });
@@ -329,7 +333,7 @@
       "g.n": "{n} waiting", "g.n1": "1 waiting", "g.folder": "folder access", "g.delete": "delete {n}", "g.screen": "{app}",
       "g.open": "See them", "g.exp": "expires {d}",
       "gig.today": "today", "gig.tomorrow": "tomorrow", "gig.in": "in {n} days", "gig.at": "at {t}", "gig.route": "Directions", "gig.none": "No event with a work label in the next 30 days.",
-      "p.insta": "Instagram", "p.today": "Today", "p.none": "No post planned this week.",
+      "p.insta": "Instagram", "p.done": "posted", "pk.review": "review", "pk.interview": "interview", "pk.mention": "mention", "pk.listing": "listing", "pk.radio": "radio", "pk.tv": "TV", "p.today": "Today", "p.none": "No post planned this week.",
       "r.warn": "the site shows {v}", "r.ok": "site up to date",
       "rd.next": "next: {t}", "rd.done": "{d} of {n} done", "rd.hold": "held back by: {t}", "rd.late": "late", "rd.end": "every stop done",
       "pr.review": "for your review", "pr.ci-red": "red CI", "pr.queue": "merge queue",
@@ -370,7 +374,7 @@
       "g.n": "{n} περιμένουν", "g.n1": "1 περιμένει", "g.folder": "πρόσβαση σε φάκελο", "g.delete": "διαγραφή {n}", "g.screen": "{app}",
       "g.open": "Δες τις", "g.exp": "λήγει {d}",
       "gig.today": "σήμερα", "gig.tomorrow": "αύριο", "gig.in": "σε {n} μέρες", "gig.at": "στις {t}", "gig.route": "Διαδρομή", "gig.none": "Καμία εκδήλωση με ετικέτα δουλειάς τις επόμενες 30 μέρες.",
-      "p.insta": "Instagram", "p.today": "Σήμερα", "p.none": "Καμία ανάρτηση αυτή την εβδομάδα.",
+      "p.insta": "Instagram", "p.done": "δημοσιεύτηκε", "pk.review": "κριτική", "pk.interview": "συνέντευξη", "pk.mention": "αναφορά", "pk.listing": "καταχώριση", "pk.radio": "ραδιόφωνο", "pk.tv": "τηλεόραση", "p.today": "Σήμερα", "p.none": "Καμία ανάρτηση αυτή την εβδομάδα.",
       "r.warn": "το site δείχνει {v}", "r.ok": "το site είναι ενημερωμένο",
       "rd.next": "επόμενο: {t}", "rd.done": "{d} από {n} έγιναν", "rd.hold": "κρατά πίσω: {t}", "rd.late": "αργεί", "rd.end": "όλες οι στάσεις έγιναν",
       "pr.review": "για έλεγχο", "pr.ci-red": "κόκκινο CI", "pr.queue": "ουρά merge",
@@ -711,7 +715,7 @@
     var ul = el("ul", "rs-list vg-list");
     rows.slice(0, cap(it)).forEach(function (x) {
       var day = x.date === today ? t("p.today") : dShort(x.date);
-      ul.appendChild(row(x.insta ? "vg-insta" : "", x.name, x.title, [day, x.insta ? t("p.insta") : x.kind].filter(Boolean).join(" · ") + (it.size !== "S" ? " · " + fresh(x.updated) : ""), "", false));
+      ul.appendChild(row(x.insta ? "vg-insta" : "", x.name, x.title, [day, x.time, x.insta ? t("p.insta") : x.kind, x.done ? t("p.done") : ""].filter(Boolean).join(" · ") + (it.size !== "S" ? " · " + fresh(x.updated) : ""), x.link, false));
     });
     box.appendChild(ul);
     return box;
@@ -722,7 +726,9 @@
     if (st !== false) return st;
     var ul = el("ul", "rs-list vg-list");
     rows.slice(0, it.size === "S" ? 1 : cap(it)).forEach(function (x) {
-      ul.appendChild(row("", x.name, x.title, [x.outlet, dShort(x.date)].filter(Boolean).join(" · ") + (it.size !== "S" ? " · " + fresh(x.updated) : ""), x.link, false));
+      var sub = [x.outlet, x.kind ? t("pk." + x.kind) : "", x.about, dShort(x.date)].filter(Boolean).join(" · ");
+      if (it.size !== "S" && x.quote) sub += " · «" + x.quote + "»"; // i18n-inline-ok: quote marks around the outlet's own words
+      ul.appendChild(row("", x.name, x.title, sub + (it.size !== "S" ? " · " + fresh(x.updated) : ""), x.link, false));
     });
     box.appendChild(ul);
     return box;

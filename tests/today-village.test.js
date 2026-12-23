@@ -77,13 +77,20 @@ test("releases of 7 days with the site warning; roads; PRs red first; shop gate 
   assert.equal(sh[0].old, true, "a check older than 48 hours warns");
 });
 
-test("today's post puts Instagram first; press keeps 60 days, newest first", () => {
+test("today's post puts Instagram first; press keeps 30 days, newest first", () => {
   const o = V.parse(office({
-    announce: [{ date: "2026-12-23", title: "Newsletter", kind: "newsletter" }, { date: "2026-12-23", title: "Cover", kind: "instagram" }, { date: "2027-01-10", title: "Later" }],
-    press: [{ title: "Review", outlet: "Paper", date: "2026-12-10" }, { title: "Old", date: "2026-09-01" }, { title: "Mention", date: "2026-12-20" }]
+    announce: [{ date: "2026-12-23", title: "Newsletter", kind: "newsletter" }, { date: "2026-12-23", title: "Cover", kind: "instagram", time: "18:30", link: "https://instagram.com/p/x", done: true }, { date: "2026-12-23", title: "Bad", kind: "instagram", time: "25:00", link: "javascript:alert(1)" }, { date: "2027-01-10", title: "Later" }],
+    press: [{ title: "Review", outlet: "Paper", date: "2026-12-10", kind: "review", quote: "q".repeat(300) }, { title: "Old", date: "2026-11-20" }, { title: "Mention", date: "2026-12-20" }]
   }));
-  assert.deepEqual(V.posts([o], "2026-12-23", 6).map((x) => x.title), ["Cover", "Newsletter"]);
-  assert.deepEqual(V.press([o], "2026-12-23").map((x) => x.title), ["Mention", "Review"]);
+  const ps = V.posts([o], "2026-12-23", 6);
+  assert.deepEqual(ps.map((x) => x.title), ["Bad", "Cover", "Newsletter"]);
+  assert.deepEqual([ps[1].time, ps[1].link, ps[1].done, ps[1].insta], ["18:30", "https://instagram.com/p/x", true, true]);
+  assert.deepEqual([ps[0].time, ps[0].link, ps[0].done], ["", "", false]);
+  const pr = V.press([o], "2026-12-23");
+  assert.deepEqual(pr.map((x) => x.title), ["Mention", "Review"]);
+  assert.equal(pr[1].kind, "review");
+  assert.ok(pr[1].quote.length <= 200);
+  assert.equal(V.press([o], "2027-01-12").length, 1);
 });
 
 test("Λ6: the inbox next to the office folder and an entry that approves nothing", () => {
