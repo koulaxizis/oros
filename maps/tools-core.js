@@ -82,7 +82,7 @@
     en: { m: "m", km: "km", m2: "m²", ha: "ha", km2: "km²" },
     el: { m: "μ.", km: "χλμ.", m2: "τ.μ.", ha: "στρ.", km2: "τ.χλμ." }
   };
-  // Pack languages (de…): UNITS[code] from the "maps" pack, English fallback.
+  // Pack languages (fr…): UNITS[code] from the "maps" pack, English fallback.
   if (typeof window !== "undefined" && window.orosI18n) window.orosI18n.table(UNITS, "maps", window.orosI18n.lang());
   function fmtLen(m, lang) {
     if (!(m >= 0)) return "";

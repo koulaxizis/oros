@@ -258,12 +258,11 @@ test("the wiring: the Fonts dialog, the style editor, packages carry the font fi
   assert.match(read("layout/layout.js"), /T\.setFetcher\(LY\.F\.fetcher\)/);
   assert.match(read("layout/editor.js"), /LY\.F\.register\(doc\)/);
   // every new string in English, Greek and German
-  const ly = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const ly = read("layout/layout.js");
   ["fp.more", "fp.title", "fp.mine", "fp.loading", "fp.add", "fp.addHint", "fp.none", "fp.free", "fp.search", "fp.greek", "fp.offline", "fp.noMatch",
    "fp.hasGreek", "fp.moreHits", "fp.v.r", "fp.v.b", "fp.v.i", "fp.v.bi", "fp.err.size", "fp.err.type", "fp.err.outlines", "fp.err.restricted",
    "fp.err.disk", "fp.added", "imp.fontFail", "rb.fontsSame"].forEach((k) => {
     assert.equal(ly.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   // what the dialog uses exists
   const fp = read("layout/fontpick.js");

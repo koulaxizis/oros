@@ -3,6 +3,62 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.83.00
+- **AI usage on the desktop.** A new widget shows four rings: your Claude plan (5-hour and weekly limits, read on your computer while Claude Code runs, otherwise a link to claude.ai), the Claude API (spent this month against the Assistant's monthly cap), Cloudflare Workers AI (today's free neurons) and Groq (from the Assistant's own calls, or one small check when you press Refresh). Each ring says how much is used, how much is left and when it resets.
+- **A clearer AI card in the taskbar.** It now names the source that is closest to its limit, for example «Groq 38%» with «left» and the time until it resets, and its panel lists every limit with Refresh and Usage settings. You get one notice at 80% and one at 100%.
+- **AI keys in Settings.** Connected services has an AI usage group: a Cloudflare token with Account Analytics Read only, and an Anthropic Admin key that stays on the one computer where you enter it and is never synced. Settings › Connected services › AI usage sets how often orOS checks.
+
+## Version 10.82.00
+- **Sample instruments in REAPER songs.** In a song linked to REAPER, a sample instrument (orOS Sounds or your own) becomes a NULL Sample Keys set the first time you choose it, so REAPER plays the same notes from the same file. Save to REAPER puts the set beside the song; in REAPER, the orOS Studio script's «Use this song's sample sets» copies it where NULL Sample Keys finds it (NULL JSFX after 4.6).
+- **Print for REAPER.** A clip whose sound only Studio makes (stretched with the pitch kept, moved in semitones, formants, stretch markers, a pitch envelope, reversed) is printed every time you save to REAPER: REAPER plays exactly the sound Studio plays, and the take it came from stays one click away. A clip you add from outside the song's folder (a stem, a recording) is copied into its Media folder.
+
+## Version 10.81.03
+- **Imports that wait for an app.** When you import a backup while some apps are closed, each app joins the imported data with its own the first time it opens. Settings › Sync now lists the apps that are still waiting, with an Open button for each.
+
+## Version 10.81.02
+- **Studio sound packs.** A pack with one damaged sample now plays without it instead of failing to load. Two empty tap samples were removed from the percussion pack, which had stopped loading because of them.
+
+## Version 10.81.01
+- **PDFs through orOS Gate.** Claude can read PDFs through orOS Gate again (files, mail attachments, items): every PDF read failed. Each read also left part of the PDF reader in memory, so on a computer left on for long, as on orOS USB, orOS slowed down and crashed. Mail’s PDF preview and Sign’s pages free their memory too.
+
+## Version 10.81.00
+- **English and Greek.** orOS speaks English and Greek. German is gone; anyone who wants orOS in their language can help translate it (Settings › Language & search).
+
+## Version 10.80.00
+- **Ask the AI in every app.** Turn on `“Ask the AI to…” in every app’s right-click menu` in the Assistant's Settings. Then right-click something in any app (on a phone, press and hold) and choose `Ask the AI to…`: a line opens inside the app's window where you write what you want done with what you clicked. Nothing changes before you press `Apply`, and `Undo` takes it back. Montage gets a right-click menu on its clips, and the AI can remove the silences of a clip. With `Send it to Claude through orOS Gate` the request is kept for Claude, who sees it through orOS Gate. Never in Passwords; personal apps only when you allow it, read only.
+
+## Version 10.79.00
+- **Islands in the top bar, one per group.** With the look `Islands` the bar now floats each group on its own: the menu with its actions, the open apps (on the USB also program windows such as Claude or REAPER), the cards, the status icons, and the clock with Quick settings.
+
+## Version 10.78.00
+- **Satellite imagery for mapping.** Maps › Layers › Satellite imagery offers only imagery that may be traced for OpenStreetMap, dated Esri Wayback images with the capture date, the map drawn over the image, and side-by-side compare.
+
+## Version 10.77.00
+- **Every tool in one place.** Help › Tools lists every tool orOS works with and where it lives; Help › Everything by hand shows the button for each job of the Assistant and Claude. Settings › System › Tools shows them too and installs the programs on this computer.
+- **New buttons.** Studio › Rhythms, Shop › Change (prices, stock, texts, drafts, orders, sales, coupons), Pad › Tools › Site check.
+- **A free model on this device.** The Assistant offers a free model on this device when no AI is set up or you are offline.
+
+## Version 10.76.00
+- **Studio plays cleanly on phones.** On Android, Studio's live effects made playback sound distorted. Phone mode (on by itself on a touch screen, a switch in Studio's settings) prepares tracks with effects and instruments in memory before playing; fader, pan, mute and solo stay live. Folder and master effects, sidechain and Bridge plugins play without effects there, and a note says so.
+- **Light playback.** When a computer cannot keep up, Studio offers to prepare the heaviest tracks in memory too (Yes, Always or No, and a button in Performance).
+
+## Version 10.75.00
+- **Picture AI that tells you when it fails.** Photo Lab and Atelier no longer save an unchanged picture as "applied": a failed AI step stops the batch and says why, and with no key of your own orOS falls back to the free AI Horde. Claude can start a long AI job through orOS Gate and find the result in the change history later. Settings › Pictures finds a ComfyUI or Stable Diffusion WebUI on your computer, lists its models and explains how to let orOS reach it.
+- **Better pictures, on your device.** A high quality background cut-out on the graphics card (BiRefNet), AVIF files and smaller PNG files (jSquash), print CMYK as JPG or TIFF with the Coated FOGRA39 profile, and a picture's information (creator, copyright, credit, title, description) to read and write in Files and Photo Lab.
+- **PDF check and compress in Files**, with qpdf on your device: right-click a PDF for `Check PDF` or `Make PDF smaller`. The OCR text view opens a new Writer document, and Writer saves OpenDocument text (.odt). Mockups know the 17 × 24 and 14.5 × 20.5 sizes and a periodical's thin soft cover.
+- **Programs on your computer, with a guide for each.** Files and Photo Lab can run a fixed list of actions of Ghostscript, qpdf, ImageMagick, ExifTool, Tesseract, FFmpeg, Pandoc, Blender and Real-ESRGAN on your computer through the orOS Bridge, nothing else. Each program has a guide in Help: what orOS does without it, which apps use it and how to install it from the Software Center.
+- **orOS Drive's upload queue.** In Files, orOS Drive's `Waiting on the computer` shows what each computer still has to upload, and `Send first` moves a file to the front (with the next orOS Drive release on the computer, after 0.11.1). Claude asks for a computer's file the same way when it needs one.
+
+## Version 10.74.00
+- **Series of mails in Newsletter.** A list's card now has `Series of mails`: a few mails one after the other, each one of your templates, a number of days after someone signs up (form, e-mail or the shop's checkout) or gets a tag, for example a welcome in three mails on day 0, 3 and 7. A new series is off until you turn it on; someone who leaves the list gets nothing more from it, and nobody gets more than one mail of a series a day. If orOS was closed and mails are more than a day late, Today tells you.
+
+## Version 10.73.00
+- **The fixed book price, everywhere it matters.** For 18 months from a book's release month, Greek law 4549/2018 allows at most 10% off its price. Publishing now shows each title's «Fixed book price until …», the lowest price to the public per format, a filter and a choice for year-only dates and magazines. Calendar and Today tell you the day a book's price becomes free, up to 30 days before. Stock's till, Shop, invoices and quotes warn when a book would sell under 90%, and you can name an allowed buyer (a bookshop, the author, a cultural body). Nothing is ever blocked. Claude can read the window and set a release month through orOS Gate.
+
+## Version 10.72.00
+- **Emoji sit right in your designs.** An emoji in a text (🎂 at the start of a title, a flag, a family) now takes the room it is drawn with, so it no longer overlaps the next letters in Atelier and Layout, on screen and in exports, with letter spacing too.
+- **Claude can copy and delete whole Atelier designs.** Through orOS Gate, Claude can make a copy of a design to fill in (your template stays as it is) and delete a design, always only after you press Delete on your device; Undo brings it back. Claude can also give a new text its italics, effect, spacing and transparency in one step, and tell apart two designs with the same name.
+
 ## Version 10.71.01
 - **Approving Claude's questions works from any device.** In Settings › Connected services › orOS Gate › Waiting approvals, Approve is now your yes for an edit that removes things, so the edit no longer stops at a second question that was easy to miss. The list says at once that it is answering, then what is still waiting and why. A file deletion that no device could ask you about now waits in this list. Before, it was refused.
 

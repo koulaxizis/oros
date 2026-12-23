@@ -849,7 +849,7 @@
   // An amount in cents, as a plain number in the person's language (the
   // rule does not know the currency; Budget and Stock keep their own).
   function amountText(cents, lang) {
-    var v = cents / 100, loc = lang === "el" ? "el-GR" : lang === "de" ? "de-DE" : "en-GB";
+    var v = cents / 100, loc = lang === "el" ? "el-GR" : "en-GB";
     try { return new Intl.NumberFormat(loc, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(v); }
     catch (e) { return String(v); }
   }

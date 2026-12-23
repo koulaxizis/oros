@@ -38,14 +38,12 @@ test("the widget is on the board, reads only, opens Settings › Sync", () => {
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.sync", "d.sync", "sy.off", "sy.offline", "sy.err", "sy.busy", "sy.ok", "sy.last", "sy.files", "sy.files1", "sy.fileErr",
    "sy.wait", "sy.wait1", "sy.held", "sy.held1", "sy.bk", "sy.bkNone", "sy.open"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Sync` shows whether/);
   assert.match(read("today/help.el.txt"), /`Συγχρονισμός` δείχνει/);
-  assert.match(read("i18n/de/help/today.txt"), /`Synchronisierung` zeigt/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-77 · sync and orOS Drive state/);
 });

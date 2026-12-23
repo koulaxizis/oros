@@ -387,7 +387,7 @@
       return l === "el" ? "el" : "en";
     } catch (e) { return "en"; }
   }
-  // orosI18n (../i18n.js) knows pack languages (German); the receive page
+  // orosI18n (../i18n.js) knows pack languages; the receive page
   // outside orOS has no stored choice, so it follows the browser.
   var I18N = window.orosI18n || null;
   var LANG = I18N ? I18N.lang() : appLang();

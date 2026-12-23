@@ -438,7 +438,22 @@
     });
     gr = gr.filter(function (g) { return used[g.id]; });   // a group with no layers goes
     if (gr.length) d.gr = gr;
+    var meta = normMeta(raw.meta);
+    if (meta) d.meta = meta;
     return d;
+  }
+  // IMG-META: who made the picture, written into every exported
+  // JPEG/PNG/WebP (../imgmeta.js). "" = removed on purpose.
+  var META_MAX = { creator: 200, copyright: 300, credit: 200, title: 200, description: 2000 };
+  function normMeta(m) {
+    if (!m || typeof m !== "object" || Array.isArray(m)) return null;
+    var out = {}, any = false;
+    Object.keys(META_MAX).forEach(function (k) {
+      if (typeof m[k] !== "string") return;
+      out[k] = m[k].replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim().slice(0, META_MAX[k]);
+      any = true;
+    });
+    return any ? out : null;
   }
 
   // ---------- Guides, saved selections, back link ----------
@@ -590,7 +605,7 @@
     newProjectId: newProjectId, newLayerId: newLayerId,
     limitsFor: limitsFor, fitSize: fitSize, normSize: normSize,
     tileKey: tileKey, parseTileKey: parseTileKey,
-    normLayer: normLayer, normDoc: normDoc, newDoc: newDoc, tilesOf: tilesOf,
+    normLayer: normLayer, normDoc: normDoc, normMeta: normMeta, META_MAX: META_MAX, newDoc: newDoc, tilesOf: tilesOf,
     tileOwners: tileOwners, ownerOf: ownerOf, ADJ: ADJ, ADJ_IDS: ADJ_IDS, FX_SPEC: FX_SPEC, FX_IDS: FX_IDS,
     normGuides: normGuides, normBack: normBack, MAX_SELS: MAX_SELS,
     normAdj: normAdj, normFx: normFx, normMask: normMask, fxPad: fxPad,

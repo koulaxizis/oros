@@ -69,16 +69,14 @@ test("Quick settings: the pill next to Screenshot, the time while it runs, its s
   assert.equal(QS.recSub(null, t), "");
   assert.equal(QS.recSub({ ms: 65000, paused: false }, t), "1:05");
   assert.equal(QS.recSub({ ms: 3725000, paused: true }, t), "Paused 1:02:05");
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["qs.rec", "qs.rec.stop", "qs.rec.more", "qs.rec.paused", "qs.rec.file", "qs.rec.saved",
                    "qs.rec.fail", "qs.rec.nomic", "qs.rec.limit", "qs.rec.nosave"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   assert.match(read("capture/app.js"), /target\.rec === "settings"/);
   assert.match(read("capture/help.en.txt"), /Screen recording records a video/);
   assert.match(read("capture/help.el.txt"), /η Εγγραφή οθόνης γράφει βίντεο/);
-  assert.match(read("i18n/de/help/capture.txt"), /Bildschirmaufnahme ein Video auf/);
 });
 
 test("Android: the orOS app records the phone's screen (consent, foreground service, Movies › orOS)", () => {

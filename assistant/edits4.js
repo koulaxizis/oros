@@ -253,7 +253,7 @@
   var PB_ROLE = [["by", "a"], ["translator", "t"], ["illustrator", "i"], ["editor", "e"], ["cover_designer", "c"], ["narrator", "n"], ["other", "o"]];
   var PB_TEXT = [["title", "t", 200, 1], ["subtitle", "sub", 200, 1], ["series", "ser", 120, 1], ["series_no", "sn", 12, 1], ["language", "lang", 40, 1],
                  ["keywords", "kw", 400, 1], ["blurb", "blurb", 4000, 0], ["bio", "bio", 3000, 0], ["note", "notes", 4000, 0]];
-  var PB_KEYS = ["title", "subtitle", "series", "series_no", "language", "keywords", "blurb", "bio", "note", "status", "date",
+  var PB_KEYS = ["title", "subtitle", "series", "series_no", "language", "keywords", "blurb", "bio", "note", "status", "date", "release_month", "fixed_price",
                  "by", "translator", "illustrator", "editor", "cover_designer", "narrator", "other", "formats", "royalties",
                  "release_type", "record_label", "genre", "p_line", "c_line", "tracks", "editions"];
   // PB-MUS (wave M2): a music release's own fields, tracks and editions.
@@ -409,7 +409,7 @@
     function who(r) { return t.ppl.filter(function (p) { return p.r === r; }).map(function (p) { return p.n; }).join(", "); }
     var others = t.ppl.filter(function (p) { return "aite".indexOf(p.r) < 0; }).map(function (p) { return p.n + " (" + ({ c: "cover", n: "narrator", o: "other" })[p.r] + ")"; });
     return { title: t.t, sub: t.sub, by: who("a"), translator: who("t"), illustrator: who("i"), editor: who("e"), credits: others.join(", "),
-             series: t.ser + (t.sn ? " #" + t.sn : ""), status: pbStName(t.st), release: t.rel, lang: t.lang,
+             series: t.ser + (t.sn ? " #" + t.sn : ""), status: pbStName(t.st), release: t.rel + (t.relp === "y" ? " (year only)" : "") + (t.fpx ? " \u00b7 no fixed book price (" + (t.fpx === "issn" ? "magazine" : "free") + ")" : ""), lang: t.lang,
              format: t.fmts.map(pbFmtLine).join("\n"),
              royalty: (t.roy || []).map(function (r) { return r.n + " " + r.pct + "% " + r.base + (r.k ? " " + pbKind(r.k) : "") + (r.adv ? " advance " + r.adv.toFixed(2) : ""); }).join("\n"),
              kw: t.kw, blurb: t.blurb, bio: t.bio, note: t.notes };
@@ -565,7 +565,22 @@
       if (!has(PB_ST, s.status)) return bad("A Publishing title's status is idea, production, released or out_of_print.");
       v.st = PB_ST[s.status];
     }
-    if (has(s, "date")) v.rel = s.date;
+    if (has(s, "date")) { v.rel = s.date; delete v.relp; }
+    // FBP: a release month (YYYY-MM) or only a year (YYYY: counted from January, «month missing»)
+    if (has(s, "release_month")) {
+      if (has(s, "date")) return bad("Give date or release_month, not both.");
+      var rm = String(s.release_month).trim();
+      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(rm)) { v.rel = rm + "-01"; delete v.relp; }
+      else if (/^\d{4}$/.test(rm)) { v.rel = rm + "-01-01"; v.relp = "y"; }
+      else return bad("release_month is YYYY-MM (e.g. 2026-02), or YYYY when only the year is known.");
+    }
+    if (has(s, "fixed_price")) {
+      var fx = String(s.fixed_price);
+      if (fx === "applies") delete v.fpx;
+      else if (fx === "magazine") v.fpx = "issn";
+      else if (fx === "free") v.fpx = "free";
+      else return bad("fixed_price is applies, magazine or free.");
+    }
     var ppl = v.ppl;
     for (i = 0; i < PB_ROLE.length; i++) {
       var rk = PB_ROLE[i][0], r = PB_ROLE[i][1];

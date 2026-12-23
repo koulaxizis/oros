@@ -161,6 +161,7 @@
       "bk.head": "Header", "bk.foot": "Footer", "bk.social": "Social icons", "bk.noLogo": "No logo", "bk.pickLogo": "Choose logo", "bk.noLogoBtn": "Remove logo", "bk.logoW": "Logo width", "bk.headT": "Name", "bk.headSub": "Line under the name (optional)", "bk.linkText": "Link text", "bk.linkRemove": "Remove this link", "bk.linkAdd": "Link", "bk.iconStyle": "Icons", "bk.ist.c": "Brand colours", "bk.ist.d": "Dark", "bk.ist.l": "Light (for dark backgrounds)", "bk.iconSize": "Size", "bk.network": "Network", "bk.netRemove": "Remove this network", "bk.netAdd": "Network", "bk.footHint": "Your address and the unsubscribe link are always added below the footer.", "bk.makeDefault": "Use in every new issue of this list", "bk.isDefault": "Used in every new issue of this list", "bk.defHeadDone": "New issues of this list start with this header", "bk.defFootDone": "New issues of this list end with this footer",
       "ed.undo": "Undo", "ed.redo": "Redo", "bk.list": "List", "bk.quote": "Quote", "bk.sp": "Space", "bk.drag": "Drag to move (or use the arrow keys)", "bk.newer": "Newer block", "bk.newerHint": "This block was made in a newer orOS. Update orOS on this device to see and edit it; it is kept as it is.", "bk.settings": "Block settings", "bk.dup": "Duplicate", "bk.full": "Too many blocks: remove one first", "bk.moved": "Moved to position {n}", "bk.level": "Size", "bk.listPh": "One item per line", "bk.listKind": "Kind", "bk.bullets": "Bullets", "bk.numbers": "Numbers", "bk.by": "Who said it (optional)", "bk.height": "Height", "bk.lineStyle": "Style", "bk.hr.solid": "Solid", "bk.hr.dashed": "Dashed", "bk.hr.dotted": "Dotted", "bk.thick": "Thickness", "bk.width": "Width", "bk.lineColor": "Own line colour", "bk.btnN": "Button {n}", "bk.btnRemove": "Remove this button", "bk.btnStyle": "Style", "bk.fill": "Filled", "bk.outline": "Outline", "bk.full100": "Full width", "bk.btnAdd": "Button next to it", "bk.align": "Alignment", "bk.al.left": "Left", "bk.al.center": "Centre", "bk.al.right": "Right", "bk.pad": "Space above and below", "bk.bg": "Background colour", "sty.font": "Font", "sty.font.sans": "Sans serif", "sty.font.serif": "Serif", "sty.font.mono": "Monospace", "sty.hs": "Headings", "sty.hs.s": "Small", "sty.hs.m": "Medium", "sty.hs.l": "Large", "sty.btn": "Buttons", "sty.btn.round": "Rounded", "sty.btn.square": "Square", "sty.btn.pill": "Pill", "sty.link": "Own link colour", "sty.bg": "Own e-mail background", "ck.newerBlock": "This issue has a block made in a newer orOS. Update orOS on this device before sending it.",
       "lists.rss": "RSS to e-mail",
+      "lists.ser": "Series of mails", "ser.title": "Series of mails", "ser.none": "No series yet. A series sends a few mails one after the other, each a template, a number of days after someone signs up or gets a tag (for example a welcome in 3 mails: day 0, 3 and 7).", "ser.hint": "Series run on this list's sending device while orOS is open. A new series is off until you turn it on.", "ser.add": "New series", "ser.edit": "Series of mails", "ser.name": "Name", "ser.unnamed": "Series without a name", "ser.trig": "Starts when", "ser.trig.join": "someone signs up (form, e-mail or checkout)", "ser.trig.tag": "someone gets a tag", "ser.tag": "Tag", "ser.old": "Also people who already have the tag", "ser.joinHint": "Only people who confirm after you turn the series on, within 30 days. People you import or add by hand do not get it.", "ser.tagHint": "Someone who loses the tag or leaves the list gets no more mails of the series.", "ser.steps": "Mails", "ser.tpl": "Template", "ser.days": "Days after the start", "ser.addStep": "Add a mail", "ser.rmStep": "Remove", "ser.on": "On", "ser.onHint": "Someone who leaves the list gets nothing more from it. One mail a day at most per person and series.", "ser.byJoin": "on sign-up", "ser.byTag": "on tag “{t}”", "ser.nSteps": "{n} mails", "ser.off": "off", "ser.stats": "{a} in it, {b} finished", "ser.late": "{n} late", "ser.full": "You have the most series there can be (20).", "ser.stepsFull": "A series has at most 10 mails.", "ser.noTpl": "Save an issue as a template first: each mail of a series is a template.", "ser.badTag": "Write the tag that starts the series.", "ser.noSteps": "Add at least one mail.",
       "rss.title": "RSS to e-mail", "rss.none": "No feeds yet. Pick one of your Reader feeds or any feed address, and orOS makes an issue from its new articles on the day you choose.",
       "rss.add": "Add a feed", "rss.edit": "RSS to e-mail", "rss.src": "Feed", "rss.other": "Another address…",
       "rss.noReader": "You have no feeds in Reader: type the feed address.", "rss.url": "Feed address", "rss.name": "Name (used in the subject)",
@@ -395,6 +396,7 @@
       "bk.head": "Κεφαλίδα", "bk.foot": "Υποσέλιδο", "bk.social": "Εικονίδια social", "bk.noLogo": "Χωρίς λογότυπο", "bk.pickLogo": "Επιλογή λογοτύπου", "bk.noLogoBtn": "Αφαίρεση λογοτύπου", "bk.logoW": "Πλάτος λογοτύπου", "bk.headT": "Όνομα", "bk.headSub": "Γραμμή κάτω από το όνομα (προαιρετικά)", "bk.linkText": "Κείμενο συνδέσμου", "bk.linkRemove": "Αφαίρεση αυτού του συνδέσμου", "bk.linkAdd": "Σύνδεσμος", "bk.iconStyle": "Εικονίδια", "bk.ist.c": "Χρώματα του κάθε δικτύου", "bk.ist.d": "Σκούρα", "bk.ist.l": "Ανοιχτά (για σκούρο φόντο)", "bk.iconSize": "Μέγεθος", "bk.network": "Δίκτυο", "bk.netRemove": "Αφαίρεση αυτού του δικτύου", "bk.netAdd": "Δίκτυο", "bk.footHint": "Η διεύθυνσή σου και ο σύνδεσμος κατάργησης εγγραφής μπαίνουν πάντα κάτω από το υποσέλιδο.", "bk.makeDefault": "Χρήση σε κάθε νέο τεύχος της λίστας", "bk.isDefault": "Μπαίνει σε κάθε νέο τεύχος της λίστας", "bk.defHeadDone": "Τα νέα τεύχη της λίστας θα ξεκινούν με αυτή την κεφαλίδα", "bk.defFootDone": "Τα νέα τεύχη της λίστας θα τελειώνουν με αυτό το υποσέλιδο",
       "ed.undo": "Αναίρεση", "ed.redo": "Επανάληψη", "bk.list": "Λίστα", "bk.quote": "Παράθεση", "bk.sp": "Κενό", "bk.drag": "Σύρε για μετακίνηση (ή με τα βελάκια)", "bk.newer": "Νεότερο block", "bk.newerHint": "Αυτό το block φτιάχτηκε σε νεότερο orOS. Ενημέρωσε το orOS σε αυτή τη συσκευή για να το δεις και να το αλλάξεις· μένει όπως είναι.", "bk.settings": "Ρυθμίσεις block", "bk.dup": "Διπλασιασμός", "bk.full": "Πάρα πολλά blocks: αφαίρεσε πρώτα ένα", "bk.moved": "Μετακινήθηκε στη θέση {n}", "bk.level": "Μέγεθος", "bk.listPh": "Ένα στοιχείο σε κάθε γραμμή", "bk.listKind": "Είδος", "bk.bullets": "Κουκκίδες", "bk.numbers": "Αριθμοί", "bk.by": "Ποιος το είπε (προαιρετικά)", "bk.height": "Ύψος", "bk.lineStyle": "Στυλ", "bk.hr.solid": "Συνεχής", "bk.hr.dashed": "Διακεκομμένη", "bk.hr.dotted": "Με τελείες", "bk.thick": "Πάχος", "bk.width": "Πλάτος", "bk.lineColor": "Δικό της χρώμα γραμμής", "bk.btnN": "Κουμπί {n}", "bk.btnRemove": "Αφαίρεση αυτού του κουμπιού", "bk.btnStyle": "Στυλ", "bk.fill": "Γεμάτο", "bk.outline": "Περίγραμμα", "bk.full100": "Σε όλο το πλάτος", "bk.btnAdd": "Κουμπί δίπλα", "bk.align": "Στοίχιση", "bk.al.left": "Αριστερά", "bk.al.center": "Κέντρο", "bk.al.right": "Δεξιά", "bk.pad": "Κενό πάνω και κάτω", "bk.bg": "Χρώμα φόντου", "sty.font": "Γραμματοσειρά", "sty.font.sans": "Χωρίς πατούρες", "sty.font.serif": "Με πατούρες", "sty.font.mono": "Σταθερού πλάτους", "sty.hs": "Επικεφαλίδες", "sty.hs.s": "Μικρές", "sty.hs.m": "Μεσαίες", "sty.hs.l": "Μεγάλες", "sty.btn": "Κουμπιά", "sty.btn.round": "Στρογγυλεμένα", "sty.btn.square": "Τετράγωνα", "sty.btn.pill": "Χάπι", "sty.link": "Δικό τους χρώμα συνδέσμων", "sty.bg": "Δικό του φόντο email", "ck.newerBlock": "Το τεύχος έχει block από νεότερο orOS. Ενημέρωσε το orOS σε αυτή τη συσκευή πριν το στείλεις.",
       "lists.rss": "RSS σε email",
+      "lists.ser": "Σειρές email", "ser.title": "Σειρές email", "ser.none": "Δεν υπάρχουν σειρές ακόμα. Μια σειρά στέλνει λίγα email το ένα μετά το άλλο, το καθένα από ένα πρότυπο, κάποιες μέρες αφού κάποιος εγγραφεί ή πάρει μια ετικέτα (π.χ. καλωσόρισμα σε 3 email: μέρα 0, 3 και 7).", "ser.hint": "Οι σειρές τρέχουν στη συσκευή αποστολής της λίστας όσο το orOS είναι ανοιχτό. Μια νέα σειρά είναι κλειστή μέχρι να την ανοίξεις.", "ser.add": "Νέα σειρά", "ser.edit": "Σειρά email", "ser.name": "Όνομα", "ser.unnamed": "Σειρά χωρίς όνομα", "ser.trig": "Ξεκινά όταν", "ser.trig.join": "κάποιος εγγράφεται (φόρμα, email ή ταμείο)", "ser.trig.tag": "κάποιος παίρνει ετικέτα", "ser.tag": "Ετικέτα", "ser.old": "Και όσοι έχουν ήδη την ετικέτα", "ser.joinHint": "Μόνο όσοι επιβεβαιώνουν αφού ανοίξεις τη σειρά, μέσα σε 30 μέρες. Όσοι εισάγεις ή προσθέτεις με το χέρι δεν τη λαμβάνουν.", "ser.tagHint": "Όποιος χάσει την ετικέτα ή φύγει από τη λίστα δεν παίρνει άλλα email της σειράς.", "ser.steps": "Email", "ser.tpl": "Πρότυπο", "ser.days": "Μέρες μετά την αρχή", "ser.addStep": "Προσθήκη email", "ser.rmStep": "Αφαίρεση", "ser.on": "Ενεργή", "ser.onHint": "Όποιος φύγει από τη λίστα δεν παίρνει τίποτα άλλο. Το πολύ ένα email τη μέρα ανά άτομο και σειρά.", "ser.byJoin": "με την εγγραφή", "ser.byTag": "με την ετικέτα «{t}»", "ser.nSteps": "{n} email", "ser.off": "κλειστή", "ser.stats": "{a} μέσα, {b} ολοκλήρωσαν", "ser.late": "{n} καθυστερούν", "ser.full": "Έχεις τις περισσότερες σειρές που χωρούν (20).", "ser.stepsFull": "Μια σειρά έχει το πολύ 10 email.", "ser.noTpl": "Αποθήκευσε πρώτα ένα τεύχος ως πρότυπο: κάθε email μιας σειράς είναι ένα πρότυπο.", "ser.badTag": "Γράψε την ετικέτα που ξεκινά τη σειρά.", "ser.noSteps": "Πρόσθεσε τουλάχιστον ένα email.",
       "rss.title": "RSS σε email", "rss.none": "Δεν υπάρχουν ροές ακόμα. Διάλεξε μια ροή από τον Αναγνώστη ή οποιαδήποτε διεύθυνση ροής, και το orOS φτιάχνει τεύχος από τα νέα άρθρα της τη μέρα που θέλεις.",
       "rss.add": "Προσθήκη ροής", "rss.edit": "RSS σε email", "rss.src": "Ροή", "rss.other": "Άλλη διεύθυνση…",
       "rss.noReader": "Δεν έχεις ροές στον Αναγνώστη: γράψε τη διεύθυνση της ροής.", "rss.url": "Διεύθυνση ροής", "rss.name": "Όνομα (μπαίνει στο θέμα)",
@@ -902,6 +904,8 @@
       var acts = el("div", "acts");
       acts.appendChild(mini(t("lists.edit"), function () { listDialog(l.id); }));
       acts.appendChild(mini(t("lists.subLink"), function () { linkDialog(l.id); }));
+      var serN = C.sersOf(data, l.id).length;
+      acts.appendChild(mini(t("lists.ser") + (serN ? " (" + serN + ")" : ""), function () { serListDialog(l.id); }));
       acts.appendChild(mini(t("lists.rss") + (rssOf(l.id).length ? " (" + rssOf(l.id).length + ")" : ""), function () { rssListDialog(l.id); }));
       if (l.from) acts.appendChild(mini(t("lists.check"), function () { domainDialog(l.from); }));
       var mvN = C.normMove(l.mv).length;
@@ -3700,7 +3704,7 @@
       notify: function (kind, info) {
         if (kind === "done") showToast(t("toast.sentAll", { s: shownSubj(info.issue), n: info.issue.n }));
         else if (kind === "paused") showToast(t("vw.err", { e: errStored(info.err) }));
-        else if (kind === "invfail" || kind === "askfail" || kind === "welfail") showToast(errStored(info.err));
+        else if (kind === "invfail" || kind === "askfail" || kind === "welfail" || kind === "serfail") showToast(errStored(info.err));
         else if (kind === "hookfail") showToast(t("l.hookFail", { s: shownSubj(info.issue) }));
       }
     });
@@ -4321,6 +4325,142 @@
       renderAll();
     });
     openDialog(dlg, f.src);
+  }
+  // ---------- Series of mails (N1, core serMoves / serDue) ----------
+  function serWhat(x) {
+    var p = [x.trig === "tag" ? t("ser.byTag", { t: x.tag }) : t("ser.byJoin"), t("ser.nSteps", { n: x.steps.length })];
+    if (x.on) {
+      var st = C.serStats(data, x, Date.now());
+      p.push(t("ser.stats", { a: st.now, b: st.done }));
+      if (st.late) p.push(t("ser.late", { n: st.late }));
+    } else p.push(t("ser.off"));
+    return p.join(" · ");
+  }
+  function serListDialog(listId) {
+    var dlg = makeDialog("nl-ser-list", t("ser.title"), true);
+    var all = C.sersOf(data, listId);
+    dlg.appendChild(el("p", "hint", all.length ? t("ser.hint") : t("ser.none")));
+    var ul = el("ul", "plain tpl-list");
+    all.forEach(function (x) {
+      var li = el("li", "tpl-row");
+      var b = el("button", "row");
+      b.type = "button";
+      var tx = el("span", "row-txt");
+      tx.appendChild(el("span", "row-no", x.name || t("ser.unnamed")));
+      tx.appendChild(el("span", "row-sub", serWhat(x)));
+      b.appendChild(tx);
+      b.addEventListener("click", function () { dlg.close(); serDialog(listId, x); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    dlg.appendChild(ul);
+    actionsRow(dlg, [], t("ser.add"), function () {
+      if (C.live(data.sers).length >= C.LIM.sers) { showToast(t("ser.full")); return; }
+      if (!C.live(data.tpls).length) { showToast(t("ser.noTpl")); return; }
+      dlg.close();
+      serDialog(listId, null);
+    });
+    openDialog(dlg);
+  }
+  function serDialog(listId, x0) {
+    var src = x0 ? copy(x0) : { id: C.randomId("q", null), m: 0, list: listId, name: "", on: 0, trig: "join", steps: [] };
+    var dlg = makeDialog("nl-ser", t("ser.edit"), true);
+    var f = {};
+    f.name = inp("text", src.name, C.LIM.name);
+    dlg.appendChild(field(t("ser.name"), f.name));
+    f.trig = sel([["join", t("ser.trig.join")], ["tag", t("ser.trig.tag")]], src.trig);
+    dlg.appendChild(field(t("ser.trig"), f.trig));
+    f.tag = inp("text", src.tag || "", C.LIM.tag);
+    var tagF = field(t("ser.tag"), f.tag);
+    dlg.appendChild(tagF);
+    var oldL = el("label", "check");
+    f.old = el("input");
+    f.old.type = "checkbox";
+    f.old.checked = !!src.old;
+    oldL.appendChild(f.old);
+    oldL.appendChild(el("span", "", t("ser.old")));
+    dlg.appendChild(oldL);
+    var trigHint = el("p", "hint");
+    dlg.appendChild(trigHint);
+    dlg.appendChild(el("p", "dlg-h", t("ser.steps")));
+    var box = el("div", "ser-steps");
+    dlg.appendChild(box);
+    var tpls = C.live(data.tpls).sort(function (a, b) { return C.fold(a.name) < C.fold(b.name) ? -1 : 1; });
+    var rows = [];
+    function addRow(p) {
+      if (rows.length >= C.LIM.steps) { showToast(t("ser.stepsFull")); return; }
+      var r = el("div", "fld-row ser-step");
+      var opts = tpls.map(function (tp) { return [tp.id, tp.name || shownSubj(tp)]; });
+      if (p && !tpls.some(function (tp) { return tp.id === p.tpl; })) opts.unshift([p.tpl, "—"]);
+      var ts = sel(opts, p ? p.tpl : (tpls[0] || {}).id);
+      var last = rows.length ? (+rows[rows.length - 1].d.value || 0) : -3;
+      var dd = inp("number", p ? p.d : Math.min(C.LIM.stepDays, last + 3), 3);
+      dd.min = 0; dd.max = C.LIM.stepDays;
+      r.appendChild(field(t("ser.tpl"), ts));
+      r.appendChild(field(t("ser.days"), dd));
+      var row = { r: r, tpl: ts, d: dd };
+      r.appendChild(mini(t("ser.rmStep"), function () { r.remove(); rows = rows.filter(function (q) { return q !== row; }); }));
+      box.appendChild(r);
+      rows.push(row);
+    }
+    src.steps.forEach(addRow);
+    if (!src.steps.length) addRow(null);
+    var addActs = el("div", "acts");
+    addActs.appendChild(mini(t("ser.addStep"), function () { addRow(null); }));
+    dlg.appendChild(addActs);
+    var onL = el("label", "check");
+    f.on = el("input");
+    f.on.type = "checkbox";
+    f.on.checked = !!src.on;
+    onL.appendChild(f.on);
+    onL.appendChild(el("span", "", t("ser.on")));
+    dlg.appendChild(onL);
+    dlg.appendChild(el("p", "hint", t("ser.onHint")));
+    function sync() {
+      var tag = f.trig.value === "tag";
+      tagF.hidden = !tag;
+      oldL.hidden = !tag;
+      trigHint.textContent = t(tag ? "ser.tagHint" : "ser.joinHint");
+    }
+    f.trig.addEventListener("change", sync);
+    sync();
+    function collect() {
+      var rec = copy(src);
+      rec.name = f.name.value;
+      rec.trig = f.trig.value;
+      rec.tag = f.tag.value;
+      if (f.old.checked) rec.old = 1; else delete rec.old;
+      rec.steps = rows.map(function (q) { return { tpl: q.tpl.value, d: +q.d.value || 0 }; });
+      if (!rec.steps.length) { showToast(t("ser.noSteps")); return null; }
+      var n = C.normSer(rec);
+      f.tag.classList.toggle("bad", !n);
+      if (!n) showToast(t("ser.badTag"));
+      return n;
+    }
+    var left = [];
+    if (x0) {
+      left.push(btn(t("ed.delete"), "danger", function () {
+        var before = remove("sers", x0.id);
+        dlg.close();
+        renderAll();
+        undoToast(t("toast.deleted"), function () { if (before) restore("sers", before); renderAll(); });
+      }));
+    }
+    actionsRow(dlg, left, t("dlg.save"), function () {
+      var rec = collect();
+      if (!rec) return;
+      // turning on: from now on (a tag series leaves out who has the tag already, unless "old")
+      if (f.on.checked && (!(x0 && x0.on) || x0.trig !== rec.trig)) {
+        var r = C.serTurnOn(data, rec, Date.now());
+        rec = r.ser;
+        C.applyMoves(data, r.marks, stamp);
+      } else if (!f.on.checked) rec.on = 0;
+      put("sers", rec);
+      dlg.close();
+      renderAll();
+      kick();
+    });
+    openDialog(dlg, f.name);
   }
   // Fetch, parse with the Reader's own code, and use the shell's fetch
   // when there is one (the same way the scheduled runs read it).

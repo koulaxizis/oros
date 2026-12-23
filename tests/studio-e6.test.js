@@ -105,7 +105,6 @@ test("Studio: templates in the track, add and projects dialogs, Macros, strings 
   assert.match(js, /H\.set\(C\.mergeStudio\(data, w\.data\), true\);/, "a macro is one step of Undo");
   assert.match(js, /var chk = K\.check\(C\.macroSteps\(b\.steps, selTrackIds\(\), selIds\(\)\)\);/);
   assert.match(read("studio/studio.css"), /\.mce-fields \{/);
-  const de = read("i18n/de/studio.js");
   const K = CMD.CATALOG, ops = CMD.ORDER.filter((op) => K[op].kind === "doc"), args = new Set();
   ops.forEach((op) => Object.keys(K[op].args).forEach((a) => args.add(a)));
   const vals = new Set(["all"]);
@@ -113,8 +112,7 @@ test("Studio: templates in the track, add and projects dialogs, Macros, strings 
   (js.match(/t\("(tp|mc)\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1))
     .concat(ops.map((op) => "mc.op." + op), [...args].map((a) => "mc.a." + a), [...vals].map((v) => "mc.v." + v)).forEach((k) => {
       assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-      assert.ok(de.includes('"' + k + '":'), k + " in DE");
     });
-  [["studio/help.en.txt", "Templates and macros"], ["studio/help.el.txt", "Πρότυπα και μακροεντολές"], ["i18n/de/help/studio.txt", "Vorlagen und Makros"]]
+  [["studio/help.en.txt", "Templates and macros"], ["studio/help.el.txt", "Πρότυπα και μακροεντολές"]]
     .forEach(([f, h]) => assert.match(read(f), new RegExp("^## " + h + "$", "m"), f));
 });

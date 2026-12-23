@@ -46,6 +46,13 @@
 //   backMove(ev, whq, o)         → the transfer of what is left back
 //   drawer(rep, fl, cc)          → { exp: float + cash sales, cc, diff }
 //   DENOMS                       → euro notes and coins, in cents
+// FBP W3 (Greek fixed book price, Chris 2026-12-21 «Προειδοποίηση +
+// αγοραστής»): idx = { isbn: { t, floor (euro), until } } from
+// Publishing (publish/core.js fpList); never blocks, only names lines.
+//   fpKey(item)                  → the item's ISBN-13 (barcode or SKU) or ""
+//   fpUnder(data, lines, idx)    → [{ i, n, g (unit gross charged), f
+//                                  (lowest gross, cents), until }]
+//   fpPlUnder(data, plId, idx)   → the same for a price list's prices
 // ============================================================
 (function (root) {
   "use strict";
@@ -475,7 +482,40 @@
     }).join("\n");
   }
 
+  // ---------- FBP W3: under the fixed book price ----------
+  function fpKey(it) {
+    if (!it) return "";
+    var c = [it.bc, it.sku].map(function (x) { return String(x || "").replace(/[\s-]/g, ""); })
+      .filter(function (x) { return /^97[89]\d{10}$/.test(x); })[0];
+    return c || "";
+  }
+  function fpHit(it, idx) { var k = fpKey(it); return k && idx && Object.prototype.hasOwnProperty.call(idx, k) ? idx[k] : null; }
+  function fpRow(it, g, h) { return { i: it.id, n: it.name, g: g, f: Math.round(h.floor * 100), until: h.until }; }
+  function fpUnder(data, lines, idx) {
+    var out = [];
+    (lines || []).forEach(function (l) {
+      if (!l || l.i === OTHER) return;
+      var it = byId(data && data.items, l.i), h = fpHit(it, idx);
+      if (!h || !(h.floor > 0)) return;
+      var g = grossOf(isInt(l.p) ? l.p : 0, l.vat);
+      if (g < Math.round(h.floor * 100)) out.push(fpRow(it, g, h));
+    });
+    return out;
+  }
+  function fpPlUnder(data, plId, idx) {
+    var out = [];
+    ((data && data.items) || []).forEach(function (it) {
+      if (it.arch) return;
+      var h = fpHit(it, idx);
+      if (!h || !(h.floor > 0)) return;
+      var g = grossOf(priceOf(data, it, plId), it.vat);
+      if (g < Math.round(h.floor * 100)) out.push(fpRow(it, g, h));
+    });
+    return out;
+  }
+
   var api = {
+    fpKey: fpKey, fpUnder: fpUnder, fpPlUnder: fpPlUnder,
     OTHER: OTHER, grossOf: grossOf, netFor: netFor, applyDisc: applyDisc, saved: saved, discPct: discPct,
     payParts: payParts, receiptText: receiptText,
     evOf: evOf, evsOn: evsOn, evSales: evSales, evReport: evReport, packMove: packMove, backMove: backMove,

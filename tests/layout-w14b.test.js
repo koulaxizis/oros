@@ -168,14 +168,12 @@ test("wiring: More › Symbols…, scripts, strings and help in EN/EL/DE", () =>
   assert.ok(/<script src="symbols\.js\?v=/.test(read("layout/index.html")));
   assert.ok(/<script src="\.\.\/layout\/symbols\.js\?v=/.test(read("assistant/index.html")));
   assert.ok(read("sw.js").includes('"layout/symbols.js"'));
-  const src = read("layout/symbols.js"), lay = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const src = read("layout/symbols.js"), lay = read("layout/layout.js");
   const keys = Array.from(new Set((src.match(/"sym\.[a-zA-Z]+"/g) || []).map((m) => m.slice(1, -1)))).concat(["more.symbols"]);
   assert.ok(keys.length >= 20, String(keys.length));
   keys.forEach((k) => {
     assert.equal((lay.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '": "'), k + " DE");
   });
   assert.ok(read("layout/help.en.txt").includes("## Symbols\n"));
   assert.ok(read("layout/help.el.txt").includes("## Σύμβολα\n"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Symbole\n"));
 });

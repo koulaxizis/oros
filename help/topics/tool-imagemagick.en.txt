@@ -1,0 +1,24 @@
+# ImageMagick
+ImageMagick converts pictures between formats and colour spaces, also for printing (CMYK with a colour profile).
+
+Licence: ImageMagick License (Apache-2.0 style). Home page: [https://imagemagick.org](https://imagemagick.org).
+
+## Without it
+[Photo Lab](app:photolab) and [Files](app:files) save JPEG, PNG, WebP and AVIF and a CMYK JPEG themselves, in the browser.
+
+## What it adds
+CMYK TIFF with a printer's colour profile from a fixed list, and formats the browser cannot write.
+
+## Which orOS apps use it
+- [Photo Lab](app:photolab): convert a picture (image-convert), CMYK for print (image-cmyk)
+- [Files](app:files): convert pictures (image-convert)
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick ImageMagick and press `Install`.
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it for your user only, through winget.
+- The `Guide` button there opens this page; `Remove` takes it away again. orOS keeps working the same without it.
+
+> Every job works by hand in the app; the Assistant and Claude use the same jobs.
+
+## Safe by design
+orOS reaches the tool only through orOS Bridge on this computer, and only for a closed list of fixed jobs: never a command, a path or a script from a page or from the Assistant. Your files stay on this computer.

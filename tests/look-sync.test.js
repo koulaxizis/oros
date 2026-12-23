@@ -198,7 +198,6 @@ test("LOOK-1: wiring: computers only, switch in Settings, scope labels, What syn
   assert.match(set, /if \(scope === "computers" && !\(lookNow && lookNow\.active\)\) scope = "device";/);
   assert.match(set, /set\("look", v\)/);
   assert.match(set, /secWhatSyncs\(host, s\)/);
-  const de = read("i18n/de/settings.js");
   const keys = ["scope.computers", "scope.computers.title", "a.look", "a.look.on", "a.look.hint", "a.look.off", "w.look",
     "ws.title", "ws.open", "ws.hint", "ws.all", "ws.pc", "ws.dev", "ws.pc.on", "ws.pc.off", "ws.pc.phone"];
   const groups = set.match(/var WS_GROUPS = (\[[^;]+\]);/)[1];
@@ -206,6 +205,5 @@ test("LOOK-1: wiring: computers only, switch in Settings, scope labels, What syn
   keys.forEach((k) => {
     assert.ok(C.STRINGS.en[k], "en " + k);
     assert.ok(C.STRINGS.el[k], "el " + k);
-    assert.ok(de.includes(JSON.stringify(k) + ":"), "de " + k);
   });
 });

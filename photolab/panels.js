@@ -311,6 +311,42 @@
       }
     });
   }
+  // AI-JOB (Chris 2026-12-21: with no Assistant the owner does it all by
+  // hand): AI picture, generative fill and expand, as the Assistant's
+  // generate / fill / expand commands, with the image AI of Settings › Pictures.
+  function aiTextArea() { var ta = el("textarea"); ta.rows = 3; ta.maxLength = 2000; return ta; }
+  function aiPictureDialog() {
+    var ta = aiTextArea(), style = select(["", "photo", "illus", "paint", "three", "sketch", "pixel"].map(function (v) { return [v, t("aistyle." + (v || "none"))]; }), "");
+    PL.dialog({ title: t("dlg.aiPicture"), ok: t("btn.apply"), body: [field(t("f.aiWords"), ta), field(t("f.aiStyle"), style), hint(t("hint.aiPicture"))], onOk: function () {
+      var w = ta.value.trim();
+      if (!w) { PL.toast(t("ai.badArgs")); return false; }
+      var st0 = { op: "generate", prompt: w };
+      if (style.value) st0.style = style.value;
+      PL.aiByHand(st0);
+    } });
+  }
+  function aiFillDialog() {
+    if (!st.sel) { PL.toast(t("msg.noSel")); return; }
+    var b = PL.S.bounds(st.sel), d = st.doc;
+    var x = Math.max(0, Math.round(b.x)), y = Math.max(0, Math.round(b.y));
+    var w = Math.min(d.w - x, Math.round(b.w)), h = Math.min(d.h - y, Math.round(b.h));
+    if (!(w >= 8 && h >= 8)) { PL.toast(t("msg.noSel")); return; }
+    var ta = aiTextArea();
+    PL.dialog({ title: t("dlg.aiFill"), ok: t("btn.apply"), body: [field(t("f.aiWords"), ta), hint(t("hint.aiFill"))], onOk: function () {
+      var v = ta.value.trim();
+      if (!v) { PL.toast(t("ai.badArgs")); return false; }
+      PL.aiByHand({ op: "fill", prompt: v, x: x, y: y, w: w, h: h });
+    } });
+  }
+  function aiExpandDialog() {
+    var ratio = select(["1:1", "4:5", "5:4", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16"].map(function (v) { return [v, v]; }), "16:9");
+    var pos = select(PL.R.ANCHORS.map(function (a) { return [a, t("anchor." + a)]; }), "c"), ta = aiTextArea();
+    PL.dialog({ title: t("dlg.aiExpand"), ok: t("btn.apply"), body: [el2("div", "row2", [field(t("f.aiRatio"), ratio), field(t("f.aiPlace"), pos)]), field(t("f.aiWordsOpt"), ta), hint(t("hint.aiExpand"))], onOk: function () {
+      var s0 = { op: "expand", ratio: ratio.value, pos: pos.value };
+      if (ta.value.trim()) s0.prompt = ta.value.trim();
+      PL.aiByHand(s0);
+    } });
+  }
   function rotateDialog() {
     var a = numIn(15, -359, 359, 0.1);
     PL.dialog({ title: t("dlg.rotate"), ok: t("btn.apply"), body: [field(t("f.angle"), a), hint(t("hint.rotate"))],
@@ -328,6 +364,40 @@
     var n = textIn(st.doc.name);
     PL.dialog({ title: t("dlg.rename"), ok: t("btn.save"), body: [field(t("f.name"), n)], onOk: function () { PL.renameDoc(n.value); } });
   }
+  // IMG-META: the picture information every exported JPEG/PNG/WebP
+  // carries (io.js metaPut). The first three can also be this device's
+  // own, under every picture that has none of its own.
+  function metaDialog() {
+    var have = PL.io.metaFields(), own = st.doc.meta || {}, ins = {}, rows = [];
+    ["creator", "copyright", "credit", "title", "description"].forEach(function (k) {
+      var i;
+      if (k === "description") { i = el("textarea"); i.rows = 3; i.maxLength = C.META_MAX[k]; i.value = have[k] || ""; }
+      else i = textIn(have[k] || "", C.META_MAX[k]);
+      if (k === "creator") i.placeholder = t("hint.metaCreator");
+      ins[k] = i;
+      rows.push(field(t("f.meta." + k), i));
+    });
+    var mine = check(t("f.metaMine"), false);
+    rows.push(mine);
+    rows.push(hint(t("hint.meta")));
+    if (st.doc.layers.some(function (L) { return L.ai && L.vis !== 0; })) rows.push(hint(t("hint.metaAi")));
+    PL.dialog({ title: t("dlg.meta"), ok: t("btn.save"), body: rows, onOk: function () {
+      var m = {};
+      Object.keys(ins).forEach(function (k) {
+        var v = ins[k].value.trim();
+        if (v !== (have[k] || "") || own[k] !== undefined) m[k] = v;
+      });
+      if (mine.input.checked) {
+        PL.prefs.meta = { creator: ins.creator.value.trim(), copyright: ins.copyright.value.trim(), credit: ins.credit.value.trim() };
+        PL.savePrefs();
+      }
+      var next = C.normMeta(m);
+      if (JSON.stringify(next || null) === JSON.stringify(st.doc.meta || null)) return;
+      PL.docChange(t("step.meta"), function () { if (next) st.doc.meta = next; else delete st.doc.meta; }, []);
+    } });
+  }
+  PL.panels = PL.panels || {};
+  PL.panels.metaDialog = metaDialog;
   function renameLayer(L) {
     var n = textIn(L.name);
     PL.dialog({ title: t("dlg.renameLayer"), ok: t("btn.save"), body: [field(t("f.name"), n)], onOk: function () {
@@ -366,25 +436,34 @@
 
   function exportDialog(toPictures) {
     var d = st.doc;
-    var fmts = [["png", "PNG"], ["jpg", "JPG"], ["webp", "WebP"], ["psd", t("fmt.psd")], ["ora", t("fmt.ora")]];
+    var fmts = [["png", "PNG"], ["jpg", "JPG"], ["webp", "WebP"]];
+    // IMG-ENC: AVIF (not for an AI picture: it could not keep the AI mark),
+    // a smaller PNG, and CMYK for print
+    if (!PL.io.aiOn()) fmts.push(["avif", t("fmt.avif")]);
+    fmts.push(["pngs", t("fmt.pngs")], ["cmykjpg", t("fmt.cmykjpg")], ["cmyktif", t("fmt.cmyktif")], ["psd", t("fmt.psd")], ["ora", t("fmt.ora")]);
     // The whole project as an orOS file (not for the Pictures folder).
     if (!toPictures && PL.io.canPackage()) fmts.push(["oros", t("fmt.oros")]);
     var fmt = select(fmts, toPictures && pr().exportFmt === "oros" ? "png" : pr().exportFmt);
+    if (fmt.selectedIndex < 0) fmt.value = "png";
     var q = range(t("f.quality"), pr().exportQ, 10, 100);
     var scale = numIn(100, 1, 400), scaleF = field(t("f.scalePct"), scale);
     var size = el("p", "hint"), jpg = hint(t("hint.jpg")), layered = hint(t("hint.layered")), oros = hint(t("hint.oros"));
+    var enc = hint(""), ENC_HINT = { avif: "hint.avif", pngs: "hint.pngs", cmykjpg: "hint.cmyk", cmyktif: "hint.cmyk" };
     function upd() {
       var lay = fmt.value === "psd" || fmt.value === "ora" || fmt.value === "oros";
-      q.hidden = fmt.value === "png" || lay;
+      q.hidden = fmt.value === "png" || fmt.value === "pngs" || fmt.value === "cmyktif" || lay;
       scaleF.hidden = lay;
-      jpg.hidden = fmt.value !== "jpg";
+      jpg.hidden = fmt.value !== "jpg" && fmt.value !== "cmykjpg";
+      enc.hidden = !ENC_HINT[fmt.value];
+      enc.textContent = ENC_HINT[fmt.value] ? t(ENC_HINT[fmt.value]) : "";
       layered.hidden = !lay || fmt.value === "oros";
       oros.hidden = fmt.value !== "oros";
       var k = lay ? 1 : Math.max(1, +scale.value || 100) / 100;
       size.textContent = t("export.size", { w: Math.max(1, Math.round(d.w * k)), h: Math.max(1, Math.round(d.h * k)) });
     }
     fmt.addEventListener("change", upd); scale.addEventListener("input", upd); upd();
-    var body = [field(t("f.format"), fmt), q, scaleF, size, jpg, layered, oros];
+    var body = [field(t("f.format"), fmt), q, scaleF, size, jpg, enc, layered, oros];
+    if (PL.io.aiOn()) body.push(hint(t("hint.aiAvif")));
     PL.dialog({
       title: t(toPictures ? "dlg.toPictures" : "dlg.export"), ok: t(toPictures ? "btn.save" : "btn.export"), body: body,
       onOk: function () {
@@ -978,6 +1057,50 @@
       return K.open({ canvas: c, title: C.cleanName(d.name) || "" });
     }).then(null, function () { PL.toast(t("msg.ocrFail")); });
   }
+  // LOCAL-TOOLS (image tools study P10, Chris 2026-12-21): the picture
+  // as it looks now, to a program on this computer through orOS Bridge
+  // (closed list, ../localtools.js). Results go to Pictures; a picture
+  // enlarged 4x opens as a new picture. Each job names its way in Photo Lab.
+  function localToolsHere() { return !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || ""); }
+  function localTools() {
+    var d = st.doc;
+    if (!d) return;
+    function lib() {
+      if (window.OrosLocalTools) return Promise.resolve(window.OrosLocalTools);
+      return new Promise(function (ok, fail) {
+        var sc = document.createElement("script");
+        sc.src = "../localtools.js";
+        sc.onload = function () { if (window.OrosLocalTools) ok(window.OrosLocalTools); else fail(new Error("load")); };
+        sc.onerror = function () { fail(new Error("load")); };
+        document.head.appendChild(sc);
+      });
+    }
+    PL.busy(true);
+    Promise.all([lib(), PL.io.renderOut("png", 1, 1)]).then(function (r) {
+      PL.busy(false);
+      var LT = r[0], blob = r[1];
+      if (!blob) { PL.toast(t("msg.exportFail")); return; }
+      var name = PL.io.fileName("png");
+      return LT.dialog({
+        doc: document, lang: PL.LANG, files: [{ name: name, blob: blob }],
+        only: ["image-cmyk", "image-convert", "upscale-gpu", "meta-read"],
+        save: function (nm, b) {
+          if (/ \(4x\)\.png$/.test(nm)) {
+            return PL.io.openPictureFile(new File([b], nm, { type: "image/png" }), false);
+          }
+          return PL.io.saveToPictures(b, nm);
+        },
+        inside: function (key) {
+          if (key === "upscale") PL.enlargeTool().then(function (E) { E.open(); }, function () {});
+          else if (key === "meta") metaDialog();
+          else exportDialog(false);
+        },
+        guide: function (id) {
+          try { window.parent.document.dispatchEvent(new window.parent.CustomEvent("oros-help-open", { detail: "t/tool-" + id })); } catch (e) {}
+        }
+      });
+    }, function () { PL.busy(false); PL.toast(t("msg.exportFail")); });
+  }
   function hasSel() { return !!st.sel; }
   function hasMask() { var L = st.doc && PL.layer(); return !!(L && L.mk); }
   // Browsers keep Ctrl+N, Ctrl+T and Ctrl+Shift+N, so New, Free
@@ -991,6 +1114,8 @@
       { id: "projects", run: function () { PL.closeProject(); } , on: has },
       "-",
       { id: "rename", run: renameDialog, on: has },
+      { id: "meta", run: metaDialog, on: has },
+      { id: "localTools", run: localTools, on: function () { return has() && localToolsHere(); } },
       { id: "export", k: "Ctrl+Shift+S", run: function () { exportDialog(false); }, on: has },
       { id: "exportOros", run: function () { PL.io.exportImage("oros"); }, on: function () { return has() && PL.io.canPackage(); } },
       { id: "toPictures", run: function () { exportDialog(true); }, on: has },
@@ -1021,6 +1146,9 @@
       { id: "resize", k: "Ctrl+Alt+I", run: resizeDialog, on: has },
       { id: "canvas", k: "Ctrl+Alt+C", run: canvasDialog, on: has },
       { id: "enlarge", run: function () { PL.enlargeTool().then(function (E) { E.open(); }, function () { PL.toast(t("msg.upFail", { why: t("subject.noLoader") })); }); }, on: has },
+      { id: "aiPicture", run: aiPictureDialog, on: has },
+      { id: "aiFill", run: aiFillDialog, on: hasSel },
+      { id: "aiExpand", run: aiExpandDialog, on: has },
       "-",
       { id: "rotCw", run: function () { ops().rotateImage(1); }, on: has },
       { id: "rotCcw", run: function () { ops().rotateImage(3); }, on: has },

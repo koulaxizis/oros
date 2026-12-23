@@ -260,7 +260,7 @@
       "toast.solved": "Λύθηκε! Ξεκίνα νέο παζλ (N)"
     }
   };
-  // A pack language (German …): English + the jigsaw pack.
+  // A pack language (French …): English + the jigsaw pack.
   if (window.orosI18n) window.orosI18n.table(STRINGS, "jigsaw", LANG);
 
   function t(key, params) {

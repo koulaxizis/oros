@@ -1430,8 +1430,29 @@
     if (isObj(u.prev)) back.kb = u.prev; else delete back.kb;
     return { ok: true, data: C.put(d, "titles", back, now), n: 1, kept: 0 };
   }
-  function publishTitles(raw, args, kbx) {
+  // FBP (Greek fixed book price, ν. 4549/2018): the same window as
+  // publish/core.js fixedPrice (tests/fixed-price.test.js keeps them equal):
+  // at most 10% off until the last day of the 17th month after the release
+  // month (only the year known: from January), free from the next day;
+  // magazines (ISSN) and free titles are outside; no window for music,
+  // ideas or titles without a date.
+  function fpWindow(x, today) {
+    if (isObj(x.mt)) return null;
+    if (x.fpx === "issn" || x.fpx === "free") return { state: "outside", why: x.fpx === "issn" ? "magazine" : "free" };
+    if (typeof x.rel !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.rel) || x.st === "idea") return null;
+    var y = +x.rel.slice(0, 4), m0 = x.relp === "y" ? 0 : +x.rel.slice(5, 7) - 1;
+    var until = new Date(Date.UTC(y, m0 + 18, 0)).toISOString().slice(0, 10);
+    var free = new Date(Date.UTC(y, m0 + 18, 1)).toISOString().slice(0, 10);
+    var o = { state: today >= free ? "free" : "inside", until: until, free_from: free, floor_pct: 90 };
+    if (x.relp === "y") o.month_missing = true;
+    return o;
+  }
+  function publishTitles(raw, args, kbx, today) {
     if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    if (typeof today !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(today)) {
+      var nw = new Date();
+      today = nw.getFullYear() + "-" + ("0" + (nw.getMonth() + 1)).slice(-2) + "-" + ("0" + nw.getDate()).slice(-2);
+    }
     // PUB-NODATA: no Publishing store on this device is not "no titles"; an empty answer led to a duplicate create
     if (!isObj(raw)) return { ok: false, err: "Publishing has no data on this device (it was not opened here yet), so this is not a list of the owner's titles. Do not create titles from this answer; ask again when orOS with Publishing is open." };
     var d = raw, tombs = isObj(d.tombs) ? d.tombs : {};
@@ -1460,6 +1481,8 @@
         put(o, "subtitle", x.sub); put(o, "series", x.ser);
         if (x.sn) o.series_number = x.sn;
         put(o, "status", TITLE_ST[x.st]); put(o, "release", x.rel); put(o, "language", x.lang);
+        var fw = fpWindow(x, today);
+        if (fw) o.fixed_price = fw;
         var ppl = (Array.isArray(x.ppl) ? x.ppl : []).filter(isObj).map(function (p) { return { role: ROLES[p.r] || "other", name: String(p.n || "") }; });
         if (ppl.length) o.people = ppl;
         var fm = (Array.isArray(x.fmts) ? x.fmts : []).filter(isObj).map(function (f) {
@@ -1467,6 +1490,8 @@
           put(r, "isbn", f.isbn);
           // Publishing keeps the list price in units with 2 decimals (publish/core.js), not cents
           if (typeof f.price === "number" && isFinite(f.price)) r.price = (Math.round(f.price * 100) / 100).toFixed(2);
+          // FBP: the lowest price to the public while the title is inside the window
+          if (fw && fw.state === "inside" && typeof f.price === "number" && f.price > 0) r.lowest_public_price = (Math.ceil(Math.round(f.price * 900) / 10) / 100).toFixed(2);
           if (f.pages) r.pages = f.pages;
           if (f.dur) r.duration = f.dur;
           put(r, "binding", f.bind); put(r, "paper", f.paper); put(r, "note", f.note);
@@ -3943,14 +3968,7 @@
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
                    kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα", newsletter_groups: "έφτιαξε ή άλλαξε ομάδες παραληπτών στο Newsletter", newsletter_subscribers: "πρόσθεσε συνδρομητές στο Newsletter", publish_link_kanban: "συνέδεσε έναν τίτλο του Publishing με κάρτα του Kanban",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
-                   link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
-    de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
-          undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
-          tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_rules: "die Importregeln im Budget geändert", budget_month: "einen Monat im Budget abgeschlossen oder wieder geöffnet", budget_plan: "den Jahresplan im Budget geändert", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
-                   kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
-                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", invoices_received: "Eingangsrechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen", newsletter_groups: "Empfängergruppen im Newsletter angelegt oder geändert", newsletter_subscribers: "Abonnenten zum Newsletter hinzugefügt", publish_link_kanban: "einen Publishing-Titel mit einer Kanban-Karte verbunden",
-                   create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
-                   link_items: "Einträge verknüpft ({app})", undo_change: "Änderungen rückgängig gemacht ({app})", edit_in_app: "Dokumente geändert ({app})", files_write: "Dateien geschrieben", files_move: "Dateien verschoben", files_delete: "Dateien gelöscht" } }
+                   link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } }
   };
   function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
   // → { subject, text } in the owner's language (en, el, de).
@@ -4177,7 +4195,7 @@
     return out;
   }
   var core = { mailAttArgs: mailAttArgs, mailAttPick: mailAttPick, mailAttBlocked: mailAttBlocked, mailAttFile: mailAttFile, mailAttArch: mailAttArch, mailZipPath: mailZipPath, mailZipPlan: mailZipPlan, MAIL_ZIP_WHY: MAIL_ZIP_WHY, MAIL_ATT_MAX: MAIL_ATT_MAX, MAIL_ZIP_TOTAL: MAIL_ZIP_TOTAL, mailArgs: mailArgs, mailMask: mailMask, mailPlainRx: mailPlainRx, mailRef: mailRef, mailRefParse: mailRefParse, mailPick: mailPick, mailRows: mailRows, mailSummary: mailSummary, mailItem: mailItem, MAIL_NOTE: MAIL_NOTE,
-              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, NLG: NLG, publishTitles: publishTitles, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
+              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, NLG: NLG, publishTitles: publishTitles, fpWindow: fpWindow, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, planRead: planRead, plnIdG: plnIdG, PLAN_CALL: PLAN_CALL, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -4563,13 +4581,13 @@
   // push box id, a wake token that can only wake it and one generic
   // packet encrypted here; the relay wakes it after a change, at most
   // once per 15 minutes. The details and Undo stay in Claude's changes.
-  var PUSH_TXT = { en: "Claude changed something in orOS", el: "Ο Claude έκανε αλλαγές στο orOS", de: "Claude hat etwas in orOS geändert" };
+  var PUSH_TXT = { en: "Claude changed something in orOS", el: "Ο Claude έκανε αλλαγές στο orOS" };
   // PEND-1 (e3, Chris 2026-11-16 «Ναι, μία φορά τη μέρα»): the second
   // packet, sent by the box when a change has waited 6 hours (once a day).
-  var PUSH_WAIT = { en: "Claude's changes are waiting: open orOS to apply them", el: "Αλλαγές του Claude περιμένουν: άνοιξε το orOS για να εφαρμοστούν", de: "Änderungen von Claude warten: Öffne orOS, um sie anzuwenden" };
+  var PUSH_WAIT = { en: "Claude's changes are waiting: open orOS to apply them", el: "Αλλαγές του Claude περιμένουν: άνοιξε το orOS για να εφαρμοστούν" };
   // GATE-INBOX (Chris 2026-11-29): the third packet, sent by the box when a
   // question for the owner waits and no orOS is on screen (≤ 1 per 15 min).
-  var PUSH_ASK = { en: "Claude is waiting for your approval in orOS", el: "Ο Claude περιμένει την έγκρισή σου στο orOS", de: "Claude wartet in orOS auf deine Freigabe" };
+  var PUSH_ASK = { en: "Claude is waiting for your approval in orOS", el: "Ο Claude περιμένει την έγκρισή σου στο orOS" };
   var PUSH_V = 3;                                     // 2: the box also has the "waiting" packet; 3: and the "approvals" packet
   var pushBusy = false;
   function pushReg() {
@@ -4671,7 +4689,7 @@
   function digLang() {
     var l = "en";
     try { l = String(root.orosI18n && root.orosI18n.lang ? root.orosI18n.lang() : "en").slice(0, 2); } catch (e) {}
-    return l === "el" || l === "de" ? l : "en";
+    return l === "el" ? l : "en";
   }
   function digCheck() {
     var now = Date.now(), dg = digRead();
@@ -4867,7 +4885,11 @@
               var names = [];
               ["oros-mockups-data", "oros-mockups-goods"].forEach(function (k) {
                 var d = readStore(k);
-                (isObj(d) && Array.isArray(d.prj) ? d.prj : []).forEach(function (x) { if (isObj(x) && !x.del && typeof x.nm === "string" && x.nm.trim()) names.push(x.nm.trim().slice(0, 120)); });
+                (isObj(d) && Array.isArray(d.prj) ? d.prj : []).forEach(function (x) {
+                  if (!isObj(x) || x.del) return;
+                  if (typeof x.nm === "string" && x.nm.trim()) names.push(x.nm.trim().slice(0, 120));
+                  if (typeof x.id === "string" && x.id) names.push(x.id.slice(0, 120));   // AI-FIX: by id too, also unnamed ones
+                });
               });
               var mt = JSON.stringify({ tpl: names.slice(0, 300) }), mb = utf8Len(mt);
               if (size + mb <= COPY_MAX) { ans.__mock = mt; size += mb; }
@@ -5594,6 +5616,19 @@
   // sync, rates); personal cards, the AI and Claude cards never. Only
   // while orOS is open: the cards are worked out on the device.
   var CARDS_NOTE = "app_summary with app \"cards\": what the owner's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only for the apps listed here. Only while orOS is open.";
+  // ASK-AI W5 (Chris 2026-12-21): requests the owner wrote for Claude in
+  // an app's right-click menu ("Ask the AI to…", quickmenu.js asks), the
+  // open ones of the apps Claude may read, oldest first; the owner marks
+  // them done in orOS (Assistant › Settings), after 7 days they go.
+  var ASKS_NOTE = "Requests the owner wrote for you in an app's right-click menu (Ask the AI to…), oldest first: app, when (ms), and the request, whose first line in square brackets names what the owner right-clicked (its ids for read_in_app / edit_in_app, its document, or the words to find the item with search_data). Do them only when the owner asks you to (for example «do my orOS requests»), each with the tools of its app and the usual rules; afterwards say which you did, so the owner can mark them done in orOS (Assistant › Settings › Ask the AI in the apps).";
+  function asksFor(okIds) {
+    var Q = null, list = [];
+    try { Q = root.orosQuick && typeof root.orosQuick.asks === "function" ? root.orosQuick : null; list = Q ? Q.asks() : []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) return undefined;
+    var out = list.filter(function (a) { return a && okIds.indexOf(a.app) >= 0; }).slice(0, 20)
+      .map(function (a) { return { app: a.app, at: a.at, request: String(a.q || "").slice(0, 1200) }; });
+    return out.length ? out : undefined;
+  }
   function barCards() { try { return root.orosSmartBar && typeof root.orosSmartBar.cards === "function" ? root.orosSmartBar : null; } catch (e) { return null; } }
   function cardsRun(okIds) {
     var B = barCards(), list = null;
@@ -5695,6 +5730,8 @@
           }
           return o;
         }),
+        asks: asksFor(okIds),                          // ASK-AI W5
+        asks_note: asksFor(okIds) ? ASKS_NOTE : undefined,
         cards: barCards() ? CARDS_NOTE : undefined,   // CARDS-READ
         dashboard: dashHost() && ok.length ? DASH_NOTE : undefined,   // DASH-READ
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."
@@ -5822,7 +5859,7 @@
         // KB-PUB2: the Kanban steps of linked titles, when Kanban may be read too
         var kbOk = okIds.indexOf("kanban") >= 0;
         return (kbOk ? publishKb() : Promise.resolve(null)).then(function (K) {
-          var rp = publishTitles(readStore("oros-publish-data"), args, K ? { K: K, kanban: readStore("oros-kanban-data") } : null);
+          var rp = publishTitles(readStore("oros-publish-data"), args, K ? { K: K, kanban: readStore("oros-kanban-data") } : null, localDay());
           if (!rp.ok) return { ok: false, c: rp.err };
           return { ok: true, a: [line], k: rp.data.titles.length, c: JSON.stringify(rp.data) };
         });

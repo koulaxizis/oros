@@ -124,14 +124,13 @@ test("writer.js: lazy load after a cheap check, selects, headings marked for the
 });
 
 test("strings: every page.font key in EN, EL and DE", () => {
-  const src = read("writer/writer.js"), de = read("i18n/de/writer.js");
+  const src = read("writer/writer.js");
   const keys = ["page.fontBody", "page.fontHead", "page.fontDefault", "page.fontMine", "page.fontLoading", "page.fontHint"];
   keys.forEach((k) => {
     const n = src.split("'" + k + "':").length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') >= 0, k + " in DE");
   });
-  ["writer/help.en.txt", "writer/help.el.txt", "i18n/de/help/writer.txt"].forEach((p) => {
+  ["writer/help.en.txt", "writer/help.el.txt"].forEach((p) => {
     assert.match(read(p), /\(help:a\/settings\)/, p);
   });
 });

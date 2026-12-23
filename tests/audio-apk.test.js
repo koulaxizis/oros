@@ -80,9 +80,6 @@ test("no moved bar in a browser tab or for an app that did not move", () => {
 });
 
 test("German strings for the moved bar", () => {
-  const de = read("i18n/de/solo.js");
-  assert.match(de, /"moved\.note": "\{n\} ist jetzt ein Tab von orOS Musik/);
-  assert.match(de, /"moved\.get": /);
 });
 
 test("Koulaxizis Apps marks Radio and Podcasts Replaced by Music", () => {

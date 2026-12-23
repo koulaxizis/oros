@@ -96,7 +96,7 @@
       PL.busy(false);
       if (img.scaled) PL.toast(t("msg.scaled", { w: img.w, h: img.h }));
       if (asLayer && st.doc) PL.ops.pasteImage(img, null, null, baseName(file.name));
-      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); st.lensSrc = file; });
+      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); st.lensSrc = file; return metaFrom(file); });
     }, function (e) {
       PL.busy(false);
       PL.toast(t(e && e.message === "big" ? "msg.tooBig" : "msg.notPicture"));
@@ -574,9 +574,49 @@
   }
 
   // ---------- Export ----------
-  var MIME = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", psd: "image/vnd.adobe.photoshop", ora: "image/openraster", orosphoto: PKG_MIME };
+  var MIME = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", psd: "image/vnd.adobe.photoshop", ora: "image/openraster", orosphoto: PKG_MIME,
+               avif: "image/avif", pngs: "image/png", cmykjpg: "image/jpeg", cmyktif: "image/tiff" };
   var LAYERED = { psd: 1, ora: 1 };
+  // IMG-ENC (image tools P5): AVIF, a smaller PNG and print CMYK (JPEG,
+  // TIFF with the Coated FOGRA39 profile) through ../imgenc.js, loaded
+  // on first use. An AI picture never goes as AVIF: that file cannot
+  // carry the AI mark yet. A TIFF carries it (and the picture
+  // information) as XMP in the file.
+  var encP = null;
+  function imgEnc() {
+    if (window.orosImgEnc) return Promise.resolve(window.orosImgEnc);
+    if (!encP) {
+      encP = new Promise(function (res, rej) {
+        var sc = document.createElement("script");
+        sc.src = "../imgenc.js";
+        sc.onload = function () { if (window.orosImgEnc) res(window.orosImgEnc); else rej(new Error("load")); };
+        sc.onerror = function () { rej(new Error("load")); };
+        document.head.appendChild(sc);
+      });
+      encP.catch(function () { encP = null; });
+    }
+    return encP;
+  }
+  var ENC = { avif: 1, pngs: 1, cmykjpg: 1, cmyktif: 1 };
+  var EXT = { pngs: "png", cmykjpg: "jpg", cmyktif: "tif" };
+  function extOf(fmt) { return EXT[fmt] || fmt; }
+  function tifXmp() {
+    var f = metaFields(), any = Object.keys(f).some(function (k) { return f[k]; });
+    return Promise.all([iaIfAI(), any ? imgMeta().catch(function () { return null; }) : null]).then(function (r) {
+      var x = r[0] ? r[0].xmpPacket(AI_INFO) : "";
+      if (r[1]) x = r[1].merge(x, r[1].clean(f));
+      return x || null;
+    });
+  }
+  function renderEnc(fmt, q, scale) {
+    if (fmt === "avif" && aiOn()) return Promise.reject(new Error("aiAvif"));
+    var c = PL.view.flatten(null, scale);
+    return Promise.all([imgEnc(), fmt === "cmyktif" ? tifXmp() : null]).then(function (r) {
+      return r[0].encodeCanvas(c, fmt, q, { xmp: r[1] });
+    }).then(function (b) { c.width = c.height = 0; return b; }, function (e) { c.width = c.height = 0; throw e; });
+  }
   function render(fmt, q, scale) {
+    if (ENC[fmt]) return renderEnc(fmt, q, scale);
     var c = PL.view.flatten(null, scale);
     if (fmt === "jpg") {                                  // JPEG has no transparency: white below
       var w = PL.view.canvas(c.width, c.height), g = w.getContext("2d");
@@ -723,22 +763,74 @@
     if (!ai) return blob;
     return imageAI().then(function (IA) { return IA.markBlob(blob, AI_INFO); }, function () { return blob; });
   }
+  // IMG-META: the picture's creator, copyright, … (st.doc.meta, with this
+  // device's own defaults under it) written into an exported JPEG, PNG or
+  // WebP by ../imgmeta.js, after the AI mark (which it keeps).
+  var metaP = null;
+  function imgMeta() {
+    if (window.orosImgMeta) return Promise.resolve(window.orosImgMeta);
+    if (!metaP) {
+      metaP = new Promise(function (res, rej) {
+        var sc = document.createElement("script");
+        sc.src = "../imgmeta.js";
+        sc.onload = function () { if (window.orosImgMeta) res(window.orosImgMeta); else rej(new Error("load")); };
+        sc.onerror = function () { rej(new Error("load")); };
+        document.head.appendChild(sc);
+      });
+      metaP.catch(function () { metaP = null; });
+    }
+    return metaP;
+  }
+  function metaFields() {
+    var f = {}, dev = PL.prefs && PL.prefs.meta || {}, own = st.doc && st.doc.meta || {};
+    ["creator", "copyright", "credit"].forEach(function (k) { if (typeof dev[k] === "string" && dev[k].trim()) f[k] = dev[k].trim(); });
+    Object.keys(own).forEach(function (k) { f[k] = own[k]; });
+    return f;
+  }
+  function metaPut(blob) {
+    var f = metaFields();
+    if (!blob || !/^image\/(jpeg|png|webp)$/.test(blob.type) || !Object.keys(f).some(function (k) { return f[k]; })) return blob;
+    return imgMeta().then(function (M) {
+      return blob.arrayBuffer().then(function (ab) {
+        var r = M.write(new Uint8Array(ab), f);
+        return r.how === "xmp" ? new Blob([r.bytes], { type: blob.type }) : blob;
+      });
+    }).catch(function () { return blob; });
+  }
+  // every picture that leaves Photo Lab as a file: the AI mark, then the
+  // picture information
+  function finish(blob) { return Promise.resolve(aiMark(blob)).then(metaPut); }
+  function renderOut(fmt, q, scale) { return render(fmt, q, scale).then(finish); }
+  // an opened JPEG/PNG/WebP brings its picture information along
+  function metaFrom(file) {
+    if (!file || !/\.(jpe?g|jfif|png|webp)$/i.test(file.name || "") || !st.doc) return Promise.resolve();
+    var doc = st.doc;
+    return imgMeta().then(function (M) {
+      return file.arrayBuffer().then(function (ab) {
+        var f = M.read(new Uint8Array(ab)).fields;
+        if (!Object.keys(f).length || st.doc !== doc) return;
+        doc.meta = PL.C.normMeta(f);
+        PL.changed();
+      });
+    }).catch(function () {});
+  }
   function exportImage(fmt, q, scale, toPictures) {
     if (!st.doc) return;
     PL.busy(true);
     if (fmt === "oros") fmt = "orosphoto";
-    (fmt === "orosphoto" ? renderPackage() : LAYERED[fmt] ? renderLayered(fmt) : render(fmt, q, scale).then(aiMark)).then(function (blob) {
+    (fmt === "orosphoto" ? renderPackage() : LAYERED[fmt] ? renderLayered(fmt) : renderOut(fmt, q, scale)).then(function (blob) {
       PL.busy(false);
       if (!blob) { PL.toast(t("msg.exportFail")); return; }
       if (fmt === "webp" && blob.type !== "image/webp") { PL.toast(t("msg.noWebp")); fmt = "png"; }
-      if (toPictures) return saveToPictures(blob, fileName(fmt));
+      var ext = extOf(fmt);
+      if (toPictures) return saveToPictures(blob, fileName(ext));
       var dlg = dialogHost();
       if (!dlg || typeof dlg.saveFile !== "function") { PL.toast(t("msg.noDialogs")); return; }
-      var acc = {}; acc[MIME[fmt]] = ["." + fmt];
-      var desc = fmt === "orosphoto" ? "orOS Photo Lab" : fmt.toUpperCase();
-      return dlg.saveFile({ blob: blob, filename: fileName(fmt), mime: MIME[fmt], types: [{ description: desc, accept: acc }] })
+      var acc = {}; acc[MIME[fmt]] = ["." + ext];
+      var desc = fmt === "orosphoto" ? "orOS Photo Lab" : ext.toUpperCase();
+      return dlg.saveFile({ blob: blob, filename: fileName(ext), mime: MIME[fmt], types: [{ description: desc, accept: acc }] })
         .then(function (r) { if (r && r.ok) PL.toast(t("msg.exported")); });
-    }, function () { PL.busy(false); PL.toast(t("msg.exportFail")); });
+    }, function (e) { PL.busy(false); PL.toast(t(e && e.message === "aiAvif" ? "msg.aiAvif" : "msg.exportFail")); });
   }
   function saveToPictures(blob, name) {
     var fs = PL.fs();
@@ -876,7 +968,7 @@
     sendTo: sendTo, canSend: function () { return !!sendApi(); },
     saveThumb: saveThumb, wire: wire, sendBack: sendBack, openLrPreset: openLrPreset, openCube: openCube, saveCube: saveCube,
     IMG_EXT: IMG_EXT, RAW_ACCEPT: RAW_ACCEPT, RAW_MAX: RAW_MAX, rawPixels: rawPixels, source: source,
-    dialogHost: dialogHost, saveToPictures: saveToPictures, render: render, fileName: fileName,
+    dialogHost: dialogHost, saveToPictures: saveToPictures, render: render, renderOut: renderOut, extOf: extOf, imgEnc: imgEnc, aiOn: aiOn, finish: finish, metaFields: metaFields, imgMeta: imgMeta, fileName: fileName,
     canPackage: pkgReady, openPackageFolder: openPackageFolder, isPackageFile: isPackageFile
   };
 })();

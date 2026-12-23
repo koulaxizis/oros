@@ -21,7 +21,7 @@
 //   exit()          the session is over
 //   redraw(), say(text), accent
 // }
-// Strings are designkit's ("pe." keys, EN, EL, German pack).
+// Strings are designkit's ("pe." keys, EN, EL, packs).
 // ============================================================
 (function (root) {
   "use strict";
