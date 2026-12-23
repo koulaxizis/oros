@@ -57,7 +57,7 @@ test("one list of names, times, lengths and counts, newest first, no contents", 
   const doc = r.projects[3];
   assert.equal(doc.pages, 212);
   assert.deepEqual(doc.more, { book: "My book", editions: 1 });
-  assert.deepEqual(r.n, { studio: 3, montage: 1, layout: 1 });
+  assert.deepEqual(r.n, { studio: 3, montage: 1, layout: 1, writer: 0 });
   const txt = JSON.stringify(r);
   assert.doesNotMatch(txt, /secret|notes/);
   assert.doesNotMatch(txt, /Gone/);
@@ -108,7 +108,7 @@ test("the tool: closed schema, read only, in the Assistant, the gate and the clo
   const as = read("assistant/assistant.js"), gate = read("gate/gate.js");
   assert.match(as, /if \(call\.name === "projects_bench"\) return benchTool\(c, call\.args, apps\);/);
   assert.match(as, /projects_bench: 1 \};/, "a routine may read it");
-  assert.equal((as.match(/bench: (benchOn\(apps\)|!!\(rd\.studio \|\| rd\.montage \|\| rd\.layout\))/g) || []).length, 2, "the chat and the gate");
+  assert.equal((as.match(/bench: (benchOn\(apps\)|!!\(rd\.studio \|\| rd\.montage \|\| rd\.layout \|\| rd\.writer\))/g) || []).length, 2, "the chat and the gate");
   assert.match(gate, /calls\.push\(\["projects_bench", \{\}\]\)/, "kept in the copy for orOS closed");
   const by = JSON.parse(read("byhand.json"));
   assert.equal(by.tools.projects_bench.app, "today");
@@ -133,4 +133,21 @@ test("the Dashboard card: on the board late, read only, opens the project", () =
   assert.match(w, /H\.open\(app, target\)/);
   assert.match(w, /k\.strict/);
   ["w.bench", "d.bench", "bn.shelf", "bn.none"].forEach((key) => assert.equal((tj.match(new RegExp('"' + key.replace(".", "\\.") + '": "', "g")) || []).length, 2, key + " in EN and EL"));
+});
+
+test("Writer (village Λ49): title, last edit, state, words and the goal, never the text", () => {
+  const w = { docs: [
+    { id: "w1", title: "Poem", mtime: NOW - DAY, html: "<p>One two <b>three</b></p><p>four&nbsp;five</p><sup class=\"fn-ref\">1</sup>", goal: { type: "words", target: 500 } },
+    { id: "w2", title: "", mtime: NOW - 40 * DAY, html: "" },
+    { id: "w3", title: "Gone", mtime: NOW, html: "<p>x</p>", del: true }] };
+  const r = B.bench({ readJSON: (k) => k === "oros-writer-data" ? w : null, now: NOW, apps: ["writer"] });
+  assert.deepEqual(r.projects.map((x) => [x.name, x.state, x.words, x.kind]), [["Poem", "active", 5, "text"], ["Writer", "empty", 0, "text"]]);
+  assert.deepEqual(r.projects[0].more, { goal: 500 });
+  assert.deepEqual(r.projects[0].target, { doc: "w1" });
+  assert.doesNotMatch(JSON.stringify(r), /three|four|Gone/);
+  const a = JSON.parse(B.answer(r, { app: "writer" }).text);
+  assert.equal(a.projects[0].words, 5);
+  assert.deepEqual(a.shelf, []);
+  assert.ok(C.TOOL_BENCH.params.properties.app.enum.includes("writer"));
+  assert.match(read("today/host.js"), /var BENCH_APPS = \["studio", "montage", "layout", "writer"\]/);
 });

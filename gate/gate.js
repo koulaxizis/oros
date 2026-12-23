@@ -4813,8 +4813,8 @@
         calls.push(["budget_plan", { year: d.getFullYear() + 1 }]);
       }
     });
-    // BENCH-1: the project bench (Studio, Montage, Layout), read with orOS closed
-    if (["studio", "montage", "layout"].some(function (id) { return ok.indexOf(id) >= 0; })) calls.push(["projects_bench", {}]);
+    // BENCH-1: the project bench (Studio, Montage, Layout, Writer), read with orOS closed
+    if (["studio", "montage", "layout", "writer"].some(function (id) { return ok.indexOf(id) >= 0; })) calls.push(["projects_bench", {}]);
     // 6.05.02: what Claude changed (the last 30 days), as the default answer
     calls.push(["change_history", { _def: 1 }]);
     var ans = {}, size = 0, skipped = 0;

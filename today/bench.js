@@ -1,7 +1,7 @@
 // ============================================================
 // orOS — Project bench (Πάγκος έργων, BENCH-1, village list Λ16)
-// One read-only list of the work in progress in Studio, Montage and
-// Layout, for the Dashboard (today.js widget "bench", host benchWork)
+// One read-only list of the work in progress in Studio, Montage,
+// Layout and Writer, for the Dashboard (today.js widget "bench", host benchWork)
 // and orOS Gate (tool projects_bench, assistant.js benchTool).
 // Only names, times and counts: never a clip, a note, a word of text
 // or a file. Reads through ctx.readJSON; never writes.
@@ -12,7 +12,7 @@
 //          length without it) }
 //   row: { app, id, name, edited (ms), days (since edited), state:
 //          "empty" | "active" (edited ≤ ACTIVE_DAYS ago) | "resting",
-//          kind, sec (seconds) or pages, more {…}, target (the app's
+//          kind, sec (seconds), pages or words, more {…}, target (the app's
 //          deep link) }
 //   shelf: the music of each project: every Studio audiobook (its
 //          parts and length), the Studio songs, and every Montage
@@ -21,7 +21,7 @@
 (function (root) {
   "use strict";
   var ACTIVE_DAYS = 14, DAY = 86400000, MAX_NAME = 120;
-  var APPS = ["studio", "montage", "layout"];
+  var APPS = ["studio", "montage", "layout", "writer"];
   var NOTES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
   var SCALES = { major: "major", minor: "minor", harm: "harmonic minor", dorian: "dorian", mixo: "mixolydian", penta: "pentatonic", mpenta: "minor pentatonic", blues: "blues" };
 
@@ -140,6 +140,27 @@
     });
   }
 
+  // ---------- Writer (oros-writer-data) ----------
+  // Words are counted from the body with its tags stripped; the text
+  // itself never leaves this function.
+  function words(html) {
+    var t = String(html || "").replace(/<sup class="fn-ref"[^>]*>.*?<\/sup>/g, " ").replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;|&#160;/g, " ").replace(/&[a-z#0-9]+;/gi, "x");
+    var m = t.match(/[^\s]+/g);
+    return m ? m.length : 0;
+  }
+  function writer(ctx, out) {
+    var d = read(ctx, "oros-writer-data");
+    if (!isObj(d) || !Array.isArray(d.docs)) return;
+    d.docs.forEach(function (doc) {
+      if (!isObj(doc) || typeof doc.id !== "string" || !doc.id || doc.id.length > 64 || doc.del) return;
+      var n = words(doc.html), more = {};
+      if (isObj(doc.goal) && doc.goal.type === "words" && num(doc.goal.target) > 0) more.goal = Math.round(num(doc.goal.target));
+      out.push(row(ctx, { app: "writer", id: doc.id, name: name(doc.title) || "Writer", edited: num(doc.mtime), empty: !n,
+                          kind: "text", words: n, more: more, target: { doc: doc.id } }));
+    });
+  }
+
   function bench(ctx) {
     ctx = isObj(ctx) ? ctx : {};
     var c = { readJSON: typeof ctx.readJSON === "function" ? ctx.readJSON : function () { return null; },
@@ -149,6 +170,7 @@
     if (apps.indexOf("studio") >= 0) studio(c, out, shelf);
     if (apps.indexOf("montage") >= 0) montage(c, out, shelf);
     if (apps.indexOf("layout") >= 0) layout(c, out);
+    if (apps.indexOf("writer") >= 0) writer(c, out);
     var by = function (x, y) { return (y.edited || 0) - (x.edited || 0) || (x.app + x.id < y.app + y.id ? -1 : 1); };
     out.sort(by);
     shelf.sort(by);
@@ -169,8 +191,8 @@
     var iso = function (ms) { return ms ? new Date(ms).toISOString() : null; };
     var rows = res.projects.filter(function (x) { return (!args.app || x.app === args.app) && (!args.state || x.state === args.state); });
     var o = {
-      note: "Names, times and counts only (no contents). state: active = edited in the last " + ACTIVE_DAYS + " days, resting = older, empty = nothing in it yet. " +
-            "sec = length in seconds (Studio: to the end of the last clip; Montage: the video's length), pages = Layout pages. " +
+      note: "Names, times and counts only (no contents). state: active = edited in the last " + ACTIVE_DAYS + " days, resting = older, empty = nothing in it yet (no clips, items, pages or words). " +
+            "sec = length in seconds (Studio: to the end of the last clip; Montage: the video's length), pages = Layout pages, words = Writer words. " +
             "ref opens the project in its app (do_action or the owner's click); shelf = the music of each project.",
       counts: res.n,
       matches: rows.length,
@@ -178,6 +200,7 @@
         var r = { ref: x.ref, app: x.app, name: x.name, edited: iso(x.edited), days: x.days, state: x.state, kind: x.kind };
         if (x.sec !== undefined) r.sec = x.sec;
         if (x.pages !== undefined) r.pages = x.pages;
+        if (x.words !== undefined) r.words = x.words;
         Object.keys(x.more || {}).forEach(function (k) { if (x.more[k] !== null && x.more[k] !== undefined && x.more[k] !== "") r[k] = x.more[k]; });
         return r;
       }),

@@ -2372,16 +2372,16 @@
   // keeps its answer without arguments).
   var TOOL_BENCH = {
     name: "projects_bench",
-    description: "The owner's project bench: songs and audiobook parts in Studio, videos in Montage and documents in Layout, newest first, " +
+    description: "The owner's project bench: songs and audiobook parts in Studio, videos in Montage, documents in Layout and texts in Writer, newest first, " +
       "each with its name, app, last edit, state (active = edited in the last 14 days, resting = older, empty = nothing in it yet), " +
-      "length (seconds, or Layout pages), a few counts (tracks, clips, tempo and key; music and voice clips; book, editions) and a ref that opens it. " +
+      "length (seconds, Layout pages or Writer words), a few counts (tracks, clips, tempo and key; music and voice clips; book, editions; a Writer word goal) and a ref that opens it. " +
       "shelf lists the music of each project: every Studio audiobook, the Studio songs together, every Montage video with music. " +
       "Read only; never the contents (no notes, words or files). Use it for questions like 'what am I working on?' or 'which songs are waiting?'.",
     params: {
       type: "object",
       additionalProperties: false,
       properties: {
-        app: { type: "string", "enum": ["studio", "montage", "layout"], description: "Only this app." },
+        app: { type: "string", "enum": ["studio", "montage", "layout", "writer"], description: "Only this app." },
         state: { type: "string", "enum": ["active", "resting", "empty"], description: "Only projects in this state." },
         limit: { type: "integer", minimum: 1, maximum: 60, description: "At most this many projects (default 30)." }
       }
@@ -5896,7 +5896,7 @@
     if (opts.epub) lines.push("When the user wants an e-book (EPUB) of a book they set in Layout, call export_epub with the document's name or its Publishing title; never make an EPUB by hand with other tools. Pick layout only when the user asks or the book is clearly a picture book or comic (fixed); otherwise the edition decides. When the report comes back, say honestly what came out: the check's errors (stores would refuse the file) and warnings, pictures without a description and their pages, fonts missing, no ISBN or a small cover, and where the file is; to fix a missing description or an ISBN, the user does it in Layout (Properties › Description) or Publishing, then exports again.");
     if (opts.house) lines.push("For books of a series in Layout: learn_house_style learns the series' house style from earlier books that are Layout documents (rebuild them first with rebuild_in_layout when the user has only print PDFs or Scribus files); layout_book lays out a new book from its manuscript in that house style; add_house_rule adds a rule of the user's own. Give layout_book the title; Layout fills the author, ISBN and year from the Publishing app's title of that name, so ask for them only when the user has no such title there. Before layout_book, ask the book's questions in one short message instead of laying it out at once: is everything as in the series, or does something differ (page size and margins, where chapters start, parts, chapter titles and first paragraphs, scene breaks, page numbers, contents, sections such as acknowledgements, dedication and motto, the type of each part, hyphenation and widows, and, when there are photos, where they go, their size, captions and black and white)? Ask only about what the material has; put only the answers that differ into layout_book (answers, margins, sections, typography…), never guess one, and pass attached photos that are not in the manuscript as photos. The card also offers the user every question in Layout. When a report comes back, say honestly what came out (pages, titles, titles that were guessed, quotes and dashes fixed, photos placed or left out, text that does not fit, pages to check); words are never changed, only quotes, dashes, ellipses and spaces.");
     // MUSIC-RHY: the rhythm reference is offered in every chat
-    lines.push("For what the owner is working on in Studio, Montage or Layout (songs, audiobook parts, videos, documents in progress), projects_bench lists them with their state and length.");
+    lines.push("For what the owner is working on in Studio, Montage, Layout or Writer (songs, audiobook parts, videos, documents, texts in progress), projects_bench lists them with their state and length.");
     lines.push("For music (drums, a bass line, a strum, a band for a style; Greek and world rhythms such as zeibekiko, kalamatianos, aksak, maqsum): music_rhythms gives NULL JSFX's rhythm reference; read it before writing such parts for Studio and say that its patterns are starting points to check by ear.");
     var canChange = !opts.builtin && !opts.chatOnly && opts.apps && opts.apps.length && opts.changes && opts.changes.length;
     if (opts.files && canChange && opts.changes.some(function (a) { return /^(contacts|crm)$|\((contacts|crm)\)$/.test(a); })) {

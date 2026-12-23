@@ -620,11 +620,11 @@
       return out.slice(0, 12);
     }, function () { return null; });
   }
-  // BENCH-1 (village list Λ16): the project bench, today/bench.js over
-  // the Studio, Montage and Layout data (names, times, counts; never
+  // BENCH-1 (village list Λ16, Writer for Λ49): the project bench, today/bench.js over
+  // the Studio, Montage, Layout and Writer data (names, times, counts; never
   // contents): { projects, shelf, n } (bench.js bench()); null when the
   // three are off; { strict: true } during Sensitive work (it names projects).
-  var BENCH_APPS = ["studio", "montage", "layout"];
+  var BENCH_APPS = ["studio", "montage", "layout", "writer"];
   function benchWork() {
     var e = env(), version = "";
     try { version = e ? e.version : ""; } catch (x) {}

@@ -225,9 +225,9 @@
       "rn.late": "since {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Nothing expires or renews in the next {n} days",
       "w.recent": "Recent work", "d.recent": "The Studio projects and Layout documents you changed last, to pick up where you left off",
       "rw.today": "today, {t}", "rw.yday": "yesterday, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Nothing yet: your Studio projects and Layout documents show here",
-      "w.bench": "Project bench", "d.bench": "Songs and montages in progress and Layout documents, with how long they are and when you last worked on them, and a shelf with the music of each project",
+      "w.bench": "Project bench", "d.bench": "Songs and montages in progress, Layout documents and Writer texts, with how long they are and when you last worked on them, and a shelf with the music of each project",
       "bn.active": "in progress", "bn.resting": "resting", "bn.empty": "empty", "bn.all": "All", "bn.shelf": "Music shelf", "bn.songs": "Songs", "bn.parts": "parts: {n}", "bn.clips": "music clips: {n}",
-      "bn.pages": "{n} pages", "bn.none": "Nothing yet: your songs in Studio, videos in Montage and documents in Layout show here", "bn.row": "{t}, {a}, {s}, {l}, {w}",
+      "bn.pages": "{n} pages", "bn.words": "{n} words", "bn.none": "Nothing yet: your songs in Studio, videos in Montage, documents in Layout and texts in Writer show here", "bn.row": "{t}, {a}, {s}, {l}, {w}",
       "w.pubplan": "Titles in the works", "d.pubplan": "Each title's late and next release-plan step and its release day, from Publishing",
       "pp.late": "late: {s}", "pp.lateN": "{n} steps late", "pp.next": "{s}, {d}", "pp.steps": "{a} of {b} steps done", "pp.rel": "release {d}",
       "pp.kb": "steps on its Kanban card", "pp.row": "{t}: {a}", "pp.empty": "No title in the works: add one in Publishing",
@@ -550,9 +550,9 @@
       "rn.late": "από {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Τίποτα δεν λήγει ούτε ανανεώνεται τις επόμενες {n} μέρες",
       "w.recent": "Πρόσφατη δουλειά", "d.recent": "Τα έργα του Studio και τα έγγραφα του Layout που άλλαξες τελευταία, για να συνεχίσεις από εκεί που σταμάτησες",
       "rw.today": "σήμερα, {t}", "rw.yday": "χθες, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Τίποτα ακόμη: εδώ φαίνονται τα έργα σου στο Studio και τα έγγραφα στο Layout",
-      "w.bench": "Πάγκος έργων", "d.bench": "Τραγούδια και μοντάζ σε εξέλιξη και έγγραφα του Layout, με τη διάρκειά τους και πότε τα δούλεψες τελευταία, και ένα ράφι με τη μουσική κάθε project",
+      "w.bench": "Πάγκος έργων", "d.bench": "Τραγούδια και μοντάζ σε εξέλιξη, έγγραφα του Layout και κείμενα του Writer, με τη διάρκειά τους και πότε τα δούλεψες τελευταία, και ένα ράφι με τη μουσική κάθε project",
       "bn.active": "σε εξέλιξη", "bn.resting": "σε αναμονή", "bn.empty": "άδειο", "bn.all": "Όλα", "bn.shelf": "Ράφι μουσικής", "bn.songs": "Τραγούδια", "bn.parts": "μέρη: {n}", "bn.clips": "κλιπ μουσικής: {n}",
-      "bn.pages": "{n} σελίδες", "bn.none": "Τίποτα ακόμη: εδώ φαίνονται τα τραγούδια σου στο Studio, τα βίντεο στο Montage και τα έγγραφα στο Layout", "bn.row": "{t}, {a}, {s}, {l}, {w}",
+      "bn.pages": "{n} σελίδες", "bn.words": "{n} λέξεις", "bn.none": "Τίποτα ακόμη: εδώ φαίνονται τα τραγούδια σου στο Studio, τα βίντεο στο Montage, τα έγγραφα στο Layout και τα κείμενα στο Writer", "bn.row": "{t}, {a}, {s}, {l}, {w}",
       "w.pubplan": "Τίτλοι σε εξέλιξη", "d.pubplan": "Για κάθε τίτλο, το βήμα του πλάνου έκδοσης που άργησε, το επόμενο και η μέρα κυκλοφορίας, από τις Εκδόσεις",
       "pp.late": "καθυστερεί: {s}", "pp.lateN": "{n} βήματα καθυστερούν", "pp.next": "{s}, {d}", "pp.steps": "{a} από {b} βήματα έγιναν", "pp.rel": "κυκλοφορία {d}",
       "pp.kb": "τα βήματα είναι στην κάρτα Kanban", "pp.row": "{t}: {a}", "pp.empty": "Κανένας τίτλος σε εξέλιξη: πρόσθεσε έναν στις Εκδόσεις",
@@ -4977,11 +4977,12 @@
   }
   function bnLen(x) {
     if (typeof x.pages === "number") return t("bn.pages", { n: x.pages });
+    if (typeof x.words === "number") return t("bn.words", { n: x.words });
     if (typeof x.sec !== "number" || !(x.sec > 0)) return "";
     var s0 = Math.round(x.sec), h = Math.floor(s0 / 3600), m = Math.floor(s0 / 60) % 60, sec = s0 % 60;
     return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
   }
-  function bnAppName(id) { return ({ studio: "Studio", montage: "Montage", layout: "Layout" })[id] || id; }
+  function bnAppName(id) { return ({ studio: "Studio", montage: "Montage", layout: "Layout", writer: "Writer" })[id] || id; }
   function benchWidget(it) {
     var H = host();
     if (!H || typeof H.benchWork !== "function") return null;

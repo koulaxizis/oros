@@ -9016,19 +9016,19 @@
   }
 
   // ---------- projects_bench (BENCH-1, village list Λ16) ----------
-  // The work in progress in Studio, Montage and Layout: names, times and
+  // The work in progress in Studio, Montage, Layout and Writer (Λ49): names, times and
   // counts (today/bench.js, the Dashboard's Project bench reads the same).
   // Only the apps this chat (or orOS Gate) may read; in a chat only those
   // shared without asking (nothing here is a card). Read only.
-  function benchOn(apps) { return (apps || []).some(function (a) { return ["studio", "montage", "layout"].indexOf(a.id) >= 0; }); }
+  function benchOn(apps) { return (apps || []).some(function (a) { return ["studio", "montage", "layout", "writer"].indexOf(a.id) >= 0; }); }
   function benchTool(c, args, apps) {
-    var ok = (apps || []).filter(function (a) { return ["studio", "montage", "layout"].indexOf(a.id) >= 0 && (c === gateConv || a.perm === "always"); }).map(function (a) { return a.id; });
-    if (!ok.length) return Promise.resolve({ content: "Error: Studio, Montage and Layout are not shared" + (c === gateConv ? " with Claude (Settings › Connected services › orOS Gate)." : " without asking (the Assistant's settings: Always)."), err: 1 });
+    var ok = (apps || []).filter(function (a) { return ["studio", "montage", "layout", "writer"].indexOf(a.id) >= 0 && (c === gateConv || a.perm === "always"); }).map(function (a) { return a.id; });
+    if (!ok.length) return Promise.resolve({ content: "Error: Studio, Montage, Layout and Writer are not shared" + (c === gateConv ? " with Claude (Settings › Connected services › orOS Gate)." : " without asking (the Assistant's settings: Always)."), err: 1 });
     return Promise.all([loadOnce("../today/bench.js"), ok.indexOf("montage") >= 0 ? loadOnce("../montage/core.js") : null]).then(function () {
       var B = window.OrosBench;
       if (!B) return { content: "Error: the project bench could not be loaded.", err: 1 };
       var res = B.bench({ readJSON: readStore, now: Date.now(), apps: ok, montage: window.MontageCore || null });
-      var hit = function (x) { return x.app === "montage" ? "p:" + x.target.project : x.app === "studio" ? x.target.project : x.target.doc; };
+      var hit = function (x) { return x.app === "montage" ? "p:" + x.target.project : x.app === "studio" ? x.target.project : x.target.doc; };   // = each app's search provider id
       res.projects.forEach(function (x) { x.ref = refFor(c, { app: x.app, target: x.target, title: x.name, q: x.name, id: hit(x) }); });
       res.shelf.forEach(function (s) { s.ref = refFor(c, { app: s.app, target: s.target, title: s.name || s.kind, q: s.name || s.kind, id: s.app === "montage" ? "p:" + s.target.project : s.target.project }); });
       var a = B.answer(res, args);
@@ -14694,7 +14694,7 @@
     var wr = ga.write.filter(function (a) { return a.id !== "files"; });
     var on = wr.length > 0, rd = {}, have = installed();
     ga.read.forEach(function (a) { if (have[a.id]) rd[a.id] = 1; });
-    var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true, bench: !!(rd.studio || rd.montage || rd.layout),
+    var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true, bench: !!(rd.studio || rd.montage || rd.layout || rd.writer),
                              changes: chg.length > 0, creates: crIds,
                              links: crIds.indexOf("crm") >= 0 && crIds.indexOf("contacts") >= 0,
                              partnerLinks: partnerLinksOn(crIds, wr), history: ga.write.length > 0,
