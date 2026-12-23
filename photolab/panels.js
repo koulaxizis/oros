@@ -222,7 +222,7 @@
     }
     return lensP;
   };
-  // STACK-1: Merge photos loads on first use (stack.js, stackui.js).
+  // STACK-1 / PANO-1: Merge photos loads on first use (stack.js, pano.js, stackui.js).
   var mergeP = null;
   PL.mergeLoad = function () {
     if (PL.mergeUI) return Promise.resolve(PL.mergeUI);
@@ -237,7 +237,7 @@
           document.head.appendChild(sc);
         });
       };
-      mergeP = load("stack.js", window.PhotoLab && window.PhotoLab.stack).then(function () { return load("stackui.js"); }).then(function () {
+      mergeP = load("stack.js", window.PhotoLab && window.PhotoLab.stack).then(function () { return load("pano.js", window.PhotoLab.pano); }).then(function () { return load("../files/photos-core.js", window.OrosPhotosCore).catch(function () {}); }).then(function () { return load("stackui.js"); }).then(function () {
         if (!PL.mergeUI) throw new Error("merge");
         return PL.mergeUI;
       });
@@ -1121,6 +1121,7 @@
       { id: "toPictures", run: function () { exportDialog(true); }, on: has },
       { id: "batch", run: function () { PL.batch.open(); } },
       { id: "merge", run: function () { PL.mergeLoad().then(function (M) { M.open(); }, function () { PL.toast(t("msg.failed")); }); } },
+      { id: "pano", run: function () { PL.mergeLoad().then(function (M) { M.open("pano"); }, function () { PL.toast(t("msg.failed")); }); } },
       { id: "recipes", run: function () { PL.recipes.open(); }, on: function () { return !!PL.recipes; } },
       { id: "wallpaper", run: function () { PL.io.setWallpaper(); }, on: function () { return has() && PL.io.canWallpaper(); } },
       { id: "sendTo", run: function () { PL.io.sendTo(); }, on: function () { return has() && PL.io.canSend(); } },

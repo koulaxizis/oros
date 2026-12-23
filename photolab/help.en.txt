@@ -113,6 +113,13 @@ On a phone all menus are under the menu button.
 - `Align the photos` (on by default) lines them up with the middle one: small shifts, turns and the size change refocusing brings. A photo that cannot be lined up is used as it is, and a message says so. Turn it off for photos taken on a tripod.
 - The result opens as a new picture; the photos are not changed. Large photos are merged at 12 megapixels (4 on a phone), and a message says so. Moving things (people, leaves, water) can show twice.
 
+## Panorama
+- `File` › `Panorama…` (or `Panorama` in `Merge photos…`) joins 2 to 12 overlapping photos into one wide picture. Take them turning around one spot, each overlapping the next by a third or more; the order does not matter.
+- orOS finds the same details in the photos, lines them up, evens out their brightness and blends the joins so they do not show.
+- `Projection`: `Cylinder` for a wide turn around you (landscapes, rooms; it uses the lens's focal length from the photo when it is there), `Flat` for a few photos of one flat thing (a wall, a page, a map).
+- `Crop to a full rectangle` (on by default) cuts away the empty edges; turn it off to keep everything, with see-through edges.
+- A photo that does not overlap the others is left out, and a message names it. Photos are joined at up to 12 megapixels each and the panorama at up to 100 megapixels (25 on a phone): bigger ones are made smaller. Moving things (people, waves) can show twice or cut.
+
 ## Batch processing
 `File` › `Batch process…` (or `Batch process` on the projects screen) does the same work on many photos at once. Your photos are never changed: new files are made.
 - `Photos`: add them `From this device…` or `From the orOS disk…` (tick photos in any folder; `Tick all here` ticks a whole folder). RAW files are fine too.
