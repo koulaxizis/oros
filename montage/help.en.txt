@@ -44,6 +44,14 @@ Every other setting can move too: `Rotation` (any angle), under `Colour` the `Br
 
 `Add key` keeps the current values at the playhead, `Remove key` takes it away, `Remove all keys` starts over. Small diamonds on the clip in the timeline show its keys. Keys belong to the clip: `Split` and `Duplicate` keep the motion as it was, but trimming the start of a clip shifts its keys with it. A clip can have up to 60 keys.
 
+## Multicam
+For an event filmed by two to four cameras at once (a talk, a concert, a book presentation), `Multicam` turns them into one clip that cuts between them.
+1. Add every camera's video to the project (any row), select the main one on the `Main` row and tap `Multicam`.
+2. Tick the other cameras (up to 3) and tap `Line up and make multicam`. Montage lines them up by their sound and their clips leave the timeline: they are now cameras of this clip. If a camera cannot be lined up surely, Montage says so.
+3. Tap `All cameras`: the preview shows the cameras side by side (two at a time on a phone), the one shown framed. Play, and press [[1]] to [[4]] or tap `Camera 1` … `Camera 4` to cut to that camera at the playhead. Marks on the clip show the cuts; a cut at the same place replaces the one there.
+4. `Sound from` picks the camera whose sound plays (usually the one with the good microphone). `Line up` moves a camera earlier or later by hand, or lines them all up again by their sound.
+Fades, keyframes, colour and effects apply to the whole clip, and `Split` keeps the cuts on both halves. Where a camera has no picture (it started late or stopped early), camera 1 shows. `To clips` turns the multicam clip into plain clips on the `Main` row, one per stretch, with its sound as one clip on `Music` (or `Voice` when Music is taken there), for transitions or effects per stretch. Older orOS versions show a multicam clip as camera 1 only.
+
 ## Shapes for social media and reframe
 The project's `Shape` (`Wide 16:9`, `Tall 9:16`, `Square 1:1`, `Portrait 4:5`) can change at any time in `Project settings`. When a clip fills the frame and its picture is cropped to that shape, `Reframe` (videos and pictures) decides what stays in view:
 - `Auto reframe` looks through the clip and follows faces (where the browser can find them) or, otherwise, what moves near the middle, and sets keys along the clip.
@@ -104,6 +112,7 @@ In `Project settings` you can switch on `Sync this project's media`. Montage the
 - [[←]] / [[→]]: one frame back or forward; with [[Shift]], one second.
 - [[Home]] / [[End]]: start or end.
 - [[S]]: split; [[Delete]]: delete the selected clip.
+- [[1]] to [[4]]: with a multicam clip selected, cut to that camera at the playhead.
 - [[Ctrl+Z]] undo, [[Ctrl+Y]] or [[Ctrl+Shift+Z]] redo.
 - [[+]] / [[-]]: zoom the timeline.
 - [[Esc]]: deselect or close a window.

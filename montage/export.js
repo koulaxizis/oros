@@ -71,6 +71,7 @@
   // Sound only: the same mix as a video export, written without a picture.
   async function runSound(opts) {
     var M = MB(), C = root.MontageCore, p = opts.project;
+    p = C.expandMc(p);                // multicam clips as plain clips (MC-1)
     var cancelled = opts.cancelled || function () { return false; };
     var progress = opts.progress || function () {};
     var total = C.duration(p), sound = C.soundPlan(p);
@@ -207,7 +208,7 @@
     if (opts.soundOnly) return runSound(opts);
     if (opts.gif) return runGif(opts);
     var M = MB(), C = root.MontageCore, G = root.MontageGL;
-    var p = opts.project, fps = p.fps, size = C.outputSize(p.ar, opts.short || 1080);
+    var p = C.expandMc(opts.project), fps = p.fps, size = C.outputSize(p.ar, opts.short || 1080);
     var total = C.duration(p), N = Math.max(1, Math.round(total * fps));
     var cancelled = opts.cancelled || function () { return false; };
     var progress = opts.progress || function () {};
@@ -260,6 +261,7 @@
   // short side `short` px, as a PNG (Grab frame).
   async function still(opts) {
     var M = MB(), C = root.MontageCore, G = root.MontageGL, p = opts.project;
+    p = C.expandMc(p);                // multicam clips as plain clips (MC-1)
     var size = C.outputSize(p.ar, opts.short || 1080), lib = new Library(opts.file);
     var cv = document.createElement("canvas");
     cv.width = size.w; cv.height = size.h;
@@ -293,6 +295,7 @@
   var GIF_FPS = 12, GIF_MAX_SEC = 30;
   async function runGif(opts) {
     var C = root.MontageCore, G = root.MontageGL, p = opts.project;
+    p = C.expandMc(p);                // multicam clips as plain clips (MC-1)
     var cancelled = opts.cancelled || function () { return false; };
     var progress = opts.progress || function () {};
     var total = C.duration(p);
@@ -479,6 +482,7 @@
   var SPEECH_MAX_SEC = 30 * 60, LONG_MAX_SEC = 3 * 3600;
   async function speech16k(opts) {
     var C = root.MontageCore, p = opts.project, fileOf = opts.file, full, sound;
+    p = C.expandMc(p);                // multicam clips as plain clips (MC-1)
     var cancelled = opts.cancelled || function () { return false; };
     if (opts.blob) {
       var blob = opts.blob;

@@ -9,6 +9,7 @@
 //   var pl = MontagePlayer.create({ canvas, media: id → Promise<Blob|null>,
 //     proxy?: id → Promise<Blob|null> (light copy), onTime(t), onState(playing) })
 //   pl.setProject(p)   after every edit (keeps the time)
+//   pl.setGrid(id, max) a multicam clip's cameras side by side (null = off)
 //   pl.seek(t)         shows the frame at t
 //   pl.play() / pl.pause() / pl.toggle(); pl.time(); pl.playing()
 //   pl.grab(short)     → Promise<PNG Blob> of the frame at the playhead
@@ -24,7 +25,7 @@
   function create(opts) {
     var C = root.MontageCore, G = root.MontageGL;
     var canvas = opts.canvas, comp = G.create(canvas);
-    var p = null, t = 0, playing = false, t0 = 0, wall0 = 0, raf = 0, dur = 0;
+    var p = null, rp = null, grid = null, t = 0, playing = false, t0 = 0, wall0 = 0, raf = 0, dur = 0;
     var urls = {}, els = {}, pics = {}, missing = {};
     var actx = null, gains = {};
     var onTime = opts.onTime || function () {}, onState = opts.onState || function () {};
@@ -160,10 +161,17 @@
       requestAnimationFrame(draw);
     }
 
+    // p = the project as played: multicam clips as plain clips
+    // (MontageCore.expandMc), or one of them as all its cameras (grid,
+    // the shown one framed at t).
+    function shown() {
+      p = rp ? C.expandMc(rp, grid ? { grid: grid.id, max: grid.max, t: t } : null) : null;
+    }
     function frame() {
       raf = 0;
       if (!playing) return;
       t = t0 + (performance.now() - wall0) / 1000;
+      if (grid) shown();
       if (t >= dur) { t = dur; pause(); onTime(t); draw(); return; }
       syncElements(t);
       draw();
@@ -194,12 +202,14 @@
     }
     function seek(time) {
       t = Math.max(0, Math.min(dur, time || 0));
+      if (grid) shown();
       if (playing) { t0 = t; wall0 = performance.now(); }
       syncElements(t);
       if (!playing) queueDraw();
     }
     function setProject(np) {
-      p = np;
+      rp = np;
+      shown();
       dur = p ? C.duration(p) : 0;
       if (t > dur) t = dur;
       var size = C.outputSize(p ? p.ar : "16:9", 720);
@@ -232,7 +242,9 @@
     function retry() { missing = {}; urls = {}; pics = {}; Object.keys(els).forEach(release); if (p) { syncElements(t); queueDraw(); } }
 
     return {
-      setProject: setProject, seek: seek, grab: grab, play: play, pause: pause, retry: retry,
+      setProject: setProject, seek: seek,
+      // MC-1: show a multicam clip's cameras side by side (id) or not (null); max cameras at once
+      setGrid: function (id, max) { grid = id ? { id: id, max: max || 4 } : null; if (rp) setProject(rp); }, grab: grab, play: play, pause: pause, retry: retry,
       toggle: function () { if (playing) pause(); else play(); },
       time: function () { return t; }, playing: function () { return playing; },
       isMissing: function (id) { return !!missing[id]; },

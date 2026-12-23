@@ -173,6 +173,20 @@
       "kf.hint": "Move the playhead and change a value: a key is set there. Montage goes from one key to the next the way you chose. A setting moves only once a key holds it; until then it stays as the clip has it.",
       "kf.x": "Left – right", "kf.y": "Top – bottom", "kf.s": "Size", "kf.o": "Opacity", "kf.v": "Volume",
       "kf.full": "{n} keys: the most a clip can have.",
+      "tool.mc": "Multicam", "mc.title": "Multicam: cameras of the same moment",
+      "mc.pick": "Choose the other cameras (up to 3). Montage lines them up by their sound; their clips leave the timeline and become cameras of this one.",
+      "mc.none": "Add the other cameras' videos to this project first (on any row), then select the main one and tap Multicam.",
+      "mc.make": "Line up and make multicam", "mc.syncing": "Lining up the cameras by their sound…",
+      "mc.unsure": "Camera {n} could not be lined up surely by its sound: check it under Line up.",
+      "mc.nosound": "Camera {n} has no sound to line up with: line it up by hand under Line up.",
+      "mc.done": "Multicam ready with {n} cameras. Turn on All cameras, play and press 1 to {n} to cut.",
+      "mc.grid": "All cameras", "mc.cam": "Camera {n}", "mc.soundFrom": "Sound from", "mc.line": "Line up",
+      "mc.off": "Camera {n}: earlier – later", "mc.resync": "Line up by sound again", "mc.flat": "To clips",
+      "mc.flatDone": "The multicam clip is now plain clips; its sound is on {row}.",
+      "mc.hint": "With All cameras on, play and press 1 to {n} (or tap a camera below) to cut to it at the playhead. A cut at the same place replaces the one there. Where a camera has no picture, camera 1 shows.",
+      "mc.lineHint": "Move a camera until its picture and sound match camera 1. Changes show at once.",
+      "mc.clip": "{row} · at {at} · {len} long",
+      "mc.fail": "The cameras could not be lined up.", "mc.outside": "Move the playhead inside the multicam clip to cut there.",
       "kf.r": "Rotation", "kf.fs": "Filter and look strength", "kf.bl": "Blur", "kf.gColour": "Colour", "kf.gMore": "Effects",
       "kf.ease": "From this key to the next", "ease.l": "Even", "ease.s": "Smooth", "ease.i": "Speed up", "ease.o": "Slow down", "ease.h": "Hold",
       "tool.reverse": "Reverse", "tool.forward": "Forwards", "toast.reversed": "This clip now plays backwards, without sound.",
@@ -339,6 +353,20 @@
       "kf.hint": "Μετακίνησε την κεφαλή και άλλαξε μια τιμή: μπαίνει key εκεί. Το Μοντάζ περνά από το ένα key στο επόμενο όπως διάλεξες. Μια ρύθμιση κινείται μόνο όταν την κρατά κάποιο key· μέχρι τότε μένει όπως την έχει το clip.",
       "kf.x": "Αριστερά – δεξιά", "kf.y": "Πάνω – κάτω", "kf.s": "Μέγεθος", "kf.o": "Αδιαφάνεια", "kf.v": "Ένταση",
       "kf.full": "{n} key: τα περισσότερα που χωράει ένα clip.",
+      "tool.mc": "Πολλές κάμερες", "mc.title": "Πολλές κάμερες: λήψεις της ίδιας στιγμής",
+      "mc.pick": "Διάλεξε τις άλλες κάμερες (έως 3). Το Μοντάζ τις συγχρονίζει από τον ήχο τους· τα clip τους φεύγουν από το χρονολόγιο και γίνονται κάμερες αυτού εδώ.",
+      "mc.none": "Πρόσθεσε πρώτα τα βίντεο των άλλων καμερών στο έργο (σε οποιαδήποτε γραμμή), μετά διάλεξε το κύριο και πάτα Πολλές κάμερες.",
+      "mc.make": "Συγχρόνισε και φτιάξε", "mc.syncing": "Συγχρονισμός των καμερών από τον ήχο τους…",
+      "mc.unsure": "Η κάμερα {n} δεν συγχρονίστηκε σίγουρα από τον ήχο της: έλεγξέ τη στο Συγχρονισμός.",
+      "mc.nosound": "Η κάμερα {n} δεν έχει ήχο για συγχρονισμό: συγχρόνισέ τη με το χέρι στο Συγχρονισμός.",
+      "mc.done": "Έτοιμο, με {n} κάμερες. Άνοιξε το Όλες οι κάμερες, παίξε και πάτα 1 έως {n} για να κόψεις.",
+      "mc.grid": "Όλες οι κάμερες", "mc.cam": "Κάμερα {n}", "mc.soundFrom": "Ήχος από", "mc.line": "Συγχρονισμός",
+      "mc.off": "Κάμερα {n}: νωρίτερα – αργότερα", "mc.resync": "Ξανά συγχρονισμός από τον ήχο", "mc.flat": "Σε clip",
+      "mc.flatDone": "Το clip με τις κάμερες έγινε απλά clip· ο ήχος του είναι στη γραμμή {row}.",
+      "mc.hint": "Με ανοιχτό το Όλες οι κάμερες, παίξε και πάτα 1 έως {n} (ή μια κάμερα παρακάτω) για να κόψεις σε αυτή στην κεφαλή. Ένα κόψιμο στο ίδιο σημείο αντικαθιστά το προηγούμενο. Όπου μια κάμερα δεν έχει εικόνα, φαίνεται η κάμερα 1.",
+      "mc.lineHint": "Μετακίνησε μια κάμερα ώσπου η εικόνα και ο ήχος της να ταιριάζουν με την κάμερα 1. Οι αλλαγές φαίνονται αμέσως.",
+      "mc.clip": "{row} · στο {at} · διάρκεια {len}",
+      "mc.fail": "Οι κάμερες δεν συγχρονίστηκαν.", "mc.outside": "Βάλε την κεφαλή μέσα στο clip με τις κάμερες για να κόψεις εκεί.",
       "kf.r": "Περιστροφή", "kf.fs": "Ένταση φίλτρου και look", "kf.bl": "Θόλωμα", "kf.gColour": "Χρώμα", "kf.gMore": "Εφέ",
       "kf.ease": "Από αυτό το key στο επόμενο", "ease.l": "Σταθερά", "ease.s": "Ομαλά", "ease.i": "Επιτάχυνση", "ease.o": "Επιβράδυνση", "ease.h": "Κράτημα",
       "tool.reverse": "Ανάποδα", "tool.forward": "Κανονικά", "toast.reversed": "Αυτό το clip παίζει πια ανάποδα, χωρίς ήχο.",
@@ -765,6 +793,10 @@
     b.appendChild(el("span", null, clipLabel(it)));
     if (tx > 0) { var m = el("i", "tx-mark"); m.style.width = (tx * pps()) + "px"; b.appendChild(m); }
     (it.kf || []).forEach(function (k) { var d = el("i", "kf-mark"); d.style.left = (k.t * pps()) + "px"; b.appendChild(d); });
+    if (it.mc) it.mc.cut.forEach(function (c) {
+      if (c.t <= it["in"] || c.t >= it.out) return;
+      var d = el("i", "mc-mark", String(c.a + 1)); d.style.left = ((c.t - it["in"]) * pps()) + "px"; b.appendChild(d);
+    });
     if (it.src) {
       if (missingCache[it.src]) b.classList.add("missing");
       var key = it.src + "@" + (it.k === "video" ? it["in"] : 0);
@@ -817,6 +849,7 @@
 
   function select(id) {
     sel = id;
+    if (mcGrid && mcGrid !== id) { mcGrid = null; if (player) player.setGrid(null); }
     renderTimeline();
     renderTools();
   }
@@ -1052,11 +1085,25 @@
     bar.appendChild(toolBtn("back", t("tool.done"), function () { select(null); }, "back"));
     bar.appendChild(toolBtn("split", t("tool.split"), function () { splitClip(sel); }));
     if (it.k === "video" || it.k === "audio") {
-      bar.appendChild(toolBtn("speed", t("tool.speed"), panelSpeed));
+      if (!it.mc) bar.appendChild(toolBtn("speed", t("tool.speed"), panelSpeed));   // multicam plays at normal speed
       bar.appendChild(toolBtn("volume", t("tool.volume"), panelVolume));
     } else {
       bar.appendChild(toolBtn("clock", t("p.duration"), panelDuration));
     }
+    if (it.mc) {
+      var gb = toolBtn("mc", t("mc.grid"), function () {
+        mcGrid = mcGrid === it.id ? null : it.id;
+        if (player) player.setGrid(mcGrid, mcMax());
+        if (mcGrid) showToast(t("mc.hint", { n: Math.min(it.mc.an.length, mcMax()) }));
+        renderTools();
+      });
+      gb.setAttribute("aria-pressed", String(mcGrid === it.id));
+      bar.appendChild(gb);
+      it.mc.an.forEach(function (x, a) { bar.appendChild(toolBtn("cam" + (a + 1), t("mc.cam", { n: a + 1 }), function () { mcCutTo(a); })); });
+      bar.appendChild(toolBtn("audio", t("mc.soundFrom"), panelMcSound));
+      bar.appendChild(toolBtn("clock", t("mc.line"), panelMcLine));
+      bar.appendChild(toolBtn("split", t("mc.flat"), mcFlat));
+    } else if (it.k === "video" && it.tr === "main") bar.appendChild(toolBtn("mc", t("tool.mc"), mcCreate));
     bar.appendChild(toolBtn("fade", t("tool.fade"), panelFade));
     bar.appendChild(toolBtn("kf", t("tool.kf"), panelKeys));
     if (it.tr === "main" && C.mainSeq(p)[0].it.id !== it.id) bar.appendChild(toolBtn("transition", t("tool.transition"), panelTransition));
@@ -1069,21 +1116,21 @@
       bar.appendChild(toolBtn("adjust", t("tool.adjust"), panelAdjust));
       bar.appendChild(toolBtn("frame", t("tool.frame"), panelFrame));
       bar.appendChild(toolBtn("chroma", t("tool.chroma"), panelChroma));
-      bar.appendChild(toolBtn("reframe", t("tool.reframe"), panelReframe));
+      if (!it.mc) bar.appendChild(toolBtn("reframe", t("tool.reframe"), panelReframe));
     }
     if (it.tr === "ov" || it.tr === "tt") bar.appendChild(toolBtn("move", t("tool.position"), panelPosition));
-    if ((it.k === "video" && !it.mu && !it.rv) || it.k === "audio") bar.appendChild(toolBtn("denoise", t("tool.denoise"), panelNoise));
+    if ((it.k === "video" && !it.mu && !it.rv && !it.mc) || it.k === "audio") bar.appendChild(toolBtn("denoise", t("tool.denoise"), panelNoise));
     if (it.k === "video") {
       bar.appendChild(toolBtn(it.mu ? "volume" : "mute", t(it.mu ? "tool.unmute" : "tool.mute"), function () { edit({ mu: !it.mu }); }));
-      if (!it.mu) bar.appendChild(toolBtn("detach", t("tool.detach"), detachSound));
-      if (it.tr === "main") bar.appendChild(toolBtn("freeze", t("tool.freeze"), freezeFrame));
-      if (it.tr === "main" && !it.mu && !it.rv && window.MontageASR && MX.speech16k) bar.appendChild(toolBtn("silence", t("tool.silence"), function () { silencesDialog(it.id); }));
-      bar.appendChild(toolBtn("reverse", t(it.rv ? "tool.forward" : "tool.reverse"), function () {
+      if (!it.mu && !it.mc) bar.appendChild(toolBtn("detach", t("tool.detach"), detachSound));
+      if (it.tr === "main" && !it.mc) bar.appendChild(toolBtn("freeze", t("tool.freeze"), freezeFrame));
+      if (it.tr === "main" && !it.mu && !it.rv && !it.mc && window.MontageASR && MX.speech16k) bar.appendChild(toolBtn("silence", t("tool.silence"), function () { silencesDialog(it.id); }));
+      if (!it.mc) bar.appendChild(toolBtn("reverse", t(it.rv ? "tool.forward" : "tool.reverse"), function () {
         if (edit({ rv: !it.rv }) && !it.rv) showToast(t("toast.reversed"));
       }));
     }
     if (it.k === "video" || it.k === "image") {
-      if (it.tr === "main") bar.appendChild(toolBtn("overlay", t("tool.toOv"), function () { edit({ tr: "ov" }); }));
+      if (it.tr === "main" && !it.mc) bar.appendChild(toolBtn("overlay", t("tool.toOv"), function () { edit({ tr: "ov" }); }));
       else bar.appendChild(toolBtn("media", t("tool.toMain"), function () { edit({ tr: "main" }); }));
     }
     bar.appendChild(toolBtn("copy", t("tool.dup"), duplicateClip));
@@ -1520,6 +1567,132 @@
       showToast(e && e.code === "nosound" ? t("toast.noSound") : t("nr.fail"));
     });
   }
+  // ---------- Multicam (MC-1) ----------
+  var mcGrid = null;                               // the multicam clip shown as all its cameras
+  function mcMax() { return Math.min(screen.width || 9999, screen.height || 9999) < 700 ? 2 : 4; }
+  function mcLocal(it) {
+    var pl = C.placeOf(cur(), it.id);
+    return it["in"] + Math.min(pl.end - pl.start, Math.max(0, tNow - pl.start));
+  }
+  function mcPatch(it, change) { return { mc: Object.assign({ an: it.mc.an, cut: it.mc.cut, au: it.mc.au }, change) }; }
+  function mcCutTo(a) {
+    var it = selItem();
+    if (!it || !it.mc || a >= it.mc.an.length) return;
+    var pl = C.placeOf(cur(), it.id);
+    if (tNow < pl.start - 0.01 || tNow > pl.end + 0.01) { showToast(t("mc.outside")); return; }
+    edit(mcPatch(it, { cut: C.mcCut(it.mc, mcLocal(it), a) }));
+  }
+  // The other video clips that can become cameras of this one.
+  function mcCandidates(p, it) {
+    return Object.keys(p.items).map(function (k) { return p.items[k]; })
+      .filter(function (x) { return x.id !== it.id && x.k === "video" && !x.mc; })
+      .sort(function (a, b) { var pa = C.placeOf(p, a.id), pb = C.placeOf(p, b.id); return pa.start - pb.start; });
+  }
+  function mcEnvelope(src) {
+    var MCS = window.MontageMulticam;
+    return MM.envelope ? MM.envelope(src, MCS.RATE, MCS.MAX_SEC).then(null, function () { return null; }) : Promise.resolve(null);
+  }
+  function hasSoundIn(env) { if (!env) return false; for (var i = 0; i < env.length; i++) if (env[i] > 1e-3) return true; return false; }
+  function mcCreate() {
+    var it = selItem(), p = cur();
+    if (!it || !window.MontageMulticam) return;
+    var list = mcCandidates(p, it), body = openDialog(t("mc.title"));
+    if (!list.length) { body.appendChild(el("p", "hint", t("mc.none"))); return; }
+    body.appendChild(el("p", "hint", t("mc.pick")));
+    var picked = [];
+    list.forEach(function (x) {
+      var pl = C.placeOf(p, x.id);
+      var inp = checkField(body, t("mc.clip", { row: t("tr." + x.tr), at: C.fmtTime(pl.start), len: C.fmtTime(x.len) }), false, function (on) {
+        if (on && picked.length >= C.MC_MAX - 1) { inp.checked = false; return; }
+        if (on) picked.push(x.id); else picked = picked.filter(function (k) { return k !== x.id; });
+      });
+    });
+    actions(body, [[t("mc.make"), "primary", function () {
+      if (!picked.length) return;
+      closeDialog();
+      var stop = false, MCS = window.MontageMulticam;
+      busy(t("mc.syncing"), 0, function () { stop = true; busy(null); });
+      var others = picked.map(function (k) { return cur().items[k]; });
+      mcEnvelope(it.src).then(function (ref) {
+        var out = [], notes = [];
+        return others.reduce(function (ch, x, i) {
+          return ch.then(function () {
+            if (stop) return;
+            busy(t("mc.syncing"), (i + 0.5) / others.length, function () { stop = true; busy(null); });
+            return mcEnvelope(x.src).then(function (env) {
+              var off = 0;
+              if (hasSoundIn(ref) && hasSoundIn(env)) {
+                var r = MCS.offset(ref, env);
+                off = r.off;
+                if (!r.sure) notes.push(t("mc.unsure", { n: i + 2 }));
+              } else notes.push(t("mc.nosound", { n: i + 2 }));
+              out.push({ src: x.src, off: off, len: x.len });
+            });
+          });
+        }, Promise.resolve()).then(function () { return { an: out, notes: notes }; });
+      }).then(function (r) {
+        busy(null);
+        if (stop || !r) return;
+        var now = Date.now(), d = C.makeMc(data, pid, it.id, r.an, now);
+        if (!d.projects[pid].items[it.id].mc) { showToast(t("mc.fail")); return; }
+        picked.forEach(function (k) { d = C.delItem(d, pid, k, now); });
+        if (!commit(d)) return;
+        select(it.id);
+        showToast(r.notes.length ? r.notes.join(" ") : t("mc.done", { n: r.an.length + 1 }));
+      }, function () { busy(null); showToast(t("mc.fail")); });
+    }]]);
+  }
+  function panelMcSound() {
+    var it = selItem(), body = panel(t("mc.soundFrom"));
+    chipField(body, t("mc.soundFrom"), it.mc.an.map(function (x, a) { return [a, t("mc.cam", { n: a + 1 })]; }), it.mc.au, function (a) {
+      live(mcPatch(selItem(), { au: a }));
+    });
+  }
+  function panelMcLine() {
+    var it = selItem(), body = panel(t("mc.line"));
+    body.appendChild(el("p", "hint", t("mc.lineHint")));
+    it.mc.an.forEach(function (x, a) {
+      if (!a) return;
+      rangeField(body, t("mc.off", { n: a + 1 }), x.off - 5, x.off + 5, 0.01, x.off, function (v) { return (v >= 0 ? "+" : "") + v.toFixed(2) + " s"; }, function (v) {
+        var cur0 = selItem(), an = cur0.mc.an.map(function (y, i) { return i === a ? { src: y.src, off: v, len: y.len } : y; });
+        live(mcPatch(cur0, { an: an }));
+      });
+    });
+    actions(body, [[t("mc.resync"), "", function () {
+      var cur0 = selItem(), MCS = window.MontageMulticam;
+      closeDialog();
+      busy(t("mc.syncing"), 0);
+      mcEnvelope(cur0.src).then(function (ref) {
+        return cur0.mc.an.slice(1).reduce(function (ch, x) {
+          return ch.then(function (acc) {
+            return mcEnvelope(x.src).then(function (env) {
+              var r = hasSoundIn(ref) && hasSoundIn(env) ? MCS.offset(ref, env) : null;
+              acc.push({ src: x.src, off: r && r.sure ? r.off : x.off, len: x.len, sure: !!(r && r.sure) });
+              return acc;
+            });
+          });
+        }, Promise.resolve([]));
+      }).then(function (an) {
+        busy(null);
+        var me = selItem();
+        if (!me || !me.mc) return;
+        edit(mcPatch(me, { an: [me.mc.an[0]].concat(an.map(function (x) { return { src: x.src, off: x.off, len: x.len }; })) }));
+        var bad = an.map(function (x, i) { return x.sure ? null : t("mc.unsure", { n: i + 2 }); }).filter(Boolean);
+        if (bad.length) showToast(bad.join(" "));
+      }, function () { busy(null); showToast(t("mc.fail")); });
+    }]]);
+  }
+  function mcFlat() {
+    var it = selItem();
+    if (!it || !it.mc) return;
+    if (mcGrid) { mcGrid = null; if (player) player.setGrid(null); }
+    var before = cur(), d = C.mcFlatten(data, pid, it.id, Date.now(), uid);
+    if (!commit(d)) return;
+    var snd = Object.keys(cur().items).map(function (k) { return cur().items[k]; }).filter(function (x) { return !before.items[x.id] && x.k === "audio"; })[0];
+    if (snd) showToast(t("mc.flatDone", { row: t("tr." + snd.tr) }));
+    select(it.id);
+  }
+
   // Keyframes: the values at the playhead; changing one sets a key there.
   function panelKeys() {
     var it = selItem(), p = cur();
@@ -2753,6 +2926,8 @@
       if (e.code === "Home") { e.preventDefault(); setTime(0); return; }
       if (e.code === "End") { e.preventDefault(); setTime(duration()); return; }
       if (e.code === "KeyS") { e.preventDefault(); if (sel) splitClip(sel); else splitAtPlayhead(); return; }
+      var dg = /^(Digit|Numpad)([1-4])$/.exec(e.code), mi = selItem();
+      if (dg && mi && mi.mc && +dg[2] <= mi.mc.an.length) { e.preventDefault(); mcCutTo(+dg[2] - 1); return; }
       if ((e.code === "Delete" || e.code === "Backspace") && sel) { e.preventDefault(); deleteClip(); return; }
       if (e.code === "Equal" || e.code === "NumpadAdd") { e.preventDefault(); zoom(1.25); return; }
       if (e.code === "Minus" || e.code === "NumpadSubtract") { e.preventDefault(); zoom(0.8); return; }
@@ -3045,7 +3220,10 @@
 
   // ---------- 12. Wiring & boot ----------
   var SV = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+  var camIcon = function (n) { return SV('<rect x="3" y="5" width="18" height="14" rx="2"/><text x="12" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">' + n + "</text>"); };
   var ICON = {
+    mc: SV('<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/>'),
+    cam1: camIcon(1), cam2: camIcon(2), cam3: camIcon(3), cam4: camIcon(4),
     back: SV('<path d="M15 18l-6-6 6-6"/>'),
     undo: SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
     redo: SV('<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>'),

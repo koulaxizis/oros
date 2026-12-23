@@ -175,8 +175,167 @@
       var fc = normFc(o.fc);
       if (fc.length) it.fc = fc;                // reframe: the point kept in view
     }
+    if (k === "video" && tr === "main") {
+      var mc = normMc(o.mc, it);
+      if (mc) {                                 // multicam (MC-1): plays at normal speed, forwards
+        it.mc = mc; it.sp = 1; delete it.rv; delete it.sr;
+      }
+    }
     return it;
   }
+
+  // ---------- Multicam (MC-1, ΠΡΦ-6 wave B) ----------
+  // mc = { an: [{ src, off, len }], cut: [{ t, a }], au } on a Main video
+  // clip. an = the cameras ("angles"), 2-4; angle 0 is the clip's own
+  // file (off 0, its len), so a copy that predates multicam plays it as
+  // a plain video of angle 0. Times are on angle 0's file: the clip's
+  // in/out trim it, angle a shows file time t + off (off seconds, + = it
+  // started earlier). cut = from t on, angle a is shown (before the first
+  // cut: angle 0), sorted, one per t; au = the angle the sound comes
+  // from. Where an angle has no picture (outside its file) angle 0 shows.
+  var MC_MAX = 4, MC_CUTS = 500;
+  function normMc(v, it) {
+    var o = obj(v);
+    if (!o || !Array.isArray(o.an)) return null;
+    var an = [{ src: it.src, off: 0, len: it.len }];
+    o.an.slice(1, MC_MAX).forEach(function (x) {
+      var a = obj(x);
+      if (!a || !isVideo(a.src)) return;
+      var len = r3(num(a.len, 0, 0, MAX_DUR));
+      if (!(len >= MIN)) return;
+      an.push({ src: a.src, off: r3(num(a.off, 0, -MAX_DUR, MAX_DUR)), len: len });
+    });
+    if (an.length < 2) return null;
+    var byT = {};
+    (Array.isArray(o.cut) ? o.cut : []).slice(0, MC_CUTS * 2).forEach(function (x) {
+      var c = obj(x);
+      if (!c || !isNum(c.t) || !isInt(c.a) || c.a < 0 || c.a >= an.length) return;
+      var t = r3(clamp(c.t, 0, MAX_DUR));
+      byT[t] = { t: t, a: c.a };
+    });
+    var cut = [], shown = 0;
+    // a cut to the angle already shown changes nothing
+    Object.keys(byT).map(function (k) { return byT[k]; }).sort(function (a, b) { return a.t - b.t; }).forEach(function (c) {
+      if (c.a !== shown && cut.length < MC_CUTS) { cut.push(c); shown = c.a; }
+    });
+    return { an: an, cut: cut, au: isInt(o.au) && o.au >= 0 && o.au < an.length ? o.au : 0 };
+  }
+  // The angle shown at file time t (of angle 0).
+  function mcAngle(mc, t) {
+    var a = 0;
+    for (var i = 0; i < mc.cut.length && mc.cut[i].t <= t + 1e-9; i++) a = mc.cut[i].a;
+    return a;
+  }
+  // Does angle a have picture over [t0, t1] (angle 0 file times)?
+  function mcCovers(mc, a, t0, t1) {
+    var x = mc.an[a];
+    return t0 + x.off >= -1e-6 && t1 + x.off <= x.len + 1e-6;
+  }
+  // The cuts after cutting to angle a at file time t (a cut within half a
+  // frame at 60 fps is the same cut).
+  function mcCut(mc, t, a) {
+    var cut = mc.cut.filter(function (c) { return Math.abs(c.t - t) > 1 / 120; });
+    if (a !== null && a !== undefined) cut.push({ t: t, a: a });
+    return cut;
+  }
+  function hasMc(p) {
+    return Object.keys(p.items).some(function (k) { return !!p.items[k].mc; });
+  }
+  function vid(id, tag, n) { return String(id).slice(0, 34) + tag + n; }
+  // A project in which every multicam clip is plain clips, for the
+  // player, the export and the plans (framePlan, soundPlan): one muted
+  // Main clip per stretch of one angle, and its sound as an invisible
+  // clip of the sound angle on the Overlay row. o.grid = a multicam
+  // clip's id: show its angles side by side instead (o.max of them, the
+  // one shown at o.t framed), over a black card. Not stored, never synced.
+  var expCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  function expandMc(p, o) {
+    o = o || {};
+    if (!p || !hasMc(p)) return p;
+    if (!o.grid && expCache && expCache.has(p)) return expCache.get(p);
+    var q = Object.assign({}, p, { items: {} }), order = [];
+    Object.keys(p.items).forEach(function (k) { if (p.items[k].tr !== "main") q.items[k] = p.items[k]; });
+    var seq = mainSeq(p);
+    seq.forEach(function (s, si) {
+      var it = s.it, next = seq[si + 1];
+      if (!it.mc) { var c = Object.assign({}, it); q.items[c.id] = c; order.push(c.id); return; }
+      var mc = it.mc, dur = s.end - s.start;
+      // the sound
+      if (!it.mu && it.vol > 0) {
+        var sa = mc.an[mc.au], si0 = Math.max(it["in"], -sa.off), si1 = Math.min(it.out, sa.len - sa.off);
+        if (si1 - si0 >= MIN) {
+          var snd = {
+            id: vid(it.id, "s", 0), k: "video", tr: "ov", m: it.m, src: sa.src, len: sa.len, "in": r3(si0 + sa.off), out: r3(si1 + sa.off),
+            sp: 1, vol: it.vol, mu: false, at: s.start + (si0 - it["in"]), fi: Math.max(it.fi, s.tx), fo: Math.max(it.fo, next ? next.tx : 0),
+            op: 0, fit: "fit", rot: 0, fl: false, lk: it.lk, flt: "none", box: { x: 0, y: 0, w: 0.02, h: 0.02 }
+          };
+          if (mc.au === 0 && it.na) snd.na = it.na;
+          if (it.kf) {
+            var sk = si0 > it["in"] ? kfSplit(it, si0 - it["in"])[1] : it.kf;
+            snd.kf = sk.map(function (k) { return k.e ? { t: k.t, v: k.v, e: k.e } : { t: k.t, v: k.v }; });
+          }
+          q.items[snd.id] = snd;
+        }
+      }
+      if (o.grid === it.id) {
+        var card = { id: vid(it.id, "c", 0), k: "title", tr: "main", m: it.m, d: dur, fi: it.fi, fo: it.fo, tx: it.tx, op: 100, text: normText({}), bg: "#000000" };
+        q.items[card.id] = card; order.push(card.id);
+        var n = Math.min(mc.an.length, o.max || MC_MAX), now = isNum(o.t) ? o.t : -1;
+        var boxes = n <= 2 ? [{ x: 0, y: 0.25, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.25, w: 0.5, h: 0.5 }]
+          : [{ x: 0, y: 0, w: 0.5, h: 0.5 }, { x: 0.5, y: 0, w: 0.5, h: 0.5 }, { x: 0, y: 0.5, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }];
+        var ft = it["in"] + now - s.start, shown = now >= s.start && now < s.end ? mcAngle(mc, ft) : -1;
+        if (shown > 0 && !mcCovers(mc, shown, ft, ft)) shown = 0;      // no picture there: camera 1 shows
+        for (var g = 0; g < n; g++) {
+          var x = mc.an[g], g0 = Math.max(it["in"], -x.off), g1 = Math.min(it.out, x.len - x.off);
+          if (g1 - g0 < MIN) continue;
+          var gi = {
+            id: vid(it.id, "g", g), k: "video", tr: "ov", m: it.m, src: x.src, len: x.len, "in": r3(g0 + x.off), out: r3(g1 + x.off),
+            sp: 1, vol: 0, mu: true, at: s.start + (g0 - it["in"]), fi: 0, fo: 0, op: 100, fit: "fit", rot: it.rot, fl: it.fl, lk: it.lk, flt: it.flt, box: boxes[g]
+          };
+          if (g === shown) gi.bd = { w: 0.6, col: "#f08c3a", r: 0 };
+          q.items[gi.id] = gi;
+        }
+        return;
+      }
+      // the stretches of one angle each
+      var cuts = [it["in"]];
+      mc.cut.forEach(function (c) { if (c.t > it["in"] + MIN / 2 && c.t < it.out - MIN / 2) cuts.push(c.t); });
+      cuts.push(it.out);
+      var rest = it.kf || null, pieces = [];
+      var addPiece = function (a, t0, t1) {
+        if (t1 - t0 < 1e-6) return;
+        var last = pieces[pieces.length - 1];
+        if (last && last.a === a) last.t1 = t1; else pieces.push({ a: a, t0: t0, t1: t1 });
+      };
+      for (var i = 0; i + 1 < cuts.length; i++) {
+        var t0 = cuts[i], t1 = cuts[i + 1], a = mcAngle(mc, t0), xa = mc.an[a];
+        // where the camera has no picture, angle 0 shows
+        var c0 = Math.max(t0, -xa.off), c1 = Math.min(t1, xa.len - xa.off);
+        if (a === 0 || c1 - c0 < MIN) { addPiece(0, t0, t1); continue; }
+        addPiece(0, t0, c0); addPiece(a, c0, c1); addPiece(0, c1, t1);
+      }
+      pieces.forEach(function (pc, i) {
+        var x = mc.an[pc.a], c = Object.assign({}, it, {
+          id: vid(it.id, "v", i), src: x.src, len: x.len, "in": r3(pc.t0 + x.off), out: r3(pc.t1 + x.off), mu: true,
+          tx: i === 0 ? it.tx : null, fi: i === 0 ? it.fi : 0, fo: i === pieces.length - 1 ? it.fo : 0
+        });
+        delete c.mc; delete c.na;
+        if (rest) {
+          var L = pc.t1 - pc.t0;
+          if (i < pieces.length - 1) {
+            var ks = kfSplit(Object.assign({}, it, { kf: rest }), L);
+            c.kf = ks[0]; rest = ks[1];
+          } else c.kf = rest;
+          if (!c.kf.length) delete c.kf;
+        }
+        q.items[c.id] = c; order.push(c.id);
+      });
+    });
+    order.forEach(function (id, i) { q.items[id].o = i + 1; });
+    if (!o.grid && expCache) expCache.set(p, q);
+    return q;
+  }
+
 
   // ---------- Speed curve (ramp) ----------
   // sr = [{ s, v }] sorted by s: s seconds into the FILE, v speed
@@ -790,6 +949,7 @@
   //   clip, -1 = none), clip ([x0, x1] of the frame shown, wipes), fit, rot, fl, lk, flt, box, text, bg,
   //   local (seconds into the clip) }
   function framePlan(p, t) {
+    p = expandMc(p);
     var layers = [], seq = mainSeq(p);
     for (var i = 0; i < seq.length; i++) {
       var s = seq[i];
@@ -831,6 +991,7 @@
   // voice-over parts the music ducks under)
   // A main transition crossfades the two clips' sound over its length.
   function soundPlan(p) {
+    p = expandMc(p);
     var out = [], seq = mainSeq(p);
     seq.forEach(function (s, i) {
       var it = s.it;
@@ -906,6 +1067,7 @@
       if (p.items[k].src) ids[p.items[k].src] = 1;
       if (p.items[k].lut) ids[p.items[k].lut] = 1;
       if (p.items[k].na) ids[p.items[k].na] = 1;
+      if (p.items[k].mc) p.items[k].mc.an.forEach(function (a) { ids[a.src] = 1; });
     });
     return Object.keys(ids).sort(cmpStr);
   }
@@ -979,6 +1141,7 @@
     var d = clone(data), p = d.projects[pid], it = p && p.items[iid];
     if (!it) return d;
     var next = Object.assign({}, it, patch || {}, { id: it.id, k: it.k, m: it.m });
+    if (next.mc && next.tr !== "main") next.tr = "main";   // MC-1: a multicam clip stays on Main (its cameras would be lost)
     if (next.tr !== it.tr) {                                 // change of track
       if (next.tr === "main") { delete next.at; next.o = orderKey(p, undefined, now); }
       else if (it.tr === "main") { var pl = placeOf(p, iid); next.at = pl ? pl.start : 0; delete next.tx; }
@@ -1039,6 +1202,56 @@
     var n = normItem(c, newId);
     if (!n) return d;
     p.items[newId] = n;
+    return merge(d, null);
+  }
+  // MC-1: a Main video clip becomes a multicam clip with the other
+  // cameras `an` [{ src, off, len }] (the clips they came from are
+  // removed by the caller); or loses it (an null: angle 0 stays).
+  function makeMc(data, pid, iid, an, now) {
+    var d = clone(data), p = d.projects[pid], it = p && p.items[iid];
+    if (!it || it.k !== "video" || it.tr !== "main") return d;
+    var next = Object.assign({}, it, { m: tick(it.m, now) });
+    if (an) next.mc = { an: [{}].concat(an), cut: [], au: 0 };
+    else delete next.mc;
+    var n = normItem(next, iid);
+    if (!n || (an && !n.mc)) return d;
+    p.items[iid] = n;
+    return merge(d, null);
+  }
+  // MC-1 "To clips": a multicam clip becomes the plain Main clips it
+  // plays as (the first keeps its id) and its sound one clip on Music,
+  // or on Voice when Music is taken there. newId() gives fresh ids.
+  function mcFlatten(data, pid, iid, now, newId) {
+    var d = clone(data), p = d.projects[pid], it = p && p.items[iid];
+    if (!it || !it.mc) return d;
+    var x = expandMc(p), virt = Object.keys(x.items).filter(function (k) { return !p.items[k]; });
+    var pieces = virt.filter(function (k) { return x.items[k].tr === "main"; }).map(function (k) { return x.items[k]; })
+      .sort(function (a, b) { return a.o - b.o; });
+    var snd = virt.filter(function (k) { return x.items[k].tr === "ov"; }).map(function (k) { return x.items[k]; })[0];
+    if (!pieces.length || Object.keys(p.items).length + pieces.length >= MAX_ITEMS) return d;
+    var prevId = iid, made = [];
+    pieces.forEach(function (pc, i) {
+      var id = i === 0 ? iid : newId();
+      if (!isId(id) || (i > 0 && p.items[id])) return;
+      var c = Object.assign({}, pc, { id: id, m: tick(i === 0 ? it.m : p.tombs[id], now), mu: true });
+      delete c.mc;
+      c.o = i === 0 ? it.o : orderKey(p, prevId, now);
+      var n = normItem(c, id);
+      if (!n) return;
+      p.items[id] = n; prevId = id; made.push(id);
+    });
+    if (snd) {
+      var sid = newId();
+      if (isId(sid) && !p.items[sid]) {
+        var end = snd.at + (snd.out - snd["in"]);
+        var taken = trackItems(p, "a1").some(function (a) { return a.at < end && a.at + itemDur(a) > snd.at; });
+        var a = normItem({
+          id: sid, k: "audio", tr: taken ? "a2" : "a1", src: snd.src, len: snd.len, "in": snd["in"], out: snd.out, sp: 1, vol: snd.vol,
+          fi: snd.fi, fo: snd.fo, at: snd.at, m: tick(p.tombs[sid], now), kf: snd.kf, na: snd.na
+        }, sid);
+        if (a) { p.items[sid] = a; made.push(sid); }
+      }
+    }
     return merge(d, null);
   }
   // The sound of a video clip becomes its own clip on a sound track,
@@ -1434,6 +1647,7 @@
     addItem: addItem, setItem: setItem, delItem: delItem, moveMain: moveMain,
     split: split, cutRanges: cutRanges, duplicate: duplicate, detachSound: detachSound, restoreProject: restoreProject, undeleteProject: undeleteProject, replaceSrc: replaceSrc,
     projectList: projectList, fmtTime: fmtTime, exportName: exportName,
+    hasMc: hasMc, expandMc: expandMc, makeMc: makeMc, mcFlatten: mcFlatten, mcAngle: mcAngle, mcCut: mcCut, mcCovers: mcCovers, MC_MAX: MC_MAX,
     kfAt: kfAt, kfAll: kfAll, kfSet: kfSet, kfSplit: kfSplit, kfProps: kfProps, kfMore: kfMore, kfStill: kfStill, KF_MORE: KF_MORE, EASES: EASES, ease: ease, MAX_KEYS: MAX_KEYS,
     parseCube: parseCube, lutPixels: lutPixels, srcTime: srcTime,
     parseSrt: parseSrt, toSrt: toSrt, subCues: subCues, cuesSrt: cuesSrt, cuesVtt: cuesVtt, cuesJson: cuesJson, addSubtitles: addSubtitles, subsIn: subsIn, clearSubs: clearSubs, speechPiece: speechPiece, setTexts: setTexts, freezeAt: freezeAt, SUB_BOX: SUB_BOX, DUCK_RAMP: DUCK_RAMP,
