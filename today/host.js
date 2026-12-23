@@ -620,6 +620,24 @@
       return out.slice(0, 12);
     }, function () { return null; });
   }
+  // BENCH-1 (village list Λ16): the project bench, today/bench.js over
+  // the Studio, Montage and Layout data (names, times, counts; never
+  // contents): { projects, shelf, n } (bench.js bench()); null when the
+  // three are off; { strict: true } during Sensitive work (it names projects).
+  var BENCH_APPS = ["studio", "montage", "layout"];
+  function benchWork() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), v = version ? "?v=" + encodeURIComponent(version) : "";
+    var on = allApps().filter(function (a) { return BENCH_APPS.indexOf(a.id) >= 0 && a.type === "internal" && A.appOn(data, a.id); }).map(function (a) { return a.id; });
+    if (!on.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return Promise.all([loadOne("today/bench.js" + v), on.indexOf("montage") >= 0 ? loadOne("montage/core.js" + v) : null]).then(function () {
+      var B = root.OrosBench;
+      if (!B || typeof B.bench !== "function") return null;
+      return B.bench({ readJSON: readJSON, now: Date.now(), apps: on, montage: root.MontageCore || null });
+    }, function () { return null; });
+  }
   // Πίνακας proposal 25 (BR-TODAY-83): Publishing's titles in the works
   // (provider stages(ctx)); null when it is off.
   function pubStages() {
@@ -1046,6 +1064,7 @@
     newsPulse: newsPulse,
     pubStages: pubStages,
     recentWork: recentWork,
+    benchWork: benchWork,   // BENCH-1
     renewals: renewals,
     weekReport: weekReport,
     board: board,

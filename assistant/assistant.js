@@ -3917,7 +3917,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
-                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), invReceived: ivbOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode, music: true });
+                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), invReceived: ivbOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode, music: true, bench: benchOn(apps) });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
@@ -4189,6 +4189,7 @@
     if (call.name === "app_summary") return appSummary(c, call.args, apps);
     if (call.name === "list_fonts") return listFonts(call.args);
     if (call.name === "music_rhythms") return musicRhythms(call.args);   // MUSIC-RHY
+    if (call.name === "projects_bench") return benchTool(c, call.args, apps);   // BENCH-1
     if (LINE_APPS[call.name]) return lineTool(c, call.name, call.args, apps);
     if (call.name === "mail_list") return mailListTool(c, call.args, apps);          // AS-MAIL
     if (call.name === "mail_attachment") return mailAttTool(c, call.args, apps);
@@ -9014,6 +9015,27 @@
     });
   }
 
+  // ---------- projects_bench (BENCH-1, village list Λ16) ----------
+  // The work in progress in Studio, Montage and Layout: names, times and
+  // counts (today/bench.js, the Dashboard's Project bench reads the same).
+  // Only the apps this chat (or orOS Gate) may read; in a chat only those
+  // shared without asking (nothing here is a card). Read only.
+  function benchOn(apps) { return (apps || []).some(function (a) { return ["studio", "montage", "layout"].indexOf(a.id) >= 0; }); }
+  function benchTool(c, args, apps) {
+    var ok = (apps || []).filter(function (a) { return ["studio", "montage", "layout"].indexOf(a.id) >= 0 && (c === gateConv || a.perm === "always"); }).map(function (a) { return a.id; });
+    if (!ok.length) return Promise.resolve({ content: "Error: Studio, Montage and Layout are not shared" + (c === gateConv ? " with Claude (Settings › Connected services › orOS Gate)." : " without asking (the Assistant's settings: Always)."), err: 1 });
+    return Promise.all([loadOnce("../today/bench.js"), ok.indexOf("montage") >= 0 ? loadOnce("../montage/core.js") : null]).then(function () {
+      var B = window.OrosBench;
+      if (!B) return { content: "Error: the project bench could not be loaded.", err: 1 };
+      var res = B.bench({ readJSON: readStore, now: Date.now(), apps: ok, montage: window.MontageCore || null });
+      var hit = function (x) { return x.app === "montage" ? "p:" + x.target.project : x.app === "studio" ? x.target.project : x.target.doc; };
+      res.projects.forEach(function (x) { x.ref = refFor(c, { app: x.app, target: x.target, title: x.name, q: x.name, id: hit(x) }); });
+      res.shelf.forEach(function (s) { s.ref = refFor(c, { app: s.app, target: s.target, title: s.name || s.kind, q: s.name || s.kind, id: s.app === "montage" ? "p:" + s.target.project : s.target.project }); });
+      var a = B.answer(res, args);
+      return a.err ? { content: "Error: " + a.err, err: 1 } : { content: a.text };
+    });
+  }
+
   // ---------- list_fonts (FM-7) ----------
   // The families of Settings › Fonts: designkit/fonts.js (loaded the
   // first time) reads the disk's font files and the collections;
@@ -13807,7 +13829,7 @@
   var RT_NEVER = { mail: 1 };
   var RT_READ = { search_data: 1, list_apps: 1, read_item: 1, app_summary: 1, change_history: 1,
                   files_list: 1, files_read: 1, web_search: 1, read_page: 1, github_read: 1, printful_read: 1, site_bridge: 1, calc: 1, file_hash: 1, web_check: 1,
-                  budget_lines: 1, invoice_list: 1, stock_items: 1, publish_titles: 1 };
+                  budget_lines: 1, invoice_list: 1, stock_items: 1, publish_titles: 1, projects_bench: 1 };   // BENCH-1: read only
   var rtCtx = null;            // the run going on in this frame
   var RT_FILE_MAX = 60000, RT_REF_MAX = 30000;
   var rtBC = null;
@@ -14672,7 +14694,7 @@
     var wr = ga.write.filter(function (a) { return a.id !== "files"; });
     var on = wr.length > 0, rd = {}, have = installed();
     ga.read.forEach(function (a) { if (have[a.id]) rd[a.id] = 1; });
-    var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true,
+    var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true, bench: !!(rd.studio || rd.montage || rd.layout),
                              changes: chg.length > 0, creates: crIds,
                              links: crIds.indexOf("crm") >= 0 && crIds.indexOf("contacts") >= 0,
                              partnerLinks: partnerLinksOn(crIds, wr), history: ga.write.length > 0,
