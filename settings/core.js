@@ -13,7 +13,7 @@
   // deep links (orosSettings.open("sensitive")), stored ids and search
   // rows still land on the right page and part of it.
   var SECTIONS = ["appearance", "fonts", "accessibility", "notifications", "sync", "lock", "language", "apps", "services", "system", "screentime"];
-  var ALIAS = { yours: "appearance", backup: "sync", sensitive: "lock", users: "lock", menu: "apps", files: "apps", solo: "apps", device: "system" };
+  var ALIAS = { yours: "appearance", backup: "sync", sensitive: "lock", users: "lock", menu: "apps", files: "apps", solo: "apps", device: "system", tools: "system" };
 
   // Where each setting lives: "all" = travels to every device through
   // sync, "device" = this device only. Mirrors the shell: lang, theme,
@@ -196,6 +196,7 @@
     ["dv-screen", "device", "dv.screen"],
     ["dv-features", "device", "dv.features"],
     ["dv-report", "device", "dv.report"],
+    ["tools", "tools", "s.tools"],
     ["screentime", "screentime", "st.on"],
     ["screentime-week", "screentime", "st.week", null, "st.on"],
     ["screentime-limits", "screentime", "st.limits", null, "st.on"],
@@ -269,6 +270,7 @@
       "d.language": "Language, on-screen keyboard and what the menu search looks in",
       "d.system": "Version, device, shortcuts, desktop features, reset",
       "s.device": "Device", "d.device": "Space, battery, network, screen, browser features",
+      "s.tools": "Tools", "tl.loading": "Reading the list of tools…",
       "dv.loading": "Reading this device…", "dv.loadFail": "Could not load this section. Check the connection and open it again.",
       "dv.running": "Running now", "dv.storage": "Storage", "dv.apps": "Space per app", "dv.battery": "Battery", "dv.network": "Network",
       "dv.screen": "Screen", "dv.features": "Browser features", "dv.report": "Copy report",
@@ -648,6 +650,12 @@
       "gt.wait.all": "Approve all ({n})",
       "gt.wait.allSure": "Tap again to approve all {n}",
       "gt.wait.done": "Answered: {n}.",
+      "gt.wait.busy": "Answering… this can take up to half a minute.",
+      "gt.wait.rm": "This change removes things from the document. Approve here is your yes; only a document changed since Claude asked is asked again by name.",
+      "gt.wait.left.held": "{n} still need your answer to the question that opened on this screen; they stay in the list.",
+      "gt.wait.left.elsewhere": "{n} are taken by another of your devices, or done already; the list updates by itself.",
+      "gt.wait.left.busy": "{n} are already running on this device; the list updates when they finish.",
+      "gt.wait.left.later": "{n} could not start yet (the gate did not confirm in time, or orOS Drive is still loading); they stay in the list, try again in a minute.",
       "gt.wait.fail": "Could not answer: this device is not connected to the gate right now.",
       "gt.title": "orOS Gate (Claude)",
       "gt.switch": "Let Claude read through this device",
@@ -1066,6 +1074,8 @@
       "tr.title": "Help translate",
       "tr.card.hint": "Translate orOS into another language, line by line, without touching any code. What you write stays on this device until you send it.",
       "tr.open": "Open",
+      "tr.call.hint": "orOS speaks English and Greek. Would you like it in your language? Volunteers translate it line by line, without touching any code; the guide shows how to start.",
+      "tr.call.how": "How to help",
       "tx.title": "Translation on this device",
       "tx.hint": "Text Tools translates on this device with Mozilla's models. The languages you downloaded:",
       "tx.none": "No languages downloaded yet. Text Tools › Translate downloads one when you first use it.",
@@ -1447,6 +1457,9 @@
       "y.held.device.confirm": "Tap again: this device's copy replaces the cloud's",
       "y.held.hint": "Bringing back the cloud's copy is the safe choice. Upload this device's copy only if you emptied the app on purpose.",
       "y.held.nocloud": "The cloud has no copy of this app, so nothing can be lost there. Uploading starts syncing it again.",
+      "y.iw.title": "Imported data waiting for apps",
+      "y.iw.body": "These apps were closed when you imported a backup. Each one joins the imported data with its own the first time it opens. Nothing is lost while it waits.",
+      "y.iw.open": "Open",
       "x.reset": "Factory reset", "x.reset.confirm": "Tap again to erase everything",
       "x.reset.hint": "Permanent: erases all orOS data and settings on this device, the backups in the backup folder, all cloud data and cloud backups, and this device's Dropbox sign-in, then starts orOS like new. Your other devices stop syncing and ask whether to erase themselves too or keep their data. Export a backup file first if you may need anything.",
       "x.reset.working": "Erasing…",
@@ -2015,6 +2028,7 @@
       "w.updates": "update new version refresh",
       "w.install": "pwa app desktop icon",
       "w.device": "storage browser hardware",
+      "w.tools": "tools programs ocr pdf ffmpeg models offline bridge software",
       "w.about": "credits licences licenses info",
       "w.mediakit": "media kit press logo logos wallpapers brand",
       "w.sharelinks": "share links shared",
@@ -2111,6 +2125,7 @@
       "d.language": "Γλώσσα, πληκτρολόγιο οθόνης και πού ψάχνει η αναζήτηση του μενού",
       "d.system": "Έκδοση, συσκευή, συντομεύσεις, λειτουργίες επιφάνειας εργασίας, επαναφορά",
       "s.device": "Συσκευή", "d.device": "Χώρος, μπαταρία, δίκτυο, οθόνη, δυνατότητες browser",
+      "s.tools": "Εργαλεία", "tl.loading": "Διαβάζω τη λίστα των εργαλείων…",
       "dv.loading": "Διαβάζω αυτή τη συσκευή…", "dv.loadFail": "Η ενότητα δεν φόρτωσε. Έλεγξε τη σύνδεση και άνοιξέ την ξανά.",
       "dv.running": "Ανοιχτά τώρα", "dv.storage": "Χώρος", "dv.apps": "Χώρος ανά εφαρμογή", "dv.battery": "Μπαταρία", "dv.network": "Δίκτυο",
       "dv.screen": "Οθόνη", "dv.features": "Δυνατότητες browser", "dv.report": "Αντιγραφή αναφοράς",
@@ -2490,6 +2505,12 @@
       "gt.wait.all": "Έγκριση όλων ({n})",
       "gt.wait.allSure": "Πάτα ξανά για έγκριση και των {n}",
       "gt.wait.done": "Απαντήθηκαν: {n}.",
+      "gt.wait.busy": "Γίνεται η απάντηση… μπορεί να πάρει έως μισό λεπτό.",
+      "gt.wait.rm": "Αυτή η αλλαγή αφαιρεί πράγματα από το έγγραφο. Η έγκριση εδώ είναι το «ναι» σου· ξαναρωτάει με το όνομα μόνο αν το έγγραφο άλλαξε αφού ρώτησε ο Claude.",
+      "gt.wait.left.held": "{n} θέλουν ακόμα την απάντησή σου στην ερώτηση που άνοιξε σε αυτή την οθόνη· μένουν στη λίστα.",
+      "gt.wait.left.elsewhere": "{n} τα πήρε άλλη συσκευή σου ή έγιναν ήδη· η λίστα ενημερώνεται μόνη της.",
+      "gt.wait.left.busy": "{n} τρέχουν ήδη σε αυτή τη συσκευή· η λίστα ενημερώνεται μόλις τελειώσουν.",
+      "gt.wait.left.later": "{n} δεν ξεκίνησαν ακόμα (το gate δεν επιβεβαίωσε εγκαίρως ή το orOS Drive φορτώνει ακόμα)· μένουν στη λίστα, ξαναδοκίμασε σε ένα λεπτό.",
       "gt.wait.fail": "Δεν έγινε η απάντηση: η συσκευή δεν είναι συνδεδεμένη στο gate αυτή τη στιγμή.",
       "gt.title": "orOS Gate (Claude)",
       "gt.switch": "Ο Claude διαβάζει μέσω αυτής της συσκευής",
@@ -2908,6 +2929,8 @@
       "tr.title": "Βοήθησε στη μετάφραση",
       "tr.card.hint": "Μετάφρασε το orOS σε άλλη γλώσσα, γραμμή γραμμή, χωρίς να αγγίξεις κώδικα. Ό,τι γράφεις μένει σε αυτή τη συσκευή μέχρι να το στείλεις.",
       "tr.open": "Άνοιγμα",
+      "tr.call.hint": "Το orOS μιλά αγγλικά και ελληνικά. Θα το ήθελες στη γλώσσα σου; Εθελοντές το μεταφράζουν γραμμή γραμμή, χωρίς να αγγίξουν κώδικα· ο οδηγός δείχνει πώς ξεκινάς.",
+      "tr.call.how": "Πώς βοηθάω",
       "tx.title": "Μετάφραση στη συσκευή",
       "tx.hint": "Τα Εργαλεία κειμένου μεταφράζουν μέσα στη συσκευή με τα μοντέλα της Mozilla. Οι γλώσσες που έχεις κατεβάσει:",
       "tx.none": "Δεν έχεις κατεβάσει ακόμη γλώσσες. Τα Εργαλεία κειμένου › Μετάφραση κατεβάζουν μία την πρώτη φορά.",
@@ -3289,6 +3312,9 @@
       "y.held.device.confirm": "Πάτα ξανά: το αντίγραφο της συσκευής αντικαθιστά του cloud",
       "y.held.hint": "Η επιστροφή του αντιγράφου του cloud είναι η ασφαλής επιλογή. Ανέβασε το αντίγραφο της συσκευής μόνο αν άδειασες την εφαρμογή επίτηδες.",
       "y.held.nocloud": "Το cloud δεν έχει αντίγραφο αυτής της εφαρμογής, οπότε εκεί δεν χάνεται τίποτα. Με το ανέβασμα ο συγχρονισμός της ξαναρχίζει.",
+      "y.iw.title": "Εισαγόμενα δεδομένα περιμένουν εφαρμογές",
+      "y.iw.body": "Αυτές οι εφαρμογές ήταν κλειστές όταν έκανες εισαγωγή αντιγράφου. Η καθεμία ενώνει τα εισαγόμενα δεδομένα με τα δικά της την πρώτη φορά που θα ανοίξει. Τίποτα δεν χάνεται όσο περιμένει.",
+      "y.iw.open": "Άνοιγμα",
       "x.reset": "Επαναφορά εργοστασιακών", "x.reset.confirm": "Πάτα ξανά για να σβηστούν όλα",
       "x.reset.hint": "Οριστικό: σβήνει όλα τα δεδομένα και τις ρυθμίσεις του orOS σε αυτή τη συσκευή, τα αντίγραφα στον φάκελο αντιγράφων, όλα τα δεδομένα και τα αντίγραφα στο cloud, και τη σύνδεση Dropbox αυτής της συσκευής, και ξεκινά το orOS σαν καινούργιο. Οι άλλες συσκευές σου σταματούν το sync και ρωτούν αν θα σβηστούν κι αυτές ή αν θα κρατήσουν τα δεδομένα τους. Κάνε πρώτα εξαγωγή αρχείου αν μπορεί να χρειαστείς κάτι.",
       "x.reset.working": "Σβήνονται…",
@@ -3856,6 +3882,7 @@
       "w.updates": "ενημέρωση νέα έκδοση",
       "w.install": "εγκατάσταση εφαρμογή εικονίδιο",
       "w.device": "συσκευή αποθηκευτικός χώρος browser",
+      "w.tools": "εργαλεία προγράμματα μοντέλα χωρίς σύνδεση",
       "w.about": "πληροφορίες άδειες ευχαριστίες",
       "w.mediakit": "media kit τύπος δημοσιογράφοι λογότυπο λογότυπα ταπετσαρίες wallpapers",
       "w.sharelinks": "κοινοποίηση σύνδεσμοι κοινόχρηστοι",
@@ -3949,7 +3976,7 @@
   function mb(n, lang) {
     if (!(n >= 0)) return "";
     var g = String(Math.round(n / 1e8) / 10);
-    if (lang === "el" || lang === "de") g = g.replace(".", ",");
+    if (lang === "el") g = g.replace(".", ",");
     return n >= 1e9 ? g + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB";
   }
   // info: { version, form, ua, sw, sh, dpr, used, quota } → [[key, value]]

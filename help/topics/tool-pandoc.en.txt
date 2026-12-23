@@ -1,0 +1,23 @@
+# Pandoc
+Pandoc converts documents between formats (Word, OpenDocument, Markdown, EPUB, HTML and more).
+
+Licence: GPL-2.0-or-later. Home page: [https://pandoc.org](https://pandoc.org).
+
+## Without it
+[Writer](app:writer) opens and saves Word, OpenDocument (.odt), Markdown and HTML itself, in the browser.
+
+## What it adds
+Formats Writer does not know, converted with pandoc's safe mode (--sandbox: it reads no other files and fetches nothing).
+
+## Which orOS apps use it
+- [Files](app:files): convert a document (doc-convert)
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick Pandoc and press `Install`.
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it for your user only, through winget.
+- The `Guide` button there opens this page; `Remove` takes it away again. orOS keeps working the same without it.
+
+> Every job works by hand in the app; the Assistant and Claude use the same jobs.
+
+## Safe by design
+orOS reaches the tool only through orOS Bridge on this computer, and only for a closed list of fixed jobs: never a command, a path or a script from a page or from the Assistant. Your files stay on this computer.

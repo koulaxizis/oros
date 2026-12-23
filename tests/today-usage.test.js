@@ -60,13 +60,11 @@ test("the widget: on the board next to AI use, reads only, names hide under Sens
 });
 
 test("strings in EN, EL and DE; help; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.usage", "d.usage", "us.set", "us.off", "us.range", "us.today", "us.week", "us.lt1", "us.desk", "us.sens", "us.strict", "us.app", "us.none", "us.local"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`orOS use`/);
   assert.match(read("today/help.el.txt"), /`Χρήση του orOS`/);
-  assert.match(read("i18n/de/help/today.txt"), /`orOS-Nutzung`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-67 · Πίνακας proposal 10/);
 });

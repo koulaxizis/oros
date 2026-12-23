@@ -60,17 +60,15 @@ test("Gate's match step: one command, custom needs its numbers, preview names th
 });
 
 test("the Loudness window has the button, the custom fields and EN/EL/DE strings", () => {
-  const html = read("studio/index.html"), js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const html = read("studio/index.html"), js = read("studio/studio.js");
   ["ld-match", "ld-mstop", "ld-custom", "ld-ci", "ld-ctp", "ld-addbox", "ld-addyes", "ld-addno"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   ["ld.match", "ld.matchAdd", "ld.matchDone", "ld.matchHi", "ld.matchLo", "ld.t.custom", "ld.v.cUp"].forEach((k) => {
     assert.strictEqual(js.split('"' + k + '":').length - 1, 2, k + " EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   assert.ok(/LD_TARGETS = \[[^\]]*"custom"/.test(js));
   assert.ok(read("studio/help.en.txt").includes("`Match the target`"));
   assert.ok(read("studio/help.el.txt").includes("`Ταίριαξε στον στόχο`"));
   ["ed.op.match", "ed.v.target.custom"].forEach((k) => {
     assert.strictEqual(read("assistant/assistant.js").split('"' + k + '":').length - 1, 2, k);
-    assert.ok(read("i18n/de/assistant.js").includes('"' + k + '":'), k + " DE");
   });
 });

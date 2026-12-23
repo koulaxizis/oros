@@ -37,7 +37,7 @@
       askOk: "Download and read", cancel: "Cancel", reading: "Reading text… {p}%", start: "Reading text…", stop: "Stop",
       none: "No text found in this picture.", offline: "The text recognition engine could not be downloaded. Connect to the internet once and try again.",
       fail: "The text could not be read.", again: "Try again", close: "Close", hint: "Drag over the text to select it",
-      sel1: "1 word selected", seln: "{n} words selected", copy: "Copy", copyAll: "Copy all", text: "Text", send: "Send to…",
+      sel1: "1 word selected", seln: "{n} words selected", copy: "Copy", copyAll: "Copy all", text: "Text", send: "Send to…", writer: "New Writer document",
       copied: "Copied", copyFail: "This browser could not copy. Select the text in the Text panel instead.",
       panel: "All text found (you can correct it before copying)", panelCopy: "Copy this text",
       found: "Found in the text", c_url: "Open {v}", c_event: "Add to Calendar: {v}", c_email: "Write to {v} in Mail",
@@ -48,22 +48,11 @@
       askOk: "Λήψη και ανάγνωση", cancel: "Ακύρωση", reading: "Ανάγνωση κειμένου… {p}%", start: "Ανάγνωση κειμένου…", stop: "Διακοπή",
       none: "Δεν βρέθηκε κείμενο σε αυτή την εικόνα.", offline: "Η μηχανή αναγνώρισης κειμένου δεν κατέβηκε. Συνδέσου μία φορά στο διαδίκτυο και δοκίμασε ξανά.",
       fail: "Το κείμενο δεν διαβάστηκε.", again: "Ξανά", close: "Κλείσιμο", hint: "Σύρε πάνω στο κείμενο για να το επιλέξεις",
-      sel1: "Επιλέχθηκε 1 λέξη", seln: "Επιλέχθηκαν {n} λέξεις", copy: "Αντιγραφή", copyAll: "Αντιγραφή όλων", text: "Κείμενο", send: "Αποστολή σε…",
+      sel1: "Επιλέχθηκε 1 λέξη", seln: "Επιλέχθηκαν {n} λέξεις", copy: "Αντιγραφή", copyAll: "Αντιγραφή όλων", text: "Κείμενο", send: "Αποστολή σε…", writer: "Νέο έγγραφο Writer",
       copied: "Αντιγράφηκε", copyFail: "Αυτός ο browser δεν αντέγραψε. Επίλεξε το κείμενο στο πλαίσιο Κείμενο.",
       panel: "Όλο το κείμενο που βρέθηκε (μπορείς να το διορθώσεις πριν το αντιγράψεις)", panelCopy: "Αντιγραφή αυτού του κειμένου",
       found: "Βρέθηκαν στο κείμενο", c_url: "Άνοιγμα {v}", c_event: "Προσθήκη στο Ημερολόγιο: {v}", c_email: "Γράψε στο {v} από το Mail",
       c_phone: "Κλήση {v}", c_contact: "Προσθήκη στις Επαφές", contact: "Νέα επαφή"
-    },
-    de: {
-      label: "Text im Bild", ask: "Um Text zu lesen, lädt orOS einmal seine Texterkennung (Tesseract, etwa 7 MB, Griechisch und Englisch) von der eigenen Seite. Danach funktioniert sie offline, und nichts verlässt dieses Gerät.",
-      askOk: "Laden und lesen", cancel: "Abbrechen", reading: "Text wird gelesen… {p} %", start: "Text wird gelesen…", stop: "Stopp",
-      none: "In diesem Bild wurde kein Text gefunden.", offline: "Die Texterkennung konnte nicht geladen werden. Verbinde dich einmal mit dem Internet und versuche es erneut.",
-      fail: "Der Text konnte nicht gelesen werden.", again: "Erneut", close: "Schließen", hint: "Zum Auswählen über den Text ziehen",
-      sel1: "1 Wort ausgewählt", seln: "{n} Wörter ausgewählt", copy: "Kopieren", copyAll: "Alles kopieren", text: "Text", send: "Senden an…",
-      copied: "Kopiert", copyFail: "Dieser Browser konnte nicht kopieren. Wähle den Text stattdessen im Textfeld aus.",
-      panel: "Der ganze gefundene Text (du kannst ihn vor dem Kopieren korrigieren)", panelCopy: "Diesen Text kopieren",
-      found: "Im Text gefunden", c_url: "{v} öffnen", c_event: "Zum Kalender hinzufügen: {v}", c_email: "In Mail an {v} schreiben",
-      c_phone: "{v} anrufen", c_contact: "Zu Kontakten hinzufügen", contact: "Neuer Kontakt"
     }
   };
   function lang() {
@@ -350,7 +339,17 @@
           var s = bestText();
           if (s) S.open({ kind: "text", data: { title: String(o.title || "").slice(0, 200), text: s } });
         }) : null,
+        // OCR-WRITER (Chris 2026-12-21, image tools proposal 8): the text as a new Writer document
+        writerOk() ? btn("", T("writer"), function () {
+          var s = bestText(), P = shell();
+          if (!s || !P) return;
+          try { P.__orosOpenAt("writer", { newDoc: { title: String(o.title || T("text")).replace(/\.[a-z0-9]{1,5}$/i, "").slice(0, 120), text: s.slice(0, 200000) } }); } catch (e) {}
+        }) : null,
         closeBtn()]);
+    }
+    function writerOk() {
+      var P = shell();
+      try { return !!(P && typeof P.__orosOpenAt === "function"); } catch (e) { return false; }
     }
     function togglePanel() {
       panel.hidden = !panel.hidden;

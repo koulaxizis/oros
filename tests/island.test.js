@@ -122,16 +122,14 @@ test("bar: island holder, its file loaded only when on, no island in the bar win
 });
 
 test("strings: Settings EN/EL/DE, shell EN/EL/DE, search words", () => {
-  const set = read("settings/settings.js"), core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const set = read("settings/settings.js"), core = read("settings/core.js");
   assert.match(set, /switchBtn\(s\.smartbar\.island, "smartbar-island", function \(v\) \{ set\("smartbar-island", v\); \}/);
   assert.match(core, /\["sb-island", "appearance", "sb\.island", "sb\.title", null, "smartbar"\]/);
   ["sb.island", "sb.island.hint", "w.sb-island"].forEach((k) => {
     assert.strictEqual(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
-  const tr = read("translations.js"), dsh = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   ["sbi.label", "sbi.pos"].forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(dsh.includes('"' + k + '":'), k + " in DE");
   });
 });

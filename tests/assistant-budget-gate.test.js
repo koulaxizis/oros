@@ -50,9 +50,7 @@ test("only where Budget may change; never in a routine", () => {
 });
 
 test("strings in EN, EL and DE", () => {
-  const DE = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
   for (const k of ["bg.areas", "bg.cats", "bg.xfer", "bg.bal", "tool.bank", "hist.bgKept"]) {
     assert.equal(SRC.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(DE.includes('"' + k + '":'), k + " DE");
   }
 });

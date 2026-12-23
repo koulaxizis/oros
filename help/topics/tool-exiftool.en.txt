@@ -1,0 +1,24 @@
+# ExifTool
+ExifTool reads and writes the information inside picture files: creator, copyright, credit, description, keywords (EXIF, IPTC, XMP).
+
+Licence: Artistic-1.0 / GPL-1.0-or-later. Home page: [https://exiftool.org](https://exiftool.org).
+
+## Without it
+[Photo Lab](app:photolab) and [Files](app:files) show and write creator, copyright and credit themselves (XMP and IPTC in JPEG and PNG).
+
+## What it adds
+Every format ExifTool knows (camera RAW, TIFF, HEIC), and a fixed list of more fields.
+
+## Which orOS apps use it
+- [Photo Lab](app:photolab): read and write picture information (meta-read, meta-write)
+- [Files](app:files): read and write picture information (meta-read, meta-write)
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick ExifTool and press `Install`.
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it for your user only, through winget.
+- The `Guide` button there opens this page; `Remove` takes it away again. orOS keeps working the same without it.
+
+> Every job works by hand in the app; the Assistant and Claude use the same jobs.
+
+## Safe by design
+orOS reaches the tool only through orOS Bridge on this computer, and only for a closed list of fixed jobs: never a command, a path or a script from a page or from the Assistant. Your files stay on this computer.

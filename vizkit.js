@@ -94,17 +94,6 @@
       battery: "Η μπαταρία είναι χαμηλή, γι' αυτό το φως μένει ακίνητο.",
       slow: "Η συσκευή είναι φορτωμένη, γι' αυτό το φως ξεκουράζεται λίγα λεπτά και μετά ξανακινείται μόνο του.",
       saver: "Η Εξοικονόμηση ενέργειας είναι ενεργή, γι' αυτό το φως μένει ακίνητο."
-    },
-    de: {
-      btn: "Lichtshow", on: "Lichtshow an", off: "Lichtshow aus",
-      style: "Licht: {s}", next: "Nächster Lichtstil",
-      glow: "Leuchten", rings: "Ringe", bars: "Balken", wave: "Welle",
-      immersive: "Nur das Licht", back: "Steuerung zeigen", close: "Schließen", play: "Abspielen", pause: "Pause",
-      calm: "Diese Quelle lässt orOS den Ton nicht hören, darum bewegt sich das Licht von selbst.",
-      reduced: "Reduzierte Bewegung ist an, darum bleibt das Licht still.",
-      battery: "Der Akku ist schwach, darum bleibt das Licht still.",
-      slow: "Dieses Gerät ist ausgelastet, darum ruht das Licht ein paar Minuten und bewegt sich dann von selbst wieder.",
-      saver: "Der Energiesparen ist an, darum bleibt das Licht still."
     }
   };
 

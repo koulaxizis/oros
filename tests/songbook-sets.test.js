@@ -181,12 +181,10 @@ test("app wiring: sets slice, scripts, strings, no markup from data", () => {
   assert.ok(!/innerHTML/.test(app), "text only through textContent");
   assert.ok(!/innerHTML|eval\(|new Function/.test(read("lyricsync/sets.js") + read("lyricsync/sheetpdf.js")));
   // Every S3 string in EN and EL, and in the DE pack.
-  const de = read("i18n/de/lyricsync.js");
   ["lt.sets", "set.new", "set.keyHere", "sg.nextUp", "pdf.save", "setx.bundle", "ex.pdf"].forEach((k) => {
     assert.strictEqual((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
-  ["lyricsync/help.en.txt", "lyricsync/help.el.txt", "i18n/de/help/lyricsync.txt"].forEach((f) => assert.ok(/\{new_song\}/.test(read(f)), f + " explains sets"));
+  ["lyricsync/help.en.txt", "lyricsync/help.el.txt"].forEach((f) => assert.ok(/\{new_song\}/.test(read(f)), f + " explains sets"));
   // The core never learns about sets (an old build drops unknown fields).
   assert.ok(!/sets/.test(Object.keys(C).join(" ")));
 });

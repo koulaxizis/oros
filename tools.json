@@ -1,0 +1,1345 @@
+{
+  "version": 1,
+  "note": "TOOLS-1 (ΑΥΤ-1, Chris 2026-12-21): the one list of every tool orOS works with. tier web = built into orOS, runs in the browser (installed, Portable, USB and APKs inherit it); hosted = a large file on our own GitHub Pages (oros-models*, oros-sounds), fetched the first time an app needs it; local = a program on this computer through the Software Center and orOS Bridge, always an extra. A local tool needs gap (PRF-2: what no orOS app covers) and a guide page in English, Greek and German. used = the apps and the buttons that use it: every one works by hand. Help › Tools and Settings › System › Tools are drawn from this file; tests/tools-registry.test.js keeps it true.",
+  "tools": [
+    {
+      "id": "ocr-web",
+      "name": "Tesseract.js",
+      "tier": "web",
+      "mb": 7,
+      "licence": "Apache-2.0",
+      "home": "https://github.com/naptha/tesseract.js",
+      "where": "vendor/tesseract",
+      "what": {
+        "en": "Reads the text in scans and photos (OCR), in Greek and English.",
+        "el": "Διαβάζει το κείμενο σε σαρώσεις και φωτογραφίες (OCR), στα ελληνικά και στα αγγλικά."
+      },
+      "used": [
+        {
+          "app": "scanpdf",
+          "how": {
+            "en": "Recognise text on scanned pages",
+            "el": "Αναγνώριση κειμένου στις σαρωμένες σελίδες"
+          }
+        },
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a picture or PDF › Text from the picture",
+            "el": "Δεξί κλικ σε εικόνα ή PDF › Κείμενο από την εικόνα"
+          }
+        },
+        {
+          "app": "contacts",
+          "how": {
+            "en": "New contact from a business card",
+            "el": "Νέα επαφή από επαγγελματική κάρτα"
+          }
+        }
+      ],
+      "local": "tesseract",
+      "mark": [
+        "ocrkit",
+        "vendor/tesseract"
+      ]
+    },
+    {
+      "id": "pdf-read",
+      "name": "PDF.js",
+      "tier": "web",
+      "mb": 2,
+      "licence": "Apache-2.0",
+      "home": "https://mozilla.github.io/pdf.js/",
+      "where": "vendor/pdfjs",
+      "what": {
+        "en": "Opens and shows PDF files and reads their text.",
+        "el": "Ανοίγει και δείχνει αρχεία PDF και διαβάζει το κείμενό τους."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Open a PDF (Preview)",
+            "el": "Άνοιγμα PDF (Προεπισκόπηση)"
+          }
+        },
+        {
+          "app": "layout",
+          "how": {
+            "en": "Open a PDF or rebuild a book from its print PDF",
+            "el": "Άνοιγμα PDF ή ανακατασκευή βιβλίου από το PDF εκτύπωσης"
+          }
+        },
+        {
+          "app": "library",
+          "how": {
+            "en": "Read a PDF book",
+            "el": "Ανάγνωση βιβλίου PDF"
+          }
+        }
+      ],
+      "mark": [
+        "vendor/pdfjs"
+      ]
+    },
+    {
+      "id": "pdf-make",
+      "name": "pdf-lib",
+      "tier": "web",
+      "mb": 1,
+      "licence": "MIT",
+      "home": "https://pdf-lib.js.org/",
+      "where": "vendor/pdf-lib",
+      "what": {
+        "en": "Makes, merges, splits and rotates PDF files on the device.",
+        "el": "Φτιάχνει, ενώνει, χωρίζει και περιστρέφει αρχεία PDF πάνω στη συσκευή."
+      },
+      "used": [
+        {
+          "app": "scanpdf",
+          "how": {
+            "en": "Merge, split, rotate and save as PDF",
+            "el": "Ένωση, χωρισμός, περιστροφή και αποθήκευση σε PDF"
+          }
+        },
+        {
+          "app": "layout",
+          "how": {
+            "en": "Export › PDF",
+            "el": "Εξαγωγή › PDF"
+          }
+        }
+      ],
+      "mark": [
+        "vendor/pdf-lib"
+      ]
+    },
+    {
+      "id": "pdf-check-web",
+      "name": "qpdf (WebAssembly)",
+      "tier": "web",
+      "mb": 1.4,
+      "licence": "Apache-2.0",
+      "home": "https://qpdf.sourceforge.io",
+      "where": "vendor/qpdf",
+      "what": {
+        "en": "Checks a PDF's structure and makes a smaller copy without changing what it shows.",
+        "el": "Ελέγχει τη δομή ενός PDF και φτιάχνει μικρότερο αντίγραφο χωρίς να αλλάξει τι δείχνει."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a PDF › Check PDF or Make PDF smaller",
+            "el": "Δεξί κλικ σε PDF › Έλεγχος PDF ή Μικρότερο PDF"
+          }
+        }
+      ],
+      "local": "qpdf",
+      "mark": [
+        "pdfq-core"
+      ]
+    },
+    {
+      "id": "media-web",
+      "name": "Mediabunny",
+      "tier": "web",
+      "mb": 0.5,
+      "licence": "MPL-2.0",
+      "home": "https://mediabunny.dev/",
+      "where": "vendor/mediabunny.min.js",
+      "what": {
+        "en": "Reads and writes video and sound files (MP4, WebM, MOV, MP3 and more) with the browser's own codecs.",
+        "el": "Διαβάζει και γράφει αρχεία βίντεο και ήχου (MP4, WebM, MOV, MP3 κ.ά.) με τους κωδικοποιητές του browser."
+      },
+      "used": [
+        {
+          "app": "montage",
+          "how": {
+            "en": "Import clips and Export a video",
+            "el": "Εισαγωγή κλιπ και Εξαγωγή βίντεο"
+          }
+        },
+        {
+          "app": "mockups",
+          "how": {
+            "en": "Export a turning mockup as a video",
+            "el": "Εξαγωγή μοκέτας που γυρίζει ως βίντεο"
+          }
+        }
+      ],
+      "local": "ffmpeg",
+      "mark": [
+        "mediabunny"
+      ]
+    },
+    {
+      "id": "raw-photos",
+      "name": "LibRaw",
+      "tier": "web",
+      "mb": 1.6,
+      "licence": "LGPL-2.1 or CDDL-1.0",
+      "home": "https://www.libraw.org/",
+      "where": "vendor/libraw",
+      "what": {
+        "en": "Opens camera RAW photos (CR2, NEF, ARW, DNG and more).",
+        "el": "Ανοίγει φωτογραφίες RAW από κάμερες (CR2, NEF, ARW, DNG κ.ά.)."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "File › Open a RAW photo",
+            "el": "Αρχείο › Άνοιγμα φωτογραφίας RAW"
+          }
+        }
+      ],
+      "mark": [
+        "vendor/libraw"
+      ]
+    },
+    {
+      "id": "image-encode",
+      "name": "jSquash",
+      "tier": "web",
+      "mb": 3.6,
+      "licence": "Apache-2.0",
+      "home": "https://github.com/jamsinclair/jSquash",
+      "where": "vendor/jsquash",
+      "what": {
+        "en": "Saves pictures as AVIF and makes PNG files smaller without losing anything.",
+        "el": "Αποθηκεύει εικόνες ως AVIF και κάνει τα PNG μικρότερα χωρίς απώλειες."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "Export › AVIF or a smaller PNG",
+            "el": "Εξαγωγή › AVIF ή μικρότερο PNG"
+          }
+        },
+        {
+          "app": "atelier",
+          "how": {
+            "en": "Export › AVIF or a smaller PNG",
+            "el": "Εξαγωγή › AVIF ή μικρότερο PNG"
+          }
+        }
+      ],
+      "local": "imagemagick",
+      "mark": [
+        "imgenc.js"
+      ]
+    },
+    {
+      "id": "archives",
+      "name": "libarchive.js",
+      "tier": "web",
+      "mb": 0.8,
+      "licence": "MIT (libarchive BSD-2-Clause)",
+      "home": "https://github.com/nika-begiashvili/libarchivejs",
+      "where": "vendor/libarchive",
+      "what": {
+        "en": "Opens archives: ZIP, RAR, 7z, TAR and comic books (CBZ, CBR).",
+        "el": "Ανοίγει συμπιεσμένα αρχεία: ZIP, RAR, 7z, TAR και κόμικ (CBZ, CBR)."
+      },
+      "used": [
+        {
+          "app": "library",
+          "how": {
+            "en": "Open a comic book",
+            "el": "Άνοιγμα κόμικ"
+          }
+        }
+      ],
+      "mark": [
+        "vendor/libarchive"
+      ]
+    },
+    {
+      "id": "spell",
+      "name": "Hunspell dictionaries",
+      "tier": "web",
+      "mb": 2.3,
+      "licence": "MPL-1.1 / GPL / LGPL (dictionaries)",
+      "home": "https://hunspell.github.io/",
+      "where": "vendor/hunspell",
+      "what": {
+        "en": "Checks spelling in Greek, English and German.",
+        "el": "Ελέγχει την ορθογραφία στα ελληνικά, αγγλικά και γερμανικά."
+      },
+      "used": [
+        {
+          "app": "writer",
+          "how": {
+            "en": "Spelling (underlined words, right-click for suggestions)",
+            "el": "Ορθογραφία (υπογραμμισμένες λέξεις, δεξί κλικ για προτάσεις)"
+          }
+        }
+      ],
+      "mark": [
+        "vendor/hunspell"
+      ]
+    },
+    {
+      "id": "noise-web",
+      "name": "RNNoise",
+      "tier": "web",
+      "mb": 0.2,
+      "licence": "BSD-3-Clause",
+      "home": "https://github.com/xiph/rnnoise",
+      "where": "vendor/rnnoise",
+      "what": {
+        "en": "Takes steady background noise out of speech.",
+        "el": "Αφαιρεί τον σταθερό θόρυβο πίσω από την ομιλία."
+      },
+      "used": [
+        {
+          "app": "montage",
+          "how": {
+            "en": "Clip › Clean voice",
+            "el": "Κλιπ › Καθαρή φωνή"
+          }
+        }
+      ],
+      "mark": [
+        "denoise.js",
+        "rnnoise"
+      ]
+    },
+    {
+      "id": "stretch",
+      "name": "Signalsmith Stretch",
+      "tier": "web",
+      "mb": 0.1,
+      "licence": "MIT",
+      "home": "https://signalsmith-audio.co.uk/code/stretch/",
+      "where": "vendor/signalsmith-stretch",
+      "what": {
+        "en": "Changes the speed of sound without changing its pitch, and the pitch without the speed.",
+        "el": "Αλλάζει την ταχύτητα του ήχου χωρίς να αλλάξει το τονικό ύψος, και το ύψος χωρίς την ταχύτητα."
+      },
+      "used": [
+        {
+          "app": "studio",
+          "how": {
+            "en": "Clip › Stretch and Pitch",
+            "el": "Κλιπ › Τέντωμα και Τονικό ύψος"
+          }
+        }
+      ],
+      "mark": [
+        "signalsmith"
+      ]
+    },
+    {
+      "id": "nullfx",
+      "name": "NULL JSFX",
+      "tier": "web",
+      "mb": 6,
+      "licence": "MIT",
+      "home": "https://nulljsfx.tech",
+      "where": "studio/nullfx",
+      "what": {
+        "en": "Effects and instruments for music and voice, the same as the NULL JSFX plugins in REAPER.",
+        "el": "Εφέ και όργανα για μουσική και φωνή, τα ίδια με τα πρόσθετα NULL JSFX στο REAPER."
+      },
+      "used": [
+        {
+          "app": "studio",
+          "how": {
+            "en": "Track › Effects and Instruments",
+            "el": "Κανάλι › Εφέ και Όργανα"
+          }
+        }
+      ],
+      "mark": [
+        "nullfx"
+      ]
+    },
+    {
+      "id": "pgp",
+      "name": "OpenPGP.js",
+      "tier": "web",
+      "mb": 0.5,
+      "licence": "LGPL-3.0-or-later",
+      "home": "https://openpgpjs.org/",
+      "where": "vendor/openpgp",
+      "what": {
+        "en": "Signs and encrypts e-mail with OpenPGP.",
+        "el": "Υπογράφει και κρυπτογραφεί email με OpenPGP."
+      },
+      "used": [
+        {
+          "app": "mail",
+          "how": {
+            "en": "Write › Sign or Encrypt",
+            "el": "Σύνταξη › Υπογραφή ή Κρυπτογράφηση"
+          }
+        }
+      ],
+      "mark": [
+        "vendor/openpgp"
+      ]
+    },
+    {
+      "id": "qr-read",
+      "name": "jsQR",
+      "tier": "web",
+      "mb": 0.1,
+      "licence": "Apache-2.0",
+      "home": "https://github.com/cozmo/jsQR",
+      "where": "vendor/jsqr",
+      "what": {
+        "en": "Reads QR codes from the camera or a picture.",
+        "el": "Διαβάζει κωδικούς QR από την κάμερα ή μια εικόνα."
+      },
+      "used": [
+        {
+          "app": "qr",
+          "how": {
+            "en": "Scan",
+            "el": "Σάρωση"
+          }
+        },
+        {
+          "app": "passwords",
+          "how": {
+            "en": "Two-factor code › Scan the QR code",
+            "el": "Κωδικός δύο βημάτων › Σάρωση QR"
+          }
+        }
+      ],
+      "mark": [
+        "vendor/jsqr"
+      ]
+    },
+    {
+      "id": "sheets",
+      "name": "SheetJS",
+      "tier": "web",
+      "mb": 0.9,
+      "licence": "Apache-2.0",
+      "home": "https://sheetjs.com/",
+      "where": "vendor/xlsx.full.min.js",
+      "what": {
+        "en": "Opens and saves Excel and OpenDocument spreadsheets (xlsx, xls, ods, csv).",
+        "el": "Ανοίγει και αποθηκεύει υπολογιστικά φύλλα Excel και OpenDocument (xlsx, xls, ods, csv)."
+      },
+      "used": [
+        {
+          "app": "spreadsheet",
+          "how": {
+            "en": "Open and Save as xlsx or ods",
+            "el": "Άνοιγμα και Αποθήκευση ως xlsx ή ods"
+          }
+        },
+        {
+          "app": "base",
+          "how": {
+            "en": "Import a table",
+            "el": "Εισαγωγή πίνακα"
+          }
+        }
+      ],
+      "mark": [
+        "xlsx.full"
+      ]
+    },
+    {
+      "id": "model-3d",
+      "name": "three.js",
+      "tier": "web",
+      "mb": 0.7,
+      "licence": "MIT",
+      "home": "https://threejs.org/",
+      "where": "vendor/three",
+      "what": {
+        "en": "Draws 3D objects with light and shadow.",
+        "el": "Σχεδιάζει τρισδιάστατα αντικείμενα με φως και σκιά."
+      },
+      "used": [
+        {
+          "app": "mockups",
+          "how": {
+            "en": "A 3D book, box or mug mockup",
+            "el": "Μοκέτα βιβλίου, κουτιού ή κούπας σε 3D"
+          }
+        }
+      ],
+      "local": "blender",
+      "mark": [
+        "vendor/three"
+      ]
+    },
+    {
+      "id": "maps-lib",
+      "name": "Leaflet",
+      "tier": "web",
+      "mb": 0.2,
+      "licence": "BSD-2-Clause",
+      "home": "https://leafletjs.com/",
+      "where": "vendor/leaflet.js",
+      "what": {
+        "en": "Shows maps from OpenStreetMap, also kept for use without internet.",
+        "el": "Δείχνει χάρτες από το OpenStreetMap, που κρατιούνται και για χρήση χωρίς internet."
+      },
+      "used": [
+        {
+          "app": "maps",
+          "how": {
+            "en": "The map, and Areas for offline use",
+            "el": "Ο χάρτης, και Περιοχές για χρήση εκτός σύνδεσης"
+          }
+        }
+      ],
+      "mark": [
+        "leaflet"
+      ]
+    },
+    {
+      "id": "webllm",
+      "name": "WebLLM",
+      "tier": "web",
+      "mb": 6.6,
+      "licence": "Apache-2.0",
+      "home": "https://github.com/mlc-ai/web-llm",
+      "where": "vendor/webllm",
+      "what": {
+        "en": "An AI model that runs inside the browser on the graphics card: no key, no account, and it works without internet once downloaded (the model itself, about 1 to 5 GB, comes from Hugging Face on request).",
+        "el": "Ένα μοντέλο AI που τρέχει μέσα στον browser, στην κάρτα γραφικών: χωρίς κλειδί, χωρίς λογαριασμό, και δουλεύει χωρίς internet όταν κατέβει (το ίδιο το μοντέλο, περίπου 1 έως 5 GB, κατεβαίνει από το Hugging Face όταν το ζητήσεις)."
+      },
+      "used": [
+        {
+          "app": "assistant",
+          "how": {
+            "en": "Settings › Assistant › In-browser model › Download the model",
+            "el": "Ρυθμίσεις › Βοηθός › Μοντέλο μέσα στον browser › Λήψη του μοντέλου"
+          }
+        }
+      ],
+      "mark": [
+        "vendor/webllm"
+      ]
+    },
+    {
+      "id": "translate",
+      "name": "Bergamot + Firefox Translations models",
+      "tier": "hosted",
+      "mb": 844,
+      "licence": "MPL-2.0 (engine), CC BY-SA 4.0 (models)",
+      "home": "https://github.com/mozilla/translations",
+      "where": "koulaxizis/oros-models translate/",
+      "what": {
+        "en": "Translates on the device, without sending the text anywhere (each language pair is downloaded once, about 15 to 40 MB).",
+        "el": "Μεταφράζει πάνω στη συσκευή, χωρίς να στείλει το κείμενο πουθενά (κάθε ζεύγος γλωσσών κατεβαίνει μία φορά, περίπου 15 έως 40 MB)."
+      },
+      "used": [
+        {
+          "app": "texttools",
+          "how": {
+            "en": "Translate",
+            "el": "Μετάφραση"
+          }
+        },
+        {
+          "app": "writer",
+          "how": {
+            "en": "Translate this document…",
+            "el": "Μετάφραση αυτού του εγγράφου…"
+          }
+        }
+      ],
+      "mark": [
+        "translate/engine.js"
+      ]
+    },
+    {
+      "id": "whisper",
+      "name": "Whisper (tiny, base, small)",
+      "tier": "hosted",
+      "mb": 420,
+      "licence": "MIT",
+      "home": "https://github.com/openai/whisper",
+      "where": "koulaxizis/oros-models-vision, oros-models-large",
+      "what": {
+        "en": "Writes down what is said in sound and video, on the device (tiny 42 MB, base 78 MB, small 300 MB).",
+        "el": "Γράφει ό,τι λέγεται σε ήχο και βίντεο, πάνω στη συσκευή (tiny 42 MB, base 78 MB, small 300 MB)."
+      },
+      "used": [
+        {
+          "app": "montage",
+          "how": {
+            "en": "Captions › Write captions from the sound",
+            "el": "Υπότιτλοι › Υπότιτλοι από τον ήχο"
+          }
+        },
+        {
+          "app": "notes",
+          "how": {
+            "en": "Voice note › Write it down",
+            "el": "Φωνητική σημείωση › Γράψ' την"
+          }
+        },
+        {
+          "app": "lyricsync",
+          "how": {
+            "en": "Find the words in the song",
+            "el": "Εύρεση των λέξεων στο τραγούδι"
+          }
+        }
+      ],
+      "mark": [
+        "asr.js"
+      ]
+    },
+    {
+      "id": "vad",
+      "name": "Silero VAD",
+      "tier": "hosted",
+      "mb": 2.3,
+      "licence": "MIT",
+      "home": "https://github.com/snakers4/silero-vad",
+      "where": "koulaxizis/oros-models-vision silero-vad/",
+      "what": {
+        "en": "Finds where people speak in a recording.",
+        "el": "Βρίσκει πού μιλάει κάποιος σε μια ηχογράφηση."
+      },
+      "used": [
+        {
+          "app": "montage",
+          "how": {
+            "en": "Cut the silences",
+            "el": "Κόψιμο των σιωπών"
+          }
+        }
+      ],
+      "mark": [
+        "vad.js"
+      ]
+    },
+    {
+      "id": "voices",
+      "name": "Piper (Greek, German) + Kokoro (English)",
+      "tier": "hosted",
+      "mb": 226,
+      "licence": "CC BY-NC 4.0 (Greek voice), CC0 (German), Apache-2.0 (Kokoro, misaki)",
+      "home": "https://github.com/rhasspy/piper",
+      "where": "koulaxizis/oros-models-vision",
+      "what": {
+        "en": "Reads text aloud with natural voices on the device (about 63 MB for Greek, 63 MB for German, 100 MB for English).",
+        "el": "Διαβάζει κείμενο φωναχτά με φυσικές φωνές πάνω στη συσκευή (περίπου 63 MB τα ελληνικά, 63 MB τα γερμανικά, 100 MB τα αγγλικά)."
+      },
+      "used": [
+        {
+          "app": "settings",
+          "how": {
+            "en": "Select text in any app › Read aloud (voices in Settings › Accessibility)",
+            "el": "Επιλογή κειμένου σε οποιαδήποτε εφαρμογή › Ανάγνωση φωναχτά (φωνές στις Ρυθμίσεις › Προσβασιμότητα)"
+          }
+        }
+      ],
+      "mark": [
+        "voicekit",
+        "readaloud"
+      ]
+    },
+    {
+      "id": "stems",
+      "name": "Demucs (htdemucs)",
+      "tier": "hosted",
+      "mb": 91,
+      "licence": "MIT",
+      "home": "https://github.com/facebookresearch/demucs",
+      "where": "koulaxizis/oros-models-vision demucs/",
+      "what": {
+        "en": "Splits a song into vocals, drums, bass and the rest.",
+        "el": "Χωρίζει ένα τραγούδι σε φωνή, τύμπανα, μπάσο και τα υπόλοιπα."
+      },
+      "used": [
+        {
+          "app": "studio",
+          "how": {
+            "en": "Clip › Split into parts",
+            "el": "Κλιπ › Χωρισμός σε μέρη"
+          }
+        }
+      ],
+      "mark": [
+        "stems.js"
+      ]
+    },
+    {
+      "id": "to-midi",
+      "name": "Basic Pitch",
+      "tier": "hosted",
+      "mb": 0.2,
+      "licence": "Apache-2.0",
+      "home": "https://github.com/spotify/basic-pitch",
+      "where": "koulaxizis/oros-models-vision basic-pitch/",
+      "what": {
+        "en": "Turns a sung or played part into MIDI notes.",
+        "el": "Μετατρέπει ένα τραγουδισμένο ή παιγμένο μέρος σε νότες MIDI."
+      },
+      "used": [
+        {
+          "app": "studio",
+          "how": {
+            "en": "Clip › To MIDI",
+            "el": "Κλιπ › Σε MIDI"
+          }
+        }
+      ],
+      "mark": [
+        "tomidi"
+      ]
+    },
+    {
+      "id": "voice-clean",
+      "name": "DeepFilterNet 3",
+      "tier": "hosted",
+      "mb": 14,
+      "licence": "MIT or Apache-2.0",
+      "home": "https://github.com/Rikorose/DeepFilterNet",
+      "where": "koulaxizis/oros-models-vision deepfilter/",
+      "what": {
+        "en": "Cleans a voice recording: noise and room out, the voice stays.",
+        "el": "Καθαρίζει μια ηχογράφηση φωνής: φεύγουν ο θόρυβος και το δωμάτιο, μένει η φωνή."
+      },
+      "used": [
+        {
+          "app": "studio",
+          "how": {
+            "en": "Clean voice…",
+            "el": "Καθαρή φωνή…"
+          }
+        },
+        {
+          "app": "notes",
+          "how": {
+            "en": "Clean voice…",
+            "el": "Καθαρή φωνή…"
+          }
+        }
+      ],
+      "mark": [
+        "voiceclean"
+      ]
+    },
+    {
+      "id": "upscale-web",
+      "name": "Real-ESRGAN (ONNX)",
+      "tier": "hosted",
+      "mb": 15,
+      "licence": "BSD-3-Clause",
+      "home": "https://github.com/xinntao/Real-ESRGAN",
+      "where": "koulaxizis/oros-models-vision, oros-models-large realesrgan/",
+      "what": {
+        "en": "Enlarges pictures 2× or 4× with AI, in the browser.",
+        "el": "Μεγεθύνει εικόνες 2× ή 4× με AI, μέσα στον browser."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "Image › Enlarge with AI",
+            "el": "Εικόνα › Μεγέθυνση με AI"
+          }
+        }
+      ],
+      "local": "realesrgan",
+      "mark": [
+        "upscale.js"
+      ]
+    },
+    {
+      "id": "cutout",
+      "name": "U²-Net (u2netp) + BiRefNet lite",
+      "tier": "hosted",
+      "mb": 120,
+      "licence": "Apache-2.0 (U²-Net), MIT (BiRefNet)",
+      "home": "https://github.com/xuebinqin/U-2-Net",
+      "where": "koulaxizis/oros-models-vision u2netp/, oros-models-large birefnet-lite/",
+      "what": {
+        "en": "Removes the background of a picture (5 MB; the finer BiRefNet 115 MB needs a graphics card).",
+        "el": "Αφαιρεί το φόντο μιας εικόνας (5 MB· το πιο λεπτομερές BiRefNet 115 MB θέλει κάρτα γραφικών)."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "Image › Remove background",
+            "el": "Εικόνα › Αφαίρεση φόντου"
+          }
+        },
+        {
+          "app": "atelier",
+          "how": {
+            "en": "Picture › Remove background",
+            "el": "Εικόνα › Αφαίρεση φόντου"
+          }
+        }
+      ],
+      "mark": [
+        "cutout.js"
+      ]
+    },
+    {
+      "id": "select-ai",
+      "name": "SlimSAM",
+      "tier": "hosted",
+      "mb": 14,
+      "licence": "Apache-2.0",
+      "home": "https://github.com/czg1225/SlimSAM",
+      "where": "koulaxizis/oros-models-vision slimsam-77-uniform/",
+      "what": {
+        "en": "Selects an object in a picture with one click.",
+        "el": "Επιλέγει ένα αντικείμενο σε μια εικόνα με ένα κλικ."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "Select › Object",
+            "el": "Επιλογή › Αντικείμενο"
+          }
+        },
+        {
+          "app": "atelier",
+          "how": {
+            "en": "Picture › Select an object",
+            "el": "Εικόνα › Επιλογή αντικειμένου"
+          }
+        }
+      ],
+      "mark": [
+        "smartai.js"
+      ]
+    },
+    {
+      "id": "inpaint",
+      "name": "MI-GAN",
+      "tier": "hosted",
+      "mb": 27,
+      "licence": "MIT",
+      "home": "https://github.com/Picsart-AI-Research/MI-GAN",
+      "where": "koulaxizis/oros-models-vision migan/",
+      "what": {
+        "en": "Removes an object from a picture and fills the place in.",
+        "el": "Αφαιρεί ένα αντικείμενο από μια εικόνα και γεμίζει το σημείο."
+      },
+      "used": [
+        {
+          "app": "atelier",
+          "how": {
+            "en": "Picture › Remove an object",
+            "el": "Εικόνα › Αφαίρεση αντικειμένου"
+          }
+        }
+      ],
+      "mark": [
+        "inpaint.js"
+      ]
+    },
+    {
+      "id": "colorize",
+      "name": "DDColor",
+      "tier": "hosted",
+      "mb": 136,
+      "licence": "Apache-2.0",
+      "home": "https://github.com/piddnad/DDColor",
+      "where": "koulaxizis/oros-models-vision ddcolor/",
+      "what": {
+        "en": "Puts colour into black and white photos.",
+        "el": "Βάζει χρώμα σε ασπρόμαυρες φωτογραφίες."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "Image › Colour a black and white photo",
+            "el": "Εικόνα › Χρώμα σε ασπρόμαυρη φωτογραφία"
+          }
+        }
+      ],
+      "mark": [
+        "smartai.js"
+      ]
+    },
+    {
+      "id": "depth",
+      "name": "Depth Anything V2 Small",
+      "tier": "hosted",
+      "mb": 27,
+      "licence": "Apache-2.0",
+      "home": "https://github.com/DepthAnything/Depth-Anything-V2",
+      "where": "koulaxizis/oros-models-vision depth-anything-v2-small/",
+      "what": {
+        "en": "Works out how far each part of a photo is, for a soft background.",
+        "el": "Υπολογίζει πόσο μακριά είναι κάθε σημείο μιας φωτογραφίας, για θολό φόντο."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "Image › Portrait (soft background)",
+            "el": "Εικόνα › Πορτρέτο (θολό φόντο)"
+          }
+        }
+      ],
+      "mark": [
+        "portrait.js"
+      ]
+    },
+    {
+      "id": "faces",
+      "name": "YuNet",
+      "tier": "hosted",
+      "mb": 0.2,
+      "licence": "MIT",
+      "home": "https://github.com/opencv/opencv_zoo",
+      "where": "koulaxizis/oros-models-vision yunet/",
+      "what": {
+        "en": "Finds faces in photos, to blur them before you share.",
+        "el": "Βρίσκει πρόσωπα σε φωτογραφίες, για να τα θολώσεις πριν τα μοιραστείς."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "Image › Blur faces",
+            "el": "Εικόνα › Θόλωμα προσώπων"
+          }
+        }
+      ],
+      "mark": [
+        "facekit",
+        "faces.js"
+      ]
+    },
+    {
+      "id": "pose",
+      "name": "MoveNet",
+      "tier": "hosted",
+      "mb": 9.4,
+      "licence": "Apache-2.0",
+      "home": "https://www.kaggle.com/models/google/movenet",
+      "where": "koulaxizis/oros-models-vision movenet/",
+      "what": {
+        "en": "Counts exercise repetitions from the camera, on the device.",
+        "el": "Μετράει επαναλήψεις ασκήσεων από την κάμερα, πάνω στη συσκευή."
+      },
+      "used": [
+        {
+          "app": "fitness",
+          "how": {
+            "en": "Workout › Count with the camera",
+            "el": "Προπόνηση › Μέτρημα με την κάμερα"
+          }
+        }
+      ],
+      "mark": [
+        "camera.js"
+      ]
+    },
+    {
+      "id": "photo-search",
+      "name": "CLIP ViT-B/32",
+      "tier": "hosted",
+      "mb": 155,
+      "licence": "MIT",
+      "home": "https://github.com/openai/CLIP",
+      "where": "koulaxizis/oros-models-vision clip-vit-base-patch32/",
+      "what": {
+        "en": "Finds photos by what they show, in your own words.",
+        "el": "Βρίσκει φωτογραφίες από αυτό που δείχνουν, με δικά σου λόγια."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Photos › Search by what is in them",
+            "el": "Φωτογραφίες › Αναζήτηση με αυτό που δείχνουν"
+          }
+        }
+      ],
+      "mark": [
+        "clip.js"
+      ]
+    },
+    {
+      "id": "meaning",
+      "name": "multilingual-e5-small",
+      "tier": "hosted",
+      "mb": 135,
+      "licence": "MIT",
+      "home": "https://huggingface.co/intfloat/multilingual-e5-small",
+      "where": "koulaxizis/oros-models-vision multilingual-e5-small/",
+      "what": {
+        "en": "Search by meaning: finds notes and documents that say the same in other words.",
+        "el": "Αναζήτηση με νόημα: βρίσκει σημειώσεις και έγγραφα που λένε το ίδιο με άλλα λόγια."
+      },
+      "used": [
+        {
+          "app": "settings",
+          "how": {
+            "en": "Settings › Apps › Search by meaning, then the search in the top bar",
+            "el": "Ρυθμίσεις › Εφαρμογές › Αναζήτηση με νόημα, και μετά η αναζήτηση στην επάνω μπάρα"
+          }
+        }
+      ],
+      "mark": [
+        "semantic"
+      ]
+    },
+    {
+      "id": "captions",
+      "name": "Florence-2 base",
+      "tier": "hosted",
+      "mb": 277,
+      "licence": "MIT",
+      "home": "https://huggingface.co/microsoft/Florence-2-base-ft",
+      "where": "koulaxizis/oros-models-large florence-2-base-ft/",
+      "what": {
+        "en": "Describes a picture in words, for alt text and searching.",
+        "el": "Περιγράφει μια εικόνα με λόγια, για εναλλακτικό κείμενο και αναζήτηση."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a picture › Describe the picture",
+            "el": "Δεξί κλικ σε εικόνα › Περιγραφή της εικόνας"
+          }
+        }
+      ],
+      "mark": [
+        "caption"
+      ]
+    },
+    {
+      "id": "sounds",
+      "name": "orOS Sounds (VSCO-2 CE, Salamander Grand Piano)",
+      "tier": "hosted",
+      "mb": 122,
+      "licence": "CC0 (VSCO-2 CE), CC BY 3.0 (Salamander)",
+      "home": "https://github.com/koulaxizis/oros-sounds",
+      "where": "koulaxizis/oros-sounds",
+      "what": {
+        "en": "Sampled instruments for Studio: piano, strings, winds, percussion.",
+        "el": "Όργανα από δείγματα για το Studio: πιάνο, έγχορδα, πνευστά, κρουστά."
+      },
+      "used": [
+        {
+          "app": "studio",
+          "how": {
+            "en": "Track › Instrument › Sampled instruments",
+            "el": "Κανάλι › Όργανο › Όργανα από δείγματα"
+          }
+        }
+      ],
+      "mark": [
+        "sounds.js",
+        "oros-sounds"
+      ]
+    },
+    {
+      "id": "mockup-data",
+      "name": "orOS mockup scenes",
+      "tier": "hosted",
+      "mb": 4,
+      "licence": "MIT",
+      "home": "https://github.com/koulaxizis/oros-models",
+      "where": "koulaxizis/oros-models mockups/",
+      "what": {
+        "en": "Ready scenes and goods (T-shirts, mugs, bags) for Mockups.",
+        "el": "Έτοιμες σκηνές και προϊόντα (μπλουζάκια, κούπες, τσάντες) για το Mockups."
+      },
+      "used": [
+        {
+          "app": "mockups",
+          "how": {
+            "en": "New › Goods",
+            "el": "Νέο › Προϊόντα"
+          }
+        }
+      ],
+      "mark": [
+        "goods/"
+      ]
+    },
+    {
+      "id": "ghostscript",
+      "name": "Ghostscript",
+      "tier": "local",
+      "licence": "AGPL-3.0 (never bundled)",
+      "home": "https://www.ghostscript.com",
+      "guide": "tool-ghostscript",
+      "what": {
+        "en": "Makes a PDF smaller for e-mail or the web, or ready for a printer.",
+        "el": "Κάνει ένα PDF μικρότερο για email ή το web, ή έτοιμο για τυπογραφείο."
+      },
+      "gap": {
+        "en": "Stronger compression of the pictures inside a PDF (screen, e-book, printer, prepress) than the browser can do.",
+        "el": "Πιο δυνατή συμπίεση των εικόνων μέσα σε ένα PDF (οθόνη, e-book, εκτυπωτής, τυπογραφείο) απ' όση μπορεί ο browser."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a PDF › Programs on this computer › Make PDF smaller",
+            "el": "Δεξί κλικ σε PDF › Προγράμματα σε αυτόν τον υπολογιστή › Μικρότερο PDF"
+          }
+        }
+      ],
+      "web": "pdf-check-web",
+      "mark": [
+        "localtools.js"
+      ]
+    },
+    {
+      "id": "qpdf",
+      "name": "qpdf",
+      "tier": "local",
+      "licence": "Apache-2.0",
+      "home": "https://qpdf.sourceforge.io",
+      "guide": "tool-qpdf",
+      "what": {
+        "en": "Checks and repairs the structure of PDF files.",
+        "el": "Ελέγχει και επιδιορθώνει τη δομή αρχείων PDF."
+      },
+      "gap": {
+        "en": "Very large PDFs, faster, and repairs that the WebAssembly build cannot make.",
+        "el": "Πολύ μεγάλα PDF, πιο γρήγορα, και επιδιορθώσεις που δεν κάνει η έκδοση WebAssembly."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a PDF › Programs on this computer › Check PDF",
+            "el": "Δεξί κλικ σε PDF › Προγράμματα σε αυτόν τον υπολογιστή › Έλεγχος PDF"
+          }
+        }
+      ],
+      "web": "pdf-check-web",
+      "mark": [
+        "localtools.js"
+      ]
+    },
+    {
+      "id": "imagemagick",
+      "name": "ImageMagick",
+      "tier": "local",
+      "licence": "ImageMagick License (Apache-2.0 style)",
+      "home": "https://imagemagick.org",
+      "guide": "tool-imagemagick",
+      "what": {
+        "en": "Converts pictures between formats and colour spaces, also CMYK for print.",
+        "el": "Μετατρέπει εικόνες ανάμεσα σε μορφές και χρωματικούς χώρους, και σε CMYK για εκτύπωση."
+      },
+      "gap": {
+        "en": "CMYK TIFF with a printer's colour profile, and formats the browser cannot write.",
+        "el": "TIFF σε CMYK με το χρωματικό προφίλ του τυπογραφείου, και μορφές που ο browser δεν γράφει."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "File › Programs on this computer › Convert or CMYK for print",
+            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή ή CMYK για εκτύπωση"
+          }
+        },
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a picture › Programs on this computer › Convert",
+            "el": "Δεξί κλικ σε εικόνα › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή"
+          }
+        }
+      ],
+      "web": "image-encode",
+      "mark": [
+        "localtools.js"
+      ]
+    },
+    {
+      "id": "exiftool",
+      "name": "ExifTool",
+      "tier": "local",
+      "licence": "Artistic-1.0 or GPL-1.0+",
+      "home": "https://exiftool.org",
+      "guide": "tool-exiftool",
+      "what": {
+        "en": "Reads the information inside picture, sound and video files.",
+        "el": "Διαβάζει τις πληροφορίες μέσα σε αρχεία εικόνας, ήχου και βίντεο."
+      },
+      "gap": {
+        "en": "Every format ExifTool knows (camera RAW, TIFF, HEIC) and every field, where orOS reads the common ones.",
+        "el": "Κάθε μορφή που ξέρει το ExifTool (RAW, TIFF, HEIC) και κάθε πεδίο, ενώ το orOS διαβάζει τα συνηθισμένα."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a file › Programs on this computer › Read information",
+            "el": "Δεξί κλικ σε αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση πληροφοριών"
+          }
+        },
+        {
+          "app": "photolab",
+          "how": {
+            "en": "File › Programs on this computer › Read information",
+            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση πληροφοριών"
+          }
+        }
+      ],
+      "mark": [
+        "localtools.js"
+      ]
+    },
+    {
+      "id": "tesseract",
+      "name": "Tesseract OCR",
+      "tier": "local",
+      "licence": "Apache-2.0",
+      "home": "https://github.com/tesseract-ocr/tesseract",
+      "guide": "tool-tesseract",
+      "what": {
+        "en": "Reads the text in scans and photos, also German.",
+        "el": "Διαβάζει το κείμενο σε σαρώσεις και φωτογραφίες, και στα γερμανικά."
+      },
+      "gap": {
+        "en": "Faster reading of many pages, and German, from the program on this computer.",
+        "el": "Πιο γρήγορη ανάγνωση πολλών σελίδων, και γερμανικά, από το πρόγραμμα σε αυτόν τον υπολογιστή."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a picture › Programs on this computer › Read the text",
+            "el": "Δεξί κλικ σε εικόνα › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση κειμένου"
+          }
+        }
+      ],
+      "web": "ocr-web",
+      "mark": [
+        "localtools.js"
+      ]
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "tier": "local",
+      "licence": "LGPL-2.1+ / GPL-2.0+",
+      "home": "https://ffmpeg.org",
+      "guide": "tool-ffmpeg",
+      "what": {
+        "en": "Converts sound and video between formats.",
+        "el": "Μετατρέπει ήχο και βίντεο ανάμεσα σε μορφές."
+      },
+      "gap": {
+        "en": "Formats and codecs the browser lacks (AVI, WMV, FLV, WMA and more), and long files converted faster.",
+        "el": "Μορφές και κωδικοποιητές που λείπουν από τον browser (AVI, WMV, FLV, WMA κ.ά.), και μεγάλα αρχεία πιο γρήγορα."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a sound or video › Programs on this computer › Convert",
+            "el": "Δεξί κλικ σε ήχο ή βίντεο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή"
+          }
+        }
+      ],
+      "web": "media-web",
+      "mark": [
+        "localtools.js"
+      ]
+    },
+    {
+      "id": "pandoc",
+      "name": "Pandoc",
+      "tier": "local",
+      "licence": "GPL-2.0-or-later",
+      "home": "https://pandoc.org",
+      "guide": "tool-pandoc",
+      "what": {
+        "en": "Converts documents between formats (Word, OpenDocument, Markdown, EPUB, HTML and more).",
+        "el": "Μετατρέπει έγγραφα ανάμεσα σε μορφές (Word, OpenDocument, Markdown, EPUB, HTML κ.ά.)."
+      },
+      "gap": {
+        "en": "Document formats Writer does not open or save, converted from one to another.",
+        "el": "Μορφές εγγράφων που δεν ανοίγει ή δεν αποθηκεύει το Writer, από τη μία στην άλλη."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a document › Programs on this computer › Convert",
+            "el": "Δεξί κλικ σε έγγραφο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή"
+          }
+        }
+      ],
+      "mark": [
+        "localtools.js"
+      ]
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "tier": "local",
+      "licence": "GPL-2.0-or-later",
+      "home": "https://www.blender.org",
+      "guide": "tool-blender",
+      "what": {
+        "en": "A full 3D program; orOS asks it to render a scene into a picture.",
+        "el": "Ένα πλήρες πρόγραμμα 3D· το orOS του ζητά να αποδώσει μια σκηνή σε εικόνα."
+      },
+      "gap": {
+        "en": "Photo-real renders of a .blend scene, which no orOS app makes.",
+        "el": "Φωτορεαλιστική απόδοση μιας σκηνής .blend, που δεν κάνει καμία εφαρμογή orOS."
+      },
+      "used": [
+        {
+          "app": "files",
+          "how": {
+            "en": "Right-click a .blend file › Programs on this computer › Render",
+            "el": "Δεξί κλικ σε αρχείο .blend › Προγράμματα σε αυτόν τον υπολογιστή › Απόδοση"
+          }
+        }
+      ],
+      "web": "model-3d",
+      "mark": [
+        "localtools.js"
+      ]
+    },
+    {
+      "id": "realesrgan",
+      "name": "Real-ESRGAN (ncnn)",
+      "tier": "local",
+      "licence": "MIT (ncnn-vulkan), BSD-3-Clause (models)",
+      "home": "https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan",
+      "guide": "tool-realesrgan",
+      "what": {
+        "en": "Enlarges pictures 4× with AI on this computer's graphics card.",
+        "el": "Μεγεθύνει εικόνες 4× με AI στην κάρτα γραφικών αυτού του υπολογιστή."
+      },
+      "gap": {
+        "en": "Much faster enlarging of big pictures and whole folders.",
+        "el": "Πολύ πιο γρήγορη μεγέθυνση μεγάλων εικόνων και ολόκληρων φακέλων."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "File › Programs on this computer › Enlarge 4× with the graphics card",
+            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Μεγέθυνση 4× με την κάρτα γραφικών"
+          }
+        }
+      ],
+      "web": "upscale-web",
+      "mark": [
+        "localtools.js"
+      ]
+    }
+  ]
+}

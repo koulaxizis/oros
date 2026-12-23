@@ -211,15 +211,13 @@ test("wiring: Settings, Layout and Atelier use the slice; strings in English, Gr
   assert.match(at, /DKF\.withEntry\(AX\.docFonts\(doc\), e\)/);
   // the font files' text never becomes markup in the new parts
   assert.ok(!/innerHTML/.test(page));
-  const ly = read("layout/layout.js"), dl = read("i18n/de/layout.js");
+  const ly = read("layout/layout.js");
   for (const k of ["fp.cols", "fp.docCol", "fp.docCol.none", "fp.notHere"]) {
     assert.equal(ly.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(dl.includes('"' + k + '":'), k + " in DE");
   }
-  const ac = read("atelier/core.js"), da = read("i18n/de/atelier.js");
+  const ac = read("atelier/core.js");
   for (const k of ["fn.cols", "fn.docCol", "fn.docCol.none", "fn.notHere"]) {
     assert.equal(ac.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(da.includes('"' + k + '":'), k + " in DE");
   }
   for (const m of at.match(/t\("fn\.[a-zA-Z.]+"\)/g)) assert.ok(ac.includes(m.slice(2, -1) + ":"), m);
 });

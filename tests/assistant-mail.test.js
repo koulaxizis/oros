@@ -89,12 +89,11 @@ test("prompt injection: Mail's text turns Layout's work without cards back into 
 });
 
 test("every new string in English, Greek and German", () => {
-  const as = src("assistant/assistant.js"), de = src("i18n/de/assistant.js");
+  const as = src("assistant/assistant.js");
   const en = as.slice(as.indexOf("    en: {"), as.indexOf("    el: {")), el = as.slice(as.indexOf("    el: {"));
   ["perm.sensTag", "perm.sensWarn", "perm.sensMail", "perm.sensYes", "perm.sensNo", "ml.title", "ml.text", "ml.noSubj", "ma.title", "ma.text"].forEach((k) => {
     const re = new RegExp("\"" + k.replace(".", "\\.") + "\": \"");
     assert.match(en, re, "en " + k);
     assert.match(el, re, "el " + k);
-    assert.match(de, re, "de " + k);
   });
 });

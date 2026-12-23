@@ -852,7 +852,7 @@
   function homeView() { return viewFor(kindNow(), storedView()) === "icons"; }
 
   // ---------- 4. Strings ----------
-  // The shell's table (translations.js "ln.<key>"), German and other
+  // The shell's table (translations.js "ln.<key>"), pack
   // languages from the shell pack.
   function tr(k) {
     var f = root.t, v = typeof f === "function" ? f("ln." + k) : "";

@@ -2616,7 +2616,7 @@
 
   function fmtDay(ymd) {
     if (LANG === "en") return ymd;
-    var sep = LANG === "de" ? "." : "/";
+    var sep = "/";
     return ymd.slice(8) + sep + ymd.slice(5, 7) + sep + ymd.slice(0, 4);
   }
 
@@ -3676,6 +3676,11 @@
       m.appendChild(b);
       return b;
     }
+    // ASK-AI: "Ask the AI to…" about this card, first (quickmenu.js)
+    var A = window.orosAskAI;
+    if (A && A.on()) item(A.label(), "cm.ai", function () {
+      A.open({ kind: "card", ids: [cardId], label: cardLine(f.card), doc: String(board.name || "") }, { clientX: x, clientY: y });
+    });
     item(t("move.open"), "cm.open", function () { openCardDialog(f.col.id, cardId); });
     var others = board.columns.filter(function (c) { return c.id !== f.col.id; });
     if (others.length) {

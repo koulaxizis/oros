@@ -236,12 +236,10 @@ test("PUSH-DESK: no Web Push at localhost:47800, bgState says why the tray switc
 test("PUSH-DESK: Settings hides the Web Push switch on the computer and words every reason, EN/EL/DE", () => {
   const s = fs.readFileSync(path.join(ROOT, "settings/settings.js"), "utf8");
   const cs = fs.readFileSync(path.join(ROOT, "settings/core.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/settings.js"), "utf8");
   assert.match(s, /if \(!W \|\| phone\(\) \|\| \(W\.local && W\.local\(\)\)\) return;/);
   assert.match(s, /t\("n\.os\.bg\." \+ bgNotif\.why\)/);
   assert.match(s, /code === "origin" \|\| code === "desk"\) return "n\.push\.origin"/);
   for (const k of ["n.os.bg.update", "n.os.bg.usb", "n.os.bg.none", "n.push.origin", "n.push.network", "n.push.rate"]) {
     assert.equal(cs.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.equal(de.split('"' + k + '":').length - 1, 1, k + " DE");
   }
 });

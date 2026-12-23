@@ -83,7 +83,7 @@
   if (!root || !root.document) return;
 
   // ---------- 2. Strings ----------
-  // The shell's table (translations.js "pf.<key>"), German and other
+  // The shell's table (translations.js "pf.<key>"), pack
   // languages from the shell pack.
   var STR_KEYS = ["title", "intro", "introSettings", "all", "home", "work", "school", "create", "games", "profiles", "apps", "count", "cont", "save", "cancel", "close", "already"];
   function strings() {

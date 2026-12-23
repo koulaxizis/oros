@@ -190,7 +190,7 @@ test("links: the Admin key never syncs and goes only from the PC; Cloudflare goe
   assert.match(host, /"\/__oros\/links-pc"/);
 });
 
-test("wiring: slice, widget, bar card, settings and strings in EN/EL/DE", () => {
+test("wiring: slice, widget, bar card, settings and strings in EN/EL", () => {
   const shell = read("shell.js");
   assert.match(shell, /registerSlice\("aiquota"/);
   assert.match(shell, /registerAiqSlice\(\);/);
@@ -203,12 +203,7 @@ test("wiring: slice, widget, bar card, settings and strings in EN/EL/DE", () => 
   const sb = read("smartbar-apps.js");
   assert.match(sb, /api\.script\("aiquota\.js"/);
   assert.match(read("settings/settings.js"), /\{ id: "ai", ps: \["cfai", "antadm"\] \}/);
-  // every string in three languages
-  global.window = global;
-  const packs = {};
-  global.orosPack = (lang, part, o) => { packs[part] = o; };
-  require("../i18n/de/shell.js");
-  require("../i18n/de/settings.js");
+  // every string in English and Greek
   const tr = read("translations.js"), core = read("settings/core.js");
   const keys = [...new Set((read("aiquota.js") + wsrc + sb).match(/"(aiq\.[a-z0-9.]+|wg\.aiuse)"/g).map((x) => x.slice(1, -1)))]
     .filter((k) => !/\.$/.test(k));
@@ -218,14 +213,12 @@ test("wiring: slice, widget, bar card, settings and strings in EN/EL/DE", () => 
   for (const k of new Set(keys.concat(dyn))) {
     const n = tr.split('"' + k + '":').length - 1;
     assert.strictEqual(n, 2, k + " in EN and EL");
-    assert.ok(k in packs.shell, k + " in DE");
   }
   for (const k of ["v.grp.ai", "v.plat.cfai", "v.plat.cfai.hint", "v.keys.hint.cfai", "v.key.cfai", "v.db.cfai", "v.db.ph.cfai", "v.err.db.cfai",
                    "v.err.badkeys.cfai", "v.plat.antadm", "v.plat.antadm.hint", "v.keys.hint.antadm", "v.key.antadm", "v.err.badkeys.antadm",
                    "v.err.pc", "v.ks.pcOnly", "v.ks.never", "aiu.title", "aiu.intro", "aiu.iv", "aiu.iv.min", "aiu.iv.manual", "aiu.iv.hint",
                    "aiu.model", "aiu.model.hint", "aiu.cap", "aiu.cap.hint", "aiu.save", "aiu.saved", "aiu.err.model", "aiu.err.cap", "aiu.err.save"]) {
     assert.strictEqual(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(k in packs.settings, k + " in DE");
   }
 });
 

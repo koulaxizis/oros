@@ -49,6 +49,8 @@
   // Why a moving wallpaper is still now (vizkit.js / wxdesk.js still reasons, VIZ-SLOW).
   var WP_STILL = ["reduced", "saver", "battery", "slow"];
   var NARROW = "(max-width: 719px)";
+  // The open call for volunteer translators (LANG-0): the guide in the repository.
+  var TR_CALL_URL = "https://github.com/koulaxizis/oros/blob/main/docs/translate/README.md";
 
   // ---------- 1. Constants, i18n, helpers ----------
   function parentWin() {
@@ -1836,9 +1838,12 @@
     }
     var answer = function (ids, yes) {
       if (gateWaitBusy) return;
-      gateWaitBusy = true; gateWaitMsg = "";
+      gateWaitBusy = true; gateWaitMsg = t("gt.wait.busy"); render();   // GATE-YES: something happens at once
       G.waitingAnswer(ids, yes).then(function (done) {
-        gateWaitBusy = false; gateWaitMsg = t("gt.wait.done", { n: (done || []).length }); render();
+        // GATE-YES: and why the ones not done are still waiting
+        var w = done && done.why || {}, msg = [t("gt.wait.done", { n: (done || []).length })];
+        ["held", "elsewhere", "busy", "later"].forEach(function (k) { if (w[k]) msg.push(t("gt.wait.left." + k, { n: w[k] })); });
+        gateWaitBusy = false; gateWaitMsg = msg.join(" "); render();
       }, function () { gateWaitBusy = false; gateWaitMsg = t("gt.wait.fail"); render(); });
     };
     var when = function (ms) { return ms ? gateWhen(ms) : "…"; };
@@ -1859,6 +1864,7 @@
         r.appendChild(el("div", "gt-wait-what", what));
         var detail = kind === "folder" ? it.path : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
         if (detail) r.appendChild(el("div", "gt-wait-path", detail));
+        if (it.rm) r.appendChild(el("div", "hint", t("gt.wait.rm")));   // GATE-YES
         if (it.by) r.appendChild(el("div", "hint", t("gt.wait.by", { who: it.by })));
         if (it.why) r.appendChild(el("div", "hint", t("gt.wait.why", { why: it.why })));
         r.appendChild(el("div", "hint", t("gt.wait.when", { when: when(it.asked), exp: when(it.exp) })));
@@ -2606,7 +2612,7 @@
   // browser, asks for the code (y.linkIn). linkUi holds what is typed.
   var linkUi = { code: "", note: "" };
   function linkTime(ms) {
-    try { return new Date(ms).toLocaleTimeString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" }); }
+    try { return new Date(ms).toLocaleTimeString(LANG === "el" ? "el-GR" : "en-GB", { hour: "2-digit", minute: "2-digit" }); }
     catch (e) { return ""; }
   }
   function linkSendPart(c, y) {
@@ -2828,6 +2834,8 @@
     if (sgc) host.appendChild(sgc);
     var hdc = heldCard(y);                    // SY-HOLD
     if (hdc) host.appendChild(hdc);
+    var iwc = importWaitCard(y);              // SY-IMP
+    if (iwc) host.appendChild(iwc);
 
     if (st === "off") {
       if (y.available) {
@@ -3108,7 +3116,7 @@
     var d = new Date(at), now = new Date();
     var hm = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
     if (d.toDateString() === now.toDateString()) return hm;
-    try { return d.toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short" }) + " " + hm; }
+    try { return d.toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short" }) + " " + hm; }
     catch (e) { return hm; }
   }
   function cdBgBlock() {
@@ -3290,7 +3298,7 @@
         var nd = new Date(u.nextFreeAt);
         if (!isNaN(nd.getTime())) {
           c.appendChild(el("div", "hint", t("y.clean.next", {
-            date: nd.toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long" }) })));
+            date: nd.toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long" }) })));
         }
       }
       if (u.sentMost && u.sentMost.length) {
@@ -3716,7 +3724,7 @@
   // Fingerprint or face on this phone (LK-BIO): only in the orOS app and
   // in orOS Passwords on Android, where the app keeps the secret.
   function lockBioDate(at) {
-    try { return new Date(at).toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); }
+    try { return new Date(at).toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); }
     catch (e) { return new Date(at).toDateString(); }
   }
   function lockBioResult(r, pc) {
@@ -4506,12 +4514,23 @@
     if (s.osk) secOsk(host, s.osk);
     if (textRepl()) secTextRepl(host);
 
-    // Help translate (settings/translate.js, loaded on demand).
+    // Help translate (settings/translate.js, loaded on demand). With no
+    // pack language yet (LANG-0: orOS itself speaks English and Greek),
+    // the card is the open call: how a volunteer starts a language.
     if (window.orosI18n && window.orosI18n.LANGS.some(function (l) { return l.code !== "en" && l.code !== "el"; })) {
       var ct = card(t("tr.title"), "device");
       ct.appendChild(el("p", "hint", t("tr.card.hint")));
       ct.appendChild(actions(button(t("tr.open"), "tr.open", openTranslate)));
       host.appendChild(ct);
+    } else {
+      var cc = card(t("tr.title"), "device");
+      cc.appendChild(el("p", "hint", t("tr.call.hint")));
+      var how = el("a", "btn", t("tr.call.how"));
+      how.href = TR_CALL_URL;
+      how.target = "_blank";
+      how.rel = "noopener";
+      cc.appendChild(actions(how));
+      host.appendChild(cc);
     }
 
     var c2 = card(t("l.search"), "search");
@@ -5720,6 +5739,32 @@
     }, function () { wait.textContent = t("dv.loadFail"); });
   }
 
+  // ---------- System › Tools (TOOLS-1, ΑΥΤ-1) ----------
+  // settings/tools.js loads on the first open only (Settings size
+  // budget) and draws the part from ../tools.json with these helpers.
+  var tlLoad = null;
+  function loadTools() {
+    if (window.SettingsTools) return Promise.resolve();
+    if (tlLoad) return tlLoad;
+    tlLoad = loadScript("tools.js");
+    tlLoad.catch(function () { tlLoad = null; });
+    return tlLoad;
+  }
+  function tlCtx() {
+    return { C: C, LANG: LANG, t: t, el: el, card: card, row: row, actions: actions, button: button,
+             linkRow: linkRow, render: render, loadScript: loadScript, openHelpTopic: openHelpTopic };
+  }
+  function secTools(host) {
+    if (window.SettingsTools) { window.SettingsTools.draw(host, tlCtx()); return; }
+    var wait = el("p", "hint", t("tl.loading"));
+    host.appendChild(wait);
+    loadTools().then(function () {
+      if (!host.isConnected) return;
+      render();
+      if (lit && lit.row[1] === "system" && lit.row[0] === "tools" && Date.now() < lit.until) lightUp(true);
+    }, function () { wait.textContent = t("dv.loadFail"); });
+  }
+
   // ---------- Section: Fonts (FM-1) ----------
   // designkit/text.js + fonts.js, Files' core (for the Trash) and
   // settings/fonts.js + fonts.css load on the first open only (Settings
@@ -5813,7 +5858,7 @@
     var c2 = card(t("x.more"));
     c2.appendChild(linkRow(t("x.device"), "x.device", function () { go("device", true); }));   // was the Device Info app
     c2.appendChild(linkRow(t("x.about"), "x.about", function () { act("info"); }));
-    // MEDIA-KIT: the site page (EN/EL only; German opens the English one).
+    // MEDIA-KIT: the site page (EN/EL only; a pack language opens the English one).
     c2.appendChild(linkRow(t("x.mediakit"), "x.mediakit", function () {
       window.open("../media-kit/?lang=" + (LANG === "el" ? "el" : "en"), "_blank", "noopener");
     }));
@@ -6011,9 +6056,24 @@
     });
     return c;
   }
+  // SY-IMP: an imported backup waits for apps that were closed; each
+  // one merges it the first time it opens. Open opens the app here.
+  function importWaitCard(y) {
+    var list = y.importWait || [];
+    if (!list.length) return null;
+    var c = card(t("y.iw.title"));
+    c.appendChild(el("p", "hint", t("y.iw.body")));
+    list.forEach(function (w) {
+      var row = el("div", "held-row");
+      row.appendChild(el("h4", null, w.label || w.name));
+      row.appendChild(actions(button(t("y.iw.open"), "y.iw.open:" + w.name, function () { act("openApp", w.name); }, "primary")));
+      c.appendChild(row);
+    });
+    return c;
+  }
   function sigDate(n) {
     try {
-      return new Date(n).toLocaleString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB",
+      return new Date(n).toLocaleString(LANG === "el" ? "el-GR" : "en-GB",
         { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
     } catch (e) { return new Date(n).toISOString(); }
   }
@@ -6184,7 +6244,7 @@
     language: secLanguage,
     apps: both(function (host, s) { part(host, "menu"); secMenu(host, s); }, [["files", secFiles], ["solo", secSolo]]),
     services: secServices,
-    system: both(secSystem, [["device", secDevice]]),
+    system: both(secSystem, [["device", secDevice], ["tools", secTools]]),
     screentime: secScreenTime
   };
   // After a deep link to a folded part: bring its heading into view.
