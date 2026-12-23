@@ -18,6 +18,7 @@ orOS has a set of keyboard shortcuts that work everywhere: on the desktop and in
 - [[Ctrl+Alt+Shift+Y]]: `Open Today, the summary of your day`
 - [[Ctrl+Alt+Shift+N]]: `New sticky note`
 - [[Ctrl+Alt+Shift+K]]: `Command bar`
+- [[Ctrl+Alt+Shift+/]]: `Say a command`
 - [[Ctrl+Alt+Shift+W]]: `Switch between open apps (multitasking)`
 - [[Ctrl+Alt+Shift+E]]: `Overview: search, open apps, recent files`
 - [[Ctrl+Alt+Shift+Q]]: `Ask the Assistant in a small window`

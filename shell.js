@@ -7013,6 +7013,41 @@
       return { rows: out, all: function () { openAppById("today"); } };
     });
   }
+  // VCMD-1 (voicecmd.js, loaded on first use): one spoken command,
+  // written on this device by Whisper (montage/listen.js), lands in the
+  // command bar; Enter runs it there as if typed.
+  var vcmdP = null;
+  function vcmdLoad(src, test) {
+    return new Promise(function (ok, fail) {
+      if (test()) { ok(); return; }
+      var sc = document.createElement("script");
+      sc.src = src + "?v=" + APP_VERSION;
+      sc.onload = function () { if (test()) ok(); else fail(new Error(src)); };
+      sc.onerror = function () { sc.remove(); fail(new Error(src)); };
+      document.head.appendChild(sc);
+    });
+  }
+  function voiceCmd() {
+    if (SOLO) return;
+    if (!vcmdP) {
+      vcmdP = vcmdLoad("voicecmd.js", function () { return !!window.orosVoiceCmd; });
+      vcmdP.catch(function () { vcmdP = null; });
+    }
+    vcmdP.then(function () {
+      window.orosVoiceCmd.toggle({
+        t: function (k, v) { var s0 = window.t(k); if (v) Object.keys(v).forEach(function (n) { s0 = s0.split("{" + n + "}").join(String(v[n])); }); return s0; },
+        lang: function () { return langBase(); },
+        toast: function (msg) { scToast("", msg); },
+        bar: function (text) { openCmdBar(text); },
+        listen: function () {
+          return vcmdLoad("montage/listen.js", function () { return !!window.OrosListen; }).then(function () {
+            return window.OrosListen.load().then(function () { return window.OrosListen; });
+          });
+        }
+      });
+    }, function () { scToast("err", window.t("vcmd.fail")); });
+  }
+  window.orosVoiceCmdOpen = voiceCmd;
   function openCmdBar(text, opts) {
     if (SOLO) return;
     opts = opts || {};
@@ -7036,6 +7071,7 @@
         today: opts.today && hasApp("today") ? cmdTodayRows : null,
         full: !!opts.full,
         caret: caret,
+        voice: function () { voiceCmd(); },   // VCMD-1: the microphone in the bar
         closed: opts.closed || null
       }, text);
     }, function () {
@@ -12652,6 +12688,7 @@
     { id: "pocket", code: "Comma", label: "sc.desc.pocket", fn: function() { if (window.orosPocket) window.orosPocket.toggle(); } },
     { id: "screen", key: "b", label: "sc.desc.screen", fn: function() { scrMove(); } },
     { id: "read", key: "z", label: "sc.desc.read", fn: function() { if (window.orosRead) window.orosRead.toggle(); } },
+    { id: "voice", code: "Slash", label: "sc.desc.voice", fn: function() { voiceCmd(); } },          // VCMD-1
     { id: "magin", code: "Equal", label: "sc.desc.magin", fn: function() { a11ySetUser("magnifier", "in"); } },     // MAG-1
     { id: "magout", code: "Minus", label: "sc.desc.magout", fn: function() { a11ySetUser("magnifier", "out"); } },
     // orOS USB only (oros-usb System extension, PrtSc also takes a shot).
