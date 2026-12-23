@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.84.02
+- **Offline maps download again.** Maps › Offline maps could not reach the map data on any device. The map data now comes through the orOS program on your computer (installed orOS, Portable, USB) or through orOS's own relay on the web.
+
 ## Version 10.84.01
 - **Text recognition in Greek and English.** `Read the text in the picture (Tesseract)` offers Greek and English, the languages every orOS has; a German choice saved before now uses Greek and English.
 

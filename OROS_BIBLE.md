@@ -16498,3 +16498,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `localtools.js` OCR languages `ell+eng`, `eng`, `ell` (a stored German choice falls back to `ell+eng` in `cleanOptions`); Settings search words for Language without German. oros-bridge still accepts `deu` (no bridge release). oros-usb's catalog checked: EN/EL only.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `node --test tests/*.test.js` after merging main 10.84.00; new test in `tests/localtools.test.js`. Not tested: a real USB with orOS Bridge.
+
+### 2026-12-23 — orOS 10.84.02 — Offline map packs download again (MAPS-CORS, #1650)
+- **Why:** USB laptop tests (2026-12-22): every offline pack failed with "Couldn't reach the map data": build.protomaps.com answers range requests without Access-Control-Allow-Origin and refuses the preflight.
+- **Changes:** see Part IX MAPS-CORS. `maps/offline.js` 1.1.0 (direct once a session, then the launcher's `/__oros/maptiles` on localhost:47800 or the relay's `/pm/<date>.pmtiles`); new `relay/pm.js` + route in `relay/core.js`, `RL_PM` rate limiter in `relay/wrangler.toml` (Workers Builds creates it), relay README. Companion oros-portable #87 (merged, launcher `maptiles.go`). Mail thread (relay owner) OK at df8e8d8.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `node --test tests/*.test.js` after merging main 10.84.01 (new `tests/pm-relay.test.js`); Playwright Chromium /mnt/project-files/maps/e2e/packs-cors-e2e.js (web EL 360 via relay, direct, launcher). Not tested: the real build.protomaps.com and the deployed relay (blocked from the container), a real phone, Safari.
