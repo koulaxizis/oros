@@ -49,6 +49,7 @@ import { validHookIn, runHookIn, handleHookIn, HookError } from "./hook.js";
 import { handlePreview } from "./preview.js";
 import { validShl, runShl, ShlError } from "./short.js";
 import { handleGate, isGatePath, LOCAL_ORIGINS } from "./gate.js";
+import { handlePm } from "./pm.js";
 
 export const LIMITS = {
   bodyBytes: 64 * 1024,        // request JSON
@@ -310,6 +311,13 @@ export async function handle(request, env, connectFn, now, fetchFn) {
   // (public), plus the gate device's calls and WebSocket (allowed origins).
   if (isGatePath(url.pathname)) {
     return handleGate(request, env, url, okOrigin, request.headers.get("CF-Connecting-IP") || "", now || Date.now());
+  }
+
+  // Maps' offline packs (relay/pm.js): one byte range of the newest
+  // Protomaps build, which sends no CORS headers; orOS's origins only.
+  if (url.pathname.startsWith("/pm/")) {
+    return handlePm(request, url, okOrigin || localOrigin, request.headers.get("CF-Connecting-IP") || "", now || Date.now(),
+                    fetchFn, (name, ip) => edgeLimited(env, name, ip));
   }
 
   // Sync through WebDAV: one WebDAV request to the server named in
