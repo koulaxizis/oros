@@ -265,6 +265,16 @@
     return withItem(d, id, f, now);
   }
 
+  // PRF-1: pin a list at the end of a place, in order, skipping the ones
+  // already there (also inside a Dock group). Never unpins anything.
+  function pinMany(data, ids, place, now) {
+    var d = normalize(data);
+    (Array.isArray(ids) ? ids : []).forEach(function (id) {
+      if (!isPinned(d, id, place)) d = pin(d, id, place, true, now);
+    });
+    return d;
+  }
+
   // dir -1 = earlier, +1 = later. Only the moved item changes, unless
   // the keys have become too close to split: then the whole place is
   // renumbered 1..n (every item stamped, rare).
@@ -637,7 +647,7 @@
     return out;
   }
 
-  var model = { normalize: normalize, merge: merge, list: list, isPinned: isPinned, pin: pin, move: move, moveTo: moveTo, VER: VER, DATA_KEY: DATA_KEY,
+  var model = { normalize: normalize, merge: merge, list: list, isPinned: isPinned, pin: pin, pinMany: pinMany, move: move, moveTo: moveTo, VER: VER, DATA_KEY: DATA_KEY,
                 menuNormalize: menuNormalize, menuMerge: menuMerge, menuHiddenIds: menuHiddenIds,
                 menuSetHidden: menuSetHidden, menuPreset: menuPreset, MENU_KEY: MENU_KEY,
                 dockSide: dockSide, POSITIONS: POSITIONS.slice(),
@@ -2241,6 +2251,15 @@
     setMenuHidden: setMenuHidden,
     presetMenuHidden: presetMenuHidden,
     menuStored: menuStored,
+    // PRF-1: a profile's main apps onto the Dock (known apps only, added
+    // at the end, nothing removed). The number added.
+    addToDock: function (ids) {
+      var want = (Array.isArray(ids) ? ids : []).filter(function (id) { return !!appById(id); });
+      var before = load(), next = pinMany(before, want, "dock", Date.now());
+      var n = list(next, "dock").length - list(before, "dock").length;
+      change(next);
+      return n;
+    },
     // the apps on this device's desktop and Dock (Focus F3 picker)
     placed: function () { return { desk: shown("desk"), dock: shown("dock") }; }
   };
