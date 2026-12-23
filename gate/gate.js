@@ -3968,14 +3968,7 @@
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
                    kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα", newsletter_groups: "έφτιαξε ή άλλαξε ομάδες παραληπτών στο Newsletter", newsletter_subscribers: "πρόσθεσε συνδρομητές στο Newsletter", publish_link_kanban: "συνέδεσε έναν τίτλο του Publishing με κάρτα του Kanban",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
-                   link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
-    de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
-          undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
-          tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_rules: "die Importregeln im Budget geändert", budget_month: "einen Monat im Budget abgeschlossen oder wieder geöffnet", budget_plan: "den Jahresplan im Budget geändert", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
-                   kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
-                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", invoices_received: "Eingangsrechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen", newsletter_groups: "Empfängergruppen im Newsletter angelegt oder geändert", newsletter_subscribers: "Abonnenten zum Newsletter hinzugefügt", publish_link_kanban: "einen Publishing-Titel mit einer Kanban-Karte verbunden",
-                   create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
-                   link_items: "Einträge verknüpft ({app})", undo_change: "Änderungen rückgängig gemacht ({app})", edit_in_app: "Dokumente geändert ({app})", files_write: "Dateien geschrieben", files_move: "Dateien verschoben", files_delete: "Dateien gelöscht" } }
+                   link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } }
   };
   function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
   // → { subject, text } in the owner's language (en, el, de).
@@ -4588,13 +4581,13 @@
   // push box id, a wake token that can only wake it and one generic
   // packet encrypted here; the relay wakes it after a change, at most
   // once per 15 minutes. The details and Undo stay in Claude's changes.
-  var PUSH_TXT = { en: "Claude changed something in orOS", el: "Ο Claude έκανε αλλαγές στο orOS", de: "Claude hat etwas in orOS geändert" };
+  var PUSH_TXT = { en: "Claude changed something in orOS", el: "Ο Claude έκανε αλλαγές στο orOS" };
   // PEND-1 (e3, Chris 2026-11-16 «Ναι, μία φορά τη μέρα»): the second
   // packet, sent by the box when a change has waited 6 hours (once a day).
-  var PUSH_WAIT = { en: "Claude's changes are waiting: open orOS to apply them", el: "Αλλαγές του Claude περιμένουν: άνοιξε το orOS για να εφαρμοστούν", de: "Änderungen von Claude warten: Öffne orOS, um sie anzuwenden" };
+  var PUSH_WAIT = { en: "Claude's changes are waiting: open orOS to apply them", el: "Αλλαγές του Claude περιμένουν: άνοιξε το orOS για να εφαρμοστούν" };
   // GATE-INBOX (Chris 2026-11-29): the third packet, sent by the box when a
   // question for the owner waits and no orOS is on screen (≤ 1 per 15 min).
-  var PUSH_ASK = { en: "Claude is waiting for your approval in orOS", el: "Ο Claude περιμένει την έγκρισή σου στο orOS", de: "Claude wartet in orOS auf deine Freigabe" };
+  var PUSH_ASK = { en: "Claude is waiting for your approval in orOS", el: "Ο Claude περιμένει την έγκρισή σου στο orOS" };
   var PUSH_V = 3;                                     // 2: the box also has the "waiting" packet; 3: and the "approvals" packet
   var pushBusy = false;
   function pushReg() {
@@ -4696,7 +4689,7 @@
   function digLang() {
     var l = "en";
     try { l = String(root.orosI18n && root.orosI18n.lang ? root.orosI18n.lang() : "en").slice(0, 2); } catch (e) {}
-    return l === "el" || l === "de" ? l : "en";
+    return l === "el" ? l : "en";
   }
   function digCheck() {
     var now = Date.now(), dg = digRead();
@@ -5623,6 +5616,19 @@
   // sync, rates); personal cards, the AI and Claude cards never. Only
   // while orOS is open: the cards are worked out on the device.
   var CARDS_NOTE = "app_summary with app \"cards\": what the owner's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only for the apps listed here. Only while orOS is open.";
+  // ASK-AI W5 (Chris 2026-12-21): requests the owner wrote for Claude in
+  // an app's right-click menu ("Ask the AI to…", quickmenu.js asks), the
+  // open ones of the apps Claude may read, oldest first; the owner marks
+  // them done in orOS (Assistant › Settings), after 7 days they go.
+  var ASKS_NOTE = "Requests the owner wrote for you in an app's right-click menu (Ask the AI to…), oldest first: app, when (ms), and the request, whose first line in square brackets names what the owner right-clicked (its ids for read_in_app / edit_in_app, its document, or the words to find the item with search_data). Do them only when the owner asks you to (for example «do my orOS requests»), each with the tools of its app and the usual rules; afterwards say which you did, so the owner can mark them done in orOS (Assistant › Settings › Ask the AI in the apps).";
+  function asksFor(okIds) {
+    var Q = null, list = [];
+    try { Q = root.orosQuick && typeof root.orosQuick.asks === "function" ? root.orosQuick : null; list = Q ? Q.asks() : []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) return undefined;
+    var out = list.filter(function (a) { return a && okIds.indexOf(a.app) >= 0; }).slice(0, 20)
+      .map(function (a) { return { app: a.app, at: a.at, request: String(a.q || "").slice(0, 1200) }; });
+    return out.length ? out : undefined;
+  }
   function barCards() { try { return root.orosSmartBar && typeof root.orosSmartBar.cards === "function" ? root.orosSmartBar : null; } catch (e) { return null; } }
   function cardsRun(okIds) {
     var B = barCards(), list = null;
@@ -5724,6 +5730,8 @@
           }
           return o;
         }),
+        asks: asksFor(okIds),                          // ASK-AI W5
+        asks_note: asksFor(okIds) ? ASKS_NOTE : undefined,
         cards: barCards() ? CARDS_NOTE : undefined,   // CARDS-READ
         dashboard: dashHost() && ok.length ? DASH_NOTE : undefined,   // DASH-READ
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."

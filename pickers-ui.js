@@ -69,12 +69,7 @@
       date: "Ημερομηνία", time: "Ώρα", today: "Σήμερα", now: "Τώρα", clear: "Καθαρισμός", done: "Τέλος",
       prev: "Προηγούμενος μήνας", next: "Επόμενος μήνας", prevY: "Προηγούμενα έτη", nextY: "Επόμενα έτη",
       pickYear: "Επιλογή μήνα και έτους", hours: "Ώρες", minutes: "Λεπτά", seconds: "Δευτερόλεπτα",
-      colour: "Χρώμα", hex: "Κωδικός χρώματος", hue: "Απόχρωση", shade: "Κορεσμός και φωτεινότητα", eyedrop: "Επιλογή από την οθόνη", swatches: "Χρώματα", cancel: "Άκυρο", ok: "Εντάξει" },
-    de: { search: "Suchen", none: "Keine Treffer", close: "Schließen", list: "Optionen",
-      date: "Datum", time: "Uhrzeit", today: "Heute", now: "Jetzt", clear: "Löschen", done: "Fertig",
-      prev: "Vorheriger Monat", next: "Nächster Monat", prevY: "Frühere Jahre", nextY: "Spätere Jahre",
-      pickYear: "Monat und Jahr wählen", hours: "Stunden", minutes: "Minuten", seconds: "Sekunden",
-      colour: "Farbe", hex: "Farbcode", hue: "Farbton", shade: "Sättigung und Helligkeit", eyedrop: "Vom Bildschirm wählen", swatches: "Farben", cancel: "Abbrechen", ok: "OK" }
+      colour: "Χρώμα", hex: "Κωδικός χρώματος", hue: "Απόχρωση", shade: "Κορεσμός και φωτεινότητα", eyedrop: "Επιλογή από την οθόνη", swatches: "Χρώματα", cancel: "Άκυρο", ok: "Εντάξει" }
   };
 
   // ---------- pure helpers ----------
@@ -546,7 +541,7 @@
   // the step asks for them. Clear only when the field is not required.
   function locale() {
     try { if (win.orosI18n && win.orosI18n.locale) return win.orosI18n.locale(); } catch (e) {}
-    return { en: "en-GB", el: "el-GR", de: "de-DE" }[lang()] || "en-GB";
+    return { en: "en-GB", el: "el-GR" }[lang()] || "en-GB";
   }
   function fmt(loc, opts, o) {
     try {

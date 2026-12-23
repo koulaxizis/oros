@@ -66,12 +66,11 @@ test("quiet under Do Not Disturb, Focus, a hidden page and in a single app; pack
 });
 
 test("Settings: Interface sounds card in Notifications, EN/EL/DE; credits", () => {
-  const st = read("settings/settings.js"), core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const st = read("settings/settings.js"), core = read("settings/core.js");
   assert.match(st, /if \(s && s\.uisounds\) secUiSounds\(host, s\.uisounds\);/);
   assert.match(core, /\["uisounds", "notifications", "us\.title", null, null, "uisounds"\]/);
   for (const key of ["us.title", "us.hint", "us.on", "us.pack", "us.pack.pebble", "us.pack.keys", "us.pack.crystal", "us.vol", "us.try", "w.uisounds"]) {
     assert.equal(core.split('"' + key + '":').length - 1, 2, key);
-    assert.ok(de.includes('"' + key + '":'), key + " DE");
   }
   assert.match(read("CREDITS.md"), /interface sounds \(three packs of five short sounds in oros-sounds `ui\/`/);
 });

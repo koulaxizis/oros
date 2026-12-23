@@ -154,17 +154,14 @@ test("every new string is in English, Greek and German", () => {
     "tillT", "tillHint", "tillGo", "tillStop", "tillIs", "tillNeedLock", "tillLock", "tillQ", "tillStopped"];
   const en = js.slice(js.indexOf("en: {"), js.indexOf("el: {"));
   const el = js.slice(js.indexOf("el: {"));
-  const de = read("i18n/de/stock.js");
   keys.forEach((k) => {
     assert.match(en, new RegExp("\\b" + k + ": \""), "en " + k);
     assert.match(el, new RegExp("\\b" + k + ": \""), "el " + k);
-    assert.match(de, new RegExp("\"" + k + "\": \""), "de " + k);
   });
-  const tr = read("translations.js"), dsh = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   ["lock.till.hint", "lock.till.back", "till.owner"].forEach((k) => {
     assert.equal((tr.match(new RegExp("\"" + k.replace(/\./g, "\\.") + "\":")) || []).length >= 1, true, k);
     assert.equal(tr.split("\"" + k + "\":").length - 1, 2, k + " in en and el");
-    assert.ok(dsh.includes("\"" + k + "\":"), "de " + k);
   });
 });
 

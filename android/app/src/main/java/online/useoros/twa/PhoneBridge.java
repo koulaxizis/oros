@@ -446,6 +446,7 @@ public class PhoneBridge {
             o.put("health", HealthBridge.status(app));
             o.put("drive", hasDrive(app));
             o.put("rec", ScreenRecordService.running());   // QS-REC-1: the app records the screen
+            o.put("near", FULL);   // ΑΥΤ-7 NEAR-A: LocalSend files nearby (NearbyActivity)
             o.put("app", BuildConfig.VERSION_NAME);
             o.put("af", afState());
             o.put("clip", true);   // v14 (PW-CLIP): secrets copy through the app

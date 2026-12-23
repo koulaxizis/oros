@@ -131,11 +131,9 @@ test("report a problem on a path: wired to OpenStreetMap notes, every kind has a
   assert.match(ui, /window\.__orosMapsNotes\.newNote\(place\.lat, place\.lon, t\("trl\.prob\.text"/);
   const kinds = JSON.parse(ui.match(/var PROBS = (\[[^\]]+\])/)[1]);
   assert.deepEqual(kinds, ["blocked", "overgrown", "signs", "damaged", "gone", "danger", "other"]);
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n/de/maps.js"), "utf8");
   ["trl.prob", "trl.prob.title", "trl.prob.text", "trl.cancel"].concat(kinds.map((k) => "trl.prob." + k)).forEach((k) => {
     const n = ui.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   assert.ok(/\{k\}[\s\S]*\{w\}[\s\S]*\{u\}/.test(ui.match(/"trl\.prob\.text": "[^"]*"/)[0]));
   const notes = fs.readFileSync(path.join(__dirname, "..", "maps/notes.js"), "utf8");

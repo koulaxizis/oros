@@ -100,10 +100,8 @@ test("Studio: SoundFont import and an instrument from your own sounds", () => {
   assert.match(js, /" key=" \+ \(SMK_KEY \+ k\) \+ " pitch_keycenter=" \+ \(SMK_KEY \+ k\) \+ " loop_mode=one_shot/);
   // the clip's sound as heard: gain and fades baked in, reversed clips read backwards
   assert.match(js, /d\[i\] = \(k >= 0 && k < src\.length \? src\[k\] : 0\) \* g \* C\.fadeGainAt\(c, i \/ sr \/ r\);/);
-  const de = read("i18n/de/studio.js");
   (js.match(/t\("(sf|smk)\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1)).concat(["sf.import", "sf.title", "sf.preset", "sf.go", "smk.btn"]).forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => assert.match(read(f), /\.sf2/, f));
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach((f) => assert.match(read(f), /\.sf2/, f));
 });

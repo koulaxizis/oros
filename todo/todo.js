@@ -3143,6 +3143,13 @@
     var MOVE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
     function showMain() {
       body.innerHTML = "";
+      // ASK-AI: "Ask the AI to…" about the task(s), first (quickmenu.js)
+      var A = window.orosAskAI;
+      if (A && A.on()) menuButton(body, A.label(), null, function () {
+        var picked = get().map(function (pr) { return pr.item; });
+        closeMenu();
+        A.open({ kind: "task", ids: picked.map(function (it) { return it.id; }), label: picked.length === 1 ? String(picked[0].text || "") : "", doc: list ? String(list.name || "") : "" }, { clientX: x, clientY: y });
+      });
       if (state.lists.length > 1) menuButton(body, t("menu.move"), MOVE_SVG, showLists);
       if (!targets) {
         menuButton(body, t("menu.open"), PEN_SVG, function () { closeMenu(); openItemDialog(list.id, item.id); });

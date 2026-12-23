@@ -15,7 +15,7 @@ const C = require("../assistant/core.js");
 const ROOT = path.join(__dirname, "..");
 const B = JSON.parse(fs.readFileSync(path.join(ROOT, "byhand.json"), "utf8"));
 const APPS = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")).apps.map((a) => a.id);
-const LANGS = ["en", "el", "de"];
+const LANGS = ["en", "el"];
 let R;
 test.before(async () => { R = await import("../relay/gate.js"); });
 

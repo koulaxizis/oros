@@ -2415,11 +2415,36 @@
         var html = String(r[2]).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n").map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("");
         return { list: W.parse(html), pictures: 0 };
       }
-      return Promise.resolve(zip ? IO.parseZipBuf(r[2], ext) : IO.parseTextOf(r[2], ext)).then(function (pl) {
+      var md = ext === "md" || ext === "markdown", src = r[2];
+      if (md && opts && opts.lines) src = verseMd(src);
+      return Promise.resolve(zip ? IO.parseZipBuf(src, ext) : IO.parseTextOf(src, ext)).then(function (pl) {
         var html = String(pl && pl.html || "");
-        return { list: W.parse(html, po), pictures: (html.match(/<img\b/gi) || []).length, notes: po && Array.isArray(pl.footnotes) ? pl.footnotes : [] };
+        var list = W.parse(html, po);
+        if (md && opts && opts.lines) list.forEach(function (p) { if (p.runs.length === 1 && p.runs[0].t === VERSE_GAP) p.runs = []; });
+        return { list: list, pictures: (html.match(/<img\b/gi) || []).length, notes: po && Array.isArray(pl.footnotes) ? pl.footnotes : [] };
       });
     });
+  }
+  // T8: verse in Markdown (opts.lines, a house style whose body is
+  // verse): every line of a stanza is a paragraph of its own and an
+  // empty line between stanzas stays an empty paragraph, as the
+  // poetry starter sets them; headings, lists, quotes and the rest
+  // read as Markdown says
+  var VERSE_GAP = "\u2063";
+  function verseMd(text) {
+    var block = /^\s*(#{1,6}\s|>|[-*+]\s|\d+[.)]\s|\||```|(?:-{3,}|\*{3,}|_{3,})\s*$|\[\^\d+\]:)/;
+    var lines = String(text).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n"), out = [], prev = "";
+    lines.forEach(function (L) {
+      if (!L.trim()) { if (prev === "text") out.push(VERSE_GAP, ""); prev = "gap"; return; }
+      if (block.test(L)) {
+        if (out.length && out[out.length - 2] === VERSE_GAP) out.splice(out.length - 2, 2);
+        out.push(L); prev = "block"; return;
+      }
+      if (prev === "block") out.push("");
+      out.push(L.replace(/(?: {2,}|\\)$/, "").trim(), "");
+      prev = "text";
+    });
+    return out.join("\n");
   }
   // a document made from a house style (LY-HS) fixes quotes, dashes,
   // ellipses and spaces as its rules say; words never change

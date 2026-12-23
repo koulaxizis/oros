@@ -105,6 +105,5 @@ test("wiring: loaded in the shell and in Budget, area pass at start and after a 
   assert.match(read("gate/gate.js"), /M: root\.OrosBudgetMatch \|\| null, inv: okIds\.indexOf\("invoices"\) >= 0/);
   ["lk.paid", "lk.none", "lk.cod", "lk.area"].forEach((k) => {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k);
-    assert.match(read("i18n/de/budget.js"), new RegExp('"' + k.replace(".", "\\.") + '":'));
   });
 });

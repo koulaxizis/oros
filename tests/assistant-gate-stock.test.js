@@ -15,7 +15,6 @@ const C = require(path.join(ROOT, "assistant/core.js"));
 const GD = require(path.join(ROOT, "gate/gate.js"));
 const S = require(path.join(ROOT, "stock/core.js"));
 const SRC = fs.readFileSync(path.join(ROOT, "assistant/assistant.js"), "utf8");
-const DE = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
 let R;
 test.before(async () => { R = await import("../relay/gate.js"); R.GATE_LIMITS.liveMs = 0; });
 const NOW = 1760000000000;
@@ -64,6 +63,5 @@ test("a bad count is refused before any card", () => {
 test("strings in EN, EL and DE", () => {
   for (const k of ["st.new", "st.qty", "hist.stKept"]) {
     assert.equal(SRC.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(DE.includes('"' + k + '":'), k + " DE");
   }
 });

@@ -41,7 +41,7 @@ Design language for orOS (useoros.online): the shell, every app, the installers'
 ## Behaviour
 
 - Autosave (debounced, no Save buttons for settings). Delete = danger styling plus an Undo toast rather than confirmations.
-- Bilingual EN/EL in every release (help and What's new included), German as a third language; EL dates ηη/μμ/εεεε.
+- Bilingual EN/EL in every release (help and What's new included), only these two; other languages only from volunteer packs (docs/translate); EL dates ηη/μμ/εεεε.
 - Never key CSS or JS on localised text.
 
 ## Do / don't

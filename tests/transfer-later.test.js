@@ -98,7 +98,6 @@ test("wiring: Transfer hands Mail a draft with a time; Mail never sends it witho
   const app = fs.readFileSync(path.join(__dirname, "../transfer/app.js"), "utf8");
   const html = fs.readFileSync(path.join(__dirname, "../transfer/index.html"), "utf8");
   const mail = fs.readFileSync(path.join(__dirname, "../mail/mail.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "../i18n/de/transfer.js"), "utf8");
   for (const id of ["later-field", "later-on", "later-box", "later-to", "later-at", "later-copy", "later-err", "later-mail", "later-out"]) assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(/start: lt \? lt\.at : 0/.test(app));
   assert.ok(/sendAt: lt\.at, bccSelf: lt\.copy/.test(app));
@@ -107,7 +106,6 @@ test("wiring: Transfer hands Mail a draft with a time; Mail never sends it witho
   const keys = ["later.lab", "later.to", "later.at", "later.copy", "later.hint", "btn.makeLater", "btn.laterMail", "btn.laterOut", "later.badTo", "later.badAt", "later.subj", "later.body", "later.ready"];
   for (const k of keys) {
     assert.ok(app.split('"' + k + '": "').length - 1 === 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '"'), k + " in DE");
   }
   // Mail: sendAt only in the future and at most a year ahead; it changes the Send button, which queues it
   assert.ok(/typeof c\.sendAt === "number" && c\.sendAt > now0 \+ 30000 && c\.sendAt < now0 \+ 366 \* 86400000/.test(mail));
@@ -116,5 +114,4 @@ test("wiring: Transfer hands Mail a draft with a time; Mail never sends it witho
   // the confirmation: Send later raises a notice when it went out, also with Mail open
   assert.ok(/if \(note\) job\.note = 1;/.test(mail) && /if \(rec\.job\.note\) sentNotice\(rec\);/.test(mail));
   for (const k of ["snd.onBtn", "snd.planned"]) assert.equal(mail.split('"' + k + '": "').length - 1, 2, k + " EN + EL");
-  assert.ok(fs.readFileSync(path.join(__dirname, "../i18n/de/mail.js"), "utf8").includes('"snd.onBtn"'));
 });

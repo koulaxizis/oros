@@ -58,10 +58,9 @@ test("wiring: the card, the peek, Sensitive work and locks", () => {
   assert.match(SB, /var APP_PEEK = \{ screen: 1/);
   assert.match(SB, /if \(APP_PEEK\[kind\] && !\(apps && call\(function \(\) \{ return apps\.canPeek\(kind\); \}\)\)\) return false;/);
   assert.match(SB, /peek: function \(k\) \{ return peek\(k, chips\[k\] && chips\[k\]\.btn\); \}/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["sb.k.screen", "sb.screen.label", "sb.screen.today", "sb.screen.tip", "sb.screen.hidden", "sb.screen.none", "sb.screen.open"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
   assert.match(read("help/topics/appearance.en.txt"), /- `Screen time`: how long you used orOS today/);
   assert.match(read("help/topics/appearance.el.txt"), /- `Χρόνος οθόνης`: πόση ώρα/);

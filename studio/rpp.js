@@ -24,6 +24,12 @@
 //                          the item's take FX (Time Base Source, Playrate =
 //                          the clip's rate, the edits as its state), both
 //                          ways; anything else stays a take FX.
+//                          1.13.0 (P4): a Sample Keys set Studio keeps
+//                          (/internal/Studio/keys/<id>.txt) is a CLAP's
+//                          setfile "studio/<id>.txt" (resolved by NULL under
+//                          Data/null_jsfx_keys), both ways; other file
+//                          sliders (an IR, a JSFX's Set File index) are
+//                          reported (rt.fxfile).
 //                          1.7.0 (P1, orOS-20261208-parity-1): also new NULL
 //                          effects (the project's NULL form, else o.nullForm,
 //                          else CLAP), their PARMENV lanes, new lanes of
@@ -279,6 +285,63 @@
     return { parts: parts, tail: cur };
   }
   function partIs(p, str) { if (p.length !== str.length) return false; for (var i = 0; i < str.length; i++) if (p[i] !== str.charCodeAt(i)) return false; return true; }
+  // P4 (NULL JSFX inbox nulljsfx-20261221-p4-setfile-reply): a Sample Keys
+  // set Studio keeps (/internal/Studio/keys/<id>.txt) is the CLAP's
+  // `setfile` "studio/<id>.txt", which NULL resolves under REAPER's
+  // Data/null_jsfx_keys (orOS-Studio.lua copies the sets there); and back
+  var KEYS_SET_RE = /^\/internal\/Studio\/keys\/([a-z0-9][a-z0-9-]{0,39})\.txt$/, SETFILE_RE = /^studio\/([a-z0-9][a-z0-9-]{0,39})\.txt$/;
+  function keysSetfile(slot) {
+    var m = slot && slot.id === "sample_keys" && slot.f ? KEYS_SET_RE.exec(slot.f["13"] || "") : null;
+    return m ? "studio/" + m[1] + ".txt" : null;
+  }
+  function keysFromSetfile(v) { var m = SETFILE_RE.exec(String(v || "").replace(/\\/g, "/")); return m ? "/internal/Studio/keys/" + m[1] + ".txt" : null; }
+  // P5 Print for REAPER (plan orOS-20261208-parity-1): a clip whose sound
+  // only Studio's own DSP makes (stretch with the pitch kept, semitones,
+  // formants, stretch markers, the pitch envelope, reverse) goes into the
+  // item as one more take, the active one: Studio's own copy of the clip
+  // as a 32-bit float WAV in "Media/orOS print/<name>-<key>.wav" beside
+  // the .rpp, played at rate 1 (pitch kept) or at the clip's rate (pitch
+  // moving), so REAPER plays the very samples Studio plays. The take the
+  // clip came from stays as it was (REAPER's own stretch, one click
+  // away). key = printKey: the source's file name and every field that
+  // makes the copy; "<same>.json" beside it keeps the Studio-only fields
+  // (sm, ep, fm, rv, sp), which come back on import only when the key
+  // they make is the file's (nothing changed the clip in REAPER).
+  var PRINT_DIR = "Media/orOS print", PRINT_RE = /(?:^|\/)Media\/orOS print\/([^\/]{1,80})-([0-9a-f]{16})\.wav$/i;
+  var PRINT_SIDE = ["sm", "ep", "fm", "rv", "sp"];
+  function printKey(c, file) {
+    var s = JSON.stringify([String(file || "").replace(/\\/g, "/").replace(/^.*\//, ""), c.rv === 1 ? 1 : 0, c.pp === 1 ? C.clipRate(c) : 1, c.st || 0,
+                            c.fm === 1 ? 1 : 0, c.sm || null, c.ep || null, c.sp || null]);
+    return hash("p5a|" + s) + hash("p5b|" + s);
+  }
+  function printName(name, key) {
+    var n = String(name || "").replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[\\\/:*?"'`<>|\x00-\x1f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40) || "clip";
+    return PRINT_DIR + "/" + n + "-" + key + ".wav";
+  }
+  function printSideText(c, key) {
+    var o = {};
+    PRINT_SIDE.forEach(function (k) { if (c[k] !== undefined && c[k] !== null) o[k] = c[k]; });
+    return JSON.stringify({ orOS: "studio-print", v: 1, k: key, c: o });
+  }
+  // the print takes' WAVs a .rpp names ("Media/orOS print/…", / slashes)
+  function printFiles(text) {
+    var out = [], rx = /^\s*FILE\s+("[^"\r\n]*"|'[^'\r\n]*'|`[^`\r\n]*`|\S+)/gm, m;
+    while ((m = rx.exec(String(text || ""))) !== null) {
+      var v = m[1].replace(/^["'`]|["'`]$/g, "").replace(/\\/g, "/");
+      if (PRINT_RE.test(v) && out.indexOf(v) < 0 && out.length < 4096) out.push(v);
+    }
+    return out;
+  }
+  // a part (take) of an item that is a print → { rel, key, src }
+  function partPrint(p) {
+    for (var i = 0; i < p.length; i++) {
+      var x = p[i];
+      if (Array.isArray(x) || x.tag !== "SOURCE" || x.args[0] !== "WAVE") continue;
+      var f = line(x, "FILE"), rel = f ? String(f[1] || "").replace(/\\/g, "/") : "", m = PRINT_RE.exec(rel);
+      if (m) return { rel: rel, key: m[2].toLowerCase(), src: x };
+    }
+    return null;
+  }
   function dpfState(b64) {
     var sp = dpfSplit(b64), parts = sp.parts, at = -1, out = {};
     for (var j = 0; j < parts.length; j++) if (partIs(parts[j], "__dpf_state_begin__")) { at = j; break; }
@@ -443,6 +506,11 @@
             var kv = dpfState(st.lines.map(function (l) { return l.raw; }).join("")), arr2 = kv ? NS.fromDpf(id, kv) : null;
             if (Array.isArray(arr2) && arr2.length) slot.st = arr2;
           }
+          // P4: Sample Keys' set file, when it is one Studio keeps
+          if (st && id === "sample_keys" && (it.tag === "CLAP" || it.tag === "CLAPi")) {
+            var kvs = dpfState(st.lines.map(function (l) { return l.raw; }).join("")), kp = kvs ? keysFromSetfile(kvs.setfile) : null;
+            if (kp) slot.f = { "13": { keys: kp.replace(/^.*\//, "").replace(/\.txt$/, "") } };   // package form (package.js)
+          }
         }
         out.push(slot);
         at.f[slot.u] = { g: fxGuid(node, it), n: it, chain: node, map: slot._map, pi: pi, kind: it.tag, sliders: sliders };
@@ -524,18 +592,40 @@
       // R1: a muted item comes in muted, a locked one locked (REAPER's MUTE 1, LOCK with bit 1)
       var mu = line(item, "MUTE"), lk = line(item, "LOCK"), muted = !!(mu && mu[1] === "1"), locked = !!(lk && (parseInt(lk[1], 10) & 1));
       // the active take: the part after "TAKE SEL", else the first
-      var parts = [[]], sel = 0;
+      var parts = [[]], sel = 0, heads = [null];
       item.items.forEach(function (it) {
-        if (Array.isArray(it) && it[0] === "TAKE") { parts.push([]); if (it[1] === "SEL") sel = parts.length - 1; return; }
+        if (Array.isArray(it) && it[0] === "TAKE") { parts.push([]); heads.push(it); if (it[1] === "SEL") sel = parts.length - 1; return; }
         parts[parts.length - 1].push(it);
       });
-      var main = itemClip(item, tid, parts, sel), out = main ? [main] : [], ig = (line(item, "IGUID") || [])[1] || "";
-      if (main) at.c[main.id] = { g: ig, n: item, part: parts[sel], sel: sel, takes: parts.length, loop: (line(item, "LOOP") || [])[1] === "1" };
+      // P5: Studio's print take is not a take of its own: the clip is the
+      // take it was printed from (the one before it), and when the print
+      // plays, the Studio-only fields come back from its .json
+      var pri = -1, pinfo = null;
+      if (parts.length > 1) parts.some(function (p, i) { var f = partPrint(p); if (f) { pri = i; pinfo = f; } return !!f; });
+      var orig = sel;
+      if (pri >= 0 && sel === pri) orig = pri > 0 ? pri - 1 : 1;
+      var real = parts.length - (pri >= 0 ? 1 : 0);
+      var main = itemClip(item, tid, parts, orig), out = main ? [main] : [], ig = (line(item, "IGUID") || [])[1] || "";
+      if (main) at.c[main.id] = { g: ig, n: item, part: parts[orig], sel: orig, takes: real, loop: (line(item, "LOOP") || [])[1] === "1",
+                                  heads: heads, parts: parts, pr: pri >= 0 ? { i: pri, part: parts[pri], on: sel === pri, rel: pinfo.rel, key: pinfo.key, src: pinfo.src } : null };
+      if (main && pri >= 0 && sel === pri && main.s) {
+        var side = o.printSide && o.printSide[pinfo.rel], sc0 = side && side.orOS === "studio-print" && side.k === pinfo.key && side.c && typeof side.c === "object" ? side.c : null;
+        var srcNode = null;
+        parts[orig].forEach(function (x) { if (!Array.isArray(x) && x.tag === "SOURCE") srcNode = x; });
+        var file = srcNode ? (line(kid(srcNode, "SOURCE") || srcNode, "FILE") || [])[1] : "";
+        if (sc0) {
+          var cand = Object.assign({}, main);
+          PRINT_SIDE.forEach(function (k) { delete cand[k]; if (sc0[k] !== undefined) cand[k] = sc0[k]; });
+          if (printKey(cand, file) === pinfo.key) { PRINT_SIDE.forEach(function (k) { delete main[k]; if (cand[k] !== undefined) main[k] = cand[k]; }); }
+          else note("print", main.name);
+        } else note("print", main.name);
+      }
       if (main && muted) main.mu = 1;
       if (main && locked) main.lk = 1;
-      if (parts.length > 1) {
+      if (real > 1) {
         var lost = false;
         parts.forEach(function (p, i) {
+          if (i === pri) return;
           var c = i < C.MAX_TAKES ? itemClip(item, tid, parts, i) : null;
           if (c && c.s) { c.ln = i + 1; out.push(c); at.c[c.id] = { g: ig + "#" + i, n: item, part: p, sel: i, takes: parts.length, lane: true }; } else lost = true;
         });
@@ -830,7 +920,7 @@
   // lacks what the form needs: slot { id, on, s }, meta = fxMeta(id)
   function fxUnitText(slot, meta, form, fxid, NS) {
     if (!meta || !Array.isArray(meta.params)) return null;
-    var learnt = learnsMeta(meta) && Array.isArray(slot.st) && slot.st.length ? slot.st : null, lost = !!learnt;
+    var learnt = learnsMeta(meta) && Array.isArray(slot.st) && slot.st.length ? slot.st : null, lost = !!learnt, fileOk = false;
     var val = function (e) { var v = slot.s && slot.s[String(e.slider)]; return numTxt(typeof v === "number" && isFinite(v) ? v : (typeof e.def === "number" ? e.def : 0)); };
     var body;
     if (form === "js" || form === "gfx") {
@@ -850,6 +940,8 @@
       var bytes = [], put = function (s) { utf8Out(s).forEach(function (x) { bytes.push(x); }); bytes.push(0); };
       // P2 part 2: the learnt state as the CLAP keeps it (NULLState.toDpf)
       var kv = learnt && NS ? NS.toDpf(slot.id, learnt) : null;
+      var sfile = keysSetfile(slot);
+      if (sfile) { kv = Object.assign({}, kv || {}, { setfile: sfile }); fileOk = true; }
       if (kv && Object.keys(kv).length) {
         put("__dpf_state_begin__");
         Object.keys(kv).forEach(function (k) { put(k); put(kv[k]); });
@@ -864,7 +956,7 @@
       for (var q = 0; q < b64.length; q += 128) st.push("    " + b64.slice(q, q + 128));
       body = ["<CLAP " + tok(cl.reaper) + " " + tok(cl.id) + " \"\"", "  CFG 4 0 0 \"\"", "  <STATE"].concat(st, ["  >", ">"]);
     }
-    return { lost: lost, head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
+    return { lost: lost, fileOk: fileOk, head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
   }
   // the plugin name REAPER puts after " / " in a lane's name: a CLAP gets
   // the plugin's name, a JSFX its desc: line, the GFX form with " GFX"
@@ -1018,6 +1110,7 @@
     var bpm = pc.project.bpm, beat = 60 / bpm, base = String(o.base || "").replace(/\/+$/, "");
     var seenT = {}, seenC = {}, seenF = {}, tNode = {};
     var w = function () { changed++; };
+    var prints = o.prints || {}, media = o.media || {};           // P5 (studio.js rppPrints / rppMedia)
 
     // ---- effects (one chain: pkg slots → the Studio chain) ----
     var fxMetaP = typeof o.fxMeta === "function" ? o.fxMeta : function () { return null; }, formP = nullForm(P, o);
@@ -1092,6 +1185,11 @@
         // into its state in the .rpp (part 2); where it cannot, it is reported
         // and REAPER's own learnt state stays in the file untouched
         if (learns(ss.id) && JSON.stringify(ss.st || null) !== JSON.stringify(ps.st || null)) { if (writeLearnt(a, ss)) w(); else note("rt.learnt", label + ": " + ss.id); }
+        // P4: another Sample Keys set on a linked CLAP (its setfile)
+        if (ss.id === "sample_keys" && JSON.stringify(ss.f || null) !== JSON.stringify(ps.f || null)) {
+          var sf = keysSetfile(ss), stK = kid(a.n, "STATE"), nbK = sf && stK && (a.kind === "CLAP" || a.kind === "CLAPi") ? dpfStateWrite(stK.lines.map(function (l) { return l.raw; }).join(""), { setfile: sf }) : null;
+          if (nbK) { setState(stK, nbK); w(); } else note("rt.fxfile", label + ": " + ss.id);
+        }
         // its lanes
         Object.keys(at.l).forEach(function (pkKey) {
           var la = at.l[pkKey];
@@ -1135,6 +1233,9 @@
         var meta = fxMetaP(x.id), g = guid(), tx = fxUnitText(x, meta, formP, g, NS);
         if (!tx) { note("rt.newfx", label + ": " + x.id); return; }
         if (tx.lost) note("rt.learnt", label + ": " + x.id);
+        // P4: what a file slider opens stays in Studio (an IR; a Sample Keys set in a JSFX,
+        // whose Set File slider is an index into REAPER's folder): only a CLAP's set travels
+        if (x.f && Object.keys(x.f).length && !tx.fileOk) note("rt.fxfile", label + ": " + x.id);
         made.push({ x: x, meta: meta, g: g, tx: tx });
       });
       if (made.length && !chain) {
@@ -1413,7 +1514,15 @@
         else if (sc.lp && sc.sp && sc.sp.length) note("rt.clip", label + " (sp)");
         else spWrite(it, a.part, sc, !!(pcl.sp && pcl.sp.length), label);
       }
-      ["fx", "ev", "ep", "sm", "lp", "rv"].forEach(function (k) {
+      // P5: the print take (made, changed, selected or dropped)
+      var want = prints[sc.id] || null, printed = false;
+      if (!Array.isArray(sc.n) && (want || a.pr)) {
+        if (want && a.takes > 1) note("rt.take", label);
+        else printed = printPatch(it, a, sc, want, label);
+      }
+      if (!Array.isArray(sc.n) && !!sc.lp !== !!pcl.lp) { putLine(it, "LOOP", ["LOOP", sc.lp ? "1" : "0"]); w(); }
+      ["fx", "ev", "ep", "sm", "rv"].forEach(function (k) {
+        if (printed && (k === "ep" || k === "sm" || k === "rv")) return;
         if (k === "fx" ? !same((sc.fx || []).map(function (x) { return [x.id, x.on, x.s]; }), (pcl.fx || []).map(function (x) { return [x.id, x.on, x.s]; })) : !same(sc[k], pcl[k])) note("rt.clip", label + " (" + k + ")");
       });
     });
@@ -1457,6 +1566,82 @@
       setItems(tfx, flatUnits(U.pre.concat(unit), U.units.slice(old ? 1 : 0), U.post));
       w();
     }
+    // P5: the print take of an item: want = { rel, key } (o.prints) or
+    // null; a = the item as read (a.pr: its print take). Selects the print
+    // when there is one; with none, the take it came from plays again.
+    // → true when the item plays Studio's print
+    function printLines(sc, vol, pan, rel, name) {
+      var pp = sc.pp === 1, rate = C.clipRate(sc);
+      return ["TAKE SEL", "NAME " + tok(name), "TAKEVOLPAN " + fmt(pan) + " " + fmt(vol) + " -1", "SOFFS " + fmt(pp ? (sc.off || 0) / rate : (sc.off || 0)),
+              "PLAYRATE " + fmt(pp ? 1 : rate) + " 0 0 -1 0 0.0025", "CHANMODE 0", "GUID " + guid(), "<SOURCE WAVE", "  FILE " + tok(rel), ">"];
+    }
+    function takeVolPan(item, a) {
+      var tv = null;
+      if (a.sel > 0) a.part.forEach(function (x) { if (Array.isArray(x) && x[0] === "TAKEVOLPAN") tv = x; });
+      var iv = line(item, "VOLPAN") || [];
+      return tv ? { vol: num(tv[2], 1), pan: num(tv[1], 0) } : { vol: num(iv[1], 1), pan: num(iv[2], 0) };
+    }
+    // heads[i]: the TAKE line of part i (null for the first): SEL on part k's
+    function selectTake(heads, k) {
+      heads.forEach(function (h, i) {
+        if (!h) return;
+        var v = h.filter(function (x) { return x !== "SEL"; });
+        if (i === k) v.push("SEL");
+        if (!same(h.slice(), v)) setLine(h, v);
+      });
+    }
+    function printPatch(item, a, sc, want, label) {
+      var have = a.pr;
+      if (want && want.keep) return !!have;            // Studio could not make it now: the item stays as it is
+      var vp = takeVolPan(item, a), rel = want ? (/FILE "?[^"\n]*\\/.test(text) ? want.rel.replace(/\//g, "\\") : want.rel) : "";
+      var name = String(sc.name || label || "clip").replace(/["'`]/g, "").slice(0, 80) + " (orOS)";
+      if (!want) {
+        if (!have) return false;
+        var drop = have.part.slice(), R = [];
+        if (a.heads[have.i]) drop.push(a.heads[have.i]);
+        else if (a.heads[have.i + 1]) drop.push(a.heads[have.i + 1]);   // the print was first: the next take loses its TAKE line
+        setItems(item, item.items.filter(function (x) { return drop.indexOf(x) < 0; }));
+        for (var i = 0; i < a.heads.length; i++) if (i !== have.i) R.push(i);
+        // the take it came from plays again
+        selectTake(R.map(function (i, j) { return j ? a.heads[i] : null; }), R.indexOf(a.sel));
+        w();
+        return false;
+      }
+      var L2 = printLines(sc, vp.vol, vp.pan, rel, name);
+      if (!have) {
+        // after the take it came from (and its take FX, P3 may have just added them): the next TAKE line, else the end
+        var its = item.items.slice(), nh = a.heads[a.sel + 1], pos = nh ? its.indexOf(nh) : its.length;
+        if (pos < 0) pos = its.length;
+        selectTake(a.heads, -1);
+        var nodes = frag(item, L2);
+        Array.prototype.splice.apply(its, [pos, 0].concat(nodes));
+        setItems(item, its);
+        w();
+        return true;
+      }
+      // there is one: its file, rate, offset, volume and pan as Studio's now, and it plays
+      var ch = 0, tlp = function (key) { for (var i = 0; i < have.part.length; i++) if (Array.isArray(have.part[i]) && have.part[i][0] === key) return have.part[i]; return null; };
+      var pp = sc.pp === 1, rate = C.clipRate(sc), so = pp ? (sc.off || 0) / rate : (sc.off || 0);
+      var put = function (key, vals) {
+        var l = tlp(key);
+        if (l && same(l.slice(0, vals.length), vals)) return;
+        if (l) putTokens(l, vals.reduce(function (m, v, i) { if (i) m[i] = v; return m; }, {}));
+        else { var nl = mkLine(item, vals); nl.src = indentOf(item) + "  " + nl.raw; var its2 = item.items.slice(), at0 = its2.indexOf(have.part[0]); its2.splice(at0 + 1, 0, nl); setItems(item, its2); have.part.splice(1, 0, nl); }
+        ch++;
+      };
+      if (want.key !== have.key) {
+        var f = line(have.src, "FILE");
+        if (f) setLine(f, ["FILE", rel]); else { var fl = mkLine(have.src, ["FILE", rel]); have.src.lines.push(fl); have.src.items.push(fl); }
+        put("NAME", ["NAME", name]);
+        ch++;
+      }
+      put("TAKEVOLPAN", ["TAKEVOLPAN", fmt(vp.pan), fmt(vp.vol)]);
+      put("SOFFS", ["SOFFS", fmt(so)]);
+      put("PLAYRATE", ["PLAYRATE", fmt(pp ? 1 : rate), "0", "0"]);
+      if (!have.on) { selectTake(a.heads, have.i); ch++; }
+      if (ch) w();
+      return true;
+    }
     // clips Studio added
     cur.clips.forEach(function (sc) {
       if (cG[sc.id] || sc.ln || L.z.indexOf(sc.t) >= 0) return;
@@ -1474,15 +1659,22 @@
         midiLines(sc.n, sc.cc, 960, beat, (sc.off || 0) + sc.len, 0, txs).forEach(function (v) { midiText(v).forEach(function (l) { Ls.push("    " + l); }); });
         Ls.push("  >", ">");
       } else {
-        var s = sS[sc.s], path = s ? (s.drive || s.path || "") : "", ext = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
+        var s = sS[sc.s], path = s ? (media[s.id] ? base + "/" + media[s.id] : (s.drive || s.path || "")) : "", ext = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
         var kind = ext && SRC_KIND[ext.toLowerCase()];
         if (!s || !base || path.indexOf(base + "/") !== 0 || !kind) { note("rt.media", (s && s.name) || ""); return; }
         var rel = path.slice(base.length + 1);
         if (/FILE "?[^"\n]*\\/.test(text)) rel = rel.replace(/\//g, "\\");   // the way this project writes its paths
         Ls.push("  NAME " + tok((s.name || rel).replace(/^.*\//, "")), "  VOLPAN 1 " + fmt((sc.pan || 0) / 100) + " " + fmt(dbLin(sc.gain || 0)) + " -1", "  SOFFS " + fmt(sc.off || 0),
                 "  PLAYRATE " + fmt(sc.r || 1) + " " + (sc.pp ? 1 : 0) + " " + fmt(sc.st || 0) + " -1 0 0.0025", "  CHANMODE 0", "  GUID " + g2,
-                "  <SOURCE " + kind, "    FILE " + tok(rel), "  >", ">");
+                "  <SOURCE " + kind, "    FILE " + tok(rel), "  >");
+        var pw = prints[sc.id] && !prints[sc.id].keep ? prints[sc.id] : null;   // P5: Studio's print, the active take
+        if (pw) {
+          var prl = /\\/.test(rel) ? pw.rel.replace(/\//g, "\\") : pw.rel;
+          printLines(sc, 1, (sc.pan || 0) / 100, prl, String(sc.name || s.name || "clip").replace(/["'`]/g, "").slice(0, 80) + " (orOS)").forEach(function (l) { Ls.push("  " + l); });
+        }
+        Ls.push(">");
         if (sc.fx && sc.fx.length) note("rt.clip", (s.name || "") + " (fx)");
+        if (!pw && (sc.sm || sc.ep || sc.rv === 1 || (sc.pp === 1 && C.clipRate(sc) !== 1) || sc.st)) note("rt.clip", (s.name || "") + " (print)");
       }
       var made = graft(to, Ls, null);
       L.c[g] = sc.id; w();
@@ -1634,10 +1826,10 @@
     notes: "a MIDI item with more notes than a clip holds", chanmode: "an item playing one channel (both used)",
     mainsend: "a track that does not play to its folder or the master (it does in Studio)", trackenv: "a track volume, pan or mute envelope", takeenv: "a take pan or mute envelope, or a fader-scaled take volume envelope",
     prefx: "a pre-effects send (sent after the effects)", tracks: "more tracks than Studio holds", clips: "more items than Studio holds",
-    masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
+    masterenv: "automation on the master's effects", print: "a Studio print take whose clip changed in REAPER (the take it was printed from is used)", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.12.0", spState: spState, spFrom: spFrom, dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.14.0", printKey: printKey, printName: printName, printSideText: printSideText, printFiles: printFiles, PRINT_DIR: PRINT_DIR, spState: spState, spFrom: spFrom, keysSetfile: keysSetfile, keysFromSetfile: keysFromSetfile, dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);
