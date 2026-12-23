@@ -20,7 +20,7 @@
 // GitHub Action should stamp just the version number; we prepend
 // the oros-v prefix here for cache namespace separation.
 
-var CACHE_VERSION = "oros-v10.82.00";
+var CACHE_VERSION = "oros-v10.84.00";
 var SHELL_CACHE   = "oros-shell-" + CACHE_VERSION;
 var RUNTIME_CACHE = "oros-runtime-" + CACHE_VERSION;
 // WebLLM's library (vendor/webllm, about 7 MB, loaded only when the
@@ -771,6 +771,8 @@ var PRECACHE_URLS = [
   "transfer/store.js",
   "transfer/app.js",
   "transfer/search.js",
+  "transfer/nearby.js",
+  "transfer/offline.js",
   "transfer/help.en.txt",
   "transfer/help.el.txt",
   "mail/",
@@ -816,6 +818,8 @@ var PRECACHE_URLS = [
   "library/reader.js",
   "library/epub.js",
   "library/pdfview.js",
+  "library/zim.js",
+  "library/zimview.js",
   "water/water.js",
   "water/help.en.txt",
   "water/help.el.txt",
@@ -1009,6 +1013,9 @@ var PRECACHE_URLS = [
   "vendor/icc/ISOcoated_v2_eci.icc",
   "vendor/icc/sRGB_IEC61966-2-1.icc",
   "vendor/icc/LICENSES.md",
+  "vendor/osmd/opensheetmusicdisplay.min.js",
+  "vendor/osmd/LICENSE",
+  "vendor/osmd/opensheetmusicdisplay.min.js.LICENSE.txt",
   "layout/houseui.js",
   "designkit/assets.js",
   "designkit/fx.js",
@@ -1618,6 +1625,10 @@ var PRECACHE_URLS = [
   "photolab/worker.js",
   "photolab/tools.js",
   "photolab/ops.js",
+  "photolab/lens.js",
+  "photolab/lensui.js",
+  "photolab/stack.js",
+  "photolab/stackui.js",
   "photolab/io.js",
   "photolab/home.js",
   "photolab/panels.js",
@@ -1899,6 +1910,7 @@ var PRECACHE_URLS = [
   "studio/studio.css",
   "studio/core.js",
   "studio/studio.js",
+  "studio/musicxml.js",
   "studio/package.js",
   "studio/commands.js",
   "studio/assist.js",

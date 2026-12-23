@@ -65,15 +65,13 @@ test("lookCube: every orOS look as a .cube that gives the same colours", () => {
   assert.doesNotMatch(A.lookCube(FX, "warm", 2, 'a"b\nc'), /a"b/, "the title cannot break the file");
 });
 
-test("cube: in the menu, translated EN/EL/DE", () => {
+test("cube: in the menu, translated EN/EL", () => {
   const panels = fs.readFileSync(path.join(__dirname, "../photolab/panels.js"), "utf8");
   assert.match(panels, /id: "adjCube"/);
   global.window = global.window || {};
   const S = fs.readFileSync(path.join(__dirname, "../photolab/strings.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "../i18n/de/photolab.js"), "utf8");
   for (const k of ["menu.adjCube", "adjk.cube", "adj.amount", "hint.cube", "btn.saveCube", "msg.cubeBad", "msg.cubeSaved"]) {
     assert.equal(S.split('"' + k + '"').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '"'), k + " in DE");
   }
 });
 

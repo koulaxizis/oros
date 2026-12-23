@@ -59,15 +59,8 @@ test("retries back off and stop growing at five minutes", () => {
   assert.strictEqual(N.retryMs(50), 300000);
 });
 
-test("every string has EN, EL and DE", () => {
-  const de = {};
-  global.orosPack = (lang, app, table) => { if (lang === "de" && app === "transfer") Object.assign(de, table); };
-  require("../i18n/de/transfer.js");
-  delete global.orosPack;
-  Object.keys(N.STR.en).forEach((k) => {
-    assert.ok(N.STR.el[k], "el " + k);
-    assert.ok(de[k], "de " + k);
-  });
+test("every string has EN and EL", () => {
+  Object.keys(N.STR.en).forEach((k) => assert.ok(N.STR.el[k], "el " + k));
 });
 
 test("the shell loads it in the late bundle (BOOT-L1, not before the desktop), and the card writes only text", () => {

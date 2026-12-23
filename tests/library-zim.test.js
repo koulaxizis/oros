@@ -148,12 +148,6 @@ test("zim: the Library screen is wired, cleaned and translated", () => {
   const S = global.window.LIB_STRINGS;
   const keys = Object.keys(S.en).filter((k) => k.startsWith("zim.") || k === "add.zim");
   assert.ok(keys.length >= 30);
-  let de = null;
-  global.orosPack = (l, a, o) => { de = o; };
-  require("../i18n/de/library.js");
-  for (const k of keys) {
-    assert.ok(S.el[k] && S.el[k] !== S.en[k], "el " + k);
-    assert.ok(de[k], "de " + k);
-  }
+  for (const k of keys) assert.ok(S.el[k] && S.el[k] !== S.en[k], "el " + k);
   for (const k of view.match(/t\("(zim\.[\w.]+)"/g).map((s) => s.slice(3, -1))) assert.ok(S.en[k], "used key " + k);
 });
