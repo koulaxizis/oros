@@ -120,6 +120,12 @@ On a phone all menus are under the menu button.
 - `Crop to a full rectangle` (on by default) cuts away the empty edges; turn it off to keep everything, with see-through edges.
 - A photo that does not overlap the others is left out, and a message names it. Photos are joined at up to 12 megapixels each and the panorama at up to 100 megapixels (25 on a phone): bigger ones are made smaller. Moving things (people, waves) can show twice or cut.
 
+## Take from camera
+- `File` › `Take from camera…` takes a photo with a camera connected by a USB cable and opens it as a new picture. It needs orOS Bridge 0.19 or newer running on the computer (it pairs once with a 6-digit code, the same as for Studio and Scan PDF).
+- Choose the camera, and its `ISO`, `Aperture` and `Shutter speed` when the camera lets the computer set them, then `Take photo`. Your last choices are remembered.
+- A copy of each photo stays in `Downloads/orOS Tether` on the computer, and nothing is deleted from the camera's card.
+- It works on Linux and orOS USB (with gphoto2, which orOS USB has; elsewhere install `libgphoto2-6`). Set the camera to PC or PTP mode; if the file manager opened the camera, close it there first. Windows is not supported yet.
+
 ## Batch processing
 `File` › `Batch process…` (or `Batch process` on the projects screen) does the same work on many photos at once. Your photos are never changed: new files are made.
 - `Photos`: add them `From this device…` or `From the orOS disk…` (tick photos in any folder; `Tick all here` ticks a whole folder). RAW files are fine too.

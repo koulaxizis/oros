@@ -246,6 +246,24 @@
     return mergeP;
   };
 
+  // TETHER-1: Take from camera loads on first use (tether.js).
+  var tetherP = null;
+  PL.tetherLoad = function () {
+    if (PL.tetherUI) return Promise.resolve(PL.tetherUI);
+    if (!tetherP) {
+      var m = ((document.querySelector('script[src*="app.js?v="]') || {}).src || "").match(/[?&]v=([^&#]+)/);
+      tetherP = new Promise(function (ok, fail) {
+        var sc = document.createElement("script");
+        sc.src = "tether.js" + (m ? "?v=" + m[1] : "");
+        sc.onload = function () { if (PL.tetherUI) ok(PL.tetherUI); else fail(new Error("tether")); };
+        sc.onerror = function () { sc.remove(); fail(new Error("tether.js")); };
+        document.head.appendChild(sc);
+      });
+      tetherP.catch(function () { tetherP = null; });
+    }
+    return tetherP;
+  };
+
   // ---------- Dialogs ----------
   function newDialog() {
     var presets = C.PRESETS.map(function (p) { return [p.id, PL.listName("preset", p)]; });
@@ -1122,6 +1140,7 @@
       { id: "batch", run: function () { PL.batch.open(); } },
       { id: "merge", run: function () { PL.mergeLoad().then(function (M) { M.open(); }, function () { PL.toast(t("msg.failed")); }); } },
       { id: "pano", run: function () { PL.mergeLoad().then(function (M) { M.open("pano"); }, function () { PL.toast(t("msg.failed")); }); } },
+      { id: "tether", run: function () { PL.tetherLoad().then(function (T) { T.open(); }, function () { PL.toast(t("msg.failed")); }); } },
       { id: "recipes", run: function () { PL.recipes.open(); }, on: function () { return !!PL.recipes; } },
       { id: "wallpaper", run: function () { PL.io.setWallpaper(); }, on: function () { return has() && PL.io.canWallpaper(); } },
       { id: "sendTo", run: function () { PL.io.sendTo(); }, on: function () { return has() && PL.io.canSend(); } },
