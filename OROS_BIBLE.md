@@ -16431,3 +16431,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `studio/sounds.js` `load()`: a decode failure resolves null and the sample is skipped (counted as bad); a fetch failure still fails the pack, and a pack whose samples are all bad throws "undecodable". The two empty taps left oros-sounds (#11, check.js now refuses samples under 1000 bytes).
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `node --test tests/*.test.js` after merging main 10.81.01 (new `tests/studio-sounds-skip.test.js`, 3 cases that fail on the old code). Not tested: a real phone, Safari.
+
+### 2026-12-23 — orOS 10.81.03 — Settings › Sync lists the apps an import still waits for (SY-IMP, #1649)
+- **Why:** USB beta.17 laptop, 2026-12-22: a 0.9 MB `oros-import-carry` waited for Notes, Kanban, CRM and Passwords. It was not stuck (each app merges it the first time it opens in the shell), but nothing showed what still waited once the notices were dismissed.
+- **Changes:** the shell's sync snapshot carries `importWait` (`orosSync.importWaiting()` with app labels); Settings › Sync shows the card "Imported data waiting for apps" with an Open button per app (`act("openApp")`). The merge path and the carry are unchanged; nothing is applied in the background.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `node --test tests/*.test.js` (new `tests/sync-import-wait-card.test.js`); real shell in Playwright Chromium (Greek): the card listed CRM and Kanban, and Open on Kanban merged it ([crm, kanban] → [crm]). Not tested: a real phone, Safari, Dropbox.

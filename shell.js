@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.81.02";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.81.03";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -15375,6 +15375,12 @@
         held: (S && typeof S.heldSlices === "function") ? S.heldSlices().map(function (h) {
           return { name: h.name, label: syncAppLabel(h.name), why: h.why, at: h.at, was: h.was, now: h.now, cloud: !!h.cloud };
         }) : [],
+        // SY-IMP: apps an imported backup still waits for (merged the
+        // first time each app opens here; nothing is lost meanwhile).
+        importWait: (S && typeof S.importWaiting === "function") ? (function () {
+          try { return S.importWaiting().map(function (n) { return { name: n, label: syncAppLabel(n) }; }); }
+          catch (e) { return []; }
+        })() : [],
         oldPassFor: state.syncOldPassFor,
         msg: state.syncMsg ? { kind: state.syncMsg.kind, text: state.syncMsg.text }
            : (state.syncAutoErr ? { kind: "err", text: state.syncAutoErr } : null)
