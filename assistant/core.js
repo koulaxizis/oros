@@ -3101,7 +3101,7 @@
   var RC_NUM = ["pct", "scale", "dpi", "t", "b", "i", "o", "bright", "contrast", "sat", "warmth", "tint", "fade", "sepia", "vignette",
                 "r", "amt", "v", "size", "opacity", "lead", "track",
                 "sb", "sa", "fi", "n", "page", "first", "last", "mm"];
-  var RC_BOOL = ["cs", "word", "copies", "stop", "bleed", "marks", "spreads", "mono", "up", "flow"];
+  var RC_BOOL = ["cs", "word", "copies", "stop", "bleed", "marks", "spreads", "mono", "up", "flow", "by_side"];
   function recipeTool(apps) {
     var props = { op: { type: "string", description: "The step's name (see the list above)." } };
     RC_STR.forEach(function (k) { props[k] = { type: "string" }; });
