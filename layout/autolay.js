@@ -39,13 +39,12 @@
     title: ["title", "τίτλος"], subtitle: ["subtitle", "υπότιτλος"], author: ["author", "συγγραφέας"],
     isbn: ["isbn"], year: ["year", "έτος"], publisher: ["publisher", "εκδότης"], editor: ["editor", "επιμέλεια"]
   };
-  // the starters' contents heading (sx.toc) in English, Greek and German
-  var TOC_SAMPLE = ["Contents", "Περιεχόμενα", "Inhalt"];   // i18n-inline-ok: data, the starters' own strings
+  // the starters' contents heading (sx.toc) in English and Greek
+  var TOC_SAMPLE = ["Contents", "Περιεχόμενα"];   // i18n-inline-ok: data, the starters' own strings
   // and their rights line (sx.rights), by language
   var RIGHTS = {   // i18n-inline-ok: data, the starters' own strings
     en: "All rights reserved. No part of this book may be reproduced without the publisher's written permission.",
-    el: "Με επιφύλαξη παντός δικαιώματος. Απαγορεύεται η αναπαραγωγή μέρους ή του συνόλου του βιβλίου χωρίς τη γραπτή άδεια του εκδότη.",
-    de: "Alle Rechte vorbehalten. Kein Teil dieses Buches darf ohne schriftliche Genehmigung des Verlags vervielfältigt werden."
+    el: "Με επιφύλαξη παντός δικαιώματος. Απαγορεύεται η αναπαραγωγή μέρους ή του συνόλου του βιβλίου χωρίς τη γραπτή άδεια του εκδότη."
   };
   var MAX_PASSES = 12, GUESS_LEN = 80, FRONT_MAX = 40;
   var TOC_TAIL = /(\t|\s{2,}|\.{3,}|…+|\s)(\d{1,4})\s*$/;

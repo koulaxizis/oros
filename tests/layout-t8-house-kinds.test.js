@@ -90,16 +90,16 @@ test("T8: a study's sections stay in the text when the house's subtitle opens a 
 
 test("T8: the placeholders the house style knows are the starters' own strings", () => {
   const src = read("layout/house.js");
-  const el = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const el = read("layout/layout.js");
   for (const key of ["sx.title", "sx.author", "sx.publisher", "sx.isbn"]) {
-    for (const file of [el, de]) {
+    for (const file of [el]) {
       const re = new RegExp('"' + key.replace(".", "\\.") + '":\\s*"([^"]+)"', "g");
       let m;
       while ((m = re.exec(file))) assert.ok(src.includes('["' + m[1].replace(/'/g, "'") + '"'), key + " " + m[1]);
     }
   }
   const auto = read("layout/autolay.js");
-  for (const file of [el, de]) {
+  for (const file of [el]) {
     const re = /"sx\.(?:toc|rights)":\s*"([^"]+)"/g;
     let m;
     while ((m = re.exec(file))) assert.ok(auto.includes('"' + m[1] + '"'), "sx.toc " + m[1]);

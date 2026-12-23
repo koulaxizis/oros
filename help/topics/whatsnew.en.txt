@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.85.00
+- **House styles for every kind of book.** A house style learned from a poetry, children's or study book now sets up a new book without fixes by hand: poems keep each line and stanza from Markdown, the preface or first poems are not taken as front matter, the book's title, author, publisher and ISBN take the starter's sample names, fields the book does not give are left empty, and the contents, notes and rights lines come in the book's language. A study's sections stay in the text instead of a new page each.
+- **Writer keeps line breaks in Markdown.** A line that ends with two spaces or a backslash stays a line break.
+- **Spine.** A picture that covers the back cover and the spine and stops at a fold now grows or shrinks with the spine.
+- **Pages by side.** Adding pages in the middle of a book can keep every later page on the master of its side (left or right), so running heads do not swap.
+
 ## Version 10.84.02
 - **Offline maps download again.** Maps › Offline maps could not reach the map data on any device. The map data now comes through the orOS program on your computer (installed orOS, Portable, USB) or through orOS's own relay on the web.
 

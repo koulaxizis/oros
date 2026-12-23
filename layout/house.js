@@ -505,15 +505,15 @@
   // fields {isbn} and {title} that the automatic layout fills (LY-AUTO).
   var TOC_LINE = /(\t|\s{2,}|\.{3,}|\u2026+|\s)\d{1,4}\s*$/;
   var ISBN = /97[89](?:[-\u2010-\u2013 ]?\d){10}/g;
-  // the starters' sample names (layout/layout.js and i18n/de/layout.js
+  // the starters' sample names (layout/layout.js
   // sx.title, sx.author, sx.publisher, sx.isbn; a test keeps them in step):
   // [text, field, only as a whole paragraph]
   // i18n-inline-ok: data, the starters' own strings
   var PLACEHOLDERS = [
-    ["Title of the book", "{title}"], ["Ο τίτλος του βιβλίου", "{title}"], ["Titel des Buches", "{title}"],
-    ["Author's name", "{author}"], ["Όνομα συγγραφέα", "{author}"], ["Name des Autors", "{author}"],
-    ["Publisher", "{publisher}", 1], ["Εκδόσεις", "{publisher}", 1], ["Verlag", "{publisher}", 1],
-    ["ISBN (add it in the book's details)", "ISBN {isbn}", 1], ["ISBN (πρόσθεσέ το στα στοιχεία του βιβλίου)", "ISBN {isbn}", 1], ["ISBN (in den Angaben zum Buch ergänzen)", "ISBN {isbn}", 1]
+    ["Title of the book", "{title}"], ["Ο τίτλος του βιβλίου", "{title}"],
+    ["Author's name", "{author}"], ["Όνομα συγγραφέα", "{author}"],
+    ["Publisher", "{publisher}", 1], ["Εκδόσεις", "{publisher}", 1],
+    ["ISBN (add it in the book's details)", "ISBN {isbn}", 1], ["ISBN (πρόσθεσέ το στα στοιχεία του βιβλίου)", "ISBN {isbn}", 1]
   ];
   var QUOTED = /^(\u00ab[^\u00ab\u00bb]+\u00bb|\u201c[^\u201c\u201d]+\u201d)$/;
   function markFields(d, rep, meta) {

@@ -311,7 +311,7 @@
   }
   function tocHeadFor(list, lang) { var l = bookLang(list, lang); return l ? TOC_HEAD[l] : t("in.n.tocHead"); }
   // T8: the notes' heading in the book's language too, as the contents'
-  var NOTES_HEAD = { el: "Σημειώσεις", en: "Notes", de: "Anmerkungen" };   // i18n-inline-ok: a book's own heading, in each book language
+  var NOTES_HEAD = { el: "Σημειώσεις", en: "Notes" };   // i18n-inline-ok: a book's own heading, in each book language
   function notesHeadFor(list, lang) { var l = bookLang(list, lang); return l ? NOTES_HEAD[l] : t("in.n.notesHead"); }
   function build(house, file, meta, keepFront, done, chat, ask) {
     var fail = function () { LY.toast(t("txt.fail")); if (done) done(null); };
