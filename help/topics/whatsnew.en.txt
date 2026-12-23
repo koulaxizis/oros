@@ -7,6 +7,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 - **Thousands more icons and emoji in Atelier.** `Elements` › `More icons and emoji` adds Tabler (outline and solid, over 6,600), Phosphor (six weights), Lucide and colour emoji (Fluent Emoji, in colour or one colour), about 18,000 in all. Each set downloads once, only when you ask, from orOS's own library, and then works without internet. Search in English or Greek. Icons take your colour and line width; an emoji comes in as a group of shapes you can recolour. Brand logos are not included.
 - **Change a colour everywhere at once.** With several elements selected, `Colours` in the bar lists every colour they use: pick one and choose another to change it across the whole selection.
 
+## Version 10.85.01
+- **Sync keeps the newer version.** A device whose files were put back in its upload list without any change (for example right after an update) no longer sends its older copies over newer ones from your other devices.
+
 ## Version 10.85.00
 - **House styles for every kind of book.** A house style learned from a poetry, children's or study book now sets up a new book without fixes by hand: poems keep each line and stanza from Markdown, the preface or first poems are not taken as front matter, the book's title, author, publisher and ISBN take the starter's sample names, fields the book does not give are left empty, and the contents, notes and rights lines come in the book's language. A study's sections stay in the text instead of a new page each.
 - **Writer keeps line breaks in Markdown.** A line that ends with two spaces or a backslash stays a line break.
