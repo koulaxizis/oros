@@ -1906,7 +1906,7 @@
 
   // ---------- 2. Data + prefs ----------
   var data = C.emptyData();
-  var prefs = { open: "", keep: 1, usage: {}, srch: {}, sealOk: {}, gone: {}, clr: {}, voice: "", bal: {}, cap: 0 };
+  var prefs = { open: "", keep: 1, usage: {}, srch: {}, sealOk: {}, gone: {}, clr: {}, voice: "", bal: {}, cap: 0, rl: {} };
 
   function load() {
     try {
@@ -1938,6 +1938,7 @@
         if (p.usage && typeof p.usage === "object") prefs.usage = p.usage;
         if (p.srch && typeof p.srch === "object") prefs.srch = p.srch;   // AI-USE: searches of a free quota
         if (p.bal && typeof p.bal === "object") prefs.bal = p.bal;       // AI-BAL: what a service says is left
+        if (p.rl && typeof p.rl === "object") prefs.rl = p.rl;           // AIQ-1: Groq's limit headers
         if (typeof p.cap === "number" && isFinite(p.cap) && p.cap > 0) prefs.cap = Math.min(p.cap, 1e6);   // AI-BAL: own monthly budget, US $
         if (p.sealOk && typeof p.sealOk === "object") prefs.sealOk = p.sealOk;
         prefs.gone = C.normGone(p.gone, Date.now());
@@ -1994,6 +1995,44 @@
         savePrefs();
       });
     }).catch(function () {});
+  }
+
+  // AIQ-1: the monthly budget shared with the «AI usage» view
+  // (oros-aiquota-data set.cap, last writer wins by set.m; the shell's
+  // slice "aiquota" carries it). Numbers only.
+  var AIQ_KEY = "oros-aiquota-data";
+  function aiqRead() {
+    try { var d = JSON.parse(localStorage.getItem(AIQ_KEY) || "null"); return d && typeof d === "object" ? d : null; } catch (e) { return null; }
+  }
+  function capShared() {
+    var d = aiqRead(), c = d && d.set && d.set.cap;
+    return typeof c === "number" && isFinite(c) && c >= 0 && d.set.m > 0 ? Math.min(c, 1e6) : null;
+  }
+  function capShare(v) {
+    var d = aiqRead() || { v: 1, src: {}, set: {} };
+    if (!d.set || typeof d.set !== "object") d.set = {};
+    d.v = 1; d.set.cap = v || 0; d.set.m = Date.now();
+    try { localStorage.setItem(AIQ_KEY, JSON.stringify(d)); } catch (e) { return; }
+    try { var S = parent && parent.orosSync; if (S && typeof S.markDirty === "function") S.markDirty(); } catch (e) {}
+  }
+  // AIQ-1 (D4): Groq's limits are per model and organisation; the
+  // x-ratelimit-* headers of the Assistant's own Groq answers (requests
+  // per day, tokens per minute) are kept here for the «AI usage» view.
+  // Numbers only; nothing is asked for them.
+  function noteRl(pid, model, res) {
+    if (pid !== "groq" || !res || !res.headers) return;
+    var r = {};
+    ["limit-requests", "remaining-requests", "reset-requests", "limit-tokens", "remaining-tokens"].forEach(function (k) {
+      var v = null;
+      try { v = res.headers.get("x-ratelimit-" + k); } catch (e) {}
+      if (typeof v === "string" && v.length <= 40) r[k] = v;
+    });
+    if (!r["limit-requests"] || !r["remaining-requests"]) return;   // the browser may not see them
+    r.model = String(model || "").slice(0, 80);
+    r.at = Date.now();
+    if (!prefs.rl || typeof prefs.rl !== "object") prefs.rl = {};
+    prefs.rl.groq = r;
+    savePrefs();
   }
 
   function addSearch(src) {
@@ -2509,6 +2548,7 @@
           if (signal && signal.aborted) throw e;
           throw new C.ProviderError("net");
         }).then(function (res) {
+          noteRl(pid, tm || pc.model || modelOf(pid), res);   // AIQ-1
           if (res.ok) return res;
           return res.text().catch(function () { return ""; }).then(function (body) {
             var err = C.errorFrom(res.status, body);
@@ -13074,7 +13114,11 @@
         ? t(b.per === "key" ? "set.balKey" : "set.balCred", { name: provName(pid), used: fmtUsd(b.used), of: fmtUsd(b.of), at: when })
         : t("set.balMonth", { name: provName(pid), used: fmtUsd(b.used), at: when })));
     });
-    // AI-BAL: an own monthly budget, for the smart bar's AI card (this device)
+    // AI-BAL: an own monthly budget, for the smart bar's AI card; since
+    // AIQ-1 (D2) it is also the 100 % of the «AI usage» Claude API pie and
+    // travels to the other devices in the shell's slice "aiquota".
+    var shared = capShared();
+    if (shared !== null && shared !== prefs.cap) { prefs.cap = shared; savePrefs(); }
     label(secV, "as-cap", t("set.cap"));
     var capIn = el("input", "dlg-input small");
     capIn.id = "as-cap";
@@ -13089,6 +13133,7 @@
       prefs.cap = isFinite(v) && v > 0 ? Math.min(Math.round(v * 100) / 100, 1e6) : 0;
       capIn.value = prefs.cap ? String(prefs.cap) : "";
       savePrefs();
+      capShare(prefs.cap);
     });
     secV.appendChild(capIn);
     secV.appendChild(el("p", "dlg-hint", t("set.capHint")));
