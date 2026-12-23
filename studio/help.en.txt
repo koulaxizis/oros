@@ -358,6 +358,7 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 
 ## Templates and macros
 - `Save as track template…` in a track's settings keeps the track (a folder with all its tracks) with its effects, sends among them, sidechain keys, instrument, colour and routing, without clips or automation. In `Add a track` the template's tracks go in at the bottom under `From a template`.
+- `Demo songs:` in `Projects` opens one of three short songs (trap, Greek laïko, ambient) as a new project, to listen to, take apart and change. They use only NULL JSFX instruments. Music made in orOS Studio with NULL JSFX; the songs are under CC BY-NC-SA 4.0, not MIT: change and share them freely, with credit, but not for money.
 - `Save as project template…` in `Projects` keeps the open song's tracks, master effects, tempo, beats in a bar, key and regions; `New from a template:` starts a new song from it. Templates sync to your other devices like the songs.
 - `Macros` on the transport bar keeps rows of commands that run as one step (one Undo takes it all back): REAPER's custom actions, Cubase's macros. `New macro` builds one step by step: pick a `Command` (clips, tracks, effects, sends, automation, a new track or one from a template, project, section, another macro) and fill only what should change. `@sel` in tracks or clips means what is selected when it runs.
 - The Assistant can run a macro and add a track template by name: they are listed in the song's outline.

@@ -11414,7 +11414,10 @@
           k: "cr.vsco" },
         { name: "Salamander Grand Piano V3", url: "https://archive.org/details/SalamanderGrandPianoV3",
           by: "Alexander Holm", lic: "CC BY 3.0",
-          k: "cr.salamander" }
+          k: "cr.salamander" },
+        { name: "Studio demo songs", url: "https://github.com/koulaxizis/oros/blob/main/studio/demos/LICENCE.txt",
+          by: "Music made in orOS Studio with NULL JSFX", lic: "CC BY-NC-SA 4.0",
+          k: "cr.demos" }
       ]
     },
     {

@@ -1,0 +1,9 @@
+Music made in orOS Studio with NULL JSFX.
+
+The demo songs in this folder (studio-trap.orosstudio, studio-laiko.orosstudio,
+studio-ambient.orosstudio) are licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0):
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+They are NOT under the MIT licence that covers the orOS code.
+Credit them as: "Music made in orOS Studio with NULL JSFX."
