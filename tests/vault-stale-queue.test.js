@@ -79,3 +79,38 @@ test("a seed after lost device keys never sends the old copies back", async () =
   assert.equal(await A.read(Q), "r2");
   assert.equal(await B.read(P), "v2");
 });
+
+test("a path queued with nothing changed and deleted elsewhere is deleted here too, not sent back", async () => {
+  const db = new BinDropbox();
+  const A = await vaultDevice(db, "A");
+  const B = await vaultDevice(db, "B");
+  await A.write(P, "v1");
+  await A.write(Q, "r1");
+  await A.vault.sync("hide");
+  await B.sync();
+  await B.vault.touchTree("/internal/Claude");          // queued again, nothing changed
+  await A.rm(P);
+  await A.vault.sync("hide");
+  await B.vault.sync("hide");
+  assert.equal(B.disk.has(P), false, "deleted on B too");
+  await A.sync();
+  assert.equal(A.disk.has(P), false, "not brought back on A");
+  assert.ok(!(await cloudPaths(A)).includes(P));
+  assert.equal(await A.read(Q), "r1");
+});
+
+test("a file edited here and deleted elsewhere still stays (VD-4 as before)", async () => {
+  const db = new BinDropbox();
+  const A = await vaultDevice(db, "A");
+  const B = await vaultDevice(db, "B");
+  await A.write(P, "v1");
+  await A.vault.sync("hide");
+  await B.sync();
+  await B.write(P, "v1 + edit on B");
+  await A.rm(P);
+  await A.vault.sync("hide");
+  await B.vault.sync("hide");
+  assert.equal(await B.read(P), "v1 + edit on B");
+  await A.sync();
+  assert.equal(await A.read(P), "v1 + edit on B");
+});

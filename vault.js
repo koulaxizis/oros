@@ -1132,7 +1132,22 @@
       Object.keys(lm.files).forEach(function (path) {
         if (cf[path]) return;                          // still exists remotely
         chain = chain.then(function () {
-          if (queueHas(path)) return null;             // local edit in flight
+          // VD-STALEQ (2026-12-23): queued with nothing changed (the file is
+          // still its base) is no local work: the deletion made elsewhere
+          // applies here too, unless the path is queued again meanwhile.
+          // Sending the base back up brought deleted files back.
+          if (queueHas(path)) {
+            var seq = getQueueMap()[path];
+            return localState(path, lm.files[path], null).then(function (st) {
+              if (st !== "clean" || getQueueMap()[path] !== seq) return null;   // local edit in flight
+              return ownRemove(path).then(function () {
+                stats.deleted++;
+                delete lm.files[path];
+                setLocalManifest(lm);
+                if (getQueueMap()[path] === seq) queueDrop(path);
+              });
+            }).catch(function (e) { fileFail(stats, path, e); });
+          }
           return localState(path, lm.files[path], null).then(function (state) {
             if (state === "changed") {                 // edited here since the last sync
               queueTouch(path);
@@ -1277,7 +1292,9 @@
               // up (a base sent over a newer version is a silent revert).
               // The next pull brings the cloud's version.
               var base = lm.files[path], now = cloud.manifest.files[path];
-              if (base && base.h === hash && now && typeof now.h === "string" && now.h !== hash) {
+              // A base the cloud no longer lists (cloud.rev: a manifest exists)
+              // was deleted elsewhere: it is not sent back up either.
+              if (base && base.h === hash && ((now && typeof now.h === "string" && now.h !== hash) || (!now && cloud.rev !== null))) {
                 done[path] = snap[path];
                 return null;
               }

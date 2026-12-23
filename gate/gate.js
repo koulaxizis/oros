@@ -7988,6 +7988,16 @@
       if (msg.length > SEND_MAX) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; msg = JSON.stringify({ r: q.q, ok: false, c: res.c }); }
       try { sock.send(msg); } catch (e) {}
       if (res.quiet) return;
+      // GATE-WHY (2026-12-23): a live call that failed also sends its outcome
+      // sealed with the gate key; when the box had given up on the call and
+      // queued it, change_history says why it was not applied instead of
+      // "the device gave no reason" (the box keeps only sealed outcomes).
+      if (!res.ok) {
+        var gk = gateKey();
+        if (gk) seal(gk, JSON.stringify(whoTag(qOutcome(res)))).then(function (s) {
+          try { if (sock.readyState === 1 && typeof s === "string" && s.length <= 12000) sock.send(JSON.stringify({ qro: q.q, qrr: s })); } catch (e) {}
+        }, function () {});
+      }
       var entry = { t: Date.now(), n: q.n.slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0 };
       if (res.u) entry.u = res.u;
       writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), entry));
