@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.82.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.84.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -8898,7 +8898,23 @@
       window.orosSync.registerSlice("me", meSliceGet, meSliceSet, ME_KEY, meMerge);
     }
   }
-  window.orosMe = { name: meName };
+  // PRF-1: the profiles chosen in "What will you do with orOS?", as the
+  // field "profiles" (ids in profiles.js order, space-separated), so a
+  // new device knows them. "" = Everything; absent = never chosen.
+  function meProfiles() {
+    var e = meRead().f.profiles;
+    if (!e || typeof e.v !== "string") return null;
+    return e.v.split(" ").filter(function (x) { return /^[a-z][a-z0-9]{0,15}$/.test(x); });
+  }
+  function meSetProfiles(list) {
+    var v = (Array.isArray(list) ? list : []).filter(function (x) { return /^[a-z][a-z0-9]{0,15}$/.test(x); }).join(" ").slice(0, 120);
+    var d = meRead(), cur = d.f.profiles;
+    if (cur && cur.v === v) return;
+    d.f.profiles = { v: v, t: Math.max(Date.now(), cur ? cur.t + 1 : 0) };
+    if (!meWrite(d)) return;
+    if (window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+  }
+  window.orosMe = { name: meName, profiles: meProfiles };
 
   var fopenHooked = false;
   function registerShellSlice() {
@@ -11336,6 +11352,12 @@
         { name: "fzstd 0.1.1", url: "https://github.com/101arrowz/fzstd",
           by: "Arjun Barrett", lic: "MIT",
           k: "cr.fzstd" },
+        { name: "OpenSheetMusicDisplay 3.0.0 (with VexFlow 1.2.93, JSZip 3.10.2)", url: "https://github.com/opensheetmusicdisplay/opensheetmusicdisplay",
+          by: "PhonicScore; VexFlow: Mohit Muthanna Cheppudira; JSZip: Stuart Knightley", lic: "BSD-3-Clause + MIT",
+          k: "cr.osmd" },
+        { name: "Lensfun lens database", url: "https://lensfun.github.io/",
+          by: "the Lensfun contributors", lic: "CC BY-SA 3.0",
+          k: "cr.lensfun" },
         { name: "brotli.js 2.1.0 (decoder) + base64-js 1.5.1", url: "https://github.com/foliojs/brotli.js",
           by: "Devon Govett; Brotli decoder port by Google Inc.; Jameson Little", lic: "MIT + Apache-2.0",
           k: "cr.brotli-js" },
@@ -19391,7 +19413,14 @@
       lang: langBase(),
       apps: apps,
       shown: apps.filter(function (a) { return a.shown; }).map(function (a) { return a.id; }),
+      chosen: meProfiles() || [],
       done: function (r) {
+        // PRF-1: keep the choice (synced) and add the profiles' main apps
+        // to the Dock (never removes one).
+        if (r && Array.isArray(r.profiles)) meSetProfiles(r.profiles);
+        if (r && Array.isArray(r.dock) && r.dock.length && typeof L.addToDock === "function") {
+          try { L.addToDock(r.dock); } catch (e) {}
+        }
         if (r && r.hidden) {
           if (mode === "first") L.presetMenuHidden(r.hidden);
           else {

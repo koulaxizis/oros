@@ -3,6 +3,17 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.84.00
+- **Transfer › Nearby.** Send and receive files with phones and computers on the same Wi-Fi that run LocalSend, with no internet: on a computer through orOS Bridge 0.19, on Android in the orOS app.
+- **Transfer without internet.** On the same Wi-Fi or hotspot, one QR code each way is enough to meet and send.
+- **Offline encyclopedias in Library.** Library reads ZIM files from Kiwix (Wikipedia, Wiktionary, Wikivoyage…) in place, never copied to the disk.
+- **Profiles with one click.** Twelve profiles at first run and in Settings › Menu › Choose a profile (Studio, Photography, Video, Publishing, 3D, Programming, Accessibility, Privacy and more): one click sets the menu and the Dock, and your other devices know your choice.
+- **Photo Lab colour looks.** Photo Lab opens colour looks (.cube) with an amount, and saves its own looks as .cube for Montage, OBS and other programs.
+- **Photo Lab lens correction.** Filter › Lens correction… straightens distortion and removes colour fringes and dark corners, with the lens found from the photo (Lensfun profiles, downloaded once) or set by hand.
+- **Photo Lab merges photos.** File › Merge photos… makes one picture from bracketed exposures (HDR) or a focus series, and lines them up by itself.
+- **Studio scores and MusicXML.** Score… shows a track or the whole song as a score, Save as MusicXML writes it for other music programs, and Import reads MusicXML (.musicxml, .xml, .mxl). Studio settings also show the output delay, and on orOS USB a Low latency switch.
+- **Help › Privacy** now says what orOS relies on and how to run your own copy and relay.
+
 ## Version 10.83.00
 - **AI usage on the desktop.** A new widget shows four rings: your Claude plan (5-hour and weekly limits, read on your computer while Claude Code runs, otherwise a link to claude.ai), the Claude API (spent this month against the Assistant's monthly cap), Cloudflare Workers AI (today's free neurons) and Groq (from the Assistant's own calls, or one small check when you press Refresh). Each ring says how much is used, how much is left and when it resets.
 - **A clearer AI card in the taskbar.** It now names the source that is closest to its limit, for example «Groq 38%» with «left» and the time until it resets, and its panel lists every limit with Refresh and Usage settings. You get one notice at 80% and one at 100%.
