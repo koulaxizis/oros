@@ -44,6 +44,18 @@ Design language for orOS (useoros.online): the shell, every app, the installers'
 - Bilingual EN/EL in every release (help and What's new included), only these two; other languages only from volunteer packs (docs/translate); EL dates ηη/μμ/εεεε.
 - Never key CSS or JS on localised text.
 
+## Public pages (welcome, download, media kit, support)
+
+Rules from the design exchange between the projects (2026-12-23); each project keeps its own colours.
+
+- Picture first: before a visible change, render it at desktop and mobile in dark and light (four screenshots) and decide from the pictures (koulaxizis-8).
+- Text never sits over a picture: picture and text side by side, or stacked on phones (split layout).
+- Status is an icon plus a word (✓ Available, ◔ Beta, ◷ Coming soon), never colour alone (waymark-2).
+- Known limits are said plainly in a `.note` (accent left edge, "Known limits:" / "Γνωστά όρια:"): what is unsigned, in testing or missing (soffitta-5).
+- One highlighted phrase per page at most: a marker stroke in the accent under 2-3 words of the headline (`h1 mark`), plain underline in forced colours (soffitta-1).
+- Downloads: the visitor's own system first with its file as the main button (`download/os-first.js`, reads only the browser's own platform), and a closed "First time opening it?" under each download with the clicks past the unsigned-app warning (soffitta-2, soffitta-3).
+- Every language at its own address when it matters to search engines: `el/welcome/` is made from `welcome/index.html` by `tools/site-gen.js`, never edited by hand; `llms.txt` comes from `apps.json` and the guides the same way.
+
 ## Do / don't
 
 - Do: warm dark gold desktop, clear app icons, calm motion that respects `prefers-reduced-motion`.

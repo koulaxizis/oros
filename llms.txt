@@ -1,0 +1,209 @@
+# orOS
+
+> orOS is a free, open-source (MIT) operating system that runs in the browser at useoros.online, as an app on phones and computers (Windows, Linux, Mac, Android), from a USB stick (orOS Portable) and as its own bootable Linux-based system (orOS Live USB). Over 140 apps, offline first, encrypted sync through the user's own Dropbox, Nextcloud or WebDAV, no account with any company, no ads, no tracking. In English and Greek.
+
+orOS is made by one person and stays free: nothing is locked, there is no Premium. Every app opens directly at https://useoros.online/<app>/ and has a guide at https://useoros.online/<app>/help.en.txt (Greek: help.el.txt).
+
+## Key pages
+
+- [Welcome](https://useoros.online/welcome/): what orOS is and every form it comes in
+- [Καλωσόρισμα (Greek)](https://useoros.online/el/welcome/): the same page in Greek
+- [Downloads](https://useoros.online/download/): installer, Portable, Live USB, Mac, Android apps, orOS Drive, orOS Bridge, single apps
+- [Help and guide](https://useoros.online/help/): guides for every app, first steps, privacy
+- [What's new](https://useoros.online/help/topics/whatsnew.en.txt): every release, newest first
+- [Privacy](https://useoros.online/privacy.html)
+- [Media kit](https://useoros.online/media-kit/): logos and pictures for articles
+- [Source code](https://github.com/koulaxizis/oros): MIT licence
+- [App list (JSON)](https://useoros.online/apps.json)
+
+## Apps: Office
+
+- [Base](https://useoros.online/base/): Base keeps records with structure, like a small database: a catalogue of your books, a collection, the guests of an event, the tasks of a project.
+- [Calendar](https://useoros.online/calendar/): Calendar keeps your events, with times, places, labels, repeats and reminders. It also shows dates from your other orOS apps, such as birthdays from Contacts and due tasks from To-Do, so you see everything in one place.
+- [Contacts](https://useoros.online/contacts/): Contacts is your address book: names, phones, emails, addresses, birthdays and the links between people. Birthdays and other dates show up in Calendar on their own.
+- [Forms](https://useoros.online/forms/): Forms makes surveys, sign-up sheets and order forms: questions of many kinds, pages, questions that show only for some answers, and jumps between pages. Share a form with a link, a QR code or on your website;
+- [Kanban](https://useoros.online/kanban/): Kanban helps you follow work from start to finish: cards move across columns such as To Do, Doing and Done. You can keep several boards, one per project.
+- [Layout](https://useoros.online/layout/): Layout is a page-design app for print: flyers, newsletters, posters, cards and booklets. Place text, images and shapes on pages and export a PDF ready for the printer.
+- [Mind Map](https://useoros.online/mindmap/): Mind Map helps you sort out ideas: one idea in the centre, branches around it. The layout is always tidy (as a map, an org chart, a tree or a timeline), so you only think about the ideas.
+- [Notes](https://useoros.online/notes/): Notes is a notebook organised as a tree of pages. You write in plain text with a little Markdown, and see it formatted whenever you like.
+- [orOS Converter](https://useoros.online/converter/): Turn many documents and spreadsheets into orOS files at once. A Word or OpenDocument text becomes an .orosdoc that opens in Writer; an Excel, OpenDocument or CSV sheet becomes an .orossheet that opens in Spreadsheet.
+- [Public Domain Calculator](https://useoros.online/pubdomain/): Find out when a book, a song, a painting or a film becomes free to use, in Greece and in 20 more countries.
+- [QR Generator](https://useoros.online/qr/): QR Generator makes QR codes for links, WiFi networks, contact cards, events, text, email, phone numbers, SMS and locations, and reads them too: with the camera or from a picture. Everything happens on your device, even offline.
+- [Scanner & PDF](https://useoros.online/scanpdf/): Scan paper pages with the camera, put PDFs together, take them apart and set their pages in order, sign them, write and draw on them, number their pages, make them smaller, read the text of scanned pages so the PDF can be searched, make a…
+- [Slides](https://useoros.online/slides/): Make presentations with themes and ready layouts, write them as an outline, and present them full screen with your speaker notes.
+- [Spreadsheet](https://useoros.online/spreadsheet/): Spreadsheet is a simple grid for lists, budgets and sums, with formulas, several sheets per workbook and CSV, Excel and LibreOffice files.
+- [Storage](https://useoros.online/storage/): Storage is a home inventory: it helps you remember where you put things, what they're worth and who borrowed them. You build it in levels, from a space down to the shelf or drawer where each item lives.
+- [To-Do](https://useoros.online/todo/): To-Do keeps your tasks in lists, each list on its own tab. Give tasks due dates, priorities, labels, notes and a checklist of subtasks, make them repeat, move them between lists, and see what matters across every list in smart lists and…
+- [Whiteboard](https://useoros.online/whiteboard/): Whiteboard is an endless board for ideas: sticky notes, text, shapes, arrows that join them, pen lines, pictures and frames. Keep as many boards as you like, move around and zoom freely, and export a board or one frame as PNG, SVG or PDF.
+- [Wiki](https://useoros.online/wiki/): Wiki is your own encyclopedia. Write what you know in articles that link to each other, read them like Wikipedia, with a contents box, sections and categories, and keep every version of every article.
+- [Writer](https://useoros.online/writer/): Writer is a word processor with tabs, footnotes, comments, version history and export to Word, PDF and more.
+
+## Apps: Business
+
+- [Billing](https://useoros.online/invoices/): Billing keeps your quotes and your invoices in one app. The Quotes tab holds the quotes you used to write in Quote (they are all here, nothing moved); the other tabs are your invoices, received invoices, clients and dashboard.
+- [Certificates](https://useoros.online/certificates/): Make certificates of attendance, completion and merit, diplomas, thank-you certificates and kids' awards for a whole list of people at once. You design one certificate, add the names, and get a numbered PDF for every person.
+- [CRM](https://useoros.online/crm/): CRM is a small customer book for a freelancer or a small business: your customers, the people you talk to there, what was said, what you promised to do next and the deals you are working on.
+- [Newsletter](https://useoros.online/newsletter/): Newsletter writes and sends e-mail newsletters to your own subscriber lists, like Mailerlite or Buttondown, but from your own e-mail account or a sending provider.
+- [Publishing](https://useoros.online/publish/): Publishing is a desk for a small publisher: every book you publish with its formats, ISBNs, prices, sizes, back-cover text and cover, your ISBN blocks with the next free number, and barcodes for the back cover.
+- [Shop](https://useoros.online/shop/): Shop shows the figures of your own WooCommerce shop inside orOS: today's orders, this month and this year, the products that sell, and, with the free orOS Connect plugin, costs and result, partners' shares, consignments and stock.
+- [Stock](https://useoros.online/stock/): Stock keeps the inventory of a business: your products, what comes in, what goes out and what is left. For things at home (where you put the winter blankets), use Storage instead.
+- [Timesheet](https://useoros.online/timesheet/): Timesheet tracks the time you spend on work, per project and client. Start a timer or add time by hand, then see your week and make reports with hours and amounts.
+
+## Apps: Personal
+
+- [Baby](https://useoros.online/baby/): Baby is a log for your baby's feeds, sleep and nappies, with growth charts and milestones. It works for one or more children and syncs, so both parents can log from their own phones.
+- [Budget](https://useoros.online/budget/): Budget tracks your income and expenses one month at a time, with an overview, categories, monthly limits, envelopes, savings goals, subscriptions, recurring entries, several currencies, receipts and reports.
+- [Cycle](https://useoros.online/cycle/): Cycle is a quick, private log of your periods, symptoms and pain relief. It shows your periods on a timeline, estimates when the next one is due, and builds simple statistics from what you log.
+- [Family Tree](https://useoros.online/familytree/): Family Tree draws your family around one person: their ancestors above, their descendants below, partners and siblings beside them. Keep several trees, with partial dates, many marriages and adoptive or step parents.
+- [Garage](https://useoros.online/garage/): Garage keeps fuel, service, tyres, costs and renewals for every vehicle you own, from a car or a boat to a bicycle. It works out consumption and cost per km, and reminds you before the KTEO, insurance or next service.
+- [Habits](https://useoros.online/habits/): Habits helps you build routines by ticking them off day by day, or by counting how much you did. You see your week at a glance, a month calendar, a strength score for each habit and stats with streaks.
+- [Health](https://useoros.online/health/): Health keeps your home measurements in one place: blood pressure, weight, blood sugar, sleep, resting heart rate, temperature, oxygen and any kind you add yourself.
+- [Library](https://useoros.online/library/): Library is your e-book reader. Open EPUB, PDF and FB2 books and CBZ and CBR comics from the orOS disk or free online catalogues, keep your place on every device, and highlight, bookmark and take notes as you read.
+- [Media Shelf](https://useoros.online/shelf/): Media Shelf is your wishlist and tracker for books, films, series, music, podcasts and games. Keep what you want to try, follow your progress, rate what you finish and see your year in numbers.
+- [Micro-Zen](https://useoros.online/zen/): Micro-Zen is a breathing circle for a minute or a few of quiet. Follow the circle as it grows and shrinks, and watch your quiet minutes add up.
+- [Mood](https://useoros.online/mood/): Mood lets you log how you feel in a few seconds, with where you are, who you're with and a few daily habits. Over time, Insights shows you patterns.
+- [One-Sentence Diary](https://useoros.online/diary/): One sentence a day, written in ten seconds. Under each day's line you see the same date in the years before, so in a year's time today comes back to you.
+- [Pet Health Book](https://useoros.online/petcare/): Pet Health Book keeps the health record of your real pets: vaccines, deworming, vet visits, medicine, weight and food. It reminds you what's coming up and prints a health card for the vet or a trip.
+- [Plant Care](https://useoros.online/plants/): Plant Care keeps a watering schedule for each of your plants and reminds you when they're thirsty. It can also track fertilizing, misting and repotting.
+- [Together](https://useoros.online/together/): Count the time you have spent together with someone you love: days, weeks, months and years, a live counter, and the milestones coming up (every month, every anniversary, every 100 days, every 50 weeks and a few fun numbers).
+- [Water](https://useoros.online/water/): Water helps you drink enough during the day. Log each glass or bottle with one tap, watch the glass fill up towards your daily goal, and see how you did over the past days and weeks.
+- [Workouts](https://useoros.online/fitness/): Workouts is a training log: follow a program or train freely, tick your sets as you go, and watch your records and progress grow.
+
+## Apps: Lifestyle
+
+- [Chore Wheel](https://useoros.online/chores/): Chore Wheel shares the housework fairly. Add the people at home and the chores, and the wheel turns every day, week or month so the work goes round.
+- [Household](https://useoros.online/household/): Share lists with the people you live with: family, a partner, flatmates. Each person uses their own orOS and nobody needs an account. Everything is encrypted on your devices before it leaves them.
+- [Meal Planner](https://useoros.online/meals/): Meal Planner keeps your recipes, plans the week's meals and makes the shopping list from them.
+- [Minimalism](https://useoros.online/minimalism/): Minimalism gives you one small, guided step a day towards a lighter life, in two streams: Physical (your home and things) and Digital (your phone, inbox and screens). There's no pressure: days you don't open the app don't count against you.
+- [Split](https://useoros.online/split/): Split keeps track of shared expenses in a group: a trip, a shared flat, a night out. Add who paid what, and it works out who owes whom and the fewest payments that settle everything.
+- [Travel](https://useoros.online/travel/): Travel keeps each trip in one place: dates and travellers, a packing list that adjusts to the length of the trip, a day-by-day itinerary with your bookings and tickets, a map of the places, a budget, a journal and your notes.
+
+## Apps: Internet
+
+- [Bookmarks](https://useoros.online/bookmarks/): Save web links in folders, tag them, keep a readable copy and find them again quickly.
+- [Mail](https://useoros.online/mail/): Mail reads and sends your e-mail inside orOS. Add one or more accounts from any provider that offers IMAP, browse your folders, read your messages (even offline once they've been opened) and write new ones.
+- [Maps](https://useoros.online/maps/): Find places, plan routes by car, bike, on foot or by public transport, follow spoken turn-by-turn directions, record and follow GPX tracks, and help improve OpenStreetMap with notes and place edits.
+- [One-Minute Museum](https://useoros.online/museum/): A new Wikipedia article every minute, shown like an exhibit in a museum, with its picture, its text and its credits.
+- [Reader](https://useoros.online/feeds/): Reader follows news sites, blogs and channels through their RSS, Atom or JSON feeds. Articles arrive in one place, stay readable offline, and what you've read syncs across your devices.
+- [Transfer](https://useoros.online/transfer/): Transfer sends big files and whole folders from the orOS disk, or from this device, straight to another browser. The other person opens a link or types a code;
+
+## Apps: Creativity
+
+- [Atelier](https://useoros.online/atelier/): Design posts, stories, flyers, posters, cards and more, from a blank page or a ready template, and download them as PNG, JPG, PDF or PowerPoint (to keep working on them in Canva).
+- [Characters](https://useoros.online/characters/): Characters is a notebook for the people in your stories. Give each one a role, a backstory, traits and goals, then map how they relate to each other and compare any two side by side.
+- [Label Maker](https://useoros.online/labels/): Type a word and it is pressed letter by letter into plastic tape, with raised white letters like the old embossed labels.
+- [Mockups](https://useoros.online/mockups/): Make realistic 3D pictures of your book for a shop page, a post or a press kit. The book is built from its real measures, so the size, the page count and the binding change the picture at once.
+- [Name Generator](https://useoros.online/names/): Name Generator comes up with names for your corners of the web, your bio and your stories: usernames, playful titles, fantasy names with an epithet, and names for pets, teams and projects. Keep the ones you like as favourites.
+- [Prompter](https://useoros.online/prompter/): Prompter gives you writing ideas: 100 built-in prompts across ten kinds of writing, from haiku to letters, plus a prompt of the day and room for your own. Mark the ones you've written and watch your streak grow.
+- [Typewriter](https://useoros.online/typewriter/): Write on a sheet of paper that rolls up like on a real typewriter, with nothing on screen but your words.
+
+## Apps: Image
+
+- [Aura Painter](https://useoros.online/aura/): Paint with light. Drag a finger, a pen or the mouse across the dark canvas and glowing strokes follow, like a photo with a slow shutter. Where colours cross, they shine brighter.
+- [Photo Lab](https://useoros.online/photolab/): Edit photos and pictures with layers, selections, brushes, retouch tools, filters and adjustments, in the spirit of Photoshop, GIMP and Photopea. Everything works offline.
+- [Pixel Avatar](https://useoros.online/pixel/): Pixel Avatar makes little symmetric pixel faces from a seed, any word you like. The same seed always gives the same face, on every device and in every size.
+- [Screen Capture](https://useoros.online/capture/): Take a picture of your whole screen, one window or a browser tab, crop it, and keep it in Files › Pictures, or record it as a video in Files › Videos. Works on a computer with Chrome, Edge or Firefox;
+- [Wallpaper Generator](https://useoros.online/wallpaper/): Wallpaper Generator draws abstract wallpapers from a seed, a style and a palette. The same settings always give the same picture, so you can make one for your orOS desktop or export it for your phone or computer.
+
+## Apps: Video
+
+- [Montage](https://useoros.online/montage/): Montage is a video editor. Put your videos, pictures, music and text on a timeline, trim and arrange them, add transitions and titles, and export a video file. Everything happens in your browser, even offline.
+- [Television](https://useoros.online/television/): Television plays free live TV channels from around the world, listed by the community directory iptv-org, and the channels of your own M3U playlists.
+
+## Apps: Sound
+
+- [Lyric Sync](https://useoros.online/lyricsync/): Lyric Sync times the words of a song to the music, line by line, the way distributors and streaming services want them.
+- [Music](https://useoros.online/music/): Music plays the songs on your device, in the way you know from the big streaming apps: Home, Search, Your library, albums, artists, playlists, Liked songs and a queue with shuffle and repeat. The player keeps going after you close the app.
+- [Ringtone Composer](https://useoros.online/ringtones/): Write a melody note by note, like on the old phones, hear it, and take it with you as a ringtone.
+- [Sound Mixer](https://useoros.online/mixer/): Sound Mixer plays relaxing background sounds you can mix: rain, thunder, wind, waves, a stream, a fireplace, a café, crickets, birds, noise, a train, a keyboard and a ticking clock.
+- [Studio](https://useoros.online/studio/): A small multitrack studio: put audio clips on tracks, write notes for built-in instruments in a piano roll, start from ready loops, record over a click, add effects, draw automation, play a MIDI keyboard, mix and export the song as WAV,…
+
+## Apps: Learning
+
+- [Flashcards](https://useoros.online/flashcards/): Learn anything with cards: a question on the front, the answer on the back. Flashcards shows each card again just before you would forget it, so a few minutes a day are enough to keep what you learned.
+- [Typing Tutor](https://useoros.online/typing/): Learn to type with all ten fingers without looking at the keys. Short lessons bring in two keys at a time, starting from the home row, for Greek, English (US) and German keyboards. A few minutes a day are enough.
+
+## Apps: Accessories
+
+- [Calculator](https://useoros.online/calculator/): An everyday calculator with six modes: Standard with memory keys, Scientific with brackets and functions, Graphing for up to four functions, Programmer for hex and binary, Finance for VAT, percentages, loans and savings, and Convert for…
+- [Files](https://useoros.online/files/): Files is the orOS disk: folders and files kept in this browser. Import files, preview and edit text, search inside them, pack ZIP files, unpack ZIP, 7z, RAR and tar archives, download copies and, with orOS sync on, find the same disk on…
+- [Pad](https://useoros.online/pad/): Pad is an editor for plain text and code, in the spirit of Notepad++. It opens a file as it is, lets you change it and saves it back where it came from, with the same encoding and line endings unless you change them.
+- [Sticky Notes](https://useoros.online/stickies/): Small coloured notes that sit on the orOS desktop. A note can ring at a time you pick, and it can fade away by itself when you no longer need it.
+- [Text Tools](https://useoros.online/texttools/): Text Tools cleans up and rearranges plain text and simple tables: sort lines, change capitals and accents (Greek done right), remove duplicates, trim spaces, number lines, change the separator of a CSV, find and replace, pull out e-mails…
+- [Time](https://useoros.online/time/): A big clock in five styles, a world clock with a meeting planner, sunrise, sunset and the moon phase, plus alarms, kitchen timers, a stopwatch with laps, a Pomodoro timer and a stage timer for conferences.
+- [Weather](https://useoros.online/weather/): Current conditions, official warnings, rain in the next 2 hours, the next 48 hours, a 7-day forecast, a rain map and air quality with pollen for the cities you pick. It works with the small weather display in the orOS top bar.
+
+## Apps: System
+
+- [Assistant](https://useoros.online/assistant/): Assistant is a chat with the AI assistant you choose: Claude, ChatGPT, Gemini, Mistral, OpenRouter, a service with a free plan (Groq, Cerebras, GitHub Models, Cohere, Hugging Face, SambaNova), a paid service (Pollinations), a model that…
+- [Automations](https://useoros.online/automations/): Automations lets orOS do things for you at the right moment. A rule says when something happens and what orOS does then: show a notice, open a list of tasks, start a note, a timer, an e-mail or a Budget entry.
+- [Dashboard](https://useoros.online/today/): The Dashboard (until December 2026 called Today) is your first screen. It gathers what your apps have for you today in one place: what is late, what is due today and what is coming up in the next three days.
+- [Help](https://useoros.online/help/): The orOS guide: how orOS works and how to use each app, in English and Greek, also offline.
+- [Settings](https://useoros.online/settings/): Settings gathers the options of orOS itself in one place: how it looks, notifications, sync, backups, language and search, and the system tools. Each option still works exactly as before; it just lives here now instead of in the menu.
+
+## Apps: Security
+
+- [Passwords](https://useoros.online/passwords/): Passwords keeps your logins in an encrypted vault, shows two-factor codes, and makes random passwords, PINs and passphrases. It can also check how strong a password is. The vault is locked with a master password that only you know.
+
+## Apps: Fun
+
+- [Chance](https://useoros.online/dice/): Roll any mix of dice for board games and role-playing games, or flip a coin. Every result goes into a history you can share, export and look at as statistics.
+- [Netizen ID](https://useoros.online/netizen/): Make your own "identity card" for the internet: a username, a pixel avatar, your links and a few words about you, laid out as a card the size of a bank card, front and back. Everything except the username is optional.
+- [Oracle](https://useoros.online/oracle/): Ask the Oracle a question and get a prophecy. Every prophecy is true. None of them is helpful.
+- [Pet World](https://useoros.online/petworld/): A pixel forest where your screen pet lives, the same pet as your desktop companion. Care for it, grow a garden, send it on walks, build it a nest and play games together.
+- [Score Keeper](https://useoros.online/scores/): The score sheet for games at the table: backgammon, card games, poker chips or anything else you count in points. Write each round's points, and Score Keeper adds them up, shows who's leading and keeps a history of who wins.
+
+## Apps: Games
+
+- [2048](https://useoros.online/g2048/): Slide the tiles on the board and join equal numbers until you make a 2048 tile. Then keep going for a higher score, if you like.
+- [Backgammon](https://useoros.online/backgammon/): Standard backgammon (Πόρτες in Greek Τάβλι): race your 15 checkers round the board and bear them all off first. Play the computer or a friend on the same device.
+- [Banner](https://useoros.online/banner/): Banner is a turn-based card battle on a small board of 5 by 7 tiles. Each side plays cards from its deck: a card puts a unit on the board, changes a tile, or casts a spell.
+- [Battleship](https://useoros.online/battleship/): Find and sink the computer's fleet before it sinks yours. Both fleets hide on 10×10 seas, and you take turns firing one shot each.
+- [Breakout](https://useoros.online/breakout/): Bounce the ball off your paddle and break every brick. Clear a level to move on to the next.
+- [Bubble Shooter](https://useoros.online/bubble/): Shoot coloured bubbles into the wall hanging from the ceiling. Join three or more of one colour to pop them, and clear the whole wall before it reaches the line.
+- [Caravan](https://useoros.online/caravan/): Caravan is a tower defense game the other way round, for one person. Old clockwork toll machines stand beside the road to the market, and you lead a caravan of carts through them.
+- [Checkers](https://useoros.online/checkers/): English draughts on the dark squares of an 8×8 board. Play the computer at three levels, or a friend on the same device.
+- [Chess](https://useoros.online/chess/): Play chess against the computer at three levels, or against a friend on the same device. All the rules are there: castling, en passant, promotion, check and every kind of draw.
+- [Clockwork Workshop](https://useoros.online/clockwork/): Clockwork Workshop is a calm idle game for one person. On a watchmaker's bench a water wheel turns gears, the gears drive small machines, belts carry what they make, and a crate sells it: brass becomes gears and springs, they become…
+- [Connect 4](https://useoros.online/connect4/): Drop discs into a board of 7 columns and 6 rows. The first to get four in a row, across, down or diagonally, wins. Play against the computer or with a friend on one device.
+- [Crossword](https://useoros.online/crossword/): A fill-in crossword with no clues: you get the list of words, grouped by length, and your job is to fit them all into the grid so every crossing agrees. Play the daily crossword or as many as you like.
+- [Crypt](https://useoros.online/crypt/): Crypt is a turn-based dungeon crawler with a backpack puzzle. Go down ten floors of a crypt, fight what lives there and pack your finds well: what you carry, and how it fits together, is your whole hero.
+- [Dots & Boxes](https://useoros.online/dots/): Take turns drawing lines between dots. Close the fourth side of a box and it's yours, and you play again. Whoever owns the most boxes at the end wins.
+- [Fieldwarden](https://useoros.online/fieldwarden/): Fieldwarden is a turn-based tactics game on a small farm. Three village folk guard the fields through a growing season, until the harvest is in.
+- [Flow Free](https://useoros.online/flow/): Join each pair of matching coloured dots with a line. Lines can't cross, and every cell of the grid must be filled.
+- [Game Center](https://useoros.online/gamecenter/): All your games in one place: today's challenges, today's daily puzzles, your achievements and the statistics of every game you've played.
+- [Gomoku](https://useoros.online/gomoku/): Five in a row on a 15×15 board. Take turns placing stones on the intersections; the first to line up five or more of their colour wins.
+- [Hangman](https://useoros.online/hangman/): Guess the hidden word one letter at a time, before the figure is complete. Play with English or Greek words.
+- [Hexagon Puzzle](https://useoros.online/hexagon/): A big hexagon has been cut into pieces of 3 to 6 cells. The pieces wait in the tray, shuffled and turned. Fit them all back into the hexagon.
+- [Hive](https://useoros.online/hive/): Hive is a calm idle game for one person. You keep a beehive on a Greek hillside through the year.
+- [Jigsaw](https://useoros.online/jigsaw/): Turn any picture into a jigsaw puzzle. Cut it into 12 to 150 pieces, scatter them on the table, and drag them back together.
+- [Lantern maze](https://useoros.online/maze/): Lantern maze is a tower defense game for one person. At night shadows slip in at the town gate and walk across an old square to the fountain. There is no road: you build the maze yourself, with crates and lantern towers on any free tile.
+- [Lighthouse Island](https://useoros.online/lighthouse/): Lighthouse Island is a calm idle game for one person. You keep the light burning on a small island in the Aegean. At night the lamp guides the ships on the sea routes it reaches, and every ship pays its dues;
+- [Lights Out](https://useoros.online/lightsout/): A 5×5 grid of lights. Pressing a light switches it and its four neighbours (up, down, left and right). Your goal is to turn every light off.
+- [Mahjong](https://useoros.online/mahjong/): Mahjong solitaire: take matching pairs of free tiles until the layout is empty. Every deal can be solved.
+- [Mancala](https://useoros.online/mancala/): Mancala here is Kalah, the seed-sowing game with two rows of six pits and a store at each end. Play the computer or a friend on the same device.
+- [Mastermind](https://useoros.online/mastermind/): Crack the hidden colour code in 10 tries. After each guess, small key pegs tell you how close you came.
+- [Memory](https://useoros.online/memory/): The classic pairs game: turn over two cards at a time and find every matching pair. Play alone against the clock, or with a friend on the same device.
+- [Minesweeper](https://useoros.online/minesweeper/): Open every cell that doesn't hide a mine. Each number tells you how many of the eight cells around it hide a mine, so you can work out where they are and flag them.
+- [Nonogram](https://useoros.online/nonogram/): Paint the hidden picture by following the numbers. Every puzzle can be solved by logic alone, without guessing.
+- [Number Slider](https://useoros.online/slider/): The classic sliding puzzle: slide the numbered tiles into the empty square until they're in order. Every shuffle can be solved.
+- [Orbit garden](https://useoros.online/orbit/): Orbit garden is a tower defense game for one person. A little round garden grows on a small moon, with a moonflower in the middle. At night falling sparks come in at a gate on the rim and spiral in towards it.
+- [Pong](https://useoros.online/pong/): Two paddles, one ball: send the ball past the other paddle to score. Play against the computer or with a friend on the same device.
+- [Realm](https://useoros.online/realm/): Realm is a turn-based strategy game on an island of hexagons. Grow your land, keep your treasury healthy and take every enemy region. Play against the computer or with friends on the same device.
+- [Reversi](https://useoros.online/reversi/): Reversi is the classic disc-flipping game on an 8×8 board. Play against the computer or with a friend on the same device; whoever has more discs at the end wins.
+- [Rock Paper Scissors](https://useoros.online/rps/): The classic hand game against the computer. Rock blunts scissors, scissors cut paper, paper wraps rock.
+- [Roots](https://useoros.online/roots/): Roots is a turn-based growing game for one person. You are an old tree in a glade.
+- [Simon Says](https://useoros.online/simon/): Simon lights up a sequence of pads, each with its own tone. Repeat it exactly. Every round adds one more step, and the first wrong pad ends the game.
+- [Snake](https://useoros.online/snake/): Steer the snake to the fruit on a 20×20 board. Every fruit makes it one square longer, and the game ends when it bites itself.
+- [Solitaire](https://useoros.online/solitaire/): Four classic one-player card games: Klondike, FreeCell, Spider and Pyramid. Pick one at the top; each keeps its own game in progress.
+- [Spot the Difference](https://useoros.online/spot/): Two pictures look the same, but a few things differ. Find them all as fast as you can. Every pair of pictures is new: the app draws them itself, in a park, by the sea, on a city street or in outer space.
+- [Star Chart](https://useoros.online/starchart/): Star Chart is a calm idle game for one person. A small observatory stands on a hill: its telescopes gather starlight every minute, and you spend the starlight on more telescopes and on drawing your own constellations by joining the stars…
+- [Sudoku](https://useoros.online/sudoku/): Fill the 9×9 grid so that every row, every column and every 3×3 box holds the digits 1 to 9 exactly once. Every puzzle is made fresh on your device, works offline and has exactly one solution.
+- [Tetris](https://useoros.online/tetris/): Falling blocks drop into a 10×20 field. Move and turn them to fill whole rows: a full row clears. The game ends when the stack reaches the top.
+- [Tic-Tac-Toe](https://useoros.online/tictactoe/): The classic game of noughts and crosses on a 3×3 board: get three of your marks in a row to win. Play against the computer or with a friend on one device.
+- [Wayfarers](https://useoros.online/wayfarers/): Wayfarers is a turn-based party RPG. Pick three heroes from six classes and lead them across the land: choose your road at every fork, fight what you meet, rest at camps, trade at markets, and break the guardian at the end of the road.
+- [Whack-a-Mole](https://useoros.online/whack/): Moles pop out of nine holes for a moment. Whack as many as you can before the 30 seconds run out.
+- [Windmill ridge](https://useoros.online/ridge/): Windmill ridge is a tower defense game for one person. On stormy nights sea fog climbs a winding road up an island ridge, from the sea to the village well.
+- [Word Search](https://useoros.online/wordsearch/): Find the hidden words in a grid of letters. Play the daily puzzle or as many as you like, even with your own word lists.
+- [Wordle](https://useoros.online/wordle/): Guess the hidden five-letter word in six tries. After each guess the letters change colour to show how close you are. Play with English or Greek words.
+- [Xeri](https://useoros.online/xeri/): Xeri (Ξερή) is the classic Greek card game, you against the computer. Capture cards from the table and score points.

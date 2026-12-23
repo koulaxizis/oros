@@ -10,6 +10,9 @@
   <meta name="description" content="orOS is a free, open operating system: in your browser, as an app on your phone and computer, on a USB stick, or as a full Linux-based system that boots from USB. Over 140 apps, offline, encrypted sync with your own cloud, no account with any company.">
   <title>orOS: a free operating system, in your browser and on your computer</title>
   <link rel="canonical" href="https://useoros.online/welcome/">
+  <link rel="alternate" hreflang="en" href="https://useoros.online/welcome/">
+  <link rel="alternate" hreflang="el" href="https://useoros.online/el/welcome/">
+  <link rel="alternate" hreflang="x-default" href="https://useoros.online/welcome/">
   <!-- Link previews (Open Graph + Twitter/X card); image: icons/og-image.png, 1200x630 -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="orOS">
@@ -64,6 +67,18 @@
     .usb h2 { margin-top: 0; color: var(--accent); }
     .usb ul { margin: 8px 0 14px; padding-left: 20px; }
     .badge { font-size: 12px; font-weight: 600; border: 1px solid var(--test); color: var(--test); border-radius: 999px; padding: 1px 9px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+    /* Status = icon + word, never colour alone (design exchange waymark-2). */
+    .badge { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 2h4M7 2v4.2L3.2 12.6A1 1 0 0 0 4.1 14h7.8a1 1 0 0 0 .9-1.4L9 6.2V2M5 10h6%22/%3E%3C/svg%3E"); }
+    .badge::before { display: inline-block; width: 1em; height: 1em; margin-right: 4px; vertical-align: -0.15em; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; content: ""; }
+    /* Headline highlighter (design exchange soffitta-1): a gold marker
+       stroke under the lower part of the key words. */
+    h1 mark { color: inherit; padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+      background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 45%, transparent) 58%); }
+    /* Known limits, said plainly (design exchange soffitta-5). */
+    .note { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent);
+      border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 12px 0 0; font-size: 14px; }
+    .note b { color: var(--accent); }
+    @media (forced-colors: active) { h1 mark { background: none; text-decoration: underline; } .note { border-left-color: CanvasText; } }
     .points { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px 18px; }
     .points li { padding-left: 22px; position: relative; }
     .points li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
@@ -85,10 +100,10 @@
     </div>
   </header>
 
-  <article lang="en" id="en" data-title="orOS: a free operating system, in your browser and on your computer">
+  <article lang="en" id="en" data-title="orOS: a free operating system, in your browser and on your computer" data-desc="orOS is a free, open operating system: in your browser, as an app on your phone and computer, on a USB stick, or as a full Linux-based system that boots from USB. Over 140 apps, offline, encrypted sync with your own cloud, no account with any company.">
     <section class="hero">
       <div>
-        <h1>A free operating system that goes where you go</h1>
+        <h1>A <mark>free operating system</mark> that goes where you go</h1>
         <p>orOS is a complete workspace with over 140 apps: office, mail, calendar, photos, music, a studio for sound and video, design, games and more. It runs in your browser, as an app on your phone and computer, from a USB stick, or as its own Linux-based system. No account with any company, works offline, and your data is encrypted with a key only you have.</p>
         <div class="cta">
           <a class="btn" href="/os/">Open orOS in the browser</a>
@@ -108,6 +123,7 @@
         <li>Your plugins in orOS Studio through orOS Bridge, monthly system updates, Secure Boot</li>
         <li>Your data stays on the stick when you give it a persistent part, or install orOS on the computer in a few clicks</li>
       </ul>
+      <p class="note"><b>Known limits:</b> the Live USB is still in testing. It is for 64-bit Intel and AMD PCs, not for Macs with Apple chips, and on some PCs the very first start shows a white screen for a moment before orOS starts again by itself.</p>
       <div class="cta"><a class="btn" href="/download/#live-usb">Get the Live USB</a></div>
     </section>
 
@@ -123,6 +139,7 @@
       <section class="card"><h3>orOS Bridge <span class="badge">Beta</span></h3><p>The VST3 and CLAP plugins on your computer, and your sound card, inside orOS Studio.</p><a class="more" href="/download/#bridge">orOS Bridge</a></section>
       <section class="card"><h3>Side tools</h3><p>The orOS browser add-on (send pages and files to orOS), single apps you can install on their own, and the free <a href="https://nulljsfx.tech/">NULL JSFX</a> effects that orOS Studio uses. For small jobs on the desktop: <a href="https://soffitta.site/">Soffitta</a>, small free tools for Windows, Linux and macOS.</p><a class="more" href="/download/#addon">Add-on and single apps</a></section>
     </div>
+    <p class="note"><b>Known limits:</b> the installers and the Mac app have no paid code signature yet, so Windows and macOS warn the first time you open them (the <a href="/download/">downloads page</a> shows the two clicks past it). orOS Drive and orOS Bridge are in testing, and the Mac app and Safari on iPhone are tested less than Windows, Linux and Android.</p>
 
     <h2>Why orOS</h2>
     <ul class="points">
@@ -141,10 +158,10 @@
     <footer>orOS is made by one person and stays free: <a href="/support/">ways to support it</a> · <a href="/privacy.html">Privacy</a> · <a href="/media-kit/">Media kit</a></footer>
   </article>
 
-  <article lang="el" id="el" data-title="orOS: ένα δωρεάν λειτουργικό σύστημα, στον browser και στον υπολογιστή σου" hidden>
+  <article lang="el" id="el" data-title="orOS: ένα δωρεάν λειτουργικό σύστημα, στον browser και στον υπολογιστή σου" data-desc="Το orOS είναι ένα δωρεάν, ανοιχτό λειτουργικό σύστημα: στον browser, ως εφαρμογή στο κινητό και στον υπολογιστή, σε USB stick ή ως πλήρες σύστημα βασισμένο στο Linux που ξεκινά από USB. Πάνω από 140 εφαρμογές, χωρίς internet, κρυπτογραφημένος συγχρονισμός με το δικό σου cloud, χωρίς λογαριασμό σε καμία εταιρεία." hidden>
     <section class="hero">
       <div>
-        <h1>Ένα δωρεάν λειτουργικό σύστημα που πάει όπου πας</h1>
+        <h1>Ένα <mark>δωρεάν λειτουργικό σύστημα</mark> που πάει όπου πας</h1>
         <p>Το orOS είναι ένας πλήρης χώρος εργασίας με πάνω από 140 εφαρμογές: γραφείο, mail, ημερολόγιο, φωτογραφίες, μουσική, στούντιο για ήχο και βίντεο, σχέδιο, παιχνίδια και πολλά ακόμα. Τρέχει στον browser, ως εφαρμογή στο κινητό και στον υπολογιστή, από ένα USB stick ή ως δικό του σύστημα βασισμένο στο Linux. Χωρίς λογαριασμό σε καμία εταιρεία, δουλεύει χωρίς internet και τα δεδομένα σου κρυπτογραφούνται με κλειδί που έχεις μόνο εσύ.</p>
         <div class="cta">
           <a class="btn" href="/os/">Άνοιξε το orOS στον browser</a>
@@ -164,6 +181,7 @@
         <li>Τα plugins σου στο orOS Studio μέσω του orOS Bridge, μηνιαίες ενημερώσεις συστήματος, Secure Boot</li>
         <li>Τα δεδομένα σου μένουν στο stick όταν του δώσεις μόνιμο χώρο, ή εγκατέστησε το orOS στον υπολογιστή με λίγα κλικ</li>
       </ul>
+      <p class="note"><b>Γνωστά όρια:</b> το Live USB είναι ακόμα σε δοκιμή. Είναι για υπολογιστές 64-bit με Intel ή AMD, όχι για Mac με τσιπ της Apple, και σε κάποιους υπολογιστές η πρώτη εκκίνηση δείχνει για λίγο λευκή οθόνη, πριν το orOS ξεκινήσει ξανά μόνο του.</p>
       <div class="cta"><a class="btn" href="/download/?lang=el#live-usb-el">Κατέβασε το Live USB</a></div>
     </section>
 
@@ -179,6 +197,7 @@
       <section class="card"><h3>orOS Bridge <span class="badge">Beta</span></h3><p>Τα VST3 και CLAP plugins του υπολογιστή σου και η κάρτα ήχου σου, μέσα στο orOS Studio.</p><a class="more" href="/download/?lang=el#bridge-el">orOS Bridge</a></section>
       <section class="card"><h3>Συνοδευτικά εργαλεία</h3><p>Το πρόσθετο browser του orOS (στέλνεις σελίδες και αρχεία στο orOS), μεμονωμένες εφαρμογές που εγκαθίστανται μόνες τους, και τα δωρεάν εφέ <a href="https://nulljsfx.tech/">NULL JSFX</a> που χρησιμοποιεί το orOS Studio. Για μικρές δουλειές στον υπολογιστή: το <a href="https://soffitta.site/">Soffitta</a>, μικρά δωρεάν εργαλεία για Windows, Linux και macOS.</p><a class="more" href="/download/?lang=el#addon-el">Πρόσθετο και μεμονωμένες εφαρμογές</a></section>
     </div>
+    <p class="note"><b>Γνωστά όρια:</b> οι εγκαταστάσεις και η εφαρμογή για Mac δεν έχουν ακόμα πληρωμένη ψηφιακή υπογραφή, οπότε τα Windows και το macOS προειδοποιούν την πρώτη φορά που τα ανοίγεις (η <a href="/download/?lang=el">σελίδα λήψεων</a> δείχνει τα δύο κλικ για να συνεχίσεις). Το orOS Drive και το orOS Bridge είναι σε δοκιμή, και η εφαρμογή για Mac και το Safari στο iPhone έχουν δοκιμαστεί λιγότερο από τα Windows, το Linux και το Android.</p>
 
     <h2>Γιατί orOS</h2>
     <ul class="points">
@@ -186,7 +205,7 @@
       <li>Χωρίς λογαριασμό σε εμάς ή σε οποιαδήποτε εταιρεία. Ο συγχρονισμός περνά από το δικό σου Dropbox, Nextcloud ή WebDAV.</li>
       <li>Κρυπτογραφημένα πριν φύγουν από τη συσκευή σου, με φράση που ξέρεις μόνο εσύ.</li>
       <li>Δουλεύει χωρίς internet. Χωρίς cookies, χωρίς παρακολούθηση.</li>
-      <li>Στα Ελληνικά, στα Αγγλικά και στα Γερμανικά.</li>
+      <li>Στα Ελληνικά και στα Αγγλικά.</li>
       <li>Εισάγει από τις εφαρμογές που χρησιμοποιείς σήμερα, για να περάσεις με τον δικό σου ρυθμό.</li>
     </ul>
     <div class="cta end">

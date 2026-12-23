@@ -35,13 +35,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tools/download-versions.js
+      - name: Greek welcome page and llms.txt from their sources
+        # SITE-GEN (2026-12-23): el/welcome/ follows welcome/index.html and
+        # llms.txt follows apps.json and the app guides.
+        run: node tools/site-gen.js
       - name: Commit
         run: |
-          if git diff --quiet -- download/index.html; then echo "nothing to change"; exit 0; fi
-          node --test tests/download-versions.test.js
+          if git diff --quiet -- download/index.html el/welcome/index.html llms.txt; then echo "nothing to change"; exit 0; fi
+          node --test tests/download-versions.test.js tests/site-gen.test.js
           git config user.name  "orOS version bot"
           git config user.email "actions@github.com"
-          git add download/index.html
-          git commit -m "chore: downloads page to the latest releases (auto, DL-VER)"
+          git add download/index.html el/welcome/index.html llms.txt
+          git commit -m "chore: downloads page to the latest releases, Greek welcome and llms.txt (auto, DL-VER, SITE-GEN)"
           git pull --rebase -q origin main
           git push

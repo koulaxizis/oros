@@ -8,6 +8,8 @@
   function pick() {
     var m = /[?&]lang=([a-z]{2})\b/.exec(location.search);
     if (m && LANGS.indexOf(m[1]) >= 0) return m[1];
+    // The Greek page at its own address (el/welcome/, made by tools/site-gen.js).
+    if (/^\/el\//.test(location.pathname)) return "el";
     try {
       var s = localStorage.getItem("oros-lang");
       if (s && LANGS.indexOf(s) >= 0) return s;
