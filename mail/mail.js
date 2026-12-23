@@ -2365,9 +2365,12 @@
           return page.render({ canvasContext: c.getContext("2d"), viewport: vp, background: "#ffffff" }).promise;
         });
       })(k);
+      // PDF-LEAK: the pages are drawn; let the document (and its worker) go.
+      var free = function () { try { pdf.destroy(); } catch (e) { /* gone */ } };
       return chain.then(function () {
+        free();
         if (pdf.numPages > n) box.appendChild(el("p", "hint pad", t("att.more", { n: pdf.numPages - n })));
-      });
+      }, function (e) { free(); throw e; });
     }).catch(function () {
       note.textContent = t("att.noPreview");
     });

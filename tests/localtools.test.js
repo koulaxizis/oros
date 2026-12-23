@@ -168,3 +168,12 @@ test("Files offers it on computers and saves next to the original; the strings a
   const lt = fs.readFileSync(path.join(ROOT, "localtools.js"), "utf8");
   assert.doesNotMatch(lt, /\beval\(|new Function/);
 });
+
+// LANG-0 (Chris 2026-12-22): OCR offers only the languages every orOS
+// tesseract has (the USB ships ell, eng, osd); a stored "deu" falls back.
+test("OCR offers Greek and English only, an old German choice falls back", () => {
+  assert.deepStrictEqual(LT.ACTIONS.ocr.opts.lang, ["ell+eng", "eng", "ell"]);
+  assert.strictEqual(LT.cleanOptions("ocr", { lang: "deu" }).lang, "ell+eng");
+  assert.strictEqual(LT.cleanOptions("ocr", { lang: "ell+eng+deu" }).lang, "ell+eng");
+  assert.ok(!LT.STR.en["v.deu"] && !LT.STR.el["v.deu"]);
+});
