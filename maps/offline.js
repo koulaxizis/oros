@@ -544,32 +544,84 @@
       .then(function (u8) { return OC.decodeMvt(u8); });
   }
   // Names from the top zoom's tiles, and place names from every zoom.
-  function buildSearch(p, my) {
-    var plan = p.plan, top = plan.maxz, list = [], all = [];
-    for (var i = 0; i < plan.ids.length; i++) list.push(i);
-    var g = progress[p.meta.id], n = 0;
-    function slice() {
-      if (my.paused || my.deleted) { var e = new Error("paused"); e.code = "paused"; return Promise.reject(e); }
-      var t0 = Date.now(), batch = [];
-      while (n < list.length && batch.length < 24) batch.push(list[n++]);
-      if (!batch.length) return Promise.resolve();
-      return Promise.all(batch.map(function (i) {
-        var zxy = OC.tileXY(plan.ids[i]);
-        return readTile(p, i).then(function (layers) {
-          if (zxy[0] < top) layers = layers.places ? { places: layers.places } : {};
-          OC.indexTile(layers, zxy[0], zxy[1], zxy[2]).forEach(function (e) { all.push(e); });
-        }, function () { /* a damaged tile: no names from it */ });
-      })).then(function () {
-        g.done = n; g.total = list.length; renderProgress(p);
-        return new Promise(function (res) { setTimeout(res, Math.max(0, 16 - (Date.now() - t0))); });
-      }).then(slice);
+  // MAP-IDX: chunk by chunk (one OPFS read each) in a few workers, only
+  // named features decoded, duplicates merged as they come; the page
+  // does the same where workers cannot start.
+  function chunkJobs(p) {
+    var plan = p.plan, by = {};
+    for (var i = 0; i < plan.ids.length; i++) {
+      var k = plan.tc[i], zxy = OC.tileXY(plan.ids[i]);
+      (by[k] = by[k] || []).push([zxy[0], zxy[1], zxy[2], plan.to[i], plan.tl[i]]);
     }
-    return slice().then(function () {
-      var idx = OC.buildIndex(all);
+    return Object.keys(by).map(function (k) { return { k: +k, tiles: by[k] }; });
+  }
+  function workerCount() {
+    var n = (navigator.hardwareConcurrency || 2) - 1;
+    return Math.max(1, Math.min(4, n));
+  }
+  function chunkOnPage(p, job, top) {
+    return readFile(p.dir, "c" + job.k).then(function (file) { return file.arrayBuffer(); }).then(function (buf) {
+      var all = new Uint8Array(buf), out = [], i = 0;
+      function next() {
+        if (i >= job.tiles.length) return Promise.resolve(out);
+        var t = job.tiles[i++];
+        return inflate(all.subarray(t[3], t[3] + t[4]), p.meta.tc).then(function (u8) {
+          OC.indexTileBytes(u8, t[0], t[1], t[2], top).forEach(function (e) { out.push(e); });
+        }, function () {}).then(function () {
+          // let the page breathe every 64 tiles
+          return i % 64 ? next() : new Promise(function (res) { setTimeout(res, 0); }).then(next);
+        });
+      }
+      return next();
+    });
+  }
+  function buildSearch(p, my) {
+    var plan = p.plan, top = plan.maxz, jobs = chunkJobs(p), ix = new OC.Indexer();
+    var g = progress[p.meta.id], tilesDone = 0, total = plan.ids.length, next = 0, seq = 0, workers = [], failed = false;
+    g.done = 0; g.total = total;
+    function stopped() { return my.paused || my.deleted; }
+    function paused() { var e = new Error("paused"); e.code = "paused"; return e; }
+    function ran(job, entries) {
+      ix.add(entries);
+      tilesDone += job.tiles.length;
+      g.done = tilesDone; g.total = total; renderProgress(p);
+    }
+    function viaWorker(w, job) {
+      return readFile(p.dir, "c" + job.k).then(function (file) {
+        return new Promise(function (res, rej) {
+          var id = ++seq;
+          w.onmessage = function (ev) {
+            var d = ev.data || {};
+            if (d.seq !== id) return;
+            if (d.error) rej(new Error(d.error)); else res(d.entries || []);
+          };
+          w.onerror = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rej(new Error("worker")); };
+          w.postMessage({ seq: id, file: file, comp: p.meta.tc, top: top, tiles: job.tiles });
+        });
+      });
+    }
+    function lane(w) {
+      if (stopped()) return Promise.reject(paused());
+      if (next >= jobs.length) return Promise.resolve();
+      var job = jobs[next++];
+      var run = w && !failed ? viaWorker(w, job).catch(function () { failed = true; return chunkOnPage(p, job, top); })
+                             : chunkOnPage(p, job, top);
+      return run.then(function (entries) { ran(job, entries); return lane(w); });
+    }
+    var lanes = [];
+    try {
+      if (typeof Worker === "function") for (var i = 0; i < workerCount(); i++) workers.push(new Worker("index-worker.js"));
+    } catch (e) { workers = []; }
+    if (!workers.length) lanes.push(lane(null));
+    else workers.forEach(function (w) { lanes.push(lane(w)); });
+    function end() { workers.forEach(function (w) { try { w.terminate(); } catch (e) {} }); }
+    return Promise.all(lanes).then(function () {
+      end();
+      var idx = ix.done();
       p.index = idx;
       p.meta.words = idx.length;
       return writeFile(p.dir, "search.json", JSON.stringify(idx));
-    });
+    }, function (e) { end(); throw e; });
   }
   function loadIndex(p) {
     if (p.index) return Promise.resolve(p.index);
@@ -609,7 +661,7 @@
         OC.search(p.index, q, center, limit || 8).forEach(function (e) { hits.push({ e: e, p: p }); });
       });
       var qf = OC.latin(OC.fold(q));
-      function starts(e) { return OC.latin(OC.fold(e[0])).indexOf(qf) === 0 ? 0 : 1; }
+      function starts(e) { var f = OC.latin(OC.fold(e[0])); return f === qf ? -1 : f.indexOf(qf) === 0 ? 0 : 1; }
       hits.sort(function (a, b) {
         var sa = starts(a.e), sb = starts(b.e);
         if (sa !== sb) return sa - sb;
@@ -1156,7 +1208,7 @@
     var r = rows[p.meta.id];
     if (!r) return;
     var m = p.meta, g = progress[m.id], active = job && job.id === m.id, txt;
-    if (m.state === "ready") txt = t("st.ready");
+    if (m.state === "ready") txt = p.reindexing && g ? t("st.index", { p: pct(m.id) }) : t("st.ready");
     else if (p.err) txt = t("st.err", { e: p.err });
     else if (active && g && g.phase === "plan") txt = t("st.plan");
     else if (active && g && g.phase === "index") txt = t("st.index", { p: pct(m.id) });
@@ -1367,6 +1419,26 @@
         startJob(resume, true);
         toast(t("resumed", { n: resume.meta.name }));
       } else setTimeout(autoUpdate, 8000);
+      setTimeout(reindexOld, 20000);
+    });
+  }
+  // MAP-IDX: a pack indexed before 12-24 stopped at 250,000 names in
+  // tile order. Its index is built again once, in the background, from
+  // the chunks already on this device (no network); the old index
+  // answers until the new one is written.
+  var OLD_CAP = 250000;
+  function reindexOld() {
+    if (job) { setTimeout(reindexOld, 60000); return; }
+    var p = readyPacks().filter(function (x) { return x.meta.words === OLD_CAP && !x.reindexing; })[0];
+    if (!p) return;
+    var my = { id: p.meta.id, paused: false, deleted: false, reindex: true };
+    p.reindexing = true;
+    progress[p.meta.id] = { done: 0, total: 1, phase: "index" };
+    buildSearch(p, my).then(function () { return saveMeta(p); }).catch(function () {}).then(function () {
+      delete progress[p.meta.id];
+      p.reindexing = false;
+      renderList();
+      if (p.meta.words !== OLD_CAP) setTimeout(reindexOld, 5000);
     });
   }
 

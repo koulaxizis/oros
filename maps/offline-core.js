@@ -31,7 +31,7 @@
   var MAX_ZOOM = 15;               // Protomaps builds stop at 15
   var CHUNK_GAP = 32768;           // bytes of gap two tiles may have and share a request
   var CHUNK_MAX = 4 * 1048576;     // bytes per download request
-  var MAX_INDEX = 250000;          // search entries per pack
+  var MAX_INDEX = 600000;          // search entries per pack (MAP-IDX: was 250000, cut in tile order)
   var LAT_MAX = 85.0511287798;
 
   // tz[z] = number of tiles in all zoom levels below z = (4^z − 1) / 3
@@ -423,7 +423,9 @@
     return parts;
   }
   // → { <layer name>: { extent, features: [{ type 1|2|3, props, geom }] } }
-  function decodeMvt(u8) {
+  // keep(layer, props) → false leaves a feature out before its geometry
+  // is decoded (the search index only wants named things: MAP-IDX).
+  function decodeMvt(u8, keep) {
     var p = { buf: u8, pos: 0 }, layers = {};
     while (p.pos < u8.length) {
       var tag = readVarint(p), f = Math.floor(tag / 8), w = tag & 7;
@@ -460,6 +462,7 @@
           var k = keys[r.tags[i]], v = vals[r.tags[i + 1]];
           if (k !== undefined && v !== undefined && v !== null) props[k] = v;
         }
+        if (keep && !keep(name, props)) return;
         feats.push({ type: r.type, props: props, geom: geometry(r.cmds, r.type) });
       });
       if (name) layers[name] = { extent: extent, features: feats };
@@ -531,20 +534,73 @@
     });
     return out;
   }
+  // Only what indexTile can use: a name or a house number with a street.
+  function namedFeature(layer, pr) {
+    if (SKIP_LAYERS[layer]) return false;
+    if (typeof pr.name === "string" && pr.name.trim()) return true;
+    var hn = pr["addr:housenumber"] || pr.housenumber || pr.addr_housenumber;
+    var st = pr["addr:street"] || pr.street || pr.addr_street;
+    return !!(hn && st);
+  }
+  // The names of one tile's bytes (as stored: gzip when comp is 2 is
+  // undone by the caller). Lower zooms give place names only.
+  function indexTileBytes(u8, z, x, y, top) {
+    var keep = z < top ? function (layer, pr) { return layer === "places" && namedFeature(layer, pr); } : namedFeature;
+    return indexTile(decodeMvt(u8, keep), z, x, y);
+  }
+  // Which entries stay when a pack has more names than the cap: places,
+  // then streets, then other named things, then house numbers.
+  function indexRank(e) {
+    var k = e[2] || "";
+    if (k.indexOf("places:") === 0) return 0;
+    if (k === "roads:street") return 1;
+    if (/:address$/.test(k)) return 3;
+    return 2;
+  }
   // Merge entries: the same name and kind within about 2 km is one
-  // entry (a street cut by tile edges).
-  function buildIndex(entries, cap) {
-    var seen = {}, out = [];
-    for (var i = 0; i < entries.length; i++) {
-      var e = entries[i];
-      var key = fold(e[0]) + "|" + e[2] + "|" + Math.round(e[3] * 50) + "|" + Math.round(e[4] * 50);
-      if (seen[key]) continue;
-      seen[key] = 1;
-      out.push(e);
-      if (out.length >= (cap || MAX_INDEX)) break;
+  // entry (a street cut by tile edges). An Indexer takes them as they
+  // come, so a big pack never holds its duplicates (MAP-IDX).
+  function indexKey(e) { return fold(e[0]) + "|" + e[2] + "|" + Math.round(e[3] * 50) + "|" + Math.round(e[4] * 50); }
+  function Indexer(cap) {
+    this.cap = cap || MAX_INDEX;
+    this.seen = new Set();
+    this.out = [];
+    this.full = [0, 0, 0, 0];      // per rank: entries left out over the cap
+  }
+  Indexer.prototype.add = function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], key = indexKey(e);
+      if (this.seen.has(key)) continue;
+      this.seen.add(key);
+      this.out.push(e);
     }
+    // over twice the cap: drop the lowest ranks now, keep memory flat
+    if (this.out.length > this.cap * 2) this.trim();
+  };
+  Indexer.prototype.trim = function () {
+    if (this.out.length <= this.cap) return;
+    var by = [[], [], [], []];
+    this.out.forEach(function (e) { by[indexRank(e)].push(e); });
+    var out = [], left = this.cap;
+    for (var r = 0; r < 4; r++) {
+      var take = by[r].slice(0, Math.max(0, left));
+      this.full[r] += by[r].length - take.length;
+      out = out.concat(take);
+      left -= take.length;
+    }
+    this.out = out;
+  };
+  Indexer.prototype.done = function () {
+    this.trim();
+    var out = this.out;
+    this.out = []; this.seen = new Set();
     out.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
     return out;
+  };
+  function buildIndex(entries, cap) {
+    var ix = new Indexer(cap);
+    ix.add(entries);
+    return ix.done();
   }
   function normIndex(arr) {
     if (!Array.isArray(arr)) return [];
@@ -570,7 +626,9 @@
       var e = index[i];
       if (!e._f) e._f = latin(fold(e[0] + (e[1] ? " | " + e[1].split("|").join(" | ") : "")));
       var f = e._f, score;
-      if (f.indexOf(q) === 0 || f.indexOf("| " + q) >= 0) score = 0;
+      // a name that is the query itself first: «Πανεπιστημίου» the street before Πανεπιστημιούπολη
+      if (("| " + f + " |").indexOf("| " + q + " |") >= 0) score = -1;
+      else if (f.indexOf(q) === 0 || f.indexOf("| " + q) >= 0) score = 0;
       else {
         var all = true, prefix = true, sf = " " + f.replace(/[(\-,./'"«]/g, " ");
         for (var w = 0; w < words.length; w++) {
@@ -582,7 +640,7 @@
       }
       var kr = KIND_RANK[e[2]];
       var d = center ? Math.pow(e[3] - center[0], 2) + Math.pow((e[4] - center[1]) * Math.cos(center[0] * Math.PI / 180), 2) : 0;
-      hits.push({ e: e, s: score * 10 + (kr === undefined ? 5 : kr), d: d });
+      hits.push({ e: e, s: (score + 1) * 10 + (kr === undefined ? 5 : kr), d: d });
     }
     hits.sort(function (a, b) { return a.s - b.s || a.d - b.d; });
     return hits.slice(0, limit || 8).map(function (h) { return h.e; });
@@ -665,7 +723,7 @@
     parseHeader: parseHeader, headerProblem: headerProblem, headerSig: headerSig, parseDir: parseDir, findEntry: findEntry,
     resolve: resolve, sizesByZoom: sizesByZoom, makePack: makePack, packToBin: packToBin, binToPack: binToPack, lookup: lookup,
     decodeMvt: decodeMvt, kindOf: kindOf, detailOf: detailOf,
-    fold: fold, latin: latin, indexTile: indexTile, buildIndex: buildIndex, normIndex: normIndex, search: search,
+    fold: fold, latin: latin, indexTile: indexTile, indexTileBytes: indexTileBytes, Indexer: Indexer, indexRank: indexRank, buildIndex: buildIndex, MAX_INDEX: MAX_INDEX, normIndex: normIndex, search: search,
     latestBuild: latestBuild, fmtBytes: fmtBytes, okUrl: okUrl, normMeta: normMeta
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
