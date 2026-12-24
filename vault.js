@@ -911,19 +911,27 @@
   //   "absent"  — no file here
   //   "remote"  — already identical to the cloud's version
   //   "clean"   — exactly what was last synced: safe to replace/remove
+  //   "behind"  — the content the cloud's version was made from (VD-BEHIND)
   //   "changed" — something else: local work, hands off
   function localState(path, cached, remote) {
     return FS().stat(path).then(function (st) {
       if (st.dir) return "changed";
       var couldBeCached = !!cached && (typeof cached.s !== "number" || cached.s === st.size);
       var couldBeRemote = !!remote && (typeof remote.s !== "number" || remote.s === st.size);
-      if (!couldBeCached && !couldBeRemote) return "changed";   // size alone settles it
+      // VD-BEHIND: the cloud's version names the content it was made from.
+      var couldBeBehind = !!remote && typeof remote.b === "string";
+      if (!couldBeCached && !couldBeRemote && !couldBeBehind) return "changed";   // size alone settles it
       return FS().read(path)
         .then(function (blob) { return blob.arrayBuffer(); })
         .then(function (buf) { return VC().sha256Hex(buf); })
         .then(function (hash) {
           if (remote && hash === remote.h) return "remote";
           if (cached && hash === cached.h) return "clean";
+          // VD-BEHIND (2026-12-24): the local file is the very content the
+          // cloud's newer version was made from (its writer held it as its
+          // base): nothing here is newer, whatever the queue or a lost base
+          // says. It is replaced like a clean file.
+          if (remote && typeof remote.b === "string" && hash === remote.b) return "behind";
           return "changed";
         });
     }, function (e) {
@@ -1111,13 +1119,15 @@
           // cloud's newer version takes the path unless the path is queued
           // AGAIN while it downloads. Keeping the base sent it back up over
           // the newer version (the shared folder, 2026-12-23 19:15 UTC).
+          // VD-BEHIND: "behind" (the local file is what the cloud's version
+          // was made from) is replaced the same way.
           var seqBefore = queued ? getQueueMap()[path] : undefined;
           return downloadObject(entry).then(function (plain) {
             if (queueHas(path) && state !== "absent") {
-              if (state !== "clean" || getQueueMap()[path] !== seqBefore) return null;   // edited while downloading
+              if ((state !== "clean" && state !== "behind") || getQueueMap()[path] !== seqBefore) return null;   // edited while downloading
               return localState(path, cached, entry).then(function (now) {
                 if (now === "remote") { lm.files[path] = entry; setLocalManifest(lm); queueDrop(path); return null; }
-                if (now !== "clean" || getQueueMap()[path] !== seqBefore) return null;   // edited meanwhile: stays local work
+                if ((now !== "clean" && now !== "behind") || getQueueMap()[path] !== seqBefore) return null;   // edited meanwhile: stays local work
                 return ownWrite(path, new Blob([plain], {
                   type: entry.mime || "application/octet-stream"
                 })).then(function () {
@@ -1307,7 +1317,9 @@
               var base = lm.files[path], now = cloud.manifest.files[path];
               // A base the cloud no longer lists (cloud.rev: a manifest exists)
               // was deleted elsewhere: it is not sent back up either.
-              if (base && base.h === hash && ((now && typeof now.h === "string" && now.h !== hash) || (!now && cloud.rev !== null))) {
+              // VD-BEHIND: nor a file the cloud's version was made from.
+              if ((base && base.h === hash && ((now && typeof now.h === "string" && now.h !== hash) || (!now && cloud.rev !== null))) ||
+                  (now && typeof now.h === "string" && now.h !== hash && now.b === hash)) {
                 done[path] = snap[path];
                 return null;
               }
@@ -1317,6 +1329,10 @@
                 m: nowIso(),
                 mime: blob.type || "application/octet-stream"
               };
+              // VD-BEHIND: the content this version was made from (this
+              // device's base), so a device still holding that content
+              // knows it is behind, not a change of its own.
+              if (base && typeof base.h === "string" && base.h !== hash && base.v !== 1) entry.b = base.h;
               // Upload only if this content is NOT already stored —
               // copies / renames / re-pushes of identical content
               // cost one existence probe, not a transfer.

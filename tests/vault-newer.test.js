@@ -13,7 +13,10 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { BinDropbox, vaultDevice, cloudPaths } = require("./vault-harness");
+const { BinDropbox, vaultDevice, cloudPaths, rewriteCloud } = require("./vault-harness");
+// VD-BEHIND (2026-12-24) settles a version that names the content it was
+// made from; VD-NEWER is for versions that do not (orOS Drive, older orOS).
+const noBase = (dev) => rewriteCloud(dev, (doc) => { Object.values(doc.files).forEach((e) => { delete e.b; }); return doc; });
 
 const P = "/internal/Claude/Κοινό/inbox/orOS.md";
 const copies = (paths) => paths.filter((p) => p.includes("(conflict "));
@@ -36,6 +39,7 @@ test("an old copy on a device that lost its base never replaces the newer cloud 
   loseBase(B);
   await A.write(P, "v1\nv2 (newer, from A)");
   await A.vault.sync("hide");
+  await noBase(A);
 
   await B.vault.sync("hide");
   assert.equal(await textOf(B, P), "v1\nv2 (newer, from A)", "the newer version is at the path");
@@ -62,6 +66,7 @@ test("a second pass after the base is lost again makes no second copy and change
   loseBase(B);
   await A.write(P, "v2");
   await A.vault.sync("hide");
+  await noBase(A);
   await B.vault.sync("hide");
   loseBase(B);
   await B.vault.sync("hide");
@@ -118,6 +123,7 @@ test("without a known write time the local file stays at its path (as before)", 
   loseBase(B);
   await A.write(P, "v2");
   await A.vault.sync("hide");
+  await noBase(A);
   await B.vault.sync("hide");
   assert.equal(await textOf(B, P), "v1");
 });
