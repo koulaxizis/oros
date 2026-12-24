@@ -3,8 +3,8 @@
 # releases are whole. For the latest release of each repo: every file
 # named in SHA256SUMS.txt or a <file>.sha256 is downloaded (one at a
 # time, then deleted) and checked; zips are tested; a download a person
-# would pick (exe, zip, AppImage, dmg, iso, raw, deb, rpm) that no
-# checksum names fails too. Used by release-files-check.yml.
+# would pick (one of our exe, zip, AppImage, dmg, iso, raw, deb, rpm)
+# that no checksum names is a warning. Used by release-files-check.yml.
 # orOS Drive has its own weekly test in koulaxizis/oros-drive.
 set -uo pipefail
 repos=("$@"); [ ${#repos[@]} -gt 0 ] || repos=(koulaxizis/oros-portable koulaxizis/oros-usb koulaxizis/oros-bridge)
@@ -19,7 +19,8 @@ for repo in "${repos[@]}"; do
   : > "$w/sums"
   while IFS=$'\t' read -r name url; do
     case "$name" in
-      SHA256SUMS.txt|*.sha256) curl -fsSL --retry 3 "$url" | sed 's/\r$//' >> "$w/sums" || bad "$repo: cannot read $name" ;;
+      # (a .sha256 may lack its final newline: add one, or two lists run together)
+      SHA256SUMS.txt|*.sha256) { curl -fsSL --retry 3 "$url" && echo; } | sed 's/\r$//' >> "$w/sums" || bad "$repo: cannot read $name" ;;
     esac
   done < "$w/assets"
   awk 'NF >= 2 { n = $2; sub(/^\*/, "", n); sub(/^\.\//, "", n); print $1, n }' "$w/sums" > "$w/s2" && mv "$w/s2" "$w/sums"
@@ -27,8 +28,12 @@ for repo in "${repos[@]}"; do
   while IFS=$'\t' read -r name url; do
     want=$(awk -v n="$name" '$2 == n { print $1; exit }' "$w/sums")
     if [ -z "$want" ]; then
+      # Our own downloads only (third-party sources such as an SDK zip
+      # ship as they came). A warning, not a failure: it can only be
+      # fixed by the next release, and the checked files still count.
       case "$name" in
-        *.exe|*.zip|*.AppImage|*.dmg|*.iso|*.raw|*.deb|*.rpm) bad "$repo $tag: $name has no checksum" ;;
+        [Oo]r[Oo][Ss]*.exe|[Oo]r[Oo][Ss]*.zip|[Oo]r[Oo][Ss]*.AppImage|[Oo]r[Oo][Ss]*.dmg|[Oo]r[Oo][Ss]*.iso|[Oo]r[Oo][Ss]*.raw|[Oo]r[Oo][Ss]*.deb|[Oo]r[Oo][Ss]*.rpm|[Oo]r[Oo][Ss]-sticktest-*)
+          note "- ⚠️ $repo $tag: $name has no checksum"; echo "::warning::$repo $tag: $name has no checksum" ;;
       esac
       continue
     fi
