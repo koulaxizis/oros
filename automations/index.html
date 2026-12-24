@@ -91,6 +91,8 @@
           <input type="number" id="f-min" min="1" max="120" step="1" inputmode="numeric"></label>
         <label class="fld" id="days-row" hidden><span data-i18n="f.days">Days before</span>
           <input type="number" id="f-days" min="1" max="60" step="1" inputmode="numeric"></label>
+        <label class="fld" id="dir-row" hidden><span data-i18n="f.dir">Only from this folder (optional)</span>
+          <input type="text" id="f-dir" maxlength="1024" data-i18n-ph="f.dirHint" spellcheck="false" autocomplete="off"></label>
         <label class="fld" id="amount-row" hidden><span data-i18n="f.amount">Amount</span>
           <input type="text" id="f-amount" inputmode="decimal" maxlength="12"></label>
         <label class="fld" id="word-row"><span data-i18n="f.word">Only when it says (optional)</span>
@@ -104,6 +106,10 @@
           </div>
         </div>
         <div id="wd-row" class="wd" role="group" data-i18n-aria="f.days"></div>
+        <label class="fld" id="nth-row"><span data-i18n="f.nth">Which day</span>
+          <select id="f-nth"></select></label>
+        <label class="fld" id="wdn-row" hidden><span data-i18n="f.wdn">Day of the week</span>
+          <select id="f-wdn"></select></label>
         <label class="fld" id="md-row"><span data-i18n="f.md">Day of the month</span>
           <select id="f-md"></select></label>
         <label class="fld" id="date-row"><span data-i18n="f.date">Date</span>

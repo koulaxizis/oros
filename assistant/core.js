@@ -3149,14 +3149,14 @@
   var TOOL_RULE = {
     name: "propose_rule",
     description: "Write an automation rule for the Automations app: when something happens, do some steps. " +
-      "when.type: day (every day, or only on weekdays; at HH:MM), month (day_of_month 1-31, -1 = last day; at), year (date MM-DD; at), " +
+      "when.type: day (every day, or only on weekdays; at HH:MM), month (day_of_month 1-31, -1 = last day; or week_of_month 1-4 / -1 = last with weekday 0 Sunday … 6 Saturday, e.g. the first Thursday; at), year (date MM-DD; at), " +
       "once (date YYYY-MM-DD; at), open (when orOS opens), manual (only when the owner taps Run), notice (a notice arrives from app, any app when app is empty; word = only when it has this word), " +
       "event (event: todo.done = a task is done, habits.done = a habit is ticked, water.goal = the water goal is reached, fitness.done = a workout ends, webhook.in = the incoming webhook set up in Automations gets a message, bridge.pdf / bridge.photo / bridge.file = a new PDF, photo or other file lands in a folder Bridge watches on the computer; timesheet.start / timesheet.stop = a Timesheet timer starts / stops; event.soon = minutes_before (1-120) an event of the day starts; goal.sales = today's till sales in Stock reach goal; goal.spent = this month's spending in Budget passes goal (goal in money units, required for goal.*); base.add / base.change = a record is added / a field changes in Base, text 'Base › Table · Title · Field: value'; " +
       "forms.answer = a form gets a new answer (text: the form's title); invoices.paid = an invoice is paid in full (text 'number · client · total'); " +
       "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); " +
       "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); " +
       "stock.low = a product falls to its reorder level in Stock (text 'product · quantity'); scanpdf.signed = a signature request comes back signed (text 'document · signer'); " +
-      "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* and in the text for base.*, matched in the title for event.soon and event.ahead, not used for goal.*). " +
+      "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* (folder = only files from that watched folder, e.g. C:\\Users\\me\\Documents\\Invoices) and in the text for base.*, matched in the title for event.soon and event.ahead, not used for goal.*). " +
       "For notice and event rules only_days and from/to (HH:MM) limit when it runs. " +
       "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional), event (title, days_later, start HH:MM: a Calendar event), " +
       "note (title, text), mail (subject, body, to: a draft), budget (amount in euros, income true for money in, note), open (app id), timer (minutes, label), ask (text: a question for the Assistant), " +
@@ -3177,6 +3177,9 @@
           at: { type: "string", description: "HH:MM, 24 hours." },
           weekdays: { type: "array", items: { type: "number" }, description: "day: 0 Sunday … 6 Saturday; empty = every day." },
           day_of_month: { type: "number" },
+          week_of_month: { type: "number", description: "month: 1-4 = the first … fourth, -1 = the last weekday of the month (with weekday)." },
+          weekday: { type: "number", description: "month with week_of_month: 0 Sunday … 6 Saturday." },
+          folder: { type: "string", description: "bridge.*: only files from this watched folder on the computer." },
           date: { type: "string" },
           app: { type: "string", description: "notice: the app id the notice comes from." },
           event: { type: "string", "enum": RULE_EVENTS.slice() },
@@ -7042,8 +7045,10 @@
     var when = { t: wn.type, at: wn.at, wd: wn.weekdays, md: wn.day_of_month, date: wn.date, app: wn.app || "", ev: wn.event, word: wn.word };
     if (wn.event === "event.soon" && wn.minutes_before !== undefined) when.min = wn.minutes_before;
     if (wn.event === "event.ahead" && wn.days_before !== undefined) when.days = wn.days_before;
+    if (wn.type === "month" && wn.week_of_month !== undefined && wn.week_of_month !== null) { when.nth = wn.week_of_month; when.wdn = wn.weekday; delete when.md; }
+    if (typeof wn.folder === "string" && wn.folder.trim()) when.dir = wn.folder;
     if (AC.GOALS && AC.GOALS[wn.event]) when.amount = typeof wn.goal === "number" && wn.goal > 0 ? Math.round(wn.goal * 100) : 0;
-    if (!AC.cleanWhen(when)) return { ok: false, err: "when is not valid (check type, at, date, day_of_month, app, event, or goal for goal.*)." };
+    if (!AC.cleanWhen(when)) return { ok: false, err: "when is not valid (check type, at, date, day_of_month or week_of_month with weekday, app, event, or goal for goal.*)." };
     if (when.t === "notice" && when.app && has && !has(when.app)) return { ok: false, err: "the app " + when.app + " is not installed." };
     if (!steps.length) return { ok: false, err: "give at least one step." };
     if (steps.length > AC.MAX_ACTIONS) return { ok: false, err: "at most " + AC.MAX_ACTIONS + " steps." };

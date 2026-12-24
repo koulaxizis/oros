@@ -9,6 +9,7 @@
 //   rule = { id, m, name, on, when, do: [action] }
 //   when = { t: "day",   at: "HH:MM", wd: [0-6] }   (wd empty = every day)
 //        | { t: "month", at, md: 1-31 | -1 }      (-1 = the last day)
+//        | { t: "month", at, nth: 1-4 | -1, wdn: 0-6 }   (NTH-1: the first … fourth / last Thursday)
 //        | { t: "year",  at, date: "MM-DD" }
 //        | { t: "once",  at, date: "YYYY-MM-DD" }
 //        | { t: "open" }                          (orOS opens, once a day)
@@ -114,6 +115,7 @@
   var OVERDUE_DAYS = 7;                          // invoices.overdue: only documents this many days late at most
   var SOON_MIN = 10, SOON_MAX = 120;
   var WORD_MAX = 60;
+  var DIR_MAX = 1024;   // DIR-1, the bridge's own limit for a folder path
   var SIG_KEY_MAX = 200;
   var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards"];
   // SB2: steps this device does by itself, with no tap and no data
@@ -205,6 +207,11 @@
       }
       var eword = line(w.word, WORD_MAX);
       if (eword) ew.word = eword;
+      // DIR-1: a bridge rule may name the watched folder the file is in.
+      if (bridgeEvent(w.ev)) {
+        var edir = line(w.dir, DIR_MAX);
+        if (edir) ew.dir = edir;
+      }
       return ew;
     }
     var at = HM_RE.test(w.at) ? w.at : "09:00";
@@ -218,6 +225,10 @@
       return { t: "day", at: at, wd: wd.length === 7 ? [] : wd };
     }
     if (w.t === "month") {
+      if (w.nth !== undefined && w.nth !== null && w.nth !== "") {
+        var nth = int(w.nth, -1, 4), wdn = int(w.wdn, 0, 6);
+        return nth === null || nth === 0 || wdn === null ? null : { t: "month", at: at, nth: nth, wdn: wdn };
+      }
       var md = int(w.md, -1, 31);
       return md === null || md === 0 ? null : { t: "month", at: at, md: md };
     }
@@ -423,6 +434,14 @@
     return true;
   }
   // Folding for the word match: lower case, no accents, final σ.
+  // DIR-1: the folder a bridge file came from is the rule's folder or
+  // one below it (slashes either way, case ignored, no trailing slash).
+  function dirKey(s) { return String(s || "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase(); }
+  function inDir(got, want) {
+    if (typeof got !== "string" || !got) return false;
+    var g = dirKey(got), d = dirKey(want);
+    return !!d && (g === d || g.indexOf(d + "/") === 0);
+  }
   function fold(s) {
     s = String(s || "").toLowerCase();
     if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -451,6 +470,7 @@
     else if (w0.ev === "event.ahead" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.days || AHEAD_DEF))) return null;
     else if (GOALS[w0.ev] && !(typeof sig.n === "number" && sig.n >= w0.amount)) return null;
     if (w0.word && fold(sig.text).indexOf(fold(w0.word)) < 0) return null;
+    if (w0.dir && !inDir(sig.dir, w0.dir)) return null;
     if (!inWindow(rule["if"], now)) return null;
     return rule.id + "@s" + hash(sig.kind + "|" + sig.name + "|" + sig.key.slice(0, SIG_KEY_MAX));
   }
@@ -569,6 +589,11 @@
   }
   function hits(when, day) {
     if (when.t === "day") return !when.wd.length || when.wd.indexOf(day.getDay()) >= 0;
+    if (when.t === "month" && when.nth) {
+      if (day.getDay() !== when.wdn) return false;
+      if (when.nth === -1) return day.getDate() + 7 > lastDay(day.getFullYear(), day.getMonth());
+      return Math.ceil(day.getDate() / 7) === when.nth;
+    }
     if (when.t === "month") {
       var last = lastDay(day.getFullYear(), day.getMonth());
       var want = when.md === -1 ? last : Math.min(when.md, last);   // the 31st is the 30th in April
@@ -639,6 +664,10 @@
       "from": "Automations",
       "when.notice": "When any app posts a notice", "when.noticeApp": "When {app} posts a notice",
       "when.word": " with \u201c{word}\u201d",
+      "when.dir": " in {dir}",
+      "when.nth": "Every {nth} {day} of the month",
+      "nth.1": "first", "nth.2": "second", "nth.3": "third", "nth.4": "fourth", "nth.last": "last",
+      "nth.1n": "first", "nth.2n": "second", "nth.3n": "third", "nth.4n": "fourth", "nth.lastn": "last",
       "ev.todo.done": "When I finish a task", "ev.habits.done": "When I tick a habit",
       "ev.water.goal": "When I reach my water goal", "ev.fitness.done": "When I finish a workout",
       "ev.timesheet.start": "When I start a Timesheet timer", "ev.timesheet.stop": "When I stop a Timesheet timer",
@@ -712,6 +741,10 @@
       "from": "Αυτοματισμοί",
       "when.notice": "Όταν οποιαδήποτε εφαρμογή στέλνει ειδοποίηση", "when.noticeApp": "Όταν έρχεται ειδοποίηση από: {app}",
       "when.word": " με \u00ab{word}\u00bb",
+      "when.dir": " στο {dir}",
+      "when.nth": "Κάθε {nth} {day} του μήνα",
+      "nth.1": "πρώτη", "nth.2": "δεύτερη", "nth.3": "τρίτη", "nth.4": "τέταρτη", "nth.last": "τελευταία",
+      "nth.1n": "πρώτο", "nth.2n": "δεύτερο", "nth.3n": "τρίτο", "nth.4n": "τέταρτο", "nth.lastn": "τελευταίο",
       "ev.todo.done": "Όταν τελειώνω μια εργασία", "ev.habits.done": "Όταν τσεκάρω μια συνήθεια",
       "ev.water.goal": "Όταν φτάνω τον στόχο για νερό", "ev.fitness.done": "Όταν τελειώνω μια προπόνηση",
       "ev.timesheet.start": "Όταν ξεκινώ χρονόμετρο στο Timesheet", "ev.timesheet.stop": "Όταν σταματώ χρονόμετρο στο Timesheet",
@@ -863,14 +896,19 @@
       return nt + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "event") {
+      var dirT = when.dir ? sub(w(lang, "when.dir"), { dir: when.dir }) : "";
       var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.min || SOON_MIN,
         amount: when.amount ? amountText(when.amount, lang) : w(lang, "amt.some") });
-      return et + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
+      return et + dirT + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "day") {
       if (!when.wd.length) return w(lang, "when.day") + at;
       var order = [1, 2, 3, 4, 5, 6, 0].filter(function (n) { return when.wd.indexOf(n) >= 0; });
       return sub(w(lang, "when.wd"), { days: order.map(function (n) { return w(lang, "ws." + n); }).join(", ") }) + at;
+    }
+    if (when.t === "month" && when.nth) {
+      var nk = "nth." + (when.nth === -1 ? "last" : when.nth) + (when.wdn === 6 ? "n" : "");
+      return sub(w(lang, "when.nth"), { nth: w(lang, nk), day: w(lang, "wd." + when.wdn) }) + at;
     }
     if (when.t === "month") return (when.md === -1 ? w(lang, "when.monthLast") : sub(w(lang, "when.month"), { n: when.md })) + at;
     if (when.t === "year") { var p = MD_RE.exec(when.date); return sub(w(lang, "when.year"), { date: +p[2] + "/" + +p[1] }) + at; }
@@ -1059,7 +1097,7 @@
     whenText: whenText, actText: actText, notice: notice, pending: pending,
     OUT: OUT, cleanUrl: cleanUrl, hostOf: hostOf, outbound: outbound, outSteps: outSteps,
     LOCAL: LOCAL, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
-    EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
+    EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, inDir: inDir, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
     templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
     CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };

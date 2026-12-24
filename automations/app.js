@@ -39,6 +39,9 @@
       "f.on": "On",
       "w.day": "Every day or on some days", "w.month": "Every month", "w.year": "Every year", "w.once": "Once",
       "w.open": "When orOS opens (once a day)", "md.last": "The last day",
+      "f.nth": "Which day", "f.wdn": "Day of the week", "nth.date": "A date (1st, 2nd …)",
+      "nth.pick.1": "The first", "nth.pick.2": "The second", "nth.pick.3": "The third", "nth.pick.4": "The fourth", "nth.pick.-1": "The last",
+      "f.dir": "Only from this folder (optional)", "f.dirHint": "e.g. C:\\Users\\…\\Documents\\Invoices",
       "w.manual": "Only when I tap Run", "btn.run": "Run", "btn.runAria": "Run {name} now", "ev.aheadPick": "Some days before an event in Calendar",
       "f.days": "Days before", "err.days": "Days: from 1 to {n}.",
       "w.notice": "When an app posts a notice", "w.event": "When something happens",
@@ -122,6 +125,9 @@
       "f.on": "Ενεργός",
       "w.day": "Κάθε μέρα ή κάποιες μέρες", "w.month": "Κάθε μήνα", "w.year": "Κάθε χρόνο", "w.once": "Μία φορά",
       "w.open": "Όταν ανοίγει το orOS (μία φορά τη μέρα)", "md.last": "Η τελευταία μέρα",
+      "f.nth": "Ποια μέρα", "f.wdn": "Μέρα της εβδομάδας", "nth.date": "Ημερομηνία (1η, 2η …)",
+      "nth.pick.1": "Η πρώτη", "nth.pick.2": "Η δεύτερη", "nth.pick.3": "Η τρίτη", "nth.pick.4": "Η τέταρτη", "nth.pick.-1": "Η τελευταία",
+      "f.dir": "Μόνο από αυτόν τον φάκελο (προαιρετικό)", "f.dirHint": "π.χ. C:\\Users\\…\\Documents\\Τιμολόγια",
       "w.manual": "Μόνο όταν πατώ Εκτέλεση", "btn.run": "Εκτέλεση", "btn.runAria": "Εκτέλεση του {name} τώρα", "ev.aheadPick": "Λίγες μέρες πριν από ένα γεγονός του Ημερολογίου",
       "f.days": "Μέρες πριν", "err.days": "Μέρες: από 1 έως {n}.",
       "w.notice": "Όταν μια εφαρμογή στέλνει ειδοποίηση", "w.event": "Όταν συμβαίνει κάτι",
@@ -418,6 +424,12 @@
     var md = $("f-md");
     for (var i = 1; i <= 31; i++) md.appendChild(new Option(String(i), String(i)));
     md.appendChild(new Option(t("md.last"), "-1"));
+    // NTH-1: "the first Thursday" and the like.
+    var nth = $("f-nth");
+    nth.appendChild(new Option(t("nth.date"), ""));
+    ["1", "2", "3", "4", "-1"].forEach(function (n) { nth.appendChild(new Option(t("nth.pick." + n), n)); });
+    var wdn = $("f-wdn");
+    WD_ORDER.forEach(function (n) { wdn.appendChild(new Option(C.STRINGS[LANG] && C.STRINGS[LANG]["wd." + n] || C.STRINGS.en["wd." + n], String(n))); });
     var ev = $("f-ev");
     C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
     var iw = $("if-wd");
@@ -456,7 +468,10 @@
   function showWhen() {
     var k = $("f-when").value;
     $("wd-row").hidden = k !== "day";
-    $("md-row").hidden = k !== "month";
+    var nth = k === "month" && !!$("f-nth").value;
+    $("nth-row").hidden = k !== "month";
+    $("md-row").hidden = k !== "month" || nth;
+    $("wdn-row").hidden = !nth;
     $("date-row").hidden = k !== "year" && k !== "once";
     var sig = k === "notice" || k === "event";
     $("at-row").hidden = k === "open" || k === "manual" || sig;
@@ -466,6 +481,7 @@
     var ev = k === "event" ? $("f-ev").value : "";
     $("min-row").hidden = ev !== "event.soon";
     $("days-row").hidden = ev !== "event.ahead";
+    $("dir-row").hidden = !C.bridgeEvent(ev);
     $("amount-row").hidden = !C.GOALS[ev];
     $("word-row").hidden = !sig || !!C.GOALS[ev];
     $("if-box").hidden = !sig;
@@ -486,6 +502,9 @@
       cb.checked = Array.isArray(w.wd) && w.wd.indexOf(+cb.value) >= 0;
     });
     $("f-md").value = String(w.md || 1);
+    $("f-nth").value = w.t === "month" && w.nth ? String(w.nth) : "";
+    $("f-wdn").value = String(w.t === "month" && w.nth ? w.wdn : 4);
+    $("f-dir").value = w.dir || "";
     var now = new Date();
     $("f-date").value = w.t === "once" ? w.date :
       w.t === "year" ? now.getFullYear() + "-" + w.date : C.ymdOf(Date.now());
@@ -742,7 +761,10 @@
     if (k === "day") {
       when = { t: "day", at: at, wd: [].filter.call($("wd-row").querySelectorAll("input"), function (c) { return c.checked; })
         .map(function (c) { return +c.value; }) };
-    } else if (k === "month") when = { t: "month", at: at, md: +$("f-md").value };
+    } else if (k === "month") {
+      when = $("f-nth").value ? { t: "month", at: at, nth: +$("f-nth").value, wdn: +$("f-wdn").value }
+        : { t: "month", at: at, md: +$("f-md").value };
+    }
     else if (k === "year") when = { t: "year", at: at, date: String($("f-date").value).slice(5) };
     else if (k === "once") when = { t: "once", at: at, date: $("f-date").value };
     else if (k === "notice") when = { t: "notice", app: $("f-napp").value, word: $("f-word").value.trim() };
@@ -751,6 +773,7 @@
       when = { t: "event", ev: ev, word: C.GOALS[ev] ? "" : $("f-word").value.trim() };
       if (ev === "event.soon") when.min = Math.floor(+$("f-min").value) || 0;
       if (ev === "event.ahead") when.days = Math.floor(+$("f-days").value) || 0;
+      if (C.bridgeEvent(ev) && $("f-dir").value.trim()) when.dir = $("f-dir").value.trim();
       if (C.GOALS[ev]) when.amount = Math.round(parseFloat(String($("f-amount").value).replace(",", ".")) * 100) || 0;
     }
     else if (k === "manual") when = { t: "manual" };
@@ -1026,6 +1049,7 @@
     });
     $("empty-tpl").addEventListener("click", showTemplates);
     $("f-when").addEventListener("change", showWhen);
+    $("f-nth").addEventListener("change", showWhen);
     $("f-ev").addEventListener("change", showWhen);
     wirePc();
     $("add-act").addEventListener("click", function () {
