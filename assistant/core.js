@@ -7057,7 +7057,7 @@
       acts.push(c);
     });
     if (bad.length) return { ok: false, err: bad.join(" ") };
-    var raw = { id: "new", name: args.name, on: true, when: when, "do": acts };
+    var raw = { id: "new", name: args.name, on: false, when: when, "do": acts };   // comes in off (Chris 2026-12-24)
     if (when.t === "notice" || when.t === "event") raw["if"] = { wd: wn.only_days, from: wn.from, to: wn.to };
     var rule = AC.cleanRule(raw);
     if (!rule) return { ok: false, err: "the rule is not valid." };

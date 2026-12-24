@@ -939,6 +939,7 @@
       var nr = C.cleanRule(Object.assign({}, target.newRule, { id: "new" }));
       // An address is allowed only by the person, here (wave A5).
       if (nr) nr["do"].forEach(function (a) { delete a.ok; });
+      if (nr) nr.on = false;            // a proposed rule comes in off: only the person turns it on (Chris 2026-12-24)
       if (nr) edit(null, nr); else toast(t("badRule"));
     }
   };
