@@ -901,7 +901,8 @@
     if (on) box.style.setProperty("--wg-on", on);
     Object.keys(cards).forEach(function (k) {
       var c = cards[k];
-      c.head.textContent = nameOf(k);
+      var nm = nameOf(k);
+      if (c.head.textContent !== nm) c.head.textContent = nm;   // MEM-SLOW: no new text node on every tick
       c.node.draggable = !strip() && !!(root.matchMedia && root.matchMedia("(pointer: fine)").matches);
       call(function () { PAINT[k](c, force); });
     });

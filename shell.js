@@ -7283,7 +7283,39 @@
   }
 
   var stMenuKey = "";   // ST-1 S2: the hourglasses the menu was drawn with
+  // MEM-SLOW (laptop tests 12-24): background events (a sync every
+  // minute, its failures, the account e-mail…) rebuilt the whole menu
+  // (~2,000 nodes) and the desktop and Dock with it, while nobody saw
+  // the menu: CPU and garbage all day on a kiosk. A closed menu that was
+  // drawn once is only marked; it is drawn again when it opens (a class
+  // watch, so every way of opening it is covered). The desktop and Dock
+  // still follow at once when the apps or the language changed.
+  var menuDirty = false, menuLaunchSig = "";
+  function menuAppsSig() {
+    var a = [state.lang];
+    for (var i = 0; i < state.apps.length; i++) a.push(state.apps[i].id + ":" + (state.apps[i].name || "") + ":" + (state.apps[i].icon || ""));
+    return a.join("|");
+  }
   function renderMenu() {
+    var m0 = document.getElementById("app-menu");
+    if (m0 && m0.firstChild && !m0.classList.contains("open")) {
+      menuDirty = true;
+      var sig = menuAppsSig();
+      if (sig !== menuLaunchSig) { menuLaunchSig = sig; if (window.orosLauncher) window.orosLauncher.refresh(); }
+      return;
+    }
+    menuDirty = false;
+    menuLaunchSig = menuAppsSig();
+    renderMenuNow();
+  }
+  (function () {
+    var m = document.getElementById("app-menu");
+    if (!m || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      if (menuDirty && m.classList.contains("open")) renderMenu();
+    }).observe(m, { attributes: true, attributeFilter: ["class"] });
+  })();
+  function renderMenuNow() {
     if (window.orosScreenTime && window.orosScreenTime.overKey) stMenuKey = window.orosScreenTime.overKey();
     var menu = document.getElementById("app-menu");
     // SH-B3 (form rebuild discipline): this function rebuilds the whole
@@ -12915,9 +12947,13 @@
     // DOM is touched only when state/html/title actually changed
     // (same doctrine as autoSyncDot — no per-second repaint churn).
     function paintChip(st, html, title) {
+      // MEM-SLOW: compared with the html last given, not chip.innerHTML
+      // (the browser writes the SVG back differently, so that never
+      // matched and the chip was rebuilt every second)
       if (chip.getAttribute("data-state") === st &&
-          chip.innerHTML === html && chip.title === title) return;
+          chip.__wxHtml === html && chip.title === title) return;
       chip.setAttribute("data-state", st);
+      chip.__wxHtml = html;
       chip.innerHTML = html;
       chip.title = title;
       chip.setAttribute("aria-label", title);   // SH-R11: chip content is icon +
