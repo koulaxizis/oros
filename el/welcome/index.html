@@ -82,11 +82,13 @@
       border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 12px 0 0; font-size: 14px; }
     @media (forced-colors: active) { h1 mark { background: none; text-decoration: underline; } .note { border-left-color: CanvasText; } }
     button.btn { border: 1px solid var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
-    #tour-dlg { padding: 0; border: 1px solid var(--border); border-radius: 12px; background: #000; width: min(96vw, 1100px, calc((100vh - 120px) * 16 / 9)); max-width: none; overflow: visible; }
+    #tour-dlg { padding: 0; border: 1px solid var(--border); border-radius: 12px; background: #000; width: min(96vw, 1100px, calc((100vh - 150px) * 16 / 9)); max-width: none; overflow: visible; }
     #tour-dlg::backdrop { background: rgba(0, 0, 0, .78); }
     #tour-dlg video { display: block; width: 100%; height: auto; border-radius: 12px; }
     #tour-dlg form { position: absolute; top: -48px; right: 0; margin: 0; }
     #tour-dlg .x { min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 18px; cursor: pointer; }
+    #tour-dlg .credit { position: absolute; left: 0; right: 0; bottom: -36px; width: fit-content; margin: 0 auto; padding: 3px 12px; border-radius: 999px; background: rgba(0, 0, 0, .75); text-align: center; font-size: 13px; color: #cfc6b0; }
+    #tour-dlg .credit a { color: inherit; }
     #tour-dlg .x:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     /* RSS-1: follow What's new; a dialog only on a press. */
     .follow { margin-top: 32px; }
@@ -270,6 +272,7 @@
   <dialog id="tour-dlg" aria-label="">
     <form method="dialog"><button class="x" value="close" aria-label="">✕</button></form>
     <video controls playsinline preload="none" width="1280" height="720"></video>
+    <p class="credit">Music made in orOS Studio with NULL JSFX · <a href="/welcome/MUSIC-LICENCE.txt">CC BY-NC-SA 4.0</a></p>
   </dialog>
 </main>
 <script src="/welcome/welcome.js"></script>
