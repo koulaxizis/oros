@@ -127,3 +127,10 @@ test("Λ2: the spell checker reads AF flag aliases", () => {
   assert.ok(d.spell("walks") && d.spell("walked") && d.spell("cats"));
   assert.ok(!d.spell("cated"));
 });
+
+test("Λ5: a change tells orOS USB's System extension, and its Languages shelf opens Settings at Language & search", () => {
+  const LJ = read("langs.js"), SH = read("shell.js");
+  assert.match(LJ, /root\.document\.dispatchEvent\(new root\.CustomEvent\("oros-langs-changed"\)\)/);
+  assert.match(SH, /setAttribute\("data-oros-app-open-at", "1"\)/);
+  assert.match(SH, /if \(id === "settings\/language"\) \{ if \(hasApp\("settings"\)\) window\.__orosOpenAt\("settings", \{ section: "language" \}\); return; \}/);
+});

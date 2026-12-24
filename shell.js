@@ -6716,8 +6716,12 @@
   // Its "Try orOS's own first" opens an orOS app by id (event
   // "oros-app-open"); only an app this orOS lists, the normal way.
   document.documentElement.setAttribute("data-oros-app-open", "1");
+  // LANG-DL Λ5: "settings/language" opens Settings at Language & search
+  // (the center's Languages shelf); data-oros-app-open-at says it may.
+  document.documentElement.setAttribute("data-oros-app-open-at", "1");
   document.addEventListener("oros-app-open", function (e) {
     var id = String((e && e.detail) || "");
+    if (id === "settings/language") { if (hasApp("settings")) window.__orosOpenAt("settings", { section: "language" }); return; }
     if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
     openAppById(id);
   });

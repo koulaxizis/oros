@@ -275,6 +275,10 @@
     try {
       if (Object.keys(m).length) root.localStorage.setItem(KEY, JSON.stringify(m)); else root.localStorage.removeItem(KEY);
     } catch (e) {}
+    // Λ5: orOS USB's System extension listens (the browser's spell-check
+    // dictionaries follow); from Settings in its frame the top page hears
+    // the storage event as well. No details travel with it.
+    try { root.document.dispatchEvent(new root.CustomEvent("oros-langs-changed")); } catch (e) {}
   }
 
   // One part after the other, so the progress is honest; a part that
