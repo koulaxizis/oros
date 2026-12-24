@@ -992,3 +992,8 @@ html[data-oros-motion="reduce"] .my-win.my-play { animation: none; }
 .tl-list > summary { cursor: pointer; margin: 6px 0; }
 .tl-list ul { margin: 6px 0 0; padding-left: 18px; }
 .tl-list li { margin: 6px 0; }
+[data-k="tools-off"] progress { width: 100%; height: 10px; margin: 6px 0; }
+.tl-check { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.tl-check ul { margin: 6px 0; padding-left: 18px; }
+.tl-check li { margin: 4px 0; overflow-wrap: anywhere; }
+.tl-check .tl-no { opacity: .75; }

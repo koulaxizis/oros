@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.87.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.88.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -4975,6 +4975,22 @@
   lateWhen(function () {
     if (SOLO) { try { soloBadgeTick(); } catch (e) {} }
     try { if (window.orosWidgets && window.orosWidgets.refresh) window.orosWidgets.refresh(); } catch (e) {}
+  });
+
+  // PACKS-1 (ΑΥΤ-2): once a day, online, and only on a device that kept
+  // offline packs (Settings › System › Tools › Without internet), what
+  // the mirrors changed in them is fetched again (packs.js refresh()).
+  lateWhen(function () {
+    try {
+      if (!localStorage.getItem("oros-packs-kept") || !navigator.onLine) return;
+      var at = +localStorage.getItem("oros-packs-at") || 0;
+      if (Date.now() - at < DAY_MS) return;
+      localStorage.setItem("oros-packs-at", String(Date.now()));
+      var s = document.createElement("script");
+      s.src = "packs.js?v=" + encodeURIComponent(APP_VERSION);
+      s.onload = function () { if (window.OrosPacks) window.OrosPacks.refresh().then(null, function () {}); };
+      document.body.appendChild(s);
+    } catch (e) {}
   });
 
   // Launch shortcuts (manifest "shortcuts", long-press on the app
@@ -11382,6 +11398,24 @@
         { name: "RNNoise 0.1.1", url: "https://github.com/xiph/rnnoise",
           by: "Jean-Marc Valin, Xiph.Org Foundation, Mozilla, Amazon", lic: "BSD-3-Clause",
           k: "cr.rnnoise" },
+        { name: "Pandoc 3.14 (pandoc-wasm 1.2.0)", url: "https://pandoc.org/",
+          by: "John MacFarlane and Pandoc contributors; pandoc-wasm by Tweag I/O, Johannes Wilm and contributors", lic: "GPL-2.0-or-later; MIT (pandoc-wasm)",
+          k: "cr.pandoc" },
+        { name: "browser_wasi_shim 0.4.2", url: "https://github.com/bjorn3/browser_wasi_shim",
+          by: "bjorn3 and contributors", lic: "MIT OR Apache-2.0",
+          k: "cr.wasi-shim" },
+        { name: "ImageMagick 7.1.2 (magick-wasm 0.0.47)", url: "https://imagemagick.org/",
+          by: "ImageMagick Studio LLC; magick-wasm by Dirk Lemstra; the bundled libraries' authors (libheif, libde265, libraw, libaom, libjxl, libwebp, libtiff and others)", lic: "ImageMagick License; Apache-2.0 (magick-wasm); LGPL and others (libraries, see NOTICE)",
+          k: "cr.magick" },
+        { name: "KaTeX 0.19.1", url: "https://katex.org/",
+          by: "Khan Academy and other contributors", lic: "MIT",
+          k: "cr.katex" },
+        { name: "sql.js 1.17.0 (SQLite)", url: "https://sql.js.org/",
+          by: "sql.js authors; SQLite by D. Richard Hipp and others", lic: "MIT; public domain (SQLite)",
+          k: "cr.sqljs" },
+        { name: "isomorphic-git 1.45.16 (with buffer 6.0.3)", url: "https://isomorphic-git.org/",
+          by: "the isomorphic-git authors; buffer, base64-js and ieee754 by Feross Aboukhadijeh and others", lic: "MIT; BSD-3-Clause (ieee754)",
+          k: "cr.isogit" },
         { name: "Whisper tiny and base (ONNX export by Xenova)", url: "https://huggingface.co/Xenova/whisper-tiny",
           by: "OpenAI; ONNX export by Joshua Lochner", lic: "MIT; Apache-2.0 (export)",
           k: "cr.whisper-tiny" },

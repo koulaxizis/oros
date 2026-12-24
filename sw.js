@@ -215,6 +215,8 @@ var PRECACHE_URLS = [
   "tools.json",
   "byhand.json",
   "./shell.js",
+  "./packs.js",
+  "./packs.json",
   "./sync.js",
   "./fs.js",
   "./dialogs.js",
@@ -616,6 +618,31 @@ var PRECACHE_URLS = [
   "kanban/search.js",
   "notes/",
   "notes/index.html",
+  "mathkit/mathkit.js",
+  "mathkit/mathkit.css",
+  "vendor/katex/katex.min.js",
+  "vendor/katex/katex.min.css",
+  "vendor/katex/LICENSE",
+  "vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+  "vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+  "vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+  "vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+  "vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+  "vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Script-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
   "notes/notes.css",
   "notes/expire.js",
   "notes/notes.js",
@@ -1077,6 +1104,12 @@ var PRECACHE_URLS = [
   "help/topics/sync.en.txt",
   "help/topics/tool-blender.el.txt",
   "help/topics/tool-blender.en.txt",
+  "help/topics/tool-comfyui.el.txt",
+  "help/topics/tool-comfyui.en.txt",
+  "help/topics/tool-kiwix-desktop.el.txt",
+  "help/topics/tool-kiwix-desktop.en.txt",
+  "help/topics/tool-libreoffice.el.txt",
+  "help/topics/tool-libreoffice.en.txt",
   "help/topics/tool-exiftool.el.txt",
   "help/topics/tool-exiftool.en.txt",
   "help/topics/tool-ffmpeg.el.txt",
@@ -1764,6 +1797,7 @@ var PRECACHE_URLS = [
   "converter/index.html",
   "converter/converter.css",
   "converter/registry.js",
+  "converter/anyformat.js",
   "converter/core.js",
   "converter/converter.js",
   "converter/help.en.txt",
@@ -2057,6 +2091,19 @@ var PRECACHE_URLS = [
   "stickies/today.js",
   "pad/",
   "pad/index.html",
+  "pad/run.js",
+  "pad/run.html",
+  "pad/runner.js",
+  "vendor/sqljs/sql-wasm.js",
+  "vendor/sqljs/sql-wasm.wasm",
+  "vendor/sqljs/LICENSE",
+  "pad/git.js",
+  "pad/gitfs.js",
+  "vendor/isomorphic-git/index.umd.min.js",
+  "vendor/isomorphic-git/buffer.min.js",
+  "vendor/isomorphic-git/LICENSE",
+  "vendor/isomorphic-git/NOTICE",
+  "vendor/isomorphic-git/index.umd.min.js.LICENSE.txt",
   "pad/sitecheck.js",
   "pad/app.css",
   "pad/core.js",
@@ -3033,7 +3080,7 @@ self.addEventListener("install", function (event) {
 
 // ---------- Activate: purge old caches ----------
 self.addEventListener("activate", function (event) {
-  var keep = [SHELL_CACHE, RUNTIME_CACHE, TILE_CACHE, LANG_CACHE, NULLFX_CACHE, SOUNDS_CACHE, "oros-television-api", SHARE_INBOX, STRICT_CACHE, FOCUS_CACHE, STATUS_CACHE];
+  var keep = [SHELL_CACHE, RUNTIME_CACHE, TILE_CACHE, LANG_CACHE, NULLFX_CACHE, SOUNDS_CACHE, "oros-television-api", SHARE_INBOX, STRICT_CACHE, FOCUS_CACHE, STATUS_CACHE, PACK_CACHE];
   // SW-I: Add a guard against slow cache cleanup blocking claim.
   // If cleanup takes >30s (extreme), we still want to claim clients
   // to restore online/offline functionality. The background cleanup
@@ -3279,6 +3326,82 @@ function strictFetch(event, url) {
   }));
 }
 
+// ---------- Offline packs (PACK_CACHE, PACKS-1, ΑΥΤ-2) ----------
+// packs.js keeps model files, translation files and some vendor/ files
+// in "oros-packs" (outlives releases) under the exact address an app
+// asks for, each with X-Oros-Sha. Such an address is answered from
+// there first, so every app finds them with no network. A vendor/ file
+// is answered only while its mark is the one this release's packs.json
+// gives (a release that changes the file never gets an old copy); a
+// mirror file is answered as kept (packs.js refresh() replaces what the
+// mirrors changed). The list is read at start and again when packs.js
+// says it changed ("oros-packs-changed").
+var PACK_CACHE = "oros-packs";
+var PACK_RE = /^https:\/\/koulaxizis\.github\.io\/oros-(models(-vision|-large)?|tools)\/|\/vendor\/(ort|tesseract|bergamot)\//;
+var packMarks = null, packLocal = null;
+function packBase() {
+  try { return new URL("./", self.location.href).href; } catch (e) { return ""; }
+}
+function packLoad() {
+  return Promise.resolve().then(packRead).then(function (r) {
+    var m = new Map(), loc = new Map(), base = packBase();
+    r[0].forEach(function (e) { if (e[1]) m.set(e[0], e[1]); });
+    var d = r[1];
+    if (d && Array.isArray(d.packs)) d.packs.forEach(function (p) {
+      (p.local || []).forEach(function (l) { if (l && typeof l.p === "string" && /^vendor\//.test(l.p) && l.sha) loc.set(base + l.p, l.sha); });
+    });
+    packMarks = m; packLocal = loc;
+  }).catch(function () { packMarks = new Map(); packLocal = new Map(); });
+}
+function packRead() {
+  var kept = caches.open(PACK_CACHE).then(function (c) {
+    return c.keys().then(function (ks) {
+      return Promise.all(ks.map(function (q) {
+        return c.match(q).then(function (r) { return [q.url, r ? r.headers.get("X-Oros-Sha") : null]; });
+      }));
+    });
+  });
+  var base = packBase();
+  // This release's precached packs.json, by exact key (SW-K1).
+  var defs = (base ? caches.open(SHELL_CACHE).then(function (c) { return c.match(base + "packs.json", { ignoreVary: true }); }) : Promise.resolve(null)).then(function (r) {
+    return r ? r.json() : null;
+  }).catch(function () { return null; });
+  return Promise.all([kept, defs]);
+}
+var packReady = Promise.resolve().then(packLoad);
+self.addEventListener("message", function (event) {
+  var m = event.data;
+  if (m && m.t === "oros-packs-changed") { packReady = packLoad(); event.waitUntil(packReady); }
+});
+function packServes(key) {
+  var mk = packMarks && packMarks.get(key);
+  if (!mk) return false;
+  if (key.indexOf(self.location.origin + "/") === 0) return !!packLocal && packLocal.get(key) === mk;
+  return true;
+}
+// true when this request was answered (from the pack, or after the
+// list was read at a cold start).
+function packFetch(event, request, url) {
+  if (!PACK_RE.test(url.href)) return false;
+  var key = url.origin + url.pathname;
+  if (packMarks && !packServes(key)) return false;
+  event.respondWith(packReady.then(function () {
+    if (!packServes(key)) return fetch(request);
+    return caches.open(PACK_CACHE).then(function (c) { return c.match(key); }).then(function (hit) {
+      if (!hit) return fetch(request);
+      // orOS Portable / installers / USB: the file is on the stick, once
+      // for every profile (oros-portable launcher/packs.go).
+      if (hit.headers.get("X-Oros-Where") === "stick") {
+        return fetch(self.location.origin + "/__oros/packs/f/" + key.replace(/^https:\/\//, ""), { cache: "no-store" }).then(function (r) {
+          return r.ok ? r : fetch(request);
+        }, function () { return fetch(request); });
+      }
+      return hit;
+    });
+  }));
+  return true;
+}
+
 self.addEventListener("fetch", function (event) {
   var request = event.request;
 
@@ -3304,6 +3427,9 @@ self.addEventListener("fetch", function (event) {
   if (request.method !== "GET") return;
 
   var url = new URL(request.url);
+
+  // PACKS-1: a file kept for use without internet (above).
+  if (packFetch(event, request, url)) return;
 
   // MAPS-TILES: tile servers are cross-origin, but they are pure
   // raster GETs — cache-first gives us offline maps for every

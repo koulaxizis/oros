@@ -3,6 +3,14 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.88.00
+- **orOS without internet in one tap.** Settings › System › Tools › Without internet keeps voices, dictation, translation, text recognition and the picture, sound and search AI on this device, so orOS works with no internet from the first day.
+- **Convert anything.** The Converter turns documents (Word, ODT, EPUB, PowerPoint, HTML, Markdown, LaTeX, Typst …), pictures (HEIC, RAW, PSD → JPEG, PNG, WebP, AVIF, JPEG XL …), videos and sound (MP4, WebM, MKV, MOV, MP3, WAV, FLAC, Ogg, M4A) into other formats. The document and picture engines download once and then work without internet. Files › Convert to another format… opens it for the files you picked.
+- **Equations.** Write LaTeX between $ signs in Notes, Wiki and Flashcards, or use Equation… in Writer, Slides and Layout.
+- **Pad runs code.** A JavaScript console and SQL on your CSV files and Base tables, in a sealed box.
+- **Pad has Git.** Make a folder of your orOS disk a repository: commits, branches, history; clone, pull and push through your own proxy.
+- **Extras.** Help › Tools and Settings › Tools list LibreOffice, Kiwix Desktop and ComfyUI as extras, each with a guide; the Software Center installs them.
+
 ## Version 10.87.00
 - **Series after an order and win-back in Newsletter.** A series of mails can now start when someone orders in your shop (only after the first order, or again after some months) or when someone has not ordered for some months (a few people a day, longest gone first). orOS reads the shop's orders once a day with the keys you already have. New series start off; you turn them on.
 - **Claude and the Assistant work with series and issues.** They can list your series and issues with their counts (no opens or clicks), make or change a series (never turning it on), keep an issue as a template, and make a template or a draft from HTML (cleaned first; a draft is never sent by them).

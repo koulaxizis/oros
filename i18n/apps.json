@@ -631,6 +631,12 @@
    ]
   },
   {
+   "app": "mathkit",
+   "files": [
+    "mathkit/mathkit.js"
+   ]
+  },
+  {
    "app": "maze",
    "files": [
     "maze/maze.js"
@@ -779,7 +785,9 @@
    "app": "pad",
    "files": [
     "pad/app.js",
-    "pad/devui.js"
+    "pad/devui.js",
+    "pad/git.js",
+    "pad/run.js"
    ]
   },
   {

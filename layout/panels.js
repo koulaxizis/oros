@@ -2563,6 +2563,7 @@
       { label: t("more.setup"), fn: setupDlg },
       { label: t("more.story"), disabled: !(it && it.t === "text"), fn: function () { LY.story.open(it.id); } },
       { label: t("more.text"), fn: function () { LY.io.importText(); } },
+      { label: LY.io.mathWord("btn") + "…", disabled: !window.OrosMath || !doc, fn: function () { LY.io.placeEquation(it && it.t === "img" && it.mx ? it.id : null); } },
       { label: t("more.links"), fn: linksDlg },
       { label: t("more.compare"), fn: compareDlg },
       { label: t("more.house"), fn: function () { LY.house.open(); } },
