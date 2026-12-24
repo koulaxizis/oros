@@ -28,6 +28,7 @@
       "btn.remove": "Remove step", "btn.do": "Open in {app}", "btn.use": "Use",
       "standalone": "Opened outside orOS: rules are saved, but they run only inside orOS.",
       "sec.rules": "My rules", "sec.log": "Recent runs on this device",
+      "start.title": "First steps", "start.text": "Here are three example rules, all off. Open one to see how it reads: when something happens, what orOS does. Turn it on, change it to suit you, or delete it, and make your own with New rule.", "start.tag": "Example, off",
       "empty": "No rules yet. A rule says when something happens and what orOS does then. Start from a ready-made one or make your own.",
       "log.empty": "Nothing has run yet.",
       "tpl.title": "Ready-made rules", "tpl.hint": "Pick one: you can change it before you save it.",
@@ -37,6 +38,8 @@
       "f.on": "On",
       "w.day": "Every day or on some days", "w.month": "Every month", "w.year": "Every year", "w.once": "Once",
       "w.open": "When orOS opens (once a day)", "md.last": "The last day",
+      "w.manual": "Only when I tap Run", "btn.run": "Run", "btn.runAria": "Run {name} now", "ev.aheadPick": "Some days before an event in Calendar",
+      "f.days": "Days before", "err.days": "Days: from 1 to {n}.",
       "w.notice": "When an app posts a notice", "w.event": "When something happens",
       "f.app": "App", "f.anyApp": "Any app", "f.ev": "What", "f.word": "Only when it says (optional)",
       "f.if": "Only on these days and hours (optional)", "f.from": "From", "f.to": "Until",
@@ -57,7 +60,7 @@
       "wh.title": "Incoming webhook", "wh.hint": "An address other services (n8n, Home Assistant, a form) can post a small JSON to. A rule with \u201cWhen a webhook arrives\u201d then runs on this device.",
       "wh.url": "Your address (keep it secret)", "wh.copy": "Copy address", "wh.rot": "New address", "wh.off": "Turn off", "wh.start": "Turn on",
       "wh.privacy": "What arrives is encrypted on the relay to a key only this device has, kept until this device picks it up, and never logged. The relay sees it in plain text as it arrives.",
-      "wh.exp": "Renewed by itself while orOS is used; it stops after 7 days without orOS on this device.", "wh.copied": "Address copied",
+      "wh.exp": "Renewed by itself while orOS is used; it stops after 30 days without orOS on this device.", "wh.until": "Without orOS on this device it stops on {date}.", "wh.lost": "The last address expired on {date}. Turn it on again and give the new address to the services that call it.", "wh.copied": "Address copied",
       "wh.rotAsk": "The old address stops working at once and anything waiting is deleted. Make a new one?",
       "wh.err": "The relay could not be reached. Try again later.",
       "x.text": "Text", "x.items": "Tasks, one per line", "x.newList": "In a new list named (optional)",
@@ -107,6 +110,7 @@
       "btn.remove": "Αφαίρεση βήματος", "btn.do": "Άνοιγμα στο {app}", "btn.use": "Χρήση",
       "standalone": "Άνοιξε έξω από το orOS: οι κανόνες αποθηκεύονται, αλλά τρέχουν μόνο μέσα στο orOS.",
       "sec.rules": "Οι κανόνες μου", "sec.log": "Πρόσφατες εκτελέσεις σε αυτή τη συσκευή",
+      "start.title": "Πρώτα βήματα", "start.text": "Εδώ είναι τρεις κανόνες για παράδειγμα, όλοι κλειστοί. Άνοιξε έναν για να δεις πώς διαβάζεται: πότε συμβαίνει κάτι, τι κάνει τότε το orOS. Άναψέ τον, άλλαξέ τον όπως σε βολεύει ή σβήσ' τον, και φτιάξε δικούς σου με το Νέος κανόνας.", "start.tag": "Παράδειγμα, κλειστός",
       "empty": "Δεν υπάρχουν κανόνες ακόμα. Ένας κανόνας λέει πότε συμβαίνει κάτι και τι κάνει τότε το orOS. Ξεκίνα από έναν έτοιμο ή φτιάξε τον δικό σου.",
       "log.empty": "Δεν έχει τρέξει τίποτα ακόμα.",
       "tpl.title": "Έτοιμοι κανόνες", "tpl.hint": "Διάλεξε έναν: μπορείς να τον αλλάξεις πριν τον αποθηκεύσεις.",
@@ -116,6 +120,8 @@
       "f.on": "Ενεργός",
       "w.day": "Κάθε μέρα ή κάποιες μέρες", "w.month": "Κάθε μήνα", "w.year": "Κάθε χρόνο", "w.once": "Μία φορά",
       "w.open": "Όταν ανοίγει το orOS (μία φορά τη μέρα)", "md.last": "Η τελευταία μέρα",
+      "w.manual": "Μόνο όταν πατώ Εκτέλεση", "btn.run": "Εκτέλεση", "btn.runAria": "Εκτέλεση του {name} τώρα", "ev.aheadPick": "Λίγες μέρες πριν από ένα γεγονός του Ημερολογίου",
+      "f.days": "Μέρες πριν", "err.days": "Μέρες: από 1 έως {n}.",
       "w.notice": "Όταν μια εφαρμογή στέλνει ειδοποίηση", "w.event": "Όταν συμβαίνει κάτι",
       "f.app": "Εφαρμογή", "f.anyApp": "Οποιαδήποτε εφαρμογή", "f.ev": "Τι", "f.word": "Μόνο όταν γράφει (προαιρετικό)",
       "f.if": "Μόνο αυτές τις μέρες και ώρες (προαιρετικό)", "f.from": "Από", "f.to": "Έως",
@@ -136,7 +142,7 @@
       "wh.title": "Εισερχόμενο webhook", "wh.hint": "Μια διεύθυνση όπου άλλες υπηρεσίες (n8n, Home Assistant, μια φόρμα) στέλνουν ένα μικρό JSON. Τότε τρέχει σε αυτή τη συσκευή ένας κανόνας με «Όταν έρχεται webhook».",
       "wh.url": "Η διεύθυνσή σου (κράτα τη μυστική)", "wh.copy": "Αντιγραφή διεύθυνσης", "wh.rot": "Νέα διεύθυνση", "wh.off": "Απενεργοποίηση", "wh.start": "Ενεργοποίηση",
       "wh.privacy": "Ό,τι φτάνει κρυπτογραφείται στο relay με κλειδί που έχει μόνο αυτή η συσκευή, μένει εκεί μέχρι να το πάρει η συσκευή και δεν καταγράφεται ποτέ. Το relay το βλέπει σε απλό κείμενο τη στιγμή που φτάνει.",
-      "wh.exp": "Ανανεώνεται μόνο του όσο χρησιμοποιείς το orOS· σταματά μετά από 7 μέρες χωρίς orOS σε αυτή τη συσκευή.", "wh.copied": "Η διεύθυνση αντιγράφηκε",
+      "wh.exp": "Ανανεώνεται μόνο του όσο χρησιμοποιείς το orOS· σταματά μετά από 30 μέρες χωρίς orOS σε αυτή τη συσκευή.", "wh.until": "Χωρίς orOS σε αυτή τη συσκευή σταματά στις {date}.", "wh.lost": "Η προηγούμενη διεύθυνση έληξε στις {date}. Ενεργοποίησέ το ξανά και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.", "wh.copied": "Η διεύθυνση αντιγράφηκε",
       "wh.rotAsk": "Η παλιά διεύθυνση σταματά αμέσως και ό,τι περιμένει διαγράφεται. Να φτιαχτεί νέα;",
       "wh.err": "Το relay δεν απαντά. Δοκίμασε ξανά αργότερα.",
       "x.text": "Κείμενο", "x.items": "Εργασίες, μία σε κάθε γραμμή", "x.newList": "Σε νέα λίστα με όνομα (προαιρετικό)",
@@ -295,8 +301,9 @@
         r["do"].map(function (a) { return a.a === "notify" ? t("a.notify").toLowerCase() : C.actText(a, BASE, appName); }).join(", ")));
       var missing = "";
       r["do"].forEach(function (a) { var n = C.needs(a); if (n && apps.length && apps.indexOf(n) < 0 && !missing) missing = n; });
+      if (C.isStarter(r)) main.appendChild(el("span", "sub dim", t("start.tag")));
       if (missing) main.appendChild(el("span", "sub warn", t("needs", { app: missing })));
-      else if (r.on && r.when.t !== "open" && r.when.t !== "notice" && r.when.t !== "event") {
+      else if (r.on && r.when.t !== "open" && r.when.t !== "notice" && r.when.t !== "event" && r.when.t !== "manual") {
         var nx = C.nextAt(r.when, now);
         main.appendChild(el("span", "sub dim", nx ? t("next", { when: fmtTime(nx) }) : t("never")));
       }
@@ -312,11 +319,19 @@
         if (!save(C.setOn(rules(), r.id, sw.checked, Date.now()))) toast(t("err.full"));
         render();
       });
+      // Β5: run any rule now (a manual rule only runs this way); the run
+      // sheet still asks a tap for every step that writes (AUTO-2).
+      var run = el("button", "chip small runbtn", "\u25b6 " + t("btn.run"));
+      run.type = "button";
+      run.setAttribute("aria-label", t("btn.runAria", { name: r.name || "" }));
+      run.addEventListener("click", function () { showRun(r, r.id + "@m" + Date.now().toString(36), Date.now()); });
       li.appendChild(main);
+      li.appendChild(run);
       li.appendChild(swBox);
       list.appendChild(li);
     });
     $("empty").hidden = data.rules.length > 0;
+    $("start").hidden = !data.rules.some(C.isStarter);
     renderLog();
   }
   function renderLog() {
@@ -330,6 +345,13 @@
       box.appendChild(li);
     });
     $("log-empty").hidden = items.length > 0;
+  }
+
+  // FIRST-STEPS: a list that never held a rule gets three example
+  // rules, off (core seedStarters; nothing runs until the person turns one on).
+  function seedStarters() {
+    var d = rules(), next = C.seedStarters(d, BASE);
+    if (next.rules.length !== d.rules.length) save(next);
   }
 
   // ---------- 6. Templates ----------
@@ -391,7 +413,7 @@
     for (var i = 1; i <= 31; i++) md.appendChild(new Option(String(i), String(i)));
     md.appendChild(new Option(t("md.last"), "-1"));
     var ev = $("f-ev");
-    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
+    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
     var iw = $("if-wd");
     WD_ORDER.forEach(function (n) {
       var lab = el("label", "wdbox");
@@ -431,14 +453,15 @@
     $("md-row").hidden = k !== "month";
     $("date-row").hidden = k !== "year" && k !== "once";
     var sig = k === "notice" || k === "event";
-    $("at-row").hidden = k === "open" || sig;
-    $("f-at").required = k !== "open" && !sig;
+    $("at-row").hidden = k === "open" || k === "manual" || sig;
+    $("f-at").required = k !== "open" && k !== "manual" && !sig;
     $("napp-row").hidden = k !== "notice";
     $("ev-row").hidden = k !== "event";
     var ev = k === "event" ? $("f-ev").value : "";
     $("min-row").hidden = ev !== "event.soon";
+    $("days-row").hidden = ev !== "event.ahead";
     $("amount-row").hidden = !C.GOALS[ev];
-    $("word-row").hidden = !sig || ev === "event.soon" || !!C.GOALS[ev];
+    $("word-row").hidden = !sig || !!C.GOALS[ev];
     $("if-box").hidden = !sig;
     $("ed-text").hidden = !sig;
     fillAddSelect();
@@ -464,6 +487,7 @@
     if (w.t === "event") $("f-ev").value = w.ev;
     $("f-word").value = w.word || "";
     $("f-min").value = String(w.min || 10);
+    $("f-days").value = String(w.days || C.AHEAD_DEF);
     $("f-amount").value = w.amount ? (w.amount / 100).toFixed(2).replace(/\.00$/, "") : "";
     var cond = src["if"] || {};
     [].forEach.call($("if-wd").querySelectorAll("input"), function (cb) {
@@ -718,10 +742,12 @@
     else if (k === "notice") when = { t: "notice", app: $("f-napp").value, word: $("f-word").value.trim() };
     else if (k === "event") {
       var ev = $("f-ev").value;
-      when = { t: "event", ev: ev, word: ev === "event.soon" || C.GOALS[ev] ? "" : $("f-word").value.trim() };
+      when = { t: "event", ev: ev, word: C.GOALS[ev] ? "" : $("f-word").value.trim() };
       if (ev === "event.soon") when.min = Math.floor(+$("f-min").value) || 0;
+      if (ev === "event.ahead") when.days = Math.floor(+$("f-days").value) || 0;
       if (C.GOALS[ev]) when.amount = Math.round(parseFloat(String($("f-amount").value).replace(",", ".")) * 100) || 0;
     }
+    else if (k === "manual") when = { t: "manual" };
     else when = { t: "open" };
     var r = { name: $("f-name").value.trim(), on: $("f-on").checked, when: when };
     if (k === "notice" || k === "event") {
@@ -737,6 +763,7 @@
     if ((r.when.t === "year" || r.when.t === "once") && !C.cleanWhen(r.when)) return t("err.date");
     if (r.when.t === "event" && C.GOALS[r.when.ev] && !(r.when.amount > 0)) return t("err.amount");
     if (r.when.t === "event" && r.when.ev === "event.soon" && !(r.when.min >= 1 && r.when.min <= C.SOON_MAX)) return t("err.min", { n: C.SOON_MAX });
+    if (r.when.t === "event" && r.when.ev === "event.ahead" && !(r.when.days >= 1 && r.when.days <= C.AHEAD_MAX)) return t("err.days", { n: C.AHEAD_MAX });
     var bad = r["do"].some(function (a) { return !C.cleanAction(a); });
     if (!r["do"].length || bad) return t("err.acts");
     var fileWhen = r.when.t === "event" && C.bridgeEvent(r.when.ev);
@@ -783,7 +810,8 @@
     rule["do"].forEach(function (a) {
       var li = el("li", "act");
       if (a.a === "notify") { li.appendChild(el("span", "", t("run.notice", { text: C.fill(a.text, at, BASE, h && h.said ? h.said(key) : "") }))); ul.appendChild(li); return; }
-      if ((C.LOCAL[a.a] || C.SELF[a.a]) && rule.id !== "try") { li.appendChild(el("span", "", t("run.local", { step: t("a." + a.a) }))); ul.appendChild(li); return; }
+      var manual = typeof key === "string" && key.indexOf(rule.id + "@m") === 0;   // Β5: tapped Run, so this device does them now
+      if ((C.LOCAL[a.a] || C.SELF[a.a]) && rule.id !== "try" && !manual) { li.appendChild(el("span", "", t("run.local", { step: t("a." + a.a) }))); ul.appendChild(li); return; }
       if (C.LOCAL[a.a] || C.SELF[a.a]) {
         li.appendChild(el("span", "grow", C.SELF[a.a] ? C.actText(a, BASE, appName) : t("a." + a.a)));
         var lb = el("button", "chip pri", t("btn.now"));
@@ -911,6 +939,7 @@
       var nr = C.cleanRule(Object.assign({}, target.newRule, { id: "new" }));
       // An address is allowed only by the person, here (wave A5).
       if (nr) nr["do"].forEach(function (a) { delete a.ok; });
+      if (nr) nr.on = false;            // a proposed rule comes in off: only the person turns it on (Chris 2026-12-24)
       if (nr) edit(null, nr); else toast(t("badRule"));
     }
   };
@@ -936,7 +965,9 @@
     $("wh-on").hidden = !st.on;
     $("wh-start").hidden = st.on;
     $("wh-url").value = st.url;
-    $("wh-exp").textContent = st.on ? t("wh.exp") : "";
+    var dt = function (ms) { try { return new Date(ms).toLocaleDateString(LANG, { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return new Date(ms).toDateString(); } };
+    $("wh-exp").textContent = st.on ? t("wh.exp") + (st.exp ? " " + t("wh.until", { date: dt(st.exp) }) : "")
+      : st.lost ? t("wh.lost", { date: dt(st.lost) }) : "";
   }
   function hookDo(fn) {
     var H = hookApi();
@@ -1001,6 +1032,7 @@
     inheritPalette();
     watchPalette();
     $("standalone").hidden = !!host();
+    seedStarters();
     render();
     takePending();
   }
