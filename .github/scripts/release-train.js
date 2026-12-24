@@ -24,9 +24,11 @@
 //   node .github/scripts/release-train.js --check   (offline: the file and
 //        the Drive APK pin in .github/oros-drive.env agree; tests run it)
 //
-// Cross-repo calls need the secret RELEASE_TOKEN (fine-grained, contents
-// and actions read/write on the companion repos). Without it the train
-// stops before it does anything and says so.
+// Publishing waits for Chris's Approve on the run (environment "release",
+// Waymark's one-click line, 2026-12-24); the job checks the approval is his
+// before it uses the token. Cross-repo calls need the secret RELEASE_TOKEN
+// of that environment (fine-grained, contents and actions read/write on the
+// companion repos). Without it the train stops before it does anything.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -126,6 +128,14 @@ function decide(entry, releases, majorYes) {
   return { act: 'dispatch' };
 }
 
+// The run's approvals as GitHub lists them ([{state, environments:[{name}],
+// user:{login}}]): the "release" environment must be approved by Chris.
+function checkApproval(approvals, approver) {
+  const ok = (approvals || []).some((a) => a && a.state === 'approved' && a.user && a.user.login === approver
+    && (a.environments || []).some((e) => e && e.name === 'release'));
+  return ok ? null : `The "release" environment of this run was not approved by ${approver}.`;
+}
+
 // ---- GitHub ----
 async function gh(token, method, url, body) {
   const res = await fetch('https://api.github.com' + url, {
@@ -147,6 +157,12 @@ async function run() {
   const token = process.env.RELEASE_TOKEN;
   if (!token) throw new Error('The secret RELEASE_TOKEN is missing (Settings > Secrets and variables > Actions). Nothing was published.');
   const waitMin = +(process.env.TRAIN_WAIT_MIN || 150);
+  if (process.env.RUN_ID && process.env.APPROVER) {
+    const approvals = await gh(process.env.GH_TOKEN, 'GET', `/repos/${OWNER}/oros/actions/runs/${process.env.RUN_ID}/approvals`);
+    const err = checkApproval(approvals, process.env.APPROVER);
+    if (err) throw new Error(err + ' Nothing was published.');
+    log(`approved by ${process.env.APPROVER}`);
+  }
 
   // Preflight: every entry of every stage, before anything changes.
   const problems = [];
@@ -210,6 +226,10 @@ if (require.main === module) {
   if (mode === '--check') {
     const errs = checkTrain(JSON.parse(fs.readFileSync(TRAIN, 'utf8')), fs.readFileSync(PIN, 'utf8'));
     if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
+    const t = JSON.parse(fs.readFileSync(TRAIN, 'utf8'));
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `empty=${t.stages.length ? 'false' : 'true'}\n`);
+    if (!t.stages.length) log('releases/train.json names no releases: nothing to publish.');
+    else t.stages.forEach((st, i) => log(`round ${t.train}, stage ${i + 1}: ${st.map((e) => `${e.repo} ${e.tag} (${e.how})`).join(', ')}`));
     console.log('releases/train.json is fine');
   } else if (mode === '--run') {
     run().catch((e) => { log('STOPPED: ' + e.message); process.exit(1); });
@@ -219,4 +239,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { parseTag, compareTags, isMajor, checkTrain, decide, REPOS };
+module.exports = { parseTag, compareTags, isMajor, checkTrain, decide, checkApproval, REPOS };

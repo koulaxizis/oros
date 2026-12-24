@@ -6,7 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { compareTags, isMajor, checkTrain, decide } = require('../.github/scripts/release-train.js');
+const { compareTags, isMajor, checkTrain, decide, checkApproval } = require('../.github/scripts/release-train.js');
 
 const pin = (v) => `commit=32cbb7773ac0f23ac84305c4271ea0ea03bdaa09\nversion=${v}\n`;
 const train = (stages, extra) => Object.assign({ ver: 1, train: '2026-12-28', stages, major_yes: {} }, extra);
@@ -83,4 +83,21 @@ test('an empty train does nothing and needs no token', () => {
   const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '..', '.github', 'scripts', 'release-train.js'), '--run'], { encoding: 'utf8', env: { PATH: process.env.PATH } });
   assert.strictEqual(r.status, 0, r.stderr);
   assert.match(r.stdout, /nothing to do/);
+});
+
+test('only Chris\'s Approve of the release environment lets the train publish', () => {
+  const ok = [{ state: 'approved', user: { login: 'koulaxizis' }, environments: [{ name: 'release' }] }];
+  assert.strictEqual(checkApproval(ok, 'koulaxizis'), null);
+  assert.match(checkApproval([], 'koulaxizis'), /not approved/);
+  assert.match(checkApproval([{ state: 'rejected', user: { login: 'koulaxizis' }, environments: [{ name: 'release' }] }], 'koulaxizis'), /not approved/);
+  assert.match(checkApproval([{ state: 'approved', user: { login: 'someone' }, environments: [{ name: 'release' }] }], 'koulaxizis'), /not approved/);
+  assert.match(checkApproval([{ state: 'approved', user: { login: 'koulaxizis' }, environments: [{ name: 'other' }] }], 'koulaxizis'), /not approved/);
+});
+
+test('--check says an empty train is empty, so nothing waits for an Approve', () => {
+  const os = require('os');
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'train-')), 'out');
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '..', '.github', 'scripts', 'release-train.js'), '--check'], { encoding: 'utf8', env: { PATH: process.env.PATH, GITHUB_OUTPUT: out } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(out, 'utf8'), /^empty=true$/m);
 });
