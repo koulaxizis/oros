@@ -4511,6 +4511,7 @@
     });
     host.appendChild(c1);
 
+    secTextLangs(host);
     if (s.osk) secOsk(host, s.osk);
     if (textRepl()) secTextRepl(host);
 
@@ -4555,6 +4556,26 @@
 
     if (window.OrosTranslate) secTranslation(host);
     else txLoad();
+  }
+
+  // LANG-DL (Λ1): Languages for your texts. settings/langs.js loads on
+  // the first open only (Settings size budget) and draws the card from
+  // ../langs.js (the oros-models catalogue) with these helpers.
+  var lgLoad = null;
+  function lgCtx() {
+    return { LANG: LANG, t: t, el: el, card: card, row: row, actions: actions, button: button,
+             confirmBtn: confirmBtn, render: render, loadScript: loadScript };
+  }
+  function secTextLangs(host) {
+    if (window.SettingsLangs) { window.SettingsLangs.draw(host, lgCtx()); return; }
+    var c = card(t("lg.title"), "device");
+    var wait = el("p", "hint", t("lg.loading"));
+    c.appendChild(wait);
+    host.appendChild(c);
+    if (!lgLoad) {
+      lgLoad = loadScript("langs.js");
+      lgLoad.then(function () { render(); }, function () { lgLoad = null; wait.textContent = t("dv.loadFail"); });
+    }
   }
 
   // Search by meaning (MEANING-1, the shell's semantic.js through

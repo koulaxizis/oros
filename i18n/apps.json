@@ -983,6 +983,7 @@
    "files": [
     "settings/core.js",
     "settings/fonts.js",
+    "settings/langs.js",
     "settings/screentime.js",
     "settings/search.js",
     "settings/tools.js"
