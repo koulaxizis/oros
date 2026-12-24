@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.91.00
+- **Claude and the Assistant see your saved automations.** Asked about Atelier, Photo Lab or Layout, they now list the automations you saved there, step by step. When you save an automation that Claude or the Assistant proposed, it shows in their list of changes too, on every device. Automations still run only when you press Run. See [Atelier](help:a/atelier).
+
 ## Version 10.90.00
 - **Coupons and abandoned carts on the Dashboard.** `Coupons` shows your shop's active coupons, most used first, with their uses this month and this year, the discount they gave, uses left and the last day. `Abandoned carts` shows how many carts were left with products in the last 7 days and this month, and their value. The shop counts them itself without names or emails. Both need Store Pulse 1.11 and orOS Connect 1.10 on the site. See [Dashboard](help:a/today).
 
