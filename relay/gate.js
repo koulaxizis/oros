@@ -1043,7 +1043,7 @@ export const TOOLS = [
   },
   {
     name: "files_upload",
-    description: "Brings a file of any kind (pictures, PDFs, fonts, audio, video, project files…; up to 512 MB) into Claude's folders on the orOS disk, also with orOS closed: this call gives a one-time upload address; PUT the file's bytes there (e.g. curl -fsS -T <file> -H \"Authorization: Bearer <token>\" <url>), then call files_write with path and upload (no text). A file over 25 MB goes in parts of 4 MB: the answer gives parts and part_size; cut the file (split -b 4194304 -d -a 4 <file> <file>.part.) and PUT part i to <url>/<i>, one part at a time (a part that failed may be sent again); the device joins them and checks the whole file's SHA-256. The file is sealed with the owner's gate key in the box and written by the next open orOS (the owner is notified and can undo it, like any files_write); after that, Layout and the other apps use it from the owner's synced disk on every device. The upload waits 7 days.",
+    description: "Brings a file of any kind (pictures, PDFs, fonts, audio, video, project files…; up to 512 MB) into Claude's folders on the orOS disk, also with orOS closed: this call gives a one-time upload address; PUT the file's bytes there (e.g. curl -fsS -T <file> -H \"Authorization: Bearer <token>\" <url>), then call files_write with path and upload (no text): a new file, or mode replace with the if_version files_read or files_list gave, which puts the old file in Files' Trash (undoable) like a text replace. A file over 25 MB goes in parts of 4 MB: the answer gives parts and part_size; cut the file (split -b 4194304 -d -a 4 <file> <file>.part.) and PUT part i to <url>/<i>, one part at a time (a part that failed may be sent again); the device joins them and checks the whole file's SHA-256. The file is sealed with the owner's gate key in the box and written by the next open orOS (the owner is notified and can undo it, like any files_write); after that, Layout and the other apps use it from the owner's synced disk on every device. The upload waits 7 days.",
     inputSchema: {
       type: "object",
       properties: {
@@ -2705,8 +2705,9 @@ export function fileChangeCheck(idx, name, args) {
     if (t.err) return t.err;
     if (typeof a.upload === "string") {                 // GL-8: the bytes of a files_upload
       if (a.text !== undefined) return "Give text or upload, not both.";
-      if (a.mode != null && a.mode !== "" && a.mode !== "create") return "An upload makes a new file (mode create).";
-      return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Pick another name." : null;
+      if (a.mode === "replace") return fileHas(idx, t.p, a.if_version);   // GATE-UPREP: as a text replace
+      if (a.mode != null && a.mode !== "" && a.mode !== "create") return "An upload makes a new file (mode create) or replaces one (mode replace with if_version).";
+      return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Use mode replace with its if_version, or another name." : null;
     }
     // GATE-APPEND (2026-12-05): append and edit need no version and no file
     // in the copy (it may be old or without the content): the device applies
@@ -3059,6 +3060,7 @@ export function queueFor(q, now, ver, th) {
 const NL_TOOLS_MV = 108700;
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, newsletter_series: NL_TOOLS_MV, newsletter_issues: NL_TOOLS_MV, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
+export const UPREP_MV = 109000;                // GATE-UPREP: the orOS whose files_write replaces a file with an upload (set at stamp)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
@@ -3092,6 +3094,8 @@ export function minVer(name, args) {
   if (/^kanban_/.test(name) && hasPref(args)) return KB_PREF_MV;
   // GATE-APPEND: an older orOS would refuse the mode and drop the change
   if (name === "files_write" && args && (args.mode === "append" || args.mode === "edit")) return APPEND_MV;
+  // GATE-UPREP: an older orOS would refuse an upload with mode replace and drop the change
+  if (name === "files_write" && args && args.mode === "replace" && args.upload !== undefined) return UPREP_MV;
   // KB-ADOPT, KB-RECOLOR: an older orOS would add copies or skip the colour without a word
   if (name === "kanban_add_cards" && args && args.adopt_by_text === true) return KB_PREF_MV;
   if (name === "kanban_add_columns" && args && Array.isArray(args.add_labels) && args.add_labels.some((l) => l && typeof l === "object" && l.color)) return KB_PREF_MV;
