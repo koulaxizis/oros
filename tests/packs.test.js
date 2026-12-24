@@ -95,9 +95,6 @@ test("Settings › Tools › Without internet: three languages, text only, a tap
   const ks = Object.keys(S.en).filter((k) => k.startsWith("tl.off")).sort();
   assert.ok(ks.length > 20);
   assert.deepEqual(Object.keys(S.el).filter((k) => k.startsWith("tl.off")).sort(), ks);
-  let de = null;
-  new Function("orosPack", read("i18n/de/settings.js"))((c, a, t) => { de = t; });
-  ks.forEach((k) => assert.ok(de[k], "de: " + k));
   assert.ok(!/innerHTML/.test(src));
   assert.match(src, /offGet\(ctx, \[p\.id\]\)/);
   assert.match(read("settings/settings.js"), /openHelpTopic: openHelpTopic, act: act \}/);

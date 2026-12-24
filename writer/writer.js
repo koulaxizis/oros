@@ -2939,7 +2939,7 @@ window.WriterCatHost = {
   t: t, toast: showToast, openDialog: openDialog, wConfirm: wConfirm, wPrompt: wPrompt, openMenu: openMenu,
   docs: () => state.docs.filter(d => !d.del), getDoc: getDoc, activeDoc: activeDoc, flushSave: flushSave,
   untitled: tabLabel, lang: () => window.orosLang || 'en',
-  locale: () => (window.orosLang === 'el' ? 'el-GR' : window.orosLang === 'de' ? 'de-DE' : 'en-US'),
+  locale: () => (window.orosLang === 'el' ? 'el-GR' : 'en-US'),
   fs: catFs,
   openFile: accept => { const h = dialogHost(); return h ? h.openFile(accept) : localPickFile(accept); },
   importFileAsDoc: file => ioParseFile(file).then(res => {
@@ -8939,6 +8939,22 @@ function wireSpell() {
     if (!hit) return;
     e.preventDefault();
     spellMenu(hit, e.clientX, e.clientY);
+  });
+  // ASK-AI (Chris 2026-12-21): a plain right-click elsewhere in the text
+  // opens the AI line about the paragraph there (Shift keeps the
+  // browser's menu; selected text keeps Writer's own Ask button).
+  EL.editor.addEventListener('contextmenu', e => {
+    if (e.defaultPrevented || e.altKey || e.shiftKey) return;
+    const A = window.orosAskAI;
+    if (!A || typeof A.on !== 'function' || !A.on()) return;
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    let n = e.target;
+    while (n && n !== EL.editor && n.parentElement !== EL.editor) n = n.parentElement;
+    const para = n && n !== EL.editor ? (n.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+    const doc = activeDoc();
+    e.preventDefault();
+    A.open({ kind: para ? 'text' : 'page', label: para, doc: doc ? String(doc.title || '') : '' }, e);
   });
   // Touch: a tap on a marked word shows the same menu under it.
   let touch = false;

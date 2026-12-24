@@ -38,7 +38,6 @@ test("a hit per document: details, then the first 300 characters of the text", (
   assert.ok(tx.endsWith("…"));
   const el = D.searchHits(raw, "el", () => "")[0].text;
   assert.match(el, /^Έγγραφο · Ασφάλιση · 2026-03-01\nΑπό: Allianz\nΕτικέτες: αυτοκίνητο/);
-  assert.match(D.searchHits(raw, "de", () => "")[0].text, /^Dokument · Versicherung/);
 });
 
 test("private documents are left out whole; tombstoned ones too", () => {
@@ -144,7 +143,7 @@ test("fileTags: names of live tags at each row's path, a document's own tags, no
   assert.deepStrictEqual(D.fileTags(tagsRaw, raw, "el")["/internal/Documents/2026/d-a.pdf"], ["σπίτι"]);
   assert.deepStrictEqual(D.fileTags(null, null, "en"), {});
   assert.deepStrictEqual(D.fileTags({ files: "x" }, { tags: "y" }, "en"), {});
-  assert.strictEqual(D.tagsWord("de"), "Schlagwörter");
+  assert.strictEqual(D.tagsWord("de"), "Tags");   // German left (LANG-0): English
 });
 
 test("Files search provider: a tag name finds its files; the Assistant and Gate get the same hits", async () => {

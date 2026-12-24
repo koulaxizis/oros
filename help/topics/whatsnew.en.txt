@@ -3,6 +3,56 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.85.01
+- **Sync keeps the newer version.** A device whose files were put back in its upload list without any change (for example right after an update) no longer sends its older copies over newer ones from your other devices.
+
+## Version 10.85.00
+- **House styles for every kind of book.** A house style learned from a poetry, children's or study book now sets up a new book without fixes by hand: poems keep each line and stanza from Markdown, the preface or first poems are not taken as front matter, the book's title, author, publisher and ISBN take the starter's sample names, fields the book does not give are left empty, and the contents, notes and rights lines come in the book's language. A study's sections stay in the text instead of a new page each.
+- **Writer keeps line breaks in Markdown.** A line that ends with two spaces or a backslash stays a line break.
+- **Spine.** A picture that covers the back cover and the spine and stops at a fold now grows or shrinks with the spine.
+- **Pages by side.** Adding pages in the middle of a book can keep every later page on the master of its side (left or right), so running heads do not swap.
+
+## Version 10.84.02
+- **Offline maps download again.** Maps › Offline maps could not reach the map data on any device. The map data now comes through the orOS program on your computer (installed orOS, Portable, USB) or through orOS's own relay on the web.
+
+## Version 10.84.01
+- **Text recognition in Greek and English.** `Read the text in the picture (Tesseract)` offers Greek and English, the languages every orOS has; a German choice saved before now uses Greek and English.
+
+## Version 10.84.00
+- **Transfer › Nearby.** Send and receive files with phones and computers on the same Wi-Fi that run LocalSend, with no internet: on a computer through orOS Bridge 0.19, on Android in the orOS app.
+- **Transfer without internet.** On the same Wi-Fi or hotspot, one QR code each way is enough to meet and send.
+- **Offline encyclopedias in Library.** Library reads ZIM files from Kiwix (Wikipedia, Wiktionary, Wikivoyage…) in place, never copied to the disk.
+- **Profiles with one click.** Twelve profiles at first run and in Settings › Menu › Choose a profile (Studio, Photography, Video, Publishing, 3D, Programming, Accessibility, Privacy and more): one click sets the menu and the Dock, and your other devices know your choice.
+- **Photo Lab colour looks.** Photo Lab opens colour looks (.cube) with an amount, and saves its own looks as .cube for Montage, OBS and other programs.
+- **Photo Lab lens correction.** Filter › Lens correction… straightens distortion and removes colour fringes and dark corners, with the lens found from the photo (Lensfun profiles, downloaded once) or set by hand.
+- **Photo Lab merges photos.** File › Merge photos… makes one picture from bracketed exposures (HDR) or a focus series, and lines them up by itself.
+- **Studio scores and MusicXML.** Score… shows a track or the whole song as a score, Save as MusicXML writes it for other music programs, and Import reads MusicXML (.musicxml, .xml, .mxl). Studio settings also show the output delay, and on orOS USB a Low latency switch.
+- **Help › Privacy** now says what orOS relies on and how to run your own copy and relay.
+
+## Version 10.83.00
+- **AI usage on the desktop.** A new widget shows four rings: your Claude plan (5-hour and weekly limits, read on your computer while Claude Code runs, otherwise a link to claude.ai), the Claude API (spent this month against the Assistant's monthly cap), Cloudflare Workers AI (today's free neurons) and Groq (from the Assistant's own calls, or one small check when you press Refresh). Each ring says how much is used, how much is left and when it resets.
+- **A clearer AI card in the taskbar.** It now names the source that is closest to its limit, for example «Groq 38%» with «left» and the time until it resets, and its panel lists every limit with Refresh and Usage settings. You get one notice at 80% and one at 100%.
+- **AI keys in Settings.** Connected services has an AI usage group: a Cloudflare token with Account Analytics Read only, and an Anthropic Admin key that stays on the one computer where you enter it and is never synced. Settings › Connected services › AI usage sets how often orOS checks.
+
+## Version 10.82.00
+- **Sample instruments in REAPER songs.** In a song linked to REAPER, a sample instrument (orOS Sounds or your own) becomes a NULL Sample Keys set the first time you choose it, so REAPER plays the same notes from the same file. Save to REAPER puts the set beside the song; in REAPER, the orOS Studio script's «Use this song's sample sets» copies it where NULL Sample Keys finds it (NULL JSFX after 4.6).
+- **Print for REAPER.** A clip whose sound only Studio makes (stretched with the pitch kept, moved in semitones, formants, stretch markers, a pitch envelope, reversed) is printed every time you save to REAPER: REAPER plays exactly the sound Studio plays, and the take it came from stays one click away. A clip you add from outside the song's folder (a stem, a recording) is copied into its Media folder.
+
+## Version 10.81.03
+- **Imports that wait for an app.** When you import a backup while some apps are closed, each app joins the imported data with its own the first time it opens. Settings › Sync now lists the apps that are still waiting, with an Open button for each.
+
+## Version 10.81.02
+- **Studio sound packs.** A pack with one damaged sample now plays without it instead of failing to load. Two empty tap samples were removed from the percussion pack, which had stopped loading because of them.
+
+## Version 10.81.01
+- **PDFs through orOS Gate.** Claude can read PDFs through orOS Gate again (files, mail attachments, items): every PDF read failed. Each read also left part of the PDF reader in memory, so on a computer left on for long, as on orOS USB, orOS slowed down and crashed. Mail’s PDF preview and Sign’s pages free their memory too.
+
+## Version 10.81.00
+- **English and Greek.** orOS speaks English and Greek. German is gone; anyone who wants orOS in their language can help translate it (Settings › Language & search).
+
+## Version 10.80.00
+- **Ask the AI in every app.** Turn on `“Ask the AI to…” in every app’s right-click menu` in the Assistant's Settings. Then right-click something in any app (on a phone, press and hold) and choose `Ask the AI to…`: a line opens inside the app's window where you write what you want done with what you clicked. Nothing changes before you press `Apply`, and `Undo` takes it back. Montage gets a right-click menu on its clips, and the AI can remove the silences of a clip. With `Send it to Claude through orOS Gate` the request is kept for Claude, who sees it through orOS Gate. Never in Passwords; personal apps only when you allow it, read only.
+
 ## Version 10.79.00
 - **Islands in the top bar, one per group.** With the look `Islands` the bar now floats each group on its own: the menu with its actions, the open apps (on the USB also program windows such as Claude or REAPER), the cards, the status icons, and the clock with Quick settings.
 

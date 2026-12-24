@@ -97,9 +97,7 @@ test("layout: the kpi widget, in the default and joined once", () => {
   assert.match(js, /if \(localStorage\.getItem\("oros-today-kpi"\)\) return;/);
   assert.match(js, /if \(id === "kpi"\) return kpiWidget\(it, res\);/);
   assert.match(js, /function cashMoney\(c, cur\) \{\n    if \(cashHidden\(\)\) return "•••";/, "Hide amounts covers the row");
-  const de = read("i18n/de/today.js");
   ["w.kpi", "d.kpi", "k.bal", "k.in", "k.out", "k.owed", "k.owedLate", "k.owedNone", "k.orders", "k.wait", "k.prev", "k.open", "k.strict", "k.none"].forEach((k) => {
     assert.strictEqual(js.split('"' + k + '": "').length, 3, k);
-    assert.ok(de.indexOf('"' + k + '"') >= 0, k + " DE");
   });
 });

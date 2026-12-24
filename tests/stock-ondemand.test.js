@@ -111,7 +111,5 @@ test("the screens and checks know it", () => {
   assert.match(st, /od: od \? 1 : 0/, "the editor saves the switch");
   assert.match(pos, /api\.core\.isOd\(byItem\(l\.i\)\)\) return false;/, "till: no below-zero check");
   assert.match(pos, /!it\.arch && !api\.core\.isOd\(it\) && api\.matchItem/, "not packed for the stand");
-  const de = read("i18n/de/stock.js");
-  ["od.q", "ed.od", "ed.odHint", "odLeft"].forEach((key) => assert.ok(de.includes("\"" + key + "\":"), "de " + key));
   ["\"ed.od\":", "\"ed.odHint\":", "\"od.q\":"].forEach((key) => assert.equal(st.split(key).length - 1, 2, key + " en + el"));
 });

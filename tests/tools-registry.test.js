@@ -14,7 +14,7 @@ const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const T = JSON.parse(fs.readFileSync(path.join(ROOT, "tools.json"), "utf8"));
 const APPS = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")).apps.map((a) => a.id);
-const LANGS = ["en", "el", "de"];
+const LANGS = ["en", "el"];
 const TIERS = ["web", "hosted", "local", "extra"];
 
 function texts(o, what) {
@@ -93,8 +93,7 @@ test("tools.json: a program on this computer is an extra that fills a gap, with 
     assert.equal(t.mb, undefined, t.id + ": its size is the installer's");
     assert.equal(t.guide, "tool-" + t.id, t.id + " guide");
     assert.ok(topics.some((x) => x.id === t.guide && x.group === "tools"), t.id + ": guide listed in Help");
-    const pages = [path.join(ROOT, "help/topics", t.guide + ".en.txt"), path.join(ROOT, "help/topics", t.guide + ".el.txt"),
-                   path.join(ROOT, "i18n/de/help/topics", t.guide + ".txt")];
+    const pages = [path.join(ROOT, "help/topics", t.guide + ".en.txt"), path.join(ROOT, "help/topics", t.guide + ".el.txt")];
     pages.forEach((p) => {
       assert.ok(fs.existsSync(p), t.id + ": " + path.relative(ROOT, p));
       const txt = fs.readFileSync(p, "utf8");
@@ -112,8 +111,7 @@ test("tools.json: an extra is a whole program from the Software Center, with a g
     assert.equal(t.mb, undefined, t.id);
     assert.equal(t.guide, "tool-" + t.id, t.id + " guide");
     assert.ok(topics.some((x) => x.id === t.guide && x.group === "tools"), t.id + ": guide listed in Help");
-    [path.join(ROOT, "help/topics", t.guide + ".en.txt"), path.join(ROOT, "help/topics", t.guide + ".el.txt"),
-     path.join(ROOT, "i18n/de/help/topics", t.guide + ".txt")].forEach((p) => {
+    [path.join(ROOT, "help/topics", t.guide + ".en.txt"), path.join(ROOT, "help/topics", t.guide + ".el.txt")].forEach((p) => {
       assert.ok(fs.existsSync(p), t.id + ": " + path.relative(ROOT, p));
       const txt = fs.readFileSync(p, "utf8");
       t.used.forEach((u) => assert.ok(txt.indexOf("(app:" + u.app + ")") >= 0, path.relative(ROOT, p) + " names " + u.app));

@@ -103,13 +103,10 @@ test("house pages and house templates fit any trim (pro.js, intake.js use retrim
 
 test("W8: strings in EN/EL/DE, help", () => {
   const LYJS = read("layout/layout.js"), at = LYJS.indexOf('"home.new": "Νέο έγγραφο"');
-  const de = read("i18n/de/layout.js");
   ["setup.fitH", "setup.fit", "setup.fitText", "setup.fitHint"].forEach((k) => {
     assert.ok(LYJS.slice(0, at).includes('"' + k + '": '), "EN " + k);
     assert.ok(LYJS.slice(at).includes('"' + k + '": '), "EL " + k);
-    assert.ok(de.includes('"' + k + '": '), "DE " + k);
   });
   assert.match(read("layout/help.en.txt"), /## A new page size/);
   assert.match(read("layout/help.el.txt"), /## Νέο μέγεθος σελίδας/);
-  assert.match(read("i18n/de/help/layout.txt"), /## Neues Seitenformat/);
 });

@@ -550,8 +550,8 @@
       let html = '', para = [], i = from;
       const flush = () => {
         if (para.length) {
-          const a = ioMdAlign(para.join(' '));
-          html += '<p' + a[1] + '>' + ioMdInline(a[0]) + '</p>';
+          const a = ioMdAlign(para.join(' ').replace(/\u2028\s*$/, ''));
+          html += '<p' + a[1] + '>' + ioMdInline(a[0]).replace(/\u2028 ?/g, '<br>') + '</p>';
           para = [];
         }
       };
@@ -633,7 +633,9 @@
           i++; continue;
         }
         if (!L.trim()) { flush(); i++; continue; }
-        para.push(L.trim());
+        // a line ending in two spaces or a backslash breaks the line
+        // there (CommonMark hard line break)
+        para.push(/(?: {2,}|\\)$/.test(L) ? L.replace(/\\$/, '').trim() + '\u2028' : L.trim());
         i++;
       }
       flush();

@@ -12,32 +12,28 @@
       "where": "vendor/tesseract",
       "what": {
         "en": "Reads the text in scans and photos (OCR), in Greek and English.",
-        "el": "Διαβάζει το κείμενο σε σαρώσεις και φωτογραφίες (OCR), στα ελληνικά και στα αγγλικά.",
-        "de": "Liest den Text in Scans und Fotos (OCR), auf Griechisch und Englisch."
+        "el": "Διαβάζει το κείμενο σε σαρώσεις και φωτογραφίες (OCR), στα ελληνικά και στα αγγλικά."
       },
       "used": [
         {
           "app": "scanpdf",
           "how": {
             "en": "Recognise text on scanned pages",
-            "el": "Αναγνώριση κειμένου στις σαρωμένες σελίδες",
-            "de": "Text auf gescannten Seiten erkennen"
+            "el": "Αναγνώριση κειμένου στις σαρωμένες σελίδες"
           }
         },
         {
           "app": "files",
           "how": {
             "en": "Right-click a picture or PDF › Text from the picture",
-            "el": "Δεξί κλικ σε εικόνα ή PDF › Κείμενο από την εικόνα",
-            "de": "Rechtsklick auf ein Bild oder PDF › Text aus dem Bild"
+            "el": "Δεξί κλικ σε εικόνα ή PDF › Κείμενο από την εικόνα"
           }
         },
         {
           "app": "contacts",
           "how": {
             "en": "New contact from a business card",
-            "el": "Νέα επαφή από επαγγελματική κάρτα",
-            "de": "Neuer Kontakt aus einer Visitenkarte"
+            "el": "Νέα επαφή από επαγγελματική κάρτα"
           }
         }
       ],
@@ -57,32 +53,28 @@
       "where": "vendor/pdfjs",
       "what": {
         "en": "Opens and shows PDF files and reads their text.",
-        "el": "Ανοίγει και δείχνει αρχεία PDF και διαβάζει το κείμενό τους.",
-        "de": "Öffnet und zeigt PDF-Dateien und liest ihren Text."
+        "el": "Ανοίγει και δείχνει αρχεία PDF και διαβάζει το κείμενό τους."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Open a PDF (Preview)",
-            "el": "Άνοιγμα PDF (Προεπισκόπηση)",
-            "de": "Ein PDF öffnen (Vorschau)"
+            "el": "Άνοιγμα PDF (Προεπισκόπηση)"
           }
         },
         {
           "app": "layout",
           "how": {
             "en": "Open a PDF or rebuild a book from its print PDF",
-            "el": "Άνοιγμα PDF ή ανακατασκευή βιβλίου από το PDF εκτύπωσης",
-            "de": "Ein PDF öffnen oder ein Buch aus seinem Druck-PDF neu aufbauen"
+            "el": "Άνοιγμα PDF ή ανακατασκευή βιβλίου από το PDF εκτύπωσης"
           }
         },
         {
           "app": "library",
           "how": {
             "en": "Read a PDF book",
-            "el": "Ανάγνωση βιβλίου PDF",
-            "de": "Ein PDF-Buch lesen"
+            "el": "Ανάγνωση βιβλίου PDF"
           }
         }
       ],
@@ -100,24 +92,21 @@
       "where": "vendor/pdf-lib",
       "what": {
         "en": "Makes, merges, splits and rotates PDF files on the device.",
-        "el": "Φτιάχνει, ενώνει, χωρίζει και περιστρέφει αρχεία PDF πάνω στη συσκευή.",
-        "de": "Erstellt, verbindet, teilt und dreht PDF-Dateien auf dem Gerät."
+        "el": "Φτιάχνει, ενώνει, χωρίζει και περιστρέφει αρχεία PDF πάνω στη συσκευή."
       },
       "used": [
         {
           "app": "scanpdf",
           "how": {
             "en": "Merge, split, rotate and save as PDF",
-            "el": "Ένωση, χωρισμός, περιστροφή και αποθήκευση σε PDF",
-            "de": "Verbinden, teilen, drehen und als PDF speichern"
+            "el": "Ένωση, χωρισμός, περιστροφή και αποθήκευση σε PDF"
           }
         },
         {
           "app": "layout",
           "how": {
             "en": "Export › PDF",
-            "el": "Εξαγωγή › PDF",
-            "de": "Exportieren › PDF"
+            "el": "Εξαγωγή › PDF"
           }
         }
       ],
@@ -135,16 +124,14 @@
       "where": "vendor/qpdf",
       "what": {
         "en": "Checks a PDF's structure and makes a smaller copy without changing what it shows.",
-        "el": "Ελέγχει τη δομή ενός PDF και φτιάχνει μικρότερο αντίγραφο χωρίς να αλλάξει τι δείχνει.",
-        "de": "Prüft den Aufbau eines PDF und erstellt eine kleinere Kopie, ohne zu ändern, was es zeigt."
+        "el": "Ελέγχει τη δομή ενός PDF και φτιάχνει μικρότερο αντίγραφο χωρίς να αλλάξει τι δείχνει."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a PDF › Check PDF or Make PDF smaller",
-            "el": "Δεξί κλικ σε PDF › Έλεγχος PDF ή Μικρότερο PDF",
-            "de": "Rechtsklick auf ein PDF › PDF prüfen oder PDF verkleinern"
+            "el": "Δεξί κλικ σε PDF › Έλεγχος PDF ή Μικρότερο PDF"
           }
         }
       ],
@@ -163,24 +150,21 @@
       "where": "vendor/mediabunny.min.js",
       "what": {
         "en": "Reads and writes video and sound files (MP4, WebM, MOV, MP3 and more) with the browser's own codecs.",
-        "el": "Διαβάζει και γράφει αρχεία βίντεο και ήχου (MP4, WebM, MOV, MP3 κ.ά.) με τους κωδικοποιητές του browser.",
-        "de": "Liest und schreibt Video- und Tondateien (MP4, WebM, MOV, MP3 und mehr) mit den eigenen Codecs des Browsers."
+        "el": "Διαβάζει και γράφει αρχεία βίντεο και ήχου (MP4, WebM, MOV, MP3 κ.ά.) με τους κωδικοποιητές του browser."
       },
       "used": [
         {
           "app": "montage",
           "how": {
             "en": "Import clips and Export a video",
-            "el": "Εισαγωγή κλιπ και Εξαγωγή βίντεο",
-            "de": "Clips importieren und ein Video exportieren"
+            "el": "Εισαγωγή κλιπ και Εξαγωγή βίντεο"
           }
         },
         {
           "app": "mockups",
           "how": {
             "en": "Export a turning mockup as a video",
-            "el": "Εξαγωγή μοκέτας που γυρίζει ως βίντεο",
-            "de": "Ein drehendes Mockup als Video exportieren"
+            "el": "Εξαγωγή μοκέτας που γυρίζει ως βίντεο"
           }
         }
       ],
@@ -199,16 +183,14 @@
       "where": "vendor/libraw",
       "what": {
         "en": "Opens camera RAW photos (CR2, NEF, ARW, DNG and more).",
-        "el": "Ανοίγει φωτογραφίες RAW από κάμερες (CR2, NEF, ARW, DNG κ.ά.).",
-        "de": "Öffnet RAW-Fotos von Kameras (CR2, NEF, ARW, DNG und mehr)."
+        "el": "Ανοίγει φωτογραφίες RAW από κάμερες (CR2, NEF, ARW, DNG κ.ά.)."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "File › Open a RAW photo",
-            "el": "Αρχείο › Άνοιγμα φωτογραφίας RAW",
-            "de": "Datei › Ein RAW-Foto öffnen"
+            "el": "Αρχείο › Άνοιγμα φωτογραφίας RAW"
           }
         }
       ],
@@ -226,24 +208,21 @@
       "where": "vendor/jsquash",
       "what": {
         "en": "Saves pictures as AVIF and makes PNG files smaller without losing anything.",
-        "el": "Αποθηκεύει εικόνες ως AVIF και κάνει τα PNG μικρότερα χωρίς απώλειες.",
-        "de": "Speichert Bilder als AVIF und macht PNG-Dateien ohne Verlust kleiner."
+        "el": "Αποθηκεύει εικόνες ως AVIF και κάνει τα PNG μικρότερα χωρίς απώλειες."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "Export › AVIF or a smaller PNG",
-            "el": "Εξαγωγή › AVIF ή μικρότερο PNG",
-            "de": "Exportieren › AVIF oder kleineres PNG"
+            "el": "Εξαγωγή › AVIF ή μικρότερο PNG"
           }
         },
         {
           "app": "atelier",
           "how": {
             "en": "Export › AVIF or a smaller PNG",
-            "el": "Εξαγωγή › AVIF ή μικρότερο PNG",
-            "de": "Exportieren › AVIF oder kleineres PNG"
+            "el": "Εξαγωγή › AVIF ή μικρότερο PNG"
           }
         }
       ],
@@ -262,16 +241,14 @@
       "where": "vendor/libarchive",
       "what": {
         "en": "Opens archives: ZIP, RAR, 7z, TAR and comic books (CBZ, CBR).",
-        "el": "Ανοίγει συμπιεσμένα αρχεία: ZIP, RAR, 7z, TAR και κόμικ (CBZ, CBR).",
-        "de": "Öffnet Archive: ZIP, RAR, 7z, TAR und Comics (CBZ, CBR)."
+        "el": "Ανοίγει συμπιεσμένα αρχεία: ZIP, RAR, 7z, TAR και κόμικ (CBZ, CBR)."
       },
       "used": [
         {
           "app": "library",
           "how": {
             "en": "Open a comic book",
-            "el": "Άνοιγμα κόμικ",
-            "de": "Einen Comic öffnen"
+            "el": "Άνοιγμα κόμικ"
           }
         }
       ],
@@ -289,16 +266,14 @@
       "where": "vendor/hunspell",
       "what": {
         "en": "Checks spelling in Greek, English and German.",
-        "el": "Ελέγχει την ορθογραφία στα ελληνικά, αγγλικά και γερμανικά.",
-        "de": "Prüft die Rechtschreibung auf Griechisch, Englisch und Deutsch."
+        "el": "Ελέγχει την ορθογραφία στα ελληνικά, αγγλικά και γερμανικά."
       },
       "used": [
         {
           "app": "writer",
           "how": {
             "en": "Spelling (underlined words, right-click for suggestions)",
-            "el": "Ορθογραφία (υπογραμμισμένες λέξεις, δεξί κλικ για προτάσεις)",
-            "de": "Rechtschreibung (unterstrichene Wörter, Rechtsklick für Vorschläge)"
+            "el": "Ορθογραφία (υπογραμμισμένες λέξεις, δεξί κλικ για προτάσεις)"
           }
         }
       ],
@@ -316,16 +291,14 @@
       "where": "vendor/rnnoise",
       "what": {
         "en": "Takes steady background noise out of speech.",
-        "el": "Αφαιρεί τον σταθερό θόρυβο πίσω από την ομιλία.",
-        "de": "Entfernt gleichmäßiges Hintergrundrauschen aus Sprache."
+        "el": "Αφαιρεί τον σταθερό θόρυβο πίσω από την ομιλία."
       },
       "used": [
         {
           "app": "montage",
           "how": {
             "en": "Clip › Clean voice",
-            "el": "Κλιπ › Καθαρή φωνή",
-            "de": "Clip › Stimme säubern"
+            "el": "Κλιπ › Καθαρή φωνή"
           }
         }
       ],
@@ -344,16 +317,14 @@
       "where": "vendor/signalsmith-stretch",
       "what": {
         "en": "Changes the speed of sound without changing its pitch, and the pitch without the speed.",
-        "el": "Αλλάζει την ταχύτητα του ήχου χωρίς να αλλάξει το τονικό ύψος, και το ύψος χωρίς την ταχύτητα.",
-        "de": "Ändert das Tempo eines Klangs ohne seine Tonhöhe, und die Tonhöhe ohne das Tempo."
+        "el": "Αλλάζει την ταχύτητα του ήχου χωρίς να αλλάξει το τονικό ύψος, και το ύψος χωρίς την ταχύτητα."
       },
       "used": [
         {
           "app": "studio",
           "how": {
             "en": "Clip › Stretch and Pitch",
-            "el": "Κλιπ › Τέντωμα και Τονικό ύψος",
-            "de": "Clip › Dehnen und Tonhöhe"
+            "el": "Κλιπ › Τέντωμα και Τονικό ύψος"
           }
         }
       ],
@@ -371,16 +342,14 @@
       "where": "studio/nullfx",
       "what": {
         "en": "Effects and instruments for music and voice, the same as the NULL JSFX plugins in REAPER.",
-        "el": "Εφέ και όργανα για μουσική και φωνή, τα ίδια με τα πρόσθετα NULL JSFX στο REAPER.",
-        "de": "Effekte und Instrumente für Musik und Stimme, dieselben wie die NULL-JSFX-Plugins in REAPER."
+        "el": "Εφέ και όργανα για μουσική και φωνή, τα ίδια με τα πρόσθετα NULL JSFX στο REAPER."
       },
       "used": [
         {
           "app": "studio",
           "how": {
             "en": "Track › Effects and Instruments",
-            "el": "Κανάλι › Εφέ και Όργανα",
-            "de": "Spur › Effekte und Instrumente"
+            "el": "Κανάλι › Εφέ και Όργανα"
           }
         }
       ],
@@ -398,16 +367,14 @@
       "where": "vendor/openpgp",
       "what": {
         "en": "Signs and encrypts e-mail with OpenPGP.",
-        "el": "Υπογράφει και κρυπτογραφεί email με OpenPGP.",
-        "de": "Signiert und verschlüsselt E-Mails mit OpenPGP."
+        "el": "Υπογράφει και κρυπτογραφεί email με OpenPGP."
       },
       "used": [
         {
           "app": "mail",
           "how": {
             "en": "Write › Sign or Encrypt",
-            "el": "Σύνταξη › Υπογραφή ή Κρυπτογράφηση",
-            "de": "Schreiben › Signieren oder Verschlüsseln"
+            "el": "Σύνταξη › Υπογραφή ή Κρυπτογράφηση"
           }
         }
       ],
@@ -425,24 +392,21 @@
       "where": "vendor/jsqr",
       "what": {
         "en": "Reads QR codes from the camera or a picture.",
-        "el": "Διαβάζει κωδικούς QR από την κάμερα ή μια εικόνα.",
-        "de": "Liest QR-Codes von der Kamera oder einem Bild."
+        "el": "Διαβάζει κωδικούς QR από την κάμερα ή μια εικόνα."
       },
       "used": [
         {
           "app": "qr",
           "how": {
             "en": "Scan",
-            "el": "Σάρωση",
-            "de": "Scannen"
+            "el": "Σάρωση"
           }
         },
         {
           "app": "passwords",
           "how": {
             "en": "Two-factor code › Scan the QR code",
-            "el": "Κωδικός δύο βημάτων › Σάρωση QR",
-            "de": "Zwei-Faktor-Code › QR-Code scannen"
+            "el": "Κωδικός δύο βημάτων › Σάρωση QR"
           }
         }
       ],
@@ -460,24 +424,21 @@
       "where": "vendor/xlsx.full.min.js",
       "what": {
         "en": "Opens and saves Excel and OpenDocument spreadsheets (xlsx, xls, ods, csv).",
-        "el": "Ανοίγει και αποθηκεύει υπολογιστικά φύλλα Excel και OpenDocument (xlsx, xls, ods, csv).",
-        "de": "Öffnet und speichert Excel- und OpenDocument-Tabellen (xlsx, xls, ods, csv)."
+        "el": "Ανοίγει και αποθηκεύει υπολογιστικά φύλλα Excel και OpenDocument (xlsx, xls, ods, csv)."
       },
       "used": [
         {
           "app": "spreadsheet",
           "how": {
             "en": "Open and Save as xlsx or ods",
-            "el": "Άνοιγμα και Αποθήκευση ως xlsx ή ods",
-            "de": "Öffnen und Speichern als xlsx oder ods"
+            "el": "Άνοιγμα και Αποθήκευση ως xlsx ή ods"
           }
         },
         {
           "app": "base",
           "how": {
             "en": "Import a table",
-            "el": "Εισαγωγή πίνακα",
-            "de": "Eine Tabelle importieren"
+            "el": "Εισαγωγή πίνακα"
           }
         }
       ],
@@ -495,16 +456,14 @@
       "where": "vendor/three",
       "what": {
         "en": "Draws 3D objects with light and shadow.",
-        "el": "Σχεδιάζει τρισδιάστατα αντικείμενα με φως και σκιά.",
-        "de": "Zeichnet 3D-Objekte mit Licht und Schatten."
+        "el": "Σχεδιάζει τρισδιάστατα αντικείμενα με φως και σκιά."
       },
       "used": [
         {
           "app": "mockups",
           "how": {
             "en": "A 3D book, box or mug mockup",
-            "el": "Μοκέτα βιβλίου, κουτιού ή κούπας σε 3D",
-            "de": "Ein 3D-Mockup von Buch, Schachtel oder Tasse"
+            "el": "Μοκέτα βιβλίου, κουτιού ή κούπας σε 3D"
           }
         }
       ],
@@ -523,16 +482,14 @@
       "where": "vendor/leaflet.js",
       "what": {
         "en": "Shows maps from OpenStreetMap, also kept for use without internet.",
-        "el": "Δείχνει χάρτες από το OpenStreetMap, που κρατιούνται και για χρήση χωρίς internet.",
-        "de": "Zeigt Karten von OpenStreetMap, auch für die Nutzung ohne Internet gespeichert."
+        "el": "Δείχνει χάρτες από το OpenStreetMap, που κρατιούνται και για χρήση χωρίς internet."
       },
       "used": [
         {
           "app": "maps",
           "how": {
             "en": "The map, and Areas for offline use",
-            "el": "Ο χάρτης, και Περιοχές για χρήση εκτός σύνδεσης",
-            "de": "Die Karte und Gebiete für die Offline-Nutzung"
+            "el": "Ο χάρτης, και Περιοχές για χρήση εκτός σύνδεσης"
           }
         }
       ],
@@ -550,16 +507,14 @@
       "where": "vendor/webllm",
       "what": {
         "en": "An AI model that runs inside the browser on the graphics card: no key, no account, and it works without internet once downloaded (the model itself, about 1 to 5 GB, comes from Hugging Face on request).",
-        "el": "Ένα μοντέλο AI που τρέχει μέσα στον browser, στην κάρτα γραφικών: χωρίς κλειδί, χωρίς λογαριασμό, και δουλεύει χωρίς internet όταν κατέβει (το ίδιο το μοντέλο, περίπου 1 έως 5 GB, κατεβαίνει από το Hugging Face όταν το ζητήσεις).",
-        "de": "Ein KI-Modell, das im Browser auf der Grafikkarte läuft: kein Schlüssel, kein Konto, und nach dem Herunterladen ohne Internet (das Modell selbst, etwa 1 bis 5 GB, kommt auf Wunsch von Hugging Face)."
+        "el": "Ένα μοντέλο AI που τρέχει μέσα στον browser, στην κάρτα γραφικών: χωρίς κλειδί, χωρίς λογαριασμό, και δουλεύει χωρίς internet όταν κατέβει (το ίδιο το μοντέλο, περίπου 1 έως 5 GB, κατεβαίνει από το Hugging Face όταν το ζητήσεις)."
       },
       "used": [
         {
           "app": "assistant",
           "how": {
             "en": "Settings › Assistant › In-browser model › Download the model",
-            "el": "Ρυθμίσεις › Βοηθός › Μοντέλο μέσα στον browser › Λήψη του μοντέλου",
-            "de": "Einstellungen › Assistent › Modell im Browser › Modell herunterladen"
+            "el": "Ρυθμίσεις › Βοηθός › Μοντέλο μέσα στον browser › Λήψη του μοντέλου"
           }
         }
       ],
@@ -577,24 +532,21 @@
       "where": "koulaxizis/oros-models translate/",
       "what": {
         "en": "Translates on the device, without sending the text anywhere (each language pair is downloaded once, about 15 to 40 MB).",
-        "el": "Μεταφράζει πάνω στη συσκευή, χωρίς να στείλει το κείμενο πουθενά (κάθε ζεύγος γλωσσών κατεβαίνει μία φορά, περίπου 15 έως 40 MB).",
-        "de": "Übersetzt auf dem Gerät, ohne den Text irgendwohin zu senden (jedes Sprachpaar wird einmal geladen, etwa 15 bis 40 MB)."
+        "el": "Μεταφράζει πάνω στη συσκευή, χωρίς να στείλει το κείμενο πουθενά (κάθε ζεύγος γλωσσών κατεβαίνει μία φορά, περίπου 15 έως 40 MB)."
       },
       "used": [
         {
           "app": "texttools",
           "how": {
             "en": "Translate",
-            "el": "Μετάφραση",
-            "de": "Übersetzen"
+            "el": "Μετάφραση"
           }
         },
         {
           "app": "writer",
           "how": {
             "en": "Translate this document…",
-            "el": "Μετάφραση αυτού του εγγράφου…",
-            "de": "Dieses Dokument übersetzen…"
+            "el": "Μετάφραση αυτού του εγγράφου…"
           }
         }
       ],
@@ -612,32 +564,28 @@
       "where": "koulaxizis/oros-models-vision, oros-models-large",
       "what": {
         "en": "Writes down what is said in sound and video, on the device (tiny 42 MB, base 78 MB, small 300 MB).",
-        "el": "Γράφει ό,τι λέγεται σε ήχο και βίντεο, πάνω στη συσκευή (tiny 42 MB, base 78 MB, small 300 MB).",
-        "de": "Schreibt auf, was in Ton und Video gesagt wird, auf dem Gerät (tiny 42 MB, base 78 MB, small 300 MB)."
+        "el": "Γράφει ό,τι λέγεται σε ήχο και βίντεο, πάνω στη συσκευή (tiny 42 MB, base 78 MB, small 300 MB)."
       },
       "used": [
         {
           "app": "montage",
           "how": {
             "en": "Captions › Write captions from the sound",
-            "el": "Υπότιτλοι › Υπότιτλοι από τον ήχο",
-            "de": "Untertitel › Untertitel aus dem Ton schreiben"
+            "el": "Υπότιτλοι › Υπότιτλοι από τον ήχο"
           }
         },
         {
           "app": "notes",
           "how": {
             "en": "Voice note › Write it down",
-            "el": "Φωνητική σημείωση › Γράψ' την",
-            "de": "Sprachnotiz › Aufschreiben"
+            "el": "Φωνητική σημείωση › Γράψ' την"
           }
         },
         {
           "app": "lyricsync",
           "how": {
             "en": "Find the words in the song",
-            "el": "Εύρεση των λέξεων στο τραγούδι",
-            "de": "Die Wörter im Lied finden"
+            "el": "Εύρεση των λέξεων στο τραγούδι"
           }
         }
       ],
@@ -655,16 +603,14 @@
       "where": "koulaxizis/oros-models-vision silero-vad/",
       "what": {
         "en": "Finds where people speak in a recording.",
-        "el": "Βρίσκει πού μιλάει κάποιος σε μια ηχογράφηση.",
-        "de": "Findet, wo in einer Aufnahme gesprochen wird."
+        "el": "Βρίσκει πού μιλάει κάποιος σε μια ηχογράφηση."
       },
       "used": [
         {
           "app": "montage",
           "how": {
             "en": "Cut the silences",
-            "el": "Κόψιμο των σιωπών",
-            "de": "Stille herausschneiden"
+            "el": "Κόψιμο των σιωπών"
           }
         }
       ],
@@ -682,16 +628,14 @@
       "where": "koulaxizis/oros-models-vision",
       "what": {
         "en": "Reads text aloud with natural voices on the device (about 63 MB for Greek, 63 MB for German, 100 MB for English).",
-        "el": "Διαβάζει κείμενο φωναχτά με φυσικές φωνές πάνω στη συσκευή (περίπου 63 MB τα ελληνικά, 63 MB τα γερμανικά, 100 MB τα αγγλικά).",
-        "de": "Liest Text mit natürlichen Stimmen auf dem Gerät vor (etwa 63 MB Griechisch, 63 MB Deutsch, 100 MB Englisch)."
+        "el": "Διαβάζει κείμενο φωναχτά με φυσικές φωνές πάνω στη συσκευή (περίπου 63 MB τα ελληνικά, 63 MB τα γερμανικά, 100 MB τα αγγλικά)."
       },
       "used": [
         {
           "app": "settings",
           "how": {
             "en": "Select text in any app › Read aloud (voices in Settings › Accessibility)",
-            "el": "Επιλογή κειμένου σε οποιαδήποτε εφαρμογή › Ανάγνωση φωναχτά (φωνές στις Ρυθμίσεις › Προσβασιμότητα)",
-            "de": "Text in einer App markieren › Vorlesen (Stimmen in Einstellungen › Bedienungshilfen)"
+            "el": "Επιλογή κειμένου σε οποιαδήποτε εφαρμογή › Ανάγνωση φωναχτά (φωνές στις Ρυθμίσεις › Προσβασιμότητα)"
           }
         }
       ],
@@ -710,16 +654,14 @@
       "where": "koulaxizis/oros-models-vision demucs/",
       "what": {
         "en": "Splits a song into vocals, drums, bass and the rest.",
-        "el": "Χωρίζει ένα τραγούδι σε φωνή, τύμπανα, μπάσο και τα υπόλοιπα.",
-        "de": "Teilt ein Lied in Gesang, Schlagzeug, Bass und den Rest."
+        "el": "Χωρίζει ένα τραγούδι σε φωνή, τύμπανα, μπάσο και τα υπόλοιπα."
       },
       "used": [
         {
           "app": "studio",
           "how": {
             "en": "Clip › Split into parts",
-            "el": "Κλιπ › Χωρισμός σε μέρη",
-            "de": "Clip › In Teile aufteilen"
+            "el": "Κλιπ › Χωρισμός σε μέρη"
           }
         }
       ],
@@ -737,16 +679,14 @@
       "where": "koulaxizis/oros-models-vision basic-pitch/",
       "what": {
         "en": "Turns a sung or played part into MIDI notes.",
-        "el": "Μετατρέπει ένα τραγουδισμένο ή παιγμένο μέρος σε νότες MIDI.",
-        "de": "Macht aus einer gesungenen oder gespielten Stimme MIDI-Noten."
+        "el": "Μετατρέπει ένα τραγουδισμένο ή παιγμένο μέρος σε νότες MIDI."
       },
       "used": [
         {
           "app": "studio",
           "how": {
             "en": "Clip › To MIDI",
-            "el": "Κλιπ › Σε MIDI",
-            "de": "Clip › Zu MIDI"
+            "el": "Κλιπ › Σε MIDI"
           }
         }
       ],
@@ -764,24 +704,21 @@
       "where": "koulaxizis/oros-models-vision deepfilter/",
       "what": {
         "en": "Cleans a voice recording: noise and room out, the voice stays.",
-        "el": "Καθαρίζει μια ηχογράφηση φωνής: φεύγουν ο θόρυβος και το δωμάτιο, μένει η φωνή.",
-        "de": "Säubert eine Sprachaufnahme: Rauschen und Raum weg, die Stimme bleibt."
+        "el": "Καθαρίζει μια ηχογράφηση φωνής: φεύγουν ο θόρυβος και το δωμάτιο, μένει η φωνή."
       },
       "used": [
         {
           "app": "studio",
           "how": {
             "en": "Clean voice…",
-            "el": "Καθαρή φωνή…",
-            "de": "Stimme säubern…"
+            "el": "Καθαρή φωνή…"
           }
         },
         {
           "app": "notes",
           "how": {
             "en": "Clean voice…",
-            "el": "Καθαρή φωνή…",
-            "de": "Stimme säubern…"
+            "el": "Καθαρή φωνή…"
           }
         }
       ],
@@ -799,16 +736,14 @@
       "where": "koulaxizis/oros-models-vision, oros-models-large realesrgan/",
       "what": {
         "en": "Enlarges pictures 2× or 4× with AI, in the browser.",
-        "el": "Μεγεθύνει εικόνες 2× ή 4× με AI, μέσα στον browser.",
-        "de": "Vergrößert Bilder 2× oder 4× mit KI, im Browser."
+        "el": "Μεγεθύνει εικόνες 2× ή 4× με AI, μέσα στον browser."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "Image › Enlarge with AI",
-            "el": "Εικόνα › Μεγέθυνση με AI",
-            "de": "Bild › Mit KI vergrößern"
+            "el": "Εικόνα › Μεγέθυνση με AI"
           }
         }
       ],
@@ -827,24 +762,21 @@
       "where": "koulaxizis/oros-models-vision u2netp/, oros-models-large birefnet-lite/",
       "what": {
         "en": "Removes the background of a picture (5 MB; the finer BiRefNet 115 MB needs a graphics card).",
-        "el": "Αφαιρεί το φόντο μιας εικόνας (5 MB· το πιο λεπτομερές BiRefNet 115 MB θέλει κάρτα γραφικών).",
-        "de": "Entfernt den Hintergrund eines Bildes (5 MB; das feinere BiRefNet mit 115 MB braucht eine Grafikkarte)."
+        "el": "Αφαιρεί το φόντο μιας εικόνας (5 MB· το πιο λεπτομερές BiRefNet 115 MB θέλει κάρτα γραφικών)."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "Image › Remove background",
-            "el": "Εικόνα › Αφαίρεση φόντου",
-            "de": "Bild › Hintergrund entfernen"
+            "el": "Εικόνα › Αφαίρεση φόντου"
           }
         },
         {
           "app": "atelier",
           "how": {
             "en": "Picture › Remove background",
-            "el": "Εικόνα › Αφαίρεση φόντου",
-            "de": "Bild › Hintergrund entfernen"
+            "el": "Εικόνα › Αφαίρεση φόντου"
           }
         }
       ],
@@ -862,24 +794,21 @@
       "where": "koulaxizis/oros-models-vision slimsam-77-uniform/",
       "what": {
         "en": "Selects an object in a picture with one click.",
-        "el": "Επιλέγει ένα αντικείμενο σε μια εικόνα με ένα κλικ.",
-        "de": "Wählt ein Objekt in einem Bild mit einem Klick aus."
+        "el": "Επιλέγει ένα αντικείμενο σε μια εικόνα με ένα κλικ."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "Select › Object",
-            "el": "Επιλογή › Αντικείμενο",
-            "de": "Auswahl › Objekt"
+            "el": "Επιλογή › Αντικείμενο"
           }
         },
         {
           "app": "atelier",
           "how": {
             "en": "Picture › Select an object",
-            "el": "Εικόνα › Επιλογή αντικειμένου",
-            "de": "Bild › Ein Objekt auswählen"
+            "el": "Εικόνα › Επιλογή αντικειμένου"
           }
         }
       ],
@@ -897,16 +826,14 @@
       "where": "koulaxizis/oros-models-vision migan/",
       "what": {
         "en": "Removes an object from a picture and fills the place in.",
-        "el": "Αφαιρεί ένα αντικείμενο από μια εικόνα και γεμίζει το σημείο.",
-        "de": "Entfernt ein Objekt aus einem Bild und füllt die Stelle aus."
+        "el": "Αφαιρεί ένα αντικείμενο από μια εικόνα και γεμίζει το σημείο."
       },
       "used": [
         {
           "app": "atelier",
           "how": {
             "en": "Picture › Remove an object",
-            "el": "Εικόνα › Αφαίρεση αντικειμένου",
-            "de": "Bild › Ein Objekt entfernen"
+            "el": "Εικόνα › Αφαίρεση αντικειμένου"
           }
         }
       ],
@@ -924,16 +851,14 @@
       "where": "koulaxizis/oros-models-vision ddcolor/",
       "what": {
         "en": "Puts colour into black and white photos.",
-        "el": "Βάζει χρώμα σε ασπρόμαυρες φωτογραφίες.",
-        "de": "Färbt Schwarz-Weiß-Fotos ein."
+        "el": "Βάζει χρώμα σε ασπρόμαυρες φωτογραφίες."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "Image › Colour a black and white photo",
-            "el": "Εικόνα › Χρώμα σε ασπρόμαυρη φωτογραφία",
-            "de": "Bild › Ein Schwarz-Weiß-Foto einfärben"
+            "el": "Εικόνα › Χρώμα σε ασπρόμαυρη φωτογραφία"
           }
         }
       ],
@@ -951,16 +876,14 @@
       "where": "koulaxizis/oros-models-vision depth-anything-v2-small/",
       "what": {
         "en": "Works out how far each part of a photo is, for a soft background.",
-        "el": "Υπολογίζει πόσο μακριά είναι κάθε σημείο μιας φωτογραφίας, για θολό φόντο.",
-        "de": "Ermittelt, wie weit jeder Teil eines Fotos entfernt ist, für einen weichen Hintergrund."
+        "el": "Υπολογίζει πόσο μακριά είναι κάθε σημείο μιας φωτογραφίας, για θολό φόντο."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "Image › Portrait (soft background)",
-            "el": "Εικόνα › Πορτρέτο (θολό φόντο)",
-            "de": "Bild › Porträt (weicher Hintergrund)"
+            "el": "Εικόνα › Πορτρέτο (θολό φόντο)"
           }
         }
       ],
@@ -978,16 +901,14 @@
       "where": "koulaxizis/oros-models-vision yunet/",
       "what": {
         "en": "Finds faces in photos, to blur them before you share.",
-        "el": "Βρίσκει πρόσωπα σε φωτογραφίες, για να τα θολώσεις πριν τα μοιραστείς.",
-        "de": "Findet Gesichter in Fotos, um sie vor dem Teilen unkenntlich zu machen."
+        "el": "Βρίσκει πρόσωπα σε φωτογραφίες, για να τα θολώσεις πριν τα μοιραστείς."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "Image › Blur faces",
-            "el": "Εικόνα › Θόλωμα προσώπων",
-            "de": "Bild › Gesichter unkenntlich machen"
+            "el": "Εικόνα › Θόλωμα προσώπων"
           }
         }
       ],
@@ -1006,16 +927,14 @@
       "where": "koulaxizis/oros-models-vision movenet/",
       "what": {
         "en": "Counts exercise repetitions from the camera, on the device.",
-        "el": "Μετράει επαναλήψεις ασκήσεων από την κάμερα, πάνω στη συσκευή.",
-        "de": "Zählt Übungswiederholungen über die Kamera, auf dem Gerät."
+        "el": "Μετράει επαναλήψεις ασκήσεων από την κάμερα, πάνω στη συσκευή."
       },
       "used": [
         {
           "app": "fitness",
           "how": {
             "en": "Workout › Count with the camera",
-            "el": "Προπόνηση › Μέτρημα με την κάμερα",
-            "de": "Training › Mit der Kamera zählen"
+            "el": "Προπόνηση › Μέτρημα με την κάμερα"
           }
         }
       ],
@@ -1033,16 +952,14 @@
       "where": "koulaxizis/oros-models-vision clip-vit-base-patch32/",
       "what": {
         "en": "Finds photos by what they show, in your own words.",
-        "el": "Βρίσκει φωτογραφίες από αυτό που δείχνουν, με δικά σου λόγια.",
-        "de": "Findet Fotos nach dem, was sie zeigen, in eigenen Worten."
+        "el": "Βρίσκει φωτογραφίες από αυτό που δείχνουν, με δικά σου λόγια."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Photos › Search by what is in them",
-            "el": "Φωτογραφίες › Αναζήτηση με αυτό που δείχνουν",
-            "de": "Fotos › Nach dem Inhalt suchen"
+            "el": "Φωτογραφίες › Αναζήτηση με αυτό που δείχνουν"
           }
         }
       ],
@@ -1060,16 +977,14 @@
       "where": "koulaxizis/oros-models-vision multilingual-e5-small/",
       "what": {
         "en": "Search by meaning: finds notes and documents that say the same in other words.",
-        "el": "Αναζήτηση με νόημα: βρίσκει σημειώσεις και έγγραφα που λένε το ίδιο με άλλα λόγια.",
-        "de": "Suche nach Bedeutung: findet Notizen und Dokumente, die dasselbe mit anderen Worten sagen."
+        "el": "Αναζήτηση με νόημα: βρίσκει σημειώσεις και έγγραφα που λένε το ίδιο με άλλα λόγια."
       },
       "used": [
         {
           "app": "settings",
           "how": {
             "en": "Settings › Apps › Search by meaning, then the search in the top bar",
-            "el": "Ρυθμίσεις › Εφαρμογές › Αναζήτηση με νόημα, και μετά η αναζήτηση στην επάνω μπάρα",
-            "de": "Einstellungen › Apps › Suche nach Bedeutung, dann die Suche in der oberen Leiste"
+            "el": "Ρυθμίσεις › Εφαρμογές › Αναζήτηση με νόημα, και μετά η αναζήτηση στην επάνω μπάρα"
           }
         }
       ],
@@ -1087,16 +1002,14 @@
       "where": "koulaxizis/oros-models-large florence-2-base-ft/",
       "what": {
         "en": "Describes a picture in words, for alt text and searching.",
-        "el": "Περιγράφει μια εικόνα με λόγια, για εναλλακτικό κείμενο και αναζήτηση.",
-        "de": "Beschreibt ein Bild in Worten, für Alternativtext und Suche."
+        "el": "Περιγράφει μια εικόνα με λόγια, για εναλλακτικό κείμενο και αναζήτηση."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a picture › Describe the picture",
-            "el": "Δεξί κλικ σε εικόνα › Περιγραφή της εικόνας",
-            "de": "Rechtsklick auf ein Bild › Das Bild beschreiben"
+            "el": "Δεξί κλικ σε εικόνα › Περιγραφή της εικόνας"
           }
         }
       ],
@@ -1114,16 +1027,14 @@
       "where": "koulaxizis/oros-sounds",
       "what": {
         "en": "Sampled instruments for Studio: piano, strings, winds, percussion.",
-        "el": "Όργανα από δείγματα για το Studio: πιάνο, έγχορδα, πνευστά, κρουστά.",
-        "de": "Gesampelte Instrumente für Studio: Klavier, Streicher, Bläser, Schlagwerk."
+        "el": "Όργανα από δείγματα για το Studio: πιάνο, έγχορδα, πνευστά, κρουστά."
       },
       "used": [
         {
           "app": "studio",
           "how": {
             "en": "Track › Instrument › Sampled instruments",
-            "el": "Κανάλι › Όργανο › Όργανα από δείγματα",
-            "de": "Spur › Instrument › Gesampelte Instrumente"
+            "el": "Κανάλι › Όργανο › Όργανα από δείγματα"
           }
         }
       ],
@@ -1142,16 +1053,14 @@
       "where": "koulaxizis/oros-models mockups/",
       "what": {
         "en": "Ready scenes and goods (T-shirts, mugs, bags) for Mockups.",
-        "el": "Έτοιμες σκηνές και προϊόντα (μπλουζάκια, κούπες, τσάντες) για το Mockups.",
-        "de": "Fertige Szenen und Waren (T-Shirts, Tassen, Taschen) für Mockups."
+        "el": "Έτοιμες σκηνές και προϊόντα (μπλουζάκια, κούπες, τσάντες) για το Mockups."
       },
       "used": [
         {
           "app": "mockups",
           "how": {
             "en": "New › Goods",
-            "el": "Νέο › Προϊόντα",
-            "de": "Neu › Waren"
+            "el": "Νέο › Προϊόντα"
           }
         }
       ],
@@ -1168,21 +1077,18 @@
       "guide": "tool-ghostscript",
       "what": {
         "en": "Makes a PDF smaller for e-mail or the web, or ready for a printer.",
-        "el": "Κάνει ένα PDF μικρότερο για email ή το web, ή έτοιμο για τυπογραφείο.",
-        "de": "Macht ein PDF kleiner für E-Mail oder das Web oder fertig für die Druckerei."
+        "el": "Κάνει ένα PDF μικρότερο για email ή το web, ή έτοιμο για τυπογραφείο."
       },
       "gap": {
         "en": "Stronger compression of the pictures inside a PDF (screen, e-book, printer, prepress) than the browser can do.",
-        "el": "Πιο δυνατή συμπίεση των εικόνων μέσα σε ένα PDF (οθόνη, e-book, εκτυπωτής, τυπογραφείο) απ' όση μπορεί ο browser.",
-        "de": "Stärkere Kompression der Bilder in einem PDF (Bildschirm, E-Book, Drucker, Druckvorstufe), als der Browser kann."
+        "el": "Πιο δυνατή συμπίεση των εικόνων μέσα σε ένα PDF (οθόνη, e-book, εκτυπωτής, τυπογραφείο) απ' όση μπορεί ο browser."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a PDF › Programs on this computer › Make PDF smaller",
-            "el": "Δεξί κλικ σε PDF › Προγράμματα σε αυτόν τον υπολογιστή › Μικρότερο PDF",
-            "de": "Rechtsklick auf ein PDF › Programme auf diesem Computer › PDF verkleinern"
+            "el": "Δεξί κλικ σε PDF › Προγράμματα σε αυτόν τον υπολογιστή › Μικρότερο PDF"
           }
         }
       ],
@@ -1200,21 +1106,18 @@
       "guide": "tool-qpdf",
       "what": {
         "en": "Checks and repairs the structure of PDF files.",
-        "el": "Ελέγχει και επιδιορθώνει τη δομή αρχείων PDF.",
-        "de": "Prüft und repariert den Aufbau von PDF-Dateien."
+        "el": "Ελέγχει και επιδιορθώνει τη δομή αρχείων PDF."
       },
       "gap": {
         "en": "Very large PDFs, faster, and repairs that the WebAssembly build cannot make.",
-        "el": "Πολύ μεγάλα PDF, πιο γρήγορα, και επιδιορθώσεις που δεν κάνει η έκδοση WebAssembly.",
-        "de": "Sehr große PDFs, schneller, und Reparaturen, die die WebAssembly-Fassung nicht kann."
+        "el": "Πολύ μεγάλα PDF, πιο γρήγορα, και επιδιορθώσεις που δεν κάνει η έκδοση WebAssembly."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a PDF › Programs on this computer › Check PDF",
-            "el": "Δεξί κλικ σε PDF › Προγράμματα σε αυτόν τον υπολογιστή › Έλεγχος PDF",
-            "de": "Rechtsklick auf ein PDF › Programme auf diesem Computer › PDF prüfen"
+            "el": "Δεξί κλικ σε PDF › Προγράμματα σε αυτόν τον υπολογιστή › Έλεγχος PDF"
           }
         }
       ],
@@ -1232,29 +1135,25 @@
       "guide": "tool-imagemagick",
       "what": {
         "en": "Converts pictures between formats and colour spaces, also CMYK for print.",
-        "el": "Μετατρέπει εικόνες ανάμεσα σε μορφές και χρωματικούς χώρους, και σε CMYK για εκτύπωση.",
-        "de": "Wandelt Bilder zwischen Formaten und Farbräumen um, auch CMYK für den Druck."
+        "el": "Μετατρέπει εικόνες ανάμεσα σε μορφές και χρωματικούς χώρους, και σε CMYK για εκτύπωση."
       },
       "gap": {
         "en": "CMYK TIFF with a printer's colour profile, and formats the browser cannot write.",
-        "el": "TIFF σε CMYK με το χρωματικό προφίλ του τυπογραφείου, και μορφές που ο browser δεν γράφει.",
-        "de": "CMYK-TIFF mit dem Farbprofil der Druckerei und Formate, die der Browser nicht schreiben kann."
+        "el": "TIFF σε CMYK με το χρωματικό προφίλ του τυπογραφείου, και μορφές που ο browser δεν γράφει."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "File › Programs on this computer › Convert or CMYK for print",
-            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή ή CMYK για εκτύπωση",
-            "de": "Datei › Programme auf diesem Computer › Umwandeln oder CMYK für den Druck"
+            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή ή CMYK για εκτύπωση"
           }
         },
         {
           "app": "files",
           "how": {
             "en": "Right-click a picture › Programs on this computer › Convert",
-            "el": "Δεξί κλικ σε εικόνα › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή",
-            "de": "Rechtsklick auf ein Bild › Programme auf diesem Computer › Umwandeln"
+            "el": "Δεξί κλικ σε εικόνα › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή"
           }
         }
       ],
@@ -1272,29 +1171,25 @@
       "guide": "tool-exiftool",
       "what": {
         "en": "Reads the information inside picture, sound and video files.",
-        "el": "Διαβάζει τις πληροφορίες μέσα σε αρχεία εικόνας, ήχου και βίντεο.",
-        "de": "Liest die Informationen in Bild-, Ton- und Videodateien."
+        "el": "Διαβάζει τις πληροφορίες μέσα σε αρχεία εικόνας, ήχου και βίντεο."
       },
       "gap": {
         "en": "Every format ExifTool knows (camera RAW, TIFF, HEIC) and every field, where orOS reads the common ones.",
-        "el": "Κάθε μορφή που ξέρει το ExifTool (RAW, TIFF, HEIC) και κάθε πεδίο, ενώ το orOS διαβάζει τα συνηθισμένα.",
-        "de": "Jedes Format, das ExifTool kennt (RAW, TIFF, HEIC), und jedes Feld; orOS liest die üblichen."
+        "el": "Κάθε μορφή που ξέρει το ExifTool (RAW, TIFF, HEIC) και κάθε πεδίο, ενώ το orOS διαβάζει τα συνηθισμένα."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a file › Programs on this computer › Read information",
-            "el": "Δεξί κλικ σε αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση πληροφοριών",
-            "de": "Rechtsklick auf eine Datei › Programme auf diesem Computer › Informationen lesen"
+            "el": "Δεξί κλικ σε αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση πληροφοριών"
           }
         },
         {
           "app": "photolab",
           "how": {
             "en": "File › Programs on this computer › Read information",
-            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση πληροφοριών",
-            "de": "Datei › Programme auf diesem Computer › Informationen lesen"
+            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση πληροφοριών"
           }
         }
       ],
@@ -1311,21 +1206,18 @@
       "guide": "tool-tesseract",
       "what": {
         "en": "Reads the text in scans and photos, also German.",
-        "el": "Διαβάζει το κείμενο σε σαρώσεις και φωτογραφίες, και στα γερμανικά.",
-        "de": "Liest den Text in Scans und Fotos, auch Deutsch."
+        "el": "Διαβάζει το κείμενο σε σαρώσεις και φωτογραφίες, και στα γερμανικά."
       },
       "gap": {
         "en": "Faster reading of many pages, and German, from the program on this computer.",
-        "el": "Πιο γρήγορη ανάγνωση πολλών σελίδων, και γερμανικά, από το πρόγραμμα σε αυτόν τον υπολογιστή.",
-        "de": "Schnelleres Lesen vieler Seiten und Deutsch, mit dem Programm auf diesem Computer."
+        "el": "Πιο γρήγορη ανάγνωση πολλών σελίδων, και γερμανικά, από το πρόγραμμα σε αυτόν τον υπολογιστή."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a picture › Programs on this computer › Read the text",
-            "el": "Δεξί κλικ σε εικόνα › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση κειμένου",
-            "de": "Rechtsklick auf ein Bild › Programme auf diesem Computer › Text lesen"
+            "el": "Δεξί κλικ σε εικόνα › Προγράμματα σε αυτόν τον υπολογιστή › Ανάγνωση κειμένου"
           }
         }
       ],
@@ -1343,21 +1235,18 @@
       "guide": "tool-ffmpeg",
       "what": {
         "en": "Converts sound and video between formats.",
-        "el": "Μετατρέπει ήχο και βίντεο ανάμεσα σε μορφές.",
-        "de": "Wandelt Ton und Video zwischen Formaten um."
+        "el": "Μετατρέπει ήχο και βίντεο ανάμεσα σε μορφές."
       },
       "gap": {
         "en": "Formats and codecs the browser lacks (AVI, WMV, FLV, WMA and more), and long files converted faster.",
-        "el": "Μορφές και κωδικοποιητές που λείπουν από τον browser (AVI, WMV, FLV, WMA κ.ά.), και μεγάλα αρχεία πιο γρήγορα.",
-        "de": "Formate und Codecs, die dem Browser fehlen (AVI, WMV, FLV, WMA und mehr), und lange Dateien schneller."
+        "el": "Μορφές και κωδικοποιητές που λείπουν από τον browser (AVI, WMV, FLV, WMA κ.ά.), και μεγάλα αρχεία πιο γρήγορα."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a sound or video › Programs on this computer › Convert",
-            "el": "Δεξί κλικ σε ήχο ή βίντεο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή",
-            "de": "Rechtsklick auf Ton oder Video › Programme auf diesem Computer › Umwandeln"
+            "el": "Δεξί κλικ σε ήχο ή βίντεο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή"
           }
         }
       ],
@@ -1375,21 +1264,18 @@
       "guide": "tool-pandoc",
       "what": {
         "en": "Converts documents between formats (Word, OpenDocument, Markdown, EPUB, HTML and more).",
-        "el": "Μετατρέπει έγγραφα ανάμεσα σε μορφές (Word, OpenDocument, Markdown, EPUB, HTML κ.ά.).",
-        "de": "Wandelt Dokumente zwischen Formaten um (Word, OpenDocument, Markdown, EPUB, HTML und mehr)."
+        "el": "Μετατρέπει έγγραφα ανάμεσα σε μορφές (Word, OpenDocument, Markdown, EPUB, HTML κ.ά.)."
       },
       "gap": {
         "en": "Document formats Writer does not open or save, converted from one to another.",
-        "el": "Μορφές εγγράφων που δεν ανοίγει ή δεν αποθηκεύει το Writer, από τη μία στην άλλη.",
-        "de": "Dokumentformate, die Writer nicht öffnet oder speichert, von einem ins andere."
+        "el": "Μορφές εγγράφων που δεν ανοίγει ή δεν αποθηκεύει το Writer, από τη μία στην άλλη."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a document › Programs on this computer › Convert",
-            "el": "Δεξί κλικ σε έγγραφο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή",
-            "de": "Rechtsklick auf ein Dokument › Programme auf diesem Computer › Umwandeln"
+            "el": "Δεξί κλικ σε έγγραφο › Προγράμματα σε αυτόν τον υπολογιστή › Μετατροπή"
           }
         }
       ],
@@ -1406,21 +1292,18 @@
       "guide": "tool-blender",
       "what": {
         "en": "A full 3D program; orOS asks it to render a scene into a picture.",
-        "el": "Ένα πλήρες πρόγραμμα 3D· το orOS του ζητά να αποδώσει μια σκηνή σε εικόνα.",
-        "de": "Ein vollständiges 3D-Programm; orOS lässt es eine Szene als Bild rendern."
+        "el": "Ένα πλήρες πρόγραμμα 3D· το orOS του ζητά να αποδώσει μια σκηνή σε εικόνα."
       },
       "gap": {
         "en": "Photo-real renders of a .blend scene, which no orOS app makes.",
-        "el": "Φωτορεαλιστική απόδοση μιας σκηνής .blend, που δεν κάνει καμία εφαρμογή orOS.",
-        "de": "Fotorealistische Renderings einer .blend-Szene, die keine orOS-App erstellt."
+        "el": "Φωτορεαλιστική απόδοση μιας σκηνής .blend, που δεν κάνει καμία εφαρμογή orOS."
       },
       "used": [
         {
           "app": "files",
           "how": {
             "en": "Right-click a .blend file › Programs on this computer › Render",
-            "el": "Δεξί κλικ σε αρχείο .blend › Προγράμματα σε αυτόν τον υπολογιστή › Απόδοση",
-            "de": "Rechtsklick auf eine .blend-Datei › Programme auf diesem Computer › Rendern"
+            "el": "Δεξί κλικ σε αρχείο .blend › Προγράμματα σε αυτόν τον υπολογιστή › Απόδοση"
           }
         }
       ],
@@ -1438,21 +1321,18 @@
       "guide": "tool-realesrgan",
       "what": {
         "en": "Enlarges pictures 4× with AI on this computer's graphics card.",
-        "el": "Μεγεθύνει εικόνες 4× με AI στην κάρτα γραφικών αυτού του υπολογιστή.",
-        "de": "Vergrößert Bilder 4× mit KI auf der Grafikkarte dieses Computers."
+        "el": "Μεγεθύνει εικόνες 4× με AI στην κάρτα γραφικών αυτού του υπολογιστή."
       },
       "gap": {
         "en": "Much faster enlarging of big pictures and whole folders.",
-        "el": "Πολύ πιο γρήγορη μεγέθυνση μεγάλων εικόνων και ολόκληρων φακέλων.",
-        "de": "Viel schnelleres Vergrößern großer Bilder und ganzer Ordner."
+        "el": "Πολύ πιο γρήγορη μεγέθυνση μεγάλων εικόνων και ολόκληρων φακέλων."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "File › Programs on this computer › Enlarge 4× with the graphics card",
-            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Μεγέθυνση 4× με την κάρτα γραφικών",
-            "de": "Datei › Programme auf diesem Computer › 4× vergrößern mit der Grafikkarte"
+            "el": "Αρχείο › Προγράμματα σε αυτόν τον υπολογιστή › Μεγέθυνση 4× με την κάρτα γραφικών"
           }
         }
       ],
@@ -1470,13 +1350,11 @@
       "guide": "tool-libreoffice",
       "what": {
         "en": "A full office suite you use by itself on this computer: text, spreadsheets, presentations, drawings and databases.",
-        "el": "Πλήρες πακέτο γραφείου που το χρησιμοποιείς μόνο του σε αυτόν τον υπολογιστή: κείμενα, υπολογιστικά φύλλα, παρουσιάσεις, σχέδια και βάσεις δεδομένων.",
-        "de": "Ein vollständiges Office-Paket, das du allein auf diesem Computer nutzt: Texte, Tabellen, Präsentationen, Zeichnungen und Datenbanken."
+        "el": "Πλήρες πακέτο γραφείου που το χρησιμοποιείς μόνο του σε αυτόν τον υπολογιστή: κείμενα, υπολογιστικά φύλλα, παρουσιάσεις, σχέδια και βάσεις δεδομένων."
       },
       "gap": {
         "en": "Rare files whose exact layout must survive: old .doc/.xls/.ppt with tracked changes or macros, Base databases, files someone must get back looking exactly the same.",
-        "el": "Σπάνια αρχεία που πρέπει να κρατήσουν ακριβώς τη διάταξή τους: παλιά .doc/.xls/.ppt με παρακολούθηση αλλαγών ή μακροεντολές, βάσεις Base, αρχεία που κάποιος πρέπει να πάρει πίσω ακριβώς ίδια.",
-        "de": "Seltene Dateien, deren genaues Layout erhalten bleiben muss: alte .doc/.xls/.ppt mit Änderungsverfolgung oder Makros, Base-Datenbanken, Dateien, die jemand genau gleich zurückbekommen muss."
+        "el": "Σπάνια αρχεία που πρέπει να κρατήσουν ακριβώς τη διάταξή τους: παλιά .doc/.xls/.ppt με παρακολούθηση αλλαγών ή μακροεντολές, βάσεις Base, αρχεία που κάποιος πρέπει να πάρει πίσω ακριβώς ίδια."
       },
       "used": [],
       "mark": [
@@ -1492,13 +1370,11 @@
       "guide": "tool-kiwix-desktop",
       "what": {
         "en": "Reads whole offline libraries (.zim): Wikipedia, Wiktionary, Stack Exchange, TED and more, with no internet.",
-        "el": "Διαβάζει ολόκληρες βιβλιοθήκες χωρίς internet (.zim): Wikipedia, Wiktionary, Stack Exchange, TED και άλλα.",
-        "de": "Liest ganze Offline-Bibliotheken (.zim): Wikipedia, Wiktionary, Stack Exchange, TED und mehr, ohne Internet."
+        "el": "Διαβάζει ολόκληρες βιβλιοθήκες χωρίς internet (.zim): Wikipedia, Wiktionary, Stack Exchange, TED και άλλα."
       },
       "gap": {
         "en": "Very large .zim libraries on a computer, with full-text search across many of them at once.",
-        "el": "Πολύ μεγάλες βιβλιοθήκες .zim σε υπολογιστή, με αναζήτηση σε όλο το κείμενο πολλών μαζί.",
-        "de": "Sehr große .zim-Bibliotheken auf einem Computer, mit Volltextsuche über viele zugleich."
+        "el": "Πολύ μεγάλες βιβλιοθήκες .zim σε υπολογιστή, με αναζήτηση σε όλο το κείμενο πολλών μαζί."
       },
       "used": [],
       "mark": [
@@ -1514,21 +1390,18 @@
       "guide": "tool-comfyui",
       "what": {
         "en": "Runs open image models (Stable Diffusion, Flux and others) on this computer's graphics card, with no account and no cost per picture.",
-        "el": "Τρέχει ανοιχτά μοντέλα εικόνας (Stable Diffusion, Flux και άλλα) στην κάρτα γραφικών αυτού του υπολογιστή, χωρίς λογαριασμό και χωρίς κόστος ανά εικόνα.",
-        "de": "Führt offene Bildmodelle (Stable Diffusion, Flux und andere) auf der Grafikkarte dieses Computers aus, ohne Konto und ohne Kosten pro Bild."
+        "el": "Τρέχει ανοιχτά μοντέλα εικόνας (Stable Diffusion, Flux και άλλα) στην κάρτα γραφικών αυτού του υπολογιστή, χωρίς λογαριασμό και χωρίς κόστος ανά εικόνα."
       },
       "gap": {
         "en": "Generative fill, expand and pictures from words on your own computer, private and free, instead of an online image AI.",
-        "el": "Παραγωγικό γέμισμα, επέκταση και εικόνες από λέξεις στον δικό σου υπολογιστή, ιδιωτικά και δωρεάν, αντί για online AI εικόνας.",
-        "de": "Generatives Füllen, Erweitern und Bilder aus Worten auf deinem eigenen Computer, privat und kostenlos, statt einer Online-Bild-KI."
+        "el": "Παραγωγικό γέμισμα, επέκταση και εικόνες από λέξεις στον δικό σου υπολογιστή, ιδιωτικά και δωρεάν, αντί για online AI εικόνας."
       },
       "used": [
         {
           "app": "photolab",
           "how": {
             "en": "Settings › Pictures › image AI: ComfyUI, then Generative fill…, Generative expand… or AI picture from words…",
-            "el": "Ρυθμίσεις › Εικόνες › AI εικόνας: ComfyUI, μετά Παραγωγικό γέμισμα…, Παραγωγική επέκταση… ή Εικόνα AI από λέξεις…",
-            "de": "Einstellungen › Bilder › Bild-KI: ComfyUI, dann Generatives Füllen…, Generatives Erweitern… oder KI-Bild aus Worten…"
+            "el": "Ρυθμίσεις › Εικόνες › AI εικόνας: ComfyUI, μετά Παραγωγικό γέμισμα…, Παραγωγική επέκταση… ή Εικόνα AI από λέξεις…"
           }
         }
       ],

@@ -7294,6 +7294,20 @@
       return;
     }
 
+    // ASK-AI: "Ask the AI to…" about the picked files, first (quickmenu.js)
+    var A = window.orosAskAI;
+    if (A && A.on()) {
+      var ab = document.createElement("button");
+      ab.type = "button";
+      ab.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="cm-label"></span>';
+      ab.querySelector(".cm-label").textContent = A.label();
+      ab.addEventListener("click", function () {
+        var paths = selectionPaths();
+        it_remove();
+        A.open({ kind: many ? "" : (p.dir ? "folder" : "file"), label: many ? paths.slice(0, 6).join(", ") : String(p.path) }, { clientX: x, clientY: y });
+      });
+      ctxMenu.appendChild(ab);
+    }
     if (p.dir) {
       ctxMenu.appendChild(mkItem(FOLDER_SVG, "menu.open", function () {
         clearSelection();

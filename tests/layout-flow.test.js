@@ -24,7 +24,6 @@ function table(part) {
   return out;
 }
 const EN = table(LYJS.slice(0, EL_AT)), EL = table(LYJS.slice(EL_AT));
-const DE = table(read("i18n/de/layout.js"));
 
 const P = (x) => Object.assign({ id: "p", m: 1, name: "P", font: "serif", size: 10, lead: 12 }, x);
 const STY = { ps: [P(), P({ id: "h", size: 14, lead: 17, ext: { bl: 1 } })], cs: [] };
@@ -113,10 +112,8 @@ test("W5b: every string in English, Greek and German, and wired in", () => {
   keys.forEach((k) => {
     assert.ok(EN[k], "EN " + k);
     assert.ok(EL[k], "EL " + k);
-    assert.ok(DE[k], "DE " + k);
     const ph = (s) => (s.match(/\{[a-z]+\}/g) || []).sort().join();
     assert.equal(ph(EL[k]), ph(EN[k]), "EL placeholders " + k);
-    assert.equal(ph(DE[k]), ph(EN[k]), "DE placeholders " + k);
   });
   const html = read("layout/index.html");
   assert.ok(html.indexOf("objstyles.js") > 0 && html.indexOf("objstyles.js") < html.indexOf("panels.js"));

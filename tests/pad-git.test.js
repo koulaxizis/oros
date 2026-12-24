@@ -111,14 +111,9 @@ test("isomorphic-git and its Buffer are vendored with their licences", () => {
   assert.match(read("shell.js"), /k: "cr\.isogit"/);
 });
 
-test("every Git string in English, Greek and German", () => {
+test("every Git string in English and Greek", () => {
   const src = read("pad/git.js");
   const m = /var STR = (\{[\s\S]*?\n  \});/.exec(src);
   const STR = require("vm").runInNewContext("(" + m[1] + ")");
-  const de = {};
-  global.orosPack = (lang, app, t) => { if (app === "pad") Object.assign(de, t); };
-  delete require.cache[require.resolve("../i18n/de/pad.js")];
-  require("../i18n/de/pad.js");
-  for (const k of Object.keys(STR.en)) { assert.ok(STR.el[k], "el " + k); assert.ok(de[k], "de " + k); }
-  assert.ok(de["m.git"]);
+  for (const k of Object.keys(STR.en)) assert.ok(STR.el[k], "el " + k);
 });

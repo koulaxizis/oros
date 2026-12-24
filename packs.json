@@ -12,13 +12,11 @@
    "id": "voices",
    "name": {
     "en": "Reading voices",
-    "el": "Φωνές ανάγνωσης",
-    "de": "Vorlesestimmen"
+    "el": "Φωνές ανάγνωσης"
    },
    "what": {
     "en": "Greek, English and German voices that read text aloud (Piper, Kokoro).",
-    "el": "Ελληνικές, αγγλικές και γερμανικές φωνές που διαβάζουν κείμενο (Piper, Kokoro).",
-    "de": "Griechische, englische und deutsche Stimmen, die Text vorlesen (Piper, Kokoro)."
+    "el": "Ελληνικές, αγγλικές και γερμανικές φωνές που διαβάζουν κείμενο (Piper, Kokoro)."
    },
    "apps": [
     "writer",
@@ -69,13 +67,11 @@
    "id": "dictation",
    "name": {
     "en": "Dictation and subtitles",
-    "el": "Υπαγόρευση και υπότιτλοι",
-    "de": "Diktat und Untertitel"
+    "el": "Υπαγόρευση και υπότιτλοι"
    },
    "what": {
     "en": "Speech to text on this device (Whisper tiny and base, voice detection).",
-    "el": "Ομιλία σε κείμενο πάνω στη συσκευή (Whisper tiny και base, ανίχνευση φωνής).",
-    "de": "Sprache zu Text auf diesem Gerät (Whisper tiny und base, Spracherkennung)."
+    "el": "Ομιλία σε κείμενο πάνω στη συσκευή (Whisper tiny και base, ανίχνευση φωνής)."
    },
    "apps": [
     "montage",
@@ -124,13 +120,11 @@
    "id": "translate",
    "name": {
     "en": "Translation",
-    "el": "Μετάφραση",
-    "de": "Übersetzung"
+    "el": "Μετάφραση"
    },
    "what": {
     "en": "Greek ↔ English and German ↔ English translation on this device (Firefox Translations models).",
-    "el": "Μετάφραση ελληνικά ↔ αγγλικά και γερμανικά ↔ αγγλικά πάνω στη συσκευή (μοντέλα Firefox Translations).",
-    "de": "Übersetzung Griechisch ↔ Englisch und Deutsch ↔ Englisch auf diesem Gerät (Firefox-Translations-Modelle)."
+    "el": "Μετάφραση ελληνικά ↔ αγγλικά και γερμανικά ↔ αγγλικά πάνω στη συσκευή (μοντέλα Firefox Translations)."
    },
    "apps": [
     "texttools",
@@ -160,13 +154,11 @@
    "id": "ocr",
    "name": {
     "en": "Text recognition (OCR)",
-    "el": "Αναγνώριση κειμένου (OCR)",
-    "de": "Texterkennung (OCR)"
+    "el": "Αναγνώριση κειμένου (OCR)"
    },
    "what": {
     "en": "Reads Greek and English text in pictures and scans (Tesseract).",
-    "el": "Διαβάζει ελληνικό και αγγλικό κείμενο σε εικόνες και σαρώσεις (Tesseract).",
-    "de": "Liest griechischen und englischen Text in Bildern und Scans (Tesseract)."
+    "el": "Διαβάζει ελληνικό και αγγλικό κείμενο σε εικόνες και σαρώσεις (Tesseract)."
    },
    "apps": [
     "scanpdf",
@@ -210,13 +202,11 @@
    "id": "image",
    "name": {
     "en": "Picture AI",
-    "el": "AI εικόνας",
-    "de": "Bild-KI"
+    "el": "AI εικόνας"
    },
    "what": {
     "en": "Cut-out, erase, upscale, colourise, depth, faces, poses and picture captions on this device.",
-    "el": "Αποκοπή, σβήσιμο, μεγέθυνση, χρωματισμός, βάθος, πρόσωπα, στάσεις και λεζάντες εικόνων πάνω στη συσκευή.",
-    "de": "Freistellen, Entfernen, Vergrößern, Kolorieren, Tiefe, Gesichter, Posen und Bildbeschreibungen auf diesem Gerät."
+    "el": "Αποκοπή, σβήσιμο, μεγέθυνση, χρωματισμός, βάθος, πρόσωπα, στάσεις και λεζάντες εικόνων πάνω στη συσκευή."
    },
    "apps": [
     "atelier",
@@ -277,13 +267,11 @@
    "id": "audio",
    "name": {
     "en": "Sound AI",
-    "el": "AI ήχου",
-    "de": "Audio-KI"
+    "el": "AI ήχου"
    },
    "what": {
     "en": "Splits songs into stems, cleans voices and turns audio into notes on this device.",
-    "el": "Χωρίζει τραγούδια σε κανάλια, καθαρίζει φωνές και μετατρέπει ήχο σε νότες πάνω στη συσκευή.",
-    "de": "Trennt Songs in Spuren, säubert Stimmen und macht aus Audio Noten auf diesem Gerät."
+    "el": "Χωρίζει τραγούδια σε κανάλια, καθαρίζει φωνές και μετατρέπει ήχο σε νότες πάνω στη συσκευή."
    },
    "apps": [
     "studio",
@@ -332,13 +320,11 @@
    "id": "search",
    "name": {
     "en": "Search by meaning",
-    "el": "Αναζήτηση με νόημα",
-    "de": "Suche nach Bedeutung"
+    "el": "Αναζήτηση με νόημα"
    },
    "what": {
     "en": "Finds notes, files and mails by what they mean, not only by their words (e5).",
-    "el": "Βρίσκει σημειώσεις, αρχεία και μηνύματα από το νόημά τους, όχι μόνο από τις λέξεις (e5).",
-    "de": "Findet Notizen, Dateien und Mails nach ihrer Bedeutung, nicht nur nach ihren Wörtern (e5)."
+    "el": "Βρίσκει σημειώσεις, αρχεία και μηνύματα από το νόημά τους, όχι μόνο από τις λέξεις (e5)."
    },
    "apps": [
     "notes",
@@ -384,13 +370,11 @@
    "id": "convert",
    "name": {
     "en": "Convert any document",
-    "el": "Μετατροπή κάθε εγγράφου",
-    "de": "Jedes Dokument umwandeln"
+    "el": "Μετατροπή κάθε εγγράφου"
    },
    "what": {
     "en": "Pandoc 3.14: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, PowerPoint and more, from one to another on this device.",
-    "el": "Pandoc 3.14: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, PowerPoint και άλλα, από το ένα στο άλλο πάνω στη συσκευή.",
-    "de": "Pandoc 3.14: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, PowerPoint und mehr, von einem ins andere auf diesem Gerät."
+    "el": "Pandoc 3.14: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, PowerPoint και άλλα, από το ένα στο άλλο πάνω στη συσκευή."
    },
    "apps": [
     "converter",
@@ -410,13 +394,11 @@
    "id": "convert-pictures",
    "name": {
     "en": "Convert any picture",
-    "el": "Μετατροπή κάθε εικόνας",
-    "de": "Jedes Bild umwandeln"
+    "el": "Μετατροπή κάθε εικόνας"
    },
    "what": {
     "en": "ImageMagick 7.1: HEIC, camera RAW, Photoshop, WebP, AVIF, JPEG XL, TIFF and more, from one to another on this device.",
-    "el": "ImageMagick 7.1: HEIC, RAW φωτογραφικής, Photoshop, WebP, AVIF, JPEG XL, TIFF και άλλα, από το ένα στο άλλο πάνω στη συσκευή.",
-    "de": "ImageMagick 7.1: HEIC, Kamera-RAW, Photoshop, WebP, AVIF, JPEG XL, TIFF und mehr, von einem ins andere auf diesem Gerät."
+    "el": "ImageMagick 7.1: HEIC, RAW φωτογραφικής, Photoshop, WebP, AVIF, JPEG XL, TIFF και άλλα, από το ένα στο άλλο πάνω στη συσκευή."
    },
    "apps": [
     "converter",

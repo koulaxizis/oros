@@ -30,7 +30,7 @@ test("the same answers as the Assistant's web_check helpers", () => {
 });
 
 test("in the Tools list, via the relay and Cloudflare, strings in three languages", () => {
-  const ui = read("pad/devui.js") + read("pad/sitecheck.js"), de = read("i18n/de/pad.js");
+  const ui = read("pad/devui.js") + read("pad/sitecheck.js");
   assert.ok(!/fetch\(/.test(read("pad/devui.js")), "devui.js itself sends nothing");
   assert.ok(!/innerHTML/.test(read("pad/sitecheck.js")));
   assert.match(read("pad/devui.js"), /loadScript\("sitecheck\.js"/);
@@ -40,6 +40,5 @@ test("in the Tools list, via the relay and Cloudflare, strings in three language
   assert.ok(!/google/i.test(read("pad/sitecheck.js").replace(/^\/\/.*$/gm, "")), "no Google in the code");
   [...ui.matchAll(/t\("((?:site|tools)\.[a-zA-Z.]+)"/g)].map((m) => m[1]).filter((k) => /^site\.|tools\.(site|gWeb)/.test(k)).forEach((k) => {
     assert.equal(ui.split('"' + k + '":').length - 1, 2, k + " en+el");
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
 });

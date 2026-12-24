@@ -3101,7 +3101,7 @@
   var RC_NUM = ["pct", "scale", "dpi", "t", "b", "i", "o", "bright", "contrast", "sat", "warmth", "tint", "fade", "sepia", "vignette",
                 "r", "amt", "v", "size", "opacity", "lead", "track",
                 "sb", "sa", "fi", "n", "page", "first", "last", "mm"];
-  var RC_BOOL = ["cs", "word", "copies", "stop", "bleed", "marks", "spreads", "mono", "up", "flow"];
+  var RC_BOOL = ["cs", "word", "copies", "stop", "bleed", "marks", "spreads", "mono", "up", "flow", "by_side"];
   function recipeTool(apps) {
     var props = { op: { type: "string", description: "The step's name (see the list above)." } };
     RC_STR.forEach(function (k) { props[k] = { type: "string" }; });
@@ -5632,8 +5632,8 @@
   // one. Hits carry labels: [names] from apps that have labels (an app
   // whose hits carry none has no labels and drops out). Names compare
   // without case and accents; the seed labels (Personal, Work, Family)
-  // answer to their English, Greek and German names.
-  var LABEL_SEEDS = [["personal", "προσωπικο", "privat"], ["work", "εργασια", "arbeit"], ["family", "οικογενεια", "familie"]];
+  // answer to their English and Greek names.
+  var LABEL_SEEDS = [["personal", "προσωπικο"], ["work", "εργασια"], ["family", "οικογενεια"]];
   function foldLabel(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   }
@@ -5825,7 +5825,7 @@
                (opts.tz ? " (" + opts.tz + ")" : "");
     var lines = [
       "You are the assistant inside orOS, an offline-first personal operating system that runs in the browser, with apps for notes, tasks, calendar, contacts, documents, money, health and more.",
-      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek", de: "German" }[opts.lang] || "English") +
+      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek" }[opts.lang] || "English") +
         "; answer in the language the user writes in.",
       "Keep answers short and practical. You may use simple Markdown: **bold**, lists, `code`, code blocks. No tables, no images, no HTML.",
       // AS-EL (Chris 2026-11-27: «σπορά λέξεων», «Κάλλιστα κατάσταση», «ο στυλ»)
@@ -5922,6 +5922,11 @@
     if (!opts.builtin && !opts.chatOnly && opts.history) {
       lines.push("Questions about what you changed before (\"what did you change yesterday?\", \"undo what you added to my calendar\") are answered with change_history: it lists what was added, changed or linked on this device in the last 30 days. " +
         "Tell it from the result, briefly. When the user asks you to undo something you changed, call undo_change (last: true for what you just did, or ids from change_history): the user presses Undo once on its card. Changes from other devices or older than 30 days are not there.");
+    }
+    // ASK-AI (Chris 2026-12-21): the right-click menu's "Ask the AI to…"
+    if (!opts.builtin && opts.data) {
+      lines.push("A message whose first line is in square brackets came from the right-click menu of an app: that line (in the user's language) names the app, what the user right-clicked, its ids (read_in_app's element, clip, track or item ids), its document and its ref (read_item / change_item). " +
+        "The words after it are about exactly that: act on it only, in that app (read_in_app, then edit_in_app with those ids; change_item for a ref). In an app without read_in_app (To-Do, Calendar, Kanban, Notes, Budget, Contacts, Files…) find the item with search_data by its app and the words in quotes, then change it with change_item or that app's own tool with the ref it returns. When the line says read only, change nothing and answer.");
     }
     if (!opts.builtin && opts.edits && opts.edits.length) {
       lines.push("To change anything in the user's documents in " + opts.edits.join(", ") + " (texts, fonts, colours, photos, positions, layers, pages, backgrounds, bleed), read the document with read_in_app and change it with edit_in_app; never give the user manual steps for what a command does. " +

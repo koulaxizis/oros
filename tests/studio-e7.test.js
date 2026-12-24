@@ -51,11 +51,9 @@ test("Studio: A/B on the transport, the panel in Loudness, strings and help", ()
   ["ab-btn", "ld-refbox", "ld-refoff", "ld-tbsec", "ld-tb", "ld-tbline"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   const ids = (html.match(/id="[^"]+"/g) || []);
   assert.equal(ids.length, new Set(ids).size, "no id twice in Studio's page");
-  const de = read("i18n/de/studio.js");
   (js.match(/t\("rf\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1)).concat(["rf.ab", "rf.hint", "rf.offset", "rf.tb"]).forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
-  [["studio/help.en.txt", "Reference track"], ["studio/help.el.txt", "Κομμάτι αναφοράς"], ["i18n/de/help/studio.txt", "Referenzspur"]]
+  [["studio/help.en.txt", "Reference track"], ["studio/help.el.txt", "Κομμάτι αναφοράς"]]
     .forEach(([f, h]) => assert.match(read(f), new RegExp("^## " + h + "$", "m"), f));
 });

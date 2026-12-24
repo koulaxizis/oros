@@ -115,19 +115,13 @@ test("sql.js is vendored with its licence", () => {
   assert.match(read("shell.js"), /k: "cr\.sqljs"/);
 });
 
-test("every Run string in English, Greek and German", () => {
+test("every Run string in English and Greek", () => {
   const run = read("pad/run.js");
   const en = {}, el = {};
   const m = /var STR = (\{[\s\S]*?\n  \});/.exec(run);
   const STR = require("vm").runInNewContext("(" + m[1] + ")");
   Object.assign(en, STR.en); Object.assign(el, STR.el);
-  const de = {};
-  global.orosPack = (lang, app, t) => { if (app === "pad") Object.assign(de, t); };
-  delete require.cache[require.resolve("../i18n/de/pad.js")];
-  require("../i18n/de/pad.js");
   for (const k of Object.keys(en)) {
     assert.ok(el[k], "el " + k);
-    assert.ok(de[k], "de " + k);
   }
-  for (const k of ["btn.run", "m.run", "run.noLoad"]) assert.ok(de[k], "de " + k);
 });

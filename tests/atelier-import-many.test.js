@@ -15,7 +15,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const io = read("atelier/io.js"), core = read("atelier/core.js"), de = read("i18n/de/atelier.js");
+const io = read("atelier/io.js"), core = read("atelier/core.js");
 
 test("Import takes several files and a .zip; the Files folder is on the menu", () => {
   assert.match(io, /function importAny\(\) \{\s*pickFiles\([^)]*\.zip[^)]*\)\s*\.then\(importMany\)/);
@@ -47,7 +47,6 @@ test("limits: files per batch, folder depth; only packages from a zip or a folde
 test("strings EN/EL/DE", () => {
   ["imp.disk", "imp.diskTitle", "imp.diskUp", "imp.diskGo", "imp.diskLooking", "imp.diskFound", "imp.diskNone", "imp.many", "imp.manyBad"].forEach((k) => {
     assert.equal(core.split('"' + k + '"').length - 1, 2 + (k === "imp.disk" ? 1 : 0), "EN+EL " + k);
-    assert.ok(de.includes('"' + k + '"'), "DE " + k);
   });
 });
 

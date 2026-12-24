@@ -50,7 +50,6 @@ test("the app draws marks into what is saved, copied and read, never into the ha
   assert.match(app, /ctx\.imageSmoothingEnabled = false;/, "blur is real pixelation");
   for (const k of ["tools", "tool.crop", "tool.arrow", "tool.box", "tool.blur", "btn.unmark", "hint.arrow", "hint.box", "hint.blur"]) {
     assert.equal(app.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(read("i18n/de/capture.js").includes('"' + k + '":'), k + " DE");
   }
   const html = read("capture/index.html");
   for (const k of ["crop", "arrow", "box", "blur"]) assert.match(html, new RegExp('data-tool="' + k + '" role="radio"'));

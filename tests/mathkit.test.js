@@ -55,11 +55,9 @@ test("mathkit: vendored KaTeX is present with its licence", () => {
   }
 });
 
-test("mathkit: every palette label has EN, EL and DE", () => {
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/mathkit.js"), "utf8");
+test("mathkit: every palette label has EN and EL", () => {
   const keys = Object.keys(M.STRINGS.en);
   assert.deepStrictEqual(Object.keys(M.STRINGS.el).sort(), keys.slice().sort());
-  for (const k of keys) assert.ok(de.indexOf('"' + k + '"') !== -1, "de " + k);
   M.GROUPS.forEach((g) => {
     assert.ok(M.STRINGS.en[g[0]], g[0]);
     g[1].forEach((it) => { if (Array.isArray(it)) assert.ok(M.STRINGS.en[it[0]], it[0]); });

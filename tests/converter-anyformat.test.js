@@ -27,16 +27,12 @@ test("plan: a known type to another format; nothing for unknown or same", () => 
   assert.equal(A.plan("a.DOCX", ".odt").from, "docx");
 });
 
-test("every format has its name in English, Greek and German", () => {
+test("every format has its name in English and Greek", () => {
   const src = read("converter/converter.js");
-  let de = null;
-  new Function("orosPack", read("i18n/de/converter.js"))((c, a, t) => { de = t; });
   for (const ext of A.to) {
     const k = "fmt.n." + ext.slice(1);
     assert.equal((src.match(new RegExp('"' + k.replace(/\./g, "\\.") + '"', "g")) || []).length, 2, k + " in en and el");
-    assert.ok(de[k], "de " + k);
   }
-  ["fmt.title", "fmt.oros", "fmt.oros.hint", "fmt.other.hint", "out.titleAny", "fmt.g.doc", "fmt.g.pic", "fmt.pic.hint", "fmt.g.av", "fmt.av.hint", "err.toolong", "err.codec", "err.nosound"].forEach((k) => assert.ok(de[k], "de " + k));
 });
 
 test("the page loads anyformat.js before converter.js; the worker downloads and runs nothing itself", () => {
@@ -168,8 +164,5 @@ test("Files offers Convert to another format…; the Converter starts from a for
   assert.ok(html.indexOf("../converter/anyformat.js") > 0 && html.indexOf("../converter/anyformat.js") < html.indexOf("files.js?"));
   assert.match(files, /__orosOpenAt\("converter", \{ paths: paths, any: 1 \}\)/);
   assert.match(files, /"menu\.convertAny"/);
-  let de = null;
-  new Function("orosPack", read("i18n/de/files.js"))((c, a, t) => { de = t; });
-  assert.ok(de["menu.convertAny"]);
   assert.match(read("converter/converter.js"), /target\.any && A/);
 });

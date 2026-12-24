@@ -11,7 +11,7 @@
 // computer has and installs one of them. Without internet (PACKS-1):
 // ../packs.js keeps the offline packs only on a tap. Nothing from tools.json or the
 // bridge is inserted as HTML: textContent only. Strings used only here
-// are added to SettingsCore's tables on load (German: i18n/de pack).
+// are added to SettingsCore's tables on load (a pack language: its i18n/<code> pack).
 // ============================================================
 (function () {
   "use strict";

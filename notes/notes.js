@@ -3443,7 +3443,7 @@
   }
   function dkLang() {
     var A = window.MontageASR;   // the language chosen in the Assistant's Voice input, shared
-    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" || LANG === "de" ? LANG : "auto");
+    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" ? LANG : "auto");
   }
   function dkLoad() {
     if (window.OrosListen) return window.OrosListen.load().then(function () { return window.OrosListen; });
@@ -3655,7 +3655,7 @@
   function titleKey(p) { return String((p && p.title) || "").trim().toLowerCase(); }
 
   // Template pages: everything under a top-level page named Templates
-  // (or its Greek / German name), in any notebook — this notebook's first.
+  // (or its Greek name), in any notebook — this notebook's first.
   function templatePages() {
     var roots = state.pages.filter(function (p) {
       return !p.parent && namesOf("tpl.parent").indexOf(titleKey(p)) !== -1;
@@ -3827,6 +3827,11 @@
       [t("page.delete"),   function () { deletePage(page.id); }]
     ];
     if (!bundleReady()) actions = actions.filter(function (a) { return a[0] !== t("menu.exportOros"); });
+    // ASK-AI: "Ask the AI to…" about this page, first (quickmenu.js)
+    var A = window.orosAskAI;
+    if (A && A.on()) actions.unshift([A.label(), function () {
+      A.open({ kind: "note", ids: [page.id], label: String(page.title || ""), doc: nb ? String(nb.name || "") : "" }, { clientX: x, clientY: y });
+    }]);
     if (shareApi()) actions.splice(actions.length - 1, 0, [t("page.share"), function () { sharePage(page); }]);
     if (sendApi()) actions.splice(actions.length - 1, 0, [t("page.sendApp"), function () { sendPage(page); }]);
     actions.forEach(function (pair) {
