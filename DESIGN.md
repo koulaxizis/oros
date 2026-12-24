@@ -55,6 +55,7 @@ Rules from the design exchange between the projects (2026-12-23); each project k
 - One highlighted phrase per page at most: a marker stroke in the accent under 2-3 words of the headline (`h1 mark`), plain underline in forced colours (soffitta-1).
 - Downloads: the visitor's own system first with its file as the main button (`download/os-first.js`, reads only the browser's own platform), and a closed "First time opening it?" under each download with the clicks past the unsigned-app warning (soffitta-2, soffitta-3).
 - Every language at its own address when it matters to search engines: `el/welcome/` is made from `welcome/index.html` by `tools/site-gen.js`, never edited by hand; `llms.txt` comes from `apps.json` and the guides the same way.
+- Video only on a press: a button opens the one shared video dialog (`#tour-dlg` on `welcome/`), `preload="none"`, controls, captions burned in, never autoplay or a background video.
 
 ## Do / don't
 

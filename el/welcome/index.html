@@ -79,6 +79,13 @@
     .note { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent);
       border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 12px 0 0; font-size: 14px; }
     @media (forced-colors: active) { h1 mark { background: none; text-decoration: underline; } .note { border-left-color: CanvasText; } }
+    button.btn { border: 1px solid var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+    #tour-dlg { padding: 0; border: 1px solid var(--border); border-radius: 12px; background: #000; width: min(96vw, 1100px, calc((100vh - 120px) * 16 / 9)); max-width: none; overflow: visible; }
+    #tour-dlg::backdrop { background: rgba(0, 0, 0, .78); }
+    #tour-dlg video { display: block; width: 100%; height: auto; border-radius: 12px; }
+    #tour-dlg form { position: absolute; top: -48px; right: 0; margin: 0; }
+    #tour-dlg .x { min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 18px; cursor: pointer; }
+    #tour-dlg .x:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     .points { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px 18px; }
     .points li { padding-left: 22px; position: relative; }
     .points li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
@@ -108,6 +115,7 @@
         <div class="cta">
           <a class="btn" href="/os/">Open orOS in the browser</a>
           <a class="btn soft" href="/download/">All downloads</a>
+          <button type="button" class="btn soft tour" data-video="/welcome/tour-en.mp4" data-poster="/welcome/tour-en.webp" data-close="Close" data-label="A short tour of orOS"><span aria-hidden="true">▶</span>&nbsp;Watch the tour (1:15)</button>
         </div>
       </div>
       <img src="/welcome/hero.webp" width="1200" height="630" alt="orOS on a laptop and a phone: the desktop with the app menu and widgets, and Calendar on the phone">
@@ -166,6 +174,7 @@
         <div class="cta">
           <a class="btn" href="/os/">Άνοιξε το orOS στον browser</a>
           <a class="btn soft" href="/download/?lang=el">Όλες οι λήψεις</a>
+          <button type="button" class="btn soft tour" data-video="/welcome/tour-el.mp4" data-poster="/welcome/tour-el.webp" data-close="Κλείσιμο" data-label="Μια σύντομη περιήγηση στο orOS"><span aria-hidden="true">▶</span>&nbsp;Δες την περιήγηση (1:21)</button>
         </div>
       </div>
       <img src="/welcome/hero.webp" width="1200" height="630" alt="Το orOS σε laptop και κινητό: η επιφάνεια εργασίας με το μενού εφαρμογών και τα widgets, και το Ημερολόγιο στο κινητό">
@@ -215,6 +224,12 @@
     </div>
     <footer>Το orOS το φτιάχνει ένας άνθρωπος και μένει δωρεάν: <a href="/support/?lang=el">τρόποι στήριξης</a> · <a href="/privacy.html">Απόρρητο</a> · <a href="/media-kit/">Υλικό για τον Τύπο</a></footer>
   </article>
+  <!-- One shared video dialog (design exchange): opens only on a press,
+       never plays by itself, and the video loads only then. -->
+  <dialog id="tour-dlg" aria-label="">
+    <form method="dialog"><button class="x" value="close" aria-label="">✕</button></form>
+    <video controls playsinline preload="none" width="1280" height="720"></video>
+  </dialog>
 </main>
 <script src="/welcome/welcome.js"></script>
 <script src="../../pickers.js?v=10.85.01" defer></script>
