@@ -152,7 +152,7 @@
   }
   function str(v, max) { return (typeof v === "string" ? v : "").slice(0, max); }
   // Words of reminders and workout kinds: the shell's table
-  // (translations.js "rem.*" / "ph.*", German from the shell pack);
+  // (translations.js "rem.*" / "ph.*", pack languages from the shell pack);
   // the English given here where it is missing (node tests).
   function tx(key, fb, vars) {
     var f = root && root.t, v = typeof f === "function" ? f(key) : key;
@@ -812,7 +812,7 @@
     return out;
   }
   function moreRows(src, now, end, days, dayAt, rows) {
-    var lang = src.lang === "el" ? "el" : src.lang === "de" ? "de" : "en", lang2 = lang === "el" ? "el" : "en";
+    var lang = src.lang === "el" ? "el" : "en", lang2 = lang;
     function push(ns, id, at, title, body, link) {
       rows.push({ id: ns + ":" + id, at: at, kind: "note", ns: ns, title: str(title, 80), body: str(body, 200), link: link });
     }
@@ -2033,6 +2033,14 @@
     rec: function (mic) {
       if (!port || !appState || appState.rec === null) return false;
       root.location.href = "intent://start" + (mic ? "?mic=1" : "") + "#Intent;scheme=oros-rec;package=online.useoros.twa;end";
+      return true;
+    },
+    // ΑΥΤ-7 NEAR-A: the orOS app's own "Files nearby" screen (LocalSend on
+    // the same Wi-Fi; Chrome cannot open UDP or a server). Inside a tap.
+    canNear: function () { return !!(port && appState && appState.near === true); },
+    near: function () {
+      if (!port || !appState || appState.near !== true) return false;
+      root.location.href = "intent://open#Intent;scheme=oros-near;package=online.useoros.twa;end";
       return true;
     },
     // Passwords autofill (PW-AF2). The Passwords app seals its lists

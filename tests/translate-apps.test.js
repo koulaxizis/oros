@@ -20,7 +20,7 @@ const M = require("../montage/core.js");
 
 test("the panel has every string in English, Greek and German", () => {
   const en = Object.keys(P.STR.en).sort();
-  ["el", "de"].forEach((l) => assert.deepEqual(Object.keys(P.STR[l]).sort(), en, l));
+  ["el"].forEach((l) => assert.deepEqual(Object.keys(P.STR[l]).sort(), en, l));
   ["unsupported", "download", "hash", "quota", "pair", "cancelled", "engine", "ai-off", "ai-none", "ai"].forEach((c) =>
     assert.ok(P.STR.en["err." + c], "err." + c));
 });

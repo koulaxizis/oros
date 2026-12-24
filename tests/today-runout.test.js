@@ -53,13 +53,11 @@ test("the widget is on the board, reads only, makes the Kanban card through asNe
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.runout", "d.runout", "ro.left", "ro.days", "ro.d0", "ro.d1", "ro.card", "ro.cardFor", "ro.title", "ro.notes", "ro.row", "ro.none", "ro.hint"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Runs out soon`/);
   assert.match(read("today/help.el.txt"), /`Τελειώνει σύντομα`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Bald aufgebraucht`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-74 · Πίνακας proposal 16/);
 });

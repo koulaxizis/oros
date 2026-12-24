@@ -221,8 +221,6 @@ test("device wiring: the list, answers through the queue's own rules, one notice
   assert.match(S, /if \(typeof G\.waiting === "function"\) gateWaitInto\(c, G, st\);/);
   const C = fs.readFileSync(path.join(__dirname, "..", "settings", "core.js"), "utf8");
   ["gt.wait.title", "gt.wait.yes", "gt.wait.no", "gt.wait.all"].forEach((k) => assert.equal((C.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k));
-  const D = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "settings.js"), "utf8");
-  assert.match(D, /"gt\.wait\.title": "Wartende Freigaben"/);
 });
 
 test("GATE-YES: Approve in the list is the yes for an edit's removals, a held answer is tried again, and the list says why one still waits", () => {
@@ -245,9 +243,7 @@ test("GATE-YES: Approve in the list is the yes for an edit's removals, a held an
   assert.match(S, /\["held", "elsewhere", "busy", "later"\]\.forEach\(function \(k\) \{ if \(w\[k\]\) msg\.push\(t\("gt\.wait\.left\." \+ k, \{ n: w\[k\] \}\)\); \}\);/);
   assert.match(S, /if \(it\.rm\) r\.appendChild\(el\("div", "hint", t\("gt\.wait\.rm"\)\)\);/);
   const C = fs.readFileSync(path.join(__dirname, "..", "settings", "core.js"), "utf8");
-  const D = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "settings.js"), "utf8");
   ["gt.wait.rm", "gt.wait.busy", "gt.wait.left.held", "gt.wait.left.elsewhere", "gt.wait.left.busy", "gt.wait.left.later"].forEach((k) => {
     assert.equal((C.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
-    assert.equal((D.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 1, k + " de");
   });
 });

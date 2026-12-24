@@ -687,3 +687,51 @@ test("wiring: History slice, Files hand-off, relay and reconnecting texts", () =
   assert.equal(files.split('"menu.transfer"').length - 1, 4, "EN, EL, context menu, selection bar");
   for (const f of ["index.html", "receive.html"]) assert.ok(fs.readFileSync(path.join(__dirname, "../transfer", f), "utf8").includes('id="offer-relay"'), f);
 });
+
+// ---------- OFF-1 (ΑΥΤ-7 wave 4): no internet, one QR code each way ----------
+test("no internet: the offer and the answer travel as sealed texts, then the files go direct", async () => {
+  const rtc = fakeRtc();
+  const files = randomFiles([["a.txt", 3000], ["dir/b.bin", 70000]]);
+  const manifest = C.buildManifest(files);
+  const code = C.newCode();
+  let offerText = "", answerText = "";
+  const sLog = [], rLog = [];
+  const sender = new E.Transfer({
+    role: "sender", code, offline: true, gatherMs: 5, dev: "Chrome · Linux", files: manifest, RTCPeerConnection: rtc.PC,
+    WebSocket: function () { throw new Error("no room when offline"); },
+    read: (i, a, b) => Promise.resolve(new Uint8Array(files[i].bytes.subarray(a, b))),
+    onSignal: (t) => { offerText = t; }, onState: (p, i) => sLog.push(Object.assign({ p }, i))
+  }).start();
+  const receiver = new E.Transfer({
+    role: "receiver", code, offline: true, gatherMs: 5, dev: "Firefox · Android", RTCPeerConnection: rtc.PC,
+    WebSocket: function () { throw new Error("no room when offline"); },
+    onSignal: (t) => { answerText = t; }, onState: (p, i) => rLog.push(Object.assign({ p }, i))
+  }).start();
+  await until(() => offerText);
+  assert.ok(offerText.length < E.SIG_MAX);
+  assert.equal(await sender.signal(offerText), false, "a sender takes no offer");
+  const other = await C.derive(C.newCode());
+  assert.equal(await E.sigUnpack(other.key, "sender", offerText), null, "another code reads nothing");
+  assert.equal(await receiver.signal(offerText), true);
+  await until(() => answerText);
+  assert.equal(await sender.signal(answerText), true);
+  await until(() => rLog.some((x) => x.p === "offer"));
+  assert.equal(rLog.find((x) => x.p === "linking").dev, "Chrome · Linux");
+  const sink = memSink();
+  receiver.accept(sink);
+  await until(() => rLog.some((x) => x.p === "done"));
+  assert.deepEqual(rLog[rLog.length - 1].bad, []);
+  assert.ok(Buffer.compare(sink.out[1].data, files[1].bytes) === 0);
+  assert.equal(sender.mode(), "direct");
+});
+
+test("no internet: the signal text deflates the SDP and stays sealed", async () => {
+  const k = await C.derive("7K2M9QXH4RTB");
+  const sdp = "v=0\r\n" + "a=candidate:1 1 udp 2113937151 abcd.local 5000 typ host\r\n".repeat(6);
+  const text = await E.sigPack(k.key, "sender", { v: C.PROTO, dev: "X", d: { type: "offer", sdp } });
+  assert.ok(text.length < sdp.length, "smaller than the SDP itself");
+  const m = await E.sigUnpack(k.key, "sender", text);
+  assert.equal(m.d.sdp, sdp);
+  assert.equal(await E.sigUnpack(k.key, "receiver", text), null, "bound to its role");
+  assert.equal(await E.sigUnpack(k.key, "sender", "x".repeat(E.SIG_MAX + 1)), null);
+});

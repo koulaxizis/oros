@@ -69,25 +69,20 @@ test("PHONE-1: phone mode keeps every worklet out of the live context and prepar
   assert.ok(read("studio/index.html").includes('id="pm-in"'));
   ["pm.label", "pm.hint", "pm.next", "pm.busy", "pm.fail", "pm.dry"].forEach((k) => {
     assert.equal(S.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(read("i18n/de/studio.js").includes('"' + k + '":'), k + " in DE");
   });
   assert.match(read("studio/help.en.txt"), /Phone mode:/);
   assert.match(read("studio/help.el.txt"), /Λειτουργία κινητού:/);
-  assert.match(read("i18n/de/help/studio.txt"), /Handymodus:/);
 });
 
 test("LITE-1: strings in EN, EL and DE, the bar in the page, the help in three languages", () => {
   const keys = ["lite.ask", "lite.go", "lite.always", "lite.no", "lite.btn", "lite.off", "lite.busy", "lite.done", "lite.fail", "lite.mem", "lite.none", "lite.badge", "lite.liveAgain", "lite.ready", "ac.lite"];
-  const de = read("i18n/de/studio.js");
   keys.forEach((k) => {
     assert.equal(S.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   const html = read("studio/index.html");
   ["lite-bar", "lite-msg", "lite-go", "lite-always", "lite-no", "pf-lite", "pf-live"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   assert.match(read("studio/help.en.txt"), /Light playback/);
   assert.match(read("studio/help.el.txt"), /Ελαφρύ παίξιμο/);
-  assert.match(read("i18n/de/help/studio.txt"), /Leichte Wiedergabe/);
 });
 
 // PHONE-2 (Chris's phone test 2026-12-22): the last tracks of a 38-track
@@ -126,6 +121,6 @@ test("PHONE-2: a phone plays with a larger buffer and names what memory left dry
   assert.match(S, /latencyHint: pmOn \? "playback" : "interactive"/);
   assert.match(fn("pmPrep"), /showToast\(t\("pm\.mem", \{ list: ids\.slice\(i\)/);
   assert.match(fn("audioBytes"), /n \+= lite\[k\]\.bytes;/);
-  for (const f of ["studio/studio.js", "i18n/de/studio.js"]) assert.match(read(f), /"pm\.mem": "[^"]*\{list\}/, f);
+  assert.match(S, /"pm\.mem": "[^"]*\{list\}/);
   assert.equal((S.match(/"pm\.mem": /g) || []).length, 2, "EN and EL");
 });

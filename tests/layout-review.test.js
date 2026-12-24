@@ -178,8 +178,8 @@ test("E1 wiring: read_in_app spelling, versions answered at once, restore in Lay
   assert.match(cm, /t\("cm\.reply"\)/);
   const html = read("assistant/index.html");
   ["comments", "track", "versions"].forEach((f) => assert.match(html, new RegExp('<script src="\\.\\./layout/' + f + '\\.js\\?v=')));
-  const ly = read("layout/layout.js"), de = read("i18n/de/layout.js");
-  ["cm.reply", "cm.replyTitle"].forEach((k) => { assert.equal((ly.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k); assert.ok(de.indexOf('"' + k + '":') > 0, k); });
+  const ly = read("layout/layout.js");
+  ["cm.reply", "cm.replyTitle"].forEach((k) => { assert.equal((ly.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k); });
   assert.ok(CMD.GUIDE.indexOf("\ncomment:") > 0 && CMD.GUIDE.indexOf("\nchanges:") > 0 && CMD.GUIDE.indexOf("\nversions:") > 0);
   assert.equal(typeof TRK.accept, "function");
 });

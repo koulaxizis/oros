@@ -301,7 +301,7 @@
   function lay() {
     if (data.set.lay) return data.set.lay;
     var base = String(LANG).slice(0, 2);
-    return base === "el" ? "el" : base === "de" ? "de" : "en";
+    return base === "el" ? "el" : "en";
   }
 
   // ---------- 3. Palette (G3) ----------

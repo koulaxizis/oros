@@ -165,10 +165,8 @@ test("wiring: the till offers discounts, split, other items, PDF and QR; strings
   const js = read("stock/pos.js");
   ["discDialog", "otherDialog", "receiptPdf", "qrDialog", "P.applyDisc", "dmax", "splitParts"].forEach((n) => assert.ok(js.indexOf(n) >= 0, n));
   assert.deepEqual((js.match(/innerHTML\s*=\s*[^;]+;/g) || []).filter((x) => !/innerHTML\s*=\s*"";/.test(x)), [], "innerHTML only ever cleared");
-  const de = read("i18n/de/stock.js");
   ["discT", "discSale", "split", "otherT", "share", "qr", "qrLong", "stDmax", "zDisc"].forEach((key) => {
     assert.ok(js.indexOf(key + ": \"") >= 0, key + " in EN/EL");
-    assert.ok(de.indexOf('"' + key + '":') >= 0, key + " in DE");
   });
   const st = read("stock/stock.js");
   assert.match(st, /if \(move\) data\.moves\.push\(move\)/);

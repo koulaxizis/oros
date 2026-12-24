@@ -81,7 +81,7 @@ test("links: every picture with its page, resolution and state", () => {
 });
 
 test("the UI and the words", () => {
-  const p = read("layout/panels.js"), l = read("layout/layout.js"), de = read("i18n/de/layout.js"), a = read("assistant/assistant.js");
+  const p = read("layout/panels.js"), l = read("layout/layout.js"), a = read("assistant/assistant.js");
   assert.match(p, /function linksDlg\(\)/);
   assert.match(p, /t\("props\.flipH"\)/);
   assert.match(read("designkit/render.js"), /ctx\.scale\(fl\.h \? -1 : 1, fl\.v \? -1 : 1\)/);
@@ -89,7 +89,6 @@ test("the UI and the words", () => {
   assert.match(read("layout/mergeui.js"), /LY\.io\.mirror\(cx2, crop, cw, ch\)/);
   ["props.flipH", "props.flipV", "props.frameToPic", "more.links", "links.title", "links.sum", "links.none", "links.noName", "links.page", "links.go", "links.s.ok", "links.s.missing", "links.s.empty", "links.s.low"].forEach((k) => {
     assert.equal(l.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   ["ed.op.picture", "ed.f.corner", "ed.v.flip.hv", "ed.v.fit.frame"].forEach((k) => assert.equal(a.split('"' + k + '":').length - 1, 2, k));
 });

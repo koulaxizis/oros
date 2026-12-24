@@ -42,9 +42,7 @@ test("stored on this device, set from Settings, the bar refits", () => {
   const S = read("settings/settings.js");
   assert.match(S, /"menuicon",\n        function \(v\) \{ set\("menuicon", v\); \}\);/);
   assert.match(S, /"y-menuicon",/);
-  const de = read("i18n/de/settings.js");
   for (const k of ["a.menuicon", "a.menuicon.grid", "a.menuicon.dots", "a.menuicon.ring", "a.menuicon.spark", "a.menuicon.leaf", "a.menuicon.lines", "a.menuicon.none"]) {
     for (const L of ["en", "el"]) assert.notEqual(C.t(L, k), k, L + " " + k);
-    assert.ok(de.includes('"' + k + '"'), "de " + k);
   }
 });

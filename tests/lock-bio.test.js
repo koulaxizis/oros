@@ -99,13 +99,12 @@ test("LK-BIO Android: the prompt names orOS and the PIN for the lock; strings EN
 });
 
 test("LK-BIO strings: lock screen and Settings in EN, EL and DE", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
-  const core = read("settings/core.js"), deS = read("i18n/de/settings.js");
+  const tr = read("translations.js");
+  const core = read("settings/core.js");
   const shellKeys = ["lock.bio.unlockHello", "lock.bio.unlockFinger", "lock.bio.touch", "lock.bio.prompt", "lock.bio.err.nonePc", "lock.bio.unlock", "lock.bio.days", "lock.bio.daysPass", "lock.bio.err.invalidated", "lock.bio.err.none",
                      "lock.bio.err.lockout", "lock.bio.err.timeout", "lock.bio.err.failed"];
   for (const k of shellKeys) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
   const used = new Set([...read("settings/settings.js").matchAll(/"(l\.bio[a-zA-Z.\-]*)"/g)].map((m) => m[1]));
   const lib = read("settings/settings.js").match(/"l\.bio\.err\." \+ \(\/\^\(([a-z|]+)\)\$\//)[1].split("|").concat(["failed"]);
@@ -115,7 +114,6 @@ test("LK-BIO strings: lock screen and Settings in EN, EL and DE", () => {
   for (const k of [...used]) if (k.endsWith(".")) used.delete(k);
   for (const k of used) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, "settings EN + EL " + k);
-    assert.ok(deS.includes('"' + k + '":'), "settings DE " + k);
   }
 });
 

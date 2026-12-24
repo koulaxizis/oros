@@ -56,7 +56,6 @@ test("partsInTab keeps only the tab's rows and drops empty parts", () => {
 test("the Dashboard draws the bar and filters Attention", () => {
   const js = fs.readFileSync(path.join(__dirname, "..", "today", "today.js"), "utf8");
   const at = fs.readFileSync(path.join(__dirname, "..", "today", "attn.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "today.js"), "utf8");
   assert.match(js, /var TAB_KEY = "oros-today-tab";/);
   assert.match(js, /bar\.setAttribute\("role", "tablist"\)/);
   assert.match(js, /L\.partsInTab\(L\.distribute\(res\.groups, on\), rowLens\(\), areaOf\)/);
@@ -65,6 +64,5 @@ test("the Dashboard draws the bar and filters Attention", () => {
   assert.match(at, /counts: counts/);
   ["tab.bar", "tab.all", "tab.money", "tab.work", "tab.shop", "tab.life", "tab.empty", "tab.n"].forEach((k) => {
     assert.ok(js.split('"' + k + '": "').length === 3, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '"') >= 0, k + " DE");
   });
 });

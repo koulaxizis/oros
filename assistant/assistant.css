@@ -885,3 +885,7 @@ body.as-mini #toolbar, body.as-mini #side, body.as-mini #scrim { display: none !
 .rt-run-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 6px 0 0; max-height: 280px; overflow-y: auto; }
 .rt-prop { border-left: 3px solid var(--accent); }
 .rt-prop-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+
+/* ASK-AI W5: the requests kept for Claude (Settings › Ask the AI in the apps) */
+.as-asks .as-ask { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+.as-asks .as-ask-q { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-size: 0.9em; }
