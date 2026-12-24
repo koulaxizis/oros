@@ -10,13 +10,13 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const P = require("../packs.js");
 const D = JSON.parse(read("packs.json"));
 
-test("packs.json: each pack has a name and text in three languages, real apps and files", () => {
+test("packs.json: each pack has a name and text in English and Greek, real apps and files", () => {
   const ids = new Set();
   assert.ok(D.packs.length >= 7);
   for (const p of D.packs) {
     assert.match(p.id, /^[a-z][a-z0-9-]+$/);
     assert.ok(!ids.has(p.id), p.id); ids.add(p.id);
-    for (const l of ["en", "el", "de"]) { assert.ok(p.name[l], p.id + " name " + l); assert.ok(p.what[l], p.id + " what " + l); }
+    for (const l of ["en", "el"]) { assert.ok(p.name[l], p.id + " name " + l); assert.ok(p.what[l], p.id + " what " + l); }
     for (const a of p.apps) assert.ok(fs.existsSync(path.join(ROOT, a, "index.html")), p.id + ": app " + a);
     for (const m of ["vision", "large"]) for (const id of p[m] || []) assert.match(id, /^[a-z0-9][a-z0-9._-]+$/);
     for (const pair of p.translate || []) assert.match(pair, /^[a-z]{2}-[a-z]{2}$/);
@@ -86,7 +86,7 @@ test("sw.js answers kept files first, keeps the cache across releases, and check
   assert.match(sw, /m\.t === "oros-packs-changed"/);
 });
 
-test("Settings › Tools › Without internet: three languages, text only, a tap downloads", () => {
+test("Settings › Tools › Without internet: English and Greek, text only, a tap downloads", () => {
   const src = read("settings/tools.js");
   const vm = require("node:vm");
   const w = {};
