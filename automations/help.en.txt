@@ -2,6 +2,7 @@
 Automations lets orOS do things for you at the right moment. A rule says when something happens and what orOS does then: show a notice, open a list of tasks, start a note, a timer, an e-mail or a Budget entry. Rules are plain settings, never code, and they follow you to your other devices, encrypted.
 
 ## Getting started
+- The first time, your list holds three example rules, all off: `Good morning` (a time), `Urgent e-mail to To-Do` (a notice from Mail) and `Overdue invoice to To-Do` (something that happens in Billing). Open one to see how it reads, turn it on with its switch, change it, or delete it.
 - Press `Ready-made` and pick a rule, for example `Plan the week` or `Monthly bills`. Change what you like and press `Save`.
 - Or press `New rule`, give it a `Name`, choose `When` and add the steps under `Then`.
 - The switch next to a rule turns it on or off. The line under its name says when it runs next.

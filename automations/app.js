@@ -28,6 +28,7 @@
       "btn.remove": "Remove step", "btn.do": "Open in {app}", "btn.use": "Use",
       "standalone": "Opened outside orOS: rules are saved, but they run only inside orOS.",
       "sec.rules": "My rules", "sec.log": "Recent runs on this device",
+      "start.title": "First steps", "start.text": "Here are three example rules, all off. Open one to see how it reads: when something happens, what orOS does. Turn it on, change it to suit you, or delete it, and make your own with New rule.", "start.tag": "Example, off",
       "empty": "No rules yet. A rule says when something happens and what orOS does then. Start from a ready-made one or make your own.",
       "log.empty": "Nothing has run yet.",
       "tpl.title": "Ready-made rules", "tpl.hint": "Pick one: you can change it before you save it.",
@@ -107,6 +108,7 @@
       "btn.remove": "Αφαίρεση βήματος", "btn.do": "Άνοιγμα στο {app}", "btn.use": "Χρήση",
       "standalone": "Άνοιξε έξω από το orOS: οι κανόνες αποθηκεύονται, αλλά τρέχουν μόνο μέσα στο orOS.",
       "sec.rules": "Οι κανόνες μου", "sec.log": "Πρόσφατες εκτελέσεις σε αυτή τη συσκευή",
+      "start.title": "Πρώτα βήματα", "start.text": "Εδώ είναι τρεις κανόνες για παράδειγμα, όλοι κλειστοί. Άνοιξε έναν για να δεις πώς διαβάζεται: πότε συμβαίνει κάτι, τι κάνει τότε το orOS. Άναψέ τον, άλλαξέ τον όπως σε βολεύει ή σβήσ' τον, και φτιάξε δικούς σου με το Νέος κανόνας.", "start.tag": "Παράδειγμα, κλειστός",
       "empty": "Δεν υπάρχουν κανόνες ακόμα. Ένας κανόνας λέει πότε συμβαίνει κάτι και τι κάνει τότε το orOS. Ξεκίνα από έναν έτοιμο ή φτιάξε τον δικό σου.",
       "log.empty": "Δεν έχει τρέξει τίποτα ακόμα.",
       "tpl.title": "Έτοιμοι κανόνες", "tpl.hint": "Διάλεξε έναν: μπορείς να τον αλλάξεις πριν τον αποθηκεύσεις.",
@@ -295,6 +297,7 @@
         r["do"].map(function (a) { return a.a === "notify" ? t("a.notify").toLowerCase() : C.actText(a, BASE, appName); }).join(", ")));
       var missing = "";
       r["do"].forEach(function (a) { var n = C.needs(a); if (n && apps.length && apps.indexOf(n) < 0 && !missing) missing = n; });
+      if (C.isStarter(r)) main.appendChild(el("span", "sub dim", t("start.tag")));
       if (missing) main.appendChild(el("span", "sub warn", t("needs", { app: missing })));
       else if (r.on && r.when.t !== "open" && r.when.t !== "notice" && r.when.t !== "event") {
         var nx = C.nextAt(r.when, now);
@@ -317,6 +320,7 @@
       list.appendChild(li);
     });
     $("empty").hidden = data.rules.length > 0;
+    $("start").hidden = !data.rules.some(C.isStarter);
     renderLog();
   }
   function renderLog() {
@@ -330,6 +334,13 @@
       box.appendChild(li);
     });
     $("log-empty").hidden = items.length > 0;
+  }
+
+  // FIRST-STEPS: a list that never held a rule gets three example
+  // rules, off (core seedStarters; nothing runs until the person turns one on).
+  function seedStarters() {
+    var d = rules(), next = C.seedStarters(d, BASE);
+    if (next.rules.length !== d.rules.length) save(next);
   }
 
   // ---------- 6. Templates ----------
@@ -1001,6 +1012,7 @@
     inheritPalette();
     watchPalette();
     $("standalone").hidden = !!host();
+    seedStarters();
     render();
     takePending();
   }

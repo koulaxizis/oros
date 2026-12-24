@@ -992,6 +992,30 @@
     return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), rule: fromTemplate(tp.id, lang) }; });
   }
   function from(lang) { return w(lang, "from"); }
+  // FIRST-STEPS (AUTO-START, Chris 2026-12-24): three ready-made rules,
+  // OFF, that a new person finds in the list, to see how a rule reads
+  // and then turn on, change or delete. One per kind of "When": a time,
+  // a notice from an app, something that happens in an app.
+  // Sync: fixed ids and m = 1, so the same three on every device merge
+  // into one each, and any real edit (m = now) or delete (tomb >= 1)
+  // beats them: a device that has not synced yet never brings back a
+  // starter the person deleted or changed elsewhere. Only a list that
+  // has never held a rule (no rules, no tombs) gets them.
+  var STARTERS = ["morning", "mail-todo", "invoice-overdue"];
+  var STARTER_PREFIX = "starter-";
+  function seedStarters(d, lang) {
+    var out = normalize(d);
+    if (out.rules.length || Object.keys(out.tombs).length) return out;
+    STARTERS.forEach(function (id) {
+      var r = fromTemplate(id, lang);
+      if (!r) return;
+      r.id = STARTER_PREFIX + id; r.m = 1; r.on = false;
+      out.rules.push(r);
+    });
+    return normalize(out);
+  }
+  // A starter the person has not touched yet (still m = 1).
+  function isStarter(r) { return !!r && typeof r.id === "string" && r.id.indexOf(STARTER_PREFIX) === 0 && r.m === 1; }
 
   var API = {
     VER: VER, MAX_RULES: MAX_RULES, MAX_ACTIONS: MAX_ACTIONS, ACTIONS: ACTIONS.slice(), WHEN: WHEN.slice(),
@@ -1004,7 +1028,7 @@
     OUT: OUT, cleanUrl: cleanUrl, hostOf: hostOf, outbound: outbound, outSteps: outSteps,
     LOCAL: LOCAL, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
     EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
-    templates: templates, fromTemplate: fromTemplate, ymdOf: ymdOf, from: from, STRINGS: STRINGS,
+    templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
     CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
