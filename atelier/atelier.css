@@ -819,3 +819,12 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
 .pfx-duo-b { height: 40px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
 .pfx-duo-b.on { box-shadow: 0 0 0 2px var(--accent); }
 .pfx-col { width: 44px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; cursor: pointer; }
+
+/* Search by meaning (atelier/meaning.js): a part of the grid it sits in */
+.mn-part { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: inherit; }
+.mn-part:empty { display: none; }
+.mn-part > .pn-h, .mn-part > .hint, .mn-part > .mn-offer { grid-column: 1 / -1; }
+.mn-part .mn-box { display: contents; }
+.mn-part .mn-h { margin-top: 8px; }
+.mn-offer { border: 1px dashed var(--line, #ccd); border-radius: 10px; padding: 8px 10px; margin-top: 6px; }
+.mn-offer .hint { margin: 4px 0 6px; }

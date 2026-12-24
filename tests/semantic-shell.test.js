@@ -20,13 +20,13 @@ test("nothing of it loads at boot: semantic files are fetched by the shell on de
   assert.match(shell, /recScript\("modelfetch\.js"\)/);
   assert.match(shell, /recScript\("semantic-core\.js"\)/);
   assert.match(shell, /recScript\("semantic\.js"\)/);
-  assert.match(sem, /new Worker\("semantic-worker\.js" \+ SELF_V\)/);
+  assert.match(sem, /new Worker\(BASE \+ "semantic-worker\.js" \+ SELF_V\)/);
 });
 
 test("the switch is device-local and off by default; the factory reset deletes the index", () => {
   assert.match(sem, /PREFS_KEY = "oros-meaning-prefs"/);
   assert.ok(!/^oros-[a-z]{2,30}-data$/.test("oros-meaning-prefs"), "never a synced key");
-  assert.match(shell, /"oros-meaning", "oros-time-stage"/);
+  assert.match(shell, /"oros-meaning", "oros-atelier-meaning", "oros-packs", "oros-time-stage"/);
   assert.match(sem, /DB_NAME = "oros-meaning"/);
 });
 

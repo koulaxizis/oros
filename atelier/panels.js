@@ -193,6 +193,12 @@
 
   // --- Elements ---
   var iconQuery = "", iconCat = "", iconLimit = 120;
+  // What search by meaning reads of a built-in icon: its name, English
+  // words and Greek words (library/icons.js).
+  function iconMeaningText(e) {
+    return [e[0].replace(/-/g, " "), e[2], e[3]].filter(Boolean).join(". ");
+  }
+  AT.iconMeaningText = iconMeaningText;
   VIEWS.elements = function (body) {
     var s1 = sec(t("el.shapes"));
     var g = el("div", "el-grid");
@@ -247,6 +253,17 @@
     s3.appendChild(cats);
     var grid = el("div", "ico-grid");
     s3.appendChild(grid);
+    function iconTile(e) {
+      var b = el("button", "el-tile ico");
+      b.type = "button";
+      b.title = e[0].replace(/-/g, " "); b.setAttribute("aria-label", b.title);
+      b.appendChild(AT.libIcon(e, 26));
+      b.addEventListener("click", function () {
+        var s = Math.min(AT.doc.setup.w, AT.doc.setup.h) * 0.25;
+        ED.add({ k: "icon", ico: e[0], sc: "#000000", w: s, h: s, sw: 2 });
+      });
+      return b;
+    }
     function fill() {
       grid.innerHTML = "";
       var words = iconQuery.toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -256,22 +273,32 @@
         return words.every(function (w) { return hay.indexOf(w) >= 0; });
       });
       if (!list.length) grid.appendChild(el("p", "hint", t("el.iconsNone")));
-      list.slice(0, iconLimit).forEach(function (e) {
-        var b = el("button", "el-tile ico");
-        b.type = "button";
-        b.title = e[0].replace(/-/g, " "); b.setAttribute("aria-label", b.title);
-        b.appendChild(AT.libIcon(e, 26));
-        b.addEventListener("click", function () {
-          var s = Math.min(AT.doc.setup.w, AT.doc.setup.h) * 0.25;
-          ED.add({ k: "icon", ico: e[0], sc: "#000000", w: s, h: s, sw: 2 });
-        });
-        grid.appendChild(b);
-      });
+      list.slice(0, iconLimit).forEach(function (e) { grid.appendChild(iconTile(e)); });
       if (list.length > iconLimit) {
         grid.appendChild(btn("btn small block", "+" + (list.length - iconLimit), function () { iconLimit += 240; fill(); }));
       }
+      if (AT.meaning) {
+        // the same icons found by meaning ("γιορτή" finds the cake), atelier/meaning.js
+        var host = el("div", "mn-part");
+        grid.appendChild(host);
+        AT.meaning.block(host, iconQuery, function () {
+          return ICONS.list.filter(function (e) { return !iconCat || e[1].indexOf(iconCat) >= 0; })
+            .map(function (e) { return { k: e[0], text: iconMeaningText(e) }; });
+        }, list.map(function (e) { return e[0]; }), function (keys, box) {
+          box.className = "mn-box ico-grid";
+          keys.forEach(function (k) {
+            var e = ICONS.list.filter(function (x) { return x[0] === k; })[0];
+            if (e) box.appendChild(iconTile(e));
+          });
+        });
+      }
     }
-    q.addEventListener("input", function () { iconQuery = q.value; iconLimit = 120; fill(); });
+    var mnTimer = 0;
+    q.addEventListener("input", function () {
+      iconQuery = q.value; iconLimit = 120;
+      clearTimeout(mnTimer);
+      mnTimer = setTimeout(fill, 120);
+    });
     fill();
     s3.appendChild(el("p", "hint", t("el.iconsCredit")));
     body.appendChild(s3);

@@ -1149,37 +1149,61 @@
 
   // tools: search + category chips + count (built once per host);
   // grid: the cards. st { cat, q } is kept by the caller.
+  // What search by meaning reads of a template (atelier/meaning.js):
+  // its names, its category and its tags, in English and Greek.
+  function tplMeaningText(TPL, tpl) {
+    var c = TPL.CATS.filter(function (x) { return x[0] === tpl.cat; })[0] || [];
+    return [tpl.en, tpl.el, c[1], c[2], tpl.tags ? tpl.tags.en : "", tpl.tags ? tpl.tags.el : ""].filter(Boolean).join(". ");
+  }
+  AT.tplMeaningText = function (tpl) { return tplMeaningText(AT.TEMPLATES, tpl); };
   function templateLibrary(tools, grid, st, onPick) {
     var TPL = AT.TEMPLATES;
+    function card(tpl, into) {
+      var b = el("button", "tpl-card");
+      b.type = "button";
+      var th = el("span", "tpl-thumb");
+      th.style.setProperty("--ratio", String(tpl.h / tpl.w));
+      lazyThumb(th, tpl);
+      b.appendChild(th);
+      b.appendChild(el("span", "tpl-name", AT.lbl(tpl)));
+      if (!st.cat) {
+        var c = TPL.CATS.filter(function (x) { return x[0] === tpl.cat; })[0];
+        if (c) b.appendChild(el("span", "tpl-cat", AT.lbl3(c)));
+      }
+      b.title = AT.lbl(tpl);
+      b.addEventListener("click", function () { onPick(tpl); });
+      into.appendChild(b);
+    }
+    function meaning(list) {
+      if (!AT.meaning) return;
+      var host = el("div", "mn-part tl-mn");
+      grid.appendChild(host);
+      AT.meaning.block(host, st.q, function () {
+        return TPL.list.filter(function (tpl) { return !st.cat || tpl.cat === st.cat; })
+          .map(function (tpl) { return { k: tpl.id, text: tplMeaningText(TPL, tpl) }; });
+      }, list.map(function (tpl) { return tpl.id; }), function (keys, box) {
+        box.className = "mn-box tpl-mn";
+        keys.slice(0, 12).forEach(function (k) {
+          var tpl = TPL.list.filter(function (x) { return x.id === k; })[0];
+          if (tpl) card(tpl, box);
+        });
+      });
+    }
     function draw() {
       grid.innerHTML = "";
       var list = TPL.match(TPL.list, st.cat, st.q);
       if (!st.cat && !(st.q || "").trim()) list = TPL.mix(list);
       if (tools.tlCount) tools.tlCount.textContent = t("tl.count", { n: list.length });
-      if (!list.length) { grid.appendChild(el("p", "hint", t("tl.none"))); return; }
+      if (!list.length) { grid.appendChild(el("p", "hint", t("tl.none"))); meaning(list); return; }
       var cut = st.limit && !st.all && list.length > st.limit + 2;
-      (cut ? list.slice(0, st.limit) : list).forEach(function (tpl) {
-        var b = el("button", "tpl-card");
-        b.type = "button";
-        var th = el("span", "tpl-thumb");
-        th.style.setProperty("--ratio", String(tpl.h / tpl.w));
-        lazyThumb(th, tpl);
-        b.appendChild(th);
-        b.appendChild(el("span", "tpl-name", AT.lbl(tpl)));
-        if (!st.cat) {
-          var c = TPL.CATS.filter(function (x) { return x[0] === tpl.cat; })[0];
-          if (c) b.appendChild(el("span", "tpl-cat", AT.lbl3(c)));
-        }
-        b.title = AT.lbl(tpl);
-        b.addEventListener("click", function () { onPick(tpl); });
-        grid.appendChild(b);
-      });
+      (cut ? list.slice(0, st.limit) : list).forEach(function (tpl) { card(tpl, grid); });
       if (cut) {
         var more = el("button", "btn ghost tl-more", t("tl.more", { n: list.length }));
         more.type = "button";
         more.addEventListener("click", function () { st.all = true; draw(); });
         grid.appendChild(more);
       }
+      meaning(list);
     }
     if (!tools.tlBuilt) {
       tools.tlBuilt = true;
