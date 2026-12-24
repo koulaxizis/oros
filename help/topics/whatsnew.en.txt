@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.89.01
+- **Studio on phones: every track with its effects.** In phone mode the prepared tracks now take a quarter of the memory or less, so a big song no longer runs out and plays its last tracks without their effects (if it still does, a note names them). Phones also play with a larger buffer, for fewer dropouts.
+
 ## Version 10.89.00
 - **Map like StreetComplete and Every Door.** Maps: line up the satellite image with your own GPS tracks; My OSM changes lists every waiting change (undo, comment, upload all, history); checks before upload warn about duplicates, missing names and replaced tags; "Still there?" questions and quests kept for use without internet; a purple ring on places unchecked for 2+ years, an address mode and scribbles for yourself.
 - **Street photos to Panoramax.** Send your own street photos with your own Panoramax account, take a photo walk, and link a photo to a place (panoramax=). Panoramax blurs faces and number plates.
