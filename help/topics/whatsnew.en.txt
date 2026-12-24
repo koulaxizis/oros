@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.87.00
+- **Series after an order and win-back in Newsletter.** A series of mails can now start when someone orders in your shop (only after the first order, or again after some months) or when someone has not ordered for some months (a few people a day, longest gone first). orOS reads the shop's orders once a day with the keys you already have. New series start off; you turn them on.
+- **Claude and the Assistant work with series and issues.** They can list your series and issues with their counts (no opens or clicks), make or change a series (never turning it on), keep an issue as a template, and make a template or a draft from HTML (cleaned first; a draft is never sent by them).
+- **Several MailerLite groups in one list.** When you link a group on MailerLite, Mailchimp or Brevo, give it a tag of the list: only subscribers with the tag go to that group, and people from it get the tag here. Unsubscribes still travel both ways for everyone.
+
 ## Version 10.86.00
 - **Thousands more icons and emoji in Atelier.** `Elements` › `More icons and emoji` adds Tabler (outline and solid, over 6,600), Phosphor (six weights), Lucide and colour emoji (Fluent Emoji, in colour or one colour), about 18,000 in all. Each set downloads once, only when you ask, from orOS's own library, and then works without internet. Search in English or Greek. Icons take your colour and line width; an emoji comes in as a group of shapes you can recolour. Brand logos are not included.
 - **Change a colour everywhere at once.** With several elements selected, `Colours` in the bar lists every colour they use: pick one and choose another to change it across the whole selection.
