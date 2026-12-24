@@ -313,4 +313,9 @@ h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.02em; color: var(--tex
   .bar.busy .fill { animation: none; }
 }
 
+/* CONV-1: the format choice */
+#fmt h2 { margin-bottom: 8px; }
+.fmt-sel { width: 100%; max-width: 420px; min-height: 40px; padding: 6px 10px; border-radius: 10px;
+  border: 1px solid var(--line, rgba(127,127,127,.35)); background: var(--bg-2, transparent); color: inherit; font: inherit; }
+
 [hidden] { display: none !important; }

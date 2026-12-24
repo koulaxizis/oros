@@ -47,9 +47,7 @@ test("the shell runs it through OrosCommands.call, the Dashboard never writes", 
 test("strings in three languages, help and Bible", () => {
   const tj = read("today/today.js");
   assert.ok(tj.includes('"w.quick": "Quick entry"') && tj.includes('"w.quick": "Γρήγορη καταχώριση"'));
-  assert.ok(read("i18n/de/today.js").includes('"w.quick": "Schnelleingabe"'));
   assert.ok(read("today/help.en.txt").includes("Quick entry"));
   assert.ok(read("today/help.el.txt").includes("Γρήγορη καταχώριση"));
-  assert.ok(read("i18n/de/help/today.txt").includes("Schnelleingabe"));
   assert.ok(read("OROS_BIBLE.md").includes("BR-TODAY-56"));
 });

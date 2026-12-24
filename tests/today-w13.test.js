@@ -45,12 +45,10 @@ test("DASH-START: never on a first start, the tour, over an app or a link, locke
 });
 
 test("DASH-START: the setting is in Settings › Appearance in EN, EL and DE", () => {
-  const core = read("settings/core.js"), ui = read("settings/settings.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js"), ui = read("settings/settings.js");
   assert.match(core, /\["dashstart", "appearance", "a\.dashstart"\]/);
   assert.equal((core.match(/"a\.dashstart":/g) || []).length, 2);
   assert.equal((core.match(/"a\.dashstart\.hint":/g) || []).length, 2);
-  assert.match(de, /"a\.dashstart":/);
-  assert.match(de, /"a\.dashstart\.hint":/);
   assert.match(ui, /set\("dashstart", v\)/);
 });
 

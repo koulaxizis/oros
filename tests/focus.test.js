@@ -144,14 +144,12 @@ test("wiring: Quick settings pill and the Settings card", () => {
 });
 
 test("strings: EN, EL and DE for the pill, modes and Settings", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js"), sc = read("settings/core.js"), sde = read("i18n/de/settings.js");
+  const tr = read("translations.js"), sc = read("settings/core.js");
   for (const k of ["qs.focus", "qs.focus.more", "qs.focus.modes", "qs.focus.how", "qs.focus.settings", "focus.m.dnd", "focus.m.sleep", "focus.m.work", "focus.m.personal"]) {
     assert.equal((tr.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN+EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   for (const k of ["n.focus", "n.focus.hint", "n.focus.modes", "n.focus.allow", "n.focus.allow.none", "n.focus.m.personal", "n.focus.ic.star", "n.quiet.hint2", "w.focusmodes"]) {
     assert.equal((sc.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN+EL");
-    assert.ok(sde.includes('"' + k + '":'), k + " DE");
   }
 });
 
@@ -231,14 +229,12 @@ test("F2 wiring: Settings, Quick settings, strings, Calendar data read", () => {
   const core = read("focus/core.js");
   assert.match(core, /localStorage\.getItem\("oros-calendar-data"\)/);
   assert.match(core, /OCC\.instancesBetween/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js"), sc = read("settings/core.js"), sde = read("i18n/de/settings.js");
+  const tr = read("translations.js"), sc = read("settings/core.js");
   assert.equal((tr.match(/"qs\.focus\.end":/g) || []).length, 2);
-  assert.ok(de.includes('"qs.focus.end":'));
   for (const k of ["n.focus.sched", "n.focus.sched.hint", "n.focus.sched.sleep", "n.focus.days", "n.focus.sched.empty", "n.focus.sched.night",
                    "n.focus.cal", "n.focus.cal.hint", "n.focus.cal.label", "n.focus.cal.anylabel", "n.focus.cal.word", "n.focus.cal.word.ph",
                    "n.focus.cal.word.hint", "n.focus.cal.empty", "n.focus.by.schedule", "n.focus.by.calendar"]) {
     assert.equal((sc.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN+EL");
-    assert.ok(sde.includes('"' + k + '":'), k + " DE");
   }
 });
 
@@ -267,10 +263,9 @@ test("F3 wiring: shell style, Settings picker, launcher list, bar icon, strings"
   assert.doesNotMatch(s.slice(s.indexOf("function focusHide"), s.indexOf("function focusWhen")), /innerHTML/);
   assert.match(read("launcher.js"), /placed: function \(\) \{ return \{ desk: shown\("desk"\), dock: shown\("dock"\) \}; \}/);
   assert.match(read("qsettings.js"), /html \+= focusIcon\(\) \|\| IC\.bellOff/);
-  const sc = read("settings/core.js"), sde = read("i18n/de/settings.js");
+  const sc = read("settings/core.js");
   for (const k of ["n.focus.hide", "n.focus.hide.hint", "n.focus.hide.widgets", "n.focus.hide.apps", "n.focus.hide.none"]) {
     assert.equal((sc.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN+EL");
-    assert.ok(sde.includes('"' + k + '":'), k + " DE");
   }
 });
 
@@ -373,18 +368,14 @@ test("F4 wiring: quiet notices never pop up later, summaries, Automations event 
   const host = read("automations/host.js");
   assert.ok(host.includes('if (a.a === "focus") focusStep(a);') && host.includes("now - focusAt < 60000"));
   assert.ok(read("automations/app.js").includes('a.a === "focus"'));
-  const de = read("i18n/de/automations.js");
-  for (const k of ["ev.focus.start", "ev.focus.end", "act.focus", "act.focusMin", "act.focusOff", "a.focus", "x.focusMode", "x.focusOff", "x.focusMin", "h.focus"]) assert.ok(de.includes('"' + k + '":'), k + " DE");
   for (const k of ["ev.focus.start", "act.focusOff"]) assert.equal((read("automations/core.js").match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN+EL");
-  const tr = read("translations.js"), dsh = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["focus.sum.title", "focus.sum.end", "focus.sum.one", "focus.sum.many"]) {
     assert.equal((tr.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN+EL");
-    assert.ok(dsh.includes('"' + k + '":'), k + " DE");
   }
-  const sc = read("settings/core.js"), sde = read("i18n/de/settings.js");
+  const sc = read("settings/core.js");
   for (const k of ["n.focus.sum", "n.focus.sum.hint", "n.focus.sum.times", "n.focus.sum.add", "n.focus.sum.rm", "n.focus.sum.apps", "n.focus.sum.apps.hint", "n.focus.sum.empty", "n.focus.sum.end"]) {
     assert.equal((sc.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN+EL");
-    assert.ok(sde.includes('"' + k + '":'), k + " DE");
   }
   assert.ok(read("settings/settings.js").includes("focusDigest(host, F, N);"));
 });

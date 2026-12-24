@@ -52,7 +52,7 @@
   function readJson(k) { try { return JSON.parse(read(k) || "null"); } catch (e) { return null; } }
   function $(id) { return document.getElementById(id); }
 
-  // English and Greek live here; any other language (German…) comes from
+  // English and Greek live here; any other language (a pack) comes from
   // its pack, i18n/<code>/startpage.js, through ../i18n.js.
   var I = typeof window !== "undefined" ? window.orosI18n : null;
   var lang = (function () {

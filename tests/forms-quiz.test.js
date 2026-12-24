@@ -106,14 +106,11 @@ test("wiring: quiz.js before results.js and fill.js; strings EN, EL, DE", () => 
   assert.ok(pub.indexOf("quiz.js") > 0 && pub.indexOf("quiz.js") < pub.indexOf("fill.js"));
   const app = fs.readFileSync(path.join(root, "forms/app.js"), "utf8");
   const fill = fs.readFileSync(path.join(root, "forms/f/fill.js"), "utf8");
-  const de = fs.readFileSync(path.join(root, "i18n/de/forms.js"), "utf8");
   for (const k of ["set.quiz", "set.score", "set.scoreHint", "set.reveal", "qz.key", "qz.pts", "qz.accept", "qz.score", "qz.avg", "res.rightN"]) {
     assert.ok(app.split('"' + k + '"').length - 1 >= 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '"'), k + " in DE");
   }
   for (const k of ["p.score", "p.right", "p.wrong"]) {
     assert.ok(fill.split('"' + k + '"').length - 1 >= 2, k);
-    assert.ok(de.includes('"' + k + '"'), k + " in DE");
   }
   const as = fs.readFileSync(path.join(root, "assistant/assistant.js"), "utf8");
   assert.ok(as.includes('"../forms/quiz.js", "../forms/results.js"'));

@@ -196,7 +196,7 @@
         ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(function (h) {
           var hd = el("div", "hd hd-" + h); hd.setAttribute("data-h", h); box.appendChild(hd);
         });
-        if (it.k !== "table" && it.k !== "chart") { var rot = el("div", "hd hd-rot"); rot.setAttribute("data-h", "rot"); box.appendChild(rot); }
+        if (it.k !== "table" && it.k !== "chart" && it.k !== "math") { var rot = el("div", "hd hd-rot"); rot.setAttribute("data-h", "rot"); box.appendChild(rot); }
       }
       ov.appendChild(box);
     } else if (sel.length > 1) {
@@ -359,7 +359,7 @@
           if (!x) return;
           var c = rotP(o.x + o.w / 2 - gc.x, o.y + o.h / 2 - gc.y, da);
           x.x = Math.round(gc.x + c.x - o.w / 2); x.y = Math.round(gc.y + c.y - o.h / 2);
-          if (x.k !== "table" && x.k !== "chart") x.r = ((Math.round((o.r || 0) + da) % 360) + 540) % 360 - 180;
+          if (x.k !== "table" && x.k !== "chart" && x.k !== "math") x.r = ((Math.round((o.r || 0) + da) % 360) + 540) % 360 - 180;
           x.m = nw; C.touchSlide(dt, x.s, nw);
         });
       });
@@ -443,6 +443,7 @@
       else if (it.k === "image" && !it.img) SL.io.placeImage(it.id);
       else if (it.k === "table" && d.was && !it.lk) SL.dlg.table(it.id);
       else if (it.k === "chart" && d.was && !it.lk) SL.dlg.chart(it.id);
+      else if (it.k === "math" && d.was && !it.lk) SL.dlg.math(it.id);
       else drawOverlay();
       return;
     }
@@ -458,6 +459,7 @@
     else if (it.k === "image") SL.io.placeImage(it.id);
     else if (it.k === "table") SL.dlg.table(it.id);
     else if (it.k === "chart") SL.dlg.chart(it.id);
+    else if (it.k === "math" && !it.lk) SL.dlg.math(it.id);
   }
 
   // ---------- 4. Item edits, insert tools, clipboard ----------
@@ -539,6 +541,7 @@
       ED.addItem({ k: "line", x: Math.round(w / 2 - 300), y: 499, w: 600, h: 2, st: "t:fg", sw: 6 });
     } else if (kind === "table") SL.newTable();
     else if (kind === "chart") SL.newChart();
+    else if (kind === "math") SL.dlg.math(null);
   };
 
   // Group / ungroup the selection (one undo step each).
@@ -713,9 +716,26 @@
     ED.editItems(ids, function (it) { it.x += dx; it.y += dy; });
   }
 
+  // ASK-AI (Chris 2026-12-21): "Ask the AI to…" first in the object and
+  // slide menus, about the picked objects (read_in_app ids) or the slide.
+  function askAi(ctx, anchor, at) {
+    var A = window.orosAskAI;
+    if (!A || typeof A.on !== "function" || !A.on()) return [];
+    var dk = deck();
+    ctx.doc = dk ? String(dk.name || "") : "";
+    return [{ label: A.label(), fn: function () {
+      var r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+      A.open(ctx, at ? { clientX: at.x, clientY: at.y } : r ? { clientX: r.left, clientY: r.bottom } : null);
+    } }, { sep: true }];
+  }
   function itemMenu(anchor, at) {
     var has = ED.sel.length > 0;
-    SL.menu(anchor || $("ov"), [
+    var one = ED.sel.length === 1 ? item(ED.sel[0]) : null;
+    var ai = askAi(has ? { ids: ED.sel.slice(), page: indexOf(ED.cur) + 1,
+                           kind: !one ? "element" : one.k === "text" ? "text" : one.k === "photo" ? "image" : one.k === "shape" || one.k === "line" ? "shape" : "element",
+                           label: one && one.k === "text" ? C.itemText(one).replace(/\s+/g, " ").slice(0, 40) : "" }
+                         : { kind: "slide", ids: ED.cur ? [ED.cur] : [], page: indexOf(ED.cur) + 1 }, anchor || $("ov"), at);
+    SL.menu(anchor || $("ov"), ai.concat([
       has ? { label: t("pn.edit"), disabled: !(ED.sel.length === 1 && item(ED.sel[0]).k === "text"), fn: function () { SL.text.start(ED.sel[0]); } } : null,
       has ? { label: t("pn.dup"), fn: ED.duplicate } : null,
       has ? { label: t("it.copy"), fn: ED.copy } : null,
@@ -727,7 +747,7 @@
       has ? { label: t("pn.back"), fn: function () { ED.arrange("back"); } } : null,
       has ? { sep: true } : null,
       has ? { label: t("pn.del"), danger: true, fn: ED.deleteSel } : null
-    ], at);
+    ]), at);
   }
   ED.itemMenu = itemMenu;
 
@@ -844,7 +864,7 @@
     var s = SL.data().slides[id];
     if (!s) return;
     var i = indexOf(id), n = slides().length;
-    SL.menu(anchor, [
+    SL.menu(anchor, askAi({ kind: "slide", ids: [id], page: i + 1 }, anchor, at).concat([
       { label: t("sm.new"), fn: function () { ED.cur = id; layoutMenu(anchor, function (ly) { ED.addSlide(ly); }, at); } },
       { label: t("sm.dup"), fn: function () { ED.dupSlide(id); } },
       { label: t("sm.layout"), fn: function () { ED.cur = id; layoutMenu(anchor, function (ly) { ED.setLayout(ly); }, at); } },
@@ -854,7 +874,7 @@
       { label: t("sm.present"), fn: function () { SL.io.present({ from: i }); } },
       { sep: true },
       { label: t("sm.del"), danger: true, fn: function () { ED.deleteSlide(id); } }
-    ], at);
+    ]), at);
   }
   ED.slideMenu = slideMenu;
 
@@ -1064,6 +1084,7 @@
     tb("line", t("tool.line"), function () { ED.insert("line"); });
     tb("table", t("tool.table"), function () { ED.insert("table"); });
     tb("chart", t("tool.chart"), function () { ED.insert("chart"); });
+    if (window.OrosMath) tb("math", SL.mathWord("btn"), function () { ED.insert("math"); });
     host.appendChild(el("span", "spacer"));
     var fmt = tb("format", t("tool.format"), function () { SL.panels.toggle(); }, "tool-format");
     fmt.id = "tool-format";

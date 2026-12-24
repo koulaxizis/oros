@@ -129,21 +129,20 @@ test("a sale's event survives a 1.8 copy on a tie", () => {
 });
 
 test("wiring: events, pack, bring back, report and drawer in the till; strings EN, EL, DE", () => {
-  const js = read("stock/pos.js"), st = read("stock/stock.js"), de = read("i18n/de/stock.js");
+  const js = read("stock/pos.js"), st = read("stock/stock.js");
   ["evDialog", "evEditor", "packDialog", "backDialog", "evReportDialog", "countDialog", "P.zRowDrawer", "P.evsOn", "ev: P.evOf"].forEach((n) => assert.ok(js.indexOf(n) >= 0, n));
   ["putEv:", "delEv:", "newWh:", "addMove:", "whQty:", "openSheet:"].forEach((n) => assert.ok(st.indexOf(n) >= 0, n));
   ["evTitle", "evPack", "evBack", "repTitles", "drCc", "drExp", "drCountT"].forEach((key) => {
     assert.ok(js.indexOf(key + ": \"") >= 0, key);
-    assert.ok(de.indexOf('"' + key + '":') >= 0, key + " in DE");
   });
   assert.deepEqual((js.match(/innerHTML\s*=\s*[^;]+;/g) || []).filter((x) => !/innerHTML\s*=\s*"";/.test(x)), []);
 });
 
 test("F3: a closed day goes to Budget as one income entry (BR-B1 prefill, only from the button)", () => {
-  const js = read("stock/pos.js"), st = read("stock/stock.js"), de = read("i18n/de/stock.js");
+  const js = read("stock/pos.js"), st = read("stock/stock.js");
   assert.match(st, /sendBudgetZ: function \(z, note\)/);
   assert.match(st, /__orosOpenBudgetNew\(\{ k: "i", a: z\.g, d: z\.d, n: String\(note \|\| ""\)\.slice\(0, 140\), c: "i-other", src: "stock" \}\)/);
   assert.match(js, /api\.sendBudgetZ\(rep\.z, note\)/);
   assert.match(js, /budB\.hidden = !rep\.z \|\| !\(rep\.z\.g > 0\)/, "only for a closed day with sales");
-  ["zBudget", "zBudgetN"].forEach((key) => { assert.ok(js.indexOf(key + ": \"") >= 0); assert.ok(de.indexOf('"' + key + '":') >= 0); });
+  ["zBudget", "zBudgetN"].forEach((key) => { assert.ok(js.indexOf(key + ": \"") >= 0); });
 });

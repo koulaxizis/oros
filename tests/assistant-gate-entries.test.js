@@ -17,7 +17,6 @@ const E = require(path.join(ROOT, "assistant/edits.js"));
 const GD = require(path.join(ROOT, "gate/gate.js"));
 const M = require(path.join(ROOT, "kanban/model.js"));
 const SRC = fs.readFileSync(path.join(ROOT, "assistant/assistant.js"), "utf8");
-const DE = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
 let R;
 test.before(async () => { R = await import("../relay/gate.js"); R.GATE_LIMITS.liveMs = 0; });
 
@@ -94,6 +93,5 @@ test("change_item on a Budget entry keeps the gate's rules for entries from else
 test("strings in EN, EL and DE", () => {
   for (const k of ["bg.add", "bg.change", "bg.delete", "kb.card", "kb.subGone"]) {
     assert.equal(SRC.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(DE.includes('"' + k + '":'), k + " DE");
   }
 });

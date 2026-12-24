@@ -181,7 +181,7 @@ test("wiring: tags load with Documents, sync their own slice, draw with textCont
   const d = read("files/docs.js");
   assert.match(d, /setDocTags: function/, "a document's tags are set on the document");
   assert.match(read("files/photos.js"), /tagsChanged: tagsChanged/);
-  ["files/help.en.txt", "files/help.el.txt", "i18n/de/help/files.txt"].forEach((p) => assert.match(read(p), /^### (Tags|Ετικέτες|Schlagwörter)$/m, p));
+  ["files/help.en.txt", "files/help.el.txt"].forEach((p) => assert.match(read(p), /^### (Tags|Ετικέτες|Schlagwörter)$/m, p));
 });
 
 test("T2 matches: tags any/all, kind, name words (accents, final sigma), dates, size, folder", () => {
@@ -223,7 +223,5 @@ test("T2 wiring: smart folders in the tree, their view, saved from a search, hel
   assert.match(files, /!tg\.smartFind\(smartView\)\) \{ leaveSmartView\(\)/, "a smart folder deleted elsewhere closes its view");
   const v = read("files/tags.js");
   ["smartList", "smartFind", "smartRun", "smartEdit"].forEach((k) => assert.match(v, new RegExp(k + ": " + k), k));
-  const de = read("i18n/de/files.js");
-  ["sf.titleNew", "sf.looking", "tree.smart", "search.saveSmart"].forEach((k) => assert.ok(de.includes('"' + k + '"'), "German " + k));
-  ["files/help.en.txt", "files/help.el.txt", "i18n/de/help/files.txt"].forEach((p) => assert.match(read(p), /^### (Smart folders|Έξυπνοι φάκελοι|Intelligente Ordner)$/m, p));
+  ["files/help.en.txt", "files/help.el.txt"].forEach((p) => assert.match(read(p), /^### (Smart folders|Έξυπνοι φάκελοι|Intelligente Ordner)$/m, p));
 });

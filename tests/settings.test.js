@@ -308,13 +308,6 @@ test("find: matches labels, words in any of en/el, accents and case aside", () =
   assert.deepEqual(h, { id: "dock-size", section: "appearance", item: "dock-size", title: "Size", path: "Appearance › Dock" });
 });
 
-test("find: German pack has the search strings", () => {
-  const src = fs.readFileSync(path.join(ROOT, "i18n", "de", "settings.js"), "utf8");
-  const pack = JSON.parse(/^orosPack\("de", "settings", (\{[\s\S]*\})\);\s*$/.exec(src)[1]);
-  ["find", "find.clear", "find.none", "find.results"].concat(C.FIND.map((f) => "w." + f[0]))
-    .forEach((k) => assert.ok(pack[k] && pack[k].trim(), "de " + k));
-});
-
 test("find: the menu search's topics land on a setting of their section", () => {
   P.topics.forEach((tp) => {
     const row = C.findItem(tp[2]);

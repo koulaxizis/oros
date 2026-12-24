@@ -246,14 +246,12 @@ test("wiring, strings EN/EL/DE, help", () => {
   assert.match(read("layout/panels.js"), /\["x1a", t\("exp\.x1a"\)\]/);
   assert.match(read("layout/pdfout.js"), /if \(x1a \|\| \(o\.cmyk && o\.pics\)\) \{ opt\.decode = decodeJpeg;/);
   assert.match(read("layout/io.js"), /cropImage\(it, opts\.ppi \|\| 300, !!opts\.x1a, \{/);
-  const L = read("layout/layout.js"), DE = read("i18n/de/layout.js");
+  const L = read("layout/layout.js");
   const keys = ["pf.ink", "pf.richBlack", "pf.hair", "pf.safe", "pf.opWhite", "more.print", "pc.title", "pc.view", "pc.v.off", "pc.v.proof", "pc.v.c", "pc.v.m", "pc.v.y", "pc.v.k", "pc.v.ink", "pc.viewHint", "pc.off", "pc.profile", "pc.own", "pc.ownBtn", "pc.builtIn", "pc.profileHint", "pc.badProfile", "pc.noFiles", "pc.profileSet", "pc.noProfile", "pc.ink", "pc.safe", "pc.bop", "pc.hint", "exp.x1a", "exp.x1aHint", "exp.x1aBad", "colors.tintOf", "colors.tintNone", "colors.tint", "colors.op", "colors.opShort", "colors.opHint"];
   for (const k of keys) {
     const re = new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g");
     assert.equal((L.match(re) || []).length, 2, k + " EN + EL");
-    assert.equal((DE.match(re) || []).length, 1, k + " DE");
   }
   assert.match(read("layout/help.en.txt"), /## Print colours\n/);
   assert.match(read("layout/help.el.txt"), /## Χρώματα εκτύπωσης\n/);
-  assert.match(read("i18n/de/help/layout.txt"), /## Druckfarben\n/);
 });

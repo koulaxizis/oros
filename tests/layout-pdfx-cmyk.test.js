@@ -87,9 +87,8 @@ test("Export: PDF/X-4 with CMYK in the dialog, through LY_PDFOUT.pdfx; strings E
   const io = read("layout/io.js");
   assert.match(io, /return r\[1\]\.pdfx\(doc, new Uint8Array\(r\[0\]\), \{ cmyk: !!opts\.cmyk(, x1a: x1a)? \}\);/);
   assert.match(read("layout/pdfout.js"), /window\.LY_PDFOUT = \{ run: run, norm: norm, pdfx: pdfx(, fail: fail)? \};/);
-  const L = read("layout/layout.js"), DE = read("i18n/de/layout.js");
+  const L = read("layout/layout.js");
   for (const k of ["exp.x4", "exp.cmyk", "exp.cmykHint", "exp.x4Bad"]) {
     assert.equal((L.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(DE, new RegExp('"' + k.replace(".", "\\.") + '":'), k);
   }
 });

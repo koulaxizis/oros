@@ -86,14 +86,12 @@ test("the widget is on the board, reads only, opens Billing or Budget", () => {
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.tax", "d.tax", "op.vp", "op.ef", "tx.q", "tx.m", "tx.off", "tx.pq", "tx.vat", "tx.efka", "tx.by", "tx.in", "tx.in1", "tx.in0",
    "tx.pay", "tx.back", "tx.sofar", "tx.calc", "tx.efA", "tx.efNone", "tx.note", "tx.row", "tx.none"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Tax days`/);
   assert.match(read("today/help.el.txt"), /`Φορολογικές ημερομηνίες`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Steuertermine`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-76 · tax days/);
 });

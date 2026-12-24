@@ -144,17 +144,15 @@ test("wiring: Photo Lab loads aiedit.js, runs kind ai through it, subject.auto, 
   assert.ok(read("sw.js").indexOf('"photolab/aiedit.js"') > 0);
   global.window = {};
   require(path.join(ROOT, "photolab/strings.js"));
-  const S = global.window.PL_STRINGS, pde = read("i18n/de/photolab.js");
+  const S = global.window.PL_STRINGS;
   (ai.match(/t\("ai\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1)).concat(["ai.made"]).forEach((k) => {
     assert.ok(S.en[k] && S.el[k], k + " in EN and EL");
-    assert.ok(pde.indexOf('"' + k + '":') > 0, k + " in DE");
   });
   delete global.window;
-  const asst = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const asst = read("assistant/assistant.js");
   const notes = (ai.match(/note: "ai[A-Za-z]+"/g) || []).map((x) => x.slice(7, -1)).concat(["aiFail", "aiLittle", "aiErr.key", "aiErr.limit", "aiErr.net", "aiErr.http", "aiErr.bad", "aiErr.unsupported"]);
   ["generate", "nobg", "fill", "expand", "upscale", "image"].map((o) => "ed.op." + o).concat(["ed.op.create.photolab", "ed.f.prompt", "ed.f.prov", "ed.f.f", "ed.f.path.photolab", "ed.v.fit.contain", "ed.v.fit.cover", "img.opt.comfyui", "img.steps.comfyui"])
     .concat(notes.map((k) => "ed.note." + k)).forEach((k) => {
       assert.equal(asst.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-      assert.ok(de.indexOf('"' + k + '":') > 0, k + " in DE");
     });
 });

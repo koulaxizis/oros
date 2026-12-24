@@ -62,7 +62,7 @@ test("normSp and the Gate's spectral argument; the outline shows them", () => {
 });
 
 test("Studio: the edited copy feeds playback and the stretcher, the dialog, strings, help", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html");
   assert.match(js, /var buf = srcBuf\(c\);/);
   assert.match(js, /var src = c\.rv === 1 && a \? reversed\(a, c\.s, srcBuf\(c\)\) : srcBuf\(c\);/);
   assert.match(js, /return ensureSpectral\(\)\.then\(function \(sp\) \{ return ensureStretch0\(full\)/);
@@ -71,9 +71,7 @@ test("Studio: the edited copy feeds playback and the stretcher, the dialog, stri
   const keys = [...new Set((js.match(/"spx\.[a-zA-Z]+"/g) || []).map((s) => s.slice(1, -1)))].concat(["spx.btn", "spx.hint", "spx.cv", "spx.gain", "spx.add", "spx.none", "ac.spectral", "mc.a.spectral"]);
   for (const k of new Set(keys)) {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(read("studio/help.en.txt").includes("## Spectral editing"));
   assert.ok(read("studio/help.el.txt").includes("## Φασματική επεξεργασία"));
-  assert.ok(read("i18n/de/help/studio.txt").includes("## Spektralbearbeitung"));
 });

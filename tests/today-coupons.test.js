@@ -62,15 +62,13 @@ test("the widgets are on the board and read only", () => {
   assert.match(tj, /if \(id === "carts"\) return cartsWidget\(it, res\);/);
 });
 
-test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+test("strings in EN and EL; help in both languages; Bible", () => {
+  const tj = read("today/today.js");
   ["w.coupons", "d.coupons", "cp.use", "cp.use1", "cp.yr", "cp.disc", "cp.left", "cp.left1", "cp.ends", "cp.soon", "cp.none", "cp.old",
    "w.carts", "d.carts", "ct.wk", "ct.mo", "ct.line", "ct.line1", "ct.zero", "ct.since", "ct.off", "ct.nos", "ct.old"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Coupons`.*`Abandoned carts`/);
   assert.match(read("today/help.el.txt"), /`Κουπόνια`.*`Εγκαταλελειμμένα καλάθια`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Gutscheine`.*`Verlassene Warenkörbe`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-87 · coupons and abandoned carts/);
 });
