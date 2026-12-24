@@ -12,6 +12,7 @@
 //        | { t: "year",  at, date: "MM-DD" }
 //        | { t: "once",  at, date: "YYYY-MM-DD" }
 //        | { t: "open" }                          (orOS opens, once a day)
+//        | { t: "manual" }                        (only when the person taps Run, Β5)
 //   action = { a: "notify" | "todo" | "event" | "note" | "mail" |
 //              "budget" | "open" | "timer" | "ask" | "push" | "hook" |
 //              "file" | "print" | "track" (Timesheet T4: { title, project? } | { stop: true }) |
@@ -41,7 +42,7 @@
   var HM_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
   var YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
   var MD_RE = /^(\d{2})-(\d{2})$/;
-  var WHEN = ["day", "month", "year", "once", "open", "notice", "event"];
+  var WHEN = ["day", "month", "year", "once", "open", "notice", "event", "manual"];
   // Wave A2 (BR-EV): what apps tell the shell's event bus. A new event =
   // one name here + an orosEvent() call in that app + its words.
   var EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file"];
@@ -93,6 +94,23 @@
   // text = the mode's name, so "with the word" picks one mode).
   EVENTS.push("focus.start", "focus.end");
   EVENT_APP["focus.start"] = EVENT_APP["focus.end"] = "settings";
+  // Approved 2026-12-24 (Chris, automations survey of all projects):
+  // Γ1 kanban.enter = a card the person moved on THIS device arrives in
+  // any column (kanban.js runArrival; key kanban:<card>:<col>:<stamp>:in,
+  // text "Board › Column · card": the word picks the column).
+  // Β3 event.ahead = a Calendar event is when.days (1-60, default 7) days
+  // away or less (host.js watchAhead, Calendar's agenda once an hour;
+  // key ahead:<row>:<day>, text "title · day", sig.n = days left), so it
+  // runs once per event, also for one added later inside the window.
+  // Γ5/Β13 sync.error = files have not synced for a while on this device
+  // (vault status lastError and no success for 15 min; key
+  // syncerr:<day>, once a day) and sync.conflict = a conflict copy was
+  // made (vault FILES-V record; key conflict:<path>:<hash>, text = the
+  // file's name). Both only read what sync already records.
+  EVENTS.push("kanban.enter", "event.ahead", "sync.error", "sync.conflict");
+  EVENT_APP["kanban.enter"] = "kanban"; EVENT_APP["event.ahead"] = "calendar";
+  EVENT_APP["sync.error"] = EVENT_APP["sync.conflict"] = "settings";
+  var AHEAD_MIN = 1, AHEAD_MAX = 60, AHEAD_DEF = 7;
   var OVERDUE_DAYS = 7;                          // invoices.overdue: only documents this many days late at most
   var SOON_MIN = 10, SOON_MAX = 120;
   var WORD_MAX = 60;
@@ -164,6 +182,7 @@
   function cleanWhen(w) {
     if (!w || typeof w !== "object" || WHEN.indexOf(w.t) < 0) return null;
     if (w.t === "open") return { t: "open" };
+    if (w.t === "manual") return { t: "manual" };
     if (w.t === "notice") {
       // A notice from one app ("" = any app), maybe with a word in it.
       // Passwords never (AUTO-4); the rules' own notices never (no loops).
@@ -178,6 +197,7 @@
       if (EVENTS.indexOf(w.ev) < 0) return null;
       var ew = { t: "event", ev: w.ev };
       if (w.ev === "event.soon") ew.min = int(w.min, 1, SOON_MAX) || SOON_MIN;
+      if (w.ev === "event.ahead") ew.days = int(w.days, AHEAD_MIN, AHEAD_MAX) || AHEAD_DEF;
       if (GOALS[w.ev]) {
         var amt = int(w.amount, 1, 100000000000);
         if (amt === null) return null;
@@ -427,6 +447,7 @@
       if (w0.app && w0.app !== sig.name) return null;
     } else if (w0.ev !== sig.name) return null;
     else if (w0.ev === "event.soon" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.min || SOON_MIN))) return null;
+    else if (w0.ev === "event.ahead" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.days || AHEAD_DEF))) return null;
     else if (GOALS[w0.ev] && !(typeof sig.n === "number" && sig.n >= w0.amount)) return null;
     if (w0.word && fold(sig.text).indexOf(fold(w0.word)) < 0) return null;
     if (!inWindow(rule["if"], now)) return null;
@@ -511,7 +532,7 @@
 
   // The latest planned moment at or before `now` (0 = none). Walks back
   // day by day over 400 days at most, so every kind has one code path.
-  function timed(when) { return !!when && when.t !== "open" && when.t !== "notice" && when.t !== "event"; }
+  function timed(when) { return !!when && when.t !== "open" && when.t !== "notice" && when.t !== "event" && when.t !== "manual"; }
   function lastAt(when, now) {
     if (!timed(when)) return 0;
     if (when.t === "once") {
@@ -643,6 +664,10 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
+      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.event.ahead": "{n} days before an event in Calendar",
+      "ev.sync.error": "When files have not synced for a while", "ev.sync.conflict": "When sync keeps two copies of a file",
+      "when.manual": "Only when I tap Run",
+      "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
       "act.cards": "show {n} smart bar cards", "act.cards1": "show 1 smart bar card",
       "act.focus": "turn on the focus mode {mode}", "act.focusMin": "turn on the focus mode {mode} for {n} min", "act.focusOff": "turn the focus mode off",
       "act.card": "add a card to Kanban", "act.crm": "log it in CRM", "act.record": "add a record to Base",
@@ -711,6 +736,10 @@
       "ev.invoices.overdue": "Όταν ένα τιμολόγιο γίνεται ληξιπρόθεσμο", "ev.kanban.done": "Όταν μια κάρτα φτάνει σε στήλη ολοκλήρωσης στο Kanban",
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
+      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου",
+      "ev.sync.error": "Όταν τα αρχεία δεν συγχρονίζονται για αρκετή ώρα", "ev.sync.conflict": "Όταν ο συγχρονισμός κρατά δύο αντίγραφα ενός αρχείου",
+      "when.manual": "Μόνο όταν πατώ Εκτέλεση",
+      "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
       "ev.focus.start": "Όταν ξεκινά μια λειτουργία συγκέντρωσης", "ev.focus.end": "Όταν τελειώνει μια λειτουργία συγκέντρωσης",
       "act.cards": "εμφάνιση {n} καρτών στην έξυπνη μπάρα", "act.cards1": "εμφάνιση 1 κάρτας στην έξυπνη μπάρα",
       "act.focus": "άνοιγμα της λειτουργίας συγκέντρωσης {mode}", "act.focusMin": "άνοιγμα της λειτουργίας συγκέντρωσης {mode} για {n} λεπτά", "act.focusOff": "κλείσιμο της λειτουργίας συγκέντρωσης",
@@ -827,12 +856,13 @@
   function whenText(when, lang, appName) {
     var at = when.at ? sub(w(lang, "when.at"), { at: when.at }) : "";
     if (when.t === "open") return w(lang, "when.open");
+    if (when.t === "manual") return w(lang, "when.manual");
     if (when.t === "notice") {
       var nt = when.app ? sub(w(lang, "when.noticeApp"), { app: appName ? appName(when.app) : when.app }) : w(lang, "when.notice");
       return nt + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "event") {
-      var et = sub(w(lang, "ev." + when.ev), { n: when.min || SOON_MIN,
+      var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.min || SOON_MIN,
         amount: when.amount ? amountText(when.amount, lang) : w(lang, "amt.some") });
       return et + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
@@ -1018,6 +1048,7 @@
   function isStarter(r) { return !!r && typeof r.id === "string" && r.id.indexOf(STARTER_PREFIX) === 0 && r.m === 1; }
 
   var API = {
+    AHEAD_MAX: AHEAD_MAX, AHEAD_DEF: AHEAD_DEF, word: function (lang, k) { return w(lang, k); },
     VER: VER, MAX_RULES: MAX_RULES, MAX_ACTIONS: MAX_ACTIONS, ACTIONS: ACTIONS.slice(), WHEN: WHEN.slice(),
     CATCH_UP_MS: CATCH_UP_MS, ID_RE: ID_RE, BLOCKED_APPS: BLOCKED_APPS,
     empty: empty, normalize: normalize, merge: merge, serialize: serialize,

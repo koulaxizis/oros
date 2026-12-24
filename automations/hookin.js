@@ -147,17 +147,14 @@
   // is off here too, and the person hears it once: services still call
   // the old address, so they need the new one.
   var LOST = "oros-automations-hookin-lost";
-  var GONE_TXT = {
-    en: ["Incoming webhook stopped", "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it."],
-    el: ["Το εισερχόμενο webhook σταμάτησε", "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν."]
-  };
+
   function gone(s) {
     write(null);
     try { localStorage.setItem(LOST, String(Date.now())); } catch (e) {}
-    var N = root.orosNotifs, l = "en";
-    try { l = root.orosI18n && root.orosI18n.lang() === "el" ? "el" : "en"; } catch (e) {}
-    if (N && typeof N.emit === "function") {
-      try { N.emit({ ns: "automations", key: "hook-gone:" + s.id, type: "reminder", title: GONE_TXT[l][0], body: GONE_TXT[l][1], deepLink: "automations:open" }); } catch (e) {}
+    var N = root.orosNotifs, C = root.OrosAutoCore, l = "en";
+    try { l = root.orosI18n ? root.orosI18n.lang() : "en"; } catch (e) {}
+    if (N && typeof N.emit === "function" && C && C.word) {   // words: automations/core.js "hook.gone.*"
+      try { N.emit({ ns: "automations", key: "hook-gone:" + s.id, type: "reminder", title: C.word(l, "hook.gone.t"), body: C.word(l, "hook.gone.b"), deepLink: "automations:open" }); } catch (e) {}
     }
     changed();
   }

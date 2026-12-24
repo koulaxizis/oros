@@ -38,6 +38,8 @@
       "f.on": "On",
       "w.day": "Every day or on some days", "w.month": "Every month", "w.year": "Every year", "w.once": "Once",
       "w.open": "When orOS opens (once a day)", "md.last": "The last day",
+      "w.manual": "Only when I tap Run", "btn.run": "Run", "btn.runAria": "Run {name} now", "ev.aheadPick": "Some days before an event in Calendar",
+      "f.days": "Days before", "err.days": "Days: from 1 to {n}.",
       "w.notice": "When an app posts a notice", "w.event": "When something happens",
       "f.app": "App", "f.anyApp": "Any app", "f.ev": "What", "f.word": "Only when it says (optional)",
       "f.if": "Only on these days and hours (optional)", "f.from": "From", "f.to": "Until",
@@ -118,6 +120,8 @@
       "f.on": "Ενεργός",
       "w.day": "Κάθε μέρα ή κάποιες μέρες", "w.month": "Κάθε μήνα", "w.year": "Κάθε χρόνο", "w.once": "Μία φορά",
       "w.open": "Όταν ανοίγει το orOS (μία φορά τη μέρα)", "md.last": "Η τελευταία μέρα",
+      "w.manual": "Μόνο όταν πατώ Εκτέλεση", "btn.run": "Εκτέλεση", "btn.runAria": "Εκτέλεση του {name} τώρα", "ev.aheadPick": "Λίγες μέρες πριν από ένα γεγονός του Ημερολογίου",
+      "f.days": "Μέρες πριν", "err.days": "Μέρες: από 1 έως {n}.",
       "w.notice": "Όταν μια εφαρμογή στέλνει ειδοποίηση", "w.event": "Όταν συμβαίνει κάτι",
       "f.app": "Εφαρμογή", "f.anyApp": "Οποιαδήποτε εφαρμογή", "f.ev": "Τι", "f.word": "Μόνο όταν γράφει (προαιρετικό)",
       "f.if": "Μόνο αυτές τις μέρες και ώρες (προαιρετικό)", "f.from": "Από", "f.to": "Έως",
@@ -299,7 +303,7 @@
       r["do"].forEach(function (a) { var n = C.needs(a); if (n && apps.length && apps.indexOf(n) < 0 && !missing) missing = n; });
       if (C.isStarter(r)) main.appendChild(el("span", "sub dim", t("start.tag")));
       if (missing) main.appendChild(el("span", "sub warn", t("needs", { app: missing })));
-      else if (r.on && r.when.t !== "open" && r.when.t !== "notice" && r.when.t !== "event") {
+      else if (r.on && r.when.t !== "open" && r.when.t !== "notice" && r.when.t !== "event" && r.when.t !== "manual") {
         var nx = C.nextAt(r.when, now);
         main.appendChild(el("span", "sub dim", nx ? t("next", { when: fmtTime(nx) }) : t("never")));
       }
@@ -315,7 +319,14 @@
         if (!save(C.setOn(rules(), r.id, sw.checked, Date.now()))) toast(t("err.full"));
         render();
       });
+      // Β5: run any rule now (a manual rule only runs this way); the run
+      // sheet still asks a tap for every step that writes (AUTO-2).
+      var run = el("button", "chip small runbtn", "\u25b6 " + t("btn.run"));
+      run.type = "button";
+      run.setAttribute("aria-label", t("btn.runAria", { name: r.name || "" }));
+      run.addEventListener("click", function () { showRun(r, r.id + "@m" + Date.now().toString(36), Date.now()); });
       li.appendChild(main);
+      li.appendChild(run);
       li.appendChild(swBox);
       list.appendChild(li);
     });
@@ -402,7 +413,7 @@
     for (var i = 1; i <= 31; i++) md.appendChild(new Option(String(i), String(i)));
     md.appendChild(new Option(t("md.last"), "-1"));
     var ev = $("f-ev");
-    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
+    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
     var iw = $("if-wd");
     WD_ORDER.forEach(function (n) {
       var lab = el("label", "wdbox");
@@ -442,14 +453,15 @@
     $("md-row").hidden = k !== "month";
     $("date-row").hidden = k !== "year" && k !== "once";
     var sig = k === "notice" || k === "event";
-    $("at-row").hidden = k === "open" || sig;
-    $("f-at").required = k !== "open" && !sig;
+    $("at-row").hidden = k === "open" || k === "manual" || sig;
+    $("f-at").required = k !== "open" && k !== "manual" && !sig;
     $("napp-row").hidden = k !== "notice";
     $("ev-row").hidden = k !== "event";
     var ev = k === "event" ? $("f-ev").value : "";
     $("min-row").hidden = ev !== "event.soon";
+    $("days-row").hidden = ev !== "event.ahead";
     $("amount-row").hidden = !C.GOALS[ev];
-    $("word-row").hidden = !sig || ev === "event.soon" || !!C.GOALS[ev];
+    $("word-row").hidden = !sig || !!C.GOALS[ev];
     $("if-box").hidden = !sig;
     $("ed-text").hidden = !sig;
     fillAddSelect();
@@ -475,6 +487,7 @@
     if (w.t === "event") $("f-ev").value = w.ev;
     $("f-word").value = w.word || "";
     $("f-min").value = String(w.min || 10);
+    $("f-days").value = String(w.days || C.AHEAD_DEF);
     $("f-amount").value = w.amount ? (w.amount / 100).toFixed(2).replace(/\.00$/, "") : "";
     var cond = src["if"] || {};
     [].forEach.call($("if-wd").querySelectorAll("input"), function (cb) {
@@ -729,10 +742,12 @@
     else if (k === "notice") when = { t: "notice", app: $("f-napp").value, word: $("f-word").value.trim() };
     else if (k === "event") {
       var ev = $("f-ev").value;
-      when = { t: "event", ev: ev, word: ev === "event.soon" || C.GOALS[ev] ? "" : $("f-word").value.trim() };
+      when = { t: "event", ev: ev, word: C.GOALS[ev] ? "" : $("f-word").value.trim() };
       if (ev === "event.soon") when.min = Math.floor(+$("f-min").value) || 0;
+      if (ev === "event.ahead") when.days = Math.floor(+$("f-days").value) || 0;
       if (C.GOALS[ev]) when.amount = Math.round(parseFloat(String($("f-amount").value).replace(",", ".")) * 100) || 0;
     }
+    else if (k === "manual") when = { t: "manual" };
     else when = { t: "open" };
     var r = { name: $("f-name").value.trim(), on: $("f-on").checked, when: when };
     if (k === "notice" || k === "event") {
@@ -748,6 +763,7 @@
     if ((r.when.t === "year" || r.when.t === "once") && !C.cleanWhen(r.when)) return t("err.date");
     if (r.when.t === "event" && C.GOALS[r.when.ev] && !(r.when.amount > 0)) return t("err.amount");
     if (r.when.t === "event" && r.when.ev === "event.soon" && !(r.when.min >= 1 && r.when.min <= C.SOON_MAX)) return t("err.min", { n: C.SOON_MAX });
+    if (r.when.t === "event" && r.when.ev === "event.ahead" && !(r.when.days >= 1 && r.when.days <= C.AHEAD_MAX)) return t("err.days", { n: C.AHEAD_MAX });
     var bad = r["do"].some(function (a) { return !C.cleanAction(a); });
     if (!r["do"].length || bad) return t("err.acts");
     var fileWhen = r.when.t === "event" && C.bridgeEvent(r.when.ev);
@@ -794,7 +810,8 @@
     rule["do"].forEach(function (a) {
       var li = el("li", "act");
       if (a.a === "notify") { li.appendChild(el("span", "", t("run.notice", { text: C.fill(a.text, at, BASE, h && h.said ? h.said(key) : "") }))); ul.appendChild(li); return; }
-      if ((C.LOCAL[a.a] || C.SELF[a.a]) && rule.id !== "try") { li.appendChild(el("span", "", t("run.local", { step: t("a." + a.a) }))); ul.appendChild(li); return; }
+      var manual = typeof key === "string" && key.indexOf(rule.id + "@m") === 0;   // Β5: tapped Run, so this device does them now
+      if ((C.LOCAL[a.a] || C.SELF[a.a]) && rule.id !== "try" && !manual) { li.appendChild(el("span", "", t("run.local", { step: t("a." + a.a) }))); ul.appendChild(li); return; }
       if (C.LOCAL[a.a] || C.SELF[a.a]) {
         li.appendChild(el("span", "grow", C.SELF[a.a] ? C.actText(a, BASE, appName) : t("a." + a.a)));
         var lb = el("button", "chip pri", t("btn.now"));
