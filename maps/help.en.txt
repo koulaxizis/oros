@@ -157,6 +157,16 @@ An orange ring on a dot means the place is missing something important (its name
 
 `Add place` also has `Small things (one tap)`: a bench, litter bin, bollard, street lamp, post box, drinking water, fire hydrant, defibrillator, tree and more. Put the cross on the spot and tap one.
 
+A purple ring means nobody has checked the place for over 2 years (by `check_date`, else its last edit), as in Every Door: tap it and use `Checked today`, or fix what changed.
+
+`Addresses` adds house numbers one after another, as Every Door's address mode does: aim the crosshair at the door, type the number (12, 12A, 12-14) and `Add address`. The street is picked from the street names around and stays for the next number. Each address waits with your other changes until you upload.
+
+`Scribbles` lets you draw lines with your finger (`Draw`) and put short texts at the crosshair, for yourself while you survey: "3 shops", a missing path. They show on the map while an OpenStreetMap sheet is open, sync to your devices and never go to OpenStreetMap; delete them once mapped.
+
+`Street photos` sends your own street photos to [Panoramax](https://panoramax.fr), a free and open alternative to street-view pictures, under your own account. `Connect my account` opens the Panoramax login (on panoramax.openstreetmap.fr you log in with your OpenStreetMap account; you can type another Panoramax server); tap `I have logged in` when done. `Take a photo` uses the camera; `Photo walk` takes a photo every 3, 5, 10 or 20 metres while you walk (photos wait while the position is worse than 30 m). In a place's view, `Photo for Panoramax` takes one photo for that place: after the upload the place gets `panoramax=` with the picture, as a change waiting to be sent. Photos wait on this device until you tap `Upload`; Panoramax blurs faces and number plates before showing them.
+
+`Draw a shape` (experimental) draws a new line (footway, path, track, steps, fence, wall, hedge, row of trees) or area (building, parking, playground, pitch, park, garden, grass, wood, water). Aim the cross at each corner and tap `Add point`, or tap the map; `Undo point` takes the last one back. Turn on the satellite image under Layers to trace what you see. It only makes new shapes: it never changes or joins existing ones, so join a new path to the roads later in a full editor such as iD. A saved shape waits with your other changes, is checked and goes up with them.
+
 ### Entrances and flats
 
 `Entrances and flats` in the Places panel shows the buildings around you (zoom in to street level) with their entrances: green when they have flat numbers or a letter, orange when not.
@@ -174,8 +184,19 @@ The satellite button under the layers button opens `Satellite imagery`, the back
 - Under `On the map` Maps says when the image at the middle of the map was taken, how sharp it is (metres per pixel) and by whom, where Esri gives it (Esri World Imagery and Wayback).
 - `Map over the image` lays the OpenStreetMap map on top, from 0 to 80 %, so you see what is mapped and what is on the ground together.
 - `Compare with` puts a second imagery on the right of a divider you drag, for example an older Wayback release against today's, to see what was built or knocked down.
+- `Line up the image`: if the image sits a few metres off the map or your own GPS tracks, move it with the arrows (steps of 0.1, 0.5 or 2 m, `Reset` puts it back). `Show my GPS tracks here` draws your tracks in view over the image in magenta, to line it up with. The shift is kept for that imagery around that place (about 10 km), as in JOSM.
 
 The choice stays on this device, like the map style.
+
+### My OSM changes
+
+The upload button on the left (with a number) opens `My OSM changes`, as in OsmAnd: everything waiting to go to OpenStreetMap in one list, grouped as places, entrances, quest answers and notes. Each change says what it does, key by key (old value struck through, then the new one).
+
+- `Show` takes you there. `Undo`, tapped twice, drops the change, as the place, entrance, quest or note panel would.
+- `Upload all` sends this device's changes with one comment: places, entrances, quest answers (one changeset per quest type), then notes. Changes made on another device are listed too, and upload from that device.
+- When the satellite imagery was on the map, the changesets name it (`imagery_used`), as iD and JOSM do; untick `I used the imagery` if you didn't trace from it.
+- `Sent` lists the changesets this device made, each with a link to its page on OpenStreetMap.
+- Before upload each change is checked, as iD and StreetComplete do: a new place within 30 m of one with the same type or name, a new shop, café or school without a name, a tag that has been replaced (with today's tag), values with only spaces, extra spaces or a stray `;`, and values over 255 characters. The checks only warn: you can still upload. The upload dialogs of places, entrances and quests say how many there are, with `See them`.
 
 ## Quests (StreetComplete style)
 
@@ -198,6 +219,10 @@ With timetables on this device (Public transport › timetables), a 🚏? pin ma
 `Achievements` shows a level for each group of quests (shops and cafés, streets and paths, stops and crossings, parking, buildings and addresses, street furniture). Levels go up at 1, 10, 30, 100, 300 and 1000 uploaded answers, and each level unlocks a page to read more about that topic.
 
 Team mapping: to map an area with friends without answering the same things twice, open `Settings`, everyone picks the same `People in the team` and a different letter. Each of you then sees only your share of the quests. No account or server is needed; pick `Just me` to see all of them again.
+
+Still there?: benches, waste baskets, post boxes, picnic tables, information boards and the like are asked about again after 4 years without a check (vending machines, phones and ATMs after 2). `Still there` sets today's `check_date`; `It's not there any more` leaves an OpenStreetMap note for someone to check, it never deletes anything.
+
+Without internet: at the bottom of the quests list, `Keep the quests around here` downloads the quests of about 1.5 km around the map's centre to this device (up to 5 areas, each with `Delete`). Without internet the quests come from there; your answers wait on this device and upload when you are back online.
 
 ### Overlays
 
@@ -330,7 +355,7 @@ Your location stays on your device unless it's a route point. More in [Privacy](
 
 ## Sync and backup
 
-Saved places, your track list (names, activities, colours, folders, statistics), notes, place changes, entrance changes and quest answers waiting to be sent, hidden quests, quest settings, your answer counter, achievements and team choice, favourite groups and which group each place is in, and the upload comment sync through [orOS sync](help:t/sync). Your OpenStreetMap sign-in does not: sign in once on each device. These stay on this device: your 10 recent places, the `Avoid` choice, the public transport switches (stops, live vehicles), the quest overlay you picked, the Discover tab, kind and `Open now` choice, the kind of trails shown, the follow alerts switch and the activity for the next recording, which favourite groups are hidden or folded, your parked car and its reminder, the last route (it comes back next time you open Maps), map images saved for offline use, your offline maps (download each one on every device that needs it) and the map source you set, and the map position and style, with the trail, cycling, hill shading and contour layers you turned on, the terrain kept with your offline maps, and the walking and cycling route types with the trail router you set.
+Saved places, your track list (names, activities, colours, folders, statistics), notes, place changes, entrance changes and quest answers waiting to be sent, hidden quests, quest settings, your scribbles, your answer counter, achievements and team choice, favourite groups and which group each place is in, and the upload comment sync through [orOS sync](help:t/sync). Your OpenStreetMap sign-in does not: sign in once on each device. These stay on this device: your Panoramax account, its server and the photos waiting to upload, your 10 recent places, the `Avoid` choice, the public transport switches (stops, live vehicles), the quest overlay you picked, the Discover tab, kind and `Open now` choice, the kind of trails shown, the follow alerts switch and the activity for the next recording, which favourite groups are hidden or folded, your parked car and its reminder, the last route (it comes back next time you open Maps), map images saved for offline use, your offline maps (download each one on every device that needs it) and the map source you set, and the map position and style, with the trail, cycling, hill shading and contour layers you turned on, the terrain kept with your offline maps, and the walking and cycling route types with the trail router you set.
 
 `Maps settings` shows how many map images are stored (`Clear tile cache`) and the saved route (`Forget saved route`). GPX tracks are imported and exported in `My tracks`.
 

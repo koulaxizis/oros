@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.88.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.89.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11560,6 +11560,12 @@
         { name: "OSM Editor Layer Index", url: "https://github.com/osmlab/editor-layer-index",
           by: "osmlab and contributors", lic: "CC BY-SA 3.0",
           k: "cr.eli" },
+        { name: "iD tagging schema (deprecated tags)", url: "https://github.com/openstreetmap/id-tagging-schema",
+          by: "iD contributors", lic: "ISC",
+          k: "cr.id-deprecated" },
+        { name: "Panoramax", url: "https://panoramax.fr/",
+          by: "Panoramax contributors; your own account", lic: { k: "cr.lic.panoramax" },
+          k: "cr.panoramax" },
         { name: "OpenTopoMap", url: "https://opentopomap.org/",
           by: "OpenTopoMap; data by OpenStreetMap contributors, SRTM", lic: "CC-BY-SA (style), ODbL (data)",
           k: "cr.opentopomap" },
