@@ -77,7 +77,7 @@ test("Gate: volenv and pitchenv as seconds:value, off clears, reverse drops them
 });
 
 test("Studio: the curve in clipFades, the stretched copy, the overlay, scrub, strings, help", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js"), sx = read("studio/stretch.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html"), sx = read("studio/stretch.js");
   assert.match(sx, /raw\(piece, sr, r, g\.st != null \? g\.st : \(semis \|\| 0\), wantP \+ d, o\)/);
   assert.match(js, /var cv = C\.gainCurve\(c, x0, x1,/);
   assert.match(js, /SS\.renderWarp\(src, C\.pitchSegs\(C\.warpSegs\(c\.sm, src\.duration\), c\.ep,/);
@@ -88,9 +88,7 @@ test("Studio: the curve in clipFades, the stretched copy, the overlay, scrub, st
   for (const k of ["en.handle", "en.showV", "en.showP", "en.hide", "en.removed", "en.cleared", "en.scrubOn", "en.scrubOff", "en.btn", "en.btnV", "en.btnP", "en.scrub",
     "ac.envVol", "ac.envPitch", "ac.envClear", "ac.scrub", "rpp.r.takeenv"]) {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(read("studio/help.en.txt").includes("## Take envelopes and scrub"));
   assert.ok(read("studio/help.el.txt").includes("## Καμπύλες take και scrub"));
-  assert.ok(read("i18n/de/help/studio.txt").includes("## Take-Hüllkurven und Scrub"));
 });

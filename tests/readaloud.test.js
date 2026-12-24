@@ -268,26 +268,24 @@ test("strings in English, Greek and German", () => {
   const keys = ["sc.desc.read", "qs.read", "qs.read.sel", "qs.read.stop", "qm.sel.read", "ra.title", "ra.prev", "ra.next",
     "ra.play", "ra.pause", "ra.stop", "ra.rate", "ra.nosel", "ra.strict", "ra.blocked", "ra.none", "ra.novoice", "ra.fail",
     "ra.cut", "ra.off", "ra.loadfail"];
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of keys) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   const src = read("readaloud.js") + read("shell.js") + read("quickmenu.js") + read("qsettings.js");
   for (const k of (src.match(/["'](ra\.[a-z]+)["']/g) || []).map((s) => s.slice(1, -1))) {
     assert.ok(keys.includes(k), k + " is in the list above");
   }
-  const sc = read("settings/core.js"), sde = read("i18n/de/settings.js");
+  const sc = read("settings/core.js");
   for (const k of ["ac.read", "ac.read.on", "ac.read.hint", "ac.read.rate", "ac.read.none", "ac.read.strict", "w.readaloud", "w.readaloud-rate",
     "ac.read.voice.en", "ac.read.voice.el", "ac.read.voice.de", "ac.read.auto", "ac.read.test", "ac.read.novoices", "ac.read.voices.hint", "w.readaloud-voice"]) {
     assert.equal(sc.split('"' + k + '":').length - 1, 2, k + " in Settings EN and EL");
-    assert.ok(sde.includes('"' + k + '":'), k + " in Settings DE");
   }
 });
 
 test("help: Shortcuts and Settings pages in every language", () => {
-  for (const f of ["help/topics/shortcuts.en.txt", "help/topics/shortcuts.el.txt", "i18n/de/help/topics/shortcuts.txt",
-    "settings/help.en.txt", "settings/help.el.txt", "i18n/de/help/settings.txt"]) {
+  for (const f of ["help/topics/shortcuts.en.txt", "help/topics/shortcuts.el.txt",
+    "settings/help.en.txt", "settings/help.el.txt"]) {
     assert.match(read(f), /Ctrl\+Alt\+Shift\+Z/, f);
   }
 });

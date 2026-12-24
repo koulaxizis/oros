@@ -92,6 +92,26 @@
     var res = null, lo = CUT.LO, working = false;
     var need = el("p", "hint", t("subject.need", { mb: CUT.APPROX_MB }));
     need.hidden = have;
+    // AI-HQ: BiRefNet on the graphics card, where the browser has one
+    var hq = false, hqBox = el("div");
+    hqBox.hidden = true;
+    if (CUT.hqState) CUT.hqState().then(function (h) {
+      if (!h.gpu || res || working) return;
+      hq = CUT.hqPref();
+      var c = PL.ui.check(t("subject.hq"), hq);
+      c.input.addEventListener("change", function () {
+        hq = c.input.checked;
+        CUT.hqPref(hq);
+        hqNote.textContent = hq && !h.have ? t("subject.hqNeed", { mb: h.mb }) : "";
+        if (hq) { need.hidden = true; dlg.ok.textContent = t(h.have ? "subject.find" : "subject.download"); }
+        else { need.hidden = have; dlg.ok.textContent = t(have ? "subject.find" : "subject.download"); }
+      });
+      var hqNote = el("p", "hint", hq && !h.have ? t("subject.hqNeed", { mb: h.mb }) : "");
+      hqBox.appendChild(c);
+      hqBox.appendChild(hqNote);
+      hqBox.hidden = false;
+      if (hq) { need.hidden = true; dlg.ok.textContent = t(h.have ? "subject.find" : "subject.download"); }
+    });
     var about = el("p", "hint", t(kind === "remove" ? "subject.aboutRemove" : "subject.aboutSelect"));
     var stage = el("div", "subj-stage subj-checker"); stage.hidden = true;
     var edge = PL.ui.range(t("subject.edge"), Math.round(lo * 100), 0, 60, function (x) {
@@ -105,7 +125,7 @@
     var dlg = PL.dialog({
       title: t(kind === "remove" ? "dlg.removeBg" : "dlg.subject"),
       ok: t(have ? "subject.find" : "subject.download"),
-      body: [about, need, stage, edge, stat],
+      body: [about, need, hqBox, stage, edge, stat],
       onOk: function () {
         if (working) return false;
         if (!res) { start(); return false; }
@@ -126,7 +146,8 @@
       stat.textContent = have ? t("subject.run") : t("subject.load", { p: 0 });
       // The model sees at most 1024 px; a smaller copy is enough.
       var k = Math.min(1, 1024 / Math.max(d.w, d.h)), src = PL.view.flatten(null, k);
-      CUT.cut(src, {
+      hqBox.hidden = true;
+      (hq ? CUT.cutHQ : CUT.cut)(src, {
         signal: ctl ? ctl.signal : undefined,
         onProgress: function (p) { if (!have) stat.textContent = t("subject.load", { p: Math.round(p * 100) }); },
         onRun: function () { stat.textContent = t("subject.run"); }
@@ -134,6 +155,12 @@
         working = false;
         if (ctl && ctl.signal.aborted) return;
         res = r; have = true; need.hidden = true;
+        if (r.hq) {
+          lo = r.lo;
+          var ri = edge.querySelector("input[type=range]"), ro = edge.querySelector("output");
+          if (ri) ri.value = String(Math.round(lo * 100));
+          if (ro) ro.textContent = String(Math.round(lo * 100));
+        }
         stage.hidden = false; edge.hidden = false;
         preview();
         dlg.ok.textContent = t("btn.apply"); dlg.ok.disabled = false;
@@ -146,7 +173,7 @@
     }
     function apply() {
       if (st.doc !== d) return;
-      var alpha = CUT.alphaFor(res.mask, CUT.S, d.w, d.h, lo, Math.min(1, lo + SPAN));
+      var alpha = CUT.alphaFor(res.mask, res.side || CUT.S, d.w, d.h, lo, Math.min(1, lo + (res.span || SPAN)));
       if (kind === "select") {
         var m = selOf(alpha, d.w, d.h);
         PL.setSel(S.isEmpty(m) ? null : m, t("step.subject"));
@@ -164,14 +191,18 @@
   // PL-AI: Remove background without the dialog (the Assistant's and
   // Claude's nobg): the subject of the whole visible picture becomes L's
   // mask, one undo step → Promise<true | false (hardly anything left)>.
-  function auto(L) {
+  // hq (AI-HQ): BiRefNet on the graphics card; where there is none, the
+  // standard model (the result says which ran: PL.subject.lastHq).
+  function auto(L, hq) {
     var d = st.doc;
     if (!d || !PL.ops.maskable(L)) return Promise.resolve(false);
     return cutout().then(function (CUT) {
-      var k = Math.min(1, 1024 / Math.max(d.w, d.h));
-      return CUT.cut(PL.view.flatten(null, k), {}).then(function (r) {
+      var k = Math.min(1, 1024 / Math.max(d.w, d.h)), src = PL.view.flatten(null, k);
+      var job = hq && CUT.cutHQ ? CUT.cutHQ(src, {}).catch(function () { return CUT.cut(src, {}); }) : CUT.cut(src, {});
+      return job.then(function (r) {
+        PL.subject.lastHq = !!r.hq;
         if (st.doc !== d || C.findLayer(st.doc, L.id) < 0) return false;
-        var alpha = CUT.alphaFor(r.mask, CUT.S, d.w, d.h, CUT.LO, Math.min(1, CUT.LO + SPAN)), kept = 0;
+        var lo0 = r.hq ? r.lo : CUT.LO, alpha = CUT.alphaFor(r.mask, r.side || CUT.S, d.w, d.h, lo0, Math.min(1, lo0 + (r.span || SPAN))), kept = 0;
         for (var i = 0; i < alpha.length; i += 16) if (alpha[i] > 127) kept++;
         if (kept * 16 < alpha.length * 0.005) return false;
         maskLayer(st.doc.layers[C.findLayer(st.doc, L.id)], alpha);

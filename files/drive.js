@@ -12,7 +12,7 @@
 //   · a bar of folder buttons (Keep on this device, on all devices,
 //     Free up space, the phone's orOS Drive app).
 // Opening a cloud file downloads it onto the disk first (fetch), then
-// Files opens it as usual. Strings EN/EL here, DE in i18n/de/files.js.
+// Files opens it as usual. Strings EN/EL here.
 // Files is the only caller: OrosFilesDrive.init(ctx) at boot.
 // ============================================================
 (function () {
@@ -50,6 +50,22 @@
       "phoneGet":   "Get orOS Drive to back up folders of this phone",
       "fetchingN":  "Downloading {i} of {n}…",
       "tools":      "orOS Drive: this folder",
+      "q.btn":      "Waiting on the computer ({n})",
+      "q.title":    "Still to go up from your computers",
+      "q.dev":      "{dev}: {n} files ({size}) still to go up · as of {when}",
+      "q.devOne":   "{dev}: 1 file ({size}) still to go up · as of {when}",
+      "q.next":     "Next, in the order they go:",
+      "q.first":    "Send first",
+      "q.asked":    "Asked",
+      "q.other":    "Another file of this computer",
+      "q.otherHint":"Its place under Drive, for example {ex}",
+      "q.note":     "orOS Drive on the computer sends it ahead of the rest in its next pass (usually within a few minutes, while the computer is on). The ask lasts an hour; nothing is deleted or downloaded.",
+      "q.done":     "Asked: {name} goes first",
+      "q.bad":      "That is not a file of a computer in Drive",
+      "q.off":      "Sync is off on this device, so the computer cannot be asked",
+      "q.err":      "The ask could not be saved; try again",
+      "q.empty":    "Nothing is waiting on your computers.",
+      "q.close":    "Close",
       "dev.pc":     "Computer ({name})",
       "dev.phone":  "Phone ({name})",
       "dev.any":    "Device ({name})",
@@ -109,6 +125,22 @@
       "phoneGet":   "Λήψη του orOS Drive για αντίγραφα φακέλων του κινητού",
       "fetchingN":  "Λήψη {i} από {n}…",
       "tools":      "orOS Drive: αυτός ο φάκελος",
+      "q.btn":      "Αναμονή στον υπολογιστή ({n})",
+      "q.title":    "Όσα μένουν να ανέβουν από τους υπολογιστές σου",
+      "q.dev":      "{dev}: {n} αρχεία ({size}) μένουν να ανέβουν · στις {when}",
+      "q.devOne":   "{dev}: 1 αρχείο ({size}) μένει να ανέβει · στις {when}",
+      "q.next":     "Επόμενα, με τη σειρά που ανεβαίνουν:",
+      "q.first":    "Στείλε πρώτα",
+      "q.asked":    "Ζητήθηκε",
+      "q.other":    "Άλλο αρχείο αυτού του υπολογιστή",
+      "q.otherHint":"Η θέση του στο Drive, για παράδειγμα {ex}",
+      "q.note":     "Το orOS Drive στον υπολογιστή το στέλνει πριν από τα υπόλοιπα στο επόμενο πέρασμά του (συνήθως μέσα σε λίγα λεπτά, όσο ο υπολογιστής είναι ανοιχτός). Το αίτημα ισχύει μία ώρα· τίποτα δεν σβήνεται ούτε κατεβαίνει.",
+      "q.done":     "Ζητήθηκε: το {name} ανεβαίνει πρώτο",
+      "q.bad":      "Αυτό δεν είναι αρχείο υπολογιστή στο Drive",
+      "q.off":      "Ο συγχρονισμός είναι κλειστός σε αυτή τη συσκευή, οπότε δεν γίνεται αίτημα στον υπολογιστή",
+      "q.err":      "Το αίτημα δεν αποθηκεύτηκε· δοκίμασε ξανά",
+      "q.empty":    "Τίποτα δεν περιμένει στους υπολογιστές σου.",
+      "q.close":    "Κλείσιμο",
       "dev.pc":     "Υπολογιστής ({name})",
       "dev.phone":  "Κινητό ({name})",
       "dev.any":    "Συσκευή ({name})",
@@ -166,6 +198,7 @@
     all:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6"/><rect x="17" y="8" width="5" height="12" rx="1"/></svg>',
     pin:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
     phone:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+    queue:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17V7M4 11l4-4 4 4M14 8h7M14 12h7M14 16h7"/></svg>',
     free:   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>'
   };
 
@@ -608,6 +641,7 @@
     pop.appendChild(tool("drv-keep", ICON.pin, toggleKeep));
     pop.appendChild(tool("drv-all", ICON.all, toggleAll));
     pop.appendChild(tool("drv-free", ICON.free, freeSpace));
+    pop.appendChild(tool("drv-queue", ICON.queue, showQueue));
     // Inside a click: Chrome follows the app's intent link only then.
     pop.appendChild(tool("drv-phone", ICON.phone, function () { var p = phone(); if (p) p.askPermission("drive"); }));
     pop.addEventListener("click", function () { wrap.classList.remove("open"); more.setAttribute("aria-expanded", "false"); });
@@ -642,8 +676,144 @@
     var p = phone();
     ph.hidden = !(p && !!v && inDrive(path));
     if (!ph.hidden) label(ph, t(p.state().drive ? "phone" : "phoneGet"));
+    paintQueue(path);
     var more = $("drv-more");
-    if (more) more.hidden = keep.hidden && allB.hidden && free.hidden && ph.hidden;
+    if (more) more.hidden = keep.hidden && allB.hidden && free.hidden && ph.hidden && $("drv-queue").hidden;
+  }
+
+  // ---------- DQ-1: what the computers still have to send up ----------
+  // vault.js driveQueue(): [{ device, at, files, bytes, next: [{ path, size }] }],
+  // from the manifest orOS Drive writes with its own commits.
+  function deviceOf(p) {
+    if (!inDrive(p) || p === root) return "";
+    return p.slice(root.length + 1).split("/")[0];
+  }
+  function queueHere(list, path) {
+    var dev = deviceOf(path);
+    return (list || []).filter(function (q) { return q.files > 0 && (!dev || q.device === dev); });
+  }
+  function sizeText(n) {
+    var u = ["B", "KB", "MB", "GB", "TB"], i = 0;
+    n = +n || 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    var v = i ? n.toFixed(n < 10 ? 1 : 0) : String(n);
+    return (LANG === "en" ? v : v.replace(".", ",")) + " " + u[i];
+  }
+  function whenText(ms) {
+    try {
+      var d = new Date(ms), now = new Date();
+      var same = d.toDateString() === now.toDateString();
+      return same ? d.toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" })
+                  : d.toLocaleString(LANG, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return ""; }
+  }
+  var queueSeq = 0;
+  function paintQueue(path) {
+    var b = $("drv-queue"), v = vault();
+    if (!b) return;
+    if (!v || typeof v.driveQueue !== "function" || !inDrive(path)) { b.hidden = true; return; }
+    var seq = ++queueSeq;
+    v.driveQueue().then(function (list) {
+      if (seq !== queueSeq || cwd !== path) return;
+      var here = queueHere(list, path), n = 0;
+      here.forEach(function (q) { n += q.files; });
+      b.hidden = !n;
+      label(b, t("q.btn", { n: n }));
+      var more = $("drv-more");
+      if (more && n) more.hidden = false;
+    }, function () { b.hidden = true; });
+  }
+  var asked = {};
+  function ask(p, done) {
+    var v = vault();
+    if (!v || typeof v.wantFirst !== "function") { toast(t("q.off")); return; }
+    v.wantFirst([p]).then(function () {
+      asked[p] = Date.now();
+      toast(t("q.done", { name: p.split("/").pop() }));
+      if (done) done(true);
+    }, function (e) {
+      var m = e && e.message;
+      toast(m === "want-path" ? t("q.bad") : m === "vault-off" || m === "vault-empty" ? t("q.off") : t("q.err"));
+      if (done) done(false);
+    });
+  }
+  function showQueue() {
+    var v = vault();
+    if (!v || typeof v.driveQueue !== "function" || !document.body) return;
+    var at = cwd;
+    v.driveQueue().then(function (list) {
+      var here = queueHere(list, at);
+      var old = $("drv-q");
+      if (old) { try { old.close(); } catch (e) {} old.remove(); }
+      var dlg = el("dialog", "f-dialog drv-q");
+      dlg.id = "drv-q";
+      dlg.setAttribute("aria-labelledby", "drv-q-h");
+      var h = el("h3", "", t("q.title"));
+      h.id = "drv-q-h";
+      dlg.appendChild(h);
+      if (!here.length) dlg.appendChild(el("p", "", t("q.empty")));
+      here.forEach(function (q) {
+        var sec = el("section", "drv-q-dev");
+        sec.appendChild(el("p", "drv-q-sum", t(q.files === 1 ? "q.devOne" : "q.dev", { dev: q.device, n: q.files, size: sizeText(q.bytes), when: whenText(q.at) })));
+        if (q.next.length) {
+          sec.appendChild(el("p", "drv-q-lbl", t("q.next")));
+          var ul = el("ul", "drv-q-list");
+          q.next.forEach(function (x) {
+            var li = el("li");
+            var nm = el("span", "drv-q-name", x.path.slice(root.length + 1));
+            nm.title = x.path;
+            li.appendChild(nm);
+            li.appendChild(el("span", "drv-q-size", sizeText(x.size)));
+            var go = el("button", "", asked[x.path] && Date.now() - asked[x.path] < 3600000 ? t("q.asked") : t("q.first"));
+            go.type = "button";
+            go.addEventListener("click", function () {
+              go.disabled = true;
+              ask(x.path, function (ok) { go.disabled = false; if (ok) go.textContent = t("q.asked"); });
+            });
+            li.appendChild(go);
+            ul.appendChild(li);
+          });
+          sec.appendChild(ul);
+        }
+        dlg.appendChild(sec);
+      });
+      // The manual way for any file of a computer, also past the first 20.
+      var dev = deviceOf(at) || (here[0] && here[0].device) || "PC";
+      var ex = dev + "/Documents/book.pdf";
+      var lab = el("label", "drv-q-other");
+      lab.appendChild(el("span", "", t("q.other")));
+      var inp = el("input");
+      inp.type = "text";
+      inp.placeholder = ex;
+      inp.setAttribute("aria-describedby", "drv-q-hint");
+      inp.autocomplete = "off";
+      inp.spellcheck = false;
+      if (inDrive(at) && at !== root) inp.value = at.slice(root.length + 1) + "/";
+      lab.appendChild(inp);
+      dlg.appendChild(lab);
+      var hint = el("p", "drv-q-hint", t("q.otherHint", { ex: ex }));
+      hint.id = "drv-q-hint";
+      dlg.appendChild(hint);
+      dlg.appendChild(el("p", "drv-q-note", t("q.note")));
+      var row = el("div", "dlg-row");
+      var send = el("button", "primary", t("q.first"));
+      send.type = "button";
+      send.addEventListener("click", function () {
+        var rel = String(inp.value || "").trim().replace(/^\/+|\/+$/g, "");
+        if (!rel || rel.indexOf("/") < 0) { toast(t("q.bad")); return; }
+        send.disabled = true;
+        ask(root + "/" + rel, function () { send.disabled = false; });
+      });
+      var close = el("button", "", t("q.close"));
+      close.type = "button";
+      close.addEventListener("click", function () { try { dlg.close(); } catch (e) {} dlg.remove(); });
+      row.appendChild(send);
+      row.appendChild(close);
+      dlg.appendChild(row);
+      dlg.addEventListener("close", function () { dlg.remove(); });
+      document.body.appendChild(dlg);
+      try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+    });
   }
 
   function toggleKeep() {
@@ -720,6 +890,8 @@
     syncSoon: syncSoon,
     bar: bar,
     paint: paint,
+    queue: showQueue,
+    ask: ask,
     t: t
   };
 })();

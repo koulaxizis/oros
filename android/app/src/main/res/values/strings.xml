@@ -91,4 +91,47 @@
     <string name="nfc_again">The card could not be read. Hold it still a little longer, or try another spot.</string>
     <string name="nfc_not_card">This is not a payment card.</string>
     <string name="nfc_cancel">Cancel</string>
+    <!-- Files nearby (ΑΥΤ-7 NEAR-A) -->
+    <string name="nb_title">Files nearby</string>
+    <string name="nb_label">orOS Nearby</string>
+    <string name="nb_intro">Send and receive files with phones and computers on the same Wi-Fi that run LocalSend (free, for every system) or orOS. No internet, no account. Works while this screen is open.</string>
+    <string name="nb_on">On. Devices nearby see this phone as «%1$s».</string>
+    <string name="nb_wifi">Connect this phone to a Wi-Fi network (or turn on its hotspot) to find devices nearby.</string>
+    <string name="nb_busy">Another app on this phone already uses the LocalSend port. Close LocalSend here and open this screen again.</string>
+    <string name="nb_pick">Choose files</string>
+    <string name="nb_choose">Choose files, then tap a device.</string>
+    <string name="nb_pin">PIN the other device asks for</string>
+    <string name="nb_devices">Devices nearby</string>
+    <string name="nb_none">No device found yet. Open LocalSend or orOS Nearby on the other device, on the same Wi-Fi, and look again.</string>
+    <string name="nb_again">Look again</string>
+    <string name="nb_stop">Stop</string>
+    <string name="nb_where">What you accept goes to Downloads › orOS Nearby.</string>
+    <string name="nb_asking">Waiting for %1$s to accept…</string>
+    <string name="nb_sending">%1$s of %2$s to %3$s</string>
+    <string name="nb_sent">Sent to %1$s</string>
+    <string name="nb_sent_some">%1$d of %2$d sent to %3$s</string>
+    <string name="nb_declined">%1$s said no</string>
+    <string name="nb_fail_pin">%1$s asks for a PIN. Type it above and tap the device again.</string>
+    <string name="nb_fail_busy">%1$s is busy with another transfer. Try again in a moment.</string>
+    <string name="nb_fail_fp">%1$s is not the device it said it was. Nothing was sent.</string>
+    <string name="nb_fail_gone">%1$s cannot be reached. Is it still on the same Wi-Fi?</string>
+    <string name="nb_fail">Sending to %1$s did not work.</string>
+    <string name="nb_more">and %1$d more</string>
+    <string name="nb_accept">Accept</string>
+    <string name="nb_decline">Decline</string>
+    <string name="nb_receiving">Receiving from %3$s: %1$d of %2$d</string>
+    <string name="nb_cancelled">%1$s stopped sending</string>
+    <string name="nb_failed">%1$d did not arrive whole.</string>
+    <plurals name="nb_chosen">
+        <item quantity="one">%1$d file · %2$s</item>
+        <item quantity="other">%1$d files · %2$s</item>
+    </plurals>
+    <plurals name="nb_ask">
+        <item quantity="one">%1$s wants to send you %2$d file · %3$s</item>
+        <item quantity="other">%1$s wants to send you %2$d files · %3$s</item>
+    </plurals>
+    <plurals name="nb_received">
+        <item quantity="one">%1$d file from %2$s is in Downloads › orOS Nearby</item>
+        <item quantity="other">%1$d files from %2$s are in Downloads › orOS Nearby</item>
+    </plurals>
 </resources>

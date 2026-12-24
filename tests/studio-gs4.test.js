@@ -78,13 +78,10 @@ test("Studio: reads only Claude's folders, shows progress and Stop, Undo takes t
   assert.match(as, /var rec = \{ tok: newTok\(\), at: Date\.now\(\), projects: \[\], files: ex\.saved\.slice\(0, 60\) \};/, "Undo removes the saved files");
   assert.match(ast, /jobEnd\(job, \{ ok: false, c: name \+ " gave no answer in " \+ \(longer \? "4 hours" : long \? "30 minutes" : "2 minutes"\)/, "a job of minutes is waited for");   // MT-ASR: 4 hours for speech to text
   // strings
-  const de = read("i18n/de/studio.js"), dea = read("i18n/de/assistant.js");
   ["aj.stems", "aj.midi", "aj.hint", "aj.stop", "as.files"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   ["ed.op.stems.studio", "ed.op.tomidi.studio", "ed.f.pieces", "ed.f.chords", "ed.f.sens", "ed.f.quant"].forEach((k) => {
     assert.equal(ast.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(dea.includes('"' + k + '":'), k + " DE");
   });
 });

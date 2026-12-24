@@ -2455,7 +2455,18 @@
         viewChanged();
       }
     }, { passive: false });
-    svg.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    svg.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      // ASK-AI (Chris 2026-12-21): the AI line about the object under the
+      // click (or the selection, or the board); read_in_app's ids
+      var A = window.orosAskAI;
+      if (!A || typeof A.on !== "function" || !A.on() || !board) return;
+      var hid = hitId(e.target), ids = hid ? [hid] : sel.slice();
+      var one = ids.length === 1 ? objById(ids[0]) : null, b = C.board(data, board);
+      A.open({ kind: !ids.length ? "page" : !one ? "element" : one.k === "image" ? "image" : one.k === "frame" ? "frame" : one.tx ? "text" : "shape",
+               label: one && one.tx ? String(one.tx).replace(/\s+/g, " ").slice(0, 40) : "", ids: ids,
+               doc: b ? String(b.name || "") : "" }, e);
+    });
     var stage = $("stage");
     stage.addEventListener("dragover", function (e) { e.preventDefault(); stage.classList.add("drop"); });
     stage.addEventListener("dragleave", function (e) { if (e.target === stage || e.target === svg) stage.classList.remove("drop"); });

@@ -134,6 +134,11 @@ function build(manifest) {
     <uses-sdk tools:overrideLibrary="androidx.health.connect.client" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Files nearby (ΑΥΤ-7 NEAR-A, NearbyActivity): LocalSend on the
+         same Wi-Fi; multicast discovery needs the Wi-Fi multicast lock. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Screen recording (QS-REC-1): a foreground service records the
          screen with MediaProjection; the microphone only when orOS asks
          for it and the person allows it. -->
@@ -366,6 +371,28 @@ ${aliases}
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
 
+        <!-- Files nearby (ΑΥΤ-7 NEAR-A): LocalSend v2 while this screen is
+             open; opened by Transfer › Nearby ("intent://open#Intent;scheme=oros-near;…")
+             or from the share sheet with the files to send. The orOS app only. -->
+        <activity android:name=".NearbyActivity"
+            android:exported="true"
+            android:label="@string/nb_label"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="oros-near" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
         <activity android:name=".PermissionActivity"
             android:exported="true"
             android:excludeFromRecents="true"
@@ -566,7 +593,7 @@ ${aliases}
 // catches links under /<id>/ (the orOS app keeps the rest).
 const SOLO_LIST = path.join(__dirname, "..", "solo-apps.json");
 const SOLO_GEN = path.join(__dirname, "..", "app", "solo-gen");
-const REMOVE_PERMS = ["FOREGROUND_SERVICE_MEDIA_PROJECTION", "FOREGROUND_SERVICE_MICROPHONE", "RECORD_AUDIO", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED", "READ_CONTACTS", "WRITE_CONTACTS",
+const REMOVE_PERMS = ["ACCESS_WIFI_STATE", "CHANGE_WIFI_MULTICAST_STATE", "FOREGROUND_SERVICE_MEDIA_PROJECTION", "FOREGROUND_SERVICE_MICROPHONE", "RECORD_AUDIO", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED", "READ_CONTACTS", "WRITE_CONTACTS",
   "READ_CALENDAR", "WRITE_CALENDAR", "READ_SYNC_SETTINGS", "WRITE_SYNC_SETTINGS", "GET_ACCOUNTS",
   "health.READ_STEPS", "health.READ_HYDRATION", "health.WRITE_HYDRATION", "health.READ_EXERCISE",
   "health.WRITE_EXERCISE", "health.READ_WEIGHT", "health.READ_RESTING_HEART_RATE", "health.READ_SLEEP",
@@ -576,7 +603,7 @@ const REMOVE_NODES = [["activity", ".AddActivity"], ["activity", ".DiagActivity"
   ["activity-alias", "ViewPermissionUsageActivity"], ["receiver", ".TodayWidget"], ["receiver", ".QuickWidget"], ["receiver", ".QuickBarWidget"], ["receiver", ".CalendarWidget"], ["receiver", ".TodoWidget"], ["service", ".AskTile"], ["service", ".QuickTile"],
   ["service", ".AuthenticatorService"], ["service", ".ContactsSyncService"], ["service", ".CalendarSyncService"],
   ["service", ".OrosAutofillService"], ["activity", ".AfAuthActivity"], ["receiver", ".AfFeedReceiver"],
-  ["activity", ".ScreenRecordActivity"], ["service", ".ScreenRecordService"]];
+  ["activity", ".ScreenRecordActivity"], ["service", ".ScreenRecordService"], ["activity", ".NearbyActivity"]];
 // orOS Passwords keeps its autofill (PW-AF2/3: the service, the
 // confirm screen, and the one link that opens Android's autofill
 // setting); every other single or page app removes them.

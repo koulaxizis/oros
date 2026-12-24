@@ -2230,3 +2230,24 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .trn-tt-secs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .trn-tt-sec { text-align: left; width: 100%; }
 .trn-tt-st .osm-mini { margin-top: 4px; }
+
+/* Wave E1: satellite imagery for mapping (imagery.js) */
+.img-ctl a { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: var(--text); background: var(--panel-bg); }
+.img-ctl a:hover { color: var(--accent); }
+.img-cur { font-size: 13.5px; font-weight: 700; overflow-wrap: anywhere; }
+.img-cap { margin: 2px 0 6px; }
+.img-row.on { background: var(--accent-soft); outline: 1px solid var(--accent); }
+.img-row { width: 100%; text-align: left; background: transparent; border: none; color: var(--text); font: inherit; cursor: pointer; border-radius: 8px; }
+.img-range { width: 100%; min-height: 32px; accent-color: var(--accent); }
+.img-credit { display: block; margin-top: 12px; color: var(--text-dim); }
+.img-split {
+  position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; z-index: 450;
+  background: var(--accent); cursor: ew-resize; touch-action: none;
+}
+.img-split[hidden] { display: none; }
+.img-knob {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: var(--accent-ink, #fff); box-shadow: 0 2px 8px var(--shadow);
+}
+.img-split:focus-visible { outline: 2px solid var(--text); }

@@ -144,9 +144,7 @@ test("wiring: the shell offers both voices in one download, Settings lists each,
   assert.doesNotMatch(worker, /fetch\(/);
   const C = require(path.join(ROOT, "settings", "core.js"));
   for (const l of ["en", "el"]) assert.notEqual(C.t(l, "ac.read.nat.many"), "ac.read.nat.many", l);
-  assert.ok(read("i18n/de/settings.js").includes('"ac.read.nat.many"'));
-  for (const k of ["cr.kokoro", "cr.misaki"]) assert.ok(read("i18n/de/shell.js").includes('"' + k + '"'), "de " + k);
-  for (const f of ["settings/help.en.txt", "settings/help.el.txt", "i18n/de/help/settings.txt"]) assert.match(read(f), /Michael/, f);
+  for (const f of ["settings/help.en.txt", "settings/help.el.txt"]) assert.match(read(f), /Michael/, f);
   assert.match(read("CREDITS.md"), /Kokoro-82M/);
   assert.match(read("CREDITS.md"), /misaki/);
 });

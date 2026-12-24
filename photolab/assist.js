@@ -86,6 +86,24 @@
     } catch (e) {}
   }
 
+  // AI-JOB (Chris 2026-12-21, proposal 2): while a picture waits for the
+  // image AI, the dialog says where it is, and the Gate's job hears it too
+  // (orosAssistAtt.rbp[key], this tab only, read by the change history).
+  function waitText(w) {
+    if (w && w.prov === "horde") return w.queue > 0 ? t("ai.waitQ", { q: w.queue, s: Math.max(1, Math.round(w.wait || 0)) }) : t("ai.waitHorde", { s: w.secs || 0 });
+    return t("ai.waitLocal", { s: w && w.secs || 0 });
+  }
+  function prog(key, w) {
+    if (typeof key !== "string" || !key) return;
+    try {
+      var sh = window.parent && window.parent !== window ? window.parent.orosAssistAtt : null;
+      if (!sh) return;
+      if (!sh.rbp || typeof sh.rbp !== "object") sh.rbp = {};
+      if (w) sh.rbp[key.slice(0, 80)] = { at: Date.now(), prov: String(w.prov || ""), queue: +w.queue || 0, wait: +w.wait || 0, secs: +w.secs || 0 };
+      else delete sh.rbp[key.slice(0, 80)];
+    } catch (e) {}
+  }
+
   // ---------- the commands in the editor ----------
   function measure(tx) {
     var c = document.createElement("canvas").getContext("2d"), F = PL.view.FONTS;
@@ -103,7 +121,7 @@
   }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   // One command on the open project → Promise<how many changed>.
-  function runStep(s, notes) {
+  function runStep(s, notes, flag) {
     var d = st.doc, kind = C.CATALOG[s.op].kind, k = C.apply(copy(d), s, env(notes));
     if (!k) return Promise.resolve(0);
     if (kind === "doc") {
@@ -125,7 +143,7 @@
       return Promise.resolve(p).then(function () { return k; });
     }
     if (s.op === "watermark") { PL.recipes.watermark(s); return Promise.resolve(1); }
-    if (kind === "ai") return PL.aiedit ? PL.aiedit.run(s, notes) : Promise.resolve(0);   // PL-AI
+    if (kind === "ai") return PL.aiedit ? PL.aiedit.run(s, notes, flag) : Promise.resolve(0);   // PL-AI
     // pixels (and dup): each picked layer in turn, the whole layer
     var list = C.pick(d, s).map(function (L) { return L.id; }), done = 0, chain = Promise.resolve();
     var j = s.op === "dup" ? null : RS.job(s);
@@ -144,9 +162,9 @@
   // GX-2: out (a local write folder or a folder of Claude's) gets a copy
   var saved = [], outFail = [];
   function exportPic(s) {
-    return PL.io.render(s.fmt, s.quality / 100, 1).then(function (blob) {
+    return PL.io.renderOut(s.fmt, s.quality / 100, 1).then(function (blob) {
       if (!blob) return null;
-      var ext = s.fmt === "webp" && blob.type !== "image/webp" ? "png" : s.fmt, name = PL.io.fileName(ext);
+      var ext = s.fmt === "webp" && blob.type !== "image/webp" ? "png" : PL.io.extOf(s.fmt), name = PL.io.fileName(ext);
       return PL.io.saveToPictures(blob, name).then(function (p) {
         if (p) saved.push(p);
         if (!s.out) return p;
@@ -161,8 +179,8 @@
   }
 
   // A small progress dialog with Stop.
-  function progress(text, onStop) {
-    var d = PL.el("dialog", "dlg"), f = PL.el("div", "dlg-form"), p = PL.el("p", "hint", text), a = PL.el("div", "dlg-actions"), b = PL.el("button", "btn", t("as.stop"));
+  function progress(text, onStop, btn) {
+    var d = PL.el("dialog", "dlg"), f = PL.el("div", "dlg-form"), p = PL.el("p", "hint", text), a = PL.el("div", "dlg-actions"), b = PL.el("button", "btn", btn || t("as.stop"));
     b.type = "button";
     f.appendChild(PL.el("h2", "dlg-title", t("app.name")));
     f.appendChild(p);
@@ -206,9 +224,10 @@
     busy = true;
     PL.tools.cancel();
     if (PL.tools.transforming()) PL.tools.endTransform(true);
-    var steps = chk.steps, notes = [], snaps = [], per = [], total = 0, files = 0, stopped = false;
+    var steps = chk.steps, notes = [], snaps = [], per = [], total = 0, files = 0, stopped = false, aiFailed = false;
     var first = st.doc ? st.doc.id : "";
     var dlg = progress(ids.length > 1 ? t("as.working", { n: ids.length }) : t("as.working1"), function () { stopped = true; });
+    PL.aiOnWait = function (w) { dlg.set(waitText(w)); prog(key, w); };
     var chain = Promise.resolve();
     ids.forEach(function (id, i) {
       chain = chain.then(function () {
@@ -218,13 +237,18 @@
         return open.then(function (ok) {
           if (ok === false || !st.doc || st.doc.id !== id) { if (notes.indexOf("openFail") < 0) notes.push("openFail"); return; }
           return PL.saveNow().then(function () {
-            var before = copy(st.doc), k = 0, c2 = Promise.resolve();
+            var before = copy(st.doc), k = 0, c2 = Promise.resolve(), flag = {};
             if (st.sel) { st.sel = null; PL.view.selChanged(); }
             steps.forEach(function (s) {
               c2 = c2.then(function () {
-                if (stopped) return;
-                if (C.CATALOG[s.op].kind === "out") return exportPic(s).then(function (p) { if (p) files++; });
-                return runStep(s, notes).then(function (n) { k += n; });
+                // AI-FIX (Chris 2026-12-21): a failed AI step ends this
+                // picture's steps, so no save shows a picture it did not make
+                if (stopped || flag.failed) return;
+                if (C.CATALOG[s.op].kind === "out") return exportPic(s).then(function (p) { if (p) files++; }, function (e) {
+                  if (!e || e.message !== "aiAvif") throw e;
+                  if (notes.indexOf("aiAvif") < 0) notes.push("aiAvif");   // IMG-ENC: an AI picture keeps its mark, so no AVIF
+                });
+                return runStep(s, notes, flag).then(function (n) { k += n; if (flag.failed) { aiFailed = true; if (notes.indexOf("aiStopped") < 0) notes.push("aiStopped"); } });
               });
             });
             return c2.then(function () { return PL.saveNow(); }).then(function () {
@@ -243,6 +267,8 @@
     });
     function finish(err) {
       busy = false;
+      PL.aiOnWait = null;
+      prog(key, null);
       dlg.close();
       var rec = snaps.length ? { tok: newTok(), at: Date.now(), docs: snaps } : null;
       return (rec ? put(rec) : Promise.resolve()).then(function () {
@@ -251,6 +277,7 @@
         var p = show && (!st.doc || st.doc.id !== show) ? PL.openProject(show) : !show && ids.length > 1 ? PL.closeProject(false) : Promise.resolve();
         return p.then(function () {
           var rep = err && !rec ? { failed: 1, why: "error" }
+            : aiFailed && !rec && !files ? { failed: 1, why: "ai", notes: notes.slice() }
             : { ok: 1, n: total, d: snaps.length, per: per.slice(0, 50), cut: 0, made: 0, files: files, notes: notes.slice(), tok: rec ? rec.tok : "" };
           if (stopped) rep.stopped = 1;
           if (rep.ok && saved.length) rep.saved = saved.slice(0, 60);
@@ -329,5 +356,34 @@
     });
   }
 
-  PL.assist = { edit: edit, undo: undo };
+  // ---------- by hand (Chris 2026-12-21: everything without the Assistant too) ----------
+  // One AI command (generate, fill, expand) on the open picture from
+  // Photo Lab's own menu: the same checks and code as the Assistant's,
+  // one undo step, the wait shown, what went wrong said in the app.
+  function byHand(raw) {
+    if (busy || !st.doc) { PL.toast(t("as.bad")); return Promise.resolve(0); }
+    var chk = C.check([raw]);
+    if (!chk.ok) { PL.toast(t("ai.badArgs")); return Promise.resolve(0); }
+    busy = true;
+    var notes = [], flag = {}, hidden = false;
+    var dlg = progress(t("ai.working"), function () { hidden = true; }, t("ai.hide"));
+    PL.aiOnWait = function (w) { if (!hidden) dlg.set(waitText(w)); };
+    return PL.saveNow().then(function () { return runStep(chk.steps[0], notes, flag); }).then(function (n) {
+      return PL.saveNow().then(function () { return n; });
+    }).then(function (n) {
+      busy = false; PL.aiOnWait = null; dlg.close();
+      var bad = notes.filter(function (k) { return k !== "aiFellBack"; });
+      var k = "ain." + (bad[0] || "aiFail");
+      if (flag.failed || !n) PL.toast(t(k) === k ? t("ain.aiFail") : t(k));
+      else PL.toast(notes.indexOf("aiFellBack") >= 0 ? t("ain.aiFellBack") : t("ai.done"));
+      return n;
+    }, function (e) {
+      busy = false; PL.aiOnWait = null; dlg.close();
+      try { console.error("[orOS] photolab AI by hand", e); } catch (x) {}
+      PL.toast(t("ain.aiFail"));
+      return 0;
+    });
+  }
+
+  PL.assist = { edit: edit, undo: undo, byHand: byHand, waitText: waitText };
 })();

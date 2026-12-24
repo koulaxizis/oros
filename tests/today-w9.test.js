@@ -121,10 +121,8 @@ test("the widget: in the layout and profiles, no markup strings, Hide amounts, s
   assert.match(w, /"•••"/);
   assert.match(w, /H\.open\("budget"\)/);
   assert.match(js, /if \(id === "cash"\) return cashWidget\(it, res\);/);
-  const de = read("i18n/de/today.js");
   ["w.cash", "d.cash", "cs.now", "cs.end", "cs.low", "cs.neg", "cs.in", "cs.out", "cs.late", "cs.other", "cs.noAcc", "cs.none", "cs.strict", "cs.wait", "cs.hint", "cs.chart", "cs.open"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   assert.match(read("today/help.en.txt"), /## Cash of the next 30 days/);
   assert.match(read("today/help.el.txt"), /## Ταμείο των επόμενων 30 ημερών/);

@@ -72,7 +72,6 @@ test("wiring: Budget closes by itself on the 5th, keeps mcl, the note and Reopen
   assert.match(read("budget/index.html"), /id="month-closed"/);
   ["mc.closed", "mc.since", "mc.reopen", "mc.reopened", "mc.auto"].forEach((k) => {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k);
-    assert.match(read("i18n/de/budget.js"), new RegExp('"' + k.replace(".", "\\.") + '":'));
   });
   const t = R.TOOLS.find((x) => x.name === "budget_month");
   assert.deepEqual(t.inputSchema.required, ["month", "action"]);

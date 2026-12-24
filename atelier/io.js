@@ -408,9 +408,10 @@
         pages.forEach(function (pg, i) {
           c2 = c2.then(function () {
             var cv = renderForExport(doc, pg, o.scale, o.type === "png" && o.transparent);
-            return toBlob(cv, mime, 0.92).then(function (b) { return aiMark(doc, [pg], b); }).then(function (b) {
-              var ext = o.type === "png" ? ".png" : ".jpg";
-              return saveBlob(b, fileName(doc, ext, pages.length > 1 ? i + 1 : 0), mime, o.type.toUpperCase(), ext);
+            var enc = o.type === "avif" || o.type === "cmyk" ? encoded(cv, o.type === "avif" ? "avif" : "cmykjpg") : toBlob(cv, mime, 0.92);
+            return enc.then(function (b) { return aiMark(doc, [pg], b); }).then(function (b) {
+              var ext = o.type === "png" ? ".png" : o.type === "avif" ? ".avif" : ".jpg";
+              return saveBlob(b, fileName(doc, ext, pages.length > 1 ? i + 1 : 0), b.type || mime, o.type === "cmyk" ? "JPG (CMYK)" : o.type.toUpperCase(), ext);
             }).then(function (r) { ok = ok && r; });
           });
         });
@@ -435,7 +436,8 @@
     var print = AT.isPrint(doc), multi = doc.pages.length > 1;
     var st = { type: print ? "pdf" : "png", scale: 1, dpi: 300, transparent: false, pages: "all", side: 720, flat: false };
     var film = { video: 1, gif: 1 };
-    var types = ["png", "jpg", "pdf"].concat(window.AtelierPPTXOut ? ["pptx"] : [], window.AtelierWeb && window.AtelierZip ? ["web"] : [], window.AtelierWeb ? ["svg"] : [], AT.motion && AT.motion.canVideo() ? ["video"] : [], AT.motion ? ["gif"] : []);
+    // IMG-ENC: AVIF (not with AI pictures: it could not keep the AI mark) and CMYK JPG for print
+    var types = ["png", "jpg", "pdf"].concat(aiIn(doc, M.pagesInOrder(doc)) ? [] : ["avif"], ["cmyk"],window.AtelierPPTXOut ? ["pptx"] : [], window.AtelierWeb && window.AtelierZip ? ["web"] : [], window.AtelierWeb ? ["svg"] : [], AT.motion && AT.motion.canVideo() ? ["video"] : [], AT.motion ? ["gif"] : []);
     AT.openDialog(t("exp.title"), function (body, close) {
       function render() {
         body.innerHTML = "";
@@ -766,6 +768,13 @@
   // Layout's reader (layout/sla.js + layout/svgin.js) and svgin.js load
   // on the first SVG opened as shapes (precached, not in the page).
   var svgReading = null;
+  // IMG-ENC: AVIF and print CMYK (Coated FOGRA39) through ../imgenc.js
+  function encoded(cv, kind) {
+    return (window.orosImgEnc ? Promise.resolve() : loadScript("../imgenc.js")).then(function () {
+      if (!window.orosImgEnc) throw new Error("load");
+      return window.orosImgEnc.encodeCanvas(cv, kind, 0.92);
+    });
+  }
   function loadScript(src) {
     return new Promise(function (res, rej) {
       var sc = document.createElement("script");
@@ -1237,6 +1246,30 @@
       });
     }).then(null, function () { return false; });
   }
+  // SVG text from a graphics pack (wave PK-1, atelier/packs.js) on the
+  // open page as one group of shapes: size = the longer side in points,
+  // in the middle; o.cr = the credit, kept on the group's first shape.
+  // Resolves the new ids ([] when nothing could be drawn).
+  function placeSvgText(text, size, o) {
+    o = o || {};
+    return svgReader().then(function () {
+      var pg = window.LY_SVGIN.parse(String(text || ""));
+      if (!pg || !(pg.items.length || pg.pieces.length) || !AT.doc) return [];
+      var st = AT.doc.setup, k = size / Math.max(pg.w, pg.h);
+      var w = pg.w * k, h = pg.h * k;
+      var res = window.AtelierSvgIn.toSpecs(pg, { x: (st.w - w) / 2, y: (st.h - h) / 2, w: w, h: h });
+      if (!res || !res.specs.length) return [];
+      var g = res.specs.length > 1 ? M.newId("gr") : "";
+      res.specs.forEach(function (sp, i) {
+        if (g) sp.grp = g;
+        if (i === 0 && o.cr) sp.cr = o.cr;
+      });
+      return placeSpecs(null, ED.pg, res).then(function (ids) {
+        if (ids.length) ED.select(ids);
+        return ids;
+      });
+    }).then(null, function () { return []; });
+  }
   function uploadImage(replaceId) {
     pickFile("image/*").then(function (f) {
       if (!f) return;
@@ -1558,7 +1591,7 @@
 
   AT.io = {
     exportPackage: exportPackage, importAny: importAny, importFolder: importFolder, importDisk: importDisk, importMany: importMany, openFile: openFile, importPptx: importPptxFile, pdfSize: pdfSize, uploadImage: uploadImage,
-    placePhoto: placePhoto, pickFile: pickFile, saveBlob: saveBlob, exportDialog: exportDialog, resizeTo: resizeTo,
+    placePhoto: placePhoto, placeSvgText: placeSvgText, pickFile: pickFile, saveBlob: saveBlob, exportDialog: exportDialog, resizeTo: resizeTo,
     renderFiles: renderFiles, relaid: relaid, svgOf: svgOf, svgSelection: svgSelection,
     sendTo: sendTo, canSend: canSend, resizeDialog: resizeDialog, switchCopies: switchCopies
   };

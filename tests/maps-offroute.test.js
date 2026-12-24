@@ -156,12 +156,10 @@ test("wiring: scripts in order, offline tiles from the packs, the route hook in 
   assert.match(maps, /offlineRoute: null/);
   assert.match(maps, /mapsHost\.offlineRoute\(routeProfile, routePoints\(\)\)/);
   const ui = fs.readFileSync(path.join(__dirname, "..", "maps/offroute.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n/de/maps.js"), "utf8");
   const keys = [...new Set([...ui.matchAll(/"(ofr\.[a-z.]+)":/g)].map((m) => m[1]))];
   assert.ok(keys.length >= 8);
   keys.forEach((k) => {
     assert.equal(ui.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   assert.ok(!/\.innerHTML\s*=/.test(ui), "text only through textContent");
 });

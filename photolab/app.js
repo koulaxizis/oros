@@ -130,6 +130,7 @@
   function dflt() {
     return {
       tool: "brush", fg: "#000000", bg: "#ffffff", panel: "layers", panelOpen: !phone, doc: "",
+      meta: { creator: "", copyright: "", credit: "" },                 // IMG-META: this device's own, under each picture's
       brush: { size: 20, hard: 80, opacity: 100, flow: 100, lockAlpha: false },
       eraser: { size: 30, hard: 80, opacity: 100, flow: 100 },
       clone: { size: 40, hard: 60, opacity: 100, flow: 100 },
@@ -431,6 +432,7 @@
     st.doc = doc; st.surfaces = surfaces || {};
     st.active = doc.layers.length ? doc.layers[doc.layers.length - 1].id : null;
     st.sel = null; st.hist.clear(); st.dirty = false; st.missing = 0;
+    st.lensSrc = null;                                    // LENS-1: the opened file, for its EXIF
     PL.view.resetCaches(); PL.view.selChanged(); PL.view.newBefore();
   }
   PL.showEditor = function () {
@@ -779,6 +781,11 @@
     }
     return assistP;
   }
+
+  // AI-JOB (Chris 2026-12-21): the AI commands from Photo Lab's own menu
+  PL.aiByHand = function (step) {
+    return assist().then(function (A) { return A.byHand(step); }, function () { PL.toast(PL.t("ain.aiFail")); return 0; });
+  };
 
   // ---------- Boot ----------
   PL.boot = function () {

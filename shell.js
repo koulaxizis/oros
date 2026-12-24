@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.74.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.86.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -3681,7 +3681,7 @@
     var fresh = D.toNotify(all, notified);
     try { localStorage.setItem(D.NOTIFIED_KEY, JSON.stringify(D.nextNotified(all, fresh, notified))); } catch (e) {}
     if (!fresh.length) return;
-    var lang = state.lang === "el" ? "el" : state.lang === "de" ? "de" : "en";
+    var lang = state.lang === "el" ? "el" : "en";
     var lines = fresh.slice(0, 3).map(function (a) { return D.alertLine(a, raw, lang); });
     if (fresh.length > 3) lines.push(tr("n.andmore", { n: fresh.length - 3 }));
     var title = window.t("app.files");
@@ -6705,6 +6705,15 @@
     if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
     openAppById(id);
   });
+  // TOOL-GUIDE (SC-4, Chris 2026-12-21): the center's Guide button opens a
+  // tool's guide page in Help (event "oros-help-open", detail
+  // "t/tool-<id>"); only those routes, nothing else.
+  document.documentElement.setAttribute("data-oros-help-open", "1");
+  document.addEventListener("oros-help-open", function (e) {
+    var r = String((e && e.detail) || "");
+    if (!/^t\/tool-[a-z0-9-]{1,40}$/.test(r)) return;
+    openHelp(r);
+  });
   // The extension says it is there after orOS drew its menu.
   try {
     new MutationObserver(function () {
@@ -8889,7 +8898,23 @@
       window.orosSync.registerSlice("me", meSliceGet, meSliceSet, ME_KEY, meMerge);
     }
   }
-  window.orosMe = { name: meName };
+  // PRF-1: the profiles chosen in "What will you do with orOS?", as the
+  // field "profiles" (ids in profiles.js order, space-separated), so a
+  // new device knows them. "" = Everything; absent = never chosen.
+  function meProfiles() {
+    var e = meRead().f.profiles;
+    if (!e || typeof e.v !== "string") return null;
+    return e.v.split(" ").filter(function (x) { return /^[a-z][a-z0-9]{0,15}$/.test(x); });
+  }
+  function meSetProfiles(list) {
+    var v = (Array.isArray(list) ? list : []).filter(function (x) { return /^[a-z][a-z0-9]{0,15}$/.test(x); }).join(" ").slice(0, 120);
+    var d = meRead(), cur = d.f.profiles;
+    if (cur && cur.v === v) return;
+    d.f.profiles = { v: v, t: Math.max(Date.now(), cur ? cur.t + 1 : 0) };
+    if (!meWrite(d)) return;
+    if (window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+  }
+  window.orosMe = { name: meName, profiles: meProfiles };
 
   var fopenHooked = false;
   function registerShellSlice() {
@@ -11096,14 +11121,14 @@
   // a section of useoros.online/support/, never straight to the shop or
   // the payment page: where support goes can change there with no new
   // orOS release.
-  // i18n: words in translations.js (sup.*), German in the shell pack.
+  // i18n: words in translations.js (sup.*); pack languages in their shell pack.
   var SUPPORT_PAGE = "https://useoros.online/support/";
   var SUPPORT_OPTS = [
     { hash: "#buy",    nk: "sup.buy",  k: "sup.buy.d" },
     { hash: "#donate", nk: "sup.once", k: "sup.once.d" },
     { hash: "#hire",   nk: "sup.hire", k: "sup.hire.d" }
   ];
-  // The page speaks English and Greek; German reads the English one.
+  // The page speaks English and Greek; a pack language reads the English one.
   function supportHref(opt) {
     return SUPPORT_PAGE + "?lang=" + langBase() + opt.hash;
   }
@@ -11300,6 +11325,15 @@
         { name: "DDColor tiny", url: "https://github.com/piddnad/DDColor",
           by: "DDColor authors", lic: "Apache-2.0",
           k: "cr.ddcolor" },
+        { name: "BiRefNet lite (fp16 ONNX)", url: "https://github.com/ZhengPeng7/BiRefNet",
+          by: "ZhengPeng; ONNX export by onnx-community", lic: "MIT",
+          k: "cr.birefnet" },
+        { name: "jSquash (avif 2.1.1, oxipng 2.3.0)", url: "https://github.com/jamsinclair/jSquash",
+          by: "Google (Squoosh), Jamie Sinclair, libavif, libaom & oxipng contributors", lic: "Apache-2.0 (libavif, libaom: BSD-2-Clause; oxipng: MIT)",
+          k: "cr.jsquash" },
+        { name: "qpdf 12.2.0 (qpdf-wasm 0.3.1)", url: "https://qpdf.sourceforge.io",
+          by: "Jay Berkenbilt, Manfred Holger; build by Tommaso Pifferi", lic: "Apache-2.0 (build: ISC)",
+          k: "cr.qpdf" },
         { name: "DeepFilterNet3", url: "https://github.com/Rikorose/DeepFilterNet",
           by: "Hendrik Schröter", lic: "MIT / Apache-2.0",
           k: "cr.deepfilter" },
@@ -11318,6 +11352,12 @@
         { name: "fzstd 0.1.1", url: "https://github.com/101arrowz/fzstd",
           by: "Arjun Barrett", lic: "MIT",
           k: "cr.fzstd" },
+        { name: "OpenSheetMusicDisplay 3.0.0 (with VexFlow 1.2.93, JSZip 3.10.2)", url: "https://github.com/opensheetmusicdisplay/opensheetmusicdisplay",
+          by: "PhonicScore; VexFlow: Mohit Muthanna Cheppudira; JSZip: Stuart Knightley", lic: "BSD-3-Clause + MIT",
+          k: "cr.osmd" },
+        { name: "Lensfun lens database", url: "https://lensfun.github.io/",
+          by: "the Lensfun contributors", lic: "CC BY-SA 3.0",
+          k: "cr.lensfun" },
         { name: "brotli.js 2.1.0 (decoder) + base64-js 1.5.1", url: "https://github.com/foliojs/brotli.js",
           by: "Devon Govett; Brotli decoder port by Google Inc.; Jameson Little", lic: "MIT + Apache-2.0",
           k: "cr.brotli-js" },
@@ -11398,6 +11438,9 @@
         { name: "Tabler Icons 3.49.0", url: "https://tabler.io/icons",
           by: "Paweł Kuna", lic: "MIT",
           k: "cr.tabler-icons" },
+        { name: "Tabler Icons, Phosphor Icons, Lucide, Fluent Emoji (packs)", url: "https://github.com/koulaxizis/oros-models/tree/main/assets",
+          by: "Paweł Kuna; Helena Zhang, Tobias Fried; Lucide Contributors; Microsoft Corporation", lic: "MIT, ISC",
+          k: "cr.icon-packs" },
         { name: "Simple Icons 16.35.0", url: "https://simpleicons.org/",
           by: "Simple Icons collaborators", lic: "CC0 1.0",
           k: "cr.simple-icons" }
@@ -11480,6 +11523,9 @@
         { name: "Esri World Imagery", url: "https://www.esri.com/",
           by: "Esri, Maxar, Earthstar Geographics", lic: { k: "cr.lic.esri-world" },
           k: "cr.esri-world" },
+        { name: "OSM Editor Layer Index", url: "https://github.com/osmlab/editor-layer-index",
+          by: "osmlab and contributors", lic: "CC BY-SA 3.0",
+          k: "cr.eli" },
         { name: "OpenTopoMap", url: "https://opentopomap.org/",
           by: "OpenTopoMap; data by OpenStreetMap contributors, SRTM", lic: "CC-BY-SA (style), ODbL (data)",
           k: "cr.opentopomap" },
@@ -13431,10 +13477,57 @@
     }, function () {});
   }
 
+  // AIQ-1 (AI usage): the figures aiquota.js reads (never a key) and its
+  // few settings travel in slice "aiquota" (key oros-aiquota-data), so a
+  // phone shows what the PC read. Registered here at boot, small; the
+  // merge is aiquota.js's own law: per source the newer reading (at),
+  // the settings by m. aiquota.js itself loads only where it is shown.
+  var AIQ_KEY = "oros-aiquota-data";
+  function aiqMerge(a, b) {
+    var Q = window.orosAIQuota;
+    if (Q && typeof Q.merge === "function") return Q.merge(a, b);
+    function o(x) { return x && typeof x === "object" && !Array.isArray(x) ? x : {}; }
+    a = o(a); b = o(b);
+    var sa = o(a.src), sb = o(b.src), src = {};
+    ["claude", "api", "cf", "groq"].forEach(function (k) {
+      var x = o(sa[k]), y = o(sb[k]);
+      var w = (Number(y.at) || 0) > (Number(x.at) || 0) ? sb[k] : (sa[k] || sb[k]);
+      if (w) src[k] = w;
+    });
+    var ta = o(a.set), tb = o(b.set);
+    return { v: 1, src: src, set: (Number(tb.m) || 0) > (Number(ta.m) || 0) ? tb : ta };
+  }
+  // Settings › Connected services › AI usage writes its settings here
+  // (the Settings app owns no data): interval, Groq model, budget.
+  window.__orosAiqSet = function (f) {
+    if (!f || typeof f !== "object") return false;
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(AIQ_KEY) || "null"); } catch (e) {}
+    if (!d || typeof d !== "object") d = { v: 1, src: {}, set: {} };
+    if (!d.set || typeof d.set !== "object") d.set = {};
+    if ([0, 5, 15, 30, 60].indexOf(f.iv) !== -1) d.set.iv = f.iv;
+    if (typeof f.model === "string" && /^[A-Za-z0-9._\/:-]{1,80}$/.test(f.model)) d.set.model = f.model;
+    if (typeof f.cap === "number" && isFinite(f.cap) && f.cap >= 0 && f.cap <= 1e7) d.set.cap = Math.round(f.cap * 100) / 100;
+    d.set.m = Date.now();
+    try { localStorage.setItem(AIQ_KEY, JSON.stringify(d)); } catch (e) { return false; }
+    if (window.orosSync && typeof window.orosSync.markDirty === "function") { try { window.orosSync.markDirty(); } catch (e) {} }
+    return true;
+  };
+  function registerAiqSlice() {
+    var S = window.orosSync;
+    if (!S || typeof S.registerSlice !== "function") return;
+    S.registerSlice("aiquota", function () {
+      try { return JSON.parse(localStorage.getItem(AIQ_KEY) || "null") || { v: 1, src: {}, set: {} }; } catch (e) { return { v: 1, src: {}, set: {} }; }
+    }, function (d) {
+      try { localStorage.setItem(AIQ_KEY, JSON.stringify(d)); } catch (e) {}
+    }, AIQ_KEY, aiqMerge);
+  }
+
   function initSyncIntegration() {
     registerShellSlice();
     registerMeSlice();
     registerLookSlice();     // LOOK-1: computers only, while the switch is on
+    registerAiqSlice();      // AIQ-1
     // WPPIC-1: a pulled picture shows once Vault Drive brought its file
     if (window.orosVault && typeof window.orosVault.onStatus === "function") {
       window.orosVault.onStatus(function (k) { if (k === "done" || k === "fetched") wppicFetch(); });
@@ -15354,6 +15447,12 @@
         held: (S && typeof S.heldSlices === "function") ? S.heldSlices().map(function (h) {
           return { name: h.name, label: syncAppLabel(h.name), why: h.why, at: h.at, was: h.was, now: h.now, cloud: !!h.cloud };
         }) : [],
+        // SY-IMP: apps an imported backup still waits for (merged the
+        // first time each app opens here; nothing is lost meanwhile).
+        importWait: (S && typeof S.importWaiting === "function") ? (function () {
+          try { return S.importWaiting().map(function (n) { return { name: n, label: syncAppLabel(n) }; }); }
+          catch (e) { return []; }
+        })() : [],
         oldPassFor: state.syncOldPassFor,
         msg: state.syncMsg ? { kind: state.syncMsg.kind, text: state.syncMsg.text }
            : (state.syncAutoErr ? { kind: "err", text: state.syncAutoErr } : null)
@@ -18886,7 +18985,7 @@
   // "Show a tip the first time I open an app": on again = every app
   // gets its tip again. The tip is the first paragraph of the app's
   // own guide under its first "##" heading ("Getting started"), from
-  // <app>/help.<en|el>.txt or i18n/de/help/<app>.txt, as plain text
+  // <app>/help.<en|el>.txt or i18n/<code>/help/<app>.txt, as plain text
   // (tipFrom, ≤ 240 characters), in a bar at the bottom with "More in
   // Help" and ×. Not for games (they have their own first-game tours),
   // Help itself, external apps, a single-app window or during the tour.
@@ -18934,7 +19033,7 @@
     return end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "") + "…";
   }
   function tipUrl(id) {
-    if (state.lang === "de") return "i18n/de/help/" + id + ".txt";
+    if (state.lang !== "en" && state.lang !== "el") return "i18n/" + state.lang + "/help/" + id + ".txt";
     return id + "/help." + (state.lang === "el" ? "el" : "en") + ".txt";
   }
   function tipMaybe(app) {
@@ -19317,7 +19416,14 @@
       lang: langBase(),
       apps: apps,
       shown: apps.filter(function (a) { return a.shown; }).map(function (a) { return a.id; }),
+      chosen: meProfiles() || [],
       done: function (r) {
+        // PRF-1: keep the choice (synced) and add the profiles' main apps
+        // to the Dock (never removes one).
+        if (r && Array.isArray(r.profiles)) meSetProfiles(r.profiles);
+        if (r && Array.isArray(r.dock) && r.dock.length && typeof L.addToDock === "function") {
+          try { L.addToDock(r.dock); } catch (e) {}
+        }
         if (r && r.hidden) {
           if (mode === "first") L.presetMenuHidden(r.hidden);
           else {
@@ -20328,7 +20434,7 @@
   // has text fields too, so it gets one.
   if (window.orosOsk) {
     window.orosOsk.attach({
-      lang: function () { return state.lang; },   // "de" picks the German layout
+      lang: function () { return state.lang; },
       toast: function (msg) { scToast("err", msg); },
       changed: function () { settingsNotify(); }
     });
@@ -20973,6 +21079,8 @@
       phone: wgIsPhone,
       phoneUrl: function () { return window.orosWidgets.model.phoneUrlOf(location); },
       qr: wgQr,
+      version: function () { return APP_VERSION; },     // AIQ-1: aiquota.js from the precache
+      strict: function () { return !!strictLevelNow(); },  // AIQ-1: Sensitive work hides the Claude API figures
       running: function () { return !!state.running; },
       open: function (id) { openAppById(id); },
       openDay: function (ymd) { window.__orosOpenCalendar("-", ymd); },

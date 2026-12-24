@@ -88,7 +88,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.5.0";
+  var VER = "1.7.0";
   var DATA_KEY = "oros-quick-menu";
   var MAX_ITEMS = 200;          // stored, tombstones included
   var MAX_SHOWN = 24;           // in the menu
@@ -151,7 +151,7 @@
   }
 
   var ITEM_KNOWN = ["id", "k", "n", "p", "app", "send", "o", "d", "m"];
-  var TOP_KNOWN = ["ver", "items"];
+  var TOP_KNOWN = ["ver", "items", "ai", "asks"];
   var KIND_RE = /^[a-z][a-z0-9]{0,15}$/;
 
   // ---------- 1. Model (pure) ----------
@@ -203,12 +203,21 @@
     if (ids.length > MAX_ITEMS) {
       ids = ids.sort(function (a, b) { return byId[b].m - byId[a].m || (a < b ? -1 : 1); }).slice(0, MAX_ITEMS).sort();
     }
-    return withMore(data, { ver: 1, items: ids.map(function (id) { return byId[id]; }) }, TOP_KNOWN, 8192);
+    var out = { ver: 1, items: ids.map(function (id) { return byId[id]; }) };
+    var ai = aiNorm(data && data.ai);
+    if (ai) out.ai = ai;                 // ASK-AI: only once someone set it
+    var asks = asksNorm(data && data.asks);
+    if (Object.keys(asks).length) out.asks = asks;
+    return withMore(data, out, TOP_KNOWN, 8192);
   }
 
   function merge(a, b) {
     var na = normalize(a), nb = normalize(b);
-    return withMore(moreSrc(na, nb), normalize({ items: na.items.concat(nb.items) }), TOP_KNOWN, 8192);
+    var ai = na.ai && nb.ai ? aiNewer(na.ai, nb.ai) : (na.ai || nb.ai || null);
+    var both = { items: na.items.concat(nb.items) };
+    if (ai) both.ai = ai;
+    if (na.asks || nb.asks) both.asks = asksMerge(na.asks, nb.asks);
+    return withMore(moreSrc(na, nb), normalize(both), TOP_KNOWN, 8192);
   }
 
   function find(data, id) {
@@ -320,8 +329,165 @@
     return "q" + Math.floor(now).toString(36) + Math.floor((rnd === undefined ? Math.random() : rnd) * 1e6).toString(36);
   }
 
+
+  // ---------- 1b. Ask AI in every app (ASK-AI, Chris 2026-12-21) ----------
+  // The synced switch { on, pers, m }: on = "Ask AI" in the apps' right-
+  // click menus, pers = also in the personal apps (read only), m = ms of
+  // the last change (the later one wins; a tie takes the greater JSON).
+  // Absent = off: nothing shows until the person turns it on.
+  function aiNorm(v) {
+    if (!v || typeof v !== "object") return null;
+    var m = (typeof v.m === "number" && isFinite(v.m) && v.m >= 0) ? Math.floor(v.m) : 0;
+    var o = { on: v.on ? 1 : 0, pers: v.pers ? 1 : 0, m: m };
+    if (v.who === "claude") o.who = "claude";      // ASK-AI W5: Claude through orOS Gate
+    return o;
+  }
+  function aiNewer(a, b) {
+    if (a.m !== b.m) return a.m > b.m ? a : b;
+    return JSON.stringify(a) >= JSON.stringify(b) ? a : b;
+  }
+  function aiSet(data, on, pers, now, who) {
+    var d = normalize(data), cur = d.ai || { on: 0, pers: 0, m: 0 };
+    var next = { on: on ? 1 : 0, pers: pers ? 1 : 0, m: Math.max(Math.floor(now), cur.m + 1) };
+    var w = who === undefined ? cur.who : who;
+    if (w === "claude") next.who = "claude";
+    if (d.ai && next.on === cur.on && next.pers === cur.pers && (next.who || "") === (cur.who || "")) return d;
+    var o = JSON.parse(JSON.stringify(d));
+    o.ai = next;
+    return normalize(o);
+  }
+  // Never: the Assistant itself and Passwords (as the Gate: GATE-NEVER).
+  // Personal apps (the Gate's personal list): read only, and only with pers.
+  var AI_NEVER = { assistant: 1, passwords: 1 };
+  var AI_PERSONAL = { mail: 1, diary: 1, mood: 1, cycle: 1, health: 1, baby: 1, fitness: 1, together: 1,
+                      familytree: 1, petcare: 1, water: 1, zen: 1 };
+  // May "Ask AI" show in app `app` with switch `ai`?  "" | "rw" | "ro".
+  function aiMode(ai, app) {
+    if (!ai || !ai.on || typeof app !== "string" || !ID_RE.test(app) || AI_NEVER[app]) return "";
+    if (AI_PERSONAL[app]) return ai.pers ? "ro" : "";
+    return "rw";
+  }
+  // ASK-AI W5: requests for Claude. orOS cannot start Claude, so with
+  // "who: claude" a Send keeps the request here (synced, slice
+  // quickmenu, top-level asks { <id>: { at, app, q, done } }) and Gate's
+  // list_apps shows the open ones to Claude; the owner marks one done
+  // (or removes it) in the Assistant's settings; after ASK_DAYS it goes.
+  // Merge: the union by id, done = the later mark; the newest ASK_MAX.
+  var ASK_MAX = 20, ASK_Q = 1200, ASK_DAYS = 7, ASK_ID_RE = /^a[0-9a-z]{6,24}$/;
+  function asksNorm(v, now) {
+    var out = {};
+    if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+    var cut = typeof now === "number" ? now - ASK_DAYS * 864e5 : -Infinity;
+    Object.keys(v).forEach(function (id) {
+      var a = v[id];
+      if (!ASK_ID_RE.test(id) || !a || typeof a !== "object") return;
+      var at = typeof a.at === "number" && isFinite(a.at) && a.at > 0 ? Math.floor(a.at) : 0;
+      if (!at || at < cut || typeof a.app !== "string" || !ID_RE.test(a.app) || AI_NEVER[a.app]) return;
+      var q = typeof a.q === "string" ? str(a.q, ASK_Q * 2).replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, ASK_Q) : "";
+      if (!q) return;
+      var o = { at: at, app: a.app, q: q };
+      if (typeof a.done === "number" && isFinite(a.done) && a.done > 0) o.done = Math.floor(a.done);
+      if (a.del) o.del = 1;
+      out[id] = o;
+    });
+    var ids = Object.keys(out);
+    if (ids.length > ASK_MAX) {
+      ids.sort(function (x, y) { return out[y].at - out[x].at || (x < y ? -1 : 1); }).slice(ASK_MAX).forEach(function (id) { delete out[id]; });
+    }
+    return out;
+  }
+  function asksMerge(a, b) {
+    var x = asksNorm(a), y = asksNorm(b), out = {};
+    Object.keys(x).concat(Object.keys(y)).forEach(function (id) {
+      var p = x[id], q = y[id], o = JSON.parse(JSON.stringify(p || q));
+      if (p && q) {
+        var d = Math.max(p.done || 0, q.done || 0);
+        if (d) o.done = d;
+        if (p.del || q.del) o.del = 1;
+      }
+      out[id] = o;
+    });
+    return asksNorm(out);
+  }
+  function asksAdd(data, id, app, q, now) {
+    var d = normalize(data), o = JSON.parse(JSON.stringify(d));
+    o.asks = asksNorm(o.asks, now);
+    if (!ASK_ID_RE.test(id) || o.asks[id]) return normalize(o);
+    o.asks[id] = { at: Math.floor(now), app: app, q: q };
+    return normalize(o);
+  }
+  // how: "done" | "del" (the owner's own marks)
+  function asksMark(data, id, how, now) {
+    var d = normalize(data);
+    if (!d.asks || !d.asks[id]) return d;
+    var o = JSON.parse(JSON.stringify(d));
+    if (how === "del") o.asks[id].del = 1; else o.asks[id].done = Math.floor(now);
+    return normalize(o);
+  }
+  // The open requests, oldest first: [{ id, at, app, q }]
+  function asksOpen(data, now) {
+    var a = asksNorm(normalize(data).asks, now);
+    return Object.keys(a).filter(function (id) { return !a[id].done && !a[id].del; })
+      .sort(function (x, y) { return a[x].at - a[y].at || (x < y ? -1 : 1); })
+      .map(function (id) { return { id: id, at: a[id].at, app: a[id].app, q: a[id].q }; });
+  }
+  var AI_KINDS = ["", "page", "image", "text", "shape", "frame", "element", "clip", "track", "region", "note",
+                  "cell", "range", "slide", "node", "item", "file", "folder", "row", "card", "event", "task",
+                  "contact", "entry", "screen"];
+  var AI_ID_RE = /^[A-Za-z0-9_:.\-]{1,80}$/;
+  function line(v, max) { return str(v, max * 2).replace(/\s+/g, " ").trim().slice(0, max); }
+  // What an app (or the generic menu) says was right-clicked, cleaned:
+  // { app, kind, label, ids[≤40], doc, ref } (no ready-made
+  // requests: the person types their own, Chris 2026-12-21). The app id is
+  // the shell's (the frame's folder), never the app's own word.
+  function aiCtx(raw, app) {
+    raw = raw && typeof raw === "object" ? raw : {};
+    var ids = Array.isArray(raw.ids) ? raw.ids : [];
+    var seen = {}, outIds = [];
+    for (var i = 0; i < ids.length && outIds.length < 40; i++) {
+      var v = typeof ids[i] === "number" && isFinite(ids[i]) ? String(ids[i]) : ids[i];
+      if (typeof v === "string" && AI_ID_RE.test(v) && !seen[v]) { seen[v] = 1; outIds.push(v); }
+    }
+    return {
+      app: typeof app === "string" && ID_RE.test(app) ? app : "",
+      kind: AI_KINDS.indexOf(raw.kind) > 0 ? raw.kind : "",
+      label: line(raw.label, 160),
+      ids: outIds,
+      doc: line(raw.doc, 120),
+      ref: typeof raw.ref === "string" && AI_ID_RE.test(raw.ref) ? raw.ref : "",
+      page: typeof raw.page === "number" && raw.page >= 1 && raw.page <= 99999 ? Math.floor(raw.page) : 0
+    };
+  }
+  // In words: the kind (translated, L.kinds), the app's label in quotes,
+  // the page ("" when the app said nothing).
+  function aiWhat(ctx, L) {
+    var k = ctx.kind && L.kinds && L.kinds[ctx.kind] ? L.kinds[ctx.kind] : "";
+    var quote = typeof L.quote === "string" && L.quote.indexOf("{t}") >= 0 ? L.quote : "“{t}”";
+    var out = k && ctx.label ? k + " " + quote.replace("{t}", function () { return ctx.label; }) : (k || ctx.label);
+    if (ctx.page && L.page) out += (out ? ", " : "") + String(L.page).replace("{n}", String(ctx.page));
+    return out;
+  }
+  // The question that goes to the Assistant: where, on what, then the
+  // person's own words. L = the translated pieces ({app} {what} {ids}
+  // {doc} {ref}); ro adds the read-only line.
+  function aiCompose(ctx, text, L, appName, ro) {
+    var said = String(text || "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim();
+    if (!said) return "";
+    function fill(t, v) { return String(t || "").replace(/\{(\w+)\}/g, function (a, k) { return v[k] !== undefined ? v[k] : ""; }); }
+    var what = aiWhat(ctx, L) || L.whole || "";
+    var head = fill(L.head, { app: appName || ctx.app, what: what });
+    if (ctx.ids.length) head += fill(L.ids, { ids: ctx.ids.join(", ") });
+    if (ctx.doc) head += fill(L.doc, { doc: ctx.doc });
+    if (ctx.ref) head += fill(L.ref, { ref: ctx.ref });
+    var out = "[" + head + "]";
+    if (ro) out += "\n" + (L.ro || "");
+    return (out + "\n" + said).slice(0, MAX_ASK);
+  }
+
   var model = { normalize: normalize, merge: merge, list: list, put: put, remove: remove, move: move, reset: reset,
                 expand: expand, needsClip: needsClip, needsSel: needsSel, cleanSel: cleanSel, newId: newId,
+                aiNorm: aiNorm, aiSet: aiSet, asksNorm: asksNorm, asksMerge: asksMerge, asksAdd: asksAdd, asksMark: asksMark, asksOpen: asksOpen, ASK_MAX: ASK_MAX, aiMode: aiMode, aiCtx: aiCtx, aiCompose: aiCompose, aiWhat: aiWhat, AI_KINDS: AI_KINDS,
+                AI_NEVER: AI_NEVER, AI_PERSONAL: AI_PERSONAL,
                 EXAMPLES: EXAMPLES, VER: VER, DATA_KEY: DATA_KEY,
                 MAX_SHOWN: MAX_SHOWN, MAX_NAME: MAX_NAME, MAX_TEXT: MAX_TEXT, MAX_SEL: MAX_SEL, MAX_ASK: MAX_ASK };
 
@@ -522,7 +688,21 @@
     ".qm-chip .qm-ic{display:inline-flex;color:var(--accent)}",
     ".qm-chip svg{width:16px;height:16px}",
     "@media (max-width:600px){#qa-mini{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));",
-    "height:calc(100% - 64px - env(safe-area-inset-top,0px))}}"
+    "height:calc(100% - 64px - env(safe-area-inset-top,0px))}}",
+    // ASK-AI: the line inside the app's window (over the frame)
+    ".qm-ai{position:fixed;z-index:1090;display:flex;flex-direction:column;gap:6px;padding:10px 10px 8px;box-sizing:border-box;",
+    "background:var(--panel-bg);border:1px solid var(--accent);border-radius:12px;box-shadow:0 8px 32px var(--shadow);color:var(--text)}",
+    ".qm-ai .qm-ai-what{font-size:12px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}",
+    ".qm-ai .qm-ai-row{display:flex;align-items:flex-end;gap:6px}",
+    ".qm-ai textarea{flex:1;min-width:0;min-height:40px;max-height:160px;resize:none;box-sizing:border-box;padding:9px 10px;font:inherit;font-size:15px;",
+    "color:var(--text);background:var(--input-bg,var(--bg));border:1px solid var(--border);border-radius:8px}",
+    ".qm-ai textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}",
+    ".qm-ai .qm-ai-btn{flex:0 0 40px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;",
+    "border:none;border-radius:8px;background:transparent;color:var(--text-dim);cursor:pointer}",
+    ".qm-ai .qm-ai-go{background:var(--accent);color:var(--accent-ink,#fff)}",
+    ".qm-ai .qm-ai-go:disabled{opacity:.45;cursor:default}",
+    ".qm-ai .qm-ai-btn svg{width:18px;height:18px}",
+    ".qm-ai .qm-ai-by{font-size:11px;color:var(--text-dim);padding:0 2px}"
   ].join("");
   function injectCss() {
     if (doc.getElementById("qm-css")) return;
@@ -1214,10 +1394,202 @@
   function wireFrames() {
     doc.addEventListener("load", function (e) {
       var t = e.target;
-      if (t && t.tagName === "IFRAME") wireFrame(t);
+      if (t && t.tagName === "IFRAME") { wireFrame(t); aiWire(t); }
     }, true);
-    Array.prototype.forEach.call(doc.querySelectorAll("iframe"), wireFrame);
+    Array.prototype.forEach.call(doc.querySelectorAll("iframe"), function (f) { wireFrame(f); aiWire(f); });
     root.addEventListener("resize", hideChip);
+  }
+
+
+  // ---------- 9b. Ask AI in every app (ASK-AI, Chris 2026-12-21) ----------
+  // With the switch on (the Assistant's settings, off by default), a
+  // right-click (long press on touch) in an app offers "Ask the AI to…".
+  // Apps with their own menu put it first there (frame API
+  // window.orosAskAI, wired below: { on(), label(), open(ctx, ev) }),
+  // with what was clicked (ids from read_in_app, the document, a ref);
+  // elsewhere a small menu of the shell's does it. It opens one line
+  // inside the app's window: the person types what to do (no ready-made
+  // requests), Send gives it to the Assistant (mini window, or the full
+  // one when open or beside) with where and on what; the Assistant's
+  // cards, Apply and Undo do the rest. Never in the Assistant, Passwords
+  // or password fields; personal apps only with "pers", read only.
+  var aiBox = null;
+  var IC_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+  var IC_HELP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>';
+  function aiGet() { return load().ai || { on: 0, pers: 0, m: 0 }; }
+  function aiPut(on, pers, who) { change(aiSet(load(), on, pers, Date.now(), who)); if (!on) closeAiBox(false); }
+  // W5: the request goes to Claude (this switch, or HELPER-1 "Claude only")
+  function aiClaude() {
+    var H = root.orosAiHelper;
+    return aiGet().who === "claude" || !!(H && typeof H.mode === "function" && H.mode() === "claude");
+  }
+  function askId() {
+    var b = new Uint8Array(8);
+    try { root.crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 8; i++) b[i] = Math.floor(Math.random() * 256); }
+    return "a" + Array.prototype.map.call(b, function (x) { return (x + 256).toString(36).slice(-2); }).join("");
+  }
+  // Kept for Claude (Gate list_apps shows it), copied, and Claude opens.
+  function aiToClaude(app, q) {
+    change(asksAdd(load(), askId(), app, q, Date.now()));
+    toast(tr("ai.kept"));
+    var H = root.orosAiHelper;
+    if (H && typeof H.claude === "function") H.claude(q);
+  }
+  function aiModeOf(app) { return hasAssistant() ? aiMode(load().ai, app) : ""; }
+  function appName(id) { var a = appById(id); return a ? labelOf(a) : id; }
+  function aiPieces() {
+    var kinds = {};
+    AI_KINDS.forEach(function (k) { if (k) kinds[k] = tr("ai.k." + k); });
+    return { head: tr("ai.ctx"), ids: tr("ai.ctxIds"), doc: tr("ai.ctxDoc"), ref: tr("ai.ctxRef"), ro: tr("ai.ro"), whole: tr("ai.whole"),
+             page: tr("ai.page"), quote: tr("ai.quote"), kinds: kinds };
+  }
+  function aiWho() {
+    var H = root.orosAiHelper;
+    return aiClaude() || (H && typeof H.mode === "function" && H.mode() === "claude") ? "Claude" : appName("assistant");
+  }
+  function closeAiBox(refocus) {
+    if (!aiBox) return;
+    var back = aiBox.back;
+    aiBox.el.remove();
+    doc.removeEventListener("pointerdown", aiOutside, true);
+    aiBox = null;
+    if (refocus && back) { try { back.focus(); } catch (e) {} }
+  }
+  function aiOutside(e) { if (aiBox && !aiBox.el.contains(e.target)) closeAiBox(false); }
+  // The line, inside frame f (its rectangle in the shell), near the point
+  // (x, y) in the shell's coordinates; on a narrow screen along the
+  // frame's bottom edge, above the keyboard.
+  function openAiBox(f, raw, x, y) {
+    var w = null;
+    try { w = f.contentWindow; } catch (e) { w = null; }
+    var app = w ? frameApp(w) : "";
+    var mode = aiModeOf(app);
+    if (!mode) return false;
+    closeMenu(false);
+    closeAiBox(false);
+    hideChip();
+    var ctx = aiCtx(raw, app);
+    var box = el("div", "qm-ai");
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", tr("ai.title"));
+    var said = aiWhat(ctx, aiPieces());
+    var what = el("div", "qm-ai-what", tr("ai.title") + " · " + (said || appName(app)));
+    box.appendChild(what);
+    var row = el("div", "qm-ai-row");
+    var ta = el("textarea");
+    ta.rows = 1;
+    ta.maxLength = MAX_TEXT;
+    ta.setAttribute("aria-label", tr("ai.title"));
+    ta.placeholder = tr(mode === "ro" ? "ai.phRo" : "ai.ph");
+    ta.setAttribute("autocomplete", "off");
+    row.appendChild(ta);
+    var go = headBtn(IC_SEND, tr("ai.send"), function () {});   // the shell's icon button
+    go.className = "qm-ai-btn qm-ai-go";
+    go.disabled = true;
+    row.appendChild(go);
+    var x0 = headBtn(IC_X, tr("close"), function () {});
+    x0.className = "qm-ai-btn";
+    row.appendChild(x0);
+    box.appendChild(row);
+    box.appendChild(el("div", "qm-ai-by", tr("ai.by", { who: aiWho() })));
+    function grow() {
+      ta.style.height = "auto";
+      ta.style.height = Math.min(160, ta.scrollHeight + 2) + "px";
+      go.disabled = !/\S/.test(ta.value);
+    }
+    function send() {
+      var q = aiCompose(ctx, ta.value, aiPieces(), appName(app), mode === "ro");
+      if (!q) return;
+      closeAiBox(false);
+      if (aiClaude()) { aiToClaude(app, q); return; }   // W5: a request for Claude through orOS Gate
+      ask({ ask: q, send: 1 });                // the person's own Send; consent cards still come first
+    }
+    ta.addEventListener("input", grow);
+    ta.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeAiBox(true); }
+    });
+    go.addEventListener("click", send);
+    x0.addEventListener("click", function () { closeAiBox(true); });
+    doc.body.appendChild(box);
+    var fr = f.getBoundingClientRect(), vw = root.innerWidth, vh = root.innerHeight;
+    var L = Math.max(fr.left, 0) + 8, R = Math.min(fr.right, vw) - 8, T = Math.max(fr.top, 0) + 8, B = Math.min(fr.bottom, vh) - 8;
+    var width = Math.min(440, Math.max(200, R - L));
+    box.style.width = width + "px";
+    var h = box.offsetHeight;
+    var narrow = vw < 600;
+    var left = narrow ? L + (R - L - width) / 2 : Math.max(L, Math.min(x, R - width));
+    var top = narrow ? B - h : Math.max(T, Math.min(y + 8, B - h));
+    box.style.left = Math.round(left) + "px";
+    box.style.top = Math.round(top) + "px";
+    aiBox = { el: box, back: f };
+    doc.addEventListener("pointerdown", aiOutside, true);
+    try { ta.focus(); } catch (e) {}
+    return true;
+  }
+  // What a right-click hit, in words, for the generic menu: the nearest
+  // aria-label or title, else the element's own short text. Nothing from
+  // a password field or a data-oros-noclip part.
+  function aiGuess(t) {
+    if (!t || !t.closest) return {};
+    if (t.closest("[data-oros-noclip], input[type=password]")) return {};
+    var lab = t.closest("[aria-label]"), tit = t.closest("[title]");
+    var text = (lab && lab.getAttribute("aria-label")) || (tit && tit.getAttribute("title")) || "";
+    if (!text && t.textContent && t.children.length < 4) text = t.textContent;
+    // ASK-AI W4: in a list (an event, a transaction, a contact…) the
+    // row's own words name the item; the AI finds it with search_data
+    var row = t.closest("li, tr, [role=row], [role=listitem], [role=option], article");
+    if (row && row.textContent) {
+      var rt = String(row.textContent).replace(/\s+/g, " ").trim();
+      if (rt && rt.length <= 200 && rt !== String(text).replace(/\s+/g, " ").trim()) text = text ? rt.indexOf(String(text).trim()) >= 0 ? rt : text + " · " + rt : rt;
+    }
+    return { label: text, kind: row ? "item" : "" };
+  }
+  function aiMenu(f, target, x, y) {
+    var w = null;
+    try { w = f.contentWindow; } catch (e) { return; }
+    var app = frameApp(w);
+    var raw = aiGuess(target);
+    showMenu(x, y, false, tr("ai.title"), function (item, sep) {
+      item(tr("ai.item"), IC_ASK, function () { openAiBox(f, raw, x, y); });
+      sep();
+      if (appById("help")) item(tr("ai.help", { app: appName(app) }), IC_HELP, function () { openAt("help", { app: app }); });
+    });
+  }
+  var AI_SKIP = "input, textarea, select, [contenteditable], a[href], video, audio, .qm-chip";
+  function aiWire(f) {
+    var w = null;
+    try { w = f.contentWindow; if (!w || !w.document) return; } catch (e) { return; }
+    if (f.closest && f.closest("#qa-mini")) return;
+    var app = frameApp(w);
+    if (!app || AI_NEVER[app]) return;
+    try { if (w.__qmAi) return; w.__qmAi = 1; } catch (e) { return; }
+    // The frame API for apps with their own menus. The app's id is the
+    // shell's (from the frame), whatever ctx says.
+    try {
+      w.orosAskAI = {
+        on: function () { return !!aiModeOf(app); },
+        label: function () { return tr("ai.item"); },
+        open: function (ctx, ev) {
+          var fr = f.getBoundingClientRect();
+          var cx = ev && typeof ev.clientX === "number" ? ev.clientX : fr.width / 3;
+          var cy = ev && typeof ev.clientY === "number" ? ev.clientY : fr.height / 3;
+          return openAiBox(f, ctx, fr.left + cx, fr.top + cy);
+        }
+      };
+    } catch (e) {}
+    w.addEventListener("pointerdown", function () { if (aiBox) closeAiBox(false); }, true);   // a tap in the app closes the line
+    w.addEventListener("contextmenu", function (e) {
+      if (e.defaultPrevented || e.shiftKey || !aiModeOf(app)) return;
+      var t = e.target;
+      if (t && t.closest && t.closest(AI_SKIP)) return;
+      var s = selOf(w);
+      if (s) return;                                // selected text: its own menu
+      e.preventDefault();
+      var fr = f.getBoundingClientRect();
+      var kb = !e.clientX && !e.clientY;
+      aiMenu(f, t, fr.left + (kb ? fr.width / 3 : e.clientX), fr.top + (kb ? fr.height / 3 : e.clientY));
+    });
   }
 
   // ---------- 10. From outside orOS (quick access wave 4) ----------
@@ -1262,6 +1634,7 @@
     if (f && f.tagName === "IFRAME" && hasAssistant()) {
       var w = frameOk(f), s = w && selOf(w);
       if (s) { selMenuAt(f, s); return; }
+      if (openAiBox(f, {}, f.getBoundingClientRect().left + 24, f.getBoundingClientRect().top + 24)) return;   // ASK-AI
     }
     ask(null);
   }
@@ -1292,6 +1665,13 @@
     ready: ready,
     // Sticky Notes leaves the desktop's right-click to this menu.
     ownsDesktop: function () { return !!(host && host.desktop); },
+    // ASK-AI: the switch, for the Assistant's settings.
+    ai: function () { var a = aiGet(); return { on: a.on, pers: a.pers, who: a.who === "claude" ? "claude" : "" }; },
+    setAi: function (on, pers, who) { aiPut(!!on, !!pers, who === undefined ? undefined : who === "claude" ? "claude" : ""); },
+    // W5: the open requests for Claude, oldest first (Gate list_apps and
+    // the Assistant's settings) and the owner's marks ("done" | "del")
+    asks: function () { return asksOpen(load(), Date.now()); },
+    askMark: function (id, how) { change(asksMark(load(), String(id), how === "del" ? "del" : "done", Date.now())); },
     selChip: function (on) { if (on !== undefined) setChipOn(!!on); return chipOn(); },
     items: function () { return list(load()).filter(usable).map(function (it) { return { id: it.id, k: it.k, name: nameOf(it) }; }); },
     run: function (id) { list(load()).forEach(function (it) { if (it.id === id && usable(it)) runItem(it); }); }

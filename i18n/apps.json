@@ -23,6 +23,7 @@
     "atelier/magic.js",
     "atelier/magicai.js",
     "atelier/magicdesign.js",
+    "atelier/packs.js",
     "atelier/presets.js",
     "atelier/recipes.js",
     "atelier/search.js",
@@ -463,6 +464,7 @@
   {
    "app": "help",
    "files": [
+    "help/gen.js",
     "help/help.js"
    ]
   },
@@ -554,6 +556,12 @@
    ]
   },
   {
+   "app": "localtools",
+   "files": [
+    "localtools.js"
+   ]
+  },
+  {
    "app": "lyricsync",
    "files": [
     "lyricsync/app.js"
@@ -589,6 +597,7 @@
     "maps/fav.js",
     "maps/heat.js",
     "maps/hh.js",
+    "maps/imagery.js",
     "maps/import-ui.js",
     "maps/maps.js",
     "maps/notes.js",
@@ -963,7 +972,8 @@
     "settings/core.js",
     "settings/fonts.js",
     "settings/screentime.js",
-    "settings/search.js"
+    "settings/search.js",
+    "settings/tools.js"
    ]
   },
   {
@@ -993,6 +1003,7 @@
    "app": "shop",
    "files": [
     "shop/app.js",
+    "shop/change.js",
     "shop/search.js",
     "shop/today.js"
    ]
@@ -1120,6 +1131,7 @@
   {
    "app": "studio",
    "files": [
+    "studio/rhythms.js",
     "studio/studio.js",
     "studio/theory.js"
    ]
@@ -1209,6 +1221,7 @@
    "app": "transfer",
    "files": [
     "transfer/app.js",
+    "transfer/nearby.js",
     "transfer/search.js",
     "transfer/today.js"
    ]

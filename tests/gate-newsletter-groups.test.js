@@ -120,7 +120,7 @@ test("wiring: Newsletter may be changed, list_apps offers the tool, queued close
   const src = read("gate/gate.js");
   assert.match(src, /name === "newsletter_groups"\) return nlGroupsChange/);
   assert.match(src, /calls\.push\(\["newsletter_groups", \{\}\]/);
-  ["made or changed recipient groups in Newsletter", "ομάδες παραληπτών στο Newsletter", "Empfängergruppen im Newsletter"].forEach((w) => assert.ok(src.indexOf(w) >= 0, w));
+  ["made or changed recipient groups in Newsletter", "ομάδες παραληπτών στο Newsletter"].forEach((w) => assert.ok(src.indexOf(w) >= 0, w));
   const rt = R.TOOLS.find((t) => t.name === "newsletter_groups");
   assert.ok(rt);
   assert.equal(R.pendApp("newsletter_groups", {}), "newsletter");

@@ -4170,6 +4170,26 @@
       baseById[id] = layer;
       layerCtl.addBaseLayer(layer, label);
     },
+    // Wave E1 (imagery.js): the chosen imagery takes the place of a
+    // base layer (same id, same place in the switcher, on if it was).
+    baseLayer: function (id) { return baseById[id] || null; },
+    replaceBase: function (id, layer, label) {
+      var old = baseById[id];
+      if (!layerCtl || !old || !layer || old === layer) return false;
+      var on = map.hasLayer(old), ids = Object.keys(baseById), names = {};
+      ids.forEach(function (k) {
+        var e = layerCtl._layers.filter(function (x) { return x.layer === baseById[k]; })[0];
+        names[k] = e ? e.name : k;
+        layerCtl.removeLayer(baseById[k]);
+      });
+      if (on) map.removeLayer(old);
+      layer.orosId = id;
+      baseById[id] = layer;
+      if (label) names[id] = label;
+      ids.forEach(function (k) { layerCtl.addBaseLayer(baseById[k], names[k]); });
+      if (on) map.addLayer(layer);
+      return true;
+    },
     // Wave H2 (outdoor.js): Walk / Bike from the trail router.
     //   outdoorFetch(profile, pts) → Promise of an OSRM-shaped answer,
     //   or null (use OSRM); outdoorFailed() is told when it fell back.

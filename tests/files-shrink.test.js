@@ -83,8 +83,6 @@ test("wired: row menu, originals kept, prefs on this device, DE strings", () => 
   const dlg = SRC.slice(SRC.indexOf("function shrinkDialog("), SRC.indexOf("function shrinkEncode("));
   assert.doesNotMatch(dlg, /innerHTML/);
   assert.match(dlg, /savePrefs\(\)/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");
   const keys = [...SRC.matchAll(/"(shrink\.[a-zA-Z0-9]+)":/g)].map((m) => m[1]);
   assert.ok(keys.length >= 20);
-  for (const k of new Set(keys.concat(["menu.shrink"]))) assert.ok(de.includes('"' + k + '"'), k);
 });

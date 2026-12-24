@@ -688,6 +688,8 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .svc-mark.m-clockify { background: #03a9f4; }
 .svc-mark.m-harvest { background: #e8590c; }
 .svc-mark.m-kimai { background: #2c6e9b; }
+.svc-mark.m-cfai { background: #c25a0b; }
+.svc-mark.m-antadm { background: #a8512f; }
 .svc-mark.m-trello { background: #0079bf; }
 .svc-mark.m-github { background: #24292f; }
 .svc-mark.m-printful { background: #b5371f; }
@@ -985,3 +987,8 @@ html[data-oros-motion="reduce"] .my-win.my-play { animation: none; }
 /* SY-HOLD: one row per app whose copy waits for the person (Settings › Sync). */
 .held-row { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
 .held-row h4 { margin: 0 0 4px; font-size: 1rem; overflow-wrap: anywhere; }
+
+/* TOOLS-1: Settings › System › Tools (settings/tools.js) */
+.tl-list > summary { cursor: pointer; margin: 6px 0; }
+.tl-list ul { margin: 6px 0 0; padding-left: 18px; }
+.tl-list li { margin: 6px 0; }
