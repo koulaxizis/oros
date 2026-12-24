@@ -40,6 +40,14 @@
     return iconPathCache[id];
   }
 
+  var ownPathCache = lru(400);
+  function ownPaths(own) {
+    var key = own.p.join("|");
+    var ps = ownPathCache.get(key);
+    if (ps) return ps;
+    return ownPathCache.set(key, own.p.map(function (d) { return new Path2D(d); }));
+  }
+
   function shapePath(shp, w, h, rd) {
     var key = shp + "|" + w + "|" + h + "|" + rd;
     var p = shapeCache.get(key);
@@ -437,16 +445,22 @@
       }
     } else if (ax.k === "photo") drawPhoto(ctx, it, opts);
     else if (ax.k === "icon") {
-      var ps = iconPaths(ax.ico);
-      var s = Math.min(it.w, it.h) / 24;
-      ctx.translate((it.w - 24 * s) / 2, (it.h - 24 * s) / 2);
+      var own = AX.iconOwn(it);                    // a pack icon (wave PK-1): its own outlines
+      var ps = own ? ownPaths(own) : iconPaths(ax.ico), vb = own ? own.v : 24;
+      var s = Math.min(it.w, it.h) / vb;
+      ctx.translate((it.w - vb * s) / 2, (it.h - vb * s) / 2);
       ctx.scale(s, s);
-      ctx.strokeStyle = ax.sc || "#000000";
-      ctx.lineWidth = it.sw > 0 ? it.sw : 2;
-      ctx.lineCap = "round"; ctx.lineJoin = "round";
-      if (ax.fc) { ctx.fillStyle = ax.fc; }
-      if (ps) ps.forEach(function (p) { if (ax.fc) ctx.fill(p); ctx.stroke(p); });
-      else { ctx.strokeRect(2, 2, 20, 20); }
+      if (own && own.f) {                         // a filled icon: one colour, no outline
+        ctx.fillStyle = ax.sc || "#000000";
+        ps.forEach(function (p) { ctx.fill(p); });
+      } else {
+        ctx.strokeStyle = ax.sc || "#000000";
+        ctx.lineWidth = (it.sw > 0 ? it.sw : 2) * vb / 24;
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        if (ax.fc) { ctx.fillStyle = ax.fc; }
+        if (ps) ps.forEach(function (p) { if (ax.fc) ctx.fill(p); ctx.stroke(p); });
+        else { ctx.strokeRect(2, 2, 20, 20); }
+      }
     } else if (ax.k === "text") drawText(ctx, it, opts);
     else if (ax.k === "table") drawTable(ctx, it);
     else if (ax.k === "chart") drawChart(ctx, doc, it, opts);

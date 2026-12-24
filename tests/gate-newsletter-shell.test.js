@@ -44,7 +44,7 @@ const b64u = (b) => Buffer.from(b).toString("base64").replace(/\+/g, "-").replac
 const NL = { ver: 1, lists: [{ id: "lst1", m: 1, name: "Γλαρόλυκοι", salt: "abcdefghijk" }],
   subs: [["sa1", ["Πελάτες"]], ["sa2", ["Πελάτες", "Τύπος"]], ["sa3", ["Ομάδα"]], ["sa4", ["Καταστήματα"]]].map(([id, tags]) => ({ id, m: 1, list: "lst1", email: id + "@example.org", tags, at: 1, conf: 2 })) };
 
-async function run(level, seed, makeArgs) {
+async function run(level, seed, makeArgs, more) {
   seed = seed || NL;
   makeArgs = makeArgs || { groups: [{ name: "Πελάτες" }, { name: "Τύπος" }, { name: "Ομάδα" }, { name: "Καταστήματα" }] };
   const ID = "GaTeBoX0123456789_-abc", TOK = "T".repeat(43);
@@ -78,6 +78,7 @@ async function run(level, seed, makeArgs) {
       return got[before] || null;
     };
     const apps = await call("list_apps", {});
+    if (more) return Object.assign({ apps, errs }, await more(call, page));   // NL-TOOLS
     const read = await call("newsletter_groups", {});
     const make = await call("newsletter_groups", makeArgs);
     const subs = await call("newsletter_subscribers", { basis: "consent", consent_note: "MailerLite, confirmed", source: "platform",
@@ -97,8 +98,8 @@ test("Newsletter may change: list_apps offers newsletter_groups; read counts, ma
   assert.deepEqual(r.errs, []);
   const a = JSON.parse(r.apps.c).apps.find((x) => x.id === "newsletter");
   assert.ok(a, "Newsletter is in list_apps");
-  assert.deepEqual(a.tools, ["search_data", "read_item", "newsletter_groups", "newsletter_subscribers"]);
-  assert.deepEqual(a.change_tools, ["newsletter_groups", "newsletter_subscribers"]);
+  assert.deepEqual(a.tools, ["search_data", "read_item", "newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues"]);
+  assert.deepEqual(a.change_tools, ["newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues"]);
   assert.equal(r.read && r.read.ok, true, JSON.stringify(r.read));
   const l = JSON.parse(r.read.c).lists[0];
   assert.equal(l.active, 4);
@@ -138,4 +139,35 @@ test("Newsletter without a list: new_list makes the list and four groups, undo t
   assert.doesNotMatch(r.subs.c, /@/);
   assert.equal(r.undo && r.undo.ok, true, JSON.stringify(r.undo));
   assert.equal(r.listsAfter, 0, "undo took the people, then the list and its groups away");
+});
+
+// NL-TOOLS: series and issues in the real shell: read, a draft from HTML
+// (cleaned), a series made off, the copy's reads, undo takes both away
+test("Newsletter series and issues: read, draft from HTML, series made off, undo", opt, async () => {
+  const seed = Object.assign({}, NL, { tpls: [{ id: "tpl1", m: 1, name: "Καλώς ήρθες", subj: "Καλώς ήρθες", fmt: "md", md: "Γεια" }],
+    issues: [{ id: "iss1", m: 2, list: "lst1", subj: "Νέα", fmt: "md", md: "x", st: "draft" }] });
+  const r = await run("write", seed, null, async (call, page) => {
+    const iRead = await call("newsletter_issues", {});
+    const draft = await call("newsletter_issues", { new: { as: "draft", subject: "Από HTML", html: "<p>Γεια</p><script>alert(1)</script>" } });
+    const ser = await call("newsletter_series", { series: [{ name: "Welcome", steps: [{ template: "Καλώς ήρθες", days: 0 }] }] });
+    const sRead = await call("newsletter_series", {});
+    const stored = await page.evaluate(() => { const d = window.OrosNewsletterCore.normalize(JSON.parse(localStorage.getItem("oros-newsletter-data")));
+      return { sers: d.sers.filter((x) => !x.del).map((x) => [x.name, x.on]), html: (d.issues.find((x) => x.subj === "Από HTML") || {}).html || "" }; });
+    const undo = await page.evaluate(async () => { const G = window.orosGate; const out = []; for (const c of G.changes().filter((e) => e.app === "newsletter" && e.undo)) out.push(await G.undo(c.id)); return out; });
+    const after = await page.evaluate(() => { const d = window.OrosNewsletterCore.normalize(JSON.parse(localStorage.getItem("oros-newsletter-data")));
+      return [d.sers.filter((x) => !x.del).length, d.issues.filter((x) => !x.del).length]; });
+    return { iRead, draft, ser, sRead, stored, undo, after };
+  });
+  assert.deepEqual(r.errs, []);
+  assert.equal(r.iRead && r.iRead.ok, true, JSON.stringify(r.iRead));
+  assert.equal(JSON.parse(r.iRead.c).lists[0].issues[0].subject, "Νέα");
+  assert.equal(r.draft && r.draft.ok, true, JSON.stringify(r.draft));
+  assert.ok(JSON.parse(r.draft.c).cleaned);
+  assert.doesNotMatch(r.stored.html, /script/i);
+  assert.equal(r.ser && r.ser.ok, true, JSON.stringify(r.ser));
+  assert.deepEqual(r.stored.sers, [["Welcome", 0]], "made off");
+  assert.equal(JSON.parse(r.sRead.c).lists[0].series[0].steps[0].template, "Καλώς ήρθες");
+  assert.equal(r.undo.length, 2);
+  assert.ok(r.undo.every((u) => u && u.ok), JSON.stringify(r.undo));
+  assert.deepEqual(r.after, [0, 1], "undo took the series and the draft away");
 });
