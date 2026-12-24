@@ -2295,6 +2295,8 @@
       "plants (every plant: room, species, watering interval, last watered, next care days, late ones; ref), garage (every vehicle with km and this year's costs; renewals and service plans with due day or km and level; ref), " +
       "habits (every habit: schedule, goal, today done / to do / skipped, streak, best streak, score; ref), scanpdf (signature requests: document, signer, status waiting / signed / declined / revoked / expired, sent, expires, answered; never an e-mail or link), " +
       "transfer (the History: sent and received, files, size, device, path; never the files), whiteboard (every board with how many notes, shapes, arrows, drawings and pictures, and the texts of notes, shapes, frames and arrow labels with a ref; with board only that board). " +
+      "atelier lists the automations saved in Atelier (name, every step in words and as data, steps this orOS cannot run, last change, and saved_from_draft_of when the user saved a propose_automation draft; they run only when the user starts them with Run in the app, so no on/off and no last run). " +
+      "photolab lists the automations saved in Photo Lab the same way. layout also lists Layout's automations (under automations). " +
       "automations lists every rule in words (with a ref; on or off) and this device's recent runs: when, which rule, whether it was a time or something that happened, and what came of it (notice shown, notices off, skipped because an app is missing, opened); use it for 'why did this run?' and to suggest a better rule with propose_rule. " +
       "cards (when list_apps shows it): what the user's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only of the apps you may read; good for 'what do I have today?'. " +
       "The user sees the summary first and may hold it back.",
@@ -2948,7 +2950,8 @@
     name: "change_history",
     description: "What you (the assistant) added, changed or linked in the user's apps on this device in the last 30 days, newest first, " +
       "and whether the user undid it. Use it for questions like \"what did you change yesterday?\". The user sees the list as a card " +
-      "with Undo next to each change that can still be undone. To take a change back, call undo_change with its id.",
+      "with Undo next to each change that can still be undone. To take a change back, call undo_change with its id. " +
+      "It also lists, from every device, each automation the user saved from a propose_automation draft (what: automation saved by the owner, proposed_by); app_summary of the app lists its saved automations.",
     params: {
       type: "object",
       properties: {
@@ -3116,7 +3119,7 @@
       description: "Write an automation: a named list of steps the user runs again and again in one app, " +
         "for example 'replace the date on every poster and download PNGs' or 'make every photo 1080 px, add my watermark, save as JPG'. " +
         "The user sees the steps in plain words and opens them in the app's editor, where they check them, save and press Run; " +
-        "nothing is saved or run by this call. Use only these steps and fields (any not listed is refused):\n" +
+        "nothing is saved or run by this call; once the user saves it, change_history lists the save and app_summary of the app lists it. Use only these steps and fields (any not listed is refused):\n" +
         (SH ? SH.forModel(apps) : ""),
       params: {
         type: "object",
@@ -6803,9 +6806,23 @@
     });
     return { ok: true, list: hits.slice(0, HIST_SHOW), more: Math.max(0, hits.length - HIST_SHOW) };
   }
+  // RC-SAVED (Glarolykoi inbox 2026-12-22): every automation the owner
+  // saved from a draft of propose_automation (recipes/core.js sv), as
+  // change_history entries. They come from the synced slice, so every
+  // device lists them; nothing to undo (the owner deletes it in the app).
+  function histSaved(raw, R) {
+    if (!R || typeof R.merge !== "function") return [];
+    return R.merge(raw).list.filter(function (r) { return !!r.sv; }).map(function (r) {
+      return { id: "rcs" + r.id.slice(3), at: r.sv.t, app: r.app, name: "", kind: "saved", items: [line(r.nm, 120) || "\u2014"], n: 1, st: "saved", by: r.sv.by };
+    });
+  }
   // What the model hears: no undo data, never more than the titles.
   function histForModel(list, now) {
     return list.map(function (e) {
+      if (e.kind === "saved") {   // RC-SAVED
+        return { when: localDay(e.at) + " " + localTime(e.at), app: e.app, what: "automation saved by the owner", items: e.items,
+                 proposed_by: e.by === "claude" ? "Claude (orOS Gate, propose_automation)" : "the Assistant (propose_automation)", can_undo: false };
+      }
       var o = { when: localDay(e.at) + " " + localTime(e.at), app: e.app, what: e.kind === "change" ? (e.act || "update") : e.kind, items: e.items };
       if (e.title && e.kind === "change") o.title = e.title;
       if (e.n > e.items.length) o.more_items = e.n - e.items.length;
@@ -7210,7 +7227,7 @@
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey, PRICES: PRICES, estCost: estCost, orBalance: orBalance,
     toolsFor: toolsFor, TOOL_RHYTHMS: TOOL_RHYTHMS, rhythmsAnswer: rhythmsAnswer, RHY_MAX: RHY_MAX, RHY_BYTES: RHY_BYTES, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_INV_RECEIVED: TOOL_INV_RECEIVED, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
-    DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
+    DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histSaved: histSaved, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,
     GONE_FILE: GONE_FILE, GONE_DAYS: GONE_DAYS, GONE_MAX: GONE_MAX, TOMB_KEEP: TOMB_KEEP,
