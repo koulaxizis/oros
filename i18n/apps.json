@@ -23,6 +23,7 @@
     "atelier/magic.js",
     "atelier/magicai.js",
     "atelier/magicdesign.js",
+    "atelier/packs.js",
     "atelier/presets.js",
     "atelier/recipes.js",
     "atelier/search.js",

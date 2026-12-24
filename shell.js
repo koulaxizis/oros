@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.85.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.86.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11438,6 +11438,9 @@
         { name: "Tabler Icons 3.49.0", url: "https://tabler.io/icons",
           by: "Paweł Kuna", lic: "MIT",
           k: "cr.tabler-icons" },
+        { name: "Tabler Icons, Phosphor Icons, Lucide, Fluent Emoji (packs)", url: "https://github.com/koulaxizis/oros-models/tree/main/assets",
+          by: "Paweł Kuna; Helena Zhang, Tobias Fried; Lucide Contributors; Microsoft Corporation", lic: "MIT, ISC",
+          k: "cr.icon-packs" },
         { name: "Simple Icons 16.35.0", url: "https://simpleicons.org/",
           by: "Simple Icons collaborators", lic: "CC0 1.0",
           k: "cr.simple-icons" }
