@@ -54,3 +54,39 @@ test("guideLine takes the first paragraph and cuts at a sentence", () => {
   const got = G.guideLine(long, 100);
   assert.ok(got.length <= 100 && /\.$/.test(got));
 });
+
+// RSS-1 (Chris 2026-12-24): one English and one Greek What's new feed.
+test("the What's new feeds on disk follow the guides and the Bible", () => {
+  const dates = G.releaseDates(rd("OROS_BIBLE.md"));
+  for (const l of ["en", "el"]) {
+    assert.strictEqual(rd("whatsnew/" + l + ".xml"), G.feed(rd("help/topics/whatsnew." + l + ".txt"), l, dates), l + ": run node tools/site-gen.js");
+  }
+});
+
+test("a feed holds the newest releases, dated, escaped, never raw HTML", () => {
+  const txt = "# What's new\nIntro.\n\n## Version 2.0.0\n- **New <b>thing</b>.** See [it](https://useoros.online/x/) & `code`.\n\n## Version 1.0.0\n- **Old.** Text.\n";
+  const x = G.feed(txt, "en", { "2.0.0": "2026-12-24" });
+  assert.match(x, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
+  assert.strictEqual((x.match(/<item>/g) || []).length, 2);
+  assert.match(x, /<title>orOS 2\.0\.0: New &lt;b&gt;thing&lt;\/b&gt;<\/title>/);
+  assert.match(x, /<pubDate>Thu, 24 Dec 2026 12:00:00 \+0000<\/pubDate>/);
+  assert.strictEqual((x.match(/<pubDate>/g) || []).length, 1, "no Part XII heading, no date");
+  assert.match(x, /&lt;a href=&quot;https:\/\/useoros.online\/x\/&quot;&gt;it&lt;\/a&gt; &amp;amp; &lt;code&gt;code&lt;\/code&gt;/);
+  assert.doesNotMatch(x.replace(/<description>[\s\S]*?<\/description>/g, ""), /<b>|<a /);
+  const el = G.feed("## Έκδοση 3.1.0\n- **Νέο.** Κείμενο.\n", "el", {});
+  assert.match(el, /<language>el<\/language>/);
+  assert.match(el, /useoros\.online\/whatsnew\/el\.xml/);
+  assert.match(el, /<guid isPermaLink="false">useoros.online\/whatsnew\/el\/3\.1\.0<\/guid>/);
+  const many = Array.from({ length: 40 }, (_, i) => "## Version 1.0." + (40 - i) + "\n- **X.** Y.\n").join("\n");
+  assert.strictEqual((G.feed(many, "en", {}).match(/<item>/g) || []).length, 30);
+});
+
+test("the welcome page offers both feeds behind a button", () => {
+  const h = rd("welcome/index.html");
+  for (const l of ["en", "el"]) {
+    assert.match(h, new RegExp('<link rel="alternate" type="application/rss\\+xml"[^>]*href="/whatsnew/' + l + '\\.xml">'));
+    assert.match(h, new RegExp('<input type="text" readonly value="https://useoros.online/whatsnew/' + l + '\\.xml"'));
+  }
+  assert.strictEqual((h.match(/<dialog class="rss-dlg"/g) || []).length, 2);
+  assert.match(h.slice(h.indexOf('<article lang="el"')), /koulaxizis\.gr/);
+});

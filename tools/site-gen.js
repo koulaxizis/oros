@@ -8,6 +8,10 @@
 //  - llms.txt: a plain map of orOS for AI assistants and search tools
 //    (llmstxt.org): key pages and every app with the first paragraph of
 //    its own English guide.
+//  - whatsnew/en.xml, whatsnew/el.xml: RSS 2.0 feeds of What's new (RSS-1,
+//    Chris 2026-12-24: one English and one Greek feed per project), the 30
+//    newest releases from help/topics/whatsnew.<lang>.txt, each dated by
+//    its Part XII heading in OROS_BIBLE.md (no heading = no date).
 // Run: node tools/site-gen.js (the Downloads page versions workflow runs it
 // on every push to main and commits what changed). Pure parts are exported
 // for tests/site-gen.test.js.
@@ -103,7 +107,7 @@ function llms(apps, guide) {
     "- [Καλωσόρισμα (Greek)](" + SITE + "/el/welcome/): the same page in Greek", // i18n-inline-ok: the Greek page's own name in llms.txt
     "- [Downloads](" + SITE + "/download/): installer, Portable, Live USB, Mac, Android apps, orOS Drive, orOS Bridge, single apps",
     "- [Help and guide](" + SITE + "/help/): guides for every app, first steps, privacy",
-    "- [What's new](" + SITE + "/help/topics/whatsnew.en.txt): every release, newest first",
+    "- [What's new](" + SITE + "/help/topics/whatsnew.en.txt): every release, newest first (RSS: " + SITE + "/whatsnew/en.xml, Greek " + SITE + "/whatsnew/el.xml)",
     "- [Privacy](" + SITE + "/privacy.html)",
     "- [Media kit](" + SITE + "/media-kit/): logos and pictures for articles",
     "- [Source code](https://github.com/koulaxizis/oros): MIT licence",
@@ -130,7 +134,83 @@ function llms(apps, guide) {
   return out.join("\n");
 }
 
-module.exports = { elWelcome: elWelcome, llms: llms, guideLine: guideLine };
+// ---------- What's new as RSS (RSS-1) ----------
+var FEED = {
+  en: { title: "orOS: What's new", desc: "Every orOS release, newest first.", head: /^## Version (\d+\.\d+\.\d+)\s*$/, item: "orOS " },
+  el: { title: "orOS: Τι νέο υπάρχει", desc: "Κάθε έκδοση του orOS, η πιο πρόσφατη πρώτη.", head: /^## Έκδοση (\d+\.\d+\.\d+)\s*$/, item: "orOS " } // i18n-inline-ok: the Greek feed's own title
+};
+var FEED_MAX = 30;
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Part XII headings "### 2026-12-22 — orOS 10.80.00 — …": version -> date.
+function releaseDates(bible) {
+  var out = {}, re = /^### (\d{4}-\d{2}-\d{2}) — orOS (\d+\.\d+\.\d+) — /gm, m;
+  while ((m = re.exec(bible))) if (!out[m[2]]) out[m[2]] = m[1];
+  return out;
+}
+
+// One Markdown line of the guide (bold, links, code) as safe HTML.
+function inline(md) {
+  var t = esc(md);
+  t = t.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, function (all, txt, url) {
+    return "<a href=\"" + url + "\">" + txt + "</a>";
+  });
+  return t;
+}
+
+function releases(txt, lang) {
+  var out = [], cur = null;
+  String(txt).split(/\r?\n/).forEach(function (line) {
+    var m = FEED[lang].head.exec(line);
+    if (m) { cur = { v: m[1], lines: [] }; out.push(cur); return; }
+    if (/^#/.test(line)) { cur = null; return; }
+    if (cur && line.trim()) cur.lines.push(line);
+  });
+  return out;
+}
+
+function rfc822(day) {
+  var d = new Date(day + "T12:00:00Z");
+  return isNaN(d) ? "" : d.toUTCString().replace("GMT", "+0000");
+}
+
+function feed(txt, lang, dates) {
+  var F = FEED[lang], self = SITE + "/whatsnew/" + lang + ".xml";
+  var link = SITE + "/help/" + (lang === "el" ? "?lang=el" : "") + "#t/whatsnew";
+  var items = releases(txt, lang).slice(0, FEED_MAX).map(function (r) {
+    var html = "<ul>" + r.lines.map(function (l) { return "<li>" + inline(l.replace(/^\s*-\s*/, "")) + "</li>"; }).join("") + "</ul>";
+    var first = r.lines[0] ? /^\s*-\s*\*\*([^*]+)\*\*/.exec(r.lines[0]) : null;
+    var title = F.item + r.v + (first ? ": " + first[1].replace(/[.:]\s*$/, "") : "");
+    var day = dates[r.v] ? rfc822(dates[r.v]) : "";
+    return "    <item>\n" +
+      "      <title>" + esc(title) + "</title>\n" +
+      "      <link>" + esc(link) + "</link>\n" +
+      "      <guid isPermaLink=\"false\">useoros.online/whatsnew/" + lang + "/" + r.v + "</guid>\n" +
+      (day ? "      <pubDate>" + day + "</pubDate>\n" : "") +
+      "      <description>" + esc(html) + "</description>\n" +
+      "    </item>";
+  });
+  return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+    "<!-- Made by tools/site-gen.js from help/topics/whatsnew." + lang + ".txt: do not edit by hand. -->\n" +
+    "<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\">\n" +
+    "  <channel>\n" +
+    "    <title>" + esc(F.title) + "</title>\n" +
+    "    <link>" + esc(link) + "</link>\n" +
+    "    <description>" + esc(F.desc) + "</description>\n" +
+    "    <language>" + (lang === "el" ? "el" : "en") + "</language>\n" +
+    "    <atom:link href=\"" + self + "\" rel=\"self\" type=\"application/rss+xml\"/>\n" +
+    "    <image><url>" + SITE + "/icons/icon-192.png</url><title>" + esc(F.title) + "</title><link>" + esc(link) + "</link></image>\n" +
+    items.join("\n") + "\n" +
+    "  </channel>\n" +
+    "</rss>\n";
+}
+
+module.exports = { elWelcome: elWelcome, llms: llms, guideLine: guideLine, feed: feed, releaseDates: releaseDates, releases: releases, inline: inline };
 
 if (require.main === module) {
   var root = path.join(__dirname, "..");
@@ -146,4 +226,8 @@ if (require.main === module) {
   wr("llms.txt", llms(apps, function (id) {
     try { return rd(id + "/help.en.txt"); } catch (e) { return ""; }
   }));
+  var dates = releaseDates(rd("OROS_BIBLE.md"));
+  ["en", "el"].forEach(function (l) {
+    wr("whatsnew/" + l + ".xml", feed(rd("help/topics/whatsnew." + l + ".txt"), l, dates));
+  });
 }

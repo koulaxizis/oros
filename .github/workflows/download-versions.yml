@@ -37,15 +37,16 @@ jobs:
         run: node tools/download-versions.js
       - name: Greek welcome page and llms.txt from their sources
         # SITE-GEN (2026-12-23): el/welcome/ follows welcome/index.html and
-        # llms.txt follows apps.json and the app guides.
+        # llms.txt follows apps.json and the app guides; whatsnew/*.xml (RSS-1)
+        # follow help/topics/whatsnew.*.txt.
         run: node tools/site-gen.js
       - name: Commit
         run: |
-          if git diff --quiet -- download/index.html el/welcome/index.html llms.txt; then echo "nothing to change"; exit 0; fi
+          if git diff --quiet -- download/index.html el/welcome/index.html llms.txt whatsnew/; then echo "nothing to change"; exit 0; fi
           node --test tests/download-versions.test.js tests/site-gen.test.js
           git config user.name  "orOS version bot"
           git config user.email "actions@github.com"
-          git add download/index.html el/welcome/index.html llms.txt
-          git commit -m "chore: downloads page to the latest releases, Greek welcome and llms.txt (auto, DL-VER, SITE-GEN)"
+          git add download/index.html el/welcome/index.html llms.txt whatsnew/
+          git commit -m "chore: downloads page to the latest releases, Greek welcome, llms.txt and the What's new feeds (auto, DL-VER, SITE-GEN)"
           git pull --rebase -q origin main
           git push

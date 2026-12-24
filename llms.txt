@@ -10,7 +10,7 @@ orOS is made by one person and stays free: nothing is locked, there is no Premiu
 - [Καλωσόρισμα (Greek)](https://useoros.online/el/welcome/): the same page in Greek
 - [Downloads](https://useoros.online/download/): installer, Portable, Live USB, Mac, Android apps, orOS Drive, orOS Bridge, single apps
 - [Help and guide](https://useoros.online/help/): guides for every app, first steps, privacy
-- [What's new](https://useoros.online/help/topics/whatsnew.en.txt): every release, newest first
+- [What's new](https://useoros.online/help/topics/whatsnew.en.txt): every release, newest first (RSS: https://useoros.online/whatsnew/en.xml, Greek https://useoros.online/whatsnew/el.xml)
 - [Privacy](https://useoros.online/privacy.html)
 - [Media kit](https://useoros.online/media-kit/): logos and pictures for articles
 - [Source code](https://github.com/koulaxizis/oros): MIT licence

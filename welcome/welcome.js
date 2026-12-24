@@ -50,6 +50,20 @@
   } else {
     [].forEach.call(document.querySelectorAll("button.tour"), function (b) { b.hidden = true; });
   }
+  // RSS-1: the follow dialog of each language; Copy puts the address on
+  // the clipboard (or selects it where the clipboard is not allowed).
+  [].forEach.call(document.querySelectorAll(".follow"), function (sec) {
+    var d = sec.querySelector(".rss-dlg"), inp = sec.querySelector("input"), c = sec.querySelector(".rss-copy");
+    if (!d || !d.showModal) return;
+    sec.querySelector(".rss-open").addEventListener("click", function () { d.showModal(); });
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    var label = c.textContent;
+    c.addEventListener("click", function () {
+      var ok = function () { c.textContent = c.getAttribute("data-done"); setTimeout(function () { c.textContent = label; }, 2000); };
+      inp.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(ok, function () {});
+    });
+  });
   set(pick());
   [].forEach.call(document.querySelectorAll(".lang button"), function (b) {
     b.addEventListener("click", function () { set(b.getAttribute("data-l")); });
