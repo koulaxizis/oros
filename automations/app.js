@@ -58,7 +58,7 @@
       "wh.title": "Incoming webhook", "wh.hint": "An address other services (n8n, Home Assistant, a form) can post a small JSON to. A rule with \u201cWhen a webhook arrives\u201d then runs on this device.",
       "wh.url": "Your address (keep it secret)", "wh.copy": "Copy address", "wh.rot": "New address", "wh.off": "Turn off", "wh.start": "Turn on",
       "wh.privacy": "What arrives is encrypted on the relay to a key only this device has, kept until this device picks it up, and never logged. The relay sees it in plain text as it arrives.",
-      "wh.exp": "Renewed by itself while orOS is used; it stops after 7 days without orOS on this device.", "wh.copied": "Address copied",
+      "wh.exp": "Renewed by itself while orOS is used; it stops after 30 days without orOS on this device.", "wh.until": "Without orOS on this device it stops on {date}.", "wh.lost": "The last address expired on {date}. Turn it on again and give the new address to the services that call it.", "wh.copied": "Address copied",
       "wh.rotAsk": "The old address stops working at once and anything waiting is deleted. Make a new one?",
       "wh.err": "The relay could not be reached. Try again later.",
       "x.text": "Text", "x.items": "Tasks, one per line", "x.newList": "In a new list named (optional)",
@@ -138,7 +138,7 @@
       "wh.title": "Εισερχόμενο webhook", "wh.hint": "Μια διεύθυνση όπου άλλες υπηρεσίες (n8n, Home Assistant, μια φόρμα) στέλνουν ένα μικρό JSON. Τότε τρέχει σε αυτή τη συσκευή ένας κανόνας με «Όταν έρχεται webhook».",
       "wh.url": "Η διεύθυνσή σου (κράτα τη μυστική)", "wh.copy": "Αντιγραφή διεύθυνσης", "wh.rot": "Νέα διεύθυνση", "wh.off": "Απενεργοποίηση", "wh.start": "Ενεργοποίηση",
       "wh.privacy": "Ό,τι φτάνει κρυπτογραφείται στο relay με κλειδί που έχει μόνο αυτή η συσκευή, μένει εκεί μέχρι να το πάρει η συσκευή και δεν καταγράφεται ποτέ. Το relay το βλέπει σε απλό κείμενο τη στιγμή που φτάνει.",
-      "wh.exp": "Ανανεώνεται μόνο του όσο χρησιμοποιείς το orOS· σταματά μετά από 7 μέρες χωρίς orOS σε αυτή τη συσκευή.", "wh.copied": "Η διεύθυνση αντιγράφηκε",
+      "wh.exp": "Ανανεώνεται μόνο του όσο χρησιμοποιείς το orOS· σταματά μετά από 30 μέρες χωρίς orOS σε αυτή τη συσκευή.", "wh.until": "Χωρίς orOS σε αυτή τη συσκευή σταματά στις {date}.", "wh.lost": "Η προηγούμενη διεύθυνση έληξε στις {date}. Ενεργοποίησέ το ξανά και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.", "wh.copied": "Η διεύθυνση αντιγράφηκε",
       "wh.rotAsk": "Η παλιά διεύθυνση σταματά αμέσως και ό,τι περιμένει διαγράφεται. Να φτιαχτεί νέα;",
       "wh.err": "Το relay δεν απαντά. Δοκίμασε ξανά αργότερα.",
       "x.text": "Κείμενο", "x.items": "Εργασίες, μία σε κάθε γραμμή", "x.newList": "Σε νέα λίστα με όνομα (προαιρετικό)",
@@ -947,7 +947,9 @@
     $("wh-on").hidden = !st.on;
     $("wh-start").hidden = st.on;
     $("wh-url").value = st.url;
-    $("wh-exp").textContent = st.on ? t("wh.exp") : "";
+    var dt = function (ms) { try { return new Date(ms).toLocaleDateString(LANG, { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return new Date(ms).toDateString(); } };
+    $("wh-exp").textContent = st.on ? t("wh.exp") + (st.exp ? " " + t("wh.until", { date: dt(st.exp) }) : "")
+      : st.lost ? t("wh.lost", { date: dt(st.lost) }) : "";
   }
   function hookDo(fn) {
     var H = hookApi();

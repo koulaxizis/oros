@@ -125,6 +125,7 @@
     }).then(function (d) {
       s.exp = d.exp;
       s.renew = Date.now();
+      try { localStorage.removeItem(LOST); } catch (e) {}
       write(s);
       return s;
     });
@@ -141,6 +142,26 @@
     return sha256hex(sec).then(function (wh) { return relay({ act: "rot", id: s.id, tok: s.tok, wh: wh }); })
       .then(function () { s.sec = sec; write(s); return s; });
   }
+
+  // Γ4: a box that ran out (no orOS on this device for its whole life)
+  // is off here too, and the person hears it once: services still call
+  // the old address, so they need the new one.
+  var LOST = "oros-automations-hookin-lost";
+  var GONE_TXT = {
+    en: ["Incoming webhook stopped", "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it."],
+    el: ["Το εισερχόμενο webhook σταμάτησε", "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν."]
+  };
+  function gone(s) {
+    write(null);
+    try { localStorage.setItem(LOST, String(Date.now())); } catch (e) {}
+    var N = root.orosNotifs, l = "en";
+    try { l = root.orosI18n && root.orosI18n.lang() === "el" ? "el" : "en"; } catch (e) {}
+    if (N && typeof N.emit === "function") {
+      try { N.emit({ ns: "automations", key: "hook-gone:" + s.id, type: "reminder", title: GONE_TXT[l][0], body: GONE_TXT[l][1], deepLink: "automations:open" }); } catch (e) {}
+    }
+    changed();
+  }
+  function lost() { try { return +localStorage.getItem(LOST) || 0; } catch (e) { return 0; } }
 
   var busy = false;
   function pull() {
@@ -173,13 +194,13 @@
       });
     }).then(function () { busy = false; s.err = ""; return n; }, function (e) {
       busy = false;
-      if (e && e.code === "gone") { write(null); }   // expired or removed on the relay: off here too
+      if (e && e.code === "gone") { gone(s); }       // expired or removed on the relay: off here too, and say so
       return 0;
     });
   }
 
   root.orosHookIn = {
-    state: function () { var s = read(); return s ? { on: true, url: url(s), exp: s.exp || 0 } : { on: false, url: "", exp: 0 }; },
+    state: function () { var s = read(); return s ? { on: true, url: url(s), exp: s.exp || 0, lost: 0 } : { on: false, url: "", exp: 0, lost: lost() }; },
     on: function () { return on().then(function (s) { return url(s); }); },
     off: off,
     rotate: function () { return rotate().then(function (s) { return url(s); }); },
