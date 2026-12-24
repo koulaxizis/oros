@@ -4204,6 +4204,7 @@
     if (call.name === "stock_shop_sync") return stockSyncTool(call.args, apps);   // GATE-PAR #17
     if (call.name === "newsletter_groups") return nlGroupsTool(call.args, apps);   // NL-GROUPS
     if (call.name === "newsletter_subscribers") return nlSubsTool(call.args, apps);   // NL-SUBS
+    if (call.name === "newsletter_series" || call.name === "newsletter_issues") return nlMoreTool(call.name, call.args, apps);   // NL-TOOLS
     if (call.name === "budget_refresh") return bankNow(apps);
     if (call.name === "propose_entry") return Promise.resolve(proposeEntry(call.args));
     if (call.name === "open_file") return Promise.resolve(proposeOpenFile(c, call.args));
@@ -8806,20 +8807,23 @@
     }
     return row;
   }
+  // RC-SAVED: the automations the user saved from a propose_automation
+  // draft (the synced recipes slice, so every device lists them)
+  function savedHist() { try { return C.histSaved(readStore("oros-recipes"), window.orosRecipes); } catch (e) { return []; } }
   // change_history (the model's question about earlier changes).
   function changeHistory(c, args, apps) {
     var ok = {};
     apps.forEach(function (a) { ok[a.id] = 1; });
     return histLoad().then(function () {
-      var q = C.histQuery(histList(), args, Date.now(), function (id) { return !!ok[id]; });
+      var q = C.histQuery(histList().concat(savedHist()), args, Date.now(), function (id) { return !!ok[id]; });
       if (!q.ok) return { content: "Error: " + q.err, err: 1 };
       var out = { changes: C.histForModel(q.list, Date.now()),
-                  note: "Only this device, the last 30 days, and only apps the user lets you read. The user sees them on a card with Undo." };
+                  note: "Only this device, the last 30 days, and only apps the user lets you read (an automation the user saved from a propose_automation draft is listed from every device). The user sees them on a card with Undo." };
       // the edit_in_app jobs of the last hour, with how each ended
       var jobs = GATE ? jobsForModel().filter(function (j) { return ok[j.app]; }) : [];
       if (jobs.length) out.edit_jobs = jobs;
       if (q.more) out.more = q.more;
-      return { content: JSON.stringify(out), ui: { k: "hist", ids: q.list.map(function (e) { return e.id; }) } };
+      return { content: JSON.stringify(out), ui: { k: "hist", ids: q.list.filter(function (e) { return e.kind !== "saved"; }).map(function (e) { return e.id; }) } };
     });
   }
   // undo_change (AS-UNDO): the model names its changes, the user
@@ -9246,9 +9250,14 @@
     if (a.app === "scanpdf") return Promise.resolve(S.scanpdfSigns(readStore("oros-scanpdf-sign"), { now: Date.now() }));
     if (a.app === "transfer") return Promise.resolve(S.transferHistory(readStore("oros-transfer-data")));
     if (a.app === "whiteboard") return Promise.resolve(S.whiteboardBoards(readStore("oros-whiteboard-data"), { board: a.board }));
+    // RC-LIST (Γλαρόλυκοι inbox 2026-12-22): the saved automations of
+    // Atelier and Photo Lab (Layout's come with its documents)
+    if (a.app === "atelier" || a.app === "photolab") return Promise.resolve(S.recipesList(window.orosRecipes, window.orosRecipeShare, readStore("oros-recipes"), a.app));
     // LY-LIST: every Layout document (the index, else the files)
     if (a.app === "layout") return diskScan("layout").then(function () { return lyfScan(); }).then(function (files) {
       var sum = S.layoutDocs(idxOf("layout"), {});
+      var rcL = S.recipesList(window.orosRecipes, window.orosRecipeShare, readStore("oros-recipes"), "layout", { inner: true });   // RC-LIST
+      if (sum && rcL && rcL.ok !== false) sum.automations = rcL;
       // LY-FOLDER: the Layout files in the user's folders (Layout's home «In your folders»)
       if (sum && files && files.length) {
         sum.in_folders = files.slice(0, 200).map(function (e) {
@@ -9998,6 +10007,55 @@
         base.added = [0];
         var ans = G.nlSubsAnswer(res);
         ans.note = "The user applied it. They can undo it. " + ans.note;
+        return { content: JSON.stringify(ans), ui: base };
+      });
+    }, function () { return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
+  }
+  // NL-TOOLS (Chris 2026-12-22): newsletter_series / newsletter_issues with
+  // the gate's own functions. Reading shares names, dates and counts (a
+  // card first unless Newsletter is "always"); a change is one card,
+  // planned again on what is stored after Apply; Undo with nlGroupsUndo.
+  function nlMoreTool(name, args, apps) {
+    var G = gateCore(), app = appOf(apps, "newsletter"), key = "oros-newsletter-data", ser = name === "newsletter_series";
+    if (!app || !G || typeof G.nlSeries !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant read Newsletter.", err: 1 });
+    var a0 = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    return coreOf("OrosNewsletterCore", "../newsletter/core.js").then(function (NC) {
+      if (!NC || typeof NC.normSer !== "function") return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 };
+      var reads = ser ? a0.series === undefined : a0.save_as_template === undefined && a0.new === undefined;
+      if (reads) {
+        var rd = (ser ? G.nlSeriesRead : G.nlIssuesRead)(NC, readStore(key), a0, Date.now());
+        if (!rd.ok) return { content: "Error: " + rd.err, err: 1 };
+        var prev = [];
+        rd.data.lists.forEach(function (l) { (ser ? l.series : l.issues).forEach(function (x) { prev.push(l.name + " · " + (ser ? x.name : x.subject) + " · " + (ser ? (x.on ? "on" : "off") : x.status)); }); });
+        var okP = app.perm === "always" ? Promise.resolve(true) : askCard(t("ng.title"), t("ng.text"), prev.slice(0, 40).join("\n") || t("ng.none"));
+        return okP.then(function (ok) {
+          if (!ok) return { content: JSON.stringify({ app: "newsletter", note: "The user chose not to share it." }), ui: { k: "sumNo", app: app.name } };
+          return { content: JSON.stringify(rd.data), ui: { k: "sum", app: app.name } };
+        });
+      }
+      var mk = function (pre) { return NC.randomId(pre); };
+      var plan = function (now) { return ser ? G.nlSeries(NC, readStore(key), a0, now, mk) : G.nlIssues(NC, readStore(key), a0, now, mk); };
+      var answer = function (r, now) { return ser ? G.nlSeriesAnswer(NC, r, now) : r.out; };
+      var test = plan(Date.now());
+      if (!test.ok) return { content: "Error: " + test.err, err: 1, ui: { k: "chgErr", app: app.name } };
+      if (!test.data) return { content: JSON.stringify(Object.assign({ note: "Nothing new." }, answer(test, Date.now()))) };
+      var rows = ser ? test.rows.filter(function (r) { return r.st !== "same"; }).map(function (r) { return { title: String(r.rec.name).slice(0, 80), sub: t(r.st === "made" ? "ng.new" : "ng.chg") }; })
+                     : [{ title: String(test.out.template || test.out.draft || "").slice(0, 80), sub: t("ng.new") }];
+      var base = { k: "create", app: app.name, rows: rows };
+      return askCreate(app.name, rows, false).then(function (ok) {
+        if (!ok || rows.some(function (r, i) { return ok.skip[i]; })) { base.st = "declined"; return { content: JSON.stringify({ note: "The user did not apply it (all or none). Nothing was changed." }), ui: base }; }
+        var now = Date.now(), res = plan(now);   // again on what is stored now
+        if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err, err: 1, ui: base }; }
+        if (!res.data) { base.st = "declined"; return { content: JSON.stringify({ note: "Nothing new." }), ui: base }; }
+        if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Newsletter could not be saved on the device (storage full?). Nothing was changed.", err: 1, ui: base }; }
+        markAppDirty();
+        var uid = newId();
+        remember(uid, { app: "newsletter", key: key, ng: res.undo }, { kind: "change", act: "edit", app: "newsletter", name: app.name, items: rows.map(function (r) { return r.title; }).slice(0, 50) });
+        base.st = "done";
+        base.u = uid;
+        base.added = rows.map(function (r, i) { return i; });
+        var ans = answer(res, now);
+        ans.note = "The user applied it. They can undo it. " + (ans.note || "");
         return { content: JSON.stringify(ans), ui: base };
       });
     }, function () { return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
@@ -11651,7 +11709,8 @@
       acts.appendChild(button(t("entry.open", { app: name }), "primary", function () {
         ui.st = "opened";
         saveChat(c).then(function () {
-          if (!runEntry({ call: { fn: "openAt", args: [a.app, { newRecipe: draft }] } })) { ui.st = "failed"; saveChat(c); }
+          // RC-SAVED: by = who proposed it, for change_history once the user saves it
+          if (!runEntry({ call: { fn: "openAt", args: [a.app, { newRecipe: Object.assign({ by: GATE ? "claude" : "assistant" }, draft) }] } })) { ui.st = "failed"; saveChat(c); }
           renderMessages();
         });
       }));
@@ -14597,7 +14656,7 @@
     (Array.isArray(ids) ? ids : []).forEach(function (id) { ok[id] = 1; });
     return histLoad().then(function () {
       var now = Date.now();
-      return C.histForModel(C.histPrune(histList(), now).keep.filter(function (e) { return ok[e.app]; }), now);
+      return C.histForModel(C.histPrune(histList().concat(savedHist()), now).keep.filter(function (e) { return ok[e.app]; }), now);
     });
   }
   // 7.44.00: what these refs are ([{ a: app name, t: title }]), for the
@@ -14967,7 +15026,7 @@
     } else if (ui.k === "recipe") {
       var a = C.normAutomation(ui.args, function (id) { return !!have[id]; });
       if (!a.ok) return { ok: false, c: a.err };
-      app = a.app; call = [a.app, { newRecipe: { app: a.app, nm: a.nm, steps: a.steps } }];
+      app = a.app; call = [a.app, { newRecipe: { by: "claude", app: a.app, nm: a.nm, steps: a.steps } }];   // RC-SAVED
       note = "The steps are in " + (have[app] || app) + "'s automation editor on the owner's screen, for the owner to save and run.";
     } else if (ui.k === "rule") {
       var ru = C.normRule(ui.args, function (id) { return !!have[id]; });
