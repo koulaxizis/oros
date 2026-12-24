@@ -660,4 +660,9 @@ button.cat-open:hover, button.cat-item:hover { background: var(--accent-soft); }
 .zm-stage { flex: 1 1 auto; position: relative; min-height: 0; background: #fff; }
 .zm-msg { padding: 24px; background: var(--bg); margin: 0; position: absolute; inset: 0; }
 #zm-frame[hidden] { display: none; }
+.zm-load { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; margin: 0; padding: 8px 16px 8px 38px; border-radius: 999px; background: var(--panel-bg); color: var(--text); border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,.2); white-space: nowrap; }
+.zm-load::before { content: ""; position: absolute; left: 14px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: zm-spin .8s linear infinite; }
+.zm-load[hidden] { display: none; }
+@keyframes zm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .zm-load::before { animation: none; } }
 @media (max-width: 420px) { #zm-top { gap: 0; padding-left: 4px; padding-right: 4px; } #zm-top .icon-btn { width: 36px; } }

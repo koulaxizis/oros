@@ -49,6 +49,27 @@ for (const name of ["small-zstd.zim", "small-none.zim"]) {
   });
 }
 
+test("zim: ZIM-FAST lookups read aligned blocks once and answer like direct reads", async () => {
+  const b = fixture("small-zstd.zim");
+  let calls = 0, big = 0;
+  const counted = (off, len) => { calls++; if (len > 64 * 1024) big++; return b.subarray(off, off + len); };
+  const a = await Z.open(counted, opts), d = await Z.open(read(b), Object.assign({ blocks: false }, opts));
+  const keys = ["C/Home", "C/Athens", "C/Café", "C/Nothing", "C/_assets_/dot.png"];
+  for (let i = 0; i < 300; i += 7) keys.push("C/Page_" + String(i).padStart(4, "0"));
+  const after = calls;
+  for (const k of keys) {
+    const x = await a.entry(k), y = await d.entry(k);
+    assert.equal(x && x.key, y && y.key, k);
+    if (x && x.cluster >= 0) assert.deepEqual(await a.content(x), await d.content(y), k);
+  }
+  // the whole archive is two blocks: every pointer and entry came from them
+  assert.ok(calls - after <= 2 + 16, "reads: " + (calls - after));
+  const again = calls;
+  for (const k of keys) await a.entry(k);
+  assert.equal(calls, again, "a key looked up before costs no read");
+  assert.ok(big <= 4, "only clusters are read whole");
+});
+
 test("zim: many clusters, kept four at a time, every page reads back", async () => {
   const a = await Z.open(read(fixture("small-zstd.zim")), opts);
   assert.ok(a.clusters > 10);

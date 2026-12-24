@@ -35,6 +35,14 @@
   var MAX_OUT = 256 * 1024 * 1024;
   var MAX_DIRENT = 64 * 1024;
   var KEEP_CLUSTERS = 4;
+  // ZIM-FAST: small reads (pointers, directory entries) come from
+  // aligned blocks kept in memory, so a lookup's binary search costs a
+  // few reads instead of forty (a Blob slice in Chromium costs about
+  // 0.3 ms each). Entries are kept by number and by key.
+  var BLOCK = 64 * 1024;
+  var KEEP_BLOCKS = 256;          // 16 MB at most
+  var KEEP_DIRENTS = 8192;
+  var KEEP_KEYS = 4096;
   var REDIRECT = 0xffff, LINKTARGET = 0xfffe, DELETED = 0xfffd;
 
   function err(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
@@ -137,10 +145,40 @@
   function open(read, opts) {
     opts = opts || {};
     var h, mimes, newNs, ART, cache = [], listing = null;
-    function readAt(off, len) {
+    var blocks = new Map(), dirents = new Map(), keys = new Map();
+    function rawAt(off, len) {
       return Promise.resolve(read(off, len)).then(function (b) {
         if (!(b instanceof Uint8Array)) b = new Uint8Array(b);
         return b;
+      });
+    }
+    function keep(map, k, v, max) {
+      map.set(k, v);
+      if (map.size > max) map.delete(map.keys().next().value);
+    }
+    function block(n) {
+      var p = blocks.get(n);
+      if (p) { blocks.delete(n); blocks.set(n, p); return p; }
+      p = rawAt(n * BLOCK, BLOCK);
+      p.catch(function () { if (blocks.get(n) === p) blocks.delete(n); });
+      keep(blocks, n, p, KEEP_BLOCKS);
+      return p;
+    }
+    // a small read is a copy out of one or two blocks; a big one goes straight to the file
+    function readAt(off, len) {
+      if (len > BLOCK || opts.blocks === false) return rawAt(off, len);
+      var a = Math.floor(off / BLOCK), z = Math.floor((off + len - 1) / BLOCK);
+      if (z - a > 1) return rawAt(off, len);
+      var parts = a === z ? [block(a)] : [block(a), block(z)];
+      return Promise.all(parts).then(function (bs) {
+        var b0 = bs[0], at = off - a * BLOCK;
+        if (bs.length === 1) return b0.slice(at, at + len);
+        var first = b0.subarray(at);
+        if (b0.length < BLOCK) return first.slice();   // the file ended inside the first block
+        var rest = bs[1].subarray(0, len - first.length), out = new Uint8Array(first.length + rest.length);
+        out.set(first, 0);
+        out.set(rest, first.length);
+        return out;
       });
     }
     return readAt(0, HEADER).then(function (b) {
@@ -175,7 +213,12 @@
     }
     function byIndex(i) {
       if (!(i >= 0 && i < h.count)) return Promise.resolve(null);
-      return pathOff(i).then(function (off) { return direntAt(off, i); });
+      var p = dirents.get(i);
+      if (p) return p;
+      p = pathOff(i).then(function (off) { return direntAt(off, i); });
+      p.catch(function () { if (dirents.get(i) === p) dirents.delete(i); });
+      keep(dirents, i, p, KEEP_DIRENTS);
+      return p;
     }
     function clusterOff(i) {
       return readAt(h.clusterPtr + i * 8, i + 1 < h.clusters ? 16 : 8).then(function (b) {
@@ -216,6 +259,14 @@
       key = String(key || "");
       var s = key.indexOf("/");
       if (s !== 1) return Promise.resolve(null);
+      var known = keys.get(key);
+      if (known) return known;
+      known = search(key);
+      known.catch(function () { if (keys.get(key) === known) keys.delete(key); });
+      keep(keys, key, known, KEEP_KEYS);
+      return known;
+    }
+    function search(key) {
       var ns = key.charCodeAt(0), want = utf8(key.slice(2));
       var lo = 0, hi = h.count - 1;
       function step() {
