@@ -27,7 +27,8 @@
 //   issues may carry imp: 1 (imported from an archive: sent elsewhere).
 //     blks:   [{ id, m, name, b (one block) }]   saved blocks (wave E3), any
 //              list may use them; left out while empty, like plinks
-//     plinks: [{ id, m, list, acct, p: "mlite"|"mchimp"|"brevo", grp, gname, last }]
+//     plinks: [{ id, m, list, acct, p: "mlite"|"mchimp"|"brevo", grp, gname, last, tag? }]
+//              tag (N6): the group is the list's subscribers with this tag
 //              a list linked to a group / audience on an email platform
 //              (Connected services account acct; 1.59.00). The key is left
 //              out while empty, so older data keeps its bytes; an older
@@ -983,8 +984,11 @@
     if (!validId(x.list) || PLINK_PS.indexOf(x.p) < 0) return null;
     if (typeof x.acct !== "string" || !/^[a-z0-9]{8,24}$/.test(x.acct)) return null;
     if (typeof x.grp !== "string" || !/^[A-Za-z0-9]{1,20}$/.test(x.grp)) return null;
-    return { id: x.id, m: nat(x.m), list: x.list, acct: x.acct, p: x.p, grp: x.grp,
+    var o = { id: x.id, m: nat(x.m), list: x.list, acct: x.acct, p: x.p, grp: x.grp,
              gname: oneLine(x.gname, LIM.name), last: nat(x.last) };
+    var tg = oneLine(x.tag, LIM.tag);   // N6: one group ↔ one tag of the list
+    if (tg) o.tag = tg;
+    return o;
   }
   // A saved block (wave E3): a name and one block of a kind this
   // version knows (an unknown one is kept whole, like in an issue).
@@ -2360,7 +2364,7 @@
   }
 
   var api = {
-    STORAGE_KEY: STORAGE_KEY, LIM: LIM, PRESETS: PRESETS, MAIL_DEFAULTS: MAIL_DEFAULTS, SECS: SECS,
+    STORAGE_KEY: STORAGE_KEY, LIM: LIM, hasTag: hasTag, PRESETS: PRESETS, MAIL_DEFAULTS: MAIL_DEFAULTS, SECS: SECS,
     THEMES: THEMES, FONTS: FONTS, BTN_SHAPES: BTN_SHAPES, HEAD_SIZES: HEAD_SIZES, ALIGNS: ALIGNS, HR_STYLES: HR_STYLES,
     BLOCK_KINDS: BLOCK_KINDS, knownBlock: known, alignOf: alignOf, picsOf: picsOf, picRefs: picRefs, normBlk: normBlk, icsOf: icsOf, SHOP_PS: SHOP_PS, normProd: normProd, oldPrices: oldPrices, PRICE_AGE: PRICE_AGE, validDay: validDay, validTime: validTime, normHf: normHf, socialItems: socialItems, buttonsOf: buttonsOf, normSty: normSty,
     BASES: BASES, OFF_STS: OFF_STS, LOCK_STALE: LOCK_STALE, SOFT_LIMIT: SOFT_LIMIT,

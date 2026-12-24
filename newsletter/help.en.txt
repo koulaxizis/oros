@@ -48,6 +48,7 @@ If you also keep subscribers on MailerLite, Mailchimp or Brevo, connect the acco
 - `Bring their subscribers here`: people on the platform who aren't on this list are added, with the tag of the platform and the basis `Gave consent`.
 - `Send our confirmed subscribers there`: only `Active` people go; people still waiting to confirm don't.
 - Unsubscribes always travel both ways: someone who left on the platform leaves here too, and someone who left here (or was deleted for good) is unsubscribed there. Nobody who left on one side is ever brought back on the other.
+- `Tag in this list` (optional, when you link a group): several groups in one list, each with its own tag. Only subscribers with the tag are sent to that group, and people from the group get the tag here (new ones and those already on the list). Unsubscribes still travel both ways for everyone. To change a group's tag, unlink it and link it again.
 - `Unlink` only removes the link: nobody is deleted here or there.
 - Mailchimp only talks to servers, so it always goes through the orOS relay; the relay keeps nothing. Your keys stay in Connected services and never come into Newsletter.
 
