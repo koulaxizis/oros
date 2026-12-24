@@ -17,15 +17,15 @@
 
   var STR = {
     en: {
-      "lg.hint": "orOS always has English and Greek. Add another language and orOS can work with texts in it on this device: translation, spell checking in Writer, text recognition in Scanner & PDF and, where there is a voice, reading aloud; keyboards come next. Nothing is downloaded until you ask, and each file is checked before it is kept.",
+      "lg.hint": "orOS always has English and Greek. Add another language and orOS can work with texts in it on this device: translation, spell checking in Writer, text recognition in Scanner & PDF the on-screen keyboard and Typing Tutor, emoji search and, where there is a voice, reading aloud. Nothing is downloaded until you ask, and each file is checked before it is kept.",
       "lg.find": "Find a language",
       "lg.find.ph": "Italian, Italiano, it…",
       "lg.mine": "On this device",
       "lg.more": "More languages",
       "lg.none": "No language matches.",
       "lg.fail": "The list of languages could not be read. It needs the internet once; check the connection and open Language & search again.",
-      "lg.add": "Add ({mb} MB)",
-      "lg.addRest": "Add the rest ({mb} MB)",
+      "lg.add": "Add ({mb})",
+      "lg.addRest": "Add the rest ({mb})",
       "lg.remove": "Remove",
       "lg.removeSure": "Remove it",
       "lg.choose": "Choose",
@@ -37,8 +37,9 @@
       "lg.part.spell": "Spell checking",
       "lg.part.ocr": "Text recognition",
       "lg.part.keyboard": "Keyboard",
+      "lg.part.keyboardOsk": "On-screen keyboard",
       "lg.part.emoji": "Emoji names",
-      "lg.part.size": "{name} {mb} MB",
+      "lg.part.size": "{name} {mb}",
       "lg.part.have": "{name} ✓",
       "lg.part.licence": "{name}: {source}, licence {licence}",
       "lg.voice.later": "Reading voice: not in this version of orOS yet",
@@ -52,15 +53,15 @@
       "lg.call": "Would you like orOS itself (menus, buttons, help) in another language? That is the work of volunteers: see Help translate below."
     },
     el: {
-      "lg.hint": "Το orOS έχει πάντα αγγλικά και ελληνικά. Πρόσθεσε μια άλλη γλώσσα και το orOS δουλεύει κείμενα σε αυτήν στη συσκευή: μετάφραση, ορθογράφο στον Writer, αναγνώριση κειμένου στο Scanner & PDF και, όπου υπάρχει φωνή, ανάγνωση φωναχτά· τα πληκτρολόγια έρχονται μετά. Τίποτα δεν κατεβαίνει αν δεν το ζητήσεις, και κάθε αρχείο ελέγχεται πριν κρατηθεί.",
+      "lg.hint": "Το orOS έχει πάντα αγγλικά και ελληνικά. Πρόσθεσε μια άλλη γλώσσα και το orOS δουλεύει κείμενα σε αυτήν στη συσκευή: μετάφραση, ορθογράφο στον Writer, αναγνώριση κειμένου στο Scanner & PDF το πληκτρολόγιο οθόνης και το Typing Tutor, αναζήτηση emoji και, όπου υπάρχει φωνή, ανάγνωση φωναχτά. Τίποτα δεν κατεβαίνει αν δεν το ζητήσεις, και κάθε αρχείο ελέγχεται πριν κρατηθεί.",
       "lg.find": "Βρες γλώσσα",
       "lg.find.ph": "Ιταλικά, Italiano, it…",
       "lg.mine": "Σε αυτή τη συσκευή",
       "lg.more": "Περισσότερες γλώσσες",
       "lg.none": "Καμία γλώσσα δεν ταιριάζει.",
       "lg.fail": "Η λίστα των γλωσσών δεν διαβάστηκε. Θέλει internet μία φορά· έλεγξε τη σύνδεση και άνοιξε ξανά το Γλώσσα & αναζήτηση.",
-      "lg.add": "Προσθήκη ({mb} MB)",
-      "lg.addRest": "Πρόσθεσε τα υπόλοιπα ({mb} MB)",
+      "lg.add": "Προσθήκη ({mb})",
+      "lg.addRest": "Πρόσθεσε τα υπόλοιπα ({mb})",
       "lg.remove": "Αφαίρεση",
       "lg.removeSure": "Αφαίρεσέ τη",
       "lg.choose": "Επιλογή",
@@ -72,8 +73,9 @@
       "lg.part.spell": "Ορθογράφος",
       "lg.part.ocr": "Αναγνώριση κειμένου",
       "lg.part.keyboard": "Πληκτρολόγιο",
+      "lg.part.keyboardOsk": "Πληκτρολόγιο οθόνης",
       "lg.part.emoji": "Ονόματα emoji",
-      "lg.part.size": "{name} {mb} MB",
+      "lg.part.size": "{name} {mb}",
       "lg.part.have": "{name} ✓",
       "lg.part.licence": "{name}: {source}, άδεια {licence}",
       "lg.voice.later": "Φωνή ανάγνωσης: όχι ακόμη σε αυτή την έκδοση του orOS",
@@ -97,7 +99,13 @@
   // Module state (memory only).
   var st = { L: null, list: null, failed: false, loading: false, status: {}, q: "", open: {}, pick: {},
              busy: "", pct: 0, stop: false, msg: "", msgFor: "" };
-  function mb(n) { return Math.max(1, Math.round((n || 0) / 1e6)); }
+  // A keyboard with no Typing Tutor course (Arabic, Polish) is the
+  // on-screen keyboard only.
+  function partName(t, lang, k) {
+    return t(k === "keyboard" && lang.parts.keyboard && lang.parts.keyboard.typing === false ? "lg.part.keyboardOsk" : "lg.part." + k);
+  }
+  // "12 MB", or "40 KB" for the small parts (keyboards, emoji names)
+  function mb(n) { n = n || 0; return n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + " KB" : Math.round(n / 1e6) + " MB"; }
 
   function load(ctx) {
     if (st.list || st.loading) return;
@@ -147,16 +155,28 @@
       var c = e && e.code;
       st.msg = ctx.t("lg.fail." + (c === "hash" || c === "quota" || c === "cancelled" ? c : "download"));
       st.msgFor = lang.code;
-    }).then(function () { return refresh(lang); }).then(function () {
+    }).then(function () { return refresh(lang); }).then(tellShell).then(function () {
       st.busy = ""; st.open[lang.code] = false; delete st.pick[lang.code]; ctx.render();
     });
   }
   function remove(ctx, lang) {
     st.busy = lang.code; st.pct = -1; st.msg = "";
     ctx.render();
-    st.L.remove(lang, had(lang)).then(null, function () {}).then(function () { return refresh(lang); }).then(function () {
+    st.L.remove(lang, had(lang)).then(null, function () {}).then(function () { return refresh(lang); }).then(tellShell).then(function () {
       st.busy = ""; ctx.render();
     });
+  }
+  // The on-screen keyboard and the emoji picker live in the shell: they
+  // take the keyboards and emoji names chosen now (Λ3).
+  function tellShell() {
+    var w = null;
+    try { w = window.parent && window.parent !== window ? window.parent : null; } catch (e) {}
+    if (!w) return null;
+    var jobs = [];
+    ["orosOsk", "orosEmoji"].forEach(function (n) {
+      try { if (w[n] && typeof w[n].reload === "function") jobs.push(Promise.resolve(w[n].reload()).then(null, function () {})); } catch (e) {}
+    });
+    return Promise.all(jobs);
   }
   // in running text: Greek writes language names in small letters
   function nameOf(ctx, lang) { return ctx.LANG === "el" ? lang.name.el.toLocaleLowerCase("el") : lang.name.en; }
@@ -165,7 +185,7 @@
   function partLine(ctx, lang) {
     var t = ctx.t, s = st.status[lang.code] || {}, bits = [];
     partsOf(lang).forEach(function (k) {
-      var nm = t("lg.part." + k), x = s[k];
+      var nm = partName(t, lang, k), x = s[k];
       if (x && x.none) bits.push(t("lg.voice.later"));
       else bits.push(x && x.have ? t("lg.part.have", { name: nm }) : t("lg.part.size", { name: nm, mb: mb(lang.parts[k].bytes) }));
     });
@@ -203,14 +223,14 @@
           ctx.render();
         });
         lab.appendChild(cb);
-        lab.appendChild(el("span", null, t("lg.part.size", { name: t("lg.part." + k), mb: mb(lang.parts[k].bytes) })));
+        lab.appendChild(el("span", null, t("lg.part.size", { name: partName(t, lang, k), mb: mb(lang.parts[k].bytes) })));
         box.appendChild(lab);
       });
       r.appendChild(box);
       var info = el("div", "hint");
       partsOf(lang).forEach(function (k) {
         var p = lang.parts[k];
-        if (p.source || p.licence) info.appendChild(el("div", null, t("lg.part.licence", { name: t("lg.part." + k), source: p.source || "—", licence: p.licence || "—" })));
+        if (p.source || p.licence) info.appendChild(el("div", null, t("lg.part.licence", { name: partName(t, lang, k), source: p.source || "—", licence: p.licence || "—" })));
       });
       if (lang.parts.translate && ctx.LANG === "el") info.appendChild(el("div", null, t("lg.trEl", { name: nameOf(ctx, lang) })));
       r.appendChild(info);

@@ -139,8 +139,8 @@ test("streak counts days in a row up to today or yesterday", () => {
 
 test("broken input is dropped, never repaired", () => {
   const d = C.normalize({
-    set: { m: "x", lay: "fr", goal: 999 },
-    prog: { "el|h1": { s: 9, m: 5 }, "xx|h1": { s: 1, m: 5 }, "el|h2": { s: 1 } },
+    set: { m: "x", lay: "FR!", goal: 999 },
+    prog: { "el|h1": { s: 9, m: 5 }, "x_x|h1": { s: 1, m: 5 }, "francais|h1": { s: 1, m: 5 }, "el|h2": { s: 1 } },
     days: { "2026|aaa": { ms: 1, m: 1 }, "20261031|AAA": { ms: 1, m: 1 } },
     keys: { "el|aaa": { m: 3, k: { ab: [1, 1, 1], a: [1, "x", 1], b: [1, 2, 3] } } },
     best: { "el|3": { w: 1, a: 1, t: 1, m: 1 } }
@@ -150,6 +150,10 @@ test("broken input is dropped, never repaired", () => {
   assert.deepEqual(d.days, {});
   assert.deepEqual(d.keys, { "el|aaa": { m: 3, k: { b: [1, 2, 3] } } });
   assert.deepEqual(d.best, {});
+  // a downloaded language's layout is its code (LANG-DL Λ3): kept and synced everywhere
+  const f = C.normalize({ set: { m: 1, lay: "fr" }, prog: { "fr|h1": { s: 2, w: 30, a: 95, m: 5 } } });
+  assert.equal(f.set.lay, "fr");
+  assert.deepEqual(f.prog, { "fr|h1": { s: 2, w: 30, a: 95, m: 5 } });
 });
 
 test("layouts: a Latin key on a Greek lesson does not fit the Greek layout", () => {

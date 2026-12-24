@@ -1,8 +1,8 @@
 # Typing Tutor
-Learn to type with all ten fingers without looking at the keys. Short lessons bring in two keys at a time, starting from the home row, for Greek, English (US) and German keyboards. A few minutes a day are enough.
+Learn to type with all ten fingers without looking at the keys. Short lessons bring in two keys at a time, starting from the home row, for Greek and English (US) keyboards, and for the keyboards of the languages you add. A few minutes a day are enough.
 
 ## Getting started
-1. Choose your keyboard at the top: `Ελληνικά`, `English (US)` or `Deutsch`. Switch your computer's keyboard to the same language (Windows: Win+Space, Linux: Super+Space, Android with a keyboard: Ctrl+Space).
+1. Choose your keyboard at the top: `Ελληνικά`, `English (US)` or the keyboard of a language you added. Switch your computer's keyboard to the same language (Windows: Win+Space, Linux: Super+Space, Android with a keyboard: Ctrl+Space).
 2. Press `Start lesson 1`, or any lesson in the list.
 3. Rest your fingers on the home row: the left index finger on F, the right one on J. Both keys have a small bump you can feel.
 4. Type the text you see. The letter to type next is underlined, and the key on the screen keyboard and the finger to use light up.
@@ -35,6 +35,11 @@ Learn to type with all ten fingers without looking at the keys. Short lessons br
 - `Add a text` keeps a text of your own (up to 50 texts). You can also send a text here from Notes or Writer with `Send to an app…`; it opens in the same dialog and is saved only when you press `Save`.
 - Characters your keyboard cannot type are left out, and curly quotes and long dashes become the plain ones. Long texts are typed in parts.
 - `Write in Typewriter` opens [Typewriter](app:typewriter) to write freely, without hints.
+
+## Keyboards of other languages
+- Settings › Language & search › `Languages for your texts`: add a language with its `Keyboard` part (French, German, Spanish, Russian, Turkish and more). Its keyboard then shows in the list at the top, with the same lessons, built on its own keys.
+- Its words, sentences and texts come from public-domain literature in that language (each text with its author and, where known, its year). Accent keys work as on a computer: press the accent key, then the letter.
+- `Remove` in Settings takes the keyboard away from this device; your stars and records for it stay and come back when you add it again.
 
 ## Polytonic Greek, Dvorak and Colemak
 - The keyboard list at the top also has `Ελληνικά (πολυτονικό)`, `English (Dvorak)` and `English (Colemak)`. Each keeps its own lessons, stars and records.

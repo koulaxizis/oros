@@ -22,6 +22,12 @@
 //     one-time code field), at its caret, and the picker stays open for
 //     more; with no such field it is copied (toast) and the picker
 //     closes. Escape closes it and the field gets the focus back.
+//   • Names in more languages (LANG-DL Λ3, Chris 2026-12-24): the emoji
+//     names of each language added in Settings › Language & search ›
+//     Languages for your texts (koulaxizis/oros-models emoji/<code>.json,
+//     Unicode CLDR) are read back from this device (langs.js checks size
+//     and SHA-256) when the picker opens, so "sourire" finds 😀 too. The
+//     names shown stay English or Greek.
 //   • Recent: device-local oros-emoji-recent = { v:1, list:[emoji…] }
 //     (at most 32, newest first), never synced, not in exports, removed
 //     by the factory-reset oros-* sweep; nothing is added to it while
@@ -54,6 +60,21 @@
         return { e: c[0], n: [c[1] || "", c[2] || ""], f: fold([c[1], c[2], c[3]].join(" ")) };
       }) };
     });
+  }
+  // A language's names (emoji/<code>.json), checked, added to the
+  // words the search looks at; only emoji the list already has.
+  var EXTRA_MAX = 800000;
+  function extra(groups, d) {
+    if (!d || d.ver !== 1 || typeof d.rows !== "string" || d.rows.length > EXTRA_MAX) return 0;
+    var byE = {}, n = 0;
+    groups.forEach(function (g) { g.list.forEach(function (it) { byE[it.e] = it; }); });
+    d.rows.split("\n").forEach(function (r) {
+      var c = r.split("\t"), it = byE[c[0]];
+      if (!it || !c[1]) return;
+      it.f += " " + fold((c[1] + " " + (c[2] || "")).slice(0, 1200));
+      n++;
+    });
+    return n;
   }
   // Every word of the query at the start of a word of the emoji (so
   // "cat" finds 🐱, not "education").
@@ -105,7 +126,7 @@
     return Math.max(0, Math.min(n - 1, j));
   }
 
-  var model = { VER: VER, GROUPS: GROUPS, MAX_RECENT: MAX_RECENT, fold: fold, rows: rows, search: search,
+  var model = { VER: VER, GROUPS: GROUPS, MAX_RECENT: MAX_RECENT, fold: fold, rows: rows, extra: extra, search: search,
                 nameOf: nameOf, parseRecent: parseRecent, addRecent: addRecent, step: step };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
@@ -138,20 +159,59 @@
     try { root.localStorage.setItem(RECENT_KEY, JSON.stringify({ v: 1, list: addRecent(recent(), e) })); } catch (x) {}
   }
 
-  // emoji/data.js, once, on the first open.
+  // emoji/data.js, once, on the first open; then the names of the
+  // languages added on this device (again when that choice changed).
   function loadData() {
-    if (data) return Promise.resolve(data);
-    if (root.OROS_EMOJI) { data = rows(root.OROS_EMOJI); return Promise.resolve(data); }
+    var want = chosenNow().join(",");
+    if (data && dataFor === want) return Promise.resolve(data);
     if (loading) return loading;
-    loading = new Promise(function (res, rej) {
+    var base = root.OROS_EMOJI ? Promise.resolve() : new Promise(function (res, rej) {
       var s = doc.createElement("script");
       var v = (host && host.version && call(host.version)) || "";
       s.src = "emoji/data.js" + (v ? "?v=" + encodeURIComponent(v) : "");
-      s.onload = function () { data = rows(root.OROS_EMOJI); res(data); };
-      s.onerror = function () { loading = null; rej(new Error("emoji data")); };
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error("emoji data")); };
       doc.head.appendChild(s);
     });
+    loading = base.then(function () {
+      var d = rows(root.OROS_EMOJI);
+      return withLangs(d, want).then(function () { data = d; dataFor = want; loading = null; return data; });
+    }, function (e) { loading = null; throw e; });
     return loading;
+  }
+  var dataFor = "";
+  function chosenNow() {
+    try {
+      var m = JSON.parse(root.localStorage.getItem("oros-langs") || "{}");
+      return Object.keys(m && typeof m === "object" ? m : {}).filter(function (c) {
+        return /^[a-z]{2,3}$/.test(c) && Array.isArray(m[c]) && m[c].indexOf("emoji") !== -1;
+      }).sort();
+    } catch (e) { return []; }
+  }
+  function langsApi() {
+    if (root.OrosLangs) return Promise.resolve(root.OrosLangs);
+    if (!root.__orosLangsLoad) root.__orosLangsLoad = new Promise(function (res, rej) {
+      var s = doc.createElement("script");
+      var v = (host && host.version && call(host.version)) || "";
+      s.src = "langs.js" + (v ? "?v=" + encodeURIComponent(v) : "");
+      s.onload = function () { root.OrosLangs ? res(root.OrosLangs) : rej(new Error("langs")); };
+      s.onerror = function () { root.__orosLangsLoad = null; rej(new Error("langs")); };
+      doc.head.appendChild(s);
+    });
+    return root.__orosLangsLoad;
+  }
+  // A language whose names cannot be read is left out (the search still
+  // has English and Greek).
+  function withLangs(d, want) {
+    if (!want) return Promise.resolve();
+    var codes = want.split(",");
+    return langsApi().then(function (L) {
+      return L.load().then(function (list) {
+        return Promise.all(list.filter(function (l) { return codes.indexOf(l.code) !== -1 && l.parts.emoji; }).map(function (l) {
+          return L.json(l, "emoji").then(function (x) { extra(d, x[0]); }, function () {});
+        }));
+      });
+    }).then(null, function () {});
   }
 
   var CSS = [
@@ -369,6 +429,9 @@
     close: close,
     isOpen: isOpen,
     toggle: function () { if (isOpen()) close(); else open(); },
-    refresh: function () { if (isOpen()) { close(); open(); } }
+    refresh: function () { if (isOpen()) { close(); open(); } },
+    // Settings › Languages for your texts changed the languages: the
+    // next open reads the names again.
+    reload: function () { data = null; dataFor = ""; return Promise.resolve(); }
   };
 })(typeof window !== "undefined" ? window : globalThis);

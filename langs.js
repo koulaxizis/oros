@@ -40,6 +40,12 @@
 //   remove(lang, parts) → Promise
 //   mine() → { <code>: [parts] } chosen on this device
 //   ready(part) → Promise<[languages]> whose part this device chose
+//   chosen(part) → [codes] whose part this device chose (no catalogue
+//               read: the shell asks this at start, Λ3)
+//   json(lang, part) → Promise<[data]> the part's files read back from
+//               this device (the "oros-packs" cache, else the address
+//               sw.js answers), each checked by size and SHA-256, then
+//               JSON.parse (data only: keyboards and emoji names, Λ3)
 // UMD: window.OrosLangs or module.exports (tests/langs.test.js).
 // ============================================================
 (function (root) {
@@ -87,6 +93,7 @@
     files.forEach(function (f) { n += f.size; });
     var out = meta(src, { files: files, bytes: n });
     if (kind === "ocr" && typeof src.tess === "string" && /^[a-z]{3}(_[a-z]{3,4})?$/.test(src.tess)) out.tess = src.tess;
+    if (kind === "keyboard") out.typing = src.typing !== false;     // false: the on-screen keyboard only
     return out;
   }
 
@@ -193,6 +200,31 @@
     return api.load().then(function (list) {
       return list.filter(function (l) { return l.parts[part] && m[l.code] && m[l.code].indexOf(part) !== -1; });
     });
+  };
+  api.chosen = function (part) {
+    var m = api.mine();
+    return Object.keys(m).filter(function (c) { return m[c].indexOf(part) !== -1; }).sort();
+  };
+  function hexOf(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+  }
+  function readOne(f) {
+    var url = MODELS + f.p;
+    var kept = root.caches ? root.caches.open(CACHE).then(function (c) { return c.match(url); }).then(null, function () { return null; }) : Promise.resolve(null);
+    return kept.then(function (r) {
+      return r || root.fetch(url, { credentials: "omit" }).then(function (x) { if (!x.ok) throw err("fetch"); return x; });
+    }).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      if (buf.byteLength !== f.size) throw err("size");
+      return root.crypto.subtle.digest("SHA-256", buf).then(function (h) {
+        if (hexOf(h) !== f.sha) throw err("sha");
+        return JSON.parse(new TextDecoder().decode(buf));
+      });
+    });
+  }
+  api.json = function (lang, part) {
+    var p = lang && lang.parts[part];
+    if (!p || !p.files) return Promise.reject(err("part"));
+    return Promise.all(p.files.map(readOne));
   };
   function knownVoices(V, part) { return part.voices.filter(function (v) { return Object.prototype.hasOwnProperty.call(V.VOICES, v.id); }); }
 
