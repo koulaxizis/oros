@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.90.00
+- **Coupons and abandoned carts on the Dashboard.** `Coupons` shows your shop's active coupons, most used first, with their uses this month and this year, the discount they gave, uses left and the last day. `Abandoned carts` shows how many carts were left with products in the last 7 days and this month, and their value. The shop counts them itself without names or emails. Both need Store Pulse 1.11 and orOS Connect 1.10 on the site. See [Dashboard](help:a/today).
+
 ## Version 10.89.01
 - **Studio on phones: every track with its effects.** In phone mode the prepared tracks now take a quarter of the memory or less, so a big song no longer runs out and plays its last tracks without their effects (if it still does, a note names them). Phones also play with a larger buffer, for fewer dropouts.
 
