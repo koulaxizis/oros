@@ -1082,6 +1082,71 @@
     bellBtn.style.opacity = unreadCount > 0 ? '1' : '0.7';
   }
 
+  // ===== NOTIF-GRP — GROUPS, FILTER AND FULL SIZE (Chris 2026-12-24) =====
+  // Claude's notices (programs, NOTIF-USB) came in by the dozen and
+  // buried the rest. The inbox now shows one group per source (an app,
+  // or a program by its name: "Claude: …" → Claude), newest group first;
+  // a group folds and unfolds with its header and remembers it. Above
+  // the list: a filter by text (what the notice shows), a source and
+  // "Unread only". A filter unfolds what it finds. The ⤢ button shows
+  // the inbox in full size. Folding, full size and Unread only stay on
+  // this device ("oros-notif-ui"); the text and source filter only
+  // while the page is open. Nothing here changes the synced slice.
+  const UI_KEY = 'oros-notif-ui';
+  const panelView = { q: '', src: '' };
+  function uiGet() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(UI_KEY)); } catch (e) {}
+    if (!o || typeof o !== 'object') o = {};
+    if (!o.c || typeof o.c !== 'object' || Array.isArray(o.c)) o.c = {};
+    o.full = o.full === 1 ? 1 : 0;
+    o.unread = o.unread === 1 ? 1 : 0;
+    return o;
+  }
+  function uiSet(o) {
+    // only the groups that may come back: at most 200 folded keys
+    var keys = Object.keys(o.c).slice(-200), c = {};
+    keys.forEach(function (k) { if (o.c[k] === 1) c[k] = 1; });
+    try { localStorage.setItem(UI_KEY, JSON.stringify({ c: c, full: o.full, unread: o.unread })); } catch (e) {}
+  }
+  function tx(k, fb) {
+    var v = typeof window.t === 'function' ? window.t(k) : k;
+    return v && v !== k ? v : fb;
+  }
+  // The group of a notice: { key, label }. A locked app's notices keep
+  // its name only (APPLOCK-1), a hidden app's say orOS.
+  function groupOf(item) {
+    var ns = item.ns || 'system';
+    if (lockHidesNs(ns)) return { key: 'ns:' + ns, label: lockAppName(ns) };
+    if (ns === 'programs') {
+      var ti = String(item.title || ''), i = ti.indexOf(': ');
+      var name = (i > 0 && i <= 80 ? ti.slice(0, i) : ti).trim();
+      if (!name) name = tx('notifs.grp.programs', 'Programs');
+      return { key: 'prog:' + name.toLowerCase(), label: name };
+    }
+    if (ns === 'system') return { key: 'ns:system', label: 'orOS' };
+    if (ns === 'discover') return { key: 'ns:discover', label: tx('notifs.grp.discover', 'Weekly app suggestion') };
+    return { key: 'ns:' + ns, label: lockAppName(ns) };
+  }
+  function foldText(v) {
+    return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  // Groups (newest first) with their items (newest first). Pure.
+  function panelGroups(items) {
+    var map = {}, list = [];
+    items.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).forEach(function (item) {
+      var g = groupOf(item);
+      if (!map[g.key]) { map[g.key] = { key: g.key, label: g.label, items: [], unread: 0 }; list.push(map[g.key]); }
+      map[g.key].items.push(item);
+      if (!item.readAt) map[g.key].unread++;
+    });
+    return list;
+  }
+  function itemMatches(item, q) {
+    if (!q) return true;
+    return foldText(shownTitle(item) + '\n' + shownBody(item)).indexOf(q) >= 0;
+  }
+
   function openNotificationPanel() {
     // Check if panel already exists
     let panel = document.getElementById('oros-notif-panel');
@@ -1095,42 +1160,58 @@
     // Create panel — palette vars only (follows every skin)
     panel = document.createElement('div');
     panel.id = 'oros-notif-panel';
-    panel.style.cssText = `
-      position: fixed;
-      top: calc(58px + env(safe-area-inset-top,0px));
-      right: 12px;
-      width: min(360px, calc(100vw - 24px));
-      max-height: min(500px, calc(100vh - 80px));
-      background: var(--panel-bg);
-      color: var(--text);
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      z-index: 10001;
-      overflow-y: auto;
-      box-shadow: 0 8px 32px var(--shadow, rgba(0,0,0,0.5));
-    `;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', window.t('notifs.panel.title'));
+    applyPanelSize(panel, uiGet().full);
     
     // Header
     const header = document.createElement('div');
     header.style.cssText = `
-      padding: 12px 16px;
+      padding: 10px 12px 10px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
+      gap: 6px;
       align-items: center;
+      flex: 0 0 auto;
     `;
     header.innerHTML = `
-      <span style="font-weight:600;">${escapeHtml(window.t('notifs.panel.title'))}</span>
-      <button id="notif-clear-all" style="background:none; border:none; color:var(--text-dim); cursor:pointer;">${escapeHtml(window.t('notifs.clear'))}</button>
+      <span style="font-weight:600;flex:1 1 auto;min-width:0;">${escapeHtml(window.t('notifs.panel.title'))}</span>
+      <button id="notif-full" type="button" style="background:none;border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;min-width:36px;min-height:32px;font-size:1em;line-height:1;"></button>
+      <button id="notif-clear-all" style="background:none; border:none; color:var(--text-dim); cursor:pointer;min-height:32px;">${escapeHtml(window.t('notifs.clear'))}</button>
     `;
     panel.appendChild(header);
+
+    const fullBtn = header.querySelector('#notif-full');
+    const paintFull = () => {
+      const on = uiGet().full === 1;
+      fullBtn.textContent = on ? '\u2921' : '\u2922';
+      const lab = on ? tx('notifs.small', 'Smaller') : tx('notifs.full', 'Full size');
+      fullBtn.title = lab;
+      fullBtn.setAttribute('aria-label', lab);
+      fullBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    paintFull();
+    fullBtn.addEventListener('click', () => {
+      const ui = uiGet();
+      ui.full = ui.full === 1 ? 0 : 1;
+      uiSet(ui);
+      applyPanelSize(panel, ui.full);
+      paintFull();
+    });
+
+    // Filter bar (NOTIF-GRP): text, source, Unread only, fold all
+    const bar = document.createElement('div');
+    bar.className = 'notif-filter';
+    bar.style.cssText = 'padding:8px 12px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto;';
+    panel.appendChild(bar);
     
     // Items container FIRST (clear-all re-render targets THIS,
     // never the panel itself — otherwise the container duplicates)
     const itemsContainer = document.createElement('div');
     itemsContainer.className = 'notif-items';
-    itemsContainer.style.cssText = 'max-height: 400px; overflow-y: auto;';
+    itemsContainer.style.cssText = 'flex: 1 1 auto; min-height: 0; overflow-y: auto;';
     panel.appendChild(itemsContainer);
+    itemsContainer.__orosBar = bar;
     
     // Clear all handler: marks every notice read and closes the panel
     // (Chris 2026-11-08: nothing is left to look at once all is clear).
@@ -1145,8 +1226,11 @@
     // Render items
     renderPanelItems(itemsContainer);
     
-    // Close on outside click
+    // Close on outside click. A click on something the panel has just
+    // re-drawn (a group header, Mark read) is no longer in the page by
+    // the time it reaches here: it was inside, the panel stays.
     const closeOutside = (e) => {
+      if (e.target && e.target.isConnected === false) return;
       if (!panel.contains(e.target)) {
         panel.remove();
         document.removeEventListener('click', closeOutside);
@@ -1188,21 +1272,213 @@
     return true;
   }
 
-  function renderPanelItems(container) {
+  // Normal: the drop-down under the bell. Full size: the whole screen
+  // under the top bar (at most 1100 px wide, centred).
+  function applyPanelSize(panel, full) {
+    var base = `
+      position: fixed;
+      top: calc(58px + env(safe-area-inset-top,0px));
+      background: var(--panel-bg);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      z-index: 10001;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 8px 32px var(--shadow, rgba(0,0,0,0.5));
+    `;
+    panel.style.cssText = base + (full ? `
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom,0px));
+      width: min(1100px, calc(100vw - 24px));
+      margin: 0 auto;
+    ` : `
+      right: 12px;
+      width: min(380px, calc(100vw - 24px));
+      max-height: min(560px, calc(100vh - 80px));
+    `);
+    panel.setAttribute('data-full', full ? '1' : '0');
+  }
+
+  function renderFilterBar(bar, container, groups) {
+    if (!bar) return;
+    var ui = uiGet();
+    var focused = document.activeElement && bar.contains(document.activeElement) ? document.activeElement.getAttribute('data-f') : null;
+    var caret = null;
+    if (focused === 'q') { try { caret = document.activeElement.selectionStart; } catch (e) {} }
+    bar.textContent = '';
+    var ctl = 'min-height:34px;border:1px solid var(--border);border-radius:6px;background:var(--bg, transparent);color:var(--text);font:inherit;font-size:0.9em;';
+    var q = document.createElement('input');
+    q.type = 'search';
+    q.setAttribute('data-f', 'q');
+    q.placeholder = tx('notifs.filter.ph', 'Filter notifications');
+    q.setAttribute('aria-label', q.placeholder);
+    q.value = panelView.q;
+    q.style.cssText = ctl + 'flex:1 1 100%;min-width:0;padding:0 10px;box-sizing:border-box;';
+    // typing re-draws the list only: the field stays as it is (IME, caret)
+    q.addEventListener('input', function () { panelView.q = q.value; renderPanelItems(container, true); });
+    bar.appendChild(q);
+
+    var sel = document.createElement('select');
+    sel.setAttribute('data-f', 'src');
+    sel.setAttribute('aria-label', tx('notifs.filter.src', 'Source'));
+    sel.style.cssText = ctl + 'flex:1 1 140px;min-width:0;padding:0 6px;';
+    var all = document.createElement('option');
+    all.value = '';
+    all.textContent = tx('notifs.filter.all', 'All sources');
+    sel.appendChild(all);
+    var known = false;
+    groups.slice().sort(function (a, b) { return a.label.localeCompare(b.label); }).forEach(function (g) {
+      var o = document.createElement('option');
+      o.value = g.key;
+      o.textContent = g.label + ' (' + g.items.length + ')';
+      if (g.key === panelView.src) known = true;
+      sel.appendChild(o);
+    });
+    if (!known) panelView.src = '';
+    sel.value = panelView.src;
+    sel.addEventListener('change', function () { panelView.src = sel.value; renderPanelItems(container); });
+    bar.appendChild(sel);
+
+    var mkBtn = function (f, label, pressed, onClick) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-f', f);
+      b.textContent = label;
+      if (pressed !== null) b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      b.style.cssText = ctl + 'flex:0 0 auto;padding:0 10px;cursor:pointer;' +
+        (pressed ? 'border-color:var(--accent);background:var(--accent-soft, rgba(109,74,255,0.15));' : '');
+      b.addEventListener('click', onClick);
+      bar.appendChild(b);
+      return b;
+    };
+    mkBtn('unread', tx('notifs.filter.unread', 'Unread only'), ui.unread === 1, function () {
+      var u = uiGet(); u.unread = u.unread === 1 ? 0 : 1; uiSet(u); renderPanelItems(container);
+    });
+    var anyOpen = groups.some(function (g) { return ui.c[g.key] !== 1; });
+    mkBtn('fold', anyOpen ? tx('notifs.foldAll', 'Fold all') : tx('notifs.unfoldAll', 'Unfold all'), null, function () {
+      var u = uiGet();
+      groups.forEach(function (g) { if (anyOpen) u.c[g.key] = 1; else delete u.c[g.key]; });
+      uiSet(u); renderPanelItems(container);
+    });
+
+    if (focused) {
+      var back = bar.querySelector('[data-f="' + focused + '"]');
+      if (back) {
+        try { back.focus(); if (focused === 'q' && caret !== null) back.setSelectionRange(caret, caret); } catch (e) {}
+      }
+    }
+  }
+
+  function renderPanelItems(container, keepBar) {
     // .slice() — sort() mutates; the live slice must stay untouched
     // (pure-read doctrine, same lesson as fdSliceGet)
     const items = state.slice.items.slice().sort((a, b) => b.createdAt - a.createdAt);
+    const bar = container.__orosBar;
     
     if (items.length === 0) {
+      if (bar) { bar.textContent = ''; bar.style.display = 'none'; }
       container.innerHTML =
         `<div style="padding:20px; text-align:center; color:var(--text-dim);">` +
         escapeHtml(window.t('notifs.empty')) + `</div>`;
       return;
     }
+    if (bar) bar.style.display = 'flex';
+
+    const ui = uiGet();
+    const groups = panelGroups(items);
+    if (!keepBar) renderFilterBar(bar, container, groups);
+    const q = foldText(panelView.q.trim());
+    const filtering = !!(q || panelView.src || ui.unread === 1);
     
     container.innerHTML = '';
-    items.forEach(item => {
+    let shown = 0;
+    groups.forEach(group => {
+      if (panelView.src && group.key !== panelView.src) return;
+      const its = group.items.filter(item => (ui.unread !== 1 || !item.readAt) && itemMatches(item, q));
+      if (!its.length) return;
+      shown++;
+      // a filter unfolds what it found: nothing found stays hidden
+      const folded = !filtering && ui.c[group.key] === 1;
+
+      const sec = document.createElement('section');
+      sec.className = 'notif-group';
+      sec.setAttribute('data-group', group.key);
+      const head = document.createElement('div');
+      head.style.cssText = 'display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;background:var(--bg-soft, rgba(127,127,127,0.08));border-bottom:1px solid var(--border);';
+      const tog = document.createElement('button');
+      tog.type = 'button';
+      tog.className = 'notif-group-toggle';
+      tog.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      tog.style.cssText = 'flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:36px;background:none;border:none;color:var(--text);cursor:pointer;font:inherit;text-align:start;padding:0 8px;';
+      const chev = document.createElement('span');
+      chev.setAttribute('aria-hidden', 'true');
+      chev.textContent = folded ? '\u25B8' : '\u25BE';
+      chev.style.cssText = 'width:1em;flex:0 0 auto;color:var(--text-dim);';
+      const name = document.createElement('span');
+      name.textContent = group.label;
+      name.style.cssText = 'font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;';
+      const cnt = document.createElement('span');
+      cnt.style.cssText = 'flex:0 0 auto;font-size:0.8em;color:var(--text-dim);';
+      cnt.textContent = filtering && its.length !== group.items.length ? its.length + ' / ' + group.items.length : String(group.items.length);
+      tog.appendChild(chev); tog.appendChild(name); tog.appendChild(cnt);
+      if (group.unread) {
+        const dot = document.createElement('span');
+        dot.style.cssText = 'flex:0 0 auto;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink, #fff);font-size:0.75em;font-weight:700;display:inline-flex;align-items:center;justify-content:center;';
+        dot.textContent = String(group.unread);
+        dot.title = window.t('notifs.badge.aria').replace('{n}', String(group.unread));
+        tog.appendChild(dot);
+      }
+      tog.addEventListener('click', () => {
+        if (filtering) return;   // a filter keeps what it found open
+        const u = uiGet();
+        if (u.c[group.key] === 1) delete u.c[group.key]; else u.c[group.key] = 1;
+        uiSet(u);
+        renderPanelItems(container);
+      });
+      head.appendChild(tog);
+      if (group.unread) {
+        const rd = document.createElement('button');
+        rd.type = 'button';
+        rd.className = 'notif-group-read';
+        rd.textContent = tx('notifs.grp.read', 'Mark read');
+        rd.style.cssText = 'flex:0 0 auto;min-height:32px;background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;font-size:0.85em;padding:0 6px;';
+        rd.addEventListener('click', () => {
+          const now = Date.now();
+          group.items.forEach(item => { if (!item.readAt) item.readAt = now; });
+          noteChange();        // read state must travel
+          saveSliceThrottled(200);
+          renderPanelItems(container);
+          updateBadge();
+        });
+        head.appendChild(rd);
+      }
+      sec.appendChild(head);
+
+      if (!folded) {
+        const body = document.createElement('div');
+        body.className = 'notif-group-items';
+        its.forEach(item => body.appendChild(panelItem(item, container)));
+        sec.appendChild(body);
+      }
+      container.appendChild(sec);
+    });
+
+    if (!shown) {
+      const none = document.createElement('div');
+      none.style.cssText = 'padding:20px; text-align:center; color:var(--text-dim);';
+      none.textContent = tx('notifs.nomatch', 'Nothing matches the filter');
+      container.appendChild(none);
+    }
+  }
+
+  function panelItem(item, container) {
       const el = document.createElement('div');
+      el.className = 'notif-item';
       el.style.cssText = `
         padding: 12px 16px;
         border-bottom: 1px solid var(--border);
@@ -1214,11 +1490,11 @@
       const timeStr = formatDate(item.firedAt || item.createdAt);
       
       el.innerHTML = `
-        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-          <span style="font-weight:600;">${escapeHtml(shownTitle(item))}</span>
-          <span style="color:var(--text-dim); font-size:0.85em;">${timeStr}</span>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+          <span style="font-weight:600; min-width:0; overflow-wrap:anywhere;">${escapeHtml(shownTitle(item))}</span>
+          <span style="color:var(--text-dim); font-size:0.85em; flex:0 0 auto;">${timeStr}</span>
         </div>
-        <div style="opacity:0.9; font-size:0.95em;">${escapeHtml(shownBody(item))}</div>
+        <div style="opacity:0.9; font-size:0.95em; overflow-wrap:anywhere; white-space:pre-line;">${escapeHtml(shownBody(item))}</div>
         ${!item.readAt ? `<div style="margin-top:8px; font-size:0.8em; color:var(--accent);">● ` +
           escapeHtml(window.t('notifs.unread')) + `</div>` : ''}
       `;
@@ -1242,8 +1518,7 @@
         if (opened) closeNotificationPanel();
       });
       
-      container.appendChild(el);
-    });
+      return el;
   }
 
   function formatDate(ts) {

@@ -4,6 +4,8 @@ orOS can tell you about alarms, calendar reminders, due tasks and more. This pag
 ## Where notifications appear
 New notifications pop up on screen for a few seconds (bottom right by default). They also land in the inbox: tap or click the bell in the top bar to open it. The number on the bell counts unread ones. Opening the menu closes the notifications, and the bell closes the menu. Tap a notification to open what it points to; the inbox closes as it opens. Or use `Clear all` to empty the list. Old notifications are removed after 7 days.
 
+The inbox groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example `Claude`), the newest group first. Tap a group's name to fold or unfold it; orOS remembers it on this device. A group with unread ones shows their number and `Mark read`. At the top, `Filter notifications` finds a word in what they say (accents and capitals do not matter), the list next to it shows one source only, `Unread only` hides what you have read, and `Fold all` folds every group. A filter always shows what it finds, even inside a folded group. The button with two arrows shows the inbox in full size, over the whole screen under the top bar; press it again for the smaller one.
+
 ## Notification settings
 Open the menu, choose `Settings` and go to `Notifications`:
 
