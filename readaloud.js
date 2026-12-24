@@ -47,6 +47,11 @@
 //   • 1.3.0 (VOICE-3, Chris 2026-11-28): the English voices Heart and
 //     Michael (Kokoro) run in up to 3 workers, so the next parts of a
 //     text are asked for together (OrosVoice.ahead).
+//   • 1.4.0 (LANG-DL Λ4, Chris 2026-12-24): voices for the languages a
+//     person adds in Settings › Languages (VOICE_LANGS). Latin text with
+//     no lang attribute reads in the added language its common words
+//     and letters point to (langOf's cands, host.langs()); without one
+//     it is German or English as before.
 //
 // The pure part (section 1) is the same code as Library's
 // library/core.js speechParts / localVoice / speechText / guessLang;
@@ -57,7 +62,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.3.0";
+  var VER = "1.4.0";
   var KEY = "oros-readaloud";
   var RATES = [0.8, 1, 1.2, 1.4, 1.6, 2];
   var MAX_TEXT = 20000;
@@ -69,7 +74,7 @@
   // The stored switch: { v:1, on:1, rate } → { on, rate }; anything
   // else is off at 1×.
   // W2: vo = { <language>: voiceURI } for VOICE_LANGS, chosen in Settings.
-  var VOICE_LANGS = ["en", "el", "de"];
+  var VOICE_LANGS = ["en", "el", "de", "es", "it", "pt", "ro", "fi", "hu", "cs", "pl", "sq"];
   function cleanVo(vo) {
     var out = {};
     if (!vo || typeof vo !== "object" || Array.isArray(vo)) return out;
@@ -169,14 +174,53 @@
     var de = (s.match(DE_WORDS) || []).length;
     return words > 0 && de >= 2 && de / words >= 0.08;
   }
+  // LANG-DL Λ4: Latin-script languages a person may add, known by their
+  // most common short words (whole words, any case) and the letters only
+  // they use. A language scores its words plus three per such letter.
+  var LATIN = {
+    es: { w: "el la los las que de en y es un una por con para no se del al lo como más pero su sus está son", l: /[ñ¿¡]/g },
+    it: { w: "il lo la gli le che di e è un una per con non si del della al sono come più ma anche questo nel", l: /[ìò]/g },
+    pt: { w: "o a os as que de e é um uma por com para não se do da dos das ao em no na mais mas como são", l: /[ãõ]/g },
+    ro: { w: "și în de la cu un o este nu pe care din ce mai sunt să fost pentru acest această", l: /[ăâîșşțţ]/g },
+    fi: { w: "ja on ei se että hän ovat oli mutta kun niin tämä joka myös jo vain kanssa olla", l: /[äö]/g },
+    hu: { w: "a az és hogy nem is egy van de meg el ez azt csak volt már mint vagy ha", l: /[őű]/g },
+    cs: { w: "a je se na v že to s z do i jsem jako ale by o pro když tak jsou", l: /[ěůřč]/g },
+    pl: { w: "i w nie na się z że do to jest jak o co ale tak po za od są", l: /[łąęśźżń]/g },
+    sq: { w: "dhe në një të që është me për nga i e u ka nuk si më janë", l: /[ëç]/g },
+    de: { w: "und der die das ist nicht ein eine mit auf für sich auch ich du wir sie es zu den dem von", l: /[ßü]/g }
+  };
+  var LATIN_RX = {};
+  Object.keys(LATIN).forEach(function (k) {
+    LATIN_RX[k] = new RegExp("(^|[^\\p{L}])(" + LATIN[k].w.split(" ").join("|") + ")(?![\\p{L}])", "giu");
+  });
+  // Which of cands the Latin text reads like: the best score, at least
+  // 2 and a tenth of the words ("" when none does).
+  function latinOf(text, cands) {
+    var s = String(text || "").slice(0, 4000), words = (s.match(/\p{L}+/gu) || []).length;
+    if (!words) return "";
+    var best = "", top = 0;
+    (cands || []).forEach(function (k) {
+      if (!LATIN[k]) return;
+      var n = (s.match(LATIN_RX[k]) || []).length + 3 * (s.toLowerCase().match(LATIN[k].l) || []).length;
+      if (n > top) { top = n; best = k; }
+    });
+    return top >= 2 && top / words >= 0.1 ? best : "";
+  }
   // The language to read in: a lang attribute around the text (tag),
-  // else what the text looks like, else the orOS language.
-  function langOf(text, tag, ui) {
+  // else what the text looks like (Λ4: among the added languages cands
+  // too), else the orOS language.
+  function langOf(text, tag, ui, cands) {
     var t = String(tag || "").trim().replace(/_/g, "-");
     if (/^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(t)) return t;
     var g = guessLang(text);
     if (g === "el") return "el";
-    if (g === "en") return germanish(text) ? "de" : "en";
+    if (g === "en") {
+      var c = (cands || []).filter(function (k) { return LATIN[k] && k !== "de"; });
+      // an added language must read more like itself than like German
+      var o = c.length ? latinOf(text, c.concat("de")) : "";
+      if (o && o !== "de") return o;
+      return germanish(text) ? "de" : "en";
+    }
     return /^(en|el|de)$/.test(String(ui || "")) ? ui : "en";
   }
   // The text as it is read: line ends unified, at most MAX_TEXT
@@ -239,7 +283,10 @@
     return out.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
   }
   // What Test says, in the voice's own language.
-  var SAMPLES = { en: "This is how orOS reads aloud.", el: "Έτσι διαβάζει φωναχτά το orOS.", de: "So liest orOS vor." };
+  var SAMPLES = { en: "This is how orOS reads aloud.", el: "Έτσι διαβάζει φωναχτά το orOS.", de: "So liest orOS vor.",
+    es: "Así lee orOS en voz alta.", it: "Così orOS legge ad alta voce.", pt: "É assim que o orOS lê em voz alta.",
+    ro: "Așa citește orOS cu voce tare.", fi: "Näin orOS lukee ääneen.", hu: "Így olvas fel az orOS.",
+    cs: "Takto orOS čte nahlas.", pl: "Tak orOS czyta na głos.", sq: "Kështu lexon orOS me zë." };
   // W2: a place in the collected text → { i: segment, off: inside it }.
   // segs = [{ ts: start in the text, len }], in order.
   function locate(segs, pos, end) {
@@ -261,7 +308,7 @@
   var model = { VER: VER, KEY: KEY, RATES: RATES, MAX_TEXT: MAX_TEXT, SKIP_APPS: SKIP_APPS,
                 parsePrefs: parsePrefs, prefsRecord: prefsRecord, speechParts: speechParts,
                 localVoice: localVoice, speechText: speechText, guessLang: guessLang,
-                germanish: germanish, langOf: langOf, prepare: prepare, appOk: appOk,
+                germanish: germanish, langOf: langOf, latinOf: latinOf, LATIN: LATIN, prepare: prepare, appOk: appOk,
                 appOfPath: appOfPath, fieldSecret: fieldSecret, nextRate: nextRate,
                 VOICE_LANGS: VOICE_LANGS, cleanVo: cleanVo, pickVoice: pickVoice, voicesOf: voicesOf,
                 SAMPLES: SAMPLES, locate: locate, PAGE_SKIP: PAGE_SKIP };
@@ -437,7 +484,7 @@
     if (!sel.text) { toast("err", "ra.blocked"); return false; }
     var p = prepare(sel.text);
     if (!p.text) { toast("", "ra.nosel"); return false; }
-    var lang = langOf(p.text, sel.lang, host && host.lang ? call(host.lang) : "en");
+    var lang = langOf(p.text, sel.lang, host && host.lang ? call(host.lang) : "en", host && host.langs ? call(host.langs) : []);
     if (!available() && !natural(lang)) { toast("err", "ra.none"); return false; }
     var parts = speechParts(p.text, p.breaks, lang.split("-")[0]);
     if (!parts.length) { toast("", "ra.nosel"); return false; }

@@ -13657,6 +13657,14 @@
     sec.appendChild(llab);
     sec.appendChild(lsel);
     voAsr().then(function (ASR) {
+      // LANG-DL Λ4: the languages added in Settings › Languages, each in its own name
+      (ASR.speakAdded ? ASR.speakAdded() : []).forEach(function (c) {
+        var nm = c;
+        try { nm = new Intl.DisplayNames([c], { type: "language" }).of(c) || c; } catch (e) {}
+        var o = el("option", "", nm.charAt(0).toLocaleUpperCase(c) + nm.slice(1));
+        o.value = c;
+        lsel.appendChild(o);
+      });
       if (ASR.speakChoice) lsel.value = ASR.speakChoice();
       lsel.addEventListener("change", function () { if (ASR.setSpeakLang) ASR.setSpeakLang(lsel.value); });
     }).catch(function () { lsel.disabled = true; });

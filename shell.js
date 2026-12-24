@@ -11308,6 +11308,12 @@
         { name: "Piper voice de_DE-thorsten-medium", url: "https://huggingface.co/rhasspy/piper-voices",
           by: "Thorsten Müller (Thorsten-Voice) & the Piper voices project (rhasspy)", lic: "CC0",
           k: "cr.piper-thorsten" },
+        { name: "Piper voices es_ES-davefx, ro_RO-mihai, fi_FI-harri, sq_AL-edon", url: "https://github.com/koulaxizis/oros-voices",
+          by: "the Piper voices project (rhasspy); recordings OHF-Voice voice-datasets, CSS10 (Harri), folsh.ai (Edon Sekiraqa)", lic: "CC0",
+          k: "cr.piper-langs-cc0" },
+        { name: "Piper voices it_IT-paola, pt_PT-tugão, hu_HU-anna, cs_CZ-jirka, pl_PL-gosia", url: "https://github.com/koulaxizis/oros-voices",
+          by: "the Piper voices project (rhasspy); recordings OHF-Voice voice-datasets (CC0); base model from the Hi-Fi Multi-Speaker English TTS Dataset (NVIDIA Corporation, reader Cori Samuel)", lic: "CC BY 4.0",
+          k: "cr.piper-langs-ccby" },
         { name: "Kokoro-82M v1.0 (voices Heart and Michael)", url: "https://huggingface.co/hexgrad/Kokoro-82M",
           by: "hexgrad, ONNX export by onnx-community; CC BY training audio: Koniwa, SIWIS", lic: "Apache-2.0",
           k: "cr.kokoro" },
@@ -20871,13 +20877,23 @@
   // loads readaloud.js (precached) and attaches it.
   (function () {
     var RA_KEY = "oros-readaloud", RA_RATES = [0.8, 1, 1.2, 1.4, 1.6, 2];
-    // vo (W2) = { en|el|de: voiceURI }, the voice chosen per language.
-    var RA_LANGS = ["en", "el", "de"];
+    // vo (W2) = { <language>: voiceURI }, the voice chosen per language.
+    // LANG-DL Λ4: English, Greek and German always, and the languages
+    // added in Settings › Languages on this device (oros-langs, langs.js)
+    // that orOS has a voice for (RA_ALL, the same list as readaloud.js).
+    var RA_ALL = ["en", "el", "de", "es", "it", "pt", "ro", "fi", "hu", "cs", "pl", "sq"];
+    function raAdded() {
+      var o = null;
+      try { o = JSON.parse(localStorage.getItem("oros-langs") || "null"); } catch (e) { o = null; }
+      if (!o || typeof o !== "object" || Array.isArray(o)) return [];
+      return RA_ALL.slice(3).filter(function (l) { return Object.prototype.hasOwnProperty.call(o, l); });
+    }
+    function raLangs() { return ["en", "el", "de"].concat(raAdded()); }
     function raPrefs() {
       var o = null;
       try { o = JSON.parse(localStorage.getItem(RA_KEY) || "null"); } catch (e) { o = null; }
       var on = !!(o && o.v === 1 && o.on === 1), vo = {};
-      if (on && o.vo && typeof o.vo === "object") RA_LANGS.forEach(function (l) {
+      if (on && o.vo && typeof o.vo === "object") RA_ALL.forEach(function (l) {
         if (typeof o.vo[l] === "string" && o.vo[l] && o.vo[l].length <= 200) vo[l] = o.vo[l];
       });
       return { on: on, rate: on && RA_RATES.indexOf(o.rate) !== -1 ? o.rate : 1, vo: vo };
@@ -20896,7 +20912,7 @@
       var all = [];
       try { all = window.speechSynthesis ? window.speechSynthesis.getVoices() || [] : []; } catch (e) { all = []; }
       var p = raPrefs();
-      return RA_LANGS.map(function (l) {
+      return raLangs().map(function (l) {
         var list = [];
         for (var i = 0; i < all.length; i++) {
           var v = all[i];
@@ -20918,7 +20934,10 @@
     // on this device; the download is the person's own click in Settings.
     // VOICE-2: + German. VOICE-3: + English, two voices in one download
     // (the first is the one Automatic uses); nat is kept per voice id.
-    var NAT = { el: ["el-joy"], de: ["de-thorsten"], en: ["en-heart", "en-michael"] }, nat = {}, vkLoading = null, natAbort = null;
+    // LANG-DL Λ4: + the voices of koulaxizis/oros-voices (voicekit LANG_VOICE)
+    var NAT = { el: ["el-joy"], de: ["de-thorsten"], en: ["en-heart", "en-michael"], es: ["es-davefx"], it: ["it-paola"],
+                pt: ["pt-tugao"], ro: ["ro-mihai"], fi: ["fi-harri"], hu: ["hu-anna"], cs: ["cs-jirka"], pl: ["pl-gosia"],
+                sq: ["sq-edon"] }, nat = {}, vkLoading = null, natAbort = null;
     function vkLoad() {
       if (window.OrosVoice) return Promise.resolve(window.OrosVoice);
       if (!vkLoading) vkLoading = new Promise(function (res, rej) {
@@ -20933,7 +20952,7 @@
     function natCheck() {
       return vkLoad().then(function (OV) {
         var all = [];
-        Object.keys(NAT).forEach(function (l) { all = all.concat(NAT[l]); });
+        raLangs().forEach(function (l) { all = all.concat(NAT[l] || []); });
         return Promise.all(all.map(function (id) {
           return OV.ready(id).then(function (r) {
             var was = nat[id] && nat[id].ready;
@@ -20954,7 +20973,7 @@
     }
     function natSnap() {
       var VS = window.OrosVoice ? window.OrosVoice.VOICES : {};
-      return Object.keys(NAT).map(function (l) {
+      return raLangs().filter(function (l) { return NAT[l]; }).map(function (l) {
         var ids = NAT[l], id = ids[0], n = nat[id] || {}, V = VS[id];
         var voices = ids.map(function (k) { return { id: k, name: VS[k] ? VS[k].name : "", ready: !!(nat[k] && nat[k].ready) }; });
         return { lang: l, id: id, name: voices.map(function (v) { return v.name; }).filter(Boolean).join(", "),
@@ -21005,6 +21024,7 @@
     var raHost = {
       frames: function () { return appFrames(); },
       lang: function () { return state.lang; },
+      langs: raAdded,
       rate: function () { return raPrefs().rate; },
       setRate: function (r) { var p = raPrefs(); if (p.on && RA_RATES.indexOf(r) !== -1) { p.rate = r; raWrite(p); settingsNotify(); } },
       voice: function (l) { var v = raPrefs().vo[l] || ""; return /^oros:/.test(v) ? "" : v; },
@@ -21069,12 +21089,12 @@
       // W2: the voice for a language ("" = automatic), and Test
       setVoice: function (l, uri) {
         var p = raPrefs();
-        if (!p.on || RA_LANGS.indexOf(l) === -1) return;
+        if (!p.on || RA_ALL.indexOf(l) === -1) return;
         if (typeof uri === "string" && uri && uri.length <= 200) p.vo[l] = uri; else delete p.vo[l];
         raWrite(p);
         settingsNotify();
       },
-      test: function (l) { if (RA_LANGS.indexOf(l) !== -1) raThen(function (e) { e.test(l, raPrefs().vo[l] || ""); }); },
+      test: function (l) { if (RA_ALL.indexOf(l) !== -1) raThen(function (e) { e.test(l, raPrefs().vo[l] || ""); }); },
       // VOICE-1: download (the person's click), cancel, remove a natural voice
       natGet: function (l) { if (raPrefs().on && NAT[l]) natGet(l); },
       natCancel: function () { natCancel(); },
