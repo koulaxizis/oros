@@ -106,12 +106,11 @@ test("words: EN, EL and DE, the first lines and «and N more»", () => {
   const r = TH.check({ parts: [keys, part("m", "Lead", "lead", [[61, 0, 2, 90], [73, 2, 2, 90]])] });
   assert.equal(TH.text(r.findings[0], "en"), "Bar 1, beat 1: C4 and C#4 rub (m2) between «Lead» and «Keys», on the downbeat");
   assert.equal(TH.text(r.findings[0], "el"), "Μέτρο 1, χτύπος 1: τα C4 και C#4 τρίβονται (m2) ανάμεσα σε «Lead» και «Keys», στο πρώτο χτύπο");
-  assert.equal(TH.text(r.findings[0], "de"), "Takt 1, Schlag 1: C4 und C#4 reiben sich (m2) zwischen «Lead» und «Keys», auf der Eins");
-  assert.deepEqual(TH.lines(r, "el", 1), [TH.text(r.findings[0], "el"), "… και " + (r.findings.length - 1) + " ακόμη"]);
+    assert.deepEqual(TH.lines(r, "el", 1), [TH.text(r.findings[0], "el"), "… και " + (r.findings.length - 1) + " ακόμη"]);
   assert.match(TH.lines(r, "xx", 5)[0], /^Bar 1, beat 1: /, "an unknown language reads English");
   // every kind of finding has words in every language
   const kinds = { C: { parts: ["a", "b"] }, P: { kind: "5" }, N: { left: "step" }, L: {}, R: {}, Rt: {}, H: {}, Hs: {}, D: { dromos: "hijaz" }, R1: { id: "R", n: 1 }, H1: { id: "H", n: 1 }, D1: { id: "D", n: 1, dromos: "sabah" } };
-  ["en", "el", "de"].forEach((lg) => Object.keys(kinds).forEach((k) => {
+  ["en", "el"].forEach((lg) => Object.keys(kinds).forEach((k) => {
     const s = TH.text(Object.assign({ id: k, parts: ["a"], names: ["A"], bar: 1, beat: 1, n: 2, lo: "C2", hi: "E2", iv: "M3", limit: "Bb2", pct: 30, top: "A4",
       note: "F4", chord: "C", root: "D", from: "C4/F3", to: "D4/G3" }, kinds[k]), lg);
     assert.ok(!/\{\w+\}|undefined/.test(s), lg + " " + k + ": " + s);
@@ -180,7 +179,7 @@ test("wiring: loaded with the commands, credited, helped", () => {
   assert.match(read("studio/assist.js"), /lang: \(typeof document !== "undefined" && document\.documentElement && document\.documentElement\.lang\) \|\| "en"/);
   assert.match(read("CREDITS.md"), /owoevan-dev\/music-skill/);
   assert.match(read("shell.js"), /k: "cr\.music-skill"/);
-  ["translations.js", "i18n/de/shell.js"].forEach((f) => assert.match(read(f), /"cr\.music-skill":/));
+  ["translations.js"].forEach((f) => assert.match(read(f), /"cr\.music-skill":/));
   assert.match(read("studio/help.en.txt"), /## Score check/);
   assert.match(read("studio/help.el.txt"), /## Έλεγχος παρτιτούρας/);
 });
@@ -202,7 +201,7 @@ test("TH-2: the key keeps a dromos; review and compose follow it", () => {
 });
 
 test("TH-2: Studio's Score check dialog, the menu and piano roll buttons, the dromos in the Key dialog", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html");
   ["th-dlg", "th-title", "th-close", "th-sum", "th-list", "th-guess", "th-again", "pr-check", "key-d", "key-dfind"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   const ids = html.match(/id="[^"]+"/g) || [];
   assert.equal(ids.length, new Set(ids).size, "no id twice");
@@ -214,9 +213,8 @@ test("TH-2: Studio's Score check dialog, the menu and piano roll buttons, the dr
   ["th.btn", "th.title", "th.again", "th.hint", "tu.dromos", "tu.dromosHint", "tu.findDromos"].forEach((k) => keys.add(k));
   keys.forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
-  [["studio/help.en.txt", "Score check"], ["studio/help.el.txt", "Έλεγχος παρτιτούρας"], ["i18n/de/help/studio.txt", "Partiturprüfung"]]
+  [["studio/help.en.txt", "Score check"], ["studio/help.el.txt", "Έλεγχος παρτιτούρας"]]
     .forEach(([f, h]) => { assert.match(read(f), new RegExp("^## " + h + "$", "m"), f); assert.match(read(f), /th\.|Score check…|Έλεγχος παρτιτούρας…|Partiturprüfung…/); });
 });
 
@@ -279,10 +277,8 @@ test("TH-3: the piano roll's Humanize follows the Feel picker", () => {
   assert.match(roll, /TH\.feel\(c2\.n, sel, \{ feel: host\.pref\("prFeel"\)/);
   assert.match(js, /prFeel: \["tight", "medium", "loose", "lofi", "laiko"\]\.indexOf\(p\.prFeel\) >= 0 \? p\.prFeel : "medium"/);
   assert.match(js, /theory: function \(\) \{ return cmdLoad\(\)\.then/);
-  const de = read("i18n/de/studio.js");
   ["pr.feel", "pr.feel.tight", "pr.feel.medium", "pr.feel.loose", "pr.feel.lofi", "pr.feel.laiko"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
 });
 
@@ -333,7 +329,6 @@ test("TH-4: the prosody check: a weak syllable on a stronger beat, syllables wit
   assert.equal(ids(c, "Yc")[0].text, "«Voice»: 3 syllables of the lyrics have no note");
   const n = TH.check({ parts: [part("v", "Voice", "lead", two)], lyrics: [{ id: "v", notes: two, text: "μια" }], chords: [], lang: "de" });
   assert.equal(ids(n, "Yn")[0].sev, "info");
-  assert.match(ids(n, "Yn")[0].text, /1 Note hat keine Silbe/);
 });
 
 test("TH-4: lyrics live on the MIDI clip, travel through MIDI files and the notes command", () => {
@@ -362,11 +357,10 @@ test("TH-4: lyrics live on the MIDI clip, travel through MIDI files and the note
 });
 
 test("TH-4: the Lyrics dialog, the syllables on the notes, the dromos's deciding degree", () => {
-  const html = read("studio/index.html"), js = read("studio/studio.js"), roll = read("studio/roll.js"), de = read("i18n/de/studio.js");
+  const html = read("studio/index.html"), js = read("studio/studio.js"), roll = read("studio/roll.js");
   ["ly-dlg", "ly-title", "ly-close", "ly-text", "ly-sum", "ly-check", "ly-save", "pr-lyrics"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   ["ly.btn", "ly.title", "ly.label", "ly.hint", "ly.sum", "ly.check", "ly.save", "ly.saved", "ly.cleared", "rt.r.lyrics"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   assert.match(roll, /d\.appendChild\(el\("span", "pr-ly", sy\)\)/, "the syllable through textContent");
   assert.match(js, /part\.lyrics = smfLy\(c, c\.at\);/);

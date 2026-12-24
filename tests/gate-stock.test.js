@@ -143,6 +143,6 @@ test("wiring: Stock's own writes, queued, relay tools with version 9.84.00, noti
   const src = fs.readFileSync(path.join(__dirname, "../gate/gate.js"), "utf8");
   assert.match(src, /if \(name === "stock_count"\) return stockCountChange\(/);
   assert.match(src, /if \(name === "stock_shop_sync"\) return stockShopChange\(/);
-  assert.equal((src.match(/stock_shop_sync: "/g) || []).length, 3, "the notice in EN, EL and DE");
-  assert.equal((src.match(/stock_count: "/g) || []).length, 3);
+  assert.equal((src.match(/stock_shop_sync: "/g) || []).length, 2, "the notice in EN and EL");
+  assert.equal((src.match(/stock_count: "/g) || []).length, 2);
 });

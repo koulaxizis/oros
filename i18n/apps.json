@@ -23,6 +23,7 @@
     "atelier/magic.js",
     "atelier/magicai.js",
     "atelier/magicdesign.js",
+    "atelier/packs.js",
     "atelier/presets.js",
     "atelier/recipes.js",
     "atelier/search.js",
@@ -630,6 +631,12 @@
    ]
   },
   {
+   "app": "mathkit",
+   "files": [
+    "mathkit/mathkit.js"
+   ]
+  },
+  {
    "app": "maze",
    "files": [
     "maze/maze.js"
@@ -778,7 +785,9 @@
    "app": "pad",
    "files": [
     "pad/app.js",
-    "pad/devui.js"
+    "pad/devui.js",
+    "pad/git.js",
+    "pad/run.js"
    ]
   },
   {
@@ -1220,6 +1229,7 @@
    "app": "transfer",
    "files": [
     "transfer/app.js",
+    "transfer/nearby.js",
     "transfer/search.js",
     "transfer/today.js"
    ]

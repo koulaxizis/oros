@@ -257,3 +257,33 @@ test("newsletter plinks: left out while empty, merged LWW, gone with their list"
   // a subscriber that came from a platform keeps its source
   assert.equal(N.normSub({ id: "s1", m: 1, list: "lst1", email: "a@b.gr", src: "platform" }).src, "platform");
 });
+
+// N6 (glarolykoi-20261221-newsletter-gaps, Chris 2026-12-22 «Ναι, όλα τα κύματα 1–4"):
+// several groups in one list, each group ↔ one tag of the list
+test("plan with a tag: only tagged people go there, the group's people get the tag, leaving still both ways", () => {
+  const local = [
+    { id: "s1", email: "a@example.org", st: "on", tags: ["Πελάτες"] },
+    { id: "s2", email: "b@example.org", st: "on", tags: ["Τύπος"] },
+    { id: "s3", email: "c@example.org", st: "on", tags: [] },
+    { id: "s4", email: "d@example.org", st: "off", tags: [] },
+    { id: "s5", email: "e@example.org", st: "on", tags: [] }];
+  const remote = [
+    { email: "c@example.org", st: "on" },          // in the group, here without the tag
+    { email: "d@example.org", st: "on" },          // left here: unsubscribed there
+    { email: "e@example.org", st: "off" },         // left there: leaves here, tag or not
+    { email: "n@example.org", st: "on" }];         // new
+  const p = M.plan(local, remote, { pull: true, push: true, tag: "πελάτες " });
+  assert.deepEqual(p.send.map((x) => x.email), ["a@example.org"], "only the tagged one is sent");
+  assert.deepEqual(p.tagHere, ["s3"]);
+  assert.deepEqual(p.offThere, ["d@example.org"]);
+  assert.deepEqual(p.offHere.map((x) => x.id), ["s5"]);
+  assert.deepEqual(p.add.map((x) => x.email), ["n@example.org"]);
+  const q = M.plan(local, remote, { pull: true, push: true });
+  assert.deepEqual(q.send.map((x) => x.email).sort(), ["a@example.org", "b@example.org"], "no tag: the whole list as before");
+  assert.deepEqual(q.tagHere, []);
+  const r = M.plan(local, remote, { pull: false, push: true, tag: "Πελάτες" });
+  assert.deepEqual(r.tagHere, [], "no tags here without bringing people");
+  const pl = N.normPlink({ id: "plx", m: 1, list: "lst1", acct: "abcdefgh", p: "mlite", grp: "123", tag: "  Πελάτες " });
+  assert.equal(pl.tag, "Πελάτες");
+  assert.equal("tag" in N.normPlink({ id: "plx", m: 1, list: "lst1", acct: "abcdefgh", p: "mlite", grp: "123" }), false);
+});

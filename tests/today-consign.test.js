@@ -46,13 +46,11 @@ test("the widget is on the board, reads only, opens Stock's Consignment", () => 
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.consign", "d.consign", "cn.due", "cn.late", "cn.none", "cn.held", "cn.held1", "cn.value", "cn.last", "cn.row", "cn.empty"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Bookstore consignments`/);
   assert.match(read("today/help.el.txt"), /`Παρακαταθήκες βιβλιοπωλείων`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Kommissionen bei Buchhandlungen`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-80 · bookstore consignments/);
 });

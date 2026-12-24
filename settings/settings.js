@@ -49,6 +49,8 @@
   // Why a moving wallpaper is still now (vizkit.js / wxdesk.js still reasons, VIZ-SLOW).
   var WP_STILL = ["reduced", "saver", "battery", "slow"];
   var NARROW = "(max-width: 719px)";
+  // The open call for volunteer translators (LANG-0): the guide in the repository.
+  var TR_CALL_URL = "https://github.com/koulaxizis/oros/blob/main/docs/translate/README.md";
 
   // ---------- 1. Constants, i18n, helpers ----------
   function parentWin() {
@@ -2610,7 +2612,7 @@
   // browser, asks for the code (y.linkIn). linkUi holds what is typed.
   var linkUi = { code: "", note: "" };
   function linkTime(ms) {
-    try { return new Date(ms).toLocaleTimeString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" }); }
+    try { return new Date(ms).toLocaleTimeString(LANG === "el" ? "el-GR" : "en-GB", { hour: "2-digit", minute: "2-digit" }); }
     catch (e) { return ""; }
   }
   function linkSendPart(c, y) {
@@ -2832,6 +2834,8 @@
     if (sgc) host.appendChild(sgc);
     var hdc = heldCard(y);                    // SY-HOLD
     if (hdc) host.appendChild(hdc);
+    var iwc = importWaitCard(y);              // SY-IMP
+    if (iwc) host.appendChild(iwc);
 
     if (st === "off") {
       if (y.available) {
@@ -3112,7 +3116,7 @@
     var d = new Date(at), now = new Date();
     var hm = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
     if (d.toDateString() === now.toDateString()) return hm;
-    try { return d.toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short" }) + " " + hm; }
+    try { return d.toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short" }) + " " + hm; }
     catch (e) { return hm; }
   }
   function cdBgBlock() {
@@ -3294,7 +3298,7 @@
         var nd = new Date(u.nextFreeAt);
         if (!isNaN(nd.getTime())) {
           c.appendChild(el("div", "hint", t("y.clean.next", {
-            date: nd.toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long" }) })));
+            date: nd.toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long" }) })));
         }
       }
       if (u.sentMost && u.sentMost.length) {
@@ -3720,7 +3724,7 @@
   // Fingerprint or face on this phone (LK-BIO): only in the orOS app and
   // in orOS Passwords on Android, where the app keeps the secret.
   function lockBioDate(at) {
-    try { return new Date(at).toLocaleDateString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); }
+    try { return new Date(at).toLocaleDateString(LANG === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); }
     catch (e) { return new Date(at).toDateString(); }
   }
   function lockBioResult(r, pc) {
@@ -4510,12 +4514,23 @@
     if (s.osk) secOsk(host, s.osk);
     if (textRepl()) secTextRepl(host);
 
-    // Help translate (settings/translate.js, loaded on demand).
+    // Help translate (settings/translate.js, loaded on demand). With no
+    // pack language yet (LANG-0: orOS itself speaks English and Greek),
+    // the card is the open call: how a volunteer starts a language.
     if (window.orosI18n && window.orosI18n.LANGS.some(function (l) { return l.code !== "en" && l.code !== "el"; })) {
       var ct = card(t("tr.title"), "device");
       ct.appendChild(el("p", "hint", t("tr.card.hint")));
       ct.appendChild(actions(button(t("tr.open"), "tr.open", openTranslate)));
       host.appendChild(ct);
+    } else {
+      var cc = card(t("tr.title"), "device");
+      cc.appendChild(el("p", "hint", t("tr.call.hint")));
+      var how = el("a", "btn", t("tr.call.how"));
+      how.href = TR_CALL_URL;
+      how.target = "_blank";
+      how.rel = "noopener";
+      cc.appendChild(actions(how));
+      host.appendChild(cc);
     }
 
     var c2 = card(t("l.search"), "search");
@@ -5212,13 +5227,72 @@
       }, "primary"),
       button(t("gt.relay.test"), "gt.relay.test", function () {
         test(ru.value.trim() || R.SHARED).then(function (ok) { relayNote = ok ? "gt.relay.ok" : "gt.relay.bad"; render(); });
-      })));
+      }),
+      // ΑΥΤ-10: what runs on the relay, what follows yours, and how to run your own (Help › Privacy)
+      button(t("rl.help"), "rl.help", function () { openHelpTopic("privacy"); })));
+    host.appendChild(c);
+  }
+  // AIQ-1: how often the AI usage widget and the bar's AI card read the
+  // services, the Groq model they watch and the Claude API's monthly
+  // budget. The shell stores them (__orosAiqSet, oros-aiquota-data set,
+  // slice "aiquota", synced; never a key), last writer wins by m. The
+  // keys are accounts below.
+  var AIU_KEY = "oros-aiquota-data", AIU_IVS = [0, 5, 15, 30, 60], AIU_MODEL = "openai/gpt-oss-120b";
+  var aiu = { model: null, cap: null, msg: "" };
+  function aiuRead() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(AIU_KEY) || "null"); } catch (e) {}
+    if (!d || typeof d !== "object") d = { v: 1, src: {}, set: {} };
+    if (!d.src || typeof d.src !== "object") d.src = {};
+    if (!d.set || typeof d.set !== "object") d.set = {};
+    return d;
+  }
+  function aiuSet(fields) {
+    var p = parentWin();
+    try { return !!(p && typeof p.__orosAiqSet === "function" && p.__orosAiqSet(fields)); } catch (e) { return false; }
+  }
+  function aiuCapNow(set) {
+    if (typeof set.cap === "number" && isFinite(set.cap) && set.cap >= 0) return set.cap;
+    try { var ap = JSON.parse(localStorage.getItem("oros-assistant-prefs") || "null"); if (ap && typeof ap.cap === "number" && ap.cap > 0) return ap.cap; } catch (e) {}
+    return 0;
+  }
+  function secAiUse(host) {
+    var set = aiuRead().set;
+    var iv = AIU_IVS.indexOf(set.iv) !== -1 ? set.iv : 15;
+    var c = card(t("aiu.title"), "aiquota");
+    c.appendChild(el("p", "hint", t("aiu.intro")));
+    c.appendChild(row(t("aiu.iv"), select(AIU_IVS.map(function (m) { return { value: m, label: m ? t("aiu.iv.min", { n: m }) : t("aiu.iv.manual") }; }), iv, "aiu-iv", function (v) {
+      aiuSet({ iv: parseInt(v, 10) });
+      render();
+    }), { forId: "f-aiu-iv", hint: t("aiu.iv.hint") }));
+    if (aiu.model === null) aiu.model = typeof set.model === "string" ? set.model : AIU_MODEL;
+    if (aiu.cap === null) { var cp = aiuCapNow(set); aiu.cap = cp ? String(cp) : ""; }
+    var mi = textInput("aiu-model", aiu.model, AIU_MODEL, function (v) { aiu.model = v; });
+    c.appendChild(labelled(t("aiu.model"), "aiu-model", mi));
+    c.appendChild(el("div", "hint", t("aiu.model.hint")));
+    var ci = textInput("aiu-cap", aiu.cap, "0", function (v) { aiu.cap = v; });
+    var cin = ci.querySelector("input");
+    if (cin) cin.inputMode = "decimal";
+    c.appendChild(labelled(t("aiu.cap"), "aiu-cap", ci));
+    c.appendChild(el("div", "hint", t("aiu.cap.hint")));
+    if (aiu.msg) c.appendChild(el("p", "msg " + (aiu.msg === "aiu.saved" ? "msg-ok" : "msg-err"), t(aiu.msg)));
+    c.appendChild(actions(button(t("aiu.save"), "aiu-save", function () {
+      var m = String(aiu.model || "").trim() || AIU_MODEL;
+      var cap = String(aiu.cap || "").trim().replace(",", ".");
+      var cv = cap === "" ? 0 : Number(cap);
+      if (!/^[A-Za-z0-9._\/:-]{1,80}$/.test(m)) { aiu.msg = "aiu.err.model"; render(); return; }
+      if (!isFinite(cv) || cv < 0 || cv > 1e7) { aiu.msg = "aiu.err.cap"; render(); return; }
+      aiu.msg = aiuSet({ model: m, cap: Math.round(cv * 100) / 100 }) ? "aiu.saved" : "aiu.err.save";
+      aiu.model = m; aiu.cap = cv ? String(Math.round(cv * 100) / 100) : "";
+      render();
+    }, "primary")));
     host.appendChild(c);
   }
   function secServices(host) {
     secPhoneHealth(host);
     secAiCard(host);
     secRelay(host);
+    secAiUse(host);
     var Lk = links();
     if (!Lk) { host.appendChild(el("p", "hint card-note", t("v.unsupported"))); return; }
     var c0 = card(null);
@@ -5249,13 +5323,14 @@
     { id: "shop", ps: ["woo", "shopify", "printful", "tol", "ininja", "stripe", "paypal", "ebank"] },
     { id: "mail", ps: ["mlite", "mchimp", "brevo", "buffer"] },
     { id: "crm", ps: ["hubspot", "pdrive", "odoo"] },
-    { id: "work", ps: ["todoist", "trello", "github", "notion", "raindrop", "toggl", "clockify", "harvest", "kimai"] }
+    { id: "work", ps: ["todoist", "trello", "github", "notion", "raindrop", "toggl", "clockify", "harvest", "kimai"] },
+    { id: "ai", ps: ["cfai", "antadm"] }                  // AIQ-1: AI usage
   ];
   // monogram per service; its brand colour is in settings.css (.svc-mark.m-<id>)
   var SVC_MARK = {
     woo: "Wo", shopify: "Sh", tol: "t", ininja: "IN", stripe: "S", mlite: "ML", mchimp: "M", brevo: "B",
     hubspot: "H", pdrive: "P", odoo: "O", todoist: "Td", trello: "Tr", github: "GH", printful: "PF", buffer: "Bu", notion: "N", raindrop: "R", ebank: "EB", paypal: "PP",
-    toggl: "Tg", clockify: "Cl", harvest: "Hv", kimai: "K"
+    toggl: "Tg", clockify: "Cl", harvest: "Hv", kimai: "K", cfai: "CF", antadm: "A"
   };
   // platforms with a second secret (Trello's token, PayPal's Secret,
   // Harvest's account id)
@@ -5375,7 +5450,7 @@
     var isSite = !!platInfo.site, hasDb = !!platInfo.db;
     if (f.p !== "woo") {
       if (isSite) form.appendChild(labelled(siteLabel(f.p), "v-site", textInput("v-site", f.site, t("v.site.ph." + f.p) === "v.site.ph." + f.p ? t("v.site.ph") : t("v.site.ph." + f.p), function (v) { f.site = v; }, "url")));
-      if (hasDb) form.appendChild(labelled(t("v.db"), "v-db", textInput("v-db", f.db || "", t("v.db.ph"), function (v) { f.db = v; })));
+      if (hasDb) form.appendChild(labelled(keyLabel(f.p, "db"), "v-db", textInput("v-db", f.db || "", keyLabel(f.p, "db.ph"), function (v) { f.db = v; })));
       if (f.p === "tol") {
         form.appendChild(labelled(t("v.env"), "v-env", select([{ value: "test", label: t("v.env.test") }, { value: "live", label: t("v.env.live") }], f.env, "v-env", function (v) { f.env = v; })));
         var vin = textInput("v-vat", f.vat, t("v.vat.ph"), function (v) { f.vat = v; });
@@ -5414,7 +5489,7 @@
       }, function (er) {
         f.busy = false;
         var code = er && er.code;
-        f.err = code === "site" ? t("v.err.site") : code === "vat" ? t("v.err.vat") : code === "db" ? t("v.err.db")
+        f.err = code === "site" ? t("v.err.site") : code === "vat" ? t("v.err.vat") : code === "db" ? keyLabel(f.p, "err.db")
               : code === "keys" ? badKeys(f.p) : svcErr(code || "save", f.p);
         render();
       });
@@ -5441,7 +5516,7 @@
       info.appendChild(el("dd", null, a.vat));
     }
     if (a.db) {
-      info.appendChild(el("dt", null, t("v.db")));
+      info.appendChild(el("dt", null, keyLabel(a.p, "db")));
       info.appendChild(el("dd", null, a.db));
     }
     var m = Lk.mode(a.id);
@@ -5501,13 +5576,17 @@
 
     writeKeyBox(Lk, a, c);
 
-    var can = Lk.canKeySync();
-    var ksRow = row(t("v.ks"), switchBtn(a.ks === 1, "v.ks:" + a.id, function (on) {
-      if (on && !can) { svc.msg[a.id] = { cls: "msg-dim", text: t("v.ks.needSync") }; render(); return; }
-      Lk.setKeySync(a.id, on);
-      render();
-    }, t("v.ks")), { hint: t("v.ks.hint") });
-    c.appendChild(ksRow);
+    // AIQ-1: an Admin key stays on this device and is used only from the PC
+    if (plat && plat.noSync) c.appendChild(row(t("v.ks"), null, { hint: t(plat.pc ? "v.ks.pcOnly" : "v.ks.never") }));
+    else {
+      var can = Lk.canKeySync();
+      var ksRow = row(t("v.ks"), switchBtn(a.ks === 1, "v.ks:" + a.id, function (on) {
+        if (on && !can) { svc.msg[a.id] = { cls: "msg-dim", text: t("v.ks.needSync") }; render(); return; }
+        Lk.setKeySync(a.id, on);
+        render();
+      }, t("v.ks")), { hint: t("v.ks.hint") });
+      c.appendChild(ksRow);
+    }
 
     var acts = actions(
       has !== false ? button(svc.busy[a.id] ? t("v.checking") : t("v.test"), "v.test:" + a.id, function () { if (!svc.busy[a.id]) runTest(a.id); }) : null,
@@ -5675,7 +5754,7 @@
   }
   function tlCtx() {
     return { C: C, LANG: LANG, t: t, el: el, card: card, row: row, actions: actions, button: button,
-             linkRow: linkRow, render: render, loadScript: loadScript, openHelpTopic: openHelpTopic };
+             linkRow: linkRow, render: render, loadScript: loadScript, openHelpTopic: openHelpTopic, act: act };
   }
   function secTools(host) {
     if (window.SettingsTools) { window.SettingsTools.draw(host, tlCtx()); return; }
@@ -5781,7 +5860,7 @@
     var c2 = card(t("x.more"));
     c2.appendChild(linkRow(t("x.device"), "x.device", function () { go("device", true); }));   // was the Device Info app
     c2.appendChild(linkRow(t("x.about"), "x.about", function () { act("info"); }));
-    // MEDIA-KIT: the site page (EN/EL only; German opens the English one).
+    // MEDIA-KIT: the site page (EN/EL only; a pack language opens the English one).
     c2.appendChild(linkRow(t("x.mediakit"), "x.mediakit", function () {
       window.open("../media-kit/?lang=" + (LANG === "el" ? "el" : "en"), "_blank", "noopener");
     }));
@@ -5979,9 +6058,24 @@
     });
     return c;
   }
+  // SY-IMP: an imported backup waits for apps that were closed; each
+  // one merges it the first time it opens. Open opens the app here.
+  function importWaitCard(y) {
+    var list = y.importWait || [];
+    if (!list.length) return null;
+    var c = card(t("y.iw.title"));
+    c.appendChild(el("p", "hint", t("y.iw.body")));
+    list.forEach(function (w) {
+      var row = el("div", "held-row");
+      row.appendChild(el("h4", null, w.label || w.name));
+      row.appendChild(actions(button(t("y.iw.open"), "y.iw.open:" + w.name, function () { act("openApp", w.name); }, "primary")));
+      c.appendChild(row);
+    });
+    return c;
+  }
   function sigDate(n) {
     try {
-      return new Date(n).toLocaleString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB",
+      return new Date(n).toLocaleString(LANG === "el" ? "el-GR" : "en-GB",
         { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
     } catch (e) { return new Date(n).toISOString(); }
   }

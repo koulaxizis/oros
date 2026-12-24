@@ -112,13 +112,11 @@ test("wiring: a device-local view key, the bar not drawn as icons, Settings, str
   const st = R("settings/settings.js");
   assert.match(st, /"dock:view", function \(v\) \{ set\("dock:view", v\); \}/);
   assert.match(st, /t\("k\.view\.phone"\)/);
-  const core = R("settings/core.js"), de = R("i18n/de/settings.js");
+  const core = R("settings/core.js");
   assert.match(core, /\["dock-view", "appearance", "k\.view", "k\.dock", null, "dock"\],/);
   for (const k of ["k.view", "k.view.dock", "k.view.icons", "k.view.hint", "k.view.phone", "w.dock-view"]) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   const tr = R("translations.js");
   assert.equal(tr.split('"ln.homeLabel":').length - 1, 2, "ln.homeLabel in EN and EL");
-  assert.ok(R("i18n/de/shell.js").includes('"ln.homeLabel":'), "ln.homeLabel in DE");
 });

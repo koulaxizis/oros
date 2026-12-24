@@ -94,6 +94,8 @@
                 if (cells.length) rest.push(cells.join(" "));
               } else if (it.k === "chart" && it.ch && str(it.ch.ttl)) {
                 rest.push(str(it.ch.ttl));
+              } else if (it.k === "math" && it.mt && str(it.mt.x)) {
+                rest.push(str(it.mt.x));
               }
             });
             if (!title) {

@@ -26,6 +26,8 @@
       "tools.local": "Programs on this computer (extras)",
       "tools.local.hint": "Only where no orOS app covers the need. The Software Center installs them on orOS USB and on Windows; orOS reaches them through orOS Bridge for a closed list of jobs. orOS works the same without them.",
       "tools.licence": "Licence: {v}.", "tools.size": "Size: {v} MB.", "tools.home": "Home page",
+      "tools.extra": "Programs you use by themselves (extras)",
+      "tools.extra.hint": "Whole programs for the rare needs orOS apps leave open. The Software Center installs them on orOS USB and on Windows; you open them yourself, and orOS works the same without them.",
       "tools.gap": "What it adds", "tools.guide": "Guide", "tools.alsoLocal": "On a computer it can also use: {v}.", "tools.alsoWeb": "Without it: {v}.",
       "tools.settings": "Settings › System › Tools shows what this device has and installs the programs.",
       "byhand.title": "Everything by hand",
@@ -44,6 +46,8 @@
       "tools.local": "Προγράμματα σε αυτόν τον υπολογιστή (έξτρα)",
       "tools.local.hint": "Μόνο όπου καμία εφαρμογή orOS δεν καλύπτει την ανάγκη. Το Software Center τα εγκαθιστά στο orOS USB και στα Windows· το orOS τα φτάνει μέσω του orOS Bridge για μια κλειστή λίστα εργασιών. Το orOS δουλεύει το ίδιο και χωρίς αυτά.",
       "tools.licence": "Άδεια: {v}.", "tools.size": "Μέγεθος: {v} MB.", "tools.home": "Αρχική σελίδα",
+      "tools.extra": "Προγράμματα που χρησιμοποιείς μόνα τους (έξτρα)",
+      "tools.extra.hint": "Ολόκληρα προγράμματα για τις σπάνιες ανάγκες που αφήνουν ανοιχτές οι εφαρμογές του orOS. Το Software Center τα εγκαθιστά στο orOS USB και στα Windows· τα ανοίγεις μόνος σου, και το orOS δουλεύει το ίδιο και χωρίς αυτά.",
       "tools.gap": "Τι προσθέτει", "tools.guide": "Οδηγός", "tools.alsoLocal": "Σε υπολογιστή μπορεί να χρησιμοποιήσει και: {v}.", "tools.alsoWeb": "Χωρίς αυτό: {v}.",
       "tools.settings": "Οι Ρυθμίσεις › Σύστημα › Εργαλεία δείχνουν τι έχει αυτή η συσκευή και εγκαθιστούν τα προγράμματα.",
       "byhand.title": "Όλα με το χέρι",
@@ -54,7 +58,7 @@
     }
   };
 
-  // Pack languages (German…) come from i18n/<code>/help.js, like help.js.
+  // Pack languages (French…) come from i18n/<code>/help.js, like help.js.
   function langOf(l) {
     if (l === "el" || l === "en") return l;
     if (l && root.orosI18n && !S[l]) root.orosI18n.table(S, "help", l);
@@ -83,7 +87,7 @@
     var byId = {};
     tools.forEach(function (t) { if (t && ID_RE.test(t.id)) byId[t.id] = t; });
     var out = ["# " + str(lang, "tools.title"), str(lang, "tools.intro"), ""];
-    ["web", "hosted", "local"].forEach(function (tier) {
+    ["web", "hosted", "local", "extra"].forEach(function (tier) {
       var group = tools.filter(function (t) { return t && t.tier === tier && ID_RE.test(t.id); });
       if (!group.length) return;
       out.push("## " + str(lang, "tools." + tier), str(lang, "tools." + tier + ".hint"), "");
@@ -93,11 +97,11 @@
           if (u && ID_RE.test(u.app)) out.push("- " + appLink(u.app, name) + ": " + pick(u.how, lang));
         });
         out.push("");
-        if (tier === "local" && t.gap) out.push("**" + str(lang, "tools.gap") + ":** " + pick(t.gap, lang), "");
+        if ((tier === "local" || tier === "extra") && t.gap) out.push("**" + str(lang, "tools.gap") + ":** " + pick(t.gap, lang), "");
         var facts = [str(lang, "tools.licence", plain(t.licence))];
         if (typeof t.mb === "number" && t.mb > 0) facts.push(str(lang, "tools.size", t.mb < 1 ? "<1" : String(Math.round(t.mb))));
         if (HTTPS_RE.test(t.home || "")) facts.push("[" + str(lang, "tools.home") + "](" + t.home + ")");
-        if (tier === "local" && ID_RE.test(t.guide || "")) facts.push("[" + str(lang, "tools.guide") + "](help:t/" + t.guide + ")");
+        if ((tier === "local" || tier === "extra") && ID_RE.test(t.guide || "")) facts.push("[" + str(lang, "tools.guide") + "](help:t/" + t.guide + ")");
         out.push(facts.join(" "));
         if (t.local && byId[t.local]) out.push(str(lang, "tools.alsoLocal", plain(byId[t.local].name)));
         if (t.web && byId[t.web]) out.push(str(lang, "tools.alsoWeb", plain(byId[t.web].name)));

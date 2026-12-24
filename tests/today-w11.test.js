@@ -78,7 +78,6 @@ test("Assistant parity: list_apps and app_summary dashboard with the consent car
   assert.match(a, /\(always \? Promise\.resolve\(true\) : askSummary\(name, lines\)\)[\s\S]{0,300}"dashboard"/);
   ["dash.name", "dash.counts"].forEach((k) => {
     assert.equal(a.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(read("i18n/de/assistant.js").includes('"' + k + '":'), k + " DE");
   });
   assert.match(read("today/help.en.txt"), /Claude through orOS Gate can read the whole Dashboard/);
   assert.match(read("today/help.el.txt"), /το Claude μέσω του orOS Gate μπορούν να διαβάσουν όλο τον Πίνακα/);

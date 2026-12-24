@@ -75,7 +75,7 @@
   // ---------- History ----------
   function timeOf(at) {
     if (!at) return "";
-    try { return new Date(at).toLocaleTimeString(LY.LANG === "el" ? "el-GR" : LY.LANG === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+    try { return new Date(at).toLocaleTimeString(LY.LANG === "el" ? "el-GR" : "en-GB", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
   }
   function stepName(d) {
     if (!d) return t("hist.edit");

@@ -112,6 +112,5 @@ test("the app keeps files on the disk with textContent only and offers gallery, 
   assert.match(app, /menu\.print/);
   assert.match(read("base/app.css"), /@media print/);
   for (const k of ["type.file", "kind.gallery", "kind.form", "att.add", "form.submit", "menu.print"]) {
-    assert.ok(read("i18n/de/base.js").includes('"' + k + '"'), "de " + k);
   }
 });

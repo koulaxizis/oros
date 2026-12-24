@@ -288,13 +288,11 @@ test("CV-A: wired into Atelier, strings in EN, EL and DE", () => {
   assert.match(motion, /writeAnim/);
   assert.match(fs.readFileSync(path.join(ROOT, "atelier/draw.js"), "utf8"), /Anim\.pageCtx/);
   const core = fs.readFileSync(path.join(ROOT, "atelier/core.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/atelier.js"), "utf8");
   const keys = Anim.EFFECT_IDS.map((e) => "an.e." + e).concat(Anim.EMPHASIS_IDS.map((e) => "an.m." + e),
     ["an.tab.in", "an.tab.out", "an.tab.em", "an.dir", "an.speed", "an.by", "an.t0", "an.t1", "an.pageAnim", "an.pageAnimHint", "fm.gif"],
     Anim.DIRS.map((d) => "an.dir." + d), Anim.BYS.map((b) => "an.by." + b));
   keys.forEach((k) => {
     assert.equal(core.split('"' + k + '"').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '"'), k + " in DE");
   });
 });
 

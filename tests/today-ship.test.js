@@ -103,13 +103,11 @@ test("Stock opens its shop window on the orders, with that order marked", () => 
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.ship", "d.ship", "sh.shop", "sh.again", "sh.wait", "sh.strict", "sh.none", "sh.keys", "sh.err", "sh.n", "sh.items", "sh.row", "sh.more", "sh.hint"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Orders to send`/);
   assert.match(read("today/help.el.txt"), /`Παραγγελίες για αποστολή`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Zu versendende Bestellungen`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-69 · Πίνακας proposal 14/);
 });

@@ -72,10 +72,9 @@ test("wiring: Budget closes by itself on the 5th, keeps mcl, the note and Reopen
   assert.match(read("budget/index.html"), /id="month-closed"/);
   ["mc.closed", "mc.since", "mc.reopen", "mc.reopened", "mc.auto"].forEach((k) => {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k);
-    assert.match(read("i18n/de/budget.js"), new RegExp('"' + k.replace(".", "\\.") + '":'));
   });
   const t = R.TOOLS.find((x) => x.name === "budget_month");
   assert.deepEqual(t.inputSchema.required, ["month", "action"]);
-  assert.ok(R.NEW_TOOLS.indexOf("budget_month") >= 0);
+  assert.equal(R.NEW_TOOLS.indexOf("budget_month"), -1);   // NL-TOOLS (2026-12-22) pushed it out of NEW_TOOLS (8 at most); gate_tools still lists it
   assert.match(read("assistant/core.js"), /budget_month: "month"/);
 });

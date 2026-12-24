@@ -83,5 +83,4 @@ test("the Dashboard is the desktop menu's first item, and the shortcut says Dash
   assert.ok(i > 0 && i < j, "before the Assistant");
   assert.match(read("translations.js"), /"sc\.desc\.today":\s+"Open the Dashboard/);
   assert.match(read("translations.js"), /"sc\.desc\.today":\s+"Άνοιγμα του «Πίνακα»/);
-  assert.match(read("i18n/de/shell.js"), /"sc\.desc\.today": "Die Übersicht öffnen/);
 });

@@ -189,7 +189,6 @@ test("websearch TV-PAGE: a found page matches however the model writes it", () =
 test("websearch TV-PAGE: every failed step says what failed, in EN, EL and DE", () => {
   const fs = require("fs");
   const src = fs.readFileSync(path.join(__dirname, "..", "assistant/assistant.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n/de/assistant.js"), "utf8");
   // No web or search step without a line of its own (they all fell back to "The search did not work").
   const body = (name) => src.slice(src.indexOf("function " + name + "("), src.indexOf("\n  }\n", src.indexOf("function " + name + "(")));
   ["webSearch", "readPage", "runTool"].forEach((fn) => assert.doesNotMatch(body(fn), /content: "Error: [^"]*", err: 1 \}\)/, fn));
@@ -198,7 +197,6 @@ test("websearch TV-PAGE: every failed step says what failed, in EN, EL and DE", 
   ["tool.err.args", "tool.err.unknown", "tool.err.empty", "tool.err.off", "web.pg.it", "web.pg.notAllowed", "web.pg.addr",
    "web.pg.key", "web.pg.limit", "web.pg.net", "web.pg.time", "web.pg.empty", "web.pg.fail"].forEach((k) => {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   assert.doesNotMatch(src, /"tool\.err": "The search did not work"/);
 });

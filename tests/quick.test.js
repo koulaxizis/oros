@@ -19,7 +19,6 @@ test("QW the bar offers Add task, data hits and tells how it closed", () => {
   assert.doesNotMatch(bar, /innerHTML/);
   for (const k of ["task", "data", "busy"]) {
     assert.match(bar, new RegExp(k + ': "'), k);
-    assert.match(read("i18n/de/commands.js"), new RegExp('"' + k + '": "'), "de " + k);
   }
 });
 
@@ -104,7 +103,6 @@ test("QW the empty Quick window shows Today: the summary's own rows, read only",
   assert.match(bar, /if \(host\.today\) \{/);
   for (const k of ["today", "late", "all"]) {
     assert.match(bar, new RegExp(k + ': "'), k);
-    assert.match(read("i18n/de/commands.js"), new RegExp('"' + k + '": "'), "de " + k);
   }
   const sh = read("shell.js");
   // only in the Quick window (#quick, #quick-win), only with the Today app installed
@@ -127,7 +125,6 @@ test("K5 a setting by words goes through Settings' own setters", () => {
   assert.match(fn, /N\.setSetting\("quietHours", next\)/);
   assert.doesNotMatch(fn, /localStorage/);
   for (const k of ["set.dark", "set.light", "set.lock", "set.notifs.off", "set.notifs.on", "set.notifs.note", "set.quiet.on", "set.quiet.off"]) {
-    assert.match(read("i18n/de/commands.js"), new RegExp('"' + k.replace(/\./g, "\\.") + '": "'), "de " + k);
   }
 });
 
@@ -139,12 +136,11 @@ test("K6 a password is copied without repeating it in the note", () => {
   assert.match(fn, /secret = c\.args\[1\] === true/);
   assert.match(fn, /secret \? tr\("cmd\.copiedSecret"\)/);
   assert.match(fn, /secret \? tr\("cmd\.copyFailed"\) : txt/);
-  for (const f of ["translations.js", "i18n/de/shell.js"]) {
+  for (const f of ["translations.js"]) {
     assert.match(read(f), /"cmd\.copiedSecret":/, f);
     assert.match(read(f), /"cmd\.copyFailed":/, f);
   }
   for (const k of ["rnd.pass", "rnd.die", "rnd.dice", "rnd.coin", "rnd.heads", "rnd.tails", "rnd.num"]) {
-    assert.match(read("i18n/de/commands.js"), new RegExp('"' + k.replace(/\./g, "\\.") + '": "'), "de " + k);
   }
 });
 

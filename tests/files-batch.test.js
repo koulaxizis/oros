@@ -62,10 +62,8 @@ test("wired: Rename with several items, row menu, one Undo, DE strings", () => {
   assert.match(SRC, /\$\("rename"\)\.disabled = \(n < 1/);
   assert.match(SRC, /undoNote\(failed \? tfmt\("batch\.part"[\s\S]{0,80}\{ k: "mv", pairs: done \}/);
   assert.match(SRC, /opStart\("rename"/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");
   const keys = [...SRC.matchAll(/"(batch\.[a-zA-Z0-9]+)":/g)].map((m) => m[1]);
   assert.ok(keys.length >= 30);
-  for (const k of new Set(keys.concat(["ops.rename"]))) assert.ok(de.includes('"' + k + '"'), k);
 });
 
 // DATE-1 (Soffitta tool 7, orOS P6, Chris 2026-12-19): the date mode.

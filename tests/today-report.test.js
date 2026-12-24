@@ -59,6 +59,5 @@ test("the widget is on the board, reads only, copies the lines as shown", () => 
   assert.match(w, /k\.strict/);
   ["w.report", "d.report", "rp.sun", "rp.in", "rp.out", "rp.inv", "rp.shop", "rp.orders", "rp.orders1", "rp.hours", "rp.habits", "rp.last", "rp.copy", "rp.copied", "rp.none", "rp.title", "rp.range"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(read("i18n/de/today.js").indexOf('"' + k + '":') > 0, k + " DE");
   });
 });
