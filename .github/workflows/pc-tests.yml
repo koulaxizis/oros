@@ -1,0 +1,55 @@
+name: PC tests pack
+
+# Α5 (Chris 2026-12-24): the weekly PC batch (tools/pc-tests) downloads
+# these files from main and runs them on Chris's PC. Before they get
+# there: the PowerShell parses in Windows PowerShell 5.1 and pwsh, the
+# Lua parses, and the pack is made and read back with the real Studio code.
+on:
+  pull_request:
+    paths: ['tools/pc-tests/**', 'studio/rpp.js', 'studio/core.js', 'studio/package.js', 'studio/nullfx/fx/params.json', '.github/workflows/pc-tests.yml']
+  push:
+    branches: [main]
+    paths: ['tools/pc-tests/**', 'studio/rpp.js', 'studio/core.js', 'studio/package.js', 'studio/nullfx/fx/params.json', '.github/workflows/pc-tests.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The script parses (Windows PowerShell 5.1 and pwsh)
+        shell: pwsh
+        run: |
+          $f = 'tools/pc-tests/run-pc-tests.ps1'
+          $e = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$e) | Out-Null
+          if ($e) { $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+          powershell -NoProfile -Command "`$e=`$null; [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path '$f'), [ref]`$null, [ref]`$e) | Out-Null; if (`$e) { `$e; exit 1 }"
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: The pack on Windows paths, made and read back
+        shell: pwsh
+        run: |
+          node tools/pc-tests/reaper-pack.js make "$env:RUNNER_TEMP\pack"
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item "$env:RUNNER_TEMP\pack\studio.rpp" "$env:RUNNER_TEMP\pack\reaper.rpp"
+          node tools/pc-tests/reaper-pack.js back "$env:RUNNER_TEMP\pack"
+          if ($LASTEXITCODE) { exit 1 }
+
+  lua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get install -y -qq lua5.4
+      - name: check.lua and the expect.lua it reads parse
+        run: |
+          node tools/pc-tests/reaper-pack.js make "$RUNNER_TEMP/pack"
+          luac5.4 -p tools/pc-tests/check.lua "$RUNNER_TEMP/pack/expect.lua"
+          lua5.4 -e "local t = dofile('$RUNNER_TEMP/pack/expect.lua'); assert(#t.tracks == 3 and #t.master == 1, 'shape')"
