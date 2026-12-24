@@ -6,6 +6,8 @@ Press `Add a feed` and type a site or feed address, even a YouTube channel, then
 
 Moving from another reader? Use `Import from another reader (OPML)`, or `Import from FreshRSS or Miniflux` to bring your subscriptions, starred articles and what you have read straight from your own server. Newsletters you get by email can come in too: see Newsletters from Mail below.
 
+Reader starts with the folder `From the orOS makers`: the news of orOS, NULL JSFX, koulaxizis.gr and Γλαρόλυκοι, each feed with its language (EN or EL) in its name. Unsubscribe from any of them, or delete the folder, and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back.
+
 ## Read
 - The side panel has `All articles`, `Starred`, `Read later`, your folders and feeds with unread counts, and your tags and watched words. On a phone, open it with the menu button.
 - Tap or click an article to read it and mark it read. Audio and video in an article play right there.

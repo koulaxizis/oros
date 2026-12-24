@@ -774,7 +774,8 @@
     sort: { def: "new", ok: function (v) { return v === "new" || v === "old"; } },
     relay: { def: "", ok: function (v) { return v === "" || normRelayUrl(v) === v; } },
     view: { def: "list", ok: function (v) { return v === "list" || v === "cards" || v === "mag"; } },
-    dedup: { def: 1, ok: function (v) { return v === 0 || v === 1; } }
+    dedup: { def: 1, ok: function (v) { return v === 0 || v === 1; } },
+    starter: { def: 0, ok: function (v) { return isInt(v) && v >= 0 && v <= 1000; } }
   };
 
   function normRelayUrl(u) {
@@ -1060,6 +1061,68 @@
     });
   }
 
+  // ---------- 6b. Starter feeds (STARTER-1, Chris 2026-12-24) ----------
+  // Every Reader starts with the feeds of the projects orOS comes from,
+  // in one folder; each feed's title carries its language. Added once
+  // per account: the synced setting "starter" says up to which list
+  // version this account has had them (a new entry gets a higher
+  // `since`, so a later release adds only what is new). The folder id
+  // is fixed and every added record carries the fixed stamp STARTER_M
+  // (1, older than any real change), so two devices adding them write
+  // the same records, and any unsubscribe, folder delete or edit, even
+  // one from before this list existed, wins over them on every device
+  // for good. "Add again" (restoreStarter)
+  // stamps them now, like a new subscription.
+  var STARTER_VER = 1;
+  var STARTER_M = 1;
+  var STARTER_FOLDER = "dorosmakers";
+  var STARTER_NAME = { en: "From the orOS makers", el: "Από τους δημιουργούς του orOS" };
+  var STARTER = [
+    { url: "https://useoros.online/whatsnew/en.xml", title: "orOS · EN", site: "https://useoros.online/", since: 1 },
+    { url: "https://useoros.online/whatsnew/el.xml", title: "orOS · EL", site: "https://useoros.online/", since: 1 },
+    { url: "https://nulljsfx.tech/whatsnew/en.xml", title: "NULL JSFX · EN", site: "https://nulljsfx.tech/", since: 1 },
+    { url: "https://nulljsfx.tech/whatsnew/el.xml", title: "NULL JSFX · EL", site: "https://nulljsfx.tech/", since: 1 },
+    { url: "https://koulaxizis.gr/feed.xml", title: "koulaxizis.gr · EL", site: "https://koulaxizis.gr/", since: 1 },
+    { url: "https://glarolykoi.net/feed/", title: "Γλαρόλυκοι · EL", site: "https://glarolykoi.net/", since: 1 }
+  ];
+  function starterName(lang) { return STARTER_NAME[lang] || STARTER_NAME.en; }
+  // data → true when it changed. Adds the entries newer than the
+  // account's "starter" version that are not here and not removed
+  // since, then records the version.
+  function seedStarter(data, lang) {
+    var have = setting(data, "starter");
+    if (have >= STARTER_VER) return false;
+    addStarter(data, lang, STARTER_M, function (x) { return x.since > have; }, true);
+    data.set.starter = { v: STARTER_VER, m: Math.max(STARTER_M, data.set.starter ? data.set.starter.m + 1 : 0) };
+    return true;
+  }
+  // The "Add again" button: every starter feed not here, stamped now
+  // (newer than its tombstone). → number of feeds added.
+  function restoreStarter(data, lang, now) {
+    return addStarter(data, lang, now, function () { return true; }, false);
+  }
+  function addStarter(data, lang, m, want, keepTombs) {
+    var list = STARTER.filter(want), added = 0;
+    if (!list.length) return 0;
+    var folder = folderById(data, STARTER_FOLDER);
+    var ftomb = data.tombs["d:" + STARTER_FOLDER] || 0;
+    var fid = "";
+    if (folder) fid = folder.id;
+    else if (!(keepTombs && ftomb >= m) && data.folders.length < MAX_FOLDERS) {
+      data.folders.push({ id: STARTER_FOLDER, name: starterName(lang), ord: 1000, m: Math.max(m, ftomb + 1) });
+      fid = STARTER_FOLDER;
+    }
+    list.forEach(function (x) {
+      var id = feedId(x.url), tomb = data.tombs["f:" + id] || 0;
+      if (!id || feedById(data, id) || data.feeds.length >= MAX_FEEDS) return;
+      if (keepTombs && tomb >= m) return;            // removed by the person: stays removed
+      data.feeds.push({ id: id, url: x.url, title: x.title, site: x.site, folder: fid, img: -1, full: 0,
+                        m: Math.max(m, tomb + 1) });
+      added++;
+    });
+    return added;
+  }
+
   function newId(prefix, now, rnd) {
     var r = (rnd !== undefined ? rnd : Math.random()).toString(36).slice(2, 10);
     while (r.length < 6) r += "0";
@@ -1234,6 +1297,8 @@
     setting: setting, putSetting: putSetting, feedById: feedById, folderById: folderById, savedById: savedById,
     sortFolders: sortFolders, isRead: isRead, markItems: markItems, markAllBefore: markAllBefore, compact: compact,
     newId: newId, nextDelay: nextDelay,
+    STARTER: STARTER, STARTER_VER: STARTER_VER, STARTER_M: STARTER_M, STARTER_FOLDER: STARTER_FOLDER,
+    seedStarter: seedStarter, restoreStarter: restoreStarter, starterName: starterName,
     MAX_TAGS: MAX_TAGS, MAX_RULES: MAX_RULES, MAX_ITEM_TAGS: MAX_ITEM_TAGS,
     normTag: normTag, normRule: normRule, fold: fold, parseQuery: parseQuery, emptyQuery: emptyQuery,
     matchQuery: matchQuery, ruleMatches: ruleMatches, ruleActions: ruleActions, notifyFor: notifyFor, applyRuleRead: applyRuleRead,

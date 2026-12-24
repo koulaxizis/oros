@@ -611,3 +611,76 @@ test("relay web: per-response and per-call size limits", async () => {
   assert.equal(s.res.filter((x) => x.status === 200).length, 3);
   assert.equal(s.res.filter((x) => x.err === "budget").length, 1);
 });
+
+// ---------- STARTER-1: the orOS makers' feeds, once per account ----------
+test("seedStarter: adds the projects' feeds once, in one folder, with their language in the title", () => {
+  const d = C.emptyData();
+  assert.equal(C.seedStarter(d, "el"), true);
+  const m = C.merge(d, null);
+  assert.equal(m.feeds.length, C.STARTER.length);
+  assert.ok(m.feeds.every((f) => f.folder === C.STARTER_FOLDER && f.m === C.STARTER_M));
+  assert.ok(m.feeds.every((f) => / · (EN|EL)$/.test(f.title)));
+  assert.equal(C.folderById(m, C.STARTER_FOLDER).name, "Από τους δημιουργούς του orOS");
+  assert.equal(C.setting(m, "starter"), C.STARTER_VER);
+  assert.equal(C.seedStarter(m, "el"), false, "a second open adds nothing");
+  for (const x of C.STARTER) assert.equal(C.normUrl(x.url), x.url);
+});
+
+test("seedStarter: two devices write the same records, so the merge is one copy", () => {
+  const a = C.emptyData(), b = C.emptyData();
+  C.seedStarter(a, "en");
+  C.seedStarter(b, "en");
+  assert.deepEqual(C.merge(a, null), C.merge(b, null));
+  const m = C.merge(a, b);
+  assert.equal(m.feeds.length, C.STARTER.length);
+  assert.equal(m.folders.length, 1);
+  const c = C.emptyData();
+  C.seedStarter(c, "el");               // other language: still one folder
+  assert.equal(C.merge(m, c).folders.length, 1);
+});
+
+test("seedStarter: a feed the person removed never comes back, on any device", () => {
+  const a = C.emptyData();
+  C.seedStarter(a, "en");
+  const gone = a.feeds[0].id;
+  a.feeds = a.feeds.filter((f) => f.id !== gone);
+  a.tombs["f:" + gone] = NOW;
+  // a fresh device seeds before its first sync
+  const b = C.emptyData();
+  C.seedStarter(b, "en");
+  const m = C.merge(a, b);
+  assert.equal(C.feedById(m, gone), null);
+  assert.equal(m.feeds.length, C.STARTER.length - 1);
+  // and an old device that dropped the "starter" setting makes a new device seed again: still gone
+  const old = C.merge(m, null);
+  delete old.set.starter;
+  assert.equal(C.seedStarter(old, "en"), true);
+  assert.equal(C.feedById(C.merge(old, null), gone), null);
+});
+
+test("seedStarter: a deleted folder stays deleted; feeds already here are kept as they are", () => {
+  const d = C.emptyData();
+  const mine = C.feedId(C.STARTER[0].url);
+  d.feeds.push({ id: mine, url: C.STARTER[0].url, title: "My orOS", site: "", folder: "", img: -1, m: NOW });
+  d.tombs["d:" + C.STARTER_FOLDER] = NOW;
+  C.seedStarter(d, "en");
+  const m = C.merge(d, null);
+  assert.equal(C.folderById(m, C.STARTER_FOLDER), null);
+  assert.equal(C.feedById(m, mine).title, "My orOS");
+  assert.ok(m.feeds.filter((f) => f.id !== mine).every((f) => f.folder === ""));
+});
+
+test("restoreStarter: adds back what was removed, newer than its tombstone", () => {
+  const d = C.emptyData();
+  C.seedStarter(d, "en");
+  const gone = d.feeds[1].id;
+  d.feeds = d.feeds.filter((f) => f.id !== gone);
+  d.tombs["f:" + gone] = NOW;
+  d.folders = [];
+  d.tombs["d:" + C.STARTER_FOLDER] = NOW;
+  assert.equal(C.restoreStarter(d, "en", NOW + 5), 1);
+  const m = C.merge(d, null);
+  assert.ok(C.feedById(m, gone));
+  assert.ok(C.folderById(m, C.STARTER_FOLDER));
+  assert.equal(C.restoreStarter(m, "en", NOW + 6), 0);
+});

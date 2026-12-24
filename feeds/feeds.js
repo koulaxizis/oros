@@ -181,6 +181,7 @@
       "set.view": "List style", "set.dedup": "Show a story that two feeds carry only once",
       "set.width": "Text width", "set.w1": "Narrow", "set.w2": "Normal", "set.w3": "Wide",
       "set.more": "More", "set.rules": "Rules and watched words", "set.stats": "Statistics",
+      "set.starter": "Add the orOS makers' feeds", "set.starterDone": "{n} feeds added to “{name}”.", "set.starterNone": "All the orOS makers' feeds are already here.",
       "feed.full": "Load the full article when I open one", "feed.stats": "About {n} articles a week · latest {when}",
       "feed.statsNone": "No articles on this device yet.", "feed.quiet": "Nothing new for six months.",
       "feed.broken": "It has been failing for a week.",
@@ -320,6 +321,7 @@
       "set.view": "Εμφάνιση λίστας", "set.dedup": "Ένα άρθρο που έχουν δύο feeds να φαίνεται μία φορά",
       "set.width": "Πλάτος κειμένου", "set.w1": "Στενό", "set.w2": "Κανονικό", "set.w3": "Φαρδύ",
       "set.more": "Περισσότερα", "set.rules": "Κανόνες και λέξεις παρακολούθησης", "set.stats": "Στατιστικά",
+      "set.starter": "Προσθήκη των feeds των δημιουργών του orOS", "set.starterDone": "Προστέθηκαν {n} feeds στο «{name}».", "set.starterNone": "Όλα τα feeds των δημιουργών του orOS είναι ήδη εδώ.",
       "feed.full": "Φόρτωση ολόκληρου του άρθρου όταν το ανοίγω", "feed.stats": "Περίπου {n} άρθρα την εβδομάδα · τελευταίο {when}",
       "feed.statsNone": "Δεν υπάρχουν άρθρα σε αυτή τη συσκευή ακόμη.", "feed.quiet": "Τίποτα καινούριο εδώ και έξι μήνες.",
       "feed.broken": "Αποτυγχάνει εδώ και μία εβδομάδα.",
@@ -2416,6 +2418,19 @@
     stb.id = "set-stats";
     stb.disabled = !data.feeds.length;
     more.appendChild(stb);
+    // STARTER-1: the projects' own feeds again, after removing them
+    var stf = button(t("set.starter"), "small", function () {
+      var n = C.restoreStarter(data, LANG, now());
+      if (!n) { showToast(t("set.starterNone")); return; }
+      dlg.close();
+      saveData();
+      var d = C.folderById(data, C.STARTER_FOLDER);
+      renderAll();
+      showToast(t("set.starterDone", { n: n, name: d ? d.name : "" }));
+      refresh(null, false);
+    });
+    stf.id = "set-starter";
+    more.appendChild(stf);
     dlg.appendChild(more);
     // STRUCT-4: one relay address for all of orOS, set in Settings ›
     // Connected services › orOS relay; Feeds shows it and links there.
@@ -3765,6 +3780,7 @@
 
   function boot() {
     load();
+    if (C.seedStarter(data, LANG)) saveData();   // STARTER-1: the projects' feeds, once per account
     moveRelay();
     loadPrefs();
     loadState();
