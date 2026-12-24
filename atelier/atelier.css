@@ -828,3 +828,18 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
 .mn-part .mn-h { margin-top: 8px; }
 .mn-offer { border: 1px dashed var(--line, #ccd); border-radius: 10px; padding: 8px 10px; margin-top: 6px; }
 .mn-offer .hint { margin: 4px 0 6px; }
+/* ATM-2: search the photos, ≈ finds similar ones */
+.pm-q { width: 100%; }
+.pm-out:empty { display: none; }
+.pm-out { margin-top: 6px; }
+.pm-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.pm-self { grid-template-columns: repeat(auto-fill, minmax(88px, 120px)); margin-bottom: 8px; }
+.pm-self .up-sim { display: none; }
+.up-cell { position: relative; min-width: 0; }
+.up-cell .up-tile { width: 100%; }
+.up-sim {
+  position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: inherit;
+  font-size: 16px; line-height: 1; cursor: pointer; opacity: .85;
+}
+.up-sim:hover, .up-sim:focus-visible { opacity: 1; border-color: var(--accent); }

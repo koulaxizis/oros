@@ -25,6 +25,7 @@
     "atelier/magicdesign.js",
     "atelier/meaning.js",
     "atelier/packs.js",
+    "atelier/photomeaning.js",
     "atelier/presets.js",
     "atelier/recipes.js",
     "atelier/search.js",

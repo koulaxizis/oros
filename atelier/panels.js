@@ -382,12 +382,9 @@
     if (AT.video) s.appendChild(btn("btn block", t("vd.upload"), function () { AT.video.upload(); }));
     s.appendChild(el("p", "hint", t("up.hint")));
     body.appendChild(s);
-    var ids = sessionUploads.slice();
-    AT.data().docs.forEach(function (d) { AX.assetIds(d).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
-    var s2 = sec(t("up.used"));
-    if (!ids.length) s2.appendChild(el("p", "hint", t("up.none")));
-    var g = el("div", "up-grid");
-    ids.forEach(function (id) {
+    // ATM-2: search the pictures by what is in them, and ≈ finds the ones like a picture
+    var PM = AT.photoMeaning;
+    function upTile(id) {
       var b = el("button", "up-tile");
       b.type = "button";
       var img = el("img"); img.alt = "";
@@ -399,8 +396,19 @@
           AT.io.placePhoto({ id: id, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height, name: "" });
         });
       });
-      g.appendChild(b);
-    });
+      if (!PM || !A.ID_RE.test(id)) return b;
+      var cell = el("div", "up-cell");
+      cell.appendChild(b);
+      cell.appendChild(PM.simButton(id));
+      return cell;
+    }
+    if (PM) { var pmHost = el("div"); body.appendChild(pmHost); PM.block(pmHost, upTile); }
+    var ids = sessionUploads.slice();
+    AT.data().docs.forEach(function (d) { AX.assetIds(d).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
+    var s2 = sec(t("up.used"));
+    if (!ids.length) s2.appendChild(el("p", "hint", t("up.none")));
+    var g = el("div", "up-grid");
+    ids.forEach(function (id) { g.appendChild(upTile(id)); });
     s2.appendChild(g);
     body.appendChild(s2);
     var s3 = sec(t("fm.h"));
