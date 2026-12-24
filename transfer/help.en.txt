@@ -44,6 +44,20 @@ Transfer sends big files and whole folders from the orOS disk, or from this devi
 - Mail sends it with your own account from this device: orOS must be open here at that time (any app, Mail may be closed). If orOS is closed, it goes out the next time orOS opens on this device. You get a notification when it has gone.
 - To change or cancel it before then, use `Mail's Outbox` (`Edit` or `Delete`). `Delete now` deletes the files: the link in the email then no longer works.
 
+## No internet: meet with QR codes
+- When there is no internet but both devices are on the same Wi-Fi (or one is on the other's hotspot), choose the files in `Send` and press `No internet? Meet with QR codes`. Nothing goes through the orOS relay.
+- On the other device open `Receive` › `No internet? Scan a code` and point its camera at the code. It then shows a code of its own: press `Scan its code` on the sending device and point it there. The list arrives and the rest is as usual (Accept, then the files go directly, end-to-end encrypted).
+- Without a camera, `Copy as text` on one device and paste the text on the other (in the code field of `Receive`, or under `Scan its code`).
+- One person at a time: for the next one, start again. If the two cannot reach each other (another network, a guest network that keeps devices apart), they are told so.
+
+## Nearby: phones and computers on the same Wi-Fi
+- `Nearby` sends and receives files with phones and computers on the same network that run [LocalSend](https://localsend.org) (free, for Android, iPhone, Windows, Mac and Linux) or orOS. No internet, no account, no relay: the files go straight between the two devices. It needs orOS Bridge 0.19 or later on this computer (`Get orOS Bridge` when it is missing).
+- Tick `Visible to devices nearby`. The first time, type the code that the orOS Bridge window shows. Devices nearby then see this computer under the name shown under the switch, and `Devices nearby` lists the ones found (`Look again` asks again).
+- To send: choose files in `Send` (from the orOS disk or this device), come back to `Nearby` and press `Send` next to a device. The other device asks its person first; `Stop` ends it. If it asks for a PIN, type it in the field that appears and send again.
+- To receive: whoever sends to this computer is asked about first, in a card at the bottom of orOS, whichever app is open: who, how many files and how big, with `Accept` and `Decline`. Without an answer in a minute the answer is no. Accepted files go into Files › Transfers, in a folder with the day and time; files over 200 MB stay only on this computer in Downloads › orOS Nearby, where the computer keeps a copy of everything that came.
+- In the orOS Android app, `Nearby` opens the phone's own `Files nearby` screen: the same LocalSend sending and receiving, with no orOS Bridge, while that screen is open. Android's share menu also offers `orOS Nearby` for files from any app. What you accept there goes to the phone's Downloads › orOS Nearby.
+- It is off until you turn it on, on each computer. Sends to phones that use LocalSend's encryption check that the phone is the one that announced itself. Files sent to this computer come unencrypted over the local network (as LocalSend's own unencrypted mode).
+
 ## History
 - `History` lists the finished transfers, newest first: when, to or from which device, how many files and how big, and where they went. `Open` shows a folder that arrived on the orOS disk.
 - The history keeps only the names of the top files and folders, never their contents, and syncs with your other devices. `Clear history` (press it twice) empties it everywhere.

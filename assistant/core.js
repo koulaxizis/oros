@@ -3104,7 +3104,7 @@
   var RC_NUM = ["pct", "scale", "dpi", "t", "b", "i", "o", "bright", "contrast", "sat", "warmth", "tint", "fade", "sepia", "vignette",
                 "r", "amt", "v", "size", "opacity", "lead", "track",
                 "sb", "sa", "fi", "n", "page", "first", "last", "mm"];
-  var RC_BOOL = ["cs", "word", "copies", "stop", "bleed", "marks", "spreads", "mono", "up", "flow"];
+  var RC_BOOL = ["cs", "word", "copies", "stop", "bleed", "marks", "spreads", "mono", "up", "flow", "by_side"];
   function recipeTool(apps) {
     var props = { op: { type: "string", description: "The step's name (see the list above)." } };
     RC_STR.forEach(function (k) { props[k] = { type: "string" }; });
@@ -3913,6 +3913,26 @@
     name: "newsletter_subscribers",
     description: "Adds people to a Newsletter list through Newsletter's own import rules: someone already on it stays as they are; someone who unsubscribed, bounced or was deleted for good is never added again; people with status off, bounce or spam are only marked left or kept out for good. basis optin: Newsletter sends each new person an e-mail to confirm, double opt-in; consent or customer need consent_note. Counts only come back, never an address. The user applies it on a card; nothing is saved before that. The card has Undo.",
     params: {"type":"object","properties":{"list":{"type":"string","description":"The list's name or id; may be left out when Newsletter has one list."},"people":{"type":"array","minItems":1,"maxItems":1000,"items":{"type":"object","properties":{"email":{"type":"string","maxLength":254,"description":"The person's e-mail address."},"name":{"type":"string","maxLength":120,"description":"Their name, if known."},"tags":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":40},"description":"Their tags (groups pick subscribers by tag), e.g. [\"Πελάτες\"]."},"language":{"type":"string","enum":["en","el"],"description":"The language they read."},"status":{"type":"string","enum":["on","off","bounce","spam"],"description":"Their status on the other platform: on (default), off = unsubscribed, bounce, spam; anything but on is never added."}},"required":["email"],"additionalProperties":false}},"basis":{"type":"string","enum":["optin","consent","customer"],"description":"optin: they get an e-mail to confirm, double opt-in; consent: they already agreed (e.g. confirmed on another platform); customer: your customers."},"consent_note":{"type":"string","maxLength":120,"description":"Required with consent or customer: where and when they agreed, e.g. \"MailerLite group Customers, confirmed, export 2026-12-15\"."},"source":{"type":"string","enum":["manual","platform","shop","csv","form"],"description":"Where they come from (platform: another newsletter platform)."},"tags":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":40},"description":"Tags added to everyone in this call."}},"required":["people","basis"],"additionalProperties":false}
+  };
+
+  // NL-TOOLS (Chris 2026-12-22): the gate's newsletter_series and
+  // newsletter_issues, same names and arguments, with gate/gate.js's
+  // nlSeriesRead / nlSeries / nlIssuesRead / nlIssues after Apply on a card;
+  // Undo with nlGroupsUndo.
+  var TOOL_NL_SERIES = {
+    name: "newsletter_series",
+    description: "Newsletter's series of mails: templates sent a number of days after someone enters (trigger signup, tag, order or no_order). " +
+      "Without series: each list's series with their mails and people counts (in it, finished, left, late), and the templates. " +
+      "With series: makes or changes series by name, all or none; it never turns one on (the user does, in Newsletter); a new trigger or tag turns one off, turn_off turns one off. " +
+      "The user applies it on a card; nothing is saved before that. The card has Undo.",
+    params: {"type":"object","properties":{"list":{"type":"string","description":"The list's name or id; may be left out when Newsletter has one list."},"series":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","properties":{"name":{"type":"string","maxLength":120,"description":"The series' name, e.g. \"Welcome\"; an existing series of the list by this name is changed."},"new_name":{"type":"string","maxLength":120,"description":"Renames the existing series to this."},"trigger":{"type":"string","enum":["signup","tag","order","no_order"],"description":"What starts it (default signup for a new series)."},"tag":{"type":"string","maxLength":40,"description":"trigger tag: the tag that starts it."},"include_current":{"type":"boolean","description":"trigger tag: also people who already have the tag when the owner turns it on (default false)."},"first_order_only":{"type":"boolean","description":"trigger order: only after a person's first order."},"again_months":{"type":"integer","minimum":0,"maximum":36,"description":"trigger order: a person gets it again after a new order at least this many months after the last time (0 = only once)."},"months":{"type":"integer","minimum":3,"maximum":60,"description":"trigger no_order: months without an order (default 12)."},"per_day":{"type":"integer","minimum":1,"maximum":500,"description":"trigger no_order: at most this many people start it a day (default 20)."},"steps":{"type":"array","minItems":1,"maxItems":10,"description":"The mails, required for a new series: each a template (its name) and the days after the start (0 = the same day).","items":{"type":"object","properties":{"template":{"type":"string","maxLength":120,"description":"The template's name or id."},"days":{"type":"integer","minimum":0,"maximum":365,"description":"Days after the start."}},"required":["template","days"],"additionalProperties":false}},"turn_off":{"type":"boolean","description":"true: turns the series off (no more of its mails until the owner turns it on again)."}},"required":["name"],"additionalProperties":false}}},"additionalProperties":false}
+  };
+  var TOOL_NL_ISSUES = {
+    name: "newsletter_issues",
+    description: "Newsletter's issues and templates. Without save_as_template or new: each list's issues with status, dates, how many got it and how many unsubscribed, bounced or marked spam afterwards (no opens or clicks), and the template names. " +
+      "save_as_template keeps an issue as a template; new makes a template or a draft issue from HTML (cleaned by Newsletter). A draft is never sent from here. " +
+      "The user applies it on a card; nothing is saved before that. The card has Undo.",
+    params: {"type":"object","properties":{"list":{"type":"string","description":"The list's name or id (reading: one list; new draft: its list); may be left out when Newsletter has one list."},"status":{"type":"string","enum":["draft","sched","sending","paused","sent"],"description":"Reading: only issues with this status."},"limit":{"type":"integer","minimum":1,"maximum":100,"description":"Reading: at most this many issues per list (default 30)."},"save_as_template":{"type":"object","description":"Keeps an issue as a template.","properties":{"issue":{"type":"string","maxLength":200,"description":"The issue's id or subject."},"name":{"type":"string","maxLength":120,"description":"The template's name (default the subject)."}},"required":["issue"],"additionalProperties":false},"new":{"type":"object","description":"Makes a template or a draft issue from HTML.","properties":{"as":{"type":"string","enum":["template","draft"],"description":"template, or a draft issue of the list."},"name":{"type":"string","maxLength":120,"description":"The template's name (default the subject)."},"subject":{"type":"string","maxLength":200,"description":"The subject line."},"preheader":{"type":"string","maxLength":200,"description":"The short text shown after the subject in the inbox."},"html":{"type":"string","maxLength":56000,"description":"The e-mail's HTML (the whole call must stay under about 60 KB)."},"text":{"type":"string","maxLength":6000,"description":"Its plain-text version (optional; left out, Newsletter makes it from the HTML)."}},"required":["as","subject","html"],"additionalProperties":false}},"additionalProperties":false}
   };
 
   // AS-SHOP W1 (Chris 2026-11-23): the user's own WooCommerce shop of
@@ -5482,7 +5502,7 @@
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
     if (opts.invReceived) out.push(TOOL_INV_RECEIVED);   // GATE-PAR #18
     if (opts.stockGate) out.push(TOOL_STOCK_COUNT, TOOL_STOCK_SYNC);   // GATE-PAR #17
-    if (opts.nlGroups) out.push(TOOL_NL_GROUPS, TOOL_NL_SUBS);   // NL-GROUPS
+    if (opts.nlGroups) out.push(TOOL_NL_GROUPS, TOOL_NL_SUBS, TOOL_NL_SERIES, TOOL_NL_ISSUES);   // NL-GROUPS
     if (opts.data && opts.edits && Object.keys(opts.edits).length) out.push(readAppTool(Object.keys(opts.edits)), editTool(opts.edits));
     if (opts.recipes && opts.recipes.length && share()) out.push(recipeTool(opts.recipes));
     if (opts.newsletter) out.push(TOOL_NEWSLETTER, TOOL_NL_CHECK);
@@ -5635,8 +5655,8 @@
   // one. Hits carry labels: [names] from apps that have labels (an app
   // whose hits carry none has no labels and drops out). Names compare
   // without case and accents; the seed labels (Personal, Work, Family)
-  // answer to their English, Greek and German names.
-  var LABEL_SEEDS = [["personal", "προσωπικο", "privat"], ["work", "εργασια", "arbeit"], ["family", "οικογενεια", "familie"]];
+  // answer to their English and Greek names.
+  var LABEL_SEEDS = [["personal", "προσωπικο"], ["work", "εργασια"], ["family", "οικογενεια"]];
   function foldLabel(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   }
@@ -5828,7 +5848,7 @@
                (opts.tz ? " (" + opts.tz + ")" : "");
     var lines = [
       "You are the assistant inside orOS, an offline-first personal operating system that runs in the browser, with apps for notes, tasks, calendar, contacts, documents, money, health and more.",
-      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek", de: "German" }[opts.lang] || "English") +
+      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek" }[opts.lang] || "English") +
         "; answer in the language the user writes in.",
       "Keep answers short and practical. You may use simple Markdown: **bold**, lists, `code`, code blocks. No tables, no images, no HTML.",
       // AS-EL (Chris 2026-11-27: «σπορά λέξεων», «Κάλλιστα κατάσταση», «ο στυλ»)
@@ -5925,6 +5945,11 @@
     if (!opts.builtin && !opts.chatOnly && opts.history) {
       lines.push("Questions about what you changed before (\"what did you change yesterday?\", \"undo what you added to my calendar\") are answered with change_history: it lists what was added, changed or linked on this device in the last 30 days. " +
         "Tell it from the result, briefly. When the user asks you to undo something you changed, call undo_change (last: true for what you just did, or ids from change_history): the user presses Undo once on its card. Changes from other devices or older than 30 days are not there.");
+    }
+    // ASK-AI (Chris 2026-12-21): the right-click menu's "Ask the AI to…"
+    if (!opts.builtin && opts.data) {
+      lines.push("A message whose first line is in square brackets came from the right-click menu of an app: that line (in the user's language) names the app, what the user right-clicked, its ids (read_in_app's element, clip, track or item ids), its document and its ref (read_item / change_item). " +
+        "The words after it are about exactly that: act on it only, in that app (read_in_app, then edit_in_app with those ids; change_item for a ref). In an app without read_in_app (To-Do, Calendar, Kanban, Notes, Budget, Contacts, Files…) find the item with search_data by its app and the words in quotes, then change it with change_item or that app's own tool with the ref it returns. When the line says read only, change nothing and answer.");
     }
     if (!opts.builtin && opts.edits && opts.edits.length) {
       lines.push("To change anything in the user's documents in " + opts.edits.join(", ") + " (texts, fonts, colours, photos, positions, layers, pages, backgrounds, bleed), read the document with read_in_app and change it with edit_in_app; never give the user manual steps for what a command does. " +

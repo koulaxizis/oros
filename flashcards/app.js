@@ -95,7 +95,7 @@
       "f.media": "Pictures and sounds", "f.vq": "Voice for the front", "f.va": "Voice for the back",
       "f.vAuto": "Automatic", "f.vNone": "This device has no voices installed for Read aloud. Voices come with the operating system.",
       "f.autoplay": "Play card sounds by themselves",
-      "f.fmtHint": "**bold**, *italic*, lines starting with - or 1. become lists.",
+      "f.fmtHint": "**bold**, *italic*, lines starting with - or 1. become lists, $x^2$ an equation.",
       "m.missing": "Not on this device yet",
       "m.badtype": "Pictures (JPEG, PNG, WebP, GIF) and sounds (MP3, OGG, Opus, M4A, WAV, WebM) only.",
       "m.toobig": "The file is too big (sounds up to 10 MB).",
@@ -230,7 +230,7 @@
       "f.media": "Εικόνες και ήχοι", "f.vq": "Φωνή για το μπροστά μέρος", "f.va": "Φωνή για το πίσω μέρος",
       "f.vAuto": "Αυτόματα", "f.vNone": "Η συσκευή δεν έχει εγκατεστημένες φωνές για ανάγνωση. Οι φωνές έρχονται με το λειτουργικό σύστημα.",
       "f.autoplay": "Οι ήχοι της κάρτας παίζουν μόνοι τους",
-      "f.fmtHint": "**έντονα**, *πλάγια*, γραμμές που ξεκινούν με - ή 1. γίνονται λίστες.",
+      "f.fmtHint": "**έντονα**, *πλάγια*, γραμμές που ξεκινούν με - ή 1. γίνονται λίστες, $x^2$ εξίσωση.",
       "m.missing": "Δεν έχει φτάσει ακόμα σε αυτή τη συσκευή",
       "m.badtype": "Μόνο εικόνες (JPEG, PNG, WebP, GIF) και ήχοι (MP3, OGG, Opus, M4A, WAV, WebM).",
       "m.toobig": "Το αρχείο είναι πολύ μεγάλο (ήχοι ως 10 MB).",
@@ -1238,6 +1238,10 @@
   function drawRuns(parent, text) {
     C.fmtInline(text).forEach(function (r) {
       var node = document.createTextNode(r.t);
+      if (window.OrosMath && window.OrosMath.has(r.t)) {   // AUT-5: $...$ equations
+        node = document.createDocumentFragment();
+        window.OrosMath.append(document, node, r.t);
+      }
       if (r.i) { var em = el("em"); em.appendChild(node); node = em; }
       if (r.b) { var st = el("strong"); st.appendChild(node); node = st; }
       if (r.gap || r.ans) { var sp = el("span", r.gap ? "gap" : "ans"); sp.appendChild(node); node = sp; }
@@ -1290,6 +1294,7 @@
         box.appendChild(mbox);
       }
     });
+    if (window.OrosMath) window.OrosMath.typeset(box);
     return auds;
   }
   // Card sounds play one after the other (device setting, on by default).
@@ -1750,6 +1755,22 @@
       b.addEventListener("click", function () { applyFormat(lastArea, f[2]); });
       fbar.appendChild(b);
     });
+    if (window.OrosMath) {   // AUT-5: the equation window puts $...$ at the caret
+      var mb = el("button", "chip small fmt-math", "∑");
+      mb.type = "button";
+      mb.setAttribute("aria-label", window.OrosMath.t("btn"));
+      mb.title = window.OrosMath.t("btn");
+      mb.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
+      mb.addEventListener("click", function () {
+        var ar = lastArea, s0 = ar.selectionStart, e0 = ar.selectionEnd;
+        window.OrosMath.palette({ onInsert: function (str) {
+          ar.focus();
+          ar.setSelectionRange(s0, e0);
+          window.OrosMath.insert(ar, str);
+        } });
+      });
+      fbar.appendChild(mb);
+    }
     fbar.appendChild(el("span", "hint", t("f.fmtHint")));
     function applyFormat(ar, how) {
       var s = ar.selectionStart, en = ar.selectionEnd, v = ar.value, ins;

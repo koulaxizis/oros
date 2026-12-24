@@ -17,6 +17,9 @@
 //             RS_ROUTE: the contracts key, never ck/cs)
 //           POST /v1 { op: "ext", p: "tol", env: "test" | "live", key, reqs: [...] }
 //           POST /v1 { op: "ext", p: "mlite" | "mchimp" | "brevo" | "hubspot" | "pdrive" | "stripe" | "todoist" | "github" | "printful" | "buffer" | "raindrop" | "notion" | "ebank", key, reqs: [...] }
+//           POST /v1 { op: "ext", p: "cfai", key, reqs: [...] }   (AIQ-1: Cloudflare Workers AI
+//             usage, https://api.cloudflare.com/client/v4<path>, Bearer; only the token check and
+//             one fixed GraphQL query CF_Q with variables { a: account id, d: day }; ≤ 256 KB back)
 //           POST /v1 { op: "ext", p: "trello" | "paypal", key, token, reqs: [...] }
 //           POST /v1 { op: "ext", p: "toggl" | "clockify", key, reqs: [...] }, { p: "harvest", key, token (the account id), reqs }
 //   Toggl https://api.track.toggl.com/api/v9<path> (Basic key:api_token), Clockify
@@ -82,7 +85,9 @@ const LIMITS_BY = {
   // a batch of subscribers (≤ 250 or 50 per request)
   mlite: { reqBytes: 64 * 1024 },
   mchimp: { reqBytes: 64 * 1024 },
-  brevo: { reqBytes: 64 * 1024 }
+  brevo: { reqBytes: 64 * 1024 },
+  // AIQ-1: one day's neurons are a few hundred bytes; the CPU rule caps the rest
+  cfai: { bodyOut: 256 * 1024, reqs: 2 }
 };
 function lim(p, k) { return LIMITS_BY[p] && LIMITS_BY[p][k] !== undefined ? LIMITS_BY[p][k] : EXT_LIMITS[k]; }
 // RS-CTR: Revenue Splitter's contracts list (POST /rs/contracts) is the
@@ -364,7 +369,24 @@ function okBfQuery(q) {
   try { t = JSON.parse(m[1]); } catch (e) { return false; }
   return typeof t === "string" && t.trim().length > 0 && t.length <= 3000 && JSON.stringify(t) === m[1];
 }
+// AIQ-1 (AI usage): Cloudflare Workers AI's neurons of one day, the same
+// query as links/core.js and aiquota.js, compared as a string (no other
+// operation, no normalising); the variables are exactly { a, d }: the
+// 32-hex account id and a real calendar day. The token is the caller's,
+// for this call only: never one of the relay's own.
+export const CF_Q = "query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){aiInferenceAdaptiveGroups(limit:100,filter:{date:$d}){sum{totalNeurons}}}}}";
+function okCfDay(d) {
+  if (typeof d !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)) return false;
+  const t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  return new Date(t).toISOString().slice(0, 10) === d;
+}
+function okCfVars(v) {
+  return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 2 &&
+    Object.prototype.hasOwnProperty.call(v, "a") && Object.prototype.hasOwnProperty.call(v, "d") &&
+    typeof v.a === "string" && /^[0-9a-f]{32}$/.test(v.a) && okCfDay(v.d);
+}
 const WHOLE = {
+  cfq: (b) => "query" in b && "variables" in b,   // AIQ-1
   bfq: (b) => "query" in b,   // AS-BF
   // AS-ML: a campaign draft names itself, its type and its one email
   mlcamp: (b) => "name" in b && "type" in b && "emails" in b,
@@ -744,6 +766,18 @@ export const PLATFORMS = {
       ["GET", /^\/time_entries$/, { from: DAY, to: DAY, page: NUM, per_page: TT_PER2000 }, null]
     ]
   },
+  // AIQ-1 (AI usage): Cloudflare Workers AI, the same row as links/core.js
+  cfai: {
+    root: "/client/v4",
+    host: "api.cloudflare.com",
+    keys: { key: /^[A-Za-z0-9_-]{30,80}$/ },
+    auth: (b) => ["Authorization", "Bearer " + b.key],
+    reads: true,
+    allow: [
+      ["GET", /^\/user\/tokens\/verify$/, null, null],
+      ["POST", /^\/graphql$/, null, { query: "cfq", variables: "cfvars" }, "cfq"]
+    ]
+  },
   // AS-BF (Assistant wave 6b, AH-4b): Buffer, the same row as links/core.js
   buffer: {
     root: "",
@@ -846,6 +880,8 @@ function okVal(kind, v) {
   if (kind === "mlbatch") return listOf(v, 1, 50, okMlItem);
   if (kind === "mlcname") return mlText(v, 255);
   if (kind === "bfquery") return okBfQuery(v);   // AS-BF
+  if (kind === "cfq") return v === CF_Q;            // AIQ-1
+  if (kind === "cfvars") return okCfVars(v);
   if (kind === "mlctype") return v === "regular";
   if (kind === "mlcemails") return listOf(v, 1, 1, okMlEmail);
   if (kind === "mlcgroups") return listOf(v, 1, 20, (g) => typeof g === "string" && /^[0-9]{1,20}$/.test(g));
@@ -930,7 +966,7 @@ export function validExt(b) {
   }
   // a database name only where the platform has one (Odoo)
   if (b.db !== undefined && !(pl.db && typeof b.db === "string" && DB_RE.test(b.db))) return "db";
-  if (!Array.isArray(b.reqs) || !b.reqs.length || b.reqs.length > EXT_LIMITS.reqs) return "reqs";
+  if (!Array.isArray(b.reqs) || !b.reqs.length || b.reqs.length > lim(b.p, "reqs")) return "reqs";
   // RS-CTR: a call of the contracts routes is only those, with only the contracts key
   const rsN = b.reqs.filter(r => r && rsRoute(b.p, r.path)).length;
   if (rsN && rsN !== b.reqs.length) return "reqs";
@@ -1117,7 +1153,7 @@ export async function runExt(b, fetchFn, now) {
     const timer = setTimeout(() => ctl.abort(), Math.min(lim(b.p, "timeout"), left));
     try {
       const res = await fetchFn(url, { method: r.m, headers, body, redirect: "manual", signal: ctl.signal });
-      const room = Math.max(0, Math.min(EXT_LIMITS.bodyOut, EXT_LIMITS.totalOut - outBytes));
+      const room = Math.max(0, Math.min(lim(b.p, "bodyOut"), EXT_LIMITS.totalOut - outBytes));
       outBytes += room;
       const text = room > 0 ? await readCapped(res, room) : null;
       outBytes -= room;

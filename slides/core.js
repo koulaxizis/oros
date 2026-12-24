@@ -44,7 +44,7 @@
   // A colour is either a fixed #rrggbb or a theme role, so a theme
   // change recolours the whole deck.
   var COLOR_RE = /^(#[0-9a-f]{6}|t:(bg|fg|mu|a1|a2|a3|sf))$/;
-  var KINDS = ["text", "image", "shape", "line", "table", "chart"];
+  var KINDS = ["text", "image", "shape", "line", "table", "chart", "math"];
   var SHAPES = ["rect", "ellipse"];   // what designkit/render.js and pdf.js draw
   var ROLES = ["title", "sub", "body", "body2", "cap", "cap2", "img", "quote"];
   var TRANSITIONS = ["none", "fade", "slide", "push", "wipe", "zoom"];
@@ -519,6 +519,13 @@
     } else if (x.k === "chart") {
       o.r = 0;
       o.ch = normChart(x.ch);
+    } else if (x.k === "math") {
+      // AUT-5: an equation (LaTeX, drawn by ../mathkit/mathkit.js as a picture)
+      o.r = 0;
+      var mt = x.mt && typeof x.mt === "object" ? x.mt : {};
+      o.mt = { x: cleanBlock(mt.x, 4000) || "x" };
+      if (mt.d === false) o.mt.d = false;      // inline style (smaller sums and fractions)
+      o.fc = normColor(x.fc) || "t:fg";
     }
     return o;
   }

@@ -349,9 +349,6 @@ test("generator: land tab wiring, its own synced slice, shell setLand", () => {
   const sh = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
   assert.match(sh, /setLand: function \(l\) \{/);
   assert.match(sh, /land: !pic && state\.wallpaper === "land" \? wpLandNow\(\) : null/);
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "wallpaper.js"), "utf8");
-  ["mode.art", "mode.land", "land.shape", "lst.islands", "lst.hills", "lst.garden", "land.hint", "toast.landSet"]
-    .forEach((k) => assert.ok(de.includes('"' + k + '":'), "de " + k));
 });
 
 test("RIBBON-1: glass ribbons are a style of their own, three bands in three inks", () => {

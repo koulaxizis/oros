@@ -83,6 +83,21 @@ orOS talks to them straight from your browser, or through the orOS relay when th
 
 `Use device location` and other location buttons ask your browser for permission first. The full list, with credits and licences, is in [Settings](app:settings) under `About orOS, credits and licences`.
 
+## What orOS relies on
+Everything you make lives on your devices, and orOS works without a connection. Besides the outside services above, orOS runs on a few pieces of its own. Each one is free and open like orOS, and none of them holds your data:
+- **The orOS site** (useoros.online, on GitHub Pages) is where the web orOS and its updates come from. Once opened, orOS keeps working from your device without it. orOS Portable, the orOS USB and the installed apps carry their own copy.
+- **The orOS relay** is a small Cloudflare Worker for what a browser can't do by itself. It passes mail to your mail server, reads feeds, pages and connected services that don't answer browsers, and reaches WebDAV servers that block browsers. It is also the meeting point for send links, Transfer, pairing devices, Studio Remote, households, published forms and web forms, newsletter sign-ups, notifications with orOS closed, Automations webhooks and orOS Gate. It passes things through and keeps only what a meeting point must hold until it is picked up, encrypted where it can be. Without it those features stop and everything else goes on.
+- **orOS's copies of models and data** (on GitHub Pages: speech, translation, picture and sound models, sample instruments, transit data) are downloaded only when a feature needs them, then kept on the device.
+- **Sync** goes to your own Dropbox, WebDAV or Nextcloud, never to a server of orOS.
+- **Android apps** come from orOS's own F-Droid repository, through Koulaxizis Apps.
+
+## Run your own
+You never need orOS's servers to keep what you have. If you want to depend on nothing of ours:
+- **Your own copy of orOS:** orOS Portable and the orOS USB serve orOS from your own computer or stick. Or copy the `koulaxizis/oros` repository (MIT) to your own GitHub Pages or any web host. It is plain files with nothing to build.
+- **Your own relay:** you need a Cloudflare account, and the free plan is enough. Copy the repository, then in the Cloudflare dashboard go to Workers & Pages › Create › Import a repository, with the root directory `relay`. Or run `npx wrangler deploy` in the `relay` folder. Before the first deploy, create your own D1 databases (`npx wrangler d1 create` with each name in `relay/wrangler.toml`) and put their ids there. If your orOS runs anywhere other than useoros.online, add its address to `ALLOWED_ORIGINS`. For notifications with orOS closed, add the VAPID keys as Secrets. `relay/README.md` has every step. Then put the relay's address in [Settings](app:settings) › Connected services › `orOS relay`, and it follows you to your other devices.
+- **What follows your relay:** Mail, Newsletter, Reader, Podcasts, Connected services, orOS Gate, Studio Remote and the other apps that read through a relay. A few meeting points that other people or your other devices must find at a known address stay on orOS's relay: send links, Transfer, pairing devices, households, published forms, notifications with orOS closed and Automations webhooks.
+- **Without any relay:** Transfer still sends files with no internet at all (`No internet? Meet with QR codes`), and so do Transfer › Nearby and the Android app's `Files nearby` (LocalSend). Sync works straight with a WebDAV or Nextcloud server that allows browsers.
+
 ## Working offline
 orOS saves itself and its apps on your device, so it opens and works without a connection: your apps, your data and your settings are all there.
 

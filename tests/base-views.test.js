@@ -130,7 +130,6 @@ test("the app offers the kinds and draws kanban and calendar with textContent on
   const sec = app.slice(app.indexOf("6b. Kanban and calendar"), app.indexOf("---------- 6c."));
   assert.doesNotMatch(sec, /innerHTML|insertAdjacentHTML|outerHTML/);
   for (const k of ["kind.kanban", "kind.calendar", "kb.by", "cal.by", "cal.add"]) {
-    assert.ok(read("i18n/de/base.js").includes('"' + k + '"'), "de " + k);
   }
 });
 

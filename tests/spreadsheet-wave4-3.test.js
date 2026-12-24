@@ -103,7 +103,6 @@ test("pageLabel fills the language's pattern", () => {
 
 test("every print string is there in EN, EL and DE", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "spreadsheet/spreadsheet.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n/de/spreadsheet.js"), "utf8");
   const used = new Set((src.match(/t\("pr\.[a-z.0-9]+"\)/g) || []).map((x) => x.slice(3, -2)));
   used.add("pr.hr.1"); used.add("pr.hr.n");                     /* picked by a ternary */
   assert.ok(used.size >= 20);
@@ -112,7 +111,6 @@ test("every print string is there in EN, EL and DE", () => {
   for (const k of used) {
     assert.ok(en.includes('"' + k + '":'), "EN " + k);
     assert.ok(el.includes('"' + k + '":'), "EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
 });
 

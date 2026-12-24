@@ -40,7 +40,6 @@ test("wiring: the outline gets the stored profile, and the style is read with At
   assert.match(as, /if \(n\.designs === "style"\) return readStyle\(n, cats, apps\);/);
   assert.match(as, /app\.perm === "always" \? Promise\.resolve\(true\) : askRead\(title, app\.name, text\)/);
   assert.equal((as.match(/"ed\.myStyle":/g) || []).length, 2, "EN + EL");
-  assert.ok(read("i18n/de/assistant.js").includes('"ed.myStyle":'), "DE");
   // the summary for the design's kind, as the outline gives it
   const prof = { v: 1, kinds: { square: { sum: { fonts: { title: ["Inter"] } } } } };
   assert.deepEqual(CMD.styleOf(prof, CMD.styleKind(1080, 1080)), { fonts: { title: ["Inter"] } });

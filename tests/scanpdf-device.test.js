@@ -185,13 +185,12 @@ test("device: wired into the app (script order, CSP, strings EN/EL/DE, hidden un
   assert.match(html, /connect-src[^;]*ws:\/\/127\.0\.0\.1:\*/);
   assert.match(html, /id="dev-start"[^>]*hidden/);
   assert.match(html, /id="dev-more"[^>]*hidden/);
-  const js = read("scanpdf/scanpdf.js"), de = read("i18n/de/scanpdf.js");
+  const js = read("scanpdf/scanpdf.js");
   const keys = ["btn.device", "dv.title", "dv.nobridge", "dv.old", "dv.pair", "dv.src.adf-duplex", "dv.m.lineart", "dv.read", "dv.page", "dv.got", "dv.got.one",
     "dv.e.busy", "dv.e.nopaper", "dv.e.jammed", "dv.e.cover", "dv.e.denied", "dv.e.gone", "dv.e.unsupported", "dv.e.nosane", "dv.e.other"];
   for (const k of keys) {
     const n = js.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in en and el");
-    assert.ok(de.includes('"' + k + '":'), k + " in de");
   }
   assert.ok(!/innerHTML[^;]*dv\./.test(js), "bridge text is never markup");
 });

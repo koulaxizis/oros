@@ -269,7 +269,8 @@
     menu(anchor, [
       { label: t("add.device"), icon: UI.device, fn: pickDevice },
       { label: t("add.disk"), icon: UI.disk, fn: pickDisk },
-      { label: t("add.cat"), icon: UI.globe, fn: function () { LIB.catalog.open(); } }
+      { label: t("add.cat"), icon: UI.globe, fn: function () { LIB.catalog.open(); } },
+      { label: t("add.zim"), icon: UI.book, fn: function () { if (LIB.zim) LIB.zim.open(); } }
     ]);
   }
   function moreMenu(anchor) {

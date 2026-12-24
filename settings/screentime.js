@@ -7,7 +7,7 @@
 // longest first), the last 7 days as columns and Clear history.
 // Owns no data: every change goes through ctx.set() to the shell.
 // The picked day lives in memory only (R10). Strings used only here
-// are added to SettingsCore's tables on load (German: i18n/de pack).
+// are added to SettingsCore's tables on load (a pack language: its i18n/<code> pack).
 // ============================================================
 (function () {
   "use strict";
@@ -98,7 +98,7 @@
   var C, LANG, t, el, card, row, switchBtn, actions, confirmBtn, set, render, select, button;
 
   var stPick = null;
-  function stLocale() { return LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB"; }
+  function stLocale() { return LANG === "el" ? "el-GR" : "en-GB"; }
   function stDayDate(key) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();

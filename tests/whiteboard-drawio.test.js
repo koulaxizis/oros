@@ -181,11 +181,9 @@ test("Assistant: mermaid draws to the right of the board; bad text goes back to 
 
 test("the app speaks of draw.io and Mermaid in EN, EL and DE, exports .drawio, loads diagram.js on use, and the help says so", () => {
   const app = fs.readFileSync(path.join(__dirname, "../whiteboard/app.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "../i18n/de/whiteboard.js"), "utf8");
   ["m.drawio", "m.mermaid", "dio.added", "dio.added1", "dio.simpl", "dio.skip", "dio.cut", "dio.bad", "dio.big", "dio.old",
     "mmd.title", "mmd.lbl", "mmd.hint", "mmd.draw", "mmd.bad", "mmd.added", "mmd.cut"].forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(/[.]/g, "\\.") + '":', "g")) || []).length, 2, "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   assert.match(app, /drawio: \{ ext: "\.drawio", mime: "application\/vnd\.jgraph\.mxfile"/);
   assert.match(app, /\["drawio", "draw\.io"\]/);
