@@ -31,6 +31,7 @@
 //   label(lang, ui) → "Italiano · Ιταλικά"                     (pure)
 //   matches(lang, q) → bool (any name or the code)              (pure)
 //   bytes(lang, parts?) → the download size                     (pure)
+//   filesOf(lang, part) → [{ url, size, sha }] of a plain-file part (pure)
 //   PARTS → the parts this build knows, in the order shown
 // Browser only (window.OrosLangs):
 //   load() → Promise<[languages]> (fresh, else the kept copy)
@@ -38,6 +39,7 @@
 //   add(lang, parts, { ui, progress(f), cancelled() }) → Promise
 //   remove(lang, parts) → Promise
 //   mine() → { <code>: [parts] } chosen on this device
+//   ready(part) → Promise<[languages]> whose part this device chose
 // UMD: window.OrosLangs or module.exports (tests/langs.test.js).
 // ============================================================
 (function (root) {
@@ -83,7 +85,9 @@
     if (!files.length) return null;
     var n = 0;
     files.forEach(function (f) { n += f.size; });
-    return meta(src, { files: files, bytes: n });
+    var out = meta(src, { files: files, bytes: n });
+    if (kind === "ocr" && typeof src.tess === "string" && /^[a-z]{3}(_[a-z]{3,4})?$/.test(src.tess)) out.tess = src.tess;
+    return out;
   }
 
   function parse(json) {
@@ -122,7 +126,13 @@
     return n;
   }
 
-  var api = { CATALOG: CATALOG, MODELS: MODELS, PARTS: PARTS, parse: parse, label: label, matches: matches, bytes: bytes };
+  // The files of a plain-file part as packs.js wants them.
+  function filesOf(lang, part) {
+    var p = lang.parts[part];
+    return p && p.files ? p.files.map(function (f) { return { url: MODELS + f.p, size: f.size, sha: f.sha }; }) : [];
+  }
+
+  var api = { CATALOG: CATALOG, MODELS: MODELS, PARTS: PARTS, parse: parse, label: label, matches: matches, bytes: bytes, filesOf: filesOf };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   // ---- Browser ----
@@ -176,6 +186,14 @@
   function packFiles(part) {
     return part.files.map(function (f) { return { url: MODELS + f.p, size: f.size, sha: f.sha }; });
   }
+  // The languages whose part is on this device by the person's choice
+  // (apps ask this: Writer's dictionaries, Scanner's text recognition).
+  api.ready = function (part) {
+    var m = api.mine();
+    return api.load().then(function (list) {
+      return list.filter(function (l) { return l.parts[part] && m[l.code] && m[l.code].indexOf(part) !== -1; });
+    });
+  };
   function knownVoices(V, part) { return part.voices.filter(function (v) { return Object.prototype.hasOwnProperty.call(V.VOICES, v.id); }); }
 
   // What of a language is on this device.
@@ -279,6 +297,7 @@
   // Removes the parts' files. The Greek–English translation legs stay
   // (other languages and Text Tools use them).
   api.remove = function (lang, parts) {
+    var m = api.mine();
     var todo = (parts || Object.keys(lang.parts)).filter(function (k) { return lang.parts[k]; });
     return todo.reduce(function (chain, k) {
       var part = lang.parts[k];
@@ -292,7 +311,14 @@
           });
         });
         if (k === "voice") return VO().then(function (V) { return V.forget(knownVoices(V, part).map(function (v) { return v.id; })); });
-        return PK().then(function (P) { return P.drop(packFiles(part), []); });
+        // files other chosen languages share (English and Greek OCR) stay
+        return api.load().then(function (list) {
+          var keep = [];
+          list.forEach(function (o) {
+            if (o.code !== lang.code && o.parts[k] && o.parts[k].files && m[o.code] && m[o.code].indexOf(k) !== -1) keep = keep.concat(packFiles(o.parts[k]));
+          });
+          return PK().then(function (P) { return P.drop(packFiles(part), keep); });
+        });
       }).then(function () { setMine(lang.code, [k], false); });
     }, Promise.resolve());
   };

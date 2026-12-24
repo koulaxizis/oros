@@ -161,7 +161,9 @@
       margin: pick(p.margin, MARGINS, "small"),
       dest: pick(p.dest, DESTS, "device"),
       cmp: pick(p.cmp, CMPS, "off"),
-      ocr: pick(p.ocr, OCR_LANGS, "ell+eng"),
+      // LANG-DL (wave 2): a language downloaded in Settings › Language & search
+      // reads with English and Greek ("ita+eng+ell")
+      ocr: /^[a-z]{3}(_[a-z]{3,4})?\+eng\+ell$/.test(p.ocr || "") && OCR_LANGS.indexOf(p.ocr) === -1 ? p.ocr : pick(p.ocr, OCR_LANGS, "ell+eng"),
       read: pick(p.read, READS, "auto"),
       docs: pick(p.docs, TO_DOCS, "off")
     };

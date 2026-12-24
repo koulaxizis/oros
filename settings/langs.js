@@ -17,7 +17,7 @@
 
   var STR = {
     en: {
-      "lg.hint": "orOS always has English and Greek. Add another language and orOS can work with texts in it on this device: translation and reading aloud now, spell checking, text recognition and keyboards next. Nothing is downloaded until you ask, and each file is checked before it is kept.",
+      "lg.hint": "orOS always has English and Greek. Add another language and orOS can work with texts in it on this device: translation, spell checking in Writer, text recognition in Scanner & PDF and, where there is a voice, reading aloud; keyboards come next. Nothing is downloaded until you ask, and each file is checked before it is kept.",
       "lg.find": "Find a language",
       "lg.find.ph": "Italian, Italiano, it…",
       "lg.mine": "On this device",
@@ -52,7 +52,7 @@
       "lg.call": "Would you like orOS itself (menus, buttons, help) in another language? That is the work of volunteers: see Help translate below."
     },
     el: {
-      "lg.hint": "Το orOS έχει πάντα αγγλικά και ελληνικά. Πρόσθεσε μια άλλη γλώσσα και το orOS δουλεύει κείμενα σε αυτήν στη συσκευή: μετάφραση και ανάγνωση φωναχτά τώρα, ορθογράφο, αναγνώριση κειμένου και πληκτρολόγια στη συνέχεια. Τίποτα δεν κατεβαίνει αν δεν το ζητήσεις, και κάθε αρχείο ελέγχεται πριν κρατηθεί.",
+      "lg.hint": "Το orOS έχει πάντα αγγλικά και ελληνικά. Πρόσθεσε μια άλλη γλώσσα και το orOS δουλεύει κείμενα σε αυτήν στη συσκευή: μετάφραση, ορθογράφο στον Writer, αναγνώριση κειμένου στο Scanner & PDF και, όπου υπάρχει φωνή, ανάγνωση φωναχτά· τα πληκτρολόγια έρχονται μετά. Τίποτα δεν κατεβαίνει αν δεν το ζητήσεις, και κάθε αρχείο ελέγχεται πριν κρατηθεί.",
       "lg.find": "Βρες γλώσσα",
       "lg.find.ph": "Ιταλικά, Italiano, it…",
       "lg.mine": "Σε αυτή τη συσκευή",
@@ -148,7 +148,7 @@
       st.msg = ctx.t("lg.fail." + (c === "hash" || c === "quota" || c === "cancelled" ? c : "download"));
       st.msgFor = lang.code;
     }).then(function () { return refresh(lang); }).then(function () {
-      st.busy = ""; st.open[lang.code] = false; ctx.render();
+      st.busy = ""; st.open[lang.code] = false; delete st.pick[lang.code]; ctx.render();
     });
   }
   function remove(ctx, lang) {
