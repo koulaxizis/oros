@@ -1,6 +1,6 @@
 // ============================================================
 // orOS Maps — imagery-core.js (satellite and aerial imagery for
-// mapping, maps wave E1, v1.0.0). Pure functions, no DOM, no network:
+// mapping, maps waves E1–E2, v1.1.0). Pure functions, no DOM, no network:
 // Node-tested in tests/maps-imagery.test.js.
 //
 //   - The imagery index (maps/imagery-index.json, cut from the OSM
@@ -13,6 +13,8 @@
 //   - Esri World Imagery Wayback: the release list (waybackconfig.json)
 //     → dated releases, newest first; the capture date, resolution and
 //     provider at a point from the release's metadata layer.
+//   - Alignment (E2): a shift in metres per imagery and 0.1° cell,
+//     pixels at a zoom, and which of the user's tracks are in view.
 //   - Device-local choices ("oros-maps-imagery"): which imagery, how
 //     much of the map shows over it, what it is compared with.
 //
@@ -21,7 +23,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.0.0";
+  var VER = "1.1.0";
   var R = 6378137, HALF = Math.PI * R;
   var ESRI = "esri";                         // the built-in World Imagery layer
   var WB = "wb:";                            // a Wayback release: "wb:<release number>"
@@ -222,12 +224,73 @@
     return s.slice(0, 255);
   }
 
+
+  // ---------- alignment (wave E2) ----------
+  // Imagery can sit a few metres off. A shift is kept per imagery and
+  // per 0.1° cell (~10 km), like JOSM's imagery offsets, device-local
+  // ("oros-maps-imagery-off"): { <source id>: { "<lat>,<lon>": [east m, north m] } }.
+  var OFF_MAX = 100, OFF_CELLS = 500;
+  function cellKey(lat, lon) {
+    if (!isFinite(lat) || !isFinite(lon)) return "";
+    return (Math.floor(lat * 10) / 10).toFixed(1) + "," + (Math.floor(lon * 10) / 10).toFixed(1);
+  }
+  function clampOff(v) { v = Math.round((+v || 0) * 10) / 10; return Math.max(-OFF_MAX, Math.min(OFF_MAX, v)); }
+  function normOffsets(o) {
+    var out = {}, n = 0;
+    if (!o || typeof o !== "object") return out;
+    Object.keys(o).sort().forEach(function (src) {
+      if (typeof src !== "string" || src.length > 120 || !o[src] || typeof o[src] !== "object") return;
+      Object.keys(o[src]).sort().forEach(function (k) {
+        var v = o[src][k];
+        if (n >= OFF_CELLS || !/^-?\d{1,2}\.\d,-?\d{1,3}\.\d$/.test(k) || !Array.isArray(v)) return;
+        var dx = clampOff(v[0]), dy = clampOff(v[1]);
+        if (!dx && !dy) return;
+        (out[src] = out[src] || {})[k] = [dx, dy];
+        n++;
+      });
+    });
+    return out;
+  }
+  function offsetAt(offs, src, lat, lon) {
+    var c = offs && offs[src] && offs[src][cellKey(lat, lon)];
+    return c ? [c[0], c[1]] : [0, 0];
+  }
+  // → a new offsets object with this cell's shift set (0, 0 removes it)
+  function setOffset(offs, src, lat, lon, dx, dy) {
+    var o = normOffsets(offs), k = cellKey(lat, lon);
+    if (!k || !src) return o;
+    dx = clampOff(dx); dy = clampOff(dy);
+    o[src] = o[src] || {};
+    if (dx || dy) o[src][k] = [dx, dy]; else delete o[src][k];
+    if (!Object.keys(o[src]).length) delete o[src];
+    return normOffsets(o);
+  }
+  // Metres → screen pixels at a latitude and zoom: [right, down].
+  function pxOffset(dx, dy, lat, zoom) {
+    var mpp = 2 * Math.PI * R * Math.cos(lat * Math.PI / 180) / (256 * Math.pow(2, zoom));
+    if (!(mpp > 0)) return [0, 0];
+    return [dx / mpp, -dy / mpp];
+  }
+  // The user's tracks whose box meets the view's [s, w, n, e], newest first, at most `max`.
+  function tracksIn(entries, box, max) {
+    var out = [];
+    Object.keys(entries || {}).forEach(function (id) {
+      var e = entries[id], b = e && e.bbox;
+      if (!Array.isArray(b) || b.length !== 4) return;
+      if (b[2] < box[0] || b[0] > box[2] || b[3] < box[1] || b[1] > box[3]) return;
+      out.push({ id: id, m: +e.m || +e.start || 0 });
+    });
+    out.sort(function (a, b) { return b.m - a.m || (a.id < b.id ? -1 : 1); });
+    return out.slice(0, max || 5).map(function (x) { return x.id; });
+  }
+
   var API = {
     VER: VER, ESRI: ESRI, WB: WB, WB_CONFIG: WB_CONFIG, ESRI_URL: ESRI_URL, ESRI_ATTR: ESRI_ATTR, ELI_URL: ELI_URL,
     normSource: normSource, normIndex: normIndex, covers: covers, sourcesAt: sourcesAt,
     tmsTemplate: tmsTemplate, tileBox: tileBox, wmsUrl: wmsUrl,
     parseWayback: parseWayback, scaleOf: scaleOf, metaLayer: metaLayer, metaQuery: metaQuery, parseMeta: parseMeta,
-    normPrefs: normPrefs, wbStale: wbStale, dateRange: dateRange, imageryUsed: imageryUsed
+    normPrefs: normPrefs, wbStale: wbStale, dateRange: dateRange, imageryUsed: imageryUsed,
+    cellKey: cellKey, normOffsets: normOffsets, offsetAt: offsetAt, setOffset: setOffset, pxOffset: pxOffset, tracksIn: tracksIn
   };
   if (typeof module === "object" && module.exports) module.exports = API;
   else root.OrosMapsImagery = API;

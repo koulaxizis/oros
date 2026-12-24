@@ -1,0 +1,21 @@
+# ComfyUI
+ComfyUI runs open image models (Stable Diffusion, Flux and others) on this computer's graphics card, with no account and no cost per picture.
+
+Licence: AGPL-3.0-or-later (Comfy Desktop: GPL-3.0). Home page: [https://www.comfy.org](https://www.comfy.org).
+
+## Without it
+[Photo Lab](app:photolab) makes pictures with the free AI Horde or the image AI you choose in Settings › Pictures, and edits everything by hand.
+
+## What it adds
+Generative fill, expand and pictures from words on your own computer: private, free, as often as you like. A graphics card with 8 GB or more helps a lot.
+
+## Which orOS apps use it
+- [Photo Lab](app:photolab): Settings › Pictures › image AI: ComfyUI, then `Generative fill…`, `Generative expand…` or `AI picture from words…`
+
+## Install it
+- On Windows (orOS Portable or installed orOS): open the `Software Center`, go to `Tools`, pick ComfyUI and press `Install` (Comfy Desktop, through winget). Start it once and let it download a model.
+- On orOS USB (Linux) there is no ready package yet: follow the manual install on [comfy.org](https://www.comfy.org).
+- Then in orOS: Settings › Pictures › image AI › ComfyUI, with its address (usually http://127.0.0.1:8000 for Comfy Desktop, 8188 for a manual install). Turn on its CORS header option (a manual install: start it with --enable-cors-header), so orOS may talk to it.
+
+## Safe by design
+orOS only sends ComfyUI the picture and the words of the job you start, to the address on this computer you set. It never installs custom nodes or runs workflows from others.
