@@ -389,6 +389,7 @@
     });
     if (!acts.length) return null;
     var r = { id: raw.id, m: ms(raw.m), name: line(raw.name, NAME_MAX), on: raw.on !== false, when: when };
+    if (raw.src === "gate") r.src = "gate";        // RULE-KEEP: proposed through orOS Gate (Claude), until the person edits it
     if (when.t === "notice" || when.t === "event") {
       var cond = cleanIf(raw["if"]);
       if (cond) r["if"] = cond;

@@ -31,3 +31,15 @@ test("put keeps a rule off and gives it a fresh id each time", () => {
   assert.equal(d.rules.length, 2);
   assert.ok(d.rules.every((x) => x.on === false));
 });
+
+test("a Gate rule keeps its mark until edited, and one press turns them all on", () => {
+  const C = require("../automations/core.js");
+  const r = { name: "R", on: false, src: "gate", when: { t: "day", at: "09:00", wd: [] }, do: [{ a: "notify", text: "x" }] };
+  let d = C.put(C.empty(), r, 1000).data;
+  d = C.put(d, Object.assign({}, r, { name: "S" }), 1100).data;
+  assert.ok(d.rules.every((x) => x.src === "gate" && !x.on));
+  assert.equal(C.normalize({ rules: [Object.assign({ id: "z", m: 1 }, r, { src: "evil" })] }).rules[0].src, undefined);
+  const app = fs.readFileSync(path.join(__dirname, "..", "automations", "app.js"), "utf8");
+  assert.match(app, /r\.src === "gate" && !r\.on/);
+  assert.match(app, /toast\(t\("gate\.done"/);       // with an undo
+});

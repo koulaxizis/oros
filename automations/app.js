@@ -28,6 +28,7 @@
       "btn.remove": "Remove step", "btn.do": "Open in {app}", "btn.use": "Use",
       "standalone": "Opened outside orOS: rules are saved, but they run only inside orOS.",
       "sec.rules": "My rules", "sec.log": "Recent runs on this device",
+      "gate.tag": "From Claude", "gate.all": "Turn on Claude's rules ({n})", "gate.done": "{n} rules turned on.",
       "start.title": "First steps", "start.text": "Here are three example rules, all off. Open one to see how it reads: when something happens, what orOS does. Turn it on, change it to suit you, or delete it, and make your own with New rule.", "start.tag": "Example, off",
       "empty": "No rules yet. A rule says when something happens and what orOS does then. Start from a ready-made one or make your own.",
       "log.empty": "Nothing has run yet.",
@@ -110,6 +111,7 @@
       "btn.remove": "Αφαίρεση βήματος", "btn.do": "Άνοιγμα στο {app}", "btn.use": "Χρήση",
       "standalone": "Άνοιξε έξω από το orOS: οι κανόνες αποθηκεύονται, αλλά τρέχουν μόνο μέσα στο orOS.",
       "sec.rules": "Οι κανόνες μου", "sec.log": "Πρόσφατες εκτελέσεις σε αυτή τη συσκευή",
+      "gate.tag": "Από το Claude", "gate.all": "Άναψε τους κανόνες του Claude ({n})", "gate.done": "Άναψαν {n} κανόνες.",
       "start.title": "Πρώτα βήματα", "start.text": "Εδώ είναι τρεις κανόνες για παράδειγμα, όλοι κλειστοί. Άνοιξε έναν για να δεις πώς διαβάζεται: πότε συμβαίνει κάτι, τι κάνει τότε το orOS. Άναψέ τον, άλλαξέ τον όπως σε βολεύει ή σβήσ' τον, και φτιάξε δικούς σου με το Νέος κανόνας.", "start.tag": "Παράδειγμα, κλειστός",
       "empty": "Δεν υπάρχουν κανόνες ακόμα. Ένας κανόνας λέει πότε συμβαίνει κάτι και τι κάνει τότε το orOS. Ξεκίνα από έναν έτοιμο ή φτιάξε τον δικό σου.",
       "log.empty": "Δεν έχει τρέξει τίποτα ακόμα.",
@@ -302,6 +304,7 @@
       var missing = "";
       r["do"].forEach(function (a) { var n = C.needs(a); if (n && apps.length && apps.indexOf(n) < 0 && !missing) missing = n; });
       if (C.isStarter(r)) main.appendChild(el("span", "sub dim", t("start.tag")));
+      if (r.src === "gate") main.appendChild(el("span", "sub dim", t("gate.tag")));
       if (missing) main.appendChild(el("span", "sub warn", t("needs", { app: missing })));
       else if (r.on && r.when.t !== "open" && r.when.t !== "notice" && r.when.t !== "event" && r.when.t !== "manual") {
         var nx = C.nextAt(r.when, now);
@@ -332,6 +335,9 @@
     });
     $("empty").hidden = data.rules.length > 0;
     $("start").hidden = !data.rules.some(C.isStarter);
+    var offGate = data.rules.filter(function (r) { return r.src === "gate" && !r.on; });
+    $("gate-all").hidden = !offGate.length;
+    $("gate-all").textContent = t("gate.all", { n: offGate.length });
     renderLog();
   }
   function renderLog() {
@@ -1002,6 +1008,22 @@
     $("new-btn").addEventListener("click", function () { edit(null); });
     wireHook();
     $("tpl-btn").addEventListener("click", showTemplates);
+    // RULE-KEEP: one press turns on every rule Claude added that is off
+    // (the person's own yes; each stays editable and can be turned off).
+    $("gate-all").addEventListener("click", function () {
+      var d = rules(), ids = d.rules.filter(function (r) { return r.src === "gate" && !r.on; }).map(function (r) { return r.id; });
+      if (!ids.length) return;
+      var now = Date.now();
+      ids.forEach(function (id) { d = C.setOn(d, id, true, now); });
+      if (!save(d)) { toast(t("err.full")); return; }
+      render();
+      toast(t("gate.done", { n: ids.length }), function () {
+        var back = rules(), at = Date.now();
+        ids.forEach(function (id) { back = C.setOn(back, id, false, at); });
+        save(back);
+        render();
+      });
+    });
     $("empty-tpl").addEventListener("click", showTemplates);
     $("f-when").addEventListener("change", showWhen);
     $("f-ev").addEventListener("change", showWhen);

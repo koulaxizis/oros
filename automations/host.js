@@ -664,6 +664,7 @@
       var draft = JSON.parse(JSON.stringify(raw || {}));
       delete draft.id;
       draft.on = false;
+      draft.src = "gate";
       (Array.isArray(draft["do"]) ? draft["do"] : []).forEach(function (a) { if (a) delete a.ok; });
       var res = C.put(read(), draft, Date.now());
       if (!res.rule || res.rule.on) return "";
