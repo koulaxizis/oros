@@ -88,5 +88,5 @@ test("the welcome page offers both feeds behind a button", () => {
     assert.match(h, new RegExp('<input type="text" readonly value="https://useoros.online/whatsnew/' + l + '\\.xml"'));
   }
   assert.strictEqual((h.match(/<dialog class="rss-dlg"/g) || []).length, 2);
-  assert.match(h.slice(h.indexOf('<article lang="el"')), /koulaxizis\.gr/);
+  assert.match(h.slice(h.indexOf("<article lang=\"el\"")), /href="https:\/\/koulaxizis\.gr\/feed\.xml"/);
 });
