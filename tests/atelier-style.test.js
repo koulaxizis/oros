@@ -121,9 +121,8 @@ test("wiring: style.js loads before brand.js; brand.js keeps the profile; assist
   assert.match(br, /AT\.style = \{/);
   assert.match(br, /AT\.on\("change", styleLater\)/);
   assert.match(read("atelier/assist.js"), /look: function \(doc, role\) \{ return AT\.style \? AT\.style\.look\(doc, role\) : null; \}/);
-  const core = read("atelier/core.js"), de = read("i18n/de/atelier.js");
+  const core = read("atelier/core.js");
   ["br.style", "br.styleNone", "br.styleOf", "br.styleHint"].concat(ST.KINDS.map((k) => "br.kind." + k)).forEach((k) => {
     assert.equal(core.split('"' + k + '"').length - 1, 2, "EN+EL " + k);
-    assert.ok(de.includes('"' + k + '"'), "DE " + k);
   });
 });

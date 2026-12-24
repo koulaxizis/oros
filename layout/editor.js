@@ -1562,7 +1562,40 @@
       list.push({ label: t("more.selall"), fn: selectAll });
       if (clipboard) list.push({ label: t("ed.paste"), fn: function () { paste(false); } });
     }
+    // ASK-AI (Chris 2026-12-21): "Ask the AI to…" first, about what was
+    // right-clicked (the shell's line inside this window; read_in_app ids)
+    var A = window.orosAskAI;
+    if (A && typeof A.on === "function" && A.on()) {
+      var aiCtx = askAiCtx(items, sx, sy);
+      list.unshift({ sep: true });
+      list.unshift({ label: A.label(), fn: function () { var r = anchor.getBoundingClientRect(); A.open(aiCtx, { clientX: r.left, clientY: r.top }); } });
+    }
     LY.menu(anchor, list);
+  }
+  // What the AI is asked about: the picked frames (ids as read_in_app
+  // gives them), else the page under the click; the document's name.
+  function askAiCtx(items, sx, sy) {
+    var doc = LY.doc, order = doc ? M.pagesInOrder(doc) : [];
+    function pageNo(pgId) { for (var i = 0; i < order.length; i++) if (order[i].id === pgId) return i + 1; return 0; }
+    var ctx = { doc: doc ? String(doc.name || "") : "" };
+    if (items.length) {
+      var it = items[0];
+      ctx.ids = items.map(function (x) { return x.id; });
+      ctx.kind = items.length > 1 ? "element" : it.t === "img" ? "image" : it.t === "text" ? "text" : "shape";
+      if (items.length > 1) ctx.label = "";
+      else if (it.t === "img") ctx.label = String(it.nm || "");
+      else if (it.t === "text") {
+        var st = M.find(doc.stories || [], it.story);
+        ctx.label = (st && st.paras || []).map(function (p) { return (p.runs || []).map(function (r) { return typeof r.t === "string" ? r.t : ""; }).join(""); })
+          .join(" ").replace(/\s+/g, " ").trim().slice(0, 40);
+      }
+      ctx.page = pageNo(it.pg);
+    } else {
+      var wp = toWorld(sx, sy), P = pageAt(wp[0], wp[1]);
+      ctx.kind = "page";
+      if (P && !P.master) ctx.page = pageNo(P.id);
+    }
+    return ctx;
   }
 
   // ---------- Selection commands ----------
@@ -1905,6 +1938,7 @@
       if (vecOn()) return;
       if (it && it.t === "text") { if (!LY.inframe.isOn()) editText(it.id, w); }
       else if (it && it.t === "path" && ED.vec && ED.vec.canEdit(it)) ED.vec.edit(it.id);
+      else if (it && it.t === "img" && it.mx && window.OrosMath) LY.io.placeEquation(it.id);   // AUT-5
       else if (it && it.t === "img") LY.io.placeImage(it.id);
     });
     cv.addEventListener("contextmenu", function (e) {

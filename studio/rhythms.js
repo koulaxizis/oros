@@ -39,7 +39,7 @@
     }
   };
 
-  // German and the other pack languages come from i18n/<code>/studio.js.
+  // Pack languages come from i18n/<code>/studio.js.
   function langOf(l) {
     if (l && !STR[l] && root.orosI18n) root.orosI18n.table(STR, "studio", l);
     return STR[l] ? l : "en";

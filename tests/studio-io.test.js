@@ -123,7 +123,7 @@ test("bridge.js: the song goes ahead in blocks, the take comes back whole and in
 });
 
 test("wiring: settings, recording path, every string in EN/EL/DE and the help", () => {
-  const html = read("studio/index.html"), js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const html = read("studio/index.html"), js = read("studio/studio.js");
   ["io-mode", "io-sec", "io-pair", "io-code", "io-pair-go", "io-on", "io-be", "io-in", "io-ch", "io-out", "io-ex", "io-ex-sec",
     "io-meters", "io-test", "io-refresh", "io-status", "io-off", "io-connect"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   // the take: rendered at the card's rate, played and recorded by the bridge, placed minus its round trip and the offset
@@ -140,16 +140,15 @@ test("wiring: settings, recording path, every string in EN/EL/DE and the help", 
   assert.ok(keys.length >= 25);
   keys.forEach((k) => {
     assert.equal(js.split(k + ":").length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes(k + ":"), k + " in DE");
   });
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => {
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach((f) => {
     const h = read(f);
     assert.ok(/orOS Bridge\)/.test(h) && /JACK/.test(h) && /PipeWire/.test(h) && /ASIO®/.test(h), f);
   });
 });
 
 test("ASIO: one card records and plays, the logo wherever ASIO is offered", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html");
   assert.match(js, /function ioOutName\(\) \{ return prefs\.io\.be === "asio" \? prefs\.io\.inp : prefs\.io\.out; \}/);
   assert.equal(js.split("output: ioOutName()").length - 1, 2, "the check and the take");
   assert.ok(!/output: prefs\.io\.out/.test(js));
@@ -157,7 +156,6 @@ test("ASIO: one card records and plays, the logo wherever ASIO is offered", () =
   assert.match(js, /\$\("io-asio"\)\.hidden = !ioDevs\.some\(function \(x\) \{ return x\.id === "asio"; \}\);/);
   assert.match(html, /<p id="io-asio" class="io-asio" hidden><img src="\.\.\/help\/asio-compatible\.svg" alt="ASIO is a registered trademark of Steinberg Media Technologies GmbH\."/);
   assert.equal((js.match(/"io\.hint": "[^"]*ASIO®/g) || []).length, 2, "EN and EL");
-  assert.match(de, /"io\.hint": "[^"]*ASIO®/);
   const dl = read("download/index.html");
   assert.equal(dl.split('src="../help/asio-compatible.svg"').length - 1, 2, "EN and EL bridge cards");
   assert.equal(dl.split("releases/latest/download/oros-bridge-windows-x64.zip").length - 1, 2);
@@ -179,7 +177,7 @@ test("bridge.js: liveOpen, liveSet and liveClose reach the bridge as they are", 
 });
 
 test("live plugin: settings, the take path, the track keeps the plugin, EN/EL/DE and the help", () => {
-  const html = read("studio/index.html"), js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const html = read("studio/index.html"), js = read("studio/studio.js");
   ["io-fx-sec", "io-fx", "io-fx-on", "io-fx-gain", "io-fx-gout", "io-fx-wet", "io-fx-win"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   // the check and the take both put the plugin live on the open card, wet only for a take
   assert.match(js, /return ioLiveOpen\(ioChannels\(dev \? dev\.channels : 2\), false, /);
@@ -198,11 +196,9 @@ test("live plugin: settings, the take path, the track keeps the plugin, EN/EL/DE
   assert.match(js, /gain: isFinite\(gain\) \? clamp\(gain, 0, 200\) : 100, wet: fx\.wet === true/);
   ["io.fx", "io.fxNone", "io.fxHint", "io.fxGain", "io.fxRec", "io.fxDry", "io.fxWet", "io.fxTesting", "io.fxOld", "io.fxFail", "io.fxSlow", "io.fxFailed", "io.fxWinFirst"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   // the bridge runs on Linux too
-  assert.ok(!/small free program for Windows that/.test(js) && !/πρόγραμμα για Windows που/.test(js) && !/Programm für Windows,/.test(de));
-  [["studio/help.en.txt", "`Listen through a plugin`"], ["studio/help.el.txt", "`Ακρόαση μέσα από plugin`"], ["i18n/de/help/studio.txt", "`Über ein Plugin hören`"]].forEach(([f, k]) => {
+  [["studio/help.en.txt", "`Listen through a plugin`"], ["studio/help.el.txt", "`Ακρόαση μέσα από plugin`"]].forEach(([f, k]) => {
     assert.ok(read(f).split(k).length - 1 >= 2, f);
   });
 });
@@ -243,7 +239,7 @@ test("live instrument: the notes it got become Studio notes (sustain, held notes
 });
 
 test("live instrument: settings, the record path, the browser keyboard quiet, EN/EL/DE and the help", () => {
-  const html = read("studio/index.html"), js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const html = read("studio/index.html"), js = read("studio/studio.js");
   ["io-midi-sec", "io-midi", "io-fx-hint", "io-fx-wet-sec"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   assert.match(js, /if \(ioOn\(\) && prefs\.io\.fx\.id && prefs\.io\.fx\.inst\) \{ prefs\.arm = target\.id; savePrefs\(\); startIoRec\(target\); return; \}/);
   assert.match(js, /ioRec\.record = ioRec\.inst \? \[\] : ioChannels/);
@@ -254,7 +250,6 @@ test("live instrument: settings, the record path, the browser keyboard quiet, EN
   assert.match(js, /gain: isFinite\(gain\) \? clamp\(gain, 0, 200\) : 100, wet: fx\.wet === true, inst: fx\.inst === true, midi: str\(fx\.midi, 200\)/);
   ["io.midi", "io.noKeys", "io.fxInstHint", "io.fxInstTesting", "io.fxNoKeys"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
-  [["studio/help.en.txt", "`MIDI keyboard`"], ["studio/help.el.txt", "`Πληκτρολόγιο MIDI`"], ["i18n/de/help/studio.txt", "`MIDI-Keyboard`"]].forEach(([f, k]) => assert.ok(read(f).includes(k), f));
+  [["studio/help.en.txt", "`MIDI keyboard`"], ["studio/help.el.txt", "`Πληκτρολόγιο MIDI`"]].forEach(([f, k]) => assert.ok(read(f).includes(k), f));
 });

@@ -127,6 +127,5 @@ test("wiring: the shell, Read aloud and Settings use the natural voice", () => {
   for (const k of ["ac.read.nat", "ac.read.nat.opt", "ac.read.nat.hint", "ac.read.nat.ready", "ac.read.nat.get",
     "ac.read.nat.pct", "ac.read.nat.cancel", "ac.read.nat.remove", "ac.read.nat.err"]) {
     for (const l of ["en", "el"]) assert.notEqual(C.t(l, k), k, l + " " + k);
-    assert.ok(read("i18n/de/settings.js").includes('"' + k + '"'), "de " + k);
   }
 });

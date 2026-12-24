@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const js = read("today/today.js"), css = read("today/today.css"), de = read("i18n/de/today.js");
+const js = read("today/today.js"), css = read("today/today.css");
 const L = require("../today/layout.js");
 const D = require("../today/dayline.js");
 
@@ -105,13 +105,11 @@ test("strings EN/EL/DE", () => {
   ["td.btn", "td.done", "td.undo", "td.undone", "td.same", "td.solid", "td.gaps", "td.gapsBy", "q.title", "q.open",
     "hh.auto", "hh.S", "hh.M", "hh.L", "e.height", "fl.all", "fl.data", "ag.sugg", "ag.suggAt", "ag.other"].forEach((k) => {
     assert.equal((js.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
 });
 
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("Tidy up") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("Τακτοποίηση") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("Aufräumen") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-54") >= 0);
 });

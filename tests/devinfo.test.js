@@ -47,10 +47,8 @@ test("Settings: the card under the version, strings in EN, EL and DE", () => {
   assert.match(S, /host\.appendChild\(c1\);\n    secAbout\(host, s\);/);
   assert.match(S, /navigator\.clipboard\.writeText\(txt\)/);
   assert.deepEqual(C.findItem("about-device"), ["about-device", "system", "ab.title"]);
-  const de = read("i18n/de/settings.js");
   for (const k of ["ab.title", "ab.hint", "ab.form", "ab.form.usb", "ab.form.portable", "ab.form.app", "ab.form.browser", "ab.browser",
     "ab.os", "ab.screen", "ab.storage", "ab.storage.v", "ab.copy", "ab.copied", "w.about-device"]) {
     for (const L of ["en", "el"]) assert.notEqual(C.t(L, k), k, L + " " + k);
-    assert.ok(de.includes('"' + k + '"'), "de " + k);
   }
 });

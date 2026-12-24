@@ -32,8 +32,6 @@ test("the quote PDF prints Billing's business details, read each time", () => {
 test("strings in EN, EL and DE", () => {
   for (const k of ["set.quotes", "set.quotesHint", "set.qPay", "set.qTpl"]) {
     assert.equal((host.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(read("i18n/de/invoices.js"), new RegExp('"' + k.replace(".", "\\.") + '":'), k);
   }
   assert.equal((view.match(/"pdf\.taxid":/g) || []).length, 2);
-  assert.match(read("i18n/de/quote.js"), /"pdf\.taxid":/);
 });

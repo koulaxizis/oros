@@ -2,6 +2,7 @@
 Automations lets orOS do things for you at the right moment. A rule says when something happens and what orOS does then: show a notice, open a list of tasks, start a note, a timer, an e-mail or a Budget entry. Rules are plain settings, never code, and they follow you to your other devices, encrypted.
 
 ## Getting started
+- The first time, your list holds three example rules, all off: `Good morning` (a time), `Urgent e-mail to To-Do` (a notice from Mail) and `Overdue invoice to To-Do` (something that happens in Billing). Open one to see how it reads, turn it on with its switch, change it, or delete it.
 - Press `Ready-made` and pick a rule, for example `Plan the week` or `Monthly bills`. Change what you like and press `Save`.
 - Or press `New rule`, give it a `Name`, choose `When` and add the steps under `Then`.
 - The switch next to a rule turns it on or off. The line under its name says when it runs next.
@@ -11,6 +12,7 @@ Automations lets orOS do things for you at the right moment. A rule says when so
 - `Every month`: a day of the month, or `The last day`. The 31st runs on the last day of shorter months.
 - `Every year` and `Once`: pick the `Date`.
 - `When orOS opens (once a day)`: the first time you open orOS each day.
+- `Only when I tap Run`: the rule never runs by itself. Every rule in the list has a `▶ Run` button: it shows the rule's steps at once, and each step that writes in another app still waits for your tap.
 
 ## When something happens
 A rule can also follow what happens instead of a time:
@@ -27,6 +29,7 @@ More apps tell your rules what happens:
 - `When a form gets a new answer` ([Forms](app:forms), `{text}` = the form's title), when this device picks the answer up.
 - `When an invoice is paid in full` and `When an invoice becomes overdue` ([Billing](app:invoices), `{text}` = number · client · amount). Overdue counts an invoice in its first 7 days past the due date, so a new rule does not bring up old debts.
 - `When a card reaches a done column in Kanban`: a column whose arrival rule ticks all subtasks, or the board's last column when no column has that rule.
+- `When a card arrives in a column in Kanban`: any column, when you move a card on this device. `{text}` is `Board › Column · card`, so `Only when it says` with the column's name (for example `Κυκλοφορία/eShop`) picks one column.
 - `When a product runs low in Stock`: it falls to its minimum (`{text}` = product · quantity left).
 - `When a signature request comes back signed` ([Scanner & PDF](app:scanpdf), `{text}` = document · signer) and `When files arrive through Transfer`.
 
@@ -34,6 +37,8 @@ Three more steps open an app with things filled in, and nothing is saved until y
 
 ### Before an event, and goals
 - `{n} min before an event of my day`: a timed item of today in [Today](app:today) (your Calendar and the other apps that give Today a time) is about to start. Set the minutes, from 1 to 120. Items of apps kept out of search (Health, Cycle and the like) never count, and while `Sensitive work` is on, `{text}` stays empty instead of the event's name.
+- `Some days before an event in Calendar`: an event in your [Calendar](app:calendar) is `Days before` (1 to 60) or fewer days away; it runs once for each event, also for one you add later inside those days. `Only when it says` matches the event's title (for example `trip` or `birthday`), and also works for the minutes-before rule. `{text}` is `title · date`.
+- `When files have not synced for a while` (once a day while the problem lasts, after 15 minutes without a successful sync on this device) and `When sync keeps two copies of a file` (a conflict copy was made; `{text}` is the file's name; copies made before the rule first ran on this device do not count).
 - `When today's till sales reach…`: the day's sales at the till in [Stock](app:stock) reach the amount you set. `When this month's spending passes…`: this month's expenses in [Budget](app:budget) pass it. Each runs once a day (sales) or once a month (spending).
 
 Two steps happen by themselves, with no tap: `Pause sounds` pauses what is playing in orOS (Music, Podcasts, Radio, Sound Mixer), and `Play a sound` plays a short chime (never while a focus mode keeps Automations quiet). They happen on every device where the rule runs, even when another device already showed the notice. The ready-made rules `Quiet before a meeting` and `Sales goal reached` show both.
@@ -60,7 +65,7 @@ Under each one you see exactly what is sent, and nothing leaves until you tick `
 ## Incoming webhook
 `Turn on` under Incoming webhook gives this device a secret address. Any service that can send a web request (n8n, Home Assistant, a form, a script) can POST a small JSON object (up to 4 KB) to it, and a rule with `When a webhook arrives` runs here; `{text}` becomes the JSON's `text` or `message` field, or the whole JSON. orOS picks up what arrived every few minutes while it is open, so a message may wait until you open orOS.
 - The relay encrypts what arrives at once with a key only this device has and keeps it until this device picks it up (at most 100 messages). It sees the message in plain text as it arrives and never stores it that way or logs it.
-- `New address` stops the old one at once; `Turn off` deletes the box. After 7 days without orOS on this device the address stops by itself.
+- `New address` stops the old one at once; `Turn off` deletes the box. After 30 days without orOS on this device the address stops by itself (the section says on which date); orOS then tells you once, and you turn it on again and give the new address to the services that call it.
 - The address works on this device only; turn it on on each device that should react.
 
 ## Ask the Assistant

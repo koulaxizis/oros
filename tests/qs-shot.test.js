@@ -31,10 +31,9 @@ test("Quick settings: the pill, its two choices, the search field hands over to 
   assert.match(qs, /parts\.shot\.box\.hidden = !canShot;/);
   assert.match(qs, /if \(!v\) return;\s+close\(\);\s+host\.search\(v\);/);
   assert.match(qs, /if \(typeof host\.search === "function"\) \{/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["qs.shot", "qs.shot.more", "qs.shot.screen", "qs.shot.region", "qs.search", "qs.search.label"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
 });
 
@@ -45,7 +44,6 @@ test("Screen Capture takes the picture from the parent once and shows it to crop
   assert.match(app, /window\.__orosOpenAt = function \(target\) \{ takeHeld\(target\); \};/);
   assert.match(app, /P\.__orosTakeTarget\("capture"\)/);
   assert.equal(app.split('"toast.region":').length - 1, 2);
-  assert.ok(read("i18n/de/capture.js").includes('"toast.region":'));
   assert.match(read("capture/help.en.txt"), /## From Quick settings/);
   assert.match(read("capture/help.el.txt"), /## Από τις Γρήγορες ρυθμίσεις/);
 });

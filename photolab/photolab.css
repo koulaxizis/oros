@@ -706,3 +706,10 @@ body.dropping .drop-hint { display: flex; }
   background: repeating-conic-gradient(#d8d8d8 0% 25%, #f4f4f4 0% 50%) 0 0 / 16px 16px; border-radius: 6px; }
 .pb-view { cursor: crosshair; touch-action: manipulation; }
 .pb-ctrls { display: grid; gap: 6px; }
+
+/* LENS-1: Lens correction dialog */
+.lf-lens .lf-pick { width: 100%; margin: 0.25rem 0 0.5rem; }
+.lf-info { margin-top: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lf-status:empty { display: none; }
+.lf-prof, .lf-man { border-top: 1px solid var(--border, rgba(127,127,127,0.3)); margin-top: 0.5rem; padding-top: 0.5rem; }
+.lf-h { font-size: 0.95rem; margin: 0 0 0.25rem; }

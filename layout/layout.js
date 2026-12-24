@@ -55,7 +55,7 @@
 
   // ---------- 1. Constants, i18n ----------
   // orosI18n (../i18n.js): the full language code, a pack language
-  // (e.g. "de") included; the old en/el reading is the fallback.
+  // (e.g. "fr") included; the old en/el reading is the fallback.
   function appLang() {
     if (window.orosI18n) return window.orosI18n.lang();
     try {
@@ -2004,7 +2004,6 @@
     var d = new Date(ms);
     var dd = ("0" + d.getDate()).slice(-2), mm = ("0" + (d.getMonth() + 1)).slice(-2);
     var hh = ("0" + d.getHours()).slice(-2), mi = ("0" + d.getMinutes()).slice(-2);
-    if (LANG === "de") return dd + "." + mm + "." + d.getFullYear() + " " + hh + ":" + mi;
     return LANG === "el" ? dd + "/" + mm + "/" + d.getFullYear() + " " + hh + ":" + mi
       : d.getFullYear() + "-" + mm + "-" + dd + " " + hh + ":" + mi;
   }

@@ -126,9 +126,11 @@ test("sizes, prefs, error codes, summary", () => {
   assert.equal(C.fmtSize(1536, "en"), "1.5 KB");
   assert.equal(C.fmtSize(1536, "el"), "1,5 KB");
   assert.equal(C.fmtSize(250 * 1024 * 1024, "en"), "250 MB");
-  assert.deepEqual(C.readPrefs(null), { out: "zip" });
-  assert.deepEqual(C.readPrefs({ out: "folder", junk: 1 }), { out: "folder" });
-  assert.deepEqual(C.readPrefs({ out: "cloud" }), { out: "zip" });
+  assert.deepEqual(C.readPrefs(null), { out: "zip", fmt: "oros" });
+  assert.deepEqual(C.readPrefs({ out: "folder", junk: 1 }), { out: "folder", fmt: "oros" });
+  assert.deepEqual(C.readPrefs({ out: "cloud" }), { out: "zip", fmt: "oros" });
+  assert.deepEqual(C.readPrefs({ fmt: ".docx" }), { out: "zip", fmt: ".docx" });
+  assert.deepEqual(C.readPrefs({ fmt: "../x" }), { out: "zip", fmt: "oros" });
   const e = (code) => Object.assign(new Error("x"), { code });
   assert.equal(C.errorCode(e("bad")), "bad");
   assert.equal(C.errorCode(e("toobig")), "toobig");

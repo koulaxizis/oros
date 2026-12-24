@@ -7,8 +7,8 @@
   <script>if (window.top === window.self && !/[?&]standalone\b/.test(location.search)) location.replace("../?open=automations" + (location.search || location.hash ? "&app-at=" + encodeURIComponent(location.search + location.hash) : ""));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Automations · orOS</title>
-  <link rel="stylesheet" href="../fonts.css?v=10.78.00">
-  <link rel="stylesheet" href="app.css?v=10.78.00">
+  <link rel="stylesheet" href="../fonts.css?v=10.91.00">
+  <link rel="stylesheet" href="app.css?v=10.92.00">
 </head>
 <body>
 
@@ -24,6 +24,10 @@
     <p id="standalone" class="hint warn" data-i18n="standalone" hidden>Opened outside orOS: rules are saved, but they run only inside orOS.</p>
     <section aria-labelledby="rules-h">
       <h2 id="rules-h" data-i18n="sec.rules">My rules</h2>
+      <div id="start" class="hint" hidden>
+        <strong data-i18n="start.title">First steps</strong>
+        <p data-i18n="start.text">Here are three example rules, all off. Open one to see how it reads: when something happens, what orOS does. Turn it on, change it to suit you, or delete it, and make your own with New rule.</p>
+      </div>
       <ul id="list" class="rules"></ul>
       <div id="empty" class="emptybox">
         <p data-i18n="empty">No rules yet. A rule says when something happens and what orOS does then. Start from a ready-made one or make your own.</p>
@@ -76,6 +80,7 @@
             <option value="open" data-i18n="w.open">When orOS opens (once a day)</option>
             <option value="notice" data-i18n="w.notice">When an app posts a notice</option>
             <option value="event" data-i18n="w.event">When something happens</option>
+            <option value="manual" data-i18n="w.manual">Only when I tap Run</option>
           </select></label>
         <label class="fld" id="napp-row"><span data-i18n="f.app">App</span>
           <select id="f-napp"></select></label>
@@ -83,6 +88,8 @@
           <select id="f-ev"></select></label>
         <label class="fld" id="min-row" hidden><span data-i18n="f.min">Minutes before</span>
           <input type="number" id="f-min" min="1" max="120" step="1" inputmode="numeric"></label>
+        <label class="fld" id="days-row" hidden><span data-i18n="f.days">Days before</span>
+          <input type="number" id="f-days" min="1" max="60" step="1" inputmode="numeric"></label>
         <label class="fld" id="amount-row" hidden><span data-i18n="f.amount">Amount</span>
           <input type="text" id="f-amount" inputmode="decimal" maxlength="12"></label>
         <label class="fld" id="word-row"><span data-i18n="f.word">Only when it says (optional)</span>
@@ -159,10 +166,10 @@
   </dialog>
   <div id="toast" role="status"></div>
 
-  <script src="../i18n.js?v=10.78.00" data-app="automations"></script>
-  <script src="core.js?v=10.78.00"></script>
-  <script src="app.js?v=10.78.00"></script>
+  <script src="../i18n.js?v=10.91.00" data-app="automations"></script>
+  <script src="core.js?v=10.92.00"></script>
+  <script src="app.js?v=10.92.00"></script>
 
-  <script src="../pickers.js?v=10.78.00" defer></script>
+  <script src="../pickers.js?v=10.91.00" defer></script>
 </body>
 </html>

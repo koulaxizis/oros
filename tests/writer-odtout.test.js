@@ -74,9 +74,8 @@ test("ODT-OUT + OCR-WRITER: wired in Writer (dialog, Assistant export) and the O
   assert.ok(w.includes("{ ext: 'odt',     name: 'io.odt.name'") && w.includes("fmt === 'odt' ? ioExportOdt(d)"));
   assert.ok(w.includes("s.src = 'odtout.js'"));
   assert.equal(w.split("'io.odt.name'").length, 4, "EN, EL and the row");
-  assert.ok(read("i18n/de/writer.js").includes('"io.odt.name"'));
   assert.ok(read("writer/commands.js").includes('v: ["pdf", "docx", "odt", "md", "html", "txt"]'));
   const ui = read("ocrkit-ui.js");
   assert.ok(ui.includes('P.__orosOpenAt("writer", { newDoc: {'));
-  assert.equal((ui.match(/ writer: "/g) || []).length, 3, "EN, EL, DE");
+  assert.equal((ui.match(/ writer: "/g) || []).length, 2, "EN, EL");
 });

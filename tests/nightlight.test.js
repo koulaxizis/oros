@@ -149,22 +149,18 @@ test("strings: nl.* in Settings EN, EL, DE; qs.night* in the shell; help", () =>
   const core = read("settings/core.js");
   const en = core.slice(0, core.indexOf("\n    el: {"));
   const el = core.slice(core.indexOf("\n    el: {"));
-  const de = read("i18n/de/settings.js");
   for (const k of keys) {
     if (k.endsWith(".")) continue;
     assert.ok(en.includes('"' + k + '":'), "EN " + k);
     assert.ok(el.includes('"' + k + '":'), "EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
   for (const k of ["w.night", "w.night-when", "w.night-warmth"]) {
-    assert.ok(en.includes('"' + k + '":') && el.includes('"' + k + '":') && de.includes('"' + k + '":'), k);
+    assert.ok(en.includes('"' + k + '":') && el.includes('"' + k + '":'), k);
   }
-  const tr = read("translations.js"), sde = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["qs.night", "qs.night.more", "qs.night.until", "qs.night.from"]) {
     assert.equal(tr.split('"' + k + '":').length, 3, "EN+EL " + k);
-    assert.ok(sde.includes('"' + k + '":'), "DE " + k);
   }
   assert.match(read("help/topics/appearance.en.txt"), /^## Night Light$/m);
   assert.match(read("help/topics/appearance.el.txt"), /^## Νυχτερινός φωτισμός$/m);
-  assert.match(read("i18n/de/help/topics/appearance.txt"), /^## Nachtlicht$/m);
 });
