@@ -349,12 +349,19 @@ $("saveLogin").addEventListener("click", async () => {
     const res = await api.scripting.executeScript({ target: { tabId: tab.id }, func: F.readLogin });
     item = res && res[0] ? res[0].result : null;
   } catch (x) { say(msg("pmNoAccess"), true); return; }
+  let fromSignup = false;
+  if (!item || !item.pw) {
+    // PW-AF9: the login of a sign-up this tab just sent (the form is gone)
+    const p = await api.runtime.sendMessage({ t: "pm-pending", tab: tab.id }).catch(() => null);
+    if (p && p.ok && p.item && p.item.pw) { item = p.item; fromSignup = true; }
+  }
   if (!item || !item.pw) { say(msg("pmSaveNone"), true); return; }
   say(msg("pmSaveAsk", [new URL(item.url).host, item.user || "—"]));
   $("saveAsk").hidden = false;
   $("saveYes").onclick = () => {
     api.runtime.sendMessage({ t: "pm-save", item: item }).then((r) => {
       item = null;
+      if (fromSignup) api.runtime.sendMessage({ t: "pm-pending-done", tab: tab.id }).catch(() => {});
       if (r && r.ok) window.close(); else say(msg("pmSaveFail"), true);
     }, () => say(msg("pmSaveFail"), true));
   };

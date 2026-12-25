@@ -45,6 +45,14 @@ is sent with it.
   "Save the login from this page": then it reads the name and password
   you typed on that page, asks you, and hands them to Passwords in your
   orOS tab, where they are saved only when you press Save.
+- Signing up (with the suggestions inside forms on): in a sign-up or
+  new-password field it offers a strong password, made in the add-on
+  on your computer and shown only in its own list. When you send such a
+  form, it keeps the user name and new password you sent in the
+  browser's memory (never on disk) for at most 10 minutes, only to ask
+  "Save the login … in orOS Passwords?" on that site; `Save` hands it
+  to Passwords in your orOS tab (saved only when you press Save there),
+  `Not now`, closing the tab or the 10 minutes forget it.
 - It stores its settings in your browser: the orOS address, the
   Passwords lock time and, if you chose it, the remembered key. "Forget the vault copy" in its options removes
   the copy.

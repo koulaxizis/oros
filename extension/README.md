@@ -119,6 +119,28 @@ Android's Share → orOS.
   IntersectionObserver v2 says nothing covers it. Locked: `Unlock`
   opens the popup (`action.openPopup`), else a hint. Never on the orOS
   address; tokens in `storage.session`, 10 minutes.
+- **Sign-ups (PW-AF9, 2.6.0):** with the suggestions on, `inline.js`
+  `classify` gives `new` for a password field with `new-password`, with
+  new / confirm / repeat words (EN/EL/DE), the second and later of three
+  password fields, either of two, or the only one in a form whose
+  buttons and headings say sign up / register and not sign in. Its list
+  (`inline.html`) has one row, "Use a strong password", with the
+  password `background.js` made (`OrosFill.strong`: `pm/pwcore.js`, a
+  byte copy of orOS's generator, 20 characters, the field's
+  maxlength/minlength, no look-alikes) and `↻` (`ii-regen`); a pick
+  passes the same on-screen check as a fill, then `background.js` sends
+  it to `inline.js` (`ii-put`), which puts it in that field and the
+  form's other `new` password fields, never a current password. When
+  such a form is sent (submit, a click on one of its buttons, Enter),
+  `inline.js` sends `ii-signup {user, pw}` (`signupLogin`); the login is
+  kept in `storage.session` `iiSave` for that tab, 10 minutes. On that
+  page and the next ones of the same site (`OrosFill.siteOf`, https, at
+  most 3 times) `ii-pending` shows "Save the login for … in orOS
+  Passwords?" at the top right (same frame, token kind `save`); `Save`
+  (on-screen check) hands it to orOS like PW-AF3 (`deliverSave`),
+  `Not now` drops it. Not offered when the unlocked vault already has
+  that site, user name and password. The popup's "Save the login from
+  this page" uses it when the form is gone (`pm-pending`).
 - **Not yet:** passkeys, closed shadow roots, frames inside frames.
 
 Permissions: `activeTab` and `scripting` (fill the tab you clicked
