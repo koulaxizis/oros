@@ -201,6 +201,7 @@
             acts.appendChild(btn("btn small", u("dup"), function () {
               var c = JSON.parse(JSON.stringify(r));
               c.id = R.newId(); c.nm = u("copyOf", { name: r.nm || u("untitled") }).slice(0, R.MAX_NAME); c.pos = nextPos();
+              delete c.sv;   // RC-SAVED: a copy is the owner's own
               put(c); render();
             }));
             if (SH) acts.appendChild(btn("btn small", SH.str("sh.share"), function () { share(r); }));
@@ -330,7 +331,10 @@
             clean.push(c);
           }
           work.steps = clean.concat(unknown);
-          work.nm = (work.nm || "").trim() || u("untitled");
+          // RC-SAVED: a draft Claude or the Assistant proposed, saved by the owner
+        if (work._by) work.sv = { by: work._by, t: Date.now() };
+        delete work._by;
+        work.nm = (work.nm || "").trim() || u("untitled");
           put(work);
           close();
           ad.toast(u("saved"));
@@ -461,7 +465,7 @@
           act.appendChild(btn("btn", u("close"), close));
           if (p) act.appendChild(btn("btn primary", SH.str("sh.openIn", { app: name }), function () {
             close();
-            p.__orosOpenAt(d.app, { newRecipe: d });
+            p.__orosOpenAt(d.app, { newRecipe: R.draftBy(x) ? Object.assign({ by: R.draftBy(x) }, d) : d });
           }));
           body.appendChild(act);
         });
@@ -469,7 +473,7 @@
       }
       var pr = SH.prepare(d.steps, CAT, ad.newStep), notes = [SH.str("sh.check")];
       if (pr.bad) notes.push(pr.bad === 1 ? SH.str("sh.bad1") : SH.str("sh.bad", { n: pr.bad }));
-      edit({ id: R.newId(), app: APP, nm: d.nm, steps: pr.steps, pos: nextPos() }, true, notes);
+      edit({ id: R.newId(), app: APP, nm: d.nm, steps: pr.steps, pos: nextPos(), _by: R.draftBy(x) }, true, notes);
       return true;
     }
 
