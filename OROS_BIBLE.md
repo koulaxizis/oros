@@ -16644,7 +16644,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
-### 2026-12-25 — orOS 11.08.01 — Sync keeps the newer version made from a file (VD-BEHIND, VD-STALEQ deletions, VD-KEY1, GATE-WHY, GATE-SRC, #1662)
+### 2026-12-25 — orOS 10.94.03 — Sync keeps the newer version made from a file (VD-BEHIND, VD-STALEQ deletions, VD-KEY1, GATE-WHY, GATE-SRC, #1662)
 - **Why:** the shared-folder reverts of 2026-12-23 19:15Z and 2026-12-24 01:29 Athens; Chris «Ναι, διόρθωση» 2026-12-23 23:19Z.
 - **Changes:** `vault.js` applyRemote/pushCloud (VD-STALEQ deletions, VD-BEHIND entry `b`), `loadVaultKeys` (VD-KEY1); `gate/gate.js` sealed `{qro, qrr}` after a failed live call; `relay/gate.js` `fillResult`, `FILE_SRC` (Mail thread OK). Part III, VI, IX.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
