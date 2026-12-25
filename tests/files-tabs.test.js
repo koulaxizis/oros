@@ -59,6 +59,4 @@ test("wired: menu, middle click, F3, drops, computer only", () => {
   assert.doesNotMatch(fnSource(SRC, "panePaint") + fnSource(SRC, "tabsPaint") + fnSource(SRC, "paneIcon"), /innerHTML/);
   assert.match(CSS, /@media \(max-width: 899px\) \{ #pane2, #split-btn \{ display: none !important; \} \}/);
   assert.match(CSS, /@media \(max-width: 719px\) \{ #tabs \{ display: none !important; \} \}/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");
-  for (const k of new Set([...SRC.matchAll(/"((?:tabs|pane)\.[a-zA-Z]+)":/g)].map((m) => m[1]))) assert.ok(de.includes('"' + k + '"'), k);
 });

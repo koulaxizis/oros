@@ -56,9 +56,7 @@ test("keys are wired and skip typing, dialogs and the preview", () => {
   assert.match(fnSource(SRC, "clipPaste"), /needLocal\(c\.paths\)/, "cloud-only files come down first");
   assert.match(fnSource(SRC, "clipPaste"), /performMove\(c\.paths, dst\)/);
   assert.match(SRC, /clip\.cut && clip\.paths\.indexOf\(path\) !== -1 \? " cut"/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");
   const keys = [...SRC.matchAll(/"(kb\.[a-zA-Z]+)":/g)].map((m) => m[1]);
   assert.ok(keys.length >= 19);
-  for (const k of new Set(keys)) assert.ok(de.includes('"' + k + '"'), k);
   for (const m of SRC.matchAll(/\["[^"]+", "((?:kb|act)\.[a-zA-Z]+)"\]/g)) assert.ok(SRC.includes('"' + m[1] + '":'), m[1]);
 });

@@ -472,7 +472,23 @@
     { id: "atm_cash_in", icon: "🏧", kind: "choice", key: "cash_in", recheck: 8, cat: "places",
       sel: ['nwr["amenity"="atm"]'],
       applies: function (t, el) { return t.amenity === "atm"; },
-      options: yn("cash_in") }
+      options: yn("cash_in") },
+    // Maps wave E6: "Still there?" (StreetComplete's existence check). Only
+    // asked once the thing has gone unchecked for `recheck` years (by
+    // check_date, survey:date, else its last edit); "Still there" sets
+    // check_date, "It's gone" leaves a note (never a deletion).
+    { id: "exists_things", icon: "📍", kind: "exists", key: "", recheck: 4, cat: "things",
+      sel: ['node["amenity"~"^(bench|waste_basket|post_box|clock|drinking_water|bicycle_parking|bbq|recycling)$"]',
+        'node["leisure"="picnic_table"]', 'node["tourism"="information"]["information"~"^(board|map)$"]',
+        'node["emergency"~"^(phone|defibrillator)$"]'],
+      applies: function (t, el) {
+        return el && el.t === "n" && (inList(t.amenity, ["bench", "waste_basket", "post_box", "clock", "drinking_water", "bicycle_parking", "bbq"]) ||
+          (t.amenity === "recycling" && t.recycling_type === "container") || t.leisure === "picnic_table" ||
+          (t.tourism === "information" && inList(t.information, ["board", "map"])) || inList(t.emergency, ["phone", "defibrillator"]));
+      } },
+    { id: "exists_vending", icon: "🪙", kind: "exists", key: "", recheck: 2, cat: "things",
+      sel: ['node["amenity"~"^(vending_machine|telephone|atm)$"]'],
+      applies: function (t, el) { return el && el.t === "n" && inList(t.amenity, ["vending_machine", "telephone", "atm"]) && t.vending !== "parking_tickets"; } }
   ];
   // Maps transit wave T9: interest profiles (StreetComplete-style presets).
   // A profile is a set of quests; choosing one turns every other quest off
@@ -741,6 +757,26 @@
       "q.steps_ramp_bike.q": "Do these steps have a groove or ramp to push a bike?",
       "q.water_drinkable.title": "Drinking water",
       "q.water_drinkable.q": "Is the water here marked as drinkable?",
+      "q.exists_things.title": "Still there? (street furniture)",
+      "q.exists_things.q": "Is it still there: {name}?",
+      "q.exists_vending.title": "Still there? (machines, phones, ATMs)",
+      "q.exists_vending.q": "Is it still there: {name}?",
+      "q.what.bench": "bench",
+      "q.what.waste_basket": "waste basket",
+      "q.what.post_box": "post box",
+      "q.what.clock": "clock",
+      "q.what.drinking_water": "drinking water tap",
+      "q.what.bicycle_parking": "bicycle parking",
+      "q.what.bbq": "barbecue",
+      "q.what.recycling": "recycling container",
+      "q.what.picnic_table": "picnic table",
+      "q.what.board": "information board",
+      "q.what.map": "map board",
+      "q.what.phone": "emergency phone",
+      "q.what.defibrillator": "defibrillator",
+      "q.what.vending_machine": "vending machine",
+      "q.what.telephone": "public phone",
+      "q.what.atm": "ATM",
       "q.water_drinkable.yes": "Yes, drinking water",
       "q.water_drinkable.no": "No, not for drinking",
       "q.shelter_type.title": "Kind of shelter",
@@ -1119,6 +1155,26 @@
       "q.steps_ramp_bike.q": "Έχουν αυτά τα σκαλιά αυλάκι ή ράμπα για να σπρώξεις ποδήλατο;",
       "q.water_drinkable.title": "Πόσιμο νερό",
       "q.water_drinkable.q": "Είναι το νερό εδώ σημειωμένο ως πόσιμο;",
+      "q.exists_things.title": "Υπάρχει ακόμα; (εξοπλισμός δρόμου)",
+      "q.exists_things.q": "Υπάρχει ακόμα: {name};",
+      "q.exists_vending.title": "Υπάρχει ακόμα; (μηχανήματα, τηλέφωνα, ATM)",
+      "q.exists_vending.q": "Υπάρχει ακόμα: {name};",
+      "q.what.bench": "παγκάκι",
+      "q.what.waste_basket": "κάδος απορριμμάτων",
+      "q.what.post_box": "γραμματοκιβώτιο",
+      "q.what.clock": "ρολόι",
+      "q.what.drinking_water": "βρύση πόσιμου νερού",
+      "q.what.bicycle_parking": "στάθμευση ποδηλάτων",
+      "q.what.bbq": "ψησταριά",
+      "q.what.recycling": "κάδος ανακύκλωσης",
+      "q.what.picnic_table": "τραπέζι πικνίκ",
+      "q.what.board": "πινακίδα πληροφοριών",
+      "q.what.map": "χάρτης σε πινακίδα",
+      "q.what.phone": "τηλέφωνο έκτακτης ανάγκης",
+      "q.what.defibrillator": "απινιδωτής",
+      "q.what.vending_machine": "αυτόματος πωλητής",
+      "q.what.telephone": "τηλεφωνικός θάλαμος",
+      "q.what.atm": "ATM",
       "q.water_drinkable.yes": "Ναι, πόσιμο νερό",
       "q.water_drinkable.no": "Όχι, δεν πίνεται",
       "q.shelter_type.title": "Είδος στεγάστρου",
@@ -1350,6 +1406,10 @@
     var t = el.tags || {};
     if (!q.applies(t, el)) return null;
     if (q.kind === "multi") return "new";
+    if (q.kind === "exists") {
+      var seen = lastCheck(el, "");
+      return seen && (isNum(now) ? now : Date.now()) - seen > q.recheck * YEAR ? "recheck" : null;
+    }
     var has = (t[q.key] !== undefined && t[q.key] !== q.blank) || (q.none && Object.keys(q.none.set).some(function (k) { return t[k] !== undefined; }));
     if (!has) return "new";
     if (!q.recheck) return null;
@@ -1420,6 +1480,7 @@
       }
     } else return null;
     if (mode === "recheck" && q.key) set["check_date:" + q.key] = today(now);
+    else if (mode === "recheck" && q.kind === "exists") set.check_date = today(now);
     var was = {};
     Object.keys(set).forEach(function (k) {
       var cur = t[k] === undefined ? "" : t[k];
@@ -1430,17 +1491,20 @@
   }
 
   // ---------- Overpass ----------
-  function overpassQuery(s, w, n, e, off) {
+  // max: elements asked for (default LIM.els; an offline area asks AREA_MAX
+  // with a longer timeout).
+  function overpassQuery(s, w, n, e, off, max) {
     var b = [s, w, n, e].map(function (v) { return (+v).toFixed(6); }).join(",");
-    var seen = {}, offs = {}, q = "[out:json][timeout:25];(";
+    var big = isNum(max) && max > LIM.els;
+    var seen = {}, offs = {}, q = "[out:json][timeout:" + (big ? 90 : 25) + "];(";
     (off || []).forEach(function (id) { offs[id] = 1; });
     QUESTS.forEach(function (qq) {
       if (offs[qq.id]) return;
       qq.sel.forEach(function (sel) { if (!seen[sel]) { seen[sel] = 1; q += sel + "(" + b + ");"; } });
     });
-    return q + ");out meta center qt " + LIM.els + ";";
+    return q + ");out meta center qt " + (big ? Math.min(max, AREA_MAX) : LIM.els) + ";";
   }
-  function parseOverpass(json) {
+  function parseOverpass(json, max) {
     var out = [];
     var els = json && Array.isArray(json.elements) ? json.elements : [];
     els.forEach(function (x) {
@@ -1452,7 +1516,33 @@
       var ts = typeof x.timestamp === "string" ? Date.parse(x.timestamp) : NaN;
       out.push({ t: x.type.charAt(0), id: x.id, lat: lat, lon: lon, tags: P.cleanTags(x.tags || {}), ts: isFinite(ts) ? ts : 0 });
     });
-    return out.slice(0, LIM.els);
+    return out.slice(0, isNum(max) && max > LIM.els ? Math.min(max, AREA_MAX) : LIM.els);
+  }
+
+  // ---------- offline areas (maps wave E6) ----------
+  // Quests of an area kept on this device (OPFS "maps-quests/<id>.json"),
+  // used when there is no internet. Device-local, never synced.
+  var AREA_MAX = 20000, AREA_KEEP = 5;
+  // A square of `km` (0.5–3) around a point → [s, w, n, e]
+  function areaBox(lat, lon, km) {
+    km = Math.max(0.5, Math.min(3, isNum(km) ? km : 1.5));
+    var dLat = km / 2 / 111.32, dLon = km / 2 / (111.32 * Math.max(0.1, Math.cos(lat * Math.PI / 180)));
+    return [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map(function (v) { return Math.round(v * 1e6) / 1e6; });
+  }
+  function areaHas(a, lat, lon) {
+    return !!(a && a.bbox && lat >= a.bbox[0] && lat <= a.bbox[2] && lon >= a.bbox[1] && lon <= a.bbox[3]);
+  }
+  function normArea(j) {
+    if (!j || j.v !== 1 || typeof j.id !== "string" || !/^[a-z0-9]{4,40}$/.test(j.id)) return null;
+    var b = j.bbox;
+    if (!Array.isArray(b) || b.length !== 4 || !okLat(b[0]) || !okLat(b[2]) || !okLon(b[1]) || !okLon(b[3]) || b[0] >= b[2] || b[1] >= b[3]) return null;
+    var els = [];
+    (Array.isArray(j.els) ? j.els : []).forEach(function (x) {
+      if (!x || ["n", "w", "r"].indexOf(x.t) < 0 || !isNum(x.id) || x.id <= 0 || Math.floor(x.id) !== x.id) return;
+      if (!okLat(x.lat) || !okLon(x.lon) || !x.tags || typeof x.tags !== "object") return;
+      els.push({ t: x.t, id: x.id, lat: x.lat, lon: x.lon, tags: P.cleanTags(x.tags), ts: isNum(x.ts) ? x.ts : 0 });
+    });
+    return { v: 1, id: j.id, bbox: b.slice(), at: isNum(j.at) ? j.at : 0, els: els.slice(0, AREA_MAX) };
   }
 
   // ---------- slice "mapsquests" ----------
@@ -1645,14 +1735,23 @@
     var x = q[field];
     return (x && (x[lang] || x.en)) || "";
   }
+  // What a "Still there?" thing is, for the question when it has no name (wave E6).
+  function what(el, lang) {
+    var t = (el && el.tags) || {};
+    var k = t.emergency === "phone" ? "phone" : t.emergency === "defibrillator" ? "defibrillator" :
+      t.tourism === "information" ? t.information : t.leisure === "picnic_table" ? "picnic_table" : t.amenity;
+    var x = STR.en["q.what." + k] !== undefined ? L("q.what." + k) : null;
+    return x ? (x[lang] || x.en) : "";
+  }
   function optText(opt, lang) { return (opt && (opt[lang] || opt.en)) || ""; }
 
   var api = {
     VER: VER, LIM: LIM, QUESTS: QUESTS, PROFILES: PROFILES, gtfsGaps: gtfsGaps, profileIds: profileIds, profileOff: profileOff, profileOf: profileOf, OVERLAY_ONLY: OVERLAY_ONLY, BY_ID: BY_ID, ID_RE: ID_RE,
     today: today, parseDay: parseDay, lastCheck: lastCheck, state: state, openQuests: openQuests,
     answerSet: answerSet, overpassQuery: overpassQuery, parseOverpass: parseOverpass,
+    AREA_MAX: AREA_MAX, AREA_KEEP: AREA_KEEP, areaBox: areaBox, areaHas: areaHas, normArea: normArea,
     normAnswer: normAnswer, normalize: normalize, merge: merge, doneStats: doneStats,
-    text: text, optText: optText, canon: canon,
+    text: text, optText: optText, what: what, canon: canon,
     CATS: CATS, CAT_BY: CAT_BY, LEVELS: LEVELS, normStats: normStats, mergeStats: mergeStats, addCount: addCount,
     achievements: achievements, levelUps: levelUps, teamOf: teamOf, teamKeeps: teamKeeps
   };

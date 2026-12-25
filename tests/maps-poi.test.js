@@ -156,9 +156,9 @@ test("Overpass: query shape and strict parsing", () => {
   const q = P.overpassQuery(37.9, 23.7, 38, 23.8);
   assert.match(q, /^\[out:json\]/);
   assert.match(q, /nwr\["shop"\]\(37\.900000,23\.700000,38\.000000,23\.800000\);/);
-  assert.match(q, /out center tags qt 600;$/);
+  assert.match(q, /out center meta qt 600;$/);
   const got = P.parseOverpass({ elements: [
-    { type: "node", id: 1, lat: 38, lon: 23, tags: { amenity: "cafe", name: "Α\u0007Β" } },
+    { type: "node", id: 1, lat: 38, lon: 23, timestamp: "2023-04-05T06:07:08Z", tags: { amenity: "cafe", name: "Α\u0007Β" } },
     { type: "way", id: 2, center: { lat: 38.1, lon: 23.1 }, tags: { shop: "supermarket" } },
     { type: "node", id: 3, lat: 38, lon: 23, tags: { amenity: "bench" } },
     { type: "node", id: -4, lat: 38, lon: 23, tags: { shop: "x" } },
@@ -168,8 +168,8 @@ test("Overpass: query shape and strict parsing", () => {
     null, "x"
   ] });
   assert.deepEqual(got, [
-    { t: "n", id: 1, lat: 38, lon: 23, tags: { amenity: "cafe", name: "Α Β" } },
-    { t: "w", id: 2, lat: 38.1, lon: 23.1, tags: { shop: "supermarket" } }
+    { t: "n", id: 1, lat: 38, lon: 23, tags: { amenity: "cafe", name: "Α Β" }, ts: Date.UTC(2023, 3, 5, 6, 7, 8) },
+    { t: "w", id: 2, lat: 38.1, lon: 23.1, tags: { shop: "supermarket" }, ts: 0 }
   ]);
   assert.deepEqual(P.parseOverpass("nope"), []);
 });

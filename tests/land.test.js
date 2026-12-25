@@ -189,20 +189,14 @@ test("land.js ships in the late bundle and is precached", () => {
 test("strings in EN, EL and DE; help in all three", () => {
   const tr = read("translations.js");
   assert.equal((tr.match(/"wp\.name\.land":/g) || []).length, 2);
-  assert.match(read("i18n/de/shell.js"), /"wp\.name\.land":/);
   const sc = read("settings/core.js");
   assert.equal((sc.match(/"a\.wallpaper\.land\.new":/g) || []).length, 2);
   assert.equal((sc.match(/"a\.wallpaper\.land\.hint":/g) || []).length, 2);
-  const sde = read("i18n/de/settings.js");
-  assert.match(sde, /"a\.wallpaper\.land\.new":/);
-  assert.match(sde, /"a\.wallpaper\.land\.hint":/);
   for (const k of ["style", "islands", "hills", "garden", "motion", "motion.hint"]) {
     assert.equal((sc.match(new RegExp('"a\\.wallpaper\\.land\\.' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(sde, new RegExp('"a\\.wallpaper\\.land\\.' + k.replace(".", "\\.") + '":'), k + " DE");
   }
   assert.match(read("help/topics/appearance.en.txt"), /### Living land/);
   assert.match(read("help/topics/appearance.el.txt"), /### Ζωντανό τοπίο/);
-  assert.match(read("i18n/de/help/topics/appearance.txt"), /### Lebendige Landschaft/);
 });
 
 test("demo desktop: tiles inside the screen, a card on wide screens, land under all of it", () => {
@@ -246,9 +240,8 @@ test("light of the day: wiring in the mount, the shell and Settings", () => {
   assert.match(read("settings/settings.js"), /switchBtn\(s\.land\.light !== false, "wpland:light"/);
   const css = read("style.css");
   assert.match(css, /#wp-land \.wp-land-light \{\n  position: absolute; inset: 0; z-index: 1;\n  mix-blend-mode: multiply;/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   for (const k of ["a.wallpaper.land.light", "a.wallpaper.land.light.hint"]) {
     assert.equal((core.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
 });

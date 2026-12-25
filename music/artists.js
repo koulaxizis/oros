@@ -37,7 +37,7 @@
   var TTL = { s: DAY, a: 7 * DAY, g: 7 * DAY, r: 30 * DAY, w: 7 * DAY };
   var MBID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   var QID_RE = /^Q[1-9][0-9]{0,11}$/;
-  var WIKI_LANGS = ["el", "en", "de"];
+  var WIKI_LANGS = ["el", "en"];
 
   // ---------- 1. Small helpers ----------
   function mbId(v) { return typeof v === "string" && MBID_RE.test(v) ? v : ""; }
@@ -266,9 +266,9 @@
     WIKI_LANGS.forEach(function (l) { var x = sl[l + "wiki"]; if (x && typeof x.title === "string" && x.title.length <= 250) out[l] = x.title; });
     return out;
   }
-  // [language, title]: the app language, then English, Greek, German.
+  // [language, title]: the app language, then English, Greek.
   function wikiPick(titles, lang) {
-    var l = String(lang || "").slice(0, 2), order = [l, "en", "el", "de"];
+    var l = String(lang || "").slice(0, 2), order = [l, "en", "el"];
     for (var i = 0; i < order.length; i++) if (titles && titles[order[i]]) return [order[i], titles[order[i]]];
     return null;
   }

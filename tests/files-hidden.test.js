@@ -28,6 +28,4 @@ test("wired: list, tree, second folder, Ctrl+H, chip, cut look, DE strings", () 
   assert.match(CSS, /\.entry\.hidden-item \{ opacity: \.6; \}/);
   assert.match(CSS, /\.entry\.cut \.ename \{ font-style: italic; \}/);
   assert.match(CSS, /\.entry\.cut \{ opacity: \.5; \}/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");
-  for (const k of new Set([...SRC.matchAll(/"(hidden\.[a-zA-Z]+)":/g)].map((m) => m[1]))) assert.ok(de.includes('"' + k + '"'), k);
 });

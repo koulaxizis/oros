@@ -7,6 +7,8 @@ Under `What will you make?` tap or click a size, for example a square post or an
 ## Add and edit elements
 - The side panel (the bottom tabs on a phone) has `Templates`, `Elements`, `Text`, `AI`, `Sources`, `Uploads` and `Background`.
 - `Elements` has shapes, lines and arrows, and icons you can search in English or Greek.
+- `Elements` › `More icons and emoji` has thousands more: Tabler (outline and solid), Phosphor (six weights), Lucide and colour emoji (Fluent Emoji, in colour or one colour). Pick a set and a style; the first time, `Download` fetches it once from orOS's own library (the size is on the button), and from then on it works without internet. Search in English or Greek. Icons take the colour and line width you choose; an emoji comes in as a group of shapes. `Remove from this device` frees the space; designs that use them keep them.
+- With several elements selected, `Colours` in the bar shows every colour they use: tap one and pick another to change it everywhere in the selection (handy for a colour emoji).
 - `Text` adds a heading, a subheading or body text, and has ready `Styles` such as neon, shadow and curved text.
 - `Elements` › `Tables and charts` adds a table or a column, bar, line, pie or donut chart. `Edit table` and `Edit chart` open a grid to type in (you can paste cells from a spreadsheet); a table has a header row, bold first column, banded rows, lines and column widths, a chart a title, a legend and `Series in` columns or rows. The bar above the canvas sets the font, size and colours. A table shrinks its text to fit its box.
 - The `Templates` tab has the same library with its kinds and search; a template replaces what is on the current page.

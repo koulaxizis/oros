@@ -59,9 +59,10 @@ through an app store.
 - **Safe with untrusted content.** Imported files, mail and anything from an
   online service are treated as hostile: sanitised in inert documents, shown
   as text, never executed. Every page has a Content-Security-Policy.
-- **Languages.** English and Greek throughout; German as a third language
-  (translator packs in [`i18n/`](i18n/), needs native review). New languages
-  are welcome, see [`docs/translate/`](docs/translate/).
+- **Languages.** English and Greek throughout, and only those two are kept
+  up to date by the project. **Open call:** volunteers are welcome to
+  translate orOS into their language (packs in `i18n/<code>/`, no code to
+  touch), see [`docs/translate/`](docs/translate/).
 - **Phone to desktop.** Layouts work from 360 px wide up to large screens,
   with keyboard shortcuts on desktop (`Ctrl+Alt+Shift+I` shows them all).
 

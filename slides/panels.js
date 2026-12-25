@@ -172,6 +172,7 @@
     return fld(label, s);
   }
   function kindLabel(it) {
+    if (it.k === "math" && window.OrosMath) return SL.mathWord("btn");
     return t({ text: "pn.text", image: "pn.image", shape: "pn.shape", line: "pn.line", table: "pn.table", chart: "pn.chart" }[it.k] || "pn.shape");
   }
 
@@ -485,6 +486,13 @@
       }, "ch-lg"));
       host.appendChild(chs);
       host.appendChild(fillStroke(it, set, true));
+    } else if (it.k === "math") {
+      // AUT-5: an equation: change it in the mathkit window, its colour here
+      var ms = sec(kindLbl);
+      ms.appendChild(row().appendChild(btn(SL.mathWord("title") + "…", function () { SL.dlg.math(it.id); }, "primary")).parentNode);
+      ms.appendChild(fld(t("pn.tcolor"), colors(it.fc || "t:fg", function (v) { set(function (x) { x.fc = v; }); }, false, "fc")));
+      host.appendChild(ms);
+      host.appendChild(fillStroke(it, set, true));
     } else if (it.k === "shape") {
       var sh = sec(kindLbl);
       sh.appendChild(seg([{ v: "rect", icon: "rect", label: t("sh.rect") }, { v: "ellipse", icon: "ell", label: t("sh.ellipse") }], it.sh, function (v) { set(function (x) { x.sh = v; }); }, "sh"));
@@ -529,7 +537,7 @@
     g.appendChild(num(t("pn.y"), it.y, -L.coord, L.coord, function (v) { set(function (x) { x.y = v; }); }, "y"));
     g.appendChild(num(t("pn.w"), it.w, 1, L.size, function (v) { set(function (x) { x.w = v; }); }, "w"));
     g.appendChild(num(t("pn.h"), it.h, 1, L.size, function (v) { set(function (x) { x.h = v; }); }, "h"));
-    if (it.k !== "table" && it.k !== "chart") g.appendChild(num(t("pn.rot"), it.r, -180, 180, function (v) { set(function (x) { x.r = v; }); }, "r"));
+    if (it.k !== "table" && it.k !== "chart" && it.k !== "math") g.appendChild(num(t("pn.rot"), it.r, -180, 180, function (v) { set(function (x) { x.r = v; }); }, "r"));
     s.appendChild(g);
     s.appendChild(range(t("pn.op"), it.op === undefined ? 100 : it.op, 0, 100, function (v, isLive) {
       if (isLive) SL.live2(function (dt, nw) { var x = dt.items[it.id]; if (x) { x.op = v; x.m = nw; C.touchSlide(dt, x.s, nw); } });

@@ -49,7 +49,6 @@ test("the panel shows the selection, several items, or the open folder", () => {
 });
 
 test("the panel is wired: toolbar, row menu, Alt+Enter, safe DOM, DE strings", () => {
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "files.js"), "utf8");
   const paint = fnSource(SRC, "infoPaint");
   assert.doesNotMatch(paint, /innerHTML/, "built with createElement/textContent");
   assert.match(paint, /drv\(\)/, "Drive sync mark");
@@ -65,12 +64,10 @@ test("the panel is wired: toolbar, row menu, Alt+Enter, safe DOM, DE strings", (
   assert.match(row, /H\.detect\(text\)/);
   assert.match(row, /H\.same\(hex, want\.hex\)/);
   assert.match(SRC, /mkItem\("", "menu\.checksum"/, "Checksum… in the row menu");
-  assert.ok(de.includes('"menu.checksum"'));
   assert.match(SRC, /mkItem\(INFO_SVG, "act\.info"/);
   assert.match(SRC, /!fk\(e, "info"\)/);
   assert.match(fnSource(SRC, "updateActionButtons"), /infoPaintSoon\(\)/);
   assert.match(fnSource(SRC, "infoToggle"), /savePrefs\(\)/, "on/off remembered on this device");
   const keys = [...SRC.matchAll(/"(info\.[a-zA-Z]+)":/g)].map((m) => m[1]);
   assert.ok(keys.length >= 15);
-  for (const k of new Set(keys.concat(["act.info"]))) assert.ok(de.includes('"' + k + '"'), k);
 });

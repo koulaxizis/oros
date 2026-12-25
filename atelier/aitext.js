@@ -29,7 +29,7 @@
   }
   function isGreek(s) { return greekShare(str(s)) >= 0.5; }
   // The app's language (orosI18n code) → its name for the model
-  var LANG_NAMES = { en: "English", el: "Greek", de: "German" };
+  var LANG_NAMES = { en: "English", el: "Greek" };
   function langName(l) { return LANG_NAMES[l] || "English"; }
 
   var BASE = "You write the words for a graphic design (a social media post, poster, invitation, card, flyer). " +
@@ -37,7 +37,7 @@
     "Keep it as short as a design needs.";
 
   // → { system, user }. opts: { ask (what the user typed, for write),
-  // lang "en" | "el" | "de"… (the app's language, used when there is no text) }
+  // lang "en" | "el"… (the app's language, used when there is no text) }
   function rewrite(kind, text, opts) {
     opts = opts || {};
     text = str(text).slice(0, MAX_TX);
