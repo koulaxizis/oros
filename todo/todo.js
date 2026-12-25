@@ -5284,7 +5284,7 @@
   //     list: "tdl-groceries",   // optional: the list to suggest
   //     newList: "Rome",         // optional: offer a new list with this name
   //     from: "Meal Planner",    // optional: who is sending (shown only)
-  //     items: [{ text, note }]  // 1..ADD_MAX
+  //     items: [{ text, note, due }]  // 1..ADD_MAX; due "YYYY-MM-DD", optional (Β9)
   //     now: true                // optional (Quick window, QW): one item,
   //   } })                       //   no newList → added at once, with Undo
   // To-Do opens a dialog with the items ticked and writes NOTHING until
@@ -5311,6 +5311,14 @@
     return v.length > max ? v.slice(0, max).trim() : v;
   }
   // Pure: payload → { list, newList, from, items[{text, note}] } or null.
+  // Β9 (automations survey, 2026-12-25): a sender may give each task a
+  // due date; only a real calendar day counts, anything else is no date.
+  function addDue(v) {
+    var m = typeof v === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(v) : null;
+    if (!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? v : null;
+  }
   function readAddPayload(p) {
     if (!p || typeof p !== "object" || !Array.isArray(p.items)) return null;
     var seen = {}, items = [];
@@ -5319,7 +5327,9 @@
       var text = addClean(x.text, ADD_TEXT, false), k = normalize(text);
       if (!text || !k || seen[k]) return;
       seen[k] = 1;
-      items.push({ text: text, note: addClean(x.note, ADD_NOTE, true) });
+      var item = { text: text, note: addClean(x.note, ADD_NOTE, true) }, due = addDue(x.due);
+      if (due) item.due = due;
+      items.push(item);
     });
     if (!items.length) return null;
     return {
@@ -5388,6 +5398,12 @@
       var dup = document.createElement("small");
       dup.className = "add-dup";
       l2.appendChild(cb); l2.appendChild(sp); l2.appendChild(dup);
+      if (it.due) {
+        var du = document.createElement("small");
+        du.className = "add-note";
+        du.textContent = fmtDue(it.due);
+        l2.appendChild(du);
+      }
       if (it.note) {
         var nt = document.createElement("small");
         nt.className = "add-note";
@@ -5441,7 +5457,7 @@
       }
       var now = Date.now();
       pick.slice().reverse().forEach(function (b) {
-        var item = newItemObj(b.it.text, null);
+        var item = newItemObj(b.it.text, b.it.due || null);
         item.notes = b.it.note;
         stampItemNewest(item, now);
         list.items.unshift(item);
@@ -5474,7 +5490,7 @@
       setActiveList(list.id); renderAll();
       return;
     }
-    var now = Date.now(), item = newItemObj(it.text, null);
+    var now = Date.now(), item = newItemObj(it.text, it.due || null);
     item.notes = it.note;
     stampItemNewest(item, now);
     list.items.unshift(item);

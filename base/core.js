@@ -2109,6 +2109,18 @@
     if (!isObj(before) || !isObj(after)) return out;
     var A = index(after), B = index(before);
     var tombs = isObj(before.tombs) ? before.tombs : {};
+    // B9 (automations survey, 2026-12-25): a new record's first date
+    // field (in the table's field order), as "YYYY-MM-DD", for To-Do
+    // steps counted back from it.
+    function firstDay(r) {
+      var fs = A.tbFields[r.t] || [], v = isObj(r.v) ? r.v : {};
+      for (var k = 0; k < fs.length; k++) {
+        if (fs[k].type !== "date" || !has(v, fs[k].id)) continue;
+        var d = typeof v[fs[k].id] === "string" ? v[fs[k].id].slice(0, 10) : "";
+        return /^\d{4}-\d{2}-\d{2}$/.test(d) && okDate(d) ? d : "";
+      }
+      return "";
+    }
     function head(r) {
       var tb = A.tables[r.t], b = tb ? A.bases[tb.base] : null, pf = primary(A, r.t), title = "";
       try { title = pf ? text(A, r, pf) : ""; } catch (e) { title = ""; }
@@ -2119,7 +2131,9 @@
       if (!B.tables[r.t]) continue;
       if (!old) {
         if (has(tombs, r.id)) continue;
-        out.push({ ev: "base.add", key: "base:" + r.id + ":a", text: head(r) });
+        var add = { ev: "base.add", key: "base:" + r.id + ":a", text: head(r) }, dd = firstDay(r);
+        if (dd) add.day = dd;
+        out.push(add);
         continue;
       }
       var fids = Object.keys(r.fm).sort();

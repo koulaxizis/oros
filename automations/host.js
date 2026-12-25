@@ -492,6 +492,7 @@
       if (!C.runnable(rule, apps)) { log(rule, rk, now, "skip"); return; }
       keepSaid(rk, said);
       if (ref && C.bridgeEvent(name)) keepRef(rk, ref);
+      if (ref && typeof ref.day === "string" && C.validYmd(ref.day)) keepSaid(rk + "#day", ref.day);   // Β9
       var txt = C.notice(rule, now, l, appName, said);
       var id = N.emit({ ns: "automations", key: rk, type: "reminder", title: txt.title, body: txt.body,
                         deepLink: C.pending(rule).length ? "automations:run:" + rk : "automations:open" });
@@ -504,11 +505,13 @@
     return n;
   }
   var events = {
-    // apps: window.parent.orosEvents.emit(name, key, text). Unknown
-    // names do nothing.
-    emit: function (name, key, text) {
+    // apps: window.parent.orosEvents.emit(name, key, text, extra). Unknown
+    // names do nothing. extra.day ("YYYY-MM-DD", Β9: base.add's date) is
+    // the day To-Do steps with "@-N" count from.
+    emit: function (name, key, text, extra) {
       if (C.EVENTS.indexOf(name) < 0) return 0;
-      return signal("event", name, String(key || "").slice(0, 200), text);
+      var day = extra && typeof extra === "object" && C.validYmd(extra.day) ? extra.day : "";
+      return signal("event", name, String(key || "").slice(0, 200), text, day ? { day: day } : null);
     },
     names: function () { return C.EVENTS.slice(); }
   };
@@ -532,7 +535,7 @@
   function runAction(action, at, said, key) {
     if (action && C.LOCAL[action.a]) { runLocal({ "do": [action] }); return true; }
     if (action && C.SELF && C.SELF[action.a]) return routineStep(action, key || "now" + Date.now());
-    var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said);
+    var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said, key ? saidFor(key + "#day") : "");
     if (c && (c.fn === "bridgeFile" || c.fn === "bridgePrint")) return fileStep(c, refFor(key));
     if (!c || installed().indexOf(c.app) < 0) return false;
     if (c.fn === "calendarNew") {

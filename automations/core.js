@@ -829,12 +829,30 @@
   // → { fn: "openAt" | "calendarNew" | "budgetNew" | "openApp", app, arg }
   // or null. `at` is the planned moment of the run (placeholders and
   // dates), `from` the source label the receiver shows.
-  function call(action, at, lang, from, said) {
+  // Β9 (automations survey, Audio Works; 2026-12-25): a To-Do step's
+  // line may end in "@-14", "@+3" or "@0": the task is due that many
+  // days from the record's date (base.add with a date field: sday), or
+  // from the run's day when the signal has none. → { text, due } or the
+  // text alone.
+  var DUE_RE = /\s*@([+-]?\d{1,3})$/;
+  function dueItem(s, at, sday) {
+    var m = DUE_RE.exec(s);
+    if (!m) return { text: s };
+    var off = +m[1], base = validYmd(sday) ? sday : ymdOf(at);
+    var b = base.split("-"), d = new Date(+b[0], +b[1] - 1, +b[2] + off, 12);
+    var text = s.slice(0, m.index).trim();
+    return text ? { text: text, due: ymdOf(d.getTime()) } : { text: s };
+  }
+  function call(action, at, lang, from, said, sday) {
     var a = cleanAction(action);
     if (!a || a.a === "notify" || OUT[a.a] || LOCAL[a.a] || SELF[a.a]) return null;
     var f = function (s) { return fill(s, at, lang, said); };
     if (a.a === "todo") {
-      var add = { from: from, items: a.items.map(function (s) { return { text: f(s).slice(0, LINE_MAX) }; }) };
+      var add = { from: from, items: a.items.map(function (s) {
+        var it = dueItem(f(s), at, sday);
+        it.text = it.text.slice(0, LINE_MAX);
+        return it;
+      }) };
       if (a.newList) add.newList = f(a.newList).slice(0, 60);
       return { fn: "openAt", app: "todo", arg: { addItems: add } };
     }
@@ -1139,7 +1157,7 @@
     LOCAL: LOCAL, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
     EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, inDir: inDir, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
     templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
-    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, todoMade: todoMade, todoOpenList: todoOpenList, OPEN_MAX: OPEN_MAX, OPEN_DEF: OPEN_DEF, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
+    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, validYmd: validYmd, dueItem: dueItem, todoMade: todoMade, todoOpenList: todoOpenList, OPEN_MAX: OPEN_MAX, OPEN_DEF: OPEN_DEF, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (root) root.OrosAutoCore = API;
