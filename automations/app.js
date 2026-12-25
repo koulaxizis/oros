@@ -43,7 +43,7 @@
       "nth.pick.1": "The first", "nth.pick.2": "The second", "nth.pick.3": "The third", "nth.pick.4": "The fourth", "nth.pick.-1": "The last",
       "f.dir": "Only from this folder (optional)", "f.dirHint": "e.g. C:\\Users\\…\\Documents\\Invoices",
       "w.manual": "Only when I tap Run", "btn.run": "Run", "btn.runAria": "Run {name} now", "ev.aheadPick": "Some days before an event in Calendar",
-      "f.days": "Days before", "err.days": "Days: from 1 to {n}.",
+      "f.days": "Days before", "err.days": "Days: from 1 to {n}.", "f.daysOpen": "Days still open", "ev.openPick": "A task still open some days later in To-Do",
       "w.notice": "When an app posts a notice", "w.event": "When something happens",
       "f.app": "App", "f.anyApp": "Any app", "f.ev": "What", "f.word": "Only when it says (optional)",
       "f.if": "Only on these days and hours (optional)", "f.from": "From", "f.to": "Until",
@@ -151,7 +151,7 @@
       "nth.pick.1": "Η πρώτη", "nth.pick.2": "Η δεύτερη", "nth.pick.3": "Η τρίτη", "nth.pick.4": "Η τέταρτη", "nth.pick.-1": "Η τελευταία",
       "f.dir": "Μόνο από αυτόν τον φάκελο (προαιρετικό)", "f.dirHint": "π.χ. C:\\Users\\…\\Documents\\Τιμολόγια",
       "w.manual": "Μόνο όταν πατώ Εκτέλεση", "btn.run": "Εκτέλεση", "btn.runAria": "Εκτέλεση του {name} τώρα", "ev.aheadPick": "Λίγες μέρες πριν από ένα γεγονός του Ημερολογίου",
-      "f.days": "Μέρες πριν", "err.days": "Μέρες: από 1 έως {n}.",
+      "f.days": "Μέρες πριν", "err.days": "Μέρες: από 1 έως {n}.", "f.daysOpen": "Μέρες ακόμη ανοιχτή", "ev.openPick": "Μια εργασία ακόμη ανοιχτή λίγες μέρες μετά στο To-Do",
       "w.notice": "Όταν μια εφαρμογή στέλνει ειδοποίηση", "w.event": "Όταν συμβαίνει κάτι",
       "f.app": "Εφαρμογή", "f.anyApp": "Οποιαδήποτε εφαρμογή", "f.ev": "Τι", "f.word": "Μόνο όταν γράφει (προαιρετικό)",
       "f.if": "Μόνο αυτές τις μέρες και ώρες (προαιρετικό)", "f.from": "Από", "f.to": "Έως",
@@ -478,7 +478,7 @@
     var wdn = $("f-wdn");
     WD_ORDER.forEach(function (n) { wdn.appendChild(new Option(C.STRINGS[LANG] && C.STRINGS[LANG]["wd." + n] || C.STRINGS.en["wd." + n], String(n))); });
     var ev = $("f-ev");
-    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
+    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : n === "todo.open" ? t("ev.openPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
     var iw = $("if-wd");
     WD_ORDER.forEach(function (n) {
       var lab = el("label", "wdbox");
@@ -527,7 +527,10 @@
     $("ev-row").hidden = k !== "event";
     var ev = k === "event" ? $("f-ev").value : "";
     $("min-row").hidden = ev !== "event.soon";
-    $("days-row").hidden = ev !== "event.ahead";
+    $("days-row").hidden = ev !== "event.ahead" && ev !== "todo.open";
+    // Β7: the same field counts the days a task stays open.
+    $("days-lbl").textContent = t(ev === "todo.open" ? "f.daysOpen" : "f.days");
+    $("f-days").max = String(ev === "todo.open" ? C.OPEN_MAX : C.AHEAD_MAX);
     $("dir-row").hidden = !C.bridgeEvent(ev);
     $("amount-row").hidden = !C.GOALS[ev];
     $("word-row").hidden = !sig || !!C.GOALS[ev];
@@ -559,7 +562,7 @@
     if (w.t === "event") $("f-ev").value = w.ev;
     $("f-word").value = w.word || "";
     $("f-min").value = String(w.min || 10);
-    $("f-days").value = String(w.days || C.AHEAD_DEF);
+    $("f-days").value = String(w.days || (w.ev === "todo.open" ? C.OPEN_DEF : C.AHEAD_DEF));
     $("f-amount").value = w.amount ? (w.amount / 100).toFixed(2).replace(/\.00$/, "") : "";
     var cond = src["if"] || {};
     [].forEach.call($("if-wd").querySelectorAll("input"), function (cb) {
@@ -891,7 +894,7 @@
       var ev = $("f-ev").value;
       when = { t: "event", ev: ev, word: C.GOALS[ev] ? "" : $("f-word").value.trim() };
       if (ev === "event.soon") when.min = Math.floor(+$("f-min").value) || 0;
-      if (ev === "event.ahead") when.days = Math.floor(+$("f-days").value) || 0;
+      if (ev === "event.ahead" || ev === "todo.open") when.days = Math.floor(+$("f-days").value) || 0;
       if (C.bridgeEvent(ev) && $("f-dir").value.trim()) when.dir = $("f-dir").value.trim();
       if (C.GOALS[ev]) when.amount = Math.round(parseFloat(String($("f-amount").value).replace(",", ".")) * 100) || 0;
     }
@@ -912,6 +915,7 @@
     if (r.when.t === "event" && C.GOALS[r.when.ev] && !(r.when.amount > 0)) return t("err.amount");
     if (r.when.t === "event" && r.when.ev === "event.soon" && !(r.when.min >= 1 && r.when.min <= C.SOON_MAX)) return t("err.min", { n: C.SOON_MAX });
     if (r.when.t === "event" && r.when.ev === "event.ahead" && !(r.when.days >= 1 && r.when.days <= C.AHEAD_MAX)) return t("err.days", { n: C.AHEAD_MAX });
+    if (r.when.t === "event" && r.when.ev === "todo.open" && !(r.when.days >= 1 && r.when.days <= C.OPEN_MAX)) return t("err.days", { n: C.OPEN_MAX });
     var bad = r["do"].some(function (a) { return !C.cleanAction(a); });
     if (!r["do"].length || bad) return t("err.acts");
     var fileWhen = r.when.t === "event" && C.bridgeEvent(r.when.ev);

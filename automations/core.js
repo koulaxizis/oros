@@ -117,6 +117,17 @@
   EVENT_APP["kanban.enter"] = "kanban"; EVENT_APP["event.ahead"] = "calendar";
   EVENT_APP["sync.error"] = EVENT_APP["sync.conflict"] = "settings";
   var AHEAD_MIN = 1, AHEAD_MAX = 60, AHEAD_DEF = 7;
+  // Β7 (automations survey, Frigoplus; Chris 2026-12-25 "next wave"):
+  // todo.open = a To-Do task is still open when.days (1-365, default 7)
+  // days after it was made (host.js watchTodoOpen reads oros-todo-data,
+  // as the shell's due reminders do; key todoopen:<task>, text
+  // "List · task", sig.n = days open). A task's age comes from its id
+  // (To-Do's uid starts with the time it was made); a task whose id does
+  // not say it (imported, CalDAV) never counts, and neither do repeating
+  // tasks, which start again each time.
+  EVENTS.push("todo.open");
+  EVENT_APP["todo.open"] = "todo";
+  var OPEN_MIN = 1, OPEN_MAX = 365, OPEN_DEF = 7, OPEN_SIG_MAX = 100;
   var OVERDUE_DAYS = 7;                          // invoices.overdue: only documents this many days late at most
   var SOON_MIN = 10, SOON_MAX = 120;
   var WORD_MAX = 60;
@@ -341,6 +352,7 @@
       var ew = { t: "event", ev: w.ev };
       if (w.ev === "event.soon") ew.min = int(w.min, 1, SOON_MAX) || SOON_MIN;
       if (w.ev === "event.ahead") ew.days = int(w.days, AHEAD_MIN, AHEAD_MAX) || AHEAD_DEF;
+      if (w.ev === "todo.open") ew.days = int(w.days, OPEN_MIN, OPEN_MAX) || OPEN_DEF;
       if (GOALS[w.ev]) {
         var amt = int(w.amount, 1, 100000000000);
         if (amt === null) return null;
@@ -638,6 +650,7 @@
     } else if (w0.ev !== sig.name) return null;
     else if (w0.ev === "event.soon" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.min || SOON_MIN))) return null;
     else if (w0.ev === "event.ahead" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.days || AHEAD_DEF))) return null;
+    else if (w0.ev === "todo.open" && !(typeof sig.n === "number" && sig.n >= (w0.days || OPEN_DEF))) return null;
     else if (GOALS[w0.ev] && !(typeof sig.n === "number" && sig.n >= w0.amount)) return null;
     if (w0.word && fold(sig.text).indexOf(fold(w0.word)) < 0) return null;
     if (w0.dir && !inDir(sig.dir, w0.dir)) return null;
@@ -864,7 +877,7 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
-      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.event.ahead": "{n} days before an event in Calendar",
+      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do",
       "ev.sync.error": "When files have not synced for a while", "ev.sync.conflict": "When sync keeps two copies of a file",
       "when.manual": "Only when I tap Run",
       "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
@@ -957,7 +970,7 @@
       "ev.invoices.overdue": "Όταν ένα τιμολόγιο γίνεται ληξιπρόθεσμο", "ev.kanban.done": "Όταν μια κάρτα φτάνει σε στήλη ολοκλήρωσης στο Kanban",
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
-      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου",
+      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do",
       "ev.sync.error": "Όταν τα αρχεία δεν συγχρονίζονται για αρκετή ώρα", "ev.sync.conflict": "Όταν ο συγχρονισμός κρατά δύο αντίγραφα ενός αρχείου",
       "when.manual": "Μόνο όταν πατώ Εκτέλεση",
       "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
@@ -1019,12 +1032,30 @@
   // → { fn: "openAt" | "calendarNew" | "budgetNew" | "openApp", app, arg }
   // or null. `at` is the planned moment of the run (placeholders and
   // dates), `from` the source label the receiver shows.
-  function call(action, at, lang, from, said) {
+  // Β9 (automations survey, Audio Works; 2026-12-25): a To-Do step's
+  // line may end in "@-14", "@+3" or "@0": the task is due that many
+  // days from the record's date (base.add with a date field: sday), or
+  // from the run's day when the signal has none. → { text, due } or the
+  // text alone.
+  var DUE_RE = /\s*@([+-]?\d{1,3})$/;
+  function dueItem(s, at, sday) {
+    var m = DUE_RE.exec(s);
+    if (!m) return { text: s };
+    var off = +m[1], base = validYmd(sday) ? sday : ymdOf(at);
+    var b = base.split("-"), d = new Date(+b[0], +b[1] - 1, +b[2] + off, 12);
+    var text = s.slice(0, m.index).trim();
+    return text ? { text: text, due: ymdOf(d.getTime()) } : { text: s };
+  }
+  function call(action, at, lang, from, said, sday) {
     var a = cleanAction(action);
     if (!a || a.a === "notify" || OUT[a.a] || LOCAL[a.a] || SELF[a.a] || TIDY[a.a]) return null;
     var f = function (s) { return fill(s, at, lang, said); };
     if (a.a === "todo") {
-      var add = { from: from, items: a.items.map(function (s) { return { text: f(s).slice(0, LINE_MAX) }; }) };
+      var add = { from: from, items: a.items.map(function (s) {
+        var it = dueItem(f(s), at, sday);
+        it.text = it.text.slice(0, LINE_MAX);
+        return it;
+      }) };
       if (a.newList) add.newList = f(a.newList).slice(0, 60);
       return { fn: "openAt", app: "todo", arg: { addItems: add } };
     }
@@ -1100,7 +1131,7 @@
     }
     if (when.t === "event") {
       var dirT = when.dir ? sub(w(lang, "when.dir"), { dir: dirShown(when.dir, lang) }) : "";
-      var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.min || SOON_MIN,
+      var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.ev === "todo.open" ? when.days || OPEN_DEF : when.min || SOON_MIN,
         amount: when.amount ? amountText(when.amount, lang) : w(lang, "amt.some") });
       return et + dirT + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
@@ -1188,6 +1219,33 @@
       } catch (e) {}
     });
     return out;
+  }
+  // Β7: when a To-Do task was made, from its id (todo.js uid():
+  // Date.now() in base 36, then 5 random characters). 0 = unknown.
+  function todoMade(id, now) {
+    if (typeof id !== "string" || !/^[0-9a-z]{13,14}$/.test(id)) return 0;
+    var t = parseInt(id.slice(0, id.length - 5), 36);
+    return isFinite(t) && t >= 1577836800000 && t <= now + 86400000 ? t : 0;   // 2020-01-01 .. tomorrow
+  }
+  // Open tasks at least one day old → [{ key, text, n }], oldest first,
+  // at most OPEN_SIG_MAX. Deleted lists/tasks (tombstones) and done or
+  // repeating tasks are left out.
+  function todoOpenList(data, now) {
+    if (!data || !Array.isArray(data.lists)) return [];
+    var dead = data.deleted && typeof data.deleted === "object" ? data.deleted : {}, out = [];
+    data.lists.forEach(function (l) {
+      if (!l || typeof l !== "object" || l.deleted || (typeof l.id === "string" && dead[l.id] !== undefined)) return;
+      (Array.isArray(l.items) ? l.items : []).forEach(function (it) {
+        if (!it || typeof it !== "object" || it.done || it.deleted || it.recurrence || dead[it.id] !== undefined) return;
+        var made = todoMade(it.id, now);
+        if (!made) return;
+        var n = Math.floor((now - made) / 86400000);
+        if (n < 1) return;
+        out.push({ key: "todoopen:" + it.id, text: line(String(l.name || "") + " \u00b7 " + String(it.text || ""), 200), n: n, made: made });
+      });
+    });
+    out.sort(function (a, b) { return a.made - b.made; });
+    return out.slice(0, OPEN_SIG_MAX).map(function (x) { return { key: x.key, text: x.text, n: x.n }; });
   }
   function pending(rule) {
     return (rule && rule["do"] || []).filter(function (a) { return a.a !== "notify" && !OUT[a.a] && !LOCAL[a.a] && !SELF[a.a] && !TIDY[a.a]; });
@@ -1327,7 +1385,7 @@
     templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
     TIDY: TIDY, KINDS: KINDS.slice(), kindOf: kindOf, cleanSub: cleanSub, dirSpec: dirSpec, pickDir: pickDir, fits: fits, destSub: destSub,
     tidyRank: tidyRank, quiet: quiet, dirShown: dirShown, subShown: subShown, ARCHIVE_RUN: ARCHIVE_RUN, ARCHIVE_DEF: ARCHIVE_DEF,
-    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
+    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, validYmd: validYmd, dueItem: dueItem, todoMade: todoMade, todoOpenList: todoOpenList, OPEN_MAX: OPEN_MAX, OPEN_DEF: OPEN_DEF, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (root) root.OrosAutoCore = API;
