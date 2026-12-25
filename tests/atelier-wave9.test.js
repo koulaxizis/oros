@@ -54,3 +54,11 @@ test("MYTPL-1: strings in EN and EL, panel applies mine through fromAnyTemplate"
   }
   assert.match(read("atelier/panels.js"), /AT\.fromAnyTemplate\(tpl, 1\)/);
 });
+
+test("PBLUR-1: Blur the background in EN and EL, drawn with a fallback without canvas filter", () => {
+  const ai = read("atelier/ai.js");
+  for (const k of ["ai.blurGo", "ai.blurDone"]) assert.equal(ai.split('"' + k + '":').length - 1, 2, k);
+  assert.match(ai, /function blurBehind\(img, subj\)/);
+  assert.match(ai, /"filter" in g/);
+  for (const f of ["atelier/help.en.txt", "atelier/help.el.txt"]) assert.match(read(f), f.includes(".en.") ? /Blur the background instead/ : /Θόλωσε το φόντο αντί γι' αυτό/);
+});
