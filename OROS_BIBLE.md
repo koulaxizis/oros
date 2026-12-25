@@ -16639,3 +16639,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 11.04.02 — Media kit page: Soffitta in the family kit (MEDIA-KIT, #1654)
+- **Why:** Chris noticed Soffitta missing from the media kits (2026-12-22) and said «Ναι» to the fix (2026-12-23). The null-jsfx `media-kit` release has held Soffitta in the family kit since 2026-12-19.
+- **Changes:** `media-kit/index.html` names five projects (heading, alt texts, card text, meta descriptions, EN/EL), family kit about 100 MB (99,804,450 bytes), and "Using the kit" links `Soffitta-Media-Kit.zip` (about 17 MB) and soffitta.site; `media-kit/all-three-{wallpaper,phone}.jpg` copied from null-jsfx `assets/img/media-kit/` (five marks).
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change (the page is not precached).
+- **Verified:** full `node --test tests/*.test.js`, `csp.js --check`, Playwright Chromium 360 px EL and 1280 px EN (headings, images load, no sideways scroll, no errors). Not tested: Firefox, Safari, a real phone.
