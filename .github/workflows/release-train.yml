@@ -1,0 +1,56 @@
+name: Release train
+
+# REL-1 (Chris 2026-12-24): one release PR, one click. A merged PR that
+# changes releases/train.json starts this run; job "check" checks the file
+# offline and lists the round, then job "publish" waits in the environment
+# "release" until Chris presses Approve (required reviewer koulaxizis, main
+# only; Claude never approves). Only then it reads the secret RELEASE_TOKEN
+# (a secret of that environment: fine-grained, contents + actions
+# read/write on oros-drive, oros-portable, oros-usb, oros-bridge), checks
+# that the approval is Chris's, and publishes the round stage by stage
+# (.github/scripts/release-train.js). Run workflow continues a train that
+# stopped; releases already out are skipped.
+
+on:
+  push:
+    branches: [main]
+    paths: [releases/train.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-train
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      empty: ${{ steps.check.outputs.empty }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: check
+        name: Check the train
+        run: node .github/scripts/release-train.js --check
+
+  publish:
+    needs: check
+    if: needs.check.outputs.empty != 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment: release
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Publish the train
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          APPROVER: koulaxizis
+        run: node .github/scripts/release-train.js --run
