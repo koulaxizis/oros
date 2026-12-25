@@ -77,7 +77,7 @@ test("wiring: relay tool, queued, newest tools, UI area field, strings", () => {
   const t = R.TOOLS.find((x) => x.name === "budget_rules");
   assert.ok(t, "relay tool");
   assert.deepEqual(t.inputSchema.required, ["rules"]);
-  assert.ok(R.NEW_TOOLS.indexOf("budget_rules") >= 0);
+  assert.equal(R.NEW_TOOLS.indexOf("budget_rules"), -1);   // NL-TOOLS (2026-12-22) pushed it out of NEW_TOOLS (8 at most); gate_tools still lists it
   const g = read("gate/gate.js");
   assert.match(g, /"budget_refresh", "budget_rules"[,\]]/);
   assert.match(g, /"budget_transfer", "budget_rules",/);

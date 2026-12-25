@@ -45,6 +45,13 @@
       "poi.micro": "Small things (one tap)",
       "poi.miss": "Missing: {k}", "poi.miss.name": "name", "poi.miss.opening_hours": "opening hours",
       "poi.ent.btn": "Entrances and flats",
+      "poi.old": "Ringed in purple: not checked for over 2 years. Tap to confirm or fix.",
+      "poi.addr.btn": "Addresses", "poi.addr.title": "Addresses",
+      "poi.addr.hint": "Aim the crosshair at the door, type the number and add. The street is kept for the next one.",
+      "poi.addr.num": "House number", "poi.addr.street": "Street", "poi.addr.add": "Add address",
+      "poi.addr.bad": "A number like 12, 12A or 12-14, and a street.", "poi.addr.done": "Address {n} added",
+      "poi.addr.loading": "Looking for street names around…",
+      "poi.scr.btn": "Scribbles", "poi.pnx.btn": "Street photos", "poi.pnx.photo": "Photo for Panoramax", "poi.trace.btn": "Draw a shape",
       "poi.upload": "Upload ({n})",
       "poi.pending": "Changes waiting: {n}",
       "poi.edit": "Edit details",
@@ -102,6 +109,13 @@
       "poi.micro": "Μικρά πράγματα (ένα πάτημα)",
       "poi.miss": "Λείπει: {k}", "poi.miss.name": "όνομα", "poi.miss.opening_hours": "ωράριο",
       "poi.ent.btn": "Είσοδοι και διαμερίσματα",
+      "poi.old": "Με μωβ κύκλο: δεν έχουν ελεγχθεί πάνω από 2 χρόνια. Πάτα για να τα επιβεβαιώσεις ή να τα διορθώσεις.",
+      "poi.addr.btn": "Διευθύνσεις", "poi.addr.title": "Διευθύνσεις",
+      "poi.addr.hint": "Στόχευσε με το σταυρόνημα την πόρτα, γράψε τον αριθμό και πρόσθεσε. Ο δρόμος μένει για τον επόμενο.",
+      "poi.addr.num": "Αριθμός", "poi.addr.street": "Οδός", "poi.addr.add": "Προσθήκη διεύθυνσης",
+      "poi.addr.bad": "Ένας αριθμός όπως 12, 12Α ή 12-14, και μια οδός.", "poi.addr.done": "Προστέθηκε η διεύθυνση {n}",
+      "poi.addr.loading": "Αναζήτηση ονομάτων δρόμων γύρω…",
+      "poi.scr.btn": "Σκαριφήματα", "poi.pnx.btn": "Φωτογραφίες δρόμου", "poi.pnx.photo": "Φωτογραφία για το Panoramax", "poi.trace.btn": "Σχεδίαση σχήματος",
       "poi.upload": "Αποστολή ({n})",
       "poi.pending": "Αλλαγές σε αναμονή: {n}",
       "poi.edit": "Επεξεργασία",
@@ -259,13 +273,14 @@
     var out = {};
     Object.keys(places).forEach(function (k) {
       var p = places[k];
-      out[k] = { key: k, t: p.t, id: p.id, lat: p.lat, lon: p.lon, tags: p.tags, base: p.tags, edit: null };
+      out[k] = { key: k, t: p.t, id: p.id, lat: p.lat, lon: p.lon, tags: p.tags, base: p.tags, edit: null, ts: p.ts || 0 };
     });
     editList().forEach(function (e) {
       if (e.srv !== A.server()) return;
       if (e.op === "create") {
         var k = "c" + e.id;
-        out[k] = { key: k, t: "n", id: 0, lat: e.lat, lon: e.lon, tags: P.applySet({}, e.set), base: {}, edit: e };
+        out[k] = { key: k, t: e.t, id: 0, lat: e.lat, lon: e.lon, tags: P.applySet({}, e.set), base: {}, edit: e };
+        if (e.pts) { out[k].pts = e.pts; out[k].shp = e.shp; }       // wave E5: a new line or area
         return;
       }
       var v = out[e.t + e.oid];
@@ -317,7 +332,13 @@
     var m = P.mainTag(v.tags);
     var col = v.deleted ? "#777" : (m && COLORS[m.k]) || "#d4af37";
     var cls = "poi-dot" + (v.edit ? " pend" : "") + (v.deleted ? " gone" : "") +
-      (!v.deleted && ED && ED.missing(v.tags).length ? " miss" : "");
+      (!v.deleted && ED && ED.missing(v.tags).length ? " miss" : "") +
+      (!v.deleted && !v.edit && ED && ED.stale && ED.stale(v.tags, v.ts) ? " old" : "");   // wave E7
+    if (!m && v.tags["addr:housenumber"]) {                                                  // wave E7: an address point
+      var sp = el("span", "poi-addr-n");
+      sp.textContent = v.tags["addr:housenumber"];
+      return L.divIcon({ className: cls + " addr", html: sp, iconSize: [34, 22], iconAnchor: [17, 11] });
+    }
     return L.divIcon({
       className: cls,
       html: '<span style="background:' + col + '"></span>',
@@ -330,6 +351,12 @@
     var v = view();
     Object.keys(v).forEach(function (k) {
       var p = v[k];
+      if (p.pts) {                                         // wave E5: a new shape waiting to upload
+        var opt = { color: "#ff2bd6", weight: 4, dashArray: "6 5", fillOpacity: 0.15 };
+        var sh = p.shp === "area" ? L.polygon(p.pts, opt) : L.polyline(p.pts, opt);
+        sh.on("click", function () { show(k); });
+        layer.addLayer(sh);
+      }
       var mk = L.marker([p.lat, p.lon], { icon: dotIcon(p), keyboard: true, title: label(p) });
       mk.on("click", function () { show(k); });
       layer.addLayer(mk);
@@ -377,11 +404,12 @@
 
   function render() {
     if (!panel) return;
-    if (route.v !== "pick" && route.v !== "move") showCross(false);
+    if (route.v !== "pick" && route.v !== "move" && route.v !== "addr") showCross(false);
     if (route.v === "place") return renderPlace(route.key);
     if (route.v === "edit") return renderEdit();
     if (route.v === "pick") return renderPick();
     if (route.v === "move") return renderMove(route.key);
+    if (route.v === "addr") return renderAddr();
     renderList();
   }
 
@@ -399,6 +427,10 @@
     var row = el("div", "osm-actions");
     row.appendChild(button(t("add"), "osm-btn", startAdd));
     if (window.__orosMapsEntrances) row.appendChild(button(t("ent.btn"), "osm-btn poi-ent-btn", function () { window.__orosMapsEntrances.setMode(true); }));
+    if (ED && ED.addrTags) row.appendChild(button(t("addr.btn"), "osm-btn poi-addr-btn", function () { go({ v: "addr" }); }));
+    if (window.__orosMapsScrib) row.appendChild(button(t("scr.btn"), "osm-btn poi-scr-btn", function () { window.__orosMapsScrib.setMode(true); }));
+    if (window.__orosMapsPnx) row.appendChild(button(t("pnx.btn"), "osm-btn poi-pnx-list", function () { window.__orosMapsPnx.setMode(true); }));
+    if (window.__orosMapsTrace) row.appendChild(button(t("trace.btn"), "osm-btn poi-trace-btn", function () { window.__orosMapsTrace.setMode(true); }));
     var mine = mineHere();
     if (mine.length) row.appendChild(button(t("upload", { n: mine.length }), "osm-btn primary", openUpload));
     body.appendChild(row);
@@ -435,6 +467,7 @@
     }
 
     if (map.getZoom() < MIN_ZOOM) { body.appendChild(el("p", "osm-hint", t("zoomin"))); panel.appendChild(body); return; }
+    if (ED && ED.stale && Object.keys(places).some(function (k) { return ED.stale(places[k].tags, places[k].ts); })) body.appendChild(el("p", "osm-small poi-old-legend", t("old")));
     if (busy) body.appendChild(el("p", "osm-hint", t("loading")));
     else if (failed) body.appendChild(el("p", "osm-hint", t("loadfail")));
     var v = view(), c = map.getCenter();
@@ -508,6 +541,9 @@
         commit(p, P.applySet(p.tags, { check_date: today() }), null);
         toast(t("checked.done"));
       }));
+      if (p.id && window.__orosMapsPnx) {   // wave E8: a street photo for this place
+        r1.appendChild(button(t("pnx.photo"), "osm-btn poi-pnx-btn", function () { window.__orosMapsPnx.photoFor(key, label(p), p.lat, p.lon); }));
+      }
       body.appendChild(r1);
       var r2 = el("div", "osm-actions");
       if (p.id) {
@@ -520,6 +556,10 @@
           map.panTo([p.lat, p.lon]);
           go({ v: "move", key: key });
         }));
+        r2.appendChild(button(t("del"), "osm-btn", function () {
+          confirmDlg(t("del.ask", { n: label(p) }), function () { removePlace(p); });
+        }));
+      } else if (!p.id) {                                  // wave E5: a new shape not sent yet
         r2.appendChild(button(t("del"), "osm-btn", function () {
           confirmDlg(t("del.ask", { n: label(p) }), function () { removePlace(p); });
         }));
@@ -543,7 +583,7 @@
   }
 
   // ---------- writing pending edits ----------
-  function commit(p, tags, move) {
+  function commit(p, tags, move, quiet) {
     tags = P.cleanTags(tags);
     var e = p.edit ? data.edits[p.edit.id] : null;
     var me = A.deviceId();
@@ -560,6 +600,7 @@
       e.set = d.set; e.was = d.was;
       if (move) { e.lat = move.lat; e.lon = move.lon; }
       if (!Object.keys(d.set).length && e.lat === undefined) {
+        if (quiet) return false;
         if (p.edit) dropEdit(p.edit.id);
         toast(t("nochange"));
         paint(); go({ v: "place", key: p.key });
@@ -573,10 +614,11 @@
     e.pre = pre ? pre.id : "";
     stamp(e);
     var n = P.normEdit(e);
-    if (!n) { toast(t("nochange")); return; }
+    if (!n) { if (!quiet) toast(t("nochange")); return false; }
     data.edits[n.id] = n;
     saveData();
     paint();
+    if (quiet) { if (panelOpen()) render(); return true; }
     toast(t("saved"));
     go({ v: "place", key: n.op === "create" ? "c" + n.id : p.key });
   }
@@ -613,6 +655,76 @@
   function startAdd() {
     if (map.getZoom() < MIN_ZOOM) map.setZoom(MIN_ZOOM);
     loadPresets().then(function () { go({ v: "pick", add: true }); }, function () {});
+  }
+
+  // ---------- addresses (maps wave E7, Every Door's address mode) ----------
+  var addrStreet = "", addrNum = "", streets = [], streetsAt = null, streetsBusy = false;
+  function loadStreets() {
+    var c = aim();
+    if (streetsBusy || !online() || (streetsAt && O.distM(streetsAt.lat, streetsAt.lng, c.lat, c.lng) < 120)) return;
+    streetsBusy = true;
+    fetch(OVERPASS, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "data=" + encodeURIComponent(ED.streetsQuery(c.lat, c.lng, 200)) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        streetsBusy = false; streetsAt = c;
+        streets = ED.parseStreets(j);
+        if (!addrStreet && streets.length) addrStreet = streets[0];
+        if (route.v === "addr") render();
+      }, function () { streetsBusy = false; if (route.v === "addr") render(); });
+  }
+  function renderAddr() {
+    panel.textContent = "";
+    showCross(true);
+    panel.appendChild(header(t("addr.title"), function () { showCross(false); go({ v: "list" }); }));
+    if (map.getZoom() < MIN_ZOOM) map.setZoom(MIN_ZOOM);
+    loadStreets();
+    var body = el("div", "osm-body");
+    body.appendChild(el("p", "osm-hint", t("addr.hint")));
+    var grid = el("div", "poi-addr-grid");
+    var l1 = el("label", "osm-lab", t("addr.num"));
+    var num = el("input", "osm-in poi-addr-num");
+    num.maxLength = 16; num.value = addrNum; num.autocomplete = "off"; num.inputMode = "text"; num.autocapitalize = "characters";
+    num.addEventListener("input", function () { addrNum = num.value; });
+    l1.appendChild(num);
+    grid.appendChild(l1);
+    var l2 = el("label", "osm-lab", t("addr.street"));
+    var st = el("input", "osm-in poi-addr-street");
+    st.maxLength = 120; st.value = addrStreet; st.autocomplete = "off";
+    var dl = el("datalist", "");
+    dl.id = "poi-addr-streets";
+    streets.forEach(function (n) { var o = el("option", ""); o.value = n; dl.appendChild(o); });
+    st.setAttribute("list", dl.id);
+    st.addEventListener("input", function () { addrStreet = st.value; });
+    l2.appendChild(st); l2.appendChild(dl);
+    grid.appendChild(l2);
+    body.appendChild(grid);
+    if (streetsBusy) body.appendChild(el("p", "osm-small", t("addr.loading")));
+    var row = el("div", "osm-actions");
+    var go1 = button(t("addr.add"), "osm-btn primary poi-addr-add", function () {
+      var tags = ED.addrTags(num.value, st.value);
+      if (!tags) { toast(t("addr.bad")); num.focus(); return; }
+      var c = aim();
+      var e = { id: newId(), m: 0, dev: A.deviceId(), srv: A.server(), op: "create", t: "n", oid: 0, lat: c.lat, lon: c.lng,
+        set: P.cleanTags(tags), name: tags["addr:street"] + " " + tags["addr:housenumber"], pre: "" };
+      stamp(e);
+      var n = P.normEdit(e);
+      if (!n) { toast(t("addr.bad")); return; }
+      data.edits[n.id] = n;
+      saveData();
+      paint();
+      toast(t("addr.done", { n: tags["addr:housenumber"] }));
+      addrStreet = tags["addr:street"]; addrNum = "";
+      render();
+      var again = panel.querySelector(".poi-addr-num");
+      if (again) { again.placeholder = ED.nextNumber(tags["addr:housenumber"]); again.focus(); }
+    });
+    row.appendChild(go1);
+    row.appendChild(button(t("cancel"), "osm-btn", function () { showCross(false); go({ v: "list" }); }));
+    body.appendChild(row);
+    panel.appendChild(body);
+    num.addEventListener("keydown", function (ev) { if (ev.key === "Enter") go1.click(); });
+    setH();
   }
 
   // ---------- move ----------
@@ -978,6 +1090,7 @@
     var dlg = el("dialog", "osm-dlg");
     dlg.appendChild(el("h3", "", t("up.title")));
     dlg.appendChild(el("p", "osm-hint", t("up.count", { n: list.length })));
+    if (H.chgWarnBox) { var wbox = H.chgWarnBox("places", function () { close(); }); if (wbox) dlg.appendChild(wbox); }   // wave E4
     var lab = el("label", "osm-lab", t("up.comment"));
     var inp = el("input", "osm-in");
     inp.value = osmComment();
@@ -1017,6 +1130,12 @@
 
     var prep = list.reduce(function (pr, e) {
       return pr.then(function () {
+        if (e.op === "create" && e.t === "w") {            // wave E5: nodes, then the way
+          var sh = P.shapeItems(e, nextNeg);
+          nextNeg = sh.next;
+          sh.items.forEach(function (x) { items.push(x); used.push(x.type === "way" ? e : null); });
+          return;
+        }
         if (e.op === "create") {
           var it = { op: "create", type: "node", id: nextNeg--, lat: e.lat, lon: e.lon, tags: P.cleanTags(e.set) };
           byOld[it.id] = e; items.push(it); used.push(e);
@@ -1053,6 +1172,7 @@
     return prep.then(function () {
       if (!items.length) return null;
       var tags = { comment: comment, created_by: "orOS Maps " + (H.ver || ""), locale: LANG, source: "survey" };
+      if (H.csTags) tags = H.csTags(tags);          // wave E3: imagery_used when the imagery was used
       return A.request("PUT", "/api/0.6/changeset/create", null, srv, { body: P.changesetXml(tags), text: true })
         .then(function (id) {
           csId = parseInt(String(id).trim(), 10);
@@ -1062,26 +1182,32 @@
         }).then(function (xml) {
           var res = P.parseDiffResult(xml);
           return A.request("PUT", "/api/0.6/changeset/" + csId + "/close", null, srv, { text: true, body: "" })
-            .catch(function () {}).then(function () { return res; });
+            .catch(function () {}).then(function () {
+              if (H.csDone) H.csDone("places", csId, used.filter(Boolean).length, comment, srv);   // wave E3: history
+              return res;
+            });
         });
     }).then(function (res) {
       uploading = false;
       if (!res) { render(); return; }
       // Apply to the local cache so the map shows the result before
       // Overpass catches up.
+      var n = 0;
       items.forEach(function (it, i) {
         var e = used[i];
+        if (!e) return;                                    // a node of a new shape
+        n++;
         var r = res.filter(function (x) { return x.old === it.id && x.type === it.type; })[0];
         if (it.op === "delete") delete places[e.t + e.oid];
         else {
           var id = it.op === "create" ? (r && r.id) : it.id;
           if (id) places[it.type.charAt(0) + id] = { t: it.type.charAt(0), id: id,
-            lat: it.lat !== undefined ? it.lat : (places[e.t + e.oid] || {}).lat,
-            lon: it.lon !== undefined ? it.lon : (places[e.t + e.oid] || {}).lon, tags: it.tags };
+            lat: it.lat !== undefined ? it.lat : e.oid ? (places[e.t + e.oid] || {}).lat : e.lat,
+            lon: it.lon !== undefined ? it.lon : e.oid ? (places[e.t + e.oid] || {}).lon : e.lon, tags: it.tags };
         }
         dropEdit(e.id);
       });
-      toast(t("up.ok", { n: items.length }));
+      toast(t("up.ok", { n: n }));
       if (conflicts.length) setTimeout(function () { toast(t("up.conflict", { k: conflicts.join(", ") })); }, 1500);
       paint();
       if (route.v === "place" && !view()[route.key]) route = { v: "list" };
@@ -1090,7 +1216,7 @@
       uploading = false;
       if (csId) A.request("PUT", "/api/0.6/changeset/" + csId + "/close", null, srv, { text: true, body: "" }).catch(function () {});
       toast(t("up.fail", { e: apiErr(err) }));
-      if (err && err.status === 409) used.forEach(function (e) { markErr(e, "409"); });
+      if (err && err.status === 409) used.forEach(function (e) { if (e) markErr(e, "409"); });
       render();
     });
   }
@@ -1173,7 +1299,31 @@
   window.__orosMapsPoi = {
     data: function () { return P.normalizeEdits(data); },
     places: function () { return places; },
-    setMode: setMode, show: show, upload: upload, loadPresets: loadPresets
+    setMode: setMode, show: show, upload: upload, loadPresets: loadPresets,
+    // wave E3 (changes.js): undo one waiting change from the changes list
+    drop: function (id) { dropEdit(id); paint(); if (panelOpen()) render(); },
+    // wave E8 (panoramax.js): add tags to a place as a waiting change, without leaving the current view
+    tagPlace: function (key, add) {
+      var p = view()[key];
+      if (!p || p.deleted || !add) return false;
+      return commit(p, P.applySet(p.tags, add), null, true);
+    },
+    view: function () { return view(); },
+    // wave E5 (trace.js): a new line or area as a waiting change; returns its key
+    addShape: function (shp, pts, tags) {
+      tags = P.cleanTags(tags);
+      var e = { id: newId(), m: 0, dev: A.deviceId(), srv: A.server(), op: "create", t: "w", oid: 0, shp: shp, pts: pts, set: tags };
+      e.name = tags.name || kindName(tags) || "";
+      var pre = idx ? P.matchPreset(idx, tags) : null;
+      e.pre = pre ? pre.id : "";
+      stamp(e);
+      var n = P.normEdit(e);
+      if (!n) return "";
+      data.edits[n.id] = n;
+      saveData();
+      paint();
+      return "c" + n.id;
+    }
   };
   boot();
 })();

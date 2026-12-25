@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write   # only used on main, to publish the release asset
+      contents: read   # publishing is job "publish", after Chris's Approve
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -63,11 +63,32 @@ jobs:
             ${{ runner.temp }}/out/oros-addon-firefox.zip
           if-no-files-found: error
           retention-days: 14
+
+  # NO-SILENT-RELEASE (Chris 2026-12-25): the add-on reaches the
+  # browser-addon release only after Chris's Approve in the environment
+  # "release". A newer build replaces an older one that still waits.
+  publish:
+    needs: pack
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    concurrency:
+      group: addon-publish
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: oros-addon
+          path: ${{ runner.temp }}/out
       - name: Publish to the browser-addon release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ADDON_VERSION=$(node -p 'require("./extension/manifest.json").version')
           notes="orOS browser add-on $ADDON_VERSION, built from main ($(date -u +%Y-%m-%d)): oros-addon.zip for Chrome, Edge and Brave, oros-addon-firefox.zip for Firefox. Install steps: https://useoros.online/download/#addon"
           if ! gh release view browser-addon >/dev/null 2>&1; then
             gh release create browser-addon --target "$GITHUB_SHA" --prerelease --latest=false --title "orOS browser add-on" --notes "$notes"

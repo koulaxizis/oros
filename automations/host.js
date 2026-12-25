@@ -246,7 +246,7 @@
   var todayRes = null, todayAt = 0, todayBusy = false, posLoad = 0;
   function wants(data) {
     var o = {};
-    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|goal\.|invoices\.overdue$)/.test(r.when.ev)) o[r.when.ev] = true; });
+    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$)/.test(r.when.ev)) o[r.when.ev] = true; });
     return o;
   }
   function strictOn() { try { return !!(root.orosStrict && root.orosStrict.level()); } catch (e) { return false; } }
@@ -261,6 +261,8 @@
   function watch(data, now) {
     var w = wants(data);
     if (w["event.soon"]) watchSoon(now);
+    if (w["event.ahead"]) watchAhead(data, now);
+    if (w["sync.error"] || w["sync.conflict"]) watchSync(w, now);
     if (w["goal.spent"]) {
       var SB = root.orosSmartBar && root.orosSmartBar.model;
       var d = new Date(now), ym = d.getFullYear() + "-" + pad(d.getMonth() + 1);
@@ -297,6 +299,65 @@
     s.src = "stock/pos-core.js" + (m ? "?v=" + m[1] : "");
     s.onerror = function () { posLoad = 0; };
     document.head.appendChild(s);
+  }
+  // Β3 event.ahead: Calendar's own agenda (orosToday.agenda, the same
+  // provider as the summary: switches, locks and Sensitive work hold),
+  // read at most once an hour, as far ahead as the widest rule asks.
+  var aheadRes = null, aheadAt = 0, aheadBusy = false;
+  function watchAhead(data, now) {
+    var T = root.orosToday;
+    if (!T || typeof T.agenda !== "function") return;
+    var days = 1;
+    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && r.when.ev === "event.ahead") days = Math.max(days, r.when.days || C.AHEAD_DEF); });
+    if (!aheadBusy && (!aheadRes || now - aheadAt > 3600000 || aheadRes.days < days || aheadRes.day !== C.ymdOf(now))) {
+      aheadBusy = true;
+      var want = Math.min(31, days);
+      T.agenda("calendar", want).then(function (rows) {
+        aheadBusy = false; aheadAt = Date.now(); aheadRes = { days: want, day: C.ymdOf(Date.now()), rows: Array.isArray(rows) ? rows : [] };
+        aheadSignals(Date.now());
+      }, function () { aheadBusy = false; aheadAt = Date.now(); });
+      return;
+    }
+    aheadSignals(now);
+  }
+  function aheadSignals(now) {
+    var res = aheadRes;
+    if (!res) return;
+    var today = C.ymdOf(now), t0 = Date.parse(today + "T12:00:00"), quiet = strictOn();
+    res.rows.forEach(function (r) {
+      if (!r || r.kind === "info" || typeof r.due !== "string" || r.due <= today || typeof r.key !== "string") return;
+      var left = Math.round((Date.parse(r.due + "T12:00:00") - t0) / 86400000);
+      if (!(left >= 1)) return;
+      signal("event", "event.ahead", "ahead:" + r.key + ":" + r.due, quiet ? "" : String(r.title || "") + " \u00b7 " + r.due, null, left);
+    });
+  }
+  // Γ5/Β13: what file sync already records on this device. sync.error:
+  // an error and no success for 15 minutes, once a day; sync.conflict:
+  // each conflict copy the vault made (FILES-V, { path: hash }).
+  function watchSync(w, now) {
+    var V = root.orosVault, st = null;
+    try { st = V && V.status ? V.status() : null; } catch (e) { st = null; }
+    if (w["sync.error"] && st && st.usable && st.lastError && now - (st.lastOkAt || 0) > 15 * 60000) {
+      signal("event", "sync.error", "syncerr:" + C.ymdOf(now), strictOn() ? "" : String(st.lastError).slice(0, 120), null, 0);
+    }
+    if (w["sync.conflict"]) {
+      // The copies already there when a rule first watches on this
+      // device are its baseline (like stock.low): only new ones count.
+      var cm = readJSON("oros-vault-conflicts"), BK = "oros-automations-conflict-base", base = readJSON(BK), fresh = !base;
+      if (!cm || typeof cm !== "object") cm = {};
+      if (!base || typeof base !== "object") base = {};
+      var keys = Object.keys(cm).slice(0, 200), next = {};
+      keys.forEach(function (path) {
+        var k = "conflict:" + path + ":" + String(cm[path]).slice(0, 64);
+        next[k] = 1;
+        if (fresh || base[k]) return;
+        var name = path.slice(path.lastIndexOf("/") + 1);
+        signal("event", "sync.conflict", k, strictOn() ? "" : name, null, 0);
+      });
+      if (fresh || keys.length !== Object.keys(base).length || keys.some(function (p) { return !base["conflict:" + p + ":" + String(cm[p]).slice(0, 64)]; })) {
+        try { localStorage.setItem(BK, JSON.stringify(next)); } catch (e) {}
+      }
+    }
   }
   function watchSoon(now) {
     var T = root.orosToday;
@@ -403,6 +464,7 @@
     var said = typeof text === "string" ? text.replace(/\s+/g, " ").trim().slice(0, 300) : "";
     var sig = { kind: kind, name: name, key: key, text: said };
     if (typeof num === "number" && isFinite(num)) sig.n = num;
+    if (ref && C.bridgeEvent(name) && typeof ref.folder === "string") sig.dir = ref.folder.slice(0, 1024);   // DIR-1
     var data = read(), local = readLocal(), now = Date.now(), apps = installed(), l = lang(), n = 0;
     var today = C.ymdOf(now);
     if (local.day !== today) { local.day = today; local.cnt = {}; }
@@ -595,7 +657,21 @@
     installed: installed,
     appName: appName,
     onChange: onChange,
-    routines: function () { routinesTick(); return root.orosRoutineHost || null; }
+    routines: function () { routinesTick(); return root.orosRoutineHost || null; },
+    // RULE-KEEP: a rule proposed through orOS Gate goes straight into the
+    // list, always off. → its id, or "" (refused: a bad rule). Outward
+    // addresses lose their allow mark: only the person allows them, in the editor.
+    addOff: function (raw) {
+      var draft = JSON.parse(JSON.stringify(raw || {}));
+      delete draft.id;
+      draft.on = false;
+      draft.src = "gate";
+      (Array.isArray(draft["do"]) ? draft["do"] : []).forEach(function (a) { if (a) delete a.ok; });
+      var res = C.put(read(), draft, Date.now());
+      if (!res.rule || res.rule.on) return "";
+      if (save(res.data) === false) return "";
+      return res.rule.id;
+    }
   };
   root.orosEvents = events;
   registerSlice();
