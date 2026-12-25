@@ -54,7 +54,7 @@ With [orOS Bridge](https://github.com/koulaxizis/oros-bridge/releases/latest) (f
 - Press `Computer folders`, tick `Watch folders on this computer` and connect to Bridge with the code it shows. Then `Add folder…` opens the folder chooser on the computer; only you pick the folders, and `Stop watching` lets one go.
 - The events `When a new PDF lands in a folder on my computer`, `… a new photo …` and `… any new file …` start a rule. `{text}` is the file's name and `Only when it says` looks at the name. With `Only from this folder` the rule follows just one of your folders (type its path, e.g. `C:\Users\…\Documents\Invoices`); without it, it follows all of them. Files that were already there are never reported, and files that arrived while orOS was closed come the next time it opens.
 - Two steps work only after such an event: `Open the file in an app` hands it to Scan PDF, Files or Billing, and `Print the file` sends it to the computer's printer. Both wait for your tap, and nothing is saved in Files or Billing until you confirm it there.
-- The ready-made rules `New scan into Scan PDF` and `New photo into Files` are a good start. Bridge only reads files in the folders you picked, never subfolders or links.
+- The ready-made rules `New scan into Scan PDF` and `New photo into Files` are a good start. Bridge only reads files in the folders you picked and, from Bridge 0.19.0, in the folders inside them; it never follows links. A rule with `Only from this folder` also hears the folders inside that folder.
 
 ## Outside orOS
 Two steps leave orOS by themselves when the rule runs:

@@ -79,7 +79,7 @@ test("the ready-made rules scan-in and photo-in", () => {
 
 test("cleanFile keeps only a safe report from the bridge", () => {
   assert.deepEqual(B.cleanFile({ key: KEY, name: "scan.pdf", kind: "pdf", size: 10.7, folder: "C:\\Scans", extra: 1 }),
-    { key: KEY, name: "scan.pdf", kind: "pdf", size: 10, folder: "C:\\Scans" });
+    { key: KEY, name: "scan.pdf", kind: "pdf", size: 10, folder: "C:\\Scans", sub: "" });
   assert.equal(B.cleanFile({ key: "XYZ", name: "a" }), null);
   assert.equal(B.cleanFile({ key: KEY, name: "../a.pdf" }), null);
   assert.equal(B.cleanFile({ key: KEY, name: "a\\b" }), null);
@@ -87,6 +87,20 @@ test("cleanFile keeps only a safe report from the bridge", () => {
   assert.equal(B.cleanFile({ key: KEY, name: "x", kind: "exe" }).kind, "other");
   assert.equal(B.cleanFile({ key: KEY, name: "a\u0007b" }).name, "ab");
   assert.equal(B.cleanFile(null), null);
+  // SUB-1 (Bridge 0.19.0): a folder below the watched one
+  assert.equal(B.cleanFile({ key: KEY, name: "a.pdf", folder: "C:\\Docs", sub: "2027/Μάρτιος" }).sub, "2027/Μάρτιος");
+  for (const bad of ["../x", "a//b", "a\\b", "C:/x", "./a", "a/.."]) assert.equal(B.cleanFile({ key: KEY, name: "a.pdf", sub: bad }).sub, "", bad);
+});
+
+test("SUB-1: a rule with a folder hears files in the folders below it", () => {
+  const C = require("../automations/core.js");
+  const src = fs.readFileSync(path.join(__dirname, "..", "automations", "bridge.js"), "utf8");
+  assert.match(src, /folder: file\.sub \? file\.folder \+ "\/" \+ file\.sub : file\.folder/);
+  const f = B.cleanFile({ key: KEY, name: "a.pdf", folder: "C:\\Users\\k\\Documents\\Χειρόγραφα", sub: "2027" });
+  const dir = f.sub ? f.folder + "/" + f.sub : f.folder;
+  assert.equal(C.inDir(dir, "C:\\Users\\k\\Documents\\Χειρόγραφα"), true);
+  assert.equal(C.inDir(dir, "C:\\Users\\k\\Documents\\Χειρόγραφα\\2027"), true);
+  assert.equal(C.inDir(dir, "C:\\Users\\k\\Documents\\Τιμολόγια"), false);
 });
 
 test("eventsFor: every file is bridge.file, plus pdf or photo", () => {
