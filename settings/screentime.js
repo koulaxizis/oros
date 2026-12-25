@@ -340,7 +340,7 @@
             set("screentimeBreaks", { days: next });
           });
           lb.appendChild(cb);
-          lb.appendChild(el("span", "", t("st.brk.d" + d)));
+          lb.appendChild(el("span", "", t(["st.brk.d0", "st.brk.d1", "st.brk.d2", "st.brk.d3", "st.brk.d4", "st.brk.d5", "st.brk.d6"][d])));
           dl.appendChild(lb);
         });
         c.appendChild(dl);
