@@ -55,7 +55,7 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Publish the train${{ inputs.dry_run && ' (dry run: nothing is published)' || '' }}
+      - name: Publish the train (or the dry run)
         env:
           RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
