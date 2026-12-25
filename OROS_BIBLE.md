@@ -16633,3 +16633,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 11.05.01 — A press on a program's notice opens it in the program (NOTIF-ACT, #1657)
+- **Why:** Chris 2026-12-23: pressing a Claude desktop notice («Claude: …») in orOS did not open the thread.
+- **Changes:** notifications.js `onDeskNotify` gives a notice with an `act` slot `deepLink: "programs:act:<slot>"` and keeps the slot on this device (`oros-notif-desk-acts`); the `programs` bridge fires `oros-desk-act` for the System extension (oros-usb #92: notify.go `actions`, `notify.act`, extension 0.2.28), elsewhere a toast. translations.js `notif.progAway`/`notif.progGone` EN/EL. Part IX NOTIF-ACT.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of translations.js and notifications.js.
+- **Verified:** full `node --test tests/*.test.js`; `tests/notif-usb.test.js` in Playwright Chromium. Not tested: real Claude desktop on orOS USB (needs the next USB release), phones, Safari.
