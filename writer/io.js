@@ -499,7 +499,16 @@
   }
 
   /* ----- Mini Markdown parser ----- */
+  // AUT-5: $...$ / $$...$$ in Markdown become Writer's equation spans
+  // (../mathkit/mathkit.js), the rest goes through the usual rules.
   function ioMdInline(s) {
+    const M = root.OrosMath;
+    if (!M || !M.has(s)) return ioMdText(s);
+    return M.split(s).map(p => p.t !== 'math' ? ioMdText(p.v) :
+      '<span class="om-math' + (p.display ? ' om-display' : '') + '" data-tex="' + escAttr(p.tex) +
+      '" contenteditable="false">' + esc(p.display ? '$$' + p.tex + '$$' : '$' + p.tex + '$') + '</span>').join('');
+  }
+  function ioMdText(s) {
     s = esc(s);
     // esc() leaves quotes alone → attribute values MUST be quote-escaped
     // (`[x](a"onmouseover=…)` used to break out of href="…").

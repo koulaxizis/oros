@@ -52,6 +52,12 @@
       "qst.prof.hike": "Hiking", "qst.prof.access": "Accessibility",
       "qst.skip": "Can't say", "qst.hide": "Hide here", "qst.gone": "It's not there any more",
       "qst.same": "Still the same",
+      "qst.exists.last": "Last checked {d}.", "qst.exists.yes": "Still there",
+      "qst.off.title": "Without internet", "qst.off.get": "Keep the quests around here (≈1.5 km)",
+      "qst.off.getting": "Downloading the quests around here…", "qst.off.done": "Kept {n} things for use without internet.",
+      "qst.off.fail": "Could not download. Try again later or on Wi-Fi.", "qst.off.full": "Up to 5 areas. Delete one first.",
+      "qst.off.using": "No internet: quests kept on {d}.", "qst.off.row": "{d} · {n} things", "qst.off.del": "Delete",
+      "qst.off.hint": "Answers given without internet wait on this device and upload when you are back online.",
       "qst.recheck": "Last checked {d}: {v}. Is it still right?",
       "qst.hours.ph": "e.g. Mo-Fr 09:00-17:00; Sa 10:00-14:00",
       "qst.hours.247": "Open 24/7", "qst.hours.none": "No hours posted", "qst.hours.none.ct": "No times posted", "qst.hours.save": "Save",
@@ -115,6 +121,12 @@
       "qst.prof.hike": "Πεζοπόρος", "qst.prof.access": "Προσβασιμότητα",
       "qst.skip": "Δεν ξέρω", "qst.hide": "Κρύψε εδώ", "qst.gone": "Δεν υπάρχει πια",
       "qst.same": "Ισχύει ακόμα",
+      "qst.exists.last": "Ελέγχθηκε τελευταία φορά {d}.", "qst.exists.yes": "Υπάρχει ακόμα",
+      "qst.off.title": "Χωρίς internet", "qst.off.get": "Κράτα τις ερωτήσεις γύρω από εδώ (≈1,5 χλμ.)",
+      "qst.off.getting": "Κατεβαίνουν οι ερωτήσεις γύρω από εδώ…", "qst.off.done": "Κρατήθηκαν {n} στοιχεία για χρήση χωρίς internet.",
+      "qst.off.fail": "Δεν κατέβηκαν. Δοκίμασε αργότερα ή με Wi-Fi.", "qst.off.full": "Έως 5 περιοχές. Σβήσε πρώτα μία.",
+      "qst.off.using": "Χωρίς internet: ερωτήσεις από {d}.", "qst.off.row": "{d} · {n} στοιχεία", "qst.off.del": "Διαγραφή",
+      "qst.off.hint": "Οι απαντήσεις χωρίς internet περιμένουν σε αυτή τη συσκευή και ανεβαίνουν όταν ξανασυνδεθείς.",
       "qst.recheck": "Ελέγχθηκε {d}: {v}. Ισχύει ακόμα;",
       "qst.hours.ph": "π.χ. Mo-Fr 09:00-17:00; Sa 10:00-14:00",
       "qst.hours.247": "Ανοιχτό 24/7", "qst.hours.none": "Δεν αναγράφεται ωράριο", "qst.hours.none.ct": "Δεν αναγράφονται ώρες", "qst.hours.save": "Αποθήκευση",
@@ -159,7 +171,7 @@
     }
   };
   if (window.orosI18n) window.orosI18n.table(STR, "maps", LANG);
-  function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : (loc()); }
+  function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : LANG; }
   function t(k, vars) {
     k = "qst." + k;
     var s = (STR[LANG] && STR[LANG][k]) || STR.en[k] || k;
@@ -298,8 +310,9 @@
     if (ovId) { loadOv(force); return; }
     if (map.getZoom() < MIN_ZOOM) { render(); return; }
     var b = map.getBounds(), off = data.set.off.join(",");
-    if (!force && box && box.contains(b) && Date.now() - boxAt < FRESH_MS && boxOff === off) return;
-    if (busy || !online()) { render(); return; }
+    if (!online()) { useArea(b); return; }   // wave E6: the kept area, if one covers the view
+    if (!force && box && box.contains(b) && Date.now() - boxAt < FRESH_MS && boxOff === off && !fromArea) return;
+    if (busy) { render(); return; }
     var bb = b.pad(0.2);
     busy = true; failed = false;
     render();
@@ -313,7 +326,7 @@
       return r.json();
     }).then(function (j) {
       busy = false;
-      box = bb; boxAt = Date.now(); boxOff = off;
+      box = bb; boxAt = Date.now(); boxOff = off; fromArea = 0;
       var next = {};
       Q.parseOverpass(j).forEach(function (x) { next[x.t + x.id] = x; });
       els = next;
@@ -322,9 +335,125 @@
       loadGaps(bb);
     }, function () {
       busy = false; failed = true;
+      if (!useArea(b)) render();
+    });
+  }
+
+  // ---------- offline areas (maps wave E6) ----------
+  // OPFS "maps-quests/<id>.json" = Q.normArea; device-local, never synced.
+  var ADIR = "maps-quests", areas = null, areaGet = false, fromArea = 0;
+  function opfsOk() {
+    return !!(navigator.storage && typeof navigator.storage.getDirectory === "function" &&
+              typeof FileSystemFileHandle !== "undefined" && FileSystemFileHandle.prototype &&
+              typeof FileSystemFileHandle.prototype.createWritable === "function");
+  }
+  var aRootP = null;
+  function aRoot() {
+    if (!aRootP) aRootP = navigator.storage.getDirectory().then(function (r) { return r.getDirectoryHandle(ADIR, { create: true }); });
+    return aRootP;
+  }
+  // [{ id, bbox, at, els }] read once per session
+  function areaList() {
+    if (areas) return Promise.resolve(areas);
+    if (!opfsOk()) return Promise.resolve(areas = []);
+    return aRoot().then(function (root) {
+      var out = [], it = root.entries(), all = [];
+      function next() {
+        return it.next().then(function (r) {
+          if (r.done) return;
+          var h = r.value[1];
+          if (h.kind === "file" && /^[a-z0-9]{4,40}\.json$/.test(r.value[0])) {
+            all.push(h.getFile().then(function (f) { return f.text(); }).then(function (txt) {
+              var a = Q.normArea(JSON.parse(txt));
+              if (a) out.push(a);
+            }).catch(function () {}));
+          }
+          return next();
+        });
+      }
+      return next().then(function () { return Promise.all(all); }).then(function () {
+        out.sort(function (a, b) { return b.at - a.at; });
+        return (areas = out);
+      });
+    }).catch(function () { return (areas = []); });
+  }
+  function writeArea(a) {
+    return aRoot().then(function (root) { return root.getFileHandle(a.id + ".json", { create: true }); })
+      .then(function (h) { return h.createWritable(); })
+      .then(function (w) { return w.write(JSON.stringify(a)).then(function () { return w.close(); }); });
+  }
+  function areaAt(lat, lon) {
+    return (areas || []).filter(function (a) { return Q.areaHas(a, lat, lon); })[0] || null;
+  }
+  // No internet (or Overpass failed): the kept area under the view, if any.
+  function useArea(b) {
+    if (!areas) { areaList().then(function () { if (modeOn && areas.length) useArea(map.getBounds()); else render(); }); return false; }
+    var c = map.getCenter(), a = areaAt(c.lat, c.lng);
+    if (!a) { render(); return false; }
+    var bb = b.pad(0.5), next = {};
+    a.els.forEach(function (x) { if (bb.contains([x.lat, x.lon])) next[x.t + x.id] = x; });
+    els = next; fromArea = a.at; failed = false;
+    box = bb; boxAt = Date.now(); boxOff = data.set.off.join(",");
+    paint(); render();
+    return true;
+  }
+  function getArea() {
+    if (areaGet || !online() || !opfsOk()) return;
+    if ((areas || []).length >= Q.AREA_KEEP) { toast(t("off.full")); return; }
+    var c = map.getCenter(), bx = Q.areaBox(c.lat, c.lng, 1.5);
+    areaGet = true; render();
+    fetch(OVERPASS, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "data=" + encodeURIComponent(Q.overpassQuery(bx[0], bx[1], bx[2], bx[3], [], Q.AREA_MAX))
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      var a = Q.normArea({ v: 1, id: newId(), bbox: bx, at: Date.now(), els: Q.parseOverpass(j, Q.AREA_MAX) });
+      if (!a) throw new Error("area");
+      return writeArea(a).then(function () {
+        areas = (areas || []).concat([a]).sort(function (x, y) { return y.at - x.at; });
+        areaGet = false;
+        toast(t("off.done", { n: a.els.length }));
+        render();
+      });
+    }).catch(function () { areaGet = false; toast(t("off.fail")); render(); });
+  }
+  function delArea(a) {
+    aRoot().then(function (root) { return root.removeEntry(a.id + ".json"); }).catch(function () {}).then(function () {
+      areas = (areas || []).filter(function (x) { return x.id !== a.id; });
       render();
     });
   }
+  // After an upload: the kept copy learns the new tags too (else the
+  // answered quest would come back offline).
+  function patchAreas(items) {
+    (areas || []).forEach(function (a) {
+      var hit = false, by = {};
+      items.forEach(function (it) { by[it.type.charAt(0) + it.id] = it.tags; });
+      a.els.forEach(function (x) { var tg = by[x.t + x.id]; if (tg) { x.tags = tg; x.ts = Date.now(); hit = true; } });
+      if (hit) writeArea(a).catch(function () {});
+    });
+  }
+  function offBlock(body) {
+    if (!opfsOk()) return;
+    var w = el("div", "qst-off");
+    w.appendChild(el("h4", "", t("off.title")));
+    if (fromArea && !online()) w.appendChild(el("p", "osm-hint qst-off-using", t("off.using", { d: day(fromArea) })));
+    (areas || []).forEach(function (a) {
+      var r = el("div", "qst-off-row");
+      r.appendChild(el("span", "osm-small", t("off.row", { d: day(a.at), n: a.els.length })));
+      r.appendChild(button(t("off.del"), "osm-mini danger qst-off-del", function () { delArea(a); }));
+      w.appendChild(r);
+    });
+    var c = map.getCenter();
+    if (online() && !areaAt(c.lat, c.lng)) {
+      var g = button(areaGet ? t("off.getting") : t("off.get"), "osm-btn qst-off-get", getArea);
+      g.disabled = areaGet;
+      w.appendChild(g);
+    }
+    w.appendChild(el("p", "osm-small", t("off.hint")));
+    body.appendChild(w);
+  }
+  function day(ms) { return new Date(ms).toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" }); }
 
   // ---------- layer ----------
   var layer = L.layerGroup();
@@ -682,7 +811,9 @@
       body.appendChild(ul);
     }
     if (ovId) { panel.appendChild(body); return; }
+    if (areas === null) areaList().then(function () { if (panelOpen() && route.v === "list") render(); });
     if (map.getZoom() < MIN_ZOOM) {
+      offBlock(body);
       body.appendChild(el("p", "osm-hint", t("zoomin")));
       var zr = el("div", "osm-actions");
       zr.appendChild(button(t("zoomgo"), "osm-btn", function () { map.setZoom(MIN_ZOOM); }));
@@ -712,6 +843,7 @@
       ul2.appendChild(li);
     });
     body.appendChild(ul2);
+    offBlock(body);
     panel.appendChild(body);
   }
 
@@ -738,13 +870,15 @@
     panel.appendChild(header(q.icon + " " + Q.text(q, "title", LANG), function () { go({ v: "list" }); }));
     var body = el("div", "osm-body qst-body");
     var nm = nameOf(e);
-    body.appendChild(el("p", "qst-q", Q.text(q, "q", LANG).split("{name}").join(nm || t(e.tags.highway ? "unnamed.way" : e.tags.building ? "unnamed.b" : "unnamed"))));
+    var ex = q.kind === "exists";   // wave E6: "Still there?"
+    var thing = ex && Q.what ? Q.what(e, LANG) : "";
+    body.appendChild(el("p", "qst-q", Q.text(q, "q", LANG).split("{name}").join(nm || thing || t(e.tags.highway ? "unnamed.way" : e.tags.building ? "unnamed.b" : "unnamed"))));
     if (mode === "recheck") {
       var last = Q.lastCheck(e, q.key);
       var d = last ? new Date(last).toLocaleDateString(loc(), { year: "numeric", month: "short" }) : "?";
-      body.appendChild(el("p", "osm-hint", t("recheck", { d: d, v: e.tags[q.key] || "" })));
+      body.appendChild(el("p", "osm-hint", ex ? t("exists.last", { d: d }) : t("recheck", { d: d, v: e.tags[q.key] || "" })));
       var sr = el("div", "osm-actions");
-      sr.appendChild(button(t("same"), "osm-btn primary", function () { answer(e, q, "same"); }));
+      sr.appendChild(button(ex ? t("exists.yes") : t("same"), "osm-btn primary" + (ex ? " qst-still" : ""), function () { answer(e, q, "same"); }));
       body.appendChild(sr);
     }
     var cur = e.tags[q.key];
@@ -805,7 +939,7 @@
       var N = window.__orosMapsNotes;
       skipped[key + ":" + q.id] = 1;
       paint();
-      if (N && N.newNote) N.newNote(e.lat, e.lon, t("note.text", { q: (nm ? nm + " · " : "") + Q.text(q, "title", LANG) }));
+      if (N && N.newNote) N.newNote(e.lat, e.lon, t("note.text", { q: (nm ? nm + " · " : "") + (thing || Q.text(q, "title", LANG)) }));
     }));
     body.appendChild(rf);
     panel.appendChild(body);
@@ -966,6 +1100,7 @@
     var dlg = el("dialog", "osm-dlg");
     dlg.appendChild(el("h3", "", t("up.title")));
     dlg.appendChild(el("p", "osm-hint", t("up.count", { n: list.length })));
+    if (H.chgWarnBox) { var wbox = H.chgWarnBox("quests", function () { close(); }); if (wbox) dlg.appendChild(wbox); }   // wave E4
     var lab = el("label", "osm-lab", t("up.comment"));
     var inp = el("input", "osm-in");
     inp.value = osmComment();
@@ -1035,6 +1170,7 @@
         if (!items.length) return;
         var csId = 0;
         var tags = { comment: comment, created_by: "orOS Maps " + (H.ver || ""), locale: LANG, source: "survey", "orOS:quest_type": qid };
+        if (H.csTags) tags = H.csTags(tags);        // wave E3
         return A.request("PUT", "/api/0.6/changeset/create", null, srv, { body: P.changesetXml(tags), text: true })
           .then(function (id) {
             csId = parseInt(String(id).trim(), 10);
@@ -1052,7 +1188,9 @@
               if (els[k]) els[k] = { t: els[k].t, id: els[k].id, lat: els[k].lat, lon: els[k].lon, ts: Date.now(), tags: it.tags };
               if (ovEls[k]) ovEls[k] = { t: "w", id: ovEls[k].id, lat: ovEls[k].lat, lon: ovEls[k].lon, ts: 0, tags: it.tags, geom: ovEls[k].geom };
             });
+            patchAreas(items);   // wave E6
             used.forEach(function (a) { dropAnswer(a.id); });
+            if (H.csDone) H.csDone("quests", csId, used.length, comment, srv, qid);   // wave E3: history
             sent += used.length;
             countDone(used.length, qid);
           });
@@ -1158,6 +1296,7 @@
     els: function () { return els; },
     open: function () { return open().map(function (x) { return { key: x.el.t + x.el.id, q: x.q.id, mode: x.mode }; }); },
     setMode: setMode, show: show, upload: upload,
+    drop: function (id) { dropAnswer(id); paint(); if (panelOpen()) render(); },   // wave E3
     overlay: function (id) { if (id !== undefined) setOverlay(id); return ovId; },
     ovEls: function () { return ovEls; },
     showOv: showOv

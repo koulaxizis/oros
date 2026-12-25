@@ -2348,6 +2348,70 @@
     });
   }
 
+  // ---------- AUT-5: equations ----------
+  // The mathkit window (LaTeX or buttons, a preview, a colour); the
+  // equation becomes a transparent PNG picture on the orOS disk (about
+  // 1000 ppi at 14 pt) in an image frame that keeps the LaTeX (mx, mxd,
+  // mxc in designkit/model.js), so a double-click opens it again and
+  // changes the picture in place. New frames: 14 pt text size, centred
+  // in the current page's margins.
+  var EQ_PT = 14;
+  function mathWord(k) { return window.OrosMath ? window.OrosMath.t(k) : ""; }
+  function placeEquation(itemId) {
+    var MK = window.OrosMath;
+    if (!MK || !LY.doc) return;
+    var old = itemId ? M.find(LY.doc.items, itemId) : null;
+    if (itemId && (!old || old.t !== "img")) return;
+    MK.palette({
+      tex: old && old.mx || "", display: old ? old.mxd !== 0 : true, color: old && old.mxc || "#000000",
+      onInsert: function (str, o) {
+        MK.picture(o.tex, { display: o.display, color: o.color, px: 4 }).then(function (pic) {
+          if (!pic) throw new Error("math");
+          return new Promise(function (res) { pic.canvas.toBlob(res, "image/png"); }).then(function (blob) {
+            if (!blob) throw new Error("math");
+            return A.importFile(new File([blob], "equation.png", { type: "image/png" })).then(function (res) { return { res: res, pic: pic }; });
+          });
+        }).then(function (r) {
+          var res = r.res, k = EQ_PT / 48, w = r.pic.w * k, h = r.pic.h * k;
+          function mark(it) {
+            it.a = res.id; it.nm = "equation"; it.iw = res.w; it.ih = res.h;
+            it.ix = 0; it.iy = 0; it.isc = 1; it.fit = "fit";
+            it.mx = o.tex; it.mxc = o.color;
+            if (o.display) delete it.mxd; else it.mxd = 0;
+          }
+          if (old) {
+            LY.op(function (doc, now) {
+              var it = M.find(doc.items, itemId);
+              if (!it || it.t !== "img") return false;
+              // keep the size the person gave it: the old frame's width over the old equation's 14 pt width
+              var cx = it.x + it.w / 2, cy = it.y + it.h / 2, was = (it.iw || 0) / 4 * k, sc = was > 0 ? it.w / was : 1;
+              if (!(sc > 0 && isFinite(sc))) sc = 1;
+              mark(it);
+              it.w = w * sc; it.h = h * sc; it.x = cx - it.w / 2; it.y = cy - it.h / 2;
+              LY.R.uniform(it);
+              M.touch(it, now);
+            });
+            return;
+          }
+          LY.flushStory && LY.flushStory();
+          var P0 = ED.curP(), made = null;
+          if (!P0) return;
+          LY.op(function (doc, now) {
+            var mb = ED.marginBox(doc, P0.side, P0.page);
+            if (w > mb.w) { h = h * mb.w / w; w = mb.w; }
+            made = ED.addItem(doc, { t: "img", pg: P0.id, side: P0.master ? P0.side : "",
+                                     x: mb.x + (mb.w - w) / 2, y: mb.y + (mb.h - h) / 2, w: w, h: h }, now);
+            if (!made) return false;
+            mark(made);
+          });
+          if (made) ED.select([made.id]);
+        }).then(null, function (e) {
+          LY.toast(e && e.message === "nofs" ? t("img.nofs") : t("img.fail"));
+        });
+      }
+    });
+  }
+
   // ---------- Text ----------
   // Plain text: one paragraph per line (blank lines dropped). A Word,
   // OpenDocument, RTF, HTML or Markdown file: read by Writer's own
@@ -2668,7 +2732,7 @@
 
   LY.io = {
     picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn, diskLibrary: diskLibrary, openFromDisk: openFromDisk, libDocOf: libDocOf, libFor: libFor, libSave: libSave,
-    placeImage: placeImage, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
+    placeImage: placeImage, placeEquation: placeEquation, mathWord: mathWord, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
     // for the data merge (mergeui.js)
     adjust: adjust, placePage: placePage, pageImage: pageImage, pageKind: pageKind, wrapProfile: wrapProfile, fillWrapProfiles: fillWrapProfiles, saveBlob: saveBlob, pickFile: pickFile, pickFiles: pickFiles, greyBlob: greyBlob, loadJsPDF: loadJsPDF, fileName: fileName
   };
