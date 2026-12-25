@@ -1,32 +1,109 @@
 {
   "version": 1,
   "topics": [
-    { "id": "start" },
-    { "id": "whatsnew" },
-    { "id": "menu" },
-    { "id": "install" },
-    { "id": "appearance" },
-    { "id": "sync" },
-    { "id": "backup" },
-    { "id": "data" },
-    { "id": "share" },
-    { "id": "notifications" },
-    { "id": "shortcuts" },
-    { "id": "privacy" },
-    { "id": "sensitive" },
-    { "id": "reset" },
-    { "id": "troubleshooting" },
-    { "id": "faq" },
-    { "id": "tools", "gen": true },
-    { "id": "byhand", "gen": true },
-    { "id": "tool-ghostscript", "group": "tools" },
-    { "id": "tool-qpdf", "group": "tools" },
-    { "id": "tool-imagemagick", "group": "tools" },
-    { "id": "tool-exiftool", "group": "tools" },
-    { "id": "tool-tesseract", "group": "tools" },
-    { "id": "tool-ffmpeg", "group": "tools" },
-    { "id": "tool-pandoc", "group": "tools" },
-    { "id": "tool-blender", "group": "tools" },
-    { "id": "tool-realesrgan", "group": "tools" }
+    {
+      "id": "start"
+    },
+    {
+      "id": "whatsnew"
+    },
+    {
+      "id": "menu"
+    },
+    {
+      "id": "install"
+    },
+    {
+      "id": "appearance"
+    },
+    {
+      "id": "sync"
+    },
+    {
+      "id": "backup"
+    },
+    {
+      "id": "data"
+    },
+    {
+      "id": "share"
+    },
+    {
+      "id": "notifications"
+    },
+    {
+      "id": "shortcuts"
+    },
+    {
+      "id": "privacy"
+    },
+    {
+      "id": "sensitive"
+    },
+    {
+      "id": "reset"
+    },
+    {
+      "id": "troubleshooting"
+    },
+    {
+      "id": "faq"
+    },
+    {
+      "id": "tools",
+      "gen": true
+    },
+    {
+      "id": "byhand",
+      "gen": true
+    },
+    {
+      "id": "tool-ghostscript",
+      "group": "tools"
+    },
+    {
+      "id": "tool-qpdf",
+      "group": "tools"
+    },
+    {
+      "id": "tool-imagemagick",
+      "group": "tools"
+    },
+    {
+      "id": "tool-exiftool",
+      "group": "tools"
+    },
+    {
+      "id": "tool-tesseract",
+      "group": "tools"
+    },
+    {
+      "id": "tool-ffmpeg",
+      "group": "tools"
+    },
+    {
+      "id": "tool-pandoc",
+      "group": "tools"
+    },
+    {
+      "id": "tool-blender",
+      "group": "tools"
+    },
+    {
+      "id": "tool-realesrgan",
+      "group": "tools"
+    },
+    {
+      "id": "tool-libreoffice",
+      "group": "tools"
+    },
+    {
+      "id": "tool-kiwix-desktop",
+      "group": "tools"
+    },
+    {
+      "id": "tool-comfyui",
+      "group": "tools"
+    }
   ]
 }

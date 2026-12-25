@@ -56,7 +56,7 @@
   }
   function newId(now, rnd) {
     var r = typeof rnd === "number" ? rnd : Math.random();
-    return "t" + (now || Date.now()).toString(36) + Math.floor(r * 1679616).toString(36);
+    return "t" + (now || Date.now()).toString(36) + ("000" + Math.floor(r * 1679616).toString(36)).slice(-4);   // always 4 random characters (ID_RE wants 4+ after "t")
   }
   function okLat(n) { return typeof n === "number" && isFinite(n) && n >= -90 && n <= 90; }
   function okLon(n) { return typeof n === "number" && isFinite(n) && n >= -180 && n <= 180; }
