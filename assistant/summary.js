@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Assistant — per-app summaries (v1.2.0)
+// orOS Assistant — per-app summaries (v1.3.0)
 // The app_summary tool: totals worked out ON THE DEVICE from what an
 // app keeps in localStorage, so the model gets a few numbers instead
 // of every entry. Pure: no DOM, no storage, never writes. The
@@ -53,6 +53,12 @@
 //                                 choices) and how many records; with
 //                                 table its records (every field as
 //                                 Base shows it) with a ref
+//   recipesList(R, SH, raw, app, opts)
+//                                 RC-LIST (Γλαρόλυκοι 2026-12-22): the
+//                                 automations saved in Atelier, Layout or
+//                                 Photo Lab (synced slice oros-recipes):
+//                                 name, steps in words and as data, which
+//                                 run here, who proposed a saved draft
 //   preview(sum, lang)           → [line] what the consent card shows
 // Exposes window.OrosAssistSummary and, under Node, module.exports.
 // ============================================================
@@ -70,7 +76,8 @@
               // AS-SUM8 (2026-11-17): read only
               meals: "recipes", travel: "trips", plants: "plants", garage: "vehicles", habits: "habits",
               scanpdf: "signatures", transfer: "history", whiteboard: "boards",
-              layout: "documents" };   // LY-LIST   // AS-STRUCT; studio: STUDIO-POD P4; base: BASE-1 B4b
+              layout: "documents",   // LY-LIST
+              atelier: "automations", photolab: "automations" };   // RC-LIST   // AS-STRUCT; studio: STUDIO-POD P4; base: BASE-1 B4b
 
   // calendar/occur.js: this page's, the shell's, or in node.
   function calOcc() {
@@ -1169,6 +1176,38 @@
     });
     return out;
   }
+  // RC-LIST (Γλαρόλυκοι inbox 2026-12-22): an app's saved automations
+  // (recipes/core.js slice "oros-recipes"), read only. R = orosRecipes,
+  // SH = orosRecipeShare (its catalogs and plain words). An automation
+  // runs only when the owner presses Run in the app, so it has no on/off,
+  // and orOS keeps no record of its runs.
+  var RC_MAX = 100;
+  function recipesList(R, SH, raw, app, opts) {
+    opts = opts || {};
+    if (!R || !SH) return { ok: false, err: "Automations are not available on this device." };
+    var cat = SH.CATALOGS && SH.CATALOGS[app];
+    if (!cat) return { ok: false, err: app + " keeps no automations." };
+    var list = R.ofApp(R.merge(raw), app), out = [];
+    list.slice(0, RC_MAX).forEach(function (r) {
+      var steps = [], runs = 0;
+      r.steps.forEach(function (st) {
+        var c = R.normStep(st, cat), w = c ? SH.words(app, c) : null, o = { op: st.op };
+        if (c) { runs++; Object.keys(c).forEach(function (k) { if (k !== "op") o[k] = c[k]; }); }
+        else o.needs_newer_orOS = true;
+        if (w) { o.step = str(w.name, 80); if (w.detail) o.detail = str(w.detail, 300); }
+        steps.push(o);
+      });
+      var a = { name: str(r.nm, 80) || "—", steps: steps, last_changed: ymdOf(r.m) };
+      if (runs < steps.length) a.steps_skipped_here = steps.length - runs;
+      if (r.sv) { a.saved_from_draft_of = r.sv.by === "claude" ? "Claude (orOS Gate)" : "the Assistant"; a.saved_at = ymdOf(r.sv.t) + " " + hmOf(r.sv.t); }
+      out.push(a);
+    });
+    var res = { app: app, automations_total: list.length, automations: out,
+                note: "Saved automations, in the app's order. They run only when the owner starts them with Run in the app (no on/off), and orOS keeps no record of when one last ran. saved_from_draft_of: the owner saved a draft that propose_automation opened (change_history lists it too)." };
+    if (list.length > RC_MAX) res.more_automations = list.length - RC_MAX;
+    if (opts.inner) delete res.app;   // inside another summary (Layout's)
+    return res;
+  }
   function ymdOf(ms) { var t = new Date(ms); return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate()); }
 
   var L = {
@@ -1183,6 +1222,7 @@
           stBm: "bookmarks", stCt: "contacts", stFav: "favourites", stItems: "items", stBooks: "books",
           stReading: "reading", stFinished: "finished", stUnread: "unread", stWant: "want", stNow: "in progress", stDrop: "dropped",
           kBook: "Books", kFilm: "Films", kSeries: "Series", kAlbum: "Music", kPodcast: "Podcasts", kGame: "Games",
+          rcAll: "Automations: {n}",
           auRules: "rules", auOn: "on", auRuns: "Recent runs on this device", auOff: "off", auGone: "deleted",
           "au.sent": "notice shown", "au.late": "shown late", "au.off": "notices off", "au.skip": "skipped, an app is missing", "au.run": "opened", "au.outErr": "push or webhook not delivered", podEps: "episodes", podMade: "files made",
           mlRecipes: "recipes", mlReady: "ready recipes", mlPantry: "in the pantry", mlSoon: "Use soon",
@@ -1201,6 +1241,7 @@
           stBm: "σελιδοδείκτες", stCt: "επαφές", stFav: "αγαπημένες", stItems: "στοιχεία", stBooks: "βιβλία",
           stReading: "διαβάζεις", stFinished: "τελείωσαν", stUnread: "αδιάβαστα", stWant: "θέλω", stNow: "σε εξέλιξη", stDrop: "παρατημένα",
           kBook: "Βιβλία", kFilm: "Ταινίες", kSeries: "Σειρές", kAlbum: "Μουσική", kPodcast: "Podcasts", kGame: "Παιχνίδια",
+          rcAll: "Αυτοματισμοί: {n}",
           auRules: "κανόνες", auOn: "ενεργοί", auRuns: "Πρόσφατες εκτελέσεις σε αυτή τη συσκευή", auOff: "ανενεργός", auGone: "διαγράφηκε",
           "au.sent": "εμφανίστηκε ειδοποίηση", "au.late": "εμφανίστηκε αργότερα", "au.off": "ειδοποιήσεις κλειστές", "au.skip": "παραλείφθηκε, λείπει εφαρμογή", "au.run": "το άνοιξες", "au.outErr": "η ειδοποίηση ή το webhook δεν παραδόθηκε", podEps: "επεισόδια", podMade: "με αρχείο",
           mlRecipes: "συνταγές", mlReady: "έτοιμες συνταγές", mlPantry: "στο ντουλάπι", mlSoon: "Να καταναλωθούν σύντομα",
@@ -1221,6 +1262,11 @@
     var w = L[lang] || L.en, out = [];
     if (!isObj(s)) return out;
     function more(n) { if (n) out.push(w.more.replace("{n}", n)); }
+    function rcLines(r) {   // RC-LIST
+      out.push(w.rcAll.replace("{n}", r.automations_total));
+      arr(r.automations).slice(0, 40).forEach(function (a) { out.push(a.name + ": " + a.steps.map(function (x) { return x.step || x.op; }).join(" · ")); });
+      more((r.automations.length > 40 ? r.automations.length - 40 : 0) + (r.more_automations || 0));
+    }
     if (s.app === "budget") {
       out.push(s.month);
       out.push(w.inc + ": " + amt(s.income, s.currency) + " · " + w.exp + ": " + amt(s.expenses, s.currency) + " · " + w.net + ": " + amt(s.net, s.currency));
@@ -1346,6 +1392,9 @@
     } else if (s.app === "layout" && Array.isArray(s.documents)) {
       s.documents.slice(0, 40).forEach(function (d) { out.push(d.name + " · " + d.pages + (d.size_mm ? " · " + d.size_mm + " mm" : "")); });
       if (!s.documents.length) out.push(w.none);
+      if (isObj(s.automations)) rcLines(s.automations);
+    } else if ((s.app === "atelier" || s.app === "photolab") && Array.isArray(s.automations)) {   // RC-LIST
+      rcLines(s);
     } else if (s.app === "whiteboard" && Array.isArray(s.boards)) {
       s.boards.forEach(function (b) { out.push(b.name + ": " + b.objects + " " + w.wbObjs); });
       if (!s.boards.length) out.push(w.none);
@@ -1882,10 +1931,10 @@
   }
 
   var API = {
-    VERSION: "1.2.0", layoutDocs: layoutDocs, OWN: OWN, SEED_NAMES: SEED_NAMES,
+    VERSION: "1.3.0", layoutDocs: layoutDocs, OWN: OWN, SEED_NAMES: SEED_NAMES,
     normArgs: normArgs, budgetMonth: budgetMonth, timesheetMonth: timesheetMonth, stockMonth: stockMonth,
     todoLists: todoLists, todoList: todoList, kanbanBoards: kanbanBoards, kanbanNameHits: kanbanNameHits, notesBooks: notesBooks,
-    bookmarksFolders: bookmarksFolders, contactsLabels: contactsLabels, shelfItems: shelfItems, libraryBooks: libraryBooks, automationsRules: automationsRules, studioShows: studioShows, calendarEvents: calendarEvents, crmPartner: crmPartner, crmContracts: crmContracts, formsSummary: formsSummary, baseTables: baseTables,
+    bookmarksFolders: bookmarksFolders, contactsLabels: contactsLabels, shelfItems: shelfItems, libraryBooks: libraryBooks, automationsRules: automationsRules, recipesList: recipesList, studioShows: studioShows, calendarEvents: calendarEvents, crmPartner: crmPartner, crmContracts: crmContracts, formsSummary: formsSummary, baseTables: baseTables,
     mealsPlan: mealsPlan, travelTrips: travelTrips, plantsList: plantsList, garageVehicles: garageVehicles, habitsList: habitsList,
     scanpdfSigns: scanpdfSigns, transferHistory: transferHistory, whiteboardBoards: whiteboardBoards, agenda: agenda, preview: preview, addDays: addDays, lastDay: lastDay
   };
