@@ -16641,3 +16641,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 11.13.00 — Claude can replace a file with an uploaded one through the Gate (GATE-UPREP, #1669)
+- **Why:** Chris 2026-12-24 18:04Z «Συμφωνώ, συνέχισε» on the Koulaxizis project's proposal: the daily inbox digests (up to ~47 KB) could only arrive as new files and piled up.
+- **Changes:** `files_write` with `upload` takes `mode: "replace"` with `if_version` (`claudefiles.js planWrite` replace step with `blob`, `run` writes it with `fs.write`): old file to Files' Trash, notified, Undo. Relay `fileChangeCheck` checks the copy's version (`fileHas`), `UPREP_MV` 111300 in `minVer`; files_upload and Assistant schema texts. Relay OK by the Mail thread at d4dc05bf.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `tests/gate-upload.test.js` (GATE-UPREP), full suite; real Chromium OPFS (50 KB upload replaced a text file, Trash, Undo). Not tested: a live Claude call through the relay, a phone, Safari, Dropbox sync of the replaced file.
+
