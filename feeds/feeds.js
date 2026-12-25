@@ -122,6 +122,16 @@
       "add.tag.yt-shorts": "Shorts only", "add.tag.yt-list": "Playlist", "add.tag.bridge": "Through your bridge",
       "add.needBridge": "{site} gives no feeds of its own. Set your own RSSHub or RSS-Bridge in the Reader's Settings, then add the page again.",
       "add.toSettings": "Settings",
+      "page.btn": "Feed from a page without one", "page.needUrl": "Type the page's address first.",
+      "page.title": "Feed from a page", "page.reading": "Reading the page…",
+      "page.pick": "Which links are its articles? Pick the list that looks right.",
+      "page.noGroups": "No list of articles was found on this page. You can still watch it for changes.",
+      "page.links": "{n} links", "page.watch": "Tell me when this page changes",
+      "page.watchHint": "Each change becomes an article with what was added and removed.",
+      "page.watchName": "Changes: {name}",
+      "watch.first": "Watching {name}", "watch.firstHint": "From now on, each change of this page arrives here.",
+      "watch.changed": "{name} changed", "watch.added": "Added", "watch.removed": "Removed",
+      "watch.order": "The page changed, but only its order or layout.",
       "set.bridge": "Social networks (RSSHub or RSS-Bridge)",
       "set.bridgeHint": "Facebook, Instagram, X, Threads, TikTok, LinkedIn and Patreon give no feeds. Your own RSSHub or RSS-Bridge (free, open source) reads them: type its address and the Reader asks it for the feed of a page you add. Telegram channels need nothing.",
       "set.bridgePh": "https://rsshub.example.org", "set.bridgeCheck": "Check", "set.bridgeChecking": "Checking…",
@@ -272,6 +282,16 @@
       "add.tag.yt-shorts": "Μόνο Shorts", "add.tag.yt-list": "Λίστα αναπαραγωγής", "add.tag.bridge": "Μέσω της γέφυράς σου",
       "add.needBridge": "Το {site} δεν δίνει δικά του feeds. Όρισε το δικό σου RSSHub ή RSS-Bridge στις Ρυθμίσεις του Αναγνώστη και πρόσθεσε ξανά τη σελίδα.",
       "add.toSettings": "Ρυθμίσεις",
+      "page.btn": "Feed από σελίδα που δεν έχει", "page.needUrl": "Γράψε πρώτα τη διεύθυνση της σελίδας.",
+      "page.title": "Feed από σελίδα", "page.reading": "Διαβάζω τη σελίδα…",
+      "page.pick": "Ποιοι σύνδεσμοι είναι τα άρθρα της; Διάλεξε τη λίστα που ταιριάζει.",
+      "page.noGroups": "Δεν βρέθηκε λίστα άρθρων σε αυτή τη σελίδα. Μπορείς όμως να παρακολουθείς τις αλλαγές της.",
+      "page.links": "{n} σύνδεσμοι", "page.watch": "Ειδοποίησέ με όταν αλλάξει αυτή η σελίδα",
+      "page.watchHint": "Κάθε αλλαγή γίνεται άρθρο με ό,τι προστέθηκε και αφαιρέθηκε.",
+      "page.watchName": "Αλλαγές: {name}",
+      "watch.first": "Παρακολούθηση: {name}", "watch.firstHint": "Από εδώ και πέρα, κάθε αλλαγή της σελίδας έρχεται εδώ.",
+      "watch.changed": "Άλλαξε: {name}", "watch.added": "Προστέθηκαν", "watch.removed": "Αφαιρέθηκαν",
+      "watch.order": "Η σελίδα άλλαξε, αλλά μόνο στη σειρά ή στη διάταξη.",
       "set.bridge": "Κοινωνικά δίκτυα (RSSHub ή RSS-Bridge)",
       "set.bridgeHint": "Τα Facebook, Instagram, X, Threads, TikTok, LinkedIn και Patreon δεν δίνουν feeds. Ένα δικό σου RSSHub ή RSS-Bridge (δωρεάν, ανοιχτός κώδικας) τα διαβάζει: γράψε τη διεύθυνσή του και ο Αναγνώστης του ζητά το feed κάθε σελίδας που προσθέτεις. Τα κανάλια Telegram δεν χρειάζονται τίποτα.",
       "set.bridgePh": "https://rsshub.example.org", "set.bridgeCheck": "Έλεγχος", "set.bridgeChecking": "Έλεγχος…",
@@ -775,8 +795,11 @@
     if (r.status === 429 || r.status === 503) { settle(feed, false, new FeedError("rate"), { retry: r.retry }); return Promise.resolve(0); }
     if (r.status === 404 || r.status === 410) { settle(feed, false, new FeedError("gone", r.status)); return Promise.resolve(0); }
     if (r.status < 200 || r.status >= 300 || !r.bytes) { settle(feed, false, new FeedError("http", r.status || "?")); return Promise.resolve(0); }
-    var parsed = C.parseFeed(C.decodeBytes(r.bytes, r.type), r.url || feed.url, now());
+    // R2: a feed made from a page parses with its own address (the
+    // pattern sits in its fragment, which the answer's URL lacks)
+    var parsed = C.parseFeed(C.decodeBytes(r.bytes, r.type), C.isPageFeed(feed) ? feed.url : (r.url || feed.url), now());
     if (!parsed) { settle(feed, false, new FeedError("notfeed")); return Promise.resolve(0); }
+    if (parsed.kind === "watch") watchStep(feed, parsed);
     if (r.etag !== undefined) { s.etag = r.etag; s.lm = r.lm; }
     if (!feed.site && parsed.site) {
       var f = C.feedById(data, feed.id);
@@ -784,6 +807,31 @@
     }
     settle(feed, true, null, { ttl: parsed.ttl || 0 });
     return storeItems(feed, parsed);
+  }
+
+  // R2: a watched page is one article per version, saying what changed
+  // since the version this device saw last (kept here, never synced).
+  function watchStep(feed, parsed) {
+    var s = st(feed.id), it = parsed.items[0];
+    if (!it) return;
+    if (s.wk === it.key) { parsed.items = []; return; }        // the same version: nothing new
+    var before = typeof s.wt === "string" ? s.wt : null, now30 = parsed.text.slice(0, 30000);
+    var esc = C.escHtml, html = "";
+    if (before === null) {
+      it.title = t("watch.first", { name: parsed.title || feed.title });
+      html = "<p><em>" + esc(t("watch.firstHint")) + "</em></p>" + it.html;
+    } else {
+      var d = C.pageDiff(before, now30);
+      it.title = t("watch.changed", { name: parsed.title || feed.title });
+      if (d.added.length) html += "<h3>" + esc(t("watch.added")) + "</h3><ul>" + d.added.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
+      if (d.removed.length) html += "<h3>" + esc(t("watch.removed")) + "</h3><ul>" + d.removed.map(function (l) { return "<li><del>" + esc(l) + "</del></li>"; }).join("") + "</ul>";
+      if (!html) html = "<p>" + esc(t("watch.order")) + "</p>";
+      it.snip = C.textOf(html).slice(0, 240);
+    }
+    it.html = html;
+    s.wt = now30;
+    s.wk = it.key;
+    saveState();
   }
 
   function refresh(ids, manual) {
@@ -1072,6 +1120,7 @@
     s.via = cand.via || "";
     if (cand.parsed) {
       settle(feed, true, null, { ttl: cand.parsed.ttl || 0 });
+      if (cand.parsed.kind === "watch") watchStep(feed, cand.parsed);
       return storeItems(feed, cand.parsed).then(function () { return feed; });
     }
     return Promise.resolve(feed);
@@ -2226,6 +2275,17 @@
     bi.id = "add-import";
     bi.addEventListener("click", function () { dlg.close(); importDialog(); });
     other.appendChild(bi);
+    // R2: a page without a feed
+    var bp = el("button", "link-btn", t("page.btn"));
+    bp.type = "button";
+    bp.id = "add-page";
+    bp.addEventListener("click", function () {
+      var v = inp.value.trim();
+      if (!C.normUrl(v)) { status.className = "dlg-err"; status.textContent = t("page.needUrl"); inp.focus(); return; }
+      dlg.close();
+      pageDialog(v);
+    });
+    other.insertBefore(bp, other.firstChild);
     dlg.appendChild(other);
     var acts = el("div", "dlg-actions");
     var go = button(t("add.go"), "primary");
@@ -2315,6 +2375,86 @@
     dlg.showModal();
     inp.focus();
     if (prefill) find.click();
+  }
+
+  // R2: a feed from any page: pick the group of links that are its
+  // articles, or watch the page for changes.
+  function pageDialog(input) {
+    var dlg = makeDialog("page-dlg");
+    dlg.classList.add("wide");
+    dlg.appendChild(el("h2", "dlg-title", t("page.title")));
+    dlg.appendChild(el("p", "found-url", C.normUrl(input)));
+    var status = el("p", "dlg-hint", t("page.reading"));
+    status.setAttribute("aria-live", "polite");
+    dlg.appendChild(status);
+    var res = el("div", "found");
+    dlg.appendChild(res);
+    var acts = el("div", "dlg-actions");
+    var go = button(t("add.go"), "primary");
+    go.hidden = true;
+    go.id = "page-go";
+    acts.appendChild(button(t("dlg.cancel"), "", function () { dlg.close(); }));
+    acts.appendChild(go);
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    getPage(C.normUrl(input)).then(function (page) {
+      var pageUrl = C.normUrl(page.url) || C.normUrl(input);
+      var groups = C.linkGroups(page.text, pageUrl);
+      status.textContent = groups.length ? t("page.pick") : t("page.noGroups");
+      var ul = el("ul", "found-list");
+      function row(value, name, meta, checked) {
+        var li = el("li");
+        var lab = el("label", "found-row");
+        var rb = el("input");
+        rb.type = "radio";
+        rb.name = "page-kind";
+        rb.value = value;
+        rb.checked = checked;
+        lab.appendChild(rb);
+        var tx = el("span", "found-tx");
+        tx.appendChild(el("span", "found-name", name));
+        if (meta) tx.appendChild(el("span", "found-meta", meta));
+        lab.appendChild(tx);
+        li.appendChild(lab);
+        ul.appendChild(li);
+      }
+      groups.forEach(function (g, i) {
+        row("pick:" + g.sig, g.samples.join(" · "), t("page.links", { n: g.n }), i === 0);
+      });
+      row("watch", t("page.watch"), t("page.watchHint"), !groups.length);
+      res.appendChild(ul);
+      var fl = el("label", "dlg-lbl", t("add.folder"));
+      fl.htmlFor = "folder-sel";
+      res.appendChild(fl);
+      var sel = folderSelect(selKind() === "folder" ? selId() : "");
+      res.appendChild(sel);
+      var folderOf = wireNewFolder(sel, res);
+      go.hidden = false;
+      go.onclick = function () {
+        var pick = res.querySelector("input[name=page-kind]:checked");
+        if (!pick) return;
+        var v = pick.value;
+        var url = v === "watch" ? C.pageFeedUrl(pageUrl, "watch") : C.pageFeedUrl(pageUrl, "pick", v.slice(5));
+        var parsed = url ? C.parseFeed(page.text, url, now()) : null;
+        if (!parsed) { status.className = "dlg-err"; status.textContent = t("add.none"); return; }
+        var id = C.feedId(url);
+        if (C.feedById(data, id)) { status.className = "dlg-err"; status.textContent = t("add.have"); return; }
+        var title = parsed.title || C.siteOf(pageUrl);
+        if (v === "watch") title = t("page.watchName", { name: title });
+        go.disabled = true;
+        subscribe({ id: id, url: url, title: title, parsed: parsed, via: page.via }, folderOf()).then(function (f) {
+          saveData();
+          dlg.close();
+          if (!f) return;
+          showToast(t("add.done", { name: f.title }));
+          select("f:" + f.id);
+        });
+      };
+    }, function (e) {
+      status.className = "dlg-err";
+      status.textContent = errText(e);
+    });
   }
 
   function feedDialog(feed) {

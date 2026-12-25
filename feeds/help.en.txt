@@ -4,6 +4,9 @@ Reader follows news sites, blogs and channels through their RSS, Atom or JSON fe
 ## Getting started
 Press `Add a feed` and type a site or feed address, even a YouTube channel, then `Find`. Reader looks for the feeds itself, including those of YouTube, Reddit, Mastodon, Bluesky, Lemmy, PeerTube, Pixelfed, Tumblr, Substack and GitHub. Pick one under `Feeds found`, choose a `Folder` if you like, and press `Subscribe`.
 
+## A page without a feed
+Type the page's address in `Add a feed` and press `Feed from a page without one`. Reader reads the page and shows the lists of links it found, each with its first titles: pick the one that holds the articles and press `Subscribe`; from then on every new link in that list arrives as an article. Or pick `Tell me when this page changes`: each change of the page becomes an article that shows what was added and what was removed (menus, header and footer are left out). The pattern is kept in the feed's address, so it syncs like any feed; the site sees only an ordinary visit.
+
 ## Telegram, YouTube and social networks
 - Telegram: type a public channel's address (t.me/name). Reader reads the channel's public page: no account, no app, the last 20 or so posts.
 - YouTube: a channel's address, its @name, a video or a playlist. For a channel you get three choices: `All videos`, `Without Shorts` and `Shorts only`.

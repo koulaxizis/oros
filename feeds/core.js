@@ -58,11 +58,13 @@
     if (x.username || x.password) return "";
     var host = x.hostname.toLowerCase();
     if (!/^[a-z0-9.-]+$/.test(host) || host.indexOf(".") < 0) return "";
+    var keep = PAGE_HASH_KEEP.test(x.hash) ? x.hash : "";     // R2: #oros-pick=… / #oros-watch
     x.hash = "";
-    var out = x.href;
+    var out = x.href + keep;
     if (out.length > 2000) return "";
     return out;
   }
+  var PAGE_HASH_KEEP = /^#oros-(pick=[a-z0-9.\/_-]{1,300}|watch)$/;
   function feedId(url) {
     var mu = normMailUrl(url);
     if (mu) return "f" + hash(mu);
@@ -659,6 +661,217 @@
     return out;
   }
 
+  // ---------- 3c. Feeds made from a page (R2, READER-PAGE) ----------
+  // A page without a feed becomes one: the user picks a group of
+  // links (the articles) and the Reader remembers its pattern; or the
+  // page is watched and each change becomes an article. Both live in
+  // the feed's address, so they sync like any feed and the server sees
+  // only the page: https://site/page#oros-pick=<pattern> or
+  // https://site/page#oros-watch (the fragment is never sent).
+  var PAGE_HASH = /#oros-(pick|watch)(?:=([^#]*))?$/;
+  var SIG_MAX = 300;
+  function pageFeedUrl(pageUrl, kind, sig) {
+    var n = normUrl(pageUrl);
+    if (!n || (kind !== "pick" && kind !== "watch")) return "";
+    if (kind === "pick") {
+      if (typeof sig !== "string" || !sig || sig.length > SIG_MAX || !/^[a-z0-9.\/_-]+$/.test(sig)) return "";
+      return n + "#oros-pick=" + sig;
+    }
+    return n + "#oros-watch";
+  }
+  // → { page, kind: "pick" | "watch", sig } or null
+  function parsePageUrl(u) {
+    u = String(u || "");
+    var m = PAGE_HASH.exec(u);
+    if (!m) return null;
+    var page = normUrl(u.slice(0, m.index));
+    if (!page) return null;
+    var full = pageFeedUrl(page, m[1], m[2] || "");
+    return full && full === page + m[0] ? { page: page, kind: m[1], sig: m[1] === "pick" ? m[2] : "" } : null;
+  }
+  function isPageFeed(f) { return !!(f && parsePageUrl(f.url)); }
+
+  // A small, lenient HTML tree: void elements, implied closes of <p>
+  // and <li>, script/style/template/svg skipped whole. No DOM needed.
+  var VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
+  var SKIP = /^(script|style|template|noscript|svg|math|iframe|object|select|textarea)$/;
+  function htmlTree(s) {
+    s = String(s || "").slice(0, 3 * 1024 * 1024);
+    var top = { n: "#root", a: {}, c: [], p: null }, cur = top, i = 0, n = s.length, count = 0;
+    while (i < n && count < 60000) {
+      var lt = s.indexOf("<", i);
+      if (lt < 0) { cur.c.push(decodeEntities(s.slice(i))); break; }
+      if (lt > i) cur.c.push(decodeEntities(s.slice(i, lt)));
+      if (s.startsWith("<!--", lt)) { var ce = s.indexOf("-->", lt + 4); i = ce < 0 ? n : ce + 3; continue; }
+      if (s[lt + 1] === "!" || s[lt + 1] === "?") { var de = s.indexOf(">", lt); i = de < 0 ? n : de + 1; continue; }
+      var m = /^<(\/?)([a-zA-Z][\w:-]*)/.exec(s.slice(lt, lt + 64));
+      if (!m) { cur.c.push("<"); i = lt + 1; continue; }
+      var p = lt + m[0].length, q = "";
+      while (p < n) { var ch = s[p]; if (q) { if (ch === q) q = ""; } else if (ch === "\"" || ch === "'") q = ch; else if (ch === ">") break; p++; }
+      var name = m[2].toLowerCase();
+      i = p + 1;
+      if (m[1]) {
+        for (var k = cur; k && k !== top; k = k.p) if (k.n === name) { cur = k.p; break; }
+        continue;
+      }
+      if (SKIP.test(name)) {
+        var end = s.toLowerCase().indexOf("</" + name, i);
+        i = end < 0 ? n : (s.indexOf(">", end) + 1 || n);
+        continue;
+      }
+      if ((name === "p" || name === "li") && cur.n === name) cur = cur.p;
+      var node = { n: name, a: parseAttrs(s.slice(lt + m[0].length, p).replace(/\/\s*$/, "")), c: [], p: cur };
+      cur.c.push(node);
+      count++;
+      if (!VOID.test(name) && !/\/\s*$/.test(s.slice(lt, p))) cur = node;
+    }
+    return top;
+  }
+  function walk(node, fn) {
+    for (var i = 0; i < node.c.length; i++) { var k = node.c[i]; if (typeof k !== "string") { if (fn(k) !== false) walk(k, fn); } }
+  }
+  function nodeText(node) {
+    var out = "";
+    (function go(x) {
+      for (var i = 0; i < x.c.length; i++) {
+        var k = x.c[i];
+        if (typeof k === "string") out += k;
+        else { if (/^(br|p|div|li|h[1-6]|tr|td|section|article)$/.test(k.n)) out += " "; go(k); }
+      }
+    })(node);
+    return oneLine(out);
+  }
+  function stepOf(node) {
+    var cls = String(node.a["class"] || "").toLowerCase().split(/\s+/).map(function (c) { return c.replace(/[0-9]+/g, "").replace(/[^a-z_-]/g, ""); })
+      .filter(function (c) { return c.length > 1; })[0] || "";
+    return node.n.replace(/[^a-z0-9]/g, "") + (cls ? "." + cls : "");
+  }
+  function sigOf(a) {
+    var steps = [], x = a;
+    for (var d = 0; d < 4 && x && x.n !== "#root" && x.n !== "body"; d++, x = x.p) steps.unshift(stepOf(x));
+    return clip(steps.join("/"), SIG_MAX);
+  }
+  function inChrome(a) {
+    for (var x = a.p; x; x = x.p) {
+      if (/^(nav|header|footer|aside|form)$/.test(x.n)) return true;
+      var r = String(x.a.role || "");
+      if (/^(navigation|banner|contentinfo)$/.test(r)) return true;
+    }
+    return false;
+  }
+  function headingIn(node) {
+    var h = null;
+    walk(node, function (k) { if (!h && /^h[1-6]$/.test(k.n)) { h = k; return false; } });
+    return h;
+  }
+  // Every link of the page with its pattern.
+  function pageLinks(tree, base) {
+    var out = [];
+    walk(tree, function (k) {
+      if (k.n !== "a" || !k.a.href) return;
+      var link = httpUrl(absUrl(k.a.href, base));
+      if (!link || inChrome(k)) return;
+      var h = headingIn(k);
+      var title = clip(nodeText(h || k), 300);
+      out.push({ node: k, sig: sigOf(k), link: link, title: title });
+    });
+    return out;
+  }
+  // The groups of links that look like a list of articles, best first.
+  // → [{ sig, n, samples: [title] }]
+  function linkGroups(html, pageUrl) {
+    var base = normUrl(pageUrl), groups = {};
+    pageLinks(htmlTree(html), base).forEach(function (l) {
+      if (l.title.length < 12 || l.link.replace(/#.*$/, "") === base) return;
+      var g = groups[l.sig] || (groups[l.sig] = { sig: l.sig, links: {}, titles: [], len: 0 });
+      if (g.links[l.link]) return;
+      g.links[l.link] = 1;
+      g.titles.push(l.title);
+      g.len += Math.min(l.title.length, 90);
+    });
+    return Object.keys(groups).map(function (k) { return groups[k]; })
+      .filter(function (g) { return g.titles.length >= 3 && /^a(\.|$)/.test(g.sig.split("/").pop()); })
+      .map(function (g) { return { sig: g.sig, n: g.titles.length, score: g.len, samples: g.titles.slice(0, 3) }; })
+      .sort(function (x, y) { return y.score - x.score || cmpStr(x.sig, y.sig); })
+      .slice(0, 6)
+      .map(function (g) { return { sig: g.sig, n: g.n, samples: g.samples }; });
+  }
+  // The block one article fills: up from the link while the next
+  // block holds no other link of the group.
+  function boxOf(node, member) {
+    var box = node;
+    for (var d = 0; d < 6 && box.p && box.p.n !== "#root" && box.p.n !== "body"; d++) {
+      var others = 0;
+      walk(box.p, function (k) { if (k !== node && member(k)) others++; return others === 0; });
+      if (others) break;
+      box = box.p;
+    }
+    return box;
+  }
+  // A watched page's text then and now → what changed, line by line.
+  function pageDiff(before, after) {
+    var a = String(before || "").split("\n").filter(Boolean), b = String(after || "").split("\n").filter(Boolean);
+    var inA = {}, inB = {};
+    a.forEach(function (l) { inA[l] = 1; });
+    b.forEach(function (l) { inB[l] = 1; });
+    return { added: b.filter(function (l) { return !inA[l]; }).slice(0, 200), removed: a.filter(function (l) { return !inB[l]; }).slice(0, 200) };
+  }
+  function parsePageFeed(html, feedUrl) {
+    var pu = parsePageUrl(feedUrl);
+    if (!pu) return null;
+    var tree = htmlTree(html);
+    var t = null;
+    walk(tree, function (k) { if (!t && k.n === "title") { t = k; return false; } });
+    var title = clip(oneLine(decodeEntities(metaProp(html, "og:title")) || (t ? nodeText(t) : "")) || siteOf(pu.page), 300);
+    var out = { kind: pu.kind === "pick" ? "page" : "watch", title: title, site: pu.page,
+                desc: clip(oneLine(decodeEntities(metaProp(html, "og:description") || metaProp(html, "description"))), 500),
+                icon: "", ttl: 0, items: [] };
+    if (pu.kind === "watch") {
+      var body = null;
+      walk(tree, function (k) { if (!body && (k.n === "main" || k.a.role === "main" || k.n === "article")) { body = k; return false; } });
+      if (!body) walk(tree, function (k) { if (!body && k.n === "body") { body = k; return false; } });
+      // the page's text without its menus, header and footer
+      var lines = [];
+      (function go(x) {
+        x.c.forEach(function (k) {
+          if (typeof k === "string") return;
+          if (/^(nav|header|footer|aside|form|button)$/.test(k.n)) return;
+          if (/^(p|li|h[1-6]|td|th|dt|dd|blockquote|pre|figcaption)$/.test(k.n)) { var s = nodeText(k); if (s) lines.push(clip(s, 2000)); return; }
+          go(k);
+        });
+      })(body || tree);
+      if (!lines.length && body) lines = [clip(nodeText(body), 20000)];
+      var text = lines.join("\n").slice(0, 100000);
+      out.text = text;
+      out.items.push(finishItem({ key: "v:" + hash(text), title: title, plain: true, link: pu.page, date: 0,
+        html: lines.slice(0, 400).map(function (l) { return "<p>" + escHtml(l) + "</p>"; }).join("") }, pu.page));
+      return out;
+    }
+    var links = pageLinks(tree, pu.page).filter(function (l) { return l.sig === pu.sig && l.title; });
+    var member = {}, nodes = [];
+    links.forEach(function (l) { nodes.push(l.node); });
+    function isMember(k) { return nodes.indexOf(k) >= 0; }
+    links.forEach(function (l) {
+      if (member[l.link] || out.items.length >= MAX_ITEMS) return;
+      member[l.link] = 1;
+      var box = boxOf(l.node, isMember);
+      var tm = null, img = null;
+      walk(box, function (k) {
+        if (!tm && k.n === "time") tm = k;
+        if (!img && k.n === "img" && (k.a.src || k.a["data-src"])) img = k;
+      });
+      var snip = nodeText(box);
+      if (snip.indexOf(l.title) === 0) snip = snip.slice(l.title.length).trim();
+      out.items.push(finishItem({
+        key: l.link, title: l.title, plain: true, link: l.link,
+        date: tm ? parseDate(tm.a.datetime || nodeText(tm)) : 0,
+        html: snip ? "<p>" + escHtml(clip(snip, 1000)) + "</p>" : "",
+        img: img ? httpUrl(absUrl(img.a["data-src"] || img.a.src, pu.page)) : ""
+      }, pu.page));
+    });
+    return out;
+  }
+
   // text → feed object, or null when it is not a feed.
   function parseFeed(text, baseUrl, now) {
     text = String(text || "");
@@ -684,7 +897,8 @@
         }
       }
     }
-    if (!out && isTelegramPage(baseUrl)) out = parseTelegram(text, baseUrl);
+    if (parsePageUrl(baseUrl)) out = parsePageFeed(text, baseUrl);
+    else if (!out && isTelegramPage(baseUrl)) out = parseTelegram(text, baseUrl);
     if (!out) return null;
     // An item dated in the future (bad clock, scheduled post) would stay
     // on top for ever: it counts as published when seen.
@@ -1444,6 +1658,7 @@
     decodeBytes: decodeBytes, b64ToBytes: b64ToBytes,
     parseXml: parseXml, parseFeed: parseFeed, looksLikeFeed: looksLikeFeed,
     discover: discover, platformFeeds: platformFeeds, guessFeeds: guessFeeds,
+    pageFeedUrl: pageFeedUrl, parsePageUrl: parsePageUrl, isPageFeed: isPageFeed, linkGroups: linkGroups, parsePageFeed: parsePageFeed, pageDiff: pageDiff,
     telegramName: telegramName, telegramFeedUrl: telegramFeedUrl, isTelegramPage: isTelegramPage, parseTelegram: parseTelegram,
     youtubeChannel: youtubeChannel, youtubeChannelIn: youtubeChannelIn,
     parseOpml: parseOpml, buildOpml: buildOpml,
