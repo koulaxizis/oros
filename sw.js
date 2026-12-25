@@ -1689,6 +1689,8 @@ var PRECACHE_URLS = [
   "atelier/panels.js",
   "atelier/sources.js",
   "atelier/packs.js",
+  "atelier/meaning.js",
+  "atelier/photomeaning.js",
   "atelier/fonts.js",
   "atelier/brandkit.js",
   "atelier/style.js",

@@ -16635,3 +16635,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+
+### 2026-12-25 — orOS 11.11.00 — Atelier search by meaning, search your photos and Find similar (ATM-1, ATM-2, #1665)
+- **Why:** wave 2 of the Atelier → Canva-level plan Chris approved on 2026-12-22 («Ναι, όλο με αυτή τη σειρά»): Canva's search finds what you mean, and finds your photos by what is in them.
+- **Changes:** `atelier/meaning.js` (By meaning under template, icon and pack searches, the shell's multilingual-e5-small installed quietly; pack vectors made ahead, `designkit/packs.js` `vectors`, oros-models#7), `semantic.js` `BASE` + `passages`/`query`/`rank`/`hash` + `install(…, { quiet })`; `atelier/photomeaning.js` (Uploads › Search your photos and ≈ Find similar on Files' CLIP, Greek through el → en), `files/clip.js` `WORKER` from its own folder; factory reset list gets `oros-atelier-meaning` and `oros-packs`. Help EN/EL, Part IV ATM-1/ATM-2, Part IX decision.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; sw.js precache `atelier/meaning.js`, `atelier/photomeaning.js`; the two Atelier script tags.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.94.00; Playwright Chromium (LANG=C.UTF-8) with the real models at 360 px EL and 1280 px EN: template, icon and pack hits by meaning; inside the shell 9 real photos indexed in 3–11 s with the right first hit for every query (Greek through translation) and ≈ finding the near photos. Not tested: real phones, Safari, photos arriving through Dropbox.
