@@ -566,6 +566,20 @@
       "menu.phone": "Send to a phone (Bluetooth)",
       "menu.clean": "Remove hidden details",
       "menu.shrink": "Make smaller\u2026",
+      "menu.sumsCheck": "Check the files it lists\u2026",
+      "menu.sumsMake": "Make SHA256SUMS\u2026",
+      "sums.checkTitle": "Checking the files of {name}",
+      "sums.makeTitle": "SHA256SUMS for {name}",
+      "sums.checking": "Checking {n} of {t}\u2026",
+      "sums.making": "Reading {n} of {t}\u2026",
+      "sums.missing": "{name}: not in this folder",
+      "sums.differs": "{name}: different, the file changed or is damaged",
+      "sums.skipped": "{name}: could not be read",
+      "sums.result": "{ok} match, {bad} different, {gone} missing.",
+      "sums.none": "No SHA-256 lines in this file.",
+      "sums.empty": "There are no files to list here.",
+      "sums.made": "{name} is ready, with {n} files.",
+      "sums.stop": "Stop",
       "exp.menu": "Delete itself…",
       "exp.title": "Delete this file by itself",
       "exp.hint": "On every device, the first time orOS runs after this time. It is deleted for good, not put in the Trash.",
@@ -1192,6 +1206,20 @@
       "menu.phone": "Αποστολή σε κινητό (Bluetooth)",
       "menu.clean": "Αφαίρεση κρυφών στοιχείων",
       "menu.shrink": "Κάνε τες μικρότερες\u2026",
+      "menu.sumsCheck": "Έλεγξε τα αρχεία που γράφει\u2026",
+      "menu.sumsMake": "Φτιάξε SHA256SUMS\u2026",
+      "sums.checkTitle": "Έλεγχος των αρχείων του {name}",
+      "sums.makeTitle": "SHA256SUMS για το {name}",
+      "sums.checking": "Ελέγχω {n} από {t}\u2026",
+      "sums.making": "Διαβάζω {n} από {t}\u2026",
+      "sums.missing": "{name}: δεν είναι σε αυτόν τον φάκελο",
+      "sums.differs": "{name}: διαφέρει, το αρχείο άλλαξε ή είναι χαλασμένο",
+      "sums.skipped": "{name}: δεν διαβάστηκε",
+      "sums.result": "{ok} ίδια, {bad} διαφορετικά, {gone} λείπουν.",
+      "sums.none": "Δεν υπάρχουν γραμμές SHA-256 σε αυτό το αρχείο.",
+      "sums.empty": "Δεν υπάρχουν αρχεία εδώ.",
+      "sums.made": "Το {name} είναι έτοιμο, με {n} αρχεία.",
+      "sums.stop": "Διακοπή",
       "exp.menu": "Αυτοκαταστροφή…",
       "exp.title": "Το αρχείο να σβηστεί μόνο του",
       "exp.hint": "Σε κάθε συσκευή, την πρώτη φορά που τρέχει το orOS μετά από αυτή την ώρα. Σβήνεται οριστικά, δεν μπαίνει στον Κάδο.",
@@ -5383,6 +5411,125 @@
       return hex;
     });
   }
+  // ---------- SHA256SUMS (SUMS-1, Soffitta round 2) ----------
+  // Check: a SHA256SUMS file's listed files (inside its own folder
+  // only) → ✓ / ✗ / missing each. Make: the SHA-256 of every file of a
+  // folder and its subfolders (at most MAX_SUMS) → a new SHA256SUMS
+  // there, never over a file. One job at a time, with Stop.
+  var sumsJob = null;
+  function sumsDialog(title) {
+    var old = $("dlg-sums");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-sums";
+    dlg.className = "f-dialog";
+    var h = document.createElement("h3");
+    h.textContent = title;
+    dlg.appendChild(h);
+    var sum = document.createElement("p");
+    sum.className = "batch-sum";
+    sum.setAttribute("aria-live", "polite");
+    dlg.appendChild(sum);
+    var ul = document.createElement("ul");
+    ul.className = "batch-prev sums-list";
+    dlg.appendChild(ul);
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "primary";
+    close.textContent = t("sums.stop");
+    close.addEventListener("click", function () { dlg.close(); });
+    row.appendChild(close);
+    dlg.appendChild(row);
+    dlg.addEventListener("close", function () { if (sumsJob) sumsJob.stop = true; dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+    return {
+      say: function (msg) { sum.textContent = msg; },
+      add: function (mark, name, cls) {
+        var li = document.createElement("li");
+        if (cls) li.className = cls;
+        li.textContent = mark + " " + name;
+        ul.appendChild(li);
+      },
+      done: function () { close.textContent = t("clean.ok"); }
+    };
+  }
+  function sumsCheck(path) {
+    if (sumsJob) { transientNote(t("zip.busy")); return; }
+    var job = sumsJob = { stop: false }, folder = DISK_IO.parent(path);
+    var ui = sumsDialog(tfmt("sums.checkTitle", { name: baseName(path) }));
+    var ok = 0, bad = 0, gone = 0;
+    hashCore().then(function (H) {
+      return needLocal([path]).then(function (here) {
+        if (!here) throw new Error("local");
+        return FS().read(path);
+      }).then(function (b) { return b.text(); }).then(function (text) {
+        var rows = H.parseSums(text);
+        if (!rows.length) { ui.say(t("sums.none")); return; }
+        return rows.reduce(function (ch, r, i) {
+          return ch.then(function () {
+            if (job.stop) return;
+            ui.say(tfmt("sums.checking", { n: i + 1, t: rows.length }));
+            var p = join(folder, r.name);
+            return FS().stat(p).then(function (st) {
+              if (!st || st.dir) { gone++; ui.add("?", tfmt("sums.missing", { name: r.name }), "sums-gone"); return; }
+              return hashFile(p, st, "sha256", job).then(function (hex) {
+                if (H.same(hex, r.hex)) { ok++; ui.add("\u2713", r.name, "sums-ok"); }
+                else { bad++; ui.add("\u2717", tfmt("sums.differs", { name: r.name }), "sums-bad"); }
+              });
+            }, function () { gone++; ui.add("?", tfmt("sums.missing", { name: r.name }), "sums-gone"); });
+          });
+        }, Promise.resolve()).then(function () {
+          if (!job.stop) ui.say(tfmt("sums.result", { ok: ok, bad: bad, gone: gone }));
+        });
+      });
+    }).catch(function () { if (!job.stop) ui.say(t("toast.opFail")); })
+      .then(function () { if (sumsJob === job) sumsJob = null; ui.done(); });
+  }
+  function sumsMake(dir) {
+    if (sumsJob) { transientNote(t("zip.busy")); return; }
+    var job = sumsJob = { stop: false }, files = [], rows = [];
+    var ui = sumsDialog(tfmt("sums.makeTitle", { name: baseName(dir) }));
+    function walk(p, rel) {
+      if (job.stop || files.length >= 5000) return Promise.resolve();
+      return fsList(p, true).then(function (list) {
+        return list.reduce(function (ch, e) {
+          return ch.then(function () {
+            var r = rel ? rel + "/" + e.name : e.name;
+            if (e.dir) return walk(join(p, e.name), r);
+            if (files.length < 5000 && !(!rel && /^SHA256SUMS( \(\d+\))?$/i.test(e.name))) files.push({ path: join(p, e.name), name: r, e: e });
+          });
+        }, Promise.resolve());
+      });
+    }
+    hashCore().then(function (H) {
+      return walk(dir, "").then(function () {
+        return files.reduce(function (ch, f, i) {
+          return ch.then(function () {
+            if (job.stop) return;
+            ui.say(tfmt("sums.making", { n: i + 1, t: files.length }));
+            return hashFile(f.path, f.e, "sha256", job).then(function (hex) { rows.push({ name: f.name, hex: hex }); },
+              function () { if (!job.stop) ui.add("\u2717", tfmt("sums.skipped", { name: f.name }), "sums-bad"); });
+          });
+        }, Promise.resolve());
+      }).then(function () {
+        if (job.stop) return;
+        if (!rows.length) { ui.say(t("sums.empty")); return; }
+        return fsList(dir, true).then(function (list) {
+          var nm = uniqueName("SHA256SUMS", list.map(function (e) { return e.name; }));
+          var dst = join(dir, nm);
+          return DISK_IO.write(dst, new Blob([H.makeSums(rows)], { type: "text/plain" })).then(function () {
+            DISK_IO.done(dst);
+            DISK_IO.refresh();
+            ui.say(tfmt("sums.made", { n: rows.length, name: nm }));
+          });
+        });
+      });
+    }).catch(function () { if (!job.stop) ui.say(t("toast.opFail")); })
+      .then(function () { if (sumsJob === job) sumsJob = null; ui.done(); });
+  }
   function hashButton(label, fn) {
     var b = document.createElement("button");
     b.type = "button";
@@ -7589,6 +7736,13 @@
     }
     if (view !== "trash" && shrinkPaths().length) {
       ctxMenu.appendChild(mkItem("", "menu.shrink", shrinkDialog));
+    }
+    // SUMS-1: check the files a SHA256SUMS lists / make one for a folder.
+    if (view !== "trash" && !many && !CORE.isTrashPath(p.path) && !p.dir && /^(sha256sums?|checksums?)(\.txt)?$|\.sha256(sum)?$/i.test(p.name)) {
+      ctxMenu.appendChild(mkItem("", "menu.sumsCheck", function () { sumsCheck(p.path); }));
+    }
+    if (view !== "trash" && !many && !CORE.isTrashPath(p.path) && p.dir) {
+      ctxMenu.appendChild(mkItem("", "menu.sumsMake", function () { sumsMake(p.path); }));
     }
     if (view !== "trash" && metaPaths().length) {
       ctxMenu.appendChild(mkItem("", "menu.meta", metaDialog));
