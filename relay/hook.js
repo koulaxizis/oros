@@ -21,7 +21,7 @@
 //                            bytes, base64url), auth = 16 bytes base64url
 //   pull  {}                 → { items:[{ i, at, ct }], exp }
 //   ack   { ids:[i…] }       delete what the device has handled
-//   renew {}                 → { exp } another 7 days
+//   renew {}                 → { exp } another 30 days
 //   rot   { wh }             a new address: the old one is gone, the queue wiped
 //   del   {}                 forget the box
 // tok and sec are kept only as SHA-256 and compared in constant time.
@@ -31,7 +31,7 @@ export const HOOK_LIMITS = {
   bodyBytes: 4096,               // one incoming JSON
   queueItems: 100,               // items waiting per box
   queueBytes: 256 * 1024,        // ciphertext waiting per box
-  lifeMs: 7 * 86400000,          // the box expires 7 days after new / renew
+  lifeMs: 30 * 86400000,         // the box expires 30 days after new / renew (Γ4, Chris 2026-12-24: a 7-day trip without orOS must not lose it)
   boxPerMin: 30, boxPerDay: 500, // incoming per box
   ipPerMin: 30,                  // incoming per sender IP (per isolate, best effort)
   newPerDay: 5,                  // `new` per IP per day (per isolate)

@@ -9,9 +9,11 @@
 //   rule = { id, m, name, on, when, do: [action] }
 //   when = { t: "day",   at: "HH:MM", wd: [0-6] }   (wd empty = every day)
 //        | { t: "month", at, md: 1-31 | -1 }      (-1 = the last day)
+//        | { t: "month", at, nth: 1-4 | -1, wdn: 0-6 }   (NTH-1: the first … fourth / last Thursday)
 //        | { t: "year",  at, date: "MM-DD" }
 //        | { t: "once",  at, date: "YYYY-MM-DD" }
 //        | { t: "open" }                          (orOS opens, once a day)
+//        | { t: "manual" }                        (only when the person taps Run, Β5)
 //   action = { a: "notify" | "todo" | "event" | "note" | "mail" |
 //              "budget" | "open" | "timer" | "ask" | "push" | "hook" |
 //              "file" | "print" | "track" (Timesheet T4: { title, project? } | { stop: true }) |
@@ -41,7 +43,7 @@
   var HM_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
   var YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
   var MD_RE = /^(\d{2})-(\d{2})$/;
-  var WHEN = ["day", "month", "year", "once", "open", "notice", "event"];
+  var WHEN = ["day", "month", "year", "once", "open", "notice", "event", "manual"];
   // Wave A2 (BR-EV): what apps tell the shell's event bus. A new event =
   // one name here + an orosEvent() call in that app + its words.
   var EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file"];
@@ -93,9 +95,27 @@
   // text = the mode's name, so "with the word" picks one mode).
   EVENTS.push("focus.start", "focus.end");
   EVENT_APP["focus.start"] = EVENT_APP["focus.end"] = "settings";
+  // Approved 2026-12-24 (Chris, automations survey of all projects):
+  // Γ1 kanban.enter = a card the person moved on THIS device arrives in
+  // any column (kanban.js runArrival; key kanban:<card>:<col>:<stamp>:in,
+  // text "Board › Column · card": the word picks the column).
+  // Β3 event.ahead = a Calendar event is when.days (1-60, default 7) days
+  // away or less (host.js watchAhead, Calendar's agenda once an hour;
+  // key ahead:<row>:<day>, text "title · day", sig.n = days left), so it
+  // runs once per event, also for one added later inside the window.
+  // Γ5/Β13 sync.error = files have not synced for a while on this device
+  // (vault status lastError and no success for 15 min; key
+  // syncerr:<day>, once a day) and sync.conflict = a conflict copy was
+  // made (vault FILES-V record; key conflict:<path>:<hash>, text = the
+  // file's name). Both only read what sync already records.
+  EVENTS.push("kanban.enter", "event.ahead", "sync.error", "sync.conflict");
+  EVENT_APP["kanban.enter"] = "kanban"; EVENT_APP["event.ahead"] = "calendar";
+  EVENT_APP["sync.error"] = EVENT_APP["sync.conflict"] = "settings";
+  var AHEAD_MIN = 1, AHEAD_MAX = 60, AHEAD_DEF = 7;
   var OVERDUE_DAYS = 7;                          // invoices.overdue: only documents this many days late at most
   var SOON_MIN = 10, SOON_MAX = 120;
   var WORD_MAX = 60;
+  var DIR_MAX = 1024;   // DIR-1, the bridge's own limit for a folder path
   var SIG_KEY_MAX = 200;
   var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards"];
   // SB2: steps this device does by itself, with no tap and no data
@@ -164,6 +184,7 @@
   function cleanWhen(w) {
     if (!w || typeof w !== "object" || WHEN.indexOf(w.t) < 0) return null;
     if (w.t === "open") return { t: "open" };
+    if (w.t === "manual") return { t: "manual" };
     if (w.t === "notice") {
       // A notice from one app ("" = any app), maybe with a word in it.
       // Passwords never (AUTO-4); the rules' own notices never (no loops).
@@ -178,6 +199,7 @@
       if (EVENTS.indexOf(w.ev) < 0) return null;
       var ew = { t: "event", ev: w.ev };
       if (w.ev === "event.soon") ew.min = int(w.min, 1, SOON_MAX) || SOON_MIN;
+      if (w.ev === "event.ahead") ew.days = int(w.days, AHEAD_MIN, AHEAD_MAX) || AHEAD_DEF;
       if (GOALS[w.ev]) {
         var amt = int(w.amount, 1, 100000000000);
         if (amt === null) return null;
@@ -185,6 +207,11 @@
       }
       var eword = line(w.word, WORD_MAX);
       if (eword) ew.word = eword;
+      // DIR-1: a bridge rule may name the watched folder the file is in.
+      if (bridgeEvent(w.ev)) {
+        var edir = line(w.dir, DIR_MAX);
+        if (edir) ew.dir = edir;
+      }
       return ew;
     }
     var at = HM_RE.test(w.at) ? w.at : "09:00";
@@ -198,6 +225,10 @@
       return { t: "day", at: at, wd: wd.length === 7 ? [] : wd };
     }
     if (w.t === "month") {
+      if (w.nth !== undefined && w.nth !== null && w.nth !== "") {
+        var nth = int(w.nth, -1, 4), wdn = int(w.wdn, 0, 6);
+        return nth === null || nth === 0 || wdn === null ? null : { t: "month", at: at, nth: nth, wdn: wdn };
+      }
       var md = int(w.md, -1, 31);
       return md === null || md === 0 ? null : { t: "month", at: at, md: md };
     }
@@ -369,6 +400,7 @@
     });
     if (!acts.length) return null;
     var r = { id: raw.id, m: ms(raw.m), name: line(raw.name, NAME_MAX), on: raw.on !== false, when: when };
+    if (raw.src === "gate") r.src = "gate";        // RULE-KEEP: proposed through orOS Gate (Claude), until the person edits it
     if (when.t === "notice" || when.t === "event") {
       var cond = cleanIf(raw["if"]);
       if (cond) r["if"] = cond;
@@ -402,6 +434,14 @@
     return true;
   }
   // Folding for the word match: lower case, no accents, final σ.
+  // DIR-1: the folder a bridge file came from is the rule's folder or
+  // one below it (slashes either way, case ignored, no trailing slash).
+  function dirKey(s) { return String(s || "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase(); }
+  function inDir(got, want) {
+    if (typeof got !== "string" || !got) return false;
+    var g = dirKey(got), d = dirKey(want);
+    return !!d && (g === d || g.indexOf(d + "/") === 0);
+  }
   function fold(s) {
     s = String(s || "").toLowerCase();
     if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -427,8 +467,10 @@
       if (w0.app && w0.app !== sig.name) return null;
     } else if (w0.ev !== sig.name) return null;
     else if (w0.ev === "event.soon" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.min || SOON_MIN))) return null;
+    else if (w0.ev === "event.ahead" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.days || AHEAD_DEF))) return null;
     else if (GOALS[w0.ev] && !(typeof sig.n === "number" && sig.n >= w0.amount)) return null;
     if (w0.word && fold(sig.text).indexOf(fold(w0.word)) < 0) return null;
+    if (w0.dir && !inDir(sig.dir, w0.dir)) return null;
     if (!inWindow(rule["if"], now)) return null;
     return rule.id + "@s" + hash(sig.kind + "|" + sig.name + "|" + sig.key.slice(0, SIG_KEY_MAX));
   }
@@ -511,7 +553,7 @@
 
   // The latest planned moment at or before `now` (0 = none). Walks back
   // day by day over 400 days at most, so every kind has one code path.
-  function timed(when) { return !!when && when.t !== "open" && when.t !== "notice" && when.t !== "event"; }
+  function timed(when) { return !!when && when.t !== "open" && when.t !== "notice" && when.t !== "event" && when.t !== "manual"; }
   function lastAt(when, now) {
     if (!timed(when)) return 0;
     if (when.t === "once") {
@@ -547,6 +589,11 @@
   }
   function hits(when, day) {
     if (when.t === "day") return !when.wd.length || when.wd.indexOf(day.getDay()) >= 0;
+    if (when.t === "month" && when.nth) {
+      if (day.getDay() !== when.wdn) return false;
+      if (when.nth === -1) return day.getDate() + 7 > lastDay(day.getFullYear(), day.getMonth());
+      return Math.ceil(day.getDate() / 7) === when.nth;
+    }
     if (when.t === "month") {
       var last = lastDay(day.getFullYear(), day.getMonth());
       var want = when.md === -1 ? last : Math.min(when.md, last);   // the 31st is the 30th in April
@@ -617,6 +664,10 @@
       "from": "Automations",
       "when.notice": "When any app posts a notice", "when.noticeApp": "When {app} posts a notice",
       "when.word": " with \u201c{word}\u201d",
+      "when.dir": " in {dir}",
+      "when.nth": "Every {nth} {day} of the month",
+      "nth.1": "first", "nth.2": "second", "nth.3": "third", "nth.4": "fourth", "nth.last": "last",
+      "nth.1n": "first", "nth.2n": "second", "nth.3n": "third", "nth.4n": "fourth", "nth.lastn": "last",
       "ev.todo.done": "When I finish a task", "ev.habits.done": "When I tick a habit",
       "ev.water.goal": "When I reach my water goal", "ev.fitness.done": "When I finish a workout",
       "ev.timesheet.start": "When I start a Timesheet timer", "ev.timesheet.stop": "When I stop a Timesheet timer",
@@ -643,6 +694,10 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
+      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.event.ahead": "{n} days before an event in Calendar",
+      "ev.sync.error": "When files have not synced for a while", "ev.sync.conflict": "When sync keeps two copies of a file",
+      "when.manual": "Only when I tap Run",
+      "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
       "act.cards": "show {n} smart bar cards", "act.cards1": "show 1 smart bar card",
       "act.focus": "turn on the focus mode {mode}", "act.focusMin": "turn on the focus mode {mode} for {n} min", "act.focusOff": "turn the focus mode off",
       "act.card": "add a card to Kanban", "act.crm": "log it in CRM", "act.record": "add a record to Base",
@@ -686,6 +741,10 @@
       "from": "Αυτοματισμοί",
       "when.notice": "Όταν οποιαδήποτε εφαρμογή στέλνει ειδοποίηση", "when.noticeApp": "Όταν έρχεται ειδοποίηση από: {app}",
       "when.word": " με \u00ab{word}\u00bb",
+      "when.dir": " στο {dir}",
+      "when.nth": "Κάθε {nth} {day} του μήνα",
+      "nth.1": "πρώτη", "nth.2": "δεύτερη", "nth.3": "τρίτη", "nth.4": "τέταρτη", "nth.last": "τελευταία",
+      "nth.1n": "πρώτο", "nth.2n": "δεύτερο", "nth.3n": "τρίτο", "nth.4n": "τέταρτο", "nth.lastn": "τελευταίο",
       "ev.todo.done": "Όταν τελειώνω μια εργασία", "ev.habits.done": "Όταν τσεκάρω μια συνήθεια",
       "ev.water.goal": "Όταν φτάνω τον στόχο για νερό", "ev.fitness.done": "Όταν τελειώνω μια προπόνηση",
       "ev.timesheet.start": "Όταν ξεκινώ χρονόμετρο στο Timesheet", "ev.timesheet.stop": "Όταν σταματώ χρονόμετρο στο Timesheet",
@@ -711,6 +770,10 @@
       "ev.invoices.overdue": "Όταν ένα τιμολόγιο γίνεται ληξιπρόθεσμο", "ev.kanban.done": "Όταν μια κάρτα φτάνει σε στήλη ολοκλήρωσης στο Kanban",
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
+      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου",
+      "ev.sync.error": "Όταν τα αρχεία δεν συγχρονίζονται για αρκετή ώρα", "ev.sync.conflict": "Όταν ο συγχρονισμός κρατά δύο αντίγραφα ενός αρχείου",
+      "when.manual": "Μόνο όταν πατώ Εκτέλεση",
+      "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
       "ev.focus.start": "Όταν ξεκινά μια λειτουργία συγκέντρωσης", "ev.focus.end": "Όταν τελειώνει μια λειτουργία συγκέντρωσης",
       "act.cards": "εμφάνιση {n} καρτών στην έξυπνη μπάρα", "act.cards1": "εμφάνιση 1 κάρτας στην έξυπνη μπάρα",
       "act.focus": "άνοιγμα της λειτουργίας συγκέντρωσης {mode}", "act.focusMin": "άνοιγμα της λειτουργίας συγκέντρωσης {mode} για {n} λεπτά", "act.focusOff": "κλείσιμο της λειτουργίας συγκέντρωσης",
@@ -827,19 +890,25 @@
   function whenText(when, lang, appName) {
     var at = when.at ? sub(w(lang, "when.at"), { at: when.at }) : "";
     if (when.t === "open") return w(lang, "when.open");
+    if (when.t === "manual") return w(lang, "when.manual");
     if (when.t === "notice") {
       var nt = when.app ? sub(w(lang, "when.noticeApp"), { app: appName ? appName(when.app) : when.app }) : w(lang, "when.notice");
       return nt + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "event") {
-      var et = sub(w(lang, "ev." + when.ev), { n: when.min || SOON_MIN,
+      var dirT = when.dir ? sub(w(lang, "when.dir"), { dir: when.dir }) : "";
+      var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.min || SOON_MIN,
         amount: when.amount ? amountText(when.amount, lang) : w(lang, "amt.some") });
-      return et + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
+      return et + dirT + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "day") {
       if (!when.wd.length) return w(lang, "when.day") + at;
       var order = [1, 2, 3, 4, 5, 6, 0].filter(function (n) { return when.wd.indexOf(n) >= 0; });
       return sub(w(lang, "when.wd"), { days: order.map(function (n) { return w(lang, "ws." + n); }).join(", ") }) + at;
+    }
+    if (when.t === "month" && when.nth) {
+      var nk = "nth." + (when.nth === -1 ? "last" : when.nth) + (when.wdn === 6 ? "n" : "");
+      return sub(w(lang, "when.nth"), { nth: w(lang, nk), day: w(lang, "wd." + when.wdn) }) + at;
     }
     if (when.t === "month") return (when.md === -1 ? w(lang, "when.monthLast") : sub(w(lang, "when.month"), { n: when.md })) + at;
     if (when.t === "year") { var p = MD_RE.exec(when.date); return sub(w(lang, "when.year"), { date: +p[2] + "/" + +p[1] }) + at; }
@@ -992,8 +1061,33 @@
     return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), rule: fromTemplate(tp.id, lang) }; });
   }
   function from(lang) { return w(lang, "from"); }
+  // FIRST-STEPS (AUTO-START, Chris 2026-12-24): three ready-made rules,
+  // OFF, that a new person finds in the list, to see how a rule reads
+  // and then turn on, change or delete. One per kind of "When": a time,
+  // a notice from an app, something that happens in an app.
+  // Sync: fixed ids and m = 1, so the same three on every device merge
+  // into one each, and any real edit (m = now) or delete (tomb >= 1)
+  // beats them: a device that has not synced yet never brings back a
+  // starter the person deleted or changed elsewhere. Only a list that
+  // has never held a rule (no rules, no tombs) gets them.
+  var STARTERS = ["morning", "mail-todo", "invoice-overdue"];
+  var STARTER_PREFIX = "starter-";
+  function seedStarters(d, lang) {
+    var out = normalize(d);
+    if (out.rules.length || Object.keys(out.tombs).length) return out;
+    STARTERS.forEach(function (id) {
+      var r = fromTemplate(id, lang);
+      if (!r) return;
+      r.id = STARTER_PREFIX + id; r.m = 1; r.on = false;
+      out.rules.push(r);
+    });
+    return normalize(out);
+  }
+  // A starter the person has not touched yet (still m = 1).
+  function isStarter(r) { return !!r && typeof r.id === "string" && r.id.indexOf(STARTER_PREFIX) === 0 && r.m === 1; }
 
   var API = {
+    AHEAD_MAX: AHEAD_MAX, AHEAD_DEF: AHEAD_DEF, word: function (lang, k) { return w(lang, k); },
     VER: VER, MAX_RULES: MAX_RULES, MAX_ACTIONS: MAX_ACTIONS, ACTIONS: ACTIONS.slice(), WHEN: WHEN.slice(),
     CATCH_UP_MS: CATCH_UP_MS, ID_RE: ID_RE, BLOCKED_APPS: BLOCKED_APPS,
     empty: empty, normalize: normalize, merge: merge, serialize: serialize,
@@ -1003,8 +1097,8 @@
     whenText: whenText, actText: actText, notice: notice, pending: pending,
     OUT: OUT, cleanUrl: cleanUrl, hostOf: hostOf, outbound: outbound, outSteps: outSteps,
     LOCAL: LOCAL, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
-    EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
-    templates: templates, fromTemplate: fromTemplate, ymdOf: ymdOf, from: from, STRINGS: STRINGS,
+    EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, inDir: inDir, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
+    templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
     CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
