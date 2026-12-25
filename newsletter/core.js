@@ -27,12 +27,14 @@
 //   issues may carry imp: 1 (imported from an archive: sent elsewhere).
 //     blks:   [{ id, m, name, b (one block) }]   saved blocks (wave E3), any
 //              list may use them; left out while empty, like plinks
-//     plinks: [{ id, m, list, acct, p: "mlite"|"mchimp"|"brevo", grp, gname, last }]
+//     plinks: [{ id, m, list, acct, p: "mlite"|"mchimp"|"brevo", grp, gname, last, tag? }]
+//              tag (N6): the group is the list's subscribers with this tag
 //              a list linked to a group / audience on an email platform
 //              (Connected services account acct; 1.59.00). The key is left
 //              out while empty, so older data keeps its bytes; an older
 //              device drops it in its own copy and the union restores it.
-//     sers:   [{ id, m, list, name, on (when turned on, 0 = off), trig: "join"|"tag", tag, old,
+//     sers:   [{ id, m, list, name, on (when turned on, 0 = off), trig: "join"|"tag"|"buy"|"idle", tag, old,
+//                first, again (buy), months, day (idle),
 //                steps: [{ tpl, d (days after the start) }] }]   series of mails
 //              (N1 2026-12); left out while empty, like plinks
 //     sent:   { issueId: [subId, …] },     grow-only while an issue is out
@@ -982,8 +984,11 @@
     if (!validId(x.list) || PLINK_PS.indexOf(x.p) < 0) return null;
     if (typeof x.acct !== "string" || !/^[a-z0-9]{8,24}$/.test(x.acct)) return null;
     if (typeof x.grp !== "string" || !/^[A-Za-z0-9]{1,20}$/.test(x.grp)) return null;
-    return { id: x.id, m: nat(x.m), list: x.list, acct: x.acct, p: x.p, grp: x.grp,
+    var o = { id: x.id, m: nat(x.m), list: x.list, acct: x.acct, p: x.p, grp: x.grp,
              gname: oneLine(x.gname, LIM.name), last: nat(x.last) };
+    var tg = oneLine(x.tag, LIM.tag);   // N6: one group ↔ one tag of the list
+    if (tg) o.tag = tg;
+    return o;
   }
   // A saved block (wave E3): a name and one block of a kind this
   // version knows (an unknown one is kept whole, like in an issue).
@@ -995,7 +1000,10 @@
   // A series of mails (N1): steps are templates sent a number of days
   // after a person entered (signed up themselves, or got a tag), in
   // day order. on = when it was turned on (0 = off); a new series is off.
-  var SER_TRIGS = ["join", "tag"];
+  // buy (N2): after an order (first: only the first one; again: once per
+  // person every that many months, 0 = once); idle (N3, win-back): no
+  // order for `months`, once per person, at most `day` people a day.
+  var SER_TRIGS = ["join", "tag", "buy", "idle"];
   function normSer(x) {
     if (!validId(x.list)) return null;
     var trig = SER_TRIGS.indexOf(x.trig) >= 0 ? x.trig : "join";
@@ -1006,6 +1014,8 @@
     steps.sort(function (a, b) { return a.d - b.d; });
     var o = { id: x.id, m: nat(x.m), list: x.list, name: oneLine(x.name, LIM.name), on: steps.length ? nat(x.on) : 0, trig: trig, steps: steps };
     if (tag) { o.tag = tag; if (x.old === 1) o.old = 1; }
+    if (trig === "buy") { if (x.first === 1) o.first = 1; else o.again = clampInt(x.again, 0, 36, 0); }
+    if (trig === "idle") { o.months = clampInt(x.months, 3, 60, 12); o.day = clampInt(x.day, 1, 500, 20); }
     return o;
   }
   function plinkId(list, acct, grp) { return "pl" + hash53("plink|" + list + "|" + acct + "|" + grp); }
@@ -1522,15 +1532,29 @@
   // became active after the series was turned on, within WEL_DAYS. tag:
   // people who have the tag. Someone who is no longer active (or lost
   // the tag) leaves: no more mails of that series, also if they return.
+  // Purchases count for buy / idle series only while they were read
+  // from the shop in the last BUY_FRESH days (else nobody enters).
+  var BUY_FRESH = 3 * DAY, MONTH = 30 * DAY;
   function serMoves(d, now) {
     var out = [];
     live(d.sers).forEach(function (x) {
-      if (!x.on || !x.steps.length || !list(d, x.list)) return;
-      subsOf(d, x.list).forEach(function (s) {
+      var l = list(d, x.list);
+      if (!x.on || !x.steps.length || !l) return;
+      var buys = (x.trig === "buy" || x.trig === "idle") && l.buyAt && now - l.buyAt <= BUY_FRESH;
+      var room = x.trig === "idle" ? x.day : Infinity;
+      if (x.trig === "idle") {
+        subsOf(d, x.list).forEach(function (s) { var c = s.sq && s.sq[x.id]; if (c && c[0] >= 0 && now - c[2] < DAY) room--; });
+      }
+      subsOf(d, x.list).sort(function (a, b) { return (a.bl || 0) - (b.bl || 0) || (a.id < b.id ? -1 : 1); }).forEach(function (s) {
         var cur = s.sq && s.sq[x.id], on = status(s) === "on";
         if (cur) {
-          if (cur[0] >= 0 && cur[0] < x.steps.length && (!on || (x.trig === "tag" && !hasTag(s, x.tag)))) {
+          if (cur[0] < 0) return;
+          var going = cur[0] < x.steps.length;
+          // left the list, lost the tag, or (win-back) ordered again: no more of it
+          if (going && (!on || (x.trig === "tag" && !hasTag(s, x.tag)) || (x.trig === "idle" && buys && s.bl > cur[2]))) {
             out.push({ id: s.id, ser: x.id, v: [-1, cur[1], cur[2]] });
+          } else if (!going && on && buys && x.trig === "buy" && x.again && s.bl > cur[2] + x.again * MONTH && now - s.bl <= WEL_DAYS * DAY) {
+            out.push({ id: s.id, ser: x.id, v: [0, cur[1], s.bl] });     // a new order, its turn again
           }
           return;
         }
@@ -1539,7 +1563,18 @@
           if ((s.src === "form" || s.src === "mail" || s.src === "chk") && s.conf >= x.on && now - s.conf <= WEL_DAYS * DAY) {
             out.push({ id: s.id, ser: x.id, v: [0, 0, s.conf] });
           }
-        } else if (hasTag(s, x.tag)) out.push({ id: s.id, ser: x.id, v: [0, 0, now] });
+        } else if (x.trig === "tag") {
+          if (hasTag(s, x.tag)) out.push({ id: s.id, ser: x.id, v: [0, 0, now] });
+        } else if (x.trig === "buy") {
+          if (buys && s.bn && s.bl >= x.on && now - s.bl <= WEL_DAYS * DAY && (!x.first || (s.bn === 1 && s.bf >= x.on))) {
+            out.push({ id: s.id, ser: x.id, v: [0, 0, s.bl] });
+          }
+        } else if (x.trig === "idle") {
+          if (buys && room > 0 && s.bn && s.bl && now - s.bl >= x.months * MONTH) {
+            out.push({ id: s.id, ser: x.id, v: [0, 0, now] });
+            room--;
+          }
+        }
       });
     });
     return out;
@@ -2329,7 +2364,7 @@
   }
 
   var api = {
-    STORAGE_KEY: STORAGE_KEY, LIM: LIM, PRESETS: PRESETS, MAIL_DEFAULTS: MAIL_DEFAULTS, SECS: SECS,
+    STORAGE_KEY: STORAGE_KEY, LIM: LIM, hasTag: hasTag, PRESETS: PRESETS, MAIL_DEFAULTS: MAIL_DEFAULTS, SECS: SECS,
     THEMES: THEMES, FONTS: FONTS, BTN_SHAPES: BTN_SHAPES, HEAD_SIZES: HEAD_SIZES, ALIGNS: ALIGNS, HR_STYLES: HR_STYLES,
     BLOCK_KINDS: BLOCK_KINDS, knownBlock: known, alignOf: alignOf, picsOf: picsOf, picRefs: picRefs, normBlk: normBlk, icsOf: icsOf, SHOP_PS: SHOP_PS, normProd: normProd, oldPrices: oldPrices, PRICE_AGE: PRICE_AGE, validDay: validDay, validTime: validTime, normHf: normHf, socialItems: socialItems, buttonsOf: buttonsOf, normSty: normSty,
     BASES: BASES, OFF_STS: OFF_STS, LOCK_STALE: LOCK_STALE, SOFT_LIMIT: SOFT_LIMIT,

@@ -22,6 +22,8 @@
     "newsletter_add": { "app": "newsletter", "how": { "en": "Open an issue and add blocks", "el": "Άνοιγμα τεύχους και προσθήκη μπλοκ" } },
     "newsletter_check": { "app": "newsletter", "how": { "en": "Issue › Check before sending", "el": "Τεύχος › Έλεγχος πριν την αποστολή" } },
     "newsletter_groups": { "app": "newsletter", "how": { "en": "Subscribers › Groups", "el": "Συνδρομητές › Ομάδες" } },
+    "newsletter_series": { "app": "newsletter", "how": { "en": "Lists › a list's card › Series of mails", "el": "Λίστες › κάρτα λίστας › Σειρές email" } },
+    "newsletter_issues": { "app": "newsletter", "how": { "en": "Issues (each issue's report); an issue › Save as template; New issue in your own HTML", "el": "Τεύχη (η αναφορά κάθε τεύχους)· ένα τεύχος › Αποθήκευση ως πρότυπο· νέο τεύχος σε δικό σου HTML" } },
     "newsletter_subscribers": { "app": "newsletter", "how": { "en": "Subscribers › Import CSV", "el": "Συνδρομητές › Εισαγωγή CSV" } },
     "book_cover": { "app": "layout", "how": { "en": "New › Book cover", "el": "Νέο › Εξώφυλλο βιβλίου" } },
     "rebuild_in_layout": { "app": "layout", "how": { "en": "Open a print PDF › Rebuild as a Layout document", "el": "Άνοιγμα PDF εκτύπωσης › Ανακατασκευή ως έγγραφο Layout" } },
