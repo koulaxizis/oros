@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.96.00
+- **Files: columns, your own keys, and a better second folder.** `Columns view` shows the folders above in columns and a preview of what you pick on the right ([[Alt+V]] goes to the next view). Files' own keys can be changed in Settings › System › Keyboard shortcuts, under `Keys in Files`, and [[Ctrl+L]] lets you type a folder path. The second folder can swap sides, show the same folder and keep its own view and order. See [Files](help:a/files).
+
 ## Version 10.94.00
 - **Automations: Claude's rules wait for you, and two new choices.** Rules that Claude proposes through orOS Gate are saved at once, turned off and marked `From Claude`. `Turn on Claude's rules` switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example `The first` Thursday of the month. A rule for new files in a computer folder can follow just one folder with `Only from this folder`. See [Automations](help:a/automations).
 
