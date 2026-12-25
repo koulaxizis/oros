@@ -16640,3 +16640,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 11.10.00 — Notification inbox in groups, with a filter bar and full size (NOTIF-GRP, #1664)
+- **Why:** Chris 2026-12-24 08:44Z: orOS reads Claude's notifications (as it should), they grow fast and information can get lost; group them, fold a group, filter at the top, and a full-size view.
+- **Changes:** `notifications.js` `panelGroups`/`groupOf` (one group per ns, programs by the name before ": "), fold per group + full size + Unread only in device-local `oros-notif-ui`, `Mark read` per group, filter bar (text folded for accents, source, Unread only, Fold all), ⤢ full size, outside-click ignores redrawn targets; 13 `notifs.*` strings EN/EL; help `notifications` EN/EL; decision in Part IX (NOTIF-GRP).
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.94.01; new `tests/notif-groups.test.js` (real shell, Chromium, 1280 and 360 px); screenshots EN/EL 390/1280. Not tested: real phone, Safari, real Claude notices from orOS USB.

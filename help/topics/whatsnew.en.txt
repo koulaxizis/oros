@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.10.00
+- **Notifications in groups, with a filter and a full-size view.** The bell's inbox now groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example `Claude`). Tap a group's name to fold or unfold it, or mark its notifications read. At the top, filter by a word, by source or `Unread only`, and the button with two arrows shows the inbox over the whole screen. See [Notifications](help:t/notifications).
+
 ## Version 10.94.01
 - **The Android apps and the browser add-on also come out only after a final yes.** New builds of the orOS Android apps, Koulaxizis Apps, the F-Droid repository and the browser add-on are now published only after the maker approves them.
 
