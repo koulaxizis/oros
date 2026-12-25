@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "TOOLS-1 (ΑΥΤ-1, Chris 2026-12-21): the one list of every tool orOS works with. tier web = built into orOS, runs in the browser (installed, Portable, USB and APKs inherit it); hosted = a large file on our own GitHub Pages (oros-models*, oros-sounds), fetched the first time an app needs it; local = a program on this computer through the Software Center and orOS Bridge, always an extra. A local tool needs gap (PRF-2: what no orOS app covers) and a guide page in English, Greek and German. used = the apps and the buttons that use it: every one works by hand. Help › Tools and Settings › System › Tools are drawn from this file; tests/tools-registry.test.js keeps it true.",
+  "note": "TOOLS-1 (ΑΥΤ-1, Chris 2026-12-21): the one list of every tool orOS works with. tier web = built into orOS, runs in the browser (installed, Portable, USB and APKs inherit it); hosted = a large file on our own GitHub Pages (oros-models*, oros-sounds), fetched the first time an app needs it; local = a program on this computer through the Software Center and orOS Bridge, always an extra. extra = a program from the Software Center you use by itself (orOS does not run it through Bridge), always an extra, with gap and guide like local; used may be empty. A local tool needs gap (PRF-2: what no orOS app covers) and a guide page in English, Greek and German. used = the apps and the buttons that use it: every one works by hand. Help › Tools and Settings › System › Tools are drawn from this file; tests/tools-registry.test.js keeps it true.",
   "tools": [
     {
       "id": "ocr-web",
@@ -1339,6 +1339,74 @@
       "web": "upscale-web",
       "mark": [
         "localtools.js"
+      ]
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice",
+      "tier": "extra",
+      "licence": "MPL-2.0",
+      "home": "https://www.libreoffice.org",
+      "guide": "tool-libreoffice",
+      "what": {
+        "en": "A full office suite you use by itself on this computer: text, spreadsheets, presentations, drawings and databases.",
+        "el": "Πλήρες πακέτο γραφείου που το χρησιμοποιείς μόνο του σε αυτόν τον υπολογιστή: κείμενα, υπολογιστικά φύλλα, παρουσιάσεις, σχέδια και βάσεις δεδομένων."
+      },
+      "gap": {
+        "en": "Rare files whose exact layout must survive: old .doc/.xls/.ppt with tracked changes or macros, Base databases, files someone must get back looking exactly the same.",
+        "el": "Σπάνια αρχεία που πρέπει να κρατήσουν ακριβώς τη διάταξή τους: παλιά .doc/.xls/.ppt με παρακολούθηση αλλαγών ή μακροεντολές, βάσεις Base, αρχεία που κάποιος πρέπει να πάρει πίσω ακριβώς ίδια."
+      },
+      "used": [],
+      "mark": [
+        "libreoffice"
+      ]
+    },
+    {
+      "id": "kiwix-desktop",
+      "name": "Kiwix Desktop",
+      "tier": "extra",
+      "licence": "GPL-3.0-or-later",
+      "home": "https://kiwix.org",
+      "guide": "tool-kiwix-desktop",
+      "what": {
+        "en": "Reads whole offline libraries (.zim): Wikipedia, Wiktionary, Stack Exchange, TED and more, with no internet.",
+        "el": "Διαβάζει ολόκληρες βιβλιοθήκες χωρίς internet (.zim): Wikipedia, Wiktionary, Stack Exchange, TED και άλλα."
+      },
+      "gap": {
+        "en": "Very large .zim libraries on a computer, with full-text search across many of them at once.",
+        "el": "Πολύ μεγάλες βιβλιοθήκες .zim σε υπολογιστή, με αναζήτηση σε όλο το κείμενο πολλών μαζί."
+      },
+      "used": [],
+      "mark": [
+        "kiwix"
+      ]
+    },
+    {
+      "id": "comfyui",
+      "name": "ComfyUI",
+      "tier": "extra",
+      "licence": "AGPL-3.0-or-later (Comfy Desktop: GPL-3.0)",
+      "home": "https://www.comfy.org",
+      "guide": "tool-comfyui",
+      "what": {
+        "en": "Runs open image models (Stable Diffusion, Flux and others) on this computer's graphics card, with no account and no cost per picture.",
+        "el": "Τρέχει ανοιχτά μοντέλα εικόνας (Stable Diffusion, Flux και άλλα) στην κάρτα γραφικών αυτού του υπολογιστή, χωρίς λογαριασμό και χωρίς κόστος ανά εικόνα."
+      },
+      "gap": {
+        "en": "Generative fill, expand and pictures from words on your own computer, private and free, instead of an online image AI.",
+        "el": "Παραγωγικό γέμισμα, επέκταση και εικόνες από λέξεις στον δικό σου υπολογιστή, ιδιωτικά και δωρεάν, αντί για online AI εικόνας."
+      },
+      "used": [
+        {
+          "app": "photolab",
+          "how": {
+            "en": "Settings › Pictures › image AI: ComfyUI, then Generative fill…, Generative expand… or AI picture from words…",
+            "el": "Ρυθμίσεις › Εικόνες › AI εικόνας: ComfyUI, μετά Παραγωγικό γέμισμα…, Παραγωγική επέκταση… ή Εικόνα AI από λέξεις…"
+          }
+        }
+      ],
+      "mark": [
+        "comfyui"
       ]
     }
   ]

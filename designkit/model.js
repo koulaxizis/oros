@@ -384,6 +384,14 @@
       // picture (only when set, so older documents stay as they were)
       var mf = str(it.mf, 60).replace(/[{}\n\r\t]/g, "").trim();
       if (mf) o.mf = mf;
+      // AUT-5: a picture made from an equation keeps its LaTeX (mx), the
+      // inline style (mxd 0) and its colour (mxc), so it can be changed
+      // again; only when set
+      if (typeof it.mx === "string" && it.mx.trim()) {
+        o.mx = it.mx.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").slice(0, 4000);
+        if (it.mxd === 0) o.mxd = 0;
+        if (typeof it.mxc === "string" && /^#[0-9a-f]{6}$/i.test(it.mxc)) o.mxc = it.mxc.toLowerCase();
+      }
     }
     if (it.t === "path") {
       var cmds = parsePath(it.d);
