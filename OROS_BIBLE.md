@@ -16593,3 +16593,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations, kanban.js and assistant/core.js tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.91.00; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): starters, editor for event.ahead and manual, Run sheet. Not tested: the real shell with Calendar data, real sync errors, two devices, phones, Safari, the deployed relay.
 
+### 2026-12-24 — orOS 10.93.00 — One Glass setting for all of orOS (GLASS-1, Π16, #1635)
+- **Why:** Chris 2026-12-22 (card in thread «🧩 Βελτιώσεις Π14–Π21 και Π36», «Ναι, όπως στο σχέδιο»), design Π16 in /mnt/project-files/fr1-improvements/designs.md.
+- **Changes:** Settings › Appearance › `Glass` (strength auto/off/light/medium/strong, tint theme/dark/light/clear, preview; FIND `glass`, `glass-tint`); `oros-glass` in the LOOK-1 slice; new on-demand `glass.js` 1.0.0 (one stylesheet + `--og-*` root variables for bar, Dock, widgets, menu, Quick settings, notifications, switcher); per-skin defaults `GLASS_SKIN`. Part IX GLASS-1.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; `sw.js` precache `./glass.js`.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.92.00; `tests/glass.test.js` (contrast over every skin × theme × tint); boot gate warm start-up JS inside budget; Playwright Chromium (LANG=C.UTF-8, 1366 px and 360 px EL): strong + dark tint on bar, menu, widgets, Quick settings, reduce transparency solid, card controls. Not tested: real phone, Safari, Windows installed shell, sync between two computers.
+

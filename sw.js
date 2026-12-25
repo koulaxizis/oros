@@ -234,6 +234,7 @@ var PRECACHE_URLS = [
   "./widgets.js",
   "./nightlight.js",
   "./a11yfx.js",
+  "./glass.js",
   "./smartbar.js",
   "./smartbar-apps.js",
   "./aiquota.js",
