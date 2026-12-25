@@ -31,9 +31,7 @@ test("Tools is a part of System, found by search, loaded on first open", () => {
 
 test("every string in English, Greek and German", () => {
   const S = strings();
-  const de = JSON.parse(/^orosPack\("de", "settings", (\{[\s\S]*\})\);\s*$/.exec(read("i18n/de/settings.js"))[1]);
   assert.deepEqual(Object.keys(S.el).sort(), Object.keys(S.en).sort());
-  Object.keys(S.en).concat(["s.tools", "tl.loading", "w.tools"]).forEach((k) => assert.ok(de[k], "de " + k));
   // every key the module uses exists
   [...MOD.matchAll(/t\("(tl\.[a-z.]+)"/g)].forEach((m) => assert.ok(S.en[m[1]] || C.STRINGS.en[m[1]], m[1]));
 });

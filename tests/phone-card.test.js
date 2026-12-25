@@ -64,9 +64,9 @@ test("phone: a kind of its own, not in the default; First steps offers it on a c
 });
 
 test("phone: strings EN, EL, DE", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   const en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
   for (const k of ["wg.start.phone", "wg.phone", "wg.phone.scan", "wg.phone.sync", "wg.phone.qr"]) {
-    assert.ok(en.includes('"' + k + '":') && el.includes('"' + k + '":') && de.includes('"' + k + '":'), k);
+    assert.ok(en.includes('"' + k + '":') && el.includes('"' + k + '":'), k);
   }
 });

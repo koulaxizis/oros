@@ -297,20 +297,18 @@ test("wiring: Photo Lab applies and undoes through assist.js; the Assistant load
 });
 
 test("every card word and Photo Lab string is in EN, EL and DE", () => {
-  const asst = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const asst = read("assistant/assistant.js");
   const keys = ["ed.counting", "ed.will.photolab", "ed.op.adjlayer", "ed.op.resize.photolab", "ed.f.levels", "ed.v.kind.hsl", "ed.bl.luminosity", "ed.fx.overlay", "ed.v.what.adj", "ed.note.noPhoto"];
   keys.forEach((k) => {
     assert.equal(asst.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " in DE");
   });
   CMD.BLENDS.forEach((b) => assert.ok(asst.indexOf('"ed.bl.' + b + '":') > 0, b));
   CMD.ORDER.forEach((op) => assert.ok(asst.indexOf('"ed.op.' + op + '":') > 0, "ed.op." + op));
   global.window = {};
   require(path.join(ROOT, "photolab/strings.js"));
-  const S = global.window.PL_STRINGS, pde = read("i18n/de/photolab.js");
+  const S = global.window.PL_STRINGS;
   Object.keys(S.en).filter((k) => k.indexOf("as.") === 0).forEach((k) => {
     assert.ok(S.el[k], k + " in EL");
-    assert.ok(pde.indexOf('"' + k + '":') > 0, k + " in DE");
   });
   delete global.window;
 });

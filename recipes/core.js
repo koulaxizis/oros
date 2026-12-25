@@ -1,5 +1,5 @@
 // ============================================================
-// orOS recipes — core.js: automations without code (v1.0.0)
+// orOS recipes — core.js: automations without code (v1.1.0)
 // An automation ("recipe") is a named list of steps, kept as DATA,
 // never code: each app has a catalog of the steps it knows, and a
 // step whose op or arguments its catalog does not accept is never
@@ -7,7 +7,13 @@
 // photolab/recipesteps.js (the last two through recipes/ui.js).
 // Synced slice "recipes" (oros-recipes), one record for every app:
 //   { ver: 1,
-//     list: [{ id "rc-…", m, app, nm, steps[{ op, …args }], pos }] ≤ 200
+//     list: [{ sv?, id "rc-…", m, app, nm, steps[{ op, …args }], pos }] ≤ 200
+//     sv:   { t, by: "claude" | "assistant" } (RC-SAVED, 1.1.0): saved
+//           by the owner from a draft that Claude (orOS Gate) or the
+//           Assistant proposed (propose_automation), at t; change_history
+//           lists it. First key on purpose: a device with 1.0.0 drops it,
+//           and at an equal m the larger JSON wins ('{"sv"' > '{"id"'),
+//           so an older device's copy never takes it away
 //     dt:   { id: m }   tombstones of removed recipes }
 // The slice keeps steps it cannot check (an op from a newer orOS)
 // byte for byte: JSON values only, keys sorted, capped, so a device
@@ -21,6 +27,7 @@
   "use strict";
 
   var VER = 1, MAX = 200, MAX_STEPS = 40, MAX_NAME = 80, MAX_BYTES = 20000;
+  var BY = ["claude", "assistant"];   // RC-SAVED: who proposed a draft
   var ID = /^rc-[a-z0-9]{6,24}$/, APP = /^[a-z][a-z0-9]{1,23}$/, OP = /^[a-z][a-zA-Z0-9]{0,30}$/;
   var KEY = /^[a-z][a-zA-Z0-9]{0,30}$/;
   var COLOR = /^#[0-9a-f]{6}$/;
@@ -71,10 +78,20 @@
       var r = rawStep(s);
       if (r) steps.push(r);
     });
-    var o = { id: x.id, m: m, app: x.app, nm: clean(x.nm, MAX_NAME).trim(), steps: steps, pos: isNum(x.pos) ? Math.round(x.pos * 1000) / 1000 : 0 };
+    var o = {}, sv = savedBy(x.sv);
+    if (sv) o.sv = sv;
+    o.id = x.id; o.m = m; o.app = x.app; o.nm = clean(x.nm, MAX_NAME).trim(); o.steps = steps; o.pos = isNum(x.pos) ? Math.round(x.pos * 1000) / 1000 : 0;
     if (JSON.stringify(o).length > MAX_BYTES) return null;
     return o;
   }
+
+  // RC-SAVED: who proposed the draft the owner saved, or null
+  function savedBy(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v) || BY.indexOf(v.by) < 0) return null;
+    var t = stamp(v.t);
+    return t ? { by: v.by, t: t } : null;
+  }
+  function draftBy(x) { return x && typeof x === "object" && BY.indexOf(x.by) >= 0 ? x.by : ""; }
 
   function newer(a, b) {
     if (!a) return b;
@@ -282,7 +299,7 @@
   var api = {
     VER: VER, MAX: MAX, MAX_STEPS: MAX_STEPS, MAX_NAME: MAX_NAME,
     normRecipe: normRecipe, merge: merge, empty: empty, arg: arg, normStep: normStep, check: check,
-    newId: newId, ofApp: ofApp, runOuts: runOuts, outRep: outRep, outFiles: outFiles, capture: capture
+    newId: newId, ofApp: ofApp, savedBy: savedBy, draftBy: draftBy, runOuts: runOuts, outRep: outRep, outFiles: outFiles, capture: capture
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.orosRecipes = api;

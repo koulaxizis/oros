@@ -49,6 +49,5 @@ test("the banner is built with textContent and is in English, Greek and German",
   assert.doesNotMatch(b, /innerHTML/);
   for (const k of ["load.broken", "load.reload"]) {
     assert.strictEqual(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(read("i18n/de/calendar.js").includes('"' + k + '":'), k + " in DE");
   }
 });

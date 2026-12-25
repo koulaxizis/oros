@@ -103,13 +103,11 @@ test("wiring, strings EN/EL/DE, help", () => {
   assert.match(pn, /pgOpts\.push\(\["\*", t\("imp\.allPages"\)\]\)/);
   assert.match(read("sw.js"), /"layout\/impose\.js"/);
   assert.match(read("layout/cover.js"), /txt\("cov\.f\.addon", "addon", 5\)/);
-  const L = read("layout/layout.js"), DE = read("i18n/de/layout.js");
+  const L = read("layout/layout.js");
   for (const k of ["imp.title", "imp.none", "imp.saddle", "imp.sig", "imp.twoUp", "imp.hint", "imp.file.saddle", "imp.file.sig", "imp.file.twoUp", "imp.allPages", "imp.allSpreads", "imp.pageN", "imp.spreadN", "imp.pages", "imp.spreads", "cov.f.addon", "cov.badAddon"]) {
     const re = new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g");
     assert.equal((L.match(re) || []).length, 2, k);
-    assert.equal((DE.match(re) || []).length, 1, k);
   }
   assert.match(read("layout/help.en.txt"), /## Imposition and images\n/);
   assert.match(read("layout/help.el.txt"), /## Μοντάζ και εικόνες\n/);
-  assert.match(read("i18n/de/help/layout.txt"), /## Ausschießen und Bilder\n/);
 });

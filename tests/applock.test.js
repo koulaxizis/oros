@@ -106,16 +106,14 @@ test("search, Today, notifications, the Assistant and orOS Gate leave a locked a
 });
 
 test("strings EN / EL / DE", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["lock.app.title", "lock.app.titleAny", "lock.app.open", "lock.app.cancel", "applock.cover", "applock.unlock", "applock.notice"]) {
     const n = tr.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
-  const sc = read("settings/core.js"), sd = read("i18n/de/settings.js");
+  const sc = read("settings/core.js");
   for (const k of ["l.apps", "l.apps.hint", "l.scope", "l.scope.all", "l.scope.apps", "l.scope.apps.hint", "l.apps.broken", "l.apps.remove", "l.apps.askPin", "l.apps.locked", "l.apps.now", "l.apps.honest", "w.lock-apps"]) {
     assert.equal(sc.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(sd.includes('"' + k + '":'), k + " in DE");
   }
   assert.match(read("settings/help.en.txt"), /### App lock/);
   assert.match(read("settings/help.el.txt"), /### Κλείδωμα εφαρμογών/);
@@ -133,15 +131,13 @@ test("W2 hidden apps: out of every list until the PIN shows them for a minute", 
   assert.match(src, /if \(l\.apps\[k\] === "hide" && !Object\.prototype\.hasOwnProperty\.call\(o, k\)\) o\[k\] = now;/, "the row shows them as just left: one minute");
   assert.match(src, /if \(!opts\.reveal && appAllowed\(id\)\) return Promise\.resolve\(true\);/);
   assert.match(read("notifications.js"), /if \(window\.orosLock\.apps\.state\(ns\) === 'hide'\) return 'orOS';/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["applock.coverAny", "applock.hiddenRow", "lock.app.reveal"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
-  const sc = read("settings/core.js"), sd = read("i18n/de/settings.js");
+  const sc = read("settings/core.js");
   for (const k of ["l.apps.isLocked", "l.apps.isHidden", "l.apps.hide", "l.apps.unhide", "l.apps.hidden", "l.apps.askShow", "l.apps.shown"]) {
     assert.equal(sc.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(sd.includes('"' + k + '":'), k + " DE");
   }
 });
 
@@ -219,14 +215,12 @@ test("W4 wiring: the shell gives lock.js times and counts, never titles; Setting
   const st = read("settings/settings.js");
   assert.match(st, /if \(k\.info\) secLockInfo\(host, L, k, strict\);/);
   assert.match(st, /\[\["ev", "l\.info\.ev"\], \["mu", "l\.info\.mu"\], \["nc", "l\.info\.nc"\], \["lt", "l\.info\.lt"\]\]/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["today", "tomorrow", "one", "many", "music", "play", "pause", "next", "prev"]) {
     assert.equal(tr.split('"lock.info.' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"lock.info.' + k + '":'), k + " DE");
   }
-  const sc = read("settings/core.js"), sd = read("i18n/de/settings.js");
+  const sc = read("settings/core.js");
   for (const k of ["l.info", "l.info.hint", "l.info.ev", "l.info.mu", "l.info.nc", "l.info.strict", "w.lock-info"]) {
     assert.equal(sc.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(sd.includes('"' + k + '":'), k + " DE");
   }
 });

@@ -372,7 +372,7 @@
       big: "Το αρχείο είναι πολύ μεγάλο."
     }
   };
-  // lang: "en", "el" or a pack language ("de"…): its table comes from
+  // lang: "en", "el" or a pack language ("fr"…): its table comes from
   // i18n/<code>/recordpkg.js (pages that load this file list
   // "recordpkg" in data-app), English for every missing line.
   function strTable(lang) {

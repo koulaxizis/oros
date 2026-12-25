@@ -107,13 +107,13 @@ test("AI-FIX: a mockup by its id, and an unnamed one as \"Book mockup\" (the nam
 });
 
 test("wiring: Assistant, Gate, card strings, precache", () => {
-  const as = read("assistant/assistant.js"), core = read("assistant/core.js"), gate = read("gate/gate.js"), sw = read("sw.js"), de = read("i18n/de/assistant.js");
+  const as = read("assistant/assistant.js"), core = read("assistant/core.js"), gate = read("gate/gate.js"), sw = read("sw.js");
   assert.match(as, /mockups: \{ mod: "MockupsCommands", data: "oros-mockups-data", prefs: "oros-mockups-prefs", open: "cur", view: 1 \}/);
   assert.match(as, /mockups: \["\.\.\/mockups\/core\.js", "\.\.\/mockups\/commands\.js"\]/);
   assert.match(core, /mockups: \{ what: "mockups", noun: "mockup" \}/);
   assert.match(gate, /var DOCS = \[[^\]]*"mockups"/);
   assert.ok(sw.includes('"mockups/commands.js"') && sw.includes('"mockups/assist.js"'));
-  // every command and field reads in words on the card (EN, EL twice in assistant.js; DE once)
+  // every command and field reads in words on the card (EN, EL twice in assistant.js)
   const has = (src, k, n) => src.split('"' + k + '":').length - 1 >= n;
   const keys = [];
   Object.keys(K.CATALOG).forEach((op) => {
@@ -124,8 +124,7 @@ test("wiring: Assistant, Gate, card strings, precache", () => {
   [["bind", M.BINDS], ["finish", M.FINISH], ["show_as", M.SHOWS], ["device", M.DEVICES], ["dcolor", M.DCOLS], ["angle", Object.keys(K.ANGLES)], ["place", M.PLACES], ["bg", ["none", "solid", "grad"]], ["surf", M.SURFS]]
     .forEach(([f, vs]) => vs.forEach((v) => keys.push("ed.v.mk." + f + "." + v)));
   M.PAPERS.filter((x) => x.k !== "custom").forEach((x) => keys.push("ed.v.mk.paper." + x.k));
-  const missing = keys.filter((k) => !has(as, k, 2) || !has(de, k, 1));
-  assert.deepStrictEqual(missing, []);
+  assert.deepStrictEqual(keys.filter((k) => !has(as, k, 2)), []);
   // Mockups' host for the commands
   const mk = read("mockups/mockups.js");
   assert.match(mk, /window\.MockupsAssistHost = /);
@@ -151,5 +150,4 @@ test("AI-MAG: Greek magazine sizes and a periodical's thin soft cover, in the ap
   p.bk.mag = 1;
   assert.strictEqual(M.parse(JSON.stringify({ ver: 1, prj: [p], tombs: {} })).prj[0].bk.mag, 1);
   assert.ok(read("mockups/index.html").includes('id="f-mag"') && read("mockups/mockups.js").includes('p.bk.mag = $("f-mag").checked ? 1 : 0'));
-  assert.ok(read("i18n/de/mockups.js").includes('"f.mag"') && read("i18n/de/assistant.js").includes('"ed.v.mk.periodical.yes"'));
 });

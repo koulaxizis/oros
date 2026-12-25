@@ -10,7 +10,6 @@ const shell = fs.readFileSync(path.join(root, "shell.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
 const settings = fs.readFileSync(path.join(root, "settings/settings.js"), "utf8");
 const Core = require(path.join(root, "settings/core.js"));
-const de = fs.readFileSync(path.join(root, "i18n/de/settings.js"), "utf8");
 
 function body(name) {
   const i = shell.indexOf("function " + name + "(");
@@ -67,7 +66,4 @@ test("zoom: Settings › Appearance switch, this device, EN/EL/DE", () => {
   assert.strictEqual((src.match(/"a\.zoom": /g) || []).length, 2);
   assert.strictEqual((src.match(/"a\.zoom\.hint": /g) || []).length, 2);
   assert.match(src, /\["zoom", "appearance", "a\.zoom"\]/);
-  assert.match(de, /"a\.zoom": /);
-  assert.match(de, /"a\.zoom\.hint": /);
-  assert.match(de, /"w\.zoom": /);
 });

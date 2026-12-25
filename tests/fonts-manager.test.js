@@ -299,23 +299,18 @@ test("settings: Fonts is a section right after Appearance, with search rows and 
   assert.equal(C.sectionOf({ section: "fonts" }), "fonts");
   const rows = C.FIND.filter((r) => r[1] === "fonts").map((r) => r[0]);
   assert.deepEqual(rows, ["fm-mine", "fm-install", "fm-free", "fm-cols"]);
-  const de = read("i18n/de/settings.js");
   for (const k of ["s.fonts", "d.fonts", "fm.mine", "fm.install", "fm.tab.free", "fm.loading", "fm.loadFail", "w.fm-mine", "w.fm-install", "w.fm-free", "fm.tab.cols", "w.fm-cols"]) {
     assert.ok(C.STRINGS.en[k] && C.STRINGS.el[k], k + " in en and el");
-    assert.ok(de.indexOf('"' + k + '"') >= 0, k + " in de");
   }
 });
 
-test("settings: the Fonts page's own strings exist in English, Greek and German", () => {
+test("settings: the Fonts page's own strings exist in English and Greek", () => {
   const src = read("settings/fonts.js");
   const win = { document: { createElement: () => ({ classList: { add() {} }, appendChild() {}, setAttribute() {}, addEventListener() {}, style: {} }) }, localStorage: { getItem: () => null, setItem() {} }, orosDK: { fonts: F } };
   win.window = win;
   vm.runInNewContext(src.replace("var STRINGS = {", "var STRINGS = window.__S = {"), win);
   const S = win.__S, en = Object.keys(S.en).sort();
   assert.deepEqual(Object.keys(S.el).sort(), en);
-  const de = read("i18n/de/settings.js");
-  const missing = en.filter((k) => de.indexOf('"' + k + '"') < 0);
-  assert.deepEqual(missing, []);
   // every t("fm…") the page asks for is defined here or in core.js
   const used = new Set([...src.matchAll(/t\("(fm\.[a-zA-Z.]+)"/g)].map((m) => m[1]).filter((k) => !k.endsWith(".")));
   ["fm.st.r", "fm.st.b", "fm.st.i", "fm.st.bi", "fm.p.greek", "fm.p.poly", "fm.p.latin", "fm.p.nums", "fm.p.own",

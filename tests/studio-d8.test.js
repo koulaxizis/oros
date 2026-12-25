@@ -197,11 +197,10 @@ test("export: a plugin that fails is left out and named, the other slots still r
 });
 
 test("export wiring: a bridge failure never rejects the mix; only a missing audio engine says so", () => {
-  const st = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const st = read("studio/studio.js");
   assert.match(st, /return BL\.renderRange\(r, rate, function \(name\) \{ failed\.push\(name\); \}, want\);/);
   assert.match(st, /showToast\(t\(bridged \? "bl\.failExport" : "bl\.offExport", \{ name: "orOS Bridge" \}\)\);\n\s+return null;/);
   assert.strictEqual(st.split('"bl.failExport":').length - 1, 2, "EN and EL");
-  assert.ok(de.includes('"bl.failExport":'), "DE");
   assert.match(st, /var fail = function \(e\) \{[^\n]*e && e\.message === "noaudio" \? "toast\.noAudio" : "toast\.exportFail"/);
 });
 

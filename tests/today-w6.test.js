@@ -50,7 +50,6 @@ test("Budget: one row for bank entries without a category, «Sort» opens that l
                       tombs: { "tx:e": 1 } }) });
   const r = rows.find((x) => x.id === "inbox");
   assert.equal(r.title, "2 bank entries to sort");
-  assert.match(read("i18n/de/budget.js"), /"inbox": "\{n\} Bankbuchungen/);
   assert.deepEqual(r.acts, [{ k: "sort", target: { list: "inbox" } }]);
   assert.match(read("budget/budget.js"), /x\.list === "inbox"\) \{[\s\S]{0,200}showFilter\("inbox"\)/);
 });
@@ -59,9 +58,8 @@ test("«Προσοχή» shows the row's own actions: the first on the line, all
   const attn = read("today/attn.js");
   assert.match(attn, /rowActs = actsFrom\(res\);/);
   assert.match(attn, /s\.producer === "oros" && rowActs\[s\.id\]/, "never for a producer's item");
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   for (const k of ["paid", "next", "postpone", "sort"]) {
     assert.equal((tj.match(new RegExp('"act\\.' + k + '":', "g")) || []).length, 2, k + " EN+EL");
-    assert.ok(de.includes('"act.' + k + '":'), k + " DE");
   }
 });

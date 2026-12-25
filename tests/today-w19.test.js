@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const js = read("today/today.js"), attn = read("today/attn.js"), de = read("i18n/de/today.js");
+const js = read("today/today.js"), attn = read("today/attn.js");
 
 test("keys only when nothing is typed, no dialog, no modifiers, not in Customise", () => {
   assert.match(js, /var KEYS = \["j", "k", "x", "s", "\/", "\?"\];/);
@@ -26,13 +26,11 @@ test("the keys dialog is text only, in EN, EL and DE", () => {
   assert.ok(body.indexOf("innerHTML") < 0);
   ["ky.title", "ky.jk", "ky.enter", "ky.x", "ky.s", "ky.slash", "ky.q"].forEach((k) => {
     assert.equal(js.split('"' + k + '": "').length, 3, k);
-    assert.ok(de.indexOf('"' + k + '": "') >= 0, k + " DE");
   });
 });
 
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("[[J]] and [[K]]") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("[[J]] και [[K]]") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("[[J]] und [[K]]") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-46") >= 0);
 });

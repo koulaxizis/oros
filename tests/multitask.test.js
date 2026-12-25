@@ -258,13 +258,11 @@ test("shell switcher: Ctrl+Alt+Shift+W, the bar button and the menu / Dock marks
   assert.match(fs.readFileSync(path.join(ROOT, "launcher.js"), "utf8"), /host\.isOpen && host\.isOpen\(id\) \? " open"/);
   // every visible string exists in English, Greek and German
   const tr = fs.readFileSync(path.join(ROOT, "translations.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/shell.js"), "utf8");
   const keys = [...new Set([...SHELL.matchAll(/window\.t\("(mt\.(?:sw|split)\.[a-z]+)"\)/g)].map((m) => m[1]))]
     .concat(["sc.desc.switcher", "mt.sw.tip", "mt.sw.split.beside", "mt.sw.split.pick", "mt.sw.split.stop"]);
   assert.ok(keys.length >= 10);
   keys.forEach((k) => {
     assert.equal(tr.split('"' + k + '"').length - 1, 2, k + " in translations.js EN + EL");
-    assert.ok(de.includes('"' + k + '"'), k + " in i18n/de/shell.js");
   });
 });
 
@@ -612,15 +610,11 @@ test("AS-KEEP: the Assistant pauses its microphone, says when it is busy, and dr
   assert.ok(reg.indexOf('window.addEventListener("storage"') < reg.indexOf("if (MINI || RTN) return;"));
   const html = fs.readFileSync(path.join(ROOT, "assistant/index.html"), "utf8");
   assert.match(html, /id="beside-btn"[^>]*hidden/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
   ["btn.beside", "btn.full"].forEach((k) => {
     assert.equal(A.split('"' + k + '": ').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '"'), k + " DE");
   });
   const tr = fs.readFileSync(path.join(ROOT, "translations.js"), "utf8");
-  const deShell = fs.readFileSync(path.join(ROOT, "i18n/de/shell.js"), "utf8");
   ["qm.miniBeside", "qm.miniMin", "qm.miniRestore"].forEach((k) => {
     assert.equal(tr.split('"' + k + '"').length - 1, 2, k + " EN + EL");
-    assert.ok(deShell.includes('"' + k + '"'), k + " DE");
   });
 });

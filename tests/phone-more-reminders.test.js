@@ -216,8 +216,6 @@ test("wiring: sources, settings, veil, shell engine, deep link, strings, late bu
   assert.match(read("index.html"), /<script src="kanban\/core\.js\?v=[0-9.]+"><\/script>/);
   assert.ok(read("sw.js").indexOf('"kanban/core.js"') >= 0);
   // strings
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   assert.equal((tr.match(/"rem\.kanban\.(one|other)"/g) || []).length, 4);
-  assert.match(de, /"rem\.kanban\.one": "\{n\} Karte ist fällig oder überfällig"/);
-  assert.match(de, /"rem\.kanban\.other":/);
 });

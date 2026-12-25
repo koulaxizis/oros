@@ -716,24 +716,25 @@
   function setPreferred(v) { try { if (MODELS[v]) localStorage.setItem(PREF_KEY, v); } catch (e) {} }
   // The language the person speaks (shared by Notes Dictate and the
   // Assistant): "auto" lets Whisper find it, else a fixed language.
-  // Nothing chosen: the orOS language for Greek and German (Whisper
-  // given the language writes it reliably); with an English orOS, Greek
-  // or German from the browser's languages, else automatic, because an
-  // English orOS does not mean English speech (a Greek speaker forced
-  // to "en" got English translations).
+  // Nothing chosen: Greek with a Greek orOS (Whisper given the language
+  // writes it reliably); with an English orOS, Greek from the browser's
+  // languages, else automatic, because an English orOS does not mean
+  // English speech (a Greek speaker forced to "en" got English
+  // translations). German is a choice of its own (LANG-0: orOS speaks
+  // English and Greek; other languages only when picked).
   // "auto" chooses among the orOS languages only (SPEAK_AUTO, passed as opts.langs).
-  var LANG_KEY = "oros-asr-lang", SPEAK = ["auto", "el", "en", "de"], SPEAK_AUTO = ["el", "en", "de"];
+  var LANG_KEY = "oros-asr-lang", SPEAK = ["auto", "el", "en", "de"], SPEAK_AUTO = ["el", "en"];
   function speakLang(ui) {
     var v = null;
     try { v = localStorage.getItem(LANG_KEY); } catch (e) {}
     if (v && SPEAK.indexOf(v) >= 0) return v;
-    if (ui === "el" || ui === "de") return ui;
-    // an English orOS: Greek or German among the browser's languages wins
+    if (ui === "el") return ui;
+    // an English orOS: Greek among the browser's languages wins
     // (detection on one short phrase is unreliable with tiny and base)
     var nl = (root.navigator && (navigator.languages || [navigator.language])) || [];
     for (var i = 0; i < nl.length; i++) {
       var c = String(nl[i] || "").slice(0, 2).toLowerCase();
-      if (c === "el" || c === "de") return c;
+      if (c === "el") return c;
     }
     return "auto";
   }

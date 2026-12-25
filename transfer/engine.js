@@ -1,5 +1,5 @@
 /* ============================================================
-   orOS Transfer — engine.js, v1.3.0 (1.2.0, D1: the sender's title and message in the first manifest part; 1.3.0, D3: the sender's background picture before the list)
+   orOS Transfer — engine.js, v1.4.0 (1.4.0, OFF-1: no internet, one QR each way; 1.2.0, D1: the sender's title and message in the first manifest part; 1.3.0, D3: the sender's background picture before the list)
    One transfer between two browsers: the sender, who has the files,
    and the receiver, who opened the link or typed the code.
 
@@ -49,6 +49,15 @@
            receiver: connecting → [busy: someone else is receiving, waits its turn] → [wait] → linking → offer {files,total,biggest,mode} → receiving → done {bad}
            either:   reconnecting (then back to sending / receiving), error {e}
            e ∈ noroom, left, nodirect, declined, cancelled, lost, bad, version, nocrypto, io
+   7. No internet (OFF-1, ΑΥΤ-7 wave 4): { offline: true, onSignal(text) }
+      skips the room. The two devices swap one sealed message each by
+      QR code instead: the sender's offer (signal "offer"), then the
+      receiver's answer (.signal(text) on each side), each with all of
+      its ICE candidates (no STUN: host candidates on the same Wi-Fi or
+      hotspot). After that the files go as above over the direct link;
+      there is no relay path and no resume.
+      sigPack(key, role, obj) / sigUnpack(key, from, text): the sealed
+      text, the SDP deflated where the browser can.
    ============================================================ */
 (function (root) {
   "use strict";
@@ -71,6 +80,34 @@
   var RELAY_MAN = 9000;
   var BG_PART = 24000, RELAY_BG_PART = 6000;   // raw bytes of the picture per sealed message (relay: < 16 KB frame)
   var BG_PARTS_MAX = 400;
+  var OFF_LINK_MS = 600000;         // no internet: the other person scans, then shows a code back
+  var SIG_MAX = 8000;               // a signal QR's text, at most
+
+  // ----- OFF-1: one sealed signal (QR) per side -----
+  function zip(text, how) {
+    var CS = how === "z" ? root.CompressionStream : root.DecompressionStream;
+    if (typeof CS !== "function" || typeof root.Response !== "function" || typeof root.Blob !== "function") return Promise.reject(new Error("nozip"));
+    var src = how === "z" ? new root.Blob([text]) : new root.Blob([CORE.unb64(text)]);
+    return new root.Response(src.stream().pipeThrough(new CS("deflate-raw"))).arrayBuffer().then(function (b) {
+      if (how === "z") return CORE.b64(new Uint8Array(b));
+      if (b.byteLength > 65536) throw new Error("big");
+      return new TextDecoder().decode(b);
+    });
+  }
+  function sigPack(key, role, obj) {
+    var d = obj.d || {};
+    return zip(d.sdp, "z").then(function (z) { return { type: d.type, z: z }; }, function () { return { type: d.type, sdp: d.sdp }; })
+      .then(function (dd) { return CORE.seal(key, role, { t: "sig", v: obj.v, dev: obj.dev, d: dd }); });
+  }
+  function sigUnpack(key, from, text) {
+    if (typeof text !== "string" || text.length > SIG_MAX) return Promise.resolve(null);
+    return CORE.unseal(key, from, text).then(function (m) {
+      if (!m || m.t !== "sig" || !m.d || (m.d.type !== "offer" && m.d.type !== "answer")) return null;
+      if (typeof m.d.sdp === "string") return m;
+      if (typeof m.d.z !== "string") return null;
+      return zip(m.d.z, "u").then(function (sdp) { m.d = { type: m.d.type, sdp: sdp }; return m; }, function () { return null; });
+    });
+  }
 
   function wsUrl(relay, room) { return String(relay).replace(/^http(s?):/, "ws$1:").replace(/\/+$/, "") + "/rt/" + room; }
   function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -78,6 +115,7 @@
 
   function Transfer(o) {
     var self = this;
+    var OFF = !!o.offline;
     var role = o.role === "receiver" ? "receiver" : "sender", other = role === "sender" ? "receiver" : "sender";
     var WS = o.WebSocket || root.WebSocket, RTC = o.RTCPeerConnection || root.RTCPeerConnection;
     var keys = null, ws = null, pc = null, dc = null, ended = false, tries = 0;
@@ -206,9 +244,9 @@
 
     // ----- the direct link -----
     function newPc() {
-      var p = new RTC({ iceServers: o.iceServers || ICE });
+      var p = new RTC({ iceServers: OFF ? [] : (o.iceServers || ICE) });
       p.onicecandidate = function (e) {
-        if (e.candidate) roomSend({ t: "ice", d: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate });
+        if (e.candidate && !OFF) roomSend({ t: "ice", d: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate });
       };
       p.onconnectionstatechange = function () {
         if (p !== pc || p.connectionState !== "failed") return;
@@ -228,6 +266,7 @@
     function noDirect() {
       if (ended || dcOpen() || mode || role !== "sender") return;
       dropRtc();
+      if (OFF) { fail("nodirect"); return; }
       if (total <= RELAY_MAX && wsOpen()) {
         mode = "relay";
         roomSend({ t: "relay" }).then(offerFiles);
@@ -242,9 +281,10 @@
       dc = pc.createDataChannel("oros-transfer", { ordered: true });
       wireDc(dc);
       pc.createOffer().then(function (d) { return pc.setLocalDescription(d); }).then(function () {
+        if (OFF) return signalOut(pc);
         roomSend({ t: "sdp", d: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
       }).catch(function () { if (resuming) lostLink(); else noDirect(); });
-      if (!resuming) armLinkTimer(LINK_MS);
+      if (!resuming) armLinkTimer(OFF ? (o.linkMs || OFF_LINK_MS) : LINK_MS);
     }
     function onSdp(d) {
       if (typeof RTC !== "function" || mode === "relay") return;
@@ -254,11 +294,32 @@
         pc.ondatachannel = function (e) { dc = e.channel; wireDc(dc); };
         pc.setRemoteDescription(d).then(function () { return pc.createAnswer(); })
           .then(function (a) { return pc.setLocalDescription(a); })
-          .then(function () { roomSend({ t: "sdp", d: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); })
-          .catch(function () {});
+          .then(function () {
+            if (OFF) return signalOut(pc);
+            roomSend({ t: "sdp", d: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+          })
+          .catch(function () { if (OFF) fail("nodirect"); });
       } else if (d.type === "answer" && role === "sender" && pc) {
         pc.setRemoteDescription(d).catch(function () { if (resuming) lostLink(); else noDirect(); });
       }
+    }
+    // OFF-1: once every candidate is in the description, hand it over as one sealed text.
+    function gathered(p) {
+      return new Promise(function (res) {
+        if (p.iceGatheringState === "complete") { res(); return; }
+        var tm = setTimeout(res, o.gatherMs || 5000);
+        if (typeof p.addEventListener === "function") p.addEventListener("icegatheringstatechange", function () { if (p.iceGatheringState === "complete") { clearTimeout(tm); res(); } });
+      });
+    }
+    function signalOut(p) {
+      return gathered(p).then(function () {
+        if (p !== pc || ended) return null;
+        return sigPack(keys.key, role, { v: CORE.PROTO, dev: CORE.cleanDev(o.dev), d: { type: p.localDescription.type, sdp: p.localDescription.sdp } });
+      }).then(function (text) {
+        if (!text || ended) return;
+        set(role === "sender" ? "linking" : "answer", { signal: text });
+        if (o.onSignal) { try { o.onSignal(text); } catch (e) {} }
+      });
     }
     function wireDc(ch) {
       ch.binaryType = "arraybuffer";
@@ -603,6 +664,12 @@
       CORE.derive(o.code).then(function (k) {
         if (ended) return;
         keys = k;
+        if (OFF) {
+          if (role === "sender") { set("linking", {}); startRtc(); }
+          else set("wait");
+          if (pendingSig) self.signal(pendingSig);
+          return;
+        }
         openRoom();
         pingTimer = setInterval(function () { try { if (ws && ws.readyState === 1) ws.send("ping"); } catch (e) {} }, PING_MS);
       }, function () { fail("nocrypto"); });
@@ -624,11 +691,27 @@
       var say = (mode === "direct" && dcOpen()) ? send({ t: "x" }) : (keys && ws ? roomSend({ t: "x" }) : Promise.resolve());
       Promise.resolve(say).catch(function () {}).then(function () { fail("cancelled"); });
     };
+    // OFF-1: the other side's signal text (its QR code). false when it is not one for this transfer.
+    var pendingSig = "";
+    this.signal = function (text) {
+      if (!OFF || ended) return Promise.resolve(false);
+      if (!keys) { pendingSig = text; return Promise.resolve(true); }
+      pendingSig = "";
+      return sigUnpack(keys.key, other, text).then(function (m) {
+        if (!m || ended) return false;
+        if (m.v !== CORE.PROTO) { fail("version"); return false; }
+        if ((role === "receiver") !== (m.d.type === "offer")) return false;
+        if (role === "receiver") { set("linking", { dev: CORE.cleanDev(m.dev) }); armLinkTimer(o.linkMs || OFF_LINK_MS); }
+        else set("linking", { dev: CORE.cleanDev(m.dev) });
+        onSdp(m.d);
+        return true;
+      });
+    };
     this.offer = function () { return offer; };
     this.mode = function () { return mode; };
   }
 
-  var api = { VERSION: "1.2.0", Transfer: Transfer, wsUrl: wsUrl, RELAY: RELAY, WINDOW: WINDOW,
+  var api = { VERSION: "1.4.0", Transfer: Transfer, sigPack: sigPack, sigUnpack: sigUnpack, SIG_MAX: SIG_MAX, wsUrl: wsUrl, RELAY: RELAY, WINDOW: WINDOW,
     RELAY_MAX: RELAY_MAX, RELAY_PIECE: RELAY_PIECE, BUSY_GAP_MS: BUSY_GAP_MS, BUSY_TRIES: BUSY_TRIES };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OrosTransferEngine = api;

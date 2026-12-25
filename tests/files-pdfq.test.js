@@ -103,6 +103,5 @@ test("the vendored qpdf is the recorded build; Files wires both jobs", () => {
   assert.match(w, /orosPdfQ\.args\(job/);
   for (const k of ["menu.pdfCheck", "menu.pdfSmall", "pdfq.ok", "pdfq.bad", "pdfq.locked", "pdfq.lossless", "pdfq.pictures", "pdfq.saved"]) {
     assert.ok(f.split('"' + k + '"').length >= 3, k + " EN+EL");
-    assert.ok(read("i18n/de/files.js").includes('"' + k + '"'), k + " DE");
   }
 });

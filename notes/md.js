@@ -10,6 +10,9 @@
 //      links [[Target]] / [[Target|label]] become <a data-wiki> that
 //      the app opens itself. No raw HTML, no images, no attributes
 //      from the text except an escaped href / data-wiki value.
+//      Equations (AUT-5, when ../mathkit/mathkit.js is loaded or
+//      ctx.math is given): <span class="om-math" data-tex> with the
+//      escaped source, drawn later by OrosMath.typeset().
 //   2. toggleTask(text, line)  flips "- [ ]" ↔ "- [x]" on one line.
 //   3. format(text, a, b, kind)  the editor toolbar (bold, italic,
 //      heading, list, task, link, code) on a textarea selection.
@@ -56,8 +59,19 @@
   function inline(s, ctx, depth) {
     if (depth > MAX_DEPTH) return esc(s).replace(/\n/g, "<br>\n");
     var out = "", i = 0, n = s.length, fail = {};
+    var M = ctx.math === false ? null : (ctx.math || root.OrosMath);
     while (i < n) {
       var c = s.charAt(i);
+      // AUT-5: an equation ($...$, $$...$$, \(...\), \[...\]) keeps its
+      // source whole for ../mathkit/mathkit.js typeset(); escaped text only.
+      if (M && (c === "$" || (c === "\\" && (s.charAt(i + 1) === "(" || s.charAt(i + 1) === "[")))) {
+        var mm = M.at(s, i);
+        if (mm) {
+          out += '<span class="om-math' + (mm.display ? " om-display" : "") + '" data-tex="' + esc(mm.tex) + '">' +
+            esc(mm.display ? "$$" + mm.tex + "$$" : "$" + mm.tex + "$") + "</span>";
+          i = mm.end; continue;
+        }
+      }
       // backslash escape
       if (c === "\\" && i + 1 < n && PUNCT.indexOf(s.charAt(i + 1)) !== -1) {
         out += esc(s.charAt(i + 1)); i += 2; continue;

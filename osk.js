@@ -158,8 +158,10 @@
     if (!hasTouch(env)) return "off";
     return ownKeyboard(env) ? "button" : "auto";
   }
-  function defaultLayouts(lang) {
-    return lang === "de" ? ["en", "de"] : ["en", "el"];
+  // English and Greek by default; other layouts (German) only when
+  // picked in Settings (LANG-0, Chris 2026-12-22: orOS speaks EN + EL).
+  function defaultLayouts() {
+    return ["en", "el"];
   }
   // Stored prefs, cleaned: only known values survive.
   function normPrefs(p) {
@@ -178,7 +180,7 @@
     return (prefs && MODES.indexOf(prefs.mode) !== -1) ? prefs.mode : defaultMode(env);
   }
   function layoutsOf(prefs, lang) {
-    return (prefs && prefs.layouts && prefs.layouts.length) ? prefs.layouts.slice() : defaultLayouts(lang);
+    return (prefs && prefs.layouts && prefs.layouts.length) ? prefs.layouts.slice() : defaultLayouts();
   }
   // Which layout shows: the last one picked, else the orOS language,
   // else the first one on.

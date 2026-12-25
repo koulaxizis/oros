@@ -74,11 +74,10 @@ test("epubReport: numbers and codes only", () => {
 test("the card's strings exist in English, Greek and German", () => {
   const keys = ["ep.head", "ep.byTitle", "ep.lay.reflowable", "ep.lay.fixed", "ep.lay.pictures", "ep.edition", "ep.ready", "ep.hint", "ep.go",
     "ep.working", "ep.failed", "ep.noDoc", "ep.noEdition", "ep.busy", "ep.repSum", "ep.repErr", "ep.repOk", "ep.repAlt", "ep.repPath", "ep.repReady"];
-  const as = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const as = read("assistant/assistant.js");
   keys.forEach((k) => {
     const n = as.split("\"" + k + "\":").length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.indexOf("\"" + k + "\":") >= 0, k + " in DE");
   });
 });
 

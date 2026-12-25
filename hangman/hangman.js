@@ -166,7 +166,7 @@
       "toast.noWords": "Η λίστα λέξεων δεν φορτώθηκε"
     }
   };
-  // A pack language (German …): English + the hangman pack.
+  // A pack language (French …): English + the hangman pack.
   if (window.orosI18n) window.orosI18n.table(STRINGS, "hangman", LANG);
 
   function t(key, params) {
@@ -404,7 +404,7 @@
 
   // ---------- 4. Device-local prefs + session ----------
   // Word language: Greek words in Greek, English words in every other
-  // UI language (German plays with the English list).
+  // UI language (a pack language plays with the English list).
   var prefs = { lang: LANG === "el" ? "el" : "en", level: "e" };
 
   function loadPrefs() {

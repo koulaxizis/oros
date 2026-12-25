@@ -122,11 +122,9 @@ test("Studio: loop recording, landing a take, the lanes and their strings", () =
   assert.match(js, /C\.allClipsOfTrack\(data, tid\)\.forEach\(function \(c\) \{ remove\("clips", c\.id\); \}\);/);
   assert.match(js, /var tkEl = e\.target\.closest && e\.target\.closest\("\.tk-lane"\);\n    if \(tkEl\) \{ takeDown\(e, tkEl\); return; \}/);
   assert.match(js, /takes: idMap\(p\.takes, function \(v\) \{ return v === true; \}\)/);
-  const de = read("i18n/de/studio.js");
   (js.match(/t\("tl\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1)).forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   assert.match(read("studio/studio.css"), /\.tk-lane \{/);
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => assert.match(read(f), /^## (Takes and comping|Λήψεις και comping|Takes und Comping)$/m, f));
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach((f) => assert.match(read(f), /^## (Takes and comping|Λήψεις και comping|Takes und Comping)$/m, f));
 });

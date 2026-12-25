@@ -85,46 +85,12 @@
       "r.ics": "Προσθήκη στο ημερολόγιό μου (.ics)",
       "r.tix": "Το εισιτήριό σας", "r.tixHint": "Δείξτε αυτόν τον κωδικό στην είσοδο. Αποθηκεύστε τον ή κρατήστε ένα στιγμιότυπο.",
       "r.tixSave": "Αποθήκευση εισιτηρίου", "r.tixFile": "eisitirio"
-    },
-    de: {
-      "r.banner": "Diese Einladung hat jemand erstellt, der orOS nutzt, nicht orOS selbst. Gib hier nie Passwörter, PINs oder Kartennummern ein.",
-      "r.sub": "Einladung", "r.loading": "Einladung wird geöffnet…",
-      "r.privacy": "Deine Antwort wird in diesem Browser verschlüsselt. Nur wer dich eingeladen hat, kann sie lesen.",
-      "r.what": "Was ist orOS?", "r.report": "Diese Seite melden",
-      "r.reportAsk": "Versucht diese Seite, Passwörter, Kartennummern oder Geld zu bekommen, oder ist sie missbräuchlich? Die Meldung ist anonym. Eine Seite, die mehrere melden, wird geschlossen.",
-      "r.reportGo": "Melden", "r.reported": "Danke. Die Meldung wurde gesendet.",
-      "r.noLink": "Dieser Link ist unvollständig. Bitte frag die Person, die ihn geschickt hat, nach dem ganzen Link.",
-      "r.gone": "Diese Einladung gibt es nicht mehr.",
-      "r.bad": "Diese Einladung lässt sich nicht öffnen. Der Link ist vielleicht unvollständig oder verändert.",
-      "r.off": "Die Einladung ist gerade nicht erreichbar. Bitte versuch es später noch einmal.",
-      "r.busy": "Zu viele Antworten von hier. Bitte warte und versuch es später noch einmal.",
-      "r.closed": "Diese Einladung nimmt keine Antworten mehr an.",
-      "r.big": "Die Antwort ist zu lang.", "r.retry": "Noch einmal",
-      "r.hello": "Hallo {name},", "r.ask": "Kommst du?",
-      "r.yes": "Ich komme", "r.maybe": "Vielleicht", "r.no": "Ich komme nicht",
-      "r.plus": "Personen, die mit dir kommen", "r.note": "Eine Notiz (optional)",
-      "r.name": "Dein Name", "r.mail": "E-Mail (optional)", "r.phone": "Telefon (optional)",
-      "r.signup": "Anmelden", "r.send": "Antwort senden",
-      "r.sending": "Wird gesendet…", "r.needName": "Bitte schreib deinen Namen.", "r.needPick": "Bitte wähle eine Antwort.",
-      "r.onlyPersonal": "Antworten gehen nur über persönliche Einladungen. Frag die Veranstalterin oder den Veranstalter nach deiner.",
-      "r.full": "Die Plätze sind voll: Wenn du zusagst, kommst du auf die Warteliste.",
-      "r.left": "Noch {n} Plätze frei",
-      "r.yourTime": "In deiner Zeitzone.",
-      "r.map": "Karte",
-      "r.done.y": "Bis dann!", "r.done.m": "Danke! Dein „Vielleicht“ wurde gesendet.", "r.done.n": "Danke für die Rückmeldung.",
-      "r.done.signup": "Du bist angemeldet. Bis dann!",
-      "r.done.w": "Die Plätze sind voll: Du stehst auf der Warteliste. Du erfährst es, wenn ein Platz frei wird.",
-      "r.before": "Du hast in diesem Browser „{s}“ geantwortet. Du kannst es ändern.",
-      "r.change": "Antwort ändern",
-      "r.ics": "In meinen Kalender (.ics)",
-      "r.tix": "Dein Ticket", "r.tixHint": "Zeig diesen Code am Eingang. Speichere ihn oder mach einen Screenshot.",
-      "r.tixSave": "Ticket speichern", "r.tixFile": "ticket"
     }
   };
   function browserLang() {
-    try { var s = localStorage.getItem("oros-lang"); if (s === "el" || s === "en" || s === "de") return s; } catch (e) {}
+    try { var s = localStorage.getItem("oros-lang"); if (s === "el" || s === "en") return s; } catch (e) {}
     var n = String(navigator.language || "");
-    return /^el\b/i.test(n) ? "el" : (/^de\b/i.test(n) ? "de" : "en");
+    return /^el\b/i.test(n) ? "el" : "en";
   }
   var LANG = "en";
   function setLang(l) {
@@ -175,7 +141,7 @@
   // ---------- the event ----------
   function whenText(ev) {
     if (typeof ev.s !== "number") return "";
-    var loc = LANG === "el" ? "el-GR" : (LANG === "de" ? "de-DE" : "en-GB");
+    var loc = LANG === "el" ? "el-GR" : "en-GB";
     try {
       if (ev.ad) {
         var df = new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -379,7 +345,7 @@
       var o = r.obj;
       if (!o || o.cal !== 1 || !o.pub || typeof o.pub.n !== "string" || !o.ev || typeof o.ev.t !== "string") throw { code: "bad" };
       got = r;
-      if (!STRINGS[browserLang()] && (o.l === "el" || o.l === "de")) setLang(o.l);
+      if (!STRINGS[browserLang()] && o.l === "el") setLang(o.l);
       draw();
     }).catch(function (e) {
       var code = e && e.code;

@@ -51,7 +51,7 @@ test("build: a new book in the house style, titles on odd pages, contents and fi
   assert.equal(d.name, "Νέο βιβλίο");
   assert.equal(rep.titles, 4);
   assert.equal(rep.guessed, 1);
-  assert.equal(rep.fields, 2);
+  assert.equal(rep.fields, 3);   // the title also in the colophon (T8)
   assert.equal(rep.toc, 4);
   assert.equal(rep.pictures, 2);
   assert.deepEqual(rep.check, []);
@@ -155,4 +155,17 @@ test("wiring: More › Automatic layout and Update contents; autolay.js loads af
   assert.match(pn, /t\("more\.toc"\), disabled: !LY\.house\.hasToc\(doc\)/);
   // the manuscript is read by the same reader as Place text
   assert.match(fs.readFileSync(path.join(ROOT, "layout/houseui.js"), "utf8"), /LY\.io\.readDoc\(file\b/);
+});
+
+test("structure: a collection of short poems keeps its first poems (T8)", () => {
+  const poem = (t, n) => "<h2>" + t + "</h2><p>" + words(n, t.length) + "</p><p>" + words(n, t.length + 1) + "</p>";
+  // the third poem is the first with more than 200 characters
+  const html = "<h1>Συλλογή</h1>" + poem("Πρωινό", 8) + poem("Λιμάνι", 8) + poem("Χειμώνας", 30) + poem("Τραγούδι", 8);
+  const s = A.structure(W.parse(html));
+  assert.deepEqual(s.list.filter((p) => /^h/.test(p.role)).map(text), ["Πρωινό", "Λιμάνι", "Χειμώνας", "Τραγούδι"]);
+  assert.equal(s.front, 1);
+  // every poem short: the first of the repeated titles starts the book
+  const all = A.structure(W.parse("<h1>Συλλογή</h1>" + poem("Ένα", 8) + poem("Δύο", 8) + poem("Τρία", 8)));
+  assert.deepEqual(all.list.filter((p) => /^h/.test(p.role)).map(text), ["Ένα", "Δύο", "Τρία"]);
+  assert.equal(all.front, 1);
 });

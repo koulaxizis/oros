@@ -116,7 +116,7 @@ ul { list-style: none; }
 /* ---------- 2. Library ---------- */
 #home { display: flex; flex-direction: column; height: 100%; }
 #home.drop { outline: 3px dashed var(--accent); outline-offset: -6px; }
-#toolbar, #rd-top {
+#toolbar, #rd-top, #zm-top {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -638,3 +638,26 @@ button.cat-open:hover, button.cat-item:hover { background: var(--accent-soft); }
 .hi-list li { padding: 6px 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px; }
 .hi-list li + li { border-top: 1px solid var(--border); }
 .hi-list .hi-meta { color: var(--text-dim); font-size: 12px; }
+
+/* ---------- Offline encyclopedias (ZIM, KIWIX-1) ---------- */
+.zim-shelf { margin: 0 0 18px; }
+.zim-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.zim-row { display: flex; align-items: center; gap: 4px; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+.zim-open { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; min-width: 0; background: none; border: 0; color: inherit; text-align: left; padding: 8px; cursor: pointer; border-radius: 8px; font: inherit; }
+.zim-open:hover, .zim-open:focus-visible { background: var(--hover, rgba(127,127,127,.12)); }
+.zim-open svg { width: 26px; height: 26px; flex-shrink: 0; color: var(--accent); }
+.zim-tx { display: flex; flex-direction: column; min-width: 0; }
+.zim-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zim-sub { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#zim { display: flex; flex-direction: column; height: 100%; }
+#zim[hidden] { display: none; }
+.zm-form { position: relative; padding: 6px 8px; background: var(--bar-bg); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+#zm-q { width: 100%; box-sizing: border-box; min-height: 36px; }
+.zm-sug { position: absolute; left: 8px; right: 8px; top: 100%; z-index: 5; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; max-height: 60vh; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.zim-sug-b { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 9px 12px; cursor: pointer; }
+.zim-sug-b:hover, .zim-sug-b:focus-visible { background: var(--hover, rgba(127,127,127,.12)); }
+.zim-none { margin: 0; padding: 10px 12px; color: var(--text-dim); }
+.zm-stage { flex: 1 1 auto; position: relative; min-height: 0; background: #fff; }
+.zm-msg { padding: 24px; background: var(--bg); margin: 0; position: absolute; inset: 0; }
+#zm-frame[hidden] { display: none; }
+@media (max-width: 420px) { #zm-top { gap: 0; padding-left: 4px; padding-right: 4px; } #zm-top .icon-btn { width: 36px; } }

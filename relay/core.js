@@ -49,6 +49,7 @@ import { validHookIn, runHookIn, handleHookIn, HookError } from "./hook.js";
 import { handlePreview } from "./preview.js";
 import { validShl, runShl, ShlError } from "./short.js";
 import { handleGate, isGatePath, LOCAL_ORIGINS } from "./gate.js";
+import { handlePm } from "./pm.js";
 
 export const LIMITS = {
   bodyBytes: 64 * 1024,        // request JSON
@@ -183,7 +184,13 @@ export function validRequest(b, env, now) {
 // installed orOS, 2026-11-13). The bank's return page is on
 // useoros.online, so connecting a bank stays there (budget/banklive.js).
 export const LOCAL_OPS = { ext: ["ebank", "paypal"] };
+// Automations' incoming webhook (relay/hook.js), every act the device
+// side uses: the box belongs to the device, and the installed orOS on
+// a computer that stays on is where it is most useful (Chris 2026-12-24:
+// «Turn on» failed there with "origin not allowed").
+export const LOCAL_HOOK_ACTS = ["new", "pull", "ack", "renew", "rot", "del"];
 function localOp(b) {
+  if (b && b.op === "hook") return typeof b.act === "string" && LOCAL_HOOK_ACTS.indexOf(b.act) >= 0;
   const ps = b && typeof b.op === "string" && Object.prototype.hasOwnProperty.call(LOCAL_OPS, b.op) ? LOCAL_OPS[b.op] : null;
   return !!ps && typeof b.p === "string" && ps.indexOf(b.p) >= 0;
 }
@@ -310,6 +317,13 @@ export async function handle(request, env, connectFn, now, fetchFn) {
   // (public), plus the gate device's calls and WebSocket (allowed origins).
   if (isGatePath(url.pathname)) {
     return handleGate(request, env, url, okOrigin, request.headers.get("CF-Connecting-IP") || "", now || Date.now());
+  }
+
+  // Maps' offline packs (relay/pm.js): one byte range of the newest
+  // Protomaps build, which sends no CORS headers; orOS's origins only.
+  if (url.pathname.startsWith("/pm/")) {
+    return handlePm(request, url, okOrigin || localOrigin, request.headers.get("CF-Connecting-IP") || "", now || Date.now(),
+                    fetchFn, (name, ip) => edgeLimited(env, name, ip));
   }
 
   // Sync through WebDAV: one WebDAV request to the server named in

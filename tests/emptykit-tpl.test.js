@@ -34,14 +34,14 @@ test("kit: starters are buttons through textContent, at most four, the app's run
   assert.doesNotMatch(st, /innerHTML|localStorage/);
   assert.match(src, /if \(Array\.isArray\(opts\.starters\)\) starters\(el, opts\.starters\);/);
   assert.match(src, /ek-\(art\|act\|acts\|tpl\|ex\)/, "the row is the kit's own, never a title or text");
-  for (const l of ["en", "el", "de"]) assert.ok(K.STR[l].tpl.length > 5, l);
+  for (const l of ["en", "el"]) assert.ok(K.STR[l].tpl.length > 5, l);
   const css = read("emptykit.css");
   assert.match(css, /\.ek \.ek-chip \{\n  min-height: 40px;/);
   assert.match(css, /\.ek\.ek-ex-on > \.ek-tpl \{ display: none; \}/);
 });
 
 test("To-Do: two starter lists, written on tap, taken back by Undo", () => {
-  const js = read("todo/todo.js"), de = read("i18n/de/todo.js");
+  const js = read("todo/todo.js");
   assert.match(js, /var STARTERS = \["pack", "move"\];/);
   const f = cut(js, "starterList");
   assert.match(f, /var list = freshList\(t\("st\." \+ key\)\);/);
@@ -50,7 +50,6 @@ test("To-Do: two starter lists, written on tap, taken back by Undo", () => {
   assert.match(js, /starters: STARTERS\.map\(function \(k\) \{ return \{ label: t\("st\." \+ k\), run: function \(\) \{ starterList\(k\); \} \}; \}\)/);
   for (const k of ["st.pack", "st.pack.items", "st.move", "st.move.items", "st.done"]) {
     assert.equal((js.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   const tables = [...js.matchAll(/"st\.(pack|move)\.items":\s*"([^"]+)"/g)];
   for (const m of tables) assert.equal(m[2].split("\\n").length, 8, m[1] + " has 8 tasks");
@@ -67,8 +66,6 @@ test("Kanban: Trip and Moving house join the built-in boards; three are starters
       assert.ok(b.columns.some((c) => c.cards.length), k);
     }
   }
-  const de = read("i18n/de/kanban.js");
-  for (const k of ["tplb.trip.name", "tplb.trip.col.3", "tplb.move.name", "tplb.move.card.2.sub.1"]) assert.ok(de.includes('"' + k + '":'), k);
   const js = read("kanban/kanban.js");
   assert.match(js, /\["trip", "move", "personal"\]\.indexOf\(x\.key\) !== -1/);
   assert.match(js, /run: function \(\) \{ boardFrom\(T\.builtinBoard\(x\.key, LANG\), x\.name\); \}/);

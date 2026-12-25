@@ -106,7 +106,7 @@
   //   0x80–0xFF  U+0380–U+03FF (Greek, one byte a letter)
   //   0x7F hi lo any other character of the BMP
   // Fields: number, name, title, dates, issuer, issued (YYYY-MM-DD),
-  // place, hours, grade, lang ("el", another code such as "de", or
+  // place, hours, grade, lang ("el", another code such as "fr", or
   // empty for English); trailing empty ones
   // are left out.
   var FIELDS = ["no", "n", "t", "dates", "issuer", "idate", "place", "hours", "g", "lang"];

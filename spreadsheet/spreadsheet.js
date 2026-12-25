@@ -2510,6 +2510,17 @@ function openSheetMenu(anchor) {
   }
   function sep() { var d = document.createElement("div"); d.className = "msep"; m.appendChild(d); }
   var fzr = normFz(sh.fz, sh) || { r: 0, c: 0 };
+  /* ASK-AI (Chris 2026-12-21): "Ask the AI to…" first, about the
+     selected cells (A1 range) of this sheet */
+  var A = window.orosAskAI;
+  if (A && typeof A.on === "function" && A.on()) {
+    var rg = colName(lef) + (top + 1) + (top === bot && lef === rig ? "" : ":" + colName(rig) + (bot + 1));
+    var shName = sh ? (typeof sh.name === "string" ? sh.name : (sh.bi && (sh.bi[LANG] || sh.bi.en)) || "") : "";
+    item(A.label(), function () {
+      A.open({ kind: top === bot && lef === rig ? "cell" : "range", label: rg, doc: shName }, anchor && typeof anchor.x === "number" ? { clientX: anchor.x, clientY: anchor.y } : null);
+    });
+    sep();
+  }
   item(RANGE_MODE ? t("rg.off") : t("rg.mode"), function () { setRangeMode(!RANGE_MODE); });
   sep();
   if (sendApi()) { item(t("menu.sendApp"), sendSelection); sep(); }

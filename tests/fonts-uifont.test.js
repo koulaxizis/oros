@@ -93,17 +93,15 @@ test("shell.js: this device only, checked, applied at boot and to every app page
 });
 
 test("Settings: a font's page and Accessibility, strings in every language", () => {
-  const fjs = read("settings/fonts.js"), sjs = read("settings/settings.js"), core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const fjs = read("settings/fonts.js"), sjs = read("settings/settings.js"), core = read("settings/core.js");
   assert.match(fjs, /function uiCard\(entry, noGreek\)/);
   assert.match(sjs, /set\("uiFont", null\)/);
   assert.match(sjs, /function fontsCtx\(\)/);
   ["fm.ui", "fm.ui.use", "fm.ui.on", "fm.ui.back", "fm.ui.hint", "fm.ui.noGreek"].forEach((k) => {
     assert.equal(fjs.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') >= 0, k + " DE");
   });
   ["ac.font", "ac.font.back", "ac.font.choose", "ac.font.hint", "ac.font.nunito", "w.uifont"].forEach((k) => {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') >= 0, k + " DE");
   });
   assert.match(core, /\["uifont", "accessibility", "ac\.font"\]/);
 });

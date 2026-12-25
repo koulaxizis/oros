@@ -203,14 +203,12 @@ test("wiring: Export dialog, lazy script, strings and help in EN/EL/DE", () => {
   const io = read("layout/io.js");
   assert.ok(/function bundleBytes\(doc\)/.test(io) && /bundleBytes: bundleBytes/.test(io));
   assert.ok(/return chain\.then\(function \(\) \{ return thumbOf\(doc\); \}\)/.test(io), "bundleBytes gives the bytes back (Package and the print package)");
-  const src = read("layout/xout.js") + pn, lay = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const src = read("layout/xout.js") + pn, lay = read("layout/layout.js");
   const keys = Array.from(new Set(src.match(/"xo\.[a-zA-Z.]+"/g).map((m) => m.slice(1, -1))));
   assert.ok(keys.length >= 25, String(keys.length));
   keys.forEach((k) => {
     assert.equal((lay.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '": "'), k + " DE");
   });
   assert.ok(read("layout/help.en.txt").includes("## Package for print, InDesign and Scribus\n"));
   assert.ok(read("layout/help.el.txt").includes("## Πακέτο για το τυπογραφείο, InDesign και Scribus\n"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Paket für die Druckerei, InDesign und Scribus\n"));
 });

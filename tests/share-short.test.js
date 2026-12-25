@@ -295,10 +295,8 @@ test("send window: the short link is a choice under the preview, EN/EL/DE, long 
   assert.match(s, /var canShort = !!\(R && typeof R\.short === "function"\), shOn = true/);
   assert.match(s, /if \(pv && canShort && shOn\)/);
   assert.match(s, /T\("shFail"\);\s*useLink\(what, link\);/);
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n/de/share.js"), "utf8");
   ["sh", "shNote", "shFail"].forEach((k) => {
     assert.equal((s.match(new RegExp("\\b" + k + ": \"", "g")) || []).length, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') >= 0, k + " DE");
   });
   assert.match(s, /stops working if nobody opens it for a year/);
   assert.match(s, /cannot be taken back/);

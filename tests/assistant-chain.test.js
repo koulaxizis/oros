@@ -165,7 +165,6 @@ test("chain: the Assistant picks per turn, retries the next on a cooling error, 
    "set.chainEmpty", "set.chainFirst", "set.chainMore", "set.chainHow"].forEach((k) => {
     const n = js.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(read("i18n/de/assistant.js").indexOf('"' + k + '":') >= 0, k + " in DE");
   });
 });
 

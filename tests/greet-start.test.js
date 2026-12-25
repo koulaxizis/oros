@@ -127,20 +127,17 @@ test("greeting: Settings switch on this device, styles, strings and help", () =>
   assert.match(SHELL, /greet: SOLO \? null : \{ on: greetOn\(\)(, dash: dashStartOn\(\))? \},/);
   assert.match(cut(SHELL, "settingsSet"), /case "greet":\s+greetSetUser\(!!value\);/);
   assert.match(read("settings/settings.js"), /switchBtn\(!!greet\.on, "greet", function \(v\) \{ set\("greet", v\); \}/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   assert.match(core, /greet: "device"/);
   assert.match(core, /\["greet", "appearance", "a\.greet"\]/);
   for (const k of ["a.greet", "a.greet.hint", "w.greet"]) {
     assert.equal((core.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   const tr = read("translations.js");
   const en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
-  const sde = read("i18n/de/shell.js");
   for (const k of ["greet.morning", "greet.afternoon", "greet.evening", "greet.today1", "greet.todayN", "greet.late1", "greet.lateN", "greet.open"]) {
     assert.ok(en.includes('"' + k + '":'), "EN " + k);
     assert.ok(el.includes('"' + k + '":'), "EL " + k);
-    assert.ok(sde.includes('"' + k + '":'), "DE " + k);
   }
   const css = read("style.css");
   assert.match(css, /#oros-greet \{/);
@@ -149,6 +146,4 @@ test("greeting: Settings switch on this device, styles, strings and help", () =>
   assert.match(read("help/topics/appearance.en.txt"), /## Greeting at the start[\s\S]*### First steps|### First steps[\s\S]*## Greeting at the start/);
   assert.match(read("help/topics/appearance.el.txt"), /## Χαιρετισμός στην εκκίνηση/);
   assert.match(read("help/topics/appearance.el.txt"), /### Πρώτα βήματα/);
-  assert.match(read("i18n/de/help/topics/appearance.txt"), /## Begrüßung beim Start/);
-  assert.match(read("i18n/de/help/topics/appearance.txt"), /### Erste Schritte/);
 });

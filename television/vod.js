@@ -456,7 +456,7 @@
     parseTsv(tsv.labels).forEach(function (r) {
       var q = qid(r.item); if (!q || !r.l) return;
       var lang = r.l.lang;
-      if (lang !== "en" && lang !== "el" && lang !== "de") return;
+      if (lang !== "en" && lang !== "el") return;
       var e = by[q];
       var target = e ? e.t : (series[q] = series[q] || {});
       if (!target[lang]) target[lang] = clip(r.l.v, 200);
@@ -568,12 +568,12 @@
     var it = { k: k, s: k.slice(0, 2), t: clip(o.t, 200) || k };
     if (o.tl && typeof o.tl === "object") {
       var tl = {};
-      ["en", "el", "de"].forEach(function (l) { var v = clip(o.tl[l], 200); if (v) tl[l] = v; });
+      ["en", "el"].forEach(function (l) { var v = clip(o.tl[l], 200); if (v) tl[l] = v; });
       if (Object.keys(tl).length) it.tl = tl;
     }
     if (o.st && typeof o.st === "object") {
       var st = {};
-      ["en", "el", "de"].forEach(function (l) { var v = clip(o.st[l], 200); if (v) st[l] = v; });
+      ["en", "el"].forEach(function (l) { var v = clip(o.st[l], 200); if (v) st[l] = v; });
       if (Object.keys(st).length) it.st = st;
     }
     var y = Math.floor(+o.y || 0); if (y >= YEAR_MIN && y <= 2100) it.y = y;

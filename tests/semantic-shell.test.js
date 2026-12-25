@@ -60,14 +60,12 @@ test("results are drawn with textContent only, and the Assistant keeps its permi
 });
 
 test("strings in English, Greek and German", () => {
-  const tr = R("translations.js"), de = R("i18n/de/shell.js"), sc = R("settings/core.js"), sde = R("i18n/de/settings.js");
+  const tr = R("translations.js"), sc = R("settings/core.js");
   assert.equal((tr.match(/"search\.meaning":/g) || []).length, 2);
-  assert.match(de, /"search\.meaning":/);
   for (const k of ["mn.title", "mn.hint", "mn.switch", "mn.size", "mn.getting", "mn.cancel", "mn.count", "mn.remove", "mn.removeSure", "mn.err.download", "mn.err.hash", "mn.err.quota"]) {
     assert.equal((sc.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(sde, new RegExp('"' + k.replace(/\./g, "\\.") + '":'), k);
   }
-  for (const f of ["settings/help.en.txt", "settings/help.el.txt", "i18n/de/help/settings.txt"]) {
+  for (const f of ["settings/help.en.txt", "settings/help.el.txt"]) {
     assert.match(R(f), /multilingual-e5-small/, f);
   }
 });

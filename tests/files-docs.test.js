@@ -261,6 +261,4 @@ test("strings: EN, EL and DE carry every Documents key", () => {
   const en = keys(block("en")), el = keys(block("el"));
   assert.ok(en.length > 40);
   assert.deepEqual(el, en);
-  const de = read("i18n/de/files.js");
-  en.forEach((k) => assert.ok(de.indexOf('"' + k + '"') !== -1, "de " + k));
 });

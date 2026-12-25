@@ -67,10 +67,9 @@ test("wiring: stored rates only, the converter deep link, strings, help", () => 
   assert.doesNotMatch(card, /fetch\(/, "nothing new is fetched");
   assert.match(card, /__orosOpenAt\("units", \{ cat: "currency", from: r\.f, to: r\.t, value: 1 \}\)/);
   assert.match(read("units/view.js"), /C\.countryHit\(u\.id, \$\("pq"\)\.value, LANG\)/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["sb.k.rates", "sb.rates.tip"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
   assert.match(read("help/topics/appearance.en.txt"), /- `Exchange rate`:/);
   assert.match(read("calculator/help.en.txt"), /type a country \(`Greece`/);

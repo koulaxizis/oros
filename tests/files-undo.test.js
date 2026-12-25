@@ -139,6 +139,4 @@ test("a new folder is undone only while it is empty", async () => {
 test("Files wires undo to its actions, Ctrl+Z/Ctrl+Y and German", () => {
   for (const k of ['k: "mkdir"', 'k: "mv", pairs: [[prim.path', 'k: "trash", items: binned', 'k: "mv", pairs: pairs', 'k: "copy", pairs: pairs']) assert.ok(SRC.includes(k), k);
   assert.match(SRC, /doUndo\(k === "y" \|\| e\.shiftKey\)/);
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "files.js"), "utf8");
-  for (const k of ["undo.done", "undo.redone", "undo.none", "redo.none", "undo.blocked", "redo.blocked", "undo.partial"]) assert.ok(de.includes('"' + k + '"'), k);
 });

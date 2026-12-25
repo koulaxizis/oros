@@ -163,7 +163,7 @@
       "letter": "Γράμμα {c}"
     }
   };
-  // A pack language (German …): English + the memory pack.
+  // A pack language (French …): English + the memory pack.
   if (window.orosI18n) window.orosI18n.table(STRINGS, "memory", LANG);
 
   function t(key, params) {

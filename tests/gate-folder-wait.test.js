@@ -65,5 +65,4 @@ test("the device keeps an unanswered folder question as a notice", () => {
   const T1 = fs.readFileSync(path.join(__dirname, "..", "translations.js"), "utf8");
   assert.equal((T1.match(/"gate\.ask\.noteBody":/g) || []).length, 2);
   assert.equal((T1.match(/"gate\.wait\.note":/g) || []).length, 2);
-  assert.match(fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "shell.js"), "utf8"), /"gate\.ask\.noteBody":/);
 });

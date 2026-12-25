@@ -452,7 +452,7 @@ test("P3 (Chris 2026-12-08 «Ναι, με κάρτα»): delete goes alone, coun
   assert.match(as, /this orOS cannot ask\. Nothing was deleted/);
   const lay = fs.readFileSync(path.join(ROOT, "layout/assist.js"), "utf8");
   assert.match(lay, /chk\.steps\[0\]\.op === "delete"[\s\S]{0,600}LY\.deleteDoc\(id\)/);
-  for (const f of ["translations.js", "i18n/de/shell.js"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), /"gate\.del\.docs":/);
+  for (const f of ["translations.js"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), /"gate\.del\.docs":/);
 });
 
 // Chris 2026-12-08: one book is one set (its name, roles by the part's
@@ -505,5 +505,5 @@ test("Layout sets: a book's documents by name, the set's name, the Gate asks fir
   assert.match(as, /g\.askDelete\(orgDocs\.length, \{ docs: orgDocs, chg:/);
   const gt = fs.readFileSync(path.join(ROOT, "gate/gate.js"), "utf8");
   assert.match(gt, /tr\(chg \? "gate\.chg\.title" : "gate\.del\.title"\)/);
-  for (const f of ["translations.js", "i18n/de/shell.js"]) for (const k of ["title", "body", "no", "yes", "op.rename", "op.folder", "op.joinset", "op.setname"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), new RegExp('"gate\\.chg\\.' + k.replace(".", "\\.") + '":'), f + " " + k);
+  for (const f of ["translations.js"]) for (const k of ["title", "body", "no", "yes", "op.rename", "op.folder", "op.joinset", "op.setname"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), new RegExp('"gate\\.chg\\.' + k.replace(".", "\\.") + '":'), f + " " + k);
 });

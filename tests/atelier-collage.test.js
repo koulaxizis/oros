@@ -218,12 +218,9 @@ test("strings: every cl.* key in English and Greek (and the German pack)", () =>
   const en = block("en"), el = block("el");
   for (const k of used) { assert.ok(en.has(k), "en " + k); assert.ok(el.has(k), "el " + k); }
   assert.deepEqual([...en].sort(), [...el].sort());
-  const de = read("i18n/de/atelier.js");
-  for (const k of en) assert.ok(de.indexOf('"' + k + '":') >= 0, "de " + k);
 });
 
 test("help: the collage is explained in English, Greek and German", () => {
   assert.match(read("atelier/help.en.txt"), /## Photo collage/);
   assert.match(read("atelier/help.el.txt"), /## Κολάζ φωτογραφιών/);
-  assert.match(read("i18n/de/help/atelier.txt"), /## Fotocollage/);
 });

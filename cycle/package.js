@@ -204,7 +204,7 @@
           "per.flow": "Ροή", "rep.disc": "Δεδομένα αυτο-καταγραφής, μόνο ενημερωτικά — όχι ιατρική διάγνωση ή συμβουλή." }
   };
   // The file kit passes "el" or "en"; for "en" the page's pack language
-  // (German …) wins when the app runs in one (orosI18n, ../i18n.js).
+  // (French …) wins when the app runs in one (orosI18n, ../i18n.js).
   function words(lang) {
     var I = typeof window !== "undefined" && window.orosI18n, L = lang === "el" ? "el" : "en";
     if (L === "en" && I && I.lang() !== "en" && I.lang() !== "el") {

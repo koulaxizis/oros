@@ -193,7 +193,6 @@ test("sync.js: the listing follows every page (a sweep and Links see all folders
 test("wiring: hold labels, Links in my Dropbox, the Dropbox way after a failed direct link; EN/EL/DE strings", () => {
   const app = fs.readFileSync(path.join(__dirname, "../transfer/app.js"), "utf8");
   const html = fs.readFileSync(path.join(__dirname, "../transfer/index.html"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "../i18n/de/transfer.js"), "utf8");
   for (const id of ["links-box", "links-list", "links-sum", "links-status", "links-refresh", "to-cloud"]) assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(app.includes('if (which === "hist") renderLinks(false);'));
   assert.ok(app.includes('info.e === "nodirect" && !!cloudApi()'));
@@ -205,19 +204,16 @@ test("wiring: hold labels, Links in my Dropbox, the Dropbox way after a failed d
   for (const k of keys) {
     const n = app.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
 });
 
 test("wave 2 wiring: the direct link stays open for the next person; Close the link; busy on the receive side; EN/EL/DE", () => {
   const app = fs.readFileSync(path.join(__dirname, "../transfer/app.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "../i18n/de/transfer.js"), "utf8");
   assert.ok(/function session\(\) \{/.test(app) && app.includes("session();"));
   assert.ok(app.includes("var AGAIN = { left: 1, declined: 1, cancelled: 1, lost: 1, nodirect: 1, bad: 1, version: 1 };"));
   assert.ok(app.includes('else if (p === "busy") recvStatus(t("st.busy"));'));
   for (const k of ["share.keepMany", "st.next", "st.done.many", "btn.closeLink", "st.closed", "st.busy"]) {
     assert.equal(app.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(!/works once, for one person/.test(app));
 });

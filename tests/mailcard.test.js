@@ -73,11 +73,10 @@ test("privacy: a count only in the bar, hidden under Sensitive work and Mail's l
 });
 
 test("strings in EN, EL and DE; help", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["sb.k.mail", "sb.mail.one", "sb.mail.label", "sb.mail.tip", "sb.mail.unread", "sb.mail.starred", "sb.mail.loading",
     "sb.mail.none", "sb.mail.nostar", "sb.mail.nosubj"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
   assert.match(read("help/topics/appearance.en.txt"), /- `Mail`: how many emails are unread/);
   assert.match(read("help/topics/appearance.el.txt"), /- `Αλληλογραφία`:/);

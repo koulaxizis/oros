@@ -113,7 +113,7 @@ test("run reports a silent plugin, copies mono, and stops when cancelled", async
 });
 
 test("Studio UI: button, dialog, strings in EN, EL and DE, help", () => {
-  const html = read("studio/index.html"), js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const html = read("studio/index.html"), js = read("studio/studio.js");
   for (const id of ["track-as", "as-dlg", "as-name", "as-lo", "as-hi", "as-step", "as-vel", "as-hold", "as-tail", "as-est", "as-said", "as-stop", "as-go", "as-close"])
     assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(html.includes('src="autosample.js') === false, "autosample.js is loaded lazily");
@@ -123,11 +123,9 @@ test("Studio UI: button, dialog, strings in EN, EL and DE, help", () => {
   for (const k of keys) {
     const n = js.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(read("studio/help.en.txt").includes("## Make a native instrument from a plugin"));
   assert.ok(read("studio/help.el.txt").includes("## Εγγενές όργανο από plugin"));
-  assert.ok(read("i18n/de/help/studio.txt").includes("## Natives Instrument aus einem Plugin"));
   // never shared: the samples go to the instruments folder through StudioSounds.save
   assert.ok(/SND\.save\(/.test(js.slice(js.indexOf("function runAutosample"), js.indexOf("function runAutosample") + 6000)));
 });

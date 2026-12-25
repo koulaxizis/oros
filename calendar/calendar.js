@@ -1205,7 +1205,7 @@
       "gu.inv": "Πρόσκληση…",
     }
   });
-  // A pack language (German, …): STR[LANG] = English + the pack, and
+  // A pack language (French, …): STR[LANG] = English + the pack, and
   // weekday / month names from Intl in that language's locale.
   if (window.orosI18n) {
     window.orosI18n.table(STR, "calendar", LANG);

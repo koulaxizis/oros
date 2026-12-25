@@ -92,10 +92,8 @@ test("one field: Settings has the orOS relay card; Mail, Feeds and the Gate have
   const C = require("../settings/core.js");
   assert.ok(C.FIND.some((f) => f[0] === "relay" && f[1] === "services"));
   assert.equal(C.scopeOf("relay"), "all");
-  const de = read("i18n/de/settings.js");
   for (const k of ["rl.title", "rl.field", "rl.hint", "rl.now.shared", "rl.now.own", "rl.save", "rl.saved", "rl.cleared", "rl.goto", "w.relay"]) {
     assert.ok(C.STRINGS.en[k] && C.STRINGS.el[k], k);
-    assert.ok(de.includes('"' + k + '"'), "de " + k);
   }
 });
 
@@ -146,7 +144,7 @@ test("relay question: the switches are gone and each flow asks only when the bro
   const st = read("studio/podcastui.js"), sthtml = read("studio/index.html");
   assert.ok(!/pod-dav-relay/.test(st + sthtml));
   assert.match(st, /e\.code === "dav-cors" && !c\.relay && R/);
-  for (const f of ["translations.js", "i18n/de/shell.js"]) {
+  for (const f of ["translations.js"]) {
     const s = read(f);
     for (const k of ["relay.ask.title", "relay.ask.text", "relay.ask.yes", "relay.ask.no", "sync.nc.again"]) assert.ok(s.includes('"' + k + '"'), f + " " + k);
   }

@@ -5,10 +5,24 @@ plain-text files, `i18n/<code>/`, which you can write without touching
 code. Whatever is not translated yet shows in English, so a language can
 grow one app at a time. Ελληνικά: [README.el.md](README.el.md).
 
+## Open call: orOS in your language
+
+orOS itself is written and kept up to date in English and Greek only.
+Every other language comes from volunteers, and you are welcome to start
+one or to keep one up to date: no code, no account with any company, one
+file at a time. Open an issue saying which language you would like to
+take on, or send the first file as a pull request (below).
+
+A German translation of every app and help page, written for orOS up to
+10.78 and never reviewed by native speakers, is in the history of this
+repository (`git show 9945baa:i18n/de/<file>`, or
+[i18n/de at that commit](https://github.com/koulaxizis/oros/tree/9945baa/i18n/de)).
+Whoever wants to bring German back can start from it.
+
 ## What is in a language folder
 
 ```
-i18n/de/
+i18n/fr/
   shell.js        the top bar, the menu, notifications, dialogs
   settings.js     the Settings app
   help.js         the Help app's own buttons
@@ -22,9 +36,9 @@ i18n/de/
 A pack file looks like this, and nothing else may be in it:
 
 ```js
-orosPack("de", "notes", {
- "tree.empty": "Noch keine Seiten",
- "page.count": "{n} Seiten"
+orosPack("fr", "notes", {
+ "tree.empty": "Aucune page pour l'instant",
+ "page.count": "{n} pages"
 });
 ```
 
@@ -82,15 +96,15 @@ pull request that the maintainer reviews.
 
 ## Trying it
 
-Open orOS with `?lang=<code>` (for example `https://useoros.online/?lang=de`).
+Open orOS with `?lang=<code>` (for example `https://useoros.online/?lang=fr`).
 A new language stays out of the language list ("hidden" in `i18n.js`)
 until the shell, Settings and Help are translated (every string and every
 guide page); then it is shown, marked as partly translated until every app
 is. A shown language may lag a little behind new English text (the tests
 list what is missing); below 95% the tests ask to hide it again.
 
-German (`de`) was drafted by Claude and needs review by native speakers:
-corrections are welcome as pull requests or from Help translate.
+Until a language is in `i18n.js`, Settings › Language & search shows
+`Help translate` as this open call, with a link to this guide.
 
 ## Where orOS stands
 

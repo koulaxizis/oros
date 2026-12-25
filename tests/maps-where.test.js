@@ -132,14 +132,11 @@ test("the Where am I sheet is wired and has EN, EL and DE strings", () => {
   assert.ok(html.indexOf("where-core.js") > 0 && html.indexOf("where-core.js") < html.indexOf("where.js?"), "core before the UI");
   const maps = fs.readFileSync(path.join(__dirname, "..", "maps/maps.js"), "utf8");
   assert.match(maps, /meItems: \[\],/);
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n/de/maps.js"), "utf8");
   const dsc = fs.readFileSync(path.join(__dirname, "..", "maps/discover.js"), "utf8");
   ["wh.call", "wh.sms", "wh.utm", "wh.compass.on", "wh.sun.left", "wh.d.7"].forEach((k) => {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   ["dsc.cat.water", "dsc.k.spring", "dsc.f.unk", "dsc.k.bicycle_parking"].forEach((k) => {
     assert.equal(dsc.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
 });

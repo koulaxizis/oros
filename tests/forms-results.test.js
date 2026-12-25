@@ -109,10 +109,8 @@ test("wiring: the page loads results.js before app.js; strings in EN, EL and the
   const html = fs.readFileSync(path.join(root, "forms/index.html"), "utf8");
   assert.ok(html.indexOf("results.js") > 0 && html.indexOf("results.js") < html.indexOf("app.js?"));
   const app = fs.readFileSync(path.join(root, "forms/app.js"), "utf8");
-  const de = fs.readFileSync(path.join(root, "i18n/de/forms.js"), "utf8");
   for (const k of ["an.view.sum", "an.filter", "an.sheet", "an.csv", "res.answered", "res.multi", "res.col.time"]) {
     assert.ok(app.split('"' + k + '"').length - 1 >= 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '"'), k + " in DE");
   }
   assert.ok(!app.includes('"an.soon"'));
 });

@@ -103,22 +103,19 @@ test("panels: menu, \\ key, status button, dialog toggle and Scopes tab", () => 
   assert.doesNotMatch(p.slice(p.indexOf("Before / after + scopes"), p.indexOf("// ---------- Adjustment layers")), /innerHTML = (?!ICON\.)/);
 });
 
-test("strings EN, EL and DE, help in all three", () => {
+test("strings EN and EL, help in both", () => {
   global.window = {};
   require(dir("photolab/strings.js"));
   const S = global.window.PL_STRINGS;
-  let pack = null;
-  global.orosPack = (l, a, o) => { pack = o; };
   // eslint-disable-next-line no-eval
-  eval(read("i18n/de/photolab.js"));
   const keys = ["tab.scopes", "menu.compare", "menu.scopes", "btn.compare", "btn.cmpDlg", "cmp.before", "cmp.after",
     "live.cmpOn", "live.cmpOff", "sc.histo", "sc.vec", "sc.zoom", "sc.histoAria", "sc.vecAria", "sc.empty",
     "sc.neutral", "sc.lean", "sc.skin", "sc.c.r", "sc.c.y", "sc.c.g", "sc.c.c", "sc.c.b", "sc.c.m"];
   for (const k of keys) {
-    assert.ok(S.en[k], "en " + k); assert.ok(S.el[k], "el " + k); assert.ok(pack[k], "de " + k);
-    if (k === "sc.lean") for (const t of [S.en[k], S.el[k], pack[k]]) assert.ok(t.includes("{c}"));
+    assert.ok(S.en[k], "en " + k); assert.ok(S.el[k], "el " + k);
+    if (k === "sc.lean") for (const t of [S.en[k], S.el[k]]) assert.ok(t.includes("{c}"));
   }
-  for (const f of ["photolab/help.en.txt", "photolab/help.el.txt", "i18n/de/help/photolab.txt"]) {
+  for (const f of ["photolab/help.en.txt", "photolab/help.el.txt"]) {
     const h = read(f);
     assert.ok(h.includes("[[\\]]"), f);
     assert.ok(/4096 px/.test(h) && /2048 px/.test(h), f);

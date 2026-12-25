@@ -114,9 +114,7 @@ test("pdf design: wired into Atelier's import and shipped offline", () => {
   assert.match(io, /isPdf\(f\) \? importPdfFile/);
   assert.match(io, /\.pdf,application\/pdf/);
   const core = fs.readFileSync(path.join(ROOT, "atelier/core.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/atelier.js"), "utf8");
   ["imp.pdfDone", "imp.pdfCut", "imp.pdfFail"].forEach((k) => {
     assert.equal(core.split('"' + k + '"').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '"'), k + " in DE");
   });
 });

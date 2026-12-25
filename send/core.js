@@ -297,7 +297,7 @@
   //   wave 4: flashcards {make:{title, text | rows}}.
   var QR_MAX = 2000, WB_MAX = 50, FORMS_MAX = 100, CRM_MAX = 2000;
   // Base's column names for a list, in the person's language.
-  var BASE_HEAD = { en: { name: "Name", note: "Notes" }, el: { name: "Όνομα", note: "Σημειώσεις" }, de: { name: "Name", note: "Notizen" } };
+  var BASE_HEAD = { en: { name: "Name", note: "Notes" }, el: { name: "Όνομα", note: "Σημειώσεις" } };
   var RECEIVERS = {
     notes: {
       kinds: ["text", "link", "items"],
@@ -623,7 +623,7 @@
     (installed || []).forEach(function (id) { have[id] = true; });
     return SMART.concat(ORDER).filter(function (id) { return have[id] && id !== self && accepts(id, kind, d); });
   }
-  // lang (optional): "en" | "el" | "de", for the few receivers that
+  // lang (optional): "en" | "el", for the few receivers that
   // write words of their own (Base's column names).
   function target(app, kind, data, from, lang) {
     var d = norm(kind, data);

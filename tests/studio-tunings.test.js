@@ -130,14 +130,13 @@ test("TUN-SONG: wired in Studio (Tuning row, chain files, Save to REAPER, REAPER
   assert.match(st, /function rppTunings\(rppPath, pid\)/);
   assert.match(st, /\/null_jsfx_tuning"/);
   assert.match(st, /if \(base\) rppTuningsIn\(base, r\.pid\)/);
-  assert.match(w, /"studio-fx-chain" \(v1\.6\.0\)/);
+  assert.match(w, /"studio-fx-chain" \(v1\.7\.0\)/);
   assert.match(w, /P\.setFiles = function \(s, files\)/);
-  assert.match(lua, /Use this song's tunings"\)/);
+  assert.match(lua, /Use this song's tunings[|"]/);
   assert.match(lua, /"Data" \.\. S \.\. "null_jsfx_tuning"/);
   assert.match(lua, /Main_openProject\("noprompt:" \.\. projfn\)/);
   ["fx.tunHas", "fx.tunNone", "fx.tunWhere", "fx.tunLoad", "fx.tunDrop", "fx.tunSet", "fx.tunBad", "fx.tun12", "rt.tunings"].forEach((k) => {
     assert.equal(st.split('"' + k + '": ').length - 1, 2, k + " in EN and EL");
-    assert.ok(read("i18n/de/studio.js").indexOf('"' + k + '"') >= 0, k + " in DE");
   });
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => assert.match(read(f), /Scala/, f));
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach((f) => assert.match(read(f), /Scala/, f));
 });

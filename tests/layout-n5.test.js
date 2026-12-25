@@ -132,15 +132,13 @@ test("wiring: Story Editor, in-frame typing, menu, scripts, offline list, styles
   const css = read("layout/layout.css");
   assert.ok(/\.story-ed \.sdel/.test(css) && /\.cm-pin/.test(css) && /\.cm-bar/.test(css));
   assert.ok(/revName/.test(read("layout/layout.js")));
-  const lay = read("layout/layout.js"), de = read("i18n/de/layout.js"), src = read("layout/track.js") + read("layout/comments.js") + st;
+  const lay = read("layout/layout.js"), src = read("layout/track.js") + read("layout/comments.js") + st;
   const keys = Array.from(new Set(src.match(/["(](?:trk|cm)\.[a-zA-Z]+"/g).map((m) => m.slice(1, -1)))).concat(["more.comments", "more.commentsOff"]);
   assert.ok(keys.length > 35, String(keys.length));
   keys.forEach((k) => {
     assert.equal((lay.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '": "'), k + " DE");
   });
   assert.ok(!/\bconfirm\(|\balert\(|\bprompt\(/.test(read("layout/comments.js") + read("layout/track.js").replace(/LY\.prompt\(/g, "")), "no browser dialogs");
   assert.ok(read("layout/help.en.txt").includes("## Review: tracked changes and comments"));
   assert.ok(read("layout/help.el.txt").includes("## Διόρθωση: αλλαγές και σχόλια"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Korrektur: Änderungen und Kommentare"));
 });

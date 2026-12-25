@@ -3318,6 +3318,7 @@
       },
       voice: VCORE ? VCORE.voiceLine : null
     });
+    if (window.OrosMath) window.OrosMath.typeset(pv);   // AUT-5: equations (KaTeX on first use)
     if (VUI) VUI.hydrate(pv, page);    // NOTES-VOICE: players in the voice blocks
     else if (pv.querySelector("div.md-voice")) loadVoice().catch(function () {});
   }
@@ -3398,6 +3399,25 @@
     try { ta.focus(); ta.setSelectionRange(a, b); } catch (e2) {}
   }
 
+  function insertEquation() {
+    var ta = document.getElementById("page-text");
+    if (!ta || ta.disabled || !pageById(prefs.current) || !window.OrosMath) return;
+    var a = ta.selectionStart, b = ta.selectionEnd;
+    var sel = ta.value.slice(a, b), m = sel ? window.OrosMath.split(sel) : [];
+    var one = m.length === 1 && m[0].t === "math" ? m[0] : null;
+    window.OrosMath.palette({
+      tex: one ? one.tex : "", display: one ? one.display : false,
+      onInsert: function (str) {
+        var v = ta.value, before = v.slice(0, a), after = v.slice(b);
+        if (str.charAt(1) === "$") {          // on its own line
+          if (before && before.slice(-1) !== "\n") str = "\n" + str;
+          if (after.charAt(0) !== "\n") str += "\n";
+        }
+        replaceEditorText(ta, before + str + after, a + str.length, a + str.length);
+      }
+    });
+  }
+
   function applyFormat(kind) {
     var ta = document.getElementById("page-text");
     var page = pageById(prefs.current);
@@ -3423,7 +3443,7 @@
   }
   function dkLang() {
     var A = window.MontageASR;   // the language chosen in the Assistant's Voice input, shared
-    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" || LANG === "de" ? LANG : "auto");
+    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" ? LANG : "auto");
   }
   function dkLoad() {
     if (window.OrosListen) return window.OrosListen.load().then(function () { return window.OrosListen; });
@@ -3569,6 +3589,21 @@
     trb.addEventListener("mousedown", function (e) { e.preventDefault(); });
     trb.addEventListener("click", translatePage);
     fmt.appendChild(trb);
+    // AUT-5: Equation: type LaTeX or pick symbols, a live preview, then
+    // $...$ or $$...$$ at the caret (../mathkit/mathkit.js).
+    if (window.OrosMath) {
+      var eqb = document.createElement("button");
+      eqb.type = "button";
+      eqb.className = "fmt-btn";
+      eqb.id = "btn-equation";
+      eqb.title = window.OrosMath.t("btn");
+      eqb.setAttribute("aria-label", window.OrosMath.t("btn"));
+      eqb.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4H7l6 8-6 8h10"/></svg>';
+      eqb.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+      eqb.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      eqb.addEventListener("click", insertEquation);
+      fmt.insertBefore(eqb, trb);
+    }
     // DICT-2: dictate into the page (Whisper on this device)
     var dkb = document.createElement("button");
     dkb.type = "button";
@@ -3620,7 +3655,7 @@
   function titleKey(p) { return String((p && p.title) || "").trim().toLowerCase(); }
 
   // Template pages: everything under a top-level page named Templates
-  // (or its Greek / German name), in any notebook — this notebook's first.
+  // (or its Greek name), in any notebook — this notebook's first.
   function templatePages() {
     var roots = state.pages.filter(function (p) {
       return !p.parent && namesOf("tpl.parent").indexOf(titleKey(p)) !== -1;
@@ -3792,6 +3827,11 @@
       [t("page.delete"),   function () { deletePage(page.id); }]
     ];
     if (!bundleReady()) actions = actions.filter(function (a) { return a[0] !== t("menu.exportOros"); });
+    // ASK-AI: "Ask the AI to…" about this page, first (quickmenu.js)
+    var A = window.orosAskAI;
+    if (A && A.on()) actions.unshift([A.label(), function () {
+      A.open({ kind: "note", ids: [page.id], label: String(page.title || ""), doc: nb ? String(nb.name || "") : "" }, { clientX: x, clientY: y });
+    }]);
     if (shareApi()) actions.splice(actions.length - 1, 0, [t("page.share"), function () { sharePage(page); }]);
     if (sendApi()) actions.splice(actions.length - 1, 0, [t("page.sendApp"), function () { sendPage(page); }]);
     actions.forEach(function (pair) {

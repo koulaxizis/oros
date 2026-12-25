@@ -142,7 +142,6 @@ test("Settings: Overview card (device only) and Running now in Device", () => {
 
 test("strings: EN, EL and DE for every new key", () => {
   const tr = read("translations.js");
-  const de = read("i18n/de/shell.js");
   const keys = [...SEC.matchAll(/window\.t\("((?:ov)\.[a-z.]+)"\)/g)].map((m) => m[1]);
   ["ov.sys.sync.off", "ov.sys.sync.err", "ov.sys.sync.busy", "ov.sys.sync.files", "ov.sys.sync.dirty",
    "ov.sys.sync.merge", "ov.sys.sync.ok", "sc.desc.overview"].forEach((k) => keys.push(k));
@@ -151,12 +150,9 @@ test("strings: EN, EL and DE for every new key", () => {
   uniq.forEach((k) => {
     const n = tr.split('"' + k + '":').length - 1;
     assert.equal(n, 2, "translations.js EN + EL: " + k);
-    assert.ok(de.includes('"' + k + '":'), "i18n/de/shell.js: " + k);
   });
   const dv = read("device/view.js");
-  const dde = read("i18n/de/device.js");
   ["c.running", "r.front", "r.close", "r.closeOthers", "r.hint", "y.files", "y.merge"].forEach((k) => {
     assert.equal(dv.split('"' + k + '":').length - 1, 2, "device/view.js EN + EL: " + k);
-    assert.ok(dde.includes('"' + k + '":'), "i18n/de/device.js: " + k);
   });
 });

@@ -121,28 +121,26 @@ test("strings in English, Greek and German", () => {
   const keys = ["qm.sel.pocket", "sc.desc.pocket", "pk.title", "pk.close", "pk.hint", "pk.empty", "pk.strict", "pk.send",
     "pk.copy", "pk.copied", "pk.nocopy", "pk.remove", "pk.clear", "pk.missing", "pk.kept", "pk.big", "pk.secret",
     "pk.failed", "pk.nofit", "pk.chip", "pk.chip1", "pk.desk", "pk.drop", "pk.nodirs", "pk.noapp", "pk.noimport", "pk.add"];
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of keys) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
-  const st = read("settings/core.js"), sde = read("i18n/de/settings.js");
+  const st = read("settings/core.js");
   for (const k of ["pk.title", "pk.hint", "pk.count", "pk.none", "pk.open", "pk.clear", "pk.strict"]) {
     assert.equal(st.split('"' + k + '":').length - 1, 2, k + " in Settings EN and EL");
-    assert.ok(sde.includes('"' + k + '":'), k + " in Settings DE");
   }
   assert.match(read("send/sheet.js"), /pocket: "Keep in pocket"/);
   assert.match(read("send/sheet.js"), /pocket: "Στην τσέπη"/);
 });
 
 test("help: Send to someone, Shortcuts and Settings in every language", () => {
-  for (const f of ["help/topics/share.en.txt", "help/topics/share.el.txt", "i18n/de/help/topics/share.txt"]) {
+  for (const f of ["help/topics/share.en.txt", "help/topics/share.el.txt"]) {
     assert.match(read(f), /^### (The Pocket|Η Τσέπη|Die Ablage)$/m, f);
   }
-  for (const f of ["help/topics/shortcuts.en.txt", "help/topics/shortcuts.el.txt", "i18n/de/help/topics/shortcuts.txt"]) {
+  for (const f of ["help/topics/shortcuts.en.txt", "help/topics/shortcuts.el.txt"]) {
     assert.match(read(f), /\[\[Ctrl\+Alt\+Shift\+,\]\]/, f);
   }
-  for (const f of ["settings/help.en.txt", "settings/help.el.txt", "i18n/de/help/settings.txt"]) {
+  for (const f of ["settings/help.en.txt", "settings/help.el.txt"]) {
     assert.match(read(f), /^### (Pocket|Τσέπη|Ablage)$/m, f);
   }
 });
@@ -206,7 +204,7 @@ test("W2: a file moved in Files keeps its place; into the bin it does not", () =
 });
 
 test("W2 help: drag, paste and clipboard history in every language", () => {
-  for (const f of ["help/topics/share.en.txt", "help/topics/share.el.txt", "i18n/de/help/topics/share.txt"]) {
+  for (const f of ["help/topics/share.en.txt", "help/topics/share.el.txt"]) {
     assert.match(read(f), /Ctrl\+V|Strg\+V/, f + " paste");
   }
 });

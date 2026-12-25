@@ -74,11 +74,10 @@ test("PDF, PowerPoint and web export draw a photo with effects as a picture with
 });
 
 test("wiring: the Effects view for photos, strings in EN, EL and DE", () => {
-  const PN = read("atelier/panels.js"), C = read("atelier/core.js"), DE = read("i18n/de/atelier.js");
+  const PN = read("atelier/panels.js"), C = read("atelier/core.js");
   ["VIEWS.pfx = function", 't("ctx.pfx"), function () { openView("pfx"); }', "pfx: 1, mask: 1"].forEach((s) => assert.ok(PN.includes(s), s));
   ["ctx.pfx", "tab.pfx", "pfx.shadow", "pfx.none", "pfx.drop", "pfx.glow", "pfx.color", "pfx.op", "pfx.bl", "pfx.d", "pfx.ang", "pfx.duo",
    "pfx.duoA", "pfx.duoB", "pfx.eb", "pfx.frame", "pfx.border", "pfx.polaroid", "pfx.fw", "pfx.reset"].forEach((k) => {
     assert.equal(C.split('"' + k + '"').length - 1, 2, k + " EN + EL");
-    assert.ok(DE.includes('"' + k + '"'), k + " DE");
   });
 });

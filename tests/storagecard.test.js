@@ -47,10 +47,9 @@ test("wiring: estimate at most every 10 minutes, the warning class, strings, hel
   assert.match(SA, /getAttribute\("data-oros-sys-disk"\)/);
   assert.match(SA, /cls: s\.low \? "sb-soon" : ""/);
   assert.match(SA, /section: "system", item: "about-device"/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["sb.k.storage", "sb.storage.label", "sb.storage.low", "sb.storage.tip", "sb.storage.tip.disk"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
   assert.match(read("help/topics/appearance.en.txt"), /- `Storage`: how much space is free/);
   assert.match(read("help/topics/appearance.el.txt"), /- `Αποθηκευτικός χώρος`:/);

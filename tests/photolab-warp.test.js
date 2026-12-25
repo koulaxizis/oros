@@ -118,13 +118,12 @@ test("wiring: modes in the transform tool, jobs in the worker, menus, strings EN
   assert.ok(H.indexOf('src="warp.js') > H.indexOf('src="resample.js'));
   global.window = {};
   require(path.join(__dirname, "..", "photolab/strings.js"));
-  const S = global.window.PL_STRINGS, DE = read("i18n/de/photolab.js");
+  const S = global.window.PL_STRINGS;
   delete global.window;
   ["menu.tfSkew", "menu.tfDistort", "menu.tfPerspective", "menu.tfWarp", "f.tfMode", "tf.free", "tf.skew", "tf.distort", "tf.perspective",
    "tf.warp", "hint.distort", "hint.warp", "msg.tfRaster", "msg.tfKept", "step.distort", "step.warp", "menu.liquify", "dlg.liquify",
    "f.lqTool", "lq.push", "lq.twirlCw", "lq.twirlCcw", "lq.pucker", "lq.bloat", "lq.reconstruct", "f.pressure", "btn.restoreAll",
    "hint.liquify", "step.liquify"].forEach((k) => {
     assert.ok(S.en[k] && S.el[k], k + " EN + EL");
-    assert.ok(DE.includes('"' + k + '"'), k + " DE");
   });
 });

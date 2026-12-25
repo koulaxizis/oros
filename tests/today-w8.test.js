@@ -45,10 +45,8 @@ test("the Dashboard hands the slot to Calendar's New event window (saved there),
   assert.doesNotMatch(tj.slice(tj.indexOf("function planIn"), tj.indexOf("function dayStrip")), /localStorage|__orosOpenAt\("todo"/);
   assert.match(tj, /e\.dataTransfer\.setData\("text\/x-oros-plan", String\(allT\.indexOf\(r\)\)\)/, "drag a chip onto a stretch (its place in the whole list, BR-TODAY-54)");
   assert.match(tj, /w\.setAttribute\("aria-hidden", "true"\);\s*\/\/ the list below says the same/);
-  const de = read("i18n/de/today.js");
   for (const k of ["ag.plan", "ag.planAt", "ag.drag", "ag.from"]) {
     assert.equal((tj.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   assert.match(read("today/today.css"), /\.plan-menu\[hidden\] \{ display: none; \}/);
 });
