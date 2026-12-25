@@ -258,7 +258,7 @@ test("DRV-FB: a device without orOS Drive hands the call on; with none left, the
 });
 
 test("DRV-FB device wiring: only Drive paths, only when this orOS holds no Drive folder at all", () => {
-  assert.match(src, /driveMiss\(q\.n, q\.a\)\.then\(function \(miss\) \{\n\s+if \(miss\) \{ try \{ sock\.send\(JSON\.stringify\(\{ r: q\.q, ok: false, c: "__nodrive", dv: devName\(\) \}\)\)/);
+  assert.match(src, /driveMiss\(q\.n, q\.a\)\)\.then\(function \(miss\) \{\n\s+if \(miss\) \{ try \{ sock\.send\(JSON\.stringify\(\{ r: q\.q, ok: false, c: "__nodrive", dv: devName\(\) \}\)\)/);
   assert.match(src, /return wait\.then\(null, function \(\) \{\}\)\.then\(driveKnow\)\.then\(function \(K\) \{ return !K\.devices\.length; \}\);/);
   assert.match(src, /if \(FILE_READ\.indexOf\(name\) < 0 \|\| !isObj\(a\) \|\| typeof a\.path !== "string"\) return Promise\.resolve\(false\);/);
   assert.match(fs.readFileSync(path.join(__dirname, "..", "vault.js"), "utf8"), /odReady: function \(\) \{ return odLoad\(\); \}/);

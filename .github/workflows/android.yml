@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45   # job takes 8-16 min
     permissions:
-      contents: write   # only the "Publish APKs" step uses it (main only)
+      contents: read   # publishing is job "publish", after Chris's Approve
     # One build per branch at a time, so two quick main pushes cannot
     # upload their APKs out of order.
     concurrency:
@@ -235,11 +235,10 @@ jobs:
           retention-days: 14
 
       # Direct downloads for people who do not use a store (and until
-      # the store listings exist). Only signed APKs, only from main.
-      - name: Publish APKs to the android-apks release
+      # the store listings exist). Only signed APKs, only from main; they
+      # go out in job "publish" after Chris's Approve (NO-SILENT-RELEASE).
+      - name: Collect the signed APKs
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !inputs.diag
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           out=android/app/build/outputs/apk
           mkdir -p "$RUNNER_TEMP/apks"
@@ -249,7 +248,43 @@ jobs:
             if [ "$flavour" = "oros" ]; then name=oros.apk; else name="oros-$flavour.apk"; fi
             cp "$f" "$RUNNER_TEMP/apks/$name"
           done
-          if [ -z "$(ls -A "$RUNNER_TEMP/apks")" ]; then
+          (cd "$RUNNER_TEMP/apks" && for a in *.apk; do [ -e "$a" ] && sha256sum "$a" > "$a.sha256"; done; true)
+          ls -l "$RUNNER_TEMP/apks"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !inputs.diag
+        with:
+          name: signed-apks
+          path: ${{ runner.temp }}/apks/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  # NO-SILENT-RELEASE (Chris 2026-12-25): the APKs reach the android-apks
+  # release only after Chris's Approve in the environment "release"
+  # (required reviewer koulaxizis). A newer build replaces an older one
+  # that still waits, so there is at most one Approve to give.
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !inputs.diag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    concurrency:
+      group: android-publish
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: signed-apks
+          path: ${{ runner.temp }}/apks
+        continue-on-error: true
+      - name: Publish APKs to the android-apks release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! ls "$RUNNER_TEMP"/apks/*.apk >/dev/null 2>&1; then
             echo "::notice::No signed APKs: nothing published."
             exit 0
           fi
@@ -258,9 +293,6 @@ jobs:
           if ! gh release view android-apks >/dev/null 2>&1; then
             gh release create android-apks --target "$GITHUB_SHA" --prerelease --latest=false --title "orOS Android apps" --notes "$notes"
           fi
-          # A .sha256 beside every APK (same as orOS Portable), so a
-          # download can be checked: sha256sum -c oros.apk.sha256
-          (cd "$RUNNER_TEMP/apks" && for a in *.apk; do sha256sum "$a" > "$a.sha256"; done)
           gh release upload android-apks "$RUNNER_TEMP"/apks/*.apk "$RUNNER_TEMP"/apks/*.apk.sha256 --clobber
           gh release edit android-apks --title "orOS Android apps $ver" --notes "$notes"
           ls -l "$RUNNER_TEMP/apks"
