@@ -15035,6 +15035,13 @@
       rule.on = false;
       app = "automations"; call = ["automations", { newRule: rule }];
       note = "The rule is in the Automations editor on the owner's screen, turned off; the owner saves it and turns it on there.";
+      // RULE-KEEP (Chris 2026-12-24): saved at once in the list, off, so
+      // many proposals arrive together and none replaces another in the
+      // editor; an off rule never runs, and the owner turns each on.
+      var AH = shell() && shell().orosAutomations;
+      if (AH && typeof AH.addOff === "function") {
+        run = function () { var id = AH.addOff(rule); if (id) note = "Saved in Automations, turned off (" + id + "); nothing runs until the owner turns it on there."; return !!id; };
+      }
     } else if (ui.k === "nl") {
       var n = C.normNewsletter(ui.args);
       if (!n.ok) return { ok: false, c: n.err };
@@ -15059,7 +15066,7 @@
     if (why) return { ok: false, c: why };
     var done = run ? run() : runEntry({ call: { fn: "openAt", args: call } });
     if (!done) return { ok: false, c: "The app could not do it on the device." };
-    return { ok: true, a: [app], k: 1, c: JSON.stringify({ done: "opened", app: app, note: note }) };
+    return { ok: true, a: [app], k: 1, c: JSON.stringify({ done: ui.k === "rule" && /^Saved/.test(note) ? "saved" : "opened", app: app, note: note }) };
   }
   // book_cover through the gate: Layout's Book cover window opens on the
   // owner's screen with the details and (LY-G7) the pictures given as

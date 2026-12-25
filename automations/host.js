@@ -464,6 +464,7 @@
     var said = typeof text === "string" ? text.replace(/\s+/g, " ").trim().slice(0, 300) : "";
     var sig = { kind: kind, name: name, key: key, text: said };
     if (typeof num === "number" && isFinite(num)) sig.n = num;
+    if (ref && C.bridgeEvent(name) && typeof ref.folder === "string") sig.dir = ref.folder.slice(0, 1024);   // DIR-1
     var data = read(), local = readLocal(), now = Date.now(), apps = installed(), l = lang(), n = 0;
     var today = C.ymdOf(now);
     if (local.day !== today) { local.day = today; local.cnt = {}; }
@@ -656,7 +657,21 @@
     installed: installed,
     appName: appName,
     onChange: onChange,
-    routines: function () { routinesTick(); return root.orosRoutineHost || null; }
+    routines: function () { routinesTick(); return root.orosRoutineHost || null; },
+    // RULE-KEEP: a rule proposed through orOS Gate goes straight into the
+    // list, always off. → its id, or "" (refused: a bad rule). Outward
+    // addresses lose their allow mark: only the person allows them, in the editor.
+    addOff: function (raw) {
+      var draft = JSON.parse(JSON.stringify(raw || {}));
+      delete draft.id;
+      draft.on = false;
+      draft.src = "gate";
+      (Array.isArray(draft["do"]) ? draft["do"] : []).forEach(function (a) { if (a) delete a.ok; });
+      var res = C.put(read(), draft, Date.now());
+      if (!res.rule || res.rule.on) return "";
+      if (save(res.data) === false) return "";
+      return res.rule.id;
+    }
   };
   root.orosEvents = events;
   registerSlice();
