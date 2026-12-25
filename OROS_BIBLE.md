@@ -16633,3 +16633,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 11.06.00 — Project bench for the Dashboard and orOS Gate (BENCH-1, #1659)
+- **Why:** village list Λ16 «Πάγκος έργων» (Chris via the Koulaxizis project 2026-12-23 21:10Z) and Writer for the creative corner Λ49 (23:22Z); decision in Part IX 2026-12-23.
+- **Changes:** `today/bench.js` (new, pure: Studio, Montage, Layout, Writer → names, times, state, length/pages/words, counts, music shelf; never contents); Dashboard widget `bench` (today.js, host.js `benchWork`, layout.js, today.css); device tool `projects_bench` (assistant/core.js `TOOL_BENCH`, `GATE_TOOLS`; assistant.js `benchTool`, `RT_READ`; gate/gate.js `ACT_TOOLS` + closed copy); `byhand.json`; help EN/EL. No relay change.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; `sw.js` precache `today/bench.js`.
+- **Verified:** tests/today-bench.test.js and the tool-count tests after merging main 10.94.00; Playwright Chromium (LANG=C.UTF-8, 360 px and 1280 px EL): the card, a click opens Studio; `projects_bench` through the real hidden Gate frame. Not tested: a real phone, Safari, a live Gate call with orOS closed.

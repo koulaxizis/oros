@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.06.00
+- **Dashboard: a Project bench.** A new card lists your songs and audiobook parts in Studio, videos in Montage, documents in Layout and texts in Writer, newest first, with their length, pages or words, when you last worked on them and whether they are in progress, resting or empty. A row opens the project in its app. On the large sizes a music shelf follows: each audiobook, your songs, and each video with music. It shows names, times and counts only, and hides during Sensitive work. Claude can read the same list through orOS Gate (`projects_bench`), also while orOS is closed.
+
 ## Version 10.94.00
 - **Automations: Claude's rules wait for you, and two new choices.** Rules that Claude proposes through orOS Gate are saved at once, turned off and marked `From Claude`. `Turn on Claude's rules` switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example `The first` Thursday of the month. A rule for new files in a computer folder can follow just one folder with `Only from this folder`. See [Automations](help:a/automations).
 
