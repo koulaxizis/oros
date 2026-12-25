@@ -196,7 +196,7 @@
     en: { "pub.banner": "This form was made by someone who uses orOS, not by orOS. Never enter passwords, PINs or card numbers in a form." },
     el: { "pub.banner": "Αυτή τη φόρμα τη δημιούργησε κάποιος που χρησιμοποιεί το orOS, όχι το orOS. Μη γράφετε ποτέ κωδικούς, PIN ή αριθμούς καρτών σε φόρμα." }
   };
-  // German and other pack languages: i18n/<code>/forms.js "pub.banner"
+  // Pack languages: i18n/<code>/forms.js "pub.banner"
   // (the page loads ../../i18n.js with data-app="forms").
   function bannerText(lang) {
     if (STR[lang]) return STR[lang]["pub.banner"];

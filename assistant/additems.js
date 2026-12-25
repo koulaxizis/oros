@@ -99,10 +99,10 @@
     "lbl-personal": ["Personal", "Προσωπικό"], "lbl-work": ["Work", "Εργασία"], "lbl-family": ["Family", "Οικογένεια"]
   };
   var BM_ROOT = "unsorted";
-  var BM_ROOT_NAMES = ["Unsorted", "Αταξινόμητα", "Unsortiert"];
-  var BM_ROOT_SHOW = { en: 0, el: 1, de: 2 };
+  var BM_ROOT_NAMES = ["Unsorted", "Αταξινόμητα"];
+  var BM_ROOT_SHOW = { en: 0, el: 1 };
   var NT_SEED = "nb-default";
-  var NT_SEED_NAMES = { en: "Notes", el: "Σημειώσεις", de: "Notizen" };
+  var NT_SEED_NAMES = { en: "Notes", el: "Σημειώσεις" };
   // todo.js ITEM_FIELDS / XF_FIELDS / canonItem key order
   var TD_FIELDS = ["text", "done", "due", "notes", "labels", "info", "recurrence"];
   var TD_KEYS = ["id", "text", "done", "due", "notes", "labels", "info", "recurrence", "mtime", "om", "pos"];
@@ -1207,16 +1207,16 @@
     });
     return hit;
   }
-  // CRM's built-in stage labels (crm/crm.js, i18n/de/crm.js "stage.*"),
+  // CRM's built-in stage labels (crm/crm.js "stage.*"),
   // so "Πρόταση" or "proposal" finds the stage the board shows.
   var STAGE_NAMES = {
-    "new": ["New", "Νέα", "Neu"], contact: ["Contacted", "Επικοινωνία", "Kontaktiert"],
-    proposal: ["Proposal", "Πρόταση", "Angebot"], nego: ["Negotiation", "Διαπραγμάτευση", "Verhandlung"],
-    won: ["Won", "Κερδήθηκε", "Gewonnen"], lost: ["Lost", "Χάθηκε", "Verloren"]
+    "new": ["New", "Νέα"], contact: ["Contacted", "Επικοινωνία"],
+    proposal: ["Proposal", "Πρόταση"], nego: ["Negotiation", "Διαπραγμάτευση"],
+    won: ["Won", "Κερδήθηκε"], lost: ["Lost", "Χάθηκε"]
   };
   function stageShow(id, lang) {
     var n = STAGE_NAMES[id];
-    return n ? n[lang === "el" ? 1 : lang === "de" ? 2 : 0] : id;
+    return n ? n[lang === "el" ? 1 : 0] : id;
   }
   function crmStages(d, ctx) {
     var C = ctx && ctx.crm, out = [], lang = ctx && ctx.lang;

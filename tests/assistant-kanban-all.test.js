@@ -176,9 +176,6 @@ test("KB-DEL wiring: refs take delete for Kanban only, with a delete card in EN/
   assert.match(a, /askChange\(app\.name, \{ many: many, del: del, mkl: lb\.names, lbn: lbMany \? plans\.length : 0 \}, act\)/);   // GATE-LBL: new labels and bulk labels
   assert.match(a, /"chg\.ask\.manyDel": "Delete these \{n\} items from \{app\}\?"/);
   assert.match(a, /"chg\.ask\.manyDel": "Διαγραφή αυτών/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
-  assert.match(de, /"chg\.ask\.manyDel"/);
-  assert.match(de, /"chg\.textManyDel"/);
   const c = fs.readFileSync(path.join(ROOT, "assistant/core.js"), "utf8");
   assert.match(c, /delete: several items of one app at once \(Kanban, To-Do, Calendar, Notes, Bookmarks, Contacts/);
 });
@@ -191,7 +188,6 @@ test("KB-PICK wiring: a multi-board import shows a tick per board and imports on
   assert.match(k, /addParsed\(boards\.length === parsed\.boards\.length \? parsed : Object\.assign\(\{\}, parsed, \{ boards: boards \}\)\)/);
   assert.match(k, /"import\.pick":\s+"Untick the boards you don't want\."/);
   assert.match(k, /"import\.pick":\s+"Ξετσέκαρε/);
-  assert.match(fs.readFileSync(path.join(ROOT, "i18n/de/kanban.js"), "utf8"), /"import\.pick"/);
 });
 
 // ---------- KB-MOVE: a card to another board ----------

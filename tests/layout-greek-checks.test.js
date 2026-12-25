@@ -100,19 +100,25 @@ test("T3: orOS Gate: setup greek_checks off | on, read-back greek_checks by stor
 });
 
 test("T3: every message in English, Greek and German; Layout loads the checker; the dialog and the report carry it", () => {
-  const LY = read("layout/layout.js"), DE = read("i18n/de/layout.js"), AS = read("assistant/assistant.js"), ADE = read("i18n/de/assistant.js");
+  const LY = read("layout/layout.js"), AS = read("assistant/assistant.js");
   G.RULES.forEach((r) => {
     const k = '"pf.gr_' + r + '"';
     assert.equal(LY.split(k).length - 1, 2, k + " EN+EL");
-    assert.ok(DE.includes(k), k + " DE");
   });
-  assert.equal(LY.split('"pc.gr"').length - 1, 2); assert.ok(DE.includes('"pc.gr"'));
+  assert.equal(LY.split('"pc.gr"').length - 1, 2); 
   ["ed.f.greek_checks", "ed.v.greek_checks.on", "ed.v.greek_checks.off"].forEach((k) => {
-    assert.equal(AS.split('"' + k + '"').length - 1, 2, k); assert.ok(ADE.includes('"' + k + '"'), k + " DE");
+    assert.equal(AS.split('"' + k + '"').length - 1, 2, k); 
   });
   const html = read("layout/index.html");
   assert.ok(html.indexOf("designkit/greekcheck.js") > html.indexOf("designkit/render.js"));
   assert.match(read("layout/panels.js"), /c: x\.chars \|\| ""/);
   assert.match(read("layout/proof.js"), /t\("pc\.gr"\)/);
   assert.match(read("layout/pdfout.js"), /o\.n = p\.n; o\.ex = p\.chars/);
+});
+
+test("a middle dot between spaces before a capital is a separator, not a raised stop with a space (T8)", () => {
+  assert.deepEqual(G.check("Γλαρόλυκοι · Ποίηση 13×20").map((f) => f.rule), []);
+  assert.deepEqual(G.check("Τόμος · 2").map((f) => f.rule), []);
+  // a space before a raised stop in running text is still found
+  assert.deepEqual(G.check("Ήρθε · και έφυγε.").map((f) => f.rule), ["space"]);
 });

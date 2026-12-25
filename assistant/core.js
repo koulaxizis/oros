@@ -2295,6 +2295,8 @@
       "plants (every plant: room, species, watering interval, last watered, next care days, late ones; ref), garage (every vehicle with km and this year's costs; renewals and service plans with due day or km and level; ref), " +
       "habits (every habit: schedule, goal, today done / to do / skipped, streak, best streak, score; ref), scanpdf (signature requests: document, signer, status waiting / signed / declined / revoked / expired, sent, expires, answered; never an e-mail or link), " +
       "transfer (the History: sent and received, files, size, device, path; never the files), whiteboard (every board with how many notes, shapes, arrows, drawings and pictures, and the texts of notes, shapes, frames and arrow labels with a ref; with board only that board). " +
+      "atelier lists the automations saved in Atelier (name, every step in words and as data, steps this orOS cannot run, last change, and saved_from_draft_of when the user saved a propose_automation draft; they run only when the user starts them with Run in the app, so no on/off and no last run). " +
+      "photolab lists the automations saved in Photo Lab the same way. layout also lists Layout's automations (under automations). " +
       "automations lists every rule in words (with a ref; on or off) and this device's recent runs: when, which rule, whether it was a time or something that happened, and what came of it (notice shown, notices off, skipped because an app is missing, opened); use it for 'why did this run?' and to suggest a better rule with propose_rule. " +
       "cards (when list_apps shows it): what the user's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only of the apps you may read; good for 'what do I have today?'. " +
       "The user sees the summary first and may hold it back.",
@@ -2951,7 +2953,8 @@
     name: "change_history",
     description: "What you (the assistant) added, changed or linked in the user's apps on this device in the last 30 days, newest first, " +
       "and whether the user undid it. Use it for questions like \"what did you change yesterday?\". The user sees the list as a card " +
-      "with Undo next to each change that can still be undone. To take a change back, call undo_change with its id.",
+      "with Undo next to each change that can still be undone. To take a change back, call undo_change with its id. " +
+      "It also lists, from every device, each automation the user saved from a propose_automation draft (what: automation saved by the owner, proposed_by); app_summary of the app lists its saved automations.",
     params: {
       type: "object",
       properties: {
@@ -3104,7 +3107,7 @@
   var RC_NUM = ["pct", "scale", "dpi", "t", "b", "i", "o", "bright", "contrast", "sat", "warmth", "tint", "fade", "sepia", "vignette",
                 "r", "amt", "v", "size", "opacity", "lead", "track",
                 "sb", "sa", "fi", "n", "page", "first", "last", "mm"];
-  var RC_BOOL = ["cs", "word", "copies", "stop", "bleed", "marks", "spreads", "mono", "up", "flow"];
+  var RC_BOOL = ["cs", "word", "copies", "stop", "bleed", "marks", "spreads", "mono", "up", "flow", "by_side"];
   function recipeTool(apps) {
     var props = { op: { type: "string", description: "The step's name (see the list above)." } };
     RC_STR.forEach(function (k) { props[k] = { type: "string" }; });
@@ -3119,7 +3122,7 @@
       description: "Write an automation: a named list of steps the user runs again and again in one app, " +
         "for example 'replace the date on every poster and download PNGs' or 'make every photo 1080 px, add my watermark, save as JPG'. " +
         "The user sees the steps in plain words and opens them in the app's editor, where they check them, save and press Run; " +
-        "nothing is saved or run by this call. Use only these steps and fields (any not listed is refused):\n" +
+        "nothing is saved or run by this call; once the user saves it, change_history lists the save and app_summary of the app lists it. Use only these steps and fields (any not listed is refused):\n" +
         (SH ? SH.forModel(apps) : ""),
       params: {
         type: "object",
@@ -3139,22 +3142,24 @@
   // sees it in plain words and opens it in the Automations editor,
   // where they check and save it; nothing is saved by this call.
   // Passwords is never a source or a target (AUTO-4).
-  var RULE_WHEN = ["day", "month", "year", "once", "open", "notice", "event"];
+  var RULE_WHEN = ["day", "month", "year", "once", "open", "notice", "event", "manual"];
   var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record"];
   // BR-EV-2 (2026-11-17): events of Forms, Billing, Kanban, Stock, Scan PDF and Transfer.
   var RULE_EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file",
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
-                     "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received"];
+                     "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received",
+                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict"];   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
   var TOOL_RULE = {
     name: "propose_rule",
     description: "Write an automation rule for the Automations app: when something happens, do some steps. " +
-      "when.type: day (every day, or only on weekdays; at HH:MM), month (day_of_month 1-31, -1 = last day; at), year (date MM-DD; at), " +
-      "once (date YYYY-MM-DD; at), open (when orOS opens), notice (a notice arrives from app, any app when app is empty; word = only when it has this word), " +
+      "when.type: day (every day, or only on weekdays; at HH:MM), month (day_of_month 1-31, -1 = last day; or week_of_month 1-4 / -1 = last with weekday 0 Sunday … 6 Saturday, e.g. the first Thursday; at), year (date MM-DD; at), " +
+      "once (date YYYY-MM-DD; at), open (when orOS opens), manual (only when the owner taps Run), notice (a notice arrives from app, any app when app is empty; word = only when it has this word), " +
       "event (event: todo.done = a task is done, habits.done = a habit is ticked, water.goal = the water goal is reached, fitness.done = a workout ends, webhook.in = the incoming webhook set up in Automations gets a message, bridge.pdf / bridge.photo / bridge.file = a new PDF, photo or other file lands in a folder Bridge watches on the computer; timesheet.start / timesheet.stop = a Timesheet timer starts / stops; event.soon = minutes_before (1-120) an event of the day starts; goal.sales = today's till sales in Stock reach goal; goal.spent = this month's spending in Budget passes goal (goal in money units, required for goal.*); base.add / base.change = a record is added / a field changes in Base, text 'Base › Table · Title · Field: value'; " +
       "forms.answer = a form gets a new answer (text: the form's title); invoices.paid = an invoice is paid in full (text 'number · client · total'); " +
-      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); " +
+      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); " +
+      "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); " +
       "stock.low = a product falls to its reorder level in Stock (text 'product · quantity'); scanpdf.signed = a signature request comes back signed (text 'document · signer'); " +
-      "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* and in the text for base.*, not used for event.soon or goal.*). " +
+      "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* (folder = only files from that watched folder, e.g. C:\\Users\\me\\Documents\\Invoices) and in the text for base.*, matched in the title for event.soon and event.ahead, not used for goal.*). " +
       "For notice and event rules only_days and from/to (HH:MM) limit when it runs. " +
       "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional), event (title, days_later, start HH:MM: a Calendar event), " +
       "note (title, text), mail (subject, body, to: a draft), budget (amount in euros, income true for money in, note), open (app id), timer (minutes, label), ask (text: a question for the Assistant), " +
@@ -3164,7 +3169,7 @@
       "card (a Kanban card: title, board and column = names, optional, note), crm (a CRM history entry: text, kind = call, mail, meet, msg or note, customer = a name, optional; " +
       "without one CRM guesses it from the text), record (a Base record: text = its name, table = a table name, optional): the app opens filled in and the user saves it there. " +
       "Texts may use {date}, {weekday}, {month}, {year}, and {text} = the notice or event's words. " +
-      "The user sees the rule on a card and opens it in Automations, where they check and save it; nothing is saved or run by this call, so never say it is set. " +
+      "The user sees the rule on a card. Through orOS Gate, the card's button saves it in Automations turned off (marked From Claude); in the Assistant it opens in Automations to check and save. It never runs until the owner turns it on there, and nothing is saved by this call itself, so never say it is set or on. " +
       "Passwords can never be used.",
     params: {
       type: "object",
@@ -3175,10 +3180,14 @@
           at: { type: "string", description: "HH:MM, 24 hours." },
           weekdays: { type: "array", items: { type: "number" }, description: "day: 0 Sunday … 6 Saturday; empty = every day." },
           day_of_month: { type: "number" },
+          week_of_month: { type: "number", description: "month: 1-4 = the first … fourth, -1 = the last weekday of the month (with weekday)." },
+          weekday: { type: "number", description: "month with week_of_month: 0 Sunday … 6 Saturday." },
+          folder: { type: "string", description: "bridge.*: only files from this watched folder on the computer." },
           date: { type: "string" },
           app: { type: "string", description: "notice: the app id the notice comes from." },
           event: { type: "string", "enum": RULE_EVENTS.slice() },
           minutes_before: { type: "number", description: "event.soon: 1-120, default 10." },
+          days_before: { type: "number", description: "event.ahead: 1-60, default 7." },
           goal: { type: "number", description: "goal.sales / goal.spent: the amount in money units (euros)." },
           word: { type: "string" },
           only_days: { type: "array", items: { type: "number" } },
@@ -3913,6 +3922,26 @@
     name: "newsletter_subscribers",
     description: "Adds people to a Newsletter list through Newsletter's own import rules: someone already on it stays as they are; someone who unsubscribed, bounced or was deleted for good is never added again; people with status off, bounce or spam are only marked left or kept out for good. basis optin: Newsletter sends each new person an e-mail to confirm, double opt-in; consent or customer need consent_note. Counts only come back, never an address. The user applies it on a card; nothing is saved before that. The card has Undo.",
     params: {"type":"object","properties":{"list":{"type":"string","description":"The list's name or id; may be left out when Newsletter has one list."},"people":{"type":"array","minItems":1,"maxItems":1000,"items":{"type":"object","properties":{"email":{"type":"string","maxLength":254,"description":"The person's e-mail address."},"name":{"type":"string","maxLength":120,"description":"Their name, if known."},"tags":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":40},"description":"Their tags (groups pick subscribers by tag), e.g. [\"Πελάτες\"]."},"language":{"type":"string","enum":["en","el"],"description":"The language they read."},"status":{"type":"string","enum":["on","off","bounce","spam"],"description":"Their status on the other platform: on (default), off = unsubscribed, bounce, spam; anything but on is never added."}},"required":["email"],"additionalProperties":false}},"basis":{"type":"string","enum":["optin","consent","customer"],"description":"optin: they get an e-mail to confirm, double opt-in; consent: they already agreed (e.g. confirmed on another platform); customer: your customers."},"consent_note":{"type":"string","maxLength":120,"description":"Required with consent or customer: where and when they agreed, e.g. \"MailerLite group Customers, confirmed, export 2026-12-15\"."},"source":{"type":"string","enum":["manual","platform","shop","csv","form"],"description":"Where they come from (platform: another newsletter platform)."},"tags":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":40},"description":"Tags added to everyone in this call."}},"required":["people","basis"],"additionalProperties":false}
+  };
+
+  // NL-TOOLS (Chris 2026-12-22): the gate's newsletter_series and
+  // newsletter_issues, same names and arguments, with gate/gate.js's
+  // nlSeriesRead / nlSeries / nlIssuesRead / nlIssues after Apply on a card;
+  // Undo with nlGroupsUndo.
+  var TOOL_NL_SERIES = {
+    name: "newsletter_series",
+    description: "Newsletter's series of mails: templates sent a number of days after someone enters (trigger signup, tag, order or no_order). " +
+      "Without series: each list's series with their mails and people counts (in it, finished, left, late), and the templates. " +
+      "With series: makes or changes series by name, all or none; it never turns one on (the user does, in Newsletter); a new trigger or tag turns one off, turn_off turns one off. " +
+      "The user applies it on a card; nothing is saved before that. The card has Undo.",
+    params: {"type":"object","properties":{"list":{"type":"string","description":"The list's name or id; may be left out when Newsletter has one list."},"series":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","properties":{"name":{"type":"string","maxLength":120,"description":"The series' name, e.g. \"Welcome\"; an existing series of the list by this name is changed."},"new_name":{"type":"string","maxLength":120,"description":"Renames the existing series to this."},"trigger":{"type":"string","enum":["signup","tag","order","no_order"],"description":"What starts it (default signup for a new series)."},"tag":{"type":"string","maxLength":40,"description":"trigger tag: the tag that starts it."},"include_current":{"type":"boolean","description":"trigger tag: also people who already have the tag when the owner turns it on (default false)."},"first_order_only":{"type":"boolean","description":"trigger order: only after a person's first order."},"again_months":{"type":"integer","minimum":0,"maximum":36,"description":"trigger order: a person gets it again after a new order at least this many months after the last time (0 = only once)."},"months":{"type":"integer","minimum":3,"maximum":60,"description":"trigger no_order: months without an order (default 12)."},"per_day":{"type":"integer","minimum":1,"maximum":500,"description":"trigger no_order: at most this many people start it a day (default 20)."},"steps":{"type":"array","minItems":1,"maxItems":10,"description":"The mails, required for a new series: each a template (its name) and the days after the start (0 = the same day).","items":{"type":"object","properties":{"template":{"type":"string","maxLength":120,"description":"The template's name or id."},"days":{"type":"integer","minimum":0,"maximum":365,"description":"Days after the start."}},"required":["template","days"],"additionalProperties":false}},"turn_off":{"type":"boolean","description":"true: turns the series off (no more of its mails until the owner turns it on again)."}},"required":["name"],"additionalProperties":false}}},"additionalProperties":false}
+  };
+  var TOOL_NL_ISSUES = {
+    name: "newsletter_issues",
+    description: "Newsletter's issues and templates. Without save_as_template or new: each list's issues with status, dates, how many got it and how many unsubscribed, bounced or marked spam afterwards (no opens or clicks), and the template names. " +
+      "save_as_template keeps an issue as a template; new makes a template or a draft issue from HTML (cleaned by Newsletter). A draft is never sent from here. " +
+      "The user applies it on a card; nothing is saved before that. The card has Undo.",
+    params: {"type":"object","properties":{"list":{"type":"string","description":"The list's name or id (reading: one list; new draft: its list); may be left out when Newsletter has one list."},"status":{"type":"string","enum":["draft","sched","sending","paused","sent"],"description":"Reading: only issues with this status."},"limit":{"type":"integer","minimum":1,"maximum":100,"description":"Reading: at most this many issues per list (default 30)."},"save_as_template":{"type":"object","description":"Keeps an issue as a template.","properties":{"issue":{"type":"string","maxLength":200,"description":"The issue's id or subject."},"name":{"type":"string","maxLength":120,"description":"The template's name (default the subject)."}},"required":["issue"],"additionalProperties":false},"new":{"type":"object","description":"Makes a template or a draft issue from HTML.","properties":{"as":{"type":"string","enum":["template","draft"],"description":"template, or a draft issue of the list."},"name":{"type":"string","maxLength":120,"description":"The template's name (default the subject)."},"subject":{"type":"string","maxLength":200,"description":"The subject line."},"preheader":{"type":"string","maxLength":200,"description":"The short text shown after the subject in the inbox."},"html":{"type":"string","maxLength":56000,"description":"The e-mail's HTML (the whole call must stay under about 60 KB)."},"text":{"type":"string","maxLength":6000,"description":"Its plain-text version (optional; left out, Newsletter makes it from the HTML)."}},"required":["as","subject","html"],"additionalProperties":false}},"additionalProperties":false}
   };
 
   // AS-SHOP W1 (Chris 2026-11-23): the user's own WooCommerce shop of
@@ -5482,7 +5511,7 @@
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
     if (opts.invReceived) out.push(TOOL_INV_RECEIVED);   // GATE-PAR #18
     if (opts.stockGate) out.push(TOOL_STOCK_COUNT, TOOL_STOCK_SYNC);   // GATE-PAR #17
-    if (opts.nlGroups) out.push(TOOL_NL_GROUPS, TOOL_NL_SUBS);   // NL-GROUPS
+    if (opts.nlGroups) out.push(TOOL_NL_GROUPS, TOOL_NL_SUBS, TOOL_NL_SERIES, TOOL_NL_ISSUES);   // NL-GROUPS
     if (opts.data && opts.edits && Object.keys(opts.edits).length) out.push(readAppTool(Object.keys(opts.edits)), editTool(opts.edits));
     if (opts.recipes && opts.recipes.length && share()) out.push(recipeTool(opts.recipes));
     if (opts.newsletter) out.push(TOOL_NEWSLETTER, TOOL_NL_CHECK);
@@ -5635,8 +5664,8 @@
   // one. Hits carry labels: [names] from apps that have labels (an app
   // whose hits carry none has no labels and drops out). Names compare
   // without case and accents; the seed labels (Personal, Work, Family)
-  // answer to their English, Greek and German names.
-  var LABEL_SEEDS = [["personal", "προσωπικο", "privat"], ["work", "εργασια", "arbeit"], ["family", "οικογενεια", "familie"]];
+  // answer to their English and Greek names.
+  var LABEL_SEEDS = [["personal", "προσωπικο"], ["work", "εργασια"], ["family", "οικογενεια"]];
   function foldLabel(s) {
     return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   }
@@ -5828,7 +5857,7 @@
                (opts.tz ? " (" + opts.tz + ")" : "");
     var lines = [
       "You are the assistant inside orOS, an offline-first personal operating system that runs in the browser, with apps for notes, tasks, calendar, contacts, documents, money, health and more.",
-      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek", de: "German" }[opts.lang] || "English") +
+      "Now: " + when + ". The orOS interface language is " + ({ el: "Greek" }[opts.lang] || "English") +
         "; answer in the language the user writes in.",
       "Keep answers short and practical. You may use simple Markdown: **bold**, lists, `code`, code blocks. No tables, no images, no HTML.",
       // AS-EL (Chris 2026-11-27: «σπορά λέξεων», «Κάλλιστα κατάσταση», «ο στυλ»)
@@ -5925,6 +5954,11 @@
     if (!opts.builtin && !opts.chatOnly && opts.history) {
       lines.push("Questions about what you changed before (\"what did you change yesterday?\", \"undo what you added to my calendar\") are answered with change_history: it lists what was added, changed or linked on this device in the last 30 days. " +
         "Tell it from the result, briefly. When the user asks you to undo something you changed, call undo_change (last: true for what you just did, or ids from change_history): the user presses Undo once on its card. Changes from other devices or older than 30 days are not there.");
+    }
+    // ASK-AI (Chris 2026-12-21): the right-click menu's "Ask the AI to…"
+    if (!opts.builtin && opts.data) {
+      lines.push("A message whose first line is in square brackets came from the right-click menu of an app: that line (in the user's language) names the app, what the user right-clicked, its ids (read_in_app's element, clip, track or item ids), its document and its ref (read_item / change_item). " +
+        "The words after it are about exactly that: act on it only, in that app (read_in_app, then edit_in_app with those ids; change_item for a ref). In an app without read_in_app (To-Do, Calendar, Kanban, Notes, Budget, Contacts, Files…) find the item with search_data by its app and the words in quotes, then change it with change_item or that app's own tool with the ref it returns. When the line says read only, change nothing and answer.");
     }
     if (!opts.builtin && opts.edits && opts.edits.length) {
       lines.push("To change anything in the user's documents in " + opts.edits.join(", ") + " (texts, fonts, colours, photos, positions, layers, pages, backgrounds, bleed), read the document with read_in_app and change it with edit_in_app; never give the user manual steps for what a command does. " +
@@ -6778,9 +6812,23 @@
     });
     return { ok: true, list: hits.slice(0, HIST_SHOW), more: Math.max(0, hits.length - HIST_SHOW) };
   }
+  // RC-SAVED (Glarolykoi inbox 2026-12-22): every automation the owner
+  // saved from a draft of propose_automation (recipes/core.js sv), as
+  // change_history entries. They come from the synced slice, so every
+  // device lists them; nothing to undo (the owner deletes it in the app).
+  function histSaved(raw, R) {
+    if (!R || typeof R.merge !== "function") return [];
+    return R.merge(raw).list.filter(function (r) { return !!r.sv; }).map(function (r) {
+      return { id: "rcs" + r.id.slice(3), at: r.sv.t, app: r.app, name: "", kind: "saved", items: [line(r.nm, 120) || "\u2014"], n: 1, st: "saved", by: r.sv.by };
+    });
+  }
   // What the model hears: no undo data, never more than the titles.
   function histForModel(list, now) {
     return list.map(function (e) {
+      if (e.kind === "saved") {   // RC-SAVED
+        return { when: localDay(e.at) + " " + localTime(e.at), app: e.app, what: "automation saved by the owner", items: e.items,
+                 proposed_by: e.by === "claude" ? "Claude (orOS Gate, propose_automation)" : "the Assistant (propose_automation)", can_undo: false };
+      }
       var o = { when: localDay(e.at) + " " + localTime(e.at), app: e.app, what: e.kind === "change" ? (e.act || "update") : e.kind, items: e.items };
       if (e.title && e.kind === "change") o.title = e.title;
       if (e.n > e.items.length) o.more_items = e.n - e.items.length;
@@ -6999,8 +7047,11 @@
     if (mentions.some(function (a) { return typeof a === "string" && AC.BLOCKED_APPS[a.toLowerCase()]; })) return { ok: false, err: "Passwords can never be used in a rule." };
     var when = { t: wn.type, at: wn.at, wd: wn.weekdays, md: wn.day_of_month, date: wn.date, app: wn.app || "", ev: wn.event, word: wn.word };
     if (wn.event === "event.soon" && wn.minutes_before !== undefined) when.min = wn.minutes_before;
+    if (wn.event === "event.ahead" && wn.days_before !== undefined) when.days = wn.days_before;
+    if (wn.type === "month" && wn.week_of_month !== undefined && wn.week_of_month !== null) { when.nth = wn.week_of_month; when.wdn = wn.weekday; delete when.md; }
+    if (typeof wn.folder === "string" && wn.folder.trim()) when.dir = wn.folder;
     if (AC.GOALS && AC.GOALS[wn.event]) when.amount = typeof wn.goal === "number" && wn.goal > 0 ? Math.round(wn.goal * 100) : 0;
-    if (!AC.cleanWhen(when)) return { ok: false, err: "when is not valid (check type, at, date, day_of_month, app, event, or goal for goal.*)." };
+    if (!AC.cleanWhen(when)) return { ok: false, err: "when is not valid (check type, at, date, day_of_month or week_of_month with weekday, app, event, or goal for goal.*)." };
     if (when.t === "notice" && when.app && has && !has(when.app)) return { ok: false, err: "the app " + when.app + " is not installed." };
     if (!steps.length) return { ok: false, err: "give at least one step." };
     if (steps.length > AC.MAX_ACTIONS) return { ok: false, err: "at most " + AC.MAX_ACTIONS + " steps." };
@@ -7031,7 +7082,7 @@
       acts.push(c);
     });
     if (bad.length) return { ok: false, err: bad.join(" ") };
-    var raw = { id: "new", name: args.name, on: true, when: when, "do": acts };
+    var raw = { id: "new", name: args.name, on: false, when: when, "do": acts };   // comes in off (Chris 2026-12-24)
     if (when.t === "notice" || when.t === "event") raw["if"] = { wd: wn.only_days, from: wn.from, to: wn.to };
     var rule = AC.cleanRule(raw);
     if (!rule) return { ok: false, err: "the rule is not valid." };
@@ -7184,7 +7235,7 @@
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey, PRICES: PRICES, estCost: estCost, orBalance: orBalance,
     toolsFor: toolsFor, TOOL_RHYTHMS: TOOL_RHYTHMS, rhythmsAnswer: rhythmsAnswer, RHY_MAX: RHY_MAX, RHY_BYTES: RHY_BYTES, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_INV_RECEIVED: TOOL_INV_RECEIVED, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
-    DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
+    DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histSaved: histSaved, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,
     GONE_FILE: GONE_FILE, GONE_DAYS: GONE_DAYS, GONE_MAX: GONE_MAX, TOMB_KEEP: TOMB_KEEP,

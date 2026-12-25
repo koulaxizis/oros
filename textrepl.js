@@ -554,7 +554,7 @@
   }
 
   // ---------- 4. Public API ----------
-  // host = { lang() → "en"|"el"|"de", toast(kind, msg) }
+  // host = { lang() → "en"|"el", toast(kind, msg) }
   function attach(h) {
     if (host) return;
     host = h || {};

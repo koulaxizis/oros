@@ -499,7 +499,16 @@
   }
 
   /* ----- Mini Markdown parser ----- */
+  // AUT-5: $...$ / $$...$$ in Markdown become Writer's equation spans
+  // (../mathkit/mathkit.js), the rest goes through the usual rules.
   function ioMdInline(s) {
+    const M = root.OrosMath;
+    if (!M || !M.has(s)) return ioMdText(s);
+    return M.split(s).map(p => p.t !== 'math' ? ioMdText(p.v) :
+      '<span class="om-math' + (p.display ? ' om-display' : '') + '" data-tex="' + escAttr(p.tex) +
+      '" contenteditable="false">' + esc(p.display ? '$$' + p.tex + '$$' : '$' + p.tex + '$') + '</span>').join('');
+  }
+  function ioMdText(s) {
     s = esc(s);
     // esc() leaves quotes alone → attribute values MUST be quote-escaped
     // (`[x](a"onmouseover=…)` used to break out of href="…").
@@ -541,8 +550,8 @@
       let html = '', para = [], i = from;
       const flush = () => {
         if (para.length) {
-          const a = ioMdAlign(para.join(' '));
-          html += '<p' + a[1] + '>' + ioMdInline(a[0]) + '</p>';
+          const a = ioMdAlign(para.join(' ').replace(/\u2028\s*$/, ''));
+          html += '<p' + a[1] + '>' + ioMdInline(a[0]).replace(/\u2028 ?/g, '<br>') + '</p>';
           para = [];
         }
       };
@@ -624,7 +633,9 @@
           i++; continue;
         }
         if (!L.trim()) { flush(); i++; continue; }
-        para.push(L.trim());
+        // a line ending in two spaces or a backslash breaks the line
+        // there (CommonMark hard line break)
+        para.push(/(?: {2,}|\\)$/.test(L) ? L.replace(/\\$/, '').trim() + '\u2028' : L.trim());
         i++;
       }
       flush();

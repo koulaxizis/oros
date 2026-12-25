@@ -94,7 +94,6 @@ test("PW-CLIP pages: Passwords and the generator copy secrets through the app, u
   assert.match(pm, /return writeClip\(text\)\.then/, "fallback: the web copy");
   assert.match(pm, /if \(clip\.app\) \{[\s\S]*?p\.clipClear\(\)/, "Lock clears the app's copy");
   assert.match(pm, /toast\(t\(how === "app" \? "c\.copiedHidden" : "c\.copied"\)\)/, "the toast says which way it went");
-  assert.match(read("i18n", "de", "passwords.js"), /"c\.copiedHidden":/);
   const gen = read("passwords", "passwords.js");
   assert.match(gen, /p\.clip\(value, prefs\.clear \? CLEAR_MS : 0\)/);
   for (const f of ["help.en.txt", "help.el.txt"]) assert.match(read("passwords", f), /Android/, f);

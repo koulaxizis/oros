@@ -89,4 +89,47 @@
     <string name="nfc_again">Η κάρτα δεν διαβάστηκε. Κράτησέ την ακίνητη λίγο ακόμα ή δοκίμασε άλλο σημείο.</string>
     <string name="nfc_not_card">Αυτή δεν είναι κάρτα πληρωμής.</string>
     <string name="nfc_cancel">Άκυρο</string>
+    <!-- Files nearby (ΑΥΤ-7 NEAR-A) -->
+    <string name="nb_title">Αρχεία από κοντά</string>
+    <string name="nb_label">orOS Κοντά</string>
+    <string name="nb_intro">Στείλε και δέξου αρχεία από κινητά και υπολογιστές στο ίδιο Wi-Fi με LocalSend (δωρεάν, για κάθε σύστημα) ή orOS. Χωρίς internet, χωρίς λογαριασμό. Δουλεύει όσο είναι ανοιχτή αυτή η οθόνη.</string>
+    <string name="nb_on">Ενεργό. Οι κοντινές συσκευές βλέπουν αυτό το κινητό ως «%1$s».</string>
+    <string name="nb_wifi">Σύνδεσε το κινητό σε Wi-Fi (ή άνοιξε το hotspot του) για να βρεις κοντινές συσκευές.</string>
+    <string name="nb_busy">Άλλη εφαρμογή στο κινητό χρησιμοποιεί ήδη τη θύρα του LocalSend. Κλείσε το LocalSend εδώ και άνοιξε ξανά αυτή την οθόνη.</string>
+    <string name="nb_pick">Διάλεξε αρχεία</string>
+    <string name="nb_choose">Διάλεξε αρχεία και πάτησε μια συσκευή.</string>
+    <string name="nb_pin">PIN που ζητά η άλλη συσκευή</string>
+    <string name="nb_devices">Κοντινές συσκευές</string>
+    <string name="nb_none">Δεν βρέθηκε ακόμη συσκευή. Άνοιξε το LocalSend ή το orOS Κοντά στην άλλη συσκευή, στο ίδιο Wi-Fi, και ψάξε ξανά.</string>
+    <string name="nb_again">Ξανά αναζήτηση</string>
+    <string name="nb_stop">Διακοπή</string>
+    <string name="nb_where">Όσα δέχεσαι πάνε στις Λήψεις › orOS Nearby.</string>
+    <string name="nb_asking">Περιμένω να δεχτεί το %1$s…</string>
+    <string name="nb_sending">%1$s από %2$s προς %3$s</string>
+    <string name="nb_sent">Στάλθηκαν στο %1$s</string>
+    <string name="nb_sent_some">Στάλθηκαν %1$d από %2$d στο %3$s</string>
+    <string name="nb_declined">Το %1$s αρνήθηκε</string>
+    <string name="nb_fail_pin">Το %1$s ζητά PIN. Γράψ\' το επάνω και πάτησε ξανά τη συσκευή.</string>
+    <string name="nb_fail_busy">Το %1$s είναι απασχολημένο με άλλη μεταφορά. Δοκίμασε σε λίγο.</string>
+    <string name="nb_fail_fp">Το %1$s δεν είναι η συσκευή που δήλωσε. Δεν στάλθηκε τίποτα.</string>
+    <string name="nb_fail_gone">Το %1$s δεν απαντά. Είναι ακόμη στο ίδιο Wi-Fi;</string>
+    <string name="nb_fail">Η αποστολή στο %1$s δεν πέτυχε.</string>
+    <string name="nb_more">και %1$d ακόμη</string>
+    <string name="nb_accept">Αποδοχή</string>
+    <string name="nb_decline">Απόρριψη</string>
+    <string name="nb_receiving">Λήψη από %3$s: %1$d από %2$d</string>
+    <string name="nb_cancelled">Το %1$s σταμάτησε την αποστολή</string>
+    <string name="nb_failed">%1$d δεν έφτασαν ολόκληρα.</string>
+    <plurals name="nb_chosen">
+        <item quantity="one">%1$d αρχείο · %2$s</item>
+        <item quantity="other">%1$d αρχεία · %2$s</item>
+    </plurals>
+    <plurals name="nb_ask">
+        <item quantity="one">Το %1$s θέλει να σου στείλει %2$d αρχείο · %3$s</item>
+        <item quantity="other">Το %1$s θέλει να σου στείλει %2$d αρχεία · %3$s</item>
+    </plurals>
+    <plurals name="nb_received">
+        <item quantity="one">%1$d αρχείο από %2$s είναι στις Λήψεις › orOS Nearby</item>
+        <item quantity="other">%1$d αρχεία από %2$s είναι στις Λήψεις › orOS Nearby</item>
+    </plurals>
 </resources>

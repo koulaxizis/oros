@@ -96,7 +96,7 @@ test("audiotabs: Music opened for another tab goes there before it draws", () =>
 
 test("audiotabs: names in EN, EL and DE", () => {
   assert.equal(page("music", { lang: "el" }).T.word("radio"), "Ραδιόφωνο");
-  assert.equal(page("music", { lang: "de" }).T.word("music"), "Musik");
+  assert.equal(page("music", { lang: "de" }).T.word("music"), "Music");   // German left (LANG-0): English
   assert.equal(page("music", { lang: "xx" }).T.word("podcasts"), "Podcasts");
 });
 

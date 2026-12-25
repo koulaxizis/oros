@@ -31,7 +31,7 @@ test("queueOrder: song by song, each song's jobs as queued", () => {
 });
 
 test("Studio: queue buttons, dialog, the run writes into Renders and Stems, strings, help", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html");
   for (const id of ["export-rq", "export-rq-open", "sx-rq", "rq-dlg", "rq-list", "rq-none", "rq-status", "rq-go", "rq-stop", "rq-clear", "rq-close"])
     assert.ok(html.includes('id="' + id + '"'), id);
   assert.match(js, /var RQ_KEY = "oros-studio-rq"/);
@@ -42,9 +42,7 @@ test("Studio: queue buttons, dialog, the run writes into Renders and Stems, stri
   const keys = [...new Set((js.match(/"rq\.[a-zA-Z]+"/g) || []).map((s) => s.slice(1, -1)))].concat(["rq.title", "rq.hint", "rq.none", "rq.add", "rq.clear", "rq.stop", "rq.go", "ac.renderQueue"]);
   for (const k of new Set(keys)) {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(read("studio/help.en.txt").includes("## Render queue"));
   assert.ok(read("studio/help.el.txt").includes("## Ουρά εξαγωγών"));
-  assert.ok(read("i18n/de/help/studio.txt").includes("## Render-Warteschlange"));
 });

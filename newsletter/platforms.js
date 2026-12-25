@@ -44,6 +44,8 @@
       "plat.err.busy": "The platform asks to slow down. Try again in a minute.",
       "plat.err.notfound": "The group wasn't found on the platform. It may have been deleted there.",
       "plat.err.other": "Couldn't reach the platform. Try again later.",
+      "plat.tag": "Tag in this list", "plat.tagHint": "Optional. With a tag, only this list's subscribers with it are sent to the group, and people from the group get it here; link more groups with their own tags. Unsubscribes still travel both ways for everyone. Empty: the whole list.",
+      "plat.tagShow": "tag {g}", "plat.tagged": "{n} get the tag {g}",
       "p.mlite": "MailerLite", "p.mchimp": "Mailchimp", "p.brevo": "Brevo"
     },
     el: {
@@ -72,6 +74,8 @@
       "plat.err.busy": "Η πλατφόρμα ζητά να πάμε πιο αργά. Δοκίμασε ξανά σε ένα λεπτό.",
       "plat.err.notfound": "Το group δεν βρέθηκε στην πλατφόρμα. Ίσως διαγράφηκε εκεί.",
       "plat.err.other": "Δεν ήταν δυνατή η σύνδεση με την πλατφόρμα. Δοκίμασε αργότερα.",
+      "plat.tag": "Ετικέτα σε αυτή τη λίστα", "plat.tagHint": "Προαιρετικό. Με ετικέτα, στο group στέλνονται μόνο οι συνδρομητές της λίστας που την έχουν, και όσοι έρχονται από το group την παίρνουν εδώ· σύνδεσε κι άλλα groups με τη δική τους ετικέτα. Οι διαγραφές μεταφέρονται πάντα και προς τις δύο μεριές για όλους. Κενό: όλη η λίστα.",
+      "plat.tagShow": "ετικέτα {g}", "plat.tagged": "{n} παίρνουν την ετικέτα {g}",
       "p.mlite": "MailerLite", "p.mchimp": "Mailchimp", "p.brevo": "Brevo"
     }
   };
@@ -158,7 +162,7 @@
       mine.forEach(function (x) {
         var li = el("li", "plat-row");
         var txt = el("div", "plat-txt");
-        txt.appendChild(el("div", "plat-name", t("p." + x.p) + " · " + (x.gname || x.grp)));
+        txt.appendChild(el("div", "plat-name", t("p." + x.p) + " · " + (x.gname || x.grp) + (x.tag ? " · " + t("plat.tagShow", { g: x.tag }) : "")));
         var a = name[x.acct];
         txt.appendChild(el("div", "hint", [a ? a.name : "—", x.last ? t("last", { t: A.when(x.last) }) : t("never")].join(" · ")));
         li.appendChild(txt);
@@ -190,6 +194,13 @@
     dlg.appendChild(A.field(t("acct"), acctSel));
     var gBox = el("div");
     dlg.appendChild(gBox);
+    // N6: the group ↔ one tag of the list (several groups in one list)
+    var tagIn = el("input");
+    tagIn.type = "text";
+    tagIn.maxLength = C.LIM.tag;
+    tagIn.setAttribute("data-k", "plat.tag");
+    dlg.appendChild(A.field(t("plat.tag"), tagIn));
+    dlg.appendChild(el("p", "hint", t("plat.tagHint")));
     var msg = el("p", "dlg-text");
     msg.setAttribute("aria-live", "polite");
     dlg.appendChild(msg);
@@ -203,7 +214,10 @@
       if (!a || !g) return;
       var id = C.plinkId(l.id, a.id, g.id);
       if (plinksOf(l.id).some(function (x) { return x.id === id; })) { msg.textContent = t("already"); return; }
-      savePlink({ id: id, list: l.id, acct: a.id, p: a.p, grp: g.id, gname: g.name, last: 0 });
+      var rec = { id: id, list: l.id, acct: a.id, p: a.p, grp: g.id, gname: g.name, last: 0 };
+      var tg = tagIn.value.replace(/\s+/g, " ").trim().slice(0, C.LIM.tag);
+      if (tg) rec.tag = tg;
+      savePlink(rec);
       dlg.close();
       open();
     });
@@ -282,7 +296,7 @@
     var go = acts.lastChild;
     go.setAttribute("data-k", "plat.go");
     function locals() {
-      return C.subsOf(A.data(), l.id).map(function (s) { return { id: s.id, email: s.email, name: s.name, lang: s.lang, st: C.status(s) }; });
+      return C.subsOf(A.data(), l.id).map(function (s) { return { id: s.id, email: s.email, name: s.name, lang: s.lang, st: C.status(s), tags: s.tags }; });
     }
     function suppSet() {
       var sp = {};
@@ -290,12 +304,13 @@
       return function (e) { return !!sp[C.suppHash(e)]; };
     }
     function compute() {
-      plan = M.plan(locals(), remote, { pull: pull.box.checked, push: push.box.checked, supp: suppSet() });
+      plan = M.plan(locals(), remote, { pull: pull.box.checked, push: push.box.checked, supp: suppSet(), tag: x.tag || "" });
       // what Newsletter's own import would add (the limit, earlier leavers)
-      plan.imp = C.planImport(A.data(), l.id, plan.add, { basis: "consent", src: "platform", tags: [t("p." + x.p).toLowerCase()] });
-      var n = plan.imp.add.length + plan.offHere.length + plan.offThere.length + plan.send.length;
+      plan.imp = C.planImport(A.data(), l.id, plan.add, { basis: "consent", src: "platform", tags: [t("p." + x.p).toLowerCase()].concat(x.tag ? [x.tag] : []) });
+      var tagN = (plan.tagHere || []).length;
+      var n = plan.imp.add.length + plan.offHere.length + plan.offThere.length + plan.send.length + tagN;
       msg.textContent = (capped ? t("tooMany", { n: M.MAX_PEOPLE }) + " " : "") +
-        (n ? t("plan", { a: plan.imp.add.length, h: plan.offHere.length, u: plan.offThere.length, s: plan.send.length }) : t("nothing"));
+        (n ? t("plan", { a: plan.imp.add.length, h: plan.offHere.length, u: plan.offThere.length, s: plan.send.length }) + (tagN ? " · " + t("plat.tagged", { n: tagN, g: x.tag }) : "") : t("nothing"));
       go.textContent = t("apply");
       go.disabled = !n;
     }
@@ -330,6 +345,14 @@
         z.off = now;
         z.offSt = o.st;
         if (o.st === "bounce") z.bnc = Math.max(z.bnc, C.SOFT_LIMIT);
+        z.m = Math.max(now, s.m + 1);
+        A.replaceIn(d.subs, z);
+      });
+      (plan.tagHere || []).forEach(function (id) {   // N6: in the group there, the tag here
+        var s = C.sub(d, id);
+        if (!s || C.hasTag(s, x.tag)) return;
+        var z = JSON.parse(JSON.stringify(s));
+        z.tags = z.tags.concat([x.tag]).slice(0, C.LIM.tags);
         z.m = Math.max(now, s.m + 1);
         A.replaceIn(d.subs, z);
       });

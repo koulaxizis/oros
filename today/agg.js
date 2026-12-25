@@ -282,7 +282,7 @@
           "n.ask": "Από τον Πίνακα ({d}): {a} · {t}",
           "n.first": "Πρώτα: {l}", "n.eve": "Αύριο", "n.tmr": "{n} για αύριο", "n.tmr1": "1 για αύριο", "n.from": "από τις {t}" }
   };
-  // A pack language (German…): English + the today pack. In the shell
+  // A pack language (French…): English + the today pack. In the shell
   // the pack is fetched on first need; until it is in, English.
   var packAsked = {};
   function words(lang) {

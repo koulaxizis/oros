@@ -107,9 +107,7 @@ test("wiring: drop on the middle, the menu item, the panel, badges, strings", ()
   assert.match(L, /mini\.innerHTML = iconOf\(app\);/);
   assert.match(L, /lab\.textContent = labelOf\(app\)/, "names only as text");
   const T = fs.readFileSync(path.join(ROOT, "translations.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/shell.js"), "utf8");
   for (const k of ["grpNew", "grpWith", "grpName", "grpOut", "grpUngroup", "grpAria"]) {
     assert.equal((T.match(new RegExp('"ln\\.' + k + '":', "g")) || []).length, 2, "EN + EL " + k);
-    assert.ok(de.includes('"ln.' + k + '"'), "de " + k);
   }
 });

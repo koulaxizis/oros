@@ -36,7 +36,7 @@ test("Signal is the 17th skin, suggests the Dot matrix wallpaper", () => {
   assert.match(SHELL, /\{ id: "signal",\s+color: "#ff3b30", wp: "dots" \}/);
   assert.match(SHELL, /\{ id: "dots",\s+css: "radial-gradient/);
   assert.match(SHELL, /WALLPAPER_NAMED = \{[^}]*\bdots: 1/);
-  for (const f of ["translations.js", "i18n/de/shell.js"]) assert.equal((read(f).match(/"wp\.name\.dots":/g) || []).length, f === "translations.js" ? 2 : 1, f);
+  for (const f of ["translations.js"]) assert.equal((read(f).match(/"wp\.name\.dots":/g) || []).length, f === "translations.js" ? 2 : 1, f);
 });
 
 test("Signal reads well, dark and light: text, dim text and accent >= 4.5:1, ink on accent too", () => {
@@ -85,10 +85,9 @@ test("clock style: kept in the prefs, Automatic = dots only with Signal", () => 
 });
 
 test("clock style strings in EN, EL and DE; no blinking in the dots", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js"), src = read("widgets.js");
+  const tr = read("translations.js"), src = read("widgets.js");
   for (const st of W.CLOCK_STYLES) {
     assert.equal((tr.match(new RegExp('"wg\\.clock\\.' + st + '":', "g")) || []).length, 2, st);
-    assert.equal((de.match(new RegExp('"wg\\.clock\\.' + st + '":', "g")) || []).length, 1, st);
   }
   assert.doesNotMatch(src.slice(src.indexOf("wg-dots"), src.indexOf("wg-dots") + 400), /animation|@keyframes/);
   assert.match(src, /data-oros-contrast=\\"high\\"\] \.wg-dots \.wg-off \{ display: none; \}/);

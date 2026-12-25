@@ -124,9 +124,7 @@ test("Today app: the Tips widget is drawn with textContent, its buttons go throu
   assert.match(src, /localStorage\.setItem\(T\.STATE_KEY/);
   assert.doesNotMatch(host, /oros-today-tips/, "never in the synced slice");
   assert.ok(html.indexOf("tips.js") > html.indexOf("layout.js") && html.indexOf("tips.js") < html.indexOf("today.js?"));
-  const de = read("i18n/de/today.js");
   Object.keys(T.W.en).forEach((k) => {
     assert.ok(T.W.el[k], k + " EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
 });

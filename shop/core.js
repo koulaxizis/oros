@@ -49,7 +49,7 @@
     if (root && root.OrosSignal) return root.OrosSignal;
     try { return typeof require === "function" ? require("../today/signal.js") : null; } catch (e) { return null; }
   })();
-  function isErrArea(k) { return AREAS.indexOf(k) >= 0 || PIN_AREAS.indexOf(k) >= 0 || k === "sales.daily"; }
+  function isErrArea(k) { return AREAS.indexOf(k) >= 0 || PIN_AREAS.indexOf(k) >= 0 || k === "sales.daily" || k === "coupons" || k === "carts"; }
   // the site's address → its producer id (host name) for the Dashboard
   function siteOf(v) { return SIG && typeof v === "string" ? SIG.siteProducer(v) : ""; }
   function pinAtt(list, site) {
@@ -156,6 +156,39 @@
     if (!isObj(v) || !ymd(v.s) || !Array.isArray(v.o) || !Array.isArray(v.g) || v.o.length !== v.g.length) return null;
     var n = Math.min(v.o.length, MAX_DAILY);
     return { s: v.s, o: v.o.slice(0, n).map(function (x) { return Math.max(0, int(x)); }), g: v.g.slice(0, n).map(int) };
+  }
+  // Πίνακας proposals 18 and 19 (Store Pulse 1.11.0, orOS Connect
+  // 1.10.0): areas.coupons, the active coupons (≤ 20, most used first)
+  // → { rows: [{ c: code, t: type, a: amount ×100, um/uy/ua: uses in
+  // the month/year/all time, dm/dy: discount cents, l: limit, lf: left,
+  // ex: expiry day }] }; areas.carts, abandoned carts counted by the
+  // shop without personal data → { s: since, to: counted to (ISO),
+  // im: idle minutes, w: { n, v }, m: { n, v } } (v in cents). Codes and
+  // counts only: no emails, no customers.
+  var MAX_COUPONS = 20, CTYPE = /^[a-z0-9_-]{1,40}$/;
+  function nNum(v) { return v === null || v === undefined || v === "" || Number(v) < 0 ? -1 : int(v); }  // -1 = no limit
+  function pCoupons(v) {
+    var rows = isObj(v) && Array.isArray(v.rows) ? v.rows.filter(isObj) : null;
+    if (!rows) return null;
+    return { rows: rows.map(function (r) {
+      var u = isObj(r.uses) ? r.uses : {}, dc = isObj(r.discount) ? r.discount : {};
+      var c = name(r.code !== undefined ? r.code : r.c, 60);
+      var ty = String(r.type !== undefined ? r.type : r.t || "").toLowerCase();
+      return c ? { c: c, t: CTYPE.test(ty) ? ty : "", a: r.amount !== undefined ? cents(r.amount) : int(r.a),
+                   um: Math.max(0, int(u.month !== undefined ? u.month : r.um)), uy: Math.max(0, int(u.year !== undefined ? u.year : r.uy)), ua: Math.max(0, int(u.all !== undefined ? u.all : r.ua)),
+                   dm: dc.month !== undefined ? cents(dc.month) : int(r.dm), dy: dc.year !== undefined ? cents(dc.year) : int(r.dy),
+                   l: nNum(r.limit !== undefined ? r.limit : r.l), lf: nNum(r.left !== undefined ? r.left : r.lf), ex: ymd(r.expires !== undefined ? r.expires : r.ex) } : null;
+    }).filter(Boolean).slice(0, MAX_COUPONS) };
+  }
+  function nCount(o, raw) {
+    if (!isObj(o)) return { n: 0, v: 0 };
+    return { n: Math.max(0, int(o.n)), v: Math.max(0, raw ? int(o.v) : cents(o.value !== undefined ? o.value : o.v)) };
+  }
+  function pCarts(v, raw) {
+    if (!isObj(v)) return null;
+    var to = typeof (raw ? v.to : v.counted_to) === "string" ? String(raw ? v.to : v.counted_to).slice(0, 32) : "";
+    return { s: ymd(raw ? v.s : v.since), to: /^\d{4}-\d{2}-\d{2}T[0-9:.+Z-]{0,24}$/.test(to) ? to : "", im: Math.max(0, int(raw ? v.im : v.idle_minutes)),
+             w: nCount(v.week !== undefined ? v.week : v.w, raw), m: nCount(v.month !== undefined ? v.month : v.m, raw) };
   }
   // store-pulse/sales → { rows: [{ id, name, qty, sales, net, orders, stock }], totals }
   function pTitles(x) {
@@ -282,6 +315,9 @@
     if (isObj(d.errors)) Object.keys(d.errors).sort().forEach(function (k) { if (isErrArea(k)) out.err[k] = code(d.errors[k]); });
     var dd = isObj(a.dates) ? pDates(a.dates) : null;
     if (dd) out.dates = dd;
+    var cp = pCoupons(a.coupons), ct = pCarts(a.carts, false);
+    if (cp) out.coupons = cp;
+    if (ct) out.carts = ct;
     var site = siteOf(d.site);
     if (site) {
       out.site = site;
@@ -378,6 +414,8 @@
                    pre: (Array.isArray(x.dates.pre) ? x.dates.pre : []).map(nPre).filter(Boolean).slice(0, MAX_PRE) };
         if (dv.ev.length || dv.pre.length) nx.dates = dv;
       }
+      if (isObj(x.coupons) && Array.isArray(x.coupons.rows)) nx.coupons = pCoupons(x.coupons);
+      if (isObj(x.carts)) nx.carts = pCarts(x.carts, true);
       var site = typeof x.site === "string" && SIG && /^[a-z0-9][a-z0-9.-]{0,62}$/.test(x.site) ? x.site : "";
       if (site) {
         nx.site = site;
@@ -385,7 +423,7 @@
         if (att) nx.att = att;
         if (wg) nx.wg = wg;
       }
-      out.x = pick(nx, ["on", "err", "sales", "titles", "stock", "splits", "costs", "stores", "dates", "site", "att", "wg"]);
+      out.x = pick(nx, ["on", "err", "sales", "titles", "stock", "splits", "costs", "stores", "dates", "coupons", "carts", "site", "att", "wg"]);
     }
     return out;
   }
