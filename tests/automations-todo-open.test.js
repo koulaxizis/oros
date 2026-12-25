@@ -68,7 +68,7 @@ test("the host, the editor and the Assistant know todo.open", () => {
   assert.ok((app.match(/"f\.daysOpen"/g) || []).length >= 2, "EN + EL");
   assert.match(read("automations/index.html"), /id="days-lbl"/);
   const as = read("assistant/core.js");
-  assert.match(as, /"todo\.open"\]/);
+  assert.match(as, /"todo\.open",/);
   assert.match(as, /days_open: \{ type: "number"/);
   assert.match(as, /wn\.event === "todo\.open" && wn\.days_open !== undefined/);
 });

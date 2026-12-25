@@ -3014,6 +3014,25 @@
     if (msg.bin.length > MSG_MAX) throw new MailError("big");
     return { acct: acct, msg: msg };
   }
+  // B4 (Automations mail.noreply; Mail thread OK 2026-12-25): a message
+  // sent from here waits for its answer in the device-local
+  // "oros-mail-awaiting" (shell notify.js marks it answered). Only when
+  // Automations is in this orOS; never in the hidden Gate frame.
+  function firstTo(d) {
+    var to = (d && d.to || [])[0] || null;
+    if (typeof to === "string") return to;
+    return to ? (to.name && to.addr ? to.name + " <" + to.addr + ">" : to.name || to.addr || "") : "";
+  }
+  function awaitReply(mid, who, subj) {
+    try {
+      if (GATE_MODE || !mid) return;
+      var A = window.parent && window.parent !== window ? window.parent.OrosAutoCore : null;
+      if (!A || !A.awaitAdd) return;
+      var cur = null;
+      try { cur = JSON.parse(localStorage.getItem(A.AWAIT_KEY) || "null"); } catch (e) { cur = null; }
+      localStorage.setItem(A.AWAIT_KEY, JSON.stringify(A.awaitAdd(cur, mid, who, subj || "", Date.now())));
+    } catch (e) {}
+  }
   function sendDraft(d) {
     var b;
     try { b = buildMsg(d); } catch (e) { return Promise.reject(e); }
@@ -3022,6 +3041,7 @@
     var args = { smtp: true, from: acct.email, rcpt: msg.rcpt, raw: C.b64(msg.bin) };
     if (sent) args.sent = sent;
     return call("send", acct, args).then(function (res) {
+      awaitReply(msg.messageId, firstTo(d), d.subject);
       if (sent && cur && cur.acct === acct.id && cur.folder === sent) refreshCurrent(false);
       if (d.serverDraft) dropServerDraft(d.serverDraft);
       return { copyFailed: !!sent && !(res && res.appended) };
@@ -3129,7 +3149,8 @@
   function queueTimed(d, due, note) {
     var b = buildMsg(d);      // throws "big" / "nosmtp" before anything is queued
     if (outbox.length >= OUT_MAX) throw new MailError("outfull");
-    var job = { acct: b.acct.id, from: b.acct.email, rcpt: b.msg.rcpt, raw: C.b64(b.msg.bin), subj: d.subject || "" };
+    var job = { acct: b.acct.id, from: b.acct.email, rcpt: b.msg.rcpt, raw: C.b64(b.msg.bin), subj: d.subject || "",
+                mid: b.msg.messageId || "", to: firstTo(d) };   // B4: mid/to for Automations' mail.noreply once it is sent
     if (note) job.note = 1;
     var sent = sentFolder(b.acct);
     if (sent) job.sent = sent;
@@ -3172,6 +3193,7 @@
       if (rec.job.sent) args.sent = rec.job.sent;
       return call("send", acct, args).then(function (res) {
         return db().then(function (d) { return OB.finish(d, id); }).then(function () {
+          awaitReply(rec.job.mid, rec.job.to, rec.job.subj);
           if (rec.job.serverDraft) dropServerDraft(rec.job.serverDraft);
           if (rec.job.sent && cur && cur.acct === acct.id && cur.folder === rec.job.sent) refreshCurrent(false);
           showToast(rec.job.sent && !(res && res.appended) ? t("toast.sentNoCopy") : t("toast.sent") + (rec.job.subj ? ": " + rec.job.subj : ""));

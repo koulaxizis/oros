@@ -251,6 +251,45 @@
   var busy = false, timer = null, wait = EVERY_MS, lastAt = 0;
   var silenced = {};          // acctId → the password that failed
 
+  // B4 (Automations mail.in / mail.noreply; Mail thread OK 2026-12-25):
+  // every new Inbox message above the mark that answers a message sent
+  // from this device marks it answered in the device-local
+  // "oros-mail-awaiting" (In-Reply-To / References; nothing is fetched or
+  // marked read), and each new unread one is told to this device's own
+  // Automations as mail.in, text "sender · subject" only.
+  function autoFor(acct, newer, fresh, uidv, M) {
+    var A = root.OrosAutoCore, E = root.orosEvents;
+    if (!A || !M) return;
+    var sums = {};
+    newer.forEach(function (x) { try { sums[x.uid] = M.summary(M.b64ToBin(x.hdr || "")); } catch (e) {} });
+    try {
+      var cur = JSON.parse(root.localStorage.getItem(A.AWAIT_KEY) || "null"), hit = false;
+      if (cur && typeof cur === "object") {
+        newer.forEach(function (x) {
+          var s = sums[x.uid];
+          if (!s) return;
+          var r = A.awaitReply(cur, s.inReplyTo, s.references);
+          cur = r.d; hit = hit || r.hit;
+        });
+        if (hit) root.localStorage.setItem(A.AWAIT_KEY, JSON.stringify(cur));
+      }
+    } catch (e) {}
+    if (!E || typeof E.emit !== "function") return;
+    fresh.slice(0, 20).forEach(function (x) {
+      var s = sums[x.uid];
+      if (!s) return;
+      try { E.emit("mail.in", "mailin:" + acct.id + ":" + uidv + ":" + x.uid, A.mailText(s.from, s.subject), { att: s.att === true }); } catch (e) {}
+    });
+  }
+  // B4: a timed message this checker sent waits for its answer too.
+  function awaitSent(j) {
+    var A = root.OrosAutoCore;
+    if (!A || !A.awaitAdd || !j || typeof j.mid !== "string" || !j.mid) return;
+    try {
+      var cur = JSON.parse(root.localStorage.getItem(A.AWAIT_KEY) || "null");
+      root.localStorage.setItem(A.AWAIT_KEY, JSON.stringify(A.awaitAdd(cur, j.mid, j.to, j.subj, Date.now())));
+    } catch (e) {}
+  }
   function emitFor(acct, fresh, uidv, M) {
     var N = root.orosNotifs;
     if (!fresh.length || !N || typeof N.emit !== "function") return;
@@ -369,6 +408,7 @@
               if (j.sent) body.sent = j.sent;
               return relay(url, acct, pw, body, SEND_TIMEOUT).then(function () {
                 return OB.finish(d, rec.id).then(function () {
+                  awaitSent(j);
                   var sd = j.serverDraft;
                   if (sd && sd.uid > 0 && typeof sd.folder === "string") {
                     relay(url, acct, pw, { op: "expunge", folder: sd.folder, uids: [sd.uid] }).catch(function () {});
@@ -487,6 +527,7 @@
                 marks[acct.id] = out.mark;
                 saveMarks(marks);
                 return applyRules(url, acct, pw, mine, out.newer, M, Rl).then(function (done) {
+                  autoFor(acct, out.newer, out.fresh.filter(function (x) { return !done[x.uid]; }), res.uidvalidity, M);
                   emitFor(acct, out.fresh.filter(function (x) { return !done[x.uid]; }), res.uidvalidity, M);
                 });
               }, function (e) {

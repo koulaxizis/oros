@@ -3146,7 +3146,8 @@
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
                      "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received",
                      "kanban.enter", "event.ahead", "sync.error", "sync.conflict",   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
-                     "todo.open"];                                                  // Β7 (2026-12-25)
+                     "todo.open",                                                   // Β7 (2026-12-25)
+                     "mail.in", "mail.noreply"];                                    // B4 (2026-12-25)
   var TOOL_RULE = {
     name: "propose_rule",
     description: "Write an automation rule for the Automations app: when something happens, do some steps. " +
@@ -3156,6 +3157,7 @@
       "forms.answer = a form gets a new answer (text: the form's title); invoices.paid = an invoice is paid in full (text 'number · client · total'); " +
       "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); " +
       "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); todo.open = a To-Do task is still open days_open (1-365, default 7) days after it was made (text 'List · task', once per task); " +
+      "mail.in = a new e-mail arrives in Mail's Inbox on this device (text 'Sender <address> · subject'; attachment_only true = only with an attachment); mail.noreply = an e-mail sent from this device has no reply after days_waiting (1-60, default 3) days (text 'Recipient · subject', once per e-mail); " +
       "stock.low = a product falls to its reorder level in Stock (text 'product · quantity'); scanpdf.signed = a signature request comes back signed (text 'document · signer'); " +
       "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* (folder = only files from that watched folder, e.g. C:\\Users\\me\\Documents\\Invoices) and in the text for base.*, matched in the title for event.soon and event.ahead, not used for goal.*). " +
       "For notice and event rules only_days and from/to (HH:MM) limit when it runs. " +
@@ -3187,6 +3189,8 @@
           minutes_before: { type: "number", description: "event.soon: 1-120, default 10." },
           days_before: { type: "number", description: "event.ahead: 1-60, default 7." },
           days_open: { type: "number", description: "todo.open: 1-365, default 7." },
+          days_waiting: { type: "number", description: "mail.noreply: 1-60, default 3." },
+          attachment_only: { type: "boolean", description: "mail.in: only e-mails with an attachment." },
           goal: { type: "number", description: "goal.sales / goal.spent: the amount in money units (euros)." },
           word: { type: "string" },
           only_days: { type: "array", items: { type: "number" } },
@@ -7048,6 +7052,8 @@
     if (wn.event === "event.soon" && wn.minutes_before !== undefined) when.min = wn.minutes_before;
     if (wn.event === "event.ahead" && wn.days_before !== undefined) when.days = wn.days_before;
     if (wn.event === "todo.open" && wn.days_open !== undefined) when.days = wn.days_open;
+    if (wn.event === "mail.noreply" && wn.days_waiting !== undefined) when.days = wn.days_waiting;
+    if (wn.event === "mail.in" && wn.attachment_only === true) when.att = true;
     if (wn.type === "month" && wn.week_of_month !== undefined && wn.week_of_month !== null) { when.nth = wn.week_of_month; when.wdn = wn.weekday; delete when.md; }
     if (typeof wn.folder === "string" && wn.folder.trim()) when.dir = wn.folder;
     if (AC.GOALS && AC.GOALS[wn.event]) when.amount = typeof wn.goal === "number" && wn.goal > 0 ? Math.round(wn.goal * 100) : 0;
