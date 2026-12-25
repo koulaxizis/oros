@@ -939,6 +939,7 @@ var PRECACHE_URLS = [
   "files/index.html",
   "files/files.css",
   "files/viewer.js",
+  "files/keys-core.js",
   "files/heic-worker.js",
   "files/docview.js",
   "files/files.js",
