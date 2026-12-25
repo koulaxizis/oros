@@ -47,7 +47,18 @@
     newyear: ["new year", "πρωτοχρονια", "βασιλοπιτα", "νεο ετοσ", "καλη χρονια"],
     march25: ["march 25", "25 march", "25η μαρτιου", "25 μαρτιου", "independence day"], oct28: ["october 28", "28 october", "28η οκτωβριου", "28 οκτωβριου", "επετειο του οχι", "ohi day"],
     nameday: ["name day", "nameday", "ονομαστικ", "γιορτη"], baptism: ["baptism", "christening", "βαφτισ", "βαπτισ"],
-    wedding: ["wedding", "γαμο", "γαμοσ"], carnival: ["carnival", "αποκριε", "καρναβαλ"], cleanmonday: ["clean monday", "καθαρα δευτερα", "κουλουμα"]
+    wedding: ["wedding", "γαμο", "γαμοσ"], carnival: ["carnival", "αποκριε", "καρναβαλ"], cleanmonday: ["clean monday", "καθαρα δευτερα", "κουλουμα"],
+    // wave 9: the twenty newer sets
+    valentine: ["valentine", "βαλεντιν"], mothersday: ["mother's day", "mothers day", "γιορτη τησ μητερασ", "γιορτη τησ μαμασ"],
+    fathersday: ["father's day", "fathers day", "γιορτη του πατερα", "γιορτη του μπαμπα"], birthday: ["birthday", "γενεθλι"],
+    graduation: ["graduation", "αποφοιτησ"], backtoschool: ["back to school", "αγιασμο", "σχολικη χρονια"],
+    engagement: ["engagement", "engaged", "αρραβων"], anniversary: ["anniversary", "επετειο γαμου", "επετειοσ γαμου"],
+    panigiri: ["panigiri", "panigyri", "village feast", "πανηγυρ", "δεκαπενταυγουστ"], harvest: ["grape harvest", "harvest festival", "τρυγο"],
+    tsiknopempti: ["tsiknopempti", "τσικνοπεμπτ"], epiphany: ["epiphany", "theophany", "θεοφανει", "τα φωτα "],
+    mayday: ["may day", "πρωτομαγια"], theatre: ["theatre", "theater", "θεατρ", "θεατρικη παρασταση"],
+    bookevent: ["book presentation", "book launch", "παρουσιαση βιβλιου"], concert: ["concert", "συναυλια"],
+    opening: ["grand opening", "opening", "εγκαινια"], sale: ["on sale", "big sale", "discount", "εκπτωσ"], memorial: ["memorial", "μνημοσυνο"],
+    summer: ["summer", "καλοκαιρ"]
   };
   var SET_KIND = { story: ["story"], social: ["post"], poster: ["poster"], flyer: ["flyer"], invite: ["invite", "card"], biz: ["card"] };
   function guessOccasion(desc) {

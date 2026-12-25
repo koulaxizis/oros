@@ -1,7 +1,8 @@
 // ============================================================
 // orOS Atelier — Greek occasion sets (data only, wave A6b part 1 of
 // the Canva-level plan, Chris 2026-12-22)
-// Ten occasions of the Greek year, each as a set in three sizes that
+// Thirty occasions of the Greek year (ten in wave A6b part 1, twenty
+// in wave 9), each as a set in three sizes that
 // look alike: an Instagram post, a story and a printed piece (card,
 // invitation, poster or flyer). Made the same way as templates.js
 // (shapes, text, the bundled Tabler icons): free, offline, no image
@@ -60,7 +61,88 @@
       "set.carnival.tags": "carnival apokries party costume mask confetti greece",
       "set.cleanmonday.1": "Clean Monday", "set.cleanmonday.2": "Kites and a picnic on the hill",
       "set.cleanmonday.3": "Monday 15 March, from 11:00", "set.cleanmonday.4": "Lagana, taramas and music for everyone",
-      "set.cleanmonday.tags": "clean monday kathara deftera koulouma kite picnic lent greece"
+      "set.cleanmonday.tags": "clean monday kathara deftera koulouma kite picnic lent greece",
+      // wave 9: twenty more occasions
+      "set.valentine": "Valentine's Day",
+      "set.valentine.1": "Valentine's Day", "set.valentine.2": "You are my favourite person",
+      "set.valentine.3": "Dinner for two · Saturday 14 February, 21:00", "set.valentine.4": "With all my love",
+      "set.valentine.tags": "valentine love heart couple february romantic wishes",
+      "set.mothersday": "Mother's Day",
+      "set.mothersday.1": "Happy Mother's Day", "set.mothersday.2": "Thank you for everything",
+      "set.mothersday.3": "Sunday 9 May · Lunch at home", "set.mothersday.4": "With love, Anna and Kostas",
+      "set.mothersday.tags": "mothers day mom mum flowers may wishes family",
+      "set.fathersday": "Father's Day",
+      "set.fathersday.1": "Happy Father's Day", "set.fathersday.2": "The best dad in the world",
+      "set.fathersday.3": "Sunday 20 June · A day just for you", "set.fathersday.4": "Love, your children",
+      "set.fathersday.tags": "fathers day dad gift june wishes family",
+      "set.birthday": "Birthday",
+      "set.birthday.1": "Birthday party!", "set.birthday.2": "Sofia turns 7",
+      "set.birthday.3": "Saturday 15 May, 17:00 · Fun Park", "set.birthday.4": "Please let us know by 10 May",
+      "set.birthday.tags": "birthday party kids cake balloons invitation",
+      "set.graduation": "Graduation",
+      "set.graduation.1": "Graduation", "set.graduation.2": "Class of 2027",
+      "set.graduation.3": "Friday 25 June, 19:00 · School yard", "set.graduation.4": "Families and friends welcome",
+      "set.graduation.tags": "graduation school university ceremony class june",
+      "set.backtoschool": "Back to school",
+      "set.backtoschool.1": "Back to school", "set.backtoschool.2": "A new year of learning begins",
+      "set.backtoschool.3": "Blessing of the school year · Monday 13 September, 9:00", "set.backtoschool.4": "2nd Primary School",
+      "set.backtoschool.tags": "back to school september school year blessing pupils",
+      "set.engagement": "Engagement",
+      "set.engagement.1": "Our engagement", "set.engagement.2": "Eleni & Yannis",
+      "set.engagement.3": "Party · Saturday 18 June, 20:30", "set.engagement.4": "Come and celebrate with us",
+      "set.engagement.tags": "engagement couple rings party invitation",
+      "set.anniversary": "Anniversary",
+      "set.anniversary.1": "Happy anniversary", "set.anniversary.2": "Ten years together",
+      "set.anniversary.3": "Since 12 July 2017", "set.anniversary.4": "And many more to come",
+      "set.anniversary.tags": "anniversary couple love years together wishes",
+      "set.panigiri": "Village feast",
+      "set.panigiri.1": "Village feast", "set.panigiri.2": "of the Virgin Mary · 15 August",
+      "set.panigiri.3": "Live music from 21:00 · Village square", "set.panigiri.4": "Food, wine and dancing till dawn",
+      "set.panigiri.tags": "village feast panigyri festival august music dancing",
+      "set.harvest": "Grape harvest",
+      "set.harvest.1": "Grape harvest festival", "set.harvest.2": "Wine, music and must",
+      "set.harvest.3": "Saturday 11 September, from 18:00", "set.harvest.4": "Ktima Liakou winery",
+      "set.harvest.tags": "grape harvest wine festival winery september",
+      "set.tsiknopempti": "Tsiknopempti",
+      "set.tsiknopempti.1": "Tsiknopempti", "set.tsiknopempti.2": "Grill night!",
+      "set.tsiknopempti.3": "Thursday 4 March, from 20:00", "set.tsiknopempti.4": "The Corner Taverna · Book a table",
+      "set.tsiknopempti.tags": "tsiknopempti carnival grill taverna meat night",
+      "set.epiphany": "Epiphany",
+      "set.epiphany.1": "Epiphany", "set.epiphany.2": "Blessing of the waters",
+      "set.epiphany.3": "Wednesday 6 January, 11:00 · Old harbour", "set.epiphany.4": "Many happy returns to all who celebrate",
+      "set.epiphany.tags": "epiphany theophany blessing of the waters january cross harbour",
+      "set.mayday": "May Day",
+      "set.mayday.1": "Happy May Day", "set.mayday.2": "A spring picnic with flowers",
+      "set.mayday.3": "Saturday 1 May, from 11:00 · Town park", "set.mayday.4": "Bring a wreath, we bring the music",
+      "set.mayday.tags": "may day spring flowers wreath picnic park",
+      "set.theatre": "Theatre",
+      "set.theatre.1": "Theatre night", "set.theatre.2": "The Birds by Aristophanes",
+      "set.theatre.3": "Friday 9 July, 21:00 · Open-air theatre", "set.theatre.4": "Tickets at the door · 10 €",
+      "set.theatre.tags": "theatre play performance stage tickets summer",
+      "set.bookevent": "Book presentation",
+      "set.bookevent.1": "Book presentation", "set.bookevent.2": "“The Salt Road” by Maria Ioannou",
+      "set.bookevent.3": "Thursday 14 October, 19:30 · Town library", "set.bookevent.4": "The author will sign copies",
+      "set.bookevent.tags": "book presentation launch author reading library publisher",
+      "set.concert": "Concert",
+      "set.concert.1": "Live concert", "set.concert.2": "The Night Birds",
+      "set.concert.3": "Saturday 24 July, 22:00 · Harbour stage", "set.concert.4": "Free entry",
+      "set.concert.tags": "concert live music band gig stage summer",
+      "set.opening": "Grand opening",
+      "set.opening.1": "Grand opening", "set.opening.2": "The Little Bakery opens its doors",
+      "set.opening.3": "Saturday 2 October, from 10:00 · 14 Ermou Street", "set.opening.4": "A treat for everyone who visits",
+      "set.opening.tags": "grand opening new shop store business launch",
+      "set.sale": "Sale",
+      "set.sale.1": "Sale", "set.sale.2": "Up to 50% off",
+      "set.sale.3": "From Monday 12 July · In the shop and online", "set.sale.4": "While stocks last",
+      "set.sale.tags": "sale discount offer shop summer winter percent",
+      "set.memorial": "Memorial",
+      "set.memorial.1": "Memorial service", "set.memorial.2": "for our beloved Georgios Nikolaou",
+      "set.memorial.3": "Sunday 7 November, 10:00 · Church of St Demetrios", "set.memorial.4": "The family",
+      "set.memorial.tags": "memorial service remembrance church family",
+      "set.summer": "Summer",
+      "set.summer.1": "Hello summer", "set.summer.2": "Sun, sea and long evenings",
+      "set.summer.3": "Our summer hours: 9:00–23:00", "set.summer.4": "See you at the beach bar",
+      "set.summer.tags": "summer beach sea holidays hours island"
     },
     el: {
       "tcat.sets": "Ελληνικές γιορτές",
@@ -99,7 +181,88 @@
       "set.carnival.tags": "απόκριες καρναβάλι πάρτι στολή μάσκα κομφετί",
       "set.cleanmonday.1": "Καθαρά Δευτέρα", "set.cleanmonday.2": "Κούλουμα και χαρταετοί στον λόφο",
       "set.cleanmonday.3": "Δευτέρα 15 Μαρτίου, από τις 11:00", "set.cleanmonday.4": "Λαγάνα, ταραμάς και μουσική για όλους",
-      "set.cleanmonday.tags": "καθαρά δευτέρα κούλουμα χαρταετός πικνίκ σαρακοστή"
+      "set.cleanmonday.tags": "καθαρά δευτέρα κούλουμα χαρταετός πικνίκ σαρακοστή",
+      // wave 9: twenty more occasions
+      "set.valentine": "Άγιος Βαλεντίνος",
+      "set.valentine.1": "Αγίου Βαλεντίνου", "set.valentine.2": "Είσαι ο αγαπημένος μου άνθρωπος",
+      "set.valentine.3": "Δείπνο για δύο · Σάββατο 14 Φεβρουαρίου, 21:00", "set.valentine.4": "Με όλη μου την αγάπη",
+      "set.valentine.tags": "άγιος βαλεντίνος αγάπη καρδιά ζευγάρι φεβρουάριος ευχές",
+      "set.mothersday": "Γιορτή της μητέρας",
+      "set.mothersday.1": "Χρόνια πολλά, μαμά", "set.mothersday.2": "Ευχαριστώ για όλα",
+      "set.mothersday.3": "Κυριακή 9 Μαΐου · Τραπέζι στο σπίτι", "set.mothersday.4": "Με αγάπη, η Άννα και ο Κώστας",
+      "set.mothersday.tags": "γιορτή της μητέρας μαμά λουλούδια μάιος ευχές οικογένεια",
+      "set.fathersday": "Γιορτή του πατέρα",
+      "set.fathersday.1": "Χρόνια πολλά, μπαμπά", "set.fathersday.2": "Ο καλύτερος μπαμπάς του κόσμου",
+      "set.fathersday.3": "Κυριακή 20 Ιουνίου · Μια μέρα μόνο για σένα", "set.fathersday.4": "Με αγάπη, τα παιδιά σου",
+      "set.fathersday.tags": "γιορτή του πατέρα μπαμπάς δώρο ιούνιος ευχές οικογένεια",
+      "set.birthday": "Γενέθλια",
+      "set.birthday.1": "Πάρτι γενεθλίων!", "set.birthday.2": "Η Σοφία γίνεται 7",
+      "set.birthday.3": "Σάββατο 15 Μαΐου, 17:00 · Fun Park", "set.birthday.4": "Πες μας αν θα έρθεις ως τις 10 Μαΐου",
+      "set.birthday.tags": "γενέθλια πάρτι παιδικό τούρτα μπαλόνια πρόσκληση",
+      "set.graduation": "Αποφοίτηση",
+      "set.graduation.1": "Αποφοίτηση", "set.graduation.2": "Τάξη του 2027",
+      "set.graduation.3": "Παρασκευή 25 Ιουνίου, 19:00 · Αυλή του σχολείου", "set.graduation.4": "Γονείς και φίλοι ευπρόσδεκτοι",
+      "set.graduation.tags": "αποφοίτηση σχολείο πανεπιστήμιο τελετή τάξη ιούνιος",
+      "set.backtoschool": "Νέα σχολική χρονιά",
+      "set.backtoschool.1": "Καλή σχολική χρονιά", "set.backtoschool.2": "Ξεκινά μια νέα χρονιά γνώσης",
+      "set.backtoschool.3": "Αγιασμός · Δευτέρα 13 Σεπτεμβρίου, 9:00", "set.backtoschool.4": "2ο Δημοτικό Σχολείο",
+      "set.backtoschool.tags": "σχολική χρονιά σεπτέμβριος αγιασμός σχολείο μαθητές",
+      "set.engagement": "Αρραβώνας",
+      "set.engagement.1": "Ο αρραβώνας μας", "set.engagement.2": "Ελένη & Γιάννης",
+      "set.engagement.3": "Γιορτή · Σάββατο 18 Ιουνίου, 20:30", "set.engagement.4": "Έλα να το γιορτάσουμε μαζί",
+      "set.engagement.tags": "αρραβώνας ζευγάρι δαχτυλίδια γιορτή πρόσκληση",
+      "set.anniversary": "Επέτειος",
+      "set.anniversary.1": "Χρόνια πολλά, αγάπη μου", "set.anniversary.2": "Δέκα χρόνια μαζί",
+      "set.anniversary.3": "Από τις 12 Ιουλίου 2017", "set.anniversary.4": "Και σε πολλά ακόμα",
+      "set.anniversary.tags": "επέτειος ζευγάρι αγάπη χρόνια μαζί ευχές",
+      "set.panigiri": "Πανηγύρι",
+      "set.panigiri.1": "Πανηγύρι", "set.panigiri.2": "της Παναγίας · 15 Αυγούστου",
+      "set.panigiri.3": "Ζωντανή μουσική από τις 21:00 · Πλατεία του χωριού", "set.panigiri.4": "Φαγητό, κρασί και χορός ως το πρωί",
+      "set.panigiri.tags": "πανηγύρι χωριό δεκαπενταύγουστος γιορτή μουσική χορός",
+      "set.harvest": "Τρύγος",
+      "set.harvest.1": "Γιορτή του τρύγου", "set.harvest.2": "Κρασί, μουσική και μούστος",
+      "set.harvest.3": "Σάββατο 11 Σεπτεμβρίου, από τις 18:00", "set.harvest.4": "Οινοποιείο Κτήμα Λιάκου",
+      "set.harvest.tags": "τρύγος κρασί γιορτή οινοποιείο σεπτέμβριος",
+      "set.tsiknopempti": "Τσικνοπέμπτη",
+      "set.tsiknopempti.1": "Τσικνοπέμπτη", "set.tsiknopempti.2": "Βραδιά της ψησταριάς!",
+      "set.tsiknopempti.3": "Πέμπτη 4 Μαρτίου, από τις 20:00", "set.tsiknopempti.4": "Ταβέρνα η Γωνιά · Κλείσε τραπέζι",
+      "set.tsiknopempti.tags": "τσικνοπέμπτη απόκριες ψησταριά ταβέρνα κρέας βραδιά",
+      "set.epiphany": "Θεοφάνια",
+      "set.epiphany.1": "Θεοφάνια", "set.epiphany.2": "Ο Αγιασμός των υδάτων",
+      "set.epiphany.3": "Τετάρτη 6 Ιανουαρίου, 11:00 · Παλιό λιμάνι", "set.epiphany.4": "Χρόνια πολλά σε όσους γιορτάζουν",
+      "set.epiphany.tags": "θεοφάνια φώτα αγιασμός υδάτων ιανουάριος σταυρός λιμάνι",
+      "set.mayday": "Πρωτομαγιά",
+      "set.mayday.1": "Καλή Πρωτομαγιά", "set.mayday.2": "Πικνίκ με λουλούδια",
+      "set.mayday.3": "Σάββατο 1 Μαΐου, από τις 11:00 · Δημοτικό πάρκο", "set.mayday.4": "Φέρε στεφάνι, φέρνουμε τη μουσική",
+      "set.mayday.tags": "πρωτομαγιά άνοιξη λουλούδια στεφάνι πικνίκ πάρκο",
+      "set.theatre": "Θέατρο",
+      "set.theatre.1": "Θεατρική βραδιά", "set.theatre.2": "Οι Όρνιθες του Αριστοφάνη",
+      "set.theatre.3": "Παρασκευή 9 Ιουλίου, 21:00 · Υπαίθριο θέατρο", "set.theatre.4": "Εισιτήρια στην είσοδο · 10 €",
+      "set.theatre.tags": "θέατρο παράσταση σκηνή εισιτήρια καλοκαίρι",
+      "set.bookevent": "Παρουσίαση βιβλίου",
+      "set.bookevent.1": "Παρουσίαση βιβλίου", "set.bookevent.2": "«Ο δρόμος του αλατιού» της Μαρίας Ιωάννου",
+      "set.bookevent.3": "Πέμπτη 14 Οκτωβρίου, 19:30 · Δημοτική βιβλιοθήκη", "set.bookevent.4": "Η συγγραφέας θα υπογράψει αντίτυπα",
+      "set.bookevent.tags": "παρουσίαση βιβλίου συγγραφέας ανάγνωση βιβλιοθήκη εκδόσεις",
+      "set.concert": "Συναυλία",
+      "set.concert.1": "Συναυλία", "set.concert.2": "Τα Νυχτοπούλια",
+      "set.concert.3": "Σάββατο 24 Ιουλίου, 22:00 · Σκηνή του λιμανιού", "set.concert.4": "Ελεύθερη είσοδος",
+      "set.concert.tags": "συναυλία ζωντανή μουσική συγκρότημα σκηνή καλοκαίρι",
+      "set.opening": "Εγκαίνια",
+      "set.opening.1": "Εγκαίνια", "set.opening.2": "Ο Μικρός Φούρνος ανοίγει τις πόρτες του",
+      "set.opening.3": "Σάββατο 2 Οκτωβρίου, από τις 10:00 · Ερμού 14", "set.opening.4": "Κέρασμα για όλους",
+      "set.opening.tags": "εγκαίνια νέο μαγαζί κατάστημα επιχείρηση άνοιγμα",
+      "set.sale": "Εκπτώσεις",
+      "set.sale.1": "Εκπτώσεις", "set.sale.2": "Έως 50%",
+      "set.sale.3": "Από Δευτέρα 12 Ιουλίου · Στο κατάστημα και online", "set.sale.4": "Μέχρι εξαντλήσεως",
+      "set.sale.tags": "εκπτώσεις προσφορά κατάστημα καλοκαίρι χειμώνας ποσοστό",
+      "set.memorial": "Μνημόσυνο",
+      "set.memorial.1": "Μνημόσυνο", "set.memorial.2": "του αγαπημένου μας Γεωργίου Νικολάου",
+      "set.memorial.3": "Κυριακή 7 Νοεμβρίου, 10:00 · Ιερός Ναός Αγίου Δημητρίου", "set.memorial.4": "Η οικογένεια",
+      "set.memorial.tags": "μνημόσυνο μνήμη εκκλησία οικογένεια",
+      "set.summer": "Καλοκαίρι",
+      "set.summer.1": "Καλό καλοκαίρι", "set.summer.2": "Ήλιος, θάλασσα και μεγάλα βράδια",
+      "set.summer.3": "Θερινό ωράριο: 9:00–23:00", "set.summer.4": "Τα λέμε στο beach bar",
+      "set.summer.tags": "καλοκαίρι παραλία θάλασσα διακοπές ωράριο νησί"
     }
   };
   var STRS = H.strings(S), L = STRS.L, PACK = H.PACK;
@@ -118,7 +281,28 @@
     { set: "baptism", bg: "#f5f9ff", ink: "#29425e", accent: "#8fb8de", sub: "#3f6f9e", acc2: "#f2c6d4", soft: "#e3eefa", ico: "baby-carriage", motif: "frame", print: "invite" },
     { set: "wedding", bg: "#fbf8f3", ink: "#3d3a35", accent: "#b08d57", sub: "#86663a", acc2: "#d9c7a7", soft: "#f1e9dc", ico: "heart", motif: "rings", print: "invite" },
     { set: "carnival", bg: "#2a0845", ink: "#ffffff", accent: "#ff4f9a", acc2: "#ffd23f", soft: "#4b1474", ico: "mask", motif: "confetti", print: "poster" },
-    { set: "cleanmonday", bg: "#e8f6ff", ink: "#12395b", accent: "#ff7a45", sub: "#b8431a", acc2: "#2bb673", soft: "#ffffff", ico: "wind", motif: "kite", print: "flyer" }
+    { set: "cleanmonday", bg: "#e8f6ff", ink: "#12395b", accent: "#ff7a45", sub: "#b8431a", acc2: "#2bb673", soft: "#ffffff", ico: "wind", motif: "kite", print: "flyer" },
+    // wave 9
+    { set: "valentine", bg: "#fff0f3", ink: "#5c1030", accent: "#e63946", sub: "#b5172b", acc2: "#ff8fab", soft: "#ffd6e0", ico: "heart", motif: "confetti", print: "card" },
+    { set: "mothersday", bg: "#fdf6f0", ink: "#4a2c2a", accent: "#d9779b", sub: "#a8456b", acc2: "#f6bd60", soft: "#fbe3e8", ico: "flower", motif: "arch", print: "card" },
+    { set: "fathersday", bg: "#f2f5f8", ink: "#1f3a4d", accent: "#2a6f97", sub: "#2a6f97", acc2: "#f4a261", soft: "#dceaf3", ico: "gift", motif: "frame", print: "card" },
+    { set: "birthday", bg: "#fffbea", ink: "#3d2c00", accent: "#ff6b6b", sub: "#c0392b", acc2: "#4ecdc4", soft: "#fff1b8", ico: "cake", motif: "confetti", print: "invite" },
+    { set: "graduation", bg: "#0f2742", ink: "#ffffff", accent: "#e9c46a", acc2: "#8ecae6", soft: "#1b3d63", ico: "school", motif: "frame", print: "invite" },
+    { set: "backtoschool", bg: "#f0f7ff", ink: "#1d3557", accent: "#e63946", sub: "#b5262f", acc2: "#f4a261", soft: "#dbeafe", ico: "book", motif: "confetti", print: "flyer" },
+    { set: "engagement", bg: "#fdf9f6", ink: "#3b302a", accent: "#c08a5b", sub: "#8c5a32", acc2: "#e8cfc0", soft: "#f6ebe3", ico: "heart", motif: "rings", print: "invite" },
+    { set: "anniversary", bg: "#2b1b2e", ink: "#fdf3f7", accent: "#e8a0bf", acc2: "#c9a227", soft: "#43304a", ico: "heart", motif: "frame", print: "card" },
+    { set: "panigiri", bg: "#fff4e0", ink: "#3a1f04", accent: "#d1495b", sub: "#a3283a", acc2: "#00798c", soft: "#ffe1b0", ico: "music", motif: "confetti", print: "poster" },
+    { set: "harvest", bg: "#f7efe5", ink: "#3c1a3d", accent: "#7b2d6b", sub: "#7b2d6b", acc2: "#8a9a5b", soft: "#ecdcc9", ico: "bottle", motif: "sun", print: "poster" },
+    { set: "tsiknopempti", bg: "#2d1b12", ink: "#fff3e6", accent: "#ff7b25", acc2: "#ffd166", soft: "#4a2e1f", ico: "grill", motif: "confetti", print: "flyer" },
+    { set: "epiphany", bg: "#eef8fb", ink: "#0b3954", accent: "#087e8b", sub: "#06606a", acc2: "#7fc8d6", soft: "#d4eef3", ico: "droplet", motif: "frame", print: "poster" },
+    { set: "mayday", bg: "#f3faef", ink: "#23411f", accent: "#e76f51", sub: "#b04a2f", acc2: "#8ab17d", soft: "#dcefd2", ico: "flower", motif: "arch", print: "flyer" },
+    { set: "theatre", bg: "#1a1423", ink: "#f8f1e7", accent: "#c9a227", acc2: "#b23a48", soft: "#2c2238", ico: "ticket", motif: "frame", print: "poster" },
+    { set: "bookevent", bg: "#f6f1e9", ink: "#2b2420", accent: "#8c4f2b", sub: "#8c4f2b", acc2: "#c9a66b", soft: "#ebe0cf", ico: "book", motif: "arch", print: "poster" },
+    { set: "concert", bg: "#0d0d1a", ink: "#ffffff", accent: "#ff2e88", acc2: "#00e5ff", soft: "#1f1f3a", ico: "microphone", motif: "confetti", print: "poster" },
+    { set: "opening", bg: "#fffdf7", ink: "#1c2a39", accent: "#e76f51", sub: "#b04a2f", acc2: "#2a9d8f", soft: "#fcefdc", ico: "building-store", motif: "confetti", print: "flyer" },
+    { set: "sale", bg: "#ffe94d", ink: "#1a1a1a", accent: "#e63946", sub: "#b5172b", acc2: "#1a1a1a", soft: "#fff6a6", ico: "discount", motif: "sun", print: "poster" },
+    { set: "memorial", bg: "#f7f5f2", ink: "#2f2f2f", accent: "#6b6b6b", sub: "#4a4a4a", acc2: "#b9b1a6", soft: "#ebe7e1", ico: "candle", motif: "frame", print: "card" },
+    { set: "summer", bg: "#e6f7ff", ink: "#053a5c", accent: "#ff9f1c", sub: "#9a5200", acc2: "#2ec4b6", soft: "#ffffff", ico: "beach", motif: "sun", print: "flyer" }
   ];
 
   // ---------- motifs (W × H page, u = the short side) ----------
@@ -200,12 +384,36 @@
   // of its English and Greek texts; ~0.56 em a letter): the layouts
   // stack the texts from these, so nothing overlaps in either language.
   var LH = [1.38, 1.38, 1.42, 1.42];   // a text box is about 1.36 × its size for one line
+  // lines of a text that wraps at whole words, cap letters a line
+  function wrapLines(s, cap) {
+    var n = 1, used = 0;
+    s.split(/\s+/).forEach(function (wd) {
+      var l = wd.length;
+      if (!used) { used = l; n += Math.max(0, Math.ceil(l / cap) - 1); return; }
+      if (used + 1 + l <= cap) used += 1 + l;
+      else { n += Math.ceil(l / cap); used = l > cap ? l % cap || cap : l; }
+    });
+    return n;
+  }
   function heights(th, w, u, f) {
     return f.map(function (fs, n) {
-      var o = L("set." + th.set + "." + (n + 1)), len = Math.max(String(o.en).length, String(o.el).length);
-      var lines = Math.max(1, Math.ceil(len * 0.56 * fs * u / w));
+      var o = L("set." + th.set + "." + (n + 1)), cap = w / (0.56 * fs * u);
+      var lines = Math.max(wrapLines(String(o.en), cap), wrapLines(String(o.el), cap));
       return lines * fs * u * LH[n];
     });
+  }
+  // smaller type until the four texts fit the room (longer texts of the
+  // wave 9 sets); sets that fit keep their sizes exactly
+  function fitSizes(th, w, u, f, room, minGap) {
+    var hs = heights(th, w, u, f);
+    for (var n = 0; n < 8; n++) {
+      var need = hs.reduce(function (a, b) { return a + b; }, 0) + 3 * minGap;
+      if (need <= room) break;
+      var k = Math.max(0.7, Math.sqrt(room / need) * 0.98);
+      f = f.map(function (x) { return x * k; });
+      hs = heights(th, w, u, f);
+    }
+    return { f: f, hs: hs };
   }
   function stack(t0, hs, room, minGap) {
     var need = hs.reduce(function (a, b) { return a + b; }, 0);
@@ -222,7 +430,8 @@
     if (th.motif === "meander") { top = Math.max(top, u * 0.15); if (sq) c = u * 0.22; }
     var f = sq ? [0.09, 0.055, 0.036, 0.03] : r > 1.6 ? [0.13, 0.072, 0.048, 0.04] : [0.11, 0.065, 0.042, 0.034];
     var bottom = u * (th.motif === "meander" ? 0.15 : 0.07);
-    var t0 = top + c + u * 0.05, hs = heights(th, W * 0.8, u, f);
+    var t0 = top + c + u * 0.05, fit = fitSizes(th, W * 0.8, u, f, H - t0 - bottom, u * 0.02), hs = fit.hs;
+    f = fit.f;
     var y = stack(t0, hs, H - t0 - bottom, u * 0.02);
     return motif(th, W, H, top, c).concat(icon(th, W, top, c)).concat(texts(th, W, W * 0.1, W * 0.8, y, u, f));
   }
@@ -234,7 +443,7 @@
       items.push(sh("circle", W * 0.08, H / 2 - u * 0.3, u * 0.6, u * 0.6, th.soft));
       items.push(ic(th.ico, W * 0.08 + u * 0.12, H / 2 - u * 0.18, u * 0.36, th.accent, { sw: 1.4 }));
     }
-    var f = [0.13, 0.075, 0.055, 0.047], hs = heights(th, W * 0.52, u, f);
+    var fit = fitSizes(th, W * 0.52, u, [0.13, 0.075, 0.055, 0.047], H * 0.84 - u * 0.03, u * 0.03), f = fit.f, hs = fit.hs;
     var need = hs.reduce(function (a, b) { return a + b; }, 0) + u * 0.12;
     var y = stack(Math.max(H * 0.08, (H - need) / 2), hs, Math.min(H * 0.84, need), u * 0.03);
     return items.concat(texts(th, W, W * 0.42, W * 0.52, y, u, f, "l"));

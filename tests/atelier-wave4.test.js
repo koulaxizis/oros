@@ -173,7 +173,10 @@ test("MD-2: the Greek occasions and search by meaning pick the templates", () =>
   assert.equal(first("Καθαρά Δευτέρα φυλλάδιο"), "set-cleanmonday-flyer");
   assert.equal(first("αφίσα για την 28η Οκτωβρίου"), "set-oct28-poster");
   assert.equal(first("χρόνια πολλά για τη γιορτή της Μαρίας"), "set-nameday-post");
-  assert.equal(MD.guessOccasion("a bakery opening"), "");
+  assert.equal(MD.guessOccasion("a coffee shop menu"), "");
+  assert.equal(MD.guessOccasion("a bakery opening"), "opening");
+  assert.equal(first("αφίσα για παρουσίαση βιβλίου"), "set-bookevent-poster");
+  assert.equal(first("πρόσκληση για τα γενέθλια της Σοφίας"), "set-birthday-invite");
   // what search by meaning ranked first comes in, never twice
   const near = MD.pickTemplates("something nice", TPL.list, 3, ["set-oct28-poster", "menu-cafe"]);
   assert.deepEqual(near.slice(0, 2).map((x) => x.id), ["set-oct28-poster", "menu-cafe"]);
