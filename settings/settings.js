@@ -6209,6 +6209,14 @@
       if (sys) c.appendChild(el("p", "hint", t("x.report.sysHint")));
     }
     if (rep.msg) c.appendChild(el("p", "msg " + rep.msg.cls, rep.msg.text));
+    // REPORT-GH: a new GitHub issue with version, browser and language.
+    var R = window.SettingsReport;
+    if (R && R.issueUrl) {
+      c.appendChild(el("p", "hint", t("x.report.ghHint")));
+      c.appendChild(actions(button(t("x.report.gh"), "x.report.gh", function () {
+        window.open(R.issueUrl(R.quick(parentWin() || window, snap() || {})), "_blank", "noopener");
+      })));
+    }
     return c;
   }
 

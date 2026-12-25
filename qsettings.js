@@ -86,6 +86,13 @@
 //     JOB_LINGER, so a render in parts does not flicker), when its
 //     window closes, or after JOB_MAX. Studio renders, Photo Lab's
 //     batch and a Files sync still running after 30 s use it.
+//   • Only on the charger (1.9.0, AWAKE-AC, Soffitta round 2, Chris
+//     2026-12-22; "oros-awake-ac" = "1", off by default, shown only
+//     where a battery is known): Keep awake stays chosen but holds
+//     nothing while the battery runs the device, and holds again on
+//     the charger; the button says "Paused on battery".
+// Pick a colour (1.9.0, QS-SHADE): five lighter/darker shades of the
+//     colour shown, a tap copies its HEX.
 //   • Energy saver ("oros-saver": "on", or "off-low" = turned off on a
 //     low battery, until the next charge) also turns on by itself under
 //     20 % battery while not charging, and off again on the charger.
@@ -112,7 +119,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.8.0";
+  var VER = "1.9.0";
   var HOUR = 3600000;
 
   // ---------- 1. Model (pure) ----------
@@ -200,6 +207,13 @@
     var n = Number(raw);
     if (raw && isFinite(n) && n > now) return { on: true, until: n };
     return { on: false, until: 0 };
+  }
+  // AWAKE-AC (Soffitta round 2): "Only on the charger" pauses Keep awake
+  // while a battery runs the device (charging false), and it holds
+  // again on the charger; no battery known = it holds as before.
+  function awakeHeld(a, acOnly, b) {
+    if (!a || !a.on) return false;
+    return !(acOnly && b && b.charging === false);
   }
   // The second line of the Keep awake button (job: a long job holds it).
   function awakeSub(a, now, fmtTime, t, job) {
@@ -291,6 +305,20 @@
       hsl: "hsl(" + h + ", " + Math.round(s * 100) + "%, " + Math.round(l * 100) + "%)"
     };
   }
+  // QS-SHADE (Soffitta round 2): five shades of a colour, lightest
+  // first: mixed with white 50 % and 25 %, the colour, black 25 % and
+  // 50 %. Each is "#rrggbb" (pickHex), null for junk.
+  function pickShades(hex) {
+    hex = pickHex(hex);
+    if (!hex) return null;
+    var c = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
+    return [[255, .5], [255, .25], [0, 0], [0, .25], [0, .5]].map(function (m) {
+      return "#" + c.map(function (v) {
+        var n = Math.round(v + (m[0] - v) * m[1]);
+        return (n < 16 ? "0" : "") + n.toString(16);
+      }).join("");
+    });
+  }
   // The last PICK_MAX colours, newest first, each once; junk dropped.
   var PICK_MAX = 8;
   function pickList(stored, add) {
@@ -308,9 +336,9 @@
 
   var model = { VER: VER, recSub: recSub, dndUntil: dndUntil, dndSub: dndSub, syncKey: syncKey,
                 batteryShown: batteryShown, batteryPct: batteryPct, batteryAttr: batteryAttr, bigOn: bigOn, onAccent: onAccent, nightSub: nightSub,
-                awakeUntil: awakeUntil, awakeState: awakeState, awakeSub: awakeSub, jobsLive: jobsLive, lowBattery: lowBattery,
+                awakeUntil: awakeUntil, awakeState: awakeState, awakeSub: awakeSub, awakeHeld: awakeHeld, jobsLive: jobsLive, lowBattery: lowBattery,
                 saverState: saverState, saverToggle: saverToggle, saverStored: saverStored, bedSub: bedSub,
-                pickHex: pickHex, pickFormats: pickFormats, pickList: pickList };
+                pickHex: pickHex, pickFormats: pickFormats, pickList: pickList, pickShades: pickShades };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
 
@@ -557,7 +585,7 @@
   }
 
   // ---------- 3b. Power: Keep awake + Energy saver ----------
-  var AWAKE_KEY = "oros-awake", SAVER_KEY = "oros-saver", JOBS_KEY = "oros-awake-jobs";
+  var AWAKE_KEY = "oros-awake", SAVER_KEY = "oros-saver", JOBS_KEY = "oros-awake-jobs", AC_KEY = "oros-awake-ac";
   // P5 long jobs: at most JOB_MAX each, JOB_LINGER after release.
   var JOB_MAX = 12 * 3600 * 1000, JOB_LINGER = 15000, jobList = [];
   var wakeSentinel = null, wakeAsking = false, powerKey = "";
@@ -572,6 +600,9 @@
       doc.documentElement.getAttribute("data-oros-qs-sys") === "1";
   }
   function jobsOn() { return lsGet(JOBS_KEY) !== "off"; }
+  function acOnly() { return lsGet(AC_KEY) === "1"; }
+  function held() { return awakeHeld(awake(), acOnly(), bat()); }
+  function setAc(on) { lsSet(AC_KEY, on ? "1" : ""); applyPower(); paintBtn(); if (panel) paint(); }
   function jobOn(now) { jobList = jobsLive(jobList, now || Date.now()); return jobsOn() && jobList.length > 0; }
   // An app's long job: holds until the returned function is called.
   function job(name, win) {
@@ -592,7 +623,7 @@
   // The screen lock: Keep awake, or a long job where no extension holds
   // the computer (only the screen lock keeps a browser's computer up).
   function wantScreen() {
-    return awake().on || (jobOn() && doc.documentElement.getAttribute("data-oros-qs-sys") !== "1");
+    return held() || (jobOn() && doc.documentElement.getAttribute("data-oros-qs-sys") !== "1");
   }
   function holdScreen(on) {
     var W = navigator.wakeLock;
@@ -620,14 +651,15 @@
     var a = awake(), sv = saver(), de = doc.documentElement;
     if (!a.on && lsGet(AWAKE_KEY)) lsSet(AWAKE_KEY, "");
     de.setAttribute("data-oros-saver", sv.on ? "1" : "0");
-    if (a.on) de.setAttribute("data-oros-awake", "1"); else de.removeAttribute("data-oros-awake");
-    var jb = !a.on && jobOn();
+    var hd = held();
+    if (hd) de.setAttribute("data-oros-awake", "1"); else de.removeAttribute("data-oros-awake");
+    var jb = !hd && jobOn();
     if (jb) de.setAttribute("data-oros-awake-job", "1"); else de.removeAttribute("data-oros-awake-job");
     holdScreen(wantScreen());
-    var key = (sv.on ? "s" : "") + (a.on ? "a" : "") + (jb ? "j" : "");
+    var key = (sv.on ? "s" : "") + (hd ? "a" : "") + (jb ? "j" : "");
     if (key !== powerKey) {
       powerKey = key;
-      try { doc.dispatchEvent(new CustomEvent("oros-power", { detail: { saver: sv.on, awake: a.on, job: jb } })); } catch (e) {}
+      try { doc.dispatchEvent(new CustomEvent("oros-power", { detail: { saver: sv.on, awake: hd, job: jb } })); } catch (e) {}
     }
   }
 
@@ -890,6 +922,13 @@
     pn.appendChild(pv);
     parts.pickNow = pn;
     parts.pickMenu.appendChild(pn);
+    parts.pickShadeH = el("h3");
+    parts.pickShadeH.textContent = t("qs.pick.shades");
+    parts.pickMenu.appendChild(parts.pickShadeH);
+    parts.pickShades = el("div", "qs-pick-swatches");
+    parts.pickShades.setAttribute("role", "group");
+    parts.pickShades.setAttribute("aria-label", t("qs.pick.shades"));
+    parts.pickMenu.appendChild(parts.pickShades);
     parts.pickNone = el("p", "qs-pick-none");
     parts.pickNone.style.cssText = "margin: 0 8px 8px; font-size: 13px; opacity: .8;";
     parts.pickNone.textContent = t("qs.pick.none");
@@ -960,6 +999,9 @@
     parts.awakeJobs = menuItem("", t("qs.awake.jobs"), function () { setJobs(!jobsOn()); });
     parts.awakeJobs.setAttribute("role", "switch");
     parts.awakeMenu.appendChild(parts.awakeJobs);
+    parts.awakeAc = menuItem("", t("qs.awake.ac"), function () { setAc(!acOnly()); });
+    parts.awakeAc.setAttribute("role", "switch");
+    parts.awakeMenu.appendChild(parts.awakeAc);
     panel.appendChild(parts.awakeMenu);
 
     parts.gateMenu = el("div", "qs-menu");
@@ -1062,6 +1104,18 @@
         b.firstChild.textContent = f[k];
       });
     }
+    parts.pickShadeH.hidden = parts.pickShades.hidden = !f;
+    var sh = f ? pickShades(f.hex) : [];
+    if (parts.pickShades.getAttribute("data-k") !== cur) {
+      parts.pickShades.setAttribute("data-k", cur);
+      parts.pickShades.textContent = "";
+      sh.forEach(function (c) {
+        var hx = c.toUpperCase();
+        var b = button("qs-pick-sw", "", t("qs.pick.copy") + " " + hx, function () { copyColour(hx); });
+        b.style.backgroundColor = c;
+        parts.pickShades.appendChild(b);
+      });
+    }
     var key = list.join(",");
     parts.pickRecentH.hidden = parts.pickSw.hidden = list.length < 2;
     if (parts.pickSw.getAttribute("data-k") === key) return;
@@ -1137,11 +1191,14 @@
     parts.dndOff.hidden = !(d && d.on);
     var aw = awake(), ok = awakeOk();
     parts.awake.box.hidden = !ok;
-    if (ok) setPill(parts.awake, t("qs.awake"), awakeSub(aw, now, fmtTime, t, jobOn(now)), aw.on, true);
+    var paused = aw.on && !held();
+    if (ok) setPill(parts.awake, t("qs.awake"), paused ? t("qs.awake.paused") : awakeSub(aw, now, fmtTime, t, jobOn(now)), aw.on, true);
     parts.awakeMenu.hidden = sub !== "awake" || !ok;
     if (parts.awake.more) parts.awake.more.setAttribute("aria-expanded", sub === "awake" ? "true" : "false");
     parts.awakeOff.hidden = !aw.on;
     parts.awakeJobs.setAttribute("aria-checked", jobsOn() ? "true" : "false");
+    parts.awakeAc.hidden = !bat();   // only where a battery is known
+    parts.awakeAc.setAttribute("aria-checked", acOnly() ? "true" : "false");
     var canShot = typeof host.shot === "function";
     parts.shot.box.hidden = !canShot;
     if (canShot) setPill(parts.shot, t("qs.shot"), "", false, false);

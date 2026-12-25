@@ -160,3 +160,20 @@ test("settings: the report card talks to the System extension only through strin
   const html = fs.readFileSync(path.join(ROOT, "settings", "index.html"), "utf8");
   assert.ok(html.indexOf("report.js") > html.indexOf("core.js") && html.indexOf("report.js") < html.indexOf("settings.js?"));
 });
+
+// REPORT-GH (Soffitta round 3): a GitHub issue with a few fields only.
+test("issueUrl: version, runs in, browser, platform, language; nothing else", function () {
+  var R = require("../settings/report.js");
+  var u = R.issueUrl({ version: "10.99.00", runsIn: "web browser", brands: "Chromium 131", platform: "Linux", lang: "el",
+                       ua: "x", sync: { provider: "dropbox" }, origin: "https://useoros.online" });
+  assert.ok(u.indexOf("https://github.com/koulaxizis/oros/issues/new?title=") === 0);
+  var body = decodeURIComponent(u.split("&body=")[1]);
+  assert.match(body, /orOS: 10\.99\.00/);
+  assert.match(body, /Browser: Chromium 131/);
+  assert.match(body, /Language: el/);
+  assert.ok(body.indexOf("dropbox") < 0 && body.indexOf("useoros.online") < 0);
+  var u2 = decodeURIComponent(R.issueUrl({ version: "a@b.com\nX: y" }).split("&body=")[1]);
+  assert.ok(u2.indexOf("a@b.com") < 0, "addresses scrubbed");
+  assert.ok(u2.indexOf("orOS: [address] X: y") >= 0, "one line per field");
+  assert.match(decodeURIComponent(R.issueUrl(null).split("&body=")[1]), /Platform: \?/);
+});

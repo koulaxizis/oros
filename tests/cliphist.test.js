@@ -201,3 +201,17 @@ test("help: Privacy, Shortcuts and Settings pages in every language", () => {
     assert.match(read(f), /Ctrl\+Alt\+Shift\+V/, f);
   }
 });
+
+// CLIP-KEYS (Soffitta round 2): 1–9 pick an entry, never in the search.
+test("digitPick: plain 1-9 pick entries 0-8, nothing else", function () {
+  var M = require("../cliphist.js");
+  assert.equal(M.digitPick({ key: "1" }, false), 0);
+  assert.equal(M.digitPick({ key: "9" }, false), 8);
+  assert.equal(M.digitPick({ key: "0" }, false), -1);
+  assert.equal(M.digitPick({ key: "a" }, false), -1);
+  assert.equal(M.digitPick({ key: "3" }, true), -1, "typing in the search");
+  assert.equal(M.digitPick({ key: "3", ctrlKey: true }, false), -1);
+  assert.equal(M.digitPick({ key: "3", altKey: true }, false), -1);
+  assert.equal(M.digitPick({ key: "3", metaKey: true }, false), -1);
+  assert.equal(M.digitPick(null, false), -1);
+});
