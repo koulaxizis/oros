@@ -627,6 +627,7 @@ test("seedStarter: adds the projects' feeds once, in one folder, with their lang
   assert.equal(C.setting(m, "starter"), C.STARTER_VER);
   assert.equal(C.seedStarter(m, "el"), false, "a second open adds nothing");
   for (const x of C.STARTER) assert.equal(C.normUrl(x.url), x.url);
+  for (const x of C.STARTER) for (const n of C.STARTER_NEVER) assert.ok(!x.p.includes(n) && !x.url.toLowerCase().includes(n), n);
 });
 
 test("seedStarter: two devices write the same records, so the merge is one copy", () => {

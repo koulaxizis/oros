@@ -1081,6 +1081,9 @@
   // when they are added); a project without one in that language gives
   // its English one (the GitHub releases), and one only in Greek is
   // left out for someone who does not read Greek.
+  // Never listed (Chris 2026-12-25): Frigoplus and Thebabyland (no RSS wanted),
+  // Tablo until its first games are published (its feed stays unlisted).
+  var STARTER_NEVER = ["frigoplus", "thebabyland", "tablo"];
   var STARTER = [
     { p: "oros", lang: "en", url: "https://useoros.online/whatsnew/en.xml", title: "orOS · EN", site: "https://useoros.online/", since: 1 },
     { p: "oros", lang: "el", url: "https://useoros.online/whatsnew/el.xml", title: "orOS · EL", site: "https://useoros.online/", since: 1 },
@@ -1334,7 +1337,7 @@
     setting: setting, putSetting: putSetting, feedById: feedById, folderById: folderById, savedById: savedById,
     sortFolders: sortFolders, isRead: isRead, markItems: markItems, markAllBefore: markAllBefore, compact: compact,
     newId: newId, nextDelay: nextDelay,
-    STARTER: STARTER, STARTER_VER: STARTER_VER, STARTER_M: STARTER_M, STARTER_FOLDER: STARTER_FOLDER,
+    STARTER: STARTER, STARTER_NEVER: STARTER_NEVER, STARTER_VER: STARTER_VER, STARTER_M: STARTER_M, STARTER_FOLDER: STARTER_FOLDER,
     seedStarter: seedStarter, restoreStarter: restoreStarter, starterName: starterName, starterFor: starterFor, makersUrl: makersUrl, MAKERS_HOSTS: MAKERS_HOSTS,
     MAX_TAGS: MAX_TAGS, MAX_RULES: MAX_RULES, MAX_ITEM_TAGS: MAX_ITEM_TAGS,
     normTag: normTag, normRule: normRule, fold: fold, parseQuery: parseQuery, emptyQuery: emptyQuery,
