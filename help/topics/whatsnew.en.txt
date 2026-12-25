@@ -6,6 +6,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 11.18.00
 - **Newsletter: fewer e-mails instead of leaving.** The unsubscribe page in every issue now also offers `At most one a month` and `Pause for 3 months`. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).
 
+## Version 10.94.01
+- **The Android apps and the browser add-on also come out only after a final yes.** New builds of the orOS Android apps, Koulaxizis Apps, the F-Droid repository and the browser add-on are now published only after the maker approves them.
+
 ## Version 10.94.00
 - **Automations: Claude's rules wait for you, and two new choices.** Rules that Claude proposes through orOS Gate are saved at once, turned off and marked `From Claude`. `Turn on Claude's rules` switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example `The first` Thursday of the month. A rule for new files in a computer folder can follow just one folder with `Only from this folder`. See [Automations](help:a/automations).
 
