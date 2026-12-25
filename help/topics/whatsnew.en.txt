@@ -6,6 +6,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 11.17.00
 - **Newsletter: a warning before a book goes out under its fixed price.** When Publishing has books with a fixed price, `Check before sending` warns if a product in the issue costs less than the lowest price the law allows, or if a coupon gives more than 10% off. Nothing is blocked: you decide. See [Newsletter](help:a/newsletter).
 
+## Version 10.94.01
+- **The Android apps and the browser add-on also come out only after a final yes.** New builds of the orOS Android apps, Koulaxizis Apps, the F-Droid repository and the browser add-on are now published only after the maker approves them.
+
 ## Version 10.94.00
 - **Automations: Claude's rules wait for you, and two new choices.** Rules that Claude proposes through orOS Gate are saved at once, turned off and marked `From Claude`. `Turn on Claude's rules` switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example `The first` Thursday of the month. A rule for new files in a computer folder can follow just one folder with `Only from this folder`. See [Automations](help:a/automations).
 

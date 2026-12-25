@@ -39,6 +39,8 @@ const TRAIN = path.join(ROOT, 'releases', 'train.json');
 const PIN = path.join(ROOT, '.github', 'oros-drive.env');
 // How each repo is released. draft: the repo builds drafts on its own.
 // build: the train dispatches this workflow with these inputs.
+// Each companion's own publish job waits for Chris's Approve in its
+// environment "release" too (NO-SILENT-RELEASE, Chris 2026-12-25).
 const REPOS = {
   'oros-drive': { build: { workflow: 'release.yml', inputs: (tag) => ({ version: tag.slice(1) }) } },
   'oros-portable': { build: { workflow: 'build.yml', inputs: (tag) => ({ tag }) } },
@@ -196,11 +198,21 @@ async function run() {
       }
     }
     const until = Date.now() + waitMin * 60000;
+    const told = new Set();
     for (;;) {
       const left = [];
       for (const e of stage) {
         const r = (await listReleases(token, e.repo)).find((x) => x.tag_name === e.tag);
         if (!r || r.draft) left.push(`${e.repo} ${e.tag}`);
+        // NO-SILENT-RELEASE: each companion's publish job waits for Chris's
+        // own Approve in its "release" environment; the train never approves
+        // for him. It only names the run that waits, once.
+        if ((!r || r.draft) && e.how === 'build' && !told.has(e.repo)) {
+          const wf = REPOS[e.repo].build.workflow;
+          const runs = await gh(token, 'GET', `/repos/${OWNER}/${e.repo}/actions/workflows/${wf}/runs?status=waiting&per_page=5`);
+          const w = runs && runs.workflow_runs && runs.workflow_runs[0];
+          if (w) { told.add(e.repo); log(`stage ${i + 1}: ${e.repo} ${e.tag} waits for Chris's Approve: ${w.html_url}`); }
+        }
       }
       if (!left.length) break;
       if (Date.now() > until) throw new Error(`stage ${i + 1}: not published after ${waitMin} min: ${left.join(', ')}. Look at those repos' Actions; Run workflow here continues the train.`);
