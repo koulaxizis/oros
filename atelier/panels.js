@@ -133,6 +133,7 @@
 
   // --- Templates ---
   VIEWS.templates = function (body) {
+    if (AT.restyle && AT.doc) AT.restyle.section(body);   // A6a: Other style, palettes, font pairs
     body.appendChild(el("p", "hint", t("tpl.hint")));
     var tools = el("div", "tl-tools"), g = el("div", "tpl-grid");
     body.appendChild(tools);

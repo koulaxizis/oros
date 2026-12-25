@@ -843,3 +843,10 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
   font-size: 16px; line-height: 1; cursor: pointer; opacity: .85;
 }
 .up-sim:hover, .up-sim:focus-visible { opacity: 1; border-color: var(--accent); }
+/* A6a: Styles (restyle.js) */
+.rs-sec .rs-sub { margin-top: 10px; }
+.rs-pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.rs-pal { display: flex; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; background: none; }
+.rs-pal span { flex: 1; }
+.rs-pal:hover, .rs-pal:focus-visible { border-color: var(--accent); outline: none; }
+.rs-pairs { display: flex; flex-wrap: wrap; gap: 6px; }
