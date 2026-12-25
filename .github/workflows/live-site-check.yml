@@ -11,10 +11,18 @@ name: Live site check
 on:
   schedule:
     - cron: '43 5 * * *'
+  # DEPLOY-1 (trip automations Β4, Chris 2026-12-25): also after every stamp
+  # run on main, so a merge that did not reach useoros.online shows the same
+  # day; the step waits past the 30 min deploy grace first.
+  workflow_run:
+    workflows: ['Bump orOS version']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: live-site-check
@@ -23,7 +31,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10   # takes about 1 min
+    timeout-minutes: 45   # about 1 min; 33 min after a stamp run (the wait)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -32,7 +40,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .node-version
+      - name: Wait for GitHub Pages
+        if: github.event_name == 'workflow_run'
+        run: sleep 1920   # past the 30 min deploy grace of the check
       - name: Check the live site
+        id: check
         run: node .github/scripts/live-site-check.js live-site-check.json https://useoros.online/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -40,3 +52,21 @@ jobs:
           name: live-site-check
           path: live-site-check.json
           retention-days: 14
+      # One open issue "Live site check fails" while it fails (the CI and
+      # walk routines read it); closed again by the next passing run.
+      - name: Issue while it fails
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=live-site-check&per_page=1" --jq '.[0].number // empty')
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$OUTCOME" = "failure" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/labels" -f name=live-site-check -f color=b60205 > /dev/null 2>&1 || true
+            if [ -n "$n" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -f body="Still failing: $run" > /dev/null
+            else gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Live site check fails" -f body="useoros.online check failed: $run (the run summary says what). This issue closes when a run passes." -f "labels[]=live-site-check" > /dev/null; fi
+          elif [ "$OUTCOME" = "success" ] && [ -n "$n" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -f body="Passes again: $run" > /dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$n" -f state=closed > /dev/null
+          fi
