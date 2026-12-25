@@ -41,10 +41,12 @@ const PIN = path.join(ROOT, '.github', 'oros-drive.env');
 // build: the train dispatches this workflow with these inputs.
 // Each companion's own publish job waits for Chris's Approve in its
 // environment "release" too (NO-SILENT-RELEASE, Chris 2026-12-25).
+// notes: the release's own EN/EL notes file in that repo, which its
+// release workflow puts into the release text; preflight wants it merged.
 const REPOS = {
-  'oros-drive': { build: { workflow: 'release.yml', inputs: (tag) => ({ version: tag.slice(1) }) } },
+  'oros-drive': { build: { workflow: 'release.yml', inputs: (tag) => ({ version: tag.slice(1) }) }, notes: (tag) => `release-notes/${tag}.md` },
   'oros-portable': { build: { workflow: 'build.yml', inputs: (tag) => ({ tag }) } },
-  'oros-usb': { build: { workflow: 'build.yml', inputs: (tag) => ({ tag }) } },
+  'oros-usb': { build: { workflow: 'build.yml', inputs: (tag) => ({ tag }) }, notes: (tag) => `release-notes/${tag}.md` },
   'oros-bridge': { draft: true },
 };
 const TAG = /^v(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})(?:-beta\.(0|[1-9]\d{0,3}))?$/;
@@ -82,6 +84,12 @@ function checkTrain(train, pinText) {
   if (!Array.isArray(train.stages)) return errs.concat('"stages" must be a list of lists');
   if (train.major_yes !== undefined && (typeof train.major_yes !== 'object' || Array.isArray(train.major_yes) || train.major_yes === null)) errs.push('"major_yes" must be an object');
   if (train.stages.length && !/^\d{4}-\d{2}-\d{2}$/.test(train.train)) errs.push('"train" must be the round\'s date, YYYY-MM-DD');
+  // B3: the round's news, EN and EL, for the Updates feed and the notices.
+  if (train.stages.length) {
+    const n = train.news;
+    if (!n || typeof n !== 'object' || Array.isArray(n)) errs.push('"news" must be {"en": "...", "el": "..."}: the round\'s news for the Updates feed');
+    else for (const k of ['en', 'el']) if (typeof n[k] !== 'string' || n[k].trim().length < 20) errs.push(`"news.${k}" must say what the round brings (20 characters or more)`);
+  }
   const seen = new Set();
   train.stages.forEach((stage, i) => {
     if (!Array.isArray(stage) || !stage.length) { errs.push(`stage ${i + 1} must be a non-empty list`); return; }
@@ -171,6 +179,8 @@ async function run() {
   for (const e of train.stages.flat()) {
     const d = decide(e, await listReleases(token, e.repo), train.major_yes);
     if (d.error) problems.push(d.error);
+    const nerr = await notesMissing(token, e);
+    if (nerr) problems.push(nerr);
   }
   // Drafts are built by their own repos, so every draft of every stage
   // must be ready now, not only the first stage's.
@@ -225,7 +235,40 @@ async function run() {
     await gh(process.env.GH_TOKEN, 'POST', `/repos/${OWNER}/oros/actions/workflows/download-versions.yml/dispatches`, { ref: 'main' });
     log('download-versions started');
   }
+  if (process.env.GH_TOKEN) {
+    const issue = await feedIssue(process.env.GH_TOKEN, train);
+    log(`Updates feed item for the Koulaxizis project: ${issue}`);
+  }
   log(`Train ${train.train} is out.`);
+}
+
+// A release whose repo keeps per-release notes needs them merged first.
+async function notesMissing(token, e) {
+  const f = REPOS[e.repo] && REPOS[e.repo].notes;
+  if (!f) return null;
+  const s = await probe(token, 'GET', `/repos/${OWNER}/${e.repo}/contents/${f(e.tag)}?ref=main`);
+  return s === 200 ? null : `${e.repo} ${e.tag} has no ${f(e.tag)} on main (its EN/EL release notes; merge them first)`;
+}
+
+// B3 (Chris 2026-12-25 «Τώρα όλα τα Β1–Β11»): after the round is out, the
+// news goes to the Koulaxizis project, which owns the koulaxizis.gr Updates
+// feed and the notices: one open issue in this repo with label
+// "updates-feed" (EN, EL and the links); Koulaxizis's routine posts the item
+// and closes the issue. Text only, never a secret.
+function feedBody(train) {
+  const links = train.stages.flat().map((e) => `- ${e.repo} ${e.tag}: https://github.com/${OWNER}/${e.repo}/releases/tag/${e.tag}`);
+  return [`Release round ${train.train} is out (release train). For the koulaxizis.gr Updates feed and the notices; close this issue when the item is posted.`,
+    '', '## EN', '', train.news.en.trim(), '', '## EL', '', train.news.el.trim(), '', '## Releases', '', ...links,
+    '', 'Downloads: https://useoros.online/download/'].join('\n');
+}
+
+async function feedIssue(token, train) {
+  const title = `Updates feed: orOS release round ${train.train}`;
+  const open = await gh(token, 'GET', `/repos/${OWNER}/oros/issues?labels=updates-feed&state=all&per_page=50`);
+  const had = (open || []).find((i) => i.title === title);
+  if (had) return had.html_url;
+  const made = await gh(token, 'POST', `/repos/${OWNER}/oros/issues`, { title, body: feedBody(train), labels: ['updates-feed'] });
+  return made.html_url;
 }
 
 // --dry-run (Run workflow with "dry_run"): the whole route without a
@@ -295,6 +338,8 @@ async function dryRun() {
       const d = decide(e, await listReleases(token, e.repo), train.major_yes);
       if (d.error) problems.push(d.error);
       else log(`dry run: ${e.repo} ${e.tag} would ${d.act}`);
+      const nerr = await notesMissing(token, e);
+      if (nerr) problems.push(nerr);
     }
     if (problems.length) failed.push('preflight: ' + problems.join('; '));
   } else log('dry run: releases/train.json names no releases (preflight not needed).');
@@ -327,4 +372,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { parseTag, compareTags, isMajor, checkTrain, decide, checkApproval, judge, REPOS };
+module.exports = { parseTag, compareTags, isMajor, checkTrain, decide, checkApproval, judge, feedBody, REPOS };
