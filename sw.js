@@ -1758,6 +1758,7 @@ var PRECACHE_URLS = [
   "emptykit.css",
   "emptykit-ex.js",
   "vizkit.js",
+  "audioviz.js",
   "bundle.js",
   "recordpkg.js",
   "habits/package.js",
