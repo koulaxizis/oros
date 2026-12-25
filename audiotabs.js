@@ -39,11 +39,7 @@
     el: { music: "Μουσική", radio: "Ραδιόφωνο", podcasts: "Podcasts", nav: "Μουσική, ραδιόφωνο και podcasts", set: "Ρυθμίσεις για",
           npIn: "Παίζει: {a}", npOpen: "Άνοιγμα: {a}", npPlay: "Αναπαραγωγή", npPause: "Παύση", npNext: "Επόμενο", npStop: "Διακοπή",
           wake: "Ξυπνητήρι", wTime: "Ώρα", wRep: "Επανάληψη", wOnce: "Μία φορά", wDaily: "Κάθε μέρα", wSet: "Όρισε ξυπνητήρι", wCancel: "Άκυρο",
-          wDone: "Ξυπνητήρι στις {t}", wNote: "Παίζει όταν χτυπά το ξυπνητήρι ενώ το orOS είναι ανοιχτό σε αυτή τη συσκευή. Τα ξυπνητήρια βρίσκονται στην εφαρμογή Ώρα.", wNone: "Τα ξυπνητήρια δεν είναι διαθέσιμα εδώ." },
-    de: { music: "Musik", radio: "Radio", podcasts: "Podcasts", nav: "Musik, Radio und Podcasts", set: "Einstellungen für",
-          npIn: "Läuft in {a}", npOpen: "{a} öffnen", npPlay: "Abspielen", npPause: "Pause", npNext: "Weiter", npStop: "Stopp",
-          wake: "Wecker", wTime: "Uhrzeit", wRep: "Wiederholen", wOnce: "Einmal", wDaily: "Jeden Tag", wSet: "Wecker stellen", wCancel: "Abbrechen",
-          wDone: "Wecker gestellt für {t}", wNote: "Er spielt, wenn der Wecker klingelt, während orOS auf diesem Gerät offen ist. Wecker findest du in der App Zeit.", wNone: "Wecker sind hier nicht verfügbar." }
+          wDone: "Ξυπνητήρι στις {t}", wNote: "Παίζει όταν χτυπά το ξυπνητήρι ενώ το orOS είναι ανοιχτό σε αυτή τη συσκευή. Τα ξυπνητήρια βρίσκονται στην εφαρμογή Ώρα.", wNone: "Τα ξυπνητήρια δεν είναι διαθέσιμα εδώ." }
   };
 
   function lang() {

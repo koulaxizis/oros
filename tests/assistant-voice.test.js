@@ -90,13 +90,12 @@ test("assistant.js: microphone records locally, text goes to the box, nothing is
 });
 
 test("voice strings in English, Greek and German", () => {
-  const src = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const src = read("assistant/assistant.js");
   const keys = ["vo.btn", "vo.stop", "vo.rec", "vo.run", "vo.dl", "vo.title", "vo.need", "vo.tiny", "vo.base", "vo.go",
     "vo.none", "vo.fail", "vo.net", "vo.mic", "vo.max", "set.voice", "set.voiceNone", "set.voiceHas", "set.voiceRm", "set.voiceHint"];
   keys.forEach((k) => {
     const n = src.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " in DE");
   });
 });
 
@@ -105,5 +104,4 @@ test("single app: Speak shortcut opens the Assistant listening", () => {
   assert.deepEqual(S.shortcut("assistant", "speak").target, { listen: 1 });
   const m = JSON.parse(read("assistant/manifest.webmanifest"));
   assert.ok(m.shortcuts.some((x) => /do=speak/.test(x.url)), "manifest has the Speak shortcut");
-  assert.match(read("i18n/de/solo.js"), /"sc\.assistant\.speak": "Sprechen"/);
 });

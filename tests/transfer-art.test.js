@@ -83,7 +83,7 @@ test("landing: CSP first, canonical and link preview with its own 1200x630 image
 });
 
 test("landing: three languages, each with the credit line, no outside scripts, no sign-up", () => {
-  for (const l of ["en", "el", "de"]) {
+  for (const l of ["en", "el"]) {
     const m = new RegExp('<article lang="' + l + '" id="' + l + '"[^>]*>([\\s\\S]*?)</article>').exec(PAGE);
     assert.ok(m, l);
     assert.ok(m[1].includes("Designed with &lt;3 by Christos Koulaxizis (koulaxizis.gr). Assisted by Lumo. Audited by Claude."), l + " credit");

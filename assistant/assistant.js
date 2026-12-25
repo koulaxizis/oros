@@ -239,7 +239,7 @@
       "vo.title": "Speak to the Assistant", "vo.need": "What you say is turned into text on this device by the Whisper speech model; the sound never leaves the device and nothing is sent before you press Send. The model downloads once and then works offline.",
       "vo.tiny": "Small and quick ({mb} MB)", "vo.base": "More accurate, better for Greek ({mb} MB)",
       "vo.small": "Best, much better Greek, on the graphics card ({mb} MB)", "set.voiceChange": "Change the model",
-      "set.voiceLang": "The language you speak", "set.voiceLangUi": "Like orOS (Greek or German), otherwise automatic", "set.voiceLangAuto": "Find it automatically",
+      "set.voiceLang": "The language you speak", "set.voiceLangUi": "Like orOS (Greek), otherwise automatic", "set.voiceLangAuto": "Find it automatically",
       "vo.go": "Download and start", "vo.none": "Nothing was heard. Try again a little closer to the microphone.",
       "vo.fail": "Speech could not be turned into text on this device.", "vo.net": "The speech model could not be downloaded. Check the connection and try again.",
       "vo.mic": "The microphone is not available. Allow it for this app and try again.", "vo.max": "Recording stops by itself after two minutes.",
@@ -685,7 +685,7 @@
       "ed.op.text": "Find and replace", "ed.op.pstyle": "Paragraph style", "ed.op.style": "Change a style", "ed.op.master": "Master page", "ed.op.margins": "Margins (mm)",
       "ed.op.fit": "Fit the text", "ed.op.numbering": "Page numbers", "ed.op.grey": "Pictures in black and white", "ed.op.imgfit": "Fit pictures", "ed.f.name": "style",
       "ed.f.lead": "leading", "ed.f.sb": "space before", "ed.f.sa": "space after", "ed.f.fi": "first line indent", "ed.f.brk": "starts", "ed.f.hyph": "hyphenation",
-      "ed.f.ms": "master", "ed.f.on": "on", "ed.f.t": "top", "ed.f.b": "bottom", "ed.f.i": "inside", "ed.f.o": "outside", "ed.f.flow": "text runs on", "ed.f.mode": "how",
+      "ed.f.ms": "master", "ed.f.on": "on", "ed.f.t": "top", "ed.f.b": "bottom", "ed.f.i": "inside", "ed.f.o": "outside", "ed.f.flow": "text runs on", "ed.f.by_side": "masters follow the side", "ed.f.mode": "how",
       "ed.f.numbering.n": "number", "ed.v.font.serif": "serif", "ed.v.font.sans": "sans serif", "ed.v.font.mono": "monospaced", "ed.v.brk.any": "anywhere",
       "ed.v.brk.col": "in a new column", "ed.v.brk.page": "on a new page", "ed.v.brk.odd": "on a right page", "ed.v.brk.even": "on a left page", "ed.v.hyph.on": "on",
       "ed.v.hyph.off": "off", "ed.v.on.all": "all pages", "ed.v.on.odd": "right pages", "ed.v.on.even": "left pages", "ed.v.mode.set": "start at",
@@ -1110,7 +1110,7 @@
       "vo.title": "Μίλα στον Βοηθό", "vo.need": "Αυτό που λες γίνεται κείμενο σε αυτή τη συσκευή από το μοντέλο ομιλίας Whisper· ο ήχος δεν φεύγει ποτέ από τη συσκευή και τίποτα δεν στέλνεται πριν πατήσεις Αποστολή. Το μοντέλο κατεβαίνει μία φορά και μετά δουλεύει χωρίς σύνδεση.",
       "vo.tiny": "Μικρό και γρήγορο ({mb} MB)", "vo.base": "Πιο ακριβές, καλύτερο για ελληνικά ({mb} MB)",
       "vo.small": "Το καλύτερο, πολύ καλύτερα ελληνικά, στην κάρτα γραφικών ({mb} MB)", "set.voiceChange": "Αλλαγή μοντέλου",
-      "set.voiceLang": "Η γλώσσα που μιλάς", "set.voiceLangUi": "Όπως το orOS (ελληνικά ή γερμανικά), αλλιώς αυτόματα", "set.voiceLangAuto": "Να τη βρίσκει μόνο του",
+      "set.voiceLang": "Η γλώσσα που μιλάς", "set.voiceLangUi": "Όπως το orOS (ελληνικά), αλλιώς αυτόματα", "set.voiceLangAuto": "Να τη βρίσκει μόνο του",
       "vo.go": "Λήψη και έναρξη", "vo.none": "Δεν ακούστηκε τίποτα. Δοκίμασε ξανά λίγο πιο κοντά στο μικρόφωνο.",
       "vo.fail": "Η ομιλία δεν έγινε κείμενο σε αυτή τη συσκευή.", "vo.net": "Το μοντέλο ομιλίας δεν κατέβηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       "vo.mic": "Το μικρόφωνο δεν είναι διαθέσιμο. Επίτρεψέ το σε αυτή την εφαρμογή και δοκίμασε ξανά.", "vo.max": "Η ηχογράφηση σταματά μόνη της μετά από δύο λεπτά.",
@@ -1560,7 +1560,7 @@
       "ed.op.margins": "Περιθώρια (mm)", "ed.op.fit": "Χωράει το κείμενο", "ed.op.numbering": "Αρίθμηση σελίδων", "ed.op.grey": "Ασπρόμαυρες εικόνες",
       "ed.op.imgfit": "Προσαρμογή εικόνων", "ed.f.name": "στυλ", "ed.f.lead": "διάστιχο", "ed.f.sb": "κενό πριν", "ed.f.sa": "κενό μετά", "ed.f.fi": "εσοχή πρώτης γραμμής",
       "ed.f.brk": "ξεκινά", "ed.f.hyph": "συλλαβισμός", "ed.f.ms": "πρότυπη", "ed.f.on": "σε", "ed.f.t": "πάνω", "ed.f.b": "κάτω", "ed.f.i": "εσωτερικό",
-      "ed.f.o": "εξωτερικό", "ed.f.flow": "συνέχεια κειμένου", "ed.f.mode": "πώς", "ed.f.numbering.n": "αριθμός", "ed.v.font.serif": "με πατούρες",
+      "ed.f.o": "εξωτερικό", "ed.f.flow": "συνέχεια κειμένου", "ed.f.by_side": "master ανά πλευρά", "ed.f.mode": "πώς", "ed.f.numbering.n": "αριθμός", "ed.v.font.serif": "με πατούρες",
       "ed.v.font.sans": "χωρίς πατούρες", "ed.v.font.mono": "σταθερού πλάτους", "ed.v.brk.any": "οπουδήποτε", "ed.v.brk.col": "σε νέα στήλη",
       "ed.v.brk.page": "σε νέα σελίδα", "ed.v.brk.odd": "σε δεξιά σελίδα", "ed.v.brk.even": "σε αριστερή σελίδα", "ed.v.hyph.on": "ναι", "ed.v.hyph.off": "όχι",
       "ed.v.on.all": "όλες οι σελίδες", "ed.v.on.odd": "δεξιές σελίδες", "ed.v.on.even": "αριστερές σελίδες", "ed.v.mode.set": "ξεκινά από",
@@ -1906,7 +1906,7 @@
 
   // ---------- 2. Data + prefs ----------
   var data = C.emptyData();
-  var prefs = { open: "", keep: 1, usage: {}, srch: {}, sealOk: {}, gone: {}, clr: {}, voice: "", bal: {}, cap: 0 };
+  var prefs = { open: "", keep: 1, usage: {}, srch: {}, sealOk: {}, gone: {}, clr: {}, voice: "", bal: {}, cap: 0, rl: {} };
 
   function load() {
     try {
@@ -1938,6 +1938,7 @@
         if (p.usage && typeof p.usage === "object") prefs.usage = p.usage;
         if (p.srch && typeof p.srch === "object") prefs.srch = p.srch;   // AI-USE: searches of a free quota
         if (p.bal && typeof p.bal === "object") prefs.bal = p.bal;       // AI-BAL: what a service says is left
+        if (p.rl && typeof p.rl === "object") prefs.rl = p.rl;           // AIQ-1: Groq's limit headers
         if (typeof p.cap === "number" && isFinite(p.cap) && p.cap > 0) prefs.cap = Math.min(p.cap, 1e6);   // AI-BAL: own monthly budget, US $
         if (p.sealOk && typeof p.sealOk === "object") prefs.sealOk = p.sealOk;
         prefs.gone = C.normGone(p.gone, Date.now());
@@ -1994,6 +1995,44 @@
         savePrefs();
       });
     }).catch(function () {});
+  }
+
+  // AIQ-1: the monthly budget shared with the «AI usage» view
+  // (oros-aiquota-data set.cap, last writer wins by set.m; the shell's
+  // slice "aiquota" carries it). Numbers only.
+  var AIQ_KEY = "oros-aiquota-data";
+  function aiqRead() {
+    try { var d = JSON.parse(localStorage.getItem(AIQ_KEY) || "null"); return d && typeof d === "object" ? d : null; } catch (e) { return null; }
+  }
+  function capShared() {
+    var d = aiqRead(), c = d && d.set && d.set.cap;
+    return typeof c === "number" && isFinite(c) && c >= 0 && d.set.m > 0 ? Math.min(c, 1e6) : null;
+  }
+  function capShare(v) {
+    var d = aiqRead() || { v: 1, src: {}, set: {} };
+    if (!d.set || typeof d.set !== "object") d.set = {};
+    d.v = 1; d.set.cap = v || 0; d.set.m = Date.now();
+    try { localStorage.setItem(AIQ_KEY, JSON.stringify(d)); } catch (e) { return; }
+    try { var S = parent && parent.orosSync; if (S && typeof S.markDirty === "function") S.markDirty(); } catch (e) {}
+  }
+  // AIQ-1 (D4): Groq's limits are per model and organisation; the
+  // x-ratelimit-* headers of the Assistant's own Groq answers (requests
+  // per day, tokens per minute) are kept here for the «AI usage» view.
+  // Numbers only; nothing is asked for them.
+  function noteRl(pid, model, res) {
+    if (pid !== "groq" || !res || !res.headers) return;
+    var r = {};
+    ["limit-requests", "remaining-requests", "reset-requests", "limit-tokens", "remaining-tokens"].forEach(function (k) {
+      var v = null;
+      try { v = res.headers.get("x-ratelimit-" + k); } catch (e) {}
+      if (typeof v === "string" && v.length <= 40) r[k] = v;
+    });
+    if (!r["limit-requests"] || !r["remaining-requests"]) return;   // the browser may not see them
+    r.model = String(model || "").slice(0, 80);
+    r.at = Date.now();
+    if (!prefs.rl || typeof prefs.rl !== "object") prefs.rl = {};
+    prefs.rl.groq = r;
+    savePrefs();
   }
 
   function addSearch(src) {
@@ -2509,6 +2548,7 @@
           if (signal && signal.aborted) throw e;
           throw new C.ProviderError("net");
         }).then(function (res) {
+          noteRl(pid, tm || pc.model || modelOf(pid), res);   // AIQ-1
           if (res.ok) return res;
           return res.text().catch(function () { return ""; }).then(function (body) {
             var err = C.errorFrom(res.status, body);
@@ -3482,10 +3522,20 @@
   // AS-OCR: an attached PDF (the reader was lost in 9.00.00, when a
   // same-named Layout report helper stayed and attached PDFs stalled).
   function pdfAttText(a, onProgress) { return pdfBytesText(b64Bytes(attMem[a.id]), onProgress); }
+  // PDF-LEAK (laptop 2026-12-22): lib was only the first step's parameter,
+  // so lib.OPS threw and every PDF read failed, and the document was never
+  // destroyed, so each read left a pdf.js worker holding the file's bytes
+  // (about 96 of them in Gate's hidden frame, until the tab crashed). The
+  // document is now always destroyed, after a success or a failure.
   function pdfBytesText(bytes, onProgress, opts) {
-    return pdfjs().then(function (lib) {
-      return lib.getDocument({ data: bytes, isEvalSupported: false, enableXfa: false,
-                               disableAutoFetch: true, disableStream: true, stopAtErrors: false }).promise;
+    var lib = null, doc = null;
+    var done = function () { if (doc) { try { doc.destroy(); } catch (e) { /* already gone */ } doc = null; } };
+    return pdfjs().then(function (l) {
+      lib = l;
+      var task = lib.getDocument({ data: bytes, isEvalSupported: false, enableXfa: false,
+                               disableAutoFetch: true, disableStream: true, stopAtErrors: false });
+      doc = task;
+      return task.promise;
     }).then(function (pdf) {
       var n = Math.min(pdf.numPages, READ_PAGES), parts = [], pics = [], chain = Promise.resolve();
       var OPS = lib.OPS || {}, IMG_OPS = [OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintJpegXObject, OPS.paintImageXObjectRepeat].filter(function (x) { return typeof x === "number"; });
@@ -3524,7 +3574,7 @@
           return text;
         });
       });
-    });
+    }).then(function (text) { done(); return text; }, function (e) { done(); throw e; });
   }
   // A document (doctext.js): Word, LibreOffice, spreadsheets, slides,
   // e-books, RTF, HTML, vCard, e-mail, text. Spreadsheets and old .doc
@@ -4154,6 +4204,7 @@
     if (call.name === "stock_shop_sync") return stockSyncTool(call.args, apps);   // GATE-PAR #17
     if (call.name === "newsletter_groups") return nlGroupsTool(call.args, apps);   // NL-GROUPS
     if (call.name === "newsletter_subscribers") return nlSubsTool(call.args, apps);   // NL-SUBS
+    if (call.name === "newsletter_series" || call.name === "newsletter_issues") return nlMoreTool(call.name, call.args, apps);   // NL-TOOLS
     if (call.name === "budget_refresh") return bankNow(apps);
     if (call.name === "propose_entry") return Promise.resolve(proposeEntry(call.args));
     if (call.name === "open_file") return Promise.resolve(proposeOpenFile(c, call.args));
@@ -5312,7 +5363,7 @@
   // a report note: a known key in the user's language, else the app's own words (Studio's measured numbers, an import's report)
   function edNote(k) { var s = t("ed.note." + k); return s === "ed.note." + k ? String(k) : s; }
   function edT(app, k, p) { var s = t(k + "." + app, p); return s === k + "." + app ? t(k, p) : s; }
-  function edQuote(s) { return LANG === "el" ? "\u00ab" + s + "\u00bb" : LANG === "de" ? "\u201e" + s + "\u201c" : "\u201c" + s + "\u201d"; }
+  function edQuote(s) { return LANG === "el" ? "\u00ab" + s + "\u00bb" : "\u201c" + s + "\u201d"; }
   function edName(pre, v) { var s = t(pre + v); return s === pre + v ? String(v) : s; }
   function editWords(st, mod, app) {
     var args = mod.CATALOG[st.op].args, parts = [];
@@ -8756,20 +8807,23 @@
     }
     return row;
   }
+  // RC-SAVED: the automations the user saved from a propose_automation
+  // draft (the synced recipes slice, so every device lists them)
+  function savedHist() { try { return C.histSaved(readStore("oros-recipes"), window.orosRecipes); } catch (e) { return []; } }
   // change_history (the model's question about earlier changes).
   function changeHistory(c, args, apps) {
     var ok = {};
     apps.forEach(function (a) { ok[a.id] = 1; });
     return histLoad().then(function () {
-      var q = C.histQuery(histList(), args, Date.now(), function (id) { return !!ok[id]; });
+      var q = C.histQuery(histList().concat(savedHist()), args, Date.now(), function (id) { return !!ok[id]; });
       if (!q.ok) return { content: "Error: " + q.err, err: 1 };
       var out = { changes: C.histForModel(q.list, Date.now()),
-                  note: "Only this device, the last 30 days, and only apps the user lets you read. The user sees them on a card with Undo." };
+                  note: "Only this device, the last 30 days, and only apps the user lets you read (an automation the user saved from a propose_automation draft is listed from every device). The user sees them on a card with Undo." };
       // the edit_in_app jobs of the last hour, with how each ended
       var jobs = GATE ? jobsForModel().filter(function (j) { return ok[j.app]; }) : [];
       if (jobs.length) out.edit_jobs = jobs;
       if (q.more) out.more = q.more;
-      return { content: JSON.stringify(out), ui: { k: "hist", ids: q.list.map(function (e) { return e.id; }) } };
+      return { content: JSON.stringify(out), ui: { k: "hist", ids: q.list.filter(function (e) { return e.kind !== "saved"; }).map(function (e) { return e.id; }) } };
     });
   }
   // undo_change (AS-UNDO): the model names its changes, the user
@@ -9196,9 +9250,14 @@
     if (a.app === "scanpdf") return Promise.resolve(S.scanpdfSigns(readStore("oros-scanpdf-sign"), { now: Date.now() }));
     if (a.app === "transfer") return Promise.resolve(S.transferHistory(readStore("oros-transfer-data")));
     if (a.app === "whiteboard") return Promise.resolve(S.whiteboardBoards(readStore("oros-whiteboard-data"), { board: a.board }));
+    // RC-LIST (Γλαρόλυκοι inbox 2026-12-22): the saved automations of
+    // Atelier and Photo Lab (Layout's come with its documents)
+    if (a.app === "atelier" || a.app === "photolab") return Promise.resolve(S.recipesList(window.orosRecipes, window.orosRecipeShare, readStore("oros-recipes"), a.app));
     // LY-LIST: every Layout document (the index, else the files)
     if (a.app === "layout") return diskScan("layout").then(function () { return lyfScan(); }).then(function (files) {
       var sum = S.layoutDocs(idxOf("layout"), {});
+      var rcL = S.recipesList(window.orosRecipes, window.orosRecipeShare, readStore("oros-recipes"), "layout", { inner: true });   // RC-LIST
+      if (sum && rcL && rcL.ok !== false) sum.automations = rcL;
       // LY-FOLDER: the Layout files in the user's folders (Layout's home «In your folders»)
       if (sum && files && files.length) {
         sum.in_folders = files.slice(0, 200).map(function (e) {
@@ -9948,6 +10007,55 @@
         base.added = [0];
         var ans = G.nlSubsAnswer(res);
         ans.note = "The user applied it. They can undo it. " + ans.note;
+        return { content: JSON.stringify(ans), ui: base };
+      });
+    }, function () { return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
+  }
+  // NL-TOOLS (Chris 2026-12-22): newsletter_series / newsletter_issues with
+  // the gate's own functions. Reading shares names, dates and counts (a
+  // card first unless Newsletter is "always"); a change is one card,
+  // planned again on what is stored after Apply; Undo with nlGroupsUndo.
+  function nlMoreTool(name, args, apps) {
+    var G = gateCore(), app = appOf(apps, "newsletter"), key = "oros-newsletter-data", ser = name === "newsletter_series";
+    if (!app || !G || typeof G.nlSeries !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant read Newsletter.", err: 1 });
+    var a0 = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    return coreOf("OrosNewsletterCore", "../newsletter/core.js").then(function (NC) {
+      if (!NC || typeof NC.normSer !== "function") return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 };
+      var reads = ser ? a0.series === undefined : a0.save_as_template === undefined && a0.new === undefined;
+      if (reads) {
+        var rd = (ser ? G.nlSeriesRead : G.nlIssuesRead)(NC, readStore(key), a0, Date.now());
+        if (!rd.ok) return { content: "Error: " + rd.err, err: 1 };
+        var prev = [];
+        rd.data.lists.forEach(function (l) { (ser ? l.series : l.issues).forEach(function (x) { prev.push(l.name + " · " + (ser ? x.name : x.subject) + " · " + (ser ? (x.on ? "on" : "off") : x.status)); }); });
+        var okP = app.perm === "always" ? Promise.resolve(true) : askCard(t("ng.title"), t("ng.text"), prev.slice(0, 40).join("\n") || t("ng.none"));
+        return okP.then(function (ok) {
+          if (!ok) return { content: JSON.stringify({ app: "newsletter", note: "The user chose not to share it." }), ui: { k: "sumNo", app: app.name } };
+          return { content: JSON.stringify(rd.data), ui: { k: "sum", app: app.name } };
+        });
+      }
+      var mk = function (pre) { return NC.randomId(pre); };
+      var plan = function (now) { return ser ? G.nlSeries(NC, readStore(key), a0, now, mk) : G.nlIssues(NC, readStore(key), a0, now, mk); };
+      var answer = function (r, now) { return ser ? G.nlSeriesAnswer(NC, r, now) : r.out; };
+      var test = plan(Date.now());
+      if (!test.ok) return { content: "Error: " + test.err, err: 1, ui: { k: "chgErr", app: app.name } };
+      if (!test.data) return { content: JSON.stringify(Object.assign({ note: "Nothing new." }, answer(test, Date.now()))) };
+      var rows = ser ? test.rows.filter(function (r) { return r.st !== "same"; }).map(function (r) { return { title: String(r.rec.name).slice(0, 80), sub: t(r.st === "made" ? "ng.new" : "ng.chg") }; })
+                     : [{ title: String(test.out.template || test.out.draft || "").slice(0, 80), sub: t("ng.new") }];
+      var base = { k: "create", app: app.name, rows: rows };
+      return askCreate(app.name, rows, false).then(function (ok) {
+        if (!ok || rows.some(function (r, i) { return ok.skip[i]; })) { base.st = "declined"; return { content: JSON.stringify({ note: "The user did not apply it (all or none). Nothing was changed." }), ui: base }; }
+        var now = Date.now(), res = plan(now);   // again on what is stored now
+        if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err, err: 1, ui: base }; }
+        if (!res.data) { base.st = "declined"; return { content: JSON.stringify({ note: "Nothing new." }), ui: base }; }
+        if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Newsletter could not be saved on the device (storage full?). Nothing was changed.", err: 1, ui: base }; }
+        markAppDirty();
+        var uid = newId();
+        remember(uid, { app: "newsletter", key: key, ng: res.undo }, { kind: "change", act: "edit", app: "newsletter", name: app.name, items: rows.map(function (r) { return r.title; }).slice(0, 50) });
+        base.st = "done";
+        base.u = uid;
+        base.added = rows.map(function (r, i) { return i; });
+        var ans = answer(res, now);
+        ans.note = "The user applied it. They can undo it. " + (ans.note || "");
         return { content: JSON.stringify(ans), ui: base };
       });
     }, function () { return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
@@ -11601,7 +11709,8 @@
       acts.appendChild(button(t("entry.open", { app: name }), "primary", function () {
         ui.st = "opened";
         saveChat(c).then(function () {
-          if (!runEntry({ call: { fn: "openAt", args: [a.app, { newRecipe: draft }] } })) { ui.st = "failed"; saveChat(c); }
+          // RC-SAVED: by = who proposed it, for change_history once the user saves it
+          if (!runEntry({ call: { fn: "openAt", args: [a.app, { newRecipe: Object.assign({ by: GATE ? "claude" : "assistant" }, draft) }] } })) { ui.st = "failed"; saveChat(c); }
           renderMessages();
         });
       }));
@@ -12247,7 +12356,7 @@
         var ac = new AbortController(), timer = setTimeout(function () { ac.abort(); }, 30000);
         callModel(pid, [{ r: "user", text: "Reply with the single word: OK" }], {}, ac.signal, null).then(function (r) {
           var said = String(r && r.text || "").replace(/\s+/g, " ").trim().slice(0, 60);
-          tstat.textContent = t("set.testOk", { name: provName(pid), model: modelOf(pid) }) + (said ? (LANG === "el" ? " \u00ab" + said + "\u00bb" : LANG === "de" ? " \u201e" + said + "\u201c" : " \u201c" + said + "\u201d") : "");
+          tstat.textContent = t("set.testOk", { name: provName(pid), model: modelOf(pid) }) + (said ? (LANG === "el" ? " \u00ab" + said + "\u00bb" : " \u201c" + said + "\u201d") : "");
           tstat.classList.add("ok");
         }, function (e) {
           tstat.textContent = testErr(e, pid, ac.signal.aborted);
@@ -13064,7 +13173,11 @@
         ? t(b.per === "key" ? "set.balKey" : "set.balCred", { name: provName(pid), used: fmtUsd(b.used), of: fmtUsd(b.of), at: when })
         : t("set.balMonth", { name: provName(pid), used: fmtUsd(b.used), at: when })));
     });
-    // AI-BAL: an own monthly budget, for the smart bar's AI card (this device)
+    // AI-BAL: an own monthly budget, for the smart bar's AI card; since
+    // AIQ-1 (D2) it is also the 100 % of the «AI usage» Claude API pie and
+    // travels to the other devices in the shell's slice "aiquota".
+    var shared = capShared();
+    if (shared !== null && shared !== prefs.cap) { prefs.cap = shared; savePrefs(); }
     label(secV, "as-cap", t("set.cap"));
     var capIn = el("input", "dlg-input small");
     capIn.id = "as-cap";
@@ -13079,6 +13192,7 @@
       prefs.cap = isFinite(v) && v > 0 ? Math.min(Math.round(v * 100) / 100, 1e6) : 0;
       capIn.value = prefs.cap ? String(prefs.cap) : "";
       savePrefs();
+      capShare(prefs.cap);
     });
     secV.appendChild(capIn);
     secV.appendChild(el("p", "dlg-hint", t("set.capHint")));
@@ -13303,12 +13417,12 @@
       document.head.appendChild(sc);
     });
   }
-  // the language the person speaks: their choice (Settings › Voice input), else Greek/German with that orOS language, else automatic
+  // the language the person speaks: their choice (Settings › Voice input), else Greek with a Greek orOS, else automatic
   function voLang() {
     var A = window.MontageASR;
-    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" || LANG === "de" ? LANG : "auto");
+    return A && A.speakLang ? A.speakLang(LANG) : (LANG === "el" ? LANG : "auto");
   }
-  function voLangs() { var A = window.MontageASR; return A && A.SPEAK_AUTO ? A.SPEAK_AUTO : ["el", "en", "de"]; }
+  function voLangs() { var A = window.MontageASR; return A && A.SPEAK_AUTO ? A.SPEAK_AUTO : ["el", "en"]; }
   function voDraw(note) {
     var b = $("mic-btn");
     if (!b) return;
@@ -14545,7 +14659,7 @@
     (Array.isArray(ids) ? ids : []).forEach(function (id) { ok[id] = 1; });
     return histLoad().then(function () {
       var now = Date.now();
-      return C.histForModel(C.histPrune(histList(), now).keep.filter(function (e) { return ok[e.app]; }), now);
+      return C.histForModel(C.histPrune(histList().concat(savedHist()), now).keep.filter(function (e) { return ok[e.app]; }), now);
     });
   }
   // 7.44.00: what these refs are ([{ a: app name, t: title }]), for the
@@ -14915,7 +15029,7 @@
     } else if (ui.k === "recipe") {
       var a = C.normAutomation(ui.args, function (id) { return !!have[id]; });
       if (!a.ok) return { ok: false, c: a.err };
-      app = a.app; call = [a.app, { newRecipe: { app: a.app, nm: a.nm, steps: a.steps } }];
+      app = a.app; call = [a.app, { newRecipe: { by: "claude", app: a.app, nm: a.nm, steps: a.steps } }];   // RC-SAVED
       note = "The steps are in " + (have[app] || app) + "'s automation editor on the owner's screen, for the owner to save and run.";
     } else if (ui.k === "rule") {
       var ru = C.normRule(ui.args, function (id) { return !!have[id]; });
@@ -14924,6 +15038,13 @@
       rule.on = false;
       app = "automations"; call = ["automations", { newRule: rule }];
       note = "The rule is in the Automations editor on the owner's screen, turned off; the owner saves it and turns it on there.";
+      // RULE-KEEP (Chris 2026-12-24): saved at once in the list, off, so
+      // many proposals arrive together and none replaces another in the
+      // editor; an off rule never runs, and the owner turns each on.
+      var AH = shell() && shell().orosAutomations;
+      if (AH && typeof AH.addOff === "function") {
+        run = function () { var id = AH.addOff(rule); if (id) note = "Saved in Automations, turned off (" + id + "); nothing runs until the owner turns it on there."; return !!id; };
+      }
     } else if (ui.k === "nl") {
       var n = C.normNewsletter(ui.args);
       if (!n.ok) return { ok: false, c: n.err };
@@ -14948,7 +15069,7 @@
     if (why) return { ok: false, c: why };
     var done = run ? run() : runEntry({ call: { fn: "openAt", args: call } });
     if (!done) return { ok: false, c: "The app could not do it on the device." };
-    return { ok: true, a: [app], k: 1, c: JSON.stringify({ done: "opened", app: app, note: note }) };
+    return { ok: true, a: [app], k: 1, c: JSON.stringify({ done: ui.k === "rule" && /^Saved/.test(note) ? "saved" : "opened", app: app, note: note }) };
   }
   // book_cover through the gate: Layout's Book cover window opens on the
   // owner's screen with the details and (LY-G7) the pictures given as

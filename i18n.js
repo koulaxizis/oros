@@ -3,7 +3,7 @@
 // English and Greek live inline in every app ({ en: {…}, el: {…} })
 // and are untouched by this file. Any other language is a folder of
 // packs, i18n/<code>/<app>.js, written by translators:
-//   orosPack("de", "notes", { "tree.empty": "Noch keine Seiten" });
+//   orosPack("fr", "notes", { "tree.empty": "Aucune page pour l'instant" });
 // A pack is data only: strings, nothing else (tests/i18n.test.js
 // rejects anything that is not a plain JSON object of strings). A
 // value is used only when it carries the same {placeholders} and the
@@ -462,8 +462,7 @@
   // Settings and Help are not translated yet).
   var LANGS = [
     { code: "en", name: "English",  locale: "en-GB", dir: "ltr", status: "full" },
-    { code: "el", name: "Ελληνικά", locale: "el-GR", dir: "ltr", status: "full" },
-    { code: "de", name: "Deutsch",  locale: "de-DE", dir: "ltr", status: "full" }
+    { code: "el", name: "Ελληνικά", locale: "el-GR", dir: "ltr", status: "full" }
   ];
   // ---- end of languages ----
 

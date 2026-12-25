@@ -14,8 +14,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
 const PAGES = {
   "help/topics/data.en.txt": "## Bring your data from other apps",
-  "help/topics/data.el.txt": "## Φέρε τα δεδομένα σου από άλλες εφαρμογές",
-  "i18n/de/help/topics/data.txt": "## Bring deine Daten aus anderen Apps mit"
+  "help/topics/data.el.txt": "## Φέρε τα δεδομένα σου από άλλες εφαρμογές"
 };
 
 function section(txt, head) {
@@ -47,7 +46,7 @@ test("guide: every app it names has an import", () => {
 test("First steps: the Bring your data line, in EN, EL and DE", () => {
   const tr = read("translations.js");
   const en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
-  assert.ok(en.includes('"wg.start.import":') && el.includes('"wg.start.import":') && read("i18n/de/shell.js").includes('"wg.start.import":'));
+  assert.ok(en.includes('"wg.start.import":') && el.includes('"wg.start.import":'));
   assert.match(read("widgets.js"), /import: "wg\.start\.import"/);
 });
 
@@ -58,6 +57,5 @@ test("First steps: the line opens the guide at its section, in each language", (
   const en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
   const sec = (src) => /"wg\.start\.import\.sec":\s*"([^"]+)"/.exec(src)[1];
   const heads = Object.values(PAGES).map((h) => slug(h.slice(3)));
-  assert.deepEqual([sec(en), sec(el), sec(read("i18n/de/shell.js"))], heads);
   assert.match(read("help/help.js"), /function slugify\(s\) \{\n    return fold\(s\)\.replace\(\/\[\^a-z0-9α-ω\]\+\/g, "-"\)\.replace\(\/\^-\+\|-\+\$\/g, ""\)\.slice\(0, 60\);/, "same slug rule as Help");
 });

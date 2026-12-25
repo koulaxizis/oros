@@ -15,8 +15,7 @@
   var KEY = "oros-maps-trip";
   var W = {
     en: { leave: "Leave for {to}", ride: "{line} at {t} from {s}", trip: "A trip", arr: "arrive {t}" },
-    el: { leave: "Φύγε για {to}", ride: "{line} στις {t} από {s}", trip: "Μια διαδρομή", arr: "άφιξη {t}" },
-    de: { leave: "Losgehen nach {to}", ride: "{line} um {t} ab {s}", trip: "Eine Fahrt", arr: "Ankunft {t}" }
+    el: { leave: "Φύγε για {to}", ride: "{line} στις {t} από {s}", trip: "Μια διαδρομή", arr: "άφιξη {t}" }
   };
   function words(lang) { return W[lang] || W.en; }
   function fill(s, v) { Object.keys(v).forEach(function (k) { s = s.split("{" + k + "}").join(String(v[k])); }); return s; }

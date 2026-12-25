@@ -28,7 +28,6 @@ test("Stock's shop orders: «Cancelled or refunded», reachable from the Dashboa
   assert.match(sh, /o\.st !== "cancelled" && o\.st !== "refunded"/);   // no Completed on those
   assert.match(st, /ost: target\.ost === "back" \? "back" : ""/);
   assert.ok(sh.indexOf('ordBack: "Cancelled or refunded"') > 0 && sh.indexOf('ordBack: "Ακυρωμένες ή με επιστροφή"') > 0);
-  assert.ok(read("i18n/de/stock.js").indexOf('"ordBack":') > 0);
   assert.match(read("links/core.js"), /WORDS = \/\^\[a-z\]\[a-z,-\]\{0,80\}\$\//);   // the status list passes the request check
 });
 
@@ -49,13 +48,11 @@ test("the widget is on the board and reads only", () => {
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.returns", "d.returns", "rt.mo", "rt.yr", "rt.line", "rt.amt", "rt.rate", "rt.none", "rt.see", "rt.seeFor"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Cancellations and refunds`/);
   assert.match(read("today/help.el.txt"), /`Ακυρώσεις και επιστροφές`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Stornos und Erstattungen`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-79 · cancellations and refunds/);
 });

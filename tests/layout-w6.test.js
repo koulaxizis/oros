@@ -163,16 +163,13 @@ test("small caps and super/subscript from character styles", () => {
 
 test("W6: strings in EN/EL/DE, the style dialog and help", () => {
   const LYJS = read("layout/layout.js"), at = LYJS.indexOf('"home.new": "Νέο έγγραφο"');
-  const de = read("i18n/de/layout.js");
   ["pf.glyph", "more.hjOn", "more.hjOff", "hj.on", "hj.off", "sty.sc", "sty.posSup", "sty.posSub", "sty.comp", "sty.composer", "sty.compP", "sty.compS", "sty.wsMin", "sty.wsMax", "sty.lsMax", "sty.dcN", "sty.dcC", "sty.opt", "sty.bal", "sty.compHint"].forEach((k) => {
     assert.ok(LYJS.slice(0, at).includes('"' + k + '": '), "EN " + k);
     assert.ok(LYJS.slice(at).includes('"' + k + '": '), "EL " + k);
-    assert.ok(de.includes('"' + k + '": '), "DE " + k);
   });
   const pn = read("layout/panels.js");
   assert.match(pn, /function compEditor\(st\)/);
   assert.match(read("layout/editor.js"), /LY\.prefs\.hjShow === 1/);
   assert.match(read("layout/help.en.txt"), /## Greek and composition/);
   assert.match(read("layout/help.el.txt"), /## Ελληνικά και στοιχειοθεσία/);
-  assert.match(read("i18n/de/help/layout.txt"), /## Griechisch und Satz/);
 });

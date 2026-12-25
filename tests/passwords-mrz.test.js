@@ -112,12 +112,10 @@ test("the editor offers the reading for passports and ID cards, strings in EN/EL
   // the picture is read with raw text and the engine let go on close
   assert.match(src, /K\.read\(cv, \{ raw: true/);
   assert.match(src, /K\.release\(\)/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "passwords.js"), "utf8");
   const keys = ["mrz.scan", "mrz.title", "mrz.hint", "mrz.ask", "mrz.yes", "mrz.aim", "mrz.snap", "mrz.reading",
     "mrz.none", "mrz.fail", "mrz.offline", "mrz.found", "mrz.partial"];
   keys.forEach((k) => {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   const ocr = fs.readFileSync(path.join(ROOT, "ocrkit.js"), "utf8");
   assert.match(ocr, /if \(o\.raw\) out\.raw = String\(d\.text \|\| ""\);/);

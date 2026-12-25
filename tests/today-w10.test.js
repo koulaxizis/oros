@@ -63,12 +63,10 @@ test("the shell: names only with the switch on and never under Sensitive work or
 });
 
 test("strings EN/EL/DE, settings switches, help, Bible", () => {
-  const js = read("today/today.js"), de = read("i18n/de/today.js");
+  const js = read("today/today.js");
   ["s.names", "s.namesHint", "s.night", "s.nightHint"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
-  ["n.first", "n.eve", "n.tmr", "n.tmr1", "n.from"].forEach((k) => assert.ok(de.includes('"' + k + '":'), k + " DE"));
   assert.match(js, /save\("names", v\)/);
   assert.match(js, /save\("night", v\)/);
   assert.match(read("today/help.en.txt"), /Name the first three in the morning notice/);

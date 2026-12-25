@@ -486,7 +486,7 @@
   }
   function fill(s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] !== undefined ? String(v[k]) : m; }); }
   function fmtNum(n, lang) {
-    try { return Number(n).toLocaleString(lang === "el" ? "el-GR" : lang === "de" ? "de-DE" : "en-GB"); } catch (e) { return String(n); }
+    try { return Number(n).toLocaleString(lang === "el" ? "el-GR" : "en-GB"); } catch (e) { return String(n); }
   }
   // Does a yearly date (first on `from`) come back on `ymd`? → years, else 0.
   // 29 February shows on 28 February in other years.

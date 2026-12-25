@@ -105,5 +105,4 @@ test("Studio: the bridge client, the dialog, the job kept on this device, help",
   assert.ok(/asKeep\(null\)/.test(run) && /asKeep\(j\);\s+asContinueBtn\(b\)/.test(run));
   assert.ok(read("studio/help.en.txt").includes("`Every preset of the plugin`"));
   assert.ok(read("studio/help.el.txt").includes("`Όλα τα presets του plugin`"));
-  assert.ok(read("i18n/de/help/studio.txt").includes("`Jedes Preset des Plugins`"));
 });

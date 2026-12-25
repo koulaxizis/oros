@@ -68,7 +68,6 @@ test("search: liked, playlist and recent songs of the free catalogues, with thei
   assert.equal(C.matches({ t: "Este Quarto", a: "Door213" }, C.words("quarto door")), true);
   assert.equal(C.matches({ t: "Este Quarto", a: "Door213" }, C.words("rapcore")), false);
   for (const f of ["music/music.js"]) assert.equal((read(f).match(/"sec\.mine":/g) || []).length, 2);
-  assert.match(read("i18n/de/music.js"), /"sec\.mine":/);
 });
 
 test("a MusicBrainz album page keeps the release's own cover from the card", () => {

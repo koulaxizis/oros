@@ -191,7 +191,7 @@ export const TOOLS = [
   {
     name: "app_summary",
     description: "Worked out on the device. budget: one month's income, expenses, per category; stock: one month's units and amounts sold, per product and place; kanban: every open board with its columns (portal_step on an Author Portal step column) and card counts, late and due today, and the cards with column, due date, labels and subtasks done (with board, only that board, every column with its id); studio: the podcast shows (feed address, episodes, how many have their file) and every episode with show, number, date and whether its file is made (with show, only that show; read only, publishing is always the owner's own tap in Studio). " +
-      "The other apps list_apps marks with app_summary (GATE-ACT): todo (open, late, due today per list; with list every task with a ref), calendar (labels; with month or label the events with a ref), notes (notebooks and pages with refs), bookmarks, contacts (no phone or e-mail), shelf, library, timesheet (hours per project of a month), crm (with partner: everything open with them), meals (recipes, this and next week's plan, pantry near best-before), travel (trips, what is left to pack, the itinerary of trips not over), plants (every plant with its next care days), garage (vehicles with km and this year's costs, renewals and service plans with due day and level), habits (schedule, today, streak, score), scanpdf (signature requests and their status; never an e-mail or link), transfer (the History; never the files), whiteboard (boards and the texts of their notes and shapes; with board only that board), mail (a personal app: unread per account and folder and the newest 20 messages with refs; only while orOS is open), all read only, and for the rest what is late, today and in the next days. dashboard (when list_apps names it): the owner's whole Dashboard now (what needs them first in the Dashboard's order, late, today, the next days, the 30-day cash unless the owner hides amounts), only rows of the apps you may read; read only, only while orOS is open.",
+      "The other apps list_apps marks with app_summary (GATE-ACT): todo (open, late, due today per list; with list every task with a ref), calendar (labels; with month or label the events with a ref), notes (notebooks and pages with refs), bookmarks, contacts (no phone or e-mail), shelf, library, timesheet (hours per project of a month), crm (with partner: everything open with them), meals (recipes, this and next week's plan, pantry near best-before), travel (trips, what is left to pack, the itinerary of trips not over), plants (every plant with its next care days), garage (vehicles with km and this year's costs, renewals and service plans with due day and level), habits (schedule, today, streak, score), scanpdf (signature requests and their status; never an e-mail or link), transfer (the History; never the files), whiteboard (boards and the texts of their notes and shapes; with board only that board), mail (a personal app: unread per account and folder and the newest 20 messages with refs; only while orOS is open), all read only, and for the rest what is late, today and in the next days. atelier, photolab (RC-LIST): the automations saved in the app (name, every step in words and as data, steps this orOS cannot run, last change, and saved_from_draft_of with saved_at when the owner saved a draft of propose_automation; they run only when the owner starts them with Run in the app, so there is no on/off and no last run); layout: its documents and, under automations, its saved automations. Read only. change_history lists each automation the owner saved from a propose_automation draft too. dashboard (when list_apps names it): the owner's whole Dashboard now (what needs them first in the Dashboard's order, late, today, the next days, the 30-day cash unless the owner hides amounts), only rows of the apps you may read; read only, only while orOS is open.",
     inputSchema: {
       type: "object",
       properties: {
@@ -932,6 +932,75 @@ export const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false }
   },
   {
+    name: "newsletter_series",
+    description: "Newsletter's series of mails: a few mails one after the other, each one of Newsletter's templates, sent a number of days after someone enters (trigger signup: signs up by form, e-mail or the shop's checkout, after confirming; tag: gets a tag; order: orders in the shop; no_order: has not ordered for some months, to win them back). Without series: lists each list's series with their mails and how many people are in each, finished, left or late (counts only, never an address), and the templates; this works with orOS closed from the copy. With series: makes the series that do not exist yet and changes the others, matched by name in the list, at most 20 per call, all or none. It never turns a series on: a new series is off and the owner turns it on in Newsletter (list card › Series of mails); a series whose trigger or tag changes is turned off, and turn_off turns one off. Each step names a template (newsletter_issues makes templates from an issue or from HTML). Changes work when the owner lets Claude change Newsletter and has not paused changes; with orOS closed they wait and are applied when orOS opens. The owner is notified and can undo it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        list: { type: "string", description: "The list's name or id; may be left out when Newsletter has one list." },
+        series: { type: "array", minItems: 1, maxItems: 20, items: {
+          type: "object",
+          properties: {
+            name: { type: "string", maxLength: 120, description: "The series' name, e.g. \"Welcome\"; an existing series of the list by this name is changed." },
+            new_name: { type: "string", maxLength: 120, description: "Renames the existing series to this." },
+            trigger: { type: "string", enum: ["signup", "tag", "order", "no_order"], description: "What starts it (default signup for a new series)." },
+            tag: { type: "string", maxLength: 40, description: "trigger tag: the tag that starts it." },
+            include_current: { type: "boolean", description: "trigger tag: also people who already have the tag when the owner turns it on (default false)." },
+            first_order_only: { type: "boolean", description: "trigger order: only after a person's first order." },
+            again_months: { type: "integer", minimum: 0, maximum: 36, description: "trigger order: a person gets it again after a new order at least this many months after the last time (0 = only once)." },
+            months: { type: "integer", minimum: 3, maximum: 60, description: "trigger no_order: months without an order (default 12)." },
+            per_day: { type: "integer", minimum: 1, maximum: 500, description: "trigger no_order: at most this many people start it a day (default 20)." },
+            steps: { type: "array", minItems: 1, maxItems: 10, description: "The mails, required for a new series: each a template (its name) and the days after the start (0 = the same day).", items: {
+              type: "object",
+              properties: {
+                template: { type: "string", maxLength: 120, description: "The template's name or id." },
+                days: { type: "integer", minimum: 0, maximum: 365, description: "Days after the start." }
+              },
+              required: ["template", "days"],
+              additionalProperties: false } },
+            turn_off: { type: "boolean", description: "true: turns the series off (no more of its mails until the owner turns it on again)." }
+          },
+          required: ["name"],
+          additionalProperties: false
+        } }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
+    name: "newsletter_issues",
+    description: "Newsletter's issues and templates. Without save_as_template or new: lists each list's issues, newest first, with subject, status (draft, sched, sending, paused, sent), when it was scheduled, started and done, how many got it, failed or wait, and what happened after (how many unsubscribed, bounced or marked it spam within 14 days; orOS counts no opens or clicks), plus the template names; this works with orOS closed from the copy. save_as_template keeps an issue as a template (for series of mails or new issues). new makes a template or a draft issue from HTML (read an .html file on the orOS disk with files_read first) and an optional plain-text version; Newsletter cleans the HTML with its own rules (no scripts, forms or outside styles). A draft is never sent from here: the owner checks and sends it in Newsletter. Changes work when the owner lets Claude change Newsletter and has not paused changes; with orOS closed they wait and are applied when orOS opens. The owner is notified and can undo it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        list: { type: "string", description: "The list's name or id (reading: one list; new draft: its list); may be left out when Newsletter has one list." },
+        status: { type: "string", enum: ["draft", "sched", "sending", "paused", "sent"], description: "Reading: only issues with this status." },
+        limit: { type: "integer", minimum: 1, maximum: 100, description: "Reading: at most this many issues per list (default 30)." },
+        save_as_template: { type: "object", description: "Keeps an issue as a template.",
+          properties: {
+            issue: { type: "string", maxLength: 200, description: "The issue's id or subject." },
+            name: { type: "string", maxLength: 120, description: "The template's name (default the subject)." }
+          },
+          required: ["issue"],
+          additionalProperties: false },
+        new: { type: "object", description: "Makes a template or a draft issue from HTML.",
+          properties: {
+            as: { type: "string", enum: ["template", "draft"], description: "template, or a draft issue of the list." },
+            name: { type: "string", maxLength: 120, description: "The template's name (default the subject)." },
+            subject: { type: "string", maxLength: 200, description: "The subject line." },
+            preheader: { type: "string", maxLength: 200, description: "The short text shown after the subject in the inbox." },
+            html: { type: "string", maxLength: 56000, description: "The e-mail's HTML (the whole call must stay under about 60 KB)." },
+            text: { type: "string", maxLength: 6000, description: "Its plain-text version (optional; left out, Newsletter makes it from the HTML)." }
+          },
+          required: ["as", "subject", "html"],
+          additionalProperties: false }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
     name: "publish_link_kanban",
     description: "Links a Publishing title to a Kanban card on a board with Author Portal step columns, by hand: the title's steps become the card's step columns (publish_titles kanban), and the Author Portal finds the title (its authors, release day and shop products) by the link even when the names differ (e.g. card «… (ψηφιακό βιβλίο)»). unlink true removes the link and keeps the title from being linked again by its name. One card links one title. Works when the owner lets Claude change Publishing and read Kanban and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it.",
     inputSchema: {
@@ -1639,7 +1708,7 @@ export function pendApp(n, a, byRef) {
   if (/^kanban_/.test(n)) return "kanban";
   if (/^invoices_/.test(n)) return "invoices";
   if (n === "stock_count" || n === "stock_shop_sync") return "stock";   // ST-GATE
-  if (n === "newsletter_groups" || n === "newsletter_subscribers") return "newsletter";   // NL-GROUPS, NL-SUBS
+  if (n === "newsletter_groups" || n === "newsletter_subscribers" || n === "newsletter_series" || n === "newsletter_issues") return "newsletter";   // NL-GROUPS, NL-SUBS
   if (n === "publish_link_kanban") return "publish";   // KB-LINK2
   if (/^files_/.test(n)) return "files";
   if (FOLDER_ASKS.indexOf(n) >= 0) return "files";     // FOLDER-WAIT: a folder question is about the owner's files
@@ -2201,7 +2270,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["budget_plan", "newsletter_subscribers", "transcribe", "publish_link_kanban", "portal_push", "newsletter_groups", "budget_month", "budget_rules"];   // YP-1 pushed stock_count (9.84) out;   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
+export const NEW_TOOLS = ["newsletter_series", "newsletter_issues", "budget_plan", "newsletter_subscribers", "transcribe", "publish_link_kanban", "portal_push", "newsletter_groups"];   // NL-TOOLS pushed budget_month and budget_rules out (gate_tools still lists them)   // YP-1 pushed stock_count (9.84) out;   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -3004,7 +3073,9 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+// NL-TOOLS: the orOS version that answers newsletter_series / newsletter_issues (10.87.00)
+const NL_TOOLS_MV = 108700;
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, newsletter_series: NL_TOOLS_MV, newsletter_issues: NL_TOOLS_MV, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
@@ -4375,13 +4446,16 @@ export class GateBox {
       if (typeof whole === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + ", the whole year (every area, no by_category); ask again with orOS open for the rest]\n" + whole }, ["budget"]);
       return { ok: false, c: "orOS is closed and the copy of " + when + " has the plan of " + (cp.ans[name + " " + stableArgs({ year: new Date(cp.at).getFullYear() })] ? "this year and next year only" : "no year (an older orOS made it)") + ". Ask the owner to open orOS." };
     }
-    // NL-GROUPS: newsletter_groups without groups only reads: from the copy
-    if (name === "newsletter_groups" && !(args && typeof args === "object" && (args.groups !== undefined || args.new_list !== undefined))) {
+    // NL-GROUPS: newsletter_groups without groups only reads: from the copy (NL-TOOLS: so do _series and _issues without changes)
+    const nlReads = name === "newsletter_groups" ? !(args && typeof args === "object" && (args.groups !== undefined || args.new_list !== undefined))
+      : name === "newsletter_series" ? !(args && typeof args === "object" && args.series !== undefined)
+      : name === "newsletter_issues" ? !(args && typeof args === "object" && (args.save_as_template !== undefined || args.new !== undefined)) : false;   // NL-TOOLS
+    if (nlReads) {
       if (!cp.lv || (cp.lv.newsletter !== "read" && cp.lv.newsletter !== "write")) return { ok: false, c: "The owner does not let Claude read Newsletter (as of " + when + ")." };
       const key = name + " " + stableArgs(args), def = cp.ans[name + " {}"];
       if (typeof cp.ans[key] === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + "]\n" + cp.ans[key] }, ["newsletter"]);
       if (typeof def === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + ", every list (pick yours from it)]\n" + def }, ["newsletter"]);
-      return { ok: false, c: "orOS is closed and the copy of " + when + " does not have Newsletter's groups (an older orOS made it). Ask the owner to open orOS." };
+      return { ok: false, c: "orOS is closed and the copy of " + when + " does not have this Newsletter answer (an older orOS made it). Ask the owner to open orOS." };
     }
     // PEND-1: undo_change takes a waiting change back out of the queue
     if (name === "undo_change") return await this.cancelQueued(await getPend(), args, Date.now(), kRaw);

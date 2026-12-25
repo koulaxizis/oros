@@ -339,8 +339,60 @@
     return normalize(out);
   }
 
+  // ---------- wave E7: stale places, addresses ----------
+  // Not checked for more than STALE_Y years: check_date / survey:date, else
+  // the last edit (Overpass meta timestamp). 0 / unknown → not stale.
+  var STALE_Y = 2, YEAR_MS = 365.25 * 86400000;
+  function day(s) {
+    var m = typeof s === "string" ? /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(s.trim()) : null;
+    return m ? Date.UTC(+m[1], +m[2] - 1, m[3] ? +m[3] : 1) : 0;
+  }
+  function lastSeen(tags, ts) {
+    tags = tags || {};
+    return day(tags.check_date) || day(tags["survey:date"]) || (typeof ts === "number" && isFinite(ts) && ts > 0 ? ts : 0);
+  }
+  function stale(tags, ts, now) {
+    var l = lastSeen(tags, ts);
+    return !!l && ((typeof now === "number" ? now : Date.now()) - l) > STALE_Y * YEAR_MS;
+  }
+  // Street names around a point (Overpass), for address mode.
+  function streetsQuery(lat, lon, r) {
+    r = Math.max(50, Math.min(400, r || 200));
+    var p = (+lat).toFixed(6) + "," + (+lon).toFixed(6);
+    return "[out:json][timeout:15];(way[\"highway\"][\"name\"](around:" + r + "," + p + ");" +
+      "nwr[\"addr:street\"](around:" + r + "," + p + "););out tags qt 400;";
+  }
+  function parseStreets(json) {
+    var seen = {}, out = [];
+    (json && Array.isArray(json.elements) ? json.elements : []).forEach(function (e) {
+      var t = e && e.tags || {};
+      [e && e.type === "way" && t.highway ? t.name : "", t["addr:street"]].forEach(function (n) {
+        if (typeof n !== "string") return;
+        n = n.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+        if (n && !seen[n]) { seen[n] = 1; out.push(n); }
+      });
+    });
+    return out.sort(function (a, b) { return a.localeCompare(b, "el"); }).slice(0, 60);
+  }
+  // A house number and its street → tags, or null. Numbers like 12, 12A,
+  // 12Α, 12-14, 12/3; a street (or place) is required, as Every Door asks.
+  function addrTags(num, street) {
+    num = String(num || "").replace(/\s+/g, "").slice(0, 16);
+    street = String(street || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    if (!/^\d{1,5}[A-Za-z\u0391-\u03A9\u03B1-\u03C9]?([\-\/]\d{1,5}[A-Za-z\u0391-\u03A9\u03B1-\u03C9]?)?$/.test(num)) return null;
+    if (!street || /[<>{}=|\\]|https?:/i.test(street)) return null;
+    return { "addr:housenumber": num, "addr:street": street };
+  }
+  // The next number on the same side of the street (12 → 14, 12Α → 14).
+  function nextNumber(num) {
+    var m = /^(\d{1,5})/.exec(String(num || ""));
+    return m ? String(+m[1] + 2) : "";
+  }
+
   var api = {
-    VER: VER, LIM: LIM, MICRO: MICRO, ENT_TYPES: ENT_TYPES, WHEEL: WHEEL,
+    VER: VER, LIM: LIM, MICRO: MICRO,
+    STALE_Y: STALE_Y, lastSeen: lastSeen, stale: stale, streetsQuery: streetsQuery, parseStreets: parseStreets,
+    addrTags: addrTags, nextNumber: nextNumber, ENT_TYPES: ENT_TYPES, WHEEL: WHEEL,
     missing: missing, microTags: microTags, entranceTags: entranceTags, entranceForm: entranceForm,
     query: query, parse: parse, snap: snap, insertNode: insertNode,
     normItem: normItem, normalize: normalize, merge: merge

@@ -32,7 +32,6 @@ for (const id of IDLE) {
     assert.ok(/ev\.key === "\?"\) \{ tourDialog\(\)/.test(s), "the ? key too");
     for (const k of ["btn.help", "tour.again"]) {
       assert.equal((s.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " in EN and EL");
-      assert.ok(read("i18n/de/" + id + ".js").includes('"' + k + '":'), k + " in DE");
     }
     const css = read(id + "/" + id + ".css");
     assert.ok(/\.tb-title \{ flex: 100 1 0; max-width: max-content; \}/.test(css), "the name gives way before a button wraps at 360px");
@@ -41,13 +40,11 @@ for (const id of IDLE) {
 }
 
 test("starchart: How to play explains drawing in numbered steps", () => {
-  const s = read("starchart/starchart.js"), de = read("i18n/de/starchart.js");
+  const s = read("starchart/starchart.js");
   assert.ok(/el\("ol", "tour-steps"\)/.test(s));
   for (const k of ["tour.goal", "tour.s1", "tour.s2", "tour.s3", "tour.s4", "tour.rules", "tour.season"]) {
     assert.equal((s.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
-  assert.ok(!/"tour\.2":/.test(s) && !/"tour\.2":/.test(de), "the old one-paragraph drawing text is gone");
 });
 
 for (const id of TD) {
