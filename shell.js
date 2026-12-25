@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.94.04";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.95.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -21190,6 +21190,7 @@
     window.orosWidgets.attach({
       desktop: document.getElementById("oros-desktop"),
       lang: function () { return state.lang; },
+      strict: function () { return !!strictLevelNow(); },   // CLAUDE-W: no item names under Sensitive work
       phone: wgIsPhone,
       phoneUrl: function () { return window.orosWidgets.model.phoneUrlOf(location); },
       qr: wgQr,

@@ -232,6 +232,7 @@ var PRECACHE_URLS = [
   "./osk.js",
   "./qsettings.js",
   "./widgets.js",
+  "./widgets-claude.js",
   "./nightlight.js",
   "./a11yfx.js",
   "./glass.js",

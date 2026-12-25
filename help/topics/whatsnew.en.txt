@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.95.00
+- **Claude activity on the desktop.** A new desktop widget, `Claude activity`, shows while orOS Gate is on: what waits for your yes, with `Approve` and `Not now` (it keeps waiting in Settings; a deletion asks you to press twice), Claude's last 5 changes, each with `Undo`, a `Pause Claude's changes` switch and `All changes`. The top bar's Claude card opens the same panel and says `Paused` while changes are paused. Add it from Widgets… on the desktop menu.
+
 ## Version 10.94.04
 - **Claude sees your files only from an orOS that has finished syncing.** An orOS that was just opened or updated and has not read the cloud yet no longer answers Claude about your files or writes them: another open orOS, or the saved copy, answers instead.
 
