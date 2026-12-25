@@ -246,7 +246,7 @@
   var todayRes = null, todayAt = 0, todayBusy = false, posLoad = 0;
   function wants(data) {
     var o = {};
-    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$)/.test(r.when.ev)) o[r.when.ev] = true; });
+    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$|todo\.open$)/.test(r.when.ev)) o[r.when.ev] = true; });
     return o;
   }
   function strictOn() { try { return !!(root.orosStrict && root.orosStrict.level()); } catch (e) { return false; } }
@@ -262,6 +262,7 @@
     var w = wants(data);
     if (w["event.soon"]) watchSoon(now);
     if (w["event.ahead"]) watchAhead(data, now);
+    if (w["todo.open"]) watchTodoOpen(now);
     if (w["sync.error"] || w["sync.conflict"]) watchSync(w, now);
     if (w["goal.spent"]) {
       var SB = root.orosSmartBar && root.orosSmartBar.model;
@@ -329,6 +330,16 @@
       var left = Math.round((Date.parse(r.due + "T12:00:00") - t0) / 86400000);
       if (!(left >= 1)) return;
       signal("event", "event.ahead", "ahead:" + r.key + ":" + r.due, quiet ? "" : String(r.title || "") + " \u00b7 " + r.due, null, left);
+    });
+  }
+  // Β7 todo.open: To-Do's own slice, read at most every 10 minutes (as
+  // the shell's due reminders read it; nothing is written).
+  var openAt = 0;
+  function watchTodoOpen(now) {
+    if (now - openAt < 600000) return;
+    openAt = now;
+    C.todoOpenList(readJSON("oros-todo-data"), now).forEach(function (x) {
+      signal("event", "todo.open", x.key, x.text, null, x.n);
     });
   }
   // Γ5/Β13: what file sync already records on this device. sync.error:
