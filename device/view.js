@@ -639,10 +639,11 @@
     // full charge against its design capacity, and its charge cycles,
     // as orOS Portable or orOS USB read them (absent without a battery).
     var b = i.battery && typeof i.battery === "object" ? i.battery : null;
-    var hp = b ? pcNum(b.healthPct) : 0, cy = b && typeof b.cycles === "number" ? pcNum(b.cycles) : -1;
+    // A count of 0 is what a battery says when it does not count.
+    var hp = b ? pcNum(b.healthPct) : 0, cy = b ? pcNum(b.cycles) : 0;
     if (hp > 150) hp = 0;
-    if (cy > 100000) cy = -1;
-    var bat = [hp ? t("pc.batHealth", { p: hp }) : "", cy >= 0 && (hp || cy > 0) ? t("pc.batCycles", { n: cy }) : ""].filter(Boolean);
+    if (cy > 100000) cy = 0;
+    var bat = [hp ? t("pc.batHealth", { p: hp }) : "", cy ? t("pc.batCycles", { n: cy }) : ""].filter(Boolean);
     if (bat.length) rows.push([t("pc.bat"), bat.join(" · ")]);
     return rows;
   }
