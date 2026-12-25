@@ -61,6 +61,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 15   # job takes 10 s-2 min
+    # NO-SILENT-RELEASE (Chris 2026-12-25): the F-Droid repo changes only
+    # after Chris's Approve in the environment "release" (the newest
+    # waiting run replaces older ones: concurrency group fdroid).
+    environment: release
     env:
       SITE: https://koulaxizis.github.io/oros-fdroid
       REPO_URL: https://apps.koulaxizis.workers.dev/oros-fdroid/repo

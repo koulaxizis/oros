@@ -102,3 +102,16 @@ test("banklive: reads and the set times run locally; connecting and renewing sta
   assert.match(read("budget/help.en.txt"), /Installed orOS, Portable and USB\.\*\* Banks and PayPal update there too/);
   assert.match(read("budget/help.el.txt"), /Εγκατεστημένο orOS, Portable και USB\.\*\* Οι τράπεζες και το PayPal ενημερώνονται και εκεί/);
 });
+
+test("the installed orOS may use the incoming webhook ops, and nothing else new", async () => {
+  const { LOCAL_HOOK_ACTS } = await import("../relay/core.js");
+  assert.deepEqual(LOCAL_HOOK_ACTS, ["new", "pull", "ack", "renew", "rot", "del"]);
+  // past the origin check: a bad box id is refused by the hook's own validation
+  const h = await post(LOCAL, { op: "hook", act: "pull", id: "x", tok: "y" });
+  assert.notEqual(h.body.error && h.body.error.code, "origin");
+  assert.equal(h.acao, LOCAL);
+  const other = await post(LOCAL, { op: "hook", act: "in", id: "x" });
+  assert.equal(other.body.error.code, "origin");
+  const mail = await post(LOCAL, { op: "smtp" });
+  assert.equal(mail.body.error.code, "origin");
+});
