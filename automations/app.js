@@ -67,6 +67,9 @@
       "wh.exp": "Renewed by itself while orOS is used; it stops after 30 days without orOS on this device.", "wh.until": "Without orOS on this device it stops on {date}.", "wh.lost": "The last address expired on {date}. Turn it on again and give the new address to the services that call it.", "wh.copied": "Address copied",
       "wh.rotAsk": "The old address stops working at once and anything waiting is deleted. Make a new one?",
       "wh.err": "The relay could not be reached. Try again later.",
+      "wh.gh": "GitHub secret", "wh.ghOff": "Remove GitHub secret", "wh.ghKey": "GitHub secret (paste it in the webhook's Secret field)",
+      "wh.ghOn": "GitHub: only posts signed with this device's secret are accepted.", "wh.ghNone": "GitHub: make a secret here to accept GitHub's signed webhooks.",
+      "wh.ghCopied": "Secret copied. Paste it in GitHub's webhook Secret field, with Content type application/json.", "wh.ghAsk": "GitHub webhooks signed with the old secret stop working until you paste the new one. Make a new secret?",
       "x.text": "Text", "x.items": "Tasks, one per line", "x.newList": "In a new list named (optional)",
       "x.title": "Title", "x.off": "Days after the run", "x.start": "Start time (optional)", "x.to": "To (optional)",
       "x.subject": "Subject", "x.body": "Message", "x.kind": "Kind", "x.out": "Expense", "x.in": "Income",
@@ -153,6 +156,9 @@
       "wh.exp": "Ανανεώνεται μόνο του όσο χρησιμοποιείς το orOS· σταματά μετά από 30 μέρες χωρίς orOS σε αυτή τη συσκευή.", "wh.until": "Χωρίς orOS σε αυτή τη συσκευή σταματά στις {date}.", "wh.lost": "Η προηγούμενη διεύθυνση έληξε στις {date}. Ενεργοποίησέ το ξανά και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.", "wh.copied": "Η διεύθυνση αντιγράφηκε",
       "wh.rotAsk": "Η παλιά διεύθυνση σταματά αμέσως και ό,τι περιμένει διαγράφεται. Να φτιαχτεί νέα;",
       "wh.err": "Το relay δεν απαντά. Δοκίμασε ξανά αργότερα.",
+      "wh.gh": "Μυστικό GitHub", "wh.ghOff": "Αφαίρεση μυστικού GitHub", "wh.ghKey": "Μυστικό GitHub (επικόλλησέ το στο πεδίο Secret του webhook)",
+      "wh.ghOn": "GitHub: γίνονται δεκτά μόνο μηνύματα υπογεγραμμένα με το μυστικό αυτής της συσκευής.", "wh.ghNone": "GitHub: φτιάξε εδώ ένα μυστικό για να δέχεσαι τα υπογεγραμμένα webhooks του GitHub.",
+      "wh.ghCopied": "Το μυστικό αντιγράφηκε. Επικόλλησέ το στο πεδίο Secret του webhook στο GitHub, με Content type application/json.", "wh.ghAsk": "Τα webhooks του GitHub με το παλιό μυστικό σταματούν μέχρι να επικολλήσεις το νέο. Να φτιαχτεί νέο μυστικό;",
       "x.text": "Κείμενο", "x.items": "Εργασίες, μία σε κάθε γραμμή", "x.newList": "Σε νέα λίστα με όνομα (προαιρετικό)",
       "x.title": "Τίτλος", "x.off": "Μέρες μετά την εκτέλεση", "x.start": "Ώρα έναρξης (προαιρετικό)", "x.to": "Προς (προαιρετικό)",
       "x.subject": "Θέμα", "x.body": "Μήνυμα", "x.kind": "Είδος", "x.out": "Έξοδο", "x.in": "Έσοδο",
@@ -1001,6 +1007,11 @@
     var dt = function (ms) { try { return new Date(ms).toLocaleDateString(LANG, { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return new Date(ms).toDateString(); } };
     $("wh-exp").textContent = st.on ? t("wh.exp") + (st.exp ? " " + t("wh.until", { date: dt(st.exp) }) : "")
       : st.lost ? t("wh.lost", { date: dt(st.lost) }) : "";
+    // B6: GitHub's signed webhooks need this device's own secret.
+    var ghOk = !!H.ghNew;
+    $("wh-gh").hidden = !ghOk;
+    $("wh-ghoff").hidden = !ghOk || !st.gh;
+    $("wh-ghst").textContent = ghOk ? t(st.gh ? "wh.ghOn" : "wh.ghNone") : "";
   }
   function hookDo(fn) {
     var H = hookApi();
@@ -1019,6 +1030,27 @@
       window.OrosPick.ask({ text: t("wh.rotAsk"), danger: true }).then(function (yes) {
         if (yes) hookDo(function (H) { return H.rotate(); });
       });
+    });
+    $("wh-gh").addEventListener("click", function () {
+      var H = hookApi();
+      if (!H || !H.ghNew) return;
+      var make = function () {
+        var k = H.ghNew();
+        renderHook();
+        if (!k) { toast(t("wh.err")); return; }
+        $("wh-ghrow").hidden = false;
+        $("wh-ghkey").value = k;
+        try { navigator.clipboard.writeText(k).then(function () { toast(t("wh.ghCopied")); }, function () { $("wh-ghkey").select(); }); } catch (e) { $("wh-ghkey").select(); }
+      };
+      if (!H.state().gh) { make(); return; }
+      if (!window.OrosPick || !window.OrosPick.ask) { toast(t("wh.err")); return; }
+      window.OrosPick.ask({ text: t("wh.ghAsk"), danger: true }).then(function (yes) { if (yes) make(); });
+    });
+    $("wh-ghoff").addEventListener("click", function () {
+      var H = hookApi();
+      if (H && H.ghOff) H.ghOff();
+      $("wh-ghrow").hidden = true; $("wh-ghkey").value = "";
+      renderHook();
     });
     $("wh-copy").addEventListener("click", function () {
       var v = $("wh-url").value;
