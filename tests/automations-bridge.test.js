@@ -79,7 +79,7 @@ test("the ready-made rules scan-in and photo-in", () => {
 
 test("cleanFile keeps only a safe report from the bridge", () => {
   assert.deepEqual(B.cleanFile({ key: KEY, name: "scan.pdf", kind: "pdf", size: 10.7, folder: "C:\\Scans", extra: 1 }),
-    { key: KEY, name: "scan.pdf", kind: "pdf", size: 10, folder: "C:\\Scans", sub: "" });
+    { key: KEY, name: "scan.pdf", kind: "pdf", size: 10, folder: "C:\\Scans", sub: "", mtime: 0 });
   assert.equal(B.cleanFile({ key: "XYZ", name: "a" }), null);
   assert.equal(B.cleanFile({ key: KEY, name: "../a.pdf" }), null);
   assert.equal(B.cleanFile({ key: KEY, name: "a\\b" }), null);

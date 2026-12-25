@@ -18,7 +18,12 @@
 //              "budget" | "open" | "timer" | "ask" | "push" | "hook" |
 //              "file" | "print" | "track" (Timesheet T4: { title, project? } | { stop: true }) |
 //              "card" { title, board?, column?, note? } | "crm" { text, k, who? } |
-//              "record" { text, table? } (BR-EV-2), …fields }
+//              "record" { text, table? } (BR-EV-2) |
+//              "move" { dir, sub?, copy?, kinds?, words?, top?, lang? } |
+//              "verify" | "archive" { dir, from?, days, depth?, sub?, lang? } (FILES-1), …fields }
+//   move / verify / archive (FILES-1, Chris 2026-12-25): file rules that
+//   orOS Bridge 0.19.0 carries out by itself, with no tap, on the
+//   computer whose Bridge has the folder (see TIDY below).
 //   file / print (item 25, BR-EV-BRIDGE): only in a rule that follows a
 //   new file in a folder orOS Bridge watches (when.ev "bridge.*"); the
 //   run keeps that file's key (host.js) and the tap opens the file in
@@ -117,7 +122,7 @@
   var WORD_MAX = 60;
   var DIR_MAX = 1024;   // DIR-1, the bridge's own limit for a folder path
   var SIG_KEY_MAX = 200;
-  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards"];
+  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards", "move", "verify", "archive"];
   // SB2: steps this device does by itself, with no tap and no data
   // written anywhere: pause what plays in orOS (music, podcasts, radio,
   // Sound Mixer) and a short chime. Every device the rule runs on does
@@ -144,7 +149,143 @@
   var SELF = { routine: true };
   var RT_ID = /^r[a-z0-9]{6,24}$/;
   var FOCUS_MAX_MIN = 1440;
-  var FILE_ACTS = { file: true, print: true };
+  var FILE_ACTS = { file: true, print: true, move: true, verify: true };
+  // FILES-1 (Chris 2026-12-25, cards «Automations, τους τρέχει το Bridge»
+  // and «Ναι, με τα όρια»): file rules made here and carried out by orOS
+  // Bridge 0.19.0 (its DESIGN decision 26), WITHOUT a tap: an AUTO-2
+  // exception with limits. move = move (copy: copy) the new file into a
+  // watched folder or a folder below one; verify = check a new
+  // "<file>.sha256" against the file beside it (reads only); archive = in
+  // a timed rule, move the files of a watched folder that have not
+  // changed for N days into an archive folder. The Bridge never deletes
+  // or replaces a file (a taken name becomes "name (2).ext"), takes at
+  // most 30 moves a minute, and logs every move with an undo (Computer
+  // folders › Moves). They run on the computer whose Bridge has the
+  // folder, on every computer that has it (each its own files), and a
+  // rule made only of them and LOCAL steps posts no notice.
+  //   dir: a watched folder's path, "" (move: the folder the file is in),
+  //        or folder names "Downloads|Λήψεις" (the watched folder with
+  //        that name on this computer, so a rule works on every computer).
+  //   sub: the folder below it, with {kind} {yyyy} {mm} {dd} {from} and
+  //        the named folders {invoices} {archive} {renders} (in `lang`).
+  //   kinds / words: only files of these kinds / with one of these words
+  //   in the name; top: only files directly in the watched folder.
+  var TIDY = { move: true, verify: true, archive: true };
+  var KINDS = ["doc", "img", "audio", "video", "zip", "app", "other"];
+  var KIND_EXT = {};
+  (function () {
+    var t = { doc: "pdf doc docx odt rtf txt md xls xlsx ods csv ppt pptx odp epub pages numbers key",
+              img: "jpg jpeg png gif webp heic heif bmp tif tiff svg avif psd raw cr2 cr3 nef arw dng",
+              audio: "mp3 wav flac m4a ogg opus aac aif aiff wma mid midi",
+              video: "mp4 mov mkv avi webm m4v wmv mts",
+              zip: "zip rar 7z tar gz tgz bz2 xz zst iso dmg",
+              app: "exe msi msix msixbundle apk appx appimage deb rpm flatpakref" };
+    Object.keys(t).forEach(function (k) { t[k].split(" ").forEach(function (e) { KIND_EXT[e] = k; }); });
+  })();
+  function kindOf(name) {
+    var m = /\.([a-z0-9]{1,12})$/i.exec(String(name || ""));
+    return (m && KIND_EXT[m[1].toLowerCase()]) || "other";
+  }
+  var WORDS_MAX = 12, SUB_MAX = 400, SUB_PARTS = 4;
+  var ARCHIVE_DEF = 90, ARCHIVE_MIN = 7, ARCHIVE_MAX = 3650, ARCHIVE_RUN = 40;
+  var SUB_BAD = /[\u0000-\u001f\u007f:*?"<>|]/;
+  var PH_RE = /\{(kind|yyyy|mm|dd|from|invoices|archive|renders)\}/g;
+  // A folder below a watched folder, as the Bridge takes it: "a/b", at
+  // most 4 names, none hidden, "." or ".."; placeholders allowed when
+  // `ph`. → the clean text ("" = the folder itself) or null (bad).
+  function cleanSub(v, ph) {
+    if (v === undefined || v === null) return "";
+    if (typeof v !== "string" || v.length > SUB_MAX) return null;
+    var parts = v.replace(/\\/g, "/").split("/").map(function (p) { return p.trim(); }).filter(function (p) { return p; });
+    if (parts.length > SUB_PARTS) return null;
+    for (var i = 0; i < parts.length; i++) {
+      var p = ph ? parts[i].replace(PH_RE, "x") : parts[i];
+      if (SUB_BAD.test(p) || p === "." || p === ".." || p.charAt(0) === "." || p.length > 120 || /[ .]$/.test(p)) return null;
+    }
+    return parts.join("/");
+  }
+  function cleanWords(v) {
+    var out = [];
+    (Array.isArray(v) ? v : typeof v === "string" ? v.split(/[,\n]/) : []).forEach(function (x) {
+      var s1 = line(x, WORD_MAX);
+      if (s1 && out.indexOf(s1) < 0 && out.length < WORDS_MAX) out.push(s1);
+    });
+    return out;
+  }
+  // "Downloads|Λήψεις" (names, no slash) or a path → { names } | { path }
+  function dirSpec(v) {
+    var s1 = String(v || "").trim();
+    if (!s1) return {};
+    if (/[\/\\]/.test(s1)) return { path: s1 };
+    return { names: s1.split("|").map(function (x) { return fold(x.trim()); }).filter(function (x) { return x; }) };
+  }
+  function lastName(p) { var a = dirKey(p).split("/"); return fold(a[a.length - 1] || ""); }
+  // The watched folder a step names, on this computer (watched = the
+  // Bridge's list of paths, top = the folder the file came from) → "" = none.
+  function pickDir(spec, watched, top) {
+    var d = dirSpec(spec), list = Array.isArray(watched) ? watched : [];
+    if (d.path) {
+      for (var i = 0; i < list.length; i++) if (dirKey(list[i]) === dirKey(d.path)) return list[i];
+      return "";
+    }
+    if (d.names) {
+      for (var j = 0; j < list.length; j++) if (d.names.indexOf(lastName(list[j])) >= 0) return list[j];
+      return "";
+    }
+    return typeof top === "string" ? top : "";
+  }
+  // Does a file fit a move step's filters? file = { name, sub }
+  function fits(step, file) {
+    if (!step || !file) return false;
+    if (step.top && file.sub) return false;
+    if (step.kinds && step.kinds.indexOf(kindOf(file.name)) < 0) return false;
+    if (step.words) {
+      var n = fold(file.name);
+      if (!step.words.some(function (x) { return n.indexOf(fold(x)) >= 0; })) return false;
+    }
+    return true;
+  }
+  // The folder below, placeholders filled (dates from the file's time,
+  // else `now`; {from} = the folder below the watched one it was in).
+  function destSub(step, file, now) {
+    var lang = step && step.lang === "el" ? "el" : "en";
+    var t = file && typeof file.mtime === "number" && file.mtime > 0 ? file.mtime : now;
+    var d = new Date(t);
+    var out = String(step && step.sub || "").replace(PH_RE, function (all, k) {
+      if (k === "kind") return w(lang, "kind." + kindOf(file && file.name));
+      if (k === "yyyy") return String(d.getFullYear());
+      if (k === "mm") return pad(d.getMonth() + 1);
+      if (k === "dd") return pad(d.getDate());
+      if (k === "from") return file && file.sub ? file.sub : "";
+      return w(lang, "dir." + k);
+    });
+    var c = cleanSub(out, false);
+    return c === null ? null : c;
+  }
+  // The order a file's steps run in: checks first, then copies, then the
+  // moves with filters (more particular), then the plain ones; once a
+  // file has moved, the later moves of it are skipped (host.js).
+  function tidyRank(step) {
+    if (step.a === "verify") return 0;
+    if (step.copy) return 1;
+    return step.kinds || step.words || step.top ? 2 : 3;
+  }
+  // For the list: "Downloads|Λήψεις" → the name in the person's language
+  // (a Greek name for el), a path as it is; {kind} → ‹kind›, {yyyy} → YYYY.
+  function dirShown(spec, lang) {
+    var d = String(spec || "");
+    if (!d || /[\/\\]/.test(d)) return d;
+    var names = d.split("|"), gr = names.filter(function (x) { return /[\u0370-\u03ff]/.test(x); });
+    return lang === "el" && gr.length ? gr[0] : names[0];
+  }
+  function subShown(v, lang) {
+    return String(v || "").replace(PH_RE, function (all, k) {
+      return k === "invoices" || k === "archive" || k === "renders" ? w(lang, "dir." + k) : w(lang, "ph." + k);
+    });
+  }
+  function quiet(rule) {
+    return !!rule && (rule["do"] || []).every(function (a) { return TIDY[a.a] || LOCAL[a.a]; });
+  }
   // Wave A5: steps that leave the device by themselves (AUTO-2 "each
   // address is confirmed once"): push = ntfy or Gotify, hook = a JSON
   // POST to the person's own webhook (n8n, Home Assistant, Make…).
@@ -327,6 +468,30 @@
       return rc;
     }
     if (a === "file") return FILE_TO.indexOf(x.to) >= 0 ? { a: a, to: x.to } : null;
+    if (a === "verify") return { a: a };
+    if (a === "move") {
+      var mdir = line(x.dir, DIR_MAX), msub = cleanSub(x.sub, true);
+      if (msub === null || (!mdir && !msub)) return null;        // into the folder it is in: nothing to do
+      var mv = { a: a, dir: mdir };
+      if (msub) mv.sub = msub;
+      if (x.copy === true) mv.copy = true;
+      var mk = (Array.isArray(x.kinds) ? x.kinds : []).filter(function (k, i, arr) { return KINDS.indexOf(k) >= 0 && arr.indexOf(k) === i; });
+      if (mk.length && mk.length < KINDS.length) mv.kinds = mk;
+      var mw = cleanWords(x.words);
+      if (mw.length) mv.words = mw;
+      if (x.top === true) mv.top = true;
+      if (x.lang === "el") mv.lang = "el";
+      return mv;
+    }
+    if (a === "archive") {
+      var adir = line(x.dir, DIR_MAX), afrom = cleanSub(x.from, false), asub = cleanSub(x.sub === undefined ? "{archive}/{yyyy}" : x.sub, true);
+      if (!adir || afrom === null || !asub) return null;
+      var ar = { a: a, dir: adir, days: int(x.days, ARCHIVE_MIN, ARCHIVE_MAX) || ARCHIVE_DEF, sub: asub };
+      if (afrom) ar.from = afrom;
+      if (x.depth === 1) ar.depth = 1;
+      if (x.lang === "el") ar.lang = "el";
+      return ar;
+    }
     if (a === "print") return { a: a };
     if (a === "focus") {
       var fm = typeof x.mode === "string" && /^(off|dnd|sleep|work|personal|m_[a-z0-9]{1,24})$/.test(x.mode) ? x.mode : "dnd";
@@ -396,6 +561,7 @@
     (Array.isArray(raw["do"]) ? raw["do"] : []).forEach(function (x) {
       var c = cleanAction(x);
       if (c && FILE_ACTS[c.a] && !withFile) return;   // a file step needs a file: only after a bridge.* event
+      if (c && c.a === "archive" && (when.t === "event" || when.t === "notice")) return;   // FILES-1: archive runs on a clock
       if (c && acts.length < MAX_ACTIONS) acts.push(c);
     });
     if (!acts.length) return null;
@@ -439,6 +605,10 @@
   function dirKey(s) { return String(s || "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase(); }
   function inDir(got, want) {
     if (typeof got !== "string" || !got) return false;
+    var ds = dirSpec(want);
+    if (ds.names) {   // FILES-1: folder names ("Downloads|Λήψεις"): a folder on the way has one of them
+      return dirKey(got).split("/").some(function (p) { return ds.names.indexOf(fold(p)) >= 0; });
+    }
     var g = dirKey(got), d = dirKey(want);
     return !!d && (g === d || g.indexOf(d + "/") === 0);
   }
@@ -707,7 +877,24 @@
       "tpl.stock-low": "Low stock to To-Do", "tpl.stock-low.item": "Order more: {text}",
       "tpl.card-done": "Card done", "tpl.card-done.text": "Done: {text}",
       "tpl.signed-in": "Signed document back", "tpl.signed-in.text": "Signed: {text}",
-      "tpl.transfer-in": "Files received", "tpl.transfer-in.text": "Received: {text}"
+      "tpl.transfer-in": "Files received", "tpl.transfer-in.text": "Received: {text}",
+      // FILES-1: file rules that orOS Bridge carries out
+      "act.move": "move the file to {to}", "act.copy": "copy the file to {to}", "act.verify": "check it against its .sha256",
+      "act.archive": "archive files untouched for {n} days in {dir}",
+      "kind.doc": "Documents", "kind.img": "Pictures", "kind.audio": "Audio", "kind.video": "Video",
+      "kind.zip": "Archives", "kind.app": "Programs", "kind.other": "Other",
+      "dir.invoices": "Invoices", "dir.archive": "Archive", "dir.renders": "Renders", "dir.same": "the same folder",
+      "ph.kind": "‹kind›", "ph.yyyy": "YYYY", "ph.mm": "MM", "ph.dd": "DD", "ph.from": "‹where it was›",
+      "file.moved": "Moved {name} to {to}", "file.copied": "Copied {name} to {to}",
+      "file.moveErr": "{name} was not moved ({why}). Nothing was deleted or replaced.",
+      "file.pick": "A file rule names a folder orOS Bridge does not watch on this computer ({dir}). Add it in Automations › Computer folders.",
+      "file.limit": "orOS Bridge moves at most 30 files a minute: the rest follow shortly.",
+      "file.sumOk": "{name}: the checksum matches.", "file.sumBad": "{name}: the checksum does NOT match. The download may be damaged: do not open it, download it again.",
+      "file.sumNo": "{name}: no file or checksum to compare.",
+      "tpl.sort-downloads": "Sort Downloads by kind", "tpl.sort-desktop": "Sort the Desktop by kind",
+      "tpl.receipts": "Receipts and invoices into Documents", "tpl.receipts.words": "invoice\nreceipt\nτιμολόγιο\nαπόδειξη\nπαραστατικό",
+      "tpl.archive-old": "Archive downloads untouched for 90 days", "tpl.checksum": "Check downloads against their .sha256",
+      "tpl.screenshots": "Screenshots into a folder per month", "tpl.renders": "Copy new audio renders into Music"
     },
     el: {
       "wd.0": "Κυριακή", "wd.1": "Δευτέρα", "wd.2": "Τρίτη", "wd.3": "Τετάρτη", "wd.4": "Πέμπτη",
@@ -784,7 +971,23 @@
       "tpl.stock-low": "Χαμηλό απόθεμα στο To-Do", "tpl.stock-low.item": "Παραγγελία: {text}",
       "tpl.card-done": "Κάρτα ολοκληρώθηκε", "tpl.card-done.text": "Έγινε: {text}",
       "tpl.signed-in": "Υπογεγραμμένο έγγραφο επέστρεψε", "tpl.signed-in.text": "Υπογράφηκε: {text}",
-      "tpl.transfer-in": "Ήρθαν αρχεία", "tpl.transfer-in.text": "Ήρθαν: {text}"
+      "tpl.transfer-in": "Ήρθαν αρχεία", "tpl.transfer-in.text": "Ήρθαν: {text}",
+      "act.move": "μετακίνηση του αρχείου σε: {to}", "act.copy": "αντιγραφή του αρχείου σε: {to}", "act.verify": "έλεγχος με το .sha256 του",
+      "act.archive": "αρχειοθέτηση όσων δεν άλλαξαν {n} μέρες στο {dir}",
+      "kind.doc": "Έγγραφα", "kind.img": "Εικόνες", "kind.audio": "Ήχος", "kind.video": "Βίντεο",
+      "kind.zip": "Συμπιεσμένα", "kind.app": "Προγράμματα", "kind.other": "Άλλα",
+      "dir.invoices": "Τιμολόγια", "dir.archive": "Αρχείο", "dir.renders": "Εξαγωγές", "dir.same": "ίδιος φάκελος",
+      "ph.kind": "‹είδος›", "ph.yyyy": "ΕΕΕΕ", "ph.mm": "ΜΜ", "ph.dd": "ΗΗ", "ph.from": "‹όπου ήταν›",
+      "file.moved": "Το {name} μετακινήθηκε στο {to}", "file.copied": "Το {name} αντιγράφηκε στο {to}",
+      "file.moveErr": "Το {name} δεν μετακινήθηκε ({why}). Τίποτα δεν σβήστηκε ούτε αντικαταστάθηκε.",
+      "file.pick": "Ένας κανόνας αρχείων λέει φάκελο που το orOS Bridge δεν παρακολουθεί σε αυτόν τον υπολογιστή ({dir}). Πρόσθεσέ τον στα Automations › Φάκελοι υπολογιστή.",
+      "file.limit": "Το orOS Bridge μετακινεί έως 30 αρχεία το λεπτό: τα υπόλοιπα ακολουθούν σε λίγο.",
+      "file.sumOk": "{name}: το checksum ταιριάζει.", "file.sumBad": "{name}: το checksum ΔΕΝ ταιριάζει. Η λήψη μπορεί να είναι χαλασμένη: μην το ανοίξεις, κατέβασέ το ξανά.",
+      "file.sumNo": "{name}: δεν υπάρχει αρχείο ή checksum για σύγκριση.",
+      "tpl.sort-downloads": "Ταξινόμηση των Λήψεων ανά είδος", "tpl.sort-desktop": "Ταξινόμηση της Επιφάνειας εργασίας ανά είδος",
+      "tpl.receipts": "Αποδείξεις και τιμολόγια στα Έγγραφα", "tpl.receipts.words": "τιμολόγιο\nαπόδειξη\nπαραστατικό\ninvoice\nreceipt",
+      "tpl.archive-old": "Αρχειοθέτηση λήψεων που δεν άλλαξαν 90 μέρες", "tpl.checksum": "Έλεγχος λήψεων με το .sha256 τους",
+      "tpl.screenshots": "Στιγμιότυπα οθόνης σε φάκελο ανά μήνα", "tpl.renders": "Αντιγραφή νέων εξαγωγών ήχου στη Μουσική"
     }
   };
   // The table for a language: a pack language through orosI18n (in a
@@ -818,7 +1021,7 @@
   // dates), `from` the source label the receiver shows.
   function call(action, at, lang, from, said) {
     var a = cleanAction(action);
-    if (!a || a.a === "notify" || OUT[a.a] || LOCAL[a.a] || SELF[a.a]) return null;
+    if (!a || a.a === "notify" || OUT[a.a] || LOCAL[a.a] || SELF[a.a] || TIDY[a.a]) return null;
     var f = function (s) { return fill(s, at, lang, said); };
     if (a.a === "todo") {
       var add = { from: from, items: a.items.map(function (s) { return { text: f(s).slice(0, LINE_MAX) }; }) };
@@ -896,7 +1099,7 @@
       return nt + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "event") {
-      var dirT = when.dir ? sub(w(lang, "when.dir"), { dir: when.dir }) : "";
+      var dirT = when.dir ? sub(w(lang, "when.dir"), { dir: dirShown(when.dir, lang) }) : "";
       var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.min || SOON_MIN,
         amount: when.amount ? amountText(when.amount, lang) : w(lang, "amt.some") });
       return et + dirT + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
@@ -939,6 +1142,11 @@
     if (a.a === "timer") return sub(w(lang, "act.timer"), { n: a.min });
     if (a.a === "track") return a.stop ? w(lang, "act.trackStop") : sub(w(lang, "act.track"), { t: a.title });
     if (a.a === "file") return sub(w(lang, "act.file"), { app: appName ? appName(a.to) : a.to });
+    if (a.a === "move") {
+      var where = [dirShown(a.dir, lang) || w(lang, "dir.same"), subShown(a.sub, a.lang || lang)].filter(function (x) { return x; }).join("/");
+      return sub(w(lang, a.copy ? "act.copy" : "act.move"), { to: where });
+    }
+    if (a.a === "archive") return sub(w(lang, "act.archive"), { n: a.days, dir: dirShown(a.dir, lang) });
     if (a.a === "cards") return sub(w(lang, (a.kinds || []).length === 1 ? "act.cards1" : "act.cards"), { n: (a.kinds || []).length });
     if (a.a === "focus") {
       if (a.mode === "off") return w(lang, "act.focusOff");
@@ -954,7 +1162,7 @@
     var parts = [], rest = [];
     rule["do"].forEach(function (a) {
       if (a.a === "notify") parts.push(fill(a.text, at, lang, said));
-      else if (OUT[a.a] || LOCAL[a.a] || SELF[a.a]) parts.push(actText(a, lang, appName));
+      else if (OUT[a.a] || LOCAL[a.a] || SELF[a.a] || TIDY[a.a]) parts.push(actText(a, lang, appName));
       else rest.push(actText(a, lang, appName));
     });
     if (rest.length) parts.push(sub(w(lang, "notice.tap"), { what: rest.join(", ") }));
@@ -982,7 +1190,7 @@
     return out;
   }
   function pending(rule) {
-    return (rule && rule["do"] || []).filter(function (a) { return a.a !== "notify" && !OUT[a.a] && !LOCAL[a.a] && !SELF[a.a]; });
+    return (rule && rule["do"] || []).filter(function (a) { return a.a !== "notify" && !OUT[a.a] && !LOCAL[a.a] && !SELF[a.a] && !TIDY[a.a]; });
   }
 
   // ---------- Ready-made rules (templates) ----------
@@ -1036,29 +1244,47 @@
     { id: "signed-in", when: { t: "event", ev: "scanpdf.signed" },
       "do": [{ a: "notify", text: "@tpl.signed-in.text" }, { a: "card", title: "@tpl.signed-in.text" }] },
     { id: "transfer-in", when: { t: "event", ev: "transfer.received" },
-      "do": [{ a: "notify", text: "@tpl.transfer-in.text" }, { a: "open", app: "files" }] }
+      "do": [{ a: "notify", text: "@tpl.transfer-in.text" }, { a: "open", app: "files" }] },
+    // FILES-1 (Chris 2026-12-25): the seven file jobs, carried out by orOS
+    // Bridge; ready-made and OFF until the person turns one on. Folder
+    // names work on every computer (Windows keeps "Downloads" in Greek too).
+    { id: "sort-downloads", files: true, when: { t: "event", ev: "bridge.file", dir: "Downloads|Λήψεις" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "move", dir: "", sub: "{kind}", top: true }] },
+    { id: "sort-desktop", files: true, when: { t: "event", ev: "bridge.file", dir: "Desktop|Επιφάνεια εργασίας" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "move", dir: "", sub: "{kind}", top: true }] },
+    { id: "receipts", files: true, when: { t: "event", ev: "bridge.pdf", dir: "Downloads|Λήψεις" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "move", dir: "Documents|Έγγραφα", sub: "{invoices}/{yyyy}-{mm}", words: "@tpl.receipts.words", top: true }] },   // i18n-inline-ok: system folder names
+    { id: "archive-old", files: true, when: { t: "day", at: "03:30", wd: [] },
+      "do": [{ a: "archive", dir: "Downloads|Λήψεις", days: 90, depth: 1, sub: "{archive}/{yyyy}/{from}" }] },   // i18n-inline-ok: system folder names
+    { id: "checksum", files: true, when: { t: "event", ev: "bridge.file", dir: "Downloads|Λήψεις", word: ".sha256" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "verify" }] },
+    { id: "screenshots", files: true, when: { t: "event", ev: "bridge.photo", dir: "Screenshots|Στιγμιότυπα οθόνης" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "move", dir: "", sub: "{yyyy}-{mm}", top: true }] },
+    { id: "renders", files: true, when: { t: "event", ev: "bridge.file" },
+      "do": [{ a: "move", copy: true, dir: "Music|Μουσική", sub: "{renders}", kinds: ["audio"] }] }   // i18n-inline-ok: system folder names
   ];
   function pick(v, lang, k) {
     if (typeof v !== "string" || v.charAt(0) !== "@") return v;
     var s = w(lang, v.slice(1));
-    return k === "items" ? s.split("\n") : s;
+    return k === "items" || k === "words" ? s.split("\n") : s;
   }
   // A template in one language, ready for put() (no id: put gives one).
   function fromTemplate(id, lang) {
     var tp = null;
     TEMPLATES.forEach(function (x) { if (x.id === id) tp = x; });
     if (!tp) return null;
-    var r = { name: w(lang, "tpl." + id), on: true, when: JSON.parse(JSON.stringify(tp.when)) };
+    var r = { name: w(lang, "tpl." + id), on: !tp.files, when: JSON.parse(JSON.stringify(tp.when)) };   // FILES-1: file rules start off
     if (r.when.word) r.when.word = pick(r.when.word, lang, "word");
     r["do"] = tp["do"].map(function (a) {
       var o = {};
       Object.keys(a).forEach(function (k) { o[k] = pick(a[k], lang, k); });
+      if (TIDY[o.a] && o.a !== "verify" && lang === "el") o.lang = "el";   // FILES-1: folder names in the person's language
       return o;
     });
     return r;
   }
   function templates(lang) {
-    return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), rule: fromTemplate(tp.id, lang) }; });
+    return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), files: !!tp.files, rule: fromTemplate(tp.id, lang) }; });
   }
   function from(lang) { return w(lang, "from"); }
   // FIRST-STEPS (AUTO-START, Chris 2026-12-24): three ready-made rules,
@@ -1099,6 +1325,8 @@
     LOCAL: LOCAL, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
     EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, inDir: inDir, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
     templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
+    TIDY: TIDY, KINDS: KINDS.slice(), kindOf: kindOf, cleanSub: cleanSub, dirSpec: dirSpec, pickDir: pickDir, fits: fits, destSub: destSub,
+    tidyRank: tidyRank, quiet: quiet, dirShown: dirShown, subShown: subShown, ARCHIVE_RUN: ARCHIVE_RUN, ARCHIVE_DEF: ARCHIVE_DEF,
     CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;

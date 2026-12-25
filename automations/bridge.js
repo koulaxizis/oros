@@ -48,7 +48,8 @@
     // names; anything odd counts as directly in the folder.
     var sub = typeof f.sub === "string" ? f.sub.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 1024) : "";
     if (sub && (/\\|:/.test(sub) || sub.split("/").some(function (p) { return !p || p === "." || p === ".."; }))) sub = "";
-    return { key: f.key, name: name, kind: KINDS.indexOf(f.kind) >= 0 ? f.kind : "other", size: size, folder: folder, sub: sub };
+    var mtime = typeof f.mtime === "number" && isFinite(f.mtime) && f.mtime > 0 ? Math.floor(f.mtime) : 0;   // FILES-1: dates in a rule's folder
+    return { key: f.key, name: name, kind: KINDS.indexOf(f.kind) >= 0 ? f.kind : "other", size: size, folder: folder, sub: sub, mtime: mtime };
   }
   // The events one file gives.
   function eventsFor(file) {
@@ -132,7 +133,8 @@
     var A = root.orosAutomations;
     if (!A || typeof A.signal !== "function") return;
     eventsFor(file).forEach(function (ev) {
-      A.signal("event", ev, "bridge:" + file.key, file.name, { bridge: file.key, name: file.name, kind: file.kind, size: file.size, folder: file.sub ? file.folder + "/" + file.sub : file.folder });
+      A.signal("event", ev, "bridge:" + file.key, file.name, { bridge: file.key, name: file.name, kind: file.kind, size: file.size, folder: file.sub ? file.folder + "/" + file.sub : file.folder,
+                                                    top: file.folder, sub: file.sub, mtime: file.mtime });
     });
   }
   function handle(files, baseline) {
@@ -154,7 +156,10 @@
     var w = waits[j.id];
     if (!w) return;
     delete waits[j.id];
-    if (j.ok) w.res(j); else w.rej(err(String(j.code || j.error || "error")));
+    if (j.ok) { w.res(j); return; }
+    var e = err(String(j.code || j.error || "error"));
+    if (typeof j.wait === "number" && j.wait > 0) e.wait = Math.min(60000, j.wait);   // FILES-1: the per-minute cap
+    w.rej(e);
   }
   // → "ok" | "pair" | "old"; rejects "nobridge"
   function connect() {
@@ -258,6 +263,22 @@
     },
     remove: function (path) { return cmd({ op: "watchRemove", folder: String(path || "") }, 10000).then(folders); },
     readFile: readFile,
+    // FILES-1 (Bridge 0.19.0, its DESIGN decision 26): moves and copies
+    // between watched folders, never deleting or replacing; the log and
+    // its undo; old files for archive rules; .sha256 checks. → the
+    // bridge's answer; rejects with its code (limit carries .wait).
+    files: function () { return !!(hello && hello.files === true); },
+    move: function (o) {
+      return run().then(function (st) {
+        if (st !== "ok") throw err(st);
+        if (!(hello && hello.files === true)) throw err("old");
+        return cmd(Object.assign({ op: "fileMove" }, o), 10 * 60000);
+      }).then(function (j) { return j.move; });
+    },
+    moves: function () { return run().then(function (st) { if (st !== "ok") throw err(st); return cmd({ op: "fileMoves" }, 10000); }).then(function (j) { return Array.isArray(j.moves) ? j.moves : []; }); },
+    undo: function (id) { return cmd({ op: "fileUndo", move: String(id || "") }, 10 * 60000); },
+    list: function (o) { return run().then(function (st) { if (st !== "ok") throw err(st); return cmd(Object.assign({ op: "fileList" }, o), 60000); }).then(function (j) { return Array.isArray(j.files) ? j.files : []; }); },
+    check: function (key) { return run().then(function (st) { if (st !== "ok") throw err(st); return cmd({ op: "fileCheck", key: String(key || "") }, 10 * 60000); }); },
     print: function (ref) {
       var key = ref && ref.bridge;
       if (typeof key !== "string" || !KEY_RE.test(key)) return Promise.reject(err("notfound"));

@@ -165,6 +165,9 @@
       local.done[rule.id] = d.key;
       touched = true;
       runLocal(rule);                                          // SB2: pause / chime on every device
+      var arch = (rule["do"] || []).filter(function (a) { return a.a === "archive"; });
+      if (arch.length) tidyAdd(arch.map(function (a) { return { r: rule.id, k: d.key, s: a, rank: 4 }; }));   // FILES-1: each computer its own folders
+      if (C.quiet(rule)) return;                               // FILES-1: only file and local steps, no notice (the outcome is logged)
       if (inboxHas("automations:" + d.key)) return;           // another device ran it
       if (!C.runnable(rule, apps)) { log(rule, d.key, d.at, "skip"); return; }   // AUTO-5
       var txt = C.notice(rule, d.at, l, appName);
@@ -465,7 +468,7 @@
     var sig = { kind: kind, name: name, key: key, text: said };
     if (typeof num === "number" && isFinite(num)) sig.n = num;
     if (ref && C.bridgeEvent(name) && typeof ref.folder === "string") sig.dir = ref.folder.slice(0, 1024);   // DIR-1
-    var data = read(), local = readLocal(), now = Date.now(), apps = installed(), l = lang(), n = 0;
+    var data = read(), local = readLocal(), now = Date.now(), apps = installed(), l = lang(), n = 0, jobs = [];
     var today = C.ymdOf(now);
     if (local.day !== today) { local.day = today; local.cnt = {}; }
     data.rules.forEach(function (rule) {
@@ -475,6 +478,9 @@
       local.sk.push(rk);
       if (local.sk.length > SEEN_MAX) local.sk.splice(0, local.sk.length - SEEN_MAX);
       runLocal(rule);                                          // SB2: pause / chime here
+      var tj = ref && C.bridgeEvent(name) ? tidyJobs(rule, rk, ref) : [];
+      jobs = jobs.concat(tj);                                  // FILES-1: the Bridge moves it, no tap
+      if (C.quiet(rule)) { if (tj.length) n++; return; }       // and a rule of only such steps posts no notice (the outcome is logged)
       if (inboxHas("automations:" + rk)) return;
       if ((local.cnt[rule.id] || 0) >= DAY_CAP) return;
       local.cnt[rule.id] = (local.cnt[rule.id] || 0) + 1;
@@ -490,6 +496,7 @@
     });
     Object.keys(local.lk).forEach(function (k) { if (!C.find(data, k)) delete local.lk[k]; });
     writeLocal(local);
+    if (jobs.length) tidyAdd(jobs.sort(function (a, b) { return a.rank - b.rank; }));
     return n;
   }
   var events = {
@@ -520,6 +527,12 @@
   }
   function runAction(action, at, said, key) {
     if (action && C.LOCAL[action.a]) { runLocal({ "do": [action] }); return true; }
+    if (action && action.a === "archive") {           // FILES-1: Run (Β5) on this computer
+      var rid = String(key || "").split("@")[0];
+      if (!C.find(read(), rid)) return false;
+      tidyAdd([{ r: rid, k: key || "now" + Date.now(), s: action, rank: 4 }]);
+      return true;
+    }
     if (action && C.SELF && C.SELF[action.a]) return routineStep(action, key || "now" + Date.now());
     var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said);
     if (c && (c.fn === "bridgeFile" || c.fn === "bridgePrint")) return fileStep(c, refFor(key));
@@ -543,7 +556,7 @@
   // Words in core.js STRINGS ("file.*", every language with them).
   function fileSay(k, o) {
     var S0 = C.STRINGS, tb = S0[lang()] || S0.en, s = tb["file." + k] || S0.en["file." + k] || "";
-    s = s.replace("{name}", o && o.name ? o.name : "");
+    s = s.replace("{name}", o && o.name ? o.name : "").replace("{dir}", o && o.name ? o.name : "");
     var N = root.orosNotifs;
     try { if (N && typeof N.transient === "function") N.transient({ ns: "automations", title: s }); } catch (e) {}
   }
@@ -571,6 +584,143 @@
     bridge().then(go, function () { fileSay("off"); });
     return true;
   }
+  // ---------- FILES-1: file rules that orOS Bridge carries out ----------
+  // move / verify (after a bridge.* event, for that file) and archive (a
+  // timed rule) run here by themselves, one at a time, through Bridge
+  // 0.19.0, which never deletes or replaces and takes at most 30 moves a
+  // minute; a job it refused for the cap waits its turn ("nb"). The
+  // queue is device-local (the files are on this computer) and keeps at
+  // most TIDY_MAX jobs; the Bridge keeps the log and the undo.
+  var TIDY_Q = "oros-automations-tidyq", TIDY_MAX = 300;
+  var tidyBusy = false, tidyTimer = null, spent = {}, spentN = 0, limitSaid = 0, pickSaid = {};
+  function readQ() {
+    try { var a = JSON.parse(localStorage.getItem(TIDY_Q)); return Array.isArray(a) ? a.filter(function (j) { return j && typeof j.r === "string" && j.s; }) : []; }
+    catch (e) { return []; }
+  }
+  function writeQ(q) { try { localStorage.setItem(TIDY_Q, JSON.stringify(q.slice(-TIDY_MAX))); } catch (e) {} }
+  // The jobs one bridge.* run gives: its move and verify steps that fit the file.
+  function tidyJobs(rule, rk, ref) {
+    var f = { key: String(ref.bridge || ""), name: String(ref.name || ""), sub: typeof ref.sub === "string" ? ref.sub : "",
+              top: typeof ref.top === "string" ? ref.top : String(ref.folder || ""), mtime: typeof ref.mtime === "number" ? ref.mtime : 0 };
+    if (!/^[0-9a-f]{16}$/.test(f.key) || !f.name) return [];
+    return (rule["do"] || []).filter(function (a) {
+      return a.a === "verify" ? /\.sha256$/i.test(f.name) : a.a === "move" && C.fits(a, f);
+    }).map(function (a) { return { r: rule.id, k: rk, s: a, f: f, rank: C.tidyRank(a) }; });
+  }
+  function tidyAdd(jobs) {
+    if (!jobs.length) return;
+    writeQ(readQ().concat(jobs));
+    tidyPump();
+  }
+  function tidyPump() {
+    if (tidyBusy) return;
+    var q = readQ(), now = Date.now(), i = -1, soon = 0;
+    for (var x = 0; x < q.length; x++) {
+      if (!(q[x].nb > now)) { i = x; break; }
+      soon = soon ? Math.min(soon, q[x].nb) : q[x].nb;
+    }
+    if (i < 0) {
+      if (soon && !tidyTimer) tidyTimer = setTimeout(function () { tidyTimer = null; tidyPump(); }, Math.max(1000, soon - now));
+      return;
+    }
+    var job = q.splice(i, 1)[0];
+    writeQ(q);
+    tidyBusy = true;
+    var done = function () { tidyBusy = false; setTimeout(tidyPump, 0); };
+    bridge().then(function (W) { return tidyOne(W, job); }).then(done, done);
+  }
+  function again(job, wait) {
+    job.nb = Date.now() + Math.max(1000, wait || 60000);
+    writeQ([job].concat(readQ()));
+    if (Date.now() - limitSaid > 10 * 60000) { limitSaid = Date.now(); fileSay("limit"); }
+  }
+  function tidySay(k, o) {
+    var S0 = C.STRINGS, tb = S0[lang()] || S0.en, s0 = tb["file." + k] || S0.en["file." + k] || "";
+    Object.keys(o || {}).forEach(function (n) { s0 = s0.replace("{" + n + "}", String(o[n])); });
+    return s0;
+  }
+  function tidyOne(W, job) {
+    var rule = C.find(read(), job.r), step = C.cleanAction(job.s);
+    if (!rule || !rule.on || !step || typeof W.move !== "function") return null;   // turned off or changed meanwhile
+    return W.connect().then(function (st) {
+      if (st !== "ok") return null;                    // no Bridge here (or folders off on this device): nothing to do
+      if (!W.files()) { log(rule, job.k, Date.now(), "oldBridge"); return null; }
+      return W.folders();
+    }).then(function (list) {
+      if (!list) return null;
+      var paths = list.map(function (f) { return f.path; });
+      if (step.a === "verify") {
+        return W.check(job.f.key).then(function (res) {
+          var name = res && res.name || job.f.name, r = res && res.result;
+          var N = root.orosNotifs;
+          if (r === "bad" && N && typeof N.emit === "function") {   // kept in the bell: a damaged download
+            N.emit({ ns: "automations", key: "sum:" + job.f.key, type: "reminder", title: rule.name || C.word(lang(), "tpl.checksum"),
+                     body: tidySay("sumBad", { name: name }), deepLink: "automations:open" });
+          } else if (N && typeof N.transient === "function") {
+            try { N.transient({ ns: "automations", title: tidySay(r === "ok" ? "sumOk" : "sumNo", { name: name }) }); } catch (e) {}
+          }
+          log(rule, job.k, Date.now(), r === "ok" ? "sumOk" : r === "bad" ? "sumBad" : "sumNo");
+        }, function () { log(rule, job.k, Date.now(), "moveErr"); });
+      }
+      if (step.a === "move") return tidyMove(W, rule, job, step, paths);
+      if (step.a === "archive") return tidyArchive(W, rule, job, step, paths);
+      return null;
+    });
+  }
+  function pickMissing(rule, job, dir) {
+    log(rule, job.k, Date.now(), "pick");
+    if (pickSaid[rule.id]) return;
+    pickSaid[rule.id] = 1;
+    fileSay("pick", { name: C.dirShown(dir, lang()) });
+  }
+  function tidyMove(W, rule, job, step, paths) {
+    if (!step.copy && spent[job.f.key]) return null;            // an earlier rule moved this file already
+    var folder = C.pickDir(step.dir, paths, job.f.top);
+    if (!folder) { pickMissing(rule, job, step.dir); return null; }
+    var sub = C.destSub(step, job.f, Date.now());
+    if (sub === null) return null;
+    return W.move({ key: job.f.key, to: { folder: folder, sub: sub }, copy: !!step.copy, rule: rule.id }).then(function () {
+      if (!step.copy) { spent[job.f.key] = 1; if (++spentN > 500) { spent = {}; spentN = 0; } }
+      log(rule, job.k, Date.now(), step.copy ? "copied" : "moved");
+      changed("moves");
+    }, function (e) { tidyErr(rule, job, e); });
+  }
+  function tidyErr(rule, job, e) {
+    var c = e && e.code;
+    if (c === "limit") { again(job, e.wait); return; }
+    if (c === "notfound" || c === "changed" || c === "same") { log(rule, job.k, Date.now(), "moveSkip"); return; }
+    if (c === "badfolder") { pickMissing(rule, job, job.s.dir || ""); return; }
+    log(rule, job.k, Date.now(), "moveErr");
+    var N = root.orosNotifs;
+    try { if (N && typeof N.transient === "function") N.transient({ ns: "automations", title: tidySay("moveErr", { name: job.f ? job.f.name : "", why: c || "?" }) }); } catch (x) {}
+  }
+  // archive: the files of the folder (and one level down) not changed for
+  // `days`, ARCHIVE_RUN at most a run, into the archive folder (its own
+  // first folder left out, so nothing is archived twice).
+  function tidyArchive(W, rule, job, step, paths) {
+    var folder = C.pickDir(step.dir, paths, "");
+    if (!folder) { pickMissing(rule, job, step.dir); return null; }
+    var now = Date.now(), first = (C.destSub(step, { name: "x", mtime: now }, now) || "").split("/")[0];
+    var from = step.from || "";
+    return W.list({ folder: folder, sub: from, before: now - step.days * 86400000, depth: step.depth === 1 ? 1 : 0, skip: first ? [first] : [] }).then(function (files) {
+      var left = files.filter(function (f) { return f && typeof f.name === "string" && String(f.sub || "").split("/")[0] !== first; }).slice(0, C.ARCHIVE_RUN), moved = 0;
+      function next() {
+        var f = left.shift();
+        if (!f) { if (moved) { log(rule, job.k, Date.now(), "moved"); changed("moves"); } return null; }
+        var rel = String(f.sub || "");
+        if (from && rel.indexOf(from) === 0) rel = rel.slice(from.length).replace(/^\//, "");
+        var sub = C.destSub(step, { name: f.name, mtime: f.mtime, sub: rel }, now);
+        if (sub === null) return next();
+        return W.move({ folder: folder, sub: f.sub || "", name: f.name, size: f.size, mtime: f.mtime, to: { folder: folder, sub: sub }, rule: rule.id })
+          .then(function () { moved++; return next(); }, function (e) {
+            if (e && e.code === "limit") { again(job, e.wait); return null; }   // the rest on its next turn
+            return next();
+          });
+      }
+      return next();
+    }, function () { log(rule, job.k, Date.now(), "moveErr"); });
+  }
+
   // automations/bridge.js, loaded on first use (or at start when on)
   var bridgeLoad = null;
   function bridge() {
@@ -647,6 +797,7 @@
     openRun: openRun,
     signal: signal,
     bridge: bridge,
+    tidyQueue: function () { return readQ(); },   // FILES-1: jobs waiting for the Bridge on this computer
     notice: function (ns, key, text) { return signal("notice", ns, key, text); },
     said: saidFor,
     log: readLog,
@@ -675,6 +826,7 @@
   };
   root.orosEvents = events;
   registerSlice();
+  if (readQ().length) setTimeout(tidyPump, 5000);   // FILES-1: jobs that waited for the cap when orOS closed
   // Item 25: folders on this computer, when the person turned them on here
   try { var bw = JSON.parse(localStorage.getItem("oros-bridge-watch")); if (bw && bw.on) setTimeout(function () { bridge().then(null, function () {}); }, 3000); }
   catch (e) {}

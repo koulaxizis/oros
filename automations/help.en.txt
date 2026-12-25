@@ -56,6 +56,16 @@ With [orOS Bridge](https://github.com/koulaxizis/oros-bridge/releases/latest) (f
 - Two steps work only after such an event: `Open the file in an app` hands it to Scan PDF, Files or Billing, and `Print the file` sends it to the computer's printer. Both wait for your tap, and nothing is saved in Files or Billing until you confirm it there.
 - The ready-made rules `New scan into Scan PDF` and `New photo into Files` are a good start. Bridge only reads files in the folders you picked and, from Bridge 0.19.0, in the folders inside them; it never follows links. A rule with `Only from this folder` also hears the folders inside that folder.
 
+## File rules: sort, archive, check
+With orOS Bridge 0.19.0 or newer, a rule can also tidy your folders by itself, with no tap: when a new file arrives, Bridge moves or copies it, and nothing else has to happen in orOS.
+- `Move or copy the file` (after a new file event): pick `Move` or `Copy (the original stays)`, the folder (one you added in Computer folders, or empty for the same folder) and, if you like, a folder inside it. `{kind}` sorts by kind (Documents, Pictures, Audio, Video, Archives, Programs, Other), `{yyyy}-{mm}` by the file's month, and `{invoices}`, `{archive}`, `{renders}` are those folders in the rule's language. You can keep it to some kinds, to names with one of your words (for example `invoice`), or to files directly in the folder.
+- A folder can be named by its name instead of its path: `Downloads|Λήψεις` finds your Downloads on every computer, also in Greek.
+- `Archive old files` (at a set time, e.g. every night): files that have not changed for 90 days (you choose) go into an archive folder inside, `{archive}/{yyyy}`, at most 40 a run.
+- `Check it against its .sha256`: when a `file.sha256` arrives next to a download, Bridge checks the download. A mismatch stays in your notices: download the file again.
+- Bridge never deletes or replaces a file: a name that is taken becomes `name (2)`. It moves at most 30 files a minute, and files already moved are never sorted again. Every move is listed in `Computer folders › Moves by your rules`, with `Undo` while the file is still where it was put. A copy is never undone (the original never moved).
+- Ready-made, off until you turn them on: `Sort Downloads by kind`, `Sort the Desktop by kind`, `Receipts and invoices into Documents`, `Archive downloads untouched for 90 days`, `Check downloads against their .sha256`, `Screenshots into a folder per month` and `Copy new audio renders into Music` (add your Music folder in Computer folders and set the folder your renders land in).
+- The rules run while orOS is open on that computer, also in the tray; on orOS USB it always is. A folder that orOS Drive mirrors syncs the moves too.
+
 ## Outside orOS
 Two steps leave orOS by themselves when the rule runs:
 - `Push to my phone`: a push through [ntfy](https://ntfy.sh) (free, no account; pick a topic nobody can guess, or your own server) or your own Gotify server. Install the ntfy or Gotify app on the phone and subscribe to the same topic.
