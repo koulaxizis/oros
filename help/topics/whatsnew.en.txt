@@ -3,6 +3,8 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.98.00
+- **Desktop widgets: sizes, a big clock and three new cards.** Every widget now has `Size: small`, `Size: medium` or `Size: large` in its menu. The large Clock shows the time big, with the first city of your world clocks in Time. `Weather` shows the next hours, and at large size also three days. The new `Screen time and focus` card shows today's use of this device and the Focus timer with Start and Pause. `Playing` also shows what plays in an app window you keep open. The new `Looks` card changes skin, wallpaper, icons and the top bar together with one press, keeps up to six looks of your own and offers the look of the season, which is never applied unless you press it. See [Appearance](help:t/appearance).
 ## Version 10.97.00
 - **Studio and Music: a Visualizer.** Bars, wave, circle or particles that follow the sound, with React, Chaos, Trails, Symmetry and Colours, full screen and Save picture. In Studio it sits next to `Views` and listens to the master output without changing it; in Music it is the bars button of the full player. It never flashes more than three times a second; with reduced motion it shows a calm level meter. See [Studio](help:a/studio).
 
