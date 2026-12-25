@@ -6,6 +6,33 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 11.00.00
 - **Breakout: break a phrase.** The new `Phrase` mode builds the bricks into a phrase in big pixel letters, one brick per pixel: a new proverb every day, or your own text with `Choose the phrase`. Break every pixel of a word and it lights up; break them all to see the whole phrase with your time and score. The Game Center can challenge you to break today's phrase. See [Breakout](help:a/breakout).
 
+## Version 10.99.00
+- **Screen Pet can be a Cat.** Choose `Classic` or `Cat` under the colours of the pet's card. The Cat watches while you type, comes to a resting mouse pointer and bats at it, jumps at a fast flick and naps when things are quiet. It does this only on the desktop, never while an app is open, in full screen or in Sensitive work. Pet World draws it as a cat too. See [Pet World](help:a/petworld).
+
+## Version 10.98.00
+- **Desktop widgets: sizes, a big clock and three new cards.** Every widget now has `Size: small`, `Size: medium` or `Size: large` in its menu. The large Clock shows the time big, with the first city of your world clocks in Time. `Weather` shows the next hours, and at large size also three days. The new `Screen time and focus` card shows today's use of this device and the Focus timer with Start and Pause. `Playing` also shows what plays in an app window you keep open. The new `Looks` card changes skin, wallpaper, icons and the top bar together with one press, keeps up to six looks of your own and offers the look of the season, which is never applied unless you press it. See [Appearance](help:t/appearance).
+## Version 10.97.00
+- **Studio and Music: a Visualizer.** Bars, wave, circle or particles that follow the sound, with React, Chaos, Trails, Symmetry and Colours, full screen and Save picture. In Studio it sits next to `Views` and listens to the master output without changing it; in Music it is the bars button of the full player. It never flashes more than three times a second; with reduced motion it shows a calm level meter. See [Studio](help:a/studio).
+
+## Version 10.96.00
+- **Files: columns, your own keys, and a better second folder.** `Columns view` shows the folders above in columns and a preview of what you pick on the right ([[Alt+V]] goes to the next view). Files' own keys can be changed in Settings › System › Keyboard shortcuts, under `Keys in Files`, and [[Ctrl+L]] lets you type a folder path. The second folder can swap sides, show the same folder and keep its own view and order. See [Files](help:a/files).
+
+## Version 10.95.00
+- **Claude activity on the desktop.** A new desktop widget, `Claude activity`, shows while orOS Gate is on: what waits for your yes, with `Approve` and `Not now` (it keeps waiting in Settings; a deletion asks you to press twice), Claude's last 5 changes, each with `Undo`, a `Pause Claude's changes` switch and `All changes`. The top bar's Claude card opens the same panel and says `Paused` while changes are paused. Add it from Widgets… on the desktop menu.
+
+## Version 10.94.04
+- **Claude sees your files only from an orOS that has finished syncing.** An orOS that was just opened or updated and has not read the cloud yet no longer answers Claude about your files or writes them: another open orOS, or the saved copy, answers instead.
+
+## Version 10.94.03
+- **Sync keeps the newer version of a shared file.** A device that was asleep no longer sends its older copy of a file over the newer version that was made from it, and a file deleted on another device no longer comes back from a device that had it waiting unchanged.
+- **orOS Gate says more.** Changes Claude asked for that could not be applied now say why, and answers about files say which device gave them.
+
+## Version 10.94.02
+- **A release can be tested without releasing anything.** The maker can now rehearse a release: it waits for the same final yes and checks that every part can be reached, but publishes nothing.
+
+## Version 10.94.01
+- **The Android apps and the browser add-on also come out only after a final yes.** New builds of the orOS Android apps, Koulaxizis Apps, the F-Droid repository and the browser add-on are now published only after the maker approves them.
+
 ## Version 10.94.00
 - **Automations: Claude's rules wait for you, and two new choices.** Rules that Claude proposes through orOS Gate are saved at once, turned off and marked `From Claude`. `Turn on Claude's rules` switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example `The first` Thursday of the month. A rule for new files in a computer folder can follow just one folder with `Only from this folder`. See [Automations](help:a/automations).
 
