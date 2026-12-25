@@ -9,13 +9,21 @@ name: Release train
 # read/write on oros-drive, oros-portable, oros-usb, oros-bridge), checks
 # that the approval is Chris's, and publishes the round stage by stage
 # (.github/scripts/release-train.js). Run workflow continues a train that
-# stopped; releases already out are skipped.
+# stopped; releases already out are skipped. Run workflow with "dry_run"
+# tests the whole route without a release: it waits for the same Approve,
+# checks it is Chris's and that RELEASE_TOKEN reaches every companion repo
+# with the rights the train needs, and publishes nothing (--dry-run).
 
 on:
   push:
     branches: [main]
     paths: [releases/train.json]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Test the route only (Approve, token rights); publish nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,7 +46,7 @@ jobs:
 
   publish:
     needs: check
-    if: needs.check.outputs.empty != 'true' && github.ref == 'refs/heads/main'
+    if: (needs.check.outputs.empty != 'true' || inputs.dry_run) && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 340
     environment: release
@@ -47,10 +55,13 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Publish the train
+      - name: Publish the train${{ inputs.dry_run && ' (dry run: nothing is published)' || '' }}
         env:
           RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.run_id }}
           APPROVER: koulaxizis
-        run: node .github/scripts/release-train.js --run
+          DRY_RUN: ${{ inputs.dry_run && 'yes' || '' }}
+        run: |
+          if [ "$DRY_RUN" = yes ]; then node .github/scripts/release-train.js --dry-run
+          else node .github/scripts/release-train.js --run; fi
