@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.93.00
+- **Glass for all of orOS.** Settings › Appearance › `Glass` makes the top bar, the Dock, desktop widgets, the menu, Quick settings, notifications and the app switcher more or less see-through, all together: `From the skin`, `Off (solid)`, `Light`, `Medium` or `Strong`, with a `Tint` from the theme, dark, light or clear. Text always stays easy to read, and `Reduce transparency` and high contrast still give solid panels. The choice follows you to your other computers. See [Appearance](help:t/appearance).
+
 ## Version 10.92.00
 - **Automations: a first step and new triggers.** New people find three example rules to start from, all off. Every rule has a `▶ Run` button, and a rule can be `Only when I tap Run`. New triggers: a Kanban card enters a column, some days before a Calendar event, and sync trouble. The incoming webhook now keeps its address for 30 days without orOS, and it works in installed orOS. Rules that Claude or the Assistant propose come in off. See [Automations](help:a/automations).
 
