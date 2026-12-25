@@ -24,6 +24,14 @@
 --      song's files there (asks first; files they replace are kept in
 --      "null_jsfx_tuning/before <date>"), then opens the project again
 --      so the instruments read them.
+--   6. Use this song's sample sets: a sample instrument orOS Studio plays
+--      in a song linked to REAPER is a NULL Sample Keys set, kept beside
+--      the .rpp in "null_jsfx_keys/studio" (<id>.txt and audio/<id>.wav);
+--      the Sample Keys CLAP finds it as "studio/<id>.txt" in
+--      <resource path>/Data/null_jsfx_keys. This copies the sets there
+--      (asks first; a set already the same is skipped, files they replace
+--      are kept in "null_jsfx_keys/studio/before <date>"), then opens the
+--      project again so Sample Keys reads them.
 -- No SWS or other extension is needed (REAPER 6.37 or later).
 
 local function msg(s) reaper.ShowConsoleMsg(s .. "\n") end
@@ -267,8 +275,62 @@ local function tunings()
   reaper.Main_openProject("noprompt:" .. projfn)
 end
 
+-- 6. Use this song's sample sets (STUDIO-NULL-PARITY P4)
+local function list_files(dir, pat)
+  local out, i = {}, 0
+  reaper.EnumerateFiles(dir, -1)        -- REAPER keeps a folder's list: read it again
+  while true do
+    local n = reaper.EnumerateFiles(dir, i)
+    if not n then break end
+    if n:match(pat) then out[#out + 1] = n end
+    i = i + 1
+  end
+  return out
+end
+local function samesize(a, b) local x, y = size(a), size(b); return x ~= nil and x == y end
+local function sets()
+  local src = projdir .. S .. "null_jsfx_keys" .. S .. "studio"
+  local dst = reaper.GetResourcePath() .. S .. "Data" .. S .. "null_jsfx_keys" .. S .. "studio"
+  local todo, same = {}, 0
+  for _, n in ipairs(list_files(src, "^[a-z0-9][a-z0-9%-]*%.txt$")) do
+    local id = n:sub(1, -5)
+    local wav = "audio" .. S .. id .. ".wav"
+    if exists(src .. S .. wav) then
+      if readAll(src .. S .. n) == readAll(dst .. S .. n) and samesize(src .. S .. wav, dst .. S .. wav) then same = same + 1
+      else todo[#todo + 1] = { map = n, wav = wav } end
+    end
+  end
+  if #todo == 0 then
+    reaper.MB(same > 0 and "REAPER already has this song's sample sets." or
+              "This song has no sample sets from orOS Studio (no null_jsfx_keys/studio folder beside the .rpp).", "orOS Studio", 0)
+    return
+  end
+  local names = {}
+  for _, x in ipairs(todo) do names[#names + 1] = x.map:sub(1, -5) end
+  if not ask("Copy this song's sample sets into\n" .. dst .. "?\n\n" .. table.concat(names, ", ") ..
+             "\n\nNULL Sample Keys finds them there in every project. Files they replace are kept in \"before <date>\". Then the project opens again (it is saved first).") then return end
+  reaper.RecursiveCreateDirectory(dst .. S .. "audio", 0)
+  local keep = dst .. S .. "before " .. os.date("%Y-%m-%d %H%M%S")
+  for _, x in ipairs(todo) do
+    for _, f in ipairs({ x.map, x.wav }) do
+      if exists(dst .. S .. f) then
+        reaper.RecursiveCreateDirectory(keep .. S .. "audio", 0)
+        if not copy(dst .. S .. f, keep .. S .. f) then reaper.MB("Could not keep " .. f .. " in " .. keep .. ": nothing was copied.", "orOS Studio", 0); return end
+      end
+    end
+  end
+  local bad = {}
+  -- the audio first: a map there means its set is whole
+  for _, x in ipairs(todo) do
+    if not copy(src .. S .. x.wav, dst .. S .. x.wav) or not copy(src .. S .. x.map, dst .. S .. x.map) then bad[#bad + 1] = x.map end
+  end
+  if #bad > 0 then reaper.MB("Could not copy: " .. table.concat(bad, ", "), "orOS Studio", 0); return end
+  reaper.Main_SaveProject(proj, false)
+  reaper.Main_openProject("noprompt:" .. projfn)
+end
+
 gfx.init("orOS Studio", 0, 0, 0, reaper.GetMousePosition())
 gfx.x, gfx.y = gfx.mouse_x, gfx.mouse_y
-local choice = gfx.showmenu("Collect the project's media|Freeze the tracks Studio cannot play|Project size||Start the lock with REAPER||Use this song's tunings")
+local choice = gfx.showmenu("Collect the project's media|Freeze the tracks Studio cannot play|Project size||Start the lock with REAPER||Use this song's tunings|Use this song's sample sets")
 gfx.quit()
-if choice == 1 then collect() elseif choice == 2 then freeze() elseif choice == 3 then report() elseif choice == 4 then startup() elseif choice == 5 then tunings() end
+if choice == 1 then collect() elseif choice == 2 then freeze() elseif choice == 3 then report() elseif choice == 4 then startup() elseif choice == 5 then tunings() elseif choice == 6 then sets() end

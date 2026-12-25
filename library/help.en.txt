@@ -13,6 +13,13 @@ To add another catalogue, type its OPDS address (OPDS 1 or 2) under `Add a catal
 
 The first time, Library tells you what goes online: only the pages you open and the words you search for, sent to that catalogue's website. Some sites don't let a browser read them directly; Library then reads them through the orOS relay, if you've set one up in [Settings](app:settings) › Connected services › `orOS relay`. Without a relay, those catalogues say so and can't be read.
 
+## Offline encyclopedias (ZIM)
+Library reads ZIM files, the format of Kiwix: Wikipedia, Wiktionary, Wikivoyage, Project Gutenberg and many more, made to work with no internet. `Add` → `Offline encyclopedia (ZIM)…` → `Find encyclopedias at Kiwix` opens the Kiwix library in your browser; download one there (small editions without pictures exist too), then come back and press `Open a ZIM file…`.
+
+The file stays where it is on this device and is read in place, so even a very big one opens at once. It is never copied to the orOS disk or synced. Your encyclopedias are listed at the top of the library under `Encyclopedias on this device`. In Chrome and Edge Library remembers the file and only asks once to read it again; other browsers ask you to pick the file again, and the encyclopedia opens on the page you left.
+
+In an encyclopedia, type in `Search titles…` and pick a title, or press Enter for the first one. The buttons at the top go back and forward, to the main page and to a random page; links inside open in place, and links to websites are asked first. Search finds titles only, not words inside pages, and very old ZIM files (xz) can't be read yet: download a newer copy. Pages are shown like book chapters: nothing in them runs and nothing loads from the internet.
+
 ## Find and organise
 The chips filter by `Reading`, `Not started`, `Finished`, `EPUB` or `PDF` (and `FB2` and `Comics` once you have such books). `Search title, author, tag…` ignores accents. Sort by `Recently read`, `Title`, `Author` or `Progress`, and switch between covers and a list.
 

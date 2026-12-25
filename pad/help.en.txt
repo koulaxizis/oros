@@ -61,6 +61,18 @@ Pad is an editor for plain text and code, in the spirit of Notepad++. It opens a
 - `Open in Text Tools` sends the selection (or the file) to [Text Tools](app:texttools) for Base64, URL, HTML entities and its other encoders.
 - Everything runs on this device, also offline. Nothing you check, convert or hash is sent anywhere or kept.
 
+## Run code
+- `Run…` in `More`, the `Run` button in the top bar (JavaScript and SQL files) or [[Ctrl+Shift+Enter]] runs the tab, or only the selection. The results show in the panel next to the text; type more below them and press [[Enter]] ([[Shift+Enter]] for a new line, [[↑]] for what you typed before).
+- `JavaScript console`: `console.log`, `console.table`, errors with their line. Variables stay between runs until you close the panel. `Stop` ends code that runs too long; the next run starts fresh.
+- `SQL on your tables` (SQLite): every CSV or TSV tab open in Pad is a table named after the file, every Base table is a table named base_table. Numbers stay numbers, so `SUM` and `ORDER BY` work. `Open as CSV tab` turns a result into a new tab. The tables are copies: your files and Base never change from here.
+- The code runs in a sealed box: it cannot see your orOS data, files, passwords or sign-ins, and nothing stays after you close the panel. Opening a file never runs it. It can reach the internet only if your code asks for it.
+
+## Git
+- `Git…` in `More` makes a folder of your orOS disk a repository (`Make a folder a repository…`), or clones one from your Git host into `Git` on the disk (`Clone…`).
+- A repository shows its changed files (new, changed, deleted), each with `Open` and `Last committed version`; tick the files, write what changed and press `Commit`. Below are the last 30 commits. Switch branches in the list at the top or make one with `New branch…`.
+- The history stays on this device; the files in the folder sync as always. On another device, clone or pull to get the history. `Forget the history on this device` removes only the history, never the files.
+- Clone, `Pull` and `Push` go to your own Git host with your own account. Browsers cannot reach most Git hosts by themselves, so they go through a CORS proxy you set in `Settings`; orOS's relay is never used. A password or token is asked when the host wants one and kept only while the panel is open. Set your name and email for commits in `Settings`.
+
 ## Preview and compare
 - `Preview` in the top bar (for Markdown files) shows the text formatted, next to the editor on a wide screen and in its place on a narrow one. It follows as you type. Links open in a new window; pictures are not shown.
 - `Compare with another tab…` in `More` shows two open tabs line by line: lines only on the left are red, lines only on the right are green, and long runs of the same lines fold away. `Next change` and `Previous change` (or [[F7]] and [[Shift+F7]]) move between the changes, [[Esc]] closes the comparison.
@@ -73,7 +85,7 @@ Pad is an editor for plain text and code, in the spirit of Notepad++. It opens a
 ## Keyboard shortcuts
 - [[Ctrl+S]]: save. [[Ctrl+Shift+S]]: save as.
 - [[Ctrl+O]]: open.
-- [[Alt+N]]: new tab. [[Alt+W]]: close the tab. [[Alt+T]]: tools.
+- [[Alt+N]]: new tab. [[Alt+W]]: close the tab. [[Alt+T]]: tools. [[Ctrl+Shift+Enter]]: run.
 - [[Alt+PageDown]] and [[Alt+PageUp]]: next and previous tab.
 - [[Ctrl+F]]: find and replace. [[Ctrl+G]]: go to line.
 - [[Ctrl+Z]] and [[Ctrl+Y]]: undo and redo. [[Ctrl+D]]: select the next match of the selected word. [[Alt+↑]] and [[Alt+↓]]: move the line. [[Ctrl+/]]: comment out the line.

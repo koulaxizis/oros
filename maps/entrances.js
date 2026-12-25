@@ -454,6 +454,7 @@
     var dlg = el("dialog", "osm-dlg");
     dlg.appendChild(el("h3", "", t("up.title")));
     dlg.appendChild(el("p", "osm-hint", t("up.count", { n: list.length })));
+    if (H.chgWarnBox) { var wbox = H.chgWarnBox("entrances", function () { close(); }); if (wbox) dlg.appendChild(wbox); }   // wave E4
     var lab = el("label", "osm-lab", t("up.comment"));
     var inp = el("input", "osm-in");
     inp.value = osmComment(); inp.maxLength = 255;
@@ -532,6 +533,7 @@
       });
       if (!its.length) return 0;
       var tags = { comment: comment, created_by: "orOS Maps " + (H.ver || ""), locale: LANG, source: "survey", "orOS:mode": "entrances" };
+      if (H.csTags) tags = H.csTags(tags);          // wave E3
       return A.request("PUT", "/api/0.6/changeset/create", null, srv, { body: P.changesetXml(tags), text: true }).then(function (id) {
         csId = parseInt(String(id).trim(), 10);
         if (!(csId > 0)) throw { status: 0, text: "changeset" };
@@ -544,6 +546,7 @@
         throw err;
       }).then(function () {
         used.forEach(function (x) { dropItem(x.id); });
+        if (H.csDone) H.csDone("entrances", csId, used.length, comment, srv);   // wave E3: history
         return used.length;
       });
     }).then(function (n) {
@@ -608,7 +611,8 @@
   window.__orosMapsEntrances = {
     data: function () { return ED.normalize(data); },
     area: function () { return { ways: ways, ents: ents }; },
-    view: view, setMode: setMode, tapAt: tapAt, openEnt: openEnt, upload: upload
+    view: view, setMode: setMode, tapAt: tapAt, openEnt: openEnt, upload: upload,
+    drop: function (id) { dropItem(id); paint(); if (panelOpen()) render(); }   // wave E3
   };
   boot();
 })();

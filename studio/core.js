@@ -2568,24 +2568,29 @@
     return out;
   }
 
-  // ---------- WAV (PCM 16 or 24 bit, 1 or 2 channels) ----------
+  // ---------- WAV (PCM 16 or 24 bit, or 32-bit float, 1 or 2 channels) ----------
   // the 44-byte header of a WAV of n frames (a long mix writes it, then its parts' samples)
+  // bits 32: IEEE float (format 3), the samples exactly as Studio plays them (P5 prints)
   function wavHeader(n, ch, rate, bits) {
-    bits = bits === 24 ? 24 : 16;
+    bits = bits === 24 || bits === 32 ? bits : 16;
     var bps = bits / 8, size = n * ch * bps, buf = new Uint8Array(44), dv = new DataView(buf.buffer);
     function str(off, s) { for (var i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); }
     str(0, "RIFF"); dv.setUint32(4, 36 + size, true); str(8, "WAVE");
-    str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, bits === 32 ? 3 : 1, true); dv.setUint16(22, ch, true);
     dv.setUint32(24, rate, true); dv.setUint32(28, rate * ch * bps, true); dv.setUint16(32, ch * bps, true); dv.setUint16(34, bits, true);
     str(36, "data"); dv.setUint32(40, size, true);
     return buf;
   }
   function wavBytes(channels, rate, bits) {
-    bits = bits === 24 ? 24 : 16;
+    bits = bits === 24 || bits === 32 ? bits : 16;
     var ch = channels.length, n = ch ? channels[0].length : 0, bps = bits / 8;
     var size = n * ch * bps, buf = new Uint8Array(44 + size), dv = new DataView(buf.buffer);
     buf.set(wavHeader(n, ch, rate, bits), 0);
     var o = 44, max = bits === 24 ? 8388607 : 32767;
+    if (bits === 32) {
+      for (var j = 0; j < n; j++) for (var c2 = 0; c2 < ch; c2++) { var f = channels[c2][j]; dv.setFloat32(o, isFinite(f) ? f : 0, true); o += 4; }
+      return buf;
+    }
     for (var i = 0; i < n; i++) {
       for (var c = 0; c < ch; c++) {
         var v = Math.round(clamp(channels[c][i] || 0, -1, 1) * max);
@@ -2625,6 +2630,35 @@
   // Where an IR (or other file for an effect) goes on the orOS disk.
   function fxFilePath(u, name, ext) {
     return sourcePath(u, name, ext).replace("/internal/Studio/audio/", "/internal/Studio/fx/");
+  }
+  // STUDIO-NULL-PARITY P4: a sample instrument (an oros-sounds pack or an
+  // imported "u-" one) made into a NULL Sample Keys set (format 2, null-jsfx
+  // sfz2null.js): the map <KEYS_DIR><id>.txt and its audio
+  // <KEYS_DIR>audio/<id>.wav, which the map names as "studio/audio/<id>.wav"
+  // (inside null_jsfx_keys, as REAPER's Data/null_jsfx_keys/studio holds it)
+  var KEYS_DIR = "/internal/Studio/keys/";
+  var KEYS_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+  function keysMapPath(id) { return KEYS_ID_RE.test(id) ? KEYS_DIR + id + ".txt" : null; }
+  function keysAudioRel(id) { return KEYS_ID_RE.test(id) ? "studio/audio/" + id + ".wav" : null; }
+  // the audio path a format 2 map names (its numbers as file_var reads
+  // them), or null
+  function keysMapAudio(nums) {
+    if (!nums || nums[0] !== 2 || nums.length < 6) return null;
+    var n = nums[5] | 0, b = [];
+    if (n < 1 || n > 240 || nums.length < 6 + n) return null;
+    for (var i = 0; i < n; i++) { var c = nums[6 + i]; if (!(c >= 1 && c <= 255) || c !== Math.floor(c)) return null; b.push(String.fromCharCode(c)); }
+    var s;
+    try { s = decodeURIComponent(escape(b.join(""))); } catch (e) { return null; }
+    if (s.charAt(0) === "/" || /\\|(^|\/)\.\.(\/|$)|[\u0000-\u001f]/.test(s)) return null;
+    return s;
+  }
+  // where the audio of the map at mapPath is on the orOS disk: Sample Keys
+  // looks in the map's own folder for the path after its first folder
+  // ("studio/audio/x.wav" beside ".../studio/x.txt" → ".../studio/audio/x.wav")
+  function keysAudioFor(mapPath, rel) {
+    if (typeof mapPath !== "string" || typeof rel !== "string") return null;
+    var tail = rel.indexOf("/") >= 0 ? rel.slice(rel.indexOf("/") + 1) : rel;
+    return tail ? mapPath.replace(/\/[^\/]*$/, "") + "/" + tail : null;
   }
 
   // ---------- Names ----------
@@ -2804,6 +2838,7 @@
     clipLine: clipLine,
     MAX_FX: MAX_FX, FX_ID_RE: FX_ID_RE, normFx: normFx, BRIDGE_FX: BRIDGE_FX, bridgeSlot: bridgeSlot, POS_STEPS: POS_STEPS,
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,
+    KEYS_DIR: KEYS_DIR, keysMapPath: keysMapPath, keysAudioRel: keysAudioRel, keysMapAudio: keysMapAudio, keysAudioFor: keysAudioFor,
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
     keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, arrange: arrange, sectionSlots: sectionSlots, TR_PRE: TR_PRE, splitAtTimes: splitAtTimes, quantizeSlices: quantizeSlices, drumClip: drumClip, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,
