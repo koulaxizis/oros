@@ -1,0 +1,42 @@
+name: Merge queue
+
+# QUEUE-1 (Chris 2026-12-25, trip automations Β2): keeps the issue "Merge
+# queue" (label merge-queue-board) in the order of the PR labels "queue"
+# (time added), "queue-first" (urgent) and "hold" (keeps its place, never
+# first); tells the PR that becomes first, once, and starts stamp.yml for it
+# when its body has a ```stamp block (.github/scripts/merge-queue.js).
+# It merges nothing.
+
+on:
+  pull_request_target:
+    types: [labeled, unlabeled, closed, reopened, ready_for_review, converted_to_draft]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: merge-queue
+  cancel-in-progress: false
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # pull_request_target runs the workflow of main, never the PR's code:
+      # the checkout is main, and no PR file is executed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      - run: node .github/scripts/merge-queue.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
