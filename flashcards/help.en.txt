@@ -25,6 +25,7 @@ Tags (words separated by spaces) help you find cards later.
 - `Record` records your voice with the microphone; press it again to stop. Recordings stay on your devices.
 - Pictures are made smaller (1600 pixels at most) and saved without their hidden details such as the place they were taken. Sounds can be up to 10 MB.
 - The buttons above the fields add simple formatting: `**bold**`, `*italic*`, and lines that start with `- ` or `1. ` become lists.
+- Equations: LaTeX between dollar signs, `$x^2$` inside a line or `$$ … $$` on a line of its own. The `∑` button opens a window where you type LaTeX or tap fractions, roots, Greek letters and symbols, with a preview; it puts the equation at the cursor.
 - When a card shows, its sounds play by themselves. Turn this off in the settings at the top.
 - A picture or sound added on another device shows "Not on this device yet" until Vault Drive has copied it.
 
