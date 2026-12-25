@@ -28,6 +28,12 @@
   }
   function rasterize(key) {
     var spec = specs[key];
+    if (spec && spec.math !== undefined) {   // AUT-5: an equation
+      var M = window.OrosMath;
+      if (!M) return Promise.resolve(null);
+      return M.picture(spec.math, { w: spec.w, h: spec.h, px: spec.px, color: spec.c, display: spec.d !== 0 })
+        .then(function (p) { return p ? p.canvas : null; });
+    }
     return new Promise(function (resolve) {
       if (!spec || !K) { resolve(null); return; }
       var img = new Image();
@@ -310,6 +316,32 @@
       }, "primary"));
       body.appendChild(act);
     }, true);
+  };
+
+  // AUT-5: an equation (LaTeX): the mathkit window, for a new one
+  // (itemId null) or to change one. A new box takes the equation's own
+  // shape at about the size of body text; resizing the box scales it.
+  SL.dlg.math = function (itemId) {
+    var M = window.OrosMath, it = itemId ? SL.data().items[itemId] : null;
+    if (!M || (itemId && (!it || it.k !== "math"))) return;
+    M.palette({
+      tex: it ? it.mt.x : "", display: it ? it.mt.d !== false : true,
+      onInsert: function (str) {
+        var p = M.split(str).filter(function (x) { return x.t === "math"; })[0];
+        if (!p) return;
+        if (it) {
+          SL.ed.editItems([itemId], function (x) { x.mt = p.display ? { x: p.tex } : { x: p.tex, d: false }; });
+          return;
+        }
+        M.picture(p.tex, { display: p.display }).then(function (pic) {
+          var W = SL.ed.W(), k = 72 / 48;   // about the size of a heading
+          var w = pic ? Math.round(pic.w * k) : 800, h = pic ? Math.round(pic.h * k) : 200;
+          if (w > W * 0.9) { h = Math.round(h * W * 0.9 / w); w = Math.round(W * 0.9); }
+          SL.ed.addItem({ k: "math", x: Math.round((W - w) / 2), y: Math.round(C.H / 2 - h / 2), w: Math.max(40, w), h: Math.max(30, h),
+            mt: p.display ? { x: p.tex } : { x: p.tex, d: false }, fc: "t:fg" });
+        });
+      }
+    });
   };
 
   // A new table or chart on the current slide.
