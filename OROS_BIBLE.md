@@ -16634,3 +16634,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 10.97.00 — Audio visualizer in Studio and Music (VIS-1, Π21, #1638)
+- **Why:** Π21 of the fr1 improvements (inbox koulaxizis-20261222-fr1), Chris's card 2026-12-22 «Ναι, Studio και Μουσική».
+- **Changes:** new root kit `audioviz.js` (`OrosAudioViz`, modes bars/wave/circle/particles, React/Chaos/Trails/Symmetry/Colours, full screen, Save picture PNG, ≤ 3 glows a second, calm meter under reduce motion, prefs device-local `oros-audioviz`); Studio chip `#vz-btn` + action `visualizer` with its own AnalyserNode off the master tap; Music full-player button `fp-vzp-btn` from the host tap; help EN/EL for both; Part IX entry; `tests/audioviz.test.js`.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; sw.js precache `audioviz.js`; ?v of the studio.js and music.js tags.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.94.00; Playwright Chromium (LANG=C.UTF-8, `studio/?standalone`, 360 px and 1280 px): all four modes from a live oscillator, Symmetry 8×, calm meter, PNG download, full screen in and out, no page errors. Not tested: Music's full player with a playing song in the real shell, a real phone, Safari.
