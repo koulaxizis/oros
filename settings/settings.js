@@ -483,6 +483,40 @@
     return p;
   }
 
+  // GLASS-1 (Π16): how see-through the panels of orOS are, and their tint,
+  // with a small preview over the wallpaper in use.
+  function secGlass(host, g, s) {
+    var c = card(t("a.glass"), "glass");
+    c.id = "glass-card";
+    var strengths = g.strengths.map(function (v) {
+      return { value: v, label: v === "auto" ? t("a.glass.auto") + " (" + t(g.skin ? "a.glass." + g.skin : "a.glass.usual") + ")" : t("a.glass." + v) };
+    });
+    var ss = select(strengths, g.strength, "glass-strength", function (v) { set("glass:strength", v); });
+    c.appendChild(row(t("a.glass.strength"), ss, { forId: ss.id }));
+    if (g.now && g.now !== "off") {
+      var ts = select(g.tints.map(function (v) { return { value: v, label: t("a.glass.tint." + v) }; }), g.tint, "glass-tint",
+        function (v) { set("glass:tint", v); });
+      c.appendChild(row(t("a.glass.tint"), ts, { forId: ts.id }));
+    }
+    c.appendChild(glassPreview(g, s));
+    c.appendChild(el("p", "hint", t(g.solid ? "a.glass.solid" : "a.glass.hint")));
+    host.appendChild(c);
+  }
+  function glassPreview(g, s) {
+    var w = null;
+    (s.wallpapers || []).forEach(function (x) { if (x.id === s.wallpaper) w = x; });
+    var p = el("div", "gl-prev");
+    p.setAttribute("role", "img");
+    p.setAttribute("aria-label", t("a.glass.preview"));
+    if (w && w.css) { p.style.background = w.css; p.style.backgroundSize = "cover"; p.style.backgroundPosition = "center"; }
+    p.appendChild(el("span", "gl-dots"));
+    // Classes only (the shell paints the real panels; this is close to them).
+    var look = !g.now ? "usual" : (g.solid || g.now === "off") ? "solid" : g.now + " gl-t-" + g.tint;
+    var pane = el("div", "gl-pane gl-" + look, t("a.glass.sample"));
+    p.appendChild(pane);
+    return p;
+  }
+
   function secAppearance(host, s) {
     secYours(host, s);
     // LOOK-1: the same look on every computer (computers only)
@@ -493,6 +527,7 @@
         { hint: t(s.look.on ? "a.look.hint" : "a.look.off") }));
       host.appendChild(cl);
     }
+    if (s.glass) secGlass(host, s.glass, s);
     var c1 = card(t("a.theme"), "theme");
     c1.appendChild(segmented([
       { value: "dark", label: t("a.dark") }, { value: "light", label: t("a.light") }
