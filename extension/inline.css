@@ -21,3 +21,17 @@ button.primary { font: inherit; padding: 4px 12px; min-height: 28px; border-radi
   color: #1b1a18; font-weight: 700; cursor: pointer; }
 button.primary:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
 [hidden] { display: none !important; }
+/* PW-AF9: a strong password for a sign-up field, and "Save the login?" */
+.list li.gen { display: flex; align-items: center; gap: 4px; }
+.list li.gen > button:first-child { flex: 1 1 auto; min-width: 0; }
+.pw { font-family: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", monospace; letter-spacing: 0.02em; }
+.list button.again { flex: none; width: 36px; height: 36px; align-items: center; font-size: 16px; padding: 0; }
+.list li.note { font-size: 11px; opacity: 0.75; padding: 0 8px 2px; }
+#save { padding: 0 12px 10px; }
+#save p { margin: 0 0 6px; }
+#save .row { margin-bottom: 6px; }
+#saveTxt { font-weight: 700; }
+#saveUser { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.plain { font: inherit; padding: 4px 12px; min-height: 28px; border-radius: 8px; border: 1px solid var(--line); background: transparent;
+  color: inherit; cursor: pointer; }
+button.plain:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

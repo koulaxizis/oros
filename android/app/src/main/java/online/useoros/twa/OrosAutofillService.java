@@ -48,6 +48,12 @@ import java.util.List;
  * the person signs in or signs up. A yes seals the login (AfVault
  * queueSave), opens orOS, and the page shows it in the Passwords
  * editor; it is stored in the vault only when the person presses Save.
+ * A strong password (PW-AF9): a sign-up or new-password field (the
+ * page's autocomplete="new-password", Android's newPassword hint)
+ * gets "Use a strong password" first, a value made here
+ * (AfMatch.strongPassword, SecureRandom) that fills the new-password
+ * fields of the form at once, with no unlock (it is not from the
+ * vault); the form's SaveInfo then offers to save it after the sign-up.
  */
 public class OrosAutofillService extends AutofillService {
     private static final String TAG = "orOS/Autofill";
@@ -57,6 +63,7 @@ public class OrosAutofillService extends AutofillService {
     static final class Field {
         final AutofillId id;
         int kind;
+        int maxLen;          // the page's maxlength, 0: none (PW-AF9)
         String value = "";
         Field(AutofillId id, int kind) {
             this.id = id;
@@ -230,6 +237,7 @@ public class OrosAutofillService extends AutofillService {
             int kind = kindOf(n);
             if (kind != -1) {
                 Field fl = new Field(id, kind);
+                fl.maxLen = maxLength(n);
                 AutofillValue v = n.getAutofillValue();
                 if (v != null && v.isText() && v.getTextValue() != null) fl.value = v.getTextValue().toString();
                 f.fields.add(fl);
@@ -237,6 +245,19 @@ public class OrosAutofillService extends AutofillService {
             }
         }
         for (int i = 0; i < n.getChildCount(); i++) walk(n.getChildAt(i), f, plain);
+    }
+
+    /** The HTML maxlength of a web field, else Android's own limit; 0: none. */
+    static int maxLength(AssistStructure.ViewNode n) {
+        ViewStructure.HtmlInfo html = n.getHtmlInfo();
+        if (html != null && html.getAttributes() != null) for (Pair<String, String> a : html.getAttributes()) {
+            if (a == null || a.first == null || !"maxlength".equalsIgnoreCase(a.first)) continue;
+            try {
+                int v = Integer.parseInt(String.valueOf(a.second).trim());
+                if (v > 0) return v;
+            } catch (NumberFormatException e) { /* not a number */ }
+        }
+        return Build.VERSION.SDK_INT >= 28 && n.getMaxTextLength() > 0 ? n.getMaxTextLength() : 0;
     }
 
     /** -1: not a fillable field (hidden, a search box…). */
@@ -321,6 +342,9 @@ public class OrosAutofillService extends AutofillService {
         FillResponse.Builder r = new FillResponse.Builder();
         // the last places are "Search" and "Choose a document number"
         int n = 0, room = MAX_SUGGEST - (wantLogin ? 1 : 0) - (wantDoc ? 1 : 0);
+        // PW-AF9: a sign-up or new password first: "Use a strong password"
+        Dataset gen = strongDataset(form);
+        if (gen != null) { r.addDataset(gen); n++; room--; }
         List<JSONObject> sure = new ArrayList<>(exact);
         sure.addAll(sub);
         for (JSONObject e : sure) {
@@ -363,6 +387,30 @@ public class OrosAutofillService extends AutofillService {
         boolean save = addSave(r, form);
         return n > 0 || save ? r.build() : null;
     }
+
+    /** PW-AF9: one dataset that fills every new-password field of the
+     *  form with the same strong password, shown in the suggestion (only
+     *  the person sees it; nothing of the vault is used or needed). */
+    private Dataset strongDataset(Form form) {
+        List<AutofillId> ids = new ArrayList<>();
+        int max = 0;
+        for (Field x : form.all) if (x.kind == AfMatch.NEW_PASS) {
+            ids.add(x.id);
+            if (x.maxLen > 0 && (max == 0 || x.maxLen < max)) max = x.maxLen;
+        }
+        if (ids.isEmpty()) return null;
+        if (form.browser ? form.host == null || form.host.isEmpty() : form.pkg.isEmpty()) return null;
+        String pw = AfMatch.strongPassword(RANDOM, max);
+        if (pw == null) return null;
+        RemoteViews p = new RemoteViews(getPackageName(), R.layout.af_item);
+        p.setTextViewText(R.id.af_title, getString(R.string.af_gen));
+        p.setTextViewText(R.id.af_sub, pw);
+        p.setViewVisibility(R.id.af_sub, View.VISIBLE);
+        Dataset.Builder b = new Dataset.Builder(p);
+        for (AutofillId a : ids) b.setValue(a, AutofillValue.forText(pw), p);
+        return b.build();
+    }
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
 
     /** Where a link made on this phone is kept: the app's package, or
      *  "web:" and the page's exact host in a known browser. */
