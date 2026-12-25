@@ -247,6 +247,10 @@
       "batch.lower":         "lowercase",
       "batch.upper":         "UPPERCASE",
       "batch.titleCase":     "Title Case",
+      "batch.caseSame":      "As they are",
+      "batch.tidyDash":      "Spaces to dashes",
+      "batch.tidyAcc":       "No accents",
+      "batch.tidyLatin":     "Greek to Greeklish",
       "batch.keepExt":       "Keep the extension (.jpg, .pdf\u2026)",
       "batch.bad":           "Name not allowed",
       "batch.dup":           "Same new name twice",
@@ -612,6 +616,7 @@
       "shrink.under": "Under (MB)",
       "shrink.underNone": "no limit",
       "shrink.strip": "Remove location and camera details",
+      "shrink.folder": "Into a new folder \"Small\" (same names)",
       "shrink.note": "New files \u201cname (small).jpg\u201d go next to the originals, which stay as they are.",
       "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP, AVIF and PNG keep no location or camera details.",
       "shrink.go": "Make smaller",
@@ -868,6 +873,10 @@
       "batch.lower":         "πεζά",
       "batch.upper":         "ΚΕΦΑΛΑΙΑ",
       "batch.titleCase":     "Πρώτο Κεφαλαίο",
+      "batch.caseSame":      "Όπως είναι",
+      "batch.tidyDash":      "Κενά σε παύλες",
+      "batch.tidyAcc":       "Χωρίς τόνους",
+      "batch.tidyLatin":     "Ελληνικά σε greeklish",
       "batch.keepExt":       "Να μείνει η κατάληξη (.jpg, .pdf\u2026)",
       "batch.bad":           "Μη επιτρεπτό όνομα",
       "batch.dup":           "Ίδιο νέο όνομα δύο φορές",
@@ -1233,6 +1242,7 @@
       "shrink.under": "Κάτω από (MB)",
       "shrink.underNone": "χωρίς όριο",
       "shrink.strip": "Αφαίρεση τοποθεσίας και στοιχείων κάμερας",
+      "shrink.folder": "Σε νέο φάκελο \"Small\" (ίδια ονόματα)",
       "shrink.note": "Τα νέα αρχεία «όνομα (small).jpg» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι.",
       "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP, AVIF και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
       "shrink.go": "Κάνε τες μικρότερες",
@@ -1848,7 +1858,7 @@
   function shrinkPrefs() {
     var d = prefs && prefs.shrink || {};
     return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png", "avif"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
-             q: d.q >= 40 && d.q <= 95 ? d.q : 82, under: d.under > 0 ? d.under : "", strip: d.strip !== false };
+             q: d.q >= 40 && d.q <= 95 ? d.q : 82, under: d.under > 0 ? d.under : "", strip: d.strip !== false, folder: d.folder === true };
   }
   function shrinkDialog() {
     var paths = shrinkPaths();
@@ -1883,6 +1893,14 @@
     sl.appendChild(strip);
     sl.appendChild(document.createTextNode(" " + t("shrink.strip")));
     form.appendChild(sl);
+    // SHRINK-DIR (Soffitta round 2): into a "Small" folder beside them.
+    var folder = batchInput("checkbox", "folder");
+    folder.checked = pr.folder;
+    var fl = document.createElement("label");
+    fl.className = "batch-check";
+    fl.appendChild(folder);
+    fl.appendChild(document.createTextNode(" " + t("shrink.folder")));
+    form.appendChild(fl);
     var note = document.createElement("p");
     note.className = "batch-hint";
     form.appendChild(note);
@@ -1911,8 +1929,9 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var o = { long: parseInt(long.value, 10) || 0, fmt: fmt.value, q: Math.max(40, Math.min(95, parseInt(q.value, 10) || 82)),
-                under: parseFloat(under.value) > 0 ? parseFloat(under.value) : "", strip: fmt.value !== "jpg" || strip.checked };
-      prefs.shrink = { long: o.long, fmt: o.fmt, q: o.q, under: o.under, strip: o.strip };
+                under: parseFloat(under.value) > 0 ? parseFloat(under.value) : "", strip: fmt.value !== "jpg" || strip.checked,
+                folder: folder.checked };
+      prefs.shrink = { long: o.long, fmt: o.fmt, q: o.q, under: o.under, strip: o.strip, folder: o.folder };
       savePrefs();
       dlg.close();
       shrinkRun(paths, o);
@@ -1974,9 +1993,12 @@
               return b.arrayBuffer().then(function (ab) {
                 var out = new Uint8Array(ab);
                 if (seg) out = S.withExif(out, seg);
-                var parent = io.parent(path);
-                return io.list(parent).then(function (list) {
-                  var nm = uniqueName(S.outName(name, o.fmt), list.map(function (e) { return e.name; }));
+                return shrinkDest(io.parent(path), o, io).then(function (parent) {
+                  var inDir = parent !== io.parent(path);
+                  return io.list(parent).then(function (list) { return { parent: parent, list: list, inDir: inDir }; });
+                }).then(function (d) {
+                  var parent = d.parent, list = d.list;
+                  var nm = uniqueName(S.outName(name, o.fmt, d.inDir), list.map(function (e) { return e.name; }));
                   var dst = join(parent, nm);
                   return io.write(dst, new Blob([out], { type: S.MIME[o.fmt] })).then(function () {
                     io.done(dst);
@@ -1989,6 +2011,24 @@
         });
       });
     }).catch(function () { return { name: name, err: "fail" }; });
+  }
+  // SHRINK-DIR: where the small copies of a folder's pictures go: its
+  // "Small" folder (made once), or the folder itself when "Small" is
+  // a file there or cannot be made. Never over anything: names get (2).
+  function shrinkDest(parent, o, io) {
+    if (!o.folder) return Promise.resolve(parent);
+    o.dirs = o.dirs || {};
+    if (!o.dirs[parent]) {
+      var dir = join(parent, "Small");
+      o.dirs[parent] = io.stat(dir).then(function (st) {
+        if (st && st.dir) return dir;
+        if (st) return parent;
+        return io.mkdir(dir).then(function () { return dir; });
+      }, function () {
+        return io.mkdir(dir).then(function () { return dir; });
+      }).catch(function () { return parent; });
+    }
+    return o.dirs[parent];
   }
   function shrinkRun(paths, o) {
     var io = DISK_IO, results = [];
@@ -5630,7 +5670,19 @@
           g.appendChild(hint);
         },
         "case": function (g) {
-          batchField(g, "batch.caseKind", batchSelect("caseKind", [["lower", "batch.lower"], ["upper", "batch.upper"], ["title", "batch.titleCase"]]));
+          batchField(g, "batch.caseKind", batchSelect("caseKind", [["lower", "batch.lower"], ["upper", "batch.upper"], ["title", "batch.titleCase"], ["same", "batch.caseSame"]]));
+          // TIDY-1: three ticks after the case (Greeklish loads Text case's core on use).
+          [["dash", "batch.tidyDash"], ["noAcc", "batch.tidyAcc"], ["latin", "batch.tidyLatin"]].forEach(function (c) {
+            var cb = batchInput("checkbox", c[0]);
+            if (c[0] === "latin") cb.addEventListener("change", function () {
+              if (cb.checked && !window.TextCaseCore) cleanScript("../textcase/core.js", function () { return !!window.TextCaseCore; }).then(batchPaint, function () {});
+            });
+            var l = document.createElement("label");
+            l.className = "batch-check";
+            l.appendChild(cb);
+            l.appendChild(document.createTextNode(" " + t(c[1])));
+            g.appendChild(l);
+          });
         }
       };
       Object.keys(panes).forEach(function (k) {
@@ -5693,7 +5745,8 @@
     var v = function (n) { var el = f.elements[n]; return el ? (el.type === "checkbox" ? el.checked : el.value) : ""; };
     return { mode: v("mode"), find: v("find"), repl: v("repl"), matchCase: v("matchCase"), text: v("text"),
              where: v("where"), tpl: v("tpl"), start: v("start"), pad: v("pad"), caseKind: v("caseKind"), keepExt: v("keepExt"),
-             dateWhere: v("dateWhere"), dateFmt: v("dateFmt") };
+             dateWhere: v("dateWhere"), dateFmt: v("dateFmt"), dash: v("dash"), noAcc: v("noAcc"), latin: v("latin"),
+             toLatin: window.TextCaseCore ? function (x) { return window.TextCaseCore.toLatin(x, false); } : null };
   }
   function batchPlan() {
     var o = batchOpts();

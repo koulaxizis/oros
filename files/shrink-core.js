@@ -8,7 +8,8 @@
 //   canShrink(name)          a picture the browser can draw
 //   fit(w, h, long)          the size with the long side at most
 //                            `long` (0 = as it is); never larger
-//   outName(name, fmt)       "Beach.jpg" → "Beach (small).jpg"
+//   outName(name, fmt, same) "Beach.jpg" → "Beach (small).jpg"; same:
+//                            "Beach.jpg" (into the "Small" folder)
 //                            (fmt "jpg" | "webp" | "png" | "avif")
 //   ladder(q, under)         the attempts to fit under a size:
 //                            [{ q, scale }…], the asked quality first,
@@ -41,10 +42,12 @@
     return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
   }
 
-  function outName(name, fmt) {
+  // same (SHRINK-DIR, into the "Small" folder): the name stays, only
+  // the extension follows the format.
+  function outName(name, fmt, same) {
     var n = String(name || "picture"), dot = n.lastIndexOf(".");
     var stem = dot > 0 ? n.slice(0, dot) : n;
-    return stem + " (small)." + (EXT[fmt] || "jpg");
+    return stem + (same ? "." : " (small).") + (EXT[fmt] || "jpg");
   }
 
   function ladder(q, under) {
