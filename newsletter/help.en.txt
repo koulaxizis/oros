@@ -83,6 +83,8 @@ Each list's look is set on the list card (`Edit`): theme and colour, and also th
 - Without a shop, make the code in your shop yourself before you send.
 - orOS can only look up and create coupons in your shop, never change or delete them.
 
+Fixed book price: when this device has Publishing, `Check` warns if a coupon goes over 10% off, or a product block shows a book still inside its 18 months under the fixed book price at more than 10% off its price. Leave those books out of the coupon in your shop. orOS never changes a price.
+
 ## Purchases and segments
 With a WooCommerce shop connected, `Subscribers` › `Purchases from the shop` reads the shop's paid orders (processing and completed; nothing is written to the shop) and keeps, for each subscriber with the same e-mail, the number of orders, what they spent and their first and last order. They stay on your devices and sync with the list. Read them again whenever you want them fresh.
 - A segment's `Purchases` rules pick people by orders (none yet, exactly one, at least one, at least a number), by what they spent and by how long ago they last ordered.
