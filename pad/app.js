@@ -58,6 +58,21 @@
       "m.ws": "Show spaces and tabs", "m.brackets": "Close brackets and quotes", "m.bigger": "Larger text", "m.smaller": "Smaller text",
       "m.closeTab": "Close tab", "m.closeOthers": "Close other saved tabs", "m.help": "Help",
       "btn.run": "Run", "m.run": "Run…", "m.git": "Git…", "run.noLoad": "Run could not load.",
+      "btn.nb": "Notebook", "aria.nb": "Notebook", "m.newNb": "New notebook…", "nb.pick": "New notebook in",
+      "nb.js": "JavaScript", "nb.jsSub": "Runs here, in a sealed box", "nb.sql": "SQL", "nb.sqlSub": "On your open CSV tabs and Base tables (copies)",
+      "nb.py": "Python", "nb.pySub": "Opens and saves; running Python comes with the Python pack", "nb.name": "Notebook.ipynb", "nb.noLoad": "The notebook could not load.",
+      "nb.bad.json": "This notebook is not valid JSON, so it opens as text.", "nb.bad.cells": "This file has no notebook cells Pad can read.",
+      "nb.bad.old": "This notebook is in an old format (before nbformat 4). Open it in Jupyter once to bring it up to date.", "nb.bad.big": "This notebook has more than 2,000 cells.",
+      "nb.asText": "Show as text", "nb.lang.javascript": "JavaScript", "nb.lang.sql": "SQL", "nb.lang.python": "Python",
+      "nb.runAll": "Run all", "nb.stop": "Stop", "nb.clear": "Clear results", "nb.addCode": "Add code cell", "nb.addText": "Add text cell",
+      "nb.addCodeSh": "+ Code", "nb.addTextSh": "+ Text", "nb.run": "Run", "nb.edit": "Edit", "nb.up": "Move up", "nb.down": "Move down", "nb.del": "Delete cell",
+      "nb.noteJs": "Shift+Enter runs a cell and goes to the next. The code runs in a sealed box with no access to your orOS data; variables stay between cells.",
+      "nb.noteSql": "Shift+Enter runs a cell and goes to the next. Your open CSV tabs and Base tables are tables here (copies: nothing of yours changes).",
+      "nb.notePy": "Python notebooks open here, and you can edit them and read their saved results. Running Python comes with the Python pack, which is not ready yet.",
+      "nb.empty": "No cells yet. Add a code or text cell.", "nb.codeCell": "Code", "nb.textCell": "Text (Markdown)", "nb.textPh": "Empty text cell. Double-click to write.",
+      "nb.pic": "Picture from the notebook", "nb.rows": "First {n} of {k} rows.", "nb.notShown": "A result of type {what} is not shown here.",
+      "nb.max": "A notebook can have at most 2,000 cells.", "nb.deleted": "Cell deleted. Ctrl+Z in the text view brings it back.",
+      "nb.busy": "Another cell is running.", "nb.running": "Running…", "nb.fail": "The code box did not start: {why}", "nb.stopped": "Stopped.", "nb.ms": "Done in {ms} ms.",
       "btn.preview": "Preview", "aria.preview": "Markdown preview", "aria.compare": "Comparison of two tabs", "aria.keys": "Extra keys",
       "pv.fail": "The preview could not load.",
       "m.tools": "Tools…", "m.compare": "Compare with another tab…", "m.keys": "Key row (Tab, brackets, arrows)",
@@ -139,6 +154,21 @@
       "m.ws": "Εμφάνιση κενών και tab", "m.brackets": "Αυτόματο κλείσιμο αγκυλών και εισαγωγικών", "m.bigger": "Μεγαλύτερα γράμματα", "m.smaller": "Μικρότερα γράμματα",
       "m.closeTab": "Κλείσιμο καρτέλας", "m.closeOthers": "Κλείσιμο των άλλων αποθηκευμένων καρτελών", "m.help": "Βοήθεια",
       "btn.run": "Εκτέλεση", "m.run": "Εκτέλεση…", "m.git": "Git…", "run.noLoad": "Η Εκτέλεση δεν φόρτωσε.",
+      "btn.nb": "Τετράδιο", "aria.nb": "Τετράδιο", "m.newNb": "Νέο τετράδιο…", "nb.pick": "Νέο τετράδιο σε",
+      "nb.js": "JavaScript", "nb.jsSub": "Τρέχει εδώ, σε κλειστό κουτί", "nb.sql": "SQL", "nb.sqlSub": "Στις ανοιχτές καρτέλες CSV και στους πίνακες της Βάσης (αντίγραφα)",
+      "nb.py": "Python", "nb.pySub": "Ανοίγει και αποθηκεύεται· η εκτέλεση Python έρχεται με το πακέτο Python", "nb.name": "Τετράδιο.ipynb", "nb.noLoad": "Το τετράδιο δεν φόρτωσε.",
+      "nb.bad.json": "Αυτό το τετράδιο δεν είναι έγκυρο JSON, γι' αυτό ανοίγει ως κείμενο.", "nb.bad.cells": "Αυτό το αρχείο δεν έχει κελιά τετραδίου που μπορεί να διαβάσει το Pad.",
+      "nb.bad.old": "Αυτό το τετράδιο είναι σε παλιά μορφή (πριν από το nbformat 4). Άνοιξέ το μία φορά στο Jupyter για να ενημερωθεί.", "nb.bad.big": "Αυτό το τετράδιο έχει πάνω από 2.000 κελιά.",
+      "nb.asText": "Εμφάνιση ως κείμενο", "nb.lang.javascript": "JavaScript", "nb.lang.sql": "SQL", "nb.lang.python": "Python",
+      "nb.runAll": "Εκτέλεση όλων", "nb.stop": "Διακοπή", "nb.clear": "Καθαρισμός αποτελεσμάτων", "nb.addCode": "Νέο κελί κώδικα", "nb.addText": "Νέο κελί κειμένου",
+      "nb.addCodeSh": "+ Κώδικας", "nb.addTextSh": "+ Κείμενο", "nb.run": "Εκτέλεση", "nb.edit": "Επεξεργασία", "nb.up": "Πάνω", "nb.down": "Κάτω", "nb.del": "Διαγραφή κελιού",
+      "nb.noteJs": "Το Shift+Enter εκτελεί ένα κελί και πάει στο επόμενο. Ο κώδικας τρέχει σε κλειστό κουτί χωρίς πρόσβαση στα δεδομένα σου στο orOS· οι μεταβλητές μένουν από κελί σε κελί.",
+      "nb.noteSql": "Το Shift+Enter εκτελεί ένα κελί και πάει στο επόμενο. Οι ανοιχτές καρτέλες CSV και οι πίνακες της Βάσης είναι εδώ πίνακες (αντίγραφα: τίποτα δικό σου δεν αλλάζει).",
+      "nb.notePy": "Τα τετράδια Python ανοίγουν εδώ, μπορείς να τα επεξεργαστείς και να διαβάσεις τα αποθηκευμένα αποτελέσματά τους. Η εκτέλεση Python έρχεται με το πακέτο Python, που δεν είναι ακόμη έτοιμο.",
+      "nb.empty": "Δεν υπάρχουν ακόμη κελιά. Πρόσθεσε κελί κώδικα ή κειμένου.", "nb.codeCell": "Κώδικας", "nb.textCell": "Κείμενο (Markdown)", "nb.textPh": "Κενό κελί κειμένου. Διπλό κλικ για να γράψεις.",
+      "nb.pic": "Εικόνα από το τετράδιο", "nb.rows": "Οι πρώτες {n} από {k} γραμμές.", "nb.notShown": "Ένα αποτέλεσμα τύπου {what} δεν εμφανίζεται εδώ.",
+      "nb.max": "Ένα τετράδιο μπορεί να έχει έως 2.000 κελιά.", "nb.deleted": "Το κελί διαγράφηκε. Το Ctrl+Z στην προβολή κειμένου το φέρνει πίσω.",
+      "nb.busy": "Τρέχει ήδη άλλο κελί.", "nb.running": "Εκτελείται…", "nb.fail": "Το κουτί κώδικα δεν ξεκίνησε: {why}", "nb.stopped": "Διακόπηκε.", "nb.ms": "Έγινε σε {ms} ms.",
       "btn.preview": "Προεπισκόπηση", "aria.preview": "Προεπισκόπηση Markdown", "aria.compare": "Σύγκριση δύο καρτελών", "aria.keys": "Επιπλέον πλήκτρα",
       "pv.fail": "Η προεπισκόπηση δεν φόρτωσε.",
       "m.tools": "Εργαλεία…", "m.compare": "Σύγκριση με άλλη καρτέλα…", "m.keys": "Σειρά πλήκτρων (Tab, αγκύλες, βέλη)",
@@ -694,6 +724,7 @@
       schedulePersist(active);
       schedulePreview();
       scheduleAuto();
+      if (nbView && !nbWriting) scheduleNb();
     } else if (u.selectionSet) {
       schedulePersist(active);
     }
@@ -913,6 +944,8 @@
   function dropTab(tab) {
     var i = tabs.indexOf(tab);
     if (i < 0) return;
+    if (nbTab === tab) nbClose();
+    delete nbOff[tab.id];
     tabs.splice(i, 1);
     delete pendingWrite[tab.id];
     pendingDel[tab.id] = true;
@@ -1431,6 +1464,7 @@
     tab = tab || active;
     if (!tab) return Promise.resolve(false);
     if (tab.saving) return tab.saving.then(function () { return save(tab); });
+    if (nbView && nbTab === tab) nbView.flush();
     if (!tab.loc) return saveAs(tab);
     if (tab.loc.kind === "fsa" && !tab.hdl && tab.hdlStored) return loadHandle(tab).then(function () { return save(tab); });
     var B = backend(tab);
@@ -1700,6 +1734,7 @@
       { label: t("m.tools"), fn: toolsMenu },
       { label: t("m.run"), fn: runMenu },
       { label: t("m.git"), fn: gitMenu },
+      { label: t("m.newNb"), fn: newNotebook },
       { label: t("m.compare"), fn: compareMenu },
       null,
       { label: t("m.wrap"), on: prefs.wrap, fn: function () { toggle("wrap"); } },
@@ -1918,6 +1953,7 @@
   function canPreview(tab) { return !!tab && tab.lang === "markdown"; }
   function paintPreviewBtn() {
     paintRunBtn();
+    paintNb();
     var b = $("btn-preview"), on = canPreview(active);
     b.hidden = !on;
     b.setAttribute("aria-pressed", on && preview ? "true" : "false");
@@ -1947,6 +1983,92 @@
     if (preview) closeDev();
     paintPreviewBtn();
     if (!preview && view) view.focus();
+  }
+
+  // ---------- 15c2. Notebooks (NOTEBOOK-1) ----------
+  // A .ipynb tab shows as cells (pad/notebook.js + notebook-core.js,
+  // loaded the first time). The tab's text stays the file's JSON: the
+  // notebook writes every change back into it, so Save, conflicts and
+  // autosave are the usual ones. "Notebook" in the bar switches to the
+  // text and back. Code runs only on Run, in a box of its own
+  // (pad/run.js kernel, the sealed run.html).
+  var nbUI = null, nbUIP = null, nbView = null, nbTab = null, nbWriting = false, nbTimer = 0, nbOff = {};
+  function canNb(tab) { return !!tab && /\.ipynb$/i.test(tab.name || ""); }
+  function loadNb() {
+    if (nbUI) return Promise.resolve(nbUI);
+    if (!nbUIP) nbUIP = loadRun().then(function (r) {
+      if (!r || !r.kernel) return null;
+      return loadDevUI().then(function (u) {
+        return u.loadScript("notebook-core.js", function () { return window.PadNotebookCore; })
+          .then(function (core) { return core ? u.loadScript("notebook.js", function () { return window.PadNotebook; }) : null; })
+          .then(function (make) {
+            nbUI = typeof make === "function" ? make({
+              t: t, el: el, button: button, toast: toast, md: loadMd,
+              kernel: function (l) { return Promise.resolve(r.kernel(l)); },
+              getText: textOfTab, setText: nbSetText,
+              asText: function (tab) { nbOff[tab.id] = true; paintNb(); }
+            }) : null;
+            return nbUI;
+          });
+      });
+    }).then(function (x) { nbUIP = null; return x; }, function () { nbUIP = null; return null; });
+    return nbUIP;
+  }
+  function nbSetText(tab, text) {
+    if (tab !== active || !view) return;
+    if (view.state.doc.toString() === text) return;
+    nbWriting = true;
+    try { view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, userEvent: "input.notebook" }); }
+    finally { nbWriting = false; }
+  }
+  function nbClose() {
+    if (nbView) nbView.destroy();
+    nbView = null; nbTab = null;
+  }
+  function scheduleNb() {
+    clearTimeout(nbTimer);
+    nbTimer = setTimeout(function () { if (nbView && nbTab === active) nbView.refresh(textOfTab(active)); }, 300);
+  }
+  function paintNb() {
+    var on = canNb(active), show = on && !nbOff[active.id], b = $("btn-nb");
+    b.hidden = !on;
+    b.setAttribute("aria-pressed", show ? "true" : "false");
+    if (nbTab && (nbTab !== active || !show)) nbClose();
+    $("nb").hidden = !show;
+    document.body.classList.toggle("nb-on", show);
+    if (!show || nbView) return;
+    var tab = active;
+    loadNb().then(function (N) {
+      if (active !== tab || nbOff[tab.id] || nbView) return;
+      if (!N) { toast(t("nb.noLoad")); nbOff[tab.id] = true; paintNb(); return; }
+      nbTab = tab;
+      nbView = N.mount($("nb"), tab);
+    });
+  }
+  function toggleNb() {
+    if (!canNb(active)) return;
+    if (nbOff[active.id]) delete nbOff[active.id];
+    else { if (nbView) nbView.flush(); nbOff[active.id] = true; }
+    paintNb();
+    if (nbOff[active.id] && view) view.focus();
+  }
+  function newNotebook() {
+    choose(t("nb.pick"), [
+      { value: "javascript", label: t("nb.js"), sub: t("nb.jsSub") },
+      { value: "sql", label: t("nb.sql"), sub: t("nb.sqlSub") },
+      { value: "python", label: t("nb.py"), sub: t("nb.pySub") }
+    ]).then(function (l) {
+      if (!l) return;
+      loadNb().then(function () {
+        var core = window.PadNotebookCore;
+        if (!core) { toast(t("nb.noLoad")); return; }
+        var base = t("nb.name").replace(/\.ipynb$/, ""), taken = {}, name = base + ".ipynb";
+        tabs.forEach(function (x) { taken[String(x.name).toLowerCase()] = true; });
+        for (var i = 2; taken[name.toLowerCase()] && i < 1000; i++) name = base + " " + i + ".ipynb";
+        activate(addTab({ name: name,
+          text: core.serialize(core.blank(l)), lang: "json", dirty: true }));
+      });
+    });
   }
 
   // ---------- 15d. Compare two tabs (wave 3) ----------
@@ -2169,6 +2291,7 @@
     $("btn-save").addEventListener("click", function () { save(); });
     $("btn-find").addEventListener("click", function () { if (view) F.openSearchPanel(view); });
     $("btn-preview").addEventListener("click", togglePreview);
+    $("btn-nb").addEventListener("click", toggleNb);
     $("btn-run").addEventListener("click", runNow);
     $("cmp-close").addEventListener("click", closeCompare);
     $("cmp-next").addEventListener("click", function () { stepCompare(1); });

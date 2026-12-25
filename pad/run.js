@@ -460,6 +460,84 @@
       if (out && lang === l) { exec(codeOfTab(), false); return; }
       openPanel(l, true);
     }
-    return { runMenu: runMenu, runNow: runNow };
+    // A box of its own for a notebook (NOTEBOOK-1): the same sealed
+    // run.html, one per notebook, so a notebook's variables and tables
+    // never mix with the side panel's. run(code, onMsg) resolves when the
+    // code is done (or stopped) with what it said; stop() ends the
+    // worker and starts a fresh one; close() removes the box.
+    function kernel(l) {
+      var f = null, ready = null, waiting = null, kseq = 0, kbusy = 0, tables = [];
+      function ksend(m) { if (f && f.contentWindow) f.contentWindow.postMessage(m, "*"); }
+      function onMsg(ev) {
+        if (!f || ev.source !== f.contentWindow) return;
+        var m = ev.data;
+        if (!m || typeof m !== "object" || typeof m.k !== "string") return;
+        if (m.k === "hello") { if (waiting && waiting.hello) waiting.hello(); return; }
+        if (m.k === "ready" || m.k === "fail") { if (waiting && waiting.init) waiting.init(m.k === "ready", String(m.text || "")); return; }
+        if (!kbusy || !waiting || !waiting.run) return;
+        if (m.k === "stopped" || (m.k === "done" && m.id === kbusy)) {
+          var w = waiting.run;
+          kbusy = 0; waiting.run = null;
+          w.done(m.k === "stopped" ? { stopped: true } : { ms: Number(m.ms) || 0 });
+          return;
+        }
+        if (m.k === "out" || m.k === "table" || m.k === "clear") w0(m);
+      }
+      function w0(m) { if (waiting && waiting.run) { waiting.run.msgs.push(m); if (waiting.run.cb) waiting.run.cb(m); } }
+      root.addEventListener("message", onMsg);
+      function init() {
+        var prep = l === "sql" ? Promise.all([fetchLibs(), gatherTables()]) : Promise.resolve([null, []]);
+        ready = prep.then(function (p) {
+          tables = p[1] || [];
+          return new Promise(function (resolve) {
+            waiting = waiting || {};
+            var go = function () {
+              waiting.init = function (ok, why) { waiting.init = null; resolve({ ok: ok, why: why, tables: tables }); };
+              ksend({ op: "init", lang: l, libs: p[0] ? { sqljs: p[0].sqljs, sqlwasm: p[0].sqlwasm.slice(0) } : null, tables: tables });
+            };
+            if (f) { go(); return; }
+            waiting.hello = function () { waiting.hello = null; go(); };
+            f = document.createElement("iframe");
+            f.setAttribute("sandbox", "allow-scripts");
+            f.setAttribute("aria-hidden", "true");
+            f.setAttribute("tabindex", "-1");
+            f.title = "";
+            f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+            f.src = "run.html" + (H.v ? "?v=" + H.v : "");
+            document.body.appendChild(f);
+          });
+        }, function (e) { return { ok: false, why: String(e && e.message || e), tables: [] }; });
+        return ready;
+      }
+      init();
+      return {
+        lang: l,
+        ready: function () { return ready; },
+        run: function (code, cb) {
+          return ready.then(function (r) {
+            if (!r.ok) return { fail: r.why || "?", msgs: [] };
+            if (kbusy) return { busy: true, msgs: [] };
+            return new Promise(function (resolve) {
+              kbusy = ++kseq;
+              var job = { msgs: [], cb: cb, done: function (res) { res.msgs = job.msgs; resolve(res); } };
+              waiting.run = job;
+              ksend({ op: "run", id: kbusy, code: String(code) });
+            });
+          });
+        },
+        busy: function () { return !!kbusy; },
+        stop: function () {
+          if (!kbusy) return;
+          ksend({ op: "stop", id: kbusy });
+          init();
+        },
+        close: function () {
+          root.removeEventListener("message", onMsg);
+          if (f) f.remove();
+          f = null; waiting = null; kbusy = 0;
+        }
+      };
+    }
+    return { runMenu: runMenu, runNow: runNow, kernel: kernel };
   };
 })(typeof window !== "undefined" ? window : this);
