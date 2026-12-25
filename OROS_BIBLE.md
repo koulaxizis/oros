@@ -16633,3 +16633,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 10.94.01 — Every channel publishes only after Chris's GitHub Approve (NO-SILENT-RELEASE, #1677)
+- **Why:** Chris 2026-12-25 08:45Z «η τελική απόφαση ειναι μόνο με δικό μου approve στο GitHub, για προστασία»; card «Ναι, όλες».
+- **Changes:** `android.yml` build collects signed APKs (artifact `signed-apks`, build job `contents: read`), new job `publish` in environment `release`; `addon.yml` same split; `koulaxizis-apps.yml` and `fdroid.yml` publish jobs in environment `release`; newest waiting run replaces older ones. Release train names companion runs that wait and never approves for Chris. Companions merged the same day: oros-drive #52, oros-portable #91, oros-bridge #42 (a published Bridge release keeps its files); oros-usb #99. Part VIII "Release train" NO-SILENT-RELEASE paragraph.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
+
