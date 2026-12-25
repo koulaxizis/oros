@@ -624,3 +624,20 @@ test("inboxDrain: finished legs become Pomodoro entries once; running legs wait"
   assert.equal(again.n, 1, "only the new leg; logged legs are not doubled");
   assert.deepEqual(again.done, [at(5, 9), at(5, 10), at(5, 11)]);
 });
+
+// POMO-TASK (Soffitta round 2): a leg's task from Time's "What I am working on".
+test("inbox: a leg's task travels to its entry, cleaned; none = Pomodoro", () => {
+  let l = C.inboxPut([], { s: at(6, 9), e: at(6, 9, 25), p: "", t: "  Chapter 3\u0007 " });
+  l = C.inboxPut(l, { s: at(6, 10), e: at(6, 10, 25), p: "", t: "x".repeat(200) });
+  l = C.inboxPut(l, { s: at(6, 11), e: at(6, 11, 25), p: "" });
+  assert.equal(l[0].t, "Chapter 3");
+  assert.equal(l[1].t.length, 80);
+  assert.ok(!("t" in l[2]));
+  assert.deepEqual(C.inboxRead(JSON.stringify(l)), l);
+  assert.equal(C.inboxEnd(l, at(6, 9), at(6, 9, 10))[0].t, "Chapter 3", "a stop keeps the task");
+  const r = C.inboxDrain(model({}), l, at(6, 12));
+  assert.deepEqual(r.add.entries.map((x) => x.task), ["Chapter 3", "x".repeat(80), "Pomodoro"]);
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "time/time.js"), "utf8");
+  assert.match(src, /TS\.inboxPut\(list, \{ s: pmStart, e: pmEnd, p: p, t: pmTask\(\) \}\)/);
+  assert.match(src, /function pmWeek\(\)/);
+});

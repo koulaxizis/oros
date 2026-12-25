@@ -776,22 +776,29 @@
       if (x.s < MIN_TS || x.s > MAX_TS || x.e <= x.s || x.e - x.s > POMO_MAX) return;
       if (seen[x.s] || out.length >= INBOX_MAX) return;
       seen[x.s] = true;
-      out.push({ s: x.s, e: x.e, p: refId(x.p) });
+      out.push(withTask({ s: x.s, e: x.e, p: refId(x.p) }, x.t));
     });
     return out.sort(function (x, y) { return x.s - y.s; });
   }
-  // A leg starts (or is replaced): { s, e, p }.
+  // POMO-TASK (Soffitta round 2): a leg may carry its task, t ("What I
+  // am working on" in Time), else it is logged as "Pomodoro".
+  function withTask(leg, t) {
+    var task = cleanText(t, LIM.task);
+    if (task) leg.t = task;
+    return leg;
+  }
+  // A leg starts (or is replaced): { s, e, p, t? }.
   function inboxPut(list, leg) {
     var out = list.filter(function (x) { return x.s !== leg.s; });
     if (isInt(leg.s) && isInt(leg.e) && leg.e > leg.s && leg.e - leg.s <= POMO_MAX) {
-      out.push({ s: leg.s, e: leg.e, p: refId(leg.p) });
+      out.push(withTask({ s: leg.s, e: leg.e, p: refId(leg.p) }, leg.t));
     }
     return out.sort(function (x, y) { return x.s - y.s; }).slice(-INBOX_MAX);
   }
   // A leg stopped by hand at `now`: it ends there, or goes when under a minute.
   function inboxEnd(list, s, now) {
     return list.filter(function (x) { return x.s !== s || now - s >= POMO_MIN; })
-      .map(function (x) { return x.s === s && now < x.e ? { s: x.s, e: now, p: x.p } : x; });
+      .map(function (x) { return x.s === s && now < x.e ? withTask({ s: x.s, e: now, p: x.p }, x.t) : x; });
   }
   function pomoId(s) { return hashId("pomo", String(s)); }
   // → { add (a model for mergeTimesheet), done: [s…] (legs to remove
@@ -806,7 +813,7 @@
       if (have[id]) return;
       have[id] = true;
       add.entries.push({ id: id, p: project(data, x.p) ? x.p : "", desc: "", s: x.s, e: x.e,
-                         billed: 0, task: POMO_TASK, m: now });
+                         billed: 0, task: x.t || POMO_TASK, m: now });
     });
     return { add: add, done: done, n: add.entries.length };
   }
