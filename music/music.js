@@ -98,6 +98,26 @@
       "info.file": "File", "info.format": "Format", "info.size": "Size", "info.genre": "Genre", "info.year": "Year", "info.track": "Track",
       "info.length": "Length",
       "liked.empty": "Songs you like appear here. Tap the heart on any song.",
+      "lk.genre": "Genre", "lk.lic": "Licence", "lk.all": "All", "lk.none": "No liked songs match these choices.",
+      "gb.pop": "Pop", "gb.rock": "Rock", "gb.metal": "Metal", "gb.electronic": "Electronic", "gb.hiphop": "Hip-hop", "gb.rnb": "R&B and soul",
+      "gb.jazz": "Jazz", "gb.blues": "Blues", "gb.folk": "Folk", "gb.country": "Country", "gb.latin": "Latin", "gb.reggae": "Reggae",
+      "gb.world": "World", "gb.greek": "Greek", "gb.classical": "Classical", "gb.soundtrack": "Soundtrack", "gb.ambient": "Ambient and chill", "gb.other": "Other",
+      "lic.pd": "CC0 / public domain", "lic.by": "CC BY", "lic.by-sa": "CC BY-SA", "lic.by-nd": "CC BY-ND", "lic.by-nc": "CC BY-NC", "lic.by-nc-sa": "CC BY-NC-SA",
+      "lic.by-nc-nd": "CC BY-NC-ND", "lic.sampling+": "Sampling+", "lic.nc-sampling+": "NC Sampling+", "lic.lma": "Live Music Archive", "lic.listen": "Free to listen",
+      "lic.player": "Service player", "lic.own": "Your files", "lic.srv": "Your servers", "lic.unknown": "Unknown",
+      "lh.pd": "Free for any use, also commercial, with no credit needed.", "lh.by": "Any use, also commercial, with credit to the artist.",
+      "lh.by-sa": "Any use with credit; what you make from it keeps the same licence.", "lh.by-nd": "Share it with credit, also commercially, but unchanged.",
+      "lh.by-nc": "Non-commercial use only, with credit.", "lh.by-nc-sa": "Non-commercial use with credit; what you make from it keeps the same licence.",
+      "lh.by-nc-nd": "Non-commercial sharing only, with credit and unchanged.", "lh.sampling+": "Parts may be sampled, also commercially, with credit; the whole song only non-commercially.",
+      "lh.nc-sampling+": "Parts and the whole song only non-commercially, with credit.", "lh.lma": "Live recordings the bands allow to be shared non-commercially.",
+      "lh.listen": "Audius: the artist shares it to be heard. No free licence: no copies or reuse.", "lh.player": "Plays in the service's own player (Bandcamp, SoundCloud, YouTube…); its rules apply.",
+      "lh.own": "Files on your device: their rights are as you got them.", "lh.srv": "Songs on your own servers: their rights are as you got them.", "lh.unknown": "No licence is known for these songs.",
+      "m.genre": "Change genre…", "m.genreArtist": "Genre of every liked song by {a}…",
+      "gn.title": "Genre", "gn.now": "Now: {g} ({how})", "gn.nowN": "{n} songs", "gn.auto": "Automatic", "gn.own": "Another genre…", "gn.ownLabel": "Genre name", "gn.save": "Save",
+      "gn.done": "Moved to {g}.", "gn.doneN": "{n} songs moved to {g}.", "gn.reset": "Back to the automatic genre.",
+      "gn.how.you": "your choice", "gn.how.tag": "from the song or its source", "gn.how.page": "from the genre page you liked it on", "gn.how.mb": "from MusicBrainz", "gn.how.": "no genre found",
+      "gn.mbOff": "Liked songs with no genre: {n}. With Artist pages online on, Music asks MusicBrainz for their artists' genres (only the artist names are sent).",
+      "gn.busy": "Looking up genres on MusicBrainz… ({n} artists left)",
       "home.free": "Free music", "home.freeSub": "Open catalogues: Jamendo, Internet Archive, Free Music Archive, Openverse, ccMixter, Kevin MacLeod, Audius, Musopen, the National Jukebox, Europeana and DPLA. Every song shows its licence (Audius: free to listen).",
       "home.genres": "Free music by genre", "kind.free": "Free music", "home.moods": "Moods (Jamendo)", "kind.mood": "Mood",
       "o.title": "Free music online", "o.all": "All", "o.loading": "Loading…", "o.more": "Show more", "o.none": "Nothing found here.",
@@ -513,6 +533,26 @@
       "info.file": "Αρχείο", "info.format": "Μορφή", "info.size": "Μέγεθος", "info.genre": "Είδος", "info.year": "Έτος", "info.track": "Κομμάτι",
       "info.length": "Διάρκεια",
       "liked.empty": "Τα τραγούδια που σου αρέσουν εμφανίζονται εδώ. Πάτησε την καρδιά σε οποιοδήποτε τραγούδι.",
+      "lk.genre": "Είδος", "lk.lic": "Άδεια χρήσης", "lk.all": "Όλα", "lk.none": "Κανένα αγαπημένο δεν ταιριάζει σε αυτές τις επιλογές.",
+      "gb.pop": "Ποπ", "gb.rock": "Ροκ", "gb.metal": "Μέταλ", "gb.electronic": "Ηλεκτρονική", "gb.hiphop": "Χιπ χοπ", "gb.rnb": "R&B και σόουλ",
+      "gb.jazz": "Τζαζ", "gb.blues": "Μπλουζ", "gb.folk": "Φολκ", "gb.country": "Κάντρι", "gb.latin": "Λάτιν", "gb.reggae": "Ρέγκε",
+      "gb.world": "Έθνικ", "gb.greek": "Ελληνική", "gb.classical": "Κλασική", "gb.soundtrack": "Μουσική ταινιών", "gb.ambient": "Ambient και χαλαρή", "gb.other": "Άλλο",
+      "lic.pd": "CC0 / κοινό κτήμα", "lic.by": "CC BY", "lic.by-sa": "CC BY-SA", "lic.by-nd": "CC BY-ND", "lic.by-nc": "CC BY-NC", "lic.by-nc-sa": "CC BY-NC-SA",
+      "lic.by-nc-nd": "CC BY-NC-ND", "lic.sampling+": "Sampling+", "lic.nc-sampling+": "NC Sampling+", "lic.lma": "Live Music Archive", "lic.listen": "Δωρεάν ακρόαση",
+      "lic.player": "Player υπηρεσίας", "lic.own": "Τα αρχεία σου", "lic.srv": "Οι διακομιστές σου", "lic.unknown": "Άγνωστη",
+      "lh.pd": "Ελεύθερο για κάθε χρήση, και εμπορική, χωρίς αναφορά.", "lh.by": "Κάθε χρήση, και εμπορική, με αναφορά του δημιουργού.",
+      "lh.by-sa": "Κάθε χρήση με αναφορά· ό,τι φτιάξεις από αυτό κρατά την ίδια άδεια.", "lh.by-nd": "Μοιράσου το με αναφορά, και εμπορικά, αλλά αυτούσιο.",
+      "lh.by-nc": "Μόνο μη εμπορική χρήση, με αναφορά.", "lh.by-nc-sa": "Μη εμπορική χρήση με αναφορά· ό,τι φτιάξεις από αυτό κρατά την ίδια άδεια.",
+      "lh.by-nc-nd": "Μόνο μη εμπορική διανομή, με αναφορά και αυτούσιο.", "lh.sampling+": "Κομμάτια του επιτρέπεται να γίνουν samples, και εμπορικά, με αναφορά· ολόκληρο το τραγούδι μόνο μη εμπορικά.",
+      "lh.nc-sampling+": "Κομμάτια του και ολόκληρο το τραγούδι μόνο μη εμπορικά, με αναφορά.", "lh.lma": "Ζωντανές ηχογραφήσεις που οι μπάντες επιτρέπουν να μοιράζονται μη εμπορικά.",
+      "lh.listen": "Audius: ο καλλιτέχνης το μοιράζεται για ακρόαση. Χωρίς ελεύθερη άδεια: ούτε αντίγραφα ούτε επαναχρησιμοποίηση.", "lh.player": "Παίζει στο δικό player της υπηρεσίας (Bandcamp, SoundCloud, YouTube…)· ισχύουν οι δικοί της όροι.",
+      "lh.own": "Αρχεία στη συσκευή σου: τα δικαιώματα είναι όπως τα απέκτησες.", "lh.srv": "Τραγούδια στους δικούς σου διακομιστές: τα δικαιώματα είναι όπως τα απέκτησες.", "lh.unknown": "Για αυτά τα τραγούδια δεν είναι γνωστή άδεια.",
+      "m.genre": "Αλλαγή είδους…", "m.genreArtist": "Είδος για όλα τα αγαπημένα από {a}…",
+      "gn.title": "Είδος", "gn.now": "Τώρα: {g} ({how})", "gn.nowN": "{n} τραγούδια", "gn.auto": "Αυτόματα", "gn.own": "Άλλο είδος…", "gn.ownLabel": "Όνομα είδους", "gn.save": "Αποθήκευση",
+      "gn.done": "Μπήκε στο είδος {g}.", "gn.doneN": "{n} τραγούδια μπήκαν στο είδος {g}.", "gn.reset": "Επέστρεψε στο αυτόματο είδος.",
+      "gn.how.you": "δική σου επιλογή", "gn.how.tag": "από το τραγούδι ή την πηγή του", "gn.how.page": "από τη σελίδα είδους όπου το αγάπησες", "gn.how.mb": "από το MusicBrainz", "gn.how.": "δεν βρέθηκε είδος",
+      "gn.mbOff": "Αγαπημένα χωρίς είδος: {n}. Με τις «Σελίδες καλλιτεχνών online» ανοιχτές, η Μουσική ρωτά το MusicBrainz για το είδος των καλλιτεχνών τους (στέλνονται μόνο τα ονόματα των καλλιτεχνών).",
+      "gn.busy": "Αναζήτηση ειδών στο MusicBrainz… (απομένουν {n} καλλιτέχνες)",
       "home.free": "Ελεύθερη μουσική", "home.freeSub": "Ανοιχτοί κατάλογοι: Jamendo, Internet Archive, Free Music Archive, Openverse, ccMixter, Kevin MacLeod, Audius, Musopen, National Jukebox, Europeana και DPLA. Κάθε τραγούδι δείχνει την άδειά του (Audius: δωρεάν ακρόαση).",
       "home.genres": "Ελεύθερη μουσική ανά είδος", "kind.free": "Ελεύθερη μουσική", "home.moods": "Διάθεση (Jamendo)", "kind.mood": "Διάθεση",
       "o.title": "Ελεύθερη μουσική online", "o.all": "Όλα", "o.loading": "Φόρτωση…", "o.more": "Δείξε περισσότερα", "o.none": "Δεν βρέθηκε τίποτα εδώ.",
@@ -3071,7 +3111,10 @@
     var ref = C.normRef(x.p || x.s ? C.refOf(x) : x);
     if (!ref) return;
     var on = !C.isLiked(D(), ref.k);
-    mutate(function (d, now) { return C.setLike(d, ref, on, now); });
+    // MU-GEN: a genre page or the source's genre words give the song's
+    // genre, kept with the like (the words themselves are not).
+    var g = view && view.kind === "ogenre" ? view.id : C.genreBucket(x.gt || "");
+    mutate(function (d, now) { return C.setLike(d, ref, on, now, g); });
     showToast(on ? t("toast.liked") : t("toast.unliked"));
   }
   function newPlaylist(refs, then) {
@@ -4484,6 +4527,113 @@
     if (name) a.addEventListener("click", function (e) { e.stopPropagation(); openView({ kind: "artist", id: C.artistKey(name) }); });
     return a;
   }
+  // ---------- Liked songs by genre and licence (MU-GEN, MU-LIC) ----------
+  // Genres MusicBrainz gives the artists of liked songs that name none
+  // (only with Artist pages online): artist name key -> bucket or "".
+  var mbGen = {}, mbGenQ = [], mbGenRun = false;
+  function mbGenKey(name) { return A ? A.nameKey(String(name || "").replace(/\s+(feat\.?|ft\.?|featuring|with)\s+.*$/i, "")) : ""; }
+  function mbGenreOf(name) { var k = mbGenKey(name); return k && mbGen[k] || ""; }
+  function mbGenFill(names) {
+    if (!A || !A.genreTags || !prefs.mb) return;
+    names.forEach(function (n) { var k = mbGenKey(n); if (k && !(k in mbGen) && !mbGenQ.some(function (x) { return x.k === k; })) mbGenQ.push({ k: k, n: n }); });
+    if (mbGenRun || !mbGenQ.length) return;
+    mbGenRun = true;
+    var done = 0;
+    var next = function () {
+      if (!mbGenQ.length || !prefs.mb || !view || view.kind !== "liked") { mbGenRun = false; if (done) renderKeepScroll(); return; }
+      var x = mbGenQ.shift();
+      A.genreTags(x.n).then(function (tags) {
+        mbGen[x.k] = C.genreBucket(tags) || "";
+        done++;
+        if (done % 8 === 0 && view && view.kind === "liked") renderKeepScroll();
+        next();
+      }, function () { mbGenQ = []; mbGenRun = false; if (done && view && view.kind === "liked") renderKeepScroll(); });
+    };
+    next();
+  }
+  function genreLabel(g) { return g.b ? t("gb." + g.b) : g.n; }
+  function likedItems() {
+    return C.likedList(D()).map(function (l) { var r = shown(l); return { like: l, row: r || Object.assign({ _missing: 1 }, l) }; });
+  }
+  function genreOfKey(k, ch) {
+    var l = C.likedList(D()).filter(function (x) { return x.k === k; })[0];
+    if (!l) return null;
+    return C.likeGenre(l, shown(l) || l, ch || C.genreChoices(D()), mbGenreOf);
+  }
+  function chipRow(label, all, groups, cur, pick) {
+    var wrap = el("div", "lk-filter");
+    wrap.appendChild(el("span", "dim small lk-label", label));
+    var row = el("div", "chips");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", label);
+    var add = function (k, text, n) {
+      var b = button(text + " · " + n, "chip" + (cur === k ? " on" : ""), function () { pick(cur === k ? "" : k); });
+      b.setAttribute("aria-pressed", cur === k ? "true" : "false");
+      row.appendChild(b);
+    };
+    add("", t("lk.all"), all);
+    groups.forEach(function (g) { add(g.k, g.label, g.n); });
+    wrap.appendChild(row);
+    return wrap;
+  }
+  function renderLiked(m, v) {
+    var items = likedItems(), ch = C.genreChoices(D());
+    var gOf = function (it) { return C.likeGenre(it.like, it.row, ch, mbGenreOf); };
+    var gKey = function (g) { return g.b || "c:" + C.fold(g.n); };
+    var gSel = v.g || "", lSel = v.li || "";
+    var byLic = lSel ? items.filter(function (it) { return C.licGroup(it.row) === lSel; }) : items;
+    var byGen = gSel ? items.filter(function (it) { return gKey(gOf(it)) === gSel; }) : items;
+    var rows = byLic.filter(function (it) { return !gSel || gKey(gOf(it)) === gSel; }).map(function (it) { return it.row; });
+    var src = { kind: "liked", id: gSel || lSel ? gSel + "|" + lSel : "", n: t("lib.liked") };
+    pageHead(m, likedCover("big"), t("kind.pl"), t("lib.liked"), el("div", "ph-sub dim", nSongs(rows.length)), rows, src);
+    if (!items.length) { m.appendChild(el("p", "empty", t("liked.empty"))); return; }
+    var setF = function (k, val) { v[k] = val; renderKeepScroll(); };
+    var gg = C.genreGroups(byLic, ch, mbGenreOf, LANG);
+    if (gSel && !gg.some(function (g) { return g.k === gSel; })) {
+      var gx = C.genreGroups(items, ch, mbGenreOf, LANG).filter(function (g) { return g.k === gSel; })[0];
+      gg.push(gx ? { k: gx.k, b: gx.b, n: gx.n, list: [] } : { k: gSel, b: "", n: gSel.slice(2), list: [] });
+    }
+    m.appendChild(chipRow(t("lk.genre"), byLic.length, gg.map(function (g) { return { k: g.k, label: genreLabel(g), n: g.list.length }; }), gSel, function (k) { setF("g", k); }));
+    var lg = C.licGroups(byGen.map(function (it) { return it.row; }));
+    if (lSel && !lg.some(function (g) { return g.k === lSel; })) lg.push({ k: lSel, list: [] });
+    m.appendChild(chipRow(t("lk.lic"), byGen.length, lg.map(function (g) { return { k: g.k, label: t("lic." + g.k), n: g.list.length }; }), lSel, function (k) { setF("li", k); }));
+    if (lSel) m.appendChild(el("p", "dim small lk-hint", t("lh." + lSel)));
+    // Songs with no genre yet: MusicBrainz knows many artists' genres.
+    var none = items.filter(function (it) { var g = gOf(it); return g.b === "other" && !g.how; });
+    if (none.length && A && A.genreTags) {
+      if (!prefs.mb) {
+        var p = el("div", "mb-off lk-hint");
+        p.appendChild(el("span", "dim small", t("gn.mbOff", { n: none.length })));
+        p.appendChild(button(t("mb.turnOn"), "pill small-pill", function () { prefs.mb = true; savePrefs(); renderKeepScroll(); }));
+        m.appendChild(p);
+      } else {
+        mbGenFill(none.map(function (it) { return it.row.a || it.like.a || ""; }).filter(Boolean).slice(0, 60));
+        if (mbGenRun && mbGenQ.length) m.appendChild(el("p", "dim small lk-hint", t("gn.busy", { n: mbGenQ.length + 1 })));
+      }
+    }
+    if (!rows.length) { m.appendChild(el("p", "empty", t("lk.none"))); return; }
+    var names = new Map();
+    if (!gSel) items.forEach(function (it) { names.set(it.row, genreLabel(gOf(it))); });
+    m.appendChild(rowList(rows, { src: src, genre: gSel ? null : function (r) { return names.get(r) || ""; } }));
+  }
+  // The genre of one or more liked songs, chosen by the person (synced).
+  function genreDlg(keys, title) {
+    if (!keys.length) return;
+    var ch = C.genreChoices(D()), g0 = genreOfKey(keys[0], ch);
+    var sub = keys.length > 1 ? t("gn.nowN", { n: keys.length }) : g0 ? t("gn.now", { g: genreLabel(g0), how: t("gn.how." + g0.how) }) : "";
+    var apply = function (g, label) {
+      mutate(function (d, now) { return C.setGenre(d, keys, g, now); });
+      showToast(g === "" ? t("gn.reset") : keys.length > 1 ? t("gn.doneN", { n: keys.length, g: label }) : t("gn.done", { g: label }));
+    };
+    var cur = keys.length === 1 && g0 ? (g0.b || g0.n) : "";
+    var items = C.BUCKETS.map(function (b) { return [(cur === b ? "✓ " : "") + t("gb." + b), function () { apply(b, t("gb." + b)); }]; });
+    var own = [];
+    Object.keys(ch).forEach(function (k) { var n = ch[k]; if (C.BUCKETS.indexOf(n) < 0 && own.indexOf(n) < 0) own.push(n); });
+    own.sort(function (x, y) { return C.collator(LANG).compare(x, y); }).forEach(function (n) { items.push([(cur === n ? "✓ " : "") + n, function () { apply(n, n); }]); });
+    items.push([t("gn.own"), function () { promptDlg(t("gn.title"), t("gn.ownLabel"), "", t("gn.save"), function (n) { apply(n, n); }); }]);
+    if (keys.some(function (k) { return ch[k]; })) items.push([t("gn.auto"), function () { apply("", ""); }]);
+    menuDlg(items, title || t("gn.title"), sub);
+  }
   function renderPage(m, v) {
     var src;
     if (v.kind === "album") {
@@ -4523,11 +4673,7 @@
       if (!rows.length) m.appendChild(el("p", "empty", t("pl.emptyRows")));
       m.appendChild(rowList(rows, { src: src, pl: p }));
     } else if (v.kind === "liked") {
-      src = { kind: "liked", id: "", n: t("lib.liked") };
-      var lk = C.likedList(D()).map(function (l) { var r = shown(l); return r || Object.assign({ _missing: 1 }, l); });
-      pageHead(m, likedCover("big"), t("kind.pl"), t("lib.liked"), el("div", "ph-sub dim", nSongs(lk.length)), lk, src);
-      if (!lk.length) m.appendChild(el("p", "empty", t("liked.empty")));
-      m.appendChild(rowList(lk, { src: src }));
+      renderLiked(m, v);
     } else if (v.kind === "genre") {
       var g = genresAll().filter(function (x) { return x.k === v.id; })[0];
       if (!g) { m.appendChild(el("p", "empty", t("lib.empty"))); return; }
@@ -4873,6 +5019,7 @@
     else {
       if (!opts.noArtist) sub.push(r.a || t("unknown.artist"));
       if (!opts.noAlbum && r.al) sub.push(r.al);
+      if (opts.genre) { var gl0 = opts.genre(r); if (gl0) sub.push(gl0); }
     }
     var subEl = el("span", "row-s dim", sub.join(" · "));
     if (r.s && !r._missing && O) {
@@ -4910,6 +5057,12 @@
       items.push([t("m.addQueue"), function () { H.addLast([item]); showToast(t("toast.queued")); }]);
     }
     if (ref) items.push([t("m.addPl"), function () { addToPlaylist([ref]); }]);
+    if (ref && C.isLiked(D(), ref.k)) {
+      items.push([t("m.genre"), function () { genreDlg([ref.k], r.t); }]);
+      var la = C.artistKey(r.a || "");
+      var same = la ? C.likedList(D()).filter(function (l) { return C.artistKey(l.a || "") === la; }).map(function (l) { return l.k; }) : [];
+      if (same.length > 1) items.push([t("m.genreArtist", { a: r.a }), function () { genreDlg(same, r.a); }]);
+    }
     if (item && MX) items.push([t("m.radio"), function () { songRadio(r); }]);
     if (!r._missing && montageOk(r)) items.push([t("m.montage"), function () { toMontage(r); }]);
     if (!r._missing && r.p) items.push([t("m.lyricsync"), function () { toLyricSync(r); }]);
