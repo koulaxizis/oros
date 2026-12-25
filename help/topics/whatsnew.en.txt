@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.00.00
+- **Breakout: break a phrase.** The new `Phrase` mode builds the bricks into a phrase in big pixel letters, one brick per pixel: a new proverb every day, or your own text with `Choose the phrase`. Break every pixel of a word and it lights up; break them all to see the whole phrase with your time and score. The Game Center can challenge you to break today's phrase. See [Breakout](help:a/breakout).
+
 ## Version 10.94.00
 - **Automations: Claude's rules wait for you, and two new choices.** Rules that Claude proposes through orOS Gate are saved at once, turned off and marked `From Claude`. `Turn on Claude's rules` switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example `The first` Thursday of the month. A rule for new files in a computer folder can follow just one folder with `Only from this folder`. See [Automations](help:a/automations).
 
