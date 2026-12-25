@@ -275,6 +275,7 @@
     fill();
     s3.appendChild(el("p", "hint", t("el.iconsCredit")));
     body.appendChild(s3);
+    if (AT.packsSection) AT.packsSection(body, sec);
   };
 
   // --- Text ---
@@ -796,6 +797,13 @@
       });
       return;
     }
+    if (kind === "swap") {                         // one colour of the selection, everywhere in it (wave PK-1)
+      var from = colourTarget && colourTarget.from;
+      if (!c || !from) return;
+      edit(function (it) { if (!AX.recolorItem(it, from, c)) return false; });
+      colourTarget.from = c.toLowerCase();
+      return;
+    }
     edit(function (it) {
       var a = it.ax;
       if (kind === "fx") { if (!a.tfx) return false; a.tfx.color = c || "#000000"; return; }
@@ -817,8 +825,8 @@
   VIEWS.colour = function (body) {
     var kind = colourTarget ? colourTarget.kind : "fill";
     var it = sel1();
-    var cur = kind === "bg" ? (bgItem() && bgItem().ax.fc) || "" : it ? currentColour(it, kind) : "";
-    var allowNone = kind === "stroke" || (kind === "fill" && it && (it.ax.k === "shape" || it.ax.k === "chart"));
+    var cur = kind === "bg" ? (bgItem() && bgItem().ax.fc) || "" : kind === "swap" ? colourTarget.from || "" : it ? currentColour(it, kind) : "";
+    var allowNone = kind === "swap" ? false : kind === "stroke" || (kind === "fill" && it && (it.ax.k === "shape" || it.ax.k === "chart"));
     var bc = AT.brand ? AT.brand.colors() : [];
     if (bc.length) { var sb = sec(t("col.brand")); sb.appendChild(swatches(cur, function (c) { setColour(kind, c); }, true, bc)); body.appendChild(sb); }
     var s0 = sec(t("col.doc"));
@@ -1331,6 +1339,7 @@
       bar.appendChild(tool("textpath", PEs("pe.textPath"), function () { ED.vec.textPath(); }));
     }
     bar.appendChild(sep());
+    if (list.length > 1 && AX.colorsOf(list).length) bar.appendChild(tool("palette", t("ctx.colors"), colorsPop));
     if (ED.canGroup()) bar.appendChild(tool("group", t("grp.group"), ED.group));
     if (ED.inGroup()) bar.appendChild(tool("ungroup", t("grp.ungroup"), ED.ungroup));
     bar.appendChild(tool("roller", t("cs.copy"), ED.copyStyle, !!ED.brush));
@@ -1346,6 +1355,25 @@
     bar.appendChild(tool("trash", t("ctx.del"), ED.remove));
   }
   AT.renderCtx = renderCtx;
+
+  // The colours of a selection or group (an emoji, an illustration):
+  // pick one to change it everywhere in the selection (wave PK-1).
+  function colorsPop(anchor) {
+    var cols = AX.colorsOf(ED.selItems()).slice(0, 16);
+    AT.popover(anchor, function (m, close) {
+      m.appendChild(el("div", "fld-lbl", t("ctx.colors")));
+      var g = el("div", "sw-row");
+      cols.forEach(function (c) {
+        var b = el("button", "ctx-btn colour-btn");
+        b.type = "button"; b.title = c; b.setAttribute("aria-label", t("ctx.colorOne", { c: c }));
+        b.appendChild(chip(c));
+        b.addEventListener("click", function () { close(); openColour({ kind: "swap", from: c }); });
+        g.appendChild(b);
+      });
+      m.appendChild(g);
+      m.appendChild(el("p", "hint", t("ctx.colorsHint")));
+    });
+  }
 
   // ---------- Combine shapes, outline stroke (vector wave V2) ----------
   function PEs(k) { return window.orosDK.pathedit.str(k); }
@@ -1533,6 +1561,8 @@
 
   function iconTools(bar, it) {
     bar.appendChild(colourBtn(t("ctx.colour"), it.ax.sc || "#000000", null, { kind: "fill" }));
+    var own = AX.iconOwn(it);
+    if (own && own.f) return;                      // a filled pack icon has no outline to weigh
     bar.appendChild(btn("ctx-txt", t("ctx.weight"), function (e) {
       AT.popover(e.currentTarget, function (m) {
         m.appendChild(slider(t("ctx.weight"), 0.5, 4, 0.25, it.sw > 0 ? it.sw : 2, function (v) { edit(function (x) { x.sw = v; }); }));

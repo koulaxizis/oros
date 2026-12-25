@@ -580,6 +580,32 @@
     return PL.job("filter", { img: img, id: id, p: p, pad: e, at: { x: r.x - e, y: r.y - e, cw: d.w, ch: d.h },
                               before: before, mask: st.sel, ox: r.x, oy: r.y }).then(function (out) { return { r: r, img: out }; });
   }
+  // LENS-1: lens correction works on the whole canvas of the layer
+  // (it moves pixels about the picture's centre; a selection does not
+  // limit it). small: the longest side of a quicker preview.
+  function lensed(tg, o, small) {
+    var d = st.doc, L = tg.L, r = { x: 0, y: 0, w: d.w, h: d.h };
+    var img = readFor(L, -L.x, -L.y, d.w, d.h);
+    if (small && Math.max(d.w, d.h) > small) {
+      var k = small / Math.max(d.w, d.h), w = Math.max(1, Math.round(d.w * k)), h = Math.max(1, Math.round(d.h * k));
+      var a = PL.view.canvas(d.w, d.h), b = PL.view.canvas(w, h), g = b.getContext("2d");
+      a.getContext("2d").putImageData(new ImageData(img.data, d.w, d.h), 0, 0);
+      g.imageSmoothingQuality = "high";
+      g.drawImage(a, 0, 0, w, h);
+      img = { w: w, h: h, data: g.getImageData(0, 0, w, h).data };
+      a.width = a.height = b.width = b.height = 0;
+    }
+    return PL.job("lens", { img: img, o: o }).then(function (out) { return { r: r, img: out }; });
+  }
+  function applyLens(tg, o, label) {
+    PL.busy(true);
+    return lensed(tg, o, 0).then(function (res) {
+      PL.busy(false);
+      PL.docChange(label, function () {
+        T.writeRect(PL.surface(tg.L.id), res.r.x - tg.L.x, res.r.y - tg.L.y, res.img);
+      }, [tg.L.id]);
+    }, function () { PL.busy(false); PL.toast(t("msg.failed")); });
+  }
   function applyFilter(tg, id, p, label) {
     PL.busy(true);
     return filtered(tg, id, p).then(function (res) {
@@ -780,7 +806,7 @@
     resizeImage: resizeImage, canvasSize: canvasSize, rotateImage: rotateImage, flipImage: flipImage,
     rotateAny: rotateAny, trim: trim, cropToSel: cropToSel, layerFlip: layerFlip, layerRotate: layerRotate,
     adjustTarget: adjustTarget, adjusted: adjusted,
-    filterTarget: filterTarget, filtered: filtered, applyFilter: applyFilter, applyAdjust: applyAdjust, quickAdjust: quickAdjust,
+    filterTarget: filterTarget, filtered: filtered, applyFilter: applyFilter, lensed: lensed, applyLens: applyLens, applyAdjust: applyAdjust, quickAdjust: quickAdjust,
     layerName: layerName, vectorPixels: vectorPixels,
     addMask: addMask, deleteMask: deleteMask, applyMask: applyMask, toggleMask: toggleMask, editMask: editMask,
     newGuide: newGuide, mapGuides: mapGuides, clearGuides: clearGuides, setGuides: setGuides,

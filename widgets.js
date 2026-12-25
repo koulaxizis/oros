@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — widgets.js (desktop widgets, v1.8.0)
+// orOS — widgets.js (desktop widgets, v1.9.0)
 // ------------------------------------------------------------
 // A shell component, like launcher.js and qsettings.js: it runs IN the
 // shell document and keeps its own device-local storage. shell.js calls
@@ -47,7 +47,7 @@
 //     desktop: Focus / Break, Start / Pause / Resume, Skip, ±5 min. Same
 //     record as Time (oros-time-pmrun) and the same engine alarm, so
 //     Time, the smart bar's Focus card and this card always agree.
-//   • Π17 (1.8.0, Chris 2026-12-22): every card has a size, Small /
+//   • Π17 (1.9.0, Chris 2026-12-22): every card has a size, Small /
 //     Medium / Large (its menu); the Large Clock is the big clock (full
 //     width digits, the date and Time's first world clock). Weather at
 //     Medium adds the next hours, at Large also three days. "Screen time
@@ -74,13 +74,13 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.8.0";
+  var VER = "1.9.0";
   var KEY = "oros-widgets";
   var START_KEY = "oros-start";
   // First steps, in order. "install" only where the browser offers it
   // or orOS already runs installed.
   var STEPS = ["note", "task", "wall", "icons", "import", "sync", "phone", "assistant", "install"];
-  var KINDS = ["start", "clock", "calendar", "today", "pomo", "screen", "weather", "media", "looks", "sync", "phone"];
+  var KINDS = ["start", "clock", "calendar", "today", "pomo", "screen", "weather", "media", "looks", "sync", "aiuse", "phone"];
   var DEFAULT = ["clock", "calendar", "today", "weather"];
   var WIDE = 760;
 
@@ -563,6 +563,25 @@
     ".wg-pm-ctl .wg-btn { min-height: 40px; min-width: 40px; padding: 0 10px; border: 1px solid var(--border); font-size: 13px; }",
     ".wg-pm-ctl .wg-pm-main { flex: 1; background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); border-color: var(--accent); font-weight: 700; }",
     ".wg-pm-ctl .wg-btn:disabled { opacity: .35; cursor: default; }",
+    // AIQ-1: AI usage, two rings a row (one on a narrow card)
+    ".wg-aiq { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 8px; }",
+    ".wg-aiq-it { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }",
+    ".wg-aiq-ring { flex: none; width: 52px; height: 52px; }",
+    ".wg-aiq-bg { stroke: var(--accent-soft, rgba(127,127,127,.25)); }",
+    ".wg-aiq-fg { stroke: var(--accent); }",
+    ".wg-aiq-near .wg-aiq-fg { stroke: var(--warn, #d08a00); }",
+    ".wg-aiq-over .wg-aiq-fg { stroke: var(--danger, #d33); }",
+    ".wg-aiq-pc { font-size: 11px; font-weight: 800; fill: currentColor; }",
+    ".wg-aiq-none .wg-aiq-pc { fill: var(--text-dim); }",
+    ".wg-aiq-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }",
+    ".wg-aiq-n { font-size: 13px; font-weight: 700; }",
+    ".wg-aiq-u { font-size: 12px; overflow-wrap: anywhere; }",
+    ".wg-aiq-r { font-size: 11px; color: var(--text-dim); overflow-wrap: anywhere; }",
+    ".wg-aiq-over .wg-aiq-note, .wg-aiq-note { color: var(--text-dim); }",
+    ".wg-aiq .wg-btn.wg-aiq-go { padding: 4px 8px; min-height: 32px; border: 1px solid var(--border); font-size: 12px; margin-top: 2px; }",
+    ".wg-aiq-ft { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }",
+    ".wg-aiq-ft .wg-btn.wg-act { padding: 6px 12px; min-height: 40px; border: 1px solid var(--border); }",
+    ".wg-aiq-ft .wg-btn:disabled { opacity: .5; cursor: default; }",
     ".wg-sync { display: flex; align-items: center; gap: 10px; }",
     ".wg-sync .wg-what { flex: 1; font-size: 14px; }",
     ".wg-sync .wg-btn.wg-act { padding: 8px 12px; min-height: 40px; border: 1px solid var(--border); }",
@@ -977,8 +996,8 @@
   // A desktop card painted once, as a picture (inert: nothing in it
   // can be pressed or focused). Only cards whose painting reads and
   // never writes (PREVIEW_PAINT): Playing (its light must never start
-  // from a preview) and First steps (it keeps its own record) show a
-  // line instead.
+  // from a preview), First steps (it keeps its own record) and AI usage
+  // (it would start reading the services) show a line instead.
   function deskPreview(kind) {
     var box2 = el("div", "wg-prev");
     box2.setAttribute("aria-hidden", "true");
@@ -987,7 +1006,7 @@
     node.setAttribute("data-wg", kind);
     var body = el("div", "wg-body");
     node.appendChild(body);
-    if (PREVIEW_PAINT.indexOf(kind) === -1) body.appendChild(el("div", "wg-empty", t(kind === "media" ? "wg.media.none" : "wg.gal.startPv")));
+    if (PREVIEW_PAINT.indexOf(kind) === -1) body.appendChild(el("div", "wg-empty", t(kind === "media" ? "wg.media.none" : kind === "aiuse" ? "aiq.pv" : "wg.gal.startPv")));
     else call(function () { PAINT[kind]({ node: node, body: body, head: el("h2"), kind: kind, key: "" }, true); });
     box2.appendChild(node);
     return box2;
@@ -1704,6 +1723,56 @@
       if (c.pmT) c.pmT.textContent = pmClock(left);
       if (c.pmGo) c.pmGo.setAttribute("aria-label", t("app.time") + " · " + ph + " " + pmClock(left));
     },
+    // AIQ-1: four rings (Claude plan, Claude API, Cloudflare AI, Groq),
+    // what is left of each and when it resets (aiquota.js, loaded here
+    // once); the figures travel in sync, the keys never do.
+    aiuse: function (c, force) {
+      var Q = aiqGet();
+      if (!Q) {
+        fill(c, "wait" + host.lang(), function (b) { b.appendChild(el("div", "wg-empty", t("aiq.loading"))); });
+        return;
+      }
+      var now = Date.now();
+      if (!force && c.key && c.aiqAt && now - c.aiqAt < 5000) return;     // the figures change by the minute at most
+      c.aiqAt = now;
+      var L = loc(), strict = !!call(function () { return host.strict(); });
+      var pies = Q.pies(), busy = Q.busy();
+      var views = pies.map(function (p) { return root.orosAIQuota.view(p, t, now, { loc: L, strict: strict, money: usdOf }); });
+      // repainted when a figure, a word or the minute (reset texts) changes
+      var key = JSON.stringify(views) + JSON.stringify(pies.map(function (p) { return [p.pct, p.none || ""]; })) + busy + host.lang();
+      fill(c, key, function (b) {
+        var g = el("div", "wg-aiq");
+        pies.forEach(function (p, i) {
+          var v = views[i];
+          var it = el("div", "wg-aiq-it" + (v.cls ? " wg-aiq-" + v.cls : "") + (p.none ? " wg-aiq-none" : ""));
+          it.setAttribute("role", "group");
+          it.setAttribute("aria-label", [v.name, v.big, v.used, v.reset, v.asOf, v.note].filter(Boolean).join(", "));
+          it.appendChild(aiqRing(p.none || (p.src === "api" && strict) ? null : p.pct, v.big ? String(p.left) + "%" : "–"));
+          var tx = el("div", "wg-aiq-tx");
+          tx.appendChild(el("span", "wg-aiq-n", v.name));
+          if (v.used) tx.appendChild(el("span", "wg-aiq-u", v.used));
+          if (v.reset) tx.appendChild(el("span", "wg-aiq-r", v.reset));
+          if (v.asOf) tx.appendChild(el("span", "wg-aiq-r", v.asOf));
+          if (v.note) tx.appendChild(el("span", "wg-aiq-r wg-aiq-note", v.note));
+          if (p.none === "key") tx.appendChild(btn("wg-aiq-go", t("aiq.addKey"), function () { host.settings("services"); }, t("aiq.addKey") + " · " + v.name));
+          else if (p.src === "claude" && p.none) tx.appendChild(btn("wg-aiq-go", t("aiq.openUsage"), function () {
+            call(function () { root.open(root.orosAIQuota.CLAUDE_USAGE, "_blank", "noopener,noreferrer"); });
+          }));
+          it.appendChild(tx);
+          g.appendChild(it);
+        });
+        b.appendChild(g);
+        var ft = el("div", "wg-aiq-ft");
+        var rb = btn("wg-act", t(busy ? "aiq.refreshing" : "aiq.refresh"), function () {
+          Q.refresh(true);
+          c.key = ""; PAINT.aiuse(c);
+        });
+        rb.disabled = busy;
+        ft.appendChild(rb);
+        ft.appendChild(btn("wg-act", t("aiq.settings"), function () { host.settings("services"); }));
+        b.appendChild(ft);
+      });
+    },
     sync: function (c) {
       var s = call(function () { return host.sync.state(); }) || "off";
       var Q = root.orosQS && root.orosQS.model;
@@ -1719,6 +1788,44 @@
       });
     }
   };
+  // AIQ-1: aiquota.js once, from the precache; its changes repaint the card.
+  var aiq = null, aiqLoad = 0;
+  function aiqGet() {
+    if (aiq) return aiq;
+    if (root.orosAIQuota) {
+      aiq = call(function () { return root.orosAIQuota.get(); }) || null;
+      if (aiq) aiq.on(function () { if (cards.aiuse) { cards.aiuse.key = ""; call(function () { PAINT.aiuse(cards.aiuse); }); } });
+      return aiq;
+    }
+    if (aiqLoad) return null;
+    aiqLoad = 1;
+    var s = doc.createElement("script");
+    s.src = "aiquota.js?v=" + (call(function () { return host.version(); }) || "");
+    s.onload = function () { if (cards.aiuse) { cards.aiuse.key = ""; call(function () { PAINT.aiuse(cards.aiuse); }); } };
+    s.onerror = function () { aiqLoad = 0; };
+    doc.head.appendChild(s);
+    return null;
+  }
+  function usdOf(v) {
+    var L = loc();
+    try { return Number(v).toLocaleString(L, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", maximumFractionDigits: 2 }); }
+    catch (e) { return "$" + (Math.round(v * 100) / 100).toFixed(2); }
+  }
+  // A ring: the used share as an arc (no figure: an empty ring), what is left in the middle.
+  function aiqRing(pct, label) {
+    function sv(tag, at) { var n = doc.createElementNS(SVGNS, tag); for (var k in at) n.setAttribute(k, at[k]); return n; }
+    var s = sv("svg", { "class": "wg-aiq-ring", viewBox: "0 0 44 44", "aria-hidden": "true", focusable: "false" });
+    s.appendChild(sv("circle", { cx: 22, cy: 22, r: 18, fill: "none", "stroke-width": 5, "class": "wg-aiq-bg" }));
+    if (typeof pct === "number" && pct > 0) {
+      var c = 2 * Math.PI * 18, f = Math.min(1, pct);
+      s.appendChild(sv("circle", { cx: 22, cy: 22, r: 18, fill: "none", "stroke-width": 5, "class": "wg-aiq-fg", "stroke-linecap": f >= 1 ? "butt" : "round",
+        "stroke-dasharray": (c * f).toFixed(2) + " " + c.toFixed(2), transform: "rotate(-90 22 22)" }));
+    }
+    var tx = sv("text", { x: 22, y: 22, "text-anchor": "middle", "dominant-baseline": "central", "class": "wg-aiq-pc" });
+    tx.textContent = label;
+    s.appendChild(tx);
+    return s;
+  }
   // The QR as SVG: one path, a run of dark modules per "h" (no markup
   // from outside; the numbers come from the encoder). 4 modules of quiet
   // zone; dark on white in every theme, so any camera reads it.

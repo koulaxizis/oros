@@ -58,6 +58,7 @@
       askStop: "“Stay?” e-mails stopped", askStopBody: "Open Newsletter: the sending account needs a look.",
       welStop: "Welcome mails stopped",
       serStop: "Series mails stopped",
+      buysFail: "Purchases for {list} could not be read from the shop", buysFailBody: "Series that start on orders wait until they are read. Check the shop in Settings › Connected services.",
       hookFail: "The \"issue sent\" notice didn't arrive", hookFailBody: "{s}: the address set in the list didn't take it. Check it in Lists › Edit.",
       cleanWait: "Newsletter: {list} waits for your OK", cleanWaitBody: "{n} people would be deleted at once. Open Subscribers › Clean up to look and confirm."
     },
@@ -74,6 +75,7 @@
       askStop: "Σταμάτησαν τα email «Θέλεις να συνεχίσεις;»", askStopBody: "Άνοιξε το Ενημερωτικό δελτίο: ο λογαριασμός αποστολής θέλει έλεγχο.",
       welStop: "Σταμάτησαν τα email καλωσορίσματος",
       serStop: "Σταμάτησαν τα email των σειρών",
+      buysFail: "Οι αγορές της λίστας {list} δεν διαβάστηκαν από το κατάστημα", buysFailBody: "Οι σειρές που ξεκινούν με παραγγελίες περιμένουν μέχρι να διαβαστούν. Έλεγξε το κατάστημα στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.",
       hookFail: "Η ειδοποίηση «έφυγε τεύχος» δεν έφτασε", hookFailBody: "{s}: η διεύθυνση της λίστας δεν τη δέχτηκε. Έλεγξέ τη στις Λίστες › Επεξεργασία.",
       cleanWait: "Ενημερωτικό δελτίο: η λίστα {list} περιμένει το ΟΚ σου", cleanWaitBody: "Θα διαγράφονταν {n} άτομα μαζί. Άνοιξε Συνδρομητές › Καθαρισμός για να δεις και να επιβεβαιώσεις."
     }
@@ -192,6 +194,18 @@
       if (res.some(function (o) { return !o.wait; })) { dirty(); fire("data"); }
     }, function () {}).then(function () { setTimeout(clean, CLEAN_EVERY); });
   }
+  // Purchases for series that start on orders (N2/N3): looked at every
+  // hour, each list read once a day (engine refreshBuys).
+  var BUYS_EVERY = 60 * 60 * 1000;
+  function buys() {
+    if (!engine) { setTimeout(buys, BUYS_EVERY); return; }
+    E.refreshBuys(root.orosLinks || null).then(function (res) {
+      res.forEach(function (o) {
+        if (o.err) emit({ key: "buys-" + o.list.id + "-" + E.dayKey(), type: "reminder", title: tx("buysFail", { list: o.list.name.slice(0, 60) }), body: tx("buysFailBody") });
+      });
+      if (res.some(function (o) { return !o.err; })) { dirty(); fire("data"); engine.kick(); }
+    }, function () {}).then(function () { setTimeout(buys, BUYS_EVERY); });
+  }
   function fire(kind) {
     listeners = listeners.filter(function (fn) {
       try { fn(kind); return true; } catch (e) { return false; }     // a closed app frame
@@ -267,4 +281,5 @@
   setTimeout(start, 2000);
   setTimeout(feeds, 30000);
   setTimeout(clean, 120000);
+  setTimeout(buys, 180000);
 })(window);

@@ -8,8 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>orOS Converter · orOS</title>
 
-  <link rel="stylesheet" href="../fonts.css?v=10.80.00">
-  <link rel="stylesheet" href="converter.css?v=10.80.00">
+  <link rel="stylesheet" href="../fonts.css?v=10.94.00">
+  <link rel="stylesheet" href="converter.css?v=10.94.00">
 
 </head>
 <body>
@@ -33,6 +33,12 @@
           <button type="button" id="add-files" class="btn primary" data-i18n="btn.files">Add files</button>
           <button type="button" id="add-folder" class="btn" data-i18n="btn.folder">Add a folder</button>
         </div>
+      </section>
+
+      <section id="fmt" class="card" aria-labelledby="fmt-title">
+        <h2 id="fmt-title"><label for="fmt-sel" data-i18n="fmt.title">Convert to</label></h2>
+        <select id="fmt-sel" class="fmt-sel"></select>
+        <p id="fmt-hint" class="hint small"></p>
       </section>
 
       <section id="out" class="card" aria-labelledby="out-title">
@@ -70,12 +76,13 @@
   <div id="live" class="sr-only" aria-live="polite"></div>
   <div id="toast" role="status"></div>
 
-  <script src="../i18n.js?v=10.80.00" data-app="converter"></script>
-  <script src="registry.js?v=10.80.00"></script>
-  <script src="core.js?v=10.80.00"></script>
-  <script src="../bundle.js?v=10.80.00"></script>
-  <script src="converter.js?v=10.80.00"></script>
+  <script src="../i18n.js?v=10.94.00" data-app="converter"></script>
+  <script src="registry.js?v=10.94.00"></script>
+  <script src="core.js?v=10.94.00"></script>
+  <script src="../bundle.js?v=10.94.00"></script>
+  <script src="anyformat.js?v=10.94.00"></script>
+  <script src="converter.js?v=10.94.00"></script>
 
-  <script src="../pickers.js?v=10.80.00" defer></script>
+  <script src="../pickers.js?v=10.94.00" defer></script>
 </body>
 </html>

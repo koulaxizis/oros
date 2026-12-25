@@ -115,3 +115,10 @@ test("T3: every message in English, Greek and German; Layout loads the checker; 
   assert.match(read("layout/proof.js"), /t\("pc\.gr"\)/);
   assert.match(read("layout/pdfout.js"), /o\.n = p\.n; o\.ex = p\.chars/);
 });
+
+test("a middle dot between spaces before a capital is a separator, not a raised stop with a space (T8)", () => {
+  assert.deepEqual(G.check("Γλαρόλυκοι · Ποίηση 13×20").map((f) => f.rule), []);
+  assert.deepEqual(G.check("Τόμος · 2").map((f) => f.rule), []);
+  // a space before a raised stop in running text is still found
+  assert.deepEqual(G.check("Ήρθε · και έφυγε.").map((f) => f.rule), ["space"]);
+});

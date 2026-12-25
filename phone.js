@@ -2035,6 +2035,14 @@
       root.location.href = "intent://start" + (mic ? "?mic=1" : "") + "#Intent;scheme=oros-rec;package=online.useoros.twa;end";
       return true;
     },
+    // ΑΥΤ-7 NEAR-A: the orOS app's own "Files nearby" screen (LocalSend on
+    // the same Wi-Fi; Chrome cannot open UDP or a server). Inside a tap.
+    canNear: function () { return !!(port && appState && appState.near === true); },
+    near: function () {
+      if (!port || !appState || appState.near !== true) return false;
+      root.location.href = "intent://open#Intent;scheme=oros-near;package=online.useoros.twa;end";
+      return true;
+    },
     // Passwords autofill (PW-AF2). The Passwords app seals its lists
     // with the keys from afKeys() (passwords/afindex.js) and hands them
     // over; this file never sees a value.
