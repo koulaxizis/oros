@@ -16649,3 +16649,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 11.16.00 — Music: liked songs by genre and licence (MU-GEN, MU-LIC, #1678)
+- **Why:** Chris 2026-12-25 09:08: liked songs sorted by genre automatically, each changeable by the person; 09:09: filter likes by licence.
+- **Changes:** core.js 1.14.0 `BUCKETS`, `genreBucket`, `likeGenre`, `genreGroups`, `setGenre`, `genreChoices`, `licGroup`, `licGroups`, synced MUSIC v1 field `gc`, like field `g`; open.js `withGenre` (Audius genre, Funkwhale tags, ccMixter upload_tags, row-only `gt`); artists.js 1.4.0 `genreTags` (only with `prefs.mb`); music.js Liked songs `Genre` and `Licence` chips, licence hint, genre on each row, `Change genre…` and `Genre of every liked song by …`; help EN/EL.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the Music tags in `music/index.html` and root `music/core.js`.
+- **Verified:** full `node --test tests/*.test.js` (new `tests/music-genres.test.js`); Playwright Chromium (LANG=C.UTF-8, `?standalone`, EN + EL, 360 px and desktop): chips and counts, Rock + CC BY, own genre name, artist move, Automatic, `gc` written, no sideways scroll, no page errors. Not tested: real phone, Safari, real MusicBrainz/Audius/Funkwhale/ccMixter answers, sync between two real devices.
