@@ -6,6 +6,19 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 10.97.00
 - **Studio and Music: a Visualizer.** Bars, wave, circle or particles that follow the sound, with React, Chaos, Trails, Symmetry and Colours, full screen and Save picture. In Studio it sits next to `Views` and listens to the master output without changing it; in Music it is the bars button of the full player. It never flashes more than three times a second; with reduced motion it shows a calm level meter. See [Studio](help:a/studio).
 
+## Version 10.96.00
+- **Files: columns, your own keys, and a better second folder.** `Columns view` shows the folders above in columns and a preview of what you pick on the right ([[Alt+V]] goes to the next view). Files' own keys can be changed in Settings › System › Keyboard shortcuts, under `Keys in Files`, and [[Ctrl+L]] lets you type a folder path. The second folder can swap sides, show the same folder and keep its own view and order. See [Files](help:a/files).
+
+## Version 10.95.00
+- **Claude activity on the desktop.** A new desktop widget, `Claude activity`, shows while orOS Gate is on: what waits for your yes, with `Approve` and `Not now` (it keeps waiting in Settings; a deletion asks you to press twice), Claude's last 5 changes, each with `Undo`, a `Pause Claude's changes` switch and `All changes`. The top bar's Claude card opens the same panel and says `Paused` while changes are paused. Add it from Widgets… on the desktop menu.
+
+## Version 10.94.04
+- **Claude sees your files only from an orOS that has finished syncing.** An orOS that was just opened or updated and has not read the cloud yet no longer answers Claude about your files or writes them: another open orOS, or the saved copy, answers instead.
+
+## Version 10.94.03
+- **Sync keeps the newer version of a shared file.** A device that was asleep no longer sends its older copy of a file over the newer version that was made from it, and a file deleted on another device no longer comes back from a device that had it waiting unchanged.
+- **orOS Gate says more.** Changes Claude asked for that could not be applied now say why, and answers about files say which device gave them.
+
 ## Version 10.94.02
 - **A release can be tested without releasing anything.** The maker can now rehearse a release: it waits for the same final yes and checks that every part can be reached, but publishes nothing.
 
