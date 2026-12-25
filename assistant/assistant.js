@@ -8066,12 +8066,13 @@
   // AS-ADD8 (GATE-PAR P4): invoice drafts and new quotes, same file, with
   // Invoices' and Quote's own cores.
   // BASE-1 B4b: a record of a table in Base, same file, with Base's core.
-  var ADD3_IDS = ["habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "invoices", "quote", "wiki", "flashcards", "split", "base"];
+  var ADD3_IDS = ["habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "invoices", "quote", "wiki", "flashcards", "split", "base", "feeds"];   // FEED-ADD: Reader's feeds
   var ADD3_CORES = { habits: ["OrosHabitsModel", "../habits/model.js"], plants: ["OrosPlantsCore", "../plants/core.js"],
                      petcare: ["OrosPetcareCore", "../petcare/core.js"], garage: ["OrosGarageCore", "../garage/core.js"],
                      publish: ["OrosPublishCore", "../publish/core.js"], invoices: ["OrosInvoicesCore", "../invoices/core.js"],
                      quote: ["OrosQuoteCore", "../quote/core.js"], wiki: ["WikiCore", "../wiki/core.js"],
-                     flashcards: ["FlashcardsCore", "../flashcards/core.js"], base: ["OrosBaseCore", "../base/core.js"] };
+                     flashcards: ["FlashcardsCore", "../flashcards/core.js"], base: ["OrosBaseCore", "../base/core.js"],
+                     feeds: ["orosFeedsCore", "../feeds/core.js"] };
   ADD_IDS = ADD_IDS.concat(ADD2_IDS, TRAVEL_ADD, TS_ADD, ADD3_IDS);
   var addScripts = {};
   function loadOnce(src) {
