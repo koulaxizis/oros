@@ -16640,3 +16640,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 11.15.00 — Reader starts with the orOS makers' feeds (STARTER-1, #1672)
+- **Why:** Chris 2026-12-24 in «📣 Προεπιλεγμένες ροές των projects στο Reader»: the projects' feeds as default feeds for every user (promotion + his own checks), removable by anyone.
+- **Changes:** `feeds/core.js` STARTER list + `seedStarter`/`restoreStarter`, synced setting `starter`, folder `dorosmakers`, records stamped m = 1; `feeds/feeds.js` seeds at boot, Settings › More button; help EN/EL; Part IV FEEDS v1 + Part IX.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `tests/feeds.test.js` (5 STARTER tests), full suite, two-device Playwright run (EN desktop, EL 390px). Not tested: real phone, Safari, real Dropbox.
