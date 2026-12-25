@@ -16634,3 +16634,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 11.18.00 — Newsletter: fewer e-mails instead of leaving (NL-PREF, N8; #1682)
+- **Why:** Γλαρόλυκοι inbox glarolykoi-20261221-newsletter-gaps N8, Chris's card 2026-12-22 09:54Z «Ναι, μετά τα κύματα 1–4».
+- **Changes:** relay/newsletter.js `?p=1` page with `pref=month|pause` (row kind `p`, `SQL.seenRow`, one-click always unsubscribes); newsletter/core.js `unsubPath` ?p=1, `pf`/`ps`, `applyPref`, `paused`, `audience`, `serDue`; engine.js `pullForms` applies `p` rows; subscriber dialog line; help EN/EL; Bible Part II NL-PREF, Part IX.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION (script ?v follow by the asset sync).
+- **Verified:** full `node --test tests/*.test.js` (11944, 0 fail after the path fix) + `tests/newsletter-prefs.test.js`, relay and form end-to-end tests; Playwright Chromium (LANG=C.UTF-8, 360 px): relay page EN/EL, subscriber dialog EL, no page errors. Not tested: deployed relay with real D1, real mail clients' one-click, phones, Safari.
