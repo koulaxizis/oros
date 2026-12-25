@@ -16640,3 +16640,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 11.04.01 — Credits for Cloudflare GraphQL Analytics, Kiwix/openZIM, LocalSend v2 (CREDITS-SVC2, #1653)
+- **Why:** external-services check 2026-12-23 findings 1-3; Chris «Φυσικά, προχώρα!» (P1).
+- **Changes:** CREDITS.md, `CREDIT_GROUPS` `cr.g.online` (EN/EL) and the Part VIII credits register list the Cloudflare GraphQL Analytics API (`cr.cloudflare-graphql`, AIQ-1 `cfai`), Kiwix and the openZIM ZIM format (`cr.kiwix-zim`, KIWIX-1) and the LocalSend v2 protocol (`cr.localsend`, NEAR-1).
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** full `node --test tests/*.test.js`; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 360 px) Info › Credits in EN/EL. Not tested: real phone, Safari.
