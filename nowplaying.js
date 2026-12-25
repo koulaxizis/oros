@@ -43,11 +43,7 @@
     el: { music: "Μουσική", radio: "Ραδιόφωνο", podcasts: "Podcasts", now: "Παίζει τώρα: {s}", paused: "Σε παύση: {s}",
       panel: "Τώρα παίζει", prev: "Προηγούμενο", next: "Επόμενο", play: "Αναπαραγωγή", pause: "Παύση", stop: "Διακοπή",
       open: "Άνοιγμα: {a}", seek: "Θέση", volume: "Ένταση", mute: "Σίγαση", unmute: "Κατάργηση σίγασης", live: "Ζωντανά",
-      sources: "Τι παίζει", favAdd: "Προσθήκη στα αγαπημένα", favDel: "Αφαίρεση από τα αγαπημένα" },
-    de: { music: "Musik", radio: "Radio", podcasts: "Podcasts", now: "Läuft gerade: {s}", paused: "Pausiert: {s}",
-      panel: "Läuft gerade", prev: "Zurück", next: "Weiter", play: "Abspielen", pause: "Pause", stop: "Stopp",
-      open: "{a} öffnen", seek: "Position", volume: "Lautstärke", mute: "Stumm", unmute: "Ton an", live: "Live",
-      sources: "Was läuft", favAdd: "Zu Favoriten hinzufügen", favDel: "Aus Favoriten entfernen" }
+      sources: "Τι παίζει", favAdd: "Προσθήκη στα αγαπημένα", favDel: "Αφαίρεση από τα αγαπημένα" }
   };
   function lang() {
     var l = "en";

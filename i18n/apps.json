@@ -23,6 +23,7 @@
     "atelier/magic.js",
     "atelier/magicai.js",
     "atelier/magicdesign.js",
+    "atelier/packs.js",
     "atelier/presets.js",
     "atelier/recipes.js",
     "atelier/search.js",
@@ -590,6 +591,7 @@
   {
    "app": "maps",
    "files": [
+    "maps/changes.js",
     "maps/discover.js",
     "maps/entrances.js",
     "maps/everydoor-core.js",
@@ -606,15 +608,18 @@
     "maps/outdoor.js",
     "maps/overlays-core.js",
     "maps/package-ui.js",
+    "maps/panoramax.js",
     "maps/planner.js",
     "maps/poi.js",
     "maps/quests-core.js",
     "maps/quests.js",
+    "maps/scribbles.js",
     "maps/search.js",
     "maps/terrain.js",
     "maps/today.js",
     "maps/tools-core.js",
     "maps/tools.js",
+    "maps/trace.js",
     "maps/tracks.js",
     "maps/trails-tab.js",
     "maps/trails.js",
@@ -627,6 +632,12 @@
    "app": "mastermind",
    "files": [
     "mastermind/mastermind.js"
+   ]
+  },
+  {
+   "app": "mathkit",
+   "files": [
+    "mathkit/mathkit.js"
    ]
   },
   {
@@ -778,7 +789,9 @@
    "app": "pad",
    "files": [
     "pad/app.js",
-    "pad/devui.js"
+    "pad/devui.js",
+    "pad/git.js",
+    "pad/run.js"
    ]
   },
   {
@@ -1220,6 +1233,7 @@
    "app": "transfer",
    "files": [
     "transfer/app.js",
+    "transfer/nearby.js",
     "transfer/search.js",
     "transfer/today.js"
    ]

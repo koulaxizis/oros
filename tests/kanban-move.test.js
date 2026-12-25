@@ -122,14 +122,12 @@ test("app wiring: menu, picker, strings EN/EL/DE, help EN/EL", () => {
   const root = path.join(__dirname, "..");
   const js = fs.readFileSync(path.join(root, "kanban/kanban.js"), "utf8");
   const html = fs.readFileSync(path.join(root, "kanban/index.html"), "utf8");
-  const de = fs.readFileSync(path.join(root, "i18n/de/kanban.js"), "utf8");
   assert.match(js, /addEventListener\("contextmenu"/);
   assert.match(js, /T\.moveToBoard\(/);
   for (const id of ["dlg-move", "mv-board", "mv-col", "mv-go", "c-move", "card-menu"]) assert.ok(html.includes('id="' + id + '"'), id);
   const keys = ["move.title", "move.head", "move.open", "move.other", "move.board", "move.go", "move.cancel", "move.here", "move.done", "move.dropped", "move.noCols", "move.aria"];
   for (const k of keys) {
     assert.equal(js.split('"' + k + '":').length - 1, 2, "EN+EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
   const en = fs.readFileSync(path.join(root, "kanban/help.en.txt"), "utf8");
   const el = fs.readFileSync(path.join(root, "kanban/help.el.txt"), "utf8");

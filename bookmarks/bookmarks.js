@@ -2433,6 +2433,9 @@ function showCtxMenu(id, x, y) {
     m.appendChild(b);
   }
 
+  // ASK-AI: "Ask the AI to…" about this bookmark, first (quickmenu.js)
+  const A = window.orosAskAI;
+  if (A && A.on()) row(A.label(), () => A.open({ kind: "item", ids: [id], label: String(it.title || it.name || it.url || "") }, { clientX: x, clientY: y }));
   row(t("ctx.open"), () => openItem(id));
   row(t("ctx.open_maps"), () => openInMaps(it)); // NEW: Open in Maps integration
   row(t("ctx.edit"), () => openItemDialog(id));

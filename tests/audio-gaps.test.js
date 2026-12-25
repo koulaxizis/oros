@@ -48,14 +48,11 @@ test("equalizer: Music's sound settings play on podcast episodes too", () => {
 });
 
 test("strings in EN, EL and DE", () => {
-  const dm = read("i18n/de/music.js"), dp = read("i18n/de/podcasts.js");
   for (const k of ["rate.btn", "rate.title", "rate.note", "snd.pods"]) {
     assert.equal((MUSIC.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(dm.includes('"' + k + '":'), k + " de");
   }
   for (const k of ["s.eq", "s.eqNote"]) {
     assert.equal((PODS.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(dp.includes('"' + k + '":'), k + " de");
   }
 });
 
@@ -107,15 +104,8 @@ test("ListenBrainz for Radio: opt-in, Music's account, a listen after a minute",
   assert.deepEqual(ctx.sent, [], "off: nothing");
 });
 
-test("part b strings in EN, EL and DE", () => {
-  const dm = read("i18n/de/music.js"), dp = read("i18n/de/podcasts.js"), dr = read("i18n/de/radio.js");
-  for (const [src, de, keys] of [[MUSIC, dm, ["m.wake", "wake.label"]], [PODS, dp, ["show.wake", "wake.label"]], [RADIO, dr, ["set.lb", "set.lbNote", "set.lbNone", "find.btn"]]]) {
-    for (const k of keys) {
-      assert.equal((src.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-      assert.ok(de.includes('"' + k + '":'), k + " de");
-    }
-  }
+test("part b strings in EN and EL", () => {
   for (const k of ["wake", "wTime", "wRep", "wOnce", "wDaily", "wSet", "wCancel", "wDone", "wNote", "wNone"]) {
-    assert.equal((TABS.match(new RegExp("\\b" + k + ": \"", "g")) || []).length, 3, k);
+    assert.equal((TABS.match(new RegExp("\\b" + k + ": \"", "g")) || []).length, 2, k);
   }
 });

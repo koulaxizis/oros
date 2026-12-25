@@ -62,15 +62,13 @@ test("wiring: only the wallpaper is painted, the backdrop stays opaque, EN/EL/DE
   const css = read("style.css");
   assert.match(css, /dialog#oros-lock::backdrop \{ background: var\(--bg-desktop, var\(--bg\)\); \}/, "the backdrop stays opaque");
   assert.match(css, /#oros-lock\.lk-wall \.lk-bg \{[^}]*filter: blur\(28px\)/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["lock.look.bat", "lock.look.batCharging"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
-  const sc = read("settings/core.js"), sd = read("i18n/de/settings.js");
+  const sc = read("settings/core.js");
   for (const k of ["l.look", "l.look.wall", "l.look.plain", "l.look.hint", "l.info.ncLook", "w.lock-look"]) {
     assert.equal(sc.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(sd.includes('"' + k + '":'), k + " DE");
   }
   assert.match(read("settings/settings.js"), /L\.option\("look", v\)/);
 });

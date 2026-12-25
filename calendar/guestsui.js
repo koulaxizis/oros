@@ -776,7 +776,7 @@
       if (o === null) delete m[id]; else m[id] = Object.assign({}, m[id] || {}, o);
       pubSave(m);
     }
-    function lang() { var l = ctx.lang ? ctx.lang() : "en"; return l === "el" || l === "de" ? l : "en"; }
+    function lang() { var l = ctx.lang ? ctx.lang() : "en"; return l === "el" ? l : "en"; }
     function online() { return !(typeof navigator !== "undefined" && navigator.onLine === false); }
     function rvCall(body) {
       if (!online()) return Promise.reject({ code: "offline" });

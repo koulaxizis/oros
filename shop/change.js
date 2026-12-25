@@ -131,7 +131,7 @@
   var box = null, boxAcct = "";
   var st = null;               // the state of the open form (memory only)
 
-  // German and the other pack languages come from i18n/<code>/shop.js.
+  // Pack languages come from i18n/<code>/shop.js.
   function langOf(l) {
     if (l && !STR[l] && window.orosI18n) window.orosI18n.table(STR, "shop", l);
     return STR[l] ? l : "en";

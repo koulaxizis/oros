@@ -4103,7 +4103,7 @@
   function setFL(F) { prefs.fl = O ? O.normFilter(F) : {}; savePrefs(); renderKeepScroll(); }
   // "genre, country" for the groups a source cannot honour.
   function missText(groups) {
-    return groups.map(function (k) { var w = t("fl.g." + k); return LANG === "de" ? w : w.toLocaleLowerCase(loc()); }).join(", ");
+    return groups.map(function (k) { var w = t("fl.g." + k); return w.toLocaleLowerCase(loc()); }).join(", ");
   }
   function durName(d) { return t("fl.dur." + d); }
   // The value of one group, as a chip shows it.

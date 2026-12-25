@@ -8,8 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Studio · orOS</title>
 
-  <link rel="stylesheet" href="../fonts.css?v=10.78.00">
-  <link rel="stylesheet" href="studio.css?v=10.78.00">
+  <link rel="stylesheet" href="../fonts.css?v=10.94.00">
+  <link rel="stylesheet" href="studio.css?v=10.94.00">
 
 </head>
 <body>
@@ -768,6 +768,25 @@
     </div>
   </dialog>
 
+  <!-- NOTE-1 (ΠΡΦ-4): the score of a track or the song (musicxml.js + vendor/osmd) -->
+  <dialog id="sc-dlg" class="full" aria-labelledby="sc-title">
+    <div class="dlg-head">
+      <h2 id="sc-title" data-i18n="sc.btn">Score</h2>
+      <span class="spacer"></span>
+      <button type="button" id="sc-close" class="icon-btn"></button>
+    </div>
+    <div class="sc-bar">
+      <label class="sc-opt"><span data-i18n="sc.scope">Show</span>
+        <select id="sc-scope"><option value="one" data-i18n="sc.one">This track</option><option value="all" data-i18n="sc.all">All instrument tracks</option></select></label>
+      <label class="sc-opt"><input type="checkbox" id="sc-chords" checked> <span data-i18n="sc.chords">Chord symbols</span></label>
+      <span id="sc-sum" class="small" role="status" aria-live="polite"></span>
+      <span class="spacer"></span>
+      <button type="button" id="sc-save" class="chip" data-i18n="sc.save" disabled>Save as MusicXML</button>
+    </div>
+    <p class="hint small" data-i18n="sc.hint"></p>
+    <div id="sc-paper" class="sc-paper"></div>
+  </dialog>
+
   <!-- STUDIO-DAW D12: compose a part that follows the song (compose.js) -->
   <dialog id="cp-dlg" aria-labelledby="cp-title">
     <div class="dlg-head">
@@ -1424,6 +1443,14 @@
     <label class="field" for="lat-in"><span data-i18n="f.latency">Move new takes earlier by</span><output id="lat-out"></output></label>
     <input type="range" id="lat-in" min="0" max="300" step="1">
     <p class="hint small" data-i18n="lat.hint"></p>
+    <p id="lat-now" class="hint small"></p>
+    <div id="ll-box" hidden>
+      <label class="cb-line"><input type="checkbox" id="ll-on"> <span data-i18n="ll.on">Low latency (orOS USB)</span></label>
+      <label class="field" for="ll-buf"><span data-i18n="ll.buf">Buffer</span></label>
+      <select id="ll-buf"></select>
+      <p class="hint small" data-i18n="ll.hint"></p>
+      <p id="ll-msg" class="hint small" role="status" aria-live="polite"></p>
+    </div>
     <h3 data-i18n="fx.open">Effects</h3>
     <button type="button" id="more-fx" class="chip" aria-haspopup="dialog" data-i18n="fx.openMaster">Master effects</button>
     <h3 data-i18n="rm.sec">Remote control</h3>
@@ -1609,34 +1636,34 @@
   </dialog>
 
   <!-- effects runtime (NULL JSFX) and the Effects dialog; before core.js -->
-  <script src="../i18n.js?v=10.78.00" data-app="studio"></script>
-  <script src="nullfx/runtime/eel-rt.js?v=10.78.00"></script>
-  <script src="nullfx/runtime/null-fx.js?v=10.78.00"></script>
-  <script src="nullfx/runtime/null-gfx.js?v=10.78.00"></script>
-  <script src="nullfx/runtime/null-node.js?v=10.78.00"></script>
-  <script src="../qr/qr-encode.js?v=10.78.00"></script>
-  <script src="remote.js?v=10.78.00"></script>
-  <script src="fx.js?v=10.78.00"></script>
-  <script src="encode.js?v=10.78.00"></script>
-  <script src="meter.js?v=10.78.00"></script>
-  <script src="podcast.js?v=10.78.00"></script>
-  <script src="ghpages.js?v=10.78.00"></script>
-  <script src="podcastui.js?v=10.78.00"></script>
-  <script src="midi.js?v=10.78.00"></script>
-  <script src="sfz.js?v=10.78.00"></script>
-  <script src="sounds.js?v=10.78.00"></script>
-  <script src="notes.js?v=10.78.00"></script>
-  <script src="loops.js?v=10.78.00"></script>
-  <script src="roll.js?v=10.78.00"></script>
+  <script src="../i18n.js?v=10.94.00" data-app="studio"></script>
+  <script src="nullfx/runtime/eel-rt.js?v=10.94.00"></script>
+  <script src="nullfx/runtime/null-fx.js?v=10.94.00"></script>
+  <script src="nullfx/runtime/null-gfx.js?v=10.94.00"></script>
+  <script src="nullfx/runtime/null-node.js?v=10.94.00"></script>
+  <script src="../qr/qr-encode.js?v=10.94.00"></script>
+  <script src="remote.js?v=10.94.00"></script>
+  <script src="fx.js?v=10.94.00"></script>
+  <script src="encode.js?v=10.94.00"></script>
+  <script src="meter.js?v=10.94.00"></script>
+  <script src="podcast.js?v=10.94.00"></script>
+  <script src="ghpages.js?v=10.94.00"></script>
+  <script src="podcastui.js?v=10.94.00"></script>
+  <script src="midi.js?v=10.94.00"></script>
+  <script src="sfz.js?v=10.94.00"></script>
+  <script src="sounds.js?v=10.94.00"></script>
+  <script src="notes.js?v=10.94.00"></script>
+  <script src="loops.js?v=10.94.00"></script>
+  <script src="roll.js?v=10.94.00"></script>
 
   <div id="live" class="sr-only" aria-live="polite"></div>
   <div id="toast" role="status"></div>
 
-  <script src="core.js?v=10.78.00"></script>
-  <script src="../bundle.js?v=10.78.00"></script>
-  <script src="package.js?v=10.78.00"></script>
-  <script src="studio.js?v=10.78.00"></script>
+  <script src="core.js?v=10.94.00"></script>
+  <script src="../bundle.js?v=10.94.00"></script>
+  <script src="package.js?v=10.94.00"></script>
+  <script src="studio.js?v=10.94.00"></script>
 
-  <script src="../pickers.js?v=10.78.00" defer></script>
+  <script src="../pickers.js?v=10.94.00" defer></script>
 </body>
 </html>

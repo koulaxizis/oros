@@ -54,10 +54,9 @@ test("the pill, its menu and the shell's toast are wired; colours reach styles o
   assert.match(qs, /b\.firstChild\.textContent = f\[k\];/);
   const sh = read("shell.js");
   assert.match(sh, /toast: function \(kind, msg\) \{ scToast\(kind === "ok" \? "" : kind, msg\); \},/);
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["qs.pick", "qs.pick.more", "qs.pick.copy", "qs.pick.copied", "qs.pick.nocopy", "qs.pick.none", "qs.pick.recent", "qs.pick.again"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   assert.match(read("help/topics/appearance.en.txt"), /`Pick a colour`/);
   assert.match(read("help/topics/appearance.el.txt"), /`Επιλογή χρώματος`/);

@@ -194,6 +194,57 @@
     }
     return enlargeP;
   };
+  // LENS-1: Lens correction loads on first use (lens.js, lensui.js,
+  // the EXIF reader of Files and modelfetch.js).
+  var lensP = null;
+  PL.lensLoad = function () {
+    if (PL.lensUI) return Promise.resolve(PL.lensUI);
+    if (!lensP) {
+      var m = ((document.querySelector('script[src*="app.js?v="]') || {}).src || "").match(/[?&]v=([^&#]+)/);
+      var load = function (f, have) {
+        if (have) return Promise.resolve();
+        return new Promise(function (ok, fail) {
+          var sc = document.createElement("script");
+          sc.src = f + (m ? "?v=" + m[1] : "");
+          sc.onload = ok; sc.onerror = function () { sc.remove(); fail(new Error(f)); };
+          document.head.appendChild(sc);
+        });
+      };
+      lensP = Promise.all([
+        load("lens.js", window.PhotoLab && window.PhotoLab.lens),
+        load("../files/photos-core.js", window.OrosPhotosCore),
+        load("../modelfetch.js", window.OrosModelFetch)
+      ]).then(function () { return load("lensui.js"); }).then(function () {
+        if (!PL.lensUI) throw new Error("lens");
+        return PL.lensUI;
+      });
+      lensP.catch(function () { lensP = null; });
+    }
+    return lensP;
+  };
+  // STACK-1: Merge photos loads on first use (stack.js, stackui.js).
+  var mergeP = null;
+  PL.mergeLoad = function () {
+    if (PL.mergeUI) return Promise.resolve(PL.mergeUI);
+    if (!mergeP) {
+      var m = ((document.querySelector('script[src*="app.js?v="]') || {}).src || "").match(/[?&]v=([^&#]+)/);
+      var load = function (f, have) {
+        if (have) return Promise.resolve();
+        return new Promise(function (ok, fail) {
+          var sc = document.createElement("script");
+          sc.src = f + (m ? "?v=" + m[1] : "");
+          sc.onload = ok; sc.onerror = function () { sc.remove(); fail(new Error(f)); };
+          document.head.appendChild(sc);
+        });
+      };
+      mergeP = load("stack.js", window.PhotoLab && window.PhotoLab.stack).then(function () { return load("stackui.js"); }).then(function () {
+        if (!PL.mergeUI) throw new Error("merge");
+        return PL.mergeUI;
+      });
+      mergeP.catch(function () { mergeP = null; });
+    }
+    return mergeP;
+  };
 
   // ---------- Dialogs ----------
   function newDialog() {
@@ -427,12 +478,15 @@
   var adjPreview = null;
   // Filters (photolab/filters.js) share the dialog and the preview.
   function isFilter(kind) { return PL.F.IDS.indexOf(kind) >= 0; }
-  function adjustDialog(kind) {
-    var isF = isFilter(kind);
-    var tg = isF ? ops().filterTarget() : ops().adjustTarget();
+  // PRF-3: a look read from a .cube file (io.openCube).
+  PL.cubeDialog = function (lut, name) { adjustDialog("cube", { lut: lut, name: name }); };
+  function adjustDialog(kind, extra) {
+    var isF = isFilter(kind), isL = kind === "lensfix";
+    var tg = isF || isL ? ops().filterTarget() : ops().adjustTarget();
     if (!tg) return;
     var p = {}, body = [], seq = 0, timer = null;
     function run() {
+      if (isL) return ops().lensed(tg, LX().active(p) ? p : {}, 1600);
       if (isF) return ops().filtered(tg, kind, p);
       return ops().adjusted(tg, kind === "looks" ? "preset" : kind, p).then(function (img) { return { r: tg.r, img: img }; });
     }
@@ -466,20 +520,35 @@
       body.unshift(scopes.node);
     } else if (kind === "threshold") slider("t", t("adj.threshold"), 128, 0, 255);
     else if (kind === "posterize") slider("n", t("adj.levels"), 4, 2, 32);
+    else if (kind === "cube") {
+      p.lut = extra.lut;
+      slider("a", t("adj.amount"), 100, 0, 100);
+      body.unshift(hint(t("hint.cube", { name: extra.name })));
+    }
     else if (kind === "looks") {
       var grid = el("div", "looks");
       p.id = "none";
+      // PRF-3: the chosen look as a .cube file for other programs.
+      var asCube = el("button", "btn ghost small", t("btn.saveCube"));
+      asCube.type = "button";
+      asCube.disabled = true;
+      asCube.addEventListener("click", function () {
+        var f = FX.filterById(p.id);
+        if (f) PL.io.saveCube(p.id, PL.listName("look", f));
+      });
       FX.FILTERS.forEach(function (f) {
         var b = el("button", "chip" + (f.id === "none" ? " on" : ""), PL.listName("look", f));
         b.type = "button";
         b.addEventListener("click", function () {
           p.id = f.id;
           [].forEach.call(grid.children, function (c) { c.classList.toggle("on", c === b); });
+          asCube.disabled = f.id === "none";
           preview();
         });
         grid.appendChild(b);
       });
       body.push(grid);
+      body.push(asCube);
     }
     else if (kind === "gauss") slider("r", t("f.radius"), 4, 1, 250);
     else if (kind === "lens") slider("r", t("f.radius"), 8, 1, 60);
@@ -496,6 +565,8 @@
     else if (kind === "pixelate") slider("s", t("flt.cell"), 10, 2, 200);
     else if (kind === "emboss") { slider("a", t("flt.angle"), 135, -180, 180); slider("h", t("flt.height"), 3, 1, 10); slider("amt", t("flt.amountPct"), 100, 1, 500); }
     else if (kind === "vignette") { slider("amt", t("flt.amountVig"), -50, -100, 100); slider("size", t("flt.size"), 50, 0, 100); }
+    else if (isL) body = PL.lensUI.build(p, preview);
+    if (isL) tg = { L: tg.L, r: { x: 0, y: 0, w: st.doc.w, h: st.doc.h } };
     var title = t(isF ? "fk." + kind : "adjk." + kind);
     if (isF) body.push(hint(t("hint.filter")));
     adjPreview = { L: tg.L, r: tg.r, cv: null };
@@ -508,12 +579,17 @@
       title: title, ok: t("btn.apply"), body: body, wide: kind === "fx", extra: [cmpB],
       onOk: function () {
         done();
-        if (isF) ops().applyFilter(tg, kind, p, title);
+        if (isL) { if (LX().active(p)) ops().applyLens(tg, p, title); }
+        else if (isF) ops().applyFilter(tg, kind, p, title);
         else ops().applyAdjust(tg, kind === "looks" ? "preset" : kind, p, title);
       },
       onCancel: done
     });
-    if (isF) preview();
+    if (isF || isL || kind === "cube") preview();
+  }
+  function LX() { return window.PhotoLab.lens; }
+  function lensDialog() {
+    PL.lensLoad().then(function () { adjustDialog("lensfix"); }, function () { PL.toast(t("msg.failed")); });
   }
   function quickFilter(kind) {
     var tg = ops().filterTarget();
@@ -670,7 +746,8 @@
         PL.view.drawLayer(g, L, null);
         g.save();
         g.clearRect(adjPreview.r.x, adjPreview.r.y, adjPreview.r.w, adjPreview.r.h);
-        g.drawImage(adjPreview.cv, adjPreview.r.x, adjPreview.r.y);
+        // a smaller preview (Lens correction) is drawn at the area's size
+        g.drawImage(adjPreview.cv, adjPreview.r.x, adjPreview.r.y, adjPreview.r.w, adjPreview.r.h);
         g.restore();
         return true;
       }
@@ -1043,6 +1120,7 @@
       { id: "exportOros", run: function () { PL.io.exportImage("oros"); }, on: function () { return has() && PL.io.canPackage(); } },
       { id: "toPictures", run: function () { exportDialog(true); }, on: has },
       { id: "batch", run: function () { PL.batch.open(); } },
+      { id: "merge", run: function () { PL.mergeLoad().then(function (M) { M.open(); }, function () { PL.toast(t("msg.failed")); }); } },
       { id: "recipes", run: function () { PL.recipes.open(); }, on: function () { return !!PL.recipes; } },
       { id: "wallpaper", run: function () { PL.io.setWallpaper(); }, on: function () { return has() && PL.io.canWallpaper(); } },
       { id: "sendTo", run: function () { PL.io.sendTo(); }, on: function () { return has() && PL.io.canSend(); } },
@@ -1132,6 +1210,7 @@
     { id: "adjust", items: [
       { id: "adjFx", run: function () { adjustDialog("fx"); }, on: has },
       { id: "adjLooks", run: function () { adjustDialog("looks"); }, on: has },
+      { id: "adjCube", run: function () { PL.io.openCube(); }, on: has },
       { id: "adjHsl", k: "Ctrl+U", run: function () { adjustDialog("hsl"); }, on: has },
       { id: "adjLevels", k: "Ctrl+L", run: function () { adjustDialog("levels"); }, on: has },
       { id: "adjLr", run: function () { PL.io.openLrPreset(); }, on: has },
@@ -1143,6 +1222,7 @@
     ] },
     { id: "filter", items: [
       { id: "liquify", k: "Ctrl+Shift+X", run: liquifyDialog, on: has },
+      { id: "fLensFix", run: lensDialog, on: has },
       "-",
       { id: "fGauss", run: function () { adjustDialog("gauss"); }, on: has },
       { id: "fMotion", run: function () { adjustDialog("motion"); }, on: has },
