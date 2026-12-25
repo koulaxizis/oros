@@ -16632,3 +16632,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 11.02.01 — Top bar less transparency scoped to the Islands look again (ISL-3, #1644)
+- **Why:** found by the code review runs of the Graphify trial (Chris 2026-12-22): the ISL-2 rewrite (#1618) of `html[data-oros-transparency]` lost its islands guard and its weight.
+- **Fixes:** `smartbar.js` the less-transparency rule is `html[data-oros-transparency][data-oros-bar="islands"]:not([data-oros-contrast="high"])` and covers `#sb-isl > i` and `#oros-bar #sb-zone-c:not([hidden])`, one attribute more than the island rule, so in Islands the centre island turns solid too; classic, glass, midnight and solid keep a transparent centre zone (they got a solid box before).
+- **Decisions:** Graphify rejected for good after two trials (54 runs, +10% tokens overall, only code review −20%).
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION.
+- **Verified:** full `node --test tests/*.test.js`; new test `ISL-3` in `tests/smartbar.test.js`; Playwright Chromium computed styles of every look with and without less transparency, main vs branch. Not tested: real phone, Safari, Windows energy saver end to end.
