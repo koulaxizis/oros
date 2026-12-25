@@ -16641,3 +16641,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 10.99.00 — Screen Pet Cat and its reactions (Π19 P-1 + P-2, #1640)
+- **Why:** Chris's card 2026-12-22 «Ναι, γάτα και αντιδράσεις» (inbox koulaxizis-20261222-fr1, Π19).
+- **Changes:** `pet.kind` (blob | cat) merged like the name by `fm.kind`; Classic / Cat in the pet card; `pet-cat.js` (sprite + reactions, loaded on demand so the start-up budget does not grow); Pet World draws the cat (`snapshot().kind`, sprite cache keyed by kind); sprite offset in whole pixels. Help EN/EL (Pet World), Part III pet section, Part IX decision. Tests `tests/pet-cat.test.js`.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; sw.js precache `./pet-cat.js`; ?v of the pet.js, pet.css and petworld.js tags.
+- **Verified:** full `node --test tests/*.test.js` after merging main; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 1280 px EN + 360 px EL): kind switch, typing, resting pointer, flick; start-up JS within budget. Not tested: real phone, Safari, two-device sync.
