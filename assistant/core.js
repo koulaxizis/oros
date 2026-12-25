@@ -3166,7 +3166,7 @@
       "card (a Kanban card: title, board and column = names, optional, note), crm (a CRM history entry: text, kind = call, mail, meet, msg or note, customer = a name, optional; " +
       "without one CRM guesses it from the text), record (a Base record: text = its name, table = a table name, optional): the app opens filled in and the user saves it there. " +
       "Texts may use {date}, {weekday}, {month}, {year}, and {text} = the notice or event's words. " +
-      "The user sees the rule on a card and opens it in Automations, where they check and save it; nothing is saved or run by this call, so never say it is set. " +
+      "The user sees the rule on a card. Through orOS Gate, the card's button saves it in Automations turned off (marked From Claude); in the Assistant it opens in Automations to check and save. It never runs until the owner turns it on there, and nothing is saved by this call itself, so never say it is set or on. " +
       "Passwords can never be used.",
     params: {
       type: "object",
