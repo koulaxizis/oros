@@ -1461,6 +1461,9 @@
   // well STARTED: a pass that started after a moment has read the cloud
   // after it (lastOkAt alone could be a pass that pulled before it).
   var lastError = null, lastOkAt = 0, lastOkStartAt = 0;
+  // GATE-SYNCED (2026-12-25): how many files the last pass that ended
+  // could not apply (-1 before any pass ended on this page).
+  var lastFailed = -1;
   var idle = Promise.resolve();                    // settles when no sync runs
 
   // GATE-PATH (2026-12-19): is this device's copy of ONE file the version
@@ -1808,6 +1811,7 @@
         lastError = null;
         lastOkAt = Date.now();
         lastOkStartAt = passStart;
+        lastFailed = stats.failed || 0;
         // A conflict that has been pushed is over: forget the markers
         // of paths that are no longer queued.
         try {
@@ -2374,7 +2378,8 @@
     // FILES-V: for the Files pill.
     status: function () {
       return { usable: usable(), queued: getQueue().length, busy: syncInFlight,
-               lastError: lastError, lastOkAt: lastOkAt, lastOkStartAt: lastOkStartAt };
+               lastError: lastError, lastOkAt: lastOkAt, lastOkStartAt: lastOkStartAt,
+               lastFailed: lastFailed };
     },
 
     // Manual triggers

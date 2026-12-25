@@ -5171,10 +5171,36 @@
     var m = n === "files_write" && isObj(a) ? a.mode : "";
     return m === "append" || m === "edit";
   }
+  // GATE-SYNCED (2026-12-25): on 12-25 an orOS USB laptop whose orOS had
+  // just updated itself answered the Gate for 40 minutes with Claude's
+  // folders all but empty (its disk had never received them), while the
+  // cloud and the PC held all 1,057 files: Claude was told the shared
+  // folder was gone and projects wrote their files again onto that disk.
+  // The same day the PC's first start after its update came up without
+  // its Dropbox sign-in. An orOS that has (or had) a vault answers files
+  // tools only once a pass has ended on this page with (almost) every
+  // file applied; until then it says __nodrive, so the box asks another
+  // open orOS or answers from the closed copy, and it makes no closed
+  // copy. An orOS that never had a vault (local only) answers as before.
+  var SYNCED_FAIL_MAX = 10;
+  function hadVault() {
+    try {
+      if (root.orosSync && typeof root.orosSync.isConnected === "function" && root.orosSync.isConnected()) return true;
+      return !!(localStorage.getItem("oros-vault-rev") || localStorage.getItem("oros-vault-lm-id") ||
+                localStorage.getItem("oros-vault-seeded") || localStorage.getItem("oros-vault-manifest"));
+    } catch (e) { return true; }
+  }
+  function syncedHere() {
+    var st = null;
+    try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
+    if (!st || !st.usable) return !hadVault();
+    if (!(st.lastOkAt > 0)) return false;               // no pass has ended on this page yet
+    return typeof st.lastFailed !== "number" || st.lastFailed <= SYNCED_FAIL_MAX;
+  }
   function vaultState(since) {
     var st = null;
     try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
-    if (!st || !st.usable) return "fresh";
+    if (!st || !st.usable) return hadVault() ? (st || {}) : "fresh";   // GATE-SYNCED: a vault that cannot sync here is not fresh
     since = since || PAGE_T0;
     if (typeof st.lastOkStartAt === "number" ? st.lastOkStartAt >= since : (st.lastOkAt || 0) > since) return "fresh";
     return st;
@@ -5229,9 +5255,23 @@
     });
   }
   function vaultFresh(x) {
-    if (!isObj(x) || !isAddEdit(x.n, x.a)) return Promise.resolve(true);
+    if (!isObj(x)) return Promise.resolve(true);
     var t0 = Date.now();
+    // GATE-SYNCED: a queued file change waits for this orOS's first whole pass
+    if (!isAddEdit(x.n, x.a)) return FILE_WRITE.indexOf(x.n) < 0 || syncedHere() ? Promise.resolve(true) : syncedSoon(VAULT_WAIT_MS);
     return addEditFresh(x.a, t0, VAULT_WAIT_MS);
+  }
+  // true once syncedHere(), false after `ms` (asks for a pass meanwhile)
+  function syncedSoon(ms) {
+    var until = Date.now() + ms;
+    return new Promise(function (done) {
+      (function look() {
+        if (syncedHere()) { done(true); return; }
+        if (Date.now() >= until) { done(false); return; }
+        var st = vaultState(PAGE_T0); if (st !== "fresh" && !st.busy) vaultKick();
+        setTimeout(look, 1000);
+      })();
+    });
   }
   var STALE_TXT = "Nothing was written: this orOS has not finished reading orOS Drive yet (it was just opened or updated), so its copy of the file may be old and the text would go up over newer text from other devices. Try again in a minute.";
   var staleIt = {}, staleT = null, staleUntil = 0, staleFrom = 0;
@@ -7883,6 +7923,7 @@
     if (!p.on || !k || !ws || ws.readyState !== 1 || !fcFilesOn(p) || strictOn() || !D) return Promise.resolve(false);
     if (locked()) return Promise.resolve(false);
     if (!root.orosFS) return Promise.resolve(false);
+    if (!syncedHere()) { fileCopySoon(60000); return Promise.resolve(false); }   // GATE-SYNCED: never a copy of a disk that has not read the cloud
     var fr = foldersRead(), eff = foldersEff();      // GATE-PL9: the app folders too
     if (!eff.length) return Promise.resolve(false);
     fcBusy = true;
@@ -8250,7 +8291,9 @@
     // all (its cloud-only list not there yet, a fresh device) does not say
     // "is not there" for a Drive path: the box asks another open orOS, or
     // answers from the closed copy, and says which device answered.
-    driveMiss(q.n, q.a).then(function (miss) {
+    // GATE-SYNCED: files tools only on an orOS that has read the cloud
+    var notSynced = (FILE_READ.indexOf(q.n) >= 0 || FILE_WRITE.indexOf(q.n) >= 0) && !syncedHere();
+    (notSynced ? Promise.resolve(true) : driveMiss(q.n, q.a)).then(function (miss) {
       if (miss) { try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "__nodrive", dv: devName() })); } catch (e) {} return; }
       callRun(sock, q, done);
     }, function () { callRun(sock, q, done); });
