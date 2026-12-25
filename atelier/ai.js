@@ -690,6 +690,8 @@
   var cutHave = null;
   function view(body) {
     var cf = conf();
+    // ASK-1: say what should change (chat.js)
+    if (AT.chat && AT.doc) AT.chat.section(body);
     // ideas
     var s1 = sec(t("ai.ideas"), t("ai.ideasHint"));
     var f = el("label", "fld");
@@ -772,6 +774,9 @@
     if (cutHave === null) CUT.ready().then(function (h) { cutHave = h; showHave(); });
     else showHave();
     body.appendChild(s3);
+
+    // DCHK-1: Check the design (check.js, no AI)
+    if (AT.check && AT.doc) AT.check.section(body);
 
     // which AI
     var s4 = sec();

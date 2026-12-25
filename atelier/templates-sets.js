@@ -115,10 +115,10 @@
     { set: "march25", bg: "#ffffff", ink: "#0d3b8c", accent: "#0d5eaf", acc2: "#0d5eaf", soft: "#e6efff", ico: "flag", motif: "meander", print: "poster" },
     { set: "oct28", bg: "#f4f7fb", ink: "#0b2f6b", accent: "#0d5eaf", acc2: "#7fa7e0", soft: "#dde8f7", ico: "flag", motif: "meander", print: "poster" },
     { set: "nameday", bg: "#fff1f2", ink: "#4a1d3f", accent: "#e11d74", acc2: "#f9a8d4", soft: "#ffe4ec", ico: "cake", motif: "confetti", print: "card" },
-    { set: "baptism", bg: "#f5f9ff", ink: "#29425e", accent: "#8fb8de", acc2: "#f2c6d4", soft: "#e3eefa", ico: "baby-carriage", motif: "frame", print: "invite" },
-    { set: "wedding", bg: "#fbf8f3", ink: "#3d3a35", accent: "#b08d57", acc2: "#d9c7a7", soft: "#f1e9dc", ico: "heart", motif: "rings", print: "invite" },
+    { set: "baptism", bg: "#f5f9ff", ink: "#29425e", accent: "#8fb8de", sub: "#3f6f9e", acc2: "#f2c6d4", soft: "#e3eefa", ico: "baby-carriage", motif: "frame", print: "invite" },
+    { set: "wedding", bg: "#fbf8f3", ink: "#3d3a35", accent: "#b08d57", sub: "#86663a", acc2: "#d9c7a7", soft: "#f1e9dc", ico: "heart", motif: "rings", print: "invite" },
     { set: "carnival", bg: "#2a0845", ink: "#ffffff", accent: "#ff4f9a", acc2: "#ffd23f", soft: "#4b1474", ico: "mask", motif: "confetti", print: "poster" },
-    { set: "cleanmonday", bg: "#e8f6ff", ink: "#12395b", accent: "#ff7a45", acc2: "#2bb673", soft: "#ffffff", ico: "wind", motif: "kite", print: "flyer" }
+    { set: "cleanmonday", bg: "#e8f6ff", ink: "#12395b", accent: "#ff7a45", sub: "#b8431a", acc2: "#2bb673", soft: "#ffffff", ico: "wind", motif: "kite", print: "flyer" }
   ];
 
   // ---------- motifs (W × H page, u = the short side) ----------

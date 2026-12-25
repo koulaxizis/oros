@@ -23,7 +23,8 @@
 // nothing more.
 // apply(doc, step, env) edits a copy of a design in place and returns
 // how many elements, pages or settings changed. env: { now, newId,
-// normItem, textHeight, addBackground, addItem, findIcon, relaid,
+// normItem, textHeight, addBackground, addItem, findIcon (an icon id, or
+// a downloaded pack's icon { ico, ext: { ip }, sw, cr }), relaid,
 // newDesign, brand, notes[] }; without the helpers (the Assistant's
 // preview) it still counts.
 // Wave AC2: animation (animate, pagetime), new elements (add), the
@@ -749,7 +750,12 @@
     } else if (k === "shape") {
       spec.shp = st.shape || "rect"; spec.fc = st.fill || st.c || "#cccccc";
     } else {
-      if (k === "icon") spec.ico = env.findIcon ? env.findIcon(st.icon) : "star";
+      if (k === "icon") {
+        // PK-G (wave 4): an icon of a downloaded pack comes as { ico, ext: { ip }, sw, cr }
+        var fi = env.findIcon ? env.findIcon(st.icon) : "star";
+        if (fi && typeof fi === "object" && fi.ext && fi.ext.ip) { spec.ico = fi.ico; spec.ext = { ip: fi.ext.ip }; if (typeof fi.sw === "number") spec.sw = fi.sw; if (fi.cr) spec.cr = fi.cr; }
+        else spec.ico = typeof fi === "string" && fi ? fi : "star";
+      }
       spec.sc = st.c || st.fill || "#000000";
     }
     if (k === "text" && st.h === null && spec.size !== (st.size || TEXT_DEF.size)) {   // the style's size: the box follows

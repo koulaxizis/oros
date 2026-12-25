@@ -9,6 +9,8 @@
 // undo step), keeps what Undo needs on this device and leaves its
 // report for the card in the shell (orosAssistAtt.rb[key], as AS-RB):
 //   { ok, n, d, per: [{ name, n }], cut, made, files, notes, tok } | { failed, why }
+// ASK-1: Atelier's own chat (chat.js) calls edit with onDone, which
+// gets the same report.
 // AC2: resize with copies and create make new designs (made; Undo
 // removes them if unchanged since), export hands the files to the
 // save dialog (files).
@@ -134,6 +136,8 @@
       var id = ic[0], keys = (" " + ic[2] + " " + (ic[3] || "") + " ").toLowerCase(), sc = id === w ? 4 : id.split("-").indexOf(w) >= 0 ? 3 : keys.indexOf(" " + w + " ") >= 0 ? 2 : keys.indexOf(w) >= 0 ? 1 : 0;
       if (sc > score) { score = sc; best = id; }
     });
+    // PK-G: not a built-in icon's own name: a downloaded pack's icon of that name
+    if (score < 4 && AT.packIcon) { var pk = AT.packIcon(w); if (pk) return pk; }
     return best || "star";
   }
   function env(notes) {
@@ -221,12 +225,15 @@
   var busy = false;
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
+    // ASK-1: Atelier's own chat (chat.js) hears the report too
+    var tell = rq && typeof rq.onDone === "function" ? rq.onDone : null;
+    function report(rep) { back(key, rep); if (tell) { try { tell(rep); } catch (e) {} } }
     var chk = C.check(rq && rq.steps);
     var fresh = chk.ok && chk.steps[0].op === "create";
     var ids = rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && AT.findDoc(id); }).slice(0, 500) : [];
     if (!chk.ok || (!ids.length && !fresh) || busy) {
       AT.toast(t("as.bad"));
-      back(key, { failed: 1, why: !chk.ok ? "bad" : busy ? "busy" : "gone" });
+      report({ failed: 1, why: !chk.ok ? "bad" : busy ? "busy" : "gone" });
       return;
     }
     // AT-DUP: delete reaches Atelier only after the owner's Delete on the
@@ -240,7 +247,7 @@
       var keep = AT.removeDocs(gone.map(function (g) { return g.id; }));
       var rec0 = keep.length ? { tok: newTok(), at: Date.now(), docs: keep.map(function (d) { return { id: d.id, gone: d }; }) } : null;
       (rec0 ? put(rec0) : Promise.resolve()).then(function () {
-        back(key, { ok: 1, n: keep.length, d: keep.length, per: gone.map(function (g) { return { name: g.name, n: 1 }; }).slice(0, 50), cut: 0, made: 0, files: 0, notes: [], tok: rec0 ? rec0.tok : "" });
+        report({ ok: 1, n: keep.length, d: keep.length, per: gone.map(function (g) { return { name: g.name, n: 1 }; }).slice(0, 50), cut: 0, made: 0, files: 0, notes: [], tok: rec0 ? rec0.tok : "" });
         if (rec0) AT.toast(t(keep.length > 1 ? "home.deleted" : "toast.docDeleted", { n: keep.length }), t("btn.undo"), function () { undo({ tok: rec0.tok }); });
       });
       return;
@@ -395,6 +402,8 @@
       pics = r.pics;
       r.fails.forEach(function (f) { if (notes.indexOf(f) < 0) notes.push(f); });
     });
+    // PK-G: the downloaded icon packs, read before an icon is added
+    if (AT.packsReady && steps.some(function (s) { return s.op === "add" && s.what === "icon"; })) chain = chain.then(function () { return AT.packsReady(); }).then(null, function () {});
     if (fresh) {
       // create: the new design is made first; Undo removes it
       chain = chain.then(function () {
@@ -464,12 +473,13 @@
         if (stopped) rep.stopped = 1;
         if (saved.length && rep.ok) rep.saved = saved.slice(0, 60);
         if (outFail.length && rep.ok) rep.outFail = outFail.slice(0, 4);
-        back(key, rep);
+        report(rep);
         var msg = stopped ? t("as.stopped") : made.length && !total ? t("as.made", { n: made.length })
           : !total ? (files.length ? t("as.files", { n: files.length }) : t("as.done0"))
           : (docsChanged === 1 ? t("as.done1", { n: total }) : t("as.done", { n: total, d: docsChanged })) + (made.length ? " " + t("as.made", { n: made.length }) : "");
-        if (rec) AT.toast(msg, t("btn.undo"), function () { undo({ tok: rec.tok }); });
-        else if (!files.length) AT.toast(msg);
+        // Ask Atelier (onDone) shows the count and its own Undo in the answer
+        if (rec && !tell) AT.toast(msg, t("btn.undo"), function () { undo({ tok: rec.tok }); });
+        else if (!files.length && !tell) AT.toast(msg);
         if (files.length && !stopped) offerFiles();
       });
     }

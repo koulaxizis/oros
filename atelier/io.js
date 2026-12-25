@@ -438,9 +438,18 @@
     var film = { video: 1, gif: 1 };
     // IMG-ENC: AVIF (not with AI pictures: it could not keep the AI mark) and CMYK JPG for print
     var types = ["png", "jpg", "pdf"].concat(aiIn(doc, M.pagesInOrder(doc)) ? [] : ["avif"], ["cmyk"],window.AtelierPPTXOut ? ["pptx"] : [], window.AtelierWeb && window.AtelierZip ? ["web"] : [], window.AtelierWeb ? ["svg"] : [], AT.motion && AT.motion.canVideo() ? ["video"] : [], AT.motion ? ["gif"] : []);
+    // DCHK-1: what Check the design found, before the files are made
+    var found = AT.check ? AT.check.count(doc) : 0;
     AT.openDialog(t("exp.title"), function (body, close) {
       function render() {
         body.innerHTML = "";
+        if (found) {
+          var ck = el("p", "hint ck-warn", (found === 1 ? t("ck.n1") : t("ck.n", { n: found })) + " ");
+          var cb = el("button", "btn small", t("ck.show")); cb.type = "button";
+          cb.addEventListener("click", function () { close(); AT.check.open(); });
+          ck.appendChild(cb);
+          body.appendChild(ck);
+        }
         body.appendChild(el("div", "fld-lbl", t("exp.type")));
         var seg = el("div", "seg" + (types.length > 3 ? " wrap" : ""));
         types.forEach(function (k) {
