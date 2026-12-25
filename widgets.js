@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — widgets.js (desktop widgets, v1.7.0)
+// orOS — widgets.js (desktop widgets, v1.9.0)
 // ------------------------------------------------------------
 // A shell component, like launcher.js and qsettings.js: it runs IN the
 // shell document and keeps its own device-local storage. shell.js calls
@@ -47,6 +47,8 @@
 //     desktop: Focus / Break, Start / Pause / Resume, Skip, ±5 min. Same
 //     record as Time (oros-time-pmrun) and the same engine alarm, so
 //     Time, the smart bar's Focus card and this card always agree.
+//   • Claude activity (CLAUDE-W, P18, 1.9.0): only while orOS Gate is on;
+//     the block is widgets-claude.js, loaded when first needed.
 //
 // oros-widgets (device-local; since LOOK-1 shared between computers by the
 // shell's "look" slice, phones keep their own):
@@ -60,13 +62,13 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.8.0";
+  var VER = "1.9.0";
   var KEY = "oros-widgets";
   var START_KEY = "oros-start";
   // First steps, in order. "install" only where the browser offers it
   // or orOS already runs installed.
   var STEPS = ["note", "task", "wall", "icons", "import", "sync", "phone", "assistant", "install"];
-  var KINDS = ["start", "clock", "calendar", "today", "pomo", "weather", "media", "sync", "aiuse", "phone"];
+  var KINDS = ["start", "clock", "calendar", "today", "pomo", "weather", "media", "sync", "aiuse", "claude", "phone"];
   var DEFAULT = ["clock", "calendar", "today", "weather"];
   var WIDE = 760;
 
@@ -285,7 +287,7 @@
     var hay = fold(it.name + " " + (placeName || ""));
     return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
   }
-  var PREVIEW_PAINT = ["clock", "calendar", "today", "pomo", "weather", "phone", "sync"];
+  var PREVIEW_PAINT = ["clock", "calendar", "today", "pomo", "weather", "phone", "sync", "claude"];
 
   var model = { VER: VER, KINDS: KINDS, DEFAULT: DEFAULT, STEPS: STEPS, norm: norm, parse: parse, listOf: listOf,
                 toggle: toggle, move: move, monthGrid: monthGrid, ymdOf: ymdOf,
@@ -576,11 +578,17 @@
   function mediaLightRelease() { if (host && host.mediaLight) call(function () { host.mediaLight.tap(false); }); }
 
   // ---------- 3. Layout ----------
+  // CLAUDE-W: the Claude card shows only while orOS Gate is on.
+  var gateWas = false, gateTick = 0;
+  function gate() { var G = root.orosGate; return G && typeof G.state === "function" ? G : null; }
+  function gateOn() { var G = gate(); return !!(G && call(function () { return G.state().on; })); }
+  function shownNow(kind) { return kind !== "claude" || gateOn(); }
   function covered() { return !!call(function () { return host.running(); }); }
 
   function render() {
     if (!host) return;
-    var l = list();
+    gateWas = gateOn();
+    var l = list().filter(shownNow);
     var desk = host.desktop;
     if (!l.length) {
       if (box) { box.remove(); box = null; }
@@ -788,7 +796,7 @@
     var body = el("div", "wg-body");
     node.appendChild(body);
     if (PREVIEW_PAINT.indexOf(kind) === -1) body.appendChild(el("div", "wg-empty", t(kind === "media" ? "wg.media.none" : kind === "aiuse" ? "aiq.pv" : "wg.gal.startPv")));
-    else call(function () { PAINT[kind]({ node: node, body: body, head: el("h2"), kind: kind, key: "" }, true); });
+    else call(function () { PAINT[kind]({ node: node, body: body, head: el("h2"), kind: kind, key: "", pv: true }, true); });
     box2.appendChild(node);
     return box2;
   }
@@ -1338,8 +1346,43 @@
         }));
         b.appendChild(r);
       });
+    },
+    // CLAUDE-W: one block, painted again only when what it shows changed.
+    claude: function (c) {
+      if (!clKit) {
+        clLoad();
+        fill(c, "wait" + host.lang(), function (b) { b.appendChild(el("div", "wg-empty", "…")); });
+        return;
+      }
+      if (!c.cl) {
+        c.cl = clKit.block({ preview: !!c.pv });
+        c.body.textContent = "";
+        c.body.appendChild(c.cl.node);
+      }
+      c.cl.paint();
     }
   };
+
+  // CLAUDE-W: the block lives in widgets-claude.js, loaded when it is first
+  // needed (the card painted, the bar's panel, or the Gate on 5 s after start).
+  var clKit = null, clLoading = false, clFailAt = 0;
+  function clLoad() {
+    if (clKit || clLoading || Date.now() - clFailAt < 30000) return;
+    clLoading = true;
+    var sc = doc.createElement("script");
+    sc.src = "widgets-claude.js?v=" + VER;
+    sc.onload = function () {
+      clLoading = false;
+      var f = root.orosWidgetsClaude;
+      clKit = typeof f === "function" ? call(function () {
+        return f({ host: host, el: el, btn: btn, t: t, call: call, loc: loc, hhmm: hhmm, gate: gate });
+      }) || null : null;
+      if (!clKit) { clFailAt = Date.now(); return; }
+      if (cards.claude) { cards.claude.key = ""; cards.claude.cl = null; PAINT.claude(cards.claude); }
+    };
+    sc.onerror = function () { clLoading = false; clFailAt = Date.now(); sc.remove(); };
+    doc.head.appendChild(sc);
+  }
   // AIQ-1: aiquota.js once, from the precache; its changes repaint the card.
   var aiq = null, aiqLoad = 0;
   function aiqGet() {
@@ -1442,9 +1485,12 @@
       var m = Math.floor(Date.now() / 60000);
       if (doc.documentElement.getAttribute("data-oros-saver") === "1" && m === lastMin) return;
       lastMin = m;
+      // CLAUDE-W: the Gate turned on or off (here or on its Settings page)
+      if (++gateTick % 5 === 0 && list().indexOf("claude") !== -1 && gateOn() !== gateWas) { render(); return; }
       paintAll(false);
     }, 1000);
     if (root.orosToday && root.orosToday.onChange) root.orosToday.onChange(function () { todayAt = 0; });
+    setTimeout(function () { if (gateOn()) clLoad(); }, 5000);   // CLAUDE-W: ready for the bar's panel
     // The desktop menu (quickmenu.js) lists "Widgets…".
     (root.__orosDeskItems = root.__orosDeskItems || []).push(function () {
       return [{ label: t("wg.edit"), run: edit }];
@@ -1462,6 +1508,22 @@
     },
     attach: attach,
     edit: edit,
+    // CLAUDE-W: the same block for the smart bar's Claude panel → a node, or null
+    // (the Gate off). It repaints itself on the Gate's changes while it is shown.
+    claudeBlock: function (opts) {
+      if (!host || !gateOn()) return null;
+      if (!clKit) { clLoad(); return null; }       // the panel shows its plain rows this time
+      var b = clKit.block({ close: opts && typeof opts.close === "function" ? opts.close : null });
+      b.paint(true);
+      var G = gate(), off = null;
+      if (G && typeof G.onChange === "function") {
+        off = G.onChange(function () {
+          if (!b.node.isConnected) { if (off) off(); return; }
+          b.paint();
+        });
+      }
+      return b.node;
+    },
     // Settings › Appearance › Desktop widgets
     snapshot: function () {
       if (!host) return null;
