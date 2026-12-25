@@ -7,8 +7,8 @@
   <script>if (window.top === window.self && !/[?&]standalone\b/.test(location.search)) location.replace("../?open=automations" + (location.search || location.hash ? "&app-at=" + encodeURIComponent(location.search + location.hash) : ""));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Automations · orOS</title>
-  <link rel="stylesheet" href="../fonts.css?v=10.93.01">
-  <link rel="stylesheet" href="app.css?v=10.93.01">
+  <link rel="stylesheet" href="../fonts.css?v=10.93.02">
+  <link rel="stylesheet" href="app.css?v=10.94.00">
 </head>
 <body>
 
@@ -28,6 +28,7 @@
         <strong data-i18n="start.title">First steps</strong>
         <p data-i18n="start.text">Here are three example rules, all off. Open one to see how it reads: when something happens, what orOS does. Turn it on, change it to suit you, or delete it, and make your own with New rule.</p>
       </div>
+      <button type="button" id="gate-all" class="chip pri" hidden>Turn on Claude's rules</button>
       <ul id="list" class="rules"></ul>
       <div id="empty" class="emptybox">
         <p data-i18n="empty">No rules yet. A rule says when something happens and what orOS does then. Start from a ready-made one or make your own.</p>
@@ -90,6 +91,8 @@
           <input type="number" id="f-min" min="1" max="120" step="1" inputmode="numeric"></label>
         <label class="fld" id="days-row" hidden><span data-i18n="f.days">Days before</span>
           <input type="number" id="f-days" min="1" max="60" step="1" inputmode="numeric"></label>
+        <label class="fld" id="dir-row" hidden><span data-i18n="f.dir">Only from this folder (optional)</span>
+          <input type="text" id="f-dir" maxlength="1024" data-i18n-ph="f.dirHint" spellcheck="false" autocomplete="off"></label>
         <label class="fld" id="amount-row" hidden><span data-i18n="f.amount">Amount</span>
           <input type="text" id="f-amount" inputmode="decimal" maxlength="12"></label>
         <label class="fld" id="word-row"><span data-i18n="f.word">Only when it says (optional)</span>
@@ -103,6 +106,10 @@
           </div>
         </div>
         <div id="wd-row" class="wd" role="group" data-i18n-aria="f.days"></div>
+        <label class="fld" id="nth-row"><span data-i18n="f.nth">Which day</span>
+          <select id="f-nth"></select></label>
+        <label class="fld" id="wdn-row" hidden><span data-i18n="f.wdn">Day of the week</span>
+          <select id="f-wdn"></select></label>
         <label class="fld" id="md-row"><span data-i18n="f.md">Day of the month</span>
           <select id="f-md"></select></label>
         <label class="fld" id="date-row"><span data-i18n="f.date">Date</span>
@@ -166,10 +173,10 @@
   </dialog>
   <div id="toast" role="status"></div>
 
-  <script src="../i18n.js?v=10.93.01" data-app="automations"></script>
-  <script src="core.js?v=10.93.01"></script>
-  <script src="app.js?v=10.93.01"></script>
+  <script src="../i18n.js?v=10.93.02" data-app="automations"></script>
+  <script src="core.js?v=10.94.00"></script>
+  <script src="app.js?v=10.94.00"></script>
 
-  <script src="../pickers.js?v=10.93.01" defer></script>
+  <script src="../pickers.js?v=10.93.02" defer></script>
 </body>
 </html>
