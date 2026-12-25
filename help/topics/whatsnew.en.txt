@@ -4,7 +4,7 @@ The newest changes come first. When orOS updates itself, the update notice opens
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
 ## Version 11.15.00
-- **Reader starts with the news of the orOS makers.** The folder `From the orOS makers` brings the news of orOS and NULL JSFX in English and Greek, of koulaxizis.gr and of Γλαρόλυκοι, each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).
+- **Reader starts with the news of the orOS makers.** The folder `From the orOS makers` brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).
 
 ## Version 10.94.01
 - **The Android apps and the browser add-on also come out only after a final yes.** New builds of the orOS Android apps, Koulaxizis Apps, the F-Droid repository and the browser add-on are now published only after the maker approves them.
