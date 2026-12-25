@@ -34,7 +34,7 @@ function links(txt) {
     const txt = G.toolsPage(TOOLS, name, lang);
     const pg = H.parsePage(txt);
     assert.ok(pg.title);
-    assert.equal(pg.blocks.filter((b) => b.t === "h2").length, 3);
+    assert.equal(pg.blocks.filter((b) => b.t === "h2").length, 4);
     TOOLS.tools.forEach((t) => assert.ok(txt.includes("### " + t.name), t.id));
     links(txt).forEach((l) => assert.match(l, /^(app:[a-z0-9-]+|help:t\/[a-z0-9-]+|https:\/\/\S+)$/, l));
   });

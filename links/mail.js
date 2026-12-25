@@ -151,13 +151,17 @@
   // local:  [{ id, email, name, lang, st }] the list's subscribers here
   //         (st = Newsletter status: on | pend | off | bounce | spam)
   // remote: [{ email, name, lang, st }] everyone readMembers found
-  // opts:   { pull, push, supp(email) → true when deleted for good here }
+  // opts:   { pull, push, supp(email) → true when deleted for good here,
+  //           tag (N6): the group is the list's subscribers with this tag }
   // → { offHere: [{ id, st }], offThere: [email], add: [people],
   //     send: [people] }
   //   offHere   left on the platform: they leave here too
   //   offThere  left here (or deleted for good here): unsubscribed there
   //   add       (pull) on the platform, not here at all
   //   send      (push) confirmed here, not on the platform at all
+  //   tagHere   (tag, pull) on the platform, here without the tag: [id]
+  // With a tag only people with it are sent; leaving travels both ways
+  // for everyone (one list here, as without a tag).
   var LEFT = { off: 1, bounce: 1, spam: 1 };
   function plan(local, remote, opts) {
     opts = opts || {};
@@ -171,7 +175,9 @@
       // the same address in two parts: "left" wins over "on"
       if (!cur || (LEFT[r.st] && !LEFT[cur.st])) there[e] = r;
     });
-    var out = { offHere: [], offThere: [], add: [], send: [] };
+    var tag = typeof opts.tag === "string" ? opts.tag.trim().toLowerCase() : "";
+    var tagged = function (s) { return !tag || arr(s.tags).some(function (x) { return typeof x === "string" && x.trim().toLowerCase() === tag; }); };
+    var out = { offHere: [], offThere: [], add: [], send: [], tagHere: [] };
     Object.keys(there).sort().forEach(function (e) {
       var r = there[e], s = here[e];
       if (LEFT[r.st]) {
@@ -181,11 +187,12 @@
       if (r.st !== "on") return;
       if (supp(e) || (s && LEFT[s.st])) { out.offThere.push(e); return; }
       if (!s && opts.pull) out.add.push({ email: e, name: r.name || "", lang: r.lang || "", tags: [] });
+      else if (s && tag && opts.pull && (s.st === "on" || s.st === "pend") && !tagged(s)) out.tagHere.push(s.id);
     });
     if (opts.push) {
       Object.keys(here).sort().forEach(function (e) {
         var s = here[e];
-        if (s.st === "on" && !there[e] && !supp(e)) out.send.push({ email: e, name: oneLine(s.name, 120), lang: s.lang === "el" || s.lang === "en" ? s.lang : "" });
+        if (s.st === "on" && !there[e] && !supp(e) && tagged(s)) out.send.push({ email: e, name: oneLine(s.name, 120), lang: s.lang === "el" || s.lang === "en" ? s.lang : "" });
       });
     }
     return out;

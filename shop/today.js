@@ -108,6 +108,18 @@
           if (isObj(p)) back[k] = { o: Number(p.o) || 0, ca: Number(p.ca) || 0, rf: Number(p.rf) || 0, ra: Number(p.ra) || 0 };
         });
         if (back.month || back.year) o.back = back;
+        // Πίνακας proposals 18 and 19 (BR-TODAY-87): the active coupons
+        // (codes and counts) and the abandoned carts (counts and value),
+        // or why the shop does not send them.
+        if (isObj(x.coupons) && Array.isArray(x.coupons.rows)) o.coupons = x.coupons.rows.slice(0, 20).map(function (r) {
+          return { c: String(r.c || ""), t: String(r.t || ""), a: Number(r.a) || 0, um: Number(r.um) || 0, uy: Number(r.uy) || 0,
+                   dm: Number(r.dm) || 0, dy: Number(r.dy) || 0, lf: Number(r.lf), ex: String(r.ex || "") };
+        });
+        else if (isObj(x.err) && x.err.coupons) o.couponsErr = String(x.err.coupons);
+        if (isObj(x.carts) && isObj(x.carts.w)) o.carts = { s: String(x.carts.s || ""), to: String(x.carts.to || ""), im: Number(x.carts.im) || 0,
+                                                            w: { n: Number(x.carts.w.n) || 0, v: Number(x.carts.w.v) || 0 },
+                                                            m: { n: Number((x.carts.m || {}).n) || 0, v: Number((x.carts.m || {}).v) || 0 } };
+        else if (isObj(x.err) && x.err.carts) o.cartsErr = String(x.err.carts);
         if (typeof x.site === "string" && x.site) o.site = x.site.slice(0, 80);
         if (isObj(x.titles) && Array.isArray(x.titles.rows)) {
           o.titles = x.titles.rows.slice(0, 8).map(function (r) { return { n: String(r.n || ""), q: Number(r.q) || 0, s: Number(r.s) || 0 }; });

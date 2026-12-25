@@ -30,7 +30,7 @@
   "use strict";
 
   var VER = "1.0.0";
-  var LIM = { key: 255, val: 255, set: 120, edits: 500, tombs: 2000, name: 120, err: 200, places: 600 };
+  var LIM = { key: 255, val: 255, set: 120, edits: 500, tombs: 2000, name: 120, err: 200, places: 600, pts: 200 };
   var OPS = { create: 1, modify: 1, "delete": 1 };
   var TYPES = { n: "node", w: "way", r: "relation" };
   var ID_RE = /^[a-z0-9]{6,40}$/;
@@ -283,7 +283,7 @@
     var b = [s, w, n, e].map(function (v) { return (+v).toFixed(6); }).join(",");
     var q = "[out:json][timeout:25];(";
     POI_KEYS.forEach(function (k) { q += 'nwr["' + k + '"](' + b + ");"; });
-    return q + ");out center tags qt " + LIM.places + ";";
+    return q + ");out center meta qt " + LIM.places + ";";   // meta: last edit time (stale places, wave E7)
   }
   function parseOverpass(json) {
     var out = [];
@@ -296,7 +296,8 @@
       if (!okLat(lat) || !okLon(lon)) return;
       var tags = cleanTags(el.tags || {});
       if (!isPlace(tags)) return;
-      out.push({ t: el.type.charAt(0), id: el.id, lat: lat, lon: lon, tags: tags });
+      var ts = typeof el.timestamp === "string" ? Date.parse(el.timestamp) : NaN;
+      out.push({ t: el.type.charAt(0), id: el.id, lat: lat, lon: lon, tags: tags, ts: isFinite(ts) ? ts : 0 });
     });
     return out.slice(0, LIM.places);
   }
@@ -367,7 +368,14 @@
     if (typeof e.dev !== "string" || !DEV_RE.test(e.dev)) return null;
     if (!TYPES[e.t]) return null;
     var o = { id: e.id, m: e.m, dev: e.dev, srv: e.srv === "dev" ? "dev" : "live", op: e.op, t: e.t };
-    if (e.op === "create") {
+    if (e.op === "create" && e.t === "w") {               // wave E5: a new line or area
+      var shp = e.shp === "area" ? "area" : e.shp === "line" ? "line" : "";
+      var pts = shp ? normPts(e.pts, shp) : null;
+      if (!pts) return null;
+      o.oid = 0; o.shp = shp; o.pts = pts;
+      var c = mid(pts);
+      o.lat = c[0]; o.lon = c[1];
+    } else if (e.op === "create") {
       if (e.t !== "n" || !okLat(e.lat) || !okLon(e.lon)) return null;
       o.oid = 0;
     } else {
@@ -400,6 +408,39 @@
     var err = cleanVal(e.err, LIM.err);
     if (err) o.err = err;
     return o;
+  }
+
+  // Points of a new line (2+) or area (3+, not closed: the way closes it),
+  // repeated points dropped, at most LIM.pts.
+  function normPts(pts, shp) {
+    if (!Array.isArray(pts) || pts.length > LIM.pts + 1) return null;
+    var out = [];
+    for (var i = 0; i < pts.length; i++) {
+      var q = pts[i];
+      if (!Array.isArray(q) || !okLat(q[0]) || !okLon(q[1])) return null;
+      var r = [Math.round(q[0] * 1e7) / 1e7, Math.round(q[1] * 1e7) / 1e7], l = out[out.length - 1];
+      if (!l || l[0] !== r[0] || l[1] !== r[1]) out.push(r);
+    }
+    if (shp === "area" && out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+    if (out.length < (shp === "area" ? 3 : 2) || out.length > LIM.pts) return null;
+    return out;
+  }
+  function mid(pts) {
+    var a = 0, b = 0;
+    pts.forEach(function (q) { a += q[0]; b += q[1]; });
+    return [Math.round(a / pts.length * 1e7) / 1e7, Math.round(b / pts.length * 1e7) / 1e7];
+  }
+  // osmChange items for a new shape: untagged nodes (ids neg, neg-1, …)
+  // and the tagged way; an area repeats its first node at the end.
+  function shapeItems(e, neg) {
+    var items = [], refs = [];
+    (e.pts || []).forEach(function (q) {
+      items.push({ op: "create", type: "node", id: neg, lat: q[0], lon: q[1], tags: {} });
+      refs.push(neg--);
+    });
+    if (e.shp === "area") refs.push(refs[0]);
+    items.push({ op: "create", type: "way", id: neg, nodes: refs, tags: cleanTags(e.set) });
+    return { items: items, next: neg - 1 };
   }
 
   function normalizeEdits(data) {
@@ -454,7 +495,8 @@
     esc: esc, changesetXml: changesetXml, osmChangeXml: osmChangeXml, parseDiffResult: parseDiffResult,
     overpassQuery: overpassQuery, parseOverpass: parseOverpass,
     parseOH: parseOH, formatOH: formatOH,
-    normEdit: normEdit, normalizeEdits: normalizeEdits, mergeEdits: mergeEdits
+    normEdit: normEdit, normalizeEdits: normalizeEdits, mergeEdits: mergeEdits,
+    normPts: normPts, shapeItems: shapeItems
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosMapsPoi = api;

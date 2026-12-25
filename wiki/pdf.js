@@ -33,6 +33,7 @@
       switch (n.k) {
         case "t": out.push(Object.assign({ s: n.v }, st)); break;
         case "code": out.push(Object.assign({}, st, { s: n.v, code: true })); break;
+        case "math": out.push(Object.assign({}, st, { s: n.v, code: true })); break;   // AUT-5: LaTeX source
         case "b": runs(n.c, Object.assign({}, st, { b: true }), out); break;
         case "i": runs(n.c, Object.assign({}, st, { i: true }), out); break;
         case "s": runs(n.c, st, out); break;

@@ -1180,3 +1180,16 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .rp-w .rp-p.up { color: var(--ok, #2e8b57); }
 .rp-w .rp-p.down { color: var(--warn, #c0392b); }
 .rp-w .rp-acts { margin: 0 12px 8px; }
+/* Πίνακας proposals 18 and 19 (BR-TODAY-87): coupons and abandoned carts */
+.cp-w .cp-list { list-style: none; margin: 2px 12px 6px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cp-w .cp-row { display: grid; grid-template-columns: auto auto 1fr; gap: 0 8px; align-items: baseline; }
+.cp-w .cp-c { font-weight: 700; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.cp-w .cp-a { color: var(--text-dim); }
+.cp-w .cp-u { text-align: end; font-weight: 600; }
+.cp-w .cp-p { grid-column: 1 / -1; text-align: end; color: var(--text-dim); font-size: .85em; }
+.cp-w .cp-p.late { color: var(--warn, #c0392b); font-weight: 600; }
+.ct-w .rt-list { list-style: none; margin: 2px 12px 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ct-w .rt-row { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; }
+.ct-w .rt-k { color: var(--text-dim); }
+.ct-w .rt-v { font-weight: 600; text-align: end; }
+.ct-w .ct-since { margin: 0 12px 8px; }

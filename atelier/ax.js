@@ -97,6 +97,11 @@
     M = root.orosDK.model; T = root.orosDK.text; FX = root.orosDK.fx; MEDIA = root.orosDK.media;
     CL = root.AtelierClips; OB = root.AtelierObjects; VEC = root.orosDK.vector;
   }
+  // designkit/packs.js (wave PK-1) may be missing where only drawing is loaded
+  function packsMod() {
+    if (typeof module !== "undefined" && module.exports) return require("../designkit/packs.js");
+    return root.orosDK && root.orosDK.packs;
+  }
 
   var KINDS = ["text", "shape", "icon", "photo", "line", "table", "chart"];
   var BASE = { text: "rect", shape: "rect", icon: "rect", photo: "img", line: "line", table: "rect", chart: "rect" };
@@ -969,7 +974,50 @@
     return doc;
   }
 
+  // ---------- Pack icons and colours (wave PK-1, Canva-level plan wave 1) ----------
+  // An icon from a downloaded pack carries its own outlines in ext.ip
+  // ({ v box, f filled, p [path d] }, designkit/packs.js normIcon), so it
+  // draws on any device without the pack; a built-in icon is named by ico.
+  function iconOwn(it) {
+    var P = packsMod();
+    return P && it && it.ext && it.ext.ip ? P.normIcon(it.ext.ip) : null;
+  }
+  // The colours the elements show (fills, outlines, gradient ends and
+  // stops, table colours, text effects), lower case, most used first.
+  function lcc(c) { return typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : ""; }
+  function colorsOf(items) {
+    var n = {};
+    function add(c) { c = lcc(c); if (c) n[c] = (n[c] || 0) + 1; }
+    (items || []).forEach(function (it) {
+      var ax = it && it.ax;
+      if (!ax || ax.k === "photo") return;
+      add(ax.fc); add(ax.sc);
+      if (ax.g) { add(ax.g.a); add(ax.g.b); }
+      if (ax.tb) { add(ax.tb.ac); add(ax.tb.bf); add(ax.tb.cf); }
+      if (ax.tfx) { add(ax.tfx.color); if (ax.tfx.ow > 0) add(ax.tfx.oc); }
+      if (it.ext && it.ext.gs && Array.isArray(it.ext.gs.st)) it.ext.gs.st.forEach(function (x) { if (Array.isArray(x)) add(x[1]); });
+    });
+    return Object.keys(n).sort(function (a, b) { return n[b] - n[a] || (a < b ? -1 : 1); });
+  }
+  // Every use of colour `from` on one element becomes `to` (in place);
+  // true when something changed. The same fields as the Assistant's and
+  // the Gate's "recolor" step (commands.js): keep the two in step.
+  function recolorItem(it, from, to) {
+    from = lcc(from); to = lcc(to);
+    var ax = it && it.ax, hit = false;
+    if (!from || !to || !ax || ax.k === "photo") return false;
+    function sw(o, f) { if (o && lcc(o[f]) === from) { o[f] = to; hit = true; } }
+    sw(ax, "fc"); sw(ax, "sc");
+    if (ax.g) { sw(ax.g, "a"); sw(ax.g, "b"); }
+    if (ax.tb) { sw(ax.tb, "ac"); sw(ax.tb, "bf"); sw(ax.tb, "cf"); }
+    if (ax.tfx) { sw(ax.tfx, "color"); if (ax.tfx.ow > 0) sw(ax.tfx, "oc"); }
+    if (it.ext && it.ext.gs && Array.isArray(it.ext.gs.st)) it.ext.gs.st.forEach(function (x) { if (Array.isArray(x) && lcc(x[1]) === from) { x[1] = to; hit = true; } });
+    if (it.ext && it.ext.pfx && it.ext.pfx.sh) sw(it.ext.pfx.sh, "c");
+    return hit;
+  }
+
   var api = {
+    iconOwn: iconOwn, colorsOf: colorsOf, recolorItem: recolorItem,
     SCREEN: SCREEN, paper: paper, scaleDesign: scaleDesign,
     normLink: normLink, linkOf: linkOf, setLink: setLink, pthOf: pthOf, shapeCmds: shapeCmds, tpOf: tpOf, isCurved: isCurved, setTp: setTp, textOutlines: textOutlines, outlineText: outlineText, shapeToPath: shapeToPath,
     KINDS: KINDS, BASE: BASE, TEXT_DEF: TEXT_DEF, RD_DEF: RD_DEF, MAX_TX: MAX_TX, HEADS: HEADS,
