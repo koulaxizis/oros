@@ -191,7 +191,7 @@ export const TOOLS = [
   {
     name: "app_summary",
     description: "Worked out on the device. budget: one month's income, expenses, per category; stock: one month's units and amounts sold, per product and place; kanban: every open board with its columns (portal_step on an Author Portal step column) and card counts, late and due today, and the cards with column, due date, labels and subtasks done (with board, only that board, every column with its id); studio: the podcast shows (feed address, episodes, how many have their file) and every episode with show, number, date and whether its file is made (with show, only that show; read only, publishing is always the owner's own tap in Studio). " +
-      "The other apps list_apps marks with app_summary (GATE-ACT): todo (open, late, due today per list; with list every task with a ref), calendar (labels; with month or label the events with a ref), notes (notebooks and pages with refs), bookmarks, contacts (no phone or e-mail), shelf, library, timesheet (hours per project of a month), crm (with partner: everything open with them), meals (recipes, this and next week's plan, pantry near best-before), travel (trips, what is left to pack, the itinerary of trips not over), plants (every plant with its next care days), garage (vehicles with km and this year's costs, renewals and service plans with due day and level), habits (schedule, today, streak, score), scanpdf (signature requests and their status; never an e-mail or link), transfer (the History; never the files), whiteboard (boards and the texts of their notes and shapes; with board only that board), mail (a personal app: unread per account and folder and the newest 20 messages with refs; only while orOS is open), all read only, and for the rest what is late, today and in the next days. dashboard (when list_apps names it): the owner's whole Dashboard now (what needs them first in the Dashboard's order, late, today, the next days, the 30-day cash unless the owner hides amounts), only rows of the apps you may read; read only, only while orOS is open.",
+      "The other apps list_apps marks with app_summary (GATE-ACT): todo (open, late, due today per list; with list every task with a ref), calendar (labels; with month or label the events with a ref), notes (notebooks and pages with refs), bookmarks, contacts (no phone or e-mail), shelf, library, timesheet (hours per project of a month), crm (with partner: everything open with them), meals (recipes, this and next week's plan, pantry near best-before), travel (trips, what is left to pack, the itinerary of trips not over), plants (every plant with its next care days), garage (vehicles with km and this year's costs, renewals and service plans with due day and level), habits (schedule, today, streak, score), scanpdf (signature requests and their status; never an e-mail or link), transfer (the History; never the files), whiteboard (boards and the texts of their notes and shapes; with board only that board), mail (a personal app: unread per account and folder and the newest 20 messages with refs; only while orOS is open), all read only, and for the rest what is late, today and in the next days. atelier, photolab (RC-LIST): the automations saved in the app (name, every step in words and as data, steps this orOS cannot run, last change, and saved_from_draft_of with saved_at when the owner saved a draft of propose_automation; they run only when the owner starts them with Run in the app, so there is no on/off and no last run); layout: its documents and, under automations, its saved automations. Read only. change_history lists each automation the owner saved from a propose_automation draft too. dashboard (when list_apps names it): the owner's whole Dashboard now (what needs them first in the Dashboard's order, late, today, the next days, the 30-day cash unless the owner hides amounts), only rows of the apps you may read; read only, only while orOS is open.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1418,6 +1418,8 @@ export function whoGot(ans) {
   const k = typeof ans.k === "string" && WHERE[ans.k] ? ans.k : a.h ? "tray" : a.v ? "screen" : "back";
   return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout" };
 }
+// GATE-SRC: file reads whose answer names the orOS that gave it
+export const FILE_SRC = ["files_list", "files_read", "file_hash", "files_link"];
 const READ_TOOLS = ["app_summary", "change_history", "files_list", "files_read", "file_hash", "gate_tools", "files_link"];
 export function isChangeTool(n) {
   return typeof n === "string" && !READ_ONLY[n] && READ_TOOLS.indexOf(n) < 0 && !/^(read_|list_|search_)/.test(n);
@@ -3579,6 +3581,7 @@ export class GateBox {
       if (o.cqa.length) this.qChanged(ws);            // GATE-INBOX: answered here, gone everywhere
       return;
     }
+    if (o && typeof o.qro === "string" && typeof o.qrr === "string" && o.r === undefined) { await this.fillResult(ws, o.qro, o.qrr); return; }   // GATE-WHY
     if (o && typeof o.clm === "string" && o.r === undefined) { await this.claim(ws, o.clm, o.rel === 1); return; }   // GATE-ONCE
     if (o && o.qls === 1 && o.r === undefined) { await this.askList(ws); return; }                  // GATE-INBOX
     if (o && Array.isArray(o.cqd) && o.r === undefined) { await this.askSeen(ws, o.cqd, "dl"); return; }
@@ -4294,6 +4297,18 @@ export class GateBox {
     const rs = cqr && typeof cqr === "object" && !Array.isArray(cqr) ? cqr : {};
     await this.keepResults(keys.map((k) => ({ id: k.slice(2), r: typeof rs[k.slice(2)] === "string" && rs[k.slice(2)].length <= GATE_LIMITS.cqrChars ? rs[k.slice(2)] : undefined })));
     await this.st.delete(keys);
+  }
+  // GATE-WHY (2026-12-23): a live call's late answer said only ok 0 (its text
+  // is never kept at rest); the device sends that outcome sealed right after,
+  // and it fills the change's row, never one that has an outcome already.
+  async fillResult(ws, id, r) {
+    if (!/^[A-Za-z0-9_-]{8,24}$/.test(id) || r.length > GATE_LIMITS.cqrChars) return;
+    const m = await this.meta();
+    if (!m || !devList(m).some((d) => d.th === attOf(ws).th)) return;
+    const was = await this.st.get("qr:" + id);
+    if (!was || typeof was.h !== "string" || typeof was.r === "string") return;
+    was.r = r;
+    await this.st.put("qr:" + id, was);
   }
   // KB-QRES: rows leaving the queue → qr:<id> (only rows still there), pruned to qrMs / qr
   async keepResults(list) {
@@ -5081,7 +5096,10 @@ export class GateBox {
     // LY-G6: what was taken back from the box goes with the device's answer
     if (undoPre && typeof ans.c === "string") ans.c = "[Taken back from the waiting list: " + JSON.stringify(undoPre) + "]\n" + ans.c;
     // GATE-WHO2: a change's result (or its time-out) names the orOS that got it
-    if (by0 && !ans.who && isChangeTool(p.name)) ans.who = byNote(by0, ans);
+    // GATE-SRC (2026-12-23): a file read says which orOS answered too: two open
+    // devices can hold different versions of a file for a while (one has not
+    // synced yet), so a listing and a read from different devices disagreed
+    if (by0 && !ans.who && (isChangeTool(p.name) || FILE_SRC.indexOf(p.name) >= 0)) ans.who = byNote(by0, ans);
     if (!ans.ok) {
       const why = ans.e === "closed" ? "orOS is not open on the owner's gate device, or the gate is off. Ask the owner to open orOS." + tag :
                   ans.e === "timeout" && typeof ans.c === "string" ? ans.c.slice(0, 2000) :
