@@ -784,6 +784,8 @@
 
     // DCHK-1: Check the design (check.js, no AI)
     if (AT.check && AT.doc) AT.check.section(body);
+    // DTR-1: Translate the design (translate.js, on the device)
+    if (AT.translateDesign && AT.doc) AT.translateDesign.section(body, function (title) { return sec(title); });
 
     // which AI
     var s4 = sec();

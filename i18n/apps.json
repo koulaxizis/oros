@@ -38,7 +38,8 @@
     "atelier/sources.js",
     "atelier/templates-more.js",
     "atelier/templates-sets.js",
-    "atelier/templates.js"
+    "atelier/templates.js",
+    "atelier/translate.js"
    ]
   },
   {

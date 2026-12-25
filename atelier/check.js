@@ -13,6 +13,14 @@
 //   - empty: a text box with no words
 //   - lowres: a photo that prints under 150 dpi as placed (print only)
 //   - overlap: two texts on top of each other
+//   wave 7 (B3 full):
+//   - trim: on a print design, a text or icon closer than 3 mm to the
+//     trim edge (the cutter may take it); Fix moves it in
+//   - fonts: more than 3 font families in one design (no Fix: which
+//     to keep is the designer's choice)
+//   - align: an element almost lined up (under 0.5 % of the short
+//     side away, across) with the page's middle or another element's
+//     edge or middle; Fix lines it up exactly
 // Each finding names its element; Fix (where there is one) changes
 // only that element, in one undoable step: a readable colour from the
 // design's own colours (else near-black or white), the smallest
@@ -26,6 +34,7 @@
   var HEX = /^#[0-9a-f]{6}$/i;
   var PT_PER_MM = 72 / 25.4;
   var KINDS_IN = { text: 1, icon: 1, table: 1, chart: 1 };
+  var SAFE_MM = 3, PT_MM = 72 / 25.4, MAX_FONTS = 3;
 
   function rgb(c) {
     var n = parseInt(c.slice(1), 16);
@@ -118,6 +127,39 @@
   }
 
   // doc → [{ k, id, pg, page (1 = first), v (the value found), fix: bool }]
+  // one design: its text font families, the least used of a set
+  function fontsOf(doc) {
+    var n = {}, first = {};
+    (doc.items || []).forEach(function (it) {
+      if (!shown(it) || it.ax.k !== "text" || !String(it.ax.tx || "").trim()) return;
+      var f = String(it.ax.font || "").toLowerCase();
+      n[f] = (n[f] || 0) + 1;
+      if (!first[f]) first[f] = it.id;
+    });
+    return { n: n, first: first };
+  }
+  // scattered decorations line up by chance: only texts, photos, tables
+  // and charts are held to it (against anything on the page)
+  var ALIGNABLE = { text: 1, photo: 1, table: 1, chart: 1 };
+  // a near miss across: tol/10 < |d| < tol between the element's left /
+  // middle / right and the page's middle or another element's
+  // left / middle / right; one already lined up (≤ tol/10) is fine
+  function nearLine(it, others, W, H, tol) {
+    if (it.rot) return null;
+    var xs = [it.x, it.x + it.w / 2, it.x + it.w], tx = [{ v: W / 2, w: "" }];
+    others.forEach(function (o) { if (!o.rot) [o.x, o.x + o.w / 2, o.x + o.w].forEach(function (v) { tx.push({ v: v, w: o.id }); }); });
+    // already lined up with something: nothing to say
+    if (xs.some(function (v) { return tx.some(function (o) { return Math.abs(o.v - v) <= tol / 10; }); })) return null;
+    var best = null;
+    xs.forEach(function (v) {
+      tx.forEach(function (o) {
+        var d = o.v - v, a = Math.abs(d);
+        if (a > tol / 10 && a < tol && (!best || a < Math.abs(best.d))) best = { axis: "x", d: d, w: o.w };
+      });
+    });
+    return best;
+  }
+
   function run(doc) {
     var out = [], W = doc.setup.w, H = doc.setup.h, bleed = isPrint(doc) ? (doc.setup.bleed || 0) : 0, tol = shortSide(doc) * 0.01;
     var pageBox = { x0: -bleed, y0: -bleed, x1: W + bleed, y1: H + bleed };
@@ -148,12 +190,31 @@
           var d = ppi(it);
           if (d && d < 150) add("lowres", d, false);
         }
+        if (isPrint(doc) && (k === "text" || k === "icon") && !it.rot) {
+          var safe = SAFE_MM * PT_MM;
+          var inside = b.x0 >= -tol && b.y0 >= -tol && b.x1 <= W + tol && b.y1 <= H + tol;
+          if (inside && (b.x0 < safe || b.y0 < safe || b.x1 > W - safe || b.y1 > H - safe) && b.x1 - b.x0 <= W - 2 * safe && b.y1 - b.y0 <= H - 2 * safe) add("trim", SAFE_MM, true);
+        }
+      });
+      // almost lined up: the topmost first, and a pair is said once (at the one on top)
+      list.slice().sort(function (a, b) { return (b.z || 0) - (a.z || 0); }).forEach(function (it) {
+        if (it.ax.bg || !ALIGNABLE[it.ax.k] || it.lk) return;
+        var nl = nearLine(it, list.filter(function (o) { return o !== it && !o.ax.bg; }), W, H, shortSide(doc) * 0.005);
+        if (nl && !out.some(function (f) { return f.k === "align" && f.id === nl.w && f.w === it.id; })) out.push({ k: "align", id: it.id, pg: p.id, page: pi + 1, v: 0, fix: true, axis: nl.axis, d: nl.d, w: nl.w });
       });
       for (var i = 0; i < texts.length; i++) for (var j = i + 1; j < texts.length; j++) {
         var a = texts[i], c = texts[j], s = inter(a.b, c.b);
         if (s > 0.2 * Math.min(area(a.b), area(c.b))) out.push({ k: "overlap", id: c.it.z > a.it.z ? c.it.id : a.it.id, other: c.it.z > a.it.z ? a.it.id : c.it.id, pg: p.id, page: pi + 1, v: 0, fix: false });
       }
     });
+    // too many font families: said once, at a text of the least used one
+    var F = fontsOf(doc), fams = Object.keys(F.n);
+    if (fams.length > MAX_FONTS) {
+      var least = fams.slice().sort(function (a, b) { return F.n[a] - F.n[b] || (a < b ? -1 : 1); })[0];
+      var at = (doc.items || []).filter(function (it) { return it.id === F.first[least]; })[0];
+      var pg = pagesOf(doc).map(function (p) { return p.id; });
+      out.push({ k: "fonts", id: at.id, pg: at.pg, page: pg.indexOf(at.pg) + 1, v: fams.length, fix: false });
+    }
     return out;
   }
 
@@ -184,12 +245,22 @@
       if (b.y0 < my) dy = my - b.y0; else if (b.y1 > H - my) dy = H - my - b.y1;
       if (!dx && !dy) return false;
       it.x += dx; it.y += dy;
+    } else if (f.k === "trim") {
+      var bt = box(it), sf = SAFE_MM * PT_MM + shortSide(doc) * 0.01, tx = 0, ty = 0;
+      if (bt.x1 - bt.x0 > W - 2 * sf || bt.y1 - bt.y0 > H - 2 * sf) return false;
+      if (bt.x0 < sf) tx = sf - bt.x0; else if (bt.x1 > W - sf) tx = W - sf - bt.x1;
+      if (bt.y0 < sf) ty = sf - bt.y0; else if (bt.y1 > H - sf) ty = H - sf - bt.y1;
+      if (!tx && !ty) return false;
+      it.x += tx; it.y += ty;
+    } else if (f.k === "align") {
+      if (!(f.axis === "x" || f.axis === "y") || !(Math.abs(f.d) > 0) || Math.abs(f.d) > shortSide(doc) * 0.005 + 1e-9) return false;
+      if (f.axis === "x") it.x += f.d; else it.y += f.d;
     } else return false;
     if (env.touch) env.touch(it);
     return true;
   }
 
-  var api = { run: run, fix: fix, ratio: ratio, behind: behind, readable: readable, minSize: minSize, ppi: ppi };
+  var api = { run: run, fix: fix, nearLine: nearLine, fontsOf: fontsOf, ratio: ratio, behind: behind, readable: readable, minSize: minSize, ppi: ppi };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.AtelierCheck = api;
 
@@ -200,7 +271,7 @@
   var STR = {
     en: {
       "ck.h": "Check the design",
-      "ck.hint": "Looks for texts that are hard to read, too small or off the page, empty boxes and photos too small for print.",
+      "ck.hint": "Looks for texts that are hard to read, too small, off the page or too near the cut, empty boxes, photos too small for print, too many fonts and things almost lined up.",
       "ck.go": "Check", "ck.ok": "Nothing to fix: this design is good to go.",
       "ck.n": "{n} things to check", "ck.n1": "1 thing to check",
       "ck.fix": "Fix", "ck.fixAll": "Fix all ({n})", "ck.fixed": "Fixed {n}", "ck.show": "Show",
@@ -211,11 +282,14 @@
       "ck.k.empty": "An empty text box.",
       "ck.k.lowres": "Prints at {v} dpi: blurry on paper. Use a bigger picture (300 dpi is best).",
       "ck.k.overlap": "Two texts lie on top of each other.",
+      "ck.k.trim": "Too close to the edge: under {v} mm from where the paper is cut.",
+      "ck.k.fonts": "{v} fonts in one design: two or three look tidier.",
+      "ck.k.align": "Almost lined up with something: a little off.",
       "ck.page": "Page {n}", "ck.text": "Text", "ck.elem": "Element"
     },
     el: {
       "ck.h": "Έλεγχος σχεδίου",
-      "ck.hint": "Βρίσκει κείμενα που διαβάζονται δύσκολα, είναι πολύ μικρά ή βγαίνουν από τη σελίδα, άδεια πλαίσια και φωτογραφίες πολύ μικρές για εκτύπωση.",
+      "ck.hint": "Βρίσκει κείμενα που διαβάζονται δύσκολα, είναι πολύ μικρά, βγαίνουν από τη σελίδα ή είναι πολύ κοντά στο κόψιμο, άδεια πλαίσια, φωτογραφίες πολύ μικρές για εκτύπωση, πολλές γραμματοσειρές και ό,τι είναι σχεδόν στοιχισμένο.",
       "ck.go": "Έλεγχος", "ck.ok": "Τίποτα προς διόρθωση: το σχέδιο είναι έτοιμο.",
       "ck.n": "{n} σημεία για έλεγχο", "ck.n1": "1 σημείο για έλεγχο",
       "ck.fix": "Διόρθωση", "ck.fixAll": "Διόρθωση όλων ({n})", "ck.fixed": "Διορθώθηκαν {n}", "ck.show": "Δείξε",
@@ -226,6 +300,9 @@
       "ck.k.empty": "Άδειο πλαίσιο κειμένου.",
       "ck.k.lowres": "Τυπώνεται στα {v} dpi: θολό στο χαρτί. Βάλε μεγαλύτερη εικόνα (ιδανικά 300 dpi).",
       "ck.k.overlap": "Δύο κείμενα πέφτουν το ένα πάνω στο άλλο.",
+      "ck.k.trim": "Πολύ κοντά στην άκρη: λιγότερο από {v} mm από εκεί που κόβεται το χαρτί.",
+      "ck.k.fonts": "{v} γραμματοσειρές σε ένα σχέδιο: δύο ή τρεις δείχνουν πιο προσεγμένο.",
+      "ck.k.align": "Σχεδόν στοιχισμένο με κάτι: λίγο στραβά.",
       "ck.page": "Σελίδα {n}", "ck.text": "Κείμενο", "ck.elem": "Στοιχείο"
     }
   };

@@ -216,6 +216,35 @@
     });
   }
 
+  // one photo's picture, enlarged k times (2 or 4) → the new asset
+  // { id, w, h } (null when it is at the size limit already); the
+  // caller puts it in the design. status(phase "get"|"run", percent).
+  // Also the Assistant's and orOS Gate's command enlarge (assist.js).
+  function enlargeOne(it, want, signal, status) {
+    status = status || function () {};
+    var CUT = root.AtelierCutout, limit = phone() ? PHONE_LIMIT : LIMIT, src = null, U = null, S = null;
+    if (!CUT) return Promise.reject(new Error("cutout"));
+    return script("../photolab/upscale.js").then(function () {
+      U = root.PhotoLab && root.PhotoLab.upscale; S = spec(CUT, U);
+      return A.load(it.a);
+    }).then(function (pic) {
+      if (!pic) throw new Error(t("ai.noPic"));
+      src = pixels(pic);
+      if (!fit(src.w, src.h, want, limit)) return null;
+      return CUT.filesOf(S, MODEL_MB, function (p) { status("get", Math.round(p * 100)); }, signal).then(function (files) {
+        status("run", 0);
+        return worker(files);
+      }).then(function (w) {
+        var k = fit(src.w, src.h, want, limit);
+        return runIn(w, { w: src.w, h: src.h, data: src.data }, k.k, function (done, total) { status("run", Math.round(done / total * 100)); }, signal);
+      }).then(function (img) {
+        return toBlob(img, src.alpha).then(function (blob) {
+          var nm = (it.nm || "picture").replace(/\.[a-z0-9]+$/i, "") + "-x" + want + (src.alpha ? ".png" : ".jpg");
+          return A.importFile(new File([blob], nm, { type: blob.type }));
+        });
+      }).then(function (r) { AT.noteUpload(r.id); return r; });
+    });
+  }
   function enlarge(id) {
     var it = photoOf(id);
     if (!it) { AT.toast(t("ai.cutHint")); return; }
@@ -260,30 +289,15 @@
           if (!f || busy) return;
           busy = true; go.disabled = true;
           stat.textContent = have ? t("pa.run", { p: 0 }) : t("pa.get", { p: 0 });
-          var src = null;
-          A.load(it.a).then(function (pic) {
-            if (!pic) throw new Error(t("ai.noPic"));
-            src = pixels(pic);
-            return CUT.filesOf(S, MODEL_MB, function (p) { if (!have) stat.textContent = t("pa.get", { p: Math.round(p * 100) }); }, ctl.signal);
-          }).then(function (files) {
-            have = true;
-            stat.textContent = t("pa.run", { p: 0 });
-            return worker(files);
-          }).then(function (w) {
-            var k = fit(src.w, src.h, want, limit);
-            if (!k) throw new Error(t("pa.max"));
-            return runIn(w, { w: src.w, h: src.h, data: src.data }, k.k, function (done, total) {
-              stat.textContent = t("pa.run", { p: Math.round(done / total * 100) });
-            }, ctl.signal);
-          }).then(function (img) {
-            return toBlob(img, src.alpha).then(function (blob) {
-              var nm = (it.nm || "picture").replace(/\.[a-z0-9]+$/i, "") + "-x" + want + (src.alpha ? ".png" : ".jpg");
-              return A.importFile(new File([blob], nm, { type: blob.type }));
-            });
+          enlargeOne(it, want, ctl.signal, function (ph, p) {
+            if (ph === "get" && !have) stat.textContent = t("pa.get", { p: p });
+            if (ph === "run") { have = true; stat.textContent = t("pa.run", { p: p }); }
+          }).then(function (r) {
+            if (!r) throw new Error(t("pa.max"));
+            return r;
           }).then(function (r) {
             if (ctl.signal.aborted) return;
             close();
-            AT.noteUpload(r.id);
             AT.editItems([id], function (x) { x.a = r.id; x.iw = r.w; x.ih = r.h; });
             AT.toast(t("pa.done", { w: r.w, h: r.h }), t("btn.undo"), AT.undo);
             AT.renderDrawer();
@@ -457,5 +471,5 @@
     dlg.addEventListener("close", function () { stopped = true; pct.f = null; }, { once: true });
   }
 
-  AT.photoAI = { enlarge: enlarge, altBox: altBox, saveAlt: saveAlt, grabText: grabText };
+  AT.photoAI = { enlarge: enlarge, enlargeOne: enlargeOne, altBox: altBox, saveAlt: saveAlt, grabText: grabText };
 })(typeof window !== "undefined" ? window : this);

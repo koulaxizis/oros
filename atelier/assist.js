@@ -39,7 +39,7 @@
   var STR = {
     en: {
       "as.working": "The Assistant is changing {n} designs…", "as.working1": "The Assistant is changing the design…",
-      "as.cutting": "Background {i} of {n}…", "as.coloring": "Colouring {i} of {n}…", "as.stop": "Stop",
+      "as.cutting": "Background {i} of {n}…", "as.coloring": "Colouring {i} of {n}…", "as.enlarging": "Enlarging {i} of {n}…", "as.stop": "Stop",
       "as.done": "The Assistant changed {n} things in {d} designs.", "as.done1": "The Assistant changed {n} things in the design.",
       "as.done0": "Nothing needed changing.", "as.bad": "The Assistant's request could not be read. Nothing was changed.",
       "as.undone": "The Assistant's change was undone.", "as.changed": "These designs were changed since, so the Assistant's change was not undone.",
@@ -49,7 +49,7 @@
     },
     el: {
       "as.working": "Ο Βοηθός αλλάζει {n} σχέδια…", "as.working1": "Ο Βοηθός αλλάζει το σχέδιο…",
-      "as.cutting": "Φόντο {i} από {n}…", "as.coloring": "Χρωματισμός {i} από {n}…", "as.stop": "Διακοπή",
+      "as.cutting": "Φόντο {i} από {n}…", "as.coloring": "Χρωματισμός {i} από {n}…", "as.enlarging": "Μεγέθυνση {i} από {n}…", "as.stop": "Διακοπή",
       "as.done": "Ο Βοηθός άλλαξε {n} στοιχεία σε {d} σχέδια.", "as.done1": "Ο Βοηθός άλλαξε {n} στοιχεία στο σχέδιο.",
       "as.done0": "Δεν χρειάστηκε καμία αλλαγή.", "as.bad": "Το αίτημα του Βοηθού δεν διαβάστηκε. Δεν άλλαξε τίποτα.",
       "as.undone": "Η αλλαγή του Βοηθού αναιρέθηκε.", "as.changed": "Τα σχέδια άλλαξαν στο μεταξύ, γι' αυτό η αλλαγή του Βοηθού δεν αναιρέθηκε.",
@@ -151,7 +151,9 @@
       newDesign: function (o) { return AX.newDesign(o, AT.now()); },
       // vector wave V5: texts to outlines, library shapes to their own outline
       textOutline: function (doc, it, nw) { var r = AX.outlineText(doc, it, nw); return !!(r && r.ids.length); },
-      toPath: function (doc, it) { return AX.shapeToPath(it); }
+      toPath: function (doc, it) { return AX.shapeToPath(it); },
+      // checkfix (DCHK-1)
+      check: window.AtelierCheck
     };
   }
   function cutPhotos(doc, st) {
@@ -372,6 +374,38 @@
               });
             });
             return c3;
+          }
+          if (st.op === "enlarge") {
+            // PAI-1: Real-ESRGAN on the device, one photo after the other
+            var ej = [];
+            works.forEach(function (o) { C.pick(o.w, st).forEach(function (it) { if (it.ax.k === "photo" && !it.ax.vid && it.a) ej.push({ o: o, it: it }); }); });
+            if (!ej.length) return;
+            if (!AT.photoAI || !AT.photoAI.enlargeOne) { if (notes.indexOf("noEnlarge") < 0) notes.push("noEnlarge"); return; }
+            var c5 = Promise.resolve();
+            ej.forEach(function (j, i) {
+              c5 = c5.then(function () {
+                if (ctl.signal.aborted) return;
+                if (stat) stat.textContent = t("as.enlarging", { i: i + 1, n: ej.length });
+                return AT.photoAI.enlargeOne(j.it, st.factor || 2, ctl.signal).then(function (r) {
+                  if (!r) return;
+                  j.it.a = r.id; j.it.iw = r.w; j.it.ih = r.h; j.it.m = Math.max(AT.now(), (j.it.m || 0) + 1);
+                  j.o.k++;
+                }, function () { if (notes.indexOf("noEnlarge") < 0) notes.push("noEnlarge"); });
+              });
+            });
+            return c5;
+          }
+          if (st.op === "translate") {
+            // DTR-1: on the device, each design in place (duplicate first keeps the original)
+            if (!AT.translateDesign) { if (notes.indexOf("noTranslate") < 0) notes.push("noTranslate"); return; }
+            var c6 = Promise.resolve();
+            works.forEach(function (o) {
+              c6 = c6.then(function () {
+                if (ctl.signal.aborted) return;
+                return AT.translateDesign.translateDoc(o.w, st.to, { signal: ctl.signal, status: function (x) { if (stat) stat.textContent = x; } }).then(function (n) { o.k += n; }, function () { if (notes.indexOf("noTranslate") < 0) notes.push("noTranslate"); });
+              });
+            });
+            return c6;
           }
           if (st.op === "colorize") {
             // SC: colours on the device (smartpick.js, loaded when needed)

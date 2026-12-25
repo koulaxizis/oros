@@ -639,7 +639,10 @@
       "ed.undoWait": "No answer came back. Open the app and try again.", "ed.undoChanged": "Not undone: it was changed in {app} since.", "ed.undoGone": "There is nothing left to undo in {app}.",
       "ed.nIds": "{n} picked", "ed.note.maxPages": "Some pages were not added: a design holds at most 999 pages.", "ed.note.lastPage": "Not every page can be removed: one stays.",
       "ed.note.photoBg": "Pages with a photo as their background keep it.", "ed.note.noPicture": "A picture could not be read, so it was left out.", "ed.note.screenBleed": "Bleed is for print designs (in mm) only.", "ed.note.locked": "Locked elements were left as they are.",
-      "ed.note.noCut": "Background removal is not available on this device.", "ed.op.replace": "Replace text", "ed.op.settext": "New text", "ed.op.textstyle": "Text style",
+      "ed.note.noCut": "Background removal is not available on this device.",
+      "ed.op.enlarge": "Enlarge photos", "ed.op.alttext": "Photo description", "ed.op.checkfix": "Check and fix", "ed.op.translate.atelier": "Translate the design", "ed.f.factor": "times",
+      "ed.note.noEnlarge": "Enlarging photos did not work on this device (the model did not download or did not run).",
+      "ed.note.noTranslate": "Translating did not work on this device (the translation files did not download or this browser cannot run them).", "ed.op.replace": "Replace text", "ed.op.settext": "New text", "ed.op.textstyle": "Text style",
       "ed.op.recolor": "Replace colour", "ed.op.colors": "Colours", "ed.op.photo": "Photos", "ed.op.cutout": "Remove backgrounds", "ed.op.place": "Position and size",
       "ed.op.align": "Align", "ed.op.arrange": "Layers", "ed.op.remove": "Remove", "ed.op.pages": "Add pages", "ed.op.delpages": "Remove pages", "ed.op.movepage": "Move page",
       "ed.op.bg": "Page background", "ed.op.bleed": "Bleed", "ed.op.rename": "Rename", "ed.f.ids": "elements:", "ed.f.pages": "pages", "ed.f.what": "on", "ed.f.has": "with",
@@ -1511,7 +1514,10 @@
       "ed.undoWait": "Δεν ήρθε απάντηση. Άνοιξε την εφαρμογή και δοκίμασε ξανά.", "ed.undoChanged": "Δεν αναιρέθηκε: άλλαξε στο μεταξύ ({app}).", "ed.undoGone": "Δεν έμεινε κάτι για αναίρεση ({app}).",
       "ed.nIds": "{n} επιλεγμένα", "ed.note.maxPages": "Κάποιες σελίδες δεν προστέθηκαν: ένα σχέδιο έχει έως 999 σελίδες.", "ed.note.lastPage": "Δεν αφαιρούνται όλες οι σελίδες: μία μένει.",
       "ed.note.photoBg": "Οι σελίδες με φωτογραφία για φόντο την κρατούν.", "ed.note.noPicture": "Μια εικόνα δεν διαβάστηκε, οπότε έμεινε έξω.", "ed.note.screenBleed": "Το bleed υπάρχει μόνο σε σχέδια για εκτύπωση (σε mm).", "ed.note.locked": "Τα κλειδωμένα στοιχεία έμειναν όπως ήταν.",
-      "ed.note.noCut": "Η αφαίρεση φόντου δεν είναι διαθέσιμη σε αυτή τη συσκευή.", "ed.op.replace": "Αντικατάσταση κειμένου", "ed.op.settext": "Νέο κείμενο",
+      "ed.note.noCut": "Η αφαίρεση φόντου δεν είναι διαθέσιμη σε αυτή τη συσκευή.",
+      "ed.op.enlarge": "Μεγέθυνση φωτογραφιών", "ed.op.alttext": "Περιγραφή φωτογραφίας", "ed.op.checkfix": "Έλεγχος και διόρθωση", "ed.op.translate.atelier": "Μετάφραση σχεδίου", "ed.f.factor": "φορές",
+      "ed.note.noEnlarge": "Η μεγέθυνση φωτογραφιών δεν έγινε σε αυτή τη συσκευή (το μοντέλο δεν κατέβηκε ή δεν έτρεξε).",
+      "ed.note.noTranslate": "Η μετάφραση δεν έγινε σε αυτή τη συσκευή (τα αρχεία μετάφρασης δεν κατέβηκαν ή αυτός ο browser δεν μπορεί να τα τρέξει).", "ed.op.replace": "Αντικατάσταση κειμένου", "ed.op.settext": "Νέο κείμενο",
       "ed.op.textstyle": "Μορφή κειμένου", "ed.op.recolor": "Αντικατάσταση χρώματος", "ed.op.colors": "Χρώματα", "ed.op.photo": "Φωτογραφίες", "ed.op.cutout": "Αφαίρεση φόντου",
       "ed.op.place": "Θέση και μέγεθος", "ed.op.align": "Στοίχιση", "ed.op.arrange": "Επίπεδα", "ed.op.remove": "Αφαίρεση", "ed.op.pages": "Προσθήκη σελίδων",
       "ed.op.delpages": "Αφαίρεση σελίδων", "ed.op.movepage": "Μετακίνηση σελίδας", "ed.op.bg": "Φόντο σελίδας", "ed.op.bleed": "Bleed", "ed.op.rename": "Μετονομασία",
@@ -14991,7 +14997,7 @@
   // GATE-UPD-BG: the shell asks before an update restart whether a job still runs here
   try { if (GATE && shell()) shell().__orosGateBusy = function () { return gateJobs.some(function (j) { return j.state === "running"; }); }; } catch (e) {}
   // AI-JOB: the image AI steps that may wait minutes, per app
-  var AI_SLOW = { photolab: ["generate", "fill", "expand", "upscale", "nobg", "portrait", "colorize", "smartselect"], atelier: ["cutout"] };
+  var AI_SLOW = { photolab: ["generate", "fill", "expand", "upscale", "nobg", "portrait", "colorize", "smartselect"], atelier: ["cutout", "enlarge", "translate"] };
   function jobsForModel() {
     var now = Date.now(), wp = attStore.rbp && typeof attStore.rbp === "object" ? attStore.rbp : {};
     // MT-ASR: a long job stays listed while it runs and for an hour after it ended
