@@ -3139,22 +3139,24 @@
   // sees it in plain words and opens it in the Automations editor,
   // where they check and save it; nothing is saved by this call.
   // Passwords is never a source or a target (AUTO-4).
-  var RULE_WHEN = ["day", "month", "year", "once", "open", "notice", "event"];
+  var RULE_WHEN = ["day", "month", "year", "once", "open", "notice", "event", "manual"];
   var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record"];
   // BR-EV-2 (2026-11-17): events of Forms, Billing, Kanban, Stock, Scan PDF and Transfer.
   var RULE_EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file",
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
-                     "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received"];
+                     "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received",
+                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict"];   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
   var TOOL_RULE = {
     name: "propose_rule",
     description: "Write an automation rule for the Automations app: when something happens, do some steps. " +
       "when.type: day (every day, or only on weekdays; at HH:MM), month (day_of_month 1-31, -1 = last day; at), year (date MM-DD; at), " +
-      "once (date YYYY-MM-DD; at), open (when orOS opens), notice (a notice arrives from app, any app when app is empty; word = only when it has this word), " +
+      "once (date YYYY-MM-DD; at), open (when orOS opens), manual (only when the owner taps Run), notice (a notice arrives from app, any app when app is empty; word = only when it has this word), " +
       "event (event: todo.done = a task is done, habits.done = a habit is ticked, water.goal = the water goal is reached, fitness.done = a workout ends, webhook.in = the incoming webhook set up in Automations gets a message, bridge.pdf / bridge.photo / bridge.file = a new PDF, photo or other file lands in a folder Bridge watches on the computer; timesheet.start / timesheet.stop = a Timesheet timer starts / stops; event.soon = minutes_before (1-120) an event of the day starts; goal.sales = today's till sales in Stock reach goal; goal.spent = this month's spending in Budget passes goal (goal in money units, required for goal.*); base.add / base.change = a record is added / a field changes in Base, text 'Base › Table · Title · Field: value'; " +
       "forms.answer = a form gets a new answer (text: the form's title); invoices.paid = an invoice is paid in full (text 'number · client · total'); " +
-      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); " +
+      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); " +
+      "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); " +
       "stock.low = a product falls to its reorder level in Stock (text 'product · quantity'); scanpdf.signed = a signature request comes back signed (text 'document · signer'); " +
-      "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* and in the text for base.*, not used for event.soon or goal.*). " +
+      "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* and in the text for base.*, matched in the title for event.soon and event.ahead, not used for goal.*). " +
       "For notice and event rules only_days and from/to (HH:MM) limit when it runs. " +
       "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional), event (title, days_later, start HH:MM: a Calendar event), " +
       "note (title, text), mail (subject, body, to: a draft), budget (amount in euros, income true for money in, note), open (app id), timer (minutes, label), ask (text: a question for the Assistant), " +
@@ -3179,6 +3181,7 @@
           app: { type: "string", description: "notice: the app id the notice comes from." },
           event: { type: "string", "enum": RULE_EVENTS.slice() },
           minutes_before: { type: "number", description: "event.soon: 1-120, default 10." },
+          days_before: { type: "number", description: "event.ahead: 1-60, default 7." },
           goal: { type: "number", description: "goal.sales / goal.spent: the amount in money units (euros)." },
           word: { type: "string" },
           only_days: { type: "array", items: { type: "number" } },
@@ -7038,6 +7041,7 @@
     if (mentions.some(function (a) { return typeof a === "string" && AC.BLOCKED_APPS[a.toLowerCase()]; })) return { ok: false, err: "Passwords can never be used in a rule." };
     var when = { t: wn.type, at: wn.at, wd: wn.weekdays, md: wn.day_of_month, date: wn.date, app: wn.app || "", ev: wn.event, word: wn.word };
     if (wn.event === "event.soon" && wn.minutes_before !== undefined) when.min = wn.minutes_before;
+    if (wn.event === "event.ahead" && wn.days_before !== undefined) when.days = wn.days_before;
     if (AC.GOALS && AC.GOALS[wn.event]) when.amount = typeof wn.goal === "number" && wn.goal > 0 ? Math.round(wn.goal * 100) : 0;
     if (!AC.cleanWhen(when)) return { ok: false, err: "when is not valid (check type, at, date, day_of_month, app, event, or goal for goal.*)." };
     if (when.t === "notice" && when.app && has && !has(when.app)) return { ok: false, err: "the app " + when.app + " is not installed." };
@@ -7070,7 +7074,7 @@
       acts.push(c);
     });
     if (bad.length) return { ok: false, err: bad.join(" ") };
-    var raw = { id: "new", name: args.name, on: true, when: when, "do": acts };
+    var raw = { id: "new", name: args.name, on: false, when: when, "do": acts };   // comes in off (Chris 2026-12-24)
     if (when.t === "notice" || when.t === "event") raw["if"] = { wd: wn.only_days, from: wn.from, to: wn.to };
     var rule = AC.cleanRule(raw);
     if (!rule) return { ok: false, err: "the rule is not valid." };

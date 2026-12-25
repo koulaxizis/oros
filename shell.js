@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.91.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.93.01";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -521,6 +521,7 @@
     document.documentElement.setAttribute("data-theme", state.theme);
     if (state.wallpaper === "land" && document.getElementById("oros-desktop")) applyWallpaper();   // land colours follow the theme
     wpAccApply(); wpAccRefresh();            // WPACC-1: fitted to this theme's backgrounds
+    glassApply();                            // GLASS-1: the tint's opacity follows the theme's colours
   }
 
   // ---------- 5. Skin ----------
@@ -539,6 +540,74 @@
     // the "orOS" palette of the "Mine" wallpaper follows the skin
     if ((state.wallpaper === "custom" || state.wallpaper === "land") && document.getElementById("oros-desktop")) applyWallpaper();
     wpAccApply(); wpAccRefresh();            // WPACC-1: fitted to this skin's backgrounds
+    glassApply();                            // GLASS-1: the skin's own Glass, its colours
+  }
+
+  // ---------- 5a-glass. GLASS-1 (Π16): one Glass setting for all of orOS ----------
+  // Settings › Appearance › Glass: how see-through the panels of orOS are
+  // (glass.js paints it, loaded only while a Glass is in use).
+  // "oros-glass" { s, t } (device-local, between computers by the LOOK
+  // slice like the bar look):
+  //   s  "auto" (what the skin says, GLASS_SKIN; a skin that says nothing
+  //      keeps the usual look of each panel) | "off" (solid panels) |
+  //      "light" | "medium" | "strong"
+  //   t  "theme" | "dark" | "light" | "clear"
+  // Reduce transparency and high contrast always win (glass.js).
+  var GLASS_KEY = "oros-glass";
+  var GLASS_STRENGTHS = ["auto", "off", "light", "medium", "strong"];
+  var GLASS_TINTS = ["theme", "dark", "light", "clear"];
+  var GLASS_SKIN = { lumo: "light", elementary: "medium", zorin: "medium", signal: "off" };   // the rest: usual look
+  var glassP = null;
+
+  function glassLoad(raw) {
+    var v = null;
+    try { v = JSON.parse(raw); } catch (e) { v = null; }
+    v = (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+    return { s: GLASS_STRENGTHS.indexOf(v.s) !== -1 ? v.s : "auto", t: GLASS_TINTS.indexOf(v.t) !== -1 ? v.t : "theme" };
+  }
+  function glassPref() {
+    var raw = null;
+    try { raw = localStorage.getItem(GLASS_KEY); } catch (e) { raw = null; }
+    return glassLoad(raw);
+  }
+  // The strength in use, or null: the usual look of every panel.
+  function glassEffective(pref, skin) {
+    if (pref.s !== "auto") return pref.s;
+    return Object.prototype.hasOwnProperty.call(GLASS_SKIN, skin) ? GLASS_SKIN[skin] : null;
+  }
+  // Paint the choice on the shell (after the skin, the theme, a pull).
+  function glassApply() {
+    var pref = glassPref(), eff = glassEffective(pref, state.skin);
+    if (window.orosGlass) { window.orosGlass.apply(document, eff, pref.t); return; }
+    if (!eff || glassP) return;                       // nothing to paint, or on its way
+    glassP = new Promise(function (ok) {
+      var sc = document.createElement("script");
+      sc.src = "glass.js?v=" + APP_VERSION;
+      sc.onload = function () { ok(); glassApply(); };
+      sc.onerror = function () { sc.remove(); glassP = null; ok(); };
+      document.head.appendChild(sc);
+    });
+  }
+  function glassSetUser(name, value) {
+    var pref = glassPref();
+    if (name === "strength" && GLASS_STRENGTHS.indexOf(value) !== -1) pref.s = value;
+    else if (name === "tint" && GLASS_TINTS.indexOf(value) !== -1) pref.t = value;
+    else return;
+    try {
+      if (pref.s === "auto" && pref.t === "theme") localStorage.removeItem(GLASS_KEY);
+      else localStorage.setItem(GLASS_KEY, JSON.stringify(pref));
+    } catch (e) {}
+    glassApply();
+    if (typeof lookPoke === "function") lookPoke();
+    settingsNotify();
+  }
+  function glassSnapshot() {
+    var pref = glassPref(), eff = glassEffective(pref, state.skin), r = document.documentElement;
+    return {
+      strength: pref.s, tint: pref.t, strengths: GLASS_STRENGTHS.slice(), tints: GLASS_TINTS.slice(),
+      skin: Object.prototype.hasOwnProperty.call(GLASS_SKIN, state.skin) ? GLASS_SKIN[state.skin] : null,
+      now: eff, solid: !!eff && (r.hasAttribute("data-oros-transparency") || r.hasAttribute("data-oros-contrast"))
+    };
   }
 
   // ---------- 5b. Wallpaper ----------
@@ -8954,7 +9023,8 @@
   // Chris 2026-11-28 (proposals 3, 4, 8 of the sync check «Τι
   // συγχρονίζεται στο orOS»): the smart bar's cards and look, the Dock
   // settings, the desktop widgets, the menu icon, the font of orOS, the
-  // motion (feel and the app zoom), the interface sounds and Accent from wallpaper travel
+  // motion (feel and the app zoom), the interface sounds, Accent from wallpaper and
+  // the Glass (GLASS-1) travel
   // between COMPUTERS (web on a computer, installed, Portable, USB);
   // phones and tablets keep their own (the screen is another one).
   // Settings › Appearance has the switch, on by default.
@@ -8990,7 +9060,7 @@
   var LOOK_AHEAD_KEY = "oros-look-ahead";
   var LOOK_PASS_KEY = "oros-look-pass";
   var LOOK_ENTRIES = {
-    dock: "oros-launcher-prefs", feel: "oros-feel", menuicon: "oros-menuicon", smartbar: "oros-smartbar",
+    dock: "oros-launcher-prefs", feel: "oros-feel", glass: "oros-glass", menuicon: "oros-menuicon", smartbar: "oros-smartbar",
     uifont: "oros-uifont", uisounds: "oros-uisounds", widgets: "oros-widgets", wpaccent: "oros-wpaccent",
     zoom: "oros-zoom"
   };
@@ -9132,6 +9202,7 @@
     var step = function (fn) { try { fn(); } catch (e) {} };
     if (has("menuicon")) step(function () { menuIconApply(); });
     if (has("feel")) step(feelApply);
+    if (has("glass")) step(glassApply);                        // GLASS-1
     if (has("zoom")) step(function () { if (!zoomOn()) zoomStop(); });
     if (has("uifont")) step(uifApply);
     if (has("uisounds")) step(function () { uis.rec = null; });
@@ -9143,7 +9214,7 @@
     settingsNotify();
   }
   // After a change made here (Settings, the gallery…): stamp it and ask
-  // for an upload. Cheap: nine small reads.
+  // for an upload. Cheap: ten small reads.
   function lookPoke() {
     if (!lookReg || !lookActive()) return;
     var r = lookStamps(Date.now());
@@ -15419,6 +15490,7 @@
       wallpaper: pic ? "custom" : state.wallpaper,
       menuIcon: { now: menuIconNow(), choices: MENU_ICON_IDS.slice() },   // MENUICON-1
       look: { here: LOOK_HERE, on: lookOn(), active: lookActive() },      // LOOK-1
+      glass: glassSnapshot(),                 // GLASS-1
       gamemode: SOLO ? null : { on: gameModeOn(), active: gameNow },     // GAMEMODE-1
       wpdir: wpdirSnapshot(),                 // WPDIR-1
       suggested: skinWallpaper(state.skin),   // SKIN-WP: marked in the grid
@@ -15587,6 +15659,8 @@
       case "gamemode":   if (!SOLO) { gameModeSet(!!value); settingsNotify(); } return;   // GAMEMODE-1
       case "menuicon":   if (!SOLO) { menuIconSet(String(value || "")); settingsNotify(); } return;   // MENUICON-1
       case "look":       lookSetUser(!!value); return;                     // LOOK-1
+      case "glass:strength": glassSetUser("strength", String(value || "")); return;   // GLASS-1
+      case "glass:tint":     glassSetUser("tint", String(value || "")); return;
       case "pet":
         if (window.orosPet && typeof window.orosPet.toggle === "function" &&
             !!value !== !!window.orosPet.isEnabled()) {
