@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.00.00
+- **Breakout: break a phrase.** The new `Phrase` mode builds the bricks into a phrase in big pixel letters, one brick per pixel: a new proverb every day, or your own text with `Choose the phrase`. Break every pixel of a word and it lights up; break them all to see the whole phrase with your time and score. The Game Center can challenge you to break today's phrase. See [Breakout](help:a/breakout).
+
 ## Version 10.99.00
 - **Screen Pet can be a Cat.** Choose `Classic` or `Cat` under the colours of the pet's card. The Cat watches while you type, comes to a resting mouse pointer and bats at it, jumps at a fast flick and naps when things are quiet. It does this only on the desktop, never while an app is open, in full screen or in Sensitive work. Pet World draws it as a cat too. See [Pet World](help:a/petworld).
 
