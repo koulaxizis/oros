@@ -225,6 +225,7 @@ var PRECACHE_URLS = [
   "./pet.css",
   "./iconpacks.css",
   "./pet.js",
+  "./pet-cat.js",
   "./launcher.js",
   "./quickmenu.js",
   "./profiles.js",
