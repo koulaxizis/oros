@@ -16640,3 +16640,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 10.94.02 — Release train dry run (REL-DRY, #1681)
+- **Why:** Chris 2026-12-25 10:18Z «Έτοιμος. Κάνε δοκιμές.» after adding RELEASE_TOKEN: test the release route without publishing anything.
+- **Changes:** `release-train.yml` Run workflow input `dry_run`; `release-train.js --dry-run` waits for the same Approve, checks it is Chris's, probes RELEASE_TOKEN on the four companion repos with calls that change nothing (`judge`), runs the preflight when the train names releases; publishes, dispatches, tags, cancels nothing. Part VIII "Release train" Dry run paragraph.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `tests/release-train.test.js` 14/14 (two new), full suite. Dispatched from a branch: publish job does not start off main. Not tested: the real dry run on main (needs Chris's Approve).
