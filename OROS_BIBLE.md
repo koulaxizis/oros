@@ -16633,3 +16633,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 11.02.00 — Command bar prefixes / > : @ = ? (CMD-PFX, Π15, #1643)
+- **Why:** Π15, Chris 2026-12-22 «Ναι, όπως στο σχέδιο» (inbox koulaxizis-20261222-fr1).
+- **Changes:** commands/bar.js 1.5.0 (prefix chip, hint row, `/` Files and `?` Help through `cmdScoped`, `>` `orosQS.switches()` + Settings hits, `:` `orosEmoji.find`, `@` Time's cities + clock-core with `zoneLine`, `=` calc/convert), qsettings.js 1.9.0 (`switches`, `qs.motion`), emoji.js 1.1.0 (`find`, also on the lazy stand-in), shell.js host parts. Help `menu` EN/EL, Part VI BR-CMD prefixes. No storage change.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change (no new file).
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.94.00; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 1280 and 360 px, EN and EL): every prefix, Enter switching Dark style, Backspace removing the chip. Not tested: real phone, Safari, Dropbox, `/` on a full disk.
