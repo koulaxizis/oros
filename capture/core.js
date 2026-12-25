@@ -163,7 +163,7 @@
     return s ? { k: k, x0: p.x, y0: p.y, s: s } : null;
   }
   // Letter height for labels and steps, after the picture's size.
-  function textSize(iw, ih) { return Math.max(16, Math.round(Math.min(iw, ih) / 28)); }
+  function textSize(iw, ih) { return Math.max(16, Math.round(Math.min(iw, ih) / 20)); }
   // A point of the preview (screen pixels, bw × bh) → picture pixels,
   // inside the picture.
   function toImage(x, y, bw, bh, iw, ih) {
