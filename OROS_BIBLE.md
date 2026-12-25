@@ -16599,3 +16599,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; `sw.js` precache `./glass.js`.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.92.00; `tests/glass.test.js` (contrast over every skin × theme × tint); boot gate warm start-up JS inside budget; Playwright Chromium (LANG=C.UTF-8, 1366 px and 360 px EL): strong + dark tint on bar, menu, widgets, Quick settings, reduce transparency solid, card controls. Not tested: real phone, Safari, Windows installed shell, sync between two computers.
 
+### 2026-12-25 — orOS 10.93.01 — Studio mix render fixed (MIX-OAC, #1676)
+- **Why:** Audio Works inbox `audioworks-20261223-1` (Gate match failed), confirmed on main 67b8c18a: `renderMixRun` (studio.js) called `new OAC(...)`, but `OAC` was declared only in its wrapper `renderMix` (P5 keep-awake), so every mix render threw `ReferenceError: OAC is not defined` (Export, measure, Gate match, key detection, stems, podcast and book renders).
+- **Changes:** `renderMixRun` takes `OfflineAudioContext` itself. New `tests/studio-render-real.test.js` really renders a seeded three-note project in Chromium (Export WAV: RIFF with audible, unclipped samples; measure: a real LUFS); it fails without the fix.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js list change.
+- **Verified:** full `node --test tests/*.test.js` (11878 pass, 0 fail) after merging main 10.93.00; Playwright Chromium headless render. Not tested: real phone, Safari, Dropbox, the live Gate match.
