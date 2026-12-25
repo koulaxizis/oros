@@ -4994,7 +4994,7 @@
   function makePodcast() {
     if (!window.StudioPodcastUI || !window.StudioPodcast) return;
     Pod = window.StudioPodcastUI({
-      t: t, lang: LANG, encoder: E,
+      t: t, lang: LANG, encoder: E, soon: soon,
       data: function () { return data; }, proj: function () { return proj; },
       setProject: podSetProject,
       putShow: function (x) { if (!Array.isArray(data.shows)) data.shows = []; put("shows", Object.assign({}, x)); save(); },
@@ -6989,7 +6989,7 @@
       return flacLoad().then(function (F) {
         return new Promise(function (ok, fail) {
           var enc = new F.Encoder(chans, sr, 24, { title: trLabel(tr) });
-          (function step() { try { if (enc.step(16)) { ok(enc.bytes()); return; } } catch (e) { fail(e); return; } setTimeout(step, 0); })();
+          (function step() { try { if (enc.step(16)) { ok(enc.bytes()); return; } } catch (e) { fail(e); return; } soon(step); })();
         });
       }).then(function (bytes) {
         return Promise.resolve(fs.mkdir ? fs.mkdir(FZ_DIR + "/" + pid) : null).then(function () {
@@ -7738,6 +7738,34 @@
   }
   function mixLong(r, rate) { return C.partPlan(r, rate).length > 1; }
   // a streaming MP3 encoder: encode what has arrived, a slice at a time (the page stays responsive)
+  // SX1: the MP3's tags for Gate's export: the title, and with chapters on
+  // the markers inside the range r as ID3 chapters (CHAP + CTOC, podcast.js
+  // chapters: one from the start when the first marker is later)
+  function mp3Opts(title, r, mo) {
+    var PC = window.StudioPodcast;
+    if (!mo.chapters || !PC || !E.id3v24) return { title: title };
+    var mk = PC.normMarkers(proj && proj.mk).filter(function (x) { return x.t >= r.a - 0.001 && x.t < r.b; })
+      .map(function (x) { return { id: x.id, t: Math.max(0, x.t - r.a), n: x.n }; });
+    var chs = PC.chapters(mk, r.b - r.a, t("pod.intro"));
+    var tags = { title: title, length: Math.round((r.b - r.a) * 1000) };
+    if (chs.length) tags.chapters = chs.map(function (c, i) { return { id: "ch" + i, start: Math.round(c.start * 1000), end: Math.round(c.end * 1000), title: c.title || String(i + 1) }; });
+    return { title: title, tags: tags };
+  }
+  // SX4 (Open Mind Radio 2026-12-22): a page that is not on screen (orOS in
+  // the tray, a window behind others) gets its timers slowed to one a
+  // second and later one a minute, so an encode stepped by setTimeout
+  // nearly stops; there the next step comes through a MessageChannel,
+  // which the browser does not slow (as gate.js GATE-PIPE-BG)
+  var soonCh = null, soonQ = [];
+  function soon(fn) {
+    if (typeof document === "undefined" || !document.hidden || typeof MessageChannel !== "function") { setTimeout(fn, 0); return; }
+    if (!soonCh) {
+      soonCh = new MessageChannel();
+      soonCh.port1.onmessage = function () { var f = soonQ.shift(); if (f) f(); };
+    }
+    soonQ.push(fn);
+    soonCh.port2.postMessage(0);
+  }
   function drainMp3(enc, pct) {
     return new Promise(function (res, rej) {
       var step = function () {
@@ -7746,7 +7774,7 @@
           if (end || enc.done === before) { res(end); return; }
         } catch (e) { rej(e); return; }
         if (pct) pct(enc.progress());
-        setTimeout(step, 0);
+        soon(step);
       };
       step();
     });
@@ -7761,7 +7789,9 @@
   // GX-3: dest "capture" (the export step) hands { name, blob } or null to
   // cb instead of saving, in fmtWant (wav, mp3, opus) when given
   // bitsWant: 16 or 24 for WAV and FLAC (Gate's export step), else the dialog's
-  function doExport(dest, fmtWant, cb, rg, bitsWant) {
+  // SX1: mo (Gate's export step, mp3 only) = { kbps, mono, chapters }
+  function doExport(dest, fmtWant, cb, rg, bitsWant, mo) {
+    mo = mo || {};
     var give = function (x) { if (typeof cb === "function") { var f = cb; cb = null; f(x); } };
     var reg = rg || (dest !== "capture" ? exportRg : null);
     var clips = projClips(), r = reg ? { a: reg.a, b: reg.b } : C.exportRange(proj, clips);
@@ -7776,7 +7806,9 @@
     var rate = fmt === "opus" ? 48000 : prefs.rate;
     var fail = function (e) { exportWhy = whyOf(e); exportBusy(false); $("export-status").textContent = ""; showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); };
     var title = (proj.name || t("proj.untitled")) + (reg && reg.n ? " " + reg.n : "");
-    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits); return; }
+    var kbps = fmt === "mp3" && E.MP3_KBPS.indexOf(mo.kbps) > 0 ? mo.kbps : prefs.kbps;
+    var mp3o = fmt === "mp3" ? mp3Opts(title, r, mo) : { title: title };
+    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits, { kbps: kbps, opts: mp3o, mono: fmt === "mp3" && mo.mono }); return; }
     $("export-status").textContent = t("export.busy");
     exportBusy(true);
     renderMix(r, rate).then(function (chans) { done(chans); }, fail);
@@ -7794,16 +7826,16 @@
       var pct = function (x) { $("export-status").textContent = t("export.encoding", { n: Math.floor(x * 100) }); };
       if (fmt === "mp3") {
         var enc;
-        try { enc = new E.Mp3Encoder(chans, rate, prefs.kbps, { title: title }); } catch (e) { broke(); return; }
+        try { enc = new E.Mp3Encoder(mo.mono ? [monoOf(chans)] : chans, rate, kbps, mp3o); } catch (e) { broke(); return; }
         var step = function () {                   // a slice at a time, so the page stays responsive
           try {
             if (enc.step(60)) { finish(enc.bytes(), "audio/mpeg", "mp3", "MP3"); return; }
           } catch (e) { broke(); return; }
           pct(enc.progress());
-          setTimeout(step, 0);
+          soon(step);
         };
         pct(0);
-        setTimeout(step, 0);
+        soon(step);
       } else if (fmt === "opus") {
         pct(0);
         E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct })
@@ -7817,9 +7849,9 @@
           var step = function () {
             try { if (enc.step(24)) { finish(enc.bytes(), "audio/flac", "flac", "FLAC"); return; } } catch (e) { broke(); return; }
             pct(enc.progress());
-            setTimeout(step, 0);
+            soon(step);
           };
-          setTimeout(step, 0);
+          soon(step);
         }, broke);
       } else finish(C.wavBytes(chans, rate, bits), "audio/wav", "wav", "WAV");
     };
@@ -7828,8 +7860,10 @@
   // comes (MP3 through the streaming encoder, WAV as its samples after one
   // header), so the whole mix is never in memory at once. Opus stays for
   // mixes up to an hour (the browser's encoder wants the whole buffer).
-  function exportLong(dest, r, fmt, rate, title, give, bits) {
+  // SX1: m3 = { kbps, opts (the MP3's tags), mono } from doExport
+  function exportLong(dest, r, fmt, rate, title, give, bits, m3) {
     give = give || function () {};
+    m3 = m3 || { kbps: prefs.kbps, opts: { title: title }, mono: false };
     bits = bits === 16 || bits === 24 ? bits : prefs.bits;
     if (fmt === "opus") { showToast(t("export.opusLong")); give(null); return; }
     if (fmt === "flac") { showToast(t("export.flacLong")); give(null); return; }
@@ -7837,11 +7871,11 @@
     var status = function (s) { $("export-status").textContent = s; };
     exportBusy(true);
     status(t("export.busy"));
-    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, { title: title, channels: 2, samples: total });
+    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, m3.kbps, Object.assign({}, m3.opts, { channels: m3.mono ? 1 : 2, samples: total }));
     else wav.push(C.wavHeader(total, 2, rate, bits));
     mixParts(r, rate, function (chans, off, i, n) {
       parts = n;
-      if (enc) { enc.push(chans); return drainMp3(enc, function (x) { status(t("export.encoding", { n: Math.floor(x * 100) })); }); }
+      if (enc) { enc.push(m3.mono ? [monoOf(chans)] : chans); return drainMp3(enc, function (x) { status(t("export.encoding", { n: Math.floor(x * 100) })); }); }
       wav.push(C.wavBytes(chans, rate, bits).subarray(44));
     }, function (i, n) { status(t("export.part", { i: i, n: n })); }).then(function () {
       return enc ? drainMp3(enc).then(function () { return new Blob([enc.bytes()], { type: "audio/mpeg" }); }) : new Blob(wav, { type: "audio/wav" });
@@ -8991,7 +9025,13 @@
           var CM = window.StudioCommands, plan = st && CM && CM.exportPlan ? CM.exportPlan(data, proj.id, st) : { tracks: null, region: null };
           if (plan.err) { exportWhy = "args"; ok(null); return; }
           var rg = plan.region ? { a: plan.region.a, b: plan.region.b, n: plan.region.n || "" } : null;
-          if (!plan.tracks) { doExport("capture", fmt, ok, rg, st && st.bits); return; }
+          // SX2: the podcast episode's own MP3 (podcastui.js epFile)
+          if (st && st.episode === "on") {
+            if (!Pod || typeof Pod.epFile !== "function") { exportWhy = "notEpisode"; ok(null); return; }
+            Pod.epFile().then(function (x) { if (x && x.blob) ok(x); else { exportWhy = (x && x.why) || "encode"; ok(null); } });
+            return;
+          }
+          if (!plan.tracks) { doExport("capture", fmt, ok, rg, st && st.bits, st && fmt === "mp3" ? { kbps: st.kbps, mono: st.ch === 1, chapters: st.chapters === "on" } : null); return; }
           var r = rg || C.exportRange(proj, projClips());
           if (r.b - r.a < C.MIN_LEN) { exportWhy = "empty"; ok(null); return; }
           var base = (proj.name || t("proj.untitled")) + (rg && rg.n ? " " + rg.n : "");     // Claude's folder holds other songs' stems too
@@ -9450,7 +9490,7 @@
       if (job !== ld.job) return;
       try { if (A.step(rate * 4)) { done(A.result()); return; } } catch (e) { done(null); return; }
       $("ld-status").textContent = (ld.pre || "") + t("ld.busy", { n: Math.floor(A.progress() * 100) });
-      setTimeout(step, 0);
+      soon(step);
     };
     step();
   }
@@ -9472,7 +9512,7 @@
             var part = chans.map(function (c) { return c.subarray(o, o + k); });
             A.feed(part); S.push(part, k, 0); o += k;
           }
-          if (o >= n) ok(); else setTimeout(step, 0);
+          if (o >= n) ok(); else soon(step);
         })();
       });
     }).then(function () {
@@ -10613,7 +10653,7 @@
       var step = function () {
         try { if (enc.step(24)) { res(new Blob([enc.bytes()], { type: "audio/flac" })); return; } } catch (e) { rej(e); return; }
         if (pct) pct(enc.progress());
-        setTimeout(step, 0);
+        soon(step);
       };
       step();
     });
@@ -10973,7 +11013,7 @@
       try { A = new SM.Analysis(chans, rate); } catch (e) { rej(e); return; }
       var step = function () {
         try { if (A.step(rate * 4)) { res(A.result()); return; } } catch (e) { rej(e); return; }
-        setTimeout(step, 0);
+        soon(step);
       };
       step();
     });
@@ -11097,7 +11137,7 @@
       try { enc = new E.Mp3Encoder([mono], BOOK_RATE, kbps, { title: tags.title, tags: tags }); } catch (e) { rej(e); return; }
       var step = function () {
         try { if (enc.step(80)) { res(enc.bytes()); return; } } catch (e) { rej(e); return; }
-        setTimeout(step, 0);
+        soon(step);
       };
       step();
     });

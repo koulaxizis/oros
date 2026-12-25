@@ -46,6 +46,8 @@ const GATE_ONLY = {
   // G-S4 (inbox chat-20261207-7): the relay runs them as edit_in_app's stems / tomidi
   studio_stems: { twin: ["edit_in_app"] },
   studio_to_midi: { twin: ["edit_in_app"] },
+  // SX3 (Open Mind Radio, Chris 2026-12-25): the relay runs it as edit_in_app's Studio export
+  studio_export: { twin: ["edit_in_app"] },
   // MT-ASR (inbox glarolykoi-20261214-montage-asr): the relay runs it as edit_in_app's Montage transcribe
   transcribe: { twin: ["edit_in_app"] },
   montage_import: { twin: ["edit_in_app"] },

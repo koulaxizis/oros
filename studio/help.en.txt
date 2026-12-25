@@ -179,6 +179,7 @@ Control Studio's mixer and transport from a tablet or phone while the sound play
 - `Add to Music` makes the same file in the chosen format, puts it in the Music folder on the orOS disk and plays it in Music.
 - `Send to an app…` does the same and then opens `Send to an app`: send the file to Transfer, Mail or another app of yours.
 - `Make a ringtone` turns the notes of the instrument tracks (not the drum kit) into a one-voice melody and opens it in Ringtone Composer: where notes overlap the highest one wins, and you press `Import` there to keep it.
+- Claude, through orOS Gate (`studio_export`), can export a project the same way into one of Claude's folders: WAV, FLAC, MP3 or Opus, through the project's own effects. An MP3 can carry the markers as chapters, with its bitrate and mono, or be the podcast episode's own file (its tags, cover and chapters). The export keeps going while the orOS window is behind others or in the tray. Your switches for Studio and Files decide whether Claude may do it, and the project does not change.
 
 ## Loudness
 `LUFS` on the master strip (or `Loudness…` in the export window, on a phone) opens the loudness meter. It measures by EBU R128 (ITU BS.1770), the same way as NULL Loudness Meter, on what the master sends to the speakers.

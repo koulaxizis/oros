@@ -44,6 +44,7 @@
     "mockup_render": { "app": "mockups", "how": { "en": "Open a mockup › Picture › Export", "el": "Άνοιγμα μοκέτας › Εικόνα › Εξαγωγή" } },
     "music_rhythms": { "app": "studio", "how": { "en": "Rhythms, next to the key (meter, grouping, tempo, grooves and the band of each style)", "el": "Ρυθμοί, δίπλα στην κλίμακα (μέτρο, ομαδοποίηση, τέμπο, grooves και η μπάντα κάθε ύφους)" } },
     "studio_import": { "app": "studio", "how": { "en": "Studio › Import a project", "el": "Studio › Εισαγωγή έργου" } },
+    "studio_export": { "app": "studio", "how": { "en": "Export", "el": "Εξαγωγή" } },
     "studio_stems": { "app": "studio", "how": { "en": "Clip › Split into parts", "el": "Κλιπ › Χωρισμός σε μέρη" } },
     "studio_to_midi": { "app": "studio", "how": { "en": "Clip › To MIDI", "el": "Κλιπ › Σε MIDI" } },
     "transcribe": { "app": "montage", "how": { "en": "Captions › Write captions from the sound", "el": "Υπότιτλοι › Υπότιτλοι από τον ήχο" } },
