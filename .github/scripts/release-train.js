@@ -228,6 +228,80 @@ async function run() {
   log(`Train ${train.train} is out.`);
 }
 
+// --dry-run (Run workflow with "dry_run"): the whole route without a
+// release. The job still waits in the "release" environment for Chris's own
+// Approve and checks that the approval is his; then it checks the train
+// (preflight, if it names releases) and that RELEASE_TOKEN reaches every
+// companion repo with the rights the train needs, by calls that change
+// nothing: reading the releases (contents read), listing the workflows
+// (actions read), cancelling a run that is already finished (actions write:
+// GitHub answers 409, without the right 403) and making a tag from the
+// all-zero commit (contents write: 422 "object does not exist", without the
+// right 403). Nothing is published, dispatched, tagged or cancelled.
+async function probe(token, method, url, body) {
+  const res = await fetch('https://api.github.com' + url, {
+    method,
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'oros-release-train' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  await res.text();
+  return res.status;
+}
+
+// What a probe status means: [ok, words].
+function judge(kind, status) {
+  if (kind === 'read') return status === 200 ? [true, 'ok'] : [false, `HTTP ${status}`];
+  if (kind === 'actions-write') return status === 409 ? [true, 'ok'] : [false, status === 403 || status === 404 ? 'missing (Actions: Read and write)' : `HTTP ${status}`];
+  if (kind === 'contents-write') return status === 422 ? [true, 'ok'] : [false, status === 403 || status === 404 ? 'missing (Contents: Read and write)' : `HTTP ${status}`];
+  return [false, 'unknown check'];
+}
+
+async function dryRun() {
+  const train = JSON.parse(fs.readFileSync(TRAIN, 'utf8'));
+  const errs = checkTrain(train, fs.readFileSync(PIN, 'utf8'));
+  if (errs.length) throw new Error(errs.join('\n'));
+  if (!process.env.RUN_ID || !process.env.APPROVER) throw new Error('dry run: RUN_ID and APPROVER are needed to check the approval.');
+  const approvals = await gh(process.env.GH_TOKEN, 'GET', `/repos/${OWNER}/oros/actions/runs/${process.env.RUN_ID}/approvals`);
+  const aerr = checkApproval(approvals, process.env.APPROVER);
+  if (aerr) throw new Error(aerr);
+  log(`dry run: approved by ${process.env.APPROVER}`);
+  const token = process.env.RELEASE_TOKEN;
+  if (!token) throw new Error('dry run: the secret RELEASE_TOKEN is missing from the "release" environment.');
+  const failed = [];
+  for (const repo of Object.keys(REPOS)) {
+    const base = `/repos/${OWNER}/${repo}`;
+    const row = [];
+    let s = await probe(token, 'GET', `${base}/releases?per_page=1`);
+    row.push(['releases', judge('read', s)]);
+    s = await probe(token, 'GET', `${base}/actions/workflows?per_page=1`);
+    row.push(['workflows', judge('read', s)]);
+    const done = await probe(token, 'GET', `${base}/actions/runs?status=completed&per_page=1`);
+    let runId = null;
+    if (done === 200) {
+      const r = await gh(token, 'GET', `${base}/actions/runs?status=completed&per_page=1`);
+      runId = r && r.workflow_runs && r.workflow_runs[0] && r.workflow_runs[0].id;
+    }
+    if (runId) row.push(['actions write', judge('actions-write', await probe(token, 'POST', `${base}/actions/runs/${runId}/cancel`))]);
+    else row.push(['actions write', [false, 'no finished run to test with']]);
+    s = await probe(token, 'POST', `${base}/git/refs`, { ref: 'refs/tags/release-train-dry-run', sha: '0000000000000000000000000000000000000000' });
+    row.push(['contents write', judge('contents-write', s)]);
+    const bad = row.filter(([, [ok]]) => !ok);
+    if (bad.length) failed.push(repo);
+    log(`dry run: ${repo}: ` + row.map(([n, [ok, w]]) => `${n} ${ok ? 'ok' : w}`).join(', '));
+  }
+  if (train.stages.length) {
+    const problems = [];
+    for (const e of train.stages.flat()) {
+      const d = decide(e, await listReleases(token, e.repo), train.major_yes);
+      if (d.error) problems.push(d.error);
+      else log(`dry run: ${e.repo} ${e.tag} would ${d.act}`);
+    }
+    if (problems.length) failed.push('preflight: ' + problems.join('; '));
+  } else log('dry run: releases/train.json names no releases (preflight not needed).');
+  if (failed.length) throw new Error('dry run failed: ' + failed.join(', ') + '. Nothing was published.');
+  log('dry run passed. Nothing was published.');
+}
+
 function log(s) {
   console.log(s);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + s + '\n');
@@ -243,12 +317,14 @@ if (require.main === module) {
     if (!t.stages.length) log('releases/train.json names no releases: nothing to publish.');
     else t.stages.forEach((st, i) => log(`round ${t.train}, stage ${i + 1}: ${st.map((e) => `${e.repo} ${e.tag} (${e.how})`).join(', ')}`));
     console.log('releases/train.json is fine');
+  } else if (mode === '--dry-run') {
+    dryRun().catch((e) => { console.error(e.message); process.exit(1); });
   } else if (mode === '--run') {
     run().catch((e) => { log('STOPPED: ' + e.message); process.exit(1); });
   } else {
-    console.error('usage: release-train.js --check | --run');
+    console.error('usage: release-train.js --check | --run | --dry-run');
     process.exit(2);
   }
 }
 
-module.exports = { parseTag, compareTags, isMajor, checkTrain, decide, checkApproval, REPOS };
+module.exports = { parseTag, compareTags, isMajor, checkTrain, decide, checkApproval, judge, REPOS };

@@ -97,5 +97,5 @@ test("device: a live call still running holds back its queued copy; its outcome 
   // the relay takes dv / k out of the answer before anything else reads it
   const r = read("relay/gate.js");
   assert.match(r, /const by0 = [^\n]*whoGot\(ans\);[^\n]*\s*if \(ans && ans\.dv !== undefined\) delete ans\.dv;\s*if \(ans && ans\.k !== undefined\) delete ans\.k;/);
-  assert.match(r, /if \(by0 && !ans\.who && isChangeTool\(p\.name\)\) ans\.who = byNote\(by0, ans\);/);
+  assert.match(r, /if \(by0 && !ans\.who && \(isChangeTool\(p\.name\) \|\| FILE_SRC\.indexOf\(p\.name\) >= 0\)\) ans\.who = byNote\(by0, ans\);/);   // GATE-SRC: file reads too
 });
