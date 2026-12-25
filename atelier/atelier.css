@@ -870,3 +870,19 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
 .ck-act { display: flex; gap: 6px; }
 .ck-ok { color: var(--ok, #15803d); }
 .ck-warn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Graphics made by orOS (GFX-1) */
+.gx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+.gx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.gx-tile { aspect-ratio: 1; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.gx-tile:hover, .gx-tile:focus-visible { border-color: var(--accent); }
+.gx-tile img { max-width: 100%; max-height: 100%; display: block; }
+/* Videos and sounds from open libraries (MEDIA-AV) */
+.src-topics { margin: 4px 0 8px; }
+.src-tile { position: relative; }
+.src-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; gap: 4px; padding: 3px 6px; font-size: 11px; color: #fff; background: rgba(0, 0, 0, .55); }
+.src-cap-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.src-grid.sounds { grid-template-columns: 1fr; }
+.src-grid.sounds .src-tile { aspect-ratio: auto; min-height: 44px; }
+.src-grid.sounds .src-tile img { height: 44px; width: 44px; position: absolute; left: 0; top: 0; }
+.src-grid.sounds .src-cap { position: static; color: var(--text); background: none; padding: 12px 10px; font-size: 13px; }
+.src-grid.sounds .src-tile img + .src-cap { padding-left: 54px; }

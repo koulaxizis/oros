@@ -237,6 +237,7 @@
     });
     s2.appendChild(lr);
     body.appendChild(s2);
+    if (AT.graphics) AT.graphics.section(body, sec);
     if (AT.objectsSection) AT.objectsSection(body, sec);
 
     var s3 = sec(t("el.icons"));

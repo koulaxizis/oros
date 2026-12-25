@@ -761,7 +761,10 @@
         }
       }
       // PAI-1: Enlarge with AI (photoai.js)
-      if (AT.photoAI) s3.appendChild(button("btn block", t("pa.big"), function () { AT.photoAI.enlarge(one.id); }));
+      if (AT.photoAI) {
+        s3.appendChild(button("btn block", t("pa.big"), function () { AT.photoAI.enlarge(one.id); }));
+        s3.appendChild(button("btn block", t("pa.grab"), function () { AT.photoAI.grabText(one.id); }));
+      }
     } else s3.appendChild(el("p", "hint", t("ai.cutHint")));
     var st = el("p", "hint");
     s3.appendChild(st);

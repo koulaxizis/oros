@@ -19,6 +19,7 @@
     "atelier/check.js",
     "atelier/collage.js",
     "atelier/core.js",
+    "atelier/graphics.js",
     "atelier/imagine.js",
     "atelier/kit.js",
     "atelier/library/icons.js",
@@ -34,6 +35,7 @@
     "atelier/restyle.js",
     "atelier/search.js",
     "atelier/smartpick.js",
+    "atelier/sources.js",
     "atelier/templates-more.js",
     "atelier/templates-sets.js",
     "atelier/templates.js"

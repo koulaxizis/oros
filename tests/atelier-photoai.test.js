@@ -56,3 +56,31 @@ test("wiring: Photo Lab's model and worker, Remove background's runtime, caption
   assert.ok(read("atelier/help.en.txt").includes("**Enlarge with AI.**") && read("atelier/help.el.txt").includes("**Μεγέθυνση με AI.**"));
   assert.ok(read("OROS_BIBLE.md").includes("PAI-1 · Enlarge with AI and the photo's description"));
 });
+
+test("grab text: paragraphs from Tesseract's blocks, placed over the picture", () => {
+  const w = (text, x0, y0, x1, y1, confidence = 90) => ({ text, confidence, bbox: { x0, y0, x1, y1 } });
+  const data = { blocks: [{ paragraphs: [
+    { lines: [{ words: [w("Καλό", 100, 100, 300, 160), w("Πάσχα", 320, 100, 520, 160)] }, { words: [w("2027", 100, 180, 220, 230), w("~~", 240, 180, 260, 230, 20)] },
+      { words: [w("small", 100, 250, 160, 270)] }] },
+    { lines: [{ words: [w("noise", 0, 0, 10, 10, 30)] }] }
+  ] }] };
+  const p = PA.parasFrom(data, 2);
+  assert.equal(p.length, 2, "a paragraph of noise only stays out; a much smaller line is its own text");
+  assert.equal(p[1].t, "small");
+  assert.equal(p[0].t, "Καλό Πάσχα\n2027");
+  assert.deepEqual([p[0].x0, p[0].y0, p[0].x1, p[0].y1], [50, 50, 260, 115]);
+  assert.equal(p[0].lh, 30, "the middle line height, in the photo's pixels");
+  // a 1000 × 500 picture filling a 500 × 250 frame at (100, 200): half size
+  const it = { x: 100, y: 200, w: 500, h: 250, iw: 1000, ih: 500, fit: "fill" };
+  const at = PA.placeIn(it, p[0]);
+  assert.equal(at.x, 125); assert.equal(at.size, 13.5);
+  assert.equal(at.y, 225 - 13.5 * 0.15);
+  assert.ok(at.w >= 105);
+  // cover crop: a square frame shows the middle of a wide picture
+  const sq = PA.placeIn({ x: 0, y: 0, w: 500, h: 500, iw: 1000, ih: 500, fit: "fill" }, { x0: 0, y0: 0, x1: 100, y1: 50, lh: 40 });
+  assert.equal(sq, null, "words outside the frame's view stay out");
+  assert.equal(PA.placeIn(Object.assign({ rot: 15 }, it), p[0]), null, "a turned photo: nothing placed");
+  const s = read("atelier/photoai.js");
+  assert.ok(s.includes('cachePath: "oros-scanpdf-ocr"') && s.includes('createWorker(["ell", "eng"]'));
+  assert.ok(read("atelier/ai.js").includes("AT.photoAI.grabText(one.id)"));
+});

@@ -1,7 +1,7 @@
 // ============================================================
 // orOS Atelier — photoai.js: Enlarge with AI and the photo's
 // description (PAI-1, the Canva-level plan wave 5, part B4)
-// Two more picture tools in the AI tab and in Check the design, both
+// Three more picture tools in the AI tab and in Check the design, all
 // on this device, nothing is uploaded:
 //   - Enlarge with AI (2× or 4×): Photo Lab's Real-ESRGAN general x4v3
 //     (BSD-3-Clause, ../photolab/upscale.js and its worker
@@ -17,6 +17,9 @@
 //     suggestion is only put in the box for the person to check). The
 //     text is the photo's ext.alt; Download › Web page reads it out
 //     (role img, aria-label) instead of hiding the picture.
+//   - Grab text: Tesseract.js (Greek and English, Scanner & PDF's
+//     vendored copy) reads the words of the picture; each paragraph
+//     becomes a text element over it, where it was, in its colour.
 // The pure part (sizes) is unit-tested; the rest needs a browser.
 // ============================================================
 (function (root) {
@@ -36,7 +39,65 @@
   // the description as stored: one line, at most ALT_MAX characters
   function cleanAlt(s) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, ALT_MAX); }
 
-  var pure = { fit: fit, altOf: altOf, cleanAlt: cleanAlt, LIMIT: LIMIT, PHONE_LIMIT: PHONE_LIMIT };
+  // ---------- Grab text (pure) ----------
+  // Tesseract's result (blocks › paragraphs › lines › words, pixels of
+  // the picture it read, k × the photo's own pixels) → paragraphs
+  // { t, x0, y0, x1, y1, lh } in the photo's own pixels; words it is
+  // less sure of (confidence under 50) are noise and stay out.
+  var MIN_CONF = 50, MAX_PARAS = 40;
+  function clean(s) { return String(s == null ? "" : s).normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f]/g, "").trim(); }
+  function parasFrom(data, k) {
+    k = k > 0 ? k : 1;
+    var out = [];
+    function flush(g) {
+      if (!g || !g.lines.length || out.length >= MAX_PARAS) return;
+      g.hs.sort(function (a, b) { return a - b; });
+      out.push({ t: g.lines.join("\n"), x0: g.box.x0 / k, y0: g.box.y0 / k, x1: g.box.x1 / k, y1: g.box.y1 / k, lh: g.hs[Math.floor(g.hs.length / 2)] / k });
+    }
+    (data && data.blocks || []).forEach(function (bl) {
+      (bl && bl.paragraphs || []).forEach(function (pa) {
+        var g = null;
+        (pa && pa.lines || []).forEach(function (ln) {
+          var ws = (ln && ln.words || []).filter(function (w) { return w && w.bbox && +w.confidence >= MIN_CONF && clean(w.text); });
+          if (!ws.length) return;
+          var h = Math.max.apply(null, ws.map(function (w) { return w.bbox.y1 - w.bbox.y0; }));
+          // a line of another size (a title over its subtitle) starts a text of its own
+          var last = g && g.hs[g.hs.length - 1];
+          if (g && (h > last * 1.35 || last > h * 1.35)) { flush(g); g = null; }
+          if (!g) g = { lines: [], hs: [], box: null };
+          g.lines.push(ws.map(function (w) { return clean(w.text); }).join(" "));
+          g.hs.push(h);
+          ws.forEach(function (w) {
+            var b = w.bbox, x = g.box;
+            g.box = x ? { x0: Math.min(x.x0, b.x0), y0: Math.min(x.y0, b.y0), x1: Math.max(x.x1, b.x1), y1: Math.max(x.y1, b.y1) } : { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 };
+          });
+        });
+        flush(g);
+      });
+    });
+    return out;
+  }
+  // A paragraph found in a photo element → a text element's place on
+  // the page: the picture's rect in its frame (designkit render
+  // imageRect), not turned photos (null), clipped to the frame.
+  function placeIn(it, para) {
+    if (it.rot) return null;
+    var iw = it.iw || 1, ih = it.ih || 1, r;
+    if (it.fit === "custom") r = { x: it.ix || 0, y: it.iy || 0, w: iw * (it.isc || 1), h: ih * (it.ext && it.ext.iscy > 0 ? it.ext.iscy : (it.isc || 1)) };
+    else {
+      var sc = it.fit === "fit" ? Math.min(it.w / iw, it.h / ih) : Math.max(it.w / iw, it.h / ih);
+      r = { x: (it.w - iw * sc) / 2, y: (it.h - ih * sc) / 2, w: iw * sc, h: ih * sc };
+    }
+    var sx = r.w / iw, sy = r.h / ih;
+    var x0 = Math.max(0, r.x + para.x0 * sx), y0 = Math.max(0, r.y + para.y0 * sy), x1 = Math.min(it.w, r.x + para.x1 * sx), y1 = Math.min(it.h, r.y + para.y1 * sy);
+    if (x1 - x0 < 2 || y1 - y0 < 2) return null;
+    // a word's box is about 1.1 em high (accents and tails); a text
+    // element's first line starts about 0.15 em above its letters
+    var size = Math.max(4, Math.round(para.lh * sy * 0.9 * 10) / 10);
+    return { x: it.x + x0, y: Math.max(it.y, it.y + y0 - size * 0.15), w: Math.max(x1 - x0, size * 2) * 1.08, size: size };
+  }
+
+  var pure = { fit: fit, altOf: altOf, cleanAlt: cleanAlt, parasFrom: parasFrom, placeIn: placeIn, LIMIT: LIMIT, PHONE_LIMIT: PHONE_LIMIT };
   if (typeof module !== "undefined" && module.exports) { module.exports = pure; return; }
   root.AtelierPhotoAI = pure;
 
@@ -53,7 +114,11 @@
       "pa.done": "Enlarged to {w} × {h}", "pa.fail": "Could not enlarge: {why}",
       "pa.alt": "Description (alt text)", "pa.altHint": "What the picture shows, for people who cannot see it (screen readers) and for the web page export.",
       "pa.altPh": "e.g. a child flying a kite on a hill", "pa.altAuto": "Suggest on this device", "pa.save": "Save",
-      "pa.saved": "Description saved", "pa.cleared": "Description removed", "pa.has": "Has a description"
+      "pa.saved": "Description saved", "pa.cleared": "Description removed", "pa.has": "Has a description",
+      "pa.grab": "Grab text", "pa.grabRun": "Reading the text in the picture… {p}%",
+      "pa.grabNone": "No text was found in this picture.", "pa.grabDone": "{n} texts you can edit were added over the picture",
+      "pa.grabDone1": "1 text you can edit was added over the picture", "pa.grabTurned": "Turn the photo straight first.",
+      "pa.grabFail": "The text could not be read: {why}"
     },
     el: {
       "pa.big": "Μεγέθυνση με AI", "pa.bigHint": "Κάνει την εικόνα 2 ή 4 φορές μεγαλύτερη και πιο καθαρή, σε αυτή τη συσκευή. Μένει στη θέση και στο μέγεθός της στη σελίδα: τυπώνεται πιο καθαρά.",
@@ -64,7 +129,11 @@
       "pa.done": "Μεγεθύνθηκε σε {w} × {h}", "pa.fail": "Η μεγέθυνση δεν έγινε: {why}",
       "pa.alt": "Περιγραφή (εναλλακτικό κείμενο)", "pa.altHint": "Τι δείχνει η εικόνα, για όσους δεν τη βλέπουν (αναγνώστες οθόνης) και για την εξαγωγή ιστοσελίδας.",
       "pa.altPh": "π.χ. ένα παιδί πετάει χαρταετό σε έναν λόφο", "pa.altAuto": "Πρόταση από τη συσκευή", "pa.save": "Αποθήκευση",
-      "pa.saved": "Η περιγραφή αποθηκεύτηκε", "pa.cleared": "Η περιγραφή αφαιρέθηκε", "pa.has": "Έχει περιγραφή"
+      "pa.saved": "Η περιγραφή αποθηκεύτηκε", "pa.cleared": "Η περιγραφή αφαιρέθηκε", "pa.has": "Έχει περιγραφή",
+      "pa.grab": "Πάρε το κείμενο", "pa.grabRun": "Διαβάζω το κείμενο της εικόνας… {p}%",
+      "pa.grabNone": "Δεν βρέθηκε κείμενο σε αυτή την εικόνα.", "pa.grabDone": "Μπήκαν πάνω από την εικόνα {n} κείμενα που αλλάζεις",
+      "pa.grabDone1": "Μπήκε πάνω από την εικόνα 1 κείμενο που αλλάζεις", "pa.grabTurned": "Ίσιωσε πρώτα τη φωτογραφία.",
+      "pa.grabFail": "Το κείμενο δεν διαβάστηκε: {why}"
     }
   };
   AT.addStrings(STR);
@@ -304,5 +373,89 @@
     body.appendChild(s);
   }
 
-  AT.photoAI = { enlarge: enlarge, altBox: altBox, saveAlt: saveAlt };
+  // ---------- Grab text ----------
+  // Tesseract.js with Greek and English (vendor/tesseract, Scanner &
+  // PDF's copy and its cached language data, about 7 MB the first
+  // time, from orOS's own site): the words of the picture become text
+  // elements over it, in the picture's own colour, one undo step. The
+  // picture itself stays as it is (Magic eraser takes the old words
+  // away if wanted).
+  var OCR = "../vendor/tesseract/", ocrW = null;
+  function ocrWorker(onPct) {
+    if (ocrW) return Promise.resolve(ocrW);
+    var base = new URL(OCR, location.href).href;
+    return script(OCR + "tesseract.min.js").then(function () {
+      return root.Tesseract.createWorker(["ell", "eng"], 1, {
+        workerPath: base + "worker.min.js", corePath: base + "tesseract-core-lstm.js", langPath: base.replace(/\/$/, ""),
+        workerBlobURL: false, cachePath: "oros-scanpdf-ocr",
+        logger: function (m) { if (m && typeof m.progress === "number" && onPct.f) onPct.f(Math.round(m.progress * 100)); }
+      });
+    }).then(function (w) { ocrW = w; return w; });
+  }
+  // the colour of the words in a box of the picture: the pixels
+  // furthest from the box's usual brightness
+  function inkOf(cx, b) {
+    var x = Math.max(0, Math.floor(b.x0)), y = Math.max(0, Math.floor(b.y0)), w = Math.max(1, Math.ceil(b.x1 - b.x0)), h = Math.max(1, Math.ceil(b.y1 - b.y0));
+    var d;
+    try { d = cx.getImageData(x, y, w, h).data; } catch (e) { return "#000000"; }
+    var L = [], i;
+    for (i = 0; i < d.length; i += 4) L.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+    var sorted = L.slice().sort(function (a, b2) { return a - b2; }), med = sorted[Math.floor(sorted.length / 2)];
+    var far = L.map(function (l, j) { return [Math.abs(l - med), j]; }).sort(function (a, b2) { return b2[0] - a[0]; }).slice(0, Math.max(1, Math.floor(L.length * 0.12)));
+    var r = 0, g = 0, bl = 0;
+    far.forEach(function (f) { var j = f[1] * 4; r += d[j]; g += d[j + 1]; bl += d[j + 2]; });
+    function hx(v) { v = Math.round(v / far.length); return (v < 16 ? "0" : "") + v.toString(16); }
+    return "#" + hx(r) + hx(g) + hx(bl);
+  }
+  function grabText(id) {
+    var it = photoOf(id);
+    if (!it) { AT.toast(t("ai.cutHint")); return; }
+    if (it.rot) { AT.toast(t("pa.grabTurned")); return; }
+    var dlg = AT.$("dlg"), stopped = false, pct = { f: null };
+    AT.openDialog(t("pa.grab"), function (body, close) {
+      var stat = el("p", "hint ai-stat", t("pa.grabRun", { p: 0 })); stat.setAttribute("role", "status");
+      body.appendChild(stat);
+      var act = el("div", "dlg-actions"), c = el("button", "btn", t("btn.cancel")); c.type = "button";
+      c.addEventListener("click", close);
+      act.appendChild(c); body.appendChild(act);
+      pct.f = function (p) { if (!stopped) stat.textContent = t("pa.grabRun", { p: p }); };
+      var cv = null, k = 1;
+      A.load(it.a).then(function (pic) {
+        if (!pic) throw new Error(t("ai.noPic"));
+        var w = pic.naturalWidth || pic.width, h = pic.naturalHeight || pic.height;
+        k = Math.min(2, 2480 / Math.max(w, h));
+        cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+        var cx = cv.getContext("2d", { willReadFrequently: true });
+        cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(pic, 0, 0, cv.width, cv.height);
+        return ocrWorker(pct);
+      }).then(function (w) {
+        if (stopped) return null;
+        return w.recognize(cv, {}, { text: true, blocks: true });
+      }).then(function (res) {
+        if (stopped || !res) return;
+        var paras = parasFrom(res.data, k), cx = cv.getContext("2d", { willReadFrequently: true });
+        var specs = paras.map(function (pa) {
+          var at = placeIn(it, pa);
+          if (!at) return null;
+          return { k: "text", tx: pa.t, size: at.size, x: at.x, y: at.y, w: at.w, fc: inkOf(cx, { x0: pa.x0 * k, y0: pa.y0 * k, x1: pa.x1 * k, y1: pa.y1 * k }), font: "sans" };
+        }).filter(Boolean);
+        cv.width = cv.height = 0;
+        if (!specs.length) { stat.textContent = t("pa.grabNone"); return; }
+        var ids = [];
+        AT.op(function (d, nw) {
+          var top = d.items.filter(function (x) { return x.pg === it.pg; }).reduce(function (m, x) { return Math.max(m, x.z); }, it.z);
+          specs.forEach(function (sp, i) { sp.z = top + 1 + i; var n = root.AtelierAX.addItem(d, it.pg, sp, nw); if (n) ids.push(n.id); });
+        });
+        close();
+        if (ids.length && AT.ed.pg === it.pg) AT.ed.select(ids);
+        AT.toast(ids.length === 1 ? t("pa.grabDone1") : t("pa.grabDone", { n: ids.length }), t("btn.undo"), AT.undo);
+      }).catch(function (e) {
+        if (!stopped) stat.textContent = t("pa.grabFail", { why: why(e) });
+      });
+    }, true);
+    dlg.addEventListener("close", function () { stopped = true; pct.f = null; }, { once: true });
+  }
+
+  AT.photoAI = { enlarge: enlarge, altBox: altBox, saveAlt: saveAlt, grabText: grabText };
 })(typeof window !== "undefined" ? window : this);
