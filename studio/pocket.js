@@ -8,7 +8,7 @@
  *
  * Sound: the kit is a sample pack of koulaxizis/oros-sounds (sounds.js,
  * kept on the device after the first download) played by sfz.js on plain
- * buffer sources: no AudioWorklet, so no gaps on Android (PHONE-1).
+ * buffer sources: no audio worklet, so no gaps on Android (PHONE-1).
  * A pattern loops on Pocket's own clock (look-ahead scheduling); "Play
  * the song" uses the full Studio's transport.
  *

@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.03.00
+- **Studio Pocket: make beats on your phone.** A beat screen inside Studio that opens by itself on a touch screen: 12 pads that play louder the higher you tap, the steps of one sound large, patterns A to H, swing, tap tempo and recording from the pads. Five new drum kits come with it: Boom, Trap, Lo-fi, House and Greek percussion (daouli, toumbeleki, def, zilia). The beat is MIDI on a drum track, so the full Studio opens it as it is. See [Studio](help:a/studio).
+
 ## Version 10.94.00
 - **Automations: Claude's rules wait for you, and two new choices.** Rules that Claude proposes through orOS Gate are saved at once, turned off and marked `From Claude`. `Turn on Claude's rules` switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example `The first` Thursday of the month. A rule for new files in a computer folder can follow just one folder with `Only from this folder`. See [Automations](help:a/automations).
 

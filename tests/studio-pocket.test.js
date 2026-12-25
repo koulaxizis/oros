@@ -147,9 +147,9 @@ test("Studio opens Pocket on a touch screen and writes through its own edits", (
   ["studio/pocket.js", "studio/pocketcore.js"].forEach((f) => assert.ok(sw.includes('"' + f + '"'), f + " precached"));
   const pk = read("studio/pocket.js");
   assert.doesNotMatch(pk, /AudioWorklet|audioWorklet/, "no worklet: Android plays it without gaps (PHONE-1)");
-  assert.doesNotMatch(pk, /innerHTML\s*=\s*(?!path;)/, "markup only from this file's own icons");
+  assert.doesNotMatch(pk, /innerHTML\s*=(?!\s*"")/, "no markup at all: icons are DOM nodes, innerHTML only clears");
   // every string in English and Greek
   const m = pk.match(/en: \{([\s\S]*?)\n    \},\n    el: \{([\s\S]*?)\n    \}/);
-  const keys = (s) => (s.match(/(\w+):/g) || []).map((k) => k.slice(0, -1)).sort();
+  const keys = (s) => [...s.matchAll(/(?:^|,|\n)\s*(\w+): ["']/g)].map((k) => k[1]).sort();
   assert.deepEqual(keys(m[2]), keys(m[1]));
 });

@@ -1943,6 +1943,8 @@ var PRECACHE_URLS = [
   "studio/",
   "studio/index.html",
   "studio/rhythms.js",
+  "studio/pocket.js",
+  "studio/pocketcore.js",
   "studio/nullfx/rhythms.json",
   "studio/studio.css",
   "studio/core.js",

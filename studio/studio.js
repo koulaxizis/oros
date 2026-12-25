@@ -5125,7 +5125,9 @@
         setKit: function (tid, kit, name) {
           var tr = C.find(data, "tracks", tid);
           if (!tr) return;
-          var named = !tr.name || /^kit-|Kit|κρουστά/i.test(tr.name);
+          // rename only a track that still carries its kit's name
+          var old = tr.smp && SND && SND.find ? SND.find(tr.smp) : null;
+          var named = !tr.name || /^kit-/.test(tr.name) || !!(old && (tr.name === old.name || (old.names && tr.name === old.names[LANG])));
           setTrack(tid, Object.assign({ smp: kit, inst: "drums" }, named ? { name: String(name).slice(0, C.MAX_NAME || 40) } : {}));
         },
         setBpm: function (b) { setProject({ bpm: b }, burst("pk-bpm")); },
