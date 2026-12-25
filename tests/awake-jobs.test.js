@@ -54,3 +54,14 @@ test("EN, EL and DE strings", () => {
     assert.strictEqual((read("translations.js").match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
   }
 });
+
+// AWAKE-AC (Soffitta round 2): "Only on the charger" pauses on battery.
+test("awakeHeld: pauses on battery only when asked", function () {
+  var on = { on: true, until: 0 };
+  assert.equal(M.awakeHeld(on, false, { charging: false, level: 0.5 }), true);
+  assert.equal(M.awakeHeld(on, true, { charging: false, level: 0.5 }), false);
+  assert.equal(M.awakeHeld(on, true, { charging: true, level: 0.5 }), true);
+  assert.equal(M.awakeHeld(on, true, null), true, "no battery known: holds");
+  assert.equal(M.awakeHeld({ on: false, until: 0 }, false, null), false);
+  assert.equal(M.awakeHeld(null, true, null), false);
+});

@@ -53,6 +53,27 @@ test("the app draws marks into what is saved, copied and read, never into the ha
   }
   const html = read("capture/index.html");
   for (const k of ["crop", "arrow", "box", "blur"]) assert.match(html, new RegExp('data-tool="' + k + '" role="radio"'));
-  assert.match(read("capture/help.en.txt"), /## Arrow, box and blur/);
-  assert.match(read("capture/help.el.txt"), /## Βέλος, πλαίσιο και θόλωμα/);
+  assert.match(read("capture/help.en.txt"), /## Arrow, box, blur, text and steps/);
+  assert.match(read("capture/help.el.txt"), /## Βέλος, πλαίσιο, θόλωμα, κείμενο και βήματα/);
+});
+
+// CAP-TEXT (Soffitta round 2, Chris 2026-12-25): words and numbered steps.
+test("a click makes a text or step mark; words are one clean line", () => {
+  assert.deepEqual(C.pointMark("text", { x: 10, y: 20 }, "  Press\nhere\u0007 "), { k: "text", x0: 10, y0: 20, s: "Press here" });
+  assert.equal(C.pointMark("text", { x: 1, y: 1 }, "   "), null);
+  assert.equal(C.pointMark("text", { x: 1, y: 1 }, "x".repeat(300)).s.length, C.TEXT_MAX);
+  assert.deepEqual(C.pointMark("step", { x: 5, y: 6 }, 3), { k: "step", x0: 5, y0: 6, n: 3 });
+  assert.equal(C.pointMark("step", { x: 5, y: 6 }, 0), null);
+  assert.equal(C.pointMark("box", { x: 5, y: 6 }, 1), null);
+  assert.equal(C.nextStep([]), 1);
+  assert.equal(C.nextStep([{ k: "step", n: 1 }, { k: "box" }, { k: "step", n: 2 }]), 3);
+  assert.ok(C.textSize(1920, 1080) > C.textSize(800, 600) - 1 && C.textSize(100, 100) === 16);
+  const app = read("capture/app.js");
+  assert.match(app, /C\.pointMark\("step", at, C\.nextStep\(shot\.marks\)\)/);
+  assert.match(app, /ctx\.fillText\(m\.s, m\.x0, m\.y0\)/, "words are painted on the canvas");
+  assert.doesNotMatch(app, /\.innerHTML\s*=/);
+  for (const k of ["tool.text", "tool.step", "hint.text", "hint.step", "mark.text"]) assert.equal(app.split('"' + k + '":').length - 1, 2, k);
+  const html = read("capture/index.html");
+  for (const k of ["text", "step"]) assert.match(html, new RegExp('data-tool="' + k + '" role="radio"'));
+  assert.match(html, /<input type="text" id="mark-text"[^>]* hidden>/);
 });

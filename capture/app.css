@@ -173,3 +173,19 @@ html, body {
 /* Marks (QS-MARK-1): the tool row above the picture. */
 .tools-row { align-items: center; margin-bottom: 8px; -webkit-user-select: none; user-select: none; }
 .tools-row .seg { flex: 1 1 260px; }
+
+/* CAP-TEXT: the field for words on the picture, at the tapped place. */
+.mark-text {
+  position: absolute;
+  transform: translateY(-50%);
+  width: min(28ch, 60%);
+  min-height: 32px;
+  font: inherit;
+  padding: 4px 8px;
+  border: 2px solid #e53935;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  z-index: 2;
+}
+.mark-text[hidden] { display: none; }

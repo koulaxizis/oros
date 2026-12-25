@@ -62,6 +62,11 @@
       "hint.arrow":    "Drag from where the arrow starts to what it points at.",
       "hint.box":      "Drag around what you want to point out.",
       "hint.blur":     "Drag over what nobody should read. It is pixelated in the saved picture.",
+      "tool.text":     "Text",
+      "tool.step":     "Steps",
+      "hint.text":     "Tap where the words go, type them and press Enter.",
+      "hint.step":     "Tap each place in order: they are numbered 1, 2, 3…",
+      "mark.text":     "Words on the picture",
       "btn.text":      "Copy text",
       "err.text":      "Text recognition could not start. Try again when online.",
       "btn.again":     "Take another",
@@ -140,6 +145,11 @@
       "hint.arrow":    "Σύρε από εκεί που ξεκινά το βέλος ως αυτό που δείχνει.",
       "hint.box":      "Σύρε γύρω από αυτό που θέλεις να δείξεις.",
       "hint.blur":     "Σύρε πάνω σε ό,τι δεν πρέπει να διαβαστεί. Στην αποθηκευμένη εικόνα γίνεται κουκκίδες.",
+      "tool.text":     "Κείμενο",
+      "tool.step":     "Βήματα",
+      "hint.text":     "Πάτησε εκεί που μπαίνουν οι λέξεις, γράψ' τες και πάτησε Enter.",
+      "hint.step":     "Πάτησε κάθε σημείο με τη σειρά: αριθμούνται 1, 2, 3…",
+      "mark.text":     "Λέξεις πάνω στην εικόνα",
       "btn.text":      "Αντιγραφή κειμένου",
       "err.text":      "Η αναγνώριση κειμένου δεν ξεκίνησε. Δοκίμασε ξανά με σύνδεση.",
       "btn.again":     "Άλλη λήψη",
@@ -216,6 +226,8 @@
     document.title = t("app.name") + " · orOS";
     $("mode").setAttribute("aria-label", t("mode.label"));
     $("tools").setAttribute("aria-label", t("tools"));
+    $("mark-text").setAttribute("aria-label", t("mark.text"));
+    $("mark-text").setAttribute("placeholder", t("mark.text"));
     if (shot.canvas) paintTools();
   }
 
@@ -647,6 +659,7 @@
   function showShot(cv) {
     shot.canvas = cv;
     shot.crop = null;
+    textDone(false);
     shot.marks = [];
     shot.draft = null;
     var view = $("shot");
@@ -685,6 +698,7 @@
   // ---------- 6b. Marks ----------
   var MARK_RED = "#e53935";
   function drawMark(ctx, src, m, iw, ih) {
+    if (m.k === "text" || m.k === "step") { drawLabel(ctx, m, iw, ih); return; }
     if (m.k === "blur") {
       var w = m.x1 - m.x0, h = m.y1 - m.y0, b = C.blurBlock(iw, ih);
       var sw = Math.max(1, Math.round(w / b)), sh = Math.max(1, Math.round(h / b));
@@ -719,6 +733,32 @@
     });
     ctx.restore();
   }
+  // Words and step numbers: red with a light edge, like the other marks.
+  // The text is only ever painted on the canvas (fillText), never put
+  // into the page.
+  function drawLabel(ctx, m, iw, ih) {
+    var sz = C.textSize(iw, ih), edge = Math.max(3, Math.round(sz / 6));
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.textAlign = m.k === "step" ? "center" : "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold " + sz + "px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+    if (m.k === "step") {
+      var r = Math.round(sz * 0.8);
+      ctx.beginPath();
+      ctx.arc(m.x0, m.y0, r, 0, Math.PI * 2);
+      ctx.fillStyle = MARK_RED; ctx.fill();
+      ctx.lineWidth = Math.max(2, Math.round(edge / 1.5)); ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.fillText(String(m.n), m.x0, m.y0 + 1);
+    } else {
+      ctx.lineWidth = edge; ctx.strokeStyle = "rgba(255,255,255,.9)";
+      ctx.strokeText(m.s, m.x0, m.y0);
+      ctx.fillStyle = MARK_RED;
+      ctx.fillText(m.s, m.x0, m.y0);
+    }
+    ctx.restore();
+  }
   // The picture with its marks (and the one being drawn), at full size.
   function marked(withDraft) {
     var cv = shot.canvas, list = shot.marks.slice();
@@ -751,6 +791,7 @@
   function setTool(k) {
     if (k !== "crop" && C.MARK_KINDS.indexOf(k) < 0) return;
     if (k !== "crop") textOff();
+    textDone(true);
     shot.tool = k;
     paintTools();
   }
@@ -786,7 +827,8 @@
   function wireCrop() {
     var box = $("crop-box");
     box.addEventListener("pointerdown", function (ev) {
-      if (!shot.canvas || ev.button > 0) return;
+      if (!shot.canvas || ev.button > 0 || ev.target === $("mark-text")) return;
+      if (!$("mark-text").hidden) { textDone(true); return; }
       ev.preventDefault();
       try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       drag = pointAt(ev);
@@ -810,6 +852,20 @@
       paintCrop();
     });
     function end(ev) {
+      if (drag && C.POINT_KINDS.indexOf(drag.tool) >= 0 && shot.canvas) {
+        if (ev && ev.type === "pointerup" && shot.marks.length < C.MARK_MAX) {
+          var p = pointAt(ev), cv = shot.canvas;
+          var at = C.toImage(p.x, p.y, p.w, p.h, cv.width, cv.height);
+          if (drag.tool === "step") {
+            var m1 = C.pointMark("step", at, C.nextStep(shot.marks));
+            if (m1) { textOff(); shot.marks.push(m1); paintShot(); paintTools(); }
+          } else if (at) {
+            askText(at);
+          }
+        }
+        drag = null;
+        return;
+      }
       if (drag && drag.tool !== "crop" && shot.canvas) {
         var m = ev && ev.type === "pointerup" ? markAt(ev) : null;
         shot.draft = null;
@@ -821,6 +877,38 @@
     }
     box.addEventListener("pointerup", end);
     box.addEventListener("pointercancel", end);
+  }
+
+  // ---------- 7b. Words on the picture ----------
+  // A small field at the tapped place; Enter or leaving it keeps the
+  // words, Esc drops them.
+  var textAt = null;
+  function askText(at) {
+    var f = $("mark-text"), cv = shot.canvas;
+    textAt = at;
+    f.value = "";
+    f.style.left = Math.min(at.x / cv.width * 100, 70) + "%";
+    f.style.top = at.y / cv.height * 100 + "%";
+    f.hidden = false;
+    f.focus();
+  }
+  function textDone(keep) {
+    var f = $("mark-text"), at = textAt;
+    if (f.hidden) return;
+    f.hidden = true;
+    textAt = null;
+    var m = keep && at ? C.pointMark("text", at, f.value) : null;
+    f.value = "";
+    if (m && shot.marks.length < C.MARK_MAX) { textOff(); shot.marks.push(m); paintShot(); paintTools(); }
+  }
+  function wireText() {
+    var f = $("mark-text");
+    f.setAttribute("maxlength", String(C.TEXT_MAX));
+    f.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); textDone(true); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); textDone(false); }
+    });
+    f.addEventListener("blur", function () { textDone(true); });
   }
 
   // The picture to keep: the crop, or all of it.
@@ -957,7 +1045,7 @@
     });
     $("b-unmark").addEventListener("click", unmark);
     document.addEventListener("keydown", function (e) {
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && !$("v-shot").hidden && shot.marks.length) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && !$("v-shot").hidden && shot.marks.length && e.target !== $("mark-text")) {
         e.preventDefault(); unmark();
       }
     });
@@ -984,6 +1072,7 @@
     $("b-ragain").addEventListener("click", recAgain);
     $("b-rdrop").addEventListener("click", recDiscard);
     wireCrop();
+    wireText();
     window.addEventListener("pagehide", stopStream);
     window.addEventListener("pagehide", function () { barLive(null); });
 

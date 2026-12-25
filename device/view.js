@@ -94,7 +94,7 @@
       "n.type": "Type", "n.speed": "Estimated speed", "n.rtt": "Latency",
       "n.save": "Data saver", "n.na": "The browser does not share connection details. orOS runs no speed test.",
       "c.running": "Running now",
-      "c.computer": "Computer", "pc.os": "System", "pc.model": "Model", "pc.cpu": "Processor", "pc.cores": "{n} cores", "pc.ram": "Memory", "pc.disk": "{free} free of {total}", "pc.ips": "Local addresses", "pc.up": "On for", "pc.days": "{d} d {h} h", "pc.copy": "Copy all", "pc.save": "Save as .txt", "pc.wait": "Asking the computer…", "pc.fail": "The computer did not answer. Try Refresh.", "pc.hint": "orOS Portable or orOS USB reads this on this computer. Nothing is sent anywhere: copy it or save it for whoever helps you.", "pc.copied": "Computer details copied", "pc.file": "Computer",
+      "c.computer": "Computer", "pc.os": "System", "pc.model": "Model", "pc.cpu": "Processor", "pc.cores": "{n} cores", "pc.ram": "Memory", "pc.disk": "{free} free of {total}", "pc.ips": "Local addresses", "pc.up": "On for", "pc.bat": "Battery", "pc.batHealth": "{p}% of its capacity when new", "pc.batCycles": "{n} charge cycles", "pc.days": "{d} d {h} h", "pc.copy": "Copy all", "pc.save": "Save as .txt", "pc.wait": "Asking the computer…", "pc.fail": "The computer did not answer. Try Refresh.", "pc.hint": "orOS Portable or orOS USB reads this on this computer. Nothing is sent anywhere: copy it or save it for whoever helps you.", "pc.copied": "Computer details copied", "pc.file": "Computer",
       "r.front": "In front",
       "r.beside": "Beside",
       "r.left": "Left {t}",
@@ -183,7 +183,7 @@
       "n.type": "Τύπος", "n.speed": "Εκτιμώμενη ταχύτητα", "n.rtt": "Καθυστέρηση",
       "n.save": "Εξοικονόμηση δεδομένων", "n.na": "Ο browser δεν δίνει στοιχεία σύνδεσης. Το orOS δεν κάνει τεστ ταχύτητας.",
       "c.running": "Ανοιχτά τώρα",
-      "c.computer": "Υπολογιστής", "pc.os": "Σύστημα", "pc.model": "Μοντέλο", "pc.cpu": "Επεξεργαστής", "pc.cores": "{n} πυρήνες", "pc.ram": "Μνήμη", "pc.disk": "{free} ελεύθερα από {total}", "pc.ips": "Τοπικές διευθύνσεις", "pc.up": "Σε λειτουργία", "pc.days": "{d} ημ. {h} ώρ.", "pc.copy": "Αντιγραφή όλων", "pc.save": "Αποθήκευση σε .txt", "pc.wait": "Ρωτάω τον υπολογιστή…", "pc.fail": "Ο υπολογιστής δεν απάντησε. Δοκίμασε την Ανανέωση.", "pc.hint": "Το orOS Portable ή το orOS USB το διαβάζει σε αυτόν τον υπολογιστή. Δεν στέλνεται πουθενά: αντίγραψέ το ή αποθήκευσέ το για όποιον σε βοηθά.", "pc.copied": "Τα στοιχεία του υπολογιστή αντιγράφηκαν", "pc.file": "Υπολογιστής",
+      "c.computer": "Υπολογιστής", "pc.os": "Σύστημα", "pc.model": "Μοντέλο", "pc.cpu": "Επεξεργαστής", "pc.cores": "{n} πυρήνες", "pc.ram": "Μνήμη", "pc.disk": "{free} ελεύθερα από {total}", "pc.ips": "Τοπικές διευθύνσεις", "pc.up": "Σε λειτουργία", "pc.bat": "Μπαταρία", "pc.batHealth": "{p}% της χωρητικότητάς της όταν ήταν καινούρια", "pc.batCycles": "{n} κύκλοι φόρτισης", "pc.days": "{d} ημ. {h} ώρ.", "pc.copy": "Αντιγραφή όλων", "pc.save": "Αποθήκευση σε .txt", "pc.wait": "Ρωτάω τον υπολογιστή…", "pc.fail": "Ο υπολογιστής δεν απάντησε. Δοκίμασε την Ανανέωση.", "pc.hint": "Το orOS Portable ή το orOS USB το διαβάζει σε αυτόν τον υπολογιστή. Δεν στέλνεται πουθενά: αντίγραψέ το ή αποθήκευσέ το για όποιον σε βοηθά.", "pc.copied": "Τα στοιχεία του υπολογιστή αντιγράφηκαν", "pc.file": "Υπολογιστής",
       "r.front": "Μπροστά",
       "r.beside": "Δίπλα",
       "r.left": "Έφυγες {t}",
@@ -635,6 +635,16 @@
     var ips = (Array.isArray(i.ips) ? i.ips : []).filter(function (a) { return typeof a === "string" && /^[0-9a-fA-F:.]{2,45}$/.test(a); }).slice(0, 16);
     if (ips.length) rows.push([t("pc.ips"), ips.join(", ")]);
     if (pcUp(pcNum(i.uptimeS))) rows.push([t("pc.up"), pcUp(pcNum(i.uptimeS))]);
+    // PC-BAT (Soffitta round 2, Chris 2026-12-25): the battery's health,
+    // full charge against its design capacity, and its charge cycles,
+    // as orOS Portable or orOS USB read them (absent without a battery).
+    var b = i.battery && typeof i.battery === "object" ? i.battery : null;
+    // A count of 0 is what a battery says when it does not count.
+    var hp = b ? pcNum(b.healthPct) : 0, cy = b ? pcNum(b.cycles) : 0;
+    if (hp > 150) hp = 0;
+    if (cy > 100000) cy = 0;
+    var bat = [hp ? t("pc.batHealth", { p: hp }) : "", cy ? t("pc.batCycles", { n: cy }) : ""].filter(Boolean);
+    if (bat.length) rows.push([t("pc.bat"), bat.join(" · ")]);
     return rows;
   }
   function pcPlain(rows) {

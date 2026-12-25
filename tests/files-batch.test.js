@@ -98,3 +98,17 @@ test("date mode is wired: photos-core pickDate, 128 KB head, waits while reading
   assert.match(load, /if \(it\.isDir\) return Promise\.resolve\(0\)/);
   assert.match(SRC, /ok: bad === 0 && !reading/, "Rename waits until every date is read");
 });
+
+// TIDY-1 (Soffitta round 2): case "same" + dashes, no accents, Greeklish.
+test("batchName tidy: dashes, accents, Greeklish after the case", function () {
+  const TC = require("../textcase/core.js");
+  const toLatin = (x) => TC.toLatin(x, false);
+  const n = (name, o) => C.batchName(name, false, Object.assign({ mode: "case", keepExt: true }, o), 0);
+  assert.equal(n("My  Holiday_photo .jpg", { caseKind: "same", dash: true }), "My-Holiday-photo.jpg");
+  assert.equal(n("Καλοκαίρι στη Νάξο.jpg", { caseKind: "lower", noAcc: true, dash: true }), "καλοκαιρι-στη-ναξο.jpg");
+  assert.equal(n("Café Ελλάδα.png", { caseKind: "same", noAcc: true }), "Cafe Ελλαδα.png");
+  assert.equal(n("Νάξος 2026.jpg", { caseKind: "lower", latin: true, toLatin: toLatin, dash: true }), "naxos-2026.jpg");
+  assert.equal(n("Νάξος.jpg", { caseKind: "same", latin: true }), "Νάξος.jpg", "no converter: unchanged");
+  assert.equal(n("- a -.txt", { caseKind: "same", dash: true }), "a.txt");
+  assert.equal(n("Same.txt", { caseKind: "same" }), "Same.txt");
+});

@@ -247,6 +247,10 @@
       "batch.lower":         "lowercase",
       "batch.upper":         "UPPERCASE",
       "batch.titleCase":     "Title Case",
+      "batch.caseSame":      "As they are",
+      "batch.tidyDash":      "Spaces to dashes",
+      "batch.tidyAcc":       "No accents",
+      "batch.tidyLatin":     "Greek to Greeklish",
       "batch.keepExt":       "Keep the extension (.jpg, .pdf\u2026)",
       "batch.bad":           "Name not allowed",
       "batch.dup":           "Same new name twice",
@@ -562,6 +566,20 @@
       "menu.phone": "Send to a phone (Bluetooth)",
       "menu.clean": "Remove hidden details",
       "menu.shrink": "Make smaller\u2026",
+      "menu.sumsCheck": "Check the files it lists\u2026",
+      "menu.sumsMake": "Make SHA256SUMS\u2026",
+      "sums.checkTitle": "Checking the files of {name}",
+      "sums.makeTitle": "SHA256SUMS for {name}",
+      "sums.checking": "Checking {n} of {t}\u2026",
+      "sums.making": "Reading {n} of {t}\u2026",
+      "sums.missing": "{name}: not in this folder",
+      "sums.differs": "{name}: different, the file changed or is damaged",
+      "sums.skipped": "{name}: could not be read",
+      "sums.result": "{ok} match, {bad} different, {gone} missing.",
+      "sums.none": "No SHA-256 lines in this file.",
+      "sums.empty": "There are no files to list here.",
+      "sums.made": "{name} is ready, with {n} files.",
+      "sums.stop": "Stop",
       "exp.menu": "Delete itself…",
       "exp.title": "Delete this file by itself",
       "exp.hint": "On every device, the first time orOS runs after this time. It is deleted for good, not put in the Trash.",
@@ -612,6 +630,7 @@
       "shrink.under": "Under (MB)",
       "shrink.underNone": "no limit",
       "shrink.strip": "Remove location and camera details",
+      "shrink.folder": "Into a new folder \"Small\" (same names)",
       "shrink.note": "New files \u201cname (small).jpg\u201d go next to the originals, which stay as they are.",
       "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP, AVIF and PNG keep no location or camera details.",
       "shrink.go": "Make smaller",
@@ -868,6 +887,10 @@
       "batch.lower":         "πεζά",
       "batch.upper":         "ΚΕΦΑΛΑΙΑ",
       "batch.titleCase":     "Πρώτο Κεφαλαίο",
+      "batch.caseSame":      "Όπως είναι",
+      "batch.tidyDash":      "Κενά σε παύλες",
+      "batch.tidyAcc":       "Χωρίς τόνους",
+      "batch.tidyLatin":     "Ελληνικά σε greeklish",
       "batch.keepExt":       "Να μείνει η κατάληξη (.jpg, .pdf\u2026)",
       "batch.bad":           "Μη επιτρεπτό όνομα",
       "batch.dup":           "Ίδιο νέο όνομα δύο φορές",
@@ -1183,6 +1206,20 @@
       "menu.phone": "Αποστολή σε κινητό (Bluetooth)",
       "menu.clean": "Αφαίρεση κρυφών στοιχείων",
       "menu.shrink": "Κάνε τες μικρότερες\u2026",
+      "menu.sumsCheck": "Έλεγξε τα αρχεία που γράφει\u2026",
+      "menu.sumsMake": "Φτιάξε SHA256SUMS\u2026",
+      "sums.checkTitle": "Έλεγχος των αρχείων του {name}",
+      "sums.makeTitle": "SHA256SUMS για το {name}",
+      "sums.checking": "Ελέγχω {n} από {t}\u2026",
+      "sums.making": "Διαβάζω {n} από {t}\u2026",
+      "sums.missing": "{name}: δεν είναι σε αυτόν τον φάκελο",
+      "sums.differs": "{name}: διαφέρει, το αρχείο άλλαξε ή είναι χαλασμένο",
+      "sums.skipped": "{name}: δεν διαβάστηκε",
+      "sums.result": "{ok} ίδια, {bad} διαφορετικά, {gone} λείπουν.",
+      "sums.none": "Δεν υπάρχουν γραμμές SHA-256 σε αυτό το αρχείο.",
+      "sums.empty": "Δεν υπάρχουν αρχεία εδώ.",
+      "sums.made": "Το {name} είναι έτοιμο, με {n} αρχεία.",
+      "sums.stop": "Διακοπή",
       "exp.menu": "Αυτοκαταστροφή…",
       "exp.title": "Το αρχείο να σβηστεί μόνο του",
       "exp.hint": "Σε κάθε συσκευή, την πρώτη φορά που τρέχει το orOS μετά από αυτή την ώρα. Σβήνεται οριστικά, δεν μπαίνει στον Κάδο.",
@@ -1233,6 +1270,7 @@
       "shrink.under": "Κάτω από (MB)",
       "shrink.underNone": "χωρίς όριο",
       "shrink.strip": "Αφαίρεση τοποθεσίας και στοιχείων κάμερας",
+      "shrink.folder": "Σε νέο φάκελο \"Small\" (ίδια ονόματα)",
       "shrink.note": "Τα νέα αρχεία «όνομα (small).jpg» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι.",
       "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP, AVIF και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
       "shrink.go": "Κάνε τες μικρότερες",
@@ -1848,7 +1886,7 @@
   function shrinkPrefs() {
     var d = prefs && prefs.shrink || {};
     return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png", "avif"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
-             q: d.q >= 40 && d.q <= 95 ? d.q : 82, under: d.under > 0 ? d.under : "", strip: d.strip !== false };
+             q: d.q >= 40 && d.q <= 95 ? d.q : 82, under: d.under > 0 ? d.under : "", strip: d.strip !== false, folder: d.folder === true };
   }
   function shrinkDialog() {
     var paths = shrinkPaths();
@@ -1883,6 +1921,14 @@
     sl.appendChild(strip);
     sl.appendChild(document.createTextNode(" " + t("shrink.strip")));
     form.appendChild(sl);
+    // SHRINK-DIR (Soffitta round 2): into a "Small" folder beside them.
+    var folder = batchInput("checkbox", "folder");
+    folder.checked = pr.folder;
+    var fl = document.createElement("label");
+    fl.className = "batch-check";
+    fl.appendChild(folder);
+    fl.appendChild(document.createTextNode(" " + t("shrink.folder")));
+    form.appendChild(fl);
     var note = document.createElement("p");
     note.className = "batch-hint";
     form.appendChild(note);
@@ -1911,8 +1957,9 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var o = { long: parseInt(long.value, 10) || 0, fmt: fmt.value, q: Math.max(40, Math.min(95, parseInt(q.value, 10) || 82)),
-                under: parseFloat(under.value) > 0 ? parseFloat(under.value) : "", strip: fmt.value !== "jpg" || strip.checked };
-      prefs.shrink = { long: o.long, fmt: o.fmt, q: o.q, under: o.under, strip: o.strip };
+                under: parseFloat(under.value) > 0 ? parseFloat(under.value) : "", strip: fmt.value !== "jpg" || strip.checked,
+                folder: folder.checked };
+      prefs.shrink = { long: o.long, fmt: o.fmt, q: o.q, under: o.under, strip: o.strip, folder: o.folder };
       savePrefs();
       dlg.close();
       shrinkRun(paths, o);
@@ -1974,9 +2021,12 @@
               return b.arrayBuffer().then(function (ab) {
                 var out = new Uint8Array(ab);
                 if (seg) out = S.withExif(out, seg);
-                var parent = io.parent(path);
-                return io.list(parent).then(function (list) {
-                  var nm = uniqueName(S.outName(name, o.fmt), list.map(function (e) { return e.name; }));
+                return shrinkDest(io.parent(path), o, io).then(function (parent) {
+                  var inDir = parent !== io.parent(path);
+                  return io.list(parent).then(function (list) { return { parent: parent, list: list, inDir: inDir }; });
+                }).then(function (d) {
+                  var parent = d.parent, list = d.list;
+                  var nm = uniqueName(S.outName(name, o.fmt, d.inDir), list.map(function (e) { return e.name; }));
                   var dst = join(parent, nm);
                   return io.write(dst, new Blob([out], { type: S.MIME[o.fmt] })).then(function () {
                     io.done(dst);
@@ -1989,6 +2039,24 @@
         });
       });
     }).catch(function () { return { name: name, err: "fail" }; });
+  }
+  // SHRINK-DIR: where the small copies of a folder's pictures go: its
+  // "Small" folder (made once), or the folder itself when "Small" is
+  // a file there or cannot be made. Never over anything: names get (2).
+  function shrinkDest(parent, o, io) {
+    if (!o.folder) return Promise.resolve(parent);
+    o.dirs = o.dirs || {};
+    if (!o.dirs[parent]) {
+      var dir = join(parent, "Small");
+      o.dirs[parent] = io.stat(dir).then(function (st) {
+        if (st && st.dir) return dir;
+        if (st) return parent;
+        return io.mkdir(dir).then(function () { return dir; });
+      }, function () {
+        return io.mkdir(dir).then(function () { return dir; });
+      }).catch(function () { return parent; });
+    }
+    return o.dirs[parent];
   }
   function shrinkRun(paths, o) {
     var io = DISK_IO, results = [];
@@ -5343,6 +5411,125 @@
       return hex;
     });
   }
+  // ---------- SHA256SUMS (SUMS-1, Soffitta round 2) ----------
+  // Check: a SHA256SUMS file's listed files (inside its own folder
+  // only) → ✓ / ✗ / missing each. Make: the SHA-256 of every file of a
+  // folder and its subfolders (at most MAX_SUMS) → a new SHA256SUMS
+  // there, never over a file. One job at a time, with Stop.
+  var sumsJob = null;
+  function sumsDialog(title) {
+    var old = $("dlg-sums");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-sums";
+    dlg.className = "f-dialog";
+    var h = document.createElement("h3");
+    h.textContent = title;
+    dlg.appendChild(h);
+    var sum = document.createElement("p");
+    sum.className = "batch-sum";
+    sum.setAttribute("aria-live", "polite");
+    dlg.appendChild(sum);
+    var ul = document.createElement("ul");
+    ul.className = "batch-prev sums-list";
+    dlg.appendChild(ul);
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "primary";
+    close.textContent = t("sums.stop");
+    close.addEventListener("click", function () { dlg.close(); });
+    row.appendChild(close);
+    dlg.appendChild(row);
+    dlg.addEventListener("close", function () { if (sumsJob) sumsJob.stop = true; dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+    return {
+      say: function (msg) { sum.textContent = msg; },
+      add: function (mark, name, cls) {
+        var li = document.createElement("li");
+        if (cls) li.className = cls;
+        li.textContent = mark + " " + name;
+        ul.appendChild(li);
+      },
+      done: function () { close.textContent = t("clean.ok"); }
+    };
+  }
+  function sumsCheck(path) {
+    if (sumsJob) { transientNote(t("zip.busy")); return; }
+    var job = sumsJob = { stop: false }, folder = DISK_IO.parent(path);
+    var ui = sumsDialog(tfmt("sums.checkTitle", { name: baseName(path) }));
+    var ok = 0, bad = 0, gone = 0;
+    hashCore().then(function (H) {
+      return needLocal([path]).then(function (here) {
+        if (!here) throw new Error("local");
+        return FS().read(path);
+      }).then(function (b) { return b.text(); }).then(function (text) {
+        var rows = H.parseSums(text);
+        if (!rows.length) { ui.say(t("sums.none")); return; }
+        return rows.reduce(function (ch, r, i) {
+          return ch.then(function () {
+            if (job.stop) return;
+            ui.say(tfmt("sums.checking", { n: i + 1, t: rows.length }));
+            var p = join(folder, r.name);
+            return FS().stat(p).then(function (st) {
+              if (!st || st.dir) { gone++; ui.add("?", tfmt("sums.missing", { name: r.name }), "sums-gone"); return; }
+              return hashFile(p, st, "sha256", job).then(function (hex) {
+                if (H.same(hex, r.hex)) { ok++; ui.add("\u2713", r.name, "sums-ok"); }
+                else { bad++; ui.add("\u2717", tfmt("sums.differs", { name: r.name }), "sums-bad"); }
+              });
+            }, function () { gone++; ui.add("?", tfmt("sums.missing", { name: r.name }), "sums-gone"); });
+          });
+        }, Promise.resolve()).then(function () {
+          if (!job.stop) ui.say(tfmt("sums.result", { ok: ok, bad: bad, gone: gone }));
+        });
+      });
+    }).catch(function () { if (!job.stop) ui.say(t("toast.opFail")); })
+      .then(function () { if (sumsJob === job) sumsJob = null; ui.done(); });
+  }
+  function sumsMake(dir) {
+    if (sumsJob) { transientNote(t("zip.busy")); return; }
+    var job = sumsJob = { stop: false }, files = [], rows = [];
+    var ui = sumsDialog(tfmt("sums.makeTitle", { name: baseName(dir) }));
+    function walk(p, rel) {
+      if (job.stop || files.length >= 5000) return Promise.resolve();
+      return fsList(p, true).then(function (list) {
+        return list.reduce(function (ch, e) {
+          return ch.then(function () {
+            var r = rel ? rel + "/" + e.name : e.name;
+            if (e.dir) return walk(join(p, e.name), r);
+            if (files.length < 5000 && !(!rel && /^SHA256SUMS( \(\d+\))?$/i.test(e.name))) files.push({ path: join(p, e.name), name: r, e: e });
+          });
+        }, Promise.resolve());
+      });
+    }
+    hashCore().then(function (H) {
+      return walk(dir, "").then(function () {
+        return files.reduce(function (ch, f, i) {
+          return ch.then(function () {
+            if (job.stop) return;
+            ui.say(tfmt("sums.making", { n: i + 1, t: files.length }));
+            return hashFile(f.path, f.e, "sha256", job).then(function (hex) { rows.push({ name: f.name, hex: hex }); },
+              function () { if (!job.stop) ui.add("\u2717", tfmt("sums.skipped", { name: f.name }), "sums-bad"); });
+          });
+        }, Promise.resolve());
+      }).then(function () {
+        if (job.stop) return;
+        if (!rows.length) { ui.say(t("sums.empty")); return; }
+        return fsList(dir, true).then(function (list) {
+          var nm = uniqueName("SHA256SUMS", list.map(function (e) { return e.name; }));
+          var dst = join(dir, nm);
+          return DISK_IO.write(dst, new Blob([H.makeSums(rows)], { type: "text/plain" })).then(function () {
+            DISK_IO.done(dst);
+            DISK_IO.refresh();
+            ui.say(tfmt("sums.made", { n: rows.length, name: nm }));
+          });
+        });
+      });
+    }).catch(function () { if (!job.stop) ui.say(t("toast.opFail")); })
+      .then(function () { if (sumsJob === job) sumsJob = null; ui.done(); });
+  }
   function hashButton(label, fn) {
     var b = document.createElement("button");
     b.type = "button";
@@ -5630,7 +5817,19 @@
           g.appendChild(hint);
         },
         "case": function (g) {
-          batchField(g, "batch.caseKind", batchSelect("caseKind", [["lower", "batch.lower"], ["upper", "batch.upper"], ["title", "batch.titleCase"]]));
+          batchField(g, "batch.caseKind", batchSelect("caseKind", [["lower", "batch.lower"], ["upper", "batch.upper"], ["title", "batch.titleCase"], ["same", "batch.caseSame"]]));
+          // TIDY-1: three ticks after the case (Greeklish loads Text case's core on use).
+          [["dash", "batch.tidyDash"], ["noAcc", "batch.tidyAcc"], ["latin", "batch.tidyLatin"]].forEach(function (c) {
+            var cb = batchInput("checkbox", c[0]);
+            if (c[0] === "latin") cb.addEventListener("change", function () {
+              if (cb.checked && !window.TextCaseCore) cleanScript("../textcase/core.js", function () { return !!window.TextCaseCore; }).then(batchPaint, function () {});
+            });
+            var l = document.createElement("label");
+            l.className = "batch-check";
+            l.appendChild(cb);
+            l.appendChild(document.createTextNode(" " + t(c[1])));
+            g.appendChild(l);
+          });
         }
       };
       Object.keys(panes).forEach(function (k) {
@@ -5693,7 +5892,8 @@
     var v = function (n) { var el = f.elements[n]; return el ? (el.type === "checkbox" ? el.checked : el.value) : ""; };
     return { mode: v("mode"), find: v("find"), repl: v("repl"), matchCase: v("matchCase"), text: v("text"),
              where: v("where"), tpl: v("tpl"), start: v("start"), pad: v("pad"), caseKind: v("caseKind"), keepExt: v("keepExt"),
-             dateWhere: v("dateWhere"), dateFmt: v("dateFmt") };
+             dateWhere: v("dateWhere"), dateFmt: v("dateFmt"), dash: v("dash"), noAcc: v("noAcc"), latin: v("latin"),
+             toLatin: window.TextCaseCore ? function (x) { return window.TextCaseCore.toLatin(x, false); } : null };
   }
   function batchPlan() {
     var o = batchOpts();
@@ -7536,6 +7736,13 @@
     }
     if (view !== "trash" && shrinkPaths().length) {
       ctxMenu.appendChild(mkItem("", "menu.shrink", shrinkDialog));
+    }
+    // SUMS-1: check the files a SHA256SUMS lists / make one for a folder.
+    if (view !== "trash" && !many && !CORE.isTrashPath(p.path) && !p.dir && /^(sha256sums?|checksums?)(\.txt)?$|\.sha256(sum)?$/i.test(p.name)) {
+      ctxMenu.appendChild(mkItem("", "menu.sumsCheck", function () { sumsCheck(p.path); }));
+    }
+    if (view !== "trash" && !many && !CORE.isTrashPath(p.path) && p.dir) {
+      ctxMenu.appendChild(mkItem("", "menu.sumsMake", function () { sumsMake(p.path); }));
     }
     if (view !== "trash" && metaPaths().length) {
       ctxMenu.appendChild(mkItem("", "menu.meta", metaDialog));

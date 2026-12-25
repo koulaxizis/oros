@@ -48,6 +48,10 @@
       "st.brk.stand": "Stand up",
       "st.brk.stand.hint": "Stand up, stretch and walk a little.",
       "st.brk.every": "Every",
+      "st.brk.hours": "Only in working hours",
+      "st.brk.hours.hint": "No reminders and no counting outside these hours and days.",
+      "st.brk.from": "From", "st.brk.to": "to", "st.brk.days": "Days",
+      "st.brk.d1": "Mon", "st.brk.d2": "Tue", "st.brk.d3": "Wed", "st.brk.d4": "Thu", "st.brk.d5": "Fri", "st.brk.d6": "Sat", "st.brk.d0": "Sun",
       "st.brk.next": "Next in {m} min of use."
     },
     el: {
@@ -85,6 +89,10 @@
       "st.brk.stand": "Σηκώσου λίγο",
       "st.brk.stand.hint": "Σηκώσου, τεντώσου και περπάτα λίγο.",
       "st.brk.every": "Κάθε",
+      "st.brk.hours": "Μόνο σε ώρες δουλειάς",
+      "st.brk.hours.hint": "Καμία υπενθύμιση και καμία μέτρηση έξω από αυτές τις ώρες και μέρες.",
+      "st.brk.from": "Από", "st.brk.to": "έως", "st.brk.days": "Μέρες",
+      "st.brk.d1": "Δευ", "st.brk.d2": "Τρί", "st.brk.d3": "Τετ", "st.brk.d4": "Πέμ", "st.brk.d5": "Παρ", "st.brk.d6": "Σάβ", "st.brk.d0": "Κυρ",
       "st.brk.next": "Επόμενη σε {m} λεπ. χρήσης."
     }
   };
@@ -296,6 +304,47 @@
       var opts = (b.choices || [30, 45, 60]).map(function (m) { return { value: String(m), label: C.stDur(LANG, m * 60) }; });
       var sel = select(opts, String(b.every), "st-brk-every", function (v) { set("screentimeBreaks", { every: Number(v) }); });
       c.appendChild(row(t("st.brk.every"), sel, { forId: sel.id }));
+    }
+    // BRK-HOURS (Soffitta round 2): only inside working hours and days.
+    if (b.eyes || b.stand) {
+      c.appendChild(row(t("st.brk.hours"), switchBtn(!!b.hours, "screentime-brk-hours", function (v) { set("screentimeBreaks", { hours: v }); }, t("st.brk.hours")),
+        { hint: t("st.brk.hours.hint") }));
+      if (b.hours) {
+        var line = el("div", "st-brk-hours");
+        var tm = function (key, val, label) {
+          var i = el("input");
+          i.type = "time";
+          i.value = val;
+          i.id = "st-brk-" + key;
+          i.setAttribute("aria-label", label);
+          i.addEventListener("change", function () { if (i.value) { var p = {}; p[key] = i.value; set("screentimeBreaks", p); } });
+          return i;
+        };
+        line.appendChild(el("span", "", t("st.brk.from")));
+        line.appendChild(tm("from", b.from || "09:00", t("st.brk.from")));
+        line.appendChild(el("span", "", t("st.brk.to")));
+        line.appendChild(tm("to", b.to || "18:00", t("st.brk.to")));
+        c.appendChild(line);
+        var dl = el("div", "st-brk-days");
+        dl.setAttribute("role", "group");
+        dl.setAttribute("aria-label", t("st.brk.days"));
+        var picked = Array.isArray(b.days) ? b.days : [1, 2, 3, 4, 5];
+        [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+          var lb = el("label", "st-brk-day");
+          var cb = el("input");
+          cb.type = "checkbox";
+          cb.checked = picked.indexOf(d) >= 0;
+          cb.addEventListener("change", function () {
+            var next = picked.filter(function (x) { return x !== d; });
+            if (cb.checked) next.push(d);
+            set("screentimeBreaks", { days: next });
+          });
+          lb.appendChild(cb);
+          lb.appendChild(el("span", "", t(["st.brk.d0", "st.brk.d1", "st.brk.d2", "st.brk.d3", "st.brk.d4", "st.brk.d5", "st.brk.d6"][d])));
+          dl.appendChild(lb);
+        });
+        c.appendChild(dl);
+      }
     }
     host.appendChild(c);
   }

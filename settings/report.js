@@ -176,7 +176,43 @@
     return Promise.all(waits).then(function () { return ctx; });
   }
 
-  var api = { build: build, scrub: scrub, gather: gather, fileName: fileName };
+  // REPORT-GH (Soffitta round 3, Chris 2026-12-25): a new GitHub issue
+  // with a short form and only the version, where orOS runs, the
+  // browser, the platform and the language. No paths, no data, nothing
+  // from the journal; GitHub sends nothing until the person does.
+  var ISSUES = "https://github.com/koulaxizis/oros/issues/new";
+  function issueUrl(ctx) {
+    ctx = ctx || {};
+    var cut = function (v) { return scrub(v == null ? "?" : v).replace(/[\r\n]+/g, " ").slice(0, 160) || "?"; };
+    var body = "**What happened?**\n\n\n**What did you expect?**\n\n\n**Steps (if you know them)**\n1. \n\n" +
+      "---\n" +
+      "orOS: " + cut(ctx.version) + "\n" +
+      "Runs in: " + cut(ctx.runsIn) + "\n" +
+      "Browser: " + cut(ctx.brands || ctx.ua) + "\n" +
+      "Platform: " + cut(ctx.platform) + "\n" +
+      "Language: " + cut(ctx.lang) + "\n";
+    return ISSUES + "?title=" + encodeURIComponent("Problem: ") + "&body=" + encodeURIComponent(body);
+  }
+  // The same few fields, read at once (a click must open the tab).
+  function quick(P, snap) {
+    P = P || window;
+    snap = snap || {};
+    var N = P.navigator || {}, ctx = { version: snap.version, lang: snap.lang };
+    try {
+      ctx.runsIn = P.location.host === "localhost:47800"
+        ? (P.document.documentElement.getAttribute("data-oros-kiosk") === "usb" ? "orOS USB" : "orOS Portable or orOS app")
+        : "web browser";
+    } catch (e) {}
+    try {
+      var u = N.userAgentData;
+      if (u && u.brands) ctx.brands = u.brands.map(function (x) { return x.brand + " " + x.version; }).join(", ");
+      ctx.platform = (u && u.platform) || N.platform;
+      ctx.ua = N.userAgent;
+    } catch (e) {}
+    return ctx;
+  }
+
+  var api = { build: build, scrub: scrub, gather: gather, fileName: fileName, issueUrl: issueUrl, quick: quick };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SettingsReport = api;
 })(typeof window !== "undefined" ? window : this);
