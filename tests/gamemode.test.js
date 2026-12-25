@@ -63,10 +63,8 @@ test("Settings: a switch in Notifications, EN, EL and DE, found by search", () =
   assert.match(S, /set\("gamemode", v\)/);
   const core = require(path.join(ROOT, "settings/core.js"));
   assert.equal(core.SCOPE.gamemode, "device");
-  const de = read("i18n/de/settings.js");
   for (const k of ["gm.title", "gm.hint", "gm.on", "gm.now.on", "gm.now.off", "w.gamemode"]) {
     for (const L of ["en", "el"]) assert.notEqual(core.t(L, k), k, L + " " + k);
-    assert.ok(de.includes('"' + k + '"'), "de " + k);
   }
   assert.ok(core.findItem("gamemode"));
   assert.match(read("help/topics/notifications.en.txt"), /## Game mode/);

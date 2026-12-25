@@ -441,6 +441,7 @@
     check: '<path d="M5 12l5 5 9-10"/>',
     table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11M15 9v11"/>',
     chart: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
+    math: '<path d="M17 4H7l6 8-6 8h10"/>',
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
     group: '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><rect x="7" y="7" width="6" height="5"/><rect x="11" y="12" width="6" height="5"/>',
     play2: '<path d="M8 5l11 7-11 7z"/>',
@@ -463,6 +464,8 @@
     btn.title = label;
   }
   SL.icon = icon; SL.iconBtn = iconBtn; SL.setIcon = setIcon;
+  // the equation window's own words (../mathkit/mathkit.js, pack "mathkit")
+  SL.mathWord = function (k) { return window.OrosMath ? window.OrosMath.t(k) : ""; };
 
   // Toast with an optional action (Undo).
   var toastTimer = null;

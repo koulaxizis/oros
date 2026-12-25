@@ -23,26 +23,21 @@ test("finds rhythms by name (also Greek, accents aside), style and meter", () =>
   assert.ok(R.meters(DATA).length >= 3);
 });
 
-test("strings in three languages; text only; https links only", () => {
+test("strings in English and Greek; text only; https links only", () => {
   const ks = Object.keys(R.STR.en).sort();
   assert.deepEqual(Object.keys(R.STR.el).sort(), ks);
-  // German lives in the studio pack (i18n/de/studio.js), like the rest of the app.
-  let de = null;
-  new Function("orosPack", read("i18n/de/studio.js"))((c, a, tbl) => { de = tbl; });
-  ks.forEach((k) => assert.ok(typeof de[k] === "string" && de[k].trim(), "de: " + k));
   const src = read("studio/rhythms.js");
   assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(src));
   assert.match(src, /\^https:\\\/\\\/\[\^\\s"'<>\\\\\]\+\$/);
 });
 
 test("Studio opens it from a button and an action, loaded on first use", () => {
-  const html = read("studio/index.html"), js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const html = read("studio/index.html"), js = read("studio/studio.js");
   assert.match(html, /id="rh-btn"[^>]*data-i18n="rh.btn"/);
   assert.match(js, /\$\("rh-btn"\)\.addEventListener\("click", openRhythms\)/);
   assert.match(js, /\{ id: "rhythms", g: "vw", k: \[\], run: function \(\) \{ openRhythms\(\); \} \}/);
   assert.ok(!html.includes("rhythms.js"), "not loaded at start-up");
   ["ac.rhythms", "rh.btn", "rh.fail"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
 });

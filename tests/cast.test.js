@@ -83,14 +83,11 @@ test("prefs: per app, device-local, sanitized", () => {
   assert.deepEqual(C.prefs.read(arr, "radio"), { sink: "" });
 });
 
-test("strings: English, Greek and the German pack carry the same keys and placeholders", () => {
+test("strings: English and Greek carry the same keys and placeholders", () => {
   const en = C.STR.en, el = C.STR.el;
   assert.deepEqual(Object.keys(el).sort(), Object.keys(en).sort());
-  let de = null;
-  new Function("orosPack", read("i18n/de/cast.js"))((code, app, t) => { assert.equal(code, "de"); assert.equal(app, "cast"); de = t; });
-  assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
   const ph = (s) => (s.match(/\{[a-z]+\}/g) || []).join();
-  for (const k of Object.keys(en)) { assert.equal(ph(el[k]), ph(en[k]), k); assert.equal(ph(de[k]), ph(en[k]), k); }
+  for (const k of Object.keys(en)) { assert.equal(ph(el[k]), ph(en[k]), k); }
 });
 
 test("no Google Cast SDK and no HTML from devices", () => {

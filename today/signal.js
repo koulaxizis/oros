@@ -249,8 +249,8 @@
     if (typeof v === "string") v = { en: v };
     if (!isObj(v)) return null;
     var o = {};
-    ["en", "el", "de"].forEach(function (k) { var s = plain(v[k], LEN.name); if (s) o[k] = s; });
-    if (!o.en) o.en = o.el || o.de;
+    ["en", "el"].forEach(function (k) { var s = plain(v[k], LEN.name); if (s) o[k] = s; });
+    if (!o.en) o.en = o.el;
     return o.en ? o : null;
   }
   function wgData(template, d, producer) {

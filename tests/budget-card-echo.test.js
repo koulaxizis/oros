@@ -98,13 +98,11 @@ test("budget.js joinCards: the account line stays with the card's category, area
 test("wiring: boot and every live reading join; bank row on new lines; Gate flags; words in EN, EL, DE", () => {
   const bud = fs.readFileSync(path.join(__dirname, "../budget/budget.js"), "utf8");
   const live = fs.readFileSync(path.join(__dirname, "../budget/banklive.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "../i18n/de/budget.js"), "utf8");
   assert.match(bud, /renderAll\(\);\n    joinCards\(\);/);
   assert.match(bud, /joinCards: joinCards/);
   assert.match(live, /B\.entries\(plan, row\.ac, pp, row\.id\)/);
   assert.match(live, /A\.joinCards\(\)/);
   assert.equal((bud.match(/"ce\.joined":/g) || []).length, 2);
-  assert.match(de, /"ce\.joined":/);
   const raw = { set: { cur: "EUR" }, acc: [{ id: AC, n: "Alpha Bank" }], tombs: {}, tx: [
     line("bacct1", "2026-12-04", 1250, "LΑGΑΝΟ Ε Ε", { bf: "acct", mg: "bcard1", mf: "card" }),
     line("bwait", "2026-12-10", 800, "CAFE · Αγορά", { bf: "card" })] };

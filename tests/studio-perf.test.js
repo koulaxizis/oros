@@ -119,17 +119,15 @@ test("FRZ-1 wiring: a frozen track plays its file instead of its chain, live and
 });
 
 test("PERF-1 + FRZ-1: strings in EN, EL and DE, help in all three", () => {
-  const st = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const st = read("studio/studio.js");
   const keys = ["fz.freeze", "fz.unfreeze", "fz.again", "fz.busy", "fz.done", "fz.undone", "fz.fail", "fz.changed", "fz.noDisk", "fz.stale", "fz.badge",
     "fz.no.none", "fz.no.folder", "fz.no.bridge", "fz.no.nofx", "fz.no.keyed", "fz.no.keys", "fz.no.empty", "ac.freeze", "ac.perf",
     "pf.btn", "pf.title", "pf.hint", "pf.load", "pf.worst", "pf.drops", "pf.lat", "pf.mem", "pf.audio", "pf.heap", "pf.reset", "pf.track", "pf.share", "pf.est", "pf.idle", "pf.ms", "pf.noStats"];
   keys.forEach((k) => {
     assert.equal(st.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   assert.match(read("studio/help.en.txt"), /## Performance meter and Freeze/);
   assert.match(read("studio/help.el.txt"), /## Μετρητής απόδοσης και Πάγωμα/);
-  assert.match(read("i18n/de/help/studio.txt"), /## Leistungsanzeige und Einfrieren/);
 });
 
 test("PERF-V (Chris's PC test 2026-12-14): a frozen track's chains are dropped, not left running unheard", () => {

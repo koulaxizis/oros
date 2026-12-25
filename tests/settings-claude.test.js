@@ -56,10 +56,8 @@ test("claude: every string in English and Greek, and in the German pack", () => 
   assert.ok(keys.length >= 20);
   ["windows", "mac", "linux", "other"].forEach((o) => assert.ok(keys.includes("cl.get." + o), o));
   ["persist", "owner", "os", "net", "fail"].forEach((w) => assert.ok(keys.includes("cl.why." + w), w));
-  const de = read("i18n/de/settings.js");
   keys.forEach((k) => {
     assert.ok(C.STRINGS.el[k], "el " + k);
-    assert.ok(de.indexOf('"' + k + '":') !== -1, "de " + k);
   });
   assert.ok(C.STRINGS.en["w.claude"] && C.STRINGS.el["w.claude"]);
 });
@@ -78,5 +76,4 @@ test("claude: the card asks the System extension only through its event", () => 
 test("claude: help in English, Greek and German", () => {
   assert.match(read("settings/help.en.txt"), /### Claude and Claude desktop/);
   assert.match(read("settings/help.el.txt"), /### Ο Claude και το Claude desktop/);
-  assert.match(read("i18n/de/help/settings.txt"), /### Claude und Claude Desktop/);
 });

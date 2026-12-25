@@ -20,10 +20,9 @@ test("styles: four, an unknown one falls back, next cycles", () => {
 test("labels: EN, EL, DE with the same keys; unknown language = English", () => {
   const keys = Object.keys(V.STR.en).sort();
   assert.deepStrictEqual(Object.keys(V.STR.el).sort(), keys);
-  assert.deepStrictEqual(Object.keys(V.STR.de).sort(), keys);
   assert.strictEqual(V.label("style", "el", { s: V.label("rings", "el") }), "Φως: Κύκλοι");
   assert.strictEqual(V.label("btn", "fr"), "Light show");
-  assert.strictEqual(V.label("glow", "de-AT"), "Leuchten");
+  assert.strictEqual(V.label("glow", "de-AT"), "Glow");   // German left (LANG-0): English
 });
 
 test("bands: bass, mids and highs from byte bins", () => {
@@ -117,7 +116,6 @@ test("Music app: button, device-local prefs, kit loaded on first use, host off o
 test("help: Light show section in EN, EL, DE", () => {
   assert.match(read("music/help.en.txt"), /^## Light show$/m);
   assert.match(read("music/help.el.txt"), /^## Φωτορυθμικό$/m);
-  assert.match(read("i18n/de/help/music.txt"), /^## Lichtshow$/m);
 });
 
 // ---------- Wave 2: Radio and Podcasts ----------
@@ -127,7 +125,7 @@ test("stage: kit markup through textContent, own style once, Esc leaves Light on
   assert.match(s, /css\.id = "ovz-css";/);
   assert.match(s, /if \(tt\.textContent !== t1\) tt\.textContent = t1;/);
   assert.match(s, /if \(dlg\.classList\.contains\("ovz-imm"\)\) \{ e\.preventDefault\(\); imm\(false\); \}/);
-  assert.ok(["close", "play", "pause"].every((k) => V.STR.en[k] && V.STR.el[k] && V.STR.de[k]));
+  assert.ok(["close", "play", "pause"].every((k) => V.STR.en[k] && V.STR.el[k]));
 });
 
 test("Radio host: a copy of the sound, never rerouted; crossOrigin only with the light on, retried plain", () => {
@@ -162,6 +160,5 @@ test("help: Light show in Radio and Podcasts, EN, EL, DE", () => {
   for (const app of ["radio", "podcasts"]) {
     assert.match(read(app + "/help.en.txt"), /^## Light show$/m);
     assert.match(read(app + "/help.el.txt"), /^## Φωτορυθμικό$/m);
-    assert.match(read("i18n/de/help/" + app + ".txt"), /^## Lichtshow$/m);
   }
 });

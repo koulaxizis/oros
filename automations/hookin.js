@@ -125,6 +125,7 @@
     }).then(function (d) {
       s.exp = d.exp;
       s.renew = Date.now();
+      try { localStorage.removeItem(LOST); } catch (e) {}
       write(s);
       return s;
     });
@@ -141,6 +142,23 @@
     return sha256hex(sec).then(function (wh) { return relay({ act: "rot", id: s.id, tok: s.tok, wh: wh }); })
       .then(function () { s.sec = sec; write(s); return s; });
   }
+
+  // Γ4: a box that ran out (no orOS on this device for its whole life)
+  // is off here too, and the person hears it once: services still call
+  // the old address, so they need the new one.
+  var LOST = "oros-automations-hookin-lost";
+
+  function gone(s) {
+    write(null);
+    try { localStorage.setItem(LOST, String(Date.now())); } catch (e) {}
+    var N = root.orosNotifs, C = root.OrosAutoCore, l = "en";
+    try { l = root.orosI18n ? root.orosI18n.lang() : "en"; } catch (e) {}
+    if (N && typeof N.emit === "function" && C && C.word) {   // words: automations/core.js "hook.gone.*"
+      try { N.emit({ ns: "automations", key: "hook-gone:" + s.id, type: "reminder", title: C.word(l, "hook.gone.t"), body: C.word(l, "hook.gone.b"), deepLink: "automations:open" }); } catch (e) {}
+    }
+    changed();
+  }
+  function lost() { try { return +localStorage.getItem(LOST) || 0; } catch (e) { return 0; } }
 
   var busy = false;
   function pull() {
@@ -173,13 +191,13 @@
       });
     }).then(function () { busy = false; s.err = ""; return n; }, function (e) {
       busy = false;
-      if (e && e.code === "gone") { write(null); }   // expired or removed on the relay: off here too
+      if (e && e.code === "gone") { gone(s); }       // expired or removed on the relay: off here too, and say so
       return 0;
     });
   }
 
   root.orosHookIn = {
-    state: function () { var s = read(); return s ? { on: true, url: url(s), exp: s.exp || 0 } : { on: false, url: "", exp: 0 }; },
+    state: function () { var s = read(); return s ? { on: true, url: url(s), exp: s.exp || 0, lost: 0 } : { on: false, url: "", exp: 0, lost: lost() }; },
     on: function () { return on().then(function (s) { return url(s); }); },
     off: off,
     rotate: function () { return rotate().then(function (s) { return url(s); }); },

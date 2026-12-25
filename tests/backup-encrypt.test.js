@@ -115,20 +115,17 @@ test("strings: shell and Settings in EN, EL and DE; help in all three", () => {
   const keys = ["sync.ok.fsfolder.savedEnc", "sync.ok.backupenc", "sync.err.backupkey", "sync.err.backuppass",
     "sync.bkenc.title", "sync.bkenc.hint", "sync.bkenc.new", "sync.bkenc.confirm", "sync.bkenc.ok",
     "sync.bkenc.working", "sync.bkopen.title", "sync.bkopen.hint", "sync.bkopen.pass", "sync.bkopen.ok"];
-  const de = read("i18n/de/shell.js");
   for (const k of keys) {
     assert.ok(T.en[k] && T.el[k], k);
-    assert.ok(de.includes(JSON.stringify(k) + ":"), "de " + k);
   }
   delete global.window;
-  const core = read("settings/core.js"), deS = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   for (const k of ["b.enc", "b.enc.hint", "b.enc.change", "b.enc.lost", "b.enc.set", "b.hint.enc", "w.backup-encrypt"]) {
     assert.equal(core.split(JSON.stringify(k) + ":").length, 3, "en+el " + k);
-    assert.ok(deS.includes(JSON.stringify(k) + ":"), "de " + k);
   }
   assert.match(core, /\["backup-encrypt", "backup", "b\.enc"\]/);
   assert.match(core, /backupenc: "device"/);
-  for (const p of ["help/topics/backup.en.txt", "help/topics/backup.el.txt", "i18n/de/help/topics/backup.txt"]) {
+  for (const p of ["help/topics/backup.en.txt", "help/topics/backup.el.txt"]) {
     const h = read(p);
     assert.ok(/AES-256/.test(h) && /10/.test(h), p);
   }

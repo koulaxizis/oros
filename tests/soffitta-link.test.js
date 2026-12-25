@@ -21,16 +21,15 @@ test("menu search: Soffitta words, web-only tools, link row built as DOM", () =>
 });
 
 test("strings in EN, EL and DE", () => {
-  const tr = R("translations.js"), de = R("i18n/de/shell.js");
+  const tr = R("translations.js");
   for (const k of ["menu.soffitta", "menu.soffitta.autoclick", "menu.soffitta.shutdown", "menu.soffitta.clean", "sc.info.more"]) {
     const n = tr.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(/"sc\.info\.more":\s*"[^"]*\{s\}/.test(tr));
 });
 
-test("welcome page names Soffitta in all three languages", () => {
+test("welcome page names Soffitta in both languages", () => {
   const w = R("welcome/index.html");
-  assert.equal(w.split('<a href="https://soffitta.site/">Soffitta</a>').length - 1, 3);
+  assert.equal(w.split('<a href="https://soffitta.site/">Soffitta</a>').length - 1, 2);
 });

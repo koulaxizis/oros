@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const L = require("../today/layout.js");
-const js = read("today/today.js"), de = read("i18n/de/today.js");
+const js = read("today/today.js");
 
 test("the chart widgets, their tabs, the default and the one-time join", () => {
   ["flow", "owed", "titles"].forEach((id) => assert.ok(L.WIDGETS[id], id));
@@ -27,7 +27,7 @@ test("charts are built node by node and amounts go through Hide amounts", () => 
   assert.ok(body.indexOf("cashMoney(") > 0);
   assert.ok(!/\$\{|\.toFixed\(2\) \+ " "/.test(body), "no own money format");
   assert.match(js, /if \(id === "flow"\) return flowWidget\(it, res\);/);
-  assert.match(js, /\["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily", "returns"\]\.some/);
+  assert.match(js, /\["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily", "returns", "coupons", "carts"\]\.some/);
   assert.match(js, /class", "cash-low"/);
 });
 
@@ -35,6 +35,5 @@ test("strings in EN, EL and DE", () => {
   ["w.flow", "d.flow", "fl.in", "fl.out", "fl.net", "fl.avg", "fl.aria", "w.owed", "d.owed", "ow.total", "ow.due", "ow.a", "ow.b", "ow.c",
    "ow.nothing", "ow.iowe", "ow.bills", "ow.creators", "w.titles", "d.titles", "ti.month", "ti.q", "ti.aria"].forEach((k) => {
     assert.strictEqual(js.split('"' + k + '": "').length, 3, k);
-    assert.ok(de.indexOf('"' + k + '"') >= 0, k + " DE");
   });
 });

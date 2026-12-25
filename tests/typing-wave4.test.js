@@ -120,7 +120,5 @@ test("wiring: per-layout course, several dead keys, family check, strings", () =
   const app = src("typing/app.js");
   for (const k of ["CO.lessons(L)", "CO.has(lay(), id)", "deadPending++", "K.get(lay()).base", "CO.isPoly(L)", "x.yd || x.y"]) assert.ok(app.includes(k), k);
   assert.ok(!app.includes("CO.lessons()"), "every lesson list is the layout's");
-  const de = src("i18n/de/typing.js");
-  assert.ok(de.includes("\"grp.poly\"") && de.includes("\"lay.hintPoly\""));
-  for (const f of ["typing/help.en.txt", "typing/help.el.txt", "i18n/de/help/typing.txt"]) assert.match(src(f), /Dvorak/, f);
+  for (const f of ["typing/help.en.txt", "typing/help.el.txt"]) assert.match(src(f), /Dvorak/, f);
 });

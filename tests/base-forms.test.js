@@ -128,5 +128,4 @@ test("the app wires the bridge, the switch and the Calendar chip", () => {
   const html = read("calendar/index.html");
   assert.ok(html.indexOf("../base/feed.js") > 0 && html.indexOf("../base/feed.js") < html.indexOf('src="calendar.js'));
   assert.match(read("sw.js"), /"base\/feed\.js",/);
-  assert.ok(read("i18n/de/calendar.js").includes('"lbl.feed.base"'));
 });

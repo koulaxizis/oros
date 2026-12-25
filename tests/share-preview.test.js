@@ -122,7 +122,6 @@ test("send window: the preview link only for an unlocked plain song link, the pe
   assert.match(s, /PV_BASE = \(\(R && R\.RELAY\) \|\| "https:\/\/oros-mail-relay\.koulaxizis\.workers\.dev"\) \+ "\/p\/"/);
   ["pv", "pvNote"].forEach((k) => {
     assert.equal((s.match(new RegExp("\\b" + k + ": \"", "g")) || []).length, 2, k);
-    assert.ok(require("fs").readFileSync(path.join(__dirname, "..", "i18n/de/share.js"), "utf8").indexOf('"' + k + '":') >= 0, k + " DE");
   });
 });
 

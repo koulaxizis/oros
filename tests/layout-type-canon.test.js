@@ -66,14 +66,12 @@ test("T1: the gfs pair names GFS Didot and GFS Neohellenic, free Fontsource fami
 });
 
 test("T1/T2: every string in English, Greek and German; the wizard offers the canons", () => {
-  const LY = read("layout/layout.js"), DE = read("i18n/de/layout.js"), AS = read("assistant/assistant.js"), ADE = read("i18n/de/assistant.js");
+  const LY = read("layout/layout.js"), AS = read("assistant/assistant.js");
   ["start.pair.gfs", "start.m.vdg", "start.m.twelfths", "start.m.tschichold"].forEach((k) => {
     assert.equal(LY.split('"' + k + '"').length - 1, 2, k + " EN+EL");
-    assert.ok(DE.includes('"' + k + '"'), k + " DE");
   });
   ["ed.v.pair.gfs", "ed.f.canon", "ed.v.canon.vdg", "ed.v.canon.twelfths", "ed.v.canon.tschichold"].forEach((k) => {
     assert.equal(AS.split('"' + k + '"').length - 1, 2, k + " EN+EL");
-    assert.ok(ADE.includes('"' + k + '"'), k + " DE");
   });
   const UI = read("layout/startui.js");
   ["vdg", "twelfths", "tschichold"].forEach((c) => assert.ok(UI.includes('["' + c + '", t("start.m.' + c + '")]'), c));

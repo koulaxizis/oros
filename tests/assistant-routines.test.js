@@ -251,6 +251,5 @@ test("wave 4: wiring (newest report, To Kanban opens Kanban's own form, Pause al
   assert.match(as, /if \(job\.auto && data\.rp && data\.rp\.on\)/);
   ["rt.f.cmp", "rt.f.kb", "rt.f.kbc", "rt.f.kbcPh", "rt.ask.kanban", "rt.ask.noKanban", "rt.ask.st.kanban", "rt.runAuto"].forEach((k) => {
     assert.equal(as.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(fs.readFileSync(path.join(__dirname, "../i18n/de/assistant.js"), "utf8").includes('"' + k + '":'), k + " DE");
   });
 });

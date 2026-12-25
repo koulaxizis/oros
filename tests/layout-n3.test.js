@@ -140,12 +140,10 @@ test("Story Editor: the layout says how many paragraphs fit (overset mark)", () 
 
 test("N3: strings in EN/EL/DE, wiring, help", () => {
   const LYJS = read("layout/layout.js"), at = LYJS.indexOf('"home.new": "Νέο έγγραφο"');
-  const de = read("i18n/de/layout.js");
   const keys = SW.LIBS.map((l) => "swl.lib." + l.id).concat(["story.names", "story.smaller", "story.bigger", "more.lib", "lib.title", "lib.add", "lib.place", "lib.hint", "lib.imported", "swl.libs", "swl.import", "swl.export", "swl.added", "swl.bad", "swl.hint"]);
   keys.forEach((k) => {
     assert.ok(LYJS.slice(0, at).includes('"' + k + '": '), "EN " + k);
     assert.ok(LYJS.slice(at).includes('"' + k + '": '), "EL " + k);
-    assert.ok(de.includes('"' + k + '": '), "DE " + k);
   });
   const html = read("layout/index.html"), sw = read("sw.js");
   ["swatchlib.js", "library.js"].forEach((f) => {
@@ -156,7 +154,6 @@ test("N3: strings in EN/EL/DE, wiring, help", () => {
   assert.ok(html.indexOf("library.js") > html.indexOf("editor.js"));
   assert.match(read("layout/help.en.txt"), /## Story Editor, library and swatch libraries/);
   assert.match(read("layout/help.el.txt"), /## Επεξεργαστής κειμένου, βιβλιοθήκη και βιβλιοθήκες χρωμάτων/);
-  assert.match(read("i18n/de/help/layout.txt"), /## Textmodus, Bibliothek und Farbfeldbibliotheken/);
   // pictures are only named in the library, never stored (R30)
   assert.doesNotMatch(read("layout/library.js"), /assets?\.blob|toDataURL\("image\/jpeg/);
 });

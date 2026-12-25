@@ -347,12 +347,9 @@ test("Windows drives pair with their roots by letter", () => {
 
 test("Windows: Recycle Bin wording in EN and EL (DE in i18n), eject hidden, op recyclebin", () => {
   const src = fs.readFileSync(path.join(ROOT, "files/computer.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/files.js"), "utf8");
   for (const k of ["c.recycle", "c.recycleOpen", "c.deleteW", "c.deletedW", "c.deleteMsgW"]) {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   }
-  for (const k of ["c.e.off", "c.e.norecycle"]) assert.ok(de.includes('"' + k + '":'), "de " + k);
   assert.match(src, /d\.path && !win/);
   assert.match(src, /op: "recyclebin"/);
 });
@@ -360,7 +357,6 @@ test("Windows: Recycle Bin wording in EN and EL (DE in i18n), eject hidden, op r
 test("shell: asks once per computer, falls back for an older launcher, Settings switch", () => {
   const shell = fs.readFileSync(path.join(ROOT, "shell.js"), "utf8");
   const tr = fs.readFileSync(path.join(ROOT, "translations.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/shell.js"), "utf8");
   assert.match(shell, /get\("consent"\)/);
   assert.match(shell, /else if \(st === "ask"\) askConsent\(\)/);
   assert.match(shell, /\}, function \(\) \{ start\(\); \}\);/);   // no consent call: an older orOS USB launcher
@@ -368,7 +364,6 @@ test("shell: asks once per computer, falls back for an older launcher, Settings 
   assert.match(shell, /orosPcDialog\.disable/);
   for (const k of ["pc.ask.title", "pc.ask.body", "pc.ask.yes", "pc.ask.no"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   }
   const pcd = fs.readFileSync(path.join(ROOT, "pcdialog.js"), "utf8");
   assert.match(pcd, /disable: function/);
@@ -429,9 +424,7 @@ test("Set up hands sync's pair bundle to the launcher only, with the usual folde
   assert.deepEqual(JSON.parse(calls[0].init.body), { bundle: { v: 1, p: "dropbox", r: "tok-12345678", pw: "pass phrase" }, standard: true });
   const pc = fs.readFileSync(path.join(__dirname, "..", "files", "computer.js"), "utf8");
   assert.match(pc, /S\.pairBundle\(\)\.then\(function \(bundle\) \{\s*return api\.driveSetup\(bundle, true\);/);
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "files.js"), "utf8");
   for (const k of ["c.phone", "c.dTitle", "c.dSub", "c.dSet", "c.dWorking", "c.dDone", "c.dDoneNone", "c.dNoFit", "c.dSyncFirst", "c.dLocked", "c.dOther", "c.dOwner", "c.dOld"]) {
     assert.equal((pc.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   }
 });

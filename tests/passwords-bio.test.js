@@ -106,8 +106,6 @@ test("PW-BIO page side: Passwords keeps the record on this device only and offer
   const keys = (app.match(/"(m\.bio|bio\.[A-Za-z.-]+)":/g) || []).map((s) => s.slice(1, -2));
   const en = keys.slice(0, keys.length / 2), el = keys.slice(keys.length / 2);
   assert.ok(en.length >= 20); assert.deepEqual(el, en);
-  const de = read("i18n", "de", "passwords.js");
-  en.forEach((k) => assert.ok(de.includes('"' + k + '":'), "de " + k));
   for (const c of ["none", "no-hw", "no-lock", "old"]) assert.ok(en.includes("bio.can." + c), c);
   for (const c of ["lockout", "invalidated", "none", "timeout", "failed"]) assert.ok(en.includes("bio.err." + c), c);
 });

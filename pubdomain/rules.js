@@ -205,7 +205,7 @@
     Object.keys(NOTES).forEach(function (id) { NOTES[id][code] = t["note." + id] || TEXT.en["note." + id]; });
   }
   fill("en"); fill("el");
-  // A pack language (German…): TEXT[code] from the "pubdomain" pack.
+  // A pack language (French…): TEXT[code] from the "pubdomain" pack.
   function useLang(code) {
     if (!code || code === "en" || code === "el") return;
     if (root.orosI18n) { try { root.orosI18n.table(TEXT, "pubdomain", code); } catch (e) {} }

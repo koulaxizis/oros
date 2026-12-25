@@ -33,6 +33,5 @@ test("the light listens passively as \"lock\", never to a locked app, and stops 
 test("the switch and its words in EN, EL, DE", () => {
   assert.match(read("settings/settings.js"), /\["lt", "l\.info\.lt"\]/);
   assert.equal((read("settings/core.js").match(/"l\.info\.lt":/g) || []).length, 2);
-  assert.match(read("i18n/de/settings.js"), /"l\.info\.lt":/);
-  for (const f of ["settings/help.en.txt", "settings/help.el.txt", "i18n/de/help/settings.txt"]) assert.match(read(f), /`[^`]+` \((off|κλειστό|aus)/, f);
+  for (const f of ["settings/help.en.txt", "settings/help.el.txt"]) assert.match(read(f), /`[^`]+` \((off|κλειστό|aus)/, f);
 });

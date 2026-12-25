@@ -66,7 +66,7 @@
       master: { kind: "doc", args: { ms: { t: "str", max: 80 }, on: { t: "enum", v: ["all", "odd", "even"], def: "all" } } },
       margins: { kind: "doc", args: { t: MM, b: MM, i: MM, o: MM } },
       pages: { kind: "doc", args: { n: { t: "int", lo: 1, hi: 500, def: 1, req: 1 }, at: { t: "enum", v: ["end", "before", "after"], def: "end" },
-        page: { t: "int", lo: 0, hi: 9999, def: 0 }, flow: { t: "bool", def: 1 } } },
+        page: { t: "int", lo: 0, hi: 9999, def: 0 }, flow: { t: "bool", def: 1 }, by_side: { t: "bool", def: 0 } } },
       delpages: { kind: "doc", args: { first: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 }, last: { t: "int", lo: 0, hi: 9999, def: 0 } } },
       numbering: { kind: "doc", args: { mode: { t: "enum", v: ["set", "shift"], def: "set" }, n: { t: "int", lo: -9999, hi: 9999, def: 1, req: 1 } } },
       bleed: { kind: "doc", args: { mm: { t: "num", lo: 0, hi: 25, def: 3, req: 1 } } },
@@ -114,7 +114,7 @@
       style: "change the paragraph style `name` itself (by name, e.g. Body text): size and lead in pt (0 = unchanged), font serif|sans|mono, align l|c|r|j (\"\" = unchanged), track in 1/1000 em (0 = unchanged), bold, ital, caps (bold, italic, capitals) on|off (\"\" = unchanged), sb, sa (space before, after) and fi (first-line indent) in pt (-1 = unchanged), brk where it starts any|col|page|odd|even (\"\" = unchanged), hyph Greek hyphenation on|off (justified text, align j, needs hyph on: without hyphenation it leaves wide gaps between words; hyphenation breaks words only at their syllables, so whole words on the next line means align l, not j with hyph off; say this to the user before turning it off)",
       master: "pages `on` all|odd|even get master `ms` (by name, \"\" = none)",
       margins: "page margins in mm: t (top), b (bottom), i (inside), o (outside), each 0-500, all four needed",
-      pages: "add n pages (1-500) at the end, or before / after page `page` (its position, 1 = the first page); flow true = text that does not fit runs on into them",
+      pages: "add n pages (1-500) at the end, or before / after page `page` (its position, 1 = the first page); flow true = text that does not fit runs on into them; by_side true = in a facing document the pages that change side get the master of their new side (a verso and a recto master, as master on odd / even gives them), and new pages the master of the side they land on",
       delpages: "remove the pages from position `first` to `last` (0 = only `first`) with everything on them",
       numbering: "page numbers: mode set = the first page gets number n; shift = every number moves by n (e.g. 2 = two later)",
       bleed: "the bleed in mm (0-25)",
@@ -290,7 +290,7 @@
       "sh.stop": "stop before export on errors", "sh.on.all": "all pages", "sh.on.odd": "odd pages", "sh.on.even": "even pages",
       "sh.q.print": "print (300 ppi)", "sh.q.screen": "screen (150 ppi)", "sh.bleed": "bleed", "sh.marks": "crop marks", "sh.spreads": "spreads",
       "sh.margins": "top {t}, bottom {b}, inside {i}, outside {o} mm",
-      "sh.at.end": "at the end", "sh.at.before": "before page {p}", "sh.at.after": "after page {p}", "sh.flow": "the text runs on",
+      "sh.at.end": "at the end", "sh.at.before": "before page {p}", "sh.at.after": "after page {p}", "sh.flow": "the text runs on", "sh.sides": "masters follow the side",
       "sh.pagesN": "{n} pages", "sh.pages1": "1 page", "sh.pageRange": "pages {a}-{b}", "sh.pageOne": "page {a}",
       "sh.num.set": "the first page is {n}", "sh.num.shift": "numbers move by {n}", "sh.mm": "{n} mm",
       "sh.pg.all": "all pages", "sh.pg.odd": "odd pages", "sh.pg.even": "even pages", "sh.pg.list": "pages {p}",
@@ -338,7 +338,7 @@
       "sh.stop": "διακοπή πριν την εξαγωγή αν υπάρχουν λάθη", "sh.on.all": "όλες οι σελίδες", "sh.on.odd": "μονές σελίδες", "sh.on.even": "ζυγές σελίδες",
       "sh.q.print": "εκτύπωση (300 ppi)", "sh.q.screen": "οθόνη (150 ppi)", "sh.bleed": "bleed", "sh.marks": "σημάδια κοπής", "sh.spreads": "δισέλιδα",
       "sh.margins": "πάνω {t}, κάτω {b}, μέσα {i}, έξω {o} mm",
-      "sh.at.end": "στο τέλος", "sh.at.before": "πριν τη σελίδα {p}", "sh.at.after": "μετά τη σελίδα {p}", "sh.flow": "το κείμενο συνεχίζει",
+      "sh.at.end": "στο τέλος", "sh.at.before": "πριν τη σελίδα {p}", "sh.at.after": "μετά τη σελίδα {p}", "sh.flow": "το κείμενο συνεχίζει", "sh.sides": "τα master ακολουθούν την πλευρά",
       "sh.pagesN": "{n} σελίδες", "sh.pages1": "1 σελίδα", "sh.pageRange": "σελίδες {a}-{b}", "sh.pageOne": "σελίδα {a}",
       "sh.num.set": "η πρώτη σελίδα είναι η {n}", "sh.num.shift": "οι αριθμοί μετακινούνται κατά {n}", "sh.mm": "{n} mm",
       "sh.pg.all": "όλες οι σελίδες", "sh.pg.odd": "μονές σελίδες", "sh.pg.even": "ζυγές σελίδες", "sh.pg.list": "σελίδες {p}",
@@ -422,7 +422,7 @@
       case "layout.margins": d = u("sh.margins", { t: st.t, b: st.b, i: st.i, o: st.o }); break;
       case "layout.pages":
         d = [st.n === 1 ? u("sh.pages1") : u("sh.pagesN", { n: st.n }), st.at === "end" || !st.page ? u("sh.at.end") : u("sh.at." + st.at, { p: st.page })]
-          .concat(st.flow ? [u("sh.flow")] : []).join(" · ");
+          .concat(st.flow ? [u("sh.flow")] : [], st.by_side ? [u("sh.sides")] : []).join(" · ");
         break;
       case "layout.delpages": d = st.last && st.last !== st.first ? u("sh.pageRange", { a: Math.min(st.first, st.last), b: Math.max(st.first, st.last) }) : u("sh.pageOne", { a: st.first }); break;
       case "layout.numbering": d = st.mode === "shift" ? u("sh.num.shift", { n: (st.n > 0 ? "+" : "") + st.n }) : u("sh.num.set", { n: st.n }); break;

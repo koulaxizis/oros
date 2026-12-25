@@ -5,7 +5,8 @@
 //
 //   kindOf(name)                → "image" | "video" | null
 //   readExif(bytes)             → { date, offset, make, model,
-//                                   orientation, w, h, lat, lon } | null
+//                                   orientation, w, h, lat, lon,
+//                                   focal?, fnum?, f35?, lens?, lensMake? } | null
 //                                 JPEG (APP1), PNG (eXIf), WebP (EXIF)
 //                                 and bare TIFF; the first 128 KB of a
 //                                 file are enough (HEAD_BYTES)
@@ -239,6 +240,14 @@
       res.date = str(ex[0x9003]) || str(ex[0x9004]);
       res.offset = str(ex[0x9011]);
       res.w = num(ex[0xa002]); res.h = num(ex[0xa003]);
+      // the lens (Photo Lab's Lens correction, LENS-1)
+      var fl = ex[0x920a], fn = ex[0x829d];
+      if (fl && fl.type === 5) { var fv = rat(fl.at); if (fv > 0 && fv < 10000) res.focal = Math.round(fv * 100) / 100; }
+      if (fn && fn.type === 5) { var nv = rat(fn.at); if (nv > 0 && nv < 1000) res.fnum = Math.round(nv * 100) / 100; }
+      var f35 = num(ex[0xa405]);
+      if (f35 > 0) res.f35 = f35;
+      if (str(ex[0xa434])) res.lens = str(ex[0xa434]);
+      if (str(ex[0xa433])) res.lensMake = str(ex[0xa433]);
     }
     if (!exifDate(res.date)) res.date = exifDate(str(i0[0x0132])) ? str(i0[0x0132]) : "";
     var gp = i0[0x8825] ? ifd(num(i0[0x8825])) : null;

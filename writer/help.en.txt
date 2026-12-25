@@ -11,6 +11,7 @@ Just start typing; everything saves by itself.
 ## Write and format
 - The toolbar has Undo and Redo, a paragraph style list (`Normal text`, `Heading 1` to `Heading 4`, `Quote`, `Code block`), bold, italic, underline, strikethrough, indent, lists, alignment, `Horizontal rule` and `Page break`.
 - `Special characters` inserts Greek letters, maths, arrows, currency, punctuation, symbols and emoji.
+- `Insert` › `Equation…` opens a window where you type LaTeX (for example `\frac{a}{b}`) or tap fractions, roots, sums, integrals, matrices, Greek letters and symbols, with a preview; `On its own line` centres it on a line of its own. Click an equation in the text to change it. Equations are kept as LaTeX: Markdown export writes `$…$`, and a Markdown file with `$…$` or `$$…$$` comes in with its equations drawn.
 - `Insert` (the plus button next to the paragraph style list) adds a link, an image, a table, a horizontal rule, a page break, a footnote or special characters, on phones and tablets too. On a computer, Alt+right-click in the text also opens a quick menu with formatting, `Insert link`, `Insert image` and `Insert table`.
 - `Insert image` also has an `Alternative text` box: a few words that screen readers read and e-books keep. `Describe automatically` lets this device suggest them from the picture (the first time it asks to download a picture model of about 275 MB, once per device; the picture never leaves this device; in another language than English the words go through the translation on the device when it is installed). Check the suggestion before you press `Done`.
 - With the cursor in a table, a strip of table tools appears under the toolbar: `Row above`, `Row below`, `Column left`, `Column right`, `Delete row`, `Delete column`, `Header row` and `Delete table`.
@@ -97,6 +98,7 @@ With [orOS sync](help:t/sync), your documents (text, footnotes, comments, versio
 - If two devices change the text of the same document before syncing, the newer text wins.
 - A PDF has no paragraphs or styles inside, so Writer works them out from the page: bigger letters become headings, a short line all in bold a smaller heading, and lines that reach the edge one paragraph. Repeated page headers, footers and page numbers are left out. Pictures and tables in a PDF are not brought in, and a scanned PDF (pictures of pages, no text) can't be opened: make it searchable first in [Scanner & PDF](app:scanpdf). Check the result against the PDF.
 - RTF and PDF tables come as plain text.
+- Equations go into Word, ODT, PDF and plain text exports as their LaTeX source (`$…$`) for now.
 - Table tools (adding or deleting rows and columns, the header row) can't be undone with Undo.
 - Sentence focus needs a recent browser; older ones light the whole paragraph instead.
 - In a PDF, bold and italic letters outside Latin and Greek (for example Cyrillic) are drawn in the regular font, with bold thickened; merged table cells are drawn as single cells; an image from another website may be shown only as a placeholder.

@@ -92,15 +92,13 @@ test("wiring: menu, script, offline list, styles, strings and help in EN/EL/DE",
   assert.ok(/<script src="versions\.js\?v=[0-9.]+"><\/script>/.test(read("layout/index.html")));
   assert.ok(read("sw.js").includes('"layout/versions.js"'));
   assert.ok(/\.ver-txt del/.test(read("layout/layout.css")));
-  const src = read("layout/versions.js"), lay = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const src = read("layout/versions.js"), lay = read("layout/layout.js");
   const keys = Array.from(new Set((src.match(/t\("(ver\.[a-zA-Z.]+)"/g) || []).map((m) => m.slice(3, -1)))).filter((k) => !/\.$/.test(k)).concat(["more.versions", "ver.k.chg", "ver.k.add", "ver.k.del"]);
   assert.ok(keys.length > 25);
   keys.forEach((k) => {
     assert.equal((lay.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '": "'), k + " DE");
   });
   assert.ok(!/\bconfirm\(|\balert\(|\bprompt\(/.test(src), "no browser dialogs");
   assert.ok(read("layout/help.en.txt").includes("## Versions"));
   assert.ok(read("layout/help.el.txt").includes("## Εκδοχές"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Versionen"));
 });

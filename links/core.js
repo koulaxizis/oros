@@ -344,6 +344,42 @@
       apps: ["assistant"],
       probe: { m: "POST", path: "/", body: { query: "query{account{organizations{id name}}}" } }   // = BF_ACCOUNT below
     },
+    // AIQ-1 (AI usage, Chris 2026-12-21 D6): Cloudflare Workers AI's
+    // neurons today, read with an API token that has only Account ›
+    // Account Analytics › Read (not the Workers AI token). The account
+    // id goes in the account row (db), not a secret. One fixed GraphQL
+    // query (CF_Q) with variables only. api.cloudflare.com does not
+    // answer browsers, so the relay carries it (relay/ext.js "cfai").
+    cfai: {
+      name: "Cloudflare Workers AI",
+      site: false,
+      db: true,
+      dbRe: /^[a-f0-9]{32}$/,
+      dbLocal: true,                    // the id goes in the query variables, never to the relay as db
+      host: "api.cloudflare.com",
+      root: "/client/v4",
+      keys: [{ k: "key", re: /^[A-Za-z0-9_-]{30,80}$/ }],
+      apps: ["assistant"],
+      probe: "/user/tokens/verify",
+      relayOnly: true
+    },
+    // AIQ-1 (D1, D5, D7): the Claude API's cost this month, read with an
+    // Anthropic Admin key (sk-ant-admin01-…; Admin keys cannot be read
+    // only, so orOS sends it only to the cost and organisation GETs
+    // below). The key stays on the one device it was typed on (noSync:
+    // never key sync), and the calls go only from the PC, through the
+    // launcher of installed orOS / orOS Portable (pc), never the relay.
+    antadm: {
+      name: "Claude API (Admin key)",
+      site: false,
+      host: "api.anthropic.com",
+      root: "/v1/organizations",
+      keys: [{ k: "key", re: /^sk-ant-admin01-[A-Za-z0-9_-]{20,200}$/ }],
+      apps: ["assistant"],
+      probe: "/me",
+      pc: true,
+      noSync: true
+    },
     // Newsletter wave E4: products from a Shopify shop through its
     // Storefront API (GraphQL, the public Storefront access token the
     // shop owner makes in a Headless or custom app). Read-only by
@@ -420,12 +456,12 @@
     if (pl.env && !(typeof x.env === "string" && has(pl.env, x.env))) return null;
     if (pl.vat && !(typeof x.vat === "string" && VAT_RE.test(x.vat))) return null;
     var name = cleanText(x.name, NAME_LEN) || pl.name;
-    var ks = x.ks === 1 ? 1 : 0;
+    var ks = x.ks === 1 && !pl.noSync ? 1 : 0;      // AIQ-1: a noSync key never travels
     var s = ks && typeof x.s === "string" && x.s.length <= SEAL_LEN && /^[\x20-\x7e]+$/.test(x.s) ? x.s : "";
     var out = { id: x.id, m: x.m, p: x.p, name: name, site: site };
     if (pl.env) out.env = x.env;                  // only where the platform has them: a WooCommerce
     if (pl.vat) out.vat = x.vat;                  // row keeps the bytes it had before (R26)
-    if (pl.db) out.db = typeof x.db === "string" && DB_RE.test(x.db) ? x.db : "";
+    if (pl.db) out.db = typeof x.db === "string" && (pl.dbRe || DB_RE).test(x.db) ? x.db : "";
     out.ks = ks;
     out.s = s;
     out.sm = s && isInt(x.sm) && x.sm >= 0 ? x.sm : 0;
@@ -796,7 +832,21 @@
     try { t = JSON.parse(m[1]); } catch (e) { return false; }
     return typeof t === "string" && t.trim().length > 0 && t.length <= BF_TEXT_MAX && JSON.stringify(t) === m[1];
   }
+  // AIQ-1: Cloudflare's neurons query, exactly (aiquota.js CF_Q), and its
+  // two variables: the 32-hex account id and one day.
+  var CF_Q = "query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){aiInferenceAdaptiveGroups(limit:100,filter:{date:$d}){sum{totalNeurons}}}}}";
+  function okCfVars(v) {
+    return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 2 &&
+      has(v, "a") && has(v, "d") && typeof v.a === "string" && /^[a-f0-9]{32}$/.test(v.a) && okCfDay(v.d);
+  }
+  function okCfDay(d) {
+    if (typeof d !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)) return false;
+    var t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+    return new Date(t).toISOString().slice(0, 10) === d;
+  }
   var WHOLE = {
+    // AIQ-1: the query and its variables, both
+    cfq: function (b) { return has(b, "query") && has(b, "variables"); },
     // AS-BF: a Buffer call always carries its query
     bfq: function (b) { return has(b, "query"); },
     // AS-ML: a campaign draft names itself, its type and its one email
@@ -1113,6 +1163,17 @@
       ["GET", /^\/version$/, null, null],
       ["GET", /^\/timesheets$/, { begin: TT_LDT, end: TT_LDT, size: LIM500, page: NUM, full: TT_TRUE }, null]
     ],
+    // AIQ-1: the token check, and the one neurons query (okCfVars)
+    cfai: [
+      ["GET", /^\/user\/tokens\/verify$/, null, null],
+      ["POST", /^\/graphql$/, null, { query: "cfq", variables: "cfvars" }, "cfq"]
+    ],
+    // AIQ-1: the organisation (key check) and this month's cost, GET only
+    antadm: [
+      ["GET", /^\/me$/, null, null],
+      ["GET", /^\/analytics\/cost$/, { starting_at: TT_ISOZ, ending_at: TT_ISOZ }, null],
+      ["GET", /^\/cost_report$/, { starting_at: TT_ISOZ, ending_at: TT_ISOZ, bucket_width: /^1d$/, limit: /^([1-9]|[12][0-9]|3[01])$/ }, null]
+    ],
     // AS-BF: one POST to the GraphQL endpoint, the three queries of okBfQuery
     buffer: [
       ["POST", /^\/$/, null, { query: "bfquery" }, "bfq"]
@@ -1201,6 +1262,8 @@
     if (kind === "mlbatch") return listOf(v, 1, 50, okMlItem);
     if (kind === "mlcname") return mlText(v, 255);
     if (kind === "bfquery") return okBfQuery(v);   // AS-BF
+    if (kind === "cfq") return v === CF_Q;           // AIQ-1
+    if (kind === "cfvars") return okCfVars(v);
     if (kind === "mlctype") return v === "regular";
     if (kind === "mlcemails") return listOf(v, 1, 1, okMlEmail);
     if (kind === "mlcgroups") return listOf(v, 1, 20, function (g) { return typeof g === "string" && /^[0-9]{1,20}$/.test(g); });
@@ -1307,6 +1370,8 @@
     if (p === "github") return ["Authorization", "Bearer " + keys.key];
     if (p === "printful") return ["Authorization", "Bearer " + keys.key];
     if (p === "buffer") return ["Authorization", "Bearer " + keys.key];
+    if (p === "cfai") return ["Authorization", "Bearer " + keys.key];
+    if (p === "antadm") return ["x-api-key", keys.key];
     if (p === "raindrop") return ["Authorization", "Bearer " + keys.key];
     if (p === "notion") return ["Authorization", "Bearer " + keys.key];
     if (p === "shopify") return ["X-Shopify-Storefront-Access-Token", keys.key];
@@ -1322,6 +1387,7 @@
     if (p === "ininja") return { "X-Requested-With": "XMLHttpRequest" };
     if (p === "harvest" && keys && keys.token) return { "Harvest-Account-Id": keys.token };
     if (p === "odoo" && acct && acct.db) return { "X-Odoo-Database": acct.db };
+    if (p === "antadm") return { "anthropic-version": "2023-06-01", "anthropic-beta": "analytics-usage-cost-2026-08-24" };
     return {};
   }
   // The connection check's request (a GET path, or a whole request).
@@ -1339,7 +1405,7 @@
     ORDER_ST: ORDER_ST, NAME_LEN: NAME_LEN, VAT_RE: VAT_RE, DB_RE: DB_RE, TOL_TYPES: TOL_TYPES, ODOO: ODOO,
     validHost: validHost, normSite: normSite, siteParts: siteParts,
     normAcct: normAcct, merge: merge, live: live, find: find, checkKeys: checkKeys,
-    extId: extId, checkReq: checkReq, okPHtml: okPHtml, PTEXT_BYTES: PTEXT_BYTES, rsPhoto: rsPhoto, photoType: photoType, RS_PHOTO_MAX: RS_PHOTO_MAX, keysFor: keysFor, rsRoute: rsRoute, rsCall: rsCall, utf8Len: utf8Len, relayTooBig: relayTooBig, RS_MAX: RS_MAX, RS_BYTES: RS_BYTES, RS_RELAY_BYTES: RS_RELAY_BYTES, SHOPIFY_Q: SHOPIFY_Q, query: query, apiUrl: apiUrl, authHeader: authHeader, extraHeaders: extraHeaders, probeReq: probeReq, cleanText: cleanText,
+    extId: extId, checkReq: checkReq, okPHtml: okPHtml, PTEXT_BYTES: PTEXT_BYTES, rsPhoto: rsPhoto, photoType: photoType, RS_PHOTO_MAX: RS_PHOTO_MAX, keysFor: keysFor, rsRoute: rsRoute, rsCall: rsCall, utf8Len: utf8Len, relayTooBig: relayTooBig, RS_MAX: RS_MAX, RS_BYTES: RS_BYTES, RS_RELAY_BYTES: RS_RELAY_BYTES, SHOPIFY_Q: SHOPIFY_Q, CF_Q: CF_Q, query: query, apiUrl: apiUrl, authHeader: authHeader, extraHeaders: extraHeaders, probeReq: probeReq, cleanText: cleanText,
     okEmail: okEmail
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

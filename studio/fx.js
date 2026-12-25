@@ -148,12 +148,20 @@
     function active(items) { return (items || []).filter(function (x) { return x.on && known(x); }); }
 
     // An audio file of a file slider (Convolution's IR), decoded once.
+    // P4: a NULL Sample Keys set (.txt map) instead: { set, map, key, audio }
     function fileBuf(path) {
       var b = fileBufs[path];
       if (b && !b.then) return Promise.resolve(b);
       if (b) return b;
       var fs = host.fsApi();
       if (!fs) return Promise.resolve(null);
+      if (/\.txt$/i.test(path)) {
+        fileBufs[path] = keysSet(fs, path).then(function (set) {
+          if (set) fileBufs[path] = set; else delete fileBufs[path];
+          return set;
+        }, function () { delete fileBufs[path]; return null; });
+        return fileBufs[path];
+      }
       fileBufs[path] = Promise.resolve(fs.readBlob(path)).then(function (blob) {
         if (!blob) return null;
         return blob.arrayBuffer().then(host.decode);
@@ -163,6 +171,29 @@
       }, function () { delete fileBufs[path]; return null; });
       return fileBufs[path];
     }
+
+    // STUDIO-NULL-PARITY P4: a Sample Keys set on the disk, as the web
+    // runtime opens it: the map's numbers for file_open(slider13) and its
+    // audio at the file's own rate under the path the map names
+    // ("null_jsfx_keys/studio/audio/<id>.wav"), found beside the map as
+    // the plugin finds it (C.keysAudioFor)
+    function keysSet(fs, path) {
+      var NN = window.NULLFXNode;
+      if (!NN || !NN.decodeFile) return Promise.resolve(null);
+      return Promise.resolve(fs.readBlob(path)).then(function (blob) {
+        if (!blob) return null;
+        return blob.arrayBuffer().then(function (ab) { return NN.decodeFile(path, ab); }).then(function (map) {
+          var rel = C.keysMapAudio(map.data), ap = rel ? C.keysAudioFor(path, rel) : null;
+          if (!ap) return null;
+          return Promise.resolve(fs.readBlob(ap)).then(function (ab2) {
+            if (!ab2) return null;
+            return ab2.arrayBuffer().then(function (bytes) { return NN.decodeFile(ap, bytes); })
+              .then(function (audio) { return { set: true, map: map, key: "null_jsfx_keys/" + rel, audio: audio }; });
+          });
+        });
+      });
+    }
+    function fileCopy(f) { return { channels: f.channels, srate: f.srate, data: new Float64Array(f.data) }; }
 
     // ---------- Loading into an audio context ----------
     // Everything a set of chains needs: page scripts (latency), worklet
@@ -346,7 +377,15 @@
           var path = sl.path && x.f && x.f[sl.i];
           if (!path) return;
           var b = fileBufs[path];
-          if (b && !b.then) chain.setFile(x.u, sl.i, C.fxValue(x, sl) || 1, b);
+          if (!b || b.then) return;
+          if (b.set) {
+            // copies: setFiles hands its buffers over to the audio thread
+            var files = {};
+            files["slider" + sl.i] = fileCopy(b.map);
+            files[b.key] = fileCopy(b.audio);
+            chain.setSlider(x.u, sl.i, C.fxValue(x, sl) || 1);
+            chain.setFiles(x.u, files);
+          } else chain.setFile(x.u, sl.i, C.fxValue(x, sl) || 1, b);
         });
       });
     }
@@ -921,6 +960,8 @@
         var fname = x.f && x.f[sl.i] ? x.f[sl.i].replace(/^.*\//, "") : t("fx.noFile");
         lab.appendChild(el("output", "", fname));
         row.appendChild(lab);
+        // P4: a Sample Keys set comes from the track's sound (its instrument), not from a file picked here
+        if (/null_jsfx_keys/.test(sl.path)) return row;
         var b = el("button", "chip", t("fx.chooseFile"));
         b.type = "button"; b.id = id;
         b.addEventListener("click", function () { pickFile(key, x.u, sl); });

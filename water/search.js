@@ -17,7 +17,7 @@
     en: { "search.name": "Water", "search.line": "{a} ml of {g} ml", "search.met": "goal met", "search.left": "{n} ml to go", "search.drinks": "{n} drinks" },
     el: { "search.name": "Νερό", "search.line": "{a} ml από {g} ml", "search.met": "ο στόχος έγινε", "search.left": "μένουν {n} ml", "search.drinks": "{n} ποτά" }
   };
-  // A pack language (German…) shows the "water" pack's line when the shell has it, else English (= habits/search.js).
+  // A pack language (French…) shows the "water" pack's line when the shell has it, else English (= habits/search.js).
   function strs(lang) {
     var I = root && root.orosI18n;
     return S[lang] || (I && lang && typeof I.table === "function" ? I.table(S, "water", lang) : S.en) || S.en;

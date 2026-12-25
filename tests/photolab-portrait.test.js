@@ -139,13 +139,12 @@ test("Photo Lab: menu items, lazy load, PL-AI command, strings in EN, EL and DE,
   assert.match(read("photolab/aiedit.js"), /portrait: portrait/);
   global.window = {};
   require(path.join(ROOT, "photolab/strings.js"));
-  const S = global.window.PL_STRINGS, de = read("i18n/de/photolab.js");
+  const S = global.window.PL_STRINGS;
   delete global.window;
   const keys = new Set((read("photolab/portrait.js").match(/t\("(pb|dlg)\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1)));
   ["menu.fPortrait", "menu.selDepth", "pb.tapSel", "pb.download", "pb.find"].forEach((k) => keys.add(k));
   keys.forEach((k) => {
     assert.ok(S.en[k] && S.el[k], k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " in DE");
   });
   assert.match(read("photolab/help.en.txt"), /## Portrait blur/);
   assert.match(read("photolab/help.el.txt"), /## Θολό φόντο πορτρέτου/);

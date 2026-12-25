@@ -31,9 +31,8 @@ test("the field hands the text to the shell's bar on the first character or Ente
 });
 
 test("strings EN/EL/DE", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   for (const k of ["w.cmd", "d.cmd", "c.ph", "c.hint"]) {
     assert.equal((tj.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
 });

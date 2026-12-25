@@ -29,7 +29,7 @@ test("vizkit 1.2.0+: Energy saver is a still reason after reduced motion", () =>
   assert.equal(V.stillReason({ saver: true }), "saver");
   assert.equal(V.stillReason({ reduced: true, saver: true }), "reduced");
   assert.equal(V.stillReason({ saver: false }), "");
-  for (const l of ["en", "el", "de"]) assert.ok(V.STR[l].saver, "saver note in " + l);
+  for (const l of ["en", "el"]) assert.ok(V.STR[l].saver, "saver note in " + l);
 });
 
 test("vizkit: the rest picture and how far levels are from it", () => {
@@ -97,16 +97,13 @@ test("shell: Light show is a wallpaper, travels in the slice, pauses under apps"
 test("names and strings: EN, EL, DE", () => {
   assert.match(read("translations.js"), /"wp\.name\.viz":\s+"Light show"/);
   assert.match(read("translations.js"), /"wp\.name\.viz":\s+"Φωτορυθμικό"/);
-  assert.match(read("i18n/de/shell.js"), /"wp\.name\.viz": "Lichtshow"/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   for (const k of ["style", "glow", "rings", "bars", "wave", "hint"]) {
     assert.equal(core.split('"a.wallpaper.viz.' + k + '"').length - 1, 2, "EN + EL " + k);
-    assert.ok(de.includes('"a.wallpaper.viz.' + k + '"'), "DE " + k);
   }
-  const w = read("wallpaper/wallpaper.js"), wde = read("i18n/de/wallpaper.js");
+  const w = read("wallpaper/wallpaper.js");
   for (const k of ["mode.viz", "vst.glow", "viz.hint", "viz.calm", "toast.vizSet", "btn.nextViz"]) {
     assert.equal(w.split('"' + k + '":').length - 1, 2, "EN + EL " + k);
-    assert.ok(wde.includes('"' + k + '"'), "DE " + k);
   }
 });
 
@@ -123,7 +120,7 @@ test("Wallpaper Generator: Light show tab, kit loaded, set through setViz", () =
 // ---------- Wave 2: the bigger Playing widget (WG-MEDIA-2) ----------
 test("widget: big row with cover, progress, prev / next, light; text through textContent", () => {
   const w = read("widgets.js");
-  assert.match(w, /var VER = "1\.7\.0";/);
+  assert.match(w, /var VER = "1\.8\.0";/);
   const media = w.slice(w.indexOf("    media: function (c) {"), w.indexOf("    // PHONE-1"));
   assert.match(media, /var main = list2\.filter\(function \(m\) \{ return m\.playing; \}\)\[0\] \|\| list2\[0\] \|\| null;/);
   assert.match(media, /if \(main\.prev\)/);
@@ -165,9 +162,8 @@ test("shell: media of Music and Podcasts read from their .api; cover only from s
 });
 
 test("widget strings: EN, EL, DE", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["prev", "next", "live", "lightOn", "lightOff"]) {
     assert.equal(tr.split('"wg.media.' + k + '":').length - 1, 2, "EN + EL " + k);
-    assert.ok(de.includes('"wg.media.' + k + '":'), "DE " + k);
   }
 });

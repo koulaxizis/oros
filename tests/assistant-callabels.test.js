@@ -283,7 +283,7 @@ test("label filter: none, a name with its seed names, apps without labels drop o
   assert.equal(C.labelHit([], "none"), true);
   assert.equal(C.labelHit(["Work"], "none"), false);
   assert.equal(C.labelHit(["Εργασία"], "work"), true);
-  assert.equal(C.labelHit(["Arbeit"], "ΕΡΓΑΣΙΑ"), true);
+  assert.equal(C.labelHit(["Arbeit"], "ΕΡΓΑΣΙΑ"), false);   // German seed names left with LANG-0
   assert.equal(C.labelHit(["Workout"], "work"), false);
   assert.equal(C.labelHit(undefined, "none"), false);
   const hits = [];

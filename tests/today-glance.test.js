@@ -76,7 +76,6 @@ test("To-Do and Calendar take the new day, from today on", () => {
   assert.match(lf, /undoFn = function/);
   assert.match(td, /"toast\.laterTo": "Moved to \{d\}: \{t\}"/);
   assert.match(td, /"toast\.laterTo": "Μεταφέρθηκε για \{d\}: \{t\}"/);
-  assert.match(read("i18n/de/todo.js"), /"toast\.laterTo":/);
   const cal = read("calendar/calendar.js");
   assert.match(cal, /pp\.to >= todayYMD\(\) && dAdd\(pp\.to, 0\) === pp\.to/);
   assert.match(cal, /by = laterTo \? Math\.round\(\(dparse\(laterTo\) - dparse\(ev\.date\)\) \/ 86400000\) : 1/);
@@ -84,14 +83,12 @@ test("To-Do and Calendar take the new day, from today on", () => {
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.glance", "d.glance", "wg.today", "wg.tomorrow", "wg.late", "wg.none", "wg.more", "wg.moreN", "wg.hint", "wg.moveKey", "wg.moved", "wg.wait"].forEach((k) => {
     const n = tj.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Week at a glance`/);
   assert.match(read("today/help.el.txt"), /`Η εβδομάδα με μια ματιά`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Die Woche auf einen Blick`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-65 · Πίνακας proposal 9/);
 });

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-V2lTebcmkYy0Bx+u6jeXzBVQtLd45QXict4JCDYvnGQ='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-Ezc2HZi8lR6INXEZHm/tSUpXvFj4/Fq3y5WKU1QWD0w='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Details · orOS</title>
   <meta name="description" content="Who makes orOS and offers its paid services: name, address, contact, tax number, tax office and business registry number.">
@@ -20,7 +20,6 @@
   <meta property="og:image:alt" content="orOS: the desktop with the app menu open, the clock, calendar and Today widgets">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="el_GR">
-  <meta property="og:locale:alternate" content="de_DE">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="orOS details (imprint)">
   <meta name="twitter:description" content="Who makes orOS and offers its paid services: name, address, contact, tax number, tax office and business registry number.">
@@ -60,7 +59,6 @@
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-l="en" aria-pressed="true">English</button>
       <button type="button" data-l="el" aria-pressed="false">Ελληνικά</button>
-      <button type="button" data-l="de" aria-pressed="false">Deutsch</button>
     </div>
   </header>
 
@@ -87,25 +85,13 @@
       <li>Προβλήματα ασφάλειας: <a href="https://github.com/koulaxizis/oros/blob/main/SECURITY.md">SECURITY.md</a></li>
     </ul>
   </article>
-
-  <article lang="de" id="de" hidden>
-    <p class="dim">orOS ist kostenlose Software, die eine Person macht. Dieselbe Person bietet die bezahlten Leistungen auf der <a href="support/">Unterstützungsseite</a> als Freiberufler an.</p>
-    <div class="tw" tabindex="0" role="region" aria-label="Angaben zum Anbieter"><table><tr><th scope="row">Name</th><td>Christos Koulaxizis</td></tr><tr><th scope="row">Tätigkeit</th><td>Freiberufler</td></tr><tr><th scope="row">Anschrift</th><td>Dexamenis 3, Ano Liosia, Griechenland</td></tr><tr><th scope="row">E-Mail</th><td><a href="mailto:koulaxizis@glarolykoi.net">koulaxizis@glarolykoi.net</a></td></tr><tr><th scope="row">Steuernummer (AFM)</th><td>122245588</td></tr><tr><th scope="row">Finanzamt (DOY)</th><td>KEFODE Attikis</td></tr><tr><th scope="row">Allgemeines Handelsregister (GEMI)</th><td>159901103000</td></tr></table></div>
-    <h2>Siehe auch</h2>
-    <ul>
-      <li><a href="terms.html?lang=de">Nutzungsbedingungen</a></li>
-      <li><a href="privacy.html?lang=de">Datenschutzerklärung</a></li>
-      <li><a href="accessibility.html?lang=de">Erklärung zur Barrierefreiheit</a></li>
-      <li>Sicherheitsprobleme: <a href="https://github.com/koulaxizis/oros/blob/main/SECURITY.md">SECURITY.md</a></li>
-    </ul>
-  </article>
 </main>
 <script>
 (function () {
   "use strict";
-  var LANGS = ["en", "el", "de"];
-  var TITLE = { en: "orOS details (imprint)", el: "Στοιχεία του orOS", de: "orOS-Impressum" };
-  var SHORT = { en: "Details", el: "Στοιχεία", de: "Impressum" };
+  var LANGS = ["en", "el"];
+  var TITLE = { en: "orOS details (imprint)", el: "Στοιχεία του orOS" };
+  var SHORT = { en: "Details", el: "Στοιχεία" };
   function set(l) {
     if (LANGS.indexOf(l) < 0) l = "en";
     document.documentElement.lang = l;
@@ -117,7 +103,7 @@
     });
   }
   var m = /[?&]lang=(en|el|de)\b/.exec(location.search);
-  var start = m ? m[1] : location.hash === "#el" ? "el" : location.hash === "#de" ? "de" : "";
+  var start = m ? m[1] : location.hash === "#el" ? "el" : "";
   if (!start) {
     start = "en";
     try { var saved = localStorage.getItem("oros-lang"); if (LANGS.indexOf(saved) >= 0) start = saved; } catch (e) {}

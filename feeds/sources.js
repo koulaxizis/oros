@@ -286,7 +286,7 @@
   // Shares the "feeds" pack with feeds.js (same key = same English).
   var SUM = { en: { "sum.title": "Title:" }, el: { "sum.title": "Τίτλος:" } };
   // The language the Assistant writes in, named in English for the prompt.
-  var LANG_NAMES = { en: "English", el: "Greek", de: "German" };
+  var LANG_NAMES = { en: "English", el: "Greek" };
   function langName(lang) {
     if (LANG_NAMES[lang]) return LANG_NAMES[lang];
     try { var n = new Intl.DisplayNames(["en"], { type: "language" }).of(lang); if (n && n !== lang) return n; } catch (e) {}

@@ -184,10 +184,8 @@ test("wiring: Files has «Picture information…», Photo Lab writes it into eve
   assert.match(read("photolab/package.js"), /out\.meta = copy\(doc\.meta\)/);
   for (const k of ["menu.meta", "dlg.meta", "f.meta.creator", "f.metaMine", "hint.meta", "step.meta"]) {
     assert.ok(read("photolab/strings.js").split('"' + k + '"').length >= 3, k + " EN+EL");
-    assert.ok(read("i18n/de/photolab.js").includes('"' + k + '"'), k + " DE");
   }
   for (const k of ["menu.meta", "meta.title1", "meta.save", "meta.c2pa", "meta.failed"]) {
     assert.ok(f.split('"' + k + '"').length >= 3, k + " EN+EL");
-    assert.ok(read("i18n/de/files.js").includes('"' + k + '"'), k + " DE");
   }
 });

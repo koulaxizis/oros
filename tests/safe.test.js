@@ -81,10 +81,10 @@ test("safe: the shell's wiring and guards", () => {
 });
 
 test("safe: strings EN, EL, DE; styles; help", () => {
-  const tr = read("translations.js"), sde = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   const en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
   for (const k of ["safe.title", "safe.text", "safe.sync", "safe.backup", "safe.close"]) {
-    assert.ok(en.includes('"' + k + '":') && el.includes('"' + k + '":') && sde.includes('"' + k + '":'), k);
+    assert.ok(en.includes('"' + k + '":') && el.includes('"' + k + '":'), k);
   }
   const css = read("style.css");
   assert.match(css, /#oros-safe \{/);

@@ -66,7 +66,6 @@ test("Budget wiring: banner, auto-match skips a stale account, strings in EN/EL/
   assert.match(read("budget/index.html"), /id="feed-stale"/);
   ["fs.line", "fs.bal"].forEach((k) => {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.match(read("i18n/de/budget.js"), new RegExp('"' + k.replace(".", "\\.") + '":'));
   });
   assert.match(read("relay/gate.js"), /stale\.last_line/);
 });

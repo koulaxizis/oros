@@ -11,7 +11,11 @@ const path = require("path");
 const vm = require("vm");
 const S = require("../.github/i18n/scan.js");
 
-const SRC = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8");
+// orOS itself speaks English and Greek only (LANG-0); a volunteer's language
+// is added to LANGS as .github/i18n/new-language.js does. Portuguese stands in.
+const SRC = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8")
+  .replace(/\n  \];\n  \/\/ ---- end of languages ----/, ',\n    { code: "pt", name: "Português", locale: "pt-PT", dir: "ltr", status: "full" }\n  ];\n  // ---- end of languages ----');
+test("the stand-in language was added", () => assert.match(SRC, /code: "pt", name: "Português"/));
 
 // i18n.js in a small fake page: storage, URL, and what document.write wrote.
 function load(opts) {
@@ -38,10 +42,10 @@ test("English and Greek load nothing extra", () => {
 });
 
 test("a pack language writes the app's pack before the app's scripts", () => {
-  const r = load({ stored: "de", app: "notes" });
-  assert.equal(r.I.lang(), "de");
+  const r = load({ stored: "pt", app: "notes" });
+  assert.equal(r.I.lang(), "pt");
   assert.equal(r.written.length, 1);
-  assert.match(r.written[0], /^<script src="https:\/\/useoros\.online\/notes\/\.\.\/i18n\/de\/notes\.js\?v=9\.9\.9"><\/script>$/);
+  assert.match(r.written[0], /^<script src="https:\/\/useoros\.online\/notes\/\.\.\/i18n\/pt\/notes\.js\?v=9\.9\.9"><\/script>$/);
 });
 
 test("an unknown stored language reads English", () => {
@@ -51,18 +55,18 @@ test("an unknown stored language reads English", () => {
 });
 
 test("?lang= picks a hidden language on the top window", () => {
-  assert.equal(load({ search: "?lang=de" }).I.lang(), "de");
+  assert.equal(load({ search: "?lang=pt" }).I.lang(), "pt");
   assert.equal(load({ search: "?lang=fr" }).I.lang(), "en");
 });
 
 test("table(): English overlaid with fitting values only", () => {
-  const r = load({ stored: "de" });
-  r.pack("de", "notes", {
+  const r = load({ stored: "pt" });
+  r.pack("pt", "notes", {
     a: "Hallo", b: "{n} Seiten", c: "<b>fett</b>", d: "kaputt {x}", e: "<img src=x onerror=alert(1)>", f: 7, g: "  "
   });
   const T = { en: { a: "Hello", b: "{n} pages", c: "<b>bold</b>", d: "broken {n}", e: "plain", f: "seven", g: "blank", h: "missing" }, el: {} };
   const de = r.I.table(T, "notes");
-  assert.equal(de, T.de);
+  assert.equal(de, T.pt);
   assert.equal(de.a, "Hallo");
   assert.equal(de.b, "{n} Seiten");
   assert.equal(de.c, "<b>fett</b>");
@@ -71,28 +75,28 @@ test("table(): English overlaid with fitting values only", () => {
   assert.equal(de.f, "seven", "not a string → English");
   assert.equal(de.g, "blank", "blank → English");
   assert.equal(de.h, "missing", "missing → English");
-  assert.equal(r.I.coverage(T, "notes", "de"), 3 / 8);
+  assert.equal(r.I.coverage(T, "notes", "pt"), 3 / 8);
 });
 
 test("table() leaves English and Greek tables as they are", () => {
   const r = load({ stored: "el" });
   const T = { en: { a: "Hello" }, el: { a: "Γεια" } };
   assert.equal(r.I.table(T, "notes"), T.el);
-  assert.equal(T.de, undefined);
+  assert.equal(T.pt, undefined);
 });
 
 test("a pack cannot name English or Greek, or a bad app id", () => {
-  const r = load({ stored: "de" });
+  const r = load({ stored: "pt" });
   r.pack("el", "notes", { a: "x" });
-  r.pack("de", "../x", { a: "x" });
+  r.pack("pt", "../x", { a: "x" });
   const T = { en: { a: "Hello" }, el: { a: "Γεια" } };
   assert.equal(r.I.table(T, "notes", "el").a, "Γεια");
-  assert.equal(r.I.table(T, "../x", "de").a, "Hello");
+  assert.equal(r.I.table(T, "../x", "pt").a, "Hello");
 });
 
 test("locale, choices and plural forms", () => {
-  const r = load({ stored: "de" });
-  assert.equal(r.I.locale(), "de-DE");
+  const r = load({ stored: "pt" });
+  assert.equal(r.I.locale(), "pt-PT");
   assert.equal(r.I.locale("el"), "el-GR");
   assert.equal(r.I.base(), "en");
   assert.equal(r.I.base("el"), "el");
@@ -112,24 +116,24 @@ test("locale, choices and plural forms", () => {
 });
 
 test("help pages of a pack language live in its folder", () => {
-  const r = load({ stored: "de" });
-  assert.equal(r.I.helpPath("t", "sync"), "i18n/de/help/topics/sync.txt");
-  assert.equal(r.I.helpPath("a", "notes"), "i18n/de/help/notes.txt");
+  const r = load({ stored: "pt" });
+  assert.equal(r.I.helpPath("t", "sync"), "i18n/pt/help/topics/sync.txt");
+  assert.equal(r.I.helpPath("a", "notes"), "i18n/pt/help/notes.txt");
   assert.equal(r.I.helpPath("a", "notes", "el"), null);
 });
 
 test("CI pack check: only data, real keys, same placeholders and tags", () => {
-  const ok = S.readPack("i18n/de/notes.js", 'orosPack("de", "notes", {\n "a": "Hallo {n}"\n});\n');
+  const ok = S.readPack("i18n/pt/notes.js", 'orosPack("pt", "notes", {\n "a": "Hallo {n}"\n});\n');
   assert.equal(ok.error, undefined);
   assert.deepEqual(S.checkPack(ok, new Map([["a", "Hello {n}"]])), []);
   for (const bad of [
-    'orosPack("de", "notes", { "a": "x" }); alert(1);',
-    'orosPack("de", "notes", { a: "x" });',
-    'orosPack("de", "notes", { "a": ["x"] });',
+    'orosPack("pt", "notes", { "a": "x" }); alert(1);',
+    'orosPack("pt", "notes", { a: "x" });',
+    'orosPack("pt", "notes", { "a": ["x"] });',
     'orosPack("fr", "notes", { "a": "x" });',
     'window.x = 1;'
-  ]) assert.ok(S.readPack("i18n/de/notes.js", bad).error, bad);
-  const p = { code: "de", app: "notes", table: { a: "Hallo", b: "<b>x</b>", c: "Hello there my friend", z: "?" } };
+  ]) assert.ok(S.readPack("i18n/pt/notes.js", bad).error, bad);
+  const p = { code: "pt", app: "notes", table: { a: "Hallo", b: "<b>x</b>", c: "Hello there my friend", z: "?" } };
   const en = new Map([["a", "Hello {n}"], ["b", "x"], ["c", "Hello there my friend"]]);
   const found = S.checkPack(p, en).join("\n");
   assert.match(found, /a must keep the placeholders \{n\}/);
@@ -141,8 +145,8 @@ test("CI pack check: only data, real keys, same placeholders and tags", () => {
 test("a translator's own lines (this device) go over the pack, through the same checks", () => {
   const SRC2 = SRC;
   const store = {
-    "oros-lang": "de",
-    "oros-i18n-local": JSON.stringify({ de: { notes: { a: "Lokal", b: "ohne Zahl", c: 5 } } })
+    "oros-lang": "pt",
+    "oros-i18n-local": JSON.stringify({ pt: { notes: { a: "Lokal", b: "ohne Zahl", c: 5 } } })
   };
   const win = {
     localStorage: { getItem: (k) => (k in store ? store[k] : null) },
@@ -151,7 +155,7 @@ test("a translator's own lines (this device) go over the pack, through the same 
   };
   win.window = win; win.parent = win; win.top = win;
   vm.runInNewContext(SRC2, win);
-  win.orosPack("de", "notes", { a: "Datei", d: "Datei d" });
+  win.orosPack("pt", "notes", { a: "Datei", d: "Datei d" });
   const T = { en: { a: "A", b: "{n} pages", c: "C", d: "D" }, el: {} };
   const de = win.orosI18n.table(T, "notes");
   assert.equal(de.a, "Lokal");

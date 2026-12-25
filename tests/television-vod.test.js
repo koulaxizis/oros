@@ -189,7 +189,7 @@ test("Wikidata catalogue: full works only, trailers / roleless episodes / exclud
   assert.deepEqual(n.v, ["Nosferatu (1922).webm"]);
   assert.equal(n.y, 1921);
   assert.equal(n.d, 94);
-  assert.deepEqual(n.tl, { en: "Nosferatu", el: "Νοσφεράτου", de: "Nosferatu – Eine Symphonie des Grauens" });
+  assert.deepEqual(n.tl, { en: "Nosferatu", el: "Νοσφεράτου" });
   assert.deepEqual(n.g, ["horror"]);
   assert.deepEqual(n.c, ["de"]);
   assert.equal(n.snd, "silent");

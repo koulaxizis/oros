@@ -236,10 +236,8 @@ test("wiring: Mind map loads the catalog on the first request and writes through
   const sw = read("sw.js");
   ["mindmap/commands.js", "mindmap/assist.js"].forEach((x) => assert.ok(sw.includes('"' + x + '"'), x));
   assert.ok(!read("mindmap/index.html").includes("commands.js"), "loaded on first use");
-  const de = read("i18n/de/mindmap.js");
   ["as.done", "as.done1", "as.done0", "as.bad", "as.undone", "as.changed", "as.gone"].forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -250,7 +248,6 @@ test("wiring: the Assistant reads Mind map, and the card speaks of ideas in EN, 
   assert.match(as, /mindmap: \{ mod: "MindmapCommands", data: "oros-mindmap-data", prefs: "oros-mindmap-prefs", open: "map", view: 1 \}/);
   assert.equal(C.EDIT_APP.mindmap.noun, "map");
   assert.equal(JSON.parse(read("apps.json")).apps.find((a) => a.id === "mindmap").search, "search.js", "so the Assistant can be allowed to read Mind map");
-  const de = read("i18n/de/assistant.js");
   const has = (k) => (as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length === 2;
   const keys = ["ed.will.mindmap", "ed.did.mindmap", "ed.sureDel.mindmap"];
   ["noIdea", "loop", "centre", "mapFull", "frameMax"].forEach((n) => keys.push("ed.note." + n));
@@ -266,7 +263,6 @@ test("wiring: the Assistant reads Mind map, and the card speaks of ideas in EN, 
   }));
   keys.forEach((k) => {
     assert.ok(has(k), "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   assert.match(as, /\|done\|nodesize\|sides\)\$\/\.test\(k\)\) return edT\(app, "ed\.v\."/, "the card names these values");
   assert.match(as, /\(k === "kind" && app === "mindmap"\)\) return edT\(app, "ed\.v\." \+ k \+ "\." \+ v\);/);

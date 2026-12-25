@@ -730,7 +730,7 @@
   function hideBar() { if (bar) bar.hidden = true; }
 
   // ---------- 7. Public API ----------
-  // host = { frames() → app iframes, lang() → "en"|"el"|"de",
+  // host = { frames() → app iframes, lang() → "en"|"el",
   //          rate(), setRate(r), voice(lang) → voiceURI or "" (W2),
   //          toast(kind, msg), changed() }
   function attach(h) {

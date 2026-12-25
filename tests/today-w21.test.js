@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const js = read("today/today.js"), attn = read("today/attn.js"), css = read("today/today.css"), de = read("i18n/de/today.js");
+const js = read("today/today.js"), attn = read("today/attn.js"), css = read("today/today.css");
 
 test("touch only, scrolling stays a scroll, 80 px to act", () => {
   assert.match(attn, /var SWIPE_PX = 80;/);
@@ -24,9 +24,7 @@ test("right = the app's own Done for a task, else I know; left = tomorrow", () =
 
 test("strings, help and Bible", () => {
   assert.equal(js.split('"sw.done": "').length, 3);
-  assert.ok(de.indexOf('"sw.done": "') >= 0);
   assert.ok(read("today/help.en.txt").indexOf("swipe a line of Needs you") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("σύρε μια γραμμή") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("wischst du eine Zeile") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-48") >= 0);
 });

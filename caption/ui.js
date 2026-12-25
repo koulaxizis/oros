@@ -10,7 +10,7 @@
 // written anywhere by this file: the app puts it in an edit field and
 // the person saves it.
 //   OrosCaptionUI.suggest(blob, {
-//     lang,                       "en" | "el" | "de" … (default orosI18n)
+//     lang,                       "en" | "el" … (default orosI18n)
 //     task,                       "short" (alt text) | "detail"
 //     confirm(text, okLabel, cancelLabel) → Promise<bool>  the app's dialog
 //     status(text),               progress line for the app to show
@@ -58,19 +58,6 @@
       failGet: "Η λήψη του μοντέλου απέτυχε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       failRoom: "Δεν υπάρχει αρκετός χώρος σε αυτή τη συσκευή για το μοντέλο.",
       failImage: "Αυτή η εικόνα δεν διαβάστηκε."
-    },
-    de: {
-      ask: "orOS beschreibt Bilder auf diesem Gerät. Dafür braucht es ein Modell von etwa {mb} MB, das einmal von unserer eigenen Kopie auf GitHub Pages geladen wird. Deine Bilder verlassen dieses Gerät nie. Jetzt herunterladen?",
-      askOk: "Herunterladen",
-      askNo: "Abbrechen",
-      getting: "Das Beschreibungsmodell wird geladen… {p}%",
-      working: "Wird beschrieben… (das kann bis zu einer halben Minute dauern)",
-      check: "Auf diesem Gerät vorgeschlagen. Prüfe und korrigiere ihn, bevor du speicherst.",
-      english: "Auf Englisch: Die Übersetzung in deine Sprache ist noch nicht auf diesem Gerät (Textwerkzeuge › Übersetzen).",
-      fail: "Die Beschreibung konnte nicht erstellt werden.",
-      failGet: "Das Modell konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
-      failRoom: "Auf diesem Gerät ist nicht genug Platz für das Modell.",
-      failImage: "Dieses Bild konnte nicht gelesen werden."
     }
   };
   function uiLang(l) {

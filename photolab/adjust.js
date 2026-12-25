@@ -14,7 +14,10 @@
 //                         "balance" (p.r, p.g, p.b midtones ±100) |
 //                         "bc" (p.b brightness, p.c contrast) |
 //                         "photo" (p.c tint, p.d density %) |
-//                         "gradmap" (p.c0 shadows → p.c1 highlights)
+//                         "gradmap" (p.c0 shadows → p.c1 highlights) |
+//                         "cube" (p.lut = parseCube(), p.a amount %)
+//   parseCube(text)       a .cube 3D LUT → { n, data } or null (PRF-3)
+//   lookCube(FX, id, n, title)  an orOS look (fx FILTERS) as .cube text
 //   masked(before, after, mask, ox, oy)  mixes by the selection:
 //                         after = before where the mask is 0
 //   histogram(img), histograms(img), vectorscope(img, n), leanOf()
@@ -27,7 +30,7 @@
   "use strict";
 
   var IDS = ["fx", "preset", "invert", "gray", "threshold", "posterize", "hsl", "levels",
-    "curves", "balance", "bc", "photo", "gradmap"];
+    "curves", "balance", "bc", "photo", "gradmap", "cube"];
 
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function num(v, lo, hi, d) { v = Number(v); return isFinite(v) ? clamp(v, lo, hi) : d; }
@@ -126,6 +129,85 @@
     return lut;
   }
 
+  // ---------- Colour looks from .cube files (PRF-3) ----------
+  // Only numbers are read: a .cube is a table, never code. 3D tables of
+  // 2–64 points a side (the same limits as Montage's parseCube), red
+  // fastest; DOMAIN_MIN/MAX rescale to 0–1. → { n, data } or null.
+  var MAX_LUT = 64;
+  function parseCube(text) {
+    var lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
+    var n = 0, lo = [0, 0, 0], hi = [1, 1, 1], data = null, i = 0;
+    for (var li = 0; li < lines.length; li++) {
+      var ln = lines[li].replace(/#.*/, "").trim();
+      if (!ln) continue;
+      var w = ln.split(/\s+/);
+      if (/^LUT_3D_SIZE$/i.test(w[0])) {
+        n = Number(w[1]);
+        if (data || n !== Math.floor(n) || n < 2 || n > MAX_LUT) return null;
+        data = new Float32Array(n * n * n * 3);
+      } else if (/^LUT_1D_SIZE$/i.test(w[0])) return null;
+      else if (/^DOMAIN_MIN$/i.test(w[0])) lo = w.slice(1, 4).map(Number);
+      else if (/^DOMAIN_MAX$/i.test(w[0])) hi = w.slice(1, 4).map(Number);
+      else if (/^[-+.\d]/.test(w[0])) {
+        if (!data || w.length < 3 || i >= data.length) return null;
+        for (var c = 0; c < 3; c++) {
+          var v = Number(w[c]), span = hi[c] - lo[c];
+          if (!isFinite(v) || !(span > 0)) return null;
+          data[i++] = clamp((v - lo[c]) / span, 0, 1);
+        }
+      }
+    }
+    return data && i === data.length ? { n: n, data: data } : null;
+  }
+  // The table on every pixel, trilinear, mixed with the original by a.
+  function cubeRun(img, lut, a) {
+    if (!lut || !lut.data || !(lut.n >= 2) || lut.data.length !== lut.n * lut.n * lut.n * 3) return false;
+    var n = lut.n, L = lut.data, k = (n - 1) / 255, mix = num(a, 0, 100, 100) / 100;
+    if (!mix) return true;
+    var n2 = n * n, out = [0, 0, 0];
+    eachRGB(img, function (c) {
+      var fr = c[0] * k, fg = c[1] * k, fb = c[2] * k;
+      var r0 = Math.min(n - 2, Math.floor(fr)), g0 = Math.min(n - 2, Math.floor(fg)), b0 = Math.min(n - 2, Math.floor(fb));
+      var dr = fr - r0, dg = fg - g0, db = fb - b0;
+      for (var j = 0; j < 3; j++) {
+        var i000 = ((b0 * n2) + g0 * n + r0) * 3 + j, iR = 3, iG = n * 3, iB = n2 * 3;
+        var c00 = L[i000] + (L[i000 + iR] - L[i000]) * dr;
+        var c10 = L[i000 + iG] + (L[i000 + iG + iR] - L[i000 + iG]) * dr;
+        var c01 = L[i000 + iB] + (L[i000 + iB + iR] - L[i000 + iB]) * dr;
+        var c11 = L[i000 + iB + iG] + (L[i000 + iB + iG + iR] - L[i000 + iB + iG]) * dr;
+        var c0 = c00 + (c10 - c00) * dg, c1 = c01 + (c11 - c01) * dg;
+        out[j] = (c0 + (c1 - c0) * db) * 255;
+      }
+      for (var q = 0; q < 3; q++) c[q] = clamp(Math.round(c[q] + (out[q] - c[q]) * mix), 0, 255);
+    });
+    return true;
+  }
+  // A table holds colour only: vignette, blur and sharpen (which depend
+  // on where a pixel is) stay out of a .cube.
+  function colourOnly(p) {
+    var o = {};
+    Object.keys(p || {}).forEach(function (k) { o[k] = (k === "vignette" || k === "blur" || k === "sharpen") ? 0 : p[k]; });
+    return o;
+  }
+  // An orOS look (designkit fx FILTERS id) written as a .cube table of
+  // n points a side (default 33), so other programs (Montage, OBS,
+  // darktable, DaVinci…) can use it. "" for an unknown look.
+  function lookCube(FX, id, n, title) {
+    var f = FX && FX.filterById(id);
+    if (!f) return "";
+    n = Math.round(num(n, 2, MAX_LUT, 33));
+    var px = new Uint8ClampedArray(n * n * n * 4), i = 0;
+    for (var b = 0; b < n; b++) for (var g = 0; g < n; g++) for (var r = 0; r < n; r++) {
+      px[i++] = Math.round(r * 255 / (n - 1)); px[i++] = Math.round(g * 255 / (n - 1)); px[i++] = Math.round(b * 255 / (n - 1)); px[i++] = 255;
+    }
+    var cp = colourOnly(f.p);
+    if (!FX.isIdentity(cp)) FX.adjustPixels(px, n * n, n, cp);
+    var name = String(title || id).replace(/[\u0000-\u001f"\\]/g, " ").slice(0, 80);
+    var out = ["# orOS look " + id + " (CC0, made by orOS Photo Lab)", "TITLE \"" + name + "\"", "LUT_3D_SIZE " + n];
+    for (var j = 0; j < px.length; j += 4) out.push((px[j] / 255).toFixed(6) + " " + (px[j + 1] / 255).toFixed(6) + " " + (px[j + 2] / 255).toFixed(6));
+    return out.join("\n") + "\n";
+  }
+
   function run(img, id, p, FX) {
     p = p || {};
     switch (id) {
@@ -200,6 +282,8 @@
           for (var j = 0; j < 3; j++) c[j] = Math.round(c0[j] + (c1[j] - c0[j]) * t);
         });
         return true;
+      case "cube":
+        return cubeRun(img, p.lut, p.a);
     }
     return false;
   }
@@ -296,7 +380,7 @@
   }
 
   var API = { IDS: IDS, run: run, masked: masked, histogram: histogram, toHsl: toHsl, fromHsl: fromHsl, levelsLut: levelsLut,
-    curvesLut: curvesLut, bcLut: bcLut,
+    curvesLut: curvesLut, bcLut: bcLut, parseCube: parseCube, lookCube: lookCube, colourOnly: colourOnly, MAX_LUT: MAX_LUT,
     histograms: histograms, chroma: chroma, vectorscope: vectorscope, leanOf: leanOf, TARGETS: TARGETS, SKIN_DEG: SKIN_DEG };
 
   if (typeof module !== "undefined" && module.exports) module.exports = API;

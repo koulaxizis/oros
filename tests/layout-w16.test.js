@@ -136,16 +136,14 @@ test("strings in EN, EL and DE; help; wiring", () => {
   const keys = ["more.alt", "alt.title", "alt.hint", "alt.of", "alt.gone", "alt.out", "alt.current", "alt.both", "alt.update", "alt.updated",
     "alt.openSrc", "alt.unlink", "alt.unlinkSure", "alt.unlinked", "alt.list", "alt.stale", "alt.open", "alt.new", "alt.label", "alt.turn",
     "alt.text", "alt.make", "alt.made", "alt.errLabel", "alt.errSize"];
-  const L = read("layout/layout.js"), DE = read("i18n/de/layout.js"), src = read("layout/altlayout.js");
+  const L = read("layout/layout.js"), src = read("layout/altlayout.js");
   keys.forEach((k) => {
     const re = new RegExp('"' + k.replace(".", "\\.") + '": "');
     assert.equal((L.match(new RegExp(re.source, "g")) || []).length, 2, k + " in EN and EL");
-    assert.ok(re.test(DE), k + " in DE");
   });
   (src.match(/t\("(alt\.[a-zA-Z]+)"/g) || []).forEach((m) => assert.ok(keys.includes(m.slice(3, -1)), m));
   assert.ok(read("layout/help.en.txt").includes("## Alternate layouts\n"));
   assert.ok(read("layout/help.el.txt").includes("## Εναλλακτικές διατάξεις\n"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Alternative Layouts\n"));
   const idx = read("layout/index.html");
   assert.ok(idx.indexOf("retrim.js") < idx.indexOf("altlayout.js"), "retrim.js loads first");
   assert.ok(read("sw.js").includes('"layout/altlayout.js"'));
@@ -212,6 +210,5 @@ test("command wiring: the Assistant loads retrim.js and altlayout.js before comm
   assert.match(read("layout/layout.js"), /LY\.addNewDoc = function \(d, asIs\)/);
   ["ed.note.altOne", "ed.note.altBad", "ed.note.notAlternate", "ed.note.altGone"].forEach((k) => {
     assert.equal((read("assistant/assistant.js").match(new RegExp('"' + k + '":', "g")) || []).length, 2, k);
-    assert.ok(read("i18n/de/assistant.js").includes('"' + k + '":'), k);
   });
 });

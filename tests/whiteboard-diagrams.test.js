@@ -137,12 +137,10 @@ test("Assistant: add and style take a symbol, the outline names it", () => {
 
 test("the app names every symbol and group in EN, EL and DE, and the help speaks of the library", () => {
   const app = fs.readFileSync(path.join(__dirname, "../whiteboard/app.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "../i18n/de/whiteboard.js"), "utf8");
   const keys = C.SYM_IDS.map((id) => "sym." + id).concat(C.SYM_GROUPS.map((g) => "lib.g." + g),
     ["m.lib", "lib.title", "lib.search", "lib.none", "lib.how", "lib.howChange", "lib.added", "ctx.lib", "lib.classTx", "lib.ifaceTx"]);
   keys.forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(/[.]/g, "\\.") + '":', "g")) || []).length, 2, "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   ["en", "el"].forEach((l) => {
     const h = fs.readFileSync(path.join(__dirname, "../whiteboard/help." + l + ".txt"), "utf8");

@@ -102,16 +102,14 @@ test("Settings card, search and strings in EN, EL and DE", () => {
   const ss = read("settings/settings.js");
   assert.match(ss, /if \(s\.icons\) secIcons\(host, s\.icons\);/);
   assert.match(cut(ss, "secIcons"), /set\("icons", own \? ownId\(own\) : id\)/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   for (const k of ["a.icons", "a.icons.hint"].concat(PACKS.map((p) => "a.icons." + p))) {
     assert.equal((core.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   assert.match(core, /\["icons", "appearance", "a\.icons"\]/);
   assert.match(read("settings/search.js"), /\["appearance", "icons", "icons"\]/);
   assert.match(read("help/topics/appearance.en.txt"), /### Icon packs/);
   assert.match(read("help/topics/appearance.el.txt"), /### Πακέτα εικονιδίων/);
-  assert.match(read("i18n/de/help/topics/appearance.txt"), /### Symbolpakete/);
 });
 
 // ICONPACK-2 (Chris 2026-11-11 16:34): Colour mix (every app its own
@@ -184,14 +182,12 @@ test("mix your own: value, canon, attributes, rules and Settings", () => {
   assert.match(cut(SHELL, "shellSliceSet"), /state\.icons = iconsCanon\(data\.icons\);/);
   const ss = read("settings/settings.js");
   assert.match(cut(ss, "secIcons"), /set\("icons", ownId\(next\)\)/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   const keys = ["a.icons.own.shape", "a.icons.own.fill", "a.icons.own.line"];
   for (const k of ["shape", "fill", "line"]) for (const v of fn.OWN[k]) keys.push("a.icons.own." + k + "." + v);
   for (const k of keys) {
     assert.equal((core.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
   assert.match(read("help/topics/appearance.en.txt"), /`Mix your own`/);
   assert.match(read("help/topics/appearance.el.txt"), /`Φτιάξε το δικό σου`/);
-  assert.match(read("i18n/de/help/topics/appearance.txt"), /`Selbst mischen`/);
 });

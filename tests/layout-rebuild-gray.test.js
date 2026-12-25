@@ -30,5 +30,4 @@ test("rebuild: a matched original is made grey only when the PDF's picture is gr
   assert.match(io, /if \(rep\.gray\) p\(t\("rb\.gray", \{ n: rep\.gray \}\), "hint"\);/);
   const L = fs.readFileSync(path.join(ROOT, "layout/layout.js"), "utf8");
   assert.equal((L.match(/"rb\.gray":/g) || []).length, 2);
-  assert.match(fs.readFileSync(path.join(ROOT, "i18n/de/layout.js"), "utf8"), /"rb\.gray":/);
 });

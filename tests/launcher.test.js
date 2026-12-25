@@ -349,9 +349,8 @@ test("DOCK-CARDS wiring: one holder, an event when it comes or goes, the smart b
   assert.doesNotMatch(st, /"dock:cards"/);
   assert.doesNotMatch(src, /switchRow\(tr\("cards"\)/);
   assert.match(sh, /case "bars": \{[\s\S]*?if \(value === "one"\) \{ LB\.setPref\("on", true\); LB\.setPref\("pos", "bottom"\); \}\n\s*LB\.setPref\("cards", value === "one"\);/);
-  const core = R("settings/core.js"), de = R("i18n/de/settings.js");
+  const core = R("settings/core.js");
   for (const k of ["k.bars", "k.bars.two", "k.bars.one", "k.bars.hint", "w.bars"]) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
 });

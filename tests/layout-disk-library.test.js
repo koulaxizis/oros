@@ -15,7 +15,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const io = read("layout/io.js"), ly = read("layout/layout.js"), de = read("i18n/de/layout.js"), css = read("layout/layout.css");
+const io = read("layout/io.js"), ly = read("layout/layout.js"), css = read("layout/layout.css");
 
 // io.js's library block, run with a fake disk and vault
 function library(tree, cloud, stats) {
@@ -86,7 +86,6 @@ test("LY-LIB: opening a file marks its document; Home lists by project, the stri
   keys.forEach((k) => {
     const re = new RegExp('"dlib\\.' + k + '": "');
     assert.equal((ly.match(new RegExp(re, "g")) || []).length, 2, "EN and EL: " + k);
-    assert.match(de, re, "DE: " + k);
   });
 });
 

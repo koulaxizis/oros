@@ -97,7 +97,7 @@
       const elEnd = blockEnd(s, elOpen);
       if (elEnd < 0) continue;
       // A shared module or a public page may carry a pack language inline
-      // right after el (de: {…}), because no app pack is loaded where it
+      // right after el (fr: {…}), because no app pack is loaded where it
       // runs: kept as inline[code], counted by the coverage report.
       const inline = {};
       let end = elEnd;

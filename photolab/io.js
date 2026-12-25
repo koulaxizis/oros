@@ -96,7 +96,7 @@
       PL.busy(false);
       if (img.scaled) PL.toast(t("msg.scaled", { w: img.w, h: img.h }));
       if (asLayer && st.doc) PL.ops.pasteImage(img, null, null, baseName(file.name));
-      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); return metaFrom(file); });
+      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); st.lensSrc = file; return metaFrom(file); });
     }, function (e) {
       PL.busy(false);
       PL.toast(t(e && e.message === "big" ? "msg.tooBig" : "msg.notPicture"));
@@ -127,6 +127,33 @@
         PL.toast(t("msg.xmpDone", { name: name, n: n }) + (res.skipped.length ? " " + t("msg.xmpSkipped", { n: res.skipped.length }) : ""));
       });
     }).catch(function () { PL.toast(t("msg.xmpBad")); });
+  }
+  // PRF-3: a colour look from a .cube file (numbers only) → the look's
+  // dialog with its amount and a live preview.
+  function openCube() {
+    if (!st.doc) return Promise.resolve();
+    var dlg = dialogHost();
+    if (!dlg || typeof dlg.openFile !== "function") { PL.toast(t("msg.noDialogs")); return Promise.resolve(); }
+    return dlg.openFile(".cube,text/plain").then(function (f) {
+      if (!f) return;
+      if (f.size > 16 * 1024 * 1024) { PL.toast(t("msg.cubeBad")); return; }
+      return f.text().then(function (text) {
+        var lut = PL.A.parseCube(text);
+        if (!lut) { PL.toast(t("msg.cubeBad")); return; }
+        PL.cubeDialog(lut, baseName(f.name));
+      });
+    }).catch(function () { PL.toast(t("msg.cubeBad")); });
+  }
+  // PRF-3: an orOS look saved as a .cube file for other programs.
+  function saveCube(id, title) {
+    var text = PL.A.lookCube(PL.FX, id, 33, title);
+    var dlg = dialogHost();
+    if (!text) return Promise.resolve();
+    if (!dlg || typeof dlg.saveFile !== "function") { PL.toast(t("msg.noDialogs")); return Promise.resolve(); }
+    var name = (C.cleanName(String(title || id)) || id) + ".cube";
+    return dlg.saveFile({ blob: new Blob([text], { type: "text/plain" }), filename: name, mime: "text/plain",
+                          types: [{ description: "Cube LUT", accept: { "text/plain": [".cube"] } }] })
+      .then(function (r) { if (r && r.ok) PL.toast(t("msg.cubeSaved", { name: name })); }, function () { PL.toast(t("msg.exportFail")); });
   }
   // A picture already on the orOS disk (e.g. Montage's frame grab).
   // back: { app, key } (C.normBack) = the app that asked for the edit;
@@ -186,7 +213,7 @@
       if (img.scaled) notes.push(t("msg.scaled", { w: img.w, h: img.h }));
       if (notes.length) PL.toast(notes.join(" "));
       if (asLayer && st.doc) PL.ops.pasteImage(img, null, null, baseName(file.name));
-      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); });
+      else return PL.closeProject(true).then(function () { PL.newFromImage(img, baseName(file.name)); st.lensSrc = file; });
     }, function () {
       PL.busy(false);
       PL.toast(t("msg.rawFail"));
@@ -939,7 +966,7 @@
     exportImage: exportImage, setWallpaper: setWallpaper, canWallpaper: function () { return !!wallApi(); },
     sendToSomeone: sendToSomeone, canShare: function () { return !!shareApi(); },
     sendTo: sendTo, canSend: function () { return !!sendApi(); },
-    saveThumb: saveThumb, wire: wire, sendBack: sendBack, openLrPreset: openLrPreset,
+    saveThumb: saveThumb, wire: wire, sendBack: sendBack, openLrPreset: openLrPreset, openCube: openCube, saveCube: saveCube,
     IMG_EXT: IMG_EXT, RAW_ACCEPT: RAW_ACCEPT, RAW_MAX: RAW_MAX, rawPixels: rawPixels, source: source,
     dialogHost: dialogHost, saveToPictures: saveToPictures, render: render, renderOut: renderOut, extOf: extOf, imgEnc: imgEnc, aiOn: aiOn, finish: finish, metaFields: metaFields, imgMeta: imgMeta, fileName: fileName,
     canPackage: pkgReady, openPackageFolder: openPackageFolder, isPackageFile: isPackageFile

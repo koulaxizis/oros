@@ -183,11 +183,9 @@ test("the wiring: Layout takes the rebuild and a page, the report goes back to t
   assert.match(as, /if \(sla\) p\.__orosOpenAt\("layout", \{ rebuild: \{ sla: sla, pdf: pdf, src: src, folder: ui\.folder \|\| "", key: ui\.key, chat: c\.id \} \}\);/);
   assert.match(ly, /return LY\.io\.openSla\(sla, files\.concat\(r\[2\]\)\.filter\(LY\.io\.isPicture\), pdf \|\| null\)\.then\(function \(rep\) \{ back\(rep \|\| \{ failed: 1 \}\); \}\);/);
   // every new string in English, Greek and German
-  const de = read("i18n/de/assistant.js");
   ["att.dev", "att.devHint", "att.devOnly", "att.devTip", "att.dev.size", "att.dev.count", "att.dev.total", "rb.head", "rb.src", "rb.noSrc",
    "rb.folder", "rb.hint", "rb.go", "rb.working", "rb.failed", "rb.lines", "rb.pics", "rb.styles", "rb.check", "rb.next", "do.f.page",
    "rb.slaHead", "rb.slaPdf", "rb.slaSrc", "rb.slaHint", "rb.slaGo", "rb.slaWorking", "rb.slaFailed", "rb.slaPages", "rb.slaPics", "rb.slaLines"].forEach((k) => {
     assert.equal(as.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });

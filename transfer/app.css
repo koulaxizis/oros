@@ -220,6 +220,17 @@ input[type="text"]:not(.field input) {
 .ring .pct { font-size: 34px; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .ring .fill { transition: none; } }
 
+/* ---------- ΑΥΤ-7 nearby ---------- */
+.grow { flex: 1 1 200px; min-width: 0; }
+#near-prog progress { flex: 1 1 140px; height: 10px; accent-color: var(--accent); }
+#near-devs .dev-t { display: block; font-size: 12px; color: var(--text-dim); }
+
+/* ---------- OFF-1 no internet ---------- */
+.off { display: flex; flex-direction: column; gap: 8px; }
+.cam { border-radius: 12px; overflow: hidden; background: #000; max-width: 420px; width: 100%; margin: 0 auto; aspect-ratio: 4 / 3; }
+.cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qr.dense svg { width: min(340px, 86vw); max-width: none; background: #fff; }
+
 /* ---------- receive ---------- */
 .from { display: flex; gap: 12px; align-items: center; }
 .from-txt { min-width: 0; flex: 1; }

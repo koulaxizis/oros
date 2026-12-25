@@ -95,7 +95,7 @@ test("prefs: only known values survive; layouts keep their order; one stays on",
   assert.deepEqual(O.normPrefs({ mode: "off", layouts: [], last: "el" }), { v: 1, mode: "off", last: "el" });
 
   assert.deepEqual(O.defaultLayouts("el"), ["en", "el"]);
-  assert.deepEqual(O.defaultLayouts("de"), ["en", "de"]);
+  assert.deepEqual(O.defaultLayouts("de"), ["en", "el"]);   // German layout only when picked (LANG-0)
   assert.deepEqual(O.layoutsOf({ v: 1 }, "en"), ["en", "el"]);
 
   let p = O.withLayout({ v: 1 }, "el", "de", true);
@@ -138,16 +138,13 @@ test("strings: every osk.* key in EN, EL and German; Settings strings in all thr
   const keys = [...new Set([...read("osk.js").matchAll(/tr\("([a-zA-Z]+)"/g)].map((m) => "osk." + m[1]))];
   const all = keys.concat(["osk.tonos", "osk.dia", "osk.caps", "osk.shift"]);   // through tr(key.v) and tr(st.shift …)
   const en = tr.slice(tr.indexOf("  en: {"), tr.indexOf("  el: {")), el = tr.slice(tr.indexOf("  el: {"));
-  const de = read("i18n/de/shell.js");
   for (const k of all) {
     assert.ok(en.includes('"' + k + '":'), "EN " + k);
     assert.ok(el.includes('"' + k + '":'), "EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   }
-  const core = read("settings/core.js"), sde = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   for (const k of ["o.title", "o.mode", "o.mode.auto", "o.mode.button", "o.mode.off", "o.hint.auto", "o.hint.button", "o.hint.off", "o.notouch", "o.layouts", "o.layouts.hint"]) {
     assert.equal(core.split('"' + k + '":').length, 3, "settings EN+EL " + k);
-    assert.ok(sde.includes('"' + k + '":'), "settings DE " + k);
   }
 });
 

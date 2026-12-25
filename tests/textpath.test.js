@@ -156,8 +156,6 @@ test("both apps offer it and the strings exist in EN, EL and DE", () => {
   ["pe.textPath", "pe.tpStart", "pe.tpFlip", "pe.tpOff", "pe.tpNeed", "pe.tpOver"].forEach((k) => {
     assert.ok(PE.STR.en[k] && PE.STR.el[k], k);
   });
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/designkit.js"), "utf8");
-  assert.match(de, /"pe\.textPath"/);
   assert.match(fs.readFileSync(path.join(ROOT, "atelier/vector.js"), "utf8"), /VEC\.textPath = textPath/);
   assert.match(fs.readFileSync(path.join(ROOT, "layout/vector.js"), "utf8"), /VEC\.textPath = textPath/);
 });

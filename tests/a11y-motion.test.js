@@ -101,10 +101,9 @@ test("Settings card and strings in EN, EL and DE", () => {
   assert.match(st, /set\("reduceTransparency", v\)/);
   const core = require("../settings/core.js");
   assert.ok(core.findItem("motion") && core.findItem("transp"));
-  const cs = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const cs = read("settings/core.js");
   for (const k of ["ac.motion", "ac.motion.hint", "ac.motion.sys", "ac.transp", "ac.transp.hint", "ac.transp.sys", "ac.glass", "ac.glass.hint", "w.motion", "w.transp"]) {
     assert.equal(cs.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
 });
 

@@ -81,13 +81,12 @@ test("pptx in: nested groups become one; a group of one element is no group", as
 });
 
 test("wiring: grouping, Layers, Copy style and their strings", () => {
-  const E = read("atelier/editor.js"), PN = read("atelier/panels.js"), C = read("atelier/core.js"), DE = read("i18n/de/atelier.js");
+  const E = read("atelier/editor.js"), PN = read("atelier/panels.js"), C = read("atelier/core.js");
   ["ED.group = ", "ED.ungroup = ", "ED.reorder = ", "ED.copyStyle = ", "function groupIds", "ED.inGrp = it.grp", 'k === "g"'].forEach((s) => assert.ok(E.includes(s), s));
   ["function layersSection", "function dragRow", 'tool("group"', 'tool("ungroup"', 'tool("roller"'].forEach((s) => assert.ok(PN.includes(s), s));
   ["grp.h", "grp.group", "grp.ungroup", "cs.copy", "cs.pick", "cs.done", "ly.h", "ly.none", "ly.text", "ly.video", "ly.photo", "ly.shape",
    "ly.icon", "ly.line", "ly.table", "ly.chart", "ly.drag", "ly.close", "ly.open", "ly.group", "ly.locked", "ly.hidden", "ly.hint"].forEach((k) => {
     assert.equal(C.split('"' + k + '"').length - 1, 2, k + " EN + EL");
-    assert.ok(DE.includes('"' + k + '"'), k + " DE");
   });
   ["group:", "ungroup:", "roller:", "layers:"].forEach((k) => assert.ok(C.includes("    " + k + " '"), k + " icon"));
 });

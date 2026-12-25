@@ -13,7 +13,6 @@ const T = require(path.join(__dirname, "..", "radio/tools.js"));
 const root = path.join(__dirname, "..");
 const src = fs.readFileSync(path.join(root, "radio/radio.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "radio/index.html"), "utf8");
-const de = fs.readFileSync(path.join(root, "i18n/de/radio.js"), "utf8");
 
 test("stream key: scheme, www, default port, trailing slash or ; and tracking params do not count", () => {
   const k = T.streamKey("https://stream.skai.gr/live/");
@@ -104,7 +103,6 @@ test("the app: Languages tab, Discover chips, More button; EN, EL and DE strings
     const re = new RegExp('"' + k.replace(".", "\\.") + '":');
     assert.match(en, re, "en " + k);
     assert.match(el, re, "el " + k);
-    assert.match(de, re, "de " + k);
   }
 });
 
@@ -131,6 +129,6 @@ test("map (W2): Map tab, Leaflet loaded on first use, names escaped, position us
   const el = src.slice(src.indexOf("  el: {"));
   for (const k of ["tab.map", "view.map", "map.near", "map.near.tip", "map.near.wait", "map.near.err", "map.count", "map.none", "map.err"]) {
     const re = new RegExp('"' + k.replace(/\./g, "\\.") + '":');
-    assert.match(en, re, "en " + k); assert.match(el, re, "el " + k); assert.match(de, re, "de " + k);
+    assert.match(en, re, "en " + k); assert.match(el, re, "el " + k); 
   }
 });

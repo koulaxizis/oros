@@ -161,7 +161,7 @@ test("sysai 2: the order of use takes the local service through it", async () =>
   // Feeds, Atelier and the Assistant all call with it.
   for (const f of ["feeds/ai.js", "atelier/ai.js"]) assert.match(read(f), /localUse\(pid/, f);
   assert.match(read("assistant/assistant.js"), /useConf\(pid\)/);
-  for (const f of ["assistant/assistant.js", "i18n/de/assistant.js"]) assert.match(read(f), /"set\.chain\.sys"/, f);
+  for (const f of ["assistant/assistant.js"]) assert.match(read(f), /"set\.chain\.sys"/, f);
 });
 
 test("sysai: the Assistant watches the page and offers the install", () => {
@@ -170,6 +170,5 @@ test("sysai: the Assistant watches the page and offers the install", () => {
   assert.match(js, /sysAIAsk\("install"\)/);
   assert.match(read("assistant/index.html"), /id="wel-local"/);
   for (const k of ["wel.sys", "sys.title", "sys.install", "sys.none", "sys.ready", "sys.use", "sys.used", "sys.off", "sys.manage", "set.fast", "set.fastHint"]) {
-    assert.match(read("i18n/de/assistant.js"), new RegExp('"' + k.replace(".", "\\.") + '"'), k);
   }
 });

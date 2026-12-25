@@ -50,6 +50,19 @@ with a notification that has Stop. The bridge state's `rec` says the app
 can record (and whether it does). The orOS app only; single apps remove
 both.
 
+## Files nearby (ΑΥΤ-7 NEAR-A)
+
+`NearbyActivity` + `Nearby` speak LocalSend v2 (the same protocol as orOS
+Bridge 0.19, DESIGN decision 26 there) while the screen is open: multicast
+discovery on 224.0.0.167:53317 (Wi-Fi multicast lock), a small HTTP server
+on 53317 for receiving (private IPv4 peers only, every transfer asked
+first, no answer in 60 s = no, files to Downloads › orOS Nearby, SHA-256
+checked when given), and sending over http or https (https only to the
+certificate whose SHA-256 is the announced fingerprint). Opened by
+Transfer › Nearby (`intent://open#Intent;scheme=oros-near;…`, bridge state
+`near`) or Android's share menu. No service: nothing listens when the
+screen is closed. The orOS app only.
+
 ## Passwords autofill (PW-AF2)
 
 The orOS app is also an Android autofill service (`OrosAutofillService`,

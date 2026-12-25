@@ -173,6 +173,37 @@
       });
     }).then(null, function (e) { asrFail(key, e && e.code); });
   }
+  // ASK-AI W3: silences (DICT-1 Remove silences as a command): the
+  // pauses found on the device, cut out of the main row's videos, one Undo
+  var SIL_WHY = { novideo: "pick a video clip of the main row, or none", nosound: ASR_WHY.nosound, cancelled: ASR_WHY.cancelled,
+                  download: "the speech detector could not be downloaded (offline?)", busy: ASR_WHY.busy, error: "the speech detector did not run on this device", gone: ASR_WHY.gone };
+  function silFail(key, code, extra) {
+    busy = false;
+    code = SIL_WHY[code] ? code : "error";
+    back(key, { failed: 1, why: code, notes: [extra || SIL_WHY[code]] });
+  }
+  function silJob(key, st, id) {
+    busy = true;
+    if (H.pid() !== id) H.open(id);
+    var only = K.silenceClip(H.data().projects[id], st);
+    if (only.err) { silFail(key, "novideo", only.err); return; }
+    Promise.resolve(H.silences({ only: only.id, gap: st.gap })).then(function (r) {
+      var q = H.data().projects[id];
+      if (!q || H.pid() !== id) { silFail(key, "gone"); return; }
+      var before = JSON.parse(JSON.stringify(q));
+      var c = C.cutRanges(H.data(), id, r.cuts, Date.now(), H.uid, { only: only.id || null });
+      var notes = [(c.n ? c.n + " pauses of at least " + r.gap + " s cut, " + (Math.round(c.removed * 10) / 10) + " s in all" : "no pause of at least " + r.gap + " s to cut") + "; text, music and overlays moved with the picture"];
+      if (!c.n) { busy = false; back(key, { ok: 1, n: 0, d: 0, per: [], cut: 0, notes: notes, tok: "" }); H.toast(t("as.done0")); return; }
+      H.set(c.data, true);
+      var rec = { tok: newTok(), at: Date.now(), projects: [{ id: id, before: before }] };
+      rec.fp = fp(stateOf(rec));
+      return put(rec).then(function () {
+        busy = false;
+        back(key, { ok: 1, n: c.n, d: 1, per: [{ name: c.data.projects[id].name, n: c.n }], cut: 0, notes: notes, tok: rec.tok });
+        H.undoToast(t("as.done1", { n: c.n }), function () { undo({ tok: rec.tok }); });
+      });
+    }).then(null, function (e) { silFail(key, e && e.code); });
+  }
   // transcribe: a file of Claude's folders → srt, vtt, json in out; Undo
   // removes those files
   function transcribeJob(key, st) {
@@ -204,6 +235,11 @@
       return;
     }
     var ids = rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && H.data().projects[id]; }).slice(0, 300) : [];
+    if (chk.ok && chk.steps[0].op === "silences" && ids.length && !busy) {
+      if (ids.length > 1) { back(key, { failed: 1, why: "one", notes: ["silences works on one project (designs open or named)"] }); return; }
+      silJob(key, chk.steps[0], ids[0]);
+      return;
+    }
     if (chk.ok && chk.steps[0].op === "subtitles" && ids.length && !busy) {
       if (ids.length > 1) { back(key, { failed: 1, why: "one", notes: [ASR_WHY.one] }); return; }
       subsJob(key, chk.steps[0], ids[0]);

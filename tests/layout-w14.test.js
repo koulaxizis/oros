@@ -159,15 +159,13 @@ test("wiring: properties, pictures out with soft edges, strings and help in EN/E
   const io = read("layout/io.js");
   assert.ok(/LY\.R\.feather\(cx, cw, ch,/.test(io) && /"fe" \+ fe/.test(io), "soft edges baked into the picture the PDF carries");
   assert.ok(/bm && bm !== N\("Normal"\)/.test(read("designkit/pdfx.js")), "PDF/X-1a counts a blend mode as transparency");
-  const lay = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const lay = read("layout/layout.js");
   const keys = Array.from(new Set(pn.match(/["(]fx\.[a-zA-Z.]+"/g).map((m) => m.slice(1, -1)).filter((k) => !/\.$/.test(k))))
     .concat(M.BLENDS.map((b) => "fx.bm." + b));
   assert.ok(keys.length >= 15, String(keys.length));
   keys.forEach((k) => {
     assert.equal((lay.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '": "'), k + " DE");
   });
   assert.ok(read("layout/help.en.txt").includes("## Effects\n"));
   assert.ok(read("layout/help.el.txt").includes("## Εφέ\n"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Effekte\n"));
 });

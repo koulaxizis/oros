@@ -138,7 +138,7 @@ test("the browser loads the composer before the commands (Studio, Assistant) and
 });
 
 test("Studio: the Compose a part dialog, strings EN/EL/DE and help", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html");
   ["add-compose", "cp-dlg", "cp-role", "cp-style", "cp-from", "cp-to", "cp-reg", "cp-dens", "cp-said", "cp-go", "cp-again", "cp-close"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   const ids = html.match(/id="[^"]+"/g) || [];
   assert.equal(ids.length, new Set(ids).size, "no id twice in Studio's page");
@@ -150,9 +150,8 @@ test("Studio: the Compose a part dialog, strings EN/EL/DE and help", () => {
   (html.match(/data-i18n="cp\.[a-zA-Z.]+"/g) || []).forEach((x) => keys.add(x.slice(11, -1)));
   keys.forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
-  [["studio/help.en.txt", "Compose a part"], ["studio/help.el.txt", "Σύνθεση μέρους"], ["i18n/de/help/studio.txt", "Part komponieren"]]
+  [["studio/help.en.txt", "Compose a part"], ["studio/help.el.txt", "Σύνθεση μέρους"]]
     .forEach(([f, h]) => assert.match(read(f), new RegExp("^## " + h + "$", "m"), f));
   assert.match(read("studio/studio.css"), /\.cp-grid \{/);
 });

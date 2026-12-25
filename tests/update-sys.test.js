@@ -53,5 +53,4 @@ test("on the web: nothing new is said; a new version is left to its own notice",
 test("the message exists in EN, EL and DE", () => {
   assert.match(read("translations.js"), /"update\.none":\s+"orOS is up to date \(\{v\}\)\."/);
   assert.match(read("translations.js"), /"update\.none":\s+"Το orOS είναι ενημερωμένο \(\{v\}\)\."/);
-  assert.match(read("i18n/de/shell.js"), /"update\.none": ".*\{v\}/);
 });

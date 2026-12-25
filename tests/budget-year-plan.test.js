@@ -129,7 +129,6 @@ test("Budget keeps the cells: normPln, the collection after mcl, an older versio
   assert.match(ui, /renderYearPlan\(box\);\n    renderEnvelopes\(box\);/);
   ["yp", "ypIntro", "ypArea", "ypAll", "ypNoArea", "ypPick", "ypIn", "ypOut", "ypRes", "ypReal", "ypLine", "ypNone", "ypDlg", "ypHint", "ypRest", "ypCats", "ypSaved", "ypOld"].forEach((k) => {
     assert.equal(ui.split(" " + k + ": ").length - 1, 2, k + " in EN and EL");
-    assert.match(read("i18n/de/budget.js"), new RegExp('"' + k + '":'), k + " in DE");
   });
 });
 
@@ -140,7 +139,7 @@ test("wiring: gate lists, queue, relay tool and closed copy, Assistant twin", ()
   assert.match(g, /budget_month: "month", budget_plan: "plan" \}\[name\]/);
   assert.match(g, /calls\.push\(\["budget_plan", \{ year: d\.getFullYear\(\) \+ 1 \}\]\)/);
   assert.match(g, /coll\("pln", "pln", u\.p, u\.pa\);/);
-  ["changed Budget's year plan", "άλλαξε το ετήσιο πλάνο του Budget", "den Jahresplan im Budget geändert"].forEach((s) => assert.ok(g.indexOf(s) >= 0, s));
+  ["changed Budget's year plan", "άλλαξε το ετήσιο πλάνο του Budget"].forEach((s) => assert.ok(g.indexOf(s) >= 0, s));
   const t = R.TOOLS.find((x) => x.name === "budget_plan");
   assert.equal(t.inputSchema.properties.cells.maxItems, 200);
   assert.deepEqual(t.inputSchema.properties.cells.items.required, ["month", "kind"]);

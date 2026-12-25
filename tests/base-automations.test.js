@@ -67,7 +67,6 @@ test("Automations: base.add and base.change are BR-EV events of Base, EN/EL/DE, 
     assert.ok(AC.EVENTS.includes(ev), ev);
     assert.equal(AC.EVENT_APP[ev], "base");
     assert.deepEqual(AC.cleanWhen({ t: "event", ev, word: "Done" }), { t: "event", ev, word: "Done" });
-    assert.match(read("i18n/de/automations.js"), new RegExp('"ev\\.' + ev.replace(".", "\\.") + '"'));
   }
   assert.equal(AC.whenText({ t: "event", ev: "base.change" }, "en"), "When a field changes in Base");
   assert.equal(AC.whenText({ t: "event", ev: "base.add" }, "el"), "Όταν μπαίνει εγγραφή στη Βάση");
@@ -105,5 +104,4 @@ test("comments (B5b): their own slice, merge both ways, delete and Undo", () => 
   const app = read("base/app.js");
   assert.match(app, /registerSlice\("base-notes", function \(\) \{ return C\.normNotes\(notes\); \}, notesSet, C\.NOTES_KEY, C\.mergeNotes\)/);
   assert.match(app, /el\("p", "rec-note-x", n\.x\)/, "text only through textContent");
-  for (const k of ["cm.title", "cm.add", "cm.del", "cm.deleted", "cm.none", "cm.ph", "cm.full"]) assert.match(read("i18n/de/base.js"), new RegExp('"' + k.replace(".", "\\.") + '"'), k);
 });

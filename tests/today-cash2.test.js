@@ -32,12 +32,11 @@ test("Shop: creators' dues per currency; Timesheet: what is still to invoice", (
 });
 
 test("the card says it, amounts through cashMoney; strings EN/EL/DE", () => {
-  const js = read("today/today.js"), de = read("i18n/de/today.js");
+  const js = read("today/today.js");
   assert.match(js, /t\("cs\.mIn", \{ a: cashMoney\(f\.maybe\.in, cur\) \}\)/);
   assert.match(js, /t\("cs\.mOut", \{ a: cashMoney\(f\.maybe\.out, cur\) \}\)/);
   ["cs.maybe", "cs.mIn", "cs.mOut", "cs.mEnd"].forEach((k) => {
     assert.equal(js.split('"' + k + '": "').length, 3, k);
-    assert.ok(de.indexOf('"' + k + '": "') >= 0, k + " DE");
   });
   assert.match(read("today/host.js"), /maybe = \{ in: ts && ts\.maybeIn && ts\.maybeIn\[cur\] > 0/);
 });
@@ -45,6 +44,5 @@ test("the card says it, amounts through cashMoney; strings EN/EL/DE", () => {
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("Revenue Splitter") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("Revenue Splitter") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("Revenue Splitter") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-51") >= 0);
 });

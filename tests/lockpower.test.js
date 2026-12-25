@@ -34,5 +34,4 @@ test("the DOM event 'oros-lock' says open and close (a string, it crosses the ex
 
 test("strings in EN, EL and DE", () => {
   assert.equal(read("translations.js").split('"lock.power":').length - 1, 2);
-  assert.ok(read("i18n/de/shell.js").includes('"lock.power":'));
 });

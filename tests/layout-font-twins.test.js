@@ -63,7 +63,7 @@ test("the stored entry drops like; the rebuild report names the twin", () => {
   assert.match(rb, /if \(FONTS\[k\]\.like\) o\.like = FONTS\[k\]\.like;/);
   const io = fs.readFileSync(path.join(ROOT, "layout/io.js"), "utf8");
   assert.match(io, /p\(t\("rb\.fontsTwin", \{ f: Object\.keys\(twin\)\.join\(", "\) \}\), "hint"\)/);
-  for (const f of ["layout/layout.js", "i18n/de/layout.js"]) {
+  for (const f of ["layout/layout.js"]) {
     const s = fs.readFileSync(path.join(ROOT, f), "utf8");
     assert.ok((s.match(/"rb\.fontsTwin":/g) || []).length >= (f === "layout/layout.js" ? 2 : 1), f);
   }

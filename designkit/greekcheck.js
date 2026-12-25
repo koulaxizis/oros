@@ -75,7 +75,9 @@
     // a straight apostrophe after a Greek letter (elision)
     each(new RegExp(GRL + "'(?=\\s|$|" + GRL + ")", "g"), "apos", function () { return 1; });
     each(new RegExp(GRL + "\\?", "g"), "qmark", function () { return 1; });
-    each(/[ \u00a0]+(?=[,.;\u00b7\u0387:!\u00bb)])/g, "space");
+    // a middle dot between spaces before a capital or a number is a
+    // separator ("Γλαρόλυκοι · Ποίηση", T8), not a raised stop
+    each(/[ \u00a0]+(?=[,.;\u00b7\u0387:!\u00bb)])(?![\u00b7\u0387][ \u00a0]+[\p{Lu}\p{N}])/gu, "space");
     each(/[\u00ab(][ \u00a0]+/g, "space");
     // a word in capitals with an accent
     var w = new RegExp(GRL + "+", "g"), m;

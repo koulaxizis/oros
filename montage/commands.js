@@ -79,6 +79,9 @@
     // MT-ASR: subtitles from speech on the device (Whisper), as Make
     // subtitles; transcribe: a file of Claude's folders → srt, vtt, json
     subtitles: { kind: "job", args: sel({ begin: n(0, 57600), end: n(0, 57600), model: oneOf(MODELS), lang: oneOf(LANGS), clear: ONOFF }) },
+    // ASK-AI W3: DICT-1 Remove silences as a command: the pauses in the
+    // main row's speech (Silero VAD on the device) cut out of its videos
+    silences: { kind: "job", args: sel({ gap: n(0.3, 5) }) },
     transcribe: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, out: { t: "str", max: 1030, req: 1 }, begin: n(0, 57600), end: n(0, 57600),
       model: oneOf(MODELS), lang: oneOf(LANGS) } }
   };
@@ -108,6 +111,7 @@
     "create: open a .orosmontage file from Claude's folders as a NEW project (only as the one command, with designs new): from (its /internal/ path, as files_upload or files_write gave it), title (the new project's name; the file's own name when empty). Nothing that exists changes, the user can undo it, and nothing is published",
     "export: the project rendered as Export makes it (fmt video: MP4 or WebM, as the device can; sound: the sound alone; gif: a short GIF; srt, vtt or json: the text row's titles as subtitles with their times, json as {v, project, cues: [{start, end, text}]}), saved into `out` (a folder of Claude's on the orOS disk such as Drive/Videos with Files at «may change»; never over a file); changes nothing; a long video takes as long as its length or more",
     "subtitles: (MT-ASR) what is said in the project's sound written as subtitles on the text row, on the device with Whisper, the same as Make subtitles: the sound of the picked clips (video and sound clips; every clip when none is picked) between begin and end (seconds on the timeline; default the picked clips' span, or the whole project), at most 3 hours; model tiny | base | small (default the device's choice: small with a graphics card, else base; small is the most exact, tiny the fastest), lang el | en | de | auto (default the device's speaking language); clear on first removes the text row's titles in that stretch; times are per phrase (1-7 s), not per word; Montage shows it on the owner's screen with Cancel and it takes minutes (the first time it downloads the model once); only as the one command of its list, for one project; one undo step; the text needs proofreading (names, quiet speech)",
+    "silences: (DICT-1) the pauses in what is said cut out of the main row's videos with sound, the same as Remove silences: found on the device (Silero VAD); gap = the shortest pause that is cut, in seconds (0.3-5, default the owner's last choice, else 0.6); the picked clip (one main-row video) or every main-row video when none is picked; text, music and overlays move with the picture; one Undo; only as the one command of its list",
     "transcribe: (MT-ASR) an audio or video file of Claude's folders (from: its /internal/ path; wav, mp3, m4a, aac, flac, ogg, opus, webm, mp4, mov, m4v, mkv), at most 3 hours (begin / end: only that stretch, in seconds), written as text on the device with Whisper (model, lang as subtitles): \"<name>.srt\", \"<name>.vtt\" and \"<name>.transcript.json\" ({v, source, lang, model, from, to, cues: [{start, end, text}]}) saved into `out` (a folder of Claude's); nothing is uploaded; only as the one command, with designs new; changes no project; undo removes the files"
   ].join("\n");
 
@@ -169,6 +173,7 @@
     if (errs.length) return { ok: false, err: errs.slice(0, 6).join(". ") };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "create"; })) return { ok: false, err: "create is the only command of its list (change the new project with a second edit_in_app)" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "transcribe"; })) return { ok: false, err: "transcribe is the only command of its list" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "silences"; })) return { ok: false, err: "silences is the only command of its list" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "subtitles"; })) return { ok: false, err: "subtitles is the only command of its list (export the subtitles with a second edit_in_app)" };
     return { ok: true, steps: steps };
   }
@@ -424,6 +429,15 @@
     // create: one new project, read from its file only in Montage
     if (steps.length && steps[0].op === "create") { out.made = 1; return out; }
     if (steps.length && steps[0].op === "transcribe") { out.files = 3; return out; }   // MT-ASR
+    if (steps.length && steps[0].op === "silences") {   // ASK-AI W3: found on the device
+      ids.slice(0, 1).forEach(function (id) {
+        if (!recs[id]) return;
+        var only = silenceClip(recs[id], steps[0]);
+        out.notes.push(only.err ? "silences: " + only.err : "silences: the pauses are found on the device, then cut" + (only.id ? " from one clip" : " from the main row"));
+        if (!only.err) { out.d = 1; out.per.push({ id: id, name: recs[id].name, n: 0 }); }
+      });
+      return out;
+    }
     if (steps.length && steps[0].op === "subtitles") {
       ids.slice(0, 1).forEach(function (id) {
         if (!recs[id]) return;
@@ -441,6 +455,15 @@
       if (R.outFiles(steps, 1)) out.files = (out.files || 0) + R.outFiles(steps, 1);   // GX-3
     });
     return out;
+  }
+  // ASK-AI W3: which clip a silences step cuts → { id } (one main-row
+  // video), { id: null } (the whole main row) | { err } (English)
+  function silenceClip(p, st) {
+    if (!picks(st)) return Object.keys(p.items || {}).some(function (k) { var it = p.items[k]; return it.tr === "main" && it.k === "video"; }) ? { id: null } : { err: "the main row has no video" };
+    var list = pick(p, st).filter(function (it) { return it.tr === "main" && it.k === "video"; });
+    if (!list.length) return { err: "pick a video clip of the main row, or none" };
+    if (list.length > 1) return { err: "pick one clip, or none for the whole main row" };
+    return { id: list[0].id };
   }
   // MT-ASR: what a subtitles step listens to on project p: the sound of
   // the picked video and sound clips (all of it when none is picked)
@@ -513,7 +536,7 @@
 
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, TRACK: TRACK,
-    FROM_RX: FROM_RX, MEDIA_RX: MEDIA_RX, NEW_OPS: NEW_OPS, LONG_SEC: LONG_SEC, speechRange: speechRange, check: check, pick: pick, work: work, apply: apply,
+    FROM_RX: FROM_RX, MEDIA_RX: MEDIA_RX, NEW_OPS: NEW_OPS, LONG_SEC: LONG_SEC, speechRange: speechRange, silenceClip: silenceClip, check: check, pick: pick, work: work, apply: apply,
     view: view, targets: targets, preview: preview, outline: outline
   };
   if (node) module.exports = api;

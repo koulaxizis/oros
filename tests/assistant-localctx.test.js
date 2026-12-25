@@ -88,7 +88,6 @@ test("localctx: the Assistant sends a local model the lean tools and says when i
   assert.match(src, /note\("err", t\("note\.localEmpty"\)\)/);
   ["note.localCut", "note.localEmpty"].forEach((k) => {
     assert.equal(src.split('"' + k + '"').length - 1, 3, k + " in EN and EL (plus the use)");
-    assert.ok(read("i18n/de/assistant.js").includes('"' + k + '"'), k + " in DE");
   });
 });
 

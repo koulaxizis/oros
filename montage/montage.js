@@ -832,6 +832,59 @@
     }
     return null;
   }
+  // ---------- 5b. The clip menu (right-click, long press; ASK-AI) ----------
+  // A right-click on a clip picks it and opens a menu: "Ask the AI to…"
+  // first (when the person turned it on, Chris 2026-12-21), then the same
+  // tools the bar shows for that clip (split, speed, Remove silences,
+  // reverse, delete…), so every AI change has its button too.
+  function closeCxMenu() { var m = $("mt-cx"); if (m) m.remove(); document.removeEventListener("pointerdown", cxOutside, true); }
+  function cxOutside(e) { var m = $("mt-cx"); if (m && !m.contains(e.target)) closeCxMenu(); }
+  function onTlMenu(e) {
+    var blk = e.target.closest && e.target.closest(".clip");
+    var id = blk ? blk.getAttribute("data-id") : null;
+    if (!id || (gesture && gesture.moved)) return;
+    gesture = null;                                   // a long press: the menu, not a drag
+    e.preventDefault();
+    if (id !== sel) select(id);
+    var p = cur(), it = p ? p.items[id] : null;
+    if (!it) return;
+    closeCxMenu();
+    var m = el("div", "mt-cx");
+    m.id = "mt-cx";
+    m.setAttribute("role", "menu");
+    m.setAttribute("aria-label", clipLabel(it));
+    function add(label, fn, cls) {
+      var b = el("button", "mt-cx-item" + (cls ? " " + cls : ""), label);
+      b.type = "button";
+      b.setAttribute("role", "menuitem");
+      b.addEventListener("click", function () { closeCxMenu(); fn(); });
+      m.appendChild(b);
+    }
+    var x = e.clientX, y = e.clientY, A = window.orosAskAI;
+    if (A && typeof A.on === "function" && A.on()) {
+      add(A.label(), function () {
+        A.open({ kind: "clip", label: clipLabel(it), ids: [id], doc: String(p.name || "") }, { clientX: x, clientY: y });
+      });
+      m.appendChild(el("div", "mt-cx-sep"));
+    }
+    Array.prototype.forEach.call($("tools").querySelectorAll("button.tool:not(.back)"), function (tb) {
+      if (tb.disabled) return;
+      var lab = tb.querySelector("span");
+      add(lab ? lab.textContent : tb.textContent, function () { tb.click(); }, tb.classList.contains("danger") ? "danger" : "");
+    });
+    document.body.appendChild(m);
+    var W = window.innerWidth, H = window.innerHeight, r = m.getBoundingClientRect();
+    m.style.left = Math.max(4, Math.min(x, W - r.width - 4)) + "px";
+    m.style.top = Math.max(4, Math.min(y, H - r.height - 4)) + "px";
+    m.addEventListener("keydown", function (ev) {
+      var bs = [].slice.call(m.querySelectorAll("button")), i = bs.indexOf(document.activeElement);
+      if (ev.key === "Escape") { ev.preventDefault(); closeCxMenu(); }
+      else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); bs[(i + (ev.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus(); }
+    });
+    var first = m.querySelector("button");
+    if (first) first.focus();
+    setTimeout(function () { document.addEventListener("pointerdown", cxOutside, true); }, 0);
+  }
   function onTlDown(e) {
     if (e.button && e.button !== 0) return;
     var blk = e.target.closest && e.target.closest(".clip");
@@ -2805,6 +2858,35 @@
     // (o = { project, only, from, to, lang, model }) → Promise<{ cues,
     // lang, from, to, model }> | a rejection with a code (speechCues)
     speech: function (o) { return asrRun(o, ""); },
+    // ASK-AI W3 (edit_in_app silences): the pauses in the open project's
+    // main row (o = { only: clip id | null, gap: seconds | null }), as
+    // Remove silences finds them → Promise<{ cuts, gap }> | a rejection
+    // with a code: busy, nosound, cancelled, download, error
+    silences: function (o) {
+      var p = cur();
+      if (!p) return Promise.reject(asrErr("gone"));
+      if (asrJob || exportBusyNow || !window.MontageASR || !MX.speech16k) return Promise.reject(asrErr(asrJob || exportBusyNow ? "busy" : "error"));
+      if (!C.soundPlan(p).length) return Promise.reject(asrErr("nosound"));
+      var gap = o && o.gap > 0 ? o.gap : prefs.sil, stop = false, ctl = typeof AbortController === "function" ? new AbortController() : null;
+      var cancel = function () { stop = true; if (ctl) ctl.abort(); };
+      var dur = Math.min(C.duration(p), MX.SPEECH_MAX_SEC);
+      busy(t("sil.mixing", { p: 0 }), 0, cancel);
+      return Promise.all([loadVad(), MX.speech16k({
+        project: p, file: MM.get, cancelled: function () { return stop; }, mainOnly: true,
+        progress: function (q) { busy(t("sil.mixing", { p: Math.round(q * 100) }), q, cancel); }
+      })]).then(function (r) {
+        return r[0].speech(r[1], { cancelled: function () { return stop; }, signal: ctl ? ctl.signal : undefined,
+          progress: function (q) { busy(t("sil.listen", { p: Math.round(q * 100) }), q, cancel); } });
+      }).then(function (speech) {
+        busy(null);
+        if (stop) throw asrErr("cancelled");
+        return { cuts: VADW.silences(speech, dur, gap, 0.15), gap: gap };
+      }, function (e) {
+        busy(null);
+        if (stop) throw asrErr("cancelled");
+        throw asrErr(e && /^http|fetch|network|hash|no-vad/i.test(String(e.message || e)) ? "download" : "error");
+      });
+    },
     // MT-ASR (Gate transcribe): an audio or video file of Claude's folders
     // → Promise<{ files: [{ name, blob }] ×3 (srt, vtt, json), cues, lang,
     // model, from, to }> | a rejection with a code: outside, notAllowed,
@@ -3019,6 +3101,7 @@
     $("dlg-close").addEventListener("click", closeDialog);
     $("scrim").addEventListener("click", closeDialog);
     var tl = $("timeline");
+    tl.addEventListener("contextmenu", onTlMenu);                   // ASK-AI + the clip's tools
     tl.addEventListener("pointerdown", onTlDown);
     tl.addEventListener("pointermove", onTlMove);
     tl.addEventListener("pointerup", onTlUp);

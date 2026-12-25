@@ -89,4 +89,47 @@
     <string name="nfc_again">Die Karte konnte nicht gelesen werden. Halte sie etwas länger still oder versuche eine andere Stelle.</string>
     <string name="nfc_not_card">Das ist keine Zahlungskarte.</string>
     <string name="nfc_cancel">Abbrechen</string>
+    <!-- Files nearby (ΑΥΤ-7 NEAR-A) -->
+    <string name="nb_title">Dateien in der Nähe</string>
+    <string name="nb_label">orOS In der Nähe</string>
+    <string name="nb_intro">Sende und empfange Dateien mit Handys und Computern im selben WLAN, die LocalSend (kostenlos, für jedes System) oder orOS nutzen. Kein Internet, kein Konto. Funktioniert, solange dieser Bildschirm offen ist.</string>
+    <string name="nb_on">An. Geräte in der Nähe sehen dieses Handy als «%1$s».</string>
+    <string name="nb_wifi">Verbinde dieses Handy mit einem WLAN (oder schalte seinen Hotspot ein), um Geräte in der Nähe zu finden.</string>
+    <string name="nb_busy">Eine andere App auf diesem Handy nutzt schon den Port von LocalSend. Schließe LocalSend hier und öffne diesen Bildschirm erneut.</string>
+    <string name="nb_pick">Dateien wählen</string>
+    <string name="nb_choose">Wähle Dateien, dann tippe auf ein Gerät.</string>
+    <string name="nb_pin">PIN, die das andere Gerät verlangt</string>
+    <string name="nb_devices">Geräte in der Nähe</string>
+    <string name="nb_none">Noch kein Gerät gefunden. Öffne LocalSend oder orOS In der Nähe auf dem anderen Gerät, im selben WLAN, und suche erneut.</string>
+    <string name="nb_again">Erneut suchen</string>
+    <string name="nb_stop">Stopp</string>
+    <string name="nb_where">Was du annimmst, kommt in Downloads › orOS Nearby.</string>
+    <string name="nb_asking">Warte, bis %1$s annimmt…</string>
+    <string name="nb_sending">%1$s von %2$s an %3$s</string>
+    <string name="nb_sent">An %1$s gesendet</string>
+    <string name="nb_sent_some">%1$d von %2$d an %3$s gesendet</string>
+    <string name="nb_declined">%1$s hat abgelehnt</string>
+    <string name="nb_fail_pin">%1$s verlangt eine PIN. Gib sie oben ein und tippe erneut auf das Gerät.</string>
+    <string name="nb_fail_busy">%1$s ist mit einer anderen Übertragung beschäftigt. Versuche es gleich noch einmal.</string>
+    <string name="nb_fail_fp">%1$s ist nicht das Gerät, als das es sich ausgab. Nichts wurde gesendet.</string>
+    <string name="nb_fail_gone">%1$s ist nicht erreichbar. Ist es noch im selben WLAN?</string>
+    <string name="nb_fail">Das Senden an %1$s hat nicht geklappt.</string>
+    <string name="nb_more">und %1$d weitere</string>
+    <string name="nb_accept">Annehmen</string>
+    <string name="nb_decline">Ablehnen</string>
+    <string name="nb_receiving">Empfang von %3$s: %1$d von %2$d</string>
+    <string name="nb_cancelled">%1$s hat das Senden beendet</string>
+    <string name="nb_failed">%1$d kamen nicht vollständig an.</string>
+    <plurals name="nb_chosen">
+        <item quantity="one">%1$d Datei · %2$s</item>
+        <item quantity="other">%1$d Dateien · %2$s</item>
+    </plurals>
+    <plurals name="nb_ask">
+        <item quantity="one">%1$s möchte dir %2$d Datei senden · %3$s</item>
+        <item quantity="other">%1$s möchte dir %2$d Dateien senden · %3$s</item>
+    </plurals>
+    <plurals name="nb_received">
+        <item quantity="one">%1$d Datei von %2$s liegt in Downloads › orOS Nearby</item>
+        <item quantity="other">%1$d Dateien von %2$s liegen in Downloads › orOS Nearby</item>
+    </plurals>
 </resources>

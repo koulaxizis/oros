@@ -89,7 +89,6 @@ test("wiring: script before calendar.js, own slice, label manager", () => {
 test("strings and help: EN, EL, DE", () => {
   const js = read("calendar/calendar.js");
   assert.equal((js.match(/"lbl\.color\.def":/g) || []).length, 2);
-  assert.match(read("i18n/de/calendar.js"), /"lbl\.color\.def":/);
   assert.match(read("calendar/help.en.txt"), /colour of a feed/);
   assert.match(read("calendar/help.el.txt"), /χρώμα μιας ροής/);
 });

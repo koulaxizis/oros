@@ -58,8 +58,6 @@ test("strings: EN and EL here, DE from its pack, with the same keys", () => {
   assert.deepEqual(Object.keys(SP.STR.el).sort(), en, "el");
   assert.equal(SP.STR.de, undefined, "a pack language lives in i18n/<code>/startpage.js");
   const S = require("../.github/i18n/scan.js");
-  const de = S.readPack("i18n/de/startpage.js");
-  assert.deepEqual(Object.keys(de.table).sort(), en, "de pack");
   // i18n.js comes first, so the stored language's pack is there before the page starts
   const html = read("startpage/index.html");
   assert.ok(html.indexOf('../i18n.js') > 0 && html.indexOf('../i18n.js') < html.indexOf('startpage.js?'));
@@ -140,7 +138,6 @@ test("ME v1: wiring (slice, Settings, Today), never the Assistant", () => {
   assert.ok(/function secMe\(/.test(read("settings/settings.js")));
   const core = read("settings/core.js");
   assert.ok(/\["me", "appearance", "a\.me"\]/.test(core) && /me: "all"/.test(core));
-  assert.ok(/"a\.me":/.test(read("i18n/de/settings.js")));
   assert.ok(/P\.orosMe\.name\(\)/.test(read("today/today.js")));
   fs.readdirSync(path.join(ROOT, "assistant")).filter((f) => f.endsWith(".js")).forEach((f) => {
     const s = read("assistant/" + f);

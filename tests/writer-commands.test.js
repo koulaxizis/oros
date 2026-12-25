@@ -242,10 +242,8 @@ test("wiring: Writer loads the catalog on the first request and saves through it
   const sw = read("sw.js");
   ["writer/commands.js", "writer/assist.js"].forEach((f) => assert.ok(sw.includes('"' + f + '"'), f));
   assert.ok(!read("writer/index.html").includes("commands.js"), "loaded on first use");
-  const de = read("i18n/de/writer.js");
   ["as.done", "as.done1", "as.done0", "as.bad", "as.undone", "as.changed", "as.gone"].forEach((k) => {
     assert.equal((app.match(new RegExp("'" + k.replace(".", "\\.") + "':", "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -255,7 +253,6 @@ test("wiring: the Assistant reads Writer, and the card speaks of documents and p
   assert.match(as, /writer: \["\.\.\/writer\/commands\.js"\]/);
   assert.match(as, /writer: \{ mod: "WriterCommands", data: "oros-writer-data", prefs: "oros-writer-prefs", open: "active", view: 1 \}/);
   assert.equal(C.EDIT_APP.writer.noun, "document");
-  const de = read("i18n/de/assistant.js");
   const has = (k) => (as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length === 2;
   const keys = ["ed.will.writer", "ed.did.writer", "ed.sureDel.writer", "ed.note.noParas", "ed.note.untracked"];
   CMD.ORDER.forEach((op) => keys.push(has("ed.op." + op + ".writer") ? "ed.op." + op + ".writer" : "ed.op." + op));
@@ -266,7 +263,6 @@ test("wiring: the Assistant reads Writer, and the card speaks of documents and p
   });
   keys.forEach((k) => {
     assert.ok(has(k), "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
 });
 

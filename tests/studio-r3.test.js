@@ -53,7 +53,7 @@ test("MIDI loop recording: each round its own notes, the comp has no overlap", (
 });
 
 test("Studio: count-in clicks, punch out, the windows applied to audio and MIDI takes, settings, strings, help", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html");
   assert.match(js, /var t0 = a\.currentTime \+ 0\.06 \+ \(opts\.delay \|\| 0\);/);
   assert.match(js, /\(opts\.cin \|\| \[\]\)\.forEach\(function \(q\) \{ playing\.clicks\.push\(scheduleClick\(a, t0 - q\.dt, q\.accent\)\); \}\);/);
   assert.match(js, /if \(pr && pr\.keepB != null && position\(\) >= pr\.keepB \+ 0\.15\) \{ stopRecording\(\); return; \}/);
@@ -66,9 +66,7 @@ test("Studio: count-in clicks, punch out, the windows applied to audio and MIDI 
     .concat(["rc.sec", "rc.cin", "rc.cin0", "rc.cin1", "rc.cin2", "rc.punch", "rc.hint", "ac.cin", "ac.punch"]);
   for (const k of new Set(keys)) {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(read("studio/help.en.txt").includes("- Count-in (settings › Recording)"));
   assert.ok(read("studio/help.el.txt").includes("- Μέτρημα (ρυθμίσεις › Ηχογράφηση)"));
-  assert.ok(read("i18n/de/help/studio.txt").includes("- Einzählen (Einstellungen › Aufnahme)"));
 });

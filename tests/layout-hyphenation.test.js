@@ -109,11 +109,9 @@ test("Gate: hyphenation add, remove, clear; notes; the cap; read back", () => {
 test("strings EN/EL/DE, the setup dialog and the guide", () => {
   ["hyx.title", "hyx.hint", "hyx.left"].forEach((k) => {
     assert.equal((read("layout/layout.js").match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.equal((read("i18n/de/layout.js").match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 1, k);
   });
   ["ed.op.hyphenation", "ed.f.words", "ed.v.act.clear", "ed.note.hyxBad", "ed.note.hyxFull"].forEach((k) => {
     assert.equal((read("assistant/assistant.js").match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
-    assert.equal((read("i18n/de/assistant.js").match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 1, k);
   });
   assert.match(read("layout/panels.js"), /hyx\.addEventListener\("change"/);
   assert.match(read("layout/commands.js"), /\\nhyphenation: the document's hyphenation exceptions/);

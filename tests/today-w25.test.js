@@ -4,7 +4,7 @@ const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const js = read("today/today.js"), de = read("i18n/de/today.js");
+const js = read("today/today.js");
 
 const KEYS = ["st.title", "st.step", "st.q1", "st.h1", "st.q2", "st.h2", "st.q3", "st.h3",
   "st.simple", "st.full", "st.skip", "st.back", "st.next", "st.done", "st.ready"];
@@ -12,7 +12,6 @@ const KEYS = ["st.title", "st.step", "st.q1", "st.h1", "st.q2", "st.h2", "st.q3"
 test("every first-run string in EN, EL and DE", () => {
   KEYS.forEach((k) => {
     assert.strictEqual(js.split('"' + k + '": "').length, 3, k);
-    assert.ok(de.indexOf('"' + k + '": "') >= 0, k + " DE");
   });
   assert.match(js, /"st\.q1": "Τι κάνεις κυρίως;"/);
 });
@@ -39,6 +38,5 @@ test("the three steps: profile, apps (never private ones), simple or full", () =
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("three things, one step each") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("τρία πράγματα") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("drei Dinge") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-42") >= 0);
 });

@@ -115,7 +115,7 @@
   }
   // Text of the habits.md preview (same keys and English as habits.js,
   // pack "habits"). recordpkg passes "en" or "el"; a pack language is
-  // read from orosI18n (German preview in a German orOS).
+  // read from orosI18n (a pack language's preview).
   var S = {
     en: {
       "app.name": "Habits", "md.week": "week", "md.month": "month", "md.anyday": "any day",
