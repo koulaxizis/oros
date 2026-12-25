@@ -218,7 +218,7 @@ test("Δ2: the aspect lock: on for pictures by default, kept on the frame, typed
   assert.match(pn, /PRO\.sizeTyped\(it, d\[0\], val, PRO\.ratioLocked\(it\)\)/);
   assert.match(pn, /ar: locked \? 0 : 1/);
   assert.match(ed, /resizeTo\(w, !!e\.shiftKey !== window\.LayoutPro\.ratioLocked\(drag\.item\), tol\)/, "dragging a corner keeps it too, Shift frees it");
-  for (const f of ["layout/layout.js", "i18n/de/layout.js"]) for (const k of ["props.ratio", "props.ratio.on", "props.ratio.off"]) assert.ok(read(f).includes('"' + k + '":'), f + " " + k);
+  for (const f of ["layout/layout.js"]) for (const k of ["props.ratio", "props.ratio.on", "props.ratio.off"]) assert.ok(read(f).includes('"' + k + '":'), f + " " + k);
 });
 
 test("Δ3: removing pages counts what is on them; empty pages ask nothing", () => {

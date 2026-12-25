@@ -21,6 +21,9 @@
 // sites by default); when the browser can't reach it (no CORS, a
 // firewall), through the orOS relay's "ext" operation (relay/ext.js),
 // which checks the same list and keeps nothing.
+// AIQ-1: platforms marked pc (the Anthropic Admin key) go only through
+// the launcher on the PC (/__oros/links-pc), never the relay ("pc"
+// elsewhere); noSync keys never travel with key sync.
 // Errors are codes ("offline", "auth", "notfound", "keys", "relay",
 // "network", "denied", "server", "bad", "unknown", "big", "rskey"), never text from
 // the other side. "unknown" = a write that must not run twice (an
@@ -254,7 +257,8 @@
     var site = pl.site ? L.normSite(o.site, o.p) : "";
     if (site === null) return Promise.reject(err("site"));
     var db = pl.db && typeof o.db === "string" ? o.db.trim() : "";
-    if (db && !L.DB_RE.test(db)) return Promise.reject(err("db"));
+    if (db && !(pl.dbRe || L.DB_RE).test(db)) return Promise.reject(err("db"));
+    if (pl.dbRe && !db) return Promise.reject(err("db"));   // AIQ-1: Cloudflare needs its account id
     if (pl.env && !(typeof o.env === "string" && Object.prototype.hasOwnProperty.call(pl.env, o.env))) return Promise.reject(err("env"));
     var vat = pl.vat ? String(o.vat == null ? "" : o.vat).replace(/\s+/g, "").replace(/^EL/i, "") : "";
     if (pl.vat && !L.VAT_RE.test(vat)) return Promise.reject(err("vat"));
@@ -267,7 +271,7 @@
       if (pl.env) row.env = o.env;
       if (pl.vat) row.vat = vat;
       if (pl.db) row.db = db;
-      row.ks = 1; row.s = ""; row.sm = 0; row.d = 0;   // KS-ON
+      row.ks = pl.noSync ? 0 : 1; row.s = ""; row.sm = 0; row.d = 0;   // KS-ON (AIQ-1: an Admin key never travels)
       if (!putAcct(row)) { dropLocal(id); throw err("save"); }
       if (row.ks) keySync();
       return id;
@@ -328,6 +332,7 @@
   function setKeySync(id, on) {
     var a = L.find(read(), id);
     if (!a || a.d === 1) return false;
+    if (on && L.PLATFORMS[a.p] && L.PLATFORMS[a.p].noSync) return false;   // AIQ-1: an Admin key stays here
     var row = JSON.parse(JSON.stringify(a));
     row.ks = on ? 1 : 0;
     if (!on) { row.s = ""; row.sm = 0; }
@@ -336,7 +341,11 @@
     if (ok && on) keySync();
     return ok;
   }
-  function canKeySync() { return !!sealer(); }
+  function canKeySync(id) {
+    var a = id ? L.find(read(), id) : null;
+    if (a && L.PLATFORMS[a.p] && L.PLATFORMS[a.p].noSync) return false;   // AIQ-1
+    return !!sealer();
+  }
   function remove(id) {
     var a = L.find(read(), id);
     if (!a || a.d === 1) return Promise.resolve(true);
@@ -488,7 +497,7 @@
     else if (a.p !== "woo") {                          // the person's own site, one key
       var sp = L.siteParts(a.site);
       body.host = sp.host; body.base = sp.base; body.key = keys.key;
-      if (a.db) body.db = a.db;
+      if (a.db && !L.PLATFORMS[a.p].dbLocal) body.db = a.db;   // AIQ-1: Cloudflare's account id rides in the query, not as a database
     } else {
       var parts = L.siteParts(a.site);
       body.host = parts.host; body.base = parts.base;
@@ -581,7 +590,32 @@
       return callWith(a, rs ? id + ":rs" : id, pl, reqs, L.keysFor(a.p, local.keys, reqs), once);
     });
   }
+  // AIQ-1 (D7): a platform marked pc is asked only from the PC, through
+  // the launcher that serves installed orOS and orOS Portable
+  // (POST /__oros/links-pc, same origin; the launcher knows the same
+  // allowlist and keeps nothing). Elsewhere: "pc".
+  function onPc() {
+    var Lc = root.location;
+    return !!Lc && (Lc.hostname === "127.0.0.1" || Lc.hostname === "localhost") && Lc.port === "47800";
+  }
+  function viaPc(a, keys, reqs) {
+    if (!onPc()) return Promise.reject(err("pc"));
+    var body = { p: a.p, key: keys.key, reqs: reqs.map(function (r) { return { m: r.m, path: r.path }; }) };
+    return withTimeout(timeoutOf(a.p) + 5000, function (signal) {
+      return fetch("/__oros/links-pc", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json", "X-Oros-Links": "1" }, body: JSON.stringify(body), signal: signal
+      });
+    }).then(function (res) {
+      if (res.status === 404) throw err("pc");          // an older launcher
+      return res.json();
+    }).then(function (j) {
+      if (!j || !j.ok || !Array.isArray(j.res)) throw err("pc");
+      return j.res.map(function (x) { return x && x.err ? { status: x.status || 0, err: x.err } : parse(x.status, x.body); });
+    }, function (e) { if (e && e.code) throw e; throw err("network"); });
+  }
   function callWith(a, id, pl, reqs, keys, once) {
+    if (pl.pc) return viaPc(a, keys, reqs);
     var mode = pl.relayOnly ? "relay" : pl.direct ? "direct" : (prefs().mode[id] || "direct");
     // RS-CTR: a list too large for the relay only goes straight to the shop
     var big = !!(L.relayTooBig && L.relayTooBig(a.p, reqs));
@@ -645,7 +679,8 @@
     setRsKey: setRsKey, hasRsKey: hasRsKey,
     setKeySync: setKeySync, canKeySync: canKeySync, remove: remove,
     call: call, test: test, statusCode: statusCode, mode: mode, onChange: onChange,
-    platforms: function () { return L.PLATFORM_IDS.map(function (p) { return { id: p, name: L.PLATFORMS[p].name, apps: L.PLATFORMS[p].apps.slice(), site: !!L.PLATFORMS[p].site, db: !!L.PLATFORMS[p].db, ownUi: L.PLATFORMS[p].ownUi || ""}; }); }
+    platforms: function () { return L.PLATFORM_IDS.map(function (p) { return { id: p, name: L.PLATFORMS[p].name, apps: L.PLATFORMS[p].apps.slice(), site: !!L.PLATFORMS[p].site, db: !!L.PLATFORMS[p].db, ownUi: L.PLATFORMS[p].ownUi || "",
+                                                                         pc: !!L.PLATFORMS[p].pc, noSync: !!L.PLATFORMS[p].noSync }; }); }
   };
 
   registerSlice();

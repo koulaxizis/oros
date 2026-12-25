@@ -331,7 +331,7 @@ var STRINGS = {
 };
 
 // orosI18n (../i18n.js): the full language code, a pack language
-// (e.g. "de") included; the old shell lookup stays as the fallback.
+// (e.g. "fr") included; the old shell lookup stays as the fallback.
 function activeLang(){
   if(window.orosI18n) return window.orosI18n.lang();
   try{ return (window.parent && window.parent.orosLang) || window.orosLang || "en"; }

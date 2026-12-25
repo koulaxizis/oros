@@ -951,10 +951,9 @@
       // AI-BAL: one line per service used this month, what a service
       // itself says, the free searches and the own budget; numbers only.
       ai: function (p, kit) {
-        var a = aiNow(Date.now());
-        if (!a) return false;
+        var now = Date.now(), a = aiNow(now), q = aiqNow(now);
+        if (!a && !q) return false;
         var L = locNow(), money = !strict();
-        p.appendChild(kit.el("div", "pk-sec", t("sb.ai.title")));
         function line(name, val, frac) {
           var r = kit.el("div", "pk-row pk-st");
           r.style.setProperty("cursor", "default");
@@ -971,7 +970,33 @@
             r.appendChild(bar);
           }
           p.appendChild(r);
+          return r;
         }
+        // AIQ-1: each source's limit, what is left, when it resets, as of when
+        if (q) {
+          p.appendChild(kit.el("div", "pk-sec", t("aiq.sec")));
+          q.pies.forEach(function (x, i) {
+            var w = q.views[i];
+            var hide = x.none || (x.src === "api" && !money);
+            line(w.name, hide ? w.note : [w.big, w.used].filter(Boolean).join(" · "), hide || x.pct === null ? undefined : x.pct);
+            var more = [w.reset, w.asOf, hide ? "" : w.note].filter(Boolean).join(" · ");
+            if (more) p.appendChild(kit.el("div", "pk-empty", more));
+          });
+          var busy = q.R.busy();
+          var rb = kit.pbtn("pk-open", t(busy ? "aiq.refreshing" : "aiq.refresh"), function () {
+            q.R.refresh(true);
+            rb.disabled = true;
+            rb.textContent = t("aiq.refreshing");
+          });
+          rb.disabled = busy;
+          p.appendChild(rb);
+          p.appendChild(kit.pbtn("pk-open", t("aiq.settings"), function () {
+            kit.close();
+            call(function () { root.__orosOpenAt("settings", { section: "services" }); });
+          }));
+        }
+        if (!a) return true;
+        p.appendChild(kit.el("div", "pk-sec", t("sb.ai.title")));
         a.provs.forEach(function (x) {
           var v = t("sb.ai.tok").replace("{n}", compact(x.tok));
           if (money && x.usd) v += " · ≈ " + usdText(x.usd, L) + (x.nx ? "+" : "");
@@ -1289,6 +1314,27 @@
       try { prefs = JSON.parse(localStorage.getItem("oros-assistant-prefs") || "null"); } catch (e) {}
       return aiSummary(prefs, ymdOf(new Date(now)).slice(0, 7), now);
     }
+    // AIQ-1: the four limits (aiquota.js, loaded once from the precache;
+    // its changes repaint the card). → { pies, views, tight } | null
+    var aiqSt = { busy: false, hooked: false };
+    function aiqNow(now) {
+      var Q = root.orosAIQuota;
+      if (!Q) {
+        if (!aiqSt.busy && typeof api.script === "function") {
+          aiqSt.busy = true;
+          api.script("aiquota.js", function () { aiqSt.busy = false; api.repaint(["ai"]); }, function () { aiqSt.busy = false; });
+        }
+        return null;
+      }
+      var R = call(function () { return Q.get(); });
+      if (!R) return null;
+      if (!aiqSt.hooked) { aiqSt.hooked = true; R.on(function () { api.repaint(["ai"]); }); }
+      var L = locNow(), st = strict();
+      var pies = R.pies();
+      var views = pies.map(function (p) { return Q.view(p, t, now, { loc: L, strict: st, money: function (v) { return usdText(v, L); } }); });
+      var tight = Q.tightest(pies.filter(function (p) { return !(st && p.src === "api"); }));
+      return { Q: Q, R: R, pies: pies, views: views, tight: tight, L: L };
+    }
     // NEWCARDS-1: sync events since the bar loaded, and the cloud's space
     // asked at most every 30 minutes (never on a metered phone's every tick).
     var cloudSt = { failAt: 0, okAt: 0, dirtySince: 0, space: null, spaceAt: 0, hooked: false, busy: false };
@@ -1362,6 +1408,22 @@
       // Claude's list prices against the own budget, else tokens; money
       // hides under Sensitive work (tokens then).
       ai: function (now) {
+        // AIQ-1: the source with the least left, by name, and when it resets
+        var q = aiqNow(now);
+        if (q && q.tight) {
+          var tp = q.tight, tv = q.views[q.pies.indexOf(tp)], lv = q.Q.level(tp);
+          var until = tp.resetAt > now ? q.Q.untilText(tp.resetAt - now, t) : "";
+          var tips = q.pies.map(function (p, i) {
+            var w = q.views[i];
+            return w.name + ": " + ([w.big, w.used, w.reset].filter(Boolean).join(", ") || w.note);
+          });
+          var nk = lv ? { key: "aiq-" + tp.src + "-" + (lv === "over" ? 100 : 80) + "-" + (tp.resetAt || ymdOf(new Date(now))),
+                          title: t(lv === "over" ? "aiq.noteOver" : "aiq.noteNear").replace("{name}", tv.name),
+                          body: [tv.big, tv.reset].filter(Boolean).join(" · ") } : null;
+          return { v: t("aiq.short." + tp.src) + " " + tp.left + "%", l: until ? t("aiq.chip").replace("{d}", until) : t("aiq.chip0"),
+                   cls: lv === "over" ? "sb-now" : (lv === "near" ? "sb-soon" : ""), u: lv === "over" ? 1 : 0, tip: tips.join(" · "), n: nk,
+                   go: function () { if (!api.peek || !api.peek("ai")) call(function () { root.__orosOpenAt("settings", { section: "services" }); }); } };
+        }
         var a = aiNow(now);
         if (!a) return null;
         var L = locNow(), money = !strict(), v = a.v, val, lab;

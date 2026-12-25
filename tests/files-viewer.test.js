@@ -114,13 +114,11 @@ test("every vw.* and dv.* string has EN, EL and DE", () => {
   const used = new Set();
   (read("files/viewer.js") + read("files/docview.js") + src).replace(/"((?:vw|dv|arc|card|font)\.[a-zA-Z.]*[a-zA-Z])"/g, (m, k) => used.add(k));
   ["vw.repeat.off", "vw.repeat.all", "vw.repeat.one"].forEach((k) => used.add(k));
-  const de = read("i18n/de/files.js");
   const enBlock = src.slice(src.indexOf("en: {"), src.indexOf("el: {"));
   const elBlock = src.slice(src.indexOf("el: {"));
   used.forEach((k) => {
     assert.ok(enBlock.includes('"' + k + '":'), "en " + k);
     assert.ok(elBlock.includes('"' + k + '":'), "el " + k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
 });
 

@@ -235,10 +235,8 @@ test("wiring: Slides loads the catalog on the first request and writes through p
   const sw = read("sw.js");
   ["slides/commands.js", "slides/assist.js"].forEach((f) => assert.ok(sw.includes('"' + f + '"'), f));
   // the strings Slides shows, in every language
-  const de = read("i18n/de/slides.js");
   ["as.done", "as.done1", "as.done0", "as.bad", "as.undone", "as.changed", "as.gone"].forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -249,7 +247,6 @@ test("wiring: the Assistant reads Slides, and the card speaks of presentations a
   assert.match(as, /EDIT_LAZY = \{ slides: \["\.\.\/slides\/core\.js", "\.\.\/slides\/commands\.js"\]/);
   assert.match(as, /slides: \{ mod: "SlidesCommands", data: "oros-slides-data", prefs: "oros-slides-prefs", open: "deck", view: 1 \}/);
   assert.equal(C.EDIT_APP ? C.EDIT_APP.slides.noun : "presentation", "presentation");
-  const de = read("i18n/de/assistant.js");
   const keys = ["ed.will.slides", "ed.did.slides", "ed.op.slide", "ed.op.notes", "ed.op.deck", "ed.f.pages.slides", "ed.note.noObjects", "ed.note.lastSlide", "ed.note.maxSlides"];
   CMD.ORDER.forEach((op) => keys.push(as.includes('"ed.op.' + op + '.slides"') ? "ed.op." + op + ".slides" : "ed.op." + op));
   CMD.ORDER.forEach((op) => Object.keys(CMD.CATALOG[op].args).forEach((k) => { if (k !== "what" || op !== "add") keys.push("ed.f." + k); }));
@@ -261,7 +258,6 @@ test("wiring: the Assistant reads Slides, and the card speaks of presentations a
   keys.push("ed.v.trans.wipe", "ed.v.what.title");
   keys.forEach((k) => {
     assert.equal((as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
 });
 

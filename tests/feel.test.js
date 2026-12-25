@@ -31,11 +31,10 @@ test("Reduce motion wins: orOS's own and the system's", () => {
 });
 
 test("Settings: Motion feel under the app zoom, EN/EL/DE", () => {
-  const st = read("settings/settings.js"), core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const st = read("settings/settings.js"), core = read("settings/core.js");
   assert.match(st, /set\("feel", v\)/);
   assert.match(core, /\["feel", "appearance", "a\.feel", null, null, "zoom"\]/);
   for (const k of ["a.feel", "a.feel.hint", "a.feel.calm", "a.feel.lively", "a.feel.bouncy", "w.feel"]) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
 });

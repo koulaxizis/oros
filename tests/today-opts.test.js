@@ -50,9 +50,7 @@ test("the widgets read their own settings", () => {
   assert.match(tj, /\+L\.opt\(it, "rows"\)/);
   assert.match(tj, /if \(own\) \{ if \(v !== cur\) \{ setLayout\(L\.setOpt\(layout, it\.id, "per", v\)\)/);
   // the strings in EN, EL and DE
-  const de = read("i18n/de/today.js");
   ["w.cashN", "op.per", "op.ly", "op.days", "op.rows", "op.follow", "op.show", "op.hide", "op.auto", "e.opt"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });

@@ -59,9 +59,7 @@ test("the preview: wallpaper, bar look, accent window, Dock edge; it plays only 
 });
 
 test("strings in EN, EL and DE", () => {
-  const de = read("i18n/de/settings.js");
   for (const k of ["my.title", "my.hint", "my.colour", "my.preview", "my.lock", "my.wall", "my.skin", "w.yours"]) {
     for (const L of ["en", "el"]) assert.notEqual(C.t(L, k), k, L + " " + k);
-    assert.ok(de.includes('"' + k + '"'), "de " + k);
   }
 });

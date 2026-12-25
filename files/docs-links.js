@@ -23,8 +23,7 @@
   var KEY = "oros-files-docs";
   var S = {
     en: { title: "Archive", open: "Open in Files" },
-    el: { title: "Αρχειοθήκη", open: "Άνοιγμα στα Αρχεία" },
-    de: { title: "Archiv", open: "In Dateien öffnen" }
+    el: { title: "Αρχειοθήκη", open: "Άνοιγμα στα Αρχεία" }
   };
 
   function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }

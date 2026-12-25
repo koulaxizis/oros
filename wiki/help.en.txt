@@ -29,6 +29,7 @@ Above every article are `Read`, `Edit` and `History`. The ⋯ button has `Rename
 - `[[Category:Name]]` files the article in a category. `[[:Category:Name]]` is a link to the category instead.
 - `#REDIRECT [[Article]]` as the first line turns a page into a redirect: whoever opens it lands on that article.
 - `[[File:…|Caption]]` a picture, `{{gallery … }}` several, `{{infobox … }}` the facts box, `text[^1]` with a line `[^1]: source` a reference.
+- Equations in LaTeX: `$a^2+b^2=c^2$` inside a line, `$$ … $$` on a line of its own. The `∑` button opens a window where you type LaTeX or tap fractions, roots, sums, Greek letters and symbols, with a preview. A price like `$5` stays text; `\$` is a plain dollar sign.
 
 ## Pictures and galleries
 In the editor, the 🖼 button adds a picture: `From this device`, `Take a photo` (on a phone) or `From Files`. Then write a `Caption` and pick a `Place` (`Right`, `Left`, `Centre` or `Full width`) and a `Size`. The ▤ button adds several pictures at once as a gallery.

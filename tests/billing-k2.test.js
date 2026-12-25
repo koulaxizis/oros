@@ -39,8 +39,6 @@ test("shared picker: other side's clients only fill in New client, never save", 
 test("strings in EN, EL and DE", () => {
   assert.equal((view.match(/"client\.fromBilling":/g) || []).length, 2);
   assert.equal((host.match(/"ed\.fromQuotes":/g) || []).length, 2);
-  assert.match(read("i18n/de/quote.js"), /"client\.fromBilling":/);
-  assert.match(read("i18n/de/invoices.js"), /"ed\.fromQuotes":/);
 });
 
 test("the quote ↔ invoice link is worked out from the doc's src, never stored twice", () => {
@@ -48,7 +46,6 @@ test("the quote ↔ invoice link is worked out from the doc's src, never stored 
   assert.match(host, /invoicesFor: invoicesOfQuote, openInvoice: function \(id\) \{ openTarget\(\{ invoice: id \}\); \}/);
   assert.match(host, /if \(fq\) acts\.appendChild\(btn\(t\("vw\.fromQuote", \{ n: fq\.num \}\)/);
   assert.equal((host.match(/"vw\.fromQuote":/g) || []).length, 2);
-  assert.match(read("i18n/de/invoices.js"), /"vw\.fromQuote":/);
   assert.equal((view.match(/"invoiced\.label":/g) || []).length, 2);
   assert.match(view, /syncInvoiceBtn\(\);      \/\/ K2: an invoice made meanwhile shows its link/);
 });

@@ -715,7 +715,7 @@
       "ask.by": " ({a})"
     }
   };
-  // The word table for a language code ("en", "el", "de", …).
+  // The word table for a language code ("en", "el", …).
   function words(lang) {
     lang = String(lang || "en");
     if (!WORDS[lang]) {

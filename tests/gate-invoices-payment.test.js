@@ -95,7 +95,7 @@ test("wiring: queued, gate tool with version 9.50.00, notice words, Assistant tw
   assert.ok(R.INSTRUCTIONS.indexOf("gate_tools shows it") >= 0, "it left NEW_TOOLS (NL-GROUPS, the list keeps 8); gate_tools still lists it");
   const src = fs.readFileSync(path.join(__dirname, "../gate/gate.js"), "utf8");
   assert.match(src, /if \(name === "invoices_payment"\) return invoicesPayChange\(/);
-  assert.equal((src.match(/invoices_payment: "/g) || []).length, 3, "the notice in EN, EL and DE");
+  assert.equal((src.match(/invoices_payment: "/g) || []).length, 2, "the notice in EN and EL");
 });
 
 test("Assistant gate refs: storage full trims the oldest, keeps the index's refs", () => {

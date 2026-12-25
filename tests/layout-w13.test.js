@@ -156,20 +156,17 @@ test("wiring: Story Editor, menu, scripts, offline list, Assistant, styles, stri
   assert.ok(read("sw.js").includes('"layout/bookindex.js"'));
   const css = read("layout/layout.css");
   assert.ok(/\.story-ed \.six/.test(css) && /\.ix-row/.test(css) && /\.ix-terms/.test(css));
-  const lay = read("layout/layout.js"), de = read("i18n/de/layout.js"), src = read("layout/bookindex.js") + st;
+  const lay = read("layout/layout.js"), src = read("layout/bookindex.js") + st;
   const keys = Array.from(new Set(src.match(/["(]ix\.[a-zA-Z]+"/g).map((m) => m.slice(1, -1)))).concat(["more.index"]);
   assert.ok(keys.length > 25, String(keys.length));
   keys.forEach((k) => {
     assert.equal((lay.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '": "'), k + " DE");
   });
-  const as = read("assistant/assistant.js"), ade = read("i18n/de/assistant.js");
+  const as = read("assistant/assistant.js");
   ["ed.op.index", "ed.f.terms", "ed.f.unmark", "ed.f.build", "ed.note.indexLater"].forEach((k) => {
     assert.equal((as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k);
-    assert.ok(ade.includes('"' + k + '": "'), k + " DE");
   });
   assert.ok(!/\bconfirm\(|\balert\(|\bprompt\(/.test(read("layout/bookindex.js")), "no browser dialogs");
   assert.ok(read("layout/help.en.txt").includes("## Index\n"));
   assert.ok(read("layout/help.el.txt").includes("## Ευρετήριο\n"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Register\n"));
 });

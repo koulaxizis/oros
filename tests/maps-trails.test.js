@@ -154,8 +154,6 @@ test("wiring: scripts, keys in EN, EL and DE, help, credits", () => {
     assert.ok(STR.el[k], "el " + k);
   }
   assert.deepEqual(Object.keys(STR.en).sort(), Object.keys(STR.el).sort(), "EN and EL have the same keys");
-  const de = read("i18n/de/maps.js");
-  Object.keys(STR.en).forEach(k => assert.ok(de.indexOf('"' + k + '"') >= 0, "de " + k));
   assert.match(read("maps/help.en.txt"), /About this path/);
   assert.match(read("maps/help.el.txt"), /Τι δρόμος είναι αυτός/);
   assert.match(read("CREDITS.md"), /Waymarked Trails/);

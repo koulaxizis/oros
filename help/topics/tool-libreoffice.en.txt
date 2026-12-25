@@ -1,0 +1,18 @@
+# LibreOffice
+LibreOffice is a full office suite you use by itself: Writer, Calc, Impress, Draw and Base.
+
+Licence: MPL-2.0. Home page: [https://www.libreoffice.org](https://www.libreoffice.org).
+
+## Without it
+orOS has its own office apps: [Writer](app:writer), [Spreadsheet](app:spreadsheet) and [Slides](app:slides) open and save Word, Excel, PowerPoint and OpenDocument files, and the [Converter](app:converter) turns documents into other formats. Most people never need LibreOffice.
+
+## What it adds
+The rare file whose exact layout must survive: an old .doc, .xls or .ppt with tracked changes or macros, a Base database, or a file someone must get back looking exactly the same. Open it in LibreOffice, then go on in orOS.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick LibreOffice and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts LibreOffice and never runs its macros; you open it yourself. Keep macros off in LibreOffice for files from others.

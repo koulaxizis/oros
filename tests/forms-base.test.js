@@ -115,9 +115,7 @@ test("app: Send to Base only for forms made from Base, strings in EN, EL and DE"
   const app = fs.readFileSync(path.join(__dirname, "..", "forms", "app.js"), "utf8");
   assert.match(app, /cur\.set && cur\.set\.base\) bar2\.appendChild\(chip\(t\("bs\.send"\)/);
   assert.match(app, /LK\.fromTable\(tg\.fromTable\)/);
-  const de = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "forms.js"), "utf8");
   ["bs.send", "bs.sent", "bs.more", "bs.allSent", "bs.made", "bs.none", "bs.hint"].forEach((k) => {
     assert.equal(app.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') >= 0, k + " in DE");
   });
 });

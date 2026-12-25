@@ -98,12 +98,10 @@ test("the wiring: the card hands the request to Layout, which runs it and report
   const acts = /var OWN_ACTS = \[([\s\S]*?)\];/.exec(hu)[1];
   assert.deepEqual([...acts.matchAll(/\["(\w+)"/g)].map((m) => m[1]), C.HS_DOES);
   // every new string in English, Greek and German
-  const de = read("i18n/de/assistant.js");
   ["hs.head.learn", "hs.head.book", "hs.head.rule", "hs.docs", "hs.in", "hs.inOnly", "hs.hint.learn", "hs.hint.book", "hs.hint.rule",
    "hs.go.learn", "hs.go.book", "hs.go.rule", "hs.working", "hs.failed", "hs.noHouse", "hs.noDocs", "hs.missing", "hs.repLearn",
    "hs.repBook", "hs.repFixes", "hs.repRule", "hs.check", "hs.next"].forEach((k) => {
     assert.equal(as.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });
 
@@ -157,7 +155,7 @@ test("the report adds photos and text that does not fit; the card shows the answ
   assert.equal(o.sectionsMoved, 1);
   assert.equal(o.sectionsLeftOut, 2);
   assert.equal(C.houseReport("book", { check: [] }).photosPlaced, undefined);
-  const as = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const as = read("assistant/assistant.js");
   assert.match(as, /if \(op === "book"\) acts\.appendChild\(button\(t\("hs\.all"\), "", function \(\) \{ go\(true\); \}\)\);/);
   assert.match(as, /if \(all\) rq\.all = 1;/);
   const keys = ["hs.all", "hs.cancel", "hs.repPhotos", "hs.repPhotosOut", "hs.repOverset", "lb.differ", "lb.allSeries", "lb.rest", "lb.photos", "lb.photosEnd", "lb.photosAfter",
@@ -171,7 +169,6 @@ test("the report adds photos and text that does not fit; the card shows the answ
   ["b", "i", "caps"].forEach((k) => keys.push("lb.sty." + k));
   keys.forEach((k) => {
     assert.equal(as.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   // Layout: the Assistant's answers over the series', the questions shown on "All the questions…"
   const hu = read("layout/houseui.js");

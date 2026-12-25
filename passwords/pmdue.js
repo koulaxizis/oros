@@ -42,12 +42,6 @@
       health: "Κάρτα ασφάλισης υγείας", member: "Κάρτα μέλους", software: "Άδεια λογισμικού", identity: "Έγγραφο",
       exIn: "{t}: λήγει σε {n} μέρες", ex1: "{t}: λήγει αύριο", ex0: "{t}: λήγει σήμερα",
       exPast: "{t}: έληξε πριν από {n} μέρες", exPast1: "{t}: έληξε χθες", feed: "{t}: λήξη"
-    },
-    de: {
-      card: "Zahlungskarte", idcard: "Personalausweis", passport: "Reisepass", license: "Führerschein",
-      health: "Krankenversicherungskarte", member: "Kundenkarte", software: "Softwarelizenz", identity: "Dokument",
-      exIn: "{t} läuft in {n} Tagen ab", ex1: "{t} läuft morgen ab", ex0: "{t} läuft heute ab",
-      exPast: "{t} ist vor {n} Tagen abgelaufen", exPast1: "{t} ist gestern abgelaufen", feed: "{t} läuft ab"
     }
   };
 

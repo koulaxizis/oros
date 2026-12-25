@@ -92,10 +92,9 @@ test("wiring: the screen, groups and the layer cap mix through blendx; strings E
   assert.ok(H.indexOf('src="blendx.js') > H.indexOf('src="core.js') && H.indexOf('src="blendx.js') < H.indexOf('src="view.js'));
   global.window = {};
   require(path.join(__dirname, "..", "photolab/strings.js"));
-  const S = global.window.PL_STRINGS, DE = read("i18n/de/photolab.js");
+  const S = global.window.PL_STRINGS;
   delete global.window;
   BX.IDS.forEach((id) => {
     assert.ok(S.en["blend." + id] && S.el["blend." + id], id + " EN + EL");
-    assert.ok(DE.includes('"blend.' + id + '"'), id + " DE");
   });
 });

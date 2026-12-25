@@ -195,9 +195,7 @@ test("wiring: the track dialog, the bridge dialog, the lazy script, the service 
   assert.match(js, /put\("tracks", Object\.assign\(\{\}, src, \{ mute: true \}\)\)/);
   assert.match(js, /if \(nxOf\(src\)\) \{ brStatus\(t\("br\.nx"\)\); return; \}/);
   // every string in EN, EL and DE
-  const de = read("i18n/de/studio.js");
   (js.match(/"br\.[a-zA-Z]+"/g) || []).forEach((k) => {
     assert.equal(js.split(k + ":").length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes(k + ":"), k + " in DE");
   });
 });

@@ -8,6 +8,15 @@ Turn many documents and spreadsheets into orOS files at once. A Word or OpenDocu
 4. Press `Convert`. The files are converted one after the other; each row shows its progress, then `Done` or what went wrong.
 5. `Open` on a finished row opens the new file in its app.
 
+## Any document to another format
+`Convert to` at the top picks what the files become. `orOS's own formats` is the default (above). Pick another format, such as `Word (.docx)`, `E-book (.epub)`, `OpenDocument text (.odt)`, `PowerPoint (.pptx)`, `Web page (.html)`, `Markdown (.md)`, `LaTeX (.tex)`, `Typst (.typ)` or `Plain text (.txt)`, and every document turns into it: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, Org, reStructuredText, AsciiDoc, Typst, Jupyter notebooks, FictionBook, PowerPoint and Excel tables, CSV and more. It works on this device with Pandoc 3.14. The first time it downloads Pandoc once (about 63 MB, checked before use), then it works without internet; Settings › System › Tools › Without internet can keep it ahead of time (`Convert any document`). Pandoc reads only the file it converts and runs nothing inside it.
+
+## Any picture to another format
+Pick a picture format under `Pictures`, such as `JPEG (.jpg)`, `PNG (.png)`, `WebP (.webp)`, `AVIF (.avif)`, `JPEG XL (.jxl)`, `TIFF (.tiff)`, `Icon (.ico)` or `PDF with the picture (.pdf)`, and every picture turns into it: also iPhone photos (.heic), camera RAW (.dng, .cr2, .nef, .arw), Photoshop (.psd, the merged picture), GIMP (.xcf), SVG, OpenEXR and more. A moving GIF or WebP stays moving into GIF or WebP; other formats take its first frame. Photos are turned the way the camera held them. It works on this device with ImageMagick 7.1. The first time it downloads ImageMagick once (about 16 MB, checked before use), then it works without internet (`Convert any picture` in Settings › System › Tools › Without internet). A PDF can't be read as a picture; to edit pictures, open them in Photo Lab.
+
+## Sound and video to another format
+Under `Sound and video`, a video becomes `MP4 video (.mp4)`, `WebM video (.webm)`, `Matroska video (.mkv)` or `QuickTime video (.mov)`, or only its sound; any sound (.mp3, .wav, .flac, .m4a, .aac, .ogg, .opus) becomes `MP3 sound (.mp3)`, `WAV sound (.wav)`, `FLAC sound, lossless (.flac)`, `Ogg Opus sound (.ogg)` or `M4A sound, AAC (.m4a)`. Nothing is downloaded: it uses what orOS already has (Mediabunny with the browser's own encoders, and Studio's MP3 and FLAC encoders). When the video's picture and sound already fit the new format they are copied as they are, so it is quick and nothing is lost. MP3 is made at 192 kbit/s and 44.1 kHz, up to 2 hours; FLAC is 16-bit, up to 30 minutes. Some formats depend on the browser: M4A needs one that makes AAC (Chrome or Edge on Windows); if a browser can't, the row says so. Older formats such as .avi, .wmv or .flv come with a later version.
+
 ## What it converts
 - Documents → `.orosdoc` (Writer): .docx, .odt, .rtf, .html, .htm, .md, .markdown, .txt and .pdf (the PDF's text, with headings, bold, italic, alignment and lists).
 - Spreadsheets → `.orossheet` (Spreadsheet): .xlsx, .xls, .ods and .csv.

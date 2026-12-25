@@ -59,10 +59,9 @@ test("Settings › Wallpaper says why the Light show or the weather is still", (
   assert.match(st, /var WP_STILL = \["reduced", "saver", "battery", "slow"\];/);
   assert.match(st, /t\("a\.wallpaper\.still\." \+ s\.viz\.still\)/);
   assert.match(st, /t\("a\.wallpaper\.still\." \+ s\.wxdesk\.still\)/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   for (const r of ["reduced", "saver", "battery", "slow"]) {
     const k = '"a.wallpaper.still.' + r + '"';
     assert.equal(core.split(k).length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes(k), k + " in DE");
   }
 });

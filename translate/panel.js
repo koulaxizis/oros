@@ -10,7 +10,7 @@
 // window.OrosTranslatePanel.open(opts)
 //   opts.text      a plain text, or
 //   opts.segments  [string] (Montage: one per subtitle, order kept)
-//   opts.lang      UI language "en" | "el" | "de" (default orosI18n)
+//   opts.lang      UI language "en" | "el" (default orosI18n)
 //   opts.actions   [{ label, run(result) }]  result = { text } or
 //                  { segments: [string] }, both with to (the language
 //                  code translated into); the panel closes after run
@@ -63,23 +63,6 @@
       "err.pair": "Δεν υπάρχει ακόμη μοντέλο για αυτές τις γλώσσες", "err.cancelled": "Σταμάτησε", "err.engine": "Η μετάφραση σταμάτησε με σφάλμα",
       "err.ai-off": "Η AI του Βοηθού είναι κλειστή για μετάφραση", "err.ai-none": "Ρύθμισε πρώτα μια AI στον Βοηθό",
       "err.ai": "Η AI του Βοηθού δεν απάντησε. Ξαναδοκίμασε αργότερα.", "err.load": "Ο μεταφραστής δεν φορτώθηκε"
-    },
-    de: {
-      title: "Übersetzen", from: "Von", to: "Nach", auto: "Erkennen", swap: "Sprachen tauschen",
-      hint: "Übersetzt auf diesem Gerät mit den Modellen von Mozilla. Der Text verlässt das Gerät nicht.",
-      detected: "Sprache: {lang}.", need: "{a} → {b} braucht einmal einen Download von etwa {mb} MB.",
-      nopair: "Für diese Sprachen gibt es noch kein Modell.", viaAi: "Kein Modell für diese Sprachen: Die KI des Assistenten ({name}) übersetzt sie, der Text verlässt also das Gerät.",
-      viaAiNone: "Kein Modell für diese Sprachen, und im Assistenten ist keine KI eingerichtet.",
-      go: "Übersetzen", getGo: "Laden ({mb} MB) und übersetzen", goAi: "Mit der KI übersetzen", stop: "Stopp",
-      downloading: "Wird geladen… {p} %", working: "Wird übersetzt… {p} %", done: "Auf diesem Gerät übersetzt ({a} → {b})",
-      doneAi: "Übersetzt von {name} ({a} → {b})", same: "Der Text ist schon auf {lang}", empty: "Es gibt keinen Text zum Übersetzen",
-      segs: "{n} Zeilen", copy: "Kopieren", copied: "Kopiert", close: "Schließen", result: "Übersetzung",
-      loading: "Der Übersetzer wird geladen…",
-      "err.unsupported": "Dieser Browser kann nicht auf dem Gerät übersetzen", "err.download": "Der Download ist fehlgeschlagen. Prüfe die Verbindung und versuche es noch einmal.",
-      "err.hash": "Eine geladene Datei war beschädigt, daher wurde nichts behalten. Versuche es noch einmal.", "err.quota": "Auf diesem Gerät ist nicht genug Platz",
-      "err.pair": "Für diese Sprachen gibt es noch kein Modell", "err.cancelled": "Gestoppt", "err.engine": "Die Übersetzung wurde mit einem Fehler beendet",
-      "err.ai-off": "Die KI des Assistenten ist für Übersetzungen aus", "err.ai-none": "Richte zuerst eine KI im Assistenten ein",
-      "err.ai": "Die KI des Assistenten hat nicht geantwortet. Versuche es später noch einmal.", "err.load": "Der Übersetzer konnte nicht geladen werden"
     }
   };
 

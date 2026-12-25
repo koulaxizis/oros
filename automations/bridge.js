@@ -128,7 +128,7 @@
     var A = root.orosAutomations;
     if (!A || typeof A.signal !== "function") return;
     eventsFor(file).forEach(function (ev) {
-      A.signal("event", ev, "bridge:" + file.key, file.name, { bridge: file.key, name: file.name, kind: file.kind, size: file.size });
+      A.signal("event", ev, "bridge:" + file.key, file.name, { bridge: file.key, name: file.name, kind: file.kind, size: file.size, folder: file.folder });
     });
   }
   function handle(files, baseline) {

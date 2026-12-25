@@ -75,9 +75,7 @@ test("the files live in the shell's memory, never in storage; Writer reads Markd
   const w = read("writer/writer.js");
   assert.match(w, /if \(t\.newDoc\.md === true\) \{\n\s+const md = WriterIO\.parseTextOf\(text, 'md'\);/);
   // every new string in English, Greek and German
-  const de = read("i18n/de/assistant.js");
   ["file.head", "file.hint", "file.gone"].forEach((k) => {
     assert.ok(as.split('"' + k + '":').length === 3, k + " in EN and EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " in DE");
   });
 });

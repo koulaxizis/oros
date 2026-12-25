@@ -3,7 +3,7 @@
    which never leaves the browser). No network request of its own. */
 (function () {
   "use strict";
-  var LANGS = ["en", "el", "de"];
+  var LANGS = ["en", "el"];
   var SEED = 20261113;                 // the landing page always shows the same sunset
 
   function set(l) {
@@ -16,7 +16,7 @@
     try { localStorage.setItem("oros-lang", l); } catch (e) {}
   }
   function start() {
-    var q = /[?&]lang=(en|el|de)\b/.exec(location.search);
+    var q = /[?&]lang=(en|el)\b/.exec(location.search);
     if (q) return q[1];
     try { var s = localStorage.getItem("oros-lang"); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
     var n = String(navigator.language || "").slice(0, 2).toLowerCase();

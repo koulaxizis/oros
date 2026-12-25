@@ -143,11 +143,10 @@ test("kra: passthrough groups, nesting and collapsed folders", () => {
 test("wiring: the panel, menu, view and strings know groups", () => {
   const fs = require("fs");
   const read = (f) => fs.readFileSync(dir(f), "utf8");
-  const S = read("photolab/strings.js"), DE = read("i18n/de/photolab.js");
+  const S = read("photolab/strings.js");
   ["menu.groupLayer", "menu.ungroup", "msg.maxGroups", "msg.noGroup", "layer.group", "step.group", "step.ungroup",
    "step.deleteGroup", "btn.foldGroup", "btn.unfoldGroup", "kind.group", "kind.groupOwn", "blend.pass", "dlg.renameGroup"].forEach((k) => {
     assert.equal(S.split('"' + k + '"').length - 1, 2, k + " EN + EL");
-    assert.ok(DE.includes('"' + k + '"'), k + " DE");
   });
   assert.match(read("photolab/view.js"), /compositeTree/);
   assert.match(read("photolab/panels.js"), /layerTree/);

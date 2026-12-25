@@ -99,9 +99,7 @@ test("app wiring: diagrams on this device only, drawn as SVG nodes, strings", ()
   const app = read("lyricsync/app.js");
   assert.ok(/createElementNS\(SVGNS, "svg"\)/.test(app) && !/innerHTML/.test(app));
   assert.ok(!/fetch\(/.test(read("lyricsync/diagrams.js")), "no download");
-  const de = read("i18n/de/lyricsync.js");
   ["dg.label", "dg.guitar", "dg.lefty", "dg.notes", "pdf.dg"].forEach((k) => {
     assert.strictEqual((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
 });

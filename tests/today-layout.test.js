@@ -50,7 +50,7 @@ test("editing: move, move by id, reorder (lossless), add, remove, size", () => {
   l = L.add(l, "weather", 0);
   l = L.add(l, "nope");
   assert.deepEqual(L.ids(l), ["weather", "soon", "top", "overdue", "today", "clock"]);
-  assert.deepEqual(L.hidden(l), ["attn", "tips", "agenda", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance", "usage", "ship", "sites", "rs", "bill", "pre", "runout", "daily", "tax", "sync", "gatechg", "returns", "consign", "mailcli", "news", "pubplan", "recent", "renew", "report"]);
+  assert.deepEqual(L.hidden(l), ["attn", "tips", "agenda", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai", "kpi", "flow", "owed", "titles", "quick", "btns", "focus", "cats", "plan", "clients", "week", "goals", "glance", "usage", "ship", "sites", "rs", "bill", "pre", "runout", "daily", "tax", "sync", "gatechg", "returns", "consign", "mailcli", "news", "pubplan", "recent", "renew", "report", "coupons", "carts"]);
   l = L.remove(l, "top");
   assert.ok(!L.ids(l).includes("top"));
   l = L.setSize(l, "clock", "L");
@@ -266,7 +266,6 @@ test("W2a: no more than GROUPS_MAX groups; drawing stays text only", () => {
   assert.match(src, /el\("div", "w-title", it\.name\)/);
   ["e.rename", "fz.all", "g.new", "g.remove", "v.show"].forEach((k) => {
     assert.ok(src.split('"' + k + '"').length >= 3, k + " in EN and EL");
-    assert.ok(fs.readFileSync(path.join(ROOT, "i18n/de/today.js"), "utf8").indexOf('"' + k + '"') > 0, k + " in DE");
   });
 });
 
@@ -351,6 +350,5 @@ test("W2b: the Dashboard is a single app (its own PWA) and Focus shows only Now"
   assert.match(fs.readFileSync(path.join(ROOT, "today/attn.js"), "utf8"), /if \(!ctx\.focus\) \["soon", "deadline", "fyi"\]/);
   ["m.focus", "lm.import", "lm.badRule", "lm.theme"].forEach((k) => {
     assert.ok(fs.readFileSync(path.join(ROOT, "today/today.js"), "utf8").split('"' + k + '"').length >= 3, k);
-    assert.ok(fs.readFileSync(path.join(ROOT, "i18n/de/today.js"), "utf8").indexOf('"' + k + '"') > 0, k);
   });
 });

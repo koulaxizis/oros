@@ -182,24 +182,22 @@ test("strings in English, Greek and German", () => {
     "clip.turnon", "clip.off", "clip.strict", "clip.empty", "clip.hint", "clip.copyit", "clip.forget", "clip.copied",
     "clip.nocopy", "clip.full", "clip.desk", "clip.now", "clip.min", "clip.hours", "clip.days", "clip.min1", "clip.hours1", "clip.days1", "clip.search", "clip.nomatch", "clip.hintPaste", "clip.thisapp", "clip.clearRest",
     "clip.pinned", "clip.paste", "clip.pin", "clip.unpin", "clip.pinmax", "clip.nopaste"];
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of keys) {
     const n = tr.split('"' + k + '":').length - 1;
     assert.equal(n, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
-  const st = read("settings/core.js"), sde = read("i18n/de/settings.js");
+  const st = read("settings/core.js");
   for (const k of ["ch.title", "ch.on", "ch.hint", "ch.strict", "ch.keep", "ch.keep.hour", "ch.keep.day", "ch.keep.week",
     "ch.count", "ch.open", "ch.clear"]) {
     assert.equal(st.split('"' + k + '":').length - 1, 2, k + " in Settings EN and EL");
-    assert.ok(sde.includes('"' + k + '":'), k + " in Settings DE");
   }
 });
 
 test("help: Privacy, Shortcuts and Settings pages in every language", () => {
-  for (const f of ["help/topics/privacy.en.txt", "help/topics/privacy.el.txt", "i18n/de/help/topics/privacy.txt",
-    "help/topics/shortcuts.en.txt", "help/topics/shortcuts.el.txt", "i18n/de/help/topics/shortcuts.txt",
-    "settings/help.en.txt", "settings/help.el.txt", "i18n/de/help/settings.txt"]) {
+  for (const f of ["help/topics/privacy.en.txt", "help/topics/privacy.el.txt",
+    "help/topics/shortcuts.en.txt", "help/topics/shortcuts.el.txt",
+    "settings/help.en.txt", "settings/help.el.txt"]) {
     assert.match(read(f), /Ctrl\+Alt\+Shift\+V/, f);
   }
 });

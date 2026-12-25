@@ -23,7 +23,6 @@ function table(part) {
   return out;
 }
 const EN = table(LYJS.slice(0, EL_AT)), EL = table(LYJS.slice(EL_AT));
-const DE = table(read("i18n/de/layout.js"));
 
 function doc() {
   return {
@@ -161,10 +160,8 @@ test("W5: every string in English, Greek and German", () => {
   keys.forEach((k) => {
     assert.ok(EN[k], "EN " + k);
     assert.ok(EL[k], "EL " + k);
-    assert.ok(DE[k], "DE " + k);
     const ph = (s) => (s.match(/\{[a-z]+\}/g) || []).sort().join();
     assert.equal(ph(EL[k]), ph(EN[k]), "EL placeholders " + k);
-    assert.equal(ph(DE[k]), ph(EN[k]), "DE placeholders " + k);
   });
 });
 

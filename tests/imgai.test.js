@@ -195,11 +195,10 @@ test("AI-JOB: a picture that waits says its place in AI Horde's queue", async ()
 });
 
 test("AI-JOB: Photo Lab's AI by hand and the Gate's long AI jobs are wired", () => {
-  const pan = read("photolab/panels.js"), as = read("photolab/assist.js"), ast = read("assistant/assistant.js"), str = read("photolab/strings.js"), de = read("i18n/de/photolab.js");
+  const pan = read("photolab/panels.js"), as = read("photolab/assist.js"), ast = read("assistant/assistant.js"), str = read("photolab/strings.js");
   ["aiPicture", "aiFill", "aiExpand"].forEach((id) => {
     assert.ok(pan.includes('{ id: "' + id + '"'), id);
     assert.equal(str.split('"menu.' + id + '"').length, 3, id + " in EN and EL");
-    assert.ok(de.includes('"menu.' + id + '"'), id + " in DE");
   });
   assert.ok(pan.includes('PL.aiByHand({ op: "fill"') && pan.includes('PL.aiByHand(s0)') && pan.includes('PL.aiByHand(st0)'));
   assert.ok(read("photolab/app.js").includes("A.byHand(step)"));
@@ -224,10 +223,9 @@ test("AI-SET: finds ComfyUI / WebUI on this computer and lists their models", as
   assert.deepEqual(await IA.listModels(IA.use({ prov: "comfyui" }), { fetch }), ["sd_xl_base_1.0.safetensors", "juggernaut.safetensors"]);
   assert.deepEqual(await IA.listModels(IA.use({ prov: "sdwebui" }), { fetch }), ["v1-5 [abc]", "xl"]);
   assert.deepEqual(await IA.listModels(IA.use({ prov: "openai" }), { fetch }), []);   // not a computer's own
-  const as = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const as = read("assistant/assistant.js");
   IA.IDS.forEach((id) => {
     assert.equal(as.split('"img.lic.' + id + '"').length, 3, id + " licence line in EN and EL");
-    assert.ok(de.includes('"img.lic.' + id + '"'), id + " in DE");
   });
   assert.ok(as.includes("IA.detectLocal().then(") && as.includes("IA.listModels(IA.use(imPref))"));
 });

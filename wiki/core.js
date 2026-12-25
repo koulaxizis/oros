@@ -338,8 +338,15 @@
       i = j + close.length;
       return true;
     }
+    var M = root.OrosMath;
     while (i < n) {
       var c = s.charAt(i);
+      // AUT-5: equations ($...$, $$...$$, \(...\), \[...\]), drawn by ../mathkit/mathkit.js
+      if (M && (c === "$" || (c === "\\" && (s.charAt(i + 1) === "(" || s.charAt(i + 1) === "[")))) {
+        var mm = M.at(s, i);
+        if (mm) { flush(); nodes.push({ k: "math", v: mm.tex, d: mm.display }); i = mm.end; continue; }
+      }
+      if (M && c === "\\" && s.charAt(i + 1) === "$") { buf += "$"; i += 2; continue; }
       if (c === "\\" && i + 1 < n && /[\\`*_~\[\]()#|>!=^{}-]/.test(s.charAt(i + 1))) { buf += s.charAt(i + 1); i += 2; continue; }
       if (c === "`") {
         var e = s.indexOf("`", i + 1);
@@ -685,7 +692,7 @@
 
   function inlineText(nodes) {
     return (nodes || []).map(function (n) {
-      if (n.k === "t" || n.k === "code") return n.v;
+      if (n.k === "t" || n.k === "code" || n.k === "math") return n.v;
       if (n.k === "wl" || n.k === "cl" || n.k === "xl") return n.v;
       if (n.k === "img") return n.alt || "";
       if (n.k === "ref") return "";
@@ -972,6 +979,9 @@
       switch (n.k) {
         case "t": parent.appendChild(doc.createTextNode(n.v)); return;
         case "code": e = doc.createElement("code"); e.textContent = n.v; break;
+        case "math":
+          if (root.OrosMath) { e = root.OrosMath.node(doc, n.v, n.d); break; }
+          parent.appendChild(doc.createTextNode(n.d ? "$$" + n.v + "$$" : "$" + n.v + "$")); return;
         case "b": e = doc.createElement("strong"); renderInline(doc, n.c, e, o); break;
         case "i": e = doc.createElement("em"); renderInline(doc, n.c, e, o); break;
         case "s": e = doc.createElement("s"); renderInline(doc, n.c, e, o); break;

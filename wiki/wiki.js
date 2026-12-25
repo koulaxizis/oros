@@ -86,7 +86,7 @@
       "ed.restored": "Your unsaved changes are back.",
       "tb.b": "Bold", "tb.i": "Italic", "tb.s": "Struck through", "tb.h2": "Heading", "tb.h3": "Subheading",
       "tb.ul": "Bulleted list", "tb.ol": "Numbered list", "tb.link": "Link to an article", "tb.xlink": "Web link",
-      "tb.table": "Table", "tb.code": "Code", "tb.quote": "Quote", "tb.cat": "Category",
+      "tb.table": "Table", "tb.code": "Code", "tb.math": "Equation", "tb.quote": "Quote", "tb.cat": "Category",
       "tb.linkPh": "Article title", "tb.xlinkPh": "text", "tb.catPh": "Name", "tb.col": "Column",
       "tb.img": "Picture", "tb.gal": "Gallery", "tb.ibox": "Infobox", "tb.cite": "Reference",
       "art.refs": "References", "art.refUp": "Back to the text", "art.refMissing": "This reference has no text yet.",
@@ -130,6 +130,7 @@
       "cheat.10": "[[File:…|left|200px|Caption]] a picture (use the Picture button)  ·  {{gallery … }} several pictures",
       "cheat.11": "{{infobox  | title = …  | Name = value  }} the facts box at the top",
       "cheat.12": "text[^1] then a line  [^1]: source  adds a numbered reference; {{references}} places the list",
+      "cheat.13": "$a^2+b^2=c^2$ an equation in the line, $$ … $$ one on its own line (LaTeX; the ∑ button helps)",
       "hist.title": "History of {t}", "hist.cur": "Current version", "hist.none": "No saved versions on this device yet.",
       "hist.nofs": "History needs the orOS disk: open Wiki inside orOS.",
       "hist.later": "Versions saved on your other devices show up here once the orOS disk has synced.",
@@ -258,7 +259,7 @@
       "ed.restored": "Οι αλλαγές σου που δεν είχαν αποθηκευτεί επέστρεψαν.",
       "tb.b": "Έντονα", "tb.i": "Πλάγια", "tb.s": "Διαγραμμένα", "tb.h2": "Επικεφαλίδα", "tb.h3": "Υποεπικεφαλίδα",
       "tb.ul": "Λίστα με κουκκίδες", "tb.ol": "Αριθμημένη λίστα", "tb.link": "Σύνδεσμος σε άρθρο", "tb.xlink": "Σύνδεσμος στο web",
-      "tb.table": "Πίνακας", "tb.code": "Κώδικας", "tb.quote": "Παράθεση", "tb.cat": "Κατηγορία",
+      "tb.table": "Πίνακας", "tb.code": "Κώδικας", "tb.math": "Εξίσωση", "tb.quote": "Παράθεση", "tb.cat": "Κατηγορία",
       "tb.linkPh": "Τίτλος άρθρου", "tb.xlinkPh": "κείμενο", "tb.catPh": "Όνομα", "tb.col": "Στήλη",
       "tb.img": "Εικόνα", "tb.gal": "Γκαλερί", "tb.ibox": "Πλαίσιο πληροφοριών", "tb.cite": "Παραπομπή",
       "art.refs": "Παραπομπές", "art.refUp": "Πίσω στο κείμενο", "art.refMissing": "Αυτή η παραπομπή δεν έχει ακόμα κείμενο.",
@@ -302,6 +303,7 @@
       "cheat.10": "[[Αρχείο:…|αριστερά|200px|Λεζάντα]] μια εικόνα (με το κουμπί Εικόνα)  ·  {{γκαλερί … }} πολλές εικόνες",
       "cheat.11": "{{πλαίσιο  | τίτλος = …  | Όνομα = τιμή  }} το πλαίσιο πληροφοριών στην κορυφή",
       "cheat.12": "κείμενο[^1] και μια γραμμή  [^1]: πηγή  προσθέτει αριθμημένη παραπομπή· το {{παραπομπές}} βάζει τη λίστα",
+      "cheat.13": "$a^2+b^2=c^2$ εξίσωση μέσα στη γραμμή, $$ … $$ σε δική της γραμμή (LaTeX· βοηθά το κουμπί ∑)",
       "hist.title": "Ιστορικό: {t}", "hist.cur": "Τρέχουσα εκδοχή", "hist.none": "Δεν υπάρχουν ακόμα αποθηκευμένες εκδοχές σε αυτή τη συσκευή.",
       "hist.nofs": "Το ιστορικό θέλει τον δίσκο του orOS: άνοιξε το Wiki μέσα από το orOS.",
       "hist.later": "Οι εκδοχές που αποθηκεύτηκαν στις άλλες συσκευές σου εμφανίζονται εδώ μόλις συγχρονιστεί ο δίσκος του orOS.",
@@ -912,6 +914,7 @@
     ["ibox", "ⓘ", function () { infoboxDialog(); }],
     ["cite", "[1]", function () { citeDialog(); }],
     ["code", "</>", function () { codeTool(); }],
+    ["math", "∑", function () { mathTool(); }],
     ["quote", "❝", function () { linePrefix("> "); }],
     ["cat", "#", function () { insertBlock("[[" + catWord() + ":" + t("tb.catPh") + "]]\n", true); }]
   ];
@@ -960,6 +963,24 @@
     var s = ta.selectionStart;
     var before = v.slice(0, s), lead = !before || /\n\n$/.test(before) ? "" : (/\n$/.test(before) ? "\n" : "\n\n");
     ta.setRangeText(lead + block + "\n", s, ta.selectionEnd, "end");
+  }
+  // AUT-5: the equation window (../mathkit/mathkit.js); $...$ in the
+  // line or $$...$$ as a block of its own.
+  function mathTool() {
+    var M = window.OrosMath, ta = $("ed-text");
+    if (!M || !ta) return;
+    var s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e);
+    var m = sel ? M.split(sel) : [], one = m.length === 1 && m[0].t === "math" ? m[0] : null;
+    M.palette({
+      tex: one ? one.tex : "", display: one ? one.display : false,
+      onInsert: function (str) {
+        ta.focus();
+        ta.setSelectionRange(s, e);
+        if (str.charAt(1) === "$") insertBlock(str);
+        else ta.setRangeText(str, s, e, "end");
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
   }
   function codeTool() {
     var ta = $("ed-text"), sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
@@ -1117,6 +1138,7 @@
     }, function () { return ""; });
   }
   function hydrate(root) {
+    if (window.OrosMath) window.OrosMath.typeset(root);   // AUT-5: equations
     [].forEach.call(root.querySelectorAll("img[data-img]"), function (im) {
       var id = im.getAttribute("data-img");
       if (!C.IMG_RE.test(id)) return;

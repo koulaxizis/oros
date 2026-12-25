@@ -259,10 +259,8 @@ test("wiring: Montage loads the catalog on the first request and keeps the open 
   const sw = read("sw.js");
   ["montage/commands.js", "montage/assist.js"].forEach((x) => assert.ok(sw.includes('"' + x + '"'), x));
   assert.ok(!read("montage/index.html").includes("commands.js"), "loaded on first use");
-  const de = read("i18n/de/montage.js");
   ["as.done", "as.done1", "as.done0", "as.bad", "as.undone", "as.changed", "as.gone"].forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -272,7 +270,6 @@ test("wiring: the Assistant reads Montage, and the card speaks of clips in EN, E
   assert.match(as, /montage: \["\.\.\/montage\/core\.js", "\.\.\/montage\/commands\.js"\]/);
   assert.match(as, /montage: \{ mod: "MontageCommands", data: "oros-montage", prefs: "oros-montage-prefs", open: "open", view: 1 \}/);
   assert.equal(C.EDIT_APP.montage.noun, "project");
-  const de = read("i18n/de/assistant.js");
   const has = (k) => (as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length === 2;
   const keys = ["ed.will.montage", "ed.did.montage", "ed.sureDel.montage", "ed.v.fit.fit.montage", "ed.v.trans.wipe.montage", "ed.f.after.start"];
   ["noClips", "maxClips", "ramp"].forEach((n) => keys.push("ed.note." + n));
@@ -289,8 +286,6 @@ test("wiring: the Assistant reads Montage, and the card speaks of clips in EN, E
   }));
   keys.forEach((k) => {
     assert.ok(has(k), "EN + EL " + k);
-    // German is being removed (Chris 2026-12-22): commands added after that have no DE words
-    if (k !== "ed.op.silences") assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   assert.match(as, /\|each\|row\|mute\|[a-z|]*\)\$\/\.test\(k\)\) return edT\(app, "ed\.v\."/, "the card names these values, in the app's own words");
 });

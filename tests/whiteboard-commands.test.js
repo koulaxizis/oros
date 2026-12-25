@@ -237,10 +237,8 @@ test("wiring: Whiteboard loads the catalog on the first request and writes throu
   const sw = read("sw.js");
   ["whiteboard/commands.js", "whiteboard/assist.js"].forEach((x) => assert.ok(sw.includes('"' + x + '"'), x));
   assert.ok(!read("whiteboard/index.html").includes("commands.js"), "loaded on first use");
-  const de = read("i18n/de/whiteboard.js");
   ["as.done", "as.done1", "as.done0", "as.bad", "as.undone", "as.changed", "as.gone"].forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -251,7 +249,6 @@ test("wiring: the Assistant reads Whiteboard, and the card speaks of objects in 
   assert.match(as, /whiteboard: \{ mod: "WhiteboardCommands", data: "oros-whiteboard-data", prefs: "oros-whiteboard-prefs", open: "board", view: 1 \}/);
   assert.equal(C.EDIT_APP.whiteboard.noun, "board");
   assert.equal(JSON.parse(read("apps.json")).apps.find((a) => a.id === "whiteboard").search, "search.js", "so the Assistant can be allowed to read Whiteboard");
-  const de = read("i18n/de/assistant.js");
   const has = (k) => (as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length === 2;
   const keys = ["ed.will.whiteboard", "ed.did.whiteboard", "ed.sureDel.whiteboard"];
   ["full", "noEnd", "noFrame", "mermaid", "mermaidCut"].forEach((n) => keys.push("ed.note." + n));
@@ -268,7 +265,6 @@ test("wiring: the Assistant reads Whiteboard, and the card speaks of objects in 
   }));
   keys.forEach((k) => {
     assert.ok(has(k), "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   assert.match(as, /\|ends\|dash[a-z|]*\)\$\/\.test\(k\)\) return edT\(app, "ed\.v\."/, "the card names these values");
   assert.match(as, /if \(\(k === "fill" && \/\^\(whiteboard\|mindmap\)\$\/\.test\(app\)\)/, "a shape's fill reads as a word");

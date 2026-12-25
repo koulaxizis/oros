@@ -344,7 +344,6 @@ test("wiring W2: Overview section, Today card and the smart bar kind use the sam
   assert.match(today, /var cc = (sc \? null : )?contCard\(\);/);
   for (const k of ["cont.title", "cont.from", "cont.tip", "cont.hide", "sb.k.continue"]) {
     assert.ok(shell.length && fs.readFileSync(path.join(ROOT, "translations.js"), "utf8").split('"' + k + '"').length === 3, k + " EN + EL");
-    assert.ok(fs.readFileSync(path.join(ROOT, "i18n", "de", "shell.js"), "utf8").includes('"' + k + '"'), k + " DE");
   }
 });
 

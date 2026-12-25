@@ -234,7 +234,7 @@ test("FWD-2: one notice on this device per set of kept choices, with Update now"
   notice({ wallpaper: { v: "viz", t: 5 }, dock: { v: 1, t: 9 } });
   assert.equal(shown.length, 2, "a new choice of a newer orOS is said again");
   assert.match(cut(SHELL, "shellSliceSet"), /aheadNotice\(ahNew\)/);
-  for (const f of ["translations.js", "i18n/de/shell.js"]) {
+  for (const f of ["translations.js"]) {
     const src = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
     assert.ok((src.match(/"fwd\.title"/g) || []).length >= (f === "translations.js" ? 2 : 1), f + " fwd.title");
     assert.ok((src.match(/"fwd\.body"/g) || []).length >= (f === "translations.js" ? 2 : 1), f + " fwd.body");

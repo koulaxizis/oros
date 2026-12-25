@@ -1498,6 +1498,7 @@ function editorHTMLForSave() {
     while (m.firstChild) frag.appendChild(m.firstChild);
     m.replaceWith(frag);
   });
+  if (window.OrosMath) window.OrosMath.strip(clone);   // AUT-5: equations are saved as their LaTeX
   return clone.innerHTML;
 }
 
@@ -2938,7 +2939,7 @@ window.WriterCatHost = {
   t: t, toast: showToast, openDialog: openDialog, wConfirm: wConfirm, wPrompt: wPrompt, openMenu: openMenu,
   docs: () => state.docs.filter(d => !d.del), getDoc: getDoc, activeDoc: activeDoc, flushSave: flushSave,
   untitled: tabLabel, lang: () => window.orosLang || 'en',
-  locale: () => (window.orosLang === 'el' ? 'el-GR' : window.orosLang === 'de' ? 'de-DE' : 'en-US'),
+  locale: () => (window.orosLang === 'el' ? 'el-GR' : 'en-US'),
   fs: catFs,
   openFile: accept => { const h = dialogHost(); return h ? h.openFile(accept) : localPickFile(accept); },
   importFileAsDoc: file => ioParseFile(file).then(res => {
@@ -3030,6 +3031,7 @@ function boot() {
     wireGoalBar();
     wireReadingProgress();
     wireViewTools();
+    wireEquations();
     wireSpell();
     wireTrack();
     ioWireDragDrop();
@@ -4293,7 +4295,49 @@ function openInsertMenu(anchor) {
     { label: t('tt.pageBreak'), action: () => { restoreEditorSelection(); document.getElementById('btn-page-break').click(); } },
     { label: t('fn.add'), action: () => { restoreEditorSelection(); addFootnote(); } },
     { label: t('tt.chars'), action: openCharsDialog }
-  ]);
+  ].concat(window.OrosMath ? [{ label: window.OrosMath.t('btn') + '…', action: () => eqOpen(null) }] : []));
+}
+
+/* ----- AUT-5: equations (../mathkit/mathkit.js) -----
+   In the text: <span class="om-math[ om-display]" data-tex="…"
+   contenteditable="false">$…$</span>; KaTeX draws it on screen and
+   editorHTMLForSave() puts the LaTeX back, so a saved document, its
+   versions and every export hold the source. A click opens it again. */
+function eqOpen(node) {
+  const M = window.OrosMath;
+  if (!M || isLocked()) return;
+  const keep = lastEditorRange ? lastEditorRange.cloneRange() : null;
+  M.palette({
+    tex: node ? node.getAttribute('data-tex') || '' : '',
+    display: node ? node.classList.contains('om-display') : false,
+    onInsert: str => {
+      const p = M.split(str).filter(x => x.t === 'math')[0];
+      if (!p) return;
+      if (node && node.isConnected) {
+        node.setAttribute('data-tex', p.tex);
+        node.classList.toggle('om-display', p.display);
+        node.removeAttribute('data-om-done');
+        node.textContent = p.display ? '$$' + p.tex + '$$' : '$' + p.tex + '$';
+      } else {
+        ensureDoc();
+        if (keep) lastEditorRange = keep;
+        restoreEditorSelection();
+        const n = M.node(document, p.tex, p.display);
+        n.setAttribute('contenteditable', 'false');
+        insertNodeAtCursor(n);
+      }
+      M.typeset(EL.editor);
+      scheduleSave();
+    }
+  });
+}
+function wireEquations() {
+  if (!window.OrosMath) return;
+  window.OrosMath.watch(EL.editor);
+  EL.editor.addEventListener('click', e => {
+    const m = e.target && e.target.closest ? e.target.closest('.om-math') : null;
+    if (m && EL.editor.contains(m)) { e.preventDefault(); eqOpen(m); }
+  });
 }
 
 /* ----- TABLE TOOLS (a strip under the toolbar while the caret is in a table) ----- */

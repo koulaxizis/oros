@@ -17,8 +17,8 @@ const node = (id, tags, ts) => ({ t: "n", id, lat: 37.98, lon: 23.72, tags, ts: 
 const way = (id, tags, ts) => ({ t: "w", id, lat: 37.98, lon: 23.72, tags, ts: ts || NOW - 86400000 });
 const ids = (els, opts) => Q.openQuests(els, Object.assign({ now: NOW }, opts)).map((x) => x.el.t + x.el.id + ":" + x.q.id + ":" + x.mode);
 
-test("90 quests (16 + 20 in wave 8 + 8 in wave H7 + 46 in transit wave T9), unique ids, every text in EN and EL, every option tag valid", () => {
-  assert.equal(Q.QUESTS.length, 90);
+test("92 quests (16 + 20 in wave 8 + 8 in wave H7 + 46 in transit wave T9 + 2 in wave E6), unique ids, every text in EN and EL, every option tag valid", () => {
+  assert.equal(Q.QUESTS.length, 92);
   const seen = new Set();
   Q.QUESTS.forEach((q) => {
     assert.ok(!seen.has(q.id)); seen.add(q.id);
@@ -29,7 +29,7 @@ test("90 quests (16 + 20 in wave 8 + 8 in wave H7 + 46 in transit wave T9), uniq
       assert.ok(o.en && o.el && Object.keys(o.set).length, q.id + " " + o.v);
       Object.keys(o.set).forEach((k) => assert.match(k, /^[a-z_:]+$/));
     });
-    if (q.kind !== "multi") assert.ok(q.key, q.id);
+    if (q.kind !== "multi" && q.kind !== "exists") assert.ok(q.key, q.id);
     assert.ok(Q.CAT_BY[q.cat], q.id + " category");
   });
 });
@@ -361,4 +361,44 @@ test("T9 timetable stops missing in OSM", () => {
   const els = [{ t: "n", id: 1, lat: 37.9802, lon: 23.7201, tags: { highway: "bus_stop" } }, { t: "n", id: 2, lat: 37.981, lon: 23.72, tags: { amenity: "bench" } }];
   assert.deepEqual(Q.gtfsGaps(stops, els).map((s) => s.id), ["200"]);
   assert.deepEqual(Q.gtfsGaps(stops, { n1: els[0] }, 200).map((s) => s.id), []);
+});
+
+test("wave E6: Still there? only after years unchecked; Still there sets check_date; never new; ways never", () => {
+  const ex = Q.BY_ID.exists_things, vend = Q.BY_ID.exists_vending;
+  const now = Date.UTC(2026, 11, 21);
+  const b = (tags, extra) => Object.assign({ t: "n", id: 7, lat: 1, lon: 2, tags }, extra || {});
+  assert.equal(Q.state(ex, b({ amenity: "bench" }), now), null, "no date at all: not asked");
+  assert.equal(Q.state(ex, b({ amenity: "bench", check_date: "2024-05-01" }), now), null, "checked 2 years ago");
+  assert.equal(Q.state(ex, b({ amenity: "bench", check_date: "2021-05-01" }), now), "recheck");
+  assert.equal(Q.state(ex, b({ amenity: "bench" }, { ts: Date.UTC(2020, 0, 1) }), now), "recheck", "last edit counts");
+  assert.equal(Q.state(ex, b({ amenity: "bench", check_date: "2021-05-01" }, { t: "w" }), now), null, "only nodes");
+  assert.equal(Q.state(vend, b({ amenity: "vending_machine", check_date: "2024-06-01" }), now), "recheck", "machines: 2 years");
+  assert.equal(Q.state(vend, b({ amenity: "vending_machine", vending: "parking_tickets", check_date: "2020-06-01" }), now), null);
+  const r = Q.answerSet(ex, b({ amenity: "bench", check_date: "2021-05-01" }), "same", now);
+  assert.deepEqual(r.set, { check_date: "2026-12-21" });
+  assert.equal(Q.answerSet(ex, b({ amenity: "bench", check_date: "2025-05-01" }), "same", now), null, "not due: nothing to confirm");
+  assert.equal(Q.answerSet(ex, b({ amenity: "bench", check_date: "2021-05-01" }), "yes", now), null);
+  assert.equal(Q.what(b({ amenity: "post_box" }), "el"), "γραμματοκιβώτιο");
+  assert.equal(Q.what(b({ emergency: "defibrillator" }), "en"), "defibrillator");
+  const open = Q.openQuests([b({ amenity: "bench", backrest: "yes", check_date: "2021-01-01" })], { now }).map((x) => x.q.id + ":" + x.mode);
+  assert.ok(open.includes("exists_things:recheck"), JSON.stringify(open));
+});
+
+test("wave E6: offline areas: box of ~1.5 km, kept file checked, bigger Overpass ask", () => {
+  const b = Q.areaBox(37.98, 23.72, 1.5);
+  assert.ok(Math.abs((b[2] - b[0]) * 111.32 - 1.5) < 0.01, "1.5 km tall");
+  assert.ok(Math.abs((b[3] - b[1]) * 111.32 * Math.cos(37.98 * Math.PI / 180) - 1.5) < 0.01, "1.5 km wide");
+  assert.equal(Q.areaBox(0, 0, 50)[2] - Q.areaBox(0, 0, 50)[0] > 0.03, false, "at most 3 km");
+  assert.ok(Q.areaHas({ bbox: b }, 37.98, 23.72) && !Q.areaHas({ bbox: b }, 37.99, 23.72));
+  const a = Q.normArea({ v: 1, id: "abcd1234", bbox: b, at: 5, els: [
+    { t: "n", id: 1, lat: 37.98, lon: 23.72, tags: { amenity: "bench" }, ts: 3 },
+    { t: "x", id: 2, lat: 37.98, lon: 23.72, tags: {} }, { t: "n", id: -1, lat: 1, lon: 1, tags: {} }, null] });
+  assert.equal(a.els.length, 1);
+  assert.equal(Q.normArea({ v: 1, id: "../x", bbox: b, els: [] }), null, "file name stays safe");
+  assert.equal(Q.normArea({ v: 1, id: "abcd1234", bbox: [1, 1, 0, 2], els: [] }), null);
+  assert.match(Q.overpassQuery(b[0], b[1], b[2], b[3], [], Q.AREA_MAX), /^\[out:json\]\[timeout:90\].*out meta center qt 20000;$/);
+  assert.match(Q.overpassQuery(b[0], b[1], b[2], b[3], []), /\[timeout:25\].*qt 3000;$/);
+  const many = { elements: Array.from({ length: 5000 }, (_, i) => ({ type: "node", id: i + 1, lat: 1, lon: 1, tags: {} })) };
+  assert.equal(Q.parseOverpass(many).length, 3000);
+  assert.equal(Q.parseOverpass(many, Q.AREA_MAX).length, 5000);
 });

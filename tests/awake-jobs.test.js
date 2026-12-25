@@ -52,6 +52,5 @@ test("Studio renders, Photo Lab batches and long syncs hold a job and let go", (
 test("EN, EL and DE strings", () => {
   for (const k of ["qs.awake.jobs", "qs.awake.job"]) {
     assert.strictEqual((read("translations.js").match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(read("i18n/de/shell.js"), new RegExp('"' + k.replace(/\./g, "\\.") + '":'));
   }
 });

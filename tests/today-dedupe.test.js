@@ -30,6 +30,5 @@ test("the evening card comes after the command bar, Needs you and the number row
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("the one place for your tasks") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("το ένα σημείο για τις εργασίες σου") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("der eine Ort für deine Aufgaben") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-49") >= 0);
 });

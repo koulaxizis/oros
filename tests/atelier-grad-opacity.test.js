@@ -59,9 +59,8 @@ test("every painter and the panel use the stops; the scrim button and strings ar
   const p = read("atelier/panels.js");
   assert.match(p, /t\("col\.scrim"\)/);
   assert.match(p, /x\.ax\.g = \{ a: "#000000", b: "#000000", ang: 180, oa: 0, ob: 75 \}/);
-  const core = read("atelier/core.js"), de = read("i18n/de/atelier.js");
+  const core = read("atelier/core.js");
   for (const k of ["col.oa", "col.ob", "col.scrim"]) {
     assert.equal(core.split('"' + k + '"').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '"'), k + " DE");
   }
 });

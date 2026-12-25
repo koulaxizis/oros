@@ -37,10 +37,8 @@ test("the widget: layout, money rules, no markup strings, the claude.ai link onl
   assert.match(w, /lk\.rel = "noopener noreferrer"/);
   assert.match(w, /__orosOpenAt\("settings", \{ section: "services", item: "gate-wait" \}\)/);
   assert.match(js, /if \(id === "ai"\) return aiWidget\(it, res\);/);
-  const de = read("i18n/de/today.js");
   ["w.ai", "d.ai", "ai.open", "ai.est", "ai.tok", "ai.near", "ai.over", "ai.web", "ai.tav", "ai.none", "ai.gate", "ai.wait", "ai.see", "ai.limits"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   assert.match(read("today/help.en.txt"), /## AI use/);
   assert.match(read("today/help.el.txt"), /## Χρήση AI/);

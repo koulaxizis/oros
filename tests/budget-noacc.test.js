@@ -83,15 +83,13 @@ test("banklive, bankui and the Overview use it; every string in EN, EL and DE", 
   assert.match(read("budget/banklive.js"), /B\.adopts\(plan, row\.ac\)/);
   assert.match(read("budget/banklive.js"), /A\.addEntries\(add, t\("got", \{ n: add\.length \}\), adopt\)/);
   assert.match(read("budget/bankui.js"), /B\.adopts\(st\.plan, st\.ac\)/);
-  const ov = read("budget/overviewui.js"), de = read("i18n/de/budget.js");
+  const ov = read("budget/overviewui.js");
   assert.match(ov, /function noAccSheet\(mk\)/);
   const keys = ["ov.naTip", "ov.naDupsS", "ov.naWhat", "ov.naDups", "ov.naDupsHint", "ov.naIn", "ov.naDrop", "ov.naRest",
     "ov.naRestHint", "ov.naPick", "ov.naTo", "ov.naMove", "ov.naList", "ov.naNone", "ov.naMore"];
   for (const k of keys) {
     assert.equal(ov.split('"' + k + '"').length - 1, 3, k + " EN + EL + use");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
-  for (const k of ["dup_noacc", "flt.noAcc", "na.gone", "na.moved"]) assert.ok(de.includes('"' + k + '":'), k + " DE");
 });
 
 test("plan (BK-GONE, 6.04.01): a line read without an account and deleted stays deleted when read for one", () => {

@@ -248,10 +248,8 @@ test("wiring: Studio loads the catalog on the first request and writes through i
   const sw = read("sw.js");
   ["studio/commands.js", "studio/assist.js"].forEach((x) => assert.ok(sw.includes('"' + x + '"'), x));
   assert.ok(!read("studio/index.html").includes("commands.js"), "loaded on first use");
-  const de = read("i18n/de/studio.js");
   ["as.done", "as.done1", "as.done0", "as.bad", "as.undone", "as.changed", "as.gone"].forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -262,7 +260,6 @@ test("wiring: the Assistant reads Studio, and the card speaks of tracks and clip
   assert.match(as, /studio: \{ mod: "StudioCommands", data: "oros-studio-data", prefs: "oros-studio-prefs", open: "cur", view: 1 \}/);
   assert.match(as, /s\.op === "remove" \|\| s\.op === "delpages" \|\| s\.op === "deltrack"/, "deleting tracks asks once more");
   assert.equal(C.EDIT_APP.studio.noun, "project");
-  const de = read("i18n/de/assistant.js");
   const has = (k) => (as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length === 2;
   const keys = ["ed.will.studio", "ed.did.studio", "ed.sureDel.studio"];
   ["noTrack", "noTracks", "maxTracks", "noClips", "maxClips", "short", "drums", "range", "noLoop"].forEach((n) => keys.push("ed.note." + n));
@@ -279,7 +276,6 @@ test("wiring: the Assistant reads Studio, and the card speaks of tracks and clip
   }));
   keys.forEach((k) => {
     assert.ok(has(k), "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   assert.match(as, /\|mute\|solo\|loop\|inst[a-z|]*\)\$\/\.test\(k\)\) return edT\(app, "ed\.v\."/, "the card names these values");
   assert.match(as, /\(\(st\.op === "add" \|\| st\.op === "addtrack"\) && k === "what"\)/);

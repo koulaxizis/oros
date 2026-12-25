@@ -102,9 +102,7 @@ test("wiring: follow-core before tracks, alerts, voice hook, strings", () => {
   const STR = vm.runInNewContext("(" + m[1] + ")", {});
   const fw = Object.keys(STR.en).filter(k => /^trk\.fw\./.test(k));
   assert.ok(fw.length >= 15);
-  const de = read("i18n/de/maps.js");
-  fw.forEach(k => { assert.ok(STR.el[k], "el " + k); assert.ok(de.indexOf('"' + k + '"') >= 0, "de " + k); });
+  fw.forEach(k => { assert.ok(STR.el[k], "el " + k); });
   assert.match(read("maps/help.en.txt"), /Follow the other way/);
   assert.match(read("maps/help.el.txt"), /Ακολούθησε αντίστροφα/);
-  assert.match(read("i18n/de/help/maps.txt"), /In Gegenrichtung folgen/);
 });

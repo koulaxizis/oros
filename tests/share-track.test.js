@@ -115,7 +115,6 @@ test("Music: Share in the song menu and full player, receivers addRef / findSong
   assert.match(m, /if \(!r\.p && \(isOpen\(r\) \|\| r\.s === "ln"\)\)/);
   ["m.share", "sh.title", "sh.name", "sh.file", "sh.fileSub", "sh.big", "sh.fileNo", "sh.send", "sh.ready", "sh.none"].forEach((k) => {
     assert.equal((m.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(src("i18n/de/music.js").indexOf('"' + k + '":') >= 0, k + " DE");
   });
 });
 
@@ -128,7 +127,6 @@ test("Send window: Send with row (all kinds), plain web share pages, public post
   assert.match(s, /text: K\.shareLine\(env, lang\(\)\)/);
   ["imHead", "imPost", "mastoQ", "mastoPh", "mastoBad", "mastoGo", "sms"].forEach((k) => {
     assert.equal((s.match(new RegExp("\\b" + k + ": \"", "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(src("i18n/de/share.js").indexOf('"' + k + '":') >= 0, k + " DE");
   });
 });
 
@@ -167,6 +165,5 @@ test("tracks: an album / playlist keeps each song by the song rules, Music recei
   assert.match(m, /if \(tg\.addList && typeof tg\.addList === "object"\) \{ addListTarget\(tg\.addList\); return; \}/);
   assert.match(m, /\[t\("m\.share"\), function \(\) \{ shareList\(p\.n, "pl"/);
   assert.match(m, /\[t\("m\.share"\), function \(\) \{ shareList\(al\.n, "al", al\.a, "", al\.list, ""\); \}\]/);
-  ["sh.playAll", "sh.savePl"].forEach((k) => assert.ok(src("i18n/de/music.js").indexOf('"' + k + '":') >= 0, k));
   assert.match(src("share/view.js"), /function renderTracks/);
 });

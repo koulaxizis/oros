@@ -173,3 +173,68 @@ test("Today (N9): a series with mails late by more than a day is a task for toda
   const ok = data([sub("a@x.gr", { sq: { "ser-1": [1, NOW - DAY, NOW - 2 * DAY] } })]);
   assert.equal(P.collect(Object.assign({}, ctx, { readRaw: () => JSON.stringify(ok) })).filter((r) => /^serlate-/.test(r.id)).length, 0);
 });
+
+test("buy series (N2): orders after it was turned on start it on the order day; first only; again after N months", () => {
+  const L = Object.assign({}, LIST, { buyAt: NOW - 3600e3, buyAcct: "woo00001" });
+  const BUY = { id: "ser-3", m: 1, list: "list-1", name: "Thanks", on: NOW - 10 * DAY, trig: "buy", again: 6, steps: [{ tpl: "tpl-1", d: 2 }] };
+  const d = data([
+    sub("new@x.gr", { src: "csv", bn: 1, bs: 1500, bf: NOW - DAY, bl: NOW - DAY }),
+    sub("old@x.gr", { src: "csv", bn: 3, bs: 4500, bf: NOW - 400 * DAY, bl: NOW - 5 * DAY }),
+    sub("before@x.gr", { src: "csv", bn: 1, bs: 900, bf: NOW - 15 * DAY, bl: NOW - 15 * DAY }),
+    sub("none@x.gr", { src: "csv" })
+  ], [BUY], { lists: [L] });
+  assert.deepEqual(C.serMoves(d, NOW).map((m) => [m.id, m.v]).sort(),
+    [[id("new@x.gr"), [0, 0, NOW - DAY]], [id("old@x.gr"), [0, 0, NOW - 5 * DAY]]].sort());
+  // first only: the returning customer is left out
+  const first = data(d.subs, [Object.assign({}, BUY, { first: 1 })], { lists: [L] });
+  assert.deepEqual(C.serMoves(first, NOW).map((m) => m.id), [id("new@x.gr")]);
+  // purchases not read in the last 3 days: nobody
+  const stale = data(d.subs, [BUY], { lists: [Object.assign({}, L, { buyAt: NOW - 4 * DAY })] });
+  assert.deepEqual(C.serMoves(stale, NOW), []);
+  // finished; a new order 7 months later starts it again, one 2 months later does not
+  const done = (bl) => data([sub("new@x.gr", { src: "csv", bn: 2, bs: 3000, bf: NOW - 300 * DAY, bl, sq: { "ser-3": [1, NOW - 200 * DAY, NOW - 210 * DAY] } })], [BUY], { lists: [L] });
+  assert.deepEqual(C.serMoves(done(NOW - DAY), NOW).map((m) => m.v), [[0, NOW - 200 * DAY, NOW - DAY]]);
+  assert.deepEqual(C.serMoves(done(NOW - 150 * DAY), NOW), []);
+  assert.equal(C.normSer(Object.assign({}, BUY, { first: 1 })).again, undefined);
+});
+
+test("win-back series (N3): no order for N months, once each, at most `day` a day, ordering again stops it", () => {
+  const L = Object.assign({}, LIST, { buyAt: NOW - 3600e3, buyAcct: "woo00001" });
+  const IDLE = { id: "ser-4", m: 1, list: "list-1", name: "Back", on: NOW - DAY, trig: "idle", months: 12, day: 2, steps: [{ tpl: "tpl-1", d: 0 }, { tpl: "tpl-2", d: 7 }] };
+  const subs = ["a", "b", "c"].map((k, i) => sub(k + "@x.gr", { src: "csv", bn: 1, bs: 100, bf: NOW - (400 + i) * DAY, bl: NOW - (400 + i) * DAY }))
+    .concat([sub("recent@x.gr", { src: "csv", bn: 1, bs: 100, bf: NOW - 30 * DAY, bl: NOW - 30 * DAY }), sub("never@x.gr", { src: "csv" })]);
+  const d = data(subs, [IDLE], { lists: [L] });
+  const mv = C.serMoves(d, NOW);
+  assert.deepEqual(mv.map((m) => m.id), [id("c@x.gr"), id("b@x.gr")], "the longest gone first, 2 a day");
+  C.applyMoves(d, mv);
+  assert.deepEqual(C.serMoves(d, NOW + 3600e3), [], "today's room is used");
+  assert.deepEqual(C.serMoves(d, NOW + DAY + 1).map((m) => m.id), [id("a@x.gr")]);
+  // c orders again: no more of the series
+  C.sub(d, id("c@x.gr")).bl = NOW + 1000;
+  assert.deepEqual(C.serMoves(d, NOW + 2000).filter((m) => m.id === id("c@x.gr")).map((m) => m.v[0]), [-1]);
+  assert.deepEqual(C.normSer({ id: "ser-5", list: "list-1", trig: "idle", months: 1, day: 9999, steps: [{ tpl: "tpl-1", d: 0 }] }).months, 12);
+});
+
+test("refreshBuys: the sending device reads the shop's orders once a day for lists with order series", async () => {
+  const { sandbox } = require("./newsletter-sandbox.js");
+  const T = Date.now();
+  const L = Object.assign({}, LIST, { clnDev: "devaaa1", buyAt: T - 2 * DAY, buyAcct: "woo00001", buyCur: "EUR" });
+  const BUY = { id: "ser-3", m: 1, list: "list-1", name: "Thanks", on: T - 10 * DAY, trig: "buy", steps: [{ tpl: "tpl-1", d: 2 }] };
+  const S = await sandbox(C.normalize({ ver: 1, chans: [], lists: [L], issues: [], tpls: TPLS, supp: [], sers: [BUY],
+    subs: [{ id: C.subId("list-1", "a@x.gr"), m: 1, list: "list-1", email: "a@x.gr", tags: [], src: "csv", at: 1, conf: 1 }] }));
+  const calls = [];
+  const Lk = {
+    list: () => [{ id: "woo00001", p: "woo" }],
+    statusCode: (r) => (r && r.status === 200 ? "" : "server"),
+    call: (acct, reqs) => { calls.push(reqs.map((q) => q.path)); return Promise.resolve(reqs.map((q) => q.path.startsWith("/data") ? { status: 200, data: { code: "EUR" } }
+      : { status: 200, data: [{ status: "completed", billing: { email: "A@x.gr" }, total: "12.50", date_created_gmt: new Date(T - DAY).toISOString().slice(0, 19) }] })); }
+  };
+  const res = await S.E.refreshBuys(Lk, T);
+  assert.equal(JSON.stringify(res.map((o) => [o.n, o.ch])), "[[1,1]]");
+  const out = C.normalize(S.read());
+  assert.equal(C.sub(out, C.subId("list-1", "a@x.gr")).bn, 1);
+  assert.equal(C.list(out, "list-1").buyAt, T);
+  assert.equal((await S.E.refreshBuys(Lk, T + 3600e3)).length, 0, "once a day");
+  assert.equal(calls.length, 1);
+  S.engine.stop();
+});

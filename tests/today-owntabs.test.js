@@ -52,14 +52,12 @@ test("the Dashboard: own tabs in the bar, cards by membership, lists unfiltered,
 });
 
 test("strings in EN, EL and DE; help; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["ot.title", "ot.hint", "ot.name", "ot.n", "ot.del", "ot.deleted", "ot.full", "ot.ph", "ot.new", "ot.add", "ot.added", "ot.in", "ot.empty"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Your tabs`/);
   assert.match(read("today/help.el.txt"), /`Οι καρτέλες σου`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Deine Tabs`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-68 · Πίνακας proposal 13/);
 });
 

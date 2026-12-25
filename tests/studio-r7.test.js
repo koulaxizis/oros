@@ -26,7 +26,7 @@ test("shades: a folder's tracks lighter to darker around its colour; hex round t
 });
 
 test("Studio: the track menu, exact colours, views, strings, help", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html");
   for (const id of ["vw-btn", "vw-dlg", "vw-list", "vw-close", "track-rgb", "track-rgb-any"]) assert.ok(html.includes('id="' + id + '"'), id);
   assert.match(js, /var hd = e\.target\.closest && e\.target\.closest\("\.row\.track > \.head"\);/);
   assert.match(js, /setTrack\(tr\.id, \{ color: v, rgb: undefined \}\)/, "a swatch replaces an exact colour");
@@ -36,9 +36,7 @@ test("Studio: the track menu, exact colours, views, strings, help", () => {
   const keys = [...new Set((js.match(/"(trm|vw)\.[a-zA-Z]+"/g) || []).map((s) => s.slice(1, -1)))].concat(["trm.exact", "vw.btn", "vw.title", "vw.hint", "ac.views", "ac.view1", "ac.viewSave5", "ac.tMenu"]);
   for (const k of new Set(keys)) {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(read("studio/help.en.txt").includes("## Views and track colours"));
   assert.ok(read("studio/help.el.txt").includes("## Όψεις και χρώματα καναλιών"));
-  assert.ok(read("i18n/de/help/studio.txt").includes("## Ansichten und Spurfarben"));
 });

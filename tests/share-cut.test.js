@@ -138,7 +138,4 @@ test("the share page shows the cut message with how much arrived, in every langu
   assert.match(v, /r\.error === "cut"/);
   assert.equal((v.match(/cutLink: "/g) || []).length, 2, "EN + EL");
   assert.equal((v.match(/cutLinkInfo: "[^"]*\{n\}[^"]*\{e\}/g) || []).length, 2);
-  const de = fs.readFileSync(path.join(ROOT, "i18n/de/share.js"), "utf8");
-  assert.match(de, /"cutLink": "/);
-  assert.match(de, /"cutLinkInfo": "[^"]*\{n\}[^"]*\{e\}/);
 });

@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const js = read("today/today.js"), attn = read("today/attn.js"), de = read("i18n/de/today.js");
+const js = read("today/today.js"), attn = read("today/attn.js");
 const L = require("../today/layout.js");
 
 test("18: three or more lines of one outside source fold; orOS tasks never", () => {
@@ -21,7 +21,6 @@ test("19: the feeds card has no forms; Settings › Sources has them", () => {
   assert.match(attn, /if \(noForm\) return sec;/);
   assert.match(js, /openSources: function \(\) \{ setPane = "src"; settingsDialog\(\); \}/);
   assert.equal(js.split('"f.settings": "').length, 3);
-  assert.ok(de.indexOf('"f.settings": "') >= 0);
 });
 
 test("20: no clock in the default and work profiles", () => {
@@ -40,6 +39,5 @@ test("21: a short row is filled to the edge (since BR-TODAY-54 by layout.js pack
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("glarolykoi.net · 4") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("Ρυθμίσεις › Πηγές") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("Einstellungen › Quellen") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-52") >= 0);
 });

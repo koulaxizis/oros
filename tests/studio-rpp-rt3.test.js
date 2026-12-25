@@ -48,7 +48,7 @@ test("RT3: the menu asks before it changes the project", () => {
 });
 
 test("RT3: the Studio help links both scripts", () => {
-  for (const f of ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"]) {
+  for (const f of ["studio/help.en.txt", "studio/help.el.txt"]) {
     const h = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
     assert.match(h, /useoros\.online\/studio\/reaper\/orOS-Studio\.lua/, f);
     assert.match(h, /useoros\.online\/studio\/reaper\/orOS-Studio-lock\.lua/, f);

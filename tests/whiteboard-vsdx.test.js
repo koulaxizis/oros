@@ -58,9 +58,8 @@ test("vsdx: not a zip, a zip without Visio pages, and too big are refused", asyn
 
 test("the app opens .vsdx through the same item, loads the zip reader on use, and says .vsd needs saving as .vsdx", () => {
   const app = fs.readFileSync(path.join(__dirname, "../whiteboard/app.js"), "utf8");
-  const de = fs.readFileSync(path.join(__dirname, "../i18n/de/whiteboard.js"), "utf8");
   assert.match(app, /loadScript\("\.\.\/designkit\/zipin\.js"\)/);
   assert.match(app, /D\.readVsdx\(f, newId\)/);
-  assert.equal((app.match(/"dio\.vsd":/g) || []).length, 2); assert.ok(de.includes('"dio.vsd":'));
+  assert.equal((app.match(/"dio\.vsd":/g) || []).length, 2); 
   ["en", "el"].forEach((l) => assert.match(fs.readFileSync(path.join(__dirname, "../whiteboard/help." + l + ".txt"), "utf8"), /\.vsdx/));
 });

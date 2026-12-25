@@ -156,5 +156,4 @@ test("the morph is wired into the editor, Present, video / GIF, and its strings 
   assert.match(read("atelier/index.html"), /<script src="morph\.js\?v=[^"]+"><\/script>/);
   assert.match(read("sw.js"), /"atelier\/morph\.js"/);
   ["an.tr.morph", "an.morphHint"].forEach((k) => assert.equal(core.split('"' + k + '"').length - 1, 2, k));
-  assert.match(read("i18n/de/atelier.js"), /"an\.tr\.morph"/);
 });
