@@ -151,7 +151,7 @@
       }
       return out;
     },
-    // Πίνακας Λ9 (BR-TODAY-87, Chris 2026-12-23): the stage of the next
+    // Πίνακας Λ9 (BR-TODAY-88, Chris 2026-12-23): the stage of the next
     // live job. Your own events (series included, household calendars
     // too) from today to `days` days on (1–60), with their label's
     // name, earliest first, ≤ 20: { id, date, start, end, title, place,

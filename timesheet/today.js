@@ -110,7 +110,7 @@
       Object.keys(t).forEach(function (k) { ms += t[k]; });
       return { ms: ms };
     },
-    // Πίνακας Λ25 (BR-TODAY-87): the week's hourglass. ms per day
+    // Πίνακας Λ25 (BR-TODAY-88): the week's hourglass. ms per day
     // between two days (inclusive; a running timer up to now) and the
     // daily goal in minutes (0 = none). Read-only, no score.
     days: function (ctx, from, to) {

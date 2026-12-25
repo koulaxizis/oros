@@ -1,4 +1,4 @@
-// Πίνακας Λ5–Λ28 (BR-TODAY-87): the Village rows on the Dashboard.
+// Πίνακας Λ5–Λ28 (BR-TODAY-88): the Village rows on the Dashboard.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -201,5 +201,5 @@ test("words in EN and EL, help in both, Bible", () => {
   L.VILLAGE.forEach((id) => { assert.ok(en.indexOf('"w.' + id + '":') > 0 && en.indexOf('"d.' + id + '":') > 0, id); });
   assert.match(read("today/help.en.txt"), /`Listening corner`/);
   assert.match(read("today/help.el.txt"), /`Γωνιά ακρόασης`/);
-  assert.match(read("OROS_BIBLE.md"), /BR-TODAY-87 · the Village rows/);
+  assert.match(read("OROS_BIBLE.md"), /BR-TODAY-88 · the Village rows/);
 });

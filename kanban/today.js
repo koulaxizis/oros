@@ -49,7 +49,7 @@
         };
       }).concat(starts);
     },
-    // Πίνακας Λ26 (BR-TODAY-87, Chris 2026-12-23): a notice board per
+    // Πίνακας Λ26 (BR-TODAY-88, Chris 2026-12-23): a notice board per
     // board. The boards that are not archived (templates left out), in
     // their order, ≤ 12: id, name, each column's name and card count,
     // and the cards late or due today outside the last column.

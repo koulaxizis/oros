@@ -688,7 +688,7 @@
                  done: !!e.done, undo: here && !!e.undo };
       });
   }
-  // ---------- Πίνακας Λ5–Λ28 (BR-TODAY-87, Chris 2026-12-23 «Ναι σε όλα») ----------
+  // ---------- Πίνακας Λ5–Λ28 (BR-TODAY-88, Chris 2026-12-23 «Ναι σε όλα») ----------
   // The rows the Village (Claude/Κοινό/shared/office) shows too, from
   // orOS's own apps: each runs one provider method with the summary's
   // switches; null when that app is off or has no such method.

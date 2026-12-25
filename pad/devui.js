@@ -474,24 +474,31 @@
     }
 
     // ----- the side panel -----
+    // A panel that holds something running (Run, RUN-1) says what to do
+    // when it goes away: closed, or replaced by another tool.
+    var leave = null;
+    function runLeave() { var f = leave; leave = null; if (f) { try { f(); } catch (e) { /* gone anyway */ } } }
     function closeDev() {
       var p = $("dev");
       if (!p || p.hidden) return;
       p.hidden = true;
       rxStop();
+      runLeave();
       document.body.classList.remove("dv-on");
       $("dev-body").textContent = "";
       if (V()) V().focus();
     }
     // build(body) fills it. The panel shows a copy of the moment it opened.
-    function showDev(title, build) {
+    function showDev(title, build, onLeave) {
       rxStop();
+      runLeave();
       H.previewOff();
       H.closeCompare();
       $("dev-title").textContent = title;
       var body = $("dev-body");
       body.textContent = "";
       build(body);
+      leave = onLeave || null;
       $("dev").hidden = false;
       document.body.classList.add("dv-on");
       body.scrollTop = 0;
@@ -867,6 +874,6 @@
       loadDev();   // ready for the next time (the suggestion row needs it)
     }
 
-    return { toolsMenu: toolsMenu, closeDev: closeDev };
+    return { toolsMenu: toolsMenu, closeDev: closeDev, showDev: showDev, devNote: devNote, loadScript: loadScript, copyText: copyText };
   };
 })();

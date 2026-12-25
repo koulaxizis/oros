@@ -258,7 +258,8 @@
   // A chart goes out as its picture (the same one the slide shows).
   function chartPicXml(it, id, rid) {
     var op = it.op === undefined ? 100 : it.op;
-    return "<p:pic>" + nv("Pic", id, "Chart " + id, "<p:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></p:cNvPicPr>", "", it.ch.ttl || "") +
+    var alt = it.k === "math" ? it.mt.x : it.ch.ttl || "";   // AUT-5: an equation's alt text is its LaTeX
+    return "<p:pic>" + nv("Pic", id, (it.k === "math" ? "Equation " : "Chart ") + id, "<p:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></p:cNvPicPr>", "", alt) +
       "<p:blipFill><a:blip r:embed=\"" + rid + "\">" + (op < 100 ? "<a:alphaModFix amt=\"" + int(op * 1000) + "\"/>" : "") + "</a:blip>" +
       "<a:stretch><a:fillRect/></a:stretch></p:blipFill>" +
       "<p:spPr>" + xfrm(it.x, it.y, it.w, it.h, 0) + prst("rect") + lnXml(it, op) + "</p:spPr></p:pic>";
@@ -410,8 +411,8 @@
     var theme = C().themeById(deck.th);
     C().deckSlides(data, deckId).forEach(function (s) {
       C().slideItems(data, s.id).forEach(function (it) {
-        if (it.k !== "chart") return;
-        var spec = D().chartSpec(it, theme, s.bg, lang);
+        if (it.k !== "chart" && it.k !== "math") return;
+        var spec = it.k === "math" ? D().mathSpec(it, theme) : D().chartSpec(it, theme, s.bg, lang);
         out[D().chartKey(spec)] = spec;
       });
     });
@@ -459,8 +460,8 @@
         else if (it.k === "shape") xml = shapeXml(it, id);
         else if (it.k === "line") xml = lineXml(it, id);
         else if (it.k === "table") xml = tableXml(it, id, theme);
-        else if (it.k === "chart") {
-          var key = D().chartKey(D().chartSpec(it, theme, s.bg, opts.lang));
+        else if (it.k === "chart" || it.k === "math") {
+          var key = D().chartKey(it.k === "math" ? D().mathSpec(it, theme) : D().chartSpec(it, theme, s.bg, opts.lang));
           if (!media[key]) out.missing++;
           else { xml = chartPicXml(it, id, rid(key, media[key])); out.pictures++; }
         } else if (it.k === "image") {

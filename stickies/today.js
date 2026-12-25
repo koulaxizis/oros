@@ -63,7 +63,7 @@
       });
       return rows;
     },
-    // Πίνακας Λ24 (BR-TODAY-87, Chris 2026-12-23): the notes on the
+    // Πίνακας Λ24 (BR-TODAY-88, Chris 2026-12-23): the notes on the
     // fridge. The live notes (not faded), newest first, ≤ 12: id, the
     // first line (≤ 80), the colour, whether it rings. Read-only.
     notes: function (ctx) {
