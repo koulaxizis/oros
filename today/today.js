@@ -217,6 +217,12 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.coupons": "Coupons", "d.coupons": "Your shop's active coupons: how often each was used this month and this year, the discount it gave, uses left and the last day",
+      "cp.use": "{n} uses this month", "cp.use1": "1 use this month", "cp.yr": "{n} this year", "cp.disc": "{a} off this month", "cp.left": "{n} uses left", "cp.left1": "1 use left",
+      "cp.ends": "ends {d}", "cp.soon": "ends {d}, soon", "cp.none": "No active coupons", "cp.old": "Your shop sends its coupons with Store Pulse 1.11 and orOS Connect 1.10",
+      "w.carts": "Abandoned carts", "d.carts": "Carts left with products for over an hour, counted by your shop without names or emails: how many and their value",
+      "ct.wk": "Last 7 days", "ct.mo": "This month", "ct.line": "{n} carts · {a}", "ct.line1": "1 cart · {a}", "ct.zero": "none", "ct.since": "Counted since {d}",
+      "ct.off": "Cart counting is off in Store Pulse's settings", "ct.nos": "This site has no WooCommerce sessions to count", "ct.old": "Your shop counts abandoned carts with Store Pulse 1.11 and orOS Connect 1.10",
       "w.report": "Your week", "d.report": "This week from Monday against all of last week: money in and out, invoiced, shop sales, hours and habits. On Sunday it is the week's report",
       "rp.sun": "Sunday report", "rp.range": "{a} – {b}", "rp.in": "Money in", "rp.out": "Money out", "rp.inv": "Invoiced", "rp.shop": "Shop sales",
       "rp.orders": "{n} orders", "rp.orders1": "1 order", "rp.hours": "Hours tracked", "rp.habits": "Habit check-ins", "rp.last": "last week {v}",
@@ -542,6 +548,12 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.coupons": "Κουπόνια", "d.coupons": "Τα ενεργά κουπόνια του καταστήματός σου: πόσες φορές χρησιμοποιήθηκε το καθένα αυτόν τον μήνα και φέτος, την έκπτωση που έδωσε, πόσες χρήσεις μένουν και την τελευταία μέρα",
+      "cp.use": "{n} χρήσεις αυτόν τον μήνα", "cp.use1": "1 χρήση αυτόν τον μήνα", "cp.yr": "{n} φέτος", "cp.disc": "{a} έκπτωση αυτόν τον μήνα", "cp.left": "μένουν {n} χρήσεις", "cp.left1": "μένει 1 χρήση",
+      "cp.ends": "λήγει {d}", "cp.soon": "λήγει {d}, σύντομα", "cp.none": "Κανένα ενεργό κουπόνι", "cp.old": "Το κατάστημα στέλνει τα κουπόνια του με το Store Pulse 1.11 και το orOS Connect 1.10",
+      "w.carts": "Εγκαταλελειμμένα καλάθια", "d.carts": "Καλάθια που έμειναν με προϊόντα πάνω από μία ώρα, μετρημένα από το κατάστημά σου χωρίς ονόματα ή email: πόσα και η αξία τους",
+      "ct.wk": "Τελευταίες 7 μέρες", "ct.mo": "Αυτόν τον μήνα", "ct.line": "{n} καλάθια · {a}", "ct.line1": "1 καλάθι · {a}", "ct.zero": "κανένα", "ct.since": "Μετράει από {d}",
+      "ct.off": "Η μέτρηση καλαθιών είναι κλειστή στις ρυθμίσεις του Store Pulse", "ct.nos": "Αυτός ο ιστότοπος δεν έχει συνεδρίες WooCommerce για μέτρηση", "ct.old": "Το κατάστημα μετρά τα εγκαταλελειμμένα καλάθια με το Store Pulse 1.11 και το orOS Connect 1.10",
       "w.report": "Η εβδομάδα σου", "d.report": "Αυτή η εβδομάδα από τη Δευτέρα απέναντι σε όλη την προηγούμενη: έσοδα και έξοδα, τιμολογήσεις, πωλήσεις καταστήματος, ώρες και συνήθειες. Την Κυριακή είναι η αναφορά της εβδομάδας",
       "rp.sun": "Αναφορά Κυριακής", "rp.range": "{a} – {b}", "rp.in": "Έσοδα", "rp.out": "Έξοδα", "rp.inv": "Τιμολογήσεις", "rp.shop": "Πωλήσεις καταστήματος",
       "rp.orders": "{n} παραγγελίες", "rp.orders1": "1 παραγγελία", "rp.hours": "Ώρες εργασίας", "rp.habits": "Συνήθειες που έγιναν", "rp.last": "προηγ. εβδομάδα {v}",
@@ -1012,6 +1024,18 @@
       localStorage.setItem("oros-today-consign", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["consign"], ["runout", "pre", "titles"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposals 18 and 19: Coupons and Abandoned carts join a
+  // saved layout once, after Cancellations and refunds.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-coupons")) return;
+      localStorage.setItem("oros-today-coupons", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["coupons", "carts"], ["returns", "daily", "week", "titles"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1882,6 +1906,8 @@
     if (id === "sync") return syncWidget(it);
     if (id === "gatechg") return gatechgWidget(it);
     if (id === "returns") return returnsWidget(it, res);
+    if (id === "coupons") return couponsWidget(it, res);
+    if (id === "carts") return cartsWidget(it, res);
     if (id === "consign") return consignWidget(it);
     if (id === "mailcli") return mailcliWidget(it);
     if (id === "news") return newsWidget(it);
@@ -4785,6 +4811,77 @@
     return box;
   }
 
+  // ---------- Πίνακας proposals 18 and 19 (BR-TODAY-87): coupons and abandoned carts ----------
+  // Store Pulse 1.11.0 through orOS Connect 1.10.0 (shop provider
+  // stats coupons / carts): the active coupons by code with their uses,
+  // discount, uses left and last day; the carts left with products,
+  // counted by the shop without any personal data (counts and value).
+  // Read only, no action: the shop's own admin handles coupons.
+  function cpErr(box, x, key, old) {
+    var e = x[key];
+    box.appendChild(el("div", "more", t(e === "sp_carts_off" ? "ct.off" : e === "sp_no_sessions" ? "ct.nos" : old)));
+  }
+  function couponsWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "cp-w", t("w.coupons"), "");
+    var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return x.coupons || x.couponsErr; }); });
+    if (st !== false) return st;
+    var today = res.today || "", soon = "";
+    try { var d = new Date(today + "T12:00:00"); d.setDate(d.getDate() + 14); soon = d.toISOString().slice(0, 10); } catch (e) {}
+    var shops = r.shop.shops.filter(function (x) { return x.coupons || x.couponsErr; });
+    shops.forEach(function (x) {
+      var name = x.site || x.a, cur = x.cur || "EUR";
+      if (shops.length > 1) box.appendChild(el("div", "day-head", name));
+      if (!x.coupons) { cpErr(box, x, "couponsErr", "cp.old"); return; }
+      if (!x.coupons.length) { box.appendChild(el("div", "more", t("cp.none"))); return; }
+      var ul = el("ul", "cp-list"), max = it.size === "S" ? 3 : it.size === "M" ? 6 : 20;
+      x.coupons.slice(0, max).forEach(function (c) {
+        var li = el("li", "cp-row");
+        var off = c.t === "percent" ? "−" + (c.a / 100).toLocaleString(loc()) + " %" : c.a ? "−" + cashMoney(c.a, cur) : "";
+        li.appendChild(el("span", "cp-c", c.c));
+        li.appendChild(el("span", "cp-a", off));
+        li.appendChild(el("span", "cp-u", c.um === 1 ? t("cp.use1") : t("cp.use", { n: c.um })));
+        var sub = [];
+        if (it.size !== "S") {
+          if (c.uy) sub.push(t("cp.yr", { n: c.uy }));
+          if (c.dm) sub.push(t("cp.disc", { a: cashMoney(c.dm, cur) }));
+        }
+        if (c.lf >= 0) sub.push(c.lf === 1 ? t("cp.left1") : t("cp.left", { n: c.lf }));
+        var late = c.ex && soon && c.ex <= soon;
+        if (c.ex) sub.push(t(late ? "cp.soon" : "cp.ends", { d: cnDate(c.ex) }));
+        if (sub.length) li.appendChild(el("span", "cp-p" + (late || c.lf === 0 ? " late" : ""), sub.join(" · ")));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    });
+    staleNote(box, shops);
+    return box;
+  }
+  function cartsWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "ct-w", t("w.carts"), "");
+    var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return x.carts || x.cartsErr; }); });
+    if (st !== false) return st;
+    var shops = r.shop.shops.filter(function (x) { return x.carts || x.cartsErr; });
+    shops.forEach(function (x) {
+      var name = x.site || x.a, cur = x.cur || "EUR";
+      if (shops.length > 1) box.appendChild(el("div", "day-head", name));
+      if (!x.carts) { cpErr(box, x, "cartsErr", "ct.old"); return; }
+      var ul = el("ul", "rt-list");
+      [["w", "ct.wk"], ["m", "ct.mo"]].forEach(function (k) {
+        var p = x.carts[k[0]];
+        var li = el("li", "rt-row");
+        li.appendChild(el("span", "rt-k", t(k[1])));
+        li.appendChild(el("span", "rt-v", !p.n ? t("ct.zero") : t(p.n === 1 ? "ct.line1" : "ct.line", { n: p.n, a: cashMoney(p.v, cur) })));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (x.carts.s && it.size !== "S") box.appendChild(el("div", "more ct-since", t("ct.since", { d: cnDate(x.carts.s) })));
+    });
+    staleNote(box, shops);
+    return box;
+  }
+
   // ---------- Πίνακας proposal 32 (BR-TODAY-86): the week report ----------
   // host.weekReport: this week from Monday to today against all of last
   // week (money in/out, invoiced, shop sales and orders, hours, habit
@@ -5535,7 +5632,7 @@
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
     var on = L.ids(layout);
-    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily", "returns"].some(function (id) { return on.indexOf(id) >= 0; }) && !on.some(L.isCust)) return;
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily", "returns", "coupons", "carts"].some(function (id) { return on.indexOf(id) >= 0; }) && !on.some(L.isCust)) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);

@@ -1092,8 +1092,29 @@
           }
           // "clean" (safe to replace) or "absent". Absent AND queued =
           // deleted here while it was edited elsewhere: the edit wins.
+          // VD-STALEQ (2026-12-23): clean AND queued = queued with nothing
+          // changed (a seed, a tree touch, the same bytes written again):
+          // the file is what this device last synced, no local work, so the
+          // cloud's newer version takes the path unless the path is queued
+          // AGAIN while it downloads. Keeping the base sent it back up over
+          // the newer version (the shared folder, 2026-12-23 19:15 UTC).
+          var seqBefore = queued ? getQueueMap()[path] : undefined;
           return downloadObject(entry).then(function (plain) {
-            if (queueHas(path) && state !== "absent") return null;   // edited while downloading
+            if (queueHas(path) && state !== "absent") {
+              if (state !== "clean" || getQueueMap()[path] !== seqBefore) return null;   // edited while downloading
+              return localState(path, cached, entry).then(function (now) {
+                if (now === "remote") { lm.files[path] = entry; setLocalManifest(lm); queueDrop(path); return null; }
+                if (now !== "clean" || getQueueMap()[path] !== seqBefore) return null;   // edited meanwhile: stays local work
+                return ownWrite(path, new Blob([plain], {
+                  type: entry.mime || "application/octet-stream"
+                })).then(function () {
+                  lm.files[path] = entry;
+                  setLocalManifest(lm);
+                  if (getQueueMap()[path] === seqBefore) queueDrop(path);
+                  stats.downloaded++;
+                });
+              });
+            }
             return ownWrite(path, new Blob([plain], {
               type: entry.mime || "application/octet-stream"
             })).then(function () {
@@ -1251,6 +1272,15 @@
         return FS().read(path).then(function (blob) {
           return blob.arrayBuffer().then(function (buf) {
             return VC().sha256Hex(buf).then(function (hash) {
+              // VD-STALEQ: the file is still this device's base and the
+              // cloud has moved on: nothing changed here, so nothing goes
+              // up (a base sent over a newer version is a silent revert).
+              // The next pull brings the cloud's version.
+              var base = lm.files[path], now = cloud.manifest.files[path];
+              if (base && base.h === hash && now && typeof now.h === "string" && now.h !== hash) {
+                done[path] = snap[path];
+                return null;
+              }
               var entry = {
                 h: hash,
                 s: blob.size,

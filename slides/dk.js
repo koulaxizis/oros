@@ -254,6 +254,11 @@
       co: [hexOf("t:a1", theme), hexOf("t:a2", theme), hexOf("t:a3", theme)], lang: lang === "el" ? "el" : "en"
     };
   }
+  // An equation's picture: its LaTeX, colour and box (units of CH_SCALE).
+  function mathSpec(it, theme) {
+    return { math: it.mt.x, d: it.mt.d === false ? 0 : 1, c: hexOf(it.fc || "t:fg", theme) || "#000000",
+      w: Math.max(16, Math.round(it.w * CH_SCALE)), h: Math.max(16, Math.round(it.h * CH_SCALE)), px: CH_RASTER };
+  }
   // 64 hex digits of a string (eight FNV-1a passes with different
   // seeds): a cache key, not a security hash.
   function hash64(s) {
@@ -365,6 +370,14 @@
           o = add(Object.assign(base, { id: ids("it"), t: "img", a: key, nm: "", iw: iw, ih: ih, fit: "custom", ix: 0, iy: 0,
             isc: Math.min(g.w / iw, g.h / ih), r: 0 }));
           if (it.fill) o.fill = reg.swatch(it.fill);
+        } else if (it.k === "math") {
+          // AUT-5: the equation as a picture (objects.js draws it with mathkit)
+          var ms = mathSpec(it, theme), mk = chartKey(ms);
+          out.charts[mk] = ms;
+          var mw = ms.w * ms.px, mh = ms.h * ms.px;
+          o = add(Object.assign(base, { id: ids("it"), t: "img", a: mk, nm: "", iw: mw, ih: mh, fit: "custom", ix: 0, iy: 0,
+            isc: Math.min(g.w / mw, g.h / mh), r: 0 }));
+          if (it.fill) o.fill = reg.swatch(it.fill);
         }
         if (o) out.map[o.id] = it.id;
       });
@@ -446,7 +459,7 @@
     build: build, slideDoc: slideDoc, fitOf: fitOf, resetFit: resetFit,
     fontOf: fontOf, levelSize: levelSize, imageGeom: imageGeom,
     tableCells: tableCells, tableFit: tableFit, chartGrid: chartGrid, chartSpec: chartSpec, chartKey: chartKey,
-    hash64: hash64, num: num, CH_SCALE: CH_SCALE, inkOn: inkOn, hexOf: hexOf, T_INS: T_INS
+    hash64: hash64, num: num, mathSpec: mathSpec, CH_SCALE: CH_SCALE, inkOn: inkOn, hexOf: hexOf, T_INS: T_INS
   };
   root.OrosSlidesDK = api;
 })(typeof window !== "undefined" ? window : this);
