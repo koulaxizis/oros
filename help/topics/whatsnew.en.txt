@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.93.01
+- **Studio renders the mix again.** Export, measuring a mix, matching a loudness target and finding the key had stopped working with an error in recent versions; they work again. See [Studio](help:a/studio).
+
 ## Version 10.93.00
 - **Glass for all of orOS.** Settings › Appearance › `Glass` makes the top bar, the Dock, desktop widgets, the menu, Quick settings, notifications and the app switcher more or less see-through, all together: `From the skin`, `Off (solid)`, `Light`, `Medium` or `Strong`, with a `Tint` from the theme, dark, light or clear. Text always stays easy to read, and `Reduce transparency` and high contrast still give solid panels. The choice follows you to your other computers. See [Appearance](help:t/appearance).
 

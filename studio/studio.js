@@ -7677,6 +7677,8 @@
     return renderMixRun(r, rate, only, dry).then(function (x) { done(); return x; }, function (e) { done(); throw e; });
   }
   function renderMixRun(r, rate, only, dry) {
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;   // renderMix's own OAC is not in scope here
+    if (!OAC) return Promise.reject(new Error("noaudio"));
     var clips = projClips(), oc, chains = dry ? dryTracks().map(function (tr) { return tr.fx; }) : fxChains(), skip = 0, len = Math.ceil((r.b - r.a) * rate), brOut = null;
     return FX.preparePage(chains).then(function () { return ensureStretch(true); }).then(function () {
       return dry ? null : blRender(r, rate, only).then(function (x) { brOut = x; });    // D8: your plugins, through orOS Bridge
