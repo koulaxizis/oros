@@ -443,13 +443,7 @@
     AT.openDialog(t("exp.title"), function (body, close) {
       function render() {
         body.innerHTML = "";
-        if (found) {
-          var ck = el("p", "hint ck-warn", (found === 1 ? t("ck.n1") : t("ck.n", { n: found })) + " ");
-          var cb = el("button", "btn small", t("ck.show")); cb.type = "button";
-          cb.addEventListener("click", function () { close(); AT.check.open(); });
-          ck.appendChild(cb);
-          body.appendChild(ck);
-        }
+        if (found) body.appendChild(AT.check.line(found, close));
         body.appendChild(el("div", "fld-lbl", t("exp.type")));
         var seg = el("div", "seg" + (types.length > 3 ? " wrap" : ""));
         types.forEach(function (k) {

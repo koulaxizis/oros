@@ -760,6 +760,8 @@
           s3.appendChild(button("btn block", t("ai.expand"), function () { AT.magic.expand(one.id); }));
         }
       }
+      // PAI-1: Enlarge with AI (photoai.js)
+      if (AT.photoAI) s3.appendChild(button("btn block", t("pa.big"), function () { AT.photoAI.enlarge(one.id); }));
     } else s3.appendChild(el("p", "hint", t("ai.cutHint")));
     var st = el("p", "hint");
     s3.appendChild(st);
@@ -774,6 +776,8 @@
     if (cutHave === null) CUT.ready().then(function (h) { cutHave = h; showHave(); });
     else showHave();
     body.appendChild(s3);
+    // PAI-1: the photo's description (alt text)
+    if (AT.photoAI && one && one.ax.k === "photo" && one.a && !one.ax.vid) AT.photoAI.altBox(body, one);
 
     // DCHK-1: Check the design (check.js, no AI)
     if (AT.check && AT.doc) AT.check.section(body);

@@ -190,11 +190,11 @@ test("wiring: scripts, AI tab, Download, strings EN = EL, help, Bible", () => {
   assert.ok(at("check.js") > at("magicdesign.js") && at("chat.js") > at("check.js") && at("assist.js") > 0 && at("chat.js") > at("assist.js"));
   const ai = read("atelier/ai.js");
   assert.ok(ai.includes("AT.chat.section(body)") && ai.includes("AT.check.section(body)"));
-  assert.ok(read("atelier/io.js").includes("AT.check.count(doc)"));
+  assert.ok(read("atelier/io.js").includes("AT.check.count(doc)") && read("atelier/io.js").includes("AT.check.line(found, close)"));
   assert.ok(read("atelier/assist.js").includes("rq.onDone"));
   for (const f of ["atelier/check.js", "atelier/chat.js"]) {
     const s = read(f), en = s.slice(s.indexOf("en: {"), s.indexOf("el: {")), el = s.slice(s.indexOf("el: {"), s.indexOf("AT.addStrings"));
-    const keys = (x) => (x.match(/"(c[kh]\.[a-z0-9.]+)":/gi) || []).sort();
+    const keys = (x) => (x.match(/"((?:ck|ask)\.[a-z0-9.]+)":/gi) || []).sort();
     assert.ok(keys(en).length > 8, f);
     assert.deepEqual(keys(el), keys(en), f);
   }

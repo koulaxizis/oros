@@ -72,28 +72,28 @@
   var t = AT.t, el = AT.el;
   var STR = {
     en: {
-      "ch.h": "Ask Atelier",
-      "ch.hint": "Say what should change in this design, in your own words. The AI you chose in the Assistant does it, and Undo takes it back.",
-      "ch.ph": "e.g. make the title bigger and the background navy",
-      "ch.go": "Do it", "ch.stop": "Stop", "ch.asking": "Asking {name}…",
-      "ch.sent": "This request and the design's texts, colours and sizes (no pictures) go to {name}, straight from this device.",
-      "ch.n": "{n} changes", "ch.n1": "1 change", "ch.n0": "Nothing changed.",
-      "ch.bad": "The AI's answer could not be used. Try saying it another way.",
-      "ch.undo": "Undo", "ch.undone": "Undone", "ch.clear": "Clear the conversation",
-      "ch.you": "You", "ch.ai": "Atelier",
-      "ch.ex1": "Make the title bigger", "ch.ex2": "Put the brand colours on", "ch.ex3": "Add a story size copy"
+      "ask.h": "Ask Atelier",
+      "ask.hint": "Say what should change in this design, in your own words. The AI you chose in the Assistant does it, and Undo takes it back.",
+      "ask.ph": "e.g. make the title bigger and the background navy",
+      "ask.go": "Do it", "ask.stop": "Stop", "ask.asking": "Asking {name}…",
+      "ask.sent": "This request and the design's texts, colours and sizes (no pictures) go to {name}, straight from this device.",
+      "ask.n": "{n} changes", "ask.n1": "1 change", "ask.n0": "Nothing changed.",
+      "ask.bad": "The AI's answer could not be used. Try saying it another way.",
+      "ask.undo": "Undo", "ask.undone": "Undone", "ask.clear": "Clear the conversation",
+      "ask.you": "You", "ask.ai": "Atelier",
+      "ask.ex1": "Make the title bigger", "ask.ex2": "Put the brand colours on", "ask.ex3": "Add a story size copy"
     },
     el: {
-      "ch.h": "Ζήτα από το Ατελιέ",
-      "ch.hint": "Γράψε με δικά σου λόγια τι να αλλάξει σε αυτό το σχέδιο. Το κάνει το AI που διάλεξες στον Βοηθό και η Αναίρεση το παίρνει πίσω.",
-      "ch.ph": "π.χ. κάνε τον τίτλο μεγαλύτερο και το φόντο σκούρο μπλε",
-      "ch.go": "Κάν' το", "ch.stop": "Διακοπή", "ch.asking": "Ρωτάω το {name}…",
-      "ch.sent": "Το αίτημα και τα κείμενα, τα χρώματα και τα μεγέθη του σχεδίου (όχι οι εικόνες) πάνε στο {name}, κατευθείαν από αυτή τη συσκευή.",
-      "ch.n": "{n} αλλαγές", "ch.n1": "1 αλλαγή", "ch.n0": "Δεν άλλαξε τίποτα.",
-      "ch.bad": "Η απάντηση του AI δεν μπόρεσε να χρησιμοποιηθεί. Δοκίμασε να το πεις αλλιώς.",
-      "ch.undo": "Αναίρεση", "ch.undone": "Αναιρέθηκε", "ch.clear": "Καθαρισμός συζήτησης",
-      "ch.you": "Εσύ", "ch.ai": "Ατελιέ",
-      "ch.ex1": "Κάνε τον τίτλο μεγαλύτερο", "ch.ex2": "Βάλε τα χρώματα της επωνυμίας", "ch.ex3": "Πρόσθεσε αντίγραφο σε μέγεθος story"
+      "ask.h": "Ζήτα από το Ατελιέ",
+      "ask.hint": "Γράψε με δικά σου λόγια τι να αλλάξει σε αυτό το σχέδιο. Το κάνει το AI που διάλεξες στον Βοηθό και η Αναίρεση το παίρνει πίσω.",
+      "ask.ph": "π.χ. κάνε τον τίτλο μεγαλύτερο και το φόντο σκούρο μπλε",
+      "ask.go": "Κάν' το", "ask.stop": "Διακοπή", "ask.asking": "Ρωτάω το {name}…",
+      "ask.sent": "Το αίτημα και τα κείμενα, τα χρώματα και τα μεγέθη του σχεδίου (όχι οι εικόνες) πάνε στο {name}, κατευθείαν από αυτή τη συσκευή.",
+      "ask.n": "{n} αλλαγές", "ask.n1": "1 αλλαγή", "ask.n0": "Δεν άλλαξε τίποτα.",
+      "ask.bad": "Η απάντηση του AI δεν μπόρεσε να χρησιμοποιηθεί. Δοκίμασε να το πεις αλλιώς.",
+      "ask.undo": "Αναίρεση", "ask.undone": "Αναιρέθηκε", "ask.clear": "Καθαρισμός συζήτησης",
+      "ask.you": "Εσύ", "ask.ai": "Ατελιέ",
+      "ask.ex1": "Κάνε τον τίτλο μεγαλύτερο", "ask.ex2": "Βάλε τα χρώματα της επωνυμίας", "ask.ex3": "Πρόσθεσε αντίγραφο σε μέγεθος story"
     }
   };
   AT.addStrings(STR);
@@ -123,12 +123,12 @@
       once("").then(function (r) { return r.err ? once(r.err) : r; }).then(function (r) {
         if (my.signal.aborted) return;
         turn.say = r.say;
-        if (r.err) { turn.err = t("ch.bad"); return; }
+        if (r.err) { turn.err = t("ask.bad"); return; }
         if (!r.steps.length) { turn.n = 0; return; }
         return new Promise(function (done) {
           AT.assist.edit({ key: "", docs: [doc.id], steps: r.steps, onDone: function (rep) {
             if (rep && rep.ok) { turn.n = (rep.n || 0) + (rep.made || 0); turn.tok = rep.tok || ""; }
-            else turn.err = t("ch.bad");
+            else turn.err = t("ask.bad");
             done();
           } });
         });
@@ -153,26 +153,26 @@
     var doc = AT.doc;
     if (!doc) return;
     var s = el("div", "pn-sec ch-sec");
-    s.appendChild(el("div", "pn-h", t("ch.h")));
+    s.appendChild(el("div", "pn-h", t("ask.h")));
     var list = talk(doc.id);
-    if (!list.length) s.appendChild(el("p", "hint", t("ch.hint")));
+    if (!list.length) s.appendChild(el("p", "hint", t("ask.hint")));
     var log = el("div", "ch-log");
     log.setAttribute("aria-live", "polite");
     list.forEach(function (tn) {
       var me = el("div", "ch-msg ch-me");
-      me.appendChild(el("span", "ch-who", t("ch.you")));
+      me.appendChild(el("span", "ch-who", t("ask.you")));
       me.appendChild(el("span", "ch-tx", tn.q));
       log.appendChild(me);
       if (!tn.say && !tn.err && tn.n < 0) return;
       var ai = el("div", "ch-msg ch-ai");
-      ai.appendChild(el("span", "ch-who", t("ch.ai")));
+      ai.appendChild(el("span", "ch-who", t("ask.ai")));
       if (tn.say) ai.appendChild(el("span", "ch-tx", tn.say));
       if (tn.err) ai.appendChild(el("span", "ch-tx ai-err", tn.err));
       else if (tn.n >= 0) {
-        var row = el("span", "ch-n", tn.undone ? t("ch.undone") : tn.n === 1 ? t("ch.n1") : tn.n ? t("ch.n", { n: tn.n }) : t("ch.n0"));
+        var row = el("span", "ch-n", tn.undone ? t("ask.undone") : tn.n === 1 ? t("ask.n1") : tn.n ? t("ask.n", { n: tn.n }) : t("ask.n0"));
         ai.appendChild(row);
         if (tn.tok) {
-          var u = el("button", "btn small", t("ch.undo")); u.type = "button";
+          var u = el("button", "btn small", t("ask.undo")); u.type = "button";
           u.addEventListener("click", function () { undoTurn(tn); });
           ai.appendChild(u);
         }
@@ -181,15 +181,15 @@
     });
     if (list.length) s.appendChild(log);
     var busy = st.busy && st.doc === doc.id;
-    var ta = el("textarea", "inp ai-ta"); ta.rows = 2; ta.maxLength = 1000; ta.placeholder = t("ch.ph"); ta.value = draft;
-    ta.setAttribute("aria-label", t("ch.h"));
+    var ta = el("textarea", "inp ai-ta"); ta.rows = 2; ta.maxLength = 1000; ta.placeholder = t("ask.ph"); ta.value = draft;
+    ta.setAttribute("aria-label", t("ask.h"));
     ta.disabled = busy;
     ta.addEventListener("input", function () { draft = ta.value; });
     ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); go.click(); } });
     s.appendChild(ta);
     if (!list.length) {
       var ex = el("div", "ch-ex");
-      ["ch.ex1", "ch.ex2", "ch.ex3"].forEach(function (k) {
+      ["ask.ex1", "ask.ex2", "ask.ex3"].forEach(function (k) {
         var b = el("button", "chip-btn", t(k)); b.type = "button";
         b.addEventListener("click", function () { ask(t(k)); });
         ex.appendChild(b);
@@ -197,22 +197,22 @@
       s.appendChild(ex);
     }
     var row2 = el("div", "ch-row");
-    var go = el("button", "btn primary", busy ? t("ch.asking", { name: st.name }) : t("ch.go")); go.type = "button";
+    var go = el("button", "btn primary", busy ? t("ask.asking", { name: st.name }) : t("ask.go")); go.type = "button";
     go.disabled = busy;
     go.addEventListener("click", function () { var q = ta.value.trim(); if (!q) { ta.focus(); return; } ask(q); });
     row2.appendChild(go);
     if (busy) {
-      var stop = el("button", "btn", t("ch.stop")); stop.type = "button";
+      var stop = el("button", "btn", t("ask.stop")); stop.type = "button";
       stop.addEventListener("click", function () { if (st.ctl) st.ctl.abort(); });
       row2.appendChild(stop);
     } else if (list.length) {
-      var cl = el("button", "btn small", t("ch.clear")); cl.type = "button";
+      var cl = el("button", "btn small", t("ask.clear")); cl.type = "button";
       cl.addEventListener("click", function () { talks[doc.id] = []; AT.renderDrawer(); });
       row2.appendChild(cl);
     }
     s.appendChild(row2);
     var cf = AT.ai.conf && AT.ai.conf();
-    if (cf && cf.p && !cf.p.device) s.appendChild(el("p", "hint ai-note", t("ch.sent", { name: cf.name })));
+    if (cf && cf.p && !cf.p.device) s.appendChild(el("p", "hint ai-note", t("ask.sent", { name: cf.name })));
     body.appendChild(s);
     if (busy) return;
     if (document.activeElement === document.body && list.length) setTimeout(function () { ta.focus(); }, 0);

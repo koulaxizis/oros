@@ -298,6 +298,12 @@
       var sh = el("button", "btn small", t("ck.show")); sh.type = "button";
       sh.addEventListener("click", function () { show(f); });
       act.appendChild(sh);
+      // PAI-1: a print photo under 150 dpi can be enlarged with AI
+      if (f.k === "lowres" && AT.photoAI) {
+        var en = el("button", "btn small primary", t("pa.big")); en.type = "button";
+        en.addEventListener("click", function () { AT.photoAI.enlarge(f.id); });
+        act.appendChild(en);
+      }
       if (f.fix) {
         var fx = el("button", "btn small primary", t("ck.fix")); fx.type = "button";
         fx.addEventListener("click", function () { fixSome([f]); });
@@ -316,5 +322,13 @@
     openFor = AT.doc.id;
     if (AT.openView) AT.openView("ai");
   }
-  AT.check = { section: section, count: count, open: openPanel };
+  // the Download dialog's line: "n things to check" and Show (close: the dialog's)
+  function line(n, close) {
+    var p = el("p", "hint ck-warn", (n === 1 ? t("ck.n1") : t("ck.n", { n: n })) + " ");
+    var b = el("button", "btn small", t("ck.show")); b.type = "button";
+    b.addEventListener("click", function () { if (close) close(); openPanel(); });
+    p.appendChild(b);
+    return p;
+  }
+  AT.check = { section: section, count: count, open: openPanel, line: line };
 })(typeof window !== "undefined" ? window : this);
