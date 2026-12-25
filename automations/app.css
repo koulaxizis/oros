@@ -157,3 +157,4 @@ legend { padding: 0 4px; font-weight: 700; }
 #start p { margin: 4px 0 0; }
 #start strong { color: var(--text); }
 .runbtn { flex: none; align-self: center; margin-right: 4px; white-space: nowrap; }
+#gate-all { margin: 0 0 12px; }
