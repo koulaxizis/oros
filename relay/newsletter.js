@@ -6,8 +6,11 @@
 // Public (no Origin check; browsers and mail clients call them):
 //   POST /nl/s/<k>          sign-up form: email, name?, lang?, website (honeypot),
 //                           src=shop + ts + sig (a signed checkout sign-up, passed on sealed)
-//   GET  /nl/u/<k>/<tok>    a page with one button (never unsubscribes)
-//   POST /nl/u/<k>/<tok>    unsubscribe (List-Unsubscribe=One-Click or the button)
+//   GET  /nl/u/<k>/<tok>    a page with one button (never unsubscribes);
+//                           ?p=1 (N8): also "fewer mails" (once a month, pause 3 months)
+//   POST /nl/u/<k>/<tok>    unsubscribe (List-Unsubscribe=One-Click or the button);
+//                           a body with pref=month|pause (the page's second form)
+//                           stores that choice instead (row 'p', tok:pref)
 // App (POST /v1, origin-gated): { op: "nl", act, k, sec, ... }
 //   reg { pub, back, oc? } → { ok }   pull { after } → { rows, more }
 //     (oc 1 = one-click only: /nl/s answers like an unknown list; 0 = the
@@ -52,6 +55,7 @@ export const SQL = {
   countRows: "SELECT COUNT(*) AS n FROM nl_q WHERE k = ?1",
   addRow: "INSERT INTO nl_q (k, kind, v, at) VALUES (?1, ?2, ?3, ?4)",
   seenUnsub: "SELECT id FROM nl_q WHERE k = ?1 AND kind = 'u' AND v = ?2 AND at > ?3 LIMIT 1",
+  seenRow: "SELECT id FROM nl_q WHERE k = ?1 AND kind = ?2 AND v = ?3 AND at > ?4 LIMIT 1",
   pull: "SELECT id, kind, v, at FROM nl_q WHERE k = ?1 AND id > ?2 ORDER BY id LIMIT ?3",
   ack: "DELETE FROM nl_q WHERE k = ?1 AND id <= ?2",
   dropRows: "DELETE FROM nl_q WHERE k = ?1",
@@ -235,6 +239,8 @@ const TXT = {
     thanks: ["Almost done", "Thank you. You will get an e-mail asking you to confirm your subscription."],
     ask: ["Unsubscribe", "Press the button to stop getting this newsletter.", "Unsubscribe"],
     done: ["You are unsubscribed", "You will get no more issues of this newsletter."],
+    less: ["Or get fewer e-mails", "", "At most one a month", "Pause for 3 months"],
+    prefDone: ["Your choice is saved", "You stay subscribed and will get fewer e-mails from this newsletter. You can still unsubscribe with the link in any issue."],
     gone: ["Link not valid", "This link isn't valid any more."],
     bad: ["Check the address", "That e-mail address doesn't look right. Go back and try again."],
     off: ["Not available", "This form isn't available right now. Please try again later."],
@@ -244,6 +250,8 @@ const TXT = {
     thanks: ["Σχεδόν έτοιμο", "Ευχαριστούμε. Θα λάβεις ένα email για να επιβεβαιώσεις την εγγραφή σου."],
     ask: ["Διαγραφή", "Πάτησε το κουμπί για να μη λαμβάνεις πια αυτό το ενημερωτικό δελτίο.", "Διαγραφή"],
     done: ["Η διαγραφή έγινε", "Δεν θα λάβεις άλλα τεύχη από αυτό το ενημερωτικό δελτίο."],
+    less: ["Ή λάβε λιγότερα email", "", "Το πολύ ένα τον μήνα", "Παύση για 3 μήνες"],
+    prefDone: ["Η επιλογή σου αποθηκεύτηκε", "Παραμένεις συνδρομητής και θα λαμβάνεις λιγότερα email από αυτό το ενημερωτικό δελτίο. Μπορείς πάντα να διαγραφείς από τον σύνδεσμο σε κάθε τεύχος."],
     gone: ["Ο σύνδεσμος δεν ισχύει", "Αυτός ο σύνδεσμος δεν ισχύει πια."],
     bad: ["Έλεγξε τη διεύθυνση", "Η διεύθυνση email δεν φαίνεται σωστή. Γύρισε πίσω και δοκίμασε ξανά."],
     off: ["Μη διαθέσιμο", "Η φόρμα δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκίμασε ξανά αργότερα."],
@@ -265,14 +273,20 @@ const PAGE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Cache-Control": "no-store"
 };
-export function page(status, lang, key, formAction) {
-  const t = (TXT[lang] || TXT.en)[key];
-  return renderPage(status, lang, t[0], t[1], formAction ? t[2] : "", formAction);
+export function page(status, lang, key, formAction, prefs) {
+  const T = TXT[lang] || TXT.en, t = T[key];
+  // N8: under the unsubscribe button, a second form that keeps them on with fewer e-mails
+  const extra = formAction && prefs
+    ? `<h2>${esc(T.less[0])}</h2><form method="post" action="${esc(formAction + "?p=1")}">` +
+      `<button type="submit" name="pref" value="month" class="alt">${esc(T.less[2])}</button> ` +
+      `<button type="submit" name="pref" value="pause" class="alt">${esc(T.less[3])}</button></form>`
+    : "";
+  return renderPage(status, lang, t[0], t[1], formAction ? t[2] : "", formAction, extra);
 }
 // The relay's one look for a public page (also relay/crmform.js): a
 // title, one paragraph and, for the unsubscribe page, one button. No
 // script; every text escaped.
-export function renderPage(status, lang, title, text, btn, formAction) {
+export function renderPage(status, lang, title, text, btn, formAction, extra) {
   const t = [title, text, btn];
   const form = formAction
     ? `<form method="post" action="${esc(formAction)}"><input type="hidden" name="List-Unsubscribe" value="One-Click">` +
@@ -282,9 +296,10 @@ export function renderPage(status, lang, title, text, btn, formAction) {
     `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(t[0])}</title>` +
     `<style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:48px 16px;background:#f6f5f2;color:#222}` +
     `main{max-width:440px;margin:0 auto;background:#fff;border-radius:12px;padding:28px 24px;box-shadow:0 1px 4px #0002}` +
-    `h1{font-size:22px;margin:0 0 12px}button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:#2f6fde;color:#fff;cursor:pointer}` +
+    `h1{font-size:22px;margin:0 0 12px}h2{font-size:17px;margin:24px 0 10px}button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:#2f6fde;color:#fff;cursor:pointer;margin:0 0 8px}` +
+    `button.alt{background:transparent;color:inherit;border:1px solid #8886}` +
     `@media (prefers-color-scheme:dark){body{background:#1a1a1a;color:#eee}main{background:#262626}}</style></head>` +
-    `<body><main><h1>${esc(t[0])}</h1><p>${esc(t[1])}</p>${form}</main></body></html>`;
+    `<body><main><h1>${esc(t[0])}</h1><p>${esc(t[1])}</p>${form}${extra || ""}</main></body></html>`;   // extra: built from escaped text only (page())
   return new Response(body, { status, headers: PAGE_HEADERS });
 }
 
@@ -348,7 +363,21 @@ async function afterRead(request, env, url, now, kind, k, tok, lang, text) {
   if (!list || (kind === "s" && list.oc === 1)) return page(404, lang, "gone");
 
   if (kind === "u") {
-    if (method !== "POST") return page(200, lang, "ask", url.pathname);
+    if (method !== "POST") return page(200, lang, "ask", url.pathname, url.searchParams.get("p") === "1");
+    // N8: the page's second form (pref=month|pause, never with
+    // List-Unsubscribe) keeps them on with fewer e-mails; the list's orOS
+    // applies it. Anything else, a mail client's one-click POST too,
+    // unsubscribes.
+    const pf = new URLSearchParams(text), pref = pf.get("pref");
+    if ((pref === "month" || pref === "pause") && !pf.has("List-Unsubscribe")) {
+      const v = tok + ":" + pref;
+      const seenP = await q(d, SQL.seenRow, k, "p", v, now - DAY).first();
+      if (!seenP) {
+        const n = await q(d, SQL.countRows, k).first();
+        if (!n || n.n < NL_LIMITS.pending) await q(d, SQL.addRow, k, "p", v, now).run();
+      }
+      return page(200, lang, "prefDone");
+    }
     // RFC 8058 senders always POST; the body's content beyond its size
     // does not matter (the page's button sends the same thing).
     const seen = await q(d, SQL.seenUnsub, k, tok, now - DAY).first();

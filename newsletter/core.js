@@ -358,7 +358,9 @@
   // The public half (what the relay keeps) of a form's private key.
   function formPub(f) { return f && f.priv ? { kty: "RSA", alg: "RSA-OAEP-256", n: f.priv.n, e: f.priv.e } : null; }
   // The subscriber's token as the relay's unsubscribe path wants it.
-  function unsubPath(l, s) { return l && l.form && s ? "/nl/u/" + l.form.k + "/" + token(l, s.id).slice(3) : ""; }
+  // ?p=1 (N8): the relay's page also offers "fewer mails"; a one-click
+  // POST to it still unsubscribes
+  function unsubPath(l, s) { return l && l.form && s ? "/nl/u/" + l.form.k + "/" + token(l, s.id).slice(3) + "?p=1" : ""; }
   // The HTML form for the user's own site: no script, a hidden field
   // bots fill in (honeypot), the list's language.
   function formHtml(l, relay, words) {
@@ -459,8 +461,26 @@
     if (bn) { o.bn = bn; o.bs = clamp(x.bs, 0, 1e13, 0); o.bf = nat(x.bf); o.bl = nat(x.bl); }
     var sq = normSq(x.sq);               // where they are in each series (N1; left out while none)
     if (sq) o.sq = sq;
+    // N8 (preference centre): pf "m" = only the first issue of each month; ps =
+    // paused until (ms): no issues and no series mails before then.
+    // Left out while unset.
+    if (x.pf === "m") o.pf = "m";
+    var ps = nat(x.ps);
+    if (ps) o.ps = ps;
     return o;
   }
+  var PREF_PAUSE = 90 * 864e5;
+  // N8: the subscriber's own choice from the relay's page (tok row "p").
+  // → the changed copy, or null when it changes nothing.
+  function applyPref(s, pref, now) {
+    if (!s || (pref !== "month" && pref !== "pause")) return null;
+    var z = JSON.parse(JSON.stringify(s));
+    if (pref === "month") { if (z.pf === "m") return null; z.pf = "m"; }
+    else { var until = now + PREF_PAUSE; if (z.ps && z.ps >= until - 864e5) return null; z.ps = until; }
+    z.m = Math.max(now, (s.m || 0) + 1);
+    return normSub(z);
+  }
+  function paused(s, now) { return !!(s && s.ps && s.ps > now); }
   // A subscriber's place in the series: { serId: [n, last, start] }
   // n = steps sent (-1 = left the series: no more of its mails), last =
   // when the last one went, start = when they entered it.
@@ -1360,8 +1380,20 @@
     var want = {};
     (x.tags || []).forEach(function (t) { want[fold(t)] = 1; });
     var any = !(x.tags && x.tags.length);
+    // N8: paused people, and "once a month" people when another issue of
+    // the list already started earlier in the same calendar month (UTC):
+    // they get the month's first issue only (no per-person record needed)
+    var ref = x.start || Date.now(), mon = new Date(ref).toISOString().slice(0, 7), notFirst = null;
+    var monthly = function (s) {
+      if (s.pf !== "m") return false;
+      if (notFirst === null) notFirst = live(d.issues).some(function (y) {
+        return y.id !== x.id && y.list === x.list && y.start && y.start < ref && new Date(y.start).toISOString().slice(0, 7) === mon;
+      });
+      return notFirst;
+    };
     return subsOf(d, x.list).filter(function (s) {
       if (status(s) !== "on") return false;
+      if (paused(s, ref) || monthly(s)) return false;
       if (g) return segMatch(g, s, l);
       if (any) return true;
       return s.tags.some(function (t) { return want[fold(t)]; });
@@ -1615,7 +1647,7 @@
       if (!x.on || !x.steps.length) return;
       subsOf(d, listId).forEach(function (s) {
         var cur = s.sq && s.sq[x.id];
-        if (!cur || cur[0] < 0 || cur[0] >= x.steps.length || status(s) !== "on") return;
+        if (!cur || cur[0] < 0 || cur[0] >= x.steps.length || status(s) !== "on" || paused(s, now)) return;
         if (x.trig === "tag" && !hasTag(s, x.tag)) return;
         var at = cur[2] + x.steps[cur[0]].d * DAY;
         if (now < at || now - cur[1] < SER_GAP) return;
@@ -2364,7 +2396,7 @@
   }
 
   var api = {
-    STORAGE_KEY: STORAGE_KEY, LIM: LIM, hasTag: hasTag, PRESETS: PRESETS, MAIL_DEFAULTS: MAIL_DEFAULTS, SECS: SECS,
+    STORAGE_KEY: STORAGE_KEY, LIM: LIM, applyPref: applyPref, paused: paused, PREF_PAUSE: PREF_PAUSE, hasTag: hasTag, PRESETS: PRESETS, MAIL_DEFAULTS: MAIL_DEFAULTS, SECS: SECS,
     THEMES: THEMES, FONTS: FONTS, BTN_SHAPES: BTN_SHAPES, HEAD_SIZES: HEAD_SIZES, ALIGNS: ALIGNS, HR_STYLES: HR_STYLES,
     BLOCK_KINDS: BLOCK_KINDS, knownBlock: known, alignOf: alignOf, picsOf: picsOf, picRefs: picRefs, normBlk: normBlk, icsOf: icsOf, SHOP_PS: SHOP_PS, normProd: normProd, oldPrices: oldPrices, PRICE_AGE: PRICE_AGE, validDay: validDay, validTime: validTime, normHf: normHf, socialItems: socialItems, buttonsOf: buttonsOf, normSty: normSty,
     BASES: BASES, OFF_STS: OFF_STS, LOCK_STALE: LOCK_STALE, SOFT_LIMIT: SOFT_LIMIT,
