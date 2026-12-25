@@ -36,6 +36,7 @@ Pages are stored as plain text, so nothing changes in your notes when you switch
 - `> ` starts a quote, three backticks on their own line start and end a block of code, `---` draws a line.
 - Tables: a row like `| Name | Phone |`, then `|---|---|`, then one row per line.
 - `[text](https://example.org)` makes a link; addresses starting with http:// or https:// become links by themselves. Links open in a new tab.
+- Equations: LaTeX between dollar signs, `$a^2+b^2=c^2$` inside a line, `$$` before and after for an equation on its own line (also `\(…\)` and `\[…\]`, as in Obsidian and Pandoc). The `Equation` button opens a window where you type LaTeX or tap fractions, roots, sums, Greek letters and symbols, with a preview; `Insert` puts it at the cursor. A price like `$5` stays text. Write `\$` for a plain dollar sign.
 
 The toolbar buttons add this for you around the selected text, or at the cursor. Press a button again to take it away.
 

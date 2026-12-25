@@ -44,7 +44,7 @@ test("addSm, moveSm and smQuantize", () => {
 });
 
 test("Studio: handles, the drag, W, the clip menu, warp to grid, reverse drops markers, strings, help", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js"), sx = read("studio/stretch.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html"), sx = read("studio/stretch.js");
   assert.match(sx, /function renderWarp\(buf, segs, wdur, rate, semis, o\)/);
   assert.match(js, /SS\.renderWarp\(src, C\.pitchSegs\(C\.warpSegs\(c\.sm, src\.duration\), c\.ep, C\.warpDur\(c, src\.duration\), c\.st \|\| 0\), C\.warpDur\(c, src\.duration\)/);
   assert.match(js, /\{ id: "smAdd", g: "cl", k: \["W"\]/);
@@ -53,9 +53,7 @@ test("Studio: handles, the drag, W, the clip menu, warp to grid, reverse drops m
   assert.ok(html.includes('id="tx-warp"'));
   for (const k of ["sm.handle", "sm.dropped", "sm.none", "sm.added", "sm.cleared", "sm.removed", "sm.quant", "sm.quantDone", "ac.smAdd", "ac.smClear"]) {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   assert.ok(read("studio/help.en.txt").includes("## Stretch markers"));
   assert.ok(read("studio/help.el.txt").includes("## Δείκτες stretch"));
-  assert.ok(read("i18n/de/help/studio.txt").includes("## Stretch-Marker"));
 });

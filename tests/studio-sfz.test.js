@@ -304,13 +304,12 @@ test("sounds.js: the free sounds list is cleaned, a sound's file is kept in oros
 });
 
 test("wiring: free sounds become clips with their licence card", () => {
-  const html = read("studio/index.html"), js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const html = read("studio/index.html"), js = read("studio/studio.js");
   ["add-free", "fs-dlg", "fs-groups", "fs-status", "fs-close"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
   assert.match(js, /importFiles\(\[f\], \[\{ k: x\.lic, by: x\.by, title: x\.name, url: x\.url \}\]\)/);
   assert.match(js, /addSource\(f\.name, C\.extOf\(f\.name, f\.type\), f, buf, lics && lics\[fi\]\)/);
   assert.ok(!/innerHTML = [^"]/.test(js.slice(js.indexOf("function openFreeSounds"), js.indexOf("function openSmpList"))), "names go in as text");
   ["fs.title", "fs.hint", "fs.play", "fs.stop", "fs.add", "fs.loading", "fs.none", "fs.fail"].forEach((k) => {
     assert.equal((js.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });

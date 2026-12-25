@@ -94,7 +94,7 @@ test("parser: [asio-logo] is the ASIO Compatible Logo, on every help page that n
   assert.ok(fs.existsSync(path.join(ROOT, "help/asio-compatible.svg")));
   assert.ok(read("sw.js").includes('"help/asio-compatible.svg"'));
   // Steinberg's guidelines: a page that names ASIO shows the logo
-  const pages = ["help/topics", "i18n/de/help"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith(".txt")).map((f) => d + "/" + f))
+  const pages = ["help/topics"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith(".txt")).map((f) => d + "/" + f))
     .concat(fs.readdirSync(ROOT).flatMap((d) => ["en", "el"].map((l) => d + "/help." + l + ".txt")).filter((f) => fs.existsSync(path.join(ROOT, f))));
   const naming = pages.filter((f) => /\bASIO\b/.test(read(f)));
   assert.ok(naming.length >= 4, naming.join(", "));
@@ -111,7 +111,7 @@ test("parser: [picture name | alt] shows only a picture shipped in help/", () =>
     assert.equal(H.parsePage("# T\n" + l).blocks[0].t, "p", l);
   });
   // every picture a help page names ships in help/ and is precached, with alt text
-  const pages = ["help/topics", "i18n/de/help"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith(".txt")).map((f) => d + "/" + f))
+  const pages = ["help/topics"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith(".txt")).map((f) => d + "/" + f))
     .concat(fs.readdirSync(ROOT).flatMap((d) => ["en", "el"].map((l) => d + "/help." + l + ".txt")).filter((f) => fs.existsSync(path.join(ROOT, f))));
   const sw = read("sw.js");
   pages.forEach((f) => H.parsePage(read(f)).blocks.filter((b) => b.t === "picture").forEach((b) => {
@@ -123,7 +123,7 @@ test("parser: [picture name | alt] shows only a picture shipped in help/", () =>
 
 test("Studio help: the orOS Studio theme for REAPER, in EN, EL and DE", () => {
   const link = "https://github.com/koulaxizis/reaper/tree/master/Themes/orOS%20Studio";
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => {
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach((f) => {
     const s = read(f);
     assert.ok(s.includes("](" + link + ")"), f);
     assert.match(s, /^\[picture reaper-theme\.webp \| .+\]$/m, f);
@@ -273,10 +273,9 @@ test("TOOL-GUIDE: a guide per local tool (EN, EL, DE), grouped, opened by the So
       const pg = H.parsePage(read(`help/topics/tool-${id}.${l}.txt`));
       assert.ok(pg.title && pg.blocks.filter((b) => b.t === "h2").length === 5, id + " " + l);
     });
-    assert.ok(H.parsePage(read(`i18n/de/help/topics/tool-${id}.txt`)).title, id + " de");
   });
   const sh = read("shell.js");
   assert.ok(sh.includes('document.documentElement.setAttribute("data-oros-help-open", "1")'));
   assert.ok(sh.includes("if (!/^t\\/tool-[a-z0-9-]{1,40}$/.test(r)) return;"));
-  assert.ok(read("help/help.js").includes('t("nav.tools")') && read("i18n/de/help.js").includes('"nav.tools"'));
+  assert.ok(read("help/help.js").includes('t("nav.tools")'));
 });

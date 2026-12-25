@@ -131,5 +131,5 @@ test("wiring: kids mode, Letter rain, certificate and pet in the app", () => {
   // user text only through textContent
   assert.ok(!/innerHTML\s*=(?!\s*ICON[.[])/.test(app));
   // help in every language
-  for (const f of ["typing/help.en.txt", "typing/help.el.txt", "i18n/de/help/typing.txt"]) assert.match(src(f), /app:certificates/, f);
+  for (const f of ["typing/help.en.txt", "typing/help.el.txt"]) assert.match(src(f), /app:certificates/, f);
 });

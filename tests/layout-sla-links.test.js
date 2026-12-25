@@ -128,10 +128,9 @@ test("shrunk(): a picture imported before the fix is found, and Find pictures pl
   assert.match(io, /var r = fill\(it\) \? got\[nameKey\(it\.nm\)\] : null;/);
   const pn = read("layout/panels.js");
   assert.match(pn, /if \(\(miss \|\| nSmall\) && LY\.io\.relinkPick\)/);
-  const ly = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const ly = read("layout/layout.js");
   ["links.s.small", "links.smallHint"].forEach((k) => {
     assert.equal(ly.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -157,9 +156,8 @@ test("wiring: open with pictures or the folder, Find pictures, every edit of the
   assert.match(pn, /x\.fit = v; R\.uniform\(x\);/);
   assert.match(pn, /x\.fit = "custom"; x\.isc = k; R\.uniform\(x\);/);
   assert.match(read("layout/editor.js"), /if \(o\.ext && o\.ext\.iscy > 0\) it\.ext\.iscy = o\.ext\.iscy \* k;/);
-  const ly = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const ly = read("layout/layout.js");
   ["sla.find", "sla.relinked"].forEach((k) => {
     assert.equal(ly.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });

@@ -149,5 +149,5 @@ test("TU: the REAPER audition script is a toggle that writes nothing", () => {
   assert.match(lua, /SetToggleCommandState/);
   assert.match(lua, /reaper\.atexit\(/);
   assert.doesNotMatch(lua, /io\.open|os\.remove|Undo_BeginBlock|Main_SaveProject|SetExtState|MIDI_SetNote/, "no file, undo, setting or note writes");
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach(function (f) { assert.match(read(f), /useoros\.online\/studio\/reaper\/orOS-Tune-Audition\.lua/, f); });
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach(function (f) { assert.match(read(f), /useoros\.online\/studio\/reaper\/orOS-Tune-Audition\.lua/, f); });
 });

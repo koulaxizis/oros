@@ -706,7 +706,7 @@ test("openCurve: lay-flat, spiral and board pages lie flat at the gutter", () =>
 });
 
 test("v2 wave 1 wiring: binding buttons, wire colour, strings in en, el and de, help, search", () => {
-  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), de = read("i18n/de/mockups.js"), sc = read("mockups/scene.js");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), sc = read("mockups/scene.js");
   for (const b of C.BINDS) assert.match(html, new RegExp('data-v="' + b + '" data-i18n="bind\\.' + b + '"'), b);
   ["bind-hint", "wire-box", "f-wire", "flaps-row", "round-row"].forEach((id) => {
     assert.match(html, new RegExp('id="' + id + '"'), id);
@@ -716,7 +716,6 @@ test("v2 wave 1 wiring: binding buttons, wire colour, strings in en, el and de, 
     "tpl.kind.ss", "tpl.kind.sp", "tpl.kind.bb", "tpl.spineSs", "tpl.spineSp", "tpl.spineBb", "warn.ss4", "warn.ssMax", "lg.punch", "slot.gap", "spine.none"];
   keys.forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
   assert.match(sc, /C\.coilLoops\(bk\)/);
   assert.match(read("mockups/help.en.txt"), /`Saddle-stitched`/);
@@ -779,7 +778,7 @@ test("box set: books stand like a shelf; finish pictures are assets in use", () 
 });
 
 test("v2 wave 2 wiring: finish controls, notebook preset, strings in en, el and de, help", () => {
-  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), de = read("i18n/de/mockups.js");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html");
   ["f-tex", "f-corners", "f-deckle", "f-belly", "f-bellyC", "f-bellyH", "f-slip", "f-slipC", "f-elastic", "f-elasticC", "nb-btn",
     "f-foilK", "f-embK", "f-stick", "f-stickD", "f-stickX", "f-stickY", "f-rule", "edgep-slot"].forEach((id) => {
     assert.match(html, new RegExp('id="' + id + '"'), id);
@@ -790,7 +789,6 @@ test("v2 wave 2 wiring: finish controls, notebook preset, strings in en, el and 
     "f.rule", "rule.dotted", "set.box"];
   keys.forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
   assert.match(read("mockups/help.en.txt"), /## Finishes and extras/);
   assert.match(read("mockups/help.el.txt"), /## Φινιρίσματα και πρόσθετα/);
@@ -897,7 +895,7 @@ test("MockPrint: a part takes another slot's picture, every txt part gets the sp
 });
 
 test("v2 wave 3 wiring: gallery, product form, two sync slices, strings, search, help", () => {
-  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), de = read("i18n/de/mockups.js"), sc = read("mockups/scene.js");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), sc = read("mockups/scene.js");
   assert.match(html, /<script src="goods\/media\.js\?v=/);
   assert.match(sc, /from "\.\/goods\/media3d\.js"/);
   assert.match(js, /registerSlice\("mockups-goods", gSliceGet, gSliceSet, C\.GOODS_KEY, C\.mergeGoods\)/);
@@ -910,7 +908,6 @@ test("v2 wave 3 wiring: gallery, product form, two sync slices, strings, search,
     "tpl.goodNote.inlay", "lg.noprint", "f.openCase", "f.openSlide.cd", "f.sheet", "sub.cd", "sub.dvd", "untitled.cd"];
   keys.forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
   // every sheet kind and part has a name
   for (const kind of C.goodKinds()) for (const pack of ["jewel", "slim", "digi", "sleeve"]) {
@@ -985,7 +982,7 @@ test("vinyl: LP and 7-inch jackets, gatefold, inner sleeve, round labels with th
 });
 
 test("v2 wave 4 wiring: cassette, VHS and vinyl forms, gallery, strings, search, help", () => {
-  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), de = read("i18n/de/mockups.js"), sc = read("mockups/scene.js");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), sc = read("mockups/scene.js");
   assert.match(html, /<script src="goods\/analog\.js\?v=/);
   assert.match(sc, /from "\.\/goods\/analog3d\.js"/);
   ["tape-form", "tpack", "shellk", "f-jp", "vhs-form", "vpack", "vcolk", "vinyl-form", "rsizek", "vjkk", "innerk", "f-rc", "f-big", "beside-lbl"].forEach((id) => {
@@ -996,7 +993,6 @@ test("v2 wave 4 wiring: cassette, VHS and vinyl forms, gallery, strings, search,
     "pics.hint.vinyl", "tpl.kind.jcard", "tpl.kind.vslip", "tpl.goodNote.jcard"];
   keys.forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
   const variants = { tape: [{ pack: "norelco", jp: 5 }, { pack: "ocard" }, { pack: "none" }], vhs: [{ pack: "slip" }, { pack: "clam" }, { pack: "none" }],
     vinyl: [{ jk: "single" }, { jk: "gatefold", inner: "printed" }] };
@@ -1086,7 +1082,7 @@ test("sticker, keychain, pin and magnet: cut sheets, holes, backs", () => {
 });
 
 test("v2 wave 5 wiring: merch gallery, generated form, cut sheets in print, strings, search, help", () => {
-  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), de = read("i18n/de/mockups.js"), sc = read("mockups/scene.js"), pr = read("mockups/print.js");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), sc = read("mockups/scene.js"), pr = read("mockups/print.js");
   assert.match(html, /<script src="goods\/small\.js\?v=/);
   assert.match(html, /id="gen-form"/);
   assert.match(sc, /from "\.\/goods\/small3d\.js"/);
@@ -1105,7 +1101,6 @@ test("v2 wave 5 wiring: merch gallery, generated form, cut sheets in print, stri
   }
   [...new Set(keys)].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
   const ctx = { lang: "en", readJSON: (k) => (k === C.GOODS_KEY ? { prj: [good({ kind: "pin", nm: "" })] } : null) };
   assert.equal(P.search(ctx)[0].title, "Mockup Enamel pin");
@@ -1142,7 +1137,7 @@ test("mug, framed poster and card: sizes, sheets, frames, folds", () => {
 });
 
 test("v2 wave 6 wiring: home gallery, strings, search, help", () => {
-  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), de = read("i18n/de/mockups.js"), sc = read("mockups/scene.js");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), sc = read("mockups/scene.js");
   assert.match(html, /<script src="goods\/home\.js\?v=/);
   assert.match(sc, /from "\.\/goods\/home3d\.js"/);
   const keys = ["make.g.home", "f.openCard"];
@@ -1158,7 +1153,6 @@ test("v2 wave 6 wiring: home gallery, strings, search, help", () => {
   }
   [...new Set(keys)].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
   const ctx = { lang: "el", readJSON: (k) => (k === C.GOODS_KEY ? { prj: [good({ kind: "mug", nm: "" })] } : null) };
   assert.equal(P.search(ctx)[0].title, "Μακέτα Κούπα");
@@ -1225,7 +1219,7 @@ test("cloth3d: reads the GLB layout make.py writes", async () => {
 });
 
 test("v2 wave 7 wiring: wear gallery, strings, search, help", () => {
-  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), de = read("i18n/de/mockups.js"), sc = read("mockups/scene.js");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html"), sc = read("mockups/scene.js");
   assert.match(html, /<script src="goods\/cloth\.js\?v=/);
   assert.match(html, /id="model-get"/);
   assert.match(sc, /from "\.\/goods\/cloth3d\.js"/);
@@ -1240,7 +1234,6 @@ test("v2 wave 7 wiring: wear gallery, strings, search, help", () => {
   }
   [...new Set(keys)].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
   const ctx = { lang: "en", readJSON: (k) => (k === C.GOODS_KEY ? { prj: [good({ kind: "tote", nm: "" })] } : null) };
   assert.equal(P.search(ctx)[0].title, "Mockup Tote bag");
@@ -1279,10 +1272,10 @@ test("scene: lifestyle surface and props, unknown values fall back", () => {
   assert.deepEqual(b.sc.props, { cup: 1, plant: 1, pencil: 0 });
   const odd = good({ sc: { surf: "lava", props: "x" } });
   assert.equal(odd.sc.surf, "none"); assert.deepEqual(odd.sc.props, { cup: 0, plant: 0, pencil: 0 });
-  const js = read("mockups/mockups.js"), de = read("i18n/de/mockups.js"), html = read("mockups/index.html");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html");
   assert.match(read("mockups/scene.js"), /from "\.\/surface3d\.js"/);
   const keys = ["f.surf", "f.props"].concat(C.SURFS.map((k) => "surf." + k), C.PROPS.map((k) => "prop." + k));
-  keys.forEach((k) => { assert.equal(js.split('"' + k + '":').length - 1, 2, k); assert.ok(de.includes('"' + k + '":'), "de " + k); });
+  keys.forEach((k) => { assert.equal(js.split('"' + k + '":').length - 1, 2, k); });
   C.SURFS.forEach((k) => assert.match(html, new RegExp('<option value="' + k + '" data-i18n="surf\\.' + k + '"')));
   assert.match(read("mockups/help.en.txt"), /`Surface`/);
 });
@@ -1305,10 +1298,10 @@ test("combo: ids kept once, at most 6, layouts, kits name known kinds", () => {
     const slot = MC.mainSlot(k);
     assert.ok(k === "book" ? slot === "front" : C.goodSlots(k).includes(slot), name + " " + k + " " + slot);
   }
-  const js = read("mockups/mockups.js"), de = read("i18n/de/mockups.js"), html = read("mockups/index.html");
+  const js = read("mockups/mockups.js"), html = read("mockups/index.html");
   const keys = ["f.lay", "lay.table", "lay.flat", "combo.hint", "combo.pick", "combo.add", "combo.remove", "combo.gone", "combo.empty", "combo.n", "kind.combo"]
     .concat(Object.keys(MC.KITS).flatMap((k) => ["kit." + k, "kind.kit_" + k, "kind.kit_" + k + ".d"]));
-  keys.forEach((k) => { assert.equal(js.split('"' + k + '":').length - 1, 2, k); assert.ok(de.includes('"' + k + '":'), "de " + k); });
+  keys.forEach((k) => { assert.equal(js.split('"' + k + '":').length - 1, 2, k); });
   assert.match(html, /<script src="goods\/combo\.js(\?[^"]*)?"/);
   assert.match(html, /id="combo-box"/);
   assert.match(read("mockups/scene.js"), /buildCombo/);

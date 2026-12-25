@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — widgets-claude.js (CLAUDE-W, P18; loaded by widgets.js 1.8.0)
+// orOS — widgets-claude.js (CLAUDE-W, P18; loaded by widgets.js 1.9.0)
 // ------------------------------------------------------------
 // Claude's activity through orOS Gate, for the desktop widget "claude"
 // and the smart bar's Claude panel: the Pause Claude's changes switch,
@@ -12,7 +12,7 @@
 // ============================================================
 (function (root) {
   "use strict";
-  // CLAUDE-W (P18, 1.8.0): Claude's activity through orOS Gate. Read from
+  // CLAUDE-W (P18, 1.9.0): Claude's activity through orOS Gate. Read from
   // the Gate's own lists (gate.js waiting() and changes(), nothing new is
   // kept); the only record of the card's own is "Not now": the approvals
   // set aside on this device (device-local oros-wg-cl-later [ids] ≤ 50),

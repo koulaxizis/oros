@@ -70,7 +70,6 @@ test("the wallpaper listens before a song plays; Settings says when a song canno
   assert.match(sh, /calm: !!\(wpVizCtl && wpVizCtl\.calm\)/);
   const st = read("settings/settings.js");
   assert.match(st, /else if \(s\.viz\.calm\) c3\.appendChild\(el\("p", "hint wp-still", t\("a\.wallpaper\.viz\.calm"\)\)\);/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   assert.equal(core.split('"a.wallpaper.viz.calm"').length - 1, 2);
-  assert.ok(de.includes('"a.wallpaper.viz.calm"'));
 });

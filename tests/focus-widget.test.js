@@ -19,7 +19,7 @@ const LENS = { work: 25 * MIN, break: 5 * MIN };
 const plain = (o) => JSON.parse(JSON.stringify(o));
 
 test("the card is a desktop widget kind, painted in the gallery too", () => {
-  assert.ok(W.VER >= "1.7.0");   // 1.8.0: CLAUDE-W
+  assert.ok(W.VER >= "1.8.0");   // 1.9.0: CLAUDE-W
   assert.ok(W.KINDS.includes("pomo"));
   assert.ok(!W.DEFAULT.includes("pomo"), "not on the desktop until added");
   assert.ok(W.PREVIEW_PAINT.includes("pomo"));
@@ -98,12 +98,10 @@ test("wiring: the engine alarm first, then the record; Time follows the record",
 });
 
 test("strings in EN, EL and DE", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   for (const k of ["wg.pomo", "wg.pomo.work", "wg.pomo.break", "wg.pomo.start", "wg.pomo.pause", "wg.pomo.resume", "wg.pomo.skip",
     "wg.pomo.skipTo", "wg.pomo.minus", "wg.pomo.plus", "wg.pomo.paused", "wg.pomo.ready"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   }
   assert.equal(read("time/time.js").split('"pm.paused":').length - 1, 2);
-  assert.ok(read("i18n/de/time.js").includes('"pm.paused":'));
 });

@@ -148,15 +148,13 @@ test("Settings: card, search row, scope, and strings in EN, EL and DE", () => {
   assert.strictEqual(C.scopeOf("smartbar"), "computers");   // LOOK-1: shared between computers
   const core = read("settings/core.js");
   assert.match(core, /\["smartbar", "appearance", "sb\.title", null, null, "smartbar"\]/);
-  const de = read("i18n/de/settings.js");
   ["sb.title", "sb.hint", "sb.money", "sb.left", "sb.right", "w.smartbar"].forEach((k) => {
     assert.strictEqual(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });
 
 test("shell strings for every chip in EN, EL and DE", () => {
-  const tr = read("translations.js"), de = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   const keys = M.KINDS.map((k) => "sb.k." + k).concat(["sb.event.now", "sb.event.in", "sb.event.short", "sb.event.hidden", "sb.event.tip",
     "sb.focus.work", "sb.focus.break", "sb.focus.tip", "sb.tasks.one", "sb.tasks.n", "sb.tasks.tip", "sb.water.tip",
     "sb.budget.label", "sb.budget.tip", "sb.sales.label", "sb.sales.tip", "sb.savefail", "sb.more.tip", "sb.more.title",
@@ -172,7 +170,6 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest", "sb.focus.today", "sb.focus.goal", "sb.focus.met"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   const src = read("smartbar.js") + read("smartbar-live.js");
   (src.match(/t\("sb\.[a-z.]+"\)/g) || []).forEach((m) => {
@@ -194,11 +191,10 @@ test("SB3 looks: kept only when known, never under high contrast, wired to Setti
     .forEach((l) => assert.match(l, /:not\(\[data-oros-contrast=\\"high\\"\]\)/, l));
   assert.match(src, /if \(lookOf\(stored\(\)\)\) \{ injectCss\(\); applyLook\(\); \}/);
   assert.match(read("shell.js"), /name === "smartbar-look"\) \{[\s\S]{0,200}setLook\(String\(value \|\| ""\)\)/);
-  const set = read("settings/settings.js"), core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const set = read("settings/settings.js"), core = read("settings/core.js");
   assert.match(set, /set\("smartbar-look", v\)/);
   ["sb.look", "sb.look.classic", "sb.look.glass", "sb.look.midnight", "sb.look.solid", "sb.look.hint"].forEach((k) => {
     assert.strictEqual(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });
 
@@ -352,10 +348,9 @@ test("SB-LIVE wiring: Time's own pause rules, the alarm taken off, Capture in me
   assert.match(sh, /name === "smartbar-live"\) \{[\s\S]{0,200}setLive\(!!value\)/);
   assert.match(sh, /barwin: function \(\) \{ return BARWIN; \}/);
   assert.match(read("settings/settings.js"), /set\("smartbar-live", v\)/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   ["sb.live", "sb.live.hint"].forEach((k) => {
     assert.strictEqual(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   // the stopwatch and timer files Time keeps stay what the bar reads
   const tm = read("time/time.js");
@@ -402,7 +397,6 @@ test("PEEK-1 wiring: the weather chip peeks first, the shell keeps 7 days, panel
   assert.match(src, /var what = st \? t\("sb\.event\.hidden"\) : r\.title/);
   ["pk.today", "pk.open", "pk.rain", "pk.none"].forEach((k) => {
     assert.ok(read("translations.js").split('"' + k + '"').length === 3, k + " EN + EL");
-    assert.ok(read("i18n/de/shell.js").includes('"' + k + '"'), k + " DE");
   });
 });
 
@@ -509,11 +503,10 @@ test("SBZ-1 zones: left / centre kept only for listed cards, right by default, l
   assert.match(src, /function zonesOn\(slot\) \{ return !slot && !folded\(\) && \(root\.innerWidth \|\| 0\) >= ZONE_W; \}/);
   assert.match(src, /var dz = slot \? zonesOf\(stored\(\), l, true\) : null;/, "in the Dock: left, centre, right in a row");
   assert.match(read("shell.js"), /window\.orosSmartBar\.setZone\(name\.slice\(14\), String\(value \|\| "r"\)\)/);
-  const set = read("settings/settings.js"), core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const set = read("settings/settings.js"), core = read("settings/core.js");
   assert.match(set, /set\("smartbar-zone:" \+ k\.id, v\)/);
   ["sb.zones", "sb.zones.hint", "sb.zone.l", "sb.zone.c", "sb.zone.r", "sb.look.islands", "w.sb-zones"].forEach((k) => {
     assert.strictEqual(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });
 
@@ -586,7 +579,6 @@ test("CARD-MENU: hidden for one day only, kept through norm, menu wired to the c
   assert.match(src, /if \(!host \|\| locked\(\) \|\| isLive\(kind\)\) return;/);
   for (const lang of ["en", "el"]) for (const k of ["title", "hide", "hidden", "zl", "zc", "zr", "earlier", "later", "remove", "settings"])
     assert.ok(new RegExp('"sb\\.menu\\.' + k + '": ').test(read("translations.js")), k);
-  assert.match(read("i18n/de/shell.js"), /"sb\.menu\.settings": /);
 });
 
 // URGENT-1 + LIMIT-NOTE (smartbar 1.15.0): urgent cards first with one pulse; one notice per limit.
@@ -878,7 +870,6 @@ test("CARDS-READ: the Gate and the Assistant read the same cards through orosSma
   assert.match(A, /\(always \? Promise\.resolve\(true\) : askSummary\(name, lines\)\)/);
   assert.ok(C.includes("cards (when list_apps shows it)"));
   assert.equal(A.split('"cards.name":').length - 1, 2);
-  assert.ok(read("i18n/de/assistant.js").includes('"cards.name":'));
 });
 
 test("PAY-1 payCard: Budget's charges and Billing's received invoices of the next 7 days in one card, late first", () => {
@@ -907,7 +898,6 @@ test("PAY-1 payCard: Budget's charges and Billing's received invoices of the nex
   assert.match(SA, /function payNow\(\) \{\n\s+if \(strict\(\)\) return null;/);
   ["sb.k.pay", "sb.pay.label", "sb.pay.late", "sb.pay.tip", "sb.pay.lateN", "sb.pay.subs", "sb.pay.title"].forEach((k) => {
     assert.strictEqual(read("translations.js").split('"' + k + '":').length - 1, 2, k);
-    assert.ok(read("i18n/de/shell.js").includes('"' + k + '":'), k + " DE");
   });
 });
 

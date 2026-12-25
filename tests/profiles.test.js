@@ -36,8 +36,8 @@ test("pick: no profile = everything, in app order; profiles unite", () => {
   assert.deepEqual(P.pick([], IDS), IDS);
   assert.deepEqual(P.pick(null, IDS), IDS);
   assert.deepEqual(P.pick(["nope"], IDS), IDS);
-  const home = P.pick(["home"], IDS), work = P.pick(["work"], IDS);
-  const both = P.pick(["home", "work"], IDS);
+  const home = P.pick(["home"], IDS), work = P.pick(["office"], IDS);
+  const both = P.pick(["home", "office"], IDS);
   assert.deepEqual(both, IDS.filter((id) => home.includes(id) || work.includes(id)));
   for (const id of P.BASE) assert.ok(home.includes(id));
   assert.ok(!home.includes("chess"));
@@ -78,4 +78,49 @@ test("menuPreset loses every merge to a real choice elsewhere", () => {
   const m = L.menuMerge(here, there);
   assert.equal(JSON.stringify(L.menuMerge(m, here)), JSON.stringify(m));
   assert.equal(JSON.stringify(L.menuMerge(m, there)), JSON.stringify(m));
+});
+
+// PRF-1 (profiles study, 2026-12-22): twelve profiles, each with what
+// one click also sets up.
+test("PRF-1: every profile has its Dock, packs, USB settings and extras, all well formed", () => {
+  const known = new Set(IDS);
+  const PACKS = new Set(["voices", "dictation", "translate", "ocr", "image", "audio", "search"]);
+  const USB = new Set(["lowlatency", "gamemode"]);
+  assert.equal(P.ORDER.length, 12);
+  assert.deepEqual(Object.keys(P.MORE).sort(), [...P.ORDER].sort());
+  for (const k of P.ORDER) {
+    const m = P.MORE[k];
+    const shown = new Set(P.pick([k], IDS));
+    assert.ok(m.dock.length >= 1 && m.dock.length <= 6, k + " dock size");
+    for (const id of m.dock) {
+      assert.ok(known.has(id), k + " dock: " + id);
+      assert.ok(shown.has(id), k + " dock app not in its menu: " + id);
+    }
+    for (const id of m.packs) assert.ok(PACKS.has(id), k + " pack: " + id);
+    for (const id of m.usb) assert.ok(USB.has(id), k + " usb: " + id);
+    for (const id of m.extras) assert.match(id, /^[A-Za-z0-9._-]{2,80}$/, k + " extra: " + id);
+  }
+});
+
+test("PRF-1: dockOf joins in profile order, once each, at most DOCK_MAX", () => {
+  assert.deepEqual(P.dockOf([]), []);
+  assert.deepEqual(P.dockOf(["nope"]), []);
+  assert.deepEqual(P.dockOf(["studio"]), P.MORE.studio.dock);
+  // Order follows ORDER, not the order pressed.
+  assert.deepEqual(P.dockOf(["video", "studio"]), P.dockOf(["studio", "video"]));
+  const all = P.dockOf(P.ORDER);
+  assert.equal(all.length, P.DOCK_MAX);
+  assert.equal(new Set(all).size, all.length);
+  assert.deepEqual(P.known(["games", "x", "home", "games"]), ["home", "games"]);
+  assert.deepEqual(P.moreOf(["studio", "games"], "usb"), ["lowlatency", "gamemode"]);
+});
+
+test("PRF-1: pinMany adds at the end, keeps what is there, removes nothing", () => {
+  let d = L.pin(null, "notes", "dock", true, 10);
+  d = L.pin(d, "mail", "dock", true, 11);
+  const out = L.pinMany(d, ["studio", "mail", "mixer"], "dock", 20);
+  assert.deepEqual(L.list(out, "dock"), ["notes", "mail", "studio", "mixer"]);
+  // Again: no change at all (no endless uploads).
+  assert.equal(JSON.stringify(L.pinMany(out, ["studio", "mail"], "dock", 30)), JSON.stringify(out));
+  assert.deepEqual(L.list(L.pinMany(null, ["Bad Id", "notes"], "dock", 5), "dock"), ["notes"]);
 });

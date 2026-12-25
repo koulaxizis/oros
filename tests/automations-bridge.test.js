@@ -175,11 +175,5 @@ test("receivers: Scan PDF, Files and Invoices take a handed file", () => {
 test("Files' confirm dialog and the new strings are in EN, EL and DE", () => {
   const files = read("files/files.js");
   ["dlg.inTitle", "dlg.inMsg", "dlg.inOk"].forEach((k) => assert.ok(files.split('"' + k + '"').length - 1 >= 3, k));
-  const de = read("i18n/de/files.js");
-  ["dlg.inTitle", "dlg.inMsg", "dlg.inOk"].forEach((k) => assert.ok(de.includes('"' + k + '"'), k));
-  const deA = read("i18n/de/automations.js");
-  ["ev.bridge.pdf", "act.file", "act.print", "tpl.scan-in", "file.gone", "btn.pc", "pc.add", "a.file"].forEach((k) =>
-    assert.ok(deA.includes('"' + k + '"'), k));
   ["en", "el"].forEach((l) => assert.match(read("automations/help." + l + ".txt"), /orOS Bridge/));
-  assert.match(read("i18n/de/help/automations.txt"), /orOS Bridge/);
 });

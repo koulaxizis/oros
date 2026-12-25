@@ -194,7 +194,7 @@ test("PDF/X-4 on a tagged PDF keeps the structure and says PDF/UA in its XMP", a
 });
 
 test("wiring: Export option, e-book profiles tagged, the Assistant and Gate tool, strings and help in EN/EL/DE", () => {
-  const panels = read("layout/panels.js"), io = read("layout/io.js"), lay = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const panels = read("layout/panels.js"), io = read("layout/io.js"), lay = read("layout/layout.js");
   assert.ok(/check\(t\("exp\.tag"\)/.test(panels) && /tagged: !!expPrefs\.tag/.test(panels));
   assert.ok(/opts\.tagged = prof\.tag !== 0/.test(io), "an e-book PDF is tagged");
   assert.ok(/tagged: false/.test(io) && /imp \|\| x1a/.test(io), "not with imposition or X-1a");
@@ -203,11 +203,9 @@ test("wiring: Export option, e-book profiles tagged, the Assistant and Gate tool
   assert.ok(read("sw.js").includes('"designkit/tagpdf.js"'));
   ["exp.tag", "exp.tagHint", "tag.cover"].forEach((k) => {
     assert.equal((lay.match(new RegExp('"' + k.replace(".", "\\.") + '": "', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '": "'), k + " DE");
   });
   assert.ok(read("layout/help.en.txt").includes("## Accessible PDF"));
   assert.ok(read("layout/help.el.txt").includes("## Προσβάσιμο PDF"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Barrierefreies PDF"));
   const C = require(path.join(ROOT, "assistant/core.js"));
   const a = C.normPdf({ document: "Ο φάρος", preset: "screen", tagged: true });
   assert.equal(a.ok, true); assert.equal(a.tagged, 1);

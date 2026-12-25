@@ -53,17 +53,6 @@
       panel: "Όλο το κείμενο που βρέθηκε (μπορείς να το διορθώσεις πριν το αντιγράψεις)", panelCopy: "Αντιγραφή αυτού του κειμένου",
       found: "Βρέθηκαν στο κείμενο", c_url: "Άνοιγμα {v}", c_event: "Προσθήκη στο Ημερολόγιο: {v}", c_email: "Γράψε στο {v} από το Mail",
       c_phone: "Κλήση {v}", c_contact: "Προσθήκη στις Επαφές", contact: "Νέα επαφή"
-    },
-    de: {
-      label: "Text im Bild", ask: "Um Text zu lesen, lädt orOS einmal seine Texterkennung (Tesseract, etwa 7 MB, Griechisch und Englisch) von der eigenen Seite. Danach funktioniert sie offline, und nichts verlässt dieses Gerät.",
-      askOk: "Laden und lesen", cancel: "Abbrechen", reading: "Text wird gelesen… {p} %", start: "Text wird gelesen…", stop: "Stopp",
-      none: "In diesem Bild wurde kein Text gefunden.", offline: "Die Texterkennung konnte nicht geladen werden. Verbinde dich einmal mit dem Internet und versuche es erneut.",
-      fail: "Der Text konnte nicht gelesen werden.", again: "Erneut", close: "Schließen", hint: "Zum Auswählen über den Text ziehen",
-      sel1: "1 Wort ausgewählt", seln: "{n} Wörter ausgewählt", copy: "Kopieren", copyAll: "Alles kopieren", text: "Text", send: "Senden an…", writer: "Neues Writer-Dokument",
-      copied: "Kopiert", copyFail: "Dieser Browser konnte nicht kopieren. Wähle den Text stattdessen im Textfeld aus.",
-      panel: "Der ganze gefundene Text (du kannst ihn vor dem Kopieren korrigieren)", panelCopy: "Diesen Text kopieren",
-      found: "Im Text gefunden", c_url: "{v} öffnen", c_event: "Zum Kalender hinzufügen: {v}", c_email: "In Mail an {v} schreiben",
-      c_phone: "{v} anrufen", c_contact: "Zu Kontakten hinzufügen", contact: "Neuer Kontakt"
     }
   };
   function lang() {

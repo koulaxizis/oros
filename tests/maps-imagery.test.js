@@ -133,3 +133,31 @@ test("device-local choices are clamped, the changeset tag names the imagery", ()
   assert.equal(I.imageryUsed("Esri World Imagery Wayback", "2023-05-12"), "Esri World Imagery Wayback 2023-05-12");
   assert.equal(I.imageryUsed("", ""), "");
 });
+
+test("E2: a shift per imagery and ~10 km cell, in metres and pixels", () => {
+  let o = I.setOffset({}, "esri", 37.97, 23.73, 1.24, -0.5);
+  assert.deepEqual(o, { esri: { "37.9,23.7": [1.2, -0.5] } });
+  assert.deepEqual(I.offsetAt(o, "esri", 37.99, 23.71), [1.2, -0.5], "same cell");
+  assert.deepEqual(I.offsetAt(o, "esri", 38.01, 23.71), [0, 0], "next cell");
+  assert.deepEqual(I.offsetAt(o, "wb:1", 37.97, 23.73), [0, 0], "other imagery");
+  assert.deepEqual(I.offsetAt(I.setOffset(o, "esri", 37.97, 23.73, 0, 0), "esri", 37.97, 23.73), [0, 0], "reset removes it");
+  assert.deepEqual(I.setOffset(o, "esri", 37.97, 23.73, 0, 0), {});
+  assert.deepEqual(I.setOffset({}, "esri", 1, 1, 500, -500).esri["1.0,1.0"], [100, -100], "clamped to 100 m");
+  assert.equal(I.cellKey(-0.05, -0.05), "-0.1,-0.1");
+  assert.deepEqual(I.normOffsets({ esri: { "bad": [1, 1], "1.0,1.0": [0, 0], "2.0,2.0": ["x", 3] }, x: null }), { esri: { "2.0,2.0": [0, 3] } });
+  const px = I.pxOffset(1, 1, 0, 19);   // ~0.3 m per pixel at the equator, zoom 19
+  assert.ok(Math.abs(px[0] - 3.349) < 0.01 && Math.abs(px[1] + 3.349) < 0.01, "north is up the screen");
+  assert.ok(I.pxOffset(1, 0, 60, 19)[0] > px[0] * 1.9, "a metre is more pixels away from the equator");
+});
+
+test("E2: which of the user's tracks are in view, newest first", () => {
+  const tracks = {
+    a: { bbox: [37.9, 23.6, 38.0, 23.8], m: 3 },
+    b: { bbox: [40, 20, 41, 21], m: 9 },
+    c: { bbox: [37.95, 23.7, 37.96, 23.71], m: 5 },
+    d: { bbox: null, m: 7 }
+  };
+  assert.deepEqual(I.tracksIn(tracks, [37.94, 23.69, 37.98, 23.75]), ["c", "a"]);
+  assert.deepEqual(I.tracksIn(tracks, [37.94, 23.69, 37.98, 23.75], 1), ["c"]);
+  assert.deepEqual(I.tracksIn(null, [0, 0, 1, 1]), []);
+});

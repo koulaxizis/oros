@@ -3897,7 +3897,7 @@
       o.signers.forEach(function (w, i) {
         var og = n > 1 ? o.signers.filter(function (x, k) { return k !== i; }).map(function (x) { return x.to; }) : undefined;
         var req = SG.cleanRequest({ v: 1, n: o.n, h: h, pages: list.length, by: o.by, be: o.be, to: w.to, te: w.te, msg: o.msg,
-                                    lang: ["en", "el", "de"].indexOf(LANG) >= 0 ? LANG : "en", lk: o.code ? 1 : 0,
+                                    lang: LANG === "el" ? "el" : "en", lk: o.code ? 1 : 0,
                                     fields: parts[i] || [], og: og });
         reqs.push(req);
       });

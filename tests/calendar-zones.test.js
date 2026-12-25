@@ -119,12 +119,10 @@ test("strings: EN, EL and DE for every zn.* key; help in EN and EL", () => {
   const enStart = js.lastIndexOf("en: {", at), elStart = js.indexOf("el: {", at);
   const en = js.slice(enStart, elStart);
   const el = js.slice(elStart, js.indexOf("en: {", elStart) > 0 ? js.indexOf("en: {", elStart) : undefined);
-  const de = read("i18n/de/calendar.js");
   const keys = (en.match(/"(zn\.[a-z]+|mm\.zones)"/g) || []).map((k) => k.slice(1, -1));
   assert.ok(keys.length >= 12, "keys " + keys.join(","));
   keys.forEach((k) => {
     assert.ok(el.indexOf('"' + k + '"') >= 0, "el " + k);
-    assert.ok(de.indexOf('"' + k + '"') >= 0, "de " + k);
   });
   assert.match(read("calendar/help.en.txt"), /World clock/);
   assert.match(read("calendar/help.el.txt"), /Παγκόσμια ώρα/);

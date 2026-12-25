@@ -99,10 +99,8 @@ test("the Assistant: cards, Apply, re-check, undo, never in routines", () => {
   assert.match(SRC, /return askCreate\(x\.pick\.name, p\.rows, false\)/);
   assert.match(SRC, /The shop has these codes already/);
   assert.match(SRC, /var shops = builtin \|\| ro \? \[\] : shopAccts\(apps\);/);
-  const DE = fs.readFileSync(path.join(ROOT, "i18n/de/assistant.js"), "utf8");
   for (const k of ["f.ostatus", "f.onotecust", "v.os.on-hold", "tool.shopRd.orders", "shop.ordMoved", "shop.draft"]) {
     assert.equal(SRC.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(DE.includes('"' + k + '":'), k + " DE");
   }
 });
 

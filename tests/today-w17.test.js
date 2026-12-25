@@ -49,6 +49,5 @@ test("count lines offer See the list with the same target", () => {
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("See the list") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("Δες τη λίστα") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("Liste ansehen") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-44") >= 0);
 });

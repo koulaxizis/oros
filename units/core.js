@@ -627,7 +627,7 @@
 
   INGREDIENTS.forEach(function (g) { g.push(NAMES.en["ingr." + g[0]], NAMES.el["ingr." + g[0]]); });
 
-  // Names in a pack language (German...): NAMES[lang] is built from
+  // Names in a pack language (French...): NAMES[lang] is built from
   // the "units" pack by orosI18n.table (English where it has no line).
   function names(lang) {
     if (lang === "el") return NAMES.el;
