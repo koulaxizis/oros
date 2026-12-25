@@ -148,15 +148,20 @@ test("gate: a queued append/edit is not applied to an old copy; it stays queued 
 // change came; live appends/edits wait for one too, and without one
 // nothing is written (a just-updated orOS, asked first as the newest,
 // appended to nine inbox files on two-day-old copies).
-function freshKit(status, pathFresh) {
+function freshKit(status, pathFresh, env) {
+  env = env || {};
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
   const head = src.slice(src.indexOf("  var PAGE_T0 = Date.now()"), src.indexOf("  var STALE_TXT"));
   const syncs = [];
   const root = { orosVault: { status: () => status.now, sync: (r) => { syncs.push(r); return Promise.resolve(); } },
     OrosClaudeFiles: { normPath: (p) => (p ? "/internal/" + p : "") } };
   if (pathFresh) root.orosVault.pathFresh = pathFresh;
+  if (env.connected !== undefined) root.orosSync = { isConnected: () => env.connected };
+  const ls = env.ls || {};
+  const localStorage = { getItem: (k) => (k in ls ? ls[k] : null) };
   const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
-  const kit = new Function("root", "isObj", head + "; return { vaultState, vaultSince, vaultFresh, isAddEdit, fileFresh, addEditFresh, PAGE_T0 };")(root, isObj);
+  const FILE_WRITE = ["files_write", "files_move", "files_delete"];
+  const kit = new Function("root", "isObj", "localStorage", "FILE_WRITE", head + "; return { vaultState, vaultSince, vaultFresh, isAddEdit, fileFresh, addEditFresh, syncedHere, syncedSoon, hadVault, PAGE_T0 };")(root, isObj, localStorage, FILE_WRITE);
   return Object.assign(kit, { syncs });
 }
 test("gate fresh: only a pass that started after the change counts; an older pass, even one ending later, does not", () => {
@@ -165,7 +170,7 @@ test("gate fresh: only a pass that started after the change counts; an older pas
   assert.equal(K.vaultState(1000), "fresh");
   assert.notEqual(K.vaultState(1500), "fresh", "the pass started before the change: its pull may be older");
   st.now = { usable: false };
-  assert.equal(K.vaultState(1500), "fresh", "no usable Drive: nothing to wait for");
+  assert.equal(K.vaultState(1500), "fresh", "no vault on this device (local only): nothing to wait for");
   st.now = { usable: true, lastOkAt: 2000 };              // an older vault.js without lastOkStartAt
   assert.equal(K.vaultState(1500), "fresh");
   assert.notEqual(K.vaultState(2500), "fresh");
@@ -220,4 +225,58 @@ test("gate path: a file the cloud changed waits for a pass (asked for at once), 
   assert.equal(await old.fileFresh({ path: "Claude/a.md" }, 30), false, "older vault: the pass decides, as before");
   const err = freshKit(st, () => Promise.reject(new Error("offline")));
   assert.equal(await err.fileFresh({ path: "Claude/a.md" }, 1000), false, "an error is never fresh");
+});
+
+// GATE-SYNCED (2026-12-25): an orOS USB laptop that had just updated
+// itself answered the Gate with Claude's folders all but empty (its disk
+// had never received them) while the cloud held all 1,057 files; the PC's
+// first start after its update came up without its Dropbox sign-in.
+test("gate synced: a device with a vault answers files tools only after a whole pass on this page", () => {
+  const st = { now: { usable: true, busy: true, lastOkAt: 0, lastOkStartAt: 0, lastFailed: -1 } };
+  const K = freshKit(st, null, { connected: true });
+  assert.equal(K.syncedHere(), false, "no pass ended on this page yet");
+  st.now = { usable: true, busy: false, lastOkAt: 5, lastOkStartAt: 1, lastFailed: 0 };
+  assert.equal(K.syncedHere(), true);
+  st.now.lastFailed = 11;
+  assert.equal(K.syncedHere(), false, "a pass that could not apply many files does not count");
+  st.now.lastFailed = 10;
+  assert.equal(K.syncedHere(), true, "a few failed files (a broken one) do not stop the Gate");
+  st.now = { usable: true, lastOkAt: 5 };                 // an older vault.js without lastFailed
+  assert.equal(K.syncedHere(), true);
+});
+test("gate synced: signed out or locked on a device that had a vault is not synced; a local-only orOS is", () => {
+  const st = { now: { usable: false } };
+  assert.equal(freshKit(st, null, { connected: true }).syncedHere(), false, "connected, passphrase not there yet");
+  assert.equal(freshKit(st, null, { connected: false, ls: { "oros-vault-rev": "r1" } }).syncedHere(), false, "the first start after an update without the sign-in");
+  assert.equal(freshKit(st, null, { connected: false, ls: { "oros-vault-lm-id": "x" } }).syncedHere(), false);
+  assert.equal(freshKit(st, null, { connected: false, ls: { "oros-vault-seeded": "1" } }).syncedHere(), false);
+  const local = freshKit(st, null, { connected: false });
+  assert.equal(local.syncedHere(), true, "never had a vault: its disk is the only one");
+  assert.equal(local.vaultState(1), "fresh");
+  assert.notEqual(freshKit(st, null, { connected: false, ls: { "oros-vault-rev": "r1" } }).vaultState(1), "fresh", "an append there waits too");
+});
+test("gate synced: a queued file write waits for the first pass; other tools do not", async () => {
+  const st = { now: { usable: true, busy: false, lastOkAt: 0, lastFailed: -1 } };
+  const K = freshKit(st, null, { connected: true });
+    assert.equal(await K.syncedSoon(0), false);
+  assert.ok(K.syncs.length === 0 || K.syncs.every((r) => r === "gate"));
+  assert.equal(await K.vaultFresh({ n: "kanban_add_cards", a: {} }), true, "not a files tool");
+  const t = Date.now();
+  const p = K.syncedSoon(5000);
+  setTimeout(() => { st.now = { usable: true, busy: false, lastOkAt: t + 10, lastOkStartAt: t + 1, lastFailed: 0 }; }, 50);
+  assert.equal(await p, true);
+  assert.equal(await K.vaultFresh({ n: "files_move", a: {} }), true);
+});
+test("gate synced: live files calls on a device that has not read the cloud go to another orOS (__nodrive); no closed copy from it", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
+  assert.match(src, /var notSynced = \(FILE_READ\.indexOf\(q\.n\) >= 0 \|\| FILE_WRITE\.indexOf\(q\.n\) >= 0\) && !syncedHere\(\);/);
+  assert.match(src, /\(notSynced \? Promise\.resolve\(true\) : driveMiss\(q\.n, q\.a\)\)\.then\(function \(miss\) \{\n\s+if \(miss\) \{ try \{ sock\.send\(JSON\.stringify\(\{ r: q\.q, ok: false, c: "__nodrive"/);
+  const fc = src.slice(src.indexOf("  function fileCopy() {"), src.indexOf("var fr = foldersRead(), eff = foldersEff();      // GATE-PL9"));
+  assert.match(fc, /if \(!syncedHere\(\)\) \{ fileCopySoon\(60000\); return Promise\.resolve\(false\); \}/);
+});
+test("vault status says how many files the last pass could not apply", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "vault.js"), "utf8");
+  assert.match(src, /lastOkStartAt = passStart;\n\s+lastFailed = stats\.failed \|\| 0;/);
+  assert.match(src, /lastFailed: lastFailed \}/);
+  assert.match(src, /var lastFailed = -1;/);
 });
