@@ -16640,3 +16640,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js`, YAML parsed, full suite after merging main 10.94.00. Not tested: real runs waiting on the environment.
 
+### 2026-12-25 — orOS 11.07.00 — Πίνακας: the Village rows Λ5–Λ28 (BR-TODAY-88, #1660)
+- **Why:** Chris 2026-12-23 21:14Z «Ναι σε όλα» to the Dashboard column of «Το Χωριό ως παιχνίδι της ζωής σου» (Λ16 is BENCH-1, separate).
+- **Changes:** new `today/village.js` (OrosTodayVillage 1.0.0), 15 widgets `listen bench gateok gig posts press releases roads prs shopgate rest fridge hours boards material` (layout `VILLAGE`, once-migration `oros-today-village`), reading `Claude/Κοινό/shared/office/*.json` (CONTRACT-v1 incl. «Press and Instagram») read-only; test note through new `orosGate.note` (PIN-NOTE, keyed append to a project inbox only on a fresh copy, else a device outbox); read-only providers kanban `boards`, stickies `notes`, timesheet `days`, calendar `next`; consignments «Reprint soon» (Λ13).
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; `sw.js` precache `today/village.js`.
+- **Verified:** `tests/today-village.test.js` and all Dashboard, Gate, i18n tests after merging main; Playwright Chromium (LANG=C.UTF-8, EL/EN, 360 px) with seeded office files; real glarolykoi.json press/Instagram parsed. Not tested: a real Gate note write, real phone, Safari, Dropbox.
