@@ -647,6 +647,8 @@
     var B = root.OrosBreaks;
     if (!B) { brkCore().then(checkBreaks, function () {}); return; }
     var now = Date.now();
+    // BRK-HOURS: outside the working hours nothing counts and nothing shows.
+    if (B.inHours && !B.inHours(raw, new Date(now))) { brkHide(); return; }
     var use = B.inUse({ visible: doc.visibilityState === "visible", locked: !!call("locked", false), focused: focused(), idle: now - lastInput });
     var st = B.step(raw, now, use);
     if (use) brkWrite(st);
@@ -752,8 +754,11 @@
   function breaksSnapshot() {
     var raw = brkRaw(), B = root.OrosBreaks;
     var st = B ? B.clean(raw) : { eyes: raw.eyes === true, stand: raw.stand === true, every: [30, 45, 60].indexOf(raw.every) !== -1 ? raw.every : 45 };
+    var hh = function (m) { return (m < 600 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60); };
     return { eyes: st.eyes, stand: st.stand, every: st.every, choices: B ? B.STAND.slice() : [30, 45, 60],
-             left: B ? B.left(st) : { eyes: -1, stand: -1 } };
+             left: B ? B.left(st) : { eyes: -1, stand: -1 },
+             hours: st.wh === true, from: hh(typeof st.wf === "number" ? st.wf : 540), to: hh(typeof st.wt === "number" ? st.wt : 1080),
+             days: Array.isArray(st.wd) ? st.wd.slice() : [1, 2, 3, 4, 5] };
   }
 
   // Apps past today's limit, for the menu's hourglass (cached 5 s).
