@@ -241,6 +241,11 @@ Text changed on two devices at once? The other version waits in `Recovered text`
 - The PDF, SVG and image exports show the effects; in PDF/X-1a they count as transparency, and the export says so. Older orOS versions show the object without its effects.
 - **Claude** can set them with the `effects` command (Assistant).
 
+## Equations
+
+More › Equation… opens a window where you type LaTeX (for example `\frac{a}{b}`) or tap fractions, roots, sums, integrals, matrices, Greek letters and symbols, with a preview and a colour. The equation goes on the page as a picture frame with a transparent background, drawn sharp enough for print (about 1000 ppi at 14 pt): drag a corner to make it bigger, and double-click it to change it, at the size you gave it. The PDF gets it as a picture.
+
+
 ## Symbols
 
 More › Symbols… keeps a group of objects you use again and again, such as a logo, a badge or the emblem of a series. Select the objects on a page, give the symbol a name and make it: the selection becomes its first placement. Place puts it on the page in view; drag and resize each placement as you like.

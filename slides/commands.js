@@ -199,6 +199,7 @@
     if (it.k === "text") return C.itemText(it);
     if (it.k === "table") return tableText(it);
     if (it.k === "chart") return (it.ch && it.ch.ttl) || "";
+    if (it.k === "math") return (it.mt && it.mt.x) || "";
     if (it.k === "image") return (it.img && it.img.alt) || "";
     return "";
   }
@@ -336,7 +337,7 @@
           it.x = Math.round(/l$/.test(p) ? g : /r$/.test(p) ? W - g - it.w : (W - it.w) / 2);
           it.y = Math.round(/^t/.test(p) ? g : /^b/.test(p) ? C.H - g - it.h : (C.H - it.h) / 2);
         }
-        if (st.rot !== null && it.k !== "table" && it.k !== "chart") it.r = ((Math.round(st.rot) % 360) + 540) % 360 - 180;
+        if (st.rot !== null && it.k !== "table" && it.k !== "chart" && it.k !== "math") it.r = ((Math.round(st.rot) % 360) + 540) % 360 - 180;
         if (st.opacity !== null) { if (st.opacity === 100) delete it.op; else it.op = st.opacity; }
         break;
       case "arrange":
@@ -646,6 +647,7 @@
         } else if (it.k === "shape") x.shape = it.sh;
         else if (it.k === "table") x.text = short(it.tb.rows.map(function (r) { return r.join(" | "); }).join("\n"), OUT_TEXT);
         else if (it.k === "chart") { x.chart = it.ch.t; if (it.ch.ttl) x.text = it.ch.ttl; }
+        else if (it.k === "math") x.text = it.mt.x;
         return x;
       });
       o.slides.push(e);

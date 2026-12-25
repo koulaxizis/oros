@@ -202,10 +202,12 @@
   }
 
   function iconSvg(it) {
-    var ax = it.ax, ps = iconPaths(ax.ico), k = Math.min(it.w, it.h) / 24;
-    var s = '<g transform="translate(' + n2((it.w - 24 * k) / 2) + " " + n2((it.h - 24 * k) / 2) + ") scale(" + String(Math.round(k * 10000) / 10000) + ')"' +
+    var ax = it.ax, own = AX.iconOwn(it), vb = own ? own.v : 24;     // a pack icon (wave PK-1): its own checked outlines
+    var ps = own ? own.p : iconPaths(ax.ico), k = Math.min(it.w, it.h) / vb;
+    var tr = '<g transform="translate(' + n2((it.w - vb * k) / 2) + " " + n2((it.h - vb * k) / 2) + ") scale(" + String(Math.round(k * 10000) / 10000) + ')"';
+    var s = own && own.f ? tr + at("fill", colour(ax.sc, "#000000")) + ' stroke="none" aria-hidden="true">' : tr +
       at("fill", ax.fc ? colour(ax.fc, "none") : "none") + at("stroke", colour(ax.sc, "#000000")) +
-      at("stroke-width", n2(it.sw > 0 ? it.sw : 2)) + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+      at("stroke-width", n2((it.sw > 0 ? it.sw : 2) * vb / 24)) + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     if (ps) ps.forEach(function (d) { s += "<path" + at("d", d) + "/>"; });
     else s += '<rect x="2" y="2" width="20" height="20"/>';
     return s + "</g>";

@@ -161,6 +161,7 @@
       "bk.head": "Header", "bk.foot": "Footer", "bk.social": "Social icons", "bk.noLogo": "No logo", "bk.pickLogo": "Choose logo", "bk.noLogoBtn": "Remove logo", "bk.logoW": "Logo width", "bk.headT": "Name", "bk.headSub": "Line under the name (optional)", "bk.linkText": "Link text", "bk.linkRemove": "Remove this link", "bk.linkAdd": "Link", "bk.iconStyle": "Icons", "bk.ist.c": "Brand colours", "bk.ist.d": "Dark", "bk.ist.l": "Light (for dark backgrounds)", "bk.iconSize": "Size", "bk.network": "Network", "bk.netRemove": "Remove this network", "bk.netAdd": "Network", "bk.footHint": "Your address and the unsubscribe link are always added below the footer.", "bk.makeDefault": "Use in every new issue of this list", "bk.isDefault": "Used in every new issue of this list", "bk.defHeadDone": "New issues of this list start with this header", "bk.defFootDone": "New issues of this list end with this footer",
       "ed.undo": "Undo", "ed.redo": "Redo", "bk.list": "List", "bk.quote": "Quote", "bk.sp": "Space", "bk.drag": "Drag to move (or use the arrow keys)", "bk.newer": "Newer block", "bk.newerHint": "This block was made in a newer orOS. Update orOS on this device to see and edit it; it is kept as it is.", "bk.settings": "Block settings", "bk.dup": "Duplicate", "bk.full": "Too many blocks: remove one first", "bk.moved": "Moved to position {n}", "bk.level": "Size", "bk.listPh": "One item per line", "bk.listKind": "Kind", "bk.bullets": "Bullets", "bk.numbers": "Numbers", "bk.by": "Who said it (optional)", "bk.height": "Height", "bk.lineStyle": "Style", "bk.hr.solid": "Solid", "bk.hr.dashed": "Dashed", "bk.hr.dotted": "Dotted", "bk.thick": "Thickness", "bk.width": "Width", "bk.lineColor": "Own line colour", "bk.btnN": "Button {n}", "bk.btnRemove": "Remove this button", "bk.btnStyle": "Style", "bk.fill": "Filled", "bk.outline": "Outline", "bk.full100": "Full width", "bk.btnAdd": "Button next to it", "bk.align": "Alignment", "bk.al.left": "Left", "bk.al.center": "Centre", "bk.al.right": "Right", "bk.pad": "Space above and below", "bk.bg": "Background colour", "sty.font": "Font", "sty.font.sans": "Sans serif", "sty.font.serif": "Serif", "sty.font.mono": "Monospace", "sty.hs": "Headings", "sty.hs.s": "Small", "sty.hs.m": "Medium", "sty.hs.l": "Large", "sty.btn": "Buttons", "sty.btn.round": "Rounded", "sty.btn.square": "Square", "sty.btn.pill": "Pill", "sty.link": "Own link colour", "sty.bg": "Own e-mail background", "ck.newerBlock": "This issue has a block made in a newer orOS. Update orOS on this device before sending it.",
       "lists.rss": "RSS to e-mail",
+      "ser.trig.buy": "someone orders in the shop", "ser.trig.idle": "someone has not ordered for a while (win back)", "ser.first": "Only after their first order", "ser.again": "Again after a new order, at least … months later (0 = only once)", "ser.months": "Months without an order", "ser.day": "At most this many people start it a day", "ser.buyHint": "It starts on the day of the order, for orders after you turn it on, within 30 days. Orders come from Subscribers › Purchases from the shop; after that orOS reads them again once a day on the list's sending device.", "ser.idleHint": "Each past customer gets it once; someone who orders again gets no more of it. Orders come from Subscribers › Purchases from the shop; after that orOS reads them again once a day.", "ser.noBuys": "Purchases have not been read for this list yet: use Subscribers › Purchases from the shop once.", "ser.byBuy": "after an order", "ser.byIdle": "{n} months without an order",
       "lists.ser": "Series of mails", "ser.title": "Series of mails", "ser.none": "No series yet. A series sends a few mails one after the other, each a template, a number of days after someone signs up or gets a tag (for example a welcome in 3 mails: day 0, 3 and 7).", "ser.hint": "Series run on this list's sending device while orOS is open. A new series is off until you turn it on.", "ser.add": "New series", "ser.edit": "Series of mails", "ser.name": "Name", "ser.unnamed": "Series without a name", "ser.trig": "Starts when", "ser.trig.join": "someone signs up (form, e-mail or checkout)", "ser.trig.tag": "someone gets a tag", "ser.tag": "Tag", "ser.old": "Also people who already have the tag", "ser.joinHint": "Only people who confirm after you turn the series on, within 30 days. People you import or add by hand do not get it.", "ser.tagHint": "Someone who loses the tag or leaves the list gets no more mails of the series.", "ser.steps": "Mails", "ser.tpl": "Template", "ser.days": "Days after the start", "ser.addStep": "Add a mail", "ser.rmStep": "Remove", "ser.on": "On", "ser.onHint": "Someone who leaves the list gets nothing more from it. One mail a day at most per person and series.", "ser.byJoin": "on sign-up", "ser.byTag": "on tag “{t}”", "ser.nSteps": "{n} mails", "ser.off": "off", "ser.stats": "{a} in it, {b} finished", "ser.late": "{n} late", "ser.full": "You have the most series there can be (20).", "ser.stepsFull": "A series has at most 10 mails.", "ser.noTpl": "Save an issue as a template first: each mail of a series is a template.", "ser.badTag": "Write the tag that starts the series.", "ser.noSteps": "Add at least one mail.",
       "rss.title": "RSS to e-mail", "rss.none": "No feeds yet. Pick one of your Reader feeds or any feed address, and orOS makes an issue from its new articles on the day you choose.",
       "rss.add": "Add a feed", "rss.edit": "RSS to e-mail", "rss.src": "Feed", "rss.other": "Another address…",
@@ -396,6 +397,7 @@
       "bk.head": "Κεφαλίδα", "bk.foot": "Υποσέλιδο", "bk.social": "Εικονίδια social", "bk.noLogo": "Χωρίς λογότυπο", "bk.pickLogo": "Επιλογή λογοτύπου", "bk.noLogoBtn": "Αφαίρεση λογοτύπου", "bk.logoW": "Πλάτος λογοτύπου", "bk.headT": "Όνομα", "bk.headSub": "Γραμμή κάτω από το όνομα (προαιρετικά)", "bk.linkText": "Κείμενο συνδέσμου", "bk.linkRemove": "Αφαίρεση αυτού του συνδέσμου", "bk.linkAdd": "Σύνδεσμος", "bk.iconStyle": "Εικονίδια", "bk.ist.c": "Χρώματα του κάθε δικτύου", "bk.ist.d": "Σκούρα", "bk.ist.l": "Ανοιχτά (για σκούρο φόντο)", "bk.iconSize": "Μέγεθος", "bk.network": "Δίκτυο", "bk.netRemove": "Αφαίρεση αυτού του δικτύου", "bk.netAdd": "Δίκτυο", "bk.footHint": "Η διεύθυνσή σου και ο σύνδεσμος κατάργησης εγγραφής μπαίνουν πάντα κάτω από το υποσέλιδο.", "bk.makeDefault": "Χρήση σε κάθε νέο τεύχος της λίστας", "bk.isDefault": "Μπαίνει σε κάθε νέο τεύχος της λίστας", "bk.defHeadDone": "Τα νέα τεύχη της λίστας θα ξεκινούν με αυτή την κεφαλίδα", "bk.defFootDone": "Τα νέα τεύχη της λίστας θα τελειώνουν με αυτό το υποσέλιδο",
       "ed.undo": "Αναίρεση", "ed.redo": "Επανάληψη", "bk.list": "Λίστα", "bk.quote": "Παράθεση", "bk.sp": "Κενό", "bk.drag": "Σύρε για μετακίνηση (ή με τα βελάκια)", "bk.newer": "Νεότερο block", "bk.newerHint": "Αυτό το block φτιάχτηκε σε νεότερο orOS. Ενημέρωσε το orOS σε αυτή τη συσκευή για να το δεις και να το αλλάξεις· μένει όπως είναι.", "bk.settings": "Ρυθμίσεις block", "bk.dup": "Διπλασιασμός", "bk.full": "Πάρα πολλά blocks: αφαίρεσε πρώτα ένα", "bk.moved": "Μετακινήθηκε στη θέση {n}", "bk.level": "Μέγεθος", "bk.listPh": "Ένα στοιχείο σε κάθε γραμμή", "bk.listKind": "Είδος", "bk.bullets": "Κουκκίδες", "bk.numbers": "Αριθμοί", "bk.by": "Ποιος το είπε (προαιρετικά)", "bk.height": "Ύψος", "bk.lineStyle": "Στυλ", "bk.hr.solid": "Συνεχής", "bk.hr.dashed": "Διακεκομμένη", "bk.hr.dotted": "Με τελείες", "bk.thick": "Πάχος", "bk.width": "Πλάτος", "bk.lineColor": "Δικό της χρώμα γραμμής", "bk.btnN": "Κουμπί {n}", "bk.btnRemove": "Αφαίρεση αυτού του κουμπιού", "bk.btnStyle": "Στυλ", "bk.fill": "Γεμάτο", "bk.outline": "Περίγραμμα", "bk.full100": "Σε όλο το πλάτος", "bk.btnAdd": "Κουμπί δίπλα", "bk.align": "Στοίχιση", "bk.al.left": "Αριστερά", "bk.al.center": "Κέντρο", "bk.al.right": "Δεξιά", "bk.pad": "Κενό πάνω και κάτω", "bk.bg": "Χρώμα φόντου", "sty.font": "Γραμματοσειρά", "sty.font.sans": "Χωρίς πατούρες", "sty.font.serif": "Με πατούρες", "sty.font.mono": "Σταθερού πλάτους", "sty.hs": "Επικεφαλίδες", "sty.hs.s": "Μικρές", "sty.hs.m": "Μεσαίες", "sty.hs.l": "Μεγάλες", "sty.btn": "Κουμπιά", "sty.btn.round": "Στρογγυλεμένα", "sty.btn.square": "Τετράγωνα", "sty.btn.pill": "Χάπι", "sty.link": "Δικό τους χρώμα συνδέσμων", "sty.bg": "Δικό του φόντο email", "ck.newerBlock": "Το τεύχος έχει block από νεότερο orOS. Ενημέρωσε το orOS σε αυτή τη συσκευή πριν το στείλεις.",
       "lists.rss": "RSS σε email",
+      "ser.trig.buy": "κάποιος παραγγέλνει στο κατάστημα", "ser.trig.idle": "κάποιος δεν έχει παραγγείλει καιρό (επαναφορά)", "ser.first": "Μόνο μετά την πρώτη του παραγγελία", "ser.again": "Ξανά μετά από νέα παραγγελία, τουλάχιστον … μήνες αργότερα (0 = μόνο μία φορά)", "ser.months": "Μήνες χωρίς παραγγελία", "ser.day": "Το πολύ τόσοι ξεκινούν τη σειρά τη μέρα", "ser.buyHint": "Ξεκινά τη μέρα της παραγγελίας, για παραγγελίες αφού την ανοίξεις, μέσα σε 30 μέρες. Οι παραγγελίες έρχονται από το Συνδρομητές › Αγορές από το κατάστημα· μετά το orOS τις ξαναδιαβάζει μία φορά τη μέρα στη συσκευή αποστολής της λίστας.", "ser.idleHint": "Κάθε παλιός πελάτης τη λαμβάνει μία φορά· όποιος παραγγείλει ξανά δεν παίρνει άλλο email της. Οι παραγγελίες έρχονται από το Συνδρομητές › Αγορές από το κατάστημα· μετά το orOS τις ξαναδιαβάζει μία φορά τη μέρα.", "ser.noBuys": "Οι αγορές αυτής της λίστας δεν έχουν διαβαστεί ακόμα: πάτα μία φορά Συνδρομητές › Αγορές από το κατάστημα.", "ser.byBuy": "μετά από παραγγελία", "ser.byIdle": "{n} μήνες χωρίς παραγγελία",
       "lists.ser": "Σειρές email", "ser.title": "Σειρές email", "ser.none": "Δεν υπάρχουν σειρές ακόμα. Μια σειρά στέλνει λίγα email το ένα μετά το άλλο, το καθένα από ένα πρότυπο, κάποιες μέρες αφού κάποιος εγγραφεί ή πάρει μια ετικέτα (π.χ. καλωσόρισμα σε 3 email: μέρα 0, 3 και 7).", "ser.hint": "Οι σειρές τρέχουν στη συσκευή αποστολής της λίστας όσο το orOS είναι ανοιχτό. Μια νέα σειρά είναι κλειστή μέχρι να την ανοίξεις.", "ser.add": "Νέα σειρά", "ser.edit": "Σειρά email", "ser.name": "Όνομα", "ser.unnamed": "Σειρά χωρίς όνομα", "ser.trig": "Ξεκινά όταν", "ser.trig.join": "κάποιος εγγράφεται (φόρμα, email ή ταμείο)", "ser.trig.tag": "κάποιος παίρνει ετικέτα", "ser.tag": "Ετικέτα", "ser.old": "Και όσοι έχουν ήδη την ετικέτα", "ser.joinHint": "Μόνο όσοι επιβεβαιώνουν αφού ανοίξεις τη σειρά, μέσα σε 30 μέρες. Όσοι εισάγεις ή προσθέτεις με το χέρι δεν τη λαμβάνουν.", "ser.tagHint": "Όποιος χάσει την ετικέτα ή φύγει από τη λίστα δεν παίρνει άλλα email της σειράς.", "ser.steps": "Email", "ser.tpl": "Πρότυπο", "ser.days": "Μέρες μετά την αρχή", "ser.addStep": "Προσθήκη email", "ser.rmStep": "Αφαίρεση", "ser.on": "Ενεργή", "ser.onHint": "Όποιος φύγει από τη λίστα δεν παίρνει τίποτα άλλο. Το πολύ ένα email τη μέρα ανά άτομο και σειρά.", "ser.byJoin": "με την εγγραφή", "ser.byTag": "με την ετικέτα «{t}»", "ser.nSteps": "{n} email", "ser.off": "κλειστή", "ser.stats": "{a} μέσα, {b} ολοκλήρωσαν", "ser.late": "{n} καθυστερούν", "ser.full": "Έχεις τις περισσότερες σειρές που χωρούν (20).", "ser.stepsFull": "Μια σειρά έχει το πολύ 10 email.", "ser.noTpl": "Αποθήκευσε πρώτα ένα τεύχος ως πρότυπο: κάθε email μιας σειράς είναι ένα πρότυπο.", "ser.badTag": "Γράψε την ετικέτα που ξεκινά τη σειρά.", "ser.noSteps": "Πρόσθεσε τουλάχιστον ένα email.",
       "rss.title": "RSS σε email", "rss.none": "Δεν υπάρχουν ροές ακόμα. Διάλεξε μια ροή από τον Αναγνώστη ή οποιαδήποτε διεύθυνση ροής, και το orOS φτιάχνει τεύχος από τα νέα άρθρα της τη μέρα που θέλεις.",
       "rss.add": "Προσθήκη ροής", "rss.edit": "RSS σε email", "rss.src": "Ροή", "rss.other": "Άλλη διεύθυνση…",
@@ -4328,7 +4330,8 @@
   }
   // ---------- Series of mails (N1, core serMoves / serDue) ----------
   function serWhat(x) {
-    var p = [x.trig === "tag" ? t("ser.byTag", { t: x.tag }) : t("ser.byJoin"), t("ser.nSteps", { n: x.steps.length })];
+    var p = [x.trig === "tag" ? t("ser.byTag", { t: x.tag }) : x.trig === "buy" ? t("ser.byBuy") : x.trig === "idle" ? t("ser.byIdle", { n: x.months })
+             : t("ser.byJoin"), t("ser.nSteps", { n: x.steps.length })];
     if (x.on) {
       var st = C.serStats(data, x, Date.now());
       p.push(t("ser.stats", { a: st.now, b: st.done }));
@@ -4368,7 +4371,7 @@
     var f = {};
     f.name = inp("text", src.name, C.LIM.name);
     dlg.appendChild(field(t("ser.name"), f.name));
-    f.trig = sel([["join", t("ser.trig.join")], ["tag", t("ser.trig.tag")]], src.trig);
+    f.trig = sel(C.SER_TRIGS.map(function (k) { return [k, t("ser.trig." + k)]; }), src.trig);
     dlg.appendChild(field(t("ser.trig"), f.trig));
     f.tag = inp("text", src.tag || "", C.LIM.tag);
     var tagF = field(t("ser.tag"), f.tag);
@@ -4380,6 +4383,27 @@
     oldL.appendChild(f.old);
     oldL.appendChild(el("span", "", t("ser.old")));
     dlg.appendChild(oldL);
+    // after an order (N2) / win-back (N3)
+    var firstL = el("label", "check");
+    f.first = el("input");
+    f.first.type = "checkbox";
+    f.first.checked = !!src.first;
+    firstL.appendChild(f.first);
+    firstL.appendChild(el("span", "", t("ser.first")));
+    dlg.appendChild(firstL);
+    f.again = inp("number", src.again || 0, 2);
+    f.again.min = 0; f.again.max = 36;
+    var againF = field(t("ser.again"), f.again);
+    dlg.appendChild(againF);
+    f.months = inp("number", src.months || 12, 2);
+    f.months.min = 3; f.months.max = 60;
+    var monthsF = field(t("ser.months"), f.months);
+    dlg.appendChild(monthsF);
+    f.day = inp("number", src.day || 20, 3);
+    f.day.min = 1; f.day.max = 500;
+    var dayF = field(t("ser.day"), f.day);
+    dlg.appendChild(dayF);
+    var l0 = C.list(data, listId);
     var trigHint = el("p", "hint");
     dlg.appendChild(trigHint);
     dlg.appendChild(el("p", "dlg-h", t("ser.steps")));
@@ -4417,12 +4441,18 @@
     dlg.appendChild(onL);
     dlg.appendChild(el("p", "hint", t("ser.onHint")));
     function sync() {
-      var tag = f.trig.value === "tag";
+      var k = f.trig.value, tag = k === "tag", buy = k === "buy", idle = k === "idle";
       tagF.hidden = !tag;
       oldL.hidden = !tag;
-      trigHint.textContent = t(tag ? "ser.tagHint" : "ser.joinHint");
+      firstL.hidden = !buy;
+      againF.hidden = !buy || f.first.checked;
+      monthsF.hidden = !idle;
+      dayF.hidden = !idle;
+      trigHint.textContent = t(tag ? "ser.tagHint" : buy ? "ser.buyHint" : idle ? "ser.idleHint" : "ser.joinHint") +
+        ((buy || idle) && !(l0 && l0.buyAt) ? " " + t("ser.noBuys") : "");
     }
     f.trig.addEventListener("change", sync);
+    f.first.addEventListener("change", sync);
     sync();
     function collect() {
       var rec = copy(src);
@@ -4430,6 +4460,10 @@
       rec.trig = f.trig.value;
       rec.tag = f.tag.value;
       if (f.old.checked) rec.old = 1; else delete rec.old;
+      if (f.first.checked) rec.first = 1; else delete rec.first;
+      rec.again = +f.again.value || 0;
+      rec.months = +f.months.value || 12;
+      rec.day = +f.day.value || 20;
       rec.steps = rows.map(function (q) { return { tpl: q.tpl.value, d: +q.d.value || 0 }; });
       if (!rec.steps.length) { showToast(t("ser.noSteps")); return null; }
       var n = C.normSer(rec);

@@ -974,7 +974,8 @@
   window.__orosMapsNotes = {
     data: function () { return O.normalize(data); },
     notes: function () { return notes; },
-    setMode: setMode, newNote: newNote, flush: flushDrafts, fetchMine: fetchMine
+    setMode: setMode, newNote: newNote, flush: flushDrafts, fetchMine: fetchMine,
+    drop: function (id) { dropDraft(id); if (panelOpen()) renderPanel(); }   // wave E3
   };
 
   boot();

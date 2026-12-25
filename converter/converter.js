@@ -20,7 +20,7 @@
 // by Vault Drive when on) or wherever the user saves them.
 // Notifications: none (exemption, Checklist B item 9): the work is
 // done while the app is open and every row shows its own status.
-// Deep link: __orosOpenAt("converter", { paths: [orOS disk paths] })
+// Deep link: __orosOpenAt("converter", { paths: [orOS disk paths], any: 1 (Files › Convert to another format…) })
 // (Files › Convert to orOS); { openFile: { token } } (a File held by
 // the shell); { files: [File] } when called on this window directly.
 // Sections:
@@ -67,7 +67,30 @@
       "drop.title": "Drop files or a folder here",
       "drop.hint": "Documents ({doc}), spreadsheets ({sheet}) and Anki card decks ({cards}) become orOS files that open in their app with nothing lost. Your files are never changed.",
       "drop.veil": "Drop to add",
-      "out.title": "Where the orOS files go",
+      "drop.hint.to": "These files become {fmt}: {list}. Your files are never changed.",
+      "fmt.title": "Convert to",
+      "fmt.oros": "orOS's own formats (Writer, Spreadsheet, Flashcards)",
+      "fmt.oros.hint": "Opens and edits in orOS's apps, and syncs.",
+      "fmt.other.hint": "Any document to this format, on this device, with Pandoc. The first time it downloads Pandoc once (about 63 MB), then it works without internet.",
+      "fmt.n.docx": "Word (.docx)", "fmt.n.odt": "OpenDocument text (.odt)", "fmt.n.epub": "E-book (.epub)", "fmt.n.pptx": "PowerPoint (.pptx)",
+      "fmt.n.html": "Web page (.html)", "fmt.n.md": "Markdown (.md)", "fmt.n.txt": "Plain text (.txt)", "fmt.n.rtf": "Rich text (.rtf)",
+      "fmt.n.tex": "LaTeX (.tex)", "fmt.n.typ": "Typst (.typ)", "fmt.n.rst": "reStructuredText (.rst)", "fmt.n.org": "Org (.org)",
+      "fmt.n.adoc": "AsciiDoc (.adoc)", "fmt.n.fb2": "FictionBook (.fb2)", "fmt.n.ipynb": "Jupyter notebook (.ipynb)",
+      "fmt.n.wiki": "MediaWiki (.wiki)", "fmt.n.opml": "Outline (.opml)", "fmt.n.dj": "Djot (.dj)",
+      "fmt.g.doc": "Documents", "fmt.g.pic": "Pictures",
+      "fmt.pic.hint": "Any picture to this format (also iPhone HEIC, camera RAW, Photoshop .psd), on this device, with ImageMagick. The first time it downloads ImageMagick once (about 16 MB), then it works without internet.",
+      "fmt.n.png": "PNG (.png)", "fmt.n.jpg": "JPEG (.jpg)", "fmt.n.webp": "WebP (.webp)", "fmt.n.avif": "AVIF (.avif)",
+      "fmt.n.jxl": "JPEG XL (.jxl)", "fmt.n.tiff": "TIFF (.tiff)", "fmt.n.gif": "GIF (.gif)", "fmt.n.bmp": "Bitmap (.bmp)",
+      "fmt.n.ico": "Icon (.ico)", "fmt.n.qoi": "QOI (.qoi)", "fmt.n.jp2": "JPEG 2000 (.jp2)", "fmt.n.tga": "Targa (.tga)",
+      "fmt.n.pdf": "PDF with the picture (.pdf)",
+      "fmt.g.av": "Sound and video",
+      "fmt.av.hint": "Videos to another video format, or only their sound; any sound to another sound format. On this device with what orOS already has, nothing to download. Some formats depend on the browser (M4A needs a browser that makes AAC, such as Chrome or Edge on Windows). MP3 is made at 192 kbit/s, up to 2 hours; FLAC up to 30 minutes.",
+      "fmt.n.mp4": "MP4 video (.mp4)", "fmt.n.webm": "WebM video (.webm)", "fmt.n.mkv": "Matroska video (.mkv)", "fmt.n.mov": "QuickTime video (.mov)",
+      "fmt.n.mp3": "MP3 sound (.mp3)", "fmt.n.wav": "WAV sound (.wav)", "fmt.n.flac": "FLAC sound, lossless (.flac)", "fmt.n.ogg": "Ogg Opus sound (.ogg)", "fmt.n.m4a": "M4A sound, AAC (.m4a)",
+      "err.toolong": "This sound is too long for this format here (MP3 up to 2 hours, FLAC up to 30 minutes).",
+      "err.codec": "This browser can't make this format from this file. Try another format, or Chrome or Edge.",
+      "err.nosound": "This file has no sound to keep.",
+      "out.title": "Where the orOS files go", "out.titleAny": "Where the converted files go",
       "out.zip": "Download all as .zip", "out.folder": "Save to a folder in Files", "out.each": "Save each file",
       "out.zip.hint": "One .zip with every converted file, downloaded when the list is done.",
       "out.folder.hint": "Into Files › {dir}. Folders you added keep their sub-folders.",
@@ -115,7 +138,30 @@
       "drop.title": "Άφησε εδώ αρχεία ή έναν φάκελο",
       "drop.hint": "Τα έγγραφα ({doc}), τα υπολογιστικά φύλλα ({sheet}) και οι τράπουλες καρτών Anki ({cards}) γίνονται αρχεία orOS που ανοίγουν στην εφαρμογή τους χωρίς απώλειες. Τα αρχεία σου δεν αλλάζουν ποτέ.",
       "drop.veil": "Άφησέ τα για προσθήκη",
-      "out.title": "Πού πάνε τα αρχεία orOS",
+      "drop.hint.to": "Αυτά τα αρχεία γίνονται {fmt}: {list}. Τα αρχεία σου δεν αλλάζουν ποτέ.",
+      "fmt.title": "Μετατροπή σε",
+      "fmt.oros": "Μορφές του orOS (Writer, Spreadsheet, Flashcards)",
+      "fmt.oros.hint": "Ανοίγουν και διορθώνονται στις εφαρμογές του orOS, και συγχρονίζονται.",
+      "fmt.other.hint": "Κάθε έγγραφο σε αυτή τη μορφή, πάνω στη συσκευή, με το Pandoc. Την πρώτη φορά κατεβάζει μία φορά το Pandoc (περίπου 63 MB) και μετά δουλεύει χωρίς internet.",
+      "fmt.n.docx": "Word (.docx)", "fmt.n.odt": "Κείμενο OpenDocument (.odt)", "fmt.n.epub": "Ηλεκτρονικό βιβλίο (.epub)", "fmt.n.pptx": "PowerPoint (.pptx)",
+      "fmt.n.html": "Ιστοσελίδα (.html)", "fmt.n.md": "Markdown (.md)", "fmt.n.txt": "Απλό κείμενο (.txt)", "fmt.n.rtf": "Μορφοποιημένο κείμενο (.rtf)",
+      "fmt.n.tex": "LaTeX (.tex)", "fmt.n.typ": "Typst (.typ)", "fmt.n.rst": "reStructuredText (.rst)", "fmt.n.org": "Org (.org)",
+      "fmt.n.adoc": "AsciiDoc (.adoc)", "fmt.n.fb2": "FictionBook (.fb2)", "fmt.n.ipynb": "Σημειωματάριο Jupyter (.ipynb)",
+      "fmt.n.wiki": "MediaWiki (.wiki)", "fmt.n.opml": "Διάρθρωση (.opml)", "fmt.n.dj": "Djot (.dj)",
+      "fmt.g.doc": "Έγγραφα", "fmt.g.pic": "Εικόνες",
+      "fmt.pic.hint": "Κάθε εικόνα σε αυτή τη μορφή (και HEIC του iPhone, RAW φωτογραφικής μηχανής, .psd του Photoshop), πάνω στη συσκευή, με το ImageMagick. Την πρώτη φορά κατεβάζει μία φορά το ImageMagick (περίπου 16 MB) και μετά δουλεύει χωρίς internet.",
+      "fmt.n.png": "PNG (.png)", "fmt.n.jpg": "JPEG (.jpg)", "fmt.n.webp": "WebP (.webp)", "fmt.n.avif": "AVIF (.avif)",
+      "fmt.n.jxl": "JPEG XL (.jxl)", "fmt.n.tiff": "TIFF (.tiff)", "fmt.n.gif": "GIF (.gif)", "fmt.n.bmp": "Bitmap (.bmp)",
+      "fmt.n.ico": "Εικονίδιο (.ico)", "fmt.n.qoi": "QOI (.qoi)", "fmt.n.jp2": "JPEG 2000 (.jp2)", "fmt.n.tga": "Targa (.tga)",
+      "fmt.n.pdf": "PDF με την εικόνα (.pdf)",
+      "fmt.g.av": "Ήχος και βίντεο",
+      "fmt.av.hint": "Βίντεο σε άλλη μορφή βίντεο, ή μόνο ο ήχος τους· κάθε ήχος σε άλλη μορφή ήχου. Πάνω στη συσκευή, με ό,τι έχει ήδη το orOS, χωρίς κατέβασμα. Κάποιες μορφές εξαρτώνται από τον browser (το M4A θέλει browser που φτιάχνει AAC, όπως το Chrome ή το Edge στα Windows). Το MP3 γίνεται στα 192 kbit/s, έως 2 ώρες· το FLAC έως 30 λεπτά.",
+      "fmt.n.mp4": "Βίντεο MP4 (.mp4)", "fmt.n.webm": "Βίντεο WebM (.webm)", "fmt.n.mkv": "Βίντεο Matroska (.mkv)", "fmt.n.mov": "Βίντεο QuickTime (.mov)",
+      "fmt.n.mp3": "Ήχος MP3 (.mp3)", "fmt.n.wav": "Ήχος WAV (.wav)", "fmt.n.flac": "Ήχος FLAC, χωρίς απώλειες (.flac)", "fmt.n.ogg": "Ήχος Ogg Opus (.ogg)", "fmt.n.m4a": "Ήχος M4A, AAC (.m4a)",
+      "err.toolong": "Αυτός ο ήχος είναι πολύ μεγάλος για αυτή τη μορφή εδώ (MP3 έως 2 ώρες, FLAC έως 30 λεπτά).",
+      "err.codec": "Αυτός ο browser δεν φτιάχνει αυτή τη μορφή από αυτό το αρχείο. Δοκίμασε άλλη μορφή, ή το Chrome ή το Edge.",
+      "err.nosound": "Αυτό το αρχείο δεν έχει ήχο να κρατηθεί.",
+      "out.title": "Πού πάνε τα αρχεία orOS", "out.titleAny": "Πού πάνε τα αρχεία που μετατράπηκαν",
       "out.zip": "Λήψη όλων ως .zip", "out.folder": "Αποθήκευση σε φάκελο στα Αρχεία", "out.each": "Αποθήκευση ενός ενός",
       "out.zip.hint": "Ένα .zip με όλα τα αρχεία που μετατράπηκαν, κατεβαίνει όταν τελειώσει η λίστα.",
       "out.folder.hint": "Στα Αρχεία › {dir}. Οι φάκελοι που πρόσθεσες κρατούν τους υποφακέλους τους.",
@@ -220,6 +266,14 @@
   function savePrefs() {
     try { localStorage.setItem(C.PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
+  // CONV-1: the target of a file under the chosen format: orOS's own
+  // (registry.js) or another format through anyformat.js (Pandoc).
+  function anyFmt() { return window.OrosConvert && window.OrosConvert.anyformat; }
+  function targetOf(name) {
+    if (prefs.fmt === "oros" || !anyFmt()) return C.targetFor(name);
+    var A = anyFmt();
+    return A.plan(name, prefs.fmt) ? { app: "anyformat", script: "converter/anyformat.js", to: prefs.fmt, from: A.fromFor(prefs.fmt) } : null;
+  }
   // The choice in effect: "folder" needs Files.
   function outMode() { return prefs.out === "folder" && !fsApi() ? "zip" : prefs.out; }
 
@@ -242,7 +296,7 @@
     keys[k] = true;
     var r = {
       id: nextId++, key: k, name: o.name, size: o.size || 0, mtime: o.mtime || 0, dir: o.dir || "",
-      target: C.targetFor(o.name), file: o.file || null, path: o.path || null,
+      target: targetOf(o.name), file: o.file || null, path: o.path || null,
       status: "waiting", p: 0, err: "", warnings: [], out: null
     };
     if (r.target && r.size > C.MAX_FILE) { r.status = "error"; r.err = "toobig"; }
@@ -274,7 +328,7 @@
       var name = String(f.name || "");
       if (!name) return;
       if (fromFolder || rel) {
-        if (C.skipInFolder(name) || !C.targetFor(name)) { skipped++; return; }
+        if (C.skipInFolder(name) || !targetOf(name)) { skipped++; return; }
       }
       var res = addRow({ name: name, size: f.size, mtime: f.lastModified, dir: C.relDir(rel), file: f });
       if (res === "full") full = true;
@@ -352,7 +406,7 @@
   }
 
   function pickFiles() {
-    var dlg = dialogHost(), acc = R.extensions().join(",");
+    var dlg = dialogHost(), acc = (prefs.fmt !== "oros" && anyFmt() ? anyFmt().fromFor(prefs.fmt) : R.extensions()).join(",");
     if (dlg && typeof dlg.openFiles === "function") {
       dlg.openFiles(acc).then(function (files) { if (files && files.length) addFiles(files, false); });
       return;
@@ -515,8 +569,47 @@
     $("clear-btn").disabled = running;
   }
 
+  function renderFmt() {
+    var sel = $("fmt-sel"), A = anyFmt();
+    if (!sel) return;
+    if (!sel.options.length) {
+      var o = document.createElement("option");
+      o.value = "oros"; o.textContent = t("fmt.oros"); sel.appendChild(o);
+      [["fmt.g.doc", A ? A.docTo : []], ["fmt.g.pic", A ? A.picTo : []], ["fmt.g.av", A ? A.avTo : []]].forEach(function (g) {
+        if (!g[1].length) return;
+        var grp = document.createElement("optgroup");
+        grp.label = t(g[0]);
+        g[1].forEach(function (x) {
+          var op = document.createElement("option");
+          op.value = x; op.textContent = t("fmt.n." + x.slice(1)); grp.appendChild(op);
+        });
+        sel.appendChild(grp);
+      });
+    }
+    sel.value = A || prefs.fmt === "oros" ? prefs.fmt : "oros";
+    if (sel.value !== prefs.fmt) sel.value = "oros";
+    var pic = A && A.picTo.indexOf(sel.value) !== -1, av = A && A.avTo.indexOf(sel.value) !== -1;
+    $("fmt-hint").textContent = t(sel.value === "oros" ? "fmt.oros.hint" : pic ? "fmt.pic.hint" : av ? "fmt.av.hint" : "fmt.other.hint");
+    $("out-title").textContent = t(sel.value === "oros" ? "out.title" : "out.titleAny");
+    dropHint();
+  }
+  // A new format gives the waiting rows a new target.
+  function retarget() {
+    rows.forEach(function (r) {
+      if (r.status === "waiting" || r.status === "error" || !r.target) {
+        r.target = targetOf(r.name);
+        if (r.status === "error" && r.err !== "toobig") { r.status = "waiting"; r.err = ""; }
+      }
+    });
+  }
   function renderOut() {
     var fs = fsApi(), mode = outMode();
+    $("fmt-sel").addEventListener("change", function () {
+      prefs.fmt = $("fmt-sel").value;
+      savePrefs();
+      retarget();
+      renderAll();
+    });
     [].forEach.call(document.querySelectorAll('input[name="out"]'), function (inp) {
       inp.checked = inp.value === mode;
       inp.disabled = (inp.value === "folder" && !fs);
@@ -559,7 +652,7 @@
 
   function renderAll() {
     document.body.classList.toggle("has-rows", rows.length > 0);
-    renderList(); renderOut(); renderFoot();
+    renderFmt(); renderList(); renderOut(); renderFoot();
   }
 
   // ---------- 5. Loading converters ----------
@@ -637,7 +730,7 @@
       r.p = 0; renderRow(r);
       var lastPaint = 0;
       return mod.convert(file, {
-        lang: LANG === "el" ? "el" : "en",
+        lang: LANG === "el" ? "el" : "en", to: r.target.to,
         onProgress: function (x) {
           var v = Math.max(0, Math.min(1, Number(x) || 0)), now = Date.now();
           r.p = v;
@@ -751,6 +844,7 @@
   function mimeOf(r) {
     try {
       var mod = window.OrosConvert && window.OrosConvert[r.target.app];
+      if (mod && typeof mod.mimeFor === "function") return mod.mimeFor(r.target.to);
       if (mod && typeof mod.mime === "string") return mod.mime;
     } catch (e) {}
     return "application/zip";
@@ -906,6 +1000,14 @@
         if (f) addFiles([f], false);
       } catch (e) {}
     }
+    // Files › Convert to another format…: start from a format that fits
+    // the first file, and put the choice in front of the person.
+    var A = anyFmt();
+    if (target.any && A && tg.paths.length) {
+      var want = A.plan(tg.paths[0], prefs.fmt) ? prefs.fmt : A.suggest(tg.paths[0]);
+      if (want && want !== prefs.fmt) { prefs.fmt = want; savePrefs(); retarget(); renderFmt(); }
+      setTimeout(function () { var s = $("fmt-sel"); if (s) s.focus(); }, 0);
+    }
     if (tg.paths.length) addPaths(tg.paths);
   }
   window.__orosOpenAt = function (target) { openTarget(target); };
@@ -918,6 +1020,16 @@
     document.title = t("app.name") + " · orOS";
     $("clear-btn").innerHTML = ICON.clear;
     setLabel($("clear-btn"), t("btn.clear"));
+    dropHint();
+  }
+  // The drop hint follows «Convert to»: orOS's own formats, or which
+  // files become the chosen format.
+  function dropHint() {
+    var A = anyFmt();
+    if (prefs.fmt !== "oros" && A && A.fromFor(prefs.fmt).length) {
+      $("drop-hint").textContent = t("drop.hint.to", { fmt: t("fmt.n." + prefs.fmt.slice(1)), list: A.fromFor(prefs.fmt).join(" ") });
+      return;
+    }
     var doc = C.registry.byApp("writer"), sheet = C.registry.byApp("spreadsheet"), cards = C.registry.byApp("flashcards");
     $("drop-hint").textContent = t("drop.hint", {
       doc: doc ? doc.from.join(" ") : "",
