@@ -149,7 +149,7 @@
   // Template pages → the current page (+ new pages after it), scaled
   // to fit this design's size, centred.
   function applyTemplate(tpl) {
-    var src = AX.fromTemplate(tpl, AT.LANG, 1);
+    var src = AT.fromAnyTemplate ? AT.fromAnyTemplate(tpl, 1) : AX.fromTemplate(tpl, AT.LANG, 1);
     var spages = M.pagesInOrder(src);
     var d0 = AT.doc, W = d0.setup.w, H = d0.setup.h;
     var k = Math.min(W / src.setup.w, H / src.setup.h);
