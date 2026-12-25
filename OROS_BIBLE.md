@@ -16633,3 +16633,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 11.16.01 — Libraries outside the synced folders (LIB-1, #1679)
+- **Why:** Chris 2026-12-25 09:29Z (USB beta.20 laptop test): «Τις βιβλιοθήκες μετέφερέ τες όλες εκτός και ρύθμισέ το να γίνεται έτσι εξ ορισμού, να συγχρονίζουν μόνο τα αρχεία του χρήστη.»
+- **Changes:** Library ZIM hint (`library/strings.js` EN/EL) and help EN/EL say where libraries live and that Drive leaves them out; Part IX decision LIB-1 (with the beta.20 fixes of oros-usb #101 and oros-drive #53). No code path change.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.94.00; Playwright Chromium (LANG=C.UTF-8, 360 px EL and EN) of the Library ZIM dialog. Not tested: real phone, Safari, Dropbox.

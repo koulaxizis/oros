@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.16.01
+- **Library: encyclopedias stay out of your synced folders.** Downloaded encyclopedias, offline maps and AI models are not your own files, and one of them can be many gigabytes. orOS USB keeps them in their own folder, outside Documents and Downloads, and orOS Drive no longer syncs them unless you choose `Sync library files too` for a folder. Nothing already on your disk is moved or deleted. See [Library](help:a/library).
+
 ## Version 10.94.00
 - **Automations: Claude's rules wait for you, and two new choices.** Rules that Claude proposes through orOS Gate are saved at once, turned off and marked `From Claude`. `Turn on Claude's rules` switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example `The first` Thursday of the month. A rule for new files in a computer folder can follow just one folder with `Only from this folder`. See [Automations](help:a/automations).
 
