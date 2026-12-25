@@ -886,3 +886,4 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
 .src-grid.sounds .src-tile img { height: 44px; width: 44px; position: absolute; left: 0; top: 0; }
 .src-grid.sounds .src-cap { position: static; color: var(--text); background: none; padding: 12px 10px; font-size: 13px; }
 .src-grid.sounds .src-tile img + .src-cap { padding-left: 54px; }
+.vx-words { width: 100%; resize: vertical; min-height: 72px; }

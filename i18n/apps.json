@@ -39,7 +39,8 @@
     "atelier/templates-more.js",
     "atelier/templates-sets.js",
     "atelier/templates.js",
-    "atelier/translate.js"
+    "atelier/translate.js",
+    "atelier/voice.js"
    ]
   },
   {

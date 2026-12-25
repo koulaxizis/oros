@@ -12,7 +12,8 @@
 //   - offpage: anything (but a page background) wholly off the page
 //   - empty: a text box with no words
 //   - lowres: a photo that prints under 150 dpi as placed (print only)
-//   - overlap: two texts on top of each other
+//   - overlap: two texts on top of each other (at the same time: texts
+//     that show one after the other, like captions, never meet)
 //   wave 7 (B3 full):
 //   - trim: on a print design, a text or icon closer than 3 mm to the
 //     trim edge (the cutter may take it); Fix moves it in
@@ -160,6 +161,14 @@
     return best;
   }
 
+  // two elements on the page at the same time? (ext.anim t0 / t1 of
+  // anim.js: captions, one after the other, never meet)
+  function span(it) {
+    var a = it.ext && it.ext.anim;
+    return { a: a && +a.t0 > 0 ? +a.t0 : 0, b: a && +a.t1 > 0 ? +a.t1 : Infinity };
+  }
+  function sameTime(x, y) { var p = span(x), q = span(y); return p.a < q.b && q.a < p.b; }
+
   function run(doc) {
     var out = [], W = doc.setup.w, H = doc.setup.h, bleed = isPrint(doc) ? (doc.setup.bleed || 0) : 0, tol = shortSide(doc) * 0.01;
     var pageBox = { x0: -bleed, y0: -bleed, x1: W + bleed, y1: H + bleed };
@@ -204,6 +213,7 @@
       });
       for (var i = 0; i < texts.length; i++) for (var j = i + 1; j < texts.length; j++) {
         var a = texts[i], c = texts[j], s = inter(a.b, c.b);
+        if (!sameTime(a.it, c.it)) continue;
         if (s > 0.2 * Math.min(area(a.b), area(c.b))) out.push({ k: "overlap", id: c.it.z > a.it.z ? c.it.id : a.it.id, other: c.it.z > a.it.z ? a.it.id : c.it.id, pg: p.id, page: pi + 1, v: 0, fix: false });
       }
     });
