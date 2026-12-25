@@ -11,7 +11,13 @@
 //  - whatsnew/en.xml, whatsnew/el.xml: RSS 2.0 feeds of What's new (RSS-1,
 //    Chris 2026-12-24: one English and one Greek feed per project), the 30
 //    newest releases from help/topics/whatsnew.<lang>.txt, each dated by
-//    its Part XII heading in OROS_BIBLE.md (no heading = no date).
+//    its Part XII heading in OROS_BIBLE.md (no heading = no date). Each
+//    Greek item also carries <kx:summary> for the koulaxizis.gr Updates
+//    (FEEDS-1, koulaxizis tools/FEEDS.md; KX-SUM, Chris 2026-12-25: every
+//    item uses the agreed room, at most 280 characters with exactly one
+//    link): written from the release's own lines, or taken as it stands
+//    from whatsnew/summaries.el.json ({"<version>": "<text with link>"})
+//    when a release needs a hand-written one.
 // Run: node tools/site-gen.js (the Downloads page versions workflow runs it
 // on every push to main and commits what changed). Pure parts are exported
 // for tests/site-gen.test.js.
@@ -179,7 +185,83 @@ function rfc822(day) {
   return isNaN(d) ? "" : d.toUTCString().replace("GMT", "+0000");
 }
 
-function feed(txt, lang, dates) {
+// ---------- kx:summary for koulaxizis.gr (KX-SUM) ----------
+var KX_NS = "https://koulaxizis.gr/ns/updates";
+var KX_MAX = 280;            // koulaxizis tools/check-updates.js MAX_CHARS, link included
+var KX_LINK = SITE;          // the one link of every summary
+var count = function (s) { return Array.from(s).length; }; // code points, as check-updates.js
+
+// One guide line as plain text: no Markdown, code as «…», links as their words.
+function plain(md) {
+  return String(md)
+    .replace(/^\s*-\s*/, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, function (a, c) { return /[«»]/.test(c) ? c : "«" + c + "»"; })
+    .replace(/https?:\/\/\S+/g, "")      // the summary has room for one link only: ours
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Sentences end at . ! ; (Greek question mark) before a space or the end, so
+// useoros.online/el/ and 10.94.00 stay whole; "See …" pointers to a guide are left out.
+function sentences(s) {
+  return String(s).split(/(?<=[.!;;])\s+/).map(function (x) { return x.trim(); })
+    .filter(function (x) { return x && !/^(Δες|See)\s/.test(x); });
+}
+
+function cut(s, max) { // at a word, with an ellipsis
+  if (count(s) <= max) return s;
+  var t = Array.from(s).slice(0, max - 1).join("");
+  t = t.slice(0, t.lastIndexOf(" ") > 0 ? t.lastIndexOf(" ") : t.length);
+  return t.replace(/[,:;·«(\s]+$/, "") + "…";
+}
+
+// A release's lines -> at most KX_MAX characters ending in the link. First the
+// bold heading of every point that fits (so no point is lost), then each point
+// grows by its own sentences, in order, while they fit.
+function kxSummary(v, lines) {
+  var tail = " " + KX_LINK, room = KX_MAX - count(tail);
+  var pts = lines.map(function (l) {
+    var m = /^\s*-\s*\*\*([^*]+)\*\*\s*(.*)$/.exec(l);
+    var head = plain(m ? m[1] : l).replace(/[.:;]\s*$/, "");
+    return { head: head, rest: m ? sentences(plain(m[2])) : [], used: 0 };
+  }).filter(function (p) { return p.head; });
+  var text = function (list) {
+    return "orOS " + v + ": " + list.map(function (p) {
+      var body = p.rest.slice(0, p.used).join(" ");
+      return body ? p.head + ": " + body : p.head + ".";
+    }).join(" ");
+  };
+  var keep = [];
+  pts.forEach(function (p) { if (count(text(keep.concat([p]))) <= room) keep.push(p); });
+  if (!keep.length) return cut("orOS " + v + ": " + (pts[0] ? pts[0].head : ""), room) + tail;
+  keep.forEach(function (p) {
+    while (p.used < p.rest.length) {
+      p.used++;
+      if (count(text(keep)) > room) { p.used--; break; }
+    }
+  });
+  // Room still left: the last point's next sentence, cut at a word, so the
+  // summary uses the agreed size and the ellipsis comes only at its end.
+  var last = keep[keep.length - 1];
+  if (last.used < last.rest.length && room - count(text(keep)) >= 40) {
+    var whole = last.rest[last.used];
+    last.rest = last.rest.slice(0, last.used).concat([whole]);
+    last.used++;
+    var over = count(text(keep)) - room;
+    if (over > 0) last.rest[last.used - 1] = cut(whole, count(whole) - over);
+  }
+  return text(keep) + tail;
+}
+
+// A hand-written summary must keep the same rules.
+function kxCheck(s) {
+  var links = String(s).match(/https?:\/\/\S+/g) || [];
+  return count(String(s)) <= KX_MAX && links.length === 1;
+}
+
+function feed(txt, lang, dates, own) {
   var F = FEED[lang], self = SITE + "/whatsnew/" + lang + ".xml";
   var link = SITE + "/help/" + (lang === "el" ? "?lang=el" : "") + "#t/whatsnew";
   var items = releases(txt, lang).slice(0, FEED_MAX).map(function (r) {
@@ -187,17 +269,24 @@ function feed(txt, lang, dates) {
     var first = r.lines[0] ? /^\s*-\s*\*\*([^*]+)\*\*/.exec(r.lines[0]) : null;
     var title = F.item + r.v + (first ? ": " + first[1].replace(/[.:]\s*$/, "") : "");
     var day = dates[r.v] ? rfc822(dates[r.v]) : "";
+    var kx = "";
+    if (lang === "el") {
+      var mine = own && own[r.v];
+      if (mine && !kxCheck(mine)) throw new Error("whatsnew/summaries.el.json " + r.v + ": at most " + KX_MAX + " characters with exactly one link");
+      kx = "      <kx:summary>" + esc(mine || kxSummary(r.v, r.lines)) + "</kx:summary>\n";
+    }
     return "    <item>\n" +
       "      <title>" + esc(title) + "</title>\n" +
       "      <link>" + esc(link) + "</link>\n" +
       "      <guid isPermaLink=\"false\">useoros.online/whatsnew/" + lang + "/" + r.v + "</guid>\n" +
       (day ? "      <pubDate>" + day + "</pubDate>\n" : "") +
       "      <description>" + esc(html) + "</description>\n" +
+      kx +
       "    </item>";
   });
   return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
     "<!-- Made by tools/site-gen.js from help/topics/whatsnew." + lang + ".txt: do not edit by hand. -->\n" +
-    "<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\">\n" +
+    "<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\"" + (lang === "el" ? " xmlns:kx=\"" + KX_NS + "\"" : "") + ">\n" +
     "  <channel>\n" +
     "    <title>" + esc(F.title) + "</title>\n" +
     "    <link>" + esc(link) + "</link>\n" +
@@ -210,7 +299,7 @@ function feed(txt, lang, dates) {
     "</rss>\n";
 }
 
-module.exports = { elWelcome: elWelcome, llms: llms, guideLine: guideLine, feed: feed, releaseDates: releaseDates, releases: releases, inline: inline };
+module.exports = { elWelcome: elWelcome, llms: llms, guideLine: guideLine, feed: feed, kxSummary: kxSummary, kxCheck: kxCheck, releaseDates: releaseDates, releases: releases, inline: inline };
 
 if (require.main === module) {
   var root = path.join(__dirname, "..");
@@ -227,7 +316,8 @@ if (require.main === module) {
     try { return rd(id + "/help.en.txt"); } catch (e) { return ""; }
   }));
   var dates = releaseDates(rd("OROS_BIBLE.md"));
+  var own = JSON.parse(rd("whatsnew/summaries.el.json"));
   ["en", "el"].forEach(function (l) {
-    wr("whatsnew/" + l + ".xml", feed(rd("help/topics/whatsnew." + l + ".txt"), l, dates));
+    wr("whatsnew/" + l + ".xml", feed(rd("help/topics/whatsnew." + l + ".txt"), l, dates, l === "el" ? own : null));
   });
 }

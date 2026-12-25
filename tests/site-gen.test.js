@@ -59,7 +59,8 @@ test("guideLine takes the first paragraph and cuts at a sentence", () => {
 test("the What's new feeds on disk follow the guides and the Bible", () => {
   const dates = G.releaseDates(rd("OROS_BIBLE.md"));
   for (const l of ["en", "el"]) {
-    assert.strictEqual(rd("whatsnew/" + l + ".xml"), G.feed(rd("help/topics/whatsnew." + l + ".txt"), l, dates), l + ": run node tools/site-gen.js");
+    const own = l === "el" ? JSON.parse(rd("whatsnew/summaries.el.json")) : null;
+    assert.strictEqual(rd("whatsnew/" + l + ".xml"), G.feed(rd("help/topics/whatsnew." + l + ".txt"), l, dates, own), l + ": run node tools/site-gen.js");
   }
 });
 
@@ -79,6 +80,51 @@ test("a feed holds the newest releases, dated, escaped, never raw HTML", () => {
   assert.match(el, /<guid isPermaLink="false">useoros.online\/whatsnew\/el\/3\.1\.0<\/guid>/);
   const many = Array.from({ length: 40 }, (_, i) => "## Version 1.0." + (40 - i) + "\n- **X.** Y.\n").join("\n");
   assert.strictEqual((G.feed(many, "en", {}).match(/<item>/g) || []).length, 30);
+});
+
+// KX-SUM (Chris 2026-12-25): every Greek item carries a summary for the
+// koulaxizis.gr Updates in the agreed size: at most 280 characters (code
+// points, as koulaxizis tools/check-updates.js counts them), exactly one link.
+const unxml = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const summaries = (x) => [...x.matchAll(/<kx:summary>([^<]*)<\/kx:summary>/g)].map((m) => unxml(m[1]));
+
+test("every Greek feed item has a summary of at most 280 characters with one link", () => {
+  const x = rd("whatsnew/el.xml");
+  assert.match(x, /xmlns:kx="https:\/\/koulaxizis\.gr\/ns\/updates"/);
+  const s = summaries(x);
+  assert.strictEqual(s.length, (x.match(/<item>/g) || []).length);
+  for (const t of s) {
+    assert.ok(Array.from(t).length <= 280, Array.from(t).length + ": " + t);
+    assert.strictEqual((t.match(/https?:\/\/\S+/g) || []).length, 1, t);
+    assert.doesNotMatch(t, /\*\*|`|\]\(|««/, t);
+  }
+  assert.ok(s.filter((t) => Array.from(t).length >= 200).length >= s.length / 2, "summaries use the room, not a bare title");
+  assert.doesNotMatch(rd("whatsnew/en.xml"), /kx:/);
+});
+
+test("a summary names every point it can, then fills the room, and cuts only at its end", () => {
+  const long = "Μια πρόταση με αρκετές λέξεις για να γεμίσει τον χώρο. ".repeat(8);
+  const one = G.kxSummary("1.2.3", ["- **Νέο εργαλείο.** Μια πρόταση, " + "πολύ μεγάλη, ".repeat(30) + "τέλος."]);
+  assert.ok(Array.from(one).length <= 280 && Array.from(one).length >= 240, one);
+  assert.match(one, /^orOS 1\.2\.3: Νέο εργαλείο: Μια πρόταση/);
+  assert.match(one, /… https:\/\/useoros\.online$/);
+  const many = G.kxSummary("2.0.0", ["- **Πρώτο.** Δες [Οδηγό](help:a/x).", "- **Δεύτερο με `Κουμπί`.** Το useoros.online/el/ μένει ολόκληρο. " + long, "- **Τρίτο.** Λίγα."]);
+  assert.match(many, /^orOS 2\.0\.0: Πρώτο\. Δεύτερο με «Κουμπί»: Το useoros\.online\/el\/ μένει ολόκληρο\./);
+  assert.match(many, /Τρίτο: Λίγα\./);
+  assert.doesNotMatch(many, /Δες|help:/);
+  assert.strictEqual((many.match(/https?:\/\//g) || []).length, 1);
+  const huge = G.kxSummary("3.0.0", ["- **" + "λέξη ".repeat(80) + "**"]);
+  assert.ok(Array.from(huge).length <= 280 && /… https:\/\/useoros\.online$/.test(huge), huge);
+});
+
+test("a hand-written summary wins and must keep the rules", () => {
+  const txt = "## Έκδοση 3.1.0\n- **Νέο.** Κείμενο.\n";
+  const own = { "3.1.0": "Γραμμένο με το χέρι. https://useoros.online/welcome/" };
+  assert.deepStrictEqual(summaries(G.feed(txt, "el", {}, own)), [own["3.1.0"]]);
+  assert.throws(() => G.feed(txt, "el", {}, { "3.1.0": "Χωρίς σύνδεσμο." }), /exactly one link/);
+  assert.throws(() => G.feed(txt, "el", {}, { "3.1.0": "α ".repeat(150) + "https://useoros.online" }), /280/);
+  assert.ok(G.kxCheck(own["3.1.0"]));
+  assert.deepStrictEqual(JSON.parse(rd("whatsnew/summaries.el.json")).constructor, Object);
 });
 
 test("the welcome page offers both feeds behind a button", () => {
