@@ -16634,3 +16634,6 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+### 2026-12-25 — orOS 11.14.00 — Languages for your texts, on demand (LANG-DL Λ1–Λ5, #1671)
+- Settings › Language & search › Languages for your texts (`langs.js`, `settings/langs.js`; catalogue oros-models `languages/index.json`, Part IX 2026-12-24): 20 languages; translation, Writer spell (17), Scanner OCR (20), on-screen keyboard + Typing Tutor keyboards (17), emoji names (20), Piper reading voices for 9 (koulaxizis/oros-voices, readaloud.js 1.4.0, voicekit 1.3.0, voicekit/<lang>.js precached), dictation choices; `oros-langs-changed` + `settings/language` for orOS USB's browser dictionaries (oros-usb #98). Not tested: real phone, Safari, Portable/USB stick mode for the voice and translate parts (their engines' own IndexedDB), a real USB stick's browser underlining.
+
