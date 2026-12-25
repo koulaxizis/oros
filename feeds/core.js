@@ -549,6 +549,116 @@
     return out;
   }
 
+  // ---------- 3b. Telegram channels (R1, READER-TG) ----------
+  // A public channel's web preview, https://t.me/s/<name>, is plain
+  // HTML with the latest ~20 posts: read like a feed, with no account
+  // and no bridge. The feed's address is that page; parseFeed calls
+  // this parser when the text is HTML from it.
+  var TG_RESERVED = /^(joinchat|addstickers|addemoji|addtheme|addlist|share|proxy|socks|login|setlanguage|contact|invoice|confirmphone|boost|iv|s)$/i;
+  // Any t.me / telegram.me address of a channel → its name, else "".
+  function telegramName(u) {
+    var x;
+    try { x = new URL(normUrl(u)); } catch (e) { return ""; }
+    if (!/^(t\.me|telegram\.me|telegram\.dog)$/i.test(x.hostname.replace(/^www\./i, ""))) return "";
+    var seg = x.pathname.split("/").filter(Boolean);
+    if (seg[0] === "s") seg.shift();
+    var name = seg[0] || "";
+    if (!/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(name) || TG_RESERVED.test(name)) return "";
+    return name;
+  }
+  function telegramFeedUrl(name) { return "https://t.me/s/" + name; }
+  function isTelegramPage(u) {
+    var x;
+    try { x = new URL(normUrl(u)); } catch (e) { return false; }
+    return x.hostname === "t.me" && /^\/s\/[A-Za-z][A-Za-z0-9_]{3,31}\/?$/.test(x.pathname);
+  }
+  // The markup inside the first element whose class list has cls,
+  // nesting counted (Telegram nests <div>s inside the text block).
+  function innerOf(html, tag, cls, from) {
+    var re = new RegExp("<" + tag + "\\b[^>]*\\bclass\\s*=\\s*[\"'][^\"']*\\b" + cls + "\\b[^\"']*[\"'][^>]*>", "ig");
+    re.lastIndex = from || 0;
+    var m = re.exec(html);
+    if (!m) return null;
+    var start = m.index + m[0].length, depth = 1, tagRe = new RegExp("<(/?)" + tag + "\\b[^>]*>", "ig"), t;
+    tagRe.lastIndex = start;
+    while ((t = tagRe.exec(html))) {
+      if (t[1]) { if (--depth === 0) return { open: m[0], html: html.slice(start, t.index), end: tagRe.lastIndex }; }
+      else if (!/\/\s*>$/.test(t[0])) depth++;
+    }
+    return { open: m[0], html: html.slice(start), end: html.length };
+  }
+  function cssBg(s) {
+    var m = /background-image\s*:\s*url\(\s*['"]?([^'")]+)['"]?\s*\)/i.exec(String(s || ""));
+    return m ? decodeEntities(m[1]) : "";
+  }
+  function metaProp(html, prop) {
+    var re = /<meta\b([^>]*)>/gi, m;
+    while ((m = re.exec(html))) {
+      var a = parseAttrs(m[1]);
+      if ((a.property || a.name) === prop) return a.content || "";
+    }
+    return "";
+  }
+  function parseTelegram(html, pageUrl) {
+    html = String(html || "");
+    var name = telegramName(pageUrl);
+    if (!name || html.indexOf("tgme_widget_message") < 0 && html.indexOf("tgme_channel_info") < 0) return null;
+    var site = "https://t.me/" + name;
+    var head = innerOf(html, "div", "tgme_channel_info_header_title");
+    var out = {
+      kind: "telegram",
+      title: clip(oneLine(textOf(head ? head.html : "") || decodeEntities(metaProp(html, "og:title")) || name), 300),
+      site: site,
+      desc: clip(oneLine(textOf((innerOf(html, "div", "tgme_channel_info_description") || {}).html || "") || decodeEntities(metaProp(html, "og:description"))), 500),
+      icon: httpUrl(decodeEntities(metaProp(html, "og:image"))),
+      ttl: 0,
+      items: []
+    };
+    var parts = html.split(/<div\b[^>]*\bclass\s*=\s*["'][^"']*\btgme_widget_message_wrap\b/i).slice(1);
+    parts.forEach(function (p) {
+      var pm = /\bdata-post\s*=\s*["']([A-Za-z0-9_]+\/\d+)["']/.exec(p);
+      if (!pm) return;
+      var link = "https://t.me/" + pm[1];
+      var text = innerOf(p, "div", "js-message_text");
+      var body = text ? text.html : "";
+      var img = "";
+      var photo = /<a\b[^>]*\bclass\s*=\s*["'][^"']*\btgme_widget_message_photo_wrap\b[^>]*>/i.exec(p);
+      if (photo) img = cssBg(photo[0]);
+      if (!img) { var vt = /<i\b[^>]*\bclass\s*=\s*["'][^"']*\btgme_widget_message_video_thumb\b[^>]*>/i.exec(p); if (vt) img = cssBg(vt[0]); }
+      if (!img) { var lp = /<i\b[^>]*\bclass\s*=\s*["'][^"']*\blink_preview_(?:right_)?image\b[^>]*>/i.exec(p); if (lp) img = cssBg(lp[0]); }
+      img = httpUrl(img);
+      var vid = /<video\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(p);
+      var preview = innerOf(p, "a", "tgme_widget_message_link_preview");
+      if (preview) {
+        var ph = /\bhref\s*=\s*["']([^"']+)["']/i.exec(preview.open);
+        var pt = innerOf(preview.html, "div", "link_preview_title");
+        var pd = innerOf(preview.html, "div", "link_preview_description");
+        var href = ph ? httpUrl(absUrl(decodeEntities(ph[1]), link)) : "";
+        if (href) body += "<blockquote><p><a href=\"" + escHtml(href) + "\">" + escHtml(oneLine(textOf(pt ? pt.html : "")) || href) + "</a></p>" +
+          (pd ? "<p>" + escHtml(oneLine(textOf(pd.html))) + "</p>" : "") + "</blockquote>";
+      }
+      if (img) body = "<p><img src=\"" + escHtml(img) + "\" alt=\"\"></p>" + body;
+      var tm = /<time\b[^>]*\bdatetime\s*=\s*["']([^"']+)["']/i.exec(p);
+      var au = innerOf(p, "a", "tgme_widget_message_owner_name") || innerOf(p, "span", "tgme_widget_message_from_author");
+      var first = textOf(String(text ? text.html : "").split(/<br\b[^>]*>/i)[0]);
+      out.items.push(finishItem({
+        key: link,
+        title: clip(first, 120) + (first.length > 120 ? "…" : ""),
+        plain: true,
+        link: link,
+        date: tm ? parseDate(decodeEntities(tm[1])) : 0,
+        author: au ? textOf(au.html) : "",
+        html: body,
+        img: img,
+        enc: vid ? enclosureOf([{ url: decodeEntities(vid[1]), type: "video/mp4" }], link) : null
+      }, link));
+    });
+    // The page lists the oldest first; the newest first like a feed.
+    out.items.reverse();
+    if (out.items.length > MAX_ITEMS) out.items.length = MAX_ITEMS;
+    return out;
+  }
+
   // text → feed object, or null when it is not a feed.
   function parseFeed(text, baseUrl, now) {
     text = String(text || "");
@@ -574,6 +684,7 @@
         }
       }
     }
+    if (!out && isTelegramPage(baseUrl)) out = parseTelegram(text, baseUrl);
     if (!out) return null;
     // An item dated in the future (bad clock, scheduled post) would stay
     // on top for ever: it counts as published when seen.
@@ -639,12 +750,24 @@
     var x;
     try { x = new URL(normUrl(pageUrl)); } catch (e) { return []; }
     var host = x.hostname.replace(/^(www|m|old|new)\./, ""), path = x.pathname.replace(/\/+$/, ""), out = [];
-    function add(u, title) { var n = normUrl(u); if (n && out.every(function (o) { return o.url !== n; })) out.push({ url: n, title: title || "", src: "rule", rank: 1 }); }
+    function add(u, title, tag) {
+      var n = normUrl(u);
+      if (n && out.every(function (o) { return o.url !== n; })) out.push({ url: n, title: title || "", src: "rule", rank: 1, tag: tag || "" });
+    }
     var seg = path.split("/").filter(Boolean);
-    if (/(^|\.)youtube\.com$/.test(host)) {
-      if (seg[0] === "channel" && /^UC[\w-]{10,}$/.test(seg[1] || "")) add("https://www.youtube.com/feeds/videos.xml?channel_id=" + seg[1]);
+    var tg = telegramName(pageUrl);
+    if (tg) {
+      add(telegramFeedUrl(tg), "", "telegram");
+    } else if (/(^|\.)youtube\.com$/.test(host) || host === "youtu.be") {
+      if (seg[0] === "channel" && /^UC[\w-]{10,}$/.test(seg[1] || "")) youtubeChannel(seg[1]).forEach(function (c) { add(c.url, "", c.tag); });
+      if (seg[0] === "user" && /^[\w.-]{2,60}$/.test(seg[1] || "")) add("https://www.youtube.com/feeds/videos.xml?user=" + seg[1]);
       var list = x.searchParams.get("list");
-      if (list && /^[\w-]{10,}$/.test(list)) add("https://www.youtube.com/feeds/videos.xml?playlist_id=" + list);
+      if (list && /^[\w-]{10,}$/.test(list)) add("https://www.youtube.com/feeds/videos.xml?playlist_id=" + list, "", "yt-list");
+    } else if (host === "tumblr.com") {
+      var tb = seg[0] === "blog" && seg[1] === "view" ? seg[2] : seg[0];
+      if (/^[a-z0-9-]{1,32}$/i.test(tb || "") && !/^(dashboard|explore|tagged|search|settings|login|register|blog)$/i.test(tb)) add("https://" + tb.toLowerCase() + ".tumblr.com/rss");
+    } else if (host === "open.substack.com" && seg[0] === "pub" && /^[a-z0-9-]{1,63}$/i.test(seg[1] || "")) {
+      add("https://" + seg[1].toLowerCase() + ".substack.com/feed");
     } else if (/(^|\.)reddit\.com$/.test(host)) {
       if (/^(r|user|u)$/.test(seg[0] || "") && seg[1]) {
         var p = "/" + (seg[0] === "u" ? "user" : seg[0]) + "/" + seg[1];
@@ -680,7 +803,35 @@
     }
     // Mastodon (and other ActivityPub servers): https://host/@user
     if (!out.length && seg.length === 1 && /^@[\w.]+$/.test(seg[0])) add(x.origin + "/" + seg[0] + ".rss");
+    // Lemmy communities and people; PeerTube channels and accounts
+    // (both write /c/<name>: the one that answers a feed wins)
+    if (!out.length && seg.length >= 2 && /^[\w.@-]{1,120}$/.test(seg[1])) {
+      var nm = encodeURIComponent(seg[1]);
+      if (seg[0] === "c" || seg[0] === "u") add(x.origin + "/feeds/" + seg[0] + "/" + nm + ".xml?sort=New");
+      if (seg[0] === "c" || seg[0] === "video-channels") add(x.origin + "/feeds/videos.xml?videoChannelName=" + nm);
+      if (seg[0] === "a" || seg[0] === "accounts") add(x.origin + "/feeds/videos.xml?accountName=" + nm);
+    }
+    // Pixelfed: https://host/<user> → /users/<user>.atom
+    if (!out.length && /(^|\.)pixelfed\.|^pixel\./.test(host) && seg.length === 1 && /^[\w.-]{1,30}$/.test(seg[0])) add(x.origin + "/users/" + seg[0] + ".atom");
     return out;
+  }
+
+  // YouTube: a channel's feed, and the same channel without Shorts and
+  // with Shorts only (its "UULF" and "UUSH" upload playlists).
+  function youtubeChannel(id) {
+    var rest = id.slice(2);
+    return [{ url: "https://www.youtube.com/feeds/videos.xml?channel_id=" + id, tag: "yt-all" },
+            { url: "https://www.youtube.com/feeds/videos.xml?playlist_id=UULF" + rest, tag: "yt-long" },
+            { url: "https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH" + rest, tag: "yt-shorts" }];
+  }
+  // A YouTube page (@handle, /c/, a video, a Short) → its channel id, or "".
+  function youtubeChannelIn(html) {
+    html = String(html || "").slice(0, 2000000);
+    var res = [/<meta\b[^>]*itemprop\s*=\s*["'](?:identifier|channelId)["'][^>]*content\s*=\s*["'](UC[\w-]{20,24})["']/i,
+               /<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*href\s*=\s*["']https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{20,24})["']/i,
+               /"externalId"\s*:\s*"(UC[\w-]{20,24})"/, /"channelId"\s*:\s*"(UC[\w-]{20,24})"/];
+    for (var i = 0; i < res.length; i++) { var m = res[i].exec(html); if (m) return m[1]; }
+    return "";
   }
 
   // Last resort: the usual places, on the page's folder and the site root.
@@ -775,7 +926,9 @@
     relay: { def: "", ok: function (v) { return v === "" || normRelayUrl(v) === v; } },
     view: { def: "list", ok: function (v) { return v === "list" || v === "cards" || v === "mag"; } },
     dedup: { def: 1, ok: function (v) { return v === 0 || v === 1; } },
-    starter: { def: 0, ok: function (v) { return isInt(v) && v >= 0 && v <= 1000; } }
+    starter: { def: 0, ok: function (v) { return isInt(v) && v >= 0 && v <= 1000; } },
+    // R1: the user's own RSSHub / RSS-Bridge (sources.js normBridge form)
+    bridge: { def: "", ok: function (v) { return v === "" || (typeof v === "string" && v.length <= 300 && /^https?:\/\/[^\s?#]+$/i.test(v) && !/\/$/.test(v)); } }
   };
 
   function normRelayUrl(u) {
@@ -1291,6 +1444,8 @@
     decodeBytes: decodeBytes, b64ToBytes: b64ToBytes,
     parseXml: parseXml, parseFeed: parseFeed, looksLikeFeed: looksLikeFeed,
     discover: discover, platformFeeds: platformFeeds, guessFeeds: guessFeeds,
+    telegramName: telegramName, telegramFeedUrl: telegramFeedUrl, isTelegramPage: isTelegramPage, parseTelegram: parseTelegram,
+    youtubeChannel: youtubeChannel, youtubeChannelIn: youtubeChannelIn,
     parseOpml: parseOpml, buildOpml: buildOpml,
     DATA_VER: DATA_VER, KEEP_DAYS: KEEP_DAYS, MAX_FEEDS: MAX_FEEDS, MAX_SAVED: MAX_SAVED,
     emptyData: emptyData, merge: merge, normRelayUrl: normRelayUrl, normFeed: normFeed, normSaved: normSaved,

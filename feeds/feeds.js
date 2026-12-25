@@ -112,12 +112,22 @@
       "embed.on": "Watch on {site}", "embed.other": "Open the embedded content ({site})",
       "net.offline": "Offline: showing articles saved on this device.",
       "net.relay": "Some feeds can only be read through the relay. Set its address in Settings.",
-      "add.title": "Add a feed", "add.url": "Site or feed address", "add.ph": "e.g. news.example.gr or a YouTube channel",
+      "add.title": "Add a feed", "add.url": "Site or feed address", "add.ph": "e.g. news.example.gr, a YouTube or Telegram channel",
       "add.find": "Find", "add.finding": "Looking for feeds…", "add.none": "No feed found on this page.",
       "add.pick": "Feeds found", "add.items": "{n} articles", "add.last": "latest {when}", "add.have": "Already subscribed",
       "add.folder": "Folder", "add.newFolder": "New folder…", "add.folderName": "Folder name",
       "add.go": "Subscribe", "add.done": "Subscribed to {name}.", "add.doneN": "{n} subscriptions added.",
       "add.bad": "This does not look like a web address.", "add.limit": "The list of subscriptions is full.",
+      "add.tag.telegram": "Telegram channel", "add.tag.yt-all": "All videos", "add.tag.yt-long": "Without Shorts",
+      "add.tag.yt-shorts": "Shorts only", "add.tag.yt-list": "Playlist", "add.tag.bridge": "Through your bridge",
+      "add.needBridge": "{site} gives no feeds of its own. Set your own RSSHub or RSS-Bridge in the Reader's Settings, then add the page again.",
+      "add.toSettings": "Settings",
+      "set.bridge": "Social networks (RSSHub or RSS-Bridge)",
+      "set.bridgeHint": "Facebook, Instagram, X, Threads, TikTok, LinkedIn and Patreon give no feeds. Your own RSSHub or RSS-Bridge (free, open source) reads them: type its address and the Reader asks it for the feed of a page you add. Telegram channels need nothing.",
+      "set.bridgePh": "https://rsshub.example.org", "set.bridgeCheck": "Check", "set.bridgeChecking": "Checking…",
+      "set.bridgeOk": "{kind} answers at this address.", "set.bridgeBad": "No RSSHub or RSS-Bridge answers at this address.",
+      "set.bridgeInvalid": "This does not look like a web address.",
+      "err.bridge": "Your RSSHub or RSS-Bridge does not answer.", "err.needbridge": "This site gives no feeds of its own: set your RSSHub or RSS-Bridge in Settings.",
       "feed.title": "Subscription", "feed.name": "Name", "feed.addr": "Feed address", "feed.site": "Site",
       "feed.img": "Pictures", "feed.imgDef": "As in Settings", "feed.imgOn": "Show", "feed.imgOff": "Hide",
       "feed.last": "Last checked {when}", "feed.never": "Not checked yet", "feed.via": "Read through the relay",
@@ -252,12 +262,22 @@
       "embed.on": "Προβολή στο {site}", "embed.other": "Άνοιγμα του ενσωματωμένου περιεχομένου ({site})",
       "net.offline": "Χωρίς σύνδεση: βλέπεις τα άρθρα που έχει αυτή η συσκευή.",
       "net.relay": "Κάποια feeds διαβάζονται μόνο μέσω του relay. Βάλε τη διεύθυνσή του στις Ρυθμίσεις.",
-      "add.title": "Προσθήκη feed", "add.url": "Διεύθυνση site ή feed", "add.ph": "π.χ. news.example.gr ή ένα κανάλι YouTube",
+      "add.title": "Προσθήκη feed", "add.url": "Διεύθυνση site ή feed", "add.ph": "π.χ. news.example.gr, ένα κανάλι YouTube ή Telegram",
       "add.find": "Αναζήτηση", "add.finding": "Ψάχνω για feeds…", "add.none": "Δεν βρέθηκε feed σε αυτή τη σελίδα.",
       "add.pick": "Feeds που βρέθηκαν", "add.items": "{n} άρθρα", "add.last": "τελευταίο {when}", "add.have": "Ήδη στις συνδρομές",
       "add.folder": "Φάκελος", "add.newFolder": "Νέος φάκελος…", "add.folderName": "Όνομα φακέλου",
       "add.go": "Εγγραφή", "add.done": "Έγινε εγγραφή στο {name}.", "add.doneN": "Προστέθηκαν {n} συνδρομές.",
       "add.bad": "Δεν μοιάζει με διεύθυνση ιστού.", "add.limit": "Η λίστα συνδρομών γέμισε.",
+      "add.tag.telegram": "Κανάλι Telegram", "add.tag.yt-all": "Όλα τα βίντεο", "add.tag.yt-long": "Χωρίς Shorts",
+      "add.tag.yt-shorts": "Μόνο Shorts", "add.tag.yt-list": "Λίστα αναπαραγωγής", "add.tag.bridge": "Μέσω της γέφυράς σου",
+      "add.needBridge": "Το {site} δεν δίνει δικά του feeds. Όρισε το δικό σου RSSHub ή RSS-Bridge στις Ρυθμίσεις του Αναγνώστη και πρόσθεσε ξανά τη σελίδα.",
+      "add.toSettings": "Ρυθμίσεις",
+      "set.bridge": "Κοινωνικά δίκτυα (RSSHub ή RSS-Bridge)",
+      "set.bridgeHint": "Τα Facebook, Instagram, X, Threads, TikTok, LinkedIn και Patreon δεν δίνουν feeds. Ένα δικό σου RSSHub ή RSS-Bridge (δωρεάν, ανοιχτός κώδικας) τα διαβάζει: γράψε τη διεύθυνσή του και ο Αναγνώστης του ζητά το feed κάθε σελίδας που προσθέτεις. Τα κανάλια Telegram δεν χρειάζονται τίποτα.",
+      "set.bridgePh": "https://rsshub.example.org", "set.bridgeCheck": "Έλεγχος", "set.bridgeChecking": "Έλεγχος…",
+      "set.bridgeOk": "Το {kind} απαντά σε αυτή τη διεύθυνση.", "set.bridgeBad": "Κανένα RSSHub ή RSS-Bridge δεν απαντά σε αυτή τη διεύθυνση.",
+      "set.bridgeInvalid": "Δεν μοιάζει με διεύθυνση ιστού.",
+      "err.bridge": "Το RSSHub ή RSS-Bridge σου δεν απαντά.", "err.needbridge": "Αυτό το site δεν δίνει δικά του feeds: όρισε το RSSHub ή RSS-Bridge σου στις Ρυθμίσεις.",
       "feed.title": "Συνδρομή", "feed.name": "Όνομα", "feed.addr": "Διεύθυνση feed", "feed.site": "Ιστότοπος",
       "feed.img": "Εικόνες", "feed.imgDef": "Όπως στις Ρυθμίσεις", "feed.imgOn": "Εμφάνιση", "feed.imgOff": "Απόκρυψη",
       "feed.last": "Τελευταίος έλεγχος {when}", "feed.never": "Δεν έχει ελεγχθεί ακόμη", "feed.via": "Διαβάζεται μέσω του relay",
@@ -926,42 +946,115 @@
   }
 
   // ---------- 6. Discovery ----------
-  // address -> [{ url, title, items, last, parsed, via, have }]
+  // R1: the user's own RSSHub / RSS-Bridge (setting "bridge"): what it
+  // is, asked once per address on this device.
+  var bridgeKinds = {};
+  function bridgeBase() { return C.setting(data, "bridge") || ""; }
+  function bridgeKind(base) {
+    if (!base) return Promise.reject(new FeedError("nobridge"));
+    if (bridgeKinds[base]) return Promise.resolve(bridgeKinds[base]);
+    var probe = S.bridgeProbe(base);
+    function ask(kind) {
+      return getPage(probe[kind]).then(function (r) { return S.bridgeKindOf(kind, r.text); }, function () { return ""; });
+    }
+    return ask("rsshub").then(function (k) { return k || ask("rssbridge"); }).then(function (k) {
+      if (!k) throw new FeedError("bridge");
+      bridgeKinds[base] = k;
+      return k;
+    });
+  }
+  // page → [{ url, title, tag: "bridge" }] from the bridge
+  function bridgeFeeds(pageUrl) {
+    var base = bridgeBase();
+    return bridgeKind(base).then(function (kind) {
+      if (kind === "rssbridge") {
+        return getPage(S.rssBridgeFindUrl(base, pageUrl)).then(function (r) { return S.rssBridgeFeeds(base, r.text); }, function () { return []; });
+      }
+      var x;
+      try { x = new URL(C.normUrl(pageUrl)); } catch (e) { return []; }
+      var h = S.radarHost(x.hostname);
+      function rules(domain, page) {
+        return getPage(S.radarRulesUrl(base, domain)).then(function (r) { return S.rsshubFeeds(base, page, r.text); }, function () { return []; });
+      }
+      return rules(h.domain, x.href).then(function (list) {
+        var other = S.RADAR_ALIAS[h.domain];
+        if (list.length || !other) return list;
+        x.hostname = (h.sub === "." ? "" : h.sub + ".") + other;    // x.com ↔ twitter.com: rules may sit under either
+        return rules(other, x.href);
+      });
+    }).then(function (list) { return list.map(function (c) { return { url: c.url, title: c.title, tag: "bridge" }; }); });
+  }
+  // What the found entry is, shown beside its name (and in its title
+  // for the YouTube playlists, which are all called "Videos").
+  var SOCIAL_NAMES = { facebook: "Facebook", instagram: "Instagram", x: "X", threads: "Threads", tiktok: "TikTok", linkedin: "LinkedIn", patreon: "Patreon" };
+  function tagText(tag) { var s = t("add.tag." + tag); return s === "add.tag." + tag ? "" : s; }
+
+  // address -> [{ url, title, items, last, parsed, via, have, tag }]
   function discoverFeeds(input) {
     var url = C.normUrl(input);
     if (!url) return Promise.reject(new FeedError("bad"));
-    var t0 = now(), found = [], tried = {};
+    var t0 = now(), found = [], tried = {}, seq = 0;
+    var social = S.socialSite(url);
     function verify(cands, max) {
-      var list = cands.filter(function (c) { if (tried[c.url]) return false; tried[c.url] = 1; return true; }).slice(0, max);
+      var list = cands.filter(function (c) { if (tried[c.url]) return false; tried[c.url] = ++seq; return true; }).slice(0, max);
       return Promise.all(list.map(function (c) {
         return getPage(c.url).then(function (r) {
           var p = C.parseFeed(r.text, r.url, t0);
-          if (p) add(C.normUrl(r.url) || c.url, p, r.via, c.title);
+          if (p) add(C.normUrl(r.url) || c.url, p, r.via, c.title, c.tag, tried[c.url]);
         }, function () {});
-      }));
+      })).then(function () {
+        // the order the candidates came in (the YouTube channel before
+        // its playlists), not the order the answers came back
+        found.sort(function (a, b) { return a.ord - b.ord; });
+      });
     }
-    function add(u, parsed, via, hint) {
+    function add(u, parsed, via, hint, tag, ord) {
       var id = C.feedId(u);
       if (!id || found.some(function (f) { return f.id === id; })) return;
       var last = 0;
       parsed.items.forEach(function (it) { if (it.date > last) last = it.date; });
-      found.push({ id: id, url: u, title: parsed.title || hint || C.siteOf(u), items: parsed.items.length, last: last,
-                   parsed: parsed, via: via, have: !!C.feedById(data, id) });
+      var title = parsed.title || hint || C.siteOf(u);
+      if (tag === "yt-long" || tag === "yt-shorts") {
+        var who = parsed.items.length ? parsed.items[0].author : "";
+        title = (who || C.siteOf(u)) + " · " + tagText(tag);
+      }
+      found.push({ id: id, url: u, title: title.slice(0, 200), items: parsed.items.length, last: last,
+                   parsed: parsed, via: via, have: !!C.feedById(data, id), tag: tag || "", ord: ord || 0 });
     }
-    return getPage(url).then(function (page) {
-      var p = C.parseFeed(page.text, page.url, t0);
-      if (p) { add(C.normUrl(page.url) || url, p, page.via); return; }
-      var cands = C.platformFeeds(url).concat(C.platformFeeds(page.url), C.discover(page.text, page.url));
-      return verify(cands, 8).then(function () {
-        if (found.length) return;
-        return verify(C.guessFeeds(page.url).map(function (u) { return { url: u, title: "" }; }), 12);
+    function viaBridge() {
+      if (found.length || !bridgeBase()) return;
+      return bridgeFeeds(url).then(function (cands) { return verify(cands, 6); }, function () {});
+    }
+    function none(e) {
+      if (found.length) return found;
+      if (social && !bridgeBase()) throw new FeedError("needbridge", social);
+      if (e) throw e;
+      return found;
+    }
+    // Social networks show a sign-in wall, not a page with feeds: only
+    // a bridge knows them.
+    if (social) return Promise.resolve(viaBridge()).then(function () { return none(null); });
+    var rules = C.platformFeeds(url);
+    return (rules.length && rules[0].tag === "telegram" ? verify(rules, 2) : Promise.resolve()).then(function () {
+      if (found.length) return;
+      return getPage(url).then(function (page) {
+        var p = C.parseFeed(page.text, page.url, t0);
+        if (p) { add(C.normUrl(page.url) || url, p, page.via); return; }
+        var yt = /(^|\.)youtube\.com$/i.test(C.siteOf(page.url)) ? C.youtubeChannelIn(page.text) : "";
+        var cands = rules.concat(C.platformFeeds(page.url),
+          yt ? C.youtubeChannel(yt) : [], C.discover(page.text, page.url));
+        return verify(cands, 8).then(function () {
+          if (found.length) return;
+          return verify(C.guessFeeds(page.url).map(function (u) { return { url: u, title: "" }; }), 12);
+        });
+      }, function (e) {
+        // The page itself is out of reach: platform rules may still know the feed.
+        if (!rules.length) throw e;
+        return verify(rules, 4).then(function () { if (!found.length) throw e; });
       });
-    }, function (e) {
-      // The page itself is out of reach: platform rules may still know the feed.
-      var cands = C.platformFeeds(url);
-      if (!cands.length) throw e;
-      return verify(cands, 4).then(function () { if (!found.length) throw e; });
-    }).then(function () { return found; });
+    }).then(function () { return viaBridge(); }, function (e) {
+      return Promise.resolve(viaBridge()).then(function () { if (!found.length) throw e; });
+    }).then(function () { return none(null); });
   }
 
   function subscribe(cand, folderId) {
@@ -2163,6 +2256,13 @@
         if (my !== token) return;
         find.disabled = false;
         status.className = "dlg-err";
+        if (err.code === "needbridge") {
+          status.textContent = t("add.needBridge", { site: SOCIAL_NAMES[err.extra] || err.extra }) + " ";
+          var gs = button(t("add.toSettings"), "small", function () { dlg.close(); settingsDialog("bridge"); });
+          gs.id = "add-bridge-go";
+          status.appendChild(gs);
+          return;
+        }
         status.textContent = err.code === "bad" ? t("add.bad") : (err.code === "notfeed" ? t("add.none") : errText(err));
       });
     });
@@ -2181,7 +2281,8 @@
         lab.appendChild(cb);
         var tx = el("span", "found-tx");
         tx.appendChild(el("span", "found-name", f.title));
-        var bits = [f.have ? t("add.have") : "", t("add.items", { n: f.items }), f.last ? t("add.last", { when: ago(f.last) }) : ""].filter(Boolean);
+        var bits = [f.have ? t("add.have") : "", f.tag && f.tag !== "yt-long" && f.tag !== "yt-shorts" ? tagText(f.tag) : "",
+                    t("add.items", { n: f.items }), f.last ? t("add.last", { when: ago(f.last) }) : ""].filter(Boolean);
         tx.appendChild(el("span", "found-meta", bits.join(" · ")));
         tx.appendChild(el("span", "found-url", f.url));
         lab.appendChild(tx);
@@ -2371,7 +2472,7 @@
     dlg.showModal();
   }
 
-  function settingsDialog() {
+  function settingsDialog(focus) {
     var dlg = makeDialog("set-dlg");
     dlg.classList.add("wide");
     dlg.appendChild(el("h2", "dlg-title", t("set.title")));
@@ -2448,6 +2549,46 @@
     rgo.id = "set-relay-go";
     rrow.appendChild(rgo);
     dlg.appendChild(rrow);
+    // R1: the user's own RSSHub / RSS-Bridge for social networks
+    var bl = el("label", "dlg-lbl", t("set.bridge"));
+    bl.htmlFor = "set-bridge";
+    dlg.appendChild(bl);
+    dlg.appendChild(el("p", "dlg-hint", t("set.bridgeHint")));
+    var brow = el("div", "inline");
+    var binp = el("input");
+    binp.type = "text";
+    binp.inputMode = "url";
+    binp.id = "set-bridge";
+    binp.placeholder = t("set.bridgePh");
+    binp.autocomplete = "off";
+    binp.setAttribute("autocapitalize", "off");
+    binp.spellcheck = false;
+    binp.maxLength = 300;
+    binp.value = bridgeBase();
+    brow.appendChild(binp);
+    var bstat = el("p", "dlg-hint");
+    bstat.id = "set-bridge-status";
+    bstat.setAttribute("aria-live", "polite");
+    var bchk = button(t("set.bridgeCheck"), "small", function () {
+      var b = S.normBridge(binp.value);
+      if (!b) { bstat.className = "dlg-err"; bstat.textContent = t("set.bridgeInvalid"); return; }
+      bstat.className = "dlg-hint";
+      bstat.textContent = t("set.bridgeChecking");
+      bchk.disabled = true;
+      delete bridgeKinds[b];
+      bridgeKind(b).then(function (k) {
+        bchk.disabled = false;
+        bstat.textContent = t("set.bridgeOk", { kind: k === "rsshub" ? "RSSHub" : "RSS-Bridge" });
+      }, function () {
+        bchk.disabled = false;
+        bstat.className = "dlg-err";
+        bstat.textContent = t("set.bridgeBad");
+      });
+    });
+    bchk.id = "set-bridge-check";
+    brow.appendChild(bchk);
+    dlg.appendChild(brow);
+    dlg.appendChild(bstat);
     var err = el("p", "dlg-err");
     dlg.appendChild(err);
     dlg.appendChild(el("div", "dlg-lbl", t("set.opml")));
@@ -2487,6 +2628,9 @@
     acts.appendChild(button(t("dlg.cancel"), "", function () { dlg.close(); }));
     acts.appendChild(button(t("dlg.save"), "primary", function () {
       var t0 = now(), ch = false;
+      var bv = binp.value.trim() ? S.normBridge(binp.value) : "";
+      if (binp.value.trim() && !bv) { bstat.className = "dlg-err"; bstat.textContent = t("set.bridgeInvalid"); binp.focus(); return; }
+      ch = C.putSetting(data, "bridge", bv, t0) || ch;
       ch = C.putSetting(data, "refresh", +rf.value, t0) || ch;
       ch = C.putSetting(data, "sort", so.value, t0) || ch;
       ch = C.putSetting(data, "img", im.checked ? 1 : 0, t0) || ch;
@@ -2503,6 +2647,7 @@
     dlg.appendChild(acts);
     document.body.appendChild(dlg);
     dlg.showModal();
+    if (focus === "bridge") { binp.scrollIntoView({ block: "center" }); binp.focus(); }
   }
 
   // ---------- 11b. Tags, rules, statistics ----------
