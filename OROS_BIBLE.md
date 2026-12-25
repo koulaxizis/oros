@@ -16633,3 +16633,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; ?v of the automations and assistant tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.93.02; Playwright Chromium (LANG=C.UTF-8, 360 px EL, `?standalone`): nth and folder fields, two `src: gate` rules turned on in one press. Not tested: a real Gate press through the deployed relay, real Bridge folders on Windows, phones, Safari.
 
+
+### 2026-12-25 — orOS 10.98.00 — Desktop widgets: sizes, big clock, weather hours/days, screen time + focus, now playing from app windows, Looks (Π17, #1639)
+- **Why:** Chris 2026-12-22 17:26Z card «Ναι, και τα πέντε» (inbox koulaxizis-20261222-fr1, design /mnt/project-files/fr1-improvements/designs.md §Π17). Rules in Part IX (WG-SIZE, WG-ZONE, WG-WX, WG-ST, NOWPLAY-2, LOOKS-1).
+- **Changes:** widgets.js 1.9.0 (sizes in `oros-widgets.size`, saved looks in `oros-widgets.looks`, new cards `screen` and `looks`, large clock zone, weather hours/days); shell.js host `weatherPeek`, `wgFrameMedia`, `looks` (`wgLookNow`/`wgLookApply`/`wgLookSwatch`); EN/EL strings; Appearance help; start-up budget kept at main's measured value.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; Bible IX + XII. No sw.js change.
+- **Verified:** full `node --test tests/*.test.js` (11,645 pass before the last main merges; widget, i18n, help, innerHTML and vizwall suites after them); Playwright Chromium (LANG=C.UTF-8) 1400 px EL and 360 px: big clock with New York, screen card off/on, Glass look applied, Back, Save my look, size menu, weather M/L from a seeded cache. Not tested: real phone, Safari, a live weather fetch, Now playing from a real app window playing media, saved looks syncing between two computers.
