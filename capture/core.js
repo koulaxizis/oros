@@ -133,8 +133,37 @@
   // ---------- Marks (QS-MARK-1, Soffitta wave 2 tool 3, Chris 2026-12-20) ----------
   // Arrow, box and blur (pixelate) drawn on the picture before Save or
   // Copy. A mark is { k, x0, y0, x1, y1 } in picture pixels.
-  var MARK_KINDS = ["arrow", "box", "blur"];
+  // Text and numbered steps (CAP-TEXT, Soffitta round 2, Chris 2026-12-25)
+  // are placed with a click: { k: "text", x0, y0, s } and
+  // { k: "step", x0, y0, n }. They are drawn on the picture only.
+  var MARK_KINDS = ["arrow", "box", "blur", "text", "step"];
+  var POINT_KINDS = ["text", "step"];
   var MARK_MAX = 50;
+  var TEXT_MAX = 80;
+  // A label as it may be drawn: one line, no control characters.
+  function markText(s) {
+    return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+      .replace(/\s+/g, " ").trim().slice(0, TEXT_MAX).trim();
+  }
+  // The number the next step gets: one more than the highest step so
+  // far, so undoing the last step gives its number back.
+  function nextStep(marks) {
+    var n = 0;
+    (marks || []).forEach(function (m) { if (m && m.k === "step" && m.n > n) n = m.n; });
+    return n + 1;
+  }
+  // A click → a text or step mark (null for an empty label).
+  function pointMark(k, p, v) {
+    if (POINT_KINDS.indexOf(k) < 0 || !p) return null;
+    if (k === "step") {
+      var n = Math.floor(Number(v));
+      return n >= 1 && n <= MARK_MAX ? { k: k, x0: p.x, y0: p.y, n: n } : null;
+    }
+    var s = markText(v);
+    return s ? { k: k, x0: p.x, y0: p.y, s: s } : null;
+  }
+  // Letter height for labels and steps, after the picture's size.
+  function textSize(iw, ih) { return Math.max(16, Math.round(Math.min(iw, ih) / 28)); }
   // A point of the preview (screen pixels, bw × bh) → picture pixels,
   // inside the picture.
   function toImage(x, y, bw, bh, iw, ih) {
@@ -143,7 +172,7 @@
   }
   // A finished drag → a mark, or null when it is too small to mean one.
   function mark(k, a, b, iw, ih) {
-    if (MARK_KINDS.indexOf(k) < 0 || !a || !b) return null;
+    if (MARK_KINDS.indexOf(k) < 0 || POINT_KINDS.indexOf(k) >= 0 || !a || !b) return null;
     var min = Math.max(6, Math.round(Math.min(iw, ih) / 100));
     if (k === "arrow") {
       if (Math.hypot(b.x - a.x, b.y - a.y) < min) return null;
@@ -173,7 +202,8 @@
     DELAYS: DELAYS, MIN_CROP: MIN_CROP, FOLDER: FOLDER, VIDEOS: VIDEOS, MAX_BYTES: MAX_BYTES, REC_TYPES: REC_TYPES,
     prefs: prefs, fileName: fileName, pathFor: pathFor, cropRect: cropRect, rectStyle: rectStyle,
     recType: recType, recExt: recExt, clock: clock, size: size,
-    MARK_KINDS: MARK_KINDS, MARK_MAX: MARK_MAX, toImage: toImage, mark: mark, markWidth: markWidth, blurBlock: blurBlock, arrowHead: arrowHead
+    MARK_KINDS: MARK_KINDS, POINT_KINDS: POINT_KINDS, MARK_MAX: MARK_MAX, TEXT_MAX: TEXT_MAX,
+    markText: markText, nextStep: nextStep, pointMark: pointMark, textSize: textSize, toImage: toImage, mark: mark, markWidth: markWidth, blurBlock: blurBlock, arrowHead: arrowHead
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (root) root.CaptureCore = API;
