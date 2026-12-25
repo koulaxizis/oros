@@ -94,13 +94,12 @@ test("screen, PDF, e-book, SVG and merge all draw the corrected picture", () => 
 });
 
 test("the UI and the words", () => {
-  const p = read("layout/panels.js"), l = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const p = read("layout/panels.js"), l = read("layout/layout.js");
   assert.match(p, /function adjSection\(it\)/);
   ["adj.title", "adj.gray", "adj.bcT", "adj.b", "adj.c", "adj.hslT", "adj.h", "adj.s", "adj.l", "adj.levels", "adj.ib", "adj.iw", "adj.g", "adj.ob", "adj.ow",
     "adj.curves", "adj.cs", "adj.cm", "adj.ch", "adj.balance", "adj.r", "adj.gr", "adj.bl", "adj.off", "adj.noLib"].forEach((k) => {
     assert.ok(p.indexOf('"' + k + '"') > 0, k + " used");
     assert.equal(l.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
 });
 
@@ -186,11 +185,10 @@ test("wrap by transparent edges: the picture's profile, only for the picture it 
 });
 
 test("wrap words", () => {
-  const p = read("layout/panels.js"), l = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const p = read("layout/panels.js"), l = read("layout/layout.js");
   ["props.wc", "props.wc.box", "props.wc.shape", "props.wc.alpha", "props.wc.opaque"].forEach((k) => {
     assert.ok(p.indexOf('t("' + k + '")') > 0, k + " used");
     assert.equal(l.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(CMD.GUIDE, /alpha \(a picture's opaque part/);
 });
@@ -252,11 +250,10 @@ test("anchored: placed inside a run at an offset, refused where it cannot go", (
 });
 
 test("anchored words", () => {
-  const p = read("layout/panels.js"), l = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const p = read("layout/panels.js"), l = read("layout/layout.js");
   ["anc.add", "anc.on", "anc.off"].forEach((k) => {
     assert.ok(p.indexOf('t("' + k + '")') > 0, k + " used");
     assert.equal(l.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(CMD.GUIDE, /anchor inline puts the first frame/);
 });
@@ -282,10 +279,9 @@ test("placepage: checked, applied with the page Layout drew, read back", () => {
 });
 
 test("place a page: the words", () => {
-  const p = read("layout/panels.js"), io = read("layout/io.js"), l = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const p = read("layout/panels.js"), io = read("layout/io.js"), l = read("layout/layout.js");
   ["pp.menu", "pp.from", "pp.title", "pp.which", "pp.page", "pp.place", "pp.working", "pp.done", "pp.bad", "pp.af"].forEach((k) => {
     assert.ok(p.indexOf('t("' + k + '"') > 0 || io.indexOf('t("' + k + '"') > 0, k + " used");
     assert.equal(l.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
 });

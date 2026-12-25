@@ -50,7 +50,6 @@ test("host: the last session's song does not come back over a song started meanw
 test("help: Play plays in order from the first song (EN, EL, DE)", () => {
   assert.match(read("music/help.en.txt"), /in order, from its first song \(it turns shuffle off\)/);
   assert.match(read("music/help.el.txt"), /με τη σειρά, από το πρώτο τραγούδι \(και κλείνει την τυχαία σειρά\)/);
-  assert.match(read("i18n/de/help/music.txt"), /der Reihe nach ab dem ersten Song \(und schaltet Zufall aus\)/);
 });
 
 test("the big Play pauses only while this list plays; paused or restored, it starts the list again", () => {

@@ -85,7 +85,7 @@
   var SOLVE_NODES = 60000;                  // solver budget per count
 
   // ---------- 1. Constants, i18n, helpers ----------
-  // UI language: the full code (a pack language such as "de" included).
+  // UI language: the full code (a pack language such as "fr" included).
   // The word lists stay EN/EL: a pack language plays with English words.
   function appLang() {
     try {

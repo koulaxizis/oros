@@ -124,7 +124,6 @@ test("core wiring: disk at boot, saves, pulls, Vault changes, a batch keeps only
   assert.ok(html.indexOf("../designkit/docstore.js") < html.indexOf('src="core.js'));
   ["toast.diskSave", "toast.diskRead", "toast.diskOff"].forEach((k) => {
     assert.equal(core.split('"' + k + '":').length - 1, 2, "EN+EL " + k);
-    assert.ok(read("i18n/de/atelier.js").includes('"' + k + '"'), "DE " + k);
   });
 });
 

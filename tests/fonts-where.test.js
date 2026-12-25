@@ -65,7 +65,7 @@ test("uses: nothing for a bad id or no sources; names are cleaned", () => {
 });
 
 test("Settings: on request, by itself before a removal, strings in every language", () => {
-  const fjs = read("settings/fonts.js"), de = read("i18n/de/settings.js");
+  const fjs = read("settings/fonts.js");
   assert.match(fjs, /rootEl\.appendChild\(whereCard\(ufOf\(f\), S\.armed\)\);/);
   assert.match(fjs, /rootEl\.appendChild\(whereCard\(f\.id, false\)\);/);
   assert.match(fjs, /DK\.uses\(id, src\)/);
@@ -74,6 +74,5 @@ test("Settings: on request, by itself before a removal, strings in every languag
   ["fm.where", "fm.where.find", "fm.where.again", "fm.where.looking", "fm.where.none", "fm.where.n1", "fm.where.n", "fm.where.fail",
    "fm.where.layout", "fm.where.atelier", "fm.where.writer", "fm.where.oros", "fm.where.untitled", "fm.where.open", "fm.where.hint"].forEach((k) => {
     assert.equal(fjs.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.indexOf('"' + k + '":') >= 0, k + " DE");
   });
 });

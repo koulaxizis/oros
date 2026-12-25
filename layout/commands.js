@@ -1497,12 +1497,20 @@
     var W0 = doc.setup.w, side = ((+cv.flap || 0) + (+cv.w || 0)) * PT_PER_MM;
     var order = M.pagesInOrder(doc), spineOf = {};
     order.forEach(function (p, i) { if (i === 0) spineOf[p.id] = side; else if (i === 1 && cv.inner) spineOf[p.id] = W0 - side - sp0; });
+    // GL-L5-SPINE 1: a frame that covers the whole spine runs across it,
+    // also when it stops at a fold (a back or front picture carried over
+    // the spine); a frame no wider than the spine sits on it
+    function onSpine(sp, a) { return sp.l >= a - TOL && sp.r <= a + sp0 + TOL; }
+    function acrossSpine(sp, a) {
+      var b = a + sp0;
+      if (sp0 > 2 * TOL) return sp.l <= a + TOL && sp.r >= b - TOL && !onSpine(sp, a);
+      return sp.l < a - TOL && sp.r > b + TOL;
+    }
     // a picture across the spine needs to know what happens to it
     var across = doc.items.filter(function (it) {
       var a = spineOf[it.pg];
       if (a === undefined || it.t !== "img") return false;
-      var sp = hSpan(it);
-      return sp.l < a - TOL && sp.r > a + sp0 + TOL;
+      return acrossSpine(hSpan(it), a);
     });
     if (across.length && !st.background) {
       zNote(env, "spine: these pictures run across the spine: " + across.map(function (it) { return it.id; }).slice(0, 10).join(", ") + "; send background stretch or crop (nothing was changed)");
@@ -1519,7 +1527,7 @@
       var b = a + sp0, sp = hSpan(it), mid = (sp.l + sp.r) / 2;
       if (sp.r <= a + TOL) return;                                  // the back cover
       if (sp.l >= b - TOL) { it.x = r3(it.x + d); M.touch(it, now); n++; return; }   // the front cover
-      if (sp.l >= a - TOL && sp.r <= b + TOL) {                    // on the spine: centred on it
+      if (onSpine(sp, a)) {                                         // on the spine: centred on it
         // a frame as wide as the old spine (its title) takes the new width
         if (sp0 > 0 && Math.abs(sp.vw - sp0) < 1 && sp1 > 1) {
           if (sp.turned) { it.h = r3(it.h + d); it.y = r3(it.y - d / 2); }
@@ -1529,7 +1537,7 @@
         M.touch(it, now); n++;
         return;
       }
-      if (!(sp.l < a - TOL && sp.r > b + TOL)) {                    // partly on the spine: goes with its side
+      if (!acrossSpine(sp, a)) {                                    // partly on the spine: goes with its side
         if (mid > a + sp0 / 2) { it.x = r3(it.x + d); M.touch(it, now); n++; }
         return;
       }

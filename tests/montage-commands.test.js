@@ -259,10 +259,8 @@ test("wiring: Montage loads the catalog on the first request and keeps the open 
   const sw = read("sw.js");
   ["montage/commands.js", "montage/assist.js"].forEach((x) => assert.ok(sw.includes('"' + x + '"'), x));
   assert.ok(!read("montage/index.html").includes("commands.js"), "loaded on first use");
-  const de = read("i18n/de/montage.js");
   ["as.done", "as.done1", "as.done0", "as.bad", "as.undone", "as.changed", "as.gone"].forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -272,7 +270,6 @@ test("wiring: the Assistant reads Montage, and the card speaks of clips in EN, E
   assert.match(as, /montage: \["\.\.\/montage\/core\.js", "\.\.\/montage\/commands\.js"\]/);
   assert.match(as, /montage: \{ mod: "MontageCommands", data: "oros-montage", prefs: "oros-montage-prefs", open: "open", view: 1 \}/);
   assert.equal(C.EDIT_APP.montage.noun, "project");
-  const de = read("i18n/de/assistant.js");
   const has = (k) => (as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length === 2;
   const keys = ["ed.will.montage", "ed.did.montage", "ed.sureDel.montage", "ed.v.fit.fit.montage", "ed.v.trans.wipe.montage", "ed.f.after.start"];
   ["noClips", "maxClips", "ramp"].forEach((n) => keys.push("ed.note." + n));
@@ -289,7 +286,6 @@ test("wiring: the Assistant reads Montage, and the card speaks of clips in EN, E
   }));
   keys.forEach((k) => {
     assert.ok(has(k), "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   assert.match(as, /\|each\|row\|mute\|[a-z|]*\)\$\/\.test\(k\)\) return edT\(app, "ed\.v\."/, "the card names these values, in the app's own words");
 });
@@ -303,4 +299,28 @@ test("the catalog runs where the Assistant loads it (browser globals, no Node)",
   assert.ok(K && typeof K.preview === "function");
   const vw = K.view(data());
   assert.equal(K.preview(vw, ["p1"], K.check([{ op: "rename", title: "Y" }]).steps).n, 1);
+});
+
+// ASK-AI W3: Remove silences (DICT-1) as the command silences
+test("silences: checked alone, one main-row video or the whole row, found on the device", () => {
+  assert.equal(CMD.CATALOG.silences.kind, "job");
+  assert.ok(CMD.GUIDE.indexOf("silences: (DICT-1)") >= 0);
+  assert.equal(CMD.check([{ op: "silences" }]).ok, true);
+  assert.equal(CMD.check([{ op: "silences", gap: 9 }]).ok, false, "gap 0.3-5");
+  assert.match(CMD.check([{ op: "silences" }, { op: "rename", title: "x" }]).err, /only command/);
+  const p = data().projects.p1;
+  assert.deepEqual(CMD.silenceClip(p, {}), { id: null });
+  assert.deepEqual(CMD.silenceClip(p, { ids: "v1" }), { id: "v1" });
+  assert.ok(CMD.silenceClip(p, { ids: "t1" }).err, "a title has no speech to cut");
+  assert.ok(CMD.silenceClip({ items: { i1: p.items.i1 } }, {}).err, "no video on the main row");
+  const pv = CMD.preview({ docs: [{ id: "p1", store: p }] }, ["p1"], CMD.check([{ op: "silences", ids: "v1" }]).steps);
+  assert.equal(pv.d, 1);
+  assert.match(pv.notes[0], /on the device/);
+  // nothing changes before the job runs
+  assert.equal(CMD.apply(CMD.work(p), CMD.check([{ op: "silences" }]).steps[0], { notes: [] }), 0);
+  const as = read("montage/assist.js"), mt = read("montage/montage.js");
+  assert.ok(as.indexOf("function silJob(") >= 0 && as.indexOf("C.cutRanges(") >= 0 && as.indexOf("put(rec)") >= 0, "one Undo");
+  assert.ok(mt.indexOf("silences: function (o)") >= 0, "the host finds the pauses as Remove silences does");
+  assert.ok(mt.indexOf('toolBtn("silence"') >= 0, "the manual path stays: Remove silences on the tool bar");
+  for (const f of ["assistant/assistant.js"]) assert.ok(read(f).indexOf('"ed.op.silences"') >= 0, f);
 });

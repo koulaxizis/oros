@@ -215,13 +215,11 @@ test("books: members in order, page numbers on (odd starts), styles made the sam
 
 test("W7: strings in EN/EL/DE, wiring, help", () => {
   const LYJS = read("layout/layout.js"), at = LYJS.indexOf('"home.new": "Νέο έγγραφο"');
-  const de = read("i18n/de/layout.js");
   const keys = ["note.menu", "note.ins", "note.settings", "note.kind", "note.foot", "note.end", "xr.ins", "xr.k.p", "xr.k.t", "xr.k.tp", "link.ins", "link.bad",
     "more.contents", "more.notes", "more.book", "toc.title", "toc.sepSel", "sty.list", "sty.listF", "sty.listHint", "book.title", "book.number", "book.sync", "book.pdf"];
   keys.forEach((k) => {
     assert.ok(LYJS.slice(0, at).includes('"' + k + '": '), "EN " + k);
     assert.ok(LYJS.slice(at).includes('"' + k + '": '), "EL " + k);
-    assert.ok(de.includes('"' + k + '": '), "DE " + k);
   });
   const html = read("layout/index.html"), sw = read("sw.js");
   ["notes.js", "book.js"].forEach((f) => {
@@ -231,7 +229,6 @@ test("W7: strings in EN/EL/DE, wiring, help", () => {
   });
   assert.match(read("layout/help.en.txt"), /## Notes, lists, cross-references and books/);
   assert.match(read("layout/help.el.txt"), /## Σημειώσεις, λίστες, παραπομπές και βιβλία/);
-  assert.match(read("i18n/de/help/layout.txt"), /## Fußnoten, Listen, Querverweise und Bücher/);
   // the caret never stops in a note
   assert.match(read("layout/caret.js"), /if \(!ln\.fn\) out\.push/);
 });

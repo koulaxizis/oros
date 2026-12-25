@@ -154,11 +154,8 @@ test("wiring: scripts, fallback, keys in EN, EL and DE, help, credits", () => {
   ["road", "track", "path", "cycleway", "steps", "other"].forEach(k => keys.add("odr.w." + k));
   for (const k of keys) { assert.ok(STR.en[k], "en " + k); assert.ok(STR.el[k], "el " + k); }
   assert.deepEqual(Object.keys(STR.en).sort(), Object.keys(STR.el).sort(), "EN and EL have the same keys");
-  const de = read("i18n/de/maps.js");
-  Object.keys(STR.en).forEach(k => assert.ok(de.indexOf('"' + k + '"') >= 0, "de " + k));
   assert.match(read("maps/help.en.txt"), /Walking and cycling routes/);
   assert.match(read("maps/help.el.txt"), /Διαδρομές με τα πόδια και με ποδήλατο/);
-  assert.match(read("i18n/de/help/maps.txt"), /Routen zu Fuß und mit dem Rad/);
   assert.match(read("CREDITS.md"), /BRouter/);
   assert.match(read("shell.js"), /k: "cr\.brouter"/);
 });

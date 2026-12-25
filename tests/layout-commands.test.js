@@ -213,7 +213,6 @@ test("the Assistant: Layout in edit_in_app and read_in_app, its words for the ca
   const a = read("assistant/assistant.js");
   // LY-DISK: the documents are files; the index lists them, the old store is the fallback
   assert.match(a, /layout: \{ mod: "LayoutCommands", data: "oros-layout-index", legacy: "oros-layout-data", list: "docs", pkg: 1, max: 64 \* 1024 \* 1024, folders: "", prefs: "oros-layout-prefs", disk: 1 \}/);
-  const de = read("i18n/de/assistant.js");
   const words = [];
   CMD.ORDER.forEach((op) => {
     words.push("ed.op." + op);
@@ -229,7 +228,6 @@ test("the Assistant: Layout in edit_in_app and read_in_app, its words for the ca
   words.forEach((w) => {
     assert.ok(en.indexOf('"' + w + '":') > 0, "EN " + w);
     assert.ok(el.indexOf('"' + w + '":') > 0, "EL " + w);
-    assert.ok(de.indexOf('"' + w + '":') > 0, "DE " + w);
   });
 });
 

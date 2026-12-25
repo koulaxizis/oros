@@ -17,7 +17,9 @@
 //             or master is skipped
 //   margins   top, bottom, inside, outside in mm
 //   pages     n new pages at the end, before or after page position
-//             `page`; flow: text that does not fit runs on into them
+//             `page`; flow: text that does not fit runs on into them;
+//             by_side: verso / recto masters follow the pages that
+//             change side (GL-L5-SPINE 2)
 //   delpages  pages from position `first` to `last` go, with what is on
 //             them (tombstones, so the deletion syncs)
 //   numbering the first page number: set to n, or shift by n
@@ -62,7 +64,7 @@
     master: { kind: "doc", args: { ms: ID, on: { t: "enum", v: ["all", "odd", "even"], def: "all" } } },
     margins: { kind: "doc", args: { t: MM, b: MM, i: MM, o: MM } },
     pages: { kind: "doc", args: { n: { t: "int", lo: 1, hi: 500, def: 1, req: 1 }, at: { t: "enum", v: ["end", "before", "after"], def: "end" },
-      page: { t: "int", lo: 0, hi: 9999, def: 0 }, flow: { t: "bool", def: 1 } } },
+      page: { t: "int", lo: 0, hi: 9999, def: 0 }, flow: { t: "bool", def: 1 }, by_side: { t: "bool", def: 0 } } },
     delpages: { kind: "doc", args: { first: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 }, last: { t: "int", lo: 0, hi: 9999, def: 0 } } },
     numbering: { kind: "doc", args: { mode: { t: "enum", v: ["set", "shift"], def: "set" }, n: { t: "int", lo: -9999, hi: 9999, def: 1, req: 1 } } },
     bleed: { kind: "doc", args: { mm: { t: "num", lo: 0, hi: 25, def: 3, req: 1 } } },
@@ -171,6 +173,47 @@
     order.forEach(function (p, i) { if (p.pos !== (i + 1) * 1024) { p.pos = (i + 1) * 1024; M.touch(p, now); } });
     doc.pages = order;
     return made;
+  }
+  // GL-L5-SPINE 2: masters that belong to one side (a verso and a recto
+  // master, as `masterpages odd/even` gives them) → { side: {page id:
+  // side}, pair: {master id: its partner on the other side} }, or null
+  // when the document is not facing. A master is sided when every page
+  // that has it is on the same side; the partner is the master of the
+  // facing page of a spread, when that one is sided the other way.
+  function sidePairs(doc) {
+    if (!doc.setup.facing) return null;
+    var order = M.pagesInOrder(doc), side = {}, on = {}, pair = {};
+    order.forEach(function (p, i) {
+      var sd = M.sideOf(doc, i), ms = p.ms || "";
+      side[p.id] = sd;
+      if (!ms) return;
+      on[ms] = on[ms] === undefined || on[ms] === sd ? sd : "both";
+    });
+    M.spreads(doc).forEach(function (sp) {
+      if (sp.length !== 2) return;
+      var l = sp[0].ms || "", r = sp[1].ms || "";
+      if (!l || !r || l === r || on[l] !== "L" || on[r] !== "R") return;
+      if (!pair[l]) pair[l] = r;
+      if (!pair[r]) pair[r] = l;
+    });
+    return { side: side, pair: pair, on: on };
+  }
+  // the pages that changed side get their master's partner (new pages
+  // get the master of the side they land on, from the page before them
+  // on that side)
+  function resideMasters(doc, sided, made, now) {
+    var order = M.pagesInOrder(doc), isNew = {}, lastOn = {};
+    made.forEach(function (p) { isNew[p.id] = 1; });
+    order.forEach(function (p, i) {
+      var sd = M.sideOf(doc, i), ms = p.ms || "";
+      if (isNew[p.id]) {
+        var want = lastOn[sd] !== undefined ? lastOn[sd] : sided.pair[ms] && sided.on[ms] !== sd ? sided.pair[ms] : ms;
+        if (want !== ms) { p.ms = want; M.touch(p, now); }
+      } else if (sided.side[p.id] && sided.side[p.id] !== sd && sided.pair[ms]) {
+        p.ms = sided.pair[ms]; M.touch(p, now);
+      }
+      if (p.ms && sided.pair[p.ms]) lastOn[sd] = p.ms;
+    });
   }
   // the stories that do not fit, each with its last frame's page index
   function overset(doc) {
@@ -316,8 +359,10 @@
       case "pages":
         order = M.pagesInOrder(doc);
         var at = st.at === "end" || !st.page ? order.length : Math.max(0, Math.min(order.length, st.at === "before" ? st.page - 1 : st.page));
+        var sided = st.by_side ? sidePairs(doc) : null;
         var made = addPagesAt(doc, at, st.n, now);
         n = made.length;
+        if (n && sided) resideMasters(doc, sided, made, now);
         if (n && st.flow) {
           // the story that does not fit and ends just before the new pages
           var os = overset(doc).filter(function (o) { return o.idx < at; }).pop();

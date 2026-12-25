@@ -120,7 +120,7 @@
   }
 
   // path → saved description (live rows only, newest per path).
-  var CAP_WORD = { en: "Description", el: "Περιγραφή", de: "Beschreibung" };   // i18n-inline-ok: the shell's search provider has no app string table (like OrosDocsDue.tagsWord)
+  var CAP_WORD = { en: "Description", el: "Περιγραφή" };   // i18n-inline-ok: the shell's search provider has no app string table (like OrosDocsDue.tagsWord)
   function captions(raw) {
     var out = Object.create(null), at = Object.create(null);
     var items = raw && Array.isArray(raw.items) ? raw.items : [];

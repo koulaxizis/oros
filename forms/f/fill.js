@@ -54,9 +54,9 @@
   // The page's buttons speak the form's language when the form says it
   // (obj.l), else this browser's.
   function browserLang() {
-    try { var s = localStorage.getItem("oros-lang"); if (s === "el" || s === "en" || s === "de") return s; } catch (e) {}
+    try { var s = localStorage.getItem("oros-lang"); if (s === "el" || s === "en") return s; } catch (e) {}
     var n = String(navigator.language || "");
-    return /^el\b/i.test(n) ? "el" : (/^de\b/i.test(n) ? "de" : "en");
+    return /^el\b/i.test(n) ? "el" : "en";
   }
   var LANG = "en", TBL = STRINGS.en;
   function setLang(l, done) {
@@ -65,13 +65,13 @@
       Object.keys(R.STRINGS).forEach(function (code) {
         Object.keys(R.STRINGS[code]).forEach(function (k) { if (STRINGS[code] && STRINGS[code][k] === undefined) STRINGS[code][k] = R.STRINGS[code][k]; });
       });
-      LANG = l === "el" || l === "de" ? l : "en";
+      LANG = l === "el" ? l : "en";
       TBL = I ? I.table(STRINGS, "forms", LANG) : (STRINGS[LANG] || STRINGS.en);
       document.documentElement.lang = LANG;
       [].forEach.call(document.querySelectorAll("[data-i18n]"), function (n) { n.textContent = t(n.getAttribute("data-i18n")); });
       done();
     };
-    if (I && l === "de" && typeof I.ensure === "function") I.ensure("de", "forms", go); else go();
+    go();
   }
   function t(k, v) {
     var s = TBL[k] !== undefined ? TBL[k] : (STRINGS.en[k] !== undefined ? STRINGS.en[k] : k);
@@ -118,7 +118,7 @@
   }
 
   var link = P.parse(location.hash);
-  P.banner($("warn"), browserLang() === "de" ? "de" : (browserLang() === "el" ? "el" : "en"));
+  P.banner($("warn"), browserLang() === "el" ? "el" : "en");
 
   function start() {
     if (!link) { setLang(browserLang(), function () { message(t("p.noLink")); }); return; }

@@ -67,10 +67,9 @@ test("kit: precached; every dressed app loads the stylesheet, and the script whe
 test("kit: the new strings exist in EN, EL and DE", () => {
   const want = { bookmarks: ["ek.go"], invoices: ["ek.go"], contacts: ["ek.go", "ek.hint"], budget: ["ek.go", "ek.hint"], notes: ["ek.hint"], meals: ["ek.title"] };
   for (const [a, keys] of Object.entries(want)) {
-    const js = read(a + "/" + a + ".js"), de = read("i18n/de/" + a + ".js");
+    const js = read(a + "/" + a + ".js");
     for (const k of keys) {
       assert.equal((js.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, a + " " + k + " EN + EL");
-      assert.ok(de.includes('"' + k + '":'), a + " " + k + " DE");
     }
   }
 });
@@ -116,7 +115,7 @@ test("tip: once per app, new users only, never for games, Help, a single app or 
   assert.match(may, /if \(!tip \|\| seq !== tipSeq \|\| !state\.running \|\| state\.running\.id !== app\.id\) return;/);
   assert.match(cut(SHELL, "tipsRead"), /if \(!v \|\| typeof v !== "object"\) return \{ on: 0, seen: \[\] \};/, "absent = off");
   assert.match(cut(SHELL, "tourFirstRun"), /tipsStart\(\);/);
-  assert.match(cut(SHELL, "tipUrl"), /"i18n\/de\/help\/" \+ id \+ "\.txt"/);
+  assert.match(cut(SHELL, "tipUrl"), /"i18n\/" \+ state\.lang \+ "\/help\/" \+ id \+ "\.txt"/);
   const show = cut(SHELL, "tipShow");
   assert.doesNotMatch(show, /innerHTML/);
   assert.match(show, /openHelp\("a\/" \+ id\)/);
@@ -128,17 +127,16 @@ test("tip: Settings switch, strings, styles", () => {
   assert.match(SHELL, /tips: SOLO \? null : \{ on: !!tipsRead\(\)\.on \},/);
   assert.match(cut(SHELL, "settingsSet"), /case "tips":\s+tipsSetUser\(!!value\);/);
   assert.match(read("settings/settings.js"), /switchBtn\(!!tips\.on, "tips", function \(v\) \{ set\("tips", v\); \}/);
-  const core = read("settings/core.js"), de = read("i18n/de/settings.js");
+  const core = read("settings/core.js");
   assert.match(core, /tips: "device"/);
   assert.match(core, /\["tips", "appearance", "a\.tips"\]/);
   for (const k of ["a.tips", "a.tips.hint", "w.tips"]) {
     assert.equal((core.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
-  const tr = read("translations.js"), sde = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   const en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
   for (const k of ["tip.label", "tip.more", "tip.close"]) {
-    assert.ok(en.includes('"' + k + '":') && el.includes('"' + k + '":') && sde.includes('"' + k + '":'), k);
+    assert.ok(en.includes('"' + k + '":') && el.includes('"' + k + '":'), k);
   }
   assert.match(read("style.css"), /#oros-tip \{/);
 });

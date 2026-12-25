@@ -52,5 +52,4 @@ test("the charts are buttons: month → its parts and Budget's list, part → do
   assert.ok(read("OROS_BIBLE.md").includes("BR-TODAY-58"));
   assert.ok(read("today/help.el.txt").includes("Πάτα έναν μήνα"));
   assert.ok(read("today/help.en.txt").includes("Tap a month"));
-  assert.ok(read("i18n/de/help/today.txt").includes("Tippe auf einen Monat"));
 });

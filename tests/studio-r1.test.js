@@ -115,7 +115,7 @@ test("Gate: clip mute and lock; a locked clip keeps its other fields; the outlin
 });
 
 test("Studio: the keys go through the actions; a muted clip is not heard; a locked one stays", () => {
-  const js = read("studio/studio.js"), html = read("studio/index.html"), css = read("studio/studio.css"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js"), html = read("studio/index.html"), css = read("studio/studio.css");
   const kb = js.slice(js.indexOf("function wireKeyboard"), js.indexOf("// ---------- 13. Sync slice"));
   assert.ok(/onActionKey\(e\);/.test(kb));
   assert.ok(!/lk === "/.test(kb), "no key is wired outside the action table");
@@ -152,9 +152,8 @@ test("Studio: the keys go through the actions; a muted clip is not heard; a lock
   const all = [...new Set(keys.concat(groups).concat(ids.map((m) => "ac." + m[1])))];
   for (const k of all) {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
-  for (const [f, s] of [["studio/help.en.txt", "[[Shift+L]] locks it"], ["studio/help.el.txt", "[[Shift+L]] κλείδωμα"], ["i18n/de/help/studio.txt", "[[Umschalt+L]] sperrt ihn"]])
+  for (const [f, s] of [["studio/help.en.txt", "[[Shift+L]] locks it"], ["studio/help.el.txt", "[[Shift+L]] κλείδωμα"]])
     assert.ok(read(f).includes(s), f);
   // REAPER: a muted item comes in muted, a locked one locked
   assert.ok(/if \(main && muted\) main\.mu = 1;/.test(read("studio/rpp.js")));

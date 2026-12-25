@@ -70,5 +70,4 @@ test("the panel, colours, exports and strings", () => {
   assert.match(read("atelier/pptxout.js"), /NATIVE_FX\.indexOf\(ax\.tfx\.type\) < 0 \|\| ax\.tfx\.ow > 0\)\) \? "raster"/);
   assert.match(read("atelier/core.js"), /"fx\.ol": "Outline with the effect"/);
   assert.match(read("atelier/core.js"), /"fx\.ol": "Περίγραμμα μαζί με το εφέ"/);
-  assert.match(read("i18n/de/atelier.js"), /"fx\.ol": "Kontur zusätzlich zum Effekt"/);
 });

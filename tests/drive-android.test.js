@@ -54,9 +54,6 @@ test("Files › orOS Drive: phone button opens or gets orOS Drive, EN + EL + DE"
   assert.match(d, /t\(p\.state\(\)\.drive \? "phone" : "phoneGet"\)/);
   assert.equal((d.match(/"phone":\s+"/g) || []).length, 2);
   assert.equal((d.match(/"phoneGet":\s+"/g) || []).length, 2);
-  const de = read("i18n", "de", "files.js");
-  assert.match(de, /"phone": "/);
-  assert.match(de, /"phoneGet": "/);
 });
 
 test("android.yml builds orOS Drive from a pinned oros-drive commit", () => {
@@ -78,7 +75,6 @@ test("DRIVE-DL: an empty Drive links to orOS Drive on the download page, EN + EL
   assert.match(d, /a\.href = "\/download\/" \+ \(LANG === "el" \? "\?lang=el" : ""\);/);
   assert.match(d, /a\.rel = "noopener";/);
   assert.equal((d.match(/"intro\.get":\s+"/g) || []).length, 2);
-  assert.match(read("i18n", "de", "files.js"), /"intro\.get": "/);
   const page = read("download", "index.html");
   assert.match(page, /<h2>orOS Drive \(your folders in the Vault\)<\/h2>/);
   assert.match(page, /<h2>orOS Drive \(οι φάκελοί σου στο Vault\)<\/h2>/);

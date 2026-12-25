@@ -147,10 +147,9 @@ test("Studio: the slot's parallel button and key follower, strings and help", ()
   assert.match(fx, /if \(x\.pl\) n\.pl = x\.pl;/, "update keeps pl and km");
   assert.match(read("studio/fxchain.worklet.js"), /"studio-fx-chain" \(v1\.[3-9]\.0\)/);
   assert.match(read("studio/studio.css"), /\.fx-slot\.par \{/);
-  const js = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  const js = read("studio/studio.js");
   (fx.match(/t\("fx\.(par|km)[a-zA-Z]*"/g) || []).map((x) => x.slice(3, -1)).forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
-  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => assert.match(read(f), /∥/, f));
+  ["studio/help.en.txt", "studio/help.el.txt"].forEach((f) => assert.match(read(f), /∥/, f));
 });

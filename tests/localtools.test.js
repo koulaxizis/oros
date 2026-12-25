@@ -158,19 +158,22 @@ test("a report job gives text", async () => {
   assert.strictEqual(r.clean, true);
 });
 
-test("Files offers it on computers and saves next to the original; the pack is complete", () => {
+test("Files offers it on computers and saves next to the original; the strings are complete", () => {
   const files = fs.readFileSync(path.join(ROOT, "files/files.js"), "utf8");
   assert.match(files, /cleanScript\("\.\.\/localtools\.js"/);
   assert.match(files, /mkItem\(APP_SVG, "menu\.localTools", localTools\)/);
   assert.match(fs.readFileSync(path.join(ROOT, "files/index.html"), "utf8"), /data-app="[^"]*localtools/);
-  const src = fs.readFileSync(path.join(ROOT, "i18n/de/localtools.js"), "utf8");
-  let pack = null;
-  global.orosPack = (c, a, p) => { pack = p; };
-  new Function(src)();
-  delete global.orosPack;
-  Object.keys(LT.STR.en).forEach((k) => assert.ok(pack[k], "de " + k));
   assert.deepStrictEqual(Object.keys(LT.STR.el).sort(), Object.keys(LT.STR.en).sort());
   // never a free command: the page sends only op, action, inputs by the bridge's names, options
   const lt = fs.readFileSync(path.join(ROOT, "localtools.js"), "utf8");
   assert.doesNotMatch(lt, /\beval\(|new Function/);
+});
+
+// LANG-0 (Chris 2026-12-22): OCR offers only the languages every orOS
+// tesseract has (the USB ships ell, eng, osd); a stored "deu" falls back.
+test("OCR offers Greek and English only, an old German choice falls back", () => {
+  assert.deepStrictEqual(LT.ACTIONS.ocr.opts.lang, ["ell+eng", "eng", "ell"]);
+  assert.strictEqual(LT.cleanOptions("ocr", { lang: "deu" }).lang, "ell+eng");
+  assert.strictEqual(LT.cleanOptions("ocr", { lang: "ell+eng+deu" }).lang, "ell+eng");
+  assert.ok(!LT.STR.en["v.deu"] && !LT.STR.el["v.deu"]);
 });

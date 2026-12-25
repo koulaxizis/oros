@@ -25,7 +25,6 @@ function table(part) {
   return out;
 }
 const EN = table(LYJS.slice(0, EL_AT)), EL = table(LYJS.slice(EL_AT));
-const DE = table(read("i18n/de/layout.js"));
 
 test("comfort: lengths in mm, pt and in", () => {
   assert.equal(S.fmt(10 * MM, "mm"), "10 mm");
@@ -141,11 +140,9 @@ test("comfort: every string in English, Greek and German", () => {
   keys.forEach((k) => {
     assert.ok(EN[k], "EN " + k);
     assert.ok(EL[k], "EL " + k);
-    assert.ok(DE[k], "DE " + k);
     // the placeholders match
     const ph = (s) => (s.match(/\{[a-z]+\}/g) || []).sort().join();
     assert.equal(ph(EL[k]), ph(EN[k]), "EL placeholders " + k);
-    assert.equal(ph(DE[k]), ph(EN[k]), "DE placeholders " + k);
   });
 });
 

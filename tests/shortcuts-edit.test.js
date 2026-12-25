@@ -163,14 +163,11 @@ test("settings: editable list, capture, conflict, strings in EN/EL/DE", () => {
   assert.match(cap, /\^\(Key\[A-Z\]\|Digit\[0-9\]\)\$/);
   assert.match(cut(src, "wireKeyboard"), /document\.addEventListener\("keydown", scCapture, true\);/);
   assert.equal(C.scopeOf("keys"), "all");
-  const de = read("i18n/de/settings.js");
   ["sc.hint", "sc.change", "sc.turnoff", "sc.default", "sc.cancel", "sc.swap", "sc.off", "sc.press", "sc.taken", "sc.resetAll"].forEach((k) => {
     assert.ok(C.STRINGS.en[k] && C.STRINGS.el[k], k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
-  const tr = read("translations.js"), dsh = read("i18n/de/shell.js");
+  const tr = read("translations.js");
   ["sc.desc.usbshot", "sc.desc.usbreader", "sc.desc.usbdisplay"].forEach((k) => {
     assert.equal((tr.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(dsh.includes('"' + k + '":'), "de " + k);
   });
 });

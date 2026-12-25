@@ -49,9 +49,7 @@ test("a tap runs the words through the command bar, never AI, never a write of i
 test("strings, help and Bible", () => {
   const tj = read("today/today.js");
   assert.ok(tj.includes('"w.btns": "My actions"') && tj.includes('"w.btns": "Οι ενέργειές μου"'));
-  assert.ok(read("i18n/de/today.js").includes('"w.btns": "Meine Aktionen"'));
   assert.ok(read("today/help.en.txt").includes("`My actions`"));
   assert.ok(read("today/help.el.txt").includes("`Ενέργειές μου`"));
-  assert.ok(read("i18n/de/help/today.txt").includes("`Meine Aktionen`"));
   assert.ok(read("OROS_BIBLE.md").includes("BR-TODAY-57"));
 });

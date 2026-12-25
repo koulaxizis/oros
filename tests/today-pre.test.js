@@ -61,16 +61,13 @@ test("the widget is on the board, reads only, opens Publishing or Shop", () => {
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.pre", "d.pre", "pr.copies", "pr.orders", "pr.run", "pr.noRun", "pr.rel", "pr.tba", "pr.end", "pr.row", "pr.over", "pr.setRun"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   const pa = read("publish/app.js");
   assert.equal(pa.split('"f.run":').length - 1, 2);
-  assert.match(read("i18n/de/publish.js"), /"f\.run":/);
   assert.match(read("today/help.en.txt"), /`Pre-orders`/);
   assert.match(read("today/help.el.txt"), /`Προπαραγγελίες`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Vorbestellungen`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-73 · Πίνακας proposal 15/);
 });

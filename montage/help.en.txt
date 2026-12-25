@@ -17,6 +17,8 @@ The timeline has five rows: `Text`, `Overlay`, `Main`, `Music` and `Voice`. The 
 - `Split` cuts the clip under the playhead in two.
 
 ## Edit clips
+Right-click a clip on the timeline (on a phone or tablet, press and hold it): a menu shows the same tools as the bar below, and `Ask the AI to…` first when it is on in the assistant's Settings.
+
 With a clip selected:
 - `Speed` plays it faster or slower. Speed also changes the pitch of the sound. A `Speed curve` changes the speed while the clip plays: pick `Hero`, `Bullet`, `Montage`, `Jump cut`, `Flash in` or `Flash out`, or make `Your own` by moving the playhead along the clip and changing `Speed at the playhead` (0.1× to 10×). Each change sets a point at that moment of the video, and the speed changes smoothly between points. The graph shows the curve and the clip's length follows it; `None` goes back to one speed.
 - `Volume` (up to 200 %), `Fade` (`Fade in`, `Fade out`) and `Mute` for its sound. `Extract sound` puts the sound of a video on the `Music` row (or `Voice`, if `Music` is taken there) so you can move it on its own.

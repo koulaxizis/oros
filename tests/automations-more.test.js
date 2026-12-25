@@ -16,24 +16,20 @@ const APP = { "forms.answer": "forms", "invoices.paid": "invoices", "invoices.ov
               "stock.low": "stock", "scanpdf.signed": "scanpdf", "transfer.received": "transfer" };
 
 test("the new events are BR-EV events of their apps, with words in EN, EL and DE", () => {
-  const de = read("i18n/de/automations.js");
   NEW.forEach((ev) => {
     assert.ok(C.EVENTS.includes(ev), ev);
     assert.equal(C.EVENT_APP[ev], APP[ev], ev);
     assert.ok(C.STRINGS.en["ev." + ev] && C.STRINGS.el["ev." + ev], ev + " EN/EL");
-    assert.ok(de.includes('"ev.' + ev + '":'), ev + " DE");
     assert.ok(C.cleanWhen({ t: "event", ev: ev, word: "acme" }), ev + " clean");
   });
   ["act.card", "act.crm", "act.record"].concat(["form-answer", "invoice-paid", "invoice-overdue", "stock-low", "card-done", "signed-in", "transfer-in"]
     .reduce((a, id) => a.concat(["tpl." + id]), [])).forEach((k) => {
     assert.ok(C.STRINGS.en[k] && C.STRINGS.el[k], k + " EN/EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
   const app = read("automations/app.js");
   ["a.card", "a.crm", "a.record", "x.board", "x.column", "x.crmKind", "x.crmWho", "x.table", "x.recName", "x.tapHint",
    "k.call", "k.mail", "k.meet", "k.msg", "k.note"].forEach((k) => {
     assert.equal(app.split('"' + k + '":').length - 1, 2, k + " EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
 });
 
@@ -151,7 +147,6 @@ test("the apps give the signals, only for what happened on this device", () => {
   assert.match(base, /if \(tg\.newRecord\) \{ closeAllDialogs\(\); autoRecord\(tg\.newRecord\); return; \}/);
   ["ar.title", "ar.table", "ar.text", "ar.add", "ar.none"].forEach((k) => {
     assert.equal(base.split('"' + k + '":').length - 1, 2, k + " EN and EL");
-    assert.ok(read("i18n/de/base.js").includes('"' + k + '":'), k + " DE");
   });
 });
 
@@ -180,13 +175,11 @@ test("CARD-SETS: a cards step keeps known-looking kinds, runs on this device and
   assert.equal(C.actText({ a: "cards", kinds: ["event", "water"] }, "en"), "show 2 smart bar cards");
   assert.equal(C.cardKinds(Array.from({ length: 30 }, (_, i) => "k" + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26)))).length, C.CARDS_MAX);
   const fs = require("fs"), path = require("path"), R = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-  const H = R("automations/host.js"), S = R("smartbar.js"), A = R("automations/app.js"), D = R("i18n/de/automations.js");
+  const H = R("automations/host.js"), S = R("smartbar.js"), A = R("automations/app.js");
   assert.match(H, /root\.orosSmartBar\.showOnly\(a\.kinds\)/);
   assert.match(S, /showOnly: function \(kinds\) \{/);
   assert.match(S, /if \(KINDS\.indexOf\(k\) !== -1 && l\.indexOf\(k\) === -1\) l\.push\(k\);/);
   ["a.cards", "x.cards", "h.cards", "h.cardsNone"].forEach((k) => {
     assert.equal(A.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(D.includes('"' + k + '":'), k + " DE");
   });
-  ["act.cards", "act.cards1"].forEach((k) => assert.ok(D.includes('"' + k + '":'), k + " DE"));
 });

@@ -55,12 +55,11 @@ test("a translated copy relays into each size with its text re-measured", () => 
 });
 
 test("wiring: the Resize dialog's translate option, the shared panel, strings EN, EL, DE", () => {
-  const IO = read("atelier/io.js"), P = read("translate/panel.js"), C = read("atelier/core.js"), DE = read("i18n/de/atelier.js");
+  const IO = read("atelier/io.js"), P = read("translate/panel.js"), C = read("atelier/core.js");
   ["function switchCopies(sizes)", "RL.textSegments(src)", "RL.translated(cur, tx.map, res.segments || [])", '"../translate/panel.js"',
    "if (tr && copies) { close(); switchCopies(s); return; }", 't("resize.translate")'].forEach((s) => assert.ok(IO.includes(s), s));
   assert.ok(P.includes("a.run(segs ? { segments: r.segments, to: to } : { text: r.text, to: to });"));
   ["resize.translate", "resize.goTr", "resize.trMake", "resize.copyLang", "resize.same", "resize.noText", "resize.trFail"].forEach((k) => {
     assert.equal(C.split('"' + k + '"').length - 1, 2, k + " EN + EL");
-    assert.ok(DE.includes('"' + k + '"'), k + " DE");
   });
 });

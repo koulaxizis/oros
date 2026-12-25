@@ -1932,10 +1932,19 @@
   function openNodeMenu(id, x, y, fromPress) {
     if (!R || !R.N[id]) return;
     var n = R.N[id], root = id === R.root.id, has = (R.kids[id] || []).length > 0;
-    var items = [
+    var items = [];
+    // ASK-AI (Chris 2026-12-21): "Ask the AI to…" first, about this node
+    var A = window.orosAskAI;
+    if (A && typeof A.on === "function" && A.on()) {
+      items.push(["", function () {
+        A.open({ kind: "node", label: String(n.text || "").replace(/\s+/g, " ").slice(0, 40), ids: [id], doc: prefs.map ? mapTitle(prefs.map) : "" },
+               { clientX: x, clientY: y });
+      }, "", false, A.label()]);
+    }
+    items = items.concat([
       ["ctx.edit", function () { startEdit(id, null, false); }],
       ["ctx.child", function () { addChild(id); }]
-    ];
+    ]);
     if (!root) items.push(["ctx.sibling", function () { addSibling(id); }]);
     items.push(["ctx.details", function () { openDetails(id); }]);
     items.push(["ctx.style", function () { openStyle(id); }]);
@@ -3272,7 +3281,7 @@
                                 { once: true, capture: true });
     }
     items.forEach(function (it) {
-      var b = textBtn("menu-item" + (it[2] ? " " + it[2] : ""), t(it[0]), function () { if (!armed) return; closeMenu(); it[1](); });
+      var b = textBtn("menu-item" + (it[2] ? " " + it[2] : ""), it[4] || t(it[0]), function () { if (!armed) return; closeMenu(); it[1](); });
       b.setAttribute("role", "menuitem");
       if (it[3]) b.disabled = true;
       m.appendChild(b);

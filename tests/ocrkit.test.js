@@ -94,8 +94,7 @@ test("the Text mode writes nothing found as HTML, and every string is in EN, EL 
   const STR = Function("return " + src)();
   const keys = Object.keys(STR.en).sort();
   assert.deepEqual(Object.keys(STR.el).sort(), keys);
-  assert.deepEqual(Object.keys(STR.de).sort(), keys);
-  keys.forEach((k) => ["en", "el", "de"].forEach((l) => assert.ok(STR[l][k].trim(), l + " " + k)));
+  keys.forEach((k) => ["en", "el"].forEach((l) => assert.ok(STR[l][k].trim(), l + " " + k)));
 });
 
 test("Files loads the kit only on the Text press, never in its page", () => {
@@ -105,8 +104,6 @@ test("Files loads the kit only on the Text press, never in its page", () => {
   assert.match(js, /injectTextButton\(path, name\)/);
   assert.match(js, /ocr: ocrKit/);
   assert.match(ph, /ctx\.ocr\(\)/);
-  ["pv.text", "pv.textTip", "pv.textFail"].forEach((k) => assert.match(read("i18n/de/files.js"), new RegExp('"' + k.replace(".", "\\.") + '"')));
-  assert.match(read("i18n/de/files.js"), /"ph\.text"/);
 });
 
 test("Capture and Photo Lab: Text loads the kit on use; strings in EN, EL and DE", () => {
@@ -117,7 +114,6 @@ test("Capture and Photo Lab: Text loads the kit on use; strings in EN, EL and DE
   assert.match(cap, /region: region/);
   ["btn.text", "err.text"].forEach((k) => {
     assert.equal((cap.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(read("i18n/de/capture.js"), new RegExp('"' + k.replace(".", "\\.") + '"'));
   });
   const pan = read("photolab/panels.js"), str = read("photolab/strings.js");
   assert.match(pan, /\{ id: "ocrText", run: copyTextOfPicture, on: has \}/);
@@ -125,7 +121,6 @@ test("Capture and Photo Lab: Text loads the kit on use; strings in EN, EL and DE
   assert.doesNotMatch(read("photolab/index.html"), /ocrkit/);
   ["menu.ocrText", "msg.ocrFail"].forEach((k) => {
     assert.equal((str.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(read("i18n/de/photolab.js"), new RegExp('"' + k.replace(".", "\\.") + '"'));
   });
   const ui = read("ocrkit-ui.js");
   assert.match(ui, /o\.region/);

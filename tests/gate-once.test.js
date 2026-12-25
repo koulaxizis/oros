@@ -213,7 +213,7 @@ test("A1: a queued removal on a document changed since Claude asked is asked aga
   assert.match(as, /\(nDel > 5 \|\| stale\.length( \|\| delDocs)?\)/);
   const gate = read("gate/gate.js");
   assert.match(gate, /if \(!stale\.length && (!\(isObj\(opt\) && opt\.docs\) && )?preYes && n <= preYes\)/, "an earlier yes does not cover it");
-  for (const f of ["translations.js", "i18n/de/shell.js"]) assert.match(read(f), /"gate\.del\.stale":/);
+  for (const f of ["translations.js"]) assert.match(read(f), /"gate\.del\.stale":/);
 });
 
 test("A2: a new waiting change is offered with what waits before it, in the order Claude asked", async () => {

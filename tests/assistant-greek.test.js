@@ -105,7 +105,6 @@ test("greek: the setup and the model for actions are wired in the Assistant, in 
   const js = read("assistant/assistant.js");
   ["set.tm", "set.tmHint", "greek.hint", "greek.get", "greek.step", "greek.net", "greek.cut", "greek.done", "greek.fail"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + ": EN + EL");
-    assert.ok(read("i18n/de/assistant.js").includes('"' + k + '":'), k + ": DE");
   });
   assert.ok(js.includes("C.greekSteps("));
   assert.ok(js.includes("C.localTraits("));

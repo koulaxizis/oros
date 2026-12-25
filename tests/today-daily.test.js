@@ -64,13 +64,11 @@ test("the widget is on the board and reads only", () => {
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.daily", "d.daily", "dy.last7", "dy.prev7", "dy.day", "dy.aria", "dy.need", "dy.best"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Shop sales per day`/);
   assert.match(read("today/help.el.txt"), /`Πωλήσεις καταστήματος ανά μέρα`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Shop-Umsatz pro Tag`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-75 · the shop's sales per day/);
 });

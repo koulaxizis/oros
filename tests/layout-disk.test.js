@@ -298,6 +298,5 @@ test("Layout wiring: disk at boot, saves, pulls, Vault changes, own files open, 
   assert.match(pn, /var DOC_DIRS = \["\/internal\/Layout", "\/internal\/Atelier", "\/internal\/Rescue"\];/);
   ["toast.diskSave", "toast.diskRead", "toast.diskOff"].forEach((k) => {
     assert.equal(ly.split('"' + k + '":').length - 1, 2, "EN+EL " + k);
-    assert.ok(read("i18n/de/layout.js").includes('"' + k + '"'), "DE " + k);
   });
 });

@@ -351,19 +351,16 @@ test("trollQuip: never the same line twice in a row, pools grow with the level",
   }
 });
 
-test("Troll mode: every quip in EN, EL and DE; no lie left in the app", () => {
+test("Troll mode: every quip in EN and EL; no lie left in the app", () => {
   const src = read("calculator/calculator.js");
-  const pack = JSON.parse(/^orosPack\("de", "calculator", (\{[\s\S]*\})\);\s*$/.exec(read("i18n/de/calculator.js"))[1]);
   const i = src.indexOf("var TROLL_STRINGS = {");
   const block = src.slice(i, src.indexOf("\n  };", i));
   const en = block.slice(0, block.indexOf("    el: {")), el = block.slice(block.indexOf("    el: {"));
   for (const k of C.trollQuipKeys()) {
     assert.ok(en.includes('"' + k + '":'), "EN " + k);
     assert.ok(el.includes('"' + k + '":'), "EL " + k);
-    assert.ok(pack[k], "DE " + k);
   }
   assert.ok(!/shouldLie|applyLie|lied: lied/.test(src), "Troll mode must never change an answer");
-  assert.ok(!Object.keys(pack).some((k) => k.startsWith("troll.toast.")));
   const html = read("calculator/index.html");
   assert.match(html, /id="calc-quip"/);
   assert.match(html, /id="sci-quip"/);

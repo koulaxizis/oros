@@ -60,13 +60,11 @@ test("the widget reads only; Undo goes to Settings, which undoes with the Gate's
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.gatechg", "d.gatechg", "gc.none", "gc.items", "gc.item1", "gc.undo", "gc.undoFor", "gc.done", "gc.more", "gc.hint", "gc.n", "gc.n1"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Claude's changes today`/);
   assert.match(read("today/help.el.txt"), /`Αλλαγές του Claude σήμερα`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Claudes Änderungen heute`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-78 · Claude's changes today/);
 });

@@ -70,12 +70,10 @@ test("Timesheet emits the events and takes stopTimer / tab targets", () => {
   assert.doesNotMatch(body, /startTimer\(/, "stopping never starts anything");
   assert.match(body, /showToast\(t\("toast\.noneRunning"\)\); return;/);
   for (const k of ['"toast.noneRunning": "No timer is running."', '"toast.noneRunning": "Δεν μετράει κανένα χρονόμετρο."']) assert.ok(s.includes(k), k);
-  assert.match(read("i18n/de/timesheet.js"), /"toast\.noneRunning"/);
   // the editor offers the step, EN/EL/DE
   const app = read("automations/app.js");
   assert.match(app, /a\.a === "track"/);
   assert.ok(app.includes('"a.track": "Timesheet timer"') && app.includes('"a.track": "Χρονόμετρο Timesheet"'));
-  assert.match(read("i18n/de/automations.js"), /"a\.track"[\s\S]*"act\.trackStop"[\s\S]*"ev\.timesheet\.stop"/);
 });
 
 function store(rate) {

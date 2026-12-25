@@ -189,7 +189,7 @@
       "csv.yes": "ναι"
     }
   };
-  // A certificate's language: "en", "el" or a pack language ("de").
+  // A certificate's language: "en", "el" or a pack language ("fr").
   var CERT_LANG_RE = /^[a-z]{2,3}$/;
   // The table of a certificate language (English when it is not here).
   function ctOf(lang) { return CT[lang] || CT.en; }

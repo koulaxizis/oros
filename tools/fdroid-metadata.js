@@ -50,10 +50,9 @@ const TEXT = {
     siteHowto: "Στο κινητό πάτα το κουμπί ή σκάναρε τον κωδικό QR από το F-Droid ή το Droid-ify. Μετά εγκατέστησε όποια εφαρμογή του orOS θέλεις· οι ενημερώσεις έρχονται μόνες τους."
   }
 };
-// German (the third orOS language): only for an app whose texts.json
-// has a "de" part (its own name, summary and description); F-Droid
-// shows English to German phones for the others.
-const LOCALE = { en: "en-US", el: "el", de: "de-DE" };
+// English and Greek only (LANG-0, Chris 2026-12-22); F-Droid shows
+// English to phones in any other language.
+const LOCALE = { en: "en-US", el: "el" };
 
 // Every APK the repository publishes: oros.apk, oros-<id>.apk,
 // oros-drive.apk (orOS Drive, DRIVE-APP: its own source repository) and
@@ -119,10 +118,9 @@ function texts(a, l) {
   };
 }
 
-// The store languages of one app: English, Greek, and German when its
-// texts.json has a German part.
-function langs(own) {
-  return Object.keys(TEXT).concat(own && own.de && own.de.summary && own.de.description ? ["de"] : []);
+// The store languages of one app: English and Greek.
+function langs() {
+  return Object.keys(TEXT);
 }
 
 function category(a) {
@@ -228,7 +226,7 @@ function write(dir, opts) {
     fs.mkdirSync(meta, { recursive: true });
     fs.writeFileSync(path.join(meta, a.pkg + ".yml"), yml(a));
     const own = store(a.id);
-    for (const l of langs(own)) {
+    for (const l of langs()) {
       const d = path.join(meta, a.pkg, LOCALE[l]);
       fs.mkdirSync(d, { recursive: true });
       const t = texts(a, l);

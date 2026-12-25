@@ -57,9 +57,7 @@ test("settings: this device's fonts only on request, a copy only after a second 
   assert.match(page, /DK\.importFile\(blob, \{ cff: true \}\)/, "the same checks as any added file");
   assert.ok(!/innerHTML/.test(page));
   assert.match(read("solo.js"), /screen-wake-lock; local-fonts"/);
-  const de = read("i18n/de/settings.js");
   for (const k of ["fm.tab.dev", "fm.dev.intro", "fm.dev.show", "fm.dev.ask", "fm.dev.denied", "fm.dev.copy", "fm.dev.copySure", "fm.dev.copyWarn", "fm.dev.noCopy", "fm.dev.copied", "fm.dev.copyFail", "fm.dev.readFail"]) {
     assert.ok(page.split('"' + k + '":').length - 1 === 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
 });

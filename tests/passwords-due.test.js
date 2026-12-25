@@ -54,7 +54,7 @@ test("alerts: 60 days ahead to 7 days late, nearest first; lines in EN, EL, DE",
   assert.deepEqual(a.map((x) => [x.k, x.left]), [["idcard", 18], ["passport", 39], ["card", 50]]);
   assert.equal(D.line(a[0], "en"), "ID card expires in 18 days");
   assert.equal(D.line(a[1], "el"), "Διαβατήριο: λήγει σε 39 μέρες");
-  assert.equal(D.line(a[2], "de"), "Zahlungskarte läuft in 50 Tagen ab");
+  assert.equal(D.line(a[2], "de"), "Payment card expires in 50 days");   // German left (LANG-0): English
   assert.equal(D.line({ k: "passport", left: 0 }, "en"), "Passport expires today");
   assert.equal(D.line({ k: "passport", left: -1 }, "en"), "Passport expired yesterday");
   assert.equal(D.alerts(raw, "2027-02-05").map((x) => x.k + x.left).join(), "card-5", "the card, 5 days late");
@@ -88,10 +88,8 @@ test("Passwords writes the list only when turned on, removes it when off, never 
   for (const f of ["sync.js", "shell.js", "i18n.js"]) assert.ok(!fs.readFileSync(path.join(ROOT, f), "utf8").includes("oros-passwords-due"), f);
   // the "Expiring" chip, and strings in EN, EL and DE
   assert.match(src, /\["all", "fav", "totp", "weak", "reused", "exp"\]/);
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "passwords.js"), "utf8");
   for (const k of ["set.due", "set.dueHint", "set.dueOn", "f.exp"]) {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   }
 });
 
@@ -102,7 +100,6 @@ test("Calendar shows the feed from the same file; Today's agenda leaves Password
   assert.match(cal, /\.concat\(passFeedOn\(dateStr\)\)/);
   assert.match(cal, /_openAt: \{ app: "passwords", target: \{\} \}/);
   assert.match(fs.readFileSync(path.join(ROOT, "calendar", "index.html"), "utf8"), /<script src="\.\.\/passwords\/pmdue\.js\?v=[^"]+"><\/script>/);
-  assert.ok(fs.readFileSync(path.join(ROOT, "i18n", "de", "calendar.js"), "utf8").includes('"lbl.feed.pass"'));
   const host = fs.readFileSync(path.join(ROOT, "today", "host.js"), "utf8");
   assert.match(host, /NEVER_AGENDA = \{ passwords: 1, assistant: 1 \}/);
 });

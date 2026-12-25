@@ -45,10 +45,9 @@ test("fallback: a probe result is kept a short while, longer when it answered", 
 });
 
 test("fallback: strings in EN, EL and DE, and help in EN and EL", () => {
-  const js = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  const js = read("assistant/assistant.js");
   ["set.fb", "set.fbOff", "set.fbHint", "set.fbNoKey", "note.fb", "note.fbBack"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + ": EN + EL");
-    assert.equal(de.split('"' + k + '":').length - 1, 1, k + ": DE");
   });
   assert.match(read("assistant/help.en.txt"), /If the local model can't be reached, use/);
   assert.match(read("assistant/help.el.txt"), /Αν δεν βρεθεί το τοπικό μοντέλο, χρησιμοποίησε/);

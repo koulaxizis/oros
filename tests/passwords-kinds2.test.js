@@ -277,16 +277,13 @@ test("autofill on the phone: document numbers of PW-K2 entries only as a pick by
   assert.ok(!JSON.stringify(l.index).includes("secret"), "Wi-Fi passwords are never in the phone's fill lists");
 });
 
-test("every PW-K2 string exists in English, Greek and German", () => {
+test("every PW-K2 string exists in English and Greek", () => {
   const src = fs.readFileSync(path.join(DIR, "pmapp.js"), "utf8");
-  const de = {};
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "i18n/de/passwords.js"), "utf8"), { orosPack: (l, a, o) => Object.assign(de, o) });
   const need = [];
   for (const k of K.K2) need.push("k." + k, "k." + k + "Hint", "kf." + k);
   need.push("kg.acc", "kg.pay", "kg.docs", "kg.home", "kg.other", "kg.yours", "wf.qr", "wf.scan", "mb.show", "sh.gen", "id.split", "id.splitDone");
   for (const key of need) {
     const n = src.split(JSON.stringify(key) + ":").length - 1;
     assert.equal(n, 2, key + " in English and Greek");
-    assert.ok(de[key], key + " in German");
   }
 });

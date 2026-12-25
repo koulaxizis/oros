@@ -1284,7 +1284,27 @@
       else if (it && it.ax.k === "text") enterText(it.id);
       else if (it && it.ax.k === "shape" && ED.vec && ED.vec.canEdit(it)) ED.vec.edit(it.id);
     });
-    cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    cv.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      // ASK-AI (Chris 2026-12-21): "Ask the AI to…" about the element
+      // under the click (or the page), with read_in_app's ids
+      var A = window.orosAskAI;
+      if (!A || typeof A.on !== "function" || !A.on()) return;
+      var sp = evPos(e), p = toPage(sp.x, sp.y), it = hitItem(p.x, p.y, false);
+      if (it && ED.sel.indexOf(it.id) < 0) select([it.id]);
+      var picked = it ? selItems() : [], d = doc();
+      var ps = M.pagesInOrder(d), pno = 0;
+      for (var i = 0; i < ps.length; i++) if (ps[i].id === ED.pg) pno = i + 1;
+      var one = picked.length === 1 ? picked[0] : null, k = one && one.ax ? one.ax.k : "";
+      var ctx = { doc: String(d.name || ""), page: pno,
+                  ids: picked.map(function (x) { return x.id; }),
+                  kind: !picked.length ? "page" : !one ? "element" : k === "photo" ? "image" : k === "text" ? "text" : k === "shape" || k === "line" || k === "icon" ? "shape" : "element",
+                  label: one && k === "text" ? String(one.ax.tx || "").replace(/\s+/g, " ").slice(0, 40) : "" };
+      var cx = e.clientX, cy = e.clientY;
+      AT.menu({ getBoundingClientRect: function () { return { left: cx, top: cy, right: cx, bottom: cy, width: 0, height: 0 }; } }, [
+        { label: A.label(), fn: function () { A.open(ctx, { clientX: cx, clientY: cy }); } }
+      ]);
+    });
     document.addEventListener("keydown", onKey);
     document.addEventListener("keyup", onKey);
     var ta = $("tx-edit");

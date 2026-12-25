@@ -52,14 +52,12 @@ test("the card reads only: no storage, no innerHTML, no fetch; opens the app", (
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.cust", "d.cust", "cu.what", "cu.num", "cu.list", "cu.app", "cu.days", "cu.pick", "cu.d0", "cu.d7", "cu.d14", "cu.listOf",
    "cu.g.money", "cu.g.per", "cu.g.count", "cu.late", "cu.today", "cu.week", "cu.unset", "cu.gone", "cu.none", "cu.moreN"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Your own card`/);
   assert.match(read("today/help.el.txt"), /`Δική σου κάρτα`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Deine eigene Karte`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-66 · Πίνακας proposal 12/);
 });

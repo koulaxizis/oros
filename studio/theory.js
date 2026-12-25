@@ -583,24 +583,7 @@
       more: "… και {n} ακόμη", none: "Ο έλεγχος παρτιτούρας δεν βρήκε κάτι για συζήτηση.",
       guess: "Οι νότες ταιριάζουν στο {dromos} στο {root} ({pct} %).", deg: "Η {deg} βαθμίδα τον ξεχωρίζει από το {other}.", ord: ["1η", "2η", "3η", "4η", "5η", "6η", "7η"], and: " και ", in1: "στο", in2: "στα",
       d: { major: "ματζόρε", minor: "φυσικό μινόρε", niaventi: "νιαβέντ (αρμονικό μινόρε)", rast: "ραστ", usak: "ουσάκ / κιουρντί", hijaz: "χιτζάζ",
-        hijazkiar: "χιτζαζκιάρ", sabah: "σαμπάχ", pireotikos: "πειραιώτικο", nikriz: "νικρίζ" } },
-    de: { at: "Takt {bar}, Schlag {beat}: ", C: "{lo} und {hi} reiben sich ({iv}) zwischen {parts}", Cx: ", auf der Eins",
-      C1: "{lo} und {hi} reiben sich ({iv}) {in} {parts}",
-      P: "{kind} zwischen {parts} ({from} → {to})", k5: "Quintparallelen", k8: "Oktavparallelen",
-      N: "{note} {in} {parts} liegt außerhalb von {chord} und {left}", Lend: "die Linie endet darauf", Lleap: "springt weiter zu {next}", Lstep: "löst sich nicht schrittweise auf",
-      L: "{iv} {lo}–{hi} {in} {parts} klingt so tief matschig (die untere Note ab {limit})",
-      R: "{parts}: {n} Noten außerhalb des üblichen Umfangs ({lo}–{hi})", Rt: "{parts}: {pct} % der Noten liegen über der bequemen Höhe ({top})",
-      H: "{parts}: {n} doppelte oder überlappende Noten gleicher Höhe", Hs: "{parts}: {n} Noten kürzer als 5 ms",
-      D: "{parts}: {n} Noten außerhalb von {dromos} auf {root} (zur Info, z. B. {note})",
-      R1: "{parts}: 1 Note außerhalb des üblichen Umfangs ({lo}–{hi})", H1: "{parts}: 1 doppelte oder überlappende Note gleicher Höhe", Hs1: "{parts}: 1 Note kürzer als 5 ms",
-      D1: "{parts}: 1 Note außerhalb von {dromos} auf {root} (zur Info: {note})",
-      Y: "«{word}» {in} {parts} singt die unbetonte Silbe {weak} auf einer stärkeren Zählzeit als die Betonung {strong}",
-      Yc: "{parts}: {n} Silben des Textes haben keine Note", Yc1: "{parts}: 1 Silbe des Textes hat keine Note",
-      Yn: "{parts}: {n} Noten ab hier haben keine Silbe (zur Info)", Yn1: "{parts}: 1 Note hat keine Silbe (zur Info)",
-      more: "… und {n} weitere", none: "Die Partiturprüfung hat nichts zu fragen gefunden.",
-      guess: "Die Noten passen zu {dromos} auf {root} ({pct} %).", deg: "Die {deg} Stufe unterscheidet es von {other}.", ord: ["1.", "2.", "3.", "4.", "5.", "6.", "7."], and: " und ", in1: "in", in2: "in",
-      d: { major: "Dur", minor: "natürliches Moll", niaventi: "Niaventi (harmonisches Moll)", rast: "Rast", usak: "Usak / Kiourdi", hijaz: "Hijaz",
-        hijazkiar: "Hijazkiar", sabah: "Sabah", pireotikos: "Pireotikos", nikriz: "Nikriz" } }
+        hijazkiar: "χιτζαζκιάρ", sabah: "σαμπάχ", pireotikos: "πειραιώτικο", nikriz: "νικρίζ" } }
   };
   function langOf(l) { l = String(l || "en").slice(0, 2).toLowerCase(); return T[l] ? l : "en"; }
   function fill(s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] !== undefined ? v[k] : m; }); }

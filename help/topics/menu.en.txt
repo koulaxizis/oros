@@ -80,7 +80,7 @@ Escape in the small tray window closes it. Nothing you type there leaves your de
 Too many apps? Hide the ones you don't use. Open [Settings](app:settings) and choose `Menu`:
 - Untick an app to hide it, tick it again to bring it back. `Find an app` narrows the list.
 - `Hide all` empties the list, so you can then tick only the apps you want. `Show all` brings every app back.
-- `Choose a profile` ticks apps for you: `Home`, `Work / Business`, `School`, `Creating` or `Games`, one or more. `Everything` ticks every app. You can still tick or untick any app before you press `Save`.
+- `Choose a profile` ticks apps for you: `Home`, `Office and business`, `Learning and science`, `Studio (sound)`, `Photography`, `Video and streaming`, `Publishing and design`, `3D and making`, `Programming`, `Games`, `Accessibility` or `Privacy`, one or more. `Everything` ticks every app. You can still tick or untick any app before you press `Save`. A profile also puts its main apps on the Dock (the line under the profiles names them); it never takes an app off the Dock. Your choice travels with sync, so your other devices know it.
 
 The first time you open orOS, the same choice comes before the tour, as `What will you do with orOS?`. `Everything` is chosen already: `Continue`, the × or [[Esc]] keep every app in the menu. If you already use orOS on another device, choose `I already use orOS on another device` and connect [sync](help:t/sync) instead: your menu comes with it.
 

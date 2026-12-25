@@ -34,9 +34,8 @@ test("compare(): TrimBox cut, softened by a pixel, a red mask; the dialog in Mor
   assert.match(pn, /var over = pages\.filter\(function \(p\) \{ return p\.pct > 2; \}\);/);
   assert.match(pn, /c\.setAttribute\("aria-label", t\(\["cmp\.theirs", "cmp\.ours", "cmp\.diff"\]\[j\]\)\);/);
   assert.match(read("layout/layout.css"), /\.cmp-pic \{ flex: 1 1 0; min-width: 0; max-width: 33%;/);
-  const L = read("layout/layout.js"), DE = read("i18n/de/layout.js");
+  const L = read("layout/layout.js");
   for (const k of ["more.compare", "cmp.title", "cmp.working", "cmp.fail", "cmp.sum", "cmp.count", "cmp.over", "cmp.over1", "cmp.allOk", "cmp.hint", "cmp.theirs", "cmp.ours", "cmp.diff"]) {
     assert.equal((L.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(DE, new RegExp('"' + k.replace(".", "\\.") + '":'), k);
   }
 });

@@ -58,13 +58,11 @@ test("the widget is on the board, reads only; Paid opens Budget with the amount"
 });
 
 test("strings in EN, EL and DE; help in three languages; Bible", () => {
-  const tj = read("today/today.js"), de = read("i18n/de/today.js");
+  const tj = read("today/today.js");
   ["w.rs", "d.rs", "rs.owed", "rs.none", "rs.paid", "rs.paidTo", "rs.row", "rs.payd", "rs.note", "rs.more", "rs.hint"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k + " EN+EL");
-    assert.ok(de.indexOf('"' + k + '":') > 0, k + " DE");
   });
   assert.match(read("today/help.en.txt"), /`Creators' shares`/);
   assert.match(read("today/help.el.txt"), /`Μερίδια δημιουργών`/);
-  assert.match(read("i18n/de/help/today.txt"), /`Anteile der Urheber`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-71 · Πίνακας proposal 21/);
 });

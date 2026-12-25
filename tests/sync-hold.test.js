@@ -275,13 +275,11 @@ test("the shell tells the person and Settings offers both choices (EN, EL, DE)",
   assert.match(shell, /case "sync\.held\.device":/);
   assert.match(settings, /act\("sync\.held\.cloud", h\.name\)/);
   assert.match(settings, /confirmBtn\(t\("y\.held\.device"\)/, "uploading this device's copy needs a second tap");
-  const core = rd("settings/core.js"), de = rd("i18n/de/settings.js"), tr = rd("translations.js"), deShell = rd("i18n/de/shell.js");
+  const core = rd("settings/core.js"), tr = rd("translations.js");
   for (const k of ["y.held.title", "y.held.body", "y.held.rescue", "y.held.fell", "y.held.cloud", "y.held.device", "y.held.device.confirm", "y.held.hint", "y.held.nocloud"]) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   }
   for (const k of ["sync.err.held", "sync.held.back", "sync.held.up", "sync.held.reopen", "sync.held.fail"]) {
     assert.equal(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(deShell.includes('"' + k + '":'), k + " in DE");
   }
 });

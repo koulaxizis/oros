@@ -51,6 +51,9 @@
   // AS-SUM8 (2026-11-17): apps outside ACT whose app_summary the frame
   // answers (assistant/summary.js), read only: never a change tool.
   var SUM_READ = ["petcare", "scanpdf", "transfer", "whiteboard"];   // petcare: MAIL-GATE M5 (left ACT, read only now)
+  // RC-LIST (Glarolykoi inbox 2026-12-22): app_summary of these lists
+  // their saved automations (Layout's come with its documents), read only.
+  var RC_APPS = ["atelier", "layout", "photolab"];
   // App-specific line tools (wave 2: Invoices, Stock, Publishing).
   var LINES = { budget: "budget_lines", invoices: "invoice_list", stock: "stock_items", publish: "publish_titles", mail: "mail_list" };
   var PAGE = 500, TEXT_MAX = 1500, HITS_MAX = 60, SPAN_DAYS = 400;
@@ -1098,6 +1101,7 @@
     if (!isObj(u) || u.app !== "newsletter" || !Array.isArray(u.segs) || !isObj(raw)) return { ok: false };
     var r0 = nlGroupsUndoSegs(C, raw, u, now);
     if (isObj(u.subs)) r0 = nlSubsUndo(C, r0, u.subs, now);
+    if (Array.isArray(u.recs)) r0 = nlRecsUndo(C, r0, u.recs, now);   // NL-TOOLS
     if (!Array.isArray(u.lists)) return r0;
     // NL-LIST: a list it made goes too, unless it has been changed or has
     // subscribers or issues (or groups that stay) since
@@ -1210,6 +1214,212 @@
   function nlSubsAnswer(r) {
     return { list: r.list.name, counts: r.counts,
              note: "Counts only; addresses are never shown back. People who left or were deleted for good are never added again; opt-in people get Newsletter's confirmation e-mail and receive issues only after they confirm. Groups (newsletter_groups) pick subscribers by their tags." };
+  }
+
+  // NL-TOOLS (N7 of the Γλαρόλυκοι inbox glarolykoi-20261221-newsletter-gaps,
+  // Chris 2026-12-22 card «Ναι, όλα τα κύματα 1–4»): newsletter_series
+  // reads Newsletter's series of mails (NL-SER / NL-BUY) and makes or
+  // changes them by name; it never turns one on (the owner does, in
+  // the app), and turn_off or a new trigger turns one off. newsletter_issues
+  // lists issues with their status and report figures (counts only),
+  // saves an issue as a template and makes a template or a draft from
+  // HTML (cleaned by Newsletter's own sanitizer). Undo (u.recs) puts each
+  // record back while unchanged since.
+  var NLQ = { sers: 20, steps: 10, days: 365, issues: 100, html: 56000, text: 6000 };
+  var NLQ_TRIG = { signup: "join", tag: "tag", order: "buy", no_order: "idle" };
+  var NLQ_TRIG_OUT = { join: "signup", tag: "tag", buy: "order", idle: "no_order" };
+  function nlTplOf(d, want) {
+    var w = xText(want, NLG.name), ts = nlLive(d.tpls);
+    return ts.filter(function (x) { return x.id === w; })[0] || ts.filter(function (x) { return fold(x.name) === fold(w); })[0] ||
+           ts.filter(function (x) { return !x.name && fold(x.subj) === fold(w); })[0] || null;
+  }
+  function nlTplName(t) { return t.name || t.subj || t.id; }
+  function nlSerOut(C, d, x, now) {
+    var o = { name: x.name, on: !!x.on, trigger: NLQ_TRIG_OUT[x.trig] || x.trig,
+              steps: x.steps.map(function (p) { var tp = nlLive(d.tpls).filter(function (t) { return t.id === p.tpl; })[0]; return { template: tp ? nlTplName(tp) : "(deleted template: this mail waits)", days: p.d }; }) };
+    if (x.tag) { o.tag = x.tag; o.include_current = !!x.old; }
+    if (x.trig === "buy") { if (x.first) o.first_order_only = true; else o.again_months = x.again || 0; }
+    if (x.trig === "idle") { o.months = x.months; o.per_day = x.day; }
+    if (typeof C.serStats === "function") { var st = C.serStats(d, x, now); o.people = { in_it: st.now, finished: st.done, left: st.left, late: st.late }; }
+    return o;
+  }
+  function nlSeriesRead(C, raw, args, now) {
+    var a = isObj(args) ? args : {}, d = C.normalize(isObj(raw) ? raw : {});
+    var pick = nlList(d, a.list, false);
+    if (pick.err) return /no list yet/.test(pick.err) ? { ok: true, data: { lists: [], note: "Newsletter has no list yet." } } : { ok: false, err: pick.err };
+    var ls = pick.l ? [pick.l] : pick.all;
+    return { ok: true, data: {
+      lists: ls.map(function (l) { return { name: l.name, purchases_read: l.buyAt ? new Date(l.buyAt).toISOString().slice(0, 16) + "Z" : null,
+                                            series: nlLive(d.sers).filter(function (x) { return x.list === l.id; }).map(function (x) { return nlSerOut(C, d, x, now); }) }; }),
+      templates: nlLive(d.tpls).map(nlTplName).slice(0, 50),
+      note: "Each mail of a series is a template, sent that many days after someone enters. A series is turned on only by the owner in Newsletter (list card › Series of mails); people counts only, never an address." } };
+  }
+  function nlRec(d, coll, rec, now, undo) {
+    var arr = d[coll] || (d[coll] = []), at = -1;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === rec.id) { at = i; break; }
+    var prev = at >= 0 ? arr[at] : null;
+    rec.m = stampAfter(now, prev ? prev.m : 0);
+    if (at >= 0) arr[at] = rec; else arr.push(rec);
+    undo.push({ coll: coll, id: rec.id, m: rec.m, prev: prev && !prev.del ? JSON.parse(JSON.stringify(prev)) : null });
+  }
+  // → { ok, data, rows: [{ st: made|changed|same, rec }], undo, n, list } | { ok: false, err }
+  function nlSeries(C, raw, args, now, newId) {
+    if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    var want = args.series;
+    if (!Array.isArray(want) || !want.length || want.length > NLQ.sers) return { ok: false, err: "series must be a list of 1 to " + NLQ.sers + " series." };
+    if (typeof C.normSer !== "function") return { ok: false, err: "This orOS has no series of mails yet; update orOS on the device. Nothing was changed." };
+    var d = C.normalize(isObj(raw) ? raw : {});
+    var pick = nlList(d, args.list, true);
+    if (pick.err) return { ok: false, err: pick.err };
+    var l = pick.l, rows = [], undo = [], seen = {};
+    for (var i = 0; i < want.length; i++) {
+      var e = want[i], w = "series[" + i + "]: ";
+      if (!isObj(e)) return { ok: false, err: w + "must be an object." };
+      var name = xText(e.name, NLG.name);
+      if (!name) return { ok: false, err: w + "name is required." };
+      if (seen[fold(name)]) return { ok: false, err: w + "\"" + name + "\" is named twice." };
+      seen[fold(name)] = 1;
+      var cur = nlLive(d.sers).filter(function (x) { return x.list === l.id && fold(x.name) === fold(name); })[0] || null;
+      if (e.trigger !== undefined && !NLQ_TRIG[e.trigger]) return { ok: false, err: w + "trigger must be signup, tag, order or no_order." };
+      var rec = cur ? JSON.parse(JSON.stringify(cur)) : { id: newId("q"), m: 0, list: l.id, name: name, on: 0, trig: "join", steps: [] };
+      if (!cur && nlLive(d.sers).length >= C.LIM.sers) return { ok: false, err: "Newsletter keeps at most " + C.LIM.sers + " series. Nothing was changed." };
+      if (e.new_name !== undefined) {
+        var nn = xText(e.new_name, NLG.name);
+        if (!nn || !cur) return { ok: false, err: w + "new_name renames an existing series; give a name." };
+        if (nlLive(d.sers).some(function (x) { return x.list === l.id && x.id !== cur.id && fold(x.name) === fold(nn); })) return { ok: false, err: w + "the list already has a series called \"" + nn + "\"." };
+        rec.name = nn;
+      }
+      if (e.trigger !== undefined && NLQ_TRIG[e.trigger] !== rec.trig) { rec.trig = NLQ_TRIG[e.trigger]; rec.on = 0; }   // a new trigger: off until the owner turns it on
+      if (e.tag !== undefined) { var tg = xText(e.tag, NLG.tag); if (!tg) return { ok: false, err: w + "tag must be a text of at most " + NLG.tag + " characters." }; if (tg !== rec.tag) rec.on = 0; rec.tag = tg; }
+      if (e.include_current !== undefined) { if (e.include_current) rec.old = 1; else delete rec.old; }
+      if (e.first_order_only !== undefined) { if (e.first_order_only) rec.first = 1; else delete rec.first; }
+      if (e.again_months !== undefined) { if (!(e.again_months >= 0 && e.again_months <= 36)) return { ok: false, err: w + "again_months must be 0 to 36 (0 = only once)." }; rec.again = Math.round(e.again_months); }
+      if (e.months !== undefined) { if (!(e.months >= 3 && e.months <= 60)) return { ok: false, err: w + "months must be 3 to 60." }; rec.months = Math.round(e.months); }
+      if (e.per_day !== undefined) { if (!(e.per_day >= 1 && e.per_day <= 500)) return { ok: false, err: w + "per_day must be 1 to 500." }; rec.day = Math.round(e.per_day); }
+      if (e.steps !== undefined) {
+        if (!Array.isArray(e.steps) || !e.steps.length || e.steps.length > NLQ.steps) return { ok: false, err: w + "steps must be 1 to " + NLQ.steps + " mails." };
+        var st = [];
+        for (var k = 0; k < e.steps.length; k++) {
+          var p = e.steps[k];
+          if (!isObj(p)) return { ok: false, err: w + "steps[" + k + "] must be an object." };
+          var tp = nlTplOf(d, p.template);
+          if (!tp) return { ok: false, err: w + "steps[" + k + "]: Newsletter has no template \"" + xText(p.template, NLG.name) + "\". Its templates: " + nlLive(d.tpls).map(nlTplName).slice(0, 30).join(", ") + " (newsletter_issues makes templates)." };
+          if (!(p.days >= 0 && p.days <= NLQ.days)) return { ok: false, err: w + "steps[" + k + "].days must be 0 to " + NLQ.days + "." };
+          st.push({ tpl: tp.id, d: Math.round(p.days) });
+        }
+        rec.steps = st;
+      } else if (!cur) return { ok: false, err: w + "a new series needs steps (each a template and the days after the start)." };
+      if (e.turn_off === true) rec.on = 0;
+      if (rec.trig === "tag" && !rec.tag) return { ok: false, err: w + "a tag series needs tag." };
+      var n = C.normSer(rec);
+      if (!n) return { ok: false, err: w + "this series is not valid." };
+      if (cur && JSON.stringify(C.normSer(cur)) === JSON.stringify(n)) { rows.push({ st: "same", rec: cur }); continue; }
+      nlRec(d, "sers", n, now, undo);
+      rows.push({ st: cur ? "changed" : "made", rec: n });
+    }
+    if (!undo.length) return { ok: true, data: null, base: d, rows: rows, list: l, undo: null, n: 0 };
+    return { ok: true, data: C.normalize(d), rows: rows, list: l, n: undo.length, undo: { app: "newsletter", segs: [], recs: undo } };
+  }
+  function nlSeriesAnswer(C, r, now) {
+    var d = r.data || r.base;
+    return { list: r.list.name,
+             series: r.rows.map(function (x) { var cur = nlLive(d.sers).filter(function (y) { return y.id === x.rec.id; })[0] || x.rec; return Object.assign({ status: x.st }, nlSerOut(C, d, cur, now)); }),
+             note: "A series is turned on only by the owner in Newsletter (list card › Series of mails); a new one, or one whose trigger changed, is off. Series that start on orders use the purchases the owner read once in Subscribers › Purchases from the shop (then orOS reads them daily)." };
+  }
+  function nlIssueOut(C, d, x, now) {
+    var o = { id: x.id, subject: x.subj || "(no subject)", status: x.st, imported: !!x.imp };
+    if (x.st === "sched" && x.when) o.scheduled_for = new Date(x.when).toISOString().slice(0, 16) + "Z";
+    if (x.start) o.started = new Date(x.start).toISOString().slice(0, 16) + "Z";
+    if (x.done) o.done = new Date(x.done).toISOString().slice(0, 16) + "Z";
+    if (x.st === "sending" || x.st === "paused" || x.st === "sent") {
+      var p = C.progress(d, x);
+      o.sent = p.sent; o.failed = p.failed; o.left = p.left;
+      if (x.err) o.error = x.err;
+      var rp = C.issueReport(d, x, now);
+      o.after = { unsubscribed: rp.unsub, bounced: rp.bounce, spam: rp.spam, days: rp.days };
+    }
+    return o;
+  }
+  var NLQ_STS = ["draft", "sched", "sending", "paused", "sent"];
+  function nlIssuesRead(C, raw, args, now) {
+    var a = isObj(args) ? args : {}, d = C.normalize(isObj(raw) ? raw : {});
+    if (a.status !== undefined && NLQ_STS.indexOf(a.status) < 0) return { ok: false, err: "status must be one of " + NLQ_STS.join(", ") + "." };
+    var lim = a.limit === undefined ? 30 : Math.round(a.limit);
+    if (!(lim >= 1 && lim <= NLQ.issues)) return { ok: false, err: "limit must be 1 to " + NLQ.issues + "." };
+    var pick = nlList(d, a.list, false);
+    if (pick.err) return /no list yet/.test(pick.err) ? { ok: true, data: { lists: [], note: "Newsletter has no list yet." } } : { ok: false, err: pick.err };
+    var ls = pick.l ? [pick.l] : pick.all;
+    var at = function (x) { return x.done || x.start || x.when || x.m || 0; };
+    return { ok: true, data: {
+      lists: ls.map(function (l) {
+        var xs = nlLive(d.issues).filter(function (x) { return x.list === l.id && (!a.status || x.st === a.status); }).sort(function (p, q) { return at(q) - at(p); });
+        return { name: l.name, issues: xs.slice(0, lim).map(function (x) { return nlIssueOut(C, d, x, now); }), more: Math.max(0, xs.length - lim) };
+      }),
+      templates: nlLive(d.tpls).map(nlTplName).slice(0, 50),
+      note: "Counts only, never an address. after = people of the list who unsubscribed, bounced or marked it spam from its start until " + (C.issueReport(d, {}, now).days || 14) + " days after it went (orOS counts no opens or clicks)." } };
+  }
+  // save_as_template { issue, name } | new { as: template|draft, name, subject, preheader, html, text }
+  function nlIssues(C, raw, args, now, newId) {
+    if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    var d = C.normalize(isObj(raw) ? raw : {}), undo = [], out = {};
+    if ((args.save_as_template !== undefined) === (args.new !== undefined)) return { ok: false, err: "Give one of save_as_template or new (or neither, to list the issues)." };
+    var room = function () { return nlLive(d.tpls).length < C.LIM.tpls; };
+    if (args.save_as_template !== undefined) {
+      var sa = args.save_as_template;
+      if (!isObj(sa)) return { ok: false, err: "save_as_template must be an object." };
+      var w = xText(sa.issue, C.LIM.subj), xs = nlLive(d.issues);
+      var x = xs.filter(function (y) { return y.id === w; })[0] || xs.filter(function (y) { return fold(y.subj) === fold(w); }).sort(function (p, q) { return q.m - p.m; })[0];
+      if (!x) return { ok: false, err: "save_as_template: Newsletter has no issue \"" + w + "\" (give its id or subject; newsletter_issues lists them)." };
+      var nm = xText(sa.name, NLG.name) || xText(x.subj, NLG.name);
+      if (nlTplOf(d, nm)) return { ok: true, data: null, out: { template: nm, status: "same", note: "A template called \"" + nm + "\" is already there; nothing new." } };
+      if (!room()) return { ok: false, err: "Newsletter keeps at most " + C.LIM.tpls + " templates. Nothing was changed." };
+      var t = C.normTpl({ id: newId("t"), m: 0, name: nm, subj: x.subj, pre: x.pre, fmt: x.fmt, blocks: x.blocks, md: x.md, l2: x.l2, html: x.html, txt: x.txt, cpn: x.cpn });
+      nlRec(d, "tpls", t, now, undo);
+      out = { template: t.name, from_issue: x.subj || x.id, status: "made" };
+    } else {
+      var nw = args.new;
+      if (!isObj(nw)) return { ok: false, err: "new must be an object." };
+      if (nw.as !== "template" && nw.as !== "draft") return { ok: false, err: "new.as must be template or draft." };
+      if (typeof nw.html !== "string" || !nw.html.trim() || nw.html.length > NLQ.html) return { ok: false, err: "new.html must be the e-mail's HTML (at most " + NLQ.html + " characters; read an HTML file on the orOS disk with files_read first)." };
+      if (nw.text !== undefined && (typeof nw.text !== "string" || nw.text.length > NLQ.text)) return { ok: false, err: "new.text must be the plain-text version, at most " + NLQ.text + " characters." };
+      var subj = xText(nw.subject, C.LIM.subj);
+      if (!subj) return { ok: false, err: "new.subject is required." };
+      var clean = C.sanitizeHtml(nw.html);
+      if (!clean.trim()) return { ok: false, err: "new.html has nothing Newsletter can send after cleaning (scripts, forms and outside styles are removed)." };
+      var c = { subj: subj, pre: xText(nw.preheader, C.LIM.pre), fmt: "html", blocks: [], md: "", html: nw.html, txt: typeof nw.text === "string" ? nw.text : "" };
+      if (nw.as === "template") {
+        var tn = xText(nw.name, NLG.name) || subj;
+        if (nlTplOf(d, tn)) return { ok: false, err: "new: a template called \"" + tn + "\" is already there; give another name." };
+        if (!room()) return { ok: false, err: "Newsletter keeps at most " + C.LIM.tpls + " templates. Nothing was changed." };
+        var t2 = C.normTpl(Object.assign({ id: newId("t"), m: 0, name: tn }, c));
+        nlRec(d, "tpls", t2, now, undo);
+        out = { template: t2.name, status: "made" };
+      } else {
+        var pick = nlList(d, args.list, true);
+        if (pick.err) return { ok: false, err: pick.err };
+        if (nlLive(d.issues).length >= C.LIM.issues) return { ok: false, err: "Newsletter keeps at most " + C.LIM.issues + " issues. Nothing was changed." };
+        var x2 = C.normIssue(Object.assign({ id: newId("i"), m: 0, list: pick.l.id, tags: [], seg: "", st: "draft" }, c));
+        nlRec(d, "issues", x2, now, undo);
+        out = { draft: x2.subj, list: pick.l.name, status: "made", note: "A draft only: the owner checks and sends it in Newsletter." };
+      }
+      if (clean.length < nw.html.length * 0.9) out.cleaned = "Newsletter removed parts it never sends (scripts, forms, outside styles or links that are not http, https or mailto).";
+    }
+    return { ok: true, data: C.normalize(d), out: out, n: undo.length, undo: { app: "newsletter", segs: [], recs: undo } };
+  }
+  // NL-TOOLS undo: each record back while unchanged since
+  function nlRecsUndo(C, r0, recs, now) {
+    var d = r0.data, n = r0.n, kept = r0.kept;
+    recs.forEach(function (r) {
+      if (!isObj(r) || ["sers", "tpls", "issues"].indexOf(r.coll) < 0 || typeof r.id !== "string") return;
+      var arr = d[r.coll] || [], at = -1;
+      for (var i = 0; i < arr.length; i++) if (arr[i].id === r.id) { at = i; break; }
+      if (at < 0 || arr[at].del) return;
+      var cur = arr[at];
+      if (cur.m !== r.m) { kept++; return; }
+      arr[at] = isObj(r.prev) ? Object.assign({}, r.prev, { m: stampAfter(now, cur.m) }) : { id: cur.id, m: stampAfter(now, cur.m), del: 1 };
+      n++;
+    });
+    return { ok: true, data: C.normalize(d), n: n, kept: kept };
   }
 
   // publish_titles: raw = oros-publish-data (PUBLISH v1, Part IV).
@@ -1580,11 +1790,11 @@
   }
   function toolsOf(id) {
     var t = ["search_data", "read_item"];
-    if (SUMMARY[id] || ACT.indexOf(id) >= 0 || SUM_READ.indexOf(id) >= 0) t.push("app_summary");
+    if (SUMMARY[id] || ACT.indexOf(id) >= 0 || SUM_READ.indexOf(id) >= 0 || RC_APPS.indexOf(id) >= 0) t.push("app_summary");
     if (DOCS.indexOf(id) >= 0) t.push("read_in_app");
     if (LINES[id]) t.push(LINES[id]);
     if (id === "mail") t.push("mail_attachment");   // MAIL-GATE A1
-    if (id === "newsletter") t.push("newsletter_groups", "newsletter_subscribers");   // NL-GROUPS: without groups it only reads; NL-SUBS adds people
+    if (id === "newsletter") t.push("newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues");   // NL-GROUPS: without groups it only reads; NL-SUBS adds people
     if (id === "budget") t.push("budget_plan");   // YP-1: without cells it only reads
     if (id === "files") t = t.concat(FILE_READ);
     if (id === "layout") t = t.concat(FILE_READ);   // GL-2: its proofs and PDFs, read only
@@ -3775,7 +3985,7 @@
                     publish: ["publish_link_kanban"] };   // KB-LINK2
   var WRITES = { budget: ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh", "budget_rules", "budget_month", "budget_plan"],
                  kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "portal_push"],   // KB-PORTAL: portal_push
-                 newsletter: ["newsletter_groups", "newsletter_subscribers"] };   // NL-GROUPS: its groups (segments); NL-SUBS: adding subscribers (never shown back)
+                 newsletter: ["newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues"] };   // NL-GROUPS: its groups (segments); NL-SUBS: adding subscribers (never shown back)
   // GATE-ACT (2026-11-08): the apps Claude may change with the
   // Assistant's own tools, run in a hidden Assistant frame
   // (assistant.js GATE). = the Assistant's create / change apps, less
@@ -3806,6 +4016,7 @@
                 "invoices_received",  // LINK-5
                 "stock_count", "stock_shop_sync",   // ST-GATE: the shop is read when orOS opens
                 "newsletter_groups",   // NL-GROUPS
+                "newsletter_series", "newsletter_issues",   // NL-TOOLS (their writes; reads come from the copy)
                 "publish_link_kanban",   // KB-LINK2
                 "local_folders_request",   // LOCAL-GONE: kept so a queued one is answered (localAsk says it is gone)
                 "claude_folders_request",   // CF-ASK: the same for a folder of the orOS disk
@@ -3959,23 +4170,16 @@
           undone: "undone", undo: "To undo one: orOS › Settings › Claude (orOS Gate) › Claude's changes.", items: "{n} items",
           tools: { budget_add: "added Budget entries", budget_change: "changed a Budget entry", budget_delete: "deleted Budget entries", budget_areas: "changed Budget's areas", budget_categories: "changed Budget's categories", budget_rules: "changed Budget's import rules", budget_month: "closed or reopened a month in Budget", budget_plan: "changed Budget's year plan", budget_transfer: "turned a Budget entry into a transfer", budget_balances: "matched Budget's account balances",
                    kanban_add_cards: "added Kanban cards", kanban_move_cards: "moved Kanban cards", kanban_change_card: "changed a Kanban card",
-                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices", invoices_received: "recorded invoices received from suppliers", stock_count: "added or counted products in Stock", stock_shop_sync: "brought the shop's products and quantities into Stock", newsletter_groups: "made or changed recipient groups in Newsletter", newsletter_subscribers: "added subscribers to Newsletter", publish_link_kanban: "linked a Publishing title to a Kanban card",
+                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices", invoices_received: "recorded invoices received from suppliers", stock_count: "added or counted products in Stock", stock_shop_sync: "brought the shop's products and quantities into Stock", newsletter_groups: "made or changed recipient groups in Newsletter", newsletter_subscribers: "added subscribers to Newsletter", newsletter_series: "made or changed series of mails in Newsletter", newsletter_issues: "made a template or a draft in Newsletter", publish_link_kanban: "linked a Publishing title to a Kanban card",
                    create_items: "added items in {app}", change_item: "changed items in {app}", link_contact: "linked contacts in {app}",
                    link_items: "linked items in {app}", undo_change: "undid changes in {app}", edit_in_app: "changed documents in {app}", files_write: "wrote files", files_move: "moved files", files_delete: "deleted files" } },
     el: { subject: "orOS: οι αλλαγές του Claude στις {day}", intro: "Ο Claude έκανε σήμερα αυτές τις αλλαγές στο orOS σου ({n}):",
           undone: "αναιρέθηκε", undo: "Για αναίρεση: orOS › Ρυθμίσεις › Claude (orOS Gate) › Αλλαγές του Claude.", items: "{n} στοιχεία",
           tools: { budget_add: "πρόσθεσε εγγραφές στο Budget", budget_change: "άλλαξε μια εγγραφή του Budget", budget_delete: "έσβησε εγγραφές του Budget", budget_areas: "άλλαξε τους τομείς του Budget", budget_categories: "άλλαξε τις κατηγορίες του Budget", budget_rules: "άλλαξε τους κανόνες εισαγωγής του Budget", budget_month: "έκλεισε ή άνοιξε ξανά έναν μήνα στο Budget", budget_plan: "άλλαξε το ετήσιο πλάνο του Budget", budget_transfer: "έκανε μια εγγραφή του Budget μεταφορά", budget_balances: "συμφώνησε τα υπόλοιπα λογαριασμών του Budget",
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
-                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα", newsletter_groups: "έφτιαξε ή άλλαξε ομάδες παραληπτών στο Newsletter", newsletter_subscribers: "πρόσθεσε συνδρομητές στο Newsletter", publish_link_kanban: "συνέδεσε έναν τίτλο του Publishing με κάρτα του Kanban",
+                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα", newsletter_groups: "έφτιαξε ή άλλαξε ομάδες παραληπτών στο Newsletter", newsletter_subscribers: "πρόσθεσε συνδρομητές στο Newsletter", newsletter_series: "έφτιαξε ή άλλαξε σειρές email στο Newsletter", newsletter_issues: "έφτιαξε πρότυπο ή πρόχειρο στο Newsletter", publish_link_kanban: "συνέδεσε έναν τίτλο του Publishing με κάρτα του Kanban",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
-                   link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
-    de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
-          undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
-          tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_rules: "die Importregeln im Budget geändert", budget_month: "einen Monat im Budget abgeschlossen oder wieder geöffnet", budget_plan: "den Jahresplan im Budget geändert", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
-                   kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
-                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", invoices_received: "Eingangsrechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen", newsletter_groups: "Empfängergruppen im Newsletter angelegt oder geändert", newsletter_subscribers: "Abonnenten zum Newsletter hinzugefügt", publish_link_kanban: "einen Publishing-Titel mit einer Kanban-Karte verbunden",
-                   create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
-                   link_items: "Einträge verknüpft ({app})", undo_change: "Änderungen rückgängig gemacht ({app})", edit_in_app: "Dokumente geändert ({app})", files_write: "Dateien geschrieben", files_move: "Dateien verschoben", files_delete: "Dateien gelöscht" } }
+                   link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } }
   };
   function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
   // → { subject, text } in the owner's language (en, el, de).
@@ -4202,7 +4406,7 @@
     return out;
   }
   var core = { mailAttArgs: mailAttArgs, mailAttPick: mailAttPick, mailAttBlocked: mailAttBlocked, mailAttFile: mailAttFile, mailAttArch: mailAttArch, mailZipPath: mailZipPath, mailZipPlan: mailZipPlan, MAIL_ZIP_WHY: MAIL_ZIP_WHY, MAIL_ATT_MAX: MAIL_ATT_MAX, MAIL_ZIP_TOTAL: MAIL_ZIP_TOTAL, mailArgs: mailArgs, mailMask: mailMask, mailPlainRx: mailPlainRx, mailRef: mailRef, mailRefParse: mailRefParse, mailPick: mailPick, mailRows: mailRows, mailSummary: mailSummary, mailItem: mailItem, MAIL_NOTE: MAIL_NOTE,
-              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, NLG: NLG, publishTitles: publishTitles, fpWindow: fpWindow, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
+              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, nlSeries: nlSeries, nlSeriesRead: nlSeriesRead, nlSeriesAnswer: nlSeriesAnswer, nlIssues: nlIssues, nlIssuesRead: nlIssuesRead, NLQ: NLQ, NLG: NLG, publishTitles: publishTitles, fpWindow: fpWindow, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, planRead: planRead, plnIdG: plnIdG, PLAN_CALL: PLAN_CALL, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -4588,13 +4792,13 @@
   // push box id, a wake token that can only wake it and one generic
   // packet encrypted here; the relay wakes it after a change, at most
   // once per 15 minutes. The details and Undo stay in Claude's changes.
-  var PUSH_TXT = { en: "Claude changed something in orOS", el: "Ο Claude έκανε αλλαγές στο orOS", de: "Claude hat etwas in orOS geändert" };
+  var PUSH_TXT = { en: "Claude changed something in orOS", el: "Ο Claude έκανε αλλαγές στο orOS" };
   // PEND-1 (e3, Chris 2026-11-16 «Ναι, μία φορά τη μέρα»): the second
   // packet, sent by the box when a change has waited 6 hours (once a day).
-  var PUSH_WAIT = { en: "Claude's changes are waiting: open orOS to apply them", el: "Αλλαγές του Claude περιμένουν: άνοιξε το orOS για να εφαρμοστούν", de: "Änderungen von Claude warten: Öffne orOS, um sie anzuwenden" };
+  var PUSH_WAIT = { en: "Claude's changes are waiting: open orOS to apply them", el: "Αλλαγές του Claude περιμένουν: άνοιξε το orOS για να εφαρμοστούν" };
   // GATE-INBOX (Chris 2026-11-29): the third packet, sent by the box when a
   // question for the owner waits and no orOS is on screen (≤ 1 per 15 min).
-  var PUSH_ASK = { en: "Claude is waiting for your approval in orOS", el: "Ο Claude περιμένει την έγκρισή σου στο orOS", de: "Claude wartet in orOS auf deine Freigabe" };
+  var PUSH_ASK = { en: "Claude is waiting for your approval in orOS", el: "Ο Claude περιμένει την έγκρισή σου στο orOS" };
   var PUSH_V = 3;                                     // 2: the box also has the "waiting" packet; 3: and the "approvals" packet
   var pushBusy = false;
   function pushReg() {
@@ -4696,7 +4900,7 @@
   function digLang() {
     var l = "en";
     try { l = String(root.orosI18n && root.orosI18n.lang ? root.orosI18n.lang() : "en").slice(0, 2); } catch (e) {}
-    return l === "el" || l === "de" ? l : "en";
+    return l === "el" ? l : "en";
   }
   function digCheck() {
     var now = Date.now(), dg = digRead();
@@ -4811,10 +5015,12 @@
       }
       // GATE-ACT: the everyday apps' summaries (the frame answers them)
       else if (ACT.indexOf(id) >= 0 || SUM_READ.indexOf(id) >= 0) calls.push(["app_summary", { app: id }]);
+      // RC-LIST: Atelier's and Photo Lab's saved automations (Layout's summary scans its files, so it stays out)
+      else if (id === "atelier" || id === "photolab") calls.push(["app_summary", { app: id }]);
       // budget_lines needs a range: since 6.05.02 the copy keeps its lines
       // of about 400 days (ans.__bgl, bglCopy) and the relay answers any range
       if (LINES[id] && id !== "budget") calls.push([LINES[id], {}]);
-      if (id === "newsletter") calls.push(["newsletter_groups", {}]);   // NL-GROUPS: the groups, read with orOS closed
+      if (id === "newsletter") calls.push(["newsletter_groups", {}], ["newsletter_series", {}], ["newsletter_issues", {}]);   // NL-GROUPS, NL-TOOLS: read with orOS closed
       if (id === "budget") {   // YP-1: this year's and next year's plan, read with orOS closed
         calls.push(["budget_plan", { year: d.getFullYear() }]);
         calls.push(["budget_plan", { year: d.getFullYear() + 1 }]);
@@ -5623,6 +5829,19 @@
   // sync, rates); personal cards, the AI and Claude cards never. Only
   // while orOS is open: the cards are worked out on the device.
   var CARDS_NOTE = "app_summary with app \"cards\": what the owner's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only for the apps listed here. Only while orOS is open.";
+  // ASK-AI W5 (Chris 2026-12-21): requests the owner wrote for Claude in
+  // an app's right-click menu ("Ask the AI to…", quickmenu.js asks), the
+  // open ones of the apps Claude may read, oldest first; the owner marks
+  // them done in orOS (Assistant › Settings), after 7 days they go.
+  var ASKS_NOTE = "Requests the owner wrote for you in an app's right-click menu (Ask the AI to…), oldest first: app, when (ms), and the request, whose first line in square brackets names what the owner right-clicked (its ids for read_in_app / edit_in_app, its document, or the words to find the item with search_data). Do them only when the owner asks you to (for example «do my orOS requests»), each with the tools of its app and the usual rules; afterwards say which you did, so the owner can mark them done in orOS (Assistant › Settings › Ask the AI in the apps).";
+  function asksFor(okIds) {
+    var Q = null, list = [];
+    try { Q = root.orosQuick && typeof root.orosQuick.asks === "function" ? root.orosQuick : null; list = Q ? Q.asks() : []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) return undefined;
+    var out = list.filter(function (a) { return a && okIds.indexOf(a.app) >= 0; }).slice(0, 20)
+      .map(function (a) { return { app: a.app, at: a.at, request: String(a.q || "").slice(0, 1200) }; });
+    return out.length ? out : undefined;
+  }
   function barCards() { try { return root.orosSmartBar && typeof root.orosSmartBar.cards === "function" ? root.orosSmartBar : null; } catch (e) { return null; } }
   function cardsRun(okIds) {
     var B = barCards(), list = null;
@@ -5724,6 +5943,8 @@
           }
           return o;
         }),
+        asks: asksFor(okIds),                          // ASK-AI W5
+        asks_note: asksFor(okIds) ? ASKS_NOTE : undefined,
         cards: barCards() ? CARDS_NOTE : undefined,   // CARDS-READ
         dashboard: dashHost() && ok.length ? DASH_NOTE : undefined,   // DASH-READ
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."
@@ -5891,6 +6112,7 @@
     if (name === "stock_shop_sync") return stockShopChange(args, p, names);              // ST-GATE
     if (name === "newsletter_groups") return nlGroupsChange(args, p, names, okIds, opt.at);   // NL-GROUPS
     if (name === "newsletter_subscribers") return nlSubsChange(args, p, names, opt.at);   // NL-SUBS
+    if (name === "newsletter_series" || name === "newsletter_issues") return nlToolChange(name, args, p, names, okIds, opt.at);   // NL-TOOLS
     if (name === "portal_push") return portalPushRun(args, p, names, okIds);            // KB-PORTAL
     if (name === "publish_link_kanban") return pubLinkChange(args, p, names, okIds, opt.at);   // KB-LINK2
     if (name === "local_folders_request") return localAsk(args, p);   // TRAY-2
@@ -6533,6 +6755,31 @@
     // opt-in people: the shell's Newsletter runner sends the confirmation e-mails
     if (r.counts.waiting_to_confirm) { try { if (root.orosNewsletterRunner && typeof root.orosNewsletterRunner.kick === "function") root.orosNewsletterRunner.kick(); } catch (e) {} }
     return Promise.resolve({ ok: true, a: ["newsletter"], k: r.n, u: uid, c: JSON.stringify(nlSubsAnswer(r)) });
+  }
+  // NL-TOOLS: newsletter_series / newsletter_issues on this device. Without
+  // series / save_as_template / new they read (Newsletter readable);
+  // otherwise they change (Newsletter «may change»).
+  function nlToolChange(name, args, p, names, okIds, at) {
+    var now = Date.now(), C = root.OrosNewsletterCore, a0 = isObj(args) ? args : {}, ser = name === "newsletter_series";
+    if (okIds.indexOf("newsletter") < 0) return Promise.resolve({ ok: false, c: "The owner does not let Claude read Newsletter (orOS › Settings › Connected services › orOS Gate)." });
+    if (!C || typeof C.normSeg !== "function") return Promise.resolve({ ok: false, c: "Newsletter is not loaded on the device yet; try again in a moment. Nothing was changed." });
+    var raw = readStore("oros-newsletter-data");
+    var reads = ser ? a0.series === undefined : a0.save_as_template === undefined && a0.new === undefined;
+    if (reads) {
+      var rd = ser ? nlSeriesRead(C, raw, a0, now) : nlIssuesRead(C, raw, a0, now);
+      return Promise.resolve(rd.ok ? { ok: true, a: ["newsletter"], k: rd.data.lists.length, c: JSON.stringify(rd.data) } : { ok: false, c: rd.err });
+    }
+    if (!canWrite(p.lv, p.hold, "newsletter", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "newsletter", names.newsletter || "Newsletter") });
+    var mk = function (pre) { return C.randomId(pre); };
+    var r = ser ? nlSeries(C, raw, a0, now, mk) : nlIssues(C, raw, a0, now, mk);
+    if (!r.ok) return Promise.resolve({ ok: false, c: r.err });
+    var ans = ser ? nlSeriesAnswer(C, r, now) : r.out;
+    if (!r.data) return Promise.resolve({ ok: true, a: ["newsletter"], k: 0, c: JSON.stringify(Object.assign({ note: "Nothing new." }, ans)) });
+    if (at && lateIn(raw, r.data, at)) return Promise.resolve({ ok: false, late: 1, c: LATE_TXT });
+    if (!writeJSON("oros-newsletter-data", r.data)) return Promise.resolve({ ok: false, c: "orOS could not save the change on the device; nothing was changed." });
+    dirty();
+    var uid = remember("newsletter", name, r.undo, now, r.n);
+    return Promise.resolve({ ok: true, a: ["newsletter"], k: r.n, u: uid, c: JSON.stringify(ser ? nlSeriesAnswer(C, r, now) : ans) });
   }
   // the answer of a change (gate and Assistant)
   function nlAnswer(C, r) {

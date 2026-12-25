@@ -27,7 +27,7 @@ test("example: every app has 3 to 6 rows in EN, EL and DE, same shape in each la
   for (const a of X.APPS) {
     const en = X.get(a, "en").rows;
     assert.ok(en.length >= 3 && en.length <= 6, a);
-    for (const l of ["el", "de"]) {
+    for (const l of ["el"]) {
       const rows = X.get(a, l).rows;
       assert.equal(rows.length, en.length, a + " " + l);
       rows.forEach((r, i) => {
@@ -55,7 +55,7 @@ test("example: get() is pure, a fresh copy each time", () => {
 test("example: made up only; no real names, addresses or links", () => {
   const src = read("emptykit-ex.js");
   assert.doesNotMatch(src, /https?:|@[a-z]|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|postMessage|innerHTML/);
-  for (const a of X.APPS) for (const l of ["en", "el", "de"]) {
+  for (const a of X.APPS) for (const l of ["en", "el"]) {
     for (const r of X.get(a, l).rows) assert.doesNotMatch(r.t + r.m, /[<>]/);
   }
 });
@@ -74,7 +74,7 @@ test("example: the kit paints it through textContent, stores nothing, never call
 });
 
 test("example: strings EN, EL, DE; styles; precached", () => {
-  for (const l of ["en", "el", "de"]) {
+  for (const l of ["en", "el"]) {
     for (const k of ["show", "note", "mine", "close", "label"]) assert.ok(K.STR[l][k] && K.STR[l][k].length > 2, l + " " + k);
   }
   assert.match(K.STR.en.note, /Nothing is saved/);

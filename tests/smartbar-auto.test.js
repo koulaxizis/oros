@@ -166,7 +166,7 @@ test("host watch: event.soon counts real minutes the nights the clocks change (A
 });
 
 test("editor: minutes and amount rows, steps without fields, strings EN/EL/DE", () => {
-  const html = read("automations/index.html"), app = read("automations/app.js"), de = read("i18n/de/automations.js");
+  const html = read("automations/index.html"), app = read("automations/app.js");
   assert.match(html, /id="min-row" hidden/);
   assert.match(html, /id="amount-row" hidden/);
   assert.match(app, /\$\("f-ev"\)\.addEventListener\("change", showWhen\)/);
@@ -174,11 +174,9 @@ test("editor: minutes and amount rows, steps without fields, strings EN/EL/DE", 
   assert.match(app, /if \(C\.GOALS\[ev\]\) when\.amount = Math\.round/);
   ["a.pause", "a.sound", "ev.soonPick", "f.min", "f.amount", "h.local", "btn.now", "run.local", "err.amount", "err.min"].forEach((k) => {
     assert.equal(app.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   ["ev.event.soon", "ev.goal.sales", "ev.goal.spent", "amt.some", "act.pause", "act.sound", "tpl.meeting-quiet", "tpl.meeting-quiet.text", "tpl.sales-goal", "tpl.sales-goal.text"].forEach((k) => {
     assert.ok(C.STRINGS.en[k] && C.STRINGS.el[k], k + " in EN and EL");
-    assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
   assert.match(read("shell.js"), /window\.__orosPauseAll = function \(\) \{/);
 });

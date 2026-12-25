@@ -122,8 +122,7 @@ test("wiring: the shell offers Thorsten, Settings states each licence, the worke
   const C = require(path.join(ROOT, "settings", "core.js"));
   for (const k of ["ac.read.nat.hint.free", "ac.read.nat.ready.free"]) {
     for (const l of ["en", "el"]) assert.notEqual(C.t(l, k), k, l + " " + k);
-    assert.ok(read("i18n/de/settings.js").includes('"' + k + '"'), "de " + k);
   }
-  for (const f of ["settings/help.en.txt", "settings/help.el.txt", "i18n/de/help/settings.txt"]) assert.match(read(f), /Thorsten/, f);
+  for (const f of ["settings/help.en.txt", "settings/help.el.txt"]) assert.match(read(f), /Thorsten/, f);
   assert.match(read("CREDITS.md"), /de_DE-thorsten-medium/);
 });

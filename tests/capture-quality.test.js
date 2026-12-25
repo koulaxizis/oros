@@ -47,9 +47,7 @@ test("wiring: recorder bitrate, panels close, controls and strings", () => {
   assert.match(A, /function startRec\(\) \{\n    if \(!stream \|\| rec \|\| counting\) return;\n    calmScreen\(\);/);
   assert.match(read("shell.js"), /window\.__orosCalmScreen = function \(\) \{/);
   for (const id of ["opt-res", "fps", "opt-q", "q-size"]) assert.ok(H.includes('id="' + id + '"'), id);
-  const de = read("i18n/de/capture.js");
   for (const k of ["opt.res", "opt.res.auto", "opt.fps", "opt.q", "opt.q.low", "opt.q.std", "opt.q.high", "opt.size"]) {
     assert.equal(A.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(de.includes('"' + k + '":'), "de " + k);
   }
 });

@@ -226,15 +226,13 @@ test("wiring: Story Editor, dialog, scripts, offline list, styles, strings and h
   assert.ok(sw.includes('"layout/tableui.js"') && sw.includes('"designkit/table.js"'));
   assert.ok(/\.story-ed \.sp-tbl/.test(read("layout/layout.css")) && /\.tbl-ed td\.on/.test(read("layout/layout.css")));
   assert.ok(/swatchPicker: swatchPicker/.test(read("layout/panels.js")));
-  const lay = read("layout/layout.js"), de = read("i18n/de/layout.js");
+  const lay = read("layout/layout.js");
   const keys = Array.from(new Set((ui + st).match(/["(](tbl\.[a-zA-Z]+)"/g).map((m) => m.slice(1, -1))));
   assert.ok(keys.length > 30, String(keys.length));
   keys.forEach((k) => {
     assert.equal((lay.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '": "'), k + " DE");
   });
   assert.ok(!/\bconfirm\(|\balert\(|\bprompt\(/.test(ui), "no browser dialogs");
   assert.ok(read("layout/help.en.txt").includes("## Tables"));
   assert.ok(read("layout/help.el.txt").includes("## Πίνακες"));
-  assert.ok(read("i18n/de/help/layout.txt").includes("## Tabellen"));
 });

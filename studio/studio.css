@@ -1289,6 +1289,11 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 #rt-btn.warn { border-color: #f6d32d; }
 
 /* STUDIO-TH TH-2: the score check */
+.sc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex-shrink: 0; }
+.sc-opt { display: inline-flex; align-items: center; gap: 6px; }
+dialog .sc-opt select { width: auto; }
+.sc-paper { flex: 1; min-height: 0; overflow: auto; background: #fff; color: #000; border-radius: 6px; margin-top: 6px; }
+.sc-paper svg { display: block; }
 .th-list { list-style: none; margin: 6px 0; padding: 0; max-height: min(50vh, 420px); overflow: auto; }
 .th-list li + li { margin-top: 4px; }
 .th-item { display: block; width: 100%; text-align: start; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border, rgba(127,127,127,.3));

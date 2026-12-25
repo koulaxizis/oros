@@ -259,10 +259,8 @@ test("wiring: Spreadsheet loads the catalog on the first request and writes thro
   const sw = read("sw.js");
   ["spreadsheet/commands.js", "spreadsheet/assist.js"].forEach((x) => assert.ok(sw.includes('"' + x + '"'), x));
   assert.ok(!read("spreadsheet/index.html").includes("commands.js"), "loaded on first use");
-  const de = read("i18n/de/spreadsheet.js");
   ["as.done", "as.done1", "as.done0", "as.bad", "as.undone", "as.changed", "as.gone"].forEach((k) => {
     assert.equal((app.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.ok(de.includes('"' + k + '":'), k);
   });
 });
 
@@ -273,7 +271,6 @@ test("wiring: the Assistant reads Spreadsheet, and the card speaks of sheets and
   assert.match(as, /spreadsheet: \{ mod: "SheetCommands", data: "oros-spreadsheet-data", prefs: "oros-spreadsheet-active", raw: 1, view: 1 \}/);
   assert.match(as, /if \(s\.raw\) \{ try \{ open = localStorage\.getItem\(s\.prefs\)/);
   assert.equal(C.EDIT_APP.spreadsheet.noun, "sheet");
-  const de = read("i18n/de/assistant.js");
   const has = (k) => (as.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length === 2;
   const keys = ["ed.will.spreadsheet", "ed.did.spreadsheet", "ed.sureDel.spreadsheet", "ed.f.insert.end.rows", "ed.f.insert.end.cols"];
   ["noCells", "maxDims", "formulas", "sortBy", "mergeLost", "sheetRefs", "big"].forEach((n) => keys.push("ed.note." + n));
@@ -285,7 +282,6 @@ test("wiring: the Assistant reads Spreadsheet, and the card speaks of sheets and
   }));
   keys.forEach((k) => {
     assert.ok(has(k), "EN + EL " + k);
-    assert.ok(de.includes('"' + k + '":'), "DE " + k);
   });
   assert.match(as, /\|part\|numfmt\|wrap\|border\|head\|each\|[a-z|]*\)\$\/\.test\(k\)\) return edT\(app, "ed\.v\."/, "the card names these values");
 });

@@ -122,8 +122,7 @@ test("preflight: one warning per frame, n rivers, with EN/EL/DE text and in the 
   assert.equal(pf[0].sev, "warn");
   assert.match(read("layout/layout.js"), /"pf\.river": "Rivers \(\{n\}\):/);
   assert.match(read("layout/layout.js"), /"pf\.river": "«Ποτάμια» \(\{n\}\):/);
-  assert.match(read("i18n/de/layout.js"), /"pf\.river": "Gießbäche \(\{n\}\):/);
-  ["layout/layout.js", "i18n/de/layout.js"].forEach((f) => assert.ok((read(f).match(/"sty\.hyl":/g) || []).length >= (f.startsWith("i18n") ? 1 : 2), f));
-  ["assistant/assistant.js", "i18n/de/assistant.js"].forEach((f) => assert.ok((read(f).match(/"ed\.f\.hyph_lines":/g) || []).length >= (f.startsWith("i18n") ? 1 : 2), f));
+  ["layout/layout.js"].forEach((f) => assert.ok((read(f).match(/"sty\.hyl":/g) || []).length >= (f.startsWith("i18n") ? 1 : 2), f));
+  ["assistant/assistant.js"].forEach((f) => assert.ok((read(f).match(/"ed\.f\.hyph_lines":/g) || []).length >= (f.startsWith("i18n") ? 1 : 2), f));
   assert.match(read("layout/panels.js"), /optNum\(st\.ext, "hyl", 0, 9\)/);
 });

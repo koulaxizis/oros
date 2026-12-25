@@ -70,6 +70,5 @@ test("the widgets: layout, options, categories summed by name", () => {
   ["w.cats", "d.cats", "w.plan", "d.plan", "w.clients", "d.clients", "w.week", "d.week", "ct.out", "ct.in", "ct.list", "pl.in", "pl.out", "pl.tip",
    "pl.actual", "pl.plan", "cl.sub", "wk.sub", "wk.prev", "wk.aria", "wk.of", "op.k", "op.kO", "op.kI"].forEach((k) => {
     assert.equal(tj.split('"' + k + '":').length - 1, 2, k);
-    assert.ok(read("i18n/de/today.js").includes('"' + k + '":'), k + " DE");
   });
 });

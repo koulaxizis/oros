@@ -360,16 +360,14 @@ test("wave 9 (gap review proposal 10): orOS Library and orOS Base, file types, s
   // Android: the TWA may open useoros.online for both packages
   const links = JSON.parse(read(".well-known/assetlinks.json")).map((x) => x.target.package_name);
   assert.ok(links.includes("online.useoros.library") && links.includes("online.useoros.base"));
-  // F-Droid: German name, summary and description go to de-DE (only where texts.json has them)
+  // F-Droid: no German texts any more (LANG-0)
   const M = require(path.join(ROOT, "tools", "fdroid-metadata.js"));
   const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "fd-"));
   M.write(tmp);
-  [["library", "orOS Bibliothek"], ["base", "orOS Datenbank"]].forEach(([id, de]) => {
+  ["library", "base"].forEach((id) => {
     const t = JSON.parse(read("tools/fdroid/" + id + "/texts.json"));
-    assert.ok(t.de.summary.length <= 80 && t.de.description.length > 200, id + " de");
-    const d = path.join(tmp, "metadata", pk[id], "de-DE");
-    assert.equal(fs.readFileSync(path.join(d, "name.txt"), "utf8"), de + "\n");
-    assert.equal(fs.readFileSync(path.join(d, "summary.txt"), "utf8"), t.de.summary + "\n");
+    assert.equal(t.de, undefined, id + " has no German");
+    assert.ok(!fs.existsSync(path.join(tmp, "metadata", pk[id], "de-DE")), id + " de-DE");
   });
   assert.ok(!fs.existsSync(path.join(tmp, "metadata", "online.useoros.notes", "de-DE")), "no German folder without German texts");
   fs.rmSync(tmp, { recursive: true, force: true });
@@ -393,10 +391,9 @@ test("wave 10 (SOLO-AS): orOS Assistant on its own, Briefing shortcut, shares wa
   const m = S.manifestFor("assistant", F.table(), BASE);
   assert.equal(m.share_target.action, "/assistant/solo.html?share-target");
   assert.ok(!m.file_handlers, "no file types of its own");
-  // German store texts
   const t = JSON.parse(read("tools/fdroid/assistant/texts.json"));
-  ["en", "el", "de"].forEach((l) => assert.ok([...t[l].summary].length <= 80 && t[l].description.length > 200, l));
-  assert.equal(t.de.name, "orOS Assistent");
+  ["en", "el"].forEach((l) => assert.ok([...t[l].summary].length <= 80 && t[l].description.length > 200, l));
+  assert.equal(t.de, undefined);
 });
 
 test("the download page lists every single app and its APK, in English and Greek (APP-LISTS L4)", () => {
@@ -495,7 +492,7 @@ test("F-Droid repo (FDROID-1): packages, links, launch version and metadata for 
   assert.equal(wm.pkg, "site.waymarked.app");
   assert.equal(M.texts(wm, "el").name, "Waymark");
   assert.match(read(".github/waymark.env"), /^commit=[0-9a-f]{40}$/m);
-  assert.match(read(".github/waymark.env"), /^version=\d+\.\d+\.\d+$/m);
+  assert.match(read(".github/waymark.env"), /^version=\d+\.\d+\.\d+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$/m);   // a pre-release pin (0.2.3-beta.1) is allowed
   assert.match(read(".github/waymark.env"), /^build=\d{1,2}$/m);
   assert.match(read(".github/workflows/android.yml"), /repository: koulaxizis\/waymark/);
   assert.match(read(".github/workflows/android.yml"), /app-waymark-release\.apk/);
@@ -620,7 +617,7 @@ test("Koulaxizis Apps in the orOS repository (APPS-M3): metadata, release APK, q
   assert.equal(a.apk, "koulaxizis-apps.apk");
   assert.equal(M.texts(a, "en").name, "Koulaxizis Apps");
   assert.equal(M.texts(a, "el").name, "Εφαρμογές Koulaxizis");
-  assert.deepEqual(M.langs(JSON.parse(read("tools/fdroid/koulaxizis-apps/texts.json"))), ["en", "el", "de"]);
+  assert.deepEqual(M.langs(JSON.parse(read("tools/fdroid/koulaxizis-apps/texts.json"))), ["en", "el"]);
   assert.ok(fs.existsSync(a.icon.replace(/-512\.png$/, "-192.png")));
   // The repository takes the APK from the manager's own release and
   // republishes when its bytes change; its build triggers a publish

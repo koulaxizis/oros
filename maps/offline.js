@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Maps — offline.js (offline map packs, maps wave 51, v1.0.0)
+// orOS Maps — offline.js (offline map packs, maps wave 51, v1.1.0)
 //
 // Organic Maps / OsmAnd style: download the area you see so the map
 // and search work with no connection.
@@ -12,6 +12,8 @@
 //     OpenStreetMap Foundation's standard tile images are never
 //     bulk-downloaded (their usage policy forbids it). Advanced: another PMTiles
 //     address (vector, Protomaps layout) can be set instead.
+//     The builds send no CORS headers, so their bytes come through
+//     orOS's launcher or relay (MAPS-CORS, see "network" below).
 //   - Storage: the origin private file system (OPFS), folder
 //     "maps-packs/<id>/": meta.json, plan.bin (tile index,
 //     offline-core.js packToBin), c<N> (one file per download range),
@@ -198,8 +200,68 @@
   function isQuota(e) { return e && (e.name === "QuotaExceededError" || /quota/i.test(e.message || "")); }
 
   // ---------- network ----------
+  // MAPS-CORS (2026-12-22): build.protomaps.com answers ranges without
+  // Access-Control-Allow-Origin (and refuses the preflight), so a page
+  // cannot read the builds. Their bytes come through orOS's own launcher
+  // when orOS runs from it (installed orOS, Portable, USB:
+  // /__oros/maptiles, oros-portable launcher/maptiles.go), else through
+  // the orOS relay (/pm/, relay/pm.js; the one Mail uses, its own if
+  // set). The builds are tried directly first, once a session, in case
+  // the host sends CORS headers again. Only the Protomaps builds go this
+  // way: a source of the person's own is always asked directly.
+  var BUILD_RE = /^https:\/\/build\.protomaps\.com\/(20\d{6})\.pmtiles$/;
+  var DEFAULT_RELAY = "https://oros-mail-relay.koulaxizis.workers.dev";   // = mail.js, transit.js
+  function relayAddr() {
+    try {
+      var m = JSON.parse(localStorage.getItem("oros-mail-data") || "null");
+      var u = m && m.relay && m.relay.url;
+      if (typeof u === "string" && /^https:\/\/[^\s]+$/.test(u)) return u.replace(/\/+$/, "");
+    } catch (e) {}
+    return DEFAULT_RELAY;
+  }
+  var via = null;               // null: not known yet; "direct" | "launcher" | "relay"
+  var viaP = null;
+  function onLauncher() {
+    var l = window.location;
+    return (l.hostname === "localhost" || l.hostname === "127.0.0.1") && l.port === "47800";
+  }
+  function launcherOk() {
+    if (!onLauncher()) return Promise.resolve(false);
+    return fetch("/__oros/maptiles", { cache: "no-store", credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return !!(j && j.ok === true); }, function () { return false; });
+  }
+  function viaUrl(how, url) {
+    var m = BUILD_RE.exec(url);
+    if (!m || how === "direct") return url;
+    if (how === "launcher") return "/__oros/maptiles?d=" + m[1];
+    return relayAddr() + "/pm/" + m[1] + ".pmtiles";
+  }
+  function rawRange(url, off, len, signal) {
+    return fetch(url, { headers: { Range: "bytes=" + off + "-" + (off + len - 1) }, signal: signal, cache: "no-store",
+                        credentials: url.charAt(0) === "/" ? "same-origin" : "omit" });
+  }
+  // The answer for one range of url, by the way that works.
+  function rangeVia(url, off, len, signal) {
+    if (!BUILD_RE.test(url)) return rawRange(url, off, len, signal);
+    if (via) return rawRange(viaUrl(via, url), off, len, signal);
+    if (!viaP) {
+      viaP = rawRange(url, off, len, signal).then(function (r) { via = "direct"; return r; }, function (e) {
+        if (signal && signal.aborted) { viaP = null; throw e; }
+        // unreadable (CORS) or unreachable: orOS's own way from now on
+        return launcherOk().then(function (ok) {
+          via = ok ? "launcher" : "relay";
+          return rawRange(viaUrl(via, url), off, len, signal);
+        });
+      });
+      return viaP;
+    }
+    return viaP.then(function () { return rawRange(viaUrl(via, url), off, len, signal); },
+                     function () { return rangeVia(url, off, len, signal); });
+  }
+  H.offlineVia = function () { return via; };   // for tests
   function fetchRange(url, off, len, signal) {
-    return fetch(url, { headers: { Range: "bytes=" + off + "-" + (off + len - 1) }, signal: signal, cache: "no-store" })
+    return rangeVia(url, off, len, signal)
       .then(function (r) {
         if (r.status === 206) return r.arrayBuffer();
         if (r.status === 200 && off === 0) return r.arrayBuffer().then(function (b) { return b.slice(0, len); });

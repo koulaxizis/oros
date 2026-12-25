@@ -1176,7 +1176,16 @@
     cv.addEventListener("pointerleave", function () { hoverPt = null; view().schedule(); });
     cv.addEventListener("dblclick", function () { var t = tool(st.tool); if (t.dbl) t.dbl(); });
     cv.addEventListener("wheel", onWheel, { passive: false });
-    cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    cv.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      // ASK-AI (Chris 2026-12-21): the line for the AI, about the active
+      // layer of the open picture (read_in_app's layer id)
+      var A = window.orosAskAI;
+      if (!A || typeof A.on !== "function" || !A.on()) return;
+      var L = PL.layer(), d = PL.st.doc;
+      A.open({ kind: L ? (L.k === "text" ? "text" : L.k === "shape" ? "shape" : "image") : "image",
+               label: L ? String(L.name || "") : "", ids: L ? [L.id] : [], doc: d ? String(d.name || "") : "" }, e);
+    });
   }
   function cursor() { return spaceDown ? "grab" : tool(st.tool).cursor || "default"; }
 

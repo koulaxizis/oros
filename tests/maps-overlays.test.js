@@ -22,7 +22,7 @@ test("6 overlays, texts in EN and EL, each answer goes to a known quest", () => 
     o.legend.forEach(l => assert.ok(l[1] && l[2] && /^#[0-9a-f]{6}$/.test(V.legendColor(l[0], o.id))));
   });
   // sidewalk is an overlay-only quest: valid, counted, never a pin or a setting
-  assert.equal(Q.QUESTS.length, 90);
+  assert.equal(Q.QUESTS.length, 92);
   assert.ok(!Q.QUESTS.some(q => q.id === "sidewalk"));
   assert.equal(Q.BY_ID.sidewalk.cat, "streets");
   assert.ok(!/sidewalk/.test(Q.overpassQuery(1, 2, 3, 4, [])));

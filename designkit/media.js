@@ -424,6 +424,15 @@
         var total = num(j && j.total_results);
         return { items: items, total: total, more: !!(j && j.next_page) };
       }
+    },
+
+    // The graphics packs of orOS's own mirror (designkit/packs.js): not
+    // searched here (kinds empty), named only in a placed piece's credit.
+    orospacks: {
+      name: "orOS packs", home: "https://github.com/koulaxizis/oros-models", key: false,
+      kinds: [],
+      request: function () { return { url: "" }; },
+      parse: function () { return { items: [], total: 0, more: false }; }
     }
   };
 

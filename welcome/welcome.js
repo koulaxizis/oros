@@ -1,10 +1,10 @@
 // WELCOME-1 (Chris 2026-12-14, "front door" stage 1): the presentation
 // page of useoros.online. Language: ?lang=, then the orOS language this
-// browser already uses (oros-lang), then the browser's own; EN, EL, DE.
+// browser already uses (oros-lang), then the browser's own; EN, EL.
 // Each language's title is its <article data-title>.
 (function () {
   "use strict";
-  var LANGS = ["en", "el", "de"];
+  var LANGS = ["en", "el"];
   function pick() {
     var m = /[?&]lang=([a-z]{2})\b/.exec(location.search);
     if (m && LANGS.indexOf(m[1]) >= 0) return m[1];

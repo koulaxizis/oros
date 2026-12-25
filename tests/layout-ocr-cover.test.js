@@ -42,10 +42,9 @@ test("rebuild: pages without text but with drawings are offered OCR; the picture
   assert.match(io, /pre\.textContent = text\.slice\(0, 20000\);/);
   assert.match(io, /hide: hide \? 1 : 0 \}\);/);
   assert.match(read("layout/editor.js"), /items\[0\]\.t === "img" && items\[0\]\.a\) list\.push\(\{ label: t\("ocr\.menu"\), fn: function \(\) \{ LY\.io\.ocrPicture\(items\[0\]\.id\); \} \}\);/);
-  const L = read("layout/layout.js"), DE = read("i18n/de/layout.js");
+  const L = read("layout/layout.js");
   for (const k of ["ocr.menu", "ocr.title", "ocr.ask", "ocr.place", "ocr.hidden", "rb.drawn", "rb.ocrPage"]) {
     assert.equal((L.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k);
-    assert.match(DE, new RegExp('"' + k.replace(".", "\\.") + '":'), k);
   }
 });
 

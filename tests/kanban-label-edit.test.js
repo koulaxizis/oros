@@ -20,10 +20,9 @@ test("label dialog markup: name, swatches, delete, save", () => {
 });
 
 test("strings in EN, EL and DE", () => {
-  const js = read("kanban/kanban.js"), de = read("i18n/de/kanban.js");
+  const js = read("kanban/kanban.js");
   ["lbl.edit", "lbl.color"].forEach((k) => {
     assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
 });
 
@@ -40,5 +39,4 @@ test("pencil in both lists; commit stamps the label only when it changed", () =>
 test("help pages mention editing labels", () => {
   assert.ok(read("kanban/help.en.txt").includes("`Edit label`"));
   assert.ok(read("kanban/help.el.txt").includes("`Επεξεργασία ετικέτας`"));
-  assert.ok(read("i18n/de/help/kanban.txt").includes("`Label bearbeiten`"));
 });

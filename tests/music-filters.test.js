@@ -137,10 +137,6 @@ test("filter words exist in English, Greek and German", () => {
     "fl.dur.s", "fl.dur.xl", "fl.sp.verylow", "fl.sp.veryhigh", "fl.gd.male", "fl.ae.electric"].forEach((k) => assert.ok(keys.includes(k), k));
   const count = (k) => (src.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length;
   keys.forEach((k) => assert.equal(count(k), 2, k + " in EN and EL"));
-  let de = null;
-  global.orosPack = (l, a, o) => { de = o; };
-  require(path.join(__dirname, "..", "i18n/de/music.js"));
-  keys.forEach((k) => assert.ok(de[k], "DE " + k));
 });
 
 // ---------- MU-SRC (wave 2): Audius and Europeana ----------
@@ -310,15 +306,10 @@ test("DPLA: own key, sound with open licence, playable files only", () => {
   assert.equal(C.isRemote(t0), true);
 });
 
-test("Dogmazic preset and new source words exist in English, Greek and German", () => {
+test("Dogmazic preset and new source words exist in English and Greek", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "music/music.js"), "utf8");
-  let de = null;
-  global.orosPack = (l, a, o) => { de = o; };
-  delete require.cache[require.resolve(path.join(__dirname, "..", "i18n/de/music.js"))];
-  require(path.join(__dirname, "..", "i18n/de/music.js"));
   ["sv.free", "sv.h.dogmazic", "src.fm", "src.km", "src.mo", "src.jb", "src.dp"].forEach((k) => {
     assert.equal((src.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": "', "g")) || []).length, 2, k);
-    assert.ok(de[k], "DE " + k);
   });
   assert.match(src, /https:\/\/play\.dogmazic\.net/);
 });

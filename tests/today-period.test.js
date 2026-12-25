@@ -47,9 +47,7 @@ test("the period: four choices on this device, sums and a year-ago line", () => 
 test("strings, help and Bible", () => {
   const tj = read("today/today.js");
   assert.ok(tj.includes('"pd.ytd": "This year"') && tj.includes('"pd.ytd": "Φέτος"'));
-  assert.ok(read("i18n/de/today.js").includes('"pd.ytd": "Dieses Jahr"'));
   assert.ok(read("today/help.en.txt").includes("a year earlier"));
   assert.ok(read("today/help.el.txt").includes("πέρσι"));
-  assert.ok(read("i18n/de/help/today.txt").includes("Vorjahr"));
   assert.ok(read("OROS_BIBLE.md").includes("BR-TODAY-59"));
 });

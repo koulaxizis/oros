@@ -41,7 +41,6 @@ test("budget.js counted: a Ledger record counts only inside a live account", () 
   ["O.perArea(CTX()", "O.wholeYear(CTX()", "O.areaYear(CTX()"].forEach((s) => assert.ok(ov.includes(s), s));
   ["flt.pl", "pl.info"].forEach((k) => {
     assert.equal(src.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.match(read("i18n/de/budget.js"), new RegExp('"' + k.replace(".", "\\.") + '":'));
   });
 });
 

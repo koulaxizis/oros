@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-const js = read("today/today.js"), ext = read("today/ext.js"), attn = read("today/attn.js"), de = read("i18n/de/today.js");
+const js = read("today/today.js"), ext = read("today/ext.js"), attn = read("today/attn.js");
 
 test("ages: an hour dims, a day warns", () => {
   const m = ext.match(/function ageOf\(m, now\) \{[^\n]*\}/)[0];
@@ -29,13 +29,11 @@ test("site widgets, the shop chart and Needs you show it, each with Refresh", ()
 test("strings in EN, EL and DE", () => {
   ["x.stale", "x.refresh", "x.asked", "a.stale"].forEach((k) => {
     assert.equal(js.split('"' + k + '": "').length, 3, k);
-    assert.ok(de.indexOf('"' + k + '": "') >= 0, k + " DE");
   });
 });
 
 test("help and Bible", () => {
   assert.ok(read("today/help.en.txt").indexOf("Old data from") >= 0);
   assert.ok(read("today/help.el.txt").indexOf("Παλιά δεδομένα από") >= 0);
-  assert.ok(read("i18n/de/help/today.txt").indexOf("Alte Daten von") >= 0);
   assert.ok(read("OROS_BIBLE.md").indexOf("BR-TODAY-45") >= 0);
 });

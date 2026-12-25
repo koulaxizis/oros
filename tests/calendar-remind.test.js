@@ -317,7 +317,6 @@ test("the engines use occur.js dueReminder; the Calendar page has the extra remi
   assert.match(cal, /hz\.setDate\(hz\.getDate\(\) \+ 33\)/);
   assert.match(cal, /"rem\.add": "\+ Another reminder"/);
   assert.match(cal, /"rem\.add": "\+ Ακόμη μία υπενθύμιση"/);
-  assert.match(read("i18n/de/calendar.js"), /"rem\.add": "\+ Weitere Erinnerung"/);
   assert.match(read("calendar/index.html"), /id="ev-remind-more"/);
   assert.match(read("calendar/package.js"), /out\.remindMore = more/);
 });

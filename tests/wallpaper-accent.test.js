@@ -155,9 +155,7 @@ test("never in the shell slice; between computers in the look slice (LOOK-1)", (
 
 test("Settings strings in English, Greek and German", () => {
   const core = fs.readFileSync(path.join(ROOT, "settings", "core.js"), "utf8");
-  const de = fs.readFileSync(path.join(ROOT, "i18n", "de", "settings.js"), "utf8");
   for (const k of ["a.wpacc", "a.wpacc.hint", "a.wpacc.pick", "a.wpacc.n", "a.wpacc.none", "a.wpacc.high", "w.wpaccent"]) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " en + el");
-    assert.ok(de.includes('"' + k + '":'), k + " de");
   }
 });

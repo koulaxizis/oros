@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.79.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.94.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -521,6 +521,7 @@
     document.documentElement.setAttribute("data-theme", state.theme);
     if (state.wallpaper === "land" && document.getElementById("oros-desktop")) applyWallpaper();   // land colours follow the theme
     wpAccApply(); wpAccRefresh();            // WPACC-1: fitted to this theme's backgrounds
+    glassApply();                            // GLASS-1: the tint's opacity follows the theme's colours
   }
 
   // ---------- 5. Skin ----------
@@ -539,6 +540,74 @@
     // the "orOS" palette of the "Mine" wallpaper follows the skin
     if ((state.wallpaper === "custom" || state.wallpaper === "land") && document.getElementById("oros-desktop")) applyWallpaper();
     wpAccApply(); wpAccRefresh();            // WPACC-1: fitted to this skin's backgrounds
+    glassApply();                            // GLASS-1: the skin's own Glass, its colours
+  }
+
+  // ---------- 5a-glass. GLASS-1 (Π16): one Glass setting for all of orOS ----------
+  // Settings › Appearance › Glass: how see-through the panels of orOS are
+  // (glass.js paints it, loaded only while a Glass is in use).
+  // "oros-glass" { s, t } (device-local, between computers by the LOOK
+  // slice like the bar look):
+  //   s  "auto" (what the skin says, GLASS_SKIN; a skin that says nothing
+  //      keeps the usual look of each panel) | "off" (solid panels) |
+  //      "light" | "medium" | "strong"
+  //   t  "theme" | "dark" | "light" | "clear"
+  // Reduce transparency and high contrast always win (glass.js).
+  var GLASS_KEY = "oros-glass";
+  var GLASS_STRENGTHS = ["auto", "off", "light", "medium", "strong"];
+  var GLASS_TINTS = ["theme", "dark", "light", "clear"];
+  var GLASS_SKIN = { lumo: "light", elementary: "medium", zorin: "medium", signal: "off" };   // the rest: usual look
+  var glassP = null;
+
+  function glassLoad(raw) {
+    var v = null;
+    try { v = JSON.parse(raw); } catch (e) { v = null; }
+    v = (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+    return { s: GLASS_STRENGTHS.indexOf(v.s) !== -1 ? v.s : "auto", t: GLASS_TINTS.indexOf(v.t) !== -1 ? v.t : "theme" };
+  }
+  function glassPref() {
+    var raw = null;
+    try { raw = localStorage.getItem(GLASS_KEY); } catch (e) { raw = null; }
+    return glassLoad(raw);
+  }
+  // The strength in use, or null: the usual look of every panel.
+  function glassEffective(pref, skin) {
+    if (pref.s !== "auto") return pref.s;
+    return Object.prototype.hasOwnProperty.call(GLASS_SKIN, skin) ? GLASS_SKIN[skin] : null;
+  }
+  // Paint the choice on the shell (after the skin, the theme, a pull).
+  function glassApply() {
+    var pref = glassPref(), eff = glassEffective(pref, state.skin);
+    if (window.orosGlass) { window.orosGlass.apply(document, eff, pref.t); return; }
+    if (!eff || glassP) return;                       // nothing to paint, or on its way
+    glassP = new Promise(function (ok) {
+      var sc = document.createElement("script");
+      sc.src = "glass.js?v=" + APP_VERSION;
+      sc.onload = function () { ok(); glassApply(); };
+      sc.onerror = function () { sc.remove(); glassP = null; ok(); };
+      document.head.appendChild(sc);
+    });
+  }
+  function glassSetUser(name, value) {
+    var pref = glassPref();
+    if (name === "strength" && GLASS_STRENGTHS.indexOf(value) !== -1) pref.s = value;
+    else if (name === "tint" && GLASS_TINTS.indexOf(value) !== -1) pref.t = value;
+    else return;
+    try {
+      if (pref.s === "auto" && pref.t === "theme") localStorage.removeItem(GLASS_KEY);
+      else localStorage.setItem(GLASS_KEY, JSON.stringify(pref));
+    } catch (e) {}
+    glassApply();
+    if (typeof lookPoke === "function") lookPoke();
+    settingsNotify();
+  }
+  function glassSnapshot() {
+    var pref = glassPref(), eff = glassEffective(pref, state.skin), r = document.documentElement;
+    return {
+      strength: pref.s, tint: pref.t, strengths: GLASS_STRENGTHS.slice(), tints: GLASS_TINTS.slice(),
+      skin: Object.prototype.hasOwnProperty.call(GLASS_SKIN, state.skin) ? GLASS_SKIN[state.skin] : null,
+      now: eff, solid: !!eff && (r.hasAttribute("data-oros-transparency") || r.hasAttribute("data-oros-contrast"))
+    };
   }
 
   // ---------- 5b. Wallpaper ----------
@@ -3681,7 +3750,7 @@
     var fresh = D.toNotify(all, notified);
     try { localStorage.setItem(D.NOTIFIED_KEY, JSON.stringify(D.nextNotified(all, fresh, notified))); } catch (e) {}
     if (!fresh.length) return;
-    var lang = state.lang === "el" ? "el" : state.lang === "de" ? "de" : "en";
+    var lang = state.lang === "el" ? "el" : "en";
     var lines = fresh.slice(0, 3).map(function (a) { return D.alertLine(a, raw, lang); });
     if (fresh.length > 3) lines.push(tr("n.andmore", { n: fresh.length - 3 }));
     var title = window.t("app.files");
@@ -4975,6 +5044,22 @@
   lateWhen(function () {
     if (SOLO) { try { soloBadgeTick(); } catch (e) {} }
     try { if (window.orosWidgets && window.orosWidgets.refresh) window.orosWidgets.refresh(); } catch (e) {}
+  });
+
+  // PACKS-1 (ΑΥΤ-2): once a day, online, and only on a device that kept
+  // offline packs (Settings › System › Tools › Without internet), what
+  // the mirrors changed in them is fetched again (packs.js refresh()).
+  lateWhen(function () {
+    try {
+      if (!localStorage.getItem("oros-packs-kept") || !navigator.onLine) return;
+      var at = +localStorage.getItem("oros-packs-at") || 0;
+      if (Date.now() - at < DAY_MS) return;
+      localStorage.setItem("oros-packs-at", String(Date.now()));
+      var s = document.createElement("script");
+      s.src = "packs.js?v=" + encodeURIComponent(APP_VERSION);
+      s.onload = function () { if (window.OrosPacks) window.OrosPacks.refresh().then(null, function () {}); };
+      document.body.appendChild(s);
+    } catch (e) {}
   });
 
   // Launch shortcuts (manifest "shortcuts", long-press on the app
@@ -8898,7 +8983,23 @@
       window.orosSync.registerSlice("me", meSliceGet, meSliceSet, ME_KEY, meMerge);
     }
   }
-  window.orosMe = { name: meName };
+  // PRF-1: the profiles chosen in "What will you do with orOS?", as the
+  // field "profiles" (ids in profiles.js order, space-separated), so a
+  // new device knows them. "" = Everything; absent = never chosen.
+  function meProfiles() {
+    var e = meRead().f.profiles;
+    if (!e || typeof e.v !== "string") return null;
+    return e.v.split(" ").filter(function (x) { return /^[a-z][a-z0-9]{0,15}$/.test(x); });
+  }
+  function meSetProfiles(list) {
+    var v = (Array.isArray(list) ? list : []).filter(function (x) { return /^[a-z][a-z0-9]{0,15}$/.test(x); }).join(" ").slice(0, 120);
+    var d = meRead(), cur = d.f.profiles;
+    if (cur && cur.v === v) return;
+    d.f.profiles = { v: v, t: Math.max(Date.now(), cur ? cur.t + 1 : 0) };
+    if (!meWrite(d)) return;
+    if (window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+  }
+  window.orosMe = { name: meName, profiles: meProfiles };
 
   var fopenHooked = false;
   function registerShellSlice() {
@@ -8922,7 +9023,8 @@
   // Chris 2026-11-28 (proposals 3, 4, 8 of the sync check «Τι
   // συγχρονίζεται στο orOS»): the smart bar's cards and look, the Dock
   // settings, the desktop widgets, the menu icon, the font of orOS, the
-  // motion (feel and the app zoom), the interface sounds and Accent from wallpaper travel
+  // motion (feel and the app zoom), the interface sounds, Accent from wallpaper and
+  // the Glass (GLASS-1) travel
   // between COMPUTERS (web on a computer, installed, Portable, USB);
   // phones and tablets keep their own (the screen is another one).
   // Settings › Appearance has the switch, on by default.
@@ -8958,7 +9060,7 @@
   var LOOK_AHEAD_KEY = "oros-look-ahead";
   var LOOK_PASS_KEY = "oros-look-pass";
   var LOOK_ENTRIES = {
-    dock: "oros-launcher-prefs", feel: "oros-feel", menuicon: "oros-menuicon", smartbar: "oros-smartbar",
+    dock: "oros-launcher-prefs", feel: "oros-feel", glass: "oros-glass", menuicon: "oros-menuicon", smartbar: "oros-smartbar",
     uifont: "oros-uifont", uisounds: "oros-uisounds", widgets: "oros-widgets", wpaccent: "oros-wpaccent",
     zoom: "oros-zoom"
   };
@@ -9100,6 +9202,7 @@
     var step = function (fn) { try { fn(); } catch (e) {} };
     if (has("menuicon")) step(function () { menuIconApply(); });
     if (has("feel")) step(feelApply);
+    if (has("glass")) step(glassApply);                        // GLASS-1
     if (has("zoom")) step(function () { if (!zoomOn()) zoomStop(); });
     if (has("uifont")) step(uifApply);
     if (has("uisounds")) step(function () { uis.rec = null; });
@@ -9111,7 +9214,7 @@
     settingsNotify();
   }
   // After a change made here (Settings, the gallery…): stamp it and ask
-  // for an upload. Cheap: nine small reads.
+  // for an upload. Cheap: ten small reads.
   function lookPoke() {
     if (!lookReg || !lookActive()) return;
     var r = lookStamps(Date.now());
@@ -11105,14 +11208,14 @@
   // a section of useoros.online/support/, never straight to the shop or
   // the payment page: where support goes can change there with no new
   // orOS release.
-  // i18n: words in translations.js (sup.*), German in the shell pack.
+  // i18n: words in translations.js (sup.*); pack languages in their shell pack.
   var SUPPORT_PAGE = "https://useoros.online/support/";
   var SUPPORT_OPTS = [
     { hash: "#buy",    nk: "sup.buy",  k: "sup.buy.d" },
     { hash: "#donate", nk: "sup.once", k: "sup.once.d" },
     { hash: "#hire",   nk: "sup.hire", k: "sup.hire.d" }
   ];
-  // The page speaks English and Greek; German reads the English one.
+  // The page speaks English and Greek; a pack language reads the English one.
   function supportHref(opt) {
     return SUPPORT_PAGE + "?lang=" + langBase() + opt.hash;
   }
@@ -11336,6 +11439,12 @@
         { name: "fzstd 0.1.1", url: "https://github.com/101arrowz/fzstd",
           by: "Arjun Barrett", lic: "MIT",
           k: "cr.fzstd" },
+        { name: "OpenSheetMusicDisplay 3.0.0 (with VexFlow 1.2.93, JSZip 3.10.2)", url: "https://github.com/opensheetmusicdisplay/opensheetmusicdisplay",
+          by: "PhonicScore; VexFlow: Mohit Muthanna Cheppudira; JSZip: Stuart Knightley", lic: "BSD-3-Clause + MIT",
+          k: "cr.osmd" },
+        { name: "Lensfun lens database", url: "https://lensfun.github.io/",
+          by: "the Lensfun contributors", lic: "CC BY-SA 3.0",
+          k: "cr.lensfun" },
         { name: "brotli.js 2.1.0 (decoder) + base64-js 1.5.1", url: "https://github.com/foliojs/brotli.js",
           by: "Devon Govett; Brotli decoder port by Google Inc.; Jameson Little", lic: "MIT + Apache-2.0",
           k: "cr.brotli-js" },
@@ -11360,6 +11469,24 @@
         { name: "RNNoise 0.1.1", url: "https://github.com/xiph/rnnoise",
           by: "Jean-Marc Valin, Xiph.Org Foundation, Mozilla, Amazon", lic: "BSD-3-Clause",
           k: "cr.rnnoise" },
+        { name: "Pandoc 3.14 (pandoc-wasm 1.2.0)", url: "https://pandoc.org/",
+          by: "John MacFarlane and Pandoc contributors; pandoc-wasm by Tweag I/O, Johannes Wilm and contributors", lic: "GPL-2.0-or-later; MIT (pandoc-wasm)",
+          k: "cr.pandoc" },
+        { name: "browser_wasi_shim 0.4.2", url: "https://github.com/bjorn3/browser_wasi_shim",
+          by: "bjorn3 and contributors", lic: "MIT OR Apache-2.0",
+          k: "cr.wasi-shim" },
+        { name: "ImageMagick 7.1.2 (magick-wasm 0.0.47)", url: "https://imagemagick.org/",
+          by: "ImageMagick Studio LLC; magick-wasm by Dirk Lemstra; the bundled libraries' authors (libheif, libde265, libraw, libaom, libjxl, libwebp, libtiff and others)", lic: "ImageMagick License; Apache-2.0 (magick-wasm); LGPL and others (libraries, see NOTICE)",
+          k: "cr.magick" },
+        { name: "KaTeX 0.19.1", url: "https://katex.org/",
+          by: "Khan Academy and other contributors", lic: "MIT",
+          k: "cr.katex" },
+        { name: "sql.js 1.17.0 (SQLite)", url: "https://sql.js.org/",
+          by: "sql.js authors; SQLite by D. Richard Hipp and others", lic: "MIT; public domain (SQLite)",
+          k: "cr.sqljs" },
+        { name: "isomorphic-git 1.45.16 (with buffer 6.0.3)", url: "https://isomorphic-git.org/",
+          by: "the isomorphic-git authors; buffer, base64-js and ieee754 by Feross Aboukhadijeh and others", lic: "MIT; BSD-3-Clause (ieee754)",
+          k: "cr.isogit" },
         { name: "Whisper tiny and base (ONNX export by Xenova)", url: "https://huggingface.co/Xenova/whisper-tiny",
           by: "OpenAI; ONNX export by Joshua Lochner", lic: "MIT; Apache-2.0 (export)",
           k: "cr.whisper-tiny" },
@@ -11416,6 +11543,9 @@
         { name: "Tabler Icons 3.49.0", url: "https://tabler.io/icons",
           by: "Paweł Kuna", lic: "MIT",
           k: "cr.tabler-icons" },
+        { name: "Tabler Icons, Phosphor Icons, Lucide, Fluent Emoji (packs)", url: "https://github.com/koulaxizis/oros-models/tree/main/assets",
+          by: "Paweł Kuna; Helena Zhang, Tobias Fried; Lucide Contributors; Microsoft Corporation", lic: "MIT, ISC",
+          k: "cr.icon-packs" },
         { name: "Simple Icons 16.35.0", url: "https://simpleicons.org/",
           by: "Simple Icons collaborators", lic: "CC0 1.0",
           k: "cr.simple-icons" }
@@ -11501,6 +11631,12 @@
         { name: "OSM Editor Layer Index", url: "https://github.com/osmlab/editor-layer-index",
           by: "osmlab and contributors", lic: "CC BY-SA 3.0",
           k: "cr.eli" },
+        { name: "iD tagging schema (deprecated tags)", url: "https://github.com/openstreetmap/id-tagging-schema",
+          by: "iD contributors", lic: "ISC",
+          k: "cr.id-deprecated" },
+        { name: "Panoramax", url: "https://panoramax.fr/",
+          by: "Panoramax contributors; your own account", lic: { k: "cr.lic.panoramax" },
+          k: "cr.panoramax" },
         { name: "OpenTopoMap", url: "https://opentopomap.org/",
           by: "OpenTopoMap; data by OpenStreetMap contributors, SRTM", lic: "CC-BY-SA (style), ODbL (data)",
           k: "cr.opentopomap" },
@@ -13452,10 +13588,57 @@
     }, function () {});
   }
 
+  // AIQ-1 (AI usage): the figures aiquota.js reads (never a key) and its
+  // few settings travel in slice "aiquota" (key oros-aiquota-data), so a
+  // phone shows what the PC read. Registered here at boot, small; the
+  // merge is aiquota.js's own law: per source the newer reading (at),
+  // the settings by m. aiquota.js itself loads only where it is shown.
+  var AIQ_KEY = "oros-aiquota-data";
+  function aiqMerge(a, b) {
+    var Q = window.orosAIQuota;
+    if (Q && typeof Q.merge === "function") return Q.merge(a, b);
+    function o(x) { return x && typeof x === "object" && !Array.isArray(x) ? x : {}; }
+    a = o(a); b = o(b);
+    var sa = o(a.src), sb = o(b.src), src = {};
+    ["claude", "api", "cf", "groq"].forEach(function (k) {
+      var x = o(sa[k]), y = o(sb[k]);
+      var w = (Number(y.at) || 0) > (Number(x.at) || 0) ? sb[k] : (sa[k] || sb[k]);
+      if (w) src[k] = w;
+    });
+    var ta = o(a.set), tb = o(b.set);
+    return { v: 1, src: src, set: (Number(tb.m) || 0) > (Number(ta.m) || 0) ? tb : ta };
+  }
+  // Settings › Connected services › AI usage writes its settings here
+  // (the Settings app owns no data): interval, Groq model, budget.
+  window.__orosAiqSet = function (f) {
+    if (!f || typeof f !== "object") return false;
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(AIQ_KEY) || "null"); } catch (e) {}
+    if (!d || typeof d !== "object") d = { v: 1, src: {}, set: {} };
+    if (!d.set || typeof d.set !== "object") d.set = {};
+    if ([0, 5, 15, 30, 60].indexOf(f.iv) !== -1) d.set.iv = f.iv;
+    if (typeof f.model === "string" && /^[A-Za-z0-9._\/:-]{1,80}$/.test(f.model)) d.set.model = f.model;
+    if (typeof f.cap === "number" && isFinite(f.cap) && f.cap >= 0 && f.cap <= 1e7) d.set.cap = Math.round(f.cap * 100) / 100;
+    d.set.m = Date.now();
+    try { localStorage.setItem(AIQ_KEY, JSON.stringify(d)); } catch (e) { return false; }
+    if (window.orosSync && typeof window.orosSync.markDirty === "function") { try { window.orosSync.markDirty(); } catch (e) {} }
+    return true;
+  };
+  function registerAiqSlice() {
+    var S = window.orosSync;
+    if (!S || typeof S.registerSlice !== "function") return;
+    S.registerSlice("aiquota", function () {
+      try { return JSON.parse(localStorage.getItem(AIQ_KEY) || "null") || { v: 1, src: {}, set: {} }; } catch (e) { return { v: 1, src: {}, set: {} }; }
+    }, function (d) {
+      try { localStorage.setItem(AIQ_KEY, JSON.stringify(d)); } catch (e) {}
+    }, AIQ_KEY, aiqMerge);
+  }
+
   function initSyncIntegration() {
     registerShellSlice();
     registerMeSlice();
     registerLookSlice();     // LOOK-1: computers only, while the switch is on
+    registerAiqSlice();      // AIQ-1
     // WPPIC-1: a pulled picture shows once Vault Drive brought its file
     if (window.orosVault && typeof window.orosVault.onStatus === "function") {
       window.orosVault.onStatus(function (k) { if (k === "done" || k === "fetched") wppicFetch(); });
@@ -15307,6 +15490,7 @@
       wallpaper: pic ? "custom" : state.wallpaper,
       menuIcon: { now: menuIconNow(), choices: MENU_ICON_IDS.slice() },   // MENUICON-1
       look: { here: LOOK_HERE, on: lookOn(), active: lookActive() },      // LOOK-1
+      glass: glassSnapshot(),                 // GLASS-1
       gamemode: SOLO ? null : { on: gameModeOn(), active: gameNow },     // GAMEMODE-1
       wpdir: wpdirSnapshot(),                 // WPDIR-1
       suggested: skinWallpaper(state.skin),   // SKIN-WP: marked in the grid
@@ -15375,6 +15559,12 @@
         held: (S && typeof S.heldSlices === "function") ? S.heldSlices().map(function (h) {
           return { name: h.name, label: syncAppLabel(h.name), why: h.why, at: h.at, was: h.was, now: h.now, cloud: !!h.cloud };
         }) : [],
+        // SY-IMP: apps an imported backup still waits for (merged the
+        // first time each app opens here; nothing is lost meanwhile).
+        importWait: (S && typeof S.importWaiting === "function") ? (function () {
+          try { return S.importWaiting().map(function (n) { return { name: n, label: syncAppLabel(n) }; }); }
+          catch (e) { return []; }
+        })() : [],
         oldPassFor: state.syncOldPassFor,
         msg: state.syncMsg ? { kind: state.syncMsg.kind, text: state.syncMsg.text }
            : (state.syncAutoErr ? { kind: "err", text: state.syncAutoErr } : null)
@@ -15469,6 +15659,8 @@
       case "gamemode":   if (!SOLO) { gameModeSet(!!value); settingsNotify(); } return;   // GAMEMODE-1
       case "menuicon":   if (!SOLO) { menuIconSet(String(value || "")); settingsNotify(); } return;   // MENUICON-1
       case "look":       lookSetUser(!!value); return;                     // LOOK-1
+      case "glass:strength": glassSetUser("strength", String(value || "")); return;   // GLASS-1
+      case "glass:tint":     glassSetUser("tint", String(value || "")); return;
       case "pet":
         if (window.orosPet && typeof window.orosPet.toggle === "function" &&
             !!value !== !!window.orosPet.isEnabled()) {
@@ -18907,7 +19099,7 @@
   // "Show a tip the first time I open an app": on again = every app
   // gets its tip again. The tip is the first paragraph of the app's
   // own guide under its first "##" heading ("Getting started"), from
-  // <app>/help.<en|el>.txt or i18n/de/help/<app>.txt, as plain text
+  // <app>/help.<en|el>.txt or i18n/<code>/help/<app>.txt, as plain text
   // (tipFrom, ≤ 240 characters), in a bar at the bottom with "More in
   // Help" and ×. Not for games (they have their own first-game tours),
   // Help itself, external apps, a single-app window or during the tour.
@@ -18955,7 +19147,7 @@
     return end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "") + "…";
   }
   function tipUrl(id) {
-    if (state.lang === "de") return "i18n/de/help/" + id + ".txt";
+    if (state.lang !== "en" && state.lang !== "el") return "i18n/" + state.lang + "/help/" + id + ".txt";
     return id + "/help." + (state.lang === "el" ? "el" : "en") + ".txt";
   }
   function tipMaybe(app) {
@@ -19338,7 +19530,14 @@
       lang: langBase(),
       apps: apps,
       shown: apps.filter(function (a) { return a.shown; }).map(function (a) { return a.id; }),
+      chosen: meProfiles() || [],
       done: function (r) {
+        // PRF-1: keep the choice (synced) and add the profiles' main apps
+        // to the Dock (never removes one).
+        if (r && Array.isArray(r.profiles)) meSetProfiles(r.profiles);
+        if (r && Array.isArray(r.dock) && r.dock.length && typeof L.addToDock === "function") {
+          try { L.addToDock(r.dock); } catch (e) {}
+        }
         if (r && r.hidden) {
           if (mode === "first") L.presetMenuHidden(r.hidden);
           else {
@@ -20349,7 +20548,7 @@
   // has text fields too, so it gets one.
   if (window.orosOsk) {
     window.orosOsk.attach({
-      lang: function () { return state.lang; },   // "de" picks the German layout
+      lang: function () { return state.lang; },
       toast: function (msg) { scToast("err", msg); },
       changed: function () { settingsNotify(); }
     });
@@ -20994,6 +21193,8 @@
       phone: wgIsPhone,
       phoneUrl: function () { return window.orosWidgets.model.phoneUrlOf(location); },
       qr: wgQr,
+      version: function () { return APP_VERSION; },     // AIQ-1: aiquota.js from the precache
+      strict: function () { return !!strictLevelNow(); },  // AIQ-1: Sensitive work hides the Claude API figures
       running: function () { return !!state.running; },
       open: function (id) { openAppById(id); },
       openDay: function (ymd) { window.__orosOpenCalendar("-", ymd); },

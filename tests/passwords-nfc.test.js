@@ -102,10 +102,8 @@ test("PW-K6 pmapp.js: only payment cards, CVV never filled, strings in EN/EL/DE"
   const ui = pm.slice(pm.indexOf('t("nf.read")'), pm.indexOf('card.appendChild(nfcRow)'));
   assert.ok(ui.length > 0);
   assert.doesNotMatch(ui, /inputs\.(cvv|pin)/, "the security code and PIN are never filled");
-  const de = read("i18n", "de", "passwords.js");
   for (const k of ["nf.read", "nf.done", "nf.off", "nf.timeout", "nf.unread", "nf.unavailable"]) {
     assert.equal(pm.split('"' + k + '":').length - 1, 2, k + " EN + EL");
-    assert.match(de, new RegExp('"' + k.replace(".", "\\.") + '":'), k + " DE");
   }
   for (const f of ["help.en.txt", "help.el.txt"]) assert.match(read("passwords", f), /NFC/, f);
 });

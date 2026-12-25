@@ -12,7 +12,7 @@
 //   · a bar of folder buttons (Keep on this device, on all devices,
 //     Free up space, the phone's orOS Drive app).
 // Opening a cloud file downloads it onto the disk first (fetch), then
-// Files opens it as usual. Strings EN/EL here, DE in i18n/de/files.js.
+// Files opens it as usual. Strings EN/EL here.
 // Files is the only caller: OrosFilesDrive.init(ctx) at boot.
 // ============================================================
 (function () {

@@ -99,5 +99,5 @@ test("the bar: data through textContent, icons built as nodes, shown only while 
   assert.match(s, /npIcon\(pp, st\);/);
   assert.doesNotMatch(s.slice(s.indexOf("One player bar")), /innerHTML/);
   assert.match(s, /npStart\(\);   \/\/ AUDIO-1 K3b/);
-  for (const l of ["en", "el", "de"]) assert.match(s, new RegExp(l + ": \\{[^}]*npIn: \"[^\"]+\""));
+  for (const l of ["en", "el"]) assert.match(s, new RegExp(l + ": \\{[^}]*npIn: \"[^\"]+\""));
 });
