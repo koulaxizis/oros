@@ -16616,3 +16616,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `renderMixRun` takes `OfflineAudioContext` itself. New `tests/studio-render-real.test.js` really renders a seeded three-note project in Chromium (Export WAV: RIFF with audible, unclipped samples; measure: a real LUFS); it fails without the fix.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js list change.
 - **Verified:** full `node --test tests/*.test.js` (11878 pass, 0 fail) after merging main 10.93.00; Playwright Chromium headless render. Not tested: real phone, Safari, Dropbox, the live Gate match.
+
+### 2026-12-25 — orOS 10.93.02 — Release train: one release PR, one Approve (REL-1, #1666)
+- **Why:** Chris 2026-12-24 «Ναι, και τα δύο» (Koulaxizis automation list Α6): one release PR per round and one click; version numbers on a card that stand after a day of silence unless major. Waymark's one-click line (environment Approve, first used 2026-12-24) folded in, Chris's card «Ναι, το Approve (όπως Waymark)» 2026-12-25; Chris 2026-12-25 08:32Z: no release without his Approve or written go (silence fixes numbers only).
+- **Changes:** `releases/train.json` (empty), `.github/workflows/release-train.yml` (job `check` without secrets; job `publish` in environment `release`, waits for Chris's Approve and checks it is his), `.github/scripts/release-train.js` (`--check`, `--run`: preflight, stages, skip published, never a second build, download-versions at the end), `tests/release-train.test.js` (12), tests.yml paths `releases/**` + `.github/oros-drive.env`. Part VIII "Release train", Part IX decision. RUN-RULES rule 20 (shared) / 20-21 (local).
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Needs once (Chris):** environment `release` (reviewer koulaxizis, self-review allowed, no admin bypass, main only) with secret `RELEASE_TOKEN`.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.93.01. Not tested: a real train run (needs the environment and token); no UI change.
