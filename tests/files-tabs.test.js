@@ -52,7 +52,7 @@ test("wired: menu, middle click, F3, drops, computer only", () => {
   assert.match(fnSource(SRC, "navigate"), /tabNote\(path\)/);
   assert.match(SRC, /mkItem\("", "tabs\.openNew", function \(\) \{ tabOpen\(p\.path\); \}\)/);
   assert.match(SRC, /ev\.button !== 1 \|\| !e\.dir/);
-  assert.match(SRC, /e\.key !== "F3"/);
+  assert.match(SRC, /!fk\(e, "pane"\)/);
   assert.match(fnSource(SRC, "handleDrop"), /if \(paneDrag\) \{/);
   assert.match(fnSource(SRC, "paneDropInto"), /needLocal\(paths\)/);
   assert.match(fnSource(SRC, "paneDropInto"), /performCopy\(paths, dst\); else performMove\(paths, dst\)/);
