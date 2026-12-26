@@ -52,6 +52,9 @@
 //     no lang attribute reads in the added language its common words
 //     and letters point to (langOf's cands, host.langs()); without one
 //     it is German or English as before.
+//   • READER-R4 (2026-12-26): read(sel) takes sel.onDone, called only
+//     when the text was read to its end (not on Stop or a new reading),
+//     so Reader can read a list of articles one after another.
 //
 // The pure part (section 1) is the same code as Library's
 // library/core.js speechParts / localVoice / speechText / guessLang;
@@ -490,7 +493,10 @@
     if (!parts.length) { toast("", "ra.nosel"); return false; }
     stop(true);
     st = { text: p.text, lang: lang, parts: parts, k: 0, playing: true, gen: ++gen, spoken: 0,
-           win: sel.segs ? sel.win : null, segs: sel.segs || null };
+           win: sel.segs ? sel.win : null, segs: sel.segs || null,
+           // READER-R4: told when the text was read to its end (never on
+           // Stop or a new reading), so an app can read the next one
+           onDone: typeof sel.onDone === "function" ? sel.onDone : null };
     if (p.cut) toast("", "ra.cut", { n: MAX_TEXT.toLocaleString() });
     draw();
     speak();
@@ -499,7 +505,12 @@
   }
   function speak() {
     if (!st || !st.playing) return;
-    if (st.k >= st.parts.length) { stop(); return; }
+    if (st.k >= st.parts.length) {
+      var done = st.onDone;
+      stop();
+      if (done) setTimeout(function () { call(done); }, 0);
+      return;
+    }
     var p = st.parts[st.k], my = st.gen, k = st.k;
     var nid = natural(st.lang);
     if (nid) { speakNatural(nid); return; }

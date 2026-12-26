@@ -693,3 +693,14 @@ blockquote.hl-quote { cursor: default; }
 .hl-art-title { font-weight: 700; text-align: left; overflow-wrap: anywhere; }
 .hl-note { margin: 0 0 6px 12px; font-size: 14px; opacity: .85; white-space: pre-wrap; overflow-wrap: anywhere; }
 #hl-note-text { width: 100%; box-sizing: border-box; font: inherit; }
+
+/* R5 digest */
+.dg-list { max-height: 60vh; overflow: auto; }
+.dg-group { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.dg-title { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; }
+.dg-sum { margin: 0 0 6px; line-height: 1.45; overflow-wrap: anywhere; }
+.dg-items { margin: 0 0 4px; padding-left: 18px; }
+.dg-items li { margin: 2px 0; }
+.dg-item { text-align: left; overflow-wrap: anywhere; }
+.dg-feed { font-size: 13px; opacity: .75; }
+.dg-hide { font-size: 13px; }

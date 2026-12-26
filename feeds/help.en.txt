@@ -29,8 +29,14 @@ Reader starts with the folder `From the orOS makers`: the news of orOS, NULL JSF
 ### Summarise
 The sparkle button (`Summarise`) above an article asks for a short summary: one sentence and a few key points, in the language orOS is in. It uses the AI you set up in the [Assistant](app:assistant): your own key (Claude, ChatGPT, Gemini…), a server on your computer, or the browser's built-in model. Only that article's title and text go to that provider, straight from this device; orOS has no AI key of its own. Without the Assistant set up, the button says how to do it. `Copy` copies the summary; the summary is not kept.
 
+### Digest
+The sparkle above the list (`Digest of the unread articles`) sends the titles and first lines of the list's unread articles (those of the last 24 hours, or the newest 60) to the AI you set up in the [Assistant](app:assistant), with your own key. It puts the articles of the same story together and writes a line for each story; press an article to open it. `Hide topics like this` opens a new rule with that story's words, set to mark such articles read: check it and press `Save`. `Mark them all read` marks every article of the digest read. The digest is not kept.
+
 ### Translate
 The translate button above an article opens `Translate` with the article's title and text. It translates on this device with Mozilla's models, the same as [Text Tools](app:texttools) › Translate: the first time for two languages it says how big the download is, and after that it works offline. `From` finds the language by itself; `To` remembers your last choice. `Copy` copies the translation; it is not kept.
+
+### Listen
+`Listen` (the headphones above an article) reads it aloud with the voices of this device or orOS's own natural voices, never an online voice: turn on `Read aloud` in Settings › Accessibility first. The headphones above the list read its articles one after another, like a podcast: each opens as its turn comes and is marked read. Pause, skip a sentence, change the speed or stop on the Read aloud bar; Stop ends the list.
 
 ### Any page in Read later
 In `Add a feed`, type a page's address and press `Keep this page in Read later`, or send a link from another app with `Send to` › `Reader`. Reader keeps the page's text on this device and the page in `Read later` on all your devices (the others fetch its text when you open it there). Highlight it like any article.

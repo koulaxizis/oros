@@ -124,6 +124,12 @@
       "add.toSettings": "Settings",
       "later.btn": "Keep this page in Read later", "later.loading": "Fetching the page…", "later.done": "Kept in Read later.",
       "later.had": "Already in Read later.", "later.noText": "Kept in Read later (its text could not be read; open it from the link).",
+      "ls.btn": "Listen", "ls.all": "Listen to these articles, one after another", "ls.none": "There is no text to listen to yet.",
+      "ls.queue": "Listening to {n} articles. Stop on the Read aloud bar ends it.", "ls.end": "That was the last article.",
+      "dg.btn": "Digest of the unread articles", "dg.title": "Digest", "dg.few": "There are too few unread articles for a digest.",
+      "dg.asking": "Asking {name} about {n} unread articles…", "dg.from": "{n} unread articles, grouped by {name}. Check what matters in the articles themselves.",
+      "dg.bad": "The answer could not be read. Try again.", "dg.markAll": "Mark them all read", "dg.marked": "{n} articles marked read.",
+      "dg.hide": "Hide topics like this",
       "hl.mark": "Highlight:", "hl.withNote": "With a note", "hl.done": "Highlighted.", "hl.full": "The list of highlights is full.",
       "hl.color.y": "Yellow", "hl.color.g": "Green", "hl.color.b": "Blue", "hl.color.p": "Pink",
       "hl.title": "Highlight", "hl.colorLbl": "Colour", "hl.note": "Note", "hl.delete": "Delete", "hl.deleted": "Highlight deleted.",
@@ -291,6 +297,12 @@
       "add.toSettings": "Ρυθμίσεις",
       "later.btn": "Κράτα αυτή τη σελίδα για αργότερα", "later.loading": "Λήψη της σελίδας…", "later.done": "Κρατήθηκε για αργότερα.",
       "later.had": "Είναι ήδη στα «Για αργότερα».", "later.noText": "Κρατήθηκε για αργότερα (το κείμενό της δεν διαβάστηκε· άνοιξέ τη από τον σύνδεσμο).",
+      "ls.btn": "Ακρόαση", "ls.all": "Άκου αυτά τα άρθρα, το ένα μετά το άλλο", "ls.none": "Δεν υπάρχει ακόμη κείμενο για ακρόαση.",
+      "ls.queue": "Ακρόαση {n} άρθρων. Η Διακοπή στη μπάρα της Ανάγνωσης φωναχτά τη σταματά.", "ls.end": "Αυτό ήταν το τελευταίο άρθρο.",
+      "dg.btn": "Σύνοψη των αδιάβαστων", "dg.title": "Σύνοψη", "dg.few": "Υπάρχουν πολύ λίγα αδιάβαστα άρθρα για σύνοψη.",
+      "dg.asking": "Ρωτάω το {name} για {n} αδιάβαστα άρθρα…", "dg.from": "{n} αδιάβαστα άρθρα, ομαδοποιημένα από το {name}. Έλεγξε ό,τι μετράει στα ίδια τα άρθρα.",
+      "dg.bad": "Η απάντηση δεν διαβάστηκε. Δοκίμασε ξανά.", "dg.markAll": "Σημείωσέ τα όλα ως διαβασμένα", "dg.marked": "{n} άρθρα σημειώθηκαν ως διαβασμένα.",
+      "dg.hide": "Κρύψε θέματα σαν αυτό",
       "hl.mark": "Επισήμανση:", "hl.withNote": "Με σημείωση", "hl.done": "Έγινε επισήμανση.", "hl.full": "Η λίστα επισημάνσεων γέμισε.",
       "hl.color.y": "Κίτρινο", "hl.color.g": "Πράσινο", "hl.color.b": "Μπλε", "hl.color.p": "Ροζ",
       "hl.title": "Επισήμανση", "hl.colorLbl": "Χρώμα", "hl.note": "Σημείωση", "hl.delete": "Διαγραφή", "hl.deleted": "Η επισήμανση διαγράφηκε.",
@@ -437,6 +449,7 @@
     clockOn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="var(--panel-bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
     dot: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>',
     dotOn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>',
+    listen: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>',
     ext: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
     link: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
     chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
@@ -1471,6 +1484,18 @@
       mk.addEventListener("click", markAllDialog);
       tools.appendChild(mk);
     }
+    if (!saved && !(search && search.q) && unread >= 2) {
+      var dg = svgBtn("icon-btn sm", UI.spark, t("dg.btn"));
+      dg.id = "digest-btn";
+      dg.addEventListener("click", function () { digestDialog(listItems()); });
+      tools.appendChild(dg);
+    }
+    if (items.length && readHost()) {
+      var la = svgBtn("icon-btn sm", UI.listen, t("ls.all"));
+      la.id = "listen-all";
+      la.addEventListener("click", function () { listenList(listItems()); });
+      tools.appendChild(la);
+    }
     if (!(search && search.q) && (k === "feed" || k === "folder" || k === "tag" || k === "watch")) {
       var ed = svgBtn("icon-btn sm", UI.dots, t("btn.edit"));
       ed.addEventListener("click", function () {
@@ -1769,6 +1794,12 @@
     bSum.id = "sum-btn";
     bSum.addEventListener("click", function () { summarise(openItem.id); });
     acts.appendChild(bSum);
+    if (readHost()) {
+      var bLs = svgBtn("icon-btn" + (listenQ && listenQ.cur === openItem.id ? " on" : ""), UI.listen, t("ls.btn"));
+      bLs.id = "listen-btn";
+      bLs.addEventListener("click", function () { listenQ = null; listenOpen(); });
+      acts.appendChild(bLs);
+    }
     var bTr = svgBtn("icon-btn", UI.lang, t("tr.btn"));
     bTr.id = "tr-btn";
     bTr.addEventListener("click", translateArticle);
@@ -2282,6 +2313,147 @@
     var html = openItem.mode === "full" && openItem.full ? openItem.full.html
       : (openItem.body && openItem.body.html) || C.escHtml(it.sum || it.snip || "");
     return C.textOf(html);
+  }
+  // ---------- R4: listen (READER-R4) ----------
+  // The shell's Read aloud (readaloud.js) reads the article with this
+  // device's own voices (rule 30: local voices and orOS's natural
+  // voices only). "Listen to these" reads the list one article after
+  // another, like a podcast queue: each one opens (and so is read) as
+  // its turn comes; Stop on the Read aloud bar ends the queue.
+  var listenQ = null;   // { ids, k, cur }
+  var LISTEN_MAX = 50;
+  function readHost() {
+    try {
+      var r = window.parent && window.parent !== window ? window.parent.orosRead : null;
+      return r && typeof r.read === "function" ? r : null;
+    } catch (e) { return null; }
+  }
+  function listenText() {
+    var text = articlePlain();
+    var it = (openItem && (openItem.head || openItem.saved || itemOf(openItem.id))) || {};
+    var feed = openItem ? C.feedById(data, openItem.feed) : null;
+    var head = [it.title, feed && feed.title].filter(Boolean).join(". ");
+    // a title alone is read too (a feed that sends only titles)
+    return ((head ? head + "." : "") + (text ? "\n\n" + text : "")).trim();
+  }
+  // Read the open article once its text is here (it loads after open).
+  function listenOpen(tries) {
+    var r = readHost();
+    if (!r || !openItem) return;
+    if (openItem.loading || openItem.fullState === "loading") {
+      if ((tries || 0) < 40) setTimeout(function () { listenOpen((tries || 0) + 1); }, 150);
+      return;
+    }
+    var id = openItem.id, text = listenText();
+    if (!text) { if (listenQ) listenNext(); else showToast(t("ls.none")); return; }
+    if (listenQ) listenQ.cur = id;
+    r.read({ text: text.slice(0, 20000), lang: "", app: "feeds", onDone: function () {
+      if (listenQ && listenQ.cur === id) listenNext();
+    } });
+    renderReader();
+  }
+  function listenList(items) {
+    var ids = items.map(function (x) { return x.id; }).slice(0, LISTEN_MAX);
+    if (!ids.length) return;
+    listenQ = { ids: ids, k: -1, cur: "" };
+    if (ids.length > 1) showToast(t("ls.queue", { n: ids.length }));
+    listenNext();
+  }
+  function listenNext() {
+    if (!listenQ) return;
+    listenQ.k++;
+    if (listenQ.k >= listenQ.ids.length) { listenQ = null; showToast(t("ls.end")); if (openItem) renderReader(); return; }
+    var id = listenQ.ids[listenQ.k];
+    if (!itemOf(id)) { listenNext(); return; }
+    openArticle(id);
+    listenOpen();
+  }
+  // ---------- R5: the daily digest (READER-R5) ----------
+  // The unread articles of the list (last 24 hours, or the newest 60)
+  // go to the user's own AI (the Assistant's choice, as Summarise);
+  // it groups the same story and writes a line for each. Shown with
+  // textContent only; nothing is kept. "Hide topics like this" opens
+  // a rule (mark read) with the group's words, for the user to check.
+  var DAY = 24 * 3600 * 1000;
+  function digestItems(items) {
+    var unread = items.filter(function (h) { return !C.isRead(data, h); });
+    var day = unread.filter(function (h) { return h.date && h.date >= now() - DAY; });
+    return (day.length >= 3 ? day : unread).slice(0, S.DIGEST_MAX);
+  }
+  function digestDialog(items) {
+    var list = digestItems(items);
+    if (list.length < 2) { showToast(t("dg.few")); return; }
+    var AI = window.orosFeedsAI;
+    if (!AI) { aiSetupDialog(); return; }
+    AI.ready().then(function (cf) {
+      if (!cf) { aiSetupDialog(); return; }
+      var dlg = makeDialog("dg-dlg");
+      dlg.classList.add("wide");
+      dlg.appendChild(el("h2", "dlg-title", t("dg.title")));
+      var status = el("p", "dlg-hint", t("dg.asking", { name: cf.name, n: list.length }));
+      status.id = "dg-status";
+      dlg.appendChild(status);
+      var box = el("div", "dg-list");
+      dlg.appendChild(box);
+      var acts = el("div", "dlg-actions");
+      var ctl = new AbortController();
+      var close = button(t("dlg.close"), "", function () { ctl.abort(); dlg.close(); });
+      acts.appendChild(close);
+      var mk = button(t("dg.markAll"), "primary", function () {
+        if (C.markItems(data, list, 1, now())) { saveData(); recount(); renderSide(); renderList(); }
+        dlg.close();
+        showToast(t("dg.marked", { n: list.length }));
+      });
+      mk.id = "dg-mark";
+      mk.hidden = true;
+      acts.appendChild(mk);
+      dlg.appendChild(acts);
+      dlg.addEventListener("close", function () { ctl.abort(); });
+      document.body.appendChild(dlg);
+      dlg.showModal();
+      var q = S.digestPrompt(list.map(function (h) {
+        var f = C.feedById(data, h.feed);
+        return { title: h.title, feed: f ? f.title : "", snip: h.snip || h.sum || "" };
+      }), LANG);
+      AI.ask(cf, q, ctl.signal, function () {}, function (alt) {
+        status.textContent = t("dg.asking", { name: alt.name, n: list.length });
+      }).then(function (txt) {
+        var groups = S.parseDigest(txt, q.n);
+        if (!groups) { status.textContent = t("dg.bad"); return; }
+        status.textContent = t("dg.from", { name: cf.name, n: list.length });
+        groups.forEach(function (g) {
+          var sec = el("section", "dg-group");
+          sec.appendChild(el("h3", "dg-title", g.title));
+          if (g.summary) sec.appendChild(el("p", "dg-sum", g.summary));
+          var ul = el("ul", "dg-items");
+          g.items.forEach(function (k) {
+            var h = list[k], f = C.feedById(data, h.feed);
+            var li = el("li");
+            var b = el("button", "link-btn dg-item", h.title || h.link || "");
+            b.type = "button";
+            b.addEventListener("click", function () { dlg.close(); openSearchTarget({ item: h.id }); });
+            li.appendChild(b);
+            if (f) li.appendChild(el("span", "dg-feed", " · " + f.title));
+            ul.appendChild(li);
+          });
+          sec.appendChild(ul);
+          if (g.words) {
+            var hide = el("button", "link-btn dg-hide", t("dg.hide"));
+            hide.type = "button";
+            hide.addEventListener("click", function () {
+              dlg.close();
+              ruleDialog(null, { name: g.title.slice(0, 60), q: g.words, "in": "title", act: "read" });
+            });
+            sec.appendChild(hide);
+          }
+          box.appendChild(sec);
+        });
+        mk.hidden = false;
+      }, function (e) {
+        if (ctl.signal.aborted) return;
+        status.textContent = AI.errorText(e, cf, t);
+      });
+    });
   }
   function summarise(id) {
     if (!openItem || openItem.id !== id) return;
