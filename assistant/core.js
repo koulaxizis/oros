@@ -3048,6 +3048,7 @@
       "with key, nothing is added when the file already holds that key, so a retry never doubles it); mode edit changes old_text, which must be found exactly once then, into new_text. " +
       "Both work on text files up to 1 MB (not json, xml, html, svg, ics, vcf, eml) and keep the old content in Files' Trash. " +
       "Through orOS Gate, upload (from files_upload) instead of text writes a file of any kind: a new one, or with mode replace and if_version the new content of a file that is there (the old one to Files' Trash, as above). " +
+      "from instead of text converts a picture: from is a picture on the orOS disk (jpg, jfif, png, webp, gif, bmp, avif, ico) and path the new file, ending in .jpg, .png or .webp (the kind made); the original stays as it is, e.g. a .jfif or .avif that an app does not take becomes a .jpg it does. " +
       "The user may be asked first. The owner is notified of the change and can undo it." + FILES_WHERE,
     params: {
       type: "object",
@@ -3055,6 +3056,8 @@
         path: { type: "string", description: "The file, e.g. \"Drive/ckdesktop/Instagram/Αποφθέγματα/2026-11-14.md\"." },
         text: { type: "string", description: "The whole content of the file (append: the text to add, at most 64 KB)." },
         upload: { type: "string", description: "Through orOS Gate, instead of text: the id files_upload gave, once its file was PUT there (any kind of file): a new file, or with mode replace and if_version the file's new content, the old one to Files' Trash." },
+        from: { type: "string", description: "Instead of text: a picture on the orOS disk to convert into path's kind (.jpg, .png or .webp); a new file, the picture itself stays." },
+        quality: { type: "number", description: "from with .jpg or .webp: 50–100 (default 92)." },
         mode: { type: "string", enum: ["create", "replace", "append", "edit"], description: "create (default), replace, append or edit." },
         if_version: { type: "string", description: "replace: the version the file had when read." },
         key: { type: "string", description: "append: a short text the added text holds (e.g. an entry id); when the file already holds it, nothing is added." },
@@ -3421,7 +3424,7 @@
   // Publisher P3b: a book cover set up in Layout (layout/cover.js, the
   // deep link { cover }). The card names the pictures; the user opens
   // the Book cover window there, where everything stays editable.
-  var COVER_PIC = /\.(jpe?g|png|webp|gif)$/i;
+  var COVER_PIC = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif)$/i;
   var COVER_SIZES = ["105x170", "120x190", "125x190", "130x200", "135x210", "140x210", "148x210", "150x230", "170x240", "210x297", "215x215"];
   var TOOL_COVER = {
     name: "book_cover",
@@ -4152,7 +4155,7 @@
   // print PDF" (layout/rebuild.js), run on the device when the user
   // presses the card's button. The model never gets the files, only the
   // report, which comes back into the card's result.
-  var RB_PICS = /\.(jpe?g|png|webp|tiff?|gif)$/i, RB_TEXT = /\.(txt|md|markdown|html?)$/i, RB_AF = /\.af$/i, RB_MAX = 400;
+  var RB_PICS = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|tiff?|gif)$/i, RB_TEXT = /\.(txt|md|markdown|html?)$/i, RB_AF = /\.af$/i, RB_MAX = 400;
   var TOOL_REBUILD = {
     name: "rebuild_in_layout",
     description: "Rebuild a printed book, magazine or brochure in Layout from its print PDF: the result is a new, editable Layout document " +
@@ -4364,7 +4367,7 @@
   ];
   var BOOK_SECTIONS = ["prologue", "thanks", "notes", "bio", "links"], BOOK_AT = ["front", "back", "out"];
   var BOOK_PARTS = ["body", "title", "part", "toc", "colophon", "thanks", "links", "ded", "cap"];
-  var BOOK_PICS = /\.(jpe?g|png|webp|gif)$/i, BOOK_PICS_MAX = 300;
+  var BOOK_PICS = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif)$/i, BOOK_PICS_MAX = 300;
   var TOOL_HS_LEARN = {
     name: "learn_house_style",
     description: "Learn a house style in Layout from earlier books of a series that are Layout documents (rebuilt from print PDFs, opened from Scribus files or made in Layout; " +
@@ -4702,7 +4705,7 @@
     var body = /^local:/i.test(img) ? img.slice(6) : img.indexOf("/internal/") === 0 ? img.slice(10) : null;
     if (!img || img.length > 1030 || body === null || /[\\\u0000-\u001f\u007f]/.test(img) || body.split("/").some(function (x) { return !x || x === "." || x === ".."; }))
       return bad("image: a picture's /internal/… path on the orOS disk or local:<root>/<path>.");
-    if (!/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(img)) return bad("image must be a JPG, PNG, WebP, GIF, BMP or AVIF picture.");
+    if (!/\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif|bmp|avif)$/i.test(img)) return bad("image must be a JPG (or JFIF), PNG, WebP, GIF, BMP or AVIF picture.");
     var slot = a.slot === undefined || a.slot === "" ? "" : String(a.slot);
     if (slot && !/^[a-zA-Z]{1,12}$/.test(slot)) return bad("slot: front, back, spine, wrap or a product's own place.");
     var fmt = a.format === undefined || a.format === "" ? "" : String(a.format);
@@ -5910,6 +5913,9 @@
       lines.push("Items in several apps have labels or tags (events, tasks, cards, contacts, notes, bookmarks); each search result lists its labels. For questions about labels (which items have one, which have none) call search_data with label (\"none\" = no label), never guess from titles.");
       // AS-STRUCT: the real names of an app's groups, never guessed.
       lines.push("Before you name or use a list, notebook, folder, board, label or shelf of an app (To-Do, Notes, Bookmarks, Contacts, Media Shelf, Library, Kanban), get its real names with app_summary for that app; never guess a name, and never put an item somewhere else than where the user asked. If the name the user gave is not there, say so and list the ones that are.");
+      // CANDO-1 (Chris 2026-12-26: «I can't convert it» while files_write could)
+      lines.push("Before you tell the user you can't do something, or ask them to do a step by hand, look through your tools: when one of them can do the step (convert a file, write it, move it, read it), do it yourself and say what you did. Say you can't only when no tool can, and then say which app or step does it.");
+      if (opts.diskWrite) lines.push("When an app refuses a picture because of its kind (a .jfif, .avif, .bmp, .gif or other), make a copy it takes with files_write from (e.g. from \"…/cover.jfif\", path \"…/cover.jpg\") and use the copy; the original stays. Never tell the user that you can't write pictures or convert them.");
       if (opts.apps.some(function (a) { return /\(calendar\)$/.test(a); })) {
         lines.push("For Calendar, app_summary also counts the events of each label and lists them by label or month.");
       }

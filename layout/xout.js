@@ -698,7 +698,7 @@
     doc.items.forEach(function (it) {
       if (it.t !== "img" || !it.a || out[it.a]) return;
       var ext = /\.png$/i.test(it.a) ? ".png" : ".jpg";
-      var b = String(it.nm || "").split(/[\\\/]/).pop().replace(/[\u0000-\u001f:*?"<>|]+/g, " ").replace(/\.(jpe?g|png|gif|webp|tiff?|bmp|psd|heic)$/i, "").trim().slice(0, 80) || it.a.slice(0, 12);
+      var b = String(it.nm || "").split(/[\\\/]/).pop().replace(/[\u0000-\u001f:*?"<>|]+/g, " ").replace(/\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|gif|webp|tiff?|bmp|psd|heic)$/i, "").trim().slice(0, 80) || it.a.slice(0, 12);
       var n = b + ext, k = 2;
       while (used[n.toLowerCase()]) n = b + " (" + k++ + ")" + ext;
       used[n.toLowerCase()] = 1;

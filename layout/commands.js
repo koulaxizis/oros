@@ -688,7 +688,7 @@
     if (steps.some(function (st) { return st.op === "place" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "place: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
     if (steps.some(function (st) { return st.op === "importtext" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "importtext: path is a file on the orOS disk (as files_list shows it) or local:<root>/…" };
     if (steps.some(function (st) { return st.op === "importtext" && !/\.(txt|md|markdown|text)$/i.test(String(st.path).trim()); })) return { ok: false, err: "importtext: path is a .txt or .md file" };
-    if (steps.some(function (st) { return st.op === "place" && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "place: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
+    if (steps.some(function (st) { return st.op === "place" && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "place: path is a picture file (.jpg, .jfif, .png, .webp, .gif, .tif or the other kinds images takes; another kind: make a .jpg copy first with files_write from)" };
     // E5: a focal point or an offset, not both; alt is one picture's
     var picBad = "";
     steps.forEach(function (st) {
@@ -704,7 +704,7 @@
     if (picBad) return { ok: false, err: picBad };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !st.frame; })) return { ok: false, err: "picture with path needs frame (the ids of the picture frames whose file it replaces)" };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "picture: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
-    if (steps.some(function (st) { return st.op === "picture" && st.path && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "picture: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
+    if (steps.some(function (st) { return st.op === "picture" && st.path && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "picture: path is a picture file (.jpg, .jfif, .png, .webp, .gif, .tif or the other kinds images takes; another kind: make a .jpg copy first with files_write from)" };
     if (steps.some(function (st) { return st.op === "spine" && !(st.mm >= 0) && !(st.book_pages > 0); })) return { ok: false, err: "spine needs mm (the spine's width in mm) or book_pages (with paper or sheet)" };
     if (steps.some(function (st) { return st.op === "spine" && st.mm < 0 && st.book_pages > 0 && !st.paper && !(st.sheet > 0); })) return { ok: false, err: "spine with book_pages needs paper (e.g. silk150) or sheet (mm per sheet)" };
     var gb = steps.filter(function (st) { return st.op === "group"; }).map(function (st) {

@@ -296,6 +296,8 @@ With web search on, ask "is noxpress.tech up?", "what are the MX records of glar
 ## Exact sums
 For totals, VAT, percentages, dates and loans the assistant uses the formulas of [Spreadsheet](app:spreadsheet) instead of counting in its head ("what is 24% VAT on these 38 lines?", "how many working days in December?"). It can also give the SHA-256 of a file on the orOS disk, to check a download; Claude can ask for it through orOS Gate too, in Claude's folders, while orOS is open.
 
+The assistant can also make a copy of a picture in another kind on the orOS disk: a .jfif, .avif, .bmp, .gif or .png becomes a .jpg, .png or .webp next to it ("make that .jfif a .jpg"). The original stays as it is, the copy is a new file you can undo, and Claude can do the same through orOS Gate. Layout itself takes .jfif pictures as the JPEG they are.
+
 ## Text from pictures and scans
 The assistant reads the text of a picture or a scanned PDF on the orOS disk on your device (Greek and English), also in a routine ("what is the total on the receipt in Drive/Scans?"). In a PDF it reads the pages that are scans and leaves pages with their own text as they are: the first 5 such pages, or up to 15 when you ask for more. Pictures in orOS Drive's folders that are in the cloud only are fetched first (up to 60 MB). Nothing leaves your device for this.
 
