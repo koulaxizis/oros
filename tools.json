@@ -1418,13 +1418,11 @@
       "guide": "tool-darktable",
       "what": {
         "en": "A raw photo developer and photo library you use by itself on this computer.",
-        "el": "Εμφάνιση φωτογραφιών raw και βιβλιοθήκη φωτογραφιών που τη χρησιμοποιείς μόνη της σε αυτόν τον υπολογιστή.",
-        "de": "Ein Raw-Entwickler und eine Fotobibliothek, die du allein auf diesem Computer nutzt."
+        "el": "Εμφάνιση φωτογραφιών raw και βιβλιοθήκη φωτογραφιών που τη χρησιμοποιείς μόνη της σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Developing raw files with the camera's own profiles, lens corrections and thousands of photos at once.",
-        "el": "Εμφάνιση αρχείων raw με τα προφίλ της κάθε μηχανής, διορθώσεις φακού και χιλιάδες φωτογραφίες μαζί.",
-        "de": "Raw-Dateien mit den Profilen der Kamera, Objektivkorrekturen und tausenden Fotos auf einmal entwickeln."
+        "el": "Εμφάνιση αρχείων raw με τα προφίλ της κάθε μηχανής, διορθώσεις φακού και χιλιάδες φωτογραφίες μαζί."
       },
       "used": [],
       "mark": [
@@ -1440,13 +1438,11 @@
       "guide": "tool-displaycal",
       "what": {
         "en": "Calibrates this computer's screen with a colorimeter, so colours look right.",
-        "el": "Βαθμονομεί την οθόνη αυτού του υπολογιστή με χρωματόμετρο, ώστε τα χρώματα να φαίνονται σωστά.",
-        "de": "Kalibriert den Bildschirm dieses Computers mit einem Colorimeter, damit Farben stimmen."
+        "el": "Βαθμονομεί την οθόνη αυτού του υπολογιστή με χρωματόμετρο, ώστε τα χρώματα να φαίνονται σωστά."
       },
       "gap": {
         "en": "Measuring the screen with a colorimeter and making its colour profile; a browser cannot do that.",
-        "el": "Μέτρηση της οθόνης με χρωματόμετρο και δημιουργία του προφίλ χρώματός της· ένας browser δεν μπορεί.",
-        "de": "Den Bildschirm mit einem Colorimeter messen und sein Farbprofil erstellen; ein Browser kann das nicht."
+        "el": "Μέτρηση της οθόνης με χρωματόμετρο και δημιουργία του προφίλ χρώματός της· ένας browser δεν μπορεί."
       },
       "used": [],
       "mark": [
@@ -1462,13 +1458,11 @@
       "guide": "tool-obs-studio",
       "what": {
         "en": "Records the screen and cameras in scenes and streams live, used by itself on this computer.",
-        "el": "Καταγράφει οθόνη και κάμερες σε σκηνές και κάνει ζωντανή μετάδοση, μόνο του σε αυτόν τον υπολογιστή.",
-        "de": "Nimmt Bildschirm und Kameras in Szenen auf und streamt live, allein auf diesem Computer."
+        "el": "Καταγράφει οθόνη και κάμερες σε σκηνές και κάνει ζωντανή μετάδοση, μόνο του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Live streaming to a platform and scenes with several cameras, screens and sources mixed at once.",
-        "el": "Ζωντανή μετάδοση σε πλατφόρμα και σκηνές με πολλές κάμερες, οθόνες και πηγές μαζί.",
-        "de": "Live-Streaming zu einer Plattform und Szenen mit mehreren Kameras, Bildschirmen und Quellen zugleich."
+        "el": "Ζωντανή μετάδοση σε πλατφόρμα και σκηνές με πολλές κάμερες, οθόνες και πηγές μαζί."
       },
       "used": [],
       "mark": [
@@ -1484,13 +1478,11 @@
       "guide": "tool-fontforge",
       "what": {
         "en": "Draws and edits fonts, used by itself on this computer.",
-        "el": "Σχεδιάζει και επεξεργάζεται γραμματοσειρές, μόνο του σε αυτόν τον υπολογιστή.",
-        "de": "Zeichnet und bearbeitet Schriften, allein auf diesem Computer."
+        "el": "Σχεδιάζει και επεξεργάζεται γραμματοσειρές, μόνο του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Making or fixing a font: drawing letters, adding missing Greek letters, spacing and kerning.",
-        "el": "Δημιουργία ή διόρθωση γραμματοσειράς: σχέδιο γραμμάτων, ελληνικά που λείπουν, διαστήματα και kerning.",
-        "de": "Eine Schrift erstellen oder reparieren: Buchstaben zeichnen, fehlende griechische Zeichen ergänzen, Abstände und Kerning."
+        "el": "Δημιουργία ή διόρθωση γραμματοσειράς: σχέδιο γραμμάτων, ελληνικά που λείπουν, διαστήματα και kerning."
       },
       "used": [],
       "mark": [
@@ -1506,13 +1498,11 @@
       "guide": "tool-freecad",
       "what": {
         "en": "Designs exact 3D parts with measurements, used by itself on this computer.",
-        "el": "Σχεδιάζει ακριβή τρισδιάστατα κομμάτια με διαστάσεις, μόνο του σε αυτόν τον υπολογιστή.",
-        "de": "Konstruiert genaue 3D-Teile mit Maßen, allein auf diesem Computer."
+        "el": "Σχεδιάζει ακριβή τρισδιάστατα κομμάτια με διαστάσεις, μόνο του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Parts with exact measurements: brackets, boxes, spare parts for 3D printing or CNC.",
-        "el": "Κομμάτια με ακριβείς διαστάσεις: βάσεις, κουτιά, ανταλλακτικά για τρισδιάστατη εκτύπωση ή CNC.",
-        "de": "Teile mit genauen Maßen: Halter, Gehäuse, Ersatzteile für 3D-Druck oder CNC."
+        "el": "Κομμάτια με ακριβείς διαστάσεις: βάσεις, κουτιά, ανταλλακτικά για τρισδιάστατη εκτύπωση ή CNC."
       },
       "used": [],
       "mark": [
@@ -1528,13 +1518,11 @@
       "guide": "tool-prusaslicer",
       "what": {
         "en": "Turns a 3D model into instructions for a 3D printer, used by itself on this computer.",
-        "el": "Μετατρέπει ένα τρισδιάστατο μοντέλο σε οδηγίες για τρισδιάστατο εκτυπωτή, μόνο του σε αυτόν τον υπολογιστή.",
-        "de": "Macht aus einem 3D-Modell Anweisungen für einen 3D-Drucker, allein auf diesem Computer."
+        "el": "Μετατρέπει ένα τρισδιάστατο μοντέλο σε οδηγίες για τρισδιάστατο εκτυπωτή, μόνο του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Slicing a model for a 3D printer (layers, supports, G-code); a browser cannot drive the printer.",
-        "el": "Τεμαχισμός μοντέλου για τρισδιάστατο εκτυπωτή (στρώσεις, στηρίγματα, G-code)· ένας browser δεν οδηγεί τον εκτυπωτή.",
-        "de": "Ein Modell für einen 3D-Drucker slicen (Schichten, Stützen, G-Code); ein Browser steuert den Drucker nicht."
+        "el": "Τεμαχισμός μοντέλου για τρισδιάστατο εκτυπωτή (στρώσεις, στηρίγματα, G-code)· ένας browser δεν οδηγεί τον εκτυπωτή."
       },
       "used": [],
       "mark": [
@@ -1550,13 +1538,11 @@
       "guide": "tool-kicad",
       "what": {
         "en": "Draws electronic circuits and the boards they are made on, used by itself on this computer.",
-        "el": "Σχεδιάζει ηλεκτρονικά κυκλώματα και τις πλακέτες τους, μόνο του σε αυτόν τον υπολογιστή.",
-        "de": "Zeichnet elektronische Schaltungen und ihre Platinen, allein auf diesem Computer."
+        "el": "Σχεδιάζει ηλεκτρονικά κυκλώματα και τις πλακέτες τους, μόνο του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Circuit diagrams and printed circuit boards with files a board maker accepts (Gerber).",
-        "el": "Ηλεκτρικά διαγράμματα και τυπωμένες πλακέτες με αρχεία που δέχεται ένας κατασκευαστής (Gerber).",
-        "de": "Schaltpläne und Leiterplatten mit Dateien, die ein Platinenhersteller annimmt (Gerber)."
+        "el": "Ηλεκτρικά διαγράμματα και τυπωμένες πλακέτες με αρχεία που δέχεται ένας κατασκευαστής (Gerber)."
       },
       "used": [],
       "mark": [
@@ -1572,13 +1558,11 @@
       "guide": "tool-vscodium",
       "what": {
         "en": "A full code editor with extensions and a terminal, used by itself on this computer.",
-        "el": "Πλήρης επεξεργαστής κώδικα με επεκτάσεις και τερματικό, μόνος του σε αυτόν τον υπολογιστή.",
-        "de": "Ein vollständiger Code-Editor mit Erweiterungen und Terminal, allein auf diesem Computer."
+        "el": "Πλήρης επεξεργαστής κώδικα με επεκτάσεις και τερματικό, μόνος του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Big projects with a debugger, language servers, extensions and a terminal on this computer.",
-        "el": "Μεγάλα έργα με debugger, language servers, επεκτάσεις και τερματικό σε αυτόν τον υπολογιστή.",
-        "de": "Große Projekte mit Debugger, Language Servern, Erweiterungen und Terminal auf diesem Computer."
+        "el": "Μεγάλα έργα με debugger, language servers, επεκτάσεις και τερματικό σε αυτόν τον υπολογιστή."
       },
       "used": [],
       "mark": [
@@ -1594,13 +1578,11 @@
       "guide": "tool-retroarch",
       "what": {
         "en": "Plays games of old consoles and computers that you own, used by itself on this computer.",
-        "el": "Παίζει παιχνίδια παλιών κονσολών και υπολογιστών που έχεις, μόνο του σε αυτόν τον υπολογιστή.",
-        "de": "Spielt Spiele alter Konsolen und Computer, die du besitzt, allein auf diesem Computer."
+        "el": "Παίζει παιχνίδια παλιών κονσολών και υπολογιστών που έχεις, μόνο του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Old console and home computer games from your own cartridges and discs.",
-        "el": "Παιχνίδια παλιών κονσολών και οικιακών υπολογιστών από τις δικές σου κασέτες και δίσκους.",
-        "de": "Spiele alter Konsolen und Heimcomputer von deinen eigenen Modulen und Discs."
+        "el": "Παιχνίδια παλιών κονσολών και οικιακών υπολογιστών από τις δικές σου κασέτες και δίσκους."
       },
       "used": [],
       "mark": [
@@ -1616,13 +1598,11 @@
       "guide": "tool-prism-launcher",
       "what": {
         "en": "Starts Minecraft: Java Edition with separate worlds and mods, used by itself on this computer.",
-        "el": "Ξεκινά το Minecraft: Java Edition με χωριστούς κόσμους και mods, μόνο του σε αυτόν τον υπολογιστή.",
-        "de": "Startet Minecraft: Java Edition mit getrennten Welten und Mods, allein auf diesem Computer."
+        "el": "Ξεκινά το Minecraft: Java Edition με χωριστούς κόσμους και mods, μόνο του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "Minecraft: Java Edition with several versions and mod packs side by side.",
-        "el": "Minecraft: Java Edition με πολλές εκδόσεις και πακέτα mods δίπλα δίπλα.",
-        "de": "Minecraft: Java Edition mit mehreren Versionen und Modpacks nebeneinander."
+        "el": "Minecraft: Java Edition με πολλές εκδόσεις και πακέτα mods δίπλα δίπλα."
       },
       "used": [],
       "mark": [
@@ -1638,13 +1618,11 @@
       "guide": "tool-qgis",
       "what": {
         "en": "A full geographic information system for map layers and spatial data, used by itself on this computer.",
-        "el": "Πλήρες γεωγραφικό σύστημα πληροφοριών για επίπεδα χαρτών και χωρικά δεδομένα, μόνο του σε αυτόν τον υπολογιστή.",
-        "de": "Ein vollständiges Geoinformationssystem für Kartenebenen und Raumdaten, allein auf diesem Computer."
+        "el": "Πλήρες γεωγραφικό σύστημα πληροφοριών για επίπεδα χαρτών και χωρικά δεδομένα, μόνο του σε αυτόν τον υπολογιστή."
       },
       "gap": {
         "en": "GIS work: shapefiles and GeoPackages, projections, spatial analysis and print-ready map layouts.",
-        "el": "Εργασία GIS: shapefiles και GeoPackages, προβολές, χωρική ανάλυση και χάρτες έτοιμοι για εκτύπωση.",
-        "de": "GIS-Arbeit: Shapefiles und GeoPackages, Projektionen, Raumanalyse und druckfertige Kartenlayouts."
+        "el": "Εργασία GIS: shapefiles και GeoPackages, προβολές, χωρική ανάλυση και χάρτες έτοιμοι για εκτύπωση."
       },
       "used": [],
       "mark": [
@@ -1660,13 +1638,11 @@
       "guide": "tool-nvda",
       "what": {
         "en": "A screen reader for Windows that reads everything on the screen aloud and on braille displays.",
-        "el": "Αναγνώστης οθόνης για τα Windows που διαβάζει δυνατά όλα όσα είναι στην οθόνη και σε οθόνες braille.",
-        "de": "Ein Screenreader für Windows, der alles auf dem Bildschirm vorliest und auf Braillezeilen ausgibt."
+        "el": "Αναγνώστης οθόνης για τα Windows που διαβάζει δυνατά όλα όσα είναι στην οθόνη και σε οθόνες braille."
       },
       "gap": {
         "en": "Reading every Windows program aloud, not only orOS, with braille displays.",
-        "el": "Ανάγνωση κάθε προγράμματος των Windows δυνατά, όχι μόνο του orOS, και σε οθόνες braille.",
-        "de": "Jedes Windows-Programm vorlesen, nicht nur orOS, auch auf Braillezeilen."
+        "el": "Ανάγνωση κάθε προγράμματος των Windows δυνατά, όχι μόνο του orOS, και σε οθόνες braille."
       },
       "used": [],
       "mark": [
@@ -1682,13 +1658,11 @@
       "guide": "tool-veracrypt",
       "what": {
         "en": "Makes encrypted containers and drives that open as a disk with your password, used by itself on Windows.",
-        "el": "Φτιάχνει κρυπτογραφημένα δοχεία και δίσκους που ανοίγουν σαν δίσκος με τον κωδικό σου, μόνο του στα Windows.",
-        "de": "Erstellt verschlüsselte Container und Laufwerke, die sich mit deinem Passwort als Laufwerk öffnen, allein unter Windows."
+        "el": "Φτιάχνει κρυπτογραφημένα δοχεία και δίσκους που ανοίγουν σαν δίσκος με τον κωδικό σου, μόνο του στα Windows."
       },
       "gap": {
         "en": "A whole encrypted drive or container that other programs see as a normal disk.",
-        "el": "Ολόκληρος κρυπτογραφημένος δίσκος ή δοχείο που τα άλλα προγράμματα το βλέπουν σαν κανονικό δίσκο.",
-        "de": "Ein ganzes verschlüsseltes Laufwerk oder ein Container, den andere Programme als normales Laufwerk sehen."
+        "el": "Ολόκληρος κρυπτογραφημένος δίσκος ή δοχείο που τα άλλα προγράμματα το βλέπουν σαν κανονικό δίσκο."
       },
       "used": [],
       "mark": [

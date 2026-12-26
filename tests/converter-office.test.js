@@ -86,7 +86,7 @@ test("sw.js isolates the window and its scripts only", () => {
   assert.match(s, /bergamot\|libreoffice\)/);
 });
 
-test("the window: no network of its own, no inline script, the Converter's strings in three languages", () => {
+test("the window: no network of its own, no inline script, the Converter's strings in English and Greek", () => {
   const h = read("converter/office.html");
   assert.ok(!/<script>/.test(h));
   assert.match(h, /Content-Security-Policy/);
@@ -94,8 +94,7 @@ test("the window: no network of its own, no inline script, the Converter's strin
   assert.ok(!/eval\(|new Function|innerHTML/.test(js));
   // Its only request: the pack's two files, kept on this device.
   assert.deepEqual([...js.matchAll(/\bfetch\(([a-z.]+)/g)].map((m) => m[1]), ["url"]);
-  const de = read("i18n/de/converter.js");
   const keys = [...js.matchAll(/"(office\.[a-z.]+)":/g)].map((m) => m[1]);
-  assert.ok(keys.length >= 15);
-  for (const k of new Set(keys)) assert.ok(de.includes('"' + k + '"'), "de " + k);
+  assert.ok(keys.length >= 30, "every string twice: en and el");
+  for (const k of new Set(keys)) assert.equal(keys.filter((x) => x === k).length, 2, "en + el " + k);
 });
