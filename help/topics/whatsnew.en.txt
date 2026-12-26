@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.04.01
+- **Credits: three more services named.** Info › Credits now also lists the Cloudflare GraphQL Analytics API (AI usage), Kiwix and the openZIM format (offline encyclopedias in Library) and the LocalSend protocol (Transfer › Nearby).
+
 ## Version 11.04.00
 - **Panoramas in Photo Lab.** `File › Panorama…` joins 2 to 12 overlapping photos taken turning around one spot into one wide picture: lined up by itself, the brightness evened out, the joins blended, cropped to a full rectangle.
 - **Photo Lab takes photos with your camera.** `File › Take from camera…` takes a photo with a camera on a USB cable through orOS Bridge 0.19 (Linux and orOS USB) and opens it as a new picture.

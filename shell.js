@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.04.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.04.01";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -12121,6 +12121,15 @@
         { name: "Cloudflare DNS over HTTPS (1.1.1.1)", url: "https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/",
           by: "Cloudflare, Inc.", lic: { k: "cr.lic.cloudflare-doh" },
           k: "cr.cloudflare-doh" },
+        { name: "Cloudflare GraphQL Analytics API", url: "https://developers.cloudflare.com/analytics/graphql-api/",
+          by: "Cloudflare, Inc.; your own account", lic: { k: "cr.lic.cloudflare-graphql" },
+          k: "cr.cloudflare-graphql" },
+        { name: "Kiwix and openZIM (ZIM format)", url: "https://library.kiwix.org/",
+          by: "Kiwix, openZIM; each archive by its authors", lic: { k: "cr.lic.kiwix-zim" },
+          k: "cr.kiwix-zim" },
+        { name: "LocalSend protocol v2", url: "https://github.com/localsend/protocol",
+          by: "LocalSend contributors", lic: { k: "cr.lic.localsend" },
+          k: "cr.localsend" },
         { name: "Dropbox", url: "https://www.dropbox.com/",
           by: "Dropbox, Inc.", lic: { k: "cr.lic.gpodder-net" },
           k: "cr.dropbox" },
