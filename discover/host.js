@@ -138,6 +138,7 @@
     if (!list.length) return false;              // apps.json not in yet
     var keys = [];
     try { for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); } catch (e) { return false; }
+    try { if (window.__orosAS && typeof window.__orosAS.keys === "function") keys = keys.concat(window.__orosAS.keys()); } catch (e) {}   // SY-IDB: app data in IndexedDB
     var day = DK.today(), found = [];
     list.forEach(function (a) {
       var pre = "oros-" + a.id + "-";

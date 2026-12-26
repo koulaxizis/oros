@@ -41,8 +41,8 @@
       "ms": 156
     },
     "bubble": {
-      "bytes": 172031,
-      "ms": 47
+      "bytes": 213429,
+      "ms": 60
     },
     "budget": {
       "bytes": 1240378,
@@ -157,8 +157,8 @@
       "ms": 56
     },
     "gamecenter": {
-      "bytes": 207962,
-      "ms": 60
+      "bytes": 250070,
+      "ms": 75
     },
     "garage": {
       "bytes": 619519,
@@ -185,8 +185,8 @@
       "ms": 43
     },
     "hexagon": {
-      "bytes": 186367,
-      "ms": 42
+      "bytes": 226922,
+      "ms": 85
     },
     "hive": {
       "bytes": 276203,
@@ -225,8 +225,8 @@
       "ms": 57
     },
     "mahjong": {
-      "bytes": 179199,
-      "ms": 81
+      "bytes": 220648,
+      "ms": 69
     },
     "mail": {
       "bytes": 624639,
@@ -241,8 +241,8 @@
       "ms": 273
     },
     "mastermind": {
-      "bytes": 168959,
-      "ms": 50
+      "bytes": 210153,
+      "ms": 68
     },
     "maze": {
       "bytes": 286097,
@@ -353,8 +353,8 @@
       "ms": 85
     },
     "pong": {
-      "bytes": 177151,
-      "ms": 54
+      "bytes": 217718,
+      "ms": 74
     },
     "prompter": {
       "bytes": 329727,
@@ -437,8 +437,8 @@
       "ms": 68
     },
     "spot": {
-      "bytes": 184319,
-      "ms": 56
+      "bytes": 225419,
+      "ms": 63
     },
     "spreadsheet": {
       "bytes": 794623,
@@ -473,8 +473,8 @@
       "ms": 95
     },
     "tetris": {
-      "bytes": 184319,
-      "ms": 54
+      "bytes": 224991,
+      "ms": 65
     },
     "texttools": {
       "bytes": 538037,

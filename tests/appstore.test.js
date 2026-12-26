@@ -44,7 +44,13 @@ function fakeIdb(opts = {}) {
                 later(() => { const v = store.get(k); r.result = v === undefined ? undefined : JSON.parse(v); r.onsuccess && r.onsuccess(); done(); });
                 return r;
               },
-              put(v, k) { open++; const txt = JSON.stringify(v); later(() => { store.set(k, txt); done(); }); }
+              put(v, k) { open++; const txt = JSON.stringify(v); later(() => { if (self.failPut) { tx.onerror && tx.onerror(); return; } store.set(k, txt); done(); }); },
+              delete(k) { open++; later(() => { store.delete(k); done(); }); },
+              getAllKeys() {
+                const r = {}; open++;
+                later(() => { r.result = [...store.keys()]; r.onsuccess && r.onsuccess(); done(); });
+                return r;
+              }
             });
             later(() => { if (open === 0) { open = 1; done(); } });
             return tx;
@@ -67,7 +73,7 @@ function win(t, top) {
   class Storage {
     constructor(m) { this._m = m; }
     getItem(k) { k = String(k); return this._m.has(k) ? this._m.get(k) : null; }
-    setItem(k, v) { this._m.set(String(k), String(v)); }
+    setItem(k, v) { if (this._m.quota && String(v).length > this._m.quota) { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; } this._m.set(String(k), String(v)); }
     removeItem(k) { this._m.delete(String(k)); }
     key(i) { const a = [...this._m.keys()]; return i < a.length ? a[i] : null; }
     get length() { return this._m.size; }
@@ -380,4 +386,173 @@ test("W6: the add-on reads the vault from IndexedDB when the page's localStorage
   // 2.5.0 brought this; later versions keep it
   const v = require("../extension/manifest.json").version.split(".").map(Number);
   assert.ok(v[0] > 2 || (v[0] === 2 && v[1] >= 5), "add-on 2.5.0 or later");
+});
+
+// ---- Wave B (2026-12-26): every app's data, a copy first ----
+const bak = (br) => { const st = br.idb.dbs.get("oros-appstore-bak"); return st ? [...st.get("kv").values()].map((v) => JSON.parse(v)) : []; };
+
+test("Wave B: every oros-<app>-data key moves, a copy is kept first, other keys stay", async () => {
+  const br = browser(), t = tab(br);
+  const cal = JSON.stringify({ events: { e1: { title: "Γιορτή", day: "2026-12-26" } } });
+  const maps = JSON.stringify({ tracks: [{ id: "t1" }] });
+  br.ls.set("oros-calendar-data", cal);
+  br.ls.set("oros-maps-tracks-data", maps);
+  br.ls.set("oros-montage", '{"projects":{}}');
+  br.ls.set("oros-lang", "el");
+  br.ls.set("oros-a11y", '{"motion":true}');
+  const w = win(t);
+  assert.strictEqual(w.stops, 1);
+  await settle(60);
+  assert.strictEqual(w.reloads, 1);
+  for (const k of ["oros-calendar-data", "oros-maps-tracks-data", "oros-montage"]) assert.ok(!br.ls.has(k), k + " left localStorage");
+  assert.strictEqual(br.ls.get("oros-lang"), "el", "settings of this device stay");
+  assert.strictEqual(br.ls.get("oros-a11y"), '{"motion":true}');
+  const copies = bak(br);
+  assert.deepStrictEqual(copies.map((c) => c.k).sort(), ["oros-calendar-data", "oros-maps-tracks-data", "oros-montage"]);
+  assert.strictEqual(copies.find((c) => c.k === "oros-calendar-data").t, cal, "the copy is the text as it was");
+  const w2 = win(t);
+  assert.strictEqual(w2.stops, 0);
+  assert.strictEqual(w2.localStorage.getItem("oros-calendar-data"), cal);
+  assert.strictEqual(w2.localStorage.getItem("oros-maps-tracks-data"), maps);
+  assert.deepStrictEqual([...w2.__orosAS.keys()].sort(), ["oros-calendar-data", "oros-maps-tracks-data", "oros-montage"]);
+  const list = await w2.__orosAS.backups();
+  assert.strictEqual(list.length, 3);
+  const mark = JSON.parse(br.ls.get("oros-appstore"));
+  assert.strictEqual(mark.pat, 1);
+  assert.ok(mark.keys.includes("oros-calendar-data"));
+});
+
+test("Wave B: a device on W6 reads IndexedDB once and keeps what moved before", async () => {
+  const br = browser(), t = tab(br);
+  const w0 = win(t);
+  w0.localStorage.setItem(KEY, '{"items":["kept"]}');
+  await w0.__orosAS.flushed(); await settle();
+  const id = JSON.parse(br.ls.get("oros-appstore")).id;
+  br.ls.set("oros-appstore", JSON.stringify({ id, keys: [KEY, "oros-notes-data"] }));   // a W6 mark: no pat
+  br.ls.set("oros-todo-data", '{"items":[{"t":"Ψωμί"}]}');
+  const t2 = tab(br);
+  const w = win(t2);
+  assert.strictEqual(w.stops, 1);
+  await settle(60);
+  const w2 = win(t2);
+  assert.strictEqual(w2.localStorage.getItem(KEY), '{"items":["kept"]}');
+  assert.strictEqual(w2.localStorage.getItem("oros-todo-data"), '{"items":[{"t":"Ψωμί"}]}');
+  assert.ok(!br.ls.has("oros-todo-data"));
+  assert.strictEqual(JSON.parse(br.ls.get("oros-appstore")).id, id, "same id");
+});
+
+test("Wave B: an app's new key never reaches localStorage and other tabs find it", async () => {
+  const br = browser();
+  const a = win(tab(br));
+  const frame = win(tab(br), a);
+  frame.localStorage.setItem("oros-plants-data", '{"plants":["Βασιλικός"]}');
+  assert.ok(!br.ls.has("oros-plants-data"));
+  await a.__orosAS.flushed(); await settle();
+  const tb = tab(br);
+  win(tb); await settle(60);                          // a new tab: reads IndexedDB first
+  const b = win(tb);
+  assert.strictEqual(b.localStorage.getItem("oros-plants-data"), '{"plants":["Βασιλικός"]}');
+});
+
+test("Wave B: a later text no app merge takes is kept in the copies, never dropped, and does not stop every load", async () => {
+  const br = browser(), t = tab(br);
+  const w = win(t);
+  w.localStorage.setItem("oros-continue", '{"new":1}');
+  w.localStorage.setItem("oros-water-data", '{"cups":3}');
+  await w.__orosAS.flushed(); await settle();
+  br.ls.set("oros-continue", '{"old":1}');             // an older orOS
+  br.ls.set("oros-water-data", "not json");
+  const t2 = tab(br);
+  win(t2); await settle(60);
+  assert.ok(!br.ls.has("oros-continue") && !br.ls.has("oros-water-data"));
+  const later = bak(br).filter((c) => c.later);
+  assert.deepStrictEqual(later.map((c) => c.t).sort(), ['{"old":1}', "not json"].sort());
+  const w2 = win(t2);
+  assert.strictEqual(w2.stops, 0, "no stop on the next load");
+  assert.strictEqual(w2.localStorage.getItem("oros-continue"), '{"new":1}');
+  assert.strictEqual(w2.localStorage.getItem("oros-water-data"), '{"cups":3}');
+});
+
+test("Wave B: when the tab copy does not fit, nothing leaves localStorage", async () => {
+  const br = browser(), t = tab(br);
+  t.ss.quota = 50;                                     // a tiny sessionStorage
+  const big = JSON.stringify({ rows: Array.from({ length: 400 }, (_, i) => "Γραμμή " + i * 7919) });
+  br.ls.set("oros-spreadsheet-data", big);
+  const w = win(t);
+  assert.strictEqual(w.stops, 1);
+  await settle(60);
+  assert.strictEqual(br.ls.get("oros-spreadsheet-data"), big, "still in localStorage");
+  const w2 = win(t);
+  assert.strictEqual(w2.__orosAS, undefined, "localStorage as before for this minute");
+  assert.strictEqual(w2.localStorage.getItem("oros-spreadsheet-data"), big);
+});
+
+test("Wave B: when the copy cannot be written, nothing moves", async () => {
+  const br = browser(), t = tab(br);
+  br.ls.set("oros-diary-data", '{"days":{"2026-12-26":"Σήμερα"}}');
+  br.idb.failPut = true;
+  const w = win(t);
+  await settle(60);
+  assert.strictEqual(w.reloads, 1);
+  assert.strictEqual(br.ls.get("oros-diary-data"), '{"days":{"2026-12-26":"Σήμερα"}}');
+  assert.deepStrictEqual(bak(br), []);
+});
+
+test("Wave B: copies older than 30 days go", async () => {
+  const br = browser(), t = tab(br);
+  win(t); await settle();
+  const old = Date.now() - 31 * 86400000;
+  const db = new Map([["kv", new Map([["oros-todo-data@" + old, JSON.stringify({ k: "oros-todo-data", at: old, t: "{}" })]])]]);
+  br.idb.dbs.set("oros-appstore-bak", db);
+  br.ls.set("oros-todo-data", "{}");
+  const t2 = tab(br);
+  win(t2); await settle(80);
+  const left = bak(br);
+  assert.strictEqual(left.length, 1);
+  assert.ok(left[0].at > old);
+});
+
+test("Wave B: the readers that list localStorage list the moved data too", () => {
+  const at = fs.readFileSync(path.join(__dirname, "..", "atelier", "panels.js"), "utf8");
+  assert.match(at, /__orosAS[\s\S]{0,400}keys\(\)/, "Atelier's file check sees moved data (else it could free a file still in use)");
+  const disc = fs.readFileSync(path.join(__dirname, "..", "discover", "host.js"), "utf8");
+  assert.match(disc, /__orosAS/);
+  const shell = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  assert.match(shell, /"oros-appstore", "oros-appstore-bak"/, "the factory reset deletes the copies");
+});
+
+test("Wave B: a script that writes the key before every load does not reload the tab again and again", async () => {
+  const br = browser(), t = tab(br);
+  const seed = '{"tracks":[1]}';
+  br.ls.set("oros-studio-data", seed);
+  const w = win(t);
+  assert.strictEqual(w.stops, 1);
+  await settle(60);
+  br.ls.set("oros-studio-data", seed);                 // written again before the reloaded page runs
+  const w2 = win(t);
+  assert.strictEqual(w2.stops, 0, "no second stop within the minute");
+  assert.strictEqual(w2.localStorage.getItem("oros-studio-data"), seed);
+  t.ss.set("oros-as:boot", String(Date.now() - 61000));   // a minute later it moves again
+  const w3 = win(t);
+  assert.strictEqual(w3.stops, 1);
+  await settle(60);
+  assert.ok(!br.ls.has("oros-studio-data"));
+});
+
+test("Wave B: a reload before IndexedDB took a save keeps the save and sends it again", async () => {
+  const br = browser(), t = tab(br);
+  const w = win(t);
+  w.localStorage.setItem("oros-budget-data", '{"tx":["a"]}');
+  await w.__orosAS.flushed(); await settle();
+  br.idb.failPut = true;                               // the page goes before the write lands
+  w.localStorage.setItem("oros-budget-data", '{"tx":["a","b"]}');
+  await settle(10);
+  br.idb.failPut = false;
+  const w2 = win(t);                                   // the reload
+  assert.strictEqual(w2.localStorage.getItem("oros-budget-data"), '{"tx":["a","b"]}');
+  await w2.__orosAS.flushed(); await settle(30);
+  assert.strictEqual(w2.localStorage.getItem("oros-budget-data"), '{"tx":["a","b"]}', "not taken back by IndexedDB's older text");
+  const st = JSON.parse(br.idb.dbs.get("oros-appstore").get("kv").get("oros-budget-data"));
+  assert.strictEqual(st.t, '{"tx":["a","b"]}');
+  assert.ok(!t.ss.has("oros-as:dirty"), "confirmed");
 });
