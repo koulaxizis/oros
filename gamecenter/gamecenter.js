@@ -139,9 +139,17 @@
       "stats.open": "Open {g}",
       "stats.unplayed": "Not played yet ({n})",
       "foot.note": "Everything here is read from the games' own data on this device, which syncs with each game. Only the daily challenges keep a small synced record of their own.",
+      "week.title": "This week:", "week.played": "{n} played", "week.won": "{n} won", "week.dailies": "{n} dailies on {d} days", "week.top": "most played: {g}", "week.streak": "daily streak {n}",
       "dev.title": "On this device",
       "hap.label": "Vibrate on moves, mistakes and wins",
       "hap.note": "Only on this device, in every game. The game sounds have their own switch in each game.",
+      "pad.label": "Play with a controller",
+      "pad.note": "D-pad or stick: arrows · A: Enter · B: back · X: Space · Y: undo · LB/RB: previous/next button · Start: pause.",
+      "pad.none": "No controller connected. Connect one and press any button.",
+      "pad.on": "Connected: {name}",
+      "pad.one": "a controller",
+      "cb.label": "Colour-blind-safe colours",
+      "cb.note": "Colours that red-green and blue-yellow colour blindness can tell apart, in the games whose pieces differ by colour. Shows when a game opens next. Settings › Accessibility › Colour filters changes all of orOS.",
       "toast.missing": "{g} is not installed. Add it from the App Store in Settings.",
       "a.first": "First win", "d.first": "Win or solve any game.",
       "a.daily1": "First daily", "d.daily1": "Solve a Daily challenge.",
@@ -247,9 +255,17 @@
       "stats.open": "Άνοιγμα: {g}",
       "stats.unplayed": "Δεν παίχτηκαν ακόμα ({n})",
       "foot.note": "Όλα όσα βλέπεις εδώ διαβάζονται από τα δεδομένα των ίδιων των παιχνιδιών σε αυτή τη συσκευή, που συγχρονίζονται με κάθε παιχνίδι. Μόνο οι καθημερινές προκλήσεις κρατούν ένα μικρό δικό τους αρχείο, που συγχρονίζεται κι αυτό.",
+      "week.title": "Αυτή την εβδομάδα:", "week.played": "{n} παρτίδες", "week.won": "{n} νίκες", "week.dailies": "{n} ημερήσια σε {d} μέρες", "week.top": "πιο συχνά: {g}", "week.streak": "σερί ημερήσιων {n}",
       "dev.title": "Σε αυτή τη συσκευή",
       "hap.label": "Δόνηση σε κινήσεις, λάθη και νίκες",
       "hap.note": "Μόνο σε αυτή τη συσκευή, σε όλα τα παιχνίδια. Οι ήχοι έχουν τον δικό τους διακόπτη μέσα σε κάθε παιχνίδι.",
+      "pad.label": "Παιχνίδι με χειριστήριο",
+      "pad.note": "Σταυρός ή μοχλός: βελάκια · A: Enter · B: πίσω · X: Space · Y: αναίρεση · LB/RB: προηγούμενο/επόμενο κουμπί · Start: παύση.",
+      "pad.none": "Δεν είναι συνδεδεμένο χειριστήριο. Σύνδεσε ένα και πάτησε οποιοδήποτε κουμπί.",
+      "pad.on": "Συνδεδεμένο: {name}",
+      "pad.one": "ένα χειριστήριο",
+      "cb.label": "Χρώματα ασφαλή για αχρωματοψία",
+      "cb.note": "Χρώματα που ξεχωρίζουν και με αχρωματοψία κόκκινου-πράσινου ή μπλε-κίτρινου, στα παιχνίδια όπου τα κομμάτια διαφέρουν στο χρώμα. Φαίνεται όταν ανοίξει ξανά ένα παιχνίδι. Οι Ρυθμίσεις › Προσβασιμότητα › Φίλτρα χρωμάτων αλλάζουν όλο το orOS.",
       "toast.missing": "Το «{g}» δεν είναι εγκατεστημένο. Πρόσθεσέ το από το App Store στις Ρυθμίσεις.",
       "a.first": "Πρώτη νίκη", "d.first": "Κέρδισε ή λύσε οποιοδήποτε παιχνίδι.",
       "a.daily1": "Πρώτη ημερήσια", "d.daily1": "Λύσε μια ημερήσια πρόκληση.",
@@ -722,7 +738,24 @@
     return c;
   }
 
+  // WEEK-1: this week's line above the statistics.
+  var WEEK_KEY = "oros-gamecenter-week";
+  function renderWeek(sum) {
+    var box = $("week-line");
+    if (!box) return;
+    var snap = null;
+    try { snap = JSON.parse(localStorage.getItem(WEEK_KEY) || "null"); } catch (e) {}
+    var w = CORE.week(sum, snap, sum.today);
+    if (w.snap) { try { localStorage.setItem(WEEK_KEY, JSON.stringify(w.snap)); } catch (e) {} }
+    var parts = [t("week.played", { n: num(w.p) }), t("week.won", { n: num(w.w) })];
+    if (w.dailies) parts.push(t("week.dailies", { n: num(w.dailies), d: num(w.days) }));
+    if (w.top) parts.push(t("week.top", { g: nameOf(w.top) }));
+    if (sum.daily.cur > 0) parts.push(t("week.streak", { n: num(sum.daily.cur) }));
+    box.textContent = t("week.title") + " " + parts.join(" · ");
+  }
+
   function renderStats(sum) {
+    renderWeek(sum);
     var list = $("stats-list"), played = [], unplayed = [];
     list.textContent = "";
     CORE.GAMES.forEach(function (id) {
@@ -844,12 +877,37 @@
   function wireHaptics() {
     var H = window.orosHaptics, box = $("hap-box");
     if (!H || !H.supported()) return;
-    $("dev-block").hidden = false;
+    $("hap-row").hidden = false;
     box.checked = H.enabled();
     box.addEventListener("change", function () {
       H.set(box.checked);
       if (box.checked) H.cue("win");             // a taste of it
     });
+  }
+
+  // PAD-1: the controller switch and which controllers are connected.
+  function padState() {
+    var P = window.orosGamepad, out = $("pad-state");
+    if (!P || !out) return;
+    var ids = P.connected();
+    out.textContent = ids.length ? t("pad.on", { name: ids[0].replace(/\s*\(.*$/, "") || t("pad.one") }) +
+      (ids.length > 1 ? " +" + (ids.length - 1) : "") : t("pad.none");
+  }
+  function wirePad() {
+    var P = window.orosGamepad, box = $("pad-box");
+    if (!P) return;
+    box.checked = P.enabled();
+    box.addEventListener("change", function () { P.set(box.checked); });
+    padState();
+    window.addEventListener("gamepadconnected", padState);
+    window.addEventListener("gamepaddisconnected", padState);
+  }
+  // CB-1: colour-blind-safe colours in the games.
+  function wirePalette() {
+    var C = window.orosPalette, box = $("cb-box");
+    if (!C) return;
+    box.checked = C.enabled();
+    box.addEventListener("change", function () { C.set(box.checked); });
   }
 
   function boot() {
@@ -861,6 +919,8 @@
     $("all-find").addEventListener("input", filterAll);
     wireChal();
     wireHaptics();
+    wirePad();
+    wirePalette();
     // A game's data changed (synced in, or the game was played in
     // another window): the numbers follow.
     window.addEventListener("storage", function (e) {

@@ -539,7 +539,9 @@
   }
 
   // ---------- 4. Device-local prefs + session ----------
-  var prefs = { lang: WORD_LANG, mode: "d", hard: false, contrast: false };
+  // the Game Center's colour-blind colours make high contrast the default
+  var prefs = { lang: WORD_LANG, mode: "d", hard: false,
+                contrast: !!(window.orosPalette && window.orosPalette.enabled()) };
 
   function loadPrefs() {
     try {

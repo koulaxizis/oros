@@ -212,12 +212,38 @@
     return (base || "typewriter") + ".txt";
   }
 
+  // PDF pages (Wave E, TW-PDF): the kept text broken into lines of at
+  // most cols characters (at a space when there is one in the line,
+  // never inside a word unless the word is longer than a line) and into
+  // pages of rows lines. A blank line stays blank. → [[line]]
+  function pdfPages(text, cols, rows) {
+    cols = Math.max(10, cols | 0); rows = Math.max(5, rows | 0);
+    var out = [];
+    keptText(text).replace(/\r\n?/g, "\n").split("\n").forEach(function (line) {
+      var chars = Array.from(line.replace(/\t/g, "    ").replace(/\s+$/, ""));
+      if (!chars.length) { out.push(""); return; }
+      while (chars.length > cols) {
+        var cut = -1;
+        for (var i = cols; i > 0; i--) if (chars[i] === " ") { cut = i; break; }
+        if (cut <= 0) cut = cols;
+        out.push(chars.slice(0, cut).join("").replace(/\s+$/, ""));
+        chars = chars.slice(cut);
+        while (chars[0] === " ") chars.shift();
+      }
+      out.push(chars.join(""));
+    });
+    while (out.length && out[out.length - 1] === "") out.pop();
+    var pages = [];
+    for (var j = 0; j < out.length; j += rows) pages.push(out.slice(j, j + rows));
+    return pages;
+  }
+
   var api = {
     STRIKE: STRIKE, MAX_TEXT: MAX_TEXT, MAX_TITLE: MAX_TITLE, MAX_GOAL: MAX_GOAL, ID_RE: ID_RE,
     hash32: hash32, cleanText: cleanText, strike: strike, strikeAll: strikeAll, typewriterEdit: typewriterEdit,
     plainText: plainText, keptText: keptText, wordCount: wordCount, inkOf: inkOf, column: column,
     normPage: normPage, mergeTypewriter: mergeTypewriter, findPage: findPage, newestFirst: newestFirst,
-    newId: newId, displayTitle: displayTitle, fileName: fileName
+    newId: newId, displayTitle: displayTitle, fileName: fileName, pdfPages: pdfPages
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.TypewriterCore = api;

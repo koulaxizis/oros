@@ -50,8 +50,9 @@ test("normalize: bad rows dropped, rows sorted by id, defaults filled", () => {
 
 test("normalize: prefs clamp to defaults field by field, window must be ordered", () => {
   const p = C.normPrefs({ glass: 20, bottle: 750, unit: "litres", rem: { on: true, from: 600, to: 500, every: 10 }, habits: 0 });
-  assert.deepEqual(p, { glass: 250, bottle: 750, unit: "ml", rem: { on: 1, from: 540, to: 1260, every: 120 }, habits: 0 });
-  assert.equal(json(Object.keys(C.normPrefs({ habits: 1, unit: "oz", glass: 300 }))), json(["glass", "bottle", "unit", "rem", "habits"]));
+  assert.deepEqual(p, { glass: 250, bottle: 750, unit: "ml", rem: { on: 1, from: 540, to: 1260, every: 120 }, habits: 0, heat: 1 });
+  assert.equal(json(Object.keys(C.normPrefs({ habits: 1, unit: "oz", glass: 300 }))), json(["glass", "bottle", "unit", "rem", "habits", "heat"]));
+  assert.equal(C.normPrefs({ heat: 0 }).heat, 0);
 });
 
 test("parse: missing → empty model, unreadable → null (the app keeps a rescue copy)", () => {
@@ -305,4 +306,17 @@ test("sync: offline drinks on two devices both survive, then nothing re-uploads"
   assert.equal(B.sync.isDirty(), false, "B: nothing left to push once converged");
   await B.sync.pull();
   assert.equal(B.sync.isDirty(), false, "a pull of the same state marks nothing dirty");
+});
+
+test("heat: today's high from Weather's data raises today's target only", () => {
+  const now = new Date(2026, 6, 20, 12).getTime(), today = "2026-07-20";
+  const data = { cities: [{ id: "c1", lat: 38, lon: 23.7 }, { id: "c2", lat: 40.6, lon: 22.9 }] };
+  const cache = { c1: { at: now - 3600e3, daily: [{ date: today, max: 36.2 }] },
+                  c2: { at: now - 3600e3, daily: [{ date: today, max: 31 }] } };
+  assert.equal(C.todayHigh(data, cache, null, today, now), 36.2);                     // first city
+  assert.equal(C.todayHigh(data, cache, { lat: 40.61, lon: 22.95 }, today, now), 31);  // nearest
+  assert.equal(C.todayHigh(data, cache, null, "2026-07-21", now), null);              // no row
+  assert.equal(C.todayHigh(data, { c1: { at: now - 2 * 86400e3, daily: [{ date: today, max: 40 }] } }, null, today, now), null); // stale
+  assert.equal(C.todayHigh(null, cache, null, today, now), null);
+  assert.deepEqual([29.9, 30, 34.9, 35, 41, null].map(C.heatExtra), [0, 500, 500, 750, 750, 0]);
 });

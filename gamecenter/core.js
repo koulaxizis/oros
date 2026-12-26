@@ -546,9 +546,33 @@
     });
   }
 
+  // WEEK-1 (Wave E): this week in the games. Day 0 (1 Jan 2026) was a
+  // Thursday, so Monday of the week of day d is d - (d + 3) mod 7.
+  // snap = { wk, p, w, g: { id: played } }, the totals when the Game
+  // Center was first opened this week on this device (device-local,
+  // oros-gamecenter-week); a missing or older snap starts this week
+  // from now. Dailies come from the days themselves, so they are exact.
+  // → { snap (to store when it changed), wk, p, w, dailies, days, top }
+  function weekStart(day) { return day - (((day + 3) % 7) + 7) % 7; }
+  function week(sum, snap, today) {
+    var wk = weekStart(today), cur = { wk: wk, p: sum.tot.p, w: sum.tot.w, g: {} };
+    GAMES.forEach(function (id) { if (sum.games[id].p > 0) cur.g[id] = sum.games[id].p; });
+    var s = obj(snap), fresh = !(s && s.wk === wk && isInt(s.p) && isInt(s.w) && obj(s.g));
+    var base = fresh ? cur : s;
+    var top = "", topN = 0;
+    GAMES.forEach(function (id) {
+      var n = (cur.g[id] || 0) - nat(base.g[id]);
+      if (n > topN) { topN = n; top = id; }
+    });
+    var dailies = 0, days = 0;
+    for (var d = wk; d <= today; d++) { var c = nat(sum.perDay[d]); dailies += c; if (c) days++; }
+    return { snap: fresh ? cur : null, wk: wk, p: Math.max(0, cur.p - base.p), w: Math.max(0, cur.w - base.w),
+             dailies: dailies, days: days, top: top };
+  }
+
   var API = {
     DAILY: DAILY, GAMES: GAMES, GROUPS: GROUPS, keyOf: keyOf, streaks: streaks,
-    summarize: summarize, achievements: achievements
+    summarize: summarize, achievements: achievements, weekStart: weekStart, week: week
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.orosGameCore = API;
