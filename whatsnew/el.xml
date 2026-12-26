@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.16.01: Βιβλιοθήκη: οι εγκυκλοπαίδειες μένουν έξω από τους συγχρονισμένους φακέλους σου</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.16.01</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Βιβλιοθήκη: οι εγκυκλοπαίδειες μένουν έξω από τους συγχρονισμένους φακέλους σου.&lt;/b&gt; Οι εγκυκλοπαίδειες, οι χάρτες εκτός σύνδεσης και τα μοντέλα AI που κατεβάζεις δεν είναι δικά σου αρχεία, και ένα από αυτά μπορεί να είναι πολλά gigabyte. Το orOS USB τα κρατά σε δικό τους φάκελο, έξω από τα Έγγραφα και τις Λήψεις, και το orOS Drive δεν τα συγχρονίζει πια, εκτός αν διαλέξεις &lt;code&gt;Συγχρονισμός και των βιβλιοθηκών&lt;/code&gt; για έναν φάκελο. Τίποτα που είναι ήδη στον δίσκο σου δεν μετακινείται ούτε σβήνεται. Δες [Βιβλιοθήκη](help:a/library).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.16.01: Βιβλιοθήκη: οι εγκυκλοπαίδειες μένουν έξω από τους συγχρονισμένους φακέλους σου: Οι εγκυκλοπαίδειες, οι χάρτες εκτός σύνδεσης και τα μοντέλα AI που κατεβάζεις δεν είναι δικά σου αρχεία, και ένα από αυτά μπορεί να είναι πολλά gigabyte. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.16.00: Μουσική: τα αγαπημένα σου ανά είδος και ανά άδεια χρήσης</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.16.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Claude βλέπει τα αρχεία σας μόνο από orOS που έχει ολοκληρώσει τον συγχρονισμό.&lt;/b&gt; Ένα orOS που μόλις άνοιξε ή ενημερώθηκε και δεν έχει διαβάσει ακόμα το cloud δεν απαντά πια στο Claude για τα αρχεία σας ούτε τα γράφει: απαντά άλλο ανοιχτό orOS ή το αποθηκευμένο αντίγραφο.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 10.94.04: Το Claude βλέπει τα αρχεία σας μόνο από orOS που έχει ολοκληρώσει τον συγχρονισμό: Ένα orOS που μόλις άνοιξε ή ενημερώθηκε και δεν έχει διαβάσει ακόμα το cloud δεν απαντά πια στο Claude για τα αρχεία σας ούτε τα γράφει: απαντά άλλο ανοιχτό… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.03: Ο συγχρονισμός κρατά τη νεότερη έκδοση ενός κοινού αρχείου</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.03</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ο συγχρονισμός κρατά τη νεότερη έκδοση ενός κοινού αρχείου.&lt;/b&gt; Μια συσκευή που κοιμόταν δεν στέλνει πια το παλιότερο αντίγραφο ενός αρχείου πάνω από τη νεότερη έκδοση που φτιάχτηκε από αυτό, και ένα αρχείο που σβήστηκε σε άλλη συσκευή δεν ξαναγυρίζει από συσκευή που το είχε σε αναμονή χωρίς αλλαγή.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Το orOS Gate λέει περισσότερα.&lt;/b&gt; Οι αλλαγές που ζήτησε το Claude και δεν έγιναν λένε πια γιατί, και οι απαντήσεις για αρχεία λένε ποια συσκευή τις έδωσε.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.03: Ο συγχρονισμός κρατά τη νεότερη έκδοση ενός κοινού αρχείου. Το orOS Gate λέει περισσότερα: Οι αλλαγές που ζήτησε το Claude και δεν έγιναν λένε πια γιατί, και οι απαντήσεις για αρχεία λένε ποια συσκευή τις έδωσε. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
