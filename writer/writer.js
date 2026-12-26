@@ -420,6 +420,9 @@ const STRINGS = {
     'rv.langEn': 'English only',
     'rv.langEl': 'Greek only',
     'rv.langNone': 'Don’t check this document',
+    'rv.langMore': 'More languages…',
+    'lgo.ask': 'This document is in {name}. Add the language on this device for spell checking?',
+    'lgo.add': 'Add',
     'rv.track': 'Track changes',
     'rv.changes': 'Changes…',
     'rv.merge': 'Mail merge…',
@@ -1006,6 +1009,9 @@ const STRINGS = {
     'rv.langEn': 'Μόνο αγγλικά',
     'rv.langEl': 'Μόνο ελληνικά',
     'rv.langNone': 'Χωρίς έλεγχο σε αυτό το έγγραφο',
+    'rv.langMore': 'Περισσότερες γλώσσες…',
+    'lgo.ask': 'Αυτό το έγγραφο είναι στα {name}. Να προστεθεί η γλώσσα στη συσκευή για ορθογραφικό έλεγχο;',
+    'lgo.add': 'Προσθήκη',
     'rv.track': 'Παρακολούθηση αλλαγών',
     'rv.changes': 'Αλλαγές…',
     'rv.merge': 'Συγχώνευση αλληλογραφίας…',
@@ -1955,7 +1961,10 @@ function serialize() {
 }
 
 const DOC_LANGS = ['en', 'el', 'none'];
-function cleanLang(v) { return DOC_LANGS.indexOf(v) !== -1 ? v : ''; }
+// LANG-DL (Λ2): any language code is kept (a dictionary downloaded in
+// Settings › Language & search › Languages for your texts checks it;
+// without one on this device the document is simply not checked).
+function cleanLang(v) { return DOC_LANGS.indexOf(v) !== -1 || /^[a-z]{2,3}$/.test(v || '') ? v : ''; }
 
 // WR-1: imported .json backups are untrusted — margins and the goal are
 // written into dialog markup, so only finite numbers / known types pass.
@@ -2915,6 +2924,7 @@ function catWriteDoc(doc, o) {
   if (pg.margins) doc.margins = cleanMargins(pg.margins);
   const lang = String(o.lang || '').split('-')[0];
   doc.lang = cleanLang(lang) || 'none';   // no dictionary for it: no false spelling marks
+  spellExtraLoad().then(() => { langOffer(doc.lang); spellSchedule(0); }, () => {});
   stampDoc(doc);
   renderTabs();
   if (doc.id === state.activeTab) renderEditor();
@@ -3033,6 +3043,8 @@ function boot() {
     wireViewTools();
     wireEquations();
     wireSpell();
+    // LANG-DL: the dictionaries of other languages, only on a device that downloaded one
+    try { if (/"spell"/.test(localStorage.getItem('oros-langs') || '')) spellExtraLoad().then(() => spellSchedule(0), () => {}); } catch (e) {}
     wireTrack();
     ioWireDragDrop();
 
@@ -8493,6 +8505,7 @@ const spell = {
   ready: {}, failed: {}, asked: {}, warned: false,
   known: { en: new Map(), el: new Map() },     // word → true (right) / false (wrong)
   pending: { en: new Set(), el: new Set() },   // sent to the worker, no answer yet
+  extra: null,         // LANG-DL: { code: { name, aff, dic } } downloaded dictionaries (langs.js)
   waits: {}, seq: 0,
   data: null,          // { segs, toks, docId, langs } of the last scan
   bad: [],             // [{ r: Range, w, lang }] shown now
@@ -8511,7 +8524,63 @@ function docLangMode(doc) { return doc ? cleanLang(doc.lang) : ''; }
 function spellLangsFor(doc) {
   const m = docLangMode(doc);
   if (m === 'none') return [];
+  if (m && m !== 'en' && m !== 'el') return spellExtra(m) ? [m, 'el'] : [];
   return m ? [m] : ['en', 'el'];
+}
+
+// LANG-DL (Λ2): the dictionaries downloaded in Settings › Language &
+// search › Languages for your texts (../langs.js, read once). Their
+// files come from orOS's own copy (oros-models), answered offline by
+// the service worker; spell-worker.js checks each one's SHA-256.
+function uiLang() { return window.orosLang === 'el' ? 'el' : 'en'; }
+function spellExtra(code) { return spell.extra && Object.prototype.hasOwnProperty.call(spell.extra, code) ? spell.extra[code] : null; }
+let langsP = null;
+function langsLoad() {
+  if (langsP) return langsP;
+  langsP = new Promise((ok, no) => {
+    if (window.OrosLangs) { ok(window.OrosLangs); return; }
+    const sc = document.createElement('script');
+    sc.src = '../langs.js' + (window.orosI18n && window.orosI18n.ver ? '?v=' + encodeURIComponent(window.orosI18n.ver) : '');
+    sc.onload = () => window.OrosLangs ? ok(window.OrosLangs) : no(new Error('langs'));
+    sc.onerror = no;
+    document.head.appendChild(sc);
+  });
+  langsP.catch(() => { langsP = null; });
+  return langsP;
+}
+function spellExtraLoad() {
+  return langsLoad().then(L => L.ready('spell').then(list => {
+    const out = {};
+    list.forEach(l => {
+      const f = L.filesOf(l, 'spell'), aff = f.filter(x => /\.aff$/.test(x.url))[0], dic = f.filter(x => /\.dic(\.gz)?$/.test(x.url))[0];
+      if (aff && dic) out[l.code] = { name: L.label(l, uiLang()), aff: aff, dic: dic };
+    });
+    spell.extra = out;
+    return { L: L, list: list };
+  }));
+}
+// One quiet offer per language and device: a document in a language
+// orOS has in its catalogue but this device has not downloaded.
+function langOffer(code) {
+  if (!code || code === 'en' || code === 'el' || code === 'none' || spellExtra(code)) return;
+  let asked = {};
+  try { asked = JSON.parse(localStorage.getItem('oros-langs-asked') || '{}') || {}; } catch (e) { asked = {}; }
+  if (asked[code]) return;
+  langsLoad().then(L => L.load()).then(list => {
+    const l = list.filter(x => x.code === code)[0];
+    if (!l || !l.parts.spell || spellExtra(code)) return;
+    asked[code] = Date.now();
+    try { localStorage.setItem('oros-langs-asked', JSON.stringify(asked)); } catch (e) {}
+    const nm = uiLang() === 'el' ? l.name.el.toLocaleLowerCase('el') : l.name.en;
+    localToast(t('lgo.ask').replace('{name}', nm), { label: t('lgo.add'), fn: openTextLangs });
+  }, () => {});
+}
+function openTextLangs() {
+  try {
+    const p = window.parent;
+    if (p && p !== window && typeof p.__orosOpenAt === 'function') { p.__orosOpenAt('settings', { section: 'language', item: 'textlangs' }); return; }
+  } catch (e) { /* standalone */ }
+  window.open('../settings/', '_blank', 'noopener');
 }
 function spellUserSetDirty() { spell.users = null; }
 function spellUserSet() {
@@ -8569,7 +8638,9 @@ function spellEnsure(lang) {
   const w = spellWorker();
   if (!w) return;
   spell.asked[lang] = true;
-  w.postMessage({ op: 'load', lang: lang });
+  const x = spellExtra(lang);
+  w.postMessage(x ? { op: 'load', lang: lang, aff: { url: x.aff.url, size: x.aff.size, sha: x.aff.sha }, dic: { url: x.dic.url, size: x.dic.size, sha: x.dic.sha } }
+    : { op: 'load', lang: lang });
 }
 
 // The editor's text as one string (a line break at every block, nothing
@@ -8651,8 +8722,11 @@ function spellScan() {
   const toks = [], used = {};
   WS.tokens(col.text).forEach(tk => {
     if (!WS.shouldCheck(tk.w)) return;
-    const lang = WS.scriptOf(tk.w);
+    let lang = WS.scriptOf(tk.w);
+    // a document in another language: every word that is not Greek is its
+    if (langs[0] !== 'en' && langs[0] !== 'el' && lang !== 'el') lang = langs[0];
     if (langs.indexOf(lang) === -1) return;
+    if (!spell.known[lang]) { spell.known[lang] = new Map(); spell.pending[lang] = new Set(); }
     tk.lang = lang;
     used[lang] = 1;
     toks.push(tk);
@@ -8693,7 +8767,7 @@ function spellApplyNative() {
     native = used.some(l => !spell.ready[l]);
   }
   if (EL.editor.spellcheck !== native) EL.editor.spellcheck = native;
-  if (mode === 'en' || mode === 'el') EL.editor.setAttribute('lang', mode);
+  if (mode && mode !== 'none') EL.editor.setAttribute('lang', mode);
   else EL.editor.removeAttribute('lang');
 }
 
@@ -8910,7 +8984,9 @@ function openReviewMenu(anchor) {
     { label: t('rv.langAuto'), checked: mode === '', radio: true, disabled: !doc, action: () => setLang('') },
     { label: t('rv.langEn'), checked: mode === 'en', radio: true, disabled: !doc, action: () => setLang('en') },
     { label: t('rv.langEl'), checked: mode === 'el', radio: true, disabled: !doc, action: () => setLang('el') },
+    ...Object.keys(spell.extra || {}).sort().map(c => ({ label: spell.extra[c].name, checked: mode === c, radio: true, disabled: !doc, action: () => setLang(c) })),
     { label: t('rv.langNone'), checked: mode === 'none', radio: true, disabled: !doc, action: () => setLang('none') },
+    { label: t('rv.langMore'), action: openTextLangs },
     { label: t('rv.dict'), action: openUserDict },
     null,
     { label: t('rv.track'), checked: !!(doc && doc.track), disabled: !doc, action: tcToggle },

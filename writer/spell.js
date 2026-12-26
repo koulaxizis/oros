@@ -19,7 +19,7 @@
 //   · mergeUserDict / userDictWords / userHas: "my dictionary"
 // Supported .aff: SET, FLAG (char, long, num, UTF-8), TRY, REP, MAP,
 // PFX / SFX (cross products), ICONV, NEEDAFFIX, FORBIDDENWORD,
-// ONLYINCOMPOUND, NOSUGGEST, KEEPCASE. Not supported: compounding
+// ONLYINCOMPOUND, NOSUGGEST, KEEPCASE, AF (flag aliases). Not supported: compounding
 // (words with digits are not checked, which covers en_US's
 // ordinals), two-level suffixes, CIRCUMFIX.
 // Loaded by spell-worker.js (importScripts), the tests (require)
@@ -111,7 +111,7 @@
   }
 
   function parseAff(text) {
-    var aff = { set: "UTF-8", flag: "char", tryChars: "", rep: [], map: [], iconv: [],
+    var aff = { set: "UTF-8", flag: "char", tryChars: "", rep: [], map: [], iconv: [], af: null,
                 pfx: [], sfx: [], needAffix: null, forbidden: null, onlyIn: null,
                 noSuggest: null, keepCase: null };
     var lines = String(text || "").split(/\r?\n/);
@@ -151,6 +151,12 @@
         case "ONLYINCOMPOUND": aff.onlyIn = p[1]; break;
         case "NOSUGGEST": aff.noSuggest = p[1]; break;
         case "KEEPCASE": aff.keepCase = p[1]; break;
+        // AF (flag aliases, LANG-DL Λ2): the first line gives the count,
+        // each next one the flags that the number N in a .dic line stands for
+        case "AF":
+          if (aff.af === null) { aff.af = []; if (p.length >= 2 && /^\d+$/.test(p[1]) && (p.length === 2 || p[2].charAt(0) === "#")) break; }
+          aff.af.push(p[1] || "");
+          break;
       }
     }
     aff.iconv.sort(function (a, b) { return b[0].length - a[0].length; });
@@ -248,7 +254,9 @@
     if (this.fs[k] === this.fe[k]) return [];
     var c = this._flagCache.get(k);
     if (!c) {
-      c = splitFlags(this.dic.slice(this.fs[k], this.fe[k]), this.aff.flag);
+      var raw = this.dic.slice(this.fs[k], this.fe[k]), al = this.aff.af;
+      if (al && al.length && /^\d+$/.test(raw)) raw = al[+raw - 1] || "";
+      c = splitFlags(raw, this.aff.flag);
       if (this._flagCache.size > 50000) this._flagCache.clear();
       this._flagCache.set(k, c);
     }

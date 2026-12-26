@@ -3,7 +3,7 @@
 // Loaded by index.html before app.js, and by Node in the tests.
 // TYPING v1, slice "typing", localStorage "oros-typing-data":
 //   { ver: 1,
-//     set:  { m, lay "el"|"en"|"de"|"elp"|"dv"|"cm", goal minutes 1-120, hint "auto"|"on"|"off",
+//     set:  { m, lay "el"|"en"|"de"|"elp"|"dv"|"cm"|<language code>, goal minutes 1-120, hint "auto"|"on"|"off",
 //             err "stop"|"go", kid 0|1, fs 1-3 text size, rs reset stamp },
 //     prog: { "<lay>|<lesson id>": { s stars 0-3, w best wpm, a best accuracy %, m } },
 //     days: { "<yyyymmdd>|<dev>": { ms practice time, ch characters right, er errors, n runs, m } },
@@ -28,6 +28,12 @@
   // 4.84.00 or older drops their rows when it saves; every newer device
   // keeps them (each merge is a union), so nothing is lost for good.
   var LAYS = ["el", "en", "de", "elp", "dv", "cm"];
+  // LANG-DL Λ3: a language's downloaded keyboard is its code (fr, ru …).
+  // Its rows are kept and synced on every device, also one that has not
+  // added the language (they show once it does), so a layout is any
+  // two- or three-letter id; the built-in ones above all are.
+  var LAY_RE = /^[a-z]{2,3}$/;
+  function okLay(l) { return typeof l === "string" && LAY_RE.test(l); }
   var HINTS = ["auto", "on", "off"];
   var ERRS = ["stop", "go"];
   var MAX_DAYS = 400;
@@ -48,7 +54,7 @@
     if (!isObj(s)) return null;
     var d = defSet();
     return {
-      m: ms(s.m), lay: LAYS.indexOf(s.lay) >= 0 ? s.lay : d.lay,
+      m: ms(s.m), lay: okLay(s.lay) ? s.lay : d.lay,
       goal: num(s.goal, 1, 120) ? int(s.goal) : d.goal,
       hint: HINTS.indexOf(s.hint) >= 0 ? s.hint : d.hint,
       err: ERRS.indexOf(s.err) >= 0 ? s.err : d.err,
@@ -59,7 +65,7 @@
   }
   function cleanProg(k, v) {
     var p = k.split("|");
-    if (p.length !== 2 || LAYS.indexOf(p[0]) < 0 || !ID_RE.test(p[1]) || !isObj(v)) return null;
+    if (p.length !== 2 || !okLay(p[0]) || !ID_RE.test(p[1]) || !isObj(v)) return null;
     var m = ms(v.m);
     if (!m) return null;
     return { s: num(v.s, 0, 3) ? int(v.s) : 0, w: num(v.w, 0, 400) ? int(v.w) : 0, a: num(v.a, 0, 100) ? int(v.a) : 0, m: m };
@@ -76,7 +82,7 @@
   }
   function cleanKeys(k, v) {
     var p = k.split("|");
-    if (p.length !== 2 || LAYS.indexOf(p[0]) < 0 || !DEV_RE.test(p[1]) || !isObj(v) || !isObj(v.k)) return null;
+    if (p.length !== 2 || !okLay(p[0]) || !DEV_RE.test(p[1]) || !isObj(v) || !isObj(v.k)) return null;
     var m = ms(v.m);
     if (!m) return null;
     var out = { m: m, k: {} };
@@ -90,7 +96,7 @@
   }
   function cleanBest(k, v) {
     var p = k.split("|");
-    if (p.length !== 2 || LAYS.indexOf(p[0]) < 0 || ["1", "2", "5"].indexOf(p[1]) < 0 || !isObj(v)) return null;
+    if (p.length !== 2 || !okLay(p[0]) || ["1", "2", "5"].indexOf(p[1]) < 0 || !isObj(v)) return null;
     var m = ms(v.m), t = ms(v.t);
     if (!m || !t || !num(v.w, 0, 400) || !num(v.a, 0, 100)) return null;
     return { w: int(v.w), a: int(v.a), t: t, m: m };
@@ -206,7 +212,7 @@
   // run = { lay, lesson?, test? (minutes), kid? (kids' stars), chars, errors, ms, keys: {char: [right, wrong, ms]} }
   function record(d, run, now, dev) {
     var out = normalize(d), lay = run.lay, m = Math.max(now, out.set.rs);
-    if (LAYS.indexOf(lay) < 0 || !DEV_RE.test(dev)) return out;
+    if (!okLay(lay) || !DEV_RE.test(dev)) return out;
     var w = wpm(run.chars, run.ms), a = accuracy(run.chars, run.errors);
     // the day
     var dk = ymd(now) + "|" + dev, day = out.days[dk] || { ms: 0, ch: 0, er: 0, n: 0, m: 0 };
@@ -276,7 +282,7 @@
   function progress(d, lay, id) { return d.prog[lay + "|" + id] || null; }
 
   var API = {
-    VER: VER, LAYS: LAYS, empty: empty, normalize: normalize, merge: merge, serialize: serialize,
+    VER: VER, LAYS: LAYS, okLay: okLay, empty: empty, normalize: normalize, merge: merge, serialize: serialize,
     ymd: ymd, wpm: wpm, accuracy: accuracy, stars: stars,
     setPrefs: setPrefs, resetProgress: resetProgress, record: record,
     todayMs: todayMs, history: history, streak: streak, keyStats: keyStats, progress: progress
