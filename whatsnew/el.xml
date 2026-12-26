@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.15.00: Ο Αναγνώστης ξεκινά με τα νέα των δημιουργών του orOS</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.15.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ο Αναγνώστης ξεκινά με τα νέα των δημιουργών του orOS.&lt;/b&gt; Ο φάκελος &lt;code&gt;Από τους δημιουργούς του orOS&lt;/code&gt; φέρνει τα νέα του orOS, του NULL JSFX, του koulaxizis.gr, των Γλαρόλυκων, του Noxpress, του Soffitta και του Waymark, στη γλώσσα σου όπου το project την έχει, με τη γλώσσα στο όνομα κάθε feed. Αν διαγραφείς από κάποιο, φεύγει για πάντα από όλες τις συσκευές σου· το &lt;code&gt;Ρυθμίσεις&lt;/code&gt; › &lt;code&gt;Προσθήκη των feeds των δημιουργών του orOS&lt;/code&gt; τα φέρνει πίσω. Φορτώνουν αμέσως, με ή χωρίς δικό σου relay. Το Claude στο orOS Gate και ο Βοηθός μπορούν πλέον να προσθέσουν κι αυτά ένα feed στον Αναγνώστη για σένα. Δες τον [Αναγνώστη](help:a/feeds).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.15.00: Ο Αναγνώστης ξεκινά με τα νέα των δημιουργών του orOS: Ο φάκελος «Από τους δημιουργούς του orOS» φέρνει τα νέα του orOS, του NULL JSFX, του koulaxizis.gr, των Γλαρόλυκων, του Noxpress, του Soffitta και του Waymark, στη γλώσσα σου όπου το… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.14.00: Γλώσσες για τα κείμενά σου</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.14.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μια έκδοση μπορεί να δοκιμαστεί χωρίς να βγει τίποτα.&lt;/b&gt; Ο δημιουργός μπορεί πια να κάνει πρόβα μιας έκδοσης: περιμένει το ίδιο τελικό ναι και ελέγχει ότι κάθε κομμάτι είναι προσβάσιμο, αλλά δεν δημοσιεύει τίποτα.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 10.94.02: Μια έκδοση μπορεί να δοκιμαστεί χωρίς να βγει τίποτα: Ο δημιουργός μπορεί πια να κάνει πρόβα μιας έκδοσης: περιμένει το ίδιο τελικό ναι και ελέγχει ότι κάθε κομμάτι είναι προσβάσιμο, αλλά δεν δημοσιεύει τίποτα. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.01: Και οι εφαρμογές Android και το πρόσθετο του browser βγαίνουν μόνο μετά από ένα τελικό ναι</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.01</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Και οι εφαρμογές Android και το πρόσθετο του browser βγαίνουν μόνο μετά από ένα τελικό ναι.&lt;/b&gt; Οι νέες εκδόσεις των εφαρμογών Android του orOS, του Koulaxizis Apps, του αποθετηρίου F-Droid και του πρόσθετου του browser δημοσιεύονται πια μόνο αφού τις εγκρίνει ο δημιουργός.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.01: Και οι εφαρμογές Android και το πρόσθετο του browser βγαίνουν μόνο μετά από ένα τελικό ναι: Οι νέες εκδόσεις των εφαρμογών Android του orOS, του Koulaxizis Apps, του αποθετηρίου F-Droid και του πρόσθετου του browser δημοσιεύονται πια μόνο… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

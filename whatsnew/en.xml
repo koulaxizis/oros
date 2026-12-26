@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.15.00: Reader starts with the news of the orOS makers</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.15.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader starts with the news of the orOS makers.&lt;/b&gt; The folder &lt;code&gt;From the orOS makers&lt;/code&gt; brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;Add the orOS makers' feeds&lt;/code&gt; brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.14.00: Languages for your texts</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.14.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.02</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A release can be tested without releasing anything.&lt;/b&gt; The maker can now rehearse a release: it waits for the same final yes and checks that every part can be reached, but publishes nothing.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.94.01: The Android apps and the browser add-on also come out only after a final yes</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.01</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;The Android apps and the browser add-on also come out only after a final yes.&lt;/b&gt; New builds of the orOS Android apps, Koulaxizis Apps, the F-Droid repository and the browser add-on are now published only after the maker approves them.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
