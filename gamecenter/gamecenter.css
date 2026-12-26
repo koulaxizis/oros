@@ -214,6 +214,10 @@ button:disabled { cursor: default; opacity: 0.5; }
   font-weight: 800;
 }
 .all-ico svg { width: 22px; height: 22px; }
+/* Computer games (PCGAMES-1): the program's cover in place of the letter */
+.pc-ico { overflow: hidden; }
+.pc-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+#pc-msg { margin-top: 4px; }
 .all-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .all-name { font-weight: 800; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .all-sub { color: var(--text-dim); font-size: 0.8rem; }
