@@ -37,6 +37,15 @@ export const GATE_LIMITS = {
   replyBytes: 900 * 1024,        // one answer from the device
   lfChars: 60000,                // TRAY-2: the sealed list of computer folders
   callMs: 25000,                 // the device must answer within this
+  // GATE-BACK (Γλαρόλυκοι 2026-12-26, studio_import timed out in an orOS
+  // window not on screen): a screen tool (edit_in_app and the imports, Layout's
+  // work) sent to an orOS that is not on screen waits this long instead
+  slowMs: 45000,
+  // GATE-BACK: files a live files_write / files_move just made count as there
+  // for the closed check (a timed-out import, a closed call) until the copy
+  // of Claude's folders has them; kept this long, at most lw names (hashed)
+  lwMs: 6 * 3600000,
+  lw: 100,
   callsPerMin: 60,               // tools/call per gate
   toolsMs: 6000,                 // the device's tool list (GATE-ACT); the frame may need to start
   codeMs: 5 * 60000,             // authorization code
@@ -1411,12 +1420,16 @@ export function byText(dv, v, k) {
   if (!d && !ver) return "";
   return "orOS" + (ver ? " " + ver : "") + (d ? " on " + d : "") + (w ? ", " + w : "");
 }
+// GATE-BACK: how long ask() waits for the socket ws (screen tools off screen wait longer)
+export function waitFor(name, args, ws) {
+  return isScreenTool(name, args) && !(ws && attOf(ws).v) ? GATE_LIMITS.slowMs : GATE_LIMITS.callMs;
+}
 // The device that got a live call: from its answer (dv, k) and its socket (ver, h).
 export function whoGot(ans) {
   if (!ans || typeof ans !== "object" || !ans.__ws) return null;
   const a = attOf(ans.__ws);
   const k = typeof ans.k === "string" && WHERE[ans.k] ? ans.k : a.h ? "tray" : a.v ? "screen" : "back";
-  return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout" };
+  return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout", ms: typeof ans.ms === "number" ? ans.ms : 0 };
 }
 // GATE-SRC: file reads whose answer names the orOS that gave it
 export const FILE_SRC = ["files_list", "files_read", "file_hash", "files_link"];
@@ -1426,8 +1439,8 @@ export function isChangeTool(n) {
 }
 export function byNote(by, ans) {
   const t = byText(by.dv, by.v, by.k) || "an orOS that does not say its version (before 8.14.00)";
-  if (by.late) return "[Sent to " + t + ", which did not answer within " + Math.round(GATE_LIMITS.callMs / 1000) + " s" +
-    (by.k === "back" ? " (a window not on screen runs slowly; a newer orOS sends calls to its tray host first)" : "") + "]";
+  if (by.late) return "[Sent to " + t + ", which did not answer within " + Math.round((by.ms || GATE_LIMITS.callMs) / 1000) + " s" +
+    (by.k === "back" ? " (a window not on screen runs slowly; with every orOS window closed, the orOS in the tray answers at full speed when the owner turned it on in Settings › Connected services › orOS Gate)" : "") + "]";
   return "[Answered by " + t + "]";
 }
 // A socket's version number (verNum) back as text.
@@ -4598,14 +4611,36 @@ export class GateBox {
     const st0 = Array.isArray(args && args.steps) ? args.steps[0] : null;
     const idx = await this.readFileIndex(kRaw, st0 && typeof st0.from === "string" ? [st0.from] : []), q = await this.queuedNames(kRaw);
     const app = args && typeof args.app === "string" ? args.app.toLowerCase() : "";
+    // GATE-BACK: written live a moment ago, not in the copy yet
+    const live = st0 && typeof st0.from === "string" && await this.liveHas(st0.from, Date.now()) ? filePath(st0.from) : "";
     const has = (raw) => {
       const fp = filePath(raw);
       if (!fp) return false;
-      if (q.paths.indexOf(fp) >= 0 || (Array.isArray(idx.files) && idx.files.some((x) => x && x.p === fp))) return true;
+      if (fp === live || q.paths.indexOf(fp) >= 0 || (Array.isArray(idx.files) && idx.files.some((x) => x && x.p === fp))) return true;
       return idxUnsure(idx, fp) ? null : false;     // FSH-1: its group not opened or cut: looked for when it runs
     };
     // no copy of Claude's folders (none picked, Files off, no Dropbox): only the queue is known
-    return editCheck(pack, args, { hasFile: idx ? has : (raw) => (q.paths.indexOf(filePath(raw)) >= 0 ? true : null), newDocs: q.docs[app] || [] });
+    return editCheck(pack, args, { hasFile: idx ? has : (raw) => (filePath(raw) === live || q.paths.indexOf(filePath(raw)) >= 0 ? true : null), newDocs: q.docs[app] || [] });
+  }
+  // GATE-BACK: the hashed names of files a live files_write / files_move made
+  async liveWrote(raw, now) {
+    const fp = filePath(raw);
+    if (!fp) return;
+    try {
+      const h = await sha256hex("lw\n" + fp);
+      const was = await this.st.get("lw");
+      const list = (Array.isArray(was) ? was : []).filter((x) => x && x.h !== h && now - (+x.t || 0) < GATE_LIMITS.lwMs);
+      list.push({ h: h, t: now });
+      await this.st.put("lw", list.slice(-GATE_LIMITS.lw));
+    } catch (e) { /* the check then goes by the copy alone, as before */ }
+  }
+  async liveHas(raw, now) {
+    const fp = filePath(raw);
+    if (!fp) return false;
+    const list = await this.st.get("lw");
+    if (!Array.isArray(list) || !list.length) return false;
+    const h = await sha256hex("lw\n" + fp);
+    return list.some((x) => x && x.h === h && now - (+x.t || 0) < GATE_LIMITS.lwMs);
   }
   // GATE-PL10: mockup_render against the copy → [errors]
   async closedMockup(cp, args, kRaw) {
@@ -4908,10 +4943,10 @@ export class GateBox {
     if (!live.length) return Promise.resolve({ ok: false, e: "closed" });
     const ws = live[0];
     const rid = rand43().slice(0, 16);
-    const wait = ms || GATE_LIMITS.callMs;
+    const wait = ms || waitFor(name, args, ws);
     return new Promise((done0) => {
       const done = (r) => { if (r && typeof r === "object") Object.defineProperty(r, "__ws", { value: ws, enumerable: false }); done0(r); };
-      const timer = setTimeout(() => { this.wait.delete(rid); done({ ok: false, e: "timeout", rid: rid }); }, wait);
+      const timer = setTimeout(() => { this.wait.delete(rid); done({ ok: false, e: "timeout", rid: rid, ms: wait }); }, wait);
       this.wait.set(rid, { done, timer });
       try { ws.send(JSON.stringify({ q: rid, n: name, a: args, dl: now + wait })); }
       catch (e) { clearTimeout(timer); this.wait.delete(rid); done({ ok: false, e: "closed" }); }
@@ -5008,6 +5043,8 @@ export class GateBox {
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;
+    // GATE-BACK: a file a live orOS just wrote counts as there before the next copy
+    if (ans && ans.ok === true && !ans.e && (p.name === "files_write" || p.name === "files_move")) await this.liveWrote(p.name === "files_write" ? args.path : args.to, Date.now());
     // GATE-WHO2 (Chris 2026-12-07): the orOS that got the call, for a change's result
     const by0 = ans && (ans.c === "__screen" || ans.c === "__held" || ans.c === "__nodrive") ? null : whoGot(ans);   // a call kept for later names nobody yet
     if (ans && ans.dv !== undefined) delete ans.dv;
