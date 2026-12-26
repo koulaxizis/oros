@@ -11113,6 +11113,18 @@
     var names = list.map(function (h) { return syncAppLabel(h.name); }).join(", ");
     syncNoticeDaily("held", window.t("sync.err.held").replace("{apps}", names), "settings/sync");
   }
+  // MERGE-NOTE (Σ4, Bible A69a): an app whose merge throws stops
+  // syncing (both copies kept, SY-D6). Once a day, opens Settings › Sync.
+  function syncMergeNotice(list) {
+    if (!list || !list.length) return;
+    var names = list.map(function (b) { return syncAppLabel(b.name); }).join(", ");
+    syncNoticeDaily("merge", window.t("sync.err.merge").replace("{apps}", names), "settings/sync");
+  }
+  // DEL-BRAKE (Σ1): many deletions at once wait for the person.
+  function syncDeletesNotice(held) {
+    if (!held || !(held.n > 0)) return;
+    syncNoticeDaily("deletes", window.t("sync.err.deletes").replace("{n}", String(held.n)), "settings/sync");
+  }
   function syncAppLabel(id) {
     var k = "app." + id, v = window.t(k);
     if (v !== k) return v;
@@ -13880,6 +13892,13 @@
       window.orosSync.onHeld(function (list) { syncHeldNotice(list); settingsNotify(); });
       syncHeldNotice(window.orosSync.heldSlices());
     }
+    if (window.orosSync && typeof window.orosSync.onMergeBroken === "function") {   // MERGE-NOTE (Σ4)
+      window.orosSync.onMergeBroken(function (list) { syncMergeNotice(list); settingsNotify(); });
+    }
+    if (window.orosVault && typeof window.orosVault.heldDeletes === "function") {   // DEL-BRAKE (Σ1)
+      window.orosVault.onStatus(function (k, d) { if (k === "deletes-held") { syncDeletesNotice(d); settingsNotify(); } });
+      syncDeletesNotice(window.orosVault.heldDeletes());
+    }
     if (window.orosSync && typeof window.orosSync.setRescueSink === "function") {
       window.orosSync.setRescueSink(syncRescueSink);
       window.orosSync.onRestored(syncRestoredNotice);
@@ -15728,6 +15747,12 @@
         held: (S && typeof S.heldSlices === "function") ? S.heldSlices().map(function (h) {
           return { name: h.name, label: syncAppLabel(h.name), why: h.why, at: h.at, was: h.was, now: h.now, cloud: !!h.cloud };
         }) : [],
+        // MERGE-NOTE (Σ4): [{ name, label, at }] apps that do not sync now because their merge threw.
+        mergeBroken: (S && typeof S.brokenMerges === "function") ? S.brokenMerges().map(function (b) {
+          return { name: b.name, label: syncAppLabel(b.name), at: b.at };
+        }) : [],
+        // DEL-BRAKE (Σ1): null or { sig, n, at, list: [{ path, in: "here"|"oros" }] }.
+        delHeld: (window.orosVault && typeof window.orosVault.heldDeletes === "function") ? window.orosVault.heldDeletes() : null,
         // SY-IMP: apps an imported backup still waits for (merged the
         // first time each app opens here; nothing is lost meanwhile).
         importWait: (S && typeof S.importWaiting === "function") ? (function () {
@@ -16090,6 +16115,14 @@
         } else {
           setSyncMsg("err", "sync.held.fail");
         }
+        settingsNotify();
+        return;
+      // DEL-BRAKE (Σ1): arg = the held set's sig as the page showed it.
+      case "sync.del.keep":
+      case "sync.del.delete":
+        if (!window.orosVault || typeof window.orosVault.answerDeletes !== "function") return;
+        var dok = window.orosVault.answerDeletes(String(arg || ""), name === "sync.del.delete" ? "delete" : "keep");
+        setSyncMsg(dok ? "ok" : "err", dok ? (name === "sync.del.delete" ? "sync.del.done" : "sync.del.kept") : "sync.del.changed");
         settingsNotify();
         return;
       case "sync.signal.keep":

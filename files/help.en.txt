@@ -255,6 +255,7 @@ The disk lives in this browser. When [orOS sync](help:t/sync) is connected and u
 - When files wait to go up, the pill says how many and when the last sync ran. Click it for the list of what waits, with `Sync now`. A big file that is still changing waits until it stops, and the list says so.
 - A small mark next to each name shows where it stands: a tick for synced, an arrow for waiting to upload, a clock for a big file that waits until it stops changing, and two overlapping pages for a conflict copy. Hover over the mark (or press and hold) for its meaning. With sync off, there are no marks.
 - If the same file changed on two devices, both versions are kept. The other copy gets "(conflict" plus the date and time in its name.
+- Many deletions at once (more than 50, or a fifth of a folder, for example a disk that lost its files) are not carried out until you answer in Settings › Sync and backups: `Keep the files` or `Delete them`. Moving or renaming a folder is not a deletion and never waits.
 - Favourites, the Archive and the Trash are synced. Your sort order, list or grid view, the `Contents` switch, last folder, `Recent`, the storage figure and everything in `Photos` stay on this device.
 - orOS [backups](help:t/backup) include the whole disk, Trash included. For a single file, use `Download`.
 
