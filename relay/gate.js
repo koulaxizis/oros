@@ -1418,6 +1418,8 @@ export function whoGot(ans) {
   const k = typeof ans.k === "string" && WHERE[ans.k] ? ans.k : a.h ? "tray" : a.v ? "screen" : "back";
   return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout" };
 }
+// GATE-SRC: file reads whose answer names the orOS that gave it
+export const FILE_SRC = ["files_list", "files_read", "file_hash", "files_link"];
 const READ_TOOLS = ["app_summary", "change_history", "files_list", "files_read", "file_hash", "gate_tools", "files_link"];
 export function isChangeTool(n) {
   return typeof n === "string" && !READ_ONLY[n] && READ_TOOLS.indexOf(n) < 0 && !/^(read_|list_|search_)/.test(n);
@@ -1510,6 +1512,10 @@ export function stepErrs(ops, raw) {
 // edit_in_app's arguments against the copy's pack → { errs, docs, notes, n, fresh }.
 // ctx: { hasFile(path) → bool (in Claude's folders' copy or a waiting
 // files_write), newDocs: [names a waiting create makes] }.
+// GATE-NEWOPS: the commands besides create that make files only, per app
+// (studio/commands.js and montage/commands.js NEW_OPS), for a copy whose
+// pack does not list them (nw, before 10.81)
+export const FILE_NEW_OPS = { studio: ["stems", "tomidi"], montage: ["transcribe"] };
 export function editCheck(pack, args, ctx) {
   const a = args && typeof args === "object" ? args : {}, c = ctx || {}, out = { errs: [], docs: [], notes: [], n: 0, fresh: false };
   const app = typeof a.app === "string" ? a.app.toLowerCase() : "";
@@ -1528,6 +1534,20 @@ export function editCheck(pack, args, ctx) {
   const hasCreate = steps.some((st) => st && st.op === "create");
   let designs = a.designs === undefined || a.designs === "" ? "open" : String(a.designs);
   if (["open", "named", "folder", "all", "new"].indexOf(designs) < 0) { out.errs.push("designs must be open, named, folder, all or new"); return out; }
+  // GATE-NEWOPS: Studio's stems / tomidi and Montage's transcribe make files
+  // only (the apps' NEW_OPS, assistant/core.js normEdit): designs new, the
+  // one command of its list, its file looked for like create's
+  const fileOps = Array.isArray(pk.nw) ? pk.nw : (FILE_NEW_OPS[app] || []);
+  const fileOp = steps.find((st) => st && typeof st.op === "string" && st.op !== "create" && fileOps.indexOf(st.op) >= 0);
+  if (fileOp) {
+    if (steps.length > 1) { out.errs.push(fileOp.op + " is the only command of its list"); return out; }
+    const from = typeof fileOp.from === "string" ? fileOp.from.trim() : "";
+    const there = from && typeof c.hasFile === "function" ? c.hasFile(from) : null;
+    if (from && there === null) out.notes.push("the file " + JSON.stringify(fileShow(from).slice(0, 200)) + " is looked for when the command runs (no copy of Claude's folders to check it in)");
+    if (from && there === false) out.errs.push(fileOp.op + ": " + JSON.stringify(fileShow(from).slice(0, 200)) + " is neither in the copy of Claude's folders nor waiting in a files_write (bring it in with files_upload and files_write first)");
+    out.notes.push(fileOp.op + " makes files only (in out); it changes no document");
+    return out;
+  }
   if (hasCreate) {
     if (!steps[0] || steps[0].op !== "create") out.errs.push("create must be the first command");
     else designs = "new";
@@ -3579,6 +3599,7 @@ export class GateBox {
       if (o.cqa.length) this.qChanged(ws);            // GATE-INBOX: answered here, gone everywhere
       return;
     }
+    if (o && typeof o.qro === "string" && typeof o.qrr === "string" && o.r === undefined) { await this.fillResult(ws, o.qro, o.qrr); return; }   // GATE-WHY
     if (o && typeof o.clm === "string" && o.r === undefined) { await this.claim(ws, o.clm, o.rel === 1); return; }   // GATE-ONCE
     if (o && o.qls === 1 && o.r === undefined) { await this.askList(ws); return; }                  // GATE-INBOX
     if (o && Array.isArray(o.cqd) && o.r === undefined) { await this.askSeen(ws, o.cqd, "dl"); return; }
@@ -4294,6 +4315,18 @@ export class GateBox {
     const rs = cqr && typeof cqr === "object" && !Array.isArray(cqr) ? cqr : {};
     await this.keepResults(keys.map((k) => ({ id: k.slice(2), r: typeof rs[k.slice(2)] === "string" && rs[k.slice(2)].length <= GATE_LIMITS.cqrChars ? rs[k.slice(2)] : undefined })));
     await this.st.delete(keys);
+  }
+  // GATE-WHY (2026-12-23): a live call's late answer said only ok 0 (its text
+  // is never kept at rest); the device sends that outcome sealed right after,
+  // and it fills the change's row, never one that has an outcome already.
+  async fillResult(ws, id, r) {
+    if (!/^[A-Za-z0-9_-]{8,24}$/.test(id) || r.length > GATE_LIMITS.cqrChars) return;
+    const m = await this.meta();
+    if (!m || !devList(m).some((d) => d.th === attOf(ws).th)) return;
+    const was = await this.st.get("qr:" + id);
+    if (!was || typeof was.h !== "string" || typeof was.r === "string") return;
+    was.r = r;
+    await this.st.put("qr:" + id, was);
   }
   // KB-QRES: rows leaving the queue → qr:<id> (only rows still there), pruned to qrMs / qr
   async keepResults(list) {
@@ -5081,7 +5114,10 @@ export class GateBox {
     // LY-G6: what was taken back from the box goes with the device's answer
     if (undoPre && typeof ans.c === "string") ans.c = "[Taken back from the waiting list: " + JSON.stringify(undoPre) + "]\n" + ans.c;
     // GATE-WHO2: a change's result (or its time-out) names the orOS that got it
-    if (by0 && !ans.who && isChangeTool(p.name)) ans.who = byNote(by0, ans);
+    // GATE-SRC (2026-12-23): a file read says which orOS answered too: two open
+    // devices can hold different versions of a file for a while (one has not
+    // synced yet), so a listing and a read from different devices disagreed
+    if (by0 && !ans.who && (isChangeTool(p.name) || FILE_SRC.indexOf(p.name) >= 0)) ans.who = byNote(by0, ans);
     if (!ans.ok) {
       const why = ans.e === "closed" ? "orOS is not open on the owner's gate device, or the gate is off. Ask the owner to open orOS." + tag :
                   ans.e === "timeout" && typeof ans.c === "string" ? ans.c.slice(0, 2000) :

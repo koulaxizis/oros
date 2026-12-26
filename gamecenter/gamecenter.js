@@ -68,6 +68,7 @@
       "chal.ps": "Solve {n} puzzles",
       "chal.pr": "Play {n} rounds",
       "chal.w": "Win one game",
+      "chal.wPhrase": "Break today's phrase",
       "chal.s": "Beat your best score",
       "chal.done": "Done",
       "chal.skip": "Not this game",
@@ -129,6 +130,7 @@
       "stats.played": "Played",
       "stats.won": "Won",
       "stats.solved": "Solved",
+      "stats.phrases": "Phrases",
       "stats.streak": "Streak",
       "stats.streakV": "{c} · best {b}",
       "stats.time": "Best time",
@@ -174,6 +176,7 @@
       "chal.ps": "Λύσε {n} γρίφους",
       "chal.pr": "Παίξε {n} γύρους",
       "chal.w": "Κέρδισε μία παρτίδα",
+      "chal.wPhrase": "Σπάσε τη φράση της ημέρας",
       "chal.s": "Κάνε νέο ρεκόρ",
       "chal.done": "Έγινε",
       "chal.skip": "Όχι αυτό το παιχνίδι",
@@ -235,6 +238,7 @@
       "stats.played": "Παιχνίδια",
       "stats.won": "Νίκες",
       "stats.solved": "Λυμένα",
+      "stats.phrases": "Φράσεις",
       "stats.streak": "Σερί",
       "stats.streakV": "{c} · καλύτερο {b}",
       "stats.time": "Καλύτερος χρόνος",
@@ -428,7 +432,7 @@
     catch (e) { return null; }
   }
   function goalText(g) {
-    if (g.k === "w") return t("chal.w");
+    if (g.k === "w") return t(g.g === "breakout" ? "chal.wPhrase" : "chal.w");
     if (g.k === "s") return t("chal.s");
     if (g.g === "rps") return t("chal.pr", { n: g.n });
     if (SOLVES[g.g]) return g.n === 1 ? t("chal.ps1") : t("chal.ps", { n: g.n });
@@ -474,7 +478,8 @@
       b.type = "button";
       b.disabled = !!APPS && !canOpen(g.g);
       b.setAttribute("aria-label", nm + ": " + goal + ". " + t("today.play"));
-      b.addEventListener("click", function () { openGame(g.g, null); });
+      // Breakout's win is its Phrase mode: open it there (Π20)
+      b.addEventListener("click", function () { openGame(g.g, g.g === "breakout" && g.k === "w" ? { phrase: true } : null); });
       foot.appendChild(b);
       card.appendChild(foot);
       if (!g.done && st.skipped.indexOf(g.g) < 0) {
@@ -740,7 +745,7 @@
       li.appendChild(name);
       var chips = el("div", "chips");
       chips.appendChild(chip(t("stats.played"), num(S.p)));
-      if (S.w >= 0) chips.appendChild(chip(SOLVES[id] ? t("stats.solved") : t("stats.won"), num(S.w)));
+      if (S.w >= 0) chips.appendChild(chip(SOLVES[id] ? t("stats.solved") : t(id === "breakout" ? "stats.phrases" : "stats.won"), num(S.w)));
       if (S.dn > 0) chips.appendChild(chip(t("stats.daily"), num(S.dn)));
       if (S.best > 0) chips.appendChild(chip(t("stats.streak"), t("stats.streakV", { c: S.cur, b: S.best })));
       if (S.t > 0) chips.appendChild(chip(t("stats.time"), fmtTime(S.t)));
