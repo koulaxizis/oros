@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.02.00
+- **Command bar prefixes.** In the command bar ([[Ctrl+Alt+Shift+K]]), start with `/` for files, `>` for settings and Quick settings switches ([[Enter]] switches one), `:` for emoji, `@` for the time in a city, `=` to calculate, `?` for help. With the bar empty, one row shows them. See [The menu and quick search](help:t/menu).
+
 ## Version 11.01.00
 - **Labels where you need them, after your yes.** Claude through orOS Gate can now make new labels in To-Do, Calendar, Notes and Contacts, and change the labels of many items at once. Each time your device asks you first, and Kanban labels follow the same rule. A request you do not answer waits in `Settings` › `Connected services` › `orOS Gate` › `Waiting approvals`, under `Labels`. Undo also removes the new labels that nothing uses.
 
