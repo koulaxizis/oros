@@ -6,7 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { compareTags, isMajor, checkTrain, decide, checkApproval } = require('../.github/scripts/release-train.js');
+const { compareTags, isMajor, checkTrain, decide, checkApproval, judge } = require('../.github/scripts/release-train.js');
 
 const pin = (v) => `commit=32cbb7773ac0f23ac84305c4271ea0ea03bdaa09\nversion=${v}\n`;
 const train = (stages, extra) => Object.assign({ ver: 1, train: '2026-12-28', stages, major_yes: {} }, extra);
@@ -100,4 +100,30 @@ test('--check says an empty train is empty, so nothing waits for an Approve', ()
   const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '..', '.github', 'scripts', 'release-train.js'), '--check'], { encoding: 'utf8', env: { PATH: process.env.PATH, GITHUB_OUTPUT: out } });
   assert.strictEqual(r.status, 0, r.stderr);
   assert.match(fs.readFileSync(out, 'utf8'), /^empty=true$/m);
+});
+
+test('a dry run reads token rights from answers that change nothing', () => {
+  assert.deepStrictEqual(judge('read', 200), [true, 'ok']);
+  assert.strictEqual(judge('read', 404)[0], false);
+  // Cancelling a finished run: 409 means the right is there, 403 that it is not.
+  assert.deepStrictEqual(judge('actions-write', 409), [true, 'ok']);
+  assert.match(judge('actions-write', 403)[1], /Actions: Read and write/);
+  // A tag from the all-zero commit: 422 means the right is there.
+  assert.deepStrictEqual(judge('contents-write', 422), [true, 'ok']);
+  assert.match(judge('contents-write', 403)[1], /Contents: Read and write/);
+  // Anything else (a 201 would mean something was made) is a failure.
+  assert.strictEqual(judge('contents-write', 201)[0], false);
+  assert.strictEqual(judge('actions-write', 202)[0], false);
+});
+
+test('a dry run publishes nothing: it only probes, and waits in the same environment', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', '.github', 'scripts', 'release-train.js'), 'utf8');
+  const body = src.slice(src.indexOf('async function dryRun()'), src.indexOf('function log(s)'));
+  assert.ok(body.length > 100);
+  assert.doesNotMatch(body, /PATCH|dispatches|draft: false/);
+  assert.match(body, /checkApproval/);
+  const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'release-train.yml'), 'utf8');
+  assert.match(wf, /dry_run:/);
+  assert.match(wf, /environment: release/);
+  assert.match(wf, /github\.ref == 'refs\/heads\/main'/);
 });

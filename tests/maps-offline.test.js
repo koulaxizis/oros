@@ -197,6 +197,47 @@ test("vector tile decoding: layers, values, lines, polygons with holes, points",
   assert.deepEqual(OC.decodeMvt(new Uint8Array(0)), {});
 });
 
+test("offline search MAP-IDX: named features only, tile bytes, cap by rank, exact names first", () => {
+  const buf = FX.athensFixture(14);
+  const { h } = open(buf);
+  const ids = OC.tileIds(BBOX, 14);
+  return OC.resolve(h, open(buf).rootDir, ids, io(buf)).then(res => {
+    let a = [], b = [];
+    res.ids.forEach((id, i) => {
+      const [z, x, y] = OC.tileXY(id);
+      const u8 = new Uint8Array(zlib.gunzipSync(buf.subarray(res.offs[i], res.offs[i] + res.lens[i])));
+      let L = OC.decodeMvt(u8);
+      if (z < 14) L = L.places ? { places: L.places } : {};
+      a = a.concat(OC.indexTile(L, z, x, y));
+      b = b.concat(OC.indexTileBytes(u8, z, x, y, 14));
+    });
+    // the light decoding gives the same names as the full one
+    assert.ok(a.length > 0);
+    assert.deepEqual(b, a);
+    const ix = new OC.Indexer();
+    ix.add(b.slice(0, 3)); ix.add(b);
+    assert.deepEqual(ix.done(), OC.buildIndex(a));
+  }).then(() => {
+    // over the cap: places, streets, other names, then house numbers
+    const e = (n, k) => [n, "", k, 38, 23];
+    const many = [e("Κυδαθηναίων 1", "buildings:address"), e("Καφέ", "pois:cafe"), e("Ερμού", "roads:street"), e("Πλάκα", "places:neighbourhood")];
+    assert.deepEqual(OC.buildIndex(many, 2).map(x => x[0]).sort(), ["Ερμού", "Πλάκα"]);
+    const ix = new OC.Indexer(3);
+    for (let i = 0; i < 20; i++) ix.add([e("Οδός " + i, "roads:street"), e("Σπίτι " + i, "buildings:address")]);
+    ix.add([e("Αθήνα", "places:locality")]);
+    const out = ix.done();
+    assert.equal(out.length, 3);
+    assert.ok(out.some(x => x[0] === "Αθήνα"), "a place is kept even when it comes last");
+    assert.ok(OC.MAX_INDEX >= 600000);
+    // «Πανεπιστημίου» the street before the many Πανεπιστημιούπολη places
+    const idx = [];
+    for (let i = 0; i < 12; i++) idx.push(["Πανεπιστημιούπολη", "", "places:neighbourhood", 38 + i, 23]);
+    idx.push(["Πανεπιστημίου", "", "roads:street", 37.98, 23.73]);
+    assert.equal(OC.search(idx, "Πανεπιστημίου", null)[0][0], "Πανεπιστημίου");
+    assert.equal(OC.search(idx, "πανεπιστημιου", [40, 23])[0][2], "roads:street");
+  });
+});
+
 test("offline search: index from tiles, merge, accents, ranking", () => {
   const buf = FX.athensFixture(14);
   const { h } = open(buf);

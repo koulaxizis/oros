@@ -1,0 +1,25 @@
+name: Release files check
+
+# Α5 (Chris 2026-12-24): once a week the latest Portable/installers, Live
+# USB and Bridge release files are downloaded and checked against their
+# checksums (.github/scripts/release-files-check.sh). orOS Drive's release
+# is installed and tested weekly in koulaxizis/oros-drive.
+on:
+  schedule:
+    - cron: "41 4 * * 5" # Fridays 04:41 UTC
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/scripts/release-files-check.sh', '.github/workflows/release-files-check.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: .github/scripts/release-files-check.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
