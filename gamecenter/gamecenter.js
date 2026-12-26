@@ -139,6 +139,7 @@
       "stats.open": "Open {g}",
       "stats.unplayed": "Not played yet ({n})",
       "foot.note": "Everything here is read from the games' own data on this device, which syncs with each game. Only the daily challenges keep a small synced record of their own.",
+      "week.title": "This week:", "week.played": "{n} played", "week.won": "{n} won", "week.dailies": "{n} dailies on {d} days", "week.top": "most played: {g}", "week.streak": "daily streak {n}",
       "dev.title": "On this device",
       "hap.label": "Vibrate on moves, mistakes and wins",
       "hap.note": "Only on this device, in every game. The game sounds have their own switch in each game.",
@@ -254,6 +255,7 @@
       "stats.open": "Άνοιγμα: {g}",
       "stats.unplayed": "Δεν παίχτηκαν ακόμα ({n})",
       "foot.note": "Όλα όσα βλέπεις εδώ διαβάζονται από τα δεδομένα των ίδιων των παιχνιδιών σε αυτή τη συσκευή, που συγχρονίζονται με κάθε παιχνίδι. Μόνο οι καθημερινές προκλήσεις κρατούν ένα μικρό δικό τους αρχείο, που συγχρονίζεται κι αυτό.",
+      "week.title": "Αυτή την εβδομάδα:", "week.played": "{n} παρτίδες", "week.won": "{n} νίκες", "week.dailies": "{n} ημερήσια σε {d} μέρες", "week.top": "πιο συχνά: {g}", "week.streak": "σερί ημερήσιων {n}",
       "dev.title": "Σε αυτή τη συσκευή",
       "hap.label": "Δόνηση σε κινήσεις, λάθη και νίκες",
       "hap.note": "Μόνο σε αυτή τη συσκευή, σε όλα τα παιχνίδια. Οι ήχοι έχουν τον δικό τους διακόπτη μέσα σε κάθε παιχνίδι.",
@@ -736,7 +738,24 @@
     return c;
   }
 
+  // WEEK-1: this week's line above the statistics.
+  var WEEK_KEY = "oros-gamecenter-week";
+  function renderWeek(sum) {
+    var box = $("week-line");
+    if (!box) return;
+    var snap = null;
+    try { snap = JSON.parse(localStorage.getItem(WEEK_KEY) || "null"); } catch (e) {}
+    var w = CORE.week(sum, snap, sum.today);
+    if (w.snap) { try { localStorage.setItem(WEEK_KEY, JSON.stringify(w.snap)); } catch (e) {} }
+    var parts = [t("week.played", { n: num(w.p) }), t("week.won", { n: num(w.w) })];
+    if (w.dailies) parts.push(t("week.dailies", { n: num(w.dailies), d: num(w.days) }));
+    if (w.top) parts.push(t("week.top", { g: nameOf(w.top) }));
+    if (sum.daily.cur > 0) parts.push(t("week.streak", { n: num(sum.daily.cur) }));
+    box.textContent = t("week.title") + " " + parts.join(" · ");
+  }
+
   function renderStats(sum) {
+    renderWeek(sum);
     var list = $("stats-list"), played = [], unplayed = [];
     list.textContent = "";
     CORE.GAMES.forEach(function (id) {
