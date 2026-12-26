@@ -132,7 +132,7 @@
       "set.sort": "Order", "set.new": "Newest first", "set.old": "Oldest first",
       "set.font": "Text size", "set.f1": "Small", "set.f2": "Normal", "set.f3": "Large",
       "set.relay": "Relay address", "set.relayHint": "The orOS relay (https://…) reads feeds of sites that do not allow it directly. It passes the feed through and keeps nothing.",
-      "set.relayOwn": "Uses your orOS relay: {url}.", "set.relayNone": "No relay of your own is set, so feeds that a site blocks wait.", "set.relayGo": "Change in Settings",
+      "set.relayOwn": "Uses your orOS relay: {url}.", "set.relayNone": "No relay of your own is set, so feeds that a site blocks wait (the orOS makers' own feeds still come through orOS's relay).", "set.relayGo": "Change in Settings",
       "set.opml": "Move to or from another reader", "set.import": "Import OPML", "set.export": "Export OPML",
       "set.keep": "Articles stay on this device for 60 days (up to 200 per feed). Starred and Read later stay for ever, on every device.",
       "opml.none": "No feeds in this file.", "opml.bad": "This is not an OPML file.",
@@ -181,6 +181,7 @@
       "set.view": "List style", "set.dedup": "Show a story that two feeds carry only once",
       "set.width": "Text width", "set.w1": "Narrow", "set.w2": "Normal", "set.w3": "Wide",
       "set.more": "More", "set.rules": "Rules and watched words", "set.stats": "Statistics",
+      "set.starter": "Add the orOS makers' feeds", "set.starterDone": "{n} feeds added to “{name}”.", "set.starterNone": "All the orOS makers' feeds are already here.",
       "feed.full": "Load the full article when I open one", "feed.stats": "About {n} articles a week · latest {when}",
       "feed.statsNone": "No articles on this device yet.", "feed.quiet": "Nothing new for six months.",
       "feed.broken": "It has been failing for a week.",
@@ -271,7 +272,7 @@
       "set.sort": "Σειρά", "set.new": "Πρώτα τα νεότερα", "set.old": "Πρώτα τα παλαιότερα",
       "set.font": "Μέγεθος κειμένου", "set.f1": "Μικρό", "set.f2": "Κανονικό", "set.f3": "Μεγάλο",
       "set.relay": "Διεύθυνση relay", "set.relayHint": "Το relay του orOS (https://…) διαβάζει feeds από sites που δεν το επιτρέπουν απευθείας. Περνά το feed και δεν κρατά τίποτα.",
-      "set.relayOwn": "Χρησιμοποιεί τον relay του orOS που όρισες: {url}.", "set.relayNone": "Δεν έχεις ορίσει δικό σου relay, οπότε οι ροές που μπλοκάρει ένα site περιμένουν.", "set.relayGo": "Αλλαγή στις Ρυθμίσεις",
+      "set.relayOwn": "Χρησιμοποιεί τον relay του orOS που όρισες: {url}.", "set.relayNone": "Δεν έχεις ορίσει δικό σου relay, οπότε οι ροές που μπλοκάρει ένα site περιμένουν (τα feeds των δημιουργών του orOS έρχονται πάντα μέσω του relay του orOS).", "set.relayGo": "Αλλαγή στις Ρυθμίσεις",
       "set.opml": "Μεταφορά από ή προς άλλο πρόγραμμα", "set.import": "Εισαγωγή OPML", "set.export": "Εξαγωγή OPML",
       "set.keep": "Τα άρθρα μένουν σε αυτή τη συσκευή 60 ημέρες (έως 200 ανά feed). Όσα έχουν αστέρι ή είναι «Για αργότερα» μένουν για πάντα, σε κάθε συσκευή.",
       "opml.none": "Δεν υπάρχουν feeds σε αυτό το αρχείο.", "opml.bad": "Δεν είναι αρχείο OPML.",
@@ -320,6 +321,7 @@
       "set.view": "Εμφάνιση λίστας", "set.dedup": "Ένα άρθρο που έχουν δύο feeds να φαίνεται μία φορά",
       "set.width": "Πλάτος κειμένου", "set.w1": "Στενό", "set.w2": "Κανονικό", "set.w3": "Φαρδύ",
       "set.more": "Περισσότερα", "set.rules": "Κανόνες και λέξεις παρακολούθησης", "set.stats": "Στατιστικά",
+      "set.starter": "Προσθήκη των feeds των δημιουργών του orOS", "set.starterDone": "Προστέθηκαν {n} feeds στο «{name}».", "set.starterNone": "Όλα τα feeds των δημιουργών του orOS είναι ήδη εδώ.",
       "feed.full": "Φόρτωση ολόκληρου του άρθρου όταν το ανοίγω", "feed.stats": "Περίπου {n} άρθρα την εβδομάδα · τελευταίο {when}",
       "feed.statsNone": "Δεν υπάρχουν άρθρα σε αυτή τη συσκευή ακόμη.", "feed.quiet": "Τίποτα καινούριο εδώ και έξι μήνες.",
       "feed.broken": "Αποτυγχάνει εδώ και μία εβδομάδα.",
@@ -2416,6 +2418,19 @@
     stb.id = "set-stats";
     stb.disabled = !data.feeds.length;
     more.appendChild(stb);
+    // STARTER-1: the projects' own feeds again, after removing them
+    var stf = button(t("set.starter"), "small", function () {
+      var n = C.restoreStarter(data, LANG, now());
+      if (!n) { showToast(t("set.starterNone")); return; }
+      dlg.close();
+      saveData();
+      var d = C.folderById(data, C.STARTER_FOLDER);
+      renderAll();
+      showToast(t("set.starterDone", { n: n, name: d ? d.name : "" }));
+      refresh(null, false);
+    });
+    stf.id = "set-starter";
+    more.appendChild(stf);
     dlg.appendChild(more);
     // STRUCT-4: one relay address for all of orOS, set in Settings ›
     // Connected services › orOS relay; Feeds shows it and links there.
@@ -3765,6 +3780,7 @@
 
   function boot() {
     load();
+    if (C.seedStarter(data, LANG)) saveData();   // STARTER-1: the projects' feeds, once per account
     moveRelay();
     loadPrefs();
     loadState();

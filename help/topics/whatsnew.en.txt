@@ -6,6 +6,84 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 11.16.00
 - **Music: your liked songs by genre and by licence.** `Liked songs` now sorts your likes into genres by itself (Pop, Rock, Greek, Jazz, Classical and more), from the song's own genre, its free music source or the genre page you liked it on, and with `Artist pages online` on also from MusicBrainz. A song in the wrong genre? Its ⋯ menu has `Change genre…`: pick another genre or type your own; `Genre of every liked song by …` moves an artist's songs at once. Your choices sync to your other devices. The `Genre` and `Licence` chips show only the songs you want, for example Rock under CC BY, with a short line on what that licence allows.
 
+## Version 11.15.00
+- **Reader starts with the news of the orOS makers.** The folder `From the orOS makers` brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).
+
+## Version 11.14.00
+- **Languages for your texts.** Settings › Language & search › `Languages for your texts` adds another language for what orOS does with text on this device. Twenty languages to start (Albanian, Arabic, Bulgarian, Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish, Ukrainian), each with translation. Nothing downloads until you tap `Add`, and orOS itself still speaks English and Greek.
+- **Spell checking and text recognition.** Writer checks spelling in 17 more languages, and Scanner & PDF recognises text in 20, from the same list. On orOS USB the browser checks spelling in the languages you add too, from its next start.
+- **Keyboards and emoji.** Keyboards for 17 languages on the on-screen keyboard and in Typing Tutor, with practice texts from public-domain literature, and emoji search by name in 20 languages.
+- **Read aloud in nine more languages.** Add Spanish, Italian, Portuguese, Romanian, Finnish, Hungarian, Czech, Polish or Albanian, and its natural voice (about 60 MB) reads text in that language on your device, offline. Free for any use. Dictation in the Assistant and Notes can listen in those languages too.
+## Version 11.13.01
+- **orOS Drive 0.12.0 on Android.** The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).
+
+## Version 11.13.00
+- **Claude can replace a file with an uploaded one.** Through orOS Gate, Claude can now put an uploaded file in place of one in its folders, for example a daily summary, instead of making a new copy each time. As with text, the old file goes to the Trash, you are notified, and you can undo it.
+
+## Version 11.11.00
+- **Atelier: search by meaning, and search your photos.** When you search templates, icons or a pack, `By meaning` also finds what you mean in other words, in Greek or English: `γενέθλια παιδιού` finds the birthday invitation, `γιορτή` the cake and the balloon. In `Uploads`, `Search your photos` finds your pictures by what is in them (`dog on the beach`, `σκύλος στην παραλία`), and the `≈` button on a picture shows the photos that look like it. The models are downloaded once, only when you ask (none when you already use Search by meaning in Settings or photo search in Files), and run on this device: nothing you type and none of your photos leave it.
+- **Atelier: Other style and Greek occasions.** With a design open, `Templates` › `Styles` gives it a new look in one press: `Other style` puts another colour palette and font pair on every page (288 looks, all with Greek letters), or pick one of 24 palettes or 12 font pairs; Undo brings the old look back. The new `Greek occasions` category has ten sets for the Greek year, from Easter and Christmas to the vasilopita, 25 March, 28 October, name days, christenings, weddings, Carnival and Clean Monday, each as a post, a story and a printed card, invitation, poster or flyer that look alike.
+
+## Version 11.10.00
+- **Notifications in groups, with a filter and a full-size view.** The bell's inbox now groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example `Claude`). Tap a group's name to fold or unfold it, or mark its notifications read. At the top, filter by a word, by source or `Unread only`, and the button with two arrows shows the inbox over the whole screen. See [Notifications](help:t/notifications).
+
+## Version 11.09.00
+- **Encyclopedias, offline maps and long sessions, faster.** Offline encyclopedias (Library) open pages much faster in big archives, show "Opening the page…" while a page loads, let wide tables scroll on their own on phones, and no longer put location-map labels over the text in encyclopedias without pictures. Offline map packs prepare their search much faster, keep up to 600,000 names (places and streets first) and show a name you typed exactly first; a pack whose search stopped at 250,000 names prepares it again once, without internet. orOS no longer rebuilds the closed menu, the weather chip and the widgets' titles in the background, and Budget's hidden bank update draws nothing, so long sessions use less memory and power. See [Library](help:a/library) and [Maps](help:a/maps).
+
+## Version 11.08.00
+- **A Greek welcome page at its own address.** useoros.online/el/welcome/ shows the welcome page in Greek, also in shared links and search results.
+- **A short video tour.** The welcome page has Watch the tour: about a minute of orOS itself, in English or Greek. It opens only when you press it.
+- **Your system's download first.** The Downloads page puts the version for your computer or phone at the top, with a short "First time opening it?" for the warnings of the first start.
+- **What's new as RSS.** Follow every new version in any feed reader, also in orOS Reader: useoros.online/whatsnew/en.xml (Greek: whatsnew/el.xml). No account, no e-mail, nothing is tracked.
+
+## Version 11.07.00
+- **The Dashboard gets fifteen Village cards.** Listening corner and device bench (with a one-line test note to the project), Gate approvals waiting, the next live job with directions, today's posts with Instagram first, the newest press clipping, releases, roads to launch, pull requests, the shop gate, your next break, the fridge with your sticky notes, the week's hourglass from Timesheet, notice boards from Kanban and ready material. Consignments also say when a title needs a reprint soon. They read the same office files as the Village and never show customer names or amounts. Add them in `Customise`.
+## Version 11.06.00
+- **Dashboard: a Project bench.** A new card lists your songs and audiobook parts in Studio, videos in Montage, documents in Layout and texts in Writer, newest first, with their length, pages or words, when you last worked on them and whether they are in progress, resting or empty. A row opens the project in its app. On the large sizes a music shelf follows: each audiobook, your songs, and each video with music. It shows names, times and counts only, and hides during Sensitive work. Claude can read the same list through orOS Gate (`projects_bench`), also while orOS is closed.
+
+## Version 11.05.01
+- **A press on a program's notice opens it.** On orOS USB, pressing a notice of Claude desktop or another program in orOS's notification centre now opens what it is about, for example Claude's thread, and brings the program's window forward. On another computer the same notice tells you to open it on the computer where it appeared.
+
+## Version 11.05.00
+- **Three demo songs in Studio.** In Studio's Projects, «Demo songs» opens a trap, a Greek laïko and an ambient song as new projects, to listen to, see how they are made and change. Music made in orOS Studio with NULL JSFX; licence CC BY-NC-SA 4.0 (no commercial use). They open offline too.
+
+## Version 11.04.02
+- **The media kit shows all five projects.** On the [media kit page](https://useoros.online/media-kit/), the kit of the projects together now names and shows Soffitta next to orOS, NULL JSFX, Noxpress and Waymark, and Soffitta's own kit has a link.
+
+## Version 11.04.01
+- **Credits: three more services named.** Info › Credits now also lists the Cloudflare GraphQL Analytics API (AI usage), Kiwix and the openZIM format (offline encyclopedias in Library) and the LocalSend protocol (Transfer › Nearby).
+
+## Version 11.04.00
+- **Panoramas in Photo Lab.** `File › Panorama…` joins 2 to 12 overlapping photos taken turning around one spot into one wide picture: lined up by itself, the brightness evened out, the joins blended, cropped to a full rectangle.
+- **Photo Lab takes photos with your camera.** `File › Take from camera…` takes a photo with a camera on a USB cable through orOS Bridge 0.19 (Linux and orOS USB) and opens it as a new picture.
+- **Montage: keyframes on every setting.** Rotation, colour, filter strength, blur, border, corners, chroma key and title size, with Smooth, Speed up, Slow down and Hold between keys.
+- **Montage: multicam.** Pick up to four takes of the same moment, Montage lines them up by their sound, and you cut between the cameras while it plays (`All cameras`, keys 1 to 4). `To clips` turns the result back into ordinary clips.
+- **3D models in Files.** STL, OBJ, 3MF, glTF and GLB open in the Preview: turn, zoom and move them, and see their size in mm and the triangles.
+- **Magnifier.** [Settings › Accessibility › Magnifier](help:a/settings) (or [[Ctrl+Alt+Shift+=]] and Quick settings) makes the whole screen of orOS 1.5× to 8× bigger and follows the pointer, a finger, the keyboard focus and the text cursor.
+- **Voice commands.** Press [[Ctrl+Alt+Shift+/]] (or the microphone in the command bar) and say a command such as “open Budget”. Whisper writes it on this device and it appears in the command bar; [[Enter]] runs it.
+- **Computer games in the Game Center.** On orOS USB, orOS Portable and the orOS apps for Windows and Linux, the games you installed with Steam, Heroic (GOG, Epic, Amazon) or Lutris show in the Game Center and start with one click.
+
+## Version 11.03.00
+- **Studio Pocket: make beats on your phone.** A beat screen inside Studio that opens by itself on a touch screen: 12 pads that play louder the higher you tap, the steps of one sound large, patterns A to H, swing, tap tempo and recording from the pads. Five new drum kits come with it: Boom, Trap, Lo-fi, House and Greek percussion (daouli, toumbeleki, def, zilia). The beat is MIDI on a drum track, so the full Studio opens it as it is. See [Studio](help:a/studio).
+
+## Version 11.02.03
+- **Transcriptions through orOS Gate while orOS is closed.** When Claude asks for a transcription (`transcribe`), stems or MIDI from Studio and orOS is closed, the request is no longer refused. It waits and runs when orOS opens.
+
+## Version 11.02.02
+- **Top bar: less transparency in every look.** With less transparency on, the Islands look now shows solid islands, the middle one too, and the other bar looks no longer get a box in the middle.
+
+## Version 11.02.01
+- **Studio keeps as many projects as you like.** The limit of 50 projects is gone: new projects, templates and imports (also through orOS Gate) no longer stop at a number. What still counts is room: all of Studio's projects together stay within 3 MB on the device, and Studio says so before an import would go past it.
+
+## Version 11.02.00
+- **Command bar prefixes.** In the command bar ([[Ctrl+Alt+Shift+K]]), start with `/` for files, `>` for settings and Quick settings switches ([[Enter]] switches one), `:` for emoji, `@` for the time in a city, `=` to calculate, `?` for help. With the bar empty, one row shows them. See [The menu and quick search](help:t/menu).
+
+## Version 11.01.00
+- **Labels where you need them, after your yes.** Claude through orOS Gate can now make new labels in To-Do, Calendar, Notes and Contacts, and change the labels of many items at once. Each time your device asks you first, and Kanban labels follow the same rule. A request you do not answer waits in `Settings` › `Connected services` › `orOS Gate` › `Waiting approvals`, under `Labels`. Undo also removes the new labels that nothing uses.
+
+## Version 11.00.00
+- **Breakout: break a phrase.** The new `Phrase` mode builds the bricks into a phrase in big pixel letters, one brick per pixel: a new proverb every day, or your own text with `Choose the phrase`. Break every pixel of a word and it lights up; break them all to see the whole phrase with your time and score. The Game Center can challenge you to break today's phrase. See [Breakout](help:a/breakout).
+
 ## Version 10.99.00
 - **Screen Pet can be a Cat.** Choose `Classic` or `Cat` under the colours of the pet's card. The Cat watches while you type, comes to a resting mouse pointer and bats at it, jumps at a fast flick and naps when things are quiet. It does this only on the desktop, never while an app is open, in full screen or in Sensitive work. Pet World draws it as a cat too. See [Pet World](help:a/petworld).
 

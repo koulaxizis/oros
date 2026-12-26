@@ -620,6 +620,24 @@
       return out.slice(0, 12);
     }, function () { return null; });
   }
+  // BENCH-1 (village list Λ16, Writer for Λ49): the project bench, today/bench.js over
+  // the Studio, Montage, Layout and Writer data (names, times, counts; never
+  // contents): { projects, shelf, n } (bench.js bench()); null when the
+  // three are off; { strict: true } during Sensitive work (it names projects).
+  var BENCH_APPS = ["studio", "montage", "layout", "writer"];
+  function benchWork() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), v = version ? "?v=" + encodeURIComponent(version) : "";
+    var on = allApps().filter(function (a) { return BENCH_APPS.indexOf(a.id) >= 0 && a.type === "internal" && A.appOn(data, a.id); }).map(function (a) { return a.id; });
+    if (!on.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return Promise.all([loadOne("today/bench.js" + v), on.indexOf("montage") >= 0 ? loadOne("montage/core.js" + v) : null]).then(function () {
+      var B = root.OrosBench;
+      if (!B || typeof B.bench !== "function") return null;
+      return B.bench({ readJSON: readJSON, now: Date.now(), apps: on, montage: root.MontageCore || null });
+    }, function () { return null; });
+  }
   // Πίνακας proposal 25 (BR-TODAY-83): Publishing's titles in the works
   // (provider stages(ctx)); null when it is off.
   function pubStages() {
@@ -687,6 +705,84 @@
                  k: typeof e.k === "number" && e.k > 0 ? Math.floor(e.k) : 0, dv: typeof e.dv === "string" ? e.dv.slice(0, 40) : "",
                  done: !!e.done, undo: here && !!e.undo };
       });
+  }
+  // ---------- Πίνακας Λ5–Λ28 (BR-TODAY-88, Chris 2026-12-23 «Ναι σε όλα») ----------
+  // The rows the Village (Claude/Κοινό/shared/office) shows too, from
+  // orOS's own apps: each runs one provider method with the summary's
+  // switches; null when that app is off or has no such method.
+  function provCall(appId, fn, args) {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === appId && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    return loadApp(app, version).then(function () {
+      var p = provider(appId);
+      if (!p || typeof p[fn] !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: strictOn() };
+      try { return p[fn].apply(p, [ctx].concat(args || [])); } catch (x) { return null; }
+    });
+  }
+  // Λ26: Kanban's boards (provider boards). Names stay out under
+  // Sensitive work (a board may be named after a client).
+  function boards() {
+    return provCall("kanban", "boards").then(function (l) {
+      if (!Array.isArray(l)) return null;
+      if (!strictOn()) return l;
+      return l.map(function (b, i) { return { id: b.id, name: "", n: i + 1, cols: b.cols.map(function (c) { return { id: c.id, n: "", k: c.k }; }), late: b.late, today: b.today }; });
+    });
+  }
+  // Λ24: the Sticky Notes on the fridge (provider notes); their text
+  // stays out under Sensitive work (only how many).
+  function stickyNotes() {
+    return provCall("stickies", "notes").then(function (l) {
+      if (!Array.isArray(l)) return null;
+      return strictOn() ? { strict: true, n: l.length } : { list: l };
+    });
+  }
+  // Λ25: Timesheet's hours of this week, Monday → Sunday, and the daily
+  // goal (provider days). No score.
+  function tsWeek() {
+    var d = new Date(), wd = (d.getDay() + 6) % 7, today = A.ymdOf(d), mon = A.addDays(today, -wd), sun = A.addDays(mon, 6);
+    return provCall("timesheet", "days", [mon, sun]).then(function (o) {
+      return o && typeof o === "object" ? { today: today, from: mon, to: sun, days: o.days || {}, goal: o.goal || 0 } : null;
+    });
+  }
+  // Λ9: Calendar's own events of the next `days` days (provider next);
+  // titles and places stay out under Sensitive work.
+  function nextEvents(days) {
+    return provCall("calendar", "next", [days]).then(function (l) {
+      if (!Array.isArray(l)) return null;
+      if (!strictOn()) return l;
+      return l.map(function (x) { return { id: x.id, date: x.date, start: x.start, end: x.end, title: "", place: "", note: "", label: x.label, occ: x.occ }; });
+    });
+  }
+  // Λ22: the next break of Settings › Screen time › Breaks (BRK-1,
+  // device-local "oros-breaks", read only): minutes of use left until
+  // the eyes and the stand-up reminders, -1 for one that is off; null
+  // when both are off or the timer is not loaded on this device.
+  function breakNext() {
+    var raw = readJSON("oros-breaks"), B = root.OrosBreaks;
+    if (!raw || typeof raw !== "object" || (raw.eyes !== true && raw.stand !== true)) return null;
+    if (!B || typeof B.left !== "function") return null;
+    try { var l = B.left(raw); return { eyes: typeof l.eyes === "number" ? l.eyes : -1, stand: typeof l.stand === "number" ? l.stand : -1, every: typeof raw.every === "number" ? raw.every : 0 }; } catch (x) { return null; }
+  }
+  // Λ8: the Gate approvals waiting for the owner (GATE-INBOX,
+  // orosGate.waiting): kind, tool, app, how many, when asked; no
+  // paths or reasons. null without the Gate.
+  function gateWaiting() {
+    var G = root.orosGate, l = [];
+    if (!G || typeof G.waiting !== "function") return null;
+    try { l = G.waiting(); } catch (x) { return null; }
+    var pref = readJSON("oros-gate");
+    if (!(pref && pref.on === true)) return null;
+    return (Array.isArray(l) ? l : []).slice(0, 30).map(function (it) {
+      return { id: String(it.id || "").slice(0, 40), kind: it.kind === "folder" || it.kind === "delete" ? it.kind : "screen",
+               tool: typeof it.tool === "string" ? it.tool.slice(0, 40) : "", app: typeof it.app === "string" ? it.app.slice(0, 40) : "",
+               n: typeof it.n === "number" && it.n > 0 ? Math.floor(it.n) : 0, asked: typeof it.asked === "number" ? it.asked : 0,
+               exp: typeof it.exp === "number" ? it.exp : 0 };
+    });
   }
   var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
@@ -1046,11 +1142,18 @@
     newsPulse: newsPulse,
     pubStages: pubStages,
     recentWork: recentWork,
+    benchWork: benchWork,   // BENCH-1
     renewals: renewals,
     weekReport: weekReport,
     board: board,
     aiUse: aiUse,
     ship: ship,
+    boards: boards,
+    stickyNotes: stickyNotes,
+    tsWeek: tsWeek,
+    nextEvents: nextEvents,
+    breakNext: breakNext,
+    gateWaiting: gateWaiting,
     strict: function () { return strictOn(); },   // Πίνακας proposal 10: names hide under Sensitive work
     askText: A.askText
   };
