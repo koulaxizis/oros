@@ -124,7 +124,7 @@ test("hourglass, next live job and ready material", () => {
 });
 
 test("layout: fifteen S/M/L tiles at the end of the all profile, tabs, joins once", () => {
-  assert.deepEqual(L.VILLAGE, ["listen", "bench", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material"]);
+  assert.deepEqual(L.VILLAGE, ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material"]);
   L.VILLAGE.forEach((id) => {
     assert.ok(L.WIDGETS[id], id);
     assert.ok(L.WIDGETS[id].sizes.every((s) => ["S", "M", "L"].indexOf(s) >= 0), id);

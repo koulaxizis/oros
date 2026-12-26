@@ -877,8 +877,54 @@
     mail:     function (p) {
       var m = /^([a-z0-9]{6,40})\.(\d{1,10})$/.exec(String(p));
       if (m && typeof window.__orosOpenAt === 'function') window.__orosOpenAt('mail', { acct: m[1], folder: 'INBOX', uid: +m[2] });
-    }
+    },
+    // NOTIF-ACT — "programs:act:<slot>": a program's notice on orOS USB
+    // (Claude desktop, Steam…) that offers a default action. A press asks
+    // the System extension to invoke it (the program opens what the
+    // notice is about, e.g. Claude's thread, and its window comes
+    // forward). Only on the computer it appeared on: a synced copy
+    // elsewhere says where to open it.
+    programs: function (slot) { deskAct(String(slot)); }
   };
+
+  // NOTIF-ACT: the slots this computer's programs posted (this device
+  // only, never synced: a slot means nothing on another computer).
+  var DESK_ACT_KEY = 'oros-notif-desk-acts';
+  var DESK_ACT_RE = /^[0-9a-z]{1,16}-[0-9]{1,10}$/;
+  function deskActs() {
+    try {
+      var l = JSON.parse(localStorage.getItem(DESK_ACT_KEY) || '[]');
+      return Array.isArray(l) ? l.filter(function (x) { return typeof x === 'string' && DESK_ACT_RE.test(x); }) : [];
+    } catch (e) { return []; }
+  }
+  function deskActKeep(slot) {
+    var l = deskActs().filter(function (x) { return x !== slot; });
+    l.push(slot);
+    try { localStorage.setItem(DESK_ACT_KEY, JSON.stringify(l.slice(-200))); } catch (e) {}
+  }
+  function deskSay(key) {
+    var txt = typeof window.t === 'function' ? window.t(key) : key;
+    transientToast({ ns: 'programs', title: txt, body: '' });
+  }
+  var deskActSeq = 0;
+  function deskAct(slot) {
+    if (!DESK_ACT_RE.test(slot)) return;
+    var here = document.documentElement.getAttribute('data-oros-desk-act') === '1';
+    if (!here || deskActs().indexOf(slot) < 0) { deskSay('notif.progAway'); return; }
+    var id = 'a' + (++deskActSeq) + '-' + Date.now().toString(36);
+    var done = false;
+    function onDone(e) {
+      var r = null;
+      try { r = JSON.parse(String((e && e.detail) || '')); } catch (x) { return; }
+      if (!r || r.id !== id) return;
+      done = true;
+      document.removeEventListener('oros-desk-act-done', onDone);
+      if (!r.ok) deskSay(r.gone ? 'notif.progGone' : 'notif.progAway');
+    }
+    document.addEventListener('oros-desk-act-done', onDone);
+    setTimeout(function () { if (!done) document.removeEventListener('oros-desk-act-done', onDone); }, 15000);
+    document.dispatchEvent(new CustomEvent('oros-desk-act', { detail: JSON.stringify({ act: slot, id: id }) }));
+  }
 
   function openTarget(item) {
     if (!item || typeof item.deepLink !== 'string') return false;
@@ -1634,10 +1680,14 @@
     var key = String(n.key || '').slice(0, 120);
     if (!summary) summary = app;
     if (!summary || !key) return;
+    // NOTIF-ACT: a notice the program lets open (its default action).
+    var act = typeof n.act === 'string' && DESK_ACT_RE.test(n.act) ? n.act : '';
+    if (act) deskActKeep(act);
     emitCandidate({
       ns: 'programs', type: 'program', key: key,
       title: app && app !== summary ? app + ': ' + summary : summary,
-      body: body, ttlDays: 2
+      body: body, ttlDays: 2,
+      deepLink: act ? 'programs:act:' + act : undefined
     });
   }
 

@@ -73,3 +73,60 @@ test("NOTIF-USB: programs' notices reach the notification centre as text", { ski
     srv.close();
   }
 });
+
+// NOTIF-ACT (Chris 2026-12-23: a press on Claude's notice did not open the
+// thread): a notice whose program offers a default action carries its slot;
+// a press asks the System extension to invoke it, on the computer it came
+// from only. A synced copy elsewhere, or no extension, says where to open it.
+test("NOTIF-ACT: a press on a program's notice opens it in the program", { skip: !PW && "no Chromium" }, async () => {
+  const srv = await serve();
+  const br = await PW.chromium.launch({ args: ["--no-sandbox"] });
+  try {
+    const ctx = await br.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 800 }, locale: "en-US" });
+    const page = await ctx.newPage();
+    const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
+    await page.goto("http://127.0.0.1:" + srv.address().port + "/?standalone");
+    await page.waitForFunction(() => window.orosNotifs && window.orosNotifs.getSlice && window.orosNotifs.getSlice(), null, { timeout: 30000 });
+    // the extension's side: it marks the page and answers each press
+    await page.evaluate(() => {
+      document.documentElement.setAttribute("data-oros-desk-act", "1");
+      window.__acts = [];
+      document.addEventListener("oros-desk-act", (e) => {
+        const q = JSON.parse(e.detail);
+        window.__acts.push(q.act);
+        document.dispatchEvent(new CustomEvent("oros-desk-act-done", { detail: JSON.stringify({ id: q.id, ok: q.act === "b1-1", gone: q.act !== "b1-1" }) }));
+      });
+    });
+    const send = (n) => page.evaluate((n) => document.dispatchEvent(new CustomEvent("oros-desk-notify", { detail: n })), n);
+    await send(JSON.stringify({ key: "b1-1-x", app: "Claude", summary: "Koulaxizis", body: "Claude: done", act: "b1-1" }));
+    await send(JSON.stringify({ key: "b1-2-x", app: "Steam", summary: "Downloading", body: "", act: "" }));
+    await send(JSON.stringify({ key: "b1-3-x", app: "Evil", summary: "x", body: "", act: "../../x:y" }));
+    await page.waitForTimeout(300);
+    const items = await page.evaluate(() => window.orosNotifs.getSlice().items.filter((i) => i.ns === "programs").map((i) => [i.title, i.deepLink]));
+    assert.deepEqual(items, [["Evil: x", null], ["Steam: Downloading", null], ["Claude: Koulaxizis", "programs:act:b1-1"]]);
+    // a press in the notification centre goes to the program and closes the panel
+    await page.evaluate(() => window.orosNotifs.openNotificationPanel());
+    assert.equal(await page.evaluate(() => {
+      const el = [...document.querySelectorAll("#oros-notif-panel .notif-items > div")].find((d) => d.textContent.includes("Claude: Koulaxizis"));
+      if (el) el.click();
+      return !!el && !document.getElementById("oros-notif-panel");
+    }), true);
+    await page.waitForTimeout(200);
+    assert.deepEqual(await page.evaluate(() => window.__acts), ["b1-1"]);
+    // a synced copy (a slot this computer never got) never reaches the extension
+    assert.equal(await page.evaluate(() => window.orosNotifs.openLink("programs:act:zz-9")), true);
+    await page.waitForTimeout(200);
+    assert.deepEqual(await page.evaluate(() => window.__acts), ["b1-1"]);
+    assert.ok(await page.locator("text=came from a program on another computer").count() > 0);
+    // without the extension (Windows, a phone) nothing is sent either
+    await page.evaluate(() => document.documentElement.removeAttribute("data-oros-desk-act"));
+    await page.evaluate(() => window.orosNotifs.openLink("programs:act:b1-1"));
+    await page.waitForTimeout(200);
+    assert.deepEqual(await page.evaluate(() => window.__acts), ["b1-1"]);
+    assert.deepEqual(errs, []);
+  } finally {
+    await br.close();
+    srv.close();
+  }
+});
+

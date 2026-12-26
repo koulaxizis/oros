@@ -307,7 +307,7 @@
   var W = {
     en: {
       "w.listen": "Listening corner", "d.listen": "Mixes, masters, renders and videos the office files say wait for you to hear or see",
-      "w.bench": "Device bench", "d.bench": "Tests on the phone, the laptop or the USB that wait for you, from the office files",
+      "w.devices": "Device bench", "d.devices": "Tests on the phone, the laptop or the USB that wait for you, from the office files",
       "w.gateok": "Gate approvals", "d.gateok": "What Claude asked through orOS Gate and waits for your yes",
       "w.gig": "Next live job", "d.gig": "The next event with a work label in Calendar, with a countdown",
       "w.posts": "Today's post", "d.posts": "Public posts the projects planned for today and this week, Instagram first",
@@ -348,7 +348,7 @@
     },
     el: {
       "w.listen": "Γωνιά ακρόασης", "d.listen": "Μίξεις, masters, renders και βίντεο που περιμένουν να τα ακούσεις ή να τα δεις, από τα αρχεία γραφείου",
-      "w.bench": "Πάγκος συσκευών", "d.bench": "Δοκιμές σε κινητό, laptop ή USB που περιμένουν εσένα, από τα αρχεία γραφείου",
+      "w.devices": "Πάγκος συσκευών", "d.devices": "Δοκιμές σε κινητό, laptop ή USB που περιμένουν εσένα, από τα αρχεία γραφείου",
       "w.gateok": "Εγκρίσεις Gate", "d.gateok": "Ό,τι ζήτησε ο Claude μέσω orOS Gate και περιμένει το ναι σου",
       "w.gig": "Επόμενη ζωντανή δουλειά", "d.gig": "Η επόμενη εκδήλωση με ετικέτα δουλειάς στο Ημερολόγιο, με αντίστροφη μέτρηση",
       "w.posts": "Ανάρτηση της ημέρας", "d.posts": "Οι δημόσιες αναρτήσεις που σχεδίασαν τα projects για σήμερα και την εβδομάδα, πρώτα το Instagram",
@@ -397,8 +397,8 @@
   function loc() { return root.orosI18n ? root.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
 
   // ---------- 3. Reading ----------
-  var IDS = ["listen", "bench", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material"];
-  var OFFICE_IDS = ["listen", "bench", "posts", "press", "releases", "roads", "prs", "shopgate"];
+  var IDS = ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material"];
+  var OFFICE_IDS = ["listen", "devices", "posts", "press", "releases", "roads", "prs", "shopgate"];
   var NOTES_KEY = "oros-today-notes", NOTES_MAX = 20, NOTE_DAYS = 7;
   var office = { at: 0, busy: null, list: null, missing: false };
   var mat = { at: 0, busy: null, list: null };
@@ -889,7 +889,7 @@
   }
   function widget(id, it, ctx) {
     if (id === "listen") return waitWidget(ctx, it, ["listen", "see"], t("w.listen"));
-    if (id === "bench") return waitWidget(ctx, it, ["device", "test"], t("w.bench"));
+    if (id === "devices") return waitWidget(ctx, it, ["device", "test"], t("w.devices"));
     if (id === "releases") return releasesWidget(ctx, it);
     if (id === "roads") return roadsWidget(ctx, it);
     if (id === "prs") return prsWidget(ctx, it);

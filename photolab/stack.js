@@ -324,7 +324,7 @@
     return Math.sqrt(dx * dx + dy * dy) <= 0.1 * Math.max(w, h);
   }
 
-  var API = { job: job, sane: sane, gray: gray, equalize: equalize, reduce: reduce, expand: expand, lapPyr: lapPyr, collapse: collapse,
+  var API = { job: job, sane: sane, gray: gray, equalize: equalize, reduce: reduce, expand: expand, gaussPyr: gaussPyr, lapPyr: lapPyr, collapse: collapse,
               prepare: prepare, align: align, warp: warp, mertensWeight: mertensWeight, merger: merger, levelsFor: levelsFor };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else { root.PhotoLab = root.PhotoLab || {}; root.PhotoLab.stack = API; }
