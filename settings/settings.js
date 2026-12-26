@@ -949,13 +949,13 @@
           // VOICE-3: a language may have more than one (English: Heart, Michael)
           var natOpt = !nv ? [] : (nv.voices || [{ id: nv.id, name: nv.name, ready: nv.ready }]).filter(function (v) { return v.ready; })
             .map(function (v) { return { value: "oros:" + v.id, label: t("ac.read.nat.opt", { name: v.name }) }; });
-          var vr = row(t("ac.read.voice." + g.lang), null, g.list.length || natOpt.length ? null : { hint: t("ac.read.novoices") });
+          var vr = row(voiceLabel(g.lang), null, g.list.length || natOpt.length ? null : { hint: t("ac.read.novoices") });
           if (g.list.length || natOpt.length) {
             var opts = [{ value: "", label: t("ac.read.auto") }].concat(natOpt, g.list.map(function (v) {
               return { value: v.uri, label: v.name + (v.lang ? " (" + v.lang + ")" : "") };
             }));
             var sel = select(opts, g.pick, "readVoice-" + g.lang, function (val) { set("readVoice", { lang: g.lang, uri: val }); });
-            sel.setAttribute("aria-label", t("ac.read.voice." + g.lang));
+            sel.setAttribute("aria-label", voiceLabel(g.lang));
             vr.appendChild(actions(sel, button(t("ac.read.test"), "readTest-" + g.lang, function () { act("read.test", g.lang); })));
           }
           c7.appendChild(vr);
@@ -968,6 +968,14 @@
       host.appendChild(c7);
     }
 
+    // LANG-DL Λ4: a language added in Settings › Languages has no label of
+    // its own: "Spanish voice" / "Φωνή για ισπανικά" from the browser's names.
+    function voiceLabel(l) {
+      if (/^(en|el|de)$/.test(l)) return t("ac.read.voice." + l);
+      var nm = l;
+      try { nm = new Intl.DisplayNames([LANG], { type: "language" }).of(l) || l; } catch (e) {}
+      return t("ac.read.voice.x", { name: LANG === "el" ? nm.toLocaleLowerCase("el") : nm });
+    }
     // VOICE-1: download, progress and removal of a natural voice. The
     // licence is said before the download (CC BY-NC 4.0 for Joy, CC0 for Thorsten).
     function natRow(nv) {
@@ -4562,6 +4570,7 @@
     });
     host.appendChild(c1);
 
+    secTextLangs(host);
     if (s.osk) secOsk(host, s.osk);
     if (textRepl()) secTextRepl(host);
 
@@ -4606,6 +4615,26 @@
 
     if (window.OrosTranslate) secTranslation(host);
     else txLoad();
+  }
+
+  // LANG-DL (Λ1): Languages for your texts. settings/langs.js loads on
+  // the first open only (Settings size budget) and draws the card from
+  // ../langs.js (the oros-models catalogue) with these helpers.
+  var lgLoad = null;
+  function lgCtx() {
+    return { LANG: LANG, t: t, el: el, card: card, row: row, actions: actions, button: button,
+             confirmBtn: confirmBtn, render: render, loadScript: loadScript };
+  }
+  function secTextLangs(host) {
+    if (window.SettingsLangs) { window.SettingsLangs.draw(host, lgCtx()); return; }
+    var c = card(t("lg.title"), "device");
+    var wait = el("p", "hint", t("lg.loading"));
+    c.appendChild(wait);
+    host.appendChild(c);
+    if (!lgLoad) {
+      lgLoad = loadScript("langs.js");
+      lgLoad.then(function () { render(); }, function () { lgLoad = null; wait.textContent = t("dv.loadFail"); });
+    }
   }
 
   // Search by meaning (MEANING-1, the shell's semantic.js through

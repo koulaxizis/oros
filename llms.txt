@@ -121,7 +121,7 @@ orOS is made by one person and stays free: nothing is locked, there is no Premiu
 ## Apps: Learning
 
 - [Flashcards](https://useoros.online/flashcards/): Learn anything with cards: a question on the front, the answer on the back. Flashcards shows each card again just before you would forget it, so a few minutes a day are enough to keep what you learned.
-- [Typing Tutor](https://useoros.online/typing/): Learn to type with all ten fingers without looking at the keys. Short lessons bring in two keys at a time, starting from the home row, for Greek, English (US) and German keyboards. A few minutes a day are enough.
+- [Typing Tutor](https://useoros.online/typing/): Learn to type with all ten fingers without looking at the keys. Short lessons bring in two keys at a time, starting from the home row, for Greek and English (US) keyboards, and for the keyboards of the languages you add.
 
 ## Apps: Accessories
 

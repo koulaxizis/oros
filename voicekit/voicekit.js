@@ -1,5 +1,5 @@
 // ============================================================
-// orOS voices — natural voices on the device (voicekit/voicekit.js, v1.2.0)
+// orOS voices — natural voices on the device (voicekit/voicekit.js, v1.3.0)
 // Reads text aloud with a Piper voice (VITS, ONNX) or a Kokoro voice
 // (StyleTTS 2, ONNX) in ONNX Runtime Web
 // (vendor/ort, MIT, the same runtime Atelier and Montage use), in a
@@ -16,6 +16,11 @@
 //   - 1.1.0 (VOICE-2, Chris 2026-11-28): the German voice Thorsten
 //     (de_DE-thorsten-medium, CC0); voices made with Piper 1.5 read some
 //     vowel pairs as one sound (config vowel_clusters).
+//   - 1.3.0 (LANG-DL Λ4, Chris 2026-12-24): voices for Spanish, Italian,
+//     Portuguese, Romanian, Finnish, Hungarian, Czech, Polish and Albanian
+//     (Piper, CC0 or CC BY 4.0: only voices free for any use, each card and
+//     its base model's checked), from koulaxizis/oros-voices (v.mirror),
+//     with phonemes from voicekit/<language>.js.
 //   - 1.2.0 (VOICE-3, Chris 2026-11-28): the English voices Heart and
 //     Michael (Kokoro-82M, Apache-2.0). They share one model, its
 //     tokenizer and misaki's dictionaries (voicekit/english.js), so the
@@ -36,6 +41,7 @@
   "use strict";
 
   var MIRROR = "https://koulaxizis.github.io/oros-models-vision/";
+  var VOICES_MIRROR = "https://koulaxizis.github.io/oros-voices/";
   // Files and their SHA-256 as koulaxizis/oros-models-vision index.json
   // records them (tools/mirror.py copies them unchanged from upstream).
   var VOICES = {
@@ -52,8 +58,42 @@
       config: { file: "de_DE-thorsten-medium.onnx.json", sha: "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9", size: 6455 }
     },
     "en-heart": kokoroVoice("Heart", "af_heart", "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b"),
-    "en-michael": kokoroVoice("Michael", "am_michael", "1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1")
+    "en-michael": kokoroVoice("Michael", "am_michael", "1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1"),
+    // LANG-DL Λ4 (Chris 2026-12-24): voices free for any use, in koulaxizis/oros-voices
+    "es-davefx": packVoice("es", "Davefx", "CC0", "spanish", "piper-es-davefx/es/es_ES/davefx/medium/",
+      { file: "es_ES-davefx-medium.onnx", sha: "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07", size: 63221984 },
+      { file: "es_ES-davefx-medium.onnx.json", sha: "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256", size: 6175 }),
+    "it-paola": packVoice("it", "Paola", "CC BY 4.0", "italian", "piper-it-paola/it/it_IT/paola/medium/",
+      { file: "it_IT-paola-medium.onnx", sha: "f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20", size: 63221984 },
+      { file: "it_IT-paola-medium.onnx.json", sha: "10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa", size: 6114 }),
+    "pt-tugao": packVoice("pt", "Tugão", "CC BY 4.0", "portuguese", "piper-pt-tugao/pt/pt_PT/tugão/medium/",
+      { file: "pt_PT-tugão-medium.onnx", sha: "f90d87efaa88ba0d24018f7e74a0ea3feeddeb407bf46332322a3824e9451219", size: 63221984 },
+      { file: "pt_PT-tugão-medium.onnx.json", sha: "511b014b3baeeb7dabc0c96b35ebdc1a039e9436f6912ec94cd85e6a7a6a533e", size: 6280 }),
+    "ro-mihai": packVoice("ro", "Mihai", "CC0", "romanian", "piper-ro-mihai/ro/ro_RO/mihai/medium/",
+      { file: "ro_RO-mihai-medium.onnx", sha: "ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29", size: 63221984 },
+      { file: "ro_RO-mihai-medium.onnx.json", sha: "676076b40563fd494fca394265b0a90f9a984f2949b89ed3c83447917b3e8f3a", size: 6164 }),
+    "fi-harri": packVoice("fi", "Harri", "CC0", "finnish", "piper-fi-harri/fi/fi_FI/harri/medium/",
+      { file: "fi_FI-harri-medium.onnx", sha: "315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b", size: 63221984 },
+      { file: "fi_FI-harri-medium.onnx.json", sha: "716ad6fd8cadcdf2f926e76d6f5ce757a93a3fe55e78077319006ea27e60777f", size: 6079 }),
+    "hu-anna": packVoice("hu", "Anna", "CC BY 4.0", "hungarian", "piper-hu-anna/hu/hu_HU/anna/medium/",
+      { file: "hu_HU-anna-medium.onnx", sha: "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2", size: 63221984 },
+      { file: "hu_HU-anna-medium.onnx.json", sha: "29471452aad97f5d6143c2fe346bf205cb0e42acdb7b6595413695d792efe5e5", size: 6106 }),
+    "cs-jirka": packVoice("cs", "Jirka", "CC BY 4.0", "czech", "piper-cs-jirka/cs/cs_CZ/jirka/medium/",
+      { file: "cs_CZ-jirka-medium.onnx", sha: "9bc0b76bb8f26e1d542bf7ed2ce8a6c764605a5f6edcc7663bd637d0b684c5d9", size: 63221984 },
+      { file: "cs_CZ-jirka-medium.onnx.json", sha: "0f3e02a631b1c17b4d6bb2fda7f113d5d52788c6494884f4e376b4b6f50cea1e", size: 6154 }),
+    "pl-gosia": packVoice("pl", "Gosia", "CC BY 4.0", "polish", "piper-pl-gosia/pl/pl_PL/gosia/medium/",
+      { file: "pl_PL-gosia-medium.onnx", sha: "d322ded1f1daffeab41bbacd43d6f62ac83a4a5d4d63a297aa39f345f506b358", size: 63221984 },
+      { file: "pl_PL-gosia-medium.onnx.json", sha: "f0cc2f4f53d60274a79bf6ec9d8d17c02e188ae3c7cc170f6d308a97526c351b", size: 6131 }),
+    "sq-edon": packVoice("sq", "Edon", "CC0", "albanian", "piper-sq-edon/sq/sq_AL/edon/medium/",
+      { file: "sq_AL-edon-medium.onnx", sha: "d919777edf1c22d4cd34a34eae4f2e41fd5d3882c0d778d5c90b1832a079b912", size: 63221984 },
+      { file: "sq_AL-edon-medium.onnx.json", sha: "16aebd81e968327c28410916437e69939d7c3000bf3945717619e1a4d943d839", size: 6208 })
   };
+  // A Piper voice of koulaxizis/oros-voices (LANG-DL Λ4): each one's licence and lineage are in its
+  // folder's LICENSE there; CC BY 4.0 ones come from the hifi_tts_92 base (Hi-Fi TTS, NVIDIA).
+  function packVoice(lang, name, licence, g2p, dir, model, config) {
+    return { lang: lang, name: name, mb: Math.round(model.size / 1048576), licence: licence, free: true, g2p: g2p,
+      mirror: VOICES_MIRROR, dir: dir, model: model, config: config };
+  }
   // VOICE-3: Kokoro-82M (onnx-community's 8-bit export) and misaki's
   // American English dictionaries, shared by every Kokoro voice
   function kokoroVoice(name, file, sha) {
@@ -68,9 +108,12 @@
     };
   }
   // the first voice of a language is the one Automatic uses
-  var LANG_VOICE = { el: "el-joy", de: "de-thorsten", en: "en-heart" };
+  var LANG_VOICE = { el: "el-joy", de: "de-thorsten", en: "en-heart", es: "es-davefx", it: "it-paola", pt: "pt-tugao",
+    ro: "ro-mihai", fi: "fi-harri", hu: "hu-anna", cs: "cs-jirka", pl: "pl-gosia", sq: "sq-edon" };
   // the phonemes of each language: voicekit/<g2p>.js sets self[<global>]
-  var G2P = { greek: "GreekVoice", german: "GermanVoice", english: "EnglishVoice" };
+  var G2P = { greek: "GreekVoice", german: "GermanVoice", english: "EnglishVoice", spanish: "SpanishVoice",
+    italian: "ItalianVoice", portuguese: "PortugueseVoice", romanian: "RomanianVoice", finnish: "FinnishVoice",
+    hungarian: "HungarianVoice", czech: "CzechVoice", polish: "PolishVoice", albanian: "AlbanianVoice" };
   // The runtime comes from orOS itself (precached by nobody: kept with
   // the voice so it works offline).
   var RUNTIME = [
@@ -134,7 +177,7 @@
   }
 
   var pure = { VOICES: VOICES, G2P: G2P, idsOf: idsOf, scalesOf: scalesOf, forLang: forLang, ofLang: ofLang, filesOf: filesOf,
-               hex: hex, MIRROR: MIRROR, RUNTIME: RUNTIME };
+               hex: hex, MIRROR: MIRROR, VOICES_MIRROR: VOICES_MIRROR, RUNTIME: RUNTIME };
   if (typeof module === "object" && module.exports) { module.exports = pure; return; }
 
   // ---------- browser: where this file lives ----------
@@ -175,7 +218,7 @@
     return RUNTIME.map(function (f) {
       return { key: f.key, url: BASE + f.url, ver: RUNTIME_VER, type: f.type };
     }).concat(filesOf(id).map(function (f) {
-      return { key: f.key, role: f.role, url: MIRROR + f.path, ver: f.sha, sha: f.sha };
+      return { key: f.key, role: f.role, url: (v.mirror || MIRROR) + f.path, ver: f.sha, sha: f.sha };
     }));
   }
   function stored(f) {

@@ -39,16 +39,16 @@
   // assets/index.json; never edit by hand.
   // PACKS-BEGIN
   var PACKS = {
-    "tabler-line": { file: "tabler-line.json", size: 1479168, sha: "6a94ef193e0e63c8290d505d6cd76adb0ad9d0aa5eb0bc2d4648aa6252ce8e1d", count: 5321, kind: "mono", set: "tabler", name: "Tabler Icons outline", lic: "MIT", by: "Paweł Kuna", url: "https://tabler.io/icons", ver: "3.61.0" },
-    "tabler-solid": { file: "tabler-solid.json", size: 708921, sha: "3c5284a084fbb30f0e212985bb27f92a63340fa23db788e715565e329900ff9e", count: 1341, kind: "mono", set: "tabler", name: "Tabler Icons filled", lic: "MIT", by: "Paweł Kuna", url: "https://tabler.io/icons", ver: "3.61.0" },
-    "phosphor-regular": { file: "phosphor-regular.json", size: 703881, sha: "ac980ae3ffb5981c7734f429472267abe3f2c74c71d18ee6c6554a05f3aa6bc6", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons regular", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1" },
-    "phosphor-bold": { file: "phosphor-bold.json", size: 700590, sha: "fc7903987f1f6bd7b0e190451331b8e83e145c09f796f7d44241ebc695de6c34", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons bold", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1" },
-    "phosphor-fill": { file: "phosphor-fill.json", size: 630878, sha: "da9440ae9fc0168043ca62cf59cbc48d37cc31db397a06dbb70fe7e8d7b0b8a1", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons fill", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1" },
-    "phosphor-light": { file: "phosphor-light.json", size: 747799, sha: "32643d3a074ea8039131eb8a4f573471696ff5f6db2c7ec1814ccd02baedb62f", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons light", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1" },
-    "phosphor-thin": { file: "phosphor-thin.json", size: 747712, sha: "5d686b65cbbb1bc1fcf1630688406856641aa2bef39d831551490583f3024d75", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons thin", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1" },
-    "lucide": { file: "lucide.json", size: 711003, sha: "24aa7dd96c1cdf4befeb3b6ecab89efe15def847dea14a8c2f65af5fd81b5e60", count: 2196, kind: "mono", set: "lucide", name: "Lucide", lic: "ISC", by: "Lucide Contributors", url: "https://lucide.dev", ver: "1.94.0" },
-    "fluent-flat": { file: "fluent-flat.json", size: 5531760, sha: "a46cd59770f6852567d17bdbbc604b4a03c2911b30c0dc47b7281eab06cbf242", count: 1586, kind: "color", set: "fluent", name: "Fluent Emoji Flat", lic: "MIT", by: "Microsoft Corporation", url: "https://github.com/microsoft/fluentui-emoji", ver: "1ffb34c752ec" },
-    "fluent-mono": { file: "fluent-mono.json", size: 6042850, sha: "92b2a4b9b1871cb4de6111692fa27d1c2adc97f2737e0a0974b314563b2fe1e1", count: 1514, kind: "color", set: "fluent", name: "Fluent Emoji High Contrast", lic: "MIT", by: "Microsoft Corporation", url: "https://github.com/microsoft/fluentui-emoji", ver: "1ffb34c752ec" }
+    "tabler-line": { file: "tabler-line.json", size: 1479168, sha: "6a94ef193e0e63c8290d505d6cd76adb0ad9d0aa5eb0bc2d4648aa6252ce8e1d", count: 5321, kind: "mono", set: "tabler", name: "Tabler Icons outline", lic: "MIT", by: "Paweł Kuna", url: "https://tabler.io/icons", ver: "3.61.0", e5: { file: "tabler-line.e5", size: 2043264, sha: "658778af5de282117d76251198fbc7b31983aed6772b29b5edc7e9f21cefddbc" } },
+    "tabler-solid": { file: "tabler-solid.json", size: 708921, sha: "3c5284a084fbb30f0e212985bb27f92a63340fa23db788e715565e329900ff9e", count: 1341, kind: "mono", set: "tabler", name: "Tabler Icons filled", lic: "MIT", by: "Paweł Kuna", url: "https://tabler.io/icons", ver: "3.61.0", e5: { file: "tabler-solid.e5", size: 514944, sha: "5558efa7ae529703e3afe0560a93e85353ba8e3407c9992774f7429315409c2a" } },
+    "phosphor-regular": { file: "phosphor-regular.json", size: 703881, sha: "ac980ae3ffb5981c7734f429472267abe3f2c74c71d18ee6c6554a05f3aa6bc6", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons regular", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1", e5: { file: "phosphor-regular.e5", size: 550656, sha: "54e0685bbbf2b8c8a47b11ba1c9ba9d31ad6188ae19112101179a2bd17601d13" } },
+    "phosphor-bold": { file: "phosphor-bold.json", size: 700590, sha: "fc7903987f1f6bd7b0e190451331b8e83e145c09f796f7d44241ebc695de6c34", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons bold", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1", e5: { file: "phosphor-bold.e5", size: 550656, sha: "0aca22f1d4dff93042cefe3a967b62fc19a8f8e889cf9faddf31b7c6a88f8b08" } },
+    "phosphor-fill": { file: "phosphor-fill.json", size: 630878, sha: "da9440ae9fc0168043ca62cf59cbc48d37cc31db397a06dbb70fe7e8d7b0b8a1", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons fill", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1", e5: { file: "phosphor-fill.e5", size: 550656, sha: "629a952d9b4e1b2b1e5aa563304007ea3121dad5c727c442e992f21af025262b" } },
+    "phosphor-light": { file: "phosphor-light.json", size: 747799, sha: "32643d3a074ea8039131eb8a4f573471696ff5f6db2c7ec1814ccd02baedb62f", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons light", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1", e5: { file: "phosphor-light.e5", size: 550656, sha: "7dee337907ddcc53d84228d1ab6c8d343cbab7ee1f49cc69c688ce01a236387c" } },
+    "phosphor-thin": { file: "phosphor-thin.json", size: 747712, sha: "5d686b65cbbb1bc1fcf1630688406856641aa2bef39d831551490583f3024d75", count: 1434, kind: "mono", set: "phosphor", name: "Phosphor Icons thin", lic: "MIT", by: "Phosphor Icons (Helena Zhang, Tobias Fried)", url: "https://phosphoricons.com", ver: "2.1.1", e5: { file: "phosphor-thin.e5", size: 550656, sha: "c59bd35817f78e3dbae05258017b4413d7ea30383298d4fdeaf26029194086f9" } },
+    "lucide": { file: "lucide.json", size: 711003, sha: "24aa7dd96c1cdf4befeb3b6ecab89efe15def847dea14a8c2f65af5fd81b5e60", count: 2196, kind: "mono", set: "lucide", name: "Lucide", lic: "ISC", by: "Lucide Contributors", url: "https://lucide.dev", ver: "1.94.0", e5: { file: "lucide.e5", size: 843264, sha: "0970b31593d8c3cbec14ce4138f5ec4125412187b696817a9c1d3015a1cab14e" } },
+    "fluent-flat": { file: "fluent-flat.json", size: 5531760, sha: "a46cd59770f6852567d17bdbbc604b4a03c2911b30c0dc47b7281eab06cbf242", count: 1586, kind: "color", set: "fluent", name: "Fluent Emoji Flat", lic: "MIT", by: "Microsoft Corporation", url: "https://github.com/microsoft/fluentui-emoji", ver: "1ffb34c752ec", e5: { file: "fluent-flat.e5", size: 609024, sha: "b3e5047ee2994d3861faf993c1766ed6f6683ff2dbccf8711df9f1b80625e094" } },
+    "fluent-mono": { file: "fluent-mono.json", size: 6042850, sha: "92b2a4b9b1871cb4de6111692fa27d1c2adc97f2737e0a0974b314563b2fe1e1", count: 1514, kind: "color", set: "fluent", name: "Fluent Emoji High Contrast", lic: "MIT", by: "Microsoft Corporation", url: "https://github.com/microsoft/fluentui-emoji", ver: "1ffb34c752ec", e5: { file: "fluent-mono.e5", size: 581376, sha: "7b6eace21851fd848dc8b268edabb81810fd401aeb397d006bb222cf7ebbfcfd" } }
   };
   // PACKS-END
 
@@ -191,11 +191,43 @@
     }, function (e) { delete loading[id]; throw e; });
     return loading[id];
   }
+  // Search-by-meaning vectors of a pack (Atelier, atelier/meaning.js):
+  // P.e5 = { file, size, sha } on the mirror, 384 signed bytes an item
+  // in item order (oros-models assets/make-e5.js). Fetched only when
+  // the person searches by meaning in that pack, checked like the pack,
+  // kept next to it ("<id>.e5"); null when the pack has none.
+  var vecMem = {}, vecLoading = {};
+  function vectors(id) {
+    var P = PACKS[id], E = P && P.e5;
+    if (!E) return Promise.resolve(null);
+    if (vecMem[id]) return Promise.resolve(vecMem[id]);
+    if (vecLoading[id]) return vecLoading[id];
+    var key = id + ".e5";
+    vecLoading[id] = tx("readonly", function (st) { return st.get(key); }).then(null, function () { return null; }).then(function (rec) {
+      if (rec && rec.sha === E.sha && rec.buf instanceof ArrayBuffer && rec.buf.byteLength === E.size) return rec.buf;
+      return fetch(MIRROR + E.file, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("net");
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        if (buf.byteLength !== E.size || E.size !== P.count * 384) throw new Error("size");
+        return sha(buf).then(function (h) {
+          if (h !== E.sha) throw new Error("sha");
+          return tx("readwrite", function (st) { return st.put({ sha: E.sha, buf: buf, at: Date.now() }, key); })
+            .then(function () { return buf; }, function () { return buf; });
+        });
+      });
+    }).then(function (buf) {
+      vecMem[id] = new Int8Array(buf);
+      delete vecLoading[id];
+      return vecMem[id];
+    }, function (e) { delete vecLoading[id]; throw e; });
+    return vecLoading[id];
+  }
   // the pack when it is already in memory (no waiting), else null
   function loaded(id) { return mem[id] || null; }
   function remove(id) {
-    delete mem[id];
-    return tx("readwrite", function (st) { return st.delete(id); });
+    delete mem[id]; delete vecMem[id];
+    return tx("readwrite", function (st) { st.delete(id + ".e5"); return st.delete(id); });
   }
   function stored() {
     return tx("readonly", function (st) { return st.getAllKeys(); }).then(function (keys) {
@@ -207,7 +239,7 @@
 
   var api = {
     MIRROR: MIRROR, PACKS: PACKS, SETS: SETS,
-    get: get, loaded: loaded, has: has, remove: remove, stored: stored,
+    get: get, loaded: loaded, has: has, remove: remove, stored: stored, vectors: vectors,
     search: search, normIcon: normIcon, iconExt: iconExt, fold: fold, checkPack: checkPack
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
