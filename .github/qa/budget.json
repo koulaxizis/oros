@@ -225,8 +225,8 @@
       "ms": 57
     },
     "mahjong": {
-      "bytes": 179199,
-      "ms": 81
+      "bytes": 215124,
+      "ms": 62
     },
     "mail": {
       "bytes": 624639,
@@ -241,7 +241,7 @@
       "ms": 273
     },
     "mastermind": {
-      "bytes": 168959,
+      "bytes": 204629,
       "ms": 50
     },
     "maze": {
