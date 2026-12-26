@@ -16844,7 +16844,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; sw.js precache `atelier/meaning.js`, `atelier/photomeaning.js`, `atelier/restyle.js`, `atelier/templates-sets.js`; the Atelier script tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 11.10.00; wave 3 in Playwright Chromium (standalone, 360 px EL and 1280 px EN: Greek occasions first, Other style ×3, a palette, Undo, no errors or overflow); Playwright Chromium (LANG=C.UTF-8) with the real models at 360 px EL and 1280 px EN: template, icon and pack hits by meaning; inside the shell 9 real photos indexed in 3–11 s with the right first hit for every query (Greek through translation) and ≈ finding the near photos. Not tested: real phones, Safari, photos arriving through Dropbox.
 
-### 2026-12-26 — orOS 11.13.01 — Drive APK pin: orOS Drive 0.12.0 (#1670)
+### 2026-12-26 — orOS 11.11.01 — Drive APK pin: orOS Drive 0.12.0 (#1670)
 - **Changes:** `.github/oros-drive.env` moves the Drive APK / F-Droid build to oros-drive v0.12.0 (`6ed54f0a`), released with the companion round of 2026-12-24 (Chris «Ξεκίνησέ τα με όσα έχουμε», round moved up from 26–27/12): DQ-1 upload queue in the manifest + `vault/want.json` asks (#48), TRASH-1/TRASH-2 Explorer Trash fix and 20 GB / 10 % limit (#49, Windows only). Same round: Setup/Portable 0.15.0, USB beta.20.
 - **Files:** `.github/oros-drive.env`, What's new EN/EL, `shell.js`.
 - **Verified:** full `node --test tests/*.test.js`; the pin names the v0.12.0 tag commit. Not tested: the APK on a real phone.

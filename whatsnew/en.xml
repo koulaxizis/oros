@@ -9,9 +9,9 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
-      <title>orOS 11.13.01: orOS Drive 0.12.0 on Android</title>
+      <title>orOS 11.11.01: orOS Drive 0.12.0 on Android</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.01</guid>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.11.01</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Drive 0.12.0 on Android.&lt;/b&gt; The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
