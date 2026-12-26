@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.19.00: Atelier: Ask Atelier and Check the design</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.19.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Atelier: Ask Atelier and Check the design.&lt;/b&gt; In the &lt;code&gt;AI&lt;/code&gt; tab, &lt;code&gt;Ask Atelier&lt;/code&gt; changes the open design from what you write (&amp;quot;make the title bigger and gold&amp;quot;), with the AI you set up in the Assistant; every change is one Undo. &lt;code&gt;Check the design&lt;/code&gt; finds hard-to-read text, tiny type, things off the page, near misses in alignment, low-resolution photos and print margins, and fixes most of them in one press.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: photo AI on your device.&lt;/b&gt; &lt;code&gt;Enlarge with AI&lt;/code&gt; (2× or 4×), a description for each photo (for screen readers and web pages), &lt;code&gt;Grab text&lt;/code&gt; (the words in a picture become texts you can edit) and &lt;code&gt;Blur the background instead&lt;/code&gt; in Remove background. Nothing is uploaded.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: graphics, videos and sounds.&lt;/b&gt; &lt;code&gt;Elements&lt;/code&gt; › &lt;code&gt;Graphics&lt;/code&gt; has Greek meanders, olive and laurel, frames, blobs, patterns, dividers and badges made by orOS. &lt;code&gt;Sources&lt;/code&gt; also finds videos and sounds, with their credits kept.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: translate, voice and captions.&lt;/b&gt; &lt;code&gt;Translate the design&lt;/code&gt; makes a Greek or English copy on the device. &lt;code&gt;Voice-over&lt;/code&gt; reads your words with an orOS voice as the page's sound, and &lt;code&gt;Captions&lt;/code&gt; writes timed captions from a video or the page's sound with Whisper.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: thirty Greek occasions and My templates.&lt;/b&gt; Twenty more sets (birthday, Valentine's Day, Mother's and Father's Day, graduation, village feast, Tsiknopempti, Epiphany, May Day, concert, shop opening, memorial and more). A design's &lt;code&gt;⋯&lt;/code&gt; › &lt;code&gt;Use as my template&lt;/code&gt; keeps it under &lt;code&gt;My templates&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.18.00: Newsletter: fewer e-mails instead of leaving</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.18.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.97.00</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio and Music: a Visualizer.&lt;/b&gt; Bars, wave, circle or particles that follow the sound, with React, Chaos, Trails, Symmetry and Colours, full screen and Save picture. In Studio it sits next to &lt;code&gt;Views&lt;/code&gt; and listens to the master output without changing it; in Music it is the bars button of the full player. It never flashes more than three times a second; with reduced motion it shows a calm level meter. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.96.00: Files: columns, your own keys, and a better second folder</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.96.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Files: columns, your own keys, and a better second folder.&lt;/b&gt; &lt;code&gt;Columns view&lt;/code&gt; shows the folders above in columns and a preview of what you pick on the right ([[Alt+V]] goes to the next view). Files' own keys can be changed in Settings › System › Keyboard shortcuts, under &lt;code&gt;Keys in Files&lt;/code&gt;, and [[Ctrl+L]] lets you type a folder path. The second folder can swap sides, show the same folder and keep its own view and order. See [Files](help:a/files).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
