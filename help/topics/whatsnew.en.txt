@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.08.00
+- **A Greek welcome page at its own address.** useoros.online/el/welcome/ shows the welcome page in Greek, also in shared links and search results.
+- **A short video tour.** The welcome page has Watch the tour: about a minute of orOS itself, in English or Greek. It opens only when you press it.
+- **Your system's download first.** The Downloads page puts the version for your computer or phone at the top, with a short "First time opening it?" for the warnings of the first start.
+- **What's new as RSS.** Follow every new version in any feed reader, also in orOS Reader: useoros.online/whatsnew/en.xml (Greek: whatsnew/el.xml). No account, no e-mail, nothing is tracked.
+
 ## Version 11.07.00
 - **The Dashboard gets fifteen Village cards.** Listening corner and device bench (with a one-line test note to the project), Gate approvals waiting, the next live job with directions, today's posts with Instagram first, the newest press clipping, releases, roads to launch, pull requests, the shop gate, your next break, the fridge with your sticky notes, the week's hourglass from Timesheet, notice boards from Kanban and ready material. Consignments also say when a title needs a reprint soon. They read the same office files as the Village and never show customer names or amounts. Add them in `Customise`.
 ## Version 11.06.00

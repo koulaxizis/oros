@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.07.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.08.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11673,7 +11673,10 @@
           k: "cr.salamander" },
         { name: "Studio demo songs", url: "https://github.com/koulaxizis/oros/blob/main/studio/demos/LICENCE.txt",
           by: "Music made in orOS Studio with NULL JSFX", lic: "CC BY-NC-SA 4.0",
-          k: "cr.demos" }
+          k: "cr.demos" },
+        { name: "Welcome tour music", url: "https://github.com/koulaxizis/oros/blob/main/welcome/MUSIC-LICENCE.txt",
+          by: "Music made in orOS Studio with NULL JSFX", lic: "CC BY-NC-SA 4.0",
+          k: "cr.tourmusic" }
       ]
     },
     {
