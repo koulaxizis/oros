@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.16.00: Music: your liked songs by genre and by licence</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.16.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Music: your liked songs by genre and by licence.&lt;/b&gt; &lt;code&gt;Liked songs&lt;/code&gt; now sorts your likes into genres by itself (Pop, Rock, Greek, Jazz, Classical and more), from the song's own genre, its free music source or the genre page you liked it on, and with &lt;code&gt;Artist pages online&lt;/code&gt; on also from MusicBrainz. A song in the wrong genre? Its ⋯ menu has &lt;code&gt;Change genre…&lt;/code&gt;: pick another genre or type your own; &lt;code&gt;Genre of every liked song by …&lt;/code&gt; moves an artist's songs at once. Your choices sync to your other devices. The &lt;code&gt;Genre&lt;/code&gt; and &lt;code&gt;Licence&lt;/code&gt; chips show only the songs you want, for example Rock under CC BY, with a short line on what that licence allows.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.15.00: Reader starts with the news of the orOS makers</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.15.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.03</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Sync keeps the newer version of a shared file.&lt;/b&gt; A device that was asleep no longer sends its older copy of a file over the newer version that was made from it, and a file deleted on another device no longer comes back from a device that had it waiting unchanged.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Gate says more.&lt;/b&gt; Changes Claude asked for that could not be applied now say why, and answers about files say which device gave them.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.94.02: A release can be tested without releasing anything</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.02</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A release can be tested without releasing anything.&lt;/b&gt; The maker can now rehearse a release: it waits for the same final yes and checks that every part can be reached, but publishes nothing.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

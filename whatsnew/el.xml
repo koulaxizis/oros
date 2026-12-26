@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.16.00: Μουσική: τα αγαπημένα σου ανά είδος και ανά άδεια χρήσης</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.16.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μουσική: τα αγαπημένα σου ανά είδος και ανά άδεια χρήσης.&lt;/b&gt; Τα &lt;code&gt;Αγαπημένα τραγούδια&lt;/code&gt; χωρίζονται πλέον μόνα τους σε είδη (Ποπ, Ροκ, Ελληνική, Τζαζ, Κλασική και άλλα), από το είδος του ίδιου του τραγουδιού, την πηγή ελεύθερης μουσικής ή τη σελίδα είδους όπου το αγάπησες, και με τις &lt;code&gt;Σελίδες καλλιτεχνών online&lt;/code&gt; ανοιχτές και από το MusicBrainz. Ένα τραγούδι μπήκε σε λάθος είδος; Στο μενού ⋯ του υπάρχει &lt;code&gt;Αλλαγή είδους…&lt;/code&gt;: διάλεξε άλλο είδος ή γράψε δικό σου· το &lt;code&gt;Είδος για όλα τα αγαπημένα από …&lt;/code&gt; μετακινεί μαζί τα τραγούδια ενός καλλιτέχνη. Οι επιλογές σου συγχρονίζονται με τις άλλες συσκευές σου. Τα κουμπιά &lt;code&gt;Είδος&lt;/code&gt; και &lt;code&gt;Άδεια χρήσης&lt;/code&gt; δείχνουν μόνο τα τραγούδια που θέλεις, π.χ. Ροκ με CC BY, με μια σύντομη γραμμή για το τι επιτρέπει η άδεια.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.16.00: Μουσική: τα αγαπημένα σου ανά είδος και ανά άδεια χρήσης: Τα «Αγαπημένα τραγούδια» χωρίζονται πλέον μόνα τους σε είδη (Ποπ, Ροκ, Ελληνική, Τζαζ, Κλασική και άλλα), από το είδος του ίδιου του τραγουδιού, την πηγή ελεύθερης μουσικής ή τη… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.15.00: Ο Αναγνώστης ξεκινά με τα νέα των δημιουργών του orOS</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.15.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ο συγχρονισμός κρατά τη νεότερη έκδοση ενός κοινού αρχείου.&lt;/b&gt; Μια συσκευή που κοιμόταν δεν στέλνει πια το παλιότερο αντίγραφο ενός αρχείου πάνω από τη νεότερη έκδοση που φτιάχτηκε από αυτό, και ένα αρχείο που σβήστηκε σε άλλη συσκευή δεν ξαναγυρίζει από συσκευή που το είχε σε αναμονή χωρίς αλλαγή.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Το orOS Gate λέει περισσότερα.&lt;/b&gt; Οι αλλαγές που ζήτησε το Claude και δεν έγιναν λένε πια γιατί, και οι απαντήσεις για αρχεία λένε ποια συσκευή τις έδωσε.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 10.94.03: Ο συγχρονισμός κρατά τη νεότερη έκδοση ενός κοινού αρχείου. Το orOS Gate λέει περισσότερα: Οι αλλαγές που ζήτησε το Claude και δεν έγιναν λένε πια γιατί, και οι απαντήσεις για αρχεία λένε ποια συσκευή τις έδωσε. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.02: Μια έκδοση μπορεί να δοκιμαστεί χωρίς να βγει τίποτα</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.02</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μια έκδοση μπορεί να δοκιμαστεί χωρίς να βγει τίποτα.&lt;/b&gt; Ο δημιουργός μπορεί πια να κάνει πρόβα μιας έκδοσης: περιμένει το ίδιο τελικό ναι και ελέγχει ότι κάθε κομμάτι είναι προσβάσιμο, αλλά δεν δημοσιεύει τίποτα.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.02: Μια έκδοση μπορεί να δοκιμαστεί χωρίς να βγει τίποτα: Ο δημιουργός μπορεί πια να κάνει πρόβα μιας έκδοσης: περιμένει το ίδιο τελικό ναι και ελέγχει ότι κάθε κομμάτι είναι προσβάσιμο, αλλά δεν δημοσιεύει τίποτα. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
