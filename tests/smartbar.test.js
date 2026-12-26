@@ -523,6 +523,9 @@ test("CLAUDE-CARD claudeSummary: Gate on only, today only, approvals first, undo
   assert.strictEqual(A.claudeSummary(null, log, chg, 2, from), null);
   assert.strictEqual(A.claudeSummary(on, [], [], 0, from), null);                    // nothing to say
   assert.deepStrictEqual(A.claudeSummary(on, null, null, 1.7, from), { wait: 1, calls: 0, fail: 0, changes: 0, last: null, apps: [] });
+  // CLAUDE-W: a pause on this device shows, even with nothing else today
+  assert.deepStrictEqual(A.claudeSummary({ on: true, hold: from + 99 }, [], [], 0, from, from + 1), { wait: 0, calls: 0, fail: 0, changes: 0, last: null, apps: [], paused: true });
+  assert.strictEqual(A.claudeSummary({ on: true, hold: from - 1 }, [], [], 0, from, from + 1), null, "an ended pause says nothing");
   assert.ok(M.KINDS.includes("claude") && M.APPS.claude && A.KINDS.includes("claude"));
   assert.strictEqual(A.CLAUDE_USAGE, "https://claude.ai/settings/usage");
   const src = read("smartbar-apps.js");
@@ -953,4 +956,18 @@ test("ISL-2: the islands look paints one island per group, not two sides", () =>
   assert.ok(src.includes('layer.id = "sb-isl"'));
   assert.ok(!/islands[^\n]*:is\(\.bar-left, \.bar-right/.test(src), "the sides are no longer the islands");
   assert.ok(src.includes('islSet(lk === "islands")'));
+});
+
+test("ISL-3: less transparency makes the islands solid in the islands look only", () => {
+  const src = read("smartbar.js");
+  const rule = src.split("\n").filter((l) => /html\[data-oros-transparency\]/.test(l));
+  assert.strictEqual(rule.length, 1);
+  // scoped to the islands look, so the classic, glass, midnight and solid
+  // looks never get a solid box behind the centre zone
+  assert.match(rule[0], /html\[data-oros-transparency\]\[data-oros-bar=\\"islands\\"\]:not\(\[data-oros-contrast=\\"high\\"\]\)/);
+  // it must outweigh the glass island rule of the centre zone: same ids,
+  // one attribute more, so the centre island turns solid as well
+  assert.ok(rule[0].includes("#oros-bar #sb-zone-c:not([hidden])"));
+  assert.ok(rule[0].includes("#sb-isl > i"));
+  assert.ok(src.indexOf(rule[0]) > src.indexOf('#oros-bar #sb-zone-c:not([hidden]) {'));
 });

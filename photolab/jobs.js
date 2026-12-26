@@ -69,6 +69,7 @@
         return out;
       case "lens": return window.PhotoLab.lens.apply(a.img, a.o);
       case "stack": return window.PhotoLab.stack.job(a);
+      case "pano": return window.PhotoLab.pano.job(a);
       case "psd": return PL.PSD.read(a.bytes, a.o);
       case "psdWrite": return PL.PSD.write(a.doc);
       case "xcf": return loadXcf().then(function (X) { return X.read(a.bytes, a.o); });

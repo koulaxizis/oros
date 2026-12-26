@@ -398,7 +398,7 @@
       "feed.ph": "Address of the feed (https://…)", "feed.add": "Add", "feed.none": "This feed has no songs.", "feed.err": "This address is not a feed.",
       "feed.added": "Feed added.", "feed.kind": "Music feed", "feed.remove": "Remove feed", "feed.removed": "Feed removed.", "feed.site": "Open website",
       "info.server": "Server", "m.page": "Open page",
-      "ly.btn": "Lyrics", "ly.wait": "Looking for lyrics…", "ly.none": "No lyrics found for this song.", "ly.instr": "This song is instrumental.",
+      "ly.btn": "Lyrics", "vz.btn": "Visualizer", "ly.wait": "Looking for lyrics…", "ly.none": "No lyrics found for this song.", "ly.instr": "This song is instrumental.",
       "ly.err": "LRCLIB did not answer. Try again later.", "ly.offline": "You are offline, so Music cannot look for lyrics online.",
       "ly.askT": "Find lyrics online?", "ly.ask": "Music can ask LRCLIB (lrclib.net, free and open) for the lyrics. It sends only the song's title, artist, album and length.",
       "ly.yes": "Look up lyrics", "ly.no": "Not now", "ly.from": "Lyrics: {s}", "ly.file": "the .lrc file next to the song", "ly.tags": "the song's tags",
@@ -813,7 +813,7 @@
       "feed.ph": "Διεύθυνση του feed (https://…)", "feed.add": "Προσθήκη", "feed.none": "Αυτό το feed δεν έχει τραγούδια.", "feed.err": "Αυτή η διεύθυνση δεν είναι feed.",
       "feed.added": "Το feed προστέθηκε.", "feed.kind": "Feed μουσικής", "feed.remove": "Αφαίρεση feed", "feed.removed": "Το feed αφαιρέθηκε.", "feed.site": "Άνοιγμα ιστότοπου",
       "info.server": "Server", "m.page": "Άνοιγμα σελίδας",
-      "ly.btn": "Στίχοι", "ly.wait": "Ψάχνω τους στίχους…", "ly.none": "Δεν βρέθηκαν στίχοι για αυτό το τραγούδι.", "ly.instr": "Αυτό το τραγούδι είναι ορχηστρικό.",
+      "ly.btn": "Στίχοι", "vz.btn": "Οπτικοποίηση", "ly.wait": "Ψάχνω τους στίχους…", "ly.none": "Δεν βρέθηκαν στίχοι για αυτό το τραγούδι.", "ly.instr": "Αυτό το τραγούδι είναι ορχηστρικό.",
       "ly.err": "Το LRCLIB δεν απάντησε. Δοκίμασε ξανά αργότερα.", "ly.offline": "Είσαι εκτός σύνδεσης, οπότε η Μουσική δεν μπορεί να ψάξει στίχους online.",
       "ly.askT": "Να βρω τους στίχους online;", "ly.ask": "Η Μουσική μπορεί να ζητήσει τους στίχους από το LRCLIB (lrclib.net, δωρεάν και ανοιχτό). Στέλνει μόνο τον τίτλο, τον καλλιτέχνη, το άλμπουμ και τη διάρκεια του τραγουδιού.",
       "ly.yes": "Βρες τους στίχους", "ly.no": "Όχι τώρα", "ly.from": "Στίχοι: {s}", "ly.file": "το αρχείο .lrc δίπλα στο τραγούδι", "ly.tags": "οι ετικέτες του τραγουδιού",
@@ -944,6 +944,7 @@
     chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/></svg>',
     lyrics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M18 18V6l3-1"/><circle cx="16" cy="18" r="2"/></svg>',
     eq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><path d="M4 14h4M10 8h4M16 16h4"/></svg>',
+    vzp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20v-6M9 20V8M14 20v-9M19 20V4"/></svg>',
     viz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3.5"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
@@ -5148,6 +5149,8 @@
     if (cb) head.appendChild(cb);
     var vizBtn = hasViz() ? button(vizT("btn"), "icon-btn fp-viz-btn", function () { vizToggle(!prefs.viz.on); }, I.viz) : null;
     if (vizBtn) head.appendChild(vizBtn);
+    // VIS-1 (Π21): the full visualizer, the same as Studio's (../audioviz.js)
+    if (hasViz()) head.appendChild(button(t("vz.btn"), "icon-btn fp-vzp-btn", function () { openVisualizer(); }, I.vzp));
     head.appendChild(button(t("m.share"), "icon-btn", function () { var c = H.getState().cur; if (c) shareSong(c); }, I.share));
     head.appendChild(lyBtn);
     head.appendChild(qBtn);
@@ -5287,7 +5290,7 @@
       vzSeq++;
       if (vz) { vz.destroy(); vz = null; }
       vzWhy = ""; vzLive = true;
-      try { H.viz(false); } catch (e) {}
+      try { if (!vzpWin) H.viz(false); } catch (e) {}   // VIS-1: the visualizer still listens
     }
     function vizToggle(on) {
       prefs.viz.on = !!on;
@@ -5307,6 +5310,7 @@
     dlg.addEventListener("keydown", function (e) { if (dlg.classList.contains("fp-imm") && e.key !== "Escape" && e.key !== "Tab") { immersive(false); } });
     var showQ = false, showLy = false, lastK = "", lyP = null;
     dlg._paint = function (full) {
+      if (vzpWin) vzpWin.paint();
       var st = H.getState(), c = st.cur;
       if (!c) { dlg.close(); return; }
       if (full || lastK !== c.k) {
@@ -5365,6 +5369,45 @@
     dlg._paint(true);
     vzPaint();
     if (prefs.viz.on && hasViz()) vzStart();
+  }
+  // VIS-1 (Π21, Chris 2026-12-22): the visualizer of ../audioviz.js
+  // over the player, fed by the host's sound tap as "app" (as the
+  // light show; each opener takes it back when it closes).
+  var vzpWin = null, vzpWait = null;
+  function audioViz() {
+    if (window.OrosAudioViz) return Promise.resolve(window.OrosAudioViz);
+    if (vzpWait) return vzpWait;
+    var ver = (document.querySelector('script[src*="music.js"]') || {}).src || "";
+    var q = (ver.match(/\?v=[^"&]+/) || [""])[0];
+    vzpWait = new Promise(function (resolve) {
+      var s = document.createElement("script");
+      s.src = "../audioviz.js" + q;
+      s.onload = function () { resolve(window.OrosAudioViz || null); };
+      s.onerror = function () { vzpWait = null; s.remove(); resolve(null); };
+      document.head.appendChild(s);
+    });
+    return vzpWait;
+  }
+  function openVisualizer() {
+    if (vzpWin || !hasViz()) return;
+    audioViz().then(function (V) {
+      if (!V || vzpWin) return;
+      H.viz(true);
+      var cur = function () { return H.getState().cur || null; };
+      vzpWin = V.open({
+        lang: LANG,
+        source: function () { return H.vizFrame(); },
+        playing: function () { return !!H.getState().playing; },
+        toggle: function () { try { H.toggle(); } catch (e) {} },
+        title: function () { var c = cur(); return c ? String(c.t || "") : ""; },
+        sub: function () { var c = cur(); return c ? String(c.a || "") : ""; },
+        onClose: function () {
+          vzpWin = null;
+          var full = document.getElementById("mu-full");
+          if (!(prefs.viz.on && full && full.open)) { try { H.viz(false); } catch (e) {} }
+        }
+      });
+    });
   }
   // MU-VIZ: ../vizkit.js (OrosViz), loaded on the first light show with
   // this app's ?v=. The host needs viz / vizFrame (host.js 1.5.0).
