@@ -2367,6 +2367,28 @@
       }
     }
   };
+  // BENCH-1 (village list Λ16, Chris 2026-12-23 «Για τον πίνακα έργων»):
+  // the work in progress in Studio, Montage and Layout, read only, names,
+  // times and counts (today/bench.js; the Dashboard's Project bench card
+  // reads the same). Through orOS Gate also with orOS closed (the copy
+  // keeps its answer without arguments).
+  var TOOL_BENCH = {
+    name: "projects_bench",
+    description: "The owner's project bench: songs and audiobook parts in Studio, videos in Montage, documents in Layout and texts in Writer, newest first, " +
+      "each with its name, app, last edit, state (active = edited in the last 14 days, resting = older, empty = nothing in it yet), " +
+      "length (seconds, Layout pages or Writer words), a few counts (tracks, clips, tempo and key; music and voice clips; book, editions; a Writer word goal) and a ref that opens it. " +
+      "shelf lists the music of each project: every Studio audiobook, the Studio songs together, every Montage video with music. " +
+      "Read only; never the contents (no notes, words or files). Use it for questions like 'what am I working on?' or 'which songs are waiting?'.",
+    params: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        app: { type: "string", "enum": ["studio", "montage", "layout", "writer"], description: "Only this app." },
+        state: { type: "string", "enum": ["active", "resting", "empty"], description: "Only projects in this state." },
+        limit: { type: "integer", minimum: 1, maximum: 60, description: "At most this many projects (default 30)." }
+      }
+    }
+  };
   var RHY_MAX = 50, RHY_FULL = 5, RHY_BYTES = 100000;
   function rhyFold(x) { return String(x == null ? "" : x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ"); }
   // rhythms.json + the tool's arguments → { text } (JSON, at most RHY_BYTES) or { err }
@@ -2441,7 +2463,7 @@
       "conversation, by its ref. The user sees exactly what would change (before → after) and must press " +
       "Apply; they may refuse. The result says whether it was applied. To make the same update to several " +
       "items of one app (e.g. give 16 events the same label), pass refs instead of ref: the user sees one " +
-      "card for all of them. To make DIFFERENT updates to several items of one app (e.g. several people " +
+      "card for all of them (through orOS Gate, labels on 2 items or more at once wait for the owner's yes on the device). A label the user does not have yet is made with create_labels: true (To-Do, Calendar, Notes, Contacts; the owner approves it). To make DIFFERENT updates to several items of one app (e.g. several people " +
       "from an attached list, form or business cards, each with their own phone, address…), pass changes " +
       "instead: one card, the user can untick rows. Apps and actions: " +
       "todo (complete, reopen, reschedule: date, update: title / date / note / labels / priority, move: list = another list, delete) · " +
@@ -2503,8 +2525,9 @@
         reminders: { type: "array", maxItems: 5, items: { type: "integer", "enum": [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200] },
                      description: "calendar: the event's whole new list of reminders, minutes before each (replaces; [] = none; 10080 = 7 days, 20160 = 14 days, 43200 = 30 days)." },
         location: { type: "string", description: "calendar: new location; stock: where the product is kept." },
-        label: { type: "string", description: "One label's name: calendar sets THE event's label; todo, kanban, contacts, bookmarks, feeds ADD it to the item's labels. \"none\" takes the label(s) off. Only labels the user has (search results show them); bookmarks tags are free words." },
-        labels: { type: "array", items: { type: "string" }, description: "todo, kanban, contacts, bookmarks, feeds, flashcards (tags): the item's whole new list of label names (replaces the old list; [] = none)." },
+        label: { type: "string", description: "One label's name: calendar sets THE event's label; todo, kanban, contacts, bookmarks, feeds ADD it to the item's labels. \"none\" takes the label(s) off. Only labels the user has (search results show them), unless create_labels is true; bookmarks tags are free words." },
+        labels: { type: "array", items: { type: "string" }, description: "todo, kanban, contacts, bookmarks, feeds, flashcards (tags), notes: the item's whole new list of label names (replaces the old list; [] = none)." },
+        create_labels: { type: "boolean", description: "update with label / labels: true makes the labels the app does not have yet (To-Do, Calendar, Notes in the page's notebook, Contacts), once the user approves them; Undo takes them away again while nothing else uses them." },
         priority: { type: "integer", description: "todo: 1 urgent, 2 high, 3 medium, 4 none." },
         note: { type: "string", description: "New note (replaces the old one; empty clears it; at most 1000 characters)." },
         text: { type: "string", description: "notes, wiki: the page's or article's whole new text (Markdown or wiki text; replaces it)." },
@@ -2875,12 +2898,14 @@
         "An item that looks like one already there starts unticked; the result names it with its ref, so change it with change_item instead. " +
         "The result gives a ref for every item made" + (people ? ": use a new contact's ref as contact of a CRM customer, or with link_contact" : "") + ". " +
         "Lists, notebooks, folders, boards, columns, labels, categories, Timesheet projects (a new one: timesheet_project), Garage vehicles and pets must be the user's own (search_data or list_apps shows them); " +
-        "only a To-Do list is made when none has the name. Give only what the user said or the documents show.",
+        "only a To-Do list is made when none has the name, and labels with create_labels: true (To-Do, Calendar, Notes, Contacts). Give only what the user said or the documents show.",
       params: {
         type: "object",
         properties: {
           app: { type: "string", "enum": apps, description: apps.map(function (a) { return CR_APPS[a]; }).join("; ") + "." },
-          items: { type: "array", description: "The new items, each with its own details.", items: { type: "object", properties: props } }
+          items: { type: "array", description: "The new items, each with its own details.", items: { type: "object", properties: props } },
+          // GATE-LBL (Chris 2026-12-22)
+          create_labels: { type: "boolean", description: "true: labels the items name that the app does not have yet are made with them (To-Do, Calendar, Notes in the item's notebook, Contacts). The user approves the new labels (on the card, or through orOS Gate on their device); Undo takes them away again while nothing else uses them." }
         },
         required: ["app", "items"]
       }
@@ -5486,6 +5511,7 @@
     if (opts.data && opts.summary) out.push(TOOL_SUMMARY);
     if (opts.fonts) out.push(TOOL_FONTS);
     if (opts.music) out.push(TOOL_RHYTHMS);   // MUSIC-RHY
+    if (opts.bench) out.push(TOOL_BENCH);     // BENCH-1
     if (opts.entries) out.push(TOOL_ENTRY);
     if (opts.openFile) out.push(TOOL_OPEN_FILE);
     if (opts.rebuild) out.push(TOOL_REBUILD);
@@ -5545,7 +5571,7 @@
   var GATE_TOOLS = ["search_data", "read_item", "app_summary", "list_fonts", "read_in_app", "edit_in_app", "do_action", "change_item", "create_items", "link_contact", "link_items", "change_history", "undo_change",
                     "propose_entry", "propose_automation", "propose_rule", "newsletter_add", "newsletter_check", "book_cover",
                     "rebuild_in_layout", "learn_house_style", "layout_book", "add_house_rule", "export_epub", "export_pdf",
-                    "files_list", "files_read", "file_hash", "files_write", "files_move", "files_delete", "mockup_render", "music_rhythms"];   // MUSIC-RHY   // AS-GHASH: file_hash, the Gate twin (read only)
+                    "files_list", "files_read", "file_hash", "files_write", "files_move", "files_delete", "mockup_render", "music_rhythms", "projects_bench"];   // MUSIC-RHY   // BENCH-1   // AS-GHASH: file_hash, the Gate twin (read only)
   // GATE-PAR P3 (2026-11-08): the Assistant's tools that hand work to an
   // app's own window. Through the gate the app opens on the owner's
   // screen with it at once (Layout does its work and reports; a form is
@@ -5614,7 +5640,7 @@
       if (x.name === "mockup_render") x.description = x.description.replace("The user presses a button on a card first; Mockups makes it on the device and its report (the saved path, size) comes back.",   // GATE-PL10
         "Through orOS Gate it needs Mockups allowed (read is enough) and, on the orOS disk, a folder of Claude's folders with Files at «may change» (Mockups/Claude is one by itself); nothing is ever replaced. Bring the picture in first with files_upload and files_write. It runs where orOS is on screen or on the owner's computer in the tray; with nobody there (or orOS closed) it waits, encrypted, after a check against the copy, and its report comes then (files_list shows the picture). The report gives the saved path and size.");
       walk(x.params);
-      var ro = /^(search_data|read_item|app_summary|list_fonts|read_in_app|change_history|files_list|files_read|file_hash|music_rhythms)$/.test(x.name);
+      var ro = /^(search_data|read_item|app_summary|list_fonts|read_in_app|change_history|files_list|files_read|file_hash|music_rhythms|projects_bench)$/.test(x.name);
       return { name: x.name, description: x.description, inputSchema: x.params || { type: "object", properties: {} },
                annotations: { readOnlyHint: ro, destructiveHint: /^(change_item|undo_change|edit_in_app|files_write|files_move|files_delete)$/.test(x.name) } };
     });
@@ -5904,6 +5930,7 @@
     if (opts.epub) lines.push("When the user wants an e-book (EPUB) of a book they set in Layout, call export_epub with the document's name or its Publishing title; never make an EPUB by hand with other tools. Pick layout only when the user asks or the book is clearly a picture book or comic (fixed); otherwise the edition decides. When the report comes back, say honestly what came out: the check's errors (stores would refuse the file) and warnings, pictures without a description and their pages, fonts missing, no ISBN or a small cover, and where the file is; to fix a missing description or an ISBN, the user does it in Layout (Properties › Description) or Publishing, then exports again.");
     if (opts.house) lines.push("For books of a series in Layout: learn_house_style learns the series' house style from earlier books that are Layout documents (rebuild them first with rebuild_in_layout when the user has only print PDFs or Scribus files); layout_book lays out a new book from its manuscript in that house style; add_house_rule adds a rule of the user's own. Give layout_book the title; Layout fills the author, ISBN and year from the Publishing app's title of that name, so ask for them only when the user has no such title there. Before layout_book, ask the book's questions in one short message instead of laying it out at once: is everything as in the series, or does something differ (page size and margins, where chapters start, parts, chapter titles and first paragraphs, scene breaks, page numbers, contents, sections such as acknowledgements, dedication and motto, the type of each part, hyphenation and widows, and, when there are photos, where they go, their size, captions and black and white)? Ask only about what the material has; put only the answers that differ into layout_book (answers, margins, sections, typography…), never guess one, and pass attached photos that are not in the manuscript as photos. The card also offers the user every question in Layout. When a report comes back, say honestly what came out (pages, titles, titles that were guessed, quotes and dashes fixed, photos placed or left out, text that does not fit, pages to check); words are never changed, only quotes, dashes, ellipses and spaces.");
     // MUSIC-RHY: the rhythm reference is offered in every chat
+    lines.push("For what the owner is working on in Studio, Montage, Layout or Writer (songs, audiobook parts, videos, documents, texts in progress), projects_bench lists them with their state and length.");
     lines.push("For music (drums, a bass line, a strum, a band for a style; Greek and world rhythms such as zeibekiko, kalamatianos, aksak, maqsum): music_rhythms gives NULL JSFX's rhythm reference; read it before writing such parts for Studio and say that its patterns are starting points to check by ear.");
     var canChange = !opts.builtin && !opts.chatOnly && opts.apps && opts.apps.length && opts.changes && opts.changes.length;
     if (opts.files && canChange && opts.changes.some(function (a) { return /^(contacts|crm)$|\((contacts|crm)\)$/.test(a); })) {
@@ -7233,7 +7260,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey, PRICES: PRICES, estCost: estCost, orBalance: orBalance,
-    toolsFor: toolsFor, TOOL_RHYTHMS: TOOL_RHYTHMS, rhythmsAnswer: rhythmsAnswer, RHY_MAX: RHY_MAX, RHY_BYTES: RHY_BYTES, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_INV_RECEIVED: TOOL_INV_RECEIVED, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_RHYTHMS: TOOL_RHYTHMS, TOOL_BENCH: TOOL_BENCH, rhythmsAnswer: rhythmsAnswer, RHY_MAX: RHY_MAX, RHY_BYTES: RHY_BYTES, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_INV_RECEIVED: TOOL_INV_RECEIVED, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histSaved: histSaved, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,
