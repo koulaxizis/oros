@@ -16798,7 +16798,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION.
 - **Verified:** full `node --test tests/*.test.js`; `tests/notif-usb.test.js` in Playwright Chromium. Not tested: real Claude desktop on orOS USB (needs the next USB release), phones, Safari.
 
-### 2026-12-25 — orOS 11.06.00 — Project bench for the Dashboard and orOS Gate (BENCH-1, #1659)
+### 2026-12-26 — orOS 11.06.00 — Project bench for the Dashboard and orOS Gate (BENCH-1, #1659)
 - **Why:** village list Λ16 «Πάγκος έργων» (Chris via the Koulaxizis project 2026-12-23 21:10Z) and Writer for the creative corner Λ49 (23:22Z); decision in Part IX 2026-12-23.
 - **Changes:** `today/bench.js` (new, pure: Studio, Montage, Layout, Writer → names, times, state, length/pages/words, counts, music shelf; never contents); Dashboard widget `bench` (today.js, host.js `benchWork`, layout.js, today.css); device tool `projects_bench` (assistant/core.js `TOOL_BENCH`, `GATE_TOOLS`; assistant.js `benchTool`, `RT_READ`; gate/gate.js `ACT_TOOLS` + closed copy); `byhand.json`; help EN/EL. No relay change.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; `sw.js` precache `today/bench.js`.
