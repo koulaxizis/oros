@@ -18,6 +18,9 @@
 //   5. The import client: requests go straight from the browser to
 //      the user's own server with the user's own credentials, never
 //      through the orOS relay, and nothing is kept afterwards
+//   6. Social networks through the user's own RSSHub or RSS-Bridge
+//      (R1): which sites need one, what the bridge is, the feed
+//      address it gives for a page
 // Exposed as window.orosFeedsSources; module.exports in Node.
 // ============================================================
 (function (root) {
@@ -432,13 +435,150 @@
     });
   }
 
+  // ---------- 6. Social networks through the user's own bridge (R1, READER-BR) ----------
+  // Facebook, Instagram, X, Threads, TikTok, LinkedIn and Patreon give
+  // no public feeds. A bridge the user runs (or picks) themselves,
+  // RSSHub or RSS-Bridge, reads the page and answers a feed; orOS
+  // only asks it for the feed's address:
+  //   RSSHub     GET <base>/api/radar/rules/<domain>   (the rules its
+  //              RSSHub Radar uses) → the route for the page
+  //   RSS-Bridge GET <base>/?action=findfeed&format=Atom&url=<page>
+  //              → the feeds its bridges detect
+  // The address is one synced setting ("bridge"); nothing else is
+  // stored, and no bridge is set by default.
+  var SOCIAL = [
+    [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/i, "facebook"], [/(^|\.)instagram\.com$/i, "instagram"],
+    [/(^|\.)(x\.com|twitter\.com)$/i, "x"], [/(^|\.)threads\.(net|com)$/i, "threads"],
+    [/(^|\.)tiktok\.com$/i, "tiktok"], [/(^|\.)linkedin\.com$/i, "linkedin"], [/(^|\.)patreon\.com$/i, "patreon"]
+  ];
+  // A page whose site gives no feeds of its own → its key, else "".
+  function socialSite(pageUrl) {
+    var x;
+    try { x = new URL(C.normUrl(pageUrl)); } catch (e) { return ""; }
+    for (var i = 0; i < SOCIAL.length; i++) if (SOCIAL[i][0].test(x.hostname)) return SOCIAL[i][1];
+    return "";
+  }
+  // The bridge address the user typed → "https://host[:port]/path"
+  // (no query, no trailing slash, no "index.php"), or "".
+  function normBridge(u) {
+    var s = normServer(u);
+    if (!s || s.length > 300) return "";
+    return s.replace(/\/index\.php$/i, "");
+  }
+  function rssBridgeUrl(base, query) { return base + "/?" + query; }
+  // The two questions that tell what a bridge is and that it answers.
+  function bridgeProbe(base) {
+    return { rsshub: base + "/api/radar/rules/github.com", rssbridge: rssBridgeUrl(base, "action=list") };
+  }
+  function jsonOf(text) {
+    try { return JSON.parse(String(text || "").replace(/^\ufeff/, "")); } catch (e) { return null; }
+  }
+  // answer text → "rsshub" | "rssbridge" | ""
+  function bridgeKindOf(kind, text) {
+    var j = jsonOf(text);
+    if (!j || typeof j !== "object") return "";
+    if (kind === "rsshub" && !Array.isArray(j) && Object.keys(j).some(function (k) { return k === "_name" || Array.isArray(j[k]); })) return "rsshub";
+    if (kind === "rssbridge" && j.bridges && typeof j.bridges === "object") return "rssbridge";
+    return "";
+  }
+  // host → { domain, sub } as RSSHub groups its rules (a plain
+  // reading of the public suffix: "co.uk"-like endings take three labels)
+  function radarHost(host) {
+    var p = String(host || "").toLowerCase().replace(/\.$/, "").split(".");
+    if (p.length < 2) return { domain: p.join("."), sub: "." };
+    var n = p.length >= 3 && p[p.length - 1].length === 2 && /^(co|com|org|net|ac|gov|edu|or|ne|go)$/.test(p[p.length - 2]) ? 3 : 2;
+    return { domain: p.slice(-n).join("."), sub: p.slice(0, -n).join(".") || "." };
+  }
+  var RADAR_ALIAS = { "twitter.com": "x.com", "x.com": "twitter.com", "threads.com": "threads.net", "threads.net": "threads.com", "fb.com": "facebook.com" };
+  function radarRulesUrl(base, domain) { return base + "/api/radar/rules/" + encodeURIComponent(domain); }
+  // One rule's source path ("/:id", "/profile/:id?", "/:user/*") against
+  // the page's path → the bound values, or null.
+  function radarBind(src, segs) {
+    src = String(src || "");
+    if (!src || /#|\?[^\/]*=/.test(src)) return null;     // rules on a query string or hash: not ours
+    var pat = src.split("/").filter(Boolean), vals = {}, j = 0;
+    for (var i = 0; i < pat.length; i++) {
+      var p = pat[i].replace(/\{[^}]*\}/g, "");
+      if (p === "*") { j = segs.length; continue; }
+      var m = /^:(\w+)(\?)?$/.exec(p);
+      if (m) {
+        if (j < segs.length) { vals[m[1]] = segs[j++]; continue; }
+        if (m[2]) continue;
+        return null;
+      }
+      if (j >= segs.length || segs[j].toLowerCase() !== p.toLowerCase()) return null;
+      j++;
+    }
+    return j === segs.length ? vals : null;
+  }
+  function radarFill(target, vals) {
+    var ok = true;
+    var out = String(target || "").replace(/\/:(\w+)(\?)?(\{[^}]*\})?/g, function (all, k, opt) {
+      if (vals[k] !== undefined && vals[k] !== "") return "/" + encodeURIComponent(vals[k]);
+      if (!opt) ok = false;
+      return "";
+    });
+    return ok && /^\/[^\s]*$/.test(out) && out.indexOf(":") < 0 ? out : "";
+  }
+  // RSSHub's rules for the page's domain → [{ url, title }]
+  function rsshubFeeds(base, pageUrl, rulesText) {
+    var rules = jsonOf(rulesText), x;
+    if (!rules || typeof rules !== "object" || Array.isArray(rules)) return [];
+    try { x = new URL(C.normUrl(pageUrl)); } catch (e) { return []; }
+    var h = radarHost(x.hostname);
+    var segs = x.pathname.split("/").filter(Boolean).map(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } });
+    var subs = [h.sub];
+    if (h.sub === "www" || h.sub === "m" || h.sub === "mobile") subs.push(".");
+    if (h.sub === ".") subs.push("www");
+    var out = [], seen = {};
+    subs.forEach(function (sub) {
+      (Array.isArray(rules[sub]) ? rules[sub] : []).forEach(function (r) {
+        if (!r || typeof r !== "object" || typeof r.target !== "string") return;
+        (Array.isArray(r.source) ? r.source : []).some(function (src) {
+          var v = radarBind(src, segs);
+          if (!v) return false;
+          var path = radarFill(r.target, v);
+          if (!path || seen[path]) return !!path;
+          seen[path] = 1;
+          out.push({ url: base + path, title: clip(one(r.title), 200) });
+          return true;
+        });
+      });
+    });
+    return out.slice(0, 6);
+  }
+  function rssBridgeFindUrl(base, pageUrl) {
+    return rssBridgeUrl(base, "action=findfeed&format=Atom&url=" + encodeURIComponent(C.normUrl(pageUrl) || pageUrl));
+  }
+  // RSS-Bridge findfeed answer → [{ url, title }], only addresses on
+  // the bridge itself.
+  function rssBridgeFeeds(base, text) {
+    var j = jsonOf(text), origin = "";
+    try { origin = new URL(base).origin; } catch (e) { return []; }
+    if (!Array.isArray(j)) return [];
+    var out = [];
+    j.forEach(function (f) {
+      if (!f || typeof f !== "object" || typeof f.url !== "string") return;
+      var u;
+      try { u = new URL(f.url, base); } catch (e) { return; }
+      if (u.origin !== origin) return;
+      u.searchParams.set("format", "Atom");
+      var meta = f.bridgeMeta && typeof f.bridgeMeta === "object" ? f.bridgeMeta : {};
+      out.push({ url: u.href, title: clip(one(meta.name), 200) });
+    });
+    return out.slice(0, 6);
+  }
+
   var api = {
     textToHtml: textToHtml, mailParsed: mailParsed, mailFeedTitle: mailFeedTitle,
     normServer: normServer, greaderBases: greaderBases, parseClientLogin: parseClientLogin,
     greaderSubs: greaderSubs, greaderItems: greaderItems, minifluxFeeds: minifluxFeeds, minifluxItems: minifluxItems,
     parseStarredFile: parseStarredFile, newFeeds: newFeeds, starredRecords: starredRecords, readMarks: readMarks,
     unreadByFeed: unreadByFeed, summaryPrompt: summaryPrompt, SUM_MAX: SUM_MAX,
-    ImportError: ImportError, fromFreshRss: fromFreshRss, fromMiniflux: fromMiniflux
+    ImportError: ImportError, fromFreshRss: fromFreshRss, fromMiniflux: fromMiniflux,
+    socialSite: socialSite, normBridge: normBridge, bridgeProbe: bridgeProbe, bridgeKindOf: bridgeKindOf,
+    radarHost: radarHost, RADAR_ALIAS: RADAR_ALIAS, radarRulesUrl: radarRulesUrl, radarBind: radarBind, radarFill: radarFill,
+    rsshubFeeds: rsshubFeeds, rssBridgeFindUrl: rssBridgeFindUrl, rssBridgeFeeds: rssBridgeFeeds
   };
   root.orosFeedsSources = api;
   if (typeof module === "object" && module.exports) module.exports = api;

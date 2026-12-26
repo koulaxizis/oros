@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.21.00: Αναγνώστης: Telegram, YouTube και κοινωνικά δίκτυα</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.21.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αναγνώστης: Telegram, YouTube και κοινωνικά δίκτυα.&lt;/b&gt; Τα δημόσια κανάλια Telegram και περισσότερα sites (Lemmy, PeerTube, Pixelfed, Tumblr, Substack) βρίσκονται από τη διεύθυνσή τους. Ένα κανάλι YouTube δίνει τρεις επιλογές: όλα, βίντεο χωρίς Shorts ή μόνο Shorts. Το Facebook, το Instagram, το X και άλλα έρχονται μέσω του δικού σου RSSHub ή RSS-Bridge, από τις &lt;code&gt;Ρυθμίσεις&lt;/code&gt; του [Αναγνώστη](help:a/feeds).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Αναγνώστης: feed από οποιαδήποτε σελίδα.&lt;/b&gt; Η &lt;code&gt;Προσθήκη feed&lt;/code&gt; › &lt;code&gt;Feed από σελίδα που δεν έχει&lt;/code&gt; ακολουθεί μια λίστα συνδέσμων μιας σελίδας ως άρθρα, ή σου λέει πότε αλλάζει η σελίδα, με όσα προστέθηκαν και αφαιρέθηκαν.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.21.00: Αναγνώστης: Telegram, YouTube και κοινωνικά δίκτυα: Τα δημόσια κανάλια Telegram και περισσότερα sites (Lemmy, PeerTube, Pixelfed, Tumblr, Substack) βρίσκονται από τη διεύθυνσή τους. Αναγνώστης: feed από οποιαδήποτε σελίδα. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.20.00: Τετράδια στο Pad</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.20.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το ζωάκι της οθόνης μπορεί να είναι Γάτα.&lt;/b&gt; Διάλεξε &lt;code&gt;Κλασικό&lt;/code&gt; ή &lt;code&gt;Γάτα&lt;/code&gt; κάτω από τα χρώματα της καρτέλας του. Η Γάτα κοιτάζει όταν γράφεις, πάει στον ακίνητο δείκτη του ποντικιού και τον χτυπάει με το πατουσάκι, τρομάζει σε μια γρήγορη κίνηση και παίρνει υπνάκο όταν όλα είναι ήσυχα. Το κάνει μόνο στην επιφάνεια εργασίας, ποτέ όταν είναι ανοιχτή μια εφαρμογή, σε πλήρη οθόνη ή με την Ευαίσθητη εργασία. Και ο Κόσμος του κατοικιδίου τη ζωγραφίζει γάτα. Δες [Ο κόσμος του κατοικιδίου](help:a/petworld).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 10.99.00: Το ζωάκι της οθόνης μπορεί να είναι Γάτα: Διάλεξε «Κλασικό» ή «Γάτα» κάτω από τα χρώματα της καρτέλας του. Η Γάτα κοιτάζει όταν γράφεις, πάει στον ακίνητο δείκτη του ποντικιού και τον χτυπάει με το πατουσάκι, τρομάζει σε μια γρήγορη κίνηση… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.98.00: Widgets επιφάνειας: μεγέθη, μεγάλο ρολόι και τρεις νέες κάρτες</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.98.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Widgets επιφάνειας: μεγέθη, μεγάλο ρολόι και τρεις νέες κάρτες.&lt;/b&gt; Κάθε widget έχει τώρα &lt;code&gt;Μέγεθος: μικρό&lt;/code&gt;, &lt;code&gt;Μέγεθος: μεσαίο&lt;/code&gt; ή &lt;code&gt;Μέγεθος: μεγάλο&lt;/code&gt; στο μενού του. Το μεγάλο Ρολόι δείχνει την ώρα σε μεγάλα ψηφία, μαζί με την πρώτη πόλη των παγκόσμιων ρολογιών σου στην Ώρα. Ο &lt;code&gt;Καιρός&lt;/code&gt; δείχνει τις επόμενες ώρες, και σε μεγάλο μέγεθος και τρεις μέρες. Η νέα κάρτα &lt;code&gt;Χρόνος οθόνης και εστίαση&lt;/code&gt; δείχνει τη σημερινή χρήση της συσκευής και το Χρονόμετρο εστίασης με Έναρξη και Παύση. Το &lt;code&gt;Παίζει τώρα&lt;/code&gt; δείχνει και ό,τι παίζει σε ένα παράθυρο εφαρμογής που κρατάς ανοιχτό. Η νέα κάρτα &lt;code&gt;Όψεις&lt;/code&gt; αλλάζει μαζί skin, ταπετσαρία, εικονίδια και πάνω μπάρα με ένα πάτημα, κρατά έως έξι δικές σου όψεις και προτείνει την όψη της εποχής, που δεν μπαίνει ποτέ αν δεν την πατήσεις. Δες την [Εμφάνιση](help:t/appearance).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.98.00: Widgets επιφάνειας: μεγέθη, μεγάλο ρολόι και τρεις νέες κάρτες: Κάθε widget έχει τώρα «Μέγεθος: μικρό», «Μέγεθος: μεσαίο» ή «Μέγεθος: μεγάλο» στο μενού του. Το μεγάλο Ρολόι δείχνει την ώρα σε μεγάλα ψηφία, μαζί με την πρώτη πόλη των… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.21.00
+- **Reader: Telegram, YouTube and social networks.** Public Telegram channels and more sites (Lemmy, PeerTube, Pixelfed, Tumblr, Substack) are found by their address. A YouTube channel gives three choices: everything, videos without Shorts, or Shorts only. Facebook, Instagram, X and others come through your own RSSHub or RSS-Bridge, set in [Reader](help:a/feeds) `Settings`.
+- **Reader: a feed from any page.** `Add a feed` › `Feed from a page without one` follows a list of links on a page as articles, or tells you when the page changes, with what was added and removed.
+
 ## Version 11.20.00
 - **Notebooks in Pad.** Jupyter notebooks (`.ipynb`) open in [Pad](help:a/pad) as code and text cells with their results. JavaScript and SQL cells run in a sealed box ([[Shift+Enter]]), and `More` › `New notebook…` starts one. The results are saved the way Jupyter saves them.
 - **Python in Pad notebooks.** Python 3.14 runs on this device in the same sealed box, with the standard library. The first time, Pad asks to download it (13.5 MB, once); after that it works without internet.
