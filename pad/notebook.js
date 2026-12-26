@@ -162,14 +162,18 @@
           renderMd(wrap);
         }
       }
+      // The one place a notebook writes HTML: notes/md.js render escapes
+      // everything and builds only allow-listed tags; wiki links stay inert.
+      function mdInto(node, text) {
+        H.md().then(function (MD) {
+          if (!MD || typeof MD.render !== "function") { node.textContent = text; return; }
+          node.innerHTML = MD.render(String(text).slice(0, 500000), { wiki: function () { return ""; } });
+        });
+      }
       function renderMd(wrap) {
         var md = wrap.querySelector(".nb-md"), src = NB.source(wrap.__cell);
         if (!src.trim()) { md.textContent = ""; md.appendChild(el("span", "nb-ph", t("nb.textPh"))); return; }
-        H.md().then(function (MD) {
-          if (!MD || typeof MD.render !== "function") { md.textContent = src; return; }
-          // notes/md.js escapes everything and builds only allow-listed tags.
-          md.innerHTML = MD.render(src.slice(0, 500000), { wiki: function () { return ""; } });
-        });
+        mdInto(md, src);
       }
 
       function paintOut(wrap) {
@@ -186,7 +190,7 @@
           } else if (p.kind === "md") {
             var d = el("div", "nb-o md-pv");
             out.appendChild(d);
-            H.md().then(function (MD) { if (MD && MD.render) d.innerHTML = MD.render(p.text, { wiki: function () { return ""; } }); else d.textContent = p.text; });
+            mdInto(d, p.text);
           } else if (p.kind === "table") {
             var sc = el("div", "nb-tbl"), tbl = el("table", ""), tr = el("tr", "");
             p.cols.forEach(function (c) { tr.appendChild(el("th", "", c)); });
