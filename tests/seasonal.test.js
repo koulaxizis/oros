@@ -196,10 +196,11 @@ test("merge: per field newer wins, symmetric, idempotent (fuzz)", () => {
 
 test("shell: loaded before shell.js, attached outside single apps, precached", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const a = html.indexOf('src="seasonal.js?v='), b = html.indexOf('src="shell.js?v=');
-  assert.ok(a > 0 && a < b);
+  // LAZY-S7: in the late bundle, attached when it is in (never in a single app)
+  const late = [...html.matchAll(/<template data-oros-late>([\s\S]*?)<\/template>/g)].map((m) => m[1]).join("");
+  assert.ok(late.includes('src="seasonal.js?v='));
   const shell = fs.readFileSync(path.join(ROOT, "shell.js"), "utf8");
-  assert.match(shell, /if \(window\.orosSeasonal && !SOLO\) \{\n\s+window\.orosSeasonal\.attach\(/);
+  assert.match(shell, /if \(!SOLO\) lateWhen\(function \(\) \{\n\s+if \(!window\.orosSeasonal\) return;\n\s+window\.orosSeasonal\.attach\(/);
   assert.match(fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"), /"\.\/seasonal\.js"/);
   const src = fs.readFileSync(path.join(ROOT, "seasonal.js"), "utf8");
   assert.doesNotMatch(src, /https?:\/\/(?!www\.w3\.org)/, "nothing from the net");

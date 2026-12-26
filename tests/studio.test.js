@@ -352,7 +352,8 @@ test("remote: wiring, strings and no code sinks", () => {
   const js = read("studio/remote.js"), html = read("studio/index.html"), studio = read("studio/studio.js");
   assert.doesNotMatch(js, /\beval\(|new Function|insertAdjacentHTML|outerHTML\s*=|document\.write/);
   (js.match(/innerHTML\s*=\s*[^;]+;/g) || []).forEach((s) => assert.match(s, /innerHTML\s*=\s*host\.ICON(\.[a-z]+;|\[)/, s));
-  ["../qr/qr-encode.js", "remote.js"].forEach((s) => assert.ok(html.indexOf('src="' + s) >= 0 && html.indexOf('src="' + s) < html.indexOf('src="core.js'), s));
+  // STUDIO-LAZY: loaded on first use, in this order
+  assert.match(studio, /var REMOTE_FILES = \["\.\.\/qr\/qr-encode\.js", "remote\.js"\];/);
   (js.match(/t\("(rm\.[a-zA-Z.]*[a-zA-Z])"/g) || []).forEach((m) => {
     const k = m.slice(3, -1);
     assert.equal((studio.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);

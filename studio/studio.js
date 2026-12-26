@@ -437,6 +437,7 @@
       "export.encoding": "Encoding… {n}%", "export.part": "Mixing part {i} of {n}…", "export.opusLong": "Opus is made for mixes of up to an hour. Choose MP3 or WAV for a longer one.", "export.noOpus": "This browser cannot make Opus files. Chrome, Edge and Firefox can.",
       "export.opusRate": "Opus files are always 48 kHz.", "export.mp3Hint": "192 kbit/s or more keeps a mix close to the WAV. For speech 64–96 kbit/s is enough.", "export.flacHint": "FLAC keeps every sample of the WAV, at about half its size. 16-bit is enough for listening; 24-bit for further mixing.", "export.flacLong": "FLAC is made here for mixes of up to an hour. Choose WAV or MP3 for a longer one.",
       "toast.exportFail": "The export did not finish",
+      "toast.lateFail": "This part of Studio could not load. Check the connection and try again",
       "ld.title": "Loudness", "ld.open": "Loudness…", "ld.m": "Momentary", "ld.s": "Short-term", "ld.i": "Integrated", "ld.lra": "Range", "ld.tp": "True peak",
       "ld.hint": "Measured as the listener hears the master, by EBU R128. The live numbers count while the song plays.",
       "ld.target": "Target", "ld.reset": "Reset", "ld.song": "Measure the song", "ld.file": "Measure a file…",
@@ -900,6 +901,7 @@
       "export.encoding": "Κωδικοποίηση… {n}%", "export.part": "Μίξη κομματιού {i} από {n}…", "export.opusLong": "Το Opus φτιάχνεται για μίξεις έως μία ώρα. Για μεγαλύτερη διάλεξε MP3 ή WAV.", "export.noOpus": "Αυτός ο browser δεν φτιάχνει αρχεία Opus. Το Chrome, το Edge και το Firefox φτιάχνουν.",
       "export.opusRate": "Τα αρχεία Opus είναι πάντα 48 kHz.", "export.mp3Hint": "Από 192 kbit/s και πάνω η μίξη μένει κοντά στο WAV. Για ομιλία αρκούν 64–96 kbit/s.", "export.flacHint": "Το FLAC κρατά κάθε δείγμα του WAV, σε περίπου το μισό μέγεθος. Τα 16 bit αρκούν για ακρόαση· τα 24 bit για περαιτέρω μίξη.", "export.flacLong": "Το FLAC εδώ φτιάχνεται για μίξεις έως μία ώρα. Διάλεξε WAV ή MP3 για μεγαλύτερη.",
       "toast.exportFail": "Η εξαγωγή δεν ολοκληρώθηκε",
+      "toast.lateFail": "Αυτό το κομμάτι του Studio δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά",
       "ld.title": "Ένταση", "ld.open": "Ένταση…", "ld.m": "Στιγμιαία", "ld.s": "Σύντομη", "ld.i": "Συνολική", "ld.lra": "Εύρος", "ld.tp": "Πραγματική κορυφή",
       "ld.hint": "Μετριέται όπως ακούει ο ακροατής το master, κατά EBU R128. Οι ζωντανές τιμές μετράνε όσο παίζει το τραγούδι.",
       "ld.target": "Στόχος", "ld.reset": "Μηδενισμός", "ld.song": "Μέτρηση τραγουδιού", "ld.file": "Μέτρηση αρχείου…",
@@ -4986,6 +4988,42 @@
   }
   // ---------- Publish as podcast (podcast.js + podcastui.js, wave P1) ----------
   var Pod = null;
+  // STUDIO-LAZY (Wave D): the podcast publisher (podcastui.js +
+  // ghpages.js) and Studio Remote (remote.js + the QR encoder) are not
+  // start-up scripts any more; each loads (precached, in order) on the
+  // first press that needs it. podcast.js stays at start-up: the
+  // timeline draws the episode's chapter marks with it.
+  var lateP = {};
+  function lateLoad(files) {
+    var key = files.join(",");
+    if (!lateP[key]) {
+      lateP[key] = files.reduce(function (p, f) {
+        return p.then(function () {
+          return new Promise(function (ok, fail) {
+            var s = document.createElement("script");
+            s.src = f + "?v=" + VER;
+            s.async = false;
+            s.onload = ok; s.onerror = function () { fail(new Error(f)); };
+            document.head.appendChild(s);
+          });
+        });
+      }, Promise.resolve());
+      lateP[key].catch(function () { delete lateP[key]; });
+    }
+    return lateP[key];
+  }
+  var POD_FILES = ["ghpages.js", "podcastui.js"];
+  function podReady() {
+    if (Pod) return Promise.resolve(Pod);
+    return (window.StudioPodcastUI ? Promise.resolve() : lateLoad(POD_FILES)).then(function () {
+      if (!Pod) makePodcast();
+      if (!Pod) throw new Error("podcast");
+      return Pod;
+    });
+  }
+  function podSoon(fn) {
+    podReady().then(fn, function () { showToast(t("toast.lateFail")); });
+  }
   function podSetProject(fields, opts) {
     var pid = opts && opts.pid || (proj && proj.id), p = pid && C.find(data, "projects", pid);
     if (!p) return;
@@ -11694,7 +11732,7 @@
       { id: "metro", g: "tr", k: ["K"], run: function () { toggleMetro(); } },
       { id: "cin", g: "tr", k: [], run: function () { prefs.cin = (prefs.cin + 1) % 3; savePrefs(); live(t("rc.cin") + ": " + t("rc.cin" + prefs.cin)); } },
       { id: "punch", g: "tr", k: [], run: function () { prefs.punch = !prefs.punch; savePrefs(); live(t(prefs.punch ? "rc.punchOn" : "rc.punchOff")); } },
-      { id: "marker", g: "tr", k: ["M"], when: function () { return !!Pod; }, run: function () { Pod.addMarkerHere(); } },
+      { id: "marker", g: "tr", k: ["M"], when: function () { return !!window.StudioPodcast; }, run: function () { podSoon(function (P) { P.addMarkerHere(); }); } },
       { id: "markNext", g: "tr", k: ["]"], when: pj, run: function () { return navMark(1); } },
       { id: "markPrev", g: "tr", k: ["["], when: pj, run: function () { return navMark(-1); } },
       { id: "undo", g: "ed", k: ["Ctrl+Z"], run: function () { undo(); } },
@@ -13180,8 +13218,8 @@
     $("export-lyrics").addEventListener("click", function () { doExport("lyrics"); });
     $("export-ring").addEventListener("click", makeRingtone);
     $("export-send").addEventListener("click", function () { doExport("send"); });
-    $("export-pod").addEventListener("click", function () { if (!Pod) return; hideDlg("export-dlg"); Pod.open(); });
-    $("export-mk").addEventListener("click", function () { if (!Pod) return; hideDlg("export-dlg"); Pod.markers(); });
+    $("export-pod").addEventListener("click", function () { hideDlg("export-dlg"); podSoon(function (P) { P.open(); }); });
+    $("export-mk").addEventListener("click", function () { hideDlg("export-dlg"); podSoon(function (P) { P.markers(); }); });
     $("more-close").addEventListener("click", function () { hideDlg("more-dlg"); });
     $("more-dlg").addEventListener("close", ioTestOff);
     $("io-mode").addEventListener("change", function () { prefs.io.on = $("io-mode").value === "br"; savePrefs(); renderIo(); });
@@ -13337,12 +13375,39 @@
   // index.html?remote): only the join screen and the console. No
   // project is read or written, nothing is synced, no audio starts; the
   // effect files load only for the interfaces the remote draws.
+  var REMOTE_FILES = ["../qr/qr-encode.js", "remote.js"];
+  function remoteReady() {
+    if (Remote) return Promise.resolve(Remote);
+    return (window.StudioRemote ? Promise.resolve() : lateLoad(REMOTE_FILES)).then(function () {
+      if (!Remote) { makeRemote(); Remote.wire(); }
+      return Remote;
+    });
+  }
+  // STUDIO-LAZY: until remote.js is in, the three buttons that open
+  // Studio Remote load it; once it has wired its own handlers, the
+  // press is passed on to them. A tablet that scanned a QR code
+  // (#studio-remote=<code>) loads it at once.
+  function remoteLazy() {
+    if (window.StudioRemote) { makeRemote(); Remote.wire(); return; }
+    var ids = ["remote-ind", "more-remote", "more-join"];
+    var stubs = {};
+    var go = function (id) {
+      ids.forEach(function (x) { var b = $(x); if (b) b.removeEventListener("click", stubs[x]); });
+      remoteReady().then(function () { if (id) $(id).click(); }, function () { showToast(t("toast.lateFail")); });
+    };
+    ids.forEach(function (x) {
+      var b = $(x);
+      stubs[x] = function (e) { e.stopImmediatePropagation(); go(x); };
+      if (b) b.addEventListener("click", stubs[x]);
+    });
+    var h = "";
+    try { h = window.parent.location.hash || ""; } catch (e) {}
+    if (/^#studio-remote=[0-9]{6}$/.test(h)) go(null);
+  }
   function bootRemote() {
     makeFx();
-    makeRemote();
     applyI18n();
-    Remote.wire();
-    Remote.app();
+    remoteReady().then(function (R) { R.app(); }, function () { showToast(t("toast.lateFail")); });
   }
 
   function boot() {
@@ -13351,11 +13416,9 @@
     loadPrefs();
     makeFx();
     makeRoll();
-    makeRemote();
     applyI18n();
     wire();
-    makePodcast();
-    Remote.wire();
+    remoteLazy();      // STUDIO-LAZY: remote.js loads on first use
     registerSync();
     inheritPalette();
     watchPalette();

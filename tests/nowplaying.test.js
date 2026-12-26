@@ -68,8 +68,9 @@ test("the three audio chips are one: each source registers an adapter, the Mixer
   assert.match(read("style.css"), /#mx-tray-chip/);
   // opening goes to the source's tab through its old id
   assert.match(SRC, /w\.__orosOpenAt\(id, null\)/);
-  // the shell loads it before shell.js
-  assert.match(read("index.html"), /<script src="nowplaying\.js(\?v=[^"]*)?"><\/script>\n\s*<script src="shell\.js/);
+  // the shell loads it in the late bundle (LAZY-S7), before the Music and Podcasts hosts
+  const page = read("index.html"), at = page.indexOf('<template data-oros-late>\n    <script src="nowplaying.js');
+  assert.ok(at > 0 && at < page.indexOf('src="music/host.js') && at < page.indexOf('src="podcasts/host.js'));
   // Escape in the panel does not also close the app behind it
   assert.match(shell, /if \(document\.getElementById\("np-pop"\)\) return;/);
 });

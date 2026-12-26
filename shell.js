@@ -20753,14 +20753,19 @@
   // Seasonal decorations (seasonal.js, a shell component like pet.js):
   // snow, lights, pumpkins… over the wallpaper in the right season.
   // A single app has no desktop, so it gets none.
-  if (window.orosSeasonal && !SOLO) {
+  // LAZY-S7 (Wave D): seasonal.js, pet.js, cliphist.js and nowplaying.js
+  // are in the late bundle (BOOT-L1): nothing on the first screen needs
+  // them. Each one is attached when the bundle is in; an older cached
+  // index.html with plain tags has them at once (attach runs once).
+  if (!SOLO) lateWhen(function () {
+    if (!window.orosSeasonal) return;
     window.orosSeasonal.attach({
       desktop: document.getElementById("oros-desktop"),
       running: function () { return !!state.running; },
       lang: function () { return langBase(); },
       changed: function () { settingsNotify(); }
     });
-  }
+  });
   // Weather on the desktop (wallpaper/wxdesk.js, late bundle, WX-DESK-1): rain,
   // snow, clouds or sun from the tray weather (the Weather app's city).
   // Off by default, device-local; a single app has no desktop.
@@ -21158,14 +21163,20 @@
   }
   // Clipboard history (cliphist.js, CLIP-1): what is copied inside orOS
   // apps, opt-in, this device only. A single app gets it too.
-  if (window.orosClip) {
+  // LAZY-S7: cliphist.js is in the late bundle; frames made before it
+  // came are wired here, later ones by mtNewFrame.
+  var clipAttached = false;
+  lateWhen(function () {
+    if (!window.orosClip || clipAttached) return;
+    clipAttached = true;
     window.orosClip.attach({
       appName: function (id) { var k = "app." + id, v = window.t(k); return v === k ? "" : v; },
       settings: function (section) { if (window.orosSettings) window.orosSettings.open(section); },
       toast: function (kind, msg) { scToast(kind, msg); }
     });
     window.orosClip.onChange(settingsNotify);
-  }
+    appFrames().forEach(window.orosClip.wire);
+  });
   // Text replacements (textrepl.js, TEXTREPL-1): ";addr" + space becomes
   // the whole text in every app's text fields; synced (slice "textrepl"),
   // edited in Settings › Language. A single app gets it too.
