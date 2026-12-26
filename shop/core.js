@@ -551,7 +551,25 @@
     return out.sort(function (a, b) { return a.until < b.until ? -1 : a.until > b.until ? 1 : a.n.localeCompare(b.n); });
   }
 
+  // SHOP-NEW (study Wave E): how many orders came in since this device
+  // last looked. seen = { d: day, o: today's orders then } (device-local),
+  // e = the shop's entry, today = "YYYY-MM-DD". The first look tells
+  // nothing (no flood of old orders); a new day counts all of today's;
+  // an entry not read today, or a clock that went back, tells nothing.
+  // → { seen: what to keep, n: new orders, o: today's orders, g: today's gross }
+  function orderNews(e, seen, today) {
+    var p = period(e, "today");
+    if (!p || !YMD.test(today || "") || dayOf(new Date(e.m)) !== today) return { seen: seen || null, n: 0, o: 0, g: 0 };
+    var o = Math.max(0, int(p.o)), next = { d: today, o: o }, n = 0;
+    var ok = seen && typeof seen === "object" && YMD.test(seen.d || "") && isFinite(seen.o);
+    if (ok && seen.d === today) n = Math.max(0, o - int(seen.o));
+    else if (ok && seen.d < today) n = o;
+    else if (ok) return { seen: seen, n: 0, o: o, g: int(p.g) };
+    return { seen: next, n: n, o: o, g: int(p.g) };
+  }
+
   var api = {
+    orderNews: orderNews,
     VER: VER, KEY: KEY, AREAS: AREAS, PIN_AREAS: PIN_AREAS, PULL_MS: PULL_MS,
     cents: cents, name: name, dayOf: dayOf,
     reqs: reqs, parseSales: parseSales, parseTop: parseTop, parseDigest: parseDigest, fromAnswers: fromAnswers,

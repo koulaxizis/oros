@@ -1317,7 +1317,7 @@
         slice = next;
         markDirty();
         session = v.session; snap = PC.emptySnap(); blobSnaps = {}; badBlobs = {};
-        touch();
+        touch(); yearStart();
         pw.value = ""; pw2.value = "";
         // A generated password or a shared link waiting for a vault
         // goes into the first entry (it would otherwise pop up later).
@@ -1381,8 +1381,9 @@
     clear(root);
     root.appendChild(el("p", "hint pv-busy", t("lock.busy")));
     enqueue(settle).then(function () {
-      afSoon(); dueSoon(); trashSweep();
+      afSoon(); dueSoon(); trashSweep(); yearStart();
       if (pending && session) { var p = pending; pending = null; openEditor(null, p.password, p); return; }
+      if (wantCheck && session) { wantCheck = false; render(); checkDialog(); return; }
       render();
       nextSave();
     }, function (e) { toast(errText(e)); render(); });
@@ -3778,7 +3779,19 @@
   // ---------- 9a4. Security check (PW-K9) ----------
   // One screen with what needs attention: breached (when the check is on),
   // reused, weak, sites without https, and cards / documents that expire.
+  // PW-YEAR (study Wave E): once a year Today says "Time for the yearly
+  // password check" (passwords/today.js) and the morning notice carries
+  // it. Device-local oros-passwords-checked { v: 1, at }: set when the
+  // vault is first unlocked here (the year starts then) and each time
+  // the Security check is opened. Holds a time only, nothing of the vault.
+  var CHECKED_KEY = "oros-passwords-checked", wantCheck = false;
+  function checkedAt() {
+    try { var o = JSON.parse(localStorage.getItem(CHECKED_KEY) || "null"); return o && typeof o.at === "number" ? o.at : 0; } catch (e) { return 0; }
+  }
+  function markChecked() { try { localStorage.setItem(CHECKED_KEY, JSON.stringify({ v: 1, at: Date.now() })); } catch (e) {} }
+  function yearStart() { if (!checkedAt()) markChecked(); }
   function checkDialog() {
+    markChecked();
     var d = dialog(t("ck.title"));
     var busy = false;
     function section(key, list, why) {
@@ -4131,7 +4144,7 @@
           var next = PV.withGone(readStored(), k);
           writeStored(next); slice = next; markDirty();
         });
-      }).then(function () { done(true); dueSet(false); lock(false); toast(t("del.done")); })
+      }).then(function () { done(true); dueSet(false); try { localStorage.removeItem(CHECKED_KEY); } catch (e) {} lock(false); toast(t("del.done")); })
         .catch(function (e) { err(e && e.message === "wrong-password" ? t("lock.wrong") : errText(e)); done(false); });
     });
     go.classList.add("danger");
@@ -4262,6 +4275,11 @@
     // PW-AF3: a login to save, from the browser add-on or the phone
     // (passwords.js takes it from the shell). Saved only on Save.
     saveLogin: function (x) { queueSave(x); },
+    // PW-YEAR: Today's yearly line opens the Security check (unlocks first)
+    openCheck: function () {
+      if (session) { checkDialog(); return; }
+      wantCheck = true;
+    },
     label: function () { return t("tab"); }
   };
   window.PmApp = PmApp;

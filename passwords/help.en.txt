@@ -160,6 +160,8 @@ Choose `Real dice` instead of `This device` if you'd rather trust your own dice.
 ## Security check
 `Security check` (⋯ menu) shows on one screen what needs attention: passwords found in data breaches (when the breach check is on), passwords used for more than one account, weak passwords, websites saved with `http://` instead of `https://`, and cards and documents that have expired or expire within 60 days. Press an entry to open it and change it.
 
+Once a year [Today](app:today) reminds you: `Time for the yearly password check`, also in its morning notice. The year starts when you first unlock the vault on this device and again each time you open the Security check; tapping the line unlocks the vault and opens it. Only the date of the last check is kept, on this device.
+
 The breach check is off by default and works on this device only: turn it on in `Settings` (⋯ menu) or on the Security check screen. It uses Have I Been Pwned's Pwned Passwords range service (k-anonymity): each password's SHA-1 fingerprint is made on your device, only its first 5 characters are sent (with padding, so the answer's size gives nothing away), and the list that comes back is compared here. Your passwords never leave the device, and the results are forgotten when the vault locks.
 
 ## Check a password
