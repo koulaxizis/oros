@@ -23,8 +23,8 @@ test("wired: list, tree, second folder, Ctrl+H, chip, cut look, DE strings", () 
   assert.match(SRC, /if \(!prefs\.hidden\) sorted = sorted\.filter\(function \(x\) \{ if \(!CORE\.isHiddenName\(x\.name\)\) return true; hiddenCount\+\+; return false; \}\);/);
   assert.match(SRC, /if \(filtActive\(\) \|\| hiddenCount\) \{/);
   assert.match(SRC, /e\.dir && !\(path === ROOT && drv\(\) && join\(path, e\.name\) === drv\(\)\.root\(\)\) && \(prefs\.hidden \|\| !CORE\.isHiddenName\(e\.name\)\)/);
-  assert.match(SRC, /\(prefs\.hidden \|\| !CORE\.isHiddenName\(e\.name\)\); \}\)\);/);
-  assert.match(SRC, /\(e\.key \|\| ""\)\.toLowerCase\(\) !== "h"/);
+  assert.match(SRC, /\(prefs\.hidden \|\| !CORE\.isHiddenName\(e\.name\)\); \}\), paneHow\(\)\);/);
+  assert.match(SRC, /!fk\(e, "hidden"\)/);
   assert.match(CSS, /\.entry\.hidden-item \{ opacity: \.6; \}/);
   assert.match(CSS, /\.entry\.cut \.ename \{ font-style: italic; \}/);
   assert.match(CSS, /\.entry\.cut \{ opacity: \.5; \}/);

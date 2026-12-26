@@ -17,7 +17,7 @@ test.before(async () => { R = await import("../relay/gate.js"); });
 function assistantTools() {
   return C.toolsFor({ data: 1, summary: 1, entries: 1, openFile: 1, rebuild: 1, house: 1, epub: 1, changes: 1, creates: ["todo"], links: 1,
                       partnerLinks: 1, actions: ["timer"], history: 1, edits: { writer: 1 }, recipes: ["layout"], newsletter: 1,
-                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, pubLink: 1, budget: 1, bankNow: 1, invRecord: 1, invReceived: 1, stockGate: 1, nlGroups: 1, files: "write", fonts: 1, mockup: 1, music: 1, shop: "write", github: 1, printful: 1, mailerlite: 1, buffer: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1, mail: 1 });
+                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, pubLink: 1, budget: 1, bankNow: 1, invRecord: 1, invReceived: 1, stockGate: 1, nlGroups: 1, files: "write", fonts: 1, mockup: 1, music: 1, bench: 1, shop: "write", github: 1, printful: 1, mailerlite: 1, buffer: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1, mail: 1 });
 }
 
 // A tool on one side only: { twin: [tools on the other side that do the

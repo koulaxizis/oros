@@ -126,3 +126,39 @@ test("fetchFeeds: batches of 10 through the relay", async () => {
   assert.equal(res[22].err, "network");
   await assert.rejects(F.relay(reqs, { relay: RELAY }), (e) => e.code === "relay");
 });
+
+// RELAY-MAKERS: without a relay of one's own, only the makers' own feeds
+// go through orOS's shared relay; every other site still waits.
+test("fetchFeeds: the makers' own feeds use the shared relay when none is set; others still need one", async () => {
+  const SHARED = "https://oros-mail-relay.koulaxizis.workers.dev";
+  const mk = "https://glarolykoi.net/feed/", gh = "https://github.com/koulaxizis/oros/releases.atom";
+  const prev = globalThis.fetch, seen = [];
+  globalThis.fetch = async (url, init) => {
+    if (url === SHARED + "/v1") {
+      const body = JSON.parse(init.body);
+      seen.push(...body.reqs.map((r) => r.url));
+      return new Response(JSON.stringify({ ok: true, data: { res: body.reqs.map((r) => ({ status: 200, url: r.url, type: "application/rss+xml", body: Buffer.from(RSS).toString("base64") })) } }),
+        { headers: { "Content-Type": "application/json" } });
+    }
+    if (url === RELAY + "/v1") throw new Error("own relay must not be used here");
+    throw new TypeError("Failed to fetch");
+  };
+  try {
+    const out = await F.fetchFeeds([{ url: mk }, { url: "https://site.example.gr/feed" }, { url: gh }]);
+    assert.equal(out[0].status, 200);
+    assert.equal(out[0].via, "relay");
+    assert.equal(out[2].status, 200);
+    assert.equal(out[1].err, "norelay");
+    assert.deepEqual(seen.sort(), [gh, mk].sort());
+    const one = await F.fetchOne(mk);
+    assert.equal(one.via, "relay");
+    await assert.rejects(F.fetchOne("https://site.example.gr/feed"), (e) => e.code === "norelay");
+    // sensitive work: nothing through any relay
+    localStorage.setItem("oros-strict", JSON.stringify({ v: 1, level: "on" }));
+    const st = await F.fetchFeeds([{ url: mk }]);
+    assert.equal(st[0].err, "strict");
+  } finally { globalThis.fetch = prev; }
+  for (const u of ["https://github.com/someone/x/releases.atom", "http://glarolykoi.net/feed/", "https://glarolykoi.net.evil.example/", "https://u:p@glarolykoi.net/"]) {
+    assert.equal(globalThis.orosFeedsCore.makersUrl(u), false, u);
+  }
+});

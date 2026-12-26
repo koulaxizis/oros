@@ -89,11 +89,14 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # NO-SILENT-RELEASE (Chris 2026-12-25): waits for Chris's Approve in
+    # the environment "release"; a newer build replaces one still waiting.
+    environment: release
     permissions:
       contents: write
     concurrency:
       group: koulaxizis-apps-publish
-      cancel-in-progress: false
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
