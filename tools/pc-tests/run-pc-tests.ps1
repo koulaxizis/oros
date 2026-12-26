@@ -1,12 +1,14 @@
 <#
-orOS weekly PC tests (Α5, Chris 2026-12-24 «Ναι, PC και Actions»).
+orOS weekly PC tests (A5, Chris 2026-12-24 "Yes, PC and Actions").
+Keep this file ASCII only: Windows PowerShell 5.1 reads a file without a
+BOM as ANSI, and one curly quote ends a string (first run, 2026-12-26).
 
 Run on Chris's Windows PC by the weekly Remote Control session:
   powershell -NoProfile -ExecutionPolicy Bypass -File run-pc-tests.ps1
 
 What it does, and the rules it keeps:
   - works only in %USERPROFILE%\Dev\orOS-tests (never Documents, Desktop,
-    Music…: Proton Drive backs those up); each run's files are removed at
+    Music...: Proton Drive backs those up); each run's files are removed at
     the end, only reports\<date>.md stays (the last 8)
   - orOS Drive: READ ONLY. The installed version against the latest
     release, the app's own summary (state, held deletions, update), the
@@ -45,6 +47,7 @@ $fails = 0
 function Say($s) { $lines.Add($s); Write-Host $s }
 function Fail($s) { $script:fails++; Say "- FAIL $s" }
 function Ok($s) { Say "- ok $s" }
+function Note($s) { Say "- note $s" }
 Say "# orOS PC tests $stamp"
 Say ''
 Say "Windows $([Environment]::OSVersion.Version), PowerShell $($PSVersionTable.PSVersion)"
@@ -57,13 +60,17 @@ try {
   $exe = Join-Path $env:LOCALAPPDATA 'Programs\orOS Drive\orosdrive.exe'
   if (Test-Path $exe) {
     $ver = (& $exe version) -join ' '
-    if ($ver -match [regex]::Escape($latest)) { Ok "installed $ver (latest $latest)" } else { Fail "installed '$ver', latest release is $latest" }
+    if ($ver -match [regex]::Escape($latest)) { Ok "installed $ver (latest $latest)" } else { Note "installed '$ver', latest release is $latest (the app offers its own update)" }
   } else { Fail "not installed at $exe" }
   $cfg = Join-Path $env:APPDATA 'orOS Drive'
   $inst = Join-Path $cfg 'instance.json'
   if (Test-Path $inst) {
     $i = Get-Content $inst -Raw | ConvertFrom-Json
-    $sum = Invoke-RestMethod "http://127.0.0.1:$($i.port)/api/summary" -Headers @{ Cookie = "orosdrive=$($i.token)" } -TimeoutSec 10
+    # Windows PowerShell 5.1 drops a Cookie header (its cookie container
+    # wins), so the app's cookie goes in a web session.
+    $ws = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+    $ws.Cookies.Add((New-Object System.Net.Cookie('orosdrive', $i.token, '/', '127.0.0.1')))
+    $sum = Invoke-RestMethod "http://127.0.0.1:$($i.port)/api/summary" -WebSession $ws -TimeoutSec 10
     $txt = "state $($sum.state), signed in $($sum.signedIn), unlocked $($sum.unlocked), paused $($sum.paused), folders $($sum.folders), managed $($sum.managed)"
     if ($sum.state -eq 'ok' -or $sum.state -eq 'sync') { Ok $txt } else { Fail $txt }
     if ($sum.held) { Fail "$($sum.held) deletions wait for a yes on the settings page" }
@@ -103,7 +110,7 @@ function Get-Node {
 
 # ---------- REAPER round trip ----------
 Say ''
-Say '## REAPER round trip (Studio → REAPER → Studio)'
+Say '## REAPER round trip (Studio -> REAPER -> Studio)'
 try {
   $node = Get-Node
   Say "Node $(& $node --version)"
