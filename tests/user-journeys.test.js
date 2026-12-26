@@ -1,6 +1,7 @@
 "use strict";
 // User journeys as permanent tests (Chris 2026-12-18): the journeys of
-// the weekly user-journeys routine that were green for four weeks run
+// the weekly user-journeys routine that were green for four weeks
+// (J1-J8 and J10 since 2026-12-18, J11-J15 since 2026-12-25) run
 // here against this checkout, in Playwright Chromium, with every outside
 // host refused (the songs are WAVs the test serves itself, sync runs on
 // a local fake WebDAV server, never Dropbox).
@@ -17,10 +18,19 @@
 //   J7  Files: import, rename, search, reload
 //   J8  To-Do: add, complete, reload
 //   J10 Top bar fits (desktop, Notes, Settings open)
+//   J11 Calendar: a book contract ending today shows once (CRM fixture
+//       with two contracts and an own end-day event, CAL-CTR-DUP)
+//   J12 Music: the Daily mix keeps its order after likes, Home and a
+//       reload (MU-DAY)
+//   J13 Music: the light show hears a playing stream and stops on
+//       pause (MU-VIZ-BEAT)
+//   J14 Notes ?standalone and inside orOS: no false sync error (UJ-1)
+//   J15 Tux dark: text on accent fills in the widgets gallery is at
+//       least 4.5:1 (TUX-CONTRAST)
 // Each runs at 360x800 and 1366x768, EN and EL, unless the journey says
 // otherwise (tests/journeys/flows/J*.js).
 //
-// They take about 6 minutes, so the everyday `node --test tests/*.test.js`
+// They take about 9 minutes, so the everyday `node --test tests/*.test.js`
 // skips them; run them with
 //   OROS_JOURNEYS=all node --test tests/user-journeys.test.js
 //   OROS_JOURNEYS=J3,J8      only these journeys
@@ -51,7 +61,7 @@ const journeys = fs.readdirSync(FLOWS).filter((f) => /^J\d+\.js$/.test(f))
 if (process.env.OROS_JOURNEYS_REQUIRED === "1" && (!C.PW || !WANT || !journeys.length)) {
   test("user journeys need Playwright Chromium", () => assert.fail("no journey ran: Playwright / Chromium " + (C.PW ? "found" : "not found") + ", OROS_JOURNEYS=" + JSON.stringify(WANT) + " (OROS_JOURNEYS_REQUIRED=1)"));
 }
-const skip = !WANT ? "set OROS_JOURNEYS=all to run the user journeys (about 6 min)"
+const skip = !WANT ? "set OROS_JOURNEYS=all to run the user journeys (about 9 min)"
   : C.PW ? false : "Playwright / Chromium not installed";
 
 let srv, browser, base;
