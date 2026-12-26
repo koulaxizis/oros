@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.10.00
+- **Notifications in groups, with a filter and a full-size view.** The bell's inbox now groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example `Claude`). Tap a group's name to fold or unfold it, or mark its notifications read. At the top, filter by a word, by source or `Unread only`, and the button with two arrows shows the inbox over the whole screen. See [Notifications](help:t/notifications).
+
 ## Version 11.09.00
 - **Encyclopedias, offline maps and long sessions, faster.** Offline encyclopedias (Library) open pages much faster in big archives, show "Opening the page…" while a page loads, let wide tables scroll on their own on phones, and no longer put location-map labels over the text in encyclopedias without pictures. Offline map packs prepare their search much faster, keep up to 600,000 names (places and streets first) and show a name you typed exactly first; a pack whose search stopped at 250,000 names prepares it again once, without internet. orOS no longer rebuilds the closed menu, the weather chip and the widgets' titles in the background, and Budget's hidden bank update draws nothing, so long sessions use less memory and power. See [Library](help:a/library) and [Maps](help:a/maps).
 

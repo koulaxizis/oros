@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.10.00: Notifications in groups, with a filter and a full-size view</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.10.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Notifications in groups, with a filter and a full-size view.&lt;/b&gt; The bell's inbox now groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example &lt;code&gt;Claude&lt;/code&gt;). Tap a group's name to fold or unfold it, or mark its notifications read. At the top, filter by a word, by source or &lt;code&gt;Unread only&lt;/code&gt;, and the button with two arrows shows the inbox over the whole screen. See [Notifications](help:t/notifications).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.09.00: Encyclopedias, offline maps and long sessions, faster</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.09.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.93.00</guid>
       <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Glass for all of orOS.&lt;/b&gt; Settings › Appearance › &lt;code&gt;Glass&lt;/code&gt; makes the top bar, the Dock, desktop widgets, the menu, Quick settings, notifications and the app switcher more or less see-through, all together: &lt;code&gt;From the skin&lt;/code&gt;, &lt;code&gt;Off (solid)&lt;/code&gt;, &lt;code&gt;Light&lt;/code&gt;, &lt;code&gt;Medium&lt;/code&gt; or &lt;code&gt;Strong&lt;/code&gt;, with a &lt;code&gt;Tint&lt;/code&gt; from the theme, dark, light or clear. Text always stays easy to read, and &lt;code&gt;Reduce transparency&lt;/code&gt; and high contrast still give solid panels. The choice follows you to your other computers. See [Appearance](help:t/appearance).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.92.00: Automations: a first step and new triggers</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.92.00</guid>
-      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: a first step and new triggers.&lt;/b&gt; New people find three example rules to start from, all off. Every rule has a &lt;code&gt;▶ Run&lt;/code&gt; button, and a rule can be &lt;code&gt;Only when I tap Run&lt;/code&gt;. New triggers: a Kanban card enters a column, some days before a Calendar event, and sync trouble. The incoming webhook now keeps its address for 30 days without orOS, and it works in installed orOS. Rules that Claude or the Assistant propose come in off. See [Automations](help:a/automations).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
