@@ -12,8 +12,169 @@
       <title>orOS 11.08.00: A Greek welcome page at its own address</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.08.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A Greek welcome page at its own address.&lt;/b&gt; useoros.online/el/welcome/ shows the welcome page in Greek, also in shared links and search results.&lt;/li&gt;&lt;li&gt;&lt;b&gt;A short video tour.&lt;/b&gt; The welcome page has Watch the tour: about a minute of orOS itself, in English or Greek. It opens only when you press it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Your system's download first.&lt;/b&gt; The Downloads page puts the version for your computer or phone at the top, with a short &amp;quot;First time opening it?&amp;quot; for the warnings of the first start.&lt;/li&gt;&lt;li&gt;&lt;b&gt;What's new as RSS.&lt;/b&gt; Follow every new version in any feed reader, also in orOS Reader: useoros.online/whatsnew/en.xml (Greek: whatsnew/el.xml). No account, no e-mail, nothing is tracked.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.07.00: The Dashboard gets fifteen Village cards</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.07.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;The Dashboard gets fifteen Village cards.&lt;/b&gt; Listening corner and device bench (with a one-line test note to the project), Gate approvals waiting, the next live job with directions, today's posts with Instagram first, the newest press clipping, releases, roads to launch, pull requests, the shop gate, your next break, the fridge with your sticky notes, the week's hourglass from Timesheet, notice boards from Kanban and ready material. Consignments also say when a title needs a reprint soon. They read the same office files as the Village and never show customer names or amounts. Add them in &lt;code&gt;Customise&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.06.00: Dashboard: a Project bench</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.06.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: a Project bench.&lt;/b&gt; A new card lists your songs and audiobook parts in Studio, videos in Montage, documents in Layout and texts in Writer, newest first, with their length, pages or words, when you last worked on them and whether they are in progress, resting or empty. A row opens the project in its app. On the large sizes a music shelf follows: each audiobook, your songs, and each video with music. It shows names, times and counts only, and hides during Sensitive work. Claude can read the same list through orOS Gate (&lt;code&gt;projects_bench&lt;/code&gt;), also while orOS is closed.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.05.01: A press on a program's notice opens it</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.05.01</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A press on a program's notice opens it.&lt;/b&gt; On orOS USB, pressing a notice of Claude desktop or another program in orOS's notification centre now opens what it is about, for example Claude's thread, and brings the program's window forward. On another computer the same notice tells you to open it on the computer where it appeared.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.05.00: Three demo songs in Studio</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.05.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Three demo songs in Studio.&lt;/b&gt; In Studio's Projects, «Demo songs» opens a trap, a Greek laïko and an ambient song as new projects, to listen to, see how they are made and change. Music made in orOS Studio with NULL JSFX; licence CC BY-NC-SA 4.0 (no commercial use). They open offline too.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.04.02: The media kit shows all five projects</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.04.02</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;The media kit shows all five projects.&lt;/b&gt; On the &lt;a href=&quot;https://useoros.online/media-kit/&quot;&gt;media kit page&lt;/a&gt;, the kit of the projects together now names and shows Soffitta next to orOS, NULL JSFX, Noxpress and Waymark, and Soffitta's own kit has a link.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.04.01: Credits: three more services named</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.04.01</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Credits: three more services named.&lt;/b&gt; Info › Credits now also lists the Cloudflare GraphQL Analytics API (AI usage), Kiwix and the openZIM format (offline encyclopedias in Library) and the LocalSend protocol (Transfer › Nearby).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.04.00: Panoramas in Photo Lab</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.04.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Panoramas in Photo Lab.&lt;/b&gt; &lt;code&gt;File › Panorama…&lt;/code&gt; joins 2 to 12 overlapping photos taken turning around one spot into one wide picture: lined up by itself, the brightness evened out, the joins blended, cropped to a full rectangle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Photo Lab takes photos with your camera.&lt;/b&gt; &lt;code&gt;File › Take from camera…&lt;/code&gt; takes a photo with a camera on a USB cable through orOS Bridge 0.19 (Linux and orOS USB) and opens it as a new picture.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Montage: keyframes on every setting.&lt;/b&gt; Rotation, colour, filter strength, blur, border, corners, chroma key and title size, with Smooth, Speed up, Slow down and Hold between keys.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Montage: multicam.&lt;/b&gt; Pick up to four takes of the same moment, Montage lines them up by their sound, and you cut between the cameras while it plays (&lt;code&gt;All cameras&lt;/code&gt;, keys 1 to 4). &lt;code&gt;To clips&lt;/code&gt; turns the result back into ordinary clips.&lt;/li&gt;&lt;li&gt;&lt;b&gt;3D models in Files.&lt;/b&gt; STL, OBJ, 3MF, glTF and GLB open in the Preview: turn, zoom and move them, and see their size in mm and the triangles.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Magnifier.&lt;/b&gt; [Settings › Accessibility › Magnifier](help:a/settings) (or [[Ctrl+Alt+Shift+=]] and Quick settings) makes the whole screen of orOS 1.5× to 8× bigger and follows the pointer, a finger, the keyboard focus and the text cursor.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Voice commands.&lt;/b&gt; Press [[Ctrl+Alt+Shift+/]] (or the microphone in the command bar) and say a command such as “open Budget”. Whisper writes it on this device and it appears in the command bar; [[Enter]] runs it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Computer games in the Game Center.&lt;/b&gt; On orOS USB, orOS Portable and the orOS apps for Windows and Linux, the games you installed with Steam, Heroic (GOG, Epic, Amazon) or Lutris show in the Game Center and start with one click.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.03.00: Studio Pocket: make beats on your phone</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.03.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio Pocket: make beats on your phone.&lt;/b&gt; A beat screen inside Studio that opens by itself on a touch screen: 12 pads that play louder the higher you tap, the steps of one sound large, patterns A to H, swing, tap tempo and recording from the pads. Five new drum kits come with it: Boom, Trap, Lo-fi, House and Greek percussion (daouli, toumbeleki, def, zilia). The beat is MIDI on a drum track, so the full Studio opens it as it is. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.02.03: Transcriptions through orOS Gate while orOS is closed</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.03</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Transcriptions through orOS Gate while orOS is closed.&lt;/b&gt; When Claude asks for a transcription (&lt;code&gt;transcribe&lt;/code&gt;), stems or MIDI from Studio and orOS is closed, the request is no longer refused. It waits and runs when orOS opens.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.02.02: Top bar: less transparency in every look</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.02</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Top bar: less transparency in every look.&lt;/b&gt; With less transparency on, the Islands look now shows solid islands, the middle one too, and the other bar looks no longer get a box in the middle.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.02.01: Studio keeps as many projects as you like</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.01</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio keeps as many projects as you like.&lt;/b&gt; The limit of 50 projects is gone: new projects, templates and imports (also through orOS Gate) no longer stop at a number. What still counts is room: all of Studio's projects together stay within 3 MB on the device, and Studio says so before an import would go past it.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.02.00: Command bar prefixes</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.00</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Command bar prefixes.&lt;/b&gt; In the command bar ([[Ctrl+Alt+Shift+K]]), start with &lt;code&gt;/&lt;/code&gt; for files, &lt;code&gt;&amp;gt;&lt;/code&gt; for settings and Quick settings switches ([[Enter]] switches one), &lt;code&gt;:&lt;/code&gt; for emoji, &lt;code&gt;@&lt;/code&gt; for the time in a city, &lt;code&gt;=&lt;/code&gt; to calculate, &lt;code&gt;?&lt;/code&gt; for help. With the bar empty, one row shows them. See [The menu and quick search](help:t/menu).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.01.00: Labels where you need them, after your yes</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.01.00</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Labels where you need them, after your yes.&lt;/b&gt; Claude through orOS Gate can now make new labels in To-Do, Calendar, Notes and Contacts, and change the labels of many items at once. Each time your device asks you first, and Kanban labels follow the same rule. A request you do not answer waits in &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;Connected services&lt;/code&gt; › &lt;code&gt;orOS Gate&lt;/code&gt; › &lt;code&gt;Waiting approvals&lt;/code&gt;, under &lt;code&gt;Labels&lt;/code&gt;. Undo also removes the new labels that nothing uses.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.00.00: Breakout: break a phrase</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.00.00</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Breakout: break a phrase.&lt;/b&gt; The new &lt;code&gt;Phrase&lt;/code&gt; mode builds the bricks into a phrase in big pixel letters, one brick per pixel: a new proverb every day, or your own text with &lt;code&gt;Choose the phrase&lt;/code&gt;. Break every pixel of a word and it lights up; break them all to see the whole phrase with your time and score. The Game Center can challenge you to break today's phrase. See [Breakout](help:a/breakout).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.99.00: Screen Pet can be a Cat</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.99.00</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Screen Pet can be a Cat.&lt;/b&gt; Choose &lt;code&gt;Classic&lt;/code&gt; or &lt;code&gt;Cat&lt;/code&gt; under the colours of the pet's card. The Cat watches while you type, comes to a resting mouse pointer and bats at it, jumps at a fast flick and naps when things are quiet. It does this only on the desktop, never while an app is open, in full screen or in Sensitive work. Pet World draws it as a cat too. See [Pet World](help:a/petworld).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.98.00: Desktop widgets: sizes, a big clock and three new cards</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.98.00</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Desktop widgets: sizes, a big clock and three new cards.&lt;/b&gt; Every widget now has &lt;code&gt;Size: small&lt;/code&gt;, &lt;code&gt;Size: medium&lt;/code&gt; or &lt;code&gt;Size: large&lt;/code&gt; in its menu. The large Clock shows the time big, with the first city of your world clocks in Time. &lt;code&gt;Weather&lt;/code&gt; shows the next hours, and at large size also three days. The new &lt;code&gt;Screen time and focus&lt;/code&gt; card shows today's use of this device and the Focus timer with Start and Pause. &lt;code&gt;Playing&lt;/code&gt; also shows what plays in an app window you keep open. The new &lt;code&gt;Looks&lt;/code&gt; card changes skin, wallpaper, icons and the top bar together with one press, keeps up to six looks of your own and offers the look of the season, which is never applied unless you press it. See [Appearance](help:t/appearance).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.97.00: Studio and Music: a Visualizer</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.97.00</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio and Music: a Visualizer.&lt;/b&gt; Bars, wave, circle or particles that follow the sound, with React, Chaos, Trails, Symmetry and Colours, full screen and Save picture. In Studio it sits next to &lt;code&gt;Views&lt;/code&gt; and listens to the master output without changing it; in Music it is the bars button of the full player. It never flashes more than three times a second; with reduced motion it shows a calm level meter. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.96.00: Files: columns, your own keys, and a better second folder</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.96.00</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Files: columns, your own keys, and a better second folder.&lt;/b&gt; &lt;code&gt;Columns view&lt;/code&gt; shows the folders above in columns and a preview of what you pick on the right ([[Alt+V]] goes to the next view). Files' own keys can be changed in Settings › System › Keyboard shortcuts, under &lt;code&gt;Keys in Files&lt;/code&gt;, and [[Ctrl+L]] lets you type a folder path. The second folder can swap sides, show the same folder and keep its own view and order. See [Files](help:a/files).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.95.00: Claude activity on the desktop</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.95.00</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude activity on the desktop.&lt;/b&gt; A new desktop widget, &lt;code&gt;Claude activity&lt;/code&gt;, shows while orOS Gate is on: what waits for your yes, with &lt;code&gt;Approve&lt;/code&gt; and &lt;code&gt;Not now&lt;/code&gt; (it keeps waiting in Settings; a deletion asks you to press twice), Claude's last 5 changes, each with &lt;code&gt;Undo&lt;/code&gt;, a &lt;code&gt;Pause Claude's changes&lt;/code&gt; switch and &lt;code&gt;All changes&lt;/code&gt;. The top bar's Claude card opens the same panel and says &lt;code&gt;Paused&lt;/code&gt; while changes are paused. Add it from Widgets… on the desktop menu.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.94.04: Claude sees your files only from an orOS that has finished syncing</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.04</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude sees your files only from an orOS that has finished syncing.&lt;/b&gt; An orOS that was just opened or updated and has not read the cloud yet no longer answers Claude about your files or writes them: another open orOS, or the saved copy, answers instead.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.94.03: Sync keeps the newer version of a shared file</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.03</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Sync keeps the newer version of a shared file.&lt;/b&gt; A device that was asleep no longer sends its older copy of a file over the newer version that was made from it, and a file deleted on another device no longer comes back from a device that had it waiting unchanged.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Gate says more.&lt;/b&gt; Changes Claude asked for that could not be applied now say why, and answers about files say which device gave them.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.94.02: A release can be tested without releasing anything</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.02</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A release can be tested without releasing anything.&lt;/b&gt; The maker can now rehearse a release: it waits for the same final yes and checks that every part can be reached, but publishes nothing.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 10.94.01: The Android apps and the browser add-on also come out only after a final yes</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.01</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;The Android apps and the browser add-on also come out only after a final yes.&lt;/b&gt; New builds of the orOS Android apps, Koulaxizis Apps, the F-Droid repository and the browser add-on are now published only after the maker approves them.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
     <item>
       <title>orOS 10.94.00: Automations: Claude's rules wait for you, and two new choices</title>
@@ -56,167 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.91.00</guid>
       <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude and the Assistant see your saved automations.&lt;/b&gt; Asked about Atelier, Photo Lab or Layout, they now list the automations you saved there, step by step. When you save an automation that Claude or the Assistant proposed, it shows in their list of changes too, on every device. Automations still run only when you press Run. See [Atelier](help:a/atelier).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.90.00: Coupons and abandoned carts on the Dashboard</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.90.00</guid>
-      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Coupons and abandoned carts on the Dashboard.&lt;/b&gt; &lt;code&gt;Coupons&lt;/code&gt; shows your shop's active coupons, most used first, with their uses this month and this year, the discount they gave, uses left and the last day. &lt;code&gt;Abandoned carts&lt;/code&gt; shows how many carts were left with products in the last 7 days and this month, and their value. The shop counts them itself without names or emails. Both need Store Pulse 1.11 and orOS Connect 1.10 on the site. See [Dashboard](help:a/today).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.89.01: Studio on phones: every track with its effects</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.89.01</guid>
-      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio on phones: every track with its effects.&lt;/b&gt; In phone mode the prepared tracks now take a quarter of the memory or less, so a big song no longer runs out and plays its last tracks without their effects (if it still does, a note names them). Phones also play with a larger buffer, for fewer dropouts.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.89.00: Map like StreetComplete and Every Door</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.89.00</guid>
-      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Map like StreetComplete and Every Door.&lt;/b&gt; Maps: line up the satellite image with your own GPS tracks; My OSM changes lists every waiting change (undo, comment, upload all, history); checks before upload warn about duplicates, missing names and replaced tags; &amp;quot;Still there?&amp;quot; questions and quests kept for use without internet; a purple ring on places unchecked for 2+ years, an address mode and scribbles for yourself.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Street photos to Panoramax.&lt;/b&gt; Send your own street photos with your own Panoramax account, take a photo walk, and link a photo to a place (panoramax=). Panoramax blurs faces and number plates.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Draw a shape (experimental).&lt;/b&gt; Draw a new building, park, path or fence point by point over the satellite image.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.88.00: orOS without internet in one tap</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.88.00</guid>
-      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS without internet in one tap.&lt;/b&gt; Settings › System › Tools › Without internet keeps voices, dictation, translation, text recognition and the picture, sound and search AI on this device, so orOS works with no internet from the first day.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Convert anything.&lt;/b&gt; The Converter turns documents (Word, ODT, EPUB, PowerPoint, HTML, Markdown, LaTeX, Typst …), pictures (HEIC, RAW, PSD → JPEG, PNG, WebP, AVIF, JPEG XL …), videos and sound (MP4, WebM, MKV, MOV, MP3, WAV, FLAC, Ogg, M4A) into other formats. The document and picture engines download once and then work without internet. Files › Convert to another format… opens it for the files you picked.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Equations.&lt;/b&gt; Write LaTeX between $ signs in Notes, Wiki and Flashcards, or use Equation… in Writer, Slides and Layout.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pad runs code.&lt;/b&gt; A JavaScript console and SQL on your CSV files and Base tables, in a sealed box.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pad has Git.&lt;/b&gt; Make a folder of your orOS disk a repository: commits, branches, history; clone, pull and push through your own proxy.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Extras.&lt;/b&gt; Help › Tools and Settings › Tools list LibreOffice, Kiwix Desktop and ComfyUI as extras, each with a guide; the Software Center installs them.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.87.00: Series after an order and win-back in Newsletter</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.87.00</guid>
-      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Series after an order and win-back in Newsletter.&lt;/b&gt; A series of mails can now start when someone orders in your shop (only after the first order, or again after some months) or when someone has not ordered for some months (a few people a day, longest gone first). orOS reads the shop's orders once a day with the keys you already have. New series start off; you turn them on.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Claude and the Assistant work with series and issues.&lt;/b&gt; They can list your series and issues with their counts (no opens or clicks), make or change a series (never turning it on), keep an issue as a template, and make a template or a draft from HTML (cleaned first; a draft is never sent by them).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Several MailerLite groups in one list.&lt;/b&gt; When you link a group on MailerLite, Mailchimp or Brevo, give it a tag of the list: only subscribers with the tag go to that group, and people from it get the tag here. Unsubscribes still travel both ways for everyone.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.86.00: Thousands more icons and emoji in Atelier</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.86.00</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Thousands more icons and emoji in Atelier.&lt;/b&gt; &lt;code&gt;Elements&lt;/code&gt; › &lt;code&gt;More icons and emoji&lt;/code&gt; adds Tabler (outline and solid, over 6,600), Phosphor (six weights), Lucide and colour emoji (Fluent Emoji, in colour or one colour), about 18,000 in all. Each set downloads once, only when you ask, from orOS's own library, and then works without internet. Search in English or Greek. Icons take your colour and line width; an emoji comes in as a group of shapes you can recolour. Brand logos are not included.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Change a colour everywhere at once.&lt;/b&gt; With several elements selected, &lt;code&gt;Colours&lt;/code&gt; in the bar lists every colour they use: pick one and choose another to change it across the whole selection.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.85.01: Sync keeps the newer version</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.85.01</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Sync keeps the newer version.&lt;/b&gt; A device whose files were put back in its upload list without any change (for example right after an update) no longer sends its older copies over newer ones from your other devices.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.85.00: House styles for every kind of book</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.85.00</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;House styles for every kind of book.&lt;/b&gt; A house style learned from a poetry, children's or study book now sets up a new book without fixes by hand: poems keep each line and stanza from Markdown, the preface or first poems are not taken as front matter, the book's title, author, publisher and ISBN take the starter's sample names, fields the book does not give are left empty, and the contents, notes and rights lines come in the book's language. A study's sections stay in the text instead of a new page each.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Writer keeps line breaks in Markdown.&lt;/b&gt; A line that ends with two spaces or a backslash stays a line break.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Spine.&lt;/b&gt; A picture that covers the back cover and the spine and stops at a fold now grows or shrinks with the spine.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pages by side.&lt;/b&gt; Adding pages in the middle of a book can keep every later page on the master of its side (left or right), so running heads do not swap.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.84.02: Offline maps download again</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.84.02</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Offline maps download again.&lt;/b&gt; Maps › Offline maps could not reach the map data on any device. The map data now comes through the orOS program on your computer (installed orOS, Portable, USB) or through orOS's own relay on the web.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.84.01: Text recognition in Greek and English</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.84.01</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Text recognition in Greek and English.&lt;/b&gt; &lt;code&gt;Read the text in the picture (Tesseract)&lt;/code&gt; offers Greek and English, the languages every orOS has; a German choice saved before now uses Greek and English.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.84.00: Transfer › Nearby</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.84.00</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Transfer › Nearby.&lt;/b&gt; Send and receive files with phones and computers on the same Wi-Fi that run LocalSend, with no internet: on a computer through orOS Bridge 0.19, on Android in the orOS app.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Transfer without internet.&lt;/b&gt; On the same Wi-Fi or hotspot, one QR code each way is enough to meet and send.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Offline encyclopedias in Library.&lt;/b&gt; Library reads ZIM files from Kiwix (Wikipedia, Wiktionary, Wikivoyage…) in place, never copied to the disk.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Profiles with one click.&lt;/b&gt; Twelve profiles at first run and in Settings › Menu › Choose a profile (Studio, Photography, Video, Publishing, 3D, Programming, Accessibility, Privacy and more): one click sets the menu and the Dock, and your other devices know your choice.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Photo Lab colour looks.&lt;/b&gt; Photo Lab opens colour looks (.cube) with an amount, and saves its own looks as .cube for Montage, OBS and other programs.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Photo Lab lens correction.&lt;/b&gt; Filter › Lens correction… straightens distortion and removes colour fringes and dark corners, with the lens found from the photo (Lensfun profiles, downloaded once) or set by hand.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Photo Lab merges photos.&lt;/b&gt; File › Merge photos… makes one picture from bracketed exposures (HDR) or a focus series, and lines them up by itself.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Studio scores and MusicXML.&lt;/b&gt; Score… shows a track or the whole song as a score, Save as MusicXML writes it for other music programs, and Import reads MusicXML (.musicxml, .xml, .mxl). Studio settings also show the output delay, and on orOS USB a Low latency switch.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Help › Privacy&lt;/b&gt; now says what orOS relies on and how to run your own copy and relay.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.83.00: AI usage on the desktop</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.83.00</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;AI usage on the desktop.&lt;/b&gt; A new widget shows four rings: your Claude plan (5-hour and weekly limits, read on your computer while Claude Code runs, otherwise a link to claude.ai), the Claude API (spent this month against the Assistant's monthly cap), Cloudflare Workers AI (today's free neurons) and Groq (from the Assistant's own calls, or one small check when you press Refresh). Each ring says how much is used, how much is left and when it resets.&lt;/li&gt;&lt;li&gt;&lt;b&gt;A clearer AI card in the taskbar.&lt;/b&gt; It now names the source that is closest to its limit, for example «Groq 38%» with «left» and the time until it resets, and its panel lists every limit with Refresh and Usage settings. You get one notice at 80% and one at 100%.&lt;/li&gt;&lt;li&gt;&lt;b&gt;AI keys in Settings.&lt;/b&gt; Connected services has an AI usage group: a Cloudflare token with Account Analytics Read only, and an Anthropic Admin key that stays on the one computer where you enter it and is never synced. Settings › Connected services › AI usage sets how often orOS checks.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.82.00: Sample instruments in REAPER songs</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.82.00</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Sample instruments in REAPER songs.&lt;/b&gt; In a song linked to REAPER, a sample instrument (orOS Sounds or your own) becomes a NULL Sample Keys set the first time you choose it, so REAPER plays the same notes from the same file. Save to REAPER puts the set beside the song; in REAPER, the orOS Studio script's «Use this song's sample sets» copies it where NULL Sample Keys finds it (NULL JSFX after 4.6).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Print for REAPER.&lt;/b&gt; A clip whose sound only Studio makes (stretched with the pitch kept, moved in semitones, formants, stretch markers, a pitch envelope, reversed) is printed every time you save to REAPER: REAPER plays exactly the sound Studio plays, and the take it came from stays one click away. A clip you add from outside the song's folder (a stem, a recording) is copied into its Media folder.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.81.03: Imports that wait for an app</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.81.03</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Imports that wait for an app.&lt;/b&gt; When you import a backup while some apps are closed, each app joins the imported data with its own the first time it opens. Settings › Sync now lists the apps that are still waiting, with an Open button for each.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.81.02: Studio sound packs</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.81.02</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio sound packs.&lt;/b&gt; A pack with one damaged sample now plays without it instead of failing to load. Two empty tap samples were removed from the percussion pack, which had stopped loading because of them.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.81.01: PDFs through orOS Gate</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.81.01</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;PDFs through orOS Gate.&lt;/b&gt; Claude can read PDFs through orOS Gate again (files, mail attachments, items): every PDF read failed. Each read also left part of the PDF reader in memory, so on a computer left on for long, as on orOS USB, orOS slowed down and crashed. Mail’s PDF preview and Sign’s pages free their memory too.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.81.00: English and Greek</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.81.00</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;English and Greek.&lt;/b&gt; orOS speaks English and Greek. German is gone; anyone who wants orOS in their language can help translate it (Settings › Language &amp;amp; search).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.80.00: Ask the AI in every app</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.80.00</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ask the AI in every app.&lt;/b&gt; Turn on &lt;code&gt;“Ask the AI to…” in every app’s right-click menu&lt;/code&gt; in the Assistant's Settings. Then right-click something in any app (on a phone, press and hold) and choose &lt;code&gt;Ask the AI to…&lt;/code&gt;: a line opens inside the app's window where you write what you want done with what you clicked. Nothing changes before you press &lt;code&gt;Apply&lt;/code&gt;, and &lt;code&gt;Undo&lt;/code&gt; takes it back. Montage gets a right-click menu on its clips, and the AI can remove the silences of a clip. With &lt;code&gt;Send it to Claude through orOS Gate&lt;/code&gt; the request is kept for Claude, who sees it through orOS Gate. Never in Passwords; personal apps only when you allow it, read only.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.79.00: Islands in the top bar, one per group</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.79.00</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Islands in the top bar, one per group.&lt;/b&gt; With the look &lt;code&gt;Islands&lt;/code&gt; the bar now floats each group on its own: the menu with its actions, the open apps (on the USB also program windows such as Claude or REAPER), the cards, the status icons, and the clock with Quick settings.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.78.00: Satellite imagery for mapping</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.78.00</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Satellite imagery for mapping.&lt;/b&gt; Maps › Layers › Satellite imagery offers only imagery that may be traced for OpenStreetMap, dated Esri Wayback images with the capture date, the map drawn over the image, and side-by-side compare.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.77.00: Every tool in one place</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.77.00</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Every tool in one place.&lt;/b&gt; Help › Tools lists every tool orOS works with and where it lives; Help › Everything by hand shows the button for each job of the Assistant and Claude. Settings › System › Tools shows them too and installs the programs on this computer.&lt;/li&gt;&lt;li&gt;&lt;b&gt;New buttons.&lt;/b&gt; Studio › Rhythms, Shop › Change (prices, stock, texts, drafts, orders, sales, coupons), Pad › Tools › Site check.&lt;/li&gt;&lt;li&gt;&lt;b&gt;A free model on this device.&lt;/b&gt; The Assistant offers a free model on this device when no AI is set up or you are offline.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.76.00: Studio plays cleanly on phones</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.76.00</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio plays cleanly on phones.&lt;/b&gt; On Android, Studio's live effects made playback sound distorted. Phone mode (on by itself on a touch screen, a switch in Studio's settings) prepares tracks with effects and instruments in memory before playing; fader, pan, mute and solo stay live. Folder and master effects, sidechain and Bridge plugins play without effects there, and a note says so.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Light playback.&lt;/b&gt; When a computer cannot keep up, Studio offers to prepare the heaviest tracks in memory too (Yes, Always or No, and a button in Performance).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.75.00: Picture AI that tells you when it fails</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.75.00</guid>
-      <pubDate>Tue, 22 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Picture AI that tells you when it fails.&lt;/b&gt; Photo Lab and Atelier no longer save an unchanged picture as &amp;quot;applied&amp;quot;: a failed AI step stops the batch and says why, and with no key of your own orOS falls back to the free AI Horde. Claude can start a long AI job through orOS Gate and find the result in the change history later. Settings › Pictures finds a ComfyUI or Stable Diffusion WebUI on your computer, lists its models and explains how to let orOS reach it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Better pictures, on your device.&lt;/b&gt; A high quality background cut-out on the graphics card (BiRefNet), AVIF files and smaller PNG files (jSquash), print CMYK as JPG or TIFF with the Coated FOGRA39 profile, and a picture's information (creator, copyright, credit, title, description) to read and write in Files and Photo Lab.&lt;/li&gt;&lt;li&gt;&lt;b&gt;PDF check and compress in Files&lt;/b&gt;, with qpdf on your device: right-click a PDF for &lt;code&gt;Check PDF&lt;/code&gt; or &lt;code&gt;Make PDF smaller&lt;/code&gt;. The OCR text view opens a new Writer document, and Writer saves OpenDocument text (.odt). Mockups know the 17 × 24 and 14.5 × 20.5 sizes and a periodical's thin soft cover.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Programs on your computer, with a guide for each.&lt;/b&gt; Files and Photo Lab can run a fixed list of actions of Ghostscript, qpdf, ImageMagick, ExifTool, Tesseract, FFmpeg, Pandoc, Blender and Real-ESRGAN on your computer through the orOS Bridge, nothing else. Each program has a guide in Help: what orOS does without it, which apps use it and how to install it from the Software Center.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Drive's upload queue.&lt;/b&gt; In Files, orOS Drive's &lt;code&gt;Waiting on the computer&lt;/code&gt; shows what each computer still has to upload, and &lt;code&gt;Send first&lt;/code&gt; moves a file to the front (with the next orOS Drive release on the computer, after 0.11.1). Claude asks for a computer's file the same way when it needs one.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
