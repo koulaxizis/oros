@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.17.00: Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.17.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή.&lt;/b&gt; Όταν η Έκδοση έχει βιβλία με ενιαία τιμή, ο &lt;code&gt;Έλεγχος πριν την αποστολή&lt;/code&gt; προειδοποιεί αν ένα προϊόν του τεύχους κοστίζει λιγότερο από την κατώτερη τιμή που επιτρέπει ο νόμος, ή αν ένα κουπόνι δίνει πάνω από 10% έκπτωση. Τίποτα δεν μπλοκάρεται: αποφασίζεις εσύ. Δες [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.17.00: Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή: Όταν η Έκδοση έχει βιβλία με ενιαία τιμή, ο «Έλεγχος πριν την αποστολή» προειδοποιεί αν ένα προϊόν του τεύχους κοστίζει λιγότερο από την κατώτερη τιμή που επιτρέπει ο… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.16.01: Βιβλιοθήκη: οι εγκυκλοπαίδειες μένουν έξω από τους συγχρονισμένους φακέλους σου</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.16.01</guid>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Η δραστηριότητα του Claude στην επιφάνεια εργασίας.&lt;/b&gt; Ένα νέο widget, &lt;code&gt;Δραστηριότητα Claude&lt;/code&gt;, εμφανίζεται όσο το orOS Gate είναι ανοιχτό: ό,τι περιμένει το ναι σου, με &lt;code&gt;Έγκριση&lt;/code&gt; και &lt;code&gt;Όχι τώρα&lt;/code&gt; (συνεχίζει να περιμένει στις Ρυθμίσεις· μια διαγραφή θέλει δύο πατήματα), οι 5 τελευταίες αλλαγές του Claude, η καθεμία με &lt;code&gt;Αναίρεση&lt;/code&gt;, ένας διακόπτης &lt;code&gt;Παύση αλλαγών του Claude&lt;/code&gt; και &lt;code&gt;Όλες οι αλλαγές&lt;/code&gt;. Η κάρτα Claude της πάνω μπάρας ανοίγει το ίδιο πάνελ και γράφει &lt;code&gt;Παύση&lt;/code&gt; όσο οι αλλαγές είναι σε παύση. Πρόσθεσέ το από τα Widgets… του μενού της επιφάνειας εργασίας.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 10.95.00: Η δραστηριότητα του Claude στην επιφάνεια εργασίας: Ένα νέο widget, «Δραστηριότητα Claude», εμφανίζεται όσο το orOS Gate είναι ανοιχτό: ό,τι περιμένει το ναι σου, με «Έγκριση» και «Όχι τώρα» (συνεχίζει να περιμένει στις Ρυθμίσεις· μια… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.04: Το Claude βλέπει τα αρχεία σας μόνο από orOS που έχει ολοκληρώσει τον συγχρονισμό</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.04</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Claude βλέπει τα αρχεία σας μόνο από orOS που έχει ολοκληρώσει τον συγχρονισμό.&lt;/b&gt; Ένα orOS που μόλις άνοιξε ή ενημερώθηκε και δεν έχει διαβάσει ακόμα το cloud δεν απαντά πια στο Claude για τα αρχεία σας ούτε τα γράφει: απαντά άλλο ανοιχτό orOS ή το αποθηκευμένο αντίγραφο.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.04: Το Claude βλέπει τα αρχεία σας μόνο από orOS που έχει ολοκληρώσει τον συγχρονισμό: Ένα orOS που μόλις άνοιξε ή ενημερώθηκε και δεν έχει διαβάσει ακόμα το cloud δεν απαντά πια στο Claude για τα αρχεία σας ούτε τα γράφει: απαντά άλλο ανοιχτό… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
