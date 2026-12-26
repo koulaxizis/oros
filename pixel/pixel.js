@@ -70,7 +70,7 @@
       "btn.reset": "Back to the seed", "edited": "edited by hand",
       "btn.undo": "Undo (Ctrl+Z)", "btn.redo": "Redo (Ctrl+Y)",
       "grid": "Face, {n} by {n} pixels", "px": "Row {r}, column {c}: {col}",
-      "btn.png": "PNG", "btn.svg": "SVG", "btn.copyImg": "Copy image", "exp.px": "{n} px",
+      "btn.png": "PNG", "btn.svg": "SVG", "btn.gif": "Blinking GIF", "btn.copyImg": "Copy image", "exp.px": "{n} px",
       "btn.netizen": "Use in Netizen ID", "btn.wall": "Use as wallpaper", "btn.send": "Send to…",
       "toast.wall": "The face is your wallpaper now", "toast.wallFail": "Could not set the wallpaper",
       "toast.sendFail": "Could not save the picture to send",
@@ -118,7 +118,7 @@
       "btn.reset": "Επαναφορά στη λέξη", "edited": "με διορθώσεις",
       "btn.undo": "Αναίρεση (Ctrl+Z)", "btn.redo": "Επανάληψη (Ctrl+Y)",
       "grid": "Πρόσωπο, {n} επί {n} pixel", "px": "Γραμμή {r}, στήλη {c}: {col}",
-      "btn.png": "PNG", "btn.svg": "SVG", "btn.copyImg": "Αντιγραφή εικόνας", "exp.px": "{n} px",
+      "btn.png": "PNG", "btn.svg": "SVG", "btn.gif": "GIF που ανοιγοκλείνει τα μάτια", "btn.copyImg": "Αντιγραφή εικόνας", "exp.px": "{n} px",
       "btn.netizen": "Βάλ' το στο Netizen ID", "btn.wall": "Ταπετσαρία", "btn.send": "Αποστολή σε…",
       "toast.wall": "Το πρόσωπο έγινε η ταπετσαρία σου", "toast.wallFail": "Δεν μπήκε η ταπετσαρία",
       "toast.sendFail": "Δεν αποθηκεύτηκε η εικόνα για αποστολή",
@@ -466,6 +466,17 @@
   }
   function faceGrid(f) { return f.px || genFace(f.s, f.n); }
   function sameFace(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  // BLINK-1 (Wave E): the face with its eyes shut: every eye pixel
+  // (colour 4) takes the shaded skin (colour 2), a closed lid. A face
+  // without eye pixels (an imported picture) does not blink.
+  function blinkGrid(grid) { return String(grid).replace(/4/g, "2"); }
+  // The blink loop: open 2.6 s, shut 0.12 s, open 0.25 s, shut 0.12 s
+  // (a double blink now and then reads as alive). Delays in 1/100 s.
+  function blinkFrames(grid) {
+    var shut = blinkGrid(grid);
+    if (shut === grid) return [{ g: grid, d: 100 }];
+    return [{ g: grid, d: 260 }, { g: shut, d: 12 }, { g: grid, d: 25 }, { g: shut, d: 12 }];
+  }
 
   // Horizontal runs of one colour → <rect>s; a clear background is left out.
   function faceSvg(f, size, colors, standalone) {
@@ -1004,6 +1015,7 @@
   }
   var PNG_TYPES = [{ description: "PNG", accept: { "image/png": [".png"] } }];
   var SVG_TYPES = [{ description: "SVG", accept: { "image/svg+xml": [".svg"] } }];
+  var GIF_TYPES = [{ description: "GIF", accept: { "image/gif": [".gif"] } }];
 
   function fileBase(f) {
     var s = f.s.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -1033,6 +1045,45 @@
     pngBlob(f, size).then(function (b) {
       downloadBlob(b, fileBase(f) + ".png", "image/png", PNG_TYPES);
     }, function () { showToast(t("toast.copyFail")); });
+  }
+  // BLINK-1: an animated GIF that blinks, in the face's exact colours
+  // (atelier/gif.js, loaded when first asked for).
+  function loadGif() {
+    return new Promise(function (ok, no) {
+      if (window.AtelierGif) { ok(window.AtelierGif); return; }
+      var sc = document.createElement("script");
+      sc.src = "../atelier/gif.js";
+      sc.onload = function () { if (window.AtelierGif) ok(window.AtelierGif); else no(new Error("gif")); };
+      sc.onerror = function () { no(new Error("gif")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function rgbOf(ctx, css) {
+    ctx.fillStyle = "#000"; ctx.fillStyle = css;
+    var v = ctx.fillStyle, m;
+    if (/^#[0-9a-f]{6}$/i.test(v)) return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)];
+    m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(v);
+    return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
+  }
+  function exportGif() {
+    var f = prefs.face, size = exportPx(f.n, prefs.exp), n = f.n, k = size / n;
+    var grid = faceGrid(f), cols = colorsOf(f);
+    loadGif().then(function (G) {
+      var ctx = document.createElement("canvas").getContext("2d");
+      var pal = [];
+      cols.forEach(function (c) { pal = pal.concat(rgbOf(ctx, c)); });
+      var clear = f.b === 1;
+      var frames = blinkFrames(grid).map(function (fr) {
+        var idx = new Uint8Array(size * size);
+        for (var y = 0; y < size; y++) {
+          var gy = Math.floor(y / k) * n;
+          for (var x = 0; x < size; x++) idx[y * size + x] = +fr.g.charAt(gy + Math.floor(x / k));
+        }
+        return { idx: idx, delay: fr.d };
+      });
+      var bytes = G.encode({ w: size, h: size, frames: frames, loop: 0, palette: pal, transparent: clear ? 0 : -1 });
+      downloadBlob(new Blob([bytes], { type: "image/gif" }), fileBase(f) + ".gif", "image/gif", GIF_TYPES);
+    }).catch(function () { showToast(t("toast.copyFail")); });
   }
   function exportSvg() {
     var f = prefs.face;
@@ -1663,6 +1714,7 @@
     });
     $("png-btn").addEventListener("click", exportPng);
     $("svg-btn").addEventListener("click", exportSvg);
+    $("gif-btn").addEventListener("click", exportGif);
     $("copyimg-btn").addEventListener("click", copyImage);
     $("netizen-btn").hidden = !shellWin();
     $("netizen-btn").addEventListener("click", sendToNetizen);

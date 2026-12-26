@@ -7,7 +7,7 @@
 // sharp option.
 // Pure: no DOM. Exposes window.AtelierGif (browser) or module.exports.
 //   quantize(rgba, w, h) → Uint8Array of palette indices
-//   encode({ w, h, frames: [{ idx, delay (1/100 s) }], loop }) → Uint8Array
+//   encode({ w, h, frames: [{ idx, delay (1/100 s) }], loop, palette?, transparent? }) → Uint8Array
 // ============================================================
 (function (root) {
   "use strict";
@@ -102,10 +102,16 @@
     out.s("GIF89a");
     out.w(w); out.w(h);
     out.b(0xF7); out.b(0); out.b(0);                 // global table, 256 entries
-    for (var i = 0; i < 768; i++) out.b(PALETTE[i]);
+    // o.palette (optional, Pixel Avatar): exact colours, [r, g, b, …]
+    // for up to 256 entries, the rest black; else the fixed palette.
+    var pal = o.palette || PALETTE;
+    for (var i = 0; i < 768; i++) out.b(i < pal.length ? pal[i] : 0);
     out.b(0x21); out.b(0xFF); out.b(11); out.s("NETSCAPE2.0"); out.b(3); out.b(1); out.w(o.loop || 0); out.b(0);
+    // o.transparent (optional): a palette index drawn as see-through
+    var tr = typeof o.transparent === "number" && o.transparent >= 0 && o.transparent < 256 ? o.transparent : -1;
     frames.forEach(function (f) {
-      out.b(0x21); out.b(0xF9); out.b(4); out.b(0); out.w(Math.max(2, Math.round(f.delay))); out.b(0); out.b(0);
+      out.b(0x21); out.b(0xF9); out.b(4); out.b(tr >= 0 ? 0x09 : 0); out.w(Math.max(2, Math.round(f.delay)));
+      out.b(tr >= 0 ? tr : 0); out.b(0);
       out.b(0x2C); out.w(0); out.w(0); out.w(w); out.w(h); out.b(0);
       lzw(f.idx, out);
     });
