@@ -1130,6 +1130,8 @@
   // which keeps the map small (R26: merge(get, get) === get).
   var DATA_VER = 1;
   var MAX_FEEDS = 2000, MAX_FOLDERS = 200, MAX_SAVED = 2000, MAX_TOMBS = 2000, MAX_READ = 20000;
+  var MAX_MARKS = 1000, MARK_TEXT = 1000, MARK_NOTE = 1000;
+  var MARK_COLORS = { y: 1, g: 1, b: 1, p: 1 };
   var MAX_TAGS = 200, MAX_RULES = 200, MAX_ITEM_TAGS = 20;
   var KEEP_DAYS = 60;
   var SETTINGS = {
@@ -1152,7 +1154,7 @@
     if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(u)) return u;   // local relay (development)
     return null;
   }
-  function emptyData() { return { ver: DATA_VER, feeds: [], folders: [], items: [], tags: [], rules: [], set: {}, read: { old: 0, cut: {}, ids: {} }, tombs: {} }; }
+  function emptyData() { return { ver: DATA_VER, feeds: [], folders: [], items: [], tags: [], rules: [], marks: [], set: {}, read: { old: 0, cut: {}, ids: {} }, tombs: {} }; }
   function okId(id, p) { return typeof id === "string" && new RegExp("^" + p + "[a-z0-9]{6,24}$").test(id); }
   function okM(m) { return isInt(m) && m >= 0; }
 
@@ -1224,6 +1226,75 @@
     };
   }
   // Last writer wins; equal stamps: the larger JSON (deterministic).
+  // R3 (READER-HL): a highlight. text = the words marked (as shown),
+  // pre = up to 40 characters before them (to find the same words
+  // again when they occur twice); the article's title and link travel
+  // with it, so the list stays readable after the article is gone.
+  function normMark(x) {
+    if (!x || typeof x !== "object" || !okId(x.id, "h") || !okM(x.m) || !okId(x.item, "i")) return null;
+    var text = clip(oneLine(x.text), MARK_TEXT);
+    if (!text) return null;
+    return {
+      id: x.id, item: x.item, feed: typeof x.feed === "string" && okId(x.feed, "f") ? x.feed : "",
+      title: clip(oneLine(x.title), 300), link: httpUrl(x.link),
+      text: text, pre: clip(oneLine(x.pre).slice(-40), 40),
+      note: clip(String(x.note == null ? "" : x.note).replace(/\r\n?/g, "\n").trim(), MARK_NOTE),
+      color: MARK_COLORS[x.color] ? x.color : "y", at: okM(x.at) ? x.at : x.m, m: x.m
+    };
+  }
+  function marksOf(data, itemId) {
+    return (data.marks || []).filter(function (h) { return h.item === itemId; })
+      .sort(function (a, b) { return (a.at - b.at) || cmpStr(a.id, b.id); });
+  }
+  function addMark(data, rec, now) {
+    if ((data.marks || []).length >= MAX_MARKS) return null;
+    var id = newId("h", now);
+    var h = normMark({ id: id, item: rec.item, feed: rec.feed, title: rec.title, link: rec.link, text: rec.text, pre: rec.pre,
+                       note: rec.note || "", color: rec.color, at: now, m: now });
+    if (!h) return null;
+    data.marks = (data.marks || []).concat(h);
+    return h;
+  }
+  function changeMark(data, id, fields, now) {
+    var list = data.marks || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id !== id) continue;
+      var y = {};
+      Object.keys(list[i]).forEach(function (k) { y[k] = list[i][k]; });
+      if (fields.note !== undefined) y.note = fields.note;
+      if (fields.color !== undefined) y.color = fields.color;
+      y.m = Math.max(now, list[i].m + 1);
+      var n = normMark(y);
+      if (!n) return null;
+      list[i] = n;
+      return n;
+    }
+    return null;
+  }
+  function removeMark(data, id, now) {
+    var list = data.marks || [], had = list.some(function (h) { return h.id === id; });
+    if (!had) return false;
+    data.marks = list.filter(function (h) { return h.id !== id; });
+    data.tombs["h:" + id] = Math.max(now, (data.tombs["h:" + id] || 0) + 1);
+    return true;
+  }
+  // An article's highlights as Markdown (for Notes and the clipboard).
+  function marksMarkdown(list, heads) {
+    var out = [], by = {};
+    (list || []).forEach(function (h) { (by[h.item] = by[h.item] || []).push(h); });
+    Object.keys(by).forEach(function (item) {
+      var g = by[item].sort(function (a, b) { return (a.at - b.at) || cmpStr(a.id, b.id); });
+      var first = g[0];
+      out.push("## " + (first.link ? "[" + (first.title || first.link).replace(/[\[\]]/g, "") + "](" + first.link + ")" : (first.title || "")));
+      g.forEach(function (h) {
+        out.push("> " + h.text);
+        if (h.note) out.push("", h.note);
+        out.push("");
+      });
+    });
+    return out.join("\n").replace(/\n+$/, "\n");
+  }
+
   function pick(a, b) {
     if (!a) return b;
     if (!b) return a;
@@ -1239,7 +1310,7 @@
       if (!d || typeof d !== "object" || !d.tombs || typeof d.tombs !== "object") return;
       Object.keys(d.tombs).forEach(function (k) {
         var t = d.tombs[k];
-        if (!/^[fdirt]:[a-z0-9]{7,25}$/.test(k) || !okM(t)) return;
+        if (!/^[fdirth]:[a-z0-9]{7,25}$/.test(k) || !okM(t)) return;
         if (!(tombs[k] >= t)) tombs[k] = t;
       });
     });
@@ -1265,6 +1336,7 @@
     out.folders = collect("folders", normFolder, "d", MAX_FOLDERS);
     out.tags = collect("tags", normTag, "t", MAX_TAGS);
     out.rules = collect("rules", normRule, "r", MAX_RULES);
+    out.marks = collect("marks", normMark, "h", MAX_MARKS);
     // saved articles keep only live tags; one with nothing left goes
     var liveTag = {};
     out.tags.forEach(function (x) { liveTag[x.id] = 1; });
@@ -1703,6 +1775,8 @@
     youtubeChannel: youtubeChannel, youtubeChannelIn: youtubeChannelIn,
     parseOpml: parseOpml, buildOpml: buildOpml,
     DATA_VER: DATA_VER, KEEP_DAYS: KEEP_DAYS, MAX_FEEDS: MAX_FEEDS, MAX_SAVED: MAX_SAVED,
+    normMark: normMark, marksOf: marksOf, addMark: addMark, changeMark: changeMark, removeMark: removeMark,
+    marksMarkdown: marksMarkdown, MAX_MARKS: MAX_MARKS, MARK_TEXT: MARK_TEXT, MARK_NOTE: MARK_NOTE,
     emptyData: emptyData, merge: merge, normRelayUrl: normRelayUrl, normFeed: normFeed, normSaved: normSaved,
     setting: setting, putSetting: putSetting, feedById: feedById, folderById: folderById, savedById: savedById,
     sortFolders: sortFolders, isRead: isRead, markItems: markItems, markAllBefore: markAllBefore, compact: compact,

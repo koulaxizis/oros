@@ -338,6 +338,11 @@
       kinds: ["link"],
       build: function (k, d) { return { add: { url: d.url, title: d.title } }; }
     },
+    // Reader R3: any page into Read later (feeds/feeds.js readLater)
+    feeds: {
+      kinds: ["link"],
+      build: function (k, d) { return { later: { url: d.url, title: d.title } }; }
+    },
     wiki: {
       kinds: ["text", "items"],
       build: function (k, d) { var x = asText(k, d); return { addArticle: { t: x.title, x: x.text.slice(0, WIKI_MAX) } }; }
@@ -602,7 +607,7 @@
     }
   };
   // The sheet's order: the everyday places first.
-  var ORDER = ["notes", "todo", "writer", "mail", "transfer", "kanban", "whiteboard", "slides", "bookmarks", "spreadsheet", "base", "forms", "crm", "invoices", "wiki", "diary", "mindmap", "prompter",
+  var ORDER = ["notes", "todo", "writer", "mail", "transfer", "kanban", "whiteboard", "slides", "bookmarks", "feeds", "spreadsheet", "base", "forms", "crm", "invoices", "wiki", "diary", "mindmap", "prompter",
     "flashcards", "typing", "qr", "photolab", "scanpdf", "library", "music", "layout", "atelier", "wallpaper", "assistant", "texttools", "labels"];
   // Shown before ORDER: they take an item only when it holds what they
   // need, so when they show they are the likely pick.
