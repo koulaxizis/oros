@@ -5334,7 +5334,15 @@ function mergeMoodStates(A, B) {
   // the File taken once with window.parent.__orosTakeFile(token)
   window.__orosOpenAt = function (tg) {
     if (tg && typeof tg === "object" && tg.openFile) { if (recFile) recFile.openTarget(tg.openFile); return; }
-    if (tg && typeof tg === "object" && tg.checkin === true) __orosMoodOpen("checkin");
+    if (tg && typeof tg === "object" && tg.checkin === true) {
+      __orosMoodOpen("checkin");
+      // ZEN-MOOD: another app (Micro-Zen) suggests a note; it goes into
+      // an empty note field only, never over what you typed.
+      if (typeof tg.note === "string" && tg.note.trim()) {
+        var nf = $("fld-note");
+        if (nf && !nf.value.trim()) nf.value = tg.note.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 200);
+      }
+    }
     else if (tg && typeof tg === "object" && typeof tg.day === "string" &&
              /^\d{4}-\d{2}-\d{2}$/.test(tg.day)) openDayEntries(tg.day);
   };

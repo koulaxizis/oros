@@ -4,7 +4,7 @@ Micro-Zen is a breathing circle for a minute or a few of quiet. Follow the circl
 ## Getting started
 Pick a `Pattern` and a `Length`, then tap or click the circle or the play button. After a short `Get ready` countdown, the circle grows while you `Breathe in`, rests while you `Hold`, and shrinks while you `Breathe out`. The words in the circle tell you which phase you're in.
 
-When the session ends you see `Well done` with your breaths and time. `Again` starts another one; `Close` goes back.
+When the session ends you see `Well done` with your breaths and time. `Again` starts another one; `Close` goes back. With [Mood](app:mood) installed, `How do you feel now? Note it in Mood` opens Mood's check-in with a note of the session (for example `After Micro-Zen: 12 breaths · 3:00`): you pick the mood and save it there, so over time Mood shows how a few minutes of breathing change your day.
 
 ## Patterns and length
 - `Box`: 4-4-4-4, in, hold, out, hold. Good for balance.
