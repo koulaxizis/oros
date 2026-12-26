@@ -1,0 +1,18 @@
+# NVDA
+NVDA is a free screen reader for Windows.
+
+Licence: GPL-2.0-or-later. Home page: [https://www.nvaccess.org](https://www.nvaccess.org).
+
+## Without it
+[Settings](app:settings) › Accessibility reads orOS aloud with local voices, and [Library](app:library) reads books aloud. orOS's own pages work with any screen reader.
+
+## What it adds
+The whole computer spoken: the desktop, every program, menus and dialogs, with braille displays. On Linux and orOS USB, Orca does this and comes with the system.
+
+## Install it
+- On Windows (orOS Portable or installed orOS): open the `Software Center`, go to `Tools`, pick NVDA and press `Install` (through winget).
+- On orOS USB and Linux it is not needed: turn on Orca, the screen reader that comes with the system.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts NVDA; you start it yourself (Ctrl+Alt+N once it is installed). NVDA speaks on this computer only.

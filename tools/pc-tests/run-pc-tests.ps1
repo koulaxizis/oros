@@ -1,12 +1,14 @@
 <#
-orOS weekly PC tests (Α5, Chris 2026-12-24 «Ναι, PC και Actions»).
+orOS weekly PC tests (A5, Chris 2026-12-24 "Yes, PC and Actions").
+Keep this file ASCII only: Windows PowerShell 5.1 reads a file without a
+BOM as ANSI, and one curly quote ends a string (first run, 2026-12-26).
 
 Run on Chris's Windows PC by the weekly Remote Control session:
   powershell -NoProfile -ExecutionPolicy Bypass -File run-pc-tests.ps1
 
 What it does, and the rules it keeps:
   - works only in %USERPROFILE%\Dev\orOS-tests (never Documents, Desktop,
-    Music…: Proton Drive backs those up); each run's files are removed at
+    Music...: Proton Drive backs those up); each run's files are removed at
     the end, only reports\<date>.md stays (the last 8)
   - orOS Drive: READ ONLY. The installed version against the latest
     release, the app's own summary (state, held deletions, update), the
@@ -45,6 +47,7 @@ $fails = 0
 function Say($s) { $lines.Add($s); Write-Host $s }
 function Fail($s) { $script:fails++; Say "- FAIL $s" }
 function Ok($s) { Say "- ok $s" }
+function Note($s) { Say "- note $s" }
 Say "# orOS PC tests $stamp"
 Say ''
 Say "Windows $([Environment]::OSVersion.Version), PowerShell $($PSVersionTable.PSVersion)"
@@ -57,17 +60,31 @@ try {
   $exe = Join-Path $env:LOCALAPPDATA 'Programs\orOS Drive\orosdrive.exe'
   if (Test-Path $exe) {
     $ver = (& $exe version) -join ' '
-    if ($ver -match [regex]::Escape($latest)) { Ok "installed $ver (latest $latest)" } else { Fail "installed '$ver', latest release is $latest" }
+    if ($ver -match [regex]::Escape($latest)) { Ok "installed $ver (latest $latest)" } else { Note "installed '$ver', latest release is $latest (the app offers its own update)" }
   } else { Fail "not installed at $exe" }
   $cfg = Join-Path $env:APPDATA 'orOS Drive'
   $inst = Join-Path $cfg 'instance.json'
   if (Test-Path $inst) {
     $i = Get-Content $inst -Raw | ConvertFrom-Json
-    $sum = Invoke-RestMethod "http://127.0.0.1:$($i.port)/api/summary" -Headers @{ Cookie = "orosdrive=$($i.token)" } -TimeoutSec 10
+    # Windows PowerShell 5.1 drops a Cookie header (its cookie container
+    # wins), so the app's cookie goes in a web session.
+    $ws = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+    $ws.Cookies.Add((New-Object System.Net.Cookie('orosdrive', $i.token, '/', '127.0.0.1')))
+    $sum = Invoke-RestMethod "http://127.0.0.1:$($i.port)/api/summary" -WebSession $ws -TimeoutSec 10
     $txt = "state $($sum.state), signed in $($sum.signedIn), unlocked $($sum.unlocked), paused $($sum.paused), folders $($sum.folders), managed $($sum.managed)"
-    if ($sum.state -eq 'ok' -or $sum.state -eq 'sync') { Ok $txt } else { Fail $txt }
+    if ($sum.state -eq 'ok' -or $sum.state -eq 'sync') { Ok $txt } else {
+      Fail $txt
+      # Say why: the app's own error and every folder that is not ok.
+      $st = Invoke-RestMethod "http://127.0.0.1:$($i.port)/api/status" -WebSession $ws -TimeoutSec 10
+      if ($st.error) { Say "  - app error: $($st.error)" }
+      if ($st.signal) { Say "  - signal: $($st.signal)" }
+      foreach ($f in $st.folders.PSObject.Properties) {
+        $fs = $f.Value
+        if ($fs.state -ne 'ok' -and $fs.state -ne 'paused') { Say "  - folder $($f.Name): $($fs.state) $($fs.error)" }
+      }
+    }
     if ($sum.held) { Fail "$($sum.held) deletions wait for a yes on the settings page" }
-    if ($sum.update) { Fail "the app itself offers $($sum.update)" }
+    if ($sum.update) { Note "the app itself offers $($sum.update)" }
   } else { Fail 'the app is not running (no instance.json)' }
   foreach ($d in 'Trash', 'cache') {
     $p = Join-Path $cfg $d
@@ -91,8 +108,9 @@ function Get-Node {
   $idx = Invoke-RestMethod 'https://nodejs.org/dist/index.json'
   $v = ($idx | Where-Object { $_.lts -and $_.version -like 'v22.*' } | Select-Object -First 1).version
   $zip = "node-$v-win-x64.zip"
-  Invoke-WebRequest "https://nodejs.org/dist/$v/$zip" -OutFile (Join-Path $tools $zip)
-  $sums = (Invoke-WebRequest "https://nodejs.org/dist/$v/SHASUMS256.txt").Content
+  # A zip left by an earlier run is checked like a new one.
+  if (-not (Test-Path (Join-Path $tools $zip))) { Invoke-WebRequest "https://nodejs.org/dist/$v/$zip" -OutFile (Join-Path $tools $zip) -UseBasicParsing }
+  $sums = (Invoke-WebRequest "https://nodejs.org/dist/$v/SHASUMS256.txt" -UseBasicParsing).Content
   $want = ($sums -split "`n" | Where-Object { $_ -match "  $([regex]::Escape($zip))$" }) -replace '\s.*$', ''
   $got = (Get-FileHash (Join-Path $tools $zip) -Algorithm SHA256).Hash.ToLower()
   if (-not $want -or $got -ne $want.Trim().ToLower()) { Remove-Item (Join-Path $tools $zip); throw "node zip checksum does not match" }
@@ -103,7 +121,7 @@ function Get-Node {
 
 # ---------- REAPER round trip ----------
 Say ''
-Say '## REAPER round trip (Studio → REAPER → Studio)'
+Say '## REAPER round trip (Studio -> REAPER -> Studio)'
 try {
   $node = Get-Node
   Say "Node $(& $node --version)"
@@ -111,12 +129,12 @@ try {
   $raw = "https://raw.githubusercontent.com/koulaxizis/oros/$Ref"
   $tool = Join-Path $src 'tools\pc-tests'
   New-Item -ItemType Directory -Force $tool | Out-Null
-  foreach ($f in 'reaper-pack.js', 'check.lua') { Invoke-WebRequest "$raw/tools/pc-tests/$f" -OutFile (Join-Path $tool $f) }
+  foreach ($f in 'reaper-pack.js', 'check.lua') { Invoke-WebRequest "$raw/tools/pc-tests/$f" -OutFile (Join-Path $tool $f) -UseBasicParsing }
   $files = (& $node (Join-Path $tool 'reaper-pack.js') files) | Where-Object { $_ }
   foreach ($f in $files) {
     $to = Join-Path $src ($f -replace '/', '\')
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
-    Invoke-WebRequest "$raw/$f" -OutFile $to
+    Invoke-WebRequest "$raw/$f" -OutFile $to -UseBasicParsing
   }
   $pack = Join-Path $run 'pack'
   $env:OROS_SRC = $src

@@ -1,0 +1,18 @@
+# DisplayCAL
+DisplayCAL calibrates and profiles screens with a colorimeter.
+
+Licence: GPL-3.0-or-later. Home page: [https://displaycal.net](https://displaycal.net).
+
+## Without it
+[Photo Lab](app:photolab) and [Layout](app:layout) show colours as the screen shows them. Most screens are close enough for the web and for sharing.
+
+## What it adds
+With a colorimeter (a small USB device you hang on the screen), DisplayCAL measures the screen and installs its profile, so photos and print work look the same as on paper. Needs the device; without one it cannot measure.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick DisplayCAL and press `Install` (from Flathub).
+- The Software Center does not offer it on Windows.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts DisplayCAL; you open it yourself. It changes only the screen's colour profile, which you can set back.

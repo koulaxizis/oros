@@ -58,7 +58,7 @@ When a question needs your data, the assistant searches your apps, much like the
 
 In the answer, titles in the accent colour are links: tap one to open that item in its app. A grey line above the answer shows what was searched and what you shared.
 
-Each result also shows its labels (tags in Bookmarks and Media Shelf), and for a task whether it is done and its priority. So you can ask "which tasks have no label?" or "show my cards with the label Bug": the assistant then lists every such item of the apps that have labels (To-Do, Calendar, Kanban, Contacts, Notes, Bookmarks, Media Shelf), up to 200 per app. Labels are changed only to ones you already have (tags in Bookmarks are free words); new labels are made in the app.
+Each result also shows its labels (tags in Bookmarks and Media Shelf), and for a task whether it is done and its priority. So you can ask "which tasks have no label?" or "show my cards with the label Bug": the assistant then lists every such item of the apps that have labels (To-Do, Calendar, Kanban, Contacts, Notes, Bookmarks, Media Shelf), up to 200 per app. Labels are changed only to ones you already have (tags in Bookmarks are free words), unless you ask for new ones: in To-Do, Calendar, Notes and Contacts the card then names the new labels, and they are made only when you press the button (Claude through orOS Gate asks on your device, also before it puts labels on several items at once; an unanswered question waits in Settings › Connected services › orOS Gate › Waiting approvals). Undo takes a new label away again while nothing else uses it.
 
 When a short result is not enough, the assistant may ask for the whole item, for example a long note. For an app set to `Ask first` you see one more card with the beginning of the item and its size; press `Share` or `Don't share`.
 
@@ -156,6 +156,7 @@ The assistant can also add a whole list at once, on one card with a tick on each
 - [Wiki](app:wiki): new articles with their text ("write a Wiki article about watering tomatoes"), in the wiki you name (or your only one). A title the wiki already has is changed instead, not added twice.
 - [Flashcards](app:flashcards): new cards: front and back, both ways, or a gap text like {{c1::Athens}} is the capital; in a deck you already have, with tags. They go into the assistant's own notes file, so nothing of yours is overwritten.
 - [Split](app:split): a shared expense in one of your groups, split equally ("I paid 60 for dinner in Naxos"), paid by you unless you say who, between everyone unless you name the people. Uneven splits, several payers and other currencies are done in Split.
+- [Reader](app:feeds): a feed to follow, by its address ("follow https://nulljsfx.tech/whatsnew/en.xml in Reader"), with a name and one of your Reader folders if you like. An address you already follow is left as it is; Reader reads the new feed on its next check.
 Only your own garage, garden and pet book get these; a household's shared one is changed in the app. Something that looks like one already there starts unticked, and `Undo` doesn't take back a habit you ticked, a plant you watered or a title you logged progress on since.
 
 ## Wiki articles, Reader, Podcasts and Stock

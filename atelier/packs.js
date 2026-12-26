@@ -88,6 +88,12 @@
     return out;
   }
 
+  // What search by meaning reads of a pack item: its name and words.
+  function packMeaningText(item) {
+    return [String(item[0]).replace(/-/g, " "), item[2]].filter(Boolean).join(". ");
+  }
+  AT.packMeaningText = packMeaningText;
+
   // ---------- state ----------
   var st = { set: PK.SETS[0].id, pack: PK.SETS[0].packs[0], q: "", limit: 120, busy: "", err: "", have: {} };
   var urls = [];
@@ -184,6 +190,38 @@
     });
   }
 
+  // PK-G (wave 4, Gate parity): the Assistant's and Ask Atelier's "add
+  // an icon" also finds the icons of the packs this device has: the
+  // stored outline packs are read first (packsReady), then packIcon(word)
+  // answers at once: a pack icon whose name is the word (or its English
+  // word, for a Greek one), as an icon element's fields, or null.
+  var MONO = PK.SETS.filter(function (s) { return s.kind === "mono"; }).reduce(function (a, s) { return a.concat(s.packs); }, []);
+  AT.packsReady = function () {
+    return PK.stored().then(function (have) {
+      return Promise.all(MONO.filter(function (id) { return have[id]; }).map(function (id) { return PK.get(id).then(null, function () { return null; }); }));
+    }, function () { return []; });
+  };
+  AT.packIcon = function (word) {
+    var w = PK.fold(String(word || "")).trim().replace(/\s+/g, "-");
+    if (!w) return null;
+    var alts = [w].concat((syn(w) || []).map(function (x) { return PK.fold(x).replace(/\s+/g, "-"); }));
+    for (var i = 0; i < MONO.length; i++) {
+      var pack = PK.loaded(MONO[i]);
+      if (!pack) continue;
+      for (var j = 0; j < pack.items.length; j++) {
+        var item = pack.items[j];
+        if (alts.indexOf(item[0]) < 0) continue;
+        var ip = PK.iconExt(pack, item);
+        if (!ip) continue;
+        var o = { ico: ("pk-" + item[0]).replace(/[^a-z0-9-]/g, "-").slice(0, 48), ext: { ip: ip }, sw: pack.mode === "f" ? 0 : (pack.sw || 2) };
+        var cr = credit(PK.PACKS[MONO[i]], MONO[i], item);
+        if (cr) o.cr = cr;
+        return o;
+      }
+    }
+    return null;
+  };
+
   AT.packsSection = function (body, sec) {
     dropUrls();
     var s = sec(t("pk.title"));
@@ -234,19 +272,40 @@
       grid.innerHTML = "";
       var list = PK.search(pack, st.q, { syn: syn });
       if (!list.length) grid.appendChild(el("p", "hint", t("pk.none")));
-      list.slice(0, st.limit).forEach(function (item) {
-        var b = el("button", "el-tile ico");
-        b.type = "button";
-        b.title = item[0].replace(/-/g, " "); b.setAttribute("aria-label", b.title);
-        b.appendChild(pack.kind === "color" ? colorThumb(item, 30) : monoThumb(pack, item, 26));
-        b.addEventListener("click", function () {
-          if (pack.kind === "color") placeColor(pack, item); else placeMono(pack, item);
-        });
-        grid.appendChild(b);
-      });
+      list.slice(0, st.limit).forEach(function (item) { grid.appendChild(tile(item)); });
       if (list.length > st.limit) {
         grid.appendChild(btn("btn small block", "+" + (list.length - st.limit), function () { st.limit += 240; fill(); }));
       }
+      if (AT.meaning) {
+        // the pack's items found by meaning too (atelier/meaning.js)
+        var host = el("div", "mn-part");
+        grid.appendChild(host);
+        AT.meaning.block(host, st.q, function () {
+          return pack.items.map(function (item) { return { k: item[0], text: packMeaningText(item) }; });
+        }, list.map(function (item) { return item[0]; }), function (keys, box) {
+          box.className = "mn-box ico-grid" + (pack.kind === "color" ? " pk-emoji" : "");
+          var by = {};
+          pack.items.forEach(function (item) { by[item[0]] = item; });
+          keys.forEach(function (k) { if (by[k]) box.appendChild(tile(by[k])); });
+        }, function () {
+          // the pack's vectors made ahead (designkit/packs.js vectors), so
+          // the device does not embed thousands of names
+          var id = st.pack;
+          return PK.vectors(id).then(function (v) {
+            return v ? AT.meaning.seed(pack.items.map(packMeaningText), v) : false;
+          });
+        });
+      }
+    }
+    function tile(item) {
+      var b = el("button", "el-tile ico");
+      b.type = "button";
+      b.title = item[0].replace(/-/g, " "); b.setAttribute("aria-label", b.title);
+      b.appendChild(pack.kind === "color" ? colorThumb(item, 30) : monoThumb(pack, item, 26));
+      b.addEventListener("click", function () {
+        if (pack.kind === "color") placeColor(pack, item); else placeMono(pack, item);
+      });
+      return b;
     }
     var timer = null;
     q.addEventListener("input", function () {
