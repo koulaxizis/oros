@@ -18,6 +18,7 @@ orOS has a set of keyboard shortcuts that work everywhere: on the desktop and in
 - [[Ctrl+Alt+Shift+Y]]: `Open Today, the summary of your day`
 - [[Ctrl+Alt+Shift+N]]: `New sticky note`
 - [[Ctrl+Alt+Shift+K]]: `Command bar`
+- [[Ctrl+Alt+Shift+/]]: `Say a command`
 - [[Ctrl+Alt+Shift+W]]: `Switch between open apps (multitasking)`
 - [[Ctrl+Alt+Shift+E]]: `Overview: search, open apps, recent files`
 - [[Ctrl+Alt+Shift+Q]]: `Ask the Assistant in a small window`
@@ -27,6 +28,8 @@ orOS has a set of keyboard shortcuts that work everywhere: on the desktop and in
 - [[Ctrl+Alt+Shift+,]]: `Pocket`
 - [[Ctrl+Alt+Shift+B]]: `Move the app to the other screen`
 - [[Ctrl+Alt+Shift+Z]]: `Read the selected text aloud`
+- [[Ctrl+Alt+Shift+=]]: `Magnifier: turn on or zoom in`
+- [[Ctrl+Alt+Shift+-]]: `Magnifier: zoom out or turn off`
 - [[Ctrl+Alt+Shift+G]]: `Take a screenshot (orOS USB)`
 - [[Ctrl+Alt+Shift+J]]: `Screen reader on / off (orOS USB)`
 - [[Ctrl+Alt+Shift+D]]: `Switch screens: extend, duplicate or one only (orOS USB)`
