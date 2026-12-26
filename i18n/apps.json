@@ -15,8 +15,11 @@
     "atelier/ai.js",
     "atelier/assist.js",
     "atelier/bulk.js",
+    "atelier/chat.js",
+    "atelier/check.js",
     "atelier/collage.js",
     "atelier/core.js",
+    "atelier/graphics.js",
     "atelier/imagine.js",
     "atelier/kit.js",
     "atelier/library/icons.js",
@@ -25,15 +28,19 @@
     "atelier/magicdesign.js",
     "atelier/meaning.js",
     "atelier/packs.js",
+    "atelier/photoai.js",
     "atelier/photomeaning.js",
     "atelier/presets.js",
     "atelier/recipes.js",
     "atelier/restyle.js",
     "atelier/search.js",
     "atelier/smartpick.js",
+    "atelier/sources.js",
     "atelier/templates-more.js",
     "atelier/templates-sets.js",
-    "atelier/templates.js"
+    "atelier/templates.js",
+    "atelier/translate.js",
+    "atelier/voice.js"
    ]
   },
   {

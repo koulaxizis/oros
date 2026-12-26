@@ -23,7 +23,8 @@
 // nothing more.
 // apply(doc, step, env) edits a copy of a design in place and returns
 // how many elements, pages or settings changed. env: { now, newId,
-// normItem, textHeight, addBackground, addItem, findIcon, relaid,
+// normItem, textHeight, addBackground, addItem, findIcon (an icon id, or
+// a downloaded pack's icon { ico, ext: { ip }, sw, cr }), relaid,
 // newDesign, brand, notes[] }; without the helpers (the Assistant's
 // preview) it still counts.
 // Wave AC2: animation (animate, pagetime), new elements (add), the
@@ -113,6 +114,11 @@
     photo: { kind: "doc", args: sel(PHOTO) },
     cutout: { kind: "async", args: sel({ hq: { t: "bool", def: 0 } }) },
     colorize: { kind: "async", args: sel({ amt: { t: "int", lo: 0, hi: 150, def: 100 }, fast: { t: "bool" } }) },
+    // wave 7 (Canva-level plan): the AI tab's own tools for the Assistant and orOS Gate
+    enlarge: { kind: "async", args: sel({ factor: { t: "enum", v: [2, 4], def: 2 } }) },
+    alttext: { kind: "doc", args: sel({ text: { t: "str", max: 1000 } }) },
+    checkfix: { kind: "doc", args: {} },
+    translate: { kind: "async", args: { to: { t: "enum", v: ["el", "en"], def: "el", req: 1 } } },
     place: { kind: "doc", args: sel({ x: num(-20000, 20000), y: num(-20000, 20000), w: num(0.5, 20000), h: num(0.5, 20000),
       dx: num(-20000, 20000), dy: num(-20000, 20000), pct: num(1, 1000), rot: num(-360, 360), opacity: int(0, 100),
       pos: oneOf([""].concat(POS)), gap: num(0, 5000) }) },
@@ -166,6 +172,10 @@
     "photo: flt filter " + FILTERS.join("|") + " (mono = black and white), sliders " + ADJ.join(", ") + " (integers; fade, sepia, vignette, blur, sharpen 0..100, the rest -100..100), fit fit|fill, shape (the photo's mask " + SHAPES.join("|") + "), round (corners 0-100), flip h|v|none, shadow_kind drop|glow|none (a shadow around the photo's outline and mask), shadow_c (its colour), shadow_op (opacity 0-100), shadow_blur (0-50, % of the shorter side), shadow_d (distance 0-50 %, drop only), shadow_ang (0-359, 0 = right, 90 = down, drop only); what bg picks a picture background (its blur, filter…)",
     "cutout: remove the background of the picked photos, on the device; hq (true: BiRefNet on the graphics card, finer hair and edges, about 115 MB the first time; without WebGPU the standard model runs)",
     "colorize: colours for the picked black-and-white or faded photos (DDColor, on the device, nothing is sent; each photo's picture is replaced): amt (strength 0-150 %, 100 by default), fast (true: four times faster, a little less good)",
+    "enlarge: the picked photos' pictures become factor (2|4, 2 by default) times larger and sharper on the device (Real-ESRGAN, about 21 MB the first time); place and size on the page stay",
+    "alttext: the description of the picked photos for people who cannot see them (alt text, one line); text \"\" removes it",
+    "checkfix: Check the design and fix what it can (hard-to-read text colours, too small texts, things off the page or too near the cut, empty text boxes, almost lined-up elements); counts the fixes",
+    "translate: every text of the design into to el|en on the device (Bergamot, the text is not sent; 15-30 MB the first time); tables, charts and words in pictures stay; put duplicate before it to keep the original",
     "place: x, y (position of the top-left corner), w, h (size; a photo keeps its proportions when only one is given), dx, dy (move by), pct (scale %), rot (degrees), opacity (0-100), pos tl|t|tr|l|c|r|bl|b|br (against the page, gap from its edges)",
     "align: edge l|c|r|t|m|b and/or dist h|v (spread out evenly), rel sel (against each other) | page",
     "arrange: order front|back|forward|backward, lock on|off, hide on|off",
@@ -689,6 +699,17 @@
         doc.name = st.title;
         stamp(doc, nw);
         return 1;
+      case "checkfix": {
+        // DCHK-1 in check.js: env.check (Atelier) or the global one
+        var CK = env.check || (typeof AtelierCheck !== "undefined" ? AtelierCheck : null);
+        if (!CK) return 0;
+        var fixed = 0, ce = { textHeight: env.textHeight, touch: function (it) { stamp(it, nw); } };
+        CK.run(doc).filter(function (f) { return f.fix; }).forEach(function (f) { if (CK.fix(doc, f, ce)) fixed++; });
+        return fixed;
+      }
+      case "translate":
+        // Atelier translates (assist.js, translate.js); here: the texts it would change
+        return (doc.items || []).filter(function (it) { return it.ax && it.ax.k === "text" && String(it.ax.tx || "").trim(); }).length;
     }
     return 0;
   }
@@ -749,7 +770,12 @@
     } else if (k === "shape") {
       spec.shp = st.shape || "rect"; spec.fc = st.fill || st.c || "#cccccc";
     } else {
-      if (k === "icon") spec.ico = env.findIcon ? env.findIcon(st.icon) : "star";
+      if (k === "icon") {
+        // PK-G (wave 4): an icon of a downloaded pack comes as { ico, ext: { ip }, sw, cr }
+        var fi = env.findIcon ? env.findIcon(st.icon) : "star";
+        if (fi && typeof fi === "object" && fi.ext && fi.ext.ip) { spec.ico = fi.ico; spec.ext = { ip: fi.ext.ip }; if (typeof fi.sw === "number") spec.sw = fi.sw; if (fi.cr) spec.cr = fi.cr; }
+        else spec.ico = typeof fi === "string" && fi ? fi : "star";
+      }
       spec.sc = st.c || st.fill || "#000000";
     }
     if (k === "text" && st.h === null && spec.size !== (st.size || TEXT_DEF.size)) {   // the style's size: the box follows
@@ -902,7 +928,19 @@
     if (st.op === "cutout") {
       return list.filter(function (it) { return it.ax.k === "photo" && !it.ax.vid && it.a && !/-cutout\.png$/i.test(it.nm || ""); }).length;
     }
-    if (st.op === "colorize") return list.filter(function (it) { return it.ax.k === "photo" && !it.ax.vid && it.a; }).length;
+    if (st.op === "colorize" || st.op === "enlarge") return list.filter(function (it) { return it.ax.k === "photo" && !it.ax.vid && it.a; }).length;
+    if (st.op === "alttext") {
+      var alt = String(st.text || "").replace(/\s+/g, " ").trim().slice(0, 1000), na = 0;
+      list.forEach(function (it) {
+        if (it.ax.k !== "photo" || it.ax.vid || !it.a) return;
+        var had = it.ext && typeof it.ext.alt === "string" ? it.ext.alt : "";
+        if (had === alt) return;
+        if (alt) { if (!it.ext) it.ext = {}; it.ext.alt = alt; } else if (it.ext) delete it.ext.alt;
+        stamp(it, nw);
+        na++;
+      });
+      return na;
+    }
     if (st.op === "outlines" || st.op === "topath") {             // vector wave V5: Atelier hands the work in env
       var ol = st.op === "outlines", fn = ol ? env.textOutline : env.toPath, done = 0;
       list.forEach(function (it) {

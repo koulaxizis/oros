@@ -3,6 +3,13 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.19.00
+- **Atelier: Ask Atelier and Check the design.** In the `AI` tab, `Ask Atelier` changes the open design from what you write ("make the title bigger and gold"), with the AI you set up in the Assistant; every change is one Undo. `Check the design` finds hard-to-read text, tiny type, things off the page, near misses in alignment, low-resolution photos and print margins, and fixes most of them in one press.
+- **Atelier: photo AI on your device.** `Enlarge with AI` (2× or 4×), a description for each photo (for screen readers and web pages), `Grab text` (the words in a picture become texts you can edit) and `Blur the background instead` in Remove background. Nothing is uploaded.
+- **Atelier: graphics, videos and sounds.** `Elements` › `Graphics` has Greek meanders, olive and laurel, frames, blobs, patterns, dividers and badges made by orOS. `Sources` also finds videos and sounds, with their credits kept.
+- **Atelier: translate, voice and captions.** `Translate the design` makes a Greek or English copy on the device. `Voice-over` reads your words with an orOS voice as the page's sound, and `Captions` writes timed captions from a video or the page's sound with Whisper.
+- **Atelier: thirty Greek occasions and My templates.** Twenty more sets (birthday, Valentine's Day, Mother's and Father's Day, graduation, village feast, Tsiknopempti, Epiphany, May Day, concert, shop opening, memorial and more). A design's `⋯` › `Use as my template` keeps it under `My templates`.
+
 ## Version 11.18.00
 - **Newsletter: fewer e-mails instead of leaving.** The unsubscribe page in every issue now also offers `At most one a month` and `Pause for 3 months`. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).
 
