@@ -9,12 +9,20 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
-      <title>orOS 11.11.01: orOS Drive 0.12.0 στο Android</title>
+      <title>orOS 11.13.01: orOS Drive 0.12.0 στο Android</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.11.01</guid>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.13.01</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Drive 0.12.0 στο Android.&lt;/b&gt; Η εφαρμογή orOS Drive (Android, και στο δικό μας αποθετήριο F-Droid) περνά στο Drive 0.12.0: το orOS βλέπει ποια αρχεία ανεβάζει ακόμη μια συσκευή και μπορεί να ζητήσει ένα πρώτο (τα Αρχεία › Drive δείχνουν την ουρά).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.11.01: orOS Drive 0.12.0 στο Android: Η εφαρμογή orOS Drive (Android, και στο δικό μας αποθετήριο F-Droid) περνά στο Drive 0.12.0: το orOS βλέπει ποια αρχεία ανεβάζει ακόμη μια συσκευή και μπορεί να ζητήσει ένα πρώτο (τα Αρχεία › Drive δείχνουν… https://useoros.online</kx:summary>
+      <kx:summary>orOS 11.13.01: orOS Drive 0.12.0 στο Android: Η εφαρμογή orOS Drive (Android, και στο δικό μας αποθετήριο F-Droid) περνά στο Drive 0.12.0: το orOS βλέπει ποια αρχεία ανεβάζει ακόμη μια συσκευή και μπορεί να ζητήσει ένα πρώτο (τα Αρχεία › Drive δείχνουν… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.13.00: Το Claude μπορεί να αντικαταστήσει ένα αρχείο με ένα ανεβασμένο</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.13.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Claude μπορεί να αντικαταστήσει ένα αρχείο με ένα ανεβασμένο.&lt;/b&gt; Μέσω του orOS Gate, το Claude μπορεί πλέον να βάλει ένα ανεβασμένο αρχείο στη θέση ενός αρχείου στους φακέλους του, για παράδειγμα μιας ημερήσιας σύνοψης, αντί να φτιάχνει κάθε φορά νέο αντίγραφο. Όπως και με το κείμενο, το παλιό αρχείο πηγαίνει στον Κάδο, λαμβάνεις ειδοποίηση και μπορείς να το αναιρέσεις.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.13.00: Το Claude μπορεί να αντικαταστήσει ένα αρχείο με ένα ανεβασμένο: Μέσω του orOS Gate, το Claude μπορεί πλέον να βάλει ένα ανεβασμένο αρχείο στη θέση ενός αρχείου στους φακέλους του, για παράδειγμα μιας ημερήσιας σύνοψης, αντί να φτιάχνει… https://useoros.online</kx:summary>
     </item>
     <item>
       <title>orOS 11.11.00: Atelier: αναζήτηση με νόημα και αναζήτηση στις φωτογραφίες σου</title>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: οι κανόνες του Claude σε περιμένουν, και δύο νέες επιλογές.&lt;/b&gt; Οι κανόνες που προτείνει το Claude μέσα από το orOS Gate σώζονται αμέσως, κλειστοί και σημειωμένοι &lt;code&gt;Από το Claude&lt;/code&gt;. Το &lt;code&gt;Άναψε τους κανόνες του Claude&lt;/code&gt; τους ανάβει όλους με ένα πάτημα, με αναίρεση. Ένας μηνιαίος κανόνας μπορεί πια να είναι μέρα της εβδομάδας, για παράδειγμα &lt;code&gt;Η πρώτη&lt;/code&gt; Πέμπτη του μήνα. Ένας κανόνας για νέα αρχεία σε φάκελο του υπολογιστή μπορεί να ακολουθεί μόνο έναν φάκελο με το &lt;code&gt;Μόνο από αυτόν τον φάκελο&lt;/code&gt;. Δες [Αυτοματισμοί](help:a/automations).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 10.94.00: Αυτοματισμοί: οι κανόνες του Claude σε περιμένουν, και δύο νέες επιλογές: Οι κανόνες που προτείνει το Claude μέσα από το orOS Gate σώζονται αμέσως, κλειστοί και σημειωμένοι «Από το Claude». Το «Άναψε τους κανόνες του Claude» τους ανάβει… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.93.02: Οι λήψεις βγαίνουν μόνο μετά από ένα τελικό ναι</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.93.02</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Οι λήψεις βγαίνουν μόνο μετά από ένα τελικό ναι.&lt;/b&gt; Οι νέες εκδόσεις του orOS Setup, του orOS USB, του orOS Drive και του orOS Bridge βγαίνουν πια μαζί, σε έναν γύρο: ελέγχονται πρώτα, δημοσιεύονται με τη σωστή σειρά και μόνο αφού τις εγκρίνει ο δημιουργός. Η σελίδα λήψεων ακολουθεί μόνη της.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.93.02: Οι λήψεις βγαίνουν μόνο μετά από ένα τελικό ναι: Οι νέες εκδόσεις του orOS Setup, του orOS USB, του orOS Drive και του orOS Bridge βγαίνουν πια μαζί, σε έναν γύρο: ελέγχονται πρώτα, δημοσιεύονται με τη σωστή σειρά και μόνο αφού τις εγκρίνει… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

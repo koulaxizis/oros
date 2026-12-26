@@ -3,8 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 11.11.01
+## Version 11.13.01
 - **orOS Drive 0.12.0 on Android.** The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).
+
+## Version 11.13.00
+- **Claude can replace a file with an uploaded one.** Through orOS Gate, Claude can now put an uploaded file in place of one in its folders, for example a daily summary, instead of making a new copy each time. As with text, the old file goes to the Trash, you are notified, and you can undo it.
 
 ## Version 11.11.00
 - **Atelier: search by meaning, and search your photos.** When you search templates, icons or a pack, `By meaning` also finds what you mean in other words, in Greek or English: `γενέθλια παιδιού` finds the birthday invitation, `γιορτή` the cake and the balloon. In `Uploads`, `Search your photos` finds your pictures by what is in them (`dog on the beach`, `σκύλος στην παραλία`), and the `≈` button on a picture shows the photos that look like it. The models are downloaded once, only when you ask (none when you already use Search by meaning in Settings or photo search in Files), and run on this device: nothing you type and none of your photos leave it.

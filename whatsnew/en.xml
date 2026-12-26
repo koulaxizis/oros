@@ -9,11 +9,18 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
-      <title>orOS 11.11.01: orOS Drive 0.12.0 on Android</title>
+      <title>orOS 11.13.01: orOS Drive 0.12.0 on Android</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.11.01</guid>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.01</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Drive 0.12.0 on Android.&lt;/b&gt; The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.13.00: Claude can replace a file with an uploaded one</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude can replace a file with an uploaded one.&lt;/b&gt; Through orOS Gate, Claude can now put an uploaded file in place of one in its folders, for example a daily summary, instead of making a new copy each time. As with text, the old file goes to the Trash, you are notified, and you can undo it.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
     <item>
       <title>orOS 11.11.00: Atelier: search by meaning, and search your photos</title>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.00</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: Claude's rules wait for you, and two new choices.&lt;/b&gt; Rules that Claude proposes through orOS Gate are saved at once, turned off and marked &lt;code&gt;From Claude&lt;/code&gt;. &lt;code&gt;Turn on Claude's rules&lt;/code&gt; switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example &lt;code&gt;The first&lt;/code&gt; Thursday of the month. A rule for new files in a computer folder can follow just one folder with &lt;code&gt;Only from this folder&lt;/code&gt;. See [Automations](help:a/automations).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.93.02: Downloads come out only after a final yes</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.93.02</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Downloads come out only after a final yes.&lt;/b&gt; New versions of orOS Setup, orOS USB, orOS Drive and orOS Bridge now go out together as one round, checked first and published in the right order, and only after the maker approves it. The downloads page follows by itself.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
