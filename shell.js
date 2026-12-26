@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.98.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.04.02";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -1974,6 +1974,12 @@
   //            system setting follows this switch too.
   //   transp   true: reduce transparency (no blur, solid panels);
   //            also on while the system asks for it, unless glass.
+  //   mag      0 | 1.5 | 2 | 3 | 4 | 6 | 8: the magnifier (MAG-1,
+  //            magnifier.js, loaded only while on): the whole screen of
+  //            orOS scaled around the pointer, focus or text cursor;
+  //            magLast = the zoom Ctrl+Alt+Shift+= and Quick settings
+  //            turn on again; magFocus (default true) = follow the
+  //            keyboard focus and the text cursor too.
   //   glass    true: keep the glass even while the system asks for less
   //            transparency (GLASS-KEEP: Windows asks as soon as its
   //            Transparency effects or Energy saver go off, which took
@@ -1988,6 +1994,7 @@
   var A11Y_FILTERS = ["off", "grey", "protan", "deutan", "tritan", "invert"];
   var A11Y_STRENGTHS = [25, 50, 75, 100];
   var A11Y_POINTERS = ["normal", "large", "xl"];
+  var A11Y_MAGS = [1.5, 2, 3, 4, 6, 8];                  // = magnifier.js STEPS
   var A11Y_CSS =
     // Reduce motion (W2): CSS animations and transitions end at once
     // (transitionend/animationend still fire, so code waiting on them goes on).
@@ -2023,7 +2030,10 @@
       pointer: A11Y_POINTERS.indexOf(v.pointer) !== -1 ? v.pointer : "normal",
       motion: v.motion === true,
       transp: v.transp === true,
-      glass: v.glass === true
+      glass: v.glass === true,
+      mag: A11Y_MAGS.indexOf(v.mag) !== -1 ? v.mag : 0,
+      magLast: A11Y_MAGS.indexOf(v.magLast) !== -1 ? v.magLast : 2,
+      magFocus: v.magFocus !== false
     };
   }
   function a11yMq(q) {
@@ -2077,6 +2087,7 @@
     if (!w || !d || !d.documentElement) return;
     a11yMark(d);
     if (window.orosUiFont) window.orosUiFont.frame(d);   // FM-5
+    if (window.orosMag) window.orosMag.frame(f);         // MAG-1: follow the pointer in it
     var r = d.documentElement, z = a11yZoom();
     if (r.hasAttribute("data-oros-zoom")) { r.style.removeProperty("zoom"); r.removeAttribute("data-oros-zoom"); }
     if (z === 1) return;
@@ -2108,8 +2119,32 @@
     }
     return a11yFxP;
   }
+  // MAG-1: magnifier.js loads the first time the magnifier is turned on.
+  var a11yMagP = null;
+  function a11yMagLoad() {
+    if (window.orosMag) return Promise.resolve(window.orosMag);
+    if (!a11yMagP) {
+      a11yMagP = new Promise(function (ok, fail) {
+        var sc = document.createElement("script");
+        sc.src = "magnifier.js?v=" + APP_VERSION;
+        sc.onload = function () { if (window.orosMag) ok(window.orosMag); else fail(new Error("magnifier")); };
+        sc.onerror = function () { sc.remove(); fail(new Error("magnifier")); };
+        document.head.appendChild(sc);
+      });
+      a11yMagP.catch(function () { a11yMagP = null; });
+    }
+    return a11yMagP;
+  }
+  function a11yMagApply() {
+    if (!window.orosMag) {
+      if (a11y.mag) a11yMagLoad().then(function (M) { appFrames().forEach(function (f) { M.frame(f); }); a11yMagApply(); }, function () {});
+      return;
+    }
+    window.orosMag.apply({ zoom: a11y.mag, focus: a11y.magFocus });
+  }
   function a11yApply() {
     var root = document.documentElement, z = a11yZoom(), hi = a11yHigh();
+    a11yMagApply();
     if (!window.orosA11yFx && a11yFxWanted()) a11yFxLoad().then(a11yApply, function () {});
     if (window.orosA11yFx) window.orosA11yFx.apply(a11y);   // before marking documents
     a11yMark(document);
@@ -2158,6 +2193,19 @@
     } else if (name === "pointerSize") {
       if (A11Y_POINTERS.indexOf(value) === -1 || value === a11y.pointer) return;
       a11y.pointer = value;
+    } else if (name === "magnifier") {
+      // a zoom, 0 (off), "toggle" (Quick settings), "in" / "out" (the keys)
+      var mz = a11y.mag;
+      if (value === "toggle") mz = mz ? 0 : a11y.magLast;
+      else if (value === "in") mz = !mz ? a11y.magLast : (A11Y_MAGS.filter(function (x) { return x > mz; })[0] || mz);
+      else if (value === "out") mz = A11Y_MAGS.filter(function (x) { return x < mz; }).pop() || 0;
+      else mz = Number(value);
+      if ((mz !== 0 && A11Y_MAGS.indexOf(mz) === -1) || mz === a11y.mag) return;
+      a11y.mag = mz;
+      if (mz) a11y.magLast = mz;
+    } else if (name === "magFocus") {
+      if (!!value === a11y.magFocus) return;
+      a11y.magFocus = !!value;
     } else return;
     try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); }
     catch (e) { scToast("err", window.t("a11y.savefail")); }
@@ -2181,7 +2229,9 @@
       // system already asks for it (the real query, not the switch)
       motion: a11y.motion, motionSys: a11ySysMotion(),
       transp: a11y.transp, transpSys: a11yMq("(prefers-reduced-transparency: reduce)"),
-      glass: a11y.glass                                    // GLASS-KEEP
+      glass: a11y.glass,                                   // GLASS-KEEP
+      // MAG-1 (absent = an older bundle without the magnifier)
+      mag: a11y.mag, mags: A11Y_MAGS.slice(), magLast: a11y.magLast, magFocus: a11y.magFocus
     };
   }
   // For other features (Screen time's Bedtime): a temporary filter on
@@ -7023,6 +7073,66 @@
       });
     });
   }
+  // Π15 prefixes of the bar (commands/bar.js 1.5.0): "/" Files, ">"
+  // Settings, "?" Help: the same search as cmdData, over that one app
+  // only, when it is installed, not hidden and switched on for search
+  // on this device; at most 8 hits.
+  var CMD_SCOPED = { files: "files", settings: "settings", help: "help" };
+  function cmdScoped(which, q) {
+    var S = window.orosSearch, id = CMD_SCOPED[which];
+    if (!S || !id || S.parseQuery(q).join("").length < S.MIN_CHARS) return Promise.resolve([]);
+    var apps = searchApps().filter(function (a) { return a.id === id && !appHiddenNow(a.id) && searchEnabled(a.id); });
+    if (!apps.length) return Promise.resolve([]);
+    if (!searchReader) searchReader = S.makeReader(localStorage);
+    return S.load(apps, APP_VERSION).then(function () {
+      return S.run(window.orosSearchProviders, q, {
+        lang: langBase(), code: state.lang, readJSON: searchReader,
+        enabled: function (x) { return x === id && searchEnabled(x); }
+      });
+    }).then(function (groups) {
+      return S.top(groups, 8, 8).map(function (x) {
+        return { app: "", title: x.hit.title, snippet: x.hit.snippet || "",
+                 open: function () { openSearchHit(x.id, x.hit); } };
+      });
+    });
+  }
+  // "@": cities and time zones, with Time's own list and search
+  // (time/cities.js, time/clock-core.js, loaded on the first "@").
+  var cmdTimeLoad = null;
+  function cmdZones(q) {
+    if (!cmdTimeLoad) {
+      var load = function (src) {
+        return new Promise(function (resolve, reject) {
+          var sc = document.createElement("script");
+          sc.src = src + "?v=" + APP_VERSION;
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+      };
+      cmdTimeLoad = (window.OrosTimeCities ? Promise.resolve() : load("time/cities.js")).then(function () {
+        return window.OrosClockCore ? null : load("time/clock-core.js");
+      }).then(function () {
+        if (!window.OrosClockCore) throw new Error("time missing");
+        return window.OrosClockCore;
+      });
+      cmdTimeLoad.catch(function () { cmdTimeLoad = null; });
+    }
+    var el = langBase() === "el";
+    return cmdTimeLoad.then(function (K) {
+      return K.searchPlaces(String(q || "").slice(0, 60), { limit: 8 }).map(function (h) {
+        return { tz: h.tz, label: h.kind === "city" ? (el ? h.el : h.en) : h.tz };
+      });
+    });
+  }
+  // ":" and "@": Enter copies the line.
+  function cmdCopy(text) {
+    var txt = String(text || "");
+    if (!txt) return;
+    var done = function () { notifySys("dim", tr("cmd.copied", { text: txt })); };
+    try { navigator.clipboard.writeText(txt).then(done, function () { notifySys("dim", txt); }); }
+    catch (e) { notifySys("dim", txt); }
+  }
   // "Add task" (Quick window): one task, written by To-Do itself at
   // once ({ now: true }: the Enter is the confirmation), with Undo.
   function cmdAddTask(q) {
@@ -7048,6 +7158,41 @@
       return { rows: out, all: function () { openAppById("today"); } };
     });
   }
+  // VCMD-1 (voicecmd.js, loaded on first use): one spoken command,
+  // written on this device by Whisper (montage/listen.js), lands in the
+  // command bar; Enter runs it there as if typed.
+  var vcmdP = null;
+  function vcmdLoad(src, test) {
+    return new Promise(function (ok, fail) {
+      if (test()) { ok(); return; }
+      var sc = document.createElement("script");
+      sc.src = src + "?v=" + APP_VERSION;
+      sc.onload = function () { if (test()) ok(); else fail(new Error(src)); };
+      sc.onerror = function () { sc.remove(); fail(new Error(src)); };
+      document.head.appendChild(sc);
+    });
+  }
+  function voiceCmd() {
+    if (SOLO) return;
+    if (!vcmdP) {
+      vcmdP = vcmdLoad("voicecmd.js", function () { return !!window.orosVoiceCmd; });
+      vcmdP.catch(function () { vcmdP = null; });
+    }
+    vcmdP.then(function () {
+      window.orosVoiceCmd.toggle({
+        t: function (k, v) { var s0 = window.t(k); if (v) Object.keys(v).forEach(function (n) { s0 = s0.split("{" + n + "}").join(String(v[n])); }); return s0; },
+        lang: function () { return langBase(); },
+        toast: function (msg) { scToast("", msg); },
+        bar: function (text) { openCmdBar(text); },
+        listen: function () {
+          return vcmdLoad("montage/listen.js", function () { return !!window.OrosListen; }).then(function () {
+            return window.OrosListen.load().then(function () { return window.OrosListen; });
+          });
+        }
+      });
+    }, function () { scToast("err", window.t("vcmd.fail")); });
+  }
+  window.orosVoiceCmdOpen = voiceCmd;
   function openCmdBar(text, opts) {
     if (SOLO) return;
     opts = opts || {};
@@ -7068,9 +7213,15 @@
         ask: hasApp("assistant") ? function (q) { openAssistant(q); } : null,
         addTask: hasApp("todo") ? cmdAddTask : null,
         data: cmdData,
+        scoped: cmdScoped,
+        switches: window.orosQS && typeof window.orosQS.switches === "function" ? function () { return window.orosQS.switches(); } : null,
+        emoji: window.orosEmoji && typeof window.orosEmoji.find === "function" ? function (q) { return window.orosEmoji.find(q, 20); } : null,
+        zones: cmdZones,
+        copy: cmdCopy,
         today: opts.today && hasApp("today") ? cmdTodayRows : null,
         full: !!opts.full,
         caret: caret,
+        voice: function () { voiceCmd(); },   // VCMD-1: the microphone in the bar
         closed: opts.closed || null
       }, text);
     }, function () {
@@ -11973,6 +12124,15 @@
         { name: "Cloudflare DNS over HTTPS (1.1.1.1)", url: "https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/",
           by: "Cloudflare, Inc.", lic: { k: "cr.lic.cloudflare-doh" },
           k: "cr.cloudflare-doh" },
+        { name: "Cloudflare GraphQL Analytics API", url: "https://developers.cloudflare.com/analytics/graphql-api/",
+          by: "Cloudflare, Inc.; your own account", lic: { k: "cr.lic.cloudflare-graphql" },
+          k: "cr.cloudflare-graphql" },
+        { name: "Kiwix and openZIM (ZIM format)", url: "https://library.kiwix.org/",
+          by: "Kiwix, openZIM; each archive by its authors", lic: { k: "cr.lic.kiwix-zim" },
+          k: "cr.kiwix-zim" },
+        { name: "LocalSend protocol v2", url: "https://github.com/localsend/protocol",
+          by: "LocalSend contributors", lic: { k: "cr.lic.localsend" },
+          k: "cr.localsend" },
         { name: "Dropbox", url: "https://www.dropbox.com/",
           by: "Dropbox, Inc.", lic: { k: "cr.lic.gpodder-net" },
           k: "cr.dropbox" },
@@ -12719,6 +12879,9 @@
     { id: "pocket", code: "Comma", label: "sc.desc.pocket", fn: function() { if (window.orosPocket) window.orosPocket.toggle(); } },
     { id: "screen", key: "b", label: "sc.desc.screen", fn: function() { scrMove(); } },
     { id: "read", key: "z", label: "sc.desc.read", fn: function() { if (window.orosRead) window.orosRead.toggle(); } },
+    { id: "voice", code: "Slash", label: "sc.desc.voice", fn: function() { voiceCmd(); } },          // VCMD-1
+    { id: "magin", code: "Equal", label: "sc.desc.magin", fn: function() { a11ySetUser("magnifier", "in"); } },     // MAG-1
+    { id: "magout", code: "Minus", label: "sc.desc.magout", fn: function() { a11ySetUser("magnifier", "out"); } },
     // orOS USB only (oros-usb System extension, PrtSc also takes a shot).
     { id: "usb-shot",    key: "g", label: "sc.desc.usbshot",    usb: true },
     { id: "usb-reader",  key: "j", label: "sc.desc.usbreader",  usb: true },
@@ -15714,6 +15877,8 @@
       case "colourFilter":
       case "filterStrength":
       case "pointerSize":
+      case "magnifier":
+      case "magFocus":
       case "reduceMotion":
       case "reduceTransparency":
       case "keepGlass": a11ySetUser(name, value); return;
@@ -20992,7 +21157,11 @@
       toggle: function () { emoThen(function (api) { api.toggle(); }); },
       close: function () {},
       isOpen: function () { return false; },
-      refresh: function () {}
+      refresh: function () {},
+      // Π15: the command bar's ":" loads emoji.js the same way.
+      find: function (q, max) {
+        return emoLoad().then(function (api) { return typeof api.find === "function" ? api.find(q, max) : []; });
+      }
     };
     if (!window.orosEmoji) window.orosEmoji = emoStub;
     else window.orosEmoji.attach(emoHost);
