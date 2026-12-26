@@ -154,7 +154,7 @@
       "mx.width": "Width", "mx.phase": "Flip the phase", "mx.clipReset": "Clipped: click to reset", "mx.on": "on", "mx.off": "off",
       "mx.noLoad": "The mixer could not load. Check the connection and try again.",
       // STUDIO-DAW D3 + D4
-      "pk.title": "Pocket", "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
+      "pk.title": "Pocket", "pk.mic": "Pocket mic", "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
       "fxb.favL": "Favourite", "fxb.addSel": "Add to the selected track", "fxb.noTrack": "Select a track first", "fxb.noFav": "No favourites yet: tap ☆ next to an effect.",
       "fxb.hint": "Drag an effect onto a track, a clip, a mixer strip or the master. Double-click, Enter or + adds it to the selected track.",
       "fxb.added": "{fx} added to {to}", "fxb.noMidiClip": "MIDI clips have no clip effects; add it to the track", "fxb.midiOnly": "MIDI effects go on instrument tracks",
@@ -611,7 +611,7 @@
       "mx.width": "Εύρος", "mx.phase": "Αντιστροφή φάσης", "mx.clipReset": "Ψαλίδισμα: κλικ για μηδενισμό", "mx.on": "ναι", "mx.off": "όχι",
       "mx.noLoad": "Η κονσόλα μίξης δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       // STUDIO-DAW D3 + D4
-      "pk.title": "Τσέπη", "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
+      "pk.title": "Τσέπη", "pk.mic": "Μικρόφωνο Τσέπης", "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
       "fxb.favL": "Αγαπημένο", "fxb.addSel": "Στο επιλεγμένο κανάλι", "fxb.noTrack": "Διάλεξε πρώτα ένα κανάλι", "fxb.noFav": "Δεν έχεις ακόμα αγαπημένα: πάτησε το ☆ δίπλα σε ένα εφέ.",
       "fxb.hint": "Σύρε ένα εφέ σε κανάλι, σε clip, σε λωρίδα της κονσόλας ή στο master. Διπλό κλικ, Enter ή + το βάζουν στο επιλεγμένο κανάλι.",
       "fxb.added": "Το {fx} μπήκε στο {to}", "fxb.noMidiClip": "Τα clip MIDI δεν έχουν δικά τους εφέ· βάλ' το στο κανάλι", "fxb.midiOnly": "Τα εφέ MIDI μπαίνουν σε κανάλια οργάνων",
@@ -5110,6 +5110,18 @@
     });
     have.slice(list.length).forEach(function (c) { remove("clips", c.id); });
   }
+  // P4: the takes, as audio clips on the mic track wherever their pattern plays
+  function pocketTakeClips(tr, list) {
+    var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return !C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
+    list.forEach(function (q, i) {
+      var c = have[i];
+      if (c && c.pk === q.pk && c.s === q.s && c.at === q.at && c.off === q.off && c.len === q.len) return;
+      var row = C.normClip(Object.assign({ gain: 0, fi: 0.005, fo: 0.01 }, c || { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id },
+        { s: q.s, at: q.at, off: q.off, len: q.len, name: "Pocket " + q.pk, pk: q.pk }));
+      if (row) put("clips", row);
+    });
+    have.slice(list.length).forEach(function (c) { remove("clips", c.id); });
+  }
   function pocketApply(next, opts) {
     var PC = window.StudioPocketCore;
     if (!PC || !ensureProject()) return;
@@ -5130,8 +5142,15 @@
           if (kid) { x.ky.tr = kid; kt = C.find(data, "tracks", kid); } else { delete x.ky; kt = null; }
         }
       }
+      var mt = null;
+      if (x.mt) {
+        mt = C.find(data, "tracks", x.mt);
+        if ((!mt || mt.p !== proj.id) && x.tk) { var m2 = addTrack(t("pk.mic")); if (m2) { x.mt = m2.id; mt = m2; } else mt = null; }
+        if (mt && mt.p !== proj.id) mt = null;
+      }
       put("projects", Object.assign({}, proj, { pk: x }));
       pocketClips(tr, PC.clips(x, proj.bpm));
+      if (mt) pocketTakeClips(mt, PC.takeClips(x, proj.bpm, function (sid) { var src = C.find(data, "sources", sid); return src ? src.dur : 0; }).filter(function (q) { return C.find(data, "sources", q.s); }));
       if (kt) pocketClips(kt, PC.keyClips(x, proj.bpm).filter(function (q) { return q.n.length; }));
     }, opts);
   }
@@ -5179,6 +5198,29 @@
         theory: function () { return lazyScript("theory.js", "StudioTheory"); },
         exportSong: function () { openExport(); },
         readBack: function () { edit(pocketReadBack, { merge: true }); },
+        // P4: a take recorded in Pocket becomes a source (on the orOS disk) and the pattern's take
+        addTake: function (l, blob, ms) {
+          var PC = window.StudioPocketCore;
+          if (!fsApi()) { showToast(t("toast.noDisk")); return Promise.resolve(false); }
+          if (!ensureProject()) return Promise.resolve(false);
+          return blob.arrayBuffer().then(decode).then(function (buf) {
+            var ext = /mp4|aac|m4a/.test(blob.type) ? "m4a" : /ogg/.test(blob.type) ? "ogg" : "webm";
+            return addSource("Pocket " + l + " take." + ext, ext, blob, buf).then(function (src) {
+              var x = PC.norm(proj.pk);
+              if (!x) return false;
+              // no mic track yet: pocketApply makes it in the same undo step
+              pocketApply(PC.setTake(x, x.mt || "tnewmic000", l, src.id, ms));
+              return true;
+            });
+          }).catch(function (e) { showToast(e && e.message === "nodisk" ? t("toast.noDisk") : t("toast.writeFail")); return false; });
+        },
+        canKeepAudio: function () { return !!fsApi(); },
+        noDiskText: function () { return t("toast.noDisk"); },
+        takeBuffer: function (sid) {
+          if (buffers[sid]) return Promise.resolve(buffers[sid]);
+          var src = C.find(data, "sources", sid);
+          return src ? loadSource(src).then(function () { return buffers[sid] || null; }) : Promise.resolve(null);
+        },
         setKit: function (tid, kit, name) {
           var tr = C.find(data, "tracks", tid);
           if (!tr) return;

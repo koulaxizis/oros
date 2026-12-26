@@ -215,3 +215,21 @@ test("P3 song order and P5 read back: the full Studio's edits come back into Poc
   assert.match(js, /readBack: function \(\) \{ edit\(pocketReadBack, \{ merge: true \}\); \}/, "read back joins the full Studio's last undo step");
   assert.match(read("studio/pocket.js"), /if \(host\.readBack\) host\.readBack\(\);/, "every open reads back first");
 });
+
+test("P4 mic: one take per pattern, an audio clip wherever the pattern plays", () => {
+  const P = require("../studio/pocketcore.js");
+  let x = P.make("kit-boom", "tabcdefg1");
+  x = P.norm(Object.assign({}, x, { ch: ["A", "B", "A"] }));
+  x = P.setTake(x, "tmic1234567", "A", "sabc12345", 120);
+  assert.deepEqual(x.tk, { a: ["sabc12345", 120] });
+  assert.deepEqual(P.takeClips(x, 120, () => 2.5).map((c) => [c.pk, c.at, c.off, c.len]), [["A", 0, 0.12, 2], ["A", 4, 0.12, 2]]);
+  assert.deepEqual(P.takeClips(x, 120, () => 1.12)[0].len, 1, "a short take ends where it ends");
+  assert.equal(P.norm(Object.assign({}, x, { tk: { a: ["../etc", 0] } })).tk, undefined, "only source ids");
+  assert.equal(P.setTake(x, x.mt, "A", null).tk, undefined, "a deleted take leaves nothing");
+  assert.deepEqual(P.copyPat(x, "A", "C").tk.c, ["sabc12345", 120]);
+  const pk = read("studio/pocket.js"), js = read("studio/studio.js");
+  assert.match(pk, /new root\.MediaRecorder\(stream\)/, "MediaRecorder, no worklet (PHONE-1)");
+  assert.match(pk, /echoCancellation: false, noiseSuppression: false, autoGainControl: false/);
+  assert.match(js, /addTake: function \(l, blob, ms\)/);
+  assert.match(js, /pocketTakeClips\(mt, PC\.takeClips/);
+});

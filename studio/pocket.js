@@ -38,7 +38,11 @@
       kStep: "Step {n}: {notes}", kStepEmpty: "Step {n}, empty", kStripHint: "Tap an empty step to put the last note you played there; tap a step with notes to clear it. With Record on, what you play is written where you play it.",
       kDown: "One octave down", kUp: "One octave up",
       sOrder: "Song order", sAuto: "Every pattern with a beat, in order", sAdd: "Add pattern {l} to the song", sBack: "Remove the last one",
-      sReset: "Back to every pattern", sExport: "Export the song…", sLen: "{n} patterns, {sec} s"
+      sReset: "Back to every pattern", sExport: "Export the song…", sLen: "{n} patterns, {sec} s",
+      micTab: "Mic", mHint: "Sing or play over a pattern: it plays once from its start while the microphone records, and the take plays wherever the pattern is in the song. Headphones keep the beat out of the take.",
+      mRec: "Record over pattern {l}", mStop: "Stop recording", mTake: "Pattern {l} has a take ({sec} s)", mNone: "Pattern {l} has no take yet",
+      mDel: "Delete the take", mSaved: "Take saved in pattern {l}", mNoMic: "This browser cannot record from the microphone.",
+      mDenied: "The microphone was not allowed.", mOn: "Recording pattern {l}…"
     },
     el: {
       gm36: "Μπότα", gm37: "Rim", gm38: "Ταμπούρο", gm39: "Παλαμάκια", gm41: "Χαμηλό τομ", gm42: "Κλειστό hi-hat", gm45: "Μεσαίο τομ", gm46: "Ανοιχτό hi-hat", gm48: "Ψηλό τομ", gm49: "Crash", gm51: "Ride", gm70: "Shaker",
@@ -59,7 +63,11 @@
       kStep: "Βήμα {n}: {notes}", kStepEmpty: "Βήμα {n}, κενό", kStripHint: "Πάτα ένα κενό βήμα για να βάλεις εκεί την τελευταία νότα που έπαιξες· πάτα ένα βήμα με νότες για να το αδειάσεις. Με την Ηχογράφηση ανοιχτή, ό,τι παίζεις γράφεται εκεί που το παίζεις.",
       kDown: "Μία οκτάβα κάτω", kUp: "Μία οκτάβα πάνω",
       sOrder: "Σειρά στο τραγούδι", sAuto: "Όλα τα patterns με beat, με τη σειρά", sAdd: "Πρόσθεσε το pattern {l} στο τραγούδι", sBack: "Βγάλε το τελευταίο",
-      sReset: "Πίσω σε όλα τα patterns", sExport: "Εξαγωγή του τραγουδιού…", sLen: "{n} patterns, {sec} δευτ."
+      sReset: "Πίσω σε όλα τα patterns", sExport: "Εξαγωγή του τραγουδιού…", sLen: "{n} patterns, {sec} δευτ.",
+      micTab: "Μικρόφωνο", mHint: "Τραγούδησε ή παίξε πάνω σε ένα pattern: παίζει μία φορά από την αρχή του όσο γράφει το μικρόφωνο, και η λήψη παίζει όπου είναι το pattern στο τραγούδι. Με ακουστικά το beat δεν μπαίνει στη λήψη.",
+      mRec: "Ηχογράφηση πάνω στο pattern {l}", mStop: "Σταμάτα την ηχογράφηση", mTake: "Το pattern {l} έχει λήψη ({sec} δευτ.)", mNone: "Το pattern {l} δεν έχει ακόμη λήψη",
+      mDel: "Σβήσε τη λήψη", mSaved: "Η λήψη μπήκε στο pattern {l}", mNoMic: "Αυτός ο browser δεν μπορεί να ηχογραφήσει από το μικρόφωνο.",
+      mDenied: "Το μικρόφωνο δεν επιτράπηκε.", mOn: "Ηχογράφηση στο pattern {l}…"
     }
   };
   var DEFAULT_KIT = "kit-boom";
@@ -73,7 +81,8 @@
     var box = null, isOpen = false, mode = "pads", sel = 36, page = 0, rec = false;
     var clock = null, raf = 0, bus = null, queued = "", taps = [];
     var kitTold = {};
-    var TH = null, lastPitch = -1, held = {};       // theory.js once loaded; the last key played; keys held down
+    var TH = null, lastPitch = -1, held = {};
+    var mic = null, takeBufs = {};                  // P4: the recording now; the takes' sounds       // theory.js once loaded; the last key played; keys held down
     var PCN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
     function t(k, p) {
@@ -170,6 +179,77 @@
         else if (M) M.playNote(a, bus, P.SOUNDS.indexOf(s) >= 0 ? s : "piano", pitch, vel, at, dur, 1);
       } catch (e) { /* a note that cannot start is skipped */ }
     }
+    function loadTake(sid) {
+      if (takeBufs[sid] !== undefined || !host.takeBuffer) return;
+      takeBufs[sid] = null;
+      host.takeBuffer(sid).then(function (b) { takeBufs[sid] = b || null; }, function () { /* stays silent */ });
+    }
+    function playTake(x, l, at, dur) {
+      var q = P.takeOf(x, l), a = out();
+      if (!q || !a) return;
+      var b = takeBufs[q[0]];
+      if (b === undefined) { loadTake(q[0]); return; }
+      if (!b) return;
+      try {
+        var src = a.createBufferSource();
+        src.buffer = b; src.connect(bus);
+        src.start(Math.max(at, a.currentTime), q[1] / 1000, Math.max(0.05, Math.min(dur, b.duration - q[1] / 1000)));
+      } catch (e) { /* a take that cannot start is skipped */ }
+    }
+    // ---------- the mic (P4): one pass of the pattern, recorded with MediaRecorder (no worklet) ----------
+    function micStart() {
+      var md = navigator.mediaDevices;
+      if (!md || !md.getUserMedia || !root.MediaRecorder) { host.toast(t("mNoMic")); return; }
+      var x0 = pk();
+      if (!x0) return;
+      if (host.canKeepAudio && !host.canKeepAudio()) { host.toast(host.noDiskText()); return; }
+      stop(); rec = false;
+      host.resume();
+      md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (stream) {
+        var a = out(), x = pk(), p = proj();
+        if (!a || !x || !p) { stream.getTracks().forEach(function (k) { k.stop(); }); return; }
+        var r = new root.MediaRecorder(stream), l = x.cur;
+        mic = { stream: stream, r: r, chunks: [], l: l, at: 0 };
+        r.ondataavailable = function (e) { if (e.data && e.data.size) mic.chunks.push(e.data); };
+        r.onstop = micDone;
+        r.start();
+        mic.at = a.currentTime;
+        if (x.cur !== l) write(Object.assign({}, x, { cur: l }), { merge: true });
+        start();
+        mic.t0 = clock ? clock.t0 : a.currentTime;
+        host.live(t("mOn", { l: l }));
+        mic.timer = setTimeout(micStop, (mic.t0 - a.currentTime + P.patSec(x, l, p.bpm) + 0.3) * 1000);
+        render();
+      }, function () { host.toast(t("mDenied")); });
+    }
+    function micStop() {
+      if (!mic) return;
+      clearTimeout(mic.timer);
+      try { if (mic.r.state !== "inactive") mic.r.stop(); } catch (e) { micDone(); }
+      stop();
+    }
+    function micDone() {
+      var m = mic;
+      if (!m) return;
+      mic = null;
+      m.stream.getTracks().forEach(function (k) { k.stop(); });
+      var a = host.audio(), lat = a ? (a.outputLatency || a.baseLatency || 0) : 0;
+      var ms = Math.max(0, Math.round((m.t0 - m.at + lat) * 1000));
+      var blob = new Blob(m.chunks, { type: m.r.mimeType || "audio/webm" });
+      render();
+      if (!blob.size) return;
+      host.addTake(m.l, blob, ms).then(function (ok) { if (ok) { host.toast(t("mSaved", { l: m.l })); render(); } });
+    }
+    function micView(x, main) {
+      var q = P.takeOf(x, x.cur), p = proj();
+      main.appendChild(el("p", "pk-hint", t("mHint")));
+      var b = btn("pk-go" + (mic ? " on" : ""), mic ? t("mStop") : t("mRec", { l: x.cur }), null, function () { if (mic) micStop(); else micStart(); });
+      b.setAttribute("aria-pressed", mic ? "true" : "false");
+      main.appendChild(b);
+      var sec = q && p ? Math.round(P.patSec(x, x.cur, p.bpm) * 10) / 10 : 0;
+      main.appendChild(el("p", "pk-sub", q ? t("mTake", { l: x.cur, sec: sec }) : t("mNone", { l: x.cur })));
+      if (q && !mic) main.appendChild(btn("pk-chip wide", t("mDel"), null, function () { var y = pk(); if (y) write(P.setTake(y, y.mt, y.cur, null)); }));
+    }
     function noteName(p) { return PCN[p % 12] + (Math.floor(p / 12) - 1); }
     function loadTheory() {
       if (TH || !host.theory) return;
@@ -185,6 +265,7 @@
       host.resume();
       var x = pk();
       if (x) ensureKit(x.k);
+      if (x && x.tk) Object.keys(x.tk).forEach(function (k) { loadTake(x.tk[k][0]); });
       clock = { l: x ? x.cur : "A", i: 0, next: a.currentTime + 0.06, t0: a.currentTime + 0.06, seen: [] };
       clock.timer = setInterval(tick, TICK);
       tick();
@@ -205,6 +286,7 @@
         if (i === 0 && queued) { clock.l = queued; queued = ""; len = P.lenOf(x, clock.l); renderPats(); }
         var at = clock.next + (i % 2 ? d * x.sw / 100 : 0), pat = P.pat(x, clock.l) || {};
         Object.keys(pat).forEach(function (key) { var c = pat[key].charAt(i); if (c && c !== ".") hit(+key, P.VEL[+c], at); });
+        if (i === 0 && !mic) playTake(x, clock.l, at, len * d);
         if (x.ky) P.notesAt(x, clock.l, i).forEach(function (q) { keyNote(q[1], P.VEL[q[3]], at, Math.min(len - i, q[2]) * d * 0.95); });
         clock.seen.push([at, clock.l, i]);
         if (clock.seen.length > 64) clock.seen.shift();
@@ -257,6 +339,7 @@
       var main = el("div", "pk-main");
       if (mode === "steps") { main.appendChild(soundChips(x)); main.appendChild(bigSteps(x)); main.appendChild(el("p", "pk-hint", t("hint"))); }
       else if (mode === "keys") keysView(x, main);
+      else if (mode === "mic") micView(x, main);
       else { main.appendChild(padGrid(x)); main.appendChild(strip(x)); }
       box.appendChild(main);
       box.appendChild(transport(x, p));
@@ -313,7 +396,7 @@
     function tabs() {
       var row = el("div", "pk-tabs");
       row.setAttribute("role", "tablist");
-      [["pads", t("pads")], ["steps", t("pkSteps")], ["keys", t("keys")]].forEach(function (m) {
+      [["pads", t("pads")], ["steps", t("pkSteps")], ["keys", t("keys")], ["mic", t("micTab")]].forEach(function (m) {
         var b = btn("pk-tab" + (mode === m[0] ? " on" : ""), m[1], null, function () { mode = m[0]; host.pref("pkMode", mode); if (mode === "keys") loadTheory(); render(); });
         b.setAttribute("role", "tab");
         b.setAttribute("aria-selected", mode === m[0] ? "true" : "false");
@@ -684,7 +767,7 @@
       if (!box) make();
       isOpen = true;
       if (host.readBack) host.readBack();
-      mode = host.pref("pkMode") === "steps" || host.pref("pkMode") === "keys" ? host.pref("pkMode") : "pads";
+      mode = ["steps", "keys", "mic"].indexOf(host.pref("pkMode")) >= 0 ? host.pref("pkMode") : "pads";
       if (mode === "keys") loadTheory();
       box.hidden = false;
       document.documentElement.classList.add("pk-open");
@@ -695,6 +778,7 @@
       host.opened(true);
     }
     function close(byUser) {
+      micStop();
       stop();
       rec = false;
       isOpen = false;

@@ -1346,7 +1346,7 @@ dialog .sc-opt select { width: auto; }
 .pk-pat.on.used::after { background: currentColor; }
 .pk-pat.next { border-color: var(--accent); border-style: dashed; }
 .pk-tabs { display: flex; padding: 4px; border-radius: 22px; background: var(--panel-bg); }
-.pk-tab { flex: 1; height: 40px; border: 0; border-radius: 18px; background: none; font-size: 15px; }
+.pk-tab { flex: 1; min-width: 0; height: 40px; border: 0; border-radius: 18px; background: none; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; }
 .pk-tab.on { background: var(--accent); color: var(--accent-ink, #fff); }
 .pk-main { display: flex; flex-direction: column; gap: 12px; }
 .pk-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }

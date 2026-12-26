@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — Pocket, the data (POCKET-1, v1.1.0)
+// orOS Studio — Pocket, the data (POCKET-1, v1.2.0)
 // Pure, no DOM, no Web Audio (window.StudioPocketCore; tests/studio-pocket.test.js).
 //
 // Pocket is Studio on a phone: pads, steps and keys. It writes the very
@@ -12,7 +12,8 @@
 //         p: { a: { "36": "7...7...", ... }, ... },   (keys: the small letter)
 //         ky: { tr: the keys track's id, s: sound (midi.js preset or a sounds.js
 //               pack id), sc: { k: tonic 0..11, d: dromos id (theory.js) }, o: octave,
-//               p: { a: [[step, pitch, steps long, strength 1..9], ...] } } }   (P2)
+//               p: { a: [[step, pitch, steps long, strength 1..9], ...] } },   (P2)
+//         mt: the mic track's id, tk: { a: [source id, ms to skip at its start] } } (P4)
 // A pattern is one string per drum key, one character per sixteenth
 // step: "." is silent, "1".."9" a hit at that strength (VEL). Small on
 // purpose: a project row keeps it within an older Studio's 8000
@@ -37,7 +38,8 @@
   var NOTE_LEN = 0.9;
   var SOUNDS = ["piano", "epiano", "organ", "strings", "lead", "bass"];   // midi.js presets the keys offer
   var DR_RE = /^[a-z]{2,16}$/;
-  var MAX_KEYNOTES = 48;                         // notes of the keys in one pattern                            // a hit lasts this part of its step (drums ring out anyway)
+  var MAX_KEYNOTES = 48;
+  var SRC_RE = /^s[a-z0-9]{6,20}$/;                         // notes of the keys in one pattern                            // a hit lasts this part of its step (drums ring out anyway)
 
   function isNum(n) { return typeof n === "number" && isFinite(n); }
   function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
@@ -95,6 +97,15 @@
     });
     var ky = normKeys(x.ky, function (l) { return o.len[K(l)] || 16; });
     if (ky) o.ky = ky;
+    if (TR_RE.test(x.mt)) {
+      o.mt = x.mt;
+      var tk = {};
+      LETTERS.split("").forEach(function (l) {
+        var q = x.tk && x.tk[K(l)];
+        if (Array.isArray(q) && q.length === 2 && SRC_RE.test(q[0]) && isNum(q[1])) tk[K(l)] = [q[0], clamp(Math.round(q[1]), 0, 2000)];
+      });
+      if (Object.keys(tk).length) o.tk = tk;
+    }
     if (Array.isArray(x.ch)) {
       var ch = x.ch.filter(okLetter).slice(0, MAX_CHAIN);
       if (ch.length) o.ch = ch;
@@ -122,11 +133,12 @@
     return norm(o);
   }
   function toggle(pk, l, key, i, lvl) { return setStep(pk, l, key, i, stepAt(pk, l, key, i) ? 0 : (lvl || 7)); }
-  function clearPat(pk, l) { var o = copy(pk); delete o.p[K(l)]; if (o.ky) delete o.ky.p[K(l)]; return norm(o); }
+  function clearPat(pk, l) { var o = copy(pk); delete o.p[K(l)]; if (o.ky) delete o.ky.p[K(l)]; if (o.tk) delete o.tk[K(l)]; return norm(o); }
   function copyPat(pk, from, to) {
     var o = copy(pk);
     if (o.p[K(from)]) o.p[K(to)] = copy(o.p[K(from)]); else delete o.p[K(to)];
     if (o.ky) { if (o.ky.p[K(from)]) o.ky.p[K(to)] = copy(o.ky.p[K(from)]); else delete o.ky.p[K(to)]; }
+    if (o.tk) { if (o.tk[K(from)]) o.tk[K(to)] = o.tk[K(from)].slice(); else delete o.tk[K(to)]; }
     if (lenOf(pk, from) !== 16) o.len[K(to)] = lenOf(pk, from); else delete o.len[K(to)];
     return norm(o);
   }
@@ -148,7 +160,27 @@
     return norm(o);
   }
   function keyPat(pk, l) { return (pk && pk.ky && pk.ky.p[K(l)]) || null; }
-  function used(pk) { return LETTERS.split("").filter(function (l) { return !!pat(pk, l) || !!keyPat(pk, l); }); }
+  function takeOf(pk, l) { return (pk && pk.tk && pk.tk[K(l)]) || null; }
+  function used(pk) { return LETTERS.split("").filter(function (l) { return !!pat(pk, l) || !!keyPat(pk, l) || !!takeOf(pk, l); }); }
+  // ---- the mic (P4): one take per pattern, an audio clip on the mic track wherever the pattern plays ----
+  function setTake(pk, mt, l, sid, ms) {
+    var o = copy(pk);
+    o.mt = mt; o.tk = Object.assign({}, o.tk || {});
+    if (sid) o.tk[K(l)] = [sid, ms || 0]; else delete o.tk[K(l)];
+    return norm(o);
+  }
+  function takeClips(pk, bpm, durOf) {
+    var at = 0, out = [];
+    chain(pk).forEach(function (l) {
+      var len = patSec(pk, l, bpm), q = takeOf(pk, l);
+      if (q) {
+        var off = q[1] / 1000, dur = durOf ? durOf(q[0]) : len + off;
+        out.push({ pk: l, s: q[0], at: +at.toFixed(6), off: +off.toFixed(6), len: +Math.max(0.05, Math.min(len, dur - off)).toFixed(6) });
+      }
+      at += len;
+    });
+    return out;
+  }
 
   // ---- the keys (P2) ----
   function setKeys(pk, patch) { var o = copy(pk); o.ky = Object.assign({ p: {} }, o.ky || {}, patch); return norm(o); }
@@ -262,7 +294,7 @@
     used: used, chain: chain, stepSec: stepSec, stepTime: stepTime, patSec: patSec,
     notes: notes, clips: clips, readBack: readBack, nearestStep: nearestStep, lvlOf: lvlOf,
     SOUNDS: SOUNDS, MAX_KEYNOTES: MAX_KEYNOTES, keyPat: keyPat, setKeys: setKeys, addNote: addNote, clearStep: clearStep,
-    readBackKeys: readBackKeys, notesAt: notesAt, scalePitches: scalePitches, keyNotes: keyNotes, keyClips: keyClips
+    takeOf: takeOf, setTake: setTake, takeClips: takeClips, readBackKeys: readBackKeys, notesAt: notesAt, scalePitches: scalePitches, keyNotes: keyNotes, keyClips: keyClips
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioPocketCore = api;
