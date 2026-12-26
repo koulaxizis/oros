@@ -1273,7 +1273,7 @@
   var spriteCache = {};
   function spriteFor(pose) {
     var key = [pose.mood, pose.mode, pose.legPhase, pose.dir, pose.contemplating ? 1 : 0,
-               pose.eatT < 0 ? -1 : Math.round(pose.eatT * 10), pose.acc || ""].join("|");
+               pose.eatT < 0 ? -1 : Math.round(pose.eatT * 10), pose.acc || "", pose.kind || ""].join("|");
     if (spriteCache[key]) return spriteCache[key];
     var b = bridge(), g = null;
     try { g = b ? b.sprite(pose) : null; } catch (e) { g = null; }
@@ -1686,7 +1686,8 @@
       frame: pet.frame,
       eatT: pet.mode === "eat" ? (Date.now() - pet.eatAt) / 900 : -1,
       contemplating: false,
-      acc: wornNow()
+      acc: wornNow(),
+      kind: snap && snap.kind === "cat" ? "cat" : "blob"   // P-1: the Cat draws as a cat here too
     };
   }
 
