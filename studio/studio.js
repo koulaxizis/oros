@@ -266,7 +266,7 @@
       "toast.writeFail": "The audio could not be written to the orOS disk",
       "toast.tooBig": "{name} is larger than 1 GB", "toast.badFile": "{name} is not audio this browser can read",
       "toast.imported": "Imported: {name}", "toast.maxTracks": "A project has up to {n} tracks",
-      "toast.maxClips": "A project has up to {n} clips", "toast.maxProjects": "You have {n} projects, the most there can be",
+      "toast.maxClips": "A project has up to {n} clips",
       "toast.noClip": "Select a clip first", "toast.noSplit": "Put the playhead inside the clip to split it",
       "toast.clipDeleted": "Clip deleted", "toast.trackDeleted": "Track deleted", "toast.projDeleted": "Project deleted",
       "lic.btn": "Sound info", "lic.title": "Where this sound comes from", "lic.hint": "Write down who made the sound and under which licence, so the song can name them. It stays with the sound on every device.",
@@ -729,7 +729,7 @@
       "toast.writeFail": "Ο ήχος δεν γράφτηκε στον δίσκο του orOS",
       "toast.tooBig": "Το {name} είναι μεγαλύτερο από 1 GB", "toast.badFile": "Το {name} δεν είναι ήχος που διαβάζει αυτός ο browser",
       "toast.imported": "Εισήχθη: {name}", "toast.maxTracks": "Ένα έργο έχει έως {n} κανάλια",
-      "toast.maxClips": "Ένα έργο έχει έως {n} clips", "toast.maxProjects": "Έχεις {n} έργα, όσα χωράνε",
+      "toast.maxClips": "Ένα έργο έχει έως {n} clips",
       "toast.noClip": "Διάλεξε πρώτα ένα clip", "toast.noSplit": "Βάλε τον δείκτη μέσα στο clip για να το κόψεις",
       "toast.clipDeleted": "Το clip διαγράφηκε", "toast.trackDeleted": "Το κανάλι διαγράφηκε", "toast.projDeleted": "Το έργο διαγράφηκε",
       "lic.btn": "Στοιχεία ήχου", "lic.title": "Από πού είναι αυτός ο ήχος", "lic.hint": "Γράψε ποιος έφτιαξε τον ήχο και με ποια άδεια, ώστε το τραγούδι να τον αναφέρει. Τα στοιχεία μένουν με τον ήχο σε κάθε συσκευή.",
@@ -1450,7 +1450,6 @@
   // A project is made on the first real action (R16, R28).
   function ensureProject() {
     if (proj) return true;
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return false; }
     var p = C.normProject({ id: C.newId("p", Math.random), m: 0, name: t("proj.default", { n: data.projects.length + 1 }), bpm: C.DEFAULT.bpm, sig: C.DEFAULT.sig });
     put("projects", p);
     openProject(C.find(data, "projects", p.id));
@@ -6054,7 +6053,6 @@
   function newFromTpl(row) {
     var b = C.tplBody(row);
     if (!b) return;
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return; }
     var r = C.tplProject(b, row.n, rid);
     if (!r.project) return;
     hideDlg("proj-dlg");
@@ -8151,7 +8149,6 @@
       parsed = SP.parse(r.content, { newId: function (k) { return C.newId(k, Math.random); }, now: Date.now(), title: r.meta && r.meta.title,
                                      hasBook: function (id) { return !!findBook(id); } });
     } catch (e) { orosFail(name)(e); return Promise.resolve({ err: e && e.code === "newer" ? "newer" : "notbundle" }); }
-    if (C.songCount(data) >= C.MAX_PROJECTS) { busy(null); showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return Promise.resolve({ err: "full" }); }
     var fs = fsApi(), files = parsed.files.filter(function (x) { return r.media[x.key]; }), written = [];
     if (files.length && !fs) { busy(null); showToast(t("toast.noDisk")); return Promise.resolve({ err: "nodisk" }); }
     if (title) parsed.project.name = String(title).slice(0, C.MAX_NAME);
@@ -11338,7 +11335,6 @@
     });
   }
   function newProject() {
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return; }
     hideDlg("proj-dlg");
     proj = null;
     ensureProject();
