@@ -1,0 +1,18 @@
+# darktable
+darktable develops raw photos and keeps a library of them.
+
+Licence: GPL-3.0-or-later. Home page: [https://www.darktable.org](https://www.darktable.org).
+
+## Without it
+[Photo Lab](app:photolab) opens raw files, adjusts light and colour, applies looks and colour looks from .cube files, and edits in layers. For most photos that is enough.
+
+## What it adds
+Full raw development: each camera's colour profile, lens and noise corrections, and a library for a whole shoot. Export the finished photos and go on in orOS; Photo Lab's looks saved as .cube work in darktable too.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick darktable and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts darktable; you open it yourself. It changes only the copies it exports, never your raw files.

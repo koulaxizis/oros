@@ -175,27 +175,37 @@
   }
 
   // ---------- adding ----------
-  function placeVideo(res) {
+  function placeVideo(res, cr) {
     var s = AT.doc.setup, p = res.poster, k = Math.min(s.w * 0.6 / p.w, s.h * 0.6 / p.h);
-    ED.add({ k: "photo", a: p.id, iw: p.w, ih: p.h, nm: res.name || "", w: p.w * k, h: p.h * k, fit: "fill", vid: res.id });
+    var spec = { k: "photo", a: p.id, iw: p.w, ih: p.h, nm: res.name || "", w: p.w * k, h: p.h * k, fit: "fill", vid: res.id };
+    if (cr) spec.cr = cr;
+    ED.add(spec);
   }
-  function setPageSound(id) {
+  // cr: the credit of a sound from an open library (sources.js), kept
+  // on the background as ax.acr; a sound of your own clears it
+  function setPageSound(id, cr) {
     var bg = AX.background(AT.doc, ED.pg);
     if (!bg) return false;
-    AT.editItems([bg.id], function (it) { it.ax.au = id; delete it.ax.ao; delete it.ax.av; });
+    AT.editItems([bg.id], function (it) { it.ax.au = id; delete it.ax.ao; delete it.ax.av; if (cr) it.ax.acr = cr; else delete it.ax.acr; });
     return true;
+  }
+  // a video or sound file → element / page sound (uploads and the
+  // open libraries of the Photos rail); resolves true when placed
+  function addFile(f, cr) {
+    AT.toast(t("vd.working"));
+    return importClip(f).then(function (res) {
+      var ok = true;
+      if (res.kind === "video") { AT.noteUpload(res.poster.id); placeVideo(res, cr); AT.toast(t("vd.added")); }
+      else if (setPageSound(res.id, cr)) { AT.toast(t("vd.soundAdded")); AT.openView("animate"); }
+      else { AT.toast(t("vd.fail")); ok = false; }
+      AT.renderDrawer();
+      return ok;
+    }, function (e) { AT.toast(errText(e)); return false; });
   }
   function upload() {
     if (!AT.doc) return;
     AT.io.pickFile("video/*,audio/*,.mp4,.webm,.mov,.m4v,.mp3,.m4a,.ogg,.oga,.opus,.wav").then(function (f) {
-      if (!f) return;
-      AT.toast(t("vd.working"));
-      return importClip(f).then(function (res) {
-        if (res.kind === "video") { AT.noteUpload(res.poster.id); placeVideo(res); AT.toast(t("vd.added")); }
-        else if (setPageSound(res.id)) { AT.toast(t("vd.soundAdded")); AT.openView("animate"); }
-        else AT.toast(t("vd.fail"));
-        AT.renderDrawer();
-      }, function (e) { AT.toast(errText(e)); });
+      if (f) return addFile(f);
     });
   }
 
@@ -489,5 +499,5 @@
     body.appendChild(s);
   }
 
-  AT.video = { upload: upload, importClip: importClip, importGif: importGif, gifPlayer: gifPlayer, url: url, blob: blob, put: put, Session: Session, pageSection: pageSection };
+  AT.video = { upload: upload, addFile: addFile, importClip: importClip, importGif: importGif, gifPlayer: gifPlayer, url: url, blob: blob, put: put, Session: Session, pageSection: pageSection };
 })();

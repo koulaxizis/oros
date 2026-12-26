@@ -1,0 +1,18 @@
+# QGIS
+QGIS is a full geographic information system.
+
+Licence: GPL-2.0-or-later. Home page: [https://qgis.org](https://qgis.org).
+
+## Without it
+[Maps](app:maps) shows maps without a Google account, keeps places and routes, and opens GPX and GeoJSON. For travel and outings that is enough.
+
+## What it adds
+Layers from many sources, any projection, analysis (distances, areas, overlaps) and map layouts for print. Export GeoJSON or GPX to bring results into Maps.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick QGIS and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts QGIS and never runs its Python plugins; you open it yourself. Install only plugins you trust.

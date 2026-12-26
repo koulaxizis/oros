@@ -1,0 +1,18 @@
+# FreeCAD
+FreeCAD designs parts with exact measurements in 3D.
+
+Licence: LGPL-2.1-or-later. Home page: [https://www.freecad.org](https://www.freecad.org).
+
+## Without it
+[Mockups](app:mockups) shows your designs on 3D objects and opens 3D models to look at. orOS does not make exact parts.
+
+## What it adds
+Parametric parts: change one measurement and the part follows. Export .stl or .3mf for PrusaSlicer, or .step for a workshop.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick FreeCAD and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts FreeCAD and never runs its macros; you open it yourself. Keep macros from others off.

@@ -11,6 +11,13 @@
 //
 // Ingress (no Origin check, no CORS, nothing in the answer):
 //   POST only, body ≤ 4 KB read with a streaming cap, a JSON object only.
+//   B6 (automations survey, Soffitta/NULL JSFX; Mail thread OK 2026-12-25):
+//   a request with X-Hub-Signature-256 (sha256=<64 hex>, GitHub's signed
+//   webhooks) may be ≤ 32 KB and is kept as the exact text that came,
+//   never parsed or re-serialised, with that signature and X-GitHub-Event
+//   (^[a-z_]{1,40}$, else ""), as { gh: { sig, ev }, raw }. No other
+//   header is kept. The relay never knows the secret: the device checks
+//   the HMAC (automations/hookin.js) and drops what does not match.
 //   202 empty (stored) | 400 bad | 404 gone (no box, wrong sec, expired)
 //   | 405 method | 413 too big | 429 rate or queue full (never drops).
 //
@@ -29,6 +36,7 @@
 
 export const HOOK_LIMITS = {
   bodyBytes: 4096,               // one incoming JSON
+  ghBytes: 32 * 1024,            // B6: one GitHub-signed body (counted in queueBytes like the rest)
   queueItems: 100,               // items waiting per box
   queueBytes: 256 * 1024,        // ciphertext waiting per box
   lifeMs: 30 * 86400000,         // the box expires 30 days after new / renew (Γ4, Chris 2026-12-24: a 7-day trip without orOS must not lose it)
@@ -44,6 +52,8 @@ const WH_RE = /^[0-9a-f]{64}$/;
 const KEY_RE = /^[A-Za-z0-9_-]{87}$/;     // 65 bytes
 const AUTH_RE = /^[A-Za-z0-9_-]{22}$/;    // 16 bytes
 export const ROUTE_RE = /^\/wh\/([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/;
+export const GH_SIG_RE = /^sha256=[0-9a-f]{64}$/;
+const GH_EV_RE = /^[a-z_]{1,40}$/;
 const RS = 4096;
 
 export class HookError extends Error {
@@ -131,13 +141,23 @@ export async function handleHookIn(request, env, url, ip, now) {
     if (request.method !== "POST") return bare(405);
     if (over(ipHits, ip, now, 60000, HOOK_LIMITS.ipPerMin)) return bare(429);
     if (!env || !env.HOOK) return bare(503);
+    const ghSig = request.headers.get("X-Hub-Signature-256") || "";
+    const gh = GH_SIG_RE.test(ghSig);
     let text;
-    try { text = await capped(request, HOOK_LIMITS.bodyBytes); } catch (e) { return bare(400); }
+    try { text = await capped(request, gh ? HOOK_LIMITS.ghBytes : HOOK_LIMITS.bodyBytes); } catch (e) { return bare(400); }
     if (text === null) return bare(413);
-    let o;
-    try { o = JSON.parse(text); } catch (e) { return bare(400); }
-    if (!o || typeof o !== "object" || Array.isArray(o)) return bare(400);
-    const res = await toBox(env, m[1], { act: "in", wh: await sha256hex(m[2]), body: JSON.stringify(o), now: now });
+    let body;
+    if (gh) {
+      // B6: the exact text, so the device's HMAC check still holds.
+      const ghEv = request.headers.get("X-GitHub-Event") || "";
+      body = JSON.stringify({ gh: { sig: ghSig, ev: GH_EV_RE.test(ghEv) ? ghEv : "" }, raw: text });
+    } else {
+      let o;
+      try { o = JSON.parse(text); } catch (e) { return bare(400); }
+      if (!o || typeof o !== "object" || Array.isArray(o)) return bare(400);
+      body = JSON.stringify(o);
+    }
+    const res = await toBox(env, m[1], { act: "in", wh: await sha256hex(m[2]), body: body, gh: gh, now: now });
     if (res && res.ok === true) return bare(202);
     const code = res && res.code;
     return bare(code === "gone" ? 404 : code === "rate" || code === "full" ? 429 : code === "bad-request" ? 400 : 503);
@@ -284,7 +304,10 @@ export class HookBox {
   // One incoming JSON: right address, within the rate, room in the queue.
   async take(m, b, now) {
     if (!m || typeof b.wh !== "string" || !sameText(m.wh, b.wh)) return { ok: false, code: "gone" };
-    if (typeof b.body !== "string" || b.body.length > HOOK_LIMITS.bodyBytes) return { ok: false, code: "bad-request" };
+    // B6: a GitHub-signed item may be ≤ ghBytes plus its small wrapper (the
+    // signature, the event name and the text's JSON escapes).
+    const max = b.gh === true ? HOOK_LIMITS.ghBytes * 2 + 256 : HOOK_LIMITS.bodyBytes;
+    if (typeof b.body !== "string" || b.body.length > max) return { ok: false, code: "bad-request" };
     if (now - m.min[0] > 60000) m.min = [now, 0];
     if (now - m.day[0] > 86400000) m.day = [now, 0];
     if (m.min[1] >= HOOK_LIMITS.boxPerMin || m.day[1] >= HOOK_LIMITS.boxPerDay) return { ok: false, code: "rate" };

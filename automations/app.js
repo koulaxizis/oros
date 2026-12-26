@@ -44,6 +44,7 @@
       "f.dir": "Only from this folder (optional)", "f.dirHint": "e.g. C:\\Users\\…\\Documents\\Invoices",
       "w.manual": "Only when I tap Run", "btn.run": "Run", "btn.runAria": "Run {name} now", "ev.aheadPick": "Some days before an event in Calendar",
       "f.days": "Days before", "err.days": "Days: from 1 to {n}.", "f.daysOpen": "Days still open", "ev.openPick": "A task still open some days later in To-Do",
+      "f.daysWait": "Days without a reply", "ev.noreplyPick": "An e-mail I sent has no reply after some days", "f.att": "Only with an attachment",
       "w.notice": "When an app posts a notice", "w.event": "When something happens",
       "f.app": "App", "f.anyApp": "Any app", "f.ev": "What", "f.word": "Only when it says (optional)",
       "f.if": "Only on these days and hours (optional)", "f.from": "From", "f.to": "Until",
@@ -67,6 +68,9 @@
       "wh.exp": "Renewed by itself while orOS is used; it stops after 30 days without orOS on this device.", "wh.until": "Without orOS on this device it stops on {date}.", "wh.lost": "The last address expired on {date}. Turn it on again and give the new address to the services that call it.", "wh.copied": "Address copied",
       "wh.rotAsk": "The old address stops working at once and anything waiting is deleted. Make a new one?",
       "wh.err": "The relay could not be reached. Try again later.",
+      "wh.gh": "GitHub secret", "wh.ghOff": "Remove GitHub secret", "wh.ghKey": "GitHub secret (paste it in the webhook's Secret field)",
+      "wh.ghOn": "GitHub: only posts signed with this device's secret are accepted.", "wh.ghNone": "GitHub: make a secret here to accept GitHub's signed webhooks.",
+      "wh.ghCopied": "Secret copied. Paste it in GitHub's webhook Secret field, with Content type application/json.", "wh.ghAsk": "GitHub webhooks signed with the old secret stop working until you paste the new one. Make a new secret?",
       "x.text": "Text", "x.items": "Tasks, one per line", "x.newList": "In a new list named (optional)",
       "x.title": "Title", "x.off": "Days after the run", "x.start": "Start time (optional)", "x.to": "To (optional)",
       "x.subject": "Subject", "x.body": "Message", "x.kind": "Kind", "x.out": "Expense", "x.in": "Income",
@@ -152,6 +156,7 @@
       "f.dir": "Μόνο από αυτόν τον φάκελο (προαιρετικό)", "f.dirHint": "π.χ. C:\\Users\\…\\Documents\\Τιμολόγια",
       "w.manual": "Μόνο όταν πατώ Εκτέλεση", "btn.run": "Εκτέλεση", "btn.runAria": "Εκτέλεση του {name} τώρα", "ev.aheadPick": "Λίγες μέρες πριν από ένα γεγονός του Ημερολογίου",
       "f.days": "Μέρες πριν", "err.days": "Μέρες: από 1 έως {n}.", "f.daysOpen": "Μέρες ακόμη ανοιχτή", "ev.openPick": "Μια εργασία ακόμη ανοιχτή λίγες μέρες μετά στο To-Do",
+      "f.daysWait": "Μέρες χωρίς απάντηση", "ev.noreplyPick": "Ένα e-mail που έστειλα δεν έχει απάντηση μετά από λίγες μέρες", "f.att": "Μόνο με συνημμένο",
       "w.notice": "Όταν μια εφαρμογή στέλνει ειδοποίηση", "w.event": "Όταν συμβαίνει κάτι",
       "f.app": "Εφαρμογή", "f.anyApp": "Οποιαδήποτε εφαρμογή", "f.ev": "Τι", "f.word": "Μόνο όταν γράφει (προαιρετικό)",
       "f.if": "Μόνο αυτές τις μέρες και ώρες (προαιρετικό)", "f.from": "Από", "f.to": "Έως",
@@ -175,6 +180,9 @@
       "wh.exp": "Ανανεώνεται μόνο του όσο χρησιμοποιείς το orOS· σταματά μετά από 30 μέρες χωρίς orOS σε αυτή τη συσκευή.", "wh.until": "Χωρίς orOS σε αυτή τη συσκευή σταματά στις {date}.", "wh.lost": "Η προηγούμενη διεύθυνση έληξε στις {date}. Ενεργοποίησέ το ξανά και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.", "wh.copied": "Η διεύθυνση αντιγράφηκε",
       "wh.rotAsk": "Η παλιά διεύθυνση σταματά αμέσως και ό,τι περιμένει διαγράφεται. Να φτιαχτεί νέα;",
       "wh.err": "Το relay δεν απαντά. Δοκίμασε ξανά αργότερα.",
+      "wh.gh": "Μυστικό GitHub", "wh.ghOff": "Αφαίρεση μυστικού GitHub", "wh.ghKey": "Μυστικό GitHub (επικόλλησέ το στο πεδίο Secret του webhook)",
+      "wh.ghOn": "GitHub: γίνονται δεκτά μόνο μηνύματα υπογεγραμμένα με το μυστικό αυτής της συσκευής.", "wh.ghNone": "GitHub: φτιάξε εδώ ένα μυστικό για να δέχεσαι τα υπογεγραμμένα webhooks του GitHub.",
+      "wh.ghCopied": "Το μυστικό αντιγράφηκε. Επικόλλησέ το στο πεδίο Secret του webhook στο GitHub, με Content type application/json.", "wh.ghAsk": "Τα webhooks του GitHub με το παλιό μυστικό σταματούν μέχρι να επικολλήσεις το νέο. Να φτιαχτεί νέο μυστικό;",
       "x.text": "Κείμενο", "x.items": "Εργασίες, μία σε κάθε γραμμή", "x.newList": "Σε νέα λίστα με όνομα (προαιρετικό)",
       "x.title": "Τίτλος", "x.off": "Μέρες μετά την εκτέλεση", "x.start": "Ώρα έναρξης (προαιρετικό)", "x.to": "Προς (προαιρετικό)",
       "x.subject": "Θέμα", "x.body": "Μήνυμα", "x.kind": "Είδος", "x.out": "Έξοδο", "x.in": "Έσοδο",
@@ -478,7 +486,7 @@
     var wdn = $("f-wdn");
     WD_ORDER.forEach(function (n) { wdn.appendChild(new Option(C.STRINGS[LANG] && C.STRINGS[LANG]["wd." + n] || C.STRINGS.en["wd." + n], String(n))); });
     var ev = $("f-ev");
-    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : n === "todo.open" ? t("ev.openPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
+    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : n === "todo.open" ? t("ev.openPick") : n === "mail.noreply" ? t("ev.noreplyPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
     var iw = $("if-wd");
     WD_ORDER.forEach(function (n) {
       var lab = el("label", "wdbox");
@@ -527,10 +535,11 @@
     $("ev-row").hidden = k !== "event";
     var ev = k === "event" ? $("f-ev").value : "";
     $("min-row").hidden = ev !== "event.soon";
-    $("days-row").hidden = ev !== "event.ahead" && ev !== "todo.open";
-    // Β7: the same field counts the days a task stays open.
-    $("days-lbl").textContent = t(ev === "todo.open" ? "f.daysOpen" : "f.days");
-    $("f-days").max = String(ev === "todo.open" ? C.OPEN_MAX : C.AHEAD_MAX);
+    $("days-row").hidden = ev !== "event.ahead" && ev !== "todo.open" && ev !== "mail.noreply";
+    // Β7 / B4: the same field counts the days a task stays open, or an e-mail waits for its reply.
+    $("days-lbl").textContent = t(ev === "todo.open" ? "f.daysOpen" : ev === "mail.noreply" ? "f.daysWait" : "f.days");
+    $("f-days").max = String(ev === "todo.open" ? C.OPEN_MAX : ev === "mail.noreply" ? C.WAIT_MAX : C.AHEAD_MAX);
+    $("att-row").hidden = ev !== "mail.in";
     $("dir-row").hidden = !C.bridgeEvent(ev);
     $("amount-row").hidden = !C.GOALS[ev];
     $("word-row").hidden = !sig || !!C.GOALS[ev];
@@ -562,7 +571,8 @@
     if (w.t === "event") $("f-ev").value = w.ev;
     $("f-word").value = w.word || "";
     $("f-min").value = String(w.min || 10);
-    $("f-days").value = String(w.days || (w.ev === "todo.open" ? C.OPEN_DEF : C.AHEAD_DEF));
+    $("f-days").value = String(w.days || (w.ev === "todo.open" ? C.OPEN_DEF : w.ev === "mail.noreply" ? C.WAIT_DEF : C.AHEAD_DEF));
+    $("f-att").checked = w.att === true;
     $("f-amount").value = w.amount ? (w.amount / 100).toFixed(2).replace(/\.00$/, "") : "";
     var cond = src["if"] || {};
     [].forEach.call($("if-wd").querySelectorAll("input"), function (cb) {
@@ -894,7 +904,8 @@
       var ev = $("f-ev").value;
       when = { t: "event", ev: ev, word: C.GOALS[ev] ? "" : $("f-word").value.trim() };
       if (ev === "event.soon") when.min = Math.floor(+$("f-min").value) || 0;
-      if (ev === "event.ahead" || ev === "todo.open") when.days = Math.floor(+$("f-days").value) || 0;
+      if (ev === "event.ahead" || ev === "todo.open" || ev === "mail.noreply") when.days = Math.floor(+$("f-days").value) || 0;
+      if (ev === "mail.in" && $("f-att").checked) when.att = true;
       if (C.bridgeEvent(ev) && $("f-dir").value.trim()) when.dir = $("f-dir").value.trim();
       if (C.GOALS[ev]) when.amount = Math.round(parseFloat(String($("f-amount").value).replace(",", ".")) * 100) || 0;
     }
@@ -916,6 +927,7 @@
     if (r.when.t === "event" && r.when.ev === "event.soon" && !(r.when.min >= 1 && r.when.min <= C.SOON_MAX)) return t("err.min", { n: C.SOON_MAX });
     if (r.when.t === "event" && r.when.ev === "event.ahead" && !(r.when.days >= 1 && r.when.days <= C.AHEAD_MAX)) return t("err.days", { n: C.AHEAD_MAX });
     if (r.when.t === "event" && r.when.ev === "todo.open" && !(r.when.days >= 1 && r.when.days <= C.OPEN_MAX)) return t("err.days", { n: C.OPEN_MAX });
+    if (r.when.t === "event" && r.when.ev === "mail.noreply" && !(r.when.days >= 1 && r.when.days <= C.WAIT_MAX)) return t("err.days", { n: C.WAIT_MAX });
     var bad = r["do"].some(function (a) { return !C.cleanAction(a); });
     if (!r["do"].length || bad) return t("err.acts");
     var fileWhen = r.when.t === "event" && C.bridgeEvent(r.when.ev);
@@ -1164,6 +1176,11 @@
     var dt = function (ms) { try { return new Date(ms).toLocaleDateString(LANG, { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return new Date(ms).toDateString(); } };
     $("wh-exp").textContent = st.on ? t("wh.exp") + (st.exp ? " " + t("wh.until", { date: dt(st.exp) }) : "")
       : st.lost ? t("wh.lost", { date: dt(st.lost) }) : "";
+    // B6: GitHub's signed webhooks need this device's own secret.
+    var ghOk = !!H.ghNew;
+    $("wh-gh").hidden = !ghOk;
+    $("wh-ghoff").hidden = !ghOk || !st.gh;
+    $("wh-ghst").textContent = ghOk ? t(st.gh ? "wh.ghOn" : "wh.ghNone") : "";
   }
   function hookDo(fn) {
     var H = hookApi();
@@ -1182,6 +1199,27 @@
       window.OrosPick.ask({ text: t("wh.rotAsk"), danger: true }).then(function (yes) {
         if (yes) hookDo(function (H) { return H.rotate(); });
       });
+    });
+    $("wh-gh").addEventListener("click", function () {
+      var H = hookApi();
+      if (!H || !H.ghNew) return;
+      var make = function () {
+        var k = H.ghNew();
+        renderHook();
+        if (!k) { toast(t("wh.err")); return; }
+        $("wh-ghrow").hidden = false;
+        $("wh-ghkey").value = k;
+        try { navigator.clipboard.writeText(k).then(function () { toast(t("wh.ghCopied")); }, function () { $("wh-ghkey").select(); }); } catch (e) { $("wh-ghkey").select(); }
+      };
+      if (!H.state().gh) { make(); return; }
+      if (!window.OrosPick || !window.OrosPick.ask) { toast(t("wh.err")); return; }
+      window.OrosPick.ask({ text: t("wh.ghAsk"), danger: true }).then(function (yes) { if (yes) make(); });
+    });
+    $("wh-ghoff").addEventListener("click", function () {
+      var H = hookApi();
+      if (H && H.ghOff) H.ghOff();
+      $("wh-ghrow").hidden = true; $("wh-ghkey").value = "";
+      renderHook();
     });
     $("wh-copy").addEventListener("click", function () {
       var v = $("wh-url").value;

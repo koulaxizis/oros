@@ -128,6 +128,23 @@
   EVENTS.push("todo.open");
   EVENT_APP["todo.open"] = "todo";
   var OPEN_MIN = 1, OPEN_MAX = 365, OPEN_DEF = 7, OPEN_SIG_MAX = 100;
+  // B4 (automations survey, Glarolykoi + BabyLand; Mail thread OK
+  // 2026-12-25). Mail is personal: both events stay in this device's own
+  // Automations (never the relay or Gate, unless a step the owner made
+  // sends them on), and their text is only "sender · subject" (codes
+  // masked as Gate's mail_list does, ≤ 200).
+  // mail.in = a new unread Inbox message that mail/notify.js announces
+  // (key mailin:<acct>:<uidvalidity>:<uid>; when.att = only with an
+  // attachment, sig.att). mail.noreply = a message sent from this
+  // device has had no reply for when.days (1-60, default 3) days (host.js
+  // watchNoReply over the device-local "oros-mail-awaiting", which
+  // mail.js fills when it sends and notify.js marks when an Inbox
+  // message answers it by In-Reply-To or References; nothing is ever
+  // marked read; key noreply:<Message-ID>, sig.n = days; once per message).
+  EVENTS.push("mail.in", "mail.noreply");
+  EVENT_APP["mail.in"] = EVENT_APP["mail.noreply"] = "mail";
+  var WAIT_MIN = 1, WAIT_MAX = 60, WAIT_DEF = 3, AWAIT_MAX = 200, AWAIT_DAYS = 60;
+  var AWAIT_KEY = "oros-mail-awaiting";
   var OVERDUE_DAYS = 7;                          // invoices.overdue: only documents this many days late at most
   var SOON_MIN = 10, SOON_MAX = 120;
   var WORD_MAX = 60;
@@ -353,6 +370,8 @@
       if (w.ev === "event.soon") ew.min = int(w.min, 1, SOON_MAX) || SOON_MIN;
       if (w.ev === "event.ahead") ew.days = int(w.days, AHEAD_MIN, AHEAD_MAX) || AHEAD_DEF;
       if (w.ev === "todo.open") ew.days = int(w.days, OPEN_MIN, OPEN_MAX) || OPEN_DEF;
+      if (w.ev === "mail.noreply") ew.days = int(w.days, WAIT_MIN, WAIT_MAX) || WAIT_DEF;
+      if (w.ev === "mail.in" && w.att === true) ew.att = true;
       if (GOALS[w.ev]) {
         var amt = int(w.amount, 1, 100000000000);
         if (amt === null) return null;
@@ -651,6 +670,8 @@
     else if (w0.ev === "event.soon" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.min || SOON_MIN))) return null;
     else if (w0.ev === "event.ahead" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.days || AHEAD_DEF))) return null;
     else if (w0.ev === "todo.open" && !(typeof sig.n === "number" && sig.n >= (w0.days || OPEN_DEF))) return null;
+    else if (w0.ev === "mail.noreply" && !(typeof sig.n === "number" && sig.n >= (w0.days || WAIT_DEF))) return null;
+    else if (w0.ev === "mail.in" && w0.att && sig.att !== true) return null;
     else if (GOALS[w0.ev] && !(typeof sig.n === "number" && sig.n >= w0.amount)) return null;
     if (w0.word && fold(sig.text).indexOf(fold(w0.word)) < 0) return null;
     if (w0.dir && !inDir(sig.dir, w0.dir)) return null;
@@ -877,7 +898,7 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
-      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do",
+      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do", "ev.mail.in": "When a new e-mail arrives in Mail", "ev.mail.noreply": "When an e-mail I sent has no reply after {n} days", "when.att": " (with an attachment)",
       "ev.sync.error": "When files have not synced for a while", "ev.sync.conflict": "When sync keeps two copies of a file",
       "when.manual": "Only when I tap Run",
       "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
@@ -970,7 +991,7 @@
       "ev.invoices.overdue": "Όταν ένα τιμολόγιο γίνεται ληξιπρόθεσμο", "ev.kanban.done": "Όταν μια κάρτα φτάνει σε στήλη ολοκλήρωσης στο Kanban",
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
-      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do",
+      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do", "ev.mail.in": "Όταν έρχεται νέο e-mail στο Mail", "ev.mail.noreply": "Όταν ένα e-mail που έστειλα δεν έχει απάντηση μετά από {n} μέρες", "when.att": " (με συνημμένο)",
       "ev.sync.error": "Όταν τα αρχεία δεν συγχρονίζονται για αρκετή ώρα", "ev.sync.conflict": "Όταν ο συγχρονισμός κρατά δύο αντίγραφα ενός αρχείου",
       "when.manual": "Μόνο όταν πατώ Εκτέλεση",
       "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
@@ -1131,9 +1152,9 @@
     }
     if (when.t === "event") {
       var dirT = when.dir ? sub(w(lang, "when.dir"), { dir: dirShown(when.dir, lang) }) : "";
-      var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.ev === "todo.open" ? when.days || OPEN_DEF : when.min || SOON_MIN,
+      var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.ev === "todo.open" ? when.days || OPEN_DEF : when.ev === "mail.noreply" ? when.days || WAIT_DEF : when.min || SOON_MIN,
         amount: when.amount ? amountText(when.amount, lang) : w(lang, "amt.some") });
-      return et + dirT + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
+      return et + (when.att ? w(lang, "when.att") : "") + dirT + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "day") {
       if (!when.wd.length) return w(lang, "when.day") + at;
@@ -1246,6 +1267,64 @@
     });
     out.sort(function (a, b) { return a.made - b.made; });
     return out.slice(0, OPEN_SIG_MAX).map(function (x) { return { key: x.key, text: x.text, n: x.n }; });
+  }
+  // ---------- B4: Mail ----------
+  // Codes and passwords a message names are masked (as gate.js mailMask).
+  function mailMask(t) {
+    return String(t || "")
+      .replace(/((?:verification|security|sign[- ]?in|login|one[- ]time|confirmation|access|auth\w*)\s+code|passcode|\bOTP\b|\bPIN\b|κωδικ[όο]ς(?:\s+επαλήθευσης|\s+πρόσβασης|\s+μιας\s+χρήσης)?|code)(\W{0,6}(?:is|είναι|ist|lautet)?\W{0,6})([A-Za-z0-9-]{4,10})\b/gi,
+               function (m, w, sep, code) { return /\d/.test(code) ? w + sep + "\u2022\u2022\u2022\u2022" : m; })
+      .replace(/(password|passwort|κωδικ[όο]ς\s+πρόσβασης|συνθηματικ[όο])(\s*[:=]\s*)(\S{3,64})/gi, function (m, w, sep) { return w + sep + "\u2022\u2022\u2022\u2022"; });
+  }
+  // who = { name, addr } or a string → "Name <addr> · subject" (≤ 200)
+  function mailText(who, subj) {
+    var w = "";
+    if (who && typeof who === "object") {
+      var nm = line(who.name, 120), ad = line(who.addr, 200);
+      w = nm && ad ? nm + " <" + ad + ">" : nm || ad;
+    } else w = line(who, 200);
+    return line(mailMask([w, line(subj, 300)].filter(Boolean).join(" \u00b7 ")), 200);
+  }
+  var MID_RE = /^<[^<>\s]{1,250}>$/;
+  function awaitClean(o) {
+    var out = {};
+    if (!o || typeof o !== "object") return out;
+    Object.keys(o).forEach(function (k) {
+      var e = o[k];
+      if (!MID_RE.test(k) || !e || typeof e !== "object" || !ms(e.at)) return;
+      out[k] = { at: ms(e.at), to: line(e.to, 200), subj: line(e.subj, 300), r: e.r === 1 ? 1 : 0 };
+    });
+    return out;
+  }
+  // A message this device sent: mid "<…>", to = "Name <addr>" of the first
+  // recipient. Older than AWAIT_DAYS and over AWAIT_MAX (oldest) go.
+  function awaitAdd(o, mid, to, subj, now) {
+    var d = awaitClean(o);
+    if (!MID_RE.test(String(mid || ""))) return d;
+    d[mid] = { at: now, to: line(to, 200), subj: line(subj, 300), r: 0 };
+    return awaitTrim(d, now);
+  }
+  function awaitTrim(d, now) {
+    var ks = Object.keys(d).filter(function (k) { if (now - d[k].at > AWAIT_DAYS * 86400000) { delete d[k]; return false; } return true; });
+    ks.sort(function (a, b) { return d[a].at - d[b].at; });
+    while (ks.length > AWAIT_MAX) delete d[ks.shift()];
+    return d;
+  }
+  // An incoming message: its In-Reply-To and References name the sent
+  // messages it answers. → { d, hit } (hit = something was marked).
+  function awaitReply(o, irt, refs) {
+    var d = awaitClean(o), hit = false;
+    ((String(irt || "") + " " + String(refs || "")).match(/<[^<>\s]{1,250}>/g) || []).forEach(function (m) {
+      if (d[m] && !d[m].r) { d[m].r = 1; hit = true; }
+    });
+    return { d: d, hit: hit };
+  }
+  // Sent messages still without a reply, a day old or more.
+  function noReplyList(o, now) {
+    var d = awaitClean(o);
+    return Object.keys(d).filter(function (k) { return !d[k].r && now - d[k].at <= AWAIT_DAYS * 86400000; }).map(function (k) {
+      return { key: "noreply:" + k.slice(0, 180), text: mailText(d[k].to, d[k].subj), n: Math.floor((now - d[k].at) / 86400000) };
+    }).filter(function (x) { return x.n >= 1; });
   }
   function pending(rule) {
     return (rule && rule["do"] || []).filter(function (a) { return a.a !== "notify" && !OUT[a.a] && !LOCAL[a.a] && !SELF[a.a] && !TIDY[a.a]; });
@@ -1385,7 +1464,8 @@
     templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
     TIDY: TIDY, KINDS: KINDS.slice(), kindOf: kindOf, cleanSub: cleanSub, dirSpec: dirSpec, pickDir: pickDir, fits: fits, destSub: destSub,
     tidyRank: tidyRank, quiet: quiet, dirShown: dirShown, subShown: subShown, ARCHIVE_RUN: ARCHIVE_RUN, ARCHIVE_DEF: ARCHIVE_DEF,
-    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, validYmd: validYmd, dueItem: dueItem, todoMade: todoMade, todoOpenList: todoOpenList, OPEN_MAX: OPEN_MAX, OPEN_DEF: OPEN_DEF, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
+    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, validYmd: validYmd, mailMask: mailMask, mailText: mailText, awaitAdd: awaitAdd, awaitReply: awaitReply,
+    noReplyList: noReplyList, AWAIT_KEY: AWAIT_KEY, WAIT_MAX: WAIT_MAX, WAIT_DEF: WAIT_DEF, dueItem: dueItem, todoMade: todoMade, todoOpenList: todoOpenList, OPEN_MAX: OPEN_MAX, OPEN_DEF: OPEN_DEF, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (root) root.OrosAutoCore = API;

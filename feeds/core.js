@@ -58,11 +58,13 @@
     if (x.username || x.password) return "";
     var host = x.hostname.toLowerCase();
     if (!/^[a-z0-9.-]+$/.test(host) || host.indexOf(".") < 0) return "";
+    var keep = PAGE_HASH_KEEP.test(x.hash) ? x.hash : "";     // R2: #oros-pick=… / #oros-watch
     x.hash = "";
-    var out = x.href;
+    var out = x.href + keep;
     if (out.length > 2000) return "";
     return out;
   }
+  var PAGE_HASH_KEEP = /^#oros-(pick=[a-z0-9.\/_-]{1,300}|watch)$/;
   function feedId(url) {
     var mu = normMailUrl(url);
     if (mu) return "f" + hash(mu);
@@ -549,6 +551,327 @@
     return out;
   }
 
+  // ---------- 3b. Telegram channels (R1, READER-TG) ----------
+  // A public channel's web preview, https://t.me/s/<name>, is plain
+  // HTML with the latest ~20 posts: read like a feed, with no account
+  // and no bridge. The feed's address is that page; parseFeed calls
+  // this parser when the text is HTML from it.
+  var TG_RESERVED = /^(joinchat|addstickers|addemoji|addtheme|addlist|share|proxy|socks|login|setlanguage|contact|invoice|confirmphone|boost|iv|s)$/i;
+  // Any t.me / telegram.me address of a channel → its name, else "".
+  function telegramName(u) {
+    var x;
+    try { x = new URL(normUrl(u)); } catch (e) { return ""; }
+    if (!/^(t\.me|telegram\.me|telegram\.dog)$/i.test(x.hostname.replace(/^www\./i, ""))) return "";
+    var seg = x.pathname.split("/").filter(Boolean);
+    if (seg[0] === "s") seg.shift();
+    var name = seg[0] || "";
+    if (!/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(name) || TG_RESERVED.test(name)) return "";
+    return name;
+  }
+  function telegramFeedUrl(name) { return "https://t.me/s/" + name; }
+  function isTelegramPage(u) {
+    var x;
+    try { x = new URL(normUrl(u)); } catch (e) { return false; }
+    return x.hostname === "t.me" && /^\/s\/[A-Za-z][A-Za-z0-9_]{3,31}\/?$/.test(x.pathname);
+  }
+  // The markup inside the first element whose class list has cls,
+  // nesting counted (Telegram nests <div>s inside the text block).
+  function innerOf(html, tag, cls, from) {
+    var re = new RegExp("<" + tag + "\\b[^>]*\\bclass\\s*=\\s*[\"'][^\"']*\\b" + cls + "\\b[^\"']*[\"'][^>]*>", "ig");
+    re.lastIndex = from || 0;
+    var m = re.exec(html);
+    if (!m) return null;
+    var start = m.index + m[0].length, depth = 1, tagRe = new RegExp("<(/?)" + tag + "\\b[^>]*>", "ig"), t;
+    tagRe.lastIndex = start;
+    while ((t = tagRe.exec(html))) {
+      if (t[1]) { if (--depth === 0) return { open: m[0], html: html.slice(start, t.index), end: tagRe.lastIndex }; }
+      else if (!/\/\s*>$/.test(t[0])) depth++;
+    }
+    return { open: m[0], html: html.slice(start), end: html.length };
+  }
+  function cssBg(s) {
+    var m = /background-image\s*:\s*url\(\s*['"]?([^'")]+)['"]?\s*\)/i.exec(String(s || ""));
+    return m ? decodeEntities(m[1]) : "";
+  }
+  function metaProp(html, prop) {
+    var re = /<meta\b([^>]*)>/gi, m;
+    while ((m = re.exec(html))) {
+      var a = parseAttrs(m[1]);
+      if ((a.property || a.name) === prop) return a.content || "";
+    }
+    return "";
+  }
+  function parseTelegram(html, pageUrl) {
+    html = String(html || "");
+    var name = telegramName(pageUrl);
+    if (!name || html.indexOf("tgme_widget_message") < 0 && html.indexOf("tgme_channel_info") < 0) return null;
+    var site = "https://t.me/" + name;
+    var head = innerOf(html, "div", "tgme_channel_info_header_title");
+    var out = {
+      kind: "telegram",
+      title: clip(oneLine(textOf(head ? head.html : "") || decodeEntities(metaProp(html, "og:title")) || name), 300),
+      site: site,
+      desc: clip(oneLine(textOf((innerOf(html, "div", "tgme_channel_info_description") || {}).html || "") || decodeEntities(metaProp(html, "og:description"))), 500),
+      icon: httpUrl(decodeEntities(metaProp(html, "og:image"))),
+      ttl: 0,
+      items: []
+    };
+    var parts = html.split(/<div\b[^>]*\bclass\s*=\s*["'][^"']*\btgme_widget_message_wrap\b/i).slice(1);
+    parts.forEach(function (p) {
+      var pm = /\bdata-post\s*=\s*["']([A-Za-z0-9_]+\/\d+)["']/.exec(p);
+      if (!pm) return;
+      var link = "https://t.me/" + pm[1];
+      var text = innerOf(p, "div", "js-message_text");
+      var body = text ? text.html : "";
+      var img = "";
+      var photo = /<a\b[^>]*\bclass\s*=\s*["'][^"']*\btgme_widget_message_photo_wrap\b[^>]*>/i.exec(p);
+      if (photo) img = cssBg(photo[0]);
+      if (!img) { var vt = /<i\b[^>]*\bclass\s*=\s*["'][^"']*\btgme_widget_message_video_thumb\b[^>]*>/i.exec(p); if (vt) img = cssBg(vt[0]); }
+      if (!img) { var lp = /<i\b[^>]*\bclass\s*=\s*["'][^"']*\blink_preview_(?:right_)?image\b[^>]*>/i.exec(p); if (lp) img = cssBg(lp[0]); }
+      img = httpUrl(img);
+      var vid = /<video\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(p);
+      var preview = innerOf(p, "a", "tgme_widget_message_link_preview");
+      if (preview) {
+        var ph = /\bhref\s*=\s*["']([^"']+)["']/i.exec(preview.open);
+        var pt = innerOf(preview.html, "div", "link_preview_title");
+        var pd = innerOf(preview.html, "div", "link_preview_description");
+        var href = ph ? httpUrl(absUrl(decodeEntities(ph[1]), link)) : "";
+        if (href) body += "<blockquote><p><a href=\"" + escHtml(href) + "\">" + escHtml(oneLine(textOf(pt ? pt.html : "")) || href) + "</a></p>" +
+          (pd ? "<p>" + escHtml(oneLine(textOf(pd.html))) + "</p>" : "") + "</blockquote>";
+      }
+      if (img) body = "<p><img src=\"" + escHtml(img) + "\" alt=\"\"></p>" + body;
+      var tm = /<time\b[^>]*\bdatetime\s*=\s*["']([^"']+)["']/i.exec(p);
+      var au = innerOf(p, "a", "tgme_widget_message_owner_name") || innerOf(p, "span", "tgme_widget_message_from_author");
+      var first = textOf(String(text ? text.html : "").split(/<br\b[^>]*>/i)[0]);
+      out.items.push(finishItem({
+        key: link,
+        title: clip(first, 120) + (first.length > 120 ? "…" : ""),
+        plain: true,
+        link: link,
+        date: tm ? parseDate(decodeEntities(tm[1])) : 0,
+        author: au ? textOf(au.html) : "",
+        html: body,
+        img: img,
+        enc: vid ? enclosureOf([{ url: decodeEntities(vid[1]), type: "video/mp4" }], link) : null
+      }, link));
+    });
+    // The page lists the oldest first; the newest first like a feed.
+    out.items.reverse();
+    if (out.items.length > MAX_ITEMS) out.items.length = MAX_ITEMS;
+    return out;
+  }
+
+  // ---------- 3c. Feeds made from a page (R2, READER-PAGE) ----------
+  // A page without a feed becomes one: the user picks a group of
+  // links (the articles) and the Reader remembers its pattern; or the
+  // page is watched and each change becomes an article. Both live in
+  // the feed's address, so they sync like any feed and the server sees
+  // only the page: https://site/page#oros-pick=<pattern> or
+  // https://site/page#oros-watch (the fragment is never sent).
+  var PAGE_HASH = /#oros-(pick|watch)(?:=([^#]*))?$/;
+  var SIG_MAX = 300;
+  function pageFeedUrl(pageUrl, kind, sig) {
+    var n = normUrl(pageUrl);
+    if (!n || (kind !== "pick" && kind !== "watch")) return "";
+    if (kind === "pick") {
+      if (typeof sig !== "string" || !sig || sig.length > SIG_MAX || !/^[a-z0-9.\/_-]+$/.test(sig)) return "";
+      return n + "#oros-pick=" + sig;
+    }
+    return n + "#oros-watch";
+  }
+  // → { page, kind: "pick" | "watch", sig } or null
+  function parsePageUrl(u) {
+    u = String(u || "");
+    var m = PAGE_HASH.exec(u);
+    if (!m) return null;
+    var page = normUrl(u.slice(0, m.index));
+    if (!page) return null;
+    var full = pageFeedUrl(page, m[1], m[2] || "");
+    return full && full === page + m[0] ? { page: page, kind: m[1], sig: m[1] === "pick" ? m[2] : "" } : null;
+  }
+  function isPageFeed(f) { return !!(f && parsePageUrl(f.url)); }
+
+  // A small, lenient HTML tree: void elements, implied closes of <p>
+  // and <li>, script/style/template/svg skipped whole. No DOM needed.
+  var VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
+  var SKIP = /^(script|style|template|noscript|svg|math|iframe|object|select|textarea)$/;
+  function htmlTree(s) {
+    s = String(s || "").slice(0, 3 * 1024 * 1024);
+    var top = { n: "#root", a: {}, c: [], p: null }, cur = top, i = 0, n = s.length, count = 0;
+    while (i < n && count < 60000) {
+      var lt = s.indexOf("<", i);
+      if (lt < 0) { cur.c.push(decodeEntities(s.slice(i))); break; }
+      if (lt > i) cur.c.push(decodeEntities(s.slice(i, lt)));
+      if (s.startsWith("<!--", lt)) { var ce = s.indexOf("-->", lt + 4); i = ce < 0 ? n : ce + 3; continue; }
+      if (s[lt + 1] === "!" || s[lt + 1] === "?") { var de = s.indexOf(">", lt); i = de < 0 ? n : de + 1; continue; }
+      var m = /^<(\/?)([a-zA-Z][\w:-]*)/.exec(s.slice(lt, lt + 64));
+      if (!m) { cur.c.push("<"); i = lt + 1; continue; }
+      var p = lt + m[0].length, q = "";
+      while (p < n) { var ch = s[p]; if (q) { if (ch === q) q = ""; } else if (ch === "\"" || ch === "'") q = ch; else if (ch === ">") break; p++; }
+      var name = m[2].toLowerCase();
+      i = p + 1;
+      if (m[1]) {
+        for (var k = cur; k && k !== top; k = k.p) if (k.n === name) { cur = k.p; break; }
+        continue;
+      }
+      if (SKIP.test(name)) {
+        var end = s.toLowerCase().indexOf("</" + name, i);
+        i = end < 0 ? n : (s.indexOf(">", end) + 1 || n);
+        continue;
+      }
+      if ((name === "p" || name === "li") && cur.n === name) cur = cur.p;
+      var node = { n: name, a: parseAttrs(s.slice(lt + m[0].length, p).replace(/\/\s*$/, "")), c: [], p: cur };
+      cur.c.push(node);
+      count++;
+      if (!VOID.test(name) && !/\/\s*$/.test(s.slice(lt, p))) cur = node;
+    }
+    return top;
+  }
+  function walk(node, fn) {
+    for (var i = 0; i < node.c.length; i++) { var k = node.c[i]; if (typeof k !== "string") { if (fn(k) !== false) walk(k, fn); } }
+  }
+  function nodeText(node) {
+    var out = "";
+    (function go(x) {
+      for (var i = 0; i < x.c.length; i++) {
+        var k = x.c[i];
+        if (typeof k === "string") out += k;
+        else { if (/^(br|p|div|li|h[1-6]|tr|td|section|article)$/.test(k.n)) out += " "; go(k); }
+      }
+    })(node);
+    return oneLine(out);
+  }
+  function stepOf(node) {
+    var cls = String(node.a["class"] || "").toLowerCase().split(/\s+/).map(function (c) { return c.replace(/[0-9]+/g, "").replace(/[^a-z_-]/g, ""); })
+      .filter(function (c) { return c.length > 1; })[0] || "";
+    return node.n.replace(/[^a-z0-9]/g, "") + (cls ? "." + cls : "");
+  }
+  function sigOf(a) {
+    var steps = [], x = a;
+    for (var d = 0; d < 4 && x && x.n !== "#root" && x.n !== "body"; d++, x = x.p) steps.unshift(stepOf(x));
+    return clip(steps.join("/"), SIG_MAX);
+  }
+  function inChrome(a) {
+    for (var x = a.p; x; x = x.p) {
+      if (/^(nav|header|footer|aside|form)$/.test(x.n)) return true;
+      var r = String(x.a.role || "");
+      if (/^(navigation|banner|contentinfo)$/.test(r)) return true;
+    }
+    return false;
+  }
+  function headingIn(node) {
+    var h = null;
+    walk(node, function (k) { if (!h && /^h[1-6]$/.test(k.n)) { h = k; return false; } });
+    return h;
+  }
+  // Every link of the page with its pattern.
+  function pageLinks(tree, base) {
+    var out = [];
+    walk(tree, function (k) {
+      if (k.n !== "a" || !k.a.href) return;
+      var link = httpUrl(absUrl(k.a.href, base));
+      if (!link || inChrome(k)) return;
+      var h = headingIn(k);
+      var title = clip(nodeText(h || k), 300);
+      out.push({ node: k, sig: sigOf(k), link: link, title: title });
+    });
+    return out;
+  }
+  // The groups of links that look like a list of articles, best first.
+  // → [{ sig, n, samples: [title] }]
+  function linkGroups(html, pageUrl) {
+    var base = normUrl(pageUrl), groups = {};
+    pageLinks(htmlTree(html), base).forEach(function (l) {
+      if (l.title.length < 12 || l.link.replace(/#.*$/, "") === base) return;
+      var g = groups[l.sig] || (groups[l.sig] = { sig: l.sig, links: {}, titles: [], len: 0 });
+      if (g.links[l.link]) return;
+      g.links[l.link] = 1;
+      g.titles.push(l.title);
+      g.len += Math.min(l.title.length, 90);
+    });
+    return Object.keys(groups).map(function (k) { return groups[k]; })
+      .filter(function (g) { return g.titles.length >= 3 && /^a(\.|$)/.test(g.sig.split("/").pop()); })
+      .map(function (g) { return { sig: g.sig, n: g.titles.length, score: g.len, samples: g.titles.slice(0, 3) }; })
+      .sort(function (x, y) { return y.score - x.score || cmpStr(x.sig, y.sig); })
+      .slice(0, 6)
+      .map(function (g) { return { sig: g.sig, n: g.n, samples: g.samples }; });
+  }
+  // The block one article fills: up from the link while the next
+  // block holds no other link of the group.
+  function boxOf(node, member) {
+    var box = node;
+    for (var d = 0; d < 6 && box.p && box.p.n !== "#root" && box.p.n !== "body"; d++) {
+      var others = 0;
+      walk(box.p, function (k) { if (k !== node && member(k)) others++; return others === 0; });
+      if (others) break;
+      box = box.p;
+    }
+    return box;
+  }
+  // A watched page's text then and now → what changed, line by line.
+  function pageDiff(before, after) {
+    var a = String(before || "").split("\n").filter(Boolean), b = String(after || "").split("\n").filter(Boolean);
+    var inA = {}, inB = {};
+    a.forEach(function (l) { inA[l] = 1; });
+    b.forEach(function (l) { inB[l] = 1; });
+    return { added: b.filter(function (l) { return !inA[l]; }).slice(0, 200), removed: a.filter(function (l) { return !inB[l]; }).slice(0, 200) };
+  }
+  function parsePageFeed(html, feedUrl) {
+    var pu = parsePageUrl(feedUrl);
+    if (!pu) return null;
+    var tree = htmlTree(html);
+    var t = null;
+    walk(tree, function (k) { if (!t && k.n === "title") { t = k; return false; } });
+    var title = clip(oneLine(decodeEntities(metaProp(html, "og:title")) || (t ? nodeText(t) : "")) || siteOf(pu.page), 300);
+    var out = { kind: pu.kind === "pick" ? "page" : "watch", title: title, site: pu.page,
+                desc: clip(oneLine(decodeEntities(metaProp(html, "og:description") || metaProp(html, "description"))), 500),
+                icon: "", ttl: 0, items: [] };
+    if (pu.kind === "watch") {
+      var body = null;
+      walk(tree, function (k) { if (!body && (k.n === "main" || k.a.role === "main" || k.n === "article")) { body = k; return false; } });
+      if (!body) walk(tree, function (k) { if (!body && k.n === "body") { body = k; return false; } });
+      // the page's text without its menus, header and footer
+      var lines = [];
+      (function go(x) {
+        x.c.forEach(function (k) {
+          if (typeof k === "string") return;
+          if (/^(nav|header|footer|aside|form|button)$/.test(k.n)) return;
+          if (/^(p|li|h[1-6]|td|th|dt|dd|blockquote|pre|figcaption)$/.test(k.n)) { var s = nodeText(k); if (s) lines.push(clip(s, 2000)); return; }
+          go(k);
+        });
+      })(body || tree);
+      if (!lines.length && body) lines = [clip(nodeText(body), 20000)];
+      var text = lines.join("\n").slice(0, 100000);
+      out.text = text;
+      out.items.push(finishItem({ key: "v:" + hash(text), title: title, plain: true, link: pu.page, date: 0,
+        html: lines.slice(0, 400).map(function (l) { return "<p>" + escHtml(l) + "</p>"; }).join("") }, pu.page));
+      return out;
+    }
+    var links = pageLinks(tree, pu.page).filter(function (l) { return l.sig === pu.sig && l.title; });
+    var member = {}, nodes = [];
+    links.forEach(function (l) { nodes.push(l.node); });
+    function isMember(k) { return nodes.indexOf(k) >= 0; }
+    links.forEach(function (l) {
+      if (member[l.link] || out.items.length >= MAX_ITEMS) return;
+      member[l.link] = 1;
+      var box = boxOf(l.node, isMember);
+      var tm = null, img = null;
+      walk(box, function (k) {
+        if (!tm && k.n === "time") tm = k;
+        if (!img && k.n === "img" && (k.a.src || k.a["data-src"])) img = k;
+      });
+      var snip = nodeText(box);
+      if (snip.indexOf(l.title) === 0) snip = snip.slice(l.title.length).trim();
+      out.items.push(finishItem({
+        key: l.link, title: l.title, plain: true, link: l.link,
+        date: tm ? parseDate(tm.a.datetime || nodeText(tm)) : 0,
+        html: snip ? "<p>" + escHtml(clip(snip, 1000)) + "</p>" : "",
+        img: img ? httpUrl(absUrl(img.a["data-src"] || img.a.src, pu.page)) : ""
+      }, pu.page));
+    });
+    return out;
+  }
+
   // text → feed object, or null when it is not a feed.
   function parseFeed(text, baseUrl, now) {
     text = String(text || "");
@@ -574,6 +897,8 @@
         }
       }
     }
+    if (parsePageUrl(baseUrl)) out = parsePageFeed(text, baseUrl);
+    else if (!out && isTelegramPage(baseUrl)) out = parseTelegram(text, baseUrl);
     if (!out) return null;
     // An item dated in the future (bad clock, scheduled post) would stay
     // on top for ever: it counts as published when seen.
@@ -639,12 +964,24 @@
     var x;
     try { x = new URL(normUrl(pageUrl)); } catch (e) { return []; }
     var host = x.hostname.replace(/^(www|m|old|new)\./, ""), path = x.pathname.replace(/\/+$/, ""), out = [];
-    function add(u, title) { var n = normUrl(u); if (n && out.every(function (o) { return o.url !== n; })) out.push({ url: n, title: title || "", src: "rule", rank: 1 }); }
+    function add(u, title, tag) {
+      var n = normUrl(u);
+      if (n && out.every(function (o) { return o.url !== n; })) out.push({ url: n, title: title || "", src: "rule", rank: 1, tag: tag || "" });
+    }
     var seg = path.split("/").filter(Boolean);
-    if (/(^|\.)youtube\.com$/.test(host)) {
-      if (seg[0] === "channel" && /^UC[\w-]{10,}$/.test(seg[1] || "")) add("https://www.youtube.com/feeds/videos.xml?channel_id=" + seg[1]);
+    var tg = telegramName(pageUrl);
+    if (tg) {
+      add(telegramFeedUrl(tg), "", "telegram");
+    } else if (/(^|\.)youtube\.com$/.test(host) || host === "youtu.be") {
+      if (seg[0] === "channel" && /^UC[\w-]{10,}$/.test(seg[1] || "")) youtubeChannel(seg[1]).forEach(function (c) { add(c.url, "", c.tag); });
+      if (seg[0] === "user" && /^[\w.-]{2,60}$/.test(seg[1] || "")) add("https://www.youtube.com/feeds/videos.xml?user=" + seg[1]);
       var list = x.searchParams.get("list");
-      if (list && /^[\w-]{10,}$/.test(list)) add("https://www.youtube.com/feeds/videos.xml?playlist_id=" + list);
+      if (list && /^[\w-]{10,}$/.test(list)) add("https://www.youtube.com/feeds/videos.xml?playlist_id=" + list, "", "yt-list");
+    } else if (host === "tumblr.com") {
+      var tb = seg[0] === "blog" && seg[1] === "view" ? seg[2] : seg[0];
+      if (/^[a-z0-9-]{1,32}$/i.test(tb || "") && !/^(dashboard|explore|tagged|search|settings|login|register|blog)$/i.test(tb)) add("https://" + tb.toLowerCase() + ".tumblr.com/rss");
+    } else if (host === "open.substack.com" && seg[0] === "pub" && /^[a-z0-9-]{1,63}$/i.test(seg[1] || "")) {
+      add("https://" + seg[1].toLowerCase() + ".substack.com/feed");
     } else if (/(^|\.)reddit\.com$/.test(host)) {
       if (/^(r|user|u)$/.test(seg[0] || "") && seg[1]) {
         var p = "/" + (seg[0] === "u" ? "user" : seg[0]) + "/" + seg[1];
@@ -680,7 +1017,35 @@
     }
     // Mastodon (and other ActivityPub servers): https://host/@user
     if (!out.length && seg.length === 1 && /^@[\w.]+$/.test(seg[0])) add(x.origin + "/" + seg[0] + ".rss");
+    // Lemmy communities and people; PeerTube channels and accounts
+    // (both write /c/<name>: the one that answers a feed wins)
+    if (!out.length && seg.length >= 2 && /^[\w.@-]{1,120}$/.test(seg[1])) {
+      var nm = encodeURIComponent(seg[1]);
+      if (seg[0] === "c" || seg[0] === "u") add(x.origin + "/feeds/" + seg[0] + "/" + nm + ".xml?sort=New");
+      if (seg[0] === "c" || seg[0] === "video-channels") add(x.origin + "/feeds/videos.xml?videoChannelName=" + nm);
+      if (seg[0] === "a" || seg[0] === "accounts") add(x.origin + "/feeds/videos.xml?accountName=" + nm);
+    }
+    // Pixelfed: https://host/<user> → /users/<user>.atom
+    if (!out.length && /(^|\.)pixelfed\.|^pixel\./.test(host) && seg.length === 1 && /^[\w.-]{1,30}$/.test(seg[0])) add(x.origin + "/users/" + seg[0] + ".atom");
     return out;
+  }
+
+  // YouTube: a channel's feed, and the same channel without Shorts and
+  // with Shorts only (its "UULF" and "UUSH" upload playlists).
+  function youtubeChannel(id) {
+    var rest = id.slice(2);
+    return [{ url: "https://www.youtube.com/feeds/videos.xml?channel_id=" + id, tag: "yt-all" },
+            { url: "https://www.youtube.com/feeds/videos.xml?playlist_id=UULF" + rest, tag: "yt-long" },
+            { url: "https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH" + rest, tag: "yt-shorts" }];
+  }
+  // A YouTube page (@handle, /c/, a video, a Short) → its channel id, or "".
+  function youtubeChannelIn(html) {
+    html = String(html || "").slice(0, 2000000);
+    var res = [/<meta\b[^>]*itemprop\s*=\s*["'](?:identifier|channelId)["'][^>]*content\s*=\s*["'](UC[\w-]{20,24})["']/i,
+               /<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*href\s*=\s*["']https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{20,24})["']/i,
+               /"externalId"\s*:\s*"(UC[\w-]{20,24})"/, /"channelId"\s*:\s*"(UC[\w-]{20,24})"/];
+    for (var i = 0; i < res.length; i++) { var m = res[i].exec(html); if (m) return m[1]; }
+    return "";
   }
 
   // Last resort: the usual places, on the page's folder and the site root.
@@ -774,7 +1139,10 @@
     sort: { def: "new", ok: function (v) { return v === "new" || v === "old"; } },
     relay: { def: "", ok: function (v) { return v === "" || normRelayUrl(v) === v; } },
     view: { def: "list", ok: function (v) { return v === "list" || v === "cards" || v === "mag"; } },
-    dedup: { def: 1, ok: function (v) { return v === 0 || v === 1; } }
+    dedup: { def: 1, ok: function (v) { return v === 0 || v === 1; } },
+    starter: { def: 0, ok: function (v) { return isInt(v) && v >= 0 && v <= 1000; } },
+    // R1: the user's own RSSHub / RSS-Bridge (sources.js normBridge form)
+    bridge: { def: "", ok: function (v) { return v === "" || (typeof v === "string" && v.length <= 300 && /^https?:\/\/[^\s?#]+$/i.test(v) && !/\/$/.test(v)); } }
   };
 
   function normRelayUrl(u) {
@@ -1060,6 +1428,108 @@
     });
   }
 
+  // ---------- 6b. Starter feeds (STARTER-1, Chris 2026-12-24) ----------
+  // Every Reader starts with the feeds of the projects orOS comes from,
+  // in one folder; each feed's title carries its language. Added once
+  // per account: the synced setting "starter" says up to which list
+  // version this account has had them (a new entry gets a higher
+  // `since`, so a later release adds only what is new). The folder id
+  // is fixed and every added record carries the fixed stamp STARTER_M
+  // (1, older than any real change), so two devices adding them write
+  // the same records, and any unsubscribe, folder delete or edit, even
+  // one from before this list existed, wins over them on every device
+  // for good. "Add again" (restoreStarter)
+  // stamps them now, like a new subscription.
+  var STARTER_VER = 1;
+  var STARTER_M = 1;
+  var STARTER_FOLDER = "dorosmakers";
+  var STARTER_NAME = { en: "From the orOS makers", el: "Από τους δημιουργούς του orOS" };
+  // The feeds of each project in the person's language (orOS's language
+  // when they are added); a project without one in that language gives
+  // its English one (the GitHub releases), and one only in Greek is
+  // left out for someone who does not read Greek.
+  // Never listed (Chris 2026-12-25): Frigoplus and Thebabyland (no RSS wanted),
+  // Tablo until its first games are published (its feed stays unlisted).
+  var STARTER_NEVER = ["frigoplus", "thebabyland", "tablo"];
+  var STARTER = [
+    { p: "oros", lang: "en", url: "https://useoros.online/whatsnew/en.xml", title: "orOS · EN", site: "https://useoros.online/", since: 1 },
+    { p: "oros", lang: "el", url: "https://useoros.online/whatsnew/el.xml", title: "orOS · EL", site: "https://useoros.online/", since: 1 },
+    { p: "null", lang: "en", url: "https://nulljsfx.tech/whatsnew/en.xml", title: "NULL JSFX · EN", site: "https://nulljsfx.tech/", since: 1 },
+    { p: "null", lang: "el", url: "https://nulljsfx.tech/whatsnew/el.xml", title: "NULL JSFX · EL", site: "https://nulljsfx.tech/", since: 1 },
+    { p: "koulaxizis", lang: "el", url: "https://koulaxizis.gr/feed.xml", title: "koulaxizis.gr · EL", site: "https://koulaxizis.gr/", since: 1 },
+    { p: "glarolykoi", lang: "el", url: "https://glarolykoi.net/feed/", title: "Γλαρόλυκοι · EL", site: "https://glarolykoi.net/", since: 1 },
+    { p: "noxpress", lang: "en", url: "https://github.com/koulaxizis/noxpress/releases.atom", title: "Noxpress · EN", site: "https://noxpress.tech/", since: 1 },
+    { p: "soffitta", lang: "en", url: "https://github.com/koulaxizis/soffitta/releases.atom", title: "Soffitta · EN", site: "https://soffitta.site/", since: 1 },
+    { p: "waymark", lang: "en", url: "https://github.com/koulaxizis/waymark/releases.atom", title: "Waymark · EN", site: "https://waymarked.site/", since: 1 }
+  ];
+  // The entries for this language: each project's own, else its English one.
+  function starterFor(lang) {
+    var by = {};
+    STARTER.forEach(function (x) { (by[x.p] = by[x.p] || []).push(x); });
+    var out = [];
+    STARTER.forEach(function (x) {
+      var list = by[x.p];
+      if (!list) return;
+      delete by[x.p];
+      var mine = list.filter(function (y) { return y.lang === lang; });
+      out = out.concat(mine.length ? mine : list.filter(function (y) { return y.lang === "en"; }));
+    });
+    return out;
+  }
+  // RELAY-MAKERS (Chris 2026-12-25): the makers' own sites (and their
+  // GitHub pages) may be read through orOS's shared relay without a
+  // relay of one's own, so their feeds work from the first open; it is
+  // the makers' relay and the makers' sites, so nothing about other
+  // reading reaches anyone. Every other site still needs a relay of
+  // one's own (Settings › Connected services › orOS relay).
+  var MAKERS_HOSTS = ["useoros.online", "nulljsfx.tech", "koulaxizis.gr", "glarolykoi.net", "noxpress.tech", "soffitta.site",
+                      "waymarked.site", "tablogames.online", "lexifly.gr"];
+  function makersUrl(u) {
+    var x;
+    try { x = new URL(String(u)); } catch (e) { return false; }
+    if (x.protocol !== "https:" || x.username || x.password || (x.port && x.port !== "443")) return false;
+    var h = x.hostname.toLowerCase().replace(/^www\./, "");
+    if (h === "github.com") return /^\/koulaxizis\/[A-Za-z0-9._-]+\/(releases|tags|commits)(\/[A-Za-z0-9._-]*)?\.atom$/.test(x.pathname);
+    return MAKERS_HOSTS.indexOf(h) >= 0;
+  }
+  function starterName(lang) { return STARTER_NAME[lang] || STARTER_NAME.en; }
+  // data → true when it changed. Adds the entries newer than the
+  // account's "starter" version that are not here and not removed
+  // since, then records the version.
+  function seedStarter(data, lang) {
+    var have = setting(data, "starter");
+    if (have >= STARTER_VER) return false;
+    addStarter(data, lang, STARTER_M, function (x) { return x.since > have; }, true);
+    data.set.starter = { v: STARTER_VER, m: Math.max(STARTER_M, data.set.starter ? data.set.starter.m + 1 : 0) };
+    return true;
+  }
+  // The "Add again" button: every starter feed not here, stamped now
+  // (newer than its tombstone). → number of feeds added.
+  function restoreStarter(data, lang, now) {
+    return addStarter(data, lang, now, function () { return true; }, false);
+  }
+  function addStarter(data, lang, m, want, keepTombs) {
+    var list = starterFor(lang).filter(want), added = 0;
+    if (!list.length) return 0;
+    var folder = folderById(data, STARTER_FOLDER);
+    var ftomb = data.tombs["d:" + STARTER_FOLDER] || 0;
+    var fid = "";
+    if (folder) fid = folder.id;
+    else if (!(keepTombs && ftomb >= m) && data.folders.length < MAX_FOLDERS) {
+      data.folders.push({ id: STARTER_FOLDER, name: starterName(lang), ord: 1000, m: Math.max(m, ftomb + 1) });
+      fid = STARTER_FOLDER;
+    }
+    list.forEach(function (x) {
+      var id = feedId(x.url), tomb = data.tombs["f:" + id] || 0;
+      if (!id || feedById(data, id) || data.feeds.length >= MAX_FEEDS) return;
+      if (keepTombs && tomb >= m) return;            // removed by the person: stays removed
+      data.feeds.push({ id: id, url: x.url, title: x.title, site: x.site, folder: fid, img: -1, full: 0,
+                        m: Math.max(m, tomb + 1) });
+      added++;
+    });
+    return added;
+  }
+
   function newId(prefix, now, rnd) {
     var r = (rnd !== undefined ? rnd : Math.random()).toString(36).slice(2, 10);
     while (r.length < 6) r += "0";
@@ -1228,12 +1698,17 @@
     decodeBytes: decodeBytes, b64ToBytes: b64ToBytes,
     parseXml: parseXml, parseFeed: parseFeed, looksLikeFeed: looksLikeFeed,
     discover: discover, platformFeeds: platformFeeds, guessFeeds: guessFeeds,
+    pageFeedUrl: pageFeedUrl, parsePageUrl: parsePageUrl, isPageFeed: isPageFeed, linkGroups: linkGroups, parsePageFeed: parsePageFeed, pageDiff: pageDiff,
+    telegramName: telegramName, telegramFeedUrl: telegramFeedUrl, isTelegramPage: isTelegramPage, parseTelegram: parseTelegram,
+    youtubeChannel: youtubeChannel, youtubeChannelIn: youtubeChannelIn,
     parseOpml: parseOpml, buildOpml: buildOpml,
     DATA_VER: DATA_VER, KEEP_DAYS: KEEP_DAYS, MAX_FEEDS: MAX_FEEDS, MAX_SAVED: MAX_SAVED,
     emptyData: emptyData, merge: merge, normRelayUrl: normRelayUrl, normFeed: normFeed, normSaved: normSaved,
     setting: setting, putSetting: putSetting, feedById: feedById, folderById: folderById, savedById: savedById,
     sortFolders: sortFolders, isRead: isRead, markItems: markItems, markAllBefore: markAllBefore, compact: compact,
     newId: newId, nextDelay: nextDelay,
+    STARTER: STARTER, STARTER_NEVER: STARTER_NEVER, STARTER_VER: STARTER_VER, STARTER_M: STARTER_M, STARTER_FOLDER: STARTER_FOLDER,
+    seedStarter: seedStarter, restoreStarter: restoreStarter, starterName: starterName, starterFor: starterFor, makersUrl: makersUrl, MAKERS_HOSTS: MAKERS_HOSTS,
     MAX_TAGS: MAX_TAGS, MAX_RULES: MAX_RULES, MAX_ITEM_TAGS: MAX_ITEM_TAGS,
     normTag: normTag, normRule: normRule, fold: fold, parseQuery: parseQuery, emptyQuery: emptyQuery,
     matchQuery: matchQuery, ruleMatches: ruleMatches, ruleActions: ruleActions, notifyFor: notifyFor, applyRuleRead: applyRuleRead,

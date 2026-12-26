@@ -160,3 +160,26 @@ test("the shell runs file steps by itself on this computer, waits out the cap, a
   assert.match(html, /id="pc-moves"/);
   assert.match(html, /<datalist id="dir-list">/);
 });
+
+test("Gate's propose_rule can write file rules (FILES-1)", () => {
+  global.OrosAutomationsCore = require("../automations/core.js");
+  const A = require("../assistant/core.js");
+  const m = A.normRule({ name: "Λήψεις ανά είδος", when: { type: "event", event: "bridge.file", folder: "Downloads|Λήψεις" },
+    steps: [{ "do": "move", subfolder: "{kind}", kinds: ["doc", "img", "nope"], words: ["invoice"], top_only: true }, { "do": "verify" }] });
+  assert.ok(m.ok, m.err);
+  assert.equal(m.rule.on, false);
+  assert.deepEqual(m.rule["do"][0], { a: "move", dir: "", sub: "{kind}", kinds: ["doc", "img"], words: ["invoice"], top: true, lang: "el" });
+  assert.deepEqual(m.rule["do"][1], { a: "verify" });
+  const c = A.normRule({ name: "Copy renders", when: { type: "event", event: "bridge.file", folder: "Renders" },
+    steps: [{ "do": "move", folder: "Music", subfolder: "{renders}", copy: true }] });
+  assert.ok(c.ok, c.err);
+  assert.equal(c.rule["do"][0].copy, true);
+  // a move needs a bridge event; archive needs a clock; a move nowhere is refused
+  assert.equal(A.normRule({ name: "x", when: { type: "day", at: "03:30" }, steps: [{ "do": "move", folder: "A", subfolder: "B" }] }).ok, false);
+  assert.match(A.normRule({ name: "x", when: { type: "event", event: "bridge.file" }, steps: [{ "do": "archive", folder: "Downloads" }] }).err, /timed rule/);
+  assert.equal(A.normRule({ name: "x", when: { type: "event", event: "bridge.file" }, steps: [{ "do": "move" }] }).ok, false);
+  assert.equal(A.normRule({ name: "x", when: { type: "event", event: "bridge.file" }, steps: [{ "do": "move", subfolder: "../up" }] }).ok, false);
+  const ar = A.normRule({ name: "Archive", when: { type: "day", at: "03:30" }, steps: [{ "do": "archive", folder: "Downloads|Λήψεις", days: 2 }] });
+  assert.ok(ar.ok, ar.err);
+  assert.deepEqual(ar.rule["do"][0], { a: "archive", dir: "Downloads|Λήψεις", days: 90, sub: "{archive}/{yyyy}" });
+});

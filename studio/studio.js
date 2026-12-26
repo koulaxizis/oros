@@ -122,7 +122,7 @@
       "mc.op.compose": "Compose a part", "th.btn": "Score check…", "th.title": "Score check: {name}", "th.again": "Check again", "th.none": "Nothing to question in this part.", "th.load": "The score check did not load. Try again.", "th.noMidi": "This track has no notes to check.", "th.hint": "Each line is a question for your ears, not a rule. Pick a line to go to its bar.", "th.count": "{n} things to look at.", "th.count1": "1 thing to look at.", "tu.dromos": "Dromos", "tu.noDromos": "None", "tu.findDromos": "Find the dromos", "tu.dromosFound": "The notes fit {d} on {k} ({pct} %).", "tu.noDromosFound": "There are no instrument notes to read the dromos from.", "tu.dromosHint": "With a dromos, the score check lists notes outside it as information.", "dr.major": "major", "dr.minor": "natural minor", "dr.niaventi": "niaventi (harmonic minor)", "dr.rast": "rast", "dr.usak": "usak / kiourdi", "dr.hijaz": "hijaz", "dr.hijazkiar": "hijazkiar", "dr.sabah": "sabah", "dr.pireotikos": "pireotikos", "dr.nikriz": "nikriz", "mc.op.review": "Score check", "ly.btn": "Lyrics…", "ly.title": "Lyrics: {name}", "ly.label": "Lyrics, a line for each sung line", "ly.hint": "One syllable for each note, in time order. Greek words split into syllables by themselves (καρ-διά and μια are sung as one syllable each); a hyphen splits where you want (δι-ά). For other languages put hyphens between syllables (beau-ti-ful). A _ holds the syllable over one more note. Check prosody shows stressed syllables that fall on weaker beats.", "ly.sum": "{s} syllables for {n} notes", "ly.check": "Check prosody", "ly.save": "Save", "ly.saved": "Lyrics saved", "ly.cleared": "Lyrics removed", "mc.a.lyrics": "lyrics (- clears)", "mc.a.feel": "feel (humanize)", "mc.v.tight": "tight", "mc.v.medium": "medium", "mc.v.loose": "loose", "mc.v.lofi": "lo-fi", "mc.v.laiko": "laïko", "mc.a.dromos": "dromos", "mc.a.tonic": "on (C, F#, Bb…)", "mc.a.all": "findings (on = all)", "mc.v.major": "major", "mc.v.minor": "natural minor", "mc.v.niaventi": "niaventi", "mc.v.rast": "rast", "mc.v.usak": "usak / kiourdi", "mc.v.hijaz": "hijaz", "mc.v.hijazkiar": "hijazkiar", "mc.v.sabah": "sabah", "mc.v.pireotikos": "pireotikos", "mc.v.nikriz": "nikriz", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
       "sa.btn": "Make a native instrument…", "sa.what": "What to sample", "sa.what.cur": "The sound set in its window", "sa.what.all": "Every preset of the plugin", "sa.group": "Presets", "sa.allN": "All ({n})", "sa.noGroup": "Without a group", "sa.finding": "Asking the plugin for its presets…", "sa.none": "{name} shows no presets to other programs. Choose each sound in its window and sample it on its own.", "sa.oldBridge": "Every preset needs orOS Bridge 0.13.0 or newer. Update the bridge on this computer and try again.", "sa.estAll": "{p} presets, {n} notes each: at most {time}, about {size} on your disk. Each preset becomes its own instrument.", "sa.hours": "about {n} h", "sa.mins": "about {n} min", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Continue ({k} of {n} done)", "sa.presetAt": "Preset {k} of {n}: {name}", "sa.noteAt": "(note {k} of {n})", "sa.allDone": "{n} instruments made from {name}; they are in your instruments.", "sa.left": "{n} presets made no sound or were refused and were left out.", "sa.paused": "Stopped: {k} of {n} presets are done. Continue picks up with the next one, also after closing Studio.", "sa.title": "Make a native instrument", "sa.hint": "orOS Bridge plays {name} note by note, with the sound you set in its window, and Studio keeps each note as a sample of a new instrument on your orOS disk. It then plays here with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.", "sa.name": "Name", "sa.lo": "Lowest note", "sa.hi": "Highest note", "sa.step": "A note every", "sa.step1": "semitone", "sa.stepN": "{n} semitones", "sa.vel": "Velocity layers", "sa.hold": "Hold each note (s)", "sa.tail": "Release time (s)", "sa.est": "{n} notes, about {min} min, about {mb} MB on your disk.", "sa.stop": "Stop", "sa.go": "Sample", "sa.progress": "Sampling note {k} of {n}…", "sa.saving": "Saving the instrument…", "sa.done": "{name} is ready ({n} samples) and plays on this track; the plugin's slot is off. Undo puts the plugin back.", "sa.stopped": "Stopped. Nothing was saved.", "sa.silent": "The plugin made no sound. Choose a sound in its window (Effects › Window), then try again.", "sa.fail": "The sampling did not work. Try again.",
       "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
-      "tp.fromProject": "New from a template:", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
+      "tp.fromProject": "New from a template:", "demo.label": "Demo songs:", "demo.trap": "Trap", "demo.laiko": "Greek laïko", "demo.ambient": "Ambient", "demo.title": "Demo · {n}", "demo.credit": "Music made in orOS Studio with NULL JSFX. These songs are under CC BY-NC-SA 4.0 (credit, non-commercial, share alike), not MIT: change and share them freely, but not for money.", "demo.fail": "The demo song could not be loaded. Check the connection and try again.", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
       "tp.tooBig": "This is too big for a template.", "tp.max": "At most {n} templates and macros.", "tp.deleted": "«{n}» deleted.", "tp.tracks": "Track templates",
       "tp.projects": "Project templates", "tp.none": "None yet.", "tp.sec": "Templates",
       "tp.hint": "A template keeps tracks with their effects, sends, folders and instruments, without the music.", "mc.btn": "Macros", "mc.title": "Macros and templates",
@@ -154,7 +154,7 @@
       "mx.width": "Width", "mx.phase": "Flip the phase", "mx.clipReset": "Clipped: click to reset", "mx.on": "on", "mx.off": "off",
       "mx.noLoad": "The mixer could not load. Check the connection and try again.",
       // STUDIO-DAW D3 + D4
-      "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
+      "pk.title": "Pocket", "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
       "fxb.favL": "Favourite", "fxb.addSel": "Add to the selected track", "fxb.noTrack": "Select a track first", "fxb.noFav": "No favourites yet: tap ☆ next to an effect.",
       "fxb.hint": "Drag an effect onto a track, a clip, a mixer strip or the master. Double-click, Enter or + adds it to the selected track.",
       "fxb.added": "{fx} added to {to}", "fxb.noMidiClip": "MIDI clips have no clip effects; add it to the track", "fxb.midiOnly": "MIDI effects go on instrument tracks",
@@ -266,7 +266,7 @@
       "toast.writeFail": "The audio could not be written to the orOS disk",
       "toast.tooBig": "{name} is larger than 1 GB", "toast.badFile": "{name} is not audio this browser can read",
       "toast.imported": "Imported: {name}", "toast.maxTracks": "A project has up to {n} tracks",
-      "toast.maxClips": "A project has up to {n} clips", "toast.maxProjects": "You have {n} projects, the most there can be",
+      "toast.maxClips": "A project has up to {n} clips",
       "toast.noClip": "Select a clip first", "toast.noSplit": "Put the playhead inside the clip to split it",
       "toast.clipDeleted": "Clip deleted", "toast.trackDeleted": "Track deleted", "toast.projDeleted": "Project deleted",
       "lic.btn": "Sound info", "lic.title": "Where this sound comes from", "lic.hint": "Write down who made the sound and under which licence, so the song can name them. It stays with the sound on every device.",
@@ -578,7 +578,7 @@
       "mc.op.compose": "Σύνθεση μέρους", "th.btn": "Έλεγχος παρτιτούρας…", "th.title": "Έλεγχος παρτιτούρας: {name}", "th.again": "Έλεγχος ξανά", "th.none": "Τίποτα για συζήτηση σε αυτό το μέρος.", "th.load": "Ο έλεγχος παρτιτούρας δεν φορτώθηκε. Δοκίμασε ξανά.", "th.noMidi": "Αυτό το κανάλι δεν έχει νότες για έλεγχο.", "th.hint": "Κάθε γραμμή είναι ερώτηση για τα αυτιά σου, όχι κανόνας. Διάλεξε μια γραμμή για να πας στο μέτρο της.", "th.count": "{n} σημεία να δεις.", "th.count1": "1 σημείο να δεις.", "tu.dromos": "Δρόμος", "tu.noDromos": "Κανένας", "tu.findDromos": "Βρες τον δρόμο", "tu.dromosFound": "Οι νότες ταιριάζουν στο {d} στο {k} ({pct} %).", "tu.noDromosFound": "Δεν υπάρχουν νότες οργάνων για να βρεθεί ο δρόμος.", "tu.dromosHint": "Με δρόμο, ο έλεγχος παρτιτούρας δείχνει τις νότες έξω από αυτόν ως πληροφορία.", "dr.major": "ματζόρε", "dr.minor": "φυσικό μινόρε", "dr.niaventi": "νιαβέντ (αρμονικό μινόρε)", "dr.rast": "ραστ", "dr.usak": "ουσάκ / κιουρντί", "dr.hijaz": "χιτζάζ", "dr.hijazkiar": "χιτζαζκιάρ", "dr.sabah": "σαμπάχ", "dr.pireotikos": "πειραιώτικο", "dr.nikriz": "νικρίζ", "mc.op.review": "Έλεγχος παρτιτούρας", "ly.btn": "Στίχοι…", "ly.title": "Στίχοι: {name}", "ly.label": "Στίχοι, μια γραμμή για κάθε τραγουδιστή γραμμή", "ly.hint": "Μία συλλαβή για κάθε νότα, με τη σειρά του χρόνου. Οι ελληνικές λέξεις χωρίζονται μόνες τους σε συλλαβές (το καρ-διά και το μια τραγουδιούνται με συνίζηση)· μια παύλα χωρίζει όπου θέλεις (δι-ά). Σε άλλες γλώσσες βάλε παύλες ανάμεσα στις συλλαβές (beau-ti-ful). Ένα _ κρατά τη συλλαβή σε μία ακόμη νότα. Ο Έλεγχος προσωδίας δείχνει τονισμένες συλλαβές που πέφτουν σε πιο αδύναμο χρόνο.", "ly.sum": "{s} συλλαβές για {n} νότες", "ly.check": "Έλεγχος προσωδίας", "ly.save": "Αποθήκευση", "ly.saved": "Οι στίχοι αποθηκεύτηκαν", "ly.cleared": "Οι στίχοι αφαιρέθηκαν", "mc.a.lyrics": "στίχοι (- τους σβήνει)", "mc.a.feel": "αίσθηση (ανθρώπινο παίξιμο)", "mc.v.tight": "σφιχτό", "mc.v.medium": "μέτριο", "mc.v.loose": "χαλαρό", "mc.v.lofi": "lo-fi", "mc.v.laiko": "λαϊκό", "mc.a.dromos": "δρόμος", "mc.a.tonic": "στο (C, F#, Bb…)", "mc.a.all": "ευρήματα (on = όλα)", "mc.v.major": "ματζόρε", "mc.v.minor": "φυσικό μινόρε", "mc.v.niaventi": "νιαβέντ", "mc.v.rast": "ραστ", "mc.v.usak": "ουσάκ / κιουρντί", "mc.v.hijaz": "χιτζάζ", "mc.v.hijazkiar": "χιτζαζκιάρ", "mc.v.sabah": "σαμπάχ", "mc.v.pireotikos": "πειραιώτικο", "mc.v.nikriz": "νικρίζ", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
       "sa.btn": "Φτιάξε εγγενές όργανο…", "sa.what": "Τι θα δειγματοληφθεί", "sa.what.cur": "Ο ήχος που ρυθμίστηκε στο παράθυρό του", "sa.what.all": "Όλα τα presets του plugin", "sa.group": "Presets", "sa.allN": "Όλα ({n})", "sa.noGroup": "Χωρίς ομάδα", "sa.finding": "Ζητώ από το plugin τα presets του…", "sa.none": "Το {name} δεν δείχνει presets σε άλλα προγράμματα. Διάλεξε κάθε ήχο στο παράθυρό του και δειγματολήψέ τον χωριστά.", "sa.oldBridge": "Για όλα τα presets χρειάζεται orOS Bridge 0.13.0 ή νεότερο. Ενημέρωσε το bridge σε αυτόν τον υπολογιστή και δοκίμασε ξανά.", "sa.estAll": "{p} presets, {n} νότες το καθένα: το πολύ {time}, περίπου {size} στον δίσκο σου. Κάθε preset γίνεται δικό του όργανο.", "sa.hours": "περίπου {n} ώρες", "sa.mins": "περίπου {n} λεπτά", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Συνέχεια ({k} από {n} έτοιμα)", "sa.presetAt": "Preset {k} από {n}: {name}", "sa.noteAt": "(νότα {k} από {n})", "sa.allDone": "Έγιναν {n} όργανα από το {name}· είναι στα όργανά σου.", "sa.left": "{n} presets δεν έβγαλαν ήχο ή δεν φορτώθηκαν και παραλείφθηκαν.", "sa.paused": "Σταμάτησε: {k} από {n} presets είναι έτοιμα. Η Συνέχεια ξεκινά από το επόμενο, και αφού κλείσεις το Studio.", "sa.title": "Φτιάξε εγγενές όργανο", "sa.hint": "Το orOS Bridge παίζει το {name} νότα νότα, με τον ήχο που ρύθμισες στο παράθυρό του, και το Studio κρατά κάθε νότα ως sample ενός νέου οργάνου στον δίσκο του orOS σου. Μετά παίζει εδώ χωρίς bridge και χωρίς καθυστέρηση. Τα samples είναι δικά σου, για δική σου χρήση σύμφωνα με την άδεια του plugin: το orOS δεν τα μοιράζεται ποτέ.", "sa.name": "Όνομα", "sa.lo": "Χαμηλότερη νότα", "sa.hi": "Ψηλότερη νότα", "sa.step": "Μία νότα κάθε", "sa.step1": "ημιτόνιο", "sa.stepN": "{n} ημιτόνια", "sa.vel": "Επίπεδα έντασης", "sa.hold": "Διάρκεια νότας (δ)", "sa.tail": "Χρόνος σβησίματος (δ)", "sa.est": "{n} νότες, περίπου {min} λεπτά, περίπου {mb} MB στον δίσκο σου.", "sa.stop": "Διακοπή", "sa.go": "Δειγματοληψία", "sa.progress": "Δειγματοληψία νότας {k} από {n}…", "sa.saving": "Αποθήκευση του οργάνου…", "sa.done": "Το {name} είναι έτοιμο ({n} samples) και παίζει σε αυτό το κανάλι· η θέση του plugin είναι κλειστή. Η Αναίρεση φέρνει πίσω το plugin.", "sa.stopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.", "sa.silent": "Το plugin δεν έβγαλε ήχο. Διάλεξε έναν ήχο στο παράθυρό του (Εφέ › Παράθυρο) και δοκίμασε ξανά.", "sa.fail": "Η δειγματοληψία δεν πέτυχε. Δοκίμασε ξανά.",
       "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
-      "tp.fromProject": "Νέο από πρότυπο:", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
+      "tp.fromProject": "Νέο από πρότυπο:", "demo.label": "Demo τραγούδια:", "demo.trap": "Trap", "demo.laiko": "Λαϊκό", "demo.ambient": "Ambient", "demo.title": "Demo · {n}", "demo.credit": "Μουσική φτιαγμένη στο orOS Studio με NULL JSFX (Music made in orOS Studio with NULL JSFX). Τα τραγούδια έχουν άδεια CC BY-NC-SA 4.0 (αναφορά, μη εμπορική χρήση, ίδια άδεια), όχι MIT: άλλαξέ τα και μοιράσου τα ελεύθερα, αλλά όχι για χρήματα.", "demo.fail": "Το demo τραγούδι δεν φορτώθηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
       "tp.tooBig": "Είναι πολύ μεγάλο για πρότυπο.", "tp.max": "Το πολύ {n} πρότυπα και μακροεντολές.", "tp.deleted": "Το «{n}» διαγράφηκε.", "tp.tracks": "Πρότυπα καναλιών",
       "tp.projects": "Πρότυπα project", "tp.none": "Κανένα ακόμη.", "tp.sec": "Πρότυπα",
       "tp.hint": "Ένα πρότυπο κρατά κανάλια με τα εφέ, τις αποστολές, τους φακέλους και τα όργανά τους, χωρίς τη μουσική.", "mc.btn": "Μακροεντολές", "mc.title": "Μακροεντολές και πρότυπα",
@@ -611,7 +611,7 @@
       "mx.width": "Εύρος", "mx.phase": "Αντιστροφή φάσης", "mx.clipReset": "Ψαλίδισμα: κλικ για μηδενισμό", "mx.on": "ναι", "mx.off": "όχι",
       "mx.noLoad": "Η κονσόλα μίξης δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       // STUDIO-DAW D3 + D4
-      "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
+      "pk.title": "Τσέπη", "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
       "fxb.favL": "Αγαπημένο", "fxb.addSel": "Στο επιλεγμένο κανάλι", "fxb.noTrack": "Διάλεξε πρώτα ένα κανάλι", "fxb.noFav": "Δεν έχεις ακόμα αγαπημένα: πάτησε το ☆ δίπλα σε ένα εφέ.",
       "fxb.hint": "Σύρε ένα εφέ σε κανάλι, σε clip, σε λωρίδα της κονσόλας ή στο master. Διπλό κλικ, Enter ή + το βάζουν στο επιλεγμένο κανάλι.",
       "fxb.added": "Το {fx} μπήκε στο {to}", "fxb.noMidiClip": "Τα clip MIDI δεν έχουν δικά τους εφέ· βάλ' το στο κανάλι", "fxb.midiOnly": "Τα εφέ MIDI μπαίνουν σε κανάλια οργάνων",
@@ -729,7 +729,7 @@
       "toast.writeFail": "Ο ήχος δεν γράφτηκε στον δίσκο του orOS",
       "toast.tooBig": "Το {name} είναι μεγαλύτερο από 1 GB", "toast.badFile": "Το {name} δεν είναι ήχος που διαβάζει αυτός ο browser",
       "toast.imported": "Εισήχθη: {name}", "toast.maxTracks": "Ένα έργο έχει έως {n} κανάλια",
-      "toast.maxClips": "Ένα έργο έχει έως {n} clips", "toast.maxProjects": "Έχεις {n} έργα, όσα χωράνε",
+      "toast.maxClips": "Ένα έργο έχει έως {n} clips",
       "toast.noClip": "Διάλεξε πρώτα ένα clip", "toast.noSplit": "Βάλε τον δείκτη μέσα στο clip για να το κόψεις",
       "toast.clipDeleted": "Το clip διαγράφηκε", "toast.trackDeleted": "Το κανάλι διαγράφηκε", "toast.projDeleted": "Το έργο διαγράφηκε",
       "lic.btn": "Στοιχεία ήχου", "lic.title": "Από πού είναι αυτός ο ήχος", "lic.hint": "Γράψε ποιος έφτιαξε τον ήχο και με ποια άδεια, ώστε το τραγούδι να τον αναφέρει. Τα στοιχεία μένουν με τον ήχο σε κάθε συσκευή.",
@@ -1199,7 +1199,9 @@
       bkAac: [64, 96, 128].indexOf(p.bkAac) >= 0 ? p.bkAac : 64,
       stemParts: p.stemParts === 2 ? 2 : 4,
       lite: p.lite === true,
-      pm: p.pm === true || p.pm === false ? p.pm : null,   // PHONE-1: null = by the screen (touch only = on)                        // LITE-1: light playback without asking, on this device
+      pm: p.pm === true || p.pm === false ? p.pm : null,
+      pkOpen: p.pkOpen === true || p.pkOpen === false ? p.pkOpen : null,   // POCKET-1: null = by the screen (touch only = open at start)
+      pkMode: p.pkMode === "steps" ? "steps" : "pads",   // PHONE-1: null = by the screen (touch only = on)                        // LITE-1: light playback without asking, on this device
       a4: int(p.a4, 415, 466, 440)                  // STUDIO-DAW D7: the tuner's A4
     };
   }
@@ -1450,7 +1452,6 @@
   // A project is made on the first real action (R16, R28).
   function ensureProject() {
     if (proj) return true;
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return false; }
     var p = C.normProject({ id: C.newId("p", Math.random), m: 0, name: t("proj.default", { n: data.projects.length + 1 }), bpm: C.DEFAULT.bpm, sig: C.DEFAULT.sig });
     put("projects", p);
     openProject(C.find(data, "projects", p.id));
@@ -2324,6 +2325,7 @@
     if (Mixer) Mixer.changed();
     if (Roll && Roll.isOpen()) Roll.render();
     if (Remote) Remote.changed();
+    if (Pocket) Pocket.changed();                     // POCKET-1
   }
 
   // ---------- 5b. Automation lanes ----------
@@ -5077,6 +5079,72 @@
     }, function () { showToast(t("mx.noLoad")); });
   }
 
+  // ---------- Pocket (pocket.js, pocketcore.js, POCKET-1) ----------
+  // Studio on a phone: pads and steps over the same project. Pocket keeps
+  // its grid on project.pk and writes the chain of patterns as MIDI clips
+  // (clip.pk = the letter) on its drum track; every change is one edit.
+  var Pocket = null;
+  function pocketTrack(kit, name) {
+    var tr = addTrack(name || kit, "drums");
+    if (!tr) return null;
+    put("tracks", Object.assign({}, tr, { smp: kit }));
+    return tr.id;
+  }
+  function pocketApply(next, opts) {
+    var PC = window.StudioPocketCore;
+    if (!PC || !ensureProject()) return;
+    edit(function () {
+      var x = PC.norm(next);
+      if (!x) return;
+      var tr = C.find(data, "tracks", x.tr);
+      if (!tr || tr.p !== proj.id) {                  // the drum track was deleted in the full Studio: a new one
+        var id = pocketTrack(x.k, (SND.find(x.k) || {}).name || x.k);
+        if (!id) return;
+        x.tr = id; tr = C.find(data, "tracks", id);
+      }
+      put("projects", Object.assign({}, proj, { pk: x }));
+      var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
+      PC.clips(x, proj.bpm).forEach(function (q, i) {
+        var c = have[i], same = c && c.pk === q.pk && c.at === q.at && c.len === q.len && c.off === 0 && JSON.stringify(c.n) === JSON.stringify(q.n);
+        if (same) return;
+        var row = C.normClip(Object.assign({ gain: 0, fi: 0, fo: 0 }, c || { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id },
+          { at: q.at, off: 0, len: q.len, n: q.n, name: "Pocket " + q.pk, pk: q.pk }));
+        if (row) put("clips", row);
+      });
+      have.slice(PC.clips(x, proj.bpm).length).forEach(function (c) { remove("clips", c.id); });
+    }, opts);
+  }
+  function openPocket() {
+    if (Pocket) { Pocket.open(); return; }
+    lazyScript("pocketcore.js", "StudioPocketCore").then(function () { return lazyScript("pocket.js", "StudioPocket"); }).then(function (make) {
+      if (!Pocket) Pocket = make({
+        lang: function () { return LANG; }, setLabel: setLabel, toast: showToast, live: live,
+        proj: function () { return proj; }, ensureProject: ensureProject, apply: pocketApply,
+        drumTrack: function (kit, name) { var id = null; edit(function () { id = pocketTrack(kit, name); }); return id; },
+        setKit: function (tid, kit, name) {
+          var tr = C.find(data, "tracks", tid);
+          if (!tr) return;
+          // rename only a track that still carries its kit's name
+          var old = tr.smp && SND && SND.find ? SND.find(tr.smp) : null;
+          var named = !tr.name || /^kit-/.test(tr.name) || !!(old && (tr.name === old.name || (old.names && tr.name === old.names[LANG])));
+          setTrack(tid, Object.assign({ smp: kit, inst: "drums" }, named ? { name: String(name).slice(0, C.MAX_NAME || 40) } : {}));
+        },
+        setBpm: function (b) { setProject({ bpm: b }, burst("pk-bpm")); },
+        audio: audio, resume: resume, output: function () { audio(); return masterGain; },
+        undo: undo, burst: burst,
+        stopSong: function () { if (playing) stopAll(); },
+        playSong: function () { playhead = 0; if (proj) play(0, {}); },
+        newSong: newProject, openSongs: openProjects,
+        pref: function (k, v) { if (v === undefined) return prefs[k]; prefs[k] = v; savePrefs(); return v; },
+        opened: function (on, byUser) {
+          if (byUser || on) { prefs.pkOpen = on; savePrefs(); }
+          $("pk-btn").classList.toggle("on", on); $("pk-btn").setAttribute("aria-pressed", on ? "true" : "false");
+        }
+      });
+      Pocket.open();
+    }, function () { showToast(t("mx.noLoad")); });
+  }
+
   // ---------- Tuning (tune.js, tunedsp.js, STUDIO-DAW D7) ----------
   var SCALE_KEY = { major: "pr.sc.major", minor: "pr.sc.minor", harm: "pr.sc.harm", dorian: "pr.sc.dorian", mixo: "pr.sc.mixo",
                     penta: "pr.sc.penta", mpenta: "pr.sc.mpenta", blues: "pr.sc.blues" };
@@ -6054,7 +6122,6 @@
   function newFromTpl(row) {
     var b = C.tplBody(row);
     if (!b) return;
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return; }
     var r = C.tplProject(b, row.n, rid);
     if (!r.project) return;
     hideDlg("proj-dlg");
@@ -6073,7 +6140,36 @@
       host.appendChild(b);
     });
   }
+  // DEMO-1: three demo songs that ship with Studio (studio/demos/,
+  // CC BY-NC-SA 4.0, see demos/LICENCE.txt), each opened like any
+  // .orosstudio file: always as a NEW project, never over one.
+  var DEMOS = [["trap", "studio-trap.orosstudio"], ["laiko", "studio-laiko.orosstudio"], ["ambient", "studio-ambient.orosstudio"]];
+  function renderDemos() {
+    var host = $("proj-demos");
+    if (!host || host.querySelector("button")) return;
+    DEMOS.forEach(function (d) {
+      var b = el("button", "chip", t("demo." + d[0]));
+      b.type = "button";
+      b.setAttribute("data-demo", d[0]);
+      b.addEventListener("click", function () { openDemo(d); });
+      host.appendChild(b);
+    });
+  }
+  function openDemo(d) {
+    var B = bundleApi();
+    if (!B || recording) return;
+    hideDlg("proj-dlg");
+    var name = t("demo." + d[0]);
+    busy(t("oros.opening", { name: name, n: 0 }));
+    return fetch("demos/" + d[1]).then(function (r) {
+      if (!r.ok) throw new Error("demo " + r.status);
+      return r.blob();
+    }).then(function (b) {
+      return B.read(b, { mime: OROS_MIME, big: true }).then(function (r) { return addOros(r, d[1], t("demo.title", { n: name })); }, orosFail(d[1]));
+    }, function () { busy(null); showToast(t("demo.fail")); });
+  }
   function renderProjTpls() {
+    renderDemos();
     var list = C.tplList(data, "project");
     $("proj-tpls").hidden = !list.length;
     tplChips($("proj-tpls"), list, newFromTpl);
@@ -8151,7 +8247,6 @@
       parsed = SP.parse(r.content, { newId: function (k) { return C.newId(k, Math.random); }, now: Date.now(), title: r.meta && r.meta.title,
                                      hasBook: function (id) { return !!findBook(id); } });
     } catch (e) { orosFail(name)(e); return Promise.resolve({ err: e && e.code === "newer" ? "newer" : "notbundle" }); }
-    if (C.songCount(data) >= C.MAX_PROJECTS) { busy(null); showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return Promise.resolve({ err: "full" }); }
     var fs = fsApi(), files = parsed.files.filter(function (x) { return r.media[x.key]; }), written = [];
     if (files.length && !fs) { busy(null); showToast(t("toast.noDisk")); return Promise.resolve({ err: "nodisk" }); }
     if (title) parsed.project.name = String(title).slice(0, C.MAX_NAME);
@@ -11338,7 +11433,6 @@
     });
   }
   function newProject() {
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return; }
     hideDlg("proj-dlg");
     proj = null;
     ensureProject();
@@ -12798,6 +12892,8 @@
     $("xf-in").addEventListener("change", function () { prefs.xf = $("xf-in").checked; savePrefs(); });
     $("rip-in").addEventListener("change", function () { prefs.rip = $("rip-in").value; savePrefs(); });
     $("mix-btn").addEventListener("click", toggleMixer);
+    $("pk-btn").addEventListener("click", function () { if (Pocket && Pocket.isOpen()) Pocket.close(true); else openPocket(); });
+    setLabel($("pk-btn"), t("pk.title"));
     $("fxb-btn").addEventListener("click", toggleFxBrowser);
     setLabel($("fxb-btn"), t("fxb.title"));
     setLabel($("mix-btn"), t("mx.title") + " (Ctrl+M)");
@@ -13267,6 +13363,7 @@
     var start = (prefs.cur && C.find(data, "projects", prefs.cur)) || C.newestFirst(data.projects)[0] || null;
     openProject(start);
     drawMeter();
+    if (prefs.pkOpen === true || (prefs.pkOpen === null && touchOnly())) openPocket();   // POCKET-1: a phone starts in Pocket
     // a file from the system's "Open with" that arrived before Studio did
     try {
       if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") {

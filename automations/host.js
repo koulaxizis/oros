@@ -249,7 +249,7 @@
   var todayRes = null, todayAt = 0, todayBusy = false, posLoad = 0;
   function wants(data) {
     var o = {};
-    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$|todo\.open$)/.test(r.when.ev)) o[r.when.ev] = true; });
+    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$|todo\.open$|mail\.noreply$)/.test(r.when.ev)) o[r.when.ev] = true; });
     return o;
   }
   function strictOn() { try { return !!(root.orosStrict && root.orosStrict.level()); } catch (e) { return false; } }
@@ -266,6 +266,7 @@
     if (w["event.soon"]) watchSoon(now);
     if (w["event.ahead"]) watchAhead(data, now);
     if (w["todo.open"]) watchTodoOpen(now);
+    if (w["mail.noreply"]) watchNoReply(now);
     if (w["sync.error"] || w["sync.conflict"]) watchSync(w, now);
     if (w["goal.spent"]) {
       var SB = root.orosSmartBar && root.orosSmartBar.model;
@@ -343,6 +344,16 @@
     openAt = now;
     C.todoOpenList(readJSON("oros-todo-data"), now).forEach(function (x) {
       signal("event", "todo.open", x.key, x.text, null, x.n);
+    });
+  }
+  // B4 mail.noreply: the device-local list mail.js fills when it sends
+  // (read-only here), at most every 10 minutes.
+  var noReplyAt = 0;
+  function watchNoReply(now) {
+    if (now - noReplyAt < 600000) return;
+    noReplyAt = now;
+    C.noReplyList(readJSON(C.AWAIT_KEY), now).forEach(function (x) {
+      signal("event", "mail.noreply", x.key, x.text, null, x.n);
     });
   }
   // Γ5/Β13: what file sync already records on this device. sync.error:
@@ -479,6 +490,7 @@
     var sig = { kind: kind, name: name, key: key, text: said };
     if (typeof num === "number" && isFinite(num)) sig.n = num;
     if (ref && C.bridgeEvent(name) && typeof ref.folder === "string") sig.dir = ref.folder.slice(0, 1024);   // DIR-1
+    if (ref && ref.att === true) sig.att = true;                                                              // B4 mail.in
     var data = read(), local = readLocal(), now = Date.now(), apps = installed(), l = lang(), n = 0, jobs = [];
     var today = C.ymdOf(now);
     if (local.day !== today) { local.day = today; local.cnt = {}; }
@@ -518,7 +530,9 @@
     emit: function (name, key, text, extra) {
       if (C.EVENTS.indexOf(name) < 0) return 0;
       var day = extra && typeof extra === "object" && C.validYmd(extra.day) ? extra.day : "";
-      return signal("event", name, String(key || "").slice(0, 200), text, day ? { day: day } : null);
+      var ref = day ? { day: day } : null;
+      if (extra && extra.att === true && name === "mail.in") ref = { att: true };   // B4
+      return signal("event", name, String(key || "").slice(0, 200), text, ref);
     },
     names: function () { return C.EVENTS.slice(); }
   };
