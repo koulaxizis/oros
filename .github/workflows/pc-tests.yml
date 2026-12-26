@@ -24,6 +24,10 @@ jobs:
       - name: The script parses (Windows PowerShell 5.1 and pwsh)
         shell: pwsh
         run: |
+          # ASCII only: 5.1 reads a file without a BOM as ANSI, and one
+          # curly quote of a UTF-8 arrow ends a string (first PC run 2026-12-26).
+          $bad = Select-String -Path tools/pc-tests/run-pc-tests.ps1 -Pattern '[^\x00-\x7F]' -Encoding utf8
+          if ($bad) { $bad | ForEach-Object { Write-Host "$($_.LineNumber): non-ASCII" }; exit 1 }
           $f = 'tools/pc-tests/run-pc-tests.ps1'
           $e = $null
           [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$e) | Out-Null
