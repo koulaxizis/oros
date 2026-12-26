@@ -16765,7 +16765,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; `sw.js` PRECACHE_URLS (studio/pocket.js, studio/pocketcore.js); `i18n/apps.json`.
 - **Verified:** full `node --test tests/*.test.js` after merging main 11.02.03; Playwright Chromium (LANG=C.UTF-8, 360×740 touch, `?standalone`, EN and EL): start a beat, pads, steps, More sheet, Greek kit, pattern B, Full Studio shows the clip. Not tested: sound on a real phone, Safari/iPhone, Dropbox sync of `pk`.
 
-### 2026-12-25 — orOS 11.04.00 — Photo Lab Panorama + Take from camera, Montage keyframes + multicam, Files 3D, Magnifier, Voice commands, Computer games (PANO-1, TETHER-1, KF-2, MC-1, 3D-1, MAG-1, VCMD-1, PCGAMES-1, #1652)
+### 2026-12-26 — orOS 11.04.00 — Photo Lab Panorama + Take from camera, Montage keyframes + multicam, Files 3D, Magnifier, Voice commands, Computer games (PANO-1, TETHER-1, KF-2, MC-1, 3D-1, MAG-1, VCMD-1, PCGAMES-1, #1652)
 - **Why:** the approved profiles study (ΠΡΦ-5 C/D, ΠΡΦ-6 A/B, ΠΡΦ-7 A–D), Chris 2026-12-21 cards.
 - **Changes:** photolab/pano.js, photolab/tether.js (orOS Bridge 0.19, oros-bridge #37), montage/core.js + gl.js keyframes on every setting, montage/multicam.js, files/model3d.js + files/view3d.js (three.js r180 already vendored), magnifier.js, voicecmd.js + commands/bar.js 1.6.0 microphone, gamecenter/pcgames.js (oros-portable launcher/games.go, #88). Help EN/EL; Part IV bullets and IX decisions for each.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; sw.js precache of photolab/pano.js, photolab/tether.js, montage/multicam.js, files/model3d.js, files/view3d.js, magnifier.js, voicecmd.js, gamecenter/pcgames.js. No new library.
