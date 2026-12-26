@@ -115,6 +115,24 @@
     return list.map(function (x) { return artistCard(x, lang); }).filter(function (a) { return a && (a.sc == null || a.sc >= 50); });
   }
 
+  // MU-GEN: the genre words MusicBrainz people gave an artist (search
+  // tags, most votes first), for the genre of a liked song that names
+  // none. Only an artist with exactly the same name counts.
+  function genreTagsUrl(name) {
+    var w = luceneWords(name);
+    return w ? MB + "artist?" + qs({ query: 'artist:"' + w + '"', limit: 5, fmt: "json" }) : "";
+  }
+  function parseGenreTags(j, name) {
+    var list = j && Array.isArray(j.artists) ? j.artists : [];
+    var x = list.filter(function (a) { return a && (+a.score || 0) >= 90 && sameArtist(a.name, name); })[0];
+    if (!x) return [];
+    var ts = (Array.isArray(x.genres) ? x.genres : []).concat(Array.isArray(x.tags) ? x.tags : []).filter(function (g) { return g && typeof g.name === "string"; });
+    ts.sort(function (a, b) { return (+b.count || 0) - (+a.count || 0); });
+    var out = [];
+    ts.forEach(function (g) { var n = str(g.name, 40); if (n && out.indexOf(n) < 0 && out.length < 8) out.push(n); });
+    return out;
+  }
+
   // ---------- 3. MusicBrainz: one artist ----------
   function artistUrl(id) { return mbId(id) ? MB + "artist/" + id + "?" + qs({ inc: "url-rels+artist-rels+genres+aliases", fmt: "json" }) : ""; }
   // Links worth a tap, by kind. YouTube and other Google services are
@@ -468,6 +486,11 @@
     if (!u) return Promise.resolve([]);
     return cached("s|" + lang + "|" + nameKey(q), TTL.s, function () { return mbGet(u).then(function (j) { return parseSearch(j, lang); }); });
   }
+  function genreTags(name) {
+    var u = genreTagsUrl(name);
+    if (!u) return Promise.resolve([]);
+    return cached("gt|" + artistKey(name), TTL.r, function () { return mbGet(u).then(function (j) { return parseGenreTags(j, name); }); });
+  }
   // The text and picture of the artist's Wikipedia article.
   function wiki(qid, lang) {
     if (!QID_RE.test(qid || "")) return Promise.resolve(null);
@@ -609,7 +632,7 @@
   }
 
   var api = {
-    VERSION: "1.3.0", MB_GAP: MB_GAP, MB_RETRY: MB_RETRY, TTL: TTL, MBID_RE: MBID_RE, DB: DB,
+    VERSION: "1.4.0", MB_GAP: MB_GAP, MB_RETRY: MB_RETRY, TTL: TTL, MBID_RE: MBID_RE, DB: DB,
     mbId: mbId, nameKey: nameKey, titleKey: titleKey, sameArtist: sameArtist, luceneWords: luceneWords,
     searchUrl: searchUrl, parseSearch: parseSearch, artistUrl: artistUrl, parseArtist: parseArtist, linkOf: linkOf,
     groupsUrl: groupsUrl, parseGroups: parseGroups, shelves: shelves, caa: caa, releasesUrl: releasesUrl, pickRelease: pickRelease, parseRelease: parseRelease,
@@ -619,6 +642,7 @@
     topArtists: topArtists, fresh: fresh, similar: similar,
     bcUrl: bcUrl, parseBc: parseBc, scOf: scOf, spOf: spOf, bcRoot: bcRoot, tagUrl: tagUrl, linksUrl: linksUrl, parseEmbedLinks: parseEmbedLinks,
     onBandcamp: onBandcamp, byTag: byTag, embedLinks: embedLinks,
+    genreTagsUrl: genreTagsUrl, parseGenreTags: parseGenreTags, genreTags: genreTags,
     search: search, artist: artist, groups: groups, album: album, wiki: wiki, pages: pages
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

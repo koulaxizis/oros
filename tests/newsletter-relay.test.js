@@ -42,6 +42,7 @@ function fakeD1(opts) {
       case S.countRows: return { first: { n: rows.filter((r) => r.k === a[0]).length } };
       case S.addRow: rows.push({ id: ++seq, k: a[0], kind: a[1], v: a[2], at: a[3] }); return { meta: { changes: 1 } };
       case S.seenUnsub: { const r = rows.find((x) => x.k === a[0] && x.kind === "u" && x.v === a[1] && x.at > a[2]); return { first: r ? { id: r.id } : null }; }
+      case S.seenRow: { const r = rows.find((x) => x.k === a[0] && x.kind === a[1] && x.v === a[2] && x.at > a[3]); return { first: r ? { id: r.id } : null }; }
       case S.pull: return { all: rows.filter((r) => r.k === a[0] && r.id > a[1]).sort((x, y) => x.id - y.id).slice(0, a[2]).map((r) => ({ ...r })) };
       case S.ack: { const before = rows.length; for (let i = rows.length - 1; i >= 0; i--) if (rows[i].k === a[0] && rows[i].id <= a[1]) rows.splice(i, 1); return { meta: { changes: before - rows.length } }; }
       case S.dropRows: { for (let i = rows.length - 1; i >= 0; i--) if (rows[i].k === a[0]) rows.splice(i, 1); return { meta: {} }; }
@@ -412,4 +413,28 @@ test("purgeNl: no NL_DB does nothing, storage trouble does not throw", async () 
   const D = fakeD1();
   D.prepare = () => { throw new Error("D1 down"); };
   assert.equal(await NL.purgeNl({ NL_DB: D }, Date.now()), 0);
+});
+
+// N8 (preference centre, Chris 2026-12-22 «Ναι, μετά τα κύματα 1–4»)
+test("preferences: ?p=1 adds a second form; pref stores tok:pref once a day; one-click still unsubscribes", async () => {
+  const { D, env } = await setup();
+  const plain = await pub(env, "/nl/u/" + K + "/abcd1234");
+  assert.doesNotMatch(plain.text, /name="pref"/, "an older issue's link: one button only");
+  const g = await pub(env, "/nl/u/" + K + "/abcd1234?p=1", { headers: { "Accept-Language": "el" } });
+  assert.equal(g.status, 200);
+  assert.match(g.text, /<form method="post" action="\/nl\/u\/abcdefgh12345678\/abcd1234">/, "the unsubscribe button comes first");
+  assert.match(g.text, /action="\/nl\/u\/abcdefgh12345678\/abcd1234\?p=1"/);
+  assert.match(g.text, /name="pref" value="month"/);
+  assert.match(g.text, /Παύση για 3 μήνες/);
+  assert.doesNotMatch(g.text, /<script/i);
+  assert.equal(D.rows.length, 0, "GET writes nothing");
+  const pref = (v) => pub(env, "/nl/u/" + K + "/abcd1234?p=1", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "pref=" + v });
+  assert.match((await pref("pause")).text, /saved|αποθηκεύτηκε/);
+  await pref("pause");
+  assert.deepEqual(D.rows.map((r) => [r.kind, r.v]), [["p", "abcd1234:pause"]]);
+  await pref("bogus");
+  assert.deepEqual(D.rows.map((r) => r.kind), ["p", "u"], "an unknown choice unsubscribes, never nothing");
+  const oc = await pub(env, "/nl/u/" + K + "/efgh5678?p=1", { method: "POST", body: "List-Unsubscribe=One-Click&pref=month" });
+  assert.equal(oc.status, 200);
+  assert.deepEqual(D.rows.slice(-1).map((r) => [r.kind, r.v]), [["u", "efgh5678"]], "a one-click POST always unsubscribes");
 });

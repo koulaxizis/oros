@@ -1194,6 +1194,7 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .tpl-item .row-desc { overflow-wrap: anywhere; }
 .tpl-acts { display: flex; flex-wrap: wrap; gap: 4px; }
 .proj-tpls { align-items: center; margin-top: 6px; }
+.demo-credit { margin: 4px 0 8px; }
 .mce-steps { padding-left: 0; }
 .mce-step { display: flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 10px; padding: 4px 4px 4px 10px; }
 .mce-say { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }

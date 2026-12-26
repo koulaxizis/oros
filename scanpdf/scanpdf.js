@@ -228,7 +228,7 @@
       "ocr.title": "Read the text",
       "ocr.hint": "The app reads the words on scanned pages and pictures, so the PDF you save can be searched and its text copied. Pages that already have text in the PDF are not read again.",
       "ocr.dl": "The first time, the text recognition engine (Tesseract, about 7 MB with Greek and English) is downloaded from orOS's own site; after that it works offline. Nothing leaves this device.",
-      "ocr.lang": "Language", "ocr.both": "Greek and English", "ocr.ell": "Greek", "ocr.eng": "English",
+      "ocr.extra": "{name} (with English and Greek)", "ocr.lang": "Language", "ocr.both": "Greek and English", "ocr.ell": "Greek", "ocr.eng": "English",
       "ocr.scope": "Pages", "ocr.all": "All {n} pages", "ocr.all.one": "The page", "ocr.sel": "The {n} selected pages", "ocr.sel.one": "The selected page",
       "ocr.go": "Read", "ocr.stop": "Stop",
       "ocr.load": "Loading the text recognition engine… {p}%", "ocr.page": "Reading page {i} of {n}… {p}%",
@@ -457,7 +457,7 @@
       "ocr.title": "Ανάγνωση του κειμένου",
       "ocr.hint": "Η εφαρμογή διαβάζει τις λέξεις στις σαρωμένες σελίδες και τις εικόνες, ώστε στο PDF που αποθηκεύεις να γίνεται αναζήτηση και να αντιγράφεται το κείμενό του. Οι σελίδες που έχουν ήδη κείμενο στο PDF δεν διαβάζονται ξανά.",
       "ocr.dl": "Την πρώτη φορά η μηχανή αναγνώρισης κειμένου (Tesseract, περίπου 7 MB με ελληνικά και αγγλικά) κατεβαίνει από τον δικό ιστότοπο του orOS· μετά δουλεύει και χωρίς σύνδεση. Τίποτα δεν φεύγει από αυτή τη συσκευή.",
-      "ocr.lang": "Γλώσσα", "ocr.both": "Ελληνικά και αγγλικά", "ocr.ell": "Ελληνικά", "ocr.eng": "Αγγλικά",
+      "ocr.extra": "{name} (με αγγλικά και ελληνικά)", "ocr.lang": "Γλώσσα", "ocr.both": "Ελληνικά και αγγλικά", "ocr.ell": "Ελληνικά", "ocr.eng": "Αγγλικά",
       "ocr.scope": "Σελίδες", "ocr.all": "Και οι {n} σελίδες", "ocr.all.one": "Η σελίδα", "ocr.sel": "Οι {n} επιλεγμένες σελίδες", "ocr.sel.one": "Η επιλεγμένη σελίδα",
       "ocr.go": "Ανάγνωση", "ocr.stop": "Διακοπή",
       "ocr.load": "Φόρτωση της μηχανής αναγνώρισης κειμένου… {p}%", "ocr.page": "Ανάγνωση σελίδας {i} από {n}… {p}%",
@@ -3455,11 +3455,12 @@
     if (ocrW && ocrWLang === lang) return Promise.resolve(ocrW);
     dropWorker();
     var base = new URL(OCR_BASE, location.href).href;
+    var codes = lang.split("+"), own = codes.every(function (c) { return c === "ell" || c === "eng"; });
     return ocrScript().then(function (T) {
-      return T.createWorker(lang.split("+"), 1, {
+      return T.createWorker(codes, 1, {
         workerPath: base + "worker.min.js",
         corePath: base + "tesseract-core-lstm.js",
-        langPath: base.replace(/\/$/, ""),
+        langPath: own ? base.replace(/\/$/, "") : "https://koulaxizis.github.io/oros-models/ocr",
         workerBlobURL: false,
         cachePath: "oros-scanpdf-ocr",
         logger: function (m) {
@@ -3619,9 +3620,29 @@
     dropWorker();                            // ends the page being read now
   }
 
+  // LANG-DL (Λ2): the languages whose text recognition was downloaded in
+  // Settings › Language & search › Languages for your texts, read with
+  // English and Greek from orOS's own copy (oros-models ocr/).
+  var extraOcr = [];
   function langChoice(value) {
-    return select([["ell+eng", t("ocr.both")], ["ell", t("ocr.ell")], ["eng", t("ocr.eng")]], value);
+    var opts = [["ell+eng", t("ocr.both")], ["ell", t("ocr.ell")], ["eng", t("ocr.eng")]];
+    extraOcr.forEach(function (x) { opts.push([x.tess + "+eng+ell", t("ocr.extra").replace("{name}", x.name)]); });
+    if (value && !opts.some(function (o) { return o[0] === value; })) value = "ell+eng";
+    return select(opts, value);
   }
+  (function loadExtraOcr() {
+    try { if (!/"ocr"/.test(localStorage.getItem("oros-langs") || "")) return; } catch (e) { return; }
+    var sc = document.createElement("script");
+    sc.src = "../langs.js";
+    sc.onload = function () {
+      var L = window.OrosLangs;
+      if (L) L.ready("ocr").then(function (list) {
+        var ui = /^el/.test(document.documentElement.lang || "") ? "el" : "en";
+        extraOcr = list.filter(function (l) { return l.parts.ocr.tess; }).map(function (l) { return { tess: l.parts.ocr.tess, name: L.label(l, ui) }; });
+      }, function () {});
+    };
+    document.head.appendChild(sc);
+  })();
   function readDialog() {
     var k = selKeys(), body = el("div", "form");
     body.appendChild(el("p", "hint small", t("ocr.hint")));

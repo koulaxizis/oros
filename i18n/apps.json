@@ -15,21 +15,32 @@
     "atelier/ai.js",
     "atelier/assist.js",
     "atelier/bulk.js",
+    "atelier/chat.js",
+    "atelier/check.js",
     "atelier/collage.js",
     "atelier/core.js",
+    "atelier/graphics.js",
     "atelier/imagine.js",
     "atelier/kit.js",
     "atelier/library/icons.js",
     "atelier/magic.js",
     "atelier/magicai.js",
     "atelier/magicdesign.js",
+    "atelier/meaning.js",
     "atelier/packs.js",
+    "atelier/photoai.js",
+    "atelier/photomeaning.js",
     "atelier/presets.js",
     "atelier/recipes.js",
+    "atelier/restyle.js",
     "atelier/search.js",
     "atelier/smartpick.js",
+    "atelier/sources.js",
     "atelier/templates-more.js",
-    "atelier/templates.js"
+    "atelier/templates-sets.js",
+    "atelier/templates.js",
+    "atelier/translate.js",
+    "atelier/voice.js"
    ]
   },
   {
@@ -985,6 +996,7 @@
    "files": [
     "settings/core.js",
     "settings/fonts.js",
+    "settings/langs.js",
     "settings/screentime.js",
     "settings/search.js",
     "settings/tools.js"
@@ -1209,7 +1221,8 @@
    "files": [
     "today/agg.js",
     "today/tips.js",
-    "today/today.js"
+    "today/today.js",
+    "today/village.js"
    ]
   },
   {
