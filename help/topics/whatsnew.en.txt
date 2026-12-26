@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.20.00
+- **Notebooks in Pad.** Jupyter notebooks (`.ipynb`) open in [Pad](help:a/pad) as code and text cells with their results. JavaScript and SQL cells run in a sealed box ([[Shift+Enter]]), and `More` › `New notebook…` starts one. The results are saved the way Jupyter saves them.
+- **Python in Pad notebooks.** Python 3.14 runs on this device in the same sealed box, with the standard library. The first time, Pad asks to download it (13.5 MB, once); after that it works without internet.
+- **Converter: exact layout with LibreOffice on computers.** PDF that looks like Word, Excel or PowerPoint, old `.doc`/`.xls`/`.ppt`, and Office ↔ OpenDocument. It downloads once (about 77 MB) only when you use it; then it works without internet.
+- **13 more programs in Tools.** [Tools](help:t/tools) and `Settings` › `System` › `Tools` list programs you use on their own (darktable, OBS Studio, FreeCAD, KiCad, QGIS, NVDA and others), each with the gap it fills and a guide; the Software Center installs them.
+
 ## Version 11.19.00
 - **Atelier: Ask Atelier and Check the design.** In the `AI` tab, `Ask Atelier` changes the open design from what you write ("make the title bigger and gold"), with the AI you set up in the Assistant; every change is one Undo. `Check the design` finds hard-to-read text, tiny type, things off the page, near misses in alignment, low-resolution photos and print margins, and fixes most of them in one press.
 - **Atelier: photo AI on your device.** `Enlarge with AI` (2× or 4×), a description for each photo (for screen readers and web pages), `Grab text` (the words in a picture become texts you can edit) and `Blur the background instead` in Remove background. Nothing is uploaded.

@@ -1,0 +1,18 @@
+# FontForge
+FontForge draws and edits fonts.
+
+Licence: GPL-3.0-or-later. Home page: [https://fontforge.org](https://fontforge.org).
+
+## Without it
+[Settings › Fonts](app:settings) finds, previews and adds free fonts with Greek, and [Layout](app:layout) sets them. You rarely need to make a font.
+
+## What it adds
+Your own font, or a free font with the letters it lacks (often Greek accents). Save it as .otf or .ttf and add it under Settings › Fonts.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick FontForge and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts FontForge and never runs its scripts; you open it yourself. Respect each font's licence when you change it.

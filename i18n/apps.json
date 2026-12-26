@@ -240,7 +240,8 @@
    "app": "converter",
    "files": [
     "converter/converter.js",
-    "converter/core.js"
+    "converter/core.js",
+    "converter/office.js"
    ]
   },
   {

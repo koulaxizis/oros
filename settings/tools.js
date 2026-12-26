@@ -317,7 +317,13 @@
       var P = window.OrosPacks;
       return P.load().then(function (d) {
         return Promise.all(d.packs.map(P.files)).then(function (lists) {
-          off.defs = d.packs.filter(function (p) { return p && ID_RE.test(p.id || ""); });
+          // OFFICE-1: a pack for computers only is not offered on phones and tablets.
+          var computer = false;
+          try {
+            var mem = navigator.deviceMemory;
+            computer = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !(typeof mem === "number" && mem < 4);
+          } catch (e) {}
+          off.defs = d.packs.filter(function (p) { return p && ID_RE.test(p.id || "") && (!p.computers || computer); });
           d.packs.forEach(function (p, i) { off.files[p.id] = lists[i]; });
           return P.syncStick().then(null, function () {}).then(function () {
             return Promise.all([P.held(P.all(lists)), P.persisted(), P.estimate(), P.stick()]);

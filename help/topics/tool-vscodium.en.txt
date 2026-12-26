@@ -1,0 +1,18 @@
+# VSCodium
+VSCodium is the open build of Visual Studio Code, without tracking.
+
+Licence: MIT. Home page: [https://vscodium.com](https://vscodium.com).
+
+## Without it
+[Pad](app:pad) edits code with colours, runs JavaScript and SQL in a sealed console and keeps Git history of orOS folders. For notes, scripts and small sites that is enough.
+
+## What it adds
+Visual Studio Code without Microsoft's tracking: debugging, language servers, extensions from Open VSX and a terminal for real projects.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick VSCodium and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts VSCodium and never runs your code there; you open it yourself. Install only extensions you trust.

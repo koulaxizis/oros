@@ -105,7 +105,7 @@ test("tools.json: a program on this computer is an extra that fills a gap, with 
 test("tools.json: an extra is a whole program from the Software Center, with a gap and a guide (AUT-9)", () => {
   const topics = JSON.parse(fs.readFileSync(path.join(ROOT, "help/topics.json"), "utf8")).topics;
   const extra = T.tools.filter((t) => t.tier === "extra");
-  assert.deepEqual(extra.map((t) => t.id).sort(), ["comfyui", "kiwix-desktop", "libreoffice"]);
+  assert.deepEqual(extra.map((t) => t.id).sort(), ["comfyui", "darktable", "displaycal", "fontforge", "freecad", "kicad", "kiwix-desktop", "libreoffice", "nvda", "obs-studio", "prism-launcher", "prusaslicer", "qgis", "retroarch", "vscodium", "veracrypt"].sort());
   extra.forEach((t) => {
     texts(t.gap, t.id + " gap");
     assert.equal(t.mb, undefined, t.id);
