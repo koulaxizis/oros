@@ -2015,6 +2015,7 @@
   // info: { imgBytes, chan (resolved or null), inbox (bool), aud (number), relay (bool),
   //         dom (the From domain check, see domFindings) }
   // → [{ lvl: "err"|"warn", k }]
+  var FP_PCT = 10;   // N4: the most a fixed-price book may go under its price (%)
   function preflight(d, x, info) {
     info = info || {};
     var out = [];
@@ -2075,6 +2076,25 @@
     [x].concat(x.l2 ? [x.l2] : []).forEach(function (v) {
       if (v.fmt === "html" && v.cpn && !/\{\{\s*COUPON\s*\}\}/i.test((v.html || "") + " " + (v.txt || ""))) add("warn", "cpnUnused");
     });
+    // N4 (FBP, Greek law 4549/2018): books still inside their 18 months
+    // may go at most 10% under their price. info.fp = { rows (Publishing's
+    // fpList), lines (its fpDocLines) }, given by the app when this device
+    // has Publishing; warnings only, never a price change.
+    var fp = info.fp && Array.isArray(info.fp.rows) && typeof info.fp.lines === "function" ? info.fp : null;
+    if (fp && fp.rows.some(function (r) { return r && r.floor > 0; })) {
+      [x].concat(x.l2 ? [x.l2] : []).forEach(function (v) {
+        if (v.fmt !== "blocks") return;
+        v.blocks.forEach(function (b) {
+          if (!known(b) || b.k !== "prod") return;
+          var lines = b.items.filter(function (p) { return p.price > 0; }).map(function (p) { return { code: "", name: p.name, unit: p.price / 100, disc: 0, vat: 0 }; });
+          if (lines.length && fp.lines(fp.rows, lines, 0).length) add("warn", "fpProd");
+        });
+      });
+      couponsOf(x).forEach(function (b) {
+        var amt = +b.amt || 0;
+        if ((b.dt === "pct" && amt > FP_PCT) || (b.dt === "fix" && amt > 0 && (!(+b.min > 0) || amt > +b.min * FP_PCT / 100))) add("warn", "fpCoupon");
+      });
+    }
     if (!l || !l.addr) add("err", "noAddr");
     // info.relay: the app can turn on one-click unsubscribe (the relay's /nl)
     if (info.relay && l && !l.form) add("warn", "noOneClick");
