@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.14.00
+- **Languages for your texts.** Settings › Language & search › `Languages for your texts` adds another language for what orOS does with text on this device. Twenty languages to start (Albanian, Arabic, Bulgarian, Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish, Ukrainian), each with translation. Nothing downloads until you tap `Add`, and orOS itself still speaks English and Greek.
+- **Spell checking and text recognition.** Writer checks spelling in 17 more languages, and Scanner & PDF recognises text in 20, from the same list. On orOS USB the browser checks spelling in the languages you add too, from its next start.
+- **Keyboards and emoji.** Keyboards for 17 languages on the on-screen keyboard and in Typing Tutor, with practice texts from public-domain literature, and emoji search by name in 20 languages.
+- **Read aloud in nine more languages.** Add Spanish, Italian, Portuguese, Romanian, Finnish, Hungarian, Czech, Polish or Albanian, and its natural voice (about 60 MB) reads text in that language on your device, offline. Free for any use. Dictation in the Assistant and Notes can listen in those languages too.
 ## Version 11.13.01
 - **orOS Drive 0.12.0 on Android.** The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).
 
