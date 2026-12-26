@@ -46,6 +46,12 @@
           <button type="button" id="wh-rot" class="chip" data-i18n="wh.rot">New address</button>
           <button type="button" id="wh-off" class="chip del" data-i18n="wh.off">Turn off</button>
         </div>
+        <p class="hint" id="wh-ghst"></p>
+        <label class="fld" id="wh-ghrow" hidden><span data-i18n="wh.ghKey">GitHub secret (paste it in the webhook's Secret field)</span><input id="wh-ghkey" type="text" readonly spellcheck="false"></label>
+        <div class="row wrap">
+          <button type="button" id="wh-gh" class="chip" data-i18n="wh.gh">GitHub secret</button>
+          <button type="button" id="wh-ghoff" class="chip del" data-i18n="wh.ghOff" hidden>Remove GitHub secret</button>
+        </div>
       </div>
       <button type="button" id="wh-start" class="chip" data-i18n="wh.start">Turn on</button>
       <p class="hint" data-i18n="wh.privacy">What arrives is encrypted on the relay to a key only this device has, kept until this device picks it up, and never logged. The relay sees it in plain text as it arrives.</p>
@@ -89,8 +95,9 @@
           <select id="f-ev"></select></label>
         <label class="fld" id="min-row" hidden><span data-i18n="f.min">Minutes before</span>
           <input type="number" id="f-min" min="1" max="120" step="1" inputmode="numeric"></label>
-        <label class="fld" id="days-row" hidden><span data-i18n="f.days">Days before</span>
+        <label class="fld" id="days-row" hidden><span id="days-lbl" data-i18n="f.days">Days before</span>
           <input type="number" id="f-days" min="1" max="60" step="1" inputmode="numeric"></label>
+        <label class="check" id="att-row" hidden><input type="checkbox" id="f-att"> <span data-i18n="f.att">Only with an attachment</span></label>
         <label class="fld" id="dir-row" hidden><span data-i18n="f.dir">Only from this folder (optional)</span>
           <input type="text" id="f-dir" maxlength="1024" data-i18n-ph="f.dirHint" spellcheck="false" autocomplete="off"></label>
         <label class="fld" id="amount-row" hidden><span data-i18n="f.amount">Amount</span>

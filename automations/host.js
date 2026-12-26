@@ -246,7 +246,7 @@
   var todayRes = null, todayAt = 0, todayBusy = false, posLoad = 0;
   function wants(data) {
     var o = {};
-    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$)/.test(r.when.ev)) o[r.when.ev] = true; });
+    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$|todo\.open$|mail\.noreply$)/.test(r.when.ev)) o[r.when.ev] = true; });
     return o;
   }
   function strictOn() { try { return !!(root.orosStrict && root.orosStrict.level()); } catch (e) { return false; } }
@@ -262,6 +262,8 @@
     var w = wants(data);
     if (w["event.soon"]) watchSoon(now);
     if (w["event.ahead"]) watchAhead(data, now);
+    if (w["todo.open"]) watchTodoOpen(now);
+    if (w["mail.noreply"]) watchNoReply(now);
     if (w["sync.error"] || w["sync.conflict"]) watchSync(w, now);
     if (w["goal.spent"]) {
       var SB = root.orosSmartBar && root.orosSmartBar.model;
@@ -329,6 +331,26 @@
       var left = Math.round((Date.parse(r.due + "T12:00:00") - t0) / 86400000);
       if (!(left >= 1)) return;
       signal("event", "event.ahead", "ahead:" + r.key + ":" + r.due, quiet ? "" : String(r.title || "") + " \u00b7 " + r.due, null, left);
+    });
+  }
+  // Β7 todo.open: To-Do's own slice, read at most every 10 minutes (as
+  // the shell's due reminders read it; nothing is written).
+  var openAt = 0;
+  function watchTodoOpen(now) {
+    if (now - openAt < 600000) return;
+    openAt = now;
+    C.todoOpenList(readJSON("oros-todo-data"), now).forEach(function (x) {
+      signal("event", "todo.open", x.key, x.text, null, x.n);
+    });
+  }
+  // B4 mail.noreply: the device-local list mail.js fills when it sends
+  // (read-only here), at most every 10 minutes.
+  var noReplyAt = 0;
+  function watchNoReply(now) {
+    if (now - noReplyAt < 600000) return;
+    noReplyAt = now;
+    C.noReplyList(readJSON(C.AWAIT_KEY), now).forEach(function (x) {
+      signal("event", "mail.noreply", x.key, x.text, null, x.n);
     });
   }
   // Γ5/Β13: what file sync already records on this device. sync.error:
@@ -465,6 +487,7 @@
     var sig = { kind: kind, name: name, key: key, text: said };
     if (typeof num === "number" && isFinite(num)) sig.n = num;
     if (ref && C.bridgeEvent(name) && typeof ref.folder === "string") sig.dir = ref.folder.slice(0, 1024);   // DIR-1
+    if (ref && ref.att === true) sig.att = true;                                                              // B4 mail.in
     var data = read(), local = readLocal(), now = Date.now(), apps = installed(), l = lang(), n = 0;
     var today = C.ymdOf(now);
     if (local.day !== today) { local.day = today; local.cnt = {}; }
@@ -481,6 +504,7 @@
       if (!C.runnable(rule, apps)) { log(rule, rk, now, "skip"); return; }
       keepSaid(rk, said);
       if (ref && C.bridgeEvent(name)) keepRef(rk, ref);
+      if (ref && typeof ref.day === "string" && C.validYmd(ref.day)) keepSaid(rk + "#day", ref.day);   // Β9
       var txt = C.notice(rule, now, l, appName, said);
       var id = N.emit({ ns: "automations", key: rk, type: "reminder", title: txt.title, body: txt.body,
                         deepLink: C.pending(rule).length ? "automations:run:" + rk : "automations:open" });
@@ -493,11 +517,15 @@
     return n;
   }
   var events = {
-    // apps: window.parent.orosEvents.emit(name, key, text). Unknown
-    // names do nothing.
-    emit: function (name, key, text) {
+    // apps: window.parent.orosEvents.emit(name, key, text, extra). Unknown
+    // names do nothing. extra.day ("YYYY-MM-DD", Β9: base.add's date) is
+    // the day To-Do steps with "@-N" count from.
+    emit: function (name, key, text, extra) {
       if (C.EVENTS.indexOf(name) < 0) return 0;
-      return signal("event", name, String(key || "").slice(0, 200), text);
+      var day = extra && typeof extra === "object" && C.validYmd(extra.day) ? extra.day : "";
+      var ref = day ? { day: day } : null;
+      if (extra && extra.att === true && name === "mail.in") ref = { att: true };   // B4
+      return signal("event", name, String(key || "").slice(0, 200), text, ref);
     },
     names: function () { return C.EVENTS.slice(); }
   };
@@ -521,7 +549,7 @@
   function runAction(action, at, said, key) {
     if (action && C.LOCAL[action.a]) { runLocal({ "do": [action] }); return true; }
     if (action && C.SELF && C.SELF[action.a]) return routineStep(action, key || "now" + Date.now());
-    var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said);
+    var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said, key ? saidFor(key + "#day") : "");
     if (c && (c.fn === "bridgeFile" || c.fn === "bridgePrint")) return fileStep(c, refFor(key));
     if (!c || installed().indexOf(c.app) < 0) return false;
     if (c.fn === "calendarNew") {

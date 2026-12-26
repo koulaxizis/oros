@@ -44,7 +44,11 @@
     if (!name || /[\/\\]/.test(name)) return null;
     var size = typeof f.size === "number" && isFinite(f.size) && f.size >= 0 ? Math.floor(f.size) : 0;
     var folder = typeof f.folder === "string" ? f.folder.slice(0, 1024) : "";
-    return { key: f.key, name: name, kind: KINDS.indexOf(f.kind) >= 0 ? f.kind : "other", size: size, folder: folder };
+    // SUB-1 (Bridge 0.19.0): the folder below the watched one, "/" between
+    // names; anything odd counts as directly in the folder.
+    var sub = typeof f.sub === "string" ? f.sub.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 1024) : "";
+    if (sub && (/\\|:/.test(sub) || sub.split("/").some(function (p) { return !p || p === "." || p === ".."; }))) sub = "";
+    return { key: f.key, name: name, kind: KINDS.indexOf(f.kind) >= 0 ? f.kind : "other", size: size, folder: folder, sub: sub };
   }
   // The events one file gives.
   function eventsFor(file) {
@@ -128,7 +132,7 @@
     var A = root.orosAutomations;
     if (!A || typeof A.signal !== "function") return;
     eventsFor(file).forEach(function (ev) {
-      A.signal("event", ev, "bridge:" + file.key, file.name, { bridge: file.key, name: file.name, kind: file.kind, size: file.size, folder: file.folder });
+      A.signal("event", ev, "bridge:" + file.key, file.name, { bridge: file.key, name: file.name, kind: file.kind, size: file.size, folder: file.sub ? file.folder + "/" + file.sub : file.folder });
     });
   }
   function handle(files, baseline) {
