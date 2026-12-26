@@ -211,7 +211,8 @@
   function missing(appName, what, list, miss, where) {
     return appName + " has no " + what + " named \"" + miss.join("\", \"") + "\". " +
       (list.length ? "Its " + what + "s: " + list.map(function (l) { return l.names[0]; }).join(", ") + ". " : "It has none. ") +
-      "New " + what + "s are made in " + appName + (where ? " (" + where + ")" : "") + ": tell the user, or leave it out.";
+      "New " + what + "s are made in " + appName + (where ? " (" + where + ")" : "") + ": tell the user, or leave it out" +
+      (what === "label" && appName !== "Kanban" ? ", or call again with create_labels: true, which makes them once the owner approves." : what === "label" ? ", or use kanban_add_cards with create_labels: true, which makes them once the owner approves." : ".");
   }
   function preview(s, n) { s = one(s); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
   function money(cents) { var s = String(Math.abs(cents)); while (s.length < 3) s = "0" + s; return s.slice(0, -2) + "." + s.slice(-2); }
