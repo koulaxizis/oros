@@ -5090,6 +5090,26 @@
     put("tracks", Object.assign({}, tr, { smp: kit }));
     return tr.id;
   }
+  // a keys track (P2): a midi.js preset, or a pitched sounds.js pack played by its preset kind
+  function pocketKeysTrack(sound, name) {
+    var preset = window.StudioPocketCore && window.StudioPocketCore.SOUNDS.indexOf(sound) >= 0;
+    var tr = addTrack(name || null, preset ? sound : "piano");
+    if (!tr) return null;
+    if (!preset) put("tracks", Object.assign({}, tr, { smp: sound }));
+    return tr.id;
+  }
+  // the clips Pocket keeps on one track: one per pattern of the song, rewritten only where they differ
+  function pocketClips(tr, list) {
+    var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
+    list.forEach(function (q, i) {
+      var c = have[i], same = c && c.pk === q.pk && c.at === q.at && c.len === q.len && c.off === 0 && JSON.stringify(c.n) === JSON.stringify(q.n);
+      if (same) return;
+      var row = C.normClip(Object.assign({ gain: 0, fi: 0, fo: 0 }, c || { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id },
+        { at: q.at, off: 0, len: q.len, n: q.n, name: "Pocket " + q.pk, pk: q.pk }));
+      if (row) put("clips", row);
+    });
+    have.slice(list.length).forEach(function (c) { remove("clips", c.id); });
+  }
   function pocketApply(next, opts) {
     var PC = window.StudioPocketCore;
     if (!PC || !ensureProject()) return;
@@ -5102,16 +5122,17 @@
         if (!id) return;
         x.tr = id; tr = C.find(data, "tracks", id);
       }
+      var kt = null;
+      if (x.ky) {
+        kt = C.find(data, "tracks", x.ky.tr);
+        if (!kt || kt.p !== proj.id) {                // the keys track too
+          var kid = pocketKeysTrack(x.ky.s);
+          if (kid) { x.ky.tr = kid; kt = C.find(data, "tracks", kid); } else { delete x.ky; kt = null; }
+        }
+      }
       put("projects", Object.assign({}, proj, { pk: x }));
-      var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
-      PC.clips(x, proj.bpm).forEach(function (q, i) {
-        var c = have[i], same = c && c.pk === q.pk && c.at === q.at && c.len === q.len && c.off === 0 && JSON.stringify(c.n) === JSON.stringify(q.n);
-        if (same) return;
-        var row = C.normClip(Object.assign({ gain: 0, fi: 0, fo: 0 }, c || { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id },
-          { at: q.at, off: 0, len: q.len, n: q.n, name: "Pocket " + q.pk, pk: q.pk }));
-        if (row) put("clips", row);
-      });
-      have.slice(PC.clips(x, proj.bpm).length).forEach(function (c) { remove("clips", c.id); });
+      pocketClips(tr, PC.clips(x, proj.bpm));
+      if (kt) pocketClips(kt, PC.keyClips(x, proj.bpm).filter(function (q) { return q.n.length; }));
     }, opts);
   }
   function openPocket() {
@@ -5121,6 +5142,17 @@
         lang: function () { return LANG; }, setLabel: setLabel, toast: showToast, live: live,
         proj: function () { return proj; }, ensureProject: ensureProject, apply: pocketApply,
         drumTrack: function (kit, name) { var id = null; edit(function () { id = pocketTrack(kit, name); }); return id; },
+        keysTrack: function (sound, name) { var id = null; edit(function () { id = pocketKeysTrack(sound, name); }); return id; },
+        setKeysSound: function (tid, sound) {
+          var tr = C.find(data, "tracks", tid), preset = window.StudioPocketCore.SOUNDS.indexOf(sound) >= 0;
+          if (!tr) return;
+          var f = preset ? { inst: sound, smp: undefined } : { inst: "piano", smp: sound };
+          if (!tr.name || tr.name === t("snd." + tr.inst)) f.name = preset ? t("snd." + sound) : String((SND.find(sound) || {}).name || sound).slice(0, C.MAX_NAME || 40);
+          setTrack(tid, f);
+        },
+        sndName: function (inst) { return t("snd." + inst); },
+        drName: function (d) { return t("dr." + d); },
+        theory: function () { return lazyScript("theory.js", "StudioTheory"); },
         setKit: function (tid, kit, name) {
           var tr = C.find(data, "tracks", tid);
           if (!tr) return;

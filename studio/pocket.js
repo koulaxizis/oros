@@ -32,7 +32,11 @@
       noKit: "{name} could not be downloaded. The built-in drums play until it can.", ready: "{name} is ready",
       hint: "Tap a step to set it, hold it to change how strong it is. On a pad, higher is louder.",
       page: "Steps {a} to {b}", sub: "{kit} · {bpm} BPM · swing {sw}%", pos: "{l} · {bar}/{bars}",
-      close: "Close", tooBig: "This pattern cannot hold more.", bars: "bar", noAudio: "This browser cannot play sound."
+      close: "Close", tooBig: "This pattern cannot hold more.", bars: "bar", noAudio: "This browser cannot play sound.",
+      kAdd: "Add keys", kHint: "Keys play notes of one dromos or scale on a track of their own, next to the beat. Only the notes of the dromos are on the pads.",
+      kTonic: "Tonic", kDromos: "Dromos", kOct: "Octave {o}", kSound: "Sound", kFor: "Notes in pattern {l}",
+      kStep: "Step {n}: {notes}", kStepEmpty: "Step {n}, empty", kStripHint: "Tap an empty step to put the last note you played there; tap a step with notes to clear it. With Record on, what you play is written where you play it.",
+      kDown: "One octave down", kUp: "One octave up"
     },
     el: {
       gm36: "Μπότα", gm37: "Rim", gm38: "Ταμπούρο", gm39: "Παλαμάκια", gm41: "Χαμηλό τομ", gm42: "Κλειστό hi-hat", gm45: "Μεσαίο τομ", gm46: "Ανοιχτό hi-hat", gm48: "Ψηλό τομ", gm49: "Crash", gm51: "Ride", gm70: "Shaker",
@@ -47,7 +51,11 @@
       noKit: "Δεν ήταν δυνατή η λήψη: {name}. Παίζουν τα ενσωματωμένα ντραμς μέχρι να γίνει.", ready: "Έτοιμο: {name}",
       hint: "Πάτα ένα βήμα για να το βάλεις, κράτα το για να αλλάξεις πόσο δυνατά χτυπά. Σε ένα pad, όσο πιο ψηλά πατάς τόσο πιο δυνατά.",
       page: "Βήματα {a} έως {b}", sub: "{kit} · {bpm} BPM · swing {sw}%", pos: "{l} · {bar}/{bars}",
-      close: "Κλείσιμο", tooBig: "Αυτό το pattern δεν χωράει άλλα.", bars: "μπάρα", noAudio: "Αυτός ο browser δεν μπορεί να παίξει ήχο."
+      close: "Κλείσιμο", tooBig: "Αυτό το pattern δεν χωράει άλλα.", bars: "μπάρα", noAudio: "Αυτός ο browser δεν μπορεί να παίξει ήχο.",
+      kAdd: "Πρόσθεσε πλήκτρα", kHint: "Τα πλήκτρα παίζουν νότες ενός δρόμου ή μιας κλίμακας σε δικό τους κανάλι, δίπλα στο beat. Στα pads είναι μόνο οι νότες του δρόμου.",
+      kTonic: "Τονική", kDromos: "Δρόμος", kOct: "Οκτάβα {o}", kSound: "Ήχος", kFor: "Νότες στο pattern {l}",
+      kStep: "Βήμα {n}: {notes}", kStepEmpty: "Βήμα {n}, κενό", kStripHint: "Πάτα ένα κενό βήμα για να βάλεις εκεί την τελευταία νότα που έπαιξες· πάτα ένα βήμα με νότες για να το αδειάσεις. Με την Ηχογράφηση ανοιχτή, ό,τι παίζεις γράφεται εκεί που το παίζεις.",
+      kDown: "Μία οκτάβα κάτω", kUp: "Μία οκτάβα πάνω"
     }
   };
   var DEFAULT_KIT = "kit-boom";
@@ -61,6 +69,8 @@
     var box = null, isOpen = false, mode = "pads", sel = 36, page = 0, rec = false;
     var clock = null, raf = 0, bus = null, queued = "", taps = [];
     var kitTold = {};
+    var TH = null, lastPitch = -1, held = {};       // theory.js once loaded; the last key played; keys held down
+    var PCN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
     function t(k, p) {
       var s = (S[lang] && S[lang][k]) || S.en[k] || k;
@@ -147,6 +157,21 @@
       } catch (e) { /* a sound that cannot start is skipped */ }
     }
 
+    function keyNote(pitch, vel, when, dur) {
+      var a = out(), x = pk();
+      if (!a || !x || !x.ky) return;
+      var s = x.ky.s, at = Math.max(when || 0, a.currentTime), inst = P.SOUNDS.indexOf(s) < 0 ? SND.get(s) : null;
+      try {
+        if (inst) SFZ.playNote(a, bus, inst, pitch, vel, at, dur, 1);
+        else if (M) M.playNote(a, bus, P.SOUNDS.indexOf(s) >= 0 ? s : "piano", pitch, vel, at, dur, 1);
+      } catch (e) { /* a note that cannot start is skipped */ }
+    }
+    function noteName(p) { return PCN[p % 12] + (Math.floor(p / 12) - 1); }
+    function loadTheory() {
+      if (TH || !host.theory) return;
+      host.theory().then(function (T) { TH = T; if (isOpen && mode === "keys") render(); }, function () { /* the major scale stays */ });
+    }
+
     // ---------- the pattern clock ----------
     function playing() { return !!clock; }
     function start() {
@@ -176,6 +201,7 @@
         if (i === 0 && queued) { clock.l = queued; queued = ""; len = P.lenOf(x, clock.l); renderPats(); }
         var at = clock.next + (i % 2 ? d * x.sw / 100 : 0), pat = P.pat(x, clock.l) || {};
         Object.keys(pat).forEach(function (key) { var c = pat[key].charAt(i); if (c && c !== ".") hit(+key, P.VEL[+c], at); });
+        if (x.ky) P.notesAt(x, clock.l, i).forEach(function (q) { keyNote(q[1], P.VEL[q[3]], at, Math.min(len - i, q[2]) * d * 0.95); });
         clock.seen.push([at, clock.l, i]);
         if (clock.seen.length > 64) clock.seen.shift();
         clock.i = (i + 1) % len;
@@ -226,6 +252,7 @@
       box.appendChild(tabs());
       var main = el("div", "pk-main");
       if (mode === "steps") { main.appendChild(soundChips(x)); main.appendChild(bigSteps(x)); main.appendChild(el("p", "pk-hint", t("hint"))); }
+      else if (mode === "keys") keysView(x, main);
       else { main.appendChild(padGrid(x)); main.appendChild(strip(x)); }
       box.appendChild(main);
       box.appendChild(transport(x, p));
@@ -282,8 +309,8 @@
     function tabs() {
       var row = el("div", "pk-tabs");
       row.setAttribute("role", "tablist");
-      [["pads", t("pads")], ["steps", t("pkSteps")]].forEach(function (m) {
-        var b = btn("pk-tab" + (mode === m[0] ? " on" : ""), m[1], null, function () { mode = m[0]; host.pref("pkMode", mode); render(); });
+      [["pads", t("pads")], ["steps", t("pkSteps")], ["keys", t("keys")]].forEach(function (m) {
+        var b = btn("pk-tab" + (mode === m[0] ? " on" : ""), m[1], null, function () { mode = m[0]; host.pref("pkMode", mode); if (mode === "keys") loadTheory(); render(); });
         b.setAttribute("role", "tab");
         b.setAttribute("aria-selected", mode === m[0] ? "true" : "false");
         row.appendChild(b);
@@ -387,6 +414,123 @@
       });
       return b;
     }
+    // ---------- keys (P2): pads in a dromos, a strip of the pattern's notes ----------
+    function keysView(x, main) {
+      if (!x.ky) {
+        var e = el("div", "pk-empty");
+        e.appendChild(el("p", "", t("kHint")));
+        e.appendChild(btn("pk-go", t("kAdd"), null, function () {
+          var y = pk();
+          if (!y) return;
+          var id = host.keysTrack("piano", host.sndName("piano"));
+          if (id) write(P.setKeys(y, { tr: id, s: "piano", sc: { k: 0, d: "major" }, o: 4 }));
+        }));
+        main.appendChild(e);
+        return;
+      }
+      var ky = x.ky;
+      // sound
+      var sr = el("div", "pk-sounds");
+      host.setLabel(sr, t("kSound"));
+      P.SOUNDS.forEach(function (s) {
+        var b = btn("pk-chip" + (ky.s === s ? " on" : ""), host.sndName(s), null, function () {
+          var y = pk();
+          if (!y || !y.ky) return;
+          host.setKeysSound(y.ky.tr, s);
+          write(P.setKeys(y, { s: s }));
+          keyNote(lastPitch >= 0 ? lastPitch : 60, 100, 0, 0.5);
+        });
+        b.setAttribute("aria-pressed", ky.s === s ? "true" : "false");
+        sr.appendChild(b);
+      });
+      main.appendChild(sr);
+      // tonic, dromos, octave
+      var row = el("div", "pk-krow");
+      var tl = el("label", "pk-kfield"), ts = el("select", "pk-sel");
+      ts.id = "pk-tonic";
+      PCN.forEach(function (n, i) { var o = el("option", "", n); o.value = String(i); ts.appendChild(o); });
+      ts.value = String(ky.sc.k);
+      ts.addEventListener("change", function () { var y = pk(); if (y && y.ky) write(P.setKeys(y, { sc: { k: +ts.value, d: y.ky.sc.d } })); });
+      tl.appendChild(el("span", "pk-sr", t("kTonic"))); tl.appendChild(ts);
+      var dl = el("label", "pk-kfield"), ds = el("select", "pk-sel");
+      ds.id = "pk-dromos";
+      var order = TH && TH.D_ORDER ? TH.D_ORDER : ["major"];
+      if (order.indexOf(ky.sc.d) < 0) order = [ky.sc.d].concat(order);
+      order.forEach(function (d) { var o = el("option", "", host.drName(d)); o.value = d; ds.appendChild(o); });
+      ds.value = ky.sc.d;
+      ds.addEventListener("change", function () { var y = pk(); if (y && y.ky) write(P.setKeys(y, { sc: { k: y.ky.sc.k, d: ds.value } })); });
+      dl.appendChild(el("span", "pk-sr", t("kDromos"))); dl.appendChild(ds);
+      var oc = el("div", "pk-kfield pk-oct");
+      oc.appendChild(btn("pk-chip small", "−", t("kDown"), function () { var y = pk(); if (y && y.ky && y.ky.o > 1) write(P.setKeys(y, { o: y.ky.o - 1 })); }));
+      oc.appendChild(el("span", "pk-val", String(ky.o)));
+      oc.setAttribute("role", "group"); host.setLabel(oc, t("kOct", { o: ky.o }));
+      oc.appendChild(btn("pk-chip small", "+", t("kUp"), function () { var y = pk(); if (y && y.ky && y.ky.o < 6) write(P.setKeys(y, { o: y.ky.o + 1 })); }));
+      row.appendChild(tl); row.appendChild(dl); row.appendChild(oc);
+      main.appendChild(row);
+      // the pads: two rows of eight, the higher notes on top
+      var iv = TH && TH.DROMOI && TH.DROMOI[ky.sc.d], ps = P.scalePitches(iv, ky.sc.k, ky.o, 16);
+      var g = el("div", "pk-keys");
+      ps.slice(8).concat(ps.slice(0, 8)).forEach(function (pitch) { g.appendChild(keyPad(pitch, ky)); });
+      main.appendChild(g);
+      main.appendChild(keyStrip(x));
+    }
+    function keyPad(pitch, ky) {
+      var b = btn("pk-key" + (pitch % 12 === ky.sc.k ? " root" : "") + (pitch === lastPitch ? " on" : ""), noteName(pitch));
+      b.setAttribute("data-p", String(pitch));
+      b.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        var r = b.getBoundingClientRect(), y = r.height ? 1 - (e.clientY - r.top) / r.height : 0.7;
+        var vel = Math.round(50 + Math.max(0, Math.min(1, y)) * 77);
+        host.resume();
+        keyNote(pitch, vel, 0, 0.6);
+        lastPitch = pitch;
+        box.querySelectorAll(".pk-key").forEach(function (k) { k.classList.toggle("on", +k.getAttribute("data-p") === pitch); });
+        held[pitch] = rec && clock ? { at: whereNow(), vel: vel, t: performance.now() } : null;
+      });
+      var up = function () {
+        var h = held[pitch];
+        delete held[pitch];
+        if (!h || !h.at) return;
+        var p = proj(), x = pk();
+        if (!p || !x) return;
+        var steps = Math.max(1, Math.round((performance.now() - h.t) / 1000 / P.stepSec(p.bpm)));
+        write(P.addNote(x, h.at[0], h.at[1], pitch, steps, P.lvlOf(h.vel)), { merge: true, live: true });
+      };
+      b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
+      b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); keyNote(pitch, 100, 0, 0.6); lastPitch = pitch; } });
+      return b;
+    }
+    // the pattern and step heard now, for a note played live: [letter, step]
+    function whereNow() {
+      var a = host.audio(), x = pk(), p = proj();
+      if (!a || !x || !p || !clock) return null;
+      var now = a.currentTime - (a.outputLatency || a.baseLatency || 0), cur = null;
+      clock.seen.forEach(function (s) { if (s[0] <= now + P.stepSec(p.bpm) / 2) cur = s; });
+      if (!cur) return null;
+      return [cur[1], P.nearestStep(now - cur[0] + cur[2] * P.stepSec(p.bpm), p.bpm, P.lenOf(x, cur[1]))];
+    }
+    function keyStrip(x) {
+      var w = el("div", "pk-strip-box");
+      w.appendChild(el("span", "pk-label", t("kFor", { l: x.cur })));
+      var s = el("div", "pk-strip"), len = P.lenOf(x, x.cur);
+      s.style.setProperty("--n", String(Math.min(16, len)));
+      for (var i = 0; i < len; i++) (function (i) {
+        var n = P.notesAt(x, x.cur, i), b = btn("pk-cell" + (n.length ? " on" : "") + (i % 4 === 0 ? " beat" : ""), "",
+          n.length ? t("kStep", { n: i + 1, notes: n.map(function (q) { return noteName(q[1]); }).join(" ") }) : t("kStepEmpty", { n: i + 1 }));
+        b.setAttribute("data-i", String(i));
+        b.setAttribute("aria-pressed", n.length ? "true" : "false");
+        b.addEventListener("click", function () {
+          var y = pk();
+          if (!y || !y.ky) return;
+          if (P.notesAt(y, y.cur, i).length) write(P.clearStep(y, y.cur, i));
+          else if (lastPitch >= 0) { if (!clock) keyNote(lastPitch, 100, 0, 0.4); write(P.addNote(y, y.cur, i, lastPitch, 2, 7)); }
+        });
+        s.appendChild(b);
+      })(i);
+      w.appendChild(s);
+      if (!P.keyPat(x, x.cur)) w.appendChild(el("p", "pk-hint", t("kStripHint")));
+      return w;
+    }
     function markStep(i, l) {
       if (!box) return;
       var x = pk(), show = x && l === x.cur ? i : -1;
@@ -488,7 +632,8 @@
     function open() {
       if (!box) make();
       isOpen = true;
-      mode = host.pref("pkMode") === "steps" ? "steps" : "pads";
+      mode = host.pref("pkMode") === "steps" || host.pref("pkMode") === "keys" ? host.pref("pkMode") : "pads";
+      if (mode === "keys") loadTheory();
       box.hidden = false;
       document.documentElement.classList.add("pk-open");
       render();

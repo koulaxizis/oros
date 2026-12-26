@@ -153,3 +153,43 @@ test("Studio opens Pocket on a touch screen and writes through its own edits", (
   const keys = (s) => [...s.matchAll(/(?:^|,|\n)\s*(\w+): ["']/g)].map((k) => k[1]).sort();
   assert.deepEqual(keys(m[2]), keys(m[1]));
 });
+
+test("P2 keys: notes of a dromos on their own track, kept with the pattern", () => {
+  const P = require("../studio/pocketcore.js");
+  let x = P.make("kit-boom", "tabcdefg1");
+  assert.equal(P.addNote(x, "A", 0, 60, 2, 7), x, "no keys yet: nothing to add to");
+  x = P.setKeys(x, { tr: "tkeys12345", s: "epiano", sc: { k: 2, d: "hijaz" }, o: 4 });
+  assert.deepEqual(x.ky.sc, { k: 2, d: "hijaz" });
+  assert.equal(P.norm(Object.assign({}, x, { ky: Object.assign({}, x.ky, { s: "<b>" }) })).ky.s, "piano", "an unknown sound falls back to the piano");
+  assert.deepEqual(P.scalePitches([0, 1, 4, 5, 7, 8, 10], 2, 4, 8), [62, 63, 66, 67, 69, 70, 72, 74]);
+  x = P.addNote(x, "A", 0, 62, 2, 7);
+  x = P.addNote(x, "A", 0, 62, 4, 9);                     // the same step and pitch is replaced
+  x = P.addNote(x, "A", 4, 66, 2, 5);
+  assert.deepEqual(x.ky.p.a, [[0, 62, 4, 9], [4, 66, 2, 5]]);
+  assert.deepEqual(P.used(x), ["A"], "a pattern with only keys is part of the song");
+  const kc = P.keyClips(x, 120);
+  assert.equal(kc[0].n.length, 2);
+  assert.deepEqual(kc[0].n[0].slice(0, 2), [62, 0]);
+  assert.equal(kc[0].n[1][3], P.VEL[5]);
+  // length, copy and clear carry the keys too
+  let y = P.setLen(x, "A", 32);
+  assert.deepEqual(y.ky.p.a.map((q) => q[0]), [0, 4, 16, 20]);
+  y = P.copyPat(y, "A", "C");
+  assert.deepEqual(y.ky.p.c, y.ky.p.a);
+  y = P.clearPat(y, "A");
+  assert.equal(y.ky.p.a, undefined);
+  assert.deepEqual(P.clearStep(x, "A", 0).ky.p.a, [[4, 66, 2, 5]]);
+  // notes outside the pattern, odd shapes and too many are dropped; it all stays small
+  const bad = P.norm(Object.assign({}, x, { ky: Object.assign({}, x.ky, { p: { a: [[16, 60, 1, 5], [0, 200, 1, 5], [1, 60, 0, 5], "x", [2, 60, 1, 5]] } }) }));
+  assert.deepEqual(bad.ky.p.a, [[2, 60, 1, 5]]);
+  let full = x;
+  for (let i = 0; i < 16; i++) for (const p of [60, 62, 64]) full = P.addNote(full, "A", i, p, 1, 5) || full;
+  assert.ok(full.ky.p.a.length <= P.MAX_KEYNOTES);
+  assert.ok(JSON.stringify(full).length < 8000);
+  const C = require("../studio/core.js");
+  const pr = C.normProject({ id: "pabcdefg1", m: 0, name: "x", bpm: 120, sig: 4, pk: full });
+  assert.deepEqual(pr.pk.ky, full.ky, "core keeps the keys (an older Studio too)");
+  const js = read("studio/studio.js");
+  assert.match(js, /function pocketKeysTrack/);
+  assert.match(js, /pocketClips\(kt, PC\.keyClips/);
+});
