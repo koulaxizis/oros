@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.03.00
+- **Studio Pocket: make beats on your phone.** A beat screen inside Studio that opens by itself on a touch screen: 12 pads that play louder the higher you tap, the steps of one sound large, patterns A to H, swing, tap tempo and recording from the pads. Five new drum kits come with it: Boom, Trap, Lo-fi, House and Greek percussion (daouli, toumbeleki, def, zilia). The beat is MIDI on a drum track, so the full Studio opens it as it is. See [Studio](help:a/studio).
+
 ## Version 11.02.03
 - **Transcriptions through orOS Gate while orOS is closed.** When Claude asks for a transcription (`transcribe`), stems or MIDI from Studio and orOS is closed, the request is no longer refused. It waits and runs when orOS opens.
 

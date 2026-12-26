@@ -6,6 +6,14 @@ A small multitrack studio: put audio clips on tracks, write notes for built-in i
 - `+ Track` adds a track: an `Audio track` for recordings and audio files, or an `Instrument track` that plays notes with a built-in sound. A project has up to 64.
 - The first import or track makes a new project. Tap or click the project name at the top to rename it, and the menu button at the top left lists your projects.
 
+## Pocket: beats on the phone
+- `Pocket` (the button with the pads at the top) is a beat screen for the phone. On a touch screen it opens by itself; `Full` closes it and shows the whole Studio, and the same button opens it again.
+- `Start a beat` adds a drum track with a kit and fills pattern A with a simple beat. Pick another kit, the tempo, the swing and the length of the pattern under `More`.
+- `Pads` plays the sounds: tap a pad, higher on the pad plays louder. With `Record` on while it plays, what you tap is written into the pattern. The row of 16 steps under the pads shows the chosen sound.
+- `Steps` shows the steps of one sound large: tap a step to turn it on or off, hold it to make it softer.
+- A to H are eight patterns. While one plays, tapping another switches when the pattern ends. `More` copies or clears a pattern and plays the whole song.
+- Each pattern is a MIDI clip on the drum track, so the full Studio plays it, edits it in the piano roll and exports it like any other clip. Kits download once from orOS Sounds and then play without internet.
+
 ## Playing and the timeline
 - `Play` starts from the white playhead and pauses; `Stop` stops and goes back to where you started; pressed again, it goes to the start (or to the start of the loop).
 - Tap or click the ruler to move the playhead. Tapping an empty part of a track also moves it there.
