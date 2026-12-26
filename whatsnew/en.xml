@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.23.00: Automations: file rules</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.23.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: file rules.&lt;/b&gt; Rules in [Automations](help:a/automations) can now move or copy a new file that orOS Bridge sees, for example sort Downloads by kind or put invoices into Documents/Invoices/2027-01. They run by themselves within fixed limits: nothing is ever deleted or replaced (a taken name gets &amp;quot;(2)&amp;quot;), at most 30 files a minute, and every move can be undone in &lt;code&gt;Computer folders&lt;/code&gt; › &lt;code&gt;Moves&lt;/code&gt;. Needs orOS Bridge 0.19.0.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Automations: seven ready-made file rules, off until you turn them on.&lt;/b&gt; Sort Downloads or the Desktop by kind, receipts into Documents, archive downloads untouched for 90 days, check downloads against their .sha256, screenshots into a folder per month, copy audio renders into Music. Claude can write such rules for you through orOS Gate too.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.22.00: Automations: more moments to act on</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.22.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.01.00</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Labels where you need them, after your yes.&lt;/b&gt; Claude through orOS Gate can now make new labels in To-Do, Calendar, Notes and Contacts, and change the labels of many items at once. Each time your device asks you first, and Kanban labels follow the same rule. A request you do not answer waits in &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;Connected services&lt;/code&gt; › &lt;code&gt;orOS Gate&lt;/code&gt; › &lt;code&gt;Waiting approvals&lt;/code&gt;, under &lt;code&gt;Labels&lt;/code&gt;. Undo also removes the new labels that nothing uses.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.00.00: Breakout: break a phrase</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.00.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Breakout: break a phrase.&lt;/b&gt; The new &lt;code&gt;Phrase&lt;/code&gt; mode builds the bricks into a phrase in big pixel letters, one brick per pixel: a new proverb every day, or your own text with &lt;code&gt;Choose the phrase&lt;/code&gt;. Break every pixel of a word and it lights up; break them all to see the whole phrase with your time and score. The Game Center can challenge you to break today's phrase. See [Breakout](help:a/breakout).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

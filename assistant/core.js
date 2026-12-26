@@ -3168,7 +3168,7 @@
   // where they check and save it; nothing is saved by this call.
   // Passwords is never a source or a target (AUTO-4).
   var RULE_WHEN = ["day", "month", "year", "once", "open", "notice", "event", "manual"];
-  var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record"];
+  var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record", "move", "verify", "archive"];
   // BR-EV-2 (2026-11-17): events of Forms, Billing, Kanban, Stock, Scan PDF and Transfer.
   var RULE_EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file",
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
@@ -3193,6 +3193,11 @@
       "note (title, text), mail (subject, body, to: a draft), budget (amount in euros, income true for money in, note), open (app id), timer (minutes, label), ask (text: a question for the Assistant), " +
       "file (to: scanpdf, files or invoices: hand the new file to that app) and print (print the new file on the computer), both only after a bridge.* event. " +
       "track (a Timesheet timer: title = what is worked on, project = one of the user's project names, optional; or stop true = stop the running timer). " +
+      "move (after a bridge.* event, by itself within orOS Bridge's limits: it never deletes or replaces, a taken name gets \"(2)\", 30 files a minute, each move can be undone in Automations; " +
+      "folder = a watched folder as its path or as names that fit any computer, e.g. Downloads|Λήψεις; empty = the folder the file is in; subfolder = a folder inside it, may use {kind} (Documents, Pictures…), {yyyy} {mm} {dd} (the file's date), {invoices} {archive} {renders}; " +
+      "copy true = copy instead of move; kinds = only these kinds: doc, img, audio, video, zip, app, other; words = only file names with one of these words; top_only true = only files directly in the watched folder), " +
+      "verify (after a bridge.* event: check the new file against its .sha256 and tell the owner when it does not match), " +
+      "archive (only on a day, month, year, once, open or manual rule: move files of folder untouched for days (7-3650, default 90) into subfolder (default {archive}/{yyyy}); from = only a folder inside it; depth 1 = also one level of folders below). " +
       "pause (pause everything playing in orOS: music, podcasts, radio, Sound Mixer) and sound (a short chime): both happen by themselves, no fields. " +
       "card (a Kanban card: title, board and column = names, optional, note), crm (a CRM history entry: text, kind = call, mail, meet, msg or note, customer = a name, optional; " +
       "without one CRM guesses it from the text), record (a Base record: text = its name, table = a table name, optional): the app opens filled in and the user saves it there. " +
@@ -3234,7 +3239,13 @@
           app: { type: "string" }, minutes: { type: "number" }, label: { type: "string" },
           project: { type: "string" }, stop: { type: "boolean" },
           board: { type: "string" }, column: { type: "string" }, kind: { type: "string", "enum": ["call", "mail", "meet", "msg", "note"] },
-          customer: { type: "string" }, table: { type: "string" }
+          customer: { type: "string" }, table: { type: "string" },
+          folder: { type: "string", description: "move, archive: the watched folder (a path, or names like Downloads|Λήψεις)." },
+          subfolder: { type: "string", description: "move, archive: a folder inside it, '/' between names; placeholders as above." },
+          copy: { type: "boolean" }, top_only: { type: "boolean" },
+          kinds: { type: "array", items: { type: "string", "enum": ["doc", "img", "audio", "video", "zip", "app", "other"] } },
+          words: { type: "array", items: { type: "string" } },
+          days: { type: "number", description: "archive: 7-3650, default 90." }, from: { type: "string" }, depth: { type: "number" }
         }, required: ["do"] } }
       },
       required: ["when", "steps"]
@@ -7108,7 +7119,10 @@
       else if (a.a === "card") { a.title = x.title; a.board = x.board; a.column = x.column; a.note = x.note || x.text; }
       else if (a.a === "crm") { a.text = x.text; a.k = x.kind; a.who = x.customer; }
       else if (a.a === "record") { a.text = x.text || x.title; a.table = x.table; }
+      else if (a.a === "move") { a.dir = x.folder; a.sub = x.subfolder; a.copy = x.copy === true; a.kinds = x.kinds; a.words = x.words; a.top = x.top_only === true; a.lang = /[\u0370-\u03ff]/.test(String(args.name || "")) ? "el" : "en"; }   // FILES-1
+      else if (a.a === "archive") { a.dir = x.folder; if (x.subfolder) a.sub = x.subfolder; a.days = x.days; a.from = x.from; a.depth = x.depth; a.lang = /[\u0370-\u03ff]/.test(String(args.name || "")) ? "el" : "en"; }
       var c = AC.cleanAction(a);
+      if (c && c.a === "archive" && (when.t === "event" || when.t === "notice")) { bad.push("step " + (i + 1) + " (archive) needs a timed rule (day, month, year, once, open or manual)."); return; }
       if (c && AC.FILE_ACTS && AC.FILE_ACTS[c.a] && !(when.t === "event" && AC.bridgeEvent(when.ev))) {
         bad.push("step " + (i + 1) + " (" + c.a + ") needs a bridge.pdf, bridge.photo or bridge.file event."); return;
       }

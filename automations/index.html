@@ -159,7 +159,7 @@
 
   <dialog id="pc-dlg" aria-labelledby="pc-h">
     <h2 id="pc-h" data-i18n="pc.title">Folders on this computer</h2>
-    <p class="hint" data-i18n="pc.hint">With orOS Bridge on this computer, a new PDF or photo in a folder you choose can start a rule: open it in Scan PDF, Files or Invoices, or print it. Only you choose the folders, on this computer.</p>
+    <p class="hint" data-i18n="pc.hint">With orOS Bridge on this computer, a new PDF or photo in a folder you choose can start a rule: open it in Scan PDF, Files or Invoices, print it, or move or copy it into another of your folders. Only you choose the folders, on this computer.</p>
     <label class="check"><input type="checkbox" id="pc-on"> <span data-i18n="pc.on">Watch folders on this computer</span></label>
     <p id="pc-status" class="hint" role="status"></p>
     <div id="pc-pair" class="row wrap" hidden>
@@ -175,9 +175,15 @@
       </div>
       <p class="hint small" data-i18n="pc.addHint">The folder chooser opens on the computer orOS Bridge runs on.</p>
     </div>
+    <div id="pc-moves-box" hidden>
+      <h3 data-i18n="mv.title">Moves by your rules</h3>
+      <p id="pc-moves-empty" class="hint small" data-i18n="mv.empty">No moves yet.</p>
+      <ul id="pc-moves" class="acts"></ul>
+    </div>
     <p id="pc-get" class="hint small" hidden><a href="https://github.com/koulaxizis/oros-bridge/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="pc.get">Get orOS Bridge (free) for Windows or Linux</a></p>
     <div class="row end"><button type="button" class="chip" data-close data-i18n="btn.close">Close</button></div>
   </dialog>
+  <datalist id="dir-list"></datalist>
   <div id="toast" role="status"></div>
 
   <script src="../i18n.js?v=11.22.00" data-app="automations"></script>

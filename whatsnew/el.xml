@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.23.00: Αυτοματισμοί: κανόνες αρχείων</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.23.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: κανόνες αρχείων.&lt;/b&gt; Οι κανόνες στους [Αυτοματισμούς](help:a/automations) μετακινούν ή αντιγράφουν πλέον ένα νέο αρχείο που βλέπει το orOS Bridge, για παράδειγμα ταξινομούν τις Λήψεις ανά είδος ή βάζουν τα τιμολόγια στα Έγγραφα/Τιμολόγια/2027-01. Τρέχουν μόνοι τους μέσα σε σταθερά όρια: τίποτα δεν σβήνεται ούτε αντικαθίσταται (ένα πιασμένο όνομα παίρνει «(2)»), έως 30 αρχεία το λεπτό, και κάθε μετακίνηση αναιρείται στο &lt;code&gt;Φάκελοι υπολογιστή&lt;/code&gt; › &lt;code&gt;Μετακινήσεις&lt;/code&gt;. Χρειάζεται το orOS Bridge 0.19.0.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: επτά έτοιμοι κανόνες αρχείων, κλειστοί μέχρι να τους ανάψεις.&lt;/b&gt; Ταξινόμηση των Λήψεων ή της Επιφάνειας εργασίας ανά είδος, αποδείξεις στα Έγγραφα, αρχειοθέτηση λήψεων που δεν άλλαξαν 90 μέρες, έλεγχος λήψεων με το .sha256 τους, στιγμιότυπα οθόνης σε φάκελο ανά μήνα, αντιγραφή εξαγωγών ήχου στη Μουσική. Τέτοιους κανόνες μπορεί να σου γράψει και ο Claude μέσω του orOS Gate.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.23.00: Αυτοματισμοί: κανόνες αρχείων. Αυτοματισμοί: επτά έτοιμοι κανόνες αρχείων, κλειστοί μέχρι να τους ανάψεις: Ταξινόμηση των Λήψεων ή της Επιφάνειας εργασίας ανά είδος, αποδείξεις στα Έγγραφα, αρχειοθέτηση λήψεων που δεν άλλαξαν 90 μέρες… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.22.00: Αυτοματισμοί: περισσότερες στιγμές για δράση</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.22.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ετικέτες όπου χρειάζονται, μετά το δικό σου ναι.&lt;/b&gt; Ο Claude μέσω του orOS Gate μπορεί πλέον να φτιάχνει νέες ετικέτες στα To-Do, Ημερολόγιο, Σημειώσεις και Επαφές, και να αλλάζει τις ετικέτες σε πολλά στοιχεία μαζί. Κάθε φορά η συσκευή σου ρωτά πρώτα, και οι ετικέτες του Kanban ακολουθούν τον ίδιο κανόνα. Ένα αίτημα που δεν απαντάς περιμένει στις &lt;code&gt;Ρυθμίσεις&lt;/code&gt; › &lt;code&gt;Συνδεδεμένες υπηρεσίες&lt;/code&gt; › &lt;code&gt;orOS Gate&lt;/code&gt; › &lt;code&gt;Αναμένουν έγκριση&lt;/code&gt;, στην ομάδα &lt;code&gt;Ετικέτες&lt;/code&gt;. Η Αναίρεση σβήνει και τις νέες ετικέτες που δεν χρησιμοποιεί τίποτα.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.01.00: Ετικέτες όπου χρειάζονται, μετά το δικό σου ναι: Ο Claude μέσω του orOS Gate μπορεί πλέον να φτιάχνει νέες ετικέτες στα To-Do, Ημερολόγιο, Σημειώσεις και Επαφές, και να αλλάζει τις ετικέτες σε πολλά στοιχεία μαζί. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.00.00: Τουβλάκια: σπάσε τη φράση</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.00.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τουβλάκια: σπάσε τη φράση.&lt;/b&gt; Η νέα λειτουργία &lt;code&gt;Φράση&lt;/code&gt; στήνει τα τουβλάκια σε μια φράση με μεγάλα γράμματα από πίξελ, ένα τουβλάκι κάθε πίξελ: μια νέα παροιμία κάθε μέρα ή δικό σου κείμενο με το &lt;code&gt;Διάλεξε φράση&lt;/code&gt;. Σπάσε όλα τα πίξελ μιας λέξης και φωτίζεται· σπάσε τα όλα για να δεις ολόκληρη τη φράση με τον χρόνο και το σκορ σου. Το Κέντρο παιχνιδιών μπορεί να σε προκαλέσει να σπάσεις τη φράση της ημέρας. Δες [Τουβλάκια](help:a/breakout).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.00.00: Τουβλάκια: σπάσε τη φράση: Η νέα λειτουργία «Φράση» στήνει τα τουβλάκια σε μια φράση με μεγάλα γράμματα από πίξελ, ένα τουβλάκι κάθε πίξελ: μια νέα παροιμία κάθε μέρα ή δικό σου κείμενο με το «Διάλεξε φράση». https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

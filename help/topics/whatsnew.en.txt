@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.23.00
+- **Automations: file rules.** Rules in [Automations](help:a/automations) can now move or copy a new file that orOS Bridge sees, for example sort Downloads by kind or put invoices into Documents/Invoices/2027-01. They run by themselves within fixed limits: nothing is ever deleted or replaced (a taken name gets "(2)"), at most 30 files a minute, and every move can be undone in `Computer folders` › `Moves`. Needs orOS Bridge 0.19.0.
+- **Automations: seven ready-made file rules, off until you turn them on.** Sort Downloads or the Desktop by kind, receipts into Documents, archive downloads untouched for 90 days, check downloads against their .sha256, screenshots into a folder per month, copy audio renders into Music. Claude can write such rules for you through orOS Gate too.
+
 ## Version 11.22.00
 - **Automations: more moments to act on.** New rules in [Automations](help:a/automations): a To-Do task still open some days later, a new e-mail in Mail (by sender or subject, or only with an attachment), and an e-mail you sent with no reply after some days. A To-Do step can count back from a date: `Send the master @-14` after a Base record with the release day gives a task due two weeks before.
 - **Automations: folders inside folders and GitHub.** Rules for a folder that orOS Bridge watches also hear the folders inside it (Bridge 0.19.0). GitHub webhooks are accepted when signed with this device's own `GitHub secret`, which never leaves the device.

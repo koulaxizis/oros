@@ -67,7 +67,7 @@ test("the shell hands the bridge folder to the rules; Gate can say both", () => 
   const host = fs.readFileSync(path.join(__dirname, "..", "automations", "host.js"), "utf8");
   assert.match(host, /sig\.dir = ref\.folder/);
   const br = fs.readFileSync(path.join(__dirname, "..", "automations", "bridge.js"), "utf8");
-  assert.match(br, /folder: file\.sub \? file\.folder \+ "\/" \+ file\.sub : file\.folder \}/);
+  assert.match(br, /folder: file\.sub \? file\.folder \+ "\/" \+ file\.sub : file\.folder[,}]/);
   const A = require("../assistant/core.js");
   const src = fs.readFileSync(path.join(__dirname, "..", "assistant", "core.js"), "utf8");
   assert.match(src, /week_of_month/);

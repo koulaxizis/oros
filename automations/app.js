@@ -85,6 +85,28 @@
       "log.run": "You opened it", "gone": "This rule was deleted.", "badRule": "This rule cannot be opened here.",
       "conf.del": "Delete this rule?",
       "a.file": "Open the file in an app", "a.print": "Print the file",
+      "a.move": "Move or copy the file", "a.verify": "Check it against its .sha256", "a.archive": "Archive old files",
+      "x.mvDo": "Do", "x.mvMove": "Move", "x.mvCopy": "Copy (the original stays)", "x.mvDir": "Into the folder",
+      "x.mvSame": "The same folder it is in", "x.mvSub": "Folder inside it (optional)",
+      "x.mvSubHint": "Write folders with /. {kind} = Documents, Pictures, Audio…; {yyyy} {mm} {dd} = the file's year, month, day; {invoices} {archive} {renders} = those folders in the rule's language.",
+      "x.mvKinds": "Only these kinds (none ticked = every kind)", "x.mvWords": "Only names with one of these words (one per line, optional)",
+      "x.mvTop": "Only files directly in the folder, not in the folders inside it",
+      "x.mvHint": "orOS Bridge does it by itself, with no tap, on the computer the file is on. It never deletes or replaces a file (a taken name becomes “name (2)”), moves at most 30 files a minute, and every move can be undone in Computer folders › Moves.",
+      "x.dirPick": "Only folders you added in Computer folders can be used. A name like Downloads|Λήψεις finds that folder on every computer.",
+      "x.arDir": "Folder to tidy", "x.arFrom": "Only the folder inside it (optional)", "x.arDays": "Not changed for (days)",
+      "x.arDeep": "Also the folders directly inside it", "x.arSub": "Archive folder inside it",
+      "x.arHint": "Runs on every computer whose orOS Bridge watches that folder, at most 40 files a run; nothing is deleted or replaced.",
+      "x.vfHint": "When a new “file.sha256” arrives, orOS Bridge checks the file beside it (it only reads). A mismatch stays in your notices.",
+      "run.tidy": "{step}: orOS Bridge does it by itself on the computer",
+      "log.moved": "Moved by orOS Bridge", "log.copied": "Copied by orOS Bridge", "log.moveSkip": "Skipped: the file had moved or changed",
+      "log.moveErr": "orOS Bridge could not do it", "log.pick": "Waiting: the folder is not watched on this computer",
+      "log.oldBridge": "Update orOS Bridge to 0.19 for file rules", "log.sumOk": "Checksum matches", "log.sumBad": "Checksum does NOT match", "log.sumNo": "Nothing to compare",
+      "mv.title": "Moves by your rules", "mv.empty": "No moves yet.", "mv.undo": "Undo", "mv.undone": "Undone", "mv.copy": "copy",
+      "mv.back": "Back in its folder as {name}.", "mv.cant": "It cannot go back: {why}.",
+      "mv.why.changed": "it was changed or moved after the rule moved it", "mv.why.badfolder": "its old folder is no longer watched",
+      "mv.why.done": "it is back already", "mv.why.copy": "a copy left the original where it was", "mv.why.other": "orOS Bridge said no",
+      "tpl.files": "File rules (orOS Bridge on a computer, off until you turn them on)",
+      "err.archive": "Archiving old files runs at set times: pick a time above, not an event.",
       "x.fileTo": "Open in", "x.printHint": "It prints on the computer the file arrived on, with that computer's printer.",
       "a.pause": "Pause sounds", "ev.soonPick": "Some minutes before an event of my day", "a.sound": "Play a sound", "a.focus": "Focus mode", "a.cards": "Smart bar cards", "x.cards": "Show only these cards in the top bar:", "h.cards": "Happens by itself on this device; it replaces the cards ticked in Settings › Appearance › Smart bar. Make one rule for the morning and one for the evening.", "h.cardsNone": "Open Automations inside orOS to pick the cards.", "x.focusMode": "Mode", "x.focusOff": "Off", "x.focusMin": "Minutes (0 = until turned off)", "h.focus": "Runs on this device with no tap; the mode then holds on every device.", "f.min": "Minutes before", "f.amount": "Amount",
       "h.local": "Happens by itself on every device the rule runs on, without a tap.", "btn.now": "Try it", "run.local": "{step}: done by itself",
@@ -95,7 +117,7 @@
       "k.call": "Call", "k.mail": "E-mail", "k.meet": "Meeting", "k.msg": "Message", "k.note": "Note",
       "x.tapHint": "The app opens with this filled in; nothing is saved until you save it there.",
       "btn.pc": "Computer folders", "pc.title": "Folders on this computer",
-      "pc.hint": "With orOS Bridge on this computer, a new PDF or photo in a folder you choose can start a rule: open it in Scan PDF, Files or Billing, or print it. Only you choose the folders, on this computer.",
+      "pc.hint": "With orOS Bridge on this computer, a new PDF or photo in a folder you choose can start a rule: open it in Scan PDF, Files or Billing, print it, or move or copy it into another of your folders. Only you choose the folders, on this computer.",
       "pc.on": "Watch folders on this computer", "pc.st.off": "Off on this device.",
       "pc.st.nobridge": "orOS Bridge is not running on this computer. Start it, or get it below.",
       "pc.st.old": "Update orOS Bridge to 0.11 or newer to watch folders.",
@@ -175,6 +197,28 @@
       "log.run": "Το άνοιξες", "gone": "Αυτός ο κανόνας διαγράφηκε.", "badRule": "Αυτός ο κανόνας δεν ανοίγει εδώ.",
       "conf.del": "Διαγραφή αυτού του κανόνα;",
       "a.file": "Άνοιγμα του αρχείου σε εφαρμογή", "a.print": "Εκτύπωση του αρχείου",
+      "a.move": "Μετακίνηση ή αντιγραφή του αρχείου", "a.verify": "Έλεγχος με το .sha256 του", "a.archive": "Αρχειοθέτηση παλιών αρχείων",
+      "x.mvDo": "Ενέργεια", "x.mvMove": "Μετακίνηση", "x.mvCopy": "Αντιγραφή (το αρχικό μένει)", "x.mvDir": "Στον φάκελο",
+      "x.mvSame": "Τον ίδιο φάκελο όπου είναι", "x.mvSub": "Φάκελος μέσα του (προαιρετικό)",
+      "x.mvSubHint": "Γράψε φακέλους με /. {kind} = Έγγραφα, Εικόνες, Ήχος…· {yyyy} {mm} {dd} = έτος, μήνας, μέρα του αρχείου· {invoices} {archive} {renders} = αυτοί οι φάκελοι στη γλώσσα του κανόνα.",
+      "x.mvKinds": "Μόνο αυτά τα είδη (κανένα τσεκαρισμένο = όλα)", "x.mvWords": "Μόνο ονόματα με μία από αυτές τις λέξεις (μία ανά γραμμή, προαιρετικό)",
+      "x.mvTop": "Μόνο αρχεία κατευθείαν στον φάκελο, όχι στους φακέλους μέσα του",
+      "x.mvHint": "Το κάνει μόνο του το orOS Bridge, χωρίς πάτημα, στον υπολογιστή όπου είναι το αρχείο. Ποτέ δεν σβήνει ούτε αντικαθιστά αρχείο (ένα πιασμένο όνομα γίνεται «όνομα (2)»), μετακινεί έως 30 αρχεία το λεπτό, και κάθε μετακίνηση αναιρείται στο Φάκελοι υπολογιστή › Μετακινήσεις.",
+      "x.dirPick": "Μόνο φάκελοι που πρόσθεσες στο Φάκελοι υπολογιστή μπορούν να χρησιμοποιηθούν. Ένα όνομα όπως Downloads|Λήψεις βρίσκει αυτόν τον φάκελο σε κάθε υπολογιστή.",
+      "x.arDir": "Φάκελος για τακτοποίηση", "x.arFrom": "Μόνο ο φάκελος μέσα του (προαιρετικό)", "x.arDays": "Δεν άλλαξαν για (μέρες)",
+      "x.arDeep": "Και οι φάκελοι κατευθείαν μέσα του", "x.arSub": "Φάκελος αρχείου μέσα του",
+      "x.arHint": "Τρέχει σε κάθε υπολογιστή που το orOS Bridge του παρακολουθεί αυτόν τον φάκελο, έως 40 αρχεία τη φορά· τίποτα δεν σβήνεται ούτε αντικαθίσταται.",
+      "x.vfHint": "Όταν έρχεται νέο «αρχείο.sha256», το orOS Bridge ελέγχει το αρχείο δίπλα του (μόνο διαβάζει). Μια αναντιστοιχία μένει στις ειδοποιήσεις σου.",
+      "run.tidy": "{step}: το κάνει μόνο του το orOS Bridge στον υπολογιστή",
+      "log.moved": "Μετακινήθηκε από το orOS Bridge", "log.copied": "Αντιγράφηκε από το orOS Bridge", "log.moveSkip": "Παραλείφθηκε: το αρχείο είχε μετακινηθεί ή αλλάξει",
+      "log.moveErr": "Το orOS Bridge δεν μπόρεσε", "log.pick": "Περιμένει: ο φάκελος δεν παρακολουθείται σε αυτόν τον υπολογιστή",
+      "log.oldBridge": "Ενημέρωσε το orOS Bridge στο 0.19 για κανόνες αρχείων", "log.sumOk": "Το checksum ταιριάζει", "log.sumBad": "Το checksum ΔΕΝ ταιριάζει", "log.sumNo": "Τίποτα για σύγκριση",
+      "mv.title": "Μετακινήσεις από τους κανόνες σου", "mv.empty": "Καμία μετακίνηση ακόμα.", "mv.undo": "Αναίρεση", "mv.undone": "Αναιρέθηκε", "mv.copy": "αντίγραφο",
+      "mv.back": "Ξανά στον φάκελό του ως {name}.", "mv.cant": "Δεν μπορεί να γυρίσει: {why}.",
+      "mv.why.changed": "άλλαξε ή μετακινήθηκε αφού το μετακίνησε ο κανόνας", "mv.why.badfolder": "ο παλιός του φάκελος δεν παρακολουθείται πια",
+      "mv.why.done": "έχει ήδη γυρίσει", "mv.why.copy": "η αντιγραφή άφησε το αρχικό στη θέση του", "mv.why.other": "το orOS Bridge είπε όχι",
+      "tpl.files": "Κανόνες αρχείων (orOS Bridge σε υπολογιστή, κλειστοί μέχρι να τους ανάψεις)",
+      "err.archive": "Η αρχειοθέτηση παλιών αρχείων τρέχει σε ορισμένες ώρες: διάλεξε ώρα επάνω, όχι γεγονός.",
       "x.fileTo": "Άνοιγμα στο", "x.printHint": "Εκτυπώνεται στον υπολογιστή όπου ήρθε το αρχείο, με τον εκτυπωτή του.",
       "a.pause": "Παύση ήχων", "ev.soonPick": "Λίγα λεπτά πριν από ένα ραντεβού της ημέρας μου", "a.sound": "Ένας ήχος", "a.focus": "Λειτουργία συγκέντρωσης", "a.cards": "Κάρτες της έξυπνης μπάρας", "x.cards": "Δείξε στη γραμμή μόνο αυτές τις κάρτες:", "h.cards": "Γίνεται μόνο του σε αυτή τη συσκευή· αντικαθιστά τις κάρτες που έχεις επιλέξει στις Ρυθμίσεις › Εμφάνιση › Έξυπνη μπάρα. Φτιάξε έναν κανόνα για το πρωί και έναν για το βράδυ.", "h.cardsNone": "Άνοιξε τους Αυτοματισμούς μέσα στο orOS για να διαλέξεις κάρτες.", "x.focusMode": "Λειτουργία", "x.focusOff": "Κλειστή", "x.focusMin": "Λεπτά (0 = μέχρι να την κλείσεις)", "h.focus": "Γίνεται σε αυτή τη συσκευή χωρίς πάτημα· η λειτουργία ισχύει μετά σε όλες τις συσκευές.", "f.min": "Λεπτά πριν", "f.amount": "Ποσό",
       "h.local": "Γίνεται μόνο του σε κάθε συσκευή όπου τρέχει ο κανόνας, χωρίς πάτημα.", "btn.now": "Δοκιμή", "run.local": "{step}: έγινε μόνο του",
@@ -185,7 +229,7 @@
       "k.call": "Κλήση", "k.mail": "E-mail", "k.meet": "Συνάντηση", "k.msg": "Μήνυμα", "k.note": "Σημείωση",
       "x.tapHint": "Η εφαρμογή ανοίγει συμπληρωμένη· δεν αποθηκεύεται τίποτα πριν το αποθηκεύσεις εσύ εκεί.",
       "btn.pc": "Φάκελοι υπολογιστή", "pc.title": "Φάκελοι σε αυτόν τον υπολογιστή",
-      "pc.hint": "Με το orOS Bridge σε αυτόν τον υπολογιστή, ένα νέο PDF ή μια νέα φωτογραφία σε φάκελο που διαλέγεις μπορεί να ξεκινήσει έναν κανόνα: να ανοίξει στο Scan PDF, στα Αρχεία ή στην Τιμολόγηση, ή να εκτυπωθεί. Τους φακέλους τους διαλέγεις μόνο εσύ, σε αυτόν τον υπολογιστή.",
+      "pc.hint": "Με το orOS Bridge σε αυτόν τον υπολογιστή, ένα νέο PDF ή μια νέα φωτογραφία σε φάκελο που διαλέγεις μπορεί να ξεκινήσει έναν κανόνα: να ανοίξει στο Scan PDF, στα Αρχεία ή στην Τιμολόγηση, να εκτυπωθεί, ή να μετακινηθεί ή να αντιγραφεί σε άλλον φάκελό σου. Τους φακέλους τους διαλέγεις μόνο εσύ, σε αυτόν τον υπολογιστή.",
       "pc.on": "Παρακολούθηση φακέλων σε αυτόν τον υπολογιστή", "pc.st.off": "Κλειστό σε αυτή τη συσκευή.",
       "pc.st.nobridge": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή. Άνοιξέ το ή κατέβασέ το παρακάτω.",
       "pc.st.old": "Ενημέρωσε το orOS Bridge στο 0.11 ή νεότερο για να παρακολουθεί φακέλους.",
@@ -378,7 +422,9 @@
   function showTemplates() {
     var ul = $("tpl-list");
     ul.textContent = "";
+    var headed = false;
     C.templates(BASE).forEach(function (tp) {
+      if (tp.files && !headed) { headed = true; ul.appendChild(el("li", "hint", t("tpl.files"))); }   // FILES-1
       var li = el("li");
       var b = el("button", "rule");
       b.type = "button";
@@ -409,6 +455,7 @@
     var withFile = $("f-when").value === "event" && C.bridgeEvent($("f-ev").value);
     return C.ACTIONS.filter(function (a) {
       if (C.FILE_ACTS[a]) return withFile;           // item 25: only after a new file on the computer
+      if (a === "archive") return ["event", "notice"].indexOf($("f-when").value) < 0;   // FILES-1: on a clock
       var need = a === "open" || a === "file" ? "" : C.needs({ a: a });
       return !need || !apps.length || apps.indexOf(need) >= 0;
     });
@@ -539,6 +586,7 @@
     fillAddSelect();
     showWhen();
     renderActs();
+    loadDirs();
     openDlg($("ed-dlg"));
     $("f-name").focus();
   }
@@ -563,6 +611,31 @@
     a.rows = rows || 3;
     a.value = v || "";
     return a;
+  }
+  // FILES-1: a folder field with this computer's watched folders to pick
+  // from (datalist "dir-list"); "same" adds "the folder it is in" (dir "").
+  var watchedDirs = [];
+  function loadDirs() {
+    var h = host();
+    if (!h || typeof h.bridge !== "function") return;
+    h.bridge().then(function (W) {
+      if (!W.on()) return;
+      return W.connect().then(function (st) { return st === "ok" ? W.folders() : []; });
+    }).then(function (l) {
+      watchedDirs = (l || []).map(function (f) { return f.path; });
+      var dl = $("dir-list");
+      if (!dl) return;
+      dl.textContent = "";
+      watchedDirs.forEach(function (p) { dl.appendChild(new Option(p, p)); });
+    }, function () {});
+  }
+  function dirField(li, label, a, k, same) {
+    var inp = textIn(a[k], 1024);
+    inp.setAttribute("list", "dir-list");
+    inp.spellcheck = false;
+    if (same) inp.placeholder = t("x.mvSame");
+    field(li, label, inp).addEventListener("input", function (ev) { a[k] = ev.target.value.trim(); });
+    li.appendChild(el("p", "hint small", t("x.dirPick")));
   }
   function renderActs() {
     var ul = $("acts");
@@ -674,6 +747,52 @@
         li.appendChild(el("p", "hint", t("x.fileHint")));
       } else if (a.a === "print") {
         li.appendChild(el("p", "hint", t("x.printHint")));
+      } else if (a.a === "move") {            // FILES-1
+        var md0 = el("select");
+        md0.appendChild(new Option(t("x.mvMove"), "move"));
+        md0.appendChild(new Option(t("x.mvCopy"), "copy"));
+        md0.value = a.copy ? "copy" : "move";
+        field(li, t("x.mvDo"), md0).addEventListener("change", function (ev) { a.copy = ev.target.value === "copy"; });
+        dirField(li, t("x.mvDir"), a, "dir", true);
+        inp = field(li, t("x.mvSub"), textIn(a.sub, 400)); inp.addEventListener("input", set("sub"));
+        li.appendChild(el("p", "hint small", t("x.mvSubHint")));
+        var kb = el("div", "cards-pick");
+        C.KINDS.forEach(function (k) {
+          var lb = el("label", "wdbox"), cb = el("input");
+          cb.type = "checkbox"; cb.checked = Array.isArray(a.kinds) && a.kinds.indexOf(k) >= 0;
+          cb.addEventListener("change", function () {
+            a.kinds = (Array.isArray(a.kinds) ? a.kinds : []).filter(function (x) { return x !== k; });
+            if (cb.checked) a.kinds.push(k);
+          });
+          lb.appendChild(cb); lb.appendChild(el("span", "", C.word(BASE, "kind." + k)));
+          kb.appendChild(lb);
+        });
+        li.appendChild(el("p", "", t("x.mvKinds")));
+        li.appendChild(kb);
+        inp = field(li, t("x.mvWords"), area((a.words || []).join("\n"), 800, 3));
+        inp.addEventListener("input", function (ev) { a.words = ev.target.value.split("\n"); });
+        var tl = el("label", "check"), tc = el("input");
+        tc.type = "checkbox"; tc.checked = !!a.top;
+        tc.addEventListener("change", function () { a.top = tc.checked; });
+        tl.appendChild(tc); tl.appendChild(el("span", "", " " + t("x.mvTop")));
+        li.appendChild(tl);
+        li.appendChild(el("p", "hint", t("x.mvHint")));
+      } else if (a.a === "verify") {
+        li.appendChild(el("p", "hint", t("x.vfHint")));
+      } else if (a.a === "archive") {
+        dirField(li, t("x.arDir"), a, "dir", false);
+        inp = field(li, t("x.arFrom"), textIn(a.from, 400)); inp.addEventListener("input", set("from"));
+        inp = field(li, t("x.arDays"), textIn(a.days || C.ARCHIVE_DEF, 0, "number")); inp.min = "7"; inp.max = "3650";
+        inp.addEventListener("input", function (ev) { a.days = Math.floor(+ev.target.value) || 0; });
+        var dl = el("label", "check"), dc = el("input");
+        dc.type = "checkbox"; dc.checked = a.depth === 1;
+        dc.addEventListener("change", function () { a.depth = dc.checked ? 1 : 0; });
+        dl.appendChild(dc); dl.appendChild(el("span", "", " " + t("x.arDeep")));
+        li.appendChild(dl);
+        if (a.sub === undefined) a.sub = "{archive}/{yyyy}";
+        inp = field(li, t("x.arSub"), textIn(a.sub, 400)); inp.addEventListener("input", set("sub"));
+        li.appendChild(el("p", "hint small", t("x.mvSubHint")));
+        li.appendChild(el("p", "hint", t("x.arHint")));
       } else if (a.a === "focus") {          // Focus F4 (D5)
         var fsel = el("select"), F = null;
         try { F = window.parent && window.parent !== window ? window.parent.orosFocus : null; } catch (e) { F = null; }
@@ -813,6 +932,7 @@
     if (!r["do"].length || bad) return t("err.acts");
     var fileWhen = r.when.t === "event" && C.bridgeEvent(r.when.ev);
     if (!fileWhen && r["do"].some(function (a) { return C.FILE_ACTS[a.a]; })) return t("err.fileWhen");
+    if ((r.when.t === "event" || r.when.t === "notice") && r["do"].some(function (a) { return a.a === "archive"; })) return t("err.archive");
     return "";
   }
   function onSave(ev) {
@@ -856,6 +976,17 @@
       var li = el("li", "act");
       if (a.a === "notify") { li.appendChild(el("span", "", t("run.notice", { text: C.fill(a.text, at, BASE, h && h.said ? h.said(key) : "") }))); ul.appendChild(li); return; }
       var manual = typeof key === "string" && key.indexOf(rule.id + "@m") === 0;   // Β5: tapped Run, so this device does them now
+      if (C.TIDY[a.a] && !(a.a === "archive" && manual && rule.id !== "try")) { li.appendChild(el("span", "", t("run.tidy", { step: C.actText(a, BASE, appName) }))); ul.appendChild(li); return; }
+      if (a.a === "archive") {                 // FILES-1: Run does it now on this computer
+        li.appendChild(el("span", "grow", C.actText(a, BASE, appName)));
+        var ab = el("button", "chip pri", t("btn.now"));
+        ab.type = "button";
+        ab.disabled = !h;
+        ab.addEventListener("click", function () { if (h) { h.runAction(a, at, "", key); ab.disabled = true; } });
+        li.appendChild(ab);
+        ul.appendChild(li);
+        return;
+      }
       if ((C.LOCAL[a.a] || C.SELF[a.a]) && rule.id !== "try" && !manual) { li.appendChild(el("span", "", t("run.local", { step: t("a." + a.a) }))); ul.appendChild(li); return; }
       if (C.LOCAL[a.a] || C.SELF[a.a]) {
         li.appendChild(el("span", "grow", C.SELF[a.a] ? C.actText(a, BASE, appName) : t("a." + a.a)));
@@ -895,7 +1026,8 @@
     $("pc-pair").hidden = st !== "pair";
     $("pc-get").hidden = st !== "nobridge" && st !== "old";
     $("pc-folders-box").hidden = st !== "ok";
-    if (st === "ok") pcFolders(W);
+    $("pc-moves-box").hidden = st !== "ok" || !(W && typeof W.files === "function" && W.files());
+    if (st === "ok") { pcFolders(W); pcMoves(W); }
   }
   function pcList(list, W) {
     var ul = $("pc-folders");
@@ -913,6 +1045,37 @@
       li.appendChild(b);
       ul.appendChild(li);
     });
+  }
+  // FILES-1: what the rules moved on this computer (the Bridge's log), newest first, with Undo
+  function pcMoves(W) {
+    if (!W || typeof W.moves !== "function" || !W.files()) return;
+    W.moves().then(function (list) {
+      var ul = $("pc-moves");
+      ul.textContent = "";
+      var items = list.slice(-40).reverse();
+      $("pc-moves-empty").hidden = items.length > 0;
+      items.forEach(function (m) {
+        if (!m || !m.from || !m.to) return;
+        var li = el("li", "act row");
+        var to = [m.to.folder, m.to.sub, m.to.name].filter(function (x) { return x; }).join("/");
+        li.appendChild(el("span", "grow path", String(m.from.name || "") + (m.op === "copy" ? " (" + t("mv.copy") + ")" : "") + " \u2192 " + to + " \u00b7 " + fmtTime(m.at)));
+        if (m.undone) li.appendChild(el("span", "dim", t("mv.undone")));
+        else if (m.op === "move" && !m.kept) {
+          var b = el("button", "chip small", t("mv.undo"));
+          b.type = "button";
+          b.addEventListener("click", function () {
+            b.disabled = true;
+            W.undo(m.id).then(function (r) { toast(t("mv.back", { name: r.name || m.from.name })); pcMoves(W); }, function (e) {
+              var c = e && e.code, k = ["changed", "notfound", "badfolder", "done", "copy"].indexOf(c) >= 0 ? (c === "notfound" ? "changed" : c) : "other";
+              toast(t("mv.cant", { why: t("mv.why." + k) }));
+              b.disabled = false;
+            });
+          });
+          li.appendChild(b);
+        }
+        ul.appendChild(li);
+      });
+    }, function () {});
   }
   function pcFolders(W) { W.folders().then(function (l) { pcList(l, W); }, function () {}); }
   function openPc() {
