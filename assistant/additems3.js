@@ -4,7 +4,7 @@
 // create_items for Habits (habits), Workouts (finished workouts),
 // Garage (services and renewals of a vehicle), Plant Care (plants),
 // Pet Health Book (health records of a pet), Media Shelf (titles)
-// and Publishing (titles the user publishes, AS-ADD7), registered into assistant/additems.js (extend), whose card, ticks,
+// and Publishing (titles the user publishes, AS-ADD7), Reader (feeds, FEED-ADD), registered into assistant/additems.js (extend), whose card, ticks,
 // look-alikes and Undo stay the same. assistant.js loads this file
 // (and the app's own core) the first time one of these apps gets new
 // items. Pure: no DOM, no storage.
@@ -1400,6 +1400,105 @@
     return { ok: true, data: Q.canonState(d) };
   }
 
+  // ---------- 9b. Reader: new feeds (FEED-ADD, Chris 2026-12-25) ----------
+  // feeds.js subscribe / addFeedList: a feed { id: feedId(url), url,
+  // title, site: "", folder, img: -1, m } with m newer than an old
+  // tombstone of the same address (a feed added back), then the data
+  // through orosFeedsCore.merge(d, null). Only an http(s) address
+  // (normUrl: no user:password, no local host, no other scheme; never
+  // a Mail folder), never fetched here: Reader reads it on its next
+  // check like any feed. An address already followed starts unticked.
+  // The folder is one of the user's Reader folders, or none.
+  function feedsCore() {
+    if (root.orosFeedsCore) return root.orosFeedsCore;
+    if (NODE) { try { return require("../feeds/core.js"); } catch (e) { return null; } }
+    return null;
+  }
+  function normFeedAdd(x, w) {
+    var C = feedsCore();
+    if (!C) return { err: "Reader is not available right now." };
+    if (typeof x.url !== "string" || !x.url.trim()) return { err: w + "url (the feed's address) is required." };
+    if (x.url.trim().length > 2000) return { err: w + "url has more than 2000 characters." };
+    if (/^oros-mail:/i.test(x.url.trim())) return { err: w + "url must be an http(s) address of a feed; Mail folders are added in Reader itself." };
+    var u = C.normUrl(x.url.trim());
+    if (!u || !C.feedId(u)) return { err: w + "url must be the http(s) address of a feed (RSS, Atom or JSON Feed)." };
+    var r = text1(x, "title", 200, w, "a feed's name");
+    if (r.err) return r;
+    var o = { url: u, title: r.v };
+    r = text1(x, "folder", 60, w, "a Reader folder's name");
+    if (r.err) return r;
+    o.folder = r.v;
+    return { o: o, key: C.feedId(u) };
+  }
+  function fdBase(d) {
+    var C = feedsCore();
+    return d == null ? C.emptyData() : isObj(d) && Array.isArray(d.feeds) ? C.merge(d, null) : null;
+  }
+  function fdPlanOf(C, d, items) {
+    var out = [], folders = d.folders.filter(function (f) { return !(d.tombs["d:" + f.id] >= f.m); });
+    var fresh = items.filter(function (o) { return !C.feedById(d, C.feedId(o.url)); }).length;
+    if (d.feeds.length + fresh > C.MAX_FEEDS) return { err: "Reader follows at most " + C.MAX_FEEDS + " feeds and has " + d.feeds.length + "; add fewer." };
+    for (var i = 0; i < items.length; i++) {
+      var o = items[i], fd = null;
+      if (o.folder) {
+        var hit = folders.filter(function (f) { return fold(f.name) === fold(o.folder); });
+        if (!hit.length) return { err: "items[" + i + "]: folder " + o.folder + " is not one of the user's Reader folders" +
+          (folders.length ? ": " + folders.map(function (f) { return f.name; }).join(", ") : " (there are none; leave folder out)") + "." };
+        fd = hit[0];
+      }
+      out.push({ fd: fd, same: C.feedById(d, C.feedId(o.url)) });
+    }
+    return { res: out };
+  }
+  function fdPlan(d, items) {
+    var C = feedsCore();
+    if (!C) return bad("Reader is not available right now.");
+    d = fdBase(d);
+    if (!d) return notOpened("Reader");
+    var r = fdPlanOf(C, d, items);
+    if (r.err) return bad(r.err);
+    return { ok: true, rows: items.map(function (o, i) {
+      var x = r.res[i], f = [["url", o.url]];
+      if (x.fd) f.push(["folder", x.fd.name]);
+      return { title: o.title || C.siteOf(o.url), fields: f,
+               dup: x.same ? { id: x.same.id, title: x.same.title, target: { feed: x.same.id } } : null, same: !!x.same };
+    }) };
+  }
+  function fdApply(d, items, now, skip) {
+    var C = feedsCore();
+    d = fdBase(d);
+    var r = fdPlanOf(C, d, items);
+    if (r.err) return bad(r.err);
+    var made = [], undo = { app: "feeds", t: "new", items: [] };
+    items.forEach(function (o, i) {
+      if ((skip && skip[i]) || r.res[i].same) return;
+      var id = C.feedId(o.url);
+      var m = stampAfter(now, d.tombs["f:" + id] || 0);
+      d.feeds.push({ id: id, url: o.url, title: o.title || C.siteOf(o.url), site: "", folder: r.res[i].fd ? r.res[i].fd.id : "",
+                     img: -1, full: 0, m: m });
+      made.push({ i: i, id: id, title: o.title || C.siteOf(o.url), target: { feed: id } });
+      undo.items.push({ id: id, m: m });
+    });
+    d = C.merge(d, null);
+    return { ok: true, data: d, made: made, undo: undo };
+  }
+  function fdUndo(d, u, now) {
+    var C = feedsCore();
+    if (!C || !isObj(d) || !Array.isArray(d.feeds)) return bad("Reader has no feeds.");
+    d = C.merge(d, null);
+    for (var i = 0; i < u.items.length; i++) {
+      var f = C.feedById(d, u.items[i].id);
+      if (f && f.m !== u.items[i].m) return bad("A new feed was changed in Reader since; nothing was undone (unsubscribe in Reader).");
+    }
+    u.items.forEach(function (x) {
+      var f = C.feedById(d, x.id);
+      if (!f) return;
+      d.feeds = d.feeds.filter(function (y) { return y.id !== x.id; });
+      d.tombs["f:" + x.id] = stampAfter(now, f.m);
+    });
+    return { ok: true, data: C.merge(d, null) };
+  }
+
   // ---------- 10. Wiki: new articles (AS-ADD9, GATE-PAR P4 wave 2) ----------
   // wiki.js addArticles: an article { id, m, w, t, x, r, anc: [], alt:
   // [], s, c } through WikiCore.normArt, the data through merge(d,
@@ -1962,6 +2061,7 @@
     invoices: { key: "oros-invoices-data", name: "Invoices", norm: normInv, plan: ivPlan, apply: ivApply, undo: ivUndo },
     quote: { key: "oros-quote-data", name: "Quote", norm: normQuote, plan: qtPlan, apply: qtApply, undo: qtUndo },
     wiki: { key: "oros-wiki-data", name: "Wiki", norm: normWikiArt, plan: wkPlan, apply: wkApply, undo: wkUndo },
+    feeds: { key: "oros-feeds-data", name: "Reader", norm: normFeedAdd, plan: fdPlan, apply: fdApply, undo: fdUndo },
     flashcards: { key: "disk:flashcards", name: "Flashcards", norm: normCard, plan: fcPlan, apply: fcApply, undo: fcUndo },
     split: { key: "oros-split-data", name: "Split", norm: normSplit, plan: spPlan, apply: spApply, undo: spUndo },
     base: { key: "oros-base-data", name: "Base", norm: normBaseRec, plan: bsPlan, apply: bsApply, undo: bsUndo }

@@ -1444,14 +1444,54 @@
   var STARTER_M = 1;
   var STARTER_FOLDER = "dorosmakers";
   var STARTER_NAME = { en: "From the orOS makers", el: "Από τους δημιουργούς του orOS" };
+  // The feeds of each project in the person's language (orOS's language
+  // when they are added); a project without one in that language gives
+  // its English one (the GitHub releases), and one only in Greek is
+  // left out for someone who does not read Greek.
+  // Never listed (Chris 2026-12-25): Frigoplus and Thebabyland (no RSS wanted),
+  // Tablo until its first games are published (its feed stays unlisted).
+  var STARTER_NEVER = ["frigoplus", "thebabyland", "tablo"];
   var STARTER = [
-    { url: "https://useoros.online/whatsnew/en.xml", title: "orOS · EN", site: "https://useoros.online/", since: 1 },
-    { url: "https://useoros.online/whatsnew/el.xml", title: "orOS · EL", site: "https://useoros.online/", since: 1 },
-    { url: "https://nulljsfx.tech/whatsnew/en.xml", title: "NULL JSFX · EN", site: "https://nulljsfx.tech/", since: 1 },
-    { url: "https://nulljsfx.tech/whatsnew/el.xml", title: "NULL JSFX · EL", site: "https://nulljsfx.tech/", since: 1 },
-    { url: "https://koulaxizis.gr/feed.xml", title: "koulaxizis.gr · EL", site: "https://koulaxizis.gr/", since: 1 },
-    { url: "https://glarolykoi.net/feed/", title: "Γλαρόλυκοι · EL", site: "https://glarolykoi.net/", since: 1 }
+    { p: "oros", lang: "en", url: "https://useoros.online/whatsnew/en.xml", title: "orOS · EN", site: "https://useoros.online/", since: 1 },
+    { p: "oros", lang: "el", url: "https://useoros.online/whatsnew/el.xml", title: "orOS · EL", site: "https://useoros.online/", since: 1 },
+    { p: "null", lang: "en", url: "https://nulljsfx.tech/whatsnew/en.xml", title: "NULL JSFX · EN", site: "https://nulljsfx.tech/", since: 1 },
+    { p: "null", lang: "el", url: "https://nulljsfx.tech/whatsnew/el.xml", title: "NULL JSFX · EL", site: "https://nulljsfx.tech/", since: 1 },
+    { p: "koulaxizis", lang: "el", url: "https://koulaxizis.gr/feed.xml", title: "koulaxizis.gr · EL", site: "https://koulaxizis.gr/", since: 1 },
+    { p: "glarolykoi", lang: "el", url: "https://glarolykoi.net/feed/", title: "Γλαρόλυκοι · EL", site: "https://glarolykoi.net/", since: 1 },
+    { p: "noxpress", lang: "en", url: "https://github.com/koulaxizis/noxpress/releases.atom", title: "Noxpress · EN", site: "https://noxpress.tech/", since: 1 },
+    { p: "soffitta", lang: "en", url: "https://github.com/koulaxizis/soffitta/releases.atom", title: "Soffitta · EN", site: "https://soffitta.site/", since: 1 },
+    { p: "waymark", lang: "en", url: "https://github.com/koulaxizis/waymark/releases.atom", title: "Waymark · EN", site: "https://waymarked.site/", since: 1 }
   ];
+  // The entries for this language: each project's own, else its English one.
+  function starterFor(lang) {
+    var by = {};
+    STARTER.forEach(function (x) { (by[x.p] = by[x.p] || []).push(x); });
+    var out = [];
+    STARTER.forEach(function (x) {
+      var list = by[x.p];
+      if (!list) return;
+      delete by[x.p];
+      var mine = list.filter(function (y) { return y.lang === lang; });
+      out = out.concat(mine.length ? mine : list.filter(function (y) { return y.lang === "en"; }));
+    });
+    return out;
+  }
+  // RELAY-MAKERS (Chris 2026-12-25): the makers' own sites (and their
+  // GitHub pages) may be read through orOS's shared relay without a
+  // relay of one's own, so their feeds work from the first open; it is
+  // the makers' relay and the makers' sites, so nothing about other
+  // reading reaches anyone. Every other site still needs a relay of
+  // one's own (Settings › Connected services › orOS relay).
+  var MAKERS_HOSTS = ["useoros.online", "nulljsfx.tech", "koulaxizis.gr", "glarolykoi.net", "noxpress.tech", "soffitta.site",
+                      "waymarked.site", "tablogames.online", "lexifly.gr"];
+  function makersUrl(u) {
+    var x;
+    try { x = new URL(String(u)); } catch (e) { return false; }
+    if (x.protocol !== "https:" || x.username || x.password || (x.port && x.port !== "443")) return false;
+    var h = x.hostname.toLowerCase().replace(/^www\./, "");
+    if (h === "github.com") return /^\/koulaxizis\/[A-Za-z0-9._-]+\/(releases|tags|commits)(\/[A-Za-z0-9._-]*)?\.atom$/.test(x.pathname);
+    return MAKERS_HOSTS.indexOf(h) >= 0;
+  }
   function starterName(lang) { return STARTER_NAME[lang] || STARTER_NAME.en; }
   // data → true when it changed. Adds the entries newer than the
   // account's "starter" version that are not here and not removed
@@ -1469,7 +1509,7 @@
     return addStarter(data, lang, now, function () { return true; }, false);
   }
   function addStarter(data, lang, m, want, keepTombs) {
-    var list = STARTER.filter(want), added = 0;
+    var list = starterFor(lang).filter(want), added = 0;
     if (!list.length) return 0;
     var folder = folderById(data, STARTER_FOLDER);
     var ftomb = data.tombs["d:" + STARTER_FOLDER] || 0;
@@ -1667,8 +1707,8 @@
     setting: setting, putSetting: putSetting, feedById: feedById, folderById: folderById, savedById: savedById,
     sortFolders: sortFolders, isRead: isRead, markItems: markItems, markAllBefore: markAllBefore, compact: compact,
     newId: newId, nextDelay: nextDelay,
-    STARTER: STARTER, STARTER_VER: STARTER_VER, STARTER_M: STARTER_M, STARTER_FOLDER: STARTER_FOLDER,
-    seedStarter: seedStarter, restoreStarter: restoreStarter, starterName: starterName,
+    STARTER: STARTER, STARTER_NEVER: STARTER_NEVER, STARTER_VER: STARTER_VER, STARTER_M: STARTER_M, STARTER_FOLDER: STARTER_FOLDER,
+    seedStarter: seedStarter, restoreStarter: restoreStarter, starterName: starterName, starterFor: starterFor, makersUrl: makersUrl, MAKERS_HOSTS: MAKERS_HOSTS,
     MAX_TAGS: MAX_TAGS, MAX_RULES: MAX_RULES, MAX_ITEM_TAGS: MAX_ITEM_TAGS,
     normTag: normTag, normRule: normRule, fold: fold, parseQuery: parseQuery, emptyQuery: emptyQuery,
     matchQuery: matchQuery, ruleMatches: ruleMatches, ruleActions: ruleActions, notifyFor: notifyFor, applyRuleRead: applyRuleRead,

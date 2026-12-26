@@ -15,7 +15,7 @@ Type the page's address in `Add a feed` and press `Feed from a page without one`
 
 Moving from another reader? Use `Import from another reader (OPML)`, or `Import from FreshRSS or Miniflux` to bring your subscriptions, starred articles and what you have read straight from your own server. Newsletters you get by email can come in too: see Newsletters from Mail below.
 
-Reader starts with the folder `From the orOS makers`: the news of orOS, NULL JSFX, koulaxizis.gr and Γλαρόλυκοι, each feed with its language (EN or EL) in its name. Unsubscribe from any of them, or delete the folder, and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back.
+Reader starts with the folder `From the orOS makers`: the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark (and, in Greek, koulaxizis.gr and Γλαρόλυκοι), in your language where the project has it, each feed with its language (EN or EL) in its name. Unsubscribe from any of them, or delete the folder, and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back. These feeds, and any feed of the makers' own sites, come through orOS's relay even when you have not set a relay of your own.
 
 ## Read
 - The side panel has `All articles`, `Starred`, `Read later`, your folders and feeds with unread counts, and your tags and watched words. On a phone, open it with the menu button.

@@ -618,13 +618,17 @@ test("seedStarter: adds the projects' feeds once, in one folder, with their lang
   const d = C.emptyData();
   assert.equal(C.seedStarter(d, "el"), true);
   const m = C.merge(d, null);
-  assert.equal(m.feeds.length, C.STARTER.length);
+  assert.equal(m.feeds.length, C.starterFor("el").length);
   assert.ok(m.feeds.every((f) => f.folder === C.STARTER_FOLDER && f.m === C.STARTER_M));
+  assert.deepEqual(C.starterFor("en").map((x) => x.lang), C.starterFor("en").map(() => "en"), "English: no Greek-only feed");
+  assert.ok(C.starterFor("el").some((x) => x.p === "noxpress"), "Greek: a project without a Greek feed gives its English one");
+  assert.ok(!C.starterFor("el").some((x) => x.p === "oros" && x.lang === "en"), "Greek: orOS in Greek only");
   assert.ok(m.feeds.every((f) => / · (EN|EL)$/.test(f.title)));
   assert.equal(C.folderById(m, C.STARTER_FOLDER).name, "Από τους δημιουργούς του orOS");
   assert.equal(C.setting(m, "starter"), C.STARTER_VER);
   assert.equal(C.seedStarter(m, "el"), false, "a second open adds nothing");
   for (const x of C.STARTER) assert.equal(C.normUrl(x.url), x.url);
+  for (const x of C.STARTER) for (const n of C.STARTER_NEVER) assert.ok(!x.p.includes(n) && !x.url.toLowerCase().includes(n), n);
 });
 
 test("seedStarter: two devices write the same records, so the merge is one copy", () => {
@@ -633,7 +637,7 @@ test("seedStarter: two devices write the same records, so the merge is one copy"
   C.seedStarter(b, "en");
   assert.deepEqual(C.merge(a, null), C.merge(b, null));
   const m = C.merge(a, b);
-  assert.equal(m.feeds.length, C.STARTER.length);
+  assert.equal(m.feeds.length, C.starterFor("en").length);
   assert.equal(m.folders.length, 1);
   const c = C.emptyData();
   C.seedStarter(c, "el");               // other language: still one folder
@@ -651,7 +655,7 @@ test("seedStarter: a feed the person removed never comes back, on any device", (
   C.seedStarter(b, "en");
   const m = C.merge(a, b);
   assert.equal(C.feedById(m, gone), null);
-  assert.equal(m.feeds.length, C.STARTER.length - 1);
+  assert.equal(m.feeds.length, C.starterFor("en").length - 1);
   // and an old device that dropped the "starter" setting makes a new device seed again: still gone
   const old = C.merge(m, null);
   delete old.set.starter;

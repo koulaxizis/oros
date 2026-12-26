@@ -10,6 +10,9 @@
   <meta name="description" content="orOS is a free, open operating system: in your browser, as an app on your phone and computer, on a USB stick, or as a full Linux-based system that boots from USB. Over 140 apps, offline, encrypted sync with your own cloud, no account with any company.">
   <title>orOS: a free operating system, in your browser and on your computer</title>
   <link rel="canonical" href="https://useoros.online/welcome/">
+  <link rel="alternate" hreflang="en" href="https://useoros.online/welcome/">
+  <link rel="alternate" hreflang="el" href="https://useoros.online/el/welcome/">
+  <link rel="alternate" hreflang="x-default" href="https://useoros.online/welcome/">
   <!-- Link previews (Open Graph + Twitter/X card); image: icons/og-image.png, 1200x630 -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="orOS">
@@ -20,15 +23,17 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="orOS: the desktop with the app menu open, the clock, calendar and Today widgets">
+  <meta property="og:image:alt" content="orOS on a laptop and a phone: the desktop with the app menu and widgets, and Calendar on the phone">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="el_GR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="orOS: a free operating system, in your browser and on your computer">
   <meta name="twitter:description" content="orOS is a free, open operating system: in your browser, as an app on your phone and computer, on a USB stick, or as a full Linux-based system that boots from USB. Over 140 apps, offline, encrypted sync with your own cloud, no account with any company.">
   <meta name="twitter:image" content="https://useoros.online/icons/og-image.png">
-  <meta name="twitter:image:alt" content="orOS: the desktop with the app menu open, the clock, calendar and Today widgets">
+  <meta name="twitter:image:alt" content="orOS on a laptop and a phone: the desktop with the app menu and widgets, and Calendar on the phone">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="orOS: What's new" href="/whatsnew/en.xml">
+  <link rel="alternate" type="application/rss+xml" title="orOS: Τι νέο υπάρχει" href="/whatsnew/el.xml">
   <style>
     :root { --bg: #14120d; --panel: #1d1a14; --text: #f0ead9; --dim: #b9b09a; --accent: #d4af37; --border: #3a3428; --test: #8fb3e0; }
     @media (prefers-color-scheme: light) {
@@ -64,6 +69,38 @@
     .usb h2 { margin-top: 0; color: var(--accent); }
     .usb ul { margin: 8px 0 14px; padding-left: 20px; }
     .badge { font-size: 12px; font-weight: 600; border: 1px solid var(--test); color: var(--test); border-radius: 999px; padding: 1px 9px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+    /* Status = icon + word, never colour alone (design exchange waymark-2). */
+    .badge { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 2h4M7 2v4.2L3.2 12.6A1 1 0 0 0 4.1 14h7.8a1 1 0 0 0 .9-1.4L9 6.2V2M5 10h6%22/%3E%3C/svg%3E"); }
+    .badge::before { display: inline-block; width: 1em; height: 1em; margin-right: 4px; vertical-align: -0.15em; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; content: ""; }
+    /* Headline highlighter (design exchange soffitta-1): a gold marker
+       stroke under the lower part of the key words. */
+    h1 mark { color: inherit; padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+      background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 45%, transparent) 58%); }
+    /* Known limits, said plainly (design exchange soffitta-5). */
+    .note { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent);
+      border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 12px 0 0; font-size: 14px; }
+    @media (forced-colors: active) { h1 mark { background: none; text-decoration: underline; } .note { border-left-color: CanvasText; } }
+    button.btn { border: 1px solid var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+    #tour-dlg { padding: 0; border: 1px solid var(--border); border-radius: 12px; background: #000; width: min(96vw, 1100px, calc((100vh - 150px) * 16 / 9)); max-width: none; overflow: visible; }
+    #tour-dlg::backdrop { background: rgba(0, 0, 0, .78); }
+    #tour-dlg video { display: block; width: 100%; height: auto; border-radius: 12px; }
+    #tour-dlg form { position: absolute; top: -48px; right: 0; margin: 0; }
+    #tour-dlg .x { min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 18px; cursor: pointer; }
+    #tour-dlg .credit { position: absolute; left: 0; right: 0; bottom: -36px; width: fit-content; margin: 0 auto; padding: 3px 12px; border-radius: 999px; background: rgba(0, 0, 0, .75); text-align: center; font-size: 13px; color: #cfc6b0; }
+    #tour-dlg .credit a { color: inherit; }
+    #tour-dlg .x:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    /* RSS-1: follow What's new; a dialog only on a press. */
+    .follow { margin-top: 32px; }
+    .rss-i { display: inline-block; width: 1em; height: 1em; margin-right: 8px; background: currentColor;
+      --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%223%22 cy=%2213%22 r=%222%22/%3E%3Cpath d=%22M1 6.5A8.5 8.5 0 0 1 9.5 15H7a6 6 0 0 0-6-6zM1 1.5A13.5 13.5 0 0 1 14.5 15H12A11 11 0 0 0 1 4z%22/%3E%3C/svg%3E");
+      -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+    .rss-dlg { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; width: min(94vw, 520px); }
+    .rss-dlg::backdrop { background: rgba(0, 0, 0, .6); }
+    .rss-dlg h2 { margin: 0 0 8px; font-size: 20px; }
+    .rss-dlg form { margin: 14px 0 0; text-align: right; }
+    .rss-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rss-row input { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
+    .rss-row button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
     .points { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px 18px; }
     .points li { padding-left: 22px; position: relative; }
     .points li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
@@ -85,17 +122,18 @@
     </div>
   </header>
 
-  <article lang="en" id="en" data-title="orOS: a free operating system, in your browser and on your computer">
+  <article lang="en" id="en" data-title="orOS: a free operating system, in your browser and on your computer" data-desc="orOS is a free, open operating system: in your browser, as an app on your phone and computer, on a USB stick, or as a full Linux-based system that boots from USB. Over 140 apps, offline, encrypted sync with your own cloud, no account with any company.">
     <section class="hero">
       <div>
-        <h1>A free operating system that goes where you go</h1>
+        <h1>A <mark>free operating system</mark> that goes where you go</h1>
         <p>orOS is a complete workspace with over 140 apps: office, mail, calendar, photos, music, a studio for sound and video, design, games and more. It runs in your browser, as an app on your phone and computer, from a USB stick, or as its own Linux-based system. No account with any company, works offline, and your data is encrypted with a key only you have.</p>
         <div class="cta">
           <a class="btn" href="/os/">Open orOS in the browser</a>
           <a class="btn soft" href="/download/">All downloads</a>
+          <button type="button" class="btn soft tour" data-video="/welcome/tour-en.mp4" data-poster="/welcome/tour-en.webp" data-close="Close" data-label="A short tour of orOS"><span aria-hidden="true">▶</span>&nbsp;Watch the tour (1:15)</button>
         </div>
       </div>
-      <img src="/icons/og-image.png" width="1200" height="630" alt="The orOS desktop with the app menu open, the clock, calendar and Today widgets">
+      <img src="/welcome/hero.webp" width="1200" height="630" alt="orOS on a laptop and a phone: the desktop with the app menu and widgets, and Calendar on the phone">
     </section>
 
     <section class="card usb" id="usb">
@@ -108,6 +146,7 @@
         <li>Your plugins in orOS Studio through orOS Bridge, monthly system updates, Secure Boot</li>
         <li>Your data stays on the stick when you give it a persistent part, or install orOS on the computer in a few clicks</li>
       </ul>
+      <p class="note"><b>Known limits:</b> the Live USB is still in testing. It is for 64-bit Intel and AMD PCs, not for Macs with Apple chips, and on some PCs the very first start shows a white screen for a moment before orOS starts again by itself.</p>
       <div class="cta"><a class="btn" href="/download/#live-usb">Get the Live USB</a></div>
     </section>
 
@@ -123,6 +162,7 @@
       <section class="card"><h3>orOS Bridge <span class="badge">Beta</span></h3><p>The VST3 and CLAP plugins on your computer, and your sound card, inside orOS Studio.</p><a class="more" href="/download/#bridge">orOS Bridge</a></section>
       <section class="card"><h3>Side tools</h3><p>The orOS browser add-on (send pages and files to orOS), single apps you can install on their own, and the free <a href="https://nulljsfx.tech/">NULL JSFX</a> effects that orOS Studio uses. For small jobs on the desktop: <a href="https://soffitta.site/">Soffitta</a>, small free tools for Windows, Linux and macOS.</p><a class="more" href="/download/#addon">Add-on and single apps</a></section>
     </div>
+    <p class="note"><b>Known limits:</b> the installers and the Mac app have no paid code signature yet, so Windows and macOS warn the first time you open them (the <a href="/download/">downloads page</a> shows the two clicks past it). orOS Drive and orOS Bridge are in testing, and the Mac app and Safari on iPhone are tested less than Windows, Linux and Android.</p>
 
     <h2>Why orOS</h2>
     <ul class="points">
@@ -138,20 +178,34 @@
       <a class="btn soft" href="/help/">Help and guide</a>
       <a class="btn soft" href="https://github.com/koulaxizis/oros">Source code</a>
     </div>
+    <section class="follow">
+      <h2>Follow what's new</h2>
+      <p class="lede">Every new version of orOS, in any feed reader. No account, no e-mail address, nothing is tracked.</p>
+      <button type="button" class="btn soft rss-open"><span class="rss-i" aria-hidden="true"></span>Follow with RSS</button>
+      <dialog class="rss-dlg" aria-labelledby="rss-t-en">
+        <h2 id="rss-t-en">Follow what's new with RSS</h2>
+        <p>Add this address to a feed reader (orOS Reader, Thunderbird, Feeder or any other). Each new version of orOS then shows up there.</p>
+        <div class="rss-row"><input type="text" readonly value="https://useoros.online/whatsnew/en.xml" aria-label="Feed address"><button type="button" class="btn rss-copy" data-done="Copied">Copy</button></div>
+        <p class="dim">In orOS: open Reader, choose Add a feed and paste the address. <a href="/whatsnew/en.xml">Open the feed</a></p>
+        <form method="dialog"><button class="btn soft" value="close">Close</button></form>
+      </dialog>
+    </section>
+
     <footer>orOS is made by one person and stays free: <a href="/support/">ways to support it</a> · <a href="/privacy.html">Privacy</a> · <a href="/media-kit/">Media kit</a></footer>
   </article>
 
-  <article lang="el" id="el" data-title="orOS: ένα δωρεάν λειτουργικό σύστημα, στον browser και στον υπολογιστή σου" hidden>
+  <article lang="el" id="el" data-title="orOS: ένα δωρεάν λειτουργικό σύστημα, στον browser και στον υπολογιστή σου" data-desc="Το orOS είναι ένα δωρεάν, ανοιχτό λειτουργικό σύστημα: στον browser, ως εφαρμογή στο κινητό και στον υπολογιστή, σε USB stick ή ως πλήρες σύστημα βασισμένο στο Linux που ξεκινά από USB. Πάνω από 140 εφαρμογές, χωρίς internet, κρυπτογραφημένος συγχρονισμός με το δικό σου cloud, χωρίς λογαριασμό σε καμία εταιρεία." hidden>
     <section class="hero">
       <div>
-        <h1>Ένα δωρεάν λειτουργικό σύστημα που πάει όπου πας</h1>
+        <h1>Ένα <mark>δωρεάν λειτουργικό σύστημα</mark> που πάει όπου πας</h1>
         <p>Το orOS είναι ένας πλήρης χώρος εργασίας με πάνω από 140 εφαρμογές: γραφείο, mail, ημερολόγιο, φωτογραφίες, μουσική, στούντιο για ήχο και βίντεο, σχέδιο, παιχνίδια και πολλά ακόμα. Τρέχει στον browser, ως εφαρμογή στο κινητό και στον υπολογιστή, από ένα USB stick ή ως δικό του σύστημα βασισμένο στο Linux. Χωρίς λογαριασμό σε καμία εταιρεία, δουλεύει χωρίς internet και τα δεδομένα σου κρυπτογραφούνται με κλειδί που έχεις μόνο εσύ.</p>
         <div class="cta">
           <a class="btn" href="/os/">Άνοιξε το orOS στον browser</a>
           <a class="btn soft" href="/download/?lang=el">Όλες οι λήψεις</a>
+          <button type="button" class="btn soft tour" data-video="/welcome/tour-el.mp4" data-poster="/welcome/tour-el.webp" data-close="Κλείσιμο" data-label="Μια σύντομη περιήγηση στο orOS"><span aria-hidden="true">▶</span>&nbsp;Δες την περιήγηση (1:21)</button>
         </div>
       </div>
-      <img src="/icons/og-image.png" width="1200" height="630" alt="Η επιφάνεια εργασίας του orOS με ανοιχτό το μενού εφαρμογών, το ρολόι, το ημερολόγιο και το Σήμερα">
+      <img src="/welcome/hero.webp" width="1200" height="630" alt="Το orOS σε laptop και κινητό: η επιφάνεια εργασίας με το μενού εφαρμογών και τα widgets, και το Ημερολόγιο στο κινητό">
     </section>
 
     <section class="card usb" id="usb-el">
@@ -164,6 +218,7 @@
         <li>Τα plugins σου στο orOS Studio μέσω του orOS Bridge, μηνιαίες ενημερώσεις συστήματος, Secure Boot</li>
         <li>Τα δεδομένα σου μένουν στο stick όταν του δώσεις μόνιμο χώρο, ή εγκατέστησε το orOS στον υπολογιστή με λίγα κλικ</li>
       </ul>
+      <p class="note"><b>Γνωστά όρια:</b> το Live USB είναι ακόμα σε δοκιμή. Είναι για υπολογιστές 64-bit με Intel ή AMD, όχι για Mac με τσιπ της Apple, και σε κάποιους υπολογιστές η πρώτη εκκίνηση δείχνει για λίγο λευκή οθόνη, πριν το orOS ξεκινήσει ξανά μόνο του.</p>
       <div class="cta"><a class="btn" href="/download/?lang=el#live-usb-el">Κατέβασε το Live USB</a></div>
     </section>
 
@@ -179,6 +234,7 @@
       <section class="card"><h3>orOS Bridge <span class="badge">Beta</span></h3><p>Τα VST3 και CLAP plugins του υπολογιστή σου και η κάρτα ήχου σου, μέσα στο orOS Studio.</p><a class="more" href="/download/?lang=el#bridge-el">orOS Bridge</a></section>
       <section class="card"><h3>Συνοδευτικά εργαλεία</h3><p>Το πρόσθετο browser του orOS (στέλνεις σελίδες και αρχεία στο orOS), μεμονωμένες εφαρμογές που εγκαθίστανται μόνες τους, και τα δωρεάν εφέ <a href="https://nulljsfx.tech/">NULL JSFX</a> που χρησιμοποιεί το orOS Studio. Για μικρές δουλειές στον υπολογιστή: το <a href="https://soffitta.site/">Soffitta</a>, μικρά δωρεάν εργαλεία για Windows, Linux και macOS.</p><a class="more" href="/download/?lang=el#addon-el">Πρόσθετο και μεμονωμένες εφαρμογές</a></section>
     </div>
+    <p class="note"><b>Γνωστά όρια:</b> οι εγκαταστάσεις και η εφαρμογή για Mac δεν έχουν ακόμα πληρωμένη ψηφιακή υπογραφή, οπότε τα Windows και το macOS προειδοποιούν την πρώτη φορά που τα ανοίγεις (η <a href="/download/?lang=el">σελίδα λήψεων</a> δείχνει τα δύο κλικ για να συνεχίσεις). Το orOS Drive και το orOS Bridge είναι σε δοκιμή, και η εφαρμογή για Mac και το Safari στο iPhone έχουν δοκιμαστεί λιγότερο από τα Windows, το Linux και το Android.</p>
 
     <h2>Γιατί orOS</h2>
     <ul class="points">
@@ -186,7 +242,7 @@
       <li>Χωρίς λογαριασμό σε εμάς ή σε οποιαδήποτε εταιρεία. Ο συγχρονισμός περνά από το δικό σου Dropbox, Nextcloud ή WebDAV.</li>
       <li>Κρυπτογραφημένα πριν φύγουν από τη συσκευή σου, με φράση που ξέρεις μόνο εσύ.</li>
       <li>Δουλεύει χωρίς internet. Χωρίς cookies, χωρίς παρακολούθηση.</li>
-      <li>Στα Ελληνικά, στα Αγγλικά και στα Γερμανικά.</li>
+      <li>Στα Ελληνικά και στα Αγγλικά.</li>
       <li>Εισάγει από τις εφαρμογές που χρησιμοποιείς σήμερα, για να περάσεις με τον δικό σου ρυθμό.</li>
     </ul>
     <div class="cta end">
@@ -194,10 +250,31 @@
       <a class="btn soft" href="/help/">Βοήθεια και οδηγός</a>
       <a class="btn soft" href="https://github.com/koulaxizis/oros">Πηγαίος κώδικας</a>
     </div>
+    <section class="follow">
+      <h2>Μάθε τι νέο υπάρχει</h2>
+      <p class="lede">Κάθε νέα έκδοση του orOS, σε όποιον αναγνώστη feeds θέλεις. Χωρίς λογαριασμό, χωρίς e-mail, χωρίς καμία παρακολούθηση.</p>
+      <button type="button" class="btn soft rss-open"><span class="rss-i" aria-hidden="true"></span>Παρακολούθησε με RSS</button>
+      <dialog class="rss-dlg" aria-labelledby="rss-t-el">
+        <h2 id="rss-t-el">Τα νέα του orOS με RSS</h2>
+        <p>Πρόσθεσε αυτή τη διεύθυνση σε έναν αναγνώστη feeds (το Reader του orOS, το Thunderbird, το Feeder ή όποιον άλλο). Κάθε νέα έκδοση του orOS θα εμφανίζεται εκεί.</p>
+        <div class="rss-row"><input type="text" readonly value="https://useoros.online/whatsnew/el.xml" aria-label="Διεύθυνση του feed"><button type="button" class="btn rss-copy" data-done="Αντιγράφηκε">Αντιγραφή</button></div>
+        <p class="dim">Στο orOS: άνοιξε το Reader, διάλεξε Προσθήκη feed και επικόλλησε τη διεύθυνση. <a href="/whatsnew/el.xml">Άνοιγμα του feed</a></p>
+        <p>Για τα νέα όλων των projects στα Ελληνικά, υπάρχει και το feed του koulaxizis.gr: <a href="https://koulaxizis.gr/feed.xml">koulaxizis.gr/feed.xml</a> (Τελευταίες Ενημερώσεις).</p>
+        <form method="dialog"><button class="btn soft" value="close">Κλείσιμο</button></form>
+      </dialog>
+    </section>
+
     <footer>Το orOS το φτιάχνει ένας άνθρωπος και μένει δωρεάν: <a href="/support/?lang=el">τρόποι στήριξης</a> · <a href="/privacy.html">Απόρρητο</a> · <a href="/media-kit/">Υλικό για τον Τύπο</a></footer>
   </article>
+  <!-- One shared video dialog (design exchange): opens only on a press,
+       never plays by itself, and the video loads only then. -->
+  <dialog id="tour-dlg" aria-label="">
+    <form method="dialog"><button class="x" value="close" aria-label="">✕</button></form>
+    <video controls playsinline preload="none" width="1280" height="720"></video>
+    <p class="credit">Music made in orOS Studio with NULL JSFX · <a href="/welcome/MUSIC-LICENCE.txt">CC BY-NC-SA 4.0</a></p>
+  </dialog>
 </main>
 <script src="/welcome/welcome.js"></script>
-<script src="../pickers.js?v=10.96.00" defer></script>
+<script src="../pickers.js?v=11.20.00" defer></script>
 </body>
 </html>

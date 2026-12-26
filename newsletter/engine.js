@@ -695,7 +695,14 @@
                   var toks = C.byToken(d);
                   opened.forEach(function (o) { applySignup(d, cur, o, tally); });
                   rows.forEach(function (r) {
-                    if (r.kind !== "u" || typeof r.v !== "string") return;
+                    if (typeof r.v !== "string") return;
+                    if (r.kind === "p") {              // N8: "fewer mails" from the relay's page: tok:month|pause
+                      var pm = /^([a-z0-9]{8,16}):(month|pause)$/.exec(r.v), ps = pm ? toks["nl-" + pm[1]] : null;
+                      var z = ps && ps.list === l.id && C.status(ps) !== "off" ? C.applyPref(ps, pm[2], Date.now()) : null;
+                      if (z) { replaceIn(d.subs, z); tally.p = (tally.p || 0) + 1; }
+                      return;
+                    }
+                    if (r.kind !== "u") return;
                     var s = toks["nl-" + r.v];
                     if (s && s.list === l.id) applyRequest(d, { act: "unsub", tok: "nl-" + r.v }, {}, tally);
                   });

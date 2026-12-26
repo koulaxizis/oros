@@ -542,3 +542,13 @@ dl.info dd { overflow-wrap: anywhere; }
 .mu-dl-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
 @media (max-width: 700px) { .mu-dl { order: 8; margin: 0 6px 6px; } }
 @media (prefers-reduced-motion: reduce) { .mu-dl-fill { transition: none; } }
+/* MU-GEN / MU-LIC: liked songs by genre and licence */
+.lk-filter { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lk-filter .lk-label { flex: none; min-width: 56px; }
+.lk-filter .chips { flex: 1; min-width: 0; padding: 2px 0 8px; }
+.lk-hint { margin: 0 0 10px; }
+.lk-hint.mb-off { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 560px) {
+  .lk-filter { flex-direction: column; align-items: stretch; gap: 0; }
+  .lk-filter .chips { padding-top: 4px; }
+}

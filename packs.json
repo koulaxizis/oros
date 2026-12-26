@@ -413,6 +413,88 @@
     }
    ],
    "local": []
+  },
+  {
+   "id": "python",
+   "name": {
+    "en": "Python",
+    "el": "Python"
+   },
+   "what": {
+    "en": "Python 3.14 (Pyodide 314, the standard library, no extra packages) for the Python cells of Pad notebooks, run on this device in Pad's sealed box.",
+    "el": "Python 3.14 (Pyodide 314, η βασική βιβλιοθήκη, χωρίς επιπλέον πακέτα) για τα κελιά Python στα τετράδια του Pad, που τρέχουν σε αυτή τη συσκευή μέσα στο κλειστό κουτί του Pad."
+   },
+   "apps": [
+    "pad"
+   ],
+   "hosted": [
+    {
+     "m": "tools",
+     "p": "pyodide/314.0.8/pyodide.js",
+     "size": 18726,
+     "sha": "d4e1e0f06c29162eadf0c3f323c746884242b257d1faa94760442a4ac929e9a1"
+    },
+    {
+     "m": "tools",
+     "p": "pyodide/314.0.8/pyodide.asm.mjs",
+     "size": 1250259,
+     "sha": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972"
+    },
+    {
+     "m": "tools",
+     "p": "pyodide/314.0.8/pyodide.asm.wasm",
+     "size": 9597892,
+     "sha": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329"
+    },
+    {
+     "m": "tools",
+     "p": "pyodide/314.0.8/python_stdlib.zip",
+     "size": 2545550,
+     "sha": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+    },
+    {
+     "m": "tools",
+     "p": "pyodide/314.0.8/pyodide-lock.json",
+     "size": 119077,
+     "sha": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
+    }
+   ],
+   "local": []
+  },
+  {
+   "id": "office",
+   "name": {
+    "en": "Exact office layout (LibreOffice)",
+    "el": "Ακριβής διάταξη γραφείου (LibreOffice)"
+   },
+   "what": {
+    "en": "LibreOffice as WebAssembly: PDF with Word's, Excel's and PowerPoint's own layout, old .doc, .xls and .ppt, Office ↔ OpenDocument, on this computer (computers only, about 750 MB of memory while it works).",
+    "el": "Το LibreOffice ως WebAssembly: PDF με τη διάταξη του Word, του Excel και του PowerPoint, παλιά .doc, .xls και .ppt, Office ↔ OpenDocument, σε αυτόν τον υπολογιστή (μόνο υπολογιστές, περίπου 750 MB μνήμης όσο δουλεύει)."
+   },
+   "apps": [
+    "converter"
+   ],
+   "computers": true,
+   "large": [
+    "libreoffice"
+   ],
+   "local": [
+    {
+     "p": "vendor/libreoffice/browser.worker.global.js",
+     "size": 109156,
+     "sha": "9fffabd06765f4915ff20e2a659bd7d47db26c11509ceb3291d801502576c86e"
+    },
+    {
+     "p": "vendor/libreoffice/soffice.js",
+     "size": 444077,
+     "sha": "ec4925ebc12832e7da56fe406a4a804265e58dfcb2c9cdcf5a3790c20ff8aad2"
+    },
+    {
+     "p": "vendor/libreoffice/soffice.worker.js",
+     "size": 3221,
+     "sha": "458bc142e7f837baf44a2d186a0b65b0a11ece760e5dab79ebca2789c9feeef5"
+    }
+   ]
   }
  ]
 }

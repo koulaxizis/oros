@@ -74,6 +74,18 @@ test("the language you speak: a choice wins, else Greek orOS, else the browser's
   A2.setSpeakLang("");
   assert.equal(A2.speakChoice(), "");
   assert.deepEqual(Array.from(A2.SPEAK_AUTO), ["el", "en"]);
+  // LANG-DL Λ4: a language added in Settings › Languages is a choice, and "auto" chooses among it too
+  A2.setSpeakLang("es");
+  assert.equal(A2.speakChoice(), "");
+  store["oros-langs"] = JSON.stringify({ es: ["voice"], pt: [] });
+  assert.deepEqual(Array.from(A2.speakAdded()), ["es", "pt"]);
+  assert.deepEqual(Array.from(A2.SPEAK_AUTO), ["el", "en", "es", "pt"]);
+  A2.setSpeakLang("es");
+  assert.equal(A2.speakChoice(), "es");
+  assert.equal(A2.speakLang("el"), "es");
+  delete store["oros-langs"];
+  assert.equal(A2.speakChoice(), "");   // removed again: the choice no longer counts
+  A2.setSpeakLang("");
   // detection keeps to opts.langs; the Assistant and Notes pass them
   assert.match(src, /only && only\.indexOf\(code\) < 0/);
   assert.match(fs.readFileSync(path.join(__dirname, "../montage/listen.js"), "utf8"), /langs: o\.langs/);
