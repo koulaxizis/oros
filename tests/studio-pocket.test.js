@@ -193,3 +193,25 @@ test("P2 keys: notes of a dromos on their own track, kept with the pattern", () 
   assert.match(js, /function pocketKeysTrack/);
   assert.match(js, /pocketClips\(kt, PC\.keyClips/);
 });
+
+test("P3 song order and P5 read back: the full Studio's edits come back into Pocket", () => {
+  const P = require("../studio/pocketcore.js");
+  let x = P.make("kit-boom", "tabcdefg1");
+  x = P.setStep(x, "A", 36, 0, 7);
+  x = P.setStep(x, "B", 38, 4, 7);
+  x = P.norm(Object.assign({}, x, { ch: ["A", "A", "B", "A"] }));
+  assert.deepEqual(P.clips(x, 120).map((c) => [c.pk, c.at]), [["A", 0], ["A", 2], ["B", 4], ["A", 6]]);
+  x = P.setKeys(x, { tr: "tkeys12345", s: "piano", sc: { k: 0, d: "major" }, o: 4 });
+  x = P.addNote(x, "A", 0, 60, 2, 7);
+  x = P.addNote(x, "A", 8, 64, 4, 9);
+  const n = P.keyNotes(x, "A", 120);
+  assert.deepEqual(P.readBackKeys(n, 120, 16, 0), x.ky.p.a, "Pocket's own notes read back as they were");
+  // a note moved a little and one added in the piano roll land on their nearest steps
+  const edited = n.concat([[67, 0.51, 0.24, 80]]);
+  edited[0] = [60, 0.02, 0.24, 105];
+  assert.deepEqual(P.readBackKeys(edited, 120, 16, 0), [[0, 60, 2, 7], [4, 67, 2, 5], [8, 64, 4, 9]]);
+  const js = read("studio/studio.js");
+  assert.match(js, /function pocketReadBack/);
+  assert.match(js, /readBack: function \(\) \{ edit\(pocketReadBack, \{ merge: true \}\); \}/, "read back joins the full Studio's last undo step");
+  assert.match(read("studio/pocket.js"), /if \(host\.readBack\) host\.readBack\(\);/, "every open reads back first");
+});

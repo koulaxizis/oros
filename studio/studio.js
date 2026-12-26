@@ -5135,6 +5135,30 @@
       if (kt) pocketClips(kt, PC.keyClips(x, proj.bpm).filter(function (q) { return q.n.length; }));
     }, opts);
   }
+  // P5: what the full Studio changed in Pocket's clips comes back into pk before Pocket shows it,
+  // so a tap in Pocket never writes over an edit made in the piano roll
+  function pocketReadBack() {
+    var PC = window.StudioPocketCore, x = proj && PC && PC.norm(proj.pk);
+    if (!x) return;
+    var y = JSON.parse(JSON.stringify(x)), seen = {}, changed = false;
+    var back = function (tid, mine, read, put) {
+      var tr = C.find(data, "tracks", tid);
+      if (!tr || tr.p !== proj.id) return;
+      C.allClipsOfTrack(data, tid).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (c) {
+        var l = c.pk, k = tid + l;
+        if (seen[k] || PC.LETTERS.indexOf(l) < 0) return;
+        seen[k] = 1;
+        if (JSON.stringify(c.n) === JSON.stringify(mine(l))) return;
+        put(l, read(c.n, PC.lenOf(y, l)));
+        changed = true;
+      });
+    };
+    back(x.tr, function (l) { return PC.notes(x, l, proj.bpm); }, function (n, len) { return PC.readBack(n, proj.bpm, len, x.sw); },
+      function (l, p) { if (Object.keys(p).length) y.p[l.toLowerCase()] = p; else delete y.p[l.toLowerCase()]; });
+    if (x.ky) back(x.ky.tr, function (l) { return PC.keyNotes(x, l, proj.bpm); }, function (n, len) { return PC.readBackKeys(n, proj.bpm, len, x.sw); },
+      function (l, a) { if (a.length) y.ky.p[l.toLowerCase()] = a; else delete y.ky.p[l.toLowerCase()]; });
+    if (changed && PC.norm(y)) put("projects", Object.assign({}, proj, { pk: PC.norm(y) }));
+  }
   function openPocket() {
     if (Pocket) { Pocket.open(); return; }
     lazyScript("pocketcore.js", "StudioPocketCore").then(function () { return lazyScript("pocket.js", "StudioPocket"); }).then(function (make) {
@@ -5153,6 +5177,8 @@
         sndName: function (inst) { return t("snd." + inst); },
         drName: function (d) { return t("dr." + d); },
         theory: function () { return lazyScript("theory.js", "StudioTheory"); },
+        exportSong: function () { openExport(); },
+        readBack: function () { edit(pocketReadBack, { merge: true }); },
         setKit: function (tid, kit, name) {
           var tr = C.find(data, "tracks", tid);
           if (!tr) return;

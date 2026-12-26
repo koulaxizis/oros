@@ -36,7 +36,9 @@
       kAdd: "Add keys", kHint: "Keys play notes of one dromos or scale on a track of their own, next to the beat. Only the notes of the dromos are on the pads.",
       kTonic: "Tonic", kDromos: "Dromos", kOct: "Octave {o}", kSound: "Sound", kFor: "Notes in pattern {l}",
       kStep: "Step {n}: {notes}", kStepEmpty: "Step {n}, empty", kStripHint: "Tap an empty step to put the last note you played there; tap a step with notes to clear it. With Record on, what you play is written where you play it.",
-      kDown: "One octave down", kUp: "One octave up"
+      kDown: "One octave down", kUp: "One octave up",
+      sOrder: "Song order", sAuto: "Every pattern with a beat, in order", sAdd: "Add pattern {l} to the song", sBack: "Remove the last one",
+      sReset: "Back to every pattern", sExport: "Export the song…", sLen: "{n} patterns, {sec} s"
     },
     el: {
       gm36: "Μπότα", gm37: "Rim", gm38: "Ταμπούρο", gm39: "Παλαμάκια", gm41: "Χαμηλό τομ", gm42: "Κλειστό hi-hat", gm45: "Μεσαίο τομ", gm46: "Ανοιχτό hi-hat", gm48: "Ψηλό τομ", gm49: "Crash", gm51: "Ride", gm70: "Shaker",
@@ -55,7 +57,9 @@
       kAdd: "Πρόσθεσε πλήκτρα", kHint: "Τα πλήκτρα παίζουν νότες ενός δρόμου ή μιας κλίμακας σε δικό τους κανάλι, δίπλα στο beat. Στα pads είναι μόνο οι νότες του δρόμου.",
       kTonic: "Τονική", kDromos: "Δρόμος", kOct: "Οκτάβα {o}", kSound: "Ήχος", kFor: "Νότες στο pattern {l}",
       kStep: "Βήμα {n}: {notes}", kStepEmpty: "Βήμα {n}, κενό", kStripHint: "Πάτα ένα κενό βήμα για να βάλεις εκεί την τελευταία νότα που έπαιξες· πάτα ένα βήμα με νότες για να το αδειάσεις. Με την Ηχογράφηση ανοιχτή, ό,τι παίζεις γράφεται εκεί που το παίζεις.",
-      kDown: "Μία οκτάβα κάτω", kUp: "Μία οκτάβα πάνω"
+      kDown: "Μία οκτάβα κάτω", kUp: "Μία οκτάβα πάνω",
+      sOrder: "Σειρά στο τραγούδι", sAuto: "Όλα τα patterns με beat, με τη σειρά", sAdd: "Πρόσθεσε το pattern {l} στο τραγούδι", sBack: "Βγάλε το τελευταίο",
+      sReset: "Πίσω σε όλα τα patterns", sExport: "Εξαγωγή του τραγουδιού…", sLen: "{n} patterns, {sec} δευτ."
     }
   };
   var DEFAULT_KIT = "kit-boom";
@@ -619,7 +623,9 @@
         });
         card.appendChild(cr);
         card.appendChild(btn("pk-chip wide", t("clear", { l: x.cur }), null, function () { var y = pk(); if (!y) return; write(P.clearPat(y, y.cur)); host.toast(t("cleared", { l: y.cur })); done(); }));
+        card.appendChild(songRow(x, p));
         card.appendChild(btn("pk-chip wide", t("playSong"), null, function () { stop(); done(); host.playSong(); }));
+        if (host.exportSong) card.appendChild(btn("pk-chip wide", t("sExport"), null, function () { stop(); done(); close(true); host.exportSong(); }));
       }
       card.appendChild(btn("pk-chip wide", t("newSong"), null, function () { stop(); done(); host.newSong(); begin(DEFAULT_KIT); }));
       card.appendChild(btn("pk-chip wide", t("openSongs"), null, function () { stop(); done(); close(true); host.openSongs(); }));
@@ -628,10 +634,56 @@
       var f = card.querySelector("select, button"); if (f) f.focus();
     }
 
+    // the song (P3): the order of the patterns, by default every pattern with a beat
+    function songRow(x, p) {
+      var w = el("div", "pk-song");
+      var head = el("div", "pk-row");
+      head.appendChild(el("span", "", t("sOrder")));
+      var info = el("span", "pk-sub", "");
+      head.appendChild(info);
+      w.appendChild(head);
+      var list = el("div", "pk-chain");
+      var fill = function () {
+        var y = pk(), pr = proj();
+        list.textContent = "";
+        if (!y || !pr) return;
+        var ch = P.chain(y), sec = ch.reduce(function (a, l) { return a + P.patSec(y, l, pr.bpm); }, 0);
+        info.textContent = (y.ch ? "" : t("sAuto") + " · ") + t("sLen", { n: ch.length, sec: Math.round(sec) });
+        ch.forEach(function (l) { list.appendChild(el("span", "pk-link" + (P.used(y).indexOf(l) >= 0 ? "" : " empty"), l)); });
+      };
+      w.appendChild(list);
+      var add = el("div", "pk-row pk-wrap");
+      P.LETTERS.split("").forEach(function (l) {
+        add.appendChild(btn("pk-chip small", "+" + l, t("sAdd", { l: l }), function () {
+          var y = pk();
+          if (!y) return;
+          var ch = (y.ch || []).concat([l]);
+          write(Object.assign({}, y, { ch: ch })); fill();
+        }));
+      });
+      add.appendChild(btn("pk-chip small", "⌫", t("sBack"), function () {
+        var y = pk();
+        if (!y || !y.ch) return;
+        var ch = y.ch.slice(0, -1), z = Object.assign({}, y);
+        if (ch.length) z.ch = ch; else delete z.ch;
+        write(z); fill();
+      }));
+      add.appendChild(btn("pk-chip small", t("sReset"), null, function () {
+        var y = pk();
+        if (!y || !y.ch) return;
+        var z = Object.assign({}, y); delete z.ch;
+        write(z); fill();
+      }));
+      w.appendChild(add);
+      fill();
+      return w;
+    }
+
     // ---------- open / close ----------
     function open() {
       if (!box) make();
       isOpen = true;
+      if (host.readBack) host.readBack();
       mode = host.pref("pkMode") === "steps" || host.pref("pkMode") === "keys" ? host.pref("pkMode") : "pads";
       if (mode === "keys") loadTheory();
       box.hidden = false;

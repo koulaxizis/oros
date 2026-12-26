@@ -13,7 +13,8 @@ A small multitrack studio: put audio clips on tracks, write notes for built-in i
 - `Steps` shows the steps of one sound large: tap a step to turn it on or off, hold it to make it softer.
 - A to H are eight patterns. While one plays, tapping another switches when the pattern ends. `More` copies or clears a pattern and plays the whole song.
 - `Keys` plays notes on a track of its own. `Add keys` makes it with a piano; pick the sound, the tonic, the dromos or scale (major, minor, hijaz, rast, usak and more) and the octave. The pads hold only the notes of the dromos, the tonic outlined. With `Record` on while it plays, a note is written where you play it and as long as you hold it. The row under the pads shows the steps with notes: tap an empty step to put the last note you played there, tap a step with notes to clear it.
-- Each pattern is a MIDI clip on the drum track (and on the keys track), so the full Studio plays it, edits it in the piano roll and exports it like any other clip. Kits download once from orOS Sounds and then play without internet.
+- `Song order` under `More` sets which patterns the song plays and how often: `+A`, `+B` and so on add one at the end, `⌫` takes the last one away, `Back to every pattern` plays each pattern with a beat once, in order. `Export the song…` opens Studio's export (WAV, FLAC, MP3, Opus).
+- Each pattern is a MIDI clip on the drum track (and on the keys track), so the full Studio plays it, edits it in the piano roll and exports it like any other clip. What you change there comes back into Pocket the next time you open it, on the nearest steps. Kits download once from orOS Sounds and then play without internet.
 
 ## Playing and the timeline
 - `Play` starts from the white playhead and pauses; `Stop` stops and goes back to where you started; pressed again, it goes to the start (or to the start of the loop).

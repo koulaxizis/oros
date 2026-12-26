@@ -239,6 +239,17 @@
     });
     return normPat(out, len);
   }
+  // the keys' notes of a clip back as [step, pitch, steps, strength] (P5: edits made in the full Studio)
+  function readBackKeys(n, bpm, len, sw) {
+    var d = stepSec(bpm), out = [];
+    (n || []).forEach(function (q) {
+      var j0 = Math.floor(q[1] / d), i = j0, best = Infinity;
+      for (var j = j0 - 1; j <= j0 + 2; j++) { var e = Math.abs(stepTime(j, bpm, sw) - q[1]); if (e < best) { best = e; i = j; } }
+      if (i < 0 || i >= len) return;
+      out.push([i, Math.round(q[0]), clamp(Math.round((q[1] + q[2]) / d) - i, 1, 32), lvlOf(q[3])]);
+    });
+    return normNotes(out, len);
+  }
   // the step a moment of the pattern falls on (live pads: the nearest step)
   function nearestStep(sec, bpm, len) { var i = Math.round(sec / stepSec(bpm)); return ((i % len) + len) % len; }
   // a hit's strength from its velocity
@@ -251,7 +262,7 @@
     used: used, chain: chain, stepSec: stepSec, stepTime: stepTime, patSec: patSec,
     notes: notes, clips: clips, readBack: readBack, nearestStep: nearestStep, lvlOf: lvlOf,
     SOUNDS: SOUNDS, MAX_KEYNOTES: MAX_KEYNOTES, keyPat: keyPat, setKeys: setKeys, addNote: addNote, clearStep: clearStep,
-    notesAt: notesAt, scalePitches: scalePitches, keyNotes: keyNotes, keyClips: keyClips
+    readBackKeys: readBackKeys, notesAt: notesAt, scalePitches: scalePitches, keyNotes: keyNotes, keyClips: keyClips
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioPocketCore = api;

@@ -1411,3 +1411,8 @@ html.pk-open, html.pk-open body { overflow: hidden; }
 .pk-krow .pk-kfield:nth-child(2) { flex: 1; min-width: 0; }
 .pk-krow .pk-kfield:nth-child(2) .pk-sel { width: 100%; }
 .pk-oct .pk-val { min-width: 1.5em; }
+/* POCKET-1 P3: the song order */
+.pk-song { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border, rgba(255,255,255,.12)); padding-top: 8px; }
+.pk-chain { min-height: 28px; display: flex; flex-wrap: wrap; gap: 6px; }
+.pk-link { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 13px; }
+.pk-link.empty { background: var(--panel-bg); color: inherit; opacity: .7; }
