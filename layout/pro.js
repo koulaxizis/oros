@@ -58,7 +58,7 @@
   // Claude's folders, the list assistant/claudefiles.js keeps), never
   // a dot segment, never a name that looks like a key; pictures and
   // PDFs only. folders: clean "/internal/…" paths.
-  var PIC = /\.(jpe?g|png|webp|gif|bmp|tiff?|avif)$/i;
+  var PIC = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif|bmp|tiff?|avif)$/i;   // IMG-JFIF: .jfif and the other JPEG names too
   var SECRET_FILE = /(^\.env)|(^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$)|(\.(kdbx|kdb|pem|key|p12|pfx|jks|keystore|asc|gpg|ovpn|ppk)$)/i;
   function normPath(f) {
     var s = String(f == null ? "" : f).normalize("NFC").trim().replace(/\s*›\s*/g, "/").replace(/\\/g, "/").replace(/\/+/g, "/").replace(/\/$/, "");
@@ -76,7 +76,7 @@
     if (!n) return "not a path on the orOS disk";
     if (!(folders || []).some(function (f) { return under(n, f); })) return "not inside one of Claude's folders (Settings › orOS Gate › Claude's folders)";
     if (SECRET_FILE.test(baseName(n))) return "a file that looks like a key is never read";
-    if (!dir && !PIC.test(n)) return "not a picture (jpg, png, webp, gif, bmp, tiff, avif)";
+    if (!dir && !PIC.test(n)) return "not a picture (jpg, jfif, png, webp, gif, bmp, tiff, avif); another kind can be converted first: files_write with from and a .jpg path";
     return "";
   }
 

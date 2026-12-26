@@ -938,7 +938,7 @@
     }
     sources.forEach(function (f) {
       prep = prep.then(function () {
-        if (/^image\//.test(f.type || "") || /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(f.name || "")) return addCand(f);
+        if (/^image\//.test(f.type || "") || /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif|bmp|tiff?)$/i.test(f.name || "")) return addCand(f);
         // the Affinity file of the same document (LY-AF): its own
         // pictures, its words, and its fonts and style names for the report
         if (/\.af$/i.test(f.name || "") && f.size <= MAX_AF && !af) {

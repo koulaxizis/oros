@@ -2723,6 +2723,14 @@ export function fileChangeCheck(idx, name, args) {
   if (name === "files_write") {
     const t = inside(a.path);
     if (t.err) return t.err;
+    if (a.from !== undefined) {                          // IMG-CONV: a new picture made from one in the copy
+      if (a.text !== undefined || a.upload !== undefined) return "from makes the file from a picture: give text, upload or from, only one.";
+      if (a.mode != null && a.mode !== "" && a.mode !== "create") return "from makes a new file (mode create); the picture it comes from stays as it is.";
+      if (!/\.(jpe?g|png|webp)$/i.test(t.p)) return "path must end in .jpg, .png or .webp: the kind of picture to make.";
+      const f = fileEntry(idx, a.from);
+      if (f.err) return f.err;
+      return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Give another name." : null;
+    }
     if (typeof a.upload === "string") {                 // GL-8: the bytes of a files_upload
       if (a.text !== undefined) return "Give text or upload, not both.";
       if (a.mode === "replace") return fileHas(idx, t.p, a.if_version);   // GATE-UPREP: as a text replace
@@ -3081,6 +3089,7 @@ const NL_TOOLS_MV = 108700;
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, newsletter_series: NL_TOOLS_MV, newsletter_issues: NL_TOOLS_MV, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const UPREP_MV = 111300;                // GATE-UPREP: the orOS whose files_write replaces a file with an upload (11.13.00)
+export const CONV_MV = 111800;                 // IMG-CONV: the orOS whose files_write converts a picture (from) (set at stamp)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
@@ -3116,6 +3125,8 @@ export function minVer(name, args) {
   if (name === "files_write" && args && (args.mode === "append" || args.mode === "edit")) return APPEND_MV;
   // GATE-UPREP: an older orOS would refuse an upload with mode replace and drop the change
   if (name === "files_write" && args && args.mode === "replace" && args.upload !== undefined) return UPREP_MV;
+  // IMG-CONV: an older orOS would ask for text and drop a queued conversion
+  if (name === "files_write" && args && args.from !== undefined) return CONV_MV;
   // KB-ADOPT, KB-RECOLOR: an older orOS would add copies or skip the colour without a word
   if (name === "kanban_add_cards" && args && args.adopt_by_text === true) return KB_PREF_MV;
   if (name === "kanban_add_columns" && args && Array.isArray(args.add_labels) && args.add_labels.some((l) => l && typeof l === "object" && l.color)) return KB_PREF_MV;

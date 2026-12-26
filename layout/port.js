@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
 
-  var SRC = /\.(sla(\.gz)?|idml)$/i, PDF = /\.pdf$/i, PIC = /\.(jpe?g|png|gif|webp|bmp|tiff?)$/i;
+  var SRC = /\.(sla(\.gz)?|idml)$/i, PDF = /\.pdf$/i, PIC = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|gif|webp|bmp|tiff?)$/i;
   var MAX_BOOKS = 500, MAX_PICS = 4000;
   // a cover and a body never take each other's PDF; an e-book file and
   // a print one only when nothing else fits (a shop's PDF is often

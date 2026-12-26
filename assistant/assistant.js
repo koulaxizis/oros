@@ -3940,6 +3940,7 @@
       cover: cvOn,
       lyAuto: cvOn && !!data.set.ly,
       files: builtin ? "" : "pdf",
+      diskWrite: !builtin && !ro && cfOn(apps, chgApps) === "write",   // CANDO-1
       openFile: fileOn,
       rebuild: rbOn,
       house: rbOn, epub: rbOn,
@@ -5617,9 +5618,9 @@
   function coverPic(c, ref) {
     if (!ref) return null;
     // LOCAL-1: a picture in a local folder the owner opened for Claude
-    if (/^local:/i.test(ref)) return /\.(jpe?g|png|webp|gif)$/i.test(ref) ? { local: ref, name: ref.replace(/\\/g, "/").split("/").pop() } : null;
+    if (/^local:/i.test(ref)) return /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif)$/i.test(ref) ? { local: ref, name: ref.replace(/\\/g, "/").split("/").pop() } : null;
     // LY-G7: a picture on the orOS disk (normCover made it /internal/…)
-    if (/^\/internal\//.test(ref)) return /\.(jpe?g|png|webp|gif)$/i.test(ref) ? { path: ref, name: ref.split("/").pop() } : null;
+    if (/^\/internal\//.test(ref)) return /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif)$/i.test(ref) ? { path: ref, name: ref.split("/").pop() } : null;
     var msgs = (c && c.msgs || []).filter(function (m) { return m && m.r === "user" && Array.isArray(m.att); });
     var imgs = function (m) { return m.att.filter(function (a) { return a && C.attKind(a.type) === "img"; }); };
     for (var i = msgs.length - 1; i >= 0; i--) {
@@ -7310,8 +7311,63 @@
     });
   }
   function cfNoCloud(CF, st, p) { return st && st.cloud ? "\"" + CF.show(p) + "\" is in the cloud only on this device; keep its folder offline in Files first, then try again." : ""; }
+  // IMG-CONV (Chris 2026-12-26): files_write with from = a new JPEG, PNG
+  // or WebP made from a picture on the orOS disk (claudefiles.js
+  // planConvert says what is allowed). Decoded by the browser (EXIF turn
+  // applied), a JPEG gets white where the picture was see-through, then it
+  // is written like an upload: a new file only, its own card and Undo.
+  var CONV_SIDE = 16384;
+  function cfEncode(bytes, type, q) {
+    var blob = new Blob([bytes]);
+    var dec = typeof createImageBitmap === "function"
+      ? createImageBitmap(blob, { imageOrientation: "from-image" }).then(null, function () { return createImageBitmap(blob); })
+      : Promise.reject(new Error("decode"));
+    return dec.then(function (bm) {
+      var w = bm.width, h = bm.height;
+      if (!(w > 0 && h > 0) || w > CONV_SIDE || h > CONV_SIDE) { try { bm.close(); } catch (e) {} throw new Error("size"); }
+      var cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      var g = cv.getContext("2d");
+      if (type === "image/jpeg") { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); }
+      g.drawImage(bm, 0, 0);
+      try { bm.close(); } catch (e) {}
+      return new Promise(function (ok, no) {
+        cv.toBlob(function (b) { if (b && b.type === type) ok({ blob: b, w: w, h: h }); else no(new Error("encode")); }, type, q);
+      });
+    });
+  }
+  function cfConvert(c, a, apps) {
+    return cfPrep(apps, true).then(function (x) {
+      if (x.err) return cfErr(x.err);
+      var CF = x.CF, r = CF.planConvert(a, x.folders);
+      if (!r.ok) return cfErr(r.err);
+      return cfStat(x.fs, r.from).then(function (st) {
+        if (!st || st.dir) return cfErr("\"" + CF.show(r.from) + "\" is not " + (st ? "a picture but a folder" : "there") + " (files_list shows what is). Nothing was made.");
+        if ((st.size || 0) > CF.CONV_BYTES) return cfErr("\"" + CF.show(r.from) + "\" is " + Math.round(st.size / 1048576) + " MB; from takes pictures up to " + Math.round(CF.CONV_BYTES / 1048576) + " MB. Nothing was made.");
+        return cfBytes(x.fs, r.from).then(function (bytes) {
+          return cfEncode(bytes, r.type, r.q).then(function (out) {
+            return filesWrite(c, { path: a.path, blob: out.blob, mode: "create" }, apps).then(function (res) {
+              try {
+                var o = JSON.parse(res.content);
+                if (o && o.applied) { o.converted_from = CF.show(r.from); o.type = r.type; o.pixels = out.w + "x" + out.h; res.content = JSON.stringify(o); }
+              } catch (e) {}
+              return res;
+            });
+          }, function (e) {
+            var m = e && e.message;
+            return cfErr(m === "size" ? "\"" + CF.show(r.from) + "\" is larger than " + CONV_SIDE + " pixels on a side; it was not converted." :
+                         m === "encode" ? "this browser could not make a " + r.type.replace("image/", "").toUpperCase() + " picture; try .jpg or .png." :
+                         "\"" + CF.show(r.from) + "\" could not be opened as a picture (it may be damaged, or of a kind this browser does not show). Nothing was made.");
+          });
+        }, function (e) {
+          return cfErr("\"" + CF.show(r.from) + "\" could not be read" + (st.cloud ? " from the cloud: " + ((e && e.cfWhy) || "it could not be fetched") : "") + ". Nothing was made.");
+        });
+      });
+    });
+  }
   function filesWrite(c, a, apps) {
     a = a && typeof a === "object" ? a : {};
+    if (a.from !== undefined && !a.blob) return cfConvert(c, a, apps);
     return cfPrep(apps, true).then(function (x) {
       if (x.err) return cfErr(x.err);
       var CF = x.CF, p = CF.normPath(a.path), why = CF.reach(p, x.folders);

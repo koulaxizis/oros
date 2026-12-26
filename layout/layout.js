@@ -2906,8 +2906,8 @@
     if (LY.doc) goHome();
     openDoc(id);
   }
-  var PLACE_EXT = /\.(png|jpe?g|webp|gif)$/i;
-  var RB_SRC = /\.(jpe?g|png|webp|tiff?|gif|txt|md|markdown|html?)$/i, RB_FOLDER_MAX = 400;
+  var PLACE_EXT = /\.(png|jpe?g|jpe|jfif|pjpe?g|pjp|webp|gif)$/i;
+  var RB_SRC = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|tiff?|gif|txt|md|markdown|html?)$/i, RB_FOLDER_MAX = 400;
   // LOCAL-1: local:<root>/<path> through the shell's local-folder bridge
   function localApi() { try { var p = window.parent; return p && p !== window && p.orosLocal ? p.orosLocal : null; } catch (e) { return null; } }
   function isLocalPath(v) { return typeof v === "string" && /^local:/i.test(v.trim()); }
