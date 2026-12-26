@@ -1208,7 +1208,8 @@
    "files": [
     "today/agg.js",
     "today/tips.js",
-    "today/today.js"
+    "today/today.js",
+    "today/village.js"
    ]
   },
   {

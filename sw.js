@@ -2712,6 +2712,7 @@ var PRECACHE_URLS = [
   "today/attn.js",
   "today/ext.js",
   "today/bench.js",
+  "today/village.js",
   "today/dayline.js",
   "today/cash.js",
   "todo/model.js",
