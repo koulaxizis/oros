@@ -16,6 +16,13 @@
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Atelier: search by meaning, and search your photos.&lt;/b&gt; When you search templates, icons or a pack, &lt;code&gt;By meaning&lt;/code&gt; also finds what you mean in other words, in Greek or English: &lt;code&gt;γενέθλια παιδιού&lt;/code&gt; finds the birthday invitation, &lt;code&gt;γιορτή&lt;/code&gt; the cake and the balloon. In &lt;code&gt;Uploads&lt;/code&gt;, &lt;code&gt;Search your photos&lt;/code&gt; finds your pictures by what is in them (&lt;code&gt;dog on the beach&lt;/code&gt;, &lt;code&gt;σκύλος στην παραλία&lt;/code&gt;), and the &lt;code&gt;≈&lt;/code&gt; button on a picture shows the photos that look like it. The models are downloaded once, only when you ask (none when you already use Search by meaning in Settings or photo search in Files), and run on this device: nothing you type and none of your photos leave it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: Other style and Greek occasions.&lt;/b&gt; With a design open, &lt;code&gt;Templates&lt;/code&gt; › &lt;code&gt;Styles&lt;/code&gt; gives it a new look in one press: &lt;code&gt;Other style&lt;/code&gt; puts another colour palette and font pair on every page (288 looks, all with Greek letters), or pick one of 24 palettes or 12 font pairs; Undo brings the old look back. The new &lt;code&gt;Greek occasions&lt;/code&gt; category has ten sets for the Greek year, from Easter and Christmas to the vasilopita, 25 March, 28 October, name days, christenings, weddings, Carnival and Clean Monday, each as a post, a story and a printed card, invitation, poster or flyer that look alike.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
     <item>
+      <title>orOS 11.10.00: Notifications in groups, with a filter and a full-size view</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.10.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Notifications in groups, with a filter and a full-size view.&lt;/b&gt; The bell's inbox now groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example &lt;code&gt;Claude&lt;/code&gt;). Tap a group's name to fold or unfold it, or mark its notifications read. At the top, filter by a word, by source or &lt;code&gt;Unread only&lt;/code&gt;, and the button with two arrows shows the inbox over the whole screen. See [Notifications](help:t/notifications).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.09.00: Encyclopedias, offline maps and long sessions, faster</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.09.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.93.01</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio renders the mix again.&lt;/b&gt; Export, measuring a mix, matching a loudness target and finding the key had stopped working with an error in recent versions; they work again. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.93.00: Glass for all of orOS</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.93.00</guid>
-      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Glass for all of orOS.&lt;/b&gt; Settings › Appearance › &lt;code&gt;Glass&lt;/code&gt; makes the top bar, the Dock, desktop widgets, the menu, Quick settings, notifications and the app switcher more or less see-through, all together: &lt;code&gt;From the skin&lt;/code&gt;, &lt;code&gt;Off (solid)&lt;/code&gt;, &lt;code&gt;Light&lt;/code&gt;, &lt;code&gt;Medium&lt;/code&gt; or &lt;code&gt;Strong&lt;/code&gt;, with a &lt;code&gt;Tint&lt;/code&gt; from the theme, dark, light or clear. Text always stays easy to read, and &lt;code&gt;Reduce transparency&lt;/code&gt; and high contrast still give solid panels. The choice follows you to your other computers. See [Appearance](help:t/appearance).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
