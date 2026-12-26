@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.02.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.02.02";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -7023,6 +7023,66 @@
       });
     });
   }
+  // Π15 prefixes of the bar (commands/bar.js 1.5.0): "/" Files, ">"
+  // Settings, "?" Help: the same search as cmdData, over that one app
+  // only, when it is installed, not hidden and switched on for search
+  // on this device; at most 8 hits.
+  var CMD_SCOPED = { files: "files", settings: "settings", help: "help" };
+  function cmdScoped(which, q) {
+    var S = window.orosSearch, id = CMD_SCOPED[which];
+    if (!S || !id || S.parseQuery(q).join("").length < S.MIN_CHARS) return Promise.resolve([]);
+    var apps = searchApps().filter(function (a) { return a.id === id && !appHiddenNow(a.id) && searchEnabled(a.id); });
+    if (!apps.length) return Promise.resolve([]);
+    if (!searchReader) searchReader = S.makeReader(localStorage);
+    return S.load(apps, APP_VERSION).then(function () {
+      return S.run(window.orosSearchProviders, q, {
+        lang: langBase(), code: state.lang, readJSON: searchReader,
+        enabled: function (x) { return x === id && searchEnabled(x); }
+      });
+    }).then(function (groups) {
+      return S.top(groups, 8, 8).map(function (x) {
+        return { app: "", title: x.hit.title, snippet: x.hit.snippet || "",
+                 open: function () { openSearchHit(x.id, x.hit); } };
+      });
+    });
+  }
+  // "@": cities and time zones, with Time's own list and search
+  // (time/cities.js, time/clock-core.js, loaded on the first "@").
+  var cmdTimeLoad = null;
+  function cmdZones(q) {
+    if (!cmdTimeLoad) {
+      var load = function (src) {
+        return new Promise(function (resolve, reject) {
+          var sc = document.createElement("script");
+          sc.src = src + "?v=" + APP_VERSION;
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+      };
+      cmdTimeLoad = (window.OrosTimeCities ? Promise.resolve() : load("time/cities.js")).then(function () {
+        return window.OrosClockCore ? null : load("time/clock-core.js");
+      }).then(function () {
+        if (!window.OrosClockCore) throw new Error("time missing");
+        return window.OrosClockCore;
+      });
+      cmdTimeLoad.catch(function () { cmdTimeLoad = null; });
+    }
+    var el = langBase() === "el";
+    return cmdTimeLoad.then(function (K) {
+      return K.searchPlaces(String(q || "").slice(0, 60), { limit: 8 }).map(function (h) {
+        return { tz: h.tz, label: h.kind === "city" ? (el ? h.el : h.en) : h.tz };
+      });
+    });
+  }
+  // ":" and "@": Enter copies the line.
+  function cmdCopy(text) {
+    var txt = String(text || "");
+    if (!txt) return;
+    var done = function () { notifySys("dim", tr("cmd.copied", { text: txt })); };
+    try { navigator.clipboard.writeText(txt).then(done, function () { notifySys("dim", txt); }); }
+    catch (e) { notifySys("dim", txt); }
+  }
   // "Add task" (Quick window): one task, written by To-Do itself at
   // once ({ now: true }: the Enter is the confirmation), with Undo.
   function cmdAddTask(q) {
@@ -7068,6 +7128,11 @@
         ask: hasApp("assistant") ? function (q) { openAssistant(q); } : null,
         addTask: hasApp("todo") ? cmdAddTask : null,
         data: cmdData,
+        scoped: cmdScoped,
+        switches: window.orosQS && typeof window.orosQS.switches === "function" ? function () { return window.orosQS.switches(); } : null,
+        emoji: window.orosEmoji && typeof window.orosEmoji.find === "function" ? function (q) { return window.orosEmoji.find(q, 20); } : null,
+        zones: cmdZones,
+        copy: cmdCopy,
         today: opts.today && hasApp("today") ? cmdTodayRows : null,
         full: !!opts.full,
         caret: caret,
@@ -20795,6 +20860,76 @@
     }
     return null;
   }
+  // NOWPLAY-2 (Π17 W-2): what plays in an app window kept open in the
+  // background (multitasking) or at the side: its <audio> / <video>
+  // (same origin) and what it gave its own Media Session (title, artist,
+  // cover). Play / Pause only (its own Next / Previous stay in the app).
+  // Not the shell's own players (they are rows already), not a locked
+  // app, nothing while Sensitive work is on. The element that played
+  // last stays (paused) so the card can start it again.
+  var wgFmLast = {};
+  function wgFrameMedia() {
+    var out = [], own = { music: 1, podcasts: 1, radio: 1, mixer: 1 }, wins = [];
+    if (strictLevelNow()) return out;
+    mtList().forEach(function (r) { if (r && r.el && r.app) wins.push([r.el, r.app.id]); });
+    if (mt && mt.side && mt.side.el && mt.side.app) wins.push([mt.side.el, mt.side.app.id]);
+    var seen = {};
+    wins.forEach(function (w) {
+      var id = w[1];
+      if (own[id] || seen[id] || appLockSet(id)) return;
+      seen[id] = 1;
+      var win = null, d = null;
+      try { win = w[0].contentWindow; d = win && win.document; } catch (e) { return; }
+      if (!d || !d.querySelectorAll) return;
+      var els = [].slice.call(d.querySelectorAll("audio, video"));
+      var m = els.filter(function (x) { return !x.paused && !x.ended; })[0] || null;
+      if (m) wgFmLast[id] = m;
+      else if (wgFmLast[id] && d.contains(wgFmLast[id]) && !wgFmLast[id].ended && wgFmLast[id].currentSrc) m = wgFmLast[id];
+      else { delete wgFmLast[id]; return; }
+      var md = null, title = "", art = "";
+      try { md = win.navigator.mediaSession && win.navigator.mediaSession.metadata; } catch (e) {}
+      if (md && md.title) title = String(md.title).slice(0, 200) + (md.artist ? " · " + String(md.artist).slice(0, 120) : "");
+      try {
+        var a = md && md.artwork && md.artwork[0], src = a ? String(a.src || "") : "";
+        if (/^(blob:|https:\/\/|data:image\/)/i.test(src)) art = src;
+      } catch (e) {}
+      var k = "app." + id, name = window.t(k);
+      var dur = isFinite(m.duration) ? +m.duration || 0 : 0;
+      var el = m;
+      out.push({ id: id, name: name === k ? id : name, playing: !el.paused, title: title, art: art,
+        pos: +el.currentTime || 0, dur: dur, live: !isFinite(el.duration),
+        toggle: function () { if (el.paused) { try { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } else el.pause(); },
+        open: function () { openAppById(id); } });
+    });
+    return out;
+  }
+  // LOOKS-1 (Π17 W-3): the look shown now, applying one, and its tile.
+  // A picture wallpaper (wppic) is never replaced: the look keeps it.
+  function wgLookNow() {
+    var sb = window.orosSmartBar && window.orosSmartBar.snapshot ? window.orosSmartBar.snapshot() : null;
+    var pic = wpPicOn();
+    var wp = pic ? "" : state.wallpaper;
+    if (wp === "custom" && !(state.wpart && wpArt())) wp = "";
+    return { skin: state.skin, wp: wp, icons: state.icons, bar: sb ? (sb.look || "") : "", pic: pic };
+  }
+  function wgLookApply(L) {
+    if (!L || typeof L !== "object") return false;
+    if (typeof L.skin === "string" && isValidSkin(L.skin)) setSkinUser(L.skin);
+    var wp = typeof L.wp === "string" ? L.wp : "";
+    if (wp && wp !== state.wallpaper && findWallpaper(wp) && !wpPicOn() && !(wp === "custom" && !(state.wpart && wpArt()))) {
+      wpdirOff();                            // WPDIR-1: a pick ends "From a folder"
+      setWallpaperUser(wp);
+    }
+    if (typeof L.icons === "string" && iconsCanon(L.icons)) setIconsUser(L.icons);
+    if (typeof L.bar === "string" && window.orosSmartBar && window.orosSmartBar.setLook) window.orosSmartBar.setLook(L.bar);
+    settingsNotify();
+    return true;
+  }
+  function wgLookSwatch(L) {
+    var w = L && typeof L.wp === "string" ? findWallpaper(L.wp) : null, col = "";
+    SKINS.forEach(function (sk) { if (L && sk.id === L.skin) col = sk.color; });
+    return { bg: w && w.css ? w.css : "", accent: col };
+  }
   // Desktop widgets (widgets.js): the weather card reads the tray's
   // cache, so the shell keeps fetching while that card is shown.
   function wgWantsWeather() {
@@ -20919,7 +21054,11 @@
       toggle: function () { emoThen(function (api) { api.toggle(); }); },
       close: function () {},
       isOpen: function () { return false; },
-      refresh: function () {}
+      refresh: function () {},
+      // Π15: the command bar's ":" loads emoji.js the same way.
+      find: function (q, max) {
+        return emoLoad().then(function (api) { return typeof api.find === "function" ? api.find(q, max) : []; });
+      }
     };
     if (!window.orosEmoji) window.orosEmoji = emoStub;
     else window.orosEmoji.attach(emoHost);
@@ -21190,6 +21329,7 @@
     window.orosWidgets.attach({
       desktop: document.getElementById("oros-desktop"),
       lang: function () { return state.lang; },
+      strict: function () { return !!strictLevelNow(); },   // CLAUDE-W: no item names under Sensitive work
       phone: wgIsPhone,
       phoneUrl: function () { return window.orosWidgets.model.phoneUrlOf(location); },
       qr: wgQr,
@@ -21200,7 +21340,11 @@
       openDay: function (ymd) { window.__orosOpenCalendar("-", ymd); },
       appName: function (id) { var k = "app." + id, v = window.t(k); return v === k ? "" : v; },
       weather: wgWeather,
-      media: qsMedia,
+      weatherPeek: wxPeekData,              // WG-WX (Π17): the next hours and days
+      // NOWPLAY-2 (Π17): the shell's players, then what plays in an app's
+      // own window (its Media Session), never a locked app's
+      media: function () { return qsMedia().concat(wgFrameMedia()); },
+      looks: { now: wgLookNow, apply: wgLookApply, swatch: wgLookSwatch },   // LOOKS-1 (Π17)
       mediaArt: wgMediaArt,                 // WG-MEDIA-2: the cover of what plays
       mediaTint: coverTintFor,              // COVERTINT-1: its colours
       mediaLight: { kit: wpVizKit, tap: wgMediaTap, frame: function () { return wgTap ? wgTap.h.vizFrame() : null; } },

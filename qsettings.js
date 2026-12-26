@@ -112,7 +112,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.8.0";
+  var VER = "1.9.0";
   var HOUR = 3600000;
 
   // ---------- 1. Model (pure) ----------
@@ -1084,6 +1084,39 @@
     if (panel) paint();
   }
 
+  // Π15: [{ id, label, on, toggle() }], only those the panel shows now.
+  function switches() {
+    if (!host) return [];
+    var out = [], now = Date.now();
+    function add(id, label, on, fn) {
+      out.push({ id: id, label: label, on: !!on, toggle: function () { call(fn); paintBtn(); if (panel) paint(); } });
+    }
+    var th = call(function () { return host.theme.get(); });
+    if (th) add("dark", t("qs.dark"), th === "dark", function () { host.theme.set(th === "dark" ? "light" : "dark"); });
+    var nl = call(function () { return root.orosNight ? root.orosNight.snapshot() : null; });
+    if (nl) add("night", t("qs.night"), nl.active, function () { root.orosNight.toggleNow(); });
+    var d = dnd(), F = focus();
+    if (d) {
+      var fa = F ? call(function () { return F.active(now); }) : null;
+      add("dnd", fa ? fa.name : (F ? t("qs.focus") : t("qs.dnd")), d.on, function () {
+        if (!F) { setDnd(d.on ? false : "on"); return; }
+        if (F.active()) F.stop(); else F.start(F.last(), { until: 0 });
+      });
+    }
+    if (awakeOk()) { var aw = awake(); add("awake", t("qs.awake"), aw.on, function () { setAwake(aw.on ? "" : "on"); }); }
+    add("saver", t("qs.saver"), saver().on, toggleSaver);
+    var g = gate();
+    if (g) add("gate", t("qs.gate"), !g.hold, function () { root.orosGate.setPause(g.hold ? 0 : 60); });
+    var a = call(function () { return host.a11y.get(); });
+    if (a) {
+      add("big", t("qs.big"), bigOn(a.size), function () { host.a11y.set("textSize", bigOn(a.size) ? 100 : 130); });
+      add("contrast", t("qs.contrast"), a.high, function () { host.a11y.set("contrast", a.high ? "off" : "on"); });
+      if (a.fx) add("filter", t("qs.filter"), a.filter !== "off", function () { host.a11y.set("colourFilter", "toggle"); });
+      if (typeof a.motion === "boolean") add("motion", t("qs.motion"), a.motion, function () { host.a11y.set("reduceMotion", !a.motion); });
+    }
+    return out;
+  }
+
   function paint() {
     if (!panel || !parts) return;
     var now = Date.now();
@@ -1499,6 +1532,10 @@
     power: function () { var a = awake(), s = saver(); return { awake: a.on, awakeUntil: a.until, saver: s.on, saverAuto: s.auto, job: !a.on && jobOn() }; },
     // P5: a long job keeps the computer awake until release() (see Power).
     job: job,
+    // Π15 (1.9.0, command bar ">"): the switches of the panel that turn
+    // something on or off, with their state now; toggle() does what the
+    // switch's own tap does (the same setters, nothing stored here).
+    switches: switches,
     // The shell calls this after a language change.
     refresh: function () {
       paintBtn();
