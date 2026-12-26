@@ -301,6 +301,7 @@
   }
   function close() {
     freeUrls();
+    loading(false);
     cur = null;
     $("zim").hidden = true;
     $("home").hidden = false;
@@ -331,6 +332,9 @@
     var c = cur;
     c.gen = (c.gen || 0) + 1;
     var my = c.gen;
+    // ZIM-LOAD: a page that takes a while (a big archive's main page) says so
+    clearTimeout(c.wait);
+    c.wait = setTimeout(function () { if (c === cur && my === c.gen) loading(true); }, 250);
     return c.arc.resolve(key).then(function (e) {
       if (c !== cur || my !== c.gen) return;
       if (!e) { LIB.toast(t("zim.missing")); return; }
@@ -363,7 +367,16 @@
         try { localStorage.setItem(LAST + ":" + c.rec.id, e.key); } catch (er) {}
         page(html, "", e.title, frag);
       });
-    }).catch(function (er) { if (c === cur) LIB.toast(errText(er)); }).then(bars);
+    }).catch(function (er) { if (c === cur) LIB.toast(errText(er)); }).then(function () {
+      if (c === cur && my === c.gen) { clearTimeout(c.wait); loading(false); }
+      bars();
+    });
+  }
+  function loading(on) {
+    var s = $("zm-load");
+    if (s) { s.textContent = t("zim.loading"); s.hidden = !on; }
+    var f = $("zm-frame");
+    if (f) f.setAttribute("aria-busy", on ? "true" : "false");
   }
   // the page's HTML, cleaned, with its pictures and styles as blob: URLs
   function render(c, e, text) {
@@ -430,6 +443,7 @@
       if (!d) return;
       var r = d.getElementById(S.ROOT_ID);
       if (r && p.bodyClass) r.className = p.bodyClass;
+      if (r) { fitTables(d, r); dropMapMarks(d, r); }
       d.addEventListener("click", click);
       d.addEventListener("keydown", function (e) {
         LIB.forwardShortcut(e);
@@ -444,10 +458,41 @@
     };
     f.srcdoc = doc;
   }
+  // ZIM-360: a table wider than the page scrolls on its own, inside a
+  // box, so the page itself never scrolls sideways (phones, 360 px).
+  function fitTables(d, r) {
+    var w = r.clientWidth;
+    [].slice.call(r.querySelectorAll("table"), 0, 2000).forEach(function (tb) {
+      if (tb.parentNode && tb.parentNode.closest && tb.parentNode.closest("table")) return;
+      if (tb.scrollWidth <= w + 1) return;
+      var box = d.createElement("div");
+      box.className = "zm-wide";
+      tb.parentNode.insertBefore(box, tb);
+      box.appendChild(tb);
+    });
+  }
+  // ZIM-MAP: archives without pictures (nopic) keep a location map's
+  // marks and labels, placed over a picture that is not there, so they
+  // land on the text above. A placed mark whose frame shows no picture
+  // is hidden.
+  function dropMapMarks(d, r) {
+    var win = d.defaultView;
+    [].slice.call(r.querySelectorAll("[style*='absolute'], .od, .locmap div, .locmap span"), 0, 4000).forEach(function (n) {
+      if (!win || win.getComputedStyle(n).position !== "absolute") return;
+      var box = n.offsetParent;
+      if (!box || box === r || box === d.body || !r.contains(box)) return;
+      var img = box.querySelector("img[src]");
+      if (!img) n.style.display = "none";
+    });
+  }
   function baseCss() {
     return "html{background:#fff;color:#202122}body{margin:0;font:16px/1.6 system-ui,sans-serif}" +
       "#" + S.ROOT_ID + "{max-width:960px;margin:0 auto;padding:12px 16px 48px}img{max-width:100%;height:auto}" +
-      "table{max-width:100%;overflow-x:auto;display:block}a[data-lh],a[data-lx]{color:#3366cc;cursor:pointer}" +
+      "table{max-width:100%;overflow-x:auto;display:block}.zm-wide{max-width:100%;overflow-x:auto;margin:0 0 1em}" +
+      ".zm-wide>table{display:table;max-width:none;overflow:visible;margin:0}" +
+      "@media (max-width:600px){table{float:none!important;margin-left:0!important;margin-right:0!important}" +
+      "#" + S.ROOT_ID + " table[style*='width']{width:auto!important}}" +
+      "a[data-lh],a[data-lx]{color:#3366cc;cursor:pointer}" +
       "a[data-lx]::after{content:' ↗';font-size:.8em}pre{white-space:pre-wrap}";
   }
   function click(e) {

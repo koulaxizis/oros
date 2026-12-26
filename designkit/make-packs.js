@@ -11,7 +11,10 @@ var idx = JSON.parse(fs.readFileSync(path.join(dir, "assets", "index.json"), "ut
 var FIELDS = ["file", "size", "sha", "count", "kind", "set", "name", "lic", "by", "url", "ver"];
 var lines = Object.keys(idx.packs).map(function (id) {
   var p = idx.packs[id];
-  return "    " + JSON.stringify(id) + ": { " + FIELDS.map(function (k) { return k + ": " + JSON.stringify(p[k]); }).join(", ") + " }";
+  var f = FIELDS.map(function (k) { return k + ": " + JSON.stringify(p[k]); });
+  // search-by-meaning vectors (assets/make-e5.js), when the mirror has them
+  if (p.e5) f.push("e5: { file: " + JSON.stringify(p.e5.file) + ", size: " + p.e5.size + ", sha: " + JSON.stringify(p.e5.sha) + " }");
+  return "    " + JSON.stringify(id) + ": { " + f.join(", ") + " }";
 });
 var file = path.join(__dirname, "packs.js");
 var src = fs.readFileSync(file, "utf8");

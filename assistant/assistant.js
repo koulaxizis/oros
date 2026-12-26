@@ -639,7 +639,10 @@
       "ed.undoWait": "No answer came back. Open the app and try again.", "ed.undoChanged": "Not undone: it was changed in {app} since.", "ed.undoGone": "There is nothing left to undo in {app}.",
       "ed.nIds": "{n} picked", "ed.note.maxPages": "Some pages were not added: a design holds at most 999 pages.", "ed.note.lastPage": "Not every page can be removed: one stays.",
       "ed.note.photoBg": "Pages with a photo as their background keep it.", "ed.note.noPicture": "A picture could not be read, so it was left out.", "ed.note.screenBleed": "Bleed is for print designs (in mm) only.", "ed.note.locked": "Locked elements were left as they are.",
-      "ed.note.noCut": "Background removal is not available on this device.", "ed.op.replace": "Replace text", "ed.op.settext": "New text", "ed.op.textstyle": "Text style",
+      "ed.note.noCut": "Background removal is not available on this device.",
+      "ed.op.enlarge": "Enlarge photos", "ed.op.alttext": "Photo description", "ed.op.checkfix": "Check and fix", "ed.op.translate.atelier": "Translate the design", "ed.f.factor": "times",
+      "ed.note.noEnlarge": "Enlarging photos did not work on this device (the model did not download or did not run).",
+      "ed.note.noTranslate": "Translating did not work on this device (the translation files did not download or this browser cannot run them).", "ed.op.replace": "Replace text", "ed.op.settext": "New text", "ed.op.textstyle": "Text style",
       "ed.op.recolor": "Replace colour", "ed.op.colors": "Colours", "ed.op.photo": "Photos", "ed.op.cutout": "Remove backgrounds", "ed.op.place": "Position and size",
       "ed.op.align": "Align", "ed.op.arrange": "Layers", "ed.op.remove": "Remove", "ed.op.pages": "Add pages", "ed.op.delpages": "Remove pages", "ed.op.movepage": "Move page",
       "ed.op.bg": "Page background", "ed.op.bleed": "Bleed", "ed.op.rename": "Rename", "ed.f.ids": "elements:", "ed.f.pages": "pages", "ed.f.what": "on", "ed.f.has": "with",
@@ -1511,7 +1514,10 @@
       "ed.undoWait": "Δεν ήρθε απάντηση. Άνοιξε την εφαρμογή και δοκίμασε ξανά.", "ed.undoChanged": "Δεν αναιρέθηκε: άλλαξε στο μεταξύ ({app}).", "ed.undoGone": "Δεν έμεινε κάτι για αναίρεση ({app}).",
       "ed.nIds": "{n} επιλεγμένα", "ed.note.maxPages": "Κάποιες σελίδες δεν προστέθηκαν: ένα σχέδιο έχει έως 999 σελίδες.", "ed.note.lastPage": "Δεν αφαιρούνται όλες οι σελίδες: μία μένει.",
       "ed.note.photoBg": "Οι σελίδες με φωτογραφία για φόντο την κρατούν.", "ed.note.noPicture": "Μια εικόνα δεν διαβάστηκε, οπότε έμεινε έξω.", "ed.note.screenBleed": "Το bleed υπάρχει μόνο σε σχέδια για εκτύπωση (σε mm).", "ed.note.locked": "Τα κλειδωμένα στοιχεία έμειναν όπως ήταν.",
-      "ed.note.noCut": "Η αφαίρεση φόντου δεν είναι διαθέσιμη σε αυτή τη συσκευή.", "ed.op.replace": "Αντικατάσταση κειμένου", "ed.op.settext": "Νέο κείμενο",
+      "ed.note.noCut": "Η αφαίρεση φόντου δεν είναι διαθέσιμη σε αυτή τη συσκευή.",
+      "ed.op.enlarge": "Μεγέθυνση φωτογραφιών", "ed.op.alttext": "Περιγραφή φωτογραφίας", "ed.op.checkfix": "Έλεγχος και διόρθωση", "ed.op.translate.atelier": "Μετάφραση σχεδίου", "ed.f.factor": "φορές",
+      "ed.note.noEnlarge": "Η μεγέθυνση φωτογραφιών δεν έγινε σε αυτή τη συσκευή (το μοντέλο δεν κατέβηκε ή δεν έτρεξε).",
+      "ed.note.noTranslate": "Η μετάφραση δεν έγινε σε αυτή τη συσκευή (τα αρχεία μετάφρασης δεν κατέβηκαν ή αυτός ο browser δεν μπορεί να τα τρέξει).", "ed.op.replace": "Αντικατάσταση κειμένου", "ed.op.settext": "Νέο κείμενο",
       "ed.op.textstyle": "Μορφή κειμένου", "ed.op.recolor": "Αντικατάσταση χρώματος", "ed.op.colors": "Χρώματα", "ed.op.photo": "Φωτογραφίες", "ed.op.cutout": "Αφαίρεση φόντου",
       "ed.op.place": "Θέση και μέγεθος", "ed.op.align": "Στοίχιση", "ed.op.arrange": "Επίπεδα", "ed.op.remove": "Αφαίρεση", "ed.op.pages": "Προσθήκη σελίδων",
       "ed.op.delpages": "Αφαίρεση σελίδων", "ed.op.movepage": "Μετακίνηση σελίδας", "ed.op.bg": "Φόντο σελίδας", "ed.op.bleed": "Bleed", "ed.op.rename": "Μετονομασία",
@@ -3919,7 +3925,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
-                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), invReceived: ivbOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode, music: true });
+                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), invReceived: ivbOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode, music: true, bench: benchOn(apps) });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
@@ -4191,6 +4197,7 @@
     if (call.name === "app_summary") return appSummary(c, call.args, apps);
     if (call.name === "list_fonts") return listFonts(call.args);
     if (call.name === "music_rhythms") return musicRhythms(call.args);   // MUSIC-RHY
+    if (call.name === "projects_bench") return benchTool(c, call.args, apps);   // BENCH-1
     if (LINE_APPS[call.name]) return lineTool(c, call.name, call.args, apps);
     if (call.name === "mail_list") return mailListTool(c, call.args, apps);          // AS-MAIL
     if (call.name === "mail_attachment") return mailAttTool(c, call.args, apps);
@@ -8170,12 +8177,13 @@
   // AS-ADD8 (GATE-PAR P4): invoice drafts and new quotes, same file, with
   // Invoices' and Quote's own cores.
   // BASE-1 B4b: a record of a table in Base, same file, with Base's core.
-  var ADD3_IDS = ["habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "invoices", "quote", "wiki", "flashcards", "split", "base"];
+  var ADD3_IDS = ["habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "invoices", "quote", "wiki", "flashcards", "split", "base", "feeds"];   // FEED-ADD: Reader's feeds
   var ADD3_CORES = { habits: ["OrosHabitsModel", "../habits/model.js"], plants: ["OrosPlantsCore", "../plants/core.js"],
                      petcare: ["OrosPetcareCore", "../petcare/core.js"], garage: ["OrosGarageCore", "../garage/core.js"],
                      publish: ["OrosPublishCore", "../publish/core.js"], invoices: ["OrosInvoicesCore", "../invoices/core.js"],
                      quote: ["OrosQuoteCore", "../quote/core.js"], wiki: ["WikiCore", "../wiki/core.js"],
-                     flashcards: ["FlashcardsCore", "../flashcards/core.js"], base: ["OrosBaseCore", "../base/core.js"] };
+                     flashcards: ["FlashcardsCore", "../flashcards/core.js"], base: ["OrosBaseCore", "../base/core.js"],
+                     feeds: ["orosFeedsCore", "../feeds/core.js"] };
   ADD_IDS = ADD_IDS.concat(ADD2_IDS, TRAVEL_ADD, TS_ADD, ADD3_IDS);
   var addScripts = {};
   function loadOnce(src) {
@@ -9137,6 +9145,27 @@
       if (!j) return { content: "Error: NULL JSFX's rhythm reference is not in this orOS yet (it comes with the NULL JSFX 4.5 effects in Studio), or orOS is offline.", err: 1 };
       rhyData = j;
       var a = C.rhythmsAnswer(j, args);
+      return a.err ? { content: "Error: " + a.err, err: 1 } : { content: a.text };
+    });
+  }
+
+  // ---------- projects_bench (BENCH-1, village list Λ16) ----------
+  // The work in progress in Studio, Montage, Layout and Writer (Λ49): names, times and
+  // counts (today/bench.js, the Dashboard's Project bench reads the same).
+  // Only the apps this chat (or orOS Gate) may read; in a chat only those
+  // shared without asking (nothing here is a card). Read only.
+  function benchOn(apps) { return (apps || []).some(function (a) { return ["studio", "montage", "layout", "writer"].indexOf(a.id) >= 0; }); }
+  function benchTool(c, args, apps) {
+    var ok = (apps || []).filter(function (a) { return ["studio", "montage", "layout", "writer"].indexOf(a.id) >= 0 && (c === gateConv || a.perm === "always"); }).map(function (a) { return a.id; });
+    if (!ok.length) return Promise.resolve({ content: "Error: Studio, Montage, Layout and Writer are not shared" + (c === gateConv ? " with Claude (Settings › Connected services › orOS Gate)." : " without asking (the Assistant's settings: Always)."), err: 1 });
+    return Promise.all([loadOnce("../today/bench.js"), ok.indexOf("montage") >= 0 ? loadOnce("../montage/core.js") : null]).then(function () {
+      var B = window.OrosBench;
+      if (!B) return { content: "Error: the project bench could not be loaded.", err: 1 };
+      var res = B.bench({ readJSON: readStore, now: Date.now(), apps: ok, montage: window.MontageCore || null });
+      var hit = function (x) { return x.app === "montage" ? "p:" + x.target.project : x.app === "studio" ? x.target.project : x.target.doc; };   // = each app's search provider id
+      res.projects.forEach(function (x) { x.ref = refFor(c, { app: x.app, target: x.target, title: x.name, q: x.name, id: hit(x) }); });
+      res.shelf.forEach(function (s) { s.ref = refFor(c, { app: s.app, target: s.target, title: s.name || s.kind, q: s.name || s.kind, id: s.app === "montage" ? "p:" + s.target.project : s.target.project }); });
+      var a = B.answer(res, args);
       return a.err ? { content: "Error: " + a.err, err: 1 } : { content: a.text };
     });
   }
@@ -13789,6 +13818,14 @@
     sec.appendChild(llab);
     sec.appendChild(lsel);
     voAsr().then(function (ASR) {
+      // LANG-DL Λ4: the languages added in Settings › Languages, each in its own name
+      (ASR.speakAdded ? ASR.speakAdded() : []).forEach(function (c) {
+        var nm = c;
+        try { nm = new Intl.DisplayNames([c], { type: "language" }).of(c) || c; } catch (e) {}
+        var o = el("option", "", nm.charAt(0).toLocaleUpperCase(c) + nm.slice(1));
+        o.value = c;
+        lsel.appendChild(o);
+      });
       if (ASR.speakChoice) lsel.value = ASR.speakChoice();
       lsel.addEventListener("change", function () { if (ASR.setSpeakLang) ASR.setSpeakLang(lsel.value); });
     }).catch(function () { lsel.disabled = true; });
@@ -13989,7 +14026,7 @@
   var RT_NEVER = { mail: 1 };
   var RT_READ = { search_data: 1, list_apps: 1, read_item: 1, app_summary: 1, change_history: 1,
                   files_list: 1, files_read: 1, web_search: 1, read_page: 1, github_read: 1, printful_read: 1, site_bridge: 1, calc: 1, file_hash: 1, web_check: 1,
-                  budget_lines: 1, invoice_list: 1, stock_items: 1, publish_titles: 1 };
+                  budget_lines: 1, invoice_list: 1, stock_items: 1, publish_titles: 1, projects_bench: 1 };   // BENCH-1: read only
   var rtCtx = null;            // the run going on in this frame
   var RT_FILE_MAX = 60000, RT_REF_MAX = 30000;
   var rtBC = null;
@@ -14869,7 +14906,7 @@
     var wr = ga.write.filter(function (a) { return a.id !== "files"; });
     var on = wr.length > 0, rd = {}, have = installed();
     ga.read.forEach(function (a) { if (have[a.id]) rd[a.id] = 1; });
-    var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true,
+    var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true, bench: !!(rd.studio || rd.montage || rd.layout || rd.writer),
                              changes: chg.length > 0, creates: crIds,
                              links: crIds.indexOf("crm") >= 0 && crIds.indexOf("contacts") >= 0,
                              partnerLinks: partnerLinksOn(crIds, wr), history: ga.write.length > 0,
@@ -14969,7 +15006,7 @@
   // GATE-UPD-BG: the shell asks before an update restart whether a job still runs here
   try { if (GATE && shell()) shell().__orosGateBusy = function () { return gateJobs.some(function (j) { return j.state === "running"; }); }; } catch (e) {}
   // AI-JOB: the image AI steps that may wait minutes, per app
-  var AI_SLOW = { photolab: ["generate", "fill", "expand", "upscale", "nobg", "portrait", "colorize", "smartselect"], atelier: ["cutout"] };
+  var AI_SLOW = { photolab: ["generate", "fill", "expand", "upscale", "nobg", "portrait", "colorize", "smartselect"], atelier: ["cutout", "enlarge", "translate"] };
   function jobsForModel() {
     var now = Date.now(), wp = attStore.rbp && typeof attStore.rbp === "object" ? attStore.rbp : {};
     // MT-ASR: a long job stays listed while it runs and for an hour after it ended

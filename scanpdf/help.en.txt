@@ -130,7 +130,7 @@ Every page becomes a picture, so its own text can no longer be selected. With `M
 
 ## Reading text: searchable PDFs
 A scanned page or a picture is only a picture of words: you can't search it or copy from it. The app can read the words on the device and put them under each page as invisible text, the way office scanners do.
-- `Read text` at the bottom reads the pages and shows their text, page by page. Choose the language (`Greek and English`, `Greek` or `English`) and, when pages are selected, whether to read only those.
+- `Read text` at the bottom reads the pages and shows their text, page by page. Choose the language (`Greek and English`, `Greek` or `English`, plus each language whose text recognition you downloaded in Settings › Language & search › Languages for your texts, read with English and Greek) and, when pages are selected, whether to read only those.
 - `Copy the text` puts it on the clipboard; `Send to an app` hands it to Notes, Writer or another orOS app.
 - `Make it searchable` in the save window reads what is not read yet and puts the text under each page. It is ticked by itself when the list has scanned pages or pages already read; the app remembers when you change it.
 - A page that was read shows a small T next to its number.

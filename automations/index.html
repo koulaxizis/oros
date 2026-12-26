@@ -7,8 +7,8 @@
   <script>if (window.top === window.self && !/[?&]standalone\b/.test(location.search)) location.replace("../?open=automations" + (location.search || location.hash ? "&app-at=" + encodeURIComponent(location.search + location.hash) : ""));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Automations · orOS</title>
-  <link rel="stylesheet" href="../fonts.css?v=11.02.02">
-  <link rel="stylesheet" href="app.css?v=11.02.02">
+  <link rel="stylesheet" href="../fonts.css?v=11.23.00">
+  <link rel="stylesheet" href="app.css?v=11.23.00">
 </head>
 <body>
 
@@ -45,6 +45,12 @@
           <button type="button" id="wh-copy" class="chip pri" data-i18n="wh.copy">Copy address</button>
           <button type="button" id="wh-rot" class="chip" data-i18n="wh.rot">New address</button>
           <button type="button" id="wh-off" class="chip del" data-i18n="wh.off">Turn off</button>
+        </div>
+        <p class="hint" id="wh-ghst"></p>
+        <label class="fld" id="wh-ghrow" hidden><span data-i18n="wh.ghKey">GitHub secret (paste it in the webhook's Secret field)</span><input id="wh-ghkey" type="text" readonly spellcheck="false"></label>
+        <div class="row wrap">
+          <button type="button" id="wh-gh" class="chip" data-i18n="wh.gh">GitHub secret</button>
+          <button type="button" id="wh-ghoff" class="chip del" data-i18n="wh.ghOff" hidden>Remove GitHub secret</button>
         </div>
       </div>
       <button type="button" id="wh-start" class="chip" data-i18n="wh.start">Turn on</button>
@@ -89,8 +95,9 @@
           <select id="f-ev"></select></label>
         <label class="fld" id="min-row" hidden><span data-i18n="f.min">Minutes before</span>
           <input type="number" id="f-min" min="1" max="120" step="1" inputmode="numeric"></label>
-        <label class="fld" id="days-row" hidden><span data-i18n="f.days">Days before</span>
+        <label class="fld" id="days-row" hidden><span id="days-lbl" data-i18n="f.days">Days before</span>
           <input type="number" id="f-days" min="1" max="60" step="1" inputmode="numeric"></label>
+        <label class="check" id="att-row" hidden><input type="checkbox" id="f-att"> <span data-i18n="f.att">Only with an attachment</span></label>
         <label class="fld" id="dir-row" hidden><span data-i18n="f.dir">Only from this folder (optional)</span>
           <input type="text" id="f-dir" maxlength="1024" data-i18n-ph="f.dirHint" spellcheck="false" autocomplete="off"></label>
         <label class="fld" id="amount-row" hidden><span data-i18n="f.amount">Amount</span>
@@ -152,7 +159,7 @@
 
   <dialog id="pc-dlg" aria-labelledby="pc-h">
     <h2 id="pc-h" data-i18n="pc.title">Folders on this computer</h2>
-    <p class="hint" data-i18n="pc.hint">With orOS Bridge on this computer, a new PDF or photo in a folder you choose can start a rule: open it in Scan PDF, Files or Invoices, or print it. Only you choose the folders, on this computer.</p>
+    <p class="hint" data-i18n="pc.hint">With orOS Bridge on this computer, a new PDF or photo in a folder you choose can start a rule: open it in Scan PDF, Files or Invoices, print it, or move or copy it into another of your folders. Only you choose the folders, on this computer.</p>
     <label class="check"><input type="checkbox" id="pc-on"> <span data-i18n="pc.on">Watch folders on this computer</span></label>
     <p id="pc-status" class="hint" role="status"></p>
     <div id="pc-pair" class="row wrap" hidden>
@@ -168,15 +175,21 @@
       </div>
       <p class="hint small" data-i18n="pc.addHint">The folder chooser opens on the computer orOS Bridge runs on.</p>
     </div>
+    <div id="pc-moves-box" hidden>
+      <h3 data-i18n="mv.title">Moves by your rules</h3>
+      <p id="pc-moves-empty" class="hint small" data-i18n="mv.empty">No moves yet.</p>
+      <ul id="pc-moves" class="acts"></ul>
+    </div>
     <p id="pc-get" class="hint small" hidden><a href="https://github.com/koulaxizis/oros-bridge/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="pc.get">Get orOS Bridge (free) for Windows or Linux</a></p>
     <div class="row end"><button type="button" class="chip" data-close data-i18n="btn.close">Close</button></div>
   </dialog>
+  <datalist id="dir-list"></datalist>
   <div id="toast" role="status"></div>
 
-  <script src="../i18n.js?v=11.02.02" data-app="automations"></script>
-  <script src="core.js?v=11.02.02"></script>
-  <script src="app.js?v=11.02.02"></script>
+  <script src="../i18n.js?v=11.23.00" data-app="automations"></script>
+  <script src="core.js?v=11.23.00"></script>
+  <script src="app.js?v=11.23.00"></script>
 
-  <script src="../pickers.js?v=11.02.02" defer></script>
+  <script src="../pickers.js?v=11.23.00" defer></script>
 </body>
 </html>
