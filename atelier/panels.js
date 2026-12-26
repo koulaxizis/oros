@@ -133,6 +133,7 @@
 
   // --- Templates ---
   VIEWS.templates = function (body) {
+    if (AT.restyle && AT.doc) AT.restyle.section(body);   // A6a: Other style, palettes, font pairs
     body.appendChild(el("p", "hint", t("tpl.hint")));
     var tools = el("div", "tl-tools"), g = el("div", "tpl-grid");
     body.appendChild(tools);
@@ -193,6 +194,12 @@
 
   // --- Elements ---
   var iconQuery = "", iconCat = "", iconLimit = 120;
+  // What search by meaning reads of a built-in icon: its name, English
+  // words and Greek words (library/icons.js).
+  function iconMeaningText(e) {
+    return [e[0].replace(/-/g, " "), e[2], e[3]].filter(Boolean).join(". ");
+  }
+  AT.iconMeaningText = iconMeaningText;
   VIEWS.elements = function (body) {
     var s1 = sec(t("el.shapes"));
     var g = el("div", "el-grid");
@@ -247,6 +254,17 @@
     s3.appendChild(cats);
     var grid = el("div", "ico-grid");
     s3.appendChild(grid);
+    function iconTile(e) {
+      var b = el("button", "el-tile ico");
+      b.type = "button";
+      b.title = e[0].replace(/-/g, " "); b.setAttribute("aria-label", b.title);
+      b.appendChild(AT.libIcon(e, 26));
+      b.addEventListener("click", function () {
+        var s = Math.min(AT.doc.setup.w, AT.doc.setup.h) * 0.25;
+        ED.add({ k: "icon", ico: e[0], sc: "#000000", w: s, h: s, sw: 2 });
+      });
+      return b;
+    }
     function fill() {
       grid.innerHTML = "";
       var words = iconQuery.toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -256,22 +274,32 @@
         return words.every(function (w) { return hay.indexOf(w) >= 0; });
       });
       if (!list.length) grid.appendChild(el("p", "hint", t("el.iconsNone")));
-      list.slice(0, iconLimit).forEach(function (e) {
-        var b = el("button", "el-tile ico");
-        b.type = "button";
-        b.title = e[0].replace(/-/g, " "); b.setAttribute("aria-label", b.title);
-        b.appendChild(AT.libIcon(e, 26));
-        b.addEventListener("click", function () {
-          var s = Math.min(AT.doc.setup.w, AT.doc.setup.h) * 0.25;
-          ED.add({ k: "icon", ico: e[0], sc: "#000000", w: s, h: s, sw: 2 });
-        });
-        grid.appendChild(b);
-      });
+      list.slice(0, iconLimit).forEach(function (e) { grid.appendChild(iconTile(e)); });
       if (list.length > iconLimit) {
         grid.appendChild(btn("btn small block", "+" + (list.length - iconLimit), function () { iconLimit += 240; fill(); }));
       }
+      if (AT.meaning) {
+        // the same icons found by meaning ("γιορτή" finds the cake), atelier/meaning.js
+        var host = el("div", "mn-part");
+        grid.appendChild(host);
+        AT.meaning.block(host, iconQuery, function () {
+          return ICONS.list.filter(function (e) { return !iconCat || e[1].indexOf(iconCat) >= 0; })
+            .map(function (e) { return { k: e[0], text: iconMeaningText(e) }; });
+        }, list.map(function (e) { return e[0]; }), function (keys, box) {
+          box.className = "mn-box ico-grid";
+          keys.forEach(function (k) {
+            var e = ICONS.list.filter(function (x) { return x[0] === k; })[0];
+            if (e) box.appendChild(iconTile(e));
+          });
+        });
+      }
     }
-    q.addEventListener("input", function () { iconQuery = q.value; iconLimit = 120; fill(); });
+    var mnTimer = 0;
+    q.addEventListener("input", function () {
+      iconQuery = q.value; iconLimit = 120;
+      clearTimeout(mnTimer);
+      mnTimer = setTimeout(fill, 120);
+    });
     fill();
     s3.appendChild(el("p", "hint", t("el.iconsCredit")));
     body.appendChild(s3);
@@ -355,12 +383,9 @@
     if (AT.video) s.appendChild(btn("btn block", t("vd.upload"), function () { AT.video.upload(); }));
     s.appendChild(el("p", "hint", t("up.hint")));
     body.appendChild(s);
-    var ids = sessionUploads.slice();
-    AT.data().docs.forEach(function (d) { AX.assetIds(d).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
-    var s2 = sec(t("up.used"));
-    if (!ids.length) s2.appendChild(el("p", "hint", t("up.none")));
-    var g = el("div", "up-grid");
-    ids.forEach(function (id) {
+    // ATM-2: search the pictures by what is in them, and ≈ finds the ones like a picture
+    var PM = AT.photoMeaning;
+    function upTile(id) {
       var b = el("button", "up-tile");
       b.type = "button";
       var img = el("img"); img.alt = "";
@@ -372,8 +397,19 @@
           AT.io.placePhoto({ id: id, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height, name: "" });
         });
       });
-      g.appendChild(b);
-    });
+      if (!PM || !A.ID_RE.test(id)) return b;
+      var cell = el("div", "up-cell");
+      cell.appendChild(b);
+      cell.appendChild(PM.simButton(id));
+      return cell;
+    }
+    if (PM) { var pmHost = el("div"); body.appendChild(pmHost); PM.block(pmHost, upTile); }
+    var ids = sessionUploads.slice();
+    AT.data().docs.forEach(function (d) { AX.assetIds(d).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
+    var s2 = sec(t("up.used"));
+    if (!ids.length) s2.appendChild(el("p", "hint", t("up.none")));
+    var g = el("div", "up-grid");
+    ids.forEach(function (id) { g.appendChild(upTile(id)); });
     s2.appendChild(g);
     body.appendChild(s2);
     var s3 = sec(t("fm.h"));
