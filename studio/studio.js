@@ -154,7 +154,7 @@
       "mx.width": "Width", "mx.phase": "Flip the phase", "mx.clipReset": "Clipped: click to reset", "mx.on": "on", "mx.off": "off",
       "mx.noLoad": "The mixer could not load. Check the connection and try again.",
       // STUDIO-DAW D3 + D4
-      "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
+      "pk.title": "Pocket", "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
       "fxb.favL": "Favourite", "fxb.addSel": "Add to the selected track", "fxb.noTrack": "Select a track first", "fxb.noFav": "No favourites yet: tap ☆ next to an effect.",
       "fxb.hint": "Drag an effect onto a track, a clip, a mixer strip or the master. Double-click, Enter or + adds it to the selected track.",
       "fxb.added": "{fx} added to {to}", "fxb.noMidiClip": "MIDI clips have no clip effects; add it to the track", "fxb.midiOnly": "MIDI effects go on instrument tracks",
@@ -266,7 +266,7 @@
       "toast.writeFail": "The audio could not be written to the orOS disk",
       "toast.tooBig": "{name} is larger than 1 GB", "toast.badFile": "{name} is not audio this browser can read",
       "toast.imported": "Imported: {name}", "toast.maxTracks": "A project has up to {n} tracks",
-      "toast.maxClips": "A project has up to {n} clips", "toast.maxProjects": "You have {n} projects, the most there can be",
+      "toast.maxClips": "A project has up to {n} clips",
       "toast.noClip": "Select a clip first", "toast.noSplit": "Put the playhead inside the clip to split it",
       "toast.clipDeleted": "Clip deleted", "toast.trackDeleted": "Track deleted", "toast.projDeleted": "Project deleted",
       "lic.btn": "Sound info", "lic.title": "Where this sound comes from", "lic.hint": "Write down who made the sound and under which licence, so the song can name them. It stays with the sound on every device.",
@@ -611,7 +611,7 @@
       "mx.width": "Εύρος", "mx.phase": "Αντιστροφή φάσης", "mx.clipReset": "Ψαλίδισμα: κλικ για μηδενισμό", "mx.on": "ναι", "mx.off": "όχι",
       "mx.noLoad": "Η κονσόλα μίξης δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       // STUDIO-DAW D3 + D4
-      "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
+      "pk.title": "Τσέπη", "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
       "fxb.favL": "Αγαπημένο", "fxb.addSel": "Στο επιλεγμένο κανάλι", "fxb.noTrack": "Διάλεξε πρώτα ένα κανάλι", "fxb.noFav": "Δεν έχεις ακόμα αγαπημένα: πάτησε το ☆ δίπλα σε ένα εφέ.",
       "fxb.hint": "Σύρε ένα εφέ σε κανάλι, σε clip, σε λωρίδα της κονσόλας ή στο master. Διπλό κλικ, Enter ή + το βάζουν στο επιλεγμένο κανάλι.",
       "fxb.added": "Το {fx} μπήκε στο {to}", "fxb.noMidiClip": "Τα clip MIDI δεν έχουν δικά τους εφέ· βάλ' το στο κανάλι", "fxb.midiOnly": "Τα εφέ MIDI μπαίνουν σε κανάλια οργάνων",
@@ -729,7 +729,7 @@
       "toast.writeFail": "Ο ήχος δεν γράφτηκε στον δίσκο του orOS",
       "toast.tooBig": "Το {name} είναι μεγαλύτερο από 1 GB", "toast.badFile": "Το {name} δεν είναι ήχος που διαβάζει αυτός ο browser",
       "toast.imported": "Εισήχθη: {name}", "toast.maxTracks": "Ένα έργο έχει έως {n} κανάλια",
-      "toast.maxClips": "Ένα έργο έχει έως {n} clips", "toast.maxProjects": "Έχεις {n} έργα, όσα χωράνε",
+      "toast.maxClips": "Ένα έργο έχει έως {n} clips",
       "toast.noClip": "Διάλεξε πρώτα ένα clip", "toast.noSplit": "Βάλε τον δείκτη μέσα στο clip για να το κόψεις",
       "toast.clipDeleted": "Το clip διαγράφηκε", "toast.trackDeleted": "Το κανάλι διαγράφηκε", "toast.projDeleted": "Το έργο διαγράφηκε",
       "lic.btn": "Στοιχεία ήχου", "lic.title": "Από πού είναι αυτός ο ήχος", "lic.hint": "Γράψε ποιος έφτιαξε τον ήχο και με ποια άδεια, ώστε το τραγούδι να τον αναφέρει. Τα στοιχεία μένουν με τον ήχο σε κάθε συσκευή.",
@@ -1199,7 +1199,9 @@
       bkAac: [64, 96, 128].indexOf(p.bkAac) >= 0 ? p.bkAac : 64,
       stemParts: p.stemParts === 2 ? 2 : 4,
       lite: p.lite === true,
-      pm: p.pm === true || p.pm === false ? p.pm : null,   // PHONE-1: null = by the screen (touch only = on)                        // LITE-1: light playback without asking, on this device
+      pm: p.pm === true || p.pm === false ? p.pm : null,
+      pkOpen: p.pkOpen === true || p.pkOpen === false ? p.pkOpen : null,   // POCKET-1: null = by the screen (touch only = open at start)
+      pkMode: p.pkMode === "steps" ? "steps" : "pads",   // PHONE-1: null = by the screen (touch only = on)                        // LITE-1: light playback without asking, on this device
       a4: int(p.a4, 415, 466, 440)                  // STUDIO-DAW D7: the tuner's A4
     };
   }
@@ -1450,7 +1452,6 @@
   // A project is made on the first real action (R16, R28).
   function ensureProject() {
     if (proj) return true;
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return false; }
     var p = C.normProject({ id: C.newId("p", Math.random), m: 0, name: t("proj.default", { n: data.projects.length + 1 }), bpm: C.DEFAULT.bpm, sig: C.DEFAULT.sig });
     put("projects", p);
     openProject(C.find(data, "projects", p.id));
@@ -2324,6 +2325,7 @@
     if (Mixer) Mixer.changed();
     if (Roll && Roll.isOpen()) Roll.render();
     if (Remote) Remote.changed();
+    if (Pocket) Pocket.changed();                     // POCKET-1
   }
 
   // ---------- 5b. Automation lanes ----------
@@ -5077,6 +5079,72 @@
     }, function () { showToast(t("mx.noLoad")); });
   }
 
+  // ---------- Pocket (pocket.js, pocketcore.js, POCKET-1) ----------
+  // Studio on a phone: pads and steps over the same project. Pocket keeps
+  // its grid on project.pk and writes the chain of patterns as MIDI clips
+  // (clip.pk = the letter) on its drum track; every change is one edit.
+  var Pocket = null;
+  function pocketTrack(kit, name) {
+    var tr = addTrack(name || kit, "drums");
+    if (!tr) return null;
+    put("tracks", Object.assign({}, tr, { smp: kit }));
+    return tr.id;
+  }
+  function pocketApply(next, opts) {
+    var PC = window.StudioPocketCore;
+    if (!PC || !ensureProject()) return;
+    edit(function () {
+      var x = PC.norm(next);
+      if (!x) return;
+      var tr = C.find(data, "tracks", x.tr);
+      if (!tr || tr.p !== proj.id) {                  // the drum track was deleted in the full Studio: a new one
+        var id = pocketTrack(x.k, (SND.find(x.k) || {}).name || x.k);
+        if (!id) return;
+        x.tr = id; tr = C.find(data, "tracks", id);
+      }
+      put("projects", Object.assign({}, proj, { pk: x }));
+      var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
+      PC.clips(x, proj.bpm).forEach(function (q, i) {
+        var c = have[i], same = c && c.pk === q.pk && c.at === q.at && c.len === q.len && c.off === 0 && JSON.stringify(c.n) === JSON.stringify(q.n);
+        if (same) return;
+        var row = C.normClip(Object.assign({ gain: 0, fi: 0, fo: 0 }, c || { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id },
+          { at: q.at, off: 0, len: q.len, n: q.n, name: "Pocket " + q.pk, pk: q.pk }));
+        if (row) put("clips", row);
+      });
+      have.slice(PC.clips(x, proj.bpm).length).forEach(function (c) { remove("clips", c.id); });
+    }, opts);
+  }
+  function openPocket() {
+    if (Pocket) { Pocket.open(); return; }
+    lazyScript("pocketcore.js", "StudioPocketCore").then(function () { return lazyScript("pocket.js", "StudioPocket"); }).then(function (make) {
+      if (!Pocket) Pocket = make({
+        lang: function () { return LANG; }, setLabel: setLabel, toast: showToast, live: live,
+        proj: function () { return proj; }, ensureProject: ensureProject, apply: pocketApply,
+        drumTrack: function (kit, name) { var id = null; edit(function () { id = pocketTrack(kit, name); }); return id; },
+        setKit: function (tid, kit, name) {
+          var tr = C.find(data, "tracks", tid);
+          if (!tr) return;
+          // rename only a track that still carries its kit's name
+          var old = tr.smp && SND && SND.find ? SND.find(tr.smp) : null;
+          var named = !tr.name || /^kit-/.test(tr.name) || !!(old && (tr.name === old.name || (old.names && tr.name === old.names[LANG])));
+          setTrack(tid, Object.assign({ smp: kit, inst: "drums" }, named ? { name: String(name).slice(0, C.MAX_NAME || 40) } : {}));
+        },
+        setBpm: function (b) { setProject({ bpm: b }, burst("pk-bpm")); },
+        audio: audio, resume: resume, output: function () { audio(); return masterGain; },
+        undo: undo, burst: burst,
+        stopSong: function () { if (playing) stopAll(); },
+        playSong: function () { playhead = 0; if (proj) play(0, {}); },
+        newSong: newProject, openSongs: openProjects,
+        pref: function (k, v) { if (v === undefined) return prefs[k]; prefs[k] = v; savePrefs(); return v; },
+        opened: function (on, byUser) {
+          if (byUser || on) { prefs.pkOpen = on; savePrefs(); }
+          $("pk-btn").classList.toggle("on", on); $("pk-btn").setAttribute("aria-pressed", on ? "true" : "false");
+        }
+      });
+      Pocket.open();
+    }, function () { showToast(t("mx.noLoad")); });
+  }
+
   // ---------- Tuning (tune.js, tunedsp.js, STUDIO-DAW D7) ----------
   var SCALE_KEY = { major: "pr.sc.major", minor: "pr.sc.minor", harm: "pr.sc.harm", dorian: "pr.sc.dorian", mixo: "pr.sc.mixo",
                     penta: "pr.sc.penta", mpenta: "pr.sc.mpenta", blues: "pr.sc.blues" };
@@ -6054,7 +6122,6 @@
   function newFromTpl(row) {
     var b = C.tplBody(row);
     if (!b) return;
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return; }
     var r = C.tplProject(b, row.n, rid);
     if (!r.project) return;
     hideDlg("proj-dlg");
@@ -8151,7 +8218,6 @@
       parsed = SP.parse(r.content, { newId: function (k) { return C.newId(k, Math.random); }, now: Date.now(), title: r.meta && r.meta.title,
                                      hasBook: function (id) { return !!findBook(id); } });
     } catch (e) { orosFail(name)(e); return Promise.resolve({ err: e && e.code === "newer" ? "newer" : "notbundle" }); }
-    if (C.songCount(data) >= C.MAX_PROJECTS) { busy(null); showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return Promise.resolve({ err: "full" }); }
     var fs = fsApi(), files = parsed.files.filter(function (x) { return r.media[x.key]; }), written = [];
     if (files.length && !fs) { busy(null); showToast(t("toast.noDisk")); return Promise.resolve({ err: "nodisk" }); }
     if (title) parsed.project.name = String(title).slice(0, C.MAX_NAME);
@@ -11338,7 +11404,6 @@
     });
   }
   function newProject() {
-    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return; }
     hideDlg("proj-dlg");
     proj = null;
     ensureProject();
@@ -12798,6 +12863,8 @@
     $("xf-in").addEventListener("change", function () { prefs.xf = $("xf-in").checked; savePrefs(); });
     $("rip-in").addEventListener("change", function () { prefs.rip = $("rip-in").value; savePrefs(); });
     $("mix-btn").addEventListener("click", toggleMixer);
+    $("pk-btn").addEventListener("click", function () { if (Pocket && Pocket.isOpen()) Pocket.close(true); else openPocket(); });
+    setLabel($("pk-btn"), t("pk.title"));
     $("fxb-btn").addEventListener("click", toggleFxBrowser);
     setLabel($("fxb-btn"), t("fxb.title"));
     setLabel($("mix-btn"), t("mx.title") + " (Ctrl+M)");
@@ -13267,6 +13334,7 @@
     var start = (prefs.cur && C.find(data, "projects", prefs.cur)) || C.newestFirst(data.projects)[0] || null;
     openProject(start);
     drawMeter();
+    if (prefs.pkOpen === true || (prefs.pkOpen === null && touchOnly())) openPocket();   // POCKET-1: a phone starts in Pocket
     // a file from the system's "Open with" that arrived before Studio did
     try {
       if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") {
