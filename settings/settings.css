@@ -1022,3 +1022,16 @@ html[data-oros-motion="reduce"] .my-win.my-play { animation: none; }
 .tl-check ul { margin: 6px 0; padding-left: 18px; }
 .tl-check li { margin: 4px 0; overflow-wrap: anywhere; }
 .tl-check .tl-no { opacity: .75; }
+
+/* System › System health (Σ13, settings/health.js): one line per check, a dot for its level. */
+.hl-list { list-style: none; margin: 4px 0 8px; padding: 0; }
+.hl-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.hl-row + .hl-row { border-top: 1px solid var(--border); }
+.hl-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--text-dim); }
+.hl-ok .hl-dot { background: var(--ok); }
+.hl-warn .hl-dot { background: var(--warn); }
+.hl-bad .hl-dot { background: var(--danger); }
+.hl-off .hl-dot { background: transparent; border: 2px solid var(--text-dim); box-sizing: border-box; }
+.hl-text { flex: 1 1 auto; min-width: 0; padding: 8px 0; overflow-wrap: anywhere; font-size: 14px; }
+.hl-row .hl-link { flex: 1 1 auto; min-width: 0; border-top: 0; font-weight: 400; font-size: 14px; min-height: 40px; padding: 8px 0; }
+.hl-row .hl-link span:first-child { overflow-wrap: anywhere; }

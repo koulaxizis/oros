@@ -170,6 +170,7 @@
     ["gate", "services", "gt.switch", "gt.title"],
     ["gate-wait", "services", "gt.wait.title", "gt.title"],   // GATE-INBOX
     ["hc", "services", "v.hc", null, null, "phone"],
+    ["health", "system", "hl.title"],                          // Σ13 (Wave C)
     ["version", "system", "x.version"],
     ["about-device", "system", "ab.title"],
     ["updates", "system", "x.updates"],
@@ -2079,6 +2080,8 @@
       "w.mediakit": "media kit press logo logos wallpapers brand",
       "w.sharelinks": "share links shared",
       "w.report": "problem bug error log logs diagnostics support help crash report",
+      "w.health": "health status doctor check storage space memory sync gate errors queue overview problems",
+      "hl.title": "System health",
       "w.shortcuts": "keys keyboard hotkeys ctrl change remap rebind",
       "w.clip": "clipboard history copy paste copied cut",
       "w.pocket": "pocket shelf holding keep drop send later dock",
@@ -3975,6 +3978,8 @@
       "w.mediakit": "media kit τύπος δημοσιογράφοι λογότυπο λογότυπα ταπετσαρίες wallpapers",
       "w.sharelinks": "κοινοποίηση σύνδεσμοι κοινόχρηστοι",
       "w.report": "πρόβλημα σφάλμα λάθος αναφορά καταγραφή logs διάγνωση υποστήριξη βοήθεια κόλλησε",
+      "w.health": "υγεία κατάσταση έλεγχος χώρος αποθήκευση μνήμη συγχρονισμός gate σφάλματα ουρά επισκόπηση προβλήματα",
+      "hl.title": "Υγεία συστήματος",
       "w.shortcuts": "πλήκτρα συντομεύσεις πληκτρολόγιο ctrl αλλαγή",
       "w.clip": "πρόχειρο ιστορικό αντιγραφή επικόλληση αποκοπή",
       "w.pocket": "τσέπη ράφι κράτα αποθήκευση στείλε αργότερα dock",

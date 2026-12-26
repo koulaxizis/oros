@@ -111,6 +111,10 @@ jobs:
           node-version-file: .node-version
       - name: Check every app this PR adds
         run: node .github/app-kit/check-app.js --added-since origin/${{ github.base_ref }} --no-browser
+      # Σ10 (Wave C): warn (never fail) when an app's own JS grows by
+      # more than 10 % and 20 KB in this PR (.github/qa/app-growth.js).
+      - name: App size growth (warning only)
+        run: node .github/qa/app-growth.js --base origin/${{ github.base_ref }} --head HEAD
 
   # "Send to someone" links in Chromium AND Firefox (BR-SHARE-CUT): a
   # song link that opened for the sender showed "damaged" in Firefox for

@@ -5924,7 +5924,39 @@
       }, function () {});
     }
   }
+  // ---------- System › System health (Σ13, Wave C) ----------
+  // settings/health.js loads on the first open only (Settings size
+  // budget) and draws one card at the top of System; read only.
+  var hlLoad = null;
+  function loadHealth() {
+    if (window.SettingsHealth) return Promise.resolve();
+    if (hlLoad) return hlLoad;
+    hlLoad = loadScript("health.js");
+    hlLoad.catch(function () { hlLoad = null; });
+    return hlLoad;
+  }
+  function hlCtx(s) {
+    return { C: C, LANG: LANG, t: t, el: el, card: card, actions: actions, button: button, linkRow: linkRow,
+             render: render, go: go, parent: parentWin(), s: s,
+             report: function () {
+               reportMake();
+               setTimeout(function () {
+                 var b = document.querySelector('[data-k="x.report"], [data-k="x.report.save"]');
+                 if (b && typeof b.scrollIntoView === "function") b.scrollIntoView({ block: "center" });
+               }, 0);
+             } };
+  }
+  function secHealth(host, s) {
+    if (window.SettingsHealth) { window.SettingsHealth.draw(host, hlCtx(s)); return; }
+    var wait = el("p", "hint", t("hl.title") + "…");
+    host.appendChild(wait);
+    loadHealth().then(function () {
+      if (!host.isConnected) return;
+      render();
+    }, function () { if (wait.parentNode) wait.parentNode.removeChild(wait); });
+  }
   function secSystem(host, s) {
+    secHealth(host, s);
     var c1 = card(null);
     var vr = row(t("x.version"), null);
     vr.appendChild(el("div", "version", "v" + s.version));
