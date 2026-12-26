@@ -470,6 +470,12 @@
         var k = localStorage.key(i);
         if (!BOOKKEEPING.test(k) && !mine[k]) CL.idsIn(localStorage.getItem(k), used);
       }
+      // SY-IDB Wave B: the apps' data lives in IndexedDB now (i18n.js);
+      // localStorage.length no longer lists it, so ask the store too.
+      var AS = window.__orosAS;
+      if (AS && typeof AS.keys === "function") {
+        AS.keys().forEach(function (k) { if (!BOOKKEEPING.test(k) && !mine[k]) CL.idsIn(localStorage.getItem(k), used); });
+      } else if (AS) return Promise.resolve(null);   // an older store that cannot list: cannot tell, nothing is deletable
     } catch (e) { return Promise.resolve(null); }   // cannot tell: nothing is deletable
     Object.keys(data).forEach(function (k) { if (k !== "docs") CL.idsIn(JSON.stringify(data[k]), used); });
     data.docs.forEach(function (d) {
