@@ -70,7 +70,7 @@
       "set.from": "From", "set.to": "Until", "set.every": "At most every",
       "set.remNote": "Reminders arrive only while orOS is open (in a tab or installed).",
       "every.n": "{n} min", "every.h": "{n} hours", "every.h1": "1 hour",
-      "set.habits": "Show in Habits", "set.habitsNote": "A read-only “Water” row, ticked on the days you reach your goal.",
+      "set.heat": "More on hot days", "set.heatNote": "From the forecast in Weather: +500 ml from 30 °C, +750 ml from 35 °C, for that day only. Your goal, streaks and days on goal stay as they are.", "heat.note": "Hot day ({t} °C): +{x} today", "set.habits": "Show in Habits", "set.habitsNote": "A read-only “Water” row, ticked on the days you reach your goal.",
       "set.export": "Export CSV", "set.data": "Data", "set.sheet": "Open in Spreadsheet",
       "set.osave": "orOS file (.oroswater)", "set.oopen": "Open orOS file…", "set.ofolder": "Unzipped orOS folder…",
       "toast.added": "+{a}", "toast.undo": "Undo", "toast.deleted": "Entry deleted",
@@ -106,7 +106,7 @@
       "set.from": "Από", "set.to": "Έως", "set.every": "Το πολύ κάθε",
       "set.remNote": "Οι υπενθυμίσεις έρχονται μόνο όσο το orOS είναι ανοιχτό (σε καρτέλα ή εγκατεστημένο).",
       "every.n": "{n} λεπτά", "every.h": "{n} ώρες", "every.h1": "1 ώρα",
-      "set.habits": "Εμφάνιση στις Συνήθειες", "set.habitsNote": "Μια γραμμή «Νερό» μόνο για ανάγνωση, τσεκαρισμένη τις μέρες που πιάνεις τον στόχο.",
+      "set.heat": "Περισσότερο τις ζεστές μέρες", "set.heatNote": "Από την πρόγνωση του Καιρού: +500 ml από 30 °C, +750 ml από 35 °C, μόνο για εκείνη τη μέρα. Ο στόχος σου, τα σερί και οι μέρες με στόχο μένουν όπως είναι.", "heat.note": "Ζεστή μέρα ({t} °C): +{x} σήμερα", "set.habits": "Εμφάνιση στις Συνήθειες", "set.habitsNote": "Μια γραμμή «Νερό» μόνο για ανάγνωση, τσεκαρισμένη τις μέρες που πιάνεις τον στόχο.",
       "set.export": "Εξαγωγή CSV", "set.data": "Δεδομένα", "set.sheet": "Άνοιγμα στο Υπολογιστικό φύλλο",
       "set.osave": "Αρχείο orOS (.oroswater)", "set.oopen": "Άνοιγμα αρχείου orOS…", "set.ofolder": "Αποσυμπιεσμένος φάκελος orOS…",
       "toast.added": "+{a}", "toast.undo": "Αναίρεση", "toast.deleted": "Η καταγραφή διαγράφηκε",
@@ -343,8 +343,28 @@
     if (g) g.setAttribute("transform", "translate(0 " + (f <= 0 ? 170 : (f >= 1 ? -6 : y - 6)).toFixed(1) + ")");
   }
 
+  // HEAT-1: the extra water today asks for, from the Weather app's data
+  // on this device ({ max, ml } or null). Only for today, only when on.
+  function heatToday() {
+    if (!data.prefs.heat || dayKey !== todayKey()) return null;
+    var max = null;
+    try {
+      var pref = JSON.parse(localStorage.getItem("oros-weather") || "null");
+      max = C.todayHigh(JSON.parse(localStorage.getItem("oros-weatherapp-data") || "null"),
+                        JSON.parse(localStorage.getItem("oros-weatherapp-cache") || "null"),
+                        pref && typeof pref === "object" ? pref : null, todayKey(), Date.now());
+    } catch (e) { return null; }
+    var ml = C.heatExtra(max);
+    return ml ? { max: max, ml: ml } : null;
+  }
   function renderReadout() {
     var total = C.dayTotal(data, dayKey), goal = C.goalFor(data, dayKey);
+    var heat = heatToday(), hn = $("heat-note");
+    if (heat) goal += heat.ml;
+    if (hn) {
+      hn.hidden = !heat;
+      hn.textContent = heat ? t("heat.note", { t: Math.round(heat.max), x: fmtA(heat.ml) }) : "";
+    }
     var frac = goal ? total / goal : 0;
     renderGlass(frac);
     $("amt-big").textContent = numA(total);
@@ -695,6 +715,9 @@
     // goal + weight helper
     var goal = numInput(C.goalFor(data, todayKey()), C.LIM.goal);
     form.appendChild(field(t("set.goal"), goal, t("set.goalNote")));
+    var heatRow = checkRow(t("set.heat"), p.heat);
+    form.appendChild(heatRow.row);
+    form.appendChild(el("p", "hint", t("set.heatNote")));
     var wRow = el("div", "fld-row tight");
     var kg = numInput("", [20, 300]);
     kg.placeholder = "70";
@@ -805,7 +828,8 @@
       setPrefs({
         glass: gl, bottle: bt, unit: unit.value,
         rem: { on: remOn.box.checked ? 1 : 0, from: f, to: u, every: +every.value },
-        habits: hab.box.checked ? 1 : 0
+        habits: hab.box.checked ? 1 : 0,
+        heat: heatRow.box.checked ? 1 : 0
       });
       setGoal(g);
       dlg.close();
