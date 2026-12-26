@@ -16779,14 +16779,13 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** full `node --test tests/*.test.js`; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 360 px) Info › Credits in EN/EL. Not tested: real phone, Safari.
 
-### 2026-12-26 — orOS 11.05.00 — Studio: three demo songs (DEMO-1, #1656)
-- **Why:** Chris asked (2026-12-23, Audio Works) that the music made for orOS be used where it belongs, crediting orOS Studio and NULL JSFX; he heard the songs and said «Ναι!» (2026-12-25 19:43Z).
-- **Changes:** `studio/demos/` holds `studio-trap`, `studio-laiko`, `studio-ambient` (.orosstudio, MIDI with NULL JSFX instruments only, 4–14 KB) with `LICENCE.txt` (CC BY-NC-SA 4.0, not MIT) and `README.md`; Studio › Projects shows «Demo songs» chips (`#proj-demos`, `renderDemos`/`openDemo` in `studio/studio.js`) that open a song as a new project «Demo · …» through `addOros`; credit line and licence shown under them (EN/EL); help EN/EL; CREDITS.md row, `CREDIT_GROUPS` `cr.demos`, Part VIII «Music (not MIT)». Also `tests/solo.test.js` FDROID-1 accepts a pre-release Waymark pin.
-- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; `sw.js` precache of the three demo files (CACHE_VERSION left to the asset Action).
-- **Verified:** full `node --test tests/*.test.js`, new `tests/studio-demos.test.js`; Playwright Chromium (LANG=C.UTF-8, `?standalone`) each file through «Open orOS file…» and each chip at 1280 px EN and 360 px EL, playback runs. Not tested: real audio output, a real phone, Safari.
-
 ### 2026-12-26 — orOS 11.04.02 — Media kit page: Soffitta in the family kit (MEDIA-KIT, #1654)
 - **Why:** Chris noticed Soffitta missing from the media kits (2026-12-22) and said «Ναι» to the fix (2026-12-23). The null-jsfx `media-kit` release has held Soffitta in the family kit since 2026-12-19.
 - **Changes:** `media-kit/index.html` names five projects (heading, alt texts, card text, meta descriptions, EN/EL), family kit about 100 MB (99,804,450 bytes), and "Using the kit" links `Soffitta-Media-Kit.zip` (about 17 MB) and soffitta.site; `media-kit/all-three-{wallpaper,phone}.jpg` copied from null-jsfx `assets/img/media-kit/` (five marks).
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change (the page is not precached).
 - **Verified:** full `node --test tests/*.test.js`, `csp.js --check`, Playwright Chromium 360 px EL and 1280 px EN (headings, images load, no sideways scroll, no errors). Not tested: Firefox, Safari, a real phone.
+### 2026-12-26 — orOS 11.05.00 — Studio: three demo songs (DEMO-1, #1656)
+- **Why:** Chris asked (2026-12-23, Audio Works) that the music made for orOS be used where it belongs, crediting orOS Studio and NULL JSFX; he heard the songs and said «Ναι!» (2026-12-25 19:43Z).
+- **Changes:** `studio/demos/` holds `studio-trap`, `studio-laiko`, `studio-ambient` (.orosstudio, MIDI with NULL JSFX instruments only, 4–14 KB) with `LICENCE.txt` (CC BY-NC-SA 4.0, not MIT) and `README.md`; Studio › Projects shows «Demo songs» chips (`#proj-demos`, `renderDemos`/`openDemo` in `studio/studio.js`) that open a song as a new project «Demo · …» through `addOros`; credit line and licence shown under them (EN/EL); help EN/EL; CREDITS.md row, `CREDIT_GROUPS` `cr.demos`, Part VIII «Music (not MIT)». Also `tests/solo.test.js` FDROID-1 accepts a pre-release Waymark pin.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; `sw.js` precache of the three demo files (CACHE_VERSION left to the asset Action).
+- **Verified:** full `node --test tests/*.test.js`, new `tests/studio-demos.test.js`; Playwright Chromium (LANG=C.UTF-8, `?standalone`) each file through «Open orOS file…» and each chip at 1280 px EN and 360 px EL, playback runs. Not tested: real audio output, a real phone, Safari.
