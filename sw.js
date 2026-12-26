@@ -2586,6 +2586,7 @@ var PRECACHE_URLS = [
   "mail/unsub.js",
   "maps/offline-core.js",
   "maps/offline.js",
+  "maps/index-worker.js",
   "maps/trails-core.js",
   "maps/trails.js",
   "maps/trails-tab.js",

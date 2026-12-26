@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.09.00: Encyclopedias, offline maps and long sessions, faster</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.09.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Encyclopedias, offline maps and long sessions, faster.&lt;/b&gt; Offline encyclopedias (Library) open pages much faster in big archives, show &amp;quot;Opening the page…&amp;quot; while a page loads, let wide tables scroll on their own on phones, and no longer put location-map labels over the text in encyclopedias without pictures. Offline map packs prepare their search much faster, keep up to 600,000 names (places and streets first) and show a name you typed exactly first; a pack whose search stopped at 250,000 names prepares it again once, without internet. orOS no longer rebuilds the closed menu, the weather chip and the widgets' titles in the background, and Budget's hidden bank update draws nothing, so long sessions use less memory and power. See [Library](help:a/library) and [Maps](help:a/maps).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.08.00: A Greek welcome page at its own address</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.08.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.92.00</guid>
       <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: a first step and new triggers.&lt;/b&gt; New people find three example rules to start from, all off. Every rule has a &lt;code&gt;▶ Run&lt;/code&gt; button, and a rule can be &lt;code&gt;Only when I tap Run&lt;/code&gt;. New triggers: a Kanban card enters a column, some days before a Calendar event, and sync trouble. The incoming webhook now keeps its address for 30 days without orOS, and it works in installed orOS. Rules that Claude or the Assistant propose come in off. See [Automations](help:a/automations).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.91.00: Claude and the Assistant see your saved automations</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.91.00</guid>
-      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude and the Assistant see your saved automations.&lt;/b&gt; Asked about Atelier, Photo Lab or Layout, they now list the automations you saved there, step by step. When you save an automation that Claude or the Assistant proposed, it shows in their list of changes too, on every device. Automations still run only when you press Run. See [Atelier](help:a/atelier).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
