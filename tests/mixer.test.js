@@ -22,7 +22,7 @@ const MX = new Function(
   block("  var STORAGE_KEY", "  // ---------- 1.") +
   block("  function cmpStr(", "  function newId(") +
   block("  // ---------- 2. Mix model", "  // ---------- 4. Storage") +
-  "\nreturn { CHANNELS, NOISE_COLORS, FADE_MS, PRESETS, PRESET_IDS, normMix, mixOf, sameMix, anyOn," +
+  "\nreturn { dayBand, CHANNELS, NOISE_COLORS, FADE_MS, PRESETS, PRESET_IDS, normMix, mixOf, sameMix, anyOn," +
   " levelGain, fadeFactor, fmtClock, normSaved, mergeMixer };")();
 
 const ID = "abc123def";
@@ -210,4 +210,10 @@ test("shell: taskbar chip for the Mixer engine", () => {
   assert.match(sh, /x\.update\(\{ vol: v, mute: 0 \}\)/);
   assert.match(sh, /x\.stop\(\)/);
   assert.match(fs.readFileSync(path.join(ROOT, "style.css"), "utf8"), /#mx-tray-chip/);
+});
+
+test("through the day: the hour picks a ready mix", () => {
+  const want = { 0: "rainnight", 5: "rainnight", 6: "forest", 11: "forest", 12: "cafe", 16: "cafe", 17: "seaside", 20: "seaside", 21: "rainnight", 23: "rainnight", 24: "rainnight", "-1": "rainnight" };
+  for (const h of Object.keys(want)) assert.equal(MX.dayBand(+h), want[h], h);
+  for (let h = 0; h < 24; h++) assert.ok(MX.PRESETS[MX.dayBand(h)], h);
 });
