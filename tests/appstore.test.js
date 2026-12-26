@@ -538,3 +538,21 @@ test("Wave B: a script that writes the key before every load does not reload the
   await settle(60);
   assert.ok(!br.ls.has("oros-studio-data"));
 });
+
+test("Wave B: a reload before IndexedDB took a save keeps the save and sends it again", async () => {
+  const br = browser(), t = tab(br);
+  const w = win(t);
+  w.localStorage.setItem("oros-budget-data", '{"tx":["a"]}');
+  await w.__orosAS.flushed(); await settle();
+  br.idb.failPut = true;                               // the page goes before the write lands
+  w.localStorage.setItem("oros-budget-data", '{"tx":["a","b"]}');
+  await settle(10);
+  br.idb.failPut = false;
+  const w2 = win(t);                                   // the reload
+  assert.strictEqual(w2.localStorage.getItem("oros-budget-data"), '{"tx":["a","b"]}');
+  await w2.__orosAS.flushed(); await settle(30);
+  assert.strictEqual(w2.localStorage.getItem("oros-budget-data"), '{"tx":["a","b"]}', "not taken back by IndexedDB's older text");
+  const st = JSON.parse(br.idb.dbs.get("oros-appstore").get("kv").get("oros-budget-data"));
+  assert.strictEqual(st.t, '{"tx":["a","b"]}');
+  assert.ok(!t.ss.has("oros-as:dirty"), "confirmed");
+});

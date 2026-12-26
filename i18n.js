@@ -66,7 +66,7 @@
   var PAT = /^oros-[a-z0-9]+(?:-[a-z0-9]+)*-data$/;
   function isMoved(k) { return Object.prototype.hasOwnProperty.call(MOVED, k) || PAT.test(k); }
   var BAK = "oros-appstore-bak", BAK_DAYS = 30;       // the text each key had in localStorage before it moved
-  var MARK = "oros-appstore", DB = "oros-appstore", SS = "oros-as:", SS_AT = "oros-as:@", SS_TRY = "oros-as:try", SS_BOOT = "oros-as:boot";
+  var MARK = "oros-appstore", DB = "oros-appstore", SS = "oros-as:", SS_AT = "oros-as:@", SS_TRY = "oros-as:try", SS_BOOT = "oros-as:boot", SS_DIRTY = "oros-as:dirty";
   var PACKED = "\u0001Z1", RAW = "\u0001R1";
   var w = root, ls, ss, proto;
   try { ls = w.localStorage; ss = w.sessionStorage; proto = w.Storage && w.Storage.prototype; } catch (e) { return; }
@@ -309,9 +309,13 @@
       });
     }).then(function (r) {
       var db = r.db, all = r.all, got = r.got;
-      var put = {}, gone = [], copy = {}, bak = {};
+      var put = {}, gone = [], copy = {}, bak = {}, dirty = dirtyRead(), at = null;
+      try { at = JSON.parse(ss.getItem(SS_AT) || "null"); } catch (e) { at = null; }
+      var mineTab = !!(at && at.id === id);
+      Object.keys(dirty).forEach(function (k) { if (isMoved(k) && all.indexOf(k) === -1) all.push(k); });
       all.forEach(function (k) {
         var rec = got[k], mine = rec && rec.id === id && typeof rec.t === "string" ? rec.t : null;
+        if (mineTab && dirty[k]) { var tc = ssRead(k); if (tc !== mine) { mine = tc; put[k] = { id: id, t: tc }; } }   // this tab's unconfirmed save
         var old = lsGet(k);
         if (old !== null) {
           if (mine === null) { mine = old; put[k] = { id: id, t: old }; bak[k + "@" + now] = { k: k, at: now, t: old }; }
@@ -331,6 +335,7 @@
         oSet.call(ls, MARK, JSON.stringify({ id: id, keys: listed, pat: 1 }));
         gone.forEach(function (k) { try { oRemove.call(ls, k); } catch (e) {} });
         ss.setItem(SS_AT, JSON.stringify({ id: id }));
+        try { ss.removeItem(SS_DIRTY); } catch (e) {}
         try { ss.setItem(SS_BOOT, String(Date.now())); } catch (e) {}
         bakPrune();
       }, function (e) { try { db.close(); } catch (e2) {} throw e; });
@@ -348,6 +353,18 @@
       try { ss.removeItem(SS + k); ss.removeItem(SS_AT); } catch (e2) {}
       return false;
     }
+  }
+  // Keys this tab wrote that IndexedDB has not confirmed yet ({ key: 1 }):
+  // a reload right after a save (before the write landed) must keep the
+  // tab copy and send it again, never take IndexedDB's older text.
+  function dirtyRead() {
+    try { var d = JSON.parse(ss.getItem(SS_DIRTY) || "null"); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; }
+  }
+  function dirtyMark(ks, on) {
+    var d = dirtyRead(), ch = false;
+    ks.forEach(function (k) { if (on && !d[k]) { d[k] = 1; ch = true; } else if (!on && d[k]) { delete d[k]; ch = true; } });
+    if (!ch) return;
+    try { if (Object.keys(d).length) ss.setItem(SS_DIRTY, JSON.stringify(d)); else ss.removeItem(SS_DIRTY); } catch (e) {}
   }
   function ssRead(k) {
     var raw = null;
@@ -377,7 +394,7 @@
       try {
         for (var i = 0; i < ss.length; i++) {
           var sk = ss.key(i);
-          if (sk && sk.indexOf(SS) === 0 && sk !== SS_AT && sk !== SS_TRY && sk !== SS_BOOT && isMoved(sk.slice(SS.length))) out.push(sk.slice(SS.length));
+          if (sk && sk.indexOf(SS) === 0 && sk !== SS_AT && sk !== SS_TRY && sk !== SS_BOOT && sk !== SS_DIRTY && isMoved(sk.slice(SS.length))) out.push(sk.slice(SS.length));
         }
       } catch (e) {}
       Object.keys(mem).forEach(function (k) { if (out.indexOf(k) === -1) out.push(k); });
@@ -391,6 +408,7 @@
       flushing = true; pending = recs;
       db().then(function (d) { return putAll(d, recs); }).then(function () {
         flushing = false; pending = {};
+        dirtyMark(ks.filter(function (k) { return !queue[k]; }), false);
         if (chan) { try { chan.postMessage({ id: mark.id, keys: ks }); } catch (e) {} }
         flush();
       }, function (e) {
@@ -407,6 +425,7 @@
       var was = get(k);
       mem[k] = text; loaded[k] = true; gen[k] = (gen[k] || 0) + 1;
       ssKeep(k, text);
+      dirtyMark([k], true);
       queue[k] = { id: mark.id, t: text };
       Promise.resolve().then(flush);
       if (was !== text) fire(k, was, text, src);
@@ -446,6 +465,9 @@
         refresh(ks);
       });
     }
+    // a write the last page of this tab did not finish goes again first
+    Object.keys(dirtyRead()).forEach(function (k) { if (isMoved(k)) queue[k] = { id: mark.id, t: get(k) }; });
+    if (Object.keys(queue).length) flush();
     refreshAll();
     try { w.addEventListener("pageshow", function (e) { if (e && e.persisted) refreshAll(); }); } catch (e) {}
     // MEM-1: closed frames leave the list at once.
