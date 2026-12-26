@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.20.00: Notebooks in Pad</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.20.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Notebooks in Pad.&lt;/b&gt; Jupyter notebooks (&lt;code&gt;.ipynb&lt;/code&gt;) open in [Pad](help:a/pad) as code and text cells with their results. JavaScript and SQL cells run in a sealed box ([[Shift+Enter]]), and &lt;code&gt;More&lt;/code&gt; › &lt;code&gt;New notebook…&lt;/code&gt; starts one. The results are saved the way Jupyter saves them.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Python in Pad notebooks.&lt;/b&gt; Python 3.14 runs on this device in the same sealed box, with the standard library. The first time, Pad asks to download it (13.5 MB, once); after that it works without internet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Converter: exact layout with LibreOffice on computers.&lt;/b&gt; PDF that looks like Word, Excel or PowerPoint, old &lt;code&gt;.doc&lt;/code&gt;/&lt;code&gt;.xls&lt;/code&gt;/&lt;code&gt;.ppt&lt;/code&gt;, and Office ↔ OpenDocument. It downloads once (about 77 MB) only when you use it; then it works without internet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;13 more programs in Tools.&lt;/b&gt; [Tools](help:t/tools) and &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;System&lt;/code&gt; › &lt;code&gt;Tools&lt;/code&gt; list programs you use on their own (darktable, OBS Studio, FreeCAD, KiCad, QGIS, NVDA and others), each with the gap it fills and a guide; the Software Center installs them.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.19.00: Atelier: Ask Atelier and Check the design</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.19.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.98.00</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Desktop widgets: sizes, a big clock and three new cards.&lt;/b&gt; Every widget now has &lt;code&gt;Size: small&lt;/code&gt;, &lt;code&gt;Size: medium&lt;/code&gt; or &lt;code&gt;Size: large&lt;/code&gt; in its menu. The large Clock shows the time big, with the first city of your world clocks in Time. &lt;code&gt;Weather&lt;/code&gt; shows the next hours, and at large size also three days. The new &lt;code&gt;Screen time and focus&lt;/code&gt; card shows today's use of this device and the Focus timer with Start and Pause. &lt;code&gt;Playing&lt;/code&gt; also shows what plays in an app window you keep open. The new &lt;code&gt;Looks&lt;/code&gt; card changes skin, wallpaper, icons and the top bar together with one press, keeps up to six looks of your own and offers the look of the season, which is never applied unless you press it. See [Appearance](help:t/appearance).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.97.00: Studio and Music: a Visualizer</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.97.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio and Music: a Visualizer.&lt;/b&gt; Bars, wave, circle or particles that follow the sound, with React, Chaos, Trails, Symmetry and Colours, full screen and Save picture. In Studio it sits next to &lt;code&gt;Views&lt;/code&gt; and listens to the master output without changing it; in Music it is the bars button of the full player. It never flashes more than three times a second; with reduced motion it shows a calm level meter. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
