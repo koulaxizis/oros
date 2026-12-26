@@ -2697,13 +2697,15 @@
     flashcards: "flashcards = a new note (card) in Flashcards: front and back, or cloze text with {{c1::gaps}}",
     split: "split = a shared expense in one of the user's Split groups, split equally",
     // BASE-1 B4b (assistant/additems3.js)
+    // FEED-ADD (2026-12-25, assistant/additems3.js)
+    feeds: "feeds = a feed to follow in Reader: the http(s) address of its RSS, Atom or JSON feed (an address already followed is left as it is)",
     base: "base = a record (row) in a table of Base, the user's own databases: fields by the names app_summary base lists (a choice label not there yet becomes a new choice)"
   };
   // [field, apps it is for, schema]
   var CR_FIELDS = [
     ["name", ["contacts", "crm", "timesheet_project"], { type: "string", description: "Full name (a person), or the company's name (a CRM company). timesheet_project: the project's name (required)." }],
-    ["title", ["todo", "calendar", "budget", "notes", "bookmarks", "kanban", "crm_followup", "crm_deal", "crm_contract", "timesheet", "meals", "travel_plan", "travel_pack",
-               "habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "wiki", "split"], { type: "string", description: "The task, event, note, bookmark, card, follow-up, deal, recipe, itinerary entry, packing item, habit, workout, plant, shelf title or published book's title (budget: use note; timesheet: what was done; garage: what was done, e.g. Oil change, or what expires, e.g. Insurance; petcare: the vaccine, medicine or visit reason, none for a weight; split: what was paid for)." }],
+    ["title", ["todo", "calendar", "budget", "notes", "bookmarks", "feeds", "kanban", "crm_followup", "crm_deal", "crm_contract", "timesheet", "meals", "travel_plan", "travel_pack",
+               "habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "wiki", "split"], { type: "string", description: "The task, event, note, bookmark, card, follow-up, deal, recipe, itinerary entry, packing item, habit, workout, plant, shelf title or published book's title (budget: use note; timesheet: what was done; garage: what was done, e.g. Oil change, or what expires, e.g. Insurance; petcare: the vaccine, medicine or visit reason, none for a weight; split: what was paid for; feeds: the feed's name, default its site)." }],
     ["days", ["habits"], { type: "array", items: { type: "integer" }, description: "habits: weekdays, 0 = Monday … 6 = Sunday (leave out for any day)." }],
     ["per_week", ["habits"], { type: "integer", description: "habits: times a week, instead of days." }],
     ["per_month", ["habits"], { type: "integer", description: "habits: times a month, instead of days." }],
@@ -2825,8 +2827,8 @@
     ["shared_by", ["split"], { type: "array", items: { type: "string" }, description: "split: names of the group's people it is split between, equally (default: everyone in the group)." }],
     ["deck", ["flashcards"], { type: "string", description: "flashcards: the name of a deck the user already has (default: the Default deck)." }],
     ["notebook", ["notes"], { type: "string", description: "notes: an existing notebook's name (default the first)." }],
-    ["url", ["bookmarks", "meals"], { type: "string", description: "bookmarks: the http(s) address. meals: where the recipe comes from." }],
-    ["folder", ["bookmarks"], { type: "string", description: "bookmarks: an existing folder's name (default Unsorted)." }],
+    ["url", ["bookmarks", "meals", "feeds"], { type: "string", description: "bookmarks: the http(s) address. meals: where the recipe comes from. feeds: the feed's own http(s) address (required)." }],
+    ["folder", ["bookmarks", "feeds"], { type: "string", description: "bookmarks: an existing folder's name (default Unsorted). feeds: one of the user's Reader folders (default none)." }],
     ["board", ["kanban"], { type: "string", description: "kanban: an existing board's name; required when there are several boards. To move existing cards use change_item move, never add them again." }],
     ["column", ["kanban"], { type: "string", description: "kanban: an existing column's name (default the first)." }],
     ["plan_start", ["kanban"], { type: "string", description: "kanban: the card's planned first day on the Timeline (Gantt) YYYY-MM-DD, at most its due date (date)." }],
@@ -3045,13 +3047,14 @@
       "Without if_version, also with orOS closed (a shared log or inbox): mode append adds text at the end of the file as it is when the change runs (a new line first; no file yet = made; " +
       "with key, nothing is added when the file already holds that key, so a retry never doubles it); mode edit changes old_text, which must be found exactly once then, into new_text. " +
       "Both work on text files up to 1 MB (not json, xml, html, svg, ics, vcf, eml) and keep the old content in Files' Trash. " +
+      "Through orOS Gate, upload (from files_upload) instead of text writes a file of any kind: a new one, or with mode replace and if_version the new content of a file that is there (the old one to Files' Trash, as above). " +
       "The user may be asked first. The owner is notified of the change and can undo it." + FILES_WHERE,
     params: {
       type: "object",
       properties: {
         path: { type: "string", description: "The file, e.g. \"Drive/ckdesktop/Instagram/Αποφθέγματα/2026-11-14.md\"." },
         text: { type: "string", description: "The whole content of the file (append: the text to add, at most 64 KB)." },
-        upload: { type: "string", description: "Through orOS Gate, instead of text: the id files_upload gave, once its file was PUT there (any kind of file, a new one)." },
+        upload: { type: "string", description: "Through orOS Gate, instead of text: the id files_upload gave, once its file was PUT there (any kind of file): a new file, or with mode replace and if_version the file's new content, the old one to Files' Trash." },
         mode: { type: "string", enum: ["create", "replace", "append", "edit"], description: "create (default), replace, append or edit." },
         if_version: { type: "string", description: "replace: the version the file had when read." },
         key: { type: "string", description: "append: a short text the added text holds (e.g. an entry id); when the file already holds it, nothing is added." },

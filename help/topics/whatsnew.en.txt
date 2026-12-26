@@ -3,6 +3,32 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.18.00
+- **Newsletter: fewer e-mails instead of leaving.** The unsubscribe page in every issue now also offers `At most one a month` and `Pause for 3 months`. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).
+
+## Version 11.17.00
+- **Newsletter: a warning before a book goes out under its fixed price.** When Publishing has books with a fixed price, `Check before sending` warns if a product in the issue costs less than the lowest price the law allows, or if a coupon gives more than 10% off. Nothing is blocked: you decide. See [Newsletter](help:a/newsletter).
+
+## Version 11.16.01
+- **Library: encyclopedias stay out of your synced folders.** Downloaded encyclopedias, offline maps and AI models are not your own files, and one of them can be many gigabytes. orOS USB keeps them in their own folder, outside Documents and Downloads, and orOS Drive no longer syncs them unless you choose `Sync library files too` for a folder. Nothing already on your disk is moved or deleted. See [Library](help:a/library).
+
+## Version 11.16.00
+- **Music: your liked songs by genre and by licence.** `Liked songs` now sorts your likes into genres by itself (Pop, Rock, Greek, Jazz, Classical and more), from the song's own genre, its free music source or the genre page you liked it on, and with `Artist pages online` on also from MusicBrainz. A song in the wrong genre? Its ⋯ menu has `Change genre…`: pick another genre or type your own; `Genre of every liked song by …` moves an artist's songs at once. Your choices sync to your other devices. The `Genre` and `Licence` chips show only the songs you want, for example Rock under CC BY, with a short line on what that licence allows.
+
+## Version 11.15.00
+- **Reader starts with the news of the orOS makers.** The folder `From the orOS makers` brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).
+
+## Version 11.14.00
+- **Languages for your texts.** Settings › Language & search › `Languages for your texts` adds another language for what orOS does with text on this device. Twenty languages to start (Albanian, Arabic, Bulgarian, Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish, Ukrainian), each with translation. Nothing downloads until you tap `Add`, and orOS itself still speaks English and Greek.
+- **Spell checking and text recognition.** Writer checks spelling in 17 more languages, and Scanner & PDF recognises text in 20, from the same list. On orOS USB the browser checks spelling in the languages you add too, from its next start.
+- **Keyboards and emoji.** Keyboards for 17 languages on the on-screen keyboard and in Typing Tutor, with practice texts from public-domain literature, and emoji search by name in 20 languages.
+- **Read aloud in nine more languages.** Add Spanish, Italian, Portuguese, Romanian, Finnish, Hungarian, Czech, Polish or Albanian, and its natural voice (about 60 MB) reads text in that language on your device, offline. Free for any use. Dictation in the Assistant and Notes can listen in those languages too.
+## Version 11.13.01
+- **orOS Drive 0.12.0 on Android.** The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).
+
+## Version 11.13.00
+- **Claude can replace a file with an uploaded one.** Through orOS Gate, Claude can now put an uploaded file in place of one in its folders, for example a daily summary, instead of making a new copy each time. As with text, the old file goes to the Trash, you are notified, and you can undo it.
+
 ## Version 11.11.00
 - **Atelier: search by meaning, and search your photos.** When you search templates, icons or a pack, `By meaning` also finds what you mean in other words, in Greek or English: `γενέθλια παιδιού` finds the birthday invitation, `γιορτή` the cake and the balloon. In `Uploads`, `Search your photos` finds your pictures by what is in them (`dog on the beach`, `σκύλος στην παραλία`), and the `≈` button on a picture shows the photos that look like it. The models are downloaded once, only when you ask (none when you already use Search by meaning in Settings or photo search in Files), and run on this device: nothing you type and none of your photos leave it.
 - **Atelier: Other style and Greek occasions.** With a design open, `Templates` › `Styles` gives it a new look in one press: `Other style` puts another colour palette and font pair on every page (288 looks, all with Greek letters), or pick one of 24 palettes or 12 font pairs; Undo brings the old look back. The new `Greek occasions` category has ten sets for the Greek year, from Easter and Christmas to the vasilopita, 25 March, 28 October, name days, christenings, weddings, Carnival and Clean Monday, each as a post, a story and a printed card, invitation, poster or flyer that look alike.

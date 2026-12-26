@@ -89,9 +89,12 @@ test("never on phones; touch Linux and the USB kiosk open it by themselves; othe
   assert.equal(O.modeOf({ mode: "nope" }, env({ kiosk: true })), "auto");
 });
 
-test("prefs: only known values survive; layouts keep their order; one stays on", () => {
+test("prefs: only well-formed values survive; layouts keep their order; one stays on", () => {
   assert.deepEqual(O.normPrefs(null), { v: 1 });
-  assert.deepEqual(O.normPrefs({ mode: "x", layouts: ["fr", "de", "en", "de"], last: "fr", junk: 1 }), { v: 1, layouts: ["en", "de"] });
+  // a layout whose language is not on this device yet stays (LANG-DL Λ3), after the known ones
+  assert.deepEqual(O.normPrefs({ mode: "x", layouts: ["fr", "de", "en", "de"], last: "fr", junk: 1 }), { v: 1, layouts: ["en", "de", "fr"], last: "fr" });
+  assert.deepEqual(O.normPrefs({ layouts: ["FR", "../x", 5, "en"], last: "<b>" }), { v: 1, layouts: ["en"] });
+  assert.deepEqual(O.layoutsOf({ v: 1, layouts: ["fr"] }, "en"), ["en", "el"]);   // fr not here: the default
   assert.deepEqual(O.normPrefs({ mode: "off", layouts: [], last: "el" }), { v: 1, mode: "off", last: "el" });
 
   assert.deepEqual(O.defaultLayouts("el"), ["en", "el"]);

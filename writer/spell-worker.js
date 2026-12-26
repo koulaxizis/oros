@@ -5,6 +5,11 @@
 // (and offline use) never download them again, and answers checks and
 // suggestions off the page's main thread. The dictionaries are NOT in
 // the service-worker precache (about 2.3 MB for both).
+// LANG-DL (Λ2): another language's dictionary comes with the load
+// message ({op:"load", lang, aff:{url,size,sha}, dic:{url,size,sha}}),
+// from orOS's own copy (koulaxizis/oros-models spell/, downloaded in
+// Settings › Language & search and answered offline by sw.js); each
+// file is checked by size and SHA-256 before it is used or kept.
 // Messages in:  {op:"load", lang} · {op:"check", id, lang, words[]} ·
 //               {op:"suggest", id, lang, word}
 // Messages out: {op:"loaded", lang, ok, err?} · {op:"checked", id,
@@ -100,12 +105,42 @@ function encodingOf(affBuf) {
   return "utf-8";
 }
 
+var MODELS = "https://koulaxizis.github.io/oros-models/spell/";
+var SHA_RE = /^[0-9a-f]{64}$/;
+var extra = {};     // lang → { aff, dic } from the load message
+function okFile(f) {
+  return f && typeof f.url === "string" && f.url.indexOf(MODELS) === 0 && f.url.indexOf("..") === -1 &&
+    SHA_RE.test(f.sha || "") && typeof f.size === "number" && f.size > 0;
+}
+function hex(buf) {
+  var b = new Uint8Array(buf), s = "";
+  for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? "0" : "") + b[i].toString(16);
+  return s;
+}
+function getChecked(f) {
+  var key = "x:" + f.sha + "@" + DICT_VER;
+  return idbGet(key).then(function (buf) {
+    if (buf) return buf;
+    return fetch(f.url, { credentials: "omit" }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.arrayBuffer();
+    }).then(function (b) {
+      if (b.byteLength !== f.size) throw new Error("hash");
+      return crypto.subtle.digest("SHA-256", b).then(function (d) {
+        if (hex(d) !== f.sha) throw new Error("hash");
+        return idbPut(key, b).then(function () { return b; });
+      });
+    });
+  });
+}
+
 function load(lang) {
   if (dicts[lang]) return Promise.resolve(dicts[lang]);
   if (loading[lang]) return loading[lang];
-  var f = FILES[lang];
-  if (!f) return Promise.reject(new Error("no dictionary"));
-  loading[lang] = Promise.all([getFile(f.aff), getFile(f.dic).then(gunzip)]).then(function (bufs) {
+  var f = FILES[lang], x = extra[lang];
+  if (!f && !x) return Promise.reject(new Error("no dictionary"));
+  var files = f ? [getFile(f.aff), getFile(f.dic).then(gunzip)] : [getChecked(x.aff), getChecked(x.dic).then(gunzip)];
+  loading[lang] = Promise.all(files).then(function (bufs) {
     var enc = encodingOf(bufs[0]);
     var dec = new TextDecoder(enc);
     dicts[lang] = new WriterSpell.Dictionary(dec.decode(bufs[0]), dec.decode(bufs[1]));
@@ -118,6 +153,7 @@ function load(lang) {
 self.onmessage = function (ev) {
   var m = ev.data || {};
   if (m.op === "load") {
+    if (!FILES[m.lang] && /^[a-z]{2,3}$/.test(m.lang || "") && okFile(m.aff) && okFile(m.dic)) extra[m.lang] = { aff: m.aff, dic: m.dic };
     load(m.lang).then(function () { self.postMessage({ op: "loaded", lang: m.lang, ok: true }); },
       function (e) { self.postMessage({ op: "loaded", lang: m.lang, ok: false, err: String(e && e.message || e) }); });
   } else if (m.op === "check") {

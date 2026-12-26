@@ -9,6 +9,70 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.18.00: Newsletter: λιγότερα email αντί για διαγραφή</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.18.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: λιγότερα email αντί για διαγραφή.&lt;/b&gt; Η σελίδα διαγραφής κάθε τεύχους δίνει τώρα και τα &lt;code&gt;Το πολύ ένα τον μήνα&lt;/code&gt; και &lt;code&gt;Παύση για 3 μήνες&lt;/code&gt;. Η διαγραφή μένει ένα πάτημα μακριά και δουλεύει όπως πάντα. Όποιος διαλέξει ένα τον μήνα παίρνει μόνο το πρώτο τεύχος κάθε μήνα· όποιος είναι σε παύση δεν παίρνει τίποτα μέχρι να τελειώσει. Η επιλογή του φαίνεται στην καρτέλα του. Δες [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.18.00: Newsletter: λιγότερα email αντί για διαγραφή: Η σελίδα διαγραφής κάθε τεύχους δίνει τώρα και τα «Το πολύ ένα τον μήνα» και «Παύση για 3 μήνες». Η διαγραφή μένει ένα πάτημα μακριά και δουλεύει όπως πάντα. https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.17.00: Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.17.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή.&lt;/b&gt; Όταν η Έκδοση έχει βιβλία με ενιαία τιμή, ο &lt;code&gt;Έλεγχος πριν την αποστολή&lt;/code&gt; προειδοποιεί αν ένα προϊόν του τεύχους κοστίζει λιγότερο από την κατώτερη τιμή που επιτρέπει ο νόμος, ή αν ένα κουπόνι δίνει πάνω από 10% έκπτωση. Τίποτα δεν μπλοκάρεται: αποφασίζεις εσύ. Δες [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.17.00: Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή: Όταν η Έκδοση έχει βιβλία με ενιαία τιμή, ο «Έλεγχος πριν την αποστολή» προειδοποιεί αν ένα προϊόν του τεύχους κοστίζει λιγότερο από την κατώτερη τιμή που επιτρέπει ο… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.16.01: Βιβλιοθήκη: οι εγκυκλοπαίδειες μένουν έξω από τους συγχρονισμένους φακέλους σου</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.16.01</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Βιβλιοθήκη: οι εγκυκλοπαίδειες μένουν έξω από τους συγχρονισμένους φακέλους σου.&lt;/b&gt; Οι εγκυκλοπαίδειες, οι χάρτες εκτός σύνδεσης και τα μοντέλα AI που κατεβάζεις δεν είναι δικά σου αρχεία, και ένα από αυτά μπορεί να είναι πολλά gigabyte. Το orOS USB τα κρατά σε δικό τους φάκελο, έξω από τα Έγγραφα και τις Λήψεις, και το orOS Drive δεν τα συγχρονίζει πια, εκτός αν διαλέξεις &lt;code&gt;Συγχρονισμός και των βιβλιοθηκών&lt;/code&gt; για έναν φάκελο. Τίποτα που είναι ήδη στον δίσκο σου δεν μετακινείται ούτε σβήνεται. Δες [Βιβλιοθήκη](help:a/library).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.16.01: Βιβλιοθήκη: οι εγκυκλοπαίδειες μένουν έξω από τους συγχρονισμένους φακέλους σου: Οι εγκυκλοπαίδειες, οι χάρτες εκτός σύνδεσης και τα μοντέλα AI που κατεβάζεις δεν είναι δικά σου αρχεία, και ένα από αυτά μπορεί να είναι πολλά gigabyte. https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.16.00: Μουσική: τα αγαπημένα σου ανά είδος και ανά άδεια χρήσης</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.16.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μουσική: τα αγαπημένα σου ανά είδος και ανά άδεια χρήσης.&lt;/b&gt; Τα &lt;code&gt;Αγαπημένα τραγούδια&lt;/code&gt; χωρίζονται πλέον μόνα τους σε είδη (Ποπ, Ροκ, Ελληνική, Τζαζ, Κλασική και άλλα), από το είδος του ίδιου του τραγουδιού, την πηγή ελεύθερης μουσικής ή τη σελίδα είδους όπου το αγάπησες, και με τις &lt;code&gt;Σελίδες καλλιτεχνών online&lt;/code&gt; ανοιχτές και από το MusicBrainz. Ένα τραγούδι μπήκε σε λάθος είδος; Στο μενού ⋯ του υπάρχει &lt;code&gt;Αλλαγή είδους…&lt;/code&gt;: διάλεξε άλλο είδος ή γράψε δικό σου· το &lt;code&gt;Είδος για όλα τα αγαπημένα από …&lt;/code&gt; μετακινεί μαζί τα τραγούδια ενός καλλιτέχνη. Οι επιλογές σου συγχρονίζονται με τις άλλες συσκευές σου. Τα κουμπιά &lt;code&gt;Είδος&lt;/code&gt; και &lt;code&gt;Άδεια χρήσης&lt;/code&gt; δείχνουν μόνο τα τραγούδια που θέλεις, π.χ. Ροκ με CC BY, με μια σύντομη γραμμή για το τι επιτρέπει η άδεια.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.16.00: Μουσική: τα αγαπημένα σου ανά είδος και ανά άδεια χρήσης: Τα «Αγαπημένα τραγούδια» χωρίζονται πλέον μόνα τους σε είδη (Ποπ, Ροκ, Ελληνική, Τζαζ, Κλασική και άλλα), από το είδος του ίδιου του τραγουδιού, την πηγή ελεύθερης μουσικής ή τη… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.15.00: Ο Αναγνώστης ξεκινά με τα νέα των δημιουργών του orOS</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.15.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ο Αναγνώστης ξεκινά με τα νέα των δημιουργών του orOS.&lt;/b&gt; Ο φάκελος &lt;code&gt;Από τους δημιουργούς του orOS&lt;/code&gt; φέρνει τα νέα του orOS, του NULL JSFX, του koulaxizis.gr, των Γλαρόλυκων, του Noxpress, του Soffitta και του Waymark, στη γλώσσα σου όπου το project την έχει, με τη γλώσσα στο όνομα κάθε feed. Αν διαγραφείς από κάποιο, φεύγει για πάντα από όλες τις συσκευές σου· το &lt;code&gt;Ρυθμίσεις&lt;/code&gt; › &lt;code&gt;Προσθήκη των feeds των δημιουργών του orOS&lt;/code&gt; τα φέρνει πίσω. Φορτώνουν αμέσως, με ή χωρίς δικό σου relay. Το Claude στο orOS Gate και ο Βοηθός μπορούν πλέον να προσθέσουν κι αυτά ένα feed στον Αναγνώστη για σένα. Δες τον [Αναγνώστη](help:a/feeds).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.15.00: Ο Αναγνώστης ξεκινά με τα νέα των δημιουργών του orOS: Ο φάκελος «Από τους δημιουργούς του orOS» φέρνει τα νέα του orOS, του NULL JSFX, του koulaxizis.gr, των Γλαρόλυκων, του Noxpress, του Soffitta και του Waymark, στη γλώσσα σου όπου το… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.14.00: Γλώσσες για τα κείμενά σου</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.14.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Γλώσσες για τα κείμενά σου.&lt;/b&gt; Οι Ρυθμίσεις › Γλώσσα και αναζήτηση › &lt;code&gt;Γλώσσες για τα κείμενά σου&lt;/code&gt; προσθέτουν μια άλλη γλώσσα για ό,τι κάνει το orOS με κείμενα σε αυτή τη συσκευή. Είκοσι γλώσσες για αρχή (αλβανικά, αραβικά, βουλγαρικά, γαλλικά, γερμανικά, ιαπωνικά, ισπανικά, ιταλικά, κινέζικα, ολλανδικά, ουγγρικά, ουκρανικά, πολωνικά, πορτογαλικά, ρουμανικά, ρωσικά, σουηδικά, τουρκικά, τσέχικα, φινλανδικά), η καθεμία με μετάφραση. Τίποτα δεν κατεβαίνει πριν πατήσεις &lt;code&gt;Προσθήκη&lt;/code&gt;, και το ίδιο το orOS μιλά ακόμη αγγλικά και ελληνικά.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ορθογράφος και αναγνώριση κειμένου.&lt;/b&gt; Ο Writer ελέγχει την ορθογραφία σε 17 ακόμη γλώσσες και το Scanner &amp;amp; PDF αναγνωρίζει κείμενο σε 20, από την ίδια λίστα. Στο orOS USB και ο περιηγητής ελέγχει την ορθογραφία στις γλώσσες που προσθέτεις, από την επόμενη εκκίνησή του.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Πληκτρολόγια και emoji.&lt;/b&gt; Πληκτρολόγια για 17 γλώσσες στο πληκτρολόγιο οθόνης και στο Typing Tutor, με κείμενα εξάσκησης από λογοτεχνία κοινού κτήματος, και αναζήτηση emoji με το όνομα σε 20 γλώσσες.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ανάγνωση φωναχτά σε εννέα ακόμη γλώσσες.&lt;/b&gt; Πρόσθεσε ισπανικά, ιταλικά, πορτογαλικά, ρουμανικά, φινλανδικά, ουγγρικά, τσεχικά, πολωνικά ή αλβανικά, και η φυσική φωνή της (περίπου 60 MB) διαβάζει τα κείμενα αυτής της γλώσσας στη συσκευή σου, χωρίς ίντερνετ. Ελεύθερη για κάθε χρήση. Η υπαγόρευση στον Βοηθό και στις Σημειώσεις ακούει κι αυτές τις γλώσσες.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.14.00: Γλώσσες για τα κείμενά σου. Ορθογράφος και αναγνώριση κειμένου. Πληκτρολόγια και emoji. Ανάγνωση φωναχτά σε εννέα ακόμη γλώσσες: Πρόσθεσε ισπανικά, ιταλικά, πορτογαλικά, ρουμανικά, φινλανδικά, ουγγρικά, τσεχικά, πολωνικά ή αλβανικά, και η… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.13.01: orOS Drive 0.12.0 στο Android</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.13.01</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Drive 0.12.0 στο Android.&lt;/b&gt; Η εφαρμογή orOS Drive (Android, και στο δικό μας αποθετήριο F-Droid) περνά στο Drive 0.12.0: το orOS βλέπει ποια αρχεία ανεβάζει ακόμη μια συσκευή και μπορεί να ζητήσει ένα πρώτο (τα Αρχεία › Drive δείχνουν την ουρά).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.13.01: orOS Drive 0.12.0 στο Android: Η εφαρμογή orOS Drive (Android, και στο δικό μας αποθετήριο F-Droid) περνά στο Drive 0.12.0: το orOS βλέπει ποια αρχεία ανεβάζει ακόμη μια συσκευή και μπορεί να ζητήσει ένα πρώτο (τα Αρχεία › Drive δείχνουν… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.13.00: Το Claude μπορεί να αντικαταστήσει ένα αρχείο με ένα ανεβασμένο</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.13.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Claude μπορεί να αντικαταστήσει ένα αρχείο με ένα ανεβασμένο.&lt;/b&gt; Μέσω του orOS Gate, το Claude μπορεί πλέον να βάλει ένα ανεβασμένο αρχείο στη θέση ενός αρχείου στους φακέλους του, για παράδειγμα μιας ημερήσιας σύνοψης, αντί να φτιάχνει κάθε φορά νέο αντίγραφο. Όπως και με το κείμενο, το παλιό αρχείο πηγαίνει στον Κάδο, λαμβάνεις ειδοποίηση και μπορείς να το αναιρέσεις.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.13.00: Το Claude μπορεί να αντικαταστήσει ένα αρχείο με ένα ανεβασμένο: Μέσω του orOS Gate, το Claude μπορεί πλέον να βάλει ένα ανεβασμένο αρχείο στη θέση ενός αρχείου στους φακέλους του, για παράδειγμα μιας ημερήσιας σύνοψης, αντί να φτιάχνει… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.11.00: Atelier: αναζήτηση με νόημα και αναζήτηση στις φωτογραφίες σου</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.11.00</guid>
@@ -183,70 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αρχεία: στήλες, δικά σου πλήκτρα και καλύτερος δεύτερος φάκελος.&lt;/b&gt; Η &lt;code&gt;Προβολή στηλών&lt;/code&gt; δείχνει τους φακέλους από πάνω σε στήλες και δεξιά μια προεπισκόπηση αυτού που διαλέγεις (το [[Alt+V]] πηγαίνει στην επόμενη προβολή). Τα δικά πλήκτρα των Αρχείων αλλάζουν στις Ρυθμίσεις › Σύστημα › Συντομεύσεις πληκτρολογίου, στο &lt;code&gt;Πλήκτρα στα Αρχεία&lt;/code&gt;, και με το [[Ctrl+L]] γράφεις διαδρομή φακέλου. Ο δεύτερος φάκελος ανταλλάζει πλευρές, δείχνει τον ίδιο φάκελο και κρατά δική του προβολή και ταξινόμηση. Δες [Αρχεία](help:a/files).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 10.96.00: Αρχεία: στήλες, δικά σου πλήκτρα και καλύτερος δεύτερος φάκελος: Η «Προβολή στηλών» δείχνει τους φακέλους από πάνω σε στήλες και δεξιά μια προεπισκόπηση αυτού που διαλέγεις (το [[Alt+V]] πηγαίνει στην επόμενη προβολή). https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.95.00: Η δραστηριότητα του Claude στην επιφάνεια εργασίας</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.95.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Η δραστηριότητα του Claude στην επιφάνεια εργασίας.&lt;/b&gt; Ένα νέο widget, &lt;code&gt;Δραστηριότητα Claude&lt;/code&gt;, εμφανίζεται όσο το orOS Gate είναι ανοιχτό: ό,τι περιμένει το ναι σου, με &lt;code&gt;Έγκριση&lt;/code&gt; και &lt;code&gt;Όχι τώρα&lt;/code&gt; (συνεχίζει να περιμένει στις Ρυθμίσεις· μια διαγραφή θέλει δύο πατήματα), οι 5 τελευταίες αλλαγές του Claude, η καθεμία με &lt;code&gt;Αναίρεση&lt;/code&gt;, ένας διακόπτης &lt;code&gt;Παύση αλλαγών του Claude&lt;/code&gt; και &lt;code&gt;Όλες οι αλλαγές&lt;/code&gt;. Η κάρτα Claude της πάνω μπάρας ανοίγει το ίδιο πάνελ και γράφει &lt;code&gt;Παύση&lt;/code&gt; όσο οι αλλαγές είναι σε παύση. Πρόσθεσέ το από τα Widgets… του μενού της επιφάνειας εργασίας.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.95.00: Η δραστηριότητα του Claude στην επιφάνεια εργασίας: Ένα νέο widget, «Δραστηριότητα Claude», εμφανίζεται όσο το orOS Gate είναι ανοιχτό: ό,τι περιμένει το ναι σου, με «Έγκριση» και «Όχι τώρα» (συνεχίζει να περιμένει στις Ρυθμίσεις· μια… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.04: Το Claude βλέπει τα αρχεία σας μόνο από orOS που έχει ολοκληρώσει τον συγχρονισμό</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.04</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Claude βλέπει τα αρχεία σας μόνο από orOS που έχει ολοκληρώσει τον συγχρονισμό.&lt;/b&gt; Ένα orOS που μόλις άνοιξε ή ενημερώθηκε και δεν έχει διαβάσει ακόμα το cloud δεν απαντά πια στο Claude για τα αρχεία σας ούτε τα γράφει: απαντά άλλο ανοιχτό orOS ή το αποθηκευμένο αντίγραφο.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.04: Το Claude βλέπει τα αρχεία σας μόνο από orOS που έχει ολοκληρώσει τον συγχρονισμό: Ένα orOS που μόλις άνοιξε ή ενημερώθηκε και δεν έχει διαβάσει ακόμα το cloud δεν απαντά πια στο Claude για τα αρχεία σας ούτε τα γράφει: απαντά άλλο ανοιχτό… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.03: Ο συγχρονισμός κρατά τη νεότερη έκδοση ενός κοινού αρχείου</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.03</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ο συγχρονισμός κρατά τη νεότερη έκδοση ενός κοινού αρχείου.&lt;/b&gt; Μια συσκευή που κοιμόταν δεν στέλνει πια το παλιότερο αντίγραφο ενός αρχείου πάνω από τη νεότερη έκδοση που φτιάχτηκε από αυτό, και ένα αρχείο που σβήστηκε σε άλλη συσκευή δεν ξαναγυρίζει από συσκευή που το είχε σε αναμονή χωρίς αλλαγή.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Το orOS Gate λέει περισσότερα.&lt;/b&gt; Οι αλλαγές που ζήτησε το Claude και δεν έγιναν λένε πια γιατί, και οι απαντήσεις για αρχεία λένε ποια συσκευή τις έδωσε.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.03: Ο συγχρονισμός κρατά τη νεότερη έκδοση ενός κοινού αρχείου. Το orOS Gate λέει περισσότερα: Οι αλλαγές που ζήτησε το Claude και δεν έγιναν λένε πια γιατί, και οι απαντήσεις για αρχεία λένε ποια συσκευή τις έδωσε. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.02: Μια έκδοση μπορεί να δοκιμαστεί χωρίς να βγει τίποτα</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.02</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μια έκδοση μπορεί να δοκιμαστεί χωρίς να βγει τίποτα.&lt;/b&gt; Ο δημιουργός μπορεί πια να κάνει πρόβα μιας έκδοσης: περιμένει το ίδιο τελικό ναι και ελέγχει ότι κάθε κομμάτι είναι προσβάσιμο, αλλά δεν δημοσιεύει τίποτα.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.02: Μια έκδοση μπορεί να δοκιμαστεί χωρίς να βγει τίποτα: Ο δημιουργός μπορεί πια να κάνει πρόβα μιας έκδοσης: περιμένει το ίδιο τελικό ναι και ελέγχει ότι κάθε κομμάτι είναι προσβάσιμο, αλλά δεν δημοσιεύει τίποτα. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.01: Και οι εφαρμογές Android και το πρόσθετο του browser βγαίνουν μόνο μετά από ένα τελικό ναι</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.01</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Και οι εφαρμογές Android και το πρόσθετο του browser βγαίνουν μόνο μετά από ένα τελικό ναι.&lt;/b&gt; Οι νέες εκδόσεις των εφαρμογών Android του orOS, του Koulaxizis Apps, του αποθετηρίου F-Droid και του πρόσθετου του browser δημοσιεύονται πια μόνο αφού τις εγκρίνει ο δημιουργός.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.01: Και οι εφαρμογές Android και το πρόσθετο του browser βγαίνουν μόνο μετά από ένα τελικό ναι: Οι νέες εκδόσεις των εφαρμογών Android του orOS, του Koulaxizis Apps, του αποθετηρίου F-Droid και του πρόσθετου του browser δημοσιεύονται πια μόνο… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.94.00: Αυτοματισμοί: οι κανόνες του Claude σε περιμένουν, και δύο νέες επιλογές</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.94.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: οι κανόνες του Claude σε περιμένουν, και δύο νέες επιλογές.&lt;/b&gt; Οι κανόνες που προτείνει το Claude μέσα από το orOS Gate σώζονται αμέσως, κλειστοί και σημειωμένοι &lt;code&gt;Από το Claude&lt;/code&gt;. Το &lt;code&gt;Άναψε τους κανόνες του Claude&lt;/code&gt; τους ανάβει όλους με ένα πάτημα, με αναίρεση. Ένας μηνιαίος κανόνας μπορεί πια να είναι μέρα της εβδομάδας, για παράδειγμα &lt;code&gt;Η πρώτη&lt;/code&gt; Πέμπτη του μήνα. Ένας κανόνας για νέα αρχεία σε φάκελο του υπολογιστή μπορεί να ακολουθεί μόνο έναν φάκελο με το &lt;code&gt;Μόνο από αυτόν τον φάκελο&lt;/code&gt;. Δες [Αυτοματισμοί](help:a/automations).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.94.00: Αυτοματισμοί: οι κανόνες του Claude σε περιμένουν, και δύο νέες επιλογές: Οι κανόνες που προτείνει το Claude μέσα από το orOS Gate σώζονται αμέσως, κλειστοί και σημειωμένοι «Από το Claude». Το «Άναψε τους κανόνες του Claude» τους ανάβει… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.93.02: Οι λήψεις βγαίνουν μόνο μετά από ένα τελικό ναι</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.93.02</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Οι λήψεις βγαίνουν μόνο μετά από ένα τελικό ναι.&lt;/b&gt; Οι νέες εκδόσεις του orOS Setup, του orOS USB, του orOS Drive και του orOS Bridge βγαίνουν πια μαζί, σε έναν γύρο: ελέγχονται πρώτα, δημοσιεύονται με τη σωστή σειρά και μόνο αφού τις εγκρίνει ο δημιουργός. Η σελίδα λήψεων ακολουθεί μόνη της.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.93.02: Οι λήψεις βγαίνουν μόνο μετά από ένα τελικό ναι: Οι νέες εκδόσεις του orOS Setup, του orOS USB, του orOS Drive και του orOS Bridge βγαίνουν πια μαζί, σε έναν γύρο: ελέγχονται πρώτα, δημοσιεύονται με τη σωστή σειρά και μόνο αφού τις εγκρίνει… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.93.01: Το Studio αποδίδει ξανά τη μίξη</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.93.01</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Studio αποδίδει ξανά τη μίξη.&lt;/b&gt; Η εξαγωγή, η μέτρηση μιας μίξης, το ταίριασμα σε στόχο έντασης και η εύρεση τονικότητας είχαν σταματήσει να δουλεύουν με σφάλμα στις τελευταίες εκδόσεις· δουλεύουν ξανά. Δες [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.93.01: Το Studio αποδίδει ξανά τη μίξη: Η εξαγωγή, η μέτρηση μιας μίξης, το ταίριασμα σε στόχο έντασης και η εύρεση τονικότητας είχαν σταματήσει να δουλεύουν με σφάλμα στις τελευταίες εκδόσεις· δουλεύουν ξανά. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

@@ -9,6 +9,62 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.18.00: Newsletter: fewer e-mails instead of leaving</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.18.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: fewer e-mails instead of leaving.&lt;/b&gt; The unsubscribe page in every issue now also offers &lt;code&gt;At most one a month&lt;/code&gt; and &lt;code&gt;Pause for 3 months&lt;/code&gt;. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.17.00: Newsletter: a warning before a book goes out under its fixed price</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.17.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: a warning before a book goes out under its fixed price.&lt;/b&gt; When Publishing has books with a fixed price, &lt;code&gt;Check before sending&lt;/code&gt; warns if a product in the issue costs less than the lowest price the law allows, or if a coupon gives more than 10% off. Nothing is blocked: you decide. See [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.16.01: Library: encyclopedias stay out of your synced folders</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.16.01</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Library: encyclopedias stay out of your synced folders.&lt;/b&gt; Downloaded encyclopedias, offline maps and AI models are not your own files, and one of them can be many gigabytes. orOS USB keeps them in their own folder, outside Documents and Downloads, and orOS Drive no longer syncs them unless you choose &lt;code&gt;Sync library files too&lt;/code&gt; for a folder. Nothing already on your disk is moved or deleted. See [Library](help:a/library).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.16.00: Music: your liked songs by genre and by licence</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.16.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Music: your liked songs by genre and by licence.&lt;/b&gt; &lt;code&gt;Liked songs&lt;/code&gt; now sorts your likes into genres by itself (Pop, Rock, Greek, Jazz, Classical and more), from the song's own genre, its free music source or the genre page you liked it on, and with &lt;code&gt;Artist pages online&lt;/code&gt; on also from MusicBrainz. A song in the wrong genre? Its ⋯ menu has &lt;code&gt;Change genre…&lt;/code&gt;: pick another genre or type your own; &lt;code&gt;Genre of every liked song by …&lt;/code&gt; moves an artist's songs at once. Your choices sync to your other devices. The &lt;code&gt;Genre&lt;/code&gt; and &lt;code&gt;Licence&lt;/code&gt; chips show only the songs you want, for example Rock under CC BY, with a short line on what that licence allows.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.15.00: Reader starts with the news of the orOS makers</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.15.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader starts with the news of the orOS makers.&lt;/b&gt; The folder &lt;code&gt;From the orOS makers&lt;/code&gt; brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;Add the orOS makers' feeds&lt;/code&gt; brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.14.00: Languages for your texts</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.14.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Languages for your texts.&lt;/b&gt; Settings › Language &amp;amp; search › &lt;code&gt;Languages for your texts&lt;/code&gt; adds another language for what orOS does with text on this device. Twenty languages to start (Albanian, Arabic, Bulgarian, Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish, Ukrainian), each with translation. Nothing downloads until you tap &lt;code&gt;Add&lt;/code&gt;, and orOS itself still speaks English and Greek.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Spell checking and text recognition.&lt;/b&gt; Writer checks spelling in 17 more languages, and Scanner &amp;amp; PDF recognises text in 20, from the same list. On orOS USB the browser checks spelling in the languages you add too, from its next start.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keyboards and emoji.&lt;/b&gt; Keyboards for 17 languages on the on-screen keyboard and in Typing Tutor, with practice texts from public-domain literature, and emoji search by name in 20 languages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Read aloud in nine more languages.&lt;/b&gt; Add Spanish, Italian, Portuguese, Romanian, Finnish, Hungarian, Czech, Polish or Albanian, and its natural voice (about 60 MB) reads text in that language on your device, offline. Free for any use. Dictation in the Assistant and Notes can listen in those languages too.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.13.01: orOS Drive 0.12.0 on Android</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.01</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Drive 0.12.0 on Android.&lt;/b&gt; The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.13.00: Claude can replace a file with an uploaded one</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude can replace a file with an uploaded one.&lt;/b&gt; Through orOS Gate, Claude can now put an uploaded file in place of one in its folders, for example a daily summary, instead of making a new copy each time. As with text, the old file goes to the Trash, you are notified, and you can undo it.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.11.00: Atelier: search by meaning, and search your photos</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.11.00</guid>
@@ -161,62 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.96.00</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Files: columns, your own keys, and a better second folder.&lt;/b&gt; &lt;code&gt;Columns view&lt;/code&gt; shows the folders above in columns and a preview of what you pick on the right ([[Alt+V]] goes to the next view). Files' own keys can be changed in Settings › System › Keyboard shortcuts, under &lt;code&gt;Keys in Files&lt;/code&gt;, and [[Ctrl+L]] lets you type a folder path. The second folder can swap sides, show the same folder and keep its own view and order. See [Files](help:a/files).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.95.00: Claude activity on the desktop</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.95.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude activity on the desktop.&lt;/b&gt; A new desktop widget, &lt;code&gt;Claude activity&lt;/code&gt;, shows while orOS Gate is on: what waits for your yes, with &lt;code&gt;Approve&lt;/code&gt; and &lt;code&gt;Not now&lt;/code&gt; (it keeps waiting in Settings; a deletion asks you to press twice), Claude's last 5 changes, each with &lt;code&gt;Undo&lt;/code&gt;, a &lt;code&gt;Pause Claude's changes&lt;/code&gt; switch and &lt;code&gt;All changes&lt;/code&gt;. The top bar's Claude card opens the same panel and says &lt;code&gt;Paused&lt;/code&gt; while changes are paused. Add it from Widgets… on the desktop menu.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.94.04: Claude sees your files only from an orOS that has finished syncing</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.04</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude sees your files only from an orOS that has finished syncing.&lt;/b&gt; An orOS that was just opened or updated and has not read the cloud yet no longer answers Claude about your files or writes them: another open orOS, or the saved copy, answers instead.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.94.03: Sync keeps the newer version of a shared file</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.03</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Sync keeps the newer version of a shared file.&lt;/b&gt; A device that was asleep no longer sends its older copy of a file over the newer version that was made from it, and a file deleted on another device no longer comes back from a device that had it waiting unchanged.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Gate says more.&lt;/b&gt; Changes Claude asked for that could not be applied now say why, and answers about files say which device gave them.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.94.02: A release can be tested without releasing anything</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.02</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A release can be tested without releasing anything.&lt;/b&gt; The maker can now rehearse a release: it waits for the same final yes and checks that every part can be reached, but publishes nothing.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.94.01: The Android apps and the browser add-on also come out only after a final yes</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.01</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;The Android apps and the browser add-on also come out only after a final yes.&lt;/b&gt; New builds of the orOS Android apps, Koulaxizis Apps, the F-Droid repository and the browser add-on are now published only after the maker approves them.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.94.00: Automations: Claude's rules wait for you, and two new choices</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.94.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: Claude's rules wait for you, and two new choices.&lt;/b&gt; Rules that Claude proposes through orOS Gate are saved at once, turned off and marked &lt;code&gt;From Claude&lt;/code&gt;. &lt;code&gt;Turn on Claude's rules&lt;/code&gt; switches them all on in one press, with Undo. A monthly rule can now be a weekday, for example &lt;code&gt;The first&lt;/code&gt; Thursday of the month. A rule for new files in a computer folder can follow just one folder with &lt;code&gt;Only from this folder&lt;/code&gt;. See [Automations](help:a/automations).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.93.02: Downloads come out only after a final yes</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.93.02</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Downloads come out only after a final yes.&lt;/b&gt; New versions of orOS Setup, orOS USB, orOS Drive and orOS Bridge now go out together as one round, checked first and published in the right order, and only after the maker approves it. The downloads page follows by itself.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.93.01: Studio renders the mix again</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.93.01</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio renders the mix again.&lt;/b&gt; Export, measuring a mix, matching a loudness target and finding the key had stopped working with an error in recent versions; they work again. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

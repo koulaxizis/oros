@@ -774,7 +774,8 @@
     sort: { def: "new", ok: function (v) { return v === "new" || v === "old"; } },
     relay: { def: "", ok: function (v) { return v === "" || normRelayUrl(v) === v; } },
     view: { def: "list", ok: function (v) { return v === "list" || v === "cards" || v === "mag"; } },
-    dedup: { def: 1, ok: function (v) { return v === 0 || v === 1; } }
+    dedup: { def: 1, ok: function (v) { return v === 0 || v === 1; } },
+    starter: { def: 0, ok: function (v) { return isInt(v) && v >= 0 && v <= 1000; } }
   };
 
   function normRelayUrl(u) {
@@ -1060,6 +1061,108 @@
     });
   }
 
+  // ---------- 6b. Starter feeds (STARTER-1, Chris 2026-12-24) ----------
+  // Every Reader starts with the feeds of the projects orOS comes from,
+  // in one folder; each feed's title carries its language. Added once
+  // per account: the synced setting "starter" says up to which list
+  // version this account has had them (a new entry gets a higher
+  // `since`, so a later release adds only what is new). The folder id
+  // is fixed and every added record carries the fixed stamp STARTER_M
+  // (1, older than any real change), so two devices adding them write
+  // the same records, and any unsubscribe, folder delete or edit, even
+  // one from before this list existed, wins over them on every device
+  // for good. "Add again" (restoreStarter)
+  // stamps them now, like a new subscription.
+  var STARTER_VER = 1;
+  var STARTER_M = 1;
+  var STARTER_FOLDER = "dorosmakers";
+  var STARTER_NAME = { en: "From the orOS makers", el: "Από τους δημιουργούς του orOS" };
+  // The feeds of each project in the person's language (orOS's language
+  // when they are added); a project without one in that language gives
+  // its English one (the GitHub releases), and one only in Greek is
+  // left out for someone who does not read Greek.
+  // Never listed (Chris 2026-12-25): Frigoplus and Thebabyland (no RSS wanted),
+  // Tablo until its first games are published (its feed stays unlisted).
+  var STARTER_NEVER = ["frigoplus", "thebabyland", "tablo"];
+  var STARTER = [
+    { p: "oros", lang: "en", url: "https://useoros.online/whatsnew/en.xml", title: "orOS · EN", site: "https://useoros.online/", since: 1 },
+    { p: "oros", lang: "el", url: "https://useoros.online/whatsnew/el.xml", title: "orOS · EL", site: "https://useoros.online/", since: 1 },
+    { p: "null", lang: "en", url: "https://nulljsfx.tech/whatsnew/en.xml", title: "NULL JSFX · EN", site: "https://nulljsfx.tech/", since: 1 },
+    { p: "null", lang: "el", url: "https://nulljsfx.tech/whatsnew/el.xml", title: "NULL JSFX · EL", site: "https://nulljsfx.tech/", since: 1 },
+    { p: "koulaxizis", lang: "el", url: "https://koulaxizis.gr/feed.xml", title: "koulaxizis.gr · EL", site: "https://koulaxizis.gr/", since: 1 },
+    { p: "glarolykoi", lang: "el", url: "https://glarolykoi.net/feed/", title: "Γλαρόλυκοι · EL", site: "https://glarolykoi.net/", since: 1 },
+    { p: "noxpress", lang: "en", url: "https://github.com/koulaxizis/noxpress/releases.atom", title: "Noxpress · EN", site: "https://noxpress.tech/", since: 1 },
+    { p: "soffitta", lang: "en", url: "https://github.com/koulaxizis/soffitta/releases.atom", title: "Soffitta · EN", site: "https://soffitta.site/", since: 1 },
+    { p: "waymark", lang: "en", url: "https://github.com/koulaxizis/waymark/releases.atom", title: "Waymark · EN", site: "https://waymarked.site/", since: 1 }
+  ];
+  // The entries for this language: each project's own, else its English one.
+  function starterFor(lang) {
+    var by = {};
+    STARTER.forEach(function (x) { (by[x.p] = by[x.p] || []).push(x); });
+    var out = [];
+    STARTER.forEach(function (x) {
+      var list = by[x.p];
+      if (!list) return;
+      delete by[x.p];
+      var mine = list.filter(function (y) { return y.lang === lang; });
+      out = out.concat(mine.length ? mine : list.filter(function (y) { return y.lang === "en"; }));
+    });
+    return out;
+  }
+  // RELAY-MAKERS (Chris 2026-12-25): the makers' own sites (and their
+  // GitHub pages) may be read through orOS's shared relay without a
+  // relay of one's own, so their feeds work from the first open; it is
+  // the makers' relay and the makers' sites, so nothing about other
+  // reading reaches anyone. Every other site still needs a relay of
+  // one's own (Settings › Connected services › orOS relay).
+  var MAKERS_HOSTS = ["useoros.online", "nulljsfx.tech", "koulaxizis.gr", "glarolykoi.net", "noxpress.tech", "soffitta.site",
+                      "waymarked.site", "tablogames.online", "lexifly.gr"];
+  function makersUrl(u) {
+    var x;
+    try { x = new URL(String(u)); } catch (e) { return false; }
+    if (x.protocol !== "https:" || x.username || x.password || (x.port && x.port !== "443")) return false;
+    var h = x.hostname.toLowerCase().replace(/^www\./, "");
+    if (h === "github.com") return /^\/koulaxizis\/[A-Za-z0-9._-]+\/(releases|tags|commits)(\/[A-Za-z0-9._-]*)?\.atom$/.test(x.pathname);
+    return MAKERS_HOSTS.indexOf(h) >= 0;
+  }
+  function starterName(lang) { return STARTER_NAME[lang] || STARTER_NAME.en; }
+  // data → true when it changed. Adds the entries newer than the
+  // account's "starter" version that are not here and not removed
+  // since, then records the version.
+  function seedStarter(data, lang) {
+    var have = setting(data, "starter");
+    if (have >= STARTER_VER) return false;
+    addStarter(data, lang, STARTER_M, function (x) { return x.since > have; }, true);
+    data.set.starter = { v: STARTER_VER, m: Math.max(STARTER_M, data.set.starter ? data.set.starter.m + 1 : 0) };
+    return true;
+  }
+  // The "Add again" button: every starter feed not here, stamped now
+  // (newer than its tombstone). → number of feeds added.
+  function restoreStarter(data, lang, now) {
+    return addStarter(data, lang, now, function () { return true; }, false);
+  }
+  function addStarter(data, lang, m, want, keepTombs) {
+    var list = starterFor(lang).filter(want), added = 0;
+    if (!list.length) return 0;
+    var folder = folderById(data, STARTER_FOLDER);
+    var ftomb = data.tombs["d:" + STARTER_FOLDER] || 0;
+    var fid = "";
+    if (folder) fid = folder.id;
+    else if (!(keepTombs && ftomb >= m) && data.folders.length < MAX_FOLDERS) {
+      data.folders.push({ id: STARTER_FOLDER, name: starterName(lang), ord: 1000, m: Math.max(m, ftomb + 1) });
+      fid = STARTER_FOLDER;
+    }
+    list.forEach(function (x) {
+      var id = feedId(x.url), tomb = data.tombs["f:" + id] || 0;
+      if (!id || feedById(data, id) || data.feeds.length >= MAX_FEEDS) return;
+      if (keepTombs && tomb >= m) return;            // removed by the person: stays removed
+      data.feeds.push({ id: id, url: x.url, title: x.title, site: x.site, folder: fid, img: -1, full: 0,
+                        m: Math.max(m, tomb + 1) });
+      added++;
+    });
+    return added;
+  }
+
   function newId(prefix, now, rnd) {
     var r = (rnd !== undefined ? rnd : Math.random()).toString(36).slice(2, 10);
     while (r.length < 6) r += "0";
@@ -1234,6 +1337,8 @@
     setting: setting, putSetting: putSetting, feedById: feedById, folderById: folderById, savedById: savedById,
     sortFolders: sortFolders, isRead: isRead, markItems: markItems, markAllBefore: markAllBefore, compact: compact,
     newId: newId, nextDelay: nextDelay,
+    STARTER: STARTER, STARTER_NEVER: STARTER_NEVER, STARTER_VER: STARTER_VER, STARTER_M: STARTER_M, STARTER_FOLDER: STARTER_FOLDER,
+    seedStarter: seedStarter, restoreStarter: restoreStarter, starterName: starterName, starterFor: starterFor, makersUrl: makersUrl, MAKERS_HOSTS: MAKERS_HOSTS,
     MAX_TAGS: MAX_TAGS, MAX_RULES: MAX_RULES, MAX_ITEM_TAGS: MAX_ITEM_TAGS,
     normTag: normTag, normRule: normRule, fold: fold, parseQuery: parseQuery, emptyQuery: emptyQuery,
     matchQuery: matchQuery, ruleMatches: ruleMatches, ruleActions: ruleActions, notifyFor: notifyFor, applyRuleRead: applyRuleRead,
