@@ -50,7 +50,7 @@ test("options: trimmed, spaces collapsed, empties dropped, capped", () => {
 });
 
 test("ready sets: 2–30 valid options in both languages, same sizes", () => {
-  assert.equal(W.SET_IDS.length, 9);
+  assert.equal(W.SET_IDS.length, 13);
   W.SET_IDS.forEach((id) => {
     const en = W.SETS.en[id], el = W.SETS.el[id];
     assert.ok(en && el, id);

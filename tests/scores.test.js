@@ -29,7 +29,7 @@ function build(lang) {
     block("  // ---------- 2. Model", "  // ---------- 5. Storage") +
     "\nreturn { MAX_SEATS, MAX_SCORE, READY_IDS, STRINGS, t, normMatch, normRound, normTpl, normPlayer," +
     " allTemplates, mergeScores, emptyData, roundsOf, totalsOf, standing, statsOf, gamesPlayed," +
-    " parsePts, csvCell, matchCsv, historyCsv, nameKey };")();
+    " parsePts, csvCell, matchCsv, historyCsv, nameKey, periodStart, PERIODS };")();
 }
 const S = build("en");
 const SEL = build("el");
@@ -180,6 +180,26 @@ test("stats: finished matches only, per game, ties count for everyone in the lea
   assert.deepEqual(xeri.map((r) => [r.name.toLowerCase(), r.played, r.wins]),
     [["chris", 1, 1], ["anna", 2, 1], ["bob", 1, 0]]);
   assert.deepEqual(S.gamesPlayed(d).map((g) => g.key), ["tavli", "xeri"]);
+});
+
+test("stats: a period keeps the matches finished in it, nights count the days played", () => {
+  const day = (y, m, dd, h) => new Date(y, m, dd, h === undefined ? 20 : h).getTime();
+  const mk = (id, done) => match({ id, done, seats: ["Anna", "Bob"] });
+  const d = S.mergeScores(data({ matches: [mk("match0011", day(2026, 0, 5)), mk("match0012", day(2026, 0, 5, 22)),
+      mk("match0013", day(2026, 11, 3)), mk("match0014", day(2026, 11, 20))], rounds: [
+    round("r1100001", 1, [9, 1], { g: "match0011" }), round("r1200001", 1, [9, 1], { g: "match0012" }),
+    round("r1300001", 1, [1, 9], { g: "match0013" }), round("r1400001", 1, [9, 1], { g: "match0014" })] }), data());
+  const now = day(2026, 11, 26, 12);
+  const all = S.statsOf(d, "", S.periodStart("", now));
+  const anna = all.find((r) => r.name === "Anna");
+  assert.deepEqual([anna.played, anna.nights, anna.wins], [4, 3, 3]);   // two matches on 5 Jan = one night
+  const month = S.statsOf(d, "", S.periodStart("m", now));
+  assert.deepEqual(month.map((r) => [r.name, r.played, r.wins]), [["Anna", 2, 1], ["Bob", 2, 1]]);
+  assert.equal(S.periodStart("m", now), day(2026, 11, 1, 0));
+  assert.equal(S.periodStart("y", now), day(2026, 0, 1, 0));
+  assert.equal(S.periodStart("q", now), day(2026, 8, 26, 0));
+  assert.equal(S.periodStart("", now), 0);
+  assert.deepEqual(S.PERIODS, ["", "m", "q", "y"]);
 });
 
 test("score entry: whole numbers with sign, unicode minus, blanks are 0", () => {

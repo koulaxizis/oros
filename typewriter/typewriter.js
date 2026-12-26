@@ -66,9 +66,9 @@
       "sec.pages": "Pages", "btn.new": "New page",
       "sec.page": "This page", "f.title": "Title", "f.title.ph": "Untitled", "f.goal": "Word goal", "f.goal.ph": "None",
       "sec.paper": "Paper", "paper.auto": "orOS", "paper.white": "White", "paper.cream": "Cream", "paper.night": "Night",
-      "sec.export": "Take it with you", "btn.copy": "Copy text", "btn.txt": "Download .txt", "btn.print": "Print",
+      "sec.export": "Take it with you", "btn.copy": "Copy text", "btn.txt": "Download .txt", "btn.print": "Print", "btn.pdf": "Save as PDF", "toast.pdfFail": "The PDF could not be made. Try again.",
       "btn.writer": "Send to Writer",
-      "export.hint": "Copy and download leave out the struck letters; print shows the page as it is.",
+      "export.hint": "Copy, download and PDF leave out the struck letters; print shows the page as it is.",
       "pages.empty": "Your pages appear here. They follow you to all your devices.",
       "item.delete": "Delete page", "item.open": "Open",
       "toast.deleted": "Page deleted", "toast.undo": "Undo", "toast.copied": "Copied",
@@ -89,9 +89,9 @@
       "sec.pages": "Σελίδες", "btn.new": "Νέα σελίδα",
       "sec.page": "Αυτή η σελίδα", "f.title": "Τίτλος", "f.title.ph": "Χωρίς τίτλο", "f.goal": "Στόχος λέξεων", "f.goal.ph": "Κανένας",
       "sec.paper": "Χαρτί", "paper.auto": "orOS", "paper.white": "Λευκό", "paper.cream": "Κρεμ", "paper.night": "Νύχτα",
-      "sec.export": "Πάρ' το μαζί σου", "btn.copy": "Αντιγραφή κειμένου", "btn.txt": "Λήψη .txt", "btn.print": "Εκτύπωση",
+      "sec.export": "Πάρ' το μαζί σου", "btn.copy": "Αντιγραφή κειμένου", "btn.txt": "Λήψη .txt", "btn.print": "Εκτύπωση", "btn.pdf": "Αποθήκευση ως PDF", "toast.pdfFail": "Δεν έγινε το PDF. Δοκίμασε ξανά.",
       "btn.writer": "Στείλ' το στον Κειμενογράφο",
-      "export.hint": "Η αντιγραφή και η λήψη αφήνουν έξω τα σβησμένα γράμματα· η εκτύπωση δείχνει τη σελίδα όπως είναι.",
+      "export.hint": "Η αντιγραφή, η λήψη και το PDF αφήνουν έξω τα σβησμένα γράμματα· η εκτύπωση δείχνει τη σελίδα όπως είναι.",
       "pages.empty": "Οι σελίδες σου εμφανίζονται εδώ. Σε ακολουθούν σε όλες τις συσκευές σου.",
       "item.delete": "Διαγραφή σελίδας", "item.open": "Άνοιγμα",
       "toast.deleted": "Η σελίδα διαγράφηκε", "toast.undo": "Αναίρεση", "toast.copied": "Αντιγράφηκε",
@@ -637,6 +637,68 @@
     var title = cur ? C.displayTitle(cur, "") : "";
     try { sh.__orosOpenAt("writer", { newDoc: { title: title, text: s } }); } catch (e) {}
   }
+  // TW-PDF: an A4 PDF in a typewriter face (Noto Sans Mono, Greek too),
+  // the kept text as in the copy and the .txt, page numbers at the foot.
+  var pdfFont = null;
+  function loadScript(src) {
+    return new Promise(function (ok, no) {
+      if (window.jspdf) { ok(); return; }
+      var sc = document.createElement("script");
+      sc.src = src; sc.onload = function () { ok(); }; sc.onerror = function () { no(new Error("load")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function loadPdfFont() {
+    if (pdfFont) return Promise.resolve(pdfFont);
+    return fetch("../vendor/noto/NotoSansMono-Regular.ttf").then(function (r) {
+      if (!r.ok) throw new Error("font");
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      var b = new Uint8Array(buf), bin = "", step = 0x8000;
+      for (var i = 0; i < b.length; i += step) bin += String.fromCharCode.apply(null, b.subarray(i, i + step));
+      pdfFont = btoa(bin);
+      return pdfFont;
+    });
+  }
+  function savePdf() {
+    var s = exportText();
+    if (!s.trim()) { showToast(t("toast.empty")); return; }
+    var btn = $("pdf-btn");
+    btn.disabled = true;
+    Promise.all([loadScript("../vendor/jspdf.umd.min.js"), loadPdfFont()]).then(function (r) {
+      var doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+      doc.addFileToVFS("NotoSansMono-Regular.ttf", r[1]);
+      doc.addFont("NotoSansMono-Regular.ttf", "TWMono", "normal");
+      doc.setFont("TWMono", "normal");
+      var title = cur ? C.displayTitle(cur, "") : "";
+      doc.setProperties({ title: title || "Typewriter", creator: "orOS Typewriter" });
+      // 11 pt mono on A4 with 25 mm margins: 66 columns, 42 lines
+      var pages = C.pdfPages(s, 66, 42);
+      pages.forEach(function (lines, n) {
+        if (n) doc.addPage();
+        doc.setFontSize(11);
+        doc.setTextColor(30, 28, 24);
+        lines.forEach(function (ln, i) { if (ln) doc.text(ln, 25, 30 + i * 5.8); });
+        doc.setFontSize(9);
+        doc.setTextColor(120, 115, 105);
+        doc.text("- " + (n + 1) + " -", 105, 285, { align: "center" });
+      });
+      var blob = doc.output("blob");
+      var name = C.fileName(title).replace(/\.txt$/, ".pdf");
+      var dlg = dialogHost();
+      if (dlg && typeof dlg.saveFile === "function") {
+        return dlg.saveFile({ blob: blob, filename: name, mime: "application/pdf",
+                              types: [{ description: "PDF", accept: { "application/pdf": [".pdf"] } }] })
+          .then(function (res) { if (res && res.ok) showToast(t("toast.saved")); });
+      }
+      var url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+      showToast(t("toast.saved"));
+    }).catch(function () { showToast(t("toast.pdfFail")); })
+      .then(function () { btn.disabled = false; });
+  }
   function printPage() {
     if (!ta.value.trim()) { showToast(t("toast.empty")); return; }
     try { window.print(); } catch (e) {}
@@ -852,6 +914,7 @@
     $("writer-btn").hidden = !shellWin();
     $("writer-btn").addEventListener("click", sendToWriter);
     $("print-btn").addEventListener("click", printPage);
+    $("pdf-btn").addEventListener("click", savePdf);
     var d = fsDoc();
     d.addEventListener("fullscreenchange", renderFs);
     d.addEventListener("webkitfullscreenchange", renderFs);

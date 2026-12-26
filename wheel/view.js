@@ -87,7 +87,8 @@
       "live.winner": "Winner: {w}",
       "set.yesno": "Yes / No", "set.food": "What to eat", "set.days": "Days of the week",
       "set.nums": "Numbers 1–10", "set.coin": "Heads or tails", "set.chores": "Chores",
-      "set.movie": "Movie night", "set.todo": "What to do", "set.first": "Who goes first"
+      "set.movie": "Movie night", "set.todo": "What to do", "set.first": "Who goes first",
+      "set.rpgevent": "RPG: what happens", "set.rpgloot": "RPG: treasure", "set.rpgname": "RPG: names", "set.rpgweather": "RPG: weather on the road"
     },
     el: {
       "spin": "Γύρνα!", "spin.aria": "Γύρνα τον τροχό (Space)", "spinning": "Γυρίζει…",
@@ -113,7 +114,8 @@
       "live.winner": "Νικητής: {w}",
       "set.yesno": "Ναι / Όχι", "set.food": "Τι θα φάμε", "set.days": "Μέρες της εβδομάδας",
       "set.nums": "Αριθμοί 1–10", "set.coin": "Κορώνα ή γράμματα", "set.chores": "Δουλειές του σπιτιού",
-      "set.movie": "Βραδιά ταινίας", "set.todo": "Τι να κάνω", "set.first": "Ποιος παίζει πρώτος"
+      "set.movie": "Βραδιά ταινίας", "set.todo": "Τι να κάνω", "set.first": "Ποιος παίζει πρώτος",
+      "set.rpgevent": "RPG: τι συμβαίνει", "set.rpgloot": "RPG: θησαυρός", "set.rpgname": "RPG: ονόματα", "set.rpgweather": "RPG: καιρός στον δρόμο"
     }
   };
   if (window.orosI18n) window.orosI18n.table(STRINGS, "wheel", LANG);
@@ -142,7 +144,8 @@
 
 
   // ---------- 2. Wheel model ----------
-  var SET_IDS = ["yesno", "food", "days", "nums", "coin", "chores", "movie", "todo", "first"];
+  var SET_IDS = ["yesno", "food", "days", "nums", "coin", "chores", "movie", "todo", "first",
+                 "rpgevent", "rpgloot", "rpgname", "rpgweather"];   // RPG tables (Wave E)
   // Ready-set options, one key per option ("seto.<set>.<n>", pack
   // "wheel"). Picking a set copies them into the draft; a saved wheel
   // keeps its own text. SETS[lang][set] = [options] is built from it.
@@ -156,7 +159,11 @@
       "seto.chores.1": "Dishes", "seto.chores.2": "Laundry", "seto.chores.3": "Vacuum", "seto.chores.4": "Trash", "seto.chores.5": "Shopping",
       "seto.movie.1": "Comedy", "seto.movie.2": "Action", "seto.movie.3": "Drama", "seto.movie.4": "Horror", "seto.movie.5": "Animation", "seto.movie.6": "Documentary",
       "seto.todo.1": "Go for a walk", "seto.todo.2": "Read", "seto.todo.3": "Board game", "seto.todo.4": "Cook something", "seto.todo.5": "Call a friend", "seto.todo.6": "Take a nap",
-      "seto.first.1": "Player 1", "seto.first.2": "Player 2", "seto.first.3": "Player 3", "seto.first.4": "Player 4"
+      "seto.first.1": "Player 1", "seto.first.2": "Player 2", "seto.first.3": "Player 3", "seto.first.4": "Player 4",
+      "seto.rpgevent.1": "An ambush on the road", "seto.rpgevent.2": "A merchant asks for help", "seto.rpgevent.3": "A storm forces a stop", "seto.rpgevent.4": "A stranger knows your name", "seto.rpgevent.5": "The bridge is down", "seto.rpgevent.6": "A map falls into your hands", "seto.rpgevent.7": "Wolves howl nearby", "seto.rpgevent.8": "An old friend appears", "seto.rpgevent.9": "A town festival", "seto.rpgevent.10": "A guard asks questions", "seto.rpgevent.11": "The path splits in three", "seto.rpgevent.12": "A shrine with an offering",
+      "seto.rpgloot.1": "A pouch of 20 gold coins", "seto.rpgloot.2": "A silver ring", "seto.rpgloot.3": "A healing potion", "seto.rpgloot.4": "A rusty key", "seto.rpgloot.5": "An old map", "seto.rpgloot.6": "A fine dagger", "seto.rpgloot.7": "A gem worth 50 gold", "seto.rpgloot.8": "A spell scroll", "seto.rpgloot.9": "A lantern that never dims", "seto.rpgloot.10": "A lucky charm", "seto.rpgloot.11": "A sealed letter", "seto.rpgloot.12": "Nothing but dust",
+      "seto.rpgname.1": "Aric", "seto.rpgname.2": "Brina", "seto.rpgname.3": "Corvin", "seto.rpgname.4": "Dalia", "seto.rpgname.5": "Elric", "seto.rpgname.6": "Fenna", "seto.rpgname.7": "Garrick", "seto.rpgname.8": "Helka", "seto.rpgname.9": "Ivo", "seto.rpgname.10": "Jora", "seto.rpgname.11": "Kael", "seto.rpgname.12": "Lysa", "seto.rpgname.13": "Marek", "seto.rpgname.14": "Nyra", "seto.rpgname.15": "Orin", "seto.rpgname.16": "Petra",
+      "seto.rpgweather.1": "Clear sky", "seto.rpgweather.2": "Light rain", "seto.rpgweather.3": "Heavy fog", "seto.rpgweather.4": "Strong wind", "seto.rpgweather.5": "Thunderstorm", "seto.rpgweather.6": "Snow", "seto.rpgweather.7": "Burning heat", "seto.rpgweather.8": "Cold night"
     },
     el: {
       "seto.yesno.1": "Ναι", "seto.yesno.2": "Όχι",
@@ -167,7 +174,11 @@
       "seto.chores.1": "Πιάτα", "seto.chores.2": "Πλυντήριο", "seto.chores.3": "Σκούπα", "seto.chores.4": "Σκουπίδια", "seto.chores.5": "Ψώνια",
       "seto.movie.1": "Κωμωδία", "seto.movie.2": "Δράση", "seto.movie.3": "Δράμα", "seto.movie.4": "Τρόμου", "seto.movie.5": "Κινούμενα σχέδια", "seto.movie.6": "Ντοκιμαντέρ",
       "seto.todo.1": "Βόλτα", "seto.todo.2": "Διάβασμα", "seto.todo.3": "Επιτραπέζιο", "seto.todo.4": "Μαγείρεμα", "seto.todo.5": "Τηλέφωνο σε φίλο", "seto.todo.6": "Υπνάκος",
-      "seto.first.1": "Παίκτης 1", "seto.first.2": "Παίκτης 2", "seto.first.3": "Παίκτης 3", "seto.first.4": "Παίκτης 4"
+      "seto.first.1": "Παίκτης 1", "seto.first.2": "Παίκτης 2", "seto.first.3": "Παίκτης 3", "seto.first.4": "Παίκτης 4",
+      "seto.rpgevent.1": "Ενέδρα στον δρόμο", "seto.rpgevent.2": "Ένας έμπορος ζητά βοήθεια", "seto.rpgevent.3": "Μια καταιγίδα σας σταματά", "seto.rpgevent.4": "Ένας άγνωστος ξέρει το όνομά σου", "seto.rpgevent.5": "Η γέφυρα έχει πέσει", "seto.rpgevent.6": "Ένας χάρτης πέφτει στα χέρια σας", "seto.rpgevent.7": "Λύκοι ουρλιάζουν κοντά", "seto.rpgevent.8": "Εμφανίζεται ένας παλιός φίλος", "seto.rpgevent.9": "Γιορτή στην πόλη", "seto.rpgevent.10": "Ένας φρουρός κάνει ερωτήσεις", "seto.rpgevent.11": "Το μονοπάτι χωρίζεται στα τρία", "seto.rpgevent.12": "Ένα ιερό με ένα τάμα",
+      "seto.rpgloot.1": "Πουγκί με 20 χρυσά νομίσματα", "seto.rpgloot.2": "Ένα ασημένιο δαχτυλίδι", "seto.rpgloot.3": "Ένα φίλτρο θεραπείας", "seto.rpgloot.4": "Ένα σκουριασμένο κλειδί", "seto.rpgloot.5": "Ένας παλιός χάρτης", "seto.rpgloot.6": "Ένα καλό στιλέτο", "seto.rpgloot.7": "Ένα πετράδι αξίας 50 χρυσών", "seto.rpgloot.8": "Ένας πάπυρος με ξόρκι", "seto.rpgloot.9": "Ένα φανάρι που δεν σβήνει", "seto.rpgloot.10": "Ένα φυλαχτό τύχης", "seto.rpgloot.11": "Ένα σφραγισμένο γράμμα", "seto.rpgloot.12": "Τίποτα, μόνο σκόνη",
+      "seto.rpgname.1": "Άρης", "seto.rpgname.2": "Βρίνα", "seto.rpgname.3": "Κόρβιν", "seto.rpgname.4": "Δάλια", "seto.rpgname.5": "Έλρικ", "seto.rpgname.6": "Φένα", "seto.rpgname.7": "Γκάρικ", "seto.rpgname.8": "Χέλκα", "seto.rpgname.9": "Ίβο", "seto.rpgname.10": "Γιόρα", "seto.rpgname.11": "Κάελ", "seto.rpgname.12": "Λύσα", "seto.rpgname.13": "Μάρεκ", "seto.rpgname.14": "Νύρα", "seto.rpgname.15": "Όριν", "seto.rpgname.16": "Πέτρα",
+      "seto.rpgweather.1": "Καθαρός ουρανός", "seto.rpgweather.2": "Ψιλή βροχή", "seto.rpgweather.3": "Πυκνή ομίχλη", "seto.rpgweather.4": "Δυνατός άνεμος", "seto.rpgweather.5": "Καταιγίδα", "seto.rpgweather.6": "Χιόνι", "seto.rpgweather.7": "Καύσωνας", "seto.rpgweather.8": "Κρύα νύχτα"
     }
   };
   if (typeof window !== "undefined" && window.orosI18n) window.orosI18n.table(SET_TEXT, "wheel", LANG);

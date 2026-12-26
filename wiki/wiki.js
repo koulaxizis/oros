@@ -59,7 +59,7 @@
       "search.label": "Search the wiki", "search.ph": "Search the wiki",
       "side.title": "Wiki menu", "side.wiki": "Wiki", "btn.side": "Menu", "btn.back": "Back", "btn.new": "New article",
       "nav.main": "Main page", "nav.recent": "Recent changes", "nav.random": "Random article", "nav.all": "All articles",
-      "nav.cats": "Categories", "nav.wanted": "Wanted articles",
+      "nav.cats": "Categories", "nav.wanted": "Wanted articles", "nav.orphans": "Orphaned articles",
       "nav.newWiki": "New wiki…", "nav.renWiki": "Rename this wiki…", "nav.delWiki": "Delete this wiki…",
       "side.sync": "Your wikis follow you to every device through orOS sync, encrypted. The history of each article travels with your orOS disk.",
       "side.stats": "{n} articles · {kb} KB", "side.stats1": "1 article · {kb} KB",
@@ -147,6 +147,7 @@
       "cats.count": "{n} articles", "cats.count1": "1 article",
       "cat.title": "Category: {t}", "cat.none": "No article is in this category.",
       "wanted.title": "Wanted articles", "wanted.none": "Every link points to an article. Nothing is missing.",
+      "orph.title": "Orphaned articles", "orph.note": "Articles that no other article links to. Link them from a related article so readers can find them.", "orph.none": "Every article is linked from another one.",
       "wanted.from": "linked from {n} articles", "wanted.from1": "linked from 1 article",
       "links.title": "What links here: {t}", "links.none": "No article links here.", "links.redir": "redirect",
       "search.title": "Search results for “{q}”", "search.none": "No results.", "search.make": "Write the article “{t}”",
@@ -232,7 +233,7 @@
       "search.label": "Αναζήτηση στο wiki", "search.ph": "Αναζήτηση στο wiki",
       "side.title": "Μενού του wiki", "side.wiki": "Wiki", "btn.side": "Μενού", "btn.back": "Πίσω", "btn.new": "Νέο άρθρο",
       "nav.main": "Κεντρική σελίδα", "nav.recent": "Πρόσφατες αλλαγές", "nav.random": "Τυχαίο άρθρο", "nav.all": "Όλα τα άρθρα",
-      "nav.cats": "Κατηγορίες", "nav.wanted": "Άρθρα που λείπουν",
+      "nav.cats": "Κατηγορίες", "nav.wanted": "Άρθρα που λείπουν", "nav.orphans": "Ορφανά άρθρα",
       "nav.newWiki": "Νέο wiki…", "nav.renWiki": "Μετονομασία αυτού του wiki…", "nav.delWiki": "Διαγραφή αυτού του wiki…",
       "side.sync": "Τα wiki σου σε ακολουθούν σε κάθε συσκευή μέσω του sync του orOS, κρυπτογραφημένα. Το ιστορικό κάθε άρθρου ταξιδεύει με τον δίσκο του orOS.",
       "side.stats": "{n} άρθρα · {kb} KB", "side.stats1": "1 άρθρο · {kb} KB",
@@ -320,6 +321,7 @@
       "cats.count": "{n} άρθρα", "cats.count1": "1 άρθρο",
       "cat.title": "Κατηγορία: {t}", "cat.none": "Κανένα άρθρο δεν είναι σε αυτή την κατηγορία.",
       "wanted.title": "Άρθρα που λείπουν", "wanted.none": "Κάθε σύνδεσμος οδηγεί σε άρθρο. Δεν λείπει τίποτα.",
+      "orph.title": "Ορφανά άρθρα", "orph.note": "Άρθρα στα οποία δεν οδηγεί κανένα άλλο άρθρο. Βάλε σύνδεσμο από ένα σχετικό άρθρο, για να τα βρίσκουν οι αναγνώστες.", "orph.none": "Σε κάθε άρθρο οδηγεί κάποιο άλλο.",
       "wanted.from": "σύνδεσμος από {n} άρθρα", "wanted.from1": "σύνδεσμος από 1 άρθρο",
       "links.title": "Τι συνδέει εδώ: {t}", "links.none": "Κανένα άρθρο δεν συνδέει εδώ.", "links.redir": "ανακατεύθυνση",
       "search.title": "Αποτελέσματα για «{q}»", "search.none": "Δεν βρέθηκε τίποτα.", "search.make": "Γράψε το άρθρο «{t}»",
@@ -599,6 +601,7 @@
       case "cats": renderCats(page); break;
       case "cat": renderCat(page); break;
       case "wanted": renderWanted(page); break;
+      case "orphans": renderOrphans(page); break;
       case "links": renderLinks(page); break;
       case "search": renderSearch(page); break;
       default: renderWelcome(page);
@@ -606,7 +609,7 @@
     markNav();
   }
   function markNav() {
-    var go2 = { recent: "recent", all: "all", cats: "cats", wanted: "wanted" }[view.v] || "";
+    var go2 = { recent: "recent", all: "all", cats: "cats", wanted: "wanted", orphans: "orphans" }[view.v] || "";
     var w = curWiki();
     if (view.v === "art" && w && w.main === view.a) go2 = "main";
     [].forEach.call(document.querySelectorAll(".nav-item[data-go]"), function (b) {
@@ -2745,6 +2748,14 @@
       ul.appendChild(li);
     });
     page.appendChild(ul);
+  }
+
+  function renderOrphans(page) {
+    pageHead(page, t("orph.title"));
+    page.appendChild(el("p", "hint", t("orph.note")));
+    var list = C.orphans(data, curWiki().id);
+    if (!list.length) { page.appendChild(el("p", "hint", t("orph.none"))); return; }
+    page.appendChild(artList(list.slice(0, 500)));
   }
 
   function renderLinks(page) {

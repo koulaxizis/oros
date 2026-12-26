@@ -69,6 +69,8 @@
       "hist.empty": "Finished matches show up here.", "hist.csv": "Export CSV",
       "stats.game": "Game", "stats.all": "All games", "stats.empty": "Finish a match to see who wins most.",
       "stats.player": "Player", "stats.played": "Played", "stats.wins": "Wins", "stats.rate": "Win %",
+      "stats.nights": "Nights", "stats.period": "Period", "stats.per.all": "All time", "stats.per.m": "This month",
+      "stats.per.q": "Last 3 months", "stats.per.y": "This year", "stats.noPeriod": "No match finished in this period.",
       "stats.forget": "Forget {name}", "stats.forgot": "{name} removed from the suggestions",
       "card.rounds": "{n} rounds", "card.round1": "1 round", "card.target": "to {n}", "card.low": "lowest wins",
       "card.won": "Won by {w}", "card.tie": "Tie: {w}",
@@ -131,6 +133,8 @@
       "hist.empty": "Εδώ εμφανίζονται οι παρτίδες που τελείωσαν.", "hist.csv": "Εξαγωγή CSV",
       "stats.game": "Παιχνίδι", "stats.all": "Όλα τα παιχνίδια", "stats.empty": "Τελείωσε μια παρτίδα για να δεις ποιος κερδίζει συχνότερα.",
       "stats.player": "Παίκτης", "stats.played": "Παρτίδες", "stats.wins": "Νίκες", "stats.rate": "% νικών",
+      "stats.nights": "Βραδιές", "stats.period": "Περίοδος", "stats.per.all": "Όλες", "stats.per.m": "Αυτός ο μήνας",
+      "stats.per.q": "Τελευταίοι 3 μήνες", "stats.per.y": "Φέτος", "stats.noPeriod": "Καμία παρτίδα δεν τελείωσε σε αυτή την περίοδο.",
       "stats.forget": "Αφαίρεση: {name}", "stats.forgot": "Το «{name}» βγήκε από τις προτάσεις",
       "card.rounds": "{n} γύροι", "card.round1": "1 γύρος", "card.target": "ως τους {n}", "card.low": "κερδίζει ο μικρότερος",
       "card.won": "Νίκη: {w}", "card.tie": "Ισοπαλία: {w}",
@@ -378,21 +382,39 @@
 
   // Wins per player over finished matches (all games or one game).
   // A tie counts as a win for every player who shares the lead.
-  function statsOf(d, game) {
+  // since (ms, 0 = all time) keeps the matches finished from then on:
+  // a league over many game nights. nights = the days a player played.
+  function statsOf(d, game, since) {
     var rows = {};
+    since = since > 0 ? since : 0;
     d.matches.forEach(function (mt) {
       if (!mt.done) return;
       if (game && nameKey(mt.name) !== game) return;
+      if (mt.done < since) return;
       var st = standing(mt, roundsOf(d, mt.id));
+      var day = new Date(mt.done);
+      day = day.getFullYear() + "-" + day.getMonth() + "-" + day.getDate();
       mt.seats.forEach(function (s, i) {
         var k = nameKey(s);
-        var r = rows[k] || (rows[k] = { name: s, played: 0, wins: 0 });
+        var r = rows[k] || (rows[k] = { name: s, played: 0, wins: 0, nights: 0, days: {} });
         r.played++;
+        if (!r.days[day]) { r.days[day] = 1; r.nights++; }
         if (st.best.indexOf(i) >= 0) r.wins++;
       });
     });
+    Object.keys(rows).forEach(function (k) { delete rows[k].days; });
     return Object.keys(rows).map(function (k) { return rows[k]; })
       .sort(function (x, y) { return y.wins - x.wins || x.played - y.played || cmpStr(x.name, y.name); });
+  }
+  // Start of a stats period (local time): "" all time, "m" this month,
+  // "q" the last 3 months, "y" this year.
+  var PERIODS = ["", "m", "q", "y"];
+  function periodStart(key, now) {
+    var n = new Date(now);
+    if (key === "m") return new Date(n.getFullYear(), n.getMonth(), 1).getTime();
+    if (key === "q") return new Date(n.getFullYear(), n.getMonth() - 3, n.getDate()).getTime();
+    if (key === "y") return new Date(n.getFullYear(), 0, 1).getTime();
+    return 0;
   }
   function gamesPlayed(d) {
     var seen = {}, out = [];
@@ -498,7 +520,8 @@
       cur: typeof p.cur === "string" && ID_RE.test(p.cur) ? p.cur : null,
       draft: dr ? { g: dr.g, v: dr.v.slice(0, MAX_SEATS).map(function (s) { return typeof s === "string" ? s.slice(0, 9) : ""; }) } : null,
       timer: { on: tm.on === 1 ? 1 : 0, len: TIMER_LENS.indexOf(tm.len) >= 0 ? tm.len : 60 },
-      game: typeof p.game === "string" ? p.game.slice(0, SEAT_LEN) : ""
+      game: typeof p.game === "string" ? p.game.slice(0, SEAT_LEN) : "",
+      period: PERIODS.indexOf(p.period) >= 0 ? p.period : ""
     };
   }
   var prefsTimer = null;
@@ -662,15 +685,22 @@
     });
     if (!found) prefs.game = "";
     sel.value = prefs.game;
-    var rows = statsOf(data, prefs.game);
+    var ps = $("stats-period");
+    ps.textContent = "";
+    PERIODS.forEach(function (k) {
+      var o = el("option", "", t("stats.per." + (k || "all"))); o.value = k; ps.appendChild(o);
+    });
+    ps.value = prefs.period;
+    var rows = statsOf(data, prefs.game, periodStart(prefs.period, Date.now()));
     var wrap = $("stats-wrap");
     wrap.textContent = "";
-    $("empty-stats").hidden = rows.length > 0;
+    $("empty-stats").hidden = rows.length > 0 || !!prefs.period;
+    $("empty-period").hidden = rows.length > 0 || !prefs.period;
     sel.parentNode.hidden = !games.length;
     if (!rows.length) return;
     var tb = el("table", "stats");
     var hr = el("tr");
-    ["stats.player", "stats.played", "stats.wins", "stats.rate"].forEach(function (k, i) {
+    ["stats.player", "stats.played", "stats.nights", "stats.wins", "stats.rate"].forEach(function (k, i) {
       var th = el("th", i ? "num" : "", t(k));
       th.scope = "col";
       hr.appendChild(th);
@@ -687,6 +717,7 @@
       name.appendChild(el("span", "", r.name));
       tr.appendChild(name);
       tr.appendChild(el("td", "num", String(r.played)));
+      tr.appendChild(el("td", "num", String(r.nights)));
       tr.appendChild(el("td", "num", String(r.wins)));
       tr.appendChild(el("td", "num", Math.round(100 * r.wins / r.played) + "%"));
       var act = el("td", "act");
@@ -1863,6 +1894,11 @@
     });
     $("stats-game").addEventListener("change", function () {
       prefs.game = $("stats-game").value;
+      savePrefs();
+      renderStats();
+    });
+    $("stats-period").addEventListener("change", function () {
+      prefs.period = $("stats-period").value;
       savePrefs();
       renderStats();
     });

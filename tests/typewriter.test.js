@@ -183,3 +183,14 @@ test("Prompter → Typewriter: { newPage: { text } } receiver and the button (me
     assert.ok(fs.readFileSync(path.join(__dirname, "..", f), "utf8").includes("(app:prompter)"), f);
   }
 });
+
+test("typewriter: PDF pages wrap at a space, keep blank lines, leave struck letters out", () => {
+  const C = require("../typewriter/core.js");
+  const S = C.STRIKE;
+  const pages = C.pdfPages("one two three four\n\nabcdefghijklmnop" + "x" + S + "\n", 10, 5);
+  assert.deepEqual(pages, [["one two", "three four", "", "abcdefghij", "klmnop"]]);
+  const many = C.pdfPages(Array.from({ length: 12 }, (_, i) => "l" + i).join("\n"), 20, 5);
+  assert.deepEqual(many.map((p) => p.length), [5, 5, 2]);
+  assert.deepEqual(C.pdfPages("", 66, 42), []);
+  assert.deepEqual(C.pdfPages("αβγ δεζ ηθι", 7, 42), [["αβγ δεζ", "ηθι"]]);
+});
