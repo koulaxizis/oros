@@ -122,6 +122,13 @@
       "add.tag.yt-shorts": "Shorts only", "add.tag.yt-list": "Playlist", "add.tag.bridge": "Through your bridge",
       "add.needBridge": "{site} gives no feeds of its own. Set your own RSSHub or RSS-Bridge in the Reader's Settings, then add the page again.",
       "add.toSettings": "Settings",
+      "later.btn": "Keep this page in Read later", "later.loading": "Fetching the page…", "later.done": "Kept in Read later.",
+      "later.had": "Already in Read later.", "later.noText": "Kept in Read later (its text could not be read; open it from the link).",
+      "hl.mark": "Highlight:", "hl.withNote": "With a note", "hl.done": "Highlighted.", "hl.full": "The list of highlights is full.",
+      "hl.color.y": "Yellow", "hl.color.g": "Green", "hl.color.b": "Blue", "hl.color.p": "Pink",
+      "hl.title": "Highlight", "hl.colorLbl": "Colour", "hl.note": "Note", "hl.delete": "Delete", "hl.deleted": "Highlight deleted.",
+      "hl.all": "Highlights", "hl.none": "No highlights yet. Select words in an article to highlight them.",
+      "hl.copy": "Copy as Markdown", "hl.copied": "Copied.", "hl.toNotes": "Save to Notes", "hl.notesTitle": "Highlights from Reader",
       "page.btn": "Feed from a page without one", "page.needUrl": "Type the page's address first.",
       "page.title": "Feed from a page", "page.reading": "Reading the page…",
       "page.pick": "Which links are its articles? Pick the list that looks right.",
@@ -282,6 +289,13 @@
       "add.tag.yt-shorts": "Μόνο Shorts", "add.tag.yt-list": "Λίστα αναπαραγωγής", "add.tag.bridge": "Μέσω της γέφυράς σου",
       "add.needBridge": "Το {site} δεν δίνει δικά του feeds. Όρισε το δικό σου RSSHub ή RSS-Bridge στις Ρυθμίσεις του Αναγνώστη και πρόσθεσε ξανά τη σελίδα.",
       "add.toSettings": "Ρυθμίσεις",
+      "later.btn": "Κράτα αυτή τη σελίδα για αργότερα", "later.loading": "Λήψη της σελίδας…", "later.done": "Κρατήθηκε για αργότερα.",
+      "later.had": "Είναι ήδη στα «Για αργότερα».", "later.noText": "Κρατήθηκε για αργότερα (το κείμενό της δεν διαβάστηκε· άνοιξέ τη από τον σύνδεσμο).",
+      "hl.mark": "Επισήμανση:", "hl.withNote": "Με σημείωση", "hl.done": "Έγινε επισήμανση.", "hl.full": "Η λίστα επισημάνσεων γέμισε.",
+      "hl.color.y": "Κίτρινο", "hl.color.g": "Πράσινο", "hl.color.b": "Μπλε", "hl.color.p": "Ροζ",
+      "hl.title": "Επισήμανση", "hl.colorLbl": "Χρώμα", "hl.note": "Σημείωση", "hl.delete": "Διαγραφή", "hl.deleted": "Η επισήμανση διαγράφηκε.",
+      "hl.all": "Επισημάνσεις", "hl.none": "Δεν υπάρχουν ακόμα επισημάνσεις. Επίλεξε λέξεις σε ένα άρθρο για να τις επισημάνεις.",
+      "hl.copy": "Αντιγραφή ως Markdown", "hl.copied": "Αντιγράφηκε.", "hl.toNotes": "Αποθήκευση στις Σημειώσεις", "hl.notesTitle": "Επισημάνσεις από τον Αναγνώστη",
       "page.btn": "Feed από σελίδα που δεν έχει", "page.needUrl": "Γράψε πρώτα τη διεύθυνση της σελίδας.",
       "page.title": "Feed από σελίδα", "page.reading": "Διαβάζω τη σελίδα…",
       "page.pick": "Ποιοι σύνδεσμοι είναι τα άρθρα της; Διάλεξε τη λίστα που ταιριάζει.",
@@ -1702,7 +1716,7 @@
       openItem.loading = false;
       var feed = C.feedById(data, it.feed);
       if (bs[1]) { openItem.full = bs[1]; openItem.mode = "full"; }
-      else if (feed && feed.full === 1 && it.link && navigator.onLine) { loadFull(id); return; }
+      else if (((feed && feed.full === 1) || it.feed === LATER_FEED) && it.link && navigator.onLine) { loadFull(id); return; }
       renderReader();
     });
     var row = document.querySelector('.row[data-id="' + id + '"]');
@@ -1830,7 +1844,11 @@
       bar.appendChild(ba);
       bars.appendChild(bar);
     }
-    box.appendChild(articleFrame(it, feed, clean.html, images));
+    var fr = articleFrame(it, feed, clean.html, images);
+    wireMarks(fr, openItem.head || openItem.saved || it);
+    box.appendChild(fr);
+    if (!$("hl-bar")) { var hb = el("div", "hl-bar"); hb.id = "hl-bar"; hb.hidden = true; hb.setAttribute("role", "toolbar"); $("art").appendChild(hb); }
+    $("hl-bar").hidden = true;
   }
 
   // Second wall: an iframe with sandbox (no scripts, opaque origin, no
@@ -1877,18 +1895,302 @@
       "td,th{border:1px solid " + cssColor(p.border) + ";padding:4px 8px}hr{border:0;border-top:1px solid " + cssColor(p.border) + "}" +
       ".media{margin:0 0 18px;display:flex;flex-direction:column;gap:8px}.media audio{width:100%}" +
       ".dl,.embed a{font-family:'Nunito','Segoe UI',system-ui,sans-serif;font-size:14px}" +
-      ".embed{padding:10px 12px;border:1px solid " + cssColor(p.border) + ";border-radius:8px}";
+      ".embed{padding:10px 12px;border:1px solid " + cssColor(p.border) + ";border-radius:8px}" +
+      "mark.hl{color:inherit;border-radius:2px;cursor:pointer;padding:0 1px}mark.hl-y{background:rgba(250,204,21,.38)}" +
+      "mark.hl-g{background:rgba(74,222,128,.32)}mark.hl-b{background:rgba(96,165,250,.34)}mark.hl-p{background:rgba(244,114,182,.32)}";
     var doc = "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
       "<meta http-equiv=\"Content-Security-Policy\" content=\"" + csp + "\">" +
       "<meta name=\"referrer\" content=\"no-referrer\"><base target=\"_blank\">" +
       "<style>" + css + "</style></head><body dir=\"auto\">" + head + media + lead + body + "</body></html>";
     var fr = document.createElement("iframe");
     fr.className = "art-frame";
-    fr.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
+    // R3: allow-same-origin (still no scripts: no allow-scripts, CSP
+    // default-src 'none') so this page can read the selection and draw
+    // the highlights
+    fr.setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
     fr.setAttribute("referrerpolicy", "no-referrer");
     fr.setAttribute("title", it.title || t("app"));
     fr.srcdoc = doc;
     return fr;
+  }
+
+  // ---------- 9d. Highlights and notes (R3, READER-HL) ----------
+  // The article frame keeps sandbox without scripts; allow-same-origin
+  // lets this page (not the article) read the selection and draw the
+  // marks. A highlight stores the words, 40 characters before them,
+  // a colour and a note (core.js normMark), synced with the rest.
+  var HL_COLORS = ["y", "g", "b", "p"];
+  function oneLine(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  var HL_BLOCK = /^(p|div|li|h[1-6]|blockquote|pre|td|th|figcaption|section|article|header|dd|dt|tr|ul|ol|table|figure|br)$/;
+  // The frame's text with spaces folded, and where each character sits.
+  function hlText(body) {
+    var doc = body.ownerDocument, out = "", map = [], lastBlock = null, sp = true;
+    var w = doc.createTreeWalker(body, 4, null), n;
+    function blockOf(x) { for (var p = x.parentNode; p && p !== body; p = p.parentNode) if (HL_BLOCK.test(p.nodeName.toLowerCase())) return p; return body; }
+    while ((n = w.nextNode())) {
+      var b = blockOf(n), v = n.nodeValue;
+      if (b !== lastBlock && !sp && out) { out += " "; map.push([n, 0]); sp = true; }
+      lastBlock = b;
+      for (var i = 0; i < v.length; i++) {
+        var ch = v[i];
+        if (/\s/.test(ch)) { if (sp) continue; out += " "; map.push([n, i]); sp = true; }
+        else { out += ch; map.push([n, i]); sp = false; }
+      }
+    }
+    return { s: out, map: map };
+  }
+  function hlFind(tx, text, pre) {
+    var at = -1, i = tx.s.indexOf(text);
+    while (i >= 0) {
+      if (at < 0) at = i;
+      if (pre && tx.s.slice(Math.max(0, i - pre.length - 1), i).trim().slice(-pre.length) === pre) return i;
+      i = tx.s.indexOf(text, i + 1);
+    }
+    return at;
+  }
+  function hlWrap(doc, tx, start, len, mk) {
+    var parts = [], i;
+    for (i = start; i < start + len; i++) {
+      var m = tx.map[i];
+      var last = parts[parts.length - 1];
+      if (last && last.node === m[0]) last.end = m[1] + 1;
+      else parts.push({ node: m[0], start: m[1], end: m[1] + 1 });
+    }
+    parts.forEach(function (p) {
+      var node = p.node;
+      if (p.end < node.nodeValue.length) node.splitText(p.end);
+      if (p.start > 0) node = node.splitText(p.start);
+      var w = doc.createElement("mark");
+      w.className = "hl hl-" + mk.color;
+      w.setAttribute("data-h", mk.id);
+      w.title = mk.note || "";
+      node.parentNode.insertBefore(w, node);
+      w.appendChild(node);
+    });
+  }
+  function paintMarks(doc, itemId) {
+    var list = C.marksOf(data, itemId);
+    [].forEach.call(doc.querySelectorAll("mark[data-h]"), function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+    list.forEach(function (mk) {
+      var tx = hlText(doc.body), at = hlFind(tx, mk.text, mk.pre);
+      if (at >= 0) hlWrap(doc, tx, at, mk.text.length, mk);
+    });
+  }
+  function wireMarks(fr, it) {
+    fr.addEventListener("load", function () {
+      var doc;
+      try { doc = fr.contentDocument; } catch (e) { return; }
+      if (!doc || !doc.body) return;
+      paintMarks(doc, it.id);
+      var bar = $("hl-bar");
+      function check() {
+        var sel = doc.getSelection(), text = sel ? oneLine(sel.toString()) : "";
+        if (!sel || sel.isCollapsed || text.length < 2 || text.length > C.MARK_TEXT || !doc.body.contains(sel.anchorNode)) { hideBar(); return; }
+        showBar(function (color, withNote) {
+          var r = sel.getRangeAt(0), before = doc.createRange();
+          before.setStart(doc.body, 0);
+          before.setEnd(r.startContainer, r.startOffset);
+          var mk = C.addMark(data, { item: it.id, feed: it.feed || "", title: it.title || "", link: it.link || "",
+                                     text: text, pre: oneLine(before.toString()).slice(-40), color: color }, now());
+          sel.removeAllRanges();
+          hideBar();
+          if (!mk) { showToast(t("hl.full")); return; }
+          saveData();
+          paintMarks(doc, it.id);
+          if (withNote) markDialog(mk.id, function () { paintMarks(doc, it.id); });
+          else showToast(t("hl.done"));
+        });
+      }
+      function hideBar() { if (bar) bar.hidden = true; }
+      function showBar(fn) {
+        if (!bar) return;
+        bar.innerHTML = "";
+        bar.appendChild(el("span", "hl-lbl", t("hl.mark")));
+        HL_COLORS.forEach(function (c) {
+          var b = el("button", "hl-dot hl-" + c);
+          b.type = "button";
+          b.setAttribute("aria-label", t("hl.color." + c));
+          b.setAttribute("data-color", c);
+          b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+          b.addEventListener("click", function () { fn(c, false); });
+          bar.appendChild(b);
+        });
+        var nb = el("button", "link-btn", t("hl.withNote"));
+        nb.type = "button";
+        nb.id = "hl-note";
+        nb.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        nb.addEventListener("click", function () { fn("y", true); });
+        bar.appendChild(nb);
+        bar.hidden = false;
+      }
+      ["mouseup", "keyup", "touchend"].forEach(function (ev) { doc.addEventListener(ev, function () { setTimeout(check, 0); }); });
+      doc.addEventListener("click", function (e) {
+        var m = e.target && e.target.closest ? e.target.closest("mark[data-h]") : null;
+        if (!m || (doc.getSelection() && !doc.getSelection().isCollapsed)) return;
+        e.preventDefault();
+        markDialog(m.getAttribute("data-h"), function () { paintMarks(doc, it.id); });
+      }, true);
+    });
+  }
+  function markById(id) { var l = data.marks || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function markDialog(id, after) {
+    var mk = markById(id);
+    if (!mk) return;
+    var dlg = makeDialog("hl-dlg");
+    dlg.appendChild(el("h2", "dlg-title", t("hl.title")));
+    dlg.appendChild(el("blockquote", "hl-quote hl-" + mk.color, mk.text));
+    var cl = el("div", "dlg-lbl", t("hl.colorLbl"));
+    dlg.appendChild(cl);
+    var row = el("div", "inline");
+    var color = mk.color;
+    HL_COLORS.forEach(function (c) {
+      var b = el("button", "hl-dot hl-" + c + (c === color ? " on" : ""));
+      b.type = "button";
+      b.setAttribute("aria-label", t("hl.color." + c));
+      b.setAttribute("aria-pressed", c === color ? "true" : "false");
+      b.addEventListener("click", function () {
+        color = c;
+        [].forEach.call(row.children, function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+      });
+      row.appendChild(b);
+    });
+    dlg.appendChild(row);
+    var nl = el("label", "dlg-lbl", t("hl.note"));
+    nl.htmlFor = "hl-note-text";
+    dlg.appendChild(nl);
+    var ta = el("textarea");
+    ta.id = "hl-note-text";
+    ta.rows = 4;
+    ta.maxLength = C.MARK_NOTE;
+    ta.value = mk.note || "";
+    dlg.appendChild(ta);
+    var acts = el("div", "dlg-actions");
+    var del = button(t("hl.delete"), "danger", function () {
+      if (C.removeMark(data, id, now())) saveData();
+      dlg.close();
+      if (after) after();
+      showToast(t("hl.deleted"));
+    });
+    del.id = "hl-del";
+    acts.appendChild(del);
+    acts.appendChild(el("span", "spacer"));
+    acts.appendChild(button(t("dlg.cancel"), "", function () { dlg.close(); }));
+    var save = button(t("dlg.save"), "primary", function () {
+      if (C.changeMark(data, id, { note: ta.value, color: color }, now())) saveData();
+      dlg.close();
+      if (after) after();
+    });
+    save.id = "hl-save";
+    acts.appendChild(save);
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    ta.focus();
+  }
+  // Every highlight, by article, with Copy as Markdown and Save to Notes.
+  function marksDialog() {
+    var dlg = makeDialog("hls-dlg");
+    dlg.classList.add("wide");
+    dlg.appendChild(el("h2", "dlg-title", t("hl.all")));
+    var list = (data.marks || []).slice().sort(function (a, b) { return (b.at - a.at) || (a.id < b.id ? -1 : 1); });
+    var box = el("div", "hl-list");
+    function draw() {
+      box.innerHTML = "";
+      list = (data.marks || []).slice().sort(function (a, b) { return (b.at - a.at) || (a.id < b.id ? -1 : 1); });
+      if (!list.length) { box.appendChild(el("p", "dlg-hint", t("hl.none"))); return; }
+      var order = [], by = {};
+      list.forEach(function (h) { if (!by[h.item]) { by[h.item] = []; order.push(h.item); } by[h.item].push(h); });
+      order.forEach(function (item) {
+        var g = by[item].sort(function (a, b) { return (a.at - b.at) || (a.id < b.id ? -1 : 1); });
+        var sec = el("section", "hl-art");
+        var head = el("button", "link-btn hl-art-title", g[0].title || g[0].link || "");
+        head.type = "button";
+        head.addEventListener("click", function () {
+          dlg.close();
+          if (itemOf(item)) openSearchTarget({ item: item, feed: g[0].feed });
+          else if (g[0].link) window.open(g[0].link, "_blank", "noopener,noreferrer");
+        });
+        sec.appendChild(head);
+        g.forEach(function (h) {
+          var q = el("button", "hl-quote hl-" + h.color, h.text);
+          q.type = "button";
+          q.setAttribute("data-h", h.id);
+          q.addEventListener("click", function () { markDialog(h.id, draw); });
+          sec.appendChild(q);
+          if (h.note) sec.appendChild(el("p", "hl-note", h.note));
+        });
+        box.appendChild(sec);
+      });
+    }
+    draw();
+    dlg.appendChild(box);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("dlg.close"), "", function () { dlg.close(); }));
+    var cp = button(t("hl.copy"), "", function () {
+      var md = C.marksMarkdown(data.marks || []);
+      if (!md.trim()) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(function () { showToast(t("hl.copied")); }, function () {});
+    });
+    cp.id = "hl-copy";
+    acts.appendChild(cp);
+    var open = shellOpenAt();
+    if (open) {
+      var nt = button(t("hl.toNotes"), "primary", function () {
+        var md = C.marksMarkdown(data.marks || []);
+        if (!md.trim()) return;
+        dlg.close();
+        open("notes", { add: { title: t("hl.notesTitle"), text: md.slice(0, 100000) } });
+      });
+      nt.id = "hl-notes";
+      acts.appendChild(nt);
+    }
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  // R3: a page that is not in any feed, kept in Read later. It is an
+  // ordinary saved record (synced) under the fixed feed id LATER_FEED,
+  // which no subscription has; its text is stored as the article's
+  // full text on this device, other devices fetch it again on `Full`.
+  var LATER_FEED = "fpages0";
+  function readLater(url, title) {
+    var link = C.normUrl(url);
+    if (!link) return;
+    var id = C.itemId(LATER_FEED, link);
+    var open1 = function () { select("later"); openArticle(id); };
+    var had = C.savedById(data, id);
+    if (had) {
+      if (!had.later) updateSaved(id, function (rec) { rec.later = 1; });
+      showToast(t("later.had"));
+      open1();
+      return;
+    }
+    showToast(t("later.loading"));
+    getPage(link).then(function (r) {
+      var ex = null;
+      try { ex = window.orosFeedsExtract(r.text, r.url || link); } catch (e) { ex = null; }
+      return ex;
+    }, function () { return null; }).then(function (ex) {
+      if (C.savedById(data, id)) { open1(); return; }
+      var t0 = now();
+      var rec = { id: id, feed: LATER_FEED, title: (ex && ex.title) || title || link, link: link, date: t0, author: "",
+                  sum: ex ? C.textOf(ex.html).slice(0, 2000) : "", star: 0, later: 1, tags: [],
+                  m: Math.max(t0, (data.tombs["i:" + id] || 0) + 1) };
+      var n = C.normSaved(rec);
+      if (!n) return;
+      data.items.push(n);
+      if (ex) putBody({ id: fullKey(id), html: ex.html, base: ex.base || link, at: t0 });
+      saveData();
+      afterSaved();
+      showToast(ex ? t("later.done") : t("later.noText"));
+      open1();
+    });
   }
 
   // ---------- 9b. Full article ----------
@@ -2286,6 +2588,17 @@
       pageDialog(v);
     });
     other.insertBefore(bp, other.firstChild);
+    // R3: any page into Read later
+    var bl = el("button", "link-btn", t("later.btn"));
+    bl.type = "button";
+    bl.id = "add-later";
+    bl.addEventListener("click", function () {
+      var v = inp.value.trim();
+      if (!C.normUrl(v)) { status.className = "dlg-err"; status.textContent = t("page.needUrl"); inp.focus(); return; }
+      dlg.close();
+      readLater(v, "");
+    });
+    other.insertBefore(bl, bp.nextSibling);
     dlg.appendChild(other);
     var acts = el("div", "dlg-actions");
     var go = button(t("add.go"), "primary");
@@ -2672,6 +2985,9 @@
     });
     stf.id = "set-starter";
     more.appendChild(stf);
+    var hlb = button(t("hl.all") + ((data.marks || []).length ? " (" + data.marks.length + ")" : ""), "small", function () { dlg.close(); marksDialog(); });
+    hlb.id = "set-marks";
+    more.appendChild(hlb);
     dlg.appendChild(more);
     // STRUCT-4: one relay address for all of orOS, set in Settings ›
     // Connected services › orOS relay; Feeds shows it and links there.
@@ -3781,6 +4097,10 @@
       // .opml) → the OPML import (recFile hands a non-ZIP to notBundle)
       if (f && recFile) recFile.openFile(f);
       else if (f) opmlFromFile(f).catch(function () {});
+      return;
+    }
+    if (x.later && typeof x.later === "object" && typeof x.later.url === "string") {   // R3: Send to › Reader
+      if (C.normUrl(x.later.url)) readLater(x.later.url.slice(0, 2000), typeof x.later.title === "string" ? x.later.title : "");
       return;
     }
     if (x.add && typeof x.add === "object" && typeof x.add.url === "string") {

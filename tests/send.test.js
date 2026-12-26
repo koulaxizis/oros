@@ -52,7 +52,7 @@ test("the sheet offers installed apps only, never the sender, in ORDER", () => {
   assert.deepEqual(C.appsFor("text", text, ALL, "notes"),
     ["todo", "writer", "mail", "kanban", "whiteboard", "slides", "forms", "crm", "wiki", "diary", "mindmap", "prompter", "flashcards", "typing", "qr", "assistant", "texttools"]);
   assert.deepEqual(C.appsFor("text", text, ["writer", "mail", "calculator"], ""), ["writer", "mail"]);
-  assert.deepEqual(C.appsFor("link", { url: "https://a.b" }, ALL, "bookmarks"), ["notes", "todo", "writer", "mail", "kanban", "diary", "qr", "assistant"]);
+  assert.deepEqual(C.appsFor("link", { url: "https://a.b" }, ALL, "bookmarks"), ["notes", "todo", "writer", "mail", "kanban", "feeds", "diary", "qr", "assistant"]);
   assert.deepEqual(C.appsFor("items", { items: ["a"] }, ALL, ""), ["notes", "todo", "writer", "mail", "kanban", "whiteboard", "slides", "spreadsheet", "base", "forms", "wiki", "diary", "mindmap", "flashcards", "texttools"]);
   assert.deepEqual(C.appsFor("table", { rows: [["a"]] }, ALL, ""), ["writer", "mail", "spreadsheet", "texttools"]);
   assert.deepEqual(C.appsFor("text", { text: "" }, ALL, ""), []);
@@ -120,6 +120,7 @@ test("every receiver's app code takes the target it is sent", () => {
     mail: ["mail/mail.js", ["target.compose", "c.subject", "c.body"]],
     assistant: ["assistant/assistant.js", ["tg.ask"]],
     bookmarks: ["bookmarks/bookmarks.js", ["t.add"]],
+    feeds: ["feeds/feeds.js", ["x.later", "x.later.url"]],
     wiki: ["wiki/wiki.js", ["target.addArticle", "o.t", "o.x"]],
     spreadsheet: ["spreadsheet/spreadsheet.js", ["tg.newSheet", "p.rows", "p.sum"]],
     base: ["base/app.js", ["tg.newTable", "nt.rows", "nt.name"]],
