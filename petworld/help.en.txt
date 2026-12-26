@@ -6,6 +6,8 @@ The toolbar shows your pet's name (tap or click it to rename) and how many days 
 
 Tap or click the pet to pat it, or tap the ground to call it over. A sleeping pet lies under the old oak.
 
+On the desktop the pet can also be a Cat: choose `Classic` or `Cat` under the colours of its card. The Cat watches while you type, comes to a resting mouse pointer and bats at it, jumps at a fast flick and naps when things are quiet. It does none of this while an app is open, in full screen or in Sensitive work.
+
 ## Care and food
 - `Feed`: kibble is always free. Once you have garden food, you choose what to give: `Carrot` adds energy, `Strawberry` lots of joy, `Mushroom` and `Apple` both. Each pet has a favourite.
 - `Pat` cheers it up.

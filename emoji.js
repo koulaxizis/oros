@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — emoji.js (Emoji picker, shell component, v1.0.0)
+// orOS — emoji.js (Emoji picker, shell component, v1.1.0)
 // ------------------------------------------------------------
 // A shell component, like cliphist.js: it runs IN the shell document.
 // shell.js calls attach() once at boot and refresh() after a language
@@ -38,7 +38,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.0.0";
+  var VER = "1.1.0";
   var RECENT_KEY = "oros-emoji-recent";
   var MAX_RECENT = 32;
   var MAX_HITS = 200;
@@ -429,6 +429,15 @@
     close: close,
     isOpen: isOpen,
     toggle: function () { if (isOpen()) close(); else open(); },
+    // Π15 (command bar ":"): the emoji whose names match q, in the
+    // language of the shell → Promise<[{ e, name }]>; loads the list
+    // like the picker; nothing goes into Recent.
+    find: function (q, max) {
+      return loadData().then(function (d) {
+        var l = lang();
+        return search(d, q, max || 20).map(function (it) { return { e: it.e, name: nameOf(it, l) }; });
+      });
+    },
     refresh: function () { if (isOpen()) { close(); open(); } },
     // Settings › Languages for your texts changed the languages: the
     // next open reads the names again.

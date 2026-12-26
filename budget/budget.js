@@ -1583,7 +1583,12 @@
     return s;
   }
 
+  // MEM-SLOW (laptop tests 12-24): the shell's hidden bank run
+  // (?bankbg=1) drew the whole Overview (~5,000 nodes and its charts)
+  // in a frame nobody sees. In that run only the data work is done.
+  var BG_RUN = (function () { try { return /[?&]bankbg=1(&|$)/.test(location.search); } catch (e) { return false; } })();
   function renderAll() {
+    if (BG_RUN) { refreshPrices(); autoMatch(); return; }
     renderToolbar();
     renderAreaBar();
     renderTabs();
