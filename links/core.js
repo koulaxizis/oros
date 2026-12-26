@@ -1398,6 +1398,60 @@
     return pr ? JSON.parse(JSON.stringify(pr)) : null;
   }
 
+  // ---------- Own keys (OWNKEY-1) ----------
+  // The person's own API keys that apps keep on the device (Music's
+  // YouTube, Europeana and DPLA keys, shared with Television; Shelf's
+  // TMDB key) travel to the person's other devices in the synced slice
+  // "ownkeys" (oros-ownkeys-data), sealed with the sync passphrase
+  // (orosSync.vaultCrypto), so the sync blob carries each key encrypted
+  // twice and no storage or log ever holds it in clear.
+  //   { ver: 1, keys: { <name>: { m, d, s } } }
+  //   s  the sealed { n: name, k: key }; d = 1: removed everywhere
+  // Last writer wins per name by m (tie: the removal, then the larger
+  // canonical JSON), so merge is symmetric, idempotent and associative.
+  var OK_NAME_RE = /^[a-z]{2,20}$/, OK_MAX = 40, OK_SEAL_LEN = 16384, OK_KEY_LEN = 4096;
+  function okEntry(x) {
+    if (!x || typeof x !== "object" || !isInt(x.m) || x.m < 0) return null;
+    if (x.d === 1) return { m: x.m, d: 1, s: "" };
+    if (typeof x.s !== "string" || !x.s || x.s.length > OK_SEAL_LEN || !/^[\x20-\x7e]+$/.test(x.s)) return null;
+    return { m: x.m, d: 0, s: x.s };
+  }
+  function okMerge(A, B) {
+    var best = Object.create(null);
+    [A, B].forEach(function (d) {
+      var keys = d && typeof d === "object" && d.keys && typeof d.keys === "object" && !Array.isArray(d.keys) ? d.keys : null;
+      if (!keys) return;
+      Object.keys(keys).forEach(function (n) {
+        if (!OK_NAME_RE.test(n)) return;
+        var x = okEntry(keys[n]);
+        if (x && wins(x, best[n])) best[n] = x;
+      });
+    });
+    var out = {}, alive = 0;
+    Object.keys(best).sort(cmpStr).forEach(function (n) {
+      if (best[n].d === 1 || ++alive <= OK_MAX) out[n] = best[n];
+    });
+    return { ver: 1, keys: out };
+  }
+  // A key as this device's app holds it: { v, m } (m = 0 for a key saved
+  // before OWNKEY-1) or null. → what to do with the synced entry e:
+  //   "keep"  nothing (also: no sealer, nothing to say)
+  //   "open"  unseal e and take it (the synced copy is newer)
+  //   "put"   seal the local key into the slice (it is newer, or new)
+  //   "drop"  the key was removed on another device after this one set it
+  function okDecide(local, e, canSeal) {
+    var lm = local ? (isInt(local.m) && local.m > 0 ? local.m : 0) : -1;
+    if (!e) return local && canSeal ? "put" : "keep";
+    if (e.d === 1) {
+      if (local && lm > e.m) return canSeal ? "put" : "keep";
+      return local ? "drop" : "keep";
+    }
+    if (!local || e.m > lm) return canSeal ? "open" : "keep";
+    if (lm > e.m) return canSeal ? "put" : "keep";
+    return "keep";
+  }
+  function okKeyOk(v) { return typeof v === "string" && v.length > 0 && v.length <= OK_KEY_LEN; }
+
   var api = {
     EB_REDIRECTS: EB_REDIRECTS,
     ppStamp: ppStamp,
@@ -1406,7 +1460,8 @@
     validHost: validHost, normSite: normSite, siteParts: siteParts,
     normAcct: normAcct, merge: merge, live: live, find: find, checkKeys: checkKeys,
     extId: extId, checkReq: checkReq, okPHtml: okPHtml, PTEXT_BYTES: PTEXT_BYTES, rsPhoto: rsPhoto, photoType: photoType, RS_PHOTO_MAX: RS_PHOTO_MAX, keysFor: keysFor, rsRoute: rsRoute, rsCall: rsCall, utf8Len: utf8Len, relayTooBig: relayTooBig, RS_MAX: RS_MAX, RS_BYTES: RS_BYTES, RS_RELAY_BYTES: RS_RELAY_BYTES, SHOPIFY_Q: SHOPIFY_Q, CF_Q: CF_Q, query: query, apiUrl: apiUrl, authHeader: authHeader, extraHeaders: extraHeaders, probeReq: probeReq, cleanText: cleanText,
-    okEmail: okEmail
+    okEmail: okEmail,
+    OK_NAME_RE: OK_NAME_RE, OK_MAX: OK_MAX, okEntry: okEntry, okMerge: okMerge, okDecide: okDecide, okKeyOk: okKeyOk
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosLinksCore = api;
