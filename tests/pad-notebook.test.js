@@ -100,3 +100,23 @@ test("NOTEBOOK-1 Pad opens .ipynb as a notebook, in EN and EL", () => {
   assert.match(fs.readFileSync(path.join(__dirname, "../pad/core.js"), "utf8"), /ipynb: "json"/);
   assert.doesNotMatch(nbjs, /\.innerHTML = (?!MD\.render)/, "HTML only from notes/md.js");
 });
+
+test("the Python pack is Pyodide's five core files from oros-tools, checked by size and SHA-256", () => {
+  const d = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "packs.json"), "utf8"));
+  const p = d.packs.find((x) => x.id === "python");
+  assert.ok(p, "python pack");
+  assert.deepStrictEqual(p.apps, ["pad"]);
+  const names = p.hosted.map((h) => h.p.split("/").pop()).sort();
+  assert.deepStrictEqual(names, ["pyodide-lock.json", "pyodide.asm.mjs", "pyodide.asm.wasm", "pyodide.js", "python_stdlib.zip"]);
+  p.hosted.forEach((h) => {
+    assert.strictEqual(h.m, "tools");
+    assert.match(h.p, /^pyodide\/314\.0\.8\//);
+    assert.match(h.sha, /^[0-9a-f]{64}$/);
+    assert.ok(h.size > 0);
+  });
+  // the box takes Python, and serves Pyodide only from memory
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "pad", "runner.js"), "utf8");
+  assert.match(src, /m\.lang === "python"/);
+  assert.match(src, /https:\/\/pyodide\.invalid\//);
+  assert.doesNotMatch(src, /cdn\.jsdelivr/);
+});

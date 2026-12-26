@@ -241,6 +241,64 @@
         fetch("../vendor/sqljs/sql-wasm.wasm" + v).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
       ]).then(function (a) { libs = { sqljs: a[0], sqlwasm: a[1] }; return libs; });
     }
+    // Python (NOTEBOOK-1): the "python" pack of ../packs.json (Pyodide 314
+    // core from koulaxizis/oros-tools, kept in "oros-packs" after its size
+    // and SHA-256 were checked). pyState() says whether it is here and its
+    // size; pyLibs(onBytes) fetches what is missing (only after the person
+    // said yes) and reads the five files for the box.
+    var packsP = null, pyP = null, pyFilesP = null;
+    function packsApi() {
+      if (root.OrosPacks) return Promise.resolve(root.OrosPacks);
+      if (!packsP) packsP = U.loadScript("../packs.js", function () { return root.OrosPacks; }).then(function (P) { if (!P) throw new Error("packs"); return P; });
+      packsP.catch(function () { packsP = null; });
+      return packsP;
+    }
+    function pyFiles() {
+      if (!pyFilesP) pyFilesP = packsApi().then(function (P) {
+        return P.load().then(function (d) {
+          var pack = (d.packs || []).filter(function (x) { return x.id === "python"; })[0];
+          if (!pack) throw new Error("no python pack");
+          return P.files(pack).then(function (files) { if (files.length !== 5) throw new Error("python pack"); return { P: P, files: files }; });
+        });
+      });
+      pyFilesP.catch(function () { pyFilesP = null; });
+      return pyFilesP;
+    }
+    function pyState() {
+      return pyFiles().then(function (x) {
+        return x.P.held(x.files).then(function (set) {
+          var total = 0, have = 0;
+          x.files.forEach(function (f) { total += f.size; if (set.has(f.url)) have += f.size; });
+          return { have: have === total, total: total, missing: total - have };
+        });
+      });
+    }
+    function pyLibs(onBytes) {
+      if (pyP) return pyP;
+      pyP = pyFiles().then(function (x) {
+        return x.P.get(x.files, { onBytes: onBytes || function () {} }).then(function () {
+          var kept = x.P.kept();
+          if (kept.indexOf("python") === -1) { kept.push("python"); x.P.setKept(kept); }
+          function file(name, text) {
+            var f = x.files.filter(function (q) { return q.url.slice(-name.length - 1) === "/" + name; })[0];
+            if (!f) return Promise.reject(new Error(name));
+            // From the packs' cache itself (the service worker answers the
+            // same address from it too, but may not control this page yet).
+            var c = root.caches ? root.caches.open("oros-packs").then(function (k) { return k.match(f.url); }, function () { return null; }) : Promise.resolve(null);
+            return c.then(function (hit) { return hit || fetch(f.url); }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return text ? r.text() : r.arrayBuffer(); });
+          }
+          return Promise.all([file("pyodide.js", true), file("pyodide.asm.mjs", true), file("pyodide.asm.wasm"), file("python_stdlib.zip"), file("pyodide-lock.json", true)]);
+        }).then(function (a) { return { pyjs: a[0], asm: a[1], wasm: a[2], stdlib: a[3], lock: a[4] }; });
+      });
+      pyP.catch(function () { pyP = null; });
+      return pyP;
+    }
+    function prepFor(l, onBytes) {
+      if (l === "sql") return Promise.all([fetchLibs(), gatherTables()]).then(function (p) { return [{ sqljs: p[0].sqljs, sqlwasm: p[0].sqlwasm.slice(0) }, p[1]]; });
+      if (l === "python") return pyLibs(onBytes).then(function (L) { return [L, []]; });
+      return Promise.resolve([null, []]);
+    }
+
     var baseP = null;
     function baseCore() {
       if (root.OrosBaseCore) return Promise.resolve(root.OrosBaseCore);
@@ -465,7 +523,8 @@
     // never mix with the side panel's. run(code, onMsg) resolves when the
     // code is done (or stopped) with what it said; stop() ends the
     // worker and starts a fresh one; close() removes the box.
-    function kernel(l) {
+    function kernel(l, kopts) {
+      kopts = kopts || {};
       var f = null, ready = null, waiting = null, kseq = 0, kbusy = 0, tables = [];
       function ksend(m) { if (f && f.contentWindow) f.contentWindow.postMessage(m, "*"); }
       function onMsg(ev) {
@@ -486,14 +545,13 @@
       function w0(m) { if (waiting && waiting.run) { waiting.run.msgs.push(m); if (waiting.run.cb) waiting.run.cb(m); } }
       root.addEventListener("message", onMsg);
       function init() {
-        var prep = l === "sql" ? Promise.all([fetchLibs(), gatherTables()]) : Promise.resolve([null, []]);
-        ready = prep.then(function (p) {
+        ready = prepFor(l, kopts.onBytes).then(function (p) {
           tables = p[1] || [];
           return new Promise(function (resolve) {
             waiting = waiting || {};
             var go = function () {
               waiting.init = function (ok, why) { waiting.init = null; resolve({ ok: ok, why: why, tables: tables }); };
-              ksend({ op: "init", lang: l, libs: p[0] ? { sqljs: p[0].sqljs, sqlwasm: p[0].sqlwasm.slice(0) } : null, tables: tables });
+              ksend({ op: "init", lang: l, libs: p[0], tables: tables });
             };
             if (f) { go(); return; }
             waiting.hello = function () { waiting.hello = null; go(); };
@@ -538,6 +596,6 @@
         }
       };
     }
-    return { runMenu: runMenu, runNow: runNow, kernel: kernel };
+    return { runMenu: runMenu, runNow: runNow, kernel: kernel, pyState: pyState };
   };
 })(typeof window !== "undefined" ? window : this);

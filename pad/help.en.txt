@@ -71,7 +71,7 @@ Pad is an editor for plain text and code, in the spirit of Notepad++. It opens a
 - A Jupyter notebook (`.ipynb`) opens as a notebook: code cells and text cells (Markdown), each with its results under it. `New notebook…` in `More` starts one in JavaScript, SQL or Python.
 - [[Shift+Enter]] runs a cell and goes to the next, [[Ctrl+Enter]] runs it and stays. `Run all` runs every code cell from the top and stops at the first error; `Stop` ends a cell that runs too long. `Clear results` empties every cell's results.
 - JavaScript and SQL run in the same sealed box as `Run…`, one box per notebook: nothing in it can reach your orOS data, and variables stay from one cell to the next. SQL sees your open CSV tabs and Base tables as tables (copies: nothing of yours changes).
-- Python notebooks open, and you can edit them and read the results saved in them (text, tables and pictures). Running Python comes with the Python pack, which is not ready yet.
+- Python 3.14 runs on this device in the same kind of sealed box, with the standard library (`math`, `json`, `re`, `datetime`, `statistics` and the rest) but no extra packages such as numpy or pandas. The first time you run a Python cell, Pad asks to download the Python pack (13.5 MB, once, checked); after that Python runs without internet. `Settings` › `System` › `Tools` › `Without internet` shows the pack and removes it. Results saved in a Python notebook (text, tables and pictures) show even before you run it.
 - The results are saved in the file the way Jupyter saves them, so the notebook opens in Jupyter too. `Notebook` in the top bar shows the file as text and back. Pictures show only as PNG, JPEG, GIF or WebP; HTML and scripts in a result are never shown or run, only their plain text.
 
 ## Git

@@ -10,8 +10,9 @@
 // Code runs only when the person runs it, in a sealed box of its own
 // (pad/run.js kernel: run.html in <iframe sandbox="allow-scripts">, a
 // Worker, no orOS data): JavaScript, and SQL on the open CSV tabs and
-// Base tables (copies). Python notebooks open, can be edited and show
-// their saved results; running Python waits for the Python pack.
+// Base tables (copies), and Python 3.14 (Pyodide 314 core, the "python"
+// pack: downloaded once after the person's yes, size and SHA-256
+// checked, then offline; no packages beyond the standard library).
 // Everything from the file and from the box is shown with textContent;
 // Markdown goes through Notes' safe renderer (notes/md.js), as in Pad's
 // preview; pictures only as data: PNG/JPEG/GIF/WebP.
@@ -39,10 +40,31 @@
         writeT = setTimeout(function () { H.setText(tab, NB.serialize(nb)); }, 250);
       }
       function writeNow() { clearTimeout(writeT); H.setText(tab, NB.serialize(nb)); }
-      function canRun() { return lang === "javascript" || lang === "sql"; }
+      function canRun() { return lang === "javascript" || lang === "sql" || (lang === "python" && !!H.pyState); }
+      // Python's pack (about 13.5 MB) comes once, after a yes; then the
+      // cells run with no internet. null = the person said no.
+      function pyFirst() {
+        return H.pyState().then(function (st) {
+          if (st.have) return { go: true, total: 0 };
+          return H.ask(t("nb.pyGet"), t("nb.pyGetText", { mb: (st.missing / 1e6).toLocaleString(root.document.documentElement.lang || undefined, { maximumFractionDigits: 1 }) }), [{ label: t("nb.pyGetBtn"), value: "go", pri: true }])
+            .then(function (v) { return { go: v === "go", total: st.missing }; });
+        }, function () { return { go: true, total: 0 }; });
+      }
       function kernel() {
         if (kern) return Promise.resolve(kern);
-        if (!kernP) kernP = H.kernel(lang).then(function (k) { kern = k; kernP = null; return k; });
+        if (!kernP) {
+          kernP = (lang === "python" ? pyFirst() : Promise.resolve({ go: true, total: 0 })).then(function (a) {
+            if (!a.go) return null;
+            var got = 0;
+            return H.kernel(lang, {
+              onBytes: function (n) {
+                got += n;
+                if (a.total) setStatus(t("nb.pyDl", { p: Math.min(100, Math.round(100 * got / a.total)) }));
+              }
+            }).then(function (k) { kern = k; return k; });
+          });
+          kernP.then(function () { kernP = null; }, function () { kernP = null; });
+        }
         return kernP;
       }
       function setStatus(s) { if (statusEl) statusEl.textContent = s; }
@@ -72,7 +94,7 @@
         bar.appendChild(button(t("nb.addCode"), "chip", function () { addCell(nb.cells.length, "code"); }));
         bar.appendChild(button(t("nb.addText"), "chip", function () { addCell(nb.cells.length, "markdown"); }));
         box.appendChild(bar);
-        var note = el("p", "nb-note", canRun() ? t(lang === "sql" ? "nb.noteSql" : "nb.noteJs") : t("nb.notePy"));
+        var note = el("p", "nb-note", t(lang === "sql" ? "nb.noteSql" : lang === "python" ? "nb.notePy" : "nb.noteJs"));
         box.appendChild(note);
         statusEl = el("p", "nb-status");
         statusEl.setAttribute("role", "status");
@@ -257,6 +279,7 @@
         out.textContent = "";
         setStatus(t("nb.running"));
         return kernel().then(function (k) {
+          if (!k) return { cancelled: true, msgs: [] };
           return k.run(src, function (m) {
             // live lines while it runs; the cell's outputs are set at the end
             if (m.k === "out") out.appendChild(el("pre", "nb-o" + (m.lvl === "error" ? " err" : ""), String(m.text == null ? "" : m.text)));
@@ -264,6 +287,7 @@
         }).then(function (res) {
           wrap.classList.remove("nb-busy");
           if (!wrap.__all) { running = false; stopBtn.disabled = true; }
+          if (res.cancelled) { running = false; stopBtn.disabled = true; setStatus(""); wrap.querySelector(".nb-n").textContent = "[ ]"; return false; }
           if (res.fail) { setStatus(t("nb.fail", { why: res.fail })); wrap.querySelector(".nb-n").textContent = "[ ]"; return false; }
           count++;
           c.execution_count = res.stopped ? null : count;

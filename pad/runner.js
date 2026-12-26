@@ -180,11 +180,78 @@
       finish(t0);
     }
 
+    // Python (Pyodide 314 core, the "python" pack of oros-tools): Pad
+    // hands in the five files; they are served to Pyodide from memory
+    // under a name that is no address (BASE), so Pyodide never reaches a
+    // CDN and no other package can arrive. The person's own fetch()
+    // still goes out as in JavaScript.
+    var PY_BASE = "https://pyodide.invalid/", py = null, pyRun = null;
+    function initPy(L, done) {
+      var files = {
+        "pyodide.asm.wasm": [L.wasm, "application/wasm"],
+        "python_stdlib.zip": [L.stdlib, "application/zip"],
+        "pyodide-lock.json": [L.lock, "application/json"]
+      };
+      var realFetch = self.fetch.bind(self);
+      self.fetch = function (u, o) {
+        var s = String(u && u.url || u);
+        if (s.indexOf(PY_BASE) === 0) {
+          var f = files[s.slice(PY_BASE.length).split("?")[0]];
+          return f ? Promise.resolve(new Response(f[0], { headers: { "Content-Type": f[1] } }))
+            : Promise.reject(new Error("Not in the Python pack: " + s.slice(PY_BASE.length)));
+        }
+        return realFetch(u, o);
+      };
+      var u1 = blobOf(L.pyjs);
+      importScripts(u1);
+      URL.revokeObjectURL(u1);
+      var u2 = blobOf(L.asm);
+      import(u2).then(function (mod) {
+        URL.revokeObjectURL(u2);
+        return self.loadPyodide({
+          indexURL: PY_BASE, packageBaseUrl: PY_BASE, createPyodideModule: mod.default, fullStdLib: false,
+          stdout: function (t) { post({ k: "out", lvl: "log", text: t }); },
+          stderr: function (t) { post({ k: "out", lvl: "warn", text: t }); }
+        });
+      }).then(function (P) {
+        py = P;
+        // The last expression shows its repr, like a notebook.
+        P.runPython([
+          "from pyodide.code import eval_code_async as __oros_eval",
+          "async def __oros_run(src):",
+          "    r = await __oros_eval(src, globals(), filename=\"<cell>\")",
+          "    return None if r is None else repr(r)"
+        ].join("\n"));
+        pyRun = P.globals.get("__oros_run");
+        done(null);
+      }, function (e) { done(e); });
+    }
+    // A Python error as the person's lines: the traceback from the first
+    // frame of their code on (Pyodide's own frames left out).
+    function pyErr(e) {
+      var s = String(e && e.message || e), at = s.indexOf('  File "<cell>"');
+      if (at === -1) return s.trim();
+      return "Traceback (most recent call last):\n" + s.slice(at).replace(/\s+$/, "");
+    }
+    function runPy(code, t0) {
+      var p;
+      try { p = pyRun(code); } catch (e) { post({ k: "out", lvl: "error", text: pyErr(e) }); finish(t0); return; }
+      Promise.resolve(p).then(function (v) {
+        if (v != null) post({ k: "out", lvl: "result", text: String(v).length > MAX_TEXT ? String(v).slice(0, MAX_TEXT) + " …" : String(v) });
+        finish(t0);
+      }, function (e) { post({ k: "out", lvl: "error", text: pyErr(e) }); finish(t0); });
+    }
+
     var lang = "javascript";
     self.onmessage = function (ev) {
       var m = ev.data || {};
       if (m.op === "init") {
         lang = m.lang;
+        if (lang === "python") {
+          try { initPy(m.libs || {}, function (e) { post(e ? { k: "fail", text: String(e && e.message || e), id: 0 } : { k: "ready", id: 0 }); }); }
+          catch (e) { post({ k: "fail", text: String(e && e.message || e), id: 0 }); }
+          return;
+        }
         if (lang !== "sql") { post({ k: "ready", id: 0 }); return; }
         try {
           var url = blobOf(m.libs.sqljs);
@@ -202,7 +269,7 @@
       if (m.op === "run" && typeof m.code === "string") {
         cur = m.id || ++seq;
         var t0 = performance.now();
-        if (lang === "sql") runSql(m.code, t0); else runJs(m.code, t0);
+        if (lang === "sql") runSql(m.code, t0); else if (lang === "python") runPy(m.code, t0); else runJs(m.code, t0);
       }
     };
     return { show: show, errText: errText };
@@ -226,7 +293,7 @@
       if (ev.source !== win.parent) return;
       var m = ev.data;
       if (!m || typeof m !== "object") return;
-      if (m.op === "init" && (m.lang === "javascript" || m.lang === "sql")) { initMsg = m; start(); }
+      if (m.op === "init" && (m.lang === "javascript" || m.lang === "sql" || m.lang === "python")) { initMsg = m; start(); }
       else if (m.op === "run" && worker && typeof m.code === "string") worker.postMessage({ op: "run", id: m.id, code: m.code });
       else if (m.op === "stop") { stop(); up({ k: "stopped", id: m.id || 0 }); }
     });
