@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.02.03
+- **Transcriptions through orOS Gate while orOS is closed.** When Claude asks for a transcription (`transcribe`), stems or MIDI from Studio and orOS is closed, the request is no longer refused. It waits and runs when orOS opens.
+
 ## Version 11.02.02
 - **Top bar: less transparency in every look.** With less transparency on, the Islands look now shows solid islands, the middle one too, and the other bar looks no longer get a box in the middle.
 

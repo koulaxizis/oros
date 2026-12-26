@@ -16734,3 +16734,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Decisions:** Graphify rejected for good after two trials (54 runs, +10% tokens overall, only code review −20%).
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION (?v and sw.js left to the asset sync).
 - **Verified:** full `node --test tests/*.test.js`; new test `ISL-3` in `tests/smartbar.test.js`; Playwright Chromium computed styles of every look with and without less transparency, main vs branch. Not tested: real phone, Safari, Windows energy saver end to end.
+
+### 2026-12-26 — orOS 11.02.03 — Gate transcribe, stems and MIDI pass the closed check (GATE-NEWOPS, #1646)
+- **Why:** Open Mind Radio podcast work (Γλαρόλυκοι, Chris approved 2026-12-22): Gate `transcribe` (also via `gate_call`) on an .opus in Claude's folders, with orOS in a window that was not on screen, answered "Checked with orOS closed … designs new needs create as the first command" and nothing ran.
+- **Cause:** `transcribe`, `studio_stems`, `studio_to_midi` run as `edit_in_app` `designs: "new"` with one file-only command (Montage `transcribe`, Studio `stems`/`tomidi`, the apps' `NEW_OPS`). The relay's closed check `editCheck` (GATE-PL11) knew only `create` for `designs new`.
+- **Changes:** `relay/gate.js` `editCheck` takes the file-only commands (the one command of its list, `from` looked for in the copy of Claude's folders like `create`'s); list from the pack's `nw` (`assistant.js gateEditPack`) or `FILE_NEW_OPS` for older copies. `tests/gate-closed-check.test.js` GATE-NEWOPS (pins `FILE_NEW_OPS` to the apps' `NEW_OPS`). Relay change, Mail thread OK 2026-12-22.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** full `node --test tests/*.test.js` after merging main 11.02.02. Not tested: a live transcription through the deployed relay on Chris's PC.
