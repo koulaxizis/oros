@@ -9980,6 +9980,13 @@
     return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
   }
 
+  function sysAnswerInQuiet(N) {
+    try {
+      if (typeof N.silent !== "function" || !N.silent("system")) return false;
+      if (typeof window.__orosGameQuiet === "function" && window.__orosGameQuiet()) return false;
+      return document.visibilityState === "visible" && document.hasFocus();
+    } catch (e) { return false; }
+  }
   function notifySys(kind, text, ident) {
     var N = window.orosNotifs;
     if (N && typeof N.emit === "function" &&
@@ -10005,6 +10012,15 @@
         if (shown === null &&
             typeof N.getSetting === "function" && N.getSetting("enabled", true) &&
             typeof N.getAppToggle === "function" && N.getAppToggle("system")) {
+          N.transient({ ns: "system", title: "orOS", body: text });
+        } else if (shown !== null && sysAnswerInQuiet(N)) {
+          // A46 (Wave C, 2026-12-26): in quiet hours or a focus mode
+          // emit() keeps the line in the bell without a pop-up. When
+          // someone is at this orOS right now (window shown and
+          // focused), the line is the answer to what they just did
+          // (export done, sync failed): show it as a transient toast
+          // too. A hidden or unfocused orOS, or a game in Game mode,
+          // stays silent.
           N.transient({ ns: "system", title: "orOS", body: text });
         }
       }
@@ -16720,12 +16736,29 @@
     } catch (e4) {}
   }
 
+  // A22 (Wave C, 2026-12-26): what an app frame may use, said out
+  // loud. Chromium already lets a same-origin frame go fullscreen, keep
+  // the screen on and use the clipboard; Firefox and Safari need
+  // allowfullscreen and the allow list (Television fullscreen, Maps
+  // location and wake lock, Scan's camera, Studio's microphone). Every
+  // entry is 'self' (orOS's own origin), so a page that is not orOS
+  // never gets more; features left out keep the browser's default.
+  // Set before the frame first navigates (a policy is read then).
+  var FRAME_ALLOW = "fullscreen 'self'; screen-wake-lock 'self'; clipboard-read 'self'; clipboard-write 'self'; " +
+    "geolocation 'self'; camera 'self'; microphone 'self'; display-capture 'self'; web-share 'self'";
+  function frameAllow(frame) {
+    if (!frame || !frame.setAttribute) return;
+    frame.setAttribute("allow", FRAME_ALLOW);
+    frame.setAttribute("allowfullscreen", "");
+  }
+  try { frameAllow(frontFrame()); } catch (e) {}   // the static #app-frame of index.html
   var mtFrameSeq = 0;
   function mtNewFrame(side) {
     var f = document.createElement("iframe");
     f.name = "oros-app-" + (++mtFrameSeq) + "-" + Date.now().toString(36);   // own name: the browser's history never takes it for an older frame
     if (!side) f.id = "app-frame";
     f.setAttribute("title", "orOS application");
+    frameAllow(f);   // A22
     document.getElementById("oros-running").appendChild(f);
     cmdWireFrame(f);
     extWireFrame(f);

@@ -146,6 +146,9 @@ Protect your storage: if storage isn't protected, the browser may delete orOS da
 - `Clear history` (tap twice) removes every counted day. Turning counting off keeps what was counted until you clear it.
 - Only orOS is counted, not other programs or apps on the device, and not an app opened on its own with `?standalone`.
 
+### System health
+`System` opens with `System health`: one line for each thing orOS depends on here, with a dot for how it is doing (green fine, yellow worth a look, red needs you, empty circle off). It covers the orOS version and whether it works without internet, the space all apps share and the device's storage, sync (the last round, apps sync holds for you, the last backup copy in the cloud), files waiting to upload to the orOS disk, the link Claude uses (orOS Gate), memory, errors of the last day and the internet. A line with an arrow opens the page that fixes it. `Prepare a report` makes the report below; `Check again` reads everything once more. It only reads: nothing is changed or sent.
+
 ### Report a problem
 When something goes wrong, `System` › `Report a problem` makes one text file to send to whoever helps you. `Prepare the report` shows the whole file first: the orOS version, your browser and device, how sync and backups are set up here (the cloud's kind, never your account) and the last errors orOS noticed in any app. Your notes, files, names, addresses, passwords and keys are never in it, and orOS sends it nowhere. `Save file` saves it like any other file; on the orOS USB stick and in orOS Portable, `Save with this computer's logs` adds the computer's own logs and saves one file in the Downloads folder. `Clear the error list` starts the list again, for example before you try something once more.
 
