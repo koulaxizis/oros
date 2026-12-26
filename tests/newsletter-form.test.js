@@ -38,6 +38,7 @@ function fakeD1() {
       case S.countRows: return { first: { n: rows.filter((r) => r.k === a[0]).length } };
       case S.addRow: rows.push({ id: ++seq, k: a[0], kind: a[1], v: a[2], at: a[3] }); return {};
       case S.seenUnsub: return { first: rows.find((x) => x.k === a[0] && x.kind === "u" && x.v === a[1] && x.at > a[2]) || null };
+      case S.seenRow: return { first: rows.find((x) => x.k === a[0] && x.kind === a[1] && x.v === a[2] && x.at > a[3]) || null };
       case S.pull: return { all: rows.filter((r) => r.k === a[0] && r.id > a[1]).slice(0, a[2]).map((r) => ({ ...r })) };
       case S.ack: { const n = rows.length; for (let i = rows.length - 1; i >= 0; i--) if (rows[i].k === a[0] && rows[i].id <= a[1]) rows.splice(i, 1); return { meta: { changes: n - rows.length } }; }
       case S.dropRows: for (let i = rows.length - 1; i >= 0; i--) if (rows[i].k === a[0]) rows.splice(i, 1); return {};
@@ -81,8 +82,8 @@ test("form record: validated, synced with the list, merged with it", () => {
   assert.equal(d.lists[0].form.k, "abcdefgh12345678");
   assert.equal(model().lists[0].form, null);
   const s = { id: "sub-1" };
-  assert.match(C.unsubPath(d.lists[0], s), /^\/nl\/u\/abcdefgh12345678\/[a-z0-9]{11}$/);
-  assert.equal("nl-" + C.unsubPath(d.lists[0], s).split("/").pop(), C.token(d.lists[0], "sub-1"));
+  assert.match(C.unsubPath(d.lists[0], s), /^\/nl\/u\/abcdefgh12345678\/[a-z0-9]{11}\?p=1$/);
+  assert.equal("nl-" + C.unsubPath(d.lists[0], s).split("?")[0].split("/").pop(), C.token(d.lists[0], "sub-1"));
 });
 
 test("form HTML: no script, escaped, honeypot and list language", () => {
@@ -143,11 +144,21 @@ test("end to end: form on, a web sign-up becomes a pending subscriber, one-click
   assert.equal(n.src, "form");
   assert.equal(C.status(n), "pend");                                   // confirmation request next
   assert.equal(C.status(d.subs.find((s) => s.email === "old@x.gr")), "off");
+  // N8: "Pause for 3 months" on the page reaches the list's orOS, nobody leaves
+  assert.equal((await W.pub(C.unsubPath(d.lists[0], n), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "pref=pause" })).status, 200);
+  const t2 = await S.engine.checkInbox();
+  assert.equal(t2.p, 1);
+  assert.equal(t2.u, 0);
+  d = S.read();
+  const np = d.subs.find((s) => s.id === n.id);
+  assert.equal(C.status(np), "pend");
+  assert.ok(C.paused(np, Date.now()));
+  assert.equal(W.D.rows.length, 0, "acked");
   // the engine's next job is the confirmation request
   // (and issues now carry the one-click address)
   const l = d.lists[0];
   const bin = S.E.buildFor(C.normIssue({ id: "iss-1", m: 1, list: "list-1", subj: "S", fmt: "md", md: "Hi", st: "draft" }), l, n).bin;
-  assert.match(bin, new RegExp("List-Unsubscribe: <https://[^>]+" + C.unsubPath(l, n).replace(/\//g, "\\/") + ">"));
+  assert.match(bin, new RegExp("List-Unsubscribe: <https://[^>]+" + C.unsubPath(l, n).replace(/[\/?]/g, "\\$&") + ">"));
   // off: the relay forgets the list
   await S.E.formOff("list-1");
   assert.equal(S.read().lists[0].form, null);

@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.18.00: Newsletter: λιγότερα email αντί για διαγραφή</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.18.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: λιγότερα email αντί για διαγραφή.&lt;/b&gt; Η σελίδα διαγραφής κάθε τεύχους δίνει τώρα και τα &lt;code&gt;Το πολύ ένα τον μήνα&lt;/code&gt; και &lt;code&gt;Παύση για 3 μήνες&lt;/code&gt;. Η διαγραφή μένει ένα πάτημα μακριά και δουλεύει όπως πάντα. Όποιος διαλέξει ένα τον μήνα παίρνει μόνο το πρώτο τεύχος κάθε μήνα· όποιος είναι σε παύση δεν παίρνει τίποτα μέχρι να τελειώσει. Η επιλογή του φαίνεται στην καρτέλα του. Δες [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.18.00: Newsletter: λιγότερα email αντί για διαγραφή: Η σελίδα διαγραφής κάθε τεύχους δίνει τώρα και τα «Το πολύ ένα τον μήνα» και «Παύση για 3 μήνες». Η διαγραφή μένει ένα πάτημα μακριά και δουλεύει όπως πάντα. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.17.00: Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.17.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αρχεία: στήλες, δικά σου πλήκτρα και καλύτερος δεύτερος φάκελος.&lt;/b&gt; Η &lt;code&gt;Προβολή στηλών&lt;/code&gt; δείχνει τους φακέλους από πάνω σε στήλες και δεξιά μια προεπισκόπηση αυτού που διαλέγεις (το [[Alt+V]] πηγαίνει στην επόμενη προβολή). Τα δικά πλήκτρα των Αρχείων αλλάζουν στις Ρυθμίσεις › Σύστημα › Συντομεύσεις πληκτρολογίου, στο &lt;code&gt;Πλήκτρα στα Αρχεία&lt;/code&gt;, και με το [[Ctrl+L]] γράφεις διαδρομή φακέλου. Ο δεύτερος φάκελος ανταλλάζει πλευρές, δείχνει τον ίδιο φάκελο και κρατά δική του προβολή και ταξινόμηση. Δες [Αρχεία](help:a/files).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 10.96.00: Αρχεία: στήλες, δικά σου πλήκτρα και καλύτερος δεύτερος φάκελος: Η «Προβολή στηλών» δείχνει τους φακέλους από πάνω σε στήλες και δεξιά μια προεπισκόπηση αυτού που διαλέγεις (το [[Alt+V]] πηγαίνει στην επόμενη προβολή). https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 10.95.00: Η δραστηριότητα του Claude στην επιφάνεια εργασίας</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/10.95.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Η δραστηριότητα του Claude στην επιφάνεια εργασίας.&lt;/b&gt; Ένα νέο widget, &lt;code&gt;Δραστηριότητα Claude&lt;/code&gt;, εμφανίζεται όσο το orOS Gate είναι ανοιχτό: ό,τι περιμένει το ναι σου, με &lt;code&gt;Έγκριση&lt;/code&gt; και &lt;code&gt;Όχι τώρα&lt;/code&gt; (συνεχίζει να περιμένει στις Ρυθμίσεις· μια διαγραφή θέλει δύο πατήματα), οι 5 τελευταίες αλλαγές του Claude, η καθεμία με &lt;code&gt;Αναίρεση&lt;/code&gt;, ένας διακόπτης &lt;code&gt;Παύση αλλαγών του Claude&lt;/code&gt; και &lt;code&gt;Όλες οι αλλαγές&lt;/code&gt;. Η κάρτα Claude της πάνω μπάρας ανοίγει το ίδιο πάνελ και γράφει &lt;code&gt;Παύση&lt;/code&gt; όσο οι αλλαγές είναι σε παύση. Πρόσθεσέ το από τα Widgets… του μενού της επιφάνειας εργασίας.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 10.95.00: Η δραστηριότητα του Claude στην επιφάνεια εργασίας: Ένα νέο widget, «Δραστηριότητα Claude», εμφανίζεται όσο το orOS Gate είναι ανοιχτό: ό,τι περιμένει το ναι σου, με «Έγκριση» και «Όχι τώρα» (συνεχίζει να περιμένει στις Ρυθμίσεις· μια… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

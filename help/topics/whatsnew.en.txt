@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.18.00
+- **Newsletter: fewer e-mails instead of leaving.** The unsubscribe page in every issue now also offers `At most one a month` and `Pause for 3 months`. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).
+
 ## Version 11.17.00
 - **Newsletter: a warning before a book goes out under its fixed price.** When Publishing has books with a fixed price, `Check before sending` warns if a product in the issue costs less than the lowest price the law allows, or if a coupon gives more than 10% off. Nothing is blocked: you decide. See [Newsletter](help:a/newsletter).
 

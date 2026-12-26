@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.18.00: Newsletter: fewer e-mails instead of leaving</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.18.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: fewer e-mails instead of leaving.&lt;/b&gt; The unsubscribe page in every issue now also offers &lt;code&gt;At most one a month&lt;/code&gt; and &lt;code&gt;Pause for 3 months&lt;/code&gt;. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.17.00: Newsletter: a warning before a book goes out under its fixed price</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.17.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/10.96.00</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Files: columns, your own keys, and a better second folder.&lt;/b&gt; &lt;code&gt;Columns view&lt;/code&gt; shows the folders above in columns and a preview of what you pick on the right ([[Alt+V]] goes to the next view). Files' own keys can be changed in Settings › System › Keyboard shortcuts, under &lt;code&gt;Keys in Files&lt;/code&gt;, and [[Ctrl+L]] lets you type a folder path. The second folder can swap sides, show the same folder and keep its own view and order. See [Files](help:a/files).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 10.95.00: Claude activity on the desktop</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/10.95.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude activity on the desktop.&lt;/b&gt; A new desktop widget, &lt;code&gt;Claude activity&lt;/code&gt;, shows while orOS Gate is on: what waits for your yes, with &lt;code&gt;Approve&lt;/code&gt; and &lt;code&gt;Not now&lt;/code&gt; (it keeps waiting in Settings; a deletion asks you to press twice), Claude's last 5 changes, each with &lt;code&gt;Undo&lt;/code&gt;, a &lt;code&gt;Pause Claude's changes&lt;/code&gt; switch and &lt;code&gt;All changes&lt;/code&gt;. The top bar's Claude card opens the same panel and says &lt;code&gt;Paused&lt;/code&gt; while changes are paused. Add it from Widgets… on the desktop menu.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
