@@ -16846,7 +16846,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION; sw.js precache `atelier/meaning.js`, `atelier/photomeaning.js`, `atelier/restyle.js`, `atelier/templates-sets.js`; the Atelier script tags.
 - **Verified:** full `node --test tests/*.test.js` after merging main 11.10.00; wave 3 in Playwright Chromium (standalone, 360 px EL and 1280 px EN: Greek occasions first, Other style ×3, a palette, Undo, no errors or overflow); Playwright Chromium (LANG=C.UTF-8) with the real models at 360 px EL and 1280 px EN: template, icon and pack hits by meaning; inside the shell 9 real photos indexed in 3–11 s with the right first hit for every query (Greek through translation) and ≈ finding the near photos. Not tested: real phones, Safari, photos arriving through Dropbox.
 
-### 2026-12-25 — orOS 11.13.00 — Claude can replace a file with an uploaded one through the Gate (GATE-UPREP, #1669)
+### 2026-12-26 — orOS 11.13.00 — Claude can replace a file with an uploaded one through the Gate (GATE-UPREP, #1669)
 - **Why:** Chris 2026-12-24 18:04Z «Συμφωνώ, συνέχισε» on the Koulaxizis project's proposal: the daily inbox digests (up to ~47 KB) could only arrive as new files and piled up.
 - **Changes:** `files_write` with `upload` takes `mode: "replace"` with `if_version` (`claudefiles.js planWrite` replace step with `blob`, `run` writes it with `fs.write`): old file to Files' Trash, notified, Undo. Relay `fileChangeCheck` checks the copy's version (`fileHas`), `UPREP_MV` 111300 in `minVer`; files_upload and Assistant schema texts. Relay OK by the Mail thread at d4dc05bf.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
