@@ -171,7 +171,7 @@
       "eu.keyPh": "Paste your key",
       "eu.keySaved": "Key saved (paste a new one to change it)",
       "eu.getKey": "Get a free key at europeana.eu",
-      "eu.keyHint": "The key stays on this device, sealed, never synced and never sent anywhere but api.europeana.eu.",
+      "eu.keyHint": "The key is kept sealed. With sync on, it also reaches your other devices, encrypted with your sync passphrase. It is never sent anywhere but api.europeana.eu.",
       "eu.save": "Save key",
       "eu.saved": "Europeana key saved.",
       "eu.saveErr": "The key could not be saved on this device.",
@@ -196,7 +196,7 @@
       "dp.needKey": "DPLA needs your own free API key.",
       "dp.key": "Your DPLA API key",
       "dp.getKey": "How to get a free key (dp.la)",
-      "dp.keyHint": "The key stays on this device, sealed, never synced and never sent anywhere but api.dp.la.",
+      "dp.keyHint": "The key is kept sealed. With sync on, it also reaches your other devices, encrypted with your sync passphrase. It is never sent anywhere but api.dp.la.",
       "dp.saved": "DPLA key saved.",
       "dp.forgot": "DPLA key removed.",
       "dp.badKey": "DPLA did not accept the key (32 letters and digits). Check it in Settings › Sources.",
@@ -251,7 +251,7 @@
       "yt.badKey": "YouTube did not accept the key, or its daily limit is used up. Check it in Settings › Sources.",
       "yt.key": "Your YouTube Data API key (optional)",
       "yt.getKey": "How to get a free key (Google Cloud)",
-      "yt.keyHint": "With your own key, Search also finds music videos on YouTube. The key stays on this device, sealed, never synced and never sent anywhere but googleapis.com.",
+      "yt.keyHint": "With your own key, Search also finds music videos on YouTube. The key is kept sealed. With sync on, it also reaches your other devices, encrypted with your sync passphrase. It is never sent anywhere but googleapis.com.",
       "yt.saved": "YouTube key saved.",
       "yt.forgot": "YouTube key removed.",
       "em.dz": "Deezer",
@@ -586,7 +586,7 @@
       "eu.keyPh": "Επικόλλησε το κλειδί σου",
       "eu.keySaved": "Το κλειδί αποθηκεύτηκε (επικόλλησε νέο για αλλαγή)",
       "eu.getKey": "Πάρε δωρεάν κλειδί στο europeana.eu",
-      "eu.keyHint": "Το κλειδί μένει σε αυτή τη συσκευή, σφραγισμένο, δεν συγχρονίζεται και δεν πηγαίνει πουθενά αλλού εκτός από το api.europeana.eu.",
+      "eu.keyHint": "Το κλειδί φυλάγεται σφραγισμένο. Με τον συγχρονισμό ανοιχτό φτάνει και στις άλλες συσκευές σου, κρυπτογραφημένο με τη φράση συγχρονισμού. Δεν πηγαίνει ποτέ πουθενά αλλού εκτός από το api.europeana.eu.",
       "eu.save": "Αποθήκευση κλειδιού",
       "eu.saved": "Το κλειδί της Europeana αποθηκεύτηκε.",
       "eu.saveErr": "Το κλειδί δεν αποθηκεύτηκε σε αυτή τη συσκευή.",
@@ -611,7 +611,7 @@
       "dp.needKey": "Το DPLA θέλει το δικό σου δωρεάν κλειδί API.",
       "dp.key": "Το κλειδί σου API του DPLA",
       "dp.getKey": "Πώς παίρνεις δωρεάν κλειδί (dp.la)",
-      "dp.keyHint": "Το κλειδί μένει σε αυτή τη συσκευή, σφραγισμένο, δεν συγχρονίζεται και δεν πηγαίνει πουθενά αλλού εκτός από το api.dp.la.",
+      "dp.keyHint": "Το κλειδί φυλάγεται σφραγισμένο. Με τον συγχρονισμό ανοιχτό φτάνει και στις άλλες συσκευές σου, κρυπτογραφημένο με τη φράση συγχρονισμού. Δεν πηγαίνει ποτέ πουθενά αλλού εκτός από το api.dp.la.",
       "dp.saved": "Το κλειδί του DPLA αποθηκεύτηκε.",
       "dp.forgot": "Το κλειδί του DPLA αφαιρέθηκε.",
       "dp.badKey": "Το DPLA δεν δέχτηκε το κλειδί (32 γράμματα και αριθμοί). Έλεγξέ το στις Ρυθμίσεις › Πηγές.",
@@ -666,7 +666,7 @@
       "yt.badKey": "Το YouTube δεν δέχτηκε το κλειδί ή εξαντλήθηκε το ημερήσιο όριό του. Έλεγξέ το στις Ρυθμίσεις › Πηγές.",
       "yt.key": "Το κλειδί σου YouTube Data API (προαιρετικό)",
       "yt.getKey": "Πώς παίρνεις δωρεάν κλειδί (Google Cloud)",
-      "yt.keyHint": "Με το δικό σου κλειδί η Αναζήτηση βρίσκει και μουσικά βίντεο στο YouTube. Το κλειδί μένει σε αυτή τη συσκευή, σφραγισμένο, δεν συγχρονίζεται και δεν πηγαίνει πουθενά αλλού εκτός από το googleapis.com.",
+      "yt.keyHint": "Με το δικό σου κλειδί η Αναζήτηση βρίσκει και μουσικά βίντεο στο YouTube. Το κλειδί φυλάγεται σφραγισμένο. Με τον συγχρονισμό ανοιχτό φτάνει και στις άλλες συσκευές σου, κρυπτογραφημένο με τη φράση συγχρονισμού. Δεν πηγαίνει ποτέ πουθενά αλλού εκτός από το googleapis.com.",
       "yt.saved": "Το κλειδί του YouTube αποθηκεύτηκε.",
       "yt.forgot": "Το κλειδί του YouTube αφαιρέθηκε.",
       "em.dz": "Deezer",
@@ -1146,14 +1146,20 @@
   }
   // MU-SRC: which open sources this device asks (Settings › Sources).
   function srcOn(sk) { return prefs.soff.indexOf(sk) < 0; }
-  // The person's own Europeana and DPLA keys, read once from the sealed store.
-  var euKey = null, dpKey = null, ytKey = null;
+  // The person's own Europeana, DPLA and YouTube keys, from the sealed
+  // store; OWNKEY-1: read again when a sync round may have brought one
+  // entered on another device (or removed there).
+  var euKey = null, dpKey = null, ytKey = null, keysOff = null;
   function loadEuKey() {
     var L = window.OrosMusicLB;
     if (!L || typeof L.secret !== "function") return;
-    L.secret("europeana").then(function (k) { euKey = O && O.euKeyOk(k || "") ? k : null; if (euKey) renderKeepScroll(); });
-    L.secret("dpla").then(function (k) { dpKey = O && O.dpKeyOk(k || "") ? k : null; if (dpKey) renderKeepScroll(); });
+    L.secret("europeana").then(function (k) { var was = euKey; euKey = O && O.euKeyOk(k || "") ? k : null; if (euKey !== was) renderKeepScroll(); });
+    L.secret("dpla").then(function (k) { var was = dpKey; dpKey = O && O.dpKeyOk(k || "") ? k : null; if (dpKey !== was) renderKeepScroll(); });
     L.secret("youtube").then(function (k) { ytKey = C.ytKeyOk(k || "") ? k.trim() : null; });
+    if (!keysOff && typeof L.onSecrets === "function") {
+      keysOff = L.onSecrets(loadEuKey);
+      window.addEventListener("pagehide", function () { if (keysOff) keysOff(); keysOff = null; });
+    }
   }
   // Key sources: their key, check, sealed name, where to get one.
   var KEYS = {
