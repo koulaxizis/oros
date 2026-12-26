@@ -80,19 +80,25 @@ test("gamepad and palette: switches stay on this device", () => {
   assert.ok(!syncSrc.includes("oros-games-pad") && !syncSrc.includes("oros-games-cb"));
 });
 
-test("every game loads the controller and the palette", () => {
+test("every game loads the controller and the palette only when needed", () => {
   const root = path.join(__dirname, "..");
   const games = JSON.parse(fs.readFileSync(path.join(root, "apps.json"), "utf8")).apps
     .filter((a) => a.category === "Games").map((a) => a.id);
   assert.ok(games.length >= 50);
   for (const g of games) {
     const html = fs.readFileSync(path.join(root, g, "index.html"), "utf8");
-    assert.match(html, /gamekit\/gamepad\.js/, g);
-    assert.match(html, /gamekit\/palette\.js/, g);
-    if (g !== "gamecenter") {
-      assert.match(html, /gamekit\/palette\.css/, g);
-      // after the game's own stylesheet, so its colours win when switched on
-      assert.ok(html.indexOf("gamekit/palette.css") > html.indexOf("gamekit/layout.css"), g);
+    if (g === "gamecenter") {
+      // the switches need both APIs at once
+      assert.match(html, /gamekit\/gamepad\.js/, g);
+      assert.match(html, /gamekit\/palette\.js/, g);
+      continue;
     }
+    // QA first-open budget: one small loader, nothing else up front
+    assert.match(html, /<script src="\.\.\/gamekit\/extras\.js\?v=[^"]+"><\/script>/, g);
+    assert.ok(!/gamekit\/(gamepad\.js|palette\.js|palette\.css)/.test(html), g);
   }
+  const ex = fs.readFileSync(path.join(root, "gamekit", "extras.js"), "utf8");
+  for (const k of ['add("gamepad.js")', 'add("palette.css")', 'add("palette.js")', '"gamepadconnected"', 'get("oros-games-pad") === "0"', 'get("oros-games-cb") !== "1"']) assert.ok(ex.includes(k), k);
+  // the stylesheet goes last in <head>, so its colours win over the game's
+  assert.match(ex, /\(doc\.head \|\| doc\.documentElement\)\.appendChild\(n\)/);
 });

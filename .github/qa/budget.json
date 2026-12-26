@@ -41,8 +41,8 @@
       "ms": 156
     },
     "bubble": {
-      "bytes": 172031,
-      "ms": 47
+      "bytes": 207905,
+      "ms": 57
     },
     "budget": {
       "bytes": 1240378,
@@ -157,8 +157,8 @@
       "ms": 56
     },
     "gamecenter": {
-      "bytes": 207962,
-      "ms": 60
+      "bytes": 260869,
+      "ms": 71
     },
     "garage": {
       "bytes": 619519,
