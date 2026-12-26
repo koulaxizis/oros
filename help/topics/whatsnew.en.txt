@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.02.02
+- **Top bar: less transparency in every look.** With less transparency on, the Islands look now shows solid islands, the middle one too, and the other bar looks no longer get a box in the middle.
+
 ## Version 11.02.01
 - **Studio keeps as many projects as you like.** The limit of 50 projects is gone: new projects, templates and imports (also through orOS Gate) no longer stop at a number. What still counts is room: all of Studio's projects together stay within 3 MB on the device, and Studio says so before an import would go past it.
 
