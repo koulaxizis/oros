@@ -3137,7 +3137,7 @@ const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, m
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const UPREP_MV = 111300;                // GATE-UPREP: the orOS whose files_write replaces a file with an upload (11.13.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
-export const STUDIO_EXPORT_MV = 111700;         // SX3: the orOS whose Studio export knows chapters / episode / kbps / mono (set at stamp time)
+export const STUDIO_EXPORT_MV = 112400;         // SX3: the orOS whose Studio export knows chapters / episode / kbps / mono (set at stamp time)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
