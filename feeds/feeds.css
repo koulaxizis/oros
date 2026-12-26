@@ -704,3 +704,14 @@ blockquote.hl-quote { cursor: default; }
 .dg-item { text-align: left; overflow-wrap: anywhere; }
 .dg-feed { font-size: 13px; opacity: .75; }
 .dg-hide { font-size: 13px; }
+
+/* R6 translated titles */
+.row-title.tr::after { content: " ⇄"; opacity: .55; font-weight: 400; }
+
+/* R6 shared feed lists */
+.fs-list { max-height: 55vh; overflow: auto; }
+.fs-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.fs-row input { margin-top: 3px; flex-shrink: 0; }
+.fs-txt { display: flex; flex-direction: column; min-width: 0; }
+.fs-name { font-weight: 600; overflow-wrap: anywhere; }
+.fs-url { font-size: 12px; opacity: .7; overflow-wrap: anywhere; }

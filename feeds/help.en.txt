@@ -44,6 +44,9 @@ In `Add a feed`, type a page's address and press `Keep this page in Read later`,
 ### Highlights and notes
 Select words in an article and a bar appears under it: pick a colour to highlight them, or `With a note` to add a note too. Press a highlight to change its colour, write or change its note, or delete it. `Settings` › `Highlights` lists them all by article: open the article, `Copy as Markdown`, or `Save to Notes` to keep them as one note in [Notes](app:notes). Highlights sync to your other devices and appear again when you open the article there.
 
+### Titles in my language
+The translate button above the list (`Show titles in my language`) shows the titles written in another language in the language orOS is in, translated on this device with Mozilla's models, as in [Text Tools](app:texttools) › Translate. The first time for a language Reader says how big the download is; after that it works offline. Translated titles end in ⇄; hold the pointer over one to see the original. Press the button again to see the titles as written.
+
 ## Newsletters from Mail
 `Newsletters from Mail` (in `Add a feed`, in `Settings` and on the first screen) shows a folder of the [Mail](app:mail) app as a feed, for example one where a Mail rule puts your newsletters. Its messages become articles: star them, tag them, search them, mark them read here. Pictures are off until you allow them for that feed, so senders cannot tell you opened a message. `Open in Mail` opens the message in Mail.
 
@@ -70,6 +73,12 @@ If your server does not allow this (a browser page needs it to send CORS headers
 `Settings` › `YouTube subscriptions` brings the YouTube channels you subscribe to into the Reader, once. Sign in to Google in the small window; orOS reads your subscriptions (read only) and gives the access back to Google right away: nothing is kept, and nothing changes at YouTube. Tick the channels you want (all start ticked) and press `Subscribe`; with `Put them in a folder named “YouTube”` they go into that folder. The message that follows has `Undo`.
 
 Each channel becomes its public video feed, so new videos arrive like any article, with no Google account involved after the import. Channels you already follow here are left out. Google must have this enabled for orOS; if it answers 403, the service is not switched on yet. To use your own Google app id, set it in [Contacts](app:contacts) › `From an account` › `Use my own app id`.
+
+## Share your feeds
+`Settings` › `Share my feeds…`, or `Share` in a folder's `Edit` window, makes a link with the feeds' addresses and names (nothing you read or saved) through `Send to someone`. Whoever opens it sees the list, picks the feeds to follow and gets them in a folder of that name; the link also gives an OPML file for any other reader.
+
+## Dashboard and Automations
+The [Dashboard](app:today) can show how many articles are unread, how many wait in `Read later` and the new articles of each watched-words list; a line opens that list. In [Automations](app:automations), `When a new article arrives in Reader` (with a word, if you like) can, for example, put the article in [To-Do](app:todo): see the example `Article with a word to To-Do`. It counts new articles that arrive on this device, not the first articles of a feed you just added.
 
 ## Sync and backup
 Your subscriptions (Mail folders included), folders, tags, rules, saved articles, highlights and notes, read state and most settings sync between your devices through [orOS sync](help:t/sync). Downloaded articles stay on this device for 60 days (up to 200 per feed); text size, width and the open view stay here too. `Export OPML` and `Import OPML` in `Settings` move your feeds to or from other readers.

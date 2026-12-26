@@ -317,6 +317,15 @@
       renderTracks(c, env);
     } else if (env.k === "cal") {
       renderCal(c, env);
+    } else if (env.k === "feeds") {
+      var fu = el("ul", "items links");
+      d.i.forEach(function (it) {
+        var li = el("li");
+        li.appendChild(el("span", "", it.t || it.u));
+        li.appendChild(el("span", "u", it.u));
+        fu.appendChild(li);
+      });
+      c.appendChild(fu);
     } else if (env.k === "links") {
       var lu = el("ul", "items links");
       d.i.forEach(function (it) {

@@ -130,6 +130,12 @@
       "dg.asking": "Asking {name} about {n} unread articles…", "dg.from": "{n} unread articles, grouped by {name}. Check what matters in the articles themselves.",
       "dg.bad": "The answer could not be read. Try again.", "dg.markAll": "Mark them all read", "dg.marked": "{n} articles marked read.",
       "dg.hide": "Hide topics like this",
+      "trt.on": "Show titles in my language", "trt.off": "Show titles as written", "trt.title": "Titles in your language",
+      "trt.need": "Titles in {from} need the {from} → {to} translation models ({mb} MB, once). They are translated on this device; nothing is sent anywhere.",
+      "trt.get": "Download", "trt.getting": "Downloading…",
+      "fs.share": "Share", "fs.shareAll": "Share my feeds…", "fs.none": "There are no feeds to share here.", "fs.mine": "My feeds",
+      "fs.title": "Feeds someone shared", "fs.text": "{n} feeds of «{folder}». Pick the ones to follow; they go into a folder of that name.",
+      "fs.have": "you follow it", "fs.go": "Subscribe",
       "hl.mark": "Highlight:", "hl.withNote": "With a note", "hl.done": "Highlighted.", "hl.full": "The list of highlights is full.",
       "hl.color.y": "Yellow", "hl.color.g": "Green", "hl.color.b": "Blue", "hl.color.p": "Pink",
       "hl.title": "Highlight", "hl.colorLbl": "Colour", "hl.note": "Note", "hl.delete": "Delete", "hl.deleted": "Highlight deleted.",
@@ -303,6 +309,12 @@
       "dg.asking": "Ρωτάω το {name} για {n} αδιάβαστα άρθρα…", "dg.from": "{n} αδιάβαστα άρθρα, ομαδοποιημένα από το {name}. Έλεγξε ό,τι μετράει στα ίδια τα άρθρα.",
       "dg.bad": "Η απάντηση δεν διαβάστηκε. Δοκίμασε ξανά.", "dg.markAll": "Σημείωσέ τα όλα ως διαβασμένα", "dg.marked": "{n} άρθρα σημειώθηκαν ως διαβασμένα.",
       "dg.hide": "Κρύψε θέματα σαν αυτό",
+      "trt.on": "Τίτλοι στη γλώσσα μου", "trt.off": "Τίτλοι όπως γράφτηκαν", "trt.title": "Τίτλοι στη γλώσσα σου",
+      "trt.need": "Για τους τίτλους ({from}) χρειάζονται τα μοντέλα μετάφρασης {from} → {to} ({mb} MB, μία φορά). Μεταφράζονται σε αυτή τη συσκευή· τίποτα δεν στέλνεται πουθενά.",
+      "trt.get": "Λήψη", "trt.getting": "Λήψη…",
+      "fs.share": "Κοινοποίηση", "fs.shareAll": "Κοινοποίηση των feeds μου…", "fs.none": "Δεν υπάρχουν feeds για κοινοποίηση εδώ.", "fs.mine": "Τα feeds μου",
+      "fs.title": "Feeds που σου έστειλαν", "fs.text": "{n} feeds από «{folder}». Διάλεξε όσα θέλεις να ακολουθείς· μπαίνουν σε φάκελο με αυτό το όνομα.",
+      "fs.have": "το ακολουθείς", "fs.go": "Εγγραφή",
       "hl.mark": "Επισήμανση:", "hl.withNote": "Με σημείωση", "hl.done": "Έγινε επισήμανση.", "hl.full": "Η λίστα επισημάνσεων γέμισε.",
       "hl.color.y": "Κίτρινο", "hl.color.g": "Πράσινο", "hl.color.b": "Μπλε", "hl.color.p": "Ροζ",
       "hl.title": "Επισήμανση", "hl.colorLbl": "Χρώμα", "hl.note": "Σημείωση", "hl.delete": "Διαγραφή", "hl.deleted": "Η επισήμανση διαγράφηκε.",
@@ -592,6 +604,7 @@
         prefs.unread = p.unread === 0 ? 0 : 1;
         prefs.font = p.font === 1 || p.font === 3 ? p.font : 2;
         prefs.width = p.width === 1 || p.width === 3 ? p.width : 2;
+        prefs.trt = p.trt === 1 ? 1 : 0;   // R6: translate titles (this device)
         if (p.closed && typeof p.closed === "object") Object.keys(p.closed).forEach(function (k) { if (/^d[a-z0-9]+$/.test(k)) prefs.closed[k] = 1; });
       }
     } catch (e) {}
@@ -689,7 +702,7 @@
   // Merge a fetched feed into the store; prune what is old.
   function storeItems(feed, parsed) {
     var t0 = now();
-    var present = {}, puts = [], bodies = [], ruled = false, notes = [];
+    var present = {}, puts = [], bodies = [], ruled = false, notes = [], evs = [];
     var first = !Object.keys(heads).some(function (id) { return heads[id].feed === feed.id; });
     var wantNote = feed.notify === 1 || data.rules.some(function (r) { return r.notify; });
     var mailFeed = C.isMailFeed(feed);
@@ -710,6 +723,9 @@
                  old.date === h.date && JSON.stringify(old.enc) === JSON.stringify(h.enc) && !old.nobody === !h.nobody;
       heads[id] = h;
       if (!same) { puts.push(h); bodies.push({ id: id, html: it.html, base: it.link || feed.site || (mailFeed ? "" : feed.url) }); }
+      // R6: Automations' "new article" event; not the first fetch of a
+      // feed (its whole back list) and not old articles a feed re-sends
+      if (!old && !first && evs.length < EV_MAX && h.date >= t0 - 3 * DAY) evs.push(h);
       if (!old && (data.rules.length || wantNote)) {          // rules + notifications: new articles only
         var text = C.textOf(it.html);
         if (data.rules.length && applyRules(h, text)) ruled = true;
@@ -719,6 +735,7 @@
     });
     if (ruled) saveData();
     if (notes.length) notifyNew(notes);
+    if (evs.length) emitNew(feed, evs);
     var mine = Object.keys(heads).filter(function (id) { return heads[id].feed === feed.id; })
       .map(function (id) { return heads[id]; })
       .sort(function (a, b) { return (b.date - a.date) || (a.id < b.id ? -1 : 1); });
@@ -751,6 +768,19 @@
   // write the same key, so the synced inbox shows it once. At most
   // NOTE_MAX per fetch; the rest wait in the lists.
   var NOTE_MAX = 5;
+  // R6 (READER-R6): Automations' feeds.new, one signal per article; the
+  // key is the article's id, so devices that fetch the same article
+  // name the same run and the synced inbox runs it once (AUTO-3).
+  var EV_MAX = 20;
+  function emitNew(feed, list) {
+    var ev = null;
+    try { ev = window.parent && window.parent !== window ? window.parent.orosEvents : null; } catch (e) {}
+    if (!ev || typeof ev.emit !== "function") return;
+    list.forEach(function (h) {
+      var said = ((feed.title || "") + " · " + (h.title || "")).slice(0, 300);
+      setTimeout(function () { try { ev.emit("feeds.new", "feeds:" + h.id, said); } catch (e) {} }, 0);
+    });
+  }
   function notifyNew(list) {
     var n = null;
     try { n = window.parent && window.parent !== window ? window.parent.orosNotifs : null; } catch (e) {}
@@ -1182,6 +1212,19 @@
       c.all++;
     });
     counts = c;
+    todaySummary(c, wr);
+  }
+  // R6 (READER-R6): the counts for the Dashboard (feeds/today.js), on
+  // this device only; written when they change.
+  var TODAY_KEY = "oros-feeds-today", todayLast = "";
+  function todaySummary(c, wr) {
+    var later = data.items.filter(function (x) { return x.later; }).length;
+    var lists = wr.filter(function (r) { return c.rule[r.id] > 0; }).slice(0, 5)
+      .map(function (r) { return { id: r.id, name: r.name, n: c.rule[r.id] }; });
+    var sig = JSON.stringify([c.all, later, lists]);
+    if (sig === todayLast) return;
+    todayLast = sig;
+    try { localStorage.setItem(TODAY_KEY, JSON.stringify({ v: 1, at: now(), unread: c.all, later: later, lists: lists })); } catch (e) {}
   }
   function selKind() {
     var p = prefs.sel.slice(0, 2);
@@ -1490,6 +1533,18 @@
       dg.addEventListener("click", function () { digestDialog(listItems()); });
       tools.appendChild(dg);
     }
+    if (items.length) {
+      var tb = svgBtn("icon-btn sm" + (prefs.trt ? " on" : ""), UI.lang, prefs.trt ? t("trt.off") : t("trt.on"));
+      tb.id = "trt-btn";
+      tb.setAttribute("aria-pressed", prefs.trt ? "true" : "false");
+      tb.addEventListener("click", function () {
+        prefs.trt = prefs.trt ? 0 : 1;
+        savePrefs();
+        trAsked = {};
+        renderList();
+      });
+      tools.appendChild(tb);
+    }
     if (items.length && readHost()) {
       var la = svgBtn("icon-btn sm", UI.listen, t("ls.all"));
       la.id = "listen-all";
@@ -1536,6 +1591,7 @@
     if (search && search.q && !search.hits) foot.appendChild(el("p", "hint", t("search.text")));
     watchSearchFoot(foot);
     watchScroll();
+    if (prefs.trt) translateTitles(items.slice(0, shown));
   }
 
   // ---------- 8b. Search bar ----------
@@ -1635,7 +1691,10 @@
     if (showFeed) top.appendChild(el("span", "row-feed", feed ? feed.title : C.siteOf(it.link)));
     top.appendChild(el("time", "row-date", ago(it.date)));
     mid.appendChild(top);
-    mid.appendChild(el("span", "row-title", it.title || "…"));
+    var tt = el("span", "row-title", it.title || "…");
+    var tr = prefs.trt && trTitles[it.id];
+    if (tr && tr.src === it.title) { tt.textContent = tr.text; tt.title = it.title; tt.classList.add("tr"); }
+    mid.appendChild(tt);
     var snip = it.snip !== undefined ? it.snip : (it.sum || "").slice(0, 240);
     if (snip && snip !== it.title) mid.appendChild(el("span", "row-snip", snip));
     b.appendChild(mid);
@@ -2368,6 +2427,166 @@
     openArticle(id);
     listenOpen();
   }
+  // ---------- R6: titles in the reader's language (READER-R6) ----------
+  // On this device, with the shared translation engine (Mozilla's
+  // models, translate/engine.js): titles of the rows on screen whose
+  // language is not orOS's are translated and shown in its place (the
+  // original as the row's tooltip). Only directions whose models are on
+  // this device run by themselves; a missing one is asked for once, with
+  // its size. Nothing is stored or synced: the translations live in
+  // this window (trTitles, at most 2000).
+  var trTitles = {}, trCount = 0, trBusy = false, trAgain = false, trAsked = {};
+  function trEngine() {
+    if (window.OrosTranslate) return Promise.resolve(window.OrosTranslate);
+    return new Promise(function (resolve, reject) {
+      var v = window.orosI18n && window.orosI18n.ver, s = document.createElement("script");
+      s.src = "../translate/engine.js" + (v ? "?v=" + encodeURIComponent(v) : "");
+      s.onload = function () { if (window.OrosTranslate) resolve(window.OrosTranslate); else reject(new Error("load")); };
+      s.onerror = function () { reject(new Error("load")); };
+      document.head.appendChild(s);
+    });
+  }
+  function translateTitles(items) {
+    if (trBusy) { trAgain = true; return; }
+    var to = String(LANG || "en").split("-")[0];
+    var todo = items.filter(function (h) { return h.title && !(trTitles[h.id] && trTitles[h.id].src === h.title); }).slice(0, 60);
+    if (!todo.length) return;
+    trBusy = true;
+    trEngine().then(function (E) {
+      var by = {};
+      todo.forEach(function (h) {
+        var from = E.detect(h.title);
+        if (from && from !== to) (by[from] = by[from] || []).push(h);
+        else trTitles[h.id] = { src: h.title, text: h.title };   // already in the reader's language
+      });
+      return Object.keys(by).reduce(function (p, from) {
+        return p.then(function () {
+          return E.status(from, to).then(function (st) {
+            if (!st.legs) return;
+            if (!st.ok) { trOffer(E, from, to, st); return; }
+            var list = by[from];
+            return E.translateMany(list.map(function (h) { return h.title; }), { from: from, to: to, engine: "bergamot" }).then(function (res) {
+              list.forEach(function (h, i) {
+                var x = res[i] && res[i].text;
+                if (x) trTitles[h.id] = { src: h.title, text: oneLine(x).slice(0, 300) };
+              });
+              trPaint(list);
+            });
+          });
+        }).catch(function () {});
+      }, Promise.resolve());
+    }).catch(function () { showToast(t("tr.fail")); prefs.trt = 0; savePrefs(); renderList(); }).then(function () {
+      trBusy = false;
+      if (Object.keys(trTitles).length > 2000) trTitles = {};
+      if (trAgain) { trAgain = false; if (prefs.trt) renderList(); }
+    });
+  }
+  function trPaint(list) {
+    list.forEach(function (h) {
+      var tr = trTitles[h.id];
+      var n = document.querySelector('.row[data-id="' + h.id + '"] .row-title');
+      if (!n || !tr || tr.text === h.title) return;
+      n.textContent = tr.text;
+      n.title = h.title;
+      n.classList.add("tr");
+    });
+  }
+  // A direction without its models: ask once per language and window.
+  function trOffer(E, from, to, st) {
+    if (trAsked[from] || document.querySelector("dialog[open]")) return;
+    trAsked[from] = 1;
+    var dlg = makeDialog("trt-dlg");
+    dlg.appendChild(el("h2", "dlg-title", t("trt.title")));
+    dlg.appendChild(el("p", "dlg-hint", t("trt.need", { from: E.name(from, LANG), to: E.name(to, LANG), mb: st.mb })));
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("dlg.cancel"), "", function () { dlg.close(); }));
+    var go = button(t("trt.get"), "primary", function () {
+      go.disabled = true;
+      go.textContent = t("trt.getting");
+      E.install(from, to, { progress: function () {}, cancelled: function () { return !dlg.open; } }).then(function () {
+        dlg.close();
+        renderList();
+      }, function () {
+        dlg.close();
+        showToast(t("tr.fail"));
+      });
+    });
+    go.id = "trt-get";
+    acts.appendChild(go);
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  // ---------- R6: a list of feeds by link (READER-R6) ----------
+  // "Send to someone" (share/kinds.js kind "feeds"): the addresses and
+  // names of a folder's feeds (or all), inside the link itself; the
+  // receiver picks which to follow (subscribeDialog). Mail feeds stay
+  // home (they are not web addresses).
+  function shareHost() {
+    try { return window.parent !== window && window.parent.orosShare ? window.parent.orosShare : null; } catch (e) { return null; }
+  }
+  function shareFeeds(folderId) {
+    var api = shareHost();
+    if (!api) return;
+    var d = folderId ? C.folderById(data, folderId) : null;
+    var items = data.feeds.filter(function (f) { return (!folderId || f.folder === folderId) && !C.isMailFeed(f) && /^https?:/i.test(f.url); })
+      .slice(0, 200).map(function (f) { return { u: f.url, t: f.title }; });
+    if (!items.length) { showToast(t("fs.none")); return; }
+    api.open({ kind: "feeds", data: { t: d ? d.name : t("fs.mine"), i: items } });
+  }
+  // { subscribe: { folder, items: [{ url, title }] } } from a shared link.
+  function subscribeDialog(o) {
+    var list = (Array.isArray(o.items) ? o.items : []).slice(0, 200).map(function (x) {
+      var url = x && typeof x.url === "string" ? C.normUrl(x.url) : "";
+      return url ? { url: url, title: oneLine(x.title).slice(0, 200) || C.siteOf(url) } : null;
+    }).filter(Boolean);
+    if (!list.length) return;
+    var folder = oneLine(o.folder).slice(0, 60);
+    var dlg = makeDialog("fs-dlg");
+    dlg.classList.add("wide");
+    dlg.appendChild(el("h2", "dlg-title", t("fs.title")));
+    dlg.appendChild(el("p", "dlg-hint", t("fs.text", { n: list.length, folder: folder || t("fs.mine") })));
+    var box = el("div", "fs-list");
+    var checks = [];
+    list.forEach(function (x, i) {
+      var have = !!C.feedById(data, C.feedId(x.url));
+      var row = el("label", "fs-row");
+      var cb = el("input");
+      cb.type = "checkbox";
+      cb.checked = !have;
+      cb.disabled = have;
+      cb.id = "fs-" + i;
+      row.appendChild(cb);
+      var txt = el("span", "fs-txt");
+      txt.appendChild(el("span", "fs-name", x.title + (have ? " · " + t("fs.have") : "")));
+      txt.appendChild(el("span", "fs-url", x.url));
+      row.appendChild(txt);
+      box.appendChild(row);
+      checks.push(cb);
+    });
+    dlg.appendChild(box);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("dlg.cancel"), "", function () { dlg.close(); }));
+    var go = button(t("fs.go"), "primary", function () {
+      var pick = list.filter(function (x, i) { return checks[i].checked && !checks[i].disabled; })
+        .map(function (x) { return { url: x.url, title: x.title, site: "", folder: folder }; });
+      dlg.close();
+      if (!pick.length) return;
+      if (C.MAX_FEEDS - data.feeds.length <= 0) { showToast(t("add.limit")); return; }
+      var ids = addFeedList(pick).ids;
+      saveData();
+      showToast(t("add.doneN", { n: ids.length }));
+      renderAll();
+      refresh(ids, false);
+    });
+    go.id = "fs-go";
+    acts.appendChild(go);
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
   // ---------- R5: the daily digest (READER-R5) ----------
   // The unread articles of the list (last 24 hours, or the newest 60)
   // go to the user's own AI (the Assistant's choice, as Summarise);
@@ -3085,6 +3304,11 @@
         select("all");
       });
     }));
+    if (shareHost()) {
+      var sh = button(t("fs.share"), "", function () { dlg.close(); shareFeeds(d.id); });
+      sh.id = "folder-share";
+      acts.appendChild(sh);
+    }
     acts.appendChild(button(t("dlg.save"), "primary", function () {
       var cur = C.folderById(data, d.id);
       var nv = name.value.replace(/\s+/g, " ").trim().slice(0, 60);
@@ -3157,6 +3381,11 @@
     });
     stf.id = "set-starter";
     more.appendChild(stf);
+    if (shareHost() && data.feeds.length) {
+      var shb = button(t("fs.shareAll"), "small", function () { dlg.close(); shareFeeds(""); });
+      shb.id = "set-share";
+      more.appendChild(shb);
+    }
     var hlb = button(t("hl.all") + ((data.marks || []).length ? " (" + data.marks.length + ")" : ""), "small", function () { dlg.close(); marksDialog(); });
     hlb.id = "set-marks";
     more.appendChild(hlb);
@@ -4271,6 +4500,13 @@
       else if (f) opmlFromFile(f).catch(function () {});
       return;
     }
+    if (typeof x.view === "string" && /^(all|star|later|r:r[a-z0-9]{6,24})$/.test(x.view)) {   // R6: the Dashboard's lines
+      select(x.view);
+      validSel();
+      renderAll();
+      return;
+    }
+    if (x.subscribe && typeof x.subscribe === "object") { subscribeDialog(x.subscribe); return; }   // R6: a shared list of feeds
     if (x.later && typeof x.later === "object" && typeof x.later.url === "string") {   // R3: Send to › Reader
       if (C.normUrl(x.later.url)) readLater(x.later.url.slice(0, 2000), typeof x.later.title === "string" ? x.later.title : "");
       return;
