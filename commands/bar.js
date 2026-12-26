@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — commands/bar.js (command bar, shell side, v1.5.0)
+// orOS — commands/bar.js (command bar, shell side, v1.6.0)
 // Loaded by shell.js on first use (with commands/core.js and
 // calendar/quickadd.js), never at boot. A small bar in the middle of
 // the screen, over whatever is open (Ctrl+Alt+Shift+K):
@@ -31,7 +31,8 @@
 //   function () → Promise<null | { rows: [{ title, time, text, late,
 //   app, open() }], all() }>, closed(acted),
 //   full: true = fill the window (the Quick window), caret: true = the
-//   caret at the end of text instead of selecting it (1.4.0) }
+//   caret at the end of text instead of selecting it (1.4.0),
+//   voice: null | function () (1.6.0, VCMD-1: a microphone button) }
 // closed(true) after a row ran, closed(false) when dismissed.
 //
 // Prefixes (1.5.0, Π15, Chris 2026-12-22 «Ναι, όπως στο σχέδιο»): a
@@ -59,6 +60,18 @@
 // ============================================================
 (function (root) {
   "use strict";
+
+  function micSvg() {
+    var NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg");
+    [["width", "20"], ["height", "20"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2.2"],
+     ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { s.setAttribute(a[0], a[1]); });
+    [["rect", { x: 9, y: 2, width: 6, height: 12, rx: 3 }], ["path", { d: "M5 11a7 7 0 0 0 14 0" }], ["line", { x1: 12, y1: 18, x2: 12, y2: 22 }]].forEach(function (p) {
+      var e = document.createElementNS(NS, p[0]);
+      Object.keys(p[1]).forEach(function (k) { e.setAttribute(k, String(p[1][k])); });
+      s.appendChild(e);
+    });
+    return s;
+  }
 
   // ---------- Model (pure) ----------
   var PREFIX = { "/": "files", ">": "settings", ":": "emoji", "@": "time", "=": "calc", "?": "help" };
@@ -119,7 +132,7 @@
           unchip: "Remove «{m}»", on: "On", off: "Off", quick: "Quick settings", sw: "Enter switches",
           cpHint: "Enter copies", same: "same time as here", zAhead: "{d} ahead", zBehind: "{d} behind", h: "h", min: "min",
           nocalc: "Type a calculation, e.g. 12*3+4 or (120+80)*24%", typeMore: "Keep typing to search.",
-          nothing: "Nothing found." },
+          nothing: "Nothing found.", mic: "Say a command (Ctrl+Alt+Shift+/)" },
     el: { label: "Εντολή ή αναζήτηση", ph: "Γράψε μια εντολή ή εφαρμογή… π.χ. οδοντίατρος αύριο 10",
           ask: "Ρώτα τον Βοηθό: «{q}»", none: "Δεν βρέθηκε τίποτα. Δοκίμασε «γάλα στη λίστα» ή «ξόδεψα 12€ καφές».",
           close: "Κλείσιμο", apps: "Εφαρμογές", recent: "Πρόσφατες εντολές", forget: "Καθαρισμός λίστας",
@@ -132,7 +145,7 @@
           unchip: "Αφαίρεση «{m}»", on: "Ενεργό", off: "Ανενεργό", quick: "Γρήγορες ρυθμίσεις", sw: "Το Enter αλλάζει",
           cpHint: "Το Enter αντιγράφει", same: "ίδια ώρα με εδώ", zAhead: "{d} μπροστά", zBehind: "{d} πίσω", h: "ώ.", min: "λεπ.",
           nocalc: "Γράψε μια πράξη, π.χ. 12*3+4 ή (120+80)*24%", typeMore: "Συνέχισε να γράφεις για αναζήτηση.",
-          nothing: "Δεν βρέθηκε τίποτα." }
+          nothing: "Δεν βρέθηκε τίποτα.", mic: "Πες μια εντολή (Ctrl+Alt+Shift+/)" }
   };
 
   var CSS = [
@@ -143,6 +156,8 @@
     "#oros-cmdbar .cb-field{display:flex;align-items:center;gap:8px;padding:0 0 0 12px;border-bottom:1px solid var(--border)}",
     "#oros-cmdbar input{box-sizing:border-box;flex:1;min-width:0;width:100%;min-height:52px;padding:0 16px 0 4px;border:none;",
     "background:transparent;color:var(--text);font:inherit;font-size:16px;outline:none}",
+    "#oros-cmdbar .cb-mic{flex:none;width:52px;min-height:52px;border:none;background:transparent;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;justify-content:center}",
+    "#oros-cmdbar .cb-mic:hover,#oros-cmdbar .cb-mic:focus-visible{color:var(--accent)}",
     "#oros-cmdbar .cb-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;max-width:45%;padding:0 10px;",
     "border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--text);font:inherit;font-size:13px;cursor:pointer}",
     "#oros-cmdbar .cb-chip b{color:var(--accent);font-weight:700}",
@@ -229,6 +244,17 @@
     chip.hidden = true;
     field.appendChild(chip);
     field.appendChild(input);
+    // 1.6.0 (VCMD-1): a microphone when the shell can listen; it closes
+    // the bar and the spoken line comes back into a new one.
+    if (host.voice) {
+      var mic = el("button", "cb-mic");
+      mic.type = "button";
+      mic.title = L.mic;
+      mic.setAttribute("aria-label", L.mic);
+      mic.appendChild(micSvg());
+      mic.addEventListener("click", function (e) { e.stopPropagation(); close(); host.voice(); });
+      field.appendChild(mic);
+    }
     card.appendChild(field);
     card.appendChild(list);
     box.appendChild(card);

@@ -3,6 +3,16 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.04.00
+- **Panoramas in Photo Lab.** `File › Panorama…` joins 2 to 12 overlapping photos taken turning around one spot into one wide picture: lined up by itself, the brightness evened out, the joins blended, cropped to a full rectangle.
+- **Photo Lab takes photos with your camera.** `File › Take from camera…` takes a photo with a camera on a USB cable through orOS Bridge 0.19 (Linux and orOS USB) and opens it as a new picture.
+- **Montage: keyframes on every setting.** Rotation, colour, filter strength, blur, border, corners, chroma key and title size, with Smooth, Speed up, Slow down and Hold between keys.
+- **Montage: multicam.** Pick up to four takes of the same moment, Montage lines them up by their sound, and you cut between the cameras while it plays (`All cameras`, keys 1 to 4). `To clips` turns the result back into ordinary clips.
+- **3D models in Files.** STL, OBJ, 3MF, glTF and GLB open in the Preview: turn, zoom and move them, and see their size in mm and the triangles.
+- **Magnifier.** [Settings › Accessibility › Magnifier](help:a/settings) (or [[Ctrl+Alt+Shift+=]] and Quick settings) makes the whole screen of orOS 1.5× to 8× bigger and follows the pointer, a finger, the keyboard focus and the text cursor.
+- **Voice commands.** Press [[Ctrl+Alt+Shift+/]] (or the microphone in the command bar) and say a command such as “open Budget”. Whisper writes it on this device and it appears in the command bar; [[Enter]] runs it.
+- **Computer games in the Game Center.** On orOS USB, orOS Portable and the orOS apps for Windows and Linux, the games you installed with Steam, Heroic (GOG, Epic, Amazon) or Lutris show in the Game Center and start with one click.
+
 ## Version 11.03.00
 - **Studio Pocket: make beats on your phone.** A beat screen inside Studio that opens by itself on a touch screen: 12 pads that play louder the higher you tap, the steps of one sound large, patterns A to H, swing, tap tempo and recording from the pads. Five new drum kits come with it: Boom, Trap, Lo-fi, House and Greek percussion (daouli, toumbeleki, def, zilia). The beat is MIDI on a drum track, so the full Studio opens it as it is. See [Studio](help:a/studio).
 

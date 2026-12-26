@@ -175,8 +175,167 @@
       var fc = normFc(o.fc);
       if (fc.length) it.fc = fc;                // reframe: the point kept in view
     }
+    if (k === "video" && tr === "main") {
+      var mc = normMc(o.mc, it);
+      if (mc) {                                 // multicam (MC-1): plays at normal speed, forwards
+        it.mc = mc; it.sp = 1; delete it.rv; delete it.sr;
+      }
+    }
     return it;
   }
+
+  // ---------- Multicam (MC-1, ΠΡΦ-6 wave B) ----------
+  // mc = { an: [{ src, off, len }], cut: [{ t, a }], au } on a Main video
+  // clip. an = the cameras ("angles"), 2-4; angle 0 is the clip's own
+  // file (off 0, its len), so a copy that predates multicam plays it as
+  // a plain video of angle 0. Times are on angle 0's file: the clip's
+  // in/out trim it, angle a shows file time t + off (off seconds, + = it
+  // started earlier). cut = from t on, angle a is shown (before the first
+  // cut: angle 0), sorted, one per t; au = the angle the sound comes
+  // from. Where an angle has no picture (outside its file) angle 0 shows.
+  var MC_MAX = 4, MC_CUTS = 500;
+  function normMc(v, it) {
+    var o = obj(v);
+    if (!o || !Array.isArray(o.an)) return null;
+    var an = [{ src: it.src, off: 0, len: it.len }];
+    o.an.slice(1, MC_MAX).forEach(function (x) {
+      var a = obj(x);
+      if (!a || !isVideo(a.src)) return;
+      var len = r3(num(a.len, 0, 0, MAX_DUR));
+      if (!(len >= MIN)) return;
+      an.push({ src: a.src, off: r3(num(a.off, 0, -MAX_DUR, MAX_DUR)), len: len });
+    });
+    if (an.length < 2) return null;
+    var byT = {};
+    (Array.isArray(o.cut) ? o.cut : []).slice(0, MC_CUTS * 2).forEach(function (x) {
+      var c = obj(x);
+      if (!c || !isNum(c.t) || !isInt(c.a) || c.a < 0 || c.a >= an.length) return;
+      var t = r3(clamp(c.t, 0, MAX_DUR));
+      byT[t] = { t: t, a: c.a };
+    });
+    var cut = [], shown = 0;
+    // a cut to the angle already shown changes nothing
+    Object.keys(byT).map(function (k) { return byT[k]; }).sort(function (a, b) { return a.t - b.t; }).forEach(function (c) {
+      if (c.a !== shown && cut.length < MC_CUTS) { cut.push(c); shown = c.a; }
+    });
+    return { an: an, cut: cut, au: isInt(o.au) && o.au >= 0 && o.au < an.length ? o.au : 0 };
+  }
+  // The angle shown at file time t (of angle 0).
+  function mcAngle(mc, t) {
+    var a = 0;
+    for (var i = 0; i < mc.cut.length && mc.cut[i].t <= t + 1e-9; i++) a = mc.cut[i].a;
+    return a;
+  }
+  // Does angle a have picture over [t0, t1] (angle 0 file times)?
+  function mcCovers(mc, a, t0, t1) {
+    var x = mc.an[a];
+    return t0 + x.off >= -1e-6 && t1 + x.off <= x.len + 1e-6;
+  }
+  // The cuts after cutting to angle a at file time t (a cut within half a
+  // frame at 60 fps is the same cut).
+  function mcCut(mc, t, a) {
+    var cut = mc.cut.filter(function (c) { return Math.abs(c.t - t) > 1 / 120; });
+    if (a !== null && a !== undefined) cut.push({ t: t, a: a });
+    return cut;
+  }
+  function hasMc(p) {
+    return Object.keys(p.items).some(function (k) { return !!p.items[k].mc; });
+  }
+  function vid(id, tag, n) { return String(id).slice(0, 34) + tag + n; }
+  // A project in which every multicam clip is plain clips, for the
+  // player, the export and the plans (framePlan, soundPlan): one muted
+  // Main clip per stretch of one angle, and its sound as an invisible
+  // clip of the sound angle on the Overlay row. o.grid = a multicam
+  // clip's id: show its angles side by side instead (o.max of them, the
+  // one shown at o.t framed), over a black card. Not stored, never synced.
+  var expCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  function expandMc(p, o) {
+    o = o || {};
+    if (!p || !hasMc(p)) return p;
+    if (!o.grid && expCache && expCache.has(p)) return expCache.get(p);
+    var q = Object.assign({}, p, { items: {} }), order = [];
+    Object.keys(p.items).forEach(function (k) { if (p.items[k].tr !== "main") q.items[k] = p.items[k]; });
+    var seq = mainSeq(p);
+    seq.forEach(function (s, si) {
+      var it = s.it, next = seq[si + 1];
+      if (!it.mc) { var c = Object.assign({}, it); q.items[c.id] = c; order.push(c.id); return; }
+      var mc = it.mc, dur = s.end - s.start;
+      // the sound
+      if (!it.mu && it.vol > 0) {
+        var sa = mc.an[mc.au], si0 = Math.max(it["in"], -sa.off), si1 = Math.min(it.out, sa.len - sa.off);
+        if (si1 - si0 >= MIN) {
+          var snd = {
+            id: vid(it.id, "s", 0), k: "video", tr: "ov", m: it.m, src: sa.src, len: sa.len, "in": r3(si0 + sa.off), out: r3(si1 + sa.off),
+            sp: 1, vol: it.vol, mu: false, at: s.start + (si0 - it["in"]), fi: Math.max(it.fi, s.tx), fo: Math.max(it.fo, next ? next.tx : 0),
+            op: 0, fit: "fit", rot: 0, fl: false, lk: it.lk, flt: "none", box: { x: 0, y: 0, w: 0.02, h: 0.02 }
+          };
+          if (mc.au === 0 && it.na) snd.na = it.na;
+          if (it.kf) {
+            var sk = si0 > it["in"] ? kfSplit(it, si0 - it["in"])[1] : it.kf;
+            snd.kf = sk.map(function (k) { return k.e ? { t: k.t, v: k.v, e: k.e } : { t: k.t, v: k.v }; });
+          }
+          q.items[snd.id] = snd;
+        }
+      }
+      if (o.grid === it.id) {
+        var card = { id: vid(it.id, "c", 0), k: "title", tr: "main", m: it.m, d: dur, fi: it.fi, fo: it.fo, tx: it.tx, op: 100, text: normText({}), bg: "#000000" };
+        q.items[card.id] = card; order.push(card.id);
+        var n = Math.min(mc.an.length, o.max || MC_MAX), now = isNum(o.t) ? o.t : -1;
+        var boxes = n <= 2 ? [{ x: 0, y: 0.25, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.25, w: 0.5, h: 0.5 }]
+          : [{ x: 0, y: 0, w: 0.5, h: 0.5 }, { x: 0.5, y: 0, w: 0.5, h: 0.5 }, { x: 0, y: 0.5, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }];
+        var ft = it["in"] + now - s.start, shown = now >= s.start && now < s.end ? mcAngle(mc, ft) : -1;
+        if (shown > 0 && !mcCovers(mc, shown, ft, ft)) shown = 0;      // no picture there: camera 1 shows
+        for (var g = 0; g < n; g++) {
+          var x = mc.an[g], g0 = Math.max(it["in"], -x.off), g1 = Math.min(it.out, x.len - x.off);
+          if (g1 - g0 < MIN) continue;
+          var gi = {
+            id: vid(it.id, "g", g), k: "video", tr: "ov", m: it.m, src: x.src, len: x.len, "in": r3(g0 + x.off), out: r3(g1 + x.off),
+            sp: 1, vol: 0, mu: true, at: s.start + (g0 - it["in"]), fi: 0, fo: 0, op: 100, fit: "fit", rot: it.rot, fl: it.fl, lk: it.lk, flt: it.flt, box: boxes[g]
+          };
+          if (g === shown) gi.bd = { w: 0.6, col: "#f08c3a", r: 0 };
+          q.items[gi.id] = gi;
+        }
+        return;
+      }
+      // the stretches of one angle each
+      var cuts = [it["in"]];
+      mc.cut.forEach(function (c) { if (c.t > it["in"] + MIN / 2 && c.t < it.out - MIN / 2) cuts.push(c.t); });
+      cuts.push(it.out);
+      var rest = it.kf || null, pieces = [];
+      var addPiece = function (a, t0, t1) {
+        if (t1 - t0 < 1e-6) return;
+        var last = pieces[pieces.length - 1];
+        if (last && last.a === a) last.t1 = t1; else pieces.push({ a: a, t0: t0, t1: t1 });
+      };
+      for (var i = 0; i + 1 < cuts.length; i++) {
+        var t0 = cuts[i], t1 = cuts[i + 1], a = mcAngle(mc, t0), xa = mc.an[a];
+        // where the camera has no picture, angle 0 shows
+        var c0 = Math.max(t0, -xa.off), c1 = Math.min(t1, xa.len - xa.off);
+        if (a === 0 || c1 - c0 < MIN) { addPiece(0, t0, t1); continue; }
+        addPiece(0, t0, c0); addPiece(a, c0, c1); addPiece(0, c1, t1);
+      }
+      pieces.forEach(function (pc, i) {
+        var x = mc.an[pc.a], c = Object.assign({}, it, {
+          id: vid(it.id, "v", i), src: x.src, len: x.len, "in": r3(pc.t0 + x.off), out: r3(pc.t1 + x.off), mu: true,
+          tx: i === 0 ? it.tx : null, fi: i === 0 ? it.fi : 0, fo: i === pieces.length - 1 ? it.fo : 0
+        });
+        delete c.mc; delete c.na;
+        if (rest) {
+          var L = pc.t1 - pc.t0;
+          if (i < pieces.length - 1) {
+            var ks = kfSplit(Object.assign({}, it, { kf: rest }), L);
+            c.kf = ks[0]; rest = ks[1];
+          } else c.kf = rest;
+          if (!c.kf.length) delete c.kf;
+        }
+        q.items[c.id] = c; order.push(c.id);
+      });
+    });
+    order.forEach(function (id, i) { q.items[id].o = i + 1; });
+    if (!o.grid && expCache) expCache.set(p, q);
+    return q;
+  }
+
 
   // ---------- Speed curve (ramp) ----------
   // sr = [{ s, v }] sorted by s: s seconds into the FILE, v speed
@@ -411,23 +570,66 @@
   }
 
   // ---------- Keyframes ----------
-  // kf = [{ t, x, y, s, o, v }] sorted by t (seconds into the clip): x, y
-  // move the picture (fraction of the frame), s scales it, o opacity
-  // 0-100 (pictures and titles); v volume 0-200 (video and sound). A clip
-  // takes only the keys it can use. Between two keys values change at an
-  // even pace (so a cut between keys changes nothing); before the first
-  // and after the last they hold.
+  // kf = [{ t, x, y, s, o, v, e?, …more }] sorted by t (seconds into the
+  // clip). Every key holds x, y (move the picture, fraction of the
+  // frame), s (scale), o (opacity 0-100, pictures and titles) and v
+  // (volume 0-200, video and sound) as far as the clip uses them.
+  // KF-2 (ΠΡΦ-6): the clip's other settings can move too, each only in
+  // the keys that set it ("sparse"): r rotation in degrees, lb lc ls lt
+  // the look (brightness, contrast, saturation, temperature), fs the
+  // strength of the filter and colour look, bl blur, bw br the border
+  // width and corners, ct cs the chroma key's tolerance and softness, tz
+  // a title's text size. A setting no key holds stays as the clip has it.
+  // e is how a key goes to the next one: "s" smooth, "i" speeding up,
+  // "o" slowing down, "h" hold (jumps at the next key), none = even pace.
+  // Before the first and after the last key values hold, and a cut
+  // between keys changes nothing (kfSplit).
   var MAX_KEYS = 60;
   var KF_PROPS = { x: [0, -2, 2], y: [0, -2, 2], s: [1, 0.1, 5], o: [100, 0, 100], v: [100, 0, 200] };
+  var KF_MORE = {
+    r: [-360, 360], lb: [-100, 100], lc: [-100, 100], ls: [-100, 100], lt: [-100, 100], fs: [0, 100],
+    bl: [0, 100], bw: [0, 10], br: [0, 50], ct: [0, 100], cs: [0, 100], tz: [2, 40]
+  };
+  var EASES = ["s", "i", "o", "h"];
   function kfProps(it) {
     var out = [];
     if (it.k !== "audio") out.push("x", "y", "s", "o");
     if (it.k === "video" || it.k === "audio") out.push("v");
     return out;
   }
+  // The settings of a clip that keys can move besides kfProps.
+  function kfMore(it) {
+    var out = [];
+    if (it.k === "audio") return out;
+    out.push("r");
+    if (it.k === "video" || it.k === "image") {
+      out.push("lb", "lc", "ls", "lt", "fs", "bl", "bw", "br");
+      if (it.ck) out.push("ct", "cs");
+    }
+    if (it.k === "title") out.push("tz");
+    return out;
+  }
+  // What a setting is when no key holds it: the clip's own value.
+  function kfStill(it, k) {
+    if (k in KF_PROPS) return KF_PROPS[k][0];
+    var lk = it.lk || {}, bd = it.bd || {}, ck = it.ck || {};
+    switch (k) {
+      case "lb": return lk.b || 0;
+      case "lc": return lk.c || 0;
+      case "ls": return lk.s || 0;
+      case "lt": return lk.t || 0;
+      case "fs": return 100;
+      case "bw": return bd.w || 0;
+      case "br": return bd.r || 0;
+      case "ct": return isNum(ck.tol) ? ck.tol : 40;
+      case "cs": return isNum(ck.soft) ? ck.soft : 25;
+      case "tz": return it.text ? it.text.sz : 8;
+      default: return 0;
+    }
+  }
   function normKf(v, it) {
     if (!Array.isArray(v)) return [];
-    var props = kfProps(it), byT = {};
+    var props = kfProps(it), more = kfMore(it), byT = {};
     v.slice(0, MAX_KEYS * 2).forEach(function (raw) {
       var o = obj(raw);
       if (!o || !isNum(o.t)) return;
@@ -436,48 +638,96 @@
         var d = KF_PROPS[k];
         key[k] = r3(num(o[k], d[0], d[1], d[2]));
       });
+      more.forEach(function (k) {
+        if (isNum(o[k])) key[k] = r3(clamp(o[k], KF_MORE[k][0], KF_MORE[k][1]));
+      });
+      if (EASES.indexOf(o.e) >= 0) key.e = o.e;
       byT[key.t] = key;
     });
     return Object.keys(byT).map(function (k) { return byT[k]; })
       .sort(function (a, b) { return a.t - b.t; }).slice(0, MAX_KEYS);
   }
-  // Values of every keyframed property `local` seconds into the clip.
+  // 0..1 along a step from one key to the next, by the first key's ease.
+  function ease(e, q) {
+    if (e === "h") return q >= 1 ? 1 : 0;
+    if (e === "s") return q * q * (3 - 2 * q);
+    if (e === "i") return q * q;
+    if (e === "o") return 1 - (1 - q) * (1 - q);
+    return q;
+  }
+  function between(keys, local, k) {
+    var a = keys[0], b = keys[keys.length - 1];
+    if (local <= a.t) return a[k];
+    if (local >= b.t) return b[k];
+    for (var i = 1; i < keys.length; i++) if (keys[i].t >= local) { a = keys[i - 1]; b = keys[i]; break; }
+    var q = b.t > a.t ? (local - a.t) / (b.t - a.t) : 0;
+    return a[k] + (b[k] - a[k]) * ease(a.e, q);
+  }
+  // Values of every keyframed property `local` seconds into the clip;
+  // the KF-2 settings only when a key holds them.
   function kfAt(it, local) {
     var out = {}, keys = it.kf || [], props = kfProps(it);
     props.forEach(function (k) { out[k] = KF_PROPS[k][0]; });
     if (!keys.length) return out;
-    var a = keys[0], b = keys[keys.length - 1];
-    if (local <= a.t) b = a;
-    else if (local >= b.t) a = b;
-    else for (var i = 1; i < keys.length; i++) if (keys[i].t >= local) { a = keys[i - 1]; b = keys[i]; break; }
-    var q = b.t > a.t ? (local - a.t) / (b.t - a.t) : 0;
-    props.forEach(function (k) { out[k] = a[k] + (b[k] - a[k]) * q; });
+    props.forEach(function (k) { out[k] = between(keys, local, k); });
+    kfMore(it).forEach(function (k) {
+      var ks = keys.filter(function (x) { return k in x; });
+      if (ks.length) out[k] = between(ks, local, k);
+    });
+    return out;
+  }
+  // Every setting keys can move, at `local`: kfAt plus the clip's own
+  // values of the ones no key holds (what the Keyframes panel shows).
+  function kfAll(it, local) {
+    var out = kfAt(it, local);
+    kfMore(it).forEach(function (k) { if (!(k in out)) out[k] = kfStill(it, k); });
     return out;
   }
   // The keys of a clip after setting `vals` at `local` (a key within half
-  // a frame at 60 fps is the same key), or removing it (vals null).
+  // a frame at 60 fps is the same key), or removing it (vals null). A
+  // KF-2 setting goes only into the key at `local`; when it is the first
+  // key to hold it, the others take what the clip had, so nothing before
+  // or after jumps. vals.e sets the key's ease ("" = even pace).
   function kfSet(it, local, vals) {
-    var keys = (it.kf || []).filter(function (k) { return Math.abs(k.t - local) > 1 / 120; });
+    var old = it.kf || [], same = null;
+    var keys = old.filter(function (k) { if (Math.abs(k.t - local) > 1 / 120) return true; same = k; return false; });
     if (vals) {
-      var key = kfAt(it, local);
-      Object.keys(vals).forEach(function (k) { if (k in key) key[k] = vals[k]; });
-      key.t = local;
+      var now = kfAt(it, local), key = { t: local };
+      kfProps(it).forEach(function (k) { key[k] = now[k]; });
+      kfMore(it).forEach(function (k) { if (k in now) key[k] = now[k]; });
+      if (same && same.e) key.e = same.e;
+      Object.keys(vals).forEach(function (k) {
+        if (k === "e") { if (EASES.indexOf(vals.e) >= 0) key.e = vals.e; else delete key.e; return; }
+        if (k in KF_PROPS) key[k] = vals[k];
+        else if (k in KF_MORE && kfMore(it).indexOf(k) >= 0) {
+          if (!old.some(function (x) { return k in x; })) {
+            var still = kfStill(it, k);
+            keys = keys.map(function (x) { var y = Object.assign({}, x); y[k] = still; return y; });
+          }
+          key[k] = vals[k];
+        }
+      });
       keys.push(key);
     }
     return normKf(keys, it);
   }
   // A clip cut at `local`: the keys of each side, with a key at the cut
-  // so that both halves keep moving exactly as before.
+  // so that nothing jumps at the cut (with an ease other than even pace
+  // or hold the step across the cut keeps its ends, its curve is redone
+  // on each side).
   function kfSplit(it, local) {
     var keys = it.kf || [];
     if (!keys.length) return [[], []];
     var mid = kfAt(it, local), left = [], right = [];
+    var prev = keys.filter(function (k) { return k.t < local; }).pop();
     keys.forEach(function (k) {
       if (k.t < local) left.push(k);
       else if (k.t > local) right.push(Object.assign({}, k, { t: k.t - local }));
     });
-    left.push(Object.assign({}, mid, { t: local }));
-    right.unshift(Object.assign({}, mid, { t: 0 }));
+    var cut = Object.assign({}, mid);
+    if (prev && prev.e === "h") cut.e = "h";
+    left.push(Object.assign({}, cut, { t: local }));
+    right.unshift(Object.assign({}, cut, { t: 0 }));
     return [normKf(left, it), normKf(right, it)];
   }
 
@@ -674,6 +924,20 @@
       var w = b0.w * k.s, h = b0.h * k.s;
       L.box = { x: b0.x + (b0.w - w) / 2 + k.x, y: b0.y + (b0.h - h) / 2 + k.y, w: w, h: h };
       L.alpha *= k.o / 100;
+      // KF-2: the other settings, only those a key holds
+      if ("r" in k && k.r) L.ang = k.r;
+      if (L.lk && ("lb" in k || "lc" in k || "ls" in k || "lt" in k)) {
+        L.lk = { b: "lb" in k ? k.lb : L.lk.b, c: "lc" in k ? k.lc : L.lk.c, s: "ls" in k ? k.ls : L.lk.s, t: "lt" in k ? k.lt : L.lk.t };
+      }
+      if ("fs" in k && k.fs < 100) L.fs = k.fs / 100;
+      if ("bl" in k && k.bl > 0) L.bl = k.bl;
+      if ("bw" in k || "br" in k) {
+        var bd = it.bd || { w: 0, col: "#ffffff", r: 0 };
+        var bw = "bw" in k ? k.bw : bd.w, br = "br" in k ? k.br : bd.r;
+        if (bw > 0 || br > 0) L.bd = { w: bw, col: bd.col, r: br }; else delete L.bd;
+      }
+      if (L.ck && ("ct" in k || "cs" in k)) L.ck = { col: L.ck.col, tol: "ct" in k ? k.ct : L.ck.tol, soft: "cs" in k ? k.cs : L.ck.soft, sp: L.ck.sp };
+      if (L.text && "tz" in k) L.text = Object.assign({}, L.text, { sz: r3(k.tz) });
     }
     return L;
   }
@@ -685,6 +949,7 @@
   //   clip, -1 = none), clip ([x0, x1] of the frame shown, wipes), fit, rot, fl, lk, flt, box, text, bg,
   //   local (seconds into the clip) }
   function framePlan(p, t) {
+    p = expandMc(p);
     var layers = [], seq = mainSeq(p);
     for (var i = 0; i < seq.length; i++) {
       var s = seq[i];
@@ -726,6 +991,7 @@
   // voice-over parts the music ducks under)
   // A main transition crossfades the two clips' sound over its length.
   function soundPlan(p) {
+    p = expandMc(p);
     var out = [], seq = mainSeq(p);
     seq.forEach(function (s, i) {
       var it = s.it;
@@ -763,7 +1029,7 @@
   // A segment carries its clip's volume keys as kv [[t, 0..2], …], and
   // a speed curve as out + sr (srcPieces reads it).
   function volKeys(seg, it) {
-    if (it.kf && it.kf.some(function (k) { return k.v !== 100; })) seg.kv = it.kf.map(function (k) { return [k.t, k.v / 100]; });
+    if (it.kf && it.kf.some(function (k) { return k.v !== 100; })) seg.kv = it.kf.map(function (k) { return k.e ? [k.t, k.v / 100, k.e] : [k.t, k.v / 100]; });
     if (hasRamp(it)) { seg.out = it.out; seg.sr = it.sr; }
     return seg;
   }
@@ -776,7 +1042,7 @@
       if (local <= a[0]) b = a;
       else if (local >= b[0]) a = b;
       else for (var j = 1; j < kv.length; j++) if (kv[j][0] >= local) { a = kv[j - 1]; b = kv[j]; break; }
-      g *= a[1] + (b[1] - a[1]) * (b[0] > a[0] ? (local - a[0]) / (b[0] - a[0]) : 0);
+      g *= a[1] + (b[1] - a[1]) * ease(a[2], b[0] > a[0] ? (local - a[0]) / (b[0] - a[0]) : 0);
     }
     if (seg.fi > 0 && local < seg.fi) g *= clamp(local / seg.fi, 0, 1);
     if (seg.fo > 0 && local > seg.dur - seg.fo) g *= clamp((seg.dur - local) / seg.fo, 0, 1);
@@ -801,6 +1067,7 @@
       if (p.items[k].src) ids[p.items[k].src] = 1;
       if (p.items[k].lut) ids[p.items[k].lut] = 1;
       if (p.items[k].na) ids[p.items[k].na] = 1;
+      if (p.items[k].mc) p.items[k].mc.an.forEach(function (a) { ids[a.src] = 1; });
     });
     return Object.keys(ids).sort(cmpStr);
   }
@@ -874,6 +1141,7 @@
     var d = clone(data), p = d.projects[pid], it = p && p.items[iid];
     if (!it) return d;
     var next = Object.assign({}, it, patch || {}, { id: it.id, k: it.k, m: it.m });
+    if (next.mc && next.tr !== "main") next.tr = "main";   // MC-1: a multicam clip stays on Main (its cameras would be lost)
     if (next.tr !== it.tr) {                                 // change of track
       if (next.tr === "main") { delete next.at; next.o = orderKey(p, undefined, now); }
       else if (it.tr === "main") { var pl = placeOf(p, iid); next.at = pl ? pl.start : 0; delete next.tx; }
@@ -934,6 +1202,56 @@
     var n = normItem(c, newId);
     if (!n) return d;
     p.items[newId] = n;
+    return merge(d, null);
+  }
+  // MC-1: a Main video clip becomes a multicam clip with the other
+  // cameras `an` [{ src, off, len }] (the clips they came from are
+  // removed by the caller); or loses it (an null: angle 0 stays).
+  function makeMc(data, pid, iid, an, now) {
+    var d = clone(data), p = d.projects[pid], it = p && p.items[iid];
+    if (!it || it.k !== "video" || it.tr !== "main") return d;
+    var next = Object.assign({}, it, { m: tick(it.m, now) });
+    if (an) next.mc = { an: [{}].concat(an), cut: [], au: 0 };
+    else delete next.mc;
+    var n = normItem(next, iid);
+    if (!n || (an && !n.mc)) return d;
+    p.items[iid] = n;
+    return merge(d, null);
+  }
+  // MC-1 "To clips": a multicam clip becomes the plain Main clips it
+  // plays as (the first keeps its id) and its sound one clip on Music,
+  // or on Voice when Music is taken there. newId() gives fresh ids.
+  function mcFlatten(data, pid, iid, now, newId) {
+    var d = clone(data), p = d.projects[pid], it = p && p.items[iid];
+    if (!it || !it.mc) return d;
+    var x = expandMc(p), virt = Object.keys(x.items).filter(function (k) { return !p.items[k]; });
+    var pieces = virt.filter(function (k) { return x.items[k].tr === "main"; }).map(function (k) { return x.items[k]; })
+      .sort(function (a, b) { return a.o - b.o; });
+    var snd = virt.filter(function (k) { return x.items[k].tr === "ov"; }).map(function (k) { return x.items[k]; })[0];
+    if (!pieces.length || Object.keys(p.items).length + pieces.length >= MAX_ITEMS) return d;
+    var prevId = iid, made = [];
+    pieces.forEach(function (pc, i) {
+      var id = i === 0 ? iid : newId();
+      if (!isId(id) || (i > 0 && p.items[id])) return;
+      var c = Object.assign({}, pc, { id: id, m: tick(i === 0 ? it.m : p.tombs[id], now), mu: true });
+      delete c.mc;
+      c.o = i === 0 ? it.o : orderKey(p, prevId, now);
+      var n = normItem(c, id);
+      if (!n) return;
+      p.items[id] = n; prevId = id; made.push(id);
+    });
+    if (snd) {
+      var sid = newId();
+      if (isId(sid) && !p.items[sid]) {
+        var end = snd.at + (snd.out - snd["in"]);
+        var taken = trackItems(p, "a1").some(function (a) { return a.at < end && a.at + itemDur(a) > snd.at; });
+        var a = normItem({
+          id: sid, k: "audio", tr: taken ? "a2" : "a1", src: snd.src, len: snd.len, "in": snd["in"], out: snd.out, sp: 1, vol: snd.vol,
+          fi: snd.fi, fo: snd.fo, at: snd.at, m: tick(p.tombs[sid], now), kf: snd.kf, na: snd.na
+        }, sid);
+        if (a) { p.items[sid] = a; made.push(sid); }
+      }
+    }
     return merge(d, null);
   }
   // The sound of a video clip becomes its own clip on a sound track,
@@ -1329,7 +1647,8 @@
     addItem: addItem, setItem: setItem, delItem: delItem, moveMain: moveMain,
     split: split, cutRanges: cutRanges, duplicate: duplicate, detachSound: detachSound, restoreProject: restoreProject, undeleteProject: undeleteProject, replaceSrc: replaceSrc,
     projectList: projectList, fmtTime: fmtTime, exportName: exportName,
-    kfAt: kfAt, kfSet: kfSet, kfSplit: kfSplit, kfProps: kfProps, MAX_KEYS: MAX_KEYS,
+    hasMc: hasMc, expandMc: expandMc, makeMc: makeMc, mcFlatten: mcFlatten, mcAngle: mcAngle, mcCut: mcCut, mcCovers: mcCovers, MC_MAX: MC_MAX,
+    kfAt: kfAt, kfAll: kfAll, kfSet: kfSet, kfSplit: kfSplit, kfProps: kfProps, kfMore: kfMore, kfStill: kfStill, KF_MORE: KF_MORE, EASES: EASES, ease: ease, MAX_KEYS: MAX_KEYS,
     parseCube: parseCube, lutPixels: lutPixels, srcTime: srcTime,
     parseSrt: parseSrt, toSrt: toSrt, subCues: subCues, cuesSrt: cuesSrt, cuesVtt: cuesVtt, cuesJson: cuesJson, addSubtitles: addSubtitles, subsIn: subsIn, clearSubs: clearSubs, speechPiece: speechPiece, setTexts: setTexts, freezeAt: freezeAt, SUB_BOX: SUB_BOX, DUCK_RAMP: DUCK_RAMP,
     hasRamp: hasRamp, fwdPos: fwdPos, fwdLocal: fwdLocal, rateAt: rateAt, srAt: srAt, srSet: srSet, rampPreset: rampPreset,
