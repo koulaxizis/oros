@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.29.00: Cloudflare Workers AI στον Βοηθό</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.29.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Cloudflare Workers AI στον Βοηθό.&lt;/b&gt; Μια νέα δωρεάν υπηρεσία στον δικό σου λογαριασμό Cloudflare, με δωρεάν ημερήσια ποσότητα: βάλε το &lt;code&gt;Account ID του Cloudflare&lt;/code&gt; και ένα token που μπορεί μόνο να χρησιμοποιεί το Workers AI, και διάλεξε μοντέλο (προεπιλογή το Mistral Small 3.1). Το Cloudflare δεν απαντά σε ιστοσελίδες, γι' αυτό κάθε μήνυμα περνά από το relay του orOS, που το προωθεί και δεν κρατά τίποτα· με την Ευαίσθητη εργασία ανοιχτή δεν χρησιμοποιείται. Κάνει και ρουτίνες, για ό,τι δεν είναι προσωπικό. Δες [Βοηθός](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.29.00: Cloudflare Workers AI στον Βοηθό: Μια νέα δωρεάν υπηρεσία στον δικό σου λογαριασμό Cloudflare, με δωρεάν ημερήσια ποσότητα: βάλε το «Account ID του Cloudflare» και ένα token που μπορεί μόνο να χρησιμοποιεί το Workers AI, και διάλεξε μοντέλο… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.28.00: Γρήγορες δουλειές στον Βοηθό</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.28.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πανοράματα στο Εργαστήριο εικόνας.&lt;/b&gt; Το &lt;code&gt;Αρχείο › Πανόραμα…&lt;/code&gt; ενώνει 2 έως 12 φωτογραφίες που επικαλύπτονται, τραβηγμένες γυρνώντας γύρω από ένα σημείο, σε μία φαρδιά εικόνα: τις ευθυγραμμίζει μόνο του, εξισώνει τη φωτεινότητα, ανακατεύει τις ενώσεις και κόβει σε πλήρες ορθογώνιο.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Το Εργαστήριο εικόνας τραβά με την κάμερά σου.&lt;/b&gt; Το &lt;code&gt;Αρχείο › Λήψη από κάμερα…&lt;/code&gt; τραβά φωτογραφία με κάμερα σε καλώδιο USB μέσω του orOS Bridge 0.19 (Linux και orOS USB) και την ανοίγει ως νέα εικόνα.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μοντάζ: καρέ-κλειδιά σε κάθε ρύθμιση.&lt;/b&gt; Περιστροφή, χρώμα, ένταση φίλτρου, θόλωμα, περίγραμμα, γωνίες, κλειδί χρώματος και μέγεθος τίτλου, με Ομαλά, Επιτάχυνση, Επιβράδυνση και Κράτημα ανάμεσα στα κλειδιά.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μοντάζ: πολλές κάμερες.&lt;/b&gt; Διάλεξε έως τέσσερις λήψεις της ίδιας στιγμής, το Μοντάζ τις ευθυγραμμίζει από τον ήχο τους και κόβεις ανάμεσα στις κάμερες ενώ παίζει (&lt;code&gt;Όλες οι κάμερες&lt;/code&gt;, πλήκτρα 1 έως 4). Το &lt;code&gt;Σε clips&lt;/code&gt; τις κάνει ξανά απλά clips.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μοντέλα 3D στα Αρχεία.&lt;/b&gt; Τα STL, OBJ, 3MF, glTF και GLB ανοίγουν στην Προεπισκόπηση: τα γυρίζεις, κάνεις ζουμ, τα μετακινείς και βλέπεις το μέγεθός τους σε mm και τα τρίγωνα.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μεγεθυντικός φακός.&lt;/b&gt; Οι [Ρυθμίσεις › Προσβασιμότητα › Μεγεθυντικός φακός](help:a/settings) (ή το [[Ctrl+Alt+Shift+=]] και οι Γρήγορες ρυθμίσεις) μεγαλώνουν όλη την οθόνη του orOS από 1,5× έως 8× και ακολουθούν τον δείκτη, το δάχτυλο, την εστίαση του πληκτρολογίου και τον δρομέα κειμένου.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Φωνητικές εντολές.&lt;/b&gt; Πάτησε [[Ctrl+Alt+Shift+/]] (ή το μικρόφωνο στη γραμμή εντολών) και πες μια εντολή, όπως «άνοιξε το Budget». Ο Whisper τη γράφει σε αυτή τη συσκευή και εμφανίζεται στη γραμμή εντολών· το [[Enter]] την εκτελεί.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Παιχνίδια υπολογιστή στο Game Center.&lt;/b&gt; Στο orOS USB, στο orOS Portable και στις εφαρμογές orOS για Windows και Linux, τα παιχνίδια που έβαλες με Steam, Heroic (GOG, Epic, Amazon) ή Lutris εμφανίζονται στο Game Center και ξεκινούν με ένα πάτημα.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.04.00: Πανοράματα στο Εργαστήριο εικόνας. Το Εργαστήριο εικόνας τραβά με την κάμερά σου. Μοντάζ: καρέ-κλειδιά σε κάθε ρύθμιση. Μοντάζ: πολλές κάμερες. Μοντέλα 3D στα Αρχεία. Μεγεθυντικός φακός. Φωνητικές εντολές. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.03.00: Τσέπη του Studio: φτιάξε beats στο κινητό</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.03.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τσέπη του Studio: φτιάξε beats στο κινητό.&lt;/b&gt; Μια οθόνη για beats μέσα στο Studio που ανοίγει μόνη της σε οθόνη αφής: 12 pads που παίζουν πιο δυνατά όσο πιο ψηλά πατάς, τα βήματα ενός ήχου σε μεγάλο μέγεθος, patterns A έως H, swing, ρυθμός με πάτημα και ηχογράφηση από τα pads. Έρχονται και πέντε νέα kits ντραμς: Boom, Trap, Lo-fi, House και ελληνικά κρουστά (νταούλι, τουμπελέκι, ντέφι, ζίλια). Το beat είναι MIDI σε κανάλι ντραμς, οπότε το πλήρες Studio το ανοίγει όπως είναι. Δες [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.03.00: Τσέπη του Studio: φτιάξε beats στο κινητό: Μια οθόνη για beats μέσα στο Studio που ανοίγει μόνη της σε οθόνη αφής: 12 pads που παίζουν πιο δυνατά όσο πιο ψηλά πατάς, τα βήματα ενός ήχου σε μεγάλο μέγεθος, patterns A έως H, swing, ρυθμός με… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
