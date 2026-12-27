@@ -17043,3 +17043,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `releases/train.json` `news` {en, el} required when it names releases; preflight (and dry run) want oros-drive/oros-usb `release-notes/<tag>.md` on main; after the round the train opens one `updates-feed` issue (news EN/EL, links) for the Koulaxizis project, which posts the koulaxizis.gr item and closes it; publish job `issues: write`. Part VIII "Release train" updated.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
 - **Verified:** `tests/release-train.test.js` 15/15 (one new), full suite after merging main 11.30.01. Not tested: a real round.
+
+### 2026-12-27 — orOS 11.31.00 — Soffitta rounds 2 and 3: 14 small tools in existing apps (#1692)
+- **Why:** inbox soffitta-20261221-round2 + soffitta-20261222-round3; Chris cards R1–R14 all «Ναι» (2026-12-22 17:25–17:29Z, 2026-12-25 22:37–22:47Z). Part II «Soffitta rounds 2 and 3».
+- **Changes:** Files Space growth + free bar (space-core 1.1.0), Rename all Tidy up (TIDY-1), Make smaller Small (SHRINK-DIR), SHA256SUMS (SUMS-1, hash-core 1.1.0); cliphist 1–9 (CLIP-KEYS); qsettings 1.9.0 shades (QS-SHADE) + Keep awake on the charger (AWAKE-AC); QR drop (QR-DROP); Settings › System report on GitHub (REPORT-GH); Breaks working hours (BRK-HOURS, breaks-core 1.1.0); Time Pomodoro task + week bars (POMO-TASK); Capture Text + Steps (CAP-TEXT); Computer card battery (PC-BAT) with oros-portable #93, oros-usb #104; oros-drive #56 backup CHECK-1/SKIP-CACHE.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No new files, no sw.js list change.
+- **Verified:** full suite; Playwright EN 1280 / EL 360 (Capture Text/Steps, Computer battery, Pomodoro, Breaks hours, report link). Not tested: real phone, Safari, Dropbox, EyeDropper and Keep awake on hardware, a laptop battery, Files tools on a real This computer folder.
