@@ -1,6 +1,6 @@
 // ============================================================
 // orOS Πίνακας — the office overview and the one queue (BR-TODAY-91,
-// BR-TODAY-92, OrosTodayOffice v1.1.0)
+// BR-TODAY-92, BR-TODAY-93, OrosTodayOffice v1.2.0)
 // ------------------------------------------------------------
 // Chris 2026-12-27: «Να είναι πλήρως ισότιμα. Το ένα είναι
 // "εναλλακτικό skin" του άλλου.» The Dashboard and the Village read
@@ -42,6 +42,12 @@
 //   - P22 the shared notebook (shared/office/LINE.md) as cards;
 //   - P10 repeated asks → a standing rule proposal to Koulaxizis's
 //     inbox (Π64; information, the owner decides).
+// Wave 3 (BR-TODAY-93, with today/skin.js):
+//   - P26 the morning news: once a day, outside the quiet hours, what
+//     is new since the visit before (items and projects that wrote),
+//     and a «new» glow on those rows (none under stillness);
+//   - P30 quiet hours keep the day's reminder of old items away;
+//   - P36 Claude Code links open beside orOS (OrosTodaySkin.beside).
 // These files are read through the shell's orosFS, read only, at most
 // every 10 minutes and only for the cards in the layout.
 // The office files are read once, by today/village.js
@@ -59,7 +65,7 @@
   "use strict";
 
   // ---------- 1. Pure part ----------
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   var DAY = 86400000, FRESH_MS = 4 * DAY, QUIET_MS = 7 * DAY, OLD_DAYS = 3, THREE_MIN = 20, NO_MIN = 7;
   // The projects of the central office (CONTRACT-v1 slugs) in the
   // order that breaks ties in the queue (Λ43), with the names their
@@ -495,7 +501,11 @@
       "ln.open": "{n} open", "ln.done": "{n} done", "ln.openFile": "Open the notebook", "ln.none": "No entries.",
       "ln.t.gap": "gap", "ln.t.bug": "bug", "ln.t.improvement": "improvement", "ln.t.question": "question", "ln.t.done": "done", "ln.t.experience": "experience",
       "rq.times": "{n} times", "rq.kind": "{n} asks of the kind «{k}»", "rq.propose": "Propose a standing rule", "rq.ph": "What you would like the rule to say (optional)",
-      "rq.none": "No ask repeats.", "rq.to": "This goes to the end of Koulaxizis's inbox:"
+      "rq.none": "No ask repeats.", "rq.to": "This goes to the end of Koulaxizis's inbox:",
+      "w.morning": "Morning news", "d.morning": "Once a day, outside your quiet hours: what is new since your last visit",
+      "mn.sum": "{n} new for you · {w} projects wrote", "mn.since": "Since your last visit {d}", "mn.first": "Your first visit on this device: from now on, what comes after it shows here.",
+      "mn.wrote": "Wrote: {p}", "mn.wait": "{n} wait on you in all", "mn.ok": "Seen for today", "mn.seen": "You have seen today's news. The next comes tomorrow.",
+      "mn.quiet": "🍃 Quiet hours until {t}.", "mn.none": "Nothing new since then.", "mn.new": "new"
     },
     el: {
       "w.office": "Επισκόπηση projects", "d.office": "Κάθε project με ό,τι περιμένει εσένα, ό,τι τρέχει και πότε έγραψε τελευταία, ανά πτέρυγα",
@@ -549,7 +559,11 @@
       "ln.open": "{n} ανοιχτές", "ln.done": "{n} έγιναν", "ln.openFile": "Άνοιξε το τετράδιο", "ln.none": "Καμία εγγραφή.",
       "ln.t.gap": "κενό", "ln.t.bug": "σφάλμα", "ln.t.improvement": "βελτίωση", "ln.t.question": "ερώτηση", "ln.t.done": "έγινε", "ln.t.experience": "εμπειρία",
       "rq.times": "{n} φορές", "rq.kind": "{n} ερωτήσεις του είδους «{k}»", "rq.propose": "Πρότεινε μόνιμο κανόνα", "rq.ph": "Τι θα ήθελες να λέει ο κανόνας (προαιρετικά)",
-      "rq.none": "Καμία ερώτηση δεν επαναλαμβάνεται.", "rq.to": "Αυτό μπαίνει στο τέλος του inbox του Koulaxizis:"
+      "rq.none": "Καμία ερώτηση δεν επαναλαμβάνεται.", "rq.to": "Αυτό μπαίνει στο τέλος του inbox του Koulaxizis:",
+      "w.morning": "Πρωινά νέα", "d.morning": "Μία φορά τη μέρα, εκτός ωρών ησυχίας: τι είναι νέο από την τελευταία σου επίσκεψη",
+      "mn.sum": "{n} νέα για σένα · {w} projects έγραψαν", "mn.since": "Από την τελευταία σου επίσκεψη {d}", "mn.first": "Πρώτη επίσκεψη σε αυτή τη συσκευή: από εδώ και πέρα, ό,τι έρχεται μετά φαίνεται εδώ.",
+      "mn.wrote": "Έγραψαν: {p}", "mn.wait": "{n} σε περιμένουν συνολικά", "mn.ok": "Τα είδα για σήμερα", "mn.seen": "Είδες τα σημερινά νέα. Τα επόμενα έρχονται αύριο.",
+      "mn.quiet": "🍃 Ώρες ησυχίας ως τις {t}.", "mn.none": "Τίποτα νέο από τότε.", "mn.new": "νέο"
     }
   };
   var LANG = root.orosI18n ? root.orosI18n.lang() : (document.documentElement.lang === "el" ? "el" : "en");
@@ -561,7 +575,7 @@
   function loc() { return root.orosI18n ? root.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
 
   // ---------- 3. State on this device ----------
-  var IDS = ["office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"];
+  var IDS = ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"];
   var MARKS_KEY = "oros-today-office";
   var ui = { tab: "dec", open: "", form: "", draft: "", project: "", unconf: false, po: "", rp: "" };
   function marksRead() { try { return cleanMarks(JSON.parse(localStorage.getItem(MARKS_KEY) || "null")); } catch (e) { return cleanMarks(null); } }
@@ -644,7 +658,15 @@
     if (typeof u !== "string" || u.length > 500) return "";
     try { var x = new URL(u); return x.protocol === "https:" && !x.username && !x.password ? x.href : ""; } catch (e) { return ""; }
   }
-  function openUrl(u) { u = https(u); if (u) { try { root.open(u, "_blank", "noopener,noreferrer"); } catch (e) {} } }
+  function skin() { return root.OrosTodaySkin || null; }
+  // P36 (BR-TODAY-93): a Claude Code link opens on the right half of the screen, beside orOS.
+  function openUrl(u) {
+    u = https(u);
+    if (!u) return;
+    var S = skin();
+    if (S && S.core.splitUrl(u) && S.beside(u, "right")) return;
+    try { root.open(u, "_blank", "noopener,noreferrer"); } catch (e) {}
+  }
   function shell(ctx, it, title) {
     var box = ctx.shellOf(it);
     box.className += " tile chart-w vg-w of-w";
@@ -721,7 +743,8 @@
       if (r.work) bits.push(t("st.work") + " " + r.work);
       if (r.unconf) bits.push(t("o.unconf", { n: r.unconf }));
       if (r.bad) bits.push(t("o.bad", { n: r.bad }));
-      var li = line("of-st-" + r.state, r.name, side, bits.join(" · "), r.file ? function () {
+      var S = skin();
+      var li = line("of-st-" + r.state + (S && r.file && S.isNew(r.updated, "") ? " of-new" : ""), r.name, side, bits.join(" · "), r.file ? function () {
         if (ctx.editing()) return;
         ui.project = ui.project === r.p ? "" : r.p;
         ctx.render();
@@ -812,11 +835,13 @@
     if (x.minutes) bits.push(t("q.min", { n: x.minutes }));
     if (x.blocks) bits.push(t("q.blocks", { t: x.blocks }));
     if (x.note) bits.push(x.note);
+    var S = skin();
+    if (S && S.isNew(x.checked || 0, x.since)) bits.unshift("• " + t("mn.new"));
     return bits.join(" · ");
   }
   function itemRow(ctx, x, todayYmd, showTab) {
-    var late = !!x.deadline && x.deadline < todayYmd;
-    var li = line("of-item", x.title, x.name + (showTab ? " · " + t("t." + x.tab) : ""), itemBits(x), function () {
+    var late = !!x.deadline && x.deadline < todayYmd, S = skin();
+    var li = line("of-item" + (S && S.isNew(x.checked || 0, x.since) ? " of-new" : ""), x.title, x.name + (showTab ? " · " + t("t." + x.tab) : ""), itemBits(x), function () {
       if (ctx.editing()) return;
       ui.open = ui.open === x.key ? "" : x.key;
       ui.form = ""; ui.draft = "";
@@ -927,7 +952,7 @@
     th.list.forEach(function (x) { ul.appendChild(itemRow(ctx, x, ty, true)); });
     box.appendChild(ul);
     var m = marksRead(), o = old(q.items, ty);
-    if (o.length && m.remind !== ty && it.size !== "S") {
+    if (o.length && m.remind !== ty && it.size !== "S" && !(skin() && skin().quiet())) {
       var r = el("div", "of-remind");
       r.appendChild(el("span", "", t("th.old", { n: o.length })));
       r.appendChild(button("det-act quiet", t("th.oldOk"), function () { var mm = marksRead(); mm.remind = ty; marksWrite(mm); ctx.render(); }));
@@ -1137,7 +1162,35 @@
     box.appendChild(ul);
     return box;
   }
+  // ---- P26 (BR-TODAY-93): the morning news ----
+  function morningWidget(ctx, it) {
+    var S = skin(), l = offices() || [], now = Date.now();
+    var box = shell(ctx, it, t("w.morning"));
+    if (!S) return ctx.editing() ? box : null;
+    if (S.quiet()) { box.appendChild(el("div", "more", t("mn.quiet", { t: S.get().to }))); return box; }
+    var st = frame(ctx, box, l.length);
+    if (st !== false) return st;
+    if (!S.morningDue()) { box.appendChild(el("div", "more", t("mn.seen"))); return box; }
+    var m = marksRead(), q = queue(l, now, m), n = S.core.news(S.get(), q.items, overview(l, now, m)), prev = S.get().prev, ty = today(ctx);
+    if (!prev) box.appendChild(el("div", "more", t("mn.first")));
+    else {
+      box.appendChild(el("div", "cash-big", t("mn.sum", { n: n.items.length, w: n.wrote.length })));
+      box.appendChild(el("div", "more", t("mn.since", { d: ago(prev) }) + " · " + t("mn.wait", { n: n.waiting })));
+      if (it.size !== "S") {
+        if (!n.items.length) box.appendChild(el("div", "more", t("mn.none")));
+        var ul = el("ul", "rs-list vg-list");
+        n.items.slice(0, cap(it)).forEach(function (x) { ul.appendChild(itemRow(ctx, x, ty, true)); });
+        box.appendChild(ul);
+        if (n.wrote.length) box.appendChild(el("div", "more", t("mn.wrote", { p: n.wrote.map(function (r) { return r.name; }).join(", ") })));
+      }
+    }
+    var acts = el("div", "det-acts");
+    acts.appendChild(button("det-act", t("mn.ok"), function () { S.morningSeen(); ctx.render(); }));
+    box.appendChild(acts);
+    return box;
+  }
   function widget(id, it, ctx) {
+    if (id === "morning") return morningWidget(ctx, it);
     if (id === "office") return officeWidget(ctx, it);
     if (id === "queue") return queueWidget(ctx, it);
     if (id === "three") return threeWidget(ctx, it);

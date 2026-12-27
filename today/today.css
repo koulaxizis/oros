@@ -1260,3 +1260,20 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .ct-w .rt-k { color: var(--text-dim); }
 .ct-w .rt-v { font-weight: 600; text-align: end; }
 .ct-w .ct-since { margin: 0 12px 8px; }
+/* BR-TODAY-93: the «new since your last visit» glow (P26), stillness (P30), the Village view (P35) */
+.of-w .of-new > .rs-n { box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft); animation: of-glow 2.4s ease-out 1; }
+@keyframes of-glow { from { box-shadow: inset 3px 0 0 var(--accent), 0 0 0 3px var(--accent-soft); } to { box-shadow: inset 3px 0 0 var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .of-w .of-new > .rs-n { animation: none; } }
+html.td-still *, html.td-still *::before, html.td-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.sk-times { display: flex; flex-wrap: wrap; gap: 12px; }
+.sk-times input { margin-left: 4px; }
+.sk-addr-row { flex-wrap: wrap; }
+.sk-addr-row label { flex: 1 1 100%; }
+.sk-addr-row input { flex: 1 1 100%; min-width: 0; }
+.sk-vil { display: flex; flex-direction: column; min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); }
+.sk-frame { flex: 1 1 auto; width: 100%; min-height: 420px; border: 0; background: var(--panel-bg); }
+.sk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid var(--border); }
+.sk-vil > .more, .sk-vil > .sk-addr { margin: 12px; }
+.sk-addr { display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-addr input { flex: 1 1 14em; min-width: 0; }
+.sk-view { font-size: 1.05rem; line-height: 1; }
