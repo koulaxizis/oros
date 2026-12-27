@@ -775,6 +775,49 @@
     });
   }
 
+  // RT-LOG (Chris 2026-12-27): one technical line a run, so a run can be
+  // checked without the screen. Never the routine's text, the data it
+  // read or its answer: only when, which routine, where, which service,
+  // how it ended, tokens, time taken and the error.
+  var LOG_LOCAL = 200;
+  // The Claude folder the log goes in: one whose own name is "orOS"
+  // (any case), else the first of the owner's folders; "" = none.
+  function logFolder(folders) {
+    var l = (Array.isArray(folders) ? folders : []).filter(function (f) { return typeof f === "string" && f; });
+    for (var i = 0; i < l.length; i++) if (/(^|\/)oros$/i.test(l[i])) return l[i];
+    return l[0] || "";
+  }
+  // One file a month and device, so two devices never write one file.
+  function logPath(folder, now, dev) {
+    if (!folder) return "";
+    var d = String(dev || "").replace(/[^a-z0-9]/gi, "").slice(0, 8) || "device";
+    var m = ymdhm(now);
+    return folder.replace(/\/+$/, "") + "/Logs/routines-" + m.slice(0, 4) + "-" + m.slice(4, 6) + "-" + d + ".log";
+  }
+  // o = { at, id, name, dev, prov, model, st, tok, ms, why, man } → one line
+  function logLine(o) {
+    o = isObj(o) ? o : {};
+    var t = new Date(typeof o.at === "number" ? o.at : 0);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    var off = -t.getTimezoneOffset(), sg = off < 0 ? "-" : "+";
+    var when = t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T" + p(t.getHours()) + ":" + p(t.getMinutes()) + ":" + p(t.getSeconds()) +
+               sg + p(Math.floor(Math.abs(off) / 60)) + ":" + p(Math.abs(off) % 60);
+    var ms = typeof o.ms === "number" && o.ms >= 0 ? Math.round(o.ms / 100) / 10 + "s" : "-";
+    var tok = typeof o.tok === "number" && o.tok >= 0 ? String(Math.round(o.tok)) : "0";
+    var st = /^(ok|fail|skip)$/.test(o.st) ? o.st : "fail";
+    var f = [when, line(o.name, NAME_MAX) || "-", isId(o.id) ? o.id : "-", o.man ? "manual" : "scheduled",
+             line(o.dev, 40) || "-", line(o.prov, 40) || "-", line(o.model, 120) || "-", st, "tok=" + tok, ms, line(o.why, 300) || "-"];
+    return f.map(function (x) { return String(x).replace(/\|/g, "/"); }).join(" | ");
+  }
+  // The file's text with the line added (a missing file starts with a
+  // header line).
+  function logAppend(text, l) {
+    var head = "# orOS routines log: when | routine | id | how | device | service | model | result | tokens | time | reason\n";
+    var s = typeof text === "string" && text ? text : head;
+    if (s.charAt(s.length - 1) !== "\n") s += "\n";
+    return s + l + "\n";
+  }
+
   var api = {
     RT_MAX: RT_MAX, NAME_MAX: NAME_MAX, TEXT_MAX: TEXT_MAX, ROUNDS_DEF: ROUNDS_DEF, ROUNDS_MAX: ROUNDS_MAX,
     TOK_DEF: TOK_DEF, MTOK_MAX: MTOK_MAX, skip: skip, monthOf: monthOf, monthUsed: monthUsed, monthAdd: monthAdd, monthLeft: monthLeft, CATCH_UP: CATCH_UP, RUN_STALE: RUN_STALE, RETRY: RETRY, FAIL_STOP: FAIL_STOP, NEVER: NEVER,
@@ -784,7 +827,8 @@
     due: due, claim: claim, finish: finish, fileDone: fileDone,
     TOOLS: [TOOL_ASK, TOOL_NOTIFY], ASK_MAX: ASK_MAX, NOTE_MAX: NOTE_MAX, normAsk: normAsk, normNotify: normNotify, shouldStop: shouldStop, runPrompt: runPrompt,
     wantsNotice: wantsNotice, normWhen: normWhen, whenMatch: whenMatch, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
-    templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates
+    templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates,
+    LOG_LOCAL: LOG_LOCAL, logFolder: logFolder, logPath: logPath, logLine: logLine, logAppend: logAppend
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosAssistRoutines = api;

@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.40.00
+- **Assistant: a log of routine runs.** Each time a routine runs, is skipped or fails, the Assistant adds one technical line (time, routine, device, service, model, result, tokens, duration, reason) to a monthly file in Claude's folder, Logs/routines-YYYY-MM-(device).log, so Claude can check through orOS Gate that your routines ran. The line never holds what the routine read or answered; with no folder for Claude, it stays on this device.
+
 ## Version 11.39.00
 - **Dashboard: Automations and Notifications.** A new Automations card shows what your automations did on this device in the last 7 days, a bar per day, and each run that went wrong with its rule and why; a tap opens the rule. A Notifications card shows your inbox by source, unread first, and opens the inbox on that source.
 

@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.40.00: Assistant: a log of routine runs</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.40.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: a log of routine runs.&lt;/b&gt; Each time a routine runs, is skipped or fails, the Assistant adds one technical line (time, routine, device, service, model, result, tokens, duration, reason) to a monthly file in Claude's folder, Logs/routines-YYYY-MM-(device).log, so Claude can check through orOS Gate that your routines ran. The line never holds what the routine read or answered; with no folder for Claude, it stays on this device.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.39.00: Dashboard: Automations and Notifications</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.39.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.16.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Music: your liked songs by genre and by licence.&lt;/b&gt; &lt;code&gt;Liked songs&lt;/code&gt; now sorts your likes into genres by itself (Pop, Rock, Greek, Jazz, Classical and more), from the song's own genre, its free music source or the genre page you liked it on, and with &lt;code&gt;Artist pages online&lt;/code&gt; on also from MusicBrainz. A song in the wrong genre? Its ⋯ menu has &lt;code&gt;Change genre…&lt;/code&gt;: pick another genre or type your own; &lt;code&gt;Genre of every liked song by …&lt;/code&gt; moves an artist's songs at once. Your choices sync to your other devices. The &lt;code&gt;Genre&lt;/code&gt; and &lt;code&gt;Licence&lt;/code&gt; chips show only the songs you want, for example Rock under CC BY, with a short line on what that licence allows.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.15.00: Reader starts with the news of the orOS makers</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.15.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader starts with the news of the orOS makers.&lt;/b&gt; The folder &lt;code&gt;From the orOS makers&lt;/code&gt; brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;Add the orOS makers' feeds&lt;/code&gt; brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
