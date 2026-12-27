@@ -1137,8 +1137,9 @@
   //   summaries). The question rides on the message as brief.q.
   // W4b (Π20, Π25): plan (the rest of today in the free stretches),
   // meet (a card for the next meeting with other people).
-  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet"];
+  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet", "weekplan", "cook"];
   var MEET_FIRST = ["calendar", "crm", "contacts", "todo", "invoices"];
+  var WEEK_FIRST = ["calendar", "todo", "kanban"];
   var BRIEF_Q_MAX = 500;
   function briefKind(k) { return BRIEF_KINDS.indexOf(k) >= 0 ? k : "day"; }
   function briefQ(q) {
@@ -1155,12 +1156,15 @@
     ids.forEach(function (id) {
       if (typeof id === "string" && /^[a-z0-9_-]{1,40}$/.test(id) && !BRIEF_SKIP[id]) have[id] = 1;
     });
-    (kind === "meet" ? MEET_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
+    // RT-START wave 3 (Chris 2026-12-27, proposal 19): "What can I cook?"
+    // reads Meal Planner alone (its recipes and the pantry by date).
+    if (kind === "cook") return have.meals ? [{ app: "meals", days: 7 }] : [];
+    (kind === "meet" ? MEET_FIRST : kind === "weekplan" ? WEEK_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     ids.forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     return out.slice(0, BRIEF_MAX).map(function (id) {
       var d = BRIEF_DAYS[id] || 1;
       if (kind === "evening") d = Math.max(d, 2);
-      if (kind === "week" || kind === "ask") d = 7;
+      if (kind === "week" || kind === "ask" || kind === "weekplan") d = 7;
       if (kind === "meet") d = Math.max(d, 2);
       return { app: id, days: d };
     });
@@ -1170,6 +1174,7 @@
     if (!isObj(s)) return false;
     if (s.app === "budget") return s.entries > 0;
     if (s.app === "todo" && s.open > 0) return true;
+    if (s.app === "meals" && ((Array.isArray(s.pantry_soon) && s.pantry_soon.length) || s.ready_recipes > 0)) return true;
     return Array.isArray(s.items) && s.items.length > 0;
   }
   // dev = a model without tools (phase 5 wave 5): no entries to offer,
@@ -1204,6 +1209,16 @@
       "- who, when and where;",
       "- what is open with them (CRM, tasks, invoices, contracts) and any date of theirs coming up (a birthday, a name day);",
       "- at most 3 points to raise. If there is no such meeting, say so in one line."
+    ] : kind === "weekplan" ? [
+      "[Week plan] The user asked to organise their week" + (date ? " (from " + date + ")" : "") + ". From the summaries below, worked out on their device, in the user's language:",
+      "- keep every event with a time where it is and never put anything on top of one;",
+      "- put what is late, the tasks and the Kanban cards due in the next 7 days into the free stretches as blocks of time (day, start–end), the most urgent first, at most 3 blocks a day and none late in the evening;",
+      "- then offer the blocks as Calendar events with propose_entry, so the user ticks the ones to keep; say what does not fit this week."
+    ] : kind === "cook" ? [
+      "[What to cook] The user asked what to cook" + (date ? " (" + date + ")" : "") + ". From Meal Planner below (their recipes, this week's plan and the pantry by best-before date), in the user's language and at most 10 short lines:",
+      "- suggest up to 3 dishes, their own recipes first, that use the pantry items nearest their date (say which), with what is missing;",
+      "- name the items already past their date so they can be checked;",
+      "- where it helps, offer the dish for the plan or the missing items for the shopping list with propose_entry."
     ] : kind === "ask" ? [
       "[Ask the Dashboard] The user asked on their Dashboard" + (date ? " on " + date : "") + ": " + JSON.stringify(q),
       "Answer that question from the summaries below, worked out on their device, in the user's language, short and to the point. Say so when the summaries don't hold the answer."
