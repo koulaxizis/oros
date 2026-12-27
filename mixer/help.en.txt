@@ -10,6 +10,7 @@ The bar at the top has the play/pause button, the name of what's playing, the `V
 - Turn on as many sounds as you like and balance them with their sliders.
 - `Noise` has a small button that switches its colour between `Pink`, `Brown` and `White`.
 - `Ready mixes` has six starting points: `Rainy night`, `Café`, `Forest`, `Seaside`, `Storm` and `Focus`. Tap one to load and play it, then adjust it as you wish.
+- `Through the day` (after them) lets the hour choose: `Forest` in the morning (6:00–12:00), `Café` in the afternoon (until 17:00), `Seaside` in the evening (until 21:00) and `Rainy night` at night, changing by itself while it plays. Touch a sound, a slider or another mix and the mix is yours again.
 
 ## Save your mixes
 When you like a mix, press `Save mix`, give it a `Name` and `Save`. It appears under `My mixes`; tap it to play it again. Each saved mix has buttons to rename or delete it. After a delete, `Undo` appears for a few seconds. You can keep up to 40 mixes.

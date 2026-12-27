@@ -144,7 +144,7 @@ test("GL-8: Claude's folders write an uploaded file as a new file, never over on
   let r = CF.planWrite({ path: "Drive/pc/Book/kolaz-1.jpg", blob }, { st: null, v: "" }, F, 1);
   assert.equal(r.ok, true);
   assert.equal(r.step.blob, blob);
-  assert.equal(CF.planWrite({ path: "Drive/pc/Book/kolaz-1.jpg", blob, mode: "replace" }, { st: null }, F, 1).ok, false);
+  assert.equal(CF.planWrite({ path: "Drive/pc/Book/kolaz-1.jpg", blob, mode: "replace" }, { st: null }, F, 1).ok, false, "replace needs a file there");
   assert.equal(CF.planWrite({ path: "Drive/pc/Book/kolaz-1.jpg", blob }, { st: { size: 3 }, v: "ab" }, F, 1).ok, false);
   assert.equal(CF.planWrite({ path: "Drive/pc/Other/x.jpg", blob }, { st: null }, F, 1).ok, false, "outside Claude's folders");
   const disk = new Map();
@@ -162,4 +162,67 @@ test("GL-8: the device fetches, checks and drops an upload; files_write takes up
   assert.match(g, /if \(upId && r && r\.ok\) upDrop\(upId\);/);
   const core = fsr.readFileSync(pth.join(__dirname, "..", "assistant/core.js"), "utf8");
   assert.match(core, /upload: \{ type: "string", description: "Through orOS Gate, instead of text/);
+});
+
+// GATE-UPREP (Chris 2026-12-24): mode replace takes an upload, with the
+// guarantees of a text replace: if_version, old file to Files' Trash, Undo
+test("GATE-UPREP: an upload replaces a file only with its if_version; the old one goes to Files' Trash and Undo brings it back", async () => {
+  const F = ["/internal/Claude/Koino"], P = "/internal/Claude/Koino/digest.md";
+  const old = new Blob([Buffer.from("old digest")]), blob = new Blob([Buffer.from("new digest, much longer")]);
+  const disk = new Map([[P, old]]), vers = new Map([[old, "aaaaaaaaaaaaaaaa"], [blob, "bbbbbbbbbbbbbbbb"]]);
+  const st = { size: old.size, mtime: 5 };
+  const cur = { st, v: "aaaaaaaaaaaaaaaa" };
+  const no = (a, c) => CF.planWrite(Object.assign({ path: "Claude/Koino/digest.md", blob }, a), c || cur, F, 1000).err;
+  assert.match(no({ mode: "replace" }), /needs if_version/);
+  assert.match(no({ mode: "replace", if_version: "cccccccccccccccc" }), /changed since that version/);
+  assert.match(no({ mode: "replace", if_version: "aaaaaaaaaaaaaaaa" }, { st: null }), /not there to replace/);
+  assert.match(no({ mode: "replace", if_version: "aaaaaaaaaaaaaaaa" }, { st: { dir: true } }), /is a folder/);
+  assert.match(no({ mode: "replace", if_version: "aaaaaaaaaaaaaaaa", text: "x" }), /not both/);
+  assert.match(no({ mode: "append" }), /mode create\) or replaces one/);
+  assert.match(no({}), /Use mode replace with its if_version/);
+  const r = CF.planWrite({ path: "Claude/Koino/digest.md", blob, mode: "replace", if_version: "AAAAAAAAAAAAAAAA" }, cur, F, 1000, () => "r1");
+  assert.equal(r.ok, true, r.err);
+  assert.equal(r.step.k, "replace");
+  assert.equal(r.step.blob, blob);
+  const mt = new Map([[P, 5]]);
+  const fs = {
+    stat: async (p) => (disk.has(p) ? { size: disk.get(p).size || 0, mtime: mt.get(p) || 1 } : null),
+    write: async (p, b) => { disk.set(p, b); mt.set(p, 9); },
+    writeText: async (p, t) => { disk.set(p, t); },
+    mv: async (a, b) => { if (!disk.has(a)) throw new Error("none"); disk.set(b, disk.get(a)); disk.delete(a); if (mt.has(a)) { mt.set(b, mt.get(a)); mt.delete(a); } },
+    rm: async (p) => { disk.delete(p); }, mkdir: async () => {}, ls: async () => []
+  };
+  const verOf = async (p) => vers.get(disk.get(p)) || "";
+  const out = await CF.run(fs, [r.step], verOf);
+  assert.equal(out.fail, "");
+  assert.equal(disk.get(P), blob, "the new bytes, written as a file (not text)");
+  assert.equal(disk.get(r.step.trash.to), old, "the old file is in Files' Trash");
+  assert.equal(JSON.parse(disk.get(r.step.trash.meta)).path, P);
+  assert.equal(out.done[0].k, "unreplace");
+  const u = await CF.undo(fs, out.done, verOf, 2000, () => "r2");
+  assert.equal(u.ok, true, u.err);
+  assert.equal(disk.get(P), old, "Undo puts the old file back");
+  // a device without fs.write writes nothing and leaves the old file
+  const d2 = new Map([[P, old]]);
+  const fs2 = Object.assign({}, fs, { write: undefined, stat: async (p) => (d2.has(p) ? { size: d2.get(p).size, mtime: 5 } : null), mv: async () => { throw new Error("no move"); } });
+  const o2 = await CF.run(fs2, [r.step], async (p) => vers.get(d2.get(p)) || "");
+  assert.match(o2.fail, /cannot write files of this kind/);
+  assert.equal(d2.get(P), old);
+  // a queued upload replace whose file changed meanwhile goes to a conflict copy
+  assert.equal(CF.writeConflict({ mode: "replace", if_version: "aaaaaaaaaaaaaaaa", blob }, { st, v: "dddddddddddddddd" }), true);
+  assert.equal(CF.writeConflict({ mode: "replace", if_version: "aaaaaaaaaaaaaaaa", blob }, cur), false);
+});
+
+test("GATE-UPREP: with orOS closed the relay checks an upload replace against the copy's version, and it waits for an orOS that knows it", () => {
+  const idx = { f: ["/internal/Claude/Koino"], files: [{ p: "/internal/Claude/Koino/digest.md", v: "aaaaaaaaaaaaaaaa", s: 10 }] };
+  const chk = (a) => G.fileChangeCheck(idx, "files_write", Object.assign({ path: "Claude/Koino/digest.md", upload: "Q".repeat(22) }, a));
+  assert.equal(chk({ mode: "replace", if_version: "aaaaaaaaaaaaaaaa" }), null);
+  assert.match(chk({ mode: "replace" }), /Give the if_version/);
+  assert.match(chk({ mode: "replace", if_version: "bbbbbbbbbbbbbbbb" }), /Read it again/);
+  assert.match(chk({}), /Use mode replace with its if_version/);
+  assert.match(chk({ mode: "edit" }), /or replaces one/);
+  assert.match(G.fileChangeCheck(idx, "files_write", { path: "Claude/Koino/new.md", upload: "Q".repeat(22), mode: "replace", if_version: "aaaaaaaaaaaaaaaa" }), /not|no /i);
+  assert.equal(G.minVer("files_write", { path: "x", upload: "Q".repeat(22), mode: "replace", if_version: "a" }), G.UPREP_MV);
+  assert.equal(G.minVer("files_write", { path: "x", upload: "Q".repeat(22) }), 0, "a new file from an upload: any orOS");
+  assert.equal(G.minVer("files_write", { path: "x", text: "t", mode: "replace", if_version: "a" }), 0, "a text replace: any orOS");
 });

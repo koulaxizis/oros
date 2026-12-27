@@ -311,6 +311,11 @@
         if (av !== 100) o.av = av;
         var ao = num(a.ao, 0, CL.MAX_LEN, 0);
         if (ao) o.ao = ao;
+        // the credit of a sound from an open library (MEDIA-AV)
+        if (a.acr && typeof a.acr === "object" && MEDIA) {
+          var acr = MEDIA.normCredit(a.acr);
+          if (acr) o.acr = acr;
+        }
       }
     } else {
       var an = oneOf(a.an, ANIMS, "");
@@ -716,8 +721,9 @@
   function credits(doc) {
     var seen = {}, out = [];
     doc.items.slice().sort(M.byZ).forEach(function (it) {
-      var c = it.ax && it.ax.cr;
-      if (c && !seen[c.id]) { seen[c.id] = 1; out.push(c); }
+      [it.ax && it.ax.cr, it.ax && it.ax.acr].forEach(function (c) {
+        if (c && !seen[c.id]) { seen[c.id] = 1; out.push(c); }
+      });
     });
     return out;
   }

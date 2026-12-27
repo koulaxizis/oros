@@ -29,6 +29,20 @@
   // ---------- 1. The library ----------
   // l: the layout it is typed on; a: author; w: work; y: year.
   var LIB = [
+    // CODE-1 (Wave E): code for programmers on the English keyboard:
+    // brackets, operators and symbols. Written for orOS (own: 1, MIT,
+    // not literature).
+    { id: "code-js", l: "en", a: "orOS", w: "Code: JavaScript", y: 2026, own: 1,
+      t: "function total(items) { let sum = 0; for (const it of items) { if (it.qty > 0) sum += it.qty * it.price; } " +
+         "return Math.round(sum * 100) / 100; } const cart = [{ qty: 2, price: 3.5 }, { qty: 1, price: 12 }]; console.log(`Total: ${total(cart)}`);" },
+    { id: "code-py", l: "en", a: "orOS", w: "Code: Python", y: 2026, own: 1,
+      t: "def word_counts(text): counts = {} for word in text.lower().split(): word = word.strip(\".,;:!?\") " +
+         "if word: counts[word] = counts.get(word, 0) + 1 return sorted(counts.items(), key=lambda kv: -kv[1])[:10]" },
+    { id: "code-html", l: "en", a: "orOS", w: "Code: HTML and CSS", y: 2026, own: 1,
+      t: "<button class=\"btn primary\" type=\"submit\" aria-label=\"Save\">Save</button> " +
+         ".btn { padding: 8px 16px; border-radius: 6px; } .btn.primary:hover { background: #d4af37; color: #1a1712; }" },
+    { id: "code-sh", l: "en", a: "orOS", w: "Code: shell", y: 2026, own: 1,
+      t: "for f in ~/Pictures/*.jpg; do name=$(basename \"$f\" .jpg); convert \"$f\" -resize 50% \"out/${name}_small.jpg\" && echo \"done: $name\"; done | tee -a log.txt" },
     { id: "el-ithaki", l: "el", a: "Κωνσταντίνος Καβάφης", w: "Ιθάκη", y: 1911,
       t: "Σα βγεις στον πηγαιμό για την Ιθάκη, να εύχεσαι νάναι μακρύς ο δρόμος, γεμάτος περιπέτειες, γεμάτος γνώσεις. " +
          "Τους Λαιστρυγόνας και τους Κύκλωπας, τον θυμωμένο Ποσειδώνα μη φοβάσαι, τέτοια στον δρόμο σου ποτέ σου δεν θα βρεις, " +

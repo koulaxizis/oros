@@ -707,6 +707,7 @@
       "icon": "feeds",
       "url": "feeds/",
       "search": "search.js",
+      "today": "today.js",
       "type": "internal"
     },
     {

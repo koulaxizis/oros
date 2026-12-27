@@ -22,12 +22,13 @@ The arrows at the top are `Undo` and `Redo`. `Back to the seed` removes all your
 Pick an export size under `Export`, then:
 - `PNG` saves a crisp image with sharp pixels;
 - `SVG` saves a vector image;
+- `Blinking GIF` saves an animated GIF in the same size and exact colours, where the face blinks now and then (twice in a row, as people do). It loops forever, so it works as a chat or forum avatar. A face without eyes (an imported picture) stays still;
 - `Copy image` puts a PNG on the clipboard;
 - `Use in Netizen ID` makes the face the avatar of the card open in [Netizen ID](app:netizen), with its colours. Faces of 8 or 16 pixels are resized to Netizen's 12×12;
 - `Use as wallpaper` makes the face your orOS wallpaper, crisp in the middle of the screen on its background colour;
 - `Send to…` saves the face as a PNG in `/internal/Pictures` and hands it to another app or person.
 
-A clear background stays transparent in the PNG and SVG.
+A clear background stays transparent in the PNG, SVG and GIF.
 
 ## orOS file
 `orOS file (.orospixel)` under `Export` saves the face on the desk as one open file, named after its Museum name (or its seed): seed, size, palette and your painting. It is a ZIP: unzip it and you find `content.json` (the face), `preview/face.png` and `preview/face.svg`, which any image viewer opens, and `preview/thumbnail.png`. `Open a sprite or palette…` opens it again, and so does opening the file with orOS from your system (`Open with`); `Unzipped orOS folder…` under the face brings back an .orospixel that was unzipped, even after you changed a file in it. The face comes to the desk and is added to the Museum as a new face (unless the same face is already there); `Undo` in the message takes both back.

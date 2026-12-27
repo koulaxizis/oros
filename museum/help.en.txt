@@ -12,6 +12,7 @@ Open the app and the first exhibit appears. It changes by itself when the ring a
 - `Pictures` shows only articles that have a picture.
 - `Featured today` shows the day's featured article, the picture of the day and the most read articles.
 - `On this day` shows events that happened on today's date. It exists only on the English Wikipedia.
+- `History`, `Art`, `Science` and `Nature` show random articles of that theme, as Wikipedia's own topic search sorts them (art also covers architecture, music and literature). If a hall has nothing to show, the museum says so once and shows everything.
 - `Wikipedia` chooses `English` or `Ελληνικά`. At first it follows the language of orOS.
 - `Each exhibit` sets how long an exhibit stays: 30 seconds, 1, 2 or 5 minutes.
 

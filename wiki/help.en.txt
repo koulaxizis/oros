@@ -6,7 +6,7 @@ The first time, press **Create my wiki**. Wiki makes a wiki called `My wiki` wit
 
 To write a new article, press the **+** button at the top, type a `Title` and the text, then press `Save`. Or write a title in double square brackets in another article, like `[[Olive trees]]`: the link shows in red while the article doesn't exist, and tapping it opens the editor for it.
 
-The ☰ button opens the menu: `Main page`, `Recent changes`, `Random article`, `All articles`, `Categories` and `Wanted articles`. On a computer the menu stays open on the left; ☰ hides it.
+The ☰ button opens the menu: `Main page`, `Recent changes`, `Random article`, `All articles`, `Categories`, `Wanted articles` and `Orphaned articles`. On a computer the menu stays open on the left; ☰ hides it.
 
 ## Reading an article
 An article starts with its lead text. With three headings or more, a `Contents` box follows; tap a line to jump to that section. On a phone, tap a section's heading to fold or unfold it.
@@ -67,7 +67,7 @@ If you change the same article on two devices before they sync, both texts are k
 ## Searching and lists
 Type in the search field at the top: titles that match show as you type. Press [[Enter]] to open the article with that title, or see every article that has the words, with a link to write the article if it doesn't exist yet.
 
-`Recent changes` lists articles by their last change, day by day. `All articles` is an A to Z list with a filter. `Categories` lists every category with its number of articles. `Wanted articles` lists the red links: titles that other articles link to but nobody has written yet. `What links here` lists the articles that link to the one you are reading.
+`Recent changes` lists articles by their last change, day by day. `All articles` is an A to Z list with a filter. `Categories` lists every category with its number of articles. `Wanted articles` lists the red links: titles that other articles link to but nobody has written yet. `What links here` lists the articles that link to the one you are reading. `Orphaned articles` lists the articles that no other article links to (the main page and redirects are left out): link them from a related article so readers can find them.
 
 Wiki articles also show up in the orOS [quick search](help:t/menu#quick-search).
 

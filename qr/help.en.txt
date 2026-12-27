@@ -36,7 +36,7 @@ The app warns you when the contrast is low, the colours are inverted or there's 
 - `Print` prints the code. For WiFi codes, `WiFi card` prints a card with the network name, password and code, ready for guests.
 
 ## Scan a code
-`Scan` opens the scanner. On a phone the camera starts at once; elsewhere press `Use the camera`. You can also press `Scan a picture…` to read a code from an image file, or paste a picture.
+`Scan` opens the scanner. On a phone the camera starts at once; elsewhere press `Use the camera`. You can also press `Scan a picture…` to read a code from an image file, or paste a picture. You can also drop a picture on the app or on the scanner.
 
 The scanner shows what the code says and what you can do with it:
 - A link: you see the full address and the site's name first, then `Open link` opens it in a new tab. Only `http` and `https` links open from here.
