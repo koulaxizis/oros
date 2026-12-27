@@ -213,3 +213,15 @@ test("E4 wiring: Today dates the notice, the shell gives Garage, the form keeps 
   assert.match(dj, /if \(nt\) next\.x\.nt = nt; else delete next\.x\.nt;/);
   assert.match(dj, /if \(fEx\.value && fEx\.value !== lastWarranty\) return;/);
 });
+
+test("E3 the answer stays small: at most 12 passages of 1,200 characters", () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ n: i + 1, ref: "r" + i, title: "T".repeat(500), pg: 2, s: "x".repeat(5000) }));
+  const out = C.passagesResult("q".repeat(900), many, {});
+  assert.ok(out.length < 64 * 1024, out.length);
+  const o = JSON.parse(out);
+  assert.equal(o.passages.length, 12);
+  assert.equal(o.passages[0].text.length, 1200);
+  assert.equal(o.query.length, 500);
+  assert.match(read("relay/gate.js"), /if \(name === "doc_passages"\) return \{ ok: false, c: DOCS_CLOSED \};/);
+  assert.match(read("gate/gate.js"), /concat\(\["projects_bench", "doc_passages"\]\)/);
+});

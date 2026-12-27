@@ -15639,6 +15639,7 @@
     var on = wr.length > 0, rd = {}, have = installed();
     ga.read.forEach(function (a) { if (have[a.id]) rd[a.id] = 1; });
     var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true, bench: !!(rd.studio || rd.montage || rd.layout || rd.writer),
+                             passages: !!rd.files,   // DOCS-ASK E3: Claude through the gate
                              changes: chg.length > 0, creates: crIds,
                              links: crIds.indexOf("crm") >= 0 && crIds.indexOf("contacts") >= 0,
                              partnerLinks: partnerLinksOn(crIds, wr), history: ga.write.length > 0,
