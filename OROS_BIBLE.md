@@ -17136,3 +17136,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-27 — orOS 11.43.02 — Assistant: removing the in-browser model really removes it (WL-RM) (#1726)
 - **Changes:** WebLLM's `deleteModelAllInfoInCache` leaves `tensor-cache.json` in `webllm/model` and the Assistant (and Atelier) counted any key of the model's folder as the model being here, so after a removal it showed downloaded and ready again (Chris 2026-12-27, three times). `core.webllmHas`: only a weight shard (`.bin`) counts, Atelier the same; `wlRemove` sweeps every key of the model in `webllm/model|config` after the library's delete (also when it fails); removing the chosen provider hands `set.prov` to the first keyed online service set up here. Test `tests/assistant-webllm-remove.test.js`; real shell: bug reproduced on main, fixed on the branch (WebGPU stubbed, cache seeded as WebLLM writes it).
 - **Not tested:** a real WebGPU download, the hand-over with a real saved key, the Windows app, a real phone, Safari.
+
+### 2026-12-27 — orOS 11.44.00 — Dashboard: the Village's office cards (BR-TODAY-91) (#1722)
+- **Changes:** BR-TODAY-91 (Dashboard ⇄ Village parity, Chris 2026-12-27): `today/office.js` cards office, queue, three, waitsfor, itroom, accroom, next24 from the office files (CONTRACT-v1); `village.js` parse keeps every contract list (routines with service, merged with the Routines card's parse). Tests `tests/today-office.test.js`; real shell.
+- **Not tested:** a real phone, Safari, real office files over Gate.
