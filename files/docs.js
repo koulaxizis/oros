@@ -99,6 +99,9 @@
       "doc.tx.title":     "Text",
       "doc.tx.none":      "The text has not been read yet.",
       "doc.tx.at":        "Text read {date}: {n} characters.",
+      "doc.tx.atPages":   "Text read {date}: {n} characters on {p} pages.",
+      "doc.tx.page":      "— Page {n} —",
+      "doc.tx.openAt":    "Open at this page",
       "doc.tx.empty":     "No text was found in this file.",
       "doc.tx.wants":     "Only the PDF's own text was read; its pages are pictures. Read again to recognise them.",
       "doc.tx.kind":      "Text can be read from PDFs, pictures and text files.",
@@ -272,6 +275,9 @@
       "doc.tx.title":     "Κείμενο",
       "doc.tx.none":      "Το κείμενο δεν έχει διαβαστεί ακόμα.",
       "doc.tx.at":        "Το κείμενο διαβάστηκε {date}: {n} χαρακτήρες.",
+      "doc.tx.atPages":   "Το κείμενο διαβάστηκε {date}: {n} χαρακτήρες σε {p} σελίδες.",
+      "doc.tx.page":      "— Σελίδα {n} —",
+      "doc.tx.openAt":    "Άνοιγμα σε αυτή τη σελίδα",
       "doc.tx.empty":     "Δεν βρέθηκε κείμενο σε αυτό το αρχείο.",
       "doc.tx.wants":     "Διαβάστηκε μόνο το κείμενο του ίδιου του PDF· οι σελίδες του είναι εικόνες. Πάτησε «Νέα ανάγνωση» για αναγνώριση.",
       "doc.tx.kind":      "Κείμενο διαβάζεται από PDF, εικόνες και αρχεία κειμένου.",
@@ -696,6 +702,10 @@
       var next = JSON.parse(JSON.stringify(cur));
       var tx = { at: Date.now(), src: r.src || "pdf", n: text.length };
       if (h) tx.h = h;
+      // DOCS-ASK E1: pg = the pages the text marks (form feeds), so
+      // "Read the text of all documents" knows which PDFs, read before
+      // pages were kept, to read once more.
+      if (T.hasPages && T.hasPages(text)) tx.pg = T.pages(text).length;
       if (r.needOcr) tx.w = 1;
       next.x = Object.assign({}, next.x || {}, { tx: tx });
       if (h && !next.h) next.h = h;
@@ -774,12 +784,15 @@
     readMod().then(function (R) {
       var ids = state.docs.filter(function (d) {
         var x = txOf(d);
-        return R.canRead(d.p) && !missing[d.p] && (!x || (x.w && flag));
+        return R.canRead(d.p) && !missing[d.p] && (!x || (x.w && flag) || needsPages(d, x));
       }).map(function (d) { return d.id; });
       if (!ids.length) { toast(t("doc.all.none")); return; }
       ocrAllowed(true).then(function () { enqueue(ids); });
     }, function () { toast(t("doc.tx.offline")); });
   }
+  // A PDF read before DOCS-ASK E1 has its text but not where its pages
+  // start: reading it again (its own text, quick) adds the pages.
+  function needsPages(d, x) { return !!x && !x.pg && x.n > 0 && /\.pdf$/i.test(d.p); }
   function autoRead() { return lsGet(AUTO_LS) === "1"; }
   // Scanner & PDF › Save › In Files › "Also add it to Documents".
   function takeInbox() {
@@ -1404,6 +1417,7 @@
       bRead.textContent = t(x ? "doc.tx.again" : "doc.tx.read");
       bText.hidden = !(x && x.n);
       txStat.textContent = !x ? t("doc.tx.none") : x.w ? t("doc.tx.wants") : !x.n ? t("doc.tx.empty")
+        : x.pg > 1 ? t("doc.tx.atPages", { date: fmtDay(CORE.isoDay(x.at)), n: x.n.toLocaleString(LOC), p: x.pg.toLocaleString(LOC) })
         : t("doc.tx.at", { date: fmtDay(CORE.isoDay(x.at)), n: x.n.toLocaleString(LOC) });
       if (!x || !x.n || !window.OrosDocsText) { sug.hidden = true; return; }
       textOf(id).then(function (s) { if (dlg.open) paintSuggest(s); });
@@ -1495,22 +1509,41 @@
   }
 
   // The text as read, to look at or copy (read-only: it is the file's).
+  // A text with pages (DOCS-ASK E1) shows each page under its number,
+  // and "Open at this page" opens the file at the page the caret is in.
   function showText(id, name) {
     textOf(id).then(function (s) {
+      var T = window.OrosDocsText, d = CORE.getDoc(state, id);
+      var paged = !!(T && T.hasPages && T.hasPages(s));
+      var shown = paged ? T.withHeads(s, function (n) { return t("doc.tx.page", { n: n.toLocaleString(LOC) }); }) : s;
       var dlg = modal("doc-textview");
       dlg.appendChild(el("h3", "", t("doc.tx.dlgTitle", { name: name })));
       var ta = el("textarea");
       ta.readOnly = true;
       ta.rows = 14;
-      ta.value = s;
+      ta.value = shown;
       ta.setAttribute("aria-label", t("doc.tx.title"));
       dlg.appendChild(ta);
       var row = el("menu", "dlg-row");
       row.appendChild(textBtn("", t("doc.tx.copy"), function () {
         var done = function () { toast(t("doc.tx.copied")); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, function () { ta.select(); });
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shown).then(done, function () { ta.select(); });
         else ta.select();
       }));
+      if (paged && d && /\.pdf$/i.test(d.p) && ctx && ctx.preview) {
+        var heads = [], k = 0, ps = T.pages(s);
+        ps.forEach(function (p, i) { heads.push(k); k += t("doc.tx.page", { n: (i + 1).toLocaleString(LOC) }).length + 1 + p.length + 2; });
+        var pageAtCaret = function () {
+          var at = ta.selectionStart || 0, n = 1;
+          for (var i = 0; i < heads.length; i++) if (heads[i] <= at) n = i + 1;
+          return n;
+        };
+        row.appendChild(textBtn("", t("doc.tx.openAt"), function () {
+          var n = pageAtCaret();
+          dlg.close();
+          ctx.preview(d.p, null, { page: n });
+        }));
+      }
       row.appendChild(el("span", "spacer"));
       row.appendChild(textBtn("primary", t("doc.tx.close"), function () { dlg.close(); }));
       dlg.appendChild(row);

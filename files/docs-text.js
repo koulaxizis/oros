@@ -7,8 +7,11 @@
 // /internal/.docs/text/<id>.txt, so every device searches it without
 // reading it again (Vault Drive syncs that file like any other).
 //
-// clean(raw, max)   -> the text as stored: NFC, no control characters,
-//                      at most `max` characters (default 200,000).
+// clean(raw, max)   -> the text as stored: NFC, no control characters
+//                      but the form feed between pages, at most `max`
+//                      characters (default 1,000,000).
+// pages / hasPages / pageAt / findPage / withHeads: the pages of a
+//                      stored text (DOCS-ASK E1, below).
 // dates(text)       -> [{ iso, at }] every calendar date found
 //                      (day first, like the rest of Europe; a second
 //                      number over 12 makes it month first).
@@ -22,17 +25,56 @@
   "use strict";
 
   var CORE = (typeof module !== "undefined" && module.exports) ? require("./docs-core.js") : root.OrosDocsCore;
-  var MAX_TEXT = 200000;
+  var MAX_TEXT = 1000000;                       // DOCS-ASK E1: up to 500 pages (was 200,000)
   var fold = CORE.fold;
 
+  // A form feed (\f) between two pages stays (DOCS-ASK E1): it is how
+  // the stored text says where each page starts. Spaces and blank lines
+  // around it go, so every page starts with its own text.
   function clean(raw, max) {
     var s = String(raw == null ? "" : raw);
     if (s.normalize) s = s.normalize("NFC");
     s = s.replace(/\r\n?/g, "\n").replace(/\t/g, " ")
-         .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\ufeff]/g, "")
-         .replace(/[ \u00a0]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+         .replace(/[\u0000-\u0008\u000b\u000e-\u001f\u007f-\u009f\u2028\u2029\ufeff]/g, "")
+         .replace(/[ \u00a0]+\n/g, "\n").replace(/\n{3,}/g, "\n\n")
+         .replace(/[ \u00a0\n]*\f[ \u00a0\n]*/g, "\f")
+         .replace(/^[ \u00a0\n]+|[ \u00a0\n]+$/g, "");   // not trim(): a blank first page keeps its place
+    if (!/[^\f]/.test(s)) s = "";
     var m = max > 0 ? max : MAX_TEXT;
     return s.length > m ? s.slice(0, m) : s;
+  }
+
+  // ---------- pages (DOCS-ASK E1) ----------
+  // pages(text)        -> ["page 1 text", "page 2 text", …]; a text
+  //                       without form feeds (read before E1, or not a
+  //                       PDF) is one page.
+  // hasPages(text)     -> true when the text says where its pages start.
+  // pageAt(text, at)   -> the page (from 1) that holds character `at`.
+  // findPage(text, q)  -> the first page whose folded text holds the
+  //                       folded words of q (all of them), or 0.
+  // withHeads(text, label) -> the text for reading, each page under a
+  //                       line made by label(n) ("— Page 3 —").
+  function pages(text) { return String(text == null ? "" : text).split("\f"); }
+  function hasPages(text) { return String(text == null ? "" : text).indexOf("\f") !== -1; }
+  function pageAt(text, at) {
+    var s = String(text == null ? "" : text), n = 1, k = Math.max(0, Math.min(s.length, Math.floor(Number(at) || 0)));
+    for (var i = 0; i < k; i++) if (s.charCodeAt(i) === 12) n++;
+    return n;
+  }
+  function findPage(text, q) {
+    var words = fold(q).split(" ").filter(Boolean);
+    if (!words.length) return 0;
+    var ps = pages(text);
+    for (var i = 0; i < ps.length; i++) {
+      var f = fold(ps[i]);
+      if (words.every(function (w) { return f.indexOf(w) !== -1; })) return i + 1;
+    }
+    return 0;
+  }
+  function withHeads(text, label) {
+    var ps = pages(text);
+    if (ps.length < 2) return ps[0] || "";
+    return ps.map(function (p, i) { return label(i + 1) + "\n" + p; }).join("\n\n");
   }
 
   // ---------- dates ----------
@@ -235,7 +277,7 @@
     return out;
   }
 
-  var API = { MAX_TEXT: MAX_TEXT, clean: clean, dates: dates, amounts: amounts, suggest: suggest };
+  var API = { MAX_TEXT: MAX_TEXT, clean: clean, pages: pages, hasPages: hasPages, pageAt: pageAt, findPage: findPage, withHeads: withHeads, dates: dates, amounts: amounts, suggest: suggest };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.OrosDocsText = API;
 })(this);
