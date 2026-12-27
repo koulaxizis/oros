@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.24.00: Studio export through orOS Gate</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.24.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio export through orOS Gate.&lt;/b&gt; Claude can now export a [Studio](help:a/studio) project (WAV, FLAC, MP3, Opus) through its own NULL JSFX chains into one of Claude's folders: an MP3 with the markers as chapters, its bitrate and mono, or the podcast episode's own file with its tags. Exports keep going in a window that is not on screen.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.23.00: Automations: file rules</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.23.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.00</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Command bar prefixes.&lt;/b&gt; In the command bar ([[Ctrl+Alt+Shift+K]]), start with &lt;code&gt;/&lt;/code&gt; for files, &lt;code&gt;&amp;gt;&lt;/code&gt; for settings and Quick settings switches ([[Enter]] switches one), &lt;code&gt;:&lt;/code&gt; for emoji, &lt;code&gt;@&lt;/code&gt; for the time in a city, &lt;code&gt;=&lt;/code&gt; to calculate, &lt;code&gt;?&lt;/code&gt; for help. With the bar empty, one row shows them. See [The menu and quick search](help:t/menu).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.01.00: Labels where you need them, after your yes</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.01.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Labels where you need them, after your yes.&lt;/b&gt; Claude through orOS Gate can now make new labels in To-Do, Calendar, Notes and Contacts, and change the labels of many items at once. Each time your device asks you first, and Kanban labels follow the same rule. A request you do not answer waits in &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;Connected services&lt;/code&gt; › &lt;code&gt;orOS Gate&lt;/code&gt; › &lt;code&gt;Waiting approvals&lt;/code&gt;, under &lt;code&gt;Labels&lt;/code&gt;. Undo also removes the new labels that nothing uses.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.24.00: Εξαγωγή Studio μέσω orOS Gate</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.24.00</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Εξαγωγή Studio μέσω orOS Gate.&lt;/b&gt; Ο Claude μπορεί πλέον να κάνει εξαγωγή ενός έργου του [Studio](help:a/studio) (WAV, FLAC, MP3, Opus) μέσα από τις δικές του αλυσίδες NULL JSFX σε φάκελο του Claude: MP3 με τα σημάδια ως κεφάλαια, bitrate και μονοφωνικό, ή το ίδιο το αρχείο του επεισοδίου podcast με τις ετικέτες του. Οι εξαγωγές συνεχίζουν και σε παράθυρο που δεν φαίνεται.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.24.00: Εξαγωγή Studio μέσω orOS Gate: Ο Claude μπορεί πλέον να κάνει εξαγωγή ενός έργου του Studio (WAV, FLAC, MP3, Opus) μέσα από τις δικές του αλυσίδες NULL JSFX σε φάκελο του Claude: MP3 με τα σημάδια ως κεφάλαια, bitrate και μονοφωνικό, ή το… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.23.00: Αυτοματισμοί: κανόνες αρχείων</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.23.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Προθέματα στη γραμμή εντολών.&lt;/b&gt; Στη γραμμή εντολών ([[Ctrl+Alt+Shift+K]]), ξεκίνα με &lt;code&gt;/&lt;/code&gt; για αρχεία, &lt;code&gt;&amp;gt;&lt;/code&gt; για ρυθμίσεις και διακόπτες των Γρήγορων ρυθμίσεων (το [[Enter]] αλλάζει έναν), &lt;code&gt;:&lt;/code&gt; για emoji, &lt;code&gt;@&lt;/code&gt; για την ώρα σε μια πόλη, &lt;code&gt;=&lt;/code&gt; για υπολογισμό, &lt;code&gt;?&lt;/code&gt; για βοήθεια. Με τη μπάρα άδεια, μια γραμμή τα δείχνει. Δες [Το μενού και η γρήγορη αναζήτηση](help:t/menu).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.02.00: Προθέματα στη γραμμή εντολών: Στη γραμμή εντολών ([[Ctrl+Alt+Shift+K]]), ξεκίνα με «/» για αρχεία, «&gt;» για ρυθμίσεις και διακόπτες των Γρήγορων ρυθμίσεων (το [[Enter]] αλλάζει έναν), «:» για emoji, «@» για την ώρα σε μια πόλη, «=» για… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.01.00: Ετικέτες όπου χρειάζονται, μετά το δικό σου ναι</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.01.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ετικέτες όπου χρειάζονται, μετά το δικό σου ναι.&lt;/b&gt; Ο Claude μέσω του orOS Gate μπορεί πλέον να φτιάχνει νέες ετικέτες στα To-Do, Ημερολόγιο, Σημειώσεις και Επαφές, και να αλλάζει τις ετικέτες σε πολλά στοιχεία μαζί. Κάθε φορά η συσκευή σου ρωτά πρώτα, και οι ετικέτες του Kanban ακολουθούν τον ίδιο κανόνα. Ένα αίτημα που δεν απαντάς περιμένει στις &lt;code&gt;Ρυθμίσεις&lt;/code&gt; › &lt;code&gt;Συνδεδεμένες υπηρεσίες&lt;/code&gt; › &lt;code&gt;orOS Gate&lt;/code&gt; › &lt;code&gt;Αναμένουν έγκριση&lt;/code&gt;, στην ομάδα &lt;code&gt;Ετικέτες&lt;/code&gt;. Η Αναίρεση σβήνει και τις νέες ετικέτες που δεν χρησιμοποιεί τίποτα.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.01.00: Ετικέτες όπου χρειάζονται, μετά το δικό σου ναι: Ο Claude μέσω του orOS Gate μπορεί πλέον να φτιάχνει νέες ετικέτες στα To-Do, Ημερολόγιο, Σημειώσεις και Επαφές, και να αλλάζει τις ετικέτες σε πολλά στοιχεία μαζί. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
