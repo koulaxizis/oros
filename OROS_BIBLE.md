@@ -17102,3 +17102,6 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 
 ### 2026-12-27 — orOS 11.38.01 — Layout PDF keeps gradient stop opacity (LY-GRADOP) (#1708)
 - **Changes:** `designkit/pdf.js` 1.4.0 writes a gradient's stop opacity as a luminosity soft mask (ExtGState `/SMask`, DeviceGray group with the same shading geometry); header PDF 1.4 only with a mask; PDF/X-4 keeps it, PDF/X-1a reports transparency. Rule text Part IX LY-GRADOP. Tests `tests/layout-gradop.test.js`. (#1708)
+
+### 2026-12-27 — orOS 11.39.00 — Dashboard: Automations and Notifications cards (BR-TODAY-90) (#1712)
+- **Changes:** `today/host.js` (`autoRuns`, `notifGroups`, `openNotifs`), `today/today.js` (widgets `autos`, `notifs`, once-key `oros-today-autos`), `today/layout.js`, `today/today.css`, `notifications.js` (`orosNotifs.groups()`, `openPanel(src)`), help EN/EL, tests `today-autos`, `today-layout`. Rule BR-TODAY-90 (Chris 2026-12-27 «the Village and the Dashboard keep up with every new feature»). Read only; no sw.js file added.
