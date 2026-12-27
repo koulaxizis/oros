@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.30.00: Ισχυρός κωδικός στις εγγραφές</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.30.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ισχυρός κωδικός στις εγγραφές.&lt;/b&gt; Με το πρόσθετο orOS 2.6 για Chrome, Edge, Brave και Firefox, ένα κλικ στο πεδίο κωδικού μιας φόρμας εγγραφής ή αλλαγής κωδικού προτείνει &lt;code&gt;Χρήση ισχυρού κωδικού&lt;/code&gt; (20 γράμματα, ψηφία και σύμβολα, που φτιάχνονται στον υπολογιστή σου· το &lt;code&gt;↻&lt;/code&gt; δείχνει άλλον). Διάλεξέ τον και μπαίνει στο πεδίο κωδικού και στο πεδίο επιβεβαίωσης. Αφού στείλεις τη φόρμα, το πρόσθετο ρωτά &lt;code&gt;Αποθήκευση του λογαριασμού για το … στους Κωδικούς του orOS;&lt;/code&gt;· το &lt;code&gt;Αποθήκευση&lt;/code&gt; τον ανοίγει στους Κωδικούς, όπου πατάς Αποθήκευση. Σε κινητό Android, η αυτόματη συμπλήρωση προτείνει πρώτα τον ίδιο ισχυρό κωδικό στις φόρμες εγγραφής και μετά το Android ρωτά αν θα τον αποθηκεύσεις.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.30.00: Ισχυρός κωδικός στις εγγραφές: Με το πρόσθετο orOS 2.6 για Chrome, Edge, Brave και Firefox, ένα κλικ στο πεδίο κωδικού μιας φόρμας εγγραφής ή αλλαγής κωδικού προτείνει «Χρήση ισχυρού κωδικού» (20 γράμματα, ψηφία και σύμβολα, που φτιάχνονται… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.29.00: Cloudflare Workers AI στον Βοηθό</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.29.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ευχαριστίες: τρεις υπηρεσίες ακόμη.&lt;/b&gt; Το Info › Ευχαριστίες αναφέρει πια και το Cloudflare GraphQL Analytics API (Χρήση AI), το Kiwix με τη μορφή openZIM (εγκυκλοπαίδειες χωρίς internet στη Βιβλιοθήκη) και το πρωτόκολλο LocalSend (Μεταφορά › Κοντά).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.04.01: Ευχαριστίες: τρεις υπηρεσίες ακόμη: Το Info › Ευχαριστίες αναφέρει πια και το Cloudflare GraphQL Analytics API (Χρήση AI), το Kiwix με τη μορφή openZIM (εγκυκλοπαίδειες χωρίς internet στη Βιβλιοθήκη) και το πρωτόκολλο LocalSend (Μεταφορά ›… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.04.00: Πανοράματα στο Εργαστήριο εικόνας</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.04.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πανοράματα στο Εργαστήριο εικόνας.&lt;/b&gt; Το &lt;code&gt;Αρχείο › Πανόραμα…&lt;/code&gt; ενώνει 2 έως 12 φωτογραφίες που επικαλύπτονται, τραβηγμένες γυρνώντας γύρω από ένα σημείο, σε μία φαρδιά εικόνα: τις ευθυγραμμίζει μόνο του, εξισώνει τη φωτεινότητα, ανακατεύει τις ενώσεις και κόβει σε πλήρες ορθογώνιο.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Το Εργαστήριο εικόνας τραβά με την κάμερά σου.&lt;/b&gt; Το &lt;code&gt;Αρχείο › Λήψη από κάμερα…&lt;/code&gt; τραβά φωτογραφία με κάμερα σε καλώδιο USB μέσω του orOS Bridge 0.19 (Linux και orOS USB) και την ανοίγει ως νέα εικόνα.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μοντάζ: καρέ-κλειδιά σε κάθε ρύθμιση.&lt;/b&gt; Περιστροφή, χρώμα, ένταση φίλτρου, θόλωμα, περίγραμμα, γωνίες, κλειδί χρώματος και μέγεθος τίτλου, με Ομαλά, Επιτάχυνση, Επιβράδυνση και Κράτημα ανάμεσα στα κλειδιά.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μοντάζ: πολλές κάμερες.&lt;/b&gt; Διάλεξε έως τέσσερις λήψεις της ίδιας στιγμής, το Μοντάζ τις ευθυγραμμίζει από τον ήχο τους και κόβεις ανάμεσα στις κάμερες ενώ παίζει (&lt;code&gt;Όλες οι κάμερες&lt;/code&gt;, πλήκτρα 1 έως 4). Το &lt;code&gt;Σε clips&lt;/code&gt; τις κάνει ξανά απλά clips.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μοντέλα 3D στα Αρχεία.&lt;/b&gt; Τα STL, OBJ, 3MF, glTF και GLB ανοίγουν στην Προεπισκόπηση: τα γυρίζεις, κάνεις ζουμ, τα μετακινείς και βλέπεις το μέγεθός τους σε mm και τα τρίγωνα.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μεγεθυντικός φακός.&lt;/b&gt; Οι [Ρυθμίσεις › Προσβασιμότητα › Μεγεθυντικός φακός](help:a/settings) (ή το [[Ctrl+Alt+Shift+=]] και οι Γρήγορες ρυθμίσεις) μεγαλώνουν όλη την οθόνη του orOS από 1,5× έως 8× και ακολουθούν τον δείκτη, το δάχτυλο, την εστίαση του πληκτρολογίου και τον δρομέα κειμένου.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Φωνητικές εντολές.&lt;/b&gt; Πάτησε [[Ctrl+Alt+Shift+/]] (ή το μικρόφωνο στη γραμμή εντολών) και πες μια εντολή, όπως «άνοιξε το Budget». Ο Whisper τη γράφει σε αυτή τη συσκευή και εμφανίζεται στη γραμμή εντολών· το [[Enter]] την εκτελεί.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Παιχνίδια υπολογιστή στο Game Center.&lt;/b&gt; Στο orOS USB, στο orOS Portable και στις εφαρμογές orOS για Windows και Linux, τα παιχνίδια που έβαλες με Steam, Heroic (GOG, Epic, Amazon) ή Lutris εμφανίζονται στο Game Center και ξεκινούν με ένα πάτημα.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.04.00: Πανοράματα στο Εργαστήριο εικόνας. Το Εργαστήριο εικόνας τραβά με την κάμερά σου. Μοντάζ: καρέ-κλειδιά σε κάθε ρύθμιση. Μοντάζ: πολλές κάμερες. Μοντέλα 3D στα Αρχεία. Μεγεθυντικός φακός. Φωνητικές εντολές. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

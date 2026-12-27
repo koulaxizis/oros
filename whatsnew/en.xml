@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.30.00: A strong password when you sign up</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A strong password when you sign up.&lt;/b&gt; With the orOS add-on 2.6 for Chrome, Edge, Brave and Firefox, a click into the password field of a sign-up or change-password form offers &lt;code&gt;Use a strong password&lt;/code&gt; (20 letters, digits and symbols, made on your computer; &lt;code&gt;↻&lt;/code&gt; shows another). Pick it and it goes into the password and confirm fields. After you send the form, the add-on asks &lt;code&gt;Save the login for … in orOS Passwords?&lt;/code&gt;; &lt;code&gt;Save&lt;/code&gt; opens it in Passwords, where you press Save. On an Android phone, autofill offers the same strong password first in sign-up forms, and Android then asks to save it.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.29.00: Cloudflare Workers AI in the Assistant</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.29.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.04.01</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Credits: three more services named.&lt;/b&gt; Info › Credits now also lists the Cloudflare GraphQL Analytics API (AI usage), Kiwix and the openZIM format (offline encyclopedias in Library) and the LocalSend protocol (Transfer › Nearby).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.04.00: Panoramas in Photo Lab</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.04.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Panoramas in Photo Lab.&lt;/b&gt; &lt;code&gt;File › Panorama…&lt;/code&gt; joins 2 to 12 overlapping photos taken turning around one spot into one wide picture: lined up by itself, the brightness evened out, the joins blended, cropped to a full rectangle.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Photo Lab takes photos with your camera.&lt;/b&gt; &lt;code&gt;File › Take from camera…&lt;/code&gt; takes a photo with a camera on a USB cable through orOS Bridge 0.19 (Linux and orOS USB) and opens it as a new picture.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Montage: keyframes on every setting.&lt;/b&gt; Rotation, colour, filter strength, blur, border, corners, chroma key and title size, with Smooth, Speed up, Slow down and Hold between keys.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Montage: multicam.&lt;/b&gt; Pick up to four takes of the same moment, Montage lines them up by their sound, and you cut between the cameras while it plays (&lt;code&gt;All cameras&lt;/code&gt;, keys 1 to 4). &lt;code&gt;To clips&lt;/code&gt; turns the result back into ordinary clips.&lt;/li&gt;&lt;li&gt;&lt;b&gt;3D models in Files.&lt;/b&gt; STL, OBJ, 3MF, glTF and GLB open in the Preview: turn, zoom and move them, and see their size in mm and the triangles.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Magnifier.&lt;/b&gt; [Settings › Accessibility › Magnifier](help:a/settings) (or [[Ctrl+Alt+Shift+=]] and Quick settings) makes the whole screen of orOS 1.5× to 8× bigger and follows the pointer, a finger, the keyboard focus and the text cursor.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Voice commands.&lt;/b&gt; Press [[Ctrl+Alt+Shift+/]] (or the microphone in the command bar) and say a command such as “open Budget”. Whisper writes it on this device and it appears in the command bar; [[Enter]] runs it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Computer games in the Game Center.&lt;/b&gt; On orOS USB, orOS Portable and the orOS apps for Windows and Linux, the games you installed with Steam, Heroic (GOG, Epic, Amazon) or Lutris show in the Game Center and start with one click.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
