@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.36.00
+- **Play every game with a controller.** Xbox, PlayStation, 8BitDo and most USB or Bluetooth pads work in all 51 games: D-pad or stick, A, B, X, Y, LB/RB and Start. Game Center › On this device can switch it off.
+- **Colour-blind-safe colours in the games.** A switch in Game Center gives Bubble Shooter, Tetris, Flow, Simon, Connect 4 and Dots and Boxes colours that red-green and blue-yellow colour blindness can tell apart; Wordle starts in high contrast (its high-contrast colours work again).
+- **More in many apps.** Game Center has a "This week" line. Wiki lists Orphaned articles. Typewriter saves as PDF in a typewriter face, Greek too. Chance › Wheel has four RPG tables. Score Keeper shows stats by period and nights played. Water asks for more on hot days, from the Weather forecast. Micro-Zen's "How do you feel now?" opens Mood's check-in. Pixel Avatar saves a blinking GIF. Typing Tutor has code texts for programmers. Sound Mixer has Through the day, a mix that follows the hour.
+- **Shop, Passwords and the museum.** Shop tells new orders in the bell. Today reminds you once a year of the password check and opens it. One-Minute Museum has History, Art, Science and Nature halls.
+
 ## Version 11.35.00
 - **Faster start.** The screen pet, the seasonal decorations, the clipboard history and Now playing load right after the desktop appears, and Studio loads Remote and the podcast publisher the first time you use them, so orOS and Studio open sooner, also on older phones and the USB.
 
