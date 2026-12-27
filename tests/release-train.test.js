@@ -6,10 +6,11 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { compareTags, isMajor, checkTrain, decide, checkApproval, judge } = require('../.github/scripts/release-train.js');
+const { compareTags, isMajor, checkTrain, decide, checkApproval, judge, feedBody } = require('../.github/scripts/release-train.js');
 
 const pin = (v) => `commit=32cbb7773ac0f23ac84305c4271ea0ea03bdaa09\nversion=${v}\n`;
-const train = (stages, extra) => Object.assign({ ver: 1, train: '2026-12-28', stages, major_yes: {} }, extra);
+const NEWS = { en: 'orOS Drive 0.12.0 and the USB stick beta.20 are out.', el: 'Βγήκαν το orOS Drive 0.12.0 και το USB stick beta.20.' };
+const train = (stages, extra) => Object.assign({ ver: 1, train: '2026-12-28', stages, major_yes: {}, news: NEWS }, extra);
 const rel = (tag, draft, assets) => ({ id: 1, tag_name: tag, draft: !!draft, assets: assets || [{ state: 'uploaded' }] });
 
 test('the committed train file and the Drive APK pin agree', () => {
@@ -126,4 +127,19 @@ test('a dry run publishes nothing: it only probes, and waits in the same environ
   assert.match(wf, /dry_run:/);
   assert.match(wf, /environment: release/);
   assert.match(wf, /github\.ref == 'refs\/heads\/main'/);
+});
+
+test('a round says its news in EN and EL, and the feed item carries both and the links', () => {
+  const st = [[{ repo: 'oros-drive', tag: 'v0.12.0', how: 'build' }], [{ repo: 'oros-usb', tag: 'v0.1.0-beta.20', how: 'build' }]];
+  assert.deepStrictEqual(checkTrain(train(st), pin('0.12.0')), []);
+  assert.match(checkTrain(train(st, { news: undefined }), pin('0.12.0')).join(), /"news" must be/);
+  assert.match(checkTrain(train(st, { news: { en: NEWS.en, el: '' } }), pin('0.12.0')).join(), /news\.el/);
+  assert.match(checkTrain(train(st, { news: { en: 'x', el: NEWS.el } }), pin('0.12.0')).join(), /news\.en/);
+  // An empty train needs no news.
+  assert.deepStrictEqual(checkTrain({ ver: 1, train: '', stages: [], major_yes: {} }, pin('0.12.0')), []);
+  const body = feedBody(train(st));
+  assert.match(body, /## EN\n\norOS Drive 0\.12\.0/);
+  assert.match(body, /## EL\n\nΒγήκαν/);
+  assert.match(body, /oros-usb\/releases\/tag\/v0\.1\.0-beta\.20/);
+  assert.doesNotMatch(body, /TOKEN|secret/i);
 });

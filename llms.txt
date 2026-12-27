@@ -135,7 +135,7 @@ orOS is made by one person and stays free: nothing is locked, there is no Premiu
 
 ## Apps: System
 
-- [Assistant](https://useoros.online/assistant/): Assistant is a chat with the AI assistant you choose: Claude, ChatGPT, Gemini, Mistral, OpenRouter, a service with a free plan (Groq, Cerebras, GitHub Models, Cohere, Hugging Face, SambaNova), a paid service (Pollinations), a model that…
+- [Assistant](https://useoros.online/assistant/): Assistant is a chat with the AI assistant you choose: Claude, ChatGPT, Gemini, Mistral, OpenRouter, a service with a free plan (Groq, Cloudflare Workers AI, Cerebras, GitHub Models, Cohere, Hugging Face, SambaNova), a paid service…
 - [Automations](https://useoros.online/automations/): Automations lets orOS do things for you at the right moment. A rule says when something happens and what orOS does then: show a notice, open a list of tasks, start a note, a timer, an e-mail or a Budget entry.
 - [Dashboard](https://useoros.online/today/): The Dashboard (until December 2026 called Today) is your first screen. It gathers what your apps have for you today in one place: what is late, what is due today and what is coming up in the next three days.
 - [Help](https://useoros.online/help/): The orOS guide: how orOS works and how to use each app, in English and Greek, also offline.

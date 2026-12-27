@@ -190,6 +190,38 @@
     });
   }
 
+  // PK-G (wave 4, Gate parity): the Assistant's and Ask Atelier's "add
+  // an icon" also finds the icons of the packs this device has: the
+  // stored outline packs are read first (packsReady), then packIcon(word)
+  // answers at once: a pack icon whose name is the word (or its English
+  // word, for a Greek one), as an icon element's fields, or null.
+  var MONO = PK.SETS.filter(function (s) { return s.kind === "mono"; }).reduce(function (a, s) { return a.concat(s.packs); }, []);
+  AT.packsReady = function () {
+    return PK.stored().then(function (have) {
+      return Promise.all(MONO.filter(function (id) { return have[id]; }).map(function (id) { return PK.get(id).then(null, function () { return null; }); }));
+    }, function () { return []; });
+  };
+  AT.packIcon = function (word) {
+    var w = PK.fold(String(word || "")).trim().replace(/\s+/g, "-");
+    if (!w) return null;
+    var alts = [w].concat((syn(w) || []).map(function (x) { return PK.fold(x).replace(/\s+/g, "-"); }));
+    for (var i = 0; i < MONO.length; i++) {
+      var pack = PK.loaded(MONO[i]);
+      if (!pack) continue;
+      for (var j = 0; j < pack.items.length; j++) {
+        var item = pack.items[j];
+        if (alts.indexOf(item[0]) < 0) continue;
+        var ip = PK.iconExt(pack, item);
+        if (!ip) continue;
+        var o = { ico: ("pk-" + item[0]).replace(/[^a-z0-9-]/g, "-").slice(0, 48), ext: { ip: ip }, sw: pack.mode === "f" ? 0 : (pack.sw || 2) };
+        var cr = credit(PK.PACKS[MONO[i]], MONO[i], item);
+        if (cr) o.cr = cr;
+        return o;
+      }
+    }
+    return null;
+  };
+
   AT.packsSection = function (body, sec) {
     dropUrls();
     var s = sec(t("pk.title"));

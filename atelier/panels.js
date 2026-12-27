@@ -149,7 +149,7 @@
   // Template pages → the current page (+ new pages after it), scaled
   // to fit this design's size, centred.
   function applyTemplate(tpl) {
-    var src = AX.fromTemplate(tpl, AT.LANG, 1);
+    var src = AT.fromAnyTemplate ? AT.fromAnyTemplate(tpl, 1) : AX.fromTemplate(tpl, AT.LANG, 1);
     var spages = M.pagesInOrder(src);
     var d0 = AT.doc, W = d0.setup.w, H = d0.setup.h;
     var k = Math.min(W / src.setup.w, H / src.setup.h);
@@ -237,6 +237,7 @@
     });
     s2.appendChild(lr);
     body.appendChild(s2);
+    if (AT.graphics) AT.graphics.section(body, sec);
     if (AT.objectsSection) AT.objectsSection(body, sec);
 
     var s3 = sec(t("el.icons"));
@@ -506,6 +507,12 @@
         var k = localStorage.key(i);
         if (!BOOKKEEPING.test(k) && !mine[k]) CL.idsIn(localStorage.getItem(k), used);
       }
+      // SY-IDB Wave B: the apps' data lives in IndexedDB now (i18n.js);
+      // localStorage.length no longer lists it, so ask the store too.
+      var AS = window.__orosAS;
+      if (AS && typeof AS.keys === "function") {
+        AS.keys().forEach(function (k) { if (!BOOKKEEPING.test(k) && !mine[k]) CL.idsIn(localStorage.getItem(k), used); });
+      } else if (AS) return Promise.resolve(null);   // an older store that cannot list: cannot tell, nothing is deletable
     } catch (e) { return Promise.resolve(null); }   // cannot tell: nothing is deletable
     Object.keys(data).forEach(function (k) { if (k !== "docs") CL.idsIn(JSON.stringify(data[k]), used); });
     data.docs.forEach(function (d) {

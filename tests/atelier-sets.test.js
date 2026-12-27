@@ -29,9 +29,9 @@ T.allKeys().forEach((k) => {
 
 const SETS = TPL.list.filter((t) => t.cat === "sets");
 
-test("ten occasions, each a post, a story and a printed piece, in the first category", () => {
-  assert.equal(TPL.SETS.length, 10);
-  assert.equal(SETS.length, 30);
+test("thirty occasions, each a post, a story and a printed piece, in the first category", () => {
+  assert.equal(TPL.SETS.length, 30);
+  assert.equal(SETS.length, 90);
   assert.equal(TPL.CATS[0][0], "sets");
   assert.ok(TPL.CATS[0][1] && TPL.CATS[0][2]);
   TPL.SETS.forEach((s) => {

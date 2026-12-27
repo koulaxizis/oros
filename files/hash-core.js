@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Files — hash-core.js: file checksums (HASH-1, v1.0.0)
+// orOS Files — hash-core.js: file checksums (HASH-1, v1.1.0 SUMS-1)
 // Pure: no DOM, no storage. Exposes window.OrosHashCore (browser)
 // or module.exports (Node tests). MIT, shared with Soffitta's
 // File checksum tool (Claude/Κοινό/shared/soffitta-oros/).
@@ -310,7 +310,43 @@
     return d === 0;
   }
 
-  var api = { version: "1.0.0", ALGOS: ALGOS, LABELS: LABELS, create: create, detect: detect, same: same };
+  // SUMS-1 (Soffitta round 2, Chris 2026-12-22): a SHA256SUMS file.
+  // parseSums(text) → [{ hex, name }]: "hex  name" / "hex *name" lines
+  // (sha256sum), 64 hex digits only; "./" dropped, "\\" read as "/";
+  // a name that leaves the folder ("..", "/a", "C:"), is empty or has a
+  // control character is skipped, so a check never reads outside.
+  // Comments (#) and junk lines are skipped. At most MAX_SUMS rows.
+  var MAX_SUMS = 5000;
+  function safeName(n) {
+    n = String(n || "").replace(/\\/g, "/").replace(/^(\.\/)+/, "");
+    if (!n || n.length > 1000 || /[\u0000-\u001f\u007f]/.test(n) || /^\//.test(n) || /^[A-Za-z]:/.test(n)) return "";
+    var parts = n.split("/");
+    for (var i = 0; i < parts.length; i++) if (!parts[i] || parts[i] === "." || parts[i] === "..") return "";
+    return n;
+  }
+  function parseSums(text) {
+    var out = [];
+    String(text == null ? "" : text).split(/\r?\n/).forEach(function (line) {
+      if (out.length >= MAX_SUMS) return;
+      var m = /^\s*([0-9a-fA-F]{64}) [ *](.+?)\s*$/.exec(line);
+      if (!m) return;
+      var name = safeName(m[2]);
+      if (name) out.push({ hex: m[1].toLowerCase(), name: name });
+    });
+    return out;
+  }
+  // rows [{ name, hex }] → the text of a SHA256SUMS file (sorted by name,
+  // "/" between folders, one "hex  name" line each, "\n" at the end).
+  function makeSums(rows) {
+    return (rows || []).filter(function (r) { return r && /^[0-9a-f]{64}$/.test(r.hex) && safeName(r.name); })
+      .slice().sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; })
+      .map(function (r) { return r.hex + "  " + r.name + "\n"; }).join("");
+  }
+  // A file that holds such a list, by its name.
+  function isSumsName(name) { return /^(sha256sums?|checksums?)(\.txt)?$|\.sha256(sum)?$/i.test(String(name || "")); }
+
+  var api = { version: "1.1.0", ALGOS: ALGOS, LABELS: LABELS, create: create, detect: detect, same: same,
+              MAX_SUMS: MAX_SUMS, safeName: safeName, parseSums: parseSums, makeSums: makeSums, isSumsName: isSumsName };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosHashCore = api;
 })(typeof self !== "undefined" ? self : this);

@@ -154,7 +154,7 @@
       "mx.width": "Width", "mx.phase": "Flip the phase", "mx.clipReset": "Clipped: click to reset", "mx.on": "on", "mx.off": "off",
       "mx.noLoad": "The mixer could not load. Check the connection and try again.",
       // STUDIO-DAW D3 + D4
-      "pk.title": "Pocket", "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
+      "pk.title": "Pocket", "pk.mic": "Pocket mic", "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
       "fxb.favL": "Favourite", "fxb.addSel": "Add to the selected track", "fxb.noTrack": "Select a track first", "fxb.noFav": "No favourites yet: tap ☆ next to an effect.",
       "fxb.hint": "Drag an effect onto a track, a clip, a mixer strip or the master. Double-click, Enter or + adds it to the selected track.",
       "fxb.added": "{fx} added to {to}", "fxb.noMidiClip": "MIDI clips have no clip effects; add it to the track", "fxb.midiOnly": "MIDI effects go on instrument tracks",
@@ -612,7 +612,7 @@
       "mx.width": "Εύρος", "mx.phase": "Αντιστροφή φάσης", "mx.clipReset": "Ψαλίδισμα: κλικ για μηδενισμό", "mx.on": "ναι", "mx.off": "όχι",
       "mx.noLoad": "Η κονσόλα μίξης δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       // STUDIO-DAW D3 + D4
-      "pk.title": "Τσέπη", "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
+      "pk.title": "Τσέπη", "pk.mic": "Μικρόφωνο Τσέπης", "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
       "fxb.favL": "Αγαπημένο", "fxb.addSel": "Στο επιλεγμένο κανάλι", "fxb.noTrack": "Διάλεξε πρώτα ένα κανάλι", "fxb.noFav": "Δεν έχεις ακόμα αγαπημένα: πάτησε το ☆ δίπλα σε ένα εφέ.",
       "fxb.hint": "Σύρε ένα εφέ σε κανάλι, σε clip, σε λωρίδα της κονσόλας ή στο master. Διπλό κλικ, Enter ή + το βάζουν στο επιλεγμένο κανάλι.",
       "fxb.added": "Το {fx} μπήκε στο {to}", "fxb.noMidiClip": "Τα clip MIDI δεν έχουν δικά τους εφέ· βάλ' το στο κανάλι", "fxb.midiOnly": "Τα εφέ MIDI μπαίνουν σε κανάλια οργάνων",
@@ -5035,7 +5035,7 @@
   function makePodcast() {
     if (!window.StudioPodcastUI || !window.StudioPodcast) return;
     Pod = window.StudioPodcastUI({
-      t: t, lang: LANG, encoder: E,
+      t: t, lang: LANG, encoder: E, soon: soon,
       data: function () { return data; }, proj: function () { return proj; },
       setProject: podSetProject,
       putShow: function (x) { if (!Array.isArray(data.shows)) data.shows = []; put("shows", Object.assign({}, x)); save(); },
@@ -5128,6 +5128,38 @@
     put("tracks", Object.assign({}, tr, { smp: kit }));
     return tr.id;
   }
+  // a keys track (P2): a midi.js preset, or a pitched sounds.js pack played by its preset kind
+  function pocketKeysTrack(sound, name) {
+    var preset = window.StudioPocketCore && window.StudioPocketCore.SOUNDS.indexOf(sound) >= 0;
+    var tr = addTrack(name || null, preset ? sound : "piano");
+    if (!tr) return null;
+    if (!preset) put("tracks", Object.assign({}, tr, { smp: sound }));
+    return tr.id;
+  }
+  // the clips Pocket keeps on one track: one per pattern of the song, rewritten only where they differ
+  function pocketClips(tr, list) {
+    var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
+    list.forEach(function (q, i) {
+      var c = have[i], same = c && c.pk === q.pk && c.at === q.at && c.len === q.len && c.off === 0 && JSON.stringify(c.n) === JSON.stringify(q.n);
+      if (same) return;
+      var row = C.normClip(Object.assign({ gain: 0, fi: 0, fo: 0 }, c || { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id },
+        { at: q.at, off: 0, len: q.len, n: q.n, name: "Pocket " + q.pk, pk: q.pk }));
+      if (row) put("clips", row);
+    });
+    have.slice(list.length).forEach(function (c) { remove("clips", c.id); });
+  }
+  // P4: the takes, as audio clips on the mic track wherever their pattern plays
+  function pocketTakeClips(tr, list) {
+    var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return !C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
+    list.forEach(function (q, i) {
+      var c = have[i];
+      if (c && c.pk === q.pk && c.s === q.s && c.at === q.at && c.off === q.off && c.len === q.len) return;
+      var row = C.normClip(Object.assign({ gain: 0, fi: 0.005, fo: 0.01 }, c || { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id },
+        { s: q.s, at: q.at, off: q.off, len: q.len, name: "Pocket " + q.pk, pk: q.pk }));
+      if (row) put("clips", row);
+    });
+    have.slice(list.length).forEach(function (c) { remove("clips", c.id); });
+  }
   function pocketApply(next, opts) {
     var PC = window.StudioPocketCore;
     if (!PC || !ensureProject()) return;
@@ -5140,17 +5172,49 @@
         if (!id) return;
         x.tr = id; tr = C.find(data, "tracks", id);
       }
+      var kt = null;
+      if (x.ky) {
+        kt = C.find(data, "tracks", x.ky.tr);
+        if (!kt || kt.p !== proj.id) {                // the keys track too
+          var kid = pocketKeysTrack(x.ky.s);
+          if (kid) { x.ky.tr = kid; kt = C.find(data, "tracks", kid); } else { delete x.ky; kt = null; }
+        }
+      }
+      var mt = null;
+      if (x.mt) {
+        mt = C.find(data, "tracks", x.mt);
+        if ((!mt || mt.p !== proj.id) && x.tk) { var m2 = addTrack(t("pk.mic")); if (m2) { x.mt = m2.id; mt = m2; } else mt = null; }
+        if (mt && mt.p !== proj.id) mt = null;
+      }
       put("projects", Object.assign({}, proj, { pk: x }));
-      var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
-      PC.clips(x, proj.bpm).forEach(function (q, i) {
-        var c = have[i], same = c && c.pk === q.pk && c.at === q.at && c.len === q.len && c.off === 0 && JSON.stringify(c.n) === JSON.stringify(q.n);
-        if (same) return;
-        var row = C.normClip(Object.assign({ gain: 0, fi: 0, fo: 0 }, c || { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id },
-          { at: q.at, off: 0, len: q.len, n: q.n, name: "Pocket " + q.pk, pk: q.pk }));
-        if (row) put("clips", row);
-      });
-      have.slice(PC.clips(x, proj.bpm).length).forEach(function (c) { remove("clips", c.id); });
+      pocketClips(tr, PC.clips(x, proj.bpm));
+      if (mt) pocketTakeClips(mt, PC.takeClips(x, proj.bpm, function (sid) { var src = C.find(data, "sources", sid); return src ? src.dur : 0; }).filter(function (q) { return C.find(data, "sources", q.s); }));
+      if (kt) pocketClips(kt, PC.keyClips(x, proj.bpm).filter(function (q) { return q.n.length; }));
     }, opts);
+  }
+  // P5: what the full Studio changed in Pocket's clips comes back into pk before Pocket shows it,
+  // so a tap in Pocket never writes over an edit made in the piano roll
+  function pocketReadBack() {
+    var PC = window.StudioPocketCore, x = proj && PC && PC.norm(proj.pk);
+    if (!x) return;
+    var y = JSON.parse(JSON.stringify(x)), seen = {}, changed = false;
+    var back = function (tid, mine, read, put) {
+      var tr = C.find(data, "tracks", tid);
+      if (!tr || tr.p !== proj.id) return;
+      C.allClipsOfTrack(data, tid).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (c) {
+        var l = c.pk, k = tid + l;
+        if (seen[k] || PC.LETTERS.indexOf(l) < 0) return;
+        seen[k] = 1;
+        if (JSON.stringify(c.n) === JSON.stringify(mine(l))) return;
+        put(l, read(c.n, PC.lenOf(y, l)));
+        changed = true;
+      });
+    };
+    back(x.tr, function (l) { return PC.notes(x, l, proj.bpm); }, function (n, len) { return PC.readBack(n, proj.bpm, len, x.sw); },
+      function (l, p) { if (Object.keys(p).length) y.p[l.toLowerCase()] = p; else delete y.p[l.toLowerCase()]; });
+    if (x.ky) back(x.ky.tr, function (l) { return PC.keyNotes(x, l, proj.bpm); }, function (n, len) { return PC.readBackKeys(n, proj.bpm, len, x.sw); },
+      function (l, a) { if (a.length) y.ky.p[l.toLowerCase()] = a; else delete y.ky.p[l.toLowerCase()]; });
+    if (changed && PC.norm(y)) put("projects", Object.assign({}, proj, { pk: PC.norm(y) }));
   }
   function openPocket() {
     if (Pocket) { Pocket.open(); return; }
@@ -5159,6 +5223,42 @@
         lang: function () { return LANG; }, setLabel: setLabel, toast: showToast, live: live,
         proj: function () { return proj; }, ensureProject: ensureProject, apply: pocketApply,
         drumTrack: function (kit, name) { var id = null; edit(function () { id = pocketTrack(kit, name); }); return id; },
+        keysTrack: function (sound, name) { var id = null; edit(function () { id = pocketKeysTrack(sound, name); }); return id; },
+        setKeysSound: function (tid, sound) {
+          var tr = C.find(data, "tracks", tid), preset = window.StudioPocketCore.SOUNDS.indexOf(sound) >= 0;
+          if (!tr) return;
+          var f = preset ? { inst: sound, smp: undefined } : { inst: "piano", smp: sound };
+          if (!tr.name || tr.name === t("snd." + tr.inst)) f.name = preset ? t("snd." + sound) : String((SND.find(sound) || {}).name || sound).slice(0, C.MAX_NAME || 40);
+          setTrack(tid, f);
+        },
+        sndName: function (inst) { return t("snd." + inst); },
+        drName: function (d) { return t("dr." + d); },
+        theory: function () { return lazyScript("theory.js", "StudioTheory"); },
+        exportSong: function () { openExport(); },
+        readBack: function () { edit(pocketReadBack, { merge: true }); },
+        // P4: a take recorded in Pocket becomes a source (on the orOS disk) and the pattern's take
+        addTake: function (l, blob, ms) {
+          var PC = window.StudioPocketCore;
+          if (!fsApi()) { showToast(t("toast.noDisk")); return Promise.resolve(false); }
+          if (!ensureProject()) return Promise.resolve(false);
+          return blob.arrayBuffer().then(decode).then(function (buf) {
+            var ext = /mp4|aac|m4a/.test(blob.type) ? "m4a" : /ogg/.test(blob.type) ? "ogg" : "webm";
+            return addSource("Pocket " + l + " take." + ext, ext, blob, buf).then(function (src) {
+              var x = PC.norm(proj.pk);
+              if (!x) return false;
+              // no mic track yet: pocketApply makes it in the same undo step
+              pocketApply(PC.setTake(x, x.mt || "tnewmic000", l, src.id, ms));
+              return true;
+            });
+          }).catch(function (e) { showToast(e && e.message === "nodisk" ? t("toast.noDisk") : t("toast.writeFail")); return false; });
+        },
+        canKeepAudio: function () { return !!fsApi(); },
+        noDiskText: function () { return t("toast.noDisk"); },
+        takeBuffer: function (sid) {
+          if (buffers[sid]) return Promise.resolve(buffers[sid]);
+          var src = C.find(data, "sources", sid);
+          return src ? loadSource(src).then(function () { return buffers[sid] || null; }) : Promise.resolve(null);
+        },
         setKit: function (tid, kit, name) {
           var tr = C.find(data, "tracks", tid);
           if (!tr) return;
@@ -7125,7 +7225,7 @@
       return flacLoad().then(function (F) {
         return new Promise(function (ok, fail) {
           var enc = new F.Encoder(chans, sr, 24, { title: trLabel(tr) });
-          (function step() { try { if (enc.step(16)) { ok(enc.bytes()); return; } } catch (e) { fail(e); return; } setTimeout(step, 0); })();
+          (function step() { try { if (enc.step(16)) { ok(enc.bytes()); return; } } catch (e) { fail(e); return; } soon(step); })();
         });
       }).then(function (bytes) {
         return Promise.resolve(fs.mkdir ? fs.mkdir(FZ_DIR + "/" + pid) : null).then(function () {
@@ -7874,6 +7974,34 @@
   }
   function mixLong(r, rate) { return C.partPlan(r, rate).length > 1; }
   // a streaming MP3 encoder: encode what has arrived, a slice at a time (the page stays responsive)
+  // SX1: the MP3's tags for Gate's export: the title, and with chapters on
+  // the markers inside the range r as ID3 chapters (CHAP + CTOC, podcast.js
+  // chapters: one from the start when the first marker is later)
+  function mp3Opts(title, r, mo) {
+    var PC = window.StudioPodcast;
+    if (!mo.chapters || !PC || !E.id3v24) return { title: title };
+    var mk = PC.normMarkers(proj && proj.mk).filter(function (x) { return x.t >= r.a - 0.001 && x.t < r.b; })
+      .map(function (x) { return { id: x.id, t: Math.max(0, x.t - r.a), n: x.n }; });
+    var chs = PC.chapters(mk, r.b - r.a, t("pod.intro"));
+    var tags = { title: title, length: Math.round((r.b - r.a) * 1000) };
+    if (chs.length) tags.chapters = chs.map(function (c, i) { return { id: "ch" + i, start: Math.round(c.start * 1000), end: Math.round(c.end * 1000), title: c.title || String(i + 1) }; });
+    return { title: title, tags: tags };
+  }
+  // SX4 (Open Mind Radio 2026-12-22): a page that is not on screen (orOS in
+  // the tray, a window behind others) gets its timers slowed to one a
+  // second and later one a minute, so an encode stepped by setTimeout
+  // nearly stops; there the next step comes through a MessageChannel,
+  // which the browser does not slow (as gate.js GATE-PIPE-BG)
+  var soonCh = null, soonQ = [];
+  function soon(fn) {
+    if (typeof document === "undefined" || !document.hidden || typeof MessageChannel !== "function") { setTimeout(fn, 0); return; }
+    if (!soonCh) {
+      soonCh = new MessageChannel();
+      soonCh.port1.onmessage = function () { var f = soonQ.shift(); if (f) f(); };
+    }
+    soonQ.push(fn);
+    soonCh.port2.postMessage(0);
+  }
   function drainMp3(enc, pct) {
     return new Promise(function (res, rej) {
       var step = function () {
@@ -7882,7 +8010,7 @@
           if (end || enc.done === before) { res(end); return; }
         } catch (e) { rej(e); return; }
         if (pct) pct(enc.progress());
-        setTimeout(step, 0);
+        soon(step);
       };
       step();
     });
@@ -7897,7 +8025,9 @@
   // GX-3: dest "capture" (the export step) hands { name, blob } or null to
   // cb instead of saving, in fmtWant (wav, mp3, opus) when given
   // bitsWant: 16 or 24 for WAV and FLAC (Gate's export step), else the dialog's
-  function doExport(dest, fmtWant, cb, rg, bitsWant) {
+  // SX1: mo (Gate's export step, mp3 only) = { kbps, mono, chapters }
+  function doExport(dest, fmtWant, cb, rg, bitsWant, mo) {
+    mo = mo || {};
     var give = function (x) { if (typeof cb === "function") { var f = cb; cb = null; f(x); } };
     var reg = rg || (dest !== "capture" ? exportRg : null);
     var clips = projClips(), r = reg ? { a: reg.a, b: reg.b } : C.exportRange(proj, clips);
@@ -7912,7 +8042,9 @@
     var rate = fmt === "opus" ? 48000 : prefs.rate;
     var fail = function (e) { exportWhy = whyOf(e); exportBusy(false); $("export-status").textContent = ""; showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); };
     var title = (proj.name || t("proj.untitled")) + (reg && reg.n ? " " + reg.n : "");
-    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits); return; }
+    var kbps = fmt === "mp3" && E.MP3_KBPS.indexOf(mo.kbps) > 0 ? mo.kbps : prefs.kbps;
+    var mp3o = fmt === "mp3" ? mp3Opts(title, r, mo) : { title: title };
+    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits, { kbps: kbps, opts: mp3o, mono: fmt === "mp3" && mo.mono }); return; }
     $("export-status").textContent = t("export.busy");
     exportBusy(true);
     renderMix(r, rate).then(function (chans) { done(chans); }, fail);
@@ -7930,16 +8062,16 @@
       var pct = function (x) { $("export-status").textContent = t("export.encoding", { n: Math.floor(x * 100) }); };
       if (fmt === "mp3") {
         var enc;
-        try { enc = new E.Mp3Encoder(chans, rate, prefs.kbps, { title: title }); } catch (e) { broke(); return; }
+        try { enc = new E.Mp3Encoder(mo.mono ? [monoOf(chans)] : chans, rate, kbps, mp3o); } catch (e) { broke(); return; }
         var step = function () {                   // a slice at a time, so the page stays responsive
           try {
             if (enc.step(60)) { finish(enc.bytes(), "audio/mpeg", "mp3", "MP3"); return; }
           } catch (e) { broke(); return; }
           pct(enc.progress());
-          setTimeout(step, 0);
+          soon(step);
         };
         pct(0);
-        setTimeout(step, 0);
+        soon(step);
       } else if (fmt === "opus") {
         pct(0);
         E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct })
@@ -7953,9 +8085,9 @@
           var step = function () {
             try { if (enc.step(24)) { finish(enc.bytes(), "audio/flac", "flac", "FLAC"); return; } } catch (e) { broke(); return; }
             pct(enc.progress());
-            setTimeout(step, 0);
+            soon(step);
           };
-          setTimeout(step, 0);
+          soon(step);
         }, broke);
       } else finish(C.wavBytes(chans, rate, bits), "audio/wav", "wav", "WAV");
     };
@@ -7964,8 +8096,10 @@
   // comes (MP3 through the streaming encoder, WAV as its samples after one
   // header), so the whole mix is never in memory at once. Opus stays for
   // mixes up to an hour (the browser's encoder wants the whole buffer).
-  function exportLong(dest, r, fmt, rate, title, give, bits) {
+  // SX1: m3 = { kbps, opts (the MP3's tags), mono } from doExport
+  function exportLong(dest, r, fmt, rate, title, give, bits, m3) {
     give = give || function () {};
+    m3 = m3 || { kbps: prefs.kbps, opts: { title: title }, mono: false };
     bits = bits === 16 || bits === 24 ? bits : prefs.bits;
     if (fmt === "opus") { showToast(t("export.opusLong")); give(null); return; }
     if (fmt === "flac") { showToast(t("export.flacLong")); give(null); return; }
@@ -7973,11 +8107,11 @@
     var status = function (s) { $("export-status").textContent = s; };
     exportBusy(true);
     status(t("export.busy"));
-    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, { title: title, channels: 2, samples: total });
+    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, m3.kbps, Object.assign({}, m3.opts, { channels: m3.mono ? 1 : 2, samples: total }));
     else wav.push(C.wavHeader(total, 2, rate, bits));
     mixParts(r, rate, function (chans, off, i, n) {
       parts = n;
-      if (enc) { enc.push(chans); return drainMp3(enc, function (x) { status(t("export.encoding", { n: Math.floor(x * 100) })); }); }
+      if (enc) { enc.push(m3.mono ? [monoOf(chans)] : chans); return drainMp3(enc, function (x) { status(t("export.encoding", { n: Math.floor(x * 100) })); }); }
       wav.push(C.wavBytes(chans, rate, bits).subarray(44));
     }, function (i, n) { status(t("export.part", { i: i, n: n })); }).then(function () {
       return enc ? drainMp3(enc).then(function () { return new Blob([enc.bytes()], { type: "audio/mpeg" }); }) : new Blob(wav, { type: "audio/wav" });
@@ -9127,7 +9261,13 @@
           var CM = window.StudioCommands, plan = st && CM && CM.exportPlan ? CM.exportPlan(data, proj.id, st) : { tracks: null, region: null };
           if (plan.err) { exportWhy = "args"; ok(null); return; }
           var rg = plan.region ? { a: plan.region.a, b: plan.region.b, n: plan.region.n || "" } : null;
-          if (!plan.tracks) { doExport("capture", fmt, ok, rg, st && st.bits); return; }
+          // SX2: the podcast episode's own MP3 (podcastui.js epFile)
+          if (st && st.episode === "on") {
+            if (!Pod || typeof Pod.epFile !== "function") { exportWhy = "notEpisode"; ok(null); return; }
+            Pod.epFile().then(function (x) { if (x && x.blob) ok(x); else { exportWhy = (x && x.why) || "encode"; ok(null); } });
+            return;
+          }
+          if (!plan.tracks) { doExport("capture", fmt, ok, rg, st && st.bits, st && fmt === "mp3" ? { kbps: st.kbps, mono: st.ch === 1, chapters: st.chapters === "on" } : null); return; }
           var r = rg || C.exportRange(proj, projClips());
           if (r.b - r.a < C.MIN_LEN) { exportWhy = "empty"; ok(null); return; }
           var base = (proj.name || t("proj.untitled")) + (rg && rg.n ? " " + rg.n : "");     // Claude's folder holds other songs' stems too
@@ -9586,7 +9726,7 @@
       if (job !== ld.job) return;
       try { if (A.step(rate * 4)) { done(A.result()); return; } } catch (e) { done(null); return; }
       $("ld-status").textContent = (ld.pre || "") + t("ld.busy", { n: Math.floor(A.progress() * 100) });
-      setTimeout(step, 0);
+      soon(step);
     };
     step();
   }
@@ -9608,7 +9748,7 @@
             var part = chans.map(function (c) { return c.subarray(o, o + k); });
             A.feed(part); S.push(part, k, 0); o += k;
           }
-          if (o >= n) ok(); else setTimeout(step, 0);
+          if (o >= n) ok(); else soon(step);
         })();
       });
     }).then(function () {
@@ -10749,7 +10889,7 @@
       var step = function () {
         try { if (enc.step(24)) { res(new Blob([enc.bytes()], { type: "audio/flac" })); return; } } catch (e) { rej(e); return; }
         if (pct) pct(enc.progress());
-        setTimeout(step, 0);
+        soon(step);
       };
       step();
     });
@@ -11109,7 +11249,7 @@
       try { A = new SM.Analysis(chans, rate); } catch (e) { rej(e); return; }
       var step = function () {
         try { if (A.step(rate * 4)) { res(A.result()); return; } } catch (e) { rej(e); return; }
-        setTimeout(step, 0);
+        soon(step);
       };
       step();
     });
@@ -11233,7 +11373,7 @@
       try { enc = new E.Mp3Encoder([mono], BOOK_RATE, kbps, { title: tags.title, tags: tags }); } catch (e) { rej(e); return; }
       var step = function () {
         try { if (enc.step(80)) { res(enc.bytes()); return; } } catch (e) { rej(e); return; }
-        setTimeout(step, 0);
+        soon(step);
       };
       step();
     });

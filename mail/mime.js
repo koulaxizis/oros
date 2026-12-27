@@ -232,6 +232,7 @@
       date: parseDate(h1(hm, "date")),
       messageId: h1(hm, "message-id").trim(),
       inReplyTo: h1(hm, "in-reply-to").trim(),
+      references: h1(hm, "references").replace(/\s+/g, " ").trim(),   // B4: Automations mail.noreply (when the header was fetched)
       att: ct.value === "multipart/mixed" ||
            (ct.value.indexOf("multipart/") !== 0 && ct.value.indexOf("text/") !== 0)
     };

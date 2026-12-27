@@ -30,3 +30,20 @@ test("the card asks only where the extension said it can, and shows checked valu
   assert.match(read("settings/help.en.txt"), /- `Computer` \(only in orOS Portable/);
   assert.match(read("settings/help.el.txt"), /- `Υπολογιστής` \(μόνο στο orOS Portable/);
 });
+
+// PC-BAT (Soffitta round 2, Chris 2026-12-25): battery health and cycles.
+test("the battery row shows health and cycles, and leaves junk out", () => {
+  const v = read("device/view.js");
+  const src = v.slice(v.indexOf("  function pcStr(v)"), v.indexOf("  function pcPlain(rows)"));
+  const rowsOf = new Function("t", "bytes", "fmtDuration", src + "\nreturn pcRows;")(
+    (k, o) => k + (o ? JSON.stringify(o) : ""), (n) => n + "B", (s) => s + "s");
+  const bat = (b) => (rowsOf({ battery: b }).find((r) => r[0] === "pc.bat") || [])[1];
+  assert.equal(bat({ healthPct: 87.6, cycles: 312 }), 'pc.batHealth{"p":87} · pc.batCycles{"n":312}');
+  assert.equal(bat({ healthPct: 91 }), 'pc.batHealth{"p":91}');
+  assert.equal(bat({ cycles: 40 }), 'pc.batCycles{"n":40}');
+  assert.equal(bat({ healthPct: 0, cycles: 0 }), undefined, "a battery that says nothing gives no row");
+  assert.equal(bat({ healthPct: 900, cycles: -3 }), undefined);
+  assert.equal(bat("87"), undefined);
+  assert.equal(rowsOf({}).length, 0);
+  for (const k of ["pc.bat", "pc.batHealth", "pc.batCycles"]) assert.equal(v.split('"' + k + '":').length - 1, 2, k);
+});
