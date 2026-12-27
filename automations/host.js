@@ -140,6 +140,10 @@
       var list = e ? e.apps() : [];
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
     } catch (x) {}
+    // NOTIF-TASK K1: notice sources that are not apps (rules made from
+    // a notice's «Always do this»): programs on the computer, orOS itself.
+    if (id === "system") return "orOS";
+    if (id === "programs" && typeof root.t === "function") { var pg = root.t("notifs.grp.programs"); if (pg && pg !== "notifs.grp.programs") return pg; }
     return id;
   }
   function registered() { return installed().indexOf("automations") >= 0; }
@@ -169,7 +173,7 @@
       if (arch.length) tidyAdd(arch.map(function (a) { return { r: rule.id, k: d.key, s: a, rank: 4 }; }));   // FILES-1: each computer its own folders
       if (C.quiet(rule)) return;                               // FILES-1: only file and local steps, no notice (the outcome is logged)
       if (inboxHas("automations:" + d.key)) return;           // another device ran it
-      if (!C.runnable(rule, apps)) { log(rule, d.key, d.at, "skip"); return; }   // AUTO-5
+      if (!C.runnable(rule, apps, C.destOf(data))) { log(rule, d.key, d.at, "skip"); return; }   // AUTO-5
       var txt = C.notice(rule, d.at, l, appName);
       var id = N.emit({
         ns: "automations",
@@ -507,7 +511,7 @@
       if (inboxHas("automations:" + rk)) return;
       if ((local.cnt[rule.id] || 0) >= DAY_CAP) return;
       local.cnt[rule.id] = (local.cnt[rule.id] || 0) + 1;
-      if (!C.runnable(rule, apps)) { log(rule, rk, now, "skip"); return; }
+      if (!C.runnable(rule, apps, C.destOf(data))) { log(rule, rk, now, "skip"); return; }
       keepSaid(rk, said);
       if (ref && C.bridgeEvent(name)) keepRef(rk, ref);
       if (ref && typeof ref.day === "string" && C.validYmd(ref.day)) keepSaid(rk + "#day", ref.day);   // Β9
@@ -562,7 +566,7 @@
       return true;
     }
     if (action && C.SELF && C.SELF[action.a]) return routineStep(action, key || "now" + Date.now());
-    var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said, key ? saidFor(key + "#day") : "");
+    var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said, key ? saidFor(key + "#day") : "", C.destOf(read()));   // K2: a task goes where tasks go
     if (c && (c.fn === "bridgeFile" || c.fn === "bridgePrint")) return fileStep(c, refFor(key));
     if (!c || installed().indexOf(c.app) < 0) return false;
     if (c.fn === "calendarNew") {
@@ -819,6 +823,10 @@
   root.orosAutomations = {
     VERSION: "1.4.0",
     rules: function () { return read(); },
+    // NOTIF-TASK K2: where the "task" step sends a task (this person's
+    // choice, synced with the rules). set → false when it was not saved.
+    dest: function () { return C.destOf(read()); },
+    setDest: function (dest) { return save(C.setDest(read(), dest, Date.now())) !== false; },
     save: save,
     tick: tick,
     runAction: runAction,

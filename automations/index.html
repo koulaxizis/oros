@@ -35,6 +35,17 @@
         <button type="button" id="empty-tpl" class="chip pri" data-i18n="btn.templates">Ready-made</button>
       </div>
     </section>
+    <section aria-labelledby="dest-h" id="dest-sec">
+      <h2 id="dest-h" data-i18n="dest.title">Where tasks go</h2>
+      <p class="hint" data-i18n="dest.hint">The step “Add a task” and the ready-made task rules send each task here. Change it whenever you like: every rule follows.</p>
+      <label class="fld"><span data-i18n="dest.to">Tasks go to</span><select id="dest-to"></select></label>
+      <label class="fld" id="dest-list-row"><span data-i18n="dest.list">To-Do list (empty: the list open in To-Do)</span><input id="dest-list" type="text" maxlength="60"></label>
+      <div id="dest-kb-row" hidden>
+        <label class="fld"><span data-i18n="dest.board">Board (empty: the board open in Kanban)</span><input id="dest-board" type="text" maxlength="80"></label>
+        <label class="fld"><span data-i18n="dest.column">Column (empty: its first column)</span><input id="dest-col" type="text" maxlength="80"></label>
+      </div>
+      <div class="row wrap"><button type="button" id="dest-save" class="chip pri" data-i18n="dest.save">Save</button></div>
+    </section>
     <section aria-labelledby="cr-h" id="cr-sec" hidden>
       <h2 id="cr-h" data-i18n="cr.title">Claude's routines</h2>
       <p class="hint" data-i18n="cr.hint"></p>
