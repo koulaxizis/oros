@@ -37,6 +37,15 @@ export const GATE_LIMITS = {
   replyBytes: 900 * 1024,        // one answer from the device
   lfChars: 60000,                // TRAY-2: the sealed list of computer folders
   callMs: 25000,                 // the device must answer within this
+  // GATE-BACK (Γλαρόλυκοι 2026-12-26, studio_import timed out in an orOS
+  // window not on screen): a screen tool (edit_in_app and the imports, Layout's
+  // work) sent to an orOS that is not on screen waits this long instead
+  slowMs: 45000,
+  // GATE-BACK: files a live files_write / files_move just made count as there
+  // for the closed check (a timed-out import, a closed call) until the copy
+  // of Claude's folders has them; kept this long, at most lw names (hashed)
+  lwMs: 6 * 3600000,
+  lw: 100,
   callsPerMin: 60,               // tools/call per gate
   toolsMs: 6000,                 // the device's tool list (GATE-ACT); the frame may need to start
   codeMs: 5 * 60000,             // authorization code
@@ -1466,12 +1475,16 @@ export function byText(dv, v, k) {
   if (!d && !ver) return "";
   return "orOS" + (ver ? " " + ver : "") + (d ? " on " + d : "") + (w ? ", " + w : "");
 }
+// GATE-BACK: how long ask() waits for the socket ws (screen tools off screen wait longer)
+export function waitFor(name, args, ws) {
+  return isScreenTool(name, args) && !(ws && attOf(ws).v) ? GATE_LIMITS.slowMs : GATE_LIMITS.callMs;
+}
 // The device that got a live call: from its answer (dv, k) and its socket (ver, h).
 export function whoGot(ans) {
   if (!ans || typeof ans !== "object" || !ans.__ws) return null;
   const a = attOf(ans.__ws);
   const k = typeof ans.k === "string" && WHERE[ans.k] ? ans.k : a.h ? "tray" : a.v ? "screen" : "back";
-  return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout" };
+  return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout", ms: typeof ans.ms === "number" ? ans.ms : 0 };
 }
 // GATE-SRC: file reads whose answer names the orOS that gave it
 export const FILE_SRC = ["files_list", "files_read", "file_hash", "files_link"];
@@ -1481,8 +1494,8 @@ export function isChangeTool(n) {
 }
 export function byNote(by, ans) {
   const t = byText(by.dv, by.v, by.k) || "an orOS that does not say its version (before 8.14.00)";
-  if (by.late) return "[Sent to " + t + ", which did not answer within " + Math.round(GATE_LIMITS.callMs / 1000) + " s" +
-    (by.k === "back" ? " (a window not on screen runs slowly; a newer orOS sends calls to its tray host first)" : "") + "]";
+  if (by.late) return "[Sent to " + t + ", which did not answer within " + Math.round((by.ms || GATE_LIMITS.callMs) / 1000) + " s" +
+    (by.k === "back" ? " (a window not on screen runs slowly; with every orOS window closed, the orOS in the tray answers at full speed when the owner turned it on in Settings › Connected services › orOS Gate)" : "") + "]";
   return "[Answered by " + t + "]";
 }
 // A socket's version number (verNum) back as text.
@@ -2778,6 +2791,14 @@ export function fileChangeCheck(idx, name, args) {
   if (name === "files_write") {
     const t = inside(a.path);
     if (t.err) return t.err;
+    if (a.from !== undefined) {                          // IMG-CONV: a new picture made from one in the copy
+      if (a.text !== undefined || a.upload !== undefined) return "from makes the file from a picture: give text, upload or from, only one.";
+      if (a.mode != null && a.mode !== "" && a.mode !== "create") return "from makes a new file (mode create); the picture it comes from stays as it is.";
+      if (!/\.(jpe?g|png|webp)$/i.test(t.p)) return "path must end in .jpg, .png or .webp: the kind of picture to make.";
+      const f = fileEntry(idx, a.from);
+      if (f.err) return f.err;
+      return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Give another name." : null;
+    }
     if (typeof a.upload === "string") {                 // GL-8: the bytes of a files_upload
       if (a.text !== undefined) return "Give text or upload, not both.";
       if (a.mode === "replace") return fileHas(idx, t.p, a.if_version);   // GATE-UPREP: as a text replace
@@ -3136,6 +3157,7 @@ const NL_TOOLS_MV = 108700;
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, newsletter_series: NL_TOOLS_MV, newsletter_issues: NL_TOOLS_MV, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const UPREP_MV = 111300;                // GATE-UPREP: the orOS whose files_write replaces a file with an upload (11.13.00)
+export const CONV_MV = 113800;                 // IMG-CONV: the orOS whose files_write converts a picture (from) (11.38.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const STUDIO_EXPORT_MV = 112400;         // SX3: the orOS whose Studio export knows chapters / episode / kbps / mono (set at stamp time)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
@@ -3174,6 +3196,8 @@ export function minVer(name, args) {
   if (name === "files_write" && args && (args.mode === "append" || args.mode === "edit")) return APPEND_MV;
   // GATE-UPREP: an older orOS would refuse an upload with mode replace and drop the change
   if (name === "files_write" && args && args.mode === "replace" && args.upload !== undefined) return UPREP_MV;
+  // IMG-CONV: an older orOS would ask for text and drop a queued conversion
+  if (name === "files_write" && args && args.from !== undefined) return CONV_MV;
   // KB-ADOPT, KB-RECOLOR: an older orOS would add copies or skip the colour without a word
   if (name === "kanban_add_cards" && args && args.adopt_by_text === true) return KB_PREF_MV;
   if (name === "kanban_add_columns" && args && Array.isArray(args.add_labels) && args.add_labels.some((l) => l && typeof l === "object" && l.color)) return KB_PREF_MV;
@@ -4660,14 +4684,36 @@ export class GateBox {
     const st0 = Array.isArray(args && args.steps) ? args.steps[0] : null;
     const idx = await this.readFileIndex(kRaw, st0 && typeof st0.from === "string" ? [st0.from] : []), q = await this.queuedNames(kRaw);
     const app = args && typeof args.app === "string" ? args.app.toLowerCase() : "";
+    // GATE-BACK: written live a moment ago, not in the copy yet
+    const live = st0 && typeof st0.from === "string" && await this.liveHas(st0.from, Date.now()) ? filePath(st0.from) : "";
     const has = (raw) => {
       const fp = filePath(raw);
       if (!fp) return false;
-      if (q.paths.indexOf(fp) >= 0 || (Array.isArray(idx.files) && idx.files.some((x) => x && x.p === fp))) return true;
+      if (fp === live || q.paths.indexOf(fp) >= 0 || (Array.isArray(idx.files) && idx.files.some((x) => x && x.p === fp))) return true;
       return idxUnsure(idx, fp) ? null : false;     // FSH-1: its group not opened or cut: looked for when it runs
     };
     // no copy of Claude's folders (none picked, Files off, no Dropbox): only the queue is known
-    return editCheck(pack, args, { hasFile: idx ? has : (raw) => (q.paths.indexOf(filePath(raw)) >= 0 ? true : null), newDocs: q.docs[app] || [] });
+    return editCheck(pack, args, { hasFile: idx ? has : (raw) => (filePath(raw) === live || q.paths.indexOf(filePath(raw)) >= 0 ? true : null), newDocs: q.docs[app] || [] });
+  }
+  // GATE-BACK: the hashed names of files a live files_write / files_move made
+  async liveWrote(raw, now) {
+    const fp = filePath(raw);
+    if (!fp) return;
+    try {
+      const h = await sha256hex("lw\n" + fp);
+      const was = await this.st.get("lw");
+      const list = (Array.isArray(was) ? was : []).filter((x) => x && x.h !== h && now - (+x.t || 0) < GATE_LIMITS.lwMs);
+      list.push({ h: h, t: now });
+      await this.st.put("lw", list.slice(-GATE_LIMITS.lw));
+    } catch (e) { /* the check then goes by the copy alone, as before */ }
+  }
+  async liveHas(raw, now) {
+    const fp = filePath(raw);
+    if (!fp) return false;
+    const list = await this.st.get("lw");
+    if (!Array.isArray(list) || !list.length) return false;
+    const h = await sha256hex("lw\n" + fp);
+    return list.some((x) => x && x.h === h && now - (+x.t || 0) < GATE_LIMITS.lwMs);
   }
   // GATE-PL10: mockup_render against the copy → [errors]
   async closedMockup(cp, args, kRaw) {
@@ -4970,10 +5016,10 @@ export class GateBox {
     if (!live.length) return Promise.resolve({ ok: false, e: "closed" });
     const ws = live[0];
     const rid = rand43().slice(0, 16);
-    const wait = ms || GATE_LIMITS.callMs;
+    const wait = ms || waitFor(name, args, ws);
     return new Promise((done0) => {
       const done = (r) => { if (r && typeof r === "object") Object.defineProperty(r, "__ws", { value: ws, enumerable: false }); done0(r); };
-      const timer = setTimeout(() => { this.wait.delete(rid); done({ ok: false, e: "timeout", rid: rid }); }, wait);
+      const timer = setTimeout(() => { this.wait.delete(rid); done({ ok: false, e: "timeout", rid: rid, ms: wait }); }, wait);
       this.wait.set(rid, { done, timer });
       try { ws.send(JSON.stringify({ q: rid, n: name, a: args, dl: now + wait })); }
       catch (e) { clearTimeout(timer); this.wait.delete(rid); done({ ok: false, e: "closed" }); }
@@ -5073,6 +5119,8 @@ export class GateBox {
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;
+    // GATE-BACK: a file a live orOS just wrote counts as there before the next copy
+    if (ans && ans.ok === true && !ans.e && (p.name === "files_write" || p.name === "files_move")) await this.liveWrote(p.name === "files_write" ? args.path : args.to, Date.now());
     // GATE-WHO2 (Chris 2026-12-07): the orOS that got the call, for a change's result
     const by0 = ans && (ans.c === "__screen" || ans.c === "__held" || ans.c === "__nodrive") ? null : whoGot(ans);   // a call kept for later names nobody yet
     if (ans && ans.dv !== undefined) delete ans.dv;

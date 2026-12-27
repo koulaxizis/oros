@@ -188,9 +188,9 @@
       "tmdb.notice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
       "menu.tmdb": "Film and series details (TMDB key)", "tmdb.title": "TMDB key (optional)",
       "menu.osave": "orOS file (.orosshelf)", "menu.oopen": "Open orOS file…", "menu.ofolder": "Unzipped orOS folder…",
-      "tmdb.text": "Films and series are looked up on Wikidata, with no key. If you have a free TMDB account you can also search TMDB, which has more posters: paste your own API key (v3) or API read access token here. It stays on this device and is sent only to api.themoviedb.org, only when you search.",
+      "tmdb.text": "Films and series are looked up on Wikidata, with no key. If you have a free TMDB account you can also search TMDB, which has more posters: paste your own API key (v3) or API read access token here. It is kept on this device and, with sync on, reaches your other devices encrypted with your sync passphrase. It is sent only to api.themoviedb.org, only when you search.",
       "tmdb.key": "Your TMDB API key or read access token", "tmdb.get": "Get a key on themoviedb.org",
-      "tmdb.bad": "That doesn't look like a TMDB key", "tmdb.saved": "TMDB key saved on this device",
+      "tmdb.bad": "That doesn't look like a TMDB key", "tmdb.saved": "TMDB key saved",
       "tmdb.removed": "TMDB key removed", "tmdb.remove": "Remove key",
       "lk.badKey": "TMDB did not accept your key. Check it in More → Film and series details.",
       "cv.label": "Cover", "cv.remove": "Remove cover", "cv.removed": "The cover will be removed when you save",
@@ -315,9 +315,9 @@
       "tmdb.notice": "Αυτό το προϊόν χρησιμοποιεί το TMDB API αλλά δεν είναι εγκεκριμένο ή πιστοποιημένο από το TMDB.",
       "menu.tmdb": "Στοιχεία ταινιών και σειρών (κλειδί TMDB)", "tmdb.title": "Κλειδί TMDB (προαιρετικό)",
       "menu.osave": "Αρχείο orOS (.orosshelf)", "menu.oopen": "Άνοιγμα αρχείου orOS…", "menu.ofolder": "Αποσυμπιεσμένος φάκελος orOS…",
-      "tmdb.text": "Οι ταινίες και οι σειρές αναζητούνται στο Wikidata, χωρίς κλειδί. Αν έχεις δωρεάν λογαριασμό στο TMDB, μπορείς να ψάχνεις και εκεί, που έχει περισσότερες αφίσες: επικόλλησε εδώ το δικό σου API key (v3) ή το read access token. Μένει σε αυτή τη συσκευή και στέλνεται μόνο στο api.themoviedb.org, μόνο όταν ψάχνεις.",
+      "tmdb.text": "Οι ταινίες και οι σειρές αναζητούνται στο Wikidata, χωρίς κλειδί. Αν έχεις δωρεάν λογαριασμό στο TMDB, μπορείς να ψάχνεις και εκεί, που έχει περισσότερες αφίσες: επικόλλησε εδώ το δικό σου API key (v3) ή το read access token. Φυλάγεται σε αυτή τη συσκευή και, με τον συγχρονισμό ανοιχτό, φτάνει και στις άλλες συσκευές σου κρυπτογραφημένο με τη φράση συγχρονισμού. Στέλνεται μόνο στο api.themoviedb.org, μόνο όταν ψάχνεις.",
       "tmdb.key": "Το API key ή το read access token σου στο TMDB", "tmdb.get": "Πάρε κλειδί στο themoviedb.org",
-      "tmdb.bad": "Αυτό δεν μοιάζει με κλειδί TMDB", "tmdb.saved": "Το κλειδί TMDB αποθηκεύτηκε σε αυτή τη συσκευή",
+      "tmdb.bad": "Αυτό δεν μοιάζει με κλειδί TMDB", "tmdb.saved": "Το κλειδί TMDB αποθηκεύτηκε",
       "tmdb.removed": "Το κλειδί TMDB αφαιρέθηκε", "tmdb.remove": "Αφαίρεση κλειδιού",
       "lk.badKey": "Το TMDB δεν δέχτηκε το κλειδί σου. Έλεγξέ το στο Περισσότερα → Στοιχεία ταινιών και σειρών.",
       "cv.label": "Εξώφυλλο", "cv.remove": "Αφαίρεση εξωφύλλου", "cv.removed": "Το εξώφυλλο θα φύγει όταν πατήσεις Αποθήκευση",
@@ -2277,11 +2277,55 @@
   // or TMDB when this device has the user's own TMDB key (a switch in
   // the results dialog picks between the two).
   var SRC_HOST = { ol: "openlibrary.org", mb: "musicbrainz.org", wd: "wikidata.org", tmdb: "themoviedb.org" };
-  var TMDB_KEY = "oros-shelf-tmdb";          // device-local, never synced (R10)
+  // The person's own TMDB key: on the device (R10), and OWNKEY-1: inside
+  // orOS it also reaches their other devices through the shell's
+  // orosOwnKeys (sealed with the sync passphrase, slice "ownkeys", name
+  // "tmdb"). TMDB_M = when it was set here, so the newer key wins.
+  var TMDB_KEY = "oros-shelf-tmdb", TMDB_M = "oros-shelf-tmdb-m";
   function tmdbKey() {
     var k = "";
     try { k = localStorage.getItem(TMDB_KEY) || ""; } catch (e) {}
     return tmdbKeyOk(k) ? k : "";
+  }
+  function ownKeys() {
+    try { var o = window.parent && window.parent !== window ? window.parent.orosOwnKeys : null; return o && typeof o.sync === "function" ? o : null; }
+    catch (e) { return null; }
+  }
+  function tmdbStore(k, m) {
+    try {
+      if (k) { localStorage.setItem(TMDB_KEY, k); localStorage.setItem(TMDB_M, String(m || 0)); }
+      else { localStorage.removeItem(TMDB_KEY); localStorage.removeItem(TMDB_M); }
+    } catch (e) {}
+  }
+  function setTmdbKey(k) {
+    var m = Date.now(), O = ownKeys();
+    tmdbStore(k, k ? m : 0);
+    if (!O) return;
+    try {
+      Promise.resolve(k ? O.put("tmdb", k, m) : O.drop("tmdb")).then(function (at) {
+        if (k && at && at !== m && tmdbKey() === k) tmdbStore(k, at);
+      }, function () {});
+    } catch (e) {}
+  }
+  var tmdbOff = null;
+  function syncTmdbKey() {
+    var O = ownKeys();
+    if (!O) return;
+    var k = tmdbKey(), m = 0;
+    try { m = parseInt(localStorage.getItem(TMDB_M) || "0", 10) || 0; } catch (e) {}
+    try {
+      Promise.resolve(O.sync("tmdb", k ? { v: k, m: m } : null)).then(function (r) {
+        r = r || {};
+        if (tmdbKey() !== k) return;              // changed here meanwhile
+        if (r.act === "take" && tmdbKeyOk(r.v)) tmdbStore(r.v, r.m);
+        else if (r.act === "drop") { tmdbStore("", 0); if (prefs.lks === "tmdb") { prefs.lks = ""; savePrefs(); } }
+        else if (r.act === "stamp" && k) tmdbStore(k, r.m);
+      }, function () {});
+      if (!tmdbOff && typeof O.onChange === "function") {
+        tmdbOff = O.onChange(syncTmdbKey);
+        window.addEventListener("pagehide", function () { if (tmdbOff) tmdbOff(); tmdbOff = null; });
+      }
+    } catch (e) {}
   }
   function lookupSources(type) {
     if (type === "book") return ["ol"];
@@ -2510,7 +2554,7 @@
     var acts = el("div", "dlg-actions");
     if (tmdbKey()) {
       acts.appendChild(button(t("tmdb.remove"), "danger", function () {
-        try { localStorage.removeItem(TMDB_KEY); } catch (e) {}
+        setTmdbKey("");
         if (prefs.lks === "tmdb") { prefs.lks = ""; savePrefs(); }
         dlg.close();
         showToast(t("tmdb.removed"));
@@ -2525,13 +2569,13 @@
       e.preventDefault();
       var k = inp.value.trim();
       if (!k) {
-        try { localStorage.removeItem(TMDB_KEY); } catch (x) {}
+        setTmdbKey("");
         dlg.close();
         showToast(t("tmdb.removed"));
         return;
       }
       if (!tmdbKeyOk(k)) { showToast(t("tmdb.bad")); inp.focus(); return; }
-      try { localStorage.setItem(TMDB_KEY, k); } catch (x) {}
+      setTmdbKey(k);
       prefs.lks = "tmdb";
       savePrefs();
       dlg.close();
@@ -3413,6 +3457,7 @@
     watchPalette();
     renderAll();
     libSync();
+    syncTmdbKey();
     try {
       if (window.parent && window.parent !== window &&
           typeof window.parent.__orosTakeTarget === "function") {

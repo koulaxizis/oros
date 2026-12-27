@@ -96,7 +96,8 @@
       "pm.today": "Today {n}", "pm.today.goal": "Today {n} of {g}", "pm.goal": "Daily goal",
       "pm.paused": "Paused on the desktop Focus timer",
       "pm.log": "Log focus in Timesheet", "pm.log.off": "Don't log", "pm.log.none": "No project",
-      "pm.log.hint": "Each focus session is added to Timesheet as the task “Pomodoro”. Stopping early logs the minutes you focused.",
+      "pm.log.hint": "Each focus session is added to Timesheet as the task you wrote in “What I am working on” (else “Pomodoro”). Stopping early logs the minutes you focused.",
+      "pm.task": "What I am working on", "pm.task.ph": "e.g. Chapter 3", "pm.week": "Focus sessions this week",
       "sn.title": "Snooze", "sn.5": "5 min", "sn.10": "10 min", "sn.15": "15 min",
       "conv.title": "Time zone converter",
       "conv.toggle.show": "Show", "conv.toggle.hide": "Hide", "conv.local": "You",
@@ -143,7 +144,8 @@
       "pm.today": "Σήμερα {n}", "pm.today.goal": "Σήμερα {n} από {g}", "pm.goal": "Ημερήσιος στόχος",
       "pm.paused": "Σε παύση από το χρονόμετρο Εστίασης της επιφάνειας",
       "pm.log": "Καταγραφή στις Ώρες εργασίας", "pm.log.off": "Χωρίς καταγραφή", "pm.log.none": "Χωρίς έργο",
-      "pm.log.hint": "Κάθε περίοδος εστίασης προστίθεται στις Ώρες εργασίας ως εργασία «Pomodoro». Αν σταματήσεις νωρίτερα, γράφονται τα λεπτά που δούλεψες.",
+      "pm.log.hint": "Κάθε περίοδος εστίασης προστίθεται στις Ώρες εργασίας ως η εργασία που έγραψες στο «Τι δουλεύω» (αλλιώς «Pomodoro»). Αν σταματήσεις νωρίτερα, γράφονται τα λεπτά που δούλεψες.",
+      "pm.task": "Τι δουλεύω", "pm.task.ph": "π.χ. Κεφάλαιο 3", "pm.week": "Περίοδοι εστίασης αυτή την εβδομάδα",
       "sn.title": "Αναβολή", "sn.5": "5 λεπτά", "sn.10": "10 λεπτά", "sn.15": "15 λεπτά",
       "conv.title": "Μετατροπέας ζωνών ώρας",
       "conv.toggle.show": "Εμφάνιση", "conv.toggle.hide": "Απόκρυψη", "conv.local": "Εσύ",
@@ -1762,7 +1764,7 @@
     var v = TS ? $("pm-log").value : "";
     if (pmPhase !== "work" || !v) return;
     var p = v === "-" ? "" : v;
-    pmInbox(function (list) { return TS.inboxPut(list, { s: pmStart, e: pmEnd, p: p }); });
+    pmInbox(function (list) { return TS.inboxPut(list, { s: pmStart, e: pmEnd, p: p, t: pmTask() }); });
     pmLogged = true;
   }
   // Stopped by hand: the entry ends now (dropped under a minute).
@@ -1776,6 +1778,55 @@
     $("pm-log").addEventListener("change", function () {
       try { localStorage.setItem(PMLOG_KEY, this.value); } catch (e) {}
       $("pm-log-hint").hidden = !this.value;
+    });
+  }
+  // POMO-TASK (Soffitta round 2, Chris 2026-12-25): "What I am working
+  // on" (device-local) names the focus leg in Timesheet; empty =
+  // "Pomodoro" as before.
+  var PMTASK_KEY = "oros-time-pmtask";
+  function pmTask() { var i = $("pm-task"); return i ? String(i.value || "").trim().slice(0, 80) : ""; }
+  if ($("pm-task")) {
+    try { $("pm-task").value = localStorage.getItem(PMTASK_KEY) || ""; } catch (e) {}
+    $("pm-task").addEventListener("change", function () {
+      try { if (pmTask()) localStorage.setItem(PMTASK_KEY, pmTask()); else localStorage.removeItem(PMTASK_KEY); } catch (e) {}
+    });
+  }
+  // POMO-WEEK: the last 7 days' finished focus sessions (state.pmDays)
+  // as small bars, today last.
+  function pmWeek() {
+    var box = $("pm-week");
+    if (!box) return;
+    var days = state.pmDays || {}, rows = [], max = 1, now = new Date();
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var k = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      var n = days[k] || 0;
+      if (n > max) max = n;
+      var lab = "";
+      try { lab = d.toLocaleDateString(locTag(), { weekday: "short" }); } catch (e) { lab = k.slice(8); }
+      rows.push({ n: n, lab: lab, today: i === 0 });
+    }
+    box.textContent = "";
+    box.setAttribute("aria-label", t("pm.week") + ": " + rows.map(function (r) { return r.lab + " " + r.n; }).join(", "));
+    rows.forEach(function (r) {
+      var col = document.createElement("span");
+      col.className = "pm-wk" + (r.today ? " today" : "");
+      var bar = document.createElement("span");
+      bar.className = "pm-wk-bar";
+      bar.style.height = Math.round(r.n / max * 100) + "%";
+      var hold = document.createElement("span");
+      hold.className = "pm-wk-hold";
+      hold.appendChild(bar);
+      col.appendChild(hold);
+      var n = document.createElement("span");
+      n.className = "pm-wk-n";
+      n.textContent = r.n ? String(r.n) : "";
+      col.appendChild(n);
+      var l = document.createElement("span");
+      l.className = "pm-wk-l";
+      l.textContent = r.lab;
+      col.appendChild(l);
+      box.appendChild(col);
     });
   }
   function pmLen() { return (pmPhase === "work" ? state.pmWork : state.pmBreak) * 60 * 1000; }
@@ -1799,6 +1850,7 @@
     if ($("pm-goal") && document.activeElement !== $("pm-goal")) $("pm-goal").value = state.pmGoal || "";
     $("pm-start").textContent = t(pmRunning ? "st.stop" : "pm.start");
     $("pm-paused").hidden = pmRunning || !pmLeft;
+    pmWeek();
   }
   function pmStop() {
     if (pmRunning) pmLogStop();

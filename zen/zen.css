@@ -460,3 +460,6 @@ dialog.done-dlg { text-align: center; }
 }
 
 [hidden] { display: none !important; }
+
+/* ZEN-MOOD: "Note it in Mood" under the result */
+.done-dlg .block { display: block; width: 100%; margin: 4px 0 10px; }

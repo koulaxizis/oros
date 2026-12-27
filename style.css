@@ -1700,6 +1700,8 @@ html[data-oros-contrast="high"] #oros-greet { background: var(--panel-bg, var(--
 #sync-dot[data-state="locked"]  { background: transparent; border: 2px solid var(--text-dim); opacity: 0.8; }
 #sync-dot[data-state="idle"]    { background: var(--text-dim); opacity: 0.7; }
 #sync-dot[data-state="syncing"] { background: var(--accent); opacity: 1; animation: sync-pulse 1s ease infinite; }
+/* A62b (Wave C): the system's "reduce motion" stills the pulse (the colour still says syncing). */
+@media (prefers-reduced-motion: reduce) { #sync-dot[data-state="syncing"] { animation: none; } }
 #sync-dot[data-state="synced"]  { background: var(--ok); opacity: 1; box-shadow: 0 0 0 3px var(--accent-soft); }
 #sync-dot[data-state="dirty"]   { background: var(--warn); opacity: 1; }
 #sync-dot[data-state="err"]     { background: var(--danger); opacity: 1; }

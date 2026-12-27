@@ -2893,6 +2893,10 @@
     if (sgc) host.appendChild(sgc);
     var hdc = heldCard(y);                    // SY-HOLD
     if (hdc) host.appendChild(hdc);
+    var dhc = st !== "off" ? delHeldCard(y) : null;   // DEL-BRAKE (Σ1)
+    if (dhc) host.appendChild(dhc);
+    var mbc = mergeBrokenCard(y);             // MERGE-NOTE (Σ4)
+    if (mbc) host.appendChild(mbc);
     var iwc = importWaitCard(y);              // SY-IMP
     if (iwc) host.appendChild(iwc);
 
@@ -5924,7 +5928,39 @@
       }, function () {});
     }
   }
+  // ---------- System › System health (Σ13, Wave C) ----------
+  // settings/health.js loads on the first open only (Settings size
+  // budget) and draws one card at the top of System; read only.
+  var hlLoad = null;
+  function loadHealth() {
+    if (window.SettingsHealth) return Promise.resolve();
+    if (hlLoad) return hlLoad;
+    hlLoad = loadScript("health.js");
+    hlLoad.catch(function () { hlLoad = null; });
+    return hlLoad;
+  }
+  function hlCtx(s) {
+    return { C: C, LANG: LANG, t: t, el: el, card: card, actions: actions, button: button, linkRow: linkRow,
+             render: render, go: go, parent: parentWin(), s: s,
+             report: function () {
+               reportMake();
+               setTimeout(function () {
+                 var b = document.querySelector('[data-k="x.report"], [data-k="x.report.save"]');
+                 if (b && typeof b.scrollIntoView === "function") b.scrollIntoView({ block: "center" });
+               }, 0);
+             } };
+  }
+  function secHealth(host, s) {
+    if (window.SettingsHealth) { window.SettingsHealth.draw(host, hlCtx(s)); return; }
+    var wait = el("p", "hint", t("hl.title") + "…");
+    host.appendChild(wait);
+    loadHealth().then(function () {
+      if (!host.isConnected) return;
+      render();
+    }, function () { if (wait.parentNode) wait.parentNode.removeChild(wait); });
+  }
   function secSystem(host, s) {
+    secHealth(host, s);
     var c1 = card(null);
     var vr = row(t("x.version"), null);
     vr.appendChild(el("div", "version", "v" + s.version));
@@ -6139,6 +6175,43 @@
     });
     return c;
   }
+  // DEL-BRAKE (Σ1): many deletions at once wait for the person. The
+  // answer names the set the page showed (sig): a set that changed
+  // since waits again.
+  function delHeldCard(y) {
+    var h = y.delHeld;
+    if (!h || !(h.n > 0)) return null;
+    var c = card(t("y.del.title"));
+    c.classList.add("danger-card");
+    c.appendChild(el("p", "hint", t("y.del.body", { n: h.n })));
+    var ul = el("ul", "del-list");
+    var list = Array.isArray(h.list) ? h.list : [];
+    list.slice(0, 20).forEach(function (d) {
+      var li = el("li", null, String(d.path || "").replace(/^\/internal\//, "") + " · " + t(d.in === "oros" ? "y.del.oros" : "y.del.here"));
+      ul.appendChild(li);
+    });
+    if (h.n > Math.min(20, list.length)) ul.appendChild(el("li", "hint", t("y.del.more", { n: h.n - Math.min(20, list.length) })));
+    c.appendChild(ul);
+    c.appendChild(actions(button(t("y.del.keep"), "y.del.keep", function () { act("sync.del.keep", h.sig); }, "primary"),
+      confirmBtn(t("y.del.delete"), t("y.del.delete.confirm"), "y.del.delete", function () { act("sync.del.delete", h.sig); }, "danger")));
+    c.appendChild(el("p", "hint", t("y.del.hint")));
+    return c;
+  }
+  // MERGE-NOTE (Σ4): apps that do not sync now because their merge threw.
+  function mergeBrokenCard(y) {
+    var list = y.mergeBroken || [];
+    if (!list.length) return null;
+    var c = card(t("y.mb.title"));
+    c.appendChild(el("p", "hint", t("y.mb.body")));
+    list.forEach(function (b) {
+      var row = el("div", "held-row");
+      row.appendChild(el("h4", null, b.label || b.name));
+      if (b.at) row.appendChild(el("p", "hint", t("y.mb.since", { d: sigDate(b.at) })));
+      row.appendChild(actions(button(t("y.mb.open"), "y.mb.open:" + b.name, function () { act("openApp", b.name); }, "primary")));
+      c.appendChild(row);
+    });
+    return c;
+  }
   // SY-IMP: an imported backup waits for apps that were closed; each
   // one merges it the first time it opens. Open opens the app here.
   function importWaitCard(y) {
@@ -6254,6 +6327,14 @@
       if (sys) c.appendChild(el("p", "hint", t("x.report.sysHint")));
     }
     if (rep.msg) c.appendChild(el("p", "msg " + rep.msg.cls, rep.msg.text));
+    // REPORT-GH: a new GitHub issue with version, browser and language.
+    var R = window.SettingsReport;
+    if (R && R.issueUrl) {
+      c.appendChild(el("p", "hint", t("x.report.ghHint")));
+      c.appendChild(actions(button(t("x.report.gh"), "x.report.gh", function () {
+        window.open(R.issueUrl(R.quick(parentWin() || window, snap() || {})), "_blank", "noopener");
+      })));
+    }
     return c;
   }
 

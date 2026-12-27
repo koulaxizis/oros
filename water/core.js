@@ -46,7 +46,7 @@
   var DEFAULT_PREFS = {
     glass: 250, bottle: 500, unit: "ml",
     rem: { on: 0, from: 540, to: 1260, every: 120 },
-    habits: 1
+    habits: 1, heat: 1
   };
   var UNITS = ["ml", "glass", "oz"];
   var OZ_ML = 29.5735;
@@ -114,7 +114,8 @@
         to: to,
         every: inRange(r.every, LIM.every) ? r.every : d.rem.every
       },
-      habits: p.habits === 0 ? 0 : 1
+      habits: p.habits === 0 ? 0 : 1,
+      heat: p.heat === 0 ? 0 : 1
     };
   }
 
@@ -211,6 +212,37 @@
     if (!pick && g.length) pick = g[0];
     return pick ? pick.ml : DEFAULT_GOAL;
   }
+  // HEAT-1 (Wave E): today's high from the Weather app's own data on
+  // this device (the city nearest the shell's weather place, else the
+  // first city; a forecast older than a day counts for nothing), and
+  // the extra water it asks for: +500 ml from 30 °C, +750 ml from 35 °C.
+  // It raises only today's target on screen; the goal you set, the
+  // streaks and "days on goal" keep your own goal.
+  function todayHigh(wxData, wxCache, wxPref, today, nowMs) {
+    if (!wxData || !Array.isArray(wxData.cities) || !wxData.cities.length ||
+        !wxCache || typeof wxCache !== "object") return null;
+    var city = null;
+    if (wxPref && typeof wxPref.lat === "number" && typeof wxPref.lon === "number") {
+      var best = Infinity;
+      wxData.cities.forEach(function (c) {
+        if (!c || typeof c.lat !== "number" || typeof c.lon !== "number") return;
+        var d = Math.abs(c.lat - wxPref.lat) + Math.abs(c.lon - wxPref.lon);
+        if (d < best) { best = d; city = c; }
+      });
+      if (best >= 0.15) city = null;
+    }
+    if (!city) city = wxData.cities[0];
+    var f = city && wxCache[city.id];
+    if (!f || !isInt(f.at) || nowMs - f.at > 86400000 || !Array.isArray(f.daily)) return null;
+    var row = null;
+    f.daily.forEach(function (d) { if (d && d.date === today) row = d; });
+    return row && typeof row.max === "number" && isFinite(row.max) ? row.max : null;
+  }
+  function heatExtra(max) {
+    if (typeof max !== "number" || !isFinite(max)) return 0;
+    return max >= 35 ? 750 : (max >= 30 ? 500 : 0);
+  }
+
   function setGoal(data, key, ml, now) {
     var cur = null;
     data.goals.forEach(function (g) { if (g.id === key) cur = g; });
@@ -399,7 +431,7 @@
     normSip: normSip, normGoal: normGoal, normPrefs: normPrefs,
     mergeWater: mergeWater, normalize: normalize, empty: empty, parse: parse,
     hasAny: hasAny, totals: totals, dayTotal: dayTotal, daySips: daySips, firstDay: firstDay,
-    goalFor: goalFor, setGoal: setGoal, metDays: metDays, streaks: streaks,
+    goalFor: goalFor, setGoal: setGoal, todayHigh: todayHigh, heatExtra: heatExtra, metDays: metDays, streaks: streaks,
     average: average, goalRate: goalRate,
     amount: amount, unitWord: unitWord, text: text, fmtAmount: fmtAmount, fmtNum: fmtNum, fmtMinutes: fmtMinutes,
     reminderDue: reminderDue, reminderText: reminderText,

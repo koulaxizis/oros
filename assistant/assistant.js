@@ -171,7 +171,6 @@
       "rt.f.pf": "May read Printful (the store in Connected services, read only)",
       "rt.f.sb": "May read your sites through Site Bridge (the Hub's read tools only)",
       "rt.f.prov": "AI service",
-      "rt.f.provAuto": "The assistant's own choice",
       "rt.f.local": "May use a model on this computer",
       "rt.f.rounds": "Rounds of tool use at most",
       "rt.f.tok": "Tokens per run at most",
@@ -226,6 +225,36 @@
       "rt.ask.goText": "Go ahead: {title}",
       "rt.nWait": "Routine needs you: {name}",
       "rt.nWaitBody": "{n} card(s) wait for your answer in its conversation.",
+      "rt.tpl": "From a template",
+      "rt.tplTitle": "Ready-made routines",
+      "rt.tplIntro": "These routines are already in your list, switched off. Here you put back one you deleted, or make another from the same template: check its time and apps, then save. Each one has a monthly token limit and stays off until you turn it on.",
+      "rt.tplAdd": "Use",
+      "rt.tplHave": "Added already",
+      "rt.f.quiet": "Notify me only when something needs me",
+      "rt.f.mons": "Only in these months (none ticked = every month)",
+      "rt.f.wk": "Run only when",
+      "rt.f.wkHint": "Checked on this device first, without AI: when it finds nothing, the run is skipped and uses no tokens. Run now always runs.",
+      "rt.wk.none": "Always (no check)",
+      "rt.wk.agenda": "Today lists something from these apps",
+      "rt.wk.event": "The Calendar has an event",
+      "rt.wk.unbilled": "Timesheet has time not invoiced",
+      "rt.wk.apps": "Apps it looks at",
+      "rt.wk.days": "Within this many days (1–31)",
+      "rt.wk.from": "Starting this many days from today (0 = today)",
+      "rt.wk.mins": "Starting within this many minutes (0 = any time on those days)",
+      "rt.wk.word": "With this word or label (empty = any)",
+      "rt.needWhenApp": "The check reads an app that is not ticked under Apps. Tick it there first.",
+      "rt.why.nothing": "its check found nothing to do",
+      "rt.whenOn": "only when there is something",
+      "rt.pv": "AI service for routines",
+      "rt.pv.hint": "Used by every routine that does not name its own service. A model on your own devices costs nothing and keeps your data with you; free services have daily limits; a paid service (Claude, ChatGPT…) is charged to your own key.",
+      "rt.pv.auto": "The assistant's own choice",
+      "rt.pv.free": "Only my own devices and free services",
+      "rt.pv.g.local": "On your own devices",
+      "rt.pv.g.free": "Free services",
+      "rt.pv.g.paid": "Paid services (your own key)",
+      "rt.f.provDef": "As set for all routines",
+      "rt.noFree": "No model on your own devices and no free service is set up here, and routines may use only those. Set one up, or pick another service under AI service for routines.",
       "chats.synced": "Synced to your devices (encrypted)",
       "chats.off": "History is off: conversations are not kept",
       "who": "{name} · {model}", "who.to": "Sent to {host}",
@@ -246,7 +275,11 @@
       "vo.recAuto": "Listening… it stops by itself when you stop talking (or tap the microphone).",
       "set.voice": "Voice input","set.voiceNone": "Not downloaded yet: the microphone button asks the first time.",
       "set.voiceHas": "Downloaded: {name}.", "set.voiceRm": "Remove the speech model", "set.voiceHint": "The text appears in the message box for you to check; nothing is sent by itself. Montage, Lyric Sync and Notes use the small model too, so removing it removes it there as well.",
-      "brief.msg": "Briefing for {date}", "brief.msgEve": "Evening briefing for {date}", "brief.msgWeek": "Weekly review for {date}", "brief.msgPlan": "Day plan: {date}", "brief.msgMeet": "Ready for the next meeting ({date})", "brief.title": "Share with {name} for the briefing?",
+      "brief.msg": "Briefing for {date}", "brief.msgEve": "Evening briefing for {date}", "brief.msgWeek": "Weekly review for {date}", "brief.msgPlan": "Day plan: {date}", "brief.msgMeet": "Ready for the next meeting ({date})", "brief.msgWeekPlan": "Week plan from {date}", "brief.msgCook": "What can I cook? ({date})",
+      "job.title": "Quick jobs", "job.dump": "Empty my head", "job.meet": "Ready for the meeting", "job.week": "Plan my week", "job.cook": "What can I cook?", "job.receipt": "Receipt → expense",
+      "job.dumpText": "Empty my head: sort what follows into To-Do tasks, Calendar events, notes and expenses, and offer them as one card I tick before anything is saved.\n\n",
+      "job.receiptText": "This is a receipt. Read it (date, shop, total, VAT). First look in Budget for a bank line that already matches it (same amount, a few days around the date) and tell me, so it is not entered twice. Then offer one card: the expense for Budget and, for a business purchase, a received invoice for Invoices. Nothing is saved before I confirm.",
+      "job.noMeals": "Meal Planner is not among the apps the assistant may read.", "brief.title": "Share with {name} for the briefing?",
       "brief.text": "orOS worked these out on this device. Untick what {name} should not see. Only these lines go out, not the entries themselves.",
       "brief.no": "Without these", "brief.shared": "Shared for the briefing: {apps}", "brief.heldOut": "Held back: {apps}",
       "brief.none": "Nothing for a briefing: your apps have nothing for today or this week.",
@@ -372,6 +405,12 @@
       "set.chainHow": "To add one, pick it above as the assistant, save its key and model, then pick your first choice again. It stays connected.",
       "set.ntHint": "For small models that can't call tools: orOS then searches your data itself before each message (with the same card asking what to share) and sends what you allow along with it. It can't prepare entries or change anything.",
       "set.tm": "Model for actions (optional)",
+      "set.acct": "Cloudflare account ID",
+      "set.modelsCfai": "{n} Workers AI models that can use tools. The list is fixed: the key is checked by Test the connection.",
+      "set.acctBad": "32 letters a–f and digits, from your Cloudflare account's overview page.",
+      "set.acctHint": "On dash.cloudflare.com, your account's overview page shows the Account ID (32 letters and digits). Workers AI answers no web page, so each message goes through your orOS relay ({host}), which passes it on and keeps nothing.",
+      "set.acctStrict": "Sensitive work is on: nothing goes through the relay, so Cloudflare Workers AI can't answer on this device.",
+      "set.keyHintCfai": "In Cloudflare: My Profile › API Tokens › Create Token › Custom token, with only Account › Workers AI › Read, for this account. Its free daily allowance is used first; past it Cloudflare stops answering until the next day (UTC), unless your account is on a paid plan. Your messages go to Cloudflare; don't use it for health, money or diary entries.",
       "set.tmHint": "When the model above can't use tools: a model on the same server, such as qwen3:8b, that answers only the messages that add or change something. You keep chatting with the model above and never switch.",
       "greek.hint": "Greek: two free models that work together on this computer. {chat} (Llama-Krikri 8B by the Athena Research Center's ILSP, made for Greek) chats and writes; {tools} prepares entries and changes. Ollama downloads them itself; nothing passes through orOS.",
       "greek.get": "Download and set up the Greek models (about {gb} GB)",
@@ -1047,7 +1086,6 @@
       "rt.f.pf": "Μπορεί να διαβάζει το Printful (το κατάστημα στις Συνδεδεμένες υπηρεσίες, μόνο ανάγνωση)",
       "rt.f.sb": "Μπορεί να διαβάζει τα sites σου μέσω Site Bridge (μόνο τα εργαλεία ανάγνωσης του Hub)",
       "rt.f.prov": "Υπηρεσία AI",
-      "rt.f.provAuto": "Ό,τι επιλέγει ο βοηθός",
       "rt.f.local": "Μπορεί να χρησιμοποιεί μοντέλο σε αυτόν τον υπολογιστή",
       "rt.f.rounds": "Το πολύ γύροι με εργαλεία",
       "rt.f.tok": "Το πολύ tokens ανά εκτέλεση",
@@ -1102,6 +1140,36 @@
       "rt.ask.goText": "Προχώρα: {title}",
       "rt.nWait": "Η ρουτίνα σε χρειάζεται: {name}",
       "rt.nWaitBody": "{n} κάρτα(-ες) περιμένουν απάντηση στη συζήτησή της.",
+      "rt.tpl": "Από πρότυπο",
+      "rt.tplTitle": "Έτοιμες ρουτίνες",
+      "rt.tplIntro": "Αυτές οι ρουτίνες είναι ήδη στη λίστα σου, σβηστές. Από εδώ ξαναβάζεις μία που έσβησες ή φτιάχνεις άλλη από το ίδιο πρότυπο: έλεγξε την ώρα και τις εφαρμογές και αποθήκευσε. Καθεμία έχει όριο tokens τον μήνα και μένει σβηστή μέχρι να την ανάψεις.",
+      "rt.tplAdd": "Χρήση",
+      "rt.tplHave": "Υπάρχει ήδη",
+      "rt.f.quiet": "Ειδοποίησέ με μόνο όταν κάτι με χρειάζεται",
+      "rt.f.mons": "Μόνο αυτούς τους μήνες (κανένας = κάθε μήνα)",
+      "rt.f.wk": "Τρέχει μόνο όταν",
+      "rt.f.wkHint": "Ελέγχεται πρώτα σε αυτή τη συσκευή, χωρίς AI: όταν δεν βρει τίποτα, η εκτέλεση παραλείπεται και δεν ξοδεύει tokens. Το «Τρέξε τώρα» τρέχει πάντα.",
+      "rt.wk.none": "Πάντα (χωρίς έλεγχο)",
+      "rt.wk.agenda": "Το Σήμερα δείχνει κάτι από αυτές τις εφαρμογές",
+      "rt.wk.event": "Το Ημερολόγιο έχει γεγονός",
+      "rt.wk.unbilled": "Οι Ώρες εργασίας έχουν ώρες χωρίς τιμολόγιο",
+      "rt.wk.apps": "Εφαρμογές που κοιτάζει",
+      "rt.wk.days": "Μέσα σε τόσες μέρες (1–31)",
+      "rt.wk.from": "Από τόσες μέρες μετά από σήμερα (0 = σήμερα)",
+      "rt.wk.mins": "Ξεκινά μέσα σε τόσα λεπτά (0 = οποιαδήποτε ώρα εκείνες τις μέρες)",
+      "rt.wk.word": "Με αυτή τη λέξη ή ετικέτα (κενό = οποιοδήποτε)",
+      "rt.needWhenApp": "Ο έλεγχος διαβάζει εφαρμογή που δεν είναι επιλεγμένη στις Εφαρμογές. Επίλεξέ την πρώτα εκεί.",
+      "rt.why.nothing": "ο έλεγχός της δεν βρήκε κάτι να κάνει",
+      "rt.whenOn": "μόνο όταν υπάρχει κάτι",
+      "rt.pv": "Υπηρεσία AI για τις ρουτίνες",
+      "rt.pv.hint": "Τη χρησιμοποιεί κάθε ρουτίνα που δεν ορίζει δική της. Ένα μοντέλο στις δικές σου συσκευές δεν κοστίζει τίποτα και τα δεδομένα μένουν σε σένα· οι δωρεάν υπηρεσίες έχουν ημερήσια όρια· μια πληρωμένη (Claude, ChatGPT…) χρεώνεται στο δικό σου κλειδί.",
+      "rt.pv.auto": "Η επιλογή του βοηθού",
+      "rt.pv.free": "Μόνο οι συσκευές μου και δωρεάν υπηρεσίες",
+      "rt.pv.g.local": "Στις δικές σου συσκευές",
+      "rt.pv.g.free": "Δωρεάν υπηρεσίες",
+      "rt.pv.g.paid": "Πληρωμένες υπηρεσίες (δικό σου κλειδί)",
+      "rt.f.provDef": "Όπως ορίζεται για όλες τις ρουτίνες",
+      "rt.noFree": "Δεν έχει ρυθμιστεί εδώ μοντέλο στις συσκευές σου ούτε δωρεάν υπηρεσία, και οι ρουτίνες μπορούν να χρησιμοποιούν μόνο αυτά. Ρύθμισε ένα, ή διάλεξε άλλη υπηρεσία στην Υπηρεσία AI για τις ρουτίνες.",
       "chats.synced": "Συγχρονίζονται στις συσκευές σου (κρυπτογραφημένα)",
       "chats.off": "Το ιστορικό είναι κλειστό: οι συζητήσεις δεν κρατιούνται",
       "who": "{name} · {model}", "who.to": "Στέλνεται στο {host}",
@@ -1121,7 +1189,11 @@
       "vo.recAuto": "Ακούω… σταματώ μόνος μου όταν σταματήσεις να μιλάς (ή πάτα το μικρόφωνο).",
       "set.voice": "Φωνητική εισαγωγή","set.voiceNone": "Δεν έχει κατέβει ακόμη: το κουμπί του μικροφώνου ρωτά την πρώτη φορά.",
       "set.voiceHas": "Έχει κατέβει: {name}.", "set.voiceRm": "Αφαίρεση του μοντέλου ομιλίας", "set.voiceHint": "Το κείμενο εμφανίζεται στο πλαίσιο μηνύματος για να το ελέγξεις· τίποτα δεν στέλνεται μόνο του. Το μικρό μοντέλο το χρησιμοποιούν και το Montage, το Lyric Sync και οι Σημειώσεις, οπότε αν το αφαιρέσεις φεύγει και από εκεί.",
-      "brief.msg": "Ενημέρωση για {date}", "brief.msgEve": "Βραδινή ενημέρωση για {date}", "brief.msgWeek": "Εβδομαδιαία ανασκόπηση για {date}", "brief.msgPlan": "Πλάνο ημέρας: {date}", "brief.msgMeet": "Προετοιμασία για την επόμενη συνάντηση ({date})", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
+      "brief.msg": "Ενημέρωση για {date}", "brief.msgEve": "Βραδινή ενημέρωση για {date}", "brief.msgWeek": "Εβδομαδιαία ανασκόπηση για {date}", "brief.msgPlan": "Πλάνο ημέρας: {date}", "brief.msgMeet": "Προετοιμασία για την επόμενη συνάντηση ({date})", "brief.msgWeekPlan": "Πλάνο εβδομάδας από {date}", "brief.msgCook": "Τι να μαγειρέψω; ({date})",
+      "job.title": "Γρήγορες δουλειές", "job.dump": "Άδειασε το κεφάλι μου", "job.meet": "Ετοίμασε τη συνάντηση", "job.week": "Οργάνωσε μου την εβδομάδα", "job.cook": "Τι να μαγειρέψω;", "job.receipt": "Απόδειξη → έξοδο",
+      "job.dumpText": "Άδειασε το κεφάλι μου: χώρισε όσα γράφω παρακάτω σε εργασίες, γεγονότα του Ημερολογίου, σημειώσεις και έξοδα, και πρότεινέ τα σε μία κάρτα που τσεκάρω πριν σωθεί οτιδήποτε.\n\n",
+      "job.receiptText": "Αυτή είναι μια απόδειξη. Διάβασέ την (ημερομηνία, κατάστημα, σύνολο, ΦΠΑ). Πρώτα κοίτα στα Έσοδα & Έξοδα αν υπάρχει ήδη κίνηση τράπεζας που ταιριάζει (ίδιο ποσό, λίγες μέρες γύρω από την ημερομηνία) και πες μου, για να μη μπει δύο φορές. Μετά πρότεινε μία κάρτα: το έξοδο για τα Έσοδα & Έξοδα και, για αγορά της δουλειάς, ληφθέν τιμολόγιο για τα Τιμολόγια. Τίποτα δεν σώζεται πριν το επιβεβαιώσω.",
+      "job.noMeals": "Το Meal Planner δεν είναι στις εφαρμογές που μπορεί να διαβάσει ο βοηθός.", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
       "brief.text": "Το orOS τα υπολόγισε σε αυτή τη συσκευή. Ξετσέκαρε ό,τι δεν πρέπει να δει το {name}. Φεύγουν μόνο αυτές οι γραμμές, όχι οι ίδιες οι εγγραφές.",
       "brief.no": "Χωρίς αυτά", "brief.shared": "Κοινοποιήθηκαν για την ενημέρωση: {apps}", "brief.heldOut": "Κρατήθηκαν: {apps}",
       "brief.none": "Τίποτα για ενημέρωση: οι εφαρμογές σου δεν έχουν κάτι για σήμερα ή αυτή την εβδομάδα.",
@@ -1247,6 +1319,12 @@
       "set.chainHow": "Για να προσθέσεις μία, διάλεξέ την παραπάνω ως βοηθό, αποθήκευσε κλειδί και μοντέλο και ξαναδιάλεξε την πρώτη σου επιλογή. Μένει συνδεδεμένη.",
       "set.ntHint": "Για μικρά μοντέλα που δεν καλούν εργαλεία: τότε το orOS ψάχνει μόνο του στα δεδομένα σου πριν από κάθε μήνυμα (με την ίδια κάρτα που ρωτά τι θα μοιραστείς) και στέλνει μαζί όσα επιτρέπεις. Δεν ετοιμάζει καταχωρήσεις και δεν αλλάζει τίποτα.",
       "set.tm": "Μοντέλο για ενέργειες (προαιρετικό)",
+      "set.acct": "Account ID του Cloudflare",
+      "set.modelsCfai": "{n} μοντέλα του Workers AI που χρησιμοποιούν εργαλεία. Η λίστα είναι σταθερή: το κλειδί το ελέγχει η Δοκιμή σύνδεσης.",
+      "set.acctBad": "32 γράμματα a–f και ψηφία, από τη σελίδα Overview του λογαριασμού σου στο Cloudflare.",
+      "set.acctHint": "Στο dash.cloudflare.com, η σελίδα Overview του λογαριασμού σου δείχνει το Account ID (32 γράμματα και ψηφία). Το Workers AI δεν απαντά σε ιστοσελίδες, γι' αυτό κάθε μήνυμα περνά από το relay του orOS ({host}), που το προωθεί και δεν κρατά τίποτα.",
+      "set.acctStrict": "Η Ευαίσθητη εργασία είναι ανοιχτή: τίποτα δεν περνά από το relay, άρα το Cloudflare Workers AI δεν απαντά σε αυτή τη συσκευή.",
+      "set.keyHintCfai": "Στο Cloudflare: My Profile › API Tokens › Create Token › Custom token, μόνο με Account › Workers AI › Read, για αυτόν τον λογαριασμό. Πρώτα ξοδεύεται η δωρεάν ημερήσια ποσότητα· μετά το Cloudflare σταματά να απαντά ως την επόμενη μέρα (UTC), εκτός αν ο λογαριασμός σου έχει πληρωμένο πλάνο. Τα μηνύματά σου πηγαίνουν στο Cloudflare· μην το χρησιμοποιείς για υγεία, χρήματα ή ημερολόγιο.",
       "set.tmHint": "Όταν το παραπάνω μοντέλο δεν χρησιμοποιεί εργαλεία: ένα μοντέλο στον ίδιο server, π.χ. qwen3:8b, που απαντά μόνο στα μηνύματα που προσθέτουν ή αλλάζουν κάτι. Συνεχίζεις να μιλάς με το παραπάνω μοντέλο, χωρίς εναλλαγές.",
       "greek.hint": "Ελληνικά: δύο δωρεάν μοντέλα που δουλεύουν μαζί σε αυτόν τον υπολογιστή. Το {chat} (Llama-Krikri 8B του Ινστιτούτου Επεξεργασίας του Λόγου, ΕΚ «Αθηνά», φτιαγμένο για τα ελληνικά) συζητά και γράφει· το {tools} ετοιμάζει καταχωρήσεις και αλλαγές. Το Ollama τα κατεβάζει μόνο του· τίποτα δεν περνά από το orOS.",
       "greek.get": "Λήψη και ρύθμιση των ελληνικών μοντέλων (περίπου {gb} GB)",
@@ -2065,11 +2143,15 @@
   function modelOf(pid) { return provConf(pid).model || (C.PROVIDERS[pid] && C.PROVIDERS[pid].model) || ""; }
   // The settings a call uses on this device: this computer's own local
   // AI may answer in place of a synced address that does not (AS-SYSAI 2).
-  function useConf(pid) { return C.localUse(pid, provConf(pid)); }
+  function useConf(pid) {
+    var pc = C.localUse(pid, provConf(pid));
+    // AS-CFAI: a relay service gets the relay's address for this call
+    return C.PROVIDERS[pid] && C.PROVIDERS[pid].relay ? C.withRelay(pid, pc, localStorage) : pc;
+  }
   function baseOf(pid) { return C.provBase(pid, useConf(pid)); }
   function setProvConf(pid, patch) {
     var cur = provConf(pid);
-    var next = { m: Math.max(Date.now(), cur.m + 1), base: cur.base, model: cur.model, vis: cur.vis ? 1 : 0, free: cur.free ? 1 : 0, kit: cur.kit || "", nt: cur.nt ? 1 : 0, fast: cur.fast ? 1 : 0, tm: cur.tm || "" };
+    var next = { m: Math.max(Date.now(), cur.m + 1), base: cur.base, model: cur.model, vis: cur.vis ? 1 : 0, free: cur.free ? 1 : 0, kit: cur.kit || "", nt: cur.nt ? 1 : 0, fast: cur.fast ? 1 : 0, tm: cur.tm || "", acct: cur.acct || "" };
     Object.keys(patch).forEach(function (k) { next[k] = patch[k]; });
     data.provs[pid] = next;
     saveData();
@@ -2498,6 +2580,7 @@
     if (C.PROVIDERS[pid].builtin) return builtinState() !== "none";
     if (C.PROVIDERS[pid].kind === "webllm") return wlState(modelOf(pid)) === "ok";
     if (C.PROVIDERS[pid].local) return !!baseOf(pid);
+    if (C.PROVIDERS[pid].relay && !baseOf(pid)) return false;    // AS-CFAI: account id and relay
     return !!(keyCache[pid] && keyCache[pid].key);
   }
   // Automatic order: every key and in-browser model state read once at
@@ -2548,7 +2631,7 @@
       if (p.key === "yes" && !(k && k.key)) throw new C.ProviderError("nokey");
       function send(o) {
         var pc = useConf(pid), tm = turnModel(pid);
-        var req = C.buildRequest(pid, { key: k && !pc.sys ? k.key : "", base: pc.base, model: tm || pc.model || modelOf(pid), vis: tm ? 0 : pc.vis, nt: tm ? 0 : pc.nt, fast: pc.fast }, msgs, o);
+        var req = C.buildRequest(pid, { key: k && !pc.sys ? k.key : "", base: pc.base, rl: pc.rl, acct: pc.acct, model: tm || pc.model || modelOf(pid), vis: tm ? 0 : pc.vis, nt: tm ? 0 : pc.nt, fast: pc.fast }, msgs, o);
         return fetch(req.url, {
           method: "POST", headers: req.headers, body: JSON.stringify(req.body), signal: signal,
           credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer"
@@ -3946,6 +4029,7 @@
       cover: cvOn,
       lyAuto: cvOn && !!data.set.ly,
       files: builtin ? "" : "pdf",
+      diskWrite: !builtin && !ro && cfOn(apps, chgApps) === "write",   // CANDO-1
       openFile: fileOn,
       rebuild: rbOn,
       house: rbOn, epub: rbOn,
@@ -5623,9 +5707,9 @@
   function coverPic(c, ref) {
     if (!ref) return null;
     // LOCAL-1: a picture in a local folder the owner opened for Claude
-    if (/^local:/i.test(ref)) return /\.(jpe?g|png|webp|gif)$/i.test(ref) ? { local: ref, name: ref.replace(/\\/g, "/").split("/").pop() } : null;
+    if (/^local:/i.test(ref)) return /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif)$/i.test(ref) ? { local: ref, name: ref.replace(/\\/g, "/").split("/").pop() } : null;
     // LY-G7: a picture on the orOS disk (normCover made it /internal/…)
-    if (/^\/internal\//.test(ref)) return /\.(jpe?g|png|webp|gif)$/i.test(ref) ? { path: ref, name: ref.split("/").pop() } : null;
+    if (/^\/internal\//.test(ref)) return /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif)$/i.test(ref) ? { path: ref, name: ref.split("/").pop() } : null;
     var msgs = (c && c.msgs || []).filter(function (m) { return m && m.r === "user" && Array.isArray(m.att); });
     var imgs = function (m) { return m.att.filter(function (a) { return a && C.attKind(a.type) === "img"; }); };
     for (var i = msgs.length - 1; i >= 0; i--) {
@@ -7316,8 +7400,63 @@
     });
   }
   function cfNoCloud(CF, st, p) { return st && st.cloud ? "\"" + CF.show(p) + "\" is in the cloud only on this device; keep its folder offline in Files first, then try again." : ""; }
+  // IMG-CONV (Chris 2026-12-26): files_write with from = a new JPEG, PNG
+  // or WebP made from a picture on the orOS disk (claudefiles.js
+  // planConvert says what is allowed). Decoded by the browser (EXIF turn
+  // applied), a JPEG gets white where the picture was see-through, then it
+  // is written like an upload: a new file only, its own card and Undo.
+  var CONV_SIDE = 16384;
+  function cfEncode(bytes, type, q) {
+    var blob = new Blob([bytes]);
+    var dec = typeof createImageBitmap === "function"
+      ? createImageBitmap(blob, { imageOrientation: "from-image" }).then(null, function () { return createImageBitmap(blob); })
+      : Promise.reject(new Error("decode"));
+    return dec.then(function (bm) {
+      var w = bm.width, h = bm.height;
+      if (!(w > 0 && h > 0) || w > CONV_SIDE || h > CONV_SIDE) { try { bm.close(); } catch (e) {} throw new Error("size"); }
+      var cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      var g = cv.getContext("2d");
+      if (type === "image/jpeg") { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); }
+      g.drawImage(bm, 0, 0);
+      try { bm.close(); } catch (e) {}
+      return new Promise(function (ok, no) {
+        cv.toBlob(function (b) { if (b && b.type === type) ok({ blob: b, w: w, h: h }); else no(new Error("encode")); }, type, q);
+      });
+    });
+  }
+  function cfConvert(c, a, apps) {
+    return cfPrep(apps, true).then(function (x) {
+      if (x.err) return cfErr(x.err);
+      var CF = x.CF, r = CF.planConvert(a, x.folders);
+      if (!r.ok) return cfErr(r.err);
+      return cfStat(x.fs, r.from).then(function (st) {
+        if (!st || st.dir) return cfErr("\"" + CF.show(r.from) + "\" is not " + (st ? "a picture but a folder" : "there") + " (files_list shows what is). Nothing was made.");
+        if ((st.size || 0) > CF.CONV_BYTES) return cfErr("\"" + CF.show(r.from) + "\" is " + Math.round(st.size / 1048576) + " MB; from takes pictures up to " + Math.round(CF.CONV_BYTES / 1048576) + " MB. Nothing was made.");
+        return cfBytes(x.fs, r.from).then(function (bytes) {
+          return cfEncode(bytes, r.type, r.q).then(function (out) {
+            return filesWrite(c, { path: a.path, blob: out.blob, mode: "create" }, apps).then(function (res) {
+              try {
+                var o = JSON.parse(res.content);
+                if (o && o.applied) { o.converted_from = CF.show(r.from); o.type = r.type; o.pixels = out.w + "x" + out.h; res.content = JSON.stringify(o); }
+              } catch (e) {}
+              return res;
+            });
+          }, function (e) {
+            var m = e && e.message;
+            return cfErr(m === "size" ? "\"" + CF.show(r.from) + "\" is larger than " + CONV_SIDE + " pixels on a side; it was not converted." :
+                         m === "encode" ? "this browser could not make a " + r.type.replace("image/", "").toUpperCase() + " picture; try .jpg or .png." :
+                         "\"" + CF.show(r.from) + "\" could not be opened as a picture (it may be damaged, or of a kind this browser does not show). Nothing was made.");
+          });
+        }, function (e) {
+          return cfErr("\"" + CF.show(r.from) + "\" could not be read" + (st.cloud ? " from the cloud: " + ((e && e.cfWhy) || "it could not be fetched") : "") + ". Nothing was made.");
+        });
+      });
+    });
+  }
   function filesWrite(c, a, apps) {
     a = a && typeof a === "object" ? a : {};
+    if (a.from !== undefined && !a.blob) return cfConvert(c, a, apps);
     return cfPrep(apps, true).then(function (x) {
       if (x.err) return cfErr(x.err);
       var CF = x.CF, p = CF.normPath(a.path), why = CF.reach(p, x.folders);
@@ -10522,7 +10661,7 @@
     var plan = C.briefPlan(summaryIds(apps), kind);
     if (!plan.length) { showToast(t("brief.noApps")); return; }
     var today = ymdNow();
-    var label = kind === "ask" ? q : t(kind === "evening" ? "brief.msgEve" : kind === "week" ? "brief.msgWeek" : kind === "plan" ? "brief.msgPlan" : kind === "meet" ? "brief.msgMeet" : "brief.msg", { date: briefDate() });
+    var label = kind === "ask" ? q : t(kind === "evening" ? "brief.msgEve" : kind === "week" ? "brief.msgWeek" : kind === "plan" ? "brief.msgPlan" : kind === "meet" ? "brief.msgMeet" : kind === "weekplan" ? "brief.msgWeekPlan" : kind === "cook" ? "brief.msgCook" : "brief.msg", { date: briefDate() });
     var c = { id: newId(), m: Date.now(), title: C.chatTitle(label), msgs: [], refs: {}, refN: 0 };
     var prev = chat;
     chat = c;
@@ -10531,7 +10670,9 @@
     var sums = [];
     var steps = plan.reduce(function (pr, x) {
       return pr.then(function () {
-        return buildSummary({ app: x.app, month: today.slice(0, 7), days: x.days, brief: true }, today).then(function (s) {
+        var sq = { app: x.app, month: today.slice(0, 7), days: x.days, brief: true };
+        if (kind === "cook") sq.brief = false;   // "What can I cook?": Meal Planner whole (recipes, pantry), not only today's plan
+        return buildSummary(sq, today).then(function (s) {
           if (C.briefKeep(s)) sums.push({ app: byId[x.app], sum: s });
         }, function () {});
       });
@@ -11099,6 +11240,59 @@
 
   // AS-THREADS: the welcome of a new conversation offers to continue
   // the last one (the AS-FRESH opening stays a new conversation).
+  // RT-START wave 3 (Chris 2026-12-27, proposals 16-20): one-tap jobs
+  // on the welcome of a new conversation. Meeting, week and cooking are
+  // briefings (the summaries are worked out on the device and shared
+  // with the same consent as a briefing); "Empty my head" and the
+  // receipt only fill in the message, which the person sends.
+  function welJobs() {
+    var box = $("wel-jobs");
+    if (!box) return;
+    box.textContent = "";
+    if (MINI || GATE || RTN) { box.hidden = true; return; }
+    box.appendChild(el("div", "wel-jobs-title", t("job.title")));
+    var row = el("div", "wel-jobs-row");
+    function job(key, fn) { var b = button(t("job." + key), "", fn); b.id = "job-" + key; row.appendChild(b); }
+    job("dump", function () { jobFill(t("job.dumpText")); });
+    if (briefCan()) {
+      job("meet", function () { startBriefing({ kind: "meet" }); });
+      job("week", function () { startBriefing({ kind: "weekplan" }); });
+      job("cook", function () {
+        if (!readableApps().some(function (a) { return a.id === "meals"; })) { showToast(t("job.noMeals")); return; }
+        startBriefing({ kind: "cook" });
+      });
+    }
+    if (attAllowed()) job("receipt", jobReceipt);
+    box.appendChild(row);
+    box.hidden = false;
+  }
+  function jobFill(text) {
+    var box = $("input");
+    box.value = text + (box.value ? box.value : "");
+    autosize();
+    box.focus();
+    try { box.setSelectionRange(box.value.length, box.value.length); } catch (e) {}
+  }
+  // 18: a photo or PDF of a receipt (the phone offers its camera), then
+  // the words that ask to check the bank line first.
+  function jobReceipt() {
+    var f = $("att-file");
+    if (!f) return;
+    var acc = f.accept, dev = f.dataset.dev;
+    f.accept = "image/*,application/pdf";
+    f.dataset.dev = "";
+    // capture: before the box's own handler, which empties the picker
+    f.addEventListener("change", function once() {
+      f.removeEventListener("change", once, true);
+      var got = !!(f.files && f.files.length);
+      setTimeout(function () {
+        f.accept = acc || "";
+        if (dev) f.dataset.dev = dev;
+        if (got) jobFill(t("job.receiptText"));
+      }, 0);
+    }, true);
+    f.click();
+  }
   function welResume() {
     var b = $("wel-resume"), c = MINI ? null : TH.resume(chats);
     b.hidden = !c;
@@ -11129,6 +11323,7 @@
       $("wel-setup").hidden = false;
       $("wel-brief").hidden = true;
       $("wel-brief-hint").hidden = true;
+      $("wel-jobs").hidden = true;
       welResume();
       host.hidden = true;
       return;
@@ -11142,6 +11337,7 @@
       $("wel-webllm").hidden = true;
       $("wel-brief").hidden = !briefCan();
       $("wel-brief-hint").hidden = !briefCan();
+      welJobs();
       welResume();
       if (!busy) return;
     } else {
@@ -12374,6 +12570,30 @@
         paintFb();
         }
       }
+      // AS-CFAI: the Cloudflare account the calls go to (32 hex
+      // characters); the relay the calls go through is shown under it.
+      if (P.relay) {
+        label(provBox, "as-acct", t("set.acct"));
+        var acct = el("input", "dlg-input");
+        acct.id = "as-acct";
+        acct.maxLength = 32;
+        acct.autocapitalize = "off";
+        acct.autocomplete = "off";
+        acct.spellcheck = false;
+        acct.inputMode = "text";
+        acct.placeholder = "0123456789abcdef0123456789abcdef";
+        acct.value = provConf(pid).acct || "";
+        acct.addEventListener("change", function () {
+          var v = acct.value.trim().toLowerCase();
+          if (v && !C.CFAI_ACCT.test(v)) { acct.setCustomValidity(t("set.acctBad")); acct.reportValidity(); return; }
+          acct.setCustomValidity("");
+          setProvConf(pid, { acct: v });
+          renderAll();
+        });
+        provBox.appendChild(acct);
+        var rl = C.relayFrom(localStorage);
+        provBox.appendChild(el("p", "dlg-hint", rl ? t("set.acctHint", { host: hostOf(rl) }) : t("set.acctStrict")));
+      }
       // Key
       label(provBox, "as-key", P.key === "opt" ? t("set.keyOpt") : t("set.key"));
       var status = el("p", "key-status");
@@ -12413,7 +12633,8 @@
         keyActs.appendChild(get);
       }
       provBox.appendChild(keyActs);
-      if (!P.local) provBox.appendChild(el("p", "dlg-hint", t(P.free ? "set.keyHintFree" : "set.keyHint", { host: hostOf(P.base), name: P.name })));
+      if (P.relay) provBox.appendChild(el("p", "dlg-hint", t("set.keyHintCfai")));
+      else if (!P.local) provBox.appendChild(el("p", "dlg-hint", t(P.free ? "set.keyHintFree" : "set.keyHint", { host: hostOf(P.base), name: P.name })));
       if (NOTE_PROVS[pid]) provBox.appendChild(el("p", "dlg-hint", t("set.note." + pid)));
       if (TRAIN_PROVS[pid] || P.free) provBox.appendChild(el("p", "dlg-hint train-note", t("set.trainFree", { name: P.name })));
       function drawKey() {
@@ -12533,6 +12754,13 @@
         return shown;
       }
       function loadModels() {
+        // AS-CFAI: the relay carries chat only, so the list is fixed
+        if (P.relay) {
+          models = C.CFAI_MODELS.map(function (m) { return { id: m.id, name: m.name }; });
+          fillModels();
+          mstat.textContent = t("set.modelsCfai", { n: models.length });
+          return;
+        }
         lm.disabled = true;
         mstat.classList.remove("err");
         mstat.textContent = t("set.modelsBusy");
@@ -14064,9 +14292,13 @@
     try { return new Date(2026, 10, 1 + ((d - 0 + 7) % 7)).toLocaleDateString(loc(), { weekday: "short" }); }   // 1 Nov 2026 is a Sunday
     catch (e) { return String(d); }
   }
+  function rtMonName(m) {
+    try { return new Date(2026, m - 1, 15).toLocaleDateString(loc(), { month: "short" }); }
+    catch (e) { return String(m); }
+  }
   function rtSchedText(s) {
     if (s.k === "week") return t("rt.s.week", { days: s.dow.map(rtDayName).join(", "), time: rtTime(s.h, s.mi) });
-    if (s.k === "month") return t("rt.s.month", { d: s.dom, time: rtTime(s.h, s.mi) });
+    if (s.k === "month") return t("rt.s.month", { d: s.dom, time: rtTime(s.h, s.mi) }) + (s.mon ? " (" + s.mon.map(rtMonName).join(", ") + ")" : "");
     if (s.k === "hour") return t("rt.s.hour", { n: s.n, mi: (s.mi < 10 ? "0" : "") + s.mi });
     if (s.k === "file") return t("rt.s.file", { pat: s.pat, dir: s.dir });
     return t("rt.s.day", { time: rtTime(s.h, s.mi) });
@@ -14089,6 +14321,7 @@
     else if (run.st === "skip") parts.push(t("rt.lastSkip", { when: rtWhen(run.at), why: rtWhy(run.why) }));
     else if (run.at) parts.push(t("rt.lastOk", { when: rtWhen(run.at) }));
     else parts.push(t("rt.never"));
+    if (r.w) parts.push(t("rt.whenOn"));   // RT-WHEN
     if (r.mtok) parts.push(t("rt.month", { n: fmtNum(RT.monthUsed(run, now)), max: fmtNum(r.mtok) }));   // AH-10
     var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) : 0;
     if (nx) parts.push(t("rt.next", { when: rtWhen(nx) }));
@@ -14140,6 +14373,21 @@
       saveData();
       draw();
     });
+    // RT-START: the AI service for every routine that names none
+    label(dlg, "rt-pv", t("rt.pv"));
+    var pv = el("select", "dlg-input");
+    pv.id = "rt-pv";
+    var pv0 = el("option", "", t("rt.pv.auto")); pv0.value = ""; pv.appendChild(pv0);
+    var pv1 = el("option", "", t("rt.pv.free")); pv1.value = "free"; pv.appendChild(pv1);
+    var pvNow = data.rpv && data.rpv.prov || "";
+    rtProvOptions(pv, pvNow === "free" ? "" : pvNow);
+    pv.value = pvNow;
+    pv.addEventListener("change", function () {
+      data.rpv = { m: Math.max(Date.now(), (data.rpv && data.rpv.m || 0) + 1), prov: pv.value };
+      saveData();
+    });
+    dlg.appendChild(pv);
+    dlg.appendChild(el("p", "hint", t("rt.pv.hint")));
     var list = el("div", "rt-list");
     dlg.appendChild(list);
     function draw() {
@@ -14186,6 +14434,10 @@
     draw();
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    acts.appendChild(button(t("rt.tpl"), "", function () {   // RT-START
+      if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
+      routineTemplates();
+    }));
     acts.appendChild(button(t("rt.new"), "primary", function () {
       if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
       routineEdit(null);
@@ -14195,10 +14447,94 @@
     dlg.showModal();
   }
 
-  // The editor of one routine (null = a new one).
-  function routineEdit(r0) {
-    var r = r0 ? JSON.parse(JSON.stringify(r0)) : RT.normRoutine({ id: rtNewId(), name: "—", sched: { k: "day", h: 8, mi: 0 }, at: Date.now() });
-    if (!r0) r.name = "";
+  // RT-START: the services of a select, grouped by what they cost
+  // (C.provTier: 0-2 own devices, 3 free, 4 paid); only the ones set up
+  // here, plus keep (the value already chosen).
+  function rtProvOptions(sel, keep) {
+    var groups = [["local", [0, 1]], ["free", [3]], ["paid", [4]]];
+    groups.forEach(function (g) {
+      var og = el("optgroup");
+      og.label = t("rt.pv.g." + g[0]);
+      Object.keys(C.PROVIDERS).forEach(function (pid) {
+        if (g[1].indexOf(C.provTier(pid, data.provs && data.provs[pid])) < 0) return;
+        if (!provReady(pid) && pid !== keep) return;
+        var o = el("option", "", provName(pid)); o.value = pid; og.appendChild(o);
+      });
+      if (og.children.length) sel.appendChild(og);
+    });
+  }
+  // The service a routine runs with: its own, else the one for all
+  // routines; "free" = the first ready one on the person's own devices or
+  // free (in the order of use); "" = the assistant's choice; null = only
+  // free ones may be used and none is ready here.
+  function rtProvOf(r) {
+    if (r.prov) return r.prov;
+    var d = data.rpv && data.rpv.prov || "";
+    if (d !== "free") return d;
+    var pick = C.chainOrder(data).filter(function (p) {
+      var tier = C.provTier(p, data.provs && data.provs[p]);
+      return (tier <= 1 || tier === 3) && provReady(p);
+    });
+    return pick.length ? pick[0] : null;
+  }
+
+  // RT-START (Chris 2026-12-27): the ready-made routines are there by
+  // default, switched off; each one only once per person (rs, synced),
+  // so one they deleted does not come back.
+  function rtSeed() {
+    if (!RT || typeof RT.seedTemplates !== "function") return;
+    try {
+      var sd = RT.seedTemplates(data.rt, data.rs, LANG, Date.now());
+      if (!sd.rs || (data.rs && sd.rs.keys.length === (data.rs.keys || []).length)) return;
+      data.rt = sd.rt;
+      data.rs = sd.rs;
+      saveData();
+    } catch (e) {}
+  }
+
+  // RT-START: the ready-made routines; Use fills in a new routine's
+  // editor (saved switched off, like every template).
+  function routineTemplates() {
+    var dlg = makeDialog("as-rt-tpl");
+    dlg.classList.add("rt-dlg");
+    dlg.appendChild(el("div", "dlg-title", t("rt.tplTitle")));
+    dlg.appendChild(el("p", "hint", t("rt.tplIntro")));
+    var have = {};
+    rtList().forEach(function (r) { if (r.tpl) have[r.tpl] = 1; });
+    var list = el("div", "rt-list");
+    RT.TEMPLATES.forEach(function (tp) {
+      var L = LANG === "el" ? "el" : "en";
+      var row = el("div", "rt-row rt-tpl");
+      var head = el("div", "rt-head");
+      head.appendChild(el("span", "rt-name", tp.name[L]));
+      row.appendChild(head);
+      row.appendChild(el("div", "rt-sched", rtSchedText(RT.normSched(tp.sched))));
+      row.appendChild(el("p", "rt-about", tp.about[L]));
+      var acts = el("div", "rt-acts");
+      if (have[tp.key]) acts.appendChild(el("span", "rt-stat", t("rt.tplHave")));
+      acts.appendChild(button(t("rt.tplAdd"), have[tp.key] ? "" : "primary", function () {
+        if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
+        var pre = RT.fromTemplate(tp.key, L, rtNewId(), Date.now());
+        if (!pre) return;
+        dlg.close();
+        routineEdit(null, pre);
+      }));
+      row.appendChild(acts);
+      list.appendChild(row);
+    });
+    dlg.appendChild(list);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  // The editor of one routine (null = a new one; pre = a new one filled
+  // in from a template, RT-START).
+  function routineEdit(r0, pre) {
+    var r = r0 ? JSON.parse(JSON.stringify(r0)) : pre || RT.normRoutine({ id: rtNewId(), name: "—", sched: { k: "day", h: 8, mi: 0 }, at: Date.now() });
+    if (!r0 && !pre) r.name = "";
     var dlg = makeDialog("as-rt-edit");
     dlg.classList.add("rt-dlg");
     dlg.appendChild(el("div", "dlg-title", t("rt.editTitle")));
@@ -14237,7 +14573,7 @@
     var timeBox = el("div", "rt-when");
     dlg.appendChild(timeBox);
     var time = input("time", rtTime(s.h != null ? s.h : 8, s.mi != null ? s.mi : 0));
-    var dows = [], dom = input("number", s.dom || 1), hrs = input("number", s.n || 6), min = input("number", s.mi || 0);
+    var dows = [], mons = [], dom = input("number", s.dom || 1), hrs = input("number", s.n || 6), min = input("number", s.mi || 0);
     dom.min = 1; dom.max = 31; hrs.min = 1; hrs.max = 24; min.min = 0; min.max = 59;
     var dir = input("text", s.dir || ""), pat = input("text", s.pat || "*");
     dir.placeholder = "Claude/…";
@@ -14261,7 +14597,23 @@
         });
         timeBox.appendChild(days);
       }
-      if (k === "month") add("rt-dom", t("rt.f.dom"), dom);
+      if (k === "month") {
+        add("rt-dom", t("rt.f.dom"), dom);
+        // RT-WHEN: only in some months (a quarter's, a season's)
+        timeBox.appendChild(el("div", "dlg-lbl", t("rt.f.mons")));
+        var mb = el("div", "rt-days");
+        mons = [];
+        for (var mo = 1; mo <= 12; mo++) {
+          var ml = el("label", "rt-day"), mc = el("input");
+          mc.type = "checkbox"; mc.value = String(mo);
+          mc.checked = (s.mon || []).indexOf(mo) >= 0;
+          mons.push(mc);
+          ml.appendChild(mc);
+          ml.appendChild(el("span", "", rtMonName(mo)));
+          mb.appendChild(ml);
+        }
+        timeBox.appendChild(mb);
+      }
       if (k === "day" || k === "week" || k === "month") add("rt-time", t("rt.f.time"), time);
       if (k === "hour") { add("rt-hrs", t("rt.f.hours"), hrs); add("rt-min", t("rt.f.min"), min); }
       if (k === "file") { add("rt-dir", t("rt.f.dir"), dir); add("rt-pat", t("rt.f.pat"), pat); }
@@ -14284,6 +14636,47 @@
       appBox.appendChild(l);
     });
     dlg.appendChild(appBox);
+    // RT-WHEN: "Run only when", a check on the device with no AI
+    var w0 = r.w || {};
+    var wk = field("rt-wk", t("rt.f.wk"), el("select", "dlg-input"));
+    ["", "agenda", "event", "unbilled"].forEach(function (k) {
+      var o = el("option", "", t(k ? "rt.wk." + k : "rt.wk.none"));
+      o.value = k;
+      wk.appendChild(o);
+    });
+    wk.value = w0.k || "";
+    dlg.appendChild(el("p", "hint", t("rt.f.wkHint")));
+    var wBox = el("div", "rt-when");
+    dlg.appendChild(wBox);
+    var wDays = input("number", w0.days || 1), wFrom = input("number", w0.from || 0), wMins = input("number", w0.mins || 0), wWord = input("text", w0.word || "");
+    wDays.min = 1; wDays.max = 31; wFrom.min = 0; wFrom.max = 30; wMins.min = 0; wMins.max = 1440; wMins.step = 15; wWord.maxLength = 60;
+    var wAppCbs = [];
+    function drawWk() {
+      wBox.textContent = "";
+      var k = wk.value;
+      function add(id, lbl, node) { label(wBox, id, lbl); node.id = id; wBox.appendChild(node); }
+      if (!k || k === "unbilled") return;
+      if (k === "agenda") {
+        wBox.appendChild(el("div", "dlg-lbl", t("rt.wk.apps")));
+        var ab = el("div", "rt-apps"), ag = agendaIds();
+        wAppCbs = [];
+        appList().filter(function (a) { return ag.indexOf(a.id) >= 0 && !RT_NEVER[a.id] && !C.NEVER_APPS[a.id]; }).forEach(function (a) {
+          var l = el("label", "rt-app"), cb = el("input");
+          cb.type = "checkbox"; cb.value = a.id;
+          cb.checked = (w0.apps || []).indexOf(a.id) >= 0;
+          wAppCbs.push(cb);
+          l.appendChild(cb);
+          l.appendChild(el("span", "", a.name));
+          ab.appendChild(l);
+        });
+        wBox.appendChild(ab);
+      }
+      add("rt-wdays", t("rt.wk.days"), wDays);
+      if (k === "event") { add("rt-wfrom", t("rt.wk.from"), wFrom); add("rt-wmins", t("rt.wk.mins"), wMins); }
+      add("rt-wword", t("rt.wk.word"), wWord);
+    }
+    wk.addEventListener("change", drawWk);
+    drawWk();
     var web = r.web, local = r.local, on = r.on;
     checkbox(dlg, "rt-web", t("rt.f.web"), !!web, function (v) { web = v ? 1 : 0; });
     var gh = r.gh;
@@ -14294,10 +14687,8 @@
     if (sbrMem || sb) checkbox(dlg, "rt-sb", t("rt.f.sb"), !!sb, function (v) { sb = v ? 1 : 0; });   // AS-SBR
     // Service, budgets, device
     var prov = field("rt-prov", t("rt.f.prov"), el("select", "dlg-input"));
-    var o0 = el("option", "", t("rt.f.provAuto")); o0.value = ""; prov.appendChild(o0);
-    Object.keys(C.PROVIDERS).filter(function (pid) { return provReady(pid) || pid === r.prov; }).forEach(function (pid) {
-      var o = el("option", "", provName(pid)); o.value = pid; prov.appendChild(o);
-    });
+    var o0 = el("option", "", t("rt.f.provDef")); o0.value = ""; prov.appendChild(o0);
+    rtProvOptions(prov, r.prov);   // RT-START: grouped by cost
     prov.value = r.prov;
     checkbox(dlg, "rt-local", t("rt.f.local"), !!local, function (v) { local = v ? 1 : 0; });
     var rounds = field("rt-rounds", t("rt.f.rounds"), input("number", r.rounds));
@@ -14319,6 +14710,8 @@
       var ox = el("option", "", r.dev); ox.value = r.dev; dev.appendChild(ox);
     }
     dev.value = r0 ? r.dev : me;
+    var quiet = r.q;
+    checkbox(dlg, "rt-quiet", t("rt.f.quiet"), !!quiet, function (v) { quiet = v ? 1 : 0; });   // RT-START
     checkbox(dlg, "rt-on", t("rt.f.on"), !!on, function (v) { on = v ? 1 : 0; });
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.cancel"), "", function () { dlg.close(); }));
@@ -14326,7 +14719,10 @@
       var k = kind.value, tm = /^(\d{1,2}):(\d{2})/.exec(time.value || "") || [0, 8, 0];
       var sched = { k: k, h: +tm[1], mi: +tm[2] };
       if (k === "week") sched.dow = dows.filter(function (c) { return c.checked; }).map(function (c) { return +c.value; });
-      if (k === "month") sched.dom = +dom.value;
+      if (k === "month") {
+        sched.dom = +dom.value;
+        sched.mon = mons.filter(function (c) { return c.checked; }).map(function (c) { return +c.value; });
+      }
       if (k === "hour") { sched.n = +hrs.value; sched.mi = +min.value; }
       if (k === "file") { sched.dir = dir.value; sched.pat = pat.value; }
       var next = RT.normRoutine({
@@ -14335,9 +14731,13 @@
         apps: appCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
         prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
-        cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0
+        cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0,
+        q: quiet ? 1 : 0, tpl: r.tpl,
+        w: wk.value ? { k: wk.value, apps: wAppCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
+                        days: +wDays.value, from: wk.value === "event" ? +wFrom.value : 0, mins: wk.value === "event" ? +wMins.value : 0, word: wWord.value } : null
       });
       if (!next) { showToast(t("rt.needName")); name.focus(); return; }
+      if (wk.value && !next.w) { showToast(t("rt.needWhenApp")); wk.focus(); return; }
       if (!next.text && !next.file) { showToast(t("rt.needWhat")); text.focus(); return; }
       if (next.sched.k === "file" && !next.sched.dir) { showToast(t("rt.needDir")); return; }
       // A routine edited after failing in a row starts afresh.
@@ -14483,6 +14883,18 @@
           resolve({ ok: false, why: "month" });
           return;
         }
+      }
+      // RT-WHEN: "Run only when": look on the device first, no AI (a
+      // scheduled or Automations run; Run now and file runs always run)
+      var pre = !job.manual && !job.file && r.w ? rtWhenOk(r, now) : Promise.resolve(true);
+      pre.then(function (ok) {
+      if (!job.manual) {
+        if (!ok) {
+          data.rr[job.id] = RT.skip(run, now, "nothing");
+          saveData();
+          resolve({ ok: false, why: "nothing" });
+          return;
+        }
         data.rr[job.id] = run;
         saveData();
       }
@@ -14505,11 +14917,12 @@
           var mLeft = job.manual ? -1 : RT.monthLeft(r, prev, now);   // AH-10
           rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve,
                     lim: mLeft >= 0 && mLeft < r.tok ? mLeft : r.tok, limM: mLeft >= 0 && mLeft < r.tok };
-          var keys = [data.set.prov, r.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
+          var keys = [data.set.prov, r.prov, data.rpv && data.rpv.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
           return Promise.all(keys.map(function (p) { return loadKey(p).catch(function () {}); })).then(function () {
-            var keep = false;
+            var keep = false, rp = rtProvOf(r);   // RT-START: the routine's, else the one for all routines
             fbUse = "";
-            if (r.prov && C.PROVIDERS[r.prov] && provReady(r.prov)) { fbUse = r.prov === data.set.prov ? "" : r.prov; keep = true; }
+            if (rp === null) { c.msgs.push({ r: "note", kind: "err", text: t("rt.noFree") }); rtEnd(c); return; }
+            if (rp && C.PROVIDERS[rp] && provReady(rp)) { fbUse = rp === data.set.prov ? "" : rp; keep = true; }
             if (!keep && !ready()) { c.msgs.push({ r: "note", kind: "err", text: t("ph.noSetup") }); rtEnd(c); return; }
             runTurn(c, 0, keep);
           });
@@ -14518,7 +14931,46 @@
         if (rtCtx) { rtEnd(rtCtx.c); return; }
         resolve({ ok: false, why: "error" });
       });
+      });
     });
+  }
+  // RT-WHEN: what the routine's check reads on this device, as rows
+  // { date, time, title, text, label, more }; null when it cannot tell
+  // (Today is not in this window, Sensitive work hides it, an error),
+  // and then the routine runs as before.
+  function rtWhenRows(w) {
+    var T = shell() && shell().orosToday;
+    if (!T || !w) return Promise.resolve(null);
+    try {
+      if (w.k === "event") {
+        if (typeof T.nextEvents !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.nextEvents(Math.min(60, w.days + 1))).then(function (l) {
+          if (!Array.isArray(l)) return null;
+          return l.map(function (x) { return { date: x.date, time: x.start, title: x.title, text: [x.place, x.note].join(" "), label: x.label }; });
+        });
+      }
+      if (w.k === "unbilled") {
+        if (typeof T.unbilled !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.unbilled()).then(function (u) {
+          if (u === null) return [];                       // Timesheet is off: nothing to invoice
+          if (!u || !Array.isArray(u.rows)) return null;   // Sensitive work: cannot tell
+          return u.rows.map(function (x) { return { title: String(x.name || "") }; });
+        });
+      }
+      if (typeof T.agenda !== "function") return Promise.resolve(null);
+      return Promise.all(w.apps.map(function (id) { return Promise.resolve(T.agenda(id, w.days)); })).then(function (all) {
+        var rows = [];
+        all.forEach(function (l) {
+          (Array.isArray(l) ? l : []).forEach(function (x) {
+            if (x && typeof x.title === "string") rows.push({ date: x.due, time: x.time, title: x.title, text: x.text, more: x.more });
+          });
+        });
+        return rows;
+      });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function rtWhenOk(r, now) {
+    return rtWhenRows(r.w).then(function (rows) { return RT.whenMatch(r.w, rows, now); }, function () { return true; });
   }
   // AH-2 (wave 3): ask_owner leaves a card that waits for the owner;
   // notify_owner sends a notice now (NOTE_MAX a run).
@@ -14633,7 +15085,8 @@
     saveChat(c);
     rtBroadcast(c.id);
     var waiting = x.asks ? Math.min(x.asks, RT.ASK_MAX) : 0;
-    rtNotice("rt:" + String(x.job.key || x.r.id).slice(0, 200),
+    // RT-START: a quiet routine says nothing when nothing needs the owner
+    if (RT.wantsNotice(rtGet(x.r.id) || x.r, { ok: ok, stopped: stopped, asks: waiting })) rtNotice("rt:" + String(x.job.key || x.r.id).slice(0, 200),
              t(stopped ? "rt.nStop" : waiting ? "rt.nWait" : ok ? "rt.nOk" : "rt.nFail", { name: x.r.name }),
              waiting ? t("rt.nWaitBody", { n: waiting }) : t("rt.nBody"), c.id);
     x.resolve({ ok: ok, why: why });
@@ -15450,6 +15903,7 @@
   function boot() {
     load();
     loadPrefs();
+    rtSeed();
     sysAIWatch();
     applyI18n();
     wire();

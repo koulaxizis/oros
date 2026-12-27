@@ -1,12 +1,12 @@
 // ============================================================
-// orOS designkit — pdf.js (v1.3.0)
+// orOS designkit — pdf.js (v1.4.0)
 // Vector PDF export with jsPDF (vendor/jspdf.umd.min.js): text as
 // real, selectable text in the embedded fonts (Noto, or a family the
 // document names: every subset file of it, each character written in
 // the file that has it, else in the built-in stand-in), placed glyph run
 // by glyph run from the SAME layout the screen draws (render.js),
 // shapes as paths (free paths too, even-odd or non-zero), linear and
-// radial gradients as PDF shadings (stop opacity is left out), images cropped to their frames, CMYK swatches as
+// radial gradients as PDF shadings (stop opacity as a soft mask, v1.4.0), images cropped to their frames, CMYK swatches as
 // CMYK, rotation and opacity, bleed, TrimBox/BleedBox and crop marks,
 // single pages or spreads. E-book PDF (v1.2.0, LY-OUT): every colour
 // as RGB, the document language (/Lang), links (the contents lines to
@@ -117,6 +117,9 @@
   }
   // A gradient fill: jsPDF clips to the outline and paints the shading
   // in the current user space, so rotation applies to it as well.
+  // Stop opacity (LY-GRADOP, v1.4.0): a soft mask whose luminosity is
+  // the same shading in DeviceGray (each stop's opacity as its grey),
+  // set inside jsPDF's own flip so the mask's space is the shading's.
   function gradFill(pdf, doc, it, ox, oy) {
     var g = R.gradGeom(it), colors = [];
     it.gr.st.forEach(function (s) {
@@ -125,17 +128,89 @@
     });
     pdf.__dkGrad = (pdf.__dkGrad || 0) + 1;
     var key = "dkg" + pdf.__dkGrad;
+    var coords = g.k === "r" ? [ox + g.x1, oy + g.y1, 0, ox + g.x1, oy + g.y1, g.r] : [ox + g.x1, oy + g.y1, ox + g.x2, oy + g.y2];
+    var cmds = outlineCmds(it), alpha = stopAlphas(it.gr.st);
     pdf.saveGraphicsState();
     pdf.advancedAPI(function (p) {
-      var sp = g.k === "r"
-        ? new p.ShadingPattern("radial", [ox + g.x1, oy + g.y1, 0, ox + g.x1, oy + g.y1, g.r], colors)
-        : new p.ShadingPattern("axial", [ox + g.x1, oy + g.y1, ox + g.x2, oy + g.y2], colors);
+      var sp = g.k === "r" ? new p.ShadingPattern("radial", coords, colors) : new p.ShadingPattern("axial", coords, colors);
       p.addShadingPattern(key, sp);
-      pathOf(p, outlineCmds(it), ox, oy);
+      if (alpha) softMask(p, g.k === "r" ? 3 : 2, coords, alpha, boundsOf(cmds, ox, oy));
+      pathOf(p, cmds, ox, oy);
       var pat = { key: key, matrix: p.unitMatrix };
       if (it.eo) p.fillEvenOdd(pat); else p.fill(pat);
     });
     pdf.restoreGraphicsState();
+  }
+  // the stops' opacities as [[offset, 0..1]] in order, or null when
+  // every stop is opaque (no mask then)
+  function stopAlphas(st) {
+    var out = [], any = false;
+    (st || []).forEach(function (s) {
+      var o = typeof s[2] === "number" && isFinite(s[2]) ? Math.max(0, Math.min(100, s[2])) / 100 : 1;
+      if (o < 1) any = true;
+      out.push([Math.max(0, Math.min(1, +s[0] || 0)), o]);
+    });
+    if (!any || !out.length) return null;
+    return out.sort(function (a, b) { return a[0] - b[0]; });
+  }
+  // the box around an outline (its control points hold the curves)
+  function boundsOf(cmds, ox, oy) {
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    cmds.forEach(function (c) {
+      for (var i = 1; i + 1 < c.length; i += 2) {
+        x0 = Math.min(x0, c[i]); x1 = Math.max(x1, c[i]); y0 = Math.min(y0, c[i + 1]); y1 = Math.max(y1, c[i + 1]);
+      }
+    });
+    if (!isFinite(x0)) return [ox, oy, ox, oy];
+    return [ox + x0 - 1, oy + y0 - 1, ox + x1 + 1, oy + y1 + 1];
+  }
+  // a DeviceGray function of t (0..1) through the stops: one type 2
+  // per stretch, stitched (type 3) when there are several; stretches of
+  // no length are left out, so a hard stop stays hard
+  function grayFn(a) {
+    var seg = [];
+    if (a[0][0] > 0) seg.push([0, a[0][0], a[0][1], a[0][1]]);
+    for (var i = 0; i + 1 < a.length; i++) if (a[i + 1][0] > a[i][0]) seg.push([a[i][0], a[i + 1][0], a[i][1], a[i + 1][1]]);
+    var last = a[a.length - 1];
+    if (last[0] < 1) seg.push([last[0], 1, last[1], last[1]]);
+    if (!seg.length) seg.push([0, 1, last[1], last[1]]);
+    var one = function (s) { return "<< /FunctionType 2 /Domain [0 1] /C0 [" + f4(s[2]) + "] /C1 [" + f4(s[3]) + "] /N 1 >>"; };
+    if (seg.length === 1) return one(seg[0]);
+    return "<< /FunctionType 3 /Domain [0 1] /Functions [" + seg.map(one).join(" ") + "] /Bounds [" +
+      seg.slice(1).map(function (s) { return f4(s[0]); }).join(" ") + "] /Encode [" + seg.map(function () { return "0 1"; }).join(" ") + "] >>";
+  }
+  // The soft mask: an ExtGState /SMask (luminosity) whose group is a
+  // DeviceGray form painting the gray shading over the item's box,
+  // written with the resources (PDF 1.4; PDF/X-4 keeps it, PDF/X-1a
+  // reports it as transparency).
+  function softMask(pdf, type, coords, alpha, box) {
+    var sm = pdf.orosSMask;
+    if (!sm) {
+      sm = pdf.orosSMask = { list: [] };
+      // the ExtGState dictionary is written only when jsPDF has one of its own
+      pdf.addGState("orosNone", new pdf.GState({ opacity: 1, "stroke-opacity": 1 }));
+      if (pdf.__private__ && pdf.__private__.setPdfVersion && pdf.__private__.getPdfVersion && +pdf.__private__.getPdfVersion() < 1.4) pdf.__private__.setPdfVersion("1.4");
+      pdf.internal.events.subscribe("putResources", function () {
+        var W = function (t) { pdf.internal.write(t); };
+        sm.list.forEach(function (m) {
+          var sh = pdf.internal.newObject();
+          W("<< /ShadingType " + m.type + " /ColorSpace /DeviceGray /Coords [" + m.coords.map(f4).join(" ") + "] /Function " + grayFn(m.alpha) + " /Extend [true true] >>");
+          W("endobj");
+          var body = "/Sh0 sh", form = pdf.internal.newObject();
+          W("<< /Type /XObject /Subtype /Form /FormType 1 /BBox [" + m.box.map(f4).join(" ") + "] /Group << /Type /Group /S /Transparency /CS /DeviceGray >> /Resources << /Shading << /Sh0 " + sh + " 0 R >> >> /Length " + body.length + " >>");
+          W("stream"); W(body); W("endstream"); W("endobj");
+          m.obj = pdf.internal.newObject();
+          W("<< /Type /ExtGState /SMask << /Type /Mask /S /Luminosity /G " + form + " 0 R >> >>");
+          W("endobj");
+        });
+      });
+      pdf.internal.events.subscribe("putGStateDict", function () {
+        sm.list.forEach(function (m) { if (m.obj) pdf.internal.write("/" + m.name + " " + m.obj + " 0 R"); });
+      });
+    }
+    var m = { name: "OSM" + (sm.list.length + 1), type: type, coords: coords.slice(), alpha: alpha, box: box };
+    sm.list.push(m);
+    pdf.internal.write("/" + m.name + " gs");
   }
 
   // ---------- tagged PDF (LY-N6) ----------

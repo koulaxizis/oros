@@ -293,7 +293,8 @@ test("source rules: no Math.random, no console output, no innerHTML, only the va
     // BIO_KEY (PW-BIO): the vault key wrapped with the phone's secret, this device only
     // DUE_KEY (PW-K4): only when turned on, kind + expiry date, this device only
     // HIBP_KEY (PW-K8): "1" when the breach check is on, this device only
-    sets.forEach((s) => assert.ok(s === "localStorage.setItem(VAULT_KEY," || s === "localStorage.setItem(BIO_KEY," || s === "localStorage.setItem(DUE_KEY," || s === "localStorage.setItem(HIBP_KEY,", f + ": " + s));
+    // CHECKED_KEY (PW-YEAR): the time of the last Security check, this device only
+    sets.forEach((s) => assert.ok(s === "localStorage.setItem(VAULT_KEY," || s === "localStorage.setItem(BIO_KEY," || s === "localStorage.setItem(DUE_KEY," || s === "localStorage.setItem(HIBP_KEY," || s === "localStorage.setItem(CHECKED_KEY,", f + ": " + s));
     assert.ok(!/sessionStorage|indexedDB/.test(src), f + ": other storage");
   }
 });

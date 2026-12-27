@@ -62,6 +62,7 @@
       "sec.sounds": "Sounds", "sec.presets": "Ready mixes", "sec.mine": "My mixes",
       "pr.rainnight": "Rainy night", "pr.cafe": "Café", "pr.forest": "Forest",
       "pr.seaside": "Seaside", "pr.storm": "Storm", "pr.focus": "Focus",
+      "pr.day": "Through the day", "pr.dayTip": "Forest in the morning, Café in the afternoon, Seaside in the evening, Rainy night at night; it changes by itself", "day.on": "Through the day: the mix follows the hour",
       "btn.play": "Play (Space)", "btn.pause": "Pause (Space)", "btn.mute": "Mute (M)", "btn.unmute": "Unmute (M)",
       "btn.save": "Save mix", "vol": "Volume", "level": "{ch} level",
       "timer": "Sleep timer", "timer.off": "Timer off", "timer.min": "{n} min",
@@ -85,6 +86,7 @@
       "sec.sounds": "Ήχοι", "sec.presets": "Έτοιμοι συνδυασμοί", "sec.mine": "Οι συνδυασμοί μου",
       "pr.rainnight": "Βροχερή νύχτα", "pr.cafe": "Καφέ", "pr.forest": "Δάσος",
       "pr.seaside": "Παραλία", "pr.storm": "Καταιγίδα", "pr.focus": "Συγκέντρωση",
+      "pr.day": "Όλη τη μέρα", "pr.dayTip": "Δάσος το πρωί, Καφέ το απόγευμα, Παραλία το βράδυ, Βροχερή νύχτα τη νύχτα· αλλάζει μόνο του", "day.on": "Όλη τη μέρα: ο συνδυασμός ακολουθεί την ώρα",
       "btn.play": "Αναπαραγωγή (Space)", "btn.pause": "Παύση (Space)", "btn.mute": "Σίγαση (M)", "btn.unmute": "Ήχος (M)",
       "btn.save": "Αποθήκευση συνδυασμού", "vol": "Ένταση", "level": "Ένταση: {ch}",
       "timer": "Χρονόμετρο ύπνου", "timer.off": "Χωρίς χρονόμετρο", "timer.min": "{n} λεπτά",
@@ -173,6 +175,14 @@
     storm:     mixOf({ rain: 80, thunder: 70, wind: 55 }),
     focus:     mixOf({ noise: 45, rain: 30 }, "brown")
   };
+
+  // DAY-1 (Wave E): "Through the day" plays the ready mix that suits
+  // the hour and moves on by itself: morning Forest (6–12), afternoon
+  // Café (12–17), evening Seaside (17–21), night Rainy night (21–6).
+  function dayBand(h) {
+    h = ((h | 0) % 24 + 24) % 24;
+    return h >= 6 && h < 12 ? "forest" : (h >= 12 && h < 17 ? "cafe" : (h >= 17 && h < 21 ? "seaside" : "rainnight"));
+  }
 
   // Perceived loudness: level² (a slider at half sounds about half).
   function levelGain(v) { var x = clampInt(v, 0, 100, 0) / 100; return x * x; }
@@ -497,11 +507,18 @@
       b.addEventListener("click", function () { applyMix(PRESETS[pid]); });
       host.appendChild(b);
     });
+    var day = el("button", "chip", t("pr.day"));
+    day.type = "button";
+    day.setAttribute("data-p", "day");
+    day.title = t("pr.dayTip");
+    day.addEventListener("click", startDay);
+    host.appendChild(day);
   }
 
   function renderPresets() {
     [].forEach.call(document.querySelectorAll("#presets .chip"), function (b) {
-      var on = sameMix(PRESETS[b.getAttribute("data-p")], prefs.mix);
+      var pid = b.getAttribute("data-p");
+      var on = pid === "day" ? dayAuto : (!dayAuto && sameMix(PRESETS[pid], prefs.mix));
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
@@ -568,7 +585,23 @@
     renderMine();
   }
 
+  // DAY-1: on while "Through the day" leads; any change of your own
+  // (a sound, a slider, another mix) hands the mix back to you.
+  var dayAuto = false, dayApplying = false, dayTimer = null;
+  function dayTick() {
+    if (!dayAuto) return;
+    var want = PRESETS[dayBand(new Date().getHours())];
+    if (!sameMix(want, prefs.mix)) { dayApplying = true; applyMix(want); dayApplying = false; }
+  }
+  function startDay() {
+    dayAuto = true;
+    dayApplying = true; applyMix(PRESETS[dayBand(new Date().getHours())]); dayApplying = false;
+    clearInterval(dayTimer);
+    dayTimer = setInterval(dayTick, 60000);
+    live2(t("day.on"));
+  }
   function mixChanged() {
+    if (!dayApplying && dayAuto) { dayAuto = false; clearInterval(dayTimer); dayTimer = null; }
     savePrefs();
     syncChannels();
     renderTransport();

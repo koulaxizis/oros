@@ -864,6 +864,11 @@
   function openTarget(tg) {
     if (!tg || typeof tg !== "object") return;
     if (tg.gen === true) { setTab("pw"); return; }
+    if (tg.check === true && window.PmApp && typeof window.PmApp.openCheck === "function") {
+      setTab("pv");
+      window.PmApp.openCheck();
+      return;
+    }
     if (tg.newEntry && window.PmApp && typeof window.PmApp.addEntry === "function") {
       window.PmApp.addEntry(tg.newEntry);
       setTab("pv");

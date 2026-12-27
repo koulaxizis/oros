@@ -32,6 +32,7 @@ Learn to type with all ten fingers without looking at the keys. Short lessons br
 
 ## Texts
 - `Texts` opens short passages from public-domain literature for your keyboard, with author and year, and your own texts.
+- On the English keyboards (US, Dvorak, Colemak) `Texts` also has four short pieces of code, `Code: JavaScript`, `Code: Python`, `Code: HTML and CSS` and `Code: shell`, written for orOS: brackets, quotes, operators and symbols, as programmers type them every day.
 - `Add a text` keeps a text of your own (up to 50 texts). You can also send a text here from Notes or Writer with `Send to an app…`; it opens in the same dialog and is saved only when you press `Save`.
 - Characters your keyboard cannot type are left out, and curly quotes and long dashes become the plain ones. Long texts are typed in parts.
 - `Write in Typewriter` opens [Typewriter](app:typewriter) to write freely, without hints.
