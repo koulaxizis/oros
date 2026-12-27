@@ -862,6 +862,10 @@ body.as-mini #toolbar, body.as-mini #side, body.as-mini #scrim { display: none !
 .rt-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; max-height: min(55vh, 480px); overflow-y: auto; }
 .rt-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
 .rt-row.off { opacity: .7; }
+.rt-plan { border: 1px solid var(--accent, #d4b13a); border-radius: 10px; padding: 10px 12px; margin: 8px 0; min-width: 0; }
+.rt-plan-t { font-weight: 600; }
+.rt-plan-l { margin: 6px 0; padding-left: 1.2em; overflow-wrap: anywhere; }
+.rt-plan-l .dim { opacity: .75; }
 .rt-head { display: flex; align-items: center; gap: 8px; }
 .rt-name { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .rt-sw { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
