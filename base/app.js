@@ -615,7 +615,7 @@
     setTimeout(function () {
       var list = [];
       try { list = C.events(before, after); } catch (e) { list = []; }
-      list.forEach(function (x) { try { ev.emit(x.ev, x.key, x.text); } catch (e) {} });
+      list.forEach(function (x) { try { ev.emit(x.ev, x.key, x.text, x.day ? { day: x.day } : null); } catch (e) {} });
     }, 0);
   }
   function sliceGet() { return C.normalize(data); }

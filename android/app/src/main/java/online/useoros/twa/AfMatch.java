@@ -318,6 +318,38 @@ final class AfMatch {
         return n - 1;
     }
 
+    // ---- a strong password for a sign-up (PW-AF9), as extension/pmfill.js strong ----
+    static final String GEN_LOWER = "abcdefghijkmnpqrstuvwxyz", GEN_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ",
+            GEN_DIGITS = "23456789", GEN_SYMBOLS = "!#$%&*+-=?@_";
+
+    /** 20 characters (a field's max length makes it shorter, never under
+     *  4) of letters, digits and the symbols most sites take, without
+     *  look-alike characters (0 O o 1 l I), every set at least once:
+     *  uniform picks from SecureRandom, a string missing a set is drawn
+     *  again (as orOS's PwCore.genPassword). null under 4. */
+    static String strongPassword(java.security.SecureRandom rnd, int maxLen) {
+        int len = 20;
+        if (maxLen > 0 && maxLen < len) len = maxLen;
+        if (len < 4) return null;
+        String[] sets = len >= 8 ? new String[] { GEN_LOWER, GEN_UPPER, GEN_DIGITS, GEN_SYMBOLS }
+                : new String[] { GEN_LOWER, GEN_UPPER, GEN_DIGITS };
+        StringBuilder all = new StringBuilder();
+        for (String x : sets) all.append(x);
+        String pool = all.toString();
+        for (;;) {
+            StringBuilder b = new StringBuilder(len);
+            for (int i = 0; i < len; i++) b.append(pool.charAt(rnd.nextInt(pool.length())));
+            String pw = b.toString();
+            boolean ok = true;
+            for (String x : sets) {
+                boolean has = false;
+                for (int i = 0; i < pw.length() && !has; i++) has = x.indexOf(pw.charAt(i)) >= 0;
+                ok &= has;
+            }
+            if (ok) return pw;
+        }
+    }
+
     // ---- 2FA codes ----
     static String totp(byte[] key, String algo, int digits, int period, long nowMs) throws Exception {
         String mac = "SHA-256".equals(algo) ? "HmacSHA256" : "SHA-512".equals(algo) ? "HmacSHA512" : "HmacSHA1";

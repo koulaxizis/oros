@@ -226,7 +226,8 @@ test("discovery: <link rel=alternate>, base href, comment feeds last, feed-like 
 
 test("discovery: platform rules and guessed paths", () => {
   const u = (s) => C.platformFeeds(s).map((x) => x.url);
-  assert.deepEqual(u("https://www.youtube.com/channel/UCabcdefghijklmnop"), ["https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnop"]);
+  assert.deepEqual(u("https://www.youtube.com/channel/UCabcdefghijklmnop"), ["https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnop",
+    "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFabcdefghijklmnop", "https://www.youtube.com/feeds/videos.xml?playlist_id=UUSHabcdefghijklmnop"]);   // R1: without Shorts, Shorts only
   assert.deepEqual(u("https://www.youtube.com/playlist?list=PLabcdefghijk"), ["https://www.youtube.com/feeds/videos.xml?playlist_id=PLabcdefghijk"]);
   assert.deepEqual(u("https://old.reddit.com/r/greece/"), ["https://www.reddit.com/r/greece/.rss"]);
   assert.deepEqual(u("https://github.com/koulaxizis/oros").slice(0, 1), ["https://github.com/koulaxizis/oros/releases.atom"]);

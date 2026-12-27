@@ -4,7 +4,8 @@
 // put the message, already built, in the Outbox (IndexedDB "oros-mail",
 // store "outbox", device-local):
 //   rec: { id, at, draft, err, due (ms), job: { acct, from, rcpt[],
-//          raw (base64), sent?, subj, serverDraft? }, claim?: { by, at } }
+//          raw (base64), sent?, subj, serverDraft?, mid?, to? }, claim?: { by, at } }
+//   (mid/to, B4: the Message-ID and first recipient, for Automations' mail.noreply)
 // Mail sends it when it is due; with Mail closed the shell's checker
 // (notify.js) does, while orOS is open. Whoever sends first CLAIMS it
 // in one transaction, so it goes out once even with two tabs; a claim

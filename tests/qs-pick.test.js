@@ -61,3 +61,15 @@ test("the pill, its menu and the shell's toast are wired; colours reach styles o
   assert.match(read("help/topics/appearance.en.txt"), /`Pick a colour`/);
   assert.match(read("help/topics/appearance.el.txt"), /`Επιλογή χρώματος`/);
 });
+
+// QS-SHADE (Soffitta round 2): five shades, lightest first, only #rrggbb.
+test("pickShades: 50/25 % white, the colour, 25/50 % black", function () {
+  assert.deepEqual(Q.pickShades("#000000"), ["#808080", "#404040", "#000000", "#000000", "#000000"]);
+  assert.deepEqual(Q.pickShades("#ffffff"), ["#ffffff", "#ffffff", "#ffffff", "#bfbfbf", "#808080"]);
+  var sh = Q.pickShades("#1A2B3C");
+  assert.equal(sh.length, 5);
+  assert.equal(sh[2], "#1a2b3c");
+  sh.forEach(function (c) { assert.match(c, /^#[0-9a-f]{6}$/); });
+  assert.equal(Q.pickShades("red; background:url(x)"), null);
+  assert.equal(Q.pickShades(null), null);
+});

@@ -68,7 +68,7 @@
       "home.empty": "Your designs will show up here. Pick a size or a template to begin.",
       "home.pages": "{n} pages", "home.pages1": "1 page",
       "doc.untitled": "Untitled design", "doc.copy": "{name} (copy)",
-      "card.open": "Open", "card.rename": "Rename", "card.dup": "Duplicate", "card.pkg": "Save as package", "card.del": "Delete",
+      "card.open": "Open", "card.rename": "Rename", "card.dup": "Duplicate", "card.asTpl": "Use as my template", "card.noTpl": "Stop using as my template", "tpl.mineOn": "Saved under My templates. Tap it there to start a new design from it.", "card.pkg": "Save as package", "card.del": "Delete",
       "custom.title": "Custom size", "custom.w": "Width", "custom.h": "Height", "custom.unit": "Units",
       "custom.px": "Pixels (screen)", "custom.mm": "Millimetres (print)", "custom.range": "Between {a} and {b} {u}.",
       "ed.back": "Designs", "ed.undo": "Undo", "ed.redo": "Redo", "ed.zin": "Zoom in", "ed.zout": "Zoom out",
@@ -266,7 +266,7 @@
       "ch.empty": "No numbers to show", "ch.series": "Series", "ch.other": "Other",
       "ch.s1": "This year", "ch.s2": "Last year", "ch.c1": "Spring", "ch.c2": "Summer", "ch.c3": "Autumn", "ch.c4": "Winter",
       "ch.bg": "Chart background", "ch.ink": "Text colour",
-      "tl.all": "All", "tl.search": "Search templates", "tl.none": "No template matches.", "tl.count": "{n} templates", "tl.more": "Show all {n} templates",
+      "tl.all": "All", "tl.mine": "My templates", "tl.search": "Search templates", "tl.none": "No template matches.", "tl.count": "{n} templates", "tl.more": "Show all {n} templates",
       "exp.pdfFlat": "Whole pages as pictures (exact look, text can't be selected)",
       "exp.pdfPics": "Pictures and effects at",
       "exp.svg": "SVG", "exp.svgHint": "A vector file for Illustrator, Inkscape, Affinity or Figma: shapes stay editable paths, texts stay text in your fonts, pictures go inside the file. One file per page.",
@@ -298,7 +298,7 @@
       "home.empty": "Τα σχέδιά σου θα εμφανίζονται εδώ. Διάλεξε μέγεθος ή πρότυπο για να ξεκινήσεις.",
       "home.pages": "{n} σελίδες", "home.pages1": "1 σελίδα",
       "doc.untitled": "Σχέδιο χωρίς τίτλο", "doc.copy": "{name} (αντίγραφο)",
-      "card.open": "Άνοιγμα", "card.rename": "Μετονομασία", "card.dup": "Διπλασιασμός", "card.pkg": "Αποθήκευση ως πακέτο", "card.del": "Διαγραφή",
+      "card.open": "Άνοιγμα", "card.rename": "Μετονομασία", "card.dup": "Διπλασιασμός", "card.asTpl": "Χρήση ως δικό μου πρότυπο", "card.noTpl": "Όχι πια δικό μου πρότυπο", "tpl.mineOn": "Μπήκε στα Δικά μου πρότυπα. Πάτα το εκεί για να ξεκινήσεις ένα νέο σχέδιο από αυτό.", "card.pkg": "Αποθήκευση ως πακέτο", "card.del": "Διαγραφή",
       "custom.title": "Δικό σου μέγεθος", "custom.w": "Πλάτος", "custom.h": "Ύψος", "custom.unit": "Μονάδες",
       "custom.px": "Pixels (οθόνη)", "custom.mm": "Χιλιοστά (εκτύπωση)", "custom.range": "Από {a} έως {b} {u}.",
       "ed.back": "Σχέδια", "ed.undo": "Αναίρεση", "ed.redo": "Επανάληψη", "ed.zin": "Μεγέθυνση", "ed.zout": "Σμίκρυνση",
@@ -496,7 +496,7 @@
       "ch.empty": "Δεν υπάρχουν αριθμοί", "ch.series": "Σειρά", "ch.other": "Άλλα",
       "ch.s1": "Φέτος", "ch.s2": "Πέρσι", "ch.c1": "Άνοιξη", "ch.c2": "Καλοκαίρι", "ch.c3": "Φθινόπωρο", "ch.c4": "Χειμώνας",
       "ch.bg": "Φόντο γραφήματος", "ch.ink": "Χρώμα κειμένου",
-      "tl.all": "Όλα", "tl.search": "Αναζήτηση προτύπων", "tl.none": "Κανένα πρότυπο δεν ταιριάζει.", "tl.count": "{n} πρότυπα", "tl.more": "Όλα τα πρότυπα ({n})",
+      "tl.all": "Όλα", "tl.mine": "Δικά μου πρότυπα", "tl.search": "Αναζήτηση προτύπων", "tl.none": "Κανένα πρότυπο δεν ταιριάζει.", "tl.count": "{n} πρότυπα", "tl.more": "Όλα τα πρότυπα ({n})",
       "exp.pdfFlat": "Ολόκληρες σελίδες ως εικόνες (ακριβής εμφάνιση, το κείμενο δεν επιλέγεται)",
       "exp.pdfPics": "Εικόνες και εφέ σε",
       "exp.svg": "SVG", "exp.svgHint": "Ένα αρχείο vector για Illustrator, Inkscape, Affinity ή Figma: τα σχήματα μένουν διαδρομές που αλλάζουν, τα κείμενα μένουν κείμενο στις γραμματοσειρές σου, οι εικόνες μπαίνουν μέσα στο αρχείο. Ένα αρχείο ανά σελίδα.",
@@ -1098,6 +1098,7 @@
 
   var tplDocs = {};          // template id → design built once (thumbnails)
   function tplDoc(tpl) {
+    if (tpl.mine) return tpl.mine;
     if (!tplDocs[tpl.id]) tplDocs[tpl.id] = AX.fromTemplate(tpl, LANG, 1);
     return tplDocs[tpl.id];
   }
@@ -1121,14 +1122,15 @@
       while (thumbQ.length && Date.now() - t0 < 30) {
         var job = thumbQ.shift();
         if (!job.th.isConnected || job.th.querySelector("img")) continue;
-        var url = thumbOf(tplDoc(job.tpl), THUMB_BOX, "tpl:" + job.tpl.id);
+        var url = thumbOf(tplDoc(job.tpl), THUMB_BOX, thumbKey(job.tpl));
         if (url) putThumb(job.th, url);           // no fonts yet: the next render tries again
       }
       if (thumbQ.length) pumpThumbs();
     });
   }
+  function thumbKey(tpl) { return "tpl:" + tpl.id + (tpl.mine ? ":" + tpl.mine.m : ""); }
   function lazyThumb(th, tpl) {
-    var url = thumbs["tpl:" + tpl.id];
+    var url = thumbs[thumbKey(tpl)];
     if (url) { putThumb(th, url); return; }
     th.classList.add("wait");
     var job = { th: th, tpl: tpl };
@@ -1168,7 +1170,8 @@
       b.appendChild(el("span", "tpl-name", AT.lbl(tpl)));
       if (!st.cat) {
         var c = TPL.CATS.filter(function (x) { return x[0] === tpl.cat; })[0];
-        if (c) b.appendChild(el("span", "tpl-cat", AT.lbl3(c)));
+        if (tpl.mine) b.appendChild(el("span", "tpl-cat", t("tl.mine")));
+        else if (c) b.appendChild(el("span", "tpl-cat", AT.lbl3(c)));
       }
       b.title = AT.lbl(tpl);
       b.addEventListener("click", function () { onPick(tpl); });
@@ -1191,8 +1194,11 @@
     }
     function draw() {
       grid.innerHTML = "";
+      var mine = myTemplates();
+      if (st.cat === "mine" && !mine.length) st.cat = "";
       var list = TPL.match(TPL.list, st.cat, st.q);
       if (!st.cat && !(st.q || "").trim()) list = TPL.mix(list);
+      if (!st.cat || st.cat === "mine") list = TPL.match(mine, st.cat, st.q).concat(st.cat ? [] : list);
       if (tools.tlCount) tools.tlCount.textContent = t("tl.count", { n: list.length });
       if (!list.length) { grid.appendChild(el("p", "hint", t("tl.none"))); meaning(list); return; }
       var cut = st.limit && !st.all && list.length > st.limit + 2;
@@ -1205,8 +1211,11 @@
       }
       meaning(list);
     }
+    var hasMine = myTemplates().length > 0;
+    if (tools.tlBuilt && tools.tlMine !== hasMine) { tools.tlBuilt = false; if (st.cat === "mine") st.cat = ""; }
     if (!tools.tlBuilt) {
       tools.tlBuilt = true;
+      tools.tlMine = hasMine;
       tools.innerHTML = "";
       var q = el("input", "inp sm");
       q.type = "search"; q.autocomplete = "off"; q.spellcheck = false;
@@ -1219,7 +1228,7 @@
       });
       var chips = el("div", "chips");
       chips.setAttribute("role", "group");
-      [["", t("tl.all"), t("tl.all")]].concat(TPL.usedCats(TPL.list)).forEach(function (c) {
+      [["", t("tl.all"), t("tl.all")]].concat(hasMine ? [["mine", t("tl.mine"), t("tl.mine")]] : [], TPL.usedCats(TPL.list)).forEach(function (c) {
         var b = el("button", "chip-btn" + ((st.cat || "") === c[0] ? " on" : ""), AT.lbl3(c));
         b.type = "button";
         b.setAttribute("aria-pressed", (st.cat || "") === c[0] ? "true" : "false");
@@ -1239,6 +1248,41 @@
     draw();
   }
   AT.templateLibrary = templateLibrary;
+
+  // ---------- My templates (MYTPL-1) ----------
+  // A design of one's own marked setup.ext.tpl = 1 (synced with the
+  // design: the mark lives in its setup, stamped with its m) is listed
+  // under "My templates" in both libraries, drawn from the design
+  // itself. Picking it starts from a copy (M.copyDoc: new id, no mark);
+  // the design stays as it is. Deleting it removes the template.
+  function isMine(d) { return !!(d && d.setup && d.setup.ext && d.setup.ext.tpl === 1); }
+  function myTemplates() {
+    return data.docs.filter(isMine).slice().sort(function (a, b) { return b.m - a.m; }).slice(0, 200).map(function (d) {
+      var nm = docTitle(d);
+      return { id: "my-" + d.id, cat: "mine", en: nm, el: nm, w: d.setup.w, h: d.setup.h, mine: d };
+    });
+  }
+  function setMine(id, on) {
+    var d = findDoc(id);
+    if (!d || isMine(d) === on) return;
+    var x = Object.assign({}, d.setup.ext || {});
+    if (on) x.tpl = 1; else delete x.tpl;
+    d.setup.ext = Object.keys(x).length ? x : undefined;
+    if (!d.setup.ext) delete d.setup.ext;
+    stampDoc(d, now());
+    data = M.normData(data);
+    save();
+    if (on) toast(t("tpl.mineOn"));
+    renderHome();
+  }
+  // a new design from a built-in template or from one of mine
+  function fromAnyTemplate(tpl, nw) {
+    if (!tpl.mine) return AX.fromTemplate(tpl, LANG, nw);
+    var c = M.copyDoc(tpl.mine, nw);
+    if (c.setup.ext) { delete c.setup.ext.tpl; if (!Object.keys(c.setup.ext).length) delete c.setup.ext; }
+    return M.normDoc(c);
+  }
+  AT.myTemplates = myTemplates; AT.isMyTemplate = isMine; AT.setMyTemplate = setMine; AT.fromAnyTemplate = fromAnyTemplate;
   var homeLib = { cat: "", q: "", limit: 12 };   // home: a sampler first, "Show all" for the rest
 
   function renderHome() {
@@ -1269,7 +1313,7 @@
       });
     }
     // templates
-    templateLibrary($("tpl-tools"), $("tpls"), homeLib, function (tpl) { addDoc(AX.fromTemplate(tpl, LANG, now())); });
+    templateLibrary($("tpl-tools"), $("tpls"), homeLib, function (tpl) { addDoc(fromAnyTemplate(tpl, now())); });
     // designs
     var host = $("docs");
     host.innerHTML = "";
@@ -1464,6 +1508,7 @@
       { label: t("card.open"), fn: function () { openDoc(d.id); } },
       { label: t("card.rename"), fn: function () { renameDoc(d.id); } },
       { label: t("card.dup"), fn: function () { duplicateDoc(d.id); } },
+      { label: t(isMine(d) ? "card.noTpl" : "card.asTpl"), fn: function () { setMine(d.id, !isMine(d)); } },
       { label: t("fo.moveOne"), hide: !AT.folders, fn: function () { AT.folders.moveMenu(anchor, [d.id]); } },
       { label: t("card.pkg"), fn: function () { AT.io.exportPackage(d); } },
       { label: t("card.del"), danger: true, fn: function () { deleteDoc(d.id); } }

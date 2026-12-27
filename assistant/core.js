@@ -76,6 +76,17 @@
       keyUrl: "https://console.groq.com/keys",
       model: "llama-3.3-70b-versatile"
     },
+    // AS-CFAI: the person's own Cloudflare account (free daily
+    // allowance of neurons). Workers AI answers no browser, so the call
+    // goes through the orOS relay (relay/ai.js, /ai/cf/<account>): the
+    // address is the relay's plus the account id (conf.acct), the key
+    // a Workers AI token. Model ids are fixed (CFAI_MODELS): the relay
+    // carries chat requests only, so no model list is fetched.
+    cfai: {
+      name: "Cloudflare Workers AI", kind: "openai", key: "yes", free: 1, relay: 1,
+      base: "https://api.cloudflare.com", keyUrl: "https://dash.cloudflare.com/profile/api-tokens",
+      model: "@cf/mistralai/mistral-small-3.1-24b-instruct", att: { img: 1 }
+    },
     cerebras: {
       name: "Cerebras", kind: "openai", key: "yes", free: 1,
       base: "https://api.cerebras.ai/v1",
@@ -135,7 +146,7 @@
       base: "", builtin: true, device: true, model: "built-in"
     }
   };
-  var PROV_IDS = ["anthropic", "openai", "gemini", "mistral", "openrouter", "groq", "cerebras", "github",
+  var PROV_IDS = ["anthropic", "openai", "gemini", "mistral", "openrouter", "groq", "cfai", "cerebras", "github",
                   "cohere", "huggingface", "sambanova", "pollinations", "local", "webllm", "browser"];
   // Models offered for WebLLM (all in its prebuilt list for 0.2.86;
   // mb = graphics memory it needs, about the download size). No
@@ -153,6 +164,47 @@
     { id: "Hermes-3-Llama-3.1-8B-q4f16_1-MLC", name: "Hermes 3 (Llama 3.1 8B)", mb: 4876 },
     { id: "Qwen3.5-9B-q4f16_1-MLC", name: "Qwen 3.5 9B", mb: 6433 }
   ];
+  // AS-CFAI: Workers AI models with function calling and a context
+  // that holds the Assistant's tools (Workers AI model catalog,
+  // 2026-12). No Google (Gemma) models, per the no-Google rule.
+  var CFAI_MODELS = [
+    { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", name: "Mistral Small 3.1 24B (128k)" },
+    { id: "@cf/qwen/qwen3.8-27b", name: "Qwen 3.8 27B (262k)" },
+    { id: "@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash (1M)" },
+    { id: "@cf/openai/gpt-oss-120b", name: "gpt-oss 120B" },
+    { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", name: "Llama 3.3 70B fast (24k: chat, few tools)" }
+  ];
+  var CFAI_ACCT = /^[0-9a-f]{32}$/;
+  // The relay address a relay provider's requests go to: conf.rl (the
+  // person's relay, put in by the Assistant), else "".
+  function relayBase(conf) {
+    var u = normBase(conf && conf.rl);
+    return /^https:\/\//.test(u) ? u : "";
+  }
+  // The relay for a relay service on this device, read from storage
+  // (ls: localStorage): the person's own (Mail's relay address, as
+  // Reader uses it), else dflt (orOS's shared relay); "" under
+  // Sensitive work (lock.js "oros-strict": nothing through the relay).
+  var RELAY_SHARED = "https://oros-mail-relay.koulaxizis.workers.dev";   // = shell.js RELAY_SHARED
+  function relayFrom(ls, dflt) {
+    try {
+      var st = JSON.parse(ls.getItem("oros-strict") || "null");
+      if (st && st.v === 1 && (st.level === "on" || st.level === "hard")) return "";
+    } catch (e) { /* no setting */ }
+    var own = "";
+    try {
+      var m = JSON.parse(ls.getItem("oros-mail-data") || "null");
+      own = m && m.relay && typeof m.relay.url === "string" ? m.relay.url.trim().replace(/\/+$/, "") : "";
+    } catch (e) { own = ""; }
+    return /^https:\/\/[^\s\/?#@]+$/.test(own) ? own : (dflt === undefined ? RELAY_SHARED : dflt);
+  }
+  // A copy of a relay service's settings with the relay in (rl).
+  function withRelay(pid, pc, ls) {
+    var o = {};
+    Object.keys(pc || {}).forEach(function (k) { o[k] = pc[k]; });
+    if (PROVIDERS[pid] && PROVIDERS[pid].relay) o.rl = ls ? relayFrom(ls) : "";
+    return o;
+  }
   function webllmModel(id) {
     for (var i = 0; i < WEBLLM_MODELS.length; i++) if (WEBLLM_MODELS[i].id === id) return WEBLLM_MODELS[i];
     return null;
@@ -499,6 +551,14 @@
     var p = PROVIDERS[pid];
     if (!p) return "";
     if (p.local) return normBase(conf && conf.base) || p.defaultBase;
+    // AS-CFAI: "" until both the relay and the account id are there
+    if (p.relay) {
+      var rb = relayBase(conf), acct = String(conf && conf.acct || "");
+      if (rb) return CFAI_ACCT.test(acct) ? rb + "/ai/cf/" + acct : "";
+      // an address provBase already made (Reader passes base on)
+      var made = normBase(conf && conf.base);
+      return /^https:\/\/[^\s\/?#@]+\/ai\/cf\/[0-9a-f]{32}$/.test(made) ? made : "";
+    }
     return p.base;
   }
 
@@ -769,6 +829,7 @@
       if (P.device) return Promise.resolve(o.device ? o.device(pid) : false).then(function (v) { return !!v; }, function () { return false; });
       if (!(pc.model || P.model)) return Promise.resolve(false);
       if (P.local) return provBase(pid, pc) ? probeLocal(pid, pc, readKey, o.sys) : Promise.resolve(false);
+      if (P.relay && !CFAI_ACCT.test(String(pc.acct || ""))) return Promise.resolve(false);
       if (P.key !== "yes") return Promise.resolve(true);
       return Promise.resolve(readKey(pid)).then(function (k) { return !!k; }, function () { return false; });
     }
@@ -806,7 +867,7 @@
     if (!isObj(x)) return null;
     return { m: stamp(x.m), base: normBase(x.base), model: str(x.model, 200).trim(), vis: x.vis ? 1 : 0, free: x.free ? 1 : 0,
              kit: KIT_IDS.indexOf(x.kit) >= 0 ? x.kit : "", nt: x.nt ? 1 : 0, fast: x.fast ? 1 : 0,
-             tm: str(x.tm, 200).trim() };
+             tm: str(x.tm, 200).trim(), acct: CFAI_ACCT.test(String(x.acct || "")) ? x.acct : "" };
   }
   // The model a local service without tools hands a turn that needs
   // them (AS-GREEK 2: krikri-el chats, qwen3:8b makes the entries), or
@@ -884,8 +945,12 @@
       out.rt = R.mergeRt(a.rt, b.rt);
       out.rr = R.mergeRr(a.rr, b.rr, out.rt);
       out.rp = better(R.normPause(a.rp), R.normPause(b.rp)) || { m: 0, on: 0 };
+      var rs = R.mergeSeeded ? R.mergeSeeded(a.rs, b.rs) : null;   // RT-START: defaults put in
+      if (rs) out.rs = rs;
+      var rpv = R.normRpv ? better(R.normRpv(a.rpv), R.normRpv(b.rpv)) : null;   // RT-START: routines' AI service
+      if (rpv) out.rpv = rpv;
     } else {
-      ["rt", "rr", "rp"].forEach(function (k) { var v = isObj(a[k]) ? a[k] : isObj(b[k]) ? b[k] : null; if (v) out[k] = v; });
+      ["rt", "rr", "rp", "rs", "rpv"].forEach(function (k) { var v = isObj(a[k]) ? a[k] : isObj(b[k]) ? b[k] : null; if (v) out[k] = v; });
     }
     return out;
   }
@@ -1133,8 +1198,9 @@
   //   summaries). The question rides on the message as brief.q.
   // W4b (Π20, Π25): plan (the rest of today in the free stretches),
   // meet (a card for the next meeting with other people).
-  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet"];
+  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet", "weekplan", "cook"];
   var MEET_FIRST = ["calendar", "crm", "contacts", "todo", "invoices"];
+  var WEEK_FIRST = ["calendar", "todo", "kanban"];
   var BRIEF_Q_MAX = 500;
   function briefKind(k) { return BRIEF_KINDS.indexOf(k) >= 0 ? k : "day"; }
   function briefQ(q) {
@@ -1151,12 +1217,15 @@
     ids.forEach(function (id) {
       if (typeof id === "string" && /^[a-z0-9_-]{1,40}$/.test(id) && !BRIEF_SKIP[id]) have[id] = 1;
     });
-    (kind === "meet" ? MEET_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
+    // RT-START wave 3 (Chris 2026-12-27, proposal 19): "What can I cook?"
+    // reads Meal Planner alone (its recipes and the pantry by date).
+    if (kind === "cook") return have.meals ? [{ app: "meals", days: 7 }] : [];
+    (kind === "meet" ? MEET_FIRST : kind === "weekplan" ? WEEK_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     ids.forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     return out.slice(0, BRIEF_MAX).map(function (id) {
       var d = BRIEF_DAYS[id] || 1;
       if (kind === "evening") d = Math.max(d, 2);
-      if (kind === "week" || kind === "ask") d = 7;
+      if (kind === "week" || kind === "ask" || kind === "weekplan") d = 7;
       if (kind === "meet") d = Math.max(d, 2);
       return { app: id, days: d };
     });
@@ -1166,6 +1235,7 @@
     if (!isObj(s)) return false;
     if (s.app === "budget") return s.entries > 0;
     if (s.app === "todo" && s.open > 0) return true;
+    if (s.app === "meals" && ((Array.isArray(s.pantry_soon) && s.pantry_soon.length) || s.ready_recipes > 0)) return true;
     return Array.isArray(s.items) && s.items.length > 0;
   }
   // dev = a model without tools (phase 5 wave 5): no entries to offer,
@@ -1200,6 +1270,16 @@
       "- who, when and where;",
       "- what is open with them (CRM, tasks, invoices, contracts) and any date of theirs coming up (a birthday, a name day);",
       "- at most 3 points to raise. If there is no such meeting, say so in one line."
+    ] : kind === "weekplan" ? [
+      "[Week plan] The user asked to organise their week" + (date ? " (from " + date + ")" : "") + ". From the summaries below, worked out on their device, in the user's language:",
+      "- keep every event with a time where it is and never put anything on top of one;",
+      "- put what is late, the tasks and the Kanban cards due in the next 7 days into the free stretches as blocks of time (day, start–end), the most urgent first, at most 3 blocks a day and none late in the evening;",
+      "- then offer the blocks as Calendar events with propose_entry, so the user ticks the ones to keep; say what does not fit this week."
+    ] : kind === "cook" ? [
+      "[What to cook] The user asked what to cook" + (date ? " (" + date + ")" : "") + ". From Meal Planner below (their recipes, this week's plan and the pantry by best-before date), in the user's language and at most 10 short lines:",
+      "- suggest up to 3 dishes, their own recipes first, that use the pantry items nearest their date (say which), with what is missing;",
+      "- name the items already past their date so they can be checked;",
+      "- where it helps, offer the dish for the plan or the missing items for the shopping list with propose_entry."
     ] : kind === "ask" ? [
       "[Ask the Dashboard] The user asked on their Dashboard" + (date ? " on " + date : "") + ": " + JSON.stringify(q),
       "Answer that question from the summaries below, worked out on their device, in the user's language, short and to the point. Say so when the summaries don't hold the answer."
@@ -3168,12 +3248,14 @@
   // where they check and save it; nothing is saved by this call.
   // Passwords is never a source or a target (AUTO-4).
   var RULE_WHEN = ["day", "month", "year", "once", "open", "notice", "event", "manual"];
-  var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record"];
+  var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record", "move", "verify", "archive"];
   // BR-EV-2 (2026-11-17): events of Forms, Billing, Kanban, Stock, Scan PDF and Transfer.
   var RULE_EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file",
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
                      "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received",
-                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict"];   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
+                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict", "feeds.new",   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
+                     "todo.open",                                                   // Β7 (2026-12-25)
+                     "mail.in", "mail.noreply"];                                    // B4 (2026-12-25)
   var TOOL_RULE = {
     name: "propose_rule",
     description: "Write an automation rule for the Automations app: when something happens, do some steps. " +
@@ -3181,15 +3263,21 @@
       "once (date YYYY-MM-DD; at), open (when orOS opens), manual (only when the owner taps Run), notice (a notice arrives from app, any app when app is empty; word = only when it has this word), " +
       "event (event: todo.done = a task is done, habits.done = a habit is ticked, water.goal = the water goal is reached, fitness.done = a workout ends, webhook.in = the incoming webhook set up in Automations gets a message, bridge.pdf / bridge.photo / bridge.file = a new PDF, photo or other file lands in a folder Bridge watches on the computer; timesheet.start / timesheet.stop = a Timesheet timer starts / stops; event.soon = minutes_before (1-120) an event of the day starts; goal.sales = today's till sales in Stock reach goal; goal.spent = this month's spending in Budget passes goal (goal in money units, required for goal.*); base.add / base.change = a record is added / a field changes in Base, text 'Base › Table · Title · Field: value'; " +
       "forms.answer = a form gets a new answer (text: the form's title); invoices.paid = an invoice is paid in full (text 'number · client · total'); " +
-      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); " +
-      "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); " +
+      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); feeds.new = a new article arrives in Reader (text 'feed · title': word picks the articles); " +
+      "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); todo.open = a To-Do task is still open days_open (1-365, default 7) days after it was made (text 'List · task', once per task); " +
+      "mail.in = a new e-mail arrives in Mail's Inbox on this device (text 'Sender <address> · subject'; attachment_only true = only with an attachment); mail.noreply = an e-mail sent from this device has no reply after days_waiting (1-60, default 3) days (text 'Recipient · subject', once per e-mail); " +
       "stock.low = a product falls to its reorder level in Stock (text 'product · quantity'); scanpdf.signed = a signature request comes back signed (text 'document · signer'); " +
       "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* (folder = only files from that watched folder, e.g. C:\\Users\\me\\Documents\\Invoices) and in the text for base.*, matched in the title for event.soon and event.ahead, not used for goal.*). " +
       "For notice and event rules only_days and from/to (HH:MM) limit when it runs. " +
-      "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional), event (title, days_later, start HH:MM: a Calendar event), " +
+      "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional; an item ending in @-14 / @+3 / @0 is due that many days from the date of a base.add record with a date field, else from the run's day), event (title, days_later, start HH:MM: a Calendar event), " +
       "note (title, text), mail (subject, body, to: a draft), budget (amount in euros, income true for money in, note), open (app id), timer (minutes, label), ask (text: a question for the Assistant), " +
       "file (to: scanpdf, files or invoices: hand the new file to that app) and print (print the new file on the computer), both only after a bridge.* event. " +
       "track (a Timesheet timer: title = what is worked on, project = one of the user's project names, optional; or stop true = stop the running timer). " +
+      "move (after a bridge.* event, by itself within orOS Bridge's limits: it never deletes or replaces, a taken name gets \"(2)\", 30 files a minute, each move can be undone in Automations; " +
+      "folder = a watched folder as its path or as names that fit any computer, e.g. Downloads|Λήψεις; empty = the folder the file is in; subfolder = a folder inside it, may use {kind} (Documents, Pictures…), {yyyy} {mm} {dd} (the file's date), {invoices} {archive} {renders}; " +
+      "copy true = copy instead of move; kinds = only these kinds: doc, img, audio, video, zip, app, other; words = only file names with one of these words; top_only true = only files directly in the watched folder), " +
+      "verify (after a bridge.* event: check the new file against its .sha256 and tell the owner when it does not match), " +
+      "archive (only on a day, month, year, once, open or manual rule: move files of folder untouched for days (7-3650, default 90) into subfolder (default {archive}/{yyyy}); from = only a folder inside it; depth 1 = also one level of folders below). " +
       "pause (pause everything playing in orOS: music, podcasts, radio, Sound Mixer) and sound (a short chime): both happen by themselves, no fields. " +
       "card (a Kanban card: title, board and column = names, optional, note), crm (a CRM history entry: text, kind = call, mail, meet, msg or note, customer = a name, optional; " +
       "without one CRM guesses it from the text), record (a Base record: text = its name, table = a table name, optional): the app opens filled in and the user saves it there. " +
@@ -3213,6 +3301,9 @@
           event: { type: "string", "enum": RULE_EVENTS.slice() },
           minutes_before: { type: "number", description: "event.soon: 1-120, default 10." },
           days_before: { type: "number", description: "event.ahead: 1-60, default 7." },
+          days_open: { type: "number", description: "todo.open: 1-365, default 7." },
+          days_waiting: { type: "number", description: "mail.noreply: 1-60, default 3." },
+          attachment_only: { type: "boolean", description: "mail.in: only e-mails with an attachment." },
           goal: { type: "number", description: "goal.sales / goal.spent: the amount in money units (euros)." },
           word: { type: "string" },
           only_days: { type: "array", items: { type: "number" } },
@@ -3228,7 +3319,13 @@
           app: { type: "string" }, minutes: { type: "number" }, label: { type: "string" },
           project: { type: "string" }, stop: { type: "boolean" },
           board: { type: "string" }, column: { type: "string" }, kind: { type: "string", "enum": ["call", "mail", "meet", "msg", "note"] },
-          customer: { type: "string" }, table: { type: "string" }
+          customer: { type: "string" }, table: { type: "string" },
+          folder: { type: "string", description: "move, archive: the watched folder (a path, or names like Downloads|Λήψεις)." },
+          subfolder: { type: "string", description: "move, archive: a folder inside it, '/' between names; placeholders as above." },
+          copy: { type: "boolean" }, top_only: { type: "boolean" },
+          kinds: { type: "array", items: { type: "string", "enum": ["doc", "img", "audio", "video", "zip", "app", "other"] } },
+          words: { type: "array", items: { type: "string" } },
+          days: { type: "number", description: "archive: 7-3650, default 90." }, from: { type: "string" }, depth: { type: "number" }
         }, required: ["do"] } }
       },
       required: ["when", "steps"]
@@ -7075,6 +7172,9 @@
     var when = { t: wn.type, at: wn.at, wd: wn.weekdays, md: wn.day_of_month, date: wn.date, app: wn.app || "", ev: wn.event, word: wn.word };
     if (wn.event === "event.soon" && wn.minutes_before !== undefined) when.min = wn.minutes_before;
     if (wn.event === "event.ahead" && wn.days_before !== undefined) when.days = wn.days_before;
+    if (wn.event === "todo.open" && wn.days_open !== undefined) when.days = wn.days_open;
+    if (wn.event === "mail.noreply" && wn.days_waiting !== undefined) when.days = wn.days_waiting;
+    if (wn.event === "mail.in" && wn.attachment_only === true) when.att = true;
     if (wn.type === "month" && wn.week_of_month !== undefined && wn.week_of_month !== null) { when.nth = wn.week_of_month; when.wdn = wn.weekday; delete when.md; }
     if (typeof wn.folder === "string" && wn.folder.trim()) when.dir = wn.folder;
     if (AC.GOALS && AC.GOALS[wn.event]) when.amount = typeof wn.goal === "number" && wn.goal > 0 ? Math.round(wn.goal * 100) : 0;
@@ -7099,7 +7199,10 @@
       else if (a.a === "card") { a.title = x.title; a.board = x.board; a.column = x.column; a.note = x.note || x.text; }
       else if (a.a === "crm") { a.text = x.text; a.k = x.kind; a.who = x.customer; }
       else if (a.a === "record") { a.text = x.text || x.title; a.table = x.table; }
+      else if (a.a === "move") { a.dir = x.folder; a.sub = x.subfolder; a.copy = x.copy === true; a.kinds = x.kinds; a.words = x.words; a.top = x.top_only === true; a.lang = /[\u0370-\u03ff]/.test(String(args.name || "")) ? "el" : "en"; }   // FILES-1
+      else if (a.a === "archive") { a.dir = x.folder; if (x.subfolder) a.sub = x.subfolder; a.days = x.days; a.from = x.from; a.depth = x.depth; a.lang = /[\u0370-\u03ff]/.test(String(args.name || "")) ? "el" : "en"; }
       var c = AC.cleanAction(a);
+      if (c && c.a === "archive" && (when.t === "event" || when.t === "notice")) { bad.push("step " + (i + 1) + " (archive) needs a timed rule (day, month, year, once, open or manual)."); return; }
       if (c && AC.FILE_ACTS && AC.FILE_ACTS[c.a] && !(when.t === "event" && AC.bridgeEvent(when.ev))) {
         bad.push("step " + (i + 1) + " (" + c.a + ") needs a bridge.pdf, bridge.photo or bridge.file event."); return;
       }
@@ -7244,7 +7347,7 @@
     voiceText: voiceText, voiceJoin: voiceJoin,
     DATA_VER: DATA_VER, PROVIDERS: PROVIDERS, PROV_IDS: PROV_IDS,
     searchWords: searchWords, mergeHits: mergeHits, PRE_WORDS: PRE_WORDS, FOUND_MAX: FOUND_MAX, BRIEF_DEV: BRIEF_DEV,
-    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
+    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, CFAI_MODELS: CFAI_MODELS, CFAI_ACCT: CFAI_ACCT, relayBase: relayBase, relayFrom: relayFrom, withRelay: withRelay, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
     LOCAL_KITS: LOCAL_KITS, KIT_IDS: KIT_IDS, TOOLS: TOOLS,
     GREEK_AI: GREEK_AI, ollamaRoot: ollamaRoot, greekSteps: greekSteps, ollamaProgress: ollamaProgress, localTraits: localTraits, toolModel: toolModel,
     LOCAL_DEFAULT: LOCAL_DEFAULT, localFocus: localFocus, localApps: localApps, leanTools: leanTools, estTokens: estTokens, localCut: localCut,

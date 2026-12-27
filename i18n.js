@@ -57,9 +57,16 @@
   var MOVED = {
     "oros-bookmarks-data": "bookmarks", "oros-notes-data": "notes", "oros-kanban-data": "kanban", "oros-crm-data": "crm", "oros-contacts-data": "contacts",
     "oros-passwords-vault": "passwords",               // W6: ciphertext + public header, as it syncs
-    "oros-remote-carry": "" };                          // W6: sync's mailbox (no app merges it: a copy of the cloud)
-  // key -> sync slice name (W1 Bookmarks, W2 Notes, W3 Kanban, W4 CRM, W5 Contacts, W6 Passwords + mailbox)
-  var MARK = "oros-appstore", DB = "oros-appstore", SS = "oros-as:", SS_AT = "oros-as:@", SS_TRY = "oros-as:try";
+    "oros-remote-carry": "",                            // W6: sync's mailbox (no app merges it: a copy of the cloud)
+    // Wave B (2026-12-26): synced app data under another key than oros-<app>-data
+    "oros-montage": "montage", "oros-typing-texts": "", "oros-gate-changes": "gatechanges", "oros-gate-digest": "gatedigest", "oros-continue": "" };
+  // key -> sync slice name (W1 Bookmarks, W2 Notes, W3 Kanban, W4 CRM, W5 Contacts, W6 Passwords + mailbox;
+  // "" = ask the sync registry). Wave B: every oros-<app>-data key too (PAT, the name sync.js gives
+  // such a key, sliceNameOfKey), so all of an app's data leaves localStorage, also an app added later.
+  var PAT = /^oros-[a-z0-9]+(?:-[a-z0-9]+)*-data$/;
+  function isMoved(k) { return Object.prototype.hasOwnProperty.call(MOVED, k) || PAT.test(k); }
+  var BAK = "oros-appstore-bak", BAK_DAYS = 30;       // the text each key had in localStorage before it moved
+  var MARK = "oros-appstore", DB = "oros-appstore", SS = "oros-as:", SS_AT = "oros-as:@", SS_TRY = "oros-as:try", SS_BOOT = "oros-as:boot", SS_DIRTY = "oros-as:dirty";
   var PACKED = "\u0001Z1", RAW = "\u0001R1";
   var w = root, ls, ss, proto;
   try { ls = w.localStorage; ss = w.sessionStorage; proto = w.Storage && w.Storage.prototype; } catch (e) { return; }
@@ -151,6 +158,12 @@
   function readMark() {
     try { var m = JSON.parse(lsGet(MARK) || "null"); return m && typeof m.id === "string" && Array.isArray(m.keys) ? m : null; } catch (e) { return null; }
   }
+  // the keys this window's localStorage holds that belong in IndexedDB
+  function lsMoved() {
+    var out = [];
+    try { for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (k !== null && isMoved(k)) out.push(k); } } catch (e) {}
+    return out;
+  }
   function newId() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
 
   // ---- the store this window uses (the top's, when it has one) ----
@@ -163,19 +176,25 @@
   function makeStore() {
     if (lsGet("oros-reset-db") === "1") return null;  // a factory reset finishes first (shell.js stage 2)
     var mark = readMark(), keys = Object.keys(MOVED);
-    var waiting = keys.filter(function (k) { return lsGet(k) !== null; });
+    var waiting = lsMoved();
     var at = null;
     try { at = JSON.parse(ss.getItem(SS_AT) || "null"); } catch (e) { at = null; }
     var have = !!(mark && at && at.id === mark.id);
     // All moved and nothing new in localStorage: no IndexedDB yet (a
     // first start, or a device without these apps' data): start here.
     if (!mark && !waiting.length) {
-      mark = { id: newId(), keys: keys };
+      mark = { id: newId(), keys: keys, pat: 1 };
       try { oSet.call(ls, MARK, JSON.stringify(mark)); ss.setItem(SS_AT, JSON.stringify({ id: mark.id })); } catch (e) { return null; }
       have = true;
     }
-    var allKnown = mark && keys.every(function (k) { return mark.keys.indexOf(k) !== -1; });
-    if (have && allKnown && !waiting.length) return liveStore(mark);
+    var allKnown = mark && mark.pat === 1 && keys.every(function (k) { return mark.keys.indexOf(k) !== -1; });
+    // Wave B: a text that reached localStorage again right after this
+    // tab's move (a script that writes before this one on every load)
+    // waits for the next minute's load instead of a reload each time;
+    // the store's copy is the truth meanwhile, as for any moved key.
+    var booted = 0;
+    try { booted = +ss.getItem(SS_BOOT) || 0; } catch (e) {}
+    if (have && allKnown && (!waiting.length || Date.now() - booted < 60000)) return liveStore(mark);
     // The tab has no copy, a key is new, or an older orOS wrote one:
     // read IndexedDB first, then load again (once per tab and minute).
     var tried = 0;
@@ -184,16 +203,16 @@
     try { ss.setItem(SS_TRY, String(Date.now())); } catch (e) { return null; }
     try { if (typeof w.stop === "function") w.stop(); } catch (e) {}
     try { w.document.documentElement.style.visibility = "hidden"; } catch (e) {}
-    bootstrap(mark, keys).then(function () {
+    bootstrap(mark, keys, waiting).then(function () {
       try { ss.removeItem(SS_TRY); } catch (e) {}
     }, function () {}).then(function () { w.location.reload(); });
     return null;
   }
 
-  function openDb() {
+  function openDb(name) {
     return new Promise(function (ok, no) {
       var r;
-      try { r = IDB.open(DB, 1); } catch (e) { no(e); return; }
+      try { r = IDB.open(name || DB, 1); } catch (e) { no(e); return; }
       r.onupgradeneeded = function () { try { r.result.createObjectStore("kv"); } catch (e) {} };
       r.onsuccess = function () { ok(r.result); };
       r.onerror = function () { no(r.error || new Error("idb")); };
@@ -208,6 +227,18 @@
       keys.forEach(function (k) { var g = st.get(k); g.onsuccess = function () { out[k] = g.result; }; });
     });
   }
+  // every key the store holds (real IndexedDB: getAllKeys; else none known)
+  function listKeys(db) {
+    return new Promise(function (ok) {
+      try {
+        var st = db.transaction("kv", "readonly").objectStore("kv");
+        if (typeof st.getAllKeys !== "function") { ok([]); return; }
+        var r = st.getAllKeys();
+        r.onsuccess = function () { ok((r.result || []).map(String)); };
+        r.onerror = function () { ok([]); };
+      } catch (e) { ok([]); }
+    });
+  }
   function putAll(db, recs) {
     return new Promise(function (ok, no) {
       try {
@@ -219,9 +250,18 @@
     });
   }
   // An older orOS wrote a moved key: its data waits for the app's merge.
+  function sliceOf(k) {
+    if (MOVED[k]) return MOVED[k];
+    try {
+      var reg = JSON.parse(lsGet("oros-slices") || "null") || {};
+      for (var n in reg) if (Object.prototype.hasOwnProperty.call(reg, n) && reg[n] === k) return n;
+    } catch (e) {}
+    var m = /^oros-([a-z]{2,30})-data$/.exec(k);      // as sync.js sliceNameOfKey
+    return m ? m[1] : "";
+  }
   function toImport(k, text) {
-    var name = MOVED[k], data;
-    if (!name) return true;            // the mailbox: the next pull fills it again from the cloud
+    var name = k === "oros-remote-carry" ? "" : sliceOf(k), data;
+    if (!name) return k === "oros-remote-carry";   // the mailbox: the next pull fills it again; anything else: the backup keeps it
     try { data = JSON.parse(text); } catch (e) { return false; }
     if (!data || typeof data !== "object") return true;   // nothing to keep
     var imp = {};
@@ -230,30 +270,78 @@
     imp[name].push(data);
     try { oSet.call(ls, "oros-import-carry", JSON.stringify(imp)); return true; } catch (e) { return false; }
   }
-  function bootstrap(mark, keys) {
-    var id = mark ? mark.id : newId();
-    return openDb().then(function (db) {
-      return getAll(db, keys).then(function (got) {
-        var put = {}, gone = [], copy = {};
-        keys.forEach(function (k) {
-          var rec = got[k], mine = rec && rec.id === id && typeof rec.t === "string" ? rec.t : null;
-          var old = lsGet(k);
-          if (old !== null) {
-            if (mine === null) { mine = old; put[k] = { id: id, t: old }; gone.push(k); }
-            else if (old === mine || toImport(k, old)) gone.push(k);     // never over the moved data
-          }
-          copy[k] = mine;
-        });
-        return (Object.keys(put).length ? putAll(db, put) : Promise.resolve()).then(function () {
-          try { db.close(); } catch (e) {}
-          oSet.call(ls, MARK, JSON.stringify({ id: id, keys: keys }));
-          gone.forEach(function (k) { try { oRemove.call(ls, k); } catch (e) {} });
-          keys.forEach(function (k) { if (!ssKeep(k, copy[k])) throw new Error("the tab copy does not fit"); });
-          ss.setItem(SS_AT, JSON.stringify({ id: id }));
-        });
-      });
+  // Wave B: before a text leaves localStorage, a copy of it goes to
+  // IndexedDB "oros-appstore-bak" (store "kv", key "<key>@<ms>", value
+  // { k, at, t }), kept BAK_DAYS days (Settings › Device downloads it).
+  // Nothing leaves localStorage unless that copy and the move were
+  // both written; a later text an older orOS wrote that no app merge
+  // takes (no slice name, not JSON) is kept there too, never dropped.
+  function backUp(recs) {
+    var ks = Object.keys(recs);
+    if (!ks.length) return Promise.resolve();
+    return openDb(BAK).then(function (db) {
+      return putAll(db, recs).then(function () { try { db.close(); } catch (e) {} }, function (e) { try { db.close(); } catch (e2) {} throw e; });
     });
   }
+  function bakPrune() {
+    var old = Date.now() - BAK_DAYS * 86400000;
+    return openDb(BAK).then(function (db) {
+      return listKeys(db).then(function (ks) {
+        var gone = ks.filter(function (k) { var at = +String(k).split("@").pop(); return !(at > old); });
+        if (!gone.length) { try { db.close(); } catch (e) {} return; }
+        return new Promise(function (ok) {
+          try {
+            var tx = db.transaction("kv", "readwrite"), st = tx.objectStore("kv");
+            gone.forEach(function (k) { st.delete(k); });
+            tx.oncomplete = tx.onerror = tx.onabort = function () { try { db.close(); } catch (e) {} ok(); };
+          } catch (e) { ok(); }
+        });
+      });
+    }).catch(function () {});
+  }
+  function bootstrap(mark, keys, waiting) {
+    var id = mark ? mark.id : newId(), now = Date.now();
+    return openDb().then(function (db) {
+      return listKeys(db).then(function (inDb) {
+        var all = keys.slice();
+        inDb.concat(waiting || []).forEach(function (k) { if (isMoved(k) && all.indexOf(k) === -1) all.push(k); });
+        return getAll(db, all).then(function (got) { return { db: db, all: all, got: got }; });
+      });
+    }).then(function (r) {
+      var db = r.db, all = r.all, got = r.got;
+      var put = {}, gone = [], copy = {}, bak = {}, dirty = dirtyRead(), at = null;
+      try { at = JSON.parse(ss.getItem(SS_AT) || "null"); } catch (e) { at = null; }
+      var mineTab = !!(at && at.id === id);
+      Object.keys(dirty).forEach(function (k) { if (isMoved(k) && all.indexOf(k) === -1) all.push(k); });
+      all.forEach(function (k) {
+        var rec = got[k], mine = rec && rec.id === id && typeof rec.t === "string" ? rec.t : null;
+        if (mineTab && dirty[k]) { var tc = ssRead(k); if (tc !== mine) { mine = tc; put[k] = { id: id, t: tc }; } }   // this tab's unconfirmed save
+        var old = lsGet(k);
+        if (old !== null) {
+          if (mine === null) { mine = old; put[k] = { id: id, t: old }; bak[k + "@" + now] = { k: k, at: now, t: old }; }
+          else if (old !== mine && !toImport(k, old)) bak[k + "@" + now] = { k: k, at: now, t: old, later: 1 };   // never over the moved data, never lost
+          gone.push(k);
+        }
+        copy[k] = mine;
+      });
+      return backUp(bak).then(function () {
+        return Object.keys(put).length ? putAll(db, put) : null;
+      }).then(function () {
+        try { db.close(); } catch (e) {}
+        // the tab's copy first: what does not fit leaves localStorage as it is
+        all.forEach(function (k) { if (!ssKeep(k, copy[k])) throw new Error("the tab copy does not fit"); });
+        var listed = keys.slice();
+        all.forEach(function (k) { if (copy[k] !== null && listed.indexOf(k) === -1) listed.push(k); });
+        oSet.call(ls, MARK, JSON.stringify({ id: id, keys: listed, pat: 1 }));
+        gone.forEach(function (k) { try { oRemove.call(ls, k); } catch (e) {} });
+        ss.setItem(SS_AT, JSON.stringify({ id: id }));
+        try { ss.removeItem(SS_DIRTY); } catch (e) {}
+        try { ss.setItem(SS_BOOT, String(Date.now())); } catch (e) {}
+        bakPrune();
+      }, function (e) { try { db.close(); } catch (e2) {} throw e; });
+    });
+  }
+
   // The tab's copy; when it does not fit, the next load reads IndexedDB again.
   function ssKeep(k, text) {
     try {
@@ -265,6 +353,18 @@
       try { ss.removeItem(SS + k); ss.removeItem(SS_AT); } catch (e2) {}
       return false;
     }
+  }
+  // Keys this tab wrote that IndexedDB has not confirmed yet ({ key: 1 }):
+  // a reload right after a save (before the write landed) must keep the
+  // tab copy and send it again, never take IndexedDB's older text.
+  function dirtyRead() {
+    try { var d = JSON.parse(ss.getItem(SS_DIRTY) || "null"); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; }
+  }
+  function dirtyMark(ks, on) {
+    var d = dirtyRead(), ch = false;
+    ks.forEach(function (k) { if (on && !d[k]) { d[k] = 1; ch = true; } else if (!on && d[k]) { delete d[k]; ch = true; } });
+    if (!ch) return;
+    try { if (Object.keys(d).length) ss.setItem(SS_DIRTY, JSON.stringify(d)); else ss.removeItem(SS_DIRTY); } catch (e) {}
   }
   function ssRead(k) {
     var raw = null;
@@ -288,6 +388,18 @@
       if (!loaded[k]) { mem[k] = ssRead(k); loaded[k] = true; }
       return mem[k];
     }
+    // the moved keys that hold a text (the tab copies and this tab's writes)
+    function keysHeld() {
+      var out = [];
+      try {
+        for (var i = 0; i < ss.length; i++) {
+          var sk = ss.key(i);
+          if (sk && sk.indexOf(SS) === 0 && sk !== SS_AT && sk !== SS_TRY && sk !== SS_BOOT && sk !== SS_DIRTY && isMoved(sk.slice(SS.length))) out.push(sk.slice(SS.length));
+        }
+      } catch (e) {}
+      Object.keys(mem).forEach(function (k) { if (out.indexOf(k) === -1) out.push(k); });
+      return out.filter(function (k) { return get(k) !== null; });
+    }
     function flush() {
       if (flushing) return;
       var recs = queue, ks = Object.keys(recs);
@@ -296,6 +408,7 @@
       flushing = true; pending = recs;
       db().then(function (d) { return putAll(d, recs); }).then(function () {
         flushing = false; pending = {};
+        dirtyMark(ks.filter(function (k) { return !queue[k]; }), false);
         if (chan) { try { chan.postMessage({ id: mark.id, keys: ks }); } catch (e) {} }
         flush();
       }, function (e) {
@@ -312,6 +425,7 @@
       var was = get(k);
       mem[k] = text; loaded[k] = true; gen[k] = (gen[k] || 0) + 1;
       ssKeep(k, text);
+      dirtyMark([k], true);
       queue[k] = { id: mark.id, t: text };
       Promise.resolve().then(flush);
       if (was !== text) fire(k, was, text, src);
@@ -320,7 +434,7 @@
     // key this tab is still writing keeps this tab's text (its write
     // reaches IndexedDB after the other one and the other tab hears it).
     function refresh(ks) {
-      ks = ks.filter(function (k) { return Object.prototype.hasOwnProperty.call(MOVED, k); });
+      ks = ks.filter(isMoved);
       if (!ks.length) return;
       var at = {};
       ks.forEach(function (k) { at[k] = gen[k] || 0; });
@@ -344,8 +458,18 @@
     // The tab's copy may be older than IndexedDB (another tab wrote
     // while this one was loading, or the page came back from the
     // back/forward cache): read it once now and on every return.
-    refresh(Object.keys(MOVED));
-    try { w.addEventListener("pageshow", function (e) { if (e && e.persisted) refresh(Object.keys(MOVED)); }); } catch (e) {}
+    function refreshAll() {
+      db().then(listKeys, function () { return []; }).then(function (inDb) {
+        var ks = Object.keys(MOVED).concat(keysHeld());
+        inDb.forEach(function (k) { if (ks.indexOf(k) === -1) ks.push(k); });
+        refresh(ks);
+      });
+    }
+    // a write the last page of this tab did not finish goes again first
+    Object.keys(dirtyRead()).forEach(function (k) { if (isMoved(k)) queue[k] = { id: mark.id, t: get(k) }; });
+    if (Object.keys(queue).length) flush();
+    refreshAll();
+    try { w.addEventListener("pageshow", function (e) { if (e && e.persisted) refreshAll(); }); } catch (e) {}
     // MEM-1: closed frames leave the list at once.
     function prune() { wins = wins.filter(function (x) { try { return !x.closed && !!x.document; } catch (e) { return false; } }); }
     function fire(k, was, now, src) {
@@ -360,12 +484,24 @@
     }
     return {
       v: 1, id: mark.id,
-      moved: function (k) { return Object.prototype.hasOwnProperty.call(MOVED, k); },
+      moved: isMoved,
+      // Wave B: code that lists localStorage (Atelier's file check, Discover) lists these too
+      keys: keysHeld,
       get: get, set: set,
       join: function (x) { prune(); if (wins.indexOf(x) === -1) wins.push(x); },
       leave: function (x) { wins = wins.filter(function (y) { return y !== x; }); prune(); },
       // Settings › Device: characters per moved key (in IndexedDB now)
-      sizes: function () { var o = {}; Object.keys(MOVED).forEach(function (k) { var t = get(k); if (t !== null) o[k] = t.length; }); return o; },
+      sizes: function () { var o = {}; keysHeld().forEach(function (k) { o[k] = get(k).length; }); return o; },
+      // Wave B: the copies kept from before the move → Promise of [{ k, at, t, later? }], oldest first
+      backups: function () {
+        return openDb(BAK).then(function (d) {
+          return listKeys(d).then(function (ks) { return getAll(d, ks); }).then(function (got) {
+            try { d.close(); } catch (e) {}
+            return Object.keys(got).map(function (k) { return got[k]; }).filter(function (r) { return r && typeof r.t === "string"; })
+              .sort(function (a, b) { return a.at - b.at; });
+          });
+        }).catch(function () { return []; });
+      },
       flushed: function () { return new Promise(function (ok) { (function look(n) { if ((!flushing && !Object.keys(queue).length) || n > 200) ok(); else setTimeout(function () { look(n + 1); }, 25); })(0); }); }
     };
   }

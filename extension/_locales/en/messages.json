@@ -289,5 +289,29 @@
   },
   "pmFrameYesLogin": {
     "message": "Fill in the frame"
+  },
+  "iiGen": {
+    "message": "Use a strong password"
+  },
+  "iiGenAgain": {
+    "message": "Another password"
+  },
+  "iiGenNote": {
+    "message": "Made on this computer. Saved only when you say so after signing up."
+  },
+  "iiSaveAsk": {
+    "message": "Save the login for $1 in orOS Passwords?"
+  },
+  "iiSaveUser": {
+    "message": "User name: $1"
+  },
+  "iiSaveYes": {
+    "message": "Save"
+  },
+  "iiSaveNo": {
+    "message": "Not now"
+  },
+  "iiSaveNote": {
+    "message": "orOS shows it in Passwords; you check it and press Save there."
   }
 }

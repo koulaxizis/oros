@@ -10,7 +10,8 @@
 //   - my codes (synced): name, type, fields and look
 //   - look v1.1: dot style, corner (eye) style, a logo in the middle
 //     (level H forced while there is one)
-//   - Scan: camera or a picture (BarcodeDetector, else jsQR loaded on
+//   - Scan: camera or a picture (pasted, chosen, or dropped on the app
+//     or the scan dialog, QR-DROP) read by BarcodeDetector (else jsQR loaded on
 //     use), what the code says (qr-scan.js) with actions: open an
 //     http(s) link after showing it, add to Contacts / Calendar through
 //     the shell, WiFi details, copy; recent scans on this device
@@ -145,7 +146,7 @@
       "scan.denied": "The camera is off or not allowed. You can still scan a picture.",
       "scan.noCam": "There is no camera here. Scan a picture of a code instead.",
       "scan.none": "No QR code found in that picture.", "scan.looking": "Looking for a code…",
-      "scan.paste": "You can also paste a picture here.", "scan.again": "Scan another",
+      "scan.paste": "You can also paste or drop a picture here.", "scan.again": "Scan another",
       "scan.history": "Recent scans", "scan.historyEmpty": "The codes you scan are kept here, on this device only.",
       "scan.clear": "Clear", "scan.cleared": "Recent scans cleared", "scan.del": "Remove {what}",
       "scan.removed": "Removed from recent scans",
@@ -243,7 +244,7 @@
       "scan.denied": "Η κάμερα είναι κλειστή ή δεν επιτρέπεται. Μπορείς να σαρώσεις μια εικόνα.",
       "scan.noCam": "Δεν υπάρχει κάμερα εδώ. Σάρωσε μια εικόνα του QR.",
       "scan.none": "Δεν βρέθηκε QR σε αυτή την εικόνα.", "scan.looking": "Αναζήτηση QR…",
-      "scan.paste": "Μπορείς και να επικολλήσεις μια εικόνα εδώ.", "scan.again": "Νέα σάρωση",
+      "scan.paste": "Μπορείς και να επικολλήσεις ή να αφήσεις μια εικόνα εδώ.", "scan.again": "Νέα σάρωση",
       "scan.history": "Πρόσφατες σαρώσεις", "scan.historyEmpty": "Τα QR που σαρώνεις μένουν εδώ, μόνο σε αυτή τη συσκευή.",
       "scan.clear": "Καθαρισμός", "scan.cleared": "Οι πρόσφατες σαρώσεις καθαρίστηκαν", "scan.del": "Αφαίρεση: {what}",
       "scan.removed": "Αφαιρέθηκε από τις πρόσφατες σαρώσεις",
@@ -1661,7 +1662,7 @@
     return box;
   }
 
-  function scanDialog() {
+  function scanDialog(firstBlob) {
     var dlg = makeDialog("qr-scan");
     dlg.classList.add("scan-dlg");
     dlg.appendChild(el("div", "dlg-title", t("scan.title")));
@@ -1826,6 +1827,16 @@
         if (items[i].kind === "file" && /^image\//.test(items[i].type)) { e.preventDefault(); scanBlob(items[i].getAsFile()); return; }
       }
     });
+    // QR-DROP (Soffitta round 3): a picture dropped on the dialog.
+    dlg.addEventListener("dragover", function (e) { if (dropImage(e.dataTransfer, true)) e.preventDefault(); });
+    dlg.addEventListener("drop", function (e) {
+      var f = dropImage(e.dataTransfer);
+      if (!f) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stopCam();
+      scanBlob(f);
+    });
     dlg.addEventListener("close", function () { closed = true; stopCam(); });
     camBtn.hidden = !hasCam;
     renderHist();
@@ -1834,8 +1845,34 @@
     say(hasCam ? "" : t("scan.noCam"));
     var coarse = false;
     try { coarse = window.matchMedia("(pointer: coarse)").matches; } catch (e) {}
-    if (hasCam && coarse) startCam();      // phones: straight to the camera
+    if (firstBlob) scanBlob(firstBlob);    // a picture dropped on the app
+    else if (hasCam && coarse) startCam();      // phones: straight to the camera
   }
+
+  // QR-DROP: the first picture file of a drag (peek: only its type is
+  // known while dragging, so a dragged picture is "true"), else null.
+  function dropImage(dt, peek) {
+    if (!dt) return null;
+    var items = dt.items || [];
+    if (peek) {
+      for (var i = 0; i < items.length; i++) if (items[i].kind === "file" && /^image\//.test(items[i].type)) return true;
+      return null;
+    }
+    var files = dt.files || [];
+    for (var j = 0; j < files.length; j++) if (/^image\//.test(files[j].type)) return files[j];
+    return null;
+  }
+  // A picture dropped anywhere on the app (no dialog open) is scanned.
+  document.addEventListener("dragover", function (e) {
+    if (!document.querySelector("dialog[open]") && dropImage(e.dataTransfer, true)) e.preventDefault();
+  });
+  document.addEventListener("drop", function (e) {
+    if (document.querySelector("dialog[open]")) return;
+    var f = dropImage(e.dataTransfer);
+    if (!f) return;
+    e.preventDefault();
+    scanDialog(f);
+  });
 
   // ---------- 8d. Many codes (bulk) ----------
   // One code per row of a CSV, in the current look (no caption: the
@@ -2463,7 +2500,7 @@
 
   function wire() {
     $("new-btn").addEventListener("click", newCode);
-    $("scan-btn").addEventListener("click", scanDialog);
+    $("scan-btn").addEventListener("click", function () { scanDialog(); });
     $("bulk-btn").addEventListener("click", bulkDialog);
     $("save-btn").addEventListener("click", function () { nameDialog(null); });
     $("png-btn").addEventListener("click", exportPng);

@@ -298,5 +298,19 @@
     s.appendChild(fr);
     body.appendChild(s);
   }
-  AT.restyle = { section: section, other: other, apply: apply };
+  // MD-2 (Design from a description): look k of order(seed) on a design
+  // that is not open (d, in place); colours false keeps its colours
+  // (the AI's or the brand kit's). → Promise<d>
+  function onCopy(d, k, seed, colours) {
+    var x = order(seed)[k % (PALETTES.length * PAIRS.length)], pair = PAIRS[x[1]];
+    return loadPair(d, pair).then(function (ok) {
+      var nw = AT.now();
+      restyle(d, colours ? PALETTES[x[0]].c : null, ok ? pair : null, AX.setFont, function (it) {
+        if (it.ax && it.ax.k === "text") it.h = AX.textHeight(AT.M.normItem(it) || it);
+        AT.M.touch(it, nw);
+      });
+      return d;
+    });
+  }
+  AT.restyle = { section: section, other: other, apply: apply, onCopy: onCopy };
 })(typeof window !== "undefined" ? window : this);
