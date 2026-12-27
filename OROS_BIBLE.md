@@ -17008,14 +17008,15 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** `tests/journeys/flows/J11.js`–`J15.js`, `tests/user-journeys.test.js`, `.github/workflows/tests.yml`, `OROS_BIBLE.md`.
 - **Verified:** `OROS_JOURNEYS=J11,J12,J13,J14,J15` 20/20 in Playwright Chromium (LANG=C.UTF-8) and all three CI `journeys` jobs green; full `node --test tests/*.test.js` after merging main 11.27.00. Not tested: real phone, Safari, Firefox, Dropbox (not needed, everything is local).
 
+### 2026-12-27 — orOS 11.28.00 — Assistant: quick jobs on the welcome (AS-JOBS, #1714)
+- **Why:** wave 3 of the Assistant daily jobs, Chris 2026-12-27 proposals 16–20 (all approved on his cards, «τα εγκρίνω όλα»).
+- **Changes:** `assistant/assistant.js` (`welJobs`, `jobFill`, `jobReceipt`, briefing labels, `cook` reads Meal Planner whole), `assistant/core.js` (briefing kinds `weekplan` and `cook`, `WEEK_FIRST`, `briefKeep` for Meal Planner), `assistant/index.html` (`wel-jobs`), `assistant/assistant.css`, help EN/EL.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change, no new file.
+- **Verified:** full `node --test tests/*.test.js` after merging main 11.27.00; Playwright Chromium (LANG=C.UTF-8): standalone 360 px EL and 1280 px EN (five buttons, Empty my head fills the box, no horizontal scroll, no page errors), inside the shell Plan my week and What can I cook? reach the consent card. Not tested: a real model answer, a phone camera, Safari.
+
 ### 2026-12-27 — orOS 11.29.00 — Assistant: Cloudflare Workers AI through the relay (AS-CFAI, #1713)
 - **Why:** the approved AI plan for the Assistant's routines (Chris 2026-12-27, «τα εγκρίνω όλα»): Workers AI on the person's own Cloudflare account as the main free service for non-sensitive wording, Groq the alternative.
 - **Changes:** new `relay/ai.js` (`/ai/cf/<account>/chat/completions` pass-through, body read in chunks and refused past 1 MB, answer streamed, `RL_AI`), `relay/core.js` route, `relay/wrangler.toml` ratelimit 1104; `assistant/core.js` provider `cfai` (`CFAI_MODELS`, `relayBase`, `relayFrom`, `withRelay`, `acct` in provider settings), `assistant/assistant.js` (account field, fixed model list, relay address per call), `feeds/ai.js` (Reader follows the same address), help EN/EL, CREDITS.md, shell.js credits. Relay reviewed and approved by the Mail thread at b9a9b793.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change (relay/ai.js is relay-only).
 - **Verified:** `tests/assistant-cfai.test.js` 11/11; full `node --test tests/*.test.js` on an LF checkout after merging main 11.28.00 (no new failures beside those main has on this Windows PC); built-in browser, `assistant/?standalone` 360 px EL (account field and check, fixed models, no horizontal scroll, no console errors; Test the connection goes to the relay's `/ai/cf/<account>` with the Bearer token, answer mocked). Not tested: a real Cloudflare account through the deployed relay, a real routine run, a phone, Safari.
 
-### 2026-12-27 — orOS 11.28.00 — Assistant: quick jobs on the welcome (AS-JOBS, #1714)
-- **Why:** wave 3 of the Assistant daily jobs, Chris 2026-12-27 proposals 16–20 (all approved on his cards, «τα εγκρίνω όλα»).
-- **Changes:** `assistant/assistant.js` (`welJobs`, `jobFill`, `jobReceipt`, briefing labels, `cook` reads Meal Planner whole), `assistant/core.js` (briefing kinds `weekplan` and `cook`, `WEEK_FIRST`, `briefKeep` for Meal Planner), `assistant/index.html` (`wel-jobs`), `assistant/assistant.css`, help EN/EL.
-- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change, no new file.
-- **Verified:** full `node --test tests/*.test.js` after merging main 11.27.00; Playwright Chromium (LANG=C.UTF-8): standalone 360 px EL and 1280 px EN (five buttons, Empty my head fills the box, no horizontal scroll, no page errors), inside the shell Plan my week and What can I cook? reach the consent card. Not tested: a real model answer, a phone camera, Safari.
