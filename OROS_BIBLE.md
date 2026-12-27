@@ -17088,3 +17088,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 
 ### 2026-12-27 — orOS 11.36.01 — Gate: Claude's work reaches orOS behind other windows (GATE-BACK) (#1702)
 - **Changes:** Part VI entry GATE-BACK: relay `waitFor`/`slowMs` 45 s for screen tools sent to a socket not on screen, time-out note names the real wait; `liveWrote`/`liveHas` keep SHA-256 path hashes of live files_write/files_move (`lw`, 100, 6 h) that `closedEdit` counts as there. Companion oros-portable #94 `awakeArgs` (released in Setup/Portable 0.16.0). Γλαρόλυκοι report 2026-12-26, Chris 11:06Z and 20:23Z; relay part OK'd by the Mail thread at 727e321d.
+
+### 2026-12-27 — orOS 11.37.00 — Own API keys sync to all devices (OWNKEY-1) (#1704)
+- **Changes:** new synced slice `ownkeys` (`oros-ownkeys-data`, links/core.js `okMerge`/`okDecide`, links/host.js `window.orosOwnKeys`): each key only as a `vaultCrypto` sealed copy, last writer wins per key, a removal reaches every device. Music `lb.js` 1.2.0 (youtube, europeana, dpla; Television shares europeana) and Shelf (`tmdb`, `oros-shelf-tmdb-m`) use it; keys saved before go up once. Help EN/EL. Podcast Index, sign-ins, Assistant and Connected services keys unchanged.
+- **Tests:** tests/ownkeys.test.js (8).
