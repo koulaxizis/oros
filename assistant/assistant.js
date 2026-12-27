@@ -2769,10 +2769,37 @@
     return caches.has("webllm/model").then(function (has) {
       if (!has) return false;
       return caches.open("webllm/model").then(function (c) { return c.keys(); }).then(function (keys) {
-        return keys.some(function (r) { return r.url.indexOf("/" + model + "/") >= 0; });
+        return C.webllmHas(keys.map(function (r) { return r.url; }), model);
       });
     }).then(function (yes) { wl.cached[model] = !!yes; return wlState(model); },
             function () { wl.cached[model] = false; return wlState(model); });
+  }
+  // Removes every file of `model` from WebLLM's caches: the library's
+  // own delete first, then whatever it leaves (tensor-cache.json, WL-RM).
+  // The sweep runs even when the library's delete fails.
+  function wlRemove(model) {
+    var libErr = null;
+    return wlLib().then(function (lib) { return lib.deleteModelAllInfoInCache(model); })
+      .catch(function (e) { libErr = e; })
+      .then(function () {
+        if (typeof caches === "undefined") return;
+        return Promise.all(["webllm/model", "webllm/config"].map(function (name) {
+          return caches.has(name).then(function (has) {
+            if (!has) return;
+            return caches.open(name).then(function (c) {
+              return c.keys().then(function (keys) {
+                return Promise.all(keys.filter(function (r) { return C.webllmKeyOf(r.url, model); })
+                  .map(function (r) { return c.delete(r); }));
+              });
+            });
+          });
+        }));
+      })
+      .then(function () { return wlCheck(model); })
+      .then(function (st) {
+        if (st === "ok") throw libErr || new Error("still cached");
+        wl.cached[model] = false;
+      });
   }
   function wlLib() {
     if (!wl.lib) wl.lib = import(WL_SRC).catch(function (e) { wl.lib = null; throw e; });
@@ -12828,8 +12855,18 @@
         var m = ms.value;
         rm.disabled = true;
         if (wl.model === m) wlDrop();
-        wlLib().then(function (lib) { return lib.deleteModelAllInfoInCache(m); }).then(function () {
-          wl.cached[m] = false;
+        wlRemove(m).then(function () {
+          // Removed while it was the chosen assistant: the first other
+          // one set up on this device takes its place, so nothing points
+          // at a model that is gone (WL-RM).
+          if (data.set.prov !== "webllm") return;
+          var order = C.chainOrder({ set: { auto: 1, prov: "", skip: data.set.skip || [] }, provs: data.provs })
+            .filter(function (q) { return q !== "webllm" && !C.PROVIDERS[q].builtin && !C.PROVIDERS[q].local; });
+          return Promise.all(order.map(function (q) { return loadKey(q).catch(function () {}); })).then(function () {
+            var next = order.filter(provReady)[0];
+            if (next && data.set.prov === "webllm") setSetting({ prov: next });
+          });
+        }).then(function () {
           showToast(t("wl.removed"));
         }, function () { showToast(t("toast.storage")); }).then(function () { rm.disabled = false; paint(); renderAll(); });
       });

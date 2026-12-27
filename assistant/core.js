@@ -205,6 +205,14 @@
     if (PROVIDERS[pid] && PROVIDERS[pid].relay) o.rl = ls ? relayFrom(ls) : "";
     return o;
   }
+  // WL-RM (Chris 2026-12-27, "removed three times, still downloaded"):
+  // WebLLM's own delete fetches tensor-cache.json to learn the shard
+  // names and leaves it in "webllm/model", so a key of the model's folder
+  // is no proof the model is here. Only a weight shard (.bin) is.
+  function webllmKeyOf(url, model) { return !!model && String(url || "").indexOf("/" + model + "/") >= 0; }
+  function webllmHas(urls, model) {
+    return (urls || []).some(function (u) { return webllmKeyOf(u, model) && /\.bin(\?|$)/.test(String(u)); });
+  }
   function webllmModel(id) {
     for (var i = 0; i < WEBLLM_MODELS.length; i++) if (WEBLLM_MODELS[i].id === id) return WEBLLM_MODELS[i];
     return null;
@@ -7353,7 +7361,7 @@
     voiceText: voiceText, voiceJoin: voiceJoin,
     DATA_VER: DATA_VER, PROVIDERS: PROVIDERS, PROV_IDS: PROV_IDS,
     searchWords: searchWords, mergeHits: mergeHits, PRE_WORDS: PRE_WORDS, FOUND_MAX: FOUND_MAX, BRIEF_DEV: BRIEF_DEV,
-    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, CFAI_MODELS: CFAI_MODELS, CFAI_ACCT: CFAI_ACCT, relayBase: relayBase, relayFrom: relayFrom, withRelay: withRelay, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
+    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, webllmKeyOf: webllmKeyOf, webllmHas: webllmHas, CFAI_MODELS: CFAI_MODELS, CFAI_ACCT: CFAI_ACCT, relayBase: relayBase, relayFrom: relayFrom, withRelay: withRelay, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
     LOCAL_KITS: LOCAL_KITS, KIT_IDS: KIT_IDS, TOOLS: TOOLS,
     GREEK_AI: GREEK_AI, ollamaRoot: ollamaRoot, greekSteps: greekSteps, ollamaProgress: ollamaProgress, localTraits: localTraits, toolModel: toolModel,
     LOCAL_DEFAULT: LOCAL_DEFAULT, localFocus: localFocus, localApps: localApps, leanTools: leanTools, estTokens: estTokens, localCut: localCut,
