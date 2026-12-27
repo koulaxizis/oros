@@ -66,7 +66,7 @@
     js: "javascript", mjs: "javascript", cjs: "javascript",
     ts: "typescript", mts: "typescript", cts: "typescript",
     jsx: "jsx", tsx: "tsx",
-    json: "json", webmanifest: "json", jsonc: "json", geojson: "json", map: "json",
+    json: "json", ipynb: "json", webmanifest: "json", jsonc: "json", geojson: "json", map: "json",
     html: "html", htm: "html", xhtml: "html", vue: "html", svelte: "html",
     css: "css", scss: "css", less: "css",
     xml: "xml", svg: "xml", xsl: "xml", xslt: "xml", rss: "xml", atom: "xml", plist: "xml", kml: "xml", gpx: "xml", xliff: "xml", csproj: "xml",

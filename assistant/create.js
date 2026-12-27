@@ -305,7 +305,7 @@
       var miss = o.labels.filter(function (n) { return !ctLabelId(d, n); });
       if (miss.length) {
         var have = ctLabelNames(d);
-        return bad("items[" + i + "]: Contacts has no label " + miss.join(", ") + (have.length ? " (labels: " + have.join(", ") + ")" : "") + ". The user makes new labels in Contacts.");
+        return bad("items[" + i + "]: Contacts has no label " + miss.join(", ") + (have.length ? " (labels: " + have.join(", ") + ")" : "") + ". The user makes new labels in Contacts, or call again with create_labels: true, which makes them once the owner approves.");
       }
       var dup = ctDup(alive, o);
       rows.push({ title: [o.given, o.family].filter(Boolean).join(" ") || o.org, fields: ctFields(o, d),

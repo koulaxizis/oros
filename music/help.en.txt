@@ -28,6 +28,15 @@ The heart saves a song to `Liked songs`. `New playlist` in `Your library` (or un
 
 Liked songs and playlists sync to your other devices. A song that is not on a device shows as `Not on this device` there until its file arrives.
 
+### Liked songs by genre and licence
+`Liked songs` sorts your likes into genres by itself: Pop, Rock, Metal, Electronic, Hip-hop, R&B and soul, Jazz, Blues, Folk, Country, Latin, Reggae, World, Greek, Classical, Soundtrack, Ambient and chill, and Other. A song takes the genre its file names (its genre tag), or the genre its free music source gives it, or the genre page you liked it on. For songs that still have none, Music can ask MusicBrainz for the artist's genres when `Artist pages online` is on in the settings (only the artist names are sent); the rest go to `Other`.
+
+The `Genre` chips at the top show each genre with its number of songs: tap one to see only those songs, tap it again (or `All`) to see every like. `Play` and `Shuffle` play what the chips show. Each song shows its genre under its name.
+
+Does a song not fit your taste where it landed? Open its ⋯ menu and choose `Change genre…`: pick another genre, or `Another genre…` to type a name of your own (it then gets its own chip). `Genre of every liked song by …` moves all your likes of that artist at once. `Automatic` gives the song back the genre Music found. Your choices sync to your other devices.
+
+The `Licence` chips show what you may do with the songs: CC0 / public domain, the Creative Commons licences (CC BY, CC BY-SA, CC BY-NC and the rest), Sampling+, Live Music Archive, `Free to listen` (Audius), `Service player` (Bandcamp, SoundCloud, YouTube and the others), `Your files`, `Your servers` and `Unknown`. Tap one to see only those songs; a line under the chips says in short what that licence allows. Genre and licence chips work together, for example Rock songs under CC BY.
+
 ## Your files
 A song's ⋯ menu has `Details` (file, format, size, length) and `Delete from this device`, which deletes the file from `Files › Music`. Old tags in Greek written with the Windows code page are recognised automatically; if names look wrong, choose `Always Greek` or `Always Western` under `Old tags` in the settings.
 
@@ -147,6 +156,9 @@ These settings stay on this device.
 The light follows the sound of songs on this device, offline copies and songs from your own WebDAV or Dropbox. A streamed song moves it too when its site lets a web page listen to the sound (Music asks the site once, before the song starts); many sites do not, and with those the light moves on its own, and a line under the controls says so. With real sound the light answers each beat: it swells, starts a ring, the bars jump or the wave grows. Everything happens on this device: nothing is recorded or sent.
 
 The light stays still when reduced motion is on, when the battery is low (under 20 % and not charging) or when the device is too busy (then it rests for a few minutes and moves again by itself). It never flashes: it brightens and fades smoothly.
+
+## Visualizer
+`Visualizer` (the bars button at the top of the full player) opens a full-window picture that follows the song: `Bars`, `Wave`, `Circle` or `Particles`, with `React`, `Chaos`, `Trails`, `Symmetry` and `Colours`, play and pause, `Full screen` and `Save picture` (a PNG of the current frame). It is the same visualizer as in Studio, with the same choices on this device. It follows the sound as the Light show does: songs whose sound cannot be read make it move on its own. It never flashes more than three times a second; with reduced motion on it shows a calm level meter.
 
 ## Play on a speaker or TV
 In the full player, the button with the screen-and-waves icon (`Play on…`) chooses where the music plays: another output of this device, a Bluetooth speaker paired in your system settings, Chromecast or AirPlay through the browser, or a smart TV or network speaker through orOS Bridge.

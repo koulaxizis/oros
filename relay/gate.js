@@ -1043,7 +1043,7 @@ export const TOOLS = [
   },
   {
     name: "files_upload",
-    description: "Brings a file of any kind (pictures, PDFs, fonts, audio, video, project files…; up to 512 MB) into Claude's folders on the orOS disk, also with orOS closed: this call gives a one-time upload address; PUT the file's bytes there (e.g. curl -fsS -T <file> -H \"Authorization: Bearer <token>\" <url>), then call files_write with path and upload (no text). A file over 25 MB goes in parts of 4 MB: the answer gives parts and part_size; cut the file (split -b 4194304 -d -a 4 <file> <file>.part.) and PUT part i to <url>/<i>, one part at a time (a part that failed may be sent again); the device joins them and checks the whole file's SHA-256. The file is sealed with the owner's gate key in the box and written by the next open orOS (the owner is notified and can undo it, like any files_write); after that, Layout and the other apps use it from the owner's synced disk on every device. The upload waits 7 days.",
+    description: "Brings a file of any kind (pictures, PDFs, fonts, audio, video, project files…; up to 512 MB) into Claude's folders on the orOS disk, also with orOS closed: this call gives a one-time upload address; PUT the file's bytes there (e.g. curl -fsS -T <file> -H \"Authorization: Bearer <token>\" <url>), then call files_write with path and upload (no text): a new file, or mode replace with the if_version files_read or files_list gave, which puts the old file in Files' Trash (undoable) like a text replace. A file over 25 MB goes in parts of 4 MB: the answer gives parts and part_size; cut the file (split -b 4194304 -d -a 4 <file> <file>.part.) and PUT part i to <url>/<i>, one part at a time (a part that failed may be sent again); the device joins them and checks the whole file's SHA-256. The file is sealed with the owner's gate key in the box and written by the next open orOS (the owner is notified and can undo it, like any files_write); after that, Layout and the other apps use it from the owner's synced disk on every device. The upload waits 7 days.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1117,6 +1117,31 @@ export const TOOLS = [
         out: { type: "string", description: "The folder of Claude's folders for the parts, e.g. \"Claude/Music/stems\" (made when missing); default the file's own folder." }
       },
       required: ["path"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  // SX3 (Open Mind Radio, Chris 2026-12-25 «Προχώρα»): a Studio project
+  // mixed and saved as a file on the owner's device, through the project's
+  // own effect chains (NULL JSFX): edit_in_app's export (exportCall below),
+  // so the switch, the screen hold, the notice and the job are its own.
+  {
+    name: "studio_export",
+    description: "Mixes a Studio project on the owner's device, through its own tracks and effect chains (NULL JSFX), exactly as Studio's Export, and saves the file into out, a folder of Claude's folders (never over a file): fmt wav | flac | mp3 | opus. For an MP3: chapters true writes the project's markers as ID3 chapters (CHAP + CTOC), kbps and mono choose its bitrate and channels; episode true gives the podcast episode's own MP3 (the show's tags, cover and chapters, the episode's kbps and channels, as Podcast's «Make the episode file»; the project must be an episode). region renders one region only. Nothing is published or uploaded and the project does not change. Studio opens the project on the owner's screen; it keeps going in a window that is not on screen. Needs the owner's switches for Studio and Files (may change). The call waits a moment, then answers or says it is working (change_history lists the job under edit_jobs with saved_files or the reason). With orOS closed it waits for an orOS that opens.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        project: { type: "string", description: "The project's name as app_summary studio or read_in_app shows it (case and accents do not matter); left out: the project open in Studio." },
+        fmt: { type: "string", "enum": ["wav", "flac", "mp3", "opus"], description: "The file's format (default mp3)." },
+        out: { type: "string", description: "The folder of Claude's folders for the file, e.g. \"Studio/Podcasts/Exports\" (made when missing)." },
+        chapters: { type: "boolean", description: "MP3 only: the markers inside the range become ID3 chapters (default false)." },
+        episode: { type: "boolean", description: "MP3 only: the podcast episode's own file (its tags, cover, chapters, kbps and channels); not with chapters, kbps, mono or region." },
+        kbps: { type: "number", "enum": [64, 96, 112, 128, 160, 192, 256, 320], description: "MP3 only: the bitrate (default the owner's MP3 setting)." },
+        mono: { type: "boolean", description: "MP3 only: one channel (default false)." },
+        bits: { type: "number", "enum": [16, 24], description: "WAV and FLAC only: bit depth (default the owner's export setting)." },
+        region: { type: "string", description: "A region's name or number from read_in_app's outline: only that stretch." }
+      },
+      required: ["out"],
       additionalProperties: false
     },
     annotations: { readOnlyHint: false, destructiveHint: false }
@@ -1310,6 +1335,36 @@ export function aiCall(p) {
     if (a.bpm !== undefined) step.bpm = a.bpm;
   }
   return { name: "edit_in_app", arguments: { app: AI_APP[p.name] || "studio", designs: "new", steps: [step] } };
+}
+// SX3: studio_export → Studio's edit_in_app export (one command, the
+// project named or the open one). → the call to run, { err }, or null.
+export const EXPORT_TOOLS = { studio_export: "export" };
+export function exportCall(p) {
+  if (!p || p.name !== "studio_export") return null;
+  const a = p.arguments && typeof p.arguments === "object" && !Array.isArray(p.arguments) ? p.arguments : {};
+  const no = (x) => ({ err: x + " Nothing was started." });
+  const fmt = a.fmt === undefined ? "mp3" : a.fmt;
+  if (["wav", "flac", "mp3", "opus"].indexOf(fmt) < 0) return no("studio_export's fmt must be wav, flac, mp3 or opus.");
+  const out = typeof a.out === "string" ? a.out.trim() : "";
+  if (!out || out.length > 1000 || /^local:/i.test(out) || out.split("/").some((y) => y === "." || y === ".." || y.charAt(0) === ".") || /[\\\u0000-\u001f\u007f]/.test(out) || IMG_NEVER_RE.test(out)) return no("studio_export needs out: a folder of Claude's folders on the orOS disk.");
+  for (const k of ["chapters", "episode", "mono"]) if (a[k] !== undefined && typeof a[k] !== "boolean") return no("studio_export's " + k + " must be true or false.");
+  if (a.kbps !== undefined && [64, 96, 112, 128, 160, 192, 256, 320].indexOf(a.kbps) < 0) return no("studio_export's kbps must be 64, 96, 112, 128, 160, 192, 256 or 320.");
+  if (a.bits !== undefined && a.bits !== 16 && a.bits !== 24) return no("studio_export's bits must be 16 or 24.");
+  if (a.region !== undefined && (typeof a.region !== "string" || a.region.length > 80)) return no("studio_export's region is a region's name or number (up to 80 characters).");
+  if (a.project !== undefined && (typeof a.project !== "string" || a.project.length > 120)) return no("studio_export's project is the project's name (up to 120 characters).");
+  const mp3 = a.chapters || a.episode || a.kbps !== undefined || a.mono;
+  if (mp3 && fmt !== "mp3") return no("chapters, episode, kbps and mono are for fmt mp3.");
+  if (a.bits !== undefined && fmt !== "wav" && fmt !== "flac") return no("bits is for fmt wav or flac.");
+  if (a.episode && (a.chapters || a.kbps !== undefined || a.mono || a.region !== undefined)) return no("episode takes the episode's own chapters, kbps and channels over its whole length (no chapters, kbps, mono or region with it).");
+  const step = { op: "export", fmt: fmt, out: out };
+  if (a.chapters) step.chapters = "on";
+  if (a.episode) step.episode = "on";
+  if (a.mono !== undefined) step.ch = a.mono ? 1 : 2;
+  if (a.kbps !== undefined) step.kbps = a.kbps;
+  if (a.bits !== undefined) step.bits = a.bits;
+  if (a.region) step.region = a.region;
+  const name = typeof a.project === "string" ? a.project.trim() : "";
+  return { name: "edit_in_app", arguments: name ? { app: "studio", designs: "named", name: name, steps: [step] } : { app: "studio", designs: "open", steps: [step] } };
 }
 export const META_TOOLS = ["gate_tools", "gate_call"];
 // GL-5: gate_tools' answer from the list as it is now
@@ -1512,6 +1567,10 @@ export function stepErrs(ops, raw) {
 // edit_in_app's arguments against the copy's pack → { errs, docs, notes, n, fresh }.
 // ctx: { hasFile(path) → bool (in Claude's folders' copy or a waiting
 // files_write), newDocs: [names a waiting create makes] }.
+// GATE-NEWOPS: the commands besides create that make files only, per app
+// (studio/commands.js and montage/commands.js NEW_OPS), for a copy whose
+// pack does not list them (nw, before 10.81)
+export const FILE_NEW_OPS = { studio: ["stems", "tomidi"], montage: ["transcribe"] };
 export function editCheck(pack, args, ctx) {
   const a = args && typeof args === "object" ? args : {}, c = ctx || {}, out = { errs: [], docs: [], notes: [], n: 0, fresh: false };
   const app = typeof a.app === "string" ? a.app.toLowerCase() : "";
@@ -1530,6 +1589,20 @@ export function editCheck(pack, args, ctx) {
   const hasCreate = steps.some((st) => st && st.op === "create");
   let designs = a.designs === undefined || a.designs === "" ? "open" : String(a.designs);
   if (["open", "named", "folder", "all", "new"].indexOf(designs) < 0) { out.errs.push("designs must be open, named, folder, all or new"); return out; }
+  // GATE-NEWOPS: Studio's stems / tomidi and Montage's transcribe make files
+  // only (the apps' NEW_OPS, assistant/core.js normEdit): designs new, the
+  // one command of its list, its file looked for like create's
+  const fileOps = Array.isArray(pk.nw) ? pk.nw : (FILE_NEW_OPS[app] || []);
+  const fileOp = steps.find((st) => st && typeof st.op === "string" && st.op !== "create" && fileOps.indexOf(st.op) >= 0);
+  if (fileOp) {
+    if (steps.length > 1) { out.errs.push(fileOp.op + " is the only command of its list"); return out; }
+    const from = typeof fileOp.from === "string" ? fileOp.from.trim() : "";
+    const there = from && typeof c.hasFile === "function" ? c.hasFile(from) : null;
+    if (from && there === null) out.notes.push("the file " + JSON.stringify(fileShow(from).slice(0, 200)) + " is looked for when the command runs (no copy of Claude's folders to check it in)");
+    if (from && there === false) out.errs.push(fileOp.op + ": " + JSON.stringify(fileShow(from).slice(0, 200)) + " is neither in the copy of Claude's folders nor waiting in a files_write (bring it in with files_upload and files_write first)");
+    out.notes.push(fileOp.op + " makes files only (in out); it changes no document");
+    return out;
+  }
   if (hasCreate) {
     if (!steps[0] || steps[0].op !== "create") out.errs.push("create must be the first command");
     else designs = "new";
@@ -2254,7 +2327,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["newsletter_series", "newsletter_issues", "budget_plan", "newsletter_subscribers", "transcribe", "publish_link_kanban", "portal_push", "newsletter_groups"];   // NL-TOOLS pushed budget_month and budget_rules out (gate_tools still lists them)   // YP-1 pushed stock_count (9.84) out;   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
+export const NEW_TOOLS = ["studio_export", "newsletter_series", "newsletter_issues", "budget_plan", "newsletter_subscribers", "transcribe", "publish_link_kanban", "portal_push"];   // SX3: studio_export pushed newsletter_groups out   // NL-TOOLS pushed budget_month and budget_rules out (gate_tools still lists them)   // YP-1 pushed stock_count (9.84) out;   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2707,8 +2780,9 @@ export function fileChangeCheck(idx, name, args) {
     if (t.err) return t.err;
     if (typeof a.upload === "string") {                 // GL-8: the bytes of a files_upload
       if (a.text !== undefined) return "Give text or upload, not both.";
-      if (a.mode != null && a.mode !== "" && a.mode !== "create") return "An upload makes a new file (mode create).";
-      return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Pick another name." : null;
+      if (a.mode === "replace") return fileHas(idx, t.p, a.if_version);   // GATE-UPREP: as a text replace
+      if (a.mode != null && a.mode !== "" && a.mode !== "create") return "An upload makes a new file (mode create) or replaces one (mode replace with if_version).";
+      return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Use mode replace with its if_version, or another name." : null;
     }
     // GATE-APPEND (2026-12-05): append and edit need no version and no file
     // in the copy (it may be old or without the content): the device applies
@@ -3061,7 +3135,9 @@ export function queueFor(q, now, ver, th) {
 const NL_TOOLS_MV = 108700;
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, newsletter_series: NL_TOOLS_MV, newsletter_issues: NL_TOOLS_MV, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
+export const UPREP_MV = 111300;                // GATE-UPREP: the orOS whose files_write replaces a file with an upload (11.13.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
+export const STUDIO_EXPORT_MV = 112400;         // SX3: the orOS whose Studio export knows chapters / episode / kbps / mono (set at stamp time)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
@@ -3086,6 +3162,8 @@ export function minVer(name, args) {
     if (app === "photolab" && Array.isArray(args.steps) && args.steps.some((x) => x && PL_AI_OPS.indexOf(x.op) >= 0)) return 84600;
     // G-S4: an older orOS refuses these ops, so a queued job waits for one that knows them
     if (app === "studio" && Array.isArray(args.steps) && args.steps.some((x) => x && (x.op === "stems" || x.op === "tomidi"))) return STUDIO_AI_MV;
+    // SX1 / SX2: an older Studio refuses these export fields
+    if (app === "studio" && Array.isArray(args.steps) && args.steps.some((x) => x && x.op === "export" && ["chapters", "episode", "kbps", "ch"].some((k) => x[k] !== undefined))) return STUDIO_EXPORT_MV;
     // MT-ASR: the same for Montage's speech to text and its subtitle files
     if (app === "montage" && Array.isArray(args.steps) && args.steps.some((x) => x && (x.op === "subtitles" || x.op === "transcribe" || (x.op === "export" && ["srt", "vtt", "json"].indexOf(x.fmt) >= 0)))) return MT_ASR_MV;
   }
@@ -3094,6 +3172,8 @@ export function minVer(name, args) {
   if (/^kanban_/.test(name) && hasPref(args)) return KB_PREF_MV;
   // GATE-APPEND: an older orOS would refuse the mode and drop the change
   if (name === "files_write" && args && (args.mode === "append" || args.mode === "edit")) return APPEND_MV;
+  // GATE-UPREP: an older orOS would refuse an upload with mode replace and drop the change
+  if (name === "files_write" && args && args.mode === "replace" && args.upload !== undefined) return UPREP_MV;
   // KB-ADOPT, KB-RECOLOR: an older orOS would add copies or skip the colour without a word
   if (name === "kanban_add_cards" && args && args.adopt_by_text === true) return KB_PREF_MV;
   if (name === "kanban_add_columns" && args && Array.isArray(args.add_labels) && args.add_labels.some((l) => l && typeof l === "object" && l.color)) return KB_PREF_MV;
@@ -4943,8 +5023,11 @@ export class GateBox {
     }
     // ST-IMP: studio_import / montage_import run as edit_in_app's create
     const imp = importCall(p) || aiCall(p);   // G-S4: studio_stems / studio_to_midi too; MT-ASR transcribe
+    const exc = imp ? null : exportCall(p);   // SX3 studio_export   // G-S4: studio_stems / studio_to_midi too; MT-ASR transcribe
     if (imp && imp.err) return jsonRes(200, rpcOk(id, toolText(imp.err, true)));
     if (imp) p = imp;
+    if (exc && exc.err) return jsonRes(200, rpcOk(id, toolText(exc.err, true)));
+    if (exc) p = exc;
     if (TOOL_NAMES.indexOf(p.name) < 0 && !(await this.devTools(false)).some((t) => t.name === p.name)) {
       return jsonRes(200, rpcErr(id, -32602, "unknown tool"));
     }
