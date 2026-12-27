@@ -851,10 +851,18 @@
     // Automations — "automations:run:<ruleId>@<when>": a run with steps
     // opens the step (one) or the run sheet (several), through
     // automations/host.js; "automations:open" just opens the app.
+    // <when> is a time (YYYYMMDD[HH[MM]]) for a rule on a clock, or
+    // "s" + a base-36 hash for a rule that follows something happening
+    // (core.js matches: webhook, notice, Kanban, file...). AUTO-TAP
+    // (Chris 2026-12-27): only the first shape was let through, so a tap
+    // on every "something happened" notice did nothing; a key of neither
+    // shape now opens the app instead of nothing.
     automations: function (key) {
-      if (key === 'open') { if (typeof window.__orosOpenAt === 'function') window.__orosOpenAt('automations', null); return; }
+      var open = function () { if (typeof window.__orosOpenAt === 'function') window.__orosOpenAt('automations', null); };
+      if (key === 'open') { open(); return; }
       var A = window.orosAutomations;
-      if (/^[A-Za-z0-9_-]{1,64}@\d{8,12}$/.test(String(key)) && A && typeof A.openRun === 'function') A.openRun(String(key));
+      if (/^[A-Za-z0-9_-]{1,64}@(\d{8,12}|s[0-9a-z]{1,13})$/.test(String(key)) && A && typeof A.openRun === 'function') A.openRun(String(key));
+      else open();
     },
     // Assistant routines (AS-RT) — "assistant:chat:<chat id>": a run's
     // notice opens the routine's own conversation.
