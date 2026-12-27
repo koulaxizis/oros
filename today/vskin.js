@@ -20,7 +20,7 @@
 //     feature exists once and both looks have it (PARITY.md);
 //   - the headquarters list every project by wing, with what waits.
 // Loaded only when the Village view is switched on (today/skin.js).
-// Settings of the look stay on this device (oros-today-village).
+// Settings of the look follow the person (synced slice, BR-TODAY-96).
 // Text through textContent, SVG built node by node, no network of its
 // own, nothing evaluated. EN + EL. Pure part tested in
 // tests/today-vskin.test.js.
@@ -250,14 +250,27 @@
     if (cls) r.setAttribute("class", cls);
     g.appendChild(r);
   }
-  function readCfg() { try { return clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { return clean(null); } }
+  // BR-TODAY-96: the look's settings follow the person to every device
+  // (the synced "today" slice, host.vk / host.setVk, each setting on its
+  // own, newest wins); this device's copy is the fallback.
+  var CFG = ["decor", "night", "life", "from", "to", "biz"];
+  function syncHost() {
+    try { var p = root.parent, h = p && p !== root ? p.orosToday : null; return h && typeof h.vk === "function" && typeof h.setVk === "function" ? h : null; } catch (e) { return null; }
+  }
+  function localCfg() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+  function readCfg() {
+    var o = localCfg(), H = syncHost();
+    o = o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    if (H) { try { var v = H.vk(); CFG.forEach(function (k) { if (v[k] !== undefined) o[k] = v[k]; }); } catch (e) {} }
+    return clean(o);
+  }
   function saveCfg(c) {
-    var o = {};
-    try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { o = {}; }
-    if (typeof o !== "object" || Array.isArray(o)) o = {};
-    var x = clean(c);
-    Object.keys(x).forEach(function (k) { o[k] = x[k]; });   // other parts of the key (later waves) stay
+    var o = localCfg();
+    if (!o || typeof o !== "object" || Array.isArray(o)) o = {};
+    var x = clean(c), H = syncHost(), patch = {};
+    Object.keys(x).forEach(function (k) { o[k] = x[k]; patch[k] = x[k] === "" ? null : x[k]; });   // other parts of the key (later waves) stay
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    if (H) { try { H.setVk(patch); } catch (e) {} }
   }
   function skin() { return root.OrosTodaySkin || null; }
   function shopName() {

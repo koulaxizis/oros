@@ -86,6 +86,19 @@
     if (s && typeof s.markDirty === "function") s.markDirty();
     return true;                                // the Dashboard draws itself
   }
+  // BR-TODAY-96: the office queue's marks and the Village look's
+  // settings, in the same synced slice.
+  function save(next, cur) {
+    if (JSON.stringify(next) === JSON.stringify(cur)) return true;
+    if (!write(next)) return false;
+    var s = S();
+    if (s && typeof s.markDirty === "function") s.markDirty();
+    return true;
+  }
+  function marks() { return A.marksOf(read()); }
+  function setMarks(m) { var cur = read(); return save(A.setMarks(cur, m, Date.now()), cur); }
+  function vk() { return A.vkOf(read()); }
+  function setVk(patch) { var cur = read(); return save(A.setVk(cur, patch, Date.now()), cur); }
   function registerSlice() {
     var s = S();
     if (!s || typeof s.registerSlice !== "function") { setTimeout(registerSlice, 100); return; }
@@ -1127,6 +1140,10 @@
     setSetting: setSetting,
     attn: attn,
     setAttn: setAttn,
+    marks: marks,
+    setMarks: setMarks,
+    vk: vk,
+    setVk: setVk,
     cash: cash,
     stats: stats,
     timer: timer,
