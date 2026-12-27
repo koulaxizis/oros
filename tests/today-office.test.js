@@ -300,3 +300,18 @@ test("wave 4 wiring: cards, tabs, Hide amounts, the FIN-v1 path read only", () =
   assert.match(read("today/help.en.txt"), /`Financial plan` shows/);
   assert.match(read("today/help.el.txt"), /Το `Οικονομικό σχέδιο` δείχνει/);
 });
+
+test("P21 «what you use»: a card counts once a day, 60 days kept, top of 30 days, nothing shared", () => {
+  let m = null;
+  m = O.useAdd(m, "hall", "Town hall", "2026-12-20");
+  m = O.useAdd(m, "hall", "Town hall", "2026-12-21");
+  m = O.useAdd(m, "queue", "What waits on you", "2026-12-27");
+  m = O.useAdd(m, "queue", "What waits on you", "2026-12-27");
+  m = O.useAdd(m, "bad id!", "x", "2026-12-27");
+  assert.deepEqual(O.useTop(m, "2026-12-27"), [{ id: "hall", label: "Town hall", days: 2 }, { id: "queue", label: "What waits on you", days: 1 }]);
+  assert.deepEqual(O.useTop(m, "2027-02-25"), [], "older than 60 days is gone");
+  assert.deepEqual(O.useClean({ d: { a: ["2026-12-27", "nope", 5] } }, "2026-12-27").d, { a: ["2026-12-27"] });
+  const o = read("today/office.js");
+  assert.match(o, /var USE_KEY = "oros-today-use";/);
+  assert.match(o, /head\("hl\.use"\);/);
+});

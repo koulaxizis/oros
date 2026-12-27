@@ -486,6 +486,37 @@
       routines: (o.routines || []).slice(), growth: o.growth || null
     };
   }
+  // P21 «what you use» (BR-TODAY-94): as the Village counts its room
+  // visits, the Dashboard counts the days each card was used (one a
+  // card a day, kept 60 days, this device only, nothing shared).
+  // m = { d: { <id>: [ymd…] }, l: { <id>: label } }
+  var USE_DAYS = 60;
+  function useClean(m, todayYmd) {
+    var o = { d: {}, l: {} }, from = addDay(todayYmd, -USE_DAYS + 1);
+    if (!m || typeof m !== "object" || !m.d || typeof m.d !== "object") return o;
+    Object.keys(m.d).slice(0, 200).forEach(function (id) {
+      if (!/^[a-z0-9_-]{1,40}$/i.test(id) || !Array.isArray(m.d[id])) return;
+      var l = m.d[id].filter(function (x) { return typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && x >= from && x <= todayYmd; });
+      if (!l.length) return;
+      o.d[id] = l.filter(function (x, i) { return l.indexOf(x) === i; }).sort().slice(-USE_DAYS);
+      o.l[id] = m.l && typeof m.l[id] === "string" ? cut(m.l[id], 60) : "";
+    });
+    return o;
+  }
+  function useAdd(m, id, label, todayYmd) {
+    var o = useClean(m, todayYmd);
+    if (!/^[a-z0-9_-]{1,40}$/i.test(String(id || ""))) return o;
+    o.d[id] = o.d[id] || [];
+    if (o.d[id].indexOf(todayYmd) < 0) o.d[id].push(todayYmd);
+    if (label) o.l[id] = cut(String(label), 60);
+    return o;
+  }
+  // → [{ id, label, days }] most used first (last 30 days), at most n
+  function useTop(m, todayYmd, n) {
+    var o = useClean(m, todayYmd), from = addDay(todayYmd, -29);
+    return Object.keys(o.d).map(function (id) { return { id: id, label: o.l[id] || id, days: o.d[id].filter(function (x) { return x >= from; }).length }; })
+      .filter(function (x) { return x.days; }).sort(function (a, b) { return b.days - a.days || (a.label < b.label ? -1 : 1); }).slice(0, n || 5);
+  }
   // P20 / P10: an entry the owner writes himself: "msg" (to a
   // project's inbox) or "rule" (a standing rule proposal to Koulaxizis).
   function note(kind, now, rnd, text, group, zone) {
@@ -511,7 +542,7 @@
                confirmed: confirmed, cleanMarks: cleanMarks, queue: queue, three: three, old: old, overview: overview, detail: detail,
                waitsFor: waitsFor, room: room, next24: next24, entry: entry, prompt: prompt, days: days,
                inboxParse: inboxParse, postOffice: postOffice, lineParse: lineParse, rulesParse: rulesParse, hall: hall, words: words,
-               repeats: repeats, note: note, addDay: addDay, finParse: finParse, glWing: glWing, FIN_LISTS: FIN_LISTS };
+               repeats: repeats, note: note, addDay: addDay, finParse: finParse, glWing: glWing, FIN_LISTS: FIN_LISTS, useClean: useClean, useAdd: useAdd, useTop: useTop };
   if (typeof module !== "undefined" && module.exports) module.exports = core;
   if (!root || !root.document) return;
 
@@ -565,7 +596,7 @@
       "hl.week": "This week", "hl.done": "{n} done", "hl.plan": "Next 7 days", "hl.load": "Your load",
       "hl.loadLine": "≈ {a} waiting on you · {b} worked this week", "hl.goal": "goal {g} a day", "hl.cal": "Announcements (14 days)",
       "hl.clash": "two projects on one day", "hl.rules": "Shared rules ({n})", "hl.openRules": "Open the rules",
-      "hl.k.announce": "announce", "hl.k.milestone": "milestone", "hl.k.deadline": "deadline", "hl.none": "Nothing planned.",
+      "hl.k.announce": "announce", "hl.k.milestone": "milestone", "hl.k.deadline": "deadline", "hl.none": "Nothing planned.", "hl.use": "What you use (30 days)", "hl.useN": "{n} days", "hl.use1": "1 day", "hl.use0": "Nothing counted yet: each card you use counts once a day, on this device.",
       "ln.open": "{n} open", "ln.done": "{n} done", "ln.openFile": "Open the notebook", "ln.none": "No entries.",
       "ln.t.gap": "gap", "ln.t.bug": "bug", "ln.t.improvement": "improvement", "ln.t.question": "question", "ln.t.done": "done", "ln.t.experience": "experience",
       "rq.times": "{n} times", "rq.kind": "{n} asks of the kind «{k}»", "rq.propose": "Propose a standing rule", "rq.ph": "What you would like the rule to say (optional)",
@@ -633,7 +664,7 @@
       "hl.week": "Αυτή την εβδομάδα", "hl.done": "{n} έγιναν", "hl.plan": "Επόμενες 7 μέρες", "hl.load": "Το φορτίο σου",
       "hl.loadLine": "≈ {a} περιμένουν εσένα · {b} δουλειά αυτή την εβδομάδα", "hl.goal": "στόχος {g} τη μέρα", "hl.cal": "Ανακοινώσεις (14 μέρες)",
       "hl.clash": "δύο projects την ίδια μέρα", "hl.rules": "Κοινοί κανόνες ({n})", "hl.openRules": "Άνοιξε τους κανόνες",
-      "hl.k.announce": "ανακοίνωση", "hl.k.milestone": "ορόσημο", "hl.k.deadline": "προθεσμία", "hl.none": "Τίποτα προγραμματισμένο.",
+      "hl.k.announce": "ανακοίνωση", "hl.k.milestone": "ορόσημο", "hl.k.deadline": "προθεσμία", "hl.none": "Τίποτα προγραμματισμένο.", "hl.use": "Τι χρησιμοποιείς (30 μέρες)", "hl.useN": "{n} μέρες", "hl.use1": "1 μέρα", "hl.use0": "Τίποτα μετρημένο ακόμα: κάθε κάρτα που χρησιμοποιείς μετρά μία φορά τη μέρα, σε αυτή τη συσκευή.",
       "ln.open": "{n} ανοιχτές", "ln.done": "{n} έγιναν", "ln.openFile": "Άνοιξε το τετράδιο", "ln.none": "Καμία εγγραφή.",
       "ln.t.gap": "κενό", "ln.t.bug": "σφάλμα", "ln.t.improvement": "βελτίωση", "ln.t.question": "ερώτηση", "ln.t.done": "έγινε", "ln.t.experience": "εμπειρία",
       "rq.times": "{n} φορές", "rq.kind": "{n} ερωτήσεις του είδους «{k}»", "rq.propose": "Πρότεινε μόνιμο κανόνα", "rq.ph": "Τι θα ήθελες να λέει ο κανόνας (προαιρετικά)",
@@ -674,6 +705,20 @@
     if (dk.length > 300) dk.slice(0, dk.length - 300).forEach(function (k) { delete m.done[k]; });
     try { localStorage.setItem(MARKS_KEY, JSON.stringify(m)); } catch (e) {}
   }
+  // P21 «what you use»: a card used (a tap or a key inside it) counts once a day.
+  var USE_KEY = "oros-today-use";
+  function useRead() { try { return JSON.parse(localStorage.getItem(USE_KEY) || "null"); } catch (e) { return null; } }
+  function useNote(e) {
+    var w = e && e.target && e.target.closest ? e.target.closest("[data-id]") : null;
+    var eb = document.getElementById("edit-btn");
+    if (!w || !w.closest("#main") || (eb && eb.getAttribute("aria-pressed") === "true")) return;
+    var id = w.getAttribute("data-id"), lab = w.querySelector(".tile-label, .w-title, h2, h3");
+    var ty = ymdOf(Date.now()), m = useRead(), c = useClean(m, ty);
+    if (c.d[id] && c.d[id].indexOf(ty) >= 0) return;
+    try { localStorage.setItem(USE_KEY, JSON.stringify(useAdd(m, id, lab ? lab.textContent.trim() : "", ty))); } catch (e2) {}
+  }
+  document.addEventListener("click", useNote, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") useNote(e); }, true);
   function V() { return root.OrosTodayVillage || null; }
   function offices() { var v = V(); return v && typeof v.offices === "function" ? v.offices() : null; }
   function parentWin() { try { return (root.parent && root.parent !== root) ? root.parent : null; } catch (e) { return null; } }
@@ -1220,6 +1265,14 @@
           d.clash ? t("hl.clash") : "", d.items.map(function (x) { return [x.name, x.kind, x.time].filter(Boolean).join(" "); }).join(" · "), null, d.clash));
       });
       box.appendChild(cl);
+    }
+    if (it.size !== "M") {
+      head("hl.use");
+      var top = useTop(useRead(), today(ctx), 5);
+      if (!top.length) box.appendChild(el("div", "more", t("hl.use0")));
+      var uu = el("ul", "rs-list vg-list");
+      top.forEach(function (x) { uu.appendChild(line("", x.label, x.days === 1 ? t("hl.use1") : t("hl.useN", { n: x.days }), "")); });
+      box.appendChild(uu);
     }
     var rules = rulesParse(texts.rules);
     if (rules.length) {
