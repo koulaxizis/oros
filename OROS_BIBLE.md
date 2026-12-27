@@ -17094,3 +17094,6 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-27 — orOS 11.37.00 — Own API keys sync to all devices (OWNKEY-1) (#1704)
 - **Changes:** new synced slice `ownkeys` (`oros-ownkeys-data`, links/core.js `okMerge`/`okDecide`, links/host.js `window.orosOwnKeys`): each key only as a `vaultCrypto` sealed copy, last writer wins per key, a removal reaches every device. Music `lb.js` 1.2.0 (youtube, europeana, dpla; Television shares europeana) and Shelf (`tmdb`, `oros-shelf-tmdb-m`) use it; keys saved before go up once. Help EN/EL. Podcast Index, sign-ins, Assistant and Connected services keys unchanged.
 - **Tests:** tests/ownkeys.test.js (8).
+
+### 2026-12-27 — orOS 11.38.00 — Layout takes .jfif pictures; the Assistant converts pictures (IMG-JFIF, IMG-CONV, CANDO-1) (#1707)
+- **Changes:** every Layout picture-name test takes .jfif/.jpe/.pjpeg/.pjp; `files_write {from, path, quality}` makes a new .jpg/.png/.webp from a picture on the device (`claudefiles.js planConvert`, `assistant.js cfConvert`); relay `fileChangeCheck` checks `from` with orOS closed and `minVer` holds a queued one for `CONV_MV` = 11.38.00; prompt CANDO-1. Rule text Part VI IMG-CONV. Tests `tests/img-conv.test.js`. (#1707)
