@@ -9,6 +9,22 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.44.01: Studio: NULL JSFX 4.8</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.44.01</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio: NULL JSFX 4.8.&lt;/b&gt; Τα εφέ του Studio ακολουθούν το NULL JSFX 4.8, με το νέο runtime απόδοσης εκτός σύνδεσης και το NULL Changes.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.44.01: Studio: NULL JSFX 4.8: Τα εφέ του Studio ακολουθούν το NULL JSFX 4.8, με το νέο runtime απόδοσης εκτός σύνδεσης και το NULL Changes. https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.44.00: Πίνακας: οι κάρτες γραφείου του Χωριού</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.44.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: οι κάρτες γραφείου του Χωριού.&lt;/b&gt; Επισκόπηση projects με τις λεπτομέρειες κάθε project, μία ουρά για ό,τι περιμένει εσένα σε τέσσερις καρτέλες (αποφάσεις, τελευταίο βήμα, εκτός ομάδας, έτοιμα) με Έγινε, Το είδα, Όχι τώρα και Τι έγινε;, τα 3 της ημέρας, ποιος περιμένει ποιον, η αίθουσα IT και το λογιστήριο, και οι επόμενες 24 ώρες.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.44.00: Πίνακας: οι κάρτες γραφείου του Χωριού: Επισκόπηση projects με τις λεπτομέρειες κάθε project, μία ουρά για ό,τι περιμένει εσένα σε τέσσερις καρτέλες (αποφάσεις, τελευταίο βήμα, εκτός ομάδας, έτοιμα) με Έγινε, Το είδα, Όχι τώρα και Τι… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.43.02: Βοηθός: η αφαίρεση του μοντέλου της συσκευής δουλεύει</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.43.02</guid>
@@ -231,22 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: περισσότερες στιγμές για δράση.&lt;/b&gt; Νέοι κανόνες στους [Αυτοματισμούς](help:a/automations): μια εργασία του To-Do που μένει ανοιχτή λίγες μέρες, ένα νέο e-mail στο Mail (από αποστολέα ή θέμα, ή μόνο με συνημμένο), και ένα e-mail που έστειλες χωρίς απάντηση μετά από λίγες μέρες. Ένα βήμα To-Do μετράει και προς τα πίσω από μια ημερομηνία: το &lt;code&gt;Αποστολή master @-14&lt;/code&gt; μετά από μια εγγραφή της Βάσης με τη μέρα κυκλοφορίας δίνει εργασία με προθεσμία δύο εβδομάδες νωρίτερα.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: φάκελοι μέσα σε φακέλους και GitHub.&lt;/b&gt; Οι κανόνες για έναν φάκελο που παρακολουθεί το orOS Bridge ακούν και τους φακέλους μέσα του (Bridge 0.19.0). Τα webhooks του GitHub γίνονται δεκτά όταν είναι υπογεγραμμένα με το δικό σου &lt;code&gt;Μυστικό GitHub&lt;/code&gt; αυτής της συσκευής, που δεν φεύγει ποτέ από αυτήν.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.22.00: Αυτοματισμοί: περισσότερες στιγμές για δράση. Αυτοματισμοί: φάκελοι μέσα σε φακέλους και GitHub: Οι κανόνες για έναν φάκελο που παρακολουθεί το orOS Bridge ακούν και τους φακέλους μέσα του (Bridge 0.19.0). https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.21.00: Αναγνώστης: Telegram, YouTube και κοινωνικά δίκτυα</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.21.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αναγνώστης: Telegram, YouTube και κοινωνικά δίκτυα.&lt;/b&gt; Τα δημόσια κανάλια Telegram και περισσότερα sites (Lemmy, PeerTube, Pixelfed, Tumblr, Substack) βρίσκονται από τη διεύθυνσή τους. Ένα κανάλι YouTube δίνει τρεις επιλογές: όλα, βίντεο χωρίς Shorts ή μόνο Shorts. Το Facebook, το Instagram, το X και άλλα έρχονται μέσω του δικού σου RSSHub ή RSS-Bridge, από τις &lt;code&gt;Ρυθμίσεις&lt;/code&gt; του [Αναγνώστη](help:a/feeds).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Αναγνώστης: feed από οποιαδήποτε σελίδα.&lt;/b&gt; Η &lt;code&gt;Προσθήκη feed&lt;/code&gt; › &lt;code&gt;Feed από σελίδα που δεν έχει&lt;/code&gt; ακολουθεί μια λίστα συνδέσμων μιας σελίδας ως άρθρα, ή σου λέει πότε αλλάζει η σελίδα, με όσα προστέθηκαν και αφαιρέθηκαν.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.21.00: Αναγνώστης: Telegram, YouTube και κοινωνικά δίκτυα: Τα δημόσια κανάλια Telegram και περισσότερα sites (Lemmy, PeerTube, Pixelfed, Tumblr, Substack) βρίσκονται από τη διεύθυνσή τους. Αναγνώστης: feed από οποιαδήποτε σελίδα. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.20.00: Τετράδια στο Pad</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.20.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τετράδια στο Pad.&lt;/b&gt; Τα τετράδια Jupyter (&lt;code&gt;.ipynb&lt;/code&gt;) ανοίγουν στο [Pad](help:a/pad) ως κελιά κώδικα και κειμένου με τα αποτελέσματά τους. Τα κελιά JavaScript και SQL τρέχουν σε κλειστό κουτί ([[Shift+Enter]]) και το &lt;code&gt;Περισσότερα&lt;/code&gt; › &lt;code&gt;Νέο τετράδιο…&lt;/code&gt; ξεκινά ένα. Τα αποτελέσματα αποθηκεύονται όπως τα αποθηκεύει το Jupyter.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Python στα τετράδια του Pad.&lt;/b&gt; Η Python 3.14 τρέχει σε αυτή τη συσκευή, στο ίδιο κλειστό κουτί, με τη βασική βιβλιοθήκη. Την πρώτη φορά το Pad ζητά να την κατεβάσει (13,5 MB, μία φορά)· μετά δουλεύει χωρίς internet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μετατροπέας: ακριβής διάταξη με το LibreOffice σε υπολογιστές.&lt;/b&gt; PDF ίδιο με του Word, του Excel ή του PowerPoint, παλιά &lt;code&gt;.doc&lt;/code&gt;/&lt;code&gt;.xls&lt;/code&gt;/&lt;code&gt;.ppt&lt;/code&gt;, και Office ↔ OpenDocument. Κατεβαίνει μία φορά (περίπου 77 MB) μόνο όταν το χρησιμοποιήσεις· μετά δουλεύει χωρίς internet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;13 ακόμη προγράμματα στα Εργαλεία.&lt;/b&gt; Τα [Εργαλεία](help:t/tools) και οι &lt;code&gt;Ρυθμίσεις&lt;/code&gt; › &lt;code&gt;Σύστημα&lt;/code&gt; › &lt;code&gt;Εργαλεία&lt;/code&gt; δείχνουν προγράμματα που χρησιμοποιείς μόνα τους (darktable, OBS Studio, FreeCAD, KiCad, QGIS, NVDA και άλλα), το καθένα με το κενό που καλύπτει και οδηγό· το Software Center τα εγκαθιστά.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.20.00: Τετράδια στο Pad. Python στα τετράδια του Pad: Η Python 3.14 τρέχει σε αυτή τη συσκευή, στο ίδιο κλειστό κουτί, με τη βασική βιβλιοθήκη. Μετατροπέας: ακριβής διάταξη με το LibreOffice σε υπολογιστές. 13 ακόμη προγράμματα στα Εργαλεία. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
