@@ -168,11 +168,7 @@
       var k = plain(x.kind, 30).toLowerCase(), tm = /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time) ? x.time : "";
       return { date: ymd(x.date), title: plain(x.title, 120), kind: k, time: tm, link: https(x.link), done: x.done === true };
     }).filter(function (x) { return x.date && x.title; });
-    // routines (CONTRACT-v1): [{ name, next, last, result, note, service? }].
-    out.routines = list(o.routines, 30).map(function (x) {
-      return { name: plain(x.name, 80), next: when(x.next), last: when(x.last), result: ROUTINE_RES.indexOf(x.result) >= 0 ? x.result : "",
-               note: plain(x.note, 120), link: threadLink(x, chan) };
-    }).filter(function (x) { return x.name; });
+    // routines (CONTRACT-v1): parsed above with the rest of the office lists (service kept for the IT and accounts rooms).
     // press (Λ15, CONTRACT-v1 «Press and Instagram»): [{ date, outlet,
     // kind, title, about, link, quote? }], newest first, at most 20.
     out.press = list(o.press, 20).map(function (x) {
