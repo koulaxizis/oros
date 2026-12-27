@@ -15271,7 +15271,10 @@
     if (mk.length || ln) {
       if (typeof g.askLabels !== "function") { gateNote = "New labels and labels on several items need the owner's yes on the device, and this orOS cannot ask. Nothing was changed."; return Promise.resolve(false); }
       return Promise.resolve(g.askLabels({ app: appName, make: mk, n: ln, titles: lab.titles || [] })).then(function (yes) {
-        if (!yes) gateNote = "The owner did not approve " + (mk.length ? "the new label" + (mk.length === 1 ? " " : "s ") + mk.join(", ") : "labels on " + ln + " items") + " on the device; nothing was changed.";
+        // GATE-LBL-HOLD: 0 = nobody answered this question (gate.js keeps the
+        // call waiting by these words, «nobody answered there yet»); false = no
+        var what = mk.length ? "the new label" + (mk.length === 1 ? " " : "s ") + mk.join(", ") : "labels on " + ln + " items";
+        if (!yes) gateNote = yes === 0 ? "Approving " + what + " needs the owner's yes on the device, and nobody answered there yet; nothing was changed." : "The owner did not approve " + what + " on the device; nothing was changed.";
         return !!yes;
       });
     }
