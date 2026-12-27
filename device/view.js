@@ -77,6 +77,8 @@
       "s.persistAsk": "Ask for protection",
       "s.persistDenied": "The browser declined. Installing orOS as an app usually helps.",
       "s.persistOk": "Storage is now protected",
+      "s.bak": "Copy of the app data from before it moved into this device's database: {n} items, kept until {date}.",
+      "s.bakGet": "Download the copy", "s.bakNone": "Nothing to download",
       "s.ls": "App data (local storage)", "s.idb": "Databases (Files, wallpaper)",
       "s.caches": "Offline copies and caches", "s.sw": "Service worker",
       "s.lsLimit": "{p}% of the usual browser limit (approximate)",
@@ -94,7 +96,7 @@
       "n.type": "Type", "n.speed": "Estimated speed", "n.rtt": "Latency",
       "n.save": "Data saver", "n.na": "The browser does not share connection details. orOS runs no speed test.",
       "c.running": "Running now",
-      "c.computer": "Computer", "pc.os": "System", "pc.model": "Model", "pc.cpu": "Processor", "pc.cores": "{n} cores", "pc.ram": "Memory", "pc.disk": "{free} free of {total}", "pc.ips": "Local addresses", "pc.up": "On for", "pc.days": "{d} d {h} h", "pc.copy": "Copy all", "pc.save": "Save as .txt", "pc.wait": "Asking the computer…", "pc.fail": "The computer did not answer. Try Refresh.", "pc.hint": "orOS Portable or orOS USB reads this on this computer. Nothing is sent anywhere: copy it or save it for whoever helps you.", "pc.copied": "Computer details copied", "pc.file": "Computer",
+      "c.computer": "Computer", "pc.os": "System", "pc.model": "Model", "pc.cpu": "Processor", "pc.cores": "{n} cores", "pc.ram": "Memory", "pc.disk": "{free} free of {total}", "pc.ips": "Local addresses", "pc.up": "On for", "pc.bat": "Battery", "pc.batHealth": "{p}% of its capacity when new", "pc.batCycles": "{n} charge cycles", "pc.days": "{d} d {h} h", "pc.copy": "Copy all", "pc.save": "Save as .txt", "pc.wait": "Asking the computer…", "pc.fail": "The computer did not answer. Try Refresh.", "pc.hint": "orOS Portable or orOS USB reads this on this computer. Nothing is sent anywhere: copy it or save it for whoever helps you.", "pc.copied": "Computer details copied", "pc.file": "Computer",
       "r.front": "In front",
       "r.beside": "Beside",
       "r.left": "Left {t}",
@@ -166,6 +168,8 @@
       "s.persistAsk": "Ζήτα προστασία",
       "s.persistDenied": "Ο browser αρνήθηκε. Συνήθως βοηθά η εγκατάσταση του orOS ως εφαρμογή.",
       "s.persistOk": "Ο χώρος προστατεύεται πλέον",
+      "s.bak": "Αντίγραφο των δεδομένων εφαρμογών από πριν μεταφερθούν στη βάση δεδομένων της συσκευής: {n} στοιχεία, κρατιέται μέχρι {date}.",
+      "s.bakGet": "Λήψη του αντιγράφου", "s.bakNone": "Δεν υπάρχει κάτι για λήψη",
       "s.ls": "Δεδομένα εφαρμογών (local storage)", "s.idb": "Βάσεις δεδομένων (Αρχεία, φόντο)",
       "s.caches": "Offline αντίγραφα και cache", "s.sw": "Service worker",
       "s.lsLimit": "{p}% του συνηθισμένου ορίου του browser (κατά προσέγγιση)",
@@ -183,7 +187,7 @@
       "n.type": "Τύπος", "n.speed": "Εκτιμώμενη ταχύτητα", "n.rtt": "Καθυστέρηση",
       "n.save": "Εξοικονόμηση δεδομένων", "n.na": "Ο browser δεν δίνει στοιχεία σύνδεσης. Το orOS δεν κάνει τεστ ταχύτητας.",
       "c.running": "Ανοιχτά τώρα",
-      "c.computer": "Υπολογιστής", "pc.os": "Σύστημα", "pc.model": "Μοντέλο", "pc.cpu": "Επεξεργαστής", "pc.cores": "{n} πυρήνες", "pc.ram": "Μνήμη", "pc.disk": "{free} ελεύθερα από {total}", "pc.ips": "Τοπικές διευθύνσεις", "pc.up": "Σε λειτουργία", "pc.days": "{d} ημ. {h} ώρ.", "pc.copy": "Αντιγραφή όλων", "pc.save": "Αποθήκευση σε .txt", "pc.wait": "Ρωτάω τον υπολογιστή…", "pc.fail": "Ο υπολογιστής δεν απάντησε. Δοκίμασε την Ανανέωση.", "pc.hint": "Το orOS Portable ή το orOS USB το διαβάζει σε αυτόν τον υπολογιστή. Δεν στέλνεται πουθενά: αντίγραψέ το ή αποθήκευσέ το για όποιον σε βοηθά.", "pc.copied": "Τα στοιχεία του υπολογιστή αντιγράφηκαν", "pc.file": "Υπολογιστής",
+      "c.computer": "Υπολογιστής", "pc.os": "Σύστημα", "pc.model": "Μοντέλο", "pc.cpu": "Επεξεργαστής", "pc.cores": "{n} πυρήνες", "pc.ram": "Μνήμη", "pc.disk": "{free} ελεύθερα από {total}", "pc.ips": "Τοπικές διευθύνσεις", "pc.up": "Σε λειτουργία", "pc.bat": "Μπαταρία", "pc.batHealth": "{p}% της χωρητικότητάς της όταν ήταν καινούρια", "pc.batCycles": "{n} κύκλοι φόρτισης", "pc.days": "{d} ημ. {h} ώρ.", "pc.copy": "Αντιγραφή όλων", "pc.save": "Αποθήκευση σε .txt", "pc.wait": "Ρωτάω τον υπολογιστή…", "pc.fail": "Ο υπολογιστής δεν απάντησε. Δοκίμασε την Ανανέωση.", "pc.hint": "Το orOS Portable ή το orOS USB το διαβάζει σε αυτόν τον υπολογιστή. Δεν στέλνεται πουθενά: αντίγραψέ το ή αποθήκευσέ το για όποιον σε βοηθά.", "pc.copied": "Τα στοιχεία του υπολογιστή αντιγράφηκαν", "pc.file": "Υπολογιστής",
       "r.front": "Μπροστά",
       "r.beside": "Δίπλα",
       "r.left": "Έφυγες {t}",
@@ -497,9 +501,40 @@
         }
       }
       fill("b-storage", nodes);
+      renderBackups();
       report.storage = rows;
       renderApps(appRows);
     });
+  }
+
+  // SY-IDB Wave B: the copy i18n.js kept of each app's data before it
+  // left localStorage (30 days). Only downloaded, never put back here:
+  // the person decides what to do with it (a JSON file, key -> text).
+  function renderBackups() {
+    var p = parentWin(), as = null;
+    try { as = (p && p.__orosAS) || window.__orosAS; } catch (e) { as = null; }
+    if (!as || typeof as.backups !== "function") return;
+    as.backups().then(function (list) {
+      var host = $("b-storage");
+      if (!host || !list || !list.length) return;
+      var until = new Date(list[list.length - 1].at + 30 * 86400000);
+      var line = el("p", "hint", t("s.bak", { n: num(list.length, 0), date: until.toLocaleDateString(LOCALE) }));
+      var b = el("button", "btn dv-small", t("s.bakGet"));
+      b.type = "button";
+      b.addEventListener("click", function () {
+        as.backups().then(function (all) {
+          if (!all.length) { showToast(t("s.bakNone")); return; }
+          var out = { kind: "oros-appstore-backup", v: 1, made: new Date().toISOString(), items: all };
+          var url = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
+          var a = document.createElement("a");
+          a.href = url; a.download = "orOS-app-data-before-move-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+        });
+      });
+      host.appendChild(line);
+      host.appendChild(b);
+    }, function () {});
   }
 
   function renderApps(lsRows) {
@@ -635,6 +670,16 @@
     var ips = (Array.isArray(i.ips) ? i.ips : []).filter(function (a) { return typeof a === "string" && /^[0-9a-fA-F:.]{2,45}$/.test(a); }).slice(0, 16);
     if (ips.length) rows.push([t("pc.ips"), ips.join(", ")]);
     if (pcUp(pcNum(i.uptimeS))) rows.push([t("pc.up"), pcUp(pcNum(i.uptimeS))]);
+    // PC-BAT (Soffitta round 2, Chris 2026-12-25): the battery's health,
+    // full charge against its design capacity, and its charge cycles,
+    // as orOS Portable or orOS USB read them (absent without a battery).
+    var b = i.battery && typeof i.battery === "object" ? i.battery : null;
+    // A count of 0 is what a battery says when it does not count.
+    var hp = b ? pcNum(b.healthPct) : 0, cy = b ? pcNum(b.cycles) : 0;
+    if (hp > 150) hp = 0;
+    if (cy > 100000) cy = 0;
+    var bat = [hp ? t("pc.batHealth", { p: hp }) : "", cy ? t("pc.batCycles", { n: cy }) : ""].filter(Boolean);
+    if (bat.length) rows.push([t("pc.bat"), bat.join(" · ")]);
     return rows;
   }
   function pcPlain(rows) {

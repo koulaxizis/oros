@@ -5332,9 +5332,16 @@ function mergeMoodStates(A, B) {
   // Diary's mood line { day: "YYYY-MM-DD" }: that day's entries.
   // "Open with" an .orosmood file (fileopen.js): { openFile: { token } },
   // the File taken once with window.parent.__orosTakeFile(token)
+  // ZEN-MOOD: another app (Micro-Zen) suggests a note with the check-in;
+  // it goes into an empty note field only, never over what you typed.
+  function checkinNote(n) {
+    if (typeof n !== "string" || !n.trim()) return;
+    var nf = $("fld-note");
+    if (nf && !nf.value.trim()) nf.value = n.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 200);
+  }
   window.__orosOpenAt = function (tg) {
     if (tg && typeof tg === "object" && tg.openFile) { if (recFile) recFile.openTarget(tg.openFile); return; }
-    if (tg && typeof tg === "object" && tg.checkin === true) __orosMoodOpen("checkin");
+    if (tg && typeof tg === "object" && tg.checkin === true) { __orosMoodOpen("checkin"); checkinNote(tg.note); }
     else if (tg && typeof tg === "object" && typeof tg.day === "string" &&
              /^\d{4}-\d{2}-\d{2}$/.test(tg.day)) openDayEntries(tg.day);
   };

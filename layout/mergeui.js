@@ -18,7 +18,7 @@
   var G = window.LY_MERGE;
   var ED = LY.ed;
   var MM = 72 / 25.4;
-  var PIC_SIDE = 2400, PIC_EXT = /\.(jpe?g|png|webp|gif|bmp|svg|avif)$/i;
+  var PIC_SIDE = 2400, PIC_EXT = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif|bmp|svg|avif)$/i;
   var MAX_SCAN = 4000, CHUNK = 12;
 
   // session only (device-local UI state, R10)

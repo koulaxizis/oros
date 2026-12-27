@@ -866,6 +866,8 @@ body.as-mini #toolbar, body.as-mini #side, body.as-mini #scrim { display: none !
 .rt-name { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .rt-sw { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
 .rt-sched, .rt-stat { font-size: 13px; color: var(--text-dim); margin-top: 2px; overflow-wrap: anywhere; }
+.rt-about { font-size: 14px; margin: 6px 0 0; line-height: 1.4; overflow-wrap: anywhere; }
+.rt-tpl .rt-acts { align-items: center; }
 .rt-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .rt-acts .dlg-btn { min-height: 32px; padding: 4px 10px; font-size: 13px; }
 .rt-text { resize: vertical; min-height: 90px; }
@@ -889,3 +891,8 @@ body.as-mini #toolbar, body.as-mini #side, body.as-mini #scrim { display: none !
 /* ASK-AI W5: the requests kept for Claude (Settings › Ask the AI in the apps) */
 .as-asks .as-ask { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
 .as-asks .as-ask-q { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-size: 0.9em; }
+/* RT-START wave 3: one-tap jobs on the welcome */
+.wel-jobs { margin-top: 18px; max-width: 520px; }
+.wel-jobs-title { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; }
+.wel-jobs-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.wel-jobs-row .dlg-btn { flex: 0 1 auto; }

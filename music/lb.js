@@ -136,31 +136,71 @@
     return idb("creds", "readwrite", function (s) { s.delete("token"); }).catch(function () {});
   }
   // Other keys of the person's own accounts (MU-SRC: "europeana"), sealed
-  // with the same device key, never synced, never through the relay.
+  // with the same device key, never through the relay. OWNKEY-1: inside
+  // orOS they also travel to the person's other devices through the
+  // shell's orosOwnKeys (sealed with the sync passphrase, slice
+  // "ownkeys"); the record keeps m, the time the key was set, so the
+  // newer key wins on every device and a removal reaches all of them.
   var SECRET_RE = /^[a-z]{2,20}$/, secretMem = {};
-  function saveSecret(name, v) {
-    if (!SECRET_RE.test(name)) return Promise.reject(new Error("name"));
+  function ownKeys() {
+    try { var o = root.parent && root.parent !== root ? root.parent.orosOwnKeys : root.orosOwnKeys; return o && typeof o.sync === "function" ? o : null; }
+    catch (e) { return null; }
+  }
+  function sealSecret(name, v, m) {
     return key().then(function (k) {
       var iv = root.crypto.getRandomValues(new Uint8Array(12));
       return root.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(String(v))).then(function (data) {
-        return idb("creds", "readwrite", function (s) { s.put({ iv: iv.buffer, data: data }, "s:" + name); });
+        return idb("creds", "readwrite", function (s) { s.put({ iv: iv.buffer, data: data, m: m }, "s:" + name); });
       });
     }).then(function () { secretMem[name] = String(v); });
   }
-  function secret(name) {
-    if (!SECRET_RE.test(name)) return Promise.resolve(null);
-    if (secretMem[name] !== undefined) return Promise.resolve(secretMem[name]);
+  function saveSecret(name, v) {
+    if (!SECRET_RE.test(name)) return Promise.reject(new Error("name"));
+    var m = Date.now();
+    return sealSecret(name, v, m).then(function () {
+      var O = ownKeys();
+      if (!O) return;
+      return Promise.resolve(O.put(name, String(v), m)).then(function (at) {
+        if (at && at !== m) return sealSecret(name, v, at);
+      }, function () {});
+    });
+  }
+  // The device copy → { v, m } or null
+  function localSecret(name) {
     if (!root.indexedDB || !root.crypto || !root.crypto.subtle) return Promise.resolve(null);
     return idb("creds", "readonly", function (s) { return s.get("s:" + name); }).then(function (rec) {
       if (!rec) return null;
       return key().then(function (k) { return root.crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(rec.iv) }, k, rec.data); })
-        .then(function (p) { return new TextDecoder().decode(p); });
+        .then(function (p) { var v = new TextDecoder().decode(p); return v ? { v: v, m: typeof rec.m === "number" ? rec.m : 0 } : null; });
+    }).catch(function () { return null; });
+  }
+  function secret(name) {
+    if (!SECRET_RE.test(name)) return Promise.resolve(null);
+    var O = ownKeys();
+    if (!O && secretMem[name] !== undefined) return Promise.resolve(secretMem[name]);
+    return localSecret(name).then(function (local) {
+      if (!O) return local ? local.v : null;
+      return Promise.resolve(O.sync(name, local)).then(function (r) {
+        r = r || {};
+        if (r.act === "take" && typeof r.v === "string" && r.v) return sealSecret(name, r.v, r.m).then(function () { return r.v; });
+        if (r.act === "drop") return idb("creds", "readwrite", function (s) { s.delete("s:" + name); }).then(function () { return null; });
+        if (r.act === "stamp" && local) return sealSecret(name, local.v, r.m).then(function () { return local.v; });
+        return local ? local.v : null;
+      }, function () { return local ? local.v : null; });
     }).catch(function () { return null; }).then(function (v) { secretMem[name] = v || null; return secretMem[name]; });
   }
   function forgetSecret(name) {
     if (!SECRET_RE.test(name)) return Promise.resolve();
     secretMem[name] = null;
-    return idb("creds", "readwrite", function (s) { s.delete("s:" + name); }).catch(function () {});
+    var O = ownKeys();
+    return idb("creds", "readwrite", function (s) { s.delete("s:" + name); }).catch(function () {}).then(function () {
+      if (O) return Promise.resolve(O.drop(name)).catch(function () {});
+    });
+  }
+  // fn() when keys may have changed on another device (a sync round)
+  function onSecrets(fn) {
+    var O = ownKeys();
+    try { return O && typeof O.onChange === "function" ? O.onChange(fn) : function () {}; } catch (e) { return function () {}; }
   }
   function queue() { try { var q = JSON.parse(root.localStorage.getItem(QKEY) || "[]"); return Array.isArray(q) ? q.slice(-QMAX) : []; } catch (e) { return []; } }
   function setQueue(q) { try { if (q.length) root.localStorage.setItem(QKEY, JSON.stringify(q.slice(-QMAX))); else root.localStorage.removeItem(QKEY); } catch (e) {} }
@@ -223,9 +263,9 @@
   }
 
   var api = {
-    VERSION: "1.1.0", PREF: PREF, QKEY: QKEY, DB: DB, okToken: okToken, listenAt: listenAt, listen: listen, payload: payload,
+    VERSION: "1.2.0", PREF: PREF, QKEY: QKEY, DB: DB, okToken: okToken, listenAt: listenAt, listen: listen, payload: payload,
     parsePlaylist: parsePlaylist, parsePlaylists: parsePlaylists,
-    prefs: prefs, setPrefs: setPrefs, token: token, forget: forget, saveSecret: saveSecret, secret: secret, forgetSecret: forgetSecret, queue: queue, connect: connect, send: send, setVersion: setVersion,
+    prefs: prefs, setPrefs: setPrefs, token: token, forget: forget, saveSecret: saveSecret, secret: secret, forgetSecret: forgetSecret, onSecrets: onSecrets, queue: queue, connect: connect, send: send, setVersion: setVersion,
     playlists: playlists, playlist: playlist
   };
   root.OrosMusicLB = api;

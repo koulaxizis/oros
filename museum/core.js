@@ -60,6 +60,35 @@
     return apiBase(l) + "/feed/featured/" + d.getUTCFullYear() + "/" +
       ("0" + (d.getUTCMonth() + 1)).slice(-2) + "/" + ("0" + d.getUTCDate()).slice(-2);
   }
+  // MUS-T (study Wave E): theme halls. Wikipedia's search keyword
+  // articletopic (its topic model, on every language edition) with a
+  // random order gives a few articles of one theme; each is then read
+  // like any exhibit through its summary.
+  var TOPICS = {
+    history: "history",
+    art: "visual-arts|architecture|music|literature",
+    science: "stem",
+    nature: "biology|earth-and-environment"
+  };
+  function topicUrl(l, hall) {
+    if (!Object.prototype.hasOwnProperty.call(TOPICS, hall)) return "";
+    return "https://" + lang(l) + ".wikipedia.org/w/api.php?action=query&format=json&origin=*" +
+      "&list=search&srnamespace=0&srlimit=10&srsort=random&srprop=&srinfo=" +
+      "&srsearch=" + encodeURIComponent("articletopic:" + TOPICS[hall]);
+  }
+  // the article titles of a topic search answer (plain strings, ≤ 10)
+  function parseTopic(j) {
+    var list = j && j.query && Array.isArray(j.query.search) ? j.query.search : [];
+    var out = [];
+    list.forEach(function (r) {
+      var ti = r && typeof r.title === "string" ? plain(r.title, MAX_TITLE) : "";
+      if (ti && out.indexOf(ti) < 0 && out.length < 10) out.push(ti);
+    });
+    return out;
+  }
+  function summaryUrl(l, title) {
+    return apiBase(l) + "/page/summary/" + encodeURIComponent(String(title).replace(/ /g, "_"));
+  }
   function pageUrl(l, title) {
     return "https://" + lang(l) + ".wikipedia.org/wiki/" + encodeURIComponent(String(title).replace(/ /g, "_"));
   }
@@ -223,6 +252,7 @@
   var api = {
     LANGS: LANGS, MAX_TITLE: MAX_TITLE, MAX_TEXT: MAX_TEXT, MIN_TEXT: MIN_TEXT, ID_RE: ID_RE,
     clip: clip, plain: plain, hash32: hash32,
+    TOPICS: TOPICS, topicUrl: topicUrl, parseTopic: parseTopic, summaryUrl: summaryUrl,
     randomUrl: randomUrl, featuredUrl: featuredUrl, pageUrl: pageUrl, historyUrl: historyUrl,
     fileUrl: fileUrl, safeLink: safeLink, safeImg: safeImg,
     parseSummary: parseSummary, parsePicture: parsePicture, parseFeatured: parseFeatured,

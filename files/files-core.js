@@ -619,6 +619,12 @@
   // o.dateWhere "start" (date + " " + old name) or "only" (the date,
   // with o.dateSeq[i] > 1 as "-2", "-3"…); no date = the name stays).
   // o.keepExt leaves a file's extension as it is.
+  // TIDY-1 (Soffitta round 2, Chris 2026-12-22): in "case" mode
+  // o.caseKind may also be "same", then o.latin (Greek letters to
+  // Latin letters through o.toLatin(text), when given; Files passes
+  // ELOT 743 from textcase/core.js, as on Greek passports), o.noAcc (accents
+  // and diaeresis off) and o.dash (spaces and "_" runs to one "-", no
+  // "-" at either end) tidy the name, in that order.
   function batchName(name, isDir, o, i) {
     name = String(name);
     o = o || {};
@@ -648,7 +654,8 @@
       if (o.caseKind === "upper") out = stem.toUpperCase();
       else if (o.caseKind === "title") {
         out = stem.toLowerCase().replace(/(^|[\s_\-.(\[])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
-      } else out = stem.toLowerCase();
+      } else if (o.caseKind !== "same") out = stem.toLowerCase();
+      out = tidyName(out, o);
     } else if (o.mode === "date") {
       var ds = o.dates ? dateStamp(o.dates[i], o.dateFmt) : "";
       if (!ds) return name;
@@ -656,6 +663,12 @@
       else out = ds + " " + stem;
     } else return name;
     return (out + ext).trim();
+  }
+  function tidyName(s, o) {
+    if (o.latin && typeof o.toLatin === "function") s = String(o.toLatin(s));
+    if (o.noAcc) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+    if (o.dash) s = s.replace(/[\s_]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "");
+    return s;
   }
   // Wall-clock ms (the UTC fields hold the camera's time, as in
   // photos-core.js) → "2026-12-19" ("date") or "2026-12-19_134501"

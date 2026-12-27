@@ -75,7 +75,23 @@ test("Calendar rows and the Today provider", () => {
     assert.deepEqual(P.collect({ today: TODAY, horizon: 30, lang: "en", readJSON: () => null }), []);
   } finally { delete global.OrosPassDue; }
   assert.equal(P.id, "passwords");
-  assert.deepEqual(P.keys, ["oros-passwords-due"]);
+  assert.deepEqual(P.keys, ["oros-passwords-due", "oros-passwords-checked"]);
+});
+
+// PW-YEAR (study Wave E): a year after the last Security check, one Today task
+test("Passwords: the yearly check comes back a year after the last one", () => {
+  const at = new Date(2025, 11, 20, 10).getTime();
+  const read = (o) => (k) => (k === "oros-passwords-checked" ? o : null);
+  assert.deepEqual(P.collect({ today: "2026-12-19", horizon: 30, lang: "en", readJSON: read({ v: 1, at }) }), []);
+  const rows = P.collect({ today: "2026-12-20", horizon: 30, lang: "el", readJSON: read({ v: 1, at }) });
+  assert.deepEqual(rows, [{ id: "pw-year", due: "2026-12-20", title: "Ώρα για τον ετήσιο έλεγχο των κωδικών", kind: "task", target: { check: true } }]);
+  assert.deepEqual(P.collect({ today: "2026-12-20", horizon: 30, lang: "en", readJSON: read(null) }), []);
+  const src = fs.readFileSync(path.join(ROOT, "passwords", "pmapp.js"), "utf8");
+  assert.match(src, /function checkDialog\(\) \{\s*markChecked\(\);/, "opening the check starts the next year");
+  assert.match(src, /localStorage\.removeItem\(CHECKED_KEY\)/, "deleting the vault forgets it");
+  let opened = null;
+  P.open({ check: true }, { __orosOpenAt: (a, tg) => { opened = [a, tg]; } });
+  assert.deepEqual(opened, ["passwords", { check: true }]);
 });
 
 test("Passwords writes the list only when turned on, removes it when off, never syncs it", () => {

@@ -26,7 +26,7 @@ const P = new Function("crypto",
   block("  // ---------- 2. Random", "  // ---------- 7. Storage") +
   "\nreturn { SIZES, NCOL, MAX_SEED, MAX_NAME, PAL_IDS, PALETTES, OROS_FALLBACK, hash32, randomSeed," +
   " toHex, darken, faceColors, faceParts, genFace, normFace, faceGrid, sameFace, faceSvg, exportPx," +
-  " normItem, mergePixel, newId, shelf, toNetizen };")(require("crypto").webcrypto);
+  " normItem, mergePixel, newId, shelf, toNetizen, blinkGrid, blinkFrames };")(require("crypto").webcrypto);
 
 const SEEDS = ["chris", "Χρήστος", "a", "orOS", "pixel-42", "🙂", "zzzzzzzz", "The quick brown fox"];
 for (let i = 0; i < 200; i++) SEEDS.push("s" + i);
@@ -236,4 +236,19 @@ test("Use in Netizen ID: 12×12 resample keeps the face symmetric and the colour
       if (n === 12) assert.equal(a.px, P.faceGrid(f), "12 → 12 is the same face");
     });
   });
+});
+
+test("blink: eye pixels close to shaded skin; the loop blinks twice", () => {
+  P.SIZES.forEach((n) => {
+    const g = P.genFace("blink-" + n, n);
+    assert.ok(g.includes("4"), "a seed face has eyes");
+    const shut = P.blinkGrid(g);
+    assert.equal(shut.length, g.length);
+    assert.ok(!shut.includes("4"));
+    for (let i = 0; i < g.length; i++) if (g[i] !== "4") assert.equal(shut[i], g[i]);
+    const fr = P.blinkFrames(g);
+    assert.deepEqual(fr.map((f) => f.d), [260, 12, 25, 12]);
+    assert.deepEqual(fr.map((f) => f.g === g), [true, false, true, false]);
+  });
+  assert.deepEqual(P.blinkFrames("0123"), [{ g: "0123", d: 100 }]);   // no eyes, no blink
 });
