@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.33.00: Χώρος για όλα τα δεδομένα των εφαρμογών σου</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.33.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Χώρος για όλα τα δεδομένα των εφαρμογών σου.&lt;/b&gt; Κάθε εφαρμογή κρατά πλέον τα δεδομένα της στη βάση δεδομένων της συσκευής αντί για τον μικρό κοινό χώρο του browser, οπότε δεν μπορεί πια να γεμίσει. Πριν μεταφερθεί οτιδήποτε, κρατήθηκε αντίγραφο για 30 ημέρες: από Ρυθμίσεις › Συσκευή μπορείς να το κατεβάσεις. Μια αποθήκευση λίγο πριν από επαναφόρτωση δεν χάνεται πια.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.33.00: Χώρος για όλα τα δεδομένα των εφαρμογών σου: Κάθε εφαρμογή κρατά πλέον τα δεδομένα της στη βάση δεδομένων της συσκευής αντί για τον μικρό κοινό χώρο του browser, οπότε δεν μπορεί πια να γεμίσει. Πριν μεταφερθεί οτιδήποτε, κρατήθηκε… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.32.00: Ασφάλεια δεδομένων</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.32.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ο Πίνακας παίρνει δεκαπέντε κάρτες του Χωριού.&lt;/b&gt; Γωνιά ακρόασης και πάγκος συσκευών (με σημείωμα δοκιμής μίας γραμμής προς το έργο), εγκρίσεις Gate που περιμένουν, η επόμενη δουλειά με οδηγίες διαδρομής, οι σημερινές αναρτήσεις με πρώτο το Instagram, το νεότερο απόκομμα τύπου, κυκλοφορίες, δρόμοι προς την κυκλοφορία, pull requests, η πύλη του καταστήματος, το επόμενο διάλειμμά σου, το ψυγείο με τα αυτοκόλλητα σημειώματά σου, η κλεψύδρα της εβδομάδας από το Timesheet, πίνακες ανακοινώσεων από το Kanban και έτοιμο υλικό. Οι παρακαταθήκες λένε επίσης πότε ένας τίτλος θέλει σύντομα ανατύπωση. Διαβάζουν τα ίδια αρχεία γραφείου με το Χωριό και δεν δείχνουν ποτέ ονόματα πελατών ή ποσά. Πρόσθεσέ τες από το &lt;code&gt;Προσαρμογή&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.07.00: Ο Πίνακας παίρνει δεκαπέντε κάρτες του Χωριού: Γωνιά ακρόασης και πάγκος συσκευών (με σημείωμα δοκιμής μίας γραμμής προς το έργο), εγκρίσεις Gate που περιμένουν, η επόμενη δουλειά με οδηγίες διαδρομής, οι σημερινές αναρτήσεις με πρώτο το… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.06.00: Πίνακας: Πάγκος έργων</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.06.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: Πάγκος έργων.&lt;/b&gt; Μια νέα κάρτα δείχνει τα τραγούδια και τα μέρη audiobook στο Studio, τα βίντεο στο Montage, τα έγγραφα στο Layout και τα κείμενα στο Writer, τα νεότερα πρώτα, με τη διάρκεια, τις σελίδες ή τις λέξεις τους, πότε τα δούλεψες τελευταία και αν είναι σε εξέλιξη, σε αναμονή ή άδεια. Μια γραμμή ανοίγει το έργο στην εφαρμογή του. Στα μεγάλα μεγέθη ακολουθεί ένα ράφι μουσικής: κάθε audiobook, τα τραγούδια σου, και κάθε βίντεο με μουσική. Δείχνει μόνο ονόματα, ώρες και αριθμούς, και κρύβεται κατά την Ευαίσθητη εργασία. Το Claude διαβάζει την ίδια λίστα μέσω του orOS Gate (&lt;code&gt;projects_bench&lt;/code&gt;), και με το orOS κλειστό.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.06.00: Πίνακας: Πάγκος έργων: Μια νέα κάρτα δείχνει τα τραγούδια και τα μέρη audiobook στο Studio, τα βίντεο στο Montage, τα έγγραφα στο Layout και τα κείμενα στο Writer, τα νεότερα πρώτα, με τη διάρκεια, τις σελίδες ή τις λέξεις τους, πότε τα… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

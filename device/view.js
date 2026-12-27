@@ -77,6 +77,8 @@
       "s.persistAsk": "Ask for protection",
       "s.persistDenied": "The browser declined. Installing orOS as an app usually helps.",
       "s.persistOk": "Storage is now protected",
+      "s.bak": "Copy of the app data from before it moved into this device's database: {n} items, kept until {date}.",
+      "s.bakGet": "Download the copy", "s.bakNone": "Nothing to download",
       "s.ls": "App data (local storage)", "s.idb": "Databases (Files, wallpaper)",
       "s.caches": "Offline copies and caches", "s.sw": "Service worker",
       "s.lsLimit": "{p}% of the usual browser limit (approximate)",
@@ -166,6 +168,8 @@
       "s.persistAsk": "Ζήτα προστασία",
       "s.persistDenied": "Ο browser αρνήθηκε. Συνήθως βοηθά η εγκατάσταση του orOS ως εφαρμογή.",
       "s.persistOk": "Ο χώρος προστατεύεται πλέον",
+      "s.bak": "Αντίγραφο των δεδομένων εφαρμογών από πριν μεταφερθούν στη βάση δεδομένων της συσκευής: {n} στοιχεία, κρατιέται μέχρι {date}.",
+      "s.bakGet": "Λήψη του αντιγράφου", "s.bakNone": "Δεν υπάρχει κάτι για λήψη",
       "s.ls": "Δεδομένα εφαρμογών (local storage)", "s.idb": "Βάσεις δεδομένων (Αρχεία, φόντο)",
       "s.caches": "Offline αντίγραφα και cache", "s.sw": "Service worker",
       "s.lsLimit": "{p}% του συνηθισμένου ορίου του browser (κατά προσέγγιση)",
@@ -497,9 +501,40 @@
         }
       }
       fill("b-storage", nodes);
+      renderBackups();
       report.storage = rows;
       renderApps(appRows);
     });
+  }
+
+  // SY-IDB Wave B: the copy i18n.js kept of each app's data before it
+  // left localStorage (30 days). Only downloaded, never put back here:
+  // the person decides what to do with it (a JSON file, key -> text).
+  function renderBackups() {
+    var p = parentWin(), as = null;
+    try { as = (p && p.__orosAS) || window.__orosAS; } catch (e) { as = null; }
+    if (!as || typeof as.backups !== "function") return;
+    as.backups().then(function (list) {
+      var host = $("b-storage");
+      if (!host || !list || !list.length) return;
+      var until = new Date(list[list.length - 1].at + 30 * 86400000);
+      var line = el("p", "hint", t("s.bak", { n: num(list.length, 0), date: until.toLocaleDateString(LOCALE) }));
+      var b = el("button", "btn dv-small", t("s.bakGet"));
+      b.type = "button";
+      b.addEventListener("click", function () {
+        as.backups().then(function (all) {
+          if (!all.length) { showToast(t("s.bakNone")); return; }
+          var out = { kind: "oros-appstore-backup", v: 1, made: new Date().toISOString(), items: all };
+          var url = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
+          var a = document.createElement("a");
+          a.href = url; a.download = "orOS-app-data-before-move-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+        });
+      });
+      host.appendChild(line);
+      host.appendChild(b);
+    }, function () {});
   }
 
   function renderApps(lsRows) {
