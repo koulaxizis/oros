@@ -884,8 +884,12 @@
       out.rt = R.mergeRt(a.rt, b.rt);
       out.rr = R.mergeRr(a.rr, b.rr, out.rt);
       out.rp = better(R.normPause(a.rp), R.normPause(b.rp)) || { m: 0, on: 0 };
+      var rs = R.mergeSeeded ? R.mergeSeeded(a.rs, b.rs) : null;   // RT-START: defaults put in
+      if (rs) out.rs = rs;
+      var rpv = R.normRpv ? better(R.normRpv(a.rpv), R.normRpv(b.rpv)) : null;   // RT-START: routines' AI service
+      if (rpv) out.rpv = rpv;
     } else {
-      ["rt", "rr", "rp"].forEach(function (k) { var v = isObj(a[k]) ? a[k] : isObj(b[k]) ? b[k] : null; if (v) out[k] = v; });
+      ["rt", "rr", "rp", "rs", "rpv"].forEach(function (k) { var v = isObj(a[k]) ? a[k] : isObj(b[k]) ? b[k] : null; if (v) out[k] = v; });
     }
     return out;
   }

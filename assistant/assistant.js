@@ -171,7 +171,6 @@
       "rt.f.pf": "May read Printful (the store in Connected services, read only)",
       "rt.f.sb": "May read your sites through Site Bridge (the Hub's read tools only)",
       "rt.f.prov": "AI service",
-      "rt.f.provAuto": "The assistant's own choice",
       "rt.f.local": "May use a model on this computer",
       "rt.f.rounds": "Rounds of tool use at most",
       "rt.f.tok": "Tokens per run at most",
@@ -226,6 +225,21 @@
       "rt.ask.goText": "Go ahead: {title}",
       "rt.nWait": "Routine needs you: {name}",
       "rt.nWaitBody": "{n} card(s) wait for your answer in its conversation.",
+      "rt.tpl": "From a template",
+      "rt.tplTitle": "Ready-made routines",
+      "rt.tplIntro": "These routines are already in your list, switched off. Here you put back one you deleted, or make another from the same template: check its time and apps, then save. Each one has a monthly token limit and stays off until you turn it on.",
+      "rt.tplAdd": "Use",
+      "rt.tplHave": "Added already",
+      "rt.f.quiet": "Notify me only when something needs me",
+      "rt.pv": "AI service for routines",
+      "rt.pv.hint": "Used by every routine that does not name its own service. A model on your own devices costs nothing and keeps your data with you; free services have daily limits; a paid service (Claude, ChatGPT…) is charged to your own key.",
+      "rt.pv.auto": "The assistant's own choice",
+      "rt.pv.free": "Only my own devices and free services",
+      "rt.pv.g.local": "On your own devices",
+      "rt.pv.g.free": "Free services",
+      "rt.pv.g.paid": "Paid services (your own key)",
+      "rt.f.provDef": "As set for all routines",
+      "rt.noFree": "No model on your own devices and no free service is set up here, and routines may use only those. Set one up, or pick another service under AI service for routines.",
       "chats.synced": "Synced to your devices (encrypted)",
       "chats.off": "History is off: conversations are not kept",
       "who": "{name} · {model}", "who.to": "Sent to {host}",
@@ -1047,7 +1061,6 @@
       "rt.f.pf": "Μπορεί να διαβάζει το Printful (το κατάστημα στις Συνδεδεμένες υπηρεσίες, μόνο ανάγνωση)",
       "rt.f.sb": "Μπορεί να διαβάζει τα sites σου μέσω Site Bridge (μόνο τα εργαλεία ανάγνωσης του Hub)",
       "rt.f.prov": "Υπηρεσία AI",
-      "rt.f.provAuto": "Ό,τι επιλέγει ο βοηθός",
       "rt.f.local": "Μπορεί να χρησιμοποιεί μοντέλο σε αυτόν τον υπολογιστή",
       "rt.f.rounds": "Το πολύ γύροι με εργαλεία",
       "rt.f.tok": "Το πολύ tokens ανά εκτέλεση",
@@ -1102,6 +1115,21 @@
       "rt.ask.goText": "Προχώρα: {title}",
       "rt.nWait": "Η ρουτίνα σε χρειάζεται: {name}",
       "rt.nWaitBody": "{n} κάρτα(-ες) περιμένουν απάντηση στη συζήτησή της.",
+      "rt.tpl": "Από πρότυπο",
+      "rt.tplTitle": "Έτοιμες ρουτίνες",
+      "rt.tplIntro": "Αυτές οι ρουτίνες είναι ήδη στη λίστα σου, σβηστές. Από εδώ ξαναβάζεις μία που έσβησες ή φτιάχνεις άλλη από το ίδιο πρότυπο: έλεγξε την ώρα και τις εφαρμογές και αποθήκευσε. Καθεμία έχει όριο tokens τον μήνα και μένει σβηστή μέχρι να την ανάψεις.",
+      "rt.tplAdd": "Χρήση",
+      "rt.tplHave": "Υπάρχει ήδη",
+      "rt.f.quiet": "Ειδοποίησέ με μόνο όταν κάτι με χρειάζεται",
+      "rt.pv": "Υπηρεσία AI για τις ρουτίνες",
+      "rt.pv.hint": "Τη χρησιμοποιεί κάθε ρουτίνα που δεν ορίζει δική της. Ένα μοντέλο στις δικές σου συσκευές δεν κοστίζει τίποτα και τα δεδομένα μένουν σε σένα· οι δωρεάν υπηρεσίες έχουν ημερήσια όρια· μια πληρωμένη (Claude, ChatGPT…) χρεώνεται στο δικό σου κλειδί.",
+      "rt.pv.auto": "Η επιλογή του βοηθού",
+      "rt.pv.free": "Μόνο οι συσκευές μου και δωρεάν υπηρεσίες",
+      "rt.pv.g.local": "Στις δικές σου συσκευές",
+      "rt.pv.g.free": "Δωρεάν υπηρεσίες",
+      "rt.pv.g.paid": "Πληρωμένες υπηρεσίες (δικό σου κλειδί)",
+      "rt.f.provDef": "Όπως ορίζεται για όλες τις ρουτίνες",
+      "rt.noFree": "Δεν έχει ρυθμιστεί εδώ μοντέλο στις συσκευές σου ούτε δωρεάν υπηρεσία, και οι ρουτίνες μπορούν να χρησιμοποιούν μόνο αυτά. Ρύθμισε ένα, ή διάλεξε άλλη υπηρεσία στην Υπηρεσία AI για τις ρουτίνες.",
       "chats.synced": "Συγχρονίζονται στις συσκευές σου (κρυπτογραφημένα)",
       "chats.off": "Το ιστορικό είναι κλειστό: οι συζητήσεις δεν κρατιούνται",
       "who": "{name} · {model}", "who.to": "Στέλνεται στο {host}",
@@ -14140,6 +14168,21 @@
       saveData();
       draw();
     });
+    // RT-START: the AI service for every routine that names none
+    label(dlg, "rt-pv", t("rt.pv"));
+    var pv = el("select", "dlg-input");
+    pv.id = "rt-pv";
+    var pv0 = el("option", "", t("rt.pv.auto")); pv0.value = ""; pv.appendChild(pv0);
+    var pv1 = el("option", "", t("rt.pv.free")); pv1.value = "free"; pv.appendChild(pv1);
+    var pvNow = data.rpv && data.rpv.prov || "";
+    rtProvOptions(pv, pvNow === "free" ? "" : pvNow);
+    pv.value = pvNow;
+    pv.addEventListener("change", function () {
+      data.rpv = { m: Math.max(Date.now(), (data.rpv && data.rpv.m || 0) + 1), prov: pv.value };
+      saveData();
+    });
+    dlg.appendChild(pv);
+    dlg.appendChild(el("p", "hint", t("rt.pv.hint")));
     var list = el("div", "rt-list");
     dlg.appendChild(list);
     function draw() {
@@ -14186,6 +14229,10 @@
     draw();
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    acts.appendChild(button(t("rt.tpl"), "", function () {   // RT-START
+      if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
+      routineTemplates();
+    }));
     acts.appendChild(button(t("rt.new"), "primary", function () {
       if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
       routineEdit(null);
@@ -14195,10 +14242,94 @@
     dlg.showModal();
   }
 
-  // The editor of one routine (null = a new one).
-  function routineEdit(r0) {
-    var r = r0 ? JSON.parse(JSON.stringify(r0)) : RT.normRoutine({ id: rtNewId(), name: "—", sched: { k: "day", h: 8, mi: 0 }, at: Date.now() });
-    if (!r0) r.name = "";
+  // RT-START: the services of a select, grouped by what they cost
+  // (C.provTier: 0-2 own devices, 3 free, 4 paid); only the ones set up
+  // here, plus keep (the value already chosen).
+  function rtProvOptions(sel, keep) {
+    var groups = [["local", [0, 1]], ["free", [3]], ["paid", [4]]];
+    groups.forEach(function (g) {
+      var og = el("optgroup");
+      og.label = t("rt.pv.g." + g[0]);
+      Object.keys(C.PROVIDERS).forEach(function (pid) {
+        if (g[1].indexOf(C.provTier(pid, data.provs && data.provs[pid])) < 0) return;
+        if (!provReady(pid) && pid !== keep) return;
+        var o = el("option", "", provName(pid)); o.value = pid; og.appendChild(o);
+      });
+      if (og.children.length) sel.appendChild(og);
+    });
+  }
+  // The service a routine runs with: its own, else the one for all
+  // routines; "free" = the first ready one on the person's own devices or
+  // free (in the order of use); "" = the assistant's choice; null = only
+  // free ones may be used and none is ready here.
+  function rtProvOf(r) {
+    if (r.prov) return r.prov;
+    var d = data.rpv && data.rpv.prov || "";
+    if (d !== "free") return d;
+    var pick = C.chainOrder(data).filter(function (p) {
+      var tier = C.provTier(p, data.provs && data.provs[p]);
+      return (tier <= 1 || tier === 3) && provReady(p);
+    });
+    return pick.length ? pick[0] : null;
+  }
+
+  // RT-START (Chris 2026-12-27): the ready-made routines are there by
+  // default, switched off; each one only once per person (rs, synced),
+  // so one they deleted does not come back.
+  function rtSeed() {
+    if (!RT || typeof RT.seedTemplates !== "function") return;
+    try {
+      var sd = RT.seedTemplates(data.rt, data.rs, LANG, Date.now());
+      if (!sd.rs || (data.rs && sd.rs.keys.length === (data.rs.keys || []).length)) return;
+      data.rt = sd.rt;
+      data.rs = sd.rs;
+      saveData();
+    } catch (e) {}
+  }
+
+  // RT-START: the ready-made routines; Use fills in a new routine's
+  // editor (saved switched off, like every template).
+  function routineTemplates() {
+    var dlg = makeDialog("as-rt-tpl");
+    dlg.classList.add("rt-dlg");
+    dlg.appendChild(el("div", "dlg-title", t("rt.tplTitle")));
+    dlg.appendChild(el("p", "hint", t("rt.tplIntro")));
+    var have = {};
+    rtList().forEach(function (r) { if (r.tpl) have[r.tpl] = 1; });
+    var list = el("div", "rt-list");
+    RT.TEMPLATES.forEach(function (tp) {
+      var L = LANG === "el" ? "el" : "en";
+      var row = el("div", "rt-row rt-tpl");
+      var head = el("div", "rt-head");
+      head.appendChild(el("span", "rt-name", tp.name[L]));
+      row.appendChild(head);
+      row.appendChild(el("div", "rt-sched", rtSchedText(RT.normSched(tp.sched))));
+      row.appendChild(el("p", "rt-about", tp.about[L]));
+      var acts = el("div", "rt-acts");
+      if (have[tp.key]) acts.appendChild(el("span", "rt-stat", t("rt.tplHave")));
+      acts.appendChild(button(t("rt.tplAdd"), have[tp.key] ? "" : "primary", function () {
+        if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
+        var pre = RT.fromTemplate(tp.key, L, rtNewId(), Date.now());
+        if (!pre) return;
+        dlg.close();
+        routineEdit(null, pre);
+      }));
+      row.appendChild(acts);
+      list.appendChild(row);
+    });
+    dlg.appendChild(list);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  // The editor of one routine (null = a new one; pre = a new one filled
+  // in from a template, RT-START).
+  function routineEdit(r0, pre) {
+    var r = r0 ? JSON.parse(JSON.stringify(r0)) : pre || RT.normRoutine({ id: rtNewId(), name: "—", sched: { k: "day", h: 8, mi: 0 }, at: Date.now() });
+    if (!r0 && !pre) r.name = "";
     var dlg = makeDialog("as-rt-edit");
     dlg.classList.add("rt-dlg");
     dlg.appendChild(el("div", "dlg-title", t("rt.editTitle")));
@@ -14294,10 +14425,8 @@
     if (sbrMem || sb) checkbox(dlg, "rt-sb", t("rt.f.sb"), !!sb, function (v) { sb = v ? 1 : 0; });   // AS-SBR
     // Service, budgets, device
     var prov = field("rt-prov", t("rt.f.prov"), el("select", "dlg-input"));
-    var o0 = el("option", "", t("rt.f.provAuto")); o0.value = ""; prov.appendChild(o0);
-    Object.keys(C.PROVIDERS).filter(function (pid) { return provReady(pid) || pid === r.prov; }).forEach(function (pid) {
-      var o = el("option", "", provName(pid)); o.value = pid; prov.appendChild(o);
-    });
+    var o0 = el("option", "", t("rt.f.provDef")); o0.value = ""; prov.appendChild(o0);
+    rtProvOptions(prov, r.prov);   // RT-START: grouped by cost
     prov.value = r.prov;
     checkbox(dlg, "rt-local", t("rt.f.local"), !!local, function (v) { local = v ? 1 : 0; });
     var rounds = field("rt-rounds", t("rt.f.rounds"), input("number", r.rounds));
@@ -14319,6 +14448,8 @@
       var ox = el("option", "", r.dev); ox.value = r.dev; dev.appendChild(ox);
     }
     dev.value = r0 ? r.dev : me;
+    var quiet = r.q;
+    checkbox(dlg, "rt-quiet", t("rt.f.quiet"), !!quiet, function (v) { quiet = v ? 1 : 0; });   // RT-START
     checkbox(dlg, "rt-on", t("rt.f.on"), !!on, function (v) { on = v ? 1 : 0; });
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.cancel"), "", function () { dlg.close(); }));
@@ -14335,7 +14466,8 @@
         apps: appCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
         prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
-        cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0
+        cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0,
+        q: quiet ? 1 : 0, tpl: r.tpl
       });
       if (!next) { showToast(t("rt.needName")); name.focus(); return; }
       if (!next.text && !next.file) { showToast(t("rt.needWhat")); text.focus(); return; }
@@ -14505,11 +14637,12 @@
           var mLeft = job.manual ? -1 : RT.monthLeft(r, prev, now);   // AH-10
           rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve,
                     lim: mLeft >= 0 && mLeft < r.tok ? mLeft : r.tok, limM: mLeft >= 0 && mLeft < r.tok };
-          var keys = [data.set.prov, r.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
+          var keys = [data.set.prov, r.prov, data.rpv && data.rpv.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
           return Promise.all(keys.map(function (p) { return loadKey(p).catch(function () {}); })).then(function () {
-            var keep = false;
+            var keep = false, rp = rtProvOf(r);   // RT-START: the routine's, else the one for all routines
             fbUse = "";
-            if (r.prov && C.PROVIDERS[r.prov] && provReady(r.prov)) { fbUse = r.prov === data.set.prov ? "" : r.prov; keep = true; }
+            if (rp === null) { c.msgs.push({ r: "note", kind: "err", text: t("rt.noFree") }); rtEnd(c); return; }
+            if (rp && C.PROVIDERS[rp] && provReady(rp)) { fbUse = rp === data.set.prov ? "" : rp; keep = true; }
             if (!keep && !ready()) { c.msgs.push({ r: "note", kind: "err", text: t("ph.noSetup") }); rtEnd(c); return; }
             runTurn(c, 0, keep);
           });
@@ -14633,7 +14766,8 @@
     saveChat(c);
     rtBroadcast(c.id);
     var waiting = x.asks ? Math.min(x.asks, RT.ASK_MAX) : 0;
-    rtNotice("rt:" + String(x.job.key || x.r.id).slice(0, 200),
+    // RT-START: a quiet routine says nothing when nothing needs the owner
+    if (RT.wantsNotice(rtGet(x.r.id) || x.r, { ok: ok, stopped: stopped, asks: waiting })) rtNotice("rt:" + String(x.job.key || x.r.id).slice(0, 200),
              t(stopped ? "rt.nStop" : waiting ? "rt.nWait" : ok ? "rt.nOk" : "rt.nFail", { name: x.r.name }),
              waiting ? t("rt.nWaitBody", { n: waiting }) : t("rt.nBody"), c.id);
     x.resolve({ ok: ok, why: why });
@@ -15450,6 +15584,7 @@
   function boot() {
     load();
     loadPrefs();
+    rtSeed();
     sysAIWatch();
     applyI18n();
     wire();

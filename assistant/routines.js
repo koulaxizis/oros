@@ -53,6 +53,7 @@
   var ID_RE = /^r[a-z0-9]{6,24}$/;
   var APP_RE = /^[a-z][a-z0-9-]{0,39}$/;
   var DEV_RE = /^[a-z0-9]{4,40}$/;
+  var TPL_RE = /^[a-z][a-z0-9-]{0,39}$/;
 
   function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
   function stamp(v) { return typeof v === "number" && isFinite(v) && v > 0 ? Math.floor(v) : 0; }
@@ -162,6 +163,8 @@
       cmp: line(x.cmp, PATH_MAX),           // AH-PK-3: folder of Claude's reports on the same job
       kb: line(x.kb, 80),                   // AH-PWaymark-5: Kanban board for hand-off cards
       kbc: line(x.kbc, 80),                 //   and its column (e.g. "For Claude")
+      q: x.q === 1 ? 1 : 0,                 // RT-START: the end notice only when something needs the owner
+      tpl: typeof x.tpl === "string" && TPL_RE.test(x.tpl) ? x.tpl : "",   // RT-START: made from this template
       at: stamp(x.at)                       // created
     };
   }
@@ -223,6 +226,14 @@
     return out;
   }
   function normPause(x) { return isObj(x) ? { m: stamp(x.m), on: x.on ? 1 : 0 } : null; }
+  // RT-START: the AI service every routine uses unless it names its own
+  // (rpv, synced): "" = the assistant's own choice, "free" = only a model
+  // on the person's own devices or a free service, or one service's id.
+  function normRpv(x) {
+    if (!isObj(x)) return null;
+    var p = line(x.prov, 40);
+    return { m: stamp(x.m), prov: p === "free" || /^[a-z][a-z0-9]{1,30}$/.test(p) ? p : "" };
+  }
 
   // ---------- Schedule (device-local time) ----------
   function ymdhm(t) {
@@ -352,6 +363,14 @@
   // FAIL_STOP failures in a row → the routine pauses itself.
   function shouldStop(run) { run = normRun(run); return !!(run && run.st === "fail" && run.n >= FAIL_STOP); }
 
+  // RT-START: does the end of a run send a notice? A quiet routine (q)
+  // only when it left a card, did not finish or paused itself.
+  function wantsNotice(r, o) {
+    o = isObj(o) ? o : {};
+    if (!r || !r.q) return true;
+    return !o.ok || !!o.stopped || (o.asks | 0) > 0;
+  }
+
   // ---------- What the model is told ----------
   // The routine's instructions go to the model as the person's message
   // of that run, framed so the model knows nobody is watching and what
@@ -383,6 +402,8 @@
         parts.push("No report from Claude was found in " + r.cmp + "; say so in one line at the end of your report.");
       }
     }
+    // RT-START: quiet routines tell the owner only when something needs them
+    if (r.q) parts.push("Nobody gets a notice for this run unless you leave a card with ask_owner (or, for something urgent, send notify_owner). Do that only when something really needs the owner; when all is fine, just write a short report.");
     if (r.text) parts.push("Instructions:\n\n" + r.text);
     return parts.join("\n\n");
   }
@@ -430,14 +451,196 @@
     return text ? { ok: true, text: text } : { ok: false };
   }
 
+  // ---------- RT-START: ready-made routines (Chris 2026-12-27) ----------
+  // Templates the person adds from Routines › From a template. Each one
+  // only fills in the editor: it is saved switched off, with the apps
+  // the person may let it read (the editor drops apps set to Never),
+  // and a monthly token limit. Texts in English and Greek; the routine
+  // keeps the words of the language it was added in.
+  // The words of the templates (pack languages fall back to English).
+  var TPL_STR = {
+    en: {
+      "morning.name": "Morning briefing",
+      "morning.about": "Every morning: today's agenda, what is late, birthdays, this month's spending and the weather.",
+      "morning.text": "Write my morning briefing for today, short enough to read in one minute:\n1. Today's events and tasks in time order (calendar, To-Do, Kanban cards due today), then what is late.\n2. Birthdays and other dates this week.\n3. This month's spending so far against last month at the same day (Budget).\n4. Today's weather where I live (one line, from the web).\n5. At most 3 numbered proposals, e.g. a task to move or a reminder to add.",
+      "evening.name": "End of the day",
+      "evening.about": "Every evening: what got done, what is left, and the first three things of tomorrow.",
+      "evening.text": "Close my day:\n1. What I finished today (tasks done, Kanban cards moved to done, hours in Timesheet, habits ticked).\n2. What was due today and is still open.\n3. Propose, as one numbered proposal, moving those open items to tomorrow or another day that is free in my calendar.\n4. The three things to start tomorrow with, from tomorrow's calendar and tasks.",
+      "week.name": "Weekly review",
+      "week.about": "Sunday evening: the week that passed, clashes next week, stuck cards and habits.",
+      "week.text": "Review my week:\n1. The week that ends today: what got done, hours worked, money in and out.\n2. Next week: events that overlap or leave no time to travel between them, and busy days.\n3. Kanban cards that have not moved for 14 days or more, by board.\n4. Habits: streaks kept and the ones that slipped.\n5. Numbered proposals for next week (at most 5).",
+      "renewals.name": "Renewals and expiry dates",
+      "renewals.about": "On the 1st: car tests and insurance, vaccines, contracts, domains and subscriptions that end soon.",
+      "renewals.text": "Find everything of mine that ends or must be renewed in the next 60 days: vehicle tests, insurance and service (Garage), pet vaccines (Pet care), contracts (CRM), domains, licences and subscriptions written in Calendar or Notes, and charges that repeat every month or year in Budget. Leave out what already has a reminder (an event in Calendar, a task in To-Do or an Automations rule). For each one without a reminder 30 and 7 days before, leave one card with ask_owner listing them, with the exact message to add those reminders.",
+      "spending.name": "Spending check",
+      "spending.about": "Monday: unusual spending, new repeating charges and lines without a category.",
+      "spending.text": "Check my Budget for last week:\n1. Categories where I spent clearly more than my average of the last three months.\n2. New charges that look like a subscription (the same payee and about the same amount every month), and subscriptions that went up.\n3. Lines without a category, with the category you would give each.\nIf you find something, leave one card with ask_owner with the list and the exact message to set those categories.",
+      "owed.name": "Who owes me",
+      "owed.about": "Monday: overdue invoices, CRM follow-ups and quotes with no answer, with a reminder draft.",
+      "owed.text": "Find money and answers I am waiting for: invoices past their due date and not paid, CRM follow-ups due this week, and quotes sent more than 14 days ago with no answer. Leave out partners whose label or note in CRM or Contacts says \"no reminders\". For each, write a short, polite reminder I could send (a draft only, never send it). Leave one card with ask_owner when there is anything.",
+      "receipts.name": "Receipts in the Scans folder",
+      "receipts.about": "When a photo or PDF lands in Drive/Scans: reads it and proposes the expense or the supplier's invoice.",
+      "receipts.text": "A new file landed in the watched folder. Read its text. If it is a receipt or an invoice, find the date, the shop or supplier, the total and the VAT, check Budget for the same payment (also a bank line of the same day and amount) so nothing is entered twice, and leave one card with ask_owner with the exact message to add it (as a Budget expense, or as a received invoice when it is a supplier's invoice). If it is something else, say in one line what it is.",
+      "meals.name": "Next week's meals",
+      "meals.about": "Friday: what in the pantry ends soon, a plan for next week and a shopping list.",
+      "meals.text": "Plan my meals for next week from my own recipes in Meal Planner: use first what in the pantry is close to its best-before day, keep quick recipes for the busy days in my calendar, and do not repeat a recipe of this week. Give the plan day by day and the shopping list of what is missing, then one card with ask_owner with the exact message to put that list in To-Do.",
+      "birthdays.name": "Birthdays and anniversaries",
+      "birthdays.about": "Monday: who has a birthday or name day this week, with a short wish to send.",
+      "birthdays.text": "Who has a birthday, name day or anniversary this week (Contacts and Calendar)? For each, write a short wish in the language I use with them (a draft only). When there is anyone, leave one card with ask_owner listing them, with the exact message to add a To-Do \"present for …\" where it fits.",
+      "news.name": "News digest",
+      "news.about": "Every morning: the new articles of Reader and new podcast episodes in ten lines.",
+      "news.text": "Sum up what is new since yesterday in my Reader feeds and my podcasts, in at most ten lines, most important first, each with a link to the item. Topics I care about most (change this line): books, music, technology. Reader folders to leave out (change this line): none.",
+      "home.name": "Home today",
+      "home.about": "Every morning: who does which chore, which plants need water, what is due at home.",
+      "home.text": "For today at home: whose turn it is for each chore (Chore Wheel), which plants need water or care today or are late (Plant care), and household tasks due today. When something is late, leave one card with ask_owner; otherwise a short report.",
+      "trip.name": "Before a trip",
+      "trip.about": "Each evening, only when a trip starts in 3 days: packing, weather, missing bookings and papers.",
+      "trip.text": "Look in Travel for a trip that starts in exactly 3 days. If there is none, write one line and stop. If there is one: what is left to pack, the weather forecast at the destination for those days (from the web), bookings or papers that the itinerary names but no file or note holds, and events in my calendar during the trip that clash with it. Leave one card with ask_owner with what needs me.",
+      "health.name": "orOS check-up",
+      "health.about": "Sunday: Automations rules that failed or were skipped, the Trash and the biggest folders. Silent when all is fine.",
+      "health.text": "Check what you can read of my orOS: Automations rules whose recent runs were skipped or did not work, and on the orOS disk the Trash and the folders that grew the most. When something needs me (a rule that keeps failing, a Trash or folder that is very big), leave one card with ask_owner; otherwise write one line that all is fine.",
+      "sales.name": "Today's sales",
+      "sales.about": "Every evening: orders and sales of the online shop, and stock under its limit.",
+      "sales.text": "For my online shop today: number of orders and sales, the best sellers, orders waiting for me (on hold, to ship), and products whose stock is at or under their limit in Stock or the shop. Name orders by number only, never a customer's name or details. Leave one card with ask_owner for orders that wait or products to reorder.",
+      "pattern.name": "My month's pattern (on this computer)",
+      "pattern.about": "On the 1st, with a model on this computer only: what goes together with your good days.",
+      "pattern.text": "Look at last month in the apps you may read (Mood, Habits, Water, Workouts, Health): which habits, workouts, water or sleep went together with my good days and which with the bad ones. Write it kindly and briefly, at most 5 lines and 3 ideas for this month. This is not medical advice; say so in one line when health data is part of it."
+    },
+    el: {
+      "morning.name": "Πρωινή ενημέρωση",
+      "morning.about": "Κάθε πρωί: η ατζέντα της ημέρας, ό,τι καθυστερεί, γενέθλια, τα έξοδα του μήνα και ο καιρός.",
+      "morning.text": "Γράψε την πρωινή μου ενημέρωση για σήμερα, σύντομη ώστε να διαβάζεται σε ένα λεπτό:\n1. Τα γεγονότα και οι εργασίες της ημέρας με τη σειρά της ώρας (Ημερολόγιο, Εργασίες, κάρτες Kanban που λήγουν σήμερα), μετά ό,τι καθυστερεί.\n2. Γενέθλια και άλλες ημερομηνίες της εβδομάδας.\n3. Τα έξοδα του μήνα ως τώρα σε σχέση με τον προηγούμενο μήνα την ίδια μέρα (Έσοδα & Έξοδα).\n4. Ο καιρός σήμερα εκεί που μένω (μία γραμμή, από το web).\n5. Το πολύ 3 αριθμημένες προτάσεις, π.χ. μια εργασία να μετακινηθεί ή μια υπενθύμιση να μπει.",
+      "evening.name": "Κλείσιμο ημέρας",
+      "evening.about": "Κάθε βράδυ: τι έγινε, τι έμεινε και τα τρία πρώτα του αύριο.",
+      "evening.text": "Κλείσε τη μέρα μου:\n1. Τι τελείωσα σήμερα (εργασίες, κάρτες Kanban που πήγαν στο τέλος, ώρες στις Ώρες εργασίας, συνήθειες).\n2. Τι έληγε σήμερα και είναι ακόμα ανοιχτό.\n3. Πρότεινε, σε μία αριθμημένη πρόταση, να πάνε αυτά στο αύριο ή σε άλλη μέρα που είναι ελεύθερη στο ημερολόγιό μου.\n4. Τα τρία πράγματα να ξεκινήσω αύριο, από το αυριανό ημερολόγιο και τις εργασίες.",
+      "week.name": "Εβδομαδιαία ανασκόπηση",
+      "week.about": "Κυριακή βράδυ: η εβδομάδα που πέρασε, συγκρούσεις της επόμενης, κολλημένες κάρτες και συνήθειες.",
+      "week.text": "Κάνε ανασκόπηση της εβδομάδας μου:\n1. Η εβδομάδα που κλείνει σήμερα: τι έγινε, ώρες δουλειάς, έσοδα και έξοδα.\n2. Η επόμενη εβδομάδα: γεγονότα που πέφτουν το ένα πάνω στο άλλο ή δεν αφήνουν χρόνο για μετακίνηση, και οι φορτωμένες μέρες.\n3. Κάρτες Kanban που δεν κουνήθηκαν 14 μέρες ή παραπάνω, ανά πίνακα.\n4. Συνήθειες: ποια σερί κρατήθηκαν και ποια χάθηκαν.\n5. Αριθμημένες προτάσεις για την επόμενη εβδομάδα (το πολύ 5).",
+      "renewals.name": "Λήξεις και ανανεώσεις",
+      "renewals.about": "Την 1η του μήνα: ΚΤΕΟ και ασφάλειες, εμβόλια, συμβόλαια, domains και συνδρομές που λήγουν σύντομα.",
+      "renewals.text": "Βρες ό,τι δικό μου λήγει ή θέλει ανανέωση τις επόμενες 60 μέρες: ΚΤΕΟ, ασφάλειες και σέρβις (Γκαράζ), εμβόλια (Βιβλιάριο κατοικιδίου), συμβόλαια (CRM), domains, άδειες και συνδρομές γραμμένες στο Ημερολόγιο ή στις Σημειώσεις, και χρεώσεις που επαναλαμβάνονται κάθε μήνα ή χρόνο στα Έσοδα & Έξοδα. Άφησε έξω ό,τι έχει ήδη υπενθύμιση (γεγονός στο Ημερολόγιο, εργασία στις Εργασίες ή κανόνα στα Automations). Για όσα δεν έχουν υπενθύμιση 30 και 7 μέρες πριν, άφησε μία κάρτα με ask_owner που τα απαριθμεί, με το ακριβές μήνυμα για να μπουν οι υπενθυμίσεις.",
+      "spending.name": "Έλεγχος εξόδων",
+      "spending.about": "Δευτέρα: ασυνήθιστα έξοδα, νέες επαναλαμβανόμενες χρεώσεις και γραμμές χωρίς κατηγορία.",
+      "spending.text": "Έλεγξε τα Έσοδα & Έξοδα της περασμένης εβδομάδας:\n1. Κατηγορίες όπου ξόδεψα αισθητά περισσότερα από τον μέσο όρο των τριών τελευταίων μηνών.\n2. Νέες χρεώσεις που μοιάζουν με συνδρομή (ίδιος δικαιούχος και περίπου ίδιο ποσό κάθε μήνα), και συνδρομές που ακρίβυναν.\n3. Γραμμές χωρίς κατηγορία, με την κατηγορία που θα έβαζες σε καθεμία.\nΑν βρεις κάτι, άφησε μία κάρτα με ask_owner με τη λίστα και το ακριβές μήνυμα για να μπουν οι κατηγορίες.",
+      "owed.name": "Ποιος μου χρωστάει",
+      "owed.about": "Δευτέρα: εκπρόθεσμα τιμολόγια, follow-ups του CRM και προσφορές χωρίς απάντηση, με πρόχειρο υπενθύμισης.",
+      "owed.text": "Βρες χρήματα και απαντήσεις που περιμένω: τιμολόγια που πέρασαν τη λήξη τους απλήρωτα, follow-ups του CRM αυτής της εβδομάδας και προσφορές που στάλθηκαν πριν από 14 μέρες και πάνω χωρίς απάντηση. Άφησε έξω συνεργάτες με ετικέτα ή σημείωση «χωρίς υπενθυμίσεις» στο CRM ή στις Επαφές. Για το καθένα γράψε μια σύντομη, ευγενική υπενθύμιση που θα μπορούσα να στείλω (μόνο πρόχειρο, ποτέ αποστολή). Άφησε μία κάρτα με ask_owner όταν υπάρχει κάτι.",
+      "receipts.name": "Αποδείξεις στον φάκελο Scans",
+      "receipts.about": "Όταν μπει φωτογραφία ή PDF στο Drive/Scans: το διαβάζει και προτείνει το έξοδο ή το τιμολόγιο προμηθευτή.",
+      "receipts.text": "Ένα νέο αρχείο μπήκε στον φάκελο. Διάβασε το κείμενό του. Αν είναι απόδειξη ή τιμολόγιο, βρες ημερομηνία, κατάστημα ή προμηθευτή, σύνολο και ΦΠΑ, κοίτα στα Έσοδα & Έξοδα αν η ίδια πληρωμή υπάρχει ήδη (και γραμμή τράπεζας με ίδια μέρα και ποσό) ώστε να μη μπει δύο φορές, και άφησε μία κάρτα με ask_owner με το ακριβές μήνυμα για να καταχωρηθεί (έξοδο στα Έσοδα & Έξοδα, ή ληφθέν τιμολόγιο όταν είναι τιμολόγιο προμηθευτή). Αν είναι κάτι άλλο, πες σε μία γραμμή τι είναι.",
+      "meals.name": "Φαγητό της εβδομάδας",
+      "meals.about": "Παρασκευή: ό,τι λήγει στο ντουλάπι, πλάνο για την επόμενη εβδομάδα και λίστα αγορών.",
+      "meals.text": "Φτιάξε το πλάνο γευμάτων της επόμενης εβδομάδας από τις δικές μου συνταγές στο Πλάνο γευμάτων: πρώτα ό,τι στο ντουλάπι πλησιάζει τη λήξη του, γρήγορες συνταγές για τις φορτωμένες μέρες του ημερολογίου μου, και καμία συνταγή αυτής της εβδομάδας ξανά. Δώσε το πλάνο μέρα με τη μέρα και τη λίστα αγορών με ό,τι λείπει, και μετά μία κάρτα με ask_owner με το ακριβές μήνυμα για να μπει η λίστα στις Εργασίες.",
+      "birthdays.name": "Γενέθλια και επέτειοι",
+      "birthdays.about": "Δευτέρα: ποιος έχει γενέθλια ή γιορτή αυτή την εβδομάδα, με μια σύντομη ευχή.",
+      "birthdays.text": "Ποιος έχει γενέθλια, γιορτή ή επέτειο αυτή την εβδομάδα (Επαφές και Ημερολόγιο); Για τον καθένα γράψε μια σύντομη ευχή στη γλώσσα που μιλάμε (μόνο πρόχειρο). Όταν υπάρχει κάποιος, άφησε μία κάρτα με ask_owner που τους απαριθμεί, με το ακριβές μήνυμα για να μπει εργασία «δώρο για …» όπου ταιριάζει.",
+      "news.name": "Σύνοψη ειδήσεων",
+      "news.about": "Κάθε πρωί: τα νέα άρθρα του Reader και τα νέα επεισόδια podcast σε δέκα γραμμές.",
+      "news.text": "Σύνοψε τι νέο υπάρχει από χθες στις ροές του Reader και στα podcasts μου, σε δέκα γραμμές το πολύ, τα σημαντικότερα πρώτα, το καθένα με σύνδεσμο. Θέματα που με ενδιαφέρουν περισσότερο (άλλαξε αυτή τη γραμμή): βιβλία, μουσική, τεχνολογία. Φάκελοι του Reader που μένουν έξω (άλλαξε αυτή τη γραμμή): κανένας.",
+      "home.name": "Σπίτι σήμερα",
+      "home.about": "Κάθε πρωί: ποιος έχει ποια δουλειά, ποια φυτά θέλουν πότισμα, τι λήγει στο σπίτι.",
+      "home.text": "Για σήμερα στο σπίτι: ποιος έχει σειρά σε κάθε δουλειά (Ρόδα δουλειών), ποια φυτά θέλουν πότισμα ή φροντίδα σήμερα ή καθυστερούν (Φυτά), και οι δουλειές του σπιτιού που λήγουν σήμερα. Όταν κάτι καθυστερεί, άφησε μία κάρτα με ask_owner· αλλιώς μια σύντομη αναφορά.",
+      "trip.name": "Πριν το ταξίδι",
+      "trip.about": "Κάθε βράδυ, μόνο όταν ταξίδι ξεκινά σε 3 μέρες: βαλίτσα, καιρός, κρατήσεις και χαρτιά που λείπουν.",
+      "trip.text": "Κοίτα στα Ταξίδια για ταξίδι που ξεκινά σε ακριβώς 3 μέρες. Αν δεν υπάρχει, γράψε μία γραμμή και σταμάτα. Αν υπάρχει: τι μένει για τη βαλίτσα, η πρόγνωση του καιρού στον προορισμό για εκείνες τις μέρες (από το web), κρατήσεις ή χαρτιά που αναφέρει το πρόγραμμα αλλά δεν υπάρχουν σε αρχείο ή σημείωση, και γεγονότα του ημερολογίου στη διάρκεια του ταξιδιού που συγκρούονται. Άφησε μία κάρτα με ask_owner με ό,τι με χρειάζεται.",
+      "health.name": "Υγεία του orOS",
+      "health.about": "Κυριακή: κανόνες των Automations που απέτυχαν ή παραλείφθηκαν, ο Κάδος και οι μεγαλύτεροι φάκελοι. Σιωπή αν όλα είναι καλά.",
+      "health.text": "Έλεγξε ό,τι μπορείς να διαβάσεις από το orOS μου: κανόνες των Automations που οι πρόσφατες εκτελέσεις τους παραλείφθηκαν ή δεν δούλεψαν, και στον δίσκο του orOS τον Κάδο και τους φακέλους που μεγάλωσαν περισσότερο. Όταν κάτι με χρειάζεται (κανόνας που αποτυγχάνει ξανά και ξανά, Κάδος ή φάκελος πολύ μεγάλος), άφησε μία κάρτα με ask_owner· αλλιώς γράψε μία γραμμή ότι όλα είναι καλά.",
+      "sales.name": "Πωλήσεις ημέρας",
+      "sales.about": "Κάθε βράδυ: παραγγελίες και πωλήσεις του e-shop, και απόθεμα κάτω από το όριο.",
+      "sales.text": "Για το e-shop μου σήμερα: αριθμός παραγγελιών και πωλήσεις, τα πιο δημοφιλή, παραγγελίες που με περιμένουν (σε αναμονή, για αποστολή), και προϊόντα με απόθεμα στο όριο ή κάτω από αυτό στο Απόθεμα ή στο shop. Παραγγελίες μόνο με τον αριθμό τους, ποτέ όνομα ή στοιχεία πελάτη. Άφησε μία κάρτα με ask_owner για παραγγελίες που περιμένουν ή προϊόντα να ξαναπαραγγελθούν.",
+      "pattern.name": "Το μοτίβο του μήνα μου (σε αυτόν τον υπολογιστή)",
+      "pattern.about": "Την 1η του μήνα, μόνο με μοντέλο σε αυτόν τον υπολογιστή: τι συνδυάζεται με τις καλές σου μέρες.",
+      "pattern.text": "Κοίτα τον προηγούμενο μήνα στις εφαρμογές που μπορείς να διαβάσεις (Διάθεση, Συνήθειες, Νερό, Προπόνηση, Υγεία): ποιες συνήθειες, προπονήσεις, νερό ή ύπνος συνδυάστηκαν με τις καλές μου μέρες και ποιες με τις κακές. Γράψ' το ζεστά και σύντομα, το πολύ 5 γραμμές και 3 ιδέες για αυτόν τον μήνα. Δεν είναι ιατρική συμβουλή· πες το σε μία γραμμή όταν μετράνε στοιχεία υγείας."
+    }
+  };
+  var TEMPLATES = [
+    { key: "morning", sched: {k: "day", h: 7, mi: 30}, web: 1, mtok: 2000000, tok: 80000, rounds: 10, apps: ["calendar","todo","kanban","contacts","budget","habits","stickies","chores","travel","garage","plants"] },
+    { key: "evening", sched: {k: "day", h: 21, mi: 0}, mtok: 2000000, tok: 80000, rounds: 10, apps: ["calendar","todo","kanban","timesheet","habits"] },
+    { key: "week", sched: {k: "week", dow: [0], h: 18, mi: 0}, mtok: 1000000, tok: 150000, rounds: 14, apps: ["calendar","todo","kanban","habits","timesheet","budget"] },
+    { key: "renewals", sched: {k: "month", dom: 1, h: 9, mi: 0}, q: 1, mtok: 600000, tok: 120000, rounds: 14, apps: ["garage","petcare","crm","calendar","notes","budget","todo","automations"] },
+    { key: "spending", sched: {k: "week", dow: [1], h: 9, mi: 0}, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["budget"] },
+    { key: "owed", sched: {k: "week", dow: [1], h: 10, mi: 0}, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["invoices","crm","contacts"] },
+    { key: "receipts", sched: {k: "file", dir: "/Drive/Scans", pat: "*"}, q: 1, mtok: 600000, tok: 60000, rounds: 8, apps: ["files","budget","invoices"] },
+    { key: "meals", sched: {k: "week", dow: [5], h: 17, mi: 0}, mtok: 600000, tok: 80000, rounds: 10, apps: ["meals","todo","calendar"] },
+    { key: "birthdays", sched: {k: "week", dow: [1], h: 8, mi: 30}, q: 1, mtok: 400000, tok: 60000, rounds: 8, apps: ["contacts","calendar","todo"] },
+    { key: "news", sched: {k: "day", h: 8, mi: 0}, mtok: 2000000, tok: 120000, rounds: 10, apps: ["feeds","music"] },
+    { key: "home", sched: {k: "day", h: 8, mi: 15}, q: 1, mtok: 1000000, tok: 60000, rounds: 8, apps: ["chores","plants","household","todo"] },
+    { key: "trip", sched: {k: "day", h: 19, mi: 0}, web: 1, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["travel","calendar","todo","files"] },
+    { key: "health", sched: {k: "week", dow: [0], h: 11, mi: 0}, q: 1, mtok: 400000, tok: 80000, rounds: 10, apps: ["automations","files"] },
+    { key: "sales", sched: {k: "day", h: 22, mi: 0}, q: 1, mtok: 1000000, tok: 100000, rounds: 12, apps: ["shop","stock","invoices"] },
+    { key: "pattern", sched: {k: "month", dom: 1, h: 10, mi: 0}, prov: "local", local: 1, mtok: 400000, tok: 100000, rounds: 10, apps: ["mood","habits","water","fitness","health"] }
+  ];
+  TEMPLATES.forEach(function (tp) {
+    ["name", "about", "text"].forEach(function (f) {
+      tp[f] = { en: TPL_STR.en[tp.key + "." + f], el: TPL_STR.el[tp.key + "." + f] };
+    });
+  });
+  function templateKeys() { return TEMPLATES.map(function (x) { return x.key; }); }
+  // The id a template's default copy has on every device, so two devices
+  // that put the defaults in at once make the same routine, not two.
+  function templateId(key) { return "rtpl" + String(key || "").replace(/[^a-z0-9]/g, ""); }
+  // rs (synced): { m, keys: [template keys ever put in as defaults] }.
+  // Merged as a union, so a default the person deleted never comes back
+  // and a template added in a later version still arrives (off).
+  function normSeeded(x) {
+    if (!isObj(x)) return null;
+    var keys = [];
+    (Array.isArray(x.keys) ? x.keys : []).forEach(function (k) {
+      if (typeof k === "string" && TPL_RE.test(k) && keys.indexOf(k) < 0 && keys.length < 100) keys.push(k);
+    });
+    return { m: stamp(x.m), keys: keys.sort() };
+  }
+  function mergeSeeded(a, b) {
+    a = normSeeded(a); b = normSeeded(b);
+    if (!a) return b;
+    if (!b) return a;
+    return normSeeded({ m: Math.max(a.m, b.m), keys: a.keys.concat(b.keys) });
+  }
+  // RT-START (Chris 2026-12-27): every template is a default routine,
+  // switched off until the person turns it on; they change, delete or add
+  // what they like. → { rt, rs, added: n } with the templates not put in
+  // before (rs) added at m 1, so any change of the person's wins.
+  function seedTemplates(rt, rs, lang, now) {
+    rt = isObj(rt) ? rt : {};
+    rs = normSeeded(rs) || { m: 0, keys: [] };
+    var out = {}, added = 0, keys = rs.keys.slice();
+    Object.keys(rt).forEach(function (id) { out[id] = rt[id]; });
+    TEMPLATES.forEach(function (tp) {
+      if (keys.indexOf(tp.key) >= 0) return;
+      keys.push(tp.key);
+      var id = templateId(tp.key);
+      if (out[id]) return;
+      var r = fromTemplate(tp.key, lang, id, 1);
+      if (r) { r.at = stamp(now) || 1; out[id] = r; added++; }
+    });
+    if (keys.length === rs.keys.length) return { rt: rt, rs: rs, added: 0 };
+    return { rt: out, rs: normSeeded({ m: Math.max(stamp(now), rs.m + 1), keys: keys }), added: added };
+  }
+  // → the template's routine (switched off, not saved) in lang "en"/"el",
+  //   or null. id and now come from the caller.
+  function fromTemplate(key, lang, id, now) {
+    var tp = null;
+    TEMPLATES.forEach(function (x) { if (x.key === key) tp = x; });
+    if (!tp || !isId(id)) return null;
+    var L = lang === "el" ? "el" : "en";
+    return normRoutine({
+      id: id, m: stamp(now), at: stamp(now), name: tp.name[L], text: tp.text[L], sched: tp.sched,
+      apps: tp.apps, web: tp.web ? 1 : 0, q: tp.q ? 1 : 0, prov: tp.prov || "", local: tp.local ? 1 : 0,
+      rounds: tp.rounds || ROUNDS_DEF, tok: tp.tok || TOK_DEF, mtok: tp.mtok || 0, on: 0, tpl: tp.key
+    });
+  }
+
   var api = {
     RT_MAX: RT_MAX, NAME_MAX: NAME_MAX, TEXT_MAX: TEXT_MAX, ROUNDS_DEF: ROUNDS_DEF, ROUNDS_MAX: ROUNDS_MAX,
     TOK_DEF: TOK_DEF, MTOK_MAX: MTOK_MAX, skip: skip, monthOf: monthOf, monthUsed: monthUsed, monthAdd: monthAdd, monthLeft: monthLeft, CATCH_UP: CATCH_UP, RUN_STALE: RUN_STALE, RETRY: RETRY, FAIL_STOP: FAIL_STOP, NEVER: NEVER,
     isId: isId, chatIdOf: chatIdOf, normSched: normSched, normApps: normApps, normRoutine: normRoutine, normRun: normRun,
-    normPause: normPause, mergeRt: mergeRt, mergeRr: mergeRr, lastOcc: lastOcc, nextOcc: nextOcc, ymdhm: ymdhm,
+    normPause: normPause, normRpv: normRpv, mergeRt: mergeRt, mergeRr: mergeRr, lastOcc: lastOcc, nextOcc: nextOcc, ymdhm: ymdhm,
     FILE_DAY_MAX: FILE_DAY_MAX, normDir: normDir, normRefs: normRefs, REFS_MAX: REFS_MAX, fits: fits, filesDue: filesDue,
     due: due, claim: claim, finish: finish, fileDone: fileDone,
-    TOOLS: [TOOL_ASK, TOOL_NOTIFY], ASK_MAX: ASK_MAX, NOTE_MAX: NOTE_MAX, normAsk: normAsk, normNotify: normNotify, shouldStop: shouldStop, runPrompt: runPrompt
+    TOOLS: [TOOL_ASK, TOOL_NOTIFY], ASK_MAX: ASK_MAX, NOTE_MAX: NOTE_MAX, normAsk: normAsk, normNotify: normNotify, shouldStop: shouldStop, runPrompt: runPrompt,
+    wantsNotice: wantsNotice, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
+    templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosAssistRoutines = api;

@@ -253,3 +253,79 @@ test("wave 4: wiring (newest report, To Kanban opens Kanban's own form, Pause al
     assert.equal(as.split('"' + k + '":').length - 1, 2, k + " EN + EL");
   });
 });
+
+// RT-START (Chris 2026-12-27): ready-made routines, defaults, quiet notices,
+// the AI service for all routines.
+test("RT-START: 15 templates, both languages, all off, valid", function () {
+  var R = require("../assistant/routines.js");
+  assert.strictEqual(R.TEMPLATES.length, 15);
+  var keys = R.templateKeys();
+  assert.strictEqual(new Set(keys).size, 15);
+  R.TEMPLATES.forEach(function (tp) {
+    ["en", "el"].forEach(function (L) {
+      assert.ok(tp.name[L] && tp.about[L] && tp.text[L], tp.key + " " + L);
+      var r = R.fromTemplate(tp.key, L, R.templateId(tp.key), 5);
+      assert.ok(r && R.isId(r.id), tp.key);
+      assert.strictEqual(r.on, 0);
+      assert.strictEqual(r.tpl, tp.key);
+      assert.strictEqual(r.name, tp.name[L]);
+      assert.ok(r.mtok > 0, tp.key + " has a monthly limit");
+      assert.ok(r.apps.every(function (a) { return !R.NEVER[a]; }));
+    });
+  });
+  assert.strictEqual(R.fromTemplate("nope", "en", "rabcdefg", 1), null);
+  // the personal pattern runs only with a model on the person's computer
+  var pat = R.fromTemplate("pattern", "en", "rtplpattern", 1);
+  assert.strictEqual(pat.prov, "local");
+  assert.strictEqual(pat.local, 1);
+});
+
+test("RT-START: defaults go in once per person and a deleted one stays gone", function () {
+  var R = require("../assistant/routines.js");
+  var C = require("../assistant/core.js");
+  var s = R.seedTemplates({}, null, "el", 1000);
+  assert.strictEqual(s.added, 15);
+  assert.strictEqual(s.rs.keys.length, 15);
+  Object.keys(s.rt).forEach(function (id) { assert.strictEqual(s.rt[id].on, 0); assert.strictEqual(s.rt[id].m, 1); });
+  // the person deletes one and turns another on
+  var rt = JSON.parse(JSON.stringify(s.rt)), now = Date.now();
+  rt.rtplmorning = { id: "rtplmorning", m: now, del: 1 };
+  rt.rtplweek.on = 1; rt.rtplweek.m = now;
+  // a second device puts the defaults in too, before it synced
+  var other = R.seedTemplates({}, null, "en", 2000);
+  var merged = C.mergeAssist({ rt: rt, rs: s.rs }, { rt: other.rt, rs: other.rs });
+  assert.ok(merged.rt.rtplmorning.del, "the deletion wins");
+  assert.strictEqual(merged.rt.rtplweek.on, 1, "the person's change wins");
+  assert.strictEqual(merged.rs.keys.length, 15);
+  var again = R.seedTemplates(merged.rt, merged.rs, "el", 9000);
+  assert.strictEqual(again.added, 0);
+  assert.ok(again.rt.rtplmorning.del);
+  // a template added in a later version still arrives, off
+  var rs = { m: 1, keys: merged.rs.keys.filter(function (k) { return k !== "sales"; }) };
+  var rt2 = JSON.parse(JSON.stringify(merged.rt)); delete rt2.rtplsales;
+  var later = R.seedTemplates(rt2, rs, "en", 9000);
+  assert.strictEqual(later.added, 1);
+  assert.strictEqual(later.rt.rtplsales.on, 0);
+});
+
+test("RT-START: quiet routines notify only when something needs the owner", function () {
+  var R = require("../assistant/routines.js");
+  var q = R.normRoutine({ id: "rabcdefg", name: "x", text: "y", q: 1 });
+  var loud = R.normRoutine({ id: "rabcdefh", name: "x", text: "y" });
+  assert.strictEqual(R.wantsNotice(loud, { ok: true }), true);
+  assert.strictEqual(R.wantsNotice(q, { ok: true, asks: 0 }), false);
+  assert.strictEqual(R.wantsNotice(q, { ok: true, asks: 1 }), true);
+  assert.strictEqual(R.wantsNotice(q, { ok: false }), true);
+  assert.strictEqual(R.wantsNotice(q, { ok: true, stopped: true }), true);
+  assert.ok(/ask_owner/.test(R.runPrompt(q, {})));
+  assert.ok(!/Nobody gets a notice/.test(R.runPrompt(loud, {})));
+});
+
+test("RT-START: the AI service for all routines syncs, newer wins", function () {
+  var R = require("../assistant/routines.js");
+  var C = require("../assistant/core.js");
+  assert.deepStrictEqual(R.normRpv({ m: 3, prov: "free" }), { m: 3, prov: "free" });
+  assert.strictEqual(R.normRpv({ m: 3, prov: "<x>" }).prov, "");
+  var m = C.mergeAssist({ rpv: { m: 5, prov: "groq" } }, { rpv: { m: 9, prov: "free" } });
+  assert.strictEqual(m.rpv.prov, "free");
+});
