@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.27.00: Έτοιμες ρουτίνες στον Βοηθό</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.27.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Έτοιμες ρουτίνες στον Βοηθό.&lt;/b&gt; Είκοσι τέσσερις ρουτίνες είναι ήδη στις Ρουτίνες, σβηστές μέχρι να ανάψεις κάποια: πρωινή ενημέρωση, κλείσιμο ημέρας, εβδομαδιαία ανασκόπηση, λήξεις, έξοδα, ποιος σου χρωστάει, αποδείξεις, φαγητό, γενέθλια, ειδήσεις, σπίτι, ταξίδια, υγεία του orOS, πωλήσεις, το μοτίβο του μήνα σου, συνάντηση που έρχεται, δουλειά ήχου σε δύο μέρες, ώρες χωρίς τιμολόγιο, φάκελος για τον λογιστή, εκδόσεις, υπογραφές, απαντήσεις φορμών, δουλειές που δεν προχωρούν και newsletter που έρχεται. Άλλαξε, σβήσε ή πρόσθεσε ό,τι θέλεις· το &lt;code&gt;Από πρότυπο&lt;/code&gt; φέρνει μία πίσω. Δες [Βοηθός](help:a/assistant).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Μόνο όταν υπάρχει κάτι να κάνει.&lt;/b&gt; Μια ρουτίνα μπορεί πρώτα να κοιτάξει τα δεδομένα σου στη συσκευή, χωρίς AI, και να παραλείψει την εκτέλεση όταν δεν ταιριάζει τίποτα (καμία συνάντηση την επόμενη ώρα, κανένα γεγονός με την ετικέτα σου), οπότε δεν ξοδεύει tokens. Μια ρουτίνα μπορεί επίσης να σε ειδοποιεί μόνο όταν κάτι σε χρειάζεται, και μια μηνιαία ρουτίνα μπορεί να τρέχει μόνο κάποιους μήνες.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ποιο AI κάνει τις ρουτίνες.&lt;/b&gt; Διάλεξε για όλες τις ρουτίνες: την επιλογή του Βοηθού, μόνο τις συσκευές σου και δωρεάν υπηρεσίες, ή μία υπηρεσία (οι πληρωμένες με το δικό σου κλειδί)· μια ρουτίνα μπορεί ακόμα να διαλέξει δική της.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.27.00: Έτοιμες ρουτίνες στον Βοηθό. Μόνο όταν υπάρχει κάτι να κάνει. Ποιο AI κάνει τις ρουτίνες: Διάλεξε για όλες τις ρουτίνες: την επιλογή του Βοηθού, μόνο τις συσκευές σου και δωρεάν υπηρεσίες, ή μία υπηρεσία (οι πληρωμένες με το δικό σου… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.26.00: Αναγνώστης: επισημάνσεις και σημειώσεις</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.26.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μεταγραφές μέσω orOS Gate ενώ το orOS είναι κλειστό.&lt;/b&gt; Όταν το Claude ζητά μεταγραφή (&lt;code&gt;transcribe&lt;/code&gt;), stems ή MIDI από το Studio και το orOS είναι κλειστό, το αίτημα δεν απορρίπτεται πια. Περιμένει και τρέχει όταν ανοίξει το orOS.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.02.03: Μεταγραφές μέσω orOS Gate ενώ το orOS είναι κλειστό: Όταν το Claude ζητά μεταγραφή («transcribe»), stems ή MIDI από το Studio και το orOS είναι κλειστό, το αίτημα δεν απορρίπτεται πια. Περιμένει και τρέχει όταν ανοίξει το orOS. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.02.02: Επάνω μπάρα: λιγότερη διαφάνεια σε κάθε όψη</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.02.02</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Επάνω μπάρα: λιγότερη διαφάνεια σε κάθε όψη.&lt;/b&gt; Με τη λιγότερη διαφάνεια, η όψη «Νησιά» δείχνει πλέον συμπαγή νησιά, και το μεσαίο, και οι άλλες όψεις της μπάρας δεν παίρνουν πια κουτί στη μέση.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.02.02: Επάνω μπάρα: λιγότερη διαφάνεια σε κάθε όψη: Με τη λιγότερη διαφάνεια, η όψη «Νησιά» δείχνει πλέον συμπαγή νησιά, και το μεσαίο, και οι άλλες όψεις της μπάρας δεν παίρνουν πια κουτί στη μέση. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
