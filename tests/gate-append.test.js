@@ -277,6 +277,10 @@ test("gate synced: live files calls on a device that has not read the cloud go t
 test("vault status says how many files the last pass could not apply", () => {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "vault.js"), "utf8");
   assert.match(src, /lastOkStartAt = passStart;\n\s+lastFailed = stats\.failed \|\| 0;/);
-  assert.match(src, /lastFailed: lastFailed \}/);
+  assert.match(src, /lastFailed: lastFailed, synced: synced\(\)/);
+  // PUSH-SYNCED (Σ2): the rule is the vault's own now; the Gate asks it.
+  assert.match(src, /function synced\(\) \{ return lastOkAt > 0 && lastFailed >= 0 && lastFailed <= PUSH_FAIL_MAX; \}/);
+  const gate = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
+  assert.match(gate, /if \(typeof st\.synced === "boolean"\) return st\.synced;/);
   assert.match(src, /var lastFailed = -1;/);
 });

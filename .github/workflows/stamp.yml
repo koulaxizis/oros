@@ -1,0 +1,95 @@
+name: Stamp
+
+# STAMP-1 (Chris 2026-12-25, trip automations Β1): the stamp commit of a PR
+# (APP_VERSION from main +1 patch/minor, What's new EN + EL, Bible Part XII,
+# sw.js precache) written from the ```stamp block in its body
+# (.github/scripts/stamp.js). Starts when the label "stamp" is added, or from
+# merge-queue.yml when the PR becomes first in the queue (workflow_dispatch).
+# It merges main into the branch first, runs the whole test suite, and pushes
+# only when every test passes. A PR from a fork is never stamped. A major bump
+# is never done here. It merges nothing.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number to stamp
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: stamp
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'stamp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30   # the suite takes about 5 min
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
+    steps:
+      - name: Read the PR
+        id: pr
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "bad PR number"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > pr.json
+          same=$(jq -r --arg r "$GITHUB_REPOSITORY" '.head.repo.full_name == $r and .state == "open"' pr.json)
+          [ "$same" = "true" ] || { echo "Not an open PR of this repository: not stamped."; exit 1; }
+          echo "ref=$(jq -r .head.ref pr.json)" >> "$GITHUB_OUTPUT"
+          jq -r '.body // ""' pr.json > "$RUNNER_TEMP/notes.md"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.pr.outputs.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      - name: Merge main, stamp, test
+        id: stamp
+        env:
+          REF: ${{ steps.pr.outputs.ref }}
+        run: |
+          set -uo pipefail
+          say() { echo "$1" > "$RUNNER_TEMP/say.txt"; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin main
+          if ! git merge --no-edit origin/main > "$RUNNER_TEMP/merge.log" 2>&1; then
+            git merge --abort || true
+            say "Main does not merge into this branch by itself (conflicts). Merge main by hand, then add the \`stamp\` label again."
+            exit 1
+          fi
+          git show origin/main:shell.js > "$RUNNER_TEMP/main-shell.js"
+          if ! ver=$(node .github/scripts/stamp.js "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/main-shell.js" "$PR" 2> "$RUNNER_TEMP/err.txt"); then
+            say "Not stamped: $(head -c 400 "$RUNNER_TEMP/err.txt")"
+            exit 1
+          fi
+          if ! node --test tests/*.test.js > "$RUNNER_TEMP/tests.log" 2>&1; then
+            say "Stamped as $ver, but tests fail, so nothing was pushed. Failing tests: $(grep -E '^not ok' "$RUNNER_TEMP/tests.log" | head -10 | tr '\n' ' ')"
+            exit 1
+          fi
+          git add -A
+          git commit -q -m "orOS $ver: stamp (APP_VERSION, What's new EN/EL, Bible XII, sw.js precache)" -m "Written by stamp.yml from the stamp block of #$PR."
+          git push -q origin "HEAD:$REF"
+          say "Stamped as **$ver** (APP_VERSION, What's new EN/EL, Bible XII, precache). The full test suite passed on the merged and stamped branch. Check on GitHub that the PR can merge, then merge."
+          echo "ok=1" >> "$GITHUB_OUTPUT"
+      - name: Tell the PR
+        if: always()
+        run: |
+          msg=$(cat "$RUNNER_TEMP/say.txt" 2>/dev/null || echo "The stamp run stopped early; see the run log.")
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$msg
+          
+          Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/stamp" > /dev/null 2>&1 || true
+          if [ "${{ steps.stamp.outputs.ok }}" = "1" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=stamped" > /dev/null
+          fi

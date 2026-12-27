@@ -70,7 +70,7 @@
       "st.today": "Today", "st.week": "This week", "st.sessions": "Sessions", "st.streak": "Streak",
       "st.min": "{n} min", "st.days": "{n} days", "st.day1": "1 day", "st.reset": "Reset stats",
       "chart": "Minutes on each of the last 7 days",
-      "done.title": "Well done", "done.body": "{b} · {t}", "done.ok": "Close", "done.again": "Again",
+      "done.title": "Well done", "done.body": "{b} · {t}", "done.mood": "How do you feel now? Note it in Mood", "done.moodNote": "After Micro-Zen: {b} · {t}", "done.ok": "Close", "done.again": "Again",
       "confirm.title": "Reset stats?", "confirm.body": "Minutes, sessions and the streak go back to zero on all your devices.",
       "confirm.yes": "Reset", "confirm.no": "Cancel",
       "toast.reset": "Stats reset", "toast.short": "Too short to count: finish one whole breath",
@@ -106,7 +106,7 @@
       "st.today": "Σήμερα", "st.week": "Αυτή την εβδομάδα", "st.sessions": "Συνεδρίες", "st.streak": "Σερί",
       "st.min": "{n} λεπτ.", "st.days": "{n} μέρες", "st.day1": "1 μέρα", "st.reset": "Επαναφορά στατιστικών",
       "chart": "Λεπτά σε καθεμία από τις τελευταίες 7 μέρες",
-      "done.title": "Μπράβο", "done.body": "{b} · {t}", "done.ok": "Κλείσιμο", "done.again": "Ξανά",
+      "done.title": "Μπράβο", "done.body": "{b} · {t}", "done.mood": "Πώς νιώθεις τώρα; Σημείωσέ το στη Διάθεση", "done.moodNote": "Μετά το Micro-Zen: {b} · {t}", "done.ok": "Κλείσιμο", "done.again": "Ξανά",
       "confirm.title": "Επαναφορά στατιστικών;", "confirm.body": "Τα λεπτά, οι συνεδρίες και το σερί μηδενίζονται σε όλες τις συσκευές σου.",
       "confirm.yes": "Επαναφορά", "confirm.no": "Άκυρο",
       "toast.reset": "Τα στατιστικά μηδενίστηκαν", "toast.short": "Πολύ σύντομη για να μετρήσει: ολοκλήρωσε μία ανάσα",
@@ -753,12 +753,32 @@
     return dlg;
   }
 
+  function moodHost() {
+    try {
+      var p = window.parent;
+      if (!p || p === window || typeof p.__orosOpenAt !== "function") return null;
+      if (typeof p.orosAssistInstalled === "function" &&
+          !p.orosAssistInstalled().some(function (a) { return a && a.id === "mood"; })) return null;
+      return p;
+    } catch (e) { return null; }
+  }
   function doneDialog(breaths, ms) {
     var dlg = makeDialog("zen-done");
     dlg.classList.add("done-dlg");
     dlg.appendChild(el("div", "done-orb"));
     dlg.appendChild(el("div", "dlg-title", t("done.title")));
     dlg.appendChild(el("p", "done-body", t("done.body", { b: breathsText(breaths), t: fmtClock(ms) })));
+    // ZEN-MOOD (Wave E): how you feel after it, in Mood's check-in, with
+    // a note of the session (you choose the mood and save it there).
+    var mp = moodHost();
+    if (mp) {
+      var mb = button(t("done.mood"), "", function () {
+        dlg.close();
+        try { mp.__orosOpenAt("mood", { checkin: true, note: t("done.moodNote", { b: breathsText(breaths), t: fmtClock(ms) }) }); } catch (e) {}
+      });
+      mb.classList.add("block");
+      dlg.appendChild(mb);
+    }
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("done.ok"), "", function () { dlg.close(); }));
     var again = button(t("done.again"), "primary", function () { dlg.close(); setTimeout(start, 0); });

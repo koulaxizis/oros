@@ -29,7 +29,7 @@ The `Round timer` button shows a countdown for each round, from 15 seconds to 10
 ## Templates, history and stats
 Tick `Save as my template` when you start a match to keep its settings. If you keep the name of a ready game, your version replaces it; with another name it becomes a template of your own under `Mine`, which you can also delete there.
 
-`Playing` lists matches in progress, `History` lists finished ones, and `Stats` shows for each player how many matches they `Played`, their `Wins` and `Win %`, for `All games` or one game. In Stats you can also remove a name from the suggestions.
+`Playing` lists matches in progress, `History` lists finished ones, and `Stats` shows for each player how many matches they `Played`, their `Wins` and `Win %`, for `All games` or one game, and on how many `Nights` (days) they played. `Period` turns Stats into a league over many game nights: `All time`, `This month`, `Last 3 months` or `This year` count only the matches finished in it. In Stats you can also remove a name from the suggestions.
 
 ## Sync and backup
 Matches, rounds, your templates and player names sync between your devices through [orOS sync](help:t/sync). The open tab, an unsent round you've started typing and the round timer stay on this device.

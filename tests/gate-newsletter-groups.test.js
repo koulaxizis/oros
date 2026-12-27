@@ -124,7 +124,7 @@ test("wiring: Newsletter may be changed, list_apps offers the tool, queued close
   const rt = R.TOOLS.find((t) => t.name === "newsletter_groups");
   assert.ok(rt);
   assert.equal(R.pendApp("newsletter_groups", {}), "newsletter");
-  assert.ok(R.NEW_TOOLS.indexOf("newsletter_groups") >= 0);   // KB-LINK2 / KB-PORTAL came later
+  assert.equal(R.NEW_TOOLS.indexOf("newsletter_groups"), -1);   // SX3 studio_export (2026-12-25) pushed it out of NEW_TOOLS (8 at most); gate_tools still lists it
   assert.ok(R.minVer("newsletter_groups", {}) > 102700);
   const at = A.toolsFor({ nlGroups: 1 }).find((t) => t.name === "newsletter_groups");
   assert.deepEqual(at.params, rt.inputSchema);

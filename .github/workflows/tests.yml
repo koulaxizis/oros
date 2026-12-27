@@ -49,9 +49,11 @@ jobs:
       - run: node --test tests/*.test.js
 
   # User journeys (tests/user-journeys.test.js, Chris 2026-12-18): Music,
-  # Notes, Passwords, sync on a local fake WebDAV, Budget, Files, To-Do
-  # and the top bar, clicked through in Playwright Chromium at 360 and
-  # 1366 px, EN and EL, with every outside host refused. Two groups run
+  # Notes, Passwords, sync on a local fake WebDAV, Budget, Files, To-Do,
+  # the top bar, Calendar contracts, the Daily mix, the light show, Notes
+  # standalone and Tux contrast (J11-J15 since 2026-12-25), clicked
+  # through in Playwright Chromium at 360 and 1366 px, EN and EL, with
+  # every outside host refused. Three groups run
   # side by side (about 3 min each); screenshots of a failing journey
   # are kept for 14 days.
   journeys:
@@ -60,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ['J1,J2,J7', 'J3,J4,J5,J6,J8,J10']
+        group: ['J1,J2,J7', 'J3,J4,J5,J6,J8,J10', 'J11,J12,J13,J14,J15']
     env:
       LANG: C.UTF-8
       OROS_JOURNEYS: ${{ matrix.group }}

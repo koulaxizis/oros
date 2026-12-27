@@ -102,8 +102,45 @@
   var OFFLINE_KEY    = "oros-vault-offline";      // [folder] kept on this device (device-local)
   var ALL_KEY        = "oros-vault-offline-all";  // { ver, m, f: [folder] } kept on every device (synced slice "driveoffline", DRIVE-ALL)
 
+  // DEL-BRAKE (Σ1, improvement study wave A, Chris 2026-12-26): many
+  // deletions at once wait for the person, as orOS Drive's MaxDeletes /
+  // heldSig do. A disk that lost its files (an emptied browser store, a
+  // USB stick that came up without them, a local manifest that lists
+  // files the disk never got) reads exactly like "the person deleted
+  // everything", and so does an older device that wrote a manifest
+  // without them. Over DEL_MAX deletions in one pass, or a share of
+  // DEL_SHARE of a top folder's files (with at least DEL_SHARE_MIN of
+  // them), the deletions of that direction wait: nothing is removed,
+  // the files stay listed in the cloud, and Settings › Sync lists them
+  // with two choices, named by the set's signature (a set that changed
+  // after the page showed it waits again). A file moved or copied in
+  // the same pass (its content stays listed) is not counted.
+  var DEL_MAX        = 50;
+  var DEL_SHARE      = 0.2;
+  var DEL_SHARE_MIN  = 20;
+  var DEL_LIST_MAX   = 200;                       // paths kept for the page
+  var DEL_HELD_KEY   = "oros-vault-held-deletes"; // { here: {sig, n, list, at}, oros: {...} }
+  var DEL_OK_KEY     = "oros-vault-deletes-ok";   // { here: {sig, act}, oros: {sig, act} }
+  // A set the person let go on one device is not asked again on every
+  // other one: the manifest write that carries it out notes it in the
+  // manifest's top-level `delOk` ([{ at, n, g: { <folder>: count } }],
+  // the last DEL_OK_FOR, at most DEL_OK_KEEP), and a pull counts no
+  // deletion of a folder those notes cover. A manifest written without
+  // the person's yes (an older orOS) has no note, so its deletions ask.
+  var DEL_OK_FOR     = 3 * 24 * 3600 * 1000;
+  var DEL_OK_KEEP    = 20;
+  // PUSH-SYNCED (Σ2, 2026-12-26; GATE-SYNCED as a rule of the vault
+  // itself): a pass whose pull could not apply more than PUSH_FAIL_MAX
+  // files is reading a disk that has not caught up with the cloud. Its
+  // push then sends only files the cloud does not list (new files can
+  // revert nothing); changes to listed files and deletions wait in the
+  // queue for a pass that read the cloud whole. A file whose own pull
+  // failed in a pass is never sent by that pass.
+  var PUSH_FAIL_MAX  = 10;
+
   // ---------- Internal state ----------
   var syncInFlight   = false;
+  var delHeldOros    = {};                        // DEL-BRAKE: cloud deletions held this pass (path → true)
   var lastPullBytes  = 0;                         // VD-BIG: size of the last manifest read
   var lastPullAt     = 0;
   var lastPushAt     = 0;                         // VD-BIG2: last manifest write of a big manifest
@@ -1025,7 +1062,127 @@
 
   function fileFail(stats, path, e) {
     stats.failed++;
+    if (stats.failedPaths) stats.failedPaths[path] = 1;   // PUSH-SYNCED
     emit("file-fail", path + " — " + ((e && (e.code || e.message)) || "error"));
+  }
+
+  // ---------- DEL-BRAKE (Σ1): many deletions wait for the person ----------
+  // The folder a deletion counts in: the top folder under the disk, or a
+  // computer's mirrored folder for orOS Drive (Drive/<device>/<folder>).
+  function delGroup(path) {
+    var seg = path.slice(ROOT_PATH.length + 1).split("/");
+    var n = seg[0] === "Drive" ? 3 : 1;
+    return seg.slice(0, Math.min(n, seg.length - 1)).join("/");
+  }
+  // A set's name (sorted paths), like Drive's heldSig.
+  function delSig(paths) {
+    var s = paths.slice().sort().join("\u0000"), h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761);
+      h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return paths.length + "-" + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+  }
+  // true when `paths` (deleted in one pass) are too many at once: over
+  // DEL_MAX, or a DEL_SHARE of a folder's files (`files`: what the books
+  // held before the pass) with at least DEL_SHARE_MIN of them.
+  function delTooMany(paths, files) {
+    if (paths.length > DEL_MAX) return true;
+    if (paths.length < DEL_SHARE_MIN) return false;
+    var gone = {}, all = {};
+    paths.forEach(function (p) { var g = delGroup(p); gone[g] = (gone[g] || 0) + 1; });
+    Object.keys(files).forEach(function (p) { var g = delGroup(p); if (gone[g]) all[g] = (all[g] || 0) + 1; });
+    return Object.keys(gone).some(function (g) {
+      return gone[g] >= DEL_SHARE_MIN && gone[g] >= DEL_SHARE * Math.max(all[g] || 0, gone[g]);
+    });
+  }
+  function delGroups(paths) {
+    var g = {};
+    paths.forEach(function (p) { var k = delGroup(p); g[k] = (g[k] || 0) + 1; });
+    return g;
+  }
+  // The `delOk` notes of a manifest that are still current.
+  function delOkNotes(more, now) {
+    var l = more && Array.isArray(more.delOk) ? more.delOk : [];
+    return l.filter(function (e) {
+      return e && typeof e === "object" && +e.at > now - DEL_OK_FOR && +e.at <= now + 60000 &&
+        e.g && typeof e.g === "object" && !Array.isArray(e.g);
+    }).slice(-DEL_OK_KEEP);
+  }
+  // Deletions of folders that the notes cover (as many or more) are
+  // not counted: the person said yes to them where they were made.
+  function delUncovered(paths, more, now) {
+    var notes = delOkNotes(more, now);
+    if (!notes.length) return paths;
+    var room = {};
+    notes.forEach(function (e) {
+      Object.keys(e.g).forEach(function (k) { room[k] = (room[k] || 0) + Math.max(0, +e.g[k] || 0); });
+    });
+    var need = delGroups(paths);
+    return paths.filter(function (p) { var k = delGroup(p); return !(room[k] >= need[k]); });
+  }
+  function delHeldRead() { var o = readJson(DEL_HELD_KEY); return o && typeof o === "object" ? o : {}; }
+  function delOkRead() { var o = readJson(DEL_OK_KEY); return o && typeof o === "object" ? o : {}; }
+  function delHeldSet(dir, rec) {
+    var h = delHeldRead(), was = h[dir] && h[dir].sig;
+    if (rec) h[dir] = rec; else delete h[dir];
+    if (Object.keys(h).length) writeJson(DEL_HELD_KEY, h);
+    else { try { localStorage.removeItem(DEL_HELD_KEY); } catch (e) {} }
+    if ((rec ? rec.sig : "") !== (was || "")) emit("deletes-held", heldDeletes());
+  }
+  // One direction's deletions of this pass ("here": deleted on this
+  // device, going to the cloud; "oros": deleted in the cloud, about to
+  // leave this device). → "go" (carry them out), "keep" (the person
+  // chose to keep exactly this set) or "wait" (held, listed).
+  function delBrake(dir, paths, files) {
+    if (!paths.length || !delTooMany(paths, files)) { delHeldSet(dir, null); return "go"; }
+    var sig = delSig(paths), ok = delOkRead(), mine = ok[dir];
+    if (mine && mine.sig === sig && (mine.act === "delete" || mine.act === "keep")) {
+      delete ok[dir];
+      if (Object.keys(ok).length) writeJson(DEL_OK_KEY, ok);
+      else { try { localStorage.removeItem(DEL_OK_KEY); } catch (e) {} }
+      delHeldSet(dir, null);
+      return mine.act === "delete" ? "approved" : "keep";
+    }
+    var cur = delHeldRead()[dir];
+    delHeldSet(dir, {
+      sig: sig, n: paths.length,
+      at: cur && cur.sig === sig ? cur.at : Date.now(),
+      list: paths.slice().sort().slice(0, DEL_LIST_MAX)
+    });
+    return "wait";
+  }
+  // → null, or { sig, n, at, list: [{ path, in: "here"|"oros" }] } (at
+  // most DEL_LIST_MAX paths of each direction; n counts them all).
+  function heldDeletes() {
+    var h = delHeldRead(), list = [], n = 0, at = 0, sig = [];
+    ["here", "oros"].forEach(function (d) {
+      var r = h[d];
+      if (!r || typeof r.sig !== "string") { sig.push(""); return; }
+      sig.push(r.sig);
+      n += +r.n || 0;
+      if (!at || (+r.at && r.at < at)) at = +r.at || at;
+      (Array.isArray(r.list) ? r.list : []).forEach(function (p) { if (typeof p === "string") list.push({ path: p, in: d }); });
+    });
+    return n ? { sig: sig.join("|"), n: n, at: at, list: list } : null;
+  }
+  // The person's answer for the set the page showed (`sig` from
+  // heldDeletes): "delete" carries the deletions out, "keep" brings the
+  // files back where they were deleted. A set that changed since is
+  // not answered (false). The next pass, started here, acts on it.
+  function answerDeletes(sig, act) {
+    if (act !== "delete" && act !== "keep") return false;
+    var cur = heldDeletes();
+    if (!cur || typeof sig !== "string" || cur.sig !== sig) return false;
+    var parts = sig.split("|"), ok = {};
+    if (parts[0]) ok.here = { sig: parts[0], act: act };
+    if (parts[1]) ok.oros = { sig: parts[1], act: act };
+    writeJson(DEL_OK_KEY, ok);
+    setTimeout(function () { if (!syncInFlight) sync("manual").catch(function () {}); else armDebounce(); }, 0);
+    return true;
   }
 
   // ---------- Pull: apply remote changes onto local FS ----------
@@ -1152,8 +1309,29 @@
     });
 
     if (cloud.rev !== null) {
-      Object.keys(lm.files).forEach(function (path) {
-        if (cf[path]) return;                          // still exists remotely
+      // DEL-BRAKE: what the cloud no longer lists, decided as one set.
+      var goneThere = Object.keys(lm.files).filter(function (p) { return !cf[p]; });
+      var cfHashes = {};
+      Object.keys(cf).forEach(function (p) { if (cf[p] && typeof cf[p].h === "string") cfHashes[cf[p].h] = true; });
+      var counted = goneThere.filter(function (p) { return !(lm.files[p] && cfHashes[lm.files[p].h]); });   // moved elsewhere: not a loss
+      var verdict = cloud.same ? "go" : delBrake("oros", delUncovered(counted, cloud.manifest.more, Date.now()), lm.files);
+      delHeldOros = {};
+      if (verdict === "wait") {
+        // Nothing leaves this device; the files are not written back to
+        // the cloud either (manifestToWrite) until the person answers.
+        goneThere.forEach(function (p) { delHeldOros[p] = true; });
+        stats.heldDeletes = (stats.heldDeletes || 0) + goneThere.length;
+        goneThere = [];
+      } else if (verdict === "keep") {
+        // Kept: they go up again from this device, as new files.
+        goneThere.forEach(function (p) {
+          delete lm.files[p];
+          queueTouch(p);
+        });
+        setLocalManifest(lm);
+        goneThere = [];
+      }
+      goneThere.forEach(function (path) {
         chain = chain.then(function () {
           // VD-STALEQ (2026-12-23): queued with nothing changed (the file is
           // still its base) is no local work: the deletion made elsewhere
@@ -1296,6 +1474,13 @@
     var gone = {};                                 // paths this push deletes
     var emptied = {};                              // VD-DIR: files this push deletes
     var sent = [];                                 // VD-GC: [path, hash] uploaded in this push
+    var dels = [];                                 // DEL-BRAKE: queued paths gone from the disk, decided after the reads
+    var upPaths = {};                              // paths this push gave a new entry
+    var changed = false;                           // anything for the manifest write
+    var waitPull = 0;                              // PUSH-SYNCED: paths left for a pass that read the cloud whole
+    var failedPull = stats.failedPaths || {};
+    var pullShort = (stats.pullFailed || 0) > PUSH_FAIL_MAX;
+    var delNote = null;                            // DEL-BRAKE: the set the person let go, noted in the manifest
 
     // VD-KEY: nothing goes up before the vault key exists IN THE
     // CLOUD. No manifest there = the vault is being created or was
@@ -1306,8 +1491,13 @@
     var chain = loadVaultKeys(true).then(function () {});
     Object.keys(snap).forEach(function (path) {
       if (held[path]) return;                      // VD-SETTLE: stays queued, goes up later
+      // PUSH-SYNCED: this pass could not bring the cloud's version of the
+      // path here, so it does not know what it would send over.
+      if (failedPull[path]) { waitPull++; return; }
       chain = chain.then(function () {
         return FS().read(path).then(function (blob) {
+          // PUSH-SYNCED: a pull that fell short sends only new files.
+          if (pullShort && (cloud.manifest.files[path] || lm.files[path])) { waitPull++; return null; }
           return blob.arrayBuffer().then(function (buf) {
             return VC().sha256Hex(buf).then(function (hash) {
               // VD-STALEQ: the file is still this device's base and the
@@ -1345,22 +1535,22 @@
                 var was = lm.files[path];
                 if (was && was.v === 1 && typeof was.h === "string") legacyDone.push(was.h);
                 lm.files[path] = entry;
+                upPaths[path] = true;
+                changed = true;
                 stats.uploaded++;
                 done[path] = snap[path];
               });
             });
           });
         }, function (e) {
-          if (isMissing(e)) {                          // deleted locally
-            if (lm.files[path]) { delete lm.files[path]; stats.deleted++; emptied[path] = true; }
-            // VD-DIR: a deleted folder, listed or there because of its files.
-            if (dirLive(lm.dirs[path]) || (!lm.dirs[path] && !emptied[path] && hadFilesUnder(path, cloud))) lm.dirs[path] = { m: dirStamp(lm.dirs[path]), x: 1 };
-            else gone[path] = true;
-            done[path] = snap[path];
+          if (isMissing(e)) {                          // deleted locally: decided below (DEL-BRAKE)
+            if (pullShort) { waitPull++; return null; }   // PUSH-SYNCED: no deletion from a disk behind the cloud
+            dels.push(path);
             return null;
           }
           if (isDirErr(e)) {                           // VD-DIR: a folder is listed, nothing stored
-            if (!dirLive(lm.dirs[path])) lm.dirs[path] = { m: dirStamp(lm.dirs[path]) };
+            if (pullShort && !(cloud.manifest.dirs && dirLive(cloud.manifest.dirs[path]))) { waitPull++; return null; }
+            if (!dirLive(lm.dirs[path])) { lm.dirs[path] = { m: dirStamp(lm.dirs[path]) }; changed = true; }
             done[path] = snap[path];
             return null;
           }
@@ -1369,11 +1559,53 @@
       });
     });
 
+    // DEL-BRAKE: this device's deletions, as one set. A file whose content
+    // stays listed under another path (moved or copied in this pass) is
+    // not a loss and not counted.
+    chain = chain.then(function () {
+      if (pullShort) return;                        // nothing was decided: deletions wait (PUSH-SYNCED)
+      var gonePaths = {}, kept = {};
+      dels.forEach(function (p) { gonePaths[p] = true; });
+      Object.keys(lm.files).forEach(function (p) { if (!gonePaths[p] && lm.files[p]) kept[lm.files[p].h] = true; });
+      var counted = dels.filter(function (p) { return lm.files[p] && !kept[lm.files[p].h]; });
+      var verdict = delBrake("here", counted, lm.files);
+      if (verdict === "approved") delNote = { at: Date.now(), n: counted.length, g: delGroups(counted) };
+      if (verdict === "wait") {                     // all of them stay queued, nothing leaves the cloud
+        stats.heldDeletes = (stats.heldDeletes || 0) + dels.length;
+        return;
+      }
+      dels.forEach(function (path) {
+        if (verdict === "keep" && lm.files[path]) {
+          // Kept: the cloud keeps the file and the next pull brings it
+          // back here (or lists it in the cloud only, VD-OD).
+          delete lm.files[path];
+          done[path] = snap[path];
+          changed = true;
+          stats.keptBack = (stats.keptBack || 0) + 1;   // the next pull must read the cloud
+          return;
+        }
+        if (lm.files[path]) { delete lm.files[path]; stats.deleted++; emptied[path] = true; }
+        // VD-DIR: a deleted folder, listed or there because of its files.
+        if (dirLive(lm.dirs[path]) || (!lm.dirs[path] && !emptied[path] && hadFilesUnder(path, cloud))) lm.dirs[path] = { m: dirStamp(lm.dirs[path]), x: 1 };
+        else gone[path] = true;
+        done[path] = snap[path];
+        changed = true;
+      });
+    });
+
     // VD-DIR: a folder whose last file was deleted here, and that is
     // still here, stays a folder on the other devices too.
     chain = chain.then(function () { return keepEmptied(lm, emptied); });
 
     return chain.then(function () {
+      stats.waitPull = waitPull;
+      // DEL-BRAKE / PUSH-SYNCED: when everything this push could send waits
+      // (for the person, or for a whole pull), the manifest is not
+      // rewritten: a held set must not cost a write on every pass.
+      if (!changed && !legacyDone.length && (stats.heldDeletes || waitPull)) {
+        queueSettle(done);
+        return { skipped: true };
+      }
       // Conditional manifest write — the convergence point. The queue
       // is settled only AFTER it lands (SQ1), and only for what this
       // sync picked up (VD-5); a conflict re-runs attempt() with the
@@ -1382,7 +1614,10 @@
       var more = cloud.manifest.more || {};
       Object.keys(more).forEach(function (k) { doc[k] = more[k]; });
       doc.ver = 2;
-      doc.files = manifestToWrite(lm, cloud, gone);
+      var notes = delOkNotes(more, Date.now());
+      if (delNote) notes = notes.concat([delNote]).slice(-DEL_OK_KEEP);
+      if (notes.length) doc.delOk = notes; else delete doc.delOk;
+      doc.files = manifestToWrite(lm, cloud, gone, upPaths);
       doc.dirs = dirsMerge(cloud.manifest.dirs, lm.dirs, Date.now());
       lm.dirs = dirsMerge(lm.dirs, null, Date.now());
       var plain = new TextEncoder().encode(JSON.stringify(doc));
@@ -1453,14 +1688,25 @@
     return chain;
   }
 
-  function manifestToWrite(lm, cloud, gone) {
+  function manifestToWrite(lm, cloud, gone, upPaths) {
     var out = {}, cf = cloud.manifest.files, od = odGet();
     [od, cf].forEach(function (src) {
       Object.keys(src).forEach(function (p) {
         if (!lm.files[p] && !gone[p] && src[p] && typeof src[p].h === "string") out[p] = src[p];
       });
     });
-    Object.keys(lm.files).forEach(function (p) { out[p] = lm.files[p]; });
+    Object.keys(lm.files).forEach(function (p) {
+      // DEL-BRAKE: a file the cloud deleted and that waits for the person
+      // here is not written back (unless it was changed here since).
+      if (delHeldOros[p] && !(upPaths && upPaths[p])) return;
+      // PUSH-SYNCED: a path whose cloud version this pass neither took
+      // (its download failed, or it was edited while downloading) nor
+      // replaced (uploaded) keeps the cloud's entry. Writing this
+      // device's older entry there was a silent revert of the newer one.
+      var c = cf[p];
+      if (c && typeof c.h === "string" && lm.files[p] && lm.files[p].h !== c.h && !(upPaths && upPaths[p])) { out[p] = c; return; }
+      out[p] = lm.files[p];
+    });
     return out;
   }
 
@@ -1511,6 +1757,7 @@
   // could not apply (-1 before any pass ended on this page).
   var lastFailed = -1;
   var idle = Promise.resolve();                    // settles when no sync runs
+  function synced() { return lastOkAt > 0 && lastFailed >= 0 && lastFailed <= PUSH_FAIL_MAX; }
 
   // GATE-PATH (2026-12-19): is this device's copy of ONE file the version
   // the cloud holds now? A Gate append or edit (GATE-FRESH) waited for a
@@ -1771,6 +2018,10 @@
     function attempt() {
       var lm = null;
       var cloud = null;                             // what THIS attempt pulled
+      stats.failedPaths = {};                       // PUSH-SYNCED: what this attempt's pull could not apply
+      stats.pullFailed = 0;
+      stats.heldDeletes = 0;                        // DEL-BRAKE
+      stats.keptBack = 0;
       // The disk must answer first: an unavailable disk (EIO) reads
       // like "every file is missing" — never sync against that.
       // SY-ROOM: the local manifest is read once the database is.
@@ -1800,6 +2051,7 @@
           return applyRemote(cloud, lm, stats);
         })
         .then(function (lm) {
+          stats.pullFailed = Object.keys(stats.failedPaths).length;
           // VD-KEY: a LEGACY entry whose file is on this device is
           // converted by pushing it once more (new key, new name).
           Object.keys(lm.files).forEach(function (p) {
@@ -1809,7 +2061,7 @@
             setLocalManifest(lm);
             // The rev is remembered ONLY when every file was applied:
             // it is what lets the next idle check skip the download.
-            setRev(stats.failed === 0 ? cloud.rev : null);
+            setRev(stats.failed === 0 && !stats.heldDeletes ? cloud.rev : null);
             return { rev: cloud.rev, manifest: lm };
           }
           return settleHeld(getQueueMap(), reason, Date.now()).then(function (held) {
@@ -1827,7 +2079,7 @@
               // honest record; failure is non-fatal.
               setLocalManifest(lm);
               return ST().getRevision(MANIFEST_KEY).then(function (newRev) {
-                setRev((stats.failed === 0 && !getQueue().length) ? newRev : null);
+                setRev((stats.failed === 0 && !stats.heldDeletes && !stats.keptBack && !getQueue().length) ? newRev : null);
                 return res;
               }).catch(function () {
                 setRev(null);
@@ -1858,6 +2110,7 @@
         lastOkAt = Date.now();
         lastOkStartAt = passStart;
         lastFailed = stats.failed || 0;
+        delete stats.failedPaths;
         // A conflict that has been pushed is over: forget the markers
         // of paths that are no longer queued.
         try {
@@ -2425,8 +2678,17 @@
     status: function () {
       return { usable: usable(), queued: getQueue().length, busy: syncInFlight,
                lastError: lastError, lastOkAt: lastOkAt, lastOkStartAt: lastOkStartAt,
-               lastFailed: lastFailed };
+               lastFailed: lastFailed, synced: synced(), heldDeletes: (heldDeletes() || {}).n || 0 };
     },
+    // PUSH-SYNCED (Σ2): a pass has ended on this page with (almost) every
+    // file applied, so this disk holds what the cloud holds (orOS Gate
+    // answers files tools only then, GATE-SYNCED).
+    synced: synced,
+    syncedFailMax: PUSH_FAIL_MAX,
+    // DEL-BRAKE (Σ1): deletions that wait for the person, and the answer.
+    heldDeletes: heldDeletes,
+    answerDeletes: answerDeletes,
+    delMax: DEL_MAX,
 
     // Manual triggers
     sync: sync,

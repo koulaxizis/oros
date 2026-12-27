@@ -1,0 +1,27 @@
+name: CI re-run once
+
+# FLAKY-1 (Chris 2026-12-25, trip automations Β5): a failed Tests or Quality
+# gate run is re-run once (failed jobs only), so a known flake (a date test at
+# midnight, a slow browser start) does not stop the queue for hours. A second
+# failure stays red: nothing is re-run twice, nothing is skipped or hidden.
+
+on:
+  workflow_run:
+    workflows: ['Tests', 'Quality gate']
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
+          echo "Re-ran the failed jobs of run $RUN_ID once." >> "$GITHUB_STEP_SUMMARY"

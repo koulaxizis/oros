@@ -3,6 +3,122 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.36.00
+- **Play every game with a controller.** Xbox, PlayStation, 8BitDo and most USB or Bluetooth pads work in all 51 games: D-pad or stick, A, B, X, Y, LB/RB and Start. Game Center › On this device can switch it off.
+- **Colour-blind-safe colours in the games.** A switch in Game Center gives Bubble Shooter, Tetris, Flow, Simon, Connect 4 and Dots and Boxes colours that red-green and blue-yellow colour blindness can tell apart; Wordle starts in high contrast (its high-contrast colours work again).
+- **More in many apps.** Game Center has a "This week" line. Wiki lists Orphaned articles. Typewriter saves as PDF in a typewriter face, Greek too. Chance › Wheel has four RPG tables. Score Keeper shows stats by period and nights played. Water asks for more on hot days, from the Weather forecast. Micro-Zen's "How do you feel now?" opens Mood's check-in. Pixel Avatar saves a blinking GIF. Typing Tutor has code texts for programmers. Sound Mixer has Through the day, a mix that follows the hour.
+- **Shop, Passwords and the museum.** Shop tells new orders in the bell. Today reminds you once a year of the password check and opens it. One-Minute Museum has History, Art, Science and Nature halls.
+
+## Version 11.35.00
+- **Faster start.** The screen pet, the seasonal decorations, the clipboard history and Now playing load right after the desktop appears, and Studio loads Remote and the podcast publisher the first time you use them, so orOS and Studio open sooner, also on older phones and the USB.
+
+## Version 11.34.00
+- **System health in Settings.** Settings › System now opens with one line for each thing orOS depends on here (space, sync, backups, uploads, Claude's link, memory, errors), with a coloured dot and an arrow to the page that fixes it. Apps can go fullscreen in Firefox and Safari too, and at night a notice that answers your own click still shows while you use orOS.
+
+## Version 11.33.00
+- **Room for all your app data.** Every app now keeps its data in this device's database instead of the small shared browser storage, so it can no longer fill up. Before anything moved, a copy was kept for 30 days: Settings › Device lets you download it. A save made just before a reload is no longer lost.
+
+## Version 11.32.00
+- **Data safety.** When more than 50 files (or a fifth of a folder) would be deleted in one sync, orOS now waits and shows the list in Settings › Sync, with “Keep the files” and “Delete them”. A disk whose download keeps failing no longer sends its old copies up, and if an app's sync stops working you get a notice instead of silent loss.
+
+## Version 11.31.00
+- **Files: Space remembers.** After a scan, the next one says how much each place grew since, and `Clean` shows the free space before and after. See [Files](help:a/files).
+- **Files: tidy names, a Small folder, SHA256SUMS.** `Rename all` can turn spaces into dashes, drop accents and write Greek in Latin letters; `Make smaller` can put the copies in a new `Small` folder; a folder can get a `SHA256SUMS` file, and such a file can be checked.
+- **Screen Capture: Text and Steps.** Write words on a screenshot, or tap places in order to number them 1, 2, 3. See [Screen Capture](help:a/capture).
+- **Time: what you work on.** Pomodoro has `What I am working on`, which names the Timesheet entry, and seven bars for this week's sessions.
+- **Breaks only in working hours.** Eye and stand-up reminders can keep to the hours and days you choose (Settings › Screen time).
+- **Small helpers.** Clipboard history pastes with keys 1–9; Pick a colour shows five shades; Keep awake can work only on the charger; QR reads a picture you drop on it; Settings › System opens a problem report on GitHub with the version and browser filled in; the Computer card shows the battery's health and charge cycles (orOS Portable and orOS USB).
+
+## Version 11.30.02
+- **Release news follows by itself.** Every new round of orOS releases now carries its news in English and Greek, waits until each part has its release notes, and hands the news on for the koulaxizis.gr Updates feed once it is out.
+
+## Version 11.30.01
+- **Behind the scenes: fewer manual steps.** New versions are now numbered and noted automatically, the order of waiting changes is kept by GitHub, the live site is checked after every change, and a test that fails by chance runs once more. Nothing changes in the apps.
+
+## Version 11.30.00
+- **A strong password when you sign up.** With the orOS add-on 2.6 for Chrome, Edge, Brave and Firefox, a click into the password field of a sign-up or change-password form offers `Use a strong password` (20 letters, digits and symbols, made on your computer; `↻` shows another). Pick it and it goes into the password and confirm fields. After you send the form, the add-on asks `Save the login for … in orOS Passwords?`; `Save` opens it in Passwords, where you press Save. On an Android phone, autofill offers the same strong password first in sign-up forms, and Android then asks to save it.
+
+## Version 11.29.00
+- **Cloudflare Workers AI in the Assistant.** A new free service on your own Cloudflare account, with a free daily allowance: put your `Cloudflare account ID` and a token that can only use Workers AI, and pick a model (Mistral Small 3.1 by default). Cloudflare answers no web page, so each message goes through your orOS relay, which passes it on and keeps nothing; with Sensitive work on it isn't used. It can do routines too, for things that aren't private. See [Assistant](help:a/assistant).
+
+## Version 11.28.00
+- **Quick jobs in the Assistant.** A new conversation offers one-tap jobs: `Empty my head` (write what is on your mind and get tasks, events, notes and expenses on one card), `Ready for the meeting`, `Plan my week` (blocks of time around your events, offered as Calendar events), `What can I cook?` (from your recipes and what in the pantry is nearest its date) and `Receipt → expense` (a photo or PDF, checked against Budget's bank lines first). Nothing is saved before you confirm. See [Assistant](help:a/assistant).
+
+## Version 11.27.00
+- **Ready-made routines in the Assistant.** Twenty-four routines are already in Routines, switched off until you turn one on: a morning briefing, the end of the day, a weekly review, renewals, spending, who owes you, receipts, meals, birthdays, news, home, trips, an orOS check-up, sales, your month's pattern, a meeting coming up, a sound job in two days, hours not invoiced, a pack for the accountant, publishing, signatures, form answers, work standing still and a newsletter coming up. Change, delete or add whatever you like; `From a template` brings one back. See [Assistant](help:a/assistant).
+- **Only when there is something to do.** A routine can look at your data on the device first, without AI, and skip the run when nothing matches (no meeting in the next hour, no event with your label), so it uses no tokens. A routine can also notify you only when something needs you, and a month routine can run only in some months.
+- **Which AI does the routines.** Choose for all routines: the Assistant's own choice, only your own devices and free services, or one service (paid ones with your own key); a routine can still pick its own.
+
+## Version 11.26.00
+- **Reader: highlights and notes.** Select words in an article to highlight them in a colour and add a note. `Highlights` lists them all, and you can copy them as Markdown or save them to Notes.
+- **Any page in Read later.** `Read later` takes a link from any page, and Share or Send from other apps can put a link there too. Reader keeps the page's text for reading.
+- **Listen.** An article, or all of a list one after the other, read aloud with the voices on your device.
+- **Digest.** With your own AI, Reader groups the unread articles by subject in a short overview, and a subject you do not want can become a rule that hides it.
+- **On the Dashboard and in Automations.** The Dashboard shows how many articles wait, and an automation can start when a new article arrives (for example, add it to To-Do).
+- **Titles in my language.** Titles in other languages can be shown translated, with Translate's models on your device only.
+- **Share your feeds.** Send a folder of feeds as a link or an .opml file; whoever opens it chooses which feeds to follow.
+
+## Version 11.25.00
+- **Studio Pocket: keys, the song order, the mic.** `Keys` plays notes of a dromos or scale on a track of its own (piano, electric piano, organ, strings, lead, bass; major, minor, hijaz, rast, usak and more), recorded live or placed on steps. `Song order` under `More` sets which patterns play and how often, and `Export the song…` opens the export. `Mic` records your voice or an instrument over a pattern, and the take plays wherever the pattern is in the song. What you change in the full Studio comes back into Pocket. See [Studio](help:a/studio).
+
+## Version 11.24.00
+- **Studio export through orOS Gate.** Claude can now export a [Studio](help:a/studio) project (WAV, FLAC, MP3, Opus) through its own NULL JSFX chains into one of Claude's folders: an MP3 with the markers as chapters, its bitrate and mono, or the podcast episode's own file with its tags. Exports keep going in a window that is not on screen.
+
+## Version 11.23.00
+- **Automations: file rules.** Rules in [Automations](help:a/automations) can now move or copy a new file that orOS Bridge sees, for example sort Downloads by kind or put invoices into Documents/Invoices/2027-01. They run by themselves within fixed limits: nothing is ever deleted or replaced (a taken name gets "(2)"), at most 30 files a minute, and every move can be undone in `Computer folders` › `Moves`. Needs orOS Bridge 0.19.0.
+- **Automations: seven ready-made file rules, off until you turn them on.** Sort Downloads or the Desktop by kind, receipts into Documents, archive downloads untouched for 90 days, check downloads against their .sha256, screenshots into a folder per month, copy audio renders into Music. Claude can write such rules for you through orOS Gate too.
+
+## Version 11.22.00
+- **Automations: more moments to act on.** New rules in [Automations](help:a/automations): a To-Do task still open some days later, a new e-mail in Mail (by sender or subject, or only with an attachment), and an e-mail you sent with no reply after some days. A To-Do step can count back from a date: `Send the master @-14` after a Base record with the release day gives a task due two weeks before.
+- **Automations: folders inside folders and GitHub.** Rules for a folder that orOS Bridge watches also hear the folders inside it (Bridge 0.19.0). GitHub webhooks are accepted when signed with this device's own `GitHub secret`, which never leaves the device.
+
+## Version 11.21.00
+- **Reader: Telegram, YouTube and social networks.** Public Telegram channels and more sites (Lemmy, PeerTube, Pixelfed, Tumblr, Substack) are found by their address. A YouTube channel gives three choices: everything, videos without Shorts, or Shorts only. Facebook, Instagram, X and others come through your own RSSHub or RSS-Bridge, set in [Reader](help:a/feeds) `Settings`.
+- **Reader: a feed from any page.** `Add a feed` › `Feed from a page without one` follows a list of links on a page as articles, or tells you when the page changes, with what was added and removed.
+
+## Version 11.20.00
+- **Notebooks in Pad.** Jupyter notebooks (`.ipynb`) open in [Pad](help:a/pad) as code and text cells with their results. JavaScript and SQL cells run in a sealed box ([[Shift+Enter]]), and `More` › `New notebook…` starts one. The results are saved the way Jupyter saves them.
+- **Python in Pad notebooks.** Python 3.14 runs on this device in the same sealed box, with the standard library. The first time, Pad asks to download it (13.5 MB, once); after that it works without internet.
+- **Converter: exact layout with LibreOffice on computers.** PDF that looks like Word, Excel or PowerPoint, old `.doc`/`.xls`/`.ppt`, and Office ↔ OpenDocument. It downloads once (about 77 MB) only when you use it; then it works without internet.
+- **13 more programs in Tools.** [Tools](help:t/tools) and `Settings` › `System` › `Tools` list programs you use on their own (darktable, OBS Studio, FreeCAD, KiCad, QGIS, NVDA and others), each with the gap it fills and a guide; the Software Center installs them.
+
+## Version 11.19.00
+- **Atelier: Ask Atelier and Check the design.** In the `AI` tab, `Ask Atelier` changes the open design from what you write ("make the title bigger and gold"), with the AI you set up in the Assistant; every change is one Undo. `Check the design` finds hard-to-read text, tiny type, things off the page, near misses in alignment, low-resolution photos and print margins, and fixes most of them in one press.
+- **Atelier: photo AI on your device.** `Enlarge with AI` (2× or 4×), a description for each photo (for screen readers and web pages), `Grab text` (the words in a picture become texts you can edit) and `Blur the background instead` in Remove background. Nothing is uploaded.
+- **Atelier: graphics, videos and sounds.** `Elements` › `Graphics` has Greek meanders, olive and laurel, frames, blobs, patterns, dividers and badges made by orOS. `Sources` also finds videos and sounds, with their credits kept.
+- **Atelier: translate, voice and captions.** `Translate the design` makes a Greek or English copy on the device. `Voice-over` reads your words with an orOS voice as the page's sound, and `Captions` writes timed captions from a video or the page's sound with Whisper.
+- **Atelier: thirty Greek occasions and My templates.** Twenty more sets (birthday, Valentine's Day, Mother's and Father's Day, graduation, village feast, Tsiknopempti, Epiphany, May Day, concert, shop opening, memorial and more). A design's `⋯` › `Use as my template` keeps it under `My templates`.
+
+## Version 11.18.00
+- **Newsletter: fewer e-mails instead of leaving.** The unsubscribe page in every issue now also offers `At most one a month` and `Pause for 3 months`. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).
+
+## Version 11.17.00
+- **Newsletter: a warning before a book goes out under its fixed price.** When Publishing has books with a fixed price, `Check before sending` warns if a product in the issue costs less than the lowest price the law allows, or if a coupon gives more than 10% off. Nothing is blocked: you decide. See [Newsletter](help:a/newsletter).
+
+## Version 11.16.01
+- **Library: encyclopedias stay out of your synced folders.** Downloaded encyclopedias, offline maps and AI models are not your own files, and one of them can be many gigabytes. orOS USB keeps them in their own folder, outside Documents and Downloads, and orOS Drive no longer syncs them unless you choose `Sync library files too` for a folder. Nothing already on your disk is moved or deleted. See [Library](help:a/library).
+
+## Version 11.16.00
+- **Music: your liked songs by genre and by licence.** `Liked songs` now sorts your likes into genres by itself (Pop, Rock, Greek, Jazz, Classical and more), from the song's own genre, its free music source or the genre page you liked it on, and with `Artist pages online` on also from MusicBrainz. A song in the wrong genre? Its ⋯ menu has `Change genre…`: pick another genre or type your own; `Genre of every liked song by …` moves an artist's songs at once. Your choices sync to your other devices. The `Genre` and `Licence` chips show only the songs you want, for example Rock under CC BY, with a short line on what that licence allows.
+
+## Version 11.15.00
+- **Reader starts with the news of the orOS makers.** The folder `From the orOS makers` brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).
+
+## Version 11.14.00
+- **Languages for your texts.** Settings › Language & search › `Languages for your texts` adds another language for what orOS does with text on this device. Twenty languages to start (Albanian, Arabic, Bulgarian, Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish, Ukrainian), each with translation. Nothing downloads until you tap `Add`, and orOS itself still speaks English and Greek.
+- **Spell checking and text recognition.** Writer checks spelling in 17 more languages, and Scanner & PDF recognises text in 20, from the same list. On orOS USB the browser checks spelling in the languages you add too, from its next start.
+- **Keyboards and emoji.** Keyboards for 17 languages on the on-screen keyboard and in Typing Tutor, with practice texts from public-domain literature, and emoji search by name in 20 languages.
+- **Read aloud in nine more languages.** Add Spanish, Italian, Portuguese, Romanian, Finnish, Hungarian, Czech, Polish or Albanian, and its natural voice (about 60 MB) reads text in that language on your device, offline. Free for any use. Dictation in the Assistant and Notes can listen in those languages too.
+## Version 11.13.01
+- **orOS Drive 0.12.0 on Android.** The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).
+
+## Version 11.13.00
+- **Claude can replace a file with an uploaded one.** Through orOS Gate, Claude can now put an uploaded file in place of one in its folders, for example a daily summary, instead of making a new copy each time. As with text, the old file goes to the Trash, you are notified, and you can undo it.
+
+## Version 11.11.00
+- **Atelier: search by meaning, and search your photos.** When you search templates, icons or a pack, `By meaning` also finds what you mean in other words, in Greek or English: `γενέθλια παιδιού` finds the birthday invitation, `γιορτή` the cake and the balloon. In `Uploads`, `Search your photos` finds your pictures by what is in them (`dog on the beach`, `σκύλος στην παραλία`), and the `≈` button on a picture shows the photos that look like it. The models are downloaded once, only when you ask (none when you already use Search by meaning in Settings or photo search in Files), and run on this device: nothing you type and none of your photos leave it.
+- **Atelier: Other style and Greek occasions.** With a design open, `Templates` › `Styles` gives it a new look in one press: `Other style` puts another colour palette and font pair on every page (288 looks, all with Greek letters), or pick one of 24 palettes or 12 font pairs; Undo brings the old look back. The new `Greek occasions` category has ten sets for the Greek year, from Easter and Christmas to the vasilopita, 25 March, 28 October, name days, christenings, weddings, Carnival and Clean Monday, each as a post, a story and a printed card, invitation, poster or flyer that look alike.
+
 ## Version 11.10.00
 - **Notifications in groups, with a filter and a full-size view.** The bell's inbox now groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example `Claude`). Tap a group's name to fold or unfold it, or mark its notifications read. At the top, filter by a word, by source or `Unread only`, and the button with two arrows shows the inbox over the whole screen. See [Notifications](help:t/notifications).
 

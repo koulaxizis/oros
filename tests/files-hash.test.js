@@ -87,3 +87,34 @@ test("same ignores case and spaces, needs equal length", () => {
   assert.equal(H.same("abcd", "abcde"), false);
   assert.equal(H.same("", ""), false);
 });
+
+// SUMS-1 (Soffitta round 2): SHA256SUMS read and written, never outside.
+test("parseSums: sha256sum lines, names kept inside the folder", function () {
+  const a = "a".repeat(64), b = "B".repeat(64);
+  const rows = H.parseSums([
+    a + "  ./disk.iso", b + " *sub/notes.txt", "# a comment", a + "  ../up.txt", a + "  /etc/passwd",
+    a + "  C:/x", a + "  sub//y", "f".repeat(40) + "  sha1.txt", "junk", a + "  name with spaces.txt\r"
+  ].join("\n"));
+  assert.deepEqual(rows, [
+    { hex: a, name: "disk.iso" }, { hex: "b".repeat(64), name: "sub/notes.txt" }, { hex: a, name: "name with spaces.txt" }
+  ]);
+  assert.equal(H.safeName("sub\\file.txt"), "sub/file.txt");
+  assert.equal(H.safeName("a/./b"), "");
+  assert.deepEqual(H.parseSums(null), []);
+});
+test("makeSums: sorted, two spaces, unsafe rows dropped; round trip", function () {
+  const a = "a".repeat(64), c = "c".repeat(64);
+  const text = H.makeSums([{ name: "z.txt", hex: a }, { name: "sub/b.txt", hex: c }, { name: "../x", hex: a }, { name: "q", hex: "xyz" }]);
+  assert.equal(text, c + "  sub/b.txt\n" + a + "  z.txt\n");
+  assert.deepEqual(H.parseSums(text).map(function (r) { return r.name; }), ["sub/b.txt", "z.txt"]);
+  assert.ok(H.isSumsName("SHA256SUMS") && H.isSumsName("sha256sums.txt") && H.isSumsName("ubuntu.iso.sha256"));
+  assert.ok(!H.isSumsName("notes.txt"));
+});
+test("Files wiring: check reads only inside its folder; make never overwrites", function () {
+  const fs = require("fs");
+  const src = fs.readFileSync(path.join(__dirname, "..", "files/files.js"), "utf8");
+  assert.match(src, /var p = join\(folder, r\.name\);/);
+  assert.match(src, /uniqueName\("SHA256SUMS", list\.map/);
+  assert.match(src, /"menu\.sumsCheck"/);
+  assert.match(src, /"menu\.sumsMake"/);
+});

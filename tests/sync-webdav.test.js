@@ -15,7 +15,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 for (const suite of ["sync-merge", "sync-loop", "sync-kdf", "sync-storage-full", "sync-silent-fail", "sync-hold", "sync-restore",
-                     "sync-provider", "vault-ondemand", "vault-clean", "passwords-vault"]) {
+                     "sync-provider", "vault-ondemand", "vault-clean", "passwords-vault",
+                     "stale-device", "vault-delete-brake", "sync-merge-note"]) {
   test.describe("webdav: " + suite, () => { require("./" + suite + ".test.js"); });
 }
 

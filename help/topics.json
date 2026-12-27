@@ -104,6 +104,58 @@
     {
       "id": "tool-comfyui",
       "group": "tools"
+    },
+    {
+      "id": "tool-darktable",
+      "group": "tools"
+    },
+    {
+      "id": "tool-displaycal",
+      "group": "tools"
+    },
+    {
+      "id": "tool-obs-studio",
+      "group": "tools"
+    },
+    {
+      "id": "tool-fontforge",
+      "group": "tools"
+    },
+    {
+      "id": "tool-freecad",
+      "group": "tools"
+    },
+    {
+      "id": "tool-prusaslicer",
+      "group": "tools"
+    },
+    {
+      "id": "tool-kicad",
+      "group": "tools"
+    },
+    {
+      "id": "tool-vscodium",
+      "group": "tools"
+    },
+    {
+      "id": "tool-retroarch",
+      "group": "tools"
+    },
+    {
+      "id": "tool-prism-launcher",
+      "group": "tools"
+    },
+    {
+      "id": "tool-qgis",
+      "group": "tools"
+    },
+    {
+      "id": "tool-nvda",
+      "group": "tools"
+    },
+    {
+      "id": "tool-veracrypt",
+      "group": "tools"
     }
   ]
 }

@@ -137,7 +137,10 @@
       "fp.text": "These books are still inside the 18 months of the fixed book price (law 4549/2018), and the shop sells them below 90% of the price in Publishing.",
       "fp.row": "{n}: {p} in the shop, lowest {f} until {d}",
       "fp.sale": "on sale",
-      "fp.open": "Open in Publishing"
+      "fp.open": "Open in Publishing",
+      "new.one": "A new order in {s}",
+      "new.many": "{n} new orders in {s}",
+      "new.body": "Orders today: {o}, {g}"
     },
     el: {
       "app.name": "Κατάστημα",
@@ -241,7 +244,10 @@
       "fp.text": "Αυτά τα βιβλία είναι ακόμη μέσα στους 18 μήνες της ενιαίας τιμής (ν. 4549/2018) και το κατάστημα τα πουλά κάτω από το 90% της τιμής στις Εκδόσεις.",
       "fp.row": "{n}: {p} στο κατάστημα, κατώτατη {f} έως {d}",
       "fp.sale": "σε προσφορά",
-      "fp.open": "Άνοιγμα στις Εκδόσεις"
+      "fp.open": "Άνοιγμα στις Εκδόσεις",
+      "new.one": "Νέα παραγγελία στο {s}",
+      "new.many": "{n} νέες παραγγελίες στο {s}",
+      "new.body": "Παραγγελίες σήμερα: {o}, {g}"
     }
   };
 
@@ -382,6 +388,7 @@
       if (e.fail) { fail[acct.id] = e.fail; return; }
       delete fail[acct.id];
       keep(C.put(data, e));
+      orderNotice(acct, data.shops[acct.id] || e, today);
       if (!BG) fpRead(acct, fresh);
     }, function (err) {
       fail[acct.id] = (err && err.code) || "other";
@@ -389,6 +396,32 @@
       delete busy[acct.id];
       render();
     });
+  }
+  // SHOP-NEW (study Wave E): new orders since this device last looked
+  // are one notice in the bell (the inbox follows to the other devices,
+  // where its key keeps two readers from telling it twice). The first
+  // read on a device tells nothing. Off with Shop in Settings ›
+  // Notifications. oros-shop-seen { <account>: { d, o } } (device-local)
+  var SEEN_KEY = "oros-shop-seen";
+  function orderNotice(acct, e, today) {
+    var all = {};
+    try { all = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch (x) { all = {}; }
+    if (typeof all !== "object" || Array.isArray(all)) all = {};
+    var r = C.orderNews(e, all[acct.id], today);
+    if (r.seen) { all[acct.id] = r.seen; try { localStorage.setItem(SEEN_KEY, JSON.stringify(all)); } catch (x) {} }
+    if (!r.n) return;
+    var N = null;
+    try { N = (window.parent && window.parent !== window && window.parent.orosNotifs) || null; } catch (x) { N = null; }
+    if (!N || typeof N.emit !== "function") return;
+    var s = shopName(acct) || "Shop";
+    try {
+      N.emit({
+        ns: "shop", key: "shop-new:" + acct.id + ":" + today + ":" + r.o, type: "reminder",
+        title: r.n === 1 ? t("new.one", { s: s }) : t("new.many", { n: num(r.n), s: s }),
+        body: t("new.body", { o: num(r.o), g: money(r.g, e.cur) }),
+        deepLink: "system:open:shop"
+      });
+    } catch (x) { /* the bell is optional */ }
   }
   // every shop whose last read is older than 15 minutes, while on screen
   function readDue() {

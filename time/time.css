@@ -1126,3 +1126,13 @@ dialog.st-rep-dlg { width: min(680px, calc(100vw - 32px)); }
 }
 @media (prefers-reduced-motion: reduce) { .tmr.st-done { animation: none; } }
 @media (pointer: coarse) { .pl-c { height: 48px; } }
+
+/* POMO-TASK + POMO-WEEK (Soffitta round 2) */
+.pm-task-w { justify-content: center; }
+.pm-task-w input { flex: 1 1 200px; max-width: 320px; }
+#pm-week { display: flex; justify-content: center; gap: 8px; padding: 10px 0 4px; }
+.pm-wk { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 32px; font-size: 11px; color: var(--text-dim); }
+.pm-wk-hold { display: flex; align-items: flex-end; width: 12px; height: 40px; border-radius: 4px; background: var(--border, rgba(127,127,127,.25)); overflow: hidden; }
+.pm-wk-bar { display: block; width: 100%; background: var(--accent); border-radius: 4px; }
+.pm-wk.today .pm-wk-l { color: var(--text); font-weight: 600; }
+.pm-wk-n { min-height: 14px; font-variant-numeric: tabular-nums; }
