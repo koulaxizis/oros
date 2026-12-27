@@ -221,3 +221,80 @@ test("NOTIF-TASK K2: Where tasks go, in the Automations app, and a rule from Alw
     srv.close();
   }
 });
+
+test("NOTIF-TASK K4: Claude's thread links ride on notices", { skip: !PW && "no Chromium" }, async () => {
+  const srv = await serve();
+  const br = await PW.chromium.launch({ args: ["--no-sandbox"] });
+  try {
+    const ctx = await br.newContext({ serviceWorkers: "block", viewport: { width: 360, height: 740 }, locale: "en-US" });
+    const page = await ctx.newPage();
+    const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
+    // keep the notifs slice's get/merge so the test can sync it like another device
+    await page.addInitScript(() => {
+      let S;
+      Object.defineProperty(window, "orosSync", { configurable: true, get() { return S; }, set(v) {
+        S = v;
+        if (v && typeof v.registerSlice === "function" && !v.__wrapped) {
+          const reg = v.registerSlice;
+          v.registerSlice = function (name, g, st, k, m) { if (name === "notifs") window.__notifSlice = { g, m }; return reg.apply(this, arguments); };
+          v.__wrapped = true;
+        }
+      } });
+    });
+    await page.goto("http://127.0.0.1:" + srv.address().port + "/?standalone");
+    await page.waitForFunction(() => window.orosAutomations && window.orosNotifs && window.orosNotifs.getSlice(), null, { timeout: 30000 });
+    if (await page.waitForSelector("#oros-profiles .pf-x", { timeout: 10000 }).catch(() => null)) {
+      await page.click("#oros-profiles .pf-x");
+      await page.waitForSelector("#oros-profiles", { state: "detached", timeout: 5000 }).catch(() => {});
+    }
+    const r = await page.evaluate(() => {
+      const N = window.orosNotifs, A = window.orosAutomations, C = window.OrosAutoCore;
+      N.getSlice().items.length = 0;
+      window.__opened = []; window.open = function (u) { window.__opened.push(String(u)); return null; };
+      // a url is kept only for claude.ai, and items without one keep their shape
+      N.emit({ ns: "todo", key: "u1", title: "With link", body: "", url: "https://claude.ai/code/session_abc" });
+      N.emit({ ns: "todo", key: "u2", title: "Bad link", body: "", url: "javascript:alert(1)" });
+      N.emit({ ns: "todo", key: "u3", title: "Other site", body: "", url: "https://evil.example/claude.ai/" });
+      const items = N.getSlice().items;
+      const out = { kept: items.filter((i) => i.url).map((i) => i.title + "=" + i.url), keys: Object.keys(items.find((i) => i.title === "Bad link")).sort().join() };
+      // a rule that follows Claude's routines makes a task, and its notice keeps the run's thread
+      const res = C.put(A.rules(), { name: "Claude → task", on: true, when: { t: "event", ev: "claude.run" }, "do": [{ a: "task", text: "Claude: {text}" }] }, Date.now());
+      A.save(res.data);
+      const now = Date.now();
+      A.claudeSignals([
+        { key: "orOS/weekly-audit", name: "Weekly audit", project: "orOS", last: { at: now - 60000, out: "findings", line: "3 findings", url: "https://claude.ai/code/session_run1" } },
+        { key: "orOS/clean", name: "Clean run", project: "orOS", last: { at: now - 60000, out: "clean", url: "https://claude.ai/code/session_run2" } },
+        { key: "orOS/old", name: "Old run", project: "orOS", last: { at: now - 3 * 86400000, out: "failed" } }
+      ], now);
+      const auto = N.getSlice().items.filter((i) => i.ns === "automations");
+      out.auto = auto.map((i) => [i.title, i.url || ""]);
+      return out;
+    });
+    assert.deepEqual(r.kept, ["With link=https://claude.ai/code/session_abc"]);
+    assert.ok(!/url/.test(r.keys), r.keys);
+    assert.deepEqual(r.auto, [["Claude → task", "https://claude.ai/code/session_run1"]]);
+    // the bell: Open the thread on the rule's notice
+    await page.evaluate(() => window.orosNotifs.openNotificationPanel());
+    const it = page.locator("#oros-notif-panel .notif-item", { hasText: "Claude → task" });
+    await it.locator(".notif-more").click();
+    assert.equal(await it.locator(".act-always").count(), 0, "no Always on Automations' own notices");
+    await it.locator(".act-thread").click();
+    assert.deepEqual(await page.evaluate(() => window.__opened), ["https://claude.ai/code/session_run1"]);
+    // the url survives the slice's own merge (another device's copy)
+    const merged = await page.evaluate(() => {
+      const X = window.__notifSlice;
+      if (!X || !X.m) return null;
+      const a = X.g(), b = JSON.parse(JSON.stringify(a));
+      b.items.forEach((i) => { if (i.url) i.readAt = Date.now(); });
+      const ab = X.m(a, b), ba = X.m(b, a);
+      return { n: ab.items.filter((i) => i.url).length, same: JSON.stringify(ab) === JSON.stringify(ba),
+               none: ab.items.filter((i) => !i.url).every((i) => !("url" in i)) };
+    });
+    assert.deepEqual(merged, { n: 2, same: true, none: true });
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  } finally {
+    await br.close();
+    srv.close();
+  }
+});

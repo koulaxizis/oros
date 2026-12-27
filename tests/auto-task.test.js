@@ -93,3 +93,18 @@ test("K3: every app that posts reminders from the shell has a task rule (persona
   assert.deepEqual(missing, []);
   assert.ok(ns.size >= 20, "found " + ns.size);
 });
+
+test("K4: a webhook's claude.ai link (url, thread_url, open.claude) and the claude.run event", () => {
+  const H = require("../automations/hookin.js");
+  assert.equal(H.linkOf({ text: "x", url: "https://claude.ai/code/session_1" }), "https://claude.ai/code/session_1");
+  assert.equal(H.linkOf({ thread_url: " https://claude.ai/code/project/p?thread=t " }), "https://claude.ai/code/project/p?thread=t");
+  assert.equal(H.linkOf({ open: { claude: "https://claude.ai/chat/abc" } }), "https://claude.ai/chat/abc");
+  assert.equal(H.linkOf({ url: "https://evil.example/x" }), "");
+  assert.equal(H.linkOf({ url: "javascript:alert(1)" }), "");
+  assert.equal(H.linkOf({ url: "https://claude.ai/<script>" }), "");
+  assert.equal(H.linkOf(null), "");
+  assert.ok(C.EVENTS.includes("claude.run"));
+  const w = C.cleanWhen({ t: "event", ev: "claude.run" });
+  assert.deepEqual(w, { t: "event", ev: "claude.run" });
+  assert.match(C.whenText(w, "el"), /ρουτίνα του Claude/);
+});

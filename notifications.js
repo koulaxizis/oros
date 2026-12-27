@@ -1708,6 +1708,11 @@
         window.open(link, '_blank', 'noopener');
         actDone(item, null, true);
       }));
+    } else if (item.ns === 'programs' && fromClaude(item) && typeof item.deepLink === 'string' && /^programs:act:/.test(item.deepLink)) {
+      // K4: Claude desktop's own notice opens its thread there (NOTIF-ACT)
+      row.appendChild(actBtn('\u2197 ' + tx('notifs.act.thread', 'Open the thread'), 'act-thread', function () {
+        actDone(item, null, openTarget(item));
+      }));
     }
     var A = window.orosAutomations;
     if (steps.length && apps.indexOf('automations') >= 0 && item.ns !== 'automations' && A && typeof window.__orosOpenAt === 'function') {
@@ -1787,9 +1792,16 @@
 
   function numOrNull(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
 
+  // NOTIF-TASK K4: a notice may carry the claude.ai thread it is about
+  // (webhooks and routines from Claude). Only https://claude.ai/, ≤ 400;
+  // anything else is dropped. Items without one keep their old shape
+  // (no key), so the slice of every device stays byte for byte the same.
+  var ITEM_URL_RE = /^https:\/\/claude\.ai\/[A-Za-z0-9\-._~\/?#=&%]{0,390}$/;
+  function itemUrl(v) { return typeof v === 'string' && ITEM_URL_RE.test(v) ? v : ''; }
+  function withUrl(out, v) { var u = itemUrl(v); if (u) out.url = u; return out; }
   function itemCanon(it) {
     if (!it || typeof it !== 'object' || typeof it.id !== 'string' || !it.id) return null;
-    return {
+    return withUrl({
       id: it.id,
       dedupKey: (typeof it.dedupKey === 'string' && it.dedupKey) ? it.dedupKey : null,
       ns: (typeof it.ns === 'string') ? it.ns : '',
@@ -1801,7 +1813,7 @@
       firedAt: numOrNull(it.firedAt),
       readAt: numOrNull(it.readAt),
       expiresAt: numOrNull(it.expiresAt)
-    };
+    }, it.url);
   }
 
   function maxOrNull(a, b) {
@@ -1823,14 +1835,14 @@
   // never be undone by a stale replica (latest stamp wins).
   function itemJoin(a, b) {
     var base = itemFirst(a, b);
-    return {
+    return withUrl({
       id: base.id, dedupKey: base.dedupKey, ns: base.ns, type: base.type,
       title: base.title, body: base.body, deepLink: base.deepLink,
       createdAt: base.createdAt,
       firedAt: maxOrNull(a.firedAt, b.firedAt),
       readAt: maxOrNull(a.readAt, b.readAt),
       expiresAt: base.expiresAt
-    };
+    }, base.url);
   }
 
   // Canonical slice — ONE builder for the getter, the merge and the
@@ -1995,6 +2007,7 @@
       expiresAt: cand.ttlDays ? now + cand.ttlDays * 86400000
                               : now + 7 * 86400000
     };
+    withUrl(item, cand.url);           // K4: the claude.ai thread, when it has one
     state.slice.items.unshift(item);
     // Wave 6 — local hard cap (parity with notifSliceSet's 300):
     // engine emissions must never balloon the slice beyond the

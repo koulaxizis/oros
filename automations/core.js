@@ -121,6 +121,14 @@
   // first fetch, at most 20 per fetch; the word picks the articles).
   EVENTS.push("feeds.new");
   EVENT_APP["feeds.new"] = "feeds";
+  // NOTIF-TASK K4 (Chris 2026-12-27): claude.run = one of Claude's
+  // routines reports findings or a failure in its run file (CR-1,
+  // automations/claude.js; host.js watchClaude every 10 minutes, only
+  // while a rule wants it; key claude:<project>/<slug>:<last.at>, text
+  // "name · project · line", the run's claude.ai url rides on the notice
+  // so «Open the thread» opens it). Runs older than 36 h never count.
+  EVENTS.push("claude.run");
+  EVENT_APP["claude.run"] = "automations";
   var AHEAD_MIN = 1, AHEAD_MAX = 60, AHEAD_DEF = 7;
   // Β7 (automations survey, Frigoplus; Chris 2026-12-25 "next wave"):
   // todo.open = a To-Do task is still open when.days (1-365, default 7)
@@ -949,7 +957,7 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
-      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.feeds.new": "When a new article arrives in Reader", "tpl.feeds-todo": "Article with a word to To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Read: {text}", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do", "ev.mail.in": "When a new e-mail arrives in Mail", "ev.mail.noreply": "When an e-mail I sent has no reply after {n} days", "when.att": " (with an attachment)",
+      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.feeds.new": "When a new article arrives in Reader", "ev.claude.run": "When one of Claude's routines reports findings or a failure", "tpl.claude-run-task": "Claude's findings to tasks", "tpl.claude-run-task.item": "Claude: {text}", "tpl.feeds-todo": "Article with a word to To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Read: {text}", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do", "ev.mail.in": "When a new e-mail arrives in Mail", "ev.mail.noreply": "When an e-mail I sent has no reply after {n} days", "when.att": " (with an attachment)",
       "ev.sync.error": "When files have not synced for a while", "ev.sync.conflict": "When sync keeps two copies of a file",
       "when.manual": "Only when I tap Run",
       "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
@@ -1066,7 +1074,7 @@
       "ev.invoices.overdue": "Όταν ένα τιμολόγιο γίνεται ληξιπρόθεσμο", "ev.kanban.done": "Όταν μια κάρτα φτάνει σε στήλη ολοκλήρωσης στο Kanban",
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
-      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.feeds.new": "Όταν φτάνει νέο άρθρο στον Αναγνώστη", "tpl.feeds-todo": "Άρθρο με μια λέξη στο To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Διάβασε: {text}", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do", "ev.mail.in": "Όταν έρχεται νέο e-mail στο Mail", "ev.mail.noreply": "Όταν ένα e-mail που έστειλα δεν έχει απάντηση μετά από {n} μέρες", "when.att": " (με συνημμένο)",
+      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.feeds.new": "Όταν φτάνει νέο άρθρο στον Αναγνώστη", "ev.claude.run": "Όταν μια ρουτίνα του Claude αναφέρει ευρήματα ή αποτυχία", "tpl.claude-run-task": "Ευρήματα του Claude σε εργασίες", "tpl.claude-run-task.item": "Claude: {text}", "tpl.feeds-todo": "Άρθρο με μια λέξη στο To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Διάβασε: {text}", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do", "ev.mail.in": "Όταν έρχεται νέο e-mail στο Mail", "ev.mail.noreply": "Όταν ένα e-mail που έστειλα δεν έχει απάντηση μετά από {n} μέρες", "when.att": " (με συνημμένο)",
       "ev.sync.error": "Όταν τα αρχεία δεν συγχρονίζονται για αρκετή ώρα", "ev.sync.conflict": "Όταν ο συγχρονισμός κρατά δύο αντίγραφα ενός αρχείου",
       "when.manual": "Μόνο όταν πατώ Εκτέλεση",
       "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
@@ -1495,6 +1503,7 @@
     { id: "signed-task", when: { t: "event", ev: "scanpdf.signed" }, "do": [{ a: "task", text: "@tpl.signed-task.item" }] },
     { id: "transfer-task", when: { t: "event", ev: "transfer.received" }, "do": [{ a: "task", text: "@tpl.transfer-task.item" }] },
     { id: "conflict-task", when: { t: "event", ev: "sync.conflict" }, "do": [{ a: "task", text: "@tpl.conflict-task.item" }] },
+    { id: "claude-run-task", when: { t: "event", ev: "claude.run" }, "do": [{ a: "task", text: "@tpl.claude-run-task.item" }] },
     { id: "claude-task", when: { t: "notice", app: "programs", word: "Claude" }, "do": [{ a: "task", text: "{text}" }] },
     // K3: every app that posts reminders has a task rule (personal apps
     // aside: Health, Diary, Baby, Habits, Water, Together, Mood).
