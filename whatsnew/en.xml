@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.25.00: Studio Pocket: keys, the song order, the mic</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.25.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio Pocket: keys, the song order, the mic.&lt;/b&gt; &lt;code&gt;Keys&lt;/code&gt; plays notes of a dromos or scale on a track of its own (piano, electric piano, organ, strings, lead, bass; major, minor, hijaz, rast, usak and more), recorded live or placed on steps. &lt;code&gt;Song order&lt;/code&gt; under &lt;code&gt;More&lt;/code&gt; sets which patterns play and how often, and &lt;code&gt;Export the song…&lt;/code&gt; opens the export. &lt;code&gt;Mic&lt;/code&gt; records your voice or an instrument over a pattern, and the take plays wherever the pattern is in the song. What you change in the full Studio comes back into Pocket. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.24.00: Studio export through orOS Gate</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.24.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.01</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio keeps as many projects as you like.&lt;/b&gt; The limit of 50 projects is gone: new projects, templates and imports (also through orOS Gate) no longer stop at a number. What still counts is room: all of Studio's projects together stay within 3 MB on the device, and Studio says so before an import would go past it.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.02.00: Command bar prefixes</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Command bar prefixes.&lt;/b&gt; In the command bar ([[Ctrl+Alt+Shift+K]]), start with &lt;code&gt;/&lt;/code&gt; for files, &lt;code&gt;&amp;gt;&lt;/code&gt; for settings and Quick settings switches ([[Enter]] switches one), &lt;code&gt;:&lt;/code&gt; for emoji, &lt;code&gt;@&lt;/code&gt; for the time in a city, &lt;code&gt;=&lt;/code&gt; to calculate, &lt;code&gt;?&lt;/code&gt; for help. With the bar empty, one row shows them. See [The menu and quick search](help:t/menu).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

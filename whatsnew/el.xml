@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.25.00: Τσέπη του Studio: πλήκτρα, σειρά στο τραγούδι, μικρόφωνο</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.25.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τσέπη του Studio: πλήκτρα, σειρά στο τραγούδι, μικρόφωνο.&lt;/b&gt; Τα &lt;code&gt;Πλήκτρα&lt;/code&gt; παίζουν νότες ενός δρόμου ή μιας κλίμακας σε δικό τους κανάλι (πιάνο, ηλεκτρικό πιάνο, όργανο, έγχορδα, lead, μπάσο· ματζόρε, μινόρε, χιτζάζ, ραστ, ουσάκ και άλλοι), ζωντανά ή σε βήματα. Η &lt;code&gt;Σειρά στο τραγούδι&lt;/code&gt; στο &lt;code&gt;Περισσότερα&lt;/code&gt; ορίζει ποια patterns παίζουν και πόσες φορές, και η &lt;code&gt;Εξαγωγή του τραγουδιού…&lt;/code&gt; ανοίγει την εξαγωγή. Το &lt;code&gt;Μικρόφωνο&lt;/code&gt; γράφει τη φωνή σου ή ένα όργανο πάνω σε ένα pattern, και η λήψη παίζει όπου είναι το pattern στο τραγούδι. Ό,τι αλλάζεις στο πλήρες Studio γυρίζει στην Τσέπη. Δες [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.25.00: Τσέπη του Studio: πλήκτρα, σειρά στο τραγούδι, μικρόφωνο: Τα «Πλήκτρα» παίζουν νότες ενός δρόμου ή μιας κλίμακας σε δικό τους κανάλι (πιάνο, ηλεκτρικό πιάνο, όργανο, έγχορδα, lead, μπάσο· ματζόρε, μινόρε, χιτζάζ, ραστ, ουσάκ και άλλοι)… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.24.00: Εξαγωγή Studio μέσω orOS Gate</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.24.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Studio κρατά όσα έργα θέλεις.&lt;/b&gt; Το όριο των 50 έργων έφυγε: νέα έργα, πρότυπα και εισαγωγές (και μέσω του orOS Gate) δεν σταματούν πια σε έναν αριθμό. Μετράει μόνο ο χώρος: όλα τα έργα του Studio μαζί μένουν μέσα σε 3 MB στη συσκευή, και το Studio το λέει πριν μια εισαγωγή τα ξεπεράσει.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.02.01: Το Studio κρατά όσα έργα θέλεις: Το όριο των 50 έργων έφυγε: νέα έργα, πρότυπα και εισαγωγές (και μέσω του orOS Gate) δεν σταματούν πια σε έναν αριθμό. Μετράει μόνο ο χώρος: όλα τα έργα του Studio μαζί μένουν μέσα σε 3 MB στη συσκευή, και… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.02.00: Προθέματα στη γραμμή εντολών</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.02.00</guid>
-      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Προθέματα στη γραμμή εντολών.&lt;/b&gt; Στη γραμμή εντολών ([[Ctrl+Alt+Shift+K]]), ξεκίνα με &lt;code&gt;/&lt;/code&gt; για αρχεία, &lt;code&gt;&amp;gt;&lt;/code&gt; για ρυθμίσεις και διακόπτες των Γρήγορων ρυθμίσεων (το [[Enter]] αλλάζει έναν), &lt;code&gt;:&lt;/code&gt; για emoji, &lt;code&gt;@&lt;/code&gt; για την ώρα σε μια πόλη, &lt;code&gt;=&lt;/code&gt; για υπολογισμό, &lt;code&gt;?&lt;/code&gt; για βοήθεια. Με τη μπάρα άδεια, μια γραμμή τα δείχνει. Δες [Το μενού και η γρήγορη αναζήτηση](help:t/menu).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.02.00: Προθέματα στη γραμμή εντολών: Στη γραμμή εντολών ([[Ctrl+Alt+Shift+K]]), ξεκίνα με «/» για αρχεία, «&gt;» για ρυθμίσεις και διακόπτες των Γρήγορων ρυθμίσεων (το [[Enter]] αλλάζει έναν), «:» για emoji, «@» για την ώρα σε μια πόλη, «=» για… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

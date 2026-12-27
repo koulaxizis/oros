@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.25.00
+- **Studio Pocket: keys, the song order, the mic.** `Keys` plays notes of a dromos or scale on a track of its own (piano, electric piano, organ, strings, lead, bass; major, minor, hijaz, rast, usak and more), recorded live or placed on steps. `Song order` under `More` sets which patterns play and how often, and `Export the song…` opens the export. `Mic` records your voice or an instrument over a pattern, and the take plays wherever the pattern is in the song. What you change in the full Studio comes back into Pocket. See [Studio](help:a/studio).
+
 ## Version 11.24.00
 - **Studio export through orOS Gate.** Claude can now export a [Studio](help:a/studio) project (WAV, FLAC, MP3, Opus) through its own NULL JSFX chains into one of Claude's folders: an MP3 with the markers as chapters, its bitrate and mono, or the podcast episode's own file with its tags. Exports keep going in a window that is not on screen.
 
