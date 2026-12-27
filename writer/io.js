@@ -1004,9 +1004,9 @@
     return s ? 'cap-' + s : '';
   }
   function ioDxField(instr, result, out, bm) {
-    const seq = /^\s*SEQ\s+(Figure|Table|Εικόνα|Πίνακας|Illustration|Picture)\b/i.exec(instr);
+    const seq = /^\s*SEQ\s+(Figure|Table|Εικόνα|Πίνακας|Illustration|Picture)\b/i.exec(instr);   // i18n-inline-ok: Word's Greek SEQ field names
     if (seq) {
-      const kind = /^(Table|Πίνακας)$/i.test(seq[1]) ? 'tbl' : 'fig';
+      const kind = /^(Table|Πίνακας)$/i.test(seq[1]) ? 'tbl' : 'fig';   // i18n-inline-ok: Word's Greek SEQ field names
       // the word before the number, written as a run of its own
       const w = /([^\s<>;&]+)(?:\s|&nbsp;)+$/.exec(out.s);
       let word = kind === 'tbl' ? 'Table' : 'Figure';

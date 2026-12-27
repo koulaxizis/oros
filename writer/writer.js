@@ -4046,7 +4046,7 @@ function openImageDialog() {
       <label style="display:flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="img-capnum"> ${esc(t('img.number'))}</label>
       <textarea class="w-field" id="img-alt" rows="2" maxlength="600" style="height:auto;resize:vertical;" placeholder="${escAttr(t('img.alt'))}" aria-label="${escAttr(t('img.alt'))}"></textarea>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-        <button type="button" class="fb-btn" id="img-alt-auto">${esc(t('img.altAuto'))}</button>
+        <button type="button" class="fb-btn oros-ai" id="img-alt-auto">${esc(t('img.altAuto'))}</button>
         <span id="img-alt-note" role="status" style="font-size:12px;color:var(--text-dim);flex:1 1 200px;"></span>
       </div>
     </div>
@@ -6037,18 +6037,27 @@ function renumberCaptions() {
   });
   EL.editor.querySelectorAll('div.lof-inline').forEach(box => {
     const kind = box.getAttribute('data-lof') === 'tbl' ? 'tbl' : 'fig';
-    const html = lofHTML(kind, spans, labels, box);
-    if (box.innerHTML !== html) { box.innerHTML = html; changed = true; }
+    const next = lofNodes(kind, spans, labels, box);
+    if (box.innerHTML !== next.innerHTML) { box.replaceChildren(...next.childNodes); changed = true; }
   });
   return changed;
 }
-function lofHTML(kind, spans, labels, box) {
+function lofNodes(kind, spans, labels, box) {
   const title = box && box.querySelector('.lof-title') ? box.querySelector('.lof-title').textContent : t(kind === 'tbl' ? 'xr.lot' : 'xr.lof');
-  const rows = spans.filter(s => (s.getAttribute('data-cap') === 'tbl' ? 'tbl' : 'fig') === kind).map(s => {
+  const out = document.createElement('div');
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  out.appendChild(mk('p', 'lof-title', title));
+  const rows = spans.filter(s => (s.getAttribute('data-cap') === 'tbl' ? 'tbl' : 'fig') === kind);
+  if (!rows.length) { out.appendChild(mk('p', 'lof-empty', t('xr.listEmpty'))); return out; }
+  const ol = mk('ol');
+  rows.forEach(s => {
     const txt = capText(s);
-    return '<li><a href="#' + escAttr(s.id) + '">' + esc(labels[s.id] + (txt ? '. ' + txt : '')) + '</a></li>';
+    const a = mk('a', null, labels[s.id] + (txt ? '. ' + txt : ''));
+    a.setAttribute('href', '#' + s.id);
+    const li = mk('li'); li.appendChild(a); ol.appendChild(li);
   });
-  return '<p class="lof-title">' + esc(title) + '</p>' + (rows.length ? '<ol>' + rows.join('') + '</ol>' : '<p class="lof-empty">' + esc(t('xr.listEmpty')) + '</p>');
+  out.appendChild(ol);
+  return out;
 }
 // Where a number goes: the caption the caret is in (made when the
 // caret is in a picture or a table without one), else the caret.

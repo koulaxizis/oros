@@ -1172,9 +1172,9 @@
       { id: "resize", k: "Ctrl+Alt+I", run: resizeDialog, on: has },
       { id: "canvas", k: "Ctrl+Alt+C", run: canvasDialog, on: has },
       { id: "enlarge", run: function () { PL.enlargeTool().then(function (E) { E.open(); }, function () { PL.toast(t("msg.upFail", { why: t("subject.noLoader") })); }); }, on: has },
-      { id: "aiPicture", run: aiPictureDialog, on: has },
-      { id: "aiFill", run: aiFillDialog, on: hasSel },
-      { id: "aiExpand", run: aiExpandDialog, on: has },
+      { id: "aiPicture", run: aiPictureDialog, on: has, ai: true },
+      { id: "aiFill", run: aiFillDialog, on: hasSel, ai: true },
+      { id: "aiExpand", run: aiExpandDialog, on: has, ai: true },
       "-",
       { id: "rotCw", run: function () { ops().rotateImage(1); }, on: has },
       { id: "rotCcw", run: function () { ops().rotateImage(3); }, on: has },
@@ -1311,7 +1311,7 @@
     list.setAttribute("role", "menu");
     m.items.forEach(function (it) {
       if (it === "-") { list.appendChild(el("hr")); return; }
-      var b = el("button", "menu-item");
+      var b = el("button", "menu-item" + (it.ai ? " oros-ai" : ""));   // NOAI-1: «No AI» hides it
       b.type = "button"; b.setAttribute("role", it.checked ? "menuitemcheckbox" : "menuitem");
       if (it.checked) {
         var on = !!it.checked();

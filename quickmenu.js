@@ -553,7 +553,13 @@
     return null;
   }
   function labelOf(app) { return host && host.label ? host.label(app) : app.name; }
-  function hasAssistant() { return !!appById("assistant"); }
+  // NOAI-1 (shell.js window.orosNoAI): with «No AI» on there is no
+  // Assistant here: no Ask AI, no selection actions, no quick ask.
+  function noAI() {
+    var N = root.orosNoAI;
+    try { return !!(N && N.on()); } catch (e) { return false; }
+  }
+  function hasAssistant() { return !noAI() && !!appById("assistant"); }
   // Read aloud (READ-1, shell.js window.orosRead) is on for this device.
   function readOn() {
     var R = root.orosRead;
