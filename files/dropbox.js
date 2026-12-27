@@ -184,7 +184,7 @@
       "setup.body":  "Για να βλέπεις όλο το Dropbox χρειάζεται μια εφαρμογή Dropbox με πρόσβαση «Full Dropbox». Ο συγχρονισμός του orOS δεν επηρεάζεται: συνεχίζει με τον δικό του φάκελο.",
       "setup.own":   "Χρήση δικού μου app key",
       "setup.steps": "Στο dropbox.com/developers/apps φτιάξε εφαρμογή με Scoped access και Full Dropbox. Στα Permissions τσέκαρε τα files.metadata.read, files.content.read και files.content.write. Στα Settings πρόσθεσε αυτό το redirect URI:",
-      "setup.key":   "App key",
+      "setup.key":   "Κλειδί εφαρμογής (App key)",
       "setup.save":  "Αποθήκευση",
       "setup.bad":   "Ένα app key έχει 8 έως 32 πεζά γράμματα και ψηφία.",
       "setup.saved": "Το app key αποθηκεύτηκε σε αυτή τη συσκευή",
