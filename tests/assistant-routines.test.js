@@ -404,3 +404,24 @@ test("RT-WHEN: wave 2 templates say what Chris approved", function () {
     assert.ok(/send|issue/i.test(R.fromTemplate(k, "en", R.templateId(k), 1).text), k + " says it sends nothing");
   });
 });
+
+// RT-START wave 3 (Chris 2026-12-27, proposals 17, 19, 20): one-tap
+// jobs that are briefings, worked out on the device.
+test("Wave 3: week plan and what to cook read what they need", function () {
+  var ids = ["todo", "calendar", "kanban", "meals", "budget", "timesheet"];
+  var wp = C.briefPlan(ids, "weekplan");
+  assert.deepStrictEqual(wp.slice(0, 3).map(function (x) { return x.app; }), ["calendar", "todo", "kanban"]);
+  assert.ok(wp.every(function (x) { return x.days === 7 && x.app !== "timesheet"; }));
+  assert.deepStrictEqual(C.briefPlan(ids, "cook"), [{ app: "meals", days: 7 }]);
+  assert.deepStrictEqual(C.briefPlan(["todo"], "cook"), []);
+  assert.strictEqual(C.briefKeep({ app: "meals", items: [], pantry_soon: [{ name: "Milk", best_before: "2026-12-28" }] }), true);
+  var data = [{ app: "calendar", items: [{ title: "Studio", date: "2026-12-28", time: "10:00" }] }];
+  var w = C.briefText({ date: "2026-12-27", kind: "weekplan", data: data });
+  assert.match(w, /^\[Week plan\]/);
+  assert.match(w, /never put anything on top of one/);
+  assert.match(w, /propose_entry/);
+  assert.match(w, /Never change or delete anything/);
+  var k = C.briefText({ date: "2026-12-27", kind: "cook", data: [{ app: "meals", items: [{ title: "Fasolada" }] }] });
+  assert.match(k, /^\[What to cook\]/);
+  assert.match(k, /nearest their date/);
+});

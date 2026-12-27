@@ -303,6 +303,13 @@ A routine can first look at your data on the device, without AI, and call the mo
 - `Sound job in two days` looks for the label `Sound`: change it to your own label (for example `Work`) in `Run only when`.
 - A month routine can run only in some months (`Pack for the accountant`: January, April, July and October).
 
+### Quick jobs
+A new conversation shows `Quick jobs`, one tap each:
+- `Empty my head` fills in the message: write what is on your mind after it, and the assistant sorts it into To-Do tasks, Calendar events, notes and expenses on one card you tick.
+- `Ready for the meeting`, `Plan my week` and `What can I cook?` work like `Briefing`: orOS works out the summaries on this device and asks what may be shared. The week plan keeps your events where they are and offers blocks of time as Calendar events; cooking uses Meal Planner's recipes and what in the pantry is nearest its date.
+- `Receipt → expense` opens a photo or PDF (on a phone, the camera too) and asks the assistant to check Budget for a bank line that already matches before it offers the expense.
+Nothing is saved before you confirm.
+
 ### Which AI does the routines
 `AI service for routines` in Routines sets the service for every routine that does not name its own: `The assistant's own choice`, `Only my own devices and free services` (a model on your computer or in the browser, or a free service such as Groq; nothing is charged), or one service you have set up, grouped as on your own devices, free, or paid with your own key (Claude, ChatGPT and others). A routine's own `AI service` (`As set for all routines` by default) wins.
 

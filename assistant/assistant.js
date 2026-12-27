@@ -275,7 +275,11 @@
       "vo.recAuto": "Listening… it stops by itself when you stop talking (or tap the microphone).",
       "set.voice": "Voice input","set.voiceNone": "Not downloaded yet: the microphone button asks the first time.",
       "set.voiceHas": "Downloaded: {name}.", "set.voiceRm": "Remove the speech model", "set.voiceHint": "The text appears in the message box for you to check; nothing is sent by itself. Montage, Lyric Sync and Notes use the small model too, so removing it removes it there as well.",
-      "brief.msg": "Briefing for {date}", "brief.msgEve": "Evening briefing for {date}", "brief.msgWeek": "Weekly review for {date}", "brief.msgPlan": "Day plan: {date}", "brief.msgMeet": "Ready for the next meeting ({date})", "brief.title": "Share with {name} for the briefing?",
+      "brief.msg": "Briefing for {date}", "brief.msgEve": "Evening briefing for {date}", "brief.msgWeek": "Weekly review for {date}", "brief.msgPlan": "Day plan: {date}", "brief.msgMeet": "Ready for the next meeting ({date})", "brief.msgWeekPlan": "Week plan from {date}", "brief.msgCook": "What can I cook? ({date})",
+      "job.title": "Quick jobs", "job.dump": "Empty my head", "job.meet": "Ready for the meeting", "job.week": "Plan my week", "job.cook": "What can I cook?", "job.receipt": "Receipt → expense",
+      "job.dumpText": "Empty my head: sort what follows into To-Do tasks, Calendar events, notes and expenses, and offer them as one card I tick before anything is saved.\n\n",
+      "job.receiptText": "This is a receipt. Read it (date, shop, total, VAT). First look in Budget for a bank line that already matches it (same amount, a few days around the date) and tell me, so it is not entered twice. Then offer one card: the expense for Budget and, for a business purchase, a received invoice for Invoices. Nothing is saved before I confirm.",
+      "job.noMeals": "Meal Planner is not among the apps the assistant may read.", "brief.title": "Share with {name} for the briefing?",
       "brief.text": "orOS worked these out on this device. Untick what {name} should not see. Only these lines go out, not the entries themselves.",
       "brief.no": "Without these", "brief.shared": "Shared for the briefing: {apps}", "brief.heldOut": "Held back: {apps}",
       "brief.none": "Nothing for a briefing: your apps have nothing for today or this week.",
@@ -1179,7 +1183,11 @@
       "vo.recAuto": "Ακούω… σταματώ μόνος μου όταν σταματήσεις να μιλάς (ή πάτα το μικρόφωνο).",
       "set.voice": "Φωνητική εισαγωγή","set.voiceNone": "Δεν έχει κατέβει ακόμη: το κουμπί του μικροφώνου ρωτά την πρώτη φορά.",
       "set.voiceHas": "Έχει κατέβει: {name}.", "set.voiceRm": "Αφαίρεση του μοντέλου ομιλίας", "set.voiceHint": "Το κείμενο εμφανίζεται στο πλαίσιο μηνύματος για να το ελέγξεις· τίποτα δεν στέλνεται μόνο του. Το μικρό μοντέλο το χρησιμοποιούν και το Montage, το Lyric Sync και οι Σημειώσεις, οπότε αν το αφαιρέσεις φεύγει και από εκεί.",
-      "brief.msg": "Ενημέρωση για {date}", "brief.msgEve": "Βραδινή ενημέρωση για {date}", "brief.msgWeek": "Εβδομαδιαία ανασκόπηση για {date}", "brief.msgPlan": "Πλάνο ημέρας: {date}", "brief.msgMeet": "Προετοιμασία για την επόμενη συνάντηση ({date})", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
+      "brief.msg": "Ενημέρωση για {date}", "brief.msgEve": "Βραδινή ενημέρωση για {date}", "brief.msgWeek": "Εβδομαδιαία ανασκόπηση για {date}", "brief.msgPlan": "Πλάνο ημέρας: {date}", "brief.msgMeet": "Προετοιμασία για την επόμενη συνάντηση ({date})", "brief.msgWeekPlan": "Πλάνο εβδομάδας από {date}", "brief.msgCook": "Τι να μαγειρέψω; ({date})",
+      "job.title": "Γρήγορες δουλειές", "job.dump": "Άδειασε το κεφάλι μου", "job.meet": "Ετοίμασε τη συνάντηση", "job.week": "Οργάνωσε μου την εβδομάδα", "job.cook": "Τι να μαγειρέψω;", "job.receipt": "Απόδειξη → έξοδο",
+      "job.dumpText": "Άδειασε το κεφάλι μου: χώρισε όσα γράφω παρακάτω σε εργασίες, γεγονότα του Ημερολογίου, σημειώσεις και έξοδα, και πρότεινέ τα σε μία κάρτα που τσεκάρω πριν σωθεί οτιδήποτε.\n\n",
+      "job.receiptText": "Αυτή είναι μια απόδειξη. Διάβασέ την (ημερομηνία, κατάστημα, σύνολο, ΦΠΑ). Πρώτα κοίτα στα Έσοδα & Έξοδα αν υπάρχει ήδη κίνηση τράπεζας που ταιριάζει (ίδιο ποσό, λίγες μέρες γύρω από την ημερομηνία) και πες μου, για να μη μπει δύο φορές. Μετά πρότεινε μία κάρτα: το έξοδο για τα Έσοδα & Έξοδα και, για αγορά της δουλειάς, ληφθέν τιμολόγιο για τα Τιμολόγια. Τίποτα δεν σώζεται πριν το επιβεβαιώσω.",
+      "job.noMeals": "Το Meal Planner δεν είναι στις εφαρμογές που μπορεί να διαβάσει ο βοηθός.", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
       "brief.text": "Το orOS τα υπολόγισε σε αυτή τη συσκευή. Ξετσέκαρε ό,τι δεν πρέπει να δει το {name}. Φεύγουν μόνο αυτές οι γραμμές, όχι οι ίδιες οι εγγραφές.",
       "brief.no": "Χωρίς αυτά", "brief.shared": "Κοινοποιήθηκαν για την ενημέρωση: {apps}", "brief.heldOut": "Κρατήθηκαν: {apps}",
       "brief.none": "Τίποτα για ενημέρωση: οι εφαρμογές σου δεν έχουν κάτι για σήμερα ή αυτή την εβδομάδα.",
@@ -10580,7 +10588,7 @@
     var plan = C.briefPlan(summaryIds(apps), kind);
     if (!plan.length) { showToast(t("brief.noApps")); return; }
     var today = ymdNow();
-    var label = kind === "ask" ? q : t(kind === "evening" ? "brief.msgEve" : kind === "week" ? "brief.msgWeek" : kind === "plan" ? "brief.msgPlan" : kind === "meet" ? "brief.msgMeet" : "brief.msg", { date: briefDate() });
+    var label = kind === "ask" ? q : t(kind === "evening" ? "brief.msgEve" : kind === "week" ? "brief.msgWeek" : kind === "plan" ? "brief.msgPlan" : kind === "meet" ? "brief.msgMeet" : kind === "weekplan" ? "brief.msgWeekPlan" : kind === "cook" ? "brief.msgCook" : "brief.msg", { date: briefDate() });
     var c = { id: newId(), m: Date.now(), title: C.chatTitle(label), msgs: [], refs: {}, refN: 0 };
     var prev = chat;
     chat = c;
@@ -10589,7 +10597,9 @@
     var sums = [];
     var steps = plan.reduce(function (pr, x) {
       return pr.then(function () {
-        return buildSummary({ app: x.app, month: today.slice(0, 7), days: x.days, brief: true }, today).then(function (s) {
+        var sq = { app: x.app, month: today.slice(0, 7), days: x.days, brief: true };
+        if (kind === "cook") sq.brief = false;   // "What can I cook?": Meal Planner whole (recipes, pantry), not only today's plan
+        return buildSummary(sq, today).then(function (s) {
           if (C.briefKeep(s)) sums.push({ app: byId[x.app], sum: s });
         }, function () {});
       });
@@ -11157,6 +11167,59 @@
 
   // AS-THREADS: the welcome of a new conversation offers to continue
   // the last one (the AS-FRESH opening stays a new conversation).
+  // RT-START wave 3 (Chris 2026-12-27, proposals 16-20): one-tap jobs
+  // on the welcome of a new conversation. Meeting, week and cooking are
+  // briefings (the summaries are worked out on the device and shared
+  // with the same consent as a briefing); "Empty my head" and the
+  // receipt only fill in the message, which the person sends.
+  function welJobs() {
+    var box = $("wel-jobs");
+    if (!box) return;
+    box.textContent = "";
+    if (MINI || GATE || RTN) { box.hidden = true; return; }
+    box.appendChild(el("div", "wel-jobs-title", t("job.title")));
+    var row = el("div", "wel-jobs-row");
+    function job(key, fn) { var b = button(t("job." + key), "", fn); b.id = "job-" + key; row.appendChild(b); }
+    job("dump", function () { jobFill(t("job.dumpText")); });
+    if (briefCan()) {
+      job("meet", function () { startBriefing({ kind: "meet" }); });
+      job("week", function () { startBriefing({ kind: "weekplan" }); });
+      job("cook", function () {
+        if (!readableApps().some(function (a) { return a.id === "meals"; })) { showToast(t("job.noMeals")); return; }
+        startBriefing({ kind: "cook" });
+      });
+    }
+    if (attAllowed()) job("receipt", jobReceipt);
+    box.appendChild(row);
+    box.hidden = false;
+  }
+  function jobFill(text) {
+    var box = $("input");
+    box.value = text + (box.value ? box.value : "");
+    autosize();
+    box.focus();
+    try { box.setSelectionRange(box.value.length, box.value.length); } catch (e) {}
+  }
+  // 18: a photo or PDF of a receipt (the phone offers its camera), then
+  // the words that ask to check the bank line first.
+  function jobReceipt() {
+    var f = $("att-file");
+    if (!f) return;
+    var acc = f.accept, dev = f.dataset.dev;
+    f.accept = "image/*,application/pdf";
+    f.dataset.dev = "";
+    // capture: before the box's own handler, which empties the picker
+    f.addEventListener("change", function once() {
+      f.removeEventListener("change", once, true);
+      var got = !!(f.files && f.files.length);
+      setTimeout(function () {
+        f.accept = acc || "";
+        if (dev) f.dataset.dev = dev;
+        if (got) jobFill(t("job.receiptText"));
+      }, 0);
+    }, true);
+    f.click();
+  }
   function welResume() {
     var b = $("wel-resume"), c = MINI ? null : TH.resume(chats);
     b.hidden = !c;
@@ -11187,6 +11250,7 @@
       $("wel-setup").hidden = false;
       $("wel-brief").hidden = true;
       $("wel-brief-hint").hidden = true;
+      $("wel-jobs").hidden = true;
       welResume();
       host.hidden = true;
       return;
@@ -11200,6 +11264,7 @@
       $("wel-webllm").hidden = true;
       $("wel-brief").hidden = !briefCan();
       $("wel-brief-hint").hidden = !briefCan();
+      welJobs();
       welResume();
       if (!busy) return;
     } else {

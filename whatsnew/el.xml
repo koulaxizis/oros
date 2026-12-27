@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.28.00: Γρήγορες δουλειές στον Βοηθό</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.28.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Γρήγορες δουλειές στον Βοηθό.&lt;/b&gt; Μια νέα συζήτηση προσφέρει δουλειές με ένα πάτημα: &lt;code&gt;Άδειασε το κεφάλι μου&lt;/code&gt; (γράψε ό,τι σε απασχολεί και πάρε εργασίες, γεγονότα, σημειώσεις και έξοδα σε μία κάρτα), &lt;code&gt;Ετοίμασε τη συνάντηση&lt;/code&gt;, &lt;code&gt;Οργάνωσε μου την εβδομάδα&lt;/code&gt; (χρόνος γύρω από τα γεγονότα σου, προτεινόμενος ως γεγονότα του Ημερολογίου), &lt;code&gt;Τι να μαγειρέψω;&lt;/code&gt; (από τις συνταγές σου και ό,τι στο ντουλάπι λήγει πρώτο) και &lt;code&gt;Απόδειξη → έξοδο&lt;/code&gt; (φωτογραφία ή PDF, με έλεγχο πρώτα στις κινήσεις τράπεζας των Εσόδων &amp;amp; Εξόδων). Τίποτα δεν σώζεται πριν το επιβεβαιώσεις. Δες [Βοηθός](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.28.00: Γρήγορες δουλειές στον Βοηθό: Μια νέα συζήτηση προσφέρει δουλειές με ένα πάτημα: «Άδειασε το κεφάλι μου» (γράψε ό,τι σε απασχολεί και πάρε εργασίες, γεγονότα, σημειώσεις και έξοδα σε μία κάρτα), «Ετοίμασε τη συνάντηση», «Οργάνωσε μου την… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.27.00: Έτοιμες ρουτίνες στον Βοηθό</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.27.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τσέπη του Studio: φτιάξε beats στο κινητό.&lt;/b&gt; Μια οθόνη για beats μέσα στο Studio που ανοίγει μόνη της σε οθόνη αφής: 12 pads που παίζουν πιο δυνατά όσο πιο ψηλά πατάς, τα βήματα ενός ήχου σε μεγάλο μέγεθος, patterns A έως H, swing, ρυθμός με πάτημα και ηχογράφηση από τα pads. Έρχονται και πέντε νέα kits ντραμς: Boom, Trap, Lo-fi, House και ελληνικά κρουστά (νταούλι, τουμπελέκι, ντέφι, ζίλια). Το beat είναι MIDI σε κανάλι ντραμς, οπότε το πλήρες Studio το ανοίγει όπως είναι. Δες [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.03.00: Τσέπη του Studio: φτιάξε beats στο κινητό: Μια οθόνη για beats μέσα στο Studio που ανοίγει μόνη της σε οθόνη αφής: 12 pads που παίζουν πιο δυνατά όσο πιο ψηλά πατάς, τα βήματα ενός ήχου σε μεγάλο μέγεθος, patterns A έως H, swing, ρυθμός με… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.02.03: Μεταγραφές μέσω orOS Gate ενώ το orOS είναι κλειστό</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.02.03</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μεταγραφές μέσω orOS Gate ενώ το orOS είναι κλειστό.&lt;/b&gt; Όταν το Claude ζητά μεταγραφή (&lt;code&gt;transcribe&lt;/code&gt;), stems ή MIDI από το Studio και το orOS είναι κλειστό, το αίτημα δεν απορρίπτεται πια. Περιμένει και τρέχει όταν ανοίξει το orOS.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.02.03: Μεταγραφές μέσω orOS Gate ενώ το orOS είναι κλειστό: Όταν το Claude ζητά μεταγραφή («transcribe»), stems ή MIDI από το Studio και το orOS είναι κλειστό, το αίτημα δεν απορρίπτεται πια. Περιμένει και τρέχει όταν ανοίξει το orOS. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
