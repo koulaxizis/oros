@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.45.00
+- **Dashboard: post office, town hall, shared notebook and repeated asks.** Post office shows every project's inbox with what is new and in progress, and lets you write to one after a preview. Town hall shows this week's work, the next 7 days, your load against your hours, the announcements calendar with clash days and the shared rules. Shared notebook shows the office notebook as cards. Repeated asks proposes a standing rule when the same ask comes again.
+
+## Version 11.44.01
+- **Studio: NULL JSFX 4.8.** Studio's effects follow NULL JSFX 4.8, with the new offline render runtime and NULL Changes.
+
 ## Version 11.44.00
 - **Dashboard: the office cards of the Village.** A projects overview with each project's detail, one queue of what waits on you in four tabs (decisions, last step, outside the team, ready) with Done, Seen, Not now and What happened?, today's three, who waits for whom, the IT and accounts rooms and the next 24 hours.
 

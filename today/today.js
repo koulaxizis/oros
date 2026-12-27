@@ -1081,6 +1081,18 @@
       }
     } catch (e) {}
   })();
+  // BR-TODAY-92: the post office, town hall, shared notebook and
+  // repeated asks join a saved layout once, after the office cards.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-2")) return;
+      localStorage.setItem("oros-today-office-cards-2", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["postoffice", "hall", "line", "rules"], ["next24", "queue", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // AI-1 / CR-1 (Chris 2026-12-27): Routines joins a saved layout once,
   // after Ready material (a card with nothing to show stays hidden).
   (function () {

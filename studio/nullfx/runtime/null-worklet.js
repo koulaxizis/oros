@@ -134,8 +134,19 @@
       if (base > 0 && len > 0 && len <= 65536) msg.mem = { base: base, data: inst.mem.read(base, len) };
     }
     flashOut(s, msg);
+    viewOut(s, msg);
     this.post(msg);
   };
+  // memory the audio writes for @gfx (or a pads page) to read as it is (FX.view): a copy at every peek
+  function viewOut(s, msg) {
+    if (!s.FX.view) return;
+    var inst = s.fx.inst;
+    msg.view = s.FX.view.map(function (f) {
+      var base = inst.getVar(f[0]), n = f[1] | 0;
+      if (!(base >= 0) || n < 1 || n > 4096) return null;
+      return { base: base, data: inst.mem.read(base, n) };
+    }).filter(Boolean);
+  }
   // memory the audio writes for @gfx to fade (FX.flash): handed over once, then cleared here
   function flashOut(s, msg) {
     if (!s.FX.flash) return;
