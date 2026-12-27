@@ -3,6 +3,14 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.31.00
+- **Files: Space remembers.** After a scan, the next one says how much each place grew since, and `Clean` shows the free space before and after. See [Files](help:a/files).
+- **Files: tidy names, a Small folder, SHA256SUMS.** `Rename all` can turn spaces into dashes, drop accents and write Greek in Latin letters; `Make smaller` can put the copies in a new `Small` folder; a folder can get a `SHA256SUMS` file, and such a file can be checked.
+- **Screen Capture: Text and Steps.** Write words on a screenshot, or tap places in order to number them 1, 2, 3. See [Screen Capture](help:a/capture).
+- **Time: what you work on.** Pomodoro has `What I am working on`, which names the Timesheet entry, and seven bars for this week's sessions.
+- **Breaks only in working hours.** Eye and stand-up reminders can keep to the hours and days you choose (Settings › Screen time).
+- **Small helpers.** Clipboard history pastes with keys 1–9; Pick a colour shows five shades; Keep awake can work only on the charger; QR reads a picture you drop on it; Settings › System opens a problem report on GitHub with the version and browser filled in; the Computer card shows the battery's health and charge cycles (orOS Portable and orOS USB).
+
 ## Version 11.30.02
 - **Release news follows by itself.** Every new round of orOS releases now carries its news in English and Greek, waits until each part has its release notes, and hands the news on for the koulaxizis.gr Updates feed once it is out.
 

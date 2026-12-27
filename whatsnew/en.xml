@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.31.00: Files: Space remembers</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.31.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Files: Space remembers.&lt;/b&gt; After a scan, the next one says how much each place grew since, and &lt;code&gt;Clean&lt;/code&gt; shows the free space before and after. See [Files](help:a/files).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Files: tidy names, a Small folder, SHA256SUMS.&lt;/b&gt; &lt;code&gt;Rename all&lt;/code&gt; can turn spaces into dashes, drop accents and write Greek in Latin letters; &lt;code&gt;Make smaller&lt;/code&gt; can put the copies in a new &lt;code&gt;Small&lt;/code&gt; folder; a folder can get a &lt;code&gt;SHA256SUMS&lt;/code&gt; file, and such a file can be checked.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Screen Capture: Text and Steps.&lt;/b&gt; Write words on a screenshot, or tap places in order to number them 1, 2, 3. See [Screen Capture](help:a/capture).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Time: what you work on.&lt;/b&gt; Pomodoro has &lt;code&gt;What I am working on&lt;/code&gt;, which names the Timesheet entry, and seven bars for this week's sessions.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Breaks only in working hours.&lt;/b&gt; Eye and stand-up reminders can keep to the hours and days you choose (Settings › Screen time).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Small helpers.&lt;/b&gt; Clipboard history pastes with keys 1–9; Pick a colour shows five shades; Keep awake can work only on the charger; QR reads a picture you drop on it; Settings › System opens a problem report on GitHub with the version and browser filled in; the Computer card shows the battery's health and charge cycles (orOS Portable and orOS USB).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.30.02: Release news follows by itself</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.02</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.05.01</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A press on a program's notice opens it.&lt;/b&gt; On orOS USB, pressing a notice of Claude desktop or another program in orOS's notification centre now opens what it is about, for example Claude's thread, and brings the program's window forward. On another computer the same notice tells you to open it on the computer where it appeared.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.05.00: Three demo songs in Studio</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.05.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Three demo songs in Studio.&lt;/b&gt; In Studio's Projects, «Demo songs» opens a trap, a Greek laïko and an ambient song as new projects, to listen to, see how they are made and change. Music made in orOS Studio with NULL JSFX; licence CC BY-NC-SA 4.0 (no commercial use). They open offline too.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

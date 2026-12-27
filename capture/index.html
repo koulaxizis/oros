@@ -91,6 +91,8 @@
           <button type="button" class="chip" data-tool="arrow" role="radio" data-i18n="tool.arrow">Arrow</button>
           <button type="button" class="chip" data-tool="box" role="radio" data-i18n="tool.box">Box</button>
           <button type="button" class="chip" data-tool="blur" role="radio" data-i18n="tool.blur">Blur</button>
+          <button type="button" class="chip" data-tool="text" role="radio" data-i18n="tool.text">Text</button>
+          <button type="button" class="chip" data-tool="step" role="radio" data-i18n="tool.step">Steps</button>
         </div>
         <button type="button" id="b-unmark" class="chip" data-i18n="btn.unmark" disabled>Undo mark</button>
       </div>
@@ -98,6 +100,7 @@
         <div id="crop-box">
           <canvas id="shot"></canvas>
           <div id="sel" hidden></div>
+          <input type="text" id="mark-text" class="mark-text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Words on the picture" hidden>
         </div>
       </div>
       <p id="size" class="hint"></p>

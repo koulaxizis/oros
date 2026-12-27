@@ -153,6 +153,10 @@
         <div id="pm-phase"></div>
         <div id="pm-display">25:00</div>
         <div id="pm-paused" data-i18n="pm.paused" hidden></div>
+        <div class="frm pm-task-w">
+          <label for="pm-task" data-i18n="pm.task"></label>
+          <input id="pm-task" type="text" maxlength="80" autocomplete="off" data-i18n-ph="pm.task.ph">
+        </div>
         <div class="frm">
           <button id="pm-start" type="button" class="btn prim" data-i18n="pm.start"></button>
           <button id="pm-reset" type="button" class="btn" data-i18n="pm.reset"></button>
@@ -171,6 +175,7 @@
         </div>
         <p id="pm-log-hint" data-i18n="pm.log.hint" hidden></p>
         <div id="pm-count"></div>
+        <div id="pm-week" role="img"></div>
       </div>
 
       <!-- Stage: conference / stage timer (time/stage.js) -->
