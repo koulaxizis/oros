@@ -143,3 +143,29 @@ test("Breaks strings in EN, EL and DE", () => {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " EN+EL");
   });
 });
+
+// BRK-HOURS (Soffitta round 2, Chris 2026-12-22): working hours and days.
+test("inHours: off = always; Mon-Fri 09:00-18:00 by default; overnight runs on", function () {
+  const B = require("../device/breaks-core.js");
+  const d = (y, mo, da, h, mi) => new Date(y, mo, da, h, mi);
+  let st = B.set({ eyes: true }, {});
+  assert.equal(B.inHours(st, d(2026, 11, 26, 3, 0)), true, "off: always");
+  st = B.set(st, { hours: true });
+  assert.equal(B.inHours(st, d(2026, 11, 21, 9, 0)), true, "Monday 09:00");
+  assert.equal(B.inHours(st, d(2026, 11, 21, 8, 59)), false);
+  assert.equal(B.inHours(st, d(2026, 11, 21, 18, 0)), false, "18:00 is outside");
+  assert.equal(B.inHours(st, d(2026, 11, 26, 10, 0)), false, "Saturday");
+  st = B.set(st, { from: "22:00", to: "02:00", days: [5] });
+  assert.equal(B.inHours(st, d(2026, 11, 25, 23, 0)), true, "Friday night");
+  assert.equal(B.inHours(st, d(2026, 11, 26, 1, 30)), true, "after midnight, Friday's hours");
+  assert.equal(B.inHours(st, d(2026, 11, 26, 2, 0)), false);
+  st = B.set(st, { from: "25:00", to: "x", days: [9, "a", 3, 3] });
+  assert.equal(st.wf, 1320, "bad times keep the old ones");
+  assert.deepEqual(st.wd, [3]);
+  assert.equal(B.hm("9:05"), 545);
+  assert.equal(B.hm("24:00"), -1);
+  const c = B.clean({ wh: "yes", wf: 2000, wd: "1" });
+  assert.equal(c.wh, false);
+  assert.equal(c.wf, 540);
+  assert.deepEqual(c.wd, [1, 2, 3, 4, 5]);
+});

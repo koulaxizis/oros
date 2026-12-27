@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.08.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.31.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -6835,8 +6835,12 @@
   // Its "Try orOS's own first" opens an orOS app by id (event
   // "oros-app-open"); only an app this orOS lists, the normal way.
   document.documentElement.setAttribute("data-oros-app-open", "1");
+  // LANG-DL Λ5: "settings/language" opens Settings at Language & search
+  // (the center's Languages shelf); data-oros-app-open-at says it may.
+  document.documentElement.setAttribute("data-oros-app-open-at", "1");
   document.addEventListener("oros-app-open", function (e) {
     var id = String((e && e.detail) || "");
+    if (id === "settings/language") { if (hasApp("settings")) window.__orosOpenAt("settings", { section: "language" }); return; }
     if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
     openAppById(id);
   });
@@ -7519,7 +7523,39 @@
   }
 
   var stMenuKey = "";   // ST-1 S2: the hourglasses the menu was drawn with
+  // MEM-SLOW (laptop tests 12-24): background events (a sync every
+  // minute, its failures, the account e-mail…) rebuilt the whole menu
+  // (~2,000 nodes) and the desktop and Dock with it, while nobody saw
+  // the menu: CPU and garbage all day on a kiosk. A closed menu that was
+  // drawn once is only marked; it is drawn again when it opens (a class
+  // watch, so every way of opening it is covered). The desktop and Dock
+  // still follow at once when the apps or the language changed.
+  var menuDirty = false, menuLaunchSig = "";
+  function menuAppsSig() {
+    var a = [state.lang];
+    for (var i = 0; i < state.apps.length; i++) a.push(state.apps[i].id + ":" + (state.apps[i].name || "") + ":" + (state.apps[i].icon || ""));
+    return a.join("|");
+  }
   function renderMenu() {
+    var m0 = document.getElementById("app-menu");
+    if (m0 && m0.firstChild && !m0.classList.contains("open")) {
+      menuDirty = true;
+      var sig = menuAppsSig();
+      if (sig !== menuLaunchSig) { menuLaunchSig = sig; if (window.orosLauncher) window.orosLauncher.refresh(); }
+      return;
+    }
+    menuDirty = false;
+    menuLaunchSig = menuAppsSig();
+    renderMenuNow();
+  }
+  (function () {
+    var m = document.getElementById("app-menu");
+    if (!m || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      if (menuDirty && m.classList.contains("open")) renderMenu();
+    }).observe(m, { attributes: true, attributeFilter: ["class"] });
+  })();
+  function renderMenuNow() {
     if (window.orosScreenTime && window.orosScreenTime.overKey) stMenuKey = window.orosScreenTime.overKey();
     var menu = document.getElementById("app-menu");
     // SH-B3 (form rebuild discipline): this function rebuilds the whole
@@ -11542,6 +11578,12 @@
         { name: "Piper voice de_DE-thorsten-medium", url: "https://huggingface.co/rhasspy/piper-voices",
           by: "Thorsten Müller (Thorsten-Voice) & the Piper voices project (rhasspy)", lic: "CC0",
           k: "cr.piper-thorsten" },
+        { name: "Piper voices es_ES-davefx, ro_RO-mihai, fi_FI-harri, sq_AL-edon", url: "https://github.com/koulaxizis/oros-voices",
+          by: "the Piper voices project (rhasspy); recordings OHF-Voice voice-datasets, CSS10 (Harri), folsh.ai (Edon Sekiraqa)", lic: "CC0",
+          k: "cr.piper-langs-cc0" },
+        { name: "Piper voices it_IT-paola, pt_PT-tugão, hu_HU-anna, cs_CZ-jirka, pl_PL-gosia", url: "https://github.com/koulaxizis/oros-voices",
+          by: "the Piper voices project (rhasspy); recordings OHF-Voice voice-datasets (CC0); base model from the Hi-Fi Multi-Speaker English TTS Dataset (NVIDIA Corporation, reader Cori Samuel)", lic: "CC BY 4.0",
+          k: "cr.piper-langs-ccby" },
         { name: "Kokoro-82M v1.0 (voices Heart and Michael)", url: "https://huggingface.co/hexgrad/Kokoro-82M",
           by: "hexgrad, ONNX export by onnx-community; CC BY training audio: Koniwa, SIWIS", lic: "Apache-2.0",
           k: "cr.kokoro" },
@@ -11638,6 +11680,9 @@
         { name: "browser_wasi_shim 0.4.2", url: "https://github.com/bjorn3/browser_wasi_shim",
           by: "bjorn3 and contributors", lic: "MIT OR Apache-2.0",
           k: "cr.wasi-shim" },
+        { name: "LibreOffice (libreoffice-wasm 2.3.1)", url: "https://www.libreoffice.org/",
+          by: "The Document Foundation and LibreOffice contributors; WebAssembly build by BentoPDF", lic: "MPL-2.0",
+          k: "cr.libreoffice" },
         { name: "ImageMagick 7.1.2 (magick-wasm 0.0.47)", url: "https://imagemagick.org/",
           by: "ImageMagick Studio LLC; magick-wasm by Dirk Lemstra; the bundled libraries' authors (libheif, libde265, libraw, libaom, libjxl, libwebp, libtiff and others)", lic: "ImageMagick License; Apache-2.0 (magick-wasm); LGPL and others (libraries, see NOTICE)",
           k: "cr.magick" },
@@ -11647,6 +11692,9 @@
         { name: "sql.js 1.17.0 (SQLite)", url: "https://sql.js.org/",
           by: "sql.js authors; SQLite by D. Richard Hipp and others", lic: "MIT; public domain (SQLite)",
           k: "cr.sqljs" },
+        { name: "Pyodide 314.0.8 (CPython 3.14)", url: "https://pyodide.org/",
+          by: "the Pyodide contributors; CPython by the Python Software Foundation and contributors", lic: "MPL-2.0; PSF License (CPython)",
+          k: "cr.pyodide" },
         { name: "isomorphic-git 1.45.16 (with buffer 6.0.3)", url: "https://isomorphic-git.org/",
           by: "the isomorphic-git authors; buffer, base64-js and ieee754 by Feross Aboukhadijeh and others", lic: "MIT; BSD-3-Clause (ieee754)",
           k: "cr.isogit" },
@@ -11726,6 +11774,18 @@
         { name: "Unicode CLDR annotations 49.0.0", url: "https://cldr.unicode.org/",
           by: "Unicode, Inc.", lic: "Unicode License V3",
           k: "cr.cldr-emoji" },
+        { name: "Hunspell dictionaries (wooorm/dictionaries, LibreOffice)", url: "https://github.com/wooorm/dictionaries",
+          by: "Each dictionary's authors", lic: { k: "cr.lic.own" },
+          k: "cr.lang-spell" },
+        { name: "Tesseract tessdata_fast", url: "https://github.com/tesseract-ocr/tessdata_fast",
+          by: "Google & Tesseract contributors", lic: "Apache-2.0",
+          k: "cr.lang-ocr" },
+        { name: "xkeyboard-config 2.41", url: "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config",
+          by: "xkeyboard-config contributors", lic: "MIT/X11",
+          k: "cr.lang-keyboard" },
+        { name: "Project Gutenberg & Wikisource", url: "https://www.gutenberg.org/",
+          by: "Public-domain authors and volunteers", lic: { k: "cr.lic.pd" },
+          k: "cr.lang-texts" },
         { name: "unicode-emoji-json 0.9.0", url: "https://github.com/muan/unicode-emoji-json",
           by: "Mu-An Chiou", lic: "MIT",
           k: "cr.unicode-emoji-json" },
@@ -12030,6 +12090,9 @@
           k: "cr.anthropic-openai" },
         { name: "Groq", url: "https://groq.com/",
           by: "Groq, Inc.", lic: { k: "cr.lic.groq" },
+          k: "cr.anthropic-openai" },
+        { name: "Cloudflare Workers AI", url: "https://developers.cloudflare.com/workers-ai/",
+          by: "Cloudflare, Inc.", lic: { k: "cr.lic.groq" },
           k: "cr.anthropic-openai" },
         { name: "Cerebras", url: "https://www.cerebras.ai/",
           by: "Cerebras Systems", lic: { k: "cr.lic.groq" },
@@ -12847,7 +12910,7 @@
       reloaded = true;
       location.reload();
     }
-    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-clip", "oros-caption", "oros-files-dupes", "oros-meaning", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-vault-od", "oros-room", "oros-appstore", "oros-fitness-ai", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
+    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-clip", "oros-caption", "oros-files-dupes", "oros-meaning", "oros-atelier-meaning", "oros-packs", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-vault-od", "oros-room", "oros-appstore", "oros-fitness-ai", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
       try {
         var req = indexedDB.deleteDatabase(name);
         req.onsuccess = function () { setTimeout(bail, 50); };
@@ -13210,9 +13273,13 @@
     // DOM is touched only when state/html/title actually changed
     // (same doctrine as autoSyncDot — no per-second repaint churn).
     function paintChip(st, html, title) {
+      // MEM-SLOW: compared with the html last given, not chip.innerHTML
+      // (the browser writes the SVG back differently, so that never
+      // matched and the chip was rebuilt every second)
       if (chip.getAttribute("data-state") === st &&
-          chip.innerHTML === html && chip.title === title) return;
+          chip.__wxHtml === html && chip.title === title) return;
       chip.setAttribute("data-state", st);
+      chip.__wxHtml = html;
       chip.innerHTML = html;
       chip.title = title;
       chip.setAttribute("aria-label", title);   // SH-R11: chip content is icon +
@@ -21211,13 +21278,23 @@
   // loads readaloud.js (precached) and attaches it.
   (function () {
     var RA_KEY = "oros-readaloud", RA_RATES = [0.8, 1, 1.2, 1.4, 1.6, 2];
-    // vo (W2) = { en|el|de: voiceURI }, the voice chosen per language.
-    var RA_LANGS = ["en", "el", "de"];
+    // vo (W2) = { <language>: voiceURI }, the voice chosen per language.
+    // LANG-DL Λ4: English, Greek and German always, and the languages
+    // added in Settings › Languages on this device (oros-langs, langs.js)
+    // that orOS has a voice for (RA_ALL, the same list as readaloud.js).
+    var RA_ALL = ["en", "el", "de", "es", "it", "pt", "ro", "fi", "hu", "cs", "pl", "sq"];
+    function raAdded() {
+      var o = null;
+      try { o = JSON.parse(localStorage.getItem("oros-langs") || "null"); } catch (e) { o = null; }
+      if (!o || typeof o !== "object" || Array.isArray(o)) return [];
+      return RA_ALL.slice(3).filter(function (l) { return Object.prototype.hasOwnProperty.call(o, l); });
+    }
+    function raLangs() { return ["en", "el", "de"].concat(raAdded()); }
     function raPrefs() {
       var o = null;
       try { o = JSON.parse(localStorage.getItem(RA_KEY) || "null"); } catch (e) { o = null; }
       var on = !!(o && o.v === 1 && o.on === 1), vo = {};
-      if (on && o.vo && typeof o.vo === "object") RA_LANGS.forEach(function (l) {
+      if (on && o.vo && typeof o.vo === "object") RA_ALL.forEach(function (l) {
         if (typeof o.vo[l] === "string" && o.vo[l] && o.vo[l].length <= 200) vo[l] = o.vo[l];
       });
       return { on: on, rate: on && RA_RATES.indexOf(o.rate) !== -1 ? o.rate : 1, vo: vo };
@@ -21236,7 +21313,7 @@
       var all = [];
       try { all = window.speechSynthesis ? window.speechSynthesis.getVoices() || [] : []; } catch (e) { all = []; }
       var p = raPrefs();
-      return RA_LANGS.map(function (l) {
+      return raLangs().map(function (l) {
         var list = [];
         for (var i = 0; i < all.length; i++) {
           var v = all[i];
@@ -21258,7 +21335,10 @@
     // on this device; the download is the person's own click in Settings.
     // VOICE-2: + German. VOICE-3: + English, two voices in one download
     // (the first is the one Automatic uses); nat is kept per voice id.
-    var NAT = { el: ["el-joy"], de: ["de-thorsten"], en: ["en-heart", "en-michael"] }, nat = {}, vkLoading = null, natAbort = null;
+    // LANG-DL Λ4: + the voices of koulaxizis/oros-voices (voicekit LANG_VOICE)
+    var NAT = { el: ["el-joy"], de: ["de-thorsten"], en: ["en-heart", "en-michael"], es: ["es-davefx"], it: ["it-paola"],
+                pt: ["pt-tugao"], ro: ["ro-mihai"], fi: ["fi-harri"], hu: ["hu-anna"], cs: ["cs-jirka"], pl: ["pl-gosia"],
+                sq: ["sq-edon"] }, nat = {}, vkLoading = null, natAbort = null;
     function vkLoad() {
       if (window.OrosVoice) return Promise.resolve(window.OrosVoice);
       if (!vkLoading) vkLoading = new Promise(function (res, rej) {
@@ -21273,7 +21353,7 @@
     function natCheck() {
       return vkLoad().then(function (OV) {
         var all = [];
-        Object.keys(NAT).forEach(function (l) { all = all.concat(NAT[l]); });
+        raLangs().forEach(function (l) { all = all.concat(NAT[l] || []); });
         return Promise.all(all.map(function (id) {
           return OV.ready(id).then(function (r) {
             var was = nat[id] && nat[id].ready;
@@ -21294,7 +21374,7 @@
     }
     function natSnap() {
       var VS = window.OrosVoice ? window.OrosVoice.VOICES : {};
-      return Object.keys(NAT).map(function (l) {
+      return raLangs().filter(function (l) { return NAT[l]; }).map(function (l) {
         var ids = NAT[l], id = ids[0], n = nat[id] || {}, V = VS[id];
         var voices = ids.map(function (k) { return { id: k, name: VS[k] ? VS[k].name : "", ready: !!(nat[k] && nat[k].ready) }; });
         return { lang: l, id: id, name: voices.map(function (v) { return v.name; }).filter(Boolean).join(", "),
@@ -21345,6 +21425,7 @@
     var raHost = {
       frames: function () { return appFrames(); },
       lang: function () { return state.lang; },
+      langs: raAdded,
       rate: function () { return raPrefs().rate; },
       setRate: function (r) { var p = raPrefs(); if (p.on && RA_RATES.indexOf(r) !== -1) { p.rate = r; raWrite(p); settingsNotify(); } },
       voice: function (l) { var v = raPrefs().vo[l] || ""; return /^oros:/.test(v) ? "" : v; },
@@ -21409,12 +21490,12 @@
       // W2: the voice for a language ("" = automatic), and Test
       setVoice: function (l, uri) {
         var p = raPrefs();
-        if (!p.on || RA_LANGS.indexOf(l) === -1) return;
+        if (!p.on || RA_ALL.indexOf(l) === -1) return;
         if (typeof uri === "string" && uri && uri.length <= 200) p.vo[l] = uri; else delete p.vo[l];
         raWrite(p);
         settingsNotify();
       },
-      test: function (l) { if (RA_LANGS.indexOf(l) !== -1) raThen(function (e) { e.test(l, raPrefs().vo[l] || ""); }); },
+      test: function (l) { if (RA_ALL.indexOf(l) !== -1) raThen(function (e) { e.test(l, raPrefs().vo[l] || ""); }); },
       // VOICE-1: download (the person's click), cancel, remove a natural voice
       natGet: function (l) { if (raPrefs().on && NAT[l]) natGet(l); },
       natCancel: function () { natCancel(); },

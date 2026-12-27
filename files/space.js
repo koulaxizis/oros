@@ -66,6 +66,10 @@
       "sp.noPlace":     "This place is not available here.",
       "sp.cl.title":    "Free up space on this computer",
       "sp.cl.how":      "Only files that rebuild themselves or that you already threw away. Your own files are never touched.",
+      "sp.cl.free":     "Free on {disk}: {a} \u2192 {b} after cleaning the ticked ones",
+      "sp.since":       "Since {d}: {b}.",
+      "sp.same":        "About the same as on {d}.",
+      "sp.grew":        "{b} since last time",
       "sp.cl.check":    "Check sizes",
       "sp.cl.checking": "Checking…",
       "sp.cl.run":      "Clean selected",
@@ -125,6 +129,10 @@
       "sp.noPlace":     "Αυτό το μέρος δεν είναι διαθέσιμο εδώ.",
       "sp.cl.title":    "Ελευθέρωσε χώρο σε αυτόν τον υπολογιστή",
       "sp.cl.how":      "Μόνο αρχεία που ξαναφτιάχνονται μόνα τους ή που έχεις ήδη πετάξει. Τα δικά σου αρχεία δεν αγγίζονται ποτέ.",
+      "sp.cl.free":     "Ελεύθερα στο {disk}: {a} \u2192 {b} μετά τον καθαρισμό όσων τσέκαρες",
+      "sp.since":       "Από τις {d}: {b}.",
+      "sp.same":        "Περίπου ίδια με τις {d}.",
+      "sp.grew":        "{b} από την προηγούμενη φορά",
       "sp.cl.check":    "Έλεγχος",
       "sp.cl.checking": "Ελέγχω…",
       "sp.cl.run":      "Καθάρισε τα επιλεγμένα",
@@ -200,7 +208,28 @@
   var place = "disk";                  // "disk" | "computer"
   var src = null;                      // ctx.source("computer")
   var gen = 0;
-  var state = null;                    // { phase, n, files, limit }
+  var state = null;                    // { phase, n, files, limit, prev, prevAt }
+  // SPACE-GROW: the last finished count of each place (device-local,
+  // never synced; space-core.js keep() holds 3 places, 300 folders each).
+  var SNAP_KEY = "oros-space-last";
+  function snapKey() { return place + ":" + base; }
+  function snapRead() {
+    try { var all = JSON.parse(localStorage.getItem(SNAP_KEY) || "{}"); return all && all[snapKey()] || null; } catch (e) { return null; }
+  }
+  function snapSave(files) {
+    try { localStorage.setItem(SNAP_KEY, JSON.stringify(CORE.keep(localStorage.getItem(SNAP_KEY), snapKey(), CORE.snapshot(files, base), Date.now()))); } catch (e) {}
+  }
+  function relOf(p) { return p === base ? "" : p.slice(base.length + 1); }
+  // "+5.4 GB" / "−300 MB" / "" under 1 MB.
+  function grew(now, then) {
+    if (then == null) return "";
+    var d = now - then;
+    if (Math.abs(d) < 1048576) return "";
+    return (d > 0 ? "+" : "\u2212") + fmtBytes(Math.abs(d));
+  }
+  function fmtDay(ms) {
+    try { return new Date(ms).toLocaleDateString(LOC, { day: "numeric", month: "short" }); } catch (e) { return ""; }
+  }
   function disk() { return ctx && ctx.fs ? ctx.fs() : null; }
   function toast(s) { if (ctx && ctx.toast) ctx.toast(s); }
   function shown(p) {
@@ -248,7 +277,8 @@
   }
   function addUp() {
     var g = ++gen;
-    state = { phase: "walk", n: 0, files: [], limit: PAGE };
+    var last = snapRead();
+    state = { phase: "walk", n: 0, files: [], limit: PAGE, prev: last, prevAt: last && last.at };
     at = base;
     paint();
     walk(g, function (n) {
@@ -258,7 +288,7 @@
     }).then(function (files) {
       if (g !== gen) return;
       state.files = files || [];
-      if (state.phase === "walk") state.phase = "done";
+      if (state.phase === "walk") { state.phase = "done"; snapSave(state.files); }
       paint();
     }, function (e) {
       if (g !== gen) return;
@@ -321,7 +351,7 @@
   }
 
   // ---------- Free up space ----------
-  var clean = { ids: null, rows: null, ticks: {}, busy: "", line: "", seq: 0 };
+  var clean = { ids: null, rows: null, ticks: {}, busy: "", line: "", seq: 0, disk: null };
   function topDoc() {
     try { if (window.parent && window.parent !== window && window.parent.document) return window.parent.document; } catch (e) {}
     return document;
@@ -357,10 +387,31 @@
   function rowOf(id) {
     return clean.rows ? clean.rows.filter(function (r) { return r.id === id; })[0] || null : null;
   }
+  // The main disk's free space, from the System extension's
+  // "oros-sysinfo" (SYSINFO-1); none = no line.
+  function sysDisk() {
+    var doc = topDoc();
+    if (doc.documentElement.getAttribute("data-oros-sysinfo") !== "1") return;
+    var done = false;
+    function on(e) {
+      if (done) return;
+      done = true;
+      doc.removeEventListener("oros-sysinfo-done", on);
+      var r = null;
+      try { r = JSON.parse(typeof e.detail === "string" ? e.detail : ""); } catch (x) { r = null; }
+      var d = r && r.ok && r.info ? CORE.systemDisk(r.info.disks, WIN) : null;
+      clean.disk = d ? { name: String(d.name).slice(0, 40), freeMB: Math.max(0, Math.floor(+d.freeMB || 0)), totalMB: Math.floor(+d.totalMB) } : null;
+      if (active) paintClean();
+    }
+    doc.addEventListener("oros-sysinfo-done", on);
+    setTimeout(function () { on({ detail: "" }); }, 8000);
+    try { doc.dispatchEvent(new CustomEvent("oros-sysinfo", { detail: "get" })); } catch (e) { on({ detail: "" }); }
+  }
   function cleanCheck() {
     var ids = clean.ids.slice();
     clean.busy = "check"; clean.line = "";
     paintClean();
+    sysDisk();
     return cleanCall("scan", ids).then(function (a) {
       clean.busy = "";
       if (!a || !a.ok) { clean.line = t("sp.cl.fail"); clean.rows = null; }
@@ -397,6 +448,22 @@
     box.innerHTML = "";
     box.appendChild(el("h2", "sp-sec", t("sp.cl.title")));
     box.appendChild(el("p", "sp-note", t("sp.cl.how")));
+    // SPACE-FREE: free now → after cleaning, on the computer's main disk.
+    var fd = clean.disk, pk = clean.rows ? CORE.picked(clean.rows, clean.ticks) : null;
+    if (fd && pk) {
+      var free = Math.min(fd.freeMB, fd.totalMB) * 1048576, tot = fd.totalMB * 1048576, after = Math.min(tot, free + pk.bytes);
+      var fl = el("div", "sp-free");
+      fl.appendChild(el("span", "sp-free-t", t("sp.cl.free", { disk: fd.name, a: fmtBytes(free), b: fmtBytes(after) })));
+      var fb = el("span", "sp-barbg sp-free-bar");
+      var f2 = el("span", "sp-fill sp-free-after");
+      f2.style.width = CORE.share(after, tot) + "%";
+      var f1 = el("span", "sp-fill sp-free-now");
+      f1.style.width = CORE.share(free, tot) + "%";
+      fb.appendChild(f2);
+      fb.appendChild(f1);
+      fl.appendChild(fb);
+      box.appendChild(fl);
+    }
     var ul = el("ul", "sp-cats");
     clean.ids.forEach(function (id) {
       var li = el("li", "sp-cat");
@@ -405,7 +472,7 @@
       cb.type = "checkbox";
       cb.checked = !!clean.ticks[id];
       cb.disabled = !!clean.busy;
-      cb.addEventListener("change", function () { clean.ticks[id] = cb.checked; paintCleanBtns(); });
+      cb.addEventListener("change", function () { clean.ticks[id] = cb.checked; if (clean.disk) paintClean(); else paintCleanBtns(); });
       lb.appendChild(cb);
       var txt = el("span", "sp-catt");
       txt.appendChild(el("span", "sp-catn", catName(id)));
@@ -496,6 +563,10 @@
       var tl = CORE.tally(state.files, at);
       line = tl.files ? t(tl.files === 1 ? "sp.sum1" : "sp.sum", { b: fmtBytes(tl.bytes), n: fmtN(tl.files) }) : t("sp.empty");
       if (state.phase === "stopped") line = t("sp.stopped") + " " + line;
+      else if (state.prev && tl.files) {
+        var g0 = grew(tl.bytes, CORE.before(state.prev, relOf(at)));
+        line += " " + (g0 ? t("sp.since", { d: fmtDay(state.prevAt), b: g0 }) : t("sp.same", { d: fmtDay(state.prevAt) }));
+      }
     }
     if (at !== base && (state.phase === "done" || state.phase === "stopped")) {
       var up = el("button", "sp-up");
@@ -565,7 +636,12 @@
     var max = tl.rows[0].bytes;
     var ul = el("ul", "sp-rows");
     tl.rows.slice(0, state.limit).forEach(function (r) {
-      ul.appendChild(rowEl(r, max, r.dir ? t(r.files === 1 ? "sp.file1" : "sp.files", { n: fmtN(r.files) }) : ""));
+      var sub = r.dir ? t(r.files === 1 ? "sp.file1" : "sp.files", { n: fmtN(r.files) }) : "";
+      if (r.dir && state.prev && state.phase === "done") {
+        var g1 = grew(r.bytes, CORE.before(state.prev, relOf(r.path)));
+        if (g1) sub += " \u00b7 " + t("sp.grew", { b: g1 });
+      }
+      ul.appendChild(rowEl(r, max, sub));
     });
     lv.appendChild(ul);
     if (tl.rows.length > state.limit) {

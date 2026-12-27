@@ -667,6 +667,7 @@
     if (!ref || !isStamp(r.m)) return null;
     var o = { k: ref.k, m: r.m, on: r.on === 0 ? 0 : 1 };
     Object.keys(ref).forEach(function (f) { if (f !== "k") o[f] = ref[f]; });
+    if (isBucket(r.g)) o.g = r.g;
     return o;
   }
   function normPl(r) {
@@ -681,6 +682,131 @@
     if (typeof r.im === "string" && IMG_RE.test(r.im)) o.im = r.im;
     return o;
   }
+  // ---------- Genres of liked songs (MU-GEN, 2026-12-25) ----------
+  // Each liked song falls into one genre: the person's own choice
+  // (synced field gc), else the genre its file or source names, else
+  // the genre page it was liked on (like field g), else the genres
+  // MusicBrainz knows for its artist (only with Artist pages online),
+  // else "other". Genre words of any spelling (English, Greek, tags)
+  // are put into a fixed set of buckets; a choice may also be a name
+  // of the person's own.
+  var BUCKETS = ["pop", "rock", "metal", "electronic", "hiphop", "rnb", "jazz", "blues", "folk", "country",
+    "latin", "reggae", "world", "greek", "classical", "soundtrack", "ambient", "other"];
+  // In order: the first rule that matches wins (so "trip hop" is
+  // electronic, "pop punk" rock and "dubstep" never reggae).
+  var BUCKET_RULES = [
+    ["greek", /(laik|rebetik|rembetik|entexn|entechn|greek|ellinik|nisiotik|dimotik|zeibek|zeimbek|tsiftetel|λαικ|ρεμπετ|ρεμπετικ|εντεχν|ελληνικ|νησιωτικ|δημοτικ|ζειμπεκ|τσιφτετελ|καλαματιαν|συρτ|παραδοσιακ|σμυρνεικ)/],
+    ["soundtrack", /(soundtrack|\bost\b|film score|\bscore\b|cinematic|movie|video game|game music|\btrailer|σαουντρακ|κινηματογραφ)/],
+    ["metal", /(metal|grindcore|deathcore|djent|thrash|μεταλ)/],
+    ["electronic", /(electro|techno|\bhouse\b|trance|\bedm\b|\bdance\b|dubstep|drum ?(and|&|n) ?bass|\bdnb\b|\bidm\b|synth|chiptune|8 ?bit|breakbeat|\bgarage\b|downtempo|trip[ -]?hop|disco|glitch|\bbeats?\b|lo-?fi|vaporwave|ηλεκτρον)/],
+    ["hiphop", /(\bhip[ -]?hop|\brap\b|\btrap\b|grime|\bdrill\b|boom ?bap|χιπ ?χοπ|(^|[\s,;/])ραπ($|[\s,;/]))/],
+    ["jazz", /(jazz|swing|bebop|big band|τζαζ)/],
+    ["rnb", /(r ?& ?b|\brnb\b|rhythm (and|&) blues|\bsoul\b|\bfunk|motown|gospel|σοουλ|φανκ)/],
+    ["blues", /(blues|μπλουζ)/],
+    ["rock", /(rock|punk|grunge|\bindie|alternative|shoegaze|\bemo\b|garage rock|ροκ|πανκ)/],
+    ["ambient", /(ambient|new age|\bdrone|meditat|chill|lounge|easy listening|relax|sleep|healing)/],
+    ["classical", /(classical|baroque|\bopera|symphon|orchestr|chamber|choral|concerto|sonata|requiem|κλασικ|οπερα|συμφων)/],
+    ["country", /(country|bluegrass|americana|honky)/],
+    ["latin", /(latin|salsa|reggaeton|bossa|samba|tango|flamenco|cumbia|bachata|merengue|λατιν)/],
+    ["reggae", /(reggae|\bska\b|\bdub\b|dancehall|ρεγκε)/],
+    ["folk", /(folk|singer[ -]?songwriter|acoustic|celtic|φολκ)/],
+    ["world", /(world|ethnic|\bafro|african|balkan|arabic|oriental|indian|klezmer|gypsy|εθνικ|βαλκαν)/],
+    ["pop", /(\bpop|ποπ)/]
+  ];
+  function isBucket(g) { return typeof g === "string" && BUCKETS.indexOf(g) >= 0; }
+  // The bucket of free genre text ("Hip-Hop/Rap", "Λαϊκό", "rock, pop"),
+  // "" when no rule knows it. Our own genre ids are taken as they are.
+  function genreBucket(text) {
+    var s = fold(Array.isArray(text) ? text.join(", ") : text).replace(/_/g, " ");
+    if (!s) return "";
+    if (isBucket(s) && s !== "other") return s;
+    if (s === "hip hop" || s === "hip-hop") return "hiphop";
+    for (var i = 0; i < BUCKET_RULES.length; i++) if (BUCKET_RULES[i][1].test(s)) return BUCKET_RULES[i][0];
+    return "";
+  }
+  // A choice: a bucket id, a name of the person's own (≤ 40), or ""
+  // (back to automatic; kept a year so the change reaches every device).
+  function normGenreName(g) {
+    if (typeof g !== "string") return null;
+    if (isBucket(g)) return g;
+    var n = clean(g, 40);
+    if (!n) return g === "" ? "" : null;
+    return isBucket(fold(n)) ? fold(n) : n;
+  }
+  function normGenreChoice(r) {
+    if (!r || typeof r !== "object" || typeof r.k !== "string" || !KEY_RE.test(r.k) || !isStamp(r.m)) return null;
+    var g = normGenreName(r.g);
+    return g === null ? null : { k: r.k, m: r.m, g: g };
+  }
+  // { k: choice } of the songs the person put into a genre themselves.
+  function genreChoices(d) {
+    var o = {};
+    (d && Array.isArray(d.gc) ? d.gc : []).forEach(function (x) { if (x && x.g) o[x.k] = x.g; });
+    return o;
+  }
+  // keys: song keys; g: bucket id, own name, or "" for automatic again.
+  function setGenre(d, keys, g, now) {
+    var name = normGenreName(g == null ? "" : g), c = copy(d);
+    if (name === null) return canon(c);
+    var ks = (keys || []).filter(function (k) { return typeof k === "string" && KEY_RE.test(k); });
+    c.gc = (c.gc || []).filter(function (x) { return ks.indexOf(x.k) < 0; }).concat(ks.map(function (k) { return { k: k, m: now, g: name }; }));
+    return canon(c);
+  }
+  // The genre of one liked song: { b: bucket id or "" (own name),
+  // n: own name, how: "you" | "tag" | "page" | "mb" | "" }.
+  //   like: the like entry; row: the song as shown (a device file has g);
+  //   ch: genreChoices(d); mb(artist): a bucket from MusicBrainz or "".
+  function likeGenre(like, row, ch, mb) {
+    var k = like && like.k, own = k && ch ? ch[k] : "";
+    if (own) return isBucket(own) ? { b: own, n: "", how: "you" } : { b: "", n: own, how: "you" };
+    var tag = genreBucket(row && (row.g || row.gt));
+    if (tag) return { b: tag, n: "", how: "tag" };
+    if (like && isBucket(like.g)) return { b: like.g, n: "", how: "page" };
+    var a = (row && row.a) || (like && like.a) || "";
+    var m = a && mb ? mb(a) : "";
+    if (isBucket(m) && m !== "other") return { b: m, n: "", how: "mb" };
+    return { b: "other", n: "", how: "" };
+  }
+  // The genre groups of a list of { like, row } with counts, buckets in
+  // BUCKETS order, own names after them (sorted), "other" last.
+  function genreGroups(items, ch, mb, lang) {
+    var map = {}, col = collator(lang);
+    (items || []).forEach(function (it) {
+      var g = likeGenre(it.like, it.row, ch, mb), key = g.b || "c:" + fold(g.n);
+      var x = map[key] || (map[key] = { k: key, b: g.b, n: g.n, list: [] });
+      x.list.push(it);
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (x, y) {
+      var ox = x.b === "other" ? 999 : x.b ? BUCKETS.indexOf(x.b) : 500, oy = y.b === "other" ? 999 : y.b ? BUCKETS.indexOf(y.b) : 500;
+      return ox - oy || col.compare(x.n, y.n);
+    });
+  }
+  // ---------- Licence of a song (MU-LIC, 2026-12-25) ----------
+  // The licence family a song can be filtered by: "own" (a file on the
+  // device), "srv" (the person's own server), the Creative Commons
+  // family of an open song ("pd" = CC0 or public domain, "by", "by-sa",
+  // "by-nd", "by-nc", "by-nc-sa", "by-nc-nd", "sampling+",
+  // "nc-sampling+", "lma"), "listen" (Audius: free to listen only),
+  // "player" (a service's own player), else "unknown".
+  var LIC_GROUPS = ["pd", "by", "by-sa", "by-nd", "by-nc", "by-nc-sa", "by-nc-nd", "sampling+", "nc-sampling+", "lma", "listen", "player", "own", "srv", "unknown"];
+  function licGroup(r) {
+    if (!r) return "unknown";
+    if (r.p) return "own";
+    if (r.s === "sv") return "srv";
+    var li = typeof r.li === "string" && LI_RE.test(r.li) ? r.li.split(" ")[0] : "";
+    if (li === "cc0" || li === "pdm") return "pd";
+    if (li) return li;
+    if (r.s === "au") return "listen";
+    if (r.s === "em") return "player";
+    return "unknown";
+  }
+  // The licence groups of a list of rows with counts, in LIC_GROUPS order.
+  function licGroups(rows) {
+    var map = {};
+    (rows || []).forEach(function (r) { var g = licGroup(r); (map[g] || (map[g] = { k: g, list: [] })).list.push(r); });
+    return LIC_GROUPS.filter(function (g) { return map[g]; }).map(function (g) { return map[g]; });
+  }
+
   // LWW by m; equal m: the larger canonical JSON wins (R26).
   function pick(a, b) {
     if (!a) return b; if (!b) return a;
@@ -690,8 +816,9 @@
   function emptyData() { return { ver: DATA_VER, likes: [], pls: [], tombs: {} }; }
   function mergeMusic(A, B) {
     var a = A && typeof A === "object" ? A : {}, b = B && typeof B === "object" ? B : {};
-    var likes = {}, pls = {}, tombs = {}, fa = {}, ss = {};
+    var likes = {}, pls = {}, tombs = {}, fa = {}, ss = {}, gc = {};
     [a, b].forEach(function (s) {
+      if (Array.isArray(s.gc)) s.gc.forEach(function (r) { var x = normGenreChoice(r); if (x) gc[x.k] = pick(gc[x.k], x); });
       if (Array.isArray(s.ss)) s.ss.forEach(function (r) { var x = normSaved(r); if (x) ss[x.k] = pick(ss[x.k], x); });
       if (Array.isArray(s.fa)) s.fa.forEach(function (r) { var x = normFollow(r); if (x) fa[x.k] = pick(fa[x.k], x); });
       if (Array.isArray(s.likes)) s.likes.forEach(function (r) { var x = normLike(r); if (x) likes[x.k] = pick(likes[x.k], x); });
@@ -707,6 +834,7 @@
     Object.keys(tombs).forEach(function (k) { if (tombs[k] > newest) newest = tombs[k]; });
     Object.keys(fa).forEach(function (k) { if (fa[k].m > newest) newest = fa[k].m; });
     Object.keys(ss).forEach(function (k) { if (ss[k].m > newest) newest = ss[k].m; });
+    Object.keys(gc).forEach(function (k) { if (gc[k].m > newest) newest = gc[k].m; });
     var keep = newest - 365 * DAY;
     // Unliked entries and tombstones older than a year are dropped.
     var outLikes = Object.keys(likes).sort(cmpStr).map(function (k) { return likes[k]; })
@@ -725,6 +853,11 @@
     var outSs = Object.keys(ss).sort(cmpStr).map(function (k) { return ss[k]; }).filter(function (x) { return x.on || x.m >= keep; });
     if (outSs.length > LIM.saved) outSs = outSs.sort(function (x, y) { return y.m - x.m || cmpStr(x.k, y.k); }).slice(0, LIM.saved).sort(function (x, y) { return cmpStr(x.k, y.k); });
     if (outSs.length) out.ss = outSs;
+    // MU-GEN: genre choices, LWW per song key by m; "back to automatic"
+    // entries go after a year; written only when it holds an entry (fa).
+    var outGc = Object.keys(gc).sort(cmpStr).map(function (k) { return gc[k]; }).filter(function (x) { return x.g || x.m >= keep; });
+    if (outGc.length > LIM.likes) outGc = outGc.sort(function (x, y) { return y.m - x.m || cmpStr(x.k, y.k); }).slice(0, LIM.likes).sort(function (x, y) { return cmpStr(x.k, y.k); });
+    if (outGc.length) out.gc = outGc;
     return out;
   }
   function canon(d) { return mergeMusic(d, d); }
@@ -738,12 +871,14 @@
   function likedList(d) {
     return (d.likes || []).filter(function (l) { return l.on; }).sort(function (x, y) { return y.m - x.m || cmpStr(x.k, y.k); });
   }
-  function setLike(d, ref, on, now) {
+  // g: the genre bucket the song was liked under (a genre page), kept
+  // as a hint for MU-GEN.
+  function setLike(d, ref, on, now, g) {
     var r = normRef(ref);
     if (!r) return d;
     var c = copy(d);
     c.likes = c.likes.filter(function (l) { return l.k !== r.k; });
-    c.likes.push(normLike(Object.assign({}, r, { m: now, on: on ? 1 : 0 })));
+    c.likes.push(normLike(Object.assign({}, r, { m: now, on: on ? 1 : 0 }, isBucket(g) && g !== "other" ? { g: g } : {})));
     return canon(c);
   }
   // Followed artists (wave 6a).
@@ -1835,7 +1970,7 @@
   }
 
   var api = {
-    VERSION: "1.13.0", DATA_VER: DATA_VER, LIM: LIM, GENRES: GENRES, REPEAT: REPEAT, AUDIO_EXT: AUDIO_EXT,
+    VERSION: "1.14.0", DATA_VER: DATA_VER, LIM: LIM, GENRES: GENRES, REPEAT: REPEAT, AUDIO_EXT: AUDIO_EXT,
     clean: clean, fold: fold, hash: hash, newId: newId, decodeLegacy: decodeLegacy, looksGreek: looksGreek, utf16: utf16,
     sniffImage: sniffImage, genreName: genreName, fromName: fromName, stem: stem,
     id3Size: id3Size, parseId3v2: parseId3v2, parseId3v1: parseId3v1, mp3Duration: mp3Duration,
@@ -1843,7 +1978,9 @@
     readTags: readTags, trackKey: trackKey, albumKey: albumKey, artistKey: artistKey, isAudioName: isAudioName,
     emptyData: emptyData, mergeMusic: mergeMusic, canon: canon, normRef: normRef, MBID_RE: MBID_RE,
     isFollowed: isFollowed, followed: followed, setFollow: setFollow, savedList: savedList, setSaved: setSaved, normSaved: normSaved,
-    isLiked: isLiked, likedList: likedList, setLike: setLike, findPl: findPl, addPl: addPl, renamePl: renamePl,
+    isLiked: isLiked, likedList: likedList, setLike: setLike,
+    BUCKETS: BUCKETS, genreBucket: genreBucket, genreChoices: genreChoices, setGenre: setGenre, likeGenre: likeGenre, genreGroups: genreGroups,
+    LIC_GROUPS: LIC_GROUPS, licGroup: licGroup, licGroups: licGroups, findPl: findPl, addPl: addPl, renamePl: renamePl,
     addToPl: addToPl, removeFromPl: removeFromPl, movePl: movePl, deletePl: deletePl,
     emptyQueue: emptyQueue, normQueue: normQueue, qStart: qStart, qNext: qNext, qPrev: qPrev, qShuffle: qShuffle,
     qRepeat: qRepeat, qCycleRepeat: qCycleRepeat, qAddNext: qAddNext, qAddLast: qAddLast, qRemoveUp: qRemoveUp,

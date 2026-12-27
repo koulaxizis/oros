@@ -114,10 +114,62 @@
     return { files: f, bytes: b };
   }
 
+  // SPACE-GROW (Soffitta round 2, Chris 2026-12-22): what a finished
+  // count looked like, to show the growth on the next one.
+  // snapshot(files, base) → { total, d: { "rel/folder": bytes } }: the
+  // SNAP_DIRS biggest folders at any depth under base ("" = base).
+  var SNAP_DIRS = 300, SNAP_SCOPES = 3;
+  function snapshot(files, base) {
+    var pre = base === "/" ? "/" : String(base).replace(/\/+$/, "") + "/";
+    var sums = {}, total = 0;
+    (files || []).forEach(function (f) {
+      if (!f || typeof f.p !== "string" || f.p.indexOf(pre) !== 0) return;
+      var s = num(f.s), parts = f.p.slice(pre.length).split("/");
+      total += s;
+      for (var i = 1; i < parts.length; i++) {
+        var k = parts.slice(0, i).join("/");
+        sums[k] = (sums[k] || 0) + s;
+      }
+    });
+    var keys = Object.keys(sums).sort(function (a, b) { return sums[b] - sums[a] || (a < b ? -1 : 1); }).slice(0, SNAP_DIRS);
+    var d = {};
+    keys.forEach(function (k) { d[k] = sums[k]; });
+    return { total: total, d: d };
+  }
+  // The bytes a folder had in a snapshot (rel "" = the whole count),
+  // or null when it was not kept.
+  function before(snap, rel) {
+    if (!snap || typeof snap !== "object") return null;
+    if (!rel) return typeof snap.total === "number" ? snap.total : null;
+    var v = snap.d && Object.prototype.hasOwnProperty.call(snap.d, rel) ? snap.d[rel] : null;
+    return typeof v === "number" && isFinite(v) ? v : null;
+  }
+  // The stored snapshots (device-local JSON) with key's replaced; the
+  // SNAP_SCOPES most recent are kept, junk dropped.
+  function keep(raw, key, snap, now) {
+    var all = {};
+    try { all = JSON.parse(raw || "{}") || {}; } catch (e) { all = {}; }
+    if (typeof all !== "object" || Array.isArray(all)) all = {};
+    all[key] = { at: now, total: snap.total, d: snap.d };
+    var ks = Object.keys(all).filter(function (k) { return all[k] && typeof all[k].at === "number"; })
+      .sort(function (a, b) { return all[b].at - all[a].at; }).slice(0, SNAP_SCOPES);
+    var out = {};
+    ks.forEach(function (k) { out[k] = all[k]; });
+    return out;
+  }
+  // The free-space line's disk: C:\\ on Windows, else the one holding
+  // /home, else /, else the first; null without one.
+  function systemDisk(disks, win) {
+    var list = (Array.isArray(disks) ? disks : []).filter(function (d) { return d && typeof d.name === "string" && num(d.totalMB) > 0; });
+    var by = function (n) { return list.filter(function (d) { return d.name.toLowerCase() === n; })[0] || null; };
+    return (win ? by("c:\\") : by("/home") || by("/")) || list[0] || null;
+  }
+
   var api = {
-    VER: "1.0.0", CATS: CATS, BUSY: BUSY,
+    VER: "1.1.0", CATS: CATS, BUSY: BUSY,
     tally: tally, biggest: biggest, share: share, without: without,
-    ask: ask, answer: answer, defaults: defaults, picked: picked
+    ask: ask, answer: answer, defaults: defaults, picked: picked,
+    SNAP_DIRS: SNAP_DIRS, SNAP_SCOPES: SNAP_SCOPES, snapshot: snapshot, before: before, keep: keep, systemDisk: systemDisk
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosSpaceCore = api;

@@ -46,6 +46,14 @@
     var s = root.document && root.document.currentScript, m = s && /\?v=[^#]*/.exec(s.src || "");
     return m ? m[0] : "";
   })();
+  // The folder this file came from, so an app page (atelier/) that
+  // loads ../semantic.js finds the worker and the runtime too; the
+  // shell loads it from the root, where BASE is "".
+  var BASE = (function () {
+    var s = root.document && root.document.currentScript, src = s && s.getAttribute && s.getAttribute("src");
+    var m = src && /^((?:\.\.\/)+)semantic\.js(?:[?#]|$)/.exec(src);
+    return m ? m[1] : "";
+  })();
 
   var APPS = ["notes", "mail", "files", "feeds"];
   var PREFS_KEY = "oros-meaning-prefs";
@@ -62,9 +70,9 @@
              ] },
     tok:   { url: MIRROR + "tokenizer.json", v: VER, size: 17082730,
              sha: "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39" },
-    js:    { url: "vendor/ort/ort.wasm.min.js", v: RT_VER },
-    mjs:   { url: "vendor/ort/ort-wasm-simd-threaded.mjs", v: RT_VER },
-    wasm:  { url: "vendor/ort/ort-wasm-simd-threaded.wasm", v: RT_VER }
+    js:    { url: BASE + "vendor/ort/ort.wasm.min.js", v: RT_VER },
+    mjs:   { url: BASE + "vendor/ort/ort-wasm-simd-threaded.mjs", v: RT_VER },
+    wasm:  { url: BASE + "vendor/ort/ort-wasm-simd-threaded.wasm", v: RT_VER }
   };
   var IDX = "1|";                    // index format: a new value makes every entry again
   var RUNTIME_BYTES = 11300000;
@@ -129,7 +137,9 @@
   }
 
   // ---------- install / remove ----------
-  function install(progress, cancelled) {
+  // opt.quiet: an app (Atelier) fetches the files for its own search;
+  // the shell's switch stays as it is.
+  function install(progress, cancelled, opt) {
     var total = MODEL_BYTES + RUNTIME_BYTES, done = 0;
     function onBytes(n) { done += n; if (progress) progress(Math.min(0.99, done / total)); }
     return Object.keys(FILES).reduce(function (p, k) {
@@ -143,7 +153,7 @@
         });
       });
     }, Promise.resolve()).then(function () {
-      setOn(true);
+      if (!(opt && opt.quiet)) setOn(true);
       if (progress) progress(1);
       return true;
     });
@@ -186,7 +196,7 @@
     })).then(function (pairs) {
       var f = {};
       pairs.forEach(function (p) { f[p[0]] = p[1]; });
-      worker = new Worker("semantic-worker.js" + SELF_V);
+      worker = new Worker(BASE + "semantic-worker.js" + SELF_V);
       worker.onmessage = function (e) {
         var m = e.data || {}, w = waiting[m.id];
         if (!w) return;
@@ -194,7 +204,7 @@
         if (m.ok) w.resolve(m); else w.reject(new Error(m.error || "worker"));
       };
       worker.onerror = function () { stopWorker(); };
-      return fetch("semantic-core.js" + SELF_V, { credentials: "same-origin" }).then(function (r) {
+      return fetch(BASE + "semantic-core.js" + SELF_V, { credentials: "same-origin" }).then(function (r) {
         if (!r.ok) throw err("download");
         return r.blob();
       }).then(function (core) {
@@ -317,9 +327,23 @@
     });
   }
 
+  // For an app's own index (Atelier, ATM-1): works whenever the files
+  // are on this device, whatever the shell's switch says.
+  //   passages(texts) → [Int8Array(384)] packed, one per text
+  //   query(q) → Float32Array(384) for rank()
+  //   rank(qv, [{ k, v: [Int8Array] }], opts) → [{ k, s }] (semantic-core)
+  function passagesOf(texts) {
+    return embed((texts || []).map(function (x) { return CORE.passage(String(x || "").slice(0, 600)); }))
+      .then(function (vecs) { return vecs.map(CORE.pack); });
+  }
+  function queryOf(q) {
+    return embed([CORE.query(q)]).then(function (vecs) { return vecs[0]; });
+  }
+
   root.orosMeaning = {
     APPS: APPS.slice(), MB: MB,
     on: on, ready: ready, install: install, remove: remove, count: count,
-    sync: sync, search: search, busy: function () { return syncing; }
+    sync: sync, search: search, busy: function () { return syncing; },
+    passages: passagesOf, query: queryOf, rank: CORE.rank, hash: CORE.hash
   };
 })(typeof window !== "undefined" ? window : globalThis);
