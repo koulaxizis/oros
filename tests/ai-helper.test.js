@@ -17,8 +17,10 @@ test("helper: anything unknown or missing is both", () => {
   assert.deepEqual(G.helperClean({ v: "gemini", m: 5 }), { v: "both", m: 5 });
   assert.deepEqual(G.helperClean({ v: "claude", m: -1 }), { v: "claude", m: 0 });
   assert.deepEqual(G.helperClean({ v: "assistant", m: "7" }), { v: "assistant", m: 0 });
-  assert.deepEqual(G.HELPERS, ["both", "assistant", "claude"]);
-  assert.deepEqual(C.HELPER_OPTS, G.HELPERS);
+  assert.deepEqual(G.HELPERS, ["both", "assistant", "claude", "first"]);
+  assert.deepEqual(G.helperClean({ v: "first", m: 3 }), { v: "first", m: 3 });
+  assert.deepEqual(C.HELPER_OPTS.slice().sort(), G.HELPERS.slice().sort());
+  assert.equal(C.HELPER_OPTS[1], "first");   // shown next to Both
 });
 
 test("helper: the later choice wins, ties agree on every device", () => {
@@ -43,23 +45,55 @@ test("helper: Assistant only keeps orOS Gate off and refuses to turn it on", () 
 
 test("helper: Claude only sends every way into the Assistant to Claude", () => {
   const sh = read("shell.js");
-  assert.match(sh, /window\.__orosOpenAt = function \(appId, target\) \{[\s\S]{0,400}appId === "assistant" && aiHelper\(\) === "claude"/);
+  assert.match(sh, /window\.__orosOpenAt = function \(appId, target\) \{[\s\S]{0,400}appId === "assistant" && \(aiHelper\(\) === "claude"/);
   assert.match(sh, /function openApp\(app, at\) \{[\s\S]{0,1200}app\.id === "assistant" && aiHelper\(\) === "claude"\) \{ claudeInstead\(""\); return; \}/);
-  assert.match(sh, /function openAssistant\(q\) \{\n\s+if \(!hasApp\("assistant"\)\) return;\n\s+if \(aiHelper\(\) === "claude"\) \{ claudeInstead\(q\); return; \}/);
+  assert.match(sh, /function openAssistant\(q\) \{\n\s+if \(!hasApp\("assistant"\)\) return;\n\s+if \(claudeAsks\(\)\) \{ claudeInstead\(q\); return; \}/);
   assert.match(sh, /if \(claudeOnly && app\.id === "assistant"\) return;/);
   // A question goes to the clipboard, never into claude.ai's address.
   const fn = /function claudeInstead\(q\) \{[\s\S]*?\n  \}/.exec(sh)[0];
   assert.match(fn, /clipboard\.writeText\(text\)/);
-  assert.match(fn, /window\.open\("https:\/\/claude\.ai\/new", "_blank", "noopener"\)/);
+  assert.match(fn, /window\.open\(claudeUrl\(navigator\.userAgent\), "_blank", "noopener"\)/);
   assert.doesNotMatch(fn, /\?q=|encodeURIComponent/);
   assert.match(fn, /"oros-claude", \{ detail: "open" \}/);
-  assert.match(read("quickmenu.js"), /H\.mode\(\) === "claude"\) \{\n\s+H\.claude\(/);
+  assert.match(read("quickmenu.js"), /if \(helperAsksClaude\(\) && \(askQ !== null \|\| !target \|\| H\.mode\(\) === "claude"\)\) \{\n\s+H\.claude\(/);
+});
+
+// HELPER-3 (Chris 2026-12-27): Claude is the main tool, the Assistant
+// (Claude API) is opened only on purpose.
+test("helper: Claude first sends every ask to Claude and keeps the Assistant", () => {
+  const sh = read("shell.js");
+  assert.match(sh, /function claudeAsks\(\) \{ var v = aiHelper\(\); return v === "claude" \|\| v === "first"; \}/);
+  assert.match(sh, /o\.v === "assistant" \|\| o\.v === "claude" \|\| o\.v === "first"/);
+  // An app's ask goes to Claude; a chat, the brief or a plain open stays with the Assistant.
+  assert.match(sh, /appId === "assistant" && \(aiHelper\(\) === "claude" \|\| \(askQ !== null && aiHelper\(\) === "first"\)\)/);
+  // The menu and openApp hide or replace the Assistant only for "claude".
+  assert.match(sh, /var claudeOnly = aiHelper\(\) === "claude";/);
+  assert.match(sh, /app\.id === "assistant" && aiHelper\(\) === "claude"\) \{ claudeInstead\(""\); return; \}/);
+  assert.match(sh, /window\.t\(claudeAsks\(\) \? "search\.askClaude" : "search\.ask"\)/);
+  assert.match(sh, /window\.orosQuick && !claudeAsks\(\)\) window\.orosQuick\.mini\(\); else openAssistant\(\);/);
+  assert.match(sh, /window\.orosAiHelper = \{ mode: aiHelper, asks: claudeAsks, claude: claudeInstead \};/);
+  const qm = read("quickmenu.js");
+  assert.match(qm, /function aiClaude\(\) \{ return aiGet\(\)\.who === "claude" \|\| helperAsksClaude\(\); \}/);
+  assert.match(qm, /if \(typeof H\.asks === "function"\) return !!H\.asks\(\);/);
+});
+
+test("helper: on Android Claude opens in the Claude app, claude.ai without it", () => {
+  const sh = read("shell.js");
+  const fn = /function claudeUrl\(ua\) \{[\s\S]*?\n  \}\n  var CLAUDE_INTENT = "[^"]+";/.exec(sh)[0];
+  const claudeUrl = new Function(fn + "\nreturn claudeUrl;")();
+  const andr = claudeUrl("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36");
+  assert.match(andr, /^intent:\/\/claude\.ai\/new#Intent;scheme=https;package=com\.anthropic\.claude;/);
+  assert.equal(decodeURIComponent(/S\.browser_fallback_url=([^;]+);/.exec(andr)[1]), "https://claude.ai/new");
+  assert.match(andr, /;end$/);
+  assert.equal(claudeUrl("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131"), "https://claude.ai/new");
+  assert.equal(claudeUrl("Mozilla/5.0 (X11; Linux x86_64) Chrome/131"), "https://claude.ai/new");
+  assert.equal(claudeUrl(undefined), "https://claude.ai/new");
 });
 
 test("helper: strings in EN, EL and DE", () => {
   const tr = read("translations.js");
   ["hp.title", "hp.hint", "hp.both", "hp.assistant", "hp.claude", "hp.now.both", "hp.now.assistant", "hp.now.claude",
-   "hp.sure", "hp.sure.yes", "hp.sure.no", "gt.helper", "w.helper"].forEach((k) => {
+   "hp.first", "hp.now.first", "hp.sure", "hp.sure.yes", "hp.sure.no", "gt.helper", "w.helper"].forEach((k) => {
     assert.ok(C.t("en", k) !== k, "en " + k);
     assert.ok(C.t("el", k) !== k, "el " + k);
   });

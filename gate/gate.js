@@ -4327,8 +4327,13 @@
   //   "assistant" the Assistant only: the Gate is off on every device and
   //               cannot be turned on;
   //   "claude"    Claude only: the Assistant leaves the menu and every way
-  //               into it opens Claude (desktop or claude.ai) instead.
-  var HELPERS = ["both", "assistant", "claude"];
+  //               into it opens Claude (desktop or claude.ai) instead;
+  //   "first"     Claude first (HELPER-3, Chris 2026-12-27): every "ask the
+  //               AI" opens Claude, as with "claude", but the Assistant stays
+  //               in the menu for the times the owner opens it; the Gate as
+  //               with "both". Last in the list, so on a tie it wins, and an
+  //               older device that does not know it reads "both".
+  var HELPERS = ["both", "assistant", "claude", "first"];
   function helperClean(o) {
     var v = isObj(o) && HELPERS.indexOf(o.v) >= 0 ? o.v : "both";
     var m = isObj(o) && typeof o.m === "number" && isFinite(o.m) && o.m > 0 ? o.m : 0;
@@ -8738,7 +8743,7 @@
       changed();
       return { ok: true, n: r.n, kept: r.kept };
     },
-    // HELPER-1: "both" | "assistant" | "claude" (synced).
+    // HELPER-1: "both" | "assistant" | "claude" | "first" (synced).
     helper: function () { return helperRead().v; },
     setHelper: function (v) {
       if (HELPERS.indexOf(v) < 0) return false;
