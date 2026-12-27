@@ -737,7 +737,12 @@
   }
   // Πίνακας Λ5–Λ28 (BR-TODAY-88): the Village rows keep their own
   // words (today/village.js); their names show in Customise too.
-  function vgT(k) { var V = window.OrosTodayVillage; return V && /^[wd]\./.test(k) ? V.t(k) : k; }
+  // BR-TODAY-91: the office cards (today/office.js) the same way.
+  function vgT(k) {
+    if (!/^[wd]\./.test(k)) return k;
+    var V = window.OrosTodayVillage, O = window.OrosTodayOffice, s = V ? V.t(k) : k;
+    return s === k && O ? O.t(k) : s;
+  }
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -1027,6 +1032,19 @@
       localStorage.setItem("oros-today-village", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, L.VILLAGE, ["sync", "gatechg", "usage"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας ⇄ Village parity (BR-TODAY-91): the office cards join a
+  // saved layout once, after Attention (a card with no office files
+  // stays hidden).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards")) return;
+      localStorage.setItem("oros-today-office-cards", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, L.OFFICE, ["attn", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1445,6 +1463,7 @@
       reportLoad(res);
       aiLoad(res);
       if (window.OrosTodayVillage) window.OrosTodayVillage.load(villageCtx(), L.ids(layout), false);   // BR-TODAY-88
+      if (window.OrosTodayOffice) window.OrosTodayOffice.load(villageCtx(), L.ids(layout), false);   // BR-TODAY-91
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
         window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
@@ -1933,6 +1952,7 @@
     if (id === "renew") return renewWidget(it);
     if (id === "report") return reportWidget(it);
     if (L.VILLAGE.indexOf(id) >= 0) return window.OrosTodayVillage ? window.OrosTodayVillage.widget(id, it, villageCtx()) : null;   // BR-TODAY-88
+    if (L.OFFICE.indexOf(id) >= 0) return window.OrosTodayOffice ? window.OrosTodayOffice.widget(id, it, villageCtx()) : null;   // BR-TODAY-91
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
