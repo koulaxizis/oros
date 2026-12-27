@@ -76,6 +76,7 @@
   // it reads and merges storage), only reading tools. See "12r".
   var RTN = /[?&]routine=1\b/.test(location.search);
   var RT = window.OrosAssistRoutines || null;
+  var RP = window.OrosRoutinePlan || null;   // RT-PLAN: Claude's proposal for the routines
 
   // ---------- 1. Constants, i18n, helpers ----------
   // orosI18n (../i18n.js): the full language code, a pack language included.
@@ -226,6 +227,10 @@
       "rt.nWait": "Routine needs you: {name}",
       "rt.nWaitBody": "{n} card(s) wait for your answer in its conversation.",
       "rt.tpl": "From a template",
+      "rp.title": "Claude proposes changes to {n} routines", "rp.title1": "Claude proposes a change to 1 routine", "rp.hint": "Nothing changes until you press Apply. Only on/off, «no AI» and the check's label change; you can change any routine again later.",
+      "rp.on": "turn on", "rp.off": "turn off", "rp.nm1": "no AI (a notice of what the check finds)", "rp.nm0": "with AI", "rp.word": "label «{w}»",
+      "rp.nocheck": "{name}: «no AI» needs a «Run only when» check, left as it is", "rp.wait": "{name}: waits for the «no AI» update of the Assistant, left as it is", "rp.apply": "Apply", "rp.later": "Not now", "rp.done": "{n} routines changed",
+      "rc.send": "Send to Claude for a check", "rc.hint": "Writes only how each routine is set up (name, time, on/off, service, model, «no AI», last run) to Claude's shared folder, never its text, chats or results.", "rc.done": "Sent: Claude can now check {n} routines", "rc.fail": "Could not write the file for Claude",
       "rt.tplTitle": "Ready-made routines",
       "rt.tplIntro": "These routines are already in your list, switched off. Here you put back one you deleted, or make another from the same template: check its time and apps, then save. Each one has a monthly token limit and stays off until you turn it on.",
       "rt.tplAdd": "Use",
@@ -246,6 +251,13 @@
       "rt.needWhenApp": "The check reads an app that is not ticked under Apps. Tick it there first.",
       "rt.why.nothing": "its check found nothing to do",
       "rt.whenOn": "only when there is something",
+      "rt.f.nm": "Without AI: only notify me what the check found (needs “Run only when”)",
+      "rt.nmNothing": "Its check found nothing right now.",
+      "rt.nmCannot": "Its check could not read the apps on this device, and it runs without AI.",
+      "rt.needWhenNm": "Without AI, a routine needs a “Run only when” check.",
+      "rt.why.noai": "its check could not read the apps on this device (no AI)",
+      "rt.noaiOn": "without AI",
+      "rt.wk.renew": "Today lists a renewal or expiry date",
       "rt.pv": "AI service for routines",
       "rt.pv.hint": "Used by every routine that does not name its own service. A model on your own devices costs nothing and keeps your data with you; free services have daily limits; a paid service (Claude, ChatGPT…) is charged to your own key.",
       "rt.pv.auto": "The assistant's own choice",
@@ -1141,6 +1153,10 @@
       "rt.nWait": "Η ρουτίνα σε χρειάζεται: {name}",
       "rt.nWaitBody": "{n} κάρτα(-ες) περιμένουν απάντηση στη συζήτησή της.",
       "rt.tpl": "Από πρότυπο",
+      "rp.title": "Ο Claude προτείνει αλλαγές σε {n} ρουτίνες", "rp.title1": "Ο Claude προτείνει μία αλλαγή σε 1 ρουτίνα", "rp.hint": "Τίποτα δεν αλλάζει μέχρι να πατήσεις Εφαρμογή. Αλλάζουν μόνο το άναμμα, το «χωρίς AI» και η ετικέτα του ελέγχου· κάθε ρουτίνα αλλάζει ξανά όποτε θέλεις.",
+      "rp.on": "άναμμα", "rp.off": "σβήσιμο", "rp.nm1": "χωρίς AI (ειδοποίηση με ό,τι βρει ο έλεγχος)", "rp.nm0": "με AI", "rp.word": "ετικέτα «{w}»",
+      "rp.nocheck": "{name}: το «χωρίς AI» θέλει έλεγχο «Τρέξε μόνο όταν», μένει όπως είναι", "rp.wait": "{name}: περιμένει την ενημέρωση «χωρίς AI» του Βοηθού, μένει όπως είναι", "rp.apply": "Εφαρμογή", "rp.later": "Όχι τώρα", "rp.done": "Άλλαξαν {n} ρουτίνες",
+      "rc.send": "Στείλε στον Claude για έλεγχο", "rc.hint": "Γράφει στον κοινό φάκελο του Claude μόνο πώς είναι ρυθμισμένη κάθε ρουτίνα (όνομα, ώρα, ενεργή ή όχι, υπηρεσία, μοντέλο, «χωρίς AI», τελευταία εκτέλεση), ποτέ το κείμενό της, συζητήσεις ή αποτελέσματα.", "rc.done": "Στάλθηκε: ο Claude μπορεί να ελέγξει {n} ρουτίνες", "rc.fail": "Δεν γράφτηκε το αρχείο για τον Claude",
       "rt.tplTitle": "Έτοιμες ρουτίνες",
       "rt.tplIntro": "Αυτές οι ρουτίνες είναι ήδη στη λίστα σου, σβηστές. Από εδώ ξαναβάζεις μία που έσβησες ή φτιάχνεις άλλη από το ίδιο πρότυπο: έλεγξε την ώρα και τις εφαρμογές και αποθήκευσε. Καθεμία έχει όριο tokens τον μήνα και μένει σβηστή μέχρι να την ανάψεις.",
       "rt.tplAdd": "Χρήση",
@@ -1161,6 +1177,13 @@
       "rt.needWhenApp": "Ο έλεγχος διαβάζει εφαρμογή που δεν είναι επιλεγμένη στις Εφαρμογές. Επίλεξέ την πρώτα εκεί.",
       "rt.why.nothing": "ο έλεγχός της δεν βρήκε κάτι να κάνει",
       "rt.whenOn": "μόνο όταν υπάρχει κάτι",
+      "rt.f.nm": "Χωρίς AI: απλώς ειδοποίησέ με τι βρήκε ο έλεγχος (θέλει «Τρέχει μόνο όταν»)",
+      "rt.nmNothing": "Ο έλεγχός της δεν βρήκε τίποτα αυτή τη στιγμή.",
+      "rt.nmCannot": "Ο έλεγχός της δεν μπόρεσε να διαβάσει τις εφαρμογές σε αυτή τη συσκευή, και τρέχει χωρίς AI.",
+      "rt.needWhenNm": "Χωρίς AI, μια ρουτίνα θέλει έλεγχο «Τρέχει μόνο όταν».",
+      "rt.why.noai": "ο έλεγχός της δεν μπόρεσε να διαβάσει τις εφαρμογές σε αυτή τη συσκευή (χωρίς AI)",
+      "rt.noaiOn": "χωρίς AI",
+      "rt.wk.renew": "Το Σήμερα δείχνει ανανέωση ή λήξη",
       "rt.pv": "Υπηρεσία AI για τις ρουτίνες",
       "rt.pv.hint": "Τη χρησιμοποιεί κάθε ρουτίνα που δεν ορίζει δική της. Ένα μοντέλο στις δικές σου συσκευές δεν κοστίζει τίποτα και τα δεδομένα μένουν σε σένα· οι δωρεάν υπηρεσίες έχουν ημερήσια όρια· μια πληρωμένη (Claude, ChatGPT…) χρεώνεται στο δικό σου κλειδί.",
       "rt.pv.auto": "Η επιλογή του βοηθού",
@@ -8457,6 +8480,7 @@
   // item when the queued change runs later, after a reload.
   function refFor(c, rec) {
     if (c === gateConv) {
+      rec.u = Date.now();                            // GATE-REFKEEP: last handed out (the trim keeps the newest)
       var k = gateKey(rec), old = gateKeys[k];
       if (old && c.refs[old]) { c.refs[old] = rec; return old; }
     }
@@ -9694,18 +9718,19 @@
       var okP = app.perm === "always" ? Promise.resolve(true) : askSummary(app.name, lines);
       return okP.then(function (ok) {
         if (!ok) return { content: JSON.stringify({ app: app.id, note: "The user chose not to share this summary." }), ui: { k: "sumNo", app: app.name } };
+        // SUM-PAGE: offset pages through the rows (200 a page, next_offset)
+        if (typeof S.pageItems === "function") S.pageItems(sum, a.offset);
         // Rows that open an item get a ref, like search results.
+        // GATE-REFKEEP (Koulaxizis 2026-12-27): through refFor, so an item
+        // keeps the ref it already has (search, the copy's index, an earlier
+        // summary) instead of a new number on every read.
         (sum.items || []).forEach(function (it) {
           if (it.target === undefined) return;
-          c.refN = (c.refN || 0) + 1;
-          it.ref = "r" + c.refN;
-          c.refs[it.ref] = { app: app.id, target: it.target, title: it.title };
+          it.ref = refFor(c, { app: app.id, target: it.target, title: it.title });
           delete it.target;
         });
         if (sum.target !== undefined) {   // CRM: the partner's card
-          c.refN = (c.refN || 0) + 1;
-          sum.ref = "r" + c.refN;
-          c.refs[sum.ref] = { app: app.id, target: sum.target, title: sum.name || app.name };
+          sum.ref = refFor(c, { app: app.id, target: sum.target, title: sum.name || app.name });
           delete sum.target;
         }
         sum.app_name = app.name;
@@ -14359,6 +14384,7 @@
     else if (run.at) parts.push(t("rt.lastOk", { when: rtWhen(run.at) }));
     else parts.push(t("rt.never"));
     if (r.w) parts.push(t("rt.whenOn"));   // RT-WHEN
+    if (r.nm) parts.push(t("rt.noaiOn"));   // RT-NOAI
     if (r.mtok) parts.push(t("rt.month", { n: fmtNum(RT.monthUsed(run, now)), max: fmtNum(r.mtok) }));   // AH-10
     var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) : 0;
     if (nx) parts.push(t("rt.next", { when: rtWhen(nx) }));
@@ -14404,6 +14430,7 @@
     dlg.appendChild(el("div", "dlg-title", t("rt.title")));
     dlg.appendChild(el("p", "hint", t("rt.intro")));
     if (!prefs.keep) dlg.appendChild(el("p", "hint warn", t("rt.noKeep")));
+    rtPlanBox(dlg, function () { if (rtRedraw) rtRedraw(); });   // RT-PLAN
     var paused = data.rp && data.rp.on;
     checkbox(dlg, "rt-pause", t("rt.pauseAll"), !!paused, function (v) {
       data.rp = { m: Math.max(Date.now(), (data.rp && data.rp.m || 0) + 1), on: v ? 1 : 0 };
@@ -14471,6 +14498,12 @@
     draw();
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    var rcF = rtCheckFS();
+    if (rcF) {   // RT-CHECK: only on this press, only the set-up
+      var rcb = button(t("rc.send"), "", function () { rtCheckSend(rcF); });
+      rcb.title = t("rc.hint");
+      acts.appendChild(rcb);
+    }
     acts.appendChild(button(t("rt.tpl"), "", function () {   // RT-START
       if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
       routineTemplates();
@@ -14482,6 +14515,77 @@
     dlg.appendChild(acts);
     document.body.appendChild(dlg);
     dlg.showModal();
+  }
+
+  // RT-PLAN (AI-1, Chris 2026-12-27): Claude's proposal for the
+  // routines (assistant/rtplan.js), read from Claude's shared folder and
+  // shown here; nothing changes until Apply. «Not now» hides this one
+  // proposal on this device.
+  var RP_NO = "oros-assistant-plan-no";
+  function rtPlanBox(dlg, redraw) {
+    var box = el("div", "rt-plan");
+    box.hidden = true;
+    dlg.appendChild(box);
+    var F = null;
+    try { F = window.parent && window.parent !== window ? window.parent.orosFS : null; } catch (e) { F = null; }
+    if (!RP || !RT || !F || typeof F.readText !== "function") return;
+    Promise.resolve().then(function () { return F.readText("/internal/" + RP.PATH); }).then(function (txt) {
+      var plan = RP.parse(txt);
+      if (!plan) return;
+      try { if (localStorage.getItem(RP_NO) === plan.id) return; } catch (e) {}
+      var d = RP.diff(data.rt, plan, RT.normRoutine);
+      if (!d.change.length) return;
+      box.hidden = false;
+      box.appendChild(el("div", "rt-plan-t", d.change.length === 1 ? t("rp.title1") : t("rp.title", { n: d.change.length })));
+      if (plan.note) box.appendChild(el("p", "hint", plan.note));
+      box.appendChild(el("p", "hint", t("rp.hint")));
+      var ul = el("ul", "rt-plan-l");
+      d.change.forEach(function (c) {
+        var bits = [];
+        if (c.on) bits.push(t(c.on[1] ? "rp.on" : "rp.off"));
+        if (c.nm) bits.push(t(c.nm[1] ? "rp.nm1" : "rp.nm0"));
+        if (c.word) bits.push(t("rp.word", { w: c.word[1] }));
+        ul.appendChild(el("li", "", c.name + ": " + bits.join(", ")));
+      });
+      d.skip.forEach(function (x) {
+        var r = x.why !== "gone" ? rtGet(RP.tplId(x.key)) : null;
+        if (r) ul.appendChild(el("li", "dim", t(x.why === "later" ? "rp.wait" : "rp.nocheck", { name: r.name })));
+      });
+      box.appendChild(ul);
+      var acts = el("div", "rt-acts");
+      acts.appendChild(button(t("rp.apply"), "primary", function () {
+        var now = RP.diff(data.rt, plan, RT.normRoutine);   // as the routines are now
+        var ch = RP.apply(data.rt, now.change, Date.now());
+        data.rt = data.rt || {};
+        Object.keys(ch).forEach(function (id) { data.rt[id] = ch[id]; });
+        saveData();
+        var H = rtHost();
+        if (H && typeof H.tick === "function") { try { H.tick(); } catch (e) {} }
+        box.remove();
+        showToast(t("rp.done", { n: Object.keys(ch).length }));
+        redraw();
+      }));
+      acts.appendChild(button(t("rp.later"), "", function () {
+        try { localStorage.setItem(RP_NO, plan.id); } catch (e) {}
+        box.remove();
+      }));
+      box.appendChild(acts);
+    }).catch(function () {});
+  }
+
+  // RT-CHECK (Chris 2026-12-27): how the routines are set up, written
+  // for Claude only when the person presses the button (rtplan.js
+  // snapshot: no text, chats, results, keys or addresses).
+  function rtCheckFS() {
+    var F = null;
+    try { F = window.parent && window.parent !== window ? window.parent.orosFS : null; } catch (e) { F = null; }
+    return RP && RT && typeof RP.snapshot === "function" && F && typeof F.writeText === "function" ? F : null;
+  }
+  function rtCheckSend(F) {
+    var snap = RP.snapshot(data, RT.normRoutine, RT.normRun, C.chainOrder(data), Date.now());
+    Promise.resolve().then(function () { return F.mkdir ? F.mkdir("/internal/" + RP.DIR) : null; }).catch(function () {})
+      .then(function () { return F.writeText("/internal/" + RP.CHECK, JSON.stringify(snap, null, 1)); })
+      .then(function () { showToast(t("rc.done", { n: snap.rt.length })); }, function () { showToast(t("rc.fail")); });
   }
 
   // RT-START: the services of a select, grouped by what they cost
@@ -14676,7 +14780,7 @@
     // RT-WHEN: "Run only when", a check on the device with no AI
     var w0 = r.w || {};
     var wk = field("rt-wk", t("rt.f.wk"), el("select", "dlg-input"));
-    ["", "agenda", "event", "unbilled"].forEach(function (k) {
+    ["", "agenda", "event", "unbilled", "renew"].forEach(function (k) {
       var o = el("option", "", t(k ? "rt.wk." + k : "rt.wk.none"));
       o.value = k;
       wk.appendChild(o);
@@ -14693,6 +14797,8 @@
       var k = wk.value;
       function add(id, lbl, node) { label(wBox, id, lbl); node.id = id; wBox.appendChild(node); }
       if (!k || k === "unbilled") return;
+      if (k === "renew") { wDays.max = 120; add("rt-wdays", t("rt.wk.days"), wDays); return; }
+      wDays.max = 31;
       if (k === "agenda") {
         wBox.appendChild(el("div", "dlg-lbl", t("rt.wk.apps")));
         var ab = el("div", "rt-apps"), ag = agendaIds();
@@ -14747,6 +14853,8 @@
       var ox = el("option", "", r.dev); ox.value = r.dev; dev.appendChild(ox);
     }
     dev.value = r0 ? r.dev : me;
+    var nm = r.nm;
+    checkbox(dlg, "rt-nm", t("rt.f.nm"), !!nm, function (v) { nm = v ? 1 : 0; });   // RT-NOAI
     var quiet = r.q;
     checkbox(dlg, "rt-quiet", t("rt.f.quiet"), !!quiet, function (v) { quiet = v ? 1 : 0; });   // RT-START
     checkbox(dlg, "rt-on", t("rt.f.on"), !!on, function (v) { on = v ? 1 : 0; });
@@ -14769,12 +14877,13 @@
         prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
         cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0,
-        q: quiet ? 1 : 0, tpl: r.tpl,
+        q: quiet ? 1 : 0, tpl: r.tpl, nm: nm ? 1 : 0,
         w: wk.value ? { k: wk.value, apps: wAppCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
                         days: +wDays.value, from: wk.value === "event" ? +wFrom.value : 0, mins: wk.value === "event" ? +wMins.value : 0, word: wWord.value } : null
       });
       if (!next) { showToast(t("rt.needName")); name.focus(); return; }
       if (wk.value && !next.w) { showToast(t("rt.needWhenApp")); wk.focus(); return; }
+      if (next.nm && !next.w) { showToast(t("rt.needWhenNm")); wk.focus(); return; }
       if (!next.text && !next.file) { showToast(t("rt.needWhat")); text.focus(); return; }
       if (next.sched.k === "file" && !next.sched.dir) { showToast(t("rt.needDir")); return; }
       // A routine edited after failing in a row starts afresh.
@@ -14916,10 +15025,36 @@
         if (RT.monthLeft(r, prev, now) === 0) {
           data.rr[job.id] = RT.skip(run, now, "month");
           saveData();
+          rtLog(r, { at: now, st: "skip", why: "month" });
           rtNotice("rt:month:" + r.id + ":" + RT.monthOf(now), t("rt.nMonth", { name: r.name }), t("rt.nMonthBody", { n: fmtNum(r.mtok) }), RT.chatIdOf(r.id));
           resolve({ ok: false, why: "month" });
           return;
         }
+      }
+      // RT-NOAI (Chris 2026-12-27, AI-1: routines that need no AI run in
+      // orOS): never a model. With a check, the rows it found go out as
+      // one notice in the apps' own words; nothing found = skipped.
+      if (r.nm) {
+        var nmRows = r.w ? rtWhenRows(r.w) : Promise.resolve(null);
+        nmRows.then(function (rows) { return rows; }, function () { return null; }).then(function (rows) {
+          var hit = r.w && Array.isArray(rows) ? RT.whenRows(r.w, rows, now) : null;
+          var base = run || RT.normRun(prev) || null;
+          if (!hit || !hit.length) {
+            var why = hit ? "nothing" : "noai";
+            if (run) { data.rr[job.id] = RT.skip(run, now, why); saveData(); }
+            rtLog(r, { at: now, st: "skip", why: why, man: job.manual });
+            if (job.manual) showToast(t(hit ? "rt.nmNothing" : "rt.nmCannot"));
+            resolve({ ok: false, why: why });
+            return;
+          }
+          rtNotice("rt:noai:" + r.id + ":" + (job.key || now), r.name, RT.noAiLines(hit).join("\n"), RT.chatIdOf(r.id));
+          data.rr = data.rr || {};
+          data.rr[job.id] = RT.finish(base, true, now, 0, "");
+          saveData();
+          rtLog(r, { at: now, st: "ok", tok: 0, ms: 0, why: "noai", man: job.manual });
+          resolve({ ok: true });
+        });
+        return;
       }
       // RT-WHEN: "Run only when": look on the device first, no AI (a
       // scheduled or Automations run; Run now and file runs always run)
@@ -14929,6 +15064,7 @@
         if (!ok) {
           data.rr[job.id] = RT.skip(run, now, "nothing");
           saveData();
+          rtLog(r, { at: now, st: "skip", why: "nothing" });
           resolve({ ok: false, why: "nothing" });
           return;
         }
@@ -14952,7 +15088,7 @@
           saveChat(c);
           rtBroadcast(c.id);
           var mLeft = job.manual ? -1 : RT.monthLeft(r, prev, now);   // AH-10
-          rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve,
+          rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve, t0: Date.now(),
                     lim: mLeft >= 0 && mLeft < r.tok ? mLeft : r.tok, limM: mLeft >= 0 && mLeft < r.tok };
           var keys = [data.set.prov, r.prov, data.rpv && data.rpv.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
           return Promise.all(keys.map(function (p) { return loadKey(p).catch(function () {}); })).then(function () {
@@ -14966,6 +15102,7 @@
         });
       }).catch(function () {
         if (rtCtx) { rtEnd(rtCtx.c); return; }
+        rtLog(r, { at: now, st: "fail", why: "error", man: job.manual });
         resolve({ ok: false, why: "error" });
       });
       });
@@ -14984,6 +15121,15 @@
         return Promise.resolve(T.nextEvents(Math.min(60, w.days + 1))).then(function (l) {
           if (!Array.isArray(l)) return null;
           return l.map(function (x) { return { date: x.date, time: x.start, title: x.title, text: [x.place, x.note].join(" "), label: x.label }; });
+        });
+      }
+      if (w.k === "renew") {
+        if (typeof T.renewals !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.renewals(w.days)).then(function (l) {
+          if (l === null) return [];                       // none of those apps is on
+          if (!Array.isArray(l)) return null;
+          return l.filter(function (x) { return x && (w.apps || []).indexOf(x.app) >= 0; })
+                  .map(function (x) { return { date: x.due, title: x.title }; });
         });
       }
       if (w.k === "unbilled") {
@@ -15086,6 +15232,51 @@
     host.appendChild(card);
   }
 
+  // RT-LOG (Chris 2026-12-27): one technical line a run (routines.js
+  // logLine: never the routine's text, data or answer) in Claude/…/Logs
+  // on the orOS disk (the owner's folder named orOS, else the first of
+  // Claude's folders; one file a month and device), so a run can be
+  // checked through orOS Gate. Without a Claude folder the lines stay on
+  // this device (localStorage, the newest RT.LOG_LOCAL). Best effort: a
+  // log that cannot be written never stops a run.
+  var RT_LOG_KEY = "oros-rt-log", rtLogQ = Promise.resolve();
+  function rtLog(r, o) {
+    if (!RT || typeof RT.logLine !== "function" || !r) return;
+    var l;
+    try {
+      l = RT.logLine({ at: o.at || Date.now(), id: r.id, name: r.name, dev: devId(), prov: o.prov || "", model: o.model || "",
+                       st: o.st, tok: o.tok || 0, ms: typeof o.ms === "number" ? o.ms : -1, why: o.why || "", man: !!o.man });
+    } catch (e) { return; }
+    rtLogQ = rtLogQ.then(function () { return rtLogFile(l); }).then(function (done) {
+      if (!done) rtLogLocal(l);
+    }, function () { rtLogLocal(l); });
+  }
+  function rtLogLocal(l) {
+    try {
+      var a = JSON.parse(localStorage.getItem(RT_LOG_KEY) || "[]");
+      if (!Array.isArray(a)) a = [];
+      a.push(l);
+      localStorage.setItem(RT_LOG_KEY, JSON.stringify(a.slice(-RT.LOG_LOCAL)));
+    } catch (e) {}
+  }
+  // → Promise<true> when the line is in the file
+  function rtLogFile(l) {
+    var fs = fsApi();
+    if (!fs) return Promise.resolve(false);
+    return cfMod().then(function (CF) {
+      if (!CF) return false;
+      var folders = cfFolders(CF);
+      var path = CF.normPath(RT.logPath(RT.logFolder(folders), Date.now(), devId()));
+      if (!path || CF.reach(path, folders)) return false;
+      return Promise.resolve().then(function () { return fs.readText(path); }).then(function (txt) { return typeof txt === "string" ? txt : ""; }, function (e) {
+        if (e && e.code === "ENOENT") return "";
+        throw e;
+      }).then(function (txt) {
+        return Promise.resolve(fs.writeText(path, RT.logAppend(txt, l))).then(function () { return true; });
+      });
+    }).catch(function () { return false; });
+  }
+
   // The turn ended (runTurnNow / runTurn): the run state, the report
   // line, the notice.
   function rtEnd(c) {
@@ -15118,6 +15309,9 @@
       data.rr[x.r.id] = mr;
       saveData();
     }
+    var lp = curProv();
+    rtLog(x.r, { at: now, st: ok ? "ok" : "fail", tok: x.tok, ms: now - (x.t0 || now), why: why, man: x.job.manual,
+                 prov: lp, model: lp ? modelOf(lp) : "" });
     c.msgs.push({ r: "note", kind: "info", text: t("rt.done", { tok: fmtNum(x.tok) }) });
     saveChat(c);
     rtBroadcast(c.id);
@@ -15216,7 +15410,10 @@
     var keys = Object.keys(gateConv.refs).filter(function (r) { return !(keep && keep[r]); });
     var over = Object.keys(gateConv.refs).length - max;
     if (over <= 0 || !keys.length) return false;
-    keys.sort(function (a, b) { return +a.slice(1) - +b.slice(1); }).slice(0, over).forEach(function (r) {
+    // GATE-REFKEEP: the refs handed out longest ago go first (a ref the
+    // copy's index or a summary just gave again stays, whatever its number)
+    var used = function (r) { var x = gateConv.refs[r]; return x && typeof x.u === "number" ? x.u : 0; };
+    keys.sort(function (a, b) { return used(a) - used(b) || +a.slice(1) - +b.slice(1); }).slice(0, over).forEach(function (r) {
       delete gateKeys[gateKey(gateConv.refs[r])]; delete gateConv.refs[r];
     });
     return true;
@@ -15359,7 +15556,10 @@
     if (mk.length || ln) {
       if (typeof g.askLabels !== "function") { gateNote = "New labels and labels on several items need the owner's yes on the device, and this orOS cannot ask. Nothing was changed."; return Promise.resolve(false); }
       return Promise.resolve(g.askLabels({ app: appName, make: mk, n: ln, titles: lab.titles || [] })).then(function (yes) {
-        if (!yes) gateNote = "The owner did not approve " + (mk.length ? "the new label" + (mk.length === 1 ? " " : "s ") + mk.join(", ") : "labels on " + ln + " items") + " on the device; nothing was changed.";
+        // GATE-LBL-HOLD: 0 = nobody answered this question (gate.js keeps the
+        // call waiting by these words, «nobody answered there yet»); false = no
+        var what = mk.length ? "the new label" + (mk.length === 1 ? " " : "s ") + mk.join(", ") : "labels on " + ln + " items";
+        if (!yes) gateNote = yes === 0 ? "Approving " + what + " needs the owner's yes on the device, and nobody answered there yet; nothing was changed." : "The owner did not approve " + what + " on the device; nothing was changed.";
         return !!yes;
       });
     }

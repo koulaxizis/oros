@@ -158,3 +158,11 @@ legend { padding: 0 4px; font-weight: 700; }
 #start strong { color: var(--text); }
 .runbtn { flex: none; align-self: center; margin-right: 4px; white-space: nowrap; }
 #gate-all { margin: 0 0 12px; }
+
+/* CR-1: Claude's routines */
+.rules li.cr .rule { cursor: default; }
+.cr-state { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); }
+.cr-failed .cr-state, .cr-late .cr-state { color: var(--danger); border-color: currentColor; }
+.cr-asked .cr-state { color: var(--accent); border-color: currentColor; }
+.cr-acts { gap: 6px; margin-top: 6px; }
+.cr-acts a.chip { display: inline-flex; align-items: center; text-decoration: none; }

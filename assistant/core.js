@@ -2396,6 +2396,7 @@
         label: { type: "string", description: "calendar: list the events with this label, or \"none\" for the events without one. contacts: only the contacts with this label (\"none\": without one)." },
         list: { type: "string", description: "todo: one list's name: every task in it (open first) with a ref." },
         notebook: { type: "string", description: "notes: one notebook's name: only its pages." },
+        offset: { type: "integer", minimum: 0, description: "Rows with refs come 200 a call; next_offset (in the answer) is the next call's offset." },
         folder: { type: "string", description: "bookmarks: a folder's name or whole path (\"Work › Tools\"): its bookmarks and those of its subfolders." },
         tag: { type: "string", description: "bookmarks, shelf, library: only the items with this tag." },
         kind: { type: "string", "enum": ["book", "film", "series", "album", "podcast", "game"], description: "shelf: only this kind (album = music)." },
