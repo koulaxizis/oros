@@ -28,6 +28,14 @@
       "btn.remove": "Remove step", "btn.do": "Open in {app}", "btn.use": "Use",
       "standalone": "Opened outside orOS: rules are saved, but they run only inside orOS.",
       "sec.rules": "My rules", "sec.log": "Recent runs on this device",
+      "cr.title": "Claude's routines", "cr.hint": "Routines that run in Claude on their own schedule and report here after every run. Pause one or ask for an extra run: Claude reads your choice before each run. An extra run starts with Claude's daily check (around 19:00); for one right away, press Run in the Claude app.",
+      "cr.none": "No routine has reported yet.", "cr.last": "Last run {when}", "cr.next": "next {when}",
+      "cr.s.ok": "OK", "cr.s.failed": "Failed", "cr.s.late": "Late", "cr.s.paused": "Paused", "cr.s.asked": "Extra run asked", "cr.s.new": "No run yet",
+      "cr.o.clean": "nothing found", "cr.o.findings": "found something", "cr.o.failed": "failed", "cr.o.stopped": "stopped",
+      "cr.o.paused": "paused", "cr.o.skipped": "skipped",
+      "cr.pause": "Pause", "cr.resume": "Resume", "cr.ask": "Ask for a run", "cr.unask": "Cancel the run",
+      "cr.report": "Result", "cr.thread": "In Claude", "cr.saved": "Saved. Claude reads it before its next run.",
+      "cr.err": "Could not save on the orOS disk. Try again.", "cr.aria": "{name}: {state}",
       "gate.tag": "From Claude", "gate.all": "Turn on Claude's rules ({n})", "gate.done": "{n} rules turned on.",
       "start.title": "First steps", "start.text": "Here are three example rules, all off. Open one to see how it reads: when something happens, what orOS does. Turn it on, change it to suit you, or delete it, and make your own with New rule.", "start.tag": "Example, off",
       "empty": "No rules yet. A rule says when something happens and what orOS does then. Start from a ready-made one or make your own.",
@@ -140,6 +148,14 @@
       "btn.remove": "Αφαίρεση βήματος", "btn.do": "Άνοιγμα στο {app}", "btn.use": "Χρήση",
       "standalone": "Άνοιξε έξω από το orOS: οι κανόνες αποθηκεύονται, αλλά τρέχουν μόνο μέσα στο orOS.",
       "sec.rules": "Οι κανόνες μου", "sec.log": "Πρόσφατες εκτελέσεις σε αυτή τη συσκευή",
+      "cr.title": "Ρουτίνες του Claude", "cr.hint": "Ρουτίνες που τρέχουν στον Claude με δικό τους πρόγραμμα και γράφουν εδώ μετά από κάθε εκτέλεση. Βάλε μία σε παύση ή ζήτα μια επιπλέον εκτέλεση: ο Claude διαβάζει την επιλογή σου πριν από κάθε εκτέλεση. Η επιπλέον εκτέλεση ξεκινά με τον ημερήσιο έλεγχο του Claude (γύρω στις 19:00)· για αμέσως, πάτησε Run στην εφαρμογή Claude.",
+      "cr.none": "Καμία ρουτίνα δεν έχει γράψει ακόμα.", "cr.last": "Τελευταία εκτέλεση {when}", "cr.next": "επόμενη {when}",
+      "cr.s.ok": "Εντάξει", "cr.s.failed": "Απέτυχε", "cr.s.late": "Καθυστερεί", "cr.s.paused": "Σε παύση", "cr.s.asked": "Ζητήθηκε εκτέλεση", "cr.s.new": "Καμία εκτέλεση ακόμα",
+      "cr.o.clean": "τίποτα νέο", "cr.o.findings": "βρήκε κάτι", "cr.o.failed": "απέτυχε", "cr.o.stopped": "σταμάτησε",
+      "cr.o.paused": "σε παύση", "cr.o.skipped": "παραλείφθηκε",
+      "cr.pause": "Παύση", "cr.resume": "Συνέχεια", "cr.ask": "Ζήτα εκτέλεση", "cr.unask": "Ακύρωση εκτέλεσης",
+      "cr.report": "Αποτέλεσμα", "cr.thread": "Στον Claude", "cr.saved": "Αποθηκεύτηκε. Ο Claude το διαβάζει πριν από την επόμενη εκτέλεση.",
+      "cr.err": "Δεν αποθηκεύτηκε στον δίσκο του orOS. Δοκίμασε ξανά.", "cr.aria": "{name}: {state}",
       "gate.tag": "Από το Claude", "gate.all": "Άναψε τους κανόνες του Claude ({n})", "gate.done": "Άναψαν {n} κανόνες.",
       "start.title": "Πρώτα βήματα", "start.text": "Εδώ είναι τρεις κανόνες για παράδειγμα, όλοι κλειστοί. Άνοιξε έναν για να δεις πώς διαβάζεται: πότε συμβαίνει κάτι, τι κάνει τότε το orOS. Άναψέ τον, άλλαξέ τον όπως σε βολεύει ή σβήσ' τον, και φτιάξε δικούς σου με το Νέος κανόνας.", "start.tag": "Παράδειγμα, κλειστός",
       "empty": "Δεν υπάρχουν κανόνες ακόμα. Ένας κανόνας λέει πότε συμβαίνει κάτι και τι κάνει τότε το orOS. Ξεκίνα από έναν έτοιμο ή φτιάξε τον δικό σου.",
@@ -409,6 +425,91 @@
       box.appendChild(li);
     });
     $("log-empty").hidden = items.length > 0;
+  }
+
+  // ---------- 5b. Claude's routines (CR-1, automations/claude.js) ----------
+  // Read from the orOS disk (the shell's orosFS): every runs/<project>/
+  // <slug>.json and control.json. Only control.json is ever written here.
+  var CR = window.OrosClaudeRoutines, crRuns = [], crCtl = null, crBusy = false;
+  function fsApi() {
+    try { var F = window.parent && window.parent !== window ? window.parent.orosFS : null; return F && typeof F.ls === "function" ? F : null; } catch (e) { return null; }
+  }
+  function diskPath(p) { return "/internal/" + p; }
+  function crLoad() {
+    var F = fsApi();
+    if (!F || !CR || crBusy) return;
+    crBusy = true;
+    CR.loadAll(F).then(function (x) {
+      crRuns = x.runs;
+      crCtl = x.ctl;
+      crBusy = false;
+      renderClaude();
+    }, function () { crBusy = false; });
+  }
+  function crSave(change) {
+    var F = fsApi();
+    if (!F || !CR) return;
+    CR.saveControl(F, crCtl, change).then(function (next) { crCtl = next; renderClaude(); toast(t("cr.saved")); }, function () { toast(t("cr.err")); });
+  }
+  function openReport(p) {
+    try { window.parent.__orosOpenAt("files", { path: diskPath(p) }); } catch (e) {}
+  }
+  function renderClaude() {
+    var sec = $("cr-sec"), list = $("cr-list");
+    if (!sec || !list) return;
+    if (!fsApi() || !CR) { sec.hidden = true; return; }
+    sec.hidden = false;
+    list.textContent = "";
+    var now = Date.now();
+    CR.sortRuns(crRuns, crCtl, now).forEach(function (x) {
+      var r = x.r, e = CR.entry(crCtl, r.key);
+      var li = el("li", "cr cr-" + x.s);
+      li.dataset.key = r.key;
+      var main = el("div", "rule");
+      var head = el("span", "name", r.name);
+      main.appendChild(head);
+      var st = el("span", "cr-state", t("cr.s." + x.s));
+      main.appendChild(st);
+      var bits = [r.project];
+      if (r.sched) bits.push(r.sched);
+      main.appendChild(el("span", "sub dim", bits.join(" · ")));
+      if (r.last) {
+        var ln = t("cr.last", { when: fmtTime(r.last.at) }) + " · " + t("cr.o." + r.last.out);
+        if (r.next) ln += " · " + t("cr.next", { when: fmtTime(r.next) });
+        main.appendChild(el("span", "sub", ln));
+        if (r.last.line) main.appendChild(el("span", "sub dim", r.last.line));
+      }
+      li.setAttribute("aria-label", t("cr.aria", { name: r.name, state: t("cr.s." + x.s) }));
+      var acts = el("div", "row wrap cr-acts");
+      if (r.last && r.last.report) {
+        var rb = el("button", "chip small", t("cr.report"));
+        rb.type = "button";
+        rb.addEventListener("click", function () { openReport(r.last.report); });
+        acts.appendChild(rb);
+      }
+      if (r.last && r.last.url) {
+        var a = el("a", "chip small", t("cr.thread"));
+        a.href = r.last.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        acts.appendChild(a);
+      }
+      var asked = x.s === "asked";
+      var ab = el("button", "chip small", t(asked ? "cr.unask" : "cr.ask"));
+      ab.type = "button";
+      ab.disabled = !!e.p;
+      ab.addEventListener("click", function () { crSave(function (c) { return CR.askRun(c, r.key, Date.now(), asked); }); });
+      acts.appendChild(ab);
+      var pb = el("button", "chip small" + (e.p ? " pri" : ""), t(e.p ? "cr.resume" : "cr.pause"));
+      pb.type = "button";
+      pb.setAttribute("aria-pressed", e.p ? "true" : "false");
+      pb.addEventListener("click", function () { var on = !e.p; crSave(function (c) { return CR.setPause(c, r.key, on, Date.now()); }); });
+      acts.appendChild(pb);
+      main.appendChild(acts);
+      li.appendChild(main);
+      list.appendChild(li);
+    });
+    $("cr-none").hidden = crRuns.length > 0;
   }
 
   // FIRST-STEPS: a list that never held a rule gets three example
@@ -1286,6 +1387,9 @@
     seedStarters();
     render();
     takePending();
+    crLoad();
+    // CR-1: a routine writes its run file through orOS Gate or sync; look again when the window comes back
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) crLoad(); });
   }
   boot();
 })();
