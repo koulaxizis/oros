@@ -104,6 +104,10 @@
     if (own ? !!own.pv : PRIVATE_TYPES[d.ty]) return true;
     return (Array.isArray(d.ln) ? d.ln : []).some(function (l) { return isObj(l) && PRIVATE_APPS[l.a]; });
   }
+  // DOCS-ASK E2: a document marked «Sensitive» (x.sn) never reaches an
+  // AI (Assistant, orOS Gate, Ask the documents); unlike a private one
+  // its title still shows in notices, Today and Calendar.
+  function isSensitive(d) { return !!(isObj(d) && isObj(d.x) && d.x.sn === 1); }
   // What a line calls the document: its title, or for a private one
   // its type only.
   function nameOf(raw, d, lang) {
@@ -209,7 +213,7 @@
   function searchHits(raw, lang, snips) {
     var T = table(lang), out = [];
     docs(raw).forEach(function (d) {
-      if (isPrivate(raw, d)) return;
+      if (isPrivate(raw, d) || isSensitive(d)) return;     // DOCS-ASK E2: «Sensitive» stays out of every AI too
       var head = [T.sDoc], ty = typeName(raw, d.ty, lang);
       if (ty) head.push(ty);
       if (okDate(d.d)) head.push(d.d);
@@ -282,7 +286,7 @@
   var API = {
     VERSION: "1.2.0",
     KEY: KEY, PREFS_KEY: PREFS_KEY, NOTIFIED_KEY: NOTIFIED_KEY, STEPS: STEPS.slice(),
-    docs: docs, isPrivate: isPrivate, nameOf: nameOf,
+    docs: docs, isPrivate: isPrivate, isSensitive: isSensitive, nameOf: nameOf,
     alerts: alerts, toNotify: toNotify, nextNotified: nextNotified, alertLine: alertLine,
     feedRows: feedRows, readPrefs: readPrefs, dayDiff: dayDiff,
     SNIPPET: SNIPPET, snippet: snippet, searchHits: searchHits, fileTags: fileTags, tagsWord: tagsWord

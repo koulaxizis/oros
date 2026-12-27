@@ -355,6 +355,12 @@
     return (d.ln || []).some(function (l) { return l.a === "health" || l.a === "cycle" || l.a === "baby"; });
   }
 
+  // DOCS-ASK E2: what may reach an AI (the Assistant, orOS Gate, Ask
+  // the documents' request for Claude): nothing private, nothing the
+  // person marked «Sensitive» (x.sn = 1).
+  function isSensitive(d) { return !!(d && isObj(d.x) && d.x.sn === 1); }
+  function noAi(s, d) { return isPrivate(s, d) || isSensitive(d); }
+
   // ---------- writing (every change stamps only the changed row, R27) ----------
   function nextM(old, now) { return Math.max(Math.floor(now), old ? old.m + 1 : 1); }
   function clone(s) { return JSON.parse(canon(s)); }
@@ -692,7 +698,7 @@
     norm: norm, merge: merge, okDate: okDate, isDiskPath: isDiskPath, fold: fold,
     getDoc: getDoc, docAt: docAt, docsUnder: docsUnder, isDocument: isDocument,
     nameOf: nameOf, types: types, typeOf: typeOf, tagsSorted: tagsSorted, corrSorted: corrSorted,
-    isPrivate: isPrivate,
+    isPrivate: isPrivate, isSensitive: isSensitive, noAi: noAi,
     putDoc: putDoc, dropDoc: dropDoc, putTag: putTag, dropTag: dropTag, putCorr: putCorr,
     dropCorr: dropCorr, putType: putType, dropType: dropType, ensureTag: ensureTag, ensureCorr: ensureCorr,
     newId: newId, titleFromName: titleFromName, isoDay: isoDay, makeDoc: makeDoc, addFiles: addFiles,

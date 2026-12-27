@@ -102,6 +102,26 @@
       "doc.tx.atPages":   "Text read {date}: {n} characters on {p} pages.",
       "doc.tx.page":      "— Page {n} —",
       "doc.tx.openAt":    "Open at this page",
+      "doc.f.sens":       "Sensitive: never to an AI",
+      "doc.f.sensHint":   "Stays out of the Assistant, Claude and orOS Gate. Medical and ID documents always are.",
+      "doc.ask":          "Ask the documents",
+      "doc.ask.title":    "Ask your documents",
+      "doc.ask.ph":       "For example: When can I cancel the electricity contract?",
+      "doc.ask.scope":    "Looks in the {n} documents shown now, on this device.",
+      "doc.ask.find":     "Find",
+      "doc.ask.none":     "No passage holds these words. Try other words, or read the text of more documents (⋯).",
+      "doc.ask.noText":   "None of these documents has its text read yet: open one and press Read text, or ⋯ › Read the text of all documents.",
+      "doc.ask.page":     "page {n}",
+      "doc.ask.open":     "Open at page {n}",
+      "doc.ask.local":    "Stays on this device",
+      "doc.ask.claude":   "Ask Claude",
+      "doc.ask.claudeN":  "Ask Claude with {n} passages",
+      "doc.ask.claude1":  "Ask Claude with 1 passage",
+      "doc.ask.hint":     "Claude gets only your question and the passages marked with a number, with their document and page; private and sensitive documents never. The request is copied: paste it in Claude and send it there.",
+      "doc.ask.noneAi":   "These passages are all from private or sensitive documents: they stay on this device.",
+      "doc.ask.copied":   "Copied: paste it in Claude.",
+      "doc.ask.copyFail": "The request could not be copied. Select it below and copy it.",
+      "doc.ask.reqTitle": "The request for Claude",
       "doc.tx.empty":     "No text was found in this file.",
       "doc.tx.wants":     "Only the PDF's own text was read; its pages are pictures. Read again to recognise them.",
       "doc.tx.kind":      "Text can be read from PDFs, pictures and text files.",
@@ -278,6 +298,26 @@
       "doc.tx.atPages":   "Το κείμενο διαβάστηκε {date}: {n} χαρακτήρες σε {p} σελίδες.",
       "doc.tx.page":      "— Σελίδα {n} —",
       "doc.tx.openAt":    "Άνοιγμα σε αυτή τη σελίδα",
+      "doc.f.sens":       "Ευαίσθητο: ποτέ σε AI",
+      "doc.f.sensHint":   "Μένει έξω από τον Βοηθό, το Claude και το orOS Gate. Τα ιατρικά και τα έγγραφα ταυτότητας μένουν πάντα.",
+      "doc.ask":          "Ρώτα τα έγγραφα",
+      "doc.ask.title":    "Ρώτα τα έγγραφά σου",
+      "doc.ask.ph":       "Για παράδειγμα: Πότε μπορώ να καταγγείλω το συμβόλαιο του ρεύματος;",
+      "doc.ask.scope":    "Ψάχνει στα {n} έγγραφα που φαίνονται τώρα, σε αυτή τη συσκευή.",
+      "doc.ask.find":     "Εύρεση",
+      "doc.ask.none":     "Κανένα απόσπασμα δεν έχει αυτές τις λέξεις. Δοκίμασε άλλες λέξεις ή διάβασε το κείμενο περισσότερων εγγράφων (⋯).",
+      "doc.ask.noText":   "Κανένα από αυτά τα έγγραφα δεν έχει διαβασμένο κείμενο ακόμα: άνοιξε ένα και πάτησε «Ανάγνωση κειμένου», ή ⋯ › «Ανάγνωση κειμένου όλων των εγγράφων».",
+      "doc.ask.page":     "σελίδα {n}",
+      "doc.ask.open":     "Άνοιγμα στη σελίδα {n}",
+      "doc.ask.local":    "Μένει σε αυτή τη συσκευή",
+      "doc.ask.claude":   "Ρώτα το Claude",
+      "doc.ask.claudeN":  "Ρώτα το Claude με {n} αποσπάσματα",
+      "doc.ask.claude1":  "Ρώτα το Claude με 1 απόσπασμα",
+      "doc.ask.hint":     "Το Claude παίρνει μόνο την ερώτησή σου και τα αποσπάσματα με αριθμό, με το έγγραφο και τη σελίδα τους· τα ιδιωτικά και τα ευαίσθητα έγγραφα ποτέ. Το αίτημα αντιγράφεται: επικόλλησέ το στο Claude και στείλ' το εκεί.",
+      "doc.ask.noneAi":   "Όλα αυτά τα αποσπάσματα είναι από ιδιωτικά ή ευαίσθητα έγγραφα: μένουν σε αυτή τη συσκευή.",
+      "doc.ask.copied":   "Αντιγράφηκε: επικόλλησέ το στο Claude.",
+      "doc.ask.copyFail": "Το αίτημα δεν αντιγράφηκε. Επίλεξέ το παρακάτω και αντίγραψέ το.",
+      "doc.ask.reqTitle": "Το αίτημα για το Claude",
       "doc.tx.empty":     "Δεν βρέθηκε κείμενο σε αυτό το αρχείο.",
       "doc.tx.wants":     "Διαβάστηκε μόνο το κείμενο του ίδιου του PDF· οι σελίδες του είναι εικόνες. Πάτησε «Νέα ανάγνωση» για αναγνώριση.",
       "doc.tx.kind":      "Κείμενο διαβάζεται από PDF, εικόνες και αρχεία κειμένου.",
@@ -395,6 +435,7 @@
   }
 
   var ICON = {
+    ask:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.5 8.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1M12 14.5h.01"/></svg>',
     doc:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h5"/></svg>',
     box:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>',
     image:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
@@ -828,6 +869,7 @@
     inp.addEventListener("input", function () { q.text = inp.value; paintList(); });
     sw.appendChild(inp);
     bar.appendChild(sw);
+    bar.appendChild(iconBtn("tool", ICON.ask, t("doc.ask"), openAsk));
     bar.appendChild(iconBtn("tool", ICON.plus, t("doc.add"), pickAndAdd));
     var more = iconBtn("tool", ICON.more, t("doc.more"), function (e) { openMore(e.currentTarget); });
     more.id = "doc-more";
@@ -1339,6 +1381,17 @@
     fNote.value = d.no || "";
     form.appendChild(field(t("doc.f.note"), fNote, "wide"));
 
+    // DOCS-ASK E2: «Sensitive» keeps it away from every AI (x.sn)
+    var sensRow = el("div", "doc-field wide");
+    var sensLbl = el("label", "doc-check");
+    var fSens = input("checkbox");
+    fSens.checked = CORE.isSensitive(d);
+    sensLbl.appendChild(fSens);
+    sensLbl.appendChild(el("span", "", t("doc.f.sens")));
+    sensRow.appendChild(sensLbl);
+    sensRow.appendChild(el("small", "doc-hint", t("doc.f.sensHint")));
+    form.appendChild(sensRow);
+
     // Links (W4): items of Budget, Invoices, Garage, Health, CRM. Those
     // apps show the document back (files/docs-links.js); a link to an
     // app this version does not offer is kept as it is.
@@ -1499,6 +1552,8 @@
       next.kp = fForever.checked ? CORE.FOREVER : (fKeep.value || undefined);
       next.no = fNote.value.trim() || undefined;
       next.ln = links;
+      if (fSens.checked) next.x = Object.assign({}, next.x || {}, { sn: 1 });
+      else if (next.x && next.x.sn) { delete next.x.sn; if (!Object.keys(next.x).length) delete next.x; }
       st = CORE.putDoc(st, next, now);
       if (commit(st)) toast(t("doc.saved"));
       dlg.close();
@@ -1506,6 +1561,141 @@
     dlg.appendChild(form);
     dlg.showModal();
     fTitle.focus();
+  }
+
+  // ---------- Ask the documents (DOCS-ASK E2) ----------
+  // The passages that hold the question's words, found on this device
+  // in the documents shown now (the chips and lists above), each with
+  // its page. «Ask Claude» copies a request with the passages that may
+  // reach an AI (never private or «Sensitive» documents, CORE.noAi)
+  // and opens Claude (the shell's orosAiHelper: Claude desktop where
+  // orOS has it, else claude.ai). Nothing is sent by orOS itself.
+  var askP = null;
+  function askMod() {
+    if (window.OrosDocsAsk) return Promise.resolve(window.OrosDocsAsk);
+    if (askP) return askP;
+    askP = new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "docs-ask.js" + verQ();
+      sc.onload = function () { window.OrosDocsAsk ? res(window.OrosDocsAsk) : rej(new Error("ask")); };
+      sc.onerror = function () { askP = null; sc.remove(); rej(new Error("ask")); };
+      document.body.appendChild(sc);
+    });
+    return askP;
+  }
+  var ASK_DOCS = 400;                               // documents read for one question at most
+  function openAsk() {
+    var scope = CORE.filter(state, q, today(), LANG, function (d) { return texts[d.id] || ""; });
+    var dlg = modal("doc-ask");
+    dlg.appendChild(el("h3", "", t("doc.ask.title")));
+    var form = el("form", "doc-ask-form");
+    var inp = el("input");
+    inp.type = "search";
+    inp.maxLength = 500;
+    inp.placeholder = t("doc.ask.ph");
+    inp.setAttribute("aria-label", t("doc.ask.title"));
+    inp.autocomplete = "off";
+    form.appendChild(inp);
+    var bFind = textBtn("primary", t("doc.ask.find"), function () {});
+    bFind.type = "submit";
+    form.appendChild(bFind);
+    dlg.appendChild(form);
+    dlg.appendChild(el("p", "doc-hint", t("doc.ask.scope", { n: scope.length.toLocaleString(LOC) })));
+    var out = el("div", "doc-ask-out");
+    out.setAttribute("aria-live", "polite");
+    dlg.appendChild(out);
+    var row = el("menu", "dlg-row");
+    var bClaude = textBtn("", t("doc.ask.claude"), function () { toClaude(); });
+    bClaude.hidden = true;
+    row.appendChild(bClaude);
+    row.appendChild(el("span", "spacer"));
+    row.appendChild(textBtn("primary", t("doc.close"), function () { dlg.close(); }));
+    dlg.appendChild(row);
+    var hits = [], asked = "", token = 0;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var question = inp.value.trim();
+      if (!question) { inp.focus(); return; }
+      var my = ++token;
+      bFind.disabled = true;
+      out.textContent = "";
+      Promise.all([askMod(), readScope(scope)]).then(function (r) {
+        if (my !== token || !dlg.open) return;
+        var A = r[0], docs = r[1];
+        bFind.disabled = false;
+        if (!docs.length) { out.appendChild(el("p", "doc-hint", t("doc.ask.noText"))); bClaude.hidden = true; return; }
+        hits = A.rank(question, docs, { n: 8, perDoc: 3 });
+        asked = question;
+        paintHits(A);
+      }, function () { bFind.disabled = false; toast(t("doc.tx.offline")); });
+    });
+    function paintHits(A) {
+      out.textContent = "";
+      if (!hits.length) { out.appendChild(el("p", "doc-hint", t("doc.ask.none"))); bClaude.hidden = true; return; }
+      var ol = el("ol", "doc-ask-list"), n = 0;
+      hits.forEach(function (h) {
+        var li = el("li", "doc-ask-hit" + (h.ai ? "" : " local"));
+        var head = el("div", "doc-ask-head");
+        head.appendChild(el("span", "doc-ask-no", h.ai && n < A.MAX_PROMPT_HITS ? "[" + (++n) + "]" : "•"));
+        head.appendChild(el("strong", "", h.title));
+        head.appendChild(el("span", "doc-ask-pg", t("doc.ask.page", { n: h.pg.toLocaleString(LOC) })));
+        if (!h.ai) head.appendChild(el("small", "doc-ask-lock", t("doc.ask.local")));
+        li.appendChild(head);
+        li.appendChild(el("p", "doc-ask-s", h.s));
+        var d = CORE.getDoc(state, h.id);
+        if (d && ctx && ctx.preview) {
+          li.appendChild(textBtn("doc-ask-open", t("doc.ask.open", { n: h.pg.toLocaleString(LOC) }), function () {
+            dlg.close();
+            ctx.preview(d.p, null, { page: h.pg });
+          }));
+        }
+        ol.appendChild(li);
+      });
+      out.appendChild(ol);
+      bClaude.hidden = !n;
+      if (n) {
+        bClaude.textContent = n === 1 ? t("doc.ask.claude1") : t("doc.ask.claudeN", { n: n.toLocaleString(LOC) });
+        out.appendChild(el("p", "doc-hint", t("doc.ask.hint")));
+      } else out.appendChild(el("p", "doc-hint", t("doc.ask.noneAi")));
+    }
+    function toClaude() {
+      askMod().then(function (A) {
+        var text = A.request(asked, hits, LANG);
+        if (!text) return;
+        var helper = null;
+        try { helper = window.parent && window.parent !== window ? window.parent.orosAiHelper : null; } catch (e) { helper = null; }
+        var open = function () { if (helper && typeof helper.claude === "function") helper.claude(""); else window.open("https://claude.ai/new", "_blank", "noopener"); };
+        var shown = function () {
+          // the request in a box, to copy by hand where the clipboard refused
+          var ta = el("textarea", "doc-ask-req");
+          ta.readOnly = true;
+          ta.rows = 8;
+          ta.value = text;
+          ta.setAttribute("aria-label", t("doc.ask.reqTitle"));
+          out.appendChild(ta);
+          ta.focus();
+          ta.select();
+        };
+        var cb = navigator.clipboard && typeof navigator.clipboard.writeText === "function" ? navigator.clipboard.writeText(text) : Promise.reject(new Error("clip"));
+        cb.then(function () { toast(t("doc.ask.copied")); open(); }, function () { toast(t("doc.ask.copyFail")); shown(); });
+      });
+    }
+    dlg.showModal();
+    inp.focus();
+  }
+  // The texts of the documents in scope that have one (all of each
+  // text, not the folded start kept for the list's search).
+  function readScope(scope) {
+    var list = scope.filter(function (d) { var x = txOf(d); return x && x.n > 0; }).slice(0, ASK_DOCS), out = [], i = 0;
+    function next() {
+      if (i >= list.length) return Promise.resolve();
+      var d = list[i++];
+      return textOf(d.id).then(function (s) {
+        if (s) out.push({ id: d.id, title: d.t || baseName(d.p), text: s, ai: !CORE.noAi(state, d) });
+        return next();
+      });
+    }
+    return Promise.all([next(), next(), next(), next()]).then(function () { return out; });
   }
 
   // The text as read, to look at or copy (read-only: it is the file's).

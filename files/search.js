@@ -95,7 +95,7 @@
     if (warming || !fs || typeof fs.readText !== "function") return;
     var live = D.docs(raw), want = live.filter(function (d) {
       var at = txAt(d);
-      return at && !D.isPrivate(raw, d) && (!snips[d.id] || snips[d.id].at !== at);
+      return at && !D.isPrivate(raw, d) && !(D.isSensitive && D.isSensitive(d)) && (!snips[d.id] || snips[d.id].at !== at);
     });
     var keep = {};
     live.forEach(function (d) { if (snips[d.id]) keep[d.id] = snips[d.id]; });
