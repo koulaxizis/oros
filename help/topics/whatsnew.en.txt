@@ -3,6 +3,15 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.26.00
+- **Reader: highlights and notes.** Select words in an article to highlight them in a colour and add a note. `Highlights` lists them all, and you can copy them as Markdown or save them to Notes.
+- **Any page in Read later.** `Read later` takes a link from any page, and Share or Send from other apps can put a link there too. Reader keeps the page's text for reading.
+- **Listen.** An article, or all of a list one after the other, read aloud with the voices on your device.
+- **Digest.** With your own AI, Reader groups the unread articles by subject in a short overview, and a subject you do not want can become a rule that hides it.
+- **On the Dashboard and in Automations.** The Dashboard shows how many articles wait, and an automation can start when a new article arrives (for example, add it to To-Do).
+- **Titles in my language.** Titles in other languages can be shown translated, with Translate's models on your device only.
+- **Share your feeds.** Send a folder of feeds as a link or an .opml file; whoever opens it chooses which feeds to follow.
+
 ## Version 11.25.00
 - **Studio Pocket: keys, the song order, the mic.** `Keys` plays notes of a dromos or scale on a track of its own (piano, electric piano, organ, strings, lead, bass; major, minor, hijaz, rast, usak and more), recorded live or placed on steps. `Song order` under `More` sets which patterns play and how often, and `Export the song…` opens the export. `Mic` records your voice or an instrument over a pattern, and the take plays wherever the pattern is in the song. What you change in the full Studio comes back into Pocket. See [Studio](help:a/studio).
 

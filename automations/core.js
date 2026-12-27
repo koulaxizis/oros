@@ -116,6 +116,11 @@
   EVENTS.push("kanban.enter", "event.ahead", "sync.error", "sync.conflict");
   EVENT_APP["kanban.enter"] = "kanban"; EVENT_APP["event.ahead"] = "calendar";
   EVENT_APP["sync.error"] = EVENT_APP["sync.conflict"] = "settings";
+  // READER-R6: a new article arrives in Reader on this device (feeds.js
+  // storeItems; key feeds:<item>, text "feed · title"; not for a feed's
+  // first fetch, at most 20 per fetch; the word picks the articles).
+  EVENTS.push("feeds.new");
+  EVENT_APP["feeds.new"] = "feeds";
   var AHEAD_MIN = 1, AHEAD_MAX = 60, AHEAD_DEF = 7;
   // Β7 (automations survey, Frigoplus; Chris 2026-12-25 "next wave"):
   // todo.open = a To-Do task is still open when.days (1-365, default 7)
@@ -898,7 +903,7 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
-      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do", "ev.mail.in": "When a new e-mail arrives in Mail", "ev.mail.noreply": "When an e-mail I sent has no reply after {n} days", "when.att": " (with an attachment)",
+      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.feeds.new": "When a new article arrives in Reader", "tpl.feeds-todo": "Article with a word to To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Read: {text}", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do", "ev.mail.in": "When a new e-mail arrives in Mail", "ev.mail.noreply": "When an e-mail I sent has no reply after {n} days", "when.att": " (with an attachment)",
       "ev.sync.error": "When files have not synced for a while", "ev.sync.conflict": "When sync keeps two copies of a file",
       "when.manual": "Only when I tap Run",
       "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
@@ -991,7 +996,7 @@
       "ev.invoices.overdue": "Όταν ένα τιμολόγιο γίνεται ληξιπρόθεσμο", "ev.kanban.done": "Όταν μια κάρτα φτάνει σε στήλη ολοκλήρωσης στο Kanban",
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
-      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do", "ev.mail.in": "Όταν έρχεται νέο e-mail στο Mail", "ev.mail.noreply": "Όταν ένα e-mail που έστειλα δεν έχει απάντηση μετά από {n} μέρες", "when.att": " (με συνημμένο)",
+      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.feeds.new": "Όταν φτάνει νέο άρθρο στον Αναγνώστη", "tpl.feeds-todo": "Άρθρο με μια λέξη στο To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Διάβασε: {text}", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do", "ev.mail.in": "Όταν έρχεται νέο e-mail στο Mail", "ev.mail.noreply": "Όταν ένα e-mail που έστειλα δεν έχει απάντηση μετά από {n} μέρες", "when.att": " (με συνημμένο)",
       "ev.sync.error": "Όταν τα αρχεία δεν συγχρονίζονται για αρκετή ώρα", "ev.sync.conflict": "Όταν ο συγχρονισμός κρατά δύο αντίγραφα ενός αρχείου",
       "when.manual": "Μόνο όταν πατώ Εκτέλεση",
       "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
@@ -1355,6 +1360,8 @@
     { id: "mail-todo", when: { t: "notice", app: "mail", word: "@tpl.mail-todo.word" },
       "do": [{ a: "todo", items: "@tpl.mail-todo.item" }] },
     // DOCS-1 W3: Files' reminder that a document expires (ns "files")
+    { id: "feeds-todo", when: { t: "event", ev: "feeds.new", word: "@tpl.feeds-todo.word" },
+      "do": [{ a: "todo", items: "@tpl.feeds-todo.item" }] },
     { id: "doc-renew", when: { t: "notice", app: "files", word: "@tpl.doc-renew.word" },
       "do": [{ a: "todo", items: "@tpl.doc-renew.item" }] },
     { id: "habit-cheer", when: { t: "event", ev: "habits.done" }, "do": [{ a: "notify", text: "@tpl.habit-cheer.text" }] },
