@@ -90,8 +90,12 @@ test("CR-1 app: data only through textContent, files only control.json is writte
   const app = read("automations/app.js");
   const sec = /\/\/ ---------- 5b\. Claude's routines[\s\S]*?\/\/ FIRST-STEPS/.exec(app)[0];
   assert.doesNotMatch(sec, /innerHTML/);
-  assert.equal((sec.match(/writeText\(/g) || []).length, 1);
-  assert.match(sec, /F\.writeText\(diskPath\(CR\.CONTROL\)/);
+  // the write is the shared CR.saveControl (Automations and the Dashboard)
+  assert.equal((sec.match(/writeText\(/g) || []).length, 0);
+  assert.match(sec, /CR\.saveControl\(F, crCtl, change\)/);
+  const cj = read("automations/claude.js");
+  assert.equal((cj.match(/writeText\(/g) || []).length, 1);
+  assert.match(cj, /F\.writeText\(disk\(CONTROL\)/);
   assert.match(sec, /rel = "noopener noreferrer"/);
   const html = read("automations/index.html");
   assert.match(html, /<script src="claude\.js\?v=[^"]+"><\/script>\n\s*<script src="app\.js/);

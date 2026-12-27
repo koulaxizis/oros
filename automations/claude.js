@@ -163,7 +163,44 @@
       });
   }
 
-  var api = { DIR: DIR, RUNS: RUNS, CONTROL: CONTROL, OUTS: OUTS, LATE_MS: LATE_MS,
+  // Reading and writing through the shell's orosFS (Automations and
+  // the Dashboard use the same two, so both show and change the same).
+  // Gate paths are /internal/<path> on the disk.
+  function disk(p) { return "/internal/" + p; }
+  function loadAll(F) {
+    var runs = [];
+    function ls(p) { return Promise.resolve().then(function () { return F.ls(disk(p)); }).catch(function () { return []; }); }
+    function txt(p) { return Promise.resolve().then(function () { return F.readText(disk(p)); }).catch(function () { return null; }); }
+    return ls(RUNS).then(function (projects) {
+      return (projects || []).filter(function (e) { return e && e.dir && PROJ.test(String(e.name || "")); }).slice(0, 40).reduce(function (pr, d) {
+        return pr.then(function () {
+          return ls(RUNS + "/" + d.name).then(function (files) {
+            return (files || []).filter(function (f) { return f && !f.dir && /^[a-z0-9][a-z0-9-]{0,47}\.json$/.test(f.name); }).slice(0, 60).reduce(function (p2, f) {
+              return p2.then(function () {
+                return txt(RUNS + "/" + d.name + "/" + f.name).then(function (s) {
+                  var r = s ? parseRun(s, d.name, f.name.slice(0, -5)) : null;
+                  if (r) runs.push(r);
+                });
+              });
+            }, Promise.resolve());
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () { return txt(CONTROL); }).then(function (c) { return { runs: runs, ctl: cleanControl(c) }; });
+  }
+  // Read control.json again just before the write, so a choice made on
+  // another device in the meantime is kept (mergeControl). Resolves
+  // with what was written.
+  function saveControl(F, local, change) {
+    return Promise.resolve().then(function () { return F.readText(disk(CONTROL)); }).catch(function () { return null; }).then(function (cur) {
+      var next = change(mergeControl(cleanControl(cur), local || {}));
+      return Promise.resolve().then(function () { return F.mkdir ? F.mkdir(disk(DIR)) : null; }).catch(function () {})
+        .then(function () { return F.writeText(disk(CONTROL), JSON.stringify(next, null, 1)); })
+        .then(function () { return next; });
+    });
+  }
+
+  var api = { DIR: DIR, disk: disk, loadAll: loadAll, saveControl: saveControl, RUNS: RUNS, CONTROL: CONTROL, OUTS: OUTS, LATE_MS: LATE_MS,
               parseRun: parseRun, cleanControl: cleanControl, mergeControl: mergeControl,
               setPause: setPause, askRun: askRun, entry: entry, status: status, sortRuns: sortRuns,
               keyOk: keyOk, reportOk: reportOk, urlOk: urlOk };

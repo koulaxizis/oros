@@ -439,42 +439,17 @@
     var F = fsApi();
     if (!F || !CR || crBusy) return;
     crBusy = true;
-    var runs = [];
-    function ls(p) { return Promise.resolve().then(function () { return F.ls(p); }).catch(function () { return []; }); }
-    function txt(p) { return Promise.resolve().then(function () { return F.readText(p); }).catch(function () { return null; }); }
-    ls(diskPath(CR.RUNS)).then(function (projects) {
-      return (projects || []).filter(function (e) { return e && e.dir && e.name; }).slice(0, 40).reduce(function (pr, d) {
-        return pr.then(function () {
-          return ls(diskPath(CR.RUNS + "/" + d.name)).then(function (files) {
-            return (files || []).filter(function (f) { return f && !f.dir && /^[a-z0-9][a-z0-9-]{0,47}\.json$/.test(f.name); }).slice(0, 60).reduce(function (p2, f) {
-              return p2.then(function () {
-                return txt(diskPath(CR.RUNS + "/" + d.name + "/" + f.name)).then(function (s) {
-                  var r = s ? CR.parseRun(s, d.name, f.name.slice(0, -5)) : null;
-                  if (r) runs.push(r);
-                });
-              });
-            }, Promise.resolve());
-          });
-        });
-      }, Promise.resolve());
-    }).then(function () { return txt(diskPath(CR.CONTROL)); }).then(function (c) {
-      crRuns = runs;
-      crCtl = CR.cleanControl(c);
+    CR.loadAll(F).then(function (x) {
+      crRuns = x.runs;
+      crCtl = x.ctl;
       crBusy = false;
       renderClaude();
     }, function () { crBusy = false; });
   }
-  // Read control.json again just before the write, so a choice made on
-  // another device in the meantime is kept (mergeControl).
   function crSave(change) {
     var F = fsApi();
     if (!F || !CR) return;
-    Promise.resolve().then(function () { return F.readText(diskPath(CR.CONTROL)); }).catch(function () { return null; }).then(function (cur) {
-      var next = change(CR.mergeControl(CR.cleanControl(cur), crCtl || {}));
-      return Promise.resolve().then(function () { return F.mkdir ? F.mkdir(diskPath(CR.DIR)) : null; }).catch(function () {})
-        .then(function () { return F.writeText(diskPath(CR.CONTROL), JSON.stringify(next, null, 1)); })
-        .then(function () { crCtl = next; renderClaude(); toast(t("cr.saved")); });
-    }).catch(function () { toast(t("cr.err")); });
+    CR.saveControl(F, crCtl, change).then(function (next) { crCtl = next; renderClaude(); toast(t("cr.saved")); }, function () { toast(t("cr.err")); });
   }
   function openReport(p) {
     try { window.parent.__orosOpenAt("files", { path: diskPath(p) }); } catch (e) {}
