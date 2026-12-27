@@ -57,7 +57,7 @@
   "use strict";
 
   var VER = 1;
-  var KINDS = ["list", "note", "contact", "event", "recipe", "links", "slots", "wiki", "cal", "album", "track", "tracks"];
+  var KINDS = ["list", "note", "contact", "event", "recipe", "links", "slots", "wiki", "cal", "album", "track", "tracks", "feeds"];
   var RELAY_ONLY = ["album"];
   var MAX_LINK = 32768;          // characters of the code after "#"
   var MAX_JSON = 262144;         // bytes after decompression (bomb guard)
@@ -71,6 +71,7 @@
     en: {
       list: "List", note: "Note", contact: "Contact", event: "Event", recipe: "Recipe", links: "Links", wiki: "Wiki article",
       items: "{n} items", item1: "1 item", links1: "1 link", linksN: "{n} links",
+      feeds: "Feeds", feeds1: "1 feed", feedsN: "{n} feeds", sharedFeeds: "Feeds you got",
       untitled: "Untitled", allday: "all day", repeats: "Repeats",
       "every.D": "every day", "every.W": "every week", "every.M": "every month", "every.Y": "every year",
       "every2.D": "every 2 days", "every2.W": "every 2 weeks", "every2.M": "every 2 months", "every2.Y": "every 2 years",
@@ -93,6 +94,7 @@
     el: {
       list: "Λίστα", note: "Σημείωμα", contact: "Επαφή", event: "Γεγονός", recipe: "Συνταγή", links: "Σύνδεσμοι", wiki: "Άρθρο wiki",
       items: "{n} είδη", item1: "1 είδος", links1: "1 σύνδεσμος", linksN: "{n} σύνδεσμοι",
+      feeds: "Feeds", feeds1: "1 feed", feedsN: "{n} feeds", sharedFeeds: "Feeds που έλαβες",
       untitled: "Χωρίς τίτλο", allday: "όλη μέρα", repeats: "Επαναλαμβάνεται",
       "every.D": "κάθε μέρα", "every.W": "κάθε εβδομάδα", "every.M": "κάθε μήνα", "every.Y": "κάθε χρόνο",
       "every2.D": "κάθε 2 μέρες", "every2.W": "κάθε 2 εβδομάδες", "every2.M": "κάθε 2 μήνες", "every2.Y": "κάθε 2 χρόνια",
@@ -297,6 +299,20 @@
     if (!items.length) return null;
     return { t: line(d.t, 60), i: items };
   }
+  // READER-R6: a list of feeds from Reader (a folder or all of them):
+  // the feed addresses and their names, nothing read or saved.
+  function normFeeds(d) {
+    var seen = {}, items = [];
+    arr(d.i, 200).forEach(function (x) {
+      if (!x || typeof x !== "object") return;
+      var u = webUrl(x.u, 2048);
+      if (!u || seen[u]) return;
+      seen[u] = 1;
+      items.push({ u: u, t: line(x.t, 200) });
+    });
+    if (!items.length) return null;
+    return { t: line(d.t, 60), i: items };
+  }
   // Free times from the Calendar ("Share free times"): the sender's
   // wall-clock times in its zone `tz`, as minutes after midnight per day.
   var TZ_RE = /^[A-Za-z][A-Za-z0-9_+\-\/]{0,63}$/;
@@ -470,7 +486,7 @@
     if (cr) o.cr = cr;
     return o;
   }
-  var NORM = { tracks: normTracks, list: normList, note: normNote, contact: normContact, event: normEvent, recipe: normRecipe, links: normLinks, slots: normSlots, wiki: normWiki, cal: normCal, album: normAlbum, track: normTrack };
+  var NORM = { tracks: normTracks, list: normList, note: normNote, contact: normContact, event: normEvent, recipe: normRecipe, links: normLinks, feeds: normFeeds, slots: normSlots, wiki: normWiki, cal: normCal, album: normAlbum, track: normTrack };
   function norm(kind, data) {
     if (!NORM[kind] || !data || typeof data !== "object" || Array.isArray(data)) return null;
     try { return NORM[kind](data); } catch (e) { return null; }
@@ -764,7 +780,7 @@
   function titleOf(env, lang) {
     var d = env.d, s = L(lang);
     var t = env.k === "contact" ? contactName(d) : d.t;
-    return t || (env.k === "tracks" ? s["tracks." + d.ty] : env.k === "links" ? s.sharedLinks : env.k === "slots" ? s.slotsT : env.k === "cal" ? s.calT : env.k === "album" ? s.albumT : s.untitled);
+    return t || (env.k === "tracks" ? s["tracks." + d.ty] : env.k === "links" ? s.sharedLinks : env.k === "feeds" ? s.sharedFeeds : env.k === "slots" ? s.slotsT : env.k === "cal" ? s.calT : env.k === "album" ? s.albumT : s.untitled);
   }
   function fmtDate(ymd, lang) {
     var m = YMD_RE.exec(ymd);
@@ -798,6 +814,7 @@
     var s = L(lang), d = env.d, name = titleOf(env, lang);
     if (env.k === "list") return s.list + " \u00ab" + name + "\u00bb \u00b7 " + (d.i.length === 1 ? s.item1 : fill(s.items, { n: d.i.length }));
     if (env.k === "links") return s.links + " \u00b7 " + (d.i.length === 1 ? s.links1 : fill(s.linksN, { n: d.i.length }));
+    if (env.k === "feeds") return s.feeds + " \u00ab" + name + "\u00bb \u00b7 " + (d.i.length === 1 ? s.feeds1 : fill(s.feedsN, { n: d.i.length }));
     if (env.k === "event") return s.event + " \u00ab" + name + "\u00bb \u00b7 " + fmtDate(d.d, lang);
     if (env.k === "slots") {
       var cnt = 0;
@@ -913,6 +930,9 @@
       out.push("");
       d.i.forEach(function (x, n) { out.push((n + 1) + ". " + x.t + (x.a && x.a !== d.a ? " \u00b7 " + x.a : "") + (x.d ? " (" + fmtLen(x.d) + ")" : "")); });
       if (d.cr) out.push("", d.cr);
+    } else if (env.k === "feeds") {
+      out.push("");
+      d.i.forEach(function (it) { out.push("- " + (it.t || it.u)); out.push("  " + it.u); });
     } else if (env.k === "links") {
       out.push("");
       d.i.forEach(function (it) {
@@ -1023,6 +1043,17 @@
   function hEsc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
+  // READER-R6: the feeds as OPML 2.0, for any feed reader.
+  function opml(d, lang) {
+    var out = ['<?xml version="1.0" encoding="UTF-8"?>', '<opml version="2.0">',
+      "  <head><title>" + hEsc(d.t || L(lang).sharedFeeds) + "</title></head>", "  <body>",
+      '    <outline text="' + hEsc(d.t || L(lang).sharedFeeds) + '">'];
+    d.i.forEach(function (it) {
+      out.push('      <outline type="rss" text="' + hEsc(it.t || it.u) + '" title="' + hEsc(it.t || it.u) + '" xmlUrl="' + hEsc(it.u) + '"/>');
+    });
+    out.push("    </outline>", "  </body>", "</opml>", "");
+    return out.join("\n");
+  }
   function netscape(d, lang) {
     var out = ["<!DOCTYPE NETSCAPE-Bookmark-file-1>",
       '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
@@ -1051,6 +1082,7 @@
     if (env.k === "contact") return { name: fileName(name, ".vcf"), mime: "text/vcard;charset=utf-8", text: vcard(env.d) };
     if (env.k === "event") return { name: fileName(name, ".ics"), mime: "text/calendar;charset=utf-8", text: ics(env.d) };
     if (env.k === "links") return { name: fileName(name, ".html"), mime: "text/html;charset=utf-8", text: netscape(env.d, lang) };
+    if (env.k === "feeds") return { name: fileName(name, ".opml"), mime: "text/x-opml;charset=utf-8", text: opml(env.d, lang) };
     if (env.k === "cal") return { name: fileName(name, ".ics"), mime: "text/calendar;charset=utf-8", text: calIcs(env.d, lang) };
     if (env.k === "wiki") return { name: fileName(name, ".md"), mime: "text/markdown;charset=utf-8", text: "# " + env.d.t + "\n\n" + env.d.x + "\n" };
     if (env.k === "track" && env.d.u) return { name: fileName(name, ".m3u"), mime: "audio/x-mpegurl;charset=utf-8", text: m3u(env.d) };
@@ -1099,6 +1131,7 @@
       if (ref) return { app: "music", target: { addRef: { ref: ref } } };
       return { app: "music", target: { findSong: { q: (d.a ? d.a + " " : "") + d.t } } };
     }
+    if (env.k === "feeds") return { app: "feeds", target: { subscribe: { folder: d.t || s.sharedFeeds, items: d.i.map(function (it) { return { url: it.u, title: it.t }; }) } } };
     if (d.i.length === 1) return { app: "bookmarks", target: { add: { url: d.i[0].u, title: d.i[0].t } } };
     return { app: "bookmarks", target: { addMany: { folder: d.t || s.sharedLinks, items: d.i.map(function (it) { return { url: it.u, title: it.t }; }) } } };
   }

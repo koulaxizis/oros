@@ -342,7 +342,8 @@
     "feeds/feeds.js",
     "feeds/package.js",
     "feeds/search.js",
-    "feeds/sources.js"
+    "feeds/sources.js",
+    "feeds/today.js"
    ]
   },
   {
