@@ -749,6 +749,9 @@
 
   // Start-up: write the pack(s) named in data-app before the app's scripts.
   var cur = lang();
+  // LANG-ATTR: every page says the language it is shown in (screen
+  // readers, hyphenation, spell check), also pages whose HTML says "en".
+  try { var de = document.documentElement; if (de && de.lang !== cur) { de.lang = cur; de.dir = dir(cur); } } catch (e) {}
   var apps = me && me.getAttribute("data-app");
   if (apps && !INLINE[cur] && document.readyState === "loading") {
     apps.split(",").forEach(function (a) {
