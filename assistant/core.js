@@ -3168,12 +3168,14 @@
   // where they check and save it; nothing is saved by this call.
   // Passwords is never a source or a target (AUTO-4).
   var RULE_WHEN = ["day", "month", "year", "once", "open", "notice", "event", "manual"];
-  var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record"];
+  var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record", "move", "verify", "archive"];
   // BR-EV-2 (2026-11-17): events of Forms, Billing, Kanban, Stock, Scan PDF and Transfer.
   var RULE_EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file",
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
                      "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received",
-                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict", "feeds.new"];   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
+                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict",   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
+                     "todo.open",                                                   // Β7 (2026-12-25)
+                     "mail.in", "mail.noreply", "feeds.new"];                                      // B4 (2026-12-25)
   var TOOL_RULE = {
     name: "propose_rule",
     description: "Write an automation rule for the Automations app: when something happens, do some steps. " +
@@ -3182,14 +3184,20 @@
       "event (event: todo.done = a task is done, habits.done = a habit is ticked, water.goal = the water goal is reached, fitness.done = a workout ends, webhook.in = the incoming webhook set up in Automations gets a message, bridge.pdf / bridge.photo / bridge.file = a new PDF, photo or other file lands in a folder Bridge watches on the computer; timesheet.start / timesheet.stop = a Timesheet timer starts / stops; event.soon = minutes_before (1-120) an event of the day starts; goal.sales = today's till sales in Stock reach goal; goal.spent = this month's spending in Budget passes goal (goal in money units, required for goal.*); base.add / base.change = a record is added / a field changes in Base, text 'Base › Table · Title · Field: value'; " +
       "forms.answer = a form gets a new answer (text: the form's title); invoices.paid = an invoice is paid in full (text 'number · client · total'); " +
       "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); feeds.new = a new article arrives in Reader (text 'feed · title': word picks the articles); " +
-      "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); " +
+      "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); todo.open = a To-Do task is still open days_open (1-365, default 7) days after it was made (text 'List · task', once per task); " +
+      "mail.in = a new e-mail arrives in Mail's Inbox on this device (text 'Sender <address> · subject'; attachment_only true = only with an attachment); mail.noreply = an e-mail sent from this device has no reply after days_waiting (1-60, default 3) days (text 'Recipient · subject', once per e-mail); " +
       "stock.low = a product falls to its reorder level in Stock (text 'product · quantity'); scanpdf.signed = a signature request comes back signed (text 'document · signer'); " +
       "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* (folder = only files from that watched folder, e.g. C:\\Users\\me\\Documents\\Invoices) and in the text for base.*, matched in the title for event.soon and event.ahead, not used for goal.*). " +
       "For notice and event rules only_days and from/to (HH:MM) limit when it runs. " +
-      "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional), event (title, days_later, start HH:MM: a Calendar event), " +
+      "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional; an item ending in @-14 / @+3 / @0 is due that many days from the date of a base.add record with a date field, else from the run's day), event (title, days_later, start HH:MM: a Calendar event), " +
       "note (title, text), mail (subject, body, to: a draft), budget (amount in euros, income true for money in, note), open (app id), timer (minutes, label), ask (text: a question for the Assistant), " +
       "file (to: scanpdf, files or invoices: hand the new file to that app) and print (print the new file on the computer), both only after a bridge.* event. " +
       "track (a Timesheet timer: title = what is worked on, project = one of the user's project names, optional; or stop true = stop the running timer). " +
+      "move (after a bridge.* event, by itself within orOS Bridge's limits: it never deletes or replaces, a taken name gets \"(2)\", 30 files a minute, each move can be undone in Automations; " +
+      "folder = a watched folder as its path or as names that fit any computer, e.g. Downloads|Λήψεις; empty = the folder the file is in; subfolder = a folder inside it, may use {kind} (Documents, Pictures…), {yyyy} {mm} {dd} (the file's date), {invoices} {archive} {renders}; " +
+      "copy true = copy instead of move; kinds = only these kinds: doc, img, audio, video, zip, app, other; words = only file names with one of these words; top_only true = only files directly in the watched folder), " +
+      "verify (after a bridge.* event: check the new file against its .sha256 and tell the owner when it does not match), " +
+      "archive (only on a day, month, year, once, open or manual rule: move files of folder untouched for days (7-3650, default 90) into subfolder (default {archive}/{yyyy}); from = only a folder inside it; depth 1 = also one level of folders below). " +
       "pause (pause everything playing in orOS: music, podcasts, radio, Sound Mixer) and sound (a short chime): both happen by themselves, no fields. " +
       "card (a Kanban card: title, board and column = names, optional, note), crm (a CRM history entry: text, kind = call, mail, meet, msg or note, customer = a name, optional; " +
       "without one CRM guesses it from the text), record (a Base record: text = its name, table = a table name, optional): the app opens filled in and the user saves it there. " +
@@ -3213,6 +3221,9 @@
           event: { type: "string", "enum": RULE_EVENTS.slice() },
           minutes_before: { type: "number", description: "event.soon: 1-120, default 10." },
           days_before: { type: "number", description: "event.ahead: 1-60, default 7." },
+          days_open: { type: "number", description: "todo.open: 1-365, default 7." },
+          days_waiting: { type: "number", description: "mail.noreply: 1-60, default 3." },
+          attachment_only: { type: "boolean", description: "mail.in: only e-mails with an attachment." },
           goal: { type: "number", description: "goal.sales / goal.spent: the amount in money units (euros)." },
           word: { type: "string" },
           only_days: { type: "array", items: { type: "number" } },
@@ -3228,7 +3239,13 @@
           app: { type: "string" }, minutes: { type: "number" }, label: { type: "string" },
           project: { type: "string" }, stop: { type: "boolean" },
           board: { type: "string" }, column: { type: "string" }, kind: { type: "string", "enum": ["call", "mail", "meet", "msg", "note"] },
-          customer: { type: "string" }, table: { type: "string" }
+          customer: { type: "string" }, table: { type: "string" },
+          folder: { type: "string", description: "move, archive: the watched folder (a path, or names like Downloads|Λήψεις)." },
+          subfolder: { type: "string", description: "move, archive: a folder inside it, '/' between names; placeholders as above." },
+          copy: { type: "boolean" }, top_only: { type: "boolean" },
+          kinds: { type: "array", items: { type: "string", "enum": ["doc", "img", "audio", "video", "zip", "app", "other"] } },
+          words: { type: "array", items: { type: "string" } },
+          days: { type: "number", description: "archive: 7-3650, default 90." }, from: { type: "string" }, depth: { type: "number" }
         }, required: ["do"] } }
       },
       required: ["when", "steps"]
@@ -7075,6 +7092,9 @@
     var when = { t: wn.type, at: wn.at, wd: wn.weekdays, md: wn.day_of_month, date: wn.date, app: wn.app || "", ev: wn.event, word: wn.word };
     if (wn.event === "event.soon" && wn.minutes_before !== undefined) when.min = wn.minutes_before;
     if (wn.event === "event.ahead" && wn.days_before !== undefined) when.days = wn.days_before;
+    if (wn.event === "todo.open" && wn.days_open !== undefined) when.days = wn.days_open;
+    if (wn.event === "mail.noreply" && wn.days_waiting !== undefined) when.days = wn.days_waiting;
+    if (wn.event === "mail.in" && wn.attachment_only === true) when.att = true;
     if (wn.type === "month" && wn.week_of_month !== undefined && wn.week_of_month !== null) { when.nth = wn.week_of_month; when.wdn = wn.weekday; delete when.md; }
     if (typeof wn.folder === "string" && wn.folder.trim()) when.dir = wn.folder;
     if (AC.GOALS && AC.GOALS[wn.event]) when.amount = typeof wn.goal === "number" && wn.goal > 0 ? Math.round(wn.goal * 100) : 0;
@@ -7099,7 +7119,10 @@
       else if (a.a === "card") { a.title = x.title; a.board = x.board; a.column = x.column; a.note = x.note || x.text; }
       else if (a.a === "crm") { a.text = x.text; a.k = x.kind; a.who = x.customer; }
       else if (a.a === "record") { a.text = x.text || x.title; a.table = x.table; }
+      else if (a.a === "move") { a.dir = x.folder; a.sub = x.subfolder; a.copy = x.copy === true; a.kinds = x.kinds; a.words = x.words; a.top = x.top_only === true; a.lang = /[\u0370-\u03ff]/.test(String(args.name || "")) ? "el" : "en"; }   // FILES-1
+      else if (a.a === "archive") { a.dir = x.folder; if (x.subfolder) a.sub = x.subfolder; a.days = x.days; a.from = x.from; a.depth = x.depth; a.lang = /[\u0370-\u03ff]/.test(String(args.name || "")) ? "el" : "en"; }
       var c = AC.cleanAction(a);
+      if (c && c.a === "archive" && (when.t === "event" || when.t === "notice")) { bad.push("step " + (i + 1) + " (archive) needs a timed rule (day, month, year, once, open or manual)."); return; }
       if (c && AC.FILE_ACTS && AC.FILE_ACTS[c.a] && !(when.t === "event" && AC.bridgeEvent(when.ev))) {
         bad.push("step " + (i + 1) + " (" + c.a + ") needs a bridge.pdf, bridge.photo or bridge.file event."); return;
       }

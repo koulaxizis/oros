@@ -18,7 +18,12 @@
 //              "budget" | "open" | "timer" | "ask" | "push" | "hook" |
 //              "file" | "print" | "track" (Timesheet T4: { title, project? } | { stop: true }) |
 //              "card" { title, board?, column?, note? } | "crm" { text, k, who? } |
-//              "record" { text, table? } (BR-EV-2), …fields }
+//              "record" { text, table? } (BR-EV-2) |
+//              "move" { dir, sub?, copy?, kinds?, words?, top?, lang? } |
+//              "verify" | "archive" { dir, from?, days, depth?, sub?, lang? } (FILES-1), …fields }
+//   move / verify / archive (FILES-1, Chris 2026-12-25): file rules that
+//   orOS Bridge 0.19.0 carries out by itself, with no tap, on the
+//   computer whose Bridge has the folder (see TIDY below).
 //   file / print (item 25, BR-EV-BRIDGE): only in a rule that follows a
 //   new file in a folder orOS Bridge watches (when.ev "bridge.*"); the
 //   run keeps that file's key (host.js) and the tap opens the file in
@@ -117,12 +122,40 @@
   EVENTS.push("feeds.new");
   EVENT_APP["feeds.new"] = "feeds";
   var AHEAD_MIN = 1, AHEAD_MAX = 60, AHEAD_DEF = 7;
+  // Β7 (automations survey, Frigoplus; Chris 2026-12-25 "next wave"):
+  // todo.open = a To-Do task is still open when.days (1-365, default 7)
+  // days after it was made (host.js watchTodoOpen reads oros-todo-data,
+  // as the shell's due reminders do; key todoopen:<task>, text
+  // "List · task", sig.n = days open). A task's age comes from its id
+  // (To-Do's uid starts with the time it was made); a task whose id does
+  // not say it (imported, CalDAV) never counts, and neither do repeating
+  // tasks, which start again each time.
+  EVENTS.push("todo.open");
+  EVENT_APP["todo.open"] = "todo";
+  var OPEN_MIN = 1, OPEN_MAX = 365, OPEN_DEF = 7, OPEN_SIG_MAX = 100;
+  // B4 (automations survey, Glarolykoi + BabyLand; Mail thread OK
+  // 2026-12-25). Mail is personal: both events stay in this device's own
+  // Automations (never the relay or Gate, unless a step the owner made
+  // sends them on), and their text is only "sender · subject" (codes
+  // masked as Gate's mail_list does, ≤ 200).
+  // mail.in = a new unread Inbox message that mail/notify.js announces
+  // (key mailin:<acct>:<uidvalidity>:<uid>; when.att = only with an
+  // attachment, sig.att). mail.noreply = a message sent from this
+  // device has had no reply for when.days (1-60, default 3) days (host.js
+  // watchNoReply over the device-local "oros-mail-awaiting", which
+  // mail.js fills when it sends and notify.js marks when an Inbox
+  // message answers it by In-Reply-To or References; nothing is ever
+  // marked read; key noreply:<Message-ID>, sig.n = days; once per message).
+  EVENTS.push("mail.in", "mail.noreply");
+  EVENT_APP["mail.in"] = EVENT_APP["mail.noreply"] = "mail";
+  var WAIT_MIN = 1, WAIT_MAX = 60, WAIT_DEF = 3, AWAIT_MAX = 200, AWAIT_DAYS = 60;
+  var AWAIT_KEY = "oros-mail-awaiting";
   var OVERDUE_DAYS = 7;                          // invoices.overdue: only documents this many days late at most
   var SOON_MIN = 10, SOON_MAX = 120;
   var WORD_MAX = 60;
   var DIR_MAX = 1024;   // DIR-1, the bridge's own limit for a folder path
   var SIG_KEY_MAX = 200;
-  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards"];
+  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards", "move", "verify", "archive"];
   // SB2: steps this device does by itself, with no tap and no data
   // written anywhere: pause what plays in orOS (music, podcasts, radio,
   // Sound Mixer) and a short chime. Every device the rule runs on does
@@ -149,7 +182,143 @@
   var SELF = { routine: true };
   var RT_ID = /^r[a-z0-9]{6,24}$/;
   var FOCUS_MAX_MIN = 1440;
-  var FILE_ACTS = { file: true, print: true };
+  var FILE_ACTS = { file: true, print: true, move: true, verify: true };
+  // FILES-1 (Chris 2026-12-25, cards «Automations, τους τρέχει το Bridge»
+  // and «Ναι, με τα όρια»): file rules made here and carried out by orOS
+  // Bridge 0.19.0 (its DESIGN decision 26), WITHOUT a tap: an AUTO-2
+  // exception with limits. move = move (copy: copy) the new file into a
+  // watched folder or a folder below one; verify = check a new
+  // "<file>.sha256" against the file beside it (reads only); archive = in
+  // a timed rule, move the files of a watched folder that have not
+  // changed for N days into an archive folder. The Bridge never deletes
+  // or replaces a file (a taken name becomes "name (2).ext"), takes at
+  // most 30 moves a minute, and logs every move with an undo (Computer
+  // folders › Moves). They run on the computer whose Bridge has the
+  // folder, on every computer that has it (each its own files), and a
+  // rule made only of them and LOCAL steps posts no notice.
+  //   dir: a watched folder's path, "" (move: the folder the file is in),
+  //        or folder names "Downloads|Λήψεις" (the watched folder with
+  //        that name on this computer, so a rule works on every computer).
+  //   sub: the folder below it, with {kind} {yyyy} {mm} {dd} {from} and
+  //        the named folders {invoices} {archive} {renders} (in `lang`).
+  //   kinds / words: only files of these kinds / with one of these words
+  //   in the name; top: only files directly in the watched folder.
+  var TIDY = { move: true, verify: true, archive: true };
+  var KINDS = ["doc", "img", "audio", "video", "zip", "app", "other"];
+  var KIND_EXT = {};
+  (function () {
+    var t = { doc: "pdf doc docx odt rtf txt md xls xlsx ods csv ppt pptx odp epub pages numbers key",
+              img: "jpg jpeg png gif webp heic heif bmp tif tiff svg avif psd raw cr2 cr3 nef arw dng",
+              audio: "mp3 wav flac m4a ogg opus aac aif aiff wma mid midi",
+              video: "mp4 mov mkv avi webm m4v wmv mts",
+              zip: "zip rar 7z tar gz tgz bz2 xz zst iso dmg",
+              app: "exe msi msix msixbundle apk appx appimage deb rpm flatpakref" };
+    Object.keys(t).forEach(function (k) { t[k].split(" ").forEach(function (e) { KIND_EXT[e] = k; }); });
+  })();
+  function kindOf(name) {
+    var m = /\.([a-z0-9]{1,12})$/i.exec(String(name || ""));
+    return (m && KIND_EXT[m[1].toLowerCase()]) || "other";
+  }
+  var WORDS_MAX = 12, SUB_MAX = 400, SUB_PARTS = 4;
+  var ARCHIVE_DEF = 90, ARCHIVE_MIN = 7, ARCHIVE_MAX = 3650, ARCHIVE_RUN = 40;
+  var SUB_BAD = /[\u0000-\u001f\u007f:*?"<>|]/;
+  var PH_RE = /\{(kind|yyyy|mm|dd|from|invoices|archive|renders)\}/g;
+  // A folder below a watched folder, as the Bridge takes it: "a/b", at
+  // most 4 names, none hidden, "." or ".."; placeholders allowed when
+  // `ph`. → the clean text ("" = the folder itself) or null (bad).
+  function cleanSub(v, ph) {
+    if (v === undefined || v === null) return "";
+    if (typeof v !== "string" || v.length > SUB_MAX) return null;
+    var parts = v.replace(/\\/g, "/").split("/").map(function (p) { return p.trim(); }).filter(function (p) { return p; });
+    if (parts.length > SUB_PARTS) return null;
+    for (var i = 0; i < parts.length; i++) {
+      var p = ph ? parts[i].replace(PH_RE, "x") : parts[i];
+      if (SUB_BAD.test(p) || p === "." || p === ".." || p.charAt(0) === "." || p.length > 120 || /[ .]$/.test(p)) return null;
+    }
+    return parts.join("/");
+  }
+  function cleanWords(v) {
+    var out = [];
+    (Array.isArray(v) ? v : typeof v === "string" ? v.split(/[,\n]/) : []).forEach(function (x) {
+      var s1 = line(x, WORD_MAX);
+      if (s1 && out.indexOf(s1) < 0 && out.length < WORDS_MAX) out.push(s1);
+    });
+    return out;
+  }
+  // "Downloads|Λήψεις" (names, no slash) or a path → { names } | { path }
+  function dirSpec(v) {
+    var s1 = String(v || "").trim();
+    if (!s1) return {};
+    if (/[\/\\]/.test(s1)) return { path: s1 };
+    return { names: s1.split("|").map(function (x) { return fold(x.trim()); }).filter(function (x) { return x; }) };
+  }
+  function lastName(p) { var a = dirKey(p).split("/"); return fold(a[a.length - 1] || ""); }
+  // The watched folder a step names, on this computer (watched = the
+  // Bridge's list of paths, top = the folder the file came from) → "" = none.
+  function pickDir(spec, watched, top) {
+    var d = dirSpec(spec), list = Array.isArray(watched) ? watched : [];
+    if (d.path) {
+      for (var i = 0; i < list.length; i++) if (dirKey(list[i]) === dirKey(d.path)) return list[i];
+      return "";
+    }
+    if (d.names) {
+      for (var j = 0; j < list.length; j++) if (d.names.indexOf(lastName(list[j])) >= 0) return list[j];
+      return "";
+    }
+    return typeof top === "string" ? top : "";
+  }
+  // Does a file fit a move step's filters? file = { name, sub }
+  function fits(step, file) {
+    if (!step || !file) return false;
+    if (step.top && file.sub) return false;
+    if (step.kinds && step.kinds.indexOf(kindOf(file.name)) < 0) return false;
+    if (step.words) {
+      var n = fold(file.name);
+      if (!step.words.some(function (x) { return n.indexOf(fold(x)) >= 0; })) return false;
+    }
+    return true;
+  }
+  // The folder below, placeholders filled (dates from the file's time,
+  // else `now`; {from} = the folder below the watched one it was in).
+  function destSub(step, file, now) {
+    var lang = step && step.lang === "el" ? "el" : "en";
+    var t = file && typeof file.mtime === "number" && file.mtime > 0 ? file.mtime : now;
+    var d = new Date(t);
+    var out = String(step && step.sub || "").replace(PH_RE, function (all, k) {
+      if (k === "kind") return w(lang, "kind." + kindOf(file && file.name));
+      if (k === "yyyy") return String(d.getFullYear());
+      if (k === "mm") return pad(d.getMonth() + 1);
+      if (k === "dd") return pad(d.getDate());
+      if (k === "from") return file && file.sub ? file.sub : "";
+      return w(lang, "dir." + k);
+    });
+    var c = cleanSub(out, false);
+    return c === null ? null : c;
+  }
+  // The order a file's steps run in: checks first, then copies, then the
+  // moves with filters (more particular), then the plain ones; once a
+  // file has moved, the later moves of it are skipped (host.js).
+  function tidyRank(step) {
+    if (step.a === "verify") return 0;
+    if (step.copy) return 1;
+    return step.kinds || step.words || step.top ? 2 : 3;
+  }
+  // For the list: "Downloads|Λήψεις" → the name in the person's language
+  // (a Greek name for el), a path as it is; {kind} → ‹kind›, {yyyy} → YYYY.
+  function dirShown(spec, lang) {
+    var d = String(spec || "");
+    if (!d || /[\/\\]/.test(d)) return d;
+    var names = d.split("|"), gr = names.filter(function (x) { return /[\u0370-\u03ff]/.test(x); });
+    return lang === "el" && gr.length ? gr[0] : names[0];
+  }
+  function subShown(v, lang) {
+    return String(v || "").replace(PH_RE, function (all, k) {
+      return k === "invoices" || k === "archive" || k === "renders" ? w(lang, "dir." + k) : w(lang, "ph." + k);
+    });
+  }
+  function quiet(rule) {
+    return !!rule && (rule["do"] || []).every(function (a) { return TIDY[a.a] || LOCAL[a.a]; });
+  }
   // Wave A5: steps that leave the device by themselves (AUTO-2 "each
   // address is confirmed once"): push = ntfy or Gotify, hook = a JSON
   // POST to the person's own webhook (n8n, Home Assistant, Make…).
@@ -205,6 +374,9 @@
       var ew = { t: "event", ev: w.ev };
       if (w.ev === "event.soon") ew.min = int(w.min, 1, SOON_MAX) || SOON_MIN;
       if (w.ev === "event.ahead") ew.days = int(w.days, AHEAD_MIN, AHEAD_MAX) || AHEAD_DEF;
+      if (w.ev === "todo.open") ew.days = int(w.days, OPEN_MIN, OPEN_MAX) || OPEN_DEF;
+      if (w.ev === "mail.noreply") ew.days = int(w.days, WAIT_MIN, WAIT_MAX) || WAIT_DEF;
+      if (w.ev === "mail.in" && w.att === true) ew.att = true;
       if (GOALS[w.ev]) {
         var amt = int(w.amount, 1, 100000000000);
         if (amt === null) return null;
@@ -332,6 +504,30 @@
       return rc;
     }
     if (a === "file") return FILE_TO.indexOf(x.to) >= 0 ? { a: a, to: x.to } : null;
+    if (a === "verify") return { a: a };
+    if (a === "move") {
+      var mdir = line(x.dir, DIR_MAX), msub = cleanSub(x.sub, true);
+      if (msub === null || (!mdir && !msub)) return null;        // into the folder it is in: nothing to do
+      var mv = { a: a, dir: mdir };
+      if (msub) mv.sub = msub;
+      if (x.copy === true) mv.copy = true;
+      var mk = (Array.isArray(x.kinds) ? x.kinds : []).filter(function (k, i, arr) { return KINDS.indexOf(k) >= 0 && arr.indexOf(k) === i; });
+      if (mk.length && mk.length < KINDS.length) mv.kinds = mk;
+      var mw = cleanWords(x.words);
+      if (mw.length) mv.words = mw;
+      if (x.top === true) mv.top = true;
+      if (x.lang === "el") mv.lang = "el";
+      return mv;
+    }
+    if (a === "archive") {
+      var adir = line(x.dir, DIR_MAX), afrom = cleanSub(x.from, false), asub = cleanSub(x.sub === undefined ? "{archive}/{yyyy}" : x.sub, true);
+      if (!adir || afrom === null || !asub) return null;
+      var ar = { a: a, dir: adir, days: int(x.days, ARCHIVE_MIN, ARCHIVE_MAX) || ARCHIVE_DEF, sub: asub };
+      if (afrom) ar.from = afrom;
+      if (x.depth === 1) ar.depth = 1;
+      if (x.lang === "el") ar.lang = "el";
+      return ar;
+    }
     if (a === "print") return { a: a };
     if (a === "focus") {
       var fm = typeof x.mode === "string" && /^(off|dnd|sleep|work|personal|m_[a-z0-9]{1,24})$/.test(x.mode) ? x.mode : "dnd";
@@ -401,6 +597,7 @@
     (Array.isArray(raw["do"]) ? raw["do"] : []).forEach(function (x) {
       var c = cleanAction(x);
       if (c && FILE_ACTS[c.a] && !withFile) return;   // a file step needs a file: only after a bridge.* event
+      if (c && c.a === "archive" && (when.t === "event" || when.t === "notice")) return;   // FILES-1: archive runs on a clock
       if (c && acts.length < MAX_ACTIONS) acts.push(c);
     });
     if (!acts.length) return null;
@@ -444,6 +641,10 @@
   function dirKey(s) { return String(s || "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase(); }
   function inDir(got, want) {
     if (typeof got !== "string" || !got) return false;
+    var ds = dirSpec(want);
+    if (ds.names) {   // FILES-1: folder names ("Downloads|Λήψεις"): a folder on the way has one of them
+      return dirKey(got).split("/").some(function (p) { return ds.names.indexOf(fold(p)) >= 0; });
+    }
     var g = dirKey(got), d = dirKey(want);
     return !!d && (g === d || g.indexOf(d + "/") === 0);
   }
@@ -473,6 +674,9 @@
     } else if (w0.ev !== sig.name) return null;
     else if (w0.ev === "event.soon" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.min || SOON_MIN))) return null;
     else if (w0.ev === "event.ahead" && !(typeof sig.n === "number" && sig.n >= 0 && sig.n <= (w0.days || AHEAD_DEF))) return null;
+    else if (w0.ev === "todo.open" && !(typeof sig.n === "number" && sig.n >= (w0.days || OPEN_DEF))) return null;
+    else if (w0.ev === "mail.noreply" && !(typeof sig.n === "number" && sig.n >= (w0.days || WAIT_DEF))) return null;
+    else if (w0.ev === "mail.in" && w0.att && sig.att !== true) return null;
     else if (GOALS[w0.ev] && !(typeof sig.n === "number" && sig.n >= w0.amount)) return null;
     if (w0.word && fold(sig.text).indexOf(fold(w0.word)) < 0) return null;
     if (w0.dir && !inDir(sig.dir, w0.dir)) return null;
@@ -699,8 +903,7 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
-      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.feeds.new": "When a new article arrives in Reader",
-      "tpl.feeds-todo": "Article with a word to To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Read: {text}", "ev.event.ahead": "{n} days before an event in Calendar",
+      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.feeds.new": "When a new article arrives in Reader", "tpl.feeds-todo": "Article with a word to To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Read: {text}", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do", "ev.mail.in": "When a new e-mail arrives in Mail", "ev.mail.noreply": "When an e-mail I sent has no reply after {n} days", "when.att": " (with an attachment)",
       "ev.sync.error": "When files have not synced for a while", "ev.sync.conflict": "When sync keeps two copies of a file",
       "when.manual": "Only when I tap Run",
       "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
@@ -713,7 +916,24 @@
       "tpl.stock-low": "Low stock to To-Do", "tpl.stock-low.item": "Order more: {text}",
       "tpl.card-done": "Card done", "tpl.card-done.text": "Done: {text}",
       "tpl.signed-in": "Signed document back", "tpl.signed-in.text": "Signed: {text}",
-      "tpl.transfer-in": "Files received", "tpl.transfer-in.text": "Received: {text}"
+      "tpl.transfer-in": "Files received", "tpl.transfer-in.text": "Received: {text}",
+      // FILES-1: file rules that orOS Bridge carries out
+      "act.move": "move the file to {to}", "act.copy": "copy the file to {to}", "act.verify": "check it against its .sha256",
+      "act.archive": "archive files untouched for {n} days in {dir}",
+      "kind.doc": "Documents", "kind.img": "Pictures", "kind.audio": "Audio", "kind.video": "Video",
+      "kind.zip": "Archives", "kind.app": "Programs", "kind.other": "Other",
+      "dir.invoices": "Invoices", "dir.archive": "Archive", "dir.renders": "Renders", "dir.same": "the same folder",
+      "ph.kind": "‹kind›", "ph.yyyy": "YYYY", "ph.mm": "MM", "ph.dd": "DD", "ph.from": "‹where it was›",
+      "file.moved": "Moved {name} to {to}", "file.copied": "Copied {name} to {to}",
+      "file.moveErr": "{name} was not moved ({why}). Nothing was deleted or replaced.",
+      "file.pick": "A file rule names a folder orOS Bridge does not watch on this computer ({dir}). Add it in Automations › Computer folders.",
+      "file.limit": "orOS Bridge moves at most 30 files a minute: the rest follow shortly.",
+      "file.sumOk": "{name}: the checksum matches.", "file.sumBad": "{name}: the checksum does NOT match. The download may be damaged: do not open it, download it again.",
+      "file.sumNo": "{name}: no file or checksum to compare.",
+      "tpl.sort-downloads": "Sort Downloads by kind", "tpl.sort-desktop": "Sort the Desktop by kind",
+      "tpl.receipts": "Receipts and invoices into Documents", "tpl.receipts.words": "invoice\nreceipt\nτιμολόγιο\nαπόδειξη\nπαραστατικό",
+      "tpl.archive-old": "Archive downloads untouched for 90 days", "tpl.checksum": "Check downloads against their .sha256",
+      "tpl.screenshots": "Screenshots into a folder per month", "tpl.renders": "Copy new audio renders into Music"
     },
     el: {
       "wd.0": "Κυριακή", "wd.1": "Δευτέρα", "wd.2": "Τρίτη", "wd.3": "Τετάρτη", "wd.4": "Πέμπτη",
@@ -776,8 +996,7 @@
       "ev.invoices.overdue": "Όταν ένα τιμολόγιο γίνεται ληξιπρόθεσμο", "ev.kanban.done": "Όταν μια κάρτα φτάνει σε στήλη ολοκλήρωσης στο Kanban",
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
-      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.feeds.new": "Όταν φτάνει νέο άρθρο στον Αναγνώστη",
-      "tpl.feeds-todo": "Άρθρο με μια λέξη στο To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Διάβασε: {text}", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου",
+      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.feeds.new": "Όταν φτάνει νέο άρθρο στον Αναγνώστη", "tpl.feeds-todo": "Άρθρο με μια λέξη στο To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Διάβασε: {text}", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do", "ev.mail.in": "Όταν έρχεται νέο e-mail στο Mail", "ev.mail.noreply": "Όταν ένα e-mail που έστειλα δεν έχει απάντηση μετά από {n} μέρες", "when.att": " (με συνημμένο)",
       "ev.sync.error": "Όταν τα αρχεία δεν συγχρονίζονται για αρκετή ώρα", "ev.sync.conflict": "Όταν ο συγχρονισμός κρατά δύο αντίγραφα ενός αρχείου",
       "when.manual": "Μόνο όταν πατώ Εκτέλεση",
       "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
@@ -791,7 +1010,23 @@
       "tpl.stock-low": "Χαμηλό απόθεμα στο To-Do", "tpl.stock-low.item": "Παραγγελία: {text}",
       "tpl.card-done": "Κάρτα ολοκληρώθηκε", "tpl.card-done.text": "Έγινε: {text}",
       "tpl.signed-in": "Υπογεγραμμένο έγγραφο επέστρεψε", "tpl.signed-in.text": "Υπογράφηκε: {text}",
-      "tpl.transfer-in": "Ήρθαν αρχεία", "tpl.transfer-in.text": "Ήρθαν: {text}"
+      "tpl.transfer-in": "Ήρθαν αρχεία", "tpl.transfer-in.text": "Ήρθαν: {text}",
+      "act.move": "μετακίνηση του αρχείου σε: {to}", "act.copy": "αντιγραφή του αρχείου σε: {to}", "act.verify": "έλεγχος με το .sha256 του",
+      "act.archive": "αρχειοθέτηση όσων δεν άλλαξαν {n} μέρες στο {dir}",
+      "kind.doc": "Έγγραφα", "kind.img": "Εικόνες", "kind.audio": "Ήχος", "kind.video": "Βίντεο",
+      "kind.zip": "Συμπιεσμένα", "kind.app": "Προγράμματα", "kind.other": "Άλλα",
+      "dir.invoices": "Τιμολόγια", "dir.archive": "Αρχείο", "dir.renders": "Εξαγωγές", "dir.same": "ίδιος φάκελος",
+      "ph.kind": "‹είδος›", "ph.yyyy": "ΕΕΕΕ", "ph.mm": "ΜΜ", "ph.dd": "ΗΗ", "ph.from": "‹όπου ήταν›",
+      "file.moved": "Το {name} μετακινήθηκε στο {to}", "file.copied": "Το {name} αντιγράφηκε στο {to}",
+      "file.moveErr": "Το {name} δεν μετακινήθηκε ({why}). Τίποτα δεν σβήστηκε ούτε αντικαταστάθηκε.",
+      "file.pick": "Ένας κανόνας αρχείων λέει φάκελο που το orOS Bridge δεν παρακολουθεί σε αυτόν τον υπολογιστή ({dir}). Πρόσθεσέ τον στα Automations › Φάκελοι υπολογιστή.",
+      "file.limit": "Το orOS Bridge μετακινεί έως 30 αρχεία το λεπτό: τα υπόλοιπα ακολουθούν σε λίγο.",
+      "file.sumOk": "{name}: το checksum ταιριάζει.", "file.sumBad": "{name}: το checksum ΔΕΝ ταιριάζει. Η λήψη μπορεί να είναι χαλασμένη: μην το ανοίξεις, κατέβασέ το ξανά.",
+      "file.sumNo": "{name}: δεν υπάρχει αρχείο ή checksum για σύγκριση.",
+      "tpl.sort-downloads": "Ταξινόμηση των Λήψεων ανά είδος", "tpl.sort-desktop": "Ταξινόμηση της Επιφάνειας εργασίας ανά είδος",
+      "tpl.receipts": "Αποδείξεις και τιμολόγια στα Έγγραφα", "tpl.receipts.words": "τιμολόγιο\nαπόδειξη\nπαραστατικό\ninvoice\nreceipt",
+      "tpl.archive-old": "Αρχειοθέτηση λήψεων που δεν άλλαξαν 90 μέρες", "tpl.checksum": "Έλεγχος λήψεων με το .sha256 τους",
+      "tpl.screenshots": "Στιγμιότυπα οθόνης σε φάκελο ανά μήνα", "tpl.renders": "Αντιγραφή νέων εξαγωγών ήχου στη Μουσική"
     }
   };
   // The table for a language: a pack language through orosI18n (in a
@@ -823,12 +1058,30 @@
   // → { fn: "openAt" | "calendarNew" | "budgetNew" | "openApp", app, arg }
   // or null. `at` is the planned moment of the run (placeholders and
   // dates), `from` the source label the receiver shows.
-  function call(action, at, lang, from, said) {
+  // Β9 (automations survey, Audio Works; 2026-12-25): a To-Do step's
+  // line may end in "@-14", "@+3" or "@0": the task is due that many
+  // days from the record's date (base.add with a date field: sday), or
+  // from the run's day when the signal has none. → { text, due } or the
+  // text alone.
+  var DUE_RE = /\s*@([+-]?\d{1,3})$/;
+  function dueItem(s, at, sday) {
+    var m = DUE_RE.exec(s);
+    if (!m) return { text: s };
+    var off = +m[1], base = validYmd(sday) ? sday : ymdOf(at);
+    var b = base.split("-"), d = new Date(+b[0], +b[1] - 1, +b[2] + off, 12);
+    var text = s.slice(0, m.index).trim();
+    return text ? { text: text, due: ymdOf(d.getTime()) } : { text: s };
+  }
+  function call(action, at, lang, from, said, sday) {
     var a = cleanAction(action);
-    if (!a || a.a === "notify" || OUT[a.a] || LOCAL[a.a] || SELF[a.a]) return null;
+    if (!a || a.a === "notify" || OUT[a.a] || LOCAL[a.a] || SELF[a.a] || TIDY[a.a]) return null;
     var f = function (s) { return fill(s, at, lang, said); };
     if (a.a === "todo") {
-      var add = { from: from, items: a.items.map(function (s) { return { text: f(s).slice(0, LINE_MAX) }; }) };
+      var add = { from: from, items: a.items.map(function (s) {
+        var it = dueItem(f(s), at, sday);
+        it.text = it.text.slice(0, LINE_MAX);
+        return it;
+      }) };
       if (a.newList) add.newList = f(a.newList).slice(0, 60);
       return { fn: "openAt", app: "todo", arg: { addItems: add } };
     }
@@ -903,10 +1156,10 @@
       return nt + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "event") {
-      var dirT = when.dir ? sub(w(lang, "when.dir"), { dir: when.dir }) : "";
-      var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.min || SOON_MIN,
+      var dirT = when.dir ? sub(w(lang, "when.dir"), { dir: dirShown(when.dir, lang) }) : "";
+      var et = sub(w(lang, "ev." + when.ev), { n: when.ev === "event.ahead" ? when.days || AHEAD_DEF : when.ev === "todo.open" ? when.days || OPEN_DEF : when.ev === "mail.noreply" ? when.days || WAIT_DEF : when.min || SOON_MIN,
         amount: when.amount ? amountText(when.amount, lang) : w(lang, "amt.some") });
-      return et + dirT + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
+      return et + (when.att ? w(lang, "when.att") : "") + dirT + (when.word ? sub(w(lang, "when.word"), { word: when.word }) : "");
     }
     if (when.t === "day") {
       if (!when.wd.length) return w(lang, "when.day") + at;
@@ -946,6 +1199,11 @@
     if (a.a === "timer") return sub(w(lang, "act.timer"), { n: a.min });
     if (a.a === "track") return a.stop ? w(lang, "act.trackStop") : sub(w(lang, "act.track"), { t: a.title });
     if (a.a === "file") return sub(w(lang, "act.file"), { app: appName ? appName(a.to) : a.to });
+    if (a.a === "move") {
+      var where = [dirShown(a.dir, lang) || w(lang, "dir.same"), subShown(a.sub, a.lang || lang)].filter(function (x) { return x; }).join("/");
+      return sub(w(lang, a.copy ? "act.copy" : "act.move"), { to: where });
+    }
+    if (a.a === "archive") return sub(w(lang, "act.archive"), { n: a.days, dir: dirShown(a.dir, lang) });
     if (a.a === "cards") return sub(w(lang, (a.kinds || []).length === 1 ? "act.cards1" : "act.cards"), { n: (a.kinds || []).length });
     if (a.a === "focus") {
       if (a.mode === "off") return w(lang, "act.focusOff");
@@ -961,7 +1219,7 @@
     var parts = [], rest = [];
     rule["do"].forEach(function (a) {
       if (a.a === "notify") parts.push(fill(a.text, at, lang, said));
-      else if (OUT[a.a] || LOCAL[a.a] || SELF[a.a]) parts.push(actText(a, lang, appName));
+      else if (OUT[a.a] || LOCAL[a.a] || SELF[a.a] || TIDY[a.a]) parts.push(actText(a, lang, appName));
       else rest.push(actText(a, lang, appName));
     });
     if (rest.length) parts.push(sub(w(lang, "notice.tap"), { what: rest.join(", ") }));
@@ -988,8 +1246,93 @@
     });
     return out;
   }
+  // Β7: when a To-Do task was made, from its id (todo.js uid():
+  // Date.now() in base 36, then 5 random characters). 0 = unknown.
+  function todoMade(id, now) {
+    if (typeof id !== "string" || !/^[0-9a-z]{13,14}$/.test(id)) return 0;
+    var t = parseInt(id.slice(0, id.length - 5), 36);
+    return isFinite(t) && t >= 1577836800000 && t <= now + 86400000 ? t : 0;   // 2020-01-01 .. tomorrow
+  }
+  // Open tasks at least one day old → [{ key, text, n }], oldest first,
+  // at most OPEN_SIG_MAX. Deleted lists/tasks (tombstones) and done or
+  // repeating tasks are left out.
+  function todoOpenList(data, now) {
+    if (!data || !Array.isArray(data.lists)) return [];
+    var dead = data.deleted && typeof data.deleted === "object" ? data.deleted : {}, out = [];
+    data.lists.forEach(function (l) {
+      if (!l || typeof l !== "object" || l.deleted || (typeof l.id === "string" && dead[l.id] !== undefined)) return;
+      (Array.isArray(l.items) ? l.items : []).forEach(function (it) {
+        if (!it || typeof it !== "object" || it.done || it.deleted || it.recurrence || dead[it.id] !== undefined) return;
+        var made = todoMade(it.id, now);
+        if (!made) return;
+        var n = Math.floor((now - made) / 86400000);
+        if (n < 1) return;
+        out.push({ key: "todoopen:" + it.id, text: line(String(l.name || "") + " \u00b7 " + String(it.text || ""), 200), n: n, made: made });
+      });
+    });
+    out.sort(function (a, b) { return a.made - b.made; });
+    return out.slice(0, OPEN_SIG_MAX).map(function (x) { return { key: x.key, text: x.text, n: x.n }; });
+  }
+  // ---------- B4: Mail ----------
+  // Codes and passwords a message names are masked (as gate.js mailMask).
+  function mailMask(t) {
+    return String(t || "")
+      .replace(/((?:verification|security|sign[- ]?in|login|one[- ]time|confirmation|access|auth\w*)\s+code|passcode|\bOTP\b|\bPIN\b|κωδικ[όο]ς(?:\s+επαλήθευσης|\s+πρόσβασης|\s+μιας\s+χρήσης)?|code)(\W{0,6}(?:is|είναι|ist|lautet)?\W{0,6})([A-Za-z0-9-]{4,10})\b/gi,
+               function (m, w, sep, code) { return /\d/.test(code) ? w + sep + "\u2022\u2022\u2022\u2022" : m; })
+      .replace(/(password|passwort|κωδικ[όο]ς\s+πρόσβασης|συνθηματικ[όο])(\s*[:=]\s*)(\S{3,64})/gi, function (m, w, sep) { return w + sep + "\u2022\u2022\u2022\u2022"; });
+  }
+  // who = { name, addr } or a string → "Name <addr> · subject" (≤ 200)
+  function mailText(who, subj) {
+    var w = "";
+    if (who && typeof who === "object") {
+      var nm = line(who.name, 120), ad = line(who.addr, 200);
+      w = nm && ad ? nm + " <" + ad + ">" : nm || ad;
+    } else w = line(who, 200);
+    return line(mailMask([w, line(subj, 300)].filter(Boolean).join(" \u00b7 ")), 200);
+  }
+  var MID_RE = /^<[^<>\s]{1,250}>$/;
+  function awaitClean(o) {
+    var out = {};
+    if (!o || typeof o !== "object") return out;
+    Object.keys(o).forEach(function (k) {
+      var e = o[k];
+      if (!MID_RE.test(k) || !e || typeof e !== "object" || !ms(e.at)) return;
+      out[k] = { at: ms(e.at), to: line(e.to, 200), subj: line(e.subj, 300), r: e.r === 1 ? 1 : 0 };
+    });
+    return out;
+  }
+  // A message this device sent: mid "<…>", to = "Name <addr>" of the first
+  // recipient. Older than AWAIT_DAYS and over AWAIT_MAX (oldest) go.
+  function awaitAdd(o, mid, to, subj, now) {
+    var d = awaitClean(o);
+    if (!MID_RE.test(String(mid || ""))) return d;
+    d[mid] = { at: now, to: line(to, 200), subj: line(subj, 300), r: 0 };
+    return awaitTrim(d, now);
+  }
+  function awaitTrim(d, now) {
+    var ks = Object.keys(d).filter(function (k) { if (now - d[k].at > AWAIT_DAYS * 86400000) { delete d[k]; return false; } return true; });
+    ks.sort(function (a, b) { return d[a].at - d[b].at; });
+    while (ks.length > AWAIT_MAX) delete d[ks.shift()];
+    return d;
+  }
+  // An incoming message: its In-Reply-To and References name the sent
+  // messages it answers. → { d, hit } (hit = something was marked).
+  function awaitReply(o, irt, refs) {
+    var d = awaitClean(o), hit = false;
+    ((String(irt || "") + " " + String(refs || "")).match(/<[^<>\s]{1,250}>/g) || []).forEach(function (m) {
+      if (d[m] && !d[m].r) { d[m].r = 1; hit = true; }
+    });
+    return { d: d, hit: hit };
+  }
+  // Sent messages still without a reply, a day old or more.
+  function noReplyList(o, now) {
+    var d = awaitClean(o);
+    return Object.keys(d).filter(function (k) { return !d[k].r && now - d[k].at <= AWAIT_DAYS * 86400000; }).map(function (k) {
+      return { key: "noreply:" + k.slice(0, 180), text: mailText(d[k].to, d[k].subj), n: Math.floor((now - d[k].at) / 86400000) };
+    }).filter(function (x) { return x.n >= 1; });
+  }
   function pending(rule) {
-    return (rule && rule["do"] || []).filter(function (a) { return a.a !== "notify" && !OUT[a.a] && !LOCAL[a.a] && !SELF[a.a]; });
+    return (rule && rule["do"] || []).filter(function (a) { return a.a !== "notify" && !OUT[a.a] && !LOCAL[a.a] && !SELF[a.a] && !TIDY[a.a]; });
   }
 
   // ---------- Ready-made rules (templates) ----------
@@ -1045,29 +1388,47 @@
     { id: "signed-in", when: { t: "event", ev: "scanpdf.signed" },
       "do": [{ a: "notify", text: "@tpl.signed-in.text" }, { a: "card", title: "@tpl.signed-in.text" }] },
     { id: "transfer-in", when: { t: "event", ev: "transfer.received" },
-      "do": [{ a: "notify", text: "@tpl.transfer-in.text" }, { a: "open", app: "files" }] }
+      "do": [{ a: "notify", text: "@tpl.transfer-in.text" }, { a: "open", app: "files" }] },
+    // FILES-1 (Chris 2026-12-25): the seven file jobs, carried out by orOS
+    // Bridge; ready-made and OFF until the person turns one on. Folder
+    // names work on every computer (Windows keeps "Downloads" in Greek too).
+    { id: "sort-downloads", files: true, when: { t: "event", ev: "bridge.file", dir: "Downloads|Λήψεις" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "move", dir: "", sub: "{kind}", top: true }] },
+    { id: "sort-desktop", files: true, when: { t: "event", ev: "bridge.file", dir: "Desktop|Επιφάνεια εργασίας" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "move", dir: "", sub: "{kind}", top: true }] },
+    { id: "receipts", files: true, when: { t: "event", ev: "bridge.pdf", dir: "Downloads|Λήψεις" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "move", dir: "Documents|Έγγραφα", sub: "{invoices}/{yyyy}-{mm}", words: "@tpl.receipts.words", top: true }] },   // i18n-inline-ok: system folder names
+    { id: "archive-old", files: true, when: { t: "day", at: "03:30", wd: [] },
+      "do": [{ a: "archive", dir: "Downloads|Λήψεις", days: 90, depth: 1, sub: "{archive}/{yyyy}/{from}" }] },   // i18n-inline-ok: system folder names
+    { id: "checksum", files: true, when: { t: "event", ev: "bridge.file", dir: "Downloads|Λήψεις", word: ".sha256" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "verify" }] },
+    { id: "screenshots", files: true, when: { t: "event", ev: "bridge.photo", dir: "Screenshots|Στιγμιότυπα οθόνης" },   // i18n-inline-ok: system folder names
+      "do": [{ a: "move", dir: "", sub: "{yyyy}-{mm}", top: true }] },
+    { id: "renders", files: true, when: { t: "event", ev: "bridge.file" },
+      "do": [{ a: "move", copy: true, dir: "Music|Μουσική", sub: "{renders}", kinds: ["audio"] }] }   // i18n-inline-ok: system folder names
   ];
   function pick(v, lang, k) {
     if (typeof v !== "string" || v.charAt(0) !== "@") return v;
     var s = w(lang, v.slice(1));
-    return k === "items" ? s.split("\n") : s;
+    return k === "items" || k === "words" ? s.split("\n") : s;
   }
   // A template in one language, ready for put() (no id: put gives one).
   function fromTemplate(id, lang) {
     var tp = null;
     TEMPLATES.forEach(function (x) { if (x.id === id) tp = x; });
     if (!tp) return null;
-    var r = { name: w(lang, "tpl." + id), on: true, when: JSON.parse(JSON.stringify(tp.when)) };
+    var r = { name: w(lang, "tpl." + id), on: !tp.files, when: JSON.parse(JSON.stringify(tp.when)) };   // FILES-1: file rules start off
     if (r.when.word) r.when.word = pick(r.when.word, lang, "word");
     r["do"] = tp["do"].map(function (a) {
       var o = {};
       Object.keys(a).forEach(function (k) { o[k] = pick(a[k], lang, k); });
+      if (TIDY[o.a] && o.a !== "verify" && lang === "el") o.lang = "el";   // FILES-1: folder names in the person's language
       return o;
     });
     return r;
   }
   function templates(lang) {
-    return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), rule: fromTemplate(tp.id, lang) }; });
+    return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), files: !!tp.files, rule: fromTemplate(tp.id, lang) }; });
   }
   function from(lang) { return w(lang, "from"); }
   // FIRST-STEPS (AUTO-START, Chris 2026-12-24): three ready-made rules,
@@ -1108,7 +1469,10 @@
     LOCAL: LOCAL, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
     EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, inDir: inDir, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
     templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
-    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
+    TIDY: TIDY, KINDS: KINDS.slice(), kindOf: kindOf, cleanSub: cleanSub, dirSpec: dirSpec, pickDir: pickDir, fits: fits, destSub: destSub,
+    tidyRank: tidyRank, quiet: quiet, dirShown: dirShown, subShown: subShown, ARCHIVE_RUN: ARCHIVE_RUN, ARCHIVE_DEF: ARCHIVE_DEF,
+    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, validYmd: validYmd, mailMask: mailMask, mailText: mailText, awaitAdd: awaitAdd, awaitReply: awaitReply,
+    noReplyList: noReplyList, AWAIT_KEY: AWAIT_KEY, WAIT_MAX: WAIT_MAX, WAIT_DEF: WAIT_DEF, dueItem: dueItem, todoMade: todoMade, todoOpenList: todoOpenList, OPEN_MAX: OPEN_MAX, OPEN_DEF: OPEN_DEF, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (root) root.OrosAutoCore = API;
