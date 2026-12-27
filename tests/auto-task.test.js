@@ -75,3 +75,21 @@ test("ready-made task rules for every app's reminders, in both languages", () =>
     assert.equal(C.matches(C.cleanRule(Object.assign({}, claude, { id: "c", m: 1, on: true })), Object.assign({}, sig, { text: "Steam: update" }), Date.now()), null);
   }
 });
+
+test("K3: every app that posts reminders from the shell has a task rule (personal apps aside)", () => {
+  const fs = require("fs"), path = require("path");
+  const src = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  const ns = new Set();
+  const re = /ns: "([a-z]+)",[\s\S]{0,120}?type: "reminder"/g;
+  let m;
+  while ((m = re.exec(src))) ns.add(m[1]);
+  // personal apps (Gate's list), orOS itself, apps whose reminder is the thing to do already,
+  // and those that have their own task rule under another name
+  const skip = new Set(["baby", "diary", "habits", "health", "together", "water", "mood", "cycle", "system",
+    "calendar", "weather", "typing", "minimalism", "maps", "todo"]);
+  const own = { files: "doc-renew", stock: "stock-low" };
+  const ids = new Set(C.templates("en").map((x) => x.id));
+  const missing = [...ns].filter((k) => !skip.has(k) && !ids.has(k + "-task") && !ids.has(own[k]));
+  assert.deepEqual(missing, []);
+  assert.ok(ns.size >= 20, "found " + ns.size);
+});

@@ -975,6 +975,14 @@
       "tpl.travel-task": "Travel reminders to tasks",
       "tpl.budget-task": "Budget reminders to tasks",
       "tpl.storage-task": "Storage reminders to tasks",
+      "tpl.chores-task": "Chores to tasks",
+      "tpl.contacts-task": "Keep in touch to tasks",
+      "tpl.meals-task": "Use-by dates to tasks",
+      "tpl.shop-task": "New orders to tasks",
+      "tpl.shelf-task": "Reading to tasks",
+      "tpl.flashcards-task": "Flashcards review to tasks",
+      "tpl.timesheet-task": "Timesheet to tasks",
+      "tpl.contacts-task.item": "Get in touch: {text}", "tpl.meals-task.item": "Use up: {text}", "tpl.shop-task.item": "Pack and send: {text}",
       "tpl.stock-low": "Low stock to To-Do", "tpl.stock-low.item": "Order more: {text}",
       "tpl.card-done": "Card done", "tpl.card-done.text": "Done: {text}",
       "tpl.signed-in": "Signed document back", "tpl.signed-in.text": "Signed: {text}",
@@ -1085,6 +1093,14 @@
       "tpl.travel-task": "Υπενθυμίσεις: Ταξίδια σε εργασίες",
       "tpl.budget-task": "Υπενθυμίσεις: Προϋπολογισμός σε εργασίες",
       "tpl.storage-task": "Υπενθυμίσεις: Αποθήκη σε εργασίες",
+      "tpl.chores-task": "Δουλειές του σπιτιού σε εργασίες",
+      "tpl.contacts-task": "Επικοινωνία με φίλους σε εργασίες",
+      "tpl.meals-task": "Ημερομηνίες λήξης σε εργασίες",
+      "tpl.shop-task": "Νέες παραγγελίες σε εργασίες",
+      "tpl.shelf-task": "Διάβασμα σε εργασίες",
+      "tpl.flashcards-task": "Επανάληψη καρτών σε εργασίες",
+      "tpl.timesheet-task": "Ωρολόγιο σε εργασίες",
+      "tpl.contacts-task.item": "Επικοινωνία: {text}", "tpl.meals-task.item": "Να καταναλωθεί: {text}", "tpl.shop-task.item": "Συσκευασία και αποστολή: {text}",
       "tpl.stock-low": "Χαμηλό απόθεμα στο To-Do", "tpl.stock-low.item": "Παραγγελία: {text}",
       "tpl.card-done": "Κάρτα ολοκληρώθηκε", "tpl.card-done.text": "Έγινε: {text}",
       "tpl.signed-in": "Υπογεγραμμένο έγγραφο επέστρεψε", "tpl.signed-in.text": "Υπογράφηκε: {text}",
@@ -1480,6 +1496,15 @@
     { id: "transfer-task", when: { t: "event", ev: "transfer.received" }, "do": [{ a: "task", text: "@tpl.transfer-task.item" }] },
     { id: "conflict-task", when: { t: "event", ev: "sync.conflict" }, "do": [{ a: "task", text: "@tpl.conflict-task.item" }] },
     { id: "claude-task", when: { t: "notice", app: "programs", word: "Claude" }, "do": [{ a: "task", text: "{text}" }] },
+    // K3: every app that posts reminders has a task rule (personal apps
+    // aside: Health, Diary, Baby, Habits, Water, Together, Mood).
+    { id: "chores-task", when: { t: "notice", app: "chores" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "contacts-task", when: { t: "notice", app: "contacts" }, "do": [{ a: "task", text: "@tpl.contacts-task.item" }] },
+    { id: "meals-task", when: { t: "notice", app: "meals" }, "do": [{ a: "task", text: "@tpl.meals-task.item" }] },
+    { id: "shop-task", when: { t: "notice", app: "shop" }, "do": [{ a: "task", text: "@tpl.shop-task.item" }] },
+    { id: "shelf-task", when: { t: "notice", app: "shelf" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "flashcards-task", when: { t: "notice", app: "flashcards" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "timesheet-task", when: { t: "notice", app: "timesheet" }, "do": [{ a: "task", text: "{text}" }] },
     { id: "garage-task", when: { t: "notice", app: "garage" }, "do": [{ a: "task", text: "{text}" }] },
     { id: "petcare-task", when: { t: "notice", app: "petcare" }, "do": [{ a: "task", text: "{text}" }] },
     { id: "plants-task", when: { t: "notice", app: "plants" }, "do": [{ a: "task", text: "{text}" }] },
@@ -1527,7 +1552,7 @@
     return r;
   }
   function templates(lang) {
-    return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), files: !!tp.files, rule: fromTemplate(tp.id, lang) }; });
+    return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), files: !!tp.files, tasks: /-task$/.test(tp.id), rule: fromTemplate(tp.id, lang) }; });
   }
   function from(lang) { return w(lang, "from"); }
   // FIRST-STEPS (AUTO-START, Chris 2026-12-24): three ready-made rules,

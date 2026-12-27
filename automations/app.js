@@ -119,7 +119,7 @@
       "a.pause": "Pause sounds", "ev.soonPick": "Some minutes before an event of my day", "a.sound": "Play a sound", "a.focus": "Focus mode", "a.cards": "Smart bar cards", "x.cards": "Show only these cards in the top bar:", "h.cards": "Happens by itself on this device; it replaces the cards ticked in Settings › Appearance › Smart bar. Make one rule for the morning and one for the evening.", "h.cardsNone": "Open Automations inside orOS to pick the cards.", "x.focusMode": "Mode", "x.focusOff": "Off", "x.focusMin": "Minutes (0 = until turned off)", "h.focus": "Runs on this device with no tap; the mode then holds on every device.", "f.min": "Minutes before", "f.amount": "Amount",
       "h.local": "Happens by itself on every device the rule runs on, without a tap.", "btn.now": "Try it", "run.local": "{step}: done by itself",
       "x.fileHint": "The file opens there and nothing is saved until you save it.",
-      "a.task": "Add a task (where tasks go)", "x.taskHint": "It goes where “Where tasks go” says: To-Do, a Kanban board or a note.",
+      "tpl.tasks": "Tasks from your apps: each goes where \u201cWhere tasks go\u201d says.", "a.task": "Add a task (where tasks go)", "x.taskHint": "It goes where “Where tasks go” says: To-Do, a Kanban board or a note.",
       "dest.title": "Where tasks go", "dest.hint": "The step \u201cAdd a task\u201d and the ready-made task rules send each task here. Change it whenever you like: every rule follows.",
       "dest.to": "Tasks go to", "dest.todo": "To-Do", "dest.card": "A Kanban board", "dest.note": "A new note in Notes",
       "dest.list": "To-Do list (empty: the list open in To-Do)", "dest.board": "Board (empty: the board open in Kanban)",
@@ -244,7 +244,7 @@
       "a.pause": "Παύση ήχων", "ev.soonPick": "Λίγα λεπτά πριν από ένα ραντεβού της ημέρας μου", "a.sound": "Ένας ήχος", "a.focus": "Λειτουργία συγκέντρωσης", "a.cards": "Κάρτες της έξυπνης μπάρας", "x.cards": "Δείξε στη γραμμή μόνο αυτές τις κάρτες:", "h.cards": "Γίνεται μόνο του σε αυτή τη συσκευή· αντικαθιστά τις κάρτες που έχεις επιλέξει στις Ρυθμίσεις › Εμφάνιση › Έξυπνη μπάρα. Φτιάξε έναν κανόνα για το πρωί και έναν για το βράδυ.", "h.cardsNone": "Άνοιξε τους Αυτοματισμούς μέσα στο orOS για να διαλέξεις κάρτες.", "x.focusMode": "Λειτουργία", "x.focusOff": "Κλειστή", "x.focusMin": "Λεπτά (0 = μέχρι να την κλείσεις)", "h.focus": "Γίνεται σε αυτή τη συσκευή χωρίς πάτημα· η λειτουργία ισχύει μετά σε όλες τις συσκευές.", "f.min": "Λεπτά πριν", "f.amount": "Ποσό",
       "h.local": "Γίνεται μόνο του σε κάθε συσκευή όπου τρέχει ο κανόνας, χωρίς πάτημα.", "btn.now": "Δοκιμή", "run.local": "{step}: έγινε μόνο του",
       "x.fileHint": "Το αρχείο ανοίγει εκεί και δεν αποθηκεύεται τίποτα πριν το αποθηκεύσεις εσύ.",
-      "a.task": "Νέα εργασία (εκεί που πάνε οι εργασίες)", "x.taskHint": "Πηγαίνει εκεί που λέει το «Πού πάνε οι εργασίες»: στο To-Do, σε πίνακα Kanban ή σε σημείωση.",
+      "tpl.tasks": "Εργασίες από τις εφαρμογές σου: η καθεμιά πηγαίνει εκεί που λέει το «Πού πάνε οι εργασίες».", "a.task": "Νέα εργασία (εκεί που πάνε οι εργασίες)", "x.taskHint": "Πηγαίνει εκεί που λέει το «Πού πάνε οι εργασίες»: στο To-Do, σε πίνακα Kanban ή σε σημείωση.",
       "dest.title": "Πού πάνε οι εργασίες", "dest.hint": "Το βήμα «Νέα εργασία» και οι έτοιμοι κανόνες εργασιών στέλνουν κάθε εργασία εδώ. Άλλαξέ το όποτε θέλεις: όλοι οι κανόνες ακολουθούν.",
       "dest.to": "Οι εργασίες πάνε", "dest.todo": "Στο To-Do", "dest.card": "Σε πίνακα Kanban", "dest.note": "Σε νέα σημείωση στις Σημειώσεις",
       "dest.list": "Λίστα του To-Do (κενό: η λίστα που είναι ανοιχτή στο To-Do)", "dest.board": "Πίνακας (κενό: ο πίνακας που είναι ανοιχτός στο Kanban)",
@@ -535,8 +535,12 @@
   function showTemplates() {
     var ul = $("tpl-list");
     ul.textContent = "";
-    var headed = false;
+    var headed = false, tasked = false, apps = installed();
     C.templates(BASE).forEach(function (tp) {
+      // K2/K3: a task rule for an app that is not here is left out
+      var na = tp.rule.when && tp.rule.when.t === "notice" ? tp.rule.when.app : "";
+      if (tp.tasks && na && na !== "programs" && apps.length && apps.indexOf(na) < 0) return;
+      if (tp.tasks && !tasked) { tasked = true; ul.appendChild(el("li", "hint", t("tpl.tasks"))); }
       if (tp.files && !headed) { headed = true; ul.appendChild(el("li", "hint", t("tpl.files"))); }   // FILES-1
       var li = el("li");
       var b = el("button", "rule");

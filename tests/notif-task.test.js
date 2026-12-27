@@ -181,6 +181,15 @@ test("NOTIF-TASK K2: Where tasks go, in the Automations app, and a rule from Alw
       const box = await fr.evaluate(() => { const r = document.getElementById("dest-sec").getBoundingClientRect(); return [r.left, r.right, innerWidth]; });
       assert.ok(box[0] >= 0 && box[1] <= box[2] + 1, "fits " + box);
       if (process.env.NOTIF_SHOT) await page.screenshot({ path: process.env.NOTIF_SHOT + "-dest-" + vp.width + ".png" });
+      // the ready-made list has the task rules under their own heading
+      await fr.click("#tpl-btn");
+      await fr.waitForSelector("#tpl-dlg[open] #tpl-list li", { timeout: 10000 });
+      const tl = await fr.evaluate(() => [...document.querySelectorAll("#tpl-list li")].map((li) => li.textContent));
+      assert.ok(tl.some((x) => /^Εργασίες από τις εφαρμογές σου/.test(x)), "task heading");
+      assert.ok(tl.some((x) => /Ειδοποιήσεις του Claude σε εργασίες/.test(x)), "Claude task rule");
+      assert.ok(tl.some((x) => /Νέες παραγγελίες σε εργασίες/.test(x)), "shop task rule");
+      assert.ok(!tl.some((x) => /tpl\./.test(x)), "all translated");
+      await fr.evaluate(() => document.getElementById("tpl-dlg").close());
       // a task step now opens Kanban on that board
       const calls = await page.evaluate(() => {
         const out = []; const real = window.__orosOpenAt;
