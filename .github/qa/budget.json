@@ -113,16 +113,16 @@
       "ms": 63
     },
     "diary": {
-      "bytes": 480255,
-      "ms": 66
+      "bytes": 577731,
+      "ms": 107
     },
     "dice": {
       "bytes": 267263,
       "ms": 51
     },
     "dots": {
-      "bytes": 214015,
-      "ms": 44
+      "bytes": 257327,
+      "ms": 54
     },
     "familytree": {
       "bytes": 429055,
@@ -221,8 +221,8 @@
       "ms": 221
     },
     "lightsout": {
-      "bytes": 203775,
-      "ms": 57
+      "bytes": 246490,
+      "ms": 54
     },
     "mahjong": {
       "bytes": 220648,
