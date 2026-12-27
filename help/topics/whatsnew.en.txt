@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.46.00
+- **Dashboard: morning news, quiet hours and stillness.** Morning news comes once a day outside your quiet hours, and what is new since your last visit glows in the queue. Quiet hours and 🍃 stillness are in Settings. A Village view can be switched on from the header, and Claude threads open on half of the screen beside orOS, also when the Village asks.
+
 ## Version 11.45.00
 - **Dashboard: post office, town hall, shared notebook and repeated asks.** Post office shows every project's inbox with what is new and in progress, and lets you write to one after a preview. Town hall shows this week's work, the next 7 days, your load against your hours, the announcements calendar with clash days and the shared rules. Shared notebook shows the office notebook as cards. Repeated asks proposes a standing rule when the same ask comes again.
 

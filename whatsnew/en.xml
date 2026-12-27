@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.46.00: Dashboard: morning news, quiet hours and stillness</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.46.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: morning news, quiet hours and stillness.&lt;/b&gt; Morning news comes once a day outside your quiet hours, and what is new since your last visit glows in the queue. Quiet hours and 🍃 stillness are in Settings. A Village view can be switched on from the header, and Claude threads open on half of the screen beside orOS, also when the Village asks.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.45.00: Dashboard: post office, town hall, shared notebook and repeated asks</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.45.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.24.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio export through orOS Gate.&lt;/b&gt; Claude can now export a [Studio](help:a/studio) project (WAV, FLAC, MP3, Opus) through its own NULL JSFX chains into one of Claude's folders: an MP3 with the markers as chapters, its bitrate and mono, or the podcast episode's own file with its tags. Exports keep going in a window that is not on screen.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.23.00: Automations: file rules</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.23.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: file rules.&lt;/b&gt; Rules in [Automations](help:a/automations) can now move or copy a new file that orOS Bridge sees, for example sort Downloads by kind or put invoices into Documents/Invoices/2027-01. They run by themselves within fixed limits: nothing is ever deleted or replaced (a taken name gets &amp;quot;(2)&amp;quot;), at most 30 files a minute, and every move can be undone in &lt;code&gt;Computer folders&lt;/code&gt; › &lt;code&gt;Moves&lt;/code&gt;. Needs orOS Bridge 0.19.0.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Automations: seven ready-made file rules, off until you turn them on.&lt;/b&gt; Sort Downloads or the Desktop by kind, receipts into Documents, archive downloads untouched for 90 days, check downloads against their .sha256, screenshots into a folder per month, copy audio renders into Music. Claude can write such rules for you through orOS Gate too.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
