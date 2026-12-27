@@ -1,0 +1,56 @@
+name: Shell memory soak
+
+# Σ9 (Wave C of the 2026-12 improvement study, follow-up of MEM-1 and
+# MEM-SLOW): the shell stays open with five apps for a long time, frames
+# come and go, and the JS heap and the documents must not keep growing
+# (.github/qa/soak.js). Weekly and by hand for 30 minutes; a pull
+# request that touches the shell's core files runs 10 minutes. Playwright
+# is installed here only and never ships with orOS.
+
+on:
+  pull_request:
+    paths: ['shell.js', 'i18n.js', 'sync.js', 'vault.js', 'notifications.js', 'launcher.js', 'widgets.js', 'smartbar*.js', '.github/qa/soak.js', '.github/workflows/memory-soak.yml']
+  schedule:
+    - cron: '41 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Minutes to keep the shell open'
+        default: '30'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: memory-soak-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      - name: Install Playwright (CI only)
+        run: |
+          npm install --prefix .github/qa --no-audit --no-fund
+          .github/qa/node_modules/.bin/playwright install --with-deps chromium || {
+            echo "::warning::apt mirror unreachable, installing Chromium without system packages"
+            .github/qa/node_modules/.bin/playwright install chromium
+          }
+      - name: Shell open with five apps
+        env:
+          MINUTES: ${{ github.event_name == 'pull_request' && '10' || inputs.minutes || '30' }}
+        run: node .github/qa/soak.js --minutes "$MINUTES" --out qa-soak.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: qa-soak
+          path: qa-soak.json
+          if-no-files-found: ignore
+          retention-days: 14

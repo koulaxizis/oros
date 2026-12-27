@@ -1584,6 +1584,7 @@ var PRECACHE_URLS = [
   "settings/",
   "settings/index.html",
   "settings/tools.js",
+  "settings/health.js",
   "settings/langs.js",
   "settings/settings.css",
   "settings/core.js",

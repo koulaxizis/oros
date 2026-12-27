@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.34.00: System health in Settings</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.34.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;System health in Settings.&lt;/b&gt; Settings › System now opens with one line for each thing orOS depends on here (space, sync, backups, uploads, Claude's link, memory, errors), with a coloured dot and an arrow to the page that fixes it. Apps can go fullscreen in Firefox and Safari too, and at night a notice that answers your own click still shows while you use orOS.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.33.00: Room for all your app data</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.33.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.08.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A Greek welcome page at its own address.&lt;/b&gt; useoros.online/el/welcome/ shows the welcome page in Greek, also in shared links and search results.&lt;/li&gt;&lt;li&gt;&lt;b&gt;A short video tour.&lt;/b&gt; The welcome page has Watch the tour: about a minute of orOS itself, in English or Greek. It opens only when you press it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Your system's download first.&lt;/b&gt; The Downloads page puts the version for your computer or phone at the top, with a short &amp;quot;First time opening it?&amp;quot; for the warnings of the first start.&lt;/li&gt;&lt;li&gt;&lt;b&gt;What's new as RSS.&lt;/b&gt; Follow every new version in any feed reader, also in orOS Reader: useoros.online/whatsnew/en.xml (Greek: whatsnew/el.xml). No account, no e-mail, nothing is tracked.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.07.00: The Dashboard gets fifteen Village cards</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.07.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;The Dashboard gets fifteen Village cards.&lt;/b&gt; Listening corner and device bench (with a one-line test note to the project), Gate approvals waiting, the next live job with directions, today's posts with Instagram first, the newest press clipping, releases, roads to launch, pull requests, the shop gate, your next break, the fridge with your sticky notes, the week's hourglass from Timesheet, notice boards from Kanban and ready material. Consignments also say when a title needs a reprint soon. They read the same office files as the Village and never show customer names or amounts. Add them in &lt;code&gt;Customise&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
