@@ -9,6 +9,27 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.28.00: Quick jobs in the Assistant</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.28.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Quick jobs in the Assistant.&lt;/b&gt; A new conversation offers one-tap jobs: &lt;code&gt;Empty my head&lt;/code&gt; (write what is on your mind and get tasks, events, notes and expenses on one card), &lt;code&gt;Ready for the meeting&lt;/code&gt;, &lt;code&gt;Plan my week&lt;/code&gt; (blocks of time around your events, offered as Calendar events), &lt;code&gt;What can I cook?&lt;/code&gt; (from your recipes and what in the pantry is nearest its date) and &lt;code&gt;Receipt → expense&lt;/code&gt; (a photo or PDF, checked against Budget's bank lines first). Nothing is saved before you confirm. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.27.00: Ready-made routines in the Assistant</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.27.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ready-made routines in the Assistant.&lt;/b&gt; Twenty-four routines are already in Routines, switched off until you turn one on: a morning briefing, the end of the day, a weekly review, renewals, spending, who owes you, receipts, meals, birthdays, news, home, trips, an orOS check-up, sales, your month's pattern, a meeting coming up, a sound job in two days, hours not invoiced, a pack for the accountant, publishing, signatures, form answers, work standing still and a newsletter coming up. Change, delete or add whatever you like; &lt;code&gt;From a template&lt;/code&gt; brings one back. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Only when there is something to do.&lt;/b&gt; A routine can look at your data on the device first, without AI, and skip the run when nothing matches (no meeting in the next hour, no event with your label), so it uses no tokens. A routine can also notify you only when something needs you, and a month routine can run only in some months.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Which AI does the routines.&lt;/b&gt; Choose for all routines: the Assistant's own choice, only your own devices and free services, or one service (paid ones with your own key); a routine can still pick its own.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.26.00: Reader: highlights and notes</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.26.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader: highlights and notes.&lt;/b&gt; Select words in an article to highlight them in a colour and add a note. &lt;code&gt;Highlights&lt;/code&gt; lists them all, and you can copy them as Markdown or save them to Notes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Any page in Read later.&lt;/b&gt; &lt;code&gt;Read later&lt;/code&gt; takes a link from any page, and Share or Send from other apps can put a link there too. Reader keeps the page's text for reading.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Listen.&lt;/b&gt; An article, or all of a list one after the other, read aloud with the voices on your device.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Digest.&lt;/b&gt; With your own AI, Reader groups the unread articles by subject in a short overview, and a subject you do not want can become a rule that hides it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On the Dashboard and in Automations.&lt;/b&gt; The Dashboard shows how many articles wait, and an automation can start when a new article arrives (for example, add it to To-Do).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Titles in my language.&lt;/b&gt; Titles in other languages can be shown translated, with Translate's models on your device only.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Share your feeds.&lt;/b&gt; Send a folder of feeds as a link or an .opml file; whoever opens it chooses which feeds to follow.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.25.00: Studio Pocket: keys, the song order, the mic</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.25.00</guid>
@@ -196,27 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.03.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio Pocket: make beats on your phone.&lt;/b&gt; A beat screen inside Studio that opens by itself on a touch screen: 12 pads that play louder the higher you tap, the steps of one sound large, patterns A to H, swing, tap tempo and recording from the pads. Five new drum kits come with it: Boom, Trap, Lo-fi, House and Greek percussion (daouli, toumbeleki, def, zilia). The beat is MIDI on a drum track, so the full Studio opens it as it is. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.02.03: Transcriptions through orOS Gate while orOS is closed</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.03</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Transcriptions through orOS Gate while orOS is closed.&lt;/b&gt; When Claude asks for a transcription (&lt;code&gt;transcribe&lt;/code&gt;), stems or MIDI from Studio and orOS is closed, the request is no longer refused. It waits and runs when orOS opens.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.02.02: Top bar: less transparency in every look</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.02</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Top bar: less transparency in every look.&lt;/b&gt; With less transparency on, the Islands look now shows solid islands, the middle one too, and the other bar looks no longer get a box in the middle.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.02.01: Studio keeps as many projects as you like</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.01</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio keeps as many projects as you like.&lt;/b&gt; The limit of 50 projects is gone: new projects, templates and imports (also through orOS Gate) no longer stop at a number. What still counts is room: all of Studio's projects together stay within 3 MB on the device, and Studio says so before an import would go past it.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

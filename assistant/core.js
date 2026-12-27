@@ -945,8 +945,12 @@
       out.rt = R.mergeRt(a.rt, b.rt);
       out.rr = R.mergeRr(a.rr, b.rr, out.rt);
       out.rp = better(R.normPause(a.rp), R.normPause(b.rp)) || { m: 0, on: 0 };
+      var rs = R.mergeSeeded ? R.mergeSeeded(a.rs, b.rs) : null;   // RT-START: defaults put in
+      if (rs) out.rs = rs;
+      var rpv = R.normRpv ? better(R.normRpv(a.rpv), R.normRpv(b.rpv)) : null;   // RT-START: routines' AI service
+      if (rpv) out.rpv = rpv;
     } else {
-      ["rt", "rr", "rp"].forEach(function (k) { var v = isObj(a[k]) ? a[k] : isObj(b[k]) ? b[k] : null; if (v) out[k] = v; });
+      ["rt", "rr", "rp", "rs", "rpv"].forEach(function (k) { var v = isObj(a[k]) ? a[k] : isObj(b[k]) ? b[k] : null; if (v) out[k] = v; });
     }
     return out;
   }
@@ -1194,8 +1198,9 @@
   //   summaries). The question rides on the message as brief.q.
   // W4b (Π20, Π25): plan (the rest of today in the free stretches),
   // meet (a card for the next meeting with other people).
-  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet"];
+  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet", "weekplan", "cook"];
   var MEET_FIRST = ["calendar", "crm", "contacts", "todo", "invoices"];
+  var WEEK_FIRST = ["calendar", "todo", "kanban"];
   var BRIEF_Q_MAX = 500;
   function briefKind(k) { return BRIEF_KINDS.indexOf(k) >= 0 ? k : "day"; }
   function briefQ(q) {
@@ -1212,12 +1217,15 @@
     ids.forEach(function (id) {
       if (typeof id === "string" && /^[a-z0-9_-]{1,40}$/.test(id) && !BRIEF_SKIP[id]) have[id] = 1;
     });
-    (kind === "meet" ? MEET_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
+    // RT-START wave 3 (Chris 2026-12-27, proposal 19): "What can I cook?"
+    // reads Meal Planner alone (its recipes and the pantry by date).
+    if (kind === "cook") return have.meals ? [{ app: "meals", days: 7 }] : [];
+    (kind === "meet" ? MEET_FIRST : kind === "weekplan" ? WEEK_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     ids.forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     return out.slice(0, BRIEF_MAX).map(function (id) {
       var d = BRIEF_DAYS[id] || 1;
       if (kind === "evening") d = Math.max(d, 2);
-      if (kind === "week" || kind === "ask") d = 7;
+      if (kind === "week" || kind === "ask" || kind === "weekplan") d = 7;
       if (kind === "meet") d = Math.max(d, 2);
       return { app: id, days: d };
     });
@@ -1227,6 +1235,7 @@
     if (!isObj(s)) return false;
     if (s.app === "budget") return s.entries > 0;
     if (s.app === "todo" && s.open > 0) return true;
+    if (s.app === "meals" && ((Array.isArray(s.pantry_soon) && s.pantry_soon.length) || s.ready_recipes > 0)) return true;
     return Array.isArray(s.items) && s.items.length > 0;
   }
   // dev = a model without tools (phase 5 wave 5): no entries to offer,
@@ -1261,6 +1270,16 @@
       "- who, when and where;",
       "- what is open with them (CRM, tasks, invoices, contracts) and any date of theirs coming up (a birthday, a name day);",
       "- at most 3 points to raise. If there is no such meeting, say so in one line."
+    ] : kind === "weekplan" ? [
+      "[Week plan] The user asked to organise their week" + (date ? " (from " + date + ")" : "") + ". From the summaries below, worked out on their device, in the user's language:",
+      "- keep every event with a time where it is and never put anything on top of one;",
+      "- put what is late, the tasks and the Kanban cards due in the next 7 days into the free stretches as blocks of time (day, start–end), the most urgent first, at most 3 blocks a day and none late in the evening;",
+      "- then offer the blocks as Calendar events with propose_entry, so the user ticks the ones to keep; say what does not fit this week."
+    ] : kind === "cook" ? [
+      "[What to cook] The user asked what to cook" + (date ? " (" + date + ")" : "") + ". From Meal Planner below (their recipes, this week's plan and the pantry by best-before date), in the user's language and at most 10 short lines:",
+      "- suggest up to 3 dishes, their own recipes first, that use the pantry items nearest their date (say which), with what is missing;",
+      "- name the items already past their date so they can be checked;",
+      "- where it helps, offer the dish for the plan or the missing items for the shopping list with propose_entry."
     ] : kind === "ask" ? [
       "[Ask the Dashboard] The user asked on their Dashboard" + (date ? " on " + date : "") + ": " + JSON.stringify(q),
       "Answer that question from the summaries below, worked out on their device, in the user's language, short and to the point. Say so when the summaries don't hold the answer."
@@ -3234,7 +3253,7 @@
   var RULE_EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file",
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
                      "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received",
-                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict",   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
+                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict", "feeds.new",   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
                      "todo.open",                                                   // Β7 (2026-12-25)
                      "mail.in", "mail.noreply"];                                    // B4 (2026-12-25)
   var TOOL_RULE = {
@@ -3244,7 +3263,7 @@
       "once (date YYYY-MM-DD; at), open (when orOS opens), manual (only when the owner taps Run), notice (a notice arrives from app, any app when app is empty; word = only when it has this word), " +
       "event (event: todo.done = a task is done, habits.done = a habit is ticked, water.goal = the water goal is reached, fitness.done = a workout ends, webhook.in = the incoming webhook set up in Automations gets a message, bridge.pdf / bridge.photo / bridge.file = a new PDF, photo or other file lands in a folder Bridge watches on the computer; timesheet.start / timesheet.stop = a Timesheet timer starts / stops; event.soon = minutes_before (1-120) an event of the day starts; goal.sales = today's till sales in Stock reach goal; goal.spent = this month's spending in Budget passes goal (goal in money units, required for goal.*); base.add / base.change = a record is added / a field changes in Base, text 'Base › Table · Title · Field: value'; " +
       "forms.answer = a form gets a new answer (text: the form's title); invoices.paid = an invoice is paid in full (text 'number · client · total'); " +
-      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); " +
+      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); feeds.new = a new article arrives in Reader (text 'feed · title': word picks the articles); " +
       "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); todo.open = a To-Do task is still open days_open (1-365, default 7) days after it was made (text 'List · task', once per task); " +
       "mail.in = a new e-mail arrives in Mail's Inbox on this device (text 'Sender <address> · subject'; attachment_only true = only with an attachment); mail.noreply = an e-mail sent from this device has no reply after days_waiting (1-60, default 3) days (text 'Recipient · subject', once per e-mail); " +
       "stock.low = a product falls to its reorder level in Stock (text 'product · quantity'); scanpdf.signed = a signature request comes back signed (text 'document · signer'); " +
