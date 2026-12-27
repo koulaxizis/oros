@@ -1244,6 +1244,29 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .vg-w .vg-day.fut .vg-bar { opacity: .3; }
 .vg-w .vg-day.on .vg-wd { font-weight: 700; color: var(--text); }
 .vg-w .vg-wd { margin-top: 2px; text-align: center; font-size: .75em; color: var(--text-dim); }
+/* BR-TODAY-91: the office overview and the one queue (today/office.js) */
+.of-w .rs-name { white-space: normal; overflow-wrap: anywhere; }
+.of-w .of-wing, .of-w .of-h { margin: 8px 12px 0; font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-dim); }
+.of-w .of-detail .of-h { margin: 6px 0 0; }
+.of-w .of-detail { flex: 1 1 100%; margin: 0 6px 6px; padding: 4px 8px 6px; border-inline-start: 3px solid var(--accent, #d4b13a); }
+.of-w .of-detail .rs-list { margin: 2px 0; }
+.of-w .of-st-wait > .rs-n > .rs-name::before { content: "● "; color: var(--warn, #c0392b); }
+.of-w .of-st-work > .rs-n > .rs-name::before { content: "● "; color: var(--accent, #d4b13a); }
+.of-w .of-st-quiet > .rs-n > .rs-name::before { content: "○ "; color: var(--text-dim); }
+.of-w .of-st-silent > .rs-n > .rs-name::before { content: "◌ "; color: var(--text-dim); }
+.of-w .of-st-silent > .rs-n > .rs-name { opacity: .7; }
+.of-w .of-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 12px 6px; }
+.of-w .of-tab { min-height: 32px; padding: 2px 10px; font: inherit; font-size: .85em; color: inherit; background: none; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.of-w .of-tab.on { background: var(--accent-soft); border-color: var(--accent, #d4b13a); font-weight: 700; }
+.of-w .of-acts { flex: 1 1 100%; margin: 0 6px 6px; }
+.of-w .of-acts .det-acts { margin-top: 4px; align-items: center; }
+.of-w .of-what .of-h { margin: 0 4px 0 0; }
+.of-w .of-form { margin: 4px 0; }
+.of-w .of-form .more { flex: 1 1 100%; margin: 0; }
+.of-w .of-pre { flex: 1 1 100%; max-height: 10em; overflow: auto; margin: 0; padding: 6px 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .78em; background: var(--input-bg, rgba(127,127,127,.08)); border: 1px solid var(--border); border-radius: 6px; }
+.of-w .of-dim { opacity: .75; }
+.of-w > .of-unconf { margin: 2px 12px 4px; align-self: flex-start; text-align: start; white-space: normal; }
+.of-w .of-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 12px 8px; color: var(--text-dim); font-size: .9em; }
 .cn-w .cn-reprint { display: block; margin: 0 12px 6px; padding: 4px 6px; text-align: start; font: inherit; font-size: .85em; background: none; border: 0; border-radius: 6px; cursor: pointer; color: var(--warn, #c0392b); }
 .cn-w .cn-reprint:hover { background: var(--accent-soft); }
 /* Πίνακας proposals 18 and 19 (BR-TODAY-87): coupons and abandoned carts */

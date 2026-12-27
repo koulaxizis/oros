@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Πίνακας — the Village rows (BR-TODAY-88, OrosTodayVillage v1.0.0)
+// orOS Πίνακας — the Village rows (BR-TODAY-88, OrosTodayVillage v1.1.0)
 // ------------------------------------------------------------
 // Chris 2026-12-23 «Ναι σε όλα» to the Dashboard column of «Το Χωριό ως
 // παιχνίδι της ζωής σου» (rows Λ5–Λ28 marked «το χτίζει το orOS», Λ16
@@ -46,7 +46,7 @@
   "use strict";
 
   // ---------- 1. Pure part ----------
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var FOLDER = "Claude/Κοινό/shared/office";
   var FILE_MAX = 64 * 1024, FILES_MAX = 40, READ_EVERY_MS = 5 * 60000;
   var OLD_FILE_MS = 8 * 86400000;            // the contract: written at least every 7 days
@@ -87,6 +87,12 @@
     return isFinite(t) ? t : 0;
   }
   function bool(v) { return v === true; }
+  var WINGS = ["software", "clients", "sound", "personal", "publishing"];
+  var RESULTS = ["ok", "issues", "failed", "skipped"];
+  var WHO = ["client", "host", "printer", "author", "partner", "shop", "authority", "other"];
+  var READY = ["publish", "send", "upload", "merge", "release"];
+  var STAGES = ["idea", "testing", "public", "paused"];
+  function slugOf(v) { return typeof v === "string" && SLUG_RE.test(v) ? v : ""; }
   function list(v, max) { return Array.isArray(v) ? v.slice(0, max).filter(isObj) : []; }
   // Π68: the thread an item opens. thread_url; a link that names a
   // thread or a session; chan + thread; session; the plain link last.
@@ -112,8 +118,37 @@
     out.waiting = list(o.waiting, 20).map(function (x) {
       return { title: plain(x.title, 120), since: ymd(x.since), kind: KINDS.indexOf(x.kind) >= 0 ? x.kind : "",
                minutes: typeof x.minutes === "number" && x.minutes > 0 && x.minutes < 10000 ? Math.round(x.minutes) : 0,
-               blocks: plain(x.blocks, 120), deadline: ymd(x.deadline), last: bool(x.last_step), link: threadLink(x, chan) };
+               blocks: plain(x.blocks, 120), deadline: ymd(x.deadline), last: bool(x.last_step), link: threadLink(x, chan),
+               checked: when(x.checked), waitsOn: slugOf(x.waits_on) };
     }).filter(function (x) { return x.title; });
+    // The office overview and the one queue (today/office.js, PARITY
+    // P1–P13, P27): the rest of the contract's lists, cleaned the same way.
+    out.wing = WINGS.indexOf(o.wing) >= 0 ? o.wing : "";
+    out.team = list(o.team, 5).map(function (x) { return { role: plain(x.role, 60), job: plain(x.job, 120) }; }).filter(function (x) { return x.role; });
+    out.routines = list(o.routines, 30).map(function (x) {
+      var r = plain(x.result, 10).toLowerCase();
+      return { name: plain(x.name, 120), next: when(x.next), last: when(x.last), result: RESULTS.indexOf(r) >= 0 ? r : "",
+               note: plain(x.note, 120), service: x.service === "it" || x.service === "acc" ? x.service : "", link: threadLink(x, chan) };
+    }).filter(function (x) { return x.name; });
+    out.working = list(o.working, 10).map(function (x) {
+      return { title: plain(x.title, 120), link: threadLink(x, chan), waitsOn: slugOf(x.waits_on) };
+    }).filter(function (x) { return x.title; });
+    out.done = list(o.done, 10).map(function (x) { return { title: plain(x.title, 120), at: ymd(x.at) }; }).filter(function (x) { return x.title; });
+    out.outside = list(o.outside, 20).map(function (x) {
+      return { title: plain(x.title, 120), who: WHO.indexOf(x.who) >= 0 ? x.who : "other", asked: ymd(x.asked), follow: ymd(x.follow_up),
+               deadline: ymd(x.deadline), draft: plain(x.draft, 600), link: threadLink(x, chan), checked: when(x.checked) };
+    }).filter(function (x) { return x.title; });
+    out.ready = list(o.ready, 20).map(function (x) {
+      return { title: plain(x.title, 120), since: ymd(x.since), kind: READY.indexOf(x.kind) >= 0 ? x.kind : "",
+               minutes: typeof x.minutes === "number" && x.minutes > 0 && x.minutes < 10000 ? Math.round(x.minutes) : 0,
+               link: threadLink(x, chan), checked: when(x.checked) };
+    }).filter(function (x) { return x.title; });
+    out.products = list(o.products, 20).map(function (x) {
+      return { name: plain(x.name, 60), stage: STAGES.indexOf(x.stage) >= 0 ? x.stage : "", next: plain(x.next, 120), link: https(x.link) };
+    }).filter(function (x) { return x.name; });
+    out.growth = isObj(o.growth) && /^\d{4}-\d{2}$/.test(o.growth.month || "") ? {
+      month: o.growth.month, verdict: ["go", "wait", "stop"].indexOf(o.growth.verdict) >= 0 ? o.growth.verdict : "",
+      next: (Array.isArray(o.growth.next) ? o.growth.next : []).slice(0, 3).map(function (n) { return plain(n, 120); }).filter(Boolean) } : null;
     out.released = list(o.released, 20).map(function (x) {
       return { name: plain(x.name, 60), version: plain(x.version, 30), date: ymd(x.date), link: https(x.link), site: plain(x.site_version, 30) };
     }).filter(function (x) { return x.name && x.version && x.date; });
@@ -133,11 +168,7 @@
       var k = plain(x.kind, 30).toLowerCase(), tm = /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time) ? x.time : "";
       return { date: ymd(x.date), title: plain(x.title, 120), kind: k, time: tm, link: https(x.link), done: x.done === true };
     }).filter(function (x) { return x.date && x.title; });
-    // routines (CONTRACT-v1): [{ name, next, last, result, note, service? }].
-    out.routines = list(o.routines, 30).map(function (x) {
-      return { name: plain(x.name, 80), next: when(x.next), last: when(x.last), result: ROUTINE_RES.indexOf(x.result) >= 0 ? x.result : "",
-               note: plain(x.note, 120), link: threadLink(x, chan) };
-    }).filter(function (x) { return x.name; });
+    // routines (CONTRACT-v1): parsed above with the rest of the office lists (service kept for the IT and accounts rooms).
     // press (Λ15, CONTRACT-v1 «Press and Instagram»): [{ date, outlet,
     // kind, title, about, link, quote? }], newest first, at most 20.
     out.press = list(o.press, 20).map(function (x) {
@@ -1026,5 +1057,23 @@
     IDS.forEach(function (id) { o[id] = { w: t("w." + id), d: t("d." + id) }; });
     return o;
   }
-  root.OrosTodayVillage = { VERSION: VERSION, core: core, IDS: IDS.slice(), load: load, widget: widget, names: names, t: t };
+  // The office overview and the one queue (today/office.js) read the
+  // same office files through this one reader.
+  function offices() { return office.list; }
+  function officeMissing() { return !!office.missing; }
+  function noteTo(path, text, key) {
+    var G = gateApi();
+    if (!G) return Promise.resolve({ ok: false });
+    return G.note(path, text, key).then(function (r) {
+      if (r && !r.ok && r.why === "stale") {
+        var l = notesRead();
+        l.push({ path: path, text: text, key: key, at: Date.now() });
+        notesWrite(l);
+        return { ok: false, why: "later" };
+      }
+      return r || { ok: false };
+    }, function () { return { ok: false }; });
+  }
+  root.OrosTodayVillage = { VERSION: VERSION, core: core, IDS: IDS.slice(), load: load, widget: widget, names: names, t: t,
+                            offices: offices, officeMissing: officeMissing, readOffice: readOffice, noteTo: noteTo, folder: folder };
 })(typeof window !== "undefined" ? window : globalThis);
