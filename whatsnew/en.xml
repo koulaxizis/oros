@@ -9,6 +9,34 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.39.00: Dashboard: Automations and Notifications</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.39.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: Automations and Notifications.&lt;/b&gt; A new Automations card shows what your automations did on this device in the last 7 days, a bar per day, and each run that went wrong with its rule and why; a tap opens the rule. A Notifications card shows your inbox by source, unread first, and opens the inbox on that source.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.38.01: Layout and Atelier: gradients that fade stay see-through in PDF</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.38.01</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout and Atelier: gradients that fade stay see-through in PDF.&lt;/b&gt; A gradient whose ends fade (stop opacity) now stays transparent in exported PDFs, PDF/X-4 included, instead of covering the picture beneath.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.38.00: Layout and the Assistant: pictures of any kind</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.38.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout and the Assistant: pictures of any kind.&lt;/b&gt; Layout takes .jfif pictures as the JPEG they are, and the Assistant (and Claude through orOS Gate) makes a .jpg, .png or .webp copy of a picture an app does not take. The original stays, and the copy can be undone. The Assistant now tries its own tools before it says it can't do something.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.37.00: Your own API keys on every device</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.37.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Your own API keys on every device.&lt;/b&gt; Your YouTube, Europeana and DPLA keys (Music and Television) and your TMDB key (Shelf) are entered once and reach all your devices, encrypted with your sync passphrase. Removing one removes it everywhere.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.36.01: Claude with orOS behind other windows</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.36.01</guid>
@@ -189,34 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.15.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader starts with the news of the orOS makers.&lt;/b&gt; The folder &lt;code&gt;From the orOS makers&lt;/code&gt; brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;Add the orOS makers' feeds&lt;/code&gt; brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.14.00: Languages for your texts</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.14.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Languages for your texts.&lt;/b&gt; Settings › Language &amp;amp; search › &lt;code&gt;Languages for your texts&lt;/code&gt; adds another language for what orOS does with text on this device. Twenty languages to start (Albanian, Arabic, Bulgarian, Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish, Ukrainian), each with translation. Nothing downloads until you tap &lt;code&gt;Add&lt;/code&gt;, and orOS itself still speaks English and Greek.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Spell checking and text recognition.&lt;/b&gt; Writer checks spelling in 17 more languages, and Scanner &amp;amp; PDF recognises text in 20, from the same list. On orOS USB the browser checks spelling in the languages you add too, from its next start.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keyboards and emoji.&lt;/b&gt; Keyboards for 17 languages on the on-screen keyboard and in Typing Tutor, with practice texts from public-domain literature, and emoji search by name in 20 languages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Read aloud in nine more languages.&lt;/b&gt; Add Spanish, Italian, Portuguese, Romanian, Finnish, Hungarian, Czech, Polish or Albanian, and its natural voice (about 60 MB) reads text in that language on your device, offline. Free for any use. Dictation in the Assistant and Notes can listen in those languages too.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.13.01: orOS Drive 0.12.0 on Android</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.01</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Drive 0.12.0 on Android.&lt;/b&gt; The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.13.00: Claude can replace a file with an uploaded one</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude can replace a file with an uploaded one.&lt;/b&gt; Through orOS Gate, Claude can now put an uploaded file in place of one in its folders, for example a daily summary, instead of making a new copy each time. As with text, the old file goes to the Trash, you are notified, and you can undo it.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.11.00: Atelier: search by meaning, and search your photos</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.11.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Atelier: search by meaning, and search your photos.&lt;/b&gt; When you search templates, icons or a pack, &lt;code&gt;By meaning&lt;/code&gt; also finds what you mean in other words, in Greek or English: &lt;code&gt;γενέθλια παιδιού&lt;/code&gt; finds the birthday invitation, &lt;code&gt;γιορτή&lt;/code&gt; the cake and the balloon. In &lt;code&gt;Uploads&lt;/code&gt;, &lt;code&gt;Search your photos&lt;/code&gt; finds your pictures by what is in them (&lt;code&gt;dog on the beach&lt;/code&gt;, &lt;code&gt;σκύλος στην παραλία&lt;/code&gt;), and the &lt;code&gt;≈&lt;/code&gt; button on a picture shows the photos that look like it. The models are downloaded once, only when you ask (none when you already use Search by meaning in Settings or photo search in Files), and run on this device: nothing you type and none of your photos leave it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: Other style and Greek occasions.&lt;/b&gt; With a design open, &lt;code&gt;Templates&lt;/code&gt; › &lt;code&gt;Styles&lt;/code&gt; gives it a new look in one press: &lt;code&gt;Other style&lt;/code&gt; puts another colour palette and font pair on every page (288 looks, all with Greek letters), or pick one of 24 palettes or 12 font pairs; Undo brings the old look back. The new &lt;code&gt;Greek occasions&lt;/code&gt; category has ten sets for the Greek year, from Easter and Christmas to the vasilopita, 25 March, 28 October, name days, christenings, weddings, Carnival and Clean Monday, each as a post, a story and a printed card, invitation, poster or flyer that look alike.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

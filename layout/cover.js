@@ -17,7 +17,7 @@
 
   var LY = window.LY, A = LY.A, t = LY.t, el = LY.el;
   var CV = window.orosDK.cover;
-  var IMG_EXT = /\.(png|jpe?g|webp|gif)$/i, IMG_MAX = 50 * 1024 * 1024;
+  var IMG_EXT = /\.(png|jpe?g|jpe|jfif|pjpe?g|pjp|webp|gif)$/i, IMG_MAX = 50 * 1024 * 1024;
 
   // device-local, session only (R10): the last size and paper
   var last = { size: "140x210", paper: "u80", bleed: 3, flap: 0 };
