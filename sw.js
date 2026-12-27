@@ -2025,6 +2025,8 @@ var PRECACHE_URLS = [
   "studio/nullfx/runtime/null-fx.js",
   "studio/nullfx/runtime/null-gfx.js",
   "studio/nullfx/runtime/null-node.js",
+  "studio/nullfx/runtime/null-render-worker.js",
+  "studio/nullfx/runtime/null-render.js",
   "studio/nullfx/runtime/null-state.js",
   "studio/nullfx/runtime/null-worklet.js",
   "studio/nullfx/runtime/sfz2null.js",
