@@ -17032,3 +17032,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Why:** Chris 2026-12-24/25: automate every recurring step before the trip (28/12–3/1), card «Τώρα όλα τα Β1–Β11». Study /mnt/project-files/travel-automation/study-2026-12-24.md.
 - **Changes:** stamp.yml + scripts/stamp.js (```stamp block: bump, title, en, el, bible, precache); merge-queue.yml + scripts/merge-queue.js (labels queue / queue-first / hold, issue "Merge queue", dispatches stamp.yml for the new first); live-site-check.yml also on workflow_run of "Bump orOS version" (waits 32 min) and keeps an issue "Live site check fails" while it fails; ci-rerun.yml re-runs failed jobs of Tests / Quality gate once.
 - **Verified:** tests/stamp.test.js; full suite 11962 pass; YAML parsed. Not tested: real Action runs.
+
+### 2026-12-27 — orOS 11.30.02 — Release train news, notes in preflight, Updates feed issue (B3, #1690)
+- **Why:** Chris 2026-12-25 19:43Z card «Τώρα όλα τα Β1–Β11», item Β3: after each release round the Updates feed item, notices and release notes follow without hand work.
+- **Changes:** `releases/train.json` `news` {en, el} required when it names releases; preflight (and dry run) want oros-drive/oros-usb `release-notes/<tag>.md` on main; after the round the train opens one `updates-feed` issue (news EN/EL, links) for the Koulaxizis project, which posts the koulaxizis.gr item and closes it; publish job `issues: write`. Part VIII "Release train" updated.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change.
+- **Verified:** `tests/release-train.test.js` 15/15 (one new), full suite after merging main 11.30.01. Not tested: a real round.

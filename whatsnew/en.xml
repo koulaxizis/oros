@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.30.02: Release news follows by itself</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.02</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Release news follows by itself.&lt;/b&gt; Every new round of orOS releases now carries its news in English and Greek, waits until each part has its release notes, and hands the news on for the koulaxizis.gr Updates feed once it is out.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.30.01: Behind the scenes: fewer manual steps</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.01</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.05.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Three demo songs in Studio.&lt;/b&gt; In Studio's Projects, «Demo songs» opens a trap, a Greek laïko and an ambient song as new projects, to listen to, see how they are made and change. Music made in orOS Studio with NULL JSFX; licence CC BY-NC-SA 4.0 (no commercial use). They open offline too.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.04.02: The media kit shows all five projects</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.04.02</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;The media kit shows all five projects.&lt;/b&gt; On the &lt;a href=&quot;https://useoros.online/media-kit/&quot;&gt;media kit page&lt;/a&gt;, the kit of the projects together now names and shows Soffitta next to orOS, NULL JSFX, Noxpress and Waymark, and Soffitta's own kit has a link.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
