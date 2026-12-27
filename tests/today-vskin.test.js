@@ -109,3 +109,45 @@ test("vskin.js: text only, no network, words in both languages, lazy and wired",
   assert.match(tj, /if \(window\.OrosTodaySkin && typeof window\.OrosTodaySkin\.redraw === "function"\) window\.OrosTodaySkin\.redraw\(\);/);
   assert.match(tj, /if \(info\.sensitive\) return;/, "sensitive apps stay out of the life strip");
 });
+
+test("figures: a look from the id, the same every time; the six winds' states", () => {
+  assert.deepEqual(V.lookOf("oros"), V.lookOf("oros"));
+  const f = V.figure(V.lookOf("oros"));
+  assert.equal(f.rows.length, 16);
+  assert.ok(f.rows.every((r) => r.length === 12));
+  assert.ok(f.rows.join("").split("").every((c) => c === "." || f.C[c]), "every letter has a colour");
+  assert.equal(V.STAFF.length, 6);
+  assert.deepEqual(V.staffState("maistros", 3, 2), { k: "wait", b: "!", n: 2 });
+  assert.equal(V.staffState("ostria", 3, 0).k, "sleep");
+  assert.equal(V.staffState("levantes", 10, 0).k, "desk");
+  assert.equal(V.staffState("garbis", 10, 4).k, "off");
+});
+
+test("the business floor: the office with roles, Γλαρόλυκοι first; role links only to their own project", () => {
+  const a = { p: "bakery", chan: "chan_AAAAAAAAAA", roles: [{ id: "baker", thread: "cmsg_BBBBBBBBBB" }] };
+  const g = { p: "glarolykoi", chan: "", roles: [{ id: "iris", thread: "cmsg_CCCCCCCCCC" }] };
+  assert.equal(V.bizOffice([a, g, { p: "x", roles: [] }]), g);
+  assert.equal(V.bizOffice([a]), a);
+  assert.equal(V.bizOffice([{ p: "x" }]), null);
+  assert.equal(V.roleLink(a, a.roles[0]), "https://claude.ai/code/project/chan_AAAAAAAAAA?thread=cmsg_BBBBBBBBBB");
+  assert.equal(V.roleLink(g, g.roles[0]), "", "no chat id, no link");
+});
+
+test("EXPORT-1: only a Village export of version 1; only known fields, cleaned", () => {
+  assert.equal(V.parseExport("").why, "empty");
+  assert.equal(V.parseExport("{oops").why, "json");
+  assert.equal(V.parseExport(JSON.stringify({ kind: "other", v: 1 })).why, "kind");
+  assert.equal(V.parseExport(JSON.stringify({ kind: "oros-village-export", v: 2 })).why, "version");
+  const r = V.parseExport(JSON.stringify({ kind: "oros-village-export", v: 1, at: "2026-12-27T18:50:00Z",
+    skin: { still: true, theme: "dark", cfg: { decor: false, workFrom: "08:30", workTo: "99:00", money: false, health: true } },
+    house: { settings: { hideLabels: ["Γιατρός", "  x\n y ", 5, ""], ownDay: "13-40", sign: "Ο κάτοχος", quietFrom: "22:00", calm: true, leaveMin: 45, unknown: ["a"] }, decide: { h1: { k: "keep" } } },
+    gl: { trust: { a: 1 }, me: { pause: true } }, hours: 12, run: { id: "r" }, capture: { b: 1 }, evil: "<script>" }));
+  assert.ok(r.ok);
+  assert.deepEqual(r.cfg, { decor: false, from: "08:30" });
+  assert.equal(r.still, true);
+  assert.deepEqual(r.house, { hideLabels: ["Γιατρός", "x y"], calm: true, leaveMin: 45, sign: "Ο κάτοχος", quietFrom: "22:00" });
+  assert.deepEqual(r.local, { run: { id: "r" }, hours: 12, gl: { trust: { a: 1 } }, house: { decide: { h1: { k: "keep" } } } });
+  const v = read("today/vskin.js");
+  assert.match(v, /ta\.value = "";\s+\/\/ the text is not kept anywhere/);
+  assert.doesNotMatch(v, /console\.(log|info|warn|error)\(/, "the pasted text is never logged");
+});
