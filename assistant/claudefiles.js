@@ -39,7 +39,7 @@
                rpp: 1,     // STUDIO-DAW D1: a REAPER project is text (read; Studio opens it as a project)
                wsdl: 1, xsd: 1, xsl: 1, xslt: 1, dtd: 1 };   // MAIL-ZIP: XML API descriptions are text too
   var DOC = { docx: 1, docm: 1, dotx: 1, doc: 1, odt: 1, ott: 1, rtf: 1, pptx: 1, odp: 1, xlsx: 1, xlsm: 1, xls: 1, ods: 1, epub: 1 };
-  var IMAGE = { jpg: 1, jpeg: 1, png: 1, webp: 1, gif: 1, bmp: 1, tif: 1, tiff: 1, heic: 1, avif: 1 };
+  var IMAGE = { jpg: 1, jpeg: 1, jpe: 1, jfif: 1, pjpeg: 1, pjp: 1, png: 1, webp: 1, gif: 1, bmp: 1, tif: 1, tiff: 1, heic: 1, avif: 1 };
   var MEDIA = { wav: 1, mp3: 1, flac: 1, ogg: 1, oga: 1, opus: 1, m4a: 1, aac: 1, aif: 1, aiff: 1, mp4: 1, mov: 1, mkv: 1, webm: 1, avi: 1, m4v: 1 };
 
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
@@ -222,6 +222,30 @@
     if (!want) return bad("mode replace needs if_version: the version files_read or files_list gave for \"" + show(p) + "\".");
     if (want !== cur.v) return bad("\"" + show(p) + "\" changed since that version (now " + cur.v + "). Read it again; nothing was written.");
     return { ok: true, step: { k: "replace", path: p, text: a.text, was: { size: st.size, mtime: st.mtime || 0 }, v: cur.v, trash: trashOf(p, false, now, rnd, 0) } };
+  }
+  // IMG-CONV (Chris 2026-12-26, the Assistant said «I can't convert it»
+  // to a .jfif that Layout refused): files_write with from makes a new
+  // picture file from a picture on the orOS disk, as a JPEG, PNG or WebP
+  // (the kind path's name ends in). The device decodes and encodes it
+  // (assistant.js cfConvert); the original stays as it is, and the new
+  // file is made like an upload (a new file only, never over one).
+  // → { ok, from, type, q } | { ok: false, err }
+  var CONV_TO = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+  var CONV_FROM = { jpg: 1, jpeg: 1, jpe: 1, jfif: 1, pjpeg: 1, pjp: 1, png: 1, webp: 1, gif: 1, bmp: 1, avif: 1, ico: 1 }, CONV_BYTES = 100 * 1048576;
+  function planConvert(a, folders) {
+    a = isObj(a) ? a : {};
+    var p = normPath(a.path), f = normPath(a.from), why = reach(f, folders) || reach(p, folders);
+    if (why) return bad(why);
+    if (a.text !== undefined || a.upload !== undefined) return bad("from makes the file from a picture: give text, upload or from, only one.");
+    if (a.mode != null && a.mode !== "" && a.mode !== "create") return bad("from makes a new file (mode create); the picture it comes from stays as it is.");
+    if (p === f) return bad("path must be a new name (e.g. the same name ending in .jpg); the picture it comes from stays as it is.");
+    var fe = extOf(baseName(f)), te = extOf(baseName(p));
+    if (!CONV_FROM[fe]) return bad("\"" + show(f) + "\" is not a picture orOS can convert (jpg, jfif, png, webp, gif, bmp, avif, ico).");
+    if (!CONV_TO[te]) return bad("path must end in .jpg, .png or .webp: the kind of picture to make.");
+    var e = validName(baseName(p));
+    if (e) return bad(e);
+    var q = typeof a.quality === "number" && a.quality >= 50 && a.quality <= 100 ? Math.round(a.quality) : 92;
+    return { ok: true, from: f, path: p, type: CONV_TO[te], q: q / 100 };
   }
   // GATE-APPEND (Chris 2026-12-05, inbox chat-20261205-3, card «Append και
   // edit»): two modes that need no if_version, so a change Claude leaves
@@ -520,7 +544,7 @@
 
   var api = { imageDpi: imageDpi, printMm: printMm, ROOT: ROOT, TRASH: TRASH, FOLDERS_MAX: FOLDERS_MAX, LIST_MAX: LIST_MAX, DEPTH_MAX: DEPTH_MAX, READ_MAX: READ_MAX, WRITE_BYTES: WRITE_BYTES, PATHS_MAX: PATHS_MAX,
               normPath: normPath, cleanFolders: cleanFolders, secret: secret, reach: reach, kindOf: kindOf, validName: validName, ver: ver, show: show,
-              under: under, pcPath: pcPath, pcTails: pcTails, pcFind: pcFind, page: page, listOut: listOut, planWrite: planWrite, appendable: appendable, APPEND_BYTES: APPEND_BYTES, writeConflict: writeConflict, conflictName: conflictName, planMove: planMove, planDelete: planDelete, run: run, undo: undo };
+              under: under, pcPath: pcPath, pcTails: pcTails, pcFind: pcFind, page: page, listOut: listOut, planWrite: planWrite, planConvert: planConvert, CONV_BYTES: CONV_BYTES, appendable: appendable, APPEND_BYTES: APPEND_BYTES, writeConflict: writeConflict, conflictName: conflictName, planMove: planMove, planDelete: planDelete, run: run, undo: undo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosClaudeFiles = api;
 })(typeof window !== "undefined" ? window : this);

@@ -1091,10 +1091,10 @@
   // .idml, a PDF or SVG pages (Affinity and others). Several SVG files
   // at once become one document, a page each (by file name); other
   // files picked together open one after another.
-  var OPEN_ACCEPT = ".oroslayout,.zip,application/zip,.sla,.gz,.idml,.pdf,.svg,application/json,.json,application/xml,text/xml,application/vnd.adobe.indesign-idml-package,application/pdf,image/svg+xml,image/*,.jpg,.jpeg,.png,.gif,.webp,.tif,.tiff";
+  var OPEN_ACCEPT = ".oroslayout,.zip,application/zip,.sla,.gz,.idml,.pdf,.svg,application/json,.json,application/xml,text/xml,application/vnd.adobe.indesign-idml-package,application/pdf,image/svg+xml,image/*,.jpg,.jpeg,.jfif,.jpe,.png,.gif,.webp,.tif,.tiff";
   function isSvg(f) { return /\.svg$/i.test(f.name || "") || f.type === "image/svg+xml"; }
   function isPdf(f) { return /\.pdf$/i.test(f.name || "") || f.type === "application/pdf"; }
-  function isPicture(f) { return /\.(jpe?g|png|gif|webp|bmp|tiff?)$/i.test(f.name || "") || /^image\/(jpeg|png|gif|webp|bmp|tiff)$/.test(f.type || ""); }
+  function isPicture(f) { return /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|gif|webp|bmp|tiff?)$/i.test(f.name || "") || /^image\/(jpeg|png|gif|webp|bmp|tiff)$/.test(f.type || ""); }
   function importPackage() {
     var dlg = LY.dialogHost();
     var pick = dlg && typeof dlg.openFiles === "function" ? dlg.openFiles(OPEN_ACCEPT) : new Promise(function (resolve) {
@@ -1786,7 +1786,7 @@
   // Rebuild a print PDF: the PDF (its trim box) and, picked with it,
   // the original pictures and texts → a NEW document that looks like
   // the PDF, then the report of what landed where it was.
-  var REBUILD_ACCEPT = ".pdf,application/pdf,image/*,.jpg,.jpeg,.png,.webp,.tif,.tiff,.txt,.md,.html,.htm,.af";
+  var REBUILD_ACCEPT = ".pdf,application/pdf,image/*,.jpg,.jpeg,.jfif,.jpe,.png,.webp,.tif,.tiff,.txt,.md,.html,.htm,.af";
   var rebuilding = false;
   function rebuildPdf() {
     var RB = window.LY_REBUILD, dlg = LY.dialogHost();

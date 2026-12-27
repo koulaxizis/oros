@@ -9,6 +9,20 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.38.01: Layout and Atelier: gradients that fade stay see-through in PDF</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.38.01</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout and Atelier: gradients that fade stay see-through in PDF.&lt;/b&gt; A gradient whose ends fade (stop opacity) now stays transparent in exported PDFs, PDF/X-4 included, instead of covering the picture beneath.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.38.00: Layout and the Assistant: pictures of any kind</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.38.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout and the Assistant: pictures of any kind.&lt;/b&gt; Layout takes .jfif pictures as the JPEG they are, and the Assistant (and Claude through orOS Gate) makes a .jpg, .png or .webp copy of a picture an app does not take. The original stays, and the copy can be undone. The Assistant now tries its own tools before it says it can't do something.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.37.00: Your own API keys on every device</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.37.00</guid>
@@ -203,20 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.14.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Languages for your texts.&lt;/b&gt; Settings › Language &amp;amp; search › &lt;code&gt;Languages for your texts&lt;/code&gt; adds another language for what orOS does with text on this device. Twenty languages to start (Albanian, Arabic, Bulgarian, Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish, Ukrainian), each with translation. Nothing downloads until you tap &lt;code&gt;Add&lt;/code&gt;, and orOS itself still speaks English and Greek.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Spell checking and text recognition.&lt;/b&gt; Writer checks spelling in 17 more languages, and Scanner &amp;amp; PDF recognises text in 20, from the same list. On orOS USB the browser checks spelling in the languages you add too, from its next start.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keyboards and emoji.&lt;/b&gt; Keyboards for 17 languages on the on-screen keyboard and in Typing Tutor, with practice texts from public-domain literature, and emoji search by name in 20 languages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Read aloud in nine more languages.&lt;/b&gt; Add Spanish, Italian, Portuguese, Romanian, Finnish, Hungarian, Czech, Polish or Albanian, and its natural voice (about 60 MB) reads text in that language on your device, offline. Free for any use. Dictation in the Assistant and Notes can listen in those languages too.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.13.01: orOS Drive 0.12.0 on Android</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.01</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Drive 0.12.0 on Android.&lt;/b&gt; The orOS Drive app (Android, also in our F-Droid repo) moves to Drive 0.12.0: orOS sees which files a device is still uploading and can ask for one first (Files › Drive shows the queue).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.13.00: Claude can replace a file with an uploaded one</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.13.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude can replace a file with an uploaded one.&lt;/b&gt; Through orOS Gate, Claude can now put an uploaded file in place of one in its folders, for example a daily summary, instead of making a new copy each time. As with text, the old file goes to the Trash, you are notified, and you can undo it.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
