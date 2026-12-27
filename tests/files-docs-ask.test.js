@@ -152,3 +152,64 @@ test("E3 wiring: the Assistant checks Claude again, the shell never reads a lock
   assert.match(sh, /window\.orosDocsPassages = function[\s\S]{0,120}appLockSet\("files"\)/);
   assert.match(fl, /openPreview\(p, null, isFinite\(pg\) && pg > 1 \? \{ page: Math\.floor\(pg\) \} : undefined\)/);
 });
+
+// ---------- E4: notice deadlines, renewal by itself, warranty months ----------
+const Tx = require("../files/docs-text.js");
+const raw4 = (docs) => ({ v: 1, types: [], tags: [], corr: [], tombs: {}, docs });
+
+test("E4 notice date: the end date less days or months, the month's last day kept", () => {
+  assert.equal(Dd.noticeDate({ ex: "2027-01-31", x: { nt: { n: 2, u: "m" } } }), "2026-11-30");
+  assert.equal(Dd.noticeDate({ ex: "2027-03-31", x: { nt: { n: 1, u: "m" } } }), "2027-02-28");
+  assert.equal(Dd.noticeDate({ ex: "2027-01-31", x: { nt: { n: 30, u: "d" } } }), "2027-01-01");
+  assert.equal(Dd.noticeDate({ x: { nt: { n: 2, u: "m" } } }), "", "no end date, no deadline");
+  assert.equal(Dd.noticeDate({ ex: "2027-01-31", x: { nt: { n: 0, u: "m" } } }), "");
+  assert.equal(Dd.noticeDate({ ex: "2027-01-31", x: { nt: { n: 2, u: "y" } } }), "");
+  assert.equal(Dd.warrantyEnd("2026-02-28", 24), "2028-02-28");
+  assert.equal(Dd.warrantyEnd("2024-02-29", 12), "2025-02-28");
+  assert.equal(Dd.warrantyMonths({ x: { wm: 24 } }), 24);
+  assert.equal(Dd.warrantyMonths({ x: { wm: 999 } }), 0);
+});
+
+test("E4 alerts: the notice deadline at 30, 7 and 0 days, a renewal said as one, Garage not twice", () => {
+  const d = { id: "d-c", m: 1, t: "Internet contract", tg: [], ln: [], ex: "2027-01-31", x: { nt: { n: 2, u: "m" }, ar: 1 } };
+  const r = raw4([d]);
+  let a = Dd.alerts(r, "2026-11-23");
+  assert.deepEqual(a.map((x) => [x.kind, x.date, x.left, x.step]), [["nt", "2026-11-30", 7, 7]]);
+  assert.equal(Dd.alertLine(a[0], r, "en"), "Internet contract: last day to give notice in 7 days (2026-11-30)");
+  assert.equal(Dd.alertLine(a[0], r, "el"), "Internet contract: τελευταία μέρα για καταγγελία σε 7 μέρες (2026-11-30)");
+  a = Dd.alerts(r, "2026-11-30");
+  assert.equal(Dd.alertLine(a[0], r, "en"), "Internet contract: last day to give notice is today");
+  a = Dd.alerts(r, "2027-01-24");
+  assert.deepEqual(a.map((x) => x.kind), ["ex"]);
+  assert.equal(Dd.alertLine(a[0], r, "en"), "Internet contract renews by itself in 7 days");
+  const feed = Dd.feedRows(r, "en").map((x) => [x.day, x.title]);
+  assert.deepEqual(feed, [["2027-01-31", "Internet contract renews"], ["2026-11-30", "Internet contract: last day to give notice"]]);
+  // a Garage renewal with the same date, linked: only Garage says it
+  const car = { id: "d-k", m: 1, t: "KTEO", tg: [], ln: [{ a: "garage", r: "rn1", t: "KTEO" }], ex: "2027-01-31" };
+  const garage = { vehicles: [{ id: "v1" }], renewals: [{ id: "rn1", v: "v1", exp: "2027-01-31" }] };
+  assert.equal(Dd.alerts(raw4([car]), "2027-01-24", { garage }).length, 0);
+  assert.equal(Dd.alerts(raw4([car]), "2027-01-24", { garage: { renewals: [{ id: "rn1", v: "v1", exp: "2027-02-01" }] } }).length, 1, "another date is still said");
+  assert.equal(Dd.alerts(raw4([car]), "2027-01-24").length, 1);
+  const byCar = Object.assign({}, car, { ln: [{ a: "garage", r: "v1" }] });
+  assert.equal(Dd.alerts(raw4([byCar]), "2027-01-24", { garage }).length, 0, "linked to the vehicle of that renewal");
+});
+
+test("E4 the text suggests the notice period, renewal and the warranty", () => {
+  const f = (s) => Tx.deadlines(D.fold(s));
+  assert.deepEqual(f("Either party may cancel with two months notice before the end date. The contract renews automatically."), { nt: { n: 2, u: "m" }, ar: 1 });
+  assert.deepEqual(f("Η σύμβαση ανανεώνεται σιωπηρά. Καταγγελία τουλάχιστον 30 ημέρες πριν τη λήξη."), { nt: { n: 30, u: "d" }, ar: 1 });
+  assert.deepEqual(f("Εγγύηση 2 έτη από την αγορά"), { wm: 24 });
+  assert.deepEqual(f("Warranty: 24 months"), { wm: 24 });
+  assert.deepEqual(f("Pay within 30 days."), {}, "a period with no word about notice is no notice");
+  const g = Tx.suggest("Contract. Cancel with 1 month notice. Auto-renew.", { v: 1, docs: [], types: [], tags: [], corr: [], tombs: {} }, { today: "2026-12-27", lang: "en" });
+  assert.deepEqual([g.nt, g.ar], [{ n: 1, u: "m" }, 1]);
+});
+
+test("E4 wiring: Today dates the notice, the shell gives Garage, the form keeps x", () => {
+  const today = read("files/today.js"), sh = read("shell.js"), dj = read("files/docs.js");
+  assert.match(today, /a\.kind === "ex" \|\| a\.kind === "nt"/);
+  assert.match(today, /keys: \[KEY, "oros-garage-data"\]/);
+  assert.match(sh, /D\.alerts\(raw, today, \{ garage: garage \}\)/);
+  assert.match(dj, /if \(nt\) next\.x\.nt = nt; else delete next\.x\.nt;/);
+  assert.match(dj, /if \(fEx\.value && fEx\.value !== lastWarranty\) return;/);
+});

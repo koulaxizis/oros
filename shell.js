@@ -3796,7 +3796,9 @@
     if (!(N && typeof N.emit === "function")) return;
     if (todayAbsorbs("files")) return;                  // said in today's summary
     var today = sysYmd();
-    var all = D.alerts(raw, today);
+    var garage = null;                                  // DOCS-ASK E4: Garage says its own renewals
+    try { garage = JSON.parse(localStorage.getItem("oros-garage-data")); } catch (e) { garage = null; }
+    var all = D.alerts(raw, today, { garage: garage });
     var fresh = D.toNotify(all, notified);
     try { localStorage.setItem(D.NOTIFIED_KEY, JSON.stringify(D.nextNotified(all, fresh, notified))); } catch (e) {}
     if (!fresh.length) return;

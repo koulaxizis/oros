@@ -242,6 +242,35 @@
     return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
   }
 
+  // DOCS-ASK E4: deadlines a contract or policy states, on the folded
+  // text: a notice period ("two months' notice", or the Greek words for
+  // notice and months before the end), renewal by itself, and a warranty's months or years.
+  var NUMS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12,
+               "\u03b5\u03bd\u03b1": 1, "\u03bc\u03b9\u03b1": 1, "\u03b5\u03bd\u03b1\u03bd": 1, "\u03b4\u03c5\u03bf": 2, "\u03c4\u03c1\u03b5\u03b9\u03c2": 3, "\u03c4\u03c1\u03b9\u03b1": 3, "\u03c4\u03b5\u03c3\u03c3\u03b5\u03c1\u03b9\u03c2": 4, "\u03c4\u03b5\u03c3\u03c3\u03b5\u03c1\u03b1": 4, "\u03c0\u03b5\u03bd\u03c4\u03b5": 5, "\u03b5\u03be\u03b9": 6, "\u03b4\u03c9\u03b4\u03b5\u03ba\u03b1": 12 };
+  var NUM_RE = "(\\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|twelve|\u03b5\u03bd\u03b1|\u03bc\u03b9\u03b1|\u03b5\u03bd\u03b1\u03bd|\u03b4\u03c5\u03bf|\u03c4\u03c1\u03b5\u03b9\u03c2|\u03c4\u03c1\u03b9\u03b1|\u03c4\u03b5\u03c3\u03c3\u03b5\u03c1\u03b9\u03c2|\u03c4\u03b5\u03c3\u03c3\u03b5\u03c1\u03b1|\u03c0\u03b5\u03bd\u03c4\u03b5|\u03b5\u03be\u03b9|\u03b4\u03c9\u03b4\u03b5\u03ba\u03b1)";
+  var DAY_RE = "(days?|\u03b7\u03bc\u03b5\u03c1[\u03b1-\u03c9]*|\u03bc\u03b5\u03c1[\u03b1-\u03c9]*)", MONTH_RE = "(months?|\u03bc\u03b7\u03bd[\u03b1-\u03c9]*)", YEAR_RE = "(years?|\u03b5\u03c4[\u03b1-\u03c9]*|\u03c7\u03c1\u03bf\u03bd[\u03b1-\u03c9]*)";
+  var NOTICE_KEYS = /notice|cancel|terminat|\u03ba\u03b1\u03c4\u03b1\u03b3\u03b3\u03b5\u03bb|\u03c0\u03c1\u03bf\u03b5\u03b9\u03b4\u03bf\u03c0\u03bf\u03b9\u03b7\u03c3|\u03c0\u03c1\u03bf\u03b8\u03b5\u03c3\u03bc\u03b9\u03b1 \u03ba\u03b1\u03c4\u03b1\u03b3\u03b3\u03b5\u03bb/;
+  var RENEW_RE = /renews? (itself )?automatically|automatic(ally)? renew|auto-?renew|tacit(ly)? renew|\u03b1\u03bd\u03b1\u03bd\u03b5\u03c9\u03bd\u03b5\u03c4\u03b1\u03b9 (\u03c3\u03b9\u03c9\u03c0\u03b7\u03c1\u03b1|\u03b1\u03c5\u03c4\u03bf\u03bc\u03b1\u03c4\u03b1)|\u03b1\u03c5\u03c4\u03bf\u03bc\u03b1\u03c4\u03b7 \u03b1\u03bd\u03b1\u03bd\u03b5\u03c9\u03c3\u03b7|\u03c3\u03b9\u03c9\u03c0\u03b7\u03c1\u03b7 \u03b1\u03bd\u03b1\u03bd\u03b5\u03c9\u03c3\u03b7/;
+  var WARRANTY_RE = new RegExp("(warranty|guarantee|\u03b5\u03b3\u03b3\u03c5\u03b7\u03c3\u03b7)[^.\\n]{0,40}?" + NUM_RE + "\\s*(" + MONTH_RE.slice(1, -1) + "|" + YEAR_RE.slice(1, -1) + ")");
+  function numOf(w) { var n = Number(w); return isFinite(n) ? n : NUMS[w] || 0; }
+  function deadlines(f) {
+    var out = {};
+    var unit = new RegExp(NUM_RE + "\\s*(" + DAY_RE.slice(1, -1) + "|" + MONTH_RE.slice(1, -1) + ")", "g"), m;
+    while ((m = unit.exec(f))) {
+      var around = f.slice(Math.max(0, m.index - 90), m.index + m[0].length + 60);
+      if (!NOTICE_KEYS.test(around)) continue;
+      var n = numOf(m[1]), u = new RegExp("^" + MONTH_RE).test(m[2]) ? "m" : "d";
+      if (n >= 1 && n <= (u === "m" ? 60 : 1830)) { out.nt = { n: n, u: u }; break; }
+    }
+    if (RENEW_RE.test(f)) out.ar = 1;
+    var w = WARRANTY_RE.exec(f);
+    if (w) {
+      var wn = numOf(w[2]), months = new RegExp("^" + YEAR_RE).test(w[3]) ? wn * 12 : wn;
+      if (months >= 1 && months <= 240) out.wm = months;
+    }
+    return out;
+  }
+
   function suggest(text, s, opts) {
     opts = opts || {};
     s = CORE.norm(s);
@@ -274,10 +303,14 @@
       if (!cur) am.some(function (a) { if (a.cur) { cur = a.cur; return true; } return false; });
       if (cur) out.cur = cur;
     }
+    var dl = deadlines(f);
+    if (dl.nt) out.nt = dl.nt;
+    if (dl.ar) out.ar = 1;
+    if (dl.wm) out.wm = dl.wm;
     return out;
   }
 
-  var API = { MAX_TEXT: MAX_TEXT, clean: clean, pages: pages, hasPages: hasPages, pageAt: pageAt, findPage: findPage, withHeads: withHeads, dates: dates, amounts: amounts, suggest: suggest };
+  var API = { MAX_TEXT: MAX_TEXT, clean: clean, pages: pages, hasPages: hasPages, pageAt: pageAt, findPage: findPage, withHeads: withHeads, dates: dates, amounts: amounts, deadlines: deadlines, suggest: suggest };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.OrosDocsText = API;
 })(this);

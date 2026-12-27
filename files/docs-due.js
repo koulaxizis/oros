@@ -8,6 +8,10 @@
 // Documents view itself. Small on purpose: the shell loads it at boot,
 // docs-core.js only loads with the Documents place.
 //
+//   E4: notice deadlines (x.nt) 30 / 7 / 0 days ahead too (kind "nt"),
+//   an end date that renews by itself (x.ar) said as a renewal, and an
+//   expiry Garage already reminds of (linked renewal, same date) left
+//   out: alerts(raw, today, { garage }).
 //   alerts(raw, today)   expiry dates 30 / 7 / 0 days ahead (and up to
 //                        7 days late, so a closed orOS catches up) and
 //                        keep-until dates that passed in the last 7 days.
@@ -49,6 +53,12 @@
       ex0: "{t} expires today", exPast: "{t} expired {n} days ago", exPast1: "{t} expired yesterday",
       kp: "{t}: kept long enough (until {d})",
       feedEx: "{t} expires", feedKp: "{t}: keep until",
+      arIn: "{t} renews by itself in {n} days", ar1: "{t} renews by itself tomorrow", ar0: "{t} renews by itself today",
+      arPast: "{t} renewed by itself {n} days ago", arPast1: "{t} renewed by itself yesterday",
+      ntIn: "{t}: last day to give notice in {n} days ({d})", nt1: "{t}: last day to give notice is tomorrow",
+      nt0: "{t}: last day to give notice is today", ntPast: "{t}: the last day to give notice was {n} days ago",
+      ntPast1: "{t}: the last day to give notice was yesterday",
+      feedAr: "{t} renews", feedNt: "{t}: last day to give notice",
       doc: "A document", "ty-medical": "A medical document", "ty-id": "An ID or passport", pv: "A private document",
       sDoc: "Document", sTags: "Tags", sFrom: "From", sAmt: "Amount", sEx: "Expires", sKp: "Keep until",
       sForever: "for ever", sNote: "Note", sFile: "File", sText: "Text",
@@ -61,6 +71,12 @@
       ex0: "{t}: λήγει σήμερα", exPast: "{t}: έληξε πριν από {n} μέρες", exPast1: "{t}: έληξε χθες",
       kp: "{t}: φυλάχτηκε αρκετά (έως {d})",
       feedEx: "{t}: λήξη", feedKp: "{t}: κράτα έως",
+      arIn: "{t}: ανανεώνεται μόνο του σε {n} μέρες", ar1: "{t}: ανανεώνεται μόνο του αύριο", ar0: "{t}: ανανεώνεται μόνο του σήμερα",
+      arPast: "{t}: ανανεώθηκε μόνο του πριν από {n} μέρες", arPast1: "{t}: ανανεώθηκε μόνο του χθες",
+      ntIn: "{t}: τελευταία μέρα για καταγγελία σε {n} μέρες ({d})", nt1: "{t}: τελευταία μέρα για καταγγελία αύριο",
+      nt0: "{t}: τελευταία μέρα για καταγγελία σήμερα", ntPast: "{t}: η τελευταία μέρα για καταγγελία ήταν πριν από {n} μέρες",
+      ntPast1: "{t}: η τελευταία μέρα για καταγγελία ήταν χθες",
+      feedAr: "{t}: ανανέωση", feedNt: "{t}: τελευταία μέρα καταγγελίας",
       doc: "Ένα έγγραφο", "ty-medical": "Ένα ιατρικό έγγραφο",
       "ty-id": "Μια ταυτότητα ή διαβατήριο", pv: "Ένα ιδιωτικό έγγραφο",
       sDoc: "Έγγραφο", sTags: "Ετικέτες", sFrom: "Από", sAmt: "Ποσό", sEx: "Λήγει", sKp: "Κράτα έως",
@@ -119,16 +135,67 @@
     return p.slice(p.lastIndexOf("/") + 1) || T.doc;
   }
 
+  // DOCS-ASK E4 (deadlines): in the row's x bag, x.nt = { n, u: "d"|"m" }
+  // the notice period before the end date (ex), x.ar = 1 renews by
+  // itself, x.wm = warranty months (the form fills ex from the date).
+  function notice(d) {
+    var nt = isObj(d) && isObj(d.x) ? d.x.nt : null;
+    if (!isObj(nt) || (nt.u !== "d" && nt.u !== "m")) return null;
+    var n = Number(nt.n);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 1 || n > (nt.u === "m" ? 60 : 1830)) return null;
+    return { n: n, u: nt.u };
+  }
+  function renews(d) { return !!(isObj(d) && isObj(d.x) && d.x.ar === 1); }
+  function warrantyMonths(d) {
+    var w = isObj(d) && isObj(d.x) ? Number(d.x.wm) : NaN;
+    return isFinite(w) && Math.floor(w) === w && w >= 1 && w <= 240 ? w : 0;
+  }
+  function ymdOf(t) { var x = new Date(t); return x.getUTCFullYear() + "-" + ("0" + (x.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + x.getUTCDate()).slice(-2); }
+  // date ± months, the day kept or the month's last day (31 Mar − 1 m = 28/29 Feb).
+  function addMonths(date, n) {
+    if (!okDate(date)) return "";
+    var m = DATE_RE.exec(date), y = +m[1], mo = +m[2] - 1 + n, day = +m[3];
+    var ty = y + Math.floor(mo / 12), tm = ((mo % 12) + 12) % 12;
+    var last = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+    return ymdOf(Date.UTC(ty, tm, Math.min(day, last)));
+  }
+  // The last day to give notice: the end date less the notice period.
+  function noticeDate(d) {
+    var nt = notice(d);
+    if (!nt || !okDate(d.ex)) return "";
+    return nt.u === "m" ? addMonths(d.ex, -nt.n) : ymdOf(utc(d.ex) - nt.n * DAY);
+  }
+  // The end of a warranty: the document date plus its months.
+  function warrantyEnd(date, months) { return months >= 1 ? addMonths(date, months) : ""; }
+  // E4: Garage already reminds of a renewal it holds: a document linked
+  // to that renewal (or to its vehicle) with the same end date is not
+  // announced twice. garage = the oros-garage-data slice.
+  function garageSame(d, garage) {
+    if (!isObj(garage) || !Array.isArray(garage.renewals) || !okDate(d.ex)) return false;
+    var ids = (Array.isArray(d.ln) ? d.ln : []).filter(function (l) { return isObj(l) && l.a === "garage" && typeof l.r === "string"; })
+      .map(function (l) { return l.r; });
+    if (!ids.length) return false;
+    return garage.renewals.some(function (r) {
+      return isObj(r) && r.exp === d.ex && (ids.indexOf(r.id) !== -1 || ids.indexOf(r.v) !== -1);
+    });
+  }
+
   function stepFor(left) {
     for (var i = STEPS.length - 1; i >= 0; i--) if (left <= STEPS[i]) return STEPS[i];
     return null;
   }
 
-  function alerts(raw, today) {
+  // o { garage }: Garage's slice, so its renewals are not said twice.
+  function alerts(raw, today, o) {
     if (!okDate(today)) return [];
-    var out = [];
+    var out = [], garage = isObj(o) ? o.garage : null;
     docs(raw).forEach(function (d) {
-      if (okDate(d.ex)) {
+      var nd = noticeDate(d);
+      if (nd) {
+        var nl = dayDiff(today, nd);
+        if (nl <= STEPS[0] && nl >= -LATE) out.push({ key: "nt:" + d.id + ":" + nd, id: d.id, kind: "nt", date: nd, left: nl, step: stepFor(nl) });
+      }
+      if (okDate(d.ex) && !garageSame(d, garage)) {
         var left = dayDiff(today, d.ex);
         if (left <= STEPS[0] && left >= -LATE) {
           out.push({ key: "ex:" + d.id + ":" + d.ex, id: d.id, kind: "ex", date: d.ex, left: left, step: stepFor(left) });
@@ -164,6 +231,20 @@
     var T = table(lang), d = find(raw, a.id);
     var t = d ? nameOf(raw, d, lang) : T.doc;
     if (a.kind === "kp") return fill(T.kp, { t: t, d: a.date });
+    if (a.kind === "nt") {
+      if (a.left > 1) return fill(T.ntIn, { t: t, n: a.left, d: a.date });
+      if (a.left === 1) return fill(T.nt1, { t: t });
+      if (a.left === 0) return fill(T.nt0, { t: t });
+      if (a.left === -1) return fill(T.ntPast1, { t: t });
+      return fill(T.ntPast, { t: t, n: -a.left });
+    }
+    if (d && renews(d)) {
+      if (a.left > 1) return fill(T.arIn, { t: t, n: a.left });
+      if (a.left === 1) return fill(T.ar1, { t: t });
+      if (a.left === 0) return fill(T.ar0, { t: t });
+      if (a.left === -1) return fill(T.arPast1, { t: t });
+      return fill(T.arPast, { t: t, n: -a.left });
+    }
     if (a.left > 1) return fill(T.exIn, { t: t, n: a.left });
     if (a.left === 1) return fill(T.ex1, { t: t });
     if (a.left === 0) return fill(T.ex0, { t: t });
@@ -175,7 +256,9 @@
     var T = table(lang), out = [];
     docs(raw).forEach(function (d) {
       var t = nameOf(raw, d, lang);
-      if (okDate(d.ex)) out.push({ day: d.ex, id: d.id, key: "ex" + d.id, title: fill(T.feedEx, { t: t }) });
+      if (okDate(d.ex)) out.push({ day: d.ex, id: d.id, key: "ex" + d.id, title: fill(renews(d) ? T.feedAr : T.feedEx, { t: t }) });
+      var nd = noticeDate(d);
+      if (nd) out.push({ day: nd, id: d.id, key: "nt" + d.id, title: fill(T.feedNt, { t: t }) });
       if (okDate(d.kp)) out.push({ day: d.kp, id: d.id, key: "kp" + d.id, title: fill(T.feedKp, { t: t }) });
     });
     return out;
@@ -284,7 +367,9 @@
   }
 
   var API = {
-    VERSION: "1.2.0",
+    VERSION: "1.3.0",
+    notice: notice, renews: renews, warrantyMonths: warrantyMonths, addMonths: addMonths, noticeDate: noticeDate,
+    warrantyEnd: warrantyEnd, garageSame: garageSame,
     KEY: KEY, PREFS_KEY: PREFS_KEY, NOTIFIED_KEY: NOTIFIED_KEY, STEPS: STEPS.slice(),
     docs: docs, isPrivate: isPrivate, isSensitive: isSensitive, nameOf: nameOf,
     alerts: alerts, toNotify: toNotify, nextNotified: nextNotified, alertLine: alertLine,

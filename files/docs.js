@@ -104,6 +104,15 @@
       "doc.tx.openAt":    "Open at this page",
       "doc.f.sens":       "Sensitive: never to an AI",
       "doc.f.sensHint":   "Stays out of the Assistant, Claude and orOS Gate. Medical and ID documents always are.",
+      "doc.f.warranty":   "Warranty, months",
+      "doc.f.warrantyHint": "With the document date, it fills in Expires.",
+      "doc.f.notice":     "Notice to cancel",
+      "doc.f.noticeN":    "How long before it ends",
+      "doc.f.days":       "days before the end",
+      "doc.f.months":     "months before the end",
+      "doc.f.renews":     "Renews by itself unless you cancel",
+      "doc.f.noticeOn":   "Last day to give notice: {date}. orOS reminds you 30 and 7 days before and on the day.",
+      "doc.f.noticeNoEx": "Fill in Expires (the end date) to count the last day to give notice.",
       "doc.ask":          "Ask the documents",
       "doc.ask.title":    "Ask your documents",
       "doc.ask.ph":       "For example: When can I cancel the electricity contract?",
@@ -146,6 +155,10 @@
       "doc.sg.use":       "Fill in",
       "doc.sg.hint":      "Fills only the empty fields.",
       "doc.sg.expires":   "expires {date}",
+      "doc.sg.noticeD":   "notice {n} days before the end",
+      "doc.sg.noticeM":   "notice {n} months before the end",
+      "doc.sg.renews":    "renews by itself",
+      "doc.sg.warranty":  "warranty {n} months",
       "doc.all.read":     "Read the text of all documents",
       "doc.all.stop":     "Stop reading texts",
       "doc.all.job":      "Reading texts: {i} of {n}",
@@ -300,6 +313,15 @@
       "doc.tx.openAt":    "Άνοιγμα σε αυτή τη σελίδα",
       "doc.f.sens":       "Ευαίσθητο: ποτέ σε AI",
       "doc.f.sensHint":   "Μένει έξω από τον Βοηθό, το Claude και το orOS Gate. Τα ιατρικά και τα έγγραφα ταυτότητας μένουν πάντα.",
+      "doc.f.warranty":   "Εγγύηση, μήνες",
+      "doc.f.warrantyHint": "Με την ημερομηνία του εγγράφου, συμπληρώνει τη Λήξη.",
+      "doc.f.notice":     "Προθεσμία καταγγελίας",
+      "doc.f.noticeN":    "Πόσο πριν τη λήξη",
+      "doc.f.days":       "μέρες πριν τη λήξη",
+      "doc.f.months":     "μήνες πριν τη λήξη",
+      "doc.f.renews":     "Ανανεώνεται μόνο του αν δεν το καταγγείλεις",
+      "doc.f.noticeOn":   "Τελευταία μέρα για καταγγελία: {date}. Το orOS σού το θυμίζει 30 και 7 μέρες πριν και την ίδια μέρα.",
+      "doc.f.noticeNoEx": "Συμπλήρωσε τη Λήξη (την ημερομηνία που τελειώνει) για να μετρηθεί η τελευταία μέρα καταγγελίας.",
       "doc.ask":          "Ρώτα τα έγγραφα",
       "doc.ask.title":    "Ρώτα τα έγγραφά σου",
       "doc.ask.ph":       "Για παράδειγμα: Πότε μπορώ να καταγγείλω το συμβόλαιο του ρεύματος;",
@@ -342,6 +364,10 @@
       "doc.sg.use":       "Συμπλήρωση",
       "doc.sg.hint":      "Συμπληρώνει μόνο τα κενά πεδία.",
       "doc.sg.expires":   "λήγει {date}",
+      "doc.sg.noticeD":   "καταγγελία {n} μέρες πριν τη λήξη",
+      "doc.sg.noticeM":   "καταγγελία {n} μήνες πριν τη λήξη",
+      "doc.sg.renews":    "ανανεώνεται μόνο του",
+      "doc.sg.warranty":  "εγγύηση {n} μήνες",
       "doc.all.read":     "Ανάγνωση κειμένου όλων των εγγράφων",
       "doc.all.stop":     "Διακοπή ανάγνωσης κειμένων",
       "doc.all.job":      "Ανάγνωση κειμένων: {i} από {n}",
@@ -1340,6 +1366,65 @@
     var fEx = input("date", d.ex || "");
     form.appendChild(field(t("doc.f.expires"), fEx));
 
+    // DOCS-ASK E4: warranty months (fill in Expires), the notice period
+    // before the end date and renewal by itself, in the row's x bag.
+    var D0 = due(), x0 = d.x || {};
+    var fWm = input("number", D0 && D0.warrantyMonths(d) ? String(D0.warrantyMonths(d)) : "", { min: "1", max: "240", step: "1", inputmode: "numeric" });
+    var wmField = field(t("doc.f.warranty"), fWm);
+    wmField.appendChild(el("small", "doc-hint", t("doc.f.warrantyHint")));
+    form.appendChild(wmField);
+    var lastWarranty = "";
+    function fillWarranty() {
+      var D = due(), n = Number(fWm.value);
+      if (!D || !fDate.value || !(n >= 1 && n <= 240) || Math.floor(n) !== n) return;
+      if (fEx.value && fEx.value !== lastWarranty) return;          // a date the person set stays
+      lastWarranty = fEx.value = D.warrantyEnd(fDate.value, n);
+      paintNotice();
+    }
+    fWm.addEventListener("change", fillWarranty);
+    fDate.addEventListener("change", function () { if (fWm.value && (!fEx.value || fEx.value === lastWarranty)) fillWarranty(); });
+
+    var ntNow = D0 ? D0.notice(d) : null;
+    var ntWrap = el("div", "doc-field wide doc-notice");
+    ntWrap.appendChild(el("span", "doc-lbl", t("doc.f.notice")));
+    var ntRow = el("div", "doc-nt-row");
+    var fNtN = input("number", ntNow ? String(ntNow.n) : "", { min: "1", max: "1830", step: "1", inputmode: "numeric", "aria-label": t("doc.f.noticeN") });
+    var fNtU = el("select");
+    fNtU.setAttribute("aria-label", t("doc.f.noticeN"));
+    [["m", t("doc.f.months")], ["d", t("doc.f.days")]].forEach(function (o) {
+      var op = el("option", "", o[1]);
+      op.value = o[0];
+      fNtU.appendChild(op);
+    });
+    fNtU.value = ntNow ? ntNow.u : "m";
+    ntRow.appendChild(fNtN);
+    ntRow.appendChild(fNtU);
+    ntWrap.appendChild(ntRow);
+    var renLbl = el("label", "doc-check");
+    var fAr = input("checkbox");
+    fAr.checked = x0.ar === 1;
+    renLbl.appendChild(fAr);
+    renLbl.appendChild(el("span", "", t("doc.f.renews")));
+    ntWrap.appendChild(renLbl);
+    var ntHint = el("small", "doc-hint");
+    ntWrap.appendChild(ntHint);
+    form.appendChild(ntWrap);
+    function noticeVal() {
+      var n = Number(fNtN.value);
+      return fNtN.value !== "" && Math.floor(n) === n && n >= 1 && n <= (fNtU.value === "m" ? 60 : 1830) ? { n: n, u: fNtU.value === "d" ? "d" : "m" } : null;
+    }
+    function paintNotice() {
+      var D = due(), nt = noticeVal();
+      if (!nt || !D) { ntHint.textContent = ""; ntHint.hidden = true; return; }
+      var nd = fEx.value ? D.noticeDate({ ex: fEx.value, x: { nt: nt } }) : "";
+      ntHint.textContent = nd ? t("doc.f.noticeOn", { date: fmtDay(nd) }) : t("doc.f.noticeNoEx");
+      ntHint.hidden = false;
+    }
+    fNtN.addEventListener("input", paintNotice);
+    fNtU.addEventListener("change", paintNotice);
+    fEx.addEventListener("change", paintNotice);
+    paintNotice();
+
     var keepWrap = el("div", "doc-field");
     keepWrap.appendChild(el("span", "doc-lbl", t("doc.f.keep")));
     var fKeep = input("date", d.kp && d.kp !== CORE.FOREVER ? d.kp : "", { "aria-label": t("doc.f.keep") });
@@ -1487,6 +1572,9 @@
       if (g.d && (!fDate.value || (fileDay && g.d !== fDate.value))) take.d = g.d;
       if (g.ex && !fEx.value) take.ex = g.ex;
       if (g.amt != null && fAmt.value === "") { take.amt = g.amt; take.cur = !fCur.value.trim() && g.cur ? g.cur : ""; }
+      if (g.nt && fNtN.value === "") take.nt = g.nt;                // DOCS-ASK E4
+      if (g.ar && !fAr.checked) take.ar = 1;
+      if (g.wm && fWm.value === "") take.wm = g.wm;
       sug.innerHTML = "";
       var parts = [];
       if (take.ty) { var ty = CORE.typeOf(state, take.ty, LANG); if (ty) parts.push(ty.name); }
@@ -1494,6 +1582,9 @@
       if (take.d) parts.push(fmtDay(take.d));
       if (take.amt != null) parts.push(fmtAmount({ amt: take.amt, cur: take.cur || fCur.value.trim().toUpperCase() || undefined }));
       if (take.ex) parts.push(t("doc.sg.expires", { date: fmtDay(take.ex) }));
+      if (take.nt) parts.push(t(take.nt.u === "d" ? "doc.sg.noticeD" : "doc.sg.noticeM", { n: take.nt.n.toLocaleString(LOC) }));
+      if (take.ar) parts.push(t("doc.sg.renews"));
+      if (take.wm) parts.push(t("doc.sg.warranty", { n: take.wm.toLocaleString(LOC) }));
       if (!parts.length) { sug.hidden = true; return; }
       sug.appendChild(el("span", "doc-sug-t", t("doc.sg.title") + " " + parts.join(" · ")));
       var use = textBtn("doc-sug-use", t("doc.sg.use"), function () {
@@ -1502,6 +1593,10 @@
         if (take.ex) fEx.value = take.ex;
         if (take.amt != null) { fAmt.value = String(take.amt); if (take.cur) fCur.value = take.cur; }
         if (take.ty) fType.value = take.ty;
+        if (take.nt) { fNtN.value = String(take.nt.n); fNtU.value = take.nt.u; }
+        if (take.ar) fAr.checked = true;
+        if (take.wm) { fWm.value = String(take.wm); fillWarranty(); }
+        paintNotice();
         // the type's keep-until suggestion follows the new type and dates
         fType.dispatchEvent(new Event("change"));
         sug.hidden = true;
@@ -1554,6 +1649,13 @@
       next.ln = links;
       if (fSens.checked) next.x = Object.assign({}, next.x || {}, { sn: 1 });
       else if (next.x && next.x.sn) { delete next.x.sn; if (!Object.keys(next.x).length) delete next.x; }
+      // DOCS-ASK E4: deadlines in x (nt, ar, wm); an empty field takes its key away
+      var nt = noticeVal(), wm = Number(fWm.value);
+      next.x = Object.assign({}, next.x || {});
+      if (nt) next.x.nt = nt; else delete next.x.nt;
+      if (fAr.checked) next.x.ar = 1; else delete next.x.ar;
+      if (fWm.value !== "" && Math.floor(wm) === wm && wm >= 1 && wm <= 240) next.x.wm = wm; else delete next.x.wm;
+      if (!Object.keys(next.x).length) delete next.x;
       st = CORE.putDoc(st, next, now);
       if (commit(st)) toast(t("doc.saved"));
       dlg.close();

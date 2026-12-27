@@ -168,3 +168,6 @@ dialog.doc-confirm, dialog.doc-name { width: min(420px, calc(100vw - 32px)); }
 .doc-ask-pg, .doc-ask-lock { font-size: 12px; color: var(--text-dim, #999); }
 .doc-ask-s { margin: 4px 0 6px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .doc-ask-req { width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-top: 6px; }
+/* DOCS-ASK E4: notice period, renewal */
+.doc-nt-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 6px; }
+.doc-nt-row select { min-width: 0; }
