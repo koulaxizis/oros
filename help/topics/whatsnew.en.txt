@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.30.02
+- **Release news follows by itself.** Every new round of orOS releases now carries its news in English and Greek, waits until each part has its release notes, and hands the news on for the koulaxizis.gr Updates feed once it is out.
+
 ## Version 11.30.01
 - **Behind the scenes: fewer manual steps.** New versions are now numbered and noted automatically, the order of waiting changes is kept by GitHub, the live site is checked after every change, and a test that fails by chance runs once more. Nothing changes in the apps.
 
