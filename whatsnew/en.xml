@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.43.00: orOS Gate: label changes wait for you</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate: label changes wait for you.&lt;/b&gt; When Claude asks to add labels and you don't answer at once, the change waits in Settings › Connected services › orOS Gate › Waiting approvals › Labels instead of being dropped, and Claude is told it waits for your Approve, not that something would be deleted. Approve only adds the labels Claude asked for.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Gate: steadier item refs.&lt;/b&gt; An item keeps the same ref every time Claude reads an app's summary, so Claude's next changes still find it, and long lists (for example every page of Notes) come 200 at a time.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.42.00: Claude first</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.42.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.18.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: fewer e-mails instead of leaving.&lt;/b&gt; The unsubscribe page in every issue now also offers &lt;code&gt;At most one a month&lt;/code&gt; and &lt;code&gt;Pause for 3 months&lt;/code&gt;. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.17.00: Newsletter: a warning before a book goes out under its fixed price</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.17.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: a warning before a book goes out under its fixed price.&lt;/b&gt; When Publishing has books with a fixed price, &lt;code&gt;Check before sending&lt;/code&gt; warns if a product in the issue costs less than the lowest price the law allows, or if a coupon gives more than 10% off. Nothing is blocked: you decide. See [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
