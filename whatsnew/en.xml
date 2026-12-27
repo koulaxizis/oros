@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.33.00: Room for all your app data</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.33.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Room for all your app data.&lt;/b&gt; Every app now keeps its data in this device's database instead of the small shared browser storage, so it can no longer fill up. Before anything moved, a copy was kept for 30 days: Settings › Device lets you download it. A save made just before a reload is no longer lost.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.32.00: Data safety</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.32.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.07.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;The Dashboard gets fifteen Village cards.&lt;/b&gt; Listening corner and device bench (with a one-line test note to the project), Gate approvals waiting, the next live job with directions, today's posts with Instagram first, the newest press clipping, releases, roads to launch, pull requests, the shop gate, your next break, the fridge with your sticky notes, the week's hourglass from Timesheet, notice boards from Kanban and ready material. Consignments also say when a title needs a reprint soon. They read the same office files as the Village and never show customer names or amounts. Add them in &lt;code&gt;Customise&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.06.00: Dashboard: a Project bench</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.06.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: a Project bench.&lt;/b&gt; A new card lists your songs and audiobook parts in Studio, videos in Montage, documents in Layout and texts in Writer, newest first, with their length, pages or words, when you last worked on them and whether they are in progress, resting or empty. A row opens the project in its app. On the large sizes a music shelf follows: each audiobook, your songs, and each video with music. It shows names, times and counts only, and hides during Sensitive work. Claude can read the same list through orOS Gate (&lt;code&gt;projects_bench&lt;/code&gt;), also while orOS is closed.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
