@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.42.00
+- **Claude first.** Settings › Connected services has a new choice for how orOS asks AI: "Claude first" sends every ask to your Claude (copied, ready to paste, or the Claude app on Android), and the Assistant stays in the menu for when you open it. The choice syncs to your devices.
+- **Automations: Claude's routines.** When Claude runs routines for you, Automations lists them with their schedule and last run, read from Claude's folder. You can pause one or ask for an extra run; Claude sees it on its next run. The Dashboard has a Routines card too.
+- **Assistant: a proposed set-up for your routines.** When Claude leaves a plan for your Assistant routines, Assistant › Routines shows what it would turn on or off, and nothing changes until you press Apply. "Send to Claude for a check" writes only the set-up of your routines (names, schedules, services, switches), never their text or what they read, so Claude can check it.
+
 ## Version 11.41.00
 - **Assistant: routines without AI.** A routine with a "Run only when" check can now run without any AI: when the check finds something, you get one notice listing what it found (date, time and title, at most 8 lines), and no model is called, not even for Run now. When nothing is found, it stays quiet. A new check, "Today lists a renewal or expiry date", looks at Garage, Files and Budget for the coming days; the ready-made "Renewals and expiry dates" routine uses it (60 days).
 
