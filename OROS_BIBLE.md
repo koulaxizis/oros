@@ -17111,3 +17111,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 
 ### 2026-12-27 — orOS 11.40.00 — Assistant: a technical log of routine runs (AS-RT-LOG) (#1715)
 - **Changes:** `assistant/routines.js` (`logFolder`, `logPath`, `logLine`, `logAppend`, `LOG_LOCAL`), `assistant/assistant.js` (`rtLog`, `rtLogFile`, `rtLogLocal`; month/nothing skips, start error and every `rtEnd`), help EN/EL, tests `assistant-rtlog`. Rule Part II AS-RT-LOG and Part IX (Chris 2026-12-27 «local log with the technical details»). No new shipped file; no sw.js change.
+
+### 2026-12-27 — orOS 11.41.00 — Assistant: routines without AI (RT-NOAI) (#1721)
+- **Changes:** `assistant/routines.js` (`nm` field, check kind `renew` over `orosToday.renewals` for Garage/Files/Budget, `whenRows`, `noAiLines`; renewals template checks 60 days), `assistant/assistant.js` (the `nm` path in `rtnRun`: one notice of the check's rows, skip `nothing`/`noai`, never a model, ok with 0 tokens, AS-RT-LOG line; editor "Without AI", status line), help EN/EL, tests `assistant-routines`. Rule Part II AS-RT-NOAI (Chris 2026-12-27: routines that need no AI run in orOS). No new shipped file; no sw.js change.
+- **Not tested:** a real phone, Safari, a real Today with real data.

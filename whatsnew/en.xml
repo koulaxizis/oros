@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.41.00: Assistant: routines without AI</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.41.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: routines without AI.&lt;/b&gt; A routine with a &amp;quot;Run only when&amp;quot; check can now run without any AI: when the check finds something, you get one notice listing what it found (date, time and title, at most 8 lines), and no model is called, not even for Run now. When nothing is found, it stays quiet. A new check, &amp;quot;Today lists a renewal or expiry date&amp;quot;, looks at Garage, Files and Budget for the coming days; the ready-made &amp;quot;Renewals and expiry dates&amp;quot; routine uses it (60 days).&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.40.00: Assistant: a log of routine runs</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.40.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.16.01</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Library: encyclopedias stay out of your synced folders.&lt;/b&gt; Downloaded encyclopedias, offline maps and AI models are not your own files, and one of them can be many gigabytes. orOS USB keeps them in their own folder, outside Documents and Downloads, and orOS Drive no longer syncs them unless you choose &lt;code&gt;Sync library files too&lt;/code&gt; for a folder. Nothing already on your disk is moved or deleted. See [Library](help:a/library).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.16.00: Music: your liked songs by genre and by licence</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.16.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Music: your liked songs by genre and by licence.&lt;/b&gt; &lt;code&gt;Liked songs&lt;/code&gt; now sorts your likes into genres by itself (Pop, Rock, Greek, Jazz, Classical and more), from the song's own genre, its free music source or the genre page you liked it on, and with &lt;code&gt;Artist pages online&lt;/code&gt; on also from MusicBrainz. A song in the wrong genre? Its ⋯ menu has &lt;code&gt;Change genre…&lt;/code&gt;: pick another genre or type your own; &lt;code&gt;Genre of every liked song by …&lt;/code&gt; moves an artist's songs at once. Your choices sync to your other devices. The &lt;code&gt;Genre&lt;/code&gt; and &lt;code&gt;Licence&lt;/code&gt; chips show only the songs you want, for example Rock under CC BY, with a short line on what that licence allows.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
