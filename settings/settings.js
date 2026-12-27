@@ -5322,7 +5322,48 @@
   // slice "aiquota", synced; never a key), last writer wins by m. The
   // keys are accounts below.
   var AIU_KEY = "oros-aiquota-data", AIU_IVS = [0, 5, 15, 30, 60], AIU_MODEL = "openai/gpt-oss-120b";
-  var aiu = { model: null, cap: null, msg: "" };
+  var aiu = { model: null, cap: null, msg: "", cc: null, ccBusy: false };
+  // AIQ-1 wave 4: Claude Code's status line on this computer. Only the
+  // launcher of installed orOS / Portable (localhost:47800) has
+  // /__oros/ai-usage/claude/setup; it adds "orOS statusline" to Claude
+  // Code's settings only where there is no status line yet.
+  function aiuOnPc() {
+    var L = window.location;
+    return !!L && (L.hostname === "127.0.0.1" || L.hostname === "localhost") && L.port === "47800";
+  }
+  var AIU_CC = { ours: 1, other: 1, none: 1, added: 1, error: 1, old: 1, network: 1 };
+  function aiuClaudeSetup(write) {
+    if (typeof fetch !== "function") return;
+    aiu.ccBusy = true;
+    fetch("/__oros/ai-usage/claude/setup", { method: write ? "POST" : "GET", cache: "no-store", credentials: "same-origin", headers: { "X-Oros-AI": "1" } }).then(function (r) {
+      if (r.status === 404) return { state: "old" };
+      if (!r.ok) return { state: "error" };
+      return r.json();
+    }).then(function (j) {
+      var st = j && typeof j.state === "string" && AIU_CC[j.state] ? j.state : "error";
+      aiu.cc = st; aiu.ccBusy = false; render();
+    }, function () { aiu.cc = "network"; aiu.ccBusy = false; render(); });
+  }
+  function aiuClaudeBlock(c) {
+    c.appendChild(el("h4", "sub", t("aiu.cc.title")));
+    if (!aiuOnPc()) { c.appendChild(el("p", "hint", t("aiu.cc.notPc"))); return; }
+    if (aiu.cc === null) {
+      if (!aiu.ccBusy) aiuClaudeSetup(false);
+      c.appendChild(el("p", "msg msg-dim", t("aiu.cc.checking")));
+      return;
+    }
+    var st = aiu.cc;
+    var ok = st === "ours" || st === "added";
+    c.appendChild(el("p", "msg " + (ok ? "msg-ok" : st === "none" || st === "other" ? "msg-dim" : "msg-err"), t("aiu.cc." + st)));
+    if (st === "none" || st === "error" || st === "network") {
+      var b = button(t(st === "none" ? "aiu.cc.add" : "aiu.cc.retry"), "aiu-cc", function () {
+        if (aiu.ccBusy) return;
+        aiuClaudeSetup(st === "none");
+      }, st === "none" ? "primary" : "");
+      if (aiu.ccBusy) b.disabled = true;
+      c.appendChild(actions(b));
+    }
+  }
   function aiuRead() {
     var d = null;
     try { d = JSON.parse(localStorage.getItem(AIU_KEY) || "null"); } catch (e) {}
@@ -5370,6 +5411,7 @@
       aiu.model = m; aiu.cap = cv ? String(Math.round(cv * 100) / 100) : "";
       render();
     }, "primary")));
+    aiuClaudeBlock(c);
     host.appendChild(c);
   }
   function secServices(host) {
