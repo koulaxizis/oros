@@ -1148,6 +1148,11 @@ dialog menu button.danger:hover {
   font-weight: 600;
   font-size: 13px;
 }
+#sel-bar { flex-wrap: wrap; }
+#sel-bar #sel-date, #sel-bar #sel-move { padding: 6px 10px; }
+.rm-date { display: flex; gap: 6px; align-items: center; padding: 6px 8px; }
+.rm-date input { flex: 1; min-width: 0; min-height: 36px; font: inherit; color: var(--text); background: var(--input-bg, transparent); border: 1px solid var(--border, var(--text-dim)); border-radius: 6px; padding: 4px 6px; }
+.rm-date .rm-item { width: auto; flex: none; }
 #sel-bar #sel-cancel { border-color: transparent; background: transparent; color: var(--text-dim); }
 body.selecting #list-scroll { padding-bottom: 140px; }
 

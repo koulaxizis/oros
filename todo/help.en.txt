@@ -44,7 +44,7 @@ The table button (a grid, next to the sort button) shows the tasks as a table wi
 ## Move tasks to another list
 - In the `Task` window, pick another `List`; the task moves with its subtasks when you close the window.
 - Or right-click a task (on a phone, press and hold it) for the quick menu: the priority flags, `Move to…`, `Open` and `Select`.
-- To move several at once, choose `Select` in the quick menu, tap the other tasks, then `Priority / Move…` in the bar at the bottom. `Cancel` or [[Esc]] ends the selection.
+- To move several at once, choose `Select` in the quick menu, tap the other tasks, then `Priority / Move…` in the bar at the bottom. `Date…` in the same bar gives all of them one due date (today, tomorrow, in 3 days, in a week, in a month, a date you pick, or no date), and `Undo` puts back each task's own date. `Cancel` or [[Esc]] ends the selection.
 
 A moved task goes to the top of its new list. `Undo` in the message puts it back.
 
