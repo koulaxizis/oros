@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.37.00
+- **Your own API keys on every device.** Your YouTube, Europeana and DPLA keys (Music and Television) and your TMDB key (Shelf) are entered once and reach all your devices, encrypted with your sync passphrase. Removing one removes it everywhere.
+
 ## Version 11.36.01
 - **Claude with orOS behind other windows.** A Studio import, a Layout change or another task Claude sends through orOS Gate to an orOS window that is not on screen now gets 45 seconds instead of 25, and a file Claude has just written counts as there even before your copy has it, so the task waits instead of being refused.
 
