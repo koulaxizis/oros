@@ -139,6 +139,7 @@
   }
 
   // → a clean routine, or a tombstone { id, m, del: 1 }, or null
+  var GROUPS = ["day", "work", "money", "home", "mine"];
   function normRoutine(x, id) {
     if (!isObj(x)) return null;
     id = id || x.id;
@@ -172,6 +173,7 @@
       q: x.q === 1 ? 1 : 0,                 // RT-START: the end notice only when something needs the owner
       nm: x.nm === 1 ? 1 : 0,               // RT-NOAI: never a model; with a check, a notice of what it found
       tpl: typeof x.tpl === "string" && TPL_RE.test(x.tpl) ? x.tpl : "",   // RT-START: made from this template
+      g: GROUPS.indexOf(x.g) >= 0 ? x.g : "",   // RT-GRP: the group the person put it in ("" = its template's, else "mine")
       at: stamp(x.at)                       // created
     };
     var w = normWhen(x.w, o.apps);           // RT-WHEN: run only when a local check finds something
@@ -734,6 +736,16 @@
     { key: "songs", sched: {k: "month", dom: 1, h: 11, mi: 0}, q: 1, mtok: 400000, tok: 80000, rounds: 10, apps: ["studio","kanban"] },
     { key: "newsletter", sched: {k: "day", h: 9, mi: 15}, w: {k: "agenda", apps: ["newsletter"], days: 3}, q: 1, mtok: 400000, tok: 60000, rounds: 8, apps: ["newsletter"] }
   ];
+  // RT-GRP (Chris 2026-12-27): groups in the Routines list. A template's
+  // routine is in its template's group unless the person moved it; the
+  // person's own routines are in "mine" unless they chose a group.
+  var TPL_GROUP = {
+    morning: "day", evening: "day", week: "day", birthdays: "day", news: "day", health: "day", pattern: "day",
+    meeting: "work", sound: "work", publishing: "work", signatures: "work", forms: "work", songs: "work", newsletter: "work",
+    spending: "money", owed: "money", receipts: "money", sales: "money", unbilled: "money", accountant: "money",
+    renewals: "home", meals: "home", home: "home", trip: "home"
+  };
+  TEMPLATES.forEach(function (tp) { tp.g = TPL_GROUP[tp.key] || "mine"; });
   TEMPLATES.forEach(function (tp) {
     ["name", "about", "text", "word"].forEach(function (f) {
       if (TPL_STR.en[tp.key + "." + f] !== undefined) tp[f] = { en: TPL_STR.en[tp.key + "." + f], el: TPL_STR.el[tp.key + "." + f] };
@@ -821,6 +833,48 @@
     }
     return out || r;
   }
+  function tplOf(key) {
+    var tp = null;
+    TEMPLATES.forEach(function (x) { if (x.key === key) tp = x; });
+    return tp;
+  }
+  // RT-GRP: → one of GROUPS
+  function groupOf(r) {
+    if (!isObj(r)) return "mine";
+    if (r.g && GROUPS.indexOf(r.g) >= 0) return r.g;
+    var tp = r.tpl ? tplOf(r.tpl) : null;
+    return tp ? tp.g : "mine";
+  }
+  // RT-RESET (Chris 2026-12-27): what a reset to its template brings
+  // back: words, schedule, check, apps and limits as the template has
+  // them (in lang). Kept: the id, on/off, the device it runs on, the
+  // group and «no AI». → null when the routine has no template.
+  var RESET_KEYS = ["name", "text", "sched", "w", "apps", "web", "q", "prov", "local", "rounds", "tok", "mtok"];
+  function resetToTemplate(r, lang, now) {
+    if (!isObj(r) || !r.tpl || !isId(r.id)) return null;
+    var fresh = fromTemplate(r.tpl, lang, r.id, now);
+    if (!fresh) return null;
+    var out = JSON.parse(JSON.stringify(r));
+    RESET_KEYS.forEach(function (k) {
+      if (fresh[k] === undefined) delete out[k];
+      else out[k] = JSON.parse(JSON.stringify(fresh[k]));
+    });
+    ["file", "model", "refs", "cmp", "kb", "kbc", "gh", "pf", "sb"].forEach(function (k) { delete out[k]; });
+    out.m = Math.max(stamp(now), stamp(r.m) + 1);
+    return normRoutine(out, r.id);
+  }
+  // → true when a template routine differs from its template (in either
+  // language), so the editor offers the reset.
+  function tplChanged(r) {
+    if (!isObj(r) || !r.tpl || !tplOf(r.tpl)) return false;
+    var same = ["en", "el"].some(function (l) {
+      var a = resetToTemplate(r, l, 1);
+      if (!a) return false;
+      var b = normRoutine(r, r.id);
+      return RESET_KEYS.every(function (k) { return JSON.stringify(a[k]) === JSON.stringify(b[k]); });
+    });
+    return !same;
+  }
   // RT-FIND (Chris 2026-12-27): text for the Routines search, case and
   // accents ignored (Greek final sigma too); every word must be found.
   function findMatch(hay, q) {
@@ -883,6 +937,7 @@
     TOOLS: [TOOL_ASK, TOOL_NOTIFY], ASK_MAX: ASK_MAX, NOTE_MAX: NOTE_MAX, normAsk: normAsk, normNotify: normNotify, shouldStop: shouldStop, runPrompt: runPrompt,
     wantsNotice: wantsNotice, normWhen: normWhen, whenMatch: whenMatch, whenRows: whenRows, noAiLines: noAiLines, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
     templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates, localize: localize, fold: fold, findMatch: findMatch,
+    GROUPS: GROUPS, groupOf: groupOf, resetToTemplate: resetToTemplate, tplChanged: tplChanged,
     LOG_LOCAL: LOG_LOCAL, logFolder: logFolder, logPath: logPath, logLine: logLine, logAppend: logAppend
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

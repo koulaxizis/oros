@@ -492,3 +492,35 @@ test("RT-FIND: search ignores case, accents and final sigma; every word must mat
   assert.ok(!R.findMatch("Morning briefing", "morning invoices"));
   assert.ok(R.findMatch(["Unbilled hours", "Every month"], "month unbilled"));
 });
+
+test("RT-GRP: every template has a group, a routine's own choice wins, own routines are «mine»", () => {
+  R.TEMPLATES.forEach((tp) => assert.ok(R.GROUPS.indexOf(tp.g) >= 0 && tp.g !== "mine", tp.key));
+  var id = R.templateId("meals");
+  var r = R.normRoutine(R.seedTemplates({}, null, "el", 1000).rt[id], id);
+  assert.strictEqual(R.groupOf(r), "home");
+  assert.strictEqual(R.groupOf(R.normRoutine(Object.assign({}, r, { g: "money" }))), "money");
+  assert.strictEqual(R.normRoutine(Object.assign({}, r, { g: "<b>" })).g, "");
+  assert.strictEqual(R.groupOf(rt()), "mine");
+  assert.strictEqual(R.groupOf(rt({ g: "work" })), "work");
+});
+
+test("RT-RESET: a changed template routine goes back to its template, keeping on, device, group and «no AI»", () => {
+  var id = R.templateId("sound");
+  var r = R.normRoutine(R.seedTemplates({}, null, "en", 1000).rt[id], id);
+  assert.strictEqual(R.tplChanged(r), false);
+  assert.strictEqual(R.tplChanged(R.localize(r, "el")), false, "the same template in Greek is not a change");
+  var mine = R.normRoutine(Object.assign({}, r, { name: "Gigs", text: "Only gigs", apps: ["calendar"], on: 1, g: "home", nm: 1, dev: "dev1", file: "Claude/x.md", m: 5000 }));
+  assert.strictEqual(R.tplChanged(mine), true);
+  var back = R.resetToTemplate(mine, "el", 9000);
+  assert.strictEqual(back.name, "Δουλειά ήχου σε δύο μέρες");
+  assert.strictEqual(back.on, 1);
+  assert.strictEqual(back.g, "home");
+  assert.strictEqual(back.nm, 1);
+  assert.strictEqual(back.dev, "dev1");
+  assert.strictEqual(back.file, "");
+  assert.strictEqual(back.w.word, "Ήχος");
+  assert.ok(back.m > mine.m);
+  assert.strictEqual(R.tplChanged(back), false);
+  assert.strictEqual(R.resetToTemplate(rt(), "el", 9000), null, "no template, no reset");
+  assert.strictEqual(R.tplChanged(rt()), false);
+});

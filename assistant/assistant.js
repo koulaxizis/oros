@@ -123,6 +123,19 @@
       "rt.none": "No routines yet.",
       "rt.find": "Search routines", "rt.tplFind": "Search templates", "rt.findNone": "No routine matches the search.",
       "rt.count": "{n} of {all} routines", "rt.show": "Show", "rt.show.all": "All", "rt.show.on": "Switched on", "rt.show.off": "Switched off",
+      "rt.show.need": "Need you", "rt.needNone": "No routine needs you now.",
+      "rt.need.stop": "Paused itself after failed runs: check it and switch it on again", "rt.need.fail": "The last run did not finish: open it to see why",
+      "rt.need.card": "A card in its conversation waits for you",
+      "rt.sort": "Order", "rt.sort.grp": "By group", "rt.sort.name": "By name", "rt.sort.next": "Next to run",
+      "rt.grp.day": "Every day", "rt.grp.work": "Work", "rt.grp.money": "Money", "rt.grp.home": "Home", "rt.grp.mine": "My own",
+      "rt.grpOn": "{n} of {all} on", "rt.f.grp": "Group",
+      "rt.settings": "Settings", "rt.allPaused": "All routines are paused (Settings below).",
+      "rt.more": "More for {name}",
+      "rt.bulk": "Select", "rt.bulk.n": "{n} selected", "rt.bulk.all": "Select all shown", "rt.bulk.none": "Clear the selection",
+      "rt.bulk.on": "Switch on", "rt.bulk.off": "Switch off", "rt.bulk.end": "Done", "rt.bulk.pick": "Select {name}",
+      "rt.bulk.done": "{n} routines changed.",
+      "rt.reset": "Back to the template", "rt.resetAsk": "Put «{name}» back as its template has it (name, text, schedule, check, apps and limits)? On or off, its group and the device it runs on stay.",
+      "rt.resetDone": "Back to its template.",
       "rt.new": "New routine",
       "rt.pauseAll": "Pause all routines (every device)",
       "rt.on": "On",
@@ -1051,6 +1064,19 @@
       "rt.none": "Δεν υπάρχουν ακόμα ρουτίνες.",
       "rt.find": "Αναζήτηση ρουτινών", "rt.tplFind": "Αναζήτηση προτύπων", "rt.findNone": "Καμία ρουτίνα δεν ταιριάζει με την αναζήτηση.",
       "rt.count": "{n} από {all} ρουτίνες", "rt.show": "Εμφάνιση", "rt.show.all": "Όλες", "rt.show.on": "Ενεργές", "rt.show.off": "Ανενεργές",
+      "rt.show.need": "Θέλουν εσένα", "rt.needNone": "Καμία ρουτίνα δεν σε χρειάζεται τώρα.",
+      "rt.need.stop": "Μπήκε σε παύση μόνη της μετά από αποτυχίες: έλεγξέ τη και άναψέ τη ξανά", "rt.need.fail": "Η τελευταία εκτέλεση δεν ολοκληρώθηκε: άνοιξέ τη για να δεις γιατί",
+      "rt.need.card": "Μια κάρτα στη συζήτησή της σε περιμένει",
+      "rt.sort": "Σειρά", "rt.sort.grp": "Κατά ομάδα", "rt.sort.name": "Κατά όνομα", "rt.sort.next": "Επόμενη εκτέλεση",
+      "rt.grp.day": "Καθημερινά", "rt.grp.work": "Δουλειά", "rt.grp.money": "Χρήματα", "rt.grp.home": "Σπίτι", "rt.grp.mine": "Δικές μου",
+      "rt.grpOn": "{n} από {all} ενεργές", "rt.f.grp": "Ομάδα",
+      "rt.settings": "Ρυθμίσεις", "rt.allPaused": "Όλες οι ρουτίνες είναι σε παύση (Ρυθμίσεις πιο κάτω).",
+      "rt.more": "Περισσότερα για {name}",
+      "rt.bulk": "Επιλογή", "rt.bulk.n": "{n} επιλεγμένες", "rt.bulk.all": "Επιλογή όσων φαίνονται", "rt.bulk.none": "Καθαρισμός επιλογής",
+      "rt.bulk.on": "Ενεργοποίηση", "rt.bulk.off": "Απενεργοποίηση", "rt.bulk.end": "Τέλος", "rt.bulk.pick": "Επιλογή: {name}",
+      "rt.bulk.done": "Άλλαξαν {n} ρουτίνες.",
+      "rt.reset": "Επαναφορά στο πρότυπο", "rt.resetAsk": "Να γυρίσει η «{name}» όπως την έχει το πρότυπό της (όνομα, κείμενο, πρόγραμμα, έλεγχος, εφαρμογές και όρια); Το αν είναι ενεργή, η ομάδα της και η συσκευή όπου τρέχει μένουν ίδια.",
+      "rt.resetDone": "Επέστρεψε στο πρότυπο.",
       "rt.new": "Νέα ρουτίνα",
       "rt.pauseAll": "Παύση όλων των ρουτινών (σε κάθε συσκευή)",
       "rt.on": "Ενεργή",
@@ -14423,21 +14449,68 @@
 
   // The list (sidebar "Routines").
   var rtRedraw = function () {};
+  // RT-NEED (Chris 2026-12-27): why a routine needs the person now, or
+  // "": it paused itself, its last run failed, or its conversation holds
+  // a card waiting for a press.
+  function rtNeed(r) {
+    var run = RT.normRun(data.rr && data.rr[r.id]);
+    if (RT.shouldStop(run) && !r.on) return t("rt.need.stop");
+    if (run && run.st === "fail") return t("rt.need.fail");
+    var cid = RT.chatIdOf(r.id), c = chats.filter(function (x) { return x.id === cid; })[0];
+    if (c && TH && typeof TH.waits === "function" && TH.waits(c)) return t("rt.need.card");
+    return "";
+  }
+  // The short line under a routine's name: when it runs and, while it is
+  // on, the next time (or what needs the person).
+  function rtShort(r, need) {
+    if (need) return need;
+    var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, Date.now()) : 0;
+    return rtSchedText(r.sched) + (nx ? " · " + t("rt.next", { when: rtWhen(nx) }) : "");
+  }
+  var RT_VIEW = "oros-assistant-rt-view";
   function routinesDialog() {
     var dlg = makeDialog("as-rt");
     dlg.classList.add("rt-dlg");
     dlg.appendChild(el("div", "dlg-title", t("rt.title")));
-    dlg.appendChild(el("p", "hint", t("rt.intro")));
     if (!prefs.keep) dlg.appendChild(el("p", "hint warn", t("rt.noKeep")));
     rtPlanBox(dlg, function () { if (rtRedraw) rtRedraw(); });   // RT-PLAN
-    var paused = data.rp && data.rp.on;
-    checkbox(dlg, "rt-pause", t("rt.pauseAll"), !!paused, function (v) {
+    // RT-LAYOUT: the list first; the intro, Pause all and the AI service
+    // under «Settings» (a line says so while everything is paused).
+    var pausedLine = el("p", "hint warn rt-paused", t("rt.allPaused"));
+    dlg.appendChild(pausedLine);
+    var fb = rtFindBar(dlg, t("rt.find"), true, function () { saveView(); draw(); });   // RT-FIND
+    var sort = el("select", "dlg-input rt-sort");
+    sort.setAttribute("aria-label", t("rt.sort"));
+    ["grp", "name", "next"].forEach(function (k) { var o = el("option", "", t("rt.sort." + k)); o.value = k; sort.appendChild(o); });
+    sort.addEventListener("change", function () { saveView(); draw(); });
+    fb.show.parentNode.appendChild(sort);
+    var needOpt = el("option", "", t("rt.show.need")); needOpt.value = "need"; fb.show.appendChild(needOpt);
+    try {
+      var v = JSON.parse(localStorage.getItem(RT_VIEW) || "{}");
+      if (/^(all|on|off|need)$/.test(v.show)) fb.show.value = v.show;
+      if (/^(grp|name|next)$/.test(v.sort)) sort.value = v.sort;
+    } catch (e) {}
+    function saveView() { try { localStorage.setItem(RT_VIEW, JSON.stringify({ show: fb.show.value, sort: sort.value })); } catch (e) {} }
+    // RT-BULK: pick routines, then switch them on or off together
+    var pick = null;   // null = not picking; else { id: 1 }
+    var bulk = el("div", "rt-bulk");
+    bulk.hidden = true;
+    var count = el("div", "rt-count");
+    count.setAttribute("aria-live", "polite");
+    dlg.appendChild(count);
+    dlg.appendChild(bulk);
+    var list = el("div", "rt-list");
+    dlg.appendChild(list);
+    var set = el("details", "rt-set");
+    set.appendChild(el("summary", "", t("rt.settings")));
+    set.appendChild(el("p", "hint", t("rt.intro")));
+    checkbox(set, "rt-pause", t("rt.pauseAll"), !!(data.rp && data.rp.on), function (v) {
       data.rp = { m: Math.max(Date.now(), (data.rp && data.rp.m || 0) + 1), on: v ? 1 : 0 };
       saveData();
       draw();
     });
     // RT-START: the AI service for every routine that names none
-    label(dlg, "rt-pv", t("rt.pv"));
+    label(set, "rt-pv", t("rt.pv"));
     var pv = el("select", "dlg-input");
     pv.id = "rt-pv";
     var pv0 = el("option", "", t("rt.pv.auto")); pv0.value = ""; pv.appendChild(pv0);
@@ -14449,65 +14522,136 @@
       data.rpv = { m: Math.max(Date.now(), (data.rpv && data.rpv.m || 0) + 1), prov: pv.value };
       saveData();
     });
-    dlg.appendChild(pv);
-    dlg.appendChild(el("p", "hint", t("rt.pv.hint")));
-    var fb = rtFindBar(dlg, t("rt.find"), true, function () { draw(); });   // RT-FIND
-    var count = el("div", "rt-count");
-    count.setAttribute("aria-live", "polite");
-    dlg.appendChild(count);
-    var list = el("div", "rt-list");
-    dlg.appendChild(list);
+    set.appendChild(pv);
+    set.appendChild(el("p", "hint", t("rt.pv.hint")));
+    dlg.appendChild(set);
+    var open = {};   // rows whose actions are shown
+    function setOn(ids, on) {
+      var now = Date.now(), n = 0;
+      ids.forEach(function (id) {
+        var cur = rtGet(id);
+        if (!cur || (cur.on ? 1 : 0) === (on ? 1 : 0)) return;
+        cur.on = on ? 1 : 0;
+        cur.m = Math.max(now, cur.m + 1);
+        data.rt[id] = cur;
+        n++;
+      });
+      if (n) {
+        saveData();
+        var H = rtHost();
+        if (H && typeof H.tick === "function") { try { H.tick(); } catch (e) {} }
+      }
+      return n;
+    }
+    function drawBulk(shown) {
+      bulk.textContent = "";
+      bulk.hidden = !pick;
+      if (!pick) return;
+      var ids = Object.keys(pick);
+      bulk.appendChild(el("span", "rt-bulk-n", t("rt.bulk.n", { n: ids.length })));
+      var allShown = shown.length && shown.every(function (r) { return pick[r.id]; });
+      bulk.appendChild(button(t(allShown ? "rt.bulk.none" : "rt.bulk.all"), "", function () {
+        shown.forEach(function (r) { if (allShown) delete pick[r.id]; else pick[r.id] = 1; });
+        draw();
+      }));
+      var bOn = button(t("rt.bulk.on"), "primary", function () {
+        var n = setOn(ids, true); pick = null; showToast(t("rt.bulk.done", { n: n })); draw();
+      });
+      var bOff = button(t("rt.bulk.off"), "", function () {
+        var n = setOn(ids, false); pick = null; showToast(t("rt.bulk.done", { n: n })); draw();
+      });
+      bOn.disabled = bOff.disabled = !ids.length;
+      bulk.appendChild(bOn);
+      bulk.appendChild(bOff);
+      bulk.appendChild(button(t("rt.bulk.end"), "", function () { pick = null; draw(); }));
+    }
+    function row(r, need) {
+      var row = el("div", "rt-row" + (r.on ? "" : " off") + (need ? " need" : ""));
+      row.setAttribute("data-id", r.id);
+      var head = el("div", "rt-head");
+      if (pick) {
+        var pc = el("input");
+        pc.type = "checkbox";
+        pc.className = "rt-pick";
+        pc.checked = !!pick[r.id];
+        pc.setAttribute("aria-label", t("rt.bulk.pick", { name: r.name }));
+        pc.addEventListener("change", function () { if (pc.checked) pick[r.id] = 1; else delete pick[r.id]; draw(); });
+        head.appendChild(pc);
+      }
+      var nm = el("div", "rt-main");
+      nm.appendChild(el("span", "rt-name", r.name));
+      nm.appendChild(el("div", "rt-sched" + (need ? " warn" : ""), rtShort(r, need)));
+      head.appendChild(nm);
+      var sw = el("input");
+      sw.type = "checkbox";
+      sw.className = "rt-sw";
+      sw.checked = !!r.on;
+      sw.setAttribute("aria-label", r.name + ": " + t(r.on ? "rt.on" : "rt.off"));
+      sw.addEventListener("change", function () { setOn([r.id], sw.checked); draw(); });
+      head.appendChild(sw);
+      var more = button("\u22ef", "rt-more", function () {
+        if (open[r.id]) delete open[r.id]; else open[r.id] = 1;
+        draw();
+        var b = list.querySelector('.rt-row[data-id="' + r.id + '"] .rt-more');
+        if (b) b.focus();
+      });
+      more.setAttribute("aria-label", t("rt.more", { name: r.name }));
+      more.setAttribute("aria-expanded", open[r.id] ? "true" : "false");
+      head.appendChild(more);
+      row.appendChild(head);
+      if (!open[r.id]) return row;
+      row.appendChild(el("div", "rt-stat", rtStatus(r)));
+      var acts = el("div", "rt-acts");
+      acts.appendChild(button(t("rt.runNow"), "", function () { rtRunNow(r); }));
+      acts.appendChild(button(t("rt.open"), "", function () { rtOpenChat(r); }));
+      acts.appendChild(button(t("rt.edit"), "", function () { routineEdit(r); }));
+      if (RT.tplChanged && RT.tplChanged(r)) acts.appendChild(button(t("rt.reset"), "", function () { rtReset(r, draw); }));
+      acts.appendChild(button(t("rt.del"), "danger", function () {
+        confirmDialog(t("rt.del"), t("rt.delAsk", { name: r.name }), t("rt.del"), function () {
+          data.rt[r.id] = { id: r.id, m: Math.max(Date.now(), r.m + 1), del: 1 };
+          saveData();
+          draw();
+        });
+      }));
+      row.appendChild(acts);
+      return row;
+    }
     function draw() {
       list.textContent = "";
-      var all = rtList(), q = fb.q.value, show = fb.show.value;
+      pausedLine.hidden = !(data.rp && data.rp.on);
+      var all = rtList(), q = fb.q.value, show = fb.show.value, now = Date.now(), need = {}, nNeed = 0;
+      all.forEach(function (r) { need[r.id] = rtNeed(r); if (need[r.id]) nNeed++; });
+      needOpt.textContent = t("rt.show.need") + (nNeed ? " (" + nNeed + ")" : "");
       var shown = all.filter(function (r) {
         if (show === "on" && !r.on) return false;
         if (show === "off" && r.on) return false;
-        return rtFind([r.name, r.text, rtSchedText(r.sched), rtStatus(r)], q);
+        if (show === "need" && !need[r.id]) return false;
+        return rtFind([r.name, r.text, rtSchedText(r.sched), rtStatus(r), t("rt.grp." + RT.groupOf(r))], q);
       });
+      if (sort.value === "next") {
+        var nx = {};
+        shown.forEach(function (r) { nx[r.id] = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) || Infinity : Infinity; });
+        shown.sort(function (a, b) { return nx[a.id] - nx[b.id] || a.name.localeCompare(b.name, loc()); });
+      }
       count.textContent = all.length && shown.length < all.length ? t("rt.count", { n: shown.length, all: all.length }) : "";
+      drawBulk(shown);
       if (!all.length) list.appendChild(el("p", "hint", t("rt.none")));
-      else if (!shown.length) list.appendChild(el("p", "hint", t("rt.findNone")));
-      shown.forEach(function (r) {
-        var row = el("div", "rt-row" + (r.on ? "" : " off"));
-        var head = el("div", "rt-head");
-        head.appendChild(el("span", "rt-name", r.name));
-        var sw = el("input");
-        sw.type = "checkbox";
-        sw.className = "rt-sw";
-        sw.checked = !!r.on;
-        sw.setAttribute("aria-label", r.name + ": " + t(r.on ? "rt.on" : "rt.off"));
-        sw.addEventListener("change", function () {
-          var cur = rtGet(r.id);
-          if (!cur) return;
-          cur.on = sw.checked ? 1 : 0;
-          cur.m = Math.max(Date.now(), cur.m + 1);
-          rtSave(cur);
-          draw();
+      else if (!shown.length) list.appendChild(el("p", "hint", t(show === "need" && !q ? "rt.needNone" : "rt.findNone")));
+      if (sort.value === "grp") {
+        RT.GROUPS.forEach(function (g) {
+          var inG = shown.filter(function (r) { return RT.groupOf(r) === g; });
+          if (!inG.length) return;
+          var on = inG.filter(function (r) { return r.on; }).length;
+          list.appendChild(el("div", "rt-grp", t("rt.grp." + g) + " · " + t("rt.grpOn", { n: on, all: inG.length })));
+          inG.forEach(function (r) { list.appendChild(row(r, need[r.id])); });
         });
-        head.appendChild(sw);
-        row.appendChild(head);
-        row.appendChild(el("div", "rt-sched", rtSchedText(r.sched)));
-        row.appendChild(el("div", "rt-stat", rtStatus(r)));
-        var acts = el("div", "rt-acts");
-        acts.appendChild(button(t("rt.runNow"), "", function () { rtRunNow(r); }));
-        acts.appendChild(button(t("rt.open"), "", function () { rtOpenChat(r); }));
-        acts.appendChild(button(t("rt.edit"), "", function () { routineEdit(r); }));
-        acts.appendChild(button(t("rt.del"), "danger", function () {
-          confirmDialog(t("rt.del"), t("rt.delAsk", { name: r.name }), t("rt.del"), function () {
-            data.rt[r.id] = { id: r.id, m: Math.max(Date.now(), r.m + 1), del: 1 };
-            saveData();
-            draw();
-          });
-        }));
-        row.appendChild(acts);
-        list.appendChild(row);
-      });
+      } else shown.forEach(function (r) { list.appendChild(row(r, need[r.id])); });
     }
     rtRedraw = function () { if (dlg.open) draw(); };
     draw();
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    acts.appendChild(button(t("rt.bulk"), "", function () { pick = pick ? null : {}; draw(); }));   // RT-BULK
     var rcF = rtCheckFS();
     if (rcF) {   // RT-CHECK: only on this press, only the set-up
       var rcb = button(t("rc.send"), "", function () { rtCheckSend(rcF); });
@@ -14525,6 +14669,17 @@
     dlg.appendChild(acts);
     document.body.appendChild(dlg);
     dlg.showModal();
+  }
+  // RT-RESET: back to its template (in the language shown), on a yes
+  function rtReset(r, after) {
+    confirmDialog(t("rt.reset"), t("rt.resetAsk", { name: r.name }), t("rt.reset"), function () {
+      var cur = rtGet(r.id);
+      var nr = cur && RT.resetToTemplate(cur, LANG, Date.now());
+      if (!nr) return;
+      rtSave(nr);
+      showToast(t("rt.resetDone"));
+      if (after) after();
+    });
   }
 
   // RT-PLAN (AI-1, Chris 2026-12-27): Claude's proposal for the
@@ -14703,6 +14858,9 @@
     function input(type, val) { var i = el("input", "dlg-input"); i.type = type; i.value = val == null ? "" : String(val); return i; }
     var name = field("rt-name", t("rt.f.name"), input("text", r.name));
     name.maxLength = RT.NAME_MAX;
+    var grp = field("rt-grp", t("rt.f.grp"), el("select", "dlg-input"));   // RT-GRP
+    RT.GROUPS.forEach(function (g) { var o = el("option", "", t("rt.grp." + g)); o.value = g; grp.appendChild(o); });
+    grp.value = RT.groupOf(r);
     var text = field("rt-text", t("rt.f.text"), el("textarea", "dlg-input rt-text"));
     text.value = r.text;
     text.maxLength = RT.TEXT_MAX;
@@ -14880,6 +15038,9 @@
     checkbox(dlg, "rt-on", t("rt.f.on"), !!on, function (v) { on = v ? 1 : 0; });
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.cancel"), "", function () { dlg.close(); }));
+    if (r0 && RT.tplChanged && RT.tplChanged(r0)) {   // RT-RESET
+      acts.appendChild(button(t("rt.reset"), "", function () { rtReset(r0, function () { dlg.close(); if (rtRedraw) rtRedraw(); }); }));
+    }
     acts.appendChild(button(t("rt.save"), "primary", function () {
       var k = kind.value, tm = /^(\d{1,2}):(\d{2})/.exec(time.value || "") || [0, 8, 0];
       var sched = { k: k, h: +tm[1], mi: +tm[2] };
@@ -14897,7 +15058,7 @@
         prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
         cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0,
-        q: quiet ? 1 : 0, tpl: r.tpl, nm: nm ? 1 : 0,
+        q: quiet ? 1 : 0, tpl: r.tpl, nm: nm ? 1 : 0, g: grp.value === RT.groupOf({ tpl: r.tpl }) ? "" : grp.value,
         w: wk.value ? { k: wk.value, apps: wAppCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
                         days: +wDays.value, from: wk.value === "event" ? +wFrom.value : 0, mins: wk.value === "event" ? +wMins.value : 0, word: wWord.value } : null
       });
