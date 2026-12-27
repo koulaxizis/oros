@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.30.01: Στο παρασκήνιο: λιγότερα χειροκίνητα βήματα</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.30.01</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Στο παρασκήνιο: λιγότερα χειροκίνητα βήματα.&lt;/b&gt; Οι νέες εκδόσεις αριθμούνται και καταγράφονται πλέον αυτόματα, τη σειρά των αλλαγών που περιμένουν την κρατά το GitHub, ο ζωντανός ιστότοπος ελέγχεται μετά από κάθε αλλαγή, και ένα τεστ που αποτυγχάνει κατά τύχη τρέχει άλλη μία φορά. Στις εφαρμογές δεν αλλάζει τίποτα.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.30.01: Στο παρασκήνιο: λιγότερα χειροκίνητα βήματα: Οι νέες εκδόσεις αριθμούνται και καταγράφονται πλέον αυτόματα, τη σειρά των αλλαγών που περιμένουν την κρατά το GitHub, ο ζωντανός ιστότοπος ελέγχεται μετά από κάθε αλλαγή, και ένα τεστ που… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.30.00: Ισχυρός κωδικός στις εγγραφές</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.30.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το media kit δείχνει και τα πέντε projects.&lt;/b&gt; Στη &lt;a href=&quot;https://useoros.online/media-kit/?lang=el&quot;&gt;σελίδα media kit&lt;/a&gt;, το κοινό πακέτο των projects αναφέρει και δείχνει πια το Soffitta δίπλα στα orOS, NULL JSFX, Noxpress και Waymark, και το δικό του πακέτο έχει σύνδεσμο.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.04.02: Το media kit δείχνει και τα πέντε projects: Στη σελίδα media kit, το κοινό πακέτο των projects αναφέρει και δείχνει πια το Soffitta δίπλα στα orOS, NULL JSFX, Noxpress και Waymark, και το δικό του πακέτο έχει σύνδεσμο. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.04.01: Ευχαριστίες: τρεις υπηρεσίες ακόμη</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.04.01</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ευχαριστίες: τρεις υπηρεσίες ακόμη.&lt;/b&gt; Το Info › Ευχαριστίες αναφέρει πια και το Cloudflare GraphQL Analytics API (Χρήση AI), το Kiwix με τη μορφή openZIM (εγκυκλοπαίδειες χωρίς internet στη Βιβλιοθήκη) και το πρωτόκολλο LocalSend (Μεταφορά › Κοντά).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.04.01: Ευχαριστίες: τρεις υπηρεσίες ακόμη: Το Info › Ευχαριστίες αναφέρει πια και το Cloudflare GraphQL Analytics API (Χρήση AI), το Kiwix με τη μορφή openZIM (εγκυκλοπαίδειες χωρίς internet στη Βιβλιοθήκη) και το πρωτόκολλο LocalSend (Μεταφορά ›… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

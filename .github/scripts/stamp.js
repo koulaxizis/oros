@@ -24,7 +24,7 @@ const path = require('path');
 const KEYS = ['bump', 'title', 'en', 'el', 'bible', 'precache'];
 
 function parseNotes(body) {
-  const m = /```stamp[^\n]*\n([\s\S]*?)\n```/.exec(String(body || '').replace(/\r\n/g, '\n'));
+  const m = /(?:^|\n)```stamp[ \t]*\n([\s\S]*?)\n```/.exec(String(body || '').replace(/\r\n/g, '\n'));
   if (!m) return { error: 'no ```stamp block in the PR body' };
   const o = { bible: [] };
   let last = '';

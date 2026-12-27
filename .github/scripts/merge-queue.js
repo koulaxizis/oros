@@ -24,7 +24,7 @@ function order(prs) {
   return { list: q, first };
 }
 
-function hasStamp(body) { return /```stamp[^\n]*\n/.test(String(body || '')); }
+function hasStamp(body) { return /(?:^|\n)```stamp[ \t]*\r?\n/.test(String(body || '')); }
 
 function board(list, first, now) {
   const lines = ['<!-- merge-queue-board -->', '# Merge queue', '',

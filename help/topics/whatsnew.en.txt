@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.30.01
+- **Behind the scenes: fewer manual steps.** New versions are now numbered and noted automatically, the order of waiting changes is kept by GitHub, the live site is checked after every change, and a test that fails by chance runs once more. Nothing changes in the apps.
+
 ## Version 11.30.00
 - **A strong password when you sign up.** With the orOS add-on 2.6 for Chrome, Edge, Brave and Firefox, a click into the password field of a sign-up or change-password form offers `Use a strong password` (20 letters, digits and symbols, made on your computer; `↻` shows another). Pick it and it goes into the password and confirm fields. After you send the form, the add-on asks `Save the login for … in orOS Passwords?`; `Save` opens it in Passwords, where you press Save. On an Android phone, autofill offers the same strong password first in sign-up forms, and Android then asks to save it.
 

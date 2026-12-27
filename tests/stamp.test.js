@@ -22,6 +22,9 @@ test('a stamp block is read, with Bible lines and precache paths', () => {
 
 test('a block that could do harm or is incomplete is refused', () => {
   assert.ok(S.parseNotes('no block').error);
+  // A ```stamp written inline in the text (like this PR's own body) is not the block.
+  const inline = 'Writes the stamp from a ```` ```stamp ```` block.\n- **Other** text\n\n' + block(good);
+  assert.strictEqual(S.parseNotes(inline).notes.bump, 'minor');
   assert.ok(S.parseNotes(block(['bump: major', 'title: t', 'en: e', 'el: g'])).error, 'major waits for Chris');
   assert.ok(S.parseNotes(block(['bump: patch', 'title: t', 'en: e'])).error, 'Greek is required');
   assert.ok(S.parseNotes(block(['bump: patch', 'title: t', 'en: e', 'el: g', 'precache: ../x.js'])).error);
