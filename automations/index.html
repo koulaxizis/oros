@@ -35,6 +35,12 @@
         <button type="button" id="empty-tpl" class="chip pri" data-i18n="btn.templates">Ready-made</button>
       </div>
     </section>
+    <section aria-labelledby="cr-h" id="cr-sec" hidden>
+      <h2 id="cr-h" data-i18n="cr.title">Claude's routines</h2>
+      <p class="hint" data-i18n="cr.hint"></p>
+      <ul id="cr-list" class="rules"></ul>
+      <p id="cr-none" class="hint" data-i18n="cr.none">No routine has reported yet.</p>
+    </section>
     <section aria-labelledby="wh-h" id="wh-sec">
       <h2 id="wh-h" data-i18n="wh.title">Incoming webhook</h2>
       <p class="hint" data-i18n="wh.hint">An address other services (n8n, Home Assistant, a form) can post a small JSON to. A rule with "When a webhook arrives" then runs on this device.</p>
@@ -188,6 +194,7 @@
 
   <script src="../i18n.js?v=11.37.00" data-app="automations"></script>
   <script src="core.js?v=11.37.00"></script>
+  <script src="claude.js?v=11.37.00"></script>
   <script src="app.js?v=11.37.00"></script>
 
   <script src="../pickers.js?v=11.37.00" defer></script>
