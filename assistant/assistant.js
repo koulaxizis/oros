@@ -8374,6 +8374,7 @@
   // item when the queued change runs later, after a reload.
   function refFor(c, rec) {
     if (c === gateConv) {
+      rec.u = Date.now();                            // GATE-REFKEEP: last handed out (the trim keeps the newest)
       var k = gateKey(rec), old = gateKeys[k];
       if (old && c.refs[old]) { c.refs[old] = rec; return old; }
     }
@@ -9611,18 +9612,19 @@
       var okP = app.perm === "always" ? Promise.resolve(true) : askSummary(app.name, lines);
       return okP.then(function (ok) {
         if (!ok) return { content: JSON.stringify({ app: app.id, note: "The user chose not to share this summary." }), ui: { k: "sumNo", app: app.name } };
+        // SUM-PAGE: offset pages through the rows (200 a page, next_offset)
+        if (typeof S.pageItems === "function") S.pageItems(sum, a.offset);
         // Rows that open an item get a ref, like search results.
+        // GATE-REFKEEP (Koulaxizis 2026-12-27): through refFor, so an item
+        // keeps the ref it already has (search, the copy's index, an earlier
+        // summary) instead of a new number on every read.
         (sum.items || []).forEach(function (it) {
           if (it.target === undefined) return;
-          c.refN = (c.refN || 0) + 1;
-          it.ref = "r" + c.refN;
-          c.refs[it.ref] = { app: app.id, target: it.target, title: it.title };
+          it.ref = refFor(c, { app: app.id, target: it.target, title: it.title });
           delete it.target;
         });
         if (sum.target !== undefined) {   // CRM: the partner's card
-          c.refN = (c.refN || 0) + 1;
-          sum.ref = "r" + c.refN;
-          c.refs[sum.ref] = { app: app.id, target: sum.target, title: sum.name || app.name };
+          sum.ref = refFor(c, { app: app.id, target: sum.target, title: sum.name || app.name });
           delete sum.target;
         }
         sum.app_name = app.name;
@@ -15123,7 +15125,10 @@
     var keys = Object.keys(gateConv.refs).filter(function (r) { return !(keep && keep[r]); });
     var over = Object.keys(gateConv.refs).length - max;
     if (over <= 0 || !keys.length) return false;
-    keys.sort(function (a, b) { return +a.slice(1) - +b.slice(1); }).slice(0, over).forEach(function (r) {
+    // GATE-REFKEEP: the refs handed out longest ago go first (a ref the
+    // copy's index or a summary just gave again stays, whatever its number)
+    var used = function (r) { var x = gateConv.refs[r]; return x && typeof x.u === "number" ? x.u : 0; };
+    keys.sort(function (a, b) { return used(a) - used(b) || +a.slice(1) - +b.slice(1); }).slice(0, over).forEach(function (r) {
       delete gateKeys[gateKey(gateConv.refs[r])]; delete gateConv.refs[r];
     });
     return true;

@@ -212,6 +212,7 @@ export const TOOLS = [
         label: { type: "string", description: "calendar, contacts: only this label (\"none\": without one)." },
         list: { type: "string", description: "todo: one list's name." },
         notebook: { type: "string", description: "notes: one notebook's name." },
+        offset: { type: "integer", minimum: 0, description: "Apps that list rows with refs (notes pages, a todo list, calendar events, contacts…): at most 200 a call; when the answer has next_offset, call again with offset = next_offset for the rest (orOS open). Refs stay the same between calls." },
         folder: { type: "string", description: "bookmarks: a folder's name or path." },
         tag: { type: "string", description: "bookmarks, shelf, library: only this tag." },
         kind: { type: "string", enum: ["book", "film", "series", "album", "podcast", "game"], description: "shelf: only this kind." },
@@ -1512,6 +1513,8 @@ export function trayRan(c, ms) {
   if (o && typeof o === "object" && !Array.isArray(o)) { o.ran_in = "the tray, in about " + sec + " s"; return JSON.stringify(o); }
   return "Ran in orOS in the tray, in about " + sec + " s. " + c;
 }
+const LBL_NOTE = "Nobody answered on the owner's screen, so this labels change waits, encrypted, for the owner's Approve on a device where orOS is on screen (Waiting approvals › Labels; one question for the whole call). It deletes nothing: approving it runs the call as sent (new labels, or the labels on these items; labels replaces an item's whole list). Tell the owner to look at orOS and approve. undo_change with change_id cancels it.";
+const LBL_CLOSED = "orOS is closed: this labels change waits, encrypted. The next time orOS is open on one of the owner's devices, the owner is asked there to approve the labels (new labels, or labels on several items at once); it deletes nothing, and nothing changes without the owner's Approve. Until then search_data, app_summary and change_history show it as pending; undo_change with change_id cancels it.";
 const SCREEN_NOTE = "This works on the owner's screen (Layout's own work, an app's form or document), and nobody sees orOS right now. It waits, encrypted, and runs the next time orOS is on screen and unlocked on one of the owner's devices, or (Layout's work and edit_in_app) as soon as orOS runs on the owner's computer in the tray or in a minimised orOS window; its report, proofs and previews come only then (read the result afterwards with read_in_app or change_history). Until then change_history shows it pending; undo_change with change_id cancels it. Tell the owner to bring orOS to the front.";
 // closed copy's switches → why Claude may not keep this screen call, or ""
 export function screenRefusal(name, args, lv, hold, now, when) {
@@ -2208,6 +2211,31 @@ export function openUndoSplit(pend, args, now, claimed) {
 export function isDeletion(name, a) {
   const o = a && typeof a === "object" ? a : {};
   return name === "budget_delete" || (name === "kanban_change_card" && Array.isArray(o.remove_subtasks) && o.remove_subtasks.length > 0) || (name === "change_item" && (o.action === "delete" || (Array.isArray(o.changes) && o.changes.some((c) => c && c.action === "delete"))));
+}
+// GATE-LBL-WORD (Koulaxizis 2026-12-27): a call the device asks about
+// for its labels (new labels, or labels on 2 items or more), the same
+// rule as gate.js core.lblAsk. It is no deletion: its waiting note says
+// labels, and approving it runs the call as sent.
+function lblRefs(a) {
+  const out = [], add = (v) => { v = String(v == null ? "" : v).replace(/^oros:/, "").trim(); if ((/^r\d{1,9}$/.test(v) || /^p-[A-Za-z0-9_-]{16}\.\d{1,2}$/.test(v)) && out.indexOf(v) < 0) out.push(v); };
+  if (Array.isArray(a.refs)) a.refs.forEach(add); else add(a.ref);
+  return out;
+}
+export function lblMany(a) {
+  const o = a && typeof a === "object" ? a : null;
+  if (!o || (o.action !== undefined && o.action !== "update")) return 0;
+  if (Array.isArray(o.refs) && (typeof o.label === "string" || Array.isArray(o.labels))) return lblRefs(o).length;
+  if (Array.isArray(o.changes)) return o.changes.filter((c) => c && typeof c === "object" && (typeof c.label === "string" || Array.isArray(c.labels))).length;
+  return 0;
+}
+export function isLabelAsk(name, a) {
+  const o = a && typeof a === "object" ? a : null;
+  if (!o || isDeletion(name, o)) return false;
+  if (name === "create_items" || name === "change_item") return o.create_labels === true || (name === "change_item" && lblMany(o) >= 2);
+  if (name === "kanban_add_cards") return o.create_labels === true;
+  if (name === "kanban_add_columns") return Array.isArray(o.add_labels) && o.add_labels.length > 0;
+  if (name === "kanban_add_board") return Array.isArray(o.labels) && o.labels.length > 0;
+  return false;
 }
 // search_data while closed: every word must match the title, text or
 // labels; apps / label as live; at most 200 results.
@@ -4638,6 +4666,7 @@ export class GateBox {
       if (chk && chk.dup) return { ok: true, c: JSON.stringify(chk.dup) };
     }
     if (isDeletion(name, args)) return await this.queueChange(name, args, kRaw, now, qidWant, "orOS is closed: this deletion waits, encrypted. The next time orOS is open on one of the owner's devices, the owner is asked there (the app and the titles) and nothing is deleted without their Delete; one call is one question, so send a batch as one call. Tell the owner to open orOS and confirm. undo_change with change_id cancels it before then.");
+    if (isLabelAsk(name, args)) return await this.queueChange(name, args, kRaw, now, qidWant, LBL_CLOSED);
     return await this.queueChange(name, args, kRaw, now, qidWant, "orOS is closed: this change waits, encrypted, and is applied the next time orOS opens on one of the owner's devices, with the time you asked; the owner is notified and can undo it there. Until then search_data, app_summary and change_history show it as done, marked pending; new items have p- refs that change_item, link_items and link_contact take now; undo_change with change_id cancels it before it is applied. If the owner changed the same item after you asked, the owner's change stays and yours is reported as not applied.");
   }
   // GATE-PL11: edit_in_app against the copy's pack (null: a copy from an
@@ -5186,6 +5215,7 @@ export class GateBox {
       // Delete on a device on screen (offered now, and when one comes on screen).
       const kRaw = await this.unwrapK(tok);
       ans = kRaw && FOLDER_ASKS.indexOf(p.name) >= 0 ? await this.queueChange(p.name, args, kRaw, Date.now(), null, LF_NOTE, 1) :
+            kRaw && isLabelAsk(p.name, args) ? await this.queueChange(p.name, args, kRaw, Date.now(), null, LBL_NOTE, 1) :
             kRaw ? await this.queueChange(p.name, args, kRaw, Date.now(), null, "Nobody answered on the owner's screen, so this deletion waits, encrypted, for the owner's Delete on a device where orOS is on screen (one question for the whole call). Nothing is deleted without it. Tell the owner to look at orOS and confirm. undo_change with change_id cancels it.", 1)
                  : { ok: false, c: "Nobody answered on the owner's screen and the deletion could not be kept for later. Nothing was deleted. Ask the owner to have orOS on screen and try once more." };
       if (ans.ok) await this.sendHeld();
