@@ -17107,3 +17107,6 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 
 ### 2026-12-27 — orOS 11.39.00 — Dashboard: Automations and Notifications cards (BR-TODAY-90) (#1712)
 - **Changes:** `today/host.js` (`autoRuns`, `notifGroups`, `openNotifs`), `today/today.js` (widgets `autos`, `notifs`, once-key `oros-today-autos`), `today/layout.js`, `today/today.css`, `notifications.js` (`orosNotifs.groups()`, `openPanel(src)`), help EN/EL, tests `today-autos`, `today-layout`. Rule BR-TODAY-90 (Chris 2026-12-27 «the Village and the Dashboard keep up with every new feature»). Read only; no sw.js file added.
+
+### 2026-12-27 — orOS 11.40.00 — Assistant: a technical log of routine runs (AS-RT-LOG) (#1715)
+- **Changes:** `assistant/routines.js` (`logFolder`, `logPath`, `logLine`, `logAppend`, `LOG_LOCAL`), `assistant/assistant.js` (`rtLog`, `rtLogFile`, `rtLogLocal`; month/nothing skips, start error and every `rtEnd`), help EN/EL, tests `assistant-rtlog`. Rule Part II AS-RT-LOG and Part IX (Chris 2026-12-27 «local log with the technical details»). No new shipped file; no sw.js change.
