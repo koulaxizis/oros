@@ -17098,3 +17098,6 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 
 ### 2026-12-27 — orOS 11.38.00 — Layout takes .jfif pictures; the Assistant converts pictures (IMG-JFIF, IMG-CONV, CANDO-1) (#1707)
 - **Changes:** every Layout picture-name test takes .jfif/.jpe/.pjpeg/.pjp; `files_write {from, path, quality}` makes a new .jpg/.png/.webp from a picture on the device (`claudefiles.js planConvert`, `assistant.js cfConvert`); relay `fileChangeCheck` checks `from` with orOS closed and `minVer` holds a queued one for `CONV_MV` = 11.38.00; prompt CANDO-1. Rule text Part VI IMG-CONV. Tests `tests/img-conv.test.js`. (#1707)
+
+### 2026-12-27 — orOS 11.38.01 — Layout PDF keeps gradient stop opacity (LY-GRADOP) (#1708)
+- **Changes:** `designkit/pdf.js` 1.4.0 writes a gradient's stop opacity as a luminosity soft mask (ExtGState `/SMask`, DeviceGray group with the same shading geometry); header PDF 1.4 only with a mask; PDF/X-4 keeps it, PDF/X-1a reports transparency. Rule text Part IX LY-GRADOP. Tests `tests/layout-gradop.test.js`. (#1708)
