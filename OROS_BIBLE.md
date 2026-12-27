@@ -17005,3 +17005,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `tests/journeys/flows/J11.js`–`J15.js` copied unchanged from the routine's runner (J11 Calendar contract once with a CRM fixture, J12 Daily mix order, J13 light show on a stream with the byte-range audio host, J14 Notes without the false sync error, J15 Tux dark contrast); `tests.yml` job `journeys` gets a third matrix group `J11,J12,J13,J14,J15` (Part VIII "Workflow limits"); header of `tests/user-journeys.test.js`.
 - **Files:** `tests/journeys/flows/J11.js`–`J15.js`, `tests/user-journeys.test.js`, `.github/workflows/tests.yml`, `OROS_BIBLE.md`.
 - **Verified:** `OROS_JOURNEYS=J11,J12,J13,J14,J15` 20/20 in Playwright Chromium (LANG=C.UTF-8) and all three CI `journeys` jobs green; full `node --test tests/*.test.js` after merging main 11.27.00. Not tested: real phone, Safari, Firefox, Dropbox (not needed, everything is local).
+
+### 2026-12-27 — orOS 11.28.00 — Assistant: quick jobs on the welcome (AS-JOBS, #1714)
+- **Why:** wave 3 of the Assistant daily jobs, Chris 2026-12-27 proposals 16–20 (all approved on his cards, «τα εγκρίνω όλα»).
+- **Changes:** `assistant/assistant.js` (`welJobs`, `jobFill`, `jobReceipt`, briefing labels, `cook` reads Meal Planner whole), `assistant/core.js` (briefing kinds `weekplan` and `cook`, `WEEK_FIRST`, `briefKeep` for Meal Planner), `assistant/index.html` (`wel-jobs`), `assistant/assistant.css`, help EN/EL.
+- **Shared files:** What's new EN/EL; `shell.js` APP_VERSION. No sw.js change, no new file.
+- **Verified:** full `node --test tests/*.test.js` after merging main 11.27.00; Playwright Chromium (LANG=C.UTF-8): standalone 360 px EL and 1280 px EN (five buttons, Empty my head fills the box, no horizontal scroll, no page errors), inside the shell Plan my week and What can I cook? reach the consent card. Not tested: a real model answer, a phone camera, Safari.

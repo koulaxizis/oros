@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.28.00
+- **Quick jobs in the Assistant.** A new conversation offers one-tap jobs: `Empty my head` (write what is on your mind and get tasks, events, notes and expenses on one card), `Ready for the meeting`, `Plan my week` (blocks of time around your events, offered as Calendar events), `What can I cook?` (from your recipes and what in the pantry is nearest its date) and `Receipt → expense` (a photo or PDF, checked against Budget's bank lines first). Nothing is saved before you confirm. See [Assistant](help:a/assistant).
+
 ## Version 11.27.00
 - **Ready-made routines in the Assistant.** Twenty-four routines are already in Routines, switched off until you turn one on: a morning briefing, the end of the day, a weekly review, renewals, spending, who owes you, receipts, meals, birthdays, news, home, trips, an orOS check-up, sales, your month's pattern, a meeting coming up, a sound job in two days, hours not invoiced, a pack for the accountant, publishing, signatures, form answers, work standing still and a newsletter coming up. Change, delete or add whatever you like; `From a template` brings one back. See [Assistant](help:a/assistant).
 - **Only when there is something to do.** A routine can look at your data on the device first, without AI, and skip the run when nothing matches (no meeting in the next hour, no event with your label), so it uses no tokens. A routine can also notify you only when something needs you, and a month routine can run only in some months.
