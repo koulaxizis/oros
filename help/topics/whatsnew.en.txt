@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.35.00
+- **Faster start.** The screen pet, the seasonal decorations, the clipboard history and Now playing load right after the desktop appears, and Studio loads Remote and the podcast publisher the first time you use them, so orOS and Studio open sooner, also on older phones and the USB.
+
 ## Version 11.34.00
 - **System health in Settings.** Settings › System now opens with one line for each thing orOS depends on here (space, sync, backups, uploads, Claude's link, memory, errors), with a coloured dot and an arrow to the page that fixes it. Apps can go fullscreen in Firefox and Safari too, and at night a notice that answers your own click still shows while you use orOS.
 

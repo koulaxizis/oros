@@ -162,8 +162,9 @@ test("W2 command bar: clipboard words open the history only while it is on", () 
 
 test("wiring: page, shell, Quick settings, Settings, desktop menu", () => {
   const html = read("index.html"), shell = read("shell.js");
-  assert.ok(html.indexOf('src="cliphist.js') > html.indexOf('src="widgets.js'));
-  assert.ok(html.indexOf('src="cliphist.js') < html.indexOf('src="shell.js'));
+  // LAZY-S7: in the late bundle (after the desktop is drawn)
+  const late = [...html.matchAll(/<template data-oros-late>([\s\S]*?)<\/template>/g)].map((m) => m[1]).join("");
+  assert.ok(late.includes('src="cliphist.js'));
   assert.match(shell, /\{ id: "clip", key: "v", label: "sc\.desc\.cliphist"/);
   assert.match(shell, /window\.orosClip\.attach\(/);
   assert.match(shell, /if \(window\.orosClip\) window\.orosClip\.wire\(f\);/);
