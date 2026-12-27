@@ -674,6 +674,111 @@
   }
   function mode(id) { return prefs().mode[id] || ""; }
 
+  // ---------- Own keys (OWNKEY-1, links/core.js okMerge) ----------
+  // window.orosOwnKeys: the person's own API keys that apps keep on the
+  // device travel, sealed with the sync passphrase, in the slice
+  // "ownkeys" (oros-ownkeys-data). The shell keeps no copy of its own:
+  // each app keeps its key sealed with its device key as before and asks
+  // here what to do with it (sync(name, local)). Values are only handed
+  // to the caller, never logged, never in an error.
+  var OK_KEY = "oros-ownkeys-data";
+  var okListeners = [];
+  function okRead() {
+    try { return L.okMerge(JSON.parse(localStorage.getItem(OK_KEY) || "null"), null); }
+    catch (e) { return L.okMerge(null, null); }
+  }
+  function okWrite(d) {
+    try { localStorage.setItem(OK_KEY, JSON.stringify(L.okMerge(d, null))); return true; }
+    catch (e) { return false; }
+  }
+  function okChanged() {
+    okListeners = okListeners.filter(function (fn) {
+      try { fn(); return true; } catch (e) { return false; }   // a closed app's window
+    });
+  }
+  function okSliceSet(d) {                        // R6: a pull never marks dirty
+    if (!d || typeof d !== "object") return;
+    var before = JSON.stringify(okRead()), next = L.okMerge(d, null);
+    if (JSON.stringify(next) === before) return;
+    okWrite(next);
+    setTimeout(okChanged, 0);
+  }
+  function okRegister() {
+    var s = S();
+    if (!s || typeof s.registerSlice !== "function") { setTimeout(okRegister, 100); return; }
+    s.registerSlice("ownkeys", okRead, okSliceSet, null, L.okMerge);
+  }
+  function okSet(name, entry) {
+    var d = okRead();
+    d.keys[name] = entry;
+    if (!okWrite(d)) return false;
+    dirty();
+    return true;
+  }
+  function okStamp(name, m) {
+    var cur = okRead().keys[name];
+    return Math.max(m > 0 ? m : Date.now(), cur ? cur.m + 1 : 0);
+  }
+  // Seal v under name. → the m it was stored with, or 0 (sync is not
+  // connected or unlocked here: the app's own copy stays and goes up
+  // with the next sync(name, local) once it is).
+  function okPut(name, v, m) {
+    if (!L.OK_NAME_RE.test(name) || !L.okKeyOk(v)) return Promise.resolve(0);
+    var vc = sealer();
+    if (!vc) return Promise.resolve(0);
+    return Promise.resolve(vc.encryptJson({ n: name, k: v })).then(function (sealed) {
+      var at = okStamp(name, m);
+      return okSet(name, { m: at, d: 0, s: sealed }) ? at : 0;
+    }).catch(function () { return 0; });
+  }
+  // The key was removed here: it goes on every device (no sealer needed).
+  function okDrop(name) {
+    if (!L.OK_NAME_RE.test(name)) return Promise.resolve(0);
+    var cur = okRead().keys[name];
+    if (!cur && !sealer()) return Promise.resolve(0);   // never synced: nothing to say
+    var at = okStamp(name, 0);
+    return Promise.resolve(okSet(name, { m: at, d: 1, s: "" }) ? at : 0);
+  }
+  // local = the app's copy { v, m } or null. →
+  //   { act: "keep" }            leave the app's copy as it is
+  //   { act: "take", v, m }      replace it with v, stamped m
+  //   { act: "drop" }            delete it (removed on another device)
+  //   { act: "stamp", m }        it went up: store m with it
+  function okSync(name, local) {
+    if (!L.OK_NAME_RE.test(name)) return Promise.resolve({ act: "keep" });
+    if (local && !(local && L.okKeyOk(local.v))) local = null;
+    var e = okRead().keys[name], vc = sealer();
+    var what = L.okDecide(local, e, !!vc);
+    if (what === "drop") return Promise.resolve({ act: "drop" });
+    if (what === "put") {
+      return okPut(name, local.v, local.m > 0 ? local.m : 0).then(function (m) { return m ? { act: "stamp", m: m } : { act: "keep" }; });
+    }
+    if (what === "open") {
+      return Promise.resolve(vc.decryptJson(e.s)).then(function (o) {
+        if (o && o.n === name && L.okKeyOk(o.k)) return { act: "take", v: o.k, m: e.m };
+        return { act: "keep" };
+      }, function () { return { act: "keep" }; });   // another passphrase: keep what is here
+    }
+    return Promise.resolve({ act: "keep" });
+  }
+  // fn() runs when a pull brought a changed slice; → unsubscribe
+  function okOnChange(fn) {
+    if (typeof fn !== "function") return function () {};
+    okListeners.push(fn);
+    return function () { okListeners = okListeners.filter(function (f) { return f !== fn; }); };
+  }
+  root.orosOwnKeys = {
+    put: okPut, drop: okDrop, sync: okSync, onChange: okOnChange,
+    canSync: function () { return !!sealer(); }
+  };
+  okRegister();
+  (function okHook() {
+    var s = S();
+    if (!s || typeof s.onAutoSync !== "function") { setTimeout(okHook, 1000); return; }
+    // sync may connect or unlock only later: apps ask again then
+    s.onAutoSync(function (kind) { if (kind === "done") okChanged(); });
+  })();
+
   root.orosLinks = {
     list: list, get: get, add: add, edit: edit, setKeys: setKeys, hasKeys: hasKeys,
     setRsKey: setRsKey, hasRsKey: hasRsKey,

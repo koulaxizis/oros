@@ -375,3 +375,23 @@ test("gamecenter: the Roots Daily glade counts in Today and the streak when the 
   rt.days[TODAY] = { b: 0, w: 0, h: 9, t: 20, n: 1, q: 2 };
   assert.equal(sum({ "oros-roots-data": rt }).games.roots.today, 2, "quota missed today: tried, not solved");
 });
+
+test("week: Monday start, played and won since the week's first look, exact dailies", () => {
+  const C = require("../gamecenter/core.js");
+  assert.equal(C.weekStart(0), -3);          // Thu 1 Jan 2026 → Mon 29 Dec 2025
+  assert.equal(C.weekStart(4), 4);           // Mon 5 Jan
+  assert.equal(C.weekStart(10), 4);          // Sun 11 Jan
+  assert.equal(C.weekStart(11), 11);
+  const games = {};
+  C.GAMES.forEach((id) => { games[id] = { p: 0, w: 0 }; });
+  games.sudoku = { p: 10, w: 8 }; games.chess = { p: 5, w: 2 };
+  const sum = { tot: { p: 15, w: 10 }, games, today: 6, perDay: { 3: 2, 4: 1, 6: 2 }, daily: { cur: 1 } };
+  const first = C.week(sum, null, 6);
+  assert.deepEqual([first.p, first.w, first.dailies, first.days, first.top], [0, 0, 3, 2, ""]);
+  assert.ok(first.snap && first.snap.wk === 4);
+  games.chess = { p: 9, w: 3 };
+  const later = C.week({ ...sum, tot: { p: 19, w: 11 } }, first.snap, 6);
+  assert.deepEqual([later.p, later.w, later.top, later.snap], [4, 1, "chess", null]);
+  // next week: a new snap
+  assert.equal(C.week(sum, first.snap, 11).snap.wk, 11);
+});

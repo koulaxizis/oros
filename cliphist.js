@@ -42,6 +42,8 @@
 //     its caret, with an input event so the app saves it (never a
 //     password or one-time code field); the command bar's "clipboard"
 //     / "πρόχειρο" opens the panel (commands/core.js 1.5.0).
+//   • 1.3.0 (CLIP-KEYS, Soffitta round 2): 1–9 take entry 1–9 (its
+//     number shows on the row), except while typing in the search.
 //
 // Storage (device-local, never synced, not in exports; the factory-
 // reset oros-* sweep removes it):
@@ -55,7 +57,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.2.0";
+  var VER = "1.3.0";
   var KEY = "oros-cliphist";
   var KEEPS = { hour: 3600000, day: 86400000, week: 7 * 86400000 };
   var KEEP_DEFAULT = "day";
@@ -224,11 +226,19 @@
     return t.length > n ? t.slice(0, n - 1) + "…" : t;
   }
 
+  // CLIP-KEYS: the entry a key picks (0–8), or -1. Only a plain 1–9
+  // (no Ctrl/Alt/Meta), never while typing in the search field.
+  function digitPick(e, inSearch) {
+    if (!e || inSearch || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return -1;
+    var k = String(e.key || "");
+    return /^[1-9]$/.test(k) ? Number(k) - 1 : -1;
+  }
+
   var model = { VER: VER, KEY: KEY, KEEPS: KEEPS, MAX_ITEMS: MAX_ITEMS, MAX_ITEM: MAX_ITEM, MAX_TOTAL: MAX_TOTAL,
                 SKIP_APPS: SKIP_APPS, parse: parse, clean: clean, secret: secret, prune: prune, add: add,
                 remove: remove, pin: pin, clearKeep: clearKeep, fold: fold, matches: matches, shown: shown,
                 MAX_PINS: MAX_PINS, appOk: appOk, fieldSecret: fieldSecret, appOfPath: appOfPath, ago: ago,
-                preview: preview, keepOf: keepOf };
+                preview: preview, keepOf: keepOf, digitPick: digitPick };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
 
@@ -453,6 +463,7 @@
     ".clip-use span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere;",
     "  white-space: pre-wrap; }",
     ".clip-use small { font-size: 12px; opacity: .75; }",
+    ".clip-use .clip-num { float: left; min-width: 18px; margin: 0 6px 0 0; font-size: 12px; opacity: .6; font-variant-numeric: tabular-nums; }",
     ".clip-row .clip-x { align-self: center; }",
     ".clip-row.pinned { box-shadow: inset 3px 0 0 var(--accent); }",
     ".clip-x.on { color: var(--accent); }",
@@ -522,6 +533,14 @@
     foot.appendChild(onB);
     dlg.appendChild(foot);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });   // the backdrop
+    // CLIP-KEYS (Soffitta round 2): 1–9 take that entry, except while
+    // typing in the search field (the digit is part of the search).
+    dlg.addEventListener("keydown", function (e) {
+      var i = digitPick(e, parts && e.target === parts.q);
+      if (i < 0 || !parts) return;
+      var b = parts.list.querySelectorAll(".clip-use")[i];
+      if (b) { e.preventDefault(); b.click(); }
+    });
     var me = dlg;   // Escape closes it too: clean up the same way
     dlg.addEventListener("close", function () { if (dlg === me) close(); });
     parts = { title: h, x: x, note: noteP, find: find, q: q, list: list, settings: settingsB, clear: clearB, on: onB };
@@ -576,6 +595,13 @@
       li.setAttribute("data-at", String(it.at));
       var use = el("button", "clip-use");
       use.type = "button";
+      var nth = parts.list.children.length;
+      if (nth < 9) {
+        var num = el("b", "clip-num", String(nth + 1));
+        num.setAttribute("aria-hidden", "true");
+        use.appendChild(num);
+        use.setAttribute("aria-keyshortcuts", String(nth + 1));
+      }
       use.appendChild(el("span", null, preview(it.t, 400)));
       var a = ago(it.at, now), name = appName(it.app);
       use.appendChild(el("small", null, (it.p === 1 ? t("clip.pinned") + " · " : "") + (name ? name + " · " : "") + t(a.k, { n: a.n })));

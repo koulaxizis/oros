@@ -84,7 +84,7 @@ test("pictures: plan picks the engine, keeps motion only into a moving format, s
   assert.equal(A.plan("a.md", ".png"), null);
   assert.equal(A.plan("a.png", ".docx"), null);
   assert.deepEqual(A.fromFor(".webp"), A.PIC_READ);
-  assert.deepEqual(A.fromFor(".docx"), Object.keys(A.READ));
+  assert.deepEqual(A.fromFor(".docx"), [...new Set(Object.keys(A.READ).concat([".doc", ".docx", ".odt", ".fodt", ".rtf"]))]);
   assert.deepEqual(A.fromFor(".exe"), []);
 });
 

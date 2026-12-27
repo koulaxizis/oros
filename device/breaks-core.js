@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — device/breaks-core.js (Breaks, BRK-1, OrosBreaks v1.0.0)
+// orOS — device/breaks-core.js (Breaks, BRK-1, OrosBreaks v1.1.0)
 // ------------------------------------------------------------
 // The break timer of Settings › Screen time › Breaks (Soffitta tool 8
 // = orOS proposal P7, Chris 2026-12-19 «Ναι, κλειστές αρχικά»):
@@ -19,7 +19,11 @@
 // State (device-local, never synced): { v: 1, eyes, stand, every
 // (minutes), e / s (ms used since the last eyes / stand break), le / ls
 // (a "Later": the count at which it asks again, 0 = none), at (the
-// last moment in use, ms) }.
+// last moment in use, ms), wh (BRK-HOURS: only in working hours),
+// wf / wt (from / to, minutes of the day, 540 / 1080), wd (the days,
+// 0 = Sunday … 6, default Monday to Friday) }.
+// 1.1.0 BRK-HOURS (Soffitta round 2, Chris 2026-12-22): with wh on,
+// time outside the hours is not time in use and nothing is due then.
 // ============================================================
 (function (root, factory) {
   var api = factory();
@@ -28,7 +32,8 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  var VER = "1.0.0";
+  var VER = "1.1.0";
+  var WF = 540, WT = 1080, WD = [1, 2, 3, 4, 5];
   var EYES_EVERY = 20 * 60000;   // 20 minutes of use
   var EYES_LOOK = 20;            // seconds to look away
   var STAND = [30, 45, 60];      // minutes of use
@@ -53,8 +58,37 @@
       stand: v.stand === true,
       every: STAND.indexOf(every) !== -1 ? every : STAND_DEFAULT,
       e: ms(v.e), s: ms(v.s), le: ms(v.le), ls: ms(v.ls),
-      at: isFinite(at) && at > 0 ? at : 0
+      at: isFinite(at) && at > 0 ? at : 0,
+      wh: v.wh === true, wf: mins(v.wf, WF), wt: mins(v.wt, WT), wd: days(v.wd)
     };
+  }
+  function mins(v, d) {
+    var n = Number(v);
+    return isFinite(n) && n >= 0 && n < 1440 && Math.floor(n) === n ? n : d;
+  }
+  function days(v) {
+    if (!Array.isArray(v)) return WD.slice();
+    var out = [];
+    v.forEach(function (d) { d = Number(d); if (d >= 0 && d <= 6 && Math.floor(d) === d && out.indexOf(d) < 0) out.push(d); });
+    return out.sort();
+  }
+  // "HH:MM" → minutes of the day, or -1.
+  function hm(v) {
+    var m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(v == null ? "" : v).trim());
+    return m ? Number(m[1]) * 60 + Number(m[2]) : -1;
+  }
+  // Inside the working hours at d (a Date, local time)? Always when wh
+  // is off. from = to means the whole day; from > to runs past midnight
+  // (the day it started counts).
+  function inHours(st, d) {
+    var o = clean(st);
+    if (!o.wh) return true;
+    d = d instanceof Date ? d : new Date(Number(d) || Date.now());
+    var m = d.getHours() * 60 + d.getMinutes(), day = d.getDay();
+    if (o.wf === o.wt) return o.wd.indexOf(day) >= 0;
+    if (o.wf < o.wt) return o.wd.indexOf(day) >= 0 && m >= o.wf && m < o.wt;
+    if (m >= o.wf) return o.wd.indexOf(day) >= 0;
+    return m < o.wt && o.wd.indexOf((day + 6) % 7) >= 0;
   }
   function on(st) { return !!(st && (st.eyes === true || st.stand === true)); }
 
@@ -127,6 +161,10 @@
       o.every = Number(patch.every);
       o.ls = 0;
     }
+    if ("hours" in patch) o.wh = patch.hours === true;
+    if ("from" in patch && hm(patch.from) >= 0) o.wf = hm(patch.from);
+    if ("to" in patch && hm(patch.to) >= 0) o.wt = hm(patch.to);
+    if ("days" in patch) o.wd = days(patch.days);
     if (!on(o)) { o.e = o.s = o.le = o.ls = 0; o.at = 0; }
     return o;
   }
@@ -144,6 +182,7 @@
   return {
     VER: VER, EYES_EVERY: EYES_EVERY, EYES_LOOK: EYES_LOOK, STAND: STAND, STAND_DEFAULT: STAND_DEFAULT,
     EYES_REST: EYES_REST, STAND_REST: STAND_REST, LATER: LATER, ACTIVE: ACTIVE,
-    clean: clean, on: on, inUse: inUse, step: step, due: due, answer: answer, quiet: quiet, set: set, left: left
+    clean: clean, on: on, inUse: inUse, step: step, due: due, answer: answer, quiet: quiet, set: set, left: left,
+    hm: hm, inHours: inHours
   };
 });

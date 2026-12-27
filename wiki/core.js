@@ -840,6 +840,28 @@
     return Object.keys(map).map(function (k) { return map[k]; })
       .sort(function (a, b) { return b.n - a.n || (fold(a.title) < fold(b.title) ? -1 : 1); });
   }
+  // Orphaned articles (Wave E): no other article links to them, and no
+  // redirect leads to them. The main page and redirects themselves are
+  // left out. A redirect that others link to counts as a link to its
+  // target. [art], sorted by title.
+  function orphans(data, w) {
+    var arts = live(data, w), idx = titleIndex(data, w), wk = wikiById(data, w);
+    var main = wk && wk.main, linked = {};
+    arts.forEach(function (a) {
+      var inf = info(a);
+      if (inf.redirect) { var t = idx[fold(inf.redirect)]; if (t && t.id !== a.id) linked[t.id] = 1; }
+      inf.links.forEach(function (l) {
+        var hit = idx[fold(l)];
+        if (!hit || hit.id === a.id) return;
+        linked[hit.id] = 1;
+        var r = resolve(data, w, l, idx).art;
+        if (r && r.id !== a.id) linked[r.id] = 1;
+      });
+    });
+    return arts.filter(function (a) {
+      return !linked[a.id] && a.id !== main && !info(a).redirect;
+    }).sort(byTitle);
+  }
   // Categories: [{ name, arts:[art] }], sorted by name
   function categories(data, w) {
     var map = {};
@@ -1510,7 +1532,7 @@
     parseInline: parseInline, parseDoc: parseDoc, inlineText: inlineText, splitCells: splitCells,
     sectionRange: sectionRange, getSection: getSection, setSection: setSection,
     plainText: plainText, snippet: snippet, live: live, titleIndex: titleIndex, byId: byId, wikiById: wikiById,
-    info: info, resolve: resolve, backlinks: backlinks, wanted: wanted, categories: categories,
+    info: info, resolve: resolve, backlinks: backlinks, wanted: wanted, orphans: orphans, categories: categories,
     search: search, suggest: suggest, byTitle: byTitle, catWord: catWord, WP_LANGS: WP_LANGS,
     diffSeq: diffSeq, diffText: diffText, diffStats: diffStats, diffContext: diffContext,
     render: render, renderInline: renderInline, renderBlocks: renderBlocks, renderToc: renderToc,

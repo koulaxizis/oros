@@ -37,6 +37,15 @@ export const GATE_LIMITS = {
   replyBytes: 900 * 1024,        // one answer from the device
   lfChars: 60000,                // TRAY-2: the sealed list of computer folders
   callMs: 25000,                 // the device must answer within this
+  // GATE-BACK (Γλαρόλυκοι 2026-12-26, studio_import timed out in an orOS
+  // window not on screen): a screen tool (edit_in_app and the imports, Layout's
+  // work) sent to an orOS that is not on screen waits this long instead
+  slowMs: 45000,
+  // GATE-BACK: files a live files_write / files_move just made count as there
+  // for the closed check (a timed-out import, a closed call) until the copy
+  // of Claude's folders has them; kept this long, at most lw names (hashed)
+  lwMs: 6 * 3600000,
+  lw: 100,
   callsPerMin: 60,               // tools/call per gate
   toolsMs: 6000,                 // the device's tool list (GATE-ACT); the frame may need to start
   codeMs: 5 * 60000,             // authorization code
@@ -1121,6 +1130,31 @@ export const TOOLS = [
     },
     annotations: { readOnlyHint: false, destructiveHint: false }
   },
+  // SX3 (Open Mind Radio, Chris 2026-12-25 «Προχώρα»): a Studio project
+  // mixed and saved as a file on the owner's device, through the project's
+  // own effect chains (NULL JSFX): edit_in_app's export (exportCall below),
+  // so the switch, the screen hold, the notice and the job are its own.
+  {
+    name: "studio_export",
+    description: "Mixes a Studio project on the owner's device, through its own tracks and effect chains (NULL JSFX), exactly as Studio's Export, and saves the file into out, a folder of Claude's folders (never over a file): fmt wav | flac | mp3 | opus. For an MP3: chapters true writes the project's markers as ID3 chapters (CHAP + CTOC), kbps and mono choose its bitrate and channels; episode true gives the podcast episode's own MP3 (the show's tags, cover and chapters, the episode's kbps and channels, as Podcast's «Make the episode file»; the project must be an episode). region renders one region only. Nothing is published or uploaded and the project does not change. Studio opens the project on the owner's screen; it keeps going in a window that is not on screen. Needs the owner's switches for Studio and Files (may change). The call waits a moment, then answers or says it is working (change_history lists the job under edit_jobs with saved_files or the reason). With orOS closed it waits for an orOS that opens.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        project: { type: "string", description: "The project's name as app_summary studio or read_in_app shows it (case and accents do not matter); left out: the project open in Studio." },
+        fmt: { type: "string", "enum": ["wav", "flac", "mp3", "opus"], description: "The file's format (default mp3)." },
+        out: { type: "string", description: "The folder of Claude's folders for the file, e.g. \"Studio/Podcasts/Exports\" (made when missing)." },
+        chapters: { type: "boolean", description: "MP3 only: the markers inside the range become ID3 chapters (default false)." },
+        episode: { type: "boolean", description: "MP3 only: the podcast episode's own file (its tags, cover, chapters, kbps and channels); not with chapters, kbps, mono or region." },
+        kbps: { type: "number", "enum": [64, 96, 112, 128, 160, 192, 256, 320], description: "MP3 only: the bitrate (default the owner's MP3 setting)." },
+        mono: { type: "boolean", description: "MP3 only: one channel (default false)." },
+        bits: { type: "number", "enum": [16, 24], description: "WAV and FLAC only: bit depth (default the owner's export setting)." },
+        region: { type: "string", description: "A region's name or number from read_in_app's outline: only that stretch." }
+      },
+      required: ["out"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
   {
     name: "studio_to_midi",
     description: "Turns an audio file in Claude's folders on the orOS disk (a sung or played part, a stem from studio_stems, a whole song) into MIDI notes on the owner's device with Studio's Basic Pitch, the same as Studio's To MIDI: \"<name>.mid\" (one track at bpm) and \"<name>.notes.json\" ([[pitch, start seconds, length seconds, velocity], …]) are written into out. polyphonic true (default) keeps chords (guitar, piano); false keeps one note at a time (a voice, a solo line, a bass). Nothing is uploaded anywhere. Studio opens on the owner's screen with its progress and a Stop button; a few seconds per minute of sound. Needs the owner's switches for Studio and Files (may change). The call waits a moment, then answers or says it is working (job id; change_history lists it under edit_jobs with saved_files or the reason). With orOS closed it waits for an orOS on a screen. Undo removes the files.",
@@ -1311,6 +1345,36 @@ export function aiCall(p) {
   }
   return { name: "edit_in_app", arguments: { app: AI_APP[p.name] || "studio", designs: "new", steps: [step] } };
 }
+// SX3: studio_export → Studio's edit_in_app export (one command, the
+// project named or the open one). → the call to run, { err }, or null.
+export const EXPORT_TOOLS = { studio_export: "export" };
+export function exportCall(p) {
+  if (!p || p.name !== "studio_export") return null;
+  const a = p.arguments && typeof p.arguments === "object" && !Array.isArray(p.arguments) ? p.arguments : {};
+  const no = (x) => ({ err: x + " Nothing was started." });
+  const fmt = a.fmt === undefined ? "mp3" : a.fmt;
+  if (["wav", "flac", "mp3", "opus"].indexOf(fmt) < 0) return no("studio_export's fmt must be wav, flac, mp3 or opus.");
+  const out = typeof a.out === "string" ? a.out.trim() : "";
+  if (!out || out.length > 1000 || /^local:/i.test(out) || out.split("/").some((y) => y === "." || y === ".." || y.charAt(0) === ".") || /[\\\u0000-\u001f\u007f]/.test(out) || IMG_NEVER_RE.test(out)) return no("studio_export needs out: a folder of Claude's folders on the orOS disk.");
+  for (const k of ["chapters", "episode", "mono"]) if (a[k] !== undefined && typeof a[k] !== "boolean") return no("studio_export's " + k + " must be true or false.");
+  if (a.kbps !== undefined && [64, 96, 112, 128, 160, 192, 256, 320].indexOf(a.kbps) < 0) return no("studio_export's kbps must be 64, 96, 112, 128, 160, 192, 256 or 320.");
+  if (a.bits !== undefined && a.bits !== 16 && a.bits !== 24) return no("studio_export's bits must be 16 or 24.");
+  if (a.region !== undefined && (typeof a.region !== "string" || a.region.length > 80)) return no("studio_export's region is a region's name or number (up to 80 characters).");
+  if (a.project !== undefined && (typeof a.project !== "string" || a.project.length > 120)) return no("studio_export's project is the project's name (up to 120 characters).");
+  const mp3 = a.chapters || a.episode || a.kbps !== undefined || a.mono;
+  if (mp3 && fmt !== "mp3") return no("chapters, episode, kbps and mono are for fmt mp3.");
+  if (a.bits !== undefined && fmt !== "wav" && fmt !== "flac") return no("bits is for fmt wav or flac.");
+  if (a.episode && (a.chapters || a.kbps !== undefined || a.mono || a.region !== undefined)) return no("episode takes the episode's own chapters, kbps and channels over its whole length (no chapters, kbps, mono or region with it).");
+  const step = { op: "export", fmt: fmt, out: out };
+  if (a.chapters) step.chapters = "on";
+  if (a.episode) step.episode = "on";
+  if (a.mono !== undefined) step.ch = a.mono ? 1 : 2;
+  if (a.kbps !== undefined) step.kbps = a.kbps;
+  if (a.bits !== undefined) step.bits = a.bits;
+  if (a.region) step.region = a.region;
+  const name = typeof a.project === "string" ? a.project.trim() : "";
+  return { name: "edit_in_app", arguments: name ? { app: "studio", designs: "named", name: name, steps: [step] } : { app: "studio", designs: "open", steps: [step] } };
+}
 export const META_TOOLS = ["gate_tools", "gate_call"];
 // GL-5: gate_tools' answer from the list as it is now
 export function gateToolsText(list, name) {
@@ -1411,12 +1475,16 @@ export function byText(dv, v, k) {
   if (!d && !ver) return "";
   return "orOS" + (ver ? " " + ver : "") + (d ? " on " + d : "") + (w ? ", " + w : "");
 }
+// GATE-BACK: how long ask() waits for the socket ws (screen tools off screen wait longer)
+export function waitFor(name, args, ws) {
+  return isScreenTool(name, args) && !(ws && attOf(ws).v) ? GATE_LIMITS.slowMs : GATE_LIMITS.callMs;
+}
 // The device that got a live call: from its answer (dv, k) and its socket (ver, h).
 export function whoGot(ans) {
   if (!ans || typeof ans !== "object" || !ans.__ws) return null;
   const a = attOf(ans.__ws);
   const k = typeof ans.k === "string" && WHERE[ans.k] ? ans.k : a.h ? "tray" : a.v ? "screen" : "back";
-  return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout" };
+  return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout", ms: typeof ans.ms === "number" ? ans.ms : 0 };
 }
 // GATE-SRC: file reads whose answer names the orOS that gave it
 export const FILE_SRC = ["files_list", "files_read", "file_hash", "files_link"];
@@ -1426,8 +1494,8 @@ export function isChangeTool(n) {
 }
 export function byNote(by, ans) {
   const t = byText(by.dv, by.v, by.k) || "an orOS that does not say its version (before 8.14.00)";
-  if (by.late) return "[Sent to " + t + ", which did not answer within " + Math.round(GATE_LIMITS.callMs / 1000) + " s" +
-    (by.k === "back" ? " (a window not on screen runs slowly; a newer orOS sends calls to its tray host first)" : "") + "]";
+  if (by.late) return "[Sent to " + t + ", which did not answer within " + Math.round((by.ms || GATE_LIMITS.callMs) / 1000) + " s" +
+    (by.k === "back" ? " (a window not on screen runs slowly; with every orOS window closed, the orOS in the tray answers at full speed when the owner turned it on in Settings › Connected services › orOS Gate)" : "") + "]";
   return "[Answered by " + t + "]";
 }
 // A socket's version number (verNum) back as text.
@@ -2272,7 +2340,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["newsletter_series", "newsletter_issues", "budget_plan", "newsletter_subscribers", "transcribe", "publish_link_kanban", "portal_push", "newsletter_groups"];   // NL-TOOLS pushed budget_month and budget_rules out (gate_tools still lists them)   // YP-1 pushed stock_count (9.84) out;   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
+export const NEW_TOOLS = ["studio_export", "newsletter_series", "newsletter_issues", "budget_plan", "newsletter_subscribers", "transcribe", "publish_link_kanban", "portal_push"];   // SX3: studio_export pushed newsletter_groups out   // NL-TOOLS pushed budget_month and budget_rules out (gate_tools still lists them)   // YP-1 pushed stock_count (9.84) out;   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -3091,6 +3159,7 @@ export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that kno
 export const UPREP_MV = 111300;                // GATE-UPREP: the orOS whose files_write replaces a file with an upload (11.13.00)
 export const CONV_MV = 111800;                 // IMG-CONV: the orOS whose files_write converts a picture (from) (set at stamp)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
+export const STUDIO_EXPORT_MV = 112400;         // SX3: the orOS whose Studio export knows chapters / episode / kbps / mono (set at stamp time)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
@@ -3115,6 +3184,8 @@ export function minVer(name, args) {
     if (app === "photolab" && Array.isArray(args.steps) && args.steps.some((x) => x && PL_AI_OPS.indexOf(x.op) >= 0)) return 84600;
     // G-S4: an older orOS refuses these ops, so a queued job waits for one that knows them
     if (app === "studio" && Array.isArray(args.steps) && args.steps.some((x) => x && (x.op === "stems" || x.op === "tomidi"))) return STUDIO_AI_MV;
+    // SX1 / SX2: an older Studio refuses these export fields
+    if (app === "studio" && Array.isArray(args.steps) && args.steps.some((x) => x && x.op === "export" && ["chapters", "episode", "kbps", "ch"].some((k) => x[k] !== undefined))) return STUDIO_EXPORT_MV;
     // MT-ASR: the same for Montage's speech to text and its subtitle files
     if (app === "montage" && Array.isArray(args.steps) && args.steps.some((x) => x && (x.op === "subtitles" || x.op === "transcribe" || (x.op === "export" && ["srt", "vtt", "json"].indexOf(x.fmt) >= 0)))) return MT_ASR_MV;
   }
@@ -4613,14 +4684,36 @@ export class GateBox {
     const st0 = Array.isArray(args && args.steps) ? args.steps[0] : null;
     const idx = await this.readFileIndex(kRaw, st0 && typeof st0.from === "string" ? [st0.from] : []), q = await this.queuedNames(kRaw);
     const app = args && typeof args.app === "string" ? args.app.toLowerCase() : "";
+    // GATE-BACK: written live a moment ago, not in the copy yet
+    const live = st0 && typeof st0.from === "string" && await this.liveHas(st0.from, Date.now()) ? filePath(st0.from) : "";
     const has = (raw) => {
       const fp = filePath(raw);
       if (!fp) return false;
-      if (q.paths.indexOf(fp) >= 0 || (Array.isArray(idx.files) && idx.files.some((x) => x && x.p === fp))) return true;
+      if (fp === live || q.paths.indexOf(fp) >= 0 || (Array.isArray(idx.files) && idx.files.some((x) => x && x.p === fp))) return true;
       return idxUnsure(idx, fp) ? null : false;     // FSH-1: its group not opened or cut: looked for when it runs
     };
     // no copy of Claude's folders (none picked, Files off, no Dropbox): only the queue is known
-    return editCheck(pack, args, { hasFile: idx ? has : (raw) => (q.paths.indexOf(filePath(raw)) >= 0 ? true : null), newDocs: q.docs[app] || [] });
+    return editCheck(pack, args, { hasFile: idx ? has : (raw) => (filePath(raw) === live || q.paths.indexOf(filePath(raw)) >= 0 ? true : null), newDocs: q.docs[app] || [] });
+  }
+  // GATE-BACK: the hashed names of files a live files_write / files_move made
+  async liveWrote(raw, now) {
+    const fp = filePath(raw);
+    if (!fp) return;
+    try {
+      const h = await sha256hex("lw\n" + fp);
+      const was = await this.st.get("lw");
+      const list = (Array.isArray(was) ? was : []).filter((x) => x && x.h !== h && now - (+x.t || 0) < GATE_LIMITS.lwMs);
+      list.push({ h: h, t: now });
+      await this.st.put("lw", list.slice(-GATE_LIMITS.lw));
+    } catch (e) { /* the check then goes by the copy alone, as before */ }
+  }
+  async liveHas(raw, now) {
+    const fp = filePath(raw);
+    if (!fp) return false;
+    const list = await this.st.get("lw");
+    if (!Array.isArray(list) || !list.length) return false;
+    const h = await sha256hex("lw\n" + fp);
+    return list.some((x) => x && x.h === h && now - (+x.t || 0) < GATE_LIMITS.lwMs);
   }
   // GATE-PL10: mockup_render against the copy → [errors]
   async closedMockup(cp, args, kRaw) {
@@ -4923,10 +5016,10 @@ export class GateBox {
     if (!live.length) return Promise.resolve({ ok: false, e: "closed" });
     const ws = live[0];
     const rid = rand43().slice(0, 16);
-    const wait = ms || GATE_LIMITS.callMs;
+    const wait = ms || waitFor(name, args, ws);
     return new Promise((done0) => {
       const done = (r) => { if (r && typeof r === "object") Object.defineProperty(r, "__ws", { value: ws, enumerable: false }); done0(r); };
-      const timer = setTimeout(() => { this.wait.delete(rid); done({ ok: false, e: "timeout", rid: rid }); }, wait);
+      const timer = setTimeout(() => { this.wait.delete(rid); done({ ok: false, e: "timeout", rid: rid, ms: wait }); }, wait);
       this.wait.set(rid, { done, timer });
       try { ws.send(JSON.stringify({ q: rid, n: name, a: args, dl: now + wait })); }
       catch (e) { clearTimeout(timer); this.wait.delete(rid); done({ ok: false, e: "closed" }); }
@@ -4976,8 +5069,11 @@ export class GateBox {
     }
     // ST-IMP: studio_import / montage_import run as edit_in_app's create
     const imp = importCall(p) || aiCall(p);   // G-S4: studio_stems / studio_to_midi too; MT-ASR transcribe
+    const exc = imp ? null : exportCall(p);   // SX3 studio_export   // G-S4: studio_stems / studio_to_midi too; MT-ASR transcribe
     if (imp && imp.err) return jsonRes(200, rpcOk(id, toolText(imp.err, true)));
     if (imp) p = imp;
+    if (exc && exc.err) return jsonRes(200, rpcOk(id, toolText(exc.err, true)));
+    if (exc) p = exc;
     if (TOOL_NAMES.indexOf(p.name) < 0 && !(await this.devTools(false)).some((t) => t.name === p.name)) {
       return jsonRes(200, rpcErr(id, -32602, "unknown tool"));
     }
@@ -5023,6 +5119,8 @@ export class GateBox {
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;
+    // GATE-BACK: a file a live orOS just wrote counts as there before the next copy
+    if (ans && ans.ok === true && !ans.e && (p.name === "files_write" || p.name === "files_move")) await this.liveWrote(p.name === "files_write" ? args.path : args.to, Date.now());
     // GATE-WHO2 (Chris 2026-12-07): the orOS that got the call, for a change's result
     const by0 = ans && (ans.c === "__screen" || ans.c === "__held" || ans.c === "__nodrive") ? null : whoGot(ans);   // a call kept for later names nobody yet
     if (ans && ans.dv !== undefined) delete ans.dv;

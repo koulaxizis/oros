@@ -276,6 +276,9 @@ test("queries: redirects, backlinks, wanted, categories, search, suggest", () =>
   assert.equal(r.from.id, "aaaa0002");
   assert.deepEqual(C.backlinks(d, W, C.byId(d, "aaaa0001")).map((a) => a.id), ["aaaa0003", "aaaa0002"]);
   assert.deepEqual(C.wanted(d, W).map((x) => [x.title, x.n]), [["Pruning", 1]]);
+  // orphans: Lemons has no links in; Olive trees is reached through the
+  // redirect Olives; redirects themselves are never listed
+  assert.deepEqual(C.orphans(d, W).filter((a) => a.id !== (C.wikiById(d, W) || {}).main).map((a) => a.id), ["aaaa0004"]);
   assert.deepEqual(C.categories(d, W).map((c) => [c.name, c.arts.length]), [["Food", 1], ["Trees", 2]]);
   assert.deepEqual(C.search(d, W, "olive").map((a) => a.id).slice(0, 2).sort(), ["aaaa0001", "aaaa0003"]);
   assert.ok(C.search(d, W, "pruning").some((a) => a.id === "aaaa0004"));

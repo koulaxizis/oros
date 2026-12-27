@@ -9,7 +9,7 @@ const C = require("../assistant/core.js");
 const L = require("../today/layout.js");
 
 test("W4a: briefing kinds and how far they look", () => {
-  assert.deepStrictEqual(C.BRIEF_KINDS, ["day", "evening", "week", "ask", "plan", "meet"]);
+  assert.deepStrictEqual(C.BRIEF_KINDS, ["day", "evening", "week", "ask", "plan", "meet", "weekplan", "cook"]);
   assert.strictEqual(C.briefKind("nope"), "day");
   const ids = ["todo", "calendar", "contacts", "budget", "timesheet"];
   assert.deepStrictEqual(C.briefPlan(ids), C.briefPlan(ids, "day"));          // the Briefing button stays as it was

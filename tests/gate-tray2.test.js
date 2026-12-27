@@ -52,7 +52,7 @@ test("which orOS answered: device, version, where; a time-out says where it went
   const ans = { ok: true, c: "{}", dv: "ckDesktop", k: "tray" };
   Object.defineProperty(ans, "__ws", { value: { __g: { ver: 100400, h: 1 } }, enumerable: false });
   const by = G.whoGot(ans);
-  assert.deepEqual(by, { dv: "ckDesktop", v: "10.04.00", k: "tray", late: false });
+  assert.deepEqual(by, { dv: "ckDesktop", v: "10.04.00", k: "tray", late: false, ms: 0 });
   assert.equal(G.byNote(by), "[Answered by orOS 10.04.00 on ckDesktop, in the tray]");
   const to = { ok: false, e: "timeout", rid: "x" };
   Object.defineProperty(to, "__ws", { value: { __g: { ver: 100300, v: 0 } }, enumerable: false });

@@ -1,0 +1,18 @@
+# VeraCrypt
+VeraCrypt encrypts containers and whole drives.
+
+Licence: Apache-2.0 and TrueCrypt 3.0. Home page: [https://veracrypt.io](https://veracrypt.io).
+
+## Without it
+orOS keeps your data encrypted already, [Crypt](app:crypt) encrypts files and texts, and [Passwords](app:passwords) keeps your passwords. orOS USB encrypts its own stick.
+
+## What it adds
+A container file or a whole external drive that opens as a disk letter, for any program's files. Forget the password and nothing can open it.
+
+## Install it
+- On Windows (orOS Portable or installed orOS): open the `Software Center`, go to `Tools`, pick VeraCrypt and press `Install` (through winget).
+- On orOS USB the Software Center does not offer it (the stick encrypts itself); on Linux, download it from [veracrypt.io](https://veracrypt.io) by hand.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts VeraCrypt and never sees its passwords; you open it yourself. Keep a backup of what you put in a container.

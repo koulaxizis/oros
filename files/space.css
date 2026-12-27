@@ -70,3 +70,9 @@ button.sp-what:hover, button.sp-what:focus-visible { background: var(--accent-so
   .sp-cat { min-height: 48px; }
   .sp-catl input { width: 22px; height: 22px; }
 }
+
+/* SPACE-FREE: free now (solid) and after cleaning (light) on one bar */
+.sp-free { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; font-size: 13px; }
+.sp-free-bar { position: relative; }
+.sp-free-bar .sp-fill { position: absolute; left: 0; top: 0; bottom: 0; }
+.sp-free-after { opacity: .35; }

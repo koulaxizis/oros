@@ -162,8 +162,9 @@ test("W2 command bar: clipboard words open the history only while it is on", () 
 
 test("wiring: page, shell, Quick settings, Settings, desktop menu", () => {
   const html = read("index.html"), shell = read("shell.js");
-  assert.ok(html.indexOf('src="cliphist.js') > html.indexOf('src="widgets.js'));
-  assert.ok(html.indexOf('src="cliphist.js') < html.indexOf('src="shell.js'));
+  // LAZY-S7: in the late bundle (after the desktop is drawn)
+  const late = [...html.matchAll(/<template data-oros-late>([\s\S]*?)<\/template>/g)].map((m) => m[1]).join("");
+  assert.ok(late.includes('src="cliphist.js'));
   assert.match(shell, /\{ id: "clip", key: "v", label: "sc\.desc\.cliphist"/);
   assert.match(shell, /window\.orosClip\.attach\(/);
   assert.match(shell, /if \(window\.orosClip\) window\.orosClip\.wire\(f\);/);
@@ -200,4 +201,18 @@ test("help: Privacy, Shortcuts and Settings pages in every language", () => {
     "settings/help.en.txt", "settings/help.el.txt"]) {
     assert.match(read(f), /Ctrl\+Alt\+Shift\+V/, f);
   }
+});
+
+// CLIP-KEYS (Soffitta round 2): 1–9 pick an entry, never in the search.
+test("digitPick: plain 1-9 pick entries 0-8, nothing else", function () {
+  var M = require("../cliphist.js");
+  assert.equal(M.digitPick({ key: "1" }, false), 0);
+  assert.equal(M.digitPick({ key: "9" }, false), 8);
+  assert.equal(M.digitPick({ key: "0" }, false), -1);
+  assert.equal(M.digitPick({ key: "a" }, false), -1);
+  assert.equal(M.digitPick({ key: "3" }, true), -1, "typing in the search");
+  assert.equal(M.digitPick({ key: "3", ctrlKey: true }, false), -1);
+  assert.equal(M.digitPick({ key: "3", altKey: true }, false), -1);
+  assert.equal(M.digitPick({ key: "3", metaKey: true }, false), -1);
+  assert.equal(M.digitPick(null, false), -1);
 });

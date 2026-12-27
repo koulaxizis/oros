@@ -44,6 +44,7 @@
   var INSTS = ["piano", "epiano", "organ", "strings", "lead", "bass", "drums"];   // midi.js ORDER
   function oneOf(list) { return { t: "enum", v: list, def: list[0] }; }
   var ONOFF = oneOf(["", "on", "off"]);
+  var KBPS = [64, 96, 112, 128, 160, 192, 256, 320];      // SX1: the MP3 bitrates export takes (encode.js)
   function n(lo, hi) { return { t: "num", lo: lo, hi: hi, def: null }; }
   function i(lo, hi) { return { t: "int", lo: lo, hi: hi, def: null }; }
   var TSEL = { tracks: { t: "str", max: 400 }, what: oneOf(["", "audio", "midi"]) };
@@ -138,7 +139,10 @@
     // GX-3: the project's mix as a file into out (nothing changes)
     // D10: stems (every track or folder its own file), tracks (only those, each its own file), dry (no effects), region
     export: { kind: "out", args: { fmt: { t: "enum", v: ["wav", "flac", "mp3", "opus"], def: "wav" }, bits: i(16, 24), out: { t: "str", max: 1030, req: 1 },
-      stems: ONOFF, tracks: TSEL.tracks, dry: ONOFF, region: { t: "str", max: 80 } } },
+      stems: ONOFF, tracks: TSEL.tracks, dry: ONOFF, region: { t: "str", max: 80 },
+      // SX1 / SX2 (Open Mind Radio, Chris 2026-12-25): an MP3's chapters from the markers,
+      // its bitrate and channels, or the podcast episode's own file (tags, cover, chapters)
+      chapters: ONOFF, episode: ONOFF, kbps: { t: "int", lo: 32, hi: 320, def: null }, ch: i(1, 2) } },
     // G-S2: the mix measured on the device, as a JSON file into out (nothing changes)
     measure: { kind: "out", args: { each: ONOFF, out: { t: "str", max: 1030, req: 1 } } },
     // LD-MATCH: the master's NULL Maximizer set so the mix reaches a
@@ -167,6 +171,7 @@
     "stems: (G-S4) split an audio file (from: its /internal/ path in Claude's folders, wav, mp3, flac, ogg, opus, m4a, aac, aif or webm, at most 15 minutes) into parts on the device with Studio's Demucs: pieces 4 (vocals, drums, bass, other; the default) or 2 (vocals and the rest); each part a 44.1 kHz FLAC \"<name> - <part>.flac\" of the song's length, so they add up to it, saved into `out` (a folder of Claude's with Files at «may change»); only as the one command, with designs new; it takes minutes (Studio shows it on the owner's screen with Stop; the first time it downloads the model, about 100 MB, once); changes no project",
     "tomidi: (G-S4) turn an audio file (from, as stems) into MIDI notes on the device with Studio's Basic Pitch: chords on (several notes at once: guitar, piano; the default) or off (one note at a time: a voice, a solo line), sens 1-5 (3 the default; higher finds quieter notes), quant 0 (off, the default), 8 or 16 (eighths or sixteenths at bpm), bpm (the tempo written in the file, default 120); saves \"<name>.mid\" and \"<name>.notes.json\" ([[pitch, start seconds, length seconds, velocity], …]) into `out`; only as the one command, with designs new; changes no project",
     "export: the project's mix (as Export makes it: the loop range or the whole song) as a file, saved into `out` (a folder of Claude's on the orOS disk such as Drive/Mixes with Files at «may change»; never over a file): fmt wav | flac | mp3 | opus (flac: lossless, about half a WAV's size); bits 16 | 24 for wav and flac (default: the owner's export setting); changes nothing",
+    "export (SX1, mp3 only, one file of the mix): chapters on (the markers inside the range become ID3 chapters, CHAP + CTOC, with a chapter from the start when the first marker is later; title = the project's name), kbps (" + KBPS.join("|") + "; default the owner's MP3 setting), ch 1 (mono, one channel) or 2 (stereo, the default); (SX2) episode on: the podcast episode's own MP3, as Podcast's «Make the episode file» makes it (the show's tags, cover, chapters, the episode's kbps and mono), saved into out; the project must be an episode of a show; with episode on, chapters, kbps and ch are the episode's",
     "export (D10): stems on (every track and folder as its own file, all the same length, through its folders and the master, so they add up to the mix; sends go to their own stems) or tracks (only those tracks, each its own file), dry on (without effects: only the instruments play the MIDI), region (a region's name or number from the outline: only that stretch); without stems and tracks one file of the mix",
     "measure: measure the project's mix on the device (the same range as export) and save the numbers as \"<project> measure.json\" into `out` (read it with files_read): integrated, short-term and momentary loudness (LUFS), loudness range (LU), true and sample peak, RMS, crest, noise floor, DC, head and tail silence, 1/3-octave band levels (dBFS, 20 Hz-20 kHz), stereo correlation and width; each on also measures every track alone through the master; the answer's notes carry the mix's main numbers; changes nothing",
     "match: (LD-MATCH) bring the open project's mix to a loudness target with the NULL Maximizer at the end of the master, on the device: target spotify (-14 LUFS) | apple (-16) | youtube (-14) | podcast (-16) | ebu (-23), all with a -1 dBTP true peak, or custom with lufs (-24 to -6) and tp (the true peak limit, -3 to -0.1); the last Maximizer that is on is used (one is added at the end of the master when there is none); its Ceiling goes to the true peak with True Peak on, then its Input Gain moves (-12 to +12 dB) and the mix is measured again, up to 6 passes, until it is within 0.1 LU; Learn is left as it was; the answer's notes give the loudness, the true peak and the Input Gain; only as the one command of its list, for one project; one undo step",
@@ -289,6 +294,10 @@
     if (st.op === "review" && given(st.bars) && !BARS_RX.test(st.bars)) return { err: "review: bars must be like \"5-12\"" };
     if (st.op === "review" && st.tonic && !/^[A-G][#b]?$/.test(st.tonic)) return { err: "review: tonic is a note name like D, F# or Bb" };
     if (st.op === "review" && st.tonic && !st.dromos) return { err: "review: tonic goes with dromos" };
+    if (st.op === "export" && (st.chapters || st.episode || given(st.kbps) || given(st.ch)) && st.fmt !== "mp3") return { err: "export: chapters, episode, kbps and ch are for fmt mp3" };
+    if (st.op === "export" && (st.chapters || st.episode || given(st.kbps) || given(st.ch)) && (st.stems === "on" || given(st.tracks))) return { err: "export: chapters, episode, kbps and ch are for one file of the mix (not stems or tracks)" };
+    if (st.op === "export" && given(st.kbps) && KBPS.indexOf(st.kbps) < 0) return { err: "export: kbps must be " + KBPS.join(", ") };
+    if (st.op === "export" && st.episode === "on" && (st.chapters || given(st.kbps) || given(st.ch) || given(st.region))) return { err: "export: episode on takes the episode's own chapters, kbps and ch, over its whole range (no chapters, kbps, ch or region with it)" };
     if (st.op === "project" && !given(st.bpm) && !given(st.sig) && !given(st.vol) && !st.loop && !given(st.bars) && !given(st.key)) return { err: "project: give bpm, sig, vol, loop, bars or key" };
     return { step: st };
   }
@@ -1135,7 +1144,7 @@
   }
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, INSTS: INSTS,
-    FROM_RX: FROM_RX, AUDIO_RX: AUDIO_RX, NEW_OPS: NEW_OPS, matchGoal: matchGoal, check: check, work: work, apply: apply, snapshot: snapshot, restore: restore,
+    FROM_RX: FROM_RX, AUDIO_RX: AUDIO_RX, NEW_OPS: NEW_OPS, KBPS: KBPS, matchGoal: matchGoal, check: check, work: work, apply: apply, snapshot: snapshot, restore: restore,
     view: view, targets: targets, preview: preview, outline: outline, exportPlan: exportPlan
   };
   if (node) module.exports = api;

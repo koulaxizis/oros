@@ -34,6 +34,12 @@
   --wd-a:         #3a3a3c;
   --wd-on:        #ffffff;
 }
+/* High contrast (and the Game Center's colour-blind colours): orange for
+   right place, blue for wrong place, as in the share squares 🟧🟦 */
+body.contrast {
+  --wd-c:         #f5793a;
+  --wd-p:         #85c0f9;
+}
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 dialog { margin: auto; }
