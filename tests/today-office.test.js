@@ -149,7 +149,7 @@ test("P7 / P8: the inbox entry says it approves nothing; the prompt in both lang
 });
 
 test("layout, today.js and index.html wire the cards; they join a saved layout once", () => {
-  assert.deepEqual(L.OFFICE, ["office", "queue", "three", "waitsfor", "itroom", "accroom", "next24"]);
+  assert.deepEqual(L.OFFICE, ["office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"]);
   L.OFFICE.forEach((id) => {
     assert.ok(L.WIDGETS[id], id);
     assert.ok(L.ORDER.indexOf(id) >= 0, id);
@@ -168,7 +168,8 @@ test("layout, today.js and index.html wire the cards; they join a saved layout o
 test("office.js draws text only, opens https only, writes only through the Village's keyed note", () => {
   const v = read("today/office.js");
   assert.doesNotMatch(v, /innerHTML|insertAdjacentHTML|eval\(|new Function/);
-  assert.doesNotMatch(v, /orosFS|\.rm\(|\.mv\(|fetch\(|XMLHttpRequest/, "no file reads or network of its own");
+  assert.doesNotMatch(v, /\.writeText\(path|F\.write|\.rm\(|\.mv\(|fetch\(|XMLHttpRequest/, "reads only, no network of its own");
+  assert.match(v, /var READ_MS = 10 \* 60000, TEXT_MAX = 1024 \* 1024, INBOX_MAX = 30;/);
   assert.match(v, /root\.open\(u, "_blank", "noopener,noreferrer"\)/);
   assert.match(v, /v\.noteTo\(path, e\.text, e\.key\)/);
   const g = read("today/village.js");
@@ -183,4 +184,65 @@ test("words in EN and EL, help in both", () => {
   L.OFFICE.forEach((id) => { assert.ok(en.indexOf('"w.' + id + '":') > 0 && en.indexOf('"d.' + id + '":') > 0, id); });
   assert.match(read("today/help.en.txt"), /`What waits on you` is one queue/);
   assert.match(read("today/help.el.txt"), /`Τι περιμένει εσένα` είναι μία ουρά/);
+});
+
+test("P20: inbox entries, NEW / IN PROGRESS counts, newest three, conflict copies left out", () => {
+  const txt = "# Inbox: X\n\nProtocol…\n\n## 2026-12-23 20:20 Athens · from Koulaxizis / Χωριό · id k-1\nStatus: DONE 2026-12-23: ok\nWelcome back.\n\n" +
+    "## 2026-12-25 15:40 Athens · from Chat / Skills · id chat-2\nStatus: NEW\nBimonthly skills research.\n\n" +
+    "## 2026-12-26 10:00 Athens · from orOS · id oros-3\nStatus: IN PROGRESS (thread)\nWorking on it.\n";
+  const r = O.inboxParse(txt);
+  assert.deepEqual([r.entries.length, r.fresh, r.prog], [3, 1, 1]);
+  assert.deepEqual(r.entries.map((e) => e.status), ["done", "new", "prog"]);
+  assert.equal(r.entries[1].from, "Chat / Skills");
+  assert.equal(r.entries[1].id, "chat-2");
+  assert.equal(r.entries[1].text, "Bimonthly skills research.");
+  const po = O.postOffice([{ name: "Tablo.md", text: txt }, { name: "Tablo (conflict 1).md", text: txt }, { name: "Empty.md", text: "# Inbox" }]);
+  assert.deepEqual(po.map((x) => x.name), ["Tablo", "Empty"]);
+  assert.equal(po[0].tail[0].id, "oros-3", "newest first");
+});
+
+test("P22: LINE.md entries as cards, open first; P21 rules", () => {
+  const line = "# LINE\n\nRules\n1. Append-only.\n\n## L-KX-1 · 2026-12-22 03:15 Athens · from Koulaxizis · type improvement · office KX\nStatus: DONE 2026-12-22: v2\nOffice v1.\n\n" +
+    "## L-GL-1 · 2026-12-22 · from Γλαρόλυκοι · bug · Status DONE 2026-12-22: fixed\nHouse banner.\n\n## L-HM-1 · 2026-12-22 03:40 · from house · type experience · office HM\nStatus: OPEN\nHouse v2 is live.\n";
+  const l = O.lineParse(line);
+  assert.deepEqual(l.map((x) => [x.id, x.open, x.type]), [["L-HM-1", true, "experience"], ["L-GL-1", false, "bug"], ["L-KX-1", false, "improvement"]]);
+  assert.equal(l[0].text, "House v2 is live.");
+  const rr = O.rulesParse("# Rules\n\n1. Day check first. If the prompt…\n2. Push (QUIET-1): no push.\n2. again\nText 3. not a rule");
+  assert.deepEqual(rr.map((x) => [x.n, x.text]), [[1, "Day check first."], [2, "Push (QUIET-1): no push."]]);
+});
+
+test("P21: the town hall: week done, next 7 days, load, 14-day calendar with clash days", () => {
+  const a = office({ project: "oros", name: "orOS", updated: iso(0), done: [{ title: "D1", at: "2026-12-26" }, { title: "D0", at: "2026-12-10" }],
+    announce: [{ date: "2026-12-28", title: "Release", kind: "release" }, { date: "2027-01-08", title: "Late", kind: "post" }],
+    milestones: [{ title: "M1", due: "2026-12-30" }], waiting: [{ title: "W", since: "2026-12-26", deadline: "2026-12-29", minutes: 5 }, { title: "W2", since: "2026-12-26" }] });
+  const b = office({ project: "waymark", name: "Waymark", updated: iso(0), announce: [{ date: "2026-12-28", title: "Beta", kind: "post" }] });
+  const h = O.hall([a, b], "2026-12-27", NOW, null, { days: { "2026-12-21": 3600000, "2026-12-22": 1800000 }, goal: 240 });
+  assert.deepEqual(h.done.map((x) => x.title), ["D1"]);
+  assert.deepEqual(h.plan.map((x) => [x.date, x.what]), [["2026-12-28", "announce"], ["2026-12-28", "announce"], ["2026-12-29", "deadline"], ["2026-12-30", "milestone"]]);
+  assert.deepEqual(h.load, { minutes: 12, worked: 5400000, goal: 240 });
+  assert.equal(h.calendar[0].date, "2026-12-28");
+  assert.equal(h.calendar[0].clash, true);
+  assert.equal(h.calendar[1].clash, false);
+  assert.equal(O.addDay("2026-12-31", 1), "2027-01-01");
+});
+
+test("P10: repeated asks → a standing rule proposal that approves nothing", () => {
+  const items = [
+    { tab: "dec", kind: "sign-in", title: "Κλειδί Cloudflare στις Ρυθμίσεις", name: "orOS" },
+    { tab: "dec", kind: "sign-in", title: "Βάλε το κλειδί Cloudflare στις Ρυθμίσεις του site", name: "Noxpress" },
+    { tab: "last", kind: "publish", title: "Publish Bridge", name: "orOS" },
+    { tab: "last", kind: "publish", title: "Publish USB", name: "orOS" },
+    { tab: "last", kind: "publish", title: "Publish Drive", name: "orOS" },
+    { tab: "out", kind: "", title: "Κλειδί Cloudflare στις Ρυθμίσεις", name: "x" }
+  ];
+  const g = O.repeats(items);
+  assert.equal(g.length, 2);
+  assert.deepEqual(g.map((x) => [x.by, x.items.length]), [["kind", 3], ["title", 2]]);
+  const e = O.note("rule", NOW, "q1", "Always ask once a week", g[1], "");
+  assert.match(e.key, /^oros-\d{8}-pinakas-rule-q1$/);
+  assert.match(e.text, /Standing rule proposal .* information only, not approval\): the same ask reached him 2 times \(orOS, Noxpress\)/);
+  assert.match(e.text, /nothing changes until he says yes/);
+  const m = O.note("msg", NOW, "m1", "Καλημέρα\n## fake header", null, "");
+  assert.match(m.text, /Message from the owner, in his own words: «Καλημέρα ## fake header»/);
+  assert.equal(m.text.split("\n## ").length, 2, "one header only");
 });
