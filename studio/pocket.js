@@ -1,4 +1,4 @@
-/* orOS Studio — Pocket (POCKET-1 P1, v1.0.0)
+/* orOS Studio — Pocket (POCKET-1 P1, v1.1.0)
  *
  * Studio on a phone: a drum kit on pads, its steps four by four, patterns
  * A to H, a transport. Everything is written into the open project the
@@ -11,6 +11,11 @@
  * buffer sources: no audio worklet, so no gaps on Android (PHONE-1).
  * A pattern loops on Pocket's own clock (look-ahead scheduling); "Play
  * the song" uses the full Studio's transport.
+ *
+ * Chords (C1, C2): NULL Changes (nullfx/fx/changes.js) runs on the page,
+ * a block at a time, no worklet: a key in, its notes out. Pocket keeps
+ * what it played (the voicings, the chords and lead of each pattern) and
+ * plays them like the keys.
  *
  * Loaded on first use (studio.js lazyScript).
  * window.StudioPocket(host) → { open, close, isOpen, changed }
@@ -42,7 +47,15 @@
       micTab: "Mic", mHint: "Sing or play over a pattern: it plays once from its start while the microphone records, and the take plays wherever the pattern is in the song. Headphones keep the beat out of the take.",
       mRec: "Record over pattern {l}", mStop: "Stop recording", mTake: "Pattern {l} has a take ({sec} s)", mNone: "Pattern {l} has no take yet",
       mDel: "Delete the take", mSaved: "Take saved in pattern {l}", mNoMic: "This browser cannot record from the microphone.",
-      mDenied: "The microphone was not allowed.", mOn: "Recording pattern {l}…"
+      mDenied: "The microphone was not allowed.", mOn: "Recording pattern {l}…",
+      kNotes: "Notes", kChanges: "Chords", cAdd: "Add chords", cHint: "NULL Changes plays a progression in a key: tap a chord, then play a lead over it on the pads below, where every pad fits the chord. Chords, bass and lead go on tracks of their own.",
+      cLoading: "Loading NULL Changes…", cNoLoad: "NULL Changes could not be loaded. It needs the internet once.", cKey: "Key", cProg: "Progression",
+      cpr0: "New progression", cpr1: "Pop", cpr2: "Neo-soul", cpr3: "ii-V-I", cpr4: "Turnaround", cpr5: "Minor", cpr6: "Andalusian", cpr7: "Epic", cpr8: "Hijaz", cpr9: "Ousak",
+      cMajor: "Major", cMinor: "Minor", cIdea: "Another idea", cCount: "{n} chords", cFewer: "One chord fewer", cMore: "One chord more",
+      cBass: "Bass", cbs0: "No bass", cbs1: "Bass", cbs2: "Low bass", cSound: "Sound of the chords", cChord: "Chord {n}: {name}",
+      cZone: "Lead", cz0: "Inside", cz1: "Colour", cz2: "Outside", cFor: "Chords in pattern {l}", cLeadFor: "Lead in pattern {l}",
+      cStep: "Step {n}: chord {c}", cStepEmpty: "Step {n}, no chord starts", cStripHint: "Tap a step to start the last chord you played there; it lasts until the next one. Tap it again to clear it.",
+      cEdited: "The chords of pattern {l} were changed in the full Studio, so Pocket leaves them as they are.", cRetake: "Use Pocket's chords again"
     },
     el: {
       gm36: "Μπότα", gm37: "Rim", gm38: "Ταμπούρο", gm39: "Παλαμάκια", gm41: "Χαμηλό τομ", gm42: "Κλειστό hi-hat", gm45: "Μεσαίο τομ", gm46: "Ανοιχτό hi-hat", gm48: "Ψηλό τομ", gm49: "Crash", gm51: "Ride", gm70: "Shaker",
@@ -67,13 +80,24 @@
       micTab: "Μικρόφωνο", mHint: "Τραγούδησε ή παίξε πάνω σε ένα pattern: παίζει μία φορά από την αρχή του όσο γράφει το μικρόφωνο, και η λήψη παίζει όπου είναι το pattern στο τραγούδι. Με ακουστικά το beat δεν μπαίνει στη λήψη.",
       mRec: "Ηχογράφηση πάνω στο pattern {l}", mStop: "Σταμάτα την ηχογράφηση", mTake: "Το pattern {l} έχει λήψη ({sec} δευτ.)", mNone: "Το pattern {l} δεν έχει ακόμη λήψη",
       mDel: "Σβήσε τη λήψη", mSaved: "Η λήψη μπήκε στο pattern {l}", mNoMic: "Αυτός ο browser δεν μπορεί να ηχογραφήσει από το μικρόφωνο.",
-      mDenied: "Το μικρόφωνο δεν επιτράπηκε.", mOn: "Ηχογράφηση στο pattern {l}…"
+      mDenied: "Το μικρόφωνο δεν επιτράπηκε.", mOn: "Ηχογράφηση στο pattern {l}…",
+      kNotes: "Νότες", kChanges: "Συγχορδίες", cAdd: "Πρόσθεσε συγχορδίες", cHint: "Το NULL Changes παίζει μια αλληλουχία συγχορδιών σε έναν τόνο: πάτα μια συγχορδία και παίξε από πάνω μια μελωδία στα pads από κάτω, όπου κάθε pad ταιριάζει στη συγχορδία. Συγχορδίες, μπάσο και μελωδία μπαίνουν σε δικά τους κανάλια.",
+      cLoading: "Φόρτωση του NULL Changes…", cNoLoad: "Το NULL Changes δεν φορτώθηκε. Θέλει internet μία φορά.", cKey: "Τόνος", cProg: "Αλληλουχία",
+      cpr0: "Νέα αλληλουχία", cpr1: "Pop", cpr2: "Neo-soul", cpr3: "ii-V-I", cpr4: "Turnaround", cpr5: "Μινόρε", cpr6: "Ανδαλουσιανή", cpr7: "Επική", cpr8: "Χιτζάζ", cpr9: "Ουσάκ",
+      cMajor: "Ματζόρε", cMinor: "Μινόρε", cIdea: "Άλλη ιδέα", cCount: "{n} συγχορδίες", cFewer: "Μία συγχορδία λιγότερη", cMore: "Μία συγχορδία ακόμη",
+      cBass: "Μπάσο", cbs0: "Χωρίς μπάσο", cbs1: "Μπάσο", cbs2: "Βαθύ μπάσο", cSound: "Ήχος των συγχορδιών", cChord: "Συγχορδία {n}: {name}",
+      cZone: "Μελωδία", cz0: "Μέσα", cz1: "Χρώμα", cz2: "Έξω", cFor: "Συγχορδίες στο pattern {l}", cLeadFor: "Μελωδία στο pattern {l}",
+      cStep: "Βήμα {n}: συγχορδία {c}", cStepEmpty: "Βήμα {n}, δεν ξεκινά συγχορδία", cStripHint: "Πάτα ένα βήμα για να ξεκινήσει εκεί η τελευταία συγχορδία που έπαιξες· κρατά ως την επόμενη. Πάτα το ξανά για να το αδειάσεις.",
+      cEdited: "Οι συγχορδίες του pattern {l} άλλαξαν στο πλήρες Studio, γι' αυτό η Τσέπη τις αφήνει όπως είναι.", cRetake: "Ξανά οι συγχορδίες της Τσέπης"
     }
   };
   var DEFAULT_KIT = "kit-boom";
   var GM = [36, 37, 38, 39, 41, 42, 45, 46, 48, 49, 51, 70];   // General MIDI drums, names in S (gm<key>)
   var LOOKAHEAD = 0.12, TICK = 25, HOLD_MS = 450;
   var HOLD_LEVELS = [9, 5, 3];                       // a long press walks through these
+  // NULL Changes (C1, C2): the white keys of its Chord Keys octave (2) play steps 1..8; its three
+  // lead zones start at its Lead Keys octave (4); chords come out on channel 1, bass 2, lead 3
+  var CG_KEYS = [36, 38, 40, 41, 43, 45, 47, 48], CG_LEAD = 60;
 
   function StudioPocket(host) {
     var P = root.StudioPocketCore, SND = root.StudioSounds, SFZ = root.StudioSfz, M = root.StudioMidi;
@@ -82,7 +106,8 @@
     var clock = null, raf = 0, bus = null, queued = "", taps = [];
     var kitTold = {};
     var TH = null, lastPitch = -1, held = {};
-    var mic = null, takeBufs = {};                  // P4: the recording now; the takes' sounds       // theory.js once loaded; the last key played; keys held down
+    var mic = null, takeBufs = {};
+    var cgE = null, cgWant = "", cgFail = false, lastChord = 0, zone = 0, leadMap = [], cgHeld = {};   // C1/C2: NULL Changes, the chord and lead zone in play                  // P4: the recording now; the takes' sounds       // theory.js once loaded; the last key played; keys held down
     var PCN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
     function t(k, p) {
@@ -288,6 +313,10 @@
         Object.keys(pat).forEach(function (key) { var c = pat[key].charAt(i); if (c && c !== ".") hit(+key, P.VEL[+c], at); });
         if (i === 0 && !mic) playTake(x, clock.l, at, len * d);
         if (x.ky) P.notesAt(x, clock.l, i).forEach(function (q) { keyNote(q[1], P.VEL[q[3]], at, Math.min(len - i, q[2]) * d * 0.95); });
+        if (x.cg) {
+          P.chordsOf(x, clock.l).forEach(function (q) { if (q.i === i) playChord(x, q.n, at, q.steps * d * 0.95); });
+          P.leadAt(x, clock.l, i).forEach(function (q) { cgNote("l", q[1], P.VEL[q[3]], at, Math.min(len - i, q[2]) * d * 0.95); });
+        }
         clock.seen.push([at, clock.l, i]);
         if (clock.seen.length > 64) clock.seen.shift();
         clock.i = (i + 1) % len;
@@ -503,6 +532,15 @@
     }
     // ---------- keys (P2): pads in a dromos, a strip of the pattern's notes ----------
     function keysView(x, main) {
+      var km = host.pref("pkKeys") === "cg" ? "cg" : "notes", sw = el("div", "pk-pages");
+      sw.setAttribute("role", "group");
+      [["notes", t("kNotes")], ["cg", t("kChanges")]].forEach(function (m) {
+        var b = btn("pk-chip" + (km === m[0] ? " on" : ""), m[1], null, function () { host.pref("pkKeys", m[0]); render(); });
+        b.setAttribute("aria-pressed", km === m[0] ? "true" : "false");
+        sw.appendChild(b);
+      });
+      main.appendChild(sw);
+      if (km === "cg") { changesView(x, main); return; }
       if (!x.ky) {
         var e = el("div", "pk-empty");
         e.appendChild(el("p", "", t("kHint")));
@@ -586,6 +624,265 @@
       b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
       b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); keyNote(pitch, 100, 0, 0.6); lastPitch = pitch; } });
       return b;
+    }
+    // ---------- chords (C1, C2): NULL Changes on the page, its notes kept in pk.cg ----------
+    function cgSliders(set) { return { 1: set.k, 2: set.md, 3: set.pr, 4: set.sd, 5: set.n, 13: set.bs, 19: 0, 20: 0 }; }
+    var Z = [new Float32Array(128), new Float32Array(128)], ZO = [new Float32Array(128), new Float32Array(128)];
+    function cgSend(ev) { cgE.fx.process(Z, ZO, 128, 2, ev); return cgE.fx.midiOut.slice(); }
+    // the engine for these settings (a new one when they change), then fn()
+    function cgReady(set, fn) {
+      var key = JSON.stringify(set);
+      if (cgE && cgE.key === key) { fn(); return; }
+      cgWant = key;
+      host.nullFx("changes").then(function (FX) {
+        var h = host.nullHost();
+        if (!h || cgWant !== key) return;
+        cgE = { key: key, set: set, fx: new h.H.Effect(FX, h.R, { srate: 48000, blockSize: 128, sliders: cgSliders(set) }) };
+        cgSend(null);
+        cgFail = false;
+        fn();
+      }, function () { cgFail = true; render(); });
+    }
+    // what each of the 8 steps plays: [bass or -1, chord pitches...]
+    function cgVoicings() {
+      return CG_KEYS.map(function (k) {
+        var out = cgSend([[0, 0x90, k, 100]]), v = [-1];
+        cgSend([[0, 0x80, k, 0]]);
+        out.forEach(function (e) {
+          if ((e[1] & 0xf0) !== 0x90 || !e[3]) return;
+          if ((e[1] & 15) === 1 && v[0] < 0) v[0] = e[2];
+          else if ((e[1] & 15) === 0 && v.length < 11) v.push(e[2]);
+        });
+        return v.length > 1 ? [v[0]].concat(v.slice(1).sort(function (a, b) { return a - b; })) : null;
+      }).filter(Boolean);
+    }
+    // how many chords the progression has: Length for a new one, else until it starts over
+    function cgCount(cg) {
+      var v = cg.v;
+      if (!v.length) return 0;
+      if (cg.set.pr === 0) return Math.min(v.length, cg.set.n);
+      for (var k = 1; k < v.length; k++) if (JSON.stringify(v[k]) === JSON.stringify(v[0])) return k;
+      return v.length;
+    }
+    // the lead zone's 12 pads for the chord in play: the pitch each one plays
+    function cgLeads(n) {
+      if (!cgE) return [];
+      if (n >= 1) { cgSend([[0, 0x90, CG_KEYS[n - 1], 100]]); cgSend([[0, 0x80, CG_KEYS[n - 1], 0]]); }
+      var m = [];
+      for (var i = 0; i < 12; i++) {
+        var k = CG_LEAD + zone * 12 + i, out = cgSend([[0, 0x90, k, 100]]), p = -1;
+        cgSend([[0, 0x80, k, 0]]);
+        out.forEach(function (e) { if ((e[1] & 0xf0) === 0x90 && (e[1] & 15) === 2 && e[3] && p < 0) p = e[2]; });
+        m.push(p);
+      }
+      return m;
+    }
+    function setCg(patch) {
+      var y = pk();
+      if (!y || !y.cg) return;
+      var set = Object.assign({}, y.cg.set, patch);
+      cgReady(set, function () { var z = pk(); if (z && z.cg) { leadMap = cgLeads(lastChord); write(P.setChanges(z, { set: set, v: cgVoicings() })); } });
+    }
+    function cgNote(part, pitch, vel, when, dur) {
+      var a = out(), x = pk();
+      if (!a || !x || !x.cg || !(pitch >= 0)) return;
+      var s = part === "c" ? x.cg.s : part === "b" ? "bass" : "lead", at = Math.max(when || 0, a.currentTime);
+      var inst = P.SOUNDS.indexOf(s) < 0 ? SND.get(s) : null;
+      try {
+        if (inst) SFZ.playNote(a, bus, inst, pitch, vel, at, dur, part === "c" ? 0.6 : 0.9);
+        else if (M) M.playNote(a, bus, P.SOUNDS.indexOf(s) >= 0 ? s : "epiano", pitch, vel, at, dur, part === "c" ? 0.6 : 0.9);
+      } catch (e) { /* a note that cannot start is skipped */ }
+    }
+    function playChord(x, n, when, dur) {
+      var v = x.cg.v[n - 1];
+      if (!v) return;
+      if (v[0] >= 0) cgNote("b", v[0], 95, when, dur);
+      v.slice(1).forEach(function (p) { cgNote("c", p, 80, when, dur); });
+    }
+    function changesView(x, main) {
+      if (!x.cg) {
+        var e = el("div", "pk-empty");
+        e.appendChild(el("p", "", t("cHint")));
+        e.appendChild(btn("pk-go", t("cAdd"), null, function () {
+          var y = pk(), ids = y && host.changesTracks();
+          if (!ids) return;
+          var set = {}; Object.keys(P.CG_SET).forEach(function (k) { set[k] = P.CG_SET[k][2]; });
+          if (y.ky) set.k = y.ky.sc.k;
+          write(P.setChanges(y, Object.assign(ids, { s: "epiano", set: set, v: [] })));
+          setCg({});
+        }));
+        main.appendChild(e);
+        return;
+      }
+      var cg = x.cg;
+      if (cgFail) { main.appendChild(el("p", "pk-hint", t("cNoLoad"))); return; }
+      if (!cgE || cgE.key !== JSON.stringify(cg.set) || !cg.v.length) {
+        main.appendChild(el("p", "pk-hint", t("cLoading")));
+        cgReady(cg.set, function () {
+          var z = pk();
+          if (!z || !z.cg) return;
+          leadMap = cgLeads(lastChord);
+          if (!z.cg.v.length) write(P.setChanges(z, { v: cgVoicings() }), { merge: true }); else render();
+        });
+        return;
+      }
+      if (leadMap.length !== 12) leadMap = cgLeads(lastChord);
+      // the chords' sound
+      var sr = el("div", "pk-sounds");
+      host.setLabel(sr, t("cSound"));
+      P.SOUNDS.filter(function (s) { return s !== "bass"; }).forEach(function (s) {
+        var b = btn("pk-chip" + (cg.s === s ? " on" : ""), host.sndName(s), null, function () {
+          var y = pk();
+          if (!y || !y.cg) return;
+          host.setKeysSound(y.cg.tc, s);
+          write(P.setChanges(y, { s: s }));
+          if (lastChord) playChord(pk(), lastChord, 0, 0.8);
+        });
+        b.setAttribute("aria-pressed", cg.s === s ? "true" : "false");
+        sr.appendChild(b);
+      });
+      main.appendChild(sr);
+      // key and progression
+      var row = el("div", "pk-krow");
+      var kl = el("label", "pk-kfield"), ks = el("select", "pk-sel");
+      ks.id = "pk-cgkey";
+      PCN.forEach(function (n, i) { var o = el("option", "", n); o.value = String(i); ks.appendChild(o); });
+      ks.value = String(cg.set.k);
+      ks.addEventListener("change", function () { setCg({ k: +ks.value }); });
+      kl.appendChild(el("span", "pk-sr", t("cKey"))); kl.appendChild(ks);
+      var pl = el("label", "pk-kfield"), ps = el("select", "pk-sel");
+      ps.id = "pk-cgprog";
+      for (var j = 0; j <= 9; j++) { var o = el("option", "", t("cpr" + j)); o.value = String(j); ps.appendChild(o); }
+      ps.value = String(cg.set.pr);
+      ps.addEventListener("change", function () { setCg({ pr: +ps.value }); });
+      pl.appendChild(el("span", "pk-sr", t("cProg"))); pl.appendChild(ps);
+      row.appendChild(kl); row.appendChild(pl);
+      main.appendChild(row);
+      var opt = el("div", "pk-pages pk-wrapline");
+      if (cg.set.pr === 0) {
+        opt.appendChild(btn("pk-chip small", cg.set.md ? t("cMinor") : t("cMajor"), null, function () { setCg({ md: cg.set.md ? 0 : 1 }); }));
+        opt.appendChild(btn("pk-chip small", t("cIdea"), null, function () { setCg({ sd: cg.set.sd % 999 + 1 }); }));
+        opt.appendChild(btn("pk-chip small", "−", t("cFewer"), function () { if (cg.set.n > 2) setCg({ n: cg.set.n - 1 }); }));
+        opt.appendChild(el("span", "pk-val", t("cCount", { n: cg.set.n })));
+        opt.appendChild(btn("pk-chip small", "+", t("cMore"), function () { if (cg.set.n < 8) setCg({ n: cg.set.n + 1 }); }));
+      }
+      opt.appendChild(btn("pk-chip small", t("cbs" + cg.set.bs), t("cBass"), function () { setCg({ bs: (cg.set.bs + 1) % 3 }); }));
+      main.appendChild(opt);
+      // the chord pads
+      var n = cgCount(cg), g = el("div", "pk-chords");
+      for (var c = 1; c <= n; c++) (function (c) {
+        var name = P.chordName(cg.v[c - 1]), b = btn("pk-chord" + (c === lastChord ? " on" : ""), name, t("cChord", { n: c, name: name }));
+        b.setAttribute("data-c", String(c));
+        b.addEventListener("pointerdown", function (ev) {
+          ev.preventDefault();
+          host.resume();
+          var y = pk();
+          if (!y || !y.cg) return;
+          playChord(y, c, 0, 1.2);
+          lastChord = c;
+          leadMap = cgLeads(c);
+          if (rec && clock) { var w = whereNow(); if (w) write(P.setChord(y, w[0], w[1], c), { merge: true, live: true }); }
+          box.querySelectorAll(".pk-chord").forEach(function (k) { k.classList.toggle("on", +k.getAttribute("data-c") === c); });
+          drawLeads();
+        });
+        g.appendChild(b);
+      })(c);
+      main.appendChild(g);
+      // the lead zones
+      var zr = el("div", "pk-pages");
+      zr.setAttribute("role", "group"); host.setLabel(zr, t("cZone"));
+      [0, 1, 2].forEach(function (z) {
+        var b = btn("pk-chip small" + (zone === z ? " on" : ""), t("cz" + z), null, function () { zone = z; leadMap = cgLeads(lastChord); render(); });
+        b.setAttribute("aria-pressed", zone === z ? "true" : "false");
+        zr.appendChild(b);
+      });
+      main.appendChild(zr);
+      var lg = el("div", "pk-leads");
+      main.appendChild(lg);
+      drawLeads(lg);
+      if ((cg.x || []).indexOf(x.cur.toLowerCase()) >= 0) {
+        main.appendChild(el("p", "pk-hint", t("cEdited", { l: x.cur })));
+        main.appendChild(btn("pk-chip wide", t("cRetake"), null, function () {
+          var y = pk();
+          if (y && y.cg) write(P.setChanges(y, { x: (y.cg.x || []).filter(function (l) { return l !== y.cur.toLowerCase(); }) }));
+        }));
+      }
+      main.appendChild(chordStrip(x));
+      main.appendChild(leadStrip(x));
+    }
+    // the 12 lead pads, the higher six on top; the chord's own notes are lit
+    function drawLeads(g) {
+      g = g || (box && box.querySelector(".pk-leads"));
+      var x = pk();
+      if (!g || !x || !x.cg) return;
+      g.textContent = "";
+      var v = x.cg.v[lastChord - 1], tones = {};
+      (v || []).forEach(function (p, k) { if (k > 0 || p >= 0) tones[p % 12] = 1; });
+      var idx = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5];
+      idx.forEach(function (i) {
+        var pitch = leadMap[i];
+        var b = btn("pk-key pk-lead" + (pitch >= 0 && tones[pitch % 12] ? " root" : ""), pitch >= 0 ? noteName(pitch) : "");
+        if (pitch < 0) { b.disabled = true; g.appendChild(b); return; }
+        b.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          var r = b.getBoundingClientRect(), yy = r.height ? 1 - (e.clientY - r.top) / r.height : 0.7;
+          var vel = Math.round(50 + Math.max(0, Math.min(1, yy)) * 77);
+          host.resume();
+          cgNote("l", pitch, vel, 0, 0.6);
+          cgHeld[i] = rec && clock ? { at: whereNow(), vel: vel, t: performance.now(), p: pitch } : null;
+          b.classList.add("on");
+        });
+        var up = function () {
+          b.classList.remove("on");
+          var h = cgHeld[i];
+          delete cgHeld[i];
+          if (!h || !h.at) return;
+          var p = proj(), y = pk();
+          if (!p || !y) return;
+          var steps = Math.max(1, Math.round((performance.now() - h.t) / 1000 / P.stepSec(p.bpm)));
+          write(P.addLead(y, h.at[0], h.at[1], h.p, steps, P.lvlOf(h.vel)), { merge: true, live: true });
+        };
+        b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
+        g.appendChild(b);
+      });
+    }
+    function chordStrip(x) {
+      var w = el("div", "pk-strip-box");
+      w.appendChild(el("span", "pk-label", t("cFor", { l: x.cur })));
+      var s = el("div", "pk-strip"), len = P.lenOf(x, x.cur);
+      s.style.setProperty("--n", String(Math.min(16, len)));
+      for (var i = 0; i < len; i++) (function (i) {
+        var c = P.chordAt(x, x.cur, i), b = btn("pk-cell pk-ccell" + (c ? " on" : "") + (i % 4 === 0 ? " beat" : ""), c ? String(c) : "",
+          c ? t("cStep", { n: i + 1, c: P.chordName(x.cg.v[c - 1]) || c }) : t("cStepEmpty", { n: i + 1 }));
+        b.setAttribute("data-i", String(i));
+        b.setAttribute("aria-pressed", c ? "true" : "false");
+        b.addEventListener("click", function () {
+          var y = pk();
+          if (!y || !y.cg) return;
+          if (P.chordAt(y, y.cur, i)) write(P.setChord(y, y.cur, i, 0));
+          else if (lastChord) { if (!clock) playChord(y, lastChord, 0, 0.6); write(P.setChord(y, y.cur, i, lastChord)); }
+        });
+        s.appendChild(b);
+      })(i);
+      w.appendChild(s);
+      if (!P.cgLane(x, x.cur)) w.appendChild(el("p", "pk-hint", t("cStripHint")));
+      return w;
+    }
+    function leadStrip(x) {
+      var w = el("div", "pk-strip-box");
+      w.appendChild(el("span", "pk-label", t("cLeadFor", { l: x.cur })));
+      var s = el("div", "pk-strip"), len = P.lenOf(x, x.cur);
+      s.style.setProperty("--n", String(Math.min(16, len)));
+      for (var i = 0; i < len; i++) (function (i) {
+        var n = P.leadAt(x, x.cur, i), b = btn("pk-cell" + (n.length ? " on" : "") + (i % 4 === 0 ? " beat" : ""), "",
+          n.length ? t("kStep", { n: i + 1, notes: n.map(function (q) { return noteName(q[1]); }).join(" ") }) : t("kStepEmpty", { n: i + 1 }));
+        b.setAttribute("data-i", String(i));
+        b.setAttribute("aria-pressed", n.length ? "true" : "false");
+        b.addEventListener("click", function () { var y = pk(); if (y && y.cg && P.leadAt(y, y.cur, i).length) write(P.clearLead(y, y.cur, i)); });
+        s.appendChild(b);
+      })(i);
+      w.appendChild(s);
+      return w;
     }
     // the pattern and step heard now, for a note played live: [letter, step]
     function whereNow() {

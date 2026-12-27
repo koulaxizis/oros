@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — Pocket, the data (POCKET-1, v1.2.0)
+// orOS Studio — Pocket, the data (POCKET-1, v1.3.0)
 // Pure, no DOM, no Web Audio (window.StudioPocketCore; tests/studio-pocket.test.js).
 //
 // Pocket is Studio on a phone: pads, steps and keys. It writes the very
@@ -13,7 +13,14 @@
 //         ky: { tr: the keys track's id, s: sound (midi.js preset or a sounds.js
 //               pack id), sc: { k: tonic 0..11, d: dromos id (theory.js) }, o: octave,
 //               p: { a: [[step, pitch, steps long, strength 1..9], ...] } },   (P2)
-//         mt: the mic track's id, tk: { a: [source id, ms to skip at its start] } } (P4)
+//         mt: the mic track's id, tk: { a: [source id, ms to skip at its start] },  (P4)
+//         cg: { tc, tb, tl: the chords, bass and lead tracks' ids, s: the chords' sound,
+//               set: { k: key 0..11, md: 0 major 1 minor, pr: progression 0..9, sd: seed,
+//                      n: chords 2..8, bs: bass 0 off 1 root 2 low } (NULL Changes sliders),
+//               v: [[bass or -1, chord pitches...]] (what NULL Changes plays for steps 1..8),
+//               c: { a: "1...2..." } (the chord that starts on each step),
+//               l: { a: [[step, pitch, steps, strength]] } (the lead),
+//               x: ["a"] (patterns whose chords the full Studio changed: left as they are) } } (C1, C2)
 // A pattern is one string per drum key, one character per sixteenth
 // step: "." is silent, "1".."9" a hit at that strength (VEL). Small on
 // purpose: a project row keeps it within an older Studio's 8000
@@ -39,7 +46,11 @@
   var SOUNDS = ["piano", "epiano", "organ", "strings", "lead", "bass"];   // midi.js presets the keys offer
   var DR_RE = /^[a-z]{2,16}$/;
   var MAX_KEYNOTES = 48;
-  var SRC_RE = /^s[a-z0-9]{6,20}$/;                         // notes of the keys in one pattern                            // a hit lasts this part of its step (drums ring out anyway)
+  var SRC_RE = /^s[a-z0-9]{6,20}$/;
+  var CG_LANE_RE = /^[.1-8]{1,32}$/;
+  var MAX_LEAD = 32;                                         // lead notes in one pattern
+  var CG_SET = { k: [0, 11, 0], md: [0, 1, 0], pr: [0, 9, 0], sd: [1, 999, 1], n: [2, 8, 4], bs: [0, 2, 1] };
+  var CG_VEL = 90;                         // notes of the keys in one pattern                            // a hit lasts this part of its step (drums ring out anyway)
 
   function isNum(n) { return typeof n === "number" && isFinite(n); }
   function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
@@ -85,6 +96,32 @@
     });
     return o;
   }
+  // the chords (C1, C2): NULL Changes' settings, what it plays, the chords and lead of each pattern
+  function normChanges(y, lenOf) {
+    if (!y || typeof y !== "object" || !TR_RE.test(y.tc) || !TR_RE.test(y.tb) || !TR_RE.test(y.tl)) return null;
+    var set = {}, z = y.set && typeof y.set === "object" ? y.set : {};
+    Object.keys(CG_SET).forEach(function (k) { var r = CG_SET[k]; set[k] = isNum(z[k]) ? clamp(Math.round(z[k]), r[0], r[1]) : r[2]; });
+    var v = [];
+    (Array.isArray(y.v) ? y.v : []).slice(0, 8).forEach(function (q) {
+      if (!Array.isArray(q) || q.length < 2 || q.length > 11) return;
+      if (!q.every(function (n) { return typeof n === "number" && n === Math.round(n) && n >= -1 && n <= 127; })) return;
+      if (q.slice(1).some(function (n) { return n < 0; })) return;
+      v.push(q.slice());
+    });
+    var o = { tc: y.tc, tb: y.tb, tl: y.tl, s: SOUNDS.indexOf(y.s) >= 0 || KIT_RE.test(y.s) ? y.s : "epiano", set: set, v: v, c: {}, l: {} };
+    LETTERS.split("").forEach(function (l) {
+      var len = lenOf(l), c = y.c && y.c[K(l)];
+      if (typeof c === "string" && CG_LANE_RE.test(c)) {
+        c = c.length >= len ? c.slice(0, len) : c + new Array(len - c.length + 1).join(".");
+        if (/[1-8]/.test(c)) o.c[K(l)] = c;
+      }
+      var n = normNotes(y.l && y.l[K(l)], len).slice(0, MAX_LEAD);
+      if (n.length) o.l[K(l)] = n;
+    });
+    var x = (Array.isArray(y.x) ? y.x : []).filter(function (l) { return typeof l === "string" && okLetter(l.toUpperCase()) && l === l.toLowerCase(); });
+    if (x.length) o.x = x.filter(function (l, i) { return x.indexOf(l) === i; });
+    return o;
+  }
   // pk as stored, or null when it is not one
   function norm(x) {
     if (!x || typeof x !== "object" || x.v !== V || !KIT_RE.test(x.k) || !TR_RE.test(x.tr)) return null;
@@ -97,6 +134,8 @@
     });
     var ky = normKeys(x.ky, function (l) { return o.len[K(l)] || 16; });
     if (ky) o.ky = ky;
+    var cg = normChanges(x.cg, function (l) { return o.len[K(l)] || 16; });
+    if (cg) o.cg = cg;
     if (TR_RE.test(x.mt)) {
       o.mt = x.mt;
       var tk = {};
@@ -133,12 +172,21 @@
     return norm(o);
   }
   function toggle(pk, l, key, i, lvl) { return setStep(pk, l, key, i, stepAt(pk, l, key, i) ? 0 : (lvl || 7)); }
-  function clearPat(pk, l) { var o = copy(pk); delete o.p[K(l)]; if (o.ky) delete o.ky.p[K(l)]; if (o.tk) delete o.tk[K(l)]; return norm(o); }
+  function clearPat(pk, l) {
+    var o = copy(pk);
+    delete o.p[K(l)]; if (o.ky) delete o.ky.p[K(l)]; if (o.tk) delete o.tk[K(l)];
+    if (o.cg) { delete o.cg.c[K(l)]; delete o.cg.l[K(l)]; }
+    return norm(o);
+  }
   function copyPat(pk, from, to) {
     var o = copy(pk);
     if (o.p[K(from)]) o.p[K(to)] = copy(o.p[K(from)]); else delete o.p[K(to)];
     if (o.ky) { if (o.ky.p[K(from)]) o.ky.p[K(to)] = copy(o.ky.p[K(from)]); else delete o.ky.p[K(to)]; }
     if (o.tk) { if (o.tk[K(from)]) o.tk[K(to)] = o.tk[K(from)].slice(); else delete o.tk[K(to)]; }
+    if (o.cg) {
+      if (o.cg.c[K(from)]) o.cg.c[K(to)] = o.cg.c[K(from)]; else delete o.cg.c[K(to)];
+      if (o.cg.l[K(from)]) o.cg.l[K(to)] = copy(o.cg.l[K(from)]); else delete o.cg.l[K(to)];
+    }
     if (lenOf(pk, from) !== 16) o.len[K(to)] = lenOf(pk, from); else delete o.len[K(to)];
     return norm(o);
   }
@@ -151,17 +199,27 @@
       while (s.length < len) s += s.slice(0, old);
       p[k] = s.slice(0, len);
     });
-    if (o.ky && o.ky.p[K(l)]) {
-      var src = o.ky.p[K(l)], n = [];
+    var rep = function (src) {
+      var n = [];
       for (var r = 0; r * old < len; r++) src.forEach(function (q) { if (q[0] + r * old < len) n.push([q[0] + r * old, q[1], q[2], q[3]]); });
-      o.ky.p[K(l)] = n;
+      return n;
+    };
+    if (o.ky && o.ky.p[K(l)]) o.ky.p[K(l)] = rep(o.ky.p[K(l)]);
+    if (o.cg) {
+      var c = o.cg.c[K(l)];
+      if (c) { while (c.length < len) c += c.slice(0, old); o.cg.c[K(l)] = c.slice(0, len); }
+      if (o.cg.l[K(l)]) o.cg.l[K(l)] = rep(o.cg.l[K(l)]).slice(0, MAX_LEAD);
     }
     if (len === 16) delete o.len[K(l)]; else o.len[K(l)] = len;
     return norm(o);
   }
   function keyPat(pk, l) { return (pk && pk.ky && pk.ky.p[K(l)]) || null; }
   function takeOf(pk, l) { return (pk && pk.tk && pk.tk[K(l)]) || null; }
-  function used(pk) { return LETTERS.split("").filter(function (l) { return !!pat(pk, l) || !!keyPat(pk, l) || !!takeOf(pk, l); }); }
+  function cgLane(pk, l) { return (pk && pk.cg && pk.cg.c[K(l)]) || null; }
+  function leadPat(pk, l) { return (pk && pk.cg && pk.cg.l[K(l)]) || null; }
+  function used(pk) {
+    return LETTERS.split("").filter(function (l) { return !!pat(pk, l) || !!keyPat(pk, l) || !!takeOf(pk, l) || !!cgLane(pk, l) || !!leadPat(pk, l); });
+  }
   // ---- the mic (P4): one take per pattern, an audio clip on the mic track wherever the pattern plays ----
   function setTake(pk, mt, l, sid, ms) {
     var o = copy(pk);
@@ -227,6 +285,84 @@
       return c;
     });
   }
+  // ---- the chords (C1, C2): NULL Changes plays, Pocket keeps its notes ----
+  function setChanges(pk, patch) { var o = copy(pk); o.cg = Object.assign({ c: {}, l: {}, v: [] }, o.cg || {}, patch); return norm(o); }
+  // the chord (1..8, 0 none) that starts on step i
+  function chordAt(pk, l, i) { var c = cgLane(pk, l), ch = c ? c.charAt(i) : "."; return ch && ch !== "." ? +ch : 0; }
+  function setChord(pk, l, i, n) {
+    if (!pk.cg || !okLetter(l) || i < 0 || i >= lenOf(pk, l)) return pk;
+    var o = copy(pk), s = (cgLane(pk, l) || new Array(lenOf(pk, l) + 1).join(".")).split("");
+    s[i] = n >= 1 && n <= 8 ? String(Math.round(n)) : ".";
+    o.cg.c[K(l)] = s.join("");
+    if (!/[1-8]/.test(o.cg.c[K(l)])) delete o.cg.c[K(l)];
+    return norm(o);
+  }
+  // the chords of a pattern as they sound: [{ i: step, n: chord, steps }], each until the next one
+  function chordsOf(pk, l) {
+    var c = cgLane(pk, l), out = [];
+    if (!c) return out;
+    for (var i = 0; i < c.length; i++) if (c.charAt(i) !== ".") out.push({ i: i, n: +c.charAt(i) });
+    out.forEach(function (q, k) { q.steps = (k + 1 < out.length ? out[k + 1].i : c.length) - q.i; });
+    return out;
+  }
+  function addLead(pk, l, i, pitch, steps, lvl) {
+    if (!pk.cg || !okLetter(l)) return pk;
+    var o = copy(pk), a = (o.cg.l[K(l)] || []).filter(function (q) { return !(q[0] === i && q[1] === pitch); });
+    a.push([i, pitch, clamp(Math.round(steps) || 1, 1, 32), clamp(Math.round(lvl) || 7, 1, 9)]);
+    if (a.length > MAX_LEAD) return null;
+    o.cg.l[K(l)] = a;
+    return norm(o);
+  }
+  function clearLead(pk, l, i) {
+    if (!pk.cg) return pk;
+    var o = copy(pk);
+    o.cg.l[K(l)] = (o.cg.l[K(l)] || []).filter(function (q) { return q[0] !== i; });
+    return norm(o);
+  }
+  function leadAt(pk, l, i) { return (leadPat(pk, l) || []).filter(function (q) { return q[0] === i; }); }
+  // part "c" chords, "b" bass, "l" lead: the notes of a pattern for a MIDI clip
+  function cgNotes(pk, l, bpm, part) {
+    if (!pk.cg) return [];
+    var d = stepSec(bpm), len = lenOf(pk, l), out = [];
+    if (part === "l") {
+      (leadPat(pk, l) || []).forEach(function (q) {
+        var at = stepTime(q[0], bpm, pk.sw), end = Math.min(len, q[0] + q[2]) * d;
+        out.push([q[1], +at.toFixed(6), +Math.max(d * 0.5, end - at - d * 0.05).toFixed(6), VEL[q[3]]]);
+      });
+    } else {
+      chordsOf(pk, l).forEach(function (q) {
+        var v = pk.cg.v[q.n - 1];
+        if (!v) return;
+        var at = stepTime(q.i, bpm, pk.sw), dur = +Math.max(d * 0.5, (q.i + q.steps) * d - at - d * 0.05).toFixed(6);
+        (part === "b" ? (v[0] >= 0 ? [v[0]] : []) : v.slice(1)).forEach(function (p) { out.push([p, +at.toFixed(6), dur, CG_VEL]); });
+      });
+    }
+    return out.sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; });
+  }
+  function cgClips(pk, bpm, part) {
+    var at = 0;
+    return chain(pk).map(function (l) {
+      var len = patSec(pk, l, bpm), c = { pk: l, at: +at.toFixed(6), len: +len.toFixed(6), n: cgNotes(pk, l, bpm, part) };
+      at += len;
+      return c;
+    });
+  }
+  // a chord's name from its notes: the root (the bass, else the lowest note) and what sits above it
+  var PC_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+  function chordName(v) {
+    if (!Array.isArray(v) || v.length < 2) return "";
+    var root = (v[0] >= 0 ? v[0] : Math.min.apply(null, v.slice(1))) % 12, has = {};
+    v.slice(1).forEach(function (p) { has[((p - root) % 12 + 12) % 12] = 1; });
+    var minor = has[3] && !has[4], dim = minor && has[6] && !has[7], q = "";
+    if (dim) q = has[10] ? "m7b5" : has[9] ? "dim7" : "dim";
+    else if (minor) q = has[10] ? (has[2] ? "m9" : "m7") : "m";
+    else if (has[10]) q = has[2] ? "9" : "7";
+    else if (has[11]) q = has[2] ? "maj9" : "maj7";
+    else if (!has[4] && has[5]) q = "sus4";
+    else if (!has[4] && has[2]) q = "sus2";
+    return PC_NAMES[root] + q;
+  }
+
   // the song: the chain when one is set (P3), else every pattern with hits, in order
   function chain(pk) { if (pk.ch && pk.ch.length) return pk.ch.slice(); var u = used(pk); return u.length ? u : [pk.cur]; }
 
@@ -294,7 +430,9 @@
     used: used, chain: chain, stepSec: stepSec, stepTime: stepTime, patSec: patSec,
     notes: notes, clips: clips, readBack: readBack, nearestStep: nearestStep, lvlOf: lvlOf,
     SOUNDS: SOUNDS, MAX_KEYNOTES: MAX_KEYNOTES, keyPat: keyPat, setKeys: setKeys, addNote: addNote, clearStep: clearStep,
-    takeOf: takeOf, setTake: setTake, takeClips: takeClips, readBackKeys: readBackKeys, notesAt: notesAt, scalePitches: scalePitches, keyNotes: keyNotes, keyClips: keyClips
+    takeOf: takeOf, setTake: setTake, takeClips: takeClips, readBackKeys: readBackKeys, notesAt: notesAt, scalePitches: scalePitches, keyNotes: keyNotes, keyClips: keyClips,
+    CG_SET: CG_SET, MAX_LEAD: MAX_LEAD, setChanges: setChanges, chordAt: chordAt, setChord: setChord, chordsOf: chordsOf, cgLane: cgLane, leadPat: leadPat,
+    addLead: addLead, clearLead: clearLead, leadAt: leadAt, cgNotes: cgNotes, cgClips: cgClips, chordName: chordName
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioPocketCore = api;

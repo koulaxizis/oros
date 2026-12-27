@@ -154,7 +154,7 @@
       "mx.width": "Width", "mx.phase": "Flip the phase", "mx.clipReset": "Clipped: click to reset", "mx.on": "on", "mx.off": "off",
       "mx.noLoad": "The mixer could not load. Check the connection and try again.",
       // STUDIO-DAW D3 + D4
-      "pk.title": "Pocket", "pk.mic": "Pocket mic", "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
+      "pk.title": "Pocket", "pk.mic": "Pocket mic", "pk.chords": "Pocket chords", "pk.bass": "Pocket bass", "pk.lead": "Pocket lead", "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
       "fxb.favL": "Favourite", "fxb.addSel": "Add to the selected track", "fxb.noTrack": "Select a track first", "fxb.noFav": "No favourites yet: tap ☆ next to an effect.",
       "fxb.hint": "Drag an effect onto a track, a clip, a mixer strip or the master. Double-click, Enter or + adds it to the selected track.",
       "fxb.added": "{fx} added to {to}", "fxb.noMidiClip": "MIDI clips have no clip effects; add it to the track", "fxb.midiOnly": "MIDI effects go on instrument tracks",
@@ -612,7 +612,7 @@
       "mx.width": "Εύρος", "mx.phase": "Αντιστροφή φάσης", "mx.clipReset": "Ψαλίδισμα: κλικ για μηδενισμό", "mx.on": "ναι", "mx.off": "όχι",
       "mx.noLoad": "Η κονσόλα μίξης δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       // STUDIO-DAW D3 + D4
-      "pk.title": "Τσέπη", "pk.mic": "Μικρόφωνο Τσέπης", "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
+      "pk.title": "Τσέπη", "pk.mic": "Μικρόφωνο Τσέπης", "pk.chords": "Συγχορδίες Τσέπης", "pk.bass": "Μπάσο Τσέπης", "pk.lead": "Μελωδία Τσέπης", "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
       "fxb.favL": "Αγαπημένο", "fxb.addSel": "Στο επιλεγμένο κανάλι", "fxb.noTrack": "Διάλεξε πρώτα ένα κανάλι", "fxb.noFav": "Δεν έχεις ακόμα αγαπημένα: πάτησε το ☆ δίπλα σε ένα εφέ.",
       "fxb.hint": "Σύρε ένα εφέ σε κανάλι, σε clip, σε λωρίδα της κονσόλας ή στο master. Διπλό κλικ, Enter ή + το βάζουν στο επιλεγμένο κανάλι.",
       "fxb.added": "Το {fx} μπήκε στο {to}", "fxb.noMidiClip": "Τα clip MIDI δεν έχουν δικά τους εφέ· βάλ' το στο κανάλι", "fxb.midiOnly": "Τα εφέ MIDI μπαίνουν σε κανάλια οργάνων",
@@ -5136,9 +5136,20 @@
     if (!preset) put("tracks", Object.assign({}, tr, { smp: sound }));
     return tr.id;
   }
+  // C1: the chords, bass and lead NULL Changes plays, each on a track of its own (midi.js presets)
+  function pocketChangesTracks(x) {
+    var mk = function (key, inst) { var tr = addTrack(t(key), inst); return tr ? tr.id : null; };
+    var tc = mk("pk.chords", "epiano"), tb = tc && mk("pk.bass", "bass"), tl = tb && mk("pk.lead", "lead");
+    return tl ? { tc: tc, tb: tb, tl: tl } : null;
+  }
   // the clips Pocket keeps on one track: one per pattern of the song, rewritten only where they differ
-  function pocketClips(tr, list) {
+  // keep: { letter: 1 } patterns whose notes the full Studio changed (C1 chords): their clips keep those notes
+  function pocketClips(tr, list, keep) {
     var have = C.allClipsOfTrack(data, tr.id).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; });
+    if (keep) list = list.map(function (q) {
+      var c = keep[q.pk] && have.filter(function (h) { return h.pk === q.pk; })[0];
+      return c ? Object.assign({}, q, { n: c.n }) : q;
+    });
     list.forEach(function (q, i) {
       var c = have[i], same = c && c.pk === q.pk && c.at === q.at && c.len === q.len && c.off === 0 && JSON.stringify(c.n) === JSON.stringify(q.n);
       if (same) return;
@@ -5186,8 +5197,29 @@
         if ((!mt || mt.p !== proj.id) && x.tk) { var m2 = addTrack(t("pk.mic")); if (m2) { x.mt = m2.id; mt = m2; } else mt = null; }
         if (mt && mt.p !== proj.id) mt = null;
       }
+      var cgt = null;
+      if (x.cg) {                                    // C1: a chords, bass or lead track deleted in the full Studio comes back
+        cgt = {};
+        [["tc", "pk.chords", x.cg.s], ["tb", "pk.bass", "bass"], ["tl", "pk.lead", "lead"]].forEach(function (q) {
+          var tt = C.find(data, "tracks", x.cg[q[0]]);
+          if (!tt || tt.p !== proj.id) {
+            var preset = PC.SOUNDS.indexOf(q[2]) >= 0, n2 = addTrack(t(q[1]), preset ? q[2] : "piano");
+            if (n2 && !preset) put("tracks", Object.assign({}, n2, { smp: q[2] }));
+            tt = n2 ? C.find(data, "tracks", n2.id) : null;
+            if (tt) x.cg[q[0]] = tt.id;
+          }
+          cgt[q[0]] = tt;
+        });
+      }
       put("projects", Object.assign({}, proj, { pk: x }));
       pocketClips(tr, PC.clips(x, proj.bpm));
+      if (cgt) {
+        var keep = {};
+        (x.cg.x || []).forEach(function (l) { keep[l.toUpperCase()] = 1; });
+        if (cgt.tc) pocketClips(cgt.tc, PC.cgClips(x, proj.bpm, "c").filter(function (q) { return q.n.length || keep[q.pk]; }), keep);
+        if (cgt.tb) pocketClips(cgt.tb, PC.cgClips(x, proj.bpm, "b").filter(function (q) { return q.n.length || keep[q.pk]; }), keep);
+        if (cgt.tl) pocketClips(cgt.tl, PC.cgClips(x, proj.bpm, "l").filter(function (q) { return q.n.length; }));
+      }
       if (mt) pocketTakeClips(mt, PC.takeClips(x, proj.bpm, function (sid) { var src = C.find(data, "sources", sid); return src ? src.dur : 0; }).filter(function (q) { return C.find(data, "sources", q.s); }));
       if (kt) pocketClips(kt, PC.keyClips(x, proj.bpm).filter(function (q) { return q.n.length; }));
     }, opts);
@@ -5198,12 +5230,12 @@
     var PC = window.StudioPocketCore, x = proj && PC && PC.norm(proj.pk);
     if (!x) return;
     var y = JSON.parse(JSON.stringify(x)), seen = {}, changed = false;
-    var back = function (tid, mine, read, put) {
+    var back = function (tid, mine, read, put, skip) {
       var tr = C.find(data, "tracks", tid);
       if (!tr || tr.p !== proj.id) return;
       C.allClipsOfTrack(data, tid).filter(function (c) { return C.isMidi(c) && c.pk; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (c) {
         var l = c.pk, k = tid + l;
-        if (seen[k] || PC.LETTERS.indexOf(l) < 0) return;
+        if (seen[k] || PC.LETTERS.indexOf(l) < 0 || (skip && skip(l))) return;
         seen[k] = 1;
         if (JSON.stringify(c.n) === JSON.stringify(mine(l))) return;
         put(l, read(c.n, PC.lenOf(y, l)));
@@ -5214,6 +5246,18 @@
       function (l, p) { if (Object.keys(p).length) y.p[l.toLowerCase()] = p; else delete y.p[l.toLowerCase()]; });
     if (x.ky) back(x.ky.tr, function (l) { return PC.keyNotes(x, l, proj.bpm); }, function (n, len) { return PC.readBackKeys(n, proj.bpm, len, x.sw); },
       function (l, a) { if (a.length) y.ky.p[l.toLowerCase()] = a; else delete y.ky.p[l.toLowerCase()]; });
+    if (x.cg) {
+      // C1: the lead comes back as notes; chords or bass changed there are left as they are (cg.x)
+      back(x.cg.tl, function (l) { return PC.cgNotes(x, l, proj.bpm, "l"); }, function (n, len) { return PC.readBackKeys(n, proj.bpm, len, x.sw); },
+        function (l, a) { if (a.length) y.cg.l[l.toLowerCase()] = a; else delete y.cg.l[l.toLowerCase()]; });
+      var xs = (y.cg.x || []).slice();
+      [["tc", "c"], ["tb", "b"]].forEach(function (q) {
+        back(x.cg[q[0]], function (l) { return PC.cgNotes(x, l, proj.bpm, q[1]); }, function () { return null; },
+          function (l) { if (xs.indexOf(l.toLowerCase()) < 0) xs.push(l.toLowerCase()); },
+          function (l) { return xs.indexOf(l.toLowerCase()) >= 0; });
+      });
+      if (xs.length) y.cg.x = xs;
+    }
     if (changed && PC.norm(y)) put("projects", Object.assign({}, proj, { pk: PC.norm(y) }));
   }
   function openPocket() {
@@ -5224,6 +5268,10 @@
         proj: function () { return proj; }, ensureProject: ensureProject, apply: pocketApply,
         drumTrack: function (kit, name) { var id = null; edit(function () { id = pocketTrack(kit, name); }); return id; },
         keysTrack: function (sound, name) { var id = null; edit(function () { id = pocketKeysTrack(sound, name); }); return id; },
+        changesTracks: function () { var ids = null; edit(function () { ids = pocketChangesTracks(); }); return ids; },
+        // C1: NULL Changes on the page (no worklet): its script, and the host that runs it
+        nullFx: function (id) { return FX ? FX.meta(id) : Promise.reject(new Error("fx")); },
+        nullHost: function () { return window.NULLFXHost && window.NULLRT ? { H: window.NULLFXHost, R: window.NULLRT } : null; },
         setKeysSound: function (tid, sound) {
           var tr = C.find(data, "tracks", tid), preset = window.StudioPocketCore.SOUNDS.indexOf(sound) >= 0;
           if (!tr) return;

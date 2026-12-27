@@ -233,3 +233,51 @@ test("P4 mic: one take per pattern, an audio clip wherever the pattern plays", (
   assert.match(js, /addTake: function \(l, blob, ms\)/);
   assert.match(js, /pocketTakeClips\(mt, PC\.takeClips/);
 });
+
+test("C1, C2 chords: NULL Changes' notes kept per pattern, on chords, bass and lead tracks", () => {
+  const P = require("../studio/pocketcore.js");
+  let x = P.make("kit-boom", "tabcdefg1");
+  x = P.setChanges(x, { tc: "tchords01", tb: "tbass0001", tl: "tlead0001", s: "epiano", set: { k: 2, pr: 99, sd: 0 }, v: [[38, 50, 53, 57, 60], [43, 55, 59, 62, 65], [-1, 1, 200]] });
+  assert.deepEqual(x.cg.set, { k: 2, md: 0, pr: 9, sd: 1, n: 4, bs: 1 }, "every setting within NULL Changes' range");
+  assert.equal(x.cg.v.length, 2, "a voicing with a pitch out of range is dropped");
+  assert.equal(P.chordName(x.cg.v[0]), "Dm7");
+  assert.equal(P.chordName(x.cg.v[1]), "G7");
+  x = P.setChord(x, "A", 0, 1);
+  x = P.setChord(x, "A", 8, 2);
+  x = P.addLead(x, "A", 4, 74, 2, 7);
+  assert.deepEqual(P.chordsOf(x, "A"), [{ i: 0, n: 1, steps: 8 }, { i: 8, n: 2, steps: 8 }], "a chord lasts until the next one");
+  assert.deepEqual(P.cgNotes(x, "A", 120, "b").map((q) => [q[0], q[1]]), [[38, 0], [43, 1]]);
+  assert.equal(P.cgNotes(x, "A", 120, "c").length, 8);
+  assert.deepEqual(P.cgNotes(x, "A", 120, "l").map((q) => q[0]), [74]);
+  assert.deepEqual(P.used(x), ["A"]);
+  assert.deepEqual(P.cgClips(x, 120, "c").map((c) => [c.pk, c.at, c.len]), [["A", 0, 2]]);
+  x = P.setLen(x, "A", 32);
+  assert.equal(x.cg.c.a, "1.......2.......1.......2.......", "a longer pattern repeats its chords");
+  x = P.copyPat(x, "A", "B");
+  assert.equal(x.cg.c.b, x.cg.c.a);
+  x = P.clearPat(x, "A");
+  assert.deepEqual(P.used(x), ["B"]);
+  assert.equal(P.norm(Object.assign({}, x, { cg: Object.assign({}, x.cg, { c: { a: "9..x" } }) })).cg.c.a, undefined, "only chords 1..8");
+  assert.deepEqual(P.norm(Object.assign({}, x, { cg: Object.assign({}, x.cg, { x: ["b", "B", "z", "b"] }) })).cg.x, ["b"], "patterns left to the full Studio: small letters, once");
+  const js = read("studio/studio.js"), pk = read("studio/pocket.js");
+  assert.match(js, /pocketClips\(cgt\.tc, PC\.cgClips\(x, proj\.bpm, "c"\)/);
+  assert.match(js, /function pocketClips\(tr, list, keep\)/, "chords changed in the full Studio keep their notes");
+  assert.match(pk, /cgE\.fx\.process\(Z, ZO, 128, 2, ev\)/, "NULL Changes runs a block on the page: no worklet (PHONE-1)");
+  assert.doesNotMatch(pk, /AudioWorklet|audioWorklet/);
+});
+
+test("C1: NULL Changes plays its chords on the white keys of octave 2 and its lead from octave 4", { skip: !fs.existsSync(path.join(__dirname, "..", "studio/nullfx/fx/changes.js")) }, () => {
+  const dir = path.join(__dirname, "..", "studio/nullfx");
+  const R = require(path.join(dir, "runtime/eel-rt.js")), H = require(path.join(dir, "runtime/null-fx.js"));
+  globalThis.NULLRT = R; globalThis.NULLFXHost = H;
+  require(path.join(dir, "fx/changes.js"));
+  const fx = new H.Effect(globalThis.NULLFX.changes, R, { srate: 48000, blockSize: 128, sliders: { 1: 0, 19: 0, 20: 0 } });
+  const z = () => [new Float32Array(128), new Float32Array(128)];
+  const send = (ev) => { fx.process(z(), z(), 128, 2, ev); return fx.midiOut.slice(); };
+  send(null);
+  const on = send([[0, 0x90, 36, 100]]); send([[0, 0x80, 36, 0]]);
+  assert.ok(on.some((e) => e[1] === 0x90 && e[2] % 12 === 0), "a chord on C on channel 1");
+  assert.ok(on.some((e) => e[1] === 0x91), "its bass on channel 2");
+  const lead = send([[0, 0x90, 60, 100]]); send([[0, 0x80, 60, 0]]);
+  assert.ok(lead.length && lead.every((e) => e[1] === 0x92), "a lead note on channel 3");
+});

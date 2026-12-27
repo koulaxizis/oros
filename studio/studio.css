@@ -1417,3 +1417,14 @@ html.pk-open, html.pk-open body { overflow: hidden; }
 .pk-chain { min-height: 28px; display: flex; flex-wrap: wrap; gap: 6px; }
 .pk-link { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 13px; }
 .pk-link.empty { background: var(--panel-bg); color: inherit; opacity: .7; }
+/* POCKET-1 C1, C2: NULL Changes in the Keys tab: chord pads, lead pads lit on the chord's notes */
+.pk-wrapline { flex-wrap: wrap; align-items: center; }
+.pk-chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pk-chord { min-height: 56px; border: 0; border-radius: 14px; background: var(--panel-bg); font-size: 15px; font-weight: 600; touch-action: none; overflow-wrap: anywhere; padding: 6px; }
+.pk-chord.on { background: var(--accent); color: var(--accent-ink, #fff); }
+.pk-chord:active { filter: brightness(1.4); }
+.pk-leads { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.pk-lead { aspect-ratio: 4 / 3; }
+.pk-lead:disabled { opacity: 0.35; }
+.pk-ccell { font-size: 11px; color: var(--accent-ink, #fff); }
+@media (prefers-reduced-motion: reduce) { .pk-chord:active { filter: none; } }
