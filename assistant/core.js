@@ -3173,9 +3173,9 @@
   var RULE_EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file",
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
                      "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received",
-                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict",   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
+                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict", "feeds.new",   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
                      "todo.open",                                                   // Β7 (2026-12-25)
-                     "mail.in", "mail.noreply", "feeds.new"];                                      // B4 (2026-12-25)
+                     "mail.in", "mail.noreply"];                                    // B4 (2026-12-25)
   var TOOL_RULE = {
     name: "propose_rule",
     description: "Write an automation rule for the Automations app: when something happens, do some steps. " +

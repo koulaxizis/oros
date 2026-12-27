@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.26.00: Reader: highlights and notes</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.26.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader: highlights and notes.&lt;/b&gt; Select words in an article to highlight them in a colour and add a note. &lt;code&gt;Highlights&lt;/code&gt; lists them all, and you can copy them as Markdown or save them to Notes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Any page in Read later.&lt;/b&gt; &lt;code&gt;Read later&lt;/code&gt; takes a link from any page, and Share or Send from other apps can put a link there too. Reader keeps the page's text for reading.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Listen.&lt;/b&gt; An article, or all of a list one after the other, read aloud with the voices on your device.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Digest.&lt;/b&gt; With your own AI, Reader groups the unread articles by subject in a short overview, and a subject you do not want can become a rule that hides it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On the Dashboard and in Automations.&lt;/b&gt; The Dashboard shows how many articles wait, and an automation can start when a new article arrives (for example, add it to To-Do).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Titles in my language.&lt;/b&gt; Titles in other languages can be shown translated, with Translate's models on your device only.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Share your feeds.&lt;/b&gt; Send a folder of feeds as a link or an .opml file; whoever opens it chooses which feeds to follow.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.25.00: Studio Pocket: keys, the song order, the mic</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.25.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.02</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Top bar: less transparency in every look.&lt;/b&gt; With less transparency on, the Islands look now shows solid islands, the middle one too, and the other bar looks no longer get a box in the middle.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.02.01: Studio keeps as many projects as you like</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.02.01</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio keeps as many projects as you like.&lt;/b&gt; The limit of 50 projects is gone: new projects, templates and imports (also through orOS Gate) no longer stop at a number. What still counts is room: all of Studio's projects together stay within 3 MB on the device, and Studio says so before an import would go past it.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
