@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.38.00
+- **Layout and the Assistant: pictures of any kind.** Layout takes .jfif pictures as the JPEG they are, and the Assistant (and Claude through orOS Gate) makes a .jpg, .png or .webp copy of a picture an app does not take. The original stays, and the copy can be undone. The Assistant now tries its own tools before it says it can't do something.
+
 ## Version 11.37.00
 - **Your own API keys on every device.** Your YouTube, Europeana and DPLA keys (Music and Television) and your TMDB key (Shelf) are entered once and reach all your devices, encrypted with your sync passphrase. Removing one removes it everywhere.
 
