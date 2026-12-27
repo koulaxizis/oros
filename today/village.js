@@ -102,6 +102,58 @@
     if (se) return "https://claude.ai/code/" + se;
     return l;
   }
+  // OPEN-1 (CONTRACT-v1 «Open targets», 2026-12-27): where a click on an
+  // item leads. Every key is checked here; a key that fails is dropped
+  // and the item stays. `web` is checked again against the person's
+  // connected sites when it is clicked (webOk). → { claude?, oros?,
+  // web?, file?, label? } or null.
+  var OPEN_APPS = ["files", "notes", "todo", "calendar", "kanban", "budget", "stock", "shop", "publish", "newsletter", "mail", "contacts",
+                   "automations", "today", "reader", "layout", "studio"];
+  var BAD_Q = /^(token|key|secret|sig|code|password|auth|nonce|email)$/i;
+  function claudeUrl(v) { var u = https(v); return u && /^https:\/\/claude\.ai\/code(\/|$|\?)/.test(u) ? u : ""; }
+  function webUrl(v) {
+    var u = https(v);
+    if (!u) return "";
+    var x = new URL(u), bad = false;
+    x.searchParams.forEach(function (val, k) { if (BAD_Q.test(k)) bad = true; });
+    if (bad || /[^\s@\/]+@[^\s@\/]+\.[a-z]{2,}/i.test(decodeURIComponent(x.pathname + x.search))) return "";
+    return u;
+  }
+  function openOf(x, link) {
+    var o = isObj(x) && isObj(x.open) ? x.open : {}, out = {};
+    var c = claudeUrl(o.claude) || claudeUrl(link);
+    if (c) out.claude = c;
+    if (isObj(o.oros) && OPEN_APPS.indexOf(o.oros.app) >= 0) out.oros = { app: o.oros.app, ref: plain(o.oros.ref, 120) };
+    var w = webUrl(o.web);
+    if (w) out.web = w;
+    var f = typeof o.file === "string" ? o.file : "";
+    if (/^Claude\//.test(f) && f.length <= 300 && !/(^|\/)\.\.?(\/|$)/.test(f) && !CTRL_RE.test(f)) out.file = f;
+    var lb = plain(o.label, 40);
+    if (lb && (out.claude || out.oros || out.web || out.file)) out.label = lb;
+    // a plain link that is not a Claude one is still somewhere to go
+    if (!out.web && !out.claude) { var l = webUrl(link); if (l) out.web = l; }
+    return out.claude || out.oros || out.web || out.file ? out : null;
+  }
+  // A web target opens only on a host the person knows: their connected
+  // sites, github.com, claude.ai, or «Δικά μου sites».
+  function webOk(u, hosts) {
+    var h;
+    try { h = new URL(u).hostname.toLowerCase(); } catch (e) { return false; }
+    if (h === "github.com" || h === "claude.ai") return true;
+    return (hosts || []).some(function (k) { k = String(k || "").toLowerCase().replace(/^www\./, ""); return k && (h === k || h === "www." + k); });
+  }
+  // The order the menu shows them: the label's target first (the most
+  // exact one the file gave: web, oros, file, then claude), then claude,
+  // oros, web, file.
+  function openOrder(op) {
+    if (!op) return [];
+    var ks = ["claude", "oros", "web", "file"].filter(function (k) { return op[k]; });
+    if (op.label) {
+      var first = ["web", "oros", "file", "claude"].filter(function (k) { return op[k]; })[0];
+      ks = [first].concat(ks.filter(function (k) { return k !== first; }));
+    }
+    return ks;
+  }
   // One office file's text → a clean office, or null.
   function parse(text, file) {
     var o;
@@ -114,7 +166,7 @@
       return { title: plain(x.title, 120), since: ymd(x.since), kind: KINDS.indexOf(x.kind) >= 0 ? x.kind : "",
                minutes: typeof x.minutes === "number" && x.minutes > 0 && x.minutes < 10000 ? Math.round(x.minutes) : 0,
                blocks: plain(x.blocks, 120), deadline: ymd(x.deadline), last: bool(x.last_step), link: threadLink(x, chan),
-               checked: when(x.checked), waitsOn: slugOf(x.waits_on) };
+               checked: when(x.checked), waitsOn: slugOf(x.waits_on), open: openOf(x, threadLink(x, chan)) };
     }).filter(function (x) { return x.title; });
     // The office overview and the one queue (today/office.js, PARITY
     // P1–P13, P27): the rest of the contract's lists, cleaned the same way.
@@ -123,23 +175,23 @@
     out.routines = list(o.routines, 30).map(function (x) {
       var r = plain(x.result, 10).toLowerCase();
       return { name: plain(x.name, 120), next: when(x.next), last: when(x.last), result: RESULTS.indexOf(r) >= 0 ? r : "",
-               note: plain(x.note, 120), service: x.service === "it" || x.service === "acc" ? x.service : "", link: threadLink(x, chan) };
+               note: plain(x.note, 120), service: x.service === "it" || x.service === "acc" ? x.service : "", link: threadLink(x, chan), open: openOf(x, threadLink(x, chan)) };
     }).filter(function (x) { return x.name; });
     out.working = list(o.working, 10).map(function (x) {
-      return { title: plain(x.title, 120), link: threadLink(x, chan), waitsOn: slugOf(x.waits_on) };
+      return { title: plain(x.title, 120), link: threadLink(x, chan), waitsOn: slugOf(x.waits_on), open: openOf(x, threadLink(x, chan)) };
     }).filter(function (x) { return x.title; });
-    out.done = list(o.done, 10).map(function (x) { return { title: plain(x.title, 120), at: ymd(x.at) }; }).filter(function (x) { return x.title; });
+    out.done = list(o.done, 10).map(function (x) { return { title: plain(x.title, 120), at: ymd(x.at), open: openOf(x, "") }; }).filter(function (x) { return x.title; });
     out.outside = list(o.outside, 20).map(function (x) {
       return { title: plain(x.title, 120), who: WHO.indexOf(x.who) >= 0 ? x.who : "other", asked: ymd(x.asked), follow: ymd(x.follow_up),
-               deadline: ymd(x.deadline), draft: plain(x.draft, 600), link: threadLink(x, chan), checked: when(x.checked) };
+               deadline: ymd(x.deadline), draft: plain(x.draft, 600), link: threadLink(x, chan), checked: when(x.checked), open: openOf(x, threadLink(x, chan)) };
     }).filter(function (x) { return x.title; });
     out.ready = list(o.ready, 20).map(function (x) {
       return { title: plain(x.title, 120), since: ymd(x.since), kind: READY.indexOf(x.kind) >= 0 ? x.kind : "",
                minutes: typeof x.minutes === "number" && x.minutes > 0 && x.minutes < 10000 ? Math.round(x.minutes) : 0,
-               link: threadLink(x, chan), checked: when(x.checked) };
+               link: threadLink(x, chan), checked: when(x.checked), open: openOf(x, threadLink(x, chan)) };
     }).filter(function (x) { return x.title; });
     out.products = list(o.products, 20).map(function (x) {
-      return { name: plain(x.name, 60), stage: STAGES.indexOf(x.stage) >= 0 ? x.stage : "", next: plain(x.next, 120), link: https(x.link) };
+      return { name: plain(x.name, 60), stage: STAGES.indexOf(x.stage) >= 0 ? x.stage : "", next: plain(x.next, 120), link: https(x.link), open: openOf(x, x.link) };
     }).filter(function (x) { return x.name; });
     out.growth = isObj(o.growth) && /^\d{4}-\d{2}$/.test(o.growth.month || "") ? {
       month: o.growth.month, verdict: ["go", "wait", "stop"].indexOf(o.growth.verdict) >= 0 ? o.growth.verdict : "",
@@ -161,7 +213,7 @@
     } else out.shop = null;
     out.announce = list(o.announce, 30).map(function (x) {
       var k = plain(x.kind, 30).toLowerCase(), tm = /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time) ? x.time : "";
-      return { date: ymd(x.date), title: plain(x.title, 120), kind: k, time: tm, link: https(x.link), done: x.done === true };
+      return { date: ymd(x.date), title: plain(x.title, 120), kind: k, time: tm, link: https(x.link), done: x.done === true, open: openOf(x, x.link) };
     }).filter(function (x) { return x.date && x.title; });
     // press (Λ15, CONTRACT-v1 «Press and Instagram»): [{ date, outlet,
     // kind, title, about, link, quote? }], newest first, at most 20.
@@ -183,7 +235,8 @@
       return { id: id, name: plain(x.name, 60) || id, state: st, kind: st === "wait" && KINDS.indexOf(x.kind) >= 0 ? x.kind : "",
                minutes: typeof x.minutes === "number" && x.minutes >= 1 && x.minutes <= 600 ? Math.round(x.minutes) : 0,
                deadline: ymd(x.deadline), thread: typeof x.thread === "string" && /^cmsg_[A-Za-z0-9]{8,80}$/.test(x.thread) ? x.thread : "",
-               at: when(x.at), checked: when(x.checked), note: plain(x.note, 160) };
+               at: when(x.at), checked: when(x.checked), note: plain(x.note, 160),
+               open: openOf(x, chan && x.thread && /^cmsg_[A-Za-z0-9]{8,80}$/.test(x.thread) ? "https://claude.ai/code/project/" + chan + "?thread=" + x.thread : "") };
     }).filter(Boolean);
     return out;
   }
@@ -350,7 +403,7 @@
                size: typeof e.size === "number" ? e.size : 0, mtime: typeof e.mtime === "number" ? e.mtime : 0 };
     }).sort(function (a, b) { return b.mtime - a.mtime || (a.name < b.name ? -1 : 1); });
   }
-  var core = { VERSION: VERSION, FOLDER: FOLDER, KINDS: KINDS, parse: parse, threadLink: threadLink, waits: waits, releases: releases,
+  var core = { VERSION: VERSION, FOLDER: FOLDER, KINDS: KINDS, parse: parse, threadLink: threadLink, openOf: openOf, webOk: webOk, openOrder: openOrder, OPEN_APPS: OPEN_APPS, waits: waits, releases: releases,
                roads: roads, prs: prs, shops: shops, posts: posts, press: press, inboxPath: inboxPath, noteEntry: noteEntry,
                hourglass: hourglass, gig: gig, material: material, dayDiff: dayDiff, OLD_FILE_MS: OLD_FILE_MS };
   if (typeof module !== "undefined" && module.exports) module.exports = core;

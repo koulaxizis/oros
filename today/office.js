@@ -137,24 +137,24 @@
       function add(tab, x, extra) {
         var it = { key: keyOf(o.p, tab, x.title), p: o.p, name: o.name, chan: o.chan || "", tab: tab, title: x.title,
                    kind: x.kind || "", since: x.since || "", deadline: x.deadline || "", minutes: x.minutes || 0,
-                   blocks: x.blocks || "", link: x.link || "", checked: x.checked || 0, updated: o.updated };
+                   blocks: x.blocks || "", link: x.link || "", open: x.open || null, checked: x.checked || 0, updated: o.updated };
         if (extra) Object.keys(extra).forEach(function (k) { it[k] = extra[k]; });
         all.push(it);
       }
       (o.waiting || []).forEach(function (x) { add(x.last ? "last" : "dec", x); });
       (o.routines || []).forEach(function (r) {
         if (r.result !== "failed" && r.result !== "issues") return;
-        add("dec", { title: r.name, kind: "routine", since: r.last ? ymdOf(r.last) : "", link: r.link, checked: r.last }, { result: r.result, note: r.note });
+        add("dec", { title: r.name, kind: "routine", since: r.last ? ymdOf(r.last) : "", link: r.link, open: r.open, checked: r.last }, { result: r.result, note: r.note });
       });
       (o.outside || []).forEach(function (x) {
-        add("out", { title: x.title, since: x.asked, deadline: x.deadline || x.follow, link: x.link, checked: x.checked }, { who: x.who, draft: x.draft, follow: x.follow });
+        add("out", { title: x.title, since: x.asked, deadline: x.deadline || x.follow, link: x.link, open: x.open, checked: x.checked }, { who: x.who, draft: x.draft, follow: x.follow });
       });
       (o.ready || []).forEach(function (x) { add("ready", x, { ready: x.kind }); });
       // P3 (GL-ROLES-1): a Γλαρόλυκοι role that waits on you; counted while its checked (or at) is ≤ 4 days old.
       (o.roles || []).forEach(function (r) {
         if (r.state !== "wait") return;
         add("dec", { title: r.name + (r.note ? ": " + r.note : ""), kind: r.kind, since: r.at ? ymdOf(r.at) : "", deadline: r.deadline, minutes: r.minutes,
-                     link: r.thread && o.chan ? "https://claude.ai/code/project/" + o.chan + "?thread=" + r.thread : "", checked: r.checked || r.at }, { role: r.id });
+                     link: r.thread && o.chan ? "https://claude.ai/code/project/" + o.chan + "?thread=" + r.thread : "", open: r.open, checked: r.checked || r.at }, { role: r.id });
       });
     });
     var out = { items: [], unconf: [], tabs: { dec: 0, last: 0, out: 0, ready: 0 }, snoozed: 0, marked: 0 };
@@ -227,7 +227,7 @@
       (o.waiting || []).concat(o.working || []).forEach(function (x) {
         if (!x.waitsOn || x.waitsOn === o.p) return;
         var g = by[x.waitsOn] || (by[x.waitsOn] = { to: x.waitsOn, toName: names[x.waitsOn] || NAMES[x.waitsOn] || x.waitsOn, items: [] });
-        g.items.push({ p: o.p, name: o.name, title: x.title, link: x.link || "" });
+        g.items.push({ p: o.p, name: o.name, title: x.title, link: x.link || "", open: x.open || null });
       });
     });
     return Object.keys(by).map(function (k) {
@@ -243,7 +243,7 @@
     (offices || []).forEach(function (o) {
       (o.routines || []).forEach(function (r) {
         if (r.service ? r.service !== svc : !re.test(fold(r.name))) return;
-        out.push({ p: o.p, name: o.name, routine: r.name, result: r.result, note: r.note, next: r.next, last: r.last, link: r.link });
+        out.push({ p: o.p, name: o.name, routine: r.name, result: r.result, note: r.note, next: r.next, last: r.last, link: r.link, open: r.open || null });
       });
     });
     var w = { failed: 0, issues: 1 };
@@ -257,7 +257,7 @@
     var out = [];
     (offices || []).forEach(function (o) {
       (o.routines || []).forEach(function (r) {
-        if (r.next > now && r.next - now <= DAY) out.push({ p: o.p, name: o.name, routine: r.name, next: r.next, link: r.link, result: r.result });
+        if (r.next > now && r.next - now <= DAY) out.push({ p: o.p, name: o.name, routine: r.name, next: r.next, link: r.link, open: r.open || null, result: r.result });
       });
     });
     return out.sort(function (a, b) { return a.next - b.next || rank(a.p) - rank(b.p); });
@@ -583,6 +583,7 @@
       "k.review": "review", "k.pc": "at the PC", "k.listen": "hear", "k.see": "see", "k.device": "device",
       "r.publish": "publish", "r.send": "send", "r.upload": "upload", "r.merge": "merge", "r.release": "release",
       "a.done": "✅ Done", "a.seen": "👁 Seen", "a.later": "Not now", "a.d1": "1 day", "a.d3": "3 days", "a.d7": "7 days", "a.what": "🔎 What happened?",
+      "go.claude": "Open in Claude", "go.oros": "Open in orOS", "go.web": "Open {h}", "go.file": "Open the file", "go.more": "Details", "go.fail": "That did not open.",
       "a.thread": "Open the thread", "a.claude": "📋 Give to Claude", "a.new": "🧵 Start a thread", "a.answer": "Answer to the inbox",
       "a.line": "One line for the project (optional)", "a.answerPh": "Your answer, for this item only",
       "a.preview": "This goes to the end of {p}'s inbox:", "a.send": "Send", "a.cancel": "Cancel",
@@ -652,6 +653,7 @@
       "k.review": "έλεγχος", "k.pc": "στο PC", "k.listen": "ακρόαση", "k.see": "θέαση", "k.device": "συσκευή",
       "r.publish": "δημοσίευση", "r.send": "αποστολή", "r.upload": "ανέβασμα", "r.merge": "merge", "r.release": "έκδοση",
       "a.done": "✅ Έγινε", "a.seen": "👁 Το είδα", "a.later": "Όχι τώρα", "a.d1": "1 μέρα", "a.d3": "3 μέρες", "a.d7": "7 μέρες", "a.what": "🔎 Τι έγινε;",
+      "go.claude": "Άνοιγμα στον Claude", "go.oros": "Άνοιγμα στο orOS", "go.web": "Άνοιγμα {h}", "go.file": "Άνοιγμα αρχείου", "go.more": "Λεπτομέρειες", "go.fail": "Δεν άνοιξε.",
       "a.thread": "Άνοιξε το νήμα", "a.claude": "📋 Δώσε στον Claude", "a.new": "🧵 Ξεκίνα νήμα", "a.answer": "Απάντηση στο inbox",
       "a.line": "Μία γραμμή για το project (προαιρετικά)", "a.answerPh": "Η απάντησή σου, μόνο για αυτό το στοιχείο",
       "a.preview": "Αυτό μπαίνει στο τέλος του inbox του {p}:", "a.send": "Αποστολή", "a.cancel": "Άκυρο",
@@ -850,6 +852,59 @@
     if (S && S.core.splitUrl(u) && S.beside(u, "right")) return;
     try { root.open(u, "_blank", "noopener,noreferrer"); } catch (e) {}
   }
+  // OPEN-1 (CONTRACT-v1 «Open targets»): an item's targets that work
+  // here, in menu order (village.js openOrder), each { k, label, go }.
+  // A click only opens; nothing is changed.
+  function myHosts(H) {
+    var out = [];
+    try { if (H && typeof H.sites === "function") out = out.concat(H.sites() || []); } catch (e) {}
+    try { var vk = H && typeof H.vk === "function" ? H.vk() : null, m = vk && vk.sites; if (Array.isArray(m)) out = out.concat(m); } catch (e) {}
+    return out;
+  }
+  function targets(ctx, op, title) {
+    var Vc = V() && V().core, H = ctx.host();
+    if (!op || !Vc || typeof Vc.openOrder !== "function") return [];
+    var hosts = myHosts(H), out = [];
+    // only targets that work here count; the label goes to the first of them
+    var ok = {};
+    ok.claude = !!op.claude; ok.oros = !!(op.oros && H && typeof H.openItem === "function");
+    ok.web = !!(op.web && Vc.webOk(op.web, hosts)); ok.file = !!(op.file && H && typeof H.open === "function");
+    var here = {};
+    Object.keys(ok).forEach(function (k) { if (ok[k]) here[k] = op[k]; });
+    if (op.label) here.label = op.label;
+    Vc.openOrder(here).forEach(function (k, i) {
+      var lb = i === 0 && op.label ? op.label : "";
+      if (k === "claude") out.push({ k: k, label: lb || t("go.claude"), go: function () { openUrl(op.claude); } });
+      else if (k === "oros" && H && typeof H.openItem === "function") out.push({ k: k, label: lb || t("go.oros"), go: function () { H.openItem(op.oros.app, title); } });
+      else if (k === "web" && Vc.webOk(op.web, hosts)) {
+        var h = ""; try { h = new URL(op.web).hostname.replace(/^www\./, ""); } catch (e) {}
+        out.push({ k: k, label: lb || t("go.web", { h: h }), go: function () { openUrl(op.web); } });
+      } else if (k === "file" && H && typeof H.open === "function") out.push({ k: k, label: lb || t("go.file"), go: function () { H.open("files", { path: "/internal/" + op.file }); } });
+    });
+    return out;
+  }
+  function run(ctx, x) { if (ctx.editing()) return; try { x.go(); } catch (e) { if (ctx.toast) ctx.toast(t("go.fail")); } }
+  // One target opens at once; several show a small menu under the row,
+  // with «Details» last when the row has its own details.
+  function goTo(ctx, li, op, title, details) {
+    var list = targets(ctx, op, title);
+    if (!list.length) { if (details) details(); return; }
+    if (list.length === 1 && !details) { run(ctx, list[0]); return; }
+    var old = li.querySelector(".of-go");
+    if (old) { old.remove(); return; }
+    var m = el("div", "det-acts of-go");
+    list.forEach(function (x) { m.appendChild(button("det-act", x.label, function () { run(ctx, x); })); });
+    if (details) m.appendChild(button("det-act quiet", t("go.more"), function () { details(); }));
+    li.appendChild(m);
+    var f = m.querySelector("button"); if (f) f.focus();
+  }
+  // a row whose click goes where its item leads; with no target, as before
+  function goLine(ctx, cls, main, side, sub, op, fallback, warn) {
+    var li;
+    var has = targets(ctx, op, main).length;
+    li = line(cls, main, side, sub, has ? function () { goTo(ctx, li, op, main, null); } : fallback, warn);
+    return li;
+  }
   function shell(ctx, it, title) {
     var box = ctx.shellOf(it);
     box.className += " tile chart-w vg-w of-w";
@@ -950,20 +1005,20 @@
     }
     section("dt.waiting", d.waiting, function (x) {
       var bits = [x.kind ? t("k." + x.kind) : "", x.since ? t("q.since", { d: dShort(x.since) }) : "", x.deadline ? t("q.by", { d: dShort(x.deadline) }) : "", x.minutes ? t("q.min", { n: x.minutes }) : ""];
-      return line("", x.title, "", bits.filter(Boolean).join(" · "), x.link ? function () { openUrl(x.link); } : null);
+      return goLine(ctx, "", x.title, "", bits.filter(Boolean).join(" · "), x.open, x.link ? function () { openUrl(x.link); } : null);
     });
-    section("dt.working", d.working, function (x) { return line("", x.title, x.waitsOn ? "→ " + (NAMES[x.waitsOn] || x.waitsOn) : "", "", x.link ? function () { openUrl(x.link); } : null); });
+    section("dt.working", d.working, function (x) { return goLine(ctx, "", x.title, x.waitsOn ? "→ " + (NAMES[x.waitsOn] || x.waitsOn) : "", "", x.open, x.link ? function () { openUrl(x.link); } : null); });
     section("dt.done", d.done, function (x) { return line("", x.title, dShort(x.at), ""); });
     section("dt.routines", d.routines, function (r) {
       var bits = [r.next ? t("rm.next", { d: at(r.next) }) : "", r.last ? t("rm.last", { d: ago(r.last) }) : "", r.note];
-      return line("", r.name, r.result ? t("rm." + r.result) : "", bits.filter(Boolean).join(" · "), r.link ? function () { openUrl(r.link); } : null, r.result === "failed" || r.result === "issues");
+      return goLine(ctx, "", r.name, r.result ? t("rm." + r.result) : "", bits.filter(Boolean).join(" · "), r.open, r.link ? function () { openUrl(r.link); } : null, r.result === "failed" || r.result === "issues");
     });
     section("dt.team", d.team, function (x) { return line("", x.role, "", x.job); });
     section("dt.outside", d.outside, function (x) {
-      return line("", x.title, t("who." + x.who), [x.asked ? t("q.since", { d: dShort(x.asked) }) : "", x.follow ? t("q.follow", { d: dShort(x.follow) }) : ""].filter(Boolean).join(" · "), x.link ? function () { openUrl(x.link); } : null);
+      return goLine(ctx, "", x.title, t("who." + x.who), [x.asked ? t("q.since", { d: dShort(x.asked) }) : "", x.follow ? t("q.follow", { d: dShort(x.follow) }) : ""].filter(Boolean).join(" · "), x.open, x.link ? function () { openUrl(x.link); } : null);
     });
-    section("dt.ready", d.ready, function (x) { return line("", x.title, x.kind ? t("r." + x.kind) : "", x.since ? t("q.since", { d: dShort(x.since) }) : "", x.link ? function () { openUrl(x.link); } : null); });
-    section("dt.products", d.products, function (x) { return line("", x.name, x.stage ? t("sg." + x.stage) : "", x.next, x.link ? function () { openUrl(x.link); } : null); });
+    section("dt.ready", d.ready, function (x) { return goLine(ctx, "", x.title, x.kind ? t("r." + x.kind) : "", x.since ? t("q.since", { d: dShort(x.since) }) : "", x.open, x.link ? function () { openUrl(x.link); } : null); });
+    section("dt.products", d.products, function (x) { return goLine(ctx, "", x.name, x.stage ? t("sg." + x.stage) : "", x.next, x.open, x.link ? function () { openUrl(x.link); } : null); });
     if (d.growth) section("dt.growth", [d.growth], function (g) { return line("", g.month, g.verdict ? t("gv." + g.verdict) : "", g.next.join(" · ")); });
     var acts = el("div", "det-acts");
     if (d.chan) acts.appendChild(button("det-act", t("dt.thread"), function () { openUrl("https://claude.ai/code/project/" + d.chan); }));
@@ -1051,7 +1106,9 @@
     box.appendChild(row1);
     var row2 = el("div", "det-acts of-what");
     row2.appendChild(el("span", "of-h", t("a.what")));
-    if (x.link) row2.appendChild(button("det-act", t("a.thread"), function () { openUrl(x.link); }));
+    var go = targets(ctx, x.open, x.title);
+    if (go.length) go.forEach(function (g) { row2.appendChild(button("det-act", g.label, function () { run(ctx, g); })); });
+    else if (x.link) row2.appendChild(button("det-act", t("a.thread"), function () { openUrl(x.link); }));
     row2.appendChild(button("det-act", t("a.claude"), function () { handToClaude(ctx, x, false); }));
     row2.appendChild(button("det-act", t("a.new"), function () { handToClaude(ctx, x, true); }));
     row2.appendChild(button("det-act", t("a.answer"), function () { ui.form = "answer"; ui.draft = ""; ctx.render(); }));
@@ -1152,7 +1209,8 @@
     var ul = el("ul", "rs-list vg-list");
     g.slice(0, cap(it)).forEach(function (x) {
       var sub = it.size === "S" ? "" : x.items.slice(0, 4).map(function (i) { return i.name + ": " + i.title; }).join(" · ");
-      ul.appendChild(line("", x.toName, t("wf.n", { n: x.items.length }), t("wf.from", { l: x.from.join(", ") }) + (sub ? " · " + sub : ""), null, x.items.length > 1));
+      var f0 = x.items.filter(function (i2) { return i2.open; })[0];
+      ul.appendChild(goLine(ctx, "", x.toName, t("wf.n", { n: x.items.length }), t("wf.from", { l: x.from.join(", ") }) + (sub ? " · " + sub : ""), f0 ? f0.open : null, null, x.items.length > 1));
     });
     box.appendChild(ul);
     return box;
@@ -1168,7 +1226,7 @@
     var ul = el("ul", "rs-list vg-list");
     (it.size === "S" ? bad : l).slice(0, cap(it)).forEach(function (r) {
       var bits = [r.routine, r.next ? t("rm.next", { d: at(r.next) }) : "", r.note].filter(Boolean).join(" · ");
-      ul.appendChild(line("", r.name, r.result ? t("rm." + r.result) : "", bits, r.link ? function () { openUrl(r.link); } : null, r.result === "failed" || r.result === "issues"));
+      ul.appendChild(goLine(ctx, "", r.name, r.result ? t("rm." + r.result) : "", bits, r.open, r.link ? function () { openUrl(r.link); } : null, r.result === "failed" || r.result === "issues"));
     });
     box.appendChild(ul);
     return box;
@@ -1182,7 +1240,7 @@
     l.slice(0, cap(it)).forEach(function (r) {
       var hm = "";
       try { hm = new Date(r.next).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }); } catch (e) {}
-      ul.appendChild(line("", r.routine, hm, r.name, r.link ? function () { openUrl(r.link); } : null, r.result === "failed"));
+      ul.appendChild(goLine(ctx, "", r.routine, hm, r.name, r.open, r.link ? function () { openUrl(r.link); } : null, r.result === "failed"));
     });
     box.appendChild(ul);
     return box;
@@ -1473,7 +1531,7 @@
       box.appendChild(el("div", "of-h", t("gl.ann")));
       var ua = el("ul", "rs-list vg-list");
       g.announce.slice(0, cap(it)).forEach(function (x) {
-        ua.appendChild(line(x.date === ty ? "of-st-wait" : "", x.title, dShort(x.date) + (x.time ? " " + x.time : ""), x.kind, x.link ? function () { openUrl(x.link); } : null, x.date === ty));
+        ua.appendChild(goLine(ctx, x.date === ty ? "of-st-wait" : "", x.title, dShort(x.date) + (x.time ? " " + x.time : ""), x.kind, x.open, x.link ? function () { openUrl(x.link); } : null, x.date === ty));
       });
       box.appendChild(ua);
     }
@@ -1487,7 +1545,7 @@
       if (g.products.length) {
         box.appendChild(el("div", "of-h", t("gl.prod")));
         var ur = el("ul", "rs-list vg-list");
-        g.products.slice(0, 8).forEach(function (x) { ur.appendChild(line("", x.name, x.stage ? t("sg." + x.stage) : "", x.next, x.link ? function () { openUrl(x.link); } : null)); });
+        g.products.slice(0, 8).forEach(function (x) { ur.appendChild(goLine(ctx, "", x.name, x.stage ? t("sg." + x.stage) : "", x.next, x.open, x.link ? function () { openUrl(x.link); } : null)); });
         box.appendChild(ur);
       }
       if (g.team.length && !g.roles.length) box.appendChild(el("div", "more", t("gl.team") + ": " + g.team.map(function (x) { return x.role; }).join(" · ")));
@@ -1522,5 +1580,5 @@
     IDS.forEach(function (id) { o[id] = { w: t("w." + id), d: t("d." + id) }; });
     return o;
   }
-  root.OrosTodayOffice = { VERSION: VERSION, core: core, IDS: IDS.slice(), load: load, widget: widget, names: names, t: t };
+  root.OrosTodayOffice = { VERSION: VERSION, core: core, IDS: IDS.slice(), load: load, widget: widget, names: names, t: t, targets: targets, goTo: goTo };
 })(typeof window !== "undefined" ? window : globalThis);

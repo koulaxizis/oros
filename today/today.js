@@ -292,6 +292,7 @@
       "sh.shop": "Shop", "sh.again": "Read again", "sh.wait": "Reading your shop…", "sh.strict": "Hidden during Sensitive work",
       "sh.none": "Nothing waiting to be sent", "sh.keys": "{s}: no keys on this device. Enter them in Settings › Connected services.", "sh.err": "{s}: could not be read now",
       "sh.n": "{n} to send", "sh.items": "{n} items", "sh.row": "Order {no}, {d}, {n} items, {a}", "sh.more": "and more: open Stock",
+      "sh.site": "Handle the order on the site", "sh.stock": "Open in Stock", "sh.inShop": "Open in Shop",
       "sh.hint": "Record the sale (stock down) and Completed are in Stock's shop window, on each order.",
       "w.usage": "orOS use", "d.usage": "Which apps you use and for how long, today or the last 7 days, from Screen time on this device",
       "us.set": "Screen time", "us.off": "Screen time is off on this device. Turn it on in Settings › Screen time to see your use here.",
@@ -623,6 +624,7 @@
       "sh.shop": "Κατάστημα", "sh.again": "Νέα ανάγνωση", "sh.wait": "Διαβάζω το κατάστημά σου…", "sh.strict": "Κρυφό όσο είναι ενεργή η Ευαίσθητη εργασία",
       "sh.none": "Τίποτα δεν περιμένει αποστολή", "sh.keys": "{s}: δεν υπάρχουν κλειδιά σε αυτή τη συσκευή. Πέρασέ τα στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.", "sh.err": "{s}: δεν διαβάστηκε τώρα",
       "sh.n": "{n} για αποστολή", "sh.items": "{n} τεμ.", "sh.row": "Παραγγελία {no}, {d}, {n} τεμάχια, {a}", "sh.more": "και άλλες: άνοιξε το Απόθεμα",
+      "sh.site": "Εξυπηρέτηση παραγγελίας στο site", "sh.stock": "Άνοιγμα στο Απόθεμα", "sh.inShop": "Άνοιγμα στο Κατάστημα",
       "sh.hint": "Η Καταγραφή πώλησης (μείωση αποθέματος) και το Ολοκληρώθηκε είναι στο παράθυρο καταστήματος του Αποθέματος, σε κάθε παραγγελία.",
       "w.usage": "Χρήση του orOS", "d.usage": "Ποιες εφαρμογές χρησιμοποιείς και πόσο, σήμερα ή τις τελευταίες 7 μέρες, από τον Χρόνο οθόνης αυτής της συσκευής",
       "us.set": "Χρόνος οθόνης", "us.off": "Ο Χρόνος οθόνης είναι κλειστός σε αυτή τη συσκευή. Άνοιξέ τον στις Ρυθμίσεις › Χρόνος οθόνης για να βλέπεις εδώ τη χρήση σου.",
@@ -4550,7 +4552,25 @@
         b.appendChild(el("span", "ship-a", a));
         b.setAttribute("aria-label", t("sh.row", { no: o.no, d: d, n: o.n, a: a }));
         b.title = t("sh.hint");
-        b.addEventListener("click", function () { go(s.acct, o.id); });
+        // OPEN-1: the order's own page in the shop, or Stock in orOS
+        var site = typeof H.orderUrl === "function" ? H.orderUrl(s.acct, o.id) : "";
+        b.addEventListener("click", function () {
+          if (editing) return;
+          if (!site) { go(s.acct, o.id); return; }
+          var old = li.querySelector(".ship-go");
+          if (old) { old.remove(); return; }
+          var m = el("div", "det-acts ship-go");
+          var w = el("button", "det-act", t("sh.site"));
+          w.type = "button";
+          w.addEventListener("click", function (e) { e.stopPropagation(); try { window.open(site, "_blank", "noopener,noreferrer"); } catch (er) {} });
+          m.appendChild(w);
+          var k = el("button", "det-act", t(stock ? "sh.stock" : "sh.inShop"));
+          k.type = "button";
+          k.addEventListener("click", function (e) { e.stopPropagation(); go(s.acct, o.id); });
+          m.appendChild(k);
+          li.appendChild(m);
+          w.focus();
+        });
         li.appendChild(b);
         ul.appendChild(li);
       });
