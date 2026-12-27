@@ -9763,7 +9763,7 @@
     url: function () { return relayOwn() || RELAY_SHARED; },
     mine: function () { return !!relayOwn(); },
     set: relaySet,                                   // → bool
-    ask: relayAsk,                                   // (server url) → Promise<bool>
+    ask: relayAsk,                                   // (server url[, { read: true }]) → Promise<bool>
     allowed: function (u) { var h = relayHostOf(u); return !!h && !!relayOkMap()[h]; },
     onChange: function (fn) {
       if (typeof fn !== "function") return function () {};
@@ -9782,7 +9782,11 @@
   }
   function relayHostOf(u) { try { return new URL(String(u)).host.toLowerCase(); } catch (e) { return ""; } }
   var relayAsking = null;
-  function relayAsk(server) {
+  // RELAY-ASK (12-27): { read: true } = a page or file that is only
+  // read (Calendar, Weather, Television, Library, Fitness), so the
+  // question does not speak of a password.
+  function relayAsk(server, opts) {
+    var readOnly = !!(opts && opts.read);
     var host = relayHostOf(server);
     if (!host) return Promise.resolve(false);
     try { if (strictLevelNow()) return Promise.resolve(false); } catch (e) {}
@@ -9799,7 +9803,7 @@
       h.textContent = window.t("relay.ask.title");
       var p = document.createElement("p");
       p.style.cssText = "font-size:13px;line-height:1.5;margin:0 0 16px;";
-      p.textContent = window.t("relay.ask.text").split("{server}").join(host).split("{relay}").join(relayHostOf(window.orosRelay.url()));
+      p.textContent = window.t(readOnly ? "relay.ask.read" : "relay.ask.text").split("{server}").join(host).split("{relay}").join(relayHostOf(window.orosRelay.url()));
       var row = document.createElement("div");
       row.style.cssText = "display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;";
       var no = document.createElement("button");
