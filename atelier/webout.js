@@ -340,8 +340,11 @@
   function photoSvg(P, it, pic, file) {
     var cid = P.id("c");
     P.defs.push('<clipPath id="' + cid + '"><path d="' + (it.ax.shp ? shapeD(it) : "M0 0H" + n2(it.w) + "V" + n2(it.h) + "H0Z") + '"/></clipPath>');
-    return pictureSvg(pic, file, cid);
+    var s = pictureSvg(pic, file, cid), alt = altOf(it);
+    // PAI-1: a photo with a description is read out (role img), else hidden
+    return alt && s ? s.replace(' aria-hidden="true"/>', ' role="img"' + at("aria-label", alt) + "/>") : s;
   }
+  function altOf(it) { return it.ext && typeof it.ext.alt === "string" ? it.ext.alt.replace(/\s+/g, " ").trim().slice(0, 1000) : ""; }
 
   function hitArea(it) {
     if (it.t === "line") {
@@ -358,7 +361,7 @@
     if (kind === "text") body = textSvg(it);
     else if (kind === "textfx") body = pictureSvg(pic, file) + textSvg(it);
     else if (kind === "photo") body = photoSvg(P, it, pic, file);
-    else if (kind === "raster") body = pictureSvg(pic, file);
+    else if (kind === "raster") body = ax.k === "photo" && altOf(it) ? pictureSvg(pic, file).replace(' aria-hidden="true"/>', ' role="img"' + at("aria-label", altOf(it)) + "/>") : pictureSvg(pic, file);
     else if (ax.k === "shape") body = shapeSvg(P, it);
     else if (ax.k === "line") body = lineSvg(it);
     else if (ax.k === "icon") body = iconSvg(it);

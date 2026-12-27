@@ -9,6 +9,8 @@
 // undo step), keeps what Undo needs on this device and leaves its
 // report for the card in the shell (orosAssistAtt.rb[key], as AS-RB):
 //   { ok, n, d, per: [{ name, n }], cut, made, files, notes, tok } | { failed, why }
+// ASK-1: Atelier's own chat (chat.js) calls edit with onDone, which
+// gets the same report.
 // AC2: resize with copies and create make new designs (made; Undo
 // removes them if unchanged since), export hands the files to the
 // save dialog (files).
@@ -37,7 +39,7 @@
   var STR = {
     en: {
       "as.working": "The Assistant is changing {n} designs…", "as.working1": "The Assistant is changing the design…",
-      "as.cutting": "Background {i} of {n}…", "as.coloring": "Colouring {i} of {n}…", "as.stop": "Stop",
+      "as.cutting": "Background {i} of {n}…", "as.coloring": "Colouring {i} of {n}…", "as.enlarging": "Enlarging {i} of {n}…", "as.stop": "Stop",
       "as.done": "The Assistant changed {n} things in {d} designs.", "as.done1": "The Assistant changed {n} things in the design.",
       "as.done0": "Nothing needed changing.", "as.bad": "The Assistant's request could not be read. Nothing was changed.",
       "as.undone": "The Assistant's change was undone.", "as.changed": "These designs were changed since, so the Assistant's change was not undone.",
@@ -47,7 +49,7 @@
     },
     el: {
       "as.working": "Ο Βοηθός αλλάζει {n} σχέδια…", "as.working1": "Ο Βοηθός αλλάζει το σχέδιο…",
-      "as.cutting": "Φόντο {i} από {n}…", "as.coloring": "Χρωματισμός {i} από {n}…", "as.stop": "Διακοπή",
+      "as.cutting": "Φόντο {i} από {n}…", "as.coloring": "Χρωματισμός {i} από {n}…", "as.enlarging": "Μεγέθυνση {i} από {n}…", "as.stop": "Διακοπή",
       "as.done": "Ο Βοηθός άλλαξε {n} στοιχεία σε {d} σχέδια.", "as.done1": "Ο Βοηθός άλλαξε {n} στοιχεία στο σχέδιο.",
       "as.done0": "Δεν χρειάστηκε καμία αλλαγή.", "as.bad": "Το αίτημα του Βοηθού δεν διαβάστηκε. Δεν άλλαξε τίποτα.",
       "as.undone": "Η αλλαγή του Βοηθού αναιρέθηκε.", "as.changed": "Τα σχέδια άλλαξαν στο μεταξύ, γι' αυτό η αλλαγή του Βοηθού δεν αναιρέθηκε.",
@@ -134,6 +136,8 @@
       var id = ic[0], keys = (" " + ic[2] + " " + (ic[3] || "") + " ").toLowerCase(), sc = id === w ? 4 : id.split("-").indexOf(w) >= 0 ? 3 : keys.indexOf(" " + w + " ") >= 0 ? 2 : keys.indexOf(w) >= 0 ? 1 : 0;
       if (sc > score) { score = sc; best = id; }
     });
+    // PK-G: not a built-in icon's own name: a downloaded pack's icon of that name
+    if (score < 4 && AT.packIcon) { var pk = AT.packIcon(w); if (pk) return pk; }
     return best || "star";
   }
   function env(notes) {
@@ -147,7 +151,9 @@
       newDesign: function (o) { return AX.newDesign(o, AT.now()); },
       // vector wave V5: texts to outlines, library shapes to their own outline
       textOutline: function (doc, it, nw) { var r = AX.outlineText(doc, it, nw); return !!(r && r.ids.length); },
-      toPath: function (doc, it) { return AX.shapeToPath(it); }
+      toPath: function (doc, it) { return AX.shapeToPath(it); },
+      // checkfix (DCHK-1)
+      check: window.AtelierCheck
     };
   }
   function cutPhotos(doc, st) {
@@ -221,12 +227,15 @@
   var busy = false;
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
+    // ASK-1: Atelier's own chat (chat.js) hears the report too
+    var tell = rq && typeof rq.onDone === "function" ? rq.onDone : null;
+    function report(rep) { back(key, rep); if (tell) { try { tell(rep); } catch (e) {} } }
     var chk = C.check(rq && rq.steps);
     var fresh = chk.ok && chk.steps[0].op === "create";
     var ids = rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && AT.findDoc(id); }).slice(0, 500) : [];
     if (!chk.ok || (!ids.length && !fresh) || busy) {
       AT.toast(t("as.bad"));
-      back(key, { failed: 1, why: !chk.ok ? "bad" : busy ? "busy" : "gone" });
+      report({ failed: 1, why: !chk.ok ? "bad" : busy ? "busy" : "gone" });
       return;
     }
     // AT-DUP: delete reaches Atelier only after the owner's Delete on the
@@ -240,7 +249,7 @@
       var keep = AT.removeDocs(gone.map(function (g) { return g.id; }));
       var rec0 = keep.length ? { tok: newTok(), at: Date.now(), docs: keep.map(function (d) { return { id: d.id, gone: d }; }) } : null;
       (rec0 ? put(rec0) : Promise.resolve()).then(function () {
-        back(key, { ok: 1, n: keep.length, d: keep.length, per: gone.map(function (g) { return { name: g.name, n: 1 }; }).slice(0, 50), cut: 0, made: 0, files: 0, notes: [], tok: rec0 ? rec0.tok : "" });
+        report({ ok: 1, n: keep.length, d: keep.length, per: gone.map(function (g) { return { name: g.name, n: 1 }; }).slice(0, 50), cut: 0, made: 0, files: 0, notes: [], tok: rec0 ? rec0.tok : "" });
         if (rec0) AT.toast(t(keep.length > 1 ? "home.deleted" : "toast.docDeleted", { n: keep.length }), t("btn.undo"), function () { undo({ tok: rec0.tok }); });
       });
       return;
@@ -366,6 +375,38 @@
             });
             return c3;
           }
+          if (st.op === "enlarge") {
+            // PAI-1: Real-ESRGAN on the device, one photo after the other
+            var ej = [];
+            works.forEach(function (o) { C.pick(o.w, st).forEach(function (it) { if (it.ax.k === "photo" && !it.ax.vid && it.a) ej.push({ o: o, it: it }); }); });
+            if (!ej.length) return;
+            if (!AT.photoAI || !AT.photoAI.enlargeOne) { if (notes.indexOf("noEnlarge") < 0) notes.push("noEnlarge"); return; }
+            var c5 = Promise.resolve();
+            ej.forEach(function (j, i) {
+              c5 = c5.then(function () {
+                if (ctl.signal.aborted) return;
+                if (stat) stat.textContent = t("as.enlarging", { i: i + 1, n: ej.length });
+                return AT.photoAI.enlargeOne(j.it, st.factor || 2, ctl.signal).then(function (r) {
+                  if (!r) return;
+                  j.it.a = r.id; j.it.iw = r.w; j.it.ih = r.h; j.it.m = Math.max(AT.now(), (j.it.m || 0) + 1);
+                  j.o.k++;
+                }, function () { if (notes.indexOf("noEnlarge") < 0) notes.push("noEnlarge"); });
+              });
+            });
+            return c5;
+          }
+          if (st.op === "translate") {
+            // DTR-1: on the device, each design in place (duplicate first keeps the original)
+            if (!AT.translateDesign) { if (notes.indexOf("noTranslate") < 0) notes.push("noTranslate"); return; }
+            var c6 = Promise.resolve();
+            works.forEach(function (o) {
+              c6 = c6.then(function () {
+                if (ctl.signal.aborted) return;
+                return AT.translateDesign.translateDoc(o.w, st.to, { signal: ctl.signal, status: function (x) { if (stat) stat.textContent = x; } }).then(function (n) { o.k += n; }, function () { if (notes.indexOf("noTranslate") < 0) notes.push("noTranslate"); });
+              });
+            });
+            return c6;
+          }
           if (st.op === "colorize") {
             // SC: colours on the device (smartpick.js, loaded when needed)
             var cj = [];
@@ -395,6 +436,8 @@
       pics = r.pics;
       r.fails.forEach(function (f) { if (notes.indexOf(f) < 0) notes.push(f); });
     });
+    // PK-G: the downloaded icon packs, read before an icon is added
+    if (AT.packsReady && steps.some(function (s) { return s.op === "add" && s.what === "icon"; })) chain = chain.then(function () { return AT.packsReady(); }).then(null, function () {});
     if (fresh) {
       // create: the new design is made first; Undo removes it
       chain = chain.then(function () {
@@ -464,12 +507,13 @@
         if (stopped) rep.stopped = 1;
         if (saved.length && rep.ok) rep.saved = saved.slice(0, 60);
         if (outFail.length && rep.ok) rep.outFail = outFail.slice(0, 4);
-        back(key, rep);
+        report(rep);
         var msg = stopped ? t("as.stopped") : made.length && !total ? t("as.made", { n: made.length })
           : !total ? (files.length ? t("as.files", { n: files.length }) : t("as.done0"))
           : (docsChanged === 1 ? t("as.done1", { n: total }) : t("as.done", { n: total, d: docsChanged })) + (made.length ? " " + t("as.made", { n: made.length }) : "");
-        if (rec) AT.toast(msg, t("btn.undo"), function () { undo({ tok: rec.tok }); });
-        else if (!files.length) AT.toast(msg);
+        // Ask Atelier (onDone) shows the count and its own Undo in the answer
+        if (rec && !tell) AT.toast(msg, t("btn.undo"), function () { undo({ tok: rec.tok }); });
+        else if (!files.length && !tell) AT.toast(msg);
         if (files.length && !stopped) offerFiles();
       });
     }

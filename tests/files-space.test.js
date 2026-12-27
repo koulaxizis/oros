@@ -89,3 +89,40 @@ test("EN, EL and DE strings", () => {
     assert.ok(el.includes('"' + k + '":'), "el " + k);
   }
 });
+
+// SPACE-GROW + SPACE-FREE (Soffitta round 2, Chris 2026-12-22).
+test("snapshot/before: folder sums at every depth, the biggest kept", function () {
+  const files = [{ p: "/internal/A/x", s: 10 }, { p: "/internal/A/B/y", s: 5 }, { p: "/internal/z", s: 2 }, { p: "/other/q", s: 99 }];
+  const sn = S.snapshot(files, "/internal");
+  assert.deepStrictEqual(sn, { total: 17, d: { "A": 15, "A/B": 5 } });
+  assert.strictEqual(S.before(sn, ""), 17);
+  assert.strictEqual(S.before(sn, "A/B"), 5);
+  assert.strictEqual(S.before(sn, "nope"), null);
+  assert.strictEqual(S.before(null, ""), null);
+  const many = [];
+  for (let i = 0; i < 400; i++) many.push({ p: "/internal/d" + i + "/f", s: i + 1 });
+  const big = S.snapshot(many, "/internal");
+  assert.strictEqual(Object.keys(big.d).length, S.SNAP_DIRS);
+  assert.strictEqual(big.d.d399, 400, "the biggest stay");
+  assert.ok(!("d0" in big.d));
+});
+test("keep: three places, newest first, junk dropped", function () {
+  const sn = { total: 1, d: {} };
+  const out = S.keep('{"a":{"at":1},"b":{"at":2},"c":{"at":3},"x":"junk"}', "d", sn, 4);
+  assert.deepStrictEqual(Object.keys(out), ["d", "c", "b"]);
+  assert.deepStrictEqual(Object.keys(S.keep("not json", "k", sn, 5)), ["k"]);
+});
+test("systemDisk: C:\\ on Windows, /home or / elsewhere", function () {
+  const w = [{ name: "D:\\", totalMB: 5, freeMB: 1 }, { name: "C:\\", totalMB: 9, freeMB: 2 }];
+  assert.strictEqual(S.systemDisk(w, true).name, "C:\\");
+  assert.strictEqual(S.systemDisk([{ name: "/", totalMB: 5 }, { name: "/home", totalMB: 9 }], false).name, "/home");
+  assert.strictEqual(S.systemDisk([{ name: "/", totalMB: 5 }], false).name, "/");
+  assert.strictEqual(S.systemDisk([{ name: "/", totalMB: 0 }], false), null);
+  assert.strictEqual(S.systemDisk(null, false), null);
+});
+test("space.js: a stopped count is never saved; the free line only with the extension", function () {
+  const src = fs.readFileSync(path.join(__dirname, "..", "files/space.js"), "utf8");
+  assert.match(src, /if \(state\.phase === "walk"\) \{ state\.phase = "done"; snapSave\(state\.files\); \}/);
+  assert.match(src, /getAttribute\("data-oros-sysinfo"\) !== "1"\) return;/);
+  assert.match(src, /"sp\.cl\.free":/);
+});

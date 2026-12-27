@@ -43,11 +43,21 @@
 //     While it shows, the field gets inputmode="none" so a system
 //     keyboard does not open as well; the old value comes back after.
 //
+// More layouts (LANG-DL Λ3, Chris 2026-12-24): a language's keyboard
+// added in Settings › Language & search › Languages for your texts
+// (koulaxizis/oros-models keyboard/<code>.json, made from
+// xkeyboard-config) is read back from this device at start, checked by
+// langs.js (size, SHA-256) and here (fromPack: only short strings in
+// known places; nothing in it runs), and joins the layouts. German
+// keeps its own built-in layout; adding German only offers it. A new
+// language's keyboard turns on when it is added.
+//
 // Device-local (oros-osk, never synced; written on a change in
 // Settings or a tap on the layout key only):
-//   { v:1, mode?: "auto"|"button"|"off", layouts?: ["en","el","de"],
-//     last?: "en"|"el"|"de" }
-//   An absent field means the default above.
+//   { v:1, mode?: "auto"|"button"|"off", layouts?: ["en","el", <code>…],
+//     last?: <code> }
+//   An absent field means the default above. A layout whose language is
+//   not on this device (yet) is kept in the list and skipped.
 //
 // Pure logic (layouts, keys, accents, defaults, prefs) is unit-tested
 // in node (tests/osk.test.js); the typing in a browser by
@@ -86,17 +96,80 @@
     dia:   { "ι": "ϊ", "υ": "ϋ", "Ι": "Ϊ", "Υ": "Ϋ", "ί": "ΐ", "ύ": "ΰ" }
   };
 
-  function shiftChar(c) {
-    if (Object.prototype.hasOwnProperty.call(SHIFTED, c)) return SHIFTED[c];
+  function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+  function shiftChar(c, lay) {
+    var L = lay && LAYOUTS[lay];
+    if (L && L.shifted && own(L.shifted, c)) return L.shifted[c];
+    if (own(SHIFTED, c)) return SHIFTED[c];
     var u = c.toUpperCase();
-    return u.length === 1 ? u : c;
+    return Array.from(u).length === 1 ? u : c;
   }
+  // The dead keys of a layout: its own (a downloaded one), else Greek's.
+  function deadOf(lay) { var L = lay && LAYOUTS[lay]; return L && L.dead ? L : { dead: DEAD, deadChar: DEAD_CHAR, combine: COMBINE }; }
   // A dead key followed by ch: the accented letter, else both as they are.
-  function combine(dead, ch) {
-    var t = COMBINE[dead];
-    if (t && Object.prototype.hasOwnProperty.call(t, ch)) return t[ch];
-    if (ch === " ") return DEAD_CHAR[dead] || "";
-    return (DEAD_CHAR[dead] || "") + ch;
+  function combine(dead, ch, lay) {
+    var D = deadOf(lay), t = D.combine[dead], mark = own(D.deadChar, dead) ? D.deadChar[dead] : "";
+    if (own(t, ch)) return t[ch];
+    if (ch === " ") return mark;
+    return mark + ch;
+  }
+  function deadChar(dead, lay) { var D = deadOf(lay); return own(D.deadChar, dead) ? D.deadChar[dead] : ""; }
+
+  // A downloaded layout (keyboard/<code>.json "osk"), checked: rows of
+  // single characters (two for the Arabic lam-alef), short names, dead
+  // keys by name. Anything else in the file is ignored; null when it
+  // is not usable.
+  var NAME_RE = /^[a-z]{2,8}$/;
+  function okCh(c) { return typeof c === "string" && c.length > 0 && Array.from(c).length <= 2 && !/[\u0000-\u001f\u007f<>&"]/.test(c); }
+  function fromPack(d) {
+    if (!d || d.ver !== 1 || !d.osk || typeof d.osk !== "object") return null;
+    var o = d.osk, rows = Array.isArray(o.rows) ? o.rows : [];
+    if (rows.length < 2 || rows.length > 5) return null;
+    var dead = {}, deadChar = {}, combine = {}, shifted = {};
+    if (o.dead && typeof o.dead === "object") Object.keys(o.dead).slice(0, 12).forEach(function (c) {
+      if (okCh(c) && typeof o.dead[c] === "string" && NAME_RE.test(o.dead[c])) { dead[c] = o.dead[c]; if (!own(deadChar, o.dead[c])) deadChar[o.dead[c]] = c; }
+    });
+    Object.keys(deadChar).forEach(function (n) {
+      var t = o.combine && own(o.combine, n) && o.combine[n] && typeof o.combine[n] === "object" ? o.combine[n] : {}, out = {};
+      Object.keys(t).slice(0, 200).forEach(function (c) { if (okCh(c) && okCh(t[c])) out[c] = t[c]; });
+      combine[n] = out;
+    });
+    if (o.shifted && typeof o.shifted === "object") Object.keys(o.shifted).slice(0, 120).forEach(function (c) {
+      if (okCh(c) && okCh(o.shifted[c])) shifted[c] = o.shifted[c];
+    });
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (!Array.isArray(r) || !r.length || r.length > 14 || !r.every(okCh)) return null;
+      out.push(r.slice());
+    }
+    var name = typeof d.name === "string" ? d.name.slice(0, 40) : "";
+    var short = typeof d.short === "string" ? Array.from(d.short).slice(0, 3).join("") : "";
+    if (!name || !short) return null;
+    return { name: name, short: short, rows: out, shifted: shifted, dead: dead, deadChar: deadChar, combine: combine, pack: true };
+  }
+  // Downloaded layouts join the built-in ones; a built-in one (German)
+  // is only offered. OFFER: the downloaded languages' layouts, in order.
+  var BUILTIN = ["en", "el", "de"];
+  var OFFER = [];
+  function register(id, data) {
+    if (!/^[a-z]{2,3}$/.test(id) || id === "en" || id === "el") return false;
+    if (BUILTIN.indexOf(id) === -1) {
+      var L = fromPack(data);
+      if (!L) return false;
+      LAYOUTS[id] = L;
+      if (LAYOUT_IDS.indexOf(id) === -1) LAYOUT_IDS.push(id);
+    }
+    if (OFFER.indexOf(id) === -1) OFFER.push(id);
+    return true;
+  }
+  function unregister(id) {
+    var i = OFFER.indexOf(id);
+    if (i !== -1) OFFER.splice(i, 1);
+    if (BUILTIN.indexOf(id) !== -1) return;
+    delete LAYOUTS[id];
+    var j = LAYOUT_IDS.indexOf(id);
+    if (j !== -1) LAYOUT_IDS.splice(j, 1);
   }
 
   // The keys of one page. layer: "abc" | "sym" | "more"; shift: 0 off,
@@ -105,17 +178,18 @@
   // "enter", "space", "sym", "abc", "more", "lang", "left", "right",
   // "hide". w = width in key units (default 1).
   function keyRows(layout, layer, shift) {
-    var L = LAYOUTS[layout] || LAYOUTS.en;
+    if (!LAYOUTS[layout]) layout = "en";
+    var L = LAYOUTS[layout], D = deadOf(layout).dead;
     var src = layer === "sym" || layer === "more" ? SYMBOLS[layer] : L.rows;
     var up = layer === "abc" && shift > 0;
     var rows = src.map(function (s) {
-      return s.split("").map(function (c) {
-        var v = up ? shiftChar(c) : c;
-        if (layer === "abc" && DEAD[v]) return { k: "dead", v: DEAD[v] };
+      return (Array.isArray(s) ? s : s.split("")).map(function (c) {
+        var v = up ? shiftChar(c, layout) : c;
+        if (layer === "abc" && own(D, v)) return { k: "dead", v: D[v] };
         return { k: "ch", v: v };
       });
     });
-    var r3 = rows[2];
+    var r3 = rows[rows.length - 1];
     r3.unshift(layer === "abc" ? { k: "shift", w: 1.4 } : { k: layer === "sym" ? "more" : "sym", w: 1.4 });
     r3.push({ k: "back", w: 1.4 });
     rows.push([
@@ -158,29 +232,37 @@
     if (!hasTouch(env)) return "off";
     return ownKeyboard(env) ? "button" : "auto";
   }
-  // English and Greek by default; other layouts (German) only when
-  // picked in Settings (LANG-0, Chris 2026-12-22: orOS speaks EN + EL).
+  // English and Greek by default, and the keyboards of the languages
+  // added on this device (LANG-0, Chris 2026-12-22: orOS speaks EN + EL;
+  // LANG-DL Λ3); German only when picked or added.
   function defaultLayouts() {
-    return ["en", "el"];
+    return ["en", "el"].concat(OFFER.filter(function (id) { return LAYOUTS[id]; }));
   }
-  // Stored prefs, cleaned: only known values survive.
+  var ID_RE = /^[a-z]{2,3}$/;
+  // Stored prefs, cleaned: only well-formed values survive (a layout
+  // not on this device yet is kept: its language may load later).
   function normPrefs(p) {
     var out = { v: 1 };
     if (!p || typeof p !== "object") return out;
     if (MODES.indexOf(p.mode) !== -1) out.mode = p.mode;
     if (Array.isArray(p.layouts)) {
-      var ls = LAYOUT_IDS.filter(function (id) { return p.layouts.indexOf(id) !== -1; });
+      var ls = [];
+      p.layouts.forEach(function (id) { if (typeof id === "string" && ID_RE.test(id) && ls.indexOf(id) === -1 && ls.length < 24) ls.push(id); });
+      ls.sort(function (a, b) { return order(a) - order(b); });
       if (ls.length) out.layouts = ls;
     }
-    if (LAYOUT_IDS.indexOf(p.last) !== -1) out.last = p.last;
+    if (typeof p.last === "string" && ID_RE.test(p.last)) out.last = p.last;
     return out;
   }
+  // Built-in and downloaded layouts first, in their order; the rest after.
+  function order(id) { var i = LAYOUT_IDS.indexOf(id); return i === -1 ? 1000 : i; }
   function modeOf(prefs, env) {
     if (isPhone(env)) return "off";
     return (prefs && MODES.indexOf(prefs.mode) !== -1) ? prefs.mode : defaultMode(env);
   }
   function layoutsOf(prefs, lang) {
-    return (prefs && prefs.layouts && prefs.layouts.length) ? prefs.layouts.slice() : defaultLayouts();
+    var ls = (prefs && prefs.layouts && prefs.layouts.length) ? prefs.layouts.filter(function (id) { return LAYOUTS[id]; }) : [];
+    return ls.length ? ls : defaultLayouts();
   }
   // Which layout shows: the last one picked, else the orOS language,
   // else the first one on.
@@ -201,9 +283,17 @@
     if (on && ls.indexOf(id) === -1) ls.push(id);
     if (!on) ls = ls.filter(function (x) { return x !== id; });
     if (!ls.length) return p;
-    p.layouts = LAYOUT_IDS.filter(function (x) { return ls.indexOf(x) !== -1; });
+    // layouts of languages not on this device now stay as they were
+    var away = (p.layouts || []).filter(function (x) { return !LAYOUTS[x]; });
+    p.layouts = LAYOUT_IDS.filter(function (x) { return ls.indexOf(x) !== -1; }).concat(away);
     if (p.last && p.layouts.indexOf(p.last) === -1) delete p.last;
     return p;
+  }
+  // The layouts Settings lists: English, Greek, every one that is on and
+  // every downloaded language's.
+  function listed(prefs, lang) {
+    var on = layoutsOf(prefs, lang);
+    return LAYOUT_IDS.filter(function (id) { return id === "en" || id === "el" || on.indexOf(id) !== -1 || OFFER.indexOf(id) !== -1; });
   }
 
   var TEXT_TYPES = /^(text|search|url|email|tel|password|number)?$/i;
@@ -218,7 +308,8 @@
 
   var model = {
     VER: VER, KEY: KEY, MODES: MODES, LAYOUTS: LAYOUTS, LAYOUT_IDS: LAYOUT_IDS, SYMBOLS: SYMBOLS,
-    shiftChar: shiftChar, combine: combine, keyRows: keyRows,
+    shiftChar: shiftChar, combine: combine, deadChar: deadChar, keyRows: keyRows,
+    fromPack: fromPack, register: register, unregister: unregister, listed: listed, OFFER: OFFER,
     isPhone: isPhone, hasTouch: hasTouch, defaultMode: defaultMode, defaultLayouts: defaultLayouts,
     normPrefs: normPrefs, modeOf: modeOf, layoutsOf: layoutsOf, startLayout: startLayout,
     nextLayout: nextLayout, withLayout: withLayout, editable: editable
@@ -554,13 +645,13 @@
     switch (key.k) {
       case "ch": {
         var s = key.v;
-        if (st.dead) { s = combine(st.dead, s); st.dead = null; }
+        if (st.dead) { s = combine(st.dead, s, st.lay); st.dead = null; }
         typeChar(s);
         if (st.shift === 1) st.shift = 0;
         break;
       }
       case "dead":
-        if (st.dead) { var d0 = DEAD_CHAR[st.dead]; st.dead = null; typeChar(d0); }
+        if (st.dead) { var d0 = deadChar(st.dead, st.lay); st.dead = null; typeChar(d0); }
         else st.dead = key.v;
         if (st.shift === 1) st.shift = 0;
         break;
@@ -574,11 +665,11 @@
         send("Backspace", deleteBack);
         return;                          // no redraw while it repeats
       case "enter":
-        if (st.dead) { var d1 = DEAD_CHAR[st.dead]; st.dead = null; typeChar(d1); }
+        if (st.dead) { var d1 = deadChar(st.dead, st.lay); st.dead = null; typeChar(d1); }
         send("Enter", enter);
         break;
       case "space":
-        if (st.dead) { var d2 = DEAD_CHAR[st.dead]; st.dead = null; typeChar(d2); }
+        if (st.dead) { var d2 = deadChar(st.dead, st.lay); st.dead = null; typeChar(d2); }
         else typeChar(" ");
         break;
       case "left":  send("ArrowLeft", function (t) { move(t, -1); }); return;
@@ -610,17 +701,28 @@
     hide: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M8 12h8M9 18l3 3 3-3"/></svg>',
     kbd: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>'
   };
+  // The "letters" key in the layout's own script.
+  function abcOf(lay) {
+    if (lay === "el") return "αβγ";
+    var L = LAYOUTS[lay], c = L && L.pack ? L.rows[0][0] : "a";
+    if (/[\u0400-\u04ff]/.test(c)) return "абв";
+    if (/[\u0600-\u06ff]/.test(c)) return "ابت";
+    return "abc";
+  }
   function keyLabel(key) {
     switch (key.k) {
       case "ch": return { text: key.v };
-      case "dead": return { text: DEAD_CHAR[key.v], aria: tr(key.v) };
+      case "dead": {
+        var mk = deadChar(key.v, st.lay);
+        return { text: mk, aria: LAYOUTS[st.lay].pack ? tr("deadKey", { mark: mk }) : tr(key.v) };
+      }
       case "shift": return { svg: st.shift === 2 ? SVG.caps : SVG.shift, aria: tr(st.shift === 2 ? "caps" : "shift") };
       case "back": return { svg: SVG.back, aria: tr("back") };
       case "enter": return { svg: SVG.enter, aria: tr("enter") };
-      case "space": return { text: LAYOUTS[st.lay].name, aria: tr("space") };
+      case "space": return { text: LAYOUTS[st.lay].name.replace(/ \(.*\)$/, ""), aria: tr("space") };   // "Français", not "Français (AZERTY)"
       case "sym": return { text: "?123", aria: tr("sym") };
       case "more": return { text: "=\\<", aria: tr("more") };
-      case "abc": return { text: st.lay === "el" ? "αβγ" : "abc", aria: tr("abc") };
+      case "abc": return { text: abcOf(st.lay), aria: tr("abc") };
       case "lang": return { text: LAYOUTS[st.lay].short, aria: tr("lang", { name: LAYOUTS[nextLayout(layoutsOf(prefs, lang()), st.lay)].name }) };
       case "left": return { svg: SVG.left, aria: tr("left") };
       case "right": return { svg: SVG.right, aria: tr("right") };
@@ -682,7 +784,7 @@
     while (box.firstChild) box.removeChild(box.firstChild);
     keyRows(st.lay, st.layer, st.shift).forEach(function (row) {
       var r = doc.createElement("div");
-      r.className = "osk-row";
+      r.className = row.length < 7 && row.every(function (k) { return k.k === "ch" || k.k === "dead"; }) ? "osk-row osk-few" : "osk-row";
       row.forEach(function (k) { r.appendChild(makeKey(k)); });
       box.appendChild(r);
     });
@@ -835,6 +937,58 @@
     btn.setAttribute("aria-pressed", st.open ? "true" : "false");
   }
 
+  // ---- Downloaded layouts (LANG-DL Λ3) ----
+  // Which languages' keyboards this device chose, without loading
+  // langs.js (localStorage "oros-langs", written by it).
+  function chosenNow() {
+    try {
+      var m = JSON.parse(root.localStorage.getItem("oros-langs") || "{}");
+      return Object.keys(m && typeof m === "object" ? m : {}).filter(function (c) {
+        return ID_RE.test(c) && Array.isArray(m[c]) && m[c].indexOf("keyboard") !== -1;
+      }).sort();
+    } catch (e) { return []; }
+  }
+  function langsApi() {
+    if (root.OrosLangs) return Promise.resolve(root.OrosLangs);
+    if (!root.__orosLangsLoad) root.__orosLangsLoad = new Promise(function (res, rej) {
+      var s = doc.createElement("script");
+      var v = (host && host.version && host.version()) || "";
+      s.src = "langs.js" + (v ? "?v=" + encodeURIComponent(v) : "");
+      s.onload = function () { root.OrosLangs ? res(root.OrosLangs) : rej(new Error("langs")); };
+      s.onerror = function () { root.__orosLangsLoad = null; rej(new Error("langs")); };
+      doc.head.appendChild(s);
+    });
+    return root.__orosLangsLoad;
+  }
+  // Brings the layouts in line with the languages chosen. turnOn: a
+  // language added just now gets its keyboard on (Settings asks this).
+  function loadPacks(turnOn) {
+    var want = chosenNow();
+    OFFER.slice().forEach(function (id) { if (want.indexOf(id) === -1) unregister(id); });
+    var todo = want.filter(function (id) { return OFFER.indexOf(id) === -1; });
+    function settle() {
+      // closed: the start layout again (the last one may only now be here)
+      if (!st.open || layoutsOf(prefs, lang()).indexOf(st.lay) === -1) { st.lay = startLayout(prefs, lang()); st.dead = null; }
+      if (st.open) render(); else paintBtn();
+    }
+    if (!todo.length) { settle(); return Promise.resolve(); }
+    return langsApi().then(function (L) {
+      return L.load().then(function (list) {
+        return Promise.all(list.filter(function (l) { return todo.indexOf(l.code) !== -1 && l.parts.keyboard; }).map(function (l) {
+          if (BUILTIN.indexOf(l.code) !== -1) return register(l.code) && l.code;
+          return L.json(l, "keyboard").then(function (d) { return register(l.code, d[0]) && l.code; }, function () { return null; });
+        }));
+      });
+    }).then(function (got) {
+      got = (got || []).filter(Boolean);
+      if (turnOn && got.length && prefs.layouts) {
+        got.forEach(function (id) { prefs = withLayout(prefs, lang(), id, true); });
+        writePrefs();
+      }
+      settle();
+    }, function () { settle(); });
+  }
+
   // ---- Settings (through the shell) ----
   function snapshot() {
     if (isPhone(env)) return null;
@@ -843,7 +997,7 @@
       mode: mode(),
       modes: MODES.slice(),
       touch: hasTouch(env),
-      layouts: LAYOUT_IDS.map(function (id) { return { id: id, name: LAYOUTS[id].name, on: ls.indexOf(id) !== -1 }; })
+      layouts: listed(prefs, lang()).map(function (id) { return { id: id, name: LAYOUTS[id].name, on: ls.indexOf(id) !== -1 }; })
     };
   }
   function setPref(name, value) {
@@ -878,6 +1032,7 @@
     Array.prototype.forEach.call(doc.querySelectorAll("iframe"), wireFrame);
     root.addEventListener("resize", function () { if (st.open) setTimeout(place, 60); });
     paintBtn();
+    if (chosenNow().length) loadPacks(false);
   }
 
   root.orosOsk = {
@@ -887,6 +1042,8 @@
     refresh: function () { if (!host || isPhone(env)) return; if (st.open) render(); else paintBtn(); },
     snapshot: snapshot,
     set: setPref,
+    // Settings › Languages for your texts added or removed a keyboard
+    reload: function () { return host && !isPhone(env) ? loadPacks(true) : Promise.resolve(); },
     watch: function (f) { if (host && !isPhone(env) && f) watch(f); },
     show: function () { if (host && !isPhone(env)) show(true); },
     hide: function () { if (host) hide(); },

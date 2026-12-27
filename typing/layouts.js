@@ -16,6 +16,11 @@
 //       Windows' own polytonic layout puts the marks elsewhere; the app
 //       reads the typed letter, so it works too, only the hints differ.
 //   dv, cm (wave 4): Dvorak and Colemak (US, ANSI).
+//   more (LANG-DL Λ3): a language's keyboard added in Settings ›
+//       Language & search › Languages for your texts (koulaxizis/
+//       oros-models keyboard/<code>.json, from xkeyboard-config) joins
+//       through register(); fromPack() takes only known keys, single
+//       characters and named dead keys from it (data only).
 // base: the family a layout belongs to (el and elp type the same
 // letters, so a key press cannot tell them apart); words: the language
 // of its words and texts.
@@ -226,7 +231,9 @@
   // What a layout shows on a key cap: [normal, shift], dead keys as
   // their mark (´ ¨ ^ ` ).
   var DEAD_MARK = { tonos: "΄", dial: "¨", circ: "^", acute: "´", grave: "`",
-                    psili: "\u1FBF", dasia: "\u1FFE", perisp: "\u1FC0", iota: "\u037A" };
+                    psili: "\u1FBF", dasia: "\u1FFE", perisp: "\u1FC0", iota: "\u037A",
+                    tilde: "~", macron: "¯", breve: "˘", dot: "˙", ring: "˚", dacute: "˝", caron: "ˇ",
+                    cedil: "¸", ogonek: "˛", bdot: ".", bcomma: "," };
   function cap(lay, code) {
     var k = get(lay).keys[code];
     if (!k) return null;
@@ -253,8 +260,71 @@
     });
   }
 
+  // ---------- A downloaded layout (LANG-DL Λ3) ----------
+  var KNOWN = {};
+  Object.keys(FINGER_OF).forEach(function (c) { KNOWN[c] = 1; });
+  var DEAD_RE = /^dead:[a-z]{2,8}$/;
+  function okCh(c) { return typeof c === "string" && c.length > 0 && Array.from(c).length === 1 && !/[\u0000-\u001f\u007f]/.test(c); }
+  function okKey(c) { return c === "" || okCh(c) || (typeof c === "string" && DEAD_RE.test(c)); }
+  function str(v, n) { return typeof v === "string" ? v.slice(0, n) : ""; }
+  // keyboard/<code>.json → a layout like the ones above, or null.
+  function fromPack(code, d) {
+    if (!/^[a-z]{2,3}$/.test(code) || LAYOUTS[code] && !LAYOUTS[code].pack) return null;
+    var t = d && d.ver === 1 && d.typing && typeof d.typing === "object" ? d.typing : null;
+    if (!t || !Array.isArray(t.rows) || t.rows.length !== 4 || !t.keys || typeof t.keys !== "object") return null;
+    var rows = [];
+    for (var i = 0; i < 4; i++) {
+      var r = t.rows[i];
+      if (!Array.isArray(r) || !r.length || r.length > 16 || !r.every(function (c) { return KNOWN[c] === 1; })) return null;
+      rows.push(r.slice());
+    }
+    var keys = {}, n = 0;
+    Object.keys(t.keys).forEach(function (c) {
+      var v = t.keys[c];
+      if (KNOWN[c] !== 1 || !Array.isArray(v) || v.length !== 2 || !okKey(v[0]) || !okKey(v[1])) return;
+      keys[c] = [v[0], v[1]]; n++;
+    });
+    if (n < 26) return null;
+    var dead = {};
+    if (t.dead && typeof t.dead === "object") Object.keys(t.dead).slice(0, 12).forEach(function (nm) {
+      if (!/^[a-z]{2,8}$/.test(nm) || !t.dead[nm] || typeof t.dead[nm] !== "object") return;
+      var o = {};
+      Object.keys(t.dead[nm]).slice(0, 200).forEach(function (b) { if (okCh(b) && okCh(t.dead[nm][b])) o[b] = t.dead[nm][b]; });
+      dead[nm] = o;
+    });
+    var name = str(d.name, 40), short = Array.from(str(d.short, 8)).slice(0, 3).join("");
+    if (!name || !short) return null;
+    return { id: code, lang: code, base: code, words: code, name: name, short: short, iso: t.iso === true,
+             rows: rows, keys: keys, dead: dead, pack: true };
+  }
+  // Practice words, sentences and texts of a downloaded layout, checked.
+  function packPractice(code, d) {
+    var t = d && d.typing || {};
+    function list(a, max, len, re) {
+      return (Array.isArray(a) ? a : []).filter(function (x) { return typeof x === "string" && x.length && x.length <= len && (!re || re.test(x)); }).slice(0, max);
+    }
+    var texts = (Array.isArray(t.texts) ? t.texts : []).filter(function (x) {
+      return x && typeof x.id === "string" && /^[a-z0-9-]{1,48}$/.test(x.id) && typeof x.t === "string" && x.t.length >= 20;
+    }).slice(0, 40).map(function (x) {
+      return { id: x.id.indexOf(code + "-") === 0 ? x.id : code + "-" + x.id, l: code, a: str(x.a, 80), w: str(x.w, 120), y: typeof x.y === "number" && isFinite(x.y) ? Math.round(x.y) : 0, t: str(x.t, 4000) };
+    });
+    return {
+      words: list(t.words, 1000, 40, /^[\p{L}\p{M}'-]+$/u),
+      sentences: list(t.sentences, 60, 140),
+      texts: texts
+    };
+  }
+  function register(code, d) {
+    var L = fromPack(code, d);
+    if (!L) return null;
+    LAYOUTS[code] = L;
+    delete REV_CACHE[code];
+    if (LAYOUT_IDS.indexOf(code) === -1) LAYOUT_IDS.push(code);
+    return L;
+  }
+
   var API = {
-    FINGERS: FINGERS, LAYOUT_IDS: LAYOUT_IDS, LAYOUTS: LAYOUTS,
+    FINGERS: FINGERS, LAYOUT_IDS: LAYOUT_IDS, LAYOUTS: LAYOUTS, fromPack: fromPack, packPractice: packPractice, register: register,
     get: get, codes: codes, strokes: strokes, chars: chars, cap: cap, guess: guess, fits: fits,
     fingerOf: fingerOf, handOf: handOf, shiftFor: shiftFor
   };

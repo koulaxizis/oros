@@ -5227,6 +5227,7 @@
     var st = null;
     try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
     if (!st || !st.usable) return !hadVault();
+    if (typeof st.synced === "boolean") return st.synced;   // PUSH-SYNCED: the vault's own rule (vault.js synced())
     if (!(st.lastOkAt > 0)) return false;               // no pass has ended on this page yet
     return typeof st.lastFailed !== "number" || st.lastFailed <= SYNCED_FAIL_MAX;
   }
