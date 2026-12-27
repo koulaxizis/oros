@@ -17071,3 +17071,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-27 — orOS 11.34.00 — Wave C stabilisation: System health, audit queue, app size and memory checks (#1706)
 - **Changes:** Part IX 2026-12-26 Wave C: Settings › System › System health (`settings/health.js`, new precached file), A22 `frameAllow` (allow list + allowfullscreen on every app frame), A46 `sysAnswerInQuiet`, A62b sync dot under reduced motion, A48 18 dead core strings removed; CI Σ10 `.github/qa/app-growth.js` (warning only) and Σ9 `.github/qa/soak.js` + `memory-soak.yml`; tests `settings-health`, `app-growth`, `memory-soak`. Companion oros-portable #95 (tray "Check orOS…", merged).
 - **Not tested:** Firefox/Safari fullscreen, a real phone, a real Dropbox account, the quiet-hours toast and the tray doctor on a real device.
+
+### 2026-12-27 — orOS 11.35.00 — Wave D speed: fewer start-up scripts in the shell and Studio (#1705)
+- **Changes:** LAZY-S7 (`pet.js`, `seasonal.js`, `cliphist.js`, `nowplaying.js` in the late bundle; seasonal and clipboard history attached in `lateWhen`) and STUDIO-LAZY (`remote.js` + `qr/qr-encode.js`, `podcastui.js` + `ghpages.js` loaded on first use by `studio.js lateLoad`). Start-up JS shell 3.22 → 2.99 MB, Studio 1.70 → 1.54 MB. Decision in Part IX (2026-12-26 · Wave D speed); Σ8 not done.
+- **Tests:** `tests/lazy-wave-d.test.js`; cliphist, nowplaying, seasonal and studio tests follow the new places.
