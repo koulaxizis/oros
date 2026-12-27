@@ -137,7 +137,7 @@ test("layout: fifteen S/M/L tiles at the end of the all profile, tabs, joins onc
   assert.match(tj, /localStorage\.getItem\("oros-today-village"\)/);
   assert.match(tj, /L\.withNew\(layout, L\.VILLAGE, \["sync", "gatechg", "usage"\]\)/);
   assert.match(tj, /if \(L\.VILLAGE\.indexOf\(id\) >= 0\) return window\.OrosTodayVillage \? window\.OrosTodayVillage\.widget\(id, it, villageCtx\(\)\) : null;/);
-  assert.match(tj, /window\.OrosTodayVillage\.load\(villageCtx\(\), L\.ids\(layout\), false\)/);
+  assert.match(tj, /window\.OrosTodayVillage\.load\(villageCtx\(\), wantIds\(\), false\)/);
   assert.match(read("today/index.html"), /<script src="village\.js\?v=[^"]+"><\/script>\n  <script src="today\.js/);
 });
 
@@ -188,7 +188,7 @@ test("host and providers: read only, names hidden under Sensitive work", () => {
 
 test("Λ13: consignments name the titles that run out within 30 days", () => {
   const tj = read("today/today.js");
-  assert.match(tj, /L\.ids\(layout\)\.indexOf\("runout"\) < 0 && L\.ids\(layout\)\.indexOf\("consign"\) < 0/);
+  assert.match(tj, /wantIds\(\)\.indexOf\("runout"\) < 0 && wantIds\(\)\.indexOf\("consign"\) < 0/);
   assert.match(tj, /roRes\.v\.filter\(function \(x\) \{ return x\.out \|\| x\.days <= 30; \}\)/);
   assert.equal(tj.split('"cn.reprint":').length - 1, 2, "EN+EL");
 });
