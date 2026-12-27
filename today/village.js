@@ -123,7 +123,7 @@
     var o = isObj(x) && isObj(x.open) ? x.open : {}, out = {};
     var c = claudeUrl(o.claude) || claudeUrl(link);
     if (c) out.claude = c;
-    if (isObj(o.oros) && OPEN_APPS.indexOf(o.oros.app) >= 0) out.oros = { app: o.oros.app, ref: plain(o.oros.ref, 120) };
+    if (isObj(o.oros) && OPEN_APPS.indexOf(o.oros.app) >= 0) { out.oros = { app: o.oros.app, ref: plain(o.oros.ref, 120) }; var ot = plain(o.oros.title, 120); if (ot) out.oros.title = ot; }
     var w = webUrl(o.web);
     if (w) out.web = w;
     var f = typeof o.file === "string" ? o.file : "";

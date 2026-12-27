@@ -73,7 +73,8 @@ test("the UI: one target opens at once, several show a menu; a click only opens"
   assert.match(of, /if \(list\.length === 1 && !details\) \{ run\(ctx, list\[0\]\); return; \}/);
   assert.match(of, /if \(!list\.length\) \{ if \(details\) details\(\); return; \}/);
   assert.match(of, /Vc\.webOk\(op\.web, hosts\)/, "web targets checked against the person's hosts at click time");
-  assert.match(of, /H\.openItem\(op\.oros\.app, title\)/);
+  assert.match(of, /H\.openItem\(op\.oros\.app, op\.oros\.title \|\| title\)/, "the orOS title first, else the item's own");
+  assert.deepEqual(V.openOf({ open: { oros: { app: "shop", title: "#1234" } } }, "").oros, { app: "shop", ref: "", title: "#1234" });
   assert.match(of, /H\.open\("files", \{ path: "\/internal\/" \+ op\.file \}\)/);
   const h = read("today/host.js");
   assert.match(h, /return base \+ "\/wp-admin\/post\.php\?post=" \+ id \+ "&action=edit";/, "orders open on the shop's own admin page");

@@ -875,7 +875,7 @@
     Vc.openOrder(here).forEach(function (k, i) {
       var lb = i === 0 && op.label ? op.label : "";
       if (k === "claude") out.push({ k: k, label: lb || t("go.claude"), go: function () { openUrl(op.claude); } });
-      else if (k === "oros" && H && typeof H.openItem === "function") out.push({ k: k, label: lb || t("go.oros"), go: function () { H.openItem(op.oros.app, title); } });
+      else if (k === "oros" && H && typeof H.openItem === "function") out.push({ k: k, label: lb || t("go.oros"), go: function () { H.openItem(op.oros.app, op.oros.title || title); } });
       else if (k === "web" && Vc.webOk(op.web, hosts)) {
         var h = ""; try { h = new URL(op.web).hostname.replace(/^www\./, ""); } catch (e) {}
         out.push({ k: k, label: lb || t("go.web", { h: h }), go: function () { openUrl(op.web); } });
