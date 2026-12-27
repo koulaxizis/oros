@@ -814,7 +814,8 @@
    "files": [
     "passwords/passwords.js",
     "passwords/pmapp.js",
-    "passwords/pmdue.js"
+    "passwords/pmdue.js",
+    "passwords/today.js"
    ]
   },
   {

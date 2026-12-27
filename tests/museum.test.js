@@ -186,3 +186,18 @@ test("app: strings match in both languages, every data-i18n key exists", () => {
   assert.match(js, /inheritPalette/);
   assert.match(js, /watchPalette/);
 });
+
+// MUS-T (study Wave E): theme halls through Wikipedia's topic search
+test("theme halls: fixed host, one topic search, titles only", () => {
+  const u = new URL(C.topicUrl("el", "history"));
+  assert.equal(u.host, "el.wikipedia.org");
+  assert.equal(u.searchParams.get("srsearch"), "articletopic:history");
+  assert.equal(u.searchParams.get("srsort"), "random");
+  assert.equal(new URL(C.topicUrl("xx", "nature")).host, "en.wikipedia.org");
+  assert.equal(C.topicUrl("en", "constructor"), "");
+  assert.equal(C.topicUrl("en", "all"), "");
+  assert.deepEqual(C.parseTopic({ query: { search: [{ title: "Byzantine Empire" }, { title: "<b>x</b>" }, { title: "Byzantine Empire" }, {}, { title: 5 }] } }),
+    ["Byzantine Empire", "x"]);
+  assert.deepEqual(C.parseTopic(null), []);
+  assert.equal(C.summaryUrl("en", "Ancient Greece"), "https://en.wikipedia.org/api/rest_v1/page/summary/Ancient_Greece");
+});

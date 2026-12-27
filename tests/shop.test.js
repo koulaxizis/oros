@@ -198,3 +198,25 @@ test("search finds products, partners and resellers; Today shows sales, stock an
     assert.equal(C.old(null, now), false, "never read: the app says «Not read yet»");
   });
 }
+
+// SHOP-NEW (study Wave E): new orders since the device last looked
+test("orderNews: the first look tells nothing, then only what is new", () => {
+  const today = C.dayOf(new Date());
+  const m = Date.now();
+  const e = (o) => ({ a: "s1", m, base: { today: { g: 1000 * o, n: 0, o, i: o, r: 0 } } });
+  let r = C.orderNews(e(3), null, today);
+  assert.equal(r.n, 0);
+  assert.deepEqual(r.seen, { d: today, o: 3 });
+  r = C.orderNews(e(5), r.seen, today);
+  assert.equal(r.n, 2);
+  assert.equal(r.o, 5);
+  assert.equal(r.g, 5000);
+  assert.equal(C.orderNews(e(5), r.seen, today).n, 0);
+  // a new day counts all of today's orders
+  assert.equal(C.orderNews(e(4), { d: "2000-01-01", o: 9 }, today).n, 4);
+  // a clock that went back tells nothing and keeps what was seen
+  const fut = { d: "2999-01-01", o: 1 };
+  assert.deepEqual(C.orderNews(e(4), fut, today).seen, fut);
+  // an entry read another day tells nothing
+  assert.equal(C.orderNews({ a: "s1", m: m - 3 * 86400000, base: { today: { o: 9, g: 0 } } }, { d: today, o: 0 }, today).n, 0);
+});

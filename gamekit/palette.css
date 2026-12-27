@@ -1,0 +1,63 @@
+/* ============================================================
+   orOS gamekit/palette.css: colour-blind-safe colours in the games
+   (Wave E CB-1, 2026-12-26). Loaded by every game after its own
+   stylesheet; it does nothing unless gamekit/palette.js has marked
+   the page <html data-cb="1"> (Game Center › On this device).
+
+   Okabe-Ito colours: orange #E69F00, sky blue #56B4E9, bluish green
+   #009E73, yellow #F0E442, blue #0072B2, vermillion #D55E00, reddish
+   purple #CC79A7, plus white and a few greys and darker tones where
+   a game needs more than eight. Every game below already shows a
+   second cue (symbol, letter, ring or dot, piece shape), so colour is
+   never the only difference.
+   ============================================================ */
+
+/* Two players (Connect 4, Dots and Boxes, Gomoku sides…): orange and
+   blue, never two hues on the red-green axis. */
+html[data-cb="1"] {
+  --p2: #56B4E9;
+}
+html[data-cb="1"] .disc.d1 { background: #E69F00; }
+
+/* Bubble Shooter: six colours, each with its own symbol */
+html[data-cb="1"] {
+  --bb-0: #D55E00;
+  --bb-1: #0072B2;
+  --bb-2: #009E73;
+  --bb-3: #F0E442;
+  --bb-4: #CC79A7;
+  --bb-5: #56B4E9;
+}
+
+/* Tetris: seven pieces, each with its own shape */
+html[data-cb="1"] {
+  --pc-i: #56B4E9;
+  --pc-o: #F0E442;
+  --pc-t: #CC79A7;
+  --pc-s: #009E73;
+  --pc-z: #D55E00;
+  --pc-j: #0072B2;
+  --pc-l: #E69F00;
+}
+
+/* Flow: sixteen colours, each dot with its letter A–P */
+html[data-cb="1"] {
+  --fl-0:  #E69F00;  --fl-1:  #56B4E9;  --fl-2:  #009E73;  --fl-3:  #F0E442;
+  --fl-4:  #0072B2;  --fl-5:  #D55E00;  --fl-6:  #CC79A7;  --fl-7:  #F7F7F7;
+  --fl-8:  #8C5A00;  --fl-9:  #1F5F86;  --fl-10: #00634A;  --fl-11: #9A9020;
+  --fl-12: #7F7F7F;  --fl-13: #8A3B00;  --fl-14: #8E4F78;  --fl-15: #C8C8C8;
+}
+html[data-cb="1"] .k0, html[data-cb="1"] .k3, html[data-cb="1"] .k7,
+html[data-cb="1"] .k15, html[data-cb="1"] .k1, html[data-cb="1"] .k11 { --on: #111; }
+html[data-cb="1"] .k2, html[data-cb="1"] .k4, html[data-cb="1"] .k5,
+html[data-cb="1"] .k6, html[data-cb="1"] .k8, html[data-cb="1"] .k9,
+html[data-cb="1"] .k10, html[data-cb="1"] .k12, html[data-cb="1"] .k13,
+html[data-cb="1"] .k14 { --on: #fff; }
+
+/* Simon: up to six pads, each with its own shape */
+html[data-cb="1"] .pad.c0 { --pc: #009E73; }
+html[data-cb="1"] .pad.c1 { --pc: #D55E00; }
+html[data-cb="1"] .pad.c2 { --pc: #F0E442; }
+html[data-cb="1"] .pad.c3 { --pc: #0072B2; }
+html[data-cb="1"] .pad.c4 { --pc: #CC79A7; }
+html[data-cb="1"] .pad.c5 { --pc: #E69F00; }

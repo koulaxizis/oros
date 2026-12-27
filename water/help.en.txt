@@ -24,6 +24,7 @@ Next to the day (or under it on a phone) you see:
 
 ## Settings
 - `Daily goal (ml)`. A new goal counts from today; past days keep theirs. `Suggest` gives a starting goal from your weight (about 33 ml per kg). Your weight isn't stored.
+- `More on hot days` (on at first): when the forecast in [Weather](app:weather) on this device says today reaches 30 °C, today's target is 500 ml higher (750 ml from 35 °C), and a line under the glass says so. It reads the city nearest your weather place in the top bar, or your first city, and only a forecast from the last day. Your goal, your streaks and `Days on goal` keep the goal you set.
 - `Glass (ml)` and `Bottle (ml)`: the sizes of the two quick buttons.
 - `Show amounts in` `ml`, `Glasses` or `fl oz`.
 - `Show in Habits`: adds a read-only "Water" row to [Habits](app:habits), ticked on the days you reach your goal.

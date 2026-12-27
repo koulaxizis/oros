@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.36.00: Play every game with a controller</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.36.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Play every game with a controller.&lt;/b&gt; Xbox, PlayStation, 8BitDo and most USB or Bluetooth pads work in all 51 games: D-pad or stick, A, B, X, Y, LB/RB and Start. Game Center › On this device can switch it off.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Colour-blind-safe colours in the games.&lt;/b&gt; A switch in Game Center gives Bubble Shooter, Tetris, Flow, Simon, Connect 4 and Dots and Boxes colours that red-green and blue-yellow colour blindness can tell apart; Wordle starts in high contrast (its high-contrast colours work again).&lt;/li&gt;&lt;li&gt;&lt;b&gt;More in many apps.&lt;/b&gt; Game Center has a &amp;quot;This week&amp;quot; line. Wiki lists Orphaned articles. Typewriter saves as PDF in a typewriter face, Greek too. Chance › Wheel has four RPG tables. Score Keeper shows stats by period and nights played. Water asks for more on hot days, from the Weather forecast. Micro-Zen's &amp;quot;How do you feel now?&amp;quot; opens Mood's check-in. Pixel Avatar saves a blinking GIF. Typing Tutor has code texts for programmers. Sound Mixer has Through the day, a mix that follows the hour.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Shop, Passwords and the museum.&lt;/b&gt; Shop tells new orders in the bell. Today reminds you once a year of the password check and opens it. One-Minute Museum has History, Art, Science and Nature halls.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.35.00: Faster start</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.35.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.10.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Notifications in groups, with a filter and a full-size view.&lt;/b&gt; The bell's inbox now groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example &lt;code&gt;Claude&lt;/code&gt;). Tap a group's name to fold or unfold it, or mark its notifications read. At the top, filter by a word, by source or &lt;code&gt;Unread only&lt;/code&gt;, and the button with two arrows shows the inbox over the whole screen. See [Notifications](help:t/notifications).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.09.00: Encyclopedias, offline maps and long sessions, faster</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.09.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Encyclopedias, offline maps and long sessions, faster.&lt;/b&gt; Offline encyclopedias (Library) open pages much faster in big archives, show &amp;quot;Opening the page…&amp;quot; while a page loads, let wide tables scroll on their own on phones, and no longer put location-map labels over the text in encyclopedias without pictures. Offline map packs prepare their search much faster, keep up to 600,000 names (places and streets first) and show a name you typed exactly first; a pack whose search stopped at 250,000 names prepares it again once, without internet. orOS no longer rebuilds the closed menu, the weather chip and the widgets' titles in the background, and Budget's hidden bank update draws nothing, so long sessions use less memory and power. See [Library](help:a/library) and [Maps](help:a/maps).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

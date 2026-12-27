@@ -42,7 +42,7 @@
   var MAX_ITEMS   = 500;
   var MAX_HISTORY = 50;
   var DURATIONS   = [30, 60, 120, 300];
-  var HALLS       = ["all", "images", "featured", "onthisday"];
+  var HALLS       = ["all", "images", "featured", "onthisday", "history", "art", "science", "nature"];
   var TRIES       = 6;                // random pages tried before giving up on one exhibit
   var PREFETCH_S  = 8;                // load the next exhibit this long before the minute ends
   var TIMEOUT_MS  = 12000;
@@ -65,6 +65,8 @@
       "lang.label": "Wikipedia", "lang.en": "English", "lang.el": "Ελληνικά",
       "hall.label": "Hall", "hall.all": "Everything", "hall.images": "Pictures",
       "hall.featured": "Featured today", "hall.onthisday": "On this day",
+      "hall.history": "History", "hall.art": "Art", "hall.science": "Science", "hall.nature": "Nature",
+      "toast.noTopic": "This hall has nothing to show right now; showing everything instead.",
       "dur.label": "Each exhibit", "dur.s": "{n} s", "dur.m": "{n} min",
       "btn.pause": "Pause (Space)", "btn.play": "Continue (Space)",
       "btn.prev": "Previous (←)", "btn.next": "Next (→)",
@@ -93,6 +95,8 @@
       "lang.label": "Wikipedia", "lang.en": "English", "lang.el": "Ελληνικά",
       "hall.label": "Αίθουσα", "hall.all": "Όλα", "hall.images": "Εικόνες",
       "hall.featured": "Επιλεγμένα σήμερα", "hall.onthisday": "Σαν σήμερα",
+      "hall.history": "Ιστορία", "hall.art": "Τέχνη", "hall.science": "Επιστήμη", "hall.nature": "Φύση",
+      "toast.noTopic": "Αυτή η αίθουσα δεν έχει κάτι να δείξει τώρα· δείχνω όλα τα εκθέματα.",
       "dur.label": "Κάθε έκθεμα", "dur.s": "{n} δευτ.", "dur.m": "{n} λεπ.",
       "btn.pause": "Παύση (Space)", "btn.play": "Συνέχεια (Space)",
       "btn.prev": "Προηγούμενο (←)", "btn.next": "Επόμενο (→)",
@@ -293,6 +297,35 @@
     });
   }
 
+  // MUS-T: a theme hall keeps a few titles of its theme and shows them
+  // one by one; an empty or failed search shows everything (said once).
+  var topicQueue = { key: "", list: [], told: false };
+  function topicExhibit() {
+    var key = prefs.lang + "|" + prefs.hall;
+    if (topicQueue.key !== key) topicQueue = { key: key, list: [], told: false };
+    var tries = 0;
+    function fallback() {
+      if (!topicQueue.told) { topicQueue.told = true; showToast(t("toast.noTopic")); }
+      return randomExhibit(false);
+    }
+    function one() {
+      tries++;
+      var ready = topicQueue.list.length ? Promise.resolve() :
+        getJson(C.topicUrl(prefs.lang, prefs.hall)).then(function (j) { topicQueue.list = C.parseTopic(j); });
+      return ready.then(function () {
+        if (!topicQueue.list.length) return fallback();
+        var title = topicQueue.list.shift();
+        return getJson(C.summaryUrl(prefs.lang, title)).then(function (j) {
+          var x = C.parseSummary(j, prefs.lang, { anyLength: tries >= TRIES });
+          if (!x.skip) return x;
+          if (tries >= TRIES * 2) return fallback();
+          return one();
+        }, function () { return tries >= TRIES * 2 ? fallback() : one(); });
+      }, fallback);
+    }
+    return one();
+  }
+
   function collectionExhibit() {
     if (!data.items.length) return Promise.reject(new Error("empty"));
     if (!colQueue.length) colQueue = C.shuffle(data.items, Math.random);
@@ -303,6 +336,7 @@
   function fetchExhibit() {
     if (source === "collection") return collectionExhibit();
     if (prefs.hall === "featured" || prefs.hall === "onthisday") return featuredExhibit();
+    if (C.TOPICS[prefs.hall]) return topicExhibit();
     return randomExhibit(prefs.hall === "images");
   }
 
