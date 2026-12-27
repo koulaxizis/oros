@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.28.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.29.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -12078,6 +12078,9 @@
           k: "cr.anthropic-openai" },
         { name: "Groq", url: "https://groq.com/",
           by: "Groq, Inc.", lic: { k: "cr.lic.groq" },
+          k: "cr.anthropic-openai" },
+        { name: "Cloudflare Workers AI", url: "https://developers.cloudflare.com/workers-ai/",
+          by: "Cloudflare, Inc.", lic: { k: "cr.lic.groq" },
           k: "cr.anthropic-openai" },
         { name: "Cerebras", url: "https://www.cerebras.ai/",
           by: "Cerebras Systems", lic: { k: "cr.lic.groq" },
