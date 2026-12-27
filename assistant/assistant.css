@@ -862,6 +862,12 @@ body.as-mini #toolbar, body.as-mini #side, body.as-mini #scrim { display: none !
 .rt-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; max-height: min(55vh, 480px); overflow-y: auto; }
 .rt-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
 .rt-row.off { opacity: .7; }
+/* RT-FIND: search and All / On / Off above the routines */
+.rt-find { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rt-find .rt-q { flex: 1 1 160px; width: auto; min-width: 0; margin: 0; }
+.rt-find .rt-show { flex: 0 0 auto; width: auto; max-width: 45%; margin: 0; }
+.rt-count { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+.rt-count:empty { display: none; }
 .rt-plan { border: 1px solid var(--accent, #d4b13a); border-radius: 10px; padding: 10px 12px; margin: 8px 0; min-width: 0; }
 .rt-plan-t { font-weight: 600; }
 .rt-plan-l { margin: 6px 0; padding-left: 1.2em; overflow-wrap: anywhere; }

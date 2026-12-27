@@ -121,6 +121,8 @@
       "rt.title": "Routines",
       "rt.intro": "A routine is a job the assistant does by itself on a schedule: it reads the apps you tick, writes a report in its own conversation and tells you. It only reads; what it would change comes as numbered proposals.",
       "rt.none": "No routines yet.",
+      "rt.find": "Search routines", "rt.tplFind": "Search templates", "rt.findNone": "No routine matches the search.",
+      "rt.count": "{n} of {all} routines", "rt.show": "Show", "rt.show.all": "All", "rt.show.on": "Switched on", "rt.show.off": "Switched off",
       "rt.new": "New routine",
       "rt.pauseAll": "Pause all routines (every device)",
       "rt.on": "On",
@@ -1047,6 +1049,8 @@
       "rt.title": "Ρουτίνες",
       "rt.intro": "Η ρουτίνα είναι μια δουλειά που κάνει μόνος του ο βοηθός σε πρόγραμμα: διαβάζει τις εφαρμογές που επιλέγεις, γράφει αναφορά στη δική της συζήτηση και σε ειδοποιεί. Μόνο διαβάζει· ό,τι θα άλλαζε έρχεται ως αριθμημένες προτάσεις.",
       "rt.none": "Δεν υπάρχουν ακόμα ρουτίνες.",
+      "rt.find": "Αναζήτηση ρουτινών", "rt.tplFind": "Αναζήτηση προτύπων", "rt.findNone": "Καμία ρουτίνα δεν ταιριάζει με την αναζήτηση.",
+      "rt.count": "{n} από {all} ρουτίνες", "rt.show": "Εμφάνιση", "rt.show.all": "Όλες", "rt.show.on": "Ενεργές", "rt.show.off": "Ανενεργές",
       "rt.new": "Νέα ρουτίνα",
       "rt.pauseAll": "Παύση όλων των ρουτινών (σε κάθε συσκευή)",
       "rt.on": "Ενεργή",
@@ -14286,11 +14290,43 @@
   try { rtBC = typeof BroadcastChannel === "function" ? new BroadcastChannel("oros-assistant-chats") : null; } catch (e) { rtBC = null; }
   function rtList() {
     var rt = data.rt && typeof data.rt === "object" ? data.rt : {};
-    return Object.keys(rt).map(function (id) { return RT ? RT.normRoutine(rt[id], id) : null; })
+    return Object.keys(rt).map(function (id) { return RT ? rtLoc(RT.normRoutine(rt[id], id)) : null; })
       .filter(function (r) { return r && !r.del; })
       .sort(function (a, b) { return a.name.localeCompare(b.name, loc()); });
   }
-  function rtGet(id) { var r = data.rt && data.rt[id]; return RT && r ? RT.normRoutine(r, id) : null; }
+  function rtGet(id) { var r = data.rt && data.rt[id]; return RT && r ? rtLoc(RT.normRoutine(r, id)) : null; }
+  // RT-LANG: a ready-made routine's own words in the language shown now
+  function rtLoc(r) { return r && RT && typeof RT.localize === "function" ? RT.localize(r, LANG) : r; }
+  function rtNormLoc(x, id) { return rtLoc(RT.normRoutine(x, id)); }
+  // RT-FIND: does the search text q find this routine / template?
+  function rtFind(hay, q) {
+    if (RT && typeof RT.findMatch === "function") return RT.findMatch(hay, q);
+    return String(hay).toLowerCase().indexOf(String(q || "").toLowerCase().trim()) >= 0;
+  }
+  // The search box and the All / On / Off choice above a list of routines.
+  function rtFindBar(dlg, ph, withShow, onInput) {
+    var bar = el("div", "rt-find");
+    var q = el("input", "dlg-input rt-q");
+    q.type = "search";
+    q.placeholder = ph;
+    q.setAttribute("aria-label", ph);
+    q.autocomplete = "off";
+    q.addEventListener("input", onInput);
+    q.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && q.value) { e.preventDefault(); e.stopPropagation(); q.value = ""; onInput(); }
+    });
+    bar.appendChild(q);
+    var show = null;
+    if (withShow) {
+      show = el("select", "dlg-input rt-show");
+      show.setAttribute("aria-label", t("rt.show"));
+      ["all", "on", "off"].forEach(function (k) { var o = el("option", "", t("rt.show." + k)); o.value = k; show.appendChild(o); });
+      show.addEventListener("change", onInput);
+      bar.appendChild(show);
+    }
+    dlg.appendChild(bar);
+    return { q: q, show: show };
+  }
   function rtApps() {
     var want = {};
     (rtCtx ? rtCtx.r.apps : []).forEach(function (id) { want[id] = 1; });
@@ -14415,13 +14451,24 @@
     });
     dlg.appendChild(pv);
     dlg.appendChild(el("p", "hint", t("rt.pv.hint")));
+    var fb = rtFindBar(dlg, t("rt.find"), true, function () { draw(); });   // RT-FIND
+    var count = el("div", "rt-count");
+    count.setAttribute("aria-live", "polite");
+    dlg.appendChild(count);
     var list = el("div", "rt-list");
     dlg.appendChild(list);
     function draw() {
       list.textContent = "";
-      var all = rtList();
+      var all = rtList(), q = fb.q.value, show = fb.show.value;
+      var shown = all.filter(function (r) {
+        if (show === "on" && !r.on) return false;
+        if (show === "off" && r.on) return false;
+        return rtFind([r.name, r.text, rtSchedText(r.sched), rtStatus(r)], q);
+      });
+      count.textContent = all.length && shown.length < all.length ? t("rt.count", { n: shown.length, all: all.length }) : "";
       if (!all.length) list.appendChild(el("p", "hint", t("rt.none")));
-      all.forEach(function (r) {
+      else if (!shown.length) list.appendChild(el("p", "hint", t("rt.findNone")));
+      shown.forEach(function (r) {
         var row = el("div", "rt-row" + (r.on ? "" : " off"));
         var head = el("div", "rt-head");
         head.appendChild(el("span", "rt-name", r.name));
@@ -14496,7 +14543,7 @@
       var plan = RP.parse(txt);
       if (!plan) return;
       try { if (localStorage.getItem(RP_NO) === plan.id) return; } catch (e) {}
-      var d = RP.diff(data.rt, plan, RT.normRoutine);
+      var d = RP.diff(data.rt, plan, rtNormLoc);
       if (!d.change.length) return;
       box.hidden = false;
       box.appendChild(el("div", "rt-plan-t", d.change.length === 1 ? t("rp.title1") : t("rp.title", { n: d.change.length })));
@@ -14517,7 +14564,7 @@
       box.appendChild(ul);
       var acts = el("div", "rt-acts");
       acts.appendChild(button(t("rp.apply"), "primary", function () {
-        var now = RP.diff(data.rt, plan, RT.normRoutine);   // as the routines are now
+        var now = RP.diff(data.rt, plan, rtNormLoc);   // as the routines are now
         var ch = RP.apply(data.rt, now.change, Date.now());
         data.rt = data.rt || {};
         Object.keys(ch).forEach(function (id) { data.rt[id] = ch[id]; });
@@ -14605,10 +14652,20 @@
     dlg.appendChild(el("p", "hint", t("rt.tplIntro")));
     var have = {};
     rtList().forEach(function (r) { if (r.tpl) have[r.tpl] = 1; });
+    var L = LANG === "el" ? "el" : "en";
+    var rows = [];
+    var none = el("p", "hint", t("rt.findNone"));
+    none.hidden = true;
+    var fb = rtFindBar(dlg, t("rt.tplFind"), false, function () {   // RT-FIND
+      var n = 0;
+      rows.forEach(function (x) { x.row.hidden = !rtFind(x.hay, fb.q.value); if (!x.row.hidden) n++; });
+      none.hidden = n > 0;
+    });
     var list = el("div", "rt-list");
+    list.appendChild(none);
     RT.TEMPLATES.forEach(function (tp) {
-      var L = LANG === "el" ? "el" : "en";
       var row = el("div", "rt-row rt-tpl");
+      rows.push({ row: row, hay: [tp.name.en, tp.name.el, tp.about[L], rtSchedText(RT.normSched(tp.sched))] });
       var head = el("div", "rt-head");
       head.appendChild(el("span", "rt-name", tp.name[L]));
       row.appendChild(head);

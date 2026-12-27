@@ -798,6 +798,38 @@
     });
   }
 
+  // RT-LANG (Chris 2026-12-27): a ready-made routine keeps the words of
+  // the language it was put in with (a default may come from a device
+  // set to English). While its name, text or check word are still the
+  // template's own in either language, they are shown and run in the
+  // language shown now; words the person changed stay as they are.
+  // → r itself when nothing differs, else a copy.
+  function localize(r, lang) {
+    if (!isObj(r) || !r.tpl) return r;
+    var tp = null;
+    TEMPLATES.forEach(function (x) { if (x.key === r.tpl) tp = x; });
+    if (!tp || !tp.name) return r;
+    var L = lang === "el" ? "el" : "en", out = null;
+    function word(l) { return tp.word ? tp.word[l] || "" : ""; }
+    function text(l) { return tp.text ? tp.text[l].replace(/\{word\}/g, word(l)) : ""; }
+    function set(f, v) { if (!out) out = JSON.parse(JSON.stringify(r)); out[f] = v; }
+    if (r.name !== tp.name[L] && (r.name === tp.name.en || r.name === tp.name.el)) set("name", tp.name[L]);
+    if (tp.text && r.text !== text(L) && (r.text === text("en") || r.text === text("el"))) set("text", text(L));
+    if (tp.word && r.w && r.w.word && r.w.word !== word(L) && (r.w.word === word("en") || r.w.word === word("el"))) {
+      if (!out) out = JSON.parse(JSON.stringify(r));
+      out.w.word = word(L);
+    }
+    return out || r;
+  }
+  // RT-FIND (Chris 2026-12-27): text for the Routines search, case and
+  // accents ignored (Greek final sigma too); every word must be found.
+  function findMatch(hay, q) {
+    var words = fold(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    var h = fold(Array.isArray(hay) ? hay.join(" \n ") : hay);
+    return words.every(function (w) { return h.indexOf(w) >= 0; });
+  }
+
   // RT-LOG (Chris 2026-12-27): one technical line a run, so a run can be
   // checked without the screen. Never the routine's text, the data it
   // read or its answer: only when, which routine, where, which service,
@@ -850,7 +882,7 @@
     due: due, claim: claim, finish: finish, fileDone: fileDone,
     TOOLS: [TOOL_ASK, TOOL_NOTIFY], ASK_MAX: ASK_MAX, NOTE_MAX: NOTE_MAX, normAsk: normAsk, normNotify: normNotify, shouldStop: shouldStop, runPrompt: runPrompt,
     wantsNotice: wantsNotice, normWhen: normWhen, whenMatch: whenMatch, whenRows: whenRows, noAiLines: noAiLines, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
-    templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates,
+    templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates, localize: localize, fold: fold, findMatch: findMatch,
     LOG_LOCAL: LOG_LOCAL, logFolder: logFolder, logPath: logPath, logLine: logLine, logAppend: logAppend
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
