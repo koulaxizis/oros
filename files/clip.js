@@ -36,6 +36,11 @@
     var s = document.currentScript, m = s && /\?v=[^#]*/.exec(s.src || "");
     return m ? m[0] : "";
   })();
+  // next to this file, also when another app loads it (Atelier, ATM-2)
+  var WORKER = (function () {
+    var s = document.currentScript, src = (s && s.src) || "";
+    return /clip\.js(\?[^#]*)?(#.*)?$/.test(src) ? src.replace(/clip\.js(\?[^#]*)?(#.*)?$/, "clip-worker.js") : "clip-worker.js";
+  })();
   var MIRROR = "https://koulaxizis.github.io/oros-models-vision/clip-vit-base-patch32/";
   var VER = "clip-b32-q8-1";            // a new value fetches the models again
   var RT_VER = "ort1.22.0";
@@ -159,7 +164,7 @@
     })).then(function (pairs) {
       var f = {};
       pairs.forEach(function (x) { f[x[0]] = x[1]; });
-      worker = new Worker("clip-worker.js" + SELF_V);
+      worker = new Worker(WORKER + SELF_V);
       worker.onmessage = function (e) {
         var m = e.data || {}, w = waiting[m.id];
         if (!w) return;

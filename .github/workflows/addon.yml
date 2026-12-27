@@ -16,9 +16,9 @@ name: Browser add-on
 on:
   push:
     branches: [main]
-    paths: ['extension/**', 'passwords/pmcrypto.js', 'passwords/pmcore.js', 'passwords/pmkinds.js', 'vendor/hash-wasm/**', '.github/scripts/ext-pm.js', '.github/scripts/ext-firefox.js', '.github/workflows/addon.yml']
+    paths: ['extension/**', 'passwords/pmcrypto.js', 'passwords/pmcore.js', 'passwords/pmkinds.js', 'passwords/pwcore.js', 'vendor/hash-wasm/**', '.github/scripts/ext-pm.js', '.github/scripts/ext-firefox.js', '.github/workflows/addon.yml']
   pull_request:
-    paths: ['extension/**', 'passwords/pmcrypto.js', 'passwords/pmcore.js', 'passwords/pmkinds.js', 'vendor/hash-wasm/**', '.github/scripts/ext-pm.js', '.github/scripts/ext-firefox.js', '.github/workflows/addon.yml']
+    paths: ['extension/**', 'passwords/pmcrypto.js', 'passwords/pmcore.js', 'passwords/pmkinds.js', 'passwords/pwcore.js', 'vendor/hash-wasm/**', '.github/scripts/ext-pm.js', '.github/scripts/ext-firefox.js', '.github/workflows/addon.yml']
   workflow_dispatch:
 
 permissions:

@@ -445,3 +445,53 @@ test("create_items: no two fields share a name (one schema for every app)", () =
   assert.ok(names.length > 50);
   assert.deepEqual(names.filter((n, k) => names.indexOf(n) !== k), []);
 });
+
+// ---------- FEED-ADD: Reader feeds through create_items ----------
+const FC = require("../feeds/core.js");
+test("feeds: create_items adds a feed Reader follows, http(s) only, look-alikes unticked, undo while unchanged", () => {
+  const T0 = Date.UTC(2026, 11, 25, 12, 0, 0);
+  let d = FC.emptyData();
+  d.folders.push({ id: "dnews12345", name: "News", ord: 0, m: T0 - 10 });
+  const had = FC.feedId("https://koulaxizis.gr/feed.xml");
+  d.feeds.push({ id: had, url: "https://koulaxizis.gr/feed.xml", title: "Mine", site: "", folder: "", img: -1, m: T0 - 5 });
+  d = FC.merge(d, null);
+  for (const bad of ["javascript:alert(1)", "http://localhost/feed", "https://u:p@x.com/feed", "oros-mail:abcdef12/INBOX", "", "ftp://x.com/a"]) {
+    assert.equal(A.normItems({ app: "feeds", items: [{ url: bad }] }, {}).ok, false, bad);
+  }
+  assert.equal(A.normItems({ app: "feeds", items: [{ url: "https://a.com/feed", folder: "Nope" }] }, {}).ok, true);
+  assert.equal(A.plan("feeds", d, [{ url: "https://a.com/feed", title: "", folder: "Nope" }], {}).ok, false, "folders are the user's own");
+  const nm = A.normItems({ app: "feeds", items: [{ url: "nulljsfx.tech/whatsnew/en.xml", title: "NULL JSFX · EN", folder: "news" }, { url: "https://koulaxizis.gr/feed.xml" }] }, {});
+  assert.equal(nm.ok, true);
+  const p = A.plan("feeds", d, nm.items, {});
+  assert.equal(p.ok, true);
+  assert.equal(p.rows[1].same, true, "already followed: unticked");
+  const r = A.apply("feeds", d, nm.items, T0, null, {});
+  assert.equal(r.ok, true);
+  assert.equal(r.made.length, 1);
+  const f = FC.feedById(r.data, FC.feedId("https://nulljsfx.tech/whatsnew/en.xml"));
+  assert.equal(f.url, "https://nulljsfx.tech/whatsnew/en.xml");
+  assert.equal(f.folder, "dnews12345");
+  assert.equal(FC.feedById(r.data, had).title, "Mine", "nothing already there changes");
+  assert.deepEqual(FC.merge(r.data, null), r.data, "canonical");
+  // a feed removed before comes back newer than its tombstone
+  const gone = FC.merge(r.data, null);
+  gone.feeds = gone.feeds.filter((x) => x.id !== f.id);
+  gone.tombs["f:" + f.id] = T0 + 100;
+  const again = A.apply("feeds", gone, [nm.items[0]], T0 + 50, null, {});
+  assert.ok(FC.feedById(FC.merge(again.data, null), f.id));
+  // undo
+  const u = A.undo("feeds", r.data, r.undo, T0 + 10);
+  assert.equal(u.ok, true);
+  assert.equal(FC.feedById(u.data, f.id), null);
+  assert.ok(u.data.tombs["f:" + f.id] > f.m);
+  const ch = FC.merge(r.data, null);
+  FC.feedById(ch, f.id).m = T0 + 20;
+  assert.equal(A.undo("feeds", ch, r.undo, T0 + 30).ok, false, "changed since: nothing undone");
+  // Reader never opened on this device: starts from empty data
+  assert.equal(A.apply("feeds", null, [{ url: nm.items[0].url, title: "", folder: "" }], T0, null, {}).ok, true);
+});
+
+test("feeds: create_items schema offers Reader with url, title and folder only", () => {
+  assert.deepEqual(core.crUnknown("feeds", [{ url: "https://a.com/f", title: "A", folder: "B" }]).bad, []);
+  assert.deepEqual(core.crUnknown("feeds", [{ url: "https://a.com/f", note: "x" }]).bad, ["items[0].note"]);
+});

@@ -230,3 +230,26 @@ test("PW-AF4: 2FA screens list only codes, matches by name need a confirm, Searc
     for (const k of ["af_pick_otp", "af_pick_title_otp", "af_search_hint", "af_guess", "af_link_web_q", "af_none_otp"]) assert.ok(res(d).includes('name="' + k + '"'), d + " " + k);
   }
 });
+
+test("PW-AF9 Android: a strong password for new-password fields, the add-on's alphabet, no unlock", () => {
+  const twa = (f) => fs.readFileSync(path.join(ROOT, "android/app/src/main/java/online/useoros/twa", f), "utf8");
+  const svc = twa("OrosAutofillService.java"), m = twa("AfMatch.java");
+  // first in the list, only for new-password fields, filled directly (not through AfAuthActivity)
+  assert.match(svc, /Dataset gen = strongDataset\(form\);\s*if \(gen != null\) \{ r\.addDataset\(gen\); n\+\+; room--; \}/);
+  assert.match(svc, /for \(Field x : form\.all\) if \(x\.kind == AfMatch\.NEW_PASS\)/);
+  assert.match(svc, /b\.setValue\(a, AutofillValue\.forText\(pw\), p\);/);
+  assert.doesNotMatch(svc.slice(svc.indexOf("private Dataset strongDataset"), svc.indexOf("private static final java.security.SecureRandom")), /setAuthentication|AfVault/);
+  assert.match(svc, /new java\.security\.SecureRandom\(\)/);
+  // the same character sets as the add-on (PwCore with noAmbig, extension/pmfill.js GEN_SYMBOLS)
+  const P = require(path.join(ROOT, "passwords/pwcore.js"));
+  const strip = (s) => s.split("").filter((c) => P.AMBIG.indexOf(c) < 0).join("");
+  const js = (k) => (m.match(new RegExp(k + ' = "([^"]*)"')) || [])[1];
+  assert.equal(js("GEN_LOWER"), strip(P.LOWER));
+  assert.equal(js("GEN_UPPER"), strip(P.UPPER));
+  assert.equal(js("GEN_DIGITS"), strip(P.DIGITS));
+  const f = fs.readFileSync(path.join(ROOT, "extension/pmfill.js"), "utf8");
+  assert.equal(js("GEN_SYMBOLS"), (f.match(/var GEN_SYMBOLS = "([^"]*)"/) || [])[1]);
+  assert.match(m, /int len = 20;\s*if \(maxLen > 0 && maxLen < len\) len = maxLen;\s*if \(len < 4\) return null;/);
+  const res = (d) => fs.readFileSync(path.join(ROOT, "android/app/src/main/res", d, "strings.xml"), "utf8");
+  for (const d of ["values", "values-el", "values-de"]) assert.ok(res(d).includes('name="af_gen"'), d);
+});

@@ -1,0 +1,18 @@
+# RetroArch
+RetroArch plays games of many old consoles and computers in one program.
+
+Licence: GPL-3.0-or-later. Home page: [https://www.retroarch.com](https://www.retroarch.com).
+
+## Without it
+[Game Center](app:gamecenter) has dozens of games made for orOS, with controllers and scores. orOS does not run other systems' games.
+
+## What it adds
+One program for many old systems, with save states and controllers. It comes with no games: use only copies of games you own, or free homebrew games.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick RetroArch and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts RetroArch; you open it yourself. orOS offers no games or BIOS files for it.

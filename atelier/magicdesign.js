@@ -20,23 +20,52 @@
 
   // ---------- Pure: which templates fit a description ----------
   // words (folded: no accents, lower case, ς → σ) → template category
-  // (English, Greek and German words: parser data, not UI text)
+  // (English and Greek words: parser data, not UI text)
   var CAT_WORDS = {
-    social: ["instagram", "insta", "facebook", "post", "αναρτηση", "ποστ", "social", "linkedin", "beitrag"],
+    social: ["instagram", "insta", "facebook", "post", "αναρτηση", "ποστ", "social", "linkedin"],
     story: ["story", "stories", "reel", "tiktok", "στορι", "ιστορια"],
-    video: ["youtube", "thumbnail", "μικρογραφια", "βιντεο", "video", "vorschaubild"],
-    pres: ["presentation", "slides", "slide", "deck", "παρουσιαση", "διαφανειε", "prasentation", "folien"],
-    poster: ["poster", "αφισα", "afisa", "plakat"],
-    flyer: ["flyer", "leaflet", "φυλλαδιο", "φλαιερ", "handzettel"],
-    biz: ["business card", "card", "καρτα", "επαγγελματικη", "visitenkarte"],
-    invite: ["invitation", "invite", "wedding", "birthday", "baptism", "προσκληση", "γαμο", "γενεθλια", "βαφτιση", "παρτι", "party",
-      "einladung", "hochzeit", "geburtstag", "taufe", "feier"],
-    cv: ["cv", "resume", "βιογραφικο", "lebenslauf"],
-    cert: ["certificate", "diploma", "award", "βεβαιωση", "διπλωμα", "πιστοποιητικο", "επαινο", "urkunde", "zertifikat"],
-    menu: ["menu", "μενου", "καταλογο", "τιμοκαταλογο", "speisekarte", "preisliste"],
-    data: ["chart", "graph", "table", "infographic", "γραφημα", "πινακα", "πινακας", "diagramm", "tabelle", "infografik"],
-    brand: ["logo", "banner", "header", "λογοτυπο", "μπανερ", "σημα", "kopfzeile"]
+    video: ["youtube", "thumbnail", "μικρογραφια", "βιντεο", "video"],
+    pres: ["presentation", "slides", "slide", "deck", "παρουσιαση", "διαφανειε"],
+    poster: ["poster", "αφισα", "afisa"],
+    flyer: ["flyer", "leaflet", "φυλλαδιο", "φλαιερ"],
+    biz: ["business card", "card", "καρτα", "επαγγελματικη"],
+    invite: ["invitation", "invite", "wedding", "birthday", "baptism", "προσκληση", "γαμο", "γενεθλια", "βαφτιση", "παρτι", "party"],
+    cv: ["cv", "resume", "βιογραφικο"],
+    cert: ["certificate", "diploma", "award", "βεβαιωση", "διπλωμα", "πιστοποιητικο", "επαινο"],
+    menu: ["menu", "μενου", "καταλογο", "τιμοκαταλογο"],
+    data: ["chart", "graph", "table", "infographic", "γραφημα", "πινακα", "πινακας"],
+    brand: ["logo", "banner", "header", "λογοτυπο", "μπανερ", "σημα"],
+    // the Greek occasion sets (SETS-1)
+    sets: ["easter", "πασχα", "christmas", "xmas", "χριστουγεννα", "new year", "πρωτοχρονια", "βασιλοπιτα", "march 25", "25 march", "25η μαρτιου",
+      "october 28", "28 october", "28η οκτωβριου", "name day", "nameday", "ονομαστικη", "γιορτη",
+      "carnival", "αποκριε", "καρναβαλι", "clean monday", "καθαρα δευτερα", "κουλουμα"]
   };
+  // MD-2: an occasion's words → its set (templates-sets.js); a named
+  // occasion puts its own set first, in the format the words name
+  var OCCASIONS = {
+    easter: ["easter", "πασχα", "λαμπρη", "ανασταση"], christmas: ["christmas", "xmas", "χριστουγενν"],
+    newyear: ["new year", "πρωτοχρονια", "βασιλοπιτα", "νεο ετοσ", "καλη χρονια"],
+    march25: ["march 25", "25 march", "25η μαρτιου", "25 μαρτιου", "independence day"], oct28: ["october 28", "28 october", "28η οκτωβριου", "28 οκτωβριου", "επετειο του οχι", "ohi day"],
+    nameday: ["name day", "nameday", "ονομαστικ", "γιορτη"], baptism: ["baptism", "christening", "βαφτισ", "βαπτισ"],
+    wedding: ["wedding", "γαμο", "γαμοσ"], carnival: ["carnival", "αποκριε", "καρναβαλ"], cleanmonday: ["clean monday", "καθαρα δευτερα", "κουλουμα"],
+    // wave 9: the twenty newer sets
+    valentine: ["valentine", "βαλεντιν"], mothersday: ["mother's day", "mothers day", "γιορτη τησ μητερασ", "γιορτη τησ μαμασ"],
+    fathersday: ["father's day", "fathers day", "γιορτη του πατερα", "γιορτη του μπαμπα"], birthday: ["birthday", "γενεθλι"],
+    graduation: ["graduation", "αποφοιτησ"], backtoschool: ["back to school", "αγιασμο", "σχολικη χρονια"],
+    engagement: ["engagement", "engaged", "αρραβων"], anniversary: ["anniversary", "επετειο γαμου", "επετειοσ γαμου"],
+    panigiri: ["panigiri", "panigyri", "village feast", "πανηγυρ", "δεκαπενταυγουστ"], harvest: ["grape harvest", "harvest festival", "τρυγο"],
+    tsiknopempti: ["tsiknopempti", "τσικνοπεμπτ"], epiphany: ["epiphany", "theophany", "θεοφανει", "τα φωτα "],
+    mayday: ["may day", "πρωτομαγια"], theatre: ["theatre", "theater", "θεατρ", "θεατρικη παρασταση"],
+    bookevent: ["book presentation", "book launch", "παρουσιαση βιβλιου"], concert: ["concert", "συναυλια"],
+    opening: ["grand opening", "opening", "εγκαινια"], sale: ["on sale", "big sale", "discount", "εκπτωσ"], memorial: ["memorial", "μνημοσυνο"],
+    summer: ["summer", "καλοκαιρ"]
+  };
+  var SET_KIND = { story: ["story"], social: ["post"], poster: ["poster"], flyer: ["flyer"], invite: ["invite", "card"], biz: ["card"] };
+  function guessOccasion(desc) {
+    var f = " " + fold(desc).replace(/[^a-z0-9α-ω]+/g, " ") + " ";
+    var hit = Object.keys(OCCASIONS).filter(function (k) { return OCCASIONS[k].some(function (w) { return f.indexOf(" " + w) >= 0; }); });
+    return hit[0] || "";
+  }
   // a platform's name → its presets (presets.js ids)
   var PLATFORM = { instagram: /^(ig-|story)/, insta: /^(ig-|story)/, facebook: /^fb-/, youtube: /^yt-/, linkedin: /^li-/ };
   function fold(s) {
@@ -57,9 +86,13 @@
   // n templates for a description: the named kind first (its best
   // matches by name and tags), then the closest others; never the
   // same template twice. list: the template library.
-  function pickTemplates(desc, list, n) {
+  // near: template ids that search by meaning ranked for the
+  // description (best first, MD-2), or none.
+  function pickTemplates(desc, list, n, near) {
     n = n || 3;
-    var cats = guessCats(desc), words = wordsOf(desc);
+    var nearAt = {};
+    (near || []).slice(0, 12).forEach(function (id, i) { nearAt[id] = 7 - i / 2; });
+    var cats = guessCats(desc), words = wordsOf(desc), occ = guessOccasion(desc);
     var scored = list.map(function (tpl, i) {
       // names and tags in every language the template has (en, el, a pack language)
       var langs = tpl.tags ? Object.keys(tpl.tags) : ["en", "el"];
@@ -71,6 +104,11 @@
       words.forEach(function (w) { if (w.length > 2 && hay.indexOf(w) >= 0) s += 2; });
       // nothing named: everyday social posts first
       if (!cats.length && tpl.cat === "social") s += 1;
+      if (nearAt[tpl.id]) s += nearAt[tpl.id];
+      if (occ && tpl.set === occ) {
+        var kind = String(tpl.id).split("-").pop(), want = cats.reduce(function (a, c) { return a.concat(SET_KIND[c] || []); }, []);
+        s += 14 + (want.length ? (want.indexOf(kind) >= 0 ? 3 : 0) : kind === "post" ? 1 : 0);
+      }
       return { tpl: tpl, s: s, i: i };
     });
     scored.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
@@ -121,7 +159,7 @@
     return out;
   }
 
-  var pure = { CAT_WORDS: CAT_WORDS, fold: fold, guessCats: guessCats, pickTemplates: pickTemplates, photoWords: photoWords, animPlan: animPlan };
+  var pure = { CAT_WORDS: CAT_WORDS, OCCASIONS: OCCASIONS, fold: fold, guessCats: guessCats, guessOccasion: guessOccasion, pickTemplates: pickTemplates, photoWords: photoWords, animPlan: animPlan };
   if (typeof module !== "undefined" && module.exports) { module.exports = pure; return; }
 
   // ---------- Runtime ----------
@@ -137,6 +175,8 @@
       "md.making": "Designing with {name}… ({n} of {all})", "md.open": "Open this design", "md.none": "Nothing came back. Try again or describe it differently.",
       "md.sent": "Only your description and the templates' words go to {name}, straight from this device.",
       "md.opened": "A new design was made from the description.",
+      "md.noAi": "No AI is set up, so the designs keep the templates' own words, in three looks.",
+      "md.finding": "Finding fitting templates…", "md.makingNo": "Designing… ({n} of {all})",
       "ma.title": "Magic animate", "ma.hint": "One tap animates every page: the headline rises, texts fade in, small pictures pop, and each page shows long enough to read. No AI, nothing sent.",
       "ma.go": "Animate all pages", "ma.done": "Every page is animated. Play to see it.", "ma.clear": "Remove all animations", "ma.cleared": "Animations removed"
     },
@@ -147,6 +187,8 @@
       "md.making": "Σχεδιάζω με το {name}… ({n} από {all})", "md.open": "Άνοιγμα αυτού του σχεδίου", "md.none": "Δεν ήρθε τίποτα. Δοκίμασε ξανά ή περιέγραψέ το αλλιώς.",
       "md.sent": "Μόνο η περιγραφή σου και τα κείμενα των προτύπων πηγαίνουν στο {name}, απευθείας από αυτή τη συσκευή.",
       "md.opened": "Φτιάχτηκε νέο σχέδιο από την περιγραφή.",
+      "md.noAi": "Δεν έχει ρυθμιστεί AI, οπότε τα σχέδια κρατούν τα κείμενα των προτύπων, σε τρεις όψεις.",
+      "md.finding": "Βρίσκω κατάλληλα πρότυπα…", "md.makingNo": "Σχεδιάζω… ({n} από {all})",
       "ma.title": "Μαγική κίνηση", "ma.hint": "Με ένα πάτημα κινείται κάθε σελίδα: ο τίτλος αναδύεται, τα κείμενα εμφανίζονται, οι μικρές εικόνες αναπηδούν και κάθε σελίδα μένει όσο χρειάζεται για να διαβαστεί. Χωρίς AI, δεν στέλνεται τίποτα.",
       "ma.go": "Κίνηση σε όλες τις σελίδες", "ma.done": "Κάθε σελίδα έχει κίνηση. Πάτα Αναπαραγωγή να το δεις.", "ma.clear": "Αφαίρεση όλων των κινήσεων", "ma.cleared": "Οι κινήσεις αφαιρέθηκαν"
     }
@@ -215,10 +257,21 @@
     });
   }
 
+  // MD-2: the templates search by meaning puts nearest the description
+  // (atelier/meaning.js, when its model is on this device; at most 6 s,
+  // else none) → Promise<[template ids]>
+  function nearOf(desc) {
+    if (!AT.meaning || !AT.meaning.find) return Promise.resolve([]);
+    var items = AT.TEMPLATES.list.map(function (tpl) { return { k: tpl.id, text: AT.tplMeaningText ? AT.tplMeaningText(tpl) : tpl.en }; });
+    var find = AT.meaning.ready().then(function (ok) { return ok ? AT.meaning.find(desc, items, 12) : []; }).then(null, function () { return []; });
+    return Promise.race([find, new Promise(function (ok) { setTimeout(function () { ok([]); }, 6000); })]);
+  }
   var mdDraft = { text: "", brand: true, photo: true };
   function design(prompt) {
     if (typeof prompt === "string" && prompt.trim()) mdDraft.text = prompt.trim();
-    AT.ai.need(function (cf) {
+    // MD-2: without an AI set up it still makes three designs (the
+    // templates' own words in three looks) and says how to get words too
+    AT.ai.pick(AT.ai.conf()).then(function (cf) {
       var dlg = AT.$("dlg"), ctl = null, made = [];
       var brand0 = brandOf();
       AT.openDialog(t("md.title"), function (body, close) {
@@ -234,8 +287,15 @@
           l.appendChild(cb); l.appendChild(el("span", "", label)); body.appendChild(l);
         }
         check(t("md.brand"), "brand", !!brand0);
-        check(t("md.photo"), "photo", !!MEDIA);
-        body.appendChild(el("p", "hint ai-note", cf.p.device ? t("ai.here") : t("md.sent", { name: cf.name })));
+        check(t("md.photo"), "photo", !!MEDIA && !!cf);
+        if (cf) body.appendChild(el("p", "hint ai-note", cf.p.device ? t("ai.here") : t("md.sent", { name: cf.name })));
+        else {
+          var na = el("p", "hint ai-note", t("md.noAi") + " ");
+          var nb = el("button", "btn small", t("ai.noneBtn")); nb.type = "button";
+          nb.addEventListener("click", function () { close(); AT.ai.openAssistant(); });
+          na.appendChild(nb);
+          body.appendChild(na);
+        }
         var stat = el("p", "hint ai-stat"); stat.setAttribute("role", "status");
         body.appendChild(stat);
         var grid = el("div", "md-grid");
@@ -277,14 +337,25 @@
           grid.textContent = ""; made = [];
           go.disabled = true;
           var brand = mdDraft.brand ? brand0 : null;
-          var tpls = pickTemplates(desc, AT.TEMPLATES.list, 3), photo = null;
-          var steps = tpls.reduce(function (p, tpl, i) {
+          var photo = null, tpls = [];
+          // a new look for the second and third design, so the three differ
+          // (the brand kit's colours and fonts win; the AI's colours stay)
+          function look(d, i, aiColours) {
+            var keepFonts = brand && (brand.fonts.h || brand.fonts.t);
+            if (!i || !AT.restyle || !AT.restyle.onCopy || keepFonts) return Promise.resolve(d);
+            return AT.restyle.onCopy(d, i, desc, !aiColours && !(brand && brand.colors.length)).then(null, function () { return d; });
+          }
+          function done(d) { made.push(M.normDoc(d)); card(made[made.length - 1]); }
+          stat.textContent = t("md.finding");
+          var steps = nearOf(desc).then(function (near) {
+            tpls = pickTemplates(desc, AT.TEMPLATES.list, 3, near);
+          }).then(function () { return tpls.reduce(function (p, tpl, i) {
             return p.then(function () {
               if (my.signal.aborted) return;
-              stat.textContent = t("md.making", { name: cf.name, n: i + 1, all: tpls.length });
+              stat.textContent = cf ? t("md.making", { name: cf.name, n: i + 1, all: tpls.length }) : t("md.makingNo", { n: i + 1, all: tpls.length });
               var d = AX.fromTemplate(tpl, AT.LANG, now());
               var slots = slotsAll(d);
-              if (!slots.length) { made.push(d); card(d); return; }
+              if (!cf || !slots.length) return look(d, i, false).then(function (d2) { if (!my.signal.aborted) done(d2); });
               var q = AIT.ideas(desc, slots, { colors: !(brand && brand.colors.length), lang: AT.LANG });
               var sys = q.system + (i === 0 && mdDraft.photo ? ' Also add, at the top level of the JSON, "photo": 2 to 4 English words to search a stock photo for this design.' : "");
               return AT.ai.ask(cf, sys, q.user, my.signal, null).then(function (txt) {
@@ -297,18 +368,17 @@
                 return (photo || Promise.resolve(null)).then(function (ph) {
                   if (my.signal.aborted) return;
                   if (ph) putPhoto(d, ph);
-                  made.push(M.normDoc(d));
-                  card(made[made.length - 1]);
+                  return look(d, i, idea.colors.length >= 2).then(function (d2) { if (!my.signal.aborted) done(d2); });
                 });
               });
             });
-          }, Promise.resolve());
+          }, Promise.resolve()); });
           steps.then(function () {
             if (ctl !== my) return;
             stat.textContent = made.length ? "" : t("md.none");
           }, function (e) {
             if (ctl !== my || my.signal.aborted) return;
-            stat.textContent = AT.ai.errText(e, cf);
+            stat.textContent = cf ? AT.ai.errText(e, cf) : t("md.none");
           }).then(function () { if (ctl === my) { ctl = null; go.disabled = false; } });
         });
         ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go.click(); } });

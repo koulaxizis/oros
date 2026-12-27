@@ -82,11 +82,17 @@
       "fmt.n.png": "PNG (.png)", "fmt.n.jpg": "JPEG (.jpg)", "fmt.n.webp": "WebP (.webp)", "fmt.n.avif": "AVIF (.avif)",
       "fmt.n.jxl": "JPEG XL (.jxl)", "fmt.n.tiff": "TIFF (.tiff)", "fmt.n.gif": "GIF (.gif)", "fmt.n.bmp": "Bitmap (.bmp)",
       "fmt.n.ico": "Icon (.ico)", "fmt.n.qoi": "QOI (.qoi)", "fmt.n.jp2": "JPEG 2000 (.jp2)", "fmt.n.tga": "Targa (.tga)",
-      "fmt.n.pdf": "PDF with the picture (.pdf)",
+      "fmt.n.pdf": "PDF (.pdf)",
       "fmt.g.av": "Sound and video",
       "fmt.av.hint": "Videos to another video format, or only their sound; any sound to another sound format. On this device with what orOS already has, nothing to download. Some formats depend on the browser (M4A needs a browser that makes AAC, such as Chrome or Edge on Windows). MP3 is made at 192 kbit/s, up to 2 hours; FLAC up to 30 minutes.",
       "fmt.n.mp4": "MP4 video (.mp4)", "fmt.n.webm": "WebM video (.webm)", "fmt.n.mkv": "Matroska video (.mkv)", "fmt.n.mov": "QuickTime video (.mov)",
       "fmt.n.mp3": "MP3 sound (.mp3)", "fmt.n.wav": "WAV sound (.wav)", "fmt.n.flac": "FLAC sound, lossless (.flac)", "fmt.n.ogg": "Ogg Opus sound (.ogg)", "fmt.n.m4a": "M4A sound, AAC (.m4a)",
+      "err.office-device": "Exact layout (LibreOffice) works on computers only: it needs about 750 MB of memory while it works.",
+      "err.office-browser": "This browser cannot run LibreOffice here. Use Chrome, Edge or Firefox on a computer.",
+      "err.popup": "The LibreOffice window could not open. Allow pop-up windows for orOS, then press Convert again.",
+      "fmt.g.office": "Exact layout (LibreOffice)",
+      "fmt.office.hint": "PDF with the same layout as Word, Excel or PowerPoint, old .doc, .xls and .ppt files, and spreadsheets and presentations between Office and OpenDocument, with LibreOffice on this computer. The first time it downloads LibreOffice once (about 77 MB) and opens it in a small window of its own; then it works without internet. Computers only. Pictures become a PDF page with ImageMagick.",
+      "fmt.n.xlsx": "Excel (.xlsx)", "fmt.n.ods": "OpenDocument spreadsheet (.ods)", "fmt.n.odp": "OpenDocument presentation (.odp)",
       "err.toolong": "This sound is too long for this format here (MP3 up to 2 hours, FLAC up to 30 minutes).",
       "err.codec": "This browser can't make this format from this file. Try another format, or Chrome or Edge.",
       "err.nosound": "This file has no sound to keep.",
@@ -153,11 +159,17 @@
       "fmt.n.png": "PNG (.png)", "fmt.n.jpg": "JPEG (.jpg)", "fmt.n.webp": "WebP (.webp)", "fmt.n.avif": "AVIF (.avif)",
       "fmt.n.jxl": "JPEG XL (.jxl)", "fmt.n.tiff": "TIFF (.tiff)", "fmt.n.gif": "GIF (.gif)", "fmt.n.bmp": "Bitmap (.bmp)",
       "fmt.n.ico": "Εικονίδιο (.ico)", "fmt.n.qoi": "QOI (.qoi)", "fmt.n.jp2": "JPEG 2000 (.jp2)", "fmt.n.tga": "Targa (.tga)",
-      "fmt.n.pdf": "PDF με την εικόνα (.pdf)",
+      "fmt.n.pdf": "PDF (.pdf)",
       "fmt.g.av": "Ήχος και βίντεο",
       "fmt.av.hint": "Βίντεο σε άλλη μορφή βίντεο, ή μόνο ο ήχος τους· κάθε ήχος σε άλλη μορφή ήχου. Πάνω στη συσκευή, με ό,τι έχει ήδη το orOS, χωρίς κατέβασμα. Κάποιες μορφές εξαρτώνται από τον browser (το M4A θέλει browser που φτιάχνει AAC, όπως το Chrome ή το Edge στα Windows). Το MP3 γίνεται στα 192 kbit/s, έως 2 ώρες· το FLAC έως 30 λεπτά.",
       "fmt.n.mp4": "Βίντεο MP4 (.mp4)", "fmt.n.webm": "Βίντεο WebM (.webm)", "fmt.n.mkv": "Βίντεο Matroska (.mkv)", "fmt.n.mov": "Βίντεο QuickTime (.mov)",
       "fmt.n.mp3": "Ήχος MP3 (.mp3)", "fmt.n.wav": "Ήχος WAV (.wav)", "fmt.n.flac": "Ήχος FLAC, χωρίς απώλειες (.flac)", "fmt.n.ogg": "Ήχος Ogg Opus (.ogg)", "fmt.n.m4a": "Ήχος M4A, AAC (.m4a)",
+      "err.office-device": "Η ακριβής διάταξη (LibreOffice) δουλεύει μόνο σε υπολογιστές: χρειάζεται περίπου 750 MB μνήμης όσο δουλεύει.",
+      "err.office-browser": "Αυτός ο browser δεν μπορεί να τρέξει εδώ το LibreOffice. Χρησιμοποίησε Chrome, Edge ή Firefox σε υπολογιστή.",
+      "err.popup": "Το παράθυρο του LibreOffice δεν άνοιξε. Επίτρεψε τα αναδυόμενα παράθυρα για το orOS και πάτα ξανά Μετατροπή.",
+      "fmt.g.office": "Ακριβής διάταξη (LibreOffice)",
+      "fmt.office.hint": "PDF με την ίδια διάταξη όπως στο Word, στο Excel ή στο PowerPoint, παλιά αρχεία .doc, .xls και .ppt, και υπολογιστικά φύλλα και παρουσιάσεις ανάμεσα σε Office και OpenDocument, με το LibreOffice σε αυτόν τον υπολογιστή. Την πρώτη φορά κατεβάζει μία φορά το LibreOffice (περίπου 77 MB) και το ανοίγει σε ένα δικό του μικρό παράθυρο· μετά δουλεύει χωρίς internet. Μόνο σε υπολογιστές. Οι εικόνες γίνονται σελίδα PDF με το ImageMagick.",
+      "fmt.n.xlsx": "Excel (.xlsx)", "fmt.n.ods": "Υπολογιστικό φύλλο OpenDocument (.ods)", "fmt.n.odp": "Παρουσίαση OpenDocument (.odp)",
       "err.toolong": "Αυτός ο ήχος είναι πολύ μεγάλος για αυτή τη μορφή εδώ (MP3 έως 2 ώρες, FLAC έως 30 λεπτά).",
       "err.codec": "Αυτός ο browser δεν φτιάχνει αυτή τη μορφή από αυτό το αρχείο. Δοκίμασε άλλη μορφή, ή το Chrome ή το Edge.",
       "err.nosound": "Αυτό το αρχείο δεν έχει ήχο να κρατηθεί.",
@@ -575,7 +587,10 @@
     if (!sel.options.length) {
       var o = document.createElement("option");
       o.value = "oros"; o.textContent = t("fmt.oros"); sel.appendChild(o);
-      [["fmt.g.doc", A ? A.docTo : []], ["fmt.g.pic", A ? A.picTo : []], ["fmt.g.av", A ? A.avTo : []]].forEach(function (g) {
+      // OFFICE-1: PDF sits with Exact layout and is made from pictures too.
+      var officeTo = A && A.officeTo && A.onComputer && A.onComputer() ? A.officeTo : [];
+      var picTo = A ? A.picTo.filter(function (x) { return officeTo.indexOf(x) === -1; }) : [];
+      [["fmt.g.doc", A ? A.docTo : []], ["fmt.g.office", officeTo], ["fmt.g.pic", picTo], ["fmt.g.av", A ? A.avTo : []]].forEach(function (g) {
         if (!g[1].length) return;
         var grp = document.createElement("optgroup");
         grp.label = t(g[0]);
@@ -588,8 +603,9 @@
     }
     sel.value = A || prefs.fmt === "oros" ? prefs.fmt : "oros";
     if (sel.value !== prefs.fmt) sel.value = "oros";
+    var office = A && A.officeTo && A.officeTo.indexOf(sel.value) !== -1 && A.onComputer && A.onComputer();
     var pic = A && A.picTo.indexOf(sel.value) !== -1, av = A && A.avTo.indexOf(sel.value) !== -1;
-    $("fmt-hint").textContent = t(sel.value === "oros" ? "fmt.oros.hint" : pic ? "fmt.pic.hint" : av ? "fmt.av.hint" : "fmt.other.hint");
+    $("fmt-hint").textContent = t(sel.value === "oros" ? "fmt.oros.hint" : office ? "fmt.office.hint" : pic ? "fmt.pic.hint" : av ? "fmt.av.hint" : "fmt.other.hint");
     $("out-title").textContent = t(sel.value === "oros" ? "out.title" : "out.titleAny");
     dropHint();
   }
@@ -763,6 +779,11 @@
     running = true; stopAsked = false; writeFailed = false;
     $("stop-btn").disabled = false;
     diskTaken = {};
+    // OFFICE-1: the LibreOffice window opens inside this click.
+    var A = anyFmt();
+    if (A && typeof A.prepare === "function") {
+      try { A.prepare(todo.map(function (r) { return { name: r.name, to: r.target.to }; })); } catch (e) {}
+    }
     renderAll();
     var ok = 0;
     todo.reduce(function (chain, r) {

@@ -9,12 +9,14 @@
    orOS tabs every few minutes and, when the popup asks, open orOS in
    a background tab so its sync brings the newest vault, and (PW-AF3)
    hand a login the person chose to save to the orOS tab, and (PW-AF7)
-   serve the suggestions inside page forms (inline.js, inline.html). */
+   serve the suggestions inside page forms (inline.js, inline.html),
+   and (PW-AF9) offer a strong password in sign-up fields and "Save the
+   login in orOS Passwords?" after a sign-up. */
 "use strict";
 
 if (typeof OrosExt === "undefined" && typeof importScripts === "function") {
   // Chrome/Edge service worker; Firefox loads the same list from the manifest
-  importScripts("core.js", "pm/pmcrypto.js", "pm/pmcore.js", "pm/pmkinds.js", "pmvault.js", "pmfill.js");
+  importScripts("core.js", "pm/pmcrypto.js", "pm/pmcore.js", "pm/pmkinds.js", "pm/pwcore.js", "pmvault.js", "pmfill.js");
 }
 
 const api = typeof browser !== "undefined" ? browser : chrome;
@@ -260,6 +262,20 @@ api.runtime.onMessage.addListener((m, sender, reply) => {
     updating.then(reply);
     return true;
   }
+  // PW-AF9: the popup's "Save the login from this page" after the page
+  // moved on from the sign-up form: the login left by inline.js
+  if (m && m.t === "pm-pending" && sender.id === api.runtime.id && !sender.tab && typeof m.tab === "number") {
+    pendingOf(m.tab).then(async (p) => {
+      const tab = await api.tabs.get(m.tab).catch(() => null);
+      if (!p || !tab || !sameSite(p.origin, tab.url || "")) { reply({ ok: false }); return; }
+      reply({ ok: true, item: { url: p.origin, user: p.user, pw: p.pw, title: hostOf(p.origin) } });
+    }, () => reply({ ok: false }));
+    return true;
+  }
+  if (m && m.t === "pm-pending-done" && sender.id === api.runtime.id && !sender.tab && typeof m.tab === "number") {
+    setPending(m.tab, null).then(() => reply({ ok: true }), () => reply({ ok: false }));
+    return true;
+  }
   // only the add-on's own popup (no tab) may hand a login over
   if (!m || m.t !== "pm-save" || sender.id !== api.runtime.id || sender.tab) return false;
   const it = m.item;
@@ -410,9 +426,24 @@ function fromContentTop(sender) {
   return sender.id === api.runtime.id && sender.tab && sender.frameId === 0 && typeof sender.url === "string" && /^https:/.test(sender.url);
 }
 
+/* PW-AF9: a sign-up or new-password field gets one row, "Use a strong
+   password", with the password shown only inside inline.html. It is
+   made here (OrosFill.strong, the generator of orOS Passwords), kept
+   with the token in storage.session, and reaches the page only after
+   a pick that passes the same check as a fill. No vault is needed. */
+async function inlineOpenNew(m, sender) {
+  const pw = OrosFill.strong(PwCore, { max: m.max, min: m.min });
+  if (!pw) return { show: false };
+  const id = randHex();
+  await saveToken(id, { tab: sender.tab.id, origin: new URL(sender.url).origin, kind: "new", pw: pw,
+    max: Number(m.max) || 0, min: Number(m.min) || 0, at: Date.now() });
+  return { show: true, token: id };
+}
+
 async function inlineOpen(m, sender) {
   const kind = m && m.kind;
-  if (["login", "card", "person"].indexOf(kind) < 0 || !(await inlineWanted()) || (await isOrosPage(sender.url))) return { show: false };
+  if (["login", "card", "person", "new"].indexOf(kind) < 0 || !(await inlineWanted()) || (await isOrosPage(sender.url))) return { show: false };
+  if (kind === "new") return inlineOpenNew(m, sender);
   const copy = await OrosVault.getCopy();
   if (!copy || copy.future || !PmVault.primaryKid(copy.slice)) return { show: false };
   const data = await OrosVault.open().catch(() => null);
@@ -431,6 +462,12 @@ async function inlineList(m, sender) {
   if (!tk || tk.tab !== sender.tab.id) return { ok: false };
   const tab = await api.tabs.get(tk.tab).catch(() => null);
   if (!tab || !tab.url || (() => { try { return new URL(tab.url).origin !== tk.origin; } catch (e) { return true; } })()) return { ok: false };
+  if (tk.kind === "new") return { ok: true, gen: tk.pw };
+  if (tk.kind === "save") {
+    const p = await pendingOf(tk.tab);
+    if (!p) return { ok: false };
+    return { ok: true, save: { host: hostOf(p.origin), user: p.user } };
+  }
   const data = await OrosVault.open().catch(() => null);
   if (!data) return { ok: true, locked: true };
   return { ok: true, rows: inlineEntries(data.entries, tk.kind, tab.url).slice(0, 20).map(inlineRow) };
@@ -448,6 +485,14 @@ async function inlineFill(m, sender) {
   let origin;
   try { origin = new URL(tab.url).origin; } catch (e) { return { ok: false }; }
   if (origin !== tk.origin || (await isOrosPage(tab.url))) return { ok: false };
+  if (tk.kind === "new") {
+    if (m.id !== "gen") return { ok: false };
+    let r = null;
+    try { r = await api.tabs.sendMessage(tk.tab, { t: "ii-put", token: m.token, pw: tk.pw }, { frameId: 0 }); } catch (x) { r = null; }
+    await saveToken(m.token, null);
+    return { ok: !!(r && r.n > 0) };
+  }
+  if (tk.kind !== "login" && tk.kind !== "card" && tk.kind !== "person") return { ok: false };
   const data = await OrosVault.open().catch(() => null);
   if (!data) return { ok: false, why: "locked" };
   const e = inlineEntries(data.entries, tk.kind, tab.url).find((x) => String(x.id) === m.id);
@@ -482,15 +527,98 @@ async function inlineUnlock(m, sender) {
   return { ok: true };
 }
 
+/* ---------- PW-AF9: saving the login of a sign-up ----------
+   inline.js sends "ii-signup" {user, pw} when a sign-up (or new
+   password) form is sent. The login is kept in storage.session (memory,
+   gone with the browser) for this tab and the page's origin, 10
+   minutes, never on disk. On that page or the next ones of the same
+   site (at most 3 times) "ii-pending" lets inline.js show "Save the
+   login for … in orOS Passwords?" (inline.html, token kind "save").
+   Save, after the same on-screen check as a fill, hands it to orOS
+   with deliverSave (PW-AF3): orOS shows it in the Passwords editor and
+   stores it only when the person presses Save there. A login the
+   unlocked vault already holds (same site, user name and password) is
+   not offered. Never on the orOS address. */
+const SAVE_TTL = 10 * 60000;
+const hostOf = (u) => { try { return new URL(u).host; } catch (e) { return ""; } };
+async function pendings() {
+  const g = await api.storage.session.get("iiSave").catch(() => ({}));
+  const all = (g && g.iiSave) || {};
+  const now = Date.now();
+  Object.keys(all).forEach((k) => { if (!(all[k].at > now - SAVE_TTL)) delete all[k]; });
+  return all;
+}
+async function pendingOf(tab) { const all = await pendings(); return Object.prototype.hasOwnProperty.call(all, String(tab)) ? all[String(tab)] : null; }
+async function setPending(tab, v) {
+  const all = await pendings();
+  if (v) all[String(tab)] = v; else delete all[String(tab)];
+  await api.storage.session.set({ iiSave: all }).catch(() => {});
+}
+api.tabs.onRemoved.addListener((tab) => { pendingOf(tab).then((p) => { if (p) setPending(tab, null); }, () => {}); });
+const sameSite = (a, b) => {
+  try {
+    const x = new URL(a), y = new URL(b);
+    return x.protocol === "https:" && y.protocol === "https:" && OrosFill.siteOf(x.hostname) === OrosFill.siteOf(y.hostname);
+  } catch (e) { return false; }
+};
+async function signupNoted(m, sender) {
+  if (typeof m.pw !== "string" || !m.pw || m.pw.length > 4096 || !(await inlineWanted()) || (await isOrosPage(sender.url))) return { ok: false };
+  const origin = new URL(sender.url).origin;
+  await setPending(sender.tab.id, { origin: origin, user: String(m.user || "").trim().slice(0, 512), pw: m.pw, at: Date.now(), shown: 0 });
+  return { ok: true };
+}
+async function pendingAsk(m, sender) {
+  const p = await pendingOf(sender.tab.id);
+  if (!p || (await isOrosPage(sender.url)) || !sameSite(p.origin, sender.url)) return { show: false };
+  const data = await OrosVault.open().catch(() => null);
+  if (data && OrosFill.matches(data.entries, p.origin, PmKinds).some((e) => String(e.user || "") === p.user && String(e.pw || "") === p.pw)) {
+    await setPending(sender.tab.id, null);
+    return { show: false };
+  }
+  if (p.shown >= 3) { await setPending(sender.tab.id, null); return { show: false }; }
+  p.shown++;
+  await setPending(sender.tab.id, p);
+  const id = randHex();
+  await saveToken(id, { tab: sender.tab.id, origin: new URL(sender.url).origin, kind: "save", at: Date.now() });
+  return { show: true, token: id };
+}
+async function pendingAnswer(m, sender, yes) {
+  const tk = await tokenOf(m.token);
+  if (!tk || tk.kind !== "save" || tk.tab !== sender.tab.id) return { ok: false };
+  if (yes) {
+    let seen = null;
+    try { seen = await api.tabs.sendMessage(tk.tab, { t: "ii-check", token: m.token }, { frameId: 0 }); } catch (e) { seen = null; }
+    if (!seen || seen.ok !== true) return { ok: false, why: "hidden" };
+  }
+  const p = await pendingOf(tk.tab);
+  await setPending(tk.tab, null);
+  await saveToken(m.token, null);
+  api.tabs.sendMessage(tk.tab, { t: "ii-done", token: m.token, refocus: false }, { frameId: 0 }).catch(() => {});
+  if (!yes || !p) return { ok: !yes };
+  const ok = await deliverSave({ url: p.origin, user: p.user, pw: p.pw, title: hostOf(p.origin) });
+  return { ok: !!ok };
+}
+
 api.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || typeof m.t !== "string" || m.t.indexOf("ii-") !== 0) return false;
   let job = null;
   if (m.t === "ii-open" && fromContentTop(sender)) job = inlineOpen(m, sender);
+  else if (m.t === "ii-signup" && fromContentTop(sender)) job = signupNoted(m, sender);
+  else if (m.t === "ii-pending" && fromContentTop(sender)) job = pendingAsk(m, sender);
   else if (m.t === "ii-close" && fromContentTop(sender) && typeof m.token === "string") job = saveToken(m.token, null).then(() => ({ ok: true }));
   else if (typeof m.token === "string" && fromInlinePage(sender)) {
     if (m.t === "ii-list") job = inlineList(m, sender);
     else if (m.t === "ii-fill") job = inlineFill(m, sender);
     else if (m.t === "ii-unlock") job = inlineUnlock(m, sender);
+    else if (m.t === "ii-regen") {
+      job = tokenOf(m.token).then(async (tk) => {
+        if (!tk || tk.kind !== "new" || tk.tab !== sender.tab.id) return { ok: false };
+        tk.pw = OrosFill.strong(PwCore, { max: tk.max, min: tk.min }) || tk.pw;
+        await saveToken(m.token, tk);
+        return { ok: true, gen: tk.pw };
+      });
+    } else if (m.t === "ii-save") job = pendingAnswer(m, sender, true);
+    else if (m.t === "ii-nosave") job = pendingAnswer(m, sender, false);
     else if (m.t === "ii-done") {
       job = tokenOf(m.token).then((tk) => {
         if (tk && tk.tab === sender.tab.id) api.tabs.sendMessage(tk.tab, { t: "ii-done", token: m.token, refocus: !!m.refocus }, { frameId: 0 }).catch(() => {});

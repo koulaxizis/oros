@@ -68,6 +68,8 @@
     if (!p) return null;
     // This computer's own local AI may answer for a synced address (AS-SYSAI 2).
     var pc = C.localUse ? C.localUse(pid, d.provs[pid] || {}) : (d.provs[pid] || {});
+    // AS-CFAI: a service through the relay gets the relay's address
+    if (p.relay && C.withRelay) { try { pc = C.withRelay(pid, pc, root.localStorage); } catch (e) { return null; } }
     var model = pc.model || p.model || "";
     if (!model) return null;
     return { pid: pid, name: p.name, model: model, base: C.provBase(pid, pc), p: p, sys: pc.sys ? 1 : 0 };
