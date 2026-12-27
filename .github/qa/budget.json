@@ -21,27 +21,27 @@
       "ms": 46
     },
     "backgammon": {
-      "bytes": 269311,
-      "ms": 42
+      "bytes": 312159,
+      "ms": 81
     },
     "banner": {
-      "bytes": 354385,
-      "ms": 71
+      "bytes": 392149,
+      "ms": 81
     },
     "battleship": {
-      "bytes": 263167,
-      "ms": 51
+      "bytes": 306589,
+      "ms": 74
     },
     "bookmarks": {
       "bytes": 641121,
       "ms": 101
     },
     "breakout": {
-      "bytes": 248258,
-      "ms": 156
+      "bytes": 257744,
+      "ms": 92
     },
     "bubble": {
-      "bytes": 213429,
+      "bytes": 215447,
       "ms": 60
     },
     "budget": {
@@ -57,8 +57,8 @@
       "ms": 323
     },
     "caravan": {
-      "bytes": 314264,
-      "ms": 179
+      "bytes": 341668,
+      "ms": 53
     },
     "certificates": {
       "bytes": 1292904,
@@ -69,24 +69,24 @@
       "ms": 35
     },
     "checkers": {
-      "bytes": 266239,
-      "ms": 42
+      "bytes": 309478,
+      "ms": 61
     },
     "chess": {
-      "bytes": 645119,
-      "ms": 59
+      "bytes": 687917,
+      "ms": 70
     },
     "chores": {
       "bytes": 413695,
       "ms": 68
     },
     "clockwork": {
-      "bytes": 286155,
-      "ms": 260
+      "bytes": 313559,
+      "ms": 72
     },
     "connect4": {
-      "bytes": 278527,
-      "ms": 53
+      "bytes": 320861,
+      "ms": 68
     },
     "contacts": {
       "bytes": 531145,
@@ -101,12 +101,12 @@
       "ms": 123
     },
     "crossword": {
-      "bytes": 396287,
-      "ms": 70
+      "bytes": 439794,
+      "ms": 82
     },
     "crypt": {
-      "bytes": 379007,
-      "ms": 78
+      "bytes": 390042,
+      "ms": 71
     },
     "cycle": {
       "bytes": 492543,
@@ -122,7 +122,7 @@
     },
     "dots": {
       "bytes": 257327,
-      "ms": 54
+      "ms": 56
     },
     "familytree": {
       "bytes": 429055,
@@ -133,8 +133,8 @@
       "ms": 104
     },
     "fieldwarden": {
-      "bytes": 444089,
-      "ms": 132
+      "bytes": 481852,
+      "ms": 79
     },
     "files": {
       "bytes": 1028265,
@@ -149,32 +149,32 @@
       "ms": 783
     },
     "flow": {
-      "bytes": 247807,
-      "ms": 63
+      "bytes": 290630,
+      "ms": 73
     },
     "g2048": {
-      "bytes": 197971,
-      "ms": 56
+      "bytes": 208299,
+      "ms": 59
     },
     "gamecenter": {
-      "bytes": 250070,
-      "ms": 75
+      "bytes": 268411,
+      "ms": 79
     },
     "garage": {
       "bytes": 619519,
       "ms": 61
     },
     "gomoku": {
-      "bytes": 266239,
-      "ms": 57
+      "bytes": 309577,
+      "ms": 67
     },
     "habits": {
       "bytes": 520191,
       "ms": 51
     },
     "hangman": {
-      "bytes": 241663,
-      "ms": 47
+      "bytes": 285218,
+      "ms": 85
     },
     "health": {
       "bytes": 635903,
@@ -185,20 +185,20 @@
       "ms": 43
     },
     "hexagon": {
-      "bytes": 226922,
-      "ms": 85
+      "bytes": 228940,
+      "ms": 54
     },
     "hive": {
-      "bytes": 276203,
-      "ms": 297
+      "bytes": 307596,
+      "ms": 82
     },
     "invoices": {
       "bytes": 753663,
       "ms": 54
     },
     "jigsaw": {
-      "bytes": 324607,
-      "ms": 44
+      "bytes": 377406,
+      "ms": 60
     },
     "kanban": {
       "bytes": 926551,
@@ -217,52 +217,52 @@
       "ms": 69
     },
     "lighthouse": {
-      "bytes": 295554,
-      "ms": 221
+      "bytes": 324073,
+      "ms": 61
     },
     "lightsout": {
       "bytes": 246490,
-      "ms": 54
+      "ms": 57
     },
     "mahjong": {
-      "bytes": 220648,
-      "ms": 69
+      "bytes": 222666,
+      "ms": 76
     },
     "mail": {
       "bytes": 624639,
       "ms": 63
     },
     "mancala": {
-      "bytes": 219135,
-      "ms": 57
+      "bytes": 262080,
+      "ms": 71
     },
     "maps": {
       "bytes": 2009799,
       "ms": 273
     },
     "mastermind": {
-      "bytes": 210153,
-      "ms": 68
+      "bytes": 212171,
+      "ms": 64
     },
     "maze": {
-      "bytes": 286097,
-      "ms": 144
+      "bytes": 313816,
+      "ms": 62
     },
     "meals": {
       "bytes": 648191,
       "ms": 83
     },
     "memory": {
-      "bytes": 254975,
-      "ms": 45
+      "bytes": 297507,
+      "ms": 73
     },
     "mindmap": {
       "bytes": 525311,
       "ms": 50
     },
     "minesweeper": {
-      "bytes": 234495,
-      "ms": 36
+      "bytes": 277929,
+      "ms": 53
     },
     "minimalism": {
       "bytes": 537674,
@@ -305,8 +305,8 @@
       "ms": 101
     },
     "nonogram": {
-      "bytes": 240639,
-      "ms": 52
+      "bytes": 283273,
+      "ms": 76
     },
     "notes": {
       "bytes": 708910,
@@ -317,8 +317,8 @@
       "ms": 48
     },
     "orbit": {
-      "bytes": 300852,
-      "ms": 169
+      "bytes": 328256,
+      "ms": 54
     },
     "pad": {
       "bytes": 752725,
@@ -353,8 +353,8 @@
       "ms": 85
     },
     "pong": {
-      "bytes": 217718,
-      "ms": 74
+      "bytes": 219736,
+      "ms": 58
     },
     "prompter": {
       "bytes": 329727,
@@ -373,28 +373,28 @@
       "ms": 77
     },
     "realm": {
-      "bytes": 348407,
-      "ms": 81
+      "bytes": 386222,
+      "ms": 79
     },
     "reversi": {
-      "bytes": 260095,
-      "ms": 53
+      "bytes": 302594,
+      "ms": 66
     },
     "ridge": {
-      "bytes": 268751,
-      "ms": 143
+      "bytes": 299279,
+      "ms": 58
     },
     "ringtones": {
       "bytes": 303103,
       "ms": 54
     },
     "roots": {
-      "bytes": 326638,
-      "ms": 136
+      "bytes": 364400,
+      "ms": 77
     },
     "rps": {
-      "bytes": 195396,
-      "ms": 63
+      "bytes": 205724,
+      "ms": 58
     },
     "scanpdf": {
       "bytes": 1048575,
@@ -413,40 +413,40 @@
       "ms": 61
     },
     "simon": {
-      "bytes": 188081,
-      "ms": 46
+      "bytes": 199116,
+      "ms": 53
     },
     "slider": {
-      "bytes": 185309,
-      "ms": 44
+      "bytes": 196344,
+      "ms": 57
     },
     "slides": {
       "bytes": 1758251,
       "ms": 73
     },
     "snake": {
-      "bytes": 196871,
-      "ms": 54
+      "bytes": 207199,
+      "ms": 59
     },
     "solitaire": {
-      "bytes": 236543,
-      "ms": 45
+      "bytes": 279876,
+      "ms": 54
     },
     "split": {
       "bytes": 639999,
       "ms": 68
     },
     "spot": {
-      "bytes": 225419,
-      "ms": 63
+      "bytes": 227437,
+      "ms": 52
     },
     "spreadsheet": {
       "bytes": 794623,
       "ms": 160
     },
     "starchart": {
-      "bytes": 298883,
-      "ms": 206
+      "bytes": 330420,
+      "ms": 73
     },
     "stickies": {
       "bytes": 297983,
@@ -465,24 +465,24 @@
       "ms": 249
     },
     "sudoku": {
-      "bytes": 308223,
-      "ms": 45
+      "bytes": 351623,
+      "ms": 78
     },
     "television": {
       "bytes": 900008,
       "ms": 95
     },
     "tetris": {
-      "bytes": 224991,
-      "ms": 65
+      "bytes": 227009,
+      "ms": 75
     },
     "texttools": {
       "bytes": 538037,
       "ms": 89
     },
     "tictactoe": {
-      "bytes": 207871,
-      "ms": 40
+      "bytes": 250810,
+      "ms": 55
     },
     "time": {
       "bytes": 710655,
@@ -517,36 +517,36 @@
       "ms": 64
     },
     "wayfarers": {
-      "bytes": 404486,
-      "ms": 76
+      "bytes": 442249,
+      "ms": 65
     },
     "weather": {
       "bytes": 454172,
       "ms": 91
     },
     "whack": {
-      "bytes": 193556,
-      "ms": 56
+      "bytes": 204591,
+      "ms": 69
     },
     "wiki": {
       "bytes": 611327,
       "ms": 56
     },
     "wordle": {
-      "bytes": 311295,
-      "ms": 45
+      "bytes": 354457,
+      "ms": 71
     },
     "wordsearch": {
-      "bytes": 314367,
-      "ms": 50
+      "bytes": 358161,
+      "ms": 70
     },
     "writer": {
       "bytes": 743423,
       "ms": 82
     },
     "xeri": {
-      "bytes": 278527,
-      "ms": 54
+      "bytes": 321066,
+      "ms": 84
     },
     "zen": {
       "bytes": 251903,
