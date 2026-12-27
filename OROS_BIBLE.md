@@ -17140,3 +17140,6 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-27 — orOS 11.44.00 — Dashboard: the Village's office cards (BR-TODAY-91) (#1722)
 - **Changes:** BR-TODAY-91 (Dashboard ⇄ Village parity, Chris 2026-12-27): `today/office.js` cards office, queue, three, waitsfor, itroom, accroom, next24 from the office files (CONTRACT-v1); `village.js` parse keeps every contract list (routines with service, merged with the Routines card's parse). Tests `tests/today-office.test.js`; real shell.
 - **Not tested:** a real phone, Safari, real office files over Gate.
+
+### 2026-12-27 — orOS 11.44.01 — Studio: NULL JSFX 4.8 effects (#1668)
+- **Changes:** studio/nullfx synced to koulaxizis/null-jsfx 4.8 (e3d6d4c) by the Sync NULL JSFX workflow: runtime/null-render.js and runtime/null-render-worker.js precached, fx/changes.js and the updated effects load on first use (#1668). The sync script now leaves the rhythms.json precache line where it stands (NFX-RHY, #1737).
