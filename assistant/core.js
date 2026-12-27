@@ -76,6 +76,17 @@
       keyUrl: "https://console.groq.com/keys",
       model: "llama-3.3-70b-versatile"
     },
+    // AS-CFAI: the person's own Cloudflare account (free daily
+    // allowance of neurons). Workers AI answers no browser, so the call
+    // goes through the orOS relay (relay/ai.js, /ai/cf/<account>): the
+    // address is the relay's plus the account id (conf.acct), the key
+    // a Workers AI token. Model ids are fixed (CFAI_MODELS): the relay
+    // carries chat requests only, so no model list is fetched.
+    cfai: {
+      name: "Cloudflare Workers AI", kind: "openai", key: "yes", free: 1, relay: 1,
+      base: "https://api.cloudflare.com", keyUrl: "https://dash.cloudflare.com/profile/api-tokens",
+      model: "@cf/mistralai/mistral-small-3.1-24b-instruct", att: { img: 1 }
+    },
     cerebras: {
       name: "Cerebras", kind: "openai", key: "yes", free: 1,
       base: "https://api.cerebras.ai/v1",
@@ -135,7 +146,7 @@
       base: "", builtin: true, device: true, model: "built-in"
     }
   };
-  var PROV_IDS = ["anthropic", "openai", "gemini", "mistral", "openrouter", "groq", "cerebras", "github",
+  var PROV_IDS = ["anthropic", "openai", "gemini", "mistral", "openrouter", "groq", "cfai", "cerebras", "github",
                   "cohere", "huggingface", "sambanova", "pollinations", "local", "webllm", "browser"];
   // Models offered for WebLLM (all in its prebuilt list for 0.2.86;
   // mb = graphics memory it needs, about the download size). No
@@ -153,6 +164,47 @@
     { id: "Hermes-3-Llama-3.1-8B-q4f16_1-MLC", name: "Hermes 3 (Llama 3.1 8B)", mb: 4876 },
     { id: "Qwen3.5-9B-q4f16_1-MLC", name: "Qwen 3.5 9B", mb: 6433 }
   ];
+  // AS-CFAI: Workers AI models with function calling and a context
+  // that holds the Assistant's tools (Workers AI model catalog,
+  // 2026-12). No Google (Gemma) models, per the no-Google rule.
+  var CFAI_MODELS = [
+    { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", name: "Mistral Small 3.1 24B (128k)" },
+    { id: "@cf/qwen/qwen3.8-27b", name: "Qwen 3.8 27B (262k)" },
+    { id: "@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash (1M)" },
+    { id: "@cf/openai/gpt-oss-120b", name: "gpt-oss 120B" },
+    { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", name: "Llama 3.3 70B fast (24k: chat, few tools)" }
+  ];
+  var CFAI_ACCT = /^[0-9a-f]{32}$/;
+  // The relay address a relay provider's requests go to: conf.rl (the
+  // person's relay, put in by the Assistant), else "".
+  function relayBase(conf) {
+    var u = normBase(conf && conf.rl);
+    return /^https:\/\//.test(u) ? u : "";
+  }
+  // The relay for a relay service on this device, read from storage
+  // (ls: localStorage): the person's own (Mail's relay address, as
+  // Reader uses it), else dflt (orOS's shared relay); "" under
+  // Sensitive work (lock.js "oros-strict": nothing through the relay).
+  var RELAY_SHARED = "https://oros-mail-relay.koulaxizis.workers.dev";   // = shell.js RELAY_SHARED
+  function relayFrom(ls, dflt) {
+    try {
+      var st = JSON.parse(ls.getItem("oros-strict") || "null");
+      if (st && st.v === 1 && (st.level === "on" || st.level === "hard")) return "";
+    } catch (e) { /* no setting */ }
+    var own = "";
+    try {
+      var m = JSON.parse(ls.getItem("oros-mail-data") || "null");
+      own = m && m.relay && typeof m.relay.url === "string" ? m.relay.url.trim().replace(/\/+$/, "") : "";
+    } catch (e) { own = ""; }
+    return /^https:\/\/[^\s\/?#@]+$/.test(own) ? own : (dflt === undefined ? RELAY_SHARED : dflt);
+  }
+  // A copy of a relay service's settings with the relay in (rl).
+  function withRelay(pid, pc, ls) {
+    var o = {};
+    Object.keys(pc || {}).forEach(function (k) { o[k] = pc[k]; });
+    if (PROVIDERS[pid] && PROVIDERS[pid].relay) o.rl = ls ? relayFrom(ls) : "";
+    return o;
+  }
   function webllmModel(id) {
     for (var i = 0; i < WEBLLM_MODELS.length; i++) if (WEBLLM_MODELS[i].id === id) return WEBLLM_MODELS[i];
     return null;
@@ -499,6 +551,14 @@
     var p = PROVIDERS[pid];
     if (!p) return "";
     if (p.local) return normBase(conf && conf.base) || p.defaultBase;
+    // AS-CFAI: "" until both the relay and the account id are there
+    if (p.relay) {
+      var rb = relayBase(conf), acct = String(conf && conf.acct || "");
+      if (rb) return CFAI_ACCT.test(acct) ? rb + "/ai/cf/" + acct : "";
+      // an address provBase already made (Reader passes base on)
+      var made = normBase(conf && conf.base);
+      return /^https:\/\/[^\s\/?#@]+\/ai\/cf\/[0-9a-f]{32}$/.test(made) ? made : "";
+    }
     return p.base;
   }
 
@@ -769,6 +829,7 @@
       if (P.device) return Promise.resolve(o.device ? o.device(pid) : false).then(function (v) { return !!v; }, function () { return false; });
       if (!(pc.model || P.model)) return Promise.resolve(false);
       if (P.local) return provBase(pid, pc) ? probeLocal(pid, pc, readKey, o.sys) : Promise.resolve(false);
+      if (P.relay && !CFAI_ACCT.test(String(pc.acct || ""))) return Promise.resolve(false);
       if (P.key !== "yes") return Promise.resolve(true);
       return Promise.resolve(readKey(pid)).then(function (k) { return !!k; }, function () { return false; });
     }
@@ -806,7 +867,7 @@
     if (!isObj(x)) return null;
     return { m: stamp(x.m), base: normBase(x.base), model: str(x.model, 200).trim(), vis: x.vis ? 1 : 0, free: x.free ? 1 : 0,
              kit: KIT_IDS.indexOf(x.kit) >= 0 ? x.kit : "", nt: x.nt ? 1 : 0, fast: x.fast ? 1 : 0,
-             tm: str(x.tm, 200).trim() };
+             tm: str(x.tm, 200).trim(), acct: CFAI_ACCT.test(String(x.acct || "")) ? x.acct : "" };
   }
   // The model a local service without tools hands a turn that needs
   // them (AS-GREEK 2: krikri-el chats, qwen3:8b makes the entries), or
@@ -7267,7 +7328,7 @@
     voiceText: voiceText, voiceJoin: voiceJoin,
     DATA_VER: DATA_VER, PROVIDERS: PROVIDERS, PROV_IDS: PROV_IDS,
     searchWords: searchWords, mergeHits: mergeHits, PRE_WORDS: PRE_WORDS, FOUND_MAX: FOUND_MAX, BRIEF_DEV: BRIEF_DEV,
-    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
+    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, CFAI_MODELS: CFAI_MODELS, CFAI_ACCT: CFAI_ACCT, relayBase: relayBase, relayFrom: relayFrom, withRelay: withRelay, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
     LOCAL_KITS: LOCAL_KITS, KIT_IDS: KIT_IDS, TOOLS: TOOLS,
     GREEK_AI: GREEK_AI, ollamaRoot: ollamaRoot, greekSteps: greekSteps, ollamaProgress: ollamaProgress, localTraits: localTraits, toolModel: toolModel,
     LOCAL_DEFAULT: LOCAL_DEFAULT, localFocus: localFocus, localApps: localApps, leanTools: leanTools, estTokens: estTokens, localCut: localCut,

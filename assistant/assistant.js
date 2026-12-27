@@ -372,6 +372,12 @@
       "set.chainHow": "To add one, pick it above as the assistant, save its key and model, then pick your first choice again. It stays connected.",
       "set.ntHint": "For small models that can't call tools: orOS then searches your data itself before each message (with the same card asking what to share) and sends what you allow along with it. It can't prepare entries or change anything.",
       "set.tm": "Model for actions (optional)",
+      "set.acct": "Cloudflare account ID",
+      "set.modelsCfai": "{n} Workers AI models that can use tools. The list is fixed: the key is checked by Test the connection.",
+      "set.acctBad": "32 letters a–f and digits, from your Cloudflare account's overview page.",
+      "set.acctHint": "On dash.cloudflare.com, your account's overview page shows the Account ID (32 letters and digits). Workers AI answers no web page, so each message goes through your orOS relay ({host}), which passes it on and keeps nothing.",
+      "set.acctStrict": "Sensitive work is on: nothing goes through the relay, so Cloudflare Workers AI can't answer on this device.",
+      "set.keyHintCfai": "In Cloudflare: My Profile › API Tokens › Create Token › Custom token, with only Account › Workers AI › Read, for this account. Its free daily allowance is used first; past it Cloudflare stops answering until the next day (UTC), unless your account is on a paid plan. Your messages go to Cloudflare; don't use it for health, money or diary entries.",
       "set.tmHint": "When the model above can't use tools: a model on the same server, such as qwen3:8b, that answers only the messages that add or change something. You keep chatting with the model above and never switch.",
       "greek.hint": "Greek: two free models that work together on this computer. {chat} (Llama-Krikri 8B by the Athena Research Center's ILSP, made for Greek) chats and writes; {tools} prepares entries and changes. Ollama downloads them itself; nothing passes through orOS.",
       "greek.get": "Download and set up the Greek models (about {gb} GB)",
@@ -1247,6 +1253,12 @@
       "set.chainHow": "Για να προσθέσεις μία, διάλεξέ την παραπάνω ως βοηθό, αποθήκευσε κλειδί και μοντέλο και ξαναδιάλεξε την πρώτη σου επιλογή. Μένει συνδεδεμένη.",
       "set.ntHint": "Για μικρά μοντέλα που δεν καλούν εργαλεία: τότε το orOS ψάχνει μόνο του στα δεδομένα σου πριν από κάθε μήνυμα (με την ίδια κάρτα που ρωτά τι θα μοιραστείς) και στέλνει μαζί όσα επιτρέπεις. Δεν ετοιμάζει καταχωρήσεις και δεν αλλάζει τίποτα.",
       "set.tm": "Μοντέλο για ενέργειες (προαιρετικό)",
+      "set.acct": "Account ID του Cloudflare",
+      "set.modelsCfai": "{n} μοντέλα του Workers AI που χρησιμοποιούν εργαλεία. Η λίστα είναι σταθερή: το κλειδί το ελέγχει η Δοκιμή σύνδεσης.",
+      "set.acctBad": "32 γράμματα a–f και ψηφία, από τη σελίδα Overview του λογαριασμού σου στο Cloudflare.",
+      "set.acctHint": "Στο dash.cloudflare.com, η σελίδα Overview του λογαριασμού σου δείχνει το Account ID (32 γράμματα και ψηφία). Το Workers AI δεν απαντά σε ιστοσελίδες, γι' αυτό κάθε μήνυμα περνά από το relay του orOS ({host}), που το προωθεί και δεν κρατά τίποτα.",
+      "set.acctStrict": "Η Ευαίσθητη εργασία είναι ανοιχτή: τίποτα δεν περνά από το relay, άρα το Cloudflare Workers AI δεν απαντά σε αυτή τη συσκευή.",
+      "set.keyHintCfai": "Στο Cloudflare: My Profile › API Tokens › Create Token › Custom token, μόνο με Account › Workers AI › Read, για αυτόν τον λογαριασμό. Πρώτα ξοδεύεται η δωρεάν ημερήσια ποσότητα· μετά το Cloudflare σταματά να απαντά ως την επόμενη μέρα (UTC), εκτός αν ο λογαριασμός σου έχει πληρωμένο πλάνο. Τα μηνύματά σου πηγαίνουν στο Cloudflare· μην το χρησιμοποιείς για υγεία, χρήματα ή ημερολόγιο.",
       "set.tmHint": "Όταν το παραπάνω μοντέλο δεν χρησιμοποιεί εργαλεία: ένα μοντέλο στον ίδιο server, π.χ. qwen3:8b, που απαντά μόνο στα μηνύματα που προσθέτουν ή αλλάζουν κάτι. Συνεχίζεις να μιλάς με το παραπάνω μοντέλο, χωρίς εναλλαγές.",
       "greek.hint": "Ελληνικά: δύο δωρεάν μοντέλα που δουλεύουν μαζί σε αυτόν τον υπολογιστή. Το {chat} (Llama-Krikri 8B του Ινστιτούτου Επεξεργασίας του Λόγου, ΕΚ «Αθηνά», φτιαγμένο για τα ελληνικά) συζητά και γράφει· το {tools} ετοιμάζει καταχωρήσεις και αλλαγές. Το Ollama τα κατεβάζει μόνο του· τίποτα δεν περνά από το orOS.",
       "greek.get": "Λήψη και ρύθμιση των ελληνικών μοντέλων (περίπου {gb} GB)",
@@ -2065,11 +2077,15 @@
   function modelOf(pid) { return provConf(pid).model || (C.PROVIDERS[pid] && C.PROVIDERS[pid].model) || ""; }
   // The settings a call uses on this device: this computer's own local
   // AI may answer in place of a synced address that does not (AS-SYSAI 2).
-  function useConf(pid) { return C.localUse(pid, provConf(pid)); }
+  function useConf(pid) {
+    var pc = C.localUse(pid, provConf(pid));
+    // AS-CFAI: a relay service gets the relay's address for this call
+    return C.PROVIDERS[pid] && C.PROVIDERS[pid].relay ? C.withRelay(pid, pc, localStorage) : pc;
+  }
   function baseOf(pid) { return C.provBase(pid, useConf(pid)); }
   function setProvConf(pid, patch) {
     var cur = provConf(pid);
-    var next = { m: Math.max(Date.now(), cur.m + 1), base: cur.base, model: cur.model, vis: cur.vis ? 1 : 0, free: cur.free ? 1 : 0, kit: cur.kit || "", nt: cur.nt ? 1 : 0, fast: cur.fast ? 1 : 0, tm: cur.tm || "" };
+    var next = { m: Math.max(Date.now(), cur.m + 1), base: cur.base, model: cur.model, vis: cur.vis ? 1 : 0, free: cur.free ? 1 : 0, kit: cur.kit || "", nt: cur.nt ? 1 : 0, fast: cur.fast ? 1 : 0, tm: cur.tm || "", acct: cur.acct || "" };
     Object.keys(patch).forEach(function (k) { next[k] = patch[k]; });
     data.provs[pid] = next;
     saveData();
@@ -2498,6 +2514,7 @@
     if (C.PROVIDERS[pid].builtin) return builtinState() !== "none";
     if (C.PROVIDERS[pid].kind === "webllm") return wlState(modelOf(pid)) === "ok";
     if (C.PROVIDERS[pid].local) return !!baseOf(pid);
+    if (C.PROVIDERS[pid].relay && !baseOf(pid)) return false;    // AS-CFAI: account id and relay
     return !!(keyCache[pid] && keyCache[pid].key);
   }
   // Automatic order: every key and in-browser model state read once at
@@ -2548,7 +2565,7 @@
       if (p.key === "yes" && !(k && k.key)) throw new C.ProviderError("nokey");
       function send(o) {
         var pc = useConf(pid), tm = turnModel(pid);
-        var req = C.buildRequest(pid, { key: k && !pc.sys ? k.key : "", base: pc.base, model: tm || pc.model || modelOf(pid), vis: tm ? 0 : pc.vis, nt: tm ? 0 : pc.nt, fast: pc.fast }, msgs, o);
+        var req = C.buildRequest(pid, { key: k && !pc.sys ? k.key : "", base: pc.base, rl: pc.rl, acct: pc.acct, model: tm || pc.model || modelOf(pid), vis: tm ? 0 : pc.vis, nt: tm ? 0 : pc.nt, fast: pc.fast }, msgs, o);
         return fetch(req.url, {
           method: "POST", headers: req.headers, body: JSON.stringify(req.body), signal: signal,
           credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer"
@@ -12374,6 +12391,30 @@
         paintFb();
         }
       }
+      // AS-CFAI: the Cloudflare account the calls go to (32 hex
+      // characters); the relay the calls go through is shown under it.
+      if (P.relay) {
+        label(provBox, "as-acct", t("set.acct"));
+        var acct = el("input", "dlg-input");
+        acct.id = "as-acct";
+        acct.maxLength = 32;
+        acct.autocapitalize = "off";
+        acct.autocomplete = "off";
+        acct.spellcheck = false;
+        acct.inputMode = "text";
+        acct.placeholder = "0123456789abcdef0123456789abcdef";
+        acct.value = provConf(pid).acct || "";
+        acct.addEventListener("change", function () {
+          var v = acct.value.trim().toLowerCase();
+          if (v && !C.CFAI_ACCT.test(v)) { acct.setCustomValidity(t("set.acctBad")); acct.reportValidity(); return; }
+          acct.setCustomValidity("");
+          setProvConf(pid, { acct: v });
+          renderAll();
+        });
+        provBox.appendChild(acct);
+        var rl = C.relayFrom(localStorage);
+        provBox.appendChild(el("p", "dlg-hint", rl ? t("set.acctHint", { host: hostOf(rl) }) : t("set.acctStrict")));
+      }
       // Key
       label(provBox, "as-key", P.key === "opt" ? t("set.keyOpt") : t("set.key"));
       var status = el("p", "key-status");
@@ -12413,7 +12454,8 @@
         keyActs.appendChild(get);
       }
       provBox.appendChild(keyActs);
-      if (!P.local) provBox.appendChild(el("p", "dlg-hint", t(P.free ? "set.keyHintFree" : "set.keyHint", { host: hostOf(P.base), name: P.name })));
+      if (P.relay) provBox.appendChild(el("p", "dlg-hint", t("set.keyHintCfai")));
+      else if (!P.local) provBox.appendChild(el("p", "dlg-hint", t(P.free ? "set.keyHintFree" : "set.keyHint", { host: hostOf(P.base), name: P.name })));
       if (NOTE_PROVS[pid]) provBox.appendChild(el("p", "dlg-hint", t("set.note." + pid)));
       if (TRAIN_PROVS[pid] || P.free) provBox.appendChild(el("p", "dlg-hint train-note", t("set.trainFree", { name: P.name })));
       function drawKey() {
@@ -12533,6 +12575,13 @@
         return shown;
       }
       function loadModels() {
+        // AS-CFAI: the relay carries chat only, so the list is fixed
+        if (P.relay) {
+          models = C.CFAI_MODELS.map(function (m) { return { id: m.id, name: m.name }; });
+          fillModels();
+          mstat.textContent = t("set.modelsCfai", { n: models.length });
+          return;
+        }
         lm.disabled = true;
         mstat.classList.remove("err");
         mstat.textContent = t("set.modelsBusy");
