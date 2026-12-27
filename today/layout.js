@@ -108,13 +108,14 @@
     hours:    { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ25 the week's hourglass (Timesheet)
     boards:   { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ26 notice boards (Kanban)
     material: { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Λ28 ready material (Files)
+    routines: { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // AI-1 / CR-1: Claude's and the projects' routines (pause, once more at L)
     coupons: { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Πίνακας proposal 18 (BR-TODAY-87): the shop's active coupons and their use
     carts:   { kind: "tile", sizes: ["S", "M"], def: "S" },       // Πίνακας proposal 19 (BR-TODAY-87): abandoned carts, counts and value only
     autos:   { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // BR-TODAY-90: Automations runs of the last 7 days and the ones that went wrong
     notifs:  { kind: "tile", sizes: ["S", "M", "L"], def: "S" },  // BR-TODAY-90: the notification inbox by group (NOTIF-GRP), unread first
     bench:   { kind: "tile", sizes: ["M", "L", "F"], def: "L" }   // BENCH-1 (village list Λ16, Writer Λ49): Studio, Montage, Layout and Writer work in progress + the music shelf
   };
-  var VILLAGE = ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material"];
+  var VILLAGE = ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material", "routines"];
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
   // data (today/ext.js). The sizes it offers come with its
@@ -889,7 +890,7 @@
     glance: ["work", "life"], usage: ["work", "life"], ship: ["shop"], sites: ["shop", "work"], rs: ["money", "shop"], bill: ["money", "work"], pre: ["shop"], runout: ["shop"], daily: ["shop", "money"], tax: ["money", "work"], sync: ["work", "life"], gatechg: ["work"], returns: ["shop"], consign: ["shop", "money"], mailcli: ["work"], news: ["work", "shop"], pubplan: ["work", "shop"], recent: ["work"], renew: ["money", "life"], report: ["money", "work", "shop"], coupons: ["shop"], carts: ["shop"], bench: ["work"], autos: ["work"], notifs: ["work", "life"],
     listen: ["work"], devices: ["work"], gateok: ["work"], gig: ["work"], posts: ["work", "shop"], press: ["work", "shop"],
     releases: ["work"], roads: ["work"], prs: ["work"], shopgate: ["shop", "work"], rest: ["life"], fridge: ["work", "life"],
-    hours: ["work"], boards: ["work"], material: ["work"]
+    hours: ["work"], boards: ["work"], material: ["work"], routines: ["work"]
   };
   // Πίνακας W26: the number row joins a saved layout once, under
   // Attention (today.js keeps the "once" on the device).

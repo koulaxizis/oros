@@ -627,9 +627,11 @@
       "hp.both": "Both",
       "hp.assistant": "Assistant only",
       "hp.claude": "Claude only",
+      "hp.first": "Claude first",
       "hp.now.both": "The Assistant and Claude both help. Claude sees only the apps you allow in orOS Gate below.",
       "hp.now.assistant": "Only the Assistant helps. orOS Gate is off on all your devices, so Claude cannot read or change anything in orOS.",
       "hp.now.claude": "Only Claude helps. The Assistant leaves the menu, and its buttons and shortcuts open Claude instead (Claude desktop when it is installed here, else claude.ai), with your question copied to paste. Turn on orOS Gate below so Claude can see the apps you allow.",
+      "hp.now.first": "Claude first. Every ask (Ctrl+Alt+Shift+A, the menu search, Ask the AI in the right-click menu, the Ask buttons in apps) opens Claude instead (Claude desktop when it is installed here, the Claude app on Android, else claude.ai), with your question copied to paste. The Assistant stays in the menu for when you open it yourself, with your own service. Turn on orOS Gate below so Claude can see the apps you allow.",
       "hp.sure": "This turns orOS Gate off on all your devices, and Claude loses access to your orOS at once. The connector stays in your Claude account until you remove it there.",
       "hp.sure.yes": "Turn off orOS Gate",
       "hp.sure.no": "Cancel",
@@ -2540,9 +2542,11 @@
       "hp.both": "Και οι δύο",
       "hp.assistant": "Μόνο ο Βοηθός",
       "hp.claude": "Μόνο ο Claude",
+      "hp.first": "Πρώτα ο Claude",
       "hp.now.both": "Βοηθούν και ο Βοηθός και ο Claude. Ο Claude βλέπει μόνο τις εφαρμογές που επιτρέπεις στο orOS Gate παρακάτω.",
       "hp.now.assistant": "Βοηθά μόνο ο Βοηθός. Το orOS Gate είναι κλειστό σε όλες τις συσκευές σου, οπότε ο Claude δεν μπορεί να διαβάσει ή να αλλάξει τίποτα στο orOS.",
       "hp.now.claude": "Βοηθά μόνο ο Claude. Ο Βοηθός φεύγει από το μενού, και τα κουμπιά και οι συντομεύσεις του ανοίγουν τον Claude (το Claude desktop αν είναι εγκατεστημένο εδώ, αλλιώς το claude.ai), με την ερώτησή σου αντιγραμμένη για επικόλληση. Άνοιξε το orOS Gate παρακάτω για να βλέπει ο Claude τις εφαρμογές που επιτρέπεις.",
+      "hp.now.first": "Πρώτα ο Claude. Κάθε ερώτηση (Ctrl+Alt+Shift+A, η αναζήτηση του μενού, το «Ζήτα από το AI να…» στο δεξί κλικ, τα κουμπιά ερώτησης στις εφαρμογές) ανοίγει τον Claude (το Claude desktop αν είναι εγκατεστημένο εδώ, την εφαρμογή Claude στο Android, αλλιώς το claude.ai), με την ερώτησή σου αντιγραμμένη για επικόλληση. Ο Βοηθός μένει στο μενού για όταν τον ανοίγεις εσύ, με τη δική σου υπηρεσία. Άνοιξε το orOS Gate παρακάτω για να βλέπει ο Claude τις εφαρμογές που επιτρέπεις.",
       "hp.sure": "Έτσι κλείνει το orOS Gate σε όλες τις συσκευές σου και ο Claude χάνει αμέσως την πρόσβαση στο orOS σου. Ο connector μένει στον λογαριασμό σου στο Claude μέχρι να τον αφαιρέσεις από εκεί.",
       "hp.sure.yes": "Κλείσε το orOS Gate",
       "hp.sure.no": "Άκυρο",
@@ -4324,7 +4328,7 @@
     t: t, langOf: langOf, isSection: isSection, resolve: resolve, partOf: partOf, sectionOf: sectionOf, scopeOf: scopeOf,
     hourLabel: hourLabel, quietValue: quietValue, readQuiet: readQuiet,
     intervalLabel: intervalLabel, syncState: syncState, fold: fold, menuGroups: menuGroups, gateFilter: gateFilter, gateBulk: gateBulk,
-    claudeDesk: claudeDesk, CLAUDE_WEB: CLAUDE_WEB, CLAUDE_DL: CLAUDE_DL, HELPER_OPTS: ["both", "assistant", "claude"],
+    claudeDesk: claudeDesk, CLAUDE_WEB: CLAUDE_WEB, CLAUDE_DL: CLAUDE_DL, HELPER_OPTS: ["both", "first", "assistant", "claude"],
     findItem: findItem, findSettings: findSettings
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

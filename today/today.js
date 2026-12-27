@@ -1063,6 +1063,18 @@
       }
     } catch (e) {}
   })();
+  // AI-1 / CR-1 (Chris 2026-12-27): Routines joins a saved layout once,
+  // after Ready material (a card with nothing to show stays hidden).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-routines")) return;
+      localStorage.setItem("oros-today-routines", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["routines"], ["material", "boards", "sync"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας proposal 22: Bookstore consignments joins a saved layout
   // once, after Runs out soon.
   (function () {
