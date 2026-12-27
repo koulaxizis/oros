@@ -6736,6 +6736,22 @@
       return JSON.parse(JSON.stringify(groups || []));
     });
   };
+  // DOCS-ASK E3: passages of Files › Archive documents that answer q,
+  // each with its page (files/search.js passages; private and Sensitive
+  // documents are never read). For the Assistant's doc_passages (only
+  // with Claude) and orOS Gate. Never while Files is locked (APPLOCK-1).
+  window.orosDocsPassages = function (q, opts) {
+    var S = window.orosSearch;
+    if (!S || appLockSet("files")) return Promise.resolve([]);
+    var apps = searchApps().filter(function (a) { return a.id === "files"; });
+    if (!apps.length) return Promise.resolve([]);
+    if (!searchReader) searchReader = S.makeReader(localStorage);
+    return S.load(apps, APP_VERSION).then(function () {
+      var pv = (window.orosSearchProviders || []).filter(function (x) { return x && x.id === "files"; })[0];
+      if (!pv || typeof pv.passages !== "function") return [];
+      return pv.passages({ lang: langBase(), code: state.lang, readJSON: searchReader, v: APP_VERSION }, String(q || ""), opts || {});
+    }).then(function (l) { return JSON.parse(JSON.stringify(Array.isArray(l) ? l : [])); }, function () { return []; });
+  };
   // AS-RB2 (Chris 2026-11-27, «Οι κάρτες εφαρμόστηκαν, δεν ξέρω γιατί
   // δεν έφυγαν»): an app's report for an Assistant card (rb[key]) is also
   // kept on this device (localStorage "oros-assist-rb", never synced, 7

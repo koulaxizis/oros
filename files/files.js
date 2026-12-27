@@ -11868,7 +11868,10 @@
     if (CORE.isTrashPath(p)) { openView("trash"); return; }
     if (t.dir) { navigate(p); return; }
     navigate(p.slice(0, p.lastIndexOf("/")) || ROOT);
-    openPreview(p);
+    // DOCS-ASK E3: { path, page } (a passage the Assistant cited) opens
+    // a PDF at that page (openBookPreview keeps it to 2–100000).
+    var pg = Number(t.page);
+    openPreview(p, null, isFinite(pg) && pg > 1 ? { page: Math.floor(pg) } : undefined);
   }
   window.__orosOpenAt = openSearchTarget;
 
