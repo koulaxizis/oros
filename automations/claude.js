@@ -33,7 +33,7 @@
 (function (root) {
   "use strict";
 
-  var DIR = "Claude/Κοινό/routines";
+  var DIR = "Claude/Κοινό/routines";   // i18n-inline-ok: the shared folder's real name on the orOS disk, never shown as text
   var RUNS = DIR + "/runs", CONTROL = DIR + "/control.json";
   var OUTS = ["clean", "findings", "failed", "stopped", "paused", "skipped"];
   var LATE_MS = 6 * 3600000;            // past its next run by this much: late
