@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.43.00: orOS Gate: οι αλλαγές ετικετών σε περιμένουν</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.43.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate: οι αλλαγές ετικετών σε περιμένουν.&lt;/b&gt; Όταν ο Claude ζητά να βάλει ετικέτες και δεν απαντάς αμέσως, η αλλαγή περιμένει στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › orOS Gate › Εγκρίσεις σε αναμονή › Ετικέτες, αντί να χάνεται. Ο Claude μαθαίνει ότι περιμένει την Έγκρισή σου, όχι ότι θα σβηστεί κάτι. Η Έγκριση βάζει μόνο τις ετικέτες που ζήτησε ο Claude.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Gate: σταθερότερα refs.&lt;/b&gt; Ένα στοιχείο κρατά το ίδιο ref κάθε φορά που ο Claude διαβάζει τη σύνοψη μιας εφαρμογής, ώστε οι επόμενες αλλαγές του να το βρίσκουν. Οι μεγάλες λίστες (π.χ. όλες οι σελίδες των Σημειώσεων) έρχονται ανά 200.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.43.00: orOS Gate: οι αλλαγές ετικετών σε περιμένουν. orOS Gate: σταθερότερα refs: Ένα στοιχείο κρατά το ίδιο ref κάθε φορά που ο Claude διαβάζει τη σύνοψη μιας εφαρμογής, ώστε οι επόμενες αλλαγές του να το βρίσκουν. Οι μεγάλες λίστες (π.χ. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.42.00: Πρώτα ο Claude</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.42.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: λιγότερα email αντί για διαγραφή.&lt;/b&gt; Η σελίδα διαγραφής κάθε τεύχους δίνει τώρα και τα &lt;code&gt;Το πολύ ένα τον μήνα&lt;/code&gt; και &lt;code&gt;Παύση για 3 μήνες&lt;/code&gt;. Η διαγραφή μένει ένα πάτημα μακριά και δουλεύει όπως πάντα. Όποιος διαλέξει ένα τον μήνα παίρνει μόνο το πρώτο τεύχος κάθε μήνα· όποιος είναι σε παύση δεν παίρνει τίποτα μέχρι να τελειώσει. Η επιλογή του φαίνεται στην καρτέλα του. Δες [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.18.00: Newsletter: λιγότερα email αντί για διαγραφή: Η σελίδα διαγραφής κάθε τεύχους δίνει τώρα και τα «Το πολύ ένα τον μήνα» και «Παύση για 3 μήνες». Η διαγραφή μένει ένα πάτημα μακριά και δουλεύει όπως πάντα. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.17.00: Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.17.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή.&lt;/b&gt; Όταν η Έκδοση έχει βιβλία με ενιαία τιμή, ο &lt;code&gt;Έλεγχος πριν την αποστολή&lt;/code&gt; προειδοποιεί αν ένα προϊόν του τεύχους κοστίζει λιγότερο από την κατώτερη τιμή που επιτρέπει ο νόμος, ή αν ένα κουπόνι δίνει πάνω από 10% έκπτωση. Τίποτα δεν μπλοκάρεται: αποφασίζεις εσύ. Δες [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.17.00: Newsletter: προειδοποίηση πριν φύγει βιβλίο κάτω από την ενιαία τιμή: Όταν η Έκδοση έχει βιβλία με ενιαία τιμή, ο «Έλεγχος πριν την αποστολή» προειδοποιεί αν ένα προϊόν του τεύχους κοστίζει λιγότερο από την κατώτερη τιμή που επιτρέπει ο… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

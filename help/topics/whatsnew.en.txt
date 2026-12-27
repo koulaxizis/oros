@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.43.00
+- **orOS Gate: label changes wait for you.** When Claude asks to add labels and you don't answer at once, the change waits in Settings › Connected services › orOS Gate › Waiting approvals › Labels instead of being dropped, and Claude is told it waits for your Approve, not that something would be deleted. Approve only adds the labels Claude asked for.
+- **orOS Gate: steadier item refs.** An item keeps the same ref every time Claude reads an app's summary, so Claude's next changes still find it, and long lists (for example every page of Notes) come 200 at a time.
+
 ## Version 11.42.00
 - **Claude first.** Settings › Connected services has a new choice for how orOS asks AI: "Claude first" sends every ask to your Claude (copied, ready to paste, or the Claude app on Android), and the Assistant stays in the menu for when you open it. The choice syncs to your devices.
 - **Automations: Claude's routines.** When Claude runs routines for you, Automations lists them with their schedule and last run, read from Claude's folder. You can pause one or ask for an extra run; Claude sees it on its next run. The Dashboard has a Routines card too.

@@ -5465,7 +5465,7 @@
               if (x.n === "edit_in_app" && !res.ok && askLast === "none" && editRemoves(x.a)) {
                 res = { ok: false, c: "Asked on the device and nobody answered. A queued change that removes things is never run twice, so it is not kept: check the document (read_in_app) and send it again if it is still needed." };
               }
-              else if ((x.n === "files_delete" || x.n === "local_folders_request" || x.n === "claude_folders_request" || ((x.n === "edit_in_app" || core.lblAsk(x.n, x.a)) && !res.ok)) && askLast === "none") { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // asked, nobody answered (GATE-LBL: labels too)
+              else if (((x.n === "files_delete" || x.n === "local_folders_request" || x.n === "claude_folders_request" || (x.n === "edit_in_app" && !res.ok)) && askLast === "none") || (core.lblAsk(x.n, x.a) && !res.ok && lblHeld(res))) { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // asked, nobody answered (GATE-LBL: labels too)
               delete cqHeld[it.id];
               var entry = { t: Date.now(), n: String(x.n).slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0, q: 1 };
               if (res.u) entry.u = res.u;
@@ -7126,7 +7126,7 @@
       lbAsked = nl.length > 0;
       var lbAsk = nl.length ? askLabels({ app: names.kanban || "Kanban", make: nl }) : Promise.resolve(true);
       return lbAsk.then(function (lyes) {
-        if (!lyes) return { ok: false, c: askLast === "none" ? "The new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + " need the owner's yes on the device, and nobody answered there yet; nothing was changed." : "The owner did not approve the new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + "; nothing was changed." };
+        if (!lyes) return { ok: false, c: lyes === 0 ? "The new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + " need the owner's yes on the device, and nobody answered there yet; nothing was changed." : "The owner did not approve the new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + "; nothing was changed." };
         // KB-SUBDEL: removing subtasks is a deletion: always the owner's Delete here first
         var nr = Array.isArray(r.removed) ? r.removed.length : 0;
         if (!nr) return kbSave(r);
@@ -7192,6 +7192,10 @@
   // (preLb) is not asked again. askLast as askDelete: "none" = nobody at
   // this screen or no answer in 20 s (the call then waits in the list).
   var preLb = 0;
+  // GATE-LBL-HOLD: a labels call whose own question nobody answered: its
+  // answer says so (LBL_NONE in the Assistant's and Kanban's texts)
+  var LBL_NONE = "nobody answered there yet";
+  function lblHeld(res) { return !!(res && !res.ok && typeof res.c === "string" && res.c.indexOf(LBL_NONE) >= 0); }
   function askLabels(o) {
     o = isObj(o) ? o : {};
     var mk = (Array.isArray(o.make) ? o.make : []).filter(function (x) { return typeof x === "string" && x; }).slice(0, 20);
@@ -7201,7 +7205,13 @@
     if (preLb) { preLb = 0; askLast = "yes"; return Promise.resolve(true); }
     return new Promise(function (ok) {
       var settled = false, wrap = null;
-      function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
+      // GATE-LBL-HOLD (Koulaxizis 2026-12-27, 11 of 13 label batches lost):
+      // askLast is shared by every call on this device, and a call that came
+      // in meanwhile (callRun clears it) or another question answered "yes"
+      // overwrote it before this call was judged, so an unanswered question
+      // was taken as a refusal and dropped. "none" now resolves 0, this
+      // question's own answer; false stays the owner's "no".
+      function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(how === "none" ? 0 : v); }
       if (away() || document.visibilityState !== "visible" || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
       var body = [];
       if (mk.length) body.push(tr("gate.lbl.make").replace("{app}", app).replace("{names}", mk.map(function (x) { return "\u201c" + x.slice(0, 40) + "\u201d"; }).join(", ")));
@@ -8435,7 +8445,7 @@
       // GATE-YES (inbox 2026-12-21: three files_delete refused at once with
       // "owner did not confirm", no question seen): a file deletion the
       // device could not ask about waits in the approvals list too
-      if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app" || q.n === "files_delete" || core.lblAsk(q.n, q.a))) {   // TRAY-3: Layout's removals too; GATE-LBL: labels
+      if (res && !res.ok && ((askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app" || q.n === "files_delete")) || (core.lblAsk(q.n, q.a) && lblHeld(res)))) {   // TRAY-3: Layout's removals too; GATE-LBL: labels
         try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "__held" })); } catch (e) {}
         return;
       }
