@@ -52,6 +52,23 @@
       return r && r.v === 1 && (r.level === "on" || r.level === "hard") ? r.level : "off";
     } catch (e) { return "off"; }
   }
+  // RELAY-MAKERS (core.js makersUrl): without a relay of one's own,
+  // the makers' own feeds go through orOS's shared relay.
+  var SHARED = "https://oros-mail-relay.koulaxizis.workers.dev";   // = shell.js RELAY_SHARED
+  function sharedRelay() {
+    try {
+      var R = root.orosRelay || (root.parent && root.parent !== root ? root.parent.orosRelay : null);
+      if (R && typeof R.SHARED === "string" && C.normRelayUrl(R.SHARED)) return C.normRelayUrl(R.SHARED);
+    } catch (e) {}
+    return SHARED;
+  }
+  function makersOpts(opts) {
+    var o = {};
+    Object.keys(opts || {}).forEach(function (k) { o[k] = opts[k]; });
+    o.relay = sharedRelay();
+    return o;
+  }
+  function viaMakers(url, opts) { return !relayUrl(opts) && C.makersUrl(url); }
   function relayAvailable(opts) { return strictLevel() === "off" && !!relayUrl(opts); }
   function online() { return !root.navigator || root.navigator.onLine !== false; }
 
@@ -129,7 +146,7 @@
     var first = opts.via === "relay" ? Promise.reject(new FetchError("cors")) : direct(url, opts);
     return first.then(function (r) { r.via = "direct"; return r; }, function (e) {
       if (e.code !== "cors") throw e;
-      return relay([{ url: url }], opts).then(function (list) {
+      return relay([{ url: url }], viaMakers(url, opts) ? makersOpts(opts) : opts).then(function (list) {
         var r = list[0];
         if (r.err) throw new FetchError(r.err);
         r.via = "relay";
@@ -168,11 +185,14 @@
     for (var k = 0; k < PARALLEL; k++) ws.push(worker());
     return Promise.all(ws).then(function () {
       toRelay.sort(function (a, b) { return a - b; });
-      var chunks = [];
-      for (var j = 0; j < toRelay.length; j += BATCH) chunks.push(toRelay.slice(j, j + BATCH));
-      return chunks.reduce(function (p, chunk) {
+      var chunks = [], mk = toRelay.filter(function (i) { return viaMakers(reqs[i].url, opts); });
+      var rest = toRelay.filter(function (i) { return mk.indexOf(i) < 0; });
+      for (var j = 0; j < rest.length; j += BATCH) chunks.push({ ids: rest.slice(j, j + BATCH), opts: opts });
+      for (var j2 = 0; j2 < mk.length; j2 += BATCH) chunks.push({ ids: mk.slice(j2, j2 + BATCH), opts: makersOpts(opts) });
+      return chunks.reduce(function (p, ch) {
+        var chunk = ch.ids;
         return p.then(function () {
-          return relay(chunk.map(function (i) { return reqs[i]; }), opts).then(function (res) {
+          return relay(chunk.map(function (i) { return reqs[i]; }), ch.opts).then(function (res) {
             chunk.forEach(function (i, n) { answer(i, res[n], "relay"); });
           }, function (e) {
             chunk.forEach(function (i) { answer(i, { err: e.code || "relay" }, "relay"); });

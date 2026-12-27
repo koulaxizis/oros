@@ -156,6 +156,7 @@ The assistant can also add a whole list at once, on one card with a tick on each
 - [Wiki](app:wiki): new articles with their text ("write a Wiki article about watering tomatoes"), in the wiki you name (or your only one). A title the wiki already has is changed instead, not added twice.
 - [Flashcards](app:flashcards): new cards: front and back, both ways, or a gap text like {{c1::Athens}} is the capital; in a deck you already have, with tags. They go into the assistant's own notes file, so nothing of yours is overwritten.
 - [Split](app:split): a shared expense in one of your groups, split equally ("I paid 60 for dinner in Naxos"), paid by you unless you say who, between everyone unless you name the people. Uneven splits, several payers and other currencies are done in Split.
+- [Reader](app:feeds): a feed to follow, by its address ("follow https://nulljsfx.tech/whatsnew/en.xml in Reader"), with a name and one of your Reader folders if you like. An address you already follow is left as it is; Reader reads the new feed on its next check.
 Only your own garage, garden and pet book get these; a household's shared one is changed in the app. Something that looks like one already there starts unticked, and `Undo` doesn't take back a habit you ticked, a plant you watered or a title you logged progress on since.
 
 ## Wiki articles, Reader, Podcasts and Stock

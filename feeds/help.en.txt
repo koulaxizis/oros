@@ -2,9 +2,20 @@
 Reader follows news sites, blogs and channels through their RSS, Atom or JSON feeds. Articles arrive in one place, stay readable offline, and what you've read syncs across your devices.
 
 ## Getting started
-Press `Add a feed` and type a site or feed address, even a YouTube channel, then `Find`. Reader looks for the feeds itself, including those of YouTube, Reddit, Mastodon and GitHub. Pick one under `Feeds found`, choose a `Folder` if you like, and press `Subscribe`.
+Press `Add a feed` and type a site or feed address, even a YouTube channel, then `Find`. Reader looks for the feeds itself, including those of YouTube, Reddit, Mastodon, Bluesky, Lemmy, PeerTube, Pixelfed, Tumblr, Substack and GitHub. Pick one under `Feeds found`, choose a `Folder` if you like, and press `Subscribe`.
+
+## A page without a feed
+Type the page's address in `Add a feed` and press `Feed from a page without one`. Reader reads the page and shows the lists of links it found, each with its first titles: pick the one that holds the articles and press `Subscribe`; from then on every new link in that list arrives as an article. Or pick `Tell me when this page changes`: each change of the page becomes an article that shows what was added and what was removed (menus, header and footer are left out). The pattern is kept in the feed's address, so it syncs like any feed; the site sees only an ordinary visit.
+
+## Telegram, YouTube and social networks
+- Telegram: type a public channel's address (t.me/name). Reader reads the channel's public page: no account, no app, the last 20 or so posts.
+- YouTube: a channel's address, its @name, a video or a playlist. For a channel you get three choices: `All videos`, `Without Shorts` and `Shorts only`.
+- Facebook, Instagram, X, Threads, TikTok, LinkedIn and Patreon give no feeds. Set your own RSSHub or RSS-Bridge (free, open source; run it yourself or pick an instance you trust) in `Settings` › `Social networks (RSSHub or RSS-Bridge)` and press `Check`. Then add the page as usual: Reader asks your bridge for its feed and marks it `Through your bridge`. orOS keeps only the address and never signs in anywhere.
+- A bridge on your own computer or network: in the browser it answers only when it allows other sites (RSSHub: set `ALLOW_ORIGIN`); installed orOS reaches it directly.
 
 Moving from another reader? Use `Import from another reader (OPML)`, or `Import from FreshRSS or Miniflux` to bring your subscriptions, starred articles and what you have read straight from your own server. Newsletters you get by email can come in too: see Newsletters from Mail below.
+
+Reader starts with the folder `From the orOS makers`: the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark (and, in Greek, koulaxizis.gr and Γλαρόλυκοι), in your language where the project has it, each feed with its language (EN or EL) in its name. Unsubscribe from any of them, or delete the folder, and they stay gone on all your devices; `Settings` › `Add the orOS makers' feeds` brings them back. These feeds, and any feed of the makers' own sites, come through orOS's relay even when you have not set a relay of your own.
 
 ## Read
 - The side panel has `All articles`, `Starred`, `Read later`, your folders and feeds with unread counts, and your tags and watched words. On a phone, open it with the menu button.
@@ -41,7 +52,7 @@ In `Settings` › `From FreshRSS or Miniflux…`, pick your reader and type your
 If your server does not allow this (a browser page needs it to send CORS headers, and it must be on https), export your subscriptions as OPML and your starred articles as JSON from your reader, then use `Import OPML` and `Import starred articles (JSON)` in `Settings`.
 
 ## Settings
-`Settings` sets how often to `Check for new articles`, the order, list style, text size and width, pictures, `Mark as read while scrolling the list`, `Show a story that two feeds carry only once`, and shows the relay with `Change in Settings`.
+`Settings` sets how often to `Check for new articles`, the order, list style, text size and width, pictures, `Mark as read while scrolling the list`, `Show a story that two feeds carry only once`, your RSSHub or RSS-Bridge, and shows the relay with `Change in Settings`.
 
 ## YouTube subscriptions
 `Settings` › `YouTube subscriptions` brings the YouTube channels you subscribe to into the Reader, once. Sign in to Google in the small window; orOS reads your subscriptions (read only) and gives the access back to Google right away: nothing is kept, and nothing changes at YouTube. Tick the channels you want (all start ticked) and press `Subscribe`; with `Put them in a folder named “YouTube”` they go into that folder. The message that follows has `Undo`.

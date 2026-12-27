@@ -190,6 +190,7 @@ Control Studio's mixer and transport from a tablet or phone while the sound play
 - `Add to Music` makes the same file in the chosen format, puts it in the Music folder on the orOS disk and plays it in Music.
 - `Send to an app…` does the same and then opens `Send to an app`: send the file to Transfer, Mail or another app of yours.
 - `Make a ringtone` turns the notes of the instrument tracks (not the drum kit) into a one-voice melody and opens it in Ringtone Composer: where notes overlap the highest one wins, and you press `Import` there to keep it.
+- Claude, through orOS Gate (`studio_export`), can export a project the same way into one of Claude's folders: WAV, FLAC, MP3 or Opus, through the project's own effects. An MP3 can carry the markers as chapters, with its bitrate and mono, or be the podcast episode's own file (its tags, cover and chapters). The export keeps going while the orOS window is behind others or in the tray. Your switches for Studio and Files decide whether Claude may do it, and the project does not change.
 
 ## Loudness
 `LUFS` on the master strip (or `Loudness…` in the export window, on a phone) opens the loudness meter. It measures by EBU R128 (ITU BS.1770), the same way as NULL Loudness Meter, on what the master sends to the speakers.
@@ -375,6 +376,7 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 
 ## Templates and macros
 - `Save as track template…` in a track's settings keeps the track (a folder with all its tracks) with its effects, sends among them, sidechain keys, instrument, colour and routing, without clips or automation. In `Add a track` the template's tracks go in at the bottom under `From a template`.
+- `Demo songs:` in `Projects` opens one of three short songs (trap, Greek laïko, ambient) as a new project, to listen to, take apart and change. They use only NULL JSFX instruments. Music made in orOS Studio with NULL JSFX; the songs are under CC BY-NC-SA 4.0, not MIT: change and share them freely, with credit, but not for money.
 - `Save as project template…` in `Projects` keeps the open song's tracks, master effects, tempo, beats in a bar, key and regions; `New from a template:` starts a new song from it. Templates sync to your other devices like the songs.
 - `Macros` on the transport bar keeps rows of commands that run as one step (one Undo takes it all back): REAPER's custom actions, Cubase's macros. `New macro` builds one step by step: pick a `Command` (clips, tracks, effects, sends, automation, a new track or one from a template, project, section, another macro) and fill only what should change. `@sel` in tracks or clips means what is selected when it runs.
 - The Assistant can run a macro and add a track template by name: they are listed in the song's outline.
