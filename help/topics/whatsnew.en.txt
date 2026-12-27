@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.36.01
+- **Claude with orOS behind other windows.** A Studio import, a Layout change or another task Claude sends through orOS Gate to an orOS window that is not on screen now gets 45 seconds instead of 25, and a file Claude has just written counts as there even before your copy has it, so the task waits instead of being refused.
+
 ## Version 11.36.00
 - **Play every game with a controller.** Xbox, PlayStation, 8BitDo and most USB or Bluetooth pads work in all 51 games: D-pad or stick, A, B, X, Y, LB/RB and Start. Game Center › On this device can switch it off.
 - **Colour-blind-safe colours in the games.** A switch in Game Center gives Bubble Shooter, Tetris, Flow, Simon, Connect 4 and Dots and Boxes colours that red-green and blue-yellow colour blindness can tell apart; Wordle starts in high contrast (its high-contrast colours work again).
