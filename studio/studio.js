@@ -5121,7 +5121,7 @@
   // Studio on a phone: pads and steps over the same project. Pocket keeps
   // its grid on project.pk and writes the chain of patterns as MIDI clips
   // (clip.pk = the letter) on its drum track; every change is one edit.
-  var Pocket = null;
+  var Pocket = null, pocketRender = null;
   function pocketTrack(kit, name) {
     var tr = addTrack(name || kit, "drums");
     if (!tr) return null;
@@ -5212,6 +5212,9 @@
         });
       }
       put("projects", Object.assign({}, proj, { pk: x }));
+      // P3: the knobs are NULL JSFX effects at the end of the drum track's chain
+      var fxw = C.normFx(PC.withFx(tr.fx, x.fx));
+      if (JSON.stringify(fxw) !== JSON.stringify(tr.fx || [])) { put("tracks", Object.assign({}, tr, { fx: fxw })); tr = C.find(data, "tracks", tr.id); }
       pocketClips(tr, PC.clips(x, proj.bpm));
       if (cgt) {
         var keep = {};
@@ -5272,6 +5275,14 @@
         // C1: NULL Changes on the page (no worklet): its script, and the host that runs it
         nullFx: function (id) { return FX ? FX.meta(id) : Promise.reject(new Error("fx")); },
         nullHost: function () { return window.NULLFXHost && window.NULLRT ? { H: window.NULLFXHost, R: window.NULLRT } : null; },
+        // P3: renders NULL JSFX effects into buffers in a Web Worker (nullfx/runtime/null-render.js)
+        renderer: function () {
+          if (pocketRender) return Promise.resolve(pocketRender);
+          return lazyScript("nullfx/runtime/null-render.js", "NULLRender").then(function (R) {
+            if (!pocketRender) pocketRender = new R.Worker(new URL("nullfx/", location.href).href);
+            return pocketRender;
+          });
+        },
         setKeysSound: function (tid, sound) {
           var tr = C.find(data, "tracks", tid), preset = window.StudioPocketCore.SOUNDS.indexOf(sound) >= 0;
           if (!tr) return;

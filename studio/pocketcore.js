@@ -20,7 +20,9 @@
 //               v: [[bass or -1, chord pitches...]] (what NULL Changes plays for steps 1..8),
 //               c: { a: "1...2..." } (the chord that starts on each step),
 //               l: { a: [[step, pitch, steps, strength]] } (the lead),
-//               x: ["a"] (patterns whose chords the full Studio changed: left as they are) } } (C1, C2)
+//               x: ["a"] (patterns whose chords the full Studio changed: left as they are) },  (C1, C2)
+//         fx: { f: filter -100..100, d: drive, e: echo, r: space 0..100 } } (P3 knobs: NULL JSFX
+//               effects at the end of the drum track's chain, see fxChain)
 // A pattern is one string per drum key, one character per sixteenth
 // step: "." is silent, "1".."9" a hit at that strength (VEL). Small on
 // purpose: a project row keeps it within an older Studio's 8000
@@ -50,7 +52,9 @@
   var CG_LANE_RE = /^[.1-8]{1,32}$/;
   var MAX_LEAD = 32;                                         // lead notes in one pattern
   var CG_SET = { k: [0, 11, 0], md: [0, 1, 0], pr: [0, 9, 0], sd: [1, 999, 1], n: [2, 8, 4], bs: [0, 2, 1] };
-  var CG_VEL = 90;                         // notes of the keys in one pattern                            // a hit lasts this part of its step (drums ring out anyway)
+  var CG_VEL = 90;
+  var FX_KNOBS = { f: [-100, 100], d: [0, 100], e: [0, 100], r: [0, 100] };
+  var FX_U = { f: "fpkfilter", d: "fpkdrive0", e: "fpkecho00", r: "fpkspace0" };   // the slots Pocket owns                         // notes of the keys in one pattern                            // a hit lasts this part of its step (drums ring out anyway)
 
   function isNum(n) { return typeof n === "number" && isFinite(n); }
   function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
@@ -144,6 +148,11 @@
         if (Array.isArray(q) && q.length === 2 && SRC_RE.test(q[0]) && isNum(q[1])) tk[K(l)] = [q[0], clamp(Math.round(q[1]), 0, 2000)];
       });
       if (Object.keys(tk).length) o.tk = tk;
+    }
+    if (x.fx && typeof x.fx === "object") {
+      var fx = {};
+      Object.keys(FX_KNOBS).forEach(function (k) { var r = FX_KNOBS[k], v = x.fx[k]; if (isNum(v) && Math.round(v) !== 0) fx[k] = clamp(Math.round(v), r[0], r[1]); });
+      if (Object.keys(fx).length) o.fx = fx;
     }
     if (Array.isArray(x.ch)) {
       var ch = x.ch.filter(okLetter).slice(0, MAX_CHAIN);
@@ -363,6 +372,35 @@
     return PC_NAMES[root] + q;
   }
 
+  // ---- the knobs (P3): four NULL JSFX effects on the drum track, a knob at 0 leaves its effect out ----
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function fxChain(fx) {
+    fx = fx || {};
+    var out = [];
+    if (fx.f) out.push({ u: FX_U.f, id: "dj_filter", s: { 1: fx.f } });
+    if (fx.d) out.push({ u: FX_U.d, id: "saturation", s: { 1: fx.d, 3: r1(Math.min(100, 30 + fx.d * 0.7)), 6: r1(-fx.d * 0.06) } });
+    if (fx.e) out.push({ u: FX_U.e, id: "delay", s: { 2: r1(20 + fx.e * 0.5), 3: r1(fx.e * 0.45), 4: 1, 5: 1, 8: 8000 } });
+    if (fx.r) out.push({ u: FX_U.r, id: "reverb", s: { 1: r1(40 + fx.r * 0.5), 2: r1(35 + fx.r * 0.4), 4: r1(fx.r * 0.45) } });
+    return out;
+  }
+  function setFx(pk, k, v) {
+    if (!FX_KNOBS[k]) return pk;
+    var o = copy(pk);
+    o.fx = Object.assign({}, o.fx || {});
+    o.fx[k] = v;
+    return norm(o);
+  }
+  // a track's chain with Pocket's slots as the knobs say: the person's own effects stay where they are
+  function withFx(items, fx) {
+    var mine = {};
+    Object.keys(FX_U).forEach(function (k) { mine[FX_U[k]] = 1; });
+    var old = {};
+    (items || []).forEach(function (x) { if (mine[x.u]) old[x.u] = x; });
+    return (items || []).filter(function (x) { return !mine[x.u]; }).concat(fxChain(fx).map(function (q) {
+      return Object.assign({}, old[q.u] || {}, { u: q.u, id: q.id, on: true, s: q.s });
+    }));
+  }
+
   // the song: the chain when one is set (P3), else every pattern with hits, in order
   function chain(pk) { if (pk.ch && pk.ch.length) return pk.ch.slice(); var u = used(pk); return u.length ? u : [pk.cur]; }
 
@@ -432,7 +470,8 @@
     SOUNDS: SOUNDS, MAX_KEYNOTES: MAX_KEYNOTES, keyPat: keyPat, setKeys: setKeys, addNote: addNote, clearStep: clearStep,
     takeOf: takeOf, setTake: setTake, takeClips: takeClips, readBackKeys: readBackKeys, notesAt: notesAt, scalePitches: scalePitches, keyNotes: keyNotes, keyClips: keyClips,
     CG_SET: CG_SET, MAX_LEAD: MAX_LEAD, setChanges: setChanges, chordAt: chordAt, setChord: setChord, chordsOf: chordsOf, cgLane: cgLane, leadPat: leadPat,
-    addLead: addLead, clearLead: clearLead, leadAt: leadAt, cgNotes: cgNotes, cgClips: cgClips, chordName: chordName
+    addLead: addLead, clearLead: clearLead, leadAt: leadAt, cgNotes: cgNotes, cgClips: cgClips, chordName: chordName,
+    FX_KNOBS: FX_KNOBS, FX_U: FX_U, fxChain: fxChain, setFx: setFx, withFx: withFx
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StudioPocketCore = api;

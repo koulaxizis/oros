@@ -12,6 +12,11 @@
  * A pattern loops on Pocket's own clock (look-ahead scheduling); "Play
  * the song" uses the full Studio's transport.
  *
+ * Knobs (P3): four NULL JSFX effects on the drum track. Pocket hears them by
+ * rendering each pattern's beat (OfflineAudioContext, then NULLRender in a
+ * Web Worker, nullfx/runtime/null-render.js) and looping that buffer; the
+ * full Studio plays them as the track's own effects.
+ *
  * Chords (C1, C2): NULL Changes (nullfx/fx/changes.js) runs on the page,
  * a block at a time, no worklet: a key in, its notes out. Pocket keeps
  * what it played (the voicings, the chords and lead of each pattern) and
@@ -48,6 +53,8 @@
       mRec: "Record over pattern {l}", mStop: "Stop recording", mTake: "Pattern {l} has a take ({sec} s)", mNone: "Pattern {l} has no take yet",
       mDel: "Delete the take", mSaved: "Take saved in pattern {l}", mNoMic: "This browser cannot record from the microphone.",
       mDenied: "The microphone was not allowed.", mOn: "Recording pattern {l}…",
+      fxTitle: "Effects on the beat", fxf: "Filter", fxd: "Drive", fxe: "Echo", fxr: "Space", fxOff: "off", fxLow: "low {n}", fxHigh: "high {n}",
+      fxBusy: "Putting the effects on the beat…", fxNoLoad: "The effects could not be loaded. They need the internet once.",
       kNotes: "Notes", kChanges: "Chords", cAdd: "Add chords", cHint: "NULL Changes plays a progression in a key: tap a chord, then play a lead over it on the pads below, where every pad fits the chord. Chords, bass and lead go on tracks of their own.",
       cLoading: "Loading NULL Changes…", cNoLoad: "NULL Changes could not be loaded. It needs the internet once.", cKey: "Key", cProg: "Progression",
       cpr0: "New progression", cpr1: "Pop", cpr2: "Neo-soul", cpr3: "ii-V-I", cpr4: "Turnaround", cpr5: "Minor", cpr6: "Andalusian", cpr7: "Epic", cpr8: "Hijaz", cpr9: "Ousak",
@@ -81,6 +88,8 @@
       mRec: "Ηχογράφηση πάνω στο pattern {l}", mStop: "Σταμάτα την ηχογράφηση", mTake: "Το pattern {l} έχει λήψη ({sec} δευτ.)", mNone: "Το pattern {l} δεν έχει ακόμη λήψη",
       mDel: "Σβήσε τη λήψη", mSaved: "Η λήψη μπήκε στο pattern {l}", mNoMic: "Αυτός ο browser δεν μπορεί να ηχογραφήσει από το μικρόφωνο.",
       mDenied: "Το μικρόφωνο δεν επιτράπηκε.", mOn: "Ηχογράφηση στο pattern {l}…",
+      fxTitle: "Εφέ στο beat", fxf: "Φίλτρο", fxd: "Παραμόρφωση", fxe: "Ηχώ", fxr: "Χώρος", fxOff: "κλειστό", fxLow: "χαμηλά {n}", fxHigh: "ψηλά {n}",
+      fxBusy: "Τα εφέ μπαίνουν στο beat…", fxNoLoad: "Τα εφέ δεν φορτώθηκαν. Θέλουν internet μία φορά.",
       kNotes: "Νότες", kChanges: "Συγχορδίες", cAdd: "Πρόσθεσε συγχορδίες", cHint: "Το NULL Changes παίζει μια αλληλουχία συγχορδιών σε έναν τόνο: πάτα μια συγχορδία και παίξε από πάνω μια μελωδία στα pads από κάτω, όπου κάθε pad ταιριάζει στη συγχορδία. Συγχορδίες, μπάσο και μελωδία μπαίνουν σε δικά τους κανάλια.",
       cLoading: "Φόρτωση του NULL Changes…", cNoLoad: "Το NULL Changes δεν φορτώθηκε. Θέλει internet μία φορά.", cKey: "Τόνος", cProg: "Αλληλουχία",
       cpr0: "Νέα αλληλουχία", cpr1: "Pop", cpr2: "Neo-soul", cpr3: "ii-V-I", cpr4: "Turnaround", cpr5: "Μινόρε", cpr6: "Ανδαλουσιανή", cpr7: "Επική", cpr8: "Χιτζάζ", cpr9: "Ουσάκ",
@@ -107,6 +116,7 @@
     var kitTold = {};
     var TH = null, lastPitch = -1, held = {};
     var mic = null, takeBufs = {};
+    var fxBufs = {}, fxJobs = {}, fxFail = false, fxTimer = 0;      // P3: rendered beats by pattern
     var cgE = null, cgWant = "", cgFail = false, lastChord = 0, zone = 0, leadMap = [], cgHeld = {};   // C1/C2: NULL Changes, the chord and lead zone in play                  // P4: the recording now; the takes' sounds       // theory.js once loaded; the last key played; keys held down
     var PCN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
@@ -310,7 +320,9 @@
         var len = P.lenOf(x, clock.l), d = P.stepSec(p.bpm), i = clock.i;
         if (i === 0 && queued) { clock.l = queued; queued = ""; len = P.lenOf(x, clock.l); renderPats(); }
         var at = clock.next + (i % 2 ? d * x.sw / 100 : 0), pat = P.pat(x, clock.l) || {};
-        Object.keys(pat).forEach(function (key) { var c = pat[key].charAt(i); if (c && c !== ".") hit(+key, P.VEL[+c], at); });
+        var wet = x.fx ? fxBuf(x, clock.l, p.bpm) : null;
+        if (wet) { if (i === 0) playWet(wet, clock.next); }
+        else Object.keys(pat).forEach(function (key) { var c = pat[key].charAt(i); if (c && c !== ".") hit(+key, P.VEL[+c], at); });
         if (i === 0 && !mic) playTake(x, clock.l, at, len * d);
         if (x.ky) P.notesAt(x, clock.l, i).forEach(function (q) { keyNote(q[1], P.VEL[q[3]], at, Math.min(len - i, q[2]) * d * 0.95); });
         if (x.cg) {
@@ -369,7 +381,7 @@
       if (mode === "steps") { main.appendChild(soundChips(x)); main.appendChild(bigSteps(x)); main.appendChild(el("p", "pk-hint", t("hint"))); }
       else if (mode === "keys") keysView(x, main);
       else if (mode === "mic") micView(x, main);
-      else { main.appendChild(padGrid(x)); main.appendChild(strip(x)); }
+      else { main.appendChild(padGrid(x)); main.appendChild(strip(x)); main.appendChild(knobs(x)); }
       box.appendChild(main);
       box.appendChild(transport(x, p));
       if (keep && clock) { var h = heard(); markStep(h ? h[2] : -1, h ? h[1] : ""); }
@@ -624,6 +636,85 @@
       b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
       b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); keyNote(pitch, 100, 0, 0.6); lastPitch = pitch; } });
       return b;
+    }
+    // ---------- the knobs (P3): the beat of a pattern rendered through the NULL JSFX effects ----------
+    var SR = 48000;
+    function fxKey(x, l, bpm) { return JSON.stringify([x.k, !!SND.get(x.k), P.pat(x, l) || {}, P.lenOf(x, l), x.sw, bpm, x.fx]); }
+    // the rendered beat when it is ready, else null (the dry hits play) and a render starts
+    function fxBuf(x, l, bpm) {
+      var k = fxKey(x, l, bpm), b = fxBufs[l];
+      if (b && b.key === k) return b.buf;
+      if (!fxFail && !fxJobs[l]) fxRender(x, l, bpm, k);
+      return b && b.stale ? b.buf : null;
+    }
+    function fxRender(x, l, bpm, key) {
+      var inst = SND.get(x.k), pat = P.pat(x, l) || {}, len = P.lenOf(x, l), sec = P.patSec(x, l, bpm), n = Math.round(sec * SR);
+      if (!root.OfflineAudioContext || !host.renderer || !n) return;
+      fxJobs[l] = true;
+      // two passes of the dry beat, the second kept: what rings past the end sounds at the start
+      var off = new root.OfflineAudioContext(2, n * 2, SR), g = off.createGain();
+      g.connect(off.destination);
+      for (var pass = 0; pass < 2; pass++) Object.keys(pat).forEach(function (key) {
+        for (var i = 0; i < len; i++) {
+          var c = pat[key].charAt(i);
+          if (c === "." || !c) continue;
+          var at = pass * sec + P.stepTime(i, bpm, x.sw);
+          try { if (inst) SFZ.playNote(off, g, inst, +key, P.VEL[+c], at, 0.1, 1); else if (M) M.playNote(off, g, "drums", +key, P.VEL[+c], at, 0.1, 1); } catch (e) { /* skipped */ }
+        }
+      });
+      var chain = P.fxChain(x.fx);
+      off.startRendering().then(function (dry) {
+        return host.renderer().then(function (w) {
+          return w.load(chain.map(function (q) { return q.id; })).then(function () {
+            return w.render({ srate: SR, length: n, input: [dry.getChannelData(0).slice(n), dry.getChannelData(1).slice(n)],
+              chain: chain.map(function (q) { return { uid: q.u, id: q.id, sliders: q.s }; }), time: { tempo: bpm, playing: true, position: 0 }, loop: true });
+          });
+        });
+      }).then(function (r) {
+        var a = out();
+        delete fxJobs[l];
+        if (!a || !r || !r.outputs) return;
+        var buf = a.createBuffer(2, n, SR);
+        buf.copyToChannel(r.outputs[0], 0); buf.copyToChannel(r.outputs[1], 1);
+        fxBufs[l] = { key: key, buf: buf };
+      }, function () { delete fxJobs[l]; fxFail = true; host.toast(t("fxNoLoad")); render(); });
+    }
+    // a changed pattern keeps its old sound until the new one is ready
+    function fxStale() { Object.keys(fxBufs).forEach(function (l) { fxBufs[l].stale = true; }); }
+    function playWet(buf, at) {
+      var a = out();
+      if (!a) return;
+      try { var s = a.createBufferSource(); s.buffer = buf; s.connect(bus); s.start(Math.max(at, a.currentTime)); } catch (e) { /* skipped */ }
+    }
+    function fxText(k, v) {
+      if (!v) return t("fxOff");
+      if (k === "f") return v < 0 ? t("fxLow", { n: -v }) : t("fxHigh", { n: v });
+      return v + "%";
+    }
+    function knobs(x) {
+      var w = el("div", "pk-strip-box");
+      w.appendChild(el("span", "pk-label", t("fxTitle")));
+      var g = el("div", "pk-knobs"), fx = x.fx || {};
+      ["f", "d", "e", "r"].forEach(function (k) {
+        var r = P.FX_KNOBS[k], lab = el("label", "pk-knob"), inp = el("input", "pk-range"), v = fx[k] || 0;
+        inp.type = "range"; inp.min = String(r[0]); inp.max = String(r[1]); inp.step = "1"; inp.value = String(v); inp.id = "pk-fx-" + k;
+        var val = el("span", "pk-val", fxText(k, v));
+        var top = el("span", "pk-knob-top");
+        top.appendChild(el("span", "", t("fx" + k))); top.appendChild(val);
+        lab.appendChild(top); lab.appendChild(inp);
+        inp.addEventListener("input", function () { val.textContent = fxText(k, +inp.value); });
+        inp.addEventListener("change", function () {
+          var y = pk();
+          if (!y) return;
+          fxFail = false; fxStale();
+          var next = P.setFx(y, k, +inp.value);
+          if (next) { host.apply(next, host.burst("pk-fx-" + k)); if (next.fx) host.live(t("fxBusy")); }
+        });
+        g.appendChild(lab);
+      });
+      w.appendChild(g);
+      if (fxFail) w.appendChild(el("p", "pk-hint", t("fxNoLoad")));
+      return w;
     }
     // ---------- chords (C1, C2): NULL Changes on the page, its notes kept in pk.cg ----------
     function cgSliders(set) { return { 1: set.k, 2: set.md, 3: set.pr, 4: set.sd, 5: set.n, 13: set.bs, 19: 0, 20: 0 }; }

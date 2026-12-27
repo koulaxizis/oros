@@ -281,3 +281,26 @@ test("C1: NULL Changes plays its chords on the white keys of octave 2 and its le
   const lead = send([[0, 0x90, 60, 100]]); send([[0, 0x80, 60, 0]]);
   assert.ok(lead.length && lead.every((e) => e[1] === 0x92), "a lead note on channel 3");
 });
+
+test("P3 knobs: four NULL JSFX effects at the end of the drum track's chain, rendered for Pocket", () => {
+  const P = require("../studio/pocketcore.js");
+  let x = P.make("kit-boom", "tabcdefg1");
+  assert.deepEqual(P.fxChain(x.fx), [], "no knob turned: no effect");
+  x = P.setFx(x, "f", -250);
+  x = P.setFx(x, "r", 60);
+  x = P.setFx(x, "d", 0);
+  assert.deepEqual(x.fx, { f: -100, r: 60 }, "within range; a knob at 0 is not kept");
+  const own = { u: "fabc12345", id: "tilt", on: true, s: { 1: 3 } };
+  const chain = S.normFx(P.withFx([own], x.fx));
+  assert.deepEqual(chain.map((q) => [q.u, q.id]), [["fabc12345", "tilt"], ["fpkfilter", "dj_filter"], ["fpkspace0", "reverb"]], "the person's own effects stay first");
+  assert.equal(chain[2].s[4], 27, "Space sets the reverb's mix");
+  assert.deepEqual(S.normFx(P.withFx(chain, {})).map((q) => q.u), ["fabc12345"], "knobs back at 0 take Pocket's effects away, nothing else");
+  const idx = JSON.parse(read("studio/nullfx/fx/index.json"));
+  const ids = idx.effects.map((e) => (typeof e === "string" ? e : e.id));
+  ["dj_filter", "saturation", "delay", "reverb"].forEach((id) => assert.ok(ids.includes(id), id + " is a NULL JSFX effect"));
+  const js = read("studio/studio.js"), pk = read("studio/pocket.js");
+  assert.match(js, /PC\.withFx\(tr\.fx, x\.fx\)/);
+  assert.match(js, /new R\.Worker\(new URL\("nullfx\/", location\.href\)\.href\)/, "renders in a Web Worker");
+  assert.match(pk, /new root\.OfflineAudioContext\(2, n \* 2, SR\)/, "two passes: what rings past the end sounds at the start");
+  assert.match(pk, /loop: true/);
+});

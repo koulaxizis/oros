@@ -1428,3 +1428,10 @@ html.pk-open, html.pk-open body { overflow: hidden; }
 .pk-lead:disabled { opacity: 0.35; }
 .pk-ccell { font-size: 11px; color: var(--accent-ink, #fff); }
 @media (prefers-reduced-motion: reduce) { .pk-chord:active { filter: none; } }
+/* POCKET-1 P3: the knobs, four NULL JSFX effects on the beat */
+.pk-knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.pk-knob { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pk-knob-top { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; }
+.pk-knob .pk-val { min-width: 0; color: var(--text-dim); }
+@media (min-width: 700px) { .pk-knobs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pk-knob .pk-range { flex: none; width: 100%; min-height: 36px; }
