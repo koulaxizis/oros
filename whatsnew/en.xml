@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.43.01: Greek everywhere, also for screen readers</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.01</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Greek everywhere, also for screen readers.&lt;/b&gt; Every app now tells the browser the language it is shown in, so a screen reader reads Greek with a Greek voice (Time, Files, Weather, Storage, Bookmarks, Pet World and Television said English before). The sign-in key fields have Greek names (for example «Κλειδί API (API key)»), and the Greek Bookmarks guide names the relay in Settings.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.43.00: orOS Gate: label changes wait for you</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.19.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Atelier: Ask Atelier and Check the design.&lt;/b&gt; In the &lt;code&gt;AI&lt;/code&gt; tab, &lt;code&gt;Ask Atelier&lt;/code&gt; changes the open design from what you write (&amp;quot;make the title bigger and gold&amp;quot;), with the AI you set up in the Assistant; every change is one Undo. &lt;code&gt;Check the design&lt;/code&gt; finds hard-to-read text, tiny type, things off the page, near misses in alignment, low-resolution photos and print margins, and fixes most of them in one press.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: photo AI on your device.&lt;/b&gt; &lt;code&gt;Enlarge with AI&lt;/code&gt; (2× or 4×), a description for each photo (for screen readers and web pages), &lt;code&gt;Grab text&lt;/code&gt; (the words in a picture become texts you can edit) and &lt;code&gt;Blur the background instead&lt;/code&gt; in Remove background. Nothing is uploaded.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: graphics, videos and sounds.&lt;/b&gt; &lt;code&gt;Elements&lt;/code&gt; › &lt;code&gt;Graphics&lt;/code&gt; has Greek meanders, olive and laurel, frames, blobs, patterns, dividers and badges made by orOS. &lt;code&gt;Sources&lt;/code&gt; also finds videos and sounds, with their credits kept.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: translate, voice and captions.&lt;/b&gt; &lt;code&gt;Translate the design&lt;/code&gt; makes a Greek or English copy on the device. &lt;code&gt;Voice-over&lt;/code&gt; reads your words with an orOS voice as the page's sound, and &lt;code&gt;Captions&lt;/code&gt; writes timed captions from a video or the page's sound with Whisper.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Atelier: thirty Greek occasions and My templates.&lt;/b&gt; Twenty more sets (birthday, Valentine's Day, Mother's and Father's Day, graduation, village feast, Tsiknopempti, Epiphany, May Day, concert, shop opening, memorial and more). A design's &lt;code&gt;⋯&lt;/code&gt; › &lt;code&gt;Use as my template&lt;/code&gt; keeps it under &lt;code&gt;My templates&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.18.00: Newsletter: fewer e-mails instead of leaving</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.18.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Newsletter: fewer e-mails instead of leaving.&lt;/b&gt; The unsubscribe page in every issue now also offers &lt;code&gt;At most one a month&lt;/code&gt; and &lt;code&gt;Pause for 3 months&lt;/code&gt;. Unsubscribing stays one press away and works as always. Someone who picks once a month gets only the first issue of each month; someone paused gets nothing until the pause ends. Their choice shows on their card. See [Newsletter](help:a/newsletter).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
