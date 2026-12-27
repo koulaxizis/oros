@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.43.02
+- **Assistant: removing the model on this device works.** `Remove from this device` in the Assistant's settings now removes the in-browser model for good. Before, the space was freed but a small leftover file made the settings show the model as downloaded and ready again. If it was your chosen assistant, the first online service you set up with a key takes its place.
+
 ## Version 11.43.01
 - **Greek everywhere, also for screen readers.** Every app now tells the browser the language it is shown in, so a screen reader reads Greek with a Greek voice (Time, Files, Weather, Storage, Bookmarks, Pet World and Television said English before). The sign-in key fields have Greek names (for example «Κλειδί API (API key)»), and the Greek Bookmarks guide names the relay in Settings.
 
