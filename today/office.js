@@ -150,12 +150,18 @@
         add("out", { title: x.title, since: x.asked, deadline: x.deadline || x.follow, link: x.link, checked: x.checked }, { who: x.who, draft: x.draft, follow: x.follow });
       });
       (o.ready || []).forEach(function (x) { add("ready", x, { ready: x.kind }); });
+      // P3 (GL-ROLES-1): a Γλαρόλυκοι role that waits on you; counted while its checked (or at) is ≤ 4 days old.
+      (o.roles || []).forEach(function (r) {
+        if (r.state !== "wait") return;
+        add("dec", { title: r.name + (r.note ? ": " + r.note : ""), kind: r.kind, since: r.at ? ymdOf(r.at) : "", deadline: r.deadline, minutes: r.minutes,
+                     link: r.thread && o.chan ? "https://claude.ai/code/project/" + o.chan + "?thread=" + r.thread : "", checked: r.checked || r.at }, { role: r.id });
+      });
     });
     var out = { items: [], unconf: [], tabs: { dec: 0, last: 0, out: 0, ready: 0 }, snoozed: 0, marked: 0 };
     all.forEach(function (x) {
       if (marks.done[x.key] !== undefined && marks.done[x.key] === x.updated) { out.marked++; return; }
       if (marks.snooze[x.key] > now) { out.snoozed++; return; }
-      if (x.kind === "routine" ? confirmed(x.updated, 0, now) : confirmed(x.updated, x.checked, now)) { out.items.push(x); out.tabs[x.tab]++; }
+      if (x.role ? confirmed(0, x.checked, now) : x.kind === "routine" ? confirmed(x.updated, 0, now) : confirmed(x.updated, x.checked, now)) { out.items.push(x); out.tabs[x.tab]++; }
       else out.unconf.push(x);
     });
     function cmp(a, b) {
@@ -482,6 +488,7 @@
       press: (o.press || []).filter(function (x) { var d = days(x.date, todayYmd); return d >= 0 && d <= 30; }),
       announce: ann, insta: ann.filter(function (x) { return x.kind === "instagram" && x.date === todayYmd; }),
       late: (o.announce || []).filter(function (x) { return x.kind === "instagram" && !x.done && x.date < todayYmd && days(x.date, todayYmd) <= 7; }),
+      roles: (o.roles || []).slice().sort(function (a, b) { return ["wait", "work", "done", "off"].indexOf(a.state) - ["wait", "work", "done", "off"].indexOf(b.state) || (a.name < b.name ? -1 : 1); }),
       products: (o.products || []).slice(), waiting: (o.waiting || []).length, working: (o.working || []).length,
       routines: (o.routines || []).slice(), growth: o.growth || null
     };
@@ -614,7 +621,8 @@
       "w.glwing": "Γλαρόλυκοι wing", "d.glwing": "The publishing wing from its office file: press, announcements, today's posts, products",
       "gl.none": "No office file from Γλαρόλυκοι yet.", "gl.press": "Press (30 days)", "gl.ann": "Next 14 days", "gl.insta": "{n} posts today still to do",
       "gl.late": "{n} posts from the last days not marked done", "gl.prod": "Products", "gl.team": "Team", "gl.sum": "{p} in the press · {a} planned",
-      "gl.more": "Roles and figures kept in the Village's own database are not on the disk."
+      "gl.more": "No roles in their office file yet (GL-ROLES-1).", "gl.roles": "Roles: {w} wait on you · {k} working · {d} done",
+      "gl.st.wait": "waits on you", "gl.st.work": "working", "gl.st.done": "done", "gl.st.off": "off"
     },
     el: {
       "w.office": "Επισκόπηση projects", "d.office": "Κάθε project με ό,τι περιμένει εσένα, ό,τι τρέχει και πότε έγραψε τελευταία, ανά πτέρυγα",
@@ -682,7 +690,8 @@
       "w.glwing": "Πτέρυγα Γλαρόλυκων", "d.glwing": "Η εκδοτική πτέρυγα από το αρχείο γραφείου της: τύπος, ανακοινώσεις, σημερινές αναρτήσεις, προϊόντα",
       "gl.none": "Δεν υπάρχει ακόμα αρχείο γραφείου από τους Γλαρόλυκους.", "gl.press": "Τύπος (30 μέρες)", "gl.ann": "Επόμενες 14 μέρες", "gl.insta": "{n} αναρτήσεις σήμερα ακόμα",
       "gl.late": "{n} αναρτήσεις των τελευταίων ημερών χωρίς «έγινε»", "gl.prod": "Προϊόντα", "gl.team": "Ομάδα", "gl.sum": "{p} στον τύπο · {a} προγραμματισμένα",
-      "gl.more": "Ρόλοι και νούμερα που κρατά η δική βάση του Χωριού δεν είναι στον δίσκο."
+      "gl.more": "Δεν υπάρχουν ακόμα ρόλοι στο αρχείο γραφείου τους (GL-ROLES-1).", "gl.roles": "Ρόλοι: {w} σε περιμένουν · {k} δουλεύουν · {d} έγιναν",
+      "gl.st.wait": "σε περιμένει", "gl.st.work": "δουλεύει", "gl.st.done": "έγινε", "gl.st.off": "εκτός"
     }
   };
   var LANG = root.orosI18n ? root.orosI18n.lang() : (document.documentElement.lang === "el" ? "el" : "en");
@@ -1406,7 +1415,22 @@
     if (g.insta.length) bits.push(t("gl.insta", { n: g.insta.length }));
     if (g.late.length) bits.push(t("gl.late", { n: g.late.length }));
     box.appendChild(el("div", "more", bits.join(" · ")));
+    if (g.roles.length) {
+      var rc = { wait: 0, work: 0, done: 0, off: 0 };
+      g.roles.forEach(function (r) { rc[r.state]++; });
+      box.appendChild(el("div", "more", t("gl.roles", { w: rc.wait, k: rc.work, d: rc.done })));
+    }
     if (it.size === "S") return box;
+    if (g.roles.length) {
+      box.appendChild(el("div", "of-h", t("gl.team")));
+      var ul0 = el("ul", "rs-list vg-list");
+      g.roles.filter(function (r) { return r.state !== "off"; }).slice(0, it.size === "M" ? 6 : 22).forEach(function (r) {
+        var sub = [r.kind ? t("k." + r.kind) : "", r.deadline ? t("q.by", { d: dShort(r.deadline) }) : "", r.minutes ? t("q.min", { n: r.minutes }) : "", r.note].filter(Boolean).join(" · ");
+        ul0.appendChild(line("of-st-" + (r.state === "done" ? "quiet" : r.state), r.name, t("gl.st." + r.state), sub,
+          r.thread && g.chan ? function () { openUrl("https://claude.ai/code/project/" + g.chan + "?thread=" + r.thread); } : null, r.state === "wait"));
+      });
+      box.appendChild(ul0);
+    }
     if (g.announce.length) {
       box.appendChild(el("div", "of-h", t("gl.ann")));
       var ua = el("ul", "rs-list vg-list");
@@ -1428,9 +1452,9 @@
         g.products.slice(0, 8).forEach(function (x) { ur.appendChild(line("", x.name, x.stage ? t("sg." + x.stage) : "", x.next, x.link ? function () { openUrl(x.link); } : null)); });
         box.appendChild(ur);
       }
-      if (g.team.length) box.appendChild(el("div", "more", t("gl.team") + ": " + g.team.map(function (x) { return x.role; }).join(" · ")));
+      if (g.team.length && !g.roles.length) box.appendChild(el("div", "more", t("gl.team") + ": " + g.team.map(function (x) { return x.role; }).join(" · ")));
     }
-    box.appendChild(el("div", "more of-dim", t("gl.more")));
+    if (!g.roles.length) box.appendChild(el("div", "more of-dim", t("gl.more")));
     if (g.chan) {
       var acts = el("div", "det-acts");
       acts.appendChild(button("det-act", t("dt.thread"), function () { openUrl("https://claude.ai/code/project/" + g.chan); }));

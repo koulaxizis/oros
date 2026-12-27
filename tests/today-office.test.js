@@ -315,3 +315,18 @@ test("P21 «what you use»: a card counts once a day, 60 days kept, top of 30 da
   assert.match(o, /var USE_KEY = "oros-today-use";/);
   assert.match(o, /head\("hl\.use"\);/);
 });
+
+test("P32 + P3 (GL-ROLES-1): Γλαρόλυκοι roles: fixed ids once, wait ones join the queue under the 4-day rule", () => {
+  const now = Date.parse("2026-12-27T12:00:00Z");
+  const gl = V.parse(JSON.stringify({ version: 1, project: "glarolykoi", name: "Γλαρόλυκοι", wing: "publishing", updated: "2026-12-27T08:00:00Z", chan: "chan_01Ujn68s6N42rT5s9C9kWmTe",
+    roles: [{ id: "kalliopi", name: "Καλλιόπη", state: "wait", kind: "review", minutes: 15, deadline: "2026-12-29", thread: "cmsg_01ABCDEFGHIJ", at: "2026-12-26T10:00:00Z", note: "Διόρθωση τεύχους 5" },
+            { id: "kalliopi", name: "twice", state: "work" }, { id: "nobody", name: "Άγνωστος", state: "wait" },
+            { id: "argos", name: "Άργος", state: "wait", kind: "price", at: "2026-12-10T10:00:00Z" },
+            { id: "iris", name: "Ίριδα", state: "work" }, { id: "atlas", name: "Άτλας", state: "maybe" }] }), "glarolykoi.json");
+  assert.deepEqual(gl.roles.map((r) => [r.id, r.state, r.kind]), [["kalliopi", "wait", "review"], ["argos", "wait", ""], ["iris", "work", ""]]);
+  assert.deepEqual(V.parse(JSON.stringify({ version: 1, project: "oros", roles: [{ id: "iris", state: "work" }] }), "oros.json").roles, [], "roles only in glarolykoi.json");
+  const q = O.queue([gl], now, null);
+  assert.deepEqual(q.items.map((x) => [x.role, x.title, x.link]), [["kalliopi", "Καλλιόπη: Διόρθωση τεύχους 5", "https://claude.ai/code/project/chan_01Ujn68s6N42rT5s9C9kWmTe?thread=cmsg_01ABCDEFGHIJ"]]);
+  assert.deepEqual(q.unconf.map((x) => x.role), ["argos"], "a wait older than 4 days is not counted");
+  assert.deepEqual(O.glWing([gl], "2026-12-27").roles.map((r) => r.id), ["argos", "kalliopi", "iris"]);
+});
