@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.44.01: Studio: NULL JSFX 4.8</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.01</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio: NULL JSFX 4.8.&lt;/b&gt; Studio's effects follow NULL JSFX 4.8, with the new offline render runtime and NULL Changes.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.44.00: Dashboard: the office cards of the Village</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.22.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: more moments to act on.&lt;/b&gt; New rules in [Automations](help:a/automations): a To-Do task still open some days later, a new e-mail in Mail (by sender or subject, or only with an attachment), and an e-mail you sent with no reply after some days. A To-Do step can count back from a date: &lt;code&gt;Send the master @-14&lt;/code&gt; after a Base record with the release day gives a task due two weeks before.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Automations: folders inside folders and GitHub.&lt;/b&gt; Rules for a folder that orOS Bridge watches also hear the folders inside it (Bridge 0.19.0). GitHub webhooks are accepted when signed with this device's own &lt;code&gt;GitHub secret&lt;/code&gt;, which never leaves the device.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.21.00: Reader: Telegram, YouTube and social networks</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.21.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader: Telegram, YouTube and social networks.&lt;/b&gt; Public Telegram channels and more sites (Lemmy, PeerTube, Pixelfed, Tumblr, Substack) are found by their address. A YouTube channel gives three choices: everything, videos without Shorts, or Shorts only. Facebook, Instagram, X and others come through your own RSSHub or RSS-Bridge, set in [Reader](help:a/feeds) &lt;code&gt;Settings&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Reader: a feed from any page.&lt;/b&gt; &lt;code&gt;Add a feed&lt;/code&gt; › &lt;code&gt;Feed from a page without one&lt;/code&gt; follows a list of links on a page as articles, or tells you when the page changes, with what was added and removed.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
