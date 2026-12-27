@@ -1100,6 +1100,66 @@ test("GL-7: oros_update asks every open orOS to update; a device's Update asks t
   assert.match(g, /if \(ev\.data\.indexOf\('\{"upd"'\) === 0\) \{ onUpd\(\); return; \}/);
 });
 
+// GATE-BACK (Γλαρόλυκοι 2026-12-26): studio_import sent to an orOS window not
+// on screen timed out after 25 s, then the closed check refused the file a
+// live files_write had just written ("neither in the copy … nor waiting").
+test("GATE-BACK: screen tools wait longer off screen, and a file written live counts as there", async () => {
+  const off = { __g: { v: 0, b: 1 } }, on = { __g: { v: 1 } };
+  assert.equal(G.waitFor("edit_in_app", { app: "studio", steps: [] }, off), G.GATE_LIMITS.slowMs);
+  assert.equal(G.waitFor("edit_in_app", { app: "studio", steps: [] }, on), G.GATE_LIMITS.callMs);
+  assert.equal(G.waitFor("edit_in_app", { app: "studio", dry_run: true, steps: [] }, off), G.GATE_LIMITS.callMs, "a dry run is quick");
+  assert.equal(G.waitFor("create_items", {}, off), G.GATE_LIMITS.callMs);
+  assert.ok(G.GATE_LIMITS.slowMs > G.GATE_LIMITS.callMs && G.GATE_LIMITS.slowMs <= 50000, "still under an MCP client's minute");
+  const to = { ok: false, e: "timeout", rid: "x", ms: 45000 };
+  Object.defineProperty(to, "__ws", { value: off, enumerable: false });
+  assert.match(G.byNote(G.whoGot(to)), /did not answer within 45 s \(a window not on screen runs slowly; with every orOS window closed, the orOS in the tray answers/);
+
+  const w = world();
+  await newGate(w);
+  const b = w.boxes.get(ID);
+  const K = crypto.randomBytes(32), KS = b64u(K);
+  const sent = [];
+  const sock = { sent, closed: false, __g: { th: hex(TOK), v: 0, at: 1 }, send(x) {
+    sent.push(x);
+    const q = JSON.parse(x);
+    if (q.q) setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: true, c: q.n === "_key" ? KS : "{\"ok\":true}" })), 1);
+  }, close() {} };
+  b.socks.push(sock);
+  const t = await tokens(w);
+  const obj = { type: "object", properties: {} };
+  await b.st.storage.put("devtools", ["edit_in_app", "files_write", "files_move"].map((name) => ({ name, description: "c", inputSchema: obj, annotations: { readOnlyHint: false } })));
+  const tc = async (name, args) => (await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args || {} } })).json()).result;
+  const SC = require("../studio/commands.js"), ops = {};
+  Object.keys(SC.CATALOG).forEach((op) => { ops[op] = JSON.parse(JSON.stringify(SC.CATALOG[op].args || {})); });
+  const pack = { studio: { max: SC.MAX_STEPS, ops, docs: [], open: "" } };
+  // written live (orOS open): the box keeps only a hash of its name
+  let r = await tc("files_write", { path: "Studio/Gl/Song.orosstudio", text: "{}" });
+  assert.equal(r.isError, false, r.content[0].text);
+  r = await tc("files_move", { from: "Studio/Gl/Old.orosstudio", to: "/internal/Studio/Gl/Moved.orosstudio" });
+  assert.equal(r.isError, false, r.content[0].text);
+  const lw = await b.st.storage.get("lw");
+  assert.equal(lw.length, 2);
+  assert.ok(!JSON.stringify(lw).includes("Song"), "no file name in the box");
+  // the copy from before the write does not list it; orOS goes away
+  await b.box.webSocketMessage(sock, JSON.stringify({ snap: await G.sealText(K, JSON.stringify({ at: 1e12, lv: { studio: "write", files: "write" }, hold: 0, ans: { __edit: JSON.stringify(pack) } })) }));
+  const idx = { v: 1, at: 1e12, w: 1, f: ["/internal/Studio/Gl"], files: [{ p: "/internal/Studio/Gl/Other.orosstudio", s: 10, m: 1, v: "0123456789abcdef" }] };
+  await b.st.storage.put("x:0", await G.sealText(K, JSON.stringify(idx)));
+  await b.st.storage.put("fidx", { n: 1, at: 1e12 });
+  sock.closed = true;
+  b.socks.length = 0;
+  r = await tc("studio_import", { path: "/internal/Studio/Gl/Song.orosstudio" });
+  assert.equal(r.isError, false, r.content[0].text);
+  r = await tc("studio_import", { path: "/internal/Studio/Gl/Moved.orosstudio" });
+  assert.equal(r.isError, false, r.content[0].text);
+  r = await tc("studio_import", { path: "/internal/Studio/Gl/Never.orosstudio" });
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /neither in the copy of Claude's folders nor waiting in a files_write/);
+  // an old mark counts for nothing
+  await b.st.storage.put("lw", lw.map((x) => ({ h: x.h, t: Date.now() - G.GATE_LIMITS.lwMs - 1 })));
+  r = await tc("studio_import", { path: "/internal/Studio/Gl/Song.orosstudio" });
+  assert.equal(r.isError, true, "past lwMs the copy decides again");
+});
+
 // GATE-PL11 (Chris 2026-11-22, «Πλανόδιο» item 11): with every orOS closed
 // a dry run is checked against the copy's pack, and so is every edit_in_app
 // (studio_import too) before it waits, so a mistake shows at once.
