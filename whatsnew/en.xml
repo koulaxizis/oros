@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.32.00: Data safety</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.32.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Data safety.&lt;/b&gt; When more than 50 files (or a fifth of a folder) would be deleted in one sync, orOS now waits and shows the list in Settings › Sync, with “Keep the files” and “Delete them”. A disk whose download keeps failing no longer sends its old copies up, and if an app's sync stops working you get a notice instead of silent loss.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.31.00: Files: Space remembers</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.31.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.06.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: a Project bench.&lt;/b&gt; A new card lists your songs and audiobook parts in Studio, videos in Montage, documents in Layout and texts in Writer, newest first, with their length, pages or words, when you last worked on them and whether they are in progress, resting or empty. A row opens the project in its app. On the large sizes a music shelf follows: each audiobook, your songs, and each video with music. It shows names, times and counts only, and hides during Sensitive work. Claude can read the same list through orOS Gate (&lt;code&gt;projects_bench&lt;/code&gt;), also while orOS is closed.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.05.01: A press on a program's notice opens it</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.05.01</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A press on a program's notice opens it.&lt;/b&gt; On orOS USB, pressing a notice of Claude desktop or another program in orOS's notification centre now opens what it is about, for example Claude's thread, and brings the program's window forward. On another computer the same notice tells you to open it on the computer where it appeared.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
