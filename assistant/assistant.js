@@ -246,6 +246,13 @@
       "rt.needWhenApp": "The check reads an app that is not ticked under Apps. Tick it there first.",
       "rt.why.nothing": "its check found nothing to do",
       "rt.whenOn": "only when there is something",
+      "rt.f.nm": "Without AI: only notify me what the check found (needs “Run only when”)",
+      "rt.nmNothing": "Its check found nothing right now.",
+      "rt.nmCannot": "Its check could not read the apps on this device, and it runs without AI.",
+      "rt.needWhenNm": "Without AI, a routine needs a “Run only when” check.",
+      "rt.why.noai": "its check could not read the apps on this device (no AI)",
+      "rt.noaiOn": "without AI",
+      "rt.wk.renew": "Today lists a renewal or expiry date",
       "rt.pv": "AI service for routines",
       "rt.pv.hint": "Used by every routine that does not name its own service. A model on your own devices costs nothing and keeps your data with you; free services have daily limits; a paid service (Claude, ChatGPT…) is charged to your own key.",
       "rt.pv.auto": "The assistant's own choice",
@@ -1161,6 +1168,13 @@
       "rt.needWhenApp": "Ο έλεγχος διαβάζει εφαρμογή που δεν είναι επιλεγμένη στις Εφαρμογές. Επίλεξέ την πρώτα εκεί.",
       "rt.why.nothing": "ο έλεγχός της δεν βρήκε κάτι να κάνει",
       "rt.whenOn": "μόνο όταν υπάρχει κάτι",
+      "rt.f.nm": "Χωρίς AI: απλώς ειδοποίησέ με τι βρήκε ο έλεγχος (θέλει «Τρέχει μόνο όταν»)",
+      "rt.nmNothing": "Ο έλεγχός της δεν βρήκε τίποτα αυτή τη στιγμή.",
+      "rt.nmCannot": "Ο έλεγχός της δεν μπόρεσε να διαβάσει τις εφαρμογές σε αυτή τη συσκευή, και τρέχει χωρίς AI.",
+      "rt.needWhenNm": "Χωρίς AI, μια ρουτίνα θέλει έλεγχο «Τρέχει μόνο όταν».",
+      "rt.why.noai": "ο έλεγχός της δεν μπόρεσε να διαβάσει τις εφαρμογές σε αυτή τη συσκευή (χωρίς AI)",
+      "rt.noaiOn": "χωρίς AI",
+      "rt.wk.renew": "Το Σήμερα δείχνει ανανέωση ή λήξη",
       "rt.pv": "Υπηρεσία AI για τις ρουτίνες",
       "rt.pv.hint": "Τη χρησιμοποιεί κάθε ρουτίνα που δεν ορίζει δική της. Ένα μοντέλο στις δικές σου συσκευές δεν κοστίζει τίποτα και τα δεδομένα μένουν σε σένα· οι δωρεάν υπηρεσίες έχουν ημερήσια όρια· μια πληρωμένη (Claude, ChatGPT…) χρεώνεται στο δικό σου κλειδί.",
       "rt.pv.auto": "Η επιλογή του βοηθού",
@@ -14322,6 +14336,7 @@
     else if (run.at) parts.push(t("rt.lastOk", { when: rtWhen(run.at) }));
     else parts.push(t("rt.never"));
     if (r.w) parts.push(t("rt.whenOn"));   // RT-WHEN
+    if (r.nm) parts.push(t("rt.noaiOn"));   // RT-NOAI
     if (r.mtok) parts.push(t("rt.month", { n: fmtNum(RT.monthUsed(run, now)), max: fmtNum(r.mtok) }));   // AH-10
     var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) : 0;
     if (nx) parts.push(t("rt.next", { when: rtWhen(nx) }));
@@ -14639,7 +14654,7 @@
     // RT-WHEN: "Run only when", a check on the device with no AI
     var w0 = r.w || {};
     var wk = field("rt-wk", t("rt.f.wk"), el("select", "dlg-input"));
-    ["", "agenda", "event", "unbilled"].forEach(function (k) {
+    ["", "agenda", "event", "unbilled", "renew"].forEach(function (k) {
       var o = el("option", "", t(k ? "rt.wk." + k : "rt.wk.none"));
       o.value = k;
       wk.appendChild(o);
@@ -14656,6 +14671,8 @@
       var k = wk.value;
       function add(id, lbl, node) { label(wBox, id, lbl); node.id = id; wBox.appendChild(node); }
       if (!k || k === "unbilled") return;
+      if (k === "renew") { wDays.max = 120; add("rt-wdays", t("rt.wk.days"), wDays); return; }
+      wDays.max = 31;
       if (k === "agenda") {
         wBox.appendChild(el("div", "dlg-lbl", t("rt.wk.apps")));
         var ab = el("div", "rt-apps"), ag = agendaIds();
@@ -14710,6 +14727,8 @@
       var ox = el("option", "", r.dev); ox.value = r.dev; dev.appendChild(ox);
     }
     dev.value = r0 ? r.dev : me;
+    var nm = r.nm;
+    checkbox(dlg, "rt-nm", t("rt.f.nm"), !!nm, function (v) { nm = v ? 1 : 0; });   // RT-NOAI
     var quiet = r.q;
     checkbox(dlg, "rt-quiet", t("rt.f.quiet"), !!quiet, function (v) { quiet = v ? 1 : 0; });   // RT-START
     checkbox(dlg, "rt-on", t("rt.f.on"), !!on, function (v) { on = v ? 1 : 0; });
@@ -14732,12 +14751,13 @@
         prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
         cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0,
-        q: quiet ? 1 : 0, tpl: r.tpl,
+        q: quiet ? 1 : 0, tpl: r.tpl, nm: nm ? 1 : 0,
         w: wk.value ? { k: wk.value, apps: wAppCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
                         days: +wDays.value, from: wk.value === "event" ? +wFrom.value : 0, mins: wk.value === "event" ? +wMins.value : 0, word: wWord.value } : null
       });
       if (!next) { showToast(t("rt.needName")); name.focus(); return; }
       if (wk.value && !next.w) { showToast(t("rt.needWhenApp")); wk.focus(); return; }
+      if (next.nm && !next.w) { showToast(t("rt.needWhenNm")); wk.focus(); return; }
       if (!next.text && !next.file) { showToast(t("rt.needWhat")); text.focus(); return; }
       if (next.sched.k === "file" && !next.sched.dir) { showToast(t("rt.needDir")); return; }
       // A routine edited after failing in a row starts afresh.
@@ -14884,6 +14904,29 @@
           return;
         }
       }
+      // RT-NOAI (Chris 2026-12-27, AI-1: routines that need no AI run in
+      // orOS): never a model. With a check, the rows it found go out as
+      // one notice in the apps' own words; nothing found = skipped.
+      if (r.nm) {
+        var nmRows = r.w ? rtWhenRows(r.w) : Promise.resolve(null);
+        nmRows.then(function (rows) { return rows; }, function () { return null; }).then(function (rows) {
+          var hit = r.w && Array.isArray(rows) ? RT.whenRows(r.w, rows, now) : null;
+          var base = run || RT.normRun(prev) || null;
+          if (!hit || !hit.length) {
+            var why = hit ? "nothing" : "noai";
+            if (run) { data.rr[job.id] = RT.skip(run, now, why); saveData(); }
+            if (job.manual) showToast(t(hit ? "rt.nmNothing" : "rt.nmCannot"));
+            resolve({ ok: false, why: why });
+            return;
+          }
+          rtNotice("rt:noai:" + r.id + ":" + (job.key || now), r.name, RT.noAiLines(hit).join("\n"), RT.chatIdOf(r.id));
+          data.rr = data.rr || {};
+          data.rr[job.id] = RT.finish(base, true, now, 0, "");
+          saveData();
+          resolve({ ok: true });
+        });
+        return;
+      }
       // RT-WHEN: "Run only when": look on the device first, no AI (a
       // scheduled or Automations run; Run now and file runs always run)
       var pre = !job.manual && !job.file && r.w ? rtWhenOk(r, now) : Promise.resolve(true);
@@ -14947,6 +14990,15 @@
         return Promise.resolve(T.nextEvents(Math.min(60, w.days + 1))).then(function (l) {
           if (!Array.isArray(l)) return null;
           return l.map(function (x) { return { date: x.date, time: x.start, title: x.title, text: [x.place, x.note].join(" "), label: x.label }; });
+        });
+      }
+      if (w.k === "renew") {
+        if (typeof T.renewals !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.renewals(w.days)).then(function (l) {
+          if (l === null) return [];                       // none of those apps is on
+          if (!Array.isArray(l)) return null;
+          return l.filter(function (x) { return x && (w.apps || []).indexOf(x.app) >= 0; })
+                  .map(function (x) { return { date: x.due, title: x.title }; });
         });
       }
       if (w.k === "unbilled") {

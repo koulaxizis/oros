@@ -303,6 +303,7 @@ A routine can first look at your data on the device, without AI, and call the mo
 - `Ready for the meeting` runs every hour at half past and works only when an event starts within the hour.
 - `Sound job in two days` looks for the label `Sound`: change it to your own label (for example `Work`) in `Run only when`.
 - A month routine can run only in some months (`Pack for the accountant`: January, April, July and October).
+- `Without AI` makes a routine call no AI at all: when its check finds something, you get one notice with what it found (for example the renewals of the next 60 days, or the event with your label), in your apps' own words; when it finds nothing, nothing happens. It needs a `Run only when` check (`Today lists a renewal or expiry date` is one of them).
 
 ### Quick jobs
 A new conversation shows `Quick jobs`, one tap each:

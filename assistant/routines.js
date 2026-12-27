@@ -170,6 +170,7 @@
       kb: line(x.kb, 80),                   // AH-PWaymark-5: Kanban board for hand-off cards
       kbc: line(x.kbc, 80),                 //   and its column (e.g. "For Claude")
       q: x.q === 1 ? 1 : 0,                 // RT-START: the end notice only when something needs the owner
+      nm: x.nm === 1 ? 1 : 0,               // RT-NOAI: never a model; with a check, a notice of what it found
       tpl: typeof x.tpl === "string" && TPL_RE.test(x.tpl) ? x.tpl : "",   // RT-START: made from this template
       at: stamp(x.at)                       // created
     };
@@ -380,13 +381,19 @@
   //   { k: "unbilled" }                           Timesheet time not invoiced
   // Only apps the routine may read count; mins > 0 = an event with a
   // time that starts within the next mins minutes.
-  var WHEN_K = { agenda: 1, event: 1, unbilled: 1 };
+  //   { k: "renew", days }                        Today's renewals and expiry dates (RT-NOAI)
+  var WHEN_K = { agenda: 1, event: 1, unbilled: 1, renew: 1 };
   function normWhen(x, apps) {
     if (!isObj(x) || !WHEN_K[x.k]) return null;
     apps = Array.isArray(apps) ? apps : [];
     var w = { k: x.k };
     if (x.k === "unbilled") return apps.indexOf("timesheet") >= 0 ? w : null;
     if (x.k === "event" && apps.indexOf("calendar") < 0) return null;
+    if (x.k === "renew") {
+      var ra = ["garage", "files", "budget"].filter(function (a) { return apps.indexOf(a) >= 0; });
+      if (!ra.length) return null;
+      return { k: "renew", apps: ra, days: int(x.days, 7, 120, 60) };
+    }
     if (x.k === "agenda") {
       w.apps = normApps(x.apps).filter(function (a) { return apps.indexOf(a) >= 0; }).slice(0, 8);
       if (!w.apps.length) return null;
@@ -413,11 +420,17 @@
   function whenMatch(w, rows, now) {
     if (!w) return true;
     if (!Array.isArray(rows)) return true;             // could not tell: run
+    return whenRows(w, rows, now).length > 0;
+  }
+  // the rows that count for w (RT-NOAI shows them), [] when w is null
+  function whenRows(w, rows, now) {
+    if (!w || !Array.isArray(rows)) return [];
+    if (w.k === "renew") w = { k: "renew", days: w.days };   // dates are within days already
     var today = ymdOf(now);
     var last = ymdOf(new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + (w.days || 1) - 1).getTime());
     var word = w.word ? fold(w.word) : "";
     var first = w.from ? ymdOf(new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + w.from).getTime()) : "";
-    return rows.some(function (r) {
+    return rows.filter(function (r) {
       if (!isObj(r)) return false;
       var date = typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : "";
       if (w.k === "event" && !date) return false;
@@ -434,6 +447,16 @@
       if (!word) return true;
       var hay = [r.title, r.text, r.label].concat(Array.isArray(r.more) ? r.more : []).map(fold).join(" \n ");
       return hay.indexOf(word) >= 0;
+    });
+  }
+  // RT-NOAI: the notice a no-AI routine sends: at most 8 lines
+  // "date time · title", soonest first (the words are the apps' own).
+  function noAiLines(rows) {
+    return (Array.isArray(rows) ? rows : []).filter(isObj).slice().sort(function (a, b) {
+      var x = (a.date || "") + (a.time || ""), y = (b.date || "") + (b.time || "");
+      return x < y ? -1 : x > y ? 1 : 0;
+    }).slice(0, 8).map(function (r) {
+      return [r.date || "", r.time || "", "·", line(r.title, 120)].filter(Boolean).join(" ").replace(/^· /, "");
     });
   }
 
@@ -688,7 +711,7 @@
     { key: "morning", sched: {k: "day", h: 7, mi: 30}, web: 1, mtok: 2000000, tok: 80000, rounds: 10, apps: ["calendar","todo","kanban","contacts","budget","habits","stickies","chores","travel","garage","plants"] },
     { key: "evening", sched: {k: "day", h: 21, mi: 0}, mtok: 2000000, tok: 80000, rounds: 10, apps: ["calendar","todo","kanban","timesheet","habits"] },
     { key: "week", sched: {k: "week", dow: [0], h: 18, mi: 0}, mtok: 1000000, tok: 150000, rounds: 14, apps: ["calendar","todo","kanban","habits","timesheet","budget"] },
-    { key: "renewals", sched: {k: "month", dom: 1, h: 9, mi: 0}, q: 1, mtok: 600000, tok: 120000, rounds: 14, apps: ["garage","petcare","crm","calendar","notes","budget","todo","automations"] },
+    { key: "renewals", sched: {k: "month", dom: 1, h: 9, mi: 0}, w: {k: "renew", days: 60}, q: 1, mtok: 600000, tok: 120000, rounds: 14, apps: ["garage","petcare","crm","calendar","notes","budget","todo","automations"] },
     { key: "spending", sched: {k: "week", dow: [1], h: 9, mi: 0}, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["budget"] },
     { key: "owed", sched: {k: "week", dow: [1], h: 10, mi: 0}, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["invoices","crm","contacts"] },
     { key: "receipts", sched: {k: "file", dir: "/Drive/Scans", pat: "*"}, q: 1, mtok: 600000, tok: 60000, rounds: 8, apps: ["files","budget","invoices"] },
@@ -783,7 +806,7 @@
     FILE_DAY_MAX: FILE_DAY_MAX, normDir: normDir, normRefs: normRefs, REFS_MAX: REFS_MAX, fits: fits, filesDue: filesDue,
     due: due, claim: claim, finish: finish, fileDone: fileDone,
     TOOLS: [TOOL_ASK, TOOL_NOTIFY], ASK_MAX: ASK_MAX, NOTE_MAX: NOTE_MAX, normAsk: normAsk, normNotify: normNotify, shouldStop: shouldStop, runPrompt: runPrompt,
-    wantsNotice: wantsNotice, normWhen: normWhen, whenMatch: whenMatch, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
+    wantsNotice: wantsNotice, normWhen: normWhen, whenMatch: whenMatch, whenRows: whenRows, noAiLines: noAiLines, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
     templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
