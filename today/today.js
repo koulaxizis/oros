@@ -250,6 +250,16 @@
       "w.returns": "Cancellations and refunds", "d.returns": "Your shop's cancelled and refunded orders this month and this year, against the completed ones",
       "rt.mo": "This month", "rt.yr": "This year", "rt.line": "{c} cancelled · {r} refunded", "rt.amt": "{a} refunded", "rt.rate": "{p} of orders",
       "rt.none": "No cancellations or refunds this month", "rt.see": "See them", "rt.seeFor": "See the cancelled and refunded orders of {s}",
+      "w.autos": "Automations", "d.autos": "What your automations did on this device in the last 7 days, runs per day and the ones that went wrong",
+      "au.runs": "{n} runs in 7 days", "au.runs1": "1 run in 7 days", "au.none": "Nothing ran in the last 7 days", "au.ok": "Nothing went wrong",
+      "au.fails": "{n} went wrong", "au.fail1": "1 went wrong", "au.rules": "{on} of {all} rules on", "au.noRules": "No rules yet: Automations has ready ones",
+      "au.more": "{n} more in Automations", "au.full": "Only the last 50 runs on this device are kept", "au.open": "Open Automations",
+      "au.day": "{d}: {n} runs, {f} went wrong", "au.rule": "A rule", "au.openFor": "Open the rule {n}",
+      "au.w.skip": "Skipped: an app is missing", "au.w.outErr": "Push or webhook not delivered", "au.w.moveErr": "orOS Bridge could not do it",
+      "au.w.sumBad": "Checksum does NOT match", "au.w.oldBridge": "Update orOS Bridge to 0.19 for file rules",
+      "w.notifs": "Notifications", "d.notifs": "Your notification inbox by source, as the inbox groups it, unread first (names and counts only)",
+      "nf.unread": "{n} unread", "nf.unread1": "1 unread", "nf.none": "No notifications", "nf.allRead": "All read", "nf.of": "{u} of {n}",
+      "nf.open": "Open the notifications", "nf.openFor": "Open the notifications of {g}", "nf.more": "{n} more sources",
       "w.gatechg": "Claude's changes today", "d.gatechg": "What Claude changed through orOS Gate today, on every device, with Undo",
       "gc.none": "Claude changed nothing today", "gc.items": "{n} items", "gc.item1": "1 item", "gc.undo": "Undo", "gc.undoFor": "Undo {w}", "gc.done": "Undone",
       "gc.more": "{n} more in Settings › orOS Gate", "gc.hint": "Undo opens Settings › orOS Gate and undoes that change there.", "gc.n": "{n} changes", "gc.n1": "1 change",
@@ -581,6 +591,16 @@
       "w.returns": "Ακυρώσεις και επιστροφές", "d.returns": "Οι ακυρωμένες παραγγελίες και οι επιστροφές χρημάτων του καταστήματός σου τον μήνα και τη χρονιά, απέναντι στις ολοκληρωμένες",
       "rt.mo": "Αυτόν τον μήνα", "rt.yr": "Φέτος", "rt.line": "{c} ακυρωμένες · {r} με επιστροφή", "rt.amt": "{a} επιστράφηκαν", "rt.rate": "{p} των παραγγελιών",
       "rt.none": "Καμία ακύρωση ή επιστροφή αυτόν τον μήνα", "rt.see": "Δες τες", "rt.seeFor": "Δες τις ακυρωμένες παραγγελίες και τις επιστροφές του {s}",
+      "w.autos": "Αυτοματισμοί", "d.autos": "Τι έκαναν οι αυτοματισμοί σου σε αυτή τη συσκευή τις τελευταίες 7 μέρες, εκτελέσεις ανά μέρα και όσες πήγαν στραβά",
+      "au.runs": "{n} εκτελέσεις σε 7 μέρες", "au.runs1": "1 εκτέλεση σε 7 μέρες", "au.none": "Δεν έτρεξε τίποτα τις τελευταίες 7 μέρες", "au.ok": "Τίποτα δεν πήγε στραβά",
+      "au.fails": "{n} πήγαν στραβά", "au.fail1": "1 πήγε στραβά", "au.rules": "{on} από {all} κανόνες ανοιχτοί", "au.noRules": "Δεν υπάρχουν κανόνες ακόμη: οι Αυτοματισμοί έχουν έτοιμους",
+      "au.more": "{n} ακόμη στους Αυτοματισμούς", "au.full": "Κρατιούνται μόνο οι τελευταίες 50 εκτελέσεις αυτής της συσκευής", "au.open": "Άνοιγμα Αυτοματισμών",
+      "au.day": "{d}: {n} εκτελέσεις, {f} πήγαν στραβά", "au.rule": "Ένας κανόνας", "au.openFor": "Άνοιγμα του κανόνα {n}",
+      "au.w.skip": "Παραλείφθηκε: λείπει μια εφαρμογή", "au.w.outErr": "Η ειδοποίηση ή το webhook δεν παραδόθηκε", "au.w.moveErr": "Το orOS Bridge δεν μπόρεσε",
+      "au.w.sumBad": "Το checksum ΔΕΝ ταιριάζει", "au.w.oldBridge": "Ενημέρωσε το orOS Bridge στο 0.19 για κανόνες αρχείων",
+      "w.notifs": "Ειδοποιήσεις", "d.notifs": "Τα εισερχόμενα των ειδοποιήσεων ανά πηγή, όπως τα ομαδοποιούν, πρώτα τα αδιάβαστα (μόνο ονόματα και αριθμοί)",
+      "nf.unread": "{n} αδιάβαστες", "nf.unread1": "1 αδιάβαστη", "nf.none": "Καμία ειδοποίηση", "nf.allRead": "Όλες διαβασμένες", "nf.of": "{u} από {n}",
+      "nf.open": "Άνοιγμα των ειδοποιήσεων", "nf.openFor": "Άνοιγμα των ειδοποιήσεων: {g}", "nf.more": "{n} ακόμη πηγές",
       "w.gatechg": "Αλλαγές του Claude σήμερα", "d.gatechg": "Ό,τι άλλαξε σήμερα ο Claude μέσω του orOS Gate, σε κάθε συσκευή, με Αναίρεση",
       "gc.none": "Ο Claude δεν άλλαξε τίποτα σήμερα", "gc.items": "{n} στοιχεία", "gc.item1": "1 στοιχείο", "gc.undo": "Αναίρεση", "gc.undoFor": "Αναίρεση: {w}", "gc.done": "Αναιρέθηκε",
       "gc.more": "{n} ακόμη στις Ρυθμίσεις › orOS Gate", "gc.hint": "Η Αναίρεση ανοίγει τις Ρυθμίσεις › orOS Gate και αναιρεί εκεί αυτή την αλλαγή.", "gc.n": "{n} αλλαγές", "gc.n1": "1 αλλαγή",
@@ -956,6 +976,18 @@
       localStorage.setItem("oros-today-renew", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["renew"], ["recent", "mailcli", "soon"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // BR-TODAY-90: Automations and Notifications join a saved layout once,
+  // after Claude's changes today.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-autos")) return;
+      localStorage.setItem("oros-today-autos", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["autos", "notifs"], ["gatechg", "sync", "usage"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1933,6 +1965,8 @@
     if (id === "tax") return taxWidget(it, res);
     if (id === "sync") return syncWidget(it);
     if (id === "gatechg") return gatechgWidget(it);
+    if (id === "autos") return autosWidget(it);     // BR-TODAY-90
+    if (id === "notifs") return notifsWidget(it);   // BR-TODAY-90
     if (id === "returns") return returnsWidget(it, res);
     if (id === "coupons") return couponsWidget(it, res);
     if (id === "carts") return cartsWidget(it, res);
@@ -5484,6 +5518,100 @@
     box.appendChild(ul);
     if (l.length > cap) box.appendChild(el("div", "more", t("gc.more", { n: l.length - cap })));
     else if (it.size === "L" && l.some(function (e) { return e.undo; })) box.appendChild(el("div", "more", t("gc.hint")));
+    return box;
+  }
+
+  // ---------- BR-TODAY-90: Automations ----------
+  // This device's Automations runs of the last 7 days (host.autoRuns over
+  // orosAutomations.log, the list the app's Recent and orOS Gate's
+  // app_summary read): a bar per day (the wrong ones in red), the rules
+  // on, and the runs that went wrong with their rule (its name hidden
+  // during Sensitive work). A row opens the rule in Automations; the
+  // card never runs or changes a rule.
+  function auDay(ymd) {
+    try { return new Date(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)).toLocaleDateString(loc(), { weekday: "short" }); } catch (e) { return ymd.slice(5); }
+  }
+  function autosWidget(it) {
+    var H = host();
+    if (!H || typeof H.autoRuns !== "function") return null;
+    var r = H.autoRuns();
+    if (!r || (!r.total && !r.runs && !editing)) return null;
+    var head = t("w.autos") + (r.fail ? " · " + (r.fail === 1 ? t("au.fail1") : t("au.fails", { n: r.fail })) : "");
+    var box = chartShell(it, "au-w", head, "automations");
+    var sum = el("div", "au-sum" + (r.fail ? " late" : ""), (r.runs ? (r.runs === 1 ? t("au.runs1") : t("au.runs", { n: r.runs })) : t("au.none")) +
+      " · " + (r.total ? t("au.rules", { on: r.on, all: r.total }) : t("au.noRules")));
+    box.appendChild(sum);
+    var max = 1;
+    r.days.forEach(function (d) { if (d.n > max) max = d.n; });
+    var bars = el("div", "au-bars");
+    bars.setAttribute("role", "img");
+    bars.setAttribute("aria-label", r.days.map(function (d) { return t("au.day", { d: auDay(d.d), n: d.n, f: d.f }); }).join("; "));
+    r.days.forEach(function (d) {
+      var col = el("div", "au-col");
+      var bar = el("div", "au-bar");
+      bar.style.height = Math.round(d.n / max * 100) + "%";
+      if (d.f) { var bad = el("div", "au-bad"); bad.style.height = Math.round(d.f / d.n * 100) + "%"; bar.appendChild(bad); }
+      col.appendChild(bar);
+      col.appendChild(el("div", "au-lbl", auDay(d.d)));
+      bars.appendChild(col);
+    });
+    box.appendChild(bars);
+    if (it.size === "S") return box;
+    if (!r.fail) { if (r.runs) box.appendChild(el("div", "more", t("au.ok"))); return box; }
+    var cap = it.size === "M" ? 3 : 8, ul = el("ul", "rs-list");
+    r.fails.slice(0, cap).forEach(function (f) {
+      var li = el("li", "rs-row au-row");
+      var tx = el("span", "gc-t");
+      tx.appendChild(el("span", "gc-time", auDay(auYmd(f.t)) + " " + gcTime(f.t)));
+      tx.appendChild(el("span", "rs-name", f.n || t("au.rule")));
+      tx.appendChild(el("span", "rs-p late", t("au.w." + f.w)));
+      li.appendChild(tx);
+      if (f.r) {
+        var b = el("button", "det-act rs-pay", t("au.open"));
+        b.type = "button";
+        b.setAttribute("aria-label", t("au.openFor", { n: f.n || t("au.rule") }));
+        b.addEventListener("click", function () { if (!editing) H.open("automations", { rule: f.r }); });
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (r.fail > cap) box.appendChild(el("div", "more", t("au.more", { n: r.fail - cap })));
+    else if (r.full && it.size === "L") box.appendChild(el("div", "more", t("au.full")));
+    return box;
+  }
+  function auYmd(ms) { var d = new Date(ms); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+
+  // ---------- BR-TODAY-90: Notifications ----------
+  // The notification inbox by group as the inbox shows it since NOTIF-GRP
+  // (host.notifGroups: names and counts, never a notice's text), unread
+  // first. A row opens the inbox showing that group; the card marks
+  // nothing read.
+  function notifsWidget(it) {
+    var H = host();
+    if (!H || typeof H.notifGroups !== "function") return null;
+    var g = H.notifGroups();
+    if (!g) return null;
+    var unread = 0;
+    g.forEach(function (x) { unread += x.unread; });
+    if (!g.length && !editing) return null;
+    var box = chartShell(it, "nf-w", t("w.notifs") + (unread ? " · " + (unread === 1 ? t("nf.unread1") : t("nf.unread", { n: unread })) : ""), "");
+    if (!g.length) { box.appendChild(el("div", "more", t("nf.none"))); return box; }
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 6 : 12, ul = el("ul", "rs-list");
+    g.slice(0, cap).forEach(function (x) {
+      var li = el("li", "rs-row nf-row");
+      var b = el("button", "nf-b" + (x.unread ? " un" : ""));
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.label));
+      b.appendChild(el("span", "rs-a", x.unread ? t("nf.of", { u: x.unread, n: x.n }) : String(x.n)));
+      b.setAttribute("aria-label", t("nf.openFor", { g: x.label }) + ", " + (x.unread === 1 ? t("nf.unread1") : t("nf.unread", { n: x.unread })));
+      b.addEventListener("click", function () { if (!editing) H.openNotifs(x.key); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (g.length > cap) box.appendChild(el("div", "more", t("nf.more", { n: g.length - cap })));
+    else if (!unread) box.appendChild(el("div", "more", t("nf.allRead")));
     return box;
   }
 

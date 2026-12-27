@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.39.00: Dashboard: Automations and Notifications</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.39.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: Automations and Notifications.&lt;/b&gt; A new Automations card shows what your automations did on this device in the last 7 days, a bar per day, and each run that went wrong with its rule and why; a tap opens the rule. A Notifications card shows your inbox by source, unread first, and opens the inbox on that source.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.38.01: Layout and Atelier: gradients that fade stay see-through in PDF</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.38.01</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.15.00</guid>
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader starts with the news of the orOS makers.&lt;/b&gt; The folder &lt;code&gt;From the orOS makers&lt;/code&gt; brings the news of orOS, NULL JSFX, Noxpress, Soffitta and Waymark in your language where the project has it (in Greek also koulaxizis.gr and Γλαρόλυκοι), each with its language in its name. Unsubscribe from any of them and they stay gone on all your devices; &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;Add the orOS makers' feeds&lt;/code&gt; brings them back. They load straight away, with or without a relay of your own. Claude in orOS Gate and the Assistant can now add a feed to Reader for you too. See [Reader](help:a/feeds).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.14.00: Languages for your texts</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.14.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Languages for your texts.&lt;/b&gt; Settings › Language &amp;amp; search › &lt;code&gt;Languages for your texts&lt;/code&gt; adds another language for what orOS does with text on this device. Twenty languages to start (Albanian, Arabic, Bulgarian, Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish, Ukrainian), each with translation. Nothing downloads until you tap &lt;code&gt;Add&lt;/code&gt;, and orOS itself still speaks English and Greek.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Spell checking and text recognition.&lt;/b&gt; Writer checks spelling in 17 more languages, and Scanner &amp;amp; PDF recognises text in 20, from the same list. On orOS USB the browser checks spelling in the languages you add too, from its next start.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keyboards and emoji.&lt;/b&gt; Keyboards for 17 languages on the on-screen keyboard and in Typing Tutor, with practice texts from public-domain literature, and emoji search by name in 20 languages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Read aloud in nine more languages.&lt;/b&gt; Add Spanish, Italian, Portuguese, Romanian, Finnish, Hungarian, Czech, Polish or Albanian, and its natural voice (about 60 MB) reads text in that language on your device, offline. Free for any use. Dictation in the Assistant and Notes can listen in those languages too.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
