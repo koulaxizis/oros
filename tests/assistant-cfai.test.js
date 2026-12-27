@@ -85,6 +85,15 @@ test("cfai relay: a missing or odd token, a non-JSON or too large body never rea
   assert.equal((await ask(P_OK, { body: "" }, f)).status, 400);
   const big = JSON.stringify({ x: "a".repeat(A.AI_LIMITS.reqBytes) });
   assert.equal((await ask(P_OK, { body: big }, f)).status, 413);
+  // a chunked body with no Content-Length stops at the cap, unread past it
+  let pulled = 0;
+  const chunk = new Uint8Array(256 * 1024).fill(32);
+  chunk[0] = 123;
+  const stream = new ReadableStream({ pull(ctl) { pulled++; if (pulled > 64) ctl.close(); else ctl.enqueue(chunk); } });
+  const r = await handle(new Request("https://relay.example" + P_OK, { method: "POST", duplex: "half", body: stream,
+    headers: { Origin: ORIGIN, "CF-Connecting-IP": "10.9.8.8", Authorization: "Bearer " + TOKEN, "Content-Type": "application/json" } }), ENV, null, Date.now(), f);
+  assert.equal(r.status, 413);
+  assert.ok(pulled <= 8, "read stopped soon after the cap (" + pulled + " chunks)");
   assert.equal(calls.length, 0);
 });
 

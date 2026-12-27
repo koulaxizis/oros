@@ -73,6 +73,26 @@ function capped(body, n) {
   }));
 }
 
+// The request body as an ArrayBuffer, or null as soon as more than max
+// bytes arrived (the rest is never read).
+async function readCapped(request, max) {
+  if (!request.body) return new ArrayBuffer(0);
+  const reader = request.body.getReader();
+  const parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { try { await reader.cancel(); } catch (e) { /* gone */ } return null; }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.byteLength; }
+  return out.buffer;
+}
+
 // origin: an allowed orOS origin ("" when the request's is not one).
 // edgeLimited(name, ip) → Promise<boolean> (core.js), may be null.
 export async function handleAi(request, url, origin, ip, now, fetchFn, edgeLimited) {
@@ -87,9 +107,12 @@ export async function handleAi(request, url, origin, ip, now, fetchFn, edgeLimit
   const len = Number(request.headers.get("Content-Length") || "0");
   if (len > AI_LIMITS.reqBytes) return refuse(413, "request too large", origin);
   if (limited(ip, now) || (edgeLimited && await edgeLimited("RL_AI", ip))) return refuse(429, "too many requests", origin);
+  // Read in chunks and stop past the cap: a chunked body has no
+  // Content-Length, and reading it whole could pass the isolate's memory.
   let body;
-  try { body = await request.arrayBuffer(); } catch (e) { return refuse(400, "unreadable body", origin); }
-  if (!body.byteLength || body.byteLength > AI_LIMITS.reqBytes) return refuse(body.byteLength ? 413 : 400, body.byteLength ? "request too large" : "empty body", origin);
+  try { body = await readCapped(request, AI_LIMITS.reqBytes); } catch (e) { return refuse(400, "unreadable body", origin); }
+  if (body === null) return refuse(413, "request too large", origin);
+  if (!body.byteLength) return refuse(400, "empty body", origin);
   // a JSON object, not parsed: its first non-space byte is "{"
   const head = new Uint8Array(body, 0, Math.min(64, body.byteLength));
   let i = 0;
