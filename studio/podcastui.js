@@ -298,10 +298,35 @@
       var path = P.epPath(s.id, ep.slug), mk = P.normMarkers(p.mk);
       busy = true; setBusy();
       status("pod-ep-err", t("export.busy"));
-      var rate = 44100, total = H.mixLen(r, rate), dur = total / rate, enc = null;
-      // the mix arrives in parts (five-minute parts past an hour) and each is
-      // encoded as it comes, so a three-hour episode is never whole in memory
-      coverBytes(s).then(function (cover) {
+      var dur = 0;
+      encodeEp(s, p, ep, r, function (x) { status("pod-ep-err", x); }).then(function (made) {
+        dur = made.dur;
+        var blob = made.blob;
+        return Promise.resolve(fs.mkdir(P.DIR)).then(function () { return fs.mkdir(P.showDir(s.id)); })
+          .then(function () { return fs.writeBlob(path, blob); })
+          .then(function () {
+            if (ep.file && ep.file !== path && fs.rm) {
+              Promise.resolve(fs.rm(ep.file)).catch(function () {});
+              moveTranscript(fs, ep.file.replace(/\.mp3$/, ".vtt"), path.replace(/\.mp3$/, ".vtt"));
+            }
+            H.setProject({ ep: P.normEp(Object.assign({}, ep, { file: path, bytes: blob.size, dur: dur, mh: P.markerHash(mk) })) }, { pid: p.id });
+          });
+      }).then(function () {
+        busy = false; setBusy();
+        H.toast(t("pod.fileMade"));
+        render();
+      }, function () {
+        busy = false; setBusy();
+        status("pod-ep-err", t("toast.exportFail"));
+      });
+    }
+    // the mix → the episode's MP3 (its tags, cover, chapters, kbps and
+    // channels). The mix arrives in parts (five-minute parts past an hour)
+    // and each is encoded as it comes, so a three-hour episode is never
+    // whole in memory. → Promise<{ blob, dur }>
+    function encodeEp(s, p, ep, r, say) {
+      var rate = 44100, total = H.mixLen(r, rate), dur = total / rate, enc = null, mk = P.normMarkers(p.mk);
+      return coverBytes(s).then(function (cover) {
         var e = { p: p, ep: ep, mk: mk };
         var tags = P.id3Tags(s, e, { dur: dur, intro: t("pod.intro"), untitled: t("pod.untitledEp"), cover: cover, lang3: LANG3[s.lang.slice(0, 2)] || "", tool: "orOS Studio" });
         var opts = E.id3v24 ? { title: tags.title, tags: tags } : { title: tags.title };
@@ -313,37 +338,32 @@
                 var before = enc.done, end = enc.step(60);
                 if (end || enc.done === before) { res(); return; }
               } catch (err) { rej(err); return; }
-              status("pod-ep-err", t("export.encoding", { n: Math.floor(enc.progress() * 100) }));
-              setTimeout(step, 0);
+              say(t("export.encoding", { n: Math.floor(enc.progress() * 100) }));
+              H.soon(step);                       // SX4: also in a window not on screen
             };
-            setTimeout(step, 0);
+            H.soon(step);
           });
         };
         return H.mixParts(r, rate, function (chans) {
           enc.push(ep.ch === 1 ? [mono(chans)] : chans);
           return drain();
-        }, function (i, n) { status("pod-ep-err", t("export.part", { i: i, n: n })); }).then(drain).then(function () {
-          return Promise.resolve(enc.bytes()).then(function (bytes) {
-            var blob = new Blob([bytes], { type: "audio/mpeg" });
-            return Promise.resolve(fs.mkdir(P.DIR)).then(function () { return fs.mkdir(P.showDir(s.id)); })
-              .then(function () { return fs.writeBlob(path, blob); })
-              .then(function () {
-                if (ep.file && ep.file !== path && fs.rm) {
-                  Promise.resolve(fs.rm(ep.file)).catch(function () {});
-                  moveTranscript(fs, ep.file.replace(/\.mp3$/, ".vtt"), path.replace(/\.mp3$/, ".vtt"));
-                }
-                H.setProject({ ep: P.normEp(Object.assign({}, ep, { file: path, bytes: blob.size, dur: dur, mh: P.markerHash(mk) })) }, { pid: p.id });
-              });
-          });
+        }, function (i, n) { say(t("export.part", { i: i, n: n })); }).then(drain).then(function () {
+          return Promise.resolve(enc.bytes()).then(function (bytes) { return { blob: new Blob([bytes], { type: "audio/mpeg" }), dur: dur }; });
         });
-      }).then(function () {
-        busy = false; setBusy();
-        H.toast(t("pod.fileMade"));
-        render();
-      }, function () {
-        busy = false; setBusy();
-        status("pod-ep-err", t("toast.exportFail"));
       });
+    }
+    // SX2 (Gate export episode on): the open project's episode MP3, as
+    // makeFile makes it, without touching the episode (no file, no record).
+    // → Promise<{ name, blob } | { why }>
+    function epFile(say) {
+      var p = proj(), s = p && p.sh ? P.findShow(dat(), p.sh) : null;
+      if (!p || !s) return Promise.resolve({ why: "notEpisode" });
+      var problem = H.mixProblem();
+      if (problem) return Promise.resolve({ why: problem === "toast.missing" ? "missingSounds" : "empty" });
+      var r = H.mixRange(), ep = P.normEp(p.ep);
+      if (r.b - r.a > P.LIM.dur) return Promise.resolve({ why: "long" });
+      var name = (ep.slug || P.epSlug(ep, ep.title || p.name, {})) + ".mp3";
+      return encodeEp(s, p, ep, r, say || function () {}).then(function (m) { return { name: name, blob: m.blob }; }, function () { return { why: "encode" }; });
     }
     function mono(chans) {
       if (chans.length < 2) return chans[0];
@@ -1075,7 +1095,8 @@
         if ($("pod-dlg").open && !busy) { renderShowPick(); renderEps(); renderSite(); }
         if ($("mk-dlg").open && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#mk-list"))) renderMarkers();
       },
-      busy: function () { return busy; }
+      busy: function () { return busy; },
+      epFile: epFile
     };
   }
 

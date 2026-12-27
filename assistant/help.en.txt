@@ -58,7 +58,7 @@ When a question needs your data, the assistant searches your apps, much like the
 
 In the answer, titles in the accent colour are links: tap one to open that item in its app. A grey line above the answer shows what was searched and what you shared.
 
-Each result also shows its labels (tags in Bookmarks and Media Shelf), and for a task whether it is done and its priority. So you can ask "which tasks have no label?" or "show my cards with the label Bug": the assistant then lists every such item of the apps that have labels (To-Do, Calendar, Kanban, Contacts, Notes, Bookmarks, Media Shelf), up to 200 per app. Labels are changed only to ones you already have (tags in Bookmarks are free words); new labels are made in the app.
+Each result also shows its labels (tags in Bookmarks and Media Shelf), and for a task whether it is done and its priority. So you can ask "which tasks have no label?" or "show my cards with the label Bug": the assistant then lists every such item of the apps that have labels (To-Do, Calendar, Kanban, Contacts, Notes, Bookmarks, Media Shelf), up to 200 per app. Labels are changed only to ones you already have (tags in Bookmarks are free words), unless you ask for new ones: in To-Do, Calendar, Notes and Contacts the card then names the new labels, and they are made only when you press the button (Claude through orOS Gate asks on your device, also before it puts labels on several items at once; an unanswered question waits in Settings › Connected services › orOS Gate › Waiting approvals). Undo takes a new label away again while nothing else uses it.
 
 When a short result is not enough, the assistant may ask for the whole item, for example a long note. For an app set to `Ask first` you see one more card with the beginning of the item and its size; press `Share` or `Don't share`.
 
@@ -156,6 +156,7 @@ The assistant can also add a whole list at once, on one card with a tick on each
 - [Wiki](app:wiki): new articles with their text ("write a Wiki article about watering tomatoes"), in the wiki you name (or your only one). A title the wiki already has is changed instead, not added twice.
 - [Flashcards](app:flashcards): new cards: front and back, both ways, or a gap text like {{c1::Athens}} is the capital; in a deck you already have, with tags. They go into the assistant's own notes file, so nothing of yours is overwritten.
 - [Split](app:split): a shared expense in one of your groups, split equally ("I paid 60 for dinner in Naxos"), paid by you unless you say who, between everyone unless you name the people. Uneven splits, several payers and other currencies are done in Split.
+- [Reader](app:feeds): a feed to follow, by its address ("follow https://nulljsfx.tech/whatsnew/en.xml in Reader"), with a name and one of your Reader folders if you like. An address you already follow is left as it is; Reader reads the new feed on its next check.
 Only your own garage, garden and pet book get these; a household's shared one is changed in the app. Something that looks like one already there starts unticked, and `Undo` doesn't take back a habit you ticked, a plant you watered or a title you logged progress on since.
 
 ## Wiki articles, Reader, Podcasts and Stock
@@ -288,6 +289,22 @@ A routine is a job the assistant does by itself on a schedule, like a colleague 
 - An [Automations](app:automations) rule can start a routine too: add the step `Run an Assistant routine`. It runs by itself on one device, never while `Pause all` is on.
 - `Claude's reports` (optional): a folder where Claude's routine on the same job writes its reports. Each run reads the newest one and ends with `Compared with Claude's report`.
 - `Kanban board` and `column` (optional): a card that waits for you then has `To Kanban`, which opens Kanban's own new-card field filled in; you save it.
+
+### Ready-made routines
+Twenty-four routines are already in your list, switched off: Morning briefing, End of the day, Weekly review, Renewals and expiry dates, Spending check, Who owes me, Receipts in the Scans folder, Next week's meals, Birthdays and anniversaries, News digest, Home today, Before a trip, orOS check-up, Today's sales, My month's pattern, Ready for the meeting, Sound job in two days, Hours not invoiced yet, Pack for the accountant, Publishing this week, Signatures waiting, New form answers, Work standing still and Newsletter coming up. Turn on the ones you want with their switch, and change their time, apps and words with `Edit`; delete the ones you never want.
+- A routine you deleted does not come back. To put one back, or make a second one from the same template, press `From a template` in Routines.
+- Each one has a monthly token limit. The ones marked `Notify me only when something needs me` send no notice when all is fine: they tell you only when they leave a card for you, or when a run did not finish.
+- `My month's pattern` reads Mood, Habits, Water, Workouts and Health only with a model on your own computer, and only the apps you did not set to `Never`.
+- Nothing is changed by a routine: what it finds comes as cards you answer.
+
+### Run only when
+A routine can first look at your data on the device, without AI, and call the model only when there is something to do: `Run only when` in its editor, with `Today lists something from these apps`, `The Calendar has an event` (within some days, from some days on, or starting within some minutes, with a word or label) or `Timesheet has time not invoiced`. When the check finds nothing, the run is skipped and uses no tokens; its line says why. `Run now` always runs. The check reads only apps the routine may read.
+- `Ready for the meeting` runs every hour at half past and works only when an event starts within the hour.
+- `Sound job in two days` looks for the label `Sound`: change it to your own label (for example `Work`) in `Run only when`.
+- A month routine can run only in some months (`Pack for the accountant`: January, April, July and October).
+
+### Which AI does the routines
+`AI service for routines` in Routines sets the service for every routine that does not name its own: `The assistant's own choice`, `Only my own devices and free services` (a model on your computer or in the browser, or a free service such as Groq; nothing is charged), or one service you have set up, grouped as on your own devices, free, or paid with your own key (Claude, ChatGPT and others). A routine's own `AI service` (`As set for all routines` by default) wins.
 
 ## Site checks
 With web search on, ask "is noxpress.tech up?", "what are the MX records of glarolykoi.net?" or "how many pages does the sitemap of useoros.online list?". The page is checked through the orOS relay, DNS through Cloudflare. Only sites you named (or that a search found) are checked. A routine checks sites when it may search the web.

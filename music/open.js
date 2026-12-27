@@ -148,6 +148,14 @@
     var r = C.normRef(o);
     return r && r.s ? r : null;
   }
+  // MU-GEN: the genre words a source gives with a song (row field gt,
+  // never kept in the synced refs; a like stores only its bucket).
+  function withGenre(r, words) {
+    var w = (Array.isArray(words) ? words : [words]).map(function (x) { return typeof x === "string" ? x : ""; }).join(", ");
+    var g = C.clean(w, 120);
+    if (r && g) r.gt = g;
+    return r;
+  }
 
   // ---------- 3. Internet Archive ----------
   // Music only, open licences only, no 78rpm (legal dispute) and no
@@ -353,8 +361,8 @@
     var u = f && https(f.download_url);
     if (!u) return null;
     var info = f.file_format_info || {};
-    return ref({ k: key("cc", x.upload_id), t: str(x.upload_name) || "?", a: str(x.user_real_name) || str(x.user_name), d: secs(info.ps),
-      s: "cc", u: u, pg: https(x.file_page_url), li: li, off: 1 });
+    return withGenre(ref({ k: key("cc", x.upload_id), t: str(x.upload_name) || "?", a: str(x.user_real_name) || str(x.user_name), d: secs(info.ps),
+      s: "cc", u: u, pg: https(x.file_page_url), li: li, off: 1 }), x.upload_tags);
   }
   function ccParse(j) {
     var list = Array.isArray(j) ? j : [];
@@ -537,7 +545,7 @@
     if (art) o.art = art;
     var li = auLicence(x.license);
     if (li) o.li = li;
-    return ref(o);
+    return withGenre(ref(o), x.genre);
   }
   function auParse(j) {
     var list = j && Array.isArray(j.data) ? j.data : [];
@@ -585,7 +593,7 @@
       u: FW_BASE + lu, pg: FW_BASE + "/library/tracks/" + id };
     var al = x.album && typeof x.album === "object" ? str(x.album.title) : "";
     if (al) o.al = al;
-    return ref(o);
+    return withGenre(ref(o), Array.isArray(x.tags) ? x.tags.slice(0, 12) : "");
   }
   function fwParse(j) {
     var list = j && Array.isArray(j.results) ? j.results : [];

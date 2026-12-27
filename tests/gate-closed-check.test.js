@@ -104,3 +104,35 @@ test("GATE-PL11: editCheck finds the document, the file and the obvious mistakes
   assert.deepEqual(dry.documents, ["Demo"]);
   assert.match(dry.note, /Nothing was changed/);
 });
+
+// GATE-NEWOPS (Open Mind Radio 2026-12-22): transcribe with orOS closed
+// answered "designs new needs create as the first command": the relay knew
+// only create as a command of designs new. Montage's transcribe and
+// Studio's stems / tomidi (NEW_OPS) make files only and pass too.
+test("GATE-NEWOPS: transcribe, studio_stems and studio_to_midi pass the closed check", () => {
+  const MC = require(path.join(ROOT, "montage/commands.js")), SC = require(path.join(ROOT, "studio/commands.js"));
+  const f = "/internal/Studio/Podcasts/OpenMind-2026-12-12/openmind-alexia-2026-12-12-mono.opus";
+  const calls = [
+    [MC, { name: "transcribe", arguments: { path: f, lang: "el" } }],
+    [SC, { name: "studio_stems", arguments: { path: f } }],
+    [SC, { name: "studio_to_midi", arguments: { path: f, quantize: 16 } }],
+  ];
+  for (const withNw of [false, true]) {     // a copy from before 10.81 has no nw: the relay's own list
+    for (const [mod, call] of calls) {
+      const p = G.aiCall(call), app = p.arguments.app, pk = packOf(mod);
+      if (withNw) pk.nw = Object.keys(mod.NEW_OPS).filter((op) => op !== "create");
+      assert.equal(mod.check(p.arguments.steps).ok, true, call.name + " is taken by the app");
+      const ok = G.editCheck({ [app]: pk }, p.arguments, { hasFile: () => true });
+      assert.deepEqual(ok.errs, [], call.name + " (nw " + withNw + ")");
+      assert.match(ok.notes.join(" "), /makes files only/);
+      assert.match(G.editCheck({ [app]: pk }, p.arguments, { hasFile: () => false }).errs[0], /neither in the copy of Claude's folders/);
+      assert.match(G.editCheck({ [app]: pk }, p.arguments, { hasFile: () => null }).notes[0], /looked for when the command runs/);
+      const two = Object.assign({}, p.arguments, { steps: p.arguments.steps.concat(p.arguments.steps) });
+      assert.match(G.editCheck({ [app]: pk }, two, { hasFile: () => true }).errs.join(" "), /only command of its list/);
+    }
+  }
+  assert.deepEqual(G.FILE_NEW_OPS.montage, Object.keys(MC.NEW_OPS).filter((op) => op !== "create"), "the relay's list = Montage's NEW_OPS");
+  assert.deepEqual(G.FILE_NEW_OPS.studio, Object.keys(SC.NEW_OPS).filter((op) => op !== "create"), "the relay's list = Studio's NEW_OPS");
+  // designs new with neither create nor a file command is still refused
+  assert.match(G.editCheck({ studio: packOf(SC) }, { app: "studio", designs: "new", steps: [{ op: "project", bpm: 90 }] }, {}).errs[0], /designs new needs create/);
+});

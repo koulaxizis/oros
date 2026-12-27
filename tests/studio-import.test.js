@@ -123,3 +123,17 @@ test("the apps open the file through their own import, and the files of an undon
   assert.match(ms, /importFile: function \(path, title\) \{/);
   ["as.made1"].forEach((k) => { assert.ok(ss.split('"' + k + '"').length >= 3, k); assert.ok(ms.split('"' + k + '"').length >= 3, k); });
 });
+
+// ST-NOCAP (Chris 2026-12-26): no count of projects stops a new one or an
+// import; only the 3 MB guard of the Studio slice (C.MAX_BYTES) still does.
+test("Studio has no project count limit, only the size guard", () => {
+  const src = fs.readFileSync(path.join(__dirname, "../studio/studio.js"), "utf8");
+  assert.equal(S.MAX_PROJECTS, undefined);
+  assert.doesNotMatch(src, /MAX_PROJECTS|maxProjects/);
+  assert.match(src, /C\.fitsStore\(C\.mergeStudio\(data, part\)\)/, "imports still keep to the size guard");
+  const d = S.emptyData();
+  for (let i = 0; i < 120; i++) d.projects.push(S.normProject({ id: "p" + String(i).padStart(8, "0") + "aaaa", m: 1, name: "Trailer " + i, bpm: 120, sig: 4 }));
+  const merged = S.mergeStudio(S.emptyData(), d);
+  assert.equal(S.songCount(merged), 120, "a merge keeps every project");
+  assert.ok(S.fitsStore(merged));
+});

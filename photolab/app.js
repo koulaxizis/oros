@@ -146,7 +146,8 @@
       rulers: false, guides: true, grid: false, gridSize: 50, snap: true,
       selMode: "replace", feather: 0, marqueeEllipse: false, lassoPoly: false, cropRatio: "free",
       exportFmt: "png", exportQ: 90, recent: [],
-      batch: NS.batch.norm(null)
+      batch: NS.batch.norm(null),
+      tether: { camera: "", iso: "", aperture: "", shutter: "" }   // TETHER-1: the last camera and its settings
     };
   }
   function mergePrefs(base, p) {
@@ -163,6 +164,13 @@
     try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); } catch (e) {}
     PL.prefs = mergePrefs(dflt(), p && typeof p === "object" ? p : {});
     var P = PL.prefs;
+    // LENS-1: the lens chosen per camera, a map (mergePrefs keeps only known keys)
+    P.lensFor = {};
+    if (p && p.lensFor && typeof p.lensFor === "object" && !Array.isArray(p.lensFor)) {
+      Object.keys(p.lensFor).slice(-40).forEach(function (k) {
+        if (typeof p.lensFor[k] === "string" && k.length <= 200) P.lensFor[k] = p.lensFor[k].slice(0, 200);
+      });
+    }
     ["brush", "eraser", "clone", "heal", "tone", "smudge"].forEach(function (k) {
       P[k].size = Math.max(1, Math.min(2000, Math.round(P[k].size) || 20));
       ["hard", "opacity", "flow"].forEach(function (f) { P[k][f] = Math.max(1, Math.min(100, Math.round(P[k][f]) || 100)); });

@@ -84,7 +84,6 @@
   "use strict";
 
   var DATA_VER     = 1;
-  var MAX_PROJECTS = 50;             // songs: projects outside a book
   var MAX_CHAPTERS = 200;            // projects inside books (wave A2)
   var MAX_BOOKS    = 40;
   var MAX_TRACKS   = 64;           // D0 (was 8)
@@ -2812,7 +2811,7 @@
 
   var api = {
     normFz: normFz, freezeSig: freezeSig, freezeBlock: freezeBlock,
-    DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
+    DATA_VER: DATA_VER, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
     normTunings: normTunings, scalaParse: scalaParse, tuningFiles: tuningFiles, tuningPath: tuningPath, tuningSlider: tuningSlider, tuningSlot: tuningSlot, TUN_SLOTS: TUN_SLOTS,
     normLt: normLt, matchStep: matchStep, matchCeil: matchCeil, MATCH_PASSES: MATCH_PASSES, MATCH_TOL: MATCH_TOL, LT_I: LT_I, LT_TP: LT_TP,
