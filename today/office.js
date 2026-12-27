@@ -1,6 +1,6 @@
 // ============================================================
 // orOS Πίνακας — the office overview and the one queue (BR-TODAY-91,
-// BR-TODAY-92, BR-TODAY-93, OrosTodayOffice v1.2.0)
+// BR-TODAY-92, BR-TODAY-93, BR-TODAY-94, OrosTodayOffice v1.3.0)
 // ------------------------------------------------------------
 // Chris 2026-12-27: «Να είναι πλήρως ισότιμα. Το ένα είναι
 // "εναλλακτικό skin" του άλλου.» The Dashboard and the Village read
@@ -48,6 +48,14 @@
 //     and a «new» glow on those rows (none under stillness);
 //   - P30 quiet hours keep the day's reminder of old items away;
 //   - P36 Claude Code links open beside orOS (OrosTodaySkin.beside).
+// Wave 4 (BR-TODAY-94):
+//   - P13 the financial plan (FIN-v1): Claude/Γλαρόλυκοι/finance/
+//     village-finance.json, read live through orosFS like the texts
+//     above, kept in memory only; counts per list, open and overdue
+//     deadlines, figures, debts, plans, analyses; amounts follow Hide
+//     amounts, everything hides under Sensitive work;
+//   - P32 the Γλαρόλυκοι wing from office/glarolykoi.json: press of 30
+//     days, the next 14 days of announcements, today's posts, products.
 // These files are read through the shell's orosFS, read only, at most
 // every 10 minutes and only for the cards in the layout.
 // The office files are read once, by today/village.js
@@ -65,7 +73,7 @@
   "use strict";
 
   // ---------- 1. Pure part ----------
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
   var DAY = 86400000, FRESH_MS = 4 * DAY, QUIET_MS = 7 * DAY, OLD_DAYS = 3, THREE_MIN = 20, NO_MIN = 7;
   // The projects of the central office (CONTRACT-v1 slugs) in the
   // order that breaks ties in the queue (Λ43), with the names their
@@ -418,6 +426,66 @@
     Object.keys(kinds).forEach(function (k) { if (kinds[k].length >= 3) out.push({ by: "kind", kind: k, label: k, items: kinds[k] }); });
     return out.sort(function (a, b) { return b.items.length - a.items.length; });
   }
+  // P13 (BR-TODAY-94): the financial plan (FIN-v1,
+  // Claude/Γλαρόλυκοι/finance/village-finance.json, written by the
+  // Γλαρόλυκοι finance routines only). → null when it is not FIN-v1.
+  // Only the named fields, plain text, 40 rows a list; numbers only as
+  // numbers; links https only.
+  var FIN_LISTS = ["summary", "deadlines", "tasks", "banks", "debts", "investments", "plans", "analyses"];
+  function finParse(text, todayYmd, now) {
+    var o;
+    try { o = JSON.parse(String(text || "")); } catch (e) { return null; }
+    if (!o || typeof o !== "object" || o.version !== 1) return null;
+    function pl(v, n) { return typeof v === "string" ? cut(v.replace(/[\u0000-\u001f]+/g, " ").trim(), n) : ""; }
+    function num(v) { return typeof v === "number" && isFinite(v) ? v : null; }
+    function ymd0(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; }
+    function lst(v) { return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === "object"; }).slice(0, 40) : []; }
+    function lk(v) { if (typeof v !== "string" || v.length > 500) return ""; try { var x = new URL(v); return x.protocol === "https:" && !x.username && !x.password ? x.href : ""; } catch (e) { return ""; } }
+    var up = Date.parse(o.updated);
+    var f = {
+      updated: isFinite(up) ? up : 0,
+      source: o.source && typeof o.source === "object" ? { title: pl(o.source.title, 120), link: lk(o.source.link) } : { title: "", link: "" },
+      summary: lst(o.summary).map(function (x) { return { label: pl(x.label, 120), value: num(x.value), unit: pl(x.unit, 12) || "€", note: pl(x.note, 120) }; }).filter(function (x) { return x.label; }),
+      deadlines: lst(o.deadlines).map(function (x) {
+        var st = x.status === "paid" || x.status === "late" ? x.status : "due", d = ymd0(x.date);
+        return { date: d, title: pl(x.title, 120), amount: num(x.amount), bank: pl(x.bank, 60), area: pl(x.area, 60), status: st, late: st !== "paid" && (st === "late" || (!!d && d < todayYmd)) };
+      }).filter(function (x) { return x.title; }),
+      tasks: lst(o.tasks).map(function (x) { return { title: pl(x.title, 120), who: pl(x.who, 60), due: ymd0(x.due) }; }).filter(function (x) { return x.title; }),
+      banks: lst(o.banks).map(function (x) { return { name: pl(x.name, 60), role: pl(x.role, 120) }; }).filter(function (x) { return x.name; }),
+      debts: lst(o.debts).map(function (x) { return { title: pl(x.title, 120), balance: num(x.balance), monthly: num(x.monthly), next: ymd0(x.next) }; }).filter(function (x) { return x.title; }),
+      investments: lst(o.investments).map(function (x) { var st = ["idea", "planned", "active", "done"].indexOf(x.status) >= 0 ? x.status : ""; return { title: pl(x.title, 120), amount: num(x.amount), status: st }; }).filter(function (x) { return x.title; }),
+      plans: lst(o.plans).map(function (x) { var st = ["on-track", "behind", "done", "paused"].indexOf(x.status) >= 0 ? x.status : ""; return { title: pl(x.title, 120), horizon: pl(x.horizon, 20), status: st, next: pl(x.next, 120) }; }).filter(function (x) { return x.title; }),
+      analyses: lst(o.analyses).map(function (x) { return { title: pl(x.title, 120), date: ymd0(x.date), finding: pl(x.finding, 200), link: lk(x.link) }; }).filter(function (x) { return x.title; })
+    };
+    f.deadlines.sort(function (a, b) { return (a.status === "paid") - (b.status === "paid") || (!a.date) - (!b.date) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
+    f.old = !f.updated || now - f.updated > 8 * DAY;
+    f.counts = {};
+    FIN_LISTS.forEach(function (k) { f.counts[k] = f[k].length; });
+    f.counts.late = f.deadlines.filter(function (x) { return x.late; }).length;
+    f.counts.due = f.deadlines.filter(function (x) { return x.status !== "paid"; }).length;
+    f.counts.behind = f.plans.filter(function (x) { return x.status === "behind"; }).length;
+    return f;
+  }
+  // P32 (BR-TODAY-94): the Γλαρόλυκοι wing from their office file
+  // (office/glarolykoi.json): team, press of 30 days, the next 14 days
+  // of announcements, today's Instagram posts still to do, products,
+  // and whatever else they list. Roles and KPIs kept in the Village's
+  // own database are not on the disk.
+  function glWing(offices, todayYmd) {
+    var o = (offices || []).filter(function (x) { return x.p === "glarolykoi"; })[0];
+    if (!o) return null;
+    var end = addDay(todayYmd, 14);
+    var ann = (o.announce || []).filter(function (x) { return x.date >= todayYmd && x.date <= end && !x.done; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time || "") < (b.time || "") ? -1 : 1; });
+    return {
+      name: o.name, updated: o.updated, chan: o.chan || "", team: (o.team || []).slice(),
+      press: (o.press || []).filter(function (x) { var d = days(x.date, todayYmd); return d >= 0 && d <= 30; }),
+      announce: ann, insta: ann.filter(function (x) { return x.kind === "instagram" && x.date === todayYmd; }),
+      late: (o.announce || []).filter(function (x) { return x.kind === "instagram" && !x.done && x.date < todayYmd && days(x.date, todayYmd) <= 7; }),
+      products: (o.products || []).slice(), waiting: (o.waiting || []).length, working: (o.working || []).length,
+      routines: (o.routines || []).slice(), growth: o.growth || null
+    };
+  }
   // P20 / P10: an entry the owner writes himself: "msg" (to a
   // project's inbox) or "rule" (a standing rule proposal to Koulaxizis).
   function note(kind, now, rnd, text, group, zone) {
@@ -443,7 +511,7 @@
                confirmed: confirmed, cleanMarks: cleanMarks, queue: queue, three: three, old: old, overview: overview, detail: detail,
                waitsFor: waitsFor, room: room, next24: next24, entry: entry, prompt: prompt, days: days,
                inboxParse: inboxParse, postOffice: postOffice, lineParse: lineParse, rulesParse: rulesParse, hall: hall, words: words,
-               repeats: repeats, note: note, addDay: addDay };
+               repeats: repeats, note: note, addDay: addDay, finParse: finParse, glWing: glWing, FIN_LISTS: FIN_LISTS };
   if (typeof module !== "undefined" && module.exports) module.exports = core;
   if (!root || !root.document) return;
 
@@ -505,7 +573,17 @@
       "w.morning": "Morning news", "d.morning": "Once a day, outside your quiet hours: what is new since your last visit",
       "mn.sum": "{n} new for you · {w} projects wrote", "mn.since": "Since your last visit {d}", "mn.first": "Your first visit on this device: from now on, what comes after it shows here.",
       "mn.wrote": "Wrote: {p}", "mn.wait": "{n} wait on you in all", "mn.ok": "Seen for today", "mn.seen": "You have seen today's news. The next comes tomorrow.",
-      "mn.quiet": "🍃 Quiet hours until {t}.", "mn.none": "Nothing new since then.", "mn.new": "new"
+      "mn.quiet": "🍃 Quiet hours until {t}.", "mn.none": "Nothing new since then.", "mn.new": "new",
+      "w.finplan": "Financial plan", "d.finplan": "The plan the Γλαρόλυκοι finance routines keep: deadlines, debts, plans and analyses; amounts follow Hide amounts",
+      "fp.none": "No financial plan on the disk yet ({f}).", "fp.bad": "The financial plan cannot be read (not FIN-v1).", "fp.old": "old: written {d}", "fp.upd": "written {d}",
+      "fp.sum": "{d} deadlines open · {l} overdue", "fp.c.summary": "figures", "fp.c.deadlines": "deadlines", "fp.c.tasks": "tasks", "fp.c.banks": "banks",
+      "fp.c.debts": "debts", "fp.c.investments": "investments", "fp.c.plans": "plans", "fp.c.analyses": "analyses",
+      "fp.late": "overdue", "fp.paid": "paid", "fp.behind": "{n} plans behind", "fp.debtNext": "next {d}", "fp.monthly": "{a} a month", "fp.open": "Open the file",
+      "fp.st.on-track": "on track", "fp.st.behind": "behind", "fp.st.done": "done", "fp.st.paused": "paused",
+      "w.glwing": "Γλαρόλυκοι wing", "d.glwing": "The publishing wing from its office file: press, announcements, today's posts, products",
+      "gl.none": "No office file from Γλαρόλυκοι yet.", "gl.press": "Press (30 days)", "gl.ann": "Next 14 days", "gl.insta": "{n} posts today still to do",
+      "gl.late": "{n} posts from the last days not marked done", "gl.prod": "Products", "gl.team": "Team", "gl.sum": "{p} in the press · {a} planned",
+      "gl.more": "Roles and figures kept in the Village's own database are not on the disk."
     },
     el: {
       "w.office": "Επισκόπηση projects", "d.office": "Κάθε project με ό,τι περιμένει εσένα, ό,τι τρέχει και πότε έγραψε τελευταία, ανά πτέρυγα",
@@ -563,7 +641,17 @@
       "w.morning": "Πρωινά νέα", "d.morning": "Μία φορά τη μέρα, εκτός ωρών ησυχίας: τι είναι νέο από την τελευταία σου επίσκεψη",
       "mn.sum": "{n} νέα για σένα · {w} projects έγραψαν", "mn.since": "Από την τελευταία σου επίσκεψη {d}", "mn.first": "Πρώτη επίσκεψη σε αυτή τη συσκευή: από εδώ και πέρα, ό,τι έρχεται μετά φαίνεται εδώ.",
       "mn.wrote": "Έγραψαν: {p}", "mn.wait": "{n} σε περιμένουν συνολικά", "mn.ok": "Τα είδα για σήμερα", "mn.seen": "Είδες τα σημερινά νέα. Τα επόμενα έρχονται αύριο.",
-      "mn.quiet": "🍃 Ώρες ησυχίας ως τις {t}.", "mn.none": "Τίποτα νέο από τότε.", "mn.new": "νέο"
+      "mn.quiet": "🍃 Ώρες ησυχίας ως τις {t}.", "mn.none": "Τίποτα νέο από τότε.", "mn.new": "νέο",
+      "w.finplan": "Οικονομικό σχέδιο", "d.finplan": "Το σχέδιο που κρατούν οι ρουτίνες οικονομικών των Γλαρόλυκων: προθεσμίες, χρέη, σχέδια και αναλύσεις· τα ποσά ακολουθούν την Απόκρυψη ποσών",
+      "fp.none": "Δεν υπάρχει ακόμα οικονομικό σχέδιο στον δίσκο ({f}).", "fp.bad": "Το οικονομικό σχέδιο δεν διαβάζεται (δεν είναι FIN-v1).", "fp.old": "παλιό: γράφτηκε {d}", "fp.upd": "γράφτηκε {d}",
+      "fp.sum": "{d} ανοιχτές προθεσμίες · {l} εκπρόθεσμες", "fp.c.summary": "ποσά", "fp.c.deadlines": "προθεσμίες", "fp.c.tasks": "εργασίες", "fp.c.banks": "τράπεζες",
+      "fp.c.debts": "χρέη", "fp.c.investments": "επενδύσεις", "fp.c.plans": "σχέδια", "fp.c.analyses": "αναλύσεις",
+      "fp.late": "εκπρόθεσμη", "fp.paid": "πληρώθηκε", "fp.behind": "{n} σχέδια πίσω", "fp.debtNext": "επόμενη {d}", "fp.monthly": "{a} τον μήνα", "fp.open": "Άνοιξε το αρχείο",
+      "fp.st.on-track": "στην ώρα του", "fp.st.behind": "πίσω", "fp.st.done": "έγινε", "fp.st.paused": "σε παύση",
+      "w.glwing": "Πτέρυγα Γλαρόλυκων", "d.glwing": "Η εκδοτική πτέρυγα από το αρχείο γραφείου της: τύπος, ανακοινώσεις, σημερινές αναρτήσεις, προϊόντα",
+      "gl.none": "Δεν υπάρχει ακόμα αρχείο γραφείου από τους Γλαρόλυκους.", "gl.press": "Τύπος (30 μέρες)", "gl.ann": "Επόμενες 14 μέρες", "gl.insta": "{n} αναρτήσεις σήμερα ακόμα",
+      "gl.late": "{n} αναρτήσεις των τελευταίων ημερών χωρίς «έγινε»", "gl.prod": "Προϊόντα", "gl.team": "Ομάδα", "gl.sum": "{p} στον τύπο · {a} προγραμματισμένα",
+      "gl.more": "Ρόλοι και νούμερα που κρατά η δική βάση του Χωριού δεν είναι στον δίσκο."
     }
   };
   var LANG = root.orosI18n ? root.orosI18n.lang() : (document.documentElement.lang === "el" ? "el" : "en");
@@ -575,7 +663,7 @@
   function loc() { return root.orosI18n ? root.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
 
   // ---------- 3. State on this device ----------
-  var IDS = ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"];
+  var IDS = ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules", "finplan", "glwing"];
   var MARKS_KEY = "oros-today-office";
   var ui = { tab: "dec", open: "", form: "", draft: "", project: "", unconf: false, po: "", rp: "" };
   function marksRead() { try { return cleanMarks(JSON.parse(localStorage.getItem(MARKS_KEY) || "null")); } catch (e) { return cleanMarks(null); } }
@@ -593,7 +681,8 @@
   // shell's orosFS (read only), at most every 10 minutes, only for the
   // cards in the layout; kept in memory only.
   var READ_MS = 10 * 60000, TEXT_MAX = 1024 * 1024, INBOX_MAX = 30;
-  var texts = { inbox: null, line: null, rules: null, at: {}, busy: {} };
+  var texts = { inbox: null, line: null, rules: null, fin: null, at: {}, busy: {} };
+  var FIN_PATH = "Claude/Γλαρόλυκοι/finance/village-finance.json";   // i18n-inline-ok: a path on the disk (FIN-v1), not shown text
   function fsApi() {
     var p = parentWin();
     try { var f = p && p.orosFS; return f && typeof f.ls === "function" && typeof f.readText === "function" ? f : null; } catch (e) { return null; }
@@ -618,7 +707,8 @@
           return pr.then(function (out) { return readOne(F, base + "/inbox/" + e.name).then(function (t0) { if (t0 !== null) out.push({ name: e.name, text: t0 }); return out; }); });
         }, Promise.resolve([]));
       }, function () { return []; });
-    } else job = readOne(F, base + (which === "line" ? "/shared/office/LINE.md" : "/routines/RUN-RULES.md")).then(function (t0) { return t0 || ""; });
+    } else if (which === "fin") job = readOne(F, "/internal/" + FIN_PATH).then(function (t0) { return t0 || ""; });
+    else job = readOne(F, base + (which === "line" ? "/shared/office/LINE.md" : "/routines/RUN-RULES.md")).then(function (t0) { return t0 || ""; });
     texts.busy[which] = true;
     job.then(function (v) {
       var was = JSON.stringify(texts[which]);
@@ -632,6 +722,7 @@
     if (v && typeof v.readOffice === "function" && IDS.some(on)) v.readOffice(force, ctx.render);
     if (on("postoffice")) readTexts("inbox", force, ctx.render);
     if (on("line")) readTexts("line", force, ctx.render);
+    if (on("finplan")) readTexts("fin", force, ctx.render);
     if (on("hall")) {
       readTexts("rules", force, ctx.render);
       var H = ctx.host();
@@ -1189,7 +1280,114 @@
     box.appendChild(acts);
     return box;
   }
+  // ---- P13 (BR-TODAY-94): the financial plan (FIN-v1), read live, memory only ----
+  function money(ctx, v, unit) {
+    if (v === null || v === undefined) return "";
+    if (unit && unit !== "€") return String(v) + (unit === "%" ? "%" : " " + unit);
+    if (ctx.hidden && ctx.hidden()) return "•••";
+    try { return new Intl.NumberFormat(loc(), { style: "currency", currency: "EUR" }).format(v); } catch (e) { return v + " €"; }
+  }
+  function finplanWidget(ctx, it) {
+    var box = shell(ctx, it, t("w.finplan"));
+    if (texts.fin === null) { box.appendChild(el("div", "more", t("o.wait"))); return box; }
+    if (!texts.fin) { if (!ctx.editing()) return null; box.appendChild(el("div", "more", t("fp.none", { f: FIN_PATH }))); return box; }
+    var ty = today(ctx), f = finParse(texts.fin, ty, Date.now());
+    if (!f) { box.appendChild(el("div", "more", t("fp.bad"))); return box; }
+    if (strict(ctx)) { box.appendChild(el("div", "more", t("o.hidden", { n: f.counts.deadlines + f.counts.tasks }))); return box; }
+    box.appendChild(el("div", "cash-big", t("fp.sum", { d: f.counts.due, l: f.counts.late })));
+    var head = [f.old ? t("fp.old", { d: ago(f.updated) }) : t("fp.upd", { d: ago(f.updated) })];
+    if (f.counts.behind) head.push(t("fp.behind", { n: f.counts.behind }));
+    box.appendChild(el("div", "more" + (f.old ? " late" : ""), head.join(" · ")));
+    var env = FIN_LISTS.filter(function (k) { return f.counts[k]; }).map(function (k) { return f.counts[k] + " " + t("fp.c." + k); });
+    if (env.length) box.appendChild(el("div", "more of-env", env.join(" · ")));
+    if (it.size === "S") return box;
+    var ul = el("ul", "rs-list vg-list");
+    f.summary.slice(0, 6).forEach(function (x) { ul.appendChild(line("", x.label, money(ctx, x.value, x.unit), x.note)); });
+    box.appendChild(ul);
+    var dl = f.deadlines.filter(function (x) { return x.status !== "paid"; }).slice(0, cap(it));
+    if (dl.length) {
+      box.appendChild(el("div", "of-h", t("fp.c.deadlines")));
+      var u2 = el("ul", "rs-list vg-list");
+      dl.forEach(function (x) {
+        var sub = [x.date ? dShort(x.date) : "", x.bank, x.area, x.late ? t("fp.late") : ""].filter(Boolean).join(" · ");
+        u2.appendChild(line(x.late ? "of-st-wait" : "", x.title, money(ctx, x.amount, "€"), sub, null, x.late));
+      });
+      box.appendChild(u2);
+    }
+    if (it.size !== "M") {
+      if (f.debts.length) {
+        box.appendChild(el("div", "of-h", t("fp.c.debts")));
+        var u3 = el("ul", "rs-list vg-list");
+        f.debts.slice(0, 6).forEach(function (x) { u3.appendChild(line("", x.title, money(ctx, x.balance, "€"), [x.monthly !== null ? t("fp.monthly", { a: money(ctx, x.monthly, "€") }) : "", x.next ? t("fp.debtNext", { d: dShort(x.next) }) : ""].filter(Boolean).join(" · "))); });
+        box.appendChild(u3);
+      }
+      if (f.plans.length) {
+        box.appendChild(el("div", "of-h", t("fp.c.plans")));
+        var u4 = el("ul", "rs-list vg-list");
+        f.plans.slice(0, 6).forEach(function (x) { u4.appendChild(line("", x.title, x.status ? t("fp.st." + x.status) : "", [x.horizon, x.next].filter(Boolean).join(" · "), null, x.status === "behind")); });
+        box.appendChild(u4);
+      }
+      if (f.analyses.length) {
+        box.appendChild(el("div", "of-h", t("fp.c.analyses")));
+        var u5 = el("ul", "rs-list vg-list");
+        f.analyses.slice(0, 4).forEach(function (x) { u5.appendChild(line("", x.title, x.date ? dShort(x.date) : "", x.finding, x.link ? function () { openUrl(x.link); } : null)); });
+        box.appendChild(u5);
+      }
+    }
+    var acts = el("div", "det-acts");
+    acts.appendChild(button("det-act", t("fp.open"), function () { openFile(ctx, FIN_PATH); }));
+    if (f.source.link) acts.appendChild(button("det-act", f.source.title || t("fp.open"), function () { openUrl(f.source.link); }));
+    box.appendChild(acts);
+    return box;
+  }
+
+  // ---- P32 (BR-TODAY-94): the Γλαρόλυκοι wing ----
+  function glwingWidget(ctx, it) {
+    var l = offices(), box = shell(ctx, it, t("w.glwing"));
+    if (!l) { box.appendChild(el("div", "more", t("o.wait"))); return box; }
+    var ty = today(ctx), g = glWing(l, ty);
+    if (!g) { if (!ctx.editing()) return null; box.appendChild(el("div", "more", t("gl.none"))); return box; }
+    if (strict(ctx)) { box.appendChild(el("div", "more", t("o.hidden", { n: g.press.length + g.announce.length }))); return box; }
+    box.appendChild(el("div", "cash-big", t("gl.sum", { p: g.press.length, a: g.announce.length })));
+    var bits = [t("o.upd", { d: ago(g.updated) })];
+    if (g.insta.length) bits.push(t("gl.insta", { n: g.insta.length }));
+    if (g.late.length) bits.push(t("gl.late", { n: g.late.length }));
+    box.appendChild(el("div", "more", bits.join(" · ")));
+    if (it.size === "S") return box;
+    if (g.announce.length) {
+      box.appendChild(el("div", "of-h", t("gl.ann")));
+      var ua = el("ul", "rs-list vg-list");
+      g.announce.slice(0, cap(it)).forEach(function (x) {
+        ua.appendChild(line(x.date === ty ? "of-st-wait" : "", x.title, dShort(x.date) + (x.time ? " " + x.time : ""), x.kind, x.link ? function () { openUrl(x.link); } : null, x.date === ty));
+      });
+      box.appendChild(ua);
+    }
+    if (g.press.length) {
+      box.appendChild(el("div", "of-h", t("gl.press")));
+      var up = el("ul", "rs-list vg-list");
+      g.press.slice(0, it.size === "M" ? 3 : 8).forEach(function (x) { up.appendChild(line("", x.title, dShort(x.date), [x.outlet, x.quote ? "«" + x.quote + "»" : ""].filter(Boolean).join(" · "), x.link ? function () { openUrl(x.link); } : null)); });
+      box.appendChild(up);
+    }
+    if (it.size !== "M") {
+      if (g.products.length) {
+        box.appendChild(el("div", "of-h", t("gl.prod")));
+        var ur = el("ul", "rs-list vg-list");
+        g.products.slice(0, 8).forEach(function (x) { ur.appendChild(line("", x.name, x.stage ? t("sg." + x.stage) : "", x.next, x.link ? function () { openUrl(x.link); } : null)); });
+        box.appendChild(ur);
+      }
+      if (g.team.length) box.appendChild(el("div", "more", t("gl.team") + ": " + g.team.map(function (x) { return x.role; }).join(" · ")));
+    }
+    box.appendChild(el("div", "more of-dim", t("gl.more")));
+    if (g.chan) {
+      var acts = el("div", "det-acts");
+      acts.appendChild(button("det-act", t("dt.thread"), function () { openUrl("https://claude.ai/code/project/" + g.chan); }));
+      box.appendChild(acts);
+    }
+    return box;
+  }
   function widget(id, it, ctx) {
+    if (id === "finplan") return finplanWidget(ctx, it);
+    if (id === "glwing") return glwingWidget(ctx, it);
     if (id === "morning") return morningWidget(ctx, it);
     if (id === "office") return officeWidget(ctx, it);
     if (id === "queue") return queueWidget(ctx, it);

@@ -1072,6 +1072,17 @@
       }
     } catch (e) {}
   })();
+  // BR-TODAY-94 (P13, P32): the financial plan and the Γλαρόλυκοι wing join a saved layout once.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-4")) return;
+      localStorage.setItem("oros-today-office-cards-4", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["finplan", "glwing"], ["accroom", "rules", "queue", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας proposal 22: Bookstore consignments joins a saved layout
   // once, after Runs out soon.
   (function () {
@@ -2035,6 +2046,7 @@
   function villageCtx() {
     var c = attnCtx();
     c.editing = function () { return editing; };
+    c.hidden = cashHidden;                             // BR-TODAY-94: Hide amounts
     return c;
   }
 
