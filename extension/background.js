@@ -113,7 +113,21 @@ if (api.alarms) {
    has access to; nothing is sent but the request itself). A newer
    version puts "↑" on the toolbar button, and the popup shows
    "Version … is out" with a link to the download page. An add-on
-   installed by hand cannot replace itself. */
+   installed by hand cannot replace itself.
+   ADDON-REL (2026-12-27): main can be ahead of the zip on the download
+   page (the release waits for Chris's Approve), and the notice then
+   named a version nobody could get ("2.6.0 is out" over and over after
+   installing the 2.5.1 zip). Only when orOS has a newer version does
+   it also read the title of the GitHub release the zip comes from
+   (CORS, no cookies), and it names that version, only if it is newer
+   than this one. GitHub not answering is no notice. */
+async function releasedAddonVersion() {
+  try {
+    const r = await fetch(OrosExt.RELEASE_API, { cache: "no-store", credentials: "omit", headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) return "";
+    return OrosExt.releasedVersion((await r.json()).name);
+  } catch (e) { return ""; }
+}
 async function checkAddonVersion() {
   let base;
   try { base = new URL(await getBase()); } catch (e) { return; }
@@ -123,9 +137,13 @@ async function checkAddonVersion() {
     if (r.ok) v = String((await r.json()).version || "");
   } catch (e) { return; }   // offline: ask again tomorrow
   const mine = api.runtime.getManifest().version;
-  const isNew = OrosExt.newerVersion(v, mine);
-  await api.storage.local.set({ addonNew: isNew ? v : "" }).catch(() => {});
-  showAddonBadge(isNew);
+  let out = "";
+  if (OrosExt.newerVersion(v, mine)) {
+    const rel = await releasedAddonVersion();
+    if (OrosExt.newerVersion(rel, mine)) out = rel;
+  }
+  await api.storage.local.set({ addonNew: out }).catch(() => {});
+  showAddonBadge(!!out);
 }
 function showAddonBadge(on) {
   try {
@@ -142,6 +160,9 @@ if (api.alarms) {
   }, () => {});
   api.alarms.onAlarm.addListener((a) => { if (a.name === "addon-check") checkAddonVersion(); });
 }
+// A new copy of the add-on (reload, update) asks again at once, so a notice
+// from before the update does not wait a day to go.
+api.runtime.onInstalled.addListener(() => { checkAddonVersion().catch(() => {}); });
 
 /* The popup found the copy old and no orOS tab open: orOS opens in a
    background tab (from its offline copy, like any visit), its sync
