@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.32.00: Ασφάλεια δεδομένων</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.32.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ασφάλεια δεδομένων.&lt;/b&gt; Όταν σε έναν συγχρονισμό θα διαγράφονταν πάνω από 50 αρχεία (ή το ένα πέμπτο ενός φακέλου), το orOS πλέον περιμένει και δείχνει τη λίστα στις Ρυθμίσεις › Συγχρονισμός, με «Κράτησε τα αρχεία» και «Διάγραψέ τα». Ένας δίσκος που δεν καταφέρνει να κατεβάσει τα αρχεία του δεν ανεβάζει πια τα παλιά του αντίγραφα, και αν σταματήσει ο συγχρονισμός μιας εφαρμογής βλέπεις ειδοποίηση αντί να χαθούν δεδομένα σιωπηλά.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.32.00: Ασφάλεια δεδομένων: Όταν σε έναν συγχρονισμό θα διαγράφονταν πάνω από 50 αρχεία (ή το ένα πέμπτο ενός φακέλου), το orOS πλέον περιμένει και δείχνει τη λίστα στις Ρυθμίσεις › Συγχρονισμός, με «Κράτησε τα αρχεία» και «Διάγραψέ τα». https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.31.00: Αρχεία: ο Χώρος θυμάται</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.31.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: Πάγκος έργων.&lt;/b&gt; Μια νέα κάρτα δείχνει τα τραγούδια και τα μέρη audiobook στο Studio, τα βίντεο στο Montage, τα έγγραφα στο Layout και τα κείμενα στο Writer, τα νεότερα πρώτα, με τη διάρκεια, τις σελίδες ή τις λέξεις τους, πότε τα δούλεψες τελευταία και αν είναι σε εξέλιξη, σε αναμονή ή άδεια. Μια γραμμή ανοίγει το έργο στην εφαρμογή του. Στα μεγάλα μεγέθη ακολουθεί ένα ράφι μουσικής: κάθε audiobook, τα τραγούδια σου, και κάθε βίντεο με μουσική. Δείχνει μόνο ονόματα, ώρες και αριθμούς, και κρύβεται κατά την Ευαίσθητη εργασία. Το Claude διαβάζει την ίδια λίστα μέσω του orOS Gate (&lt;code&gt;projects_bench&lt;/code&gt;), και με το orOS κλειστό.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.06.00: Πίνακας: Πάγκος έργων: Μια νέα κάρτα δείχνει τα τραγούδια και τα μέρη audiobook στο Studio, τα βίντεο στο Montage, τα έγγραφα στο Layout και τα κείμενα στο Writer, τα νεότερα πρώτα, με τη διάρκεια, τις σελίδες ή τις λέξεις τους, πότε τα… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.05.01: Το πάτημα σε ειδοποίηση προγράμματος την ανοίγει</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.05.01</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το πάτημα σε ειδοποίηση προγράμματος την ανοίγει.&lt;/b&gt; Στο orOS USB, όταν πατάς μια ειδοποίηση του Claude desktop ή άλλου προγράμματος στο κέντρο ειδοποιήσεων του orOS, ανοίγει αυτό που αφορά, για παράδειγμα το νήμα του Claude, και το παράθυρο του προγράμματος έρχεται μπροστά. Σε άλλον υπολογιστή η ίδια ειδοποίηση σου λέει να την ανοίξεις στον υπολογιστή όπου εμφανίστηκε.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.05.01: Το πάτημα σε ειδοποίηση προγράμματος την ανοίγει: Στο orOS USB, όταν πατάς μια ειδοποίηση του Claude desktop ή άλλου προγράμματος στο κέντρο ειδοποιήσεων του orOS, ανοίγει αυτό που αφορά, για παράδειγμα το νήμα του Claude, και το παράθυρο… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

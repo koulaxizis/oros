@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.32.00
+- **Data safety.** When more than 50 files (or a fifth of a folder) would be deleted in one sync, orOS now waits and shows the list in Settings › Sync, with “Keep the files” and “Delete them”. A disk whose download keeps failing no longer sends its old copies up, and if an app's sync stops working you get a notice instead of silent loss.
+
 ## Version 11.31.00
 - **Files: Space remembers.** After a scan, the next one says how much each place grew since, and `Clean` shows the free space before and after. See [Files](help:a/files).
 - **Files: tidy names, a Small folder, SHA256SUMS.** `Rename all` can turn spaces into dashes, drop accents and write Greek in Latin letters; `Make smaller` can put the copies in a new `Small` folder; a folder can get a `SHA256SUMS` file, and such a file can be checked.
