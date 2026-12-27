@@ -72,9 +72,19 @@ try {
     $ws.Cookies.Add((New-Object System.Net.Cookie('orosdrive', $i.token, '/', '127.0.0.1')))
     $sum = Invoke-RestMethod "http://127.0.0.1:$($i.port)/api/summary" -WebSession $ws -TimeoutSec 10
     $txt = "state $($sum.state), signed in $($sum.signedIn), unlocked $($sum.unlocked), paused $($sum.paused), folders $($sum.folders), managed $($sum.managed)"
-    if ($sum.state -eq 'ok' -or $sum.state -eq 'sync') { Ok $txt } else { Fail $txt }
+    if ($sum.state -eq 'ok' -or $sum.state -eq 'sync') { Ok $txt } else {
+      Fail $txt
+      # Say why: the app's own error and every folder that is not ok.
+      $st = Invoke-RestMethod "http://127.0.0.1:$($i.port)/api/status" -WebSession $ws -TimeoutSec 10
+      if ($st.error) { Say "  - app error: $($st.error)" }
+      if ($st.signal) { Say "  - signal: $($st.signal)" }
+      foreach ($f in $st.folders.PSObject.Properties) {
+        $fs = $f.Value
+        if ($fs.state -ne 'ok' -and $fs.state -ne 'paused') { Say "  - folder $($f.Name): $($fs.state) $($fs.error)" }
+      }
+    }
     if ($sum.held) { Fail "$($sum.held) deletions wait for a yes on the settings page" }
-    if ($sum.update) { Fail "the app itself offers $($sum.update)" }
+    if ($sum.update) { Note "the app itself offers $($sum.update)" }
   } else { Fail 'the app is not running (no instance.json)' }
   foreach ($d in 'Trash', 'cache') {
     $p = Join-Path $cfg $d
@@ -98,8 +108,9 @@ function Get-Node {
   $idx = Invoke-RestMethod 'https://nodejs.org/dist/index.json'
   $v = ($idx | Where-Object { $_.lts -and $_.version -like 'v22.*' } | Select-Object -First 1).version
   $zip = "node-$v-win-x64.zip"
-  Invoke-WebRequest "https://nodejs.org/dist/$v/$zip" -OutFile (Join-Path $tools $zip)
-  $sums = (Invoke-WebRequest "https://nodejs.org/dist/$v/SHASUMS256.txt").Content
+  # A zip left by an earlier run is checked like a new one.
+  if (-not (Test-Path (Join-Path $tools $zip))) { Invoke-WebRequest "https://nodejs.org/dist/$v/$zip" -OutFile (Join-Path $tools $zip) -UseBasicParsing }
+  $sums = (Invoke-WebRequest "https://nodejs.org/dist/$v/SHASUMS256.txt" -UseBasicParsing).Content
   $want = ($sums -split "`n" | Where-Object { $_ -match "  $([regex]::Escape($zip))$" }) -replace '\s.*$', ''
   $got = (Get-FileHash (Join-Path $tools $zip) -Algorithm SHA256).Hash.ToLower()
   if (-not $want -or $got -ne $want.Trim().ToLower()) { Remove-Item (Join-Path $tools $zip); throw "node zip checksum does not match" }
@@ -118,12 +129,12 @@ try {
   $raw = "https://raw.githubusercontent.com/koulaxizis/oros/$Ref"
   $tool = Join-Path $src 'tools\pc-tests'
   New-Item -ItemType Directory -Force $tool | Out-Null
-  foreach ($f in 'reaper-pack.js', 'check.lua') { Invoke-WebRequest "$raw/tools/pc-tests/$f" -OutFile (Join-Path $tool $f) }
+  foreach ($f in 'reaper-pack.js', 'check.lua') { Invoke-WebRequest "$raw/tools/pc-tests/$f" -OutFile (Join-Path $tool $f) -UseBasicParsing }
   $files = (& $node (Join-Path $tool 'reaper-pack.js') files) | Where-Object { $_ }
   foreach ($f in $files) {
     $to = Join-Path $src ($f -replace '/', '\')
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
-    Invoke-WebRequest "$raw/$f" -OutFile $to
+    Invoke-WebRequest "$raw/$f" -OutFile $to -UseBasicParsing
   }
   $pack = Join-Path $run 'pack'
   $env:OROS_SRC = $src

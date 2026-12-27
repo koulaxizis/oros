@@ -723,11 +723,23 @@
   // translations). German is a choice of its own (LANG-0: orOS speaks
   // English and Greek; other languages only when picked).
   // "auto" chooses among the orOS languages only (SPEAK_AUTO, passed as opts.langs).
-  var LANG_KEY = "oros-asr-lang", SPEAK = ["auto", "el", "en", "de"], SPEAK_AUTO = ["el", "en"];
+  // LANG-DL Λ4: + the languages added in Settings › Languages on this
+  // device (oros-langs, langs.js), each a language Whisper knows; they are
+  // a choice here and among the languages "auto" chooses from.
+  var LANG_KEY = "oros-asr-lang", SPEAK = ["auto", "el", "en", "de"];
+  var WHISPER_ADD = ["ar", "bg", "cs", "es", "fi", "fr", "hu", "it", "ja", "nl", "pl", "pt", "ro", "ru", "sq", "sv", "tr", "uk", "zh"];
+  function speakAdded() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem("oros-langs") || "null"); } catch (e) { o = null; }
+    if (!o || typeof o !== "object" || Array.isArray(o)) return [];
+    return WHISPER_ADD.filter(function (c) { return Object.prototype.hasOwnProperty.call(o, c); });
+  }
+  function speakOk(v) { return !!v && (SPEAK.indexOf(v) >= 0 || speakAdded().indexOf(v) >= 0); }
+  function speakAuto() { return ["el", "en"].concat(speakAdded()); }
   function speakLang(ui) {
     var v = null;
     try { v = localStorage.getItem(LANG_KEY); } catch (e) {}
-    if (v && SPEAK.indexOf(v) >= 0) return v;
+    if (speakOk(v)) return v;
     if (ui === "el") return ui;
     // an English orOS: Greek among the browser's languages wins
     // (detection on one short phrase is unreliable with tiny and base)
@@ -738,8 +750,8 @@
     }
     return "auto";
   }
-  function speakChoice() { try { var v = localStorage.getItem(LANG_KEY); return SPEAK.indexOf(v) >= 0 ? v : ""; } catch (e) { return ""; } }
-  function setSpeakLang(v) { try { if (!v) localStorage.removeItem(LANG_KEY); else if (SPEAK.indexOf(v) >= 0) localStorage.setItem(LANG_KEY, v); } catch (e) {} }
+  function speakChoice() { try { var v = localStorage.getItem(LANG_KEY); return speakOk(v) ? v : ""; } catch (e) { return ""; } }
+  function setSpeakLang(v) { try { if (!v) localStorage.removeItem(LANG_KEY); else if (speakOk(v)) localStorage.setItem(LANG_KEY, v); } catch (e) {} }
   // The model to use: the one chosen on this device, else small where
   // WebGPU works and base elsewhere (DICT-3).
   function pick() {
@@ -753,7 +765,8 @@
     ready: ready, run: run, forget: forget, decimate3: decimate3, MODEL_MB: MODEL_MB, RUNTIME_MB: RUNTIME_MB,
     melFilters: melFilters, logMel: logMel, splitCue: splitCue,
     runtime: runtime, file: oneFile, has: hasFile, preferred: preferred, setPreferred: setPreferred, gpuOk: gpuOk, pick: pick, exclusive: exclusive,
-    speakLang: speakLang, speakChoice: speakChoice, setSpeakLang: setSpeakLang, SPEAK_AUTO: SPEAK_AUTO,
+    speakLang: speakLang, speakChoice: speakChoice, setSpeakLang: setSpeakLang, speakAdded: speakAdded,
+    get SPEAK_AUTO() { return speakAuto(); },
     mbOf: function (model) { return MODELS[modelOf(model)].mb; },
     // the runtime a model needs: the WebGPU build for small, else the WASM one
     rtMbOf: function (model) { return MODELS[modelOf(model)].gpu ? GPU_MB : RUNTIME_MB; },

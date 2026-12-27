@@ -171,7 +171,6 @@
       "rt.f.pf": "May read Printful (the store in Connected services, read only)",
       "rt.f.sb": "May read your sites through Site Bridge (the Hub's read tools only)",
       "rt.f.prov": "AI service",
-      "rt.f.provAuto": "The assistant's own choice",
       "rt.f.local": "May use a model on this computer",
       "rt.f.rounds": "Rounds of tool use at most",
       "rt.f.tok": "Tokens per run at most",
@@ -226,6 +225,36 @@
       "rt.ask.goText": "Go ahead: {title}",
       "rt.nWait": "Routine needs you: {name}",
       "rt.nWaitBody": "{n} card(s) wait for your answer in its conversation.",
+      "rt.tpl": "From a template",
+      "rt.tplTitle": "Ready-made routines",
+      "rt.tplIntro": "These routines are already in your list, switched off. Here you put back one you deleted, or make another from the same template: check its time and apps, then save. Each one has a monthly token limit and stays off until you turn it on.",
+      "rt.tplAdd": "Use",
+      "rt.tplHave": "Added already",
+      "rt.f.quiet": "Notify me only when something needs me",
+      "rt.f.mons": "Only in these months (none ticked = every month)",
+      "rt.f.wk": "Run only when",
+      "rt.f.wkHint": "Checked on this device first, without AI: when it finds nothing, the run is skipped and uses no tokens. Run now always runs.",
+      "rt.wk.none": "Always (no check)",
+      "rt.wk.agenda": "Today lists something from these apps",
+      "rt.wk.event": "The Calendar has an event",
+      "rt.wk.unbilled": "Timesheet has time not invoiced",
+      "rt.wk.apps": "Apps it looks at",
+      "rt.wk.days": "Within this many days (1–31)",
+      "rt.wk.from": "Starting this many days from today (0 = today)",
+      "rt.wk.mins": "Starting within this many minutes (0 = any time on those days)",
+      "rt.wk.word": "With this word or label (empty = any)",
+      "rt.needWhenApp": "The check reads an app that is not ticked under Apps. Tick it there first.",
+      "rt.why.nothing": "its check found nothing to do",
+      "rt.whenOn": "only when there is something",
+      "rt.pv": "AI service for routines",
+      "rt.pv.hint": "Used by every routine that does not name its own service. A model on your own devices costs nothing and keeps your data with you; free services have daily limits; a paid service (Claude, ChatGPT…) is charged to your own key.",
+      "rt.pv.auto": "The assistant's own choice",
+      "rt.pv.free": "Only my own devices and free services",
+      "rt.pv.g.local": "On your own devices",
+      "rt.pv.g.free": "Free services",
+      "rt.pv.g.paid": "Paid services (your own key)",
+      "rt.f.provDef": "As set for all routines",
+      "rt.noFree": "No model on your own devices and no free service is set up here, and routines may use only those. Set one up, or pick another service under AI service for routines.",
       "chats.synced": "Synced to your devices (encrypted)",
       "chats.off": "History is off: conversations are not kept",
       "who": "{name} · {model}", "who.to": "Sent to {host}",
@@ -246,7 +275,11 @@
       "vo.recAuto": "Listening… it stops by itself when you stop talking (or tap the microphone).",
       "set.voice": "Voice input","set.voiceNone": "Not downloaded yet: the microphone button asks the first time.",
       "set.voiceHas": "Downloaded: {name}.", "set.voiceRm": "Remove the speech model", "set.voiceHint": "The text appears in the message box for you to check; nothing is sent by itself. Montage, Lyric Sync and Notes use the small model too, so removing it removes it there as well.",
-      "brief.msg": "Briefing for {date}", "brief.msgEve": "Evening briefing for {date}", "brief.msgWeek": "Weekly review for {date}", "brief.msgPlan": "Day plan: {date}", "brief.msgMeet": "Ready for the next meeting ({date})", "brief.title": "Share with {name} for the briefing?",
+      "brief.msg": "Briefing for {date}", "brief.msgEve": "Evening briefing for {date}", "brief.msgWeek": "Weekly review for {date}", "brief.msgPlan": "Day plan: {date}", "brief.msgMeet": "Ready for the next meeting ({date})", "brief.msgWeekPlan": "Week plan from {date}", "brief.msgCook": "What can I cook? ({date})",
+      "job.title": "Quick jobs", "job.dump": "Empty my head", "job.meet": "Ready for the meeting", "job.week": "Plan my week", "job.cook": "What can I cook?", "job.receipt": "Receipt → expense",
+      "job.dumpText": "Empty my head: sort what follows into To-Do tasks, Calendar events, notes and expenses, and offer them as one card I tick before anything is saved.\n\n",
+      "job.receiptText": "This is a receipt. Read it (date, shop, total, VAT). First look in Budget for a bank line that already matches it (same amount, a few days around the date) and tell me, so it is not entered twice. Then offer one card: the expense for Budget and, for a business purchase, a received invoice for Invoices. Nothing is saved before I confirm.",
+      "job.noMeals": "Meal Planner is not among the apps the assistant may read.", "brief.title": "Share with {name} for the briefing?",
       "brief.text": "orOS worked these out on this device. Untick what {name} should not see. Only these lines go out, not the entries themselves.",
       "brief.no": "Without these", "brief.shared": "Shared for the briefing: {apps}", "brief.heldOut": "Held back: {apps}",
       "brief.none": "Nothing for a briefing: your apps have nothing for today or this week.",
@@ -372,6 +405,12 @@
       "set.chainHow": "To add one, pick it above as the assistant, save its key and model, then pick your first choice again. It stays connected.",
       "set.ntHint": "For small models that can't call tools: orOS then searches your data itself before each message (with the same card asking what to share) and sends what you allow along with it. It can't prepare entries or change anything.",
       "set.tm": "Model for actions (optional)",
+      "set.acct": "Cloudflare account ID",
+      "set.modelsCfai": "{n} Workers AI models that can use tools. The list is fixed: the key is checked by Test the connection.",
+      "set.acctBad": "32 letters a–f and digits, from your Cloudflare account's overview page.",
+      "set.acctHint": "On dash.cloudflare.com, your account's overview page shows the Account ID (32 letters and digits). Workers AI answers no web page, so each message goes through your orOS relay ({host}), which passes it on and keeps nothing.",
+      "set.acctStrict": "Sensitive work is on: nothing goes through the relay, so Cloudflare Workers AI can't answer on this device.",
+      "set.keyHintCfai": "In Cloudflare: My Profile › API Tokens › Create Token › Custom token, with only Account › Workers AI › Read, for this account. Its free daily allowance is used first; past it Cloudflare stops answering until the next day (UTC), unless your account is on a paid plan. Your messages go to Cloudflare; don't use it for health, money or diary entries.",
       "set.tmHint": "When the model above can't use tools: a model on the same server, such as qwen3:8b, that answers only the messages that add or change something. You keep chatting with the model above and never switch.",
       "greek.hint": "Greek: two free models that work together on this computer. {chat} (Llama-Krikri 8B by the Athena Research Center's ILSP, made for Greek) chats and writes; {tools} prepares entries and changes. Ollama downloads them itself; nothing passes through orOS.",
       "greek.get": "Download and set up the Greek models (about {gb} GB)",
@@ -639,7 +678,10 @@
       "ed.undoWait": "No answer came back. Open the app and try again.", "ed.undoChanged": "Not undone: it was changed in {app} since.", "ed.undoGone": "There is nothing left to undo in {app}.",
       "ed.nIds": "{n} picked", "ed.note.maxPages": "Some pages were not added: a design holds at most 999 pages.", "ed.note.lastPage": "Not every page can be removed: one stays.",
       "ed.note.photoBg": "Pages with a photo as their background keep it.", "ed.note.noPicture": "A picture could not be read, so it was left out.", "ed.note.screenBleed": "Bleed is for print designs (in mm) only.", "ed.note.locked": "Locked elements were left as they are.",
-      "ed.note.noCut": "Background removal is not available on this device.", "ed.op.replace": "Replace text", "ed.op.settext": "New text", "ed.op.textstyle": "Text style",
+      "ed.note.noCut": "Background removal is not available on this device.",
+      "ed.op.enlarge": "Enlarge photos", "ed.op.alttext": "Photo description", "ed.op.checkfix": "Check and fix", "ed.op.translate.atelier": "Translate the design", "ed.f.factor": "times",
+      "ed.note.noEnlarge": "Enlarging photos did not work on this device (the model did not download or did not run).",
+      "ed.note.noTranslate": "Translating did not work on this device (the translation files did not download or this browser cannot run them).", "ed.op.replace": "Replace text", "ed.op.settext": "New text", "ed.op.textstyle": "Text style",
       "ed.op.recolor": "Replace colour", "ed.op.colors": "Colours", "ed.op.photo": "Photos", "ed.op.cutout": "Remove backgrounds", "ed.op.place": "Position and size",
       "ed.op.align": "Align", "ed.op.arrange": "Layers", "ed.op.remove": "Remove", "ed.op.pages": "Add pages", "ed.op.delpages": "Remove pages", "ed.op.movepage": "Move page",
       "ed.op.bg": "Page background", "ed.op.bleed": "Bleed", "ed.op.rename": "Rename", "ed.f.ids": "elements:", "ed.f.pages": "pages", "ed.f.what": "on", "ed.f.has": "with",
@@ -659,7 +701,7 @@
       "ed.will.spreadsheet": "Changes {n} things in {d} sheets.", "ed.did.spreadsheet": "Changed {n} things in {d} sheets.", "ed.sureDel.spreadsheet": "This deletes rows or columns. Undo on the card brings them back.", "ed.op.set": "Cell values", "ed.op.clear": "Clear cells", "ed.op.format": "Cell format", "ed.op.size": "Column width and row height", "ed.op.insert": "Insert rows or columns", "ed.op.remove.spreadsheet": "Delete rows or columns", "ed.op.sort": "Sort", "ed.op.merge": "Merge cells", "ed.op.unmerge": "Unmerge cells", "ed.op.freeze": "Freeze panes", "ed.f.range": "cells", "ed.f.text.spreadsheet": "values", "ed.f.part": "only", "ed.f.numfmt": "number format", "ed.f.wrap": "wrap text", "ed.f.border": "borders", "ed.f.rows": "rows", "ed.f.cols": "columns", "ed.f.insert.rows": "before row", "ed.f.insert.cols": "before column", "ed.f.insert.end.rows": "rows at the end", "ed.f.insert.end.cols": "columns at the end", "ed.f.by": "by column", "ed.f.desc": "largest or Z first", "ed.f.head": "heading row", "ed.f.cell": "at", "ed.f.each": "merge", "ed.v.part.values": "values", "ed.v.part.format": "format", "ed.v.part.fill": "fill", "ed.v.part.border": "borders", "ed.v.numfmt.gen": "general", "ed.v.numfmt.0": "whole number", "ed.v.numfmt.2": "2 decimals", "ed.v.numfmt.pct": "percent", "ed.v.numfmt.eur": "euro", "ed.v.numfmt.date": "date", "ed.v.wrap.on": "on", "ed.v.wrap.off": "off", "ed.v.border.all": "all", "ed.v.border.outer": "outside", "ed.v.border.bottom": "bottom", "ed.v.border.none": "none", "ed.v.head.on": "yes", "ed.v.head.off": "no", "ed.v.each.row": "each row", "ed.v.each.col": "each column", "ed.note.noCells": "No cell matched in some sheets.", "ed.note.maxDims": "Some rows or columns were not added: a sheet holds at most 10,000 rows and 104 columns.", "ed.note.formulas": "Formulas were left as they are; the Assistant changes a formula by writing it anew.", "ed.note.sortBy": "In some sheets the sort column is outside the cells to sort.", "ed.note.mergeLost": "Merging keeps only the top-left value of each merged area; the other values were removed.", "ed.note.sheetRefs": "Formulas that name the sheet by its old name need the new name.", "ed.note.big": "Some commands cover more cells than can be changed at once.",
       "ed.will.montage": "Changes {n} things in {d} projects.", "ed.did.montage": "Changed {n} things in {d} projects.", "ed.sureDel.montage": "This removes clips. Undo on the card brings them back.", "ed.op.clip": "Clip settings", "ed.op.transition": "Transition", "ed.op.move": "Move", "ed.op.split": "Split", "ed.op.project": "Project settings", "ed.f.ids.montage": "clips:", "ed.f.row": "on row", "ed.f.back": "background", "ed.f.speed": "speed", "ed.f.vol": "volume %", "ed.f.mute": "mute", "ed.f.fi.montage": "fade in", "ed.f.fo": "fade out", "ed.f.secs.montage": "seconds", "ed.f.after": "after", "ed.f.after.start": "to the start", "ed.v.trans.wipe.montage": "wipe", "ed.f.time": "at second", "ed.f.fps": "frames per second", "ed.f.duck": "music ducking %", "ed.v.what.image": "pictures", "ed.v.what.audio": "sounds", "ed.v.row.main": "Main", "ed.v.row.overlay": "Overlay", "ed.v.row.text": "Text", "ed.v.row.music": "Music", "ed.v.row.voice": "Voice", "ed.v.mute.on": "on", "ed.v.mute.off": "off", "ed.v.fit.fit.montage": "whole picture", "ed.v.font.display": "bold", "ed.flt.fade": "faded", "ed.flt.film": "film", "ed.flt.chrome": "chrome", "ed.flt.dusk": "dusk", "ed.flt.golden": "golden", "ed.v.trans.black": "through black", "ed.v.trans.circle": "circle", "ed.v.add.title": "a title", "ed.v.add.card": "a title card", "ed.shp.round": "rounded rectangle", "ed.shp.ellipse": "circle", "ed.note.noClips": "No clip matched in some projects.", "ed.note.maxClips": "Some clips were not added: a project holds at most 2,000 clips.", "ed.note.ramp": "Clips with a speed curve kept their length; change it in Montage.",
       // G-S2/G-S3 (STUDIO-DAW): Studio's sends, effects, automation, clip playrate and the mix measured
-      "ed.op.subtitles": "Subtitles from speech", "ed.op.silences": "Remove silences", "ed.f.silences.gap": "shortest pause (s)", "ed.op.transcribe": "Transcribe a file", "ed.f.transcribe.from": "file", "ed.f.begin": "from second", "ed.f.end.montage": "to second", "ed.f.model": "model", "ed.f.clear.montage": "first remove the subtitles there", "ed.v.model.tiny": "Whisper tiny (fastest)", "ed.v.model.base": "Whisper base", "ed.v.model.small": "Whisper small (most exact)", "ed.v.lang.de": "German", "ed.v.fmt.srt": "SRT subtitles", "ed.v.fmt.vtt": "WebVTT subtitles", "ed.op.macro": "Macro", "ed.op.review": "Score check", "ed.f.dromos": "dromos", "ed.f.tonic": "on", "ed.f.all": "findings", "ed.v.all.on": "all (up to 40)", "ed.v.all.off": "the first 8", "ed.v.dromos.major": "major", "ed.v.dromos.minor": "natural minor", "ed.v.dromos.niaventi": "niaventi (harmonic minor)", "ed.v.dromos.rast": "rast", "ed.v.dromos.usak": "usak / kiourdi", "ed.v.dromos.hijaz": "hijaz", "ed.v.dromos.hijazkiar": "hijazkiar", "ed.v.dromos.sabah": "sabah", "ed.v.dromos.pireotikos": "pireotikos", "ed.v.dromos.nikriz": "nikriz", "ed.note.noTheory": "The score check did not load.", "ed.f.name.studio": "macro", "ed.f.template": "track template", "ed.note.noTemplate": "No track template has that name.", "ed.note.noMacro": "No macro has that name.", "ed.note.badMacro": "That macro has a command Studio cannot run.", "ed.op.compose": "Compose a part", "ed.op.part": "Write a part", "ed.f.role": "part", "ed.f.density": "density", "ed.f.register": "register", "ed.f.seed": "version", "ed.f.notes": "notes", "ed.v.role.bass": "bass", "ed.v.role.chords": "chords", "ed.v.role.arp": "arpeggio", "ed.v.role.melody": "melody", "ed.v.role.drums": "drums", "ed.v.register.low": "low", "ed.v.register.mid": "middle", "ed.v.register.high": "high", "ed.note.noBars": "Those bars are not in the song.", "ed.note.noNotes": "There was nothing to write in those bars.", "ed.note.notMidi": "That track is not an instrument track.", "ed.note.noComposer": "Studio's composer did not load.", "ed.note.composedSong": "The part follows the chords the other tracks play.", "ed.note.composedKey": "No other track plays chords there: the part follows the project's key.", "ed.note.composedC": "The project has no key and no other track plays chords there: the part is in C major.", "ed.note.unknownFx": "Some effects were not added: Studio does not know that effect.", "ed.note.maxFx": "Some effects were not added: the chain is full.", "ed.note.noSlot": "Some chains have no effect in that place.", "ed.note.sendLoop": "A send was not added: it would play back into itself.", "ed.note.noLane": "Some tracks have no such lane.", "ed.note.maxPts": "Some lanes kept only their first points.", "ed.note.audioOnly": "Playrate, pitch, loop and reverse are for audio clips; MIDI clips were left as they are.", "ed.note.noFolder": "Some tracks did not move: the target is not a folder track.", "ed.op.send": "Send", "ed.op.fx": "Effects", "ed.op.auto": "Automation", "ed.op.comp": "Use a take", "ed.f.take": "take", "ed.f.end": "until", "ed.note.noTake": "Some tracks have no take lane with that number.", "ed.op.measure": "Measure the mix", "ed.op.match": "Match a loudness target", "ed.f.target": "target", "ed.f.lufs": "LUFS", "ed.f.tp": "true peak (dBTP)", "ed.v.target.spotify": "Spotify (-14 LUFS)", "ed.v.target.apple": "Apple Music (-16 LUFS)", "ed.v.target.youtube": "YouTube (-14 LUFS)", "ed.v.target.podcast": "Podcast (-16 LUFS)", "ed.v.target.ebu": "EBU R128 (-23 LUFS)", "ed.v.target.custom": "your own", "ed.f.rate": "playrate", "ed.f.keeppitch": "keep pitch", "ed.f.formants": "keep formants", "ed.f.to_slot": "at slot", "ed.f.stems": "stems", "ed.f.dry": "without effects", "ed.f.region": "region", "ed.v.stems.on": "yes", "ed.v.stems.off": "no", "ed.v.dry.on": "yes", "ed.v.dry.off": "no", "ed.op.stems.studio": "Split a song into parts", "ed.op.tomidi.studio": "Sound to MIDI", "ed.f.stems.from": "file", "ed.f.tomidi.from": "file", "ed.f.pieces": "parts", "ed.f.chords": "several notes at once", "ed.f.sens": "sensitivity", "ed.f.quant": "quantise to 1/", "ed.v.chords.on": "yes", "ed.v.chords.off": "no", "ed.f.key": "key", "ed.f.follow": "follow the tempo", "ed.f.reverse": "reverse", "ed.f.fis": "fade-in shape", "ed.f.fos": "fade-out shape", "ed.f.into": "plays into", "ed.f.phase": "invert polarity", "ed.f.width": "width %", "ed.f.pre": "before the fader", "ed.f.add": "add", "ed.f.slot": "effect no.", "ed.f.wet": "wet %", "ed.f.params": "settings", "ed.f.sidechain": "key track (sidechain)", "ed.f.keyfollow": "follows the key (slider:depth)", "ed.f.parallel": "beside the effect before", "ed.v.parallel.on": "yes", "ed.v.parallel.off": "no", "ed.note.keyLoop": "A key was not set: that track already hears this one.", "ed.op.section.studio": "Song section", "ed.f.before.studio": "before", "ed.v.act.duplicate": "duplicate", "ed.v.act.move": "move", "ed.v.act.copy": "copy", "ed.note.noRegion": "No region has that name or number.", "ed.note.noMove": "The section is there already, or the place is inside it.", "ed.f.lane": "lane", "ed.f.points": "points", "ed.v.keeppitch.on": "yes", "ed.v.keeppitch.off": "no", "ed.v.formants.on": "yes", "ed.v.formants.off": "no", "ed.v.follow.on": "yes", "ed.v.follow.off": "no", "ed.v.reverse.on": "yes", "ed.v.reverse.off": "no", "ed.v.fis.lin": "straight", "ed.v.fis.exp": "slow start", "ed.v.fis.log": "fast start", "ed.v.fis.s": "S curve", "ed.v.fos.lin": "straight", "ed.v.fos.exp": "slow start", "ed.v.fos.log": "fast start", "ed.v.fos.s": "S curve", "ed.v.folder.on": "yes", "ed.v.folder.off": "no", "ed.v.phase.on": "yes", "ed.v.phase.off": "no", "ed.v.pre.on": "yes", "ed.v.pre.off": "no", "ed.v.remove.on": "yes", "ed.v.remove.off": "no", "ed.v.master.on": "the master", "ed.v.master.off": "the tracks", "ed.v.on.on": "on", "ed.v.on.off": "off (bypassed)", "ed.v.clear.on": "yes", "ed.v.clear.off": "no", "ed.v.each.on": "each track too", "ed.v.each.off": "the mix only",
+      "ed.op.subtitles": "Subtitles from speech", "ed.op.silences": "Remove silences", "ed.f.silences.gap": "shortest pause (s)", "ed.op.transcribe": "Transcribe a file", "ed.f.transcribe.from": "file", "ed.f.begin": "from second", "ed.f.end.montage": "to second", "ed.f.model": "model", "ed.f.clear.montage": "first remove the subtitles there", "ed.v.model.tiny": "Whisper tiny (fastest)", "ed.v.model.base": "Whisper base", "ed.v.model.small": "Whisper small (most exact)", "ed.v.lang.de": "German", "ed.v.fmt.srt": "SRT subtitles", "ed.v.fmt.vtt": "WebVTT subtitles", "ed.op.macro": "Macro", "ed.op.review": "Score check", "ed.f.dromos": "dromos", "ed.f.tonic": "on", "ed.f.all": "findings", "ed.v.all.on": "all (up to 40)", "ed.v.all.off": "the first 8", "ed.v.dromos.major": "major", "ed.v.dromos.minor": "natural minor", "ed.v.dromos.niaventi": "niaventi (harmonic minor)", "ed.v.dromos.rast": "rast", "ed.v.dromos.usak": "usak / kiourdi", "ed.v.dromos.hijaz": "hijaz", "ed.v.dromos.hijazkiar": "hijazkiar", "ed.v.dromos.sabah": "sabah", "ed.v.dromos.pireotikos": "pireotikos", "ed.v.dromos.nikriz": "nikriz", "ed.note.noTheory": "The score check did not load.", "ed.f.name.studio": "macro", "ed.f.template": "track template", "ed.note.noTemplate": "No track template has that name.", "ed.note.noMacro": "No macro has that name.", "ed.note.badMacro": "That macro has a command Studio cannot run.", "ed.op.compose": "Compose a part", "ed.op.part": "Write a part", "ed.f.role": "part", "ed.f.density": "density", "ed.f.register": "register", "ed.f.seed": "version", "ed.f.notes": "notes", "ed.v.role.bass": "bass", "ed.v.role.chords": "chords", "ed.v.role.arp": "arpeggio", "ed.v.role.melody": "melody", "ed.v.role.drums": "drums", "ed.v.register.low": "low", "ed.v.register.mid": "middle", "ed.v.register.high": "high", "ed.note.noBars": "Those bars are not in the song.", "ed.note.noNotes": "There was nothing to write in those bars.", "ed.note.notMidi": "That track is not an instrument track.", "ed.note.noComposer": "Studio's composer did not load.", "ed.note.composedSong": "The part follows the chords the other tracks play.", "ed.note.composedKey": "No other track plays chords there: the part follows the project's key.", "ed.note.composedC": "The project has no key and no other track plays chords there: the part is in C major.", "ed.note.unknownFx": "Some effects were not added: Studio does not know that effect.", "ed.note.maxFx": "Some effects were not added: the chain is full.", "ed.note.noSlot": "Some chains have no effect in that place.", "ed.note.sendLoop": "A send was not added: it would play back into itself.", "ed.note.noLane": "Some tracks have no such lane.", "ed.note.maxPts": "Some lanes kept only their first points.", "ed.note.audioOnly": "Playrate, pitch, loop and reverse are for audio clips; MIDI clips were left as they are.", "ed.note.noFolder": "Some tracks did not move: the target is not a folder track.", "ed.op.send": "Send", "ed.op.fx": "Effects", "ed.op.auto": "Automation", "ed.op.comp": "Use a take", "ed.f.take": "take", "ed.f.end": "until", "ed.note.noTake": "Some tracks have no take lane with that number.", "ed.op.measure": "Measure the mix", "ed.op.match": "Match a loudness target", "ed.f.target": "target", "ed.f.lufs": "LUFS", "ed.f.tp": "true peak (dBTP)", "ed.v.target.spotify": "Spotify (-14 LUFS)", "ed.v.target.apple": "Apple Music (-16 LUFS)", "ed.v.target.youtube": "YouTube (-14 LUFS)", "ed.v.target.podcast": "Podcast (-16 LUFS)", "ed.v.target.ebu": "EBU R128 (-23 LUFS)", "ed.v.target.custom": "your own", "ed.f.rate": "playrate", "ed.f.keeppitch": "keep pitch", "ed.f.formants": "keep formants", "ed.f.to_slot": "at slot", "ed.f.stems": "stems", "ed.f.dry": "without effects", "ed.f.region": "region", "ed.v.stems.on": "yes", "ed.v.stems.off": "no", "ed.v.dry.on": "yes", "ed.v.dry.off": "no", "ed.f.chapters": "chapters from the markers", "ed.f.episode": "the podcast episode file", "ed.f.kbps": "kbit/s", "ed.f.ch": "channels", "ed.v.chapters.on": "yes", "ed.v.chapters.off": "no", "ed.v.episode.on": "yes", "ed.v.episode.off": "no", "ed.op.stems.studio": "Split a song into parts", "ed.op.tomidi.studio": "Sound to MIDI", "ed.f.stems.from": "file", "ed.f.tomidi.from": "file", "ed.f.pieces": "parts", "ed.f.chords": "several notes at once", "ed.f.sens": "sensitivity", "ed.f.quant": "quantise to 1/", "ed.v.chords.on": "yes", "ed.v.chords.off": "no", "ed.f.key": "key", "ed.f.follow": "follow the tempo", "ed.f.reverse": "reverse", "ed.f.fis": "fade-in shape", "ed.f.fos": "fade-out shape", "ed.f.into": "plays into", "ed.f.phase": "invert polarity", "ed.f.width": "width %", "ed.f.pre": "before the fader", "ed.f.add": "add", "ed.f.slot": "effect no.", "ed.f.wet": "wet %", "ed.f.params": "settings", "ed.f.sidechain": "key track (sidechain)", "ed.f.keyfollow": "follows the key (slider:depth)", "ed.f.parallel": "beside the effect before", "ed.v.parallel.on": "yes", "ed.v.parallel.off": "no", "ed.note.keyLoop": "A key was not set: that track already hears this one.", "ed.op.section.studio": "Song section", "ed.f.before.studio": "before", "ed.v.act.duplicate": "duplicate", "ed.v.act.move": "move", "ed.v.act.copy": "copy", "ed.note.noRegion": "No region has that name or number.", "ed.note.noMove": "The section is there already, or the place is inside it.", "ed.f.lane": "lane", "ed.f.points": "points", "ed.v.keeppitch.on": "yes", "ed.v.keeppitch.off": "no", "ed.v.formants.on": "yes", "ed.v.formants.off": "no", "ed.v.follow.on": "yes", "ed.v.follow.off": "no", "ed.v.reverse.on": "yes", "ed.v.reverse.off": "no", "ed.v.fis.lin": "straight", "ed.v.fis.exp": "slow start", "ed.v.fis.log": "fast start", "ed.v.fis.s": "S curve", "ed.v.fos.lin": "straight", "ed.v.fos.exp": "slow start", "ed.v.fos.log": "fast start", "ed.v.fos.s": "S curve", "ed.v.folder.on": "yes", "ed.v.folder.off": "no", "ed.v.phase.on": "yes", "ed.v.phase.off": "no", "ed.v.pre.on": "yes", "ed.v.pre.off": "no", "ed.v.remove.on": "yes", "ed.v.remove.off": "no", "ed.v.master.on": "the master", "ed.v.master.off": "the tracks", "ed.v.on.on": "on", "ed.v.on.off": "off (bypassed)", "ed.v.clear.on": "yes", "ed.v.clear.off": "no", "ed.v.each.on": "each track too", "ed.v.each.off": "the mix only",
       "ed.will.studio": "Changes {n} things in {d} projects.", "ed.did.studio": "Changed {n} things in {d} projects.", "ed.sureDel.studio": "This removes clips or tracks. Undo on the card brings them back.", "ed.op.notes.studio": "MIDI notes", "ed.op.remove.studio": "Remove clips", "ed.op.track": "Track settings", "ed.op.addtrack": "Add a track", "ed.op.deltrack": "Delete tracks", "ed.f.tracks": "tracks", "ed.f.ids.studio": "clips:", "ed.f.gain": "gain dB", "ed.f.fi.studio": "fade in", "ed.f.secs.studio": "length in seconds", "ed.f.bar": "at bar", "ed.f.semis": "semitones", "ed.f.vel": "velocity", "ed.f.feel": "feel", "ed.f.lyrics": "lyrics", "ed.v.feel.tight": "tight", "ed.v.feel.medium": "medium", "ed.v.feel.loose": "loose", "ed.v.feel.lofi": "lo-fi", "ed.v.feel.laiko": "laïko", "ed.f.vol.studio": "volume dB", "ed.f.pan": "pan", "ed.f.solo": "solo", "ed.f.inst": "instrument", "ed.f.bpm": "tempo BPM", "ed.f.sig": "beats in a bar", "ed.f.loop": "loop", "ed.f.bars": "bars", "ed.v.what.audio.studio": "audio", "ed.v.what.midi": "MIDI", "ed.v.add.audio": "an audio track", "ed.v.add.midi": "an instrument track", "ed.v.solo.on": "on", "ed.v.solo.off": "off", "ed.v.loop.on": "on", "ed.v.loop.off": "off", "ed.v.inst.piano": "piano", "ed.v.inst.epiano": "electric piano", "ed.v.inst.organ": "organ", "ed.v.inst.strings": "strings", "ed.v.inst.lead": "lead synth", "ed.v.inst.bass": "bass", "ed.v.inst.drums": "drum kit", "ed.note.noTrack": "Some tracks named in the commands were not found.", "ed.note.noTracks": "No track matched in some projects.", "ed.note.maxTracks": "Some tracks were not added: a project holds at most 8 tracks.", "ed.note.short": "Some audio clips are shorter than asked: they cannot run past their recording.", "ed.note.drums": "Drum tracks were not transposed: their notes are drum sounds.", "ed.note.range": "Some notes reached the edge of the MIDI range and stopped there.", "ed.note.noLoop": "The loop needs a range of bars; it stays off.",
       "ed.will.whiteboard": "Changes {n} things on {d} boards.", "ed.did.whiteboard": "Changed {n} things on {d} boards.", "ed.sureDel.whiteboard": "This removes objects from the board. Undo on the card brings them back.", "ed.op.connect": "Connect with an arrow", "ed.op.style.whiteboard": "Look", "ed.op.arrange.whiteboard": "Arrange in a grid", "ed.op.layout.whiteboard": "Lay out as a diagram", "ed.op.mermaid": "Draw from Mermaid text", "ed.note.mermaid": "Some Mermaid text could not be drawn: only flowcharts are read.", "ed.note.mermaidCut": "A Mermaid diagram was cut: at most 500 boxes and 1000 links.", "ed.op.align.whiteboard": "Align or space evenly", "ed.f.kind.whiteboard": "as", "ed.v.kind.tree.whiteboard": "a tree", "ed.v.kind.flow.whiteboard": "a flow", "ed.f.dir.whiteboard": "direction", "ed.op.remove.whiteboard": "Remove objects", "ed.f.ids.whiteboard": "objects:", "ed.f.frame": "in frame", "ed.f.dash": "dashed", "ed.f.ends": "arrow heads", "ed.f.n.whiteboard": "columns", "ed.f.sw.whiteboard": "pen width", "ed.f.size.whiteboard": "font size", "ed.f.to.whiteboard": "to", "ed.shp.tri": "triangle", "ed.f.route": "line", "ed.f.starthead": "head at the start", "ed.f.endhead": "head at the end", "ed.v.route.line": "straight", "ed.v.route.elbow": "right angles", "ed.v.route.curve": "curved", "ed.v.starthead.arrow": "arrow", "ed.v.starthead.open": "open arrow", "ed.v.starthead.tri": "hollow triangle", "ed.v.starthead.dia": "filled diamond", "ed.v.starthead.odia": "hollow diamond", "ed.v.starthead.dot": "dot", "ed.v.starthead.none": "none", "ed.v.endhead.arrow": "arrow", "ed.v.endhead.open": "open arrow", "ed.v.endhead.tri": "hollow triangle", "ed.v.endhead.dia": "filled diamond", "ed.v.endhead.odia": "hollow diamond", "ed.v.endhead.dot": "dot", "ed.v.endhead.none": "none", "ed.shp.process": "process step", "ed.shp.decision": "decision", "ed.shp.terminator": "start or end", "ed.shp.data": "data (input or output)", "ed.shp.document": "document", "ed.shp.documents": "several documents", "ed.shp.predefined": "predefined process", "ed.shp.manual-input": "manual input", "ed.shp.manual-op": "manual operation", "ed.shp.preparation": "preparation", "ed.shp.database": "database", "ed.shp.delay": "delay", "ed.shp.off-page": "link to another page", "ed.shp.connector": "connector", "ed.shp.merge": "merge", "ed.shp.person": "person card", "ed.shp.unit": "team or department", "ed.shp.class": "UML class", "ed.shp.interface": "UML interface", "ed.shp.actor": "actor", "ed.shp.usecase": "use case", "ed.shp.package": "package", "ed.shp.component": "component", "ed.shp.comment": "comment", "ed.shp.node": "node (device)", "ed.shp.start": "start point", "ed.shp.end": "end point", "ed.shp.arrow-right": "block arrow", "ed.shp.arrow-both": "double block arrow", "ed.shp.cloud": "cloud", "ed.shp.callout": "speech bubble", "ed.shp.server": "server", "ed.shp.router": "router", "ed.shp.switch": "network switch", "ed.shp.firewall": "firewall", "ed.shp.internet": "internet", "ed.shp.laptop": "laptop", "ed.shp.desktop": "desktop computer", "ed.shp.phone": "phone", "ed.shp.tablet": "tablet", "ed.shp.db-server": "database server", "ed.shp.storage": "storage", "ed.shp.user": "user", "ed.shp.printer": "printer", "ed.shp.wifi": "Wi-Fi access point", "ed.v.add.note": "a sticky note", "ed.v.add.frame": "a frame", "ed.v.what.note": "notes", "ed.v.what.arrow": "arrows", "ed.v.what.pen": "drawings", "ed.v.what.frame": "frames", "ed.v.dash.on": "yes", "ed.v.dash.off": "no", "ed.v.ends.end": "at the end", "ed.v.ends.both": "at both ends", "ed.v.ends.none": "none", "ed.v.fill.none": "none", "ed.v.fill.soft": "soft", "ed.v.fill.solid": "solid", "ed.note.full": "Some objects were not added: a board holds at most 2000.", "ed.note.noEnd": "Some arrows were not drawn: an object they join was not found.", "ed.note.noFrame": "Some frames named in the commands were not found.",
       "ed.will.mindmap": "Changes {n} things in {d} maps.", "ed.did.mindmap": "Changed {n} things in {d} maps.", "ed.sureDel.mindmap": "This removes ideas with everything under them. Undo on the card brings them back.", "ed.op.add.mindmap": "Add ideas", "ed.op.node": "Idea look and details", "ed.op.move.mindmap": "Move ideas", "ed.op.sort.mindmap": "Sort A-Z", "ed.op.link": "Cross-link", "ed.op.frame": "Boundary", "ed.op.remove.mindmap": "Remove ideas", "ed.op.map": "Map layout", "ed.op.rename.mindmap": "New title", "ed.f.ids.mindmap": "ideas:", "ed.f.branch": "in branch", "ed.f.level": "level", "ed.f.add.to": "under", "ed.f.move.to": "under", "ed.f.link.to": "to", "ed.f.emoji": "emoji", "ed.f.note": "note", "ed.f.url": "link", "ed.f.done": "done", "ed.f.nodesize": "size", "ed.f.kind": "kind", "ed.f.sides": "branches", "ed.f.title.mindmap": "title", "ed.shp.pill": "pill", "ed.shp.hex": "hexagon", "ed.shp.line": "underline", "ed.shp.none": "no shape", "ed.v.fill.tint": "tint", "ed.v.border.thin": "thin", "ed.v.border.thick": "thick", "ed.v.border.dashed": "dashed", "ed.v.done.on": "yes", "ed.v.done.off": "no", "ed.v.nodesize.s": "small", "ed.v.nodesize.m": "normal", "ed.v.nodesize.l": "large", "ed.v.kind.box": "a boundary", "ed.v.kind.brace": "a summary brace", "ed.v.layout.map": "around the centre", "ed.v.layout.org": "org chart", "ed.v.layout.tree": "tree", "ed.v.layout.time": "timeline", "ed.v.sides.both": "both sides", "ed.v.sides.right": "right side only", "ed.note.noIdea": "Some ideas named in the commands were not found.", "ed.note.loop": "Some ideas were not moved: a branch cannot go inside itself.", "ed.note.centre": "The centre of a map stays: delete the map in Mind Map itself.", "ed.note.mapFull": "Some ideas were not added: the map is at its size limit.", "ed.note.frameMax": "A boundary holds at most 50 ideas; the first 50 are in it.",
@@ -1044,7 +1086,6 @@
       "rt.f.pf": "Μπορεί να διαβάζει το Printful (το κατάστημα στις Συνδεδεμένες υπηρεσίες, μόνο ανάγνωση)",
       "rt.f.sb": "Μπορεί να διαβάζει τα sites σου μέσω Site Bridge (μόνο τα εργαλεία ανάγνωσης του Hub)",
       "rt.f.prov": "Υπηρεσία AI",
-      "rt.f.provAuto": "Ό,τι επιλέγει ο βοηθός",
       "rt.f.local": "Μπορεί να χρησιμοποιεί μοντέλο σε αυτόν τον υπολογιστή",
       "rt.f.rounds": "Το πολύ γύροι με εργαλεία",
       "rt.f.tok": "Το πολύ tokens ανά εκτέλεση",
@@ -1099,6 +1140,36 @@
       "rt.ask.goText": "Προχώρα: {title}",
       "rt.nWait": "Η ρουτίνα σε χρειάζεται: {name}",
       "rt.nWaitBody": "{n} κάρτα(-ες) περιμένουν απάντηση στη συζήτησή της.",
+      "rt.tpl": "Από πρότυπο",
+      "rt.tplTitle": "Έτοιμες ρουτίνες",
+      "rt.tplIntro": "Αυτές οι ρουτίνες είναι ήδη στη λίστα σου, σβηστές. Από εδώ ξαναβάζεις μία που έσβησες ή φτιάχνεις άλλη από το ίδιο πρότυπο: έλεγξε την ώρα και τις εφαρμογές και αποθήκευσε. Καθεμία έχει όριο tokens τον μήνα και μένει σβηστή μέχρι να την ανάψεις.",
+      "rt.tplAdd": "Χρήση",
+      "rt.tplHave": "Υπάρχει ήδη",
+      "rt.f.quiet": "Ειδοποίησέ με μόνο όταν κάτι με χρειάζεται",
+      "rt.f.mons": "Μόνο αυτούς τους μήνες (κανένας = κάθε μήνα)",
+      "rt.f.wk": "Τρέχει μόνο όταν",
+      "rt.f.wkHint": "Ελέγχεται πρώτα σε αυτή τη συσκευή, χωρίς AI: όταν δεν βρει τίποτα, η εκτέλεση παραλείπεται και δεν ξοδεύει tokens. Το «Τρέξε τώρα» τρέχει πάντα.",
+      "rt.wk.none": "Πάντα (χωρίς έλεγχο)",
+      "rt.wk.agenda": "Το Σήμερα δείχνει κάτι από αυτές τις εφαρμογές",
+      "rt.wk.event": "Το Ημερολόγιο έχει γεγονός",
+      "rt.wk.unbilled": "Οι Ώρες εργασίας έχουν ώρες χωρίς τιμολόγιο",
+      "rt.wk.apps": "Εφαρμογές που κοιτάζει",
+      "rt.wk.days": "Μέσα σε τόσες μέρες (1–31)",
+      "rt.wk.from": "Από τόσες μέρες μετά από σήμερα (0 = σήμερα)",
+      "rt.wk.mins": "Ξεκινά μέσα σε τόσα λεπτά (0 = οποιαδήποτε ώρα εκείνες τις μέρες)",
+      "rt.wk.word": "Με αυτή τη λέξη ή ετικέτα (κενό = οποιοδήποτε)",
+      "rt.needWhenApp": "Ο έλεγχος διαβάζει εφαρμογή που δεν είναι επιλεγμένη στις Εφαρμογές. Επίλεξέ την πρώτα εκεί.",
+      "rt.why.nothing": "ο έλεγχός της δεν βρήκε κάτι να κάνει",
+      "rt.whenOn": "μόνο όταν υπάρχει κάτι",
+      "rt.pv": "Υπηρεσία AI για τις ρουτίνες",
+      "rt.pv.hint": "Τη χρησιμοποιεί κάθε ρουτίνα που δεν ορίζει δική της. Ένα μοντέλο στις δικές σου συσκευές δεν κοστίζει τίποτα και τα δεδομένα μένουν σε σένα· οι δωρεάν υπηρεσίες έχουν ημερήσια όρια· μια πληρωμένη (Claude, ChatGPT…) χρεώνεται στο δικό σου κλειδί.",
+      "rt.pv.auto": "Η επιλογή του βοηθού",
+      "rt.pv.free": "Μόνο οι συσκευές μου και δωρεάν υπηρεσίες",
+      "rt.pv.g.local": "Στις δικές σου συσκευές",
+      "rt.pv.g.free": "Δωρεάν υπηρεσίες",
+      "rt.pv.g.paid": "Πληρωμένες υπηρεσίες (δικό σου κλειδί)",
+      "rt.f.provDef": "Όπως ορίζεται για όλες τις ρουτίνες",
+      "rt.noFree": "Δεν έχει ρυθμιστεί εδώ μοντέλο στις συσκευές σου ούτε δωρεάν υπηρεσία, και οι ρουτίνες μπορούν να χρησιμοποιούν μόνο αυτά. Ρύθμισε ένα, ή διάλεξε άλλη υπηρεσία στην Υπηρεσία AI για τις ρουτίνες.",
       "chats.synced": "Συγχρονίζονται στις συσκευές σου (κρυπτογραφημένα)",
       "chats.off": "Το ιστορικό είναι κλειστό: οι συζητήσεις δεν κρατιούνται",
       "who": "{name} · {model}", "who.to": "Στέλνεται στο {host}",
@@ -1118,7 +1189,11 @@
       "vo.recAuto": "Ακούω… σταματώ μόνος μου όταν σταματήσεις να μιλάς (ή πάτα το μικρόφωνο).",
       "set.voice": "Φωνητική εισαγωγή","set.voiceNone": "Δεν έχει κατέβει ακόμη: το κουμπί του μικροφώνου ρωτά την πρώτη φορά.",
       "set.voiceHas": "Έχει κατέβει: {name}.", "set.voiceRm": "Αφαίρεση του μοντέλου ομιλίας", "set.voiceHint": "Το κείμενο εμφανίζεται στο πλαίσιο μηνύματος για να το ελέγξεις· τίποτα δεν στέλνεται μόνο του. Το μικρό μοντέλο το χρησιμοποιούν και το Montage, το Lyric Sync και οι Σημειώσεις, οπότε αν το αφαιρέσεις φεύγει και από εκεί.",
-      "brief.msg": "Ενημέρωση για {date}", "brief.msgEve": "Βραδινή ενημέρωση για {date}", "brief.msgWeek": "Εβδομαδιαία ανασκόπηση για {date}", "brief.msgPlan": "Πλάνο ημέρας: {date}", "brief.msgMeet": "Προετοιμασία για την επόμενη συνάντηση ({date})", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
+      "brief.msg": "Ενημέρωση για {date}", "brief.msgEve": "Βραδινή ενημέρωση για {date}", "brief.msgWeek": "Εβδομαδιαία ανασκόπηση για {date}", "brief.msgPlan": "Πλάνο ημέρας: {date}", "brief.msgMeet": "Προετοιμασία για την επόμενη συνάντηση ({date})", "brief.msgWeekPlan": "Πλάνο εβδομάδας από {date}", "brief.msgCook": "Τι να μαγειρέψω; ({date})",
+      "job.title": "Γρήγορες δουλειές", "job.dump": "Άδειασε το κεφάλι μου", "job.meet": "Ετοίμασε τη συνάντηση", "job.week": "Οργάνωσε μου την εβδομάδα", "job.cook": "Τι να μαγειρέψω;", "job.receipt": "Απόδειξη → έξοδο",
+      "job.dumpText": "Άδειασε το κεφάλι μου: χώρισε όσα γράφω παρακάτω σε εργασίες, γεγονότα του Ημερολογίου, σημειώσεις και έξοδα, και πρότεινέ τα σε μία κάρτα που τσεκάρω πριν σωθεί οτιδήποτε.\n\n",
+      "job.receiptText": "Αυτή είναι μια απόδειξη. Διάβασέ την (ημερομηνία, κατάστημα, σύνολο, ΦΠΑ). Πρώτα κοίτα στα Έσοδα & Έξοδα αν υπάρχει ήδη κίνηση τράπεζας που ταιριάζει (ίδιο ποσό, λίγες μέρες γύρω από την ημερομηνία) και πες μου, για να μη μπει δύο φορές. Μετά πρότεινε μία κάρτα: το έξοδο για τα Έσοδα & Έξοδα και, για αγορά της δουλειάς, ληφθέν τιμολόγιο για τα Τιμολόγια. Τίποτα δεν σώζεται πριν το επιβεβαιώσω.",
+      "job.noMeals": "Το Meal Planner δεν είναι στις εφαρμογές που μπορεί να διαβάσει ο βοηθός.", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
       "brief.text": "Το orOS τα υπολόγισε σε αυτή τη συσκευή. Ξετσέκαρε ό,τι δεν πρέπει να δει το {name}. Φεύγουν μόνο αυτές οι γραμμές, όχι οι ίδιες οι εγγραφές.",
       "brief.no": "Χωρίς αυτά", "brief.shared": "Κοινοποιήθηκαν για την ενημέρωση: {apps}", "brief.heldOut": "Κρατήθηκαν: {apps}",
       "brief.none": "Τίποτα για ενημέρωση: οι εφαρμογές σου δεν έχουν κάτι για σήμερα ή αυτή την εβδομάδα.",
@@ -1244,6 +1319,12 @@
       "set.chainHow": "Για να προσθέσεις μία, διάλεξέ την παραπάνω ως βοηθό, αποθήκευσε κλειδί και μοντέλο και ξαναδιάλεξε την πρώτη σου επιλογή. Μένει συνδεδεμένη.",
       "set.ntHint": "Για μικρά μοντέλα που δεν καλούν εργαλεία: τότε το orOS ψάχνει μόνο του στα δεδομένα σου πριν από κάθε μήνυμα (με την ίδια κάρτα που ρωτά τι θα μοιραστείς) και στέλνει μαζί όσα επιτρέπεις. Δεν ετοιμάζει καταχωρήσεις και δεν αλλάζει τίποτα.",
       "set.tm": "Μοντέλο για ενέργειες (προαιρετικό)",
+      "set.acct": "Account ID του Cloudflare",
+      "set.modelsCfai": "{n} μοντέλα του Workers AI που χρησιμοποιούν εργαλεία. Η λίστα είναι σταθερή: το κλειδί το ελέγχει η Δοκιμή σύνδεσης.",
+      "set.acctBad": "32 γράμματα a–f και ψηφία, από τη σελίδα Overview του λογαριασμού σου στο Cloudflare.",
+      "set.acctHint": "Στο dash.cloudflare.com, η σελίδα Overview του λογαριασμού σου δείχνει το Account ID (32 γράμματα και ψηφία). Το Workers AI δεν απαντά σε ιστοσελίδες, γι' αυτό κάθε μήνυμα περνά από το relay του orOS ({host}), που το προωθεί και δεν κρατά τίποτα.",
+      "set.acctStrict": "Η Ευαίσθητη εργασία είναι ανοιχτή: τίποτα δεν περνά από το relay, άρα το Cloudflare Workers AI δεν απαντά σε αυτή τη συσκευή.",
+      "set.keyHintCfai": "Στο Cloudflare: My Profile › API Tokens › Create Token › Custom token, μόνο με Account › Workers AI › Read, για αυτόν τον λογαριασμό. Πρώτα ξοδεύεται η δωρεάν ημερήσια ποσότητα· μετά το Cloudflare σταματά να απαντά ως την επόμενη μέρα (UTC), εκτός αν ο λογαριασμός σου έχει πληρωμένο πλάνο. Τα μηνύματά σου πηγαίνουν στο Cloudflare· μην το χρησιμοποιείς για υγεία, χρήματα ή ημερολόγιο.",
       "set.tmHint": "Όταν το παραπάνω μοντέλο δεν χρησιμοποιεί εργαλεία: ένα μοντέλο στον ίδιο server, π.χ. qwen3:8b, που απαντά μόνο στα μηνύματα που προσθέτουν ή αλλάζουν κάτι. Συνεχίζεις να μιλάς με το παραπάνω μοντέλο, χωρίς εναλλαγές.",
       "greek.hint": "Ελληνικά: δύο δωρεάν μοντέλα που δουλεύουν μαζί σε αυτόν τον υπολογιστή. Το {chat} (Llama-Krikri 8B του Ινστιτούτου Επεξεργασίας του Λόγου, ΕΚ «Αθηνά», φτιαγμένο για τα ελληνικά) συζητά και γράφει· το {tools} ετοιμάζει καταχωρήσεις και αλλαγές. Το Ollama τα κατεβάζει μόνο του· τίποτα δεν περνά από το orOS.",
       "greek.get": "Λήψη και ρύθμιση των ελληνικών μοντέλων (περίπου {gb} GB)",
@@ -1511,7 +1592,10 @@
       "ed.undoWait": "Δεν ήρθε απάντηση. Άνοιξε την εφαρμογή και δοκίμασε ξανά.", "ed.undoChanged": "Δεν αναιρέθηκε: άλλαξε στο μεταξύ ({app}).", "ed.undoGone": "Δεν έμεινε κάτι για αναίρεση ({app}).",
       "ed.nIds": "{n} επιλεγμένα", "ed.note.maxPages": "Κάποιες σελίδες δεν προστέθηκαν: ένα σχέδιο έχει έως 999 σελίδες.", "ed.note.lastPage": "Δεν αφαιρούνται όλες οι σελίδες: μία μένει.",
       "ed.note.photoBg": "Οι σελίδες με φωτογραφία για φόντο την κρατούν.", "ed.note.noPicture": "Μια εικόνα δεν διαβάστηκε, οπότε έμεινε έξω.", "ed.note.screenBleed": "Το bleed υπάρχει μόνο σε σχέδια για εκτύπωση (σε mm).", "ed.note.locked": "Τα κλειδωμένα στοιχεία έμειναν όπως ήταν.",
-      "ed.note.noCut": "Η αφαίρεση φόντου δεν είναι διαθέσιμη σε αυτή τη συσκευή.", "ed.op.replace": "Αντικατάσταση κειμένου", "ed.op.settext": "Νέο κείμενο",
+      "ed.note.noCut": "Η αφαίρεση φόντου δεν είναι διαθέσιμη σε αυτή τη συσκευή.",
+      "ed.op.enlarge": "Μεγέθυνση φωτογραφιών", "ed.op.alttext": "Περιγραφή φωτογραφίας", "ed.op.checkfix": "Έλεγχος και διόρθωση", "ed.op.translate.atelier": "Μετάφραση σχεδίου", "ed.f.factor": "φορές",
+      "ed.note.noEnlarge": "Η μεγέθυνση φωτογραφιών δεν έγινε σε αυτή τη συσκευή (το μοντέλο δεν κατέβηκε ή δεν έτρεξε).",
+      "ed.note.noTranslate": "Η μετάφραση δεν έγινε σε αυτή τη συσκευή (τα αρχεία μετάφρασης δεν κατέβηκαν ή αυτός ο browser δεν μπορεί να τα τρέξει).", "ed.op.replace": "Αντικατάσταση κειμένου", "ed.op.settext": "Νέο κείμενο",
       "ed.op.textstyle": "Μορφή κειμένου", "ed.op.recolor": "Αντικατάσταση χρώματος", "ed.op.colors": "Χρώματα", "ed.op.photo": "Φωτογραφίες", "ed.op.cutout": "Αφαίρεση φόντου",
       "ed.op.place": "Θέση και μέγεθος", "ed.op.align": "Στοίχιση", "ed.op.arrange": "Επίπεδα", "ed.op.remove": "Αφαίρεση", "ed.op.pages": "Προσθήκη σελίδων",
       "ed.op.delpages": "Αφαίρεση σελίδων", "ed.op.movepage": "Μετακίνηση σελίδας", "ed.op.bg": "Φόντο σελίδας", "ed.op.bleed": "Bleed", "ed.op.rename": "Μετονομασία",
@@ -1532,7 +1616,7 @@
       "ed.will.spreadsheet": "Αλλάζουν {n} στοιχεία σε {d} φύλλα.", "ed.did.spreadsheet": "Άλλαξαν {n} στοιχεία σε {d} φύλλα.", "ed.sureDel.spreadsheet": "Διαγράφονται γραμμές ή στήλες. Η Αναίρεση στην κάρτα τις επαναφέρει.", "ed.op.set": "Τιμές κελιών", "ed.op.clear": "Καθαρισμός κελιών", "ed.op.format": "Μορφή κελιών", "ed.op.size": "Πλάτος στηλών και ύψος γραμμών", "ed.op.insert": "Εισαγωγή γραμμών ή στηλών", "ed.op.remove.spreadsheet": "Διαγραφή γραμμών ή στηλών", "ed.op.sort": "Ταξινόμηση", "ed.op.merge": "Συγχώνευση κελιών", "ed.op.unmerge": "Διαχωρισμός κελιών", "ed.op.freeze": "Πάγωμα γραμμών και στηλών", "ed.f.range": "κελιά", "ed.f.text.spreadsheet": "τιμές", "ed.f.part": "μόνο", "ed.f.numfmt": "μορφή αριθμού", "ed.f.wrap": "αναδίπλωση κειμένου", "ed.f.border": "περιγράμματα", "ed.f.rows": "γραμμές", "ed.f.cols": "στήλες", "ed.f.insert.rows": "πριν από τη γραμμή", "ed.f.insert.cols": "πριν από τη στήλη", "ed.f.insert.end.rows": "γραμμές στο τέλος", "ed.f.insert.end.cols": "στήλες στο τέλος", "ed.f.by": "κατά τη στήλη", "ed.f.desc": "φθίνουσα", "ed.f.head": "γραμμή επικεφαλίδας", "ed.f.cell": "στο", "ed.f.each": "συγχώνευση", "ed.v.part.values": "τιμές", "ed.v.part.format": "μορφή", "ed.v.part.fill": "γέμισμα", "ed.v.part.border": "περιγράμματα", "ed.v.numfmt.gen": "γενική", "ed.v.numfmt.0": "ακέραιος", "ed.v.numfmt.2": "2 δεκαδικά", "ed.v.numfmt.pct": "ποσοστό", "ed.v.numfmt.eur": "ευρώ", "ed.v.numfmt.date": "ημερομηνία", "ed.v.wrap.on": "ναι", "ed.v.wrap.off": "όχι", "ed.v.border.all": "όλα", "ed.v.border.outer": "εξωτερικά", "ed.v.border.bottom": "κάτω", "ed.v.border.none": "κανένα", "ed.v.head.on": "ναι", "ed.v.head.off": "όχι", "ed.v.each.row": "κάθε γραμμή χωριστά", "ed.v.each.col": "κάθε στήλη χωριστά", "ed.note.noCells": "Σε κάποια φύλλα δεν ταίριαξε κανένα κελί.", "ed.note.maxDims": "Κάποιες γραμμές ή στήλες δεν προστέθηκαν: ένα φύλλο έχει έως 10.000 γραμμές και 104 στήλες.", "ed.note.formulas": "Οι τύποι έμειναν όπως ήταν· ο Βοηθός αλλάζει έναν τύπο γράφοντάς τον από την αρχή.", "ed.note.sortBy": "Σε κάποια φύλλα η στήλη ταξινόμησης είναι έξω από τα κελιά που ταξινομούνται.", "ed.note.mergeLost": "Η συγχώνευση κρατά μόνο την πάνω αριστερή τιμή κάθε περιοχής· οι άλλες τιμές αφαιρέθηκαν.", "ed.note.sheetRefs": "Οι τύποι που αναφέρουν το φύλλο με το παλιό του όνομα χρειάζονται το νέο.", "ed.note.big": "Κάποιες εντολές καλύπτουν περισσότερα κελιά από όσα αλλάζουν με μία φορά.",
       "ed.will.montage": "Αλλάζουν {n} στοιχεία σε {d} έργα.", "ed.did.montage": "Άλλαξαν {n} στοιχεία σε {d} έργα.", "ed.sureDel.montage": "Αφαιρούνται clip. Η Αναίρεση στην κάρτα τα επαναφέρει.", "ed.op.clip": "Ρυθμίσεις clip", "ed.op.transition": "Μετάβαση", "ed.op.move": "Μετακίνηση", "ed.op.split": "Κόψιμο", "ed.op.project": "Ρυθμίσεις έργου", "ed.f.ids.montage": "clip:", "ed.f.row": "στη γραμμή", "ed.f.back": "φόντο", "ed.f.speed": "ταχύτητα", "ed.f.vol": "ένταση %", "ed.f.mute": "σίγαση", "ed.f.fi.montage": "σταδιακή είσοδος", "ed.f.fo": "σταδιακό σβήσιμο", "ed.f.secs.montage": "δευτερόλεπτα", "ed.f.after": "μετά το", "ed.f.after.start": "στην αρχή", "ed.v.trans.wipe.montage": "σκούπισμα", "ed.f.time": "στο δευτερόλεπτο", "ed.f.fps": "καρέ ανά δευτερόλεπτο", "ed.f.duck": "χαμήλωμα μουσικής %", "ed.v.what.image": "εικόνες", "ed.v.what.audio": "ήχους", "ed.v.row.main": "Κύριο", "ed.v.row.overlay": "Επικάλυψη", "ed.v.row.text": "Κείμενο", "ed.v.row.music": "Μουσική", "ed.v.row.voice": "Φωνή", "ed.v.mute.on": "ναι", "ed.v.mute.off": "όχι", "ed.v.fit.fit.montage": "ολόκληρη η εικόνα", "ed.v.font.display": "έντονη", "ed.flt.fade": "ξεθωριασμένο", "ed.flt.film": "φιλμ", "ed.flt.chrome": "χρώμιο", "ed.flt.dusk": "σούρουπο", "ed.flt.golden": "χρυσό", "ed.v.trans.black": "μέσα από μαύρο", "ed.v.trans.circle": "κύκλος", "ed.v.add.title": "τίτλος", "ed.v.add.card": "κάρτα τίτλου", "ed.shp.round": "στρογγυλεμένο ορθογώνιο", "ed.shp.ellipse": "κύκλος", "ed.note.noClips": "Σε κάποια έργα δεν ταίριαξε κανένα clip.", "ed.note.maxClips": "Κάποια clip δεν προστέθηκαν: ένα έργο έχει έως 2.000 clip.", "ed.note.ramp": "Τα clip με καμπύλη ταχύτητας κράτησαν τη διάρκειά τους· άλλαξέ τη στο Μοντάζ.",
       // G-S2/G-S3 (STUDIO-DAW): Studio's sends, effects, automation, clip playrate and the mix measured
-      "ed.op.subtitles": "Υπότιτλοι από την ομιλία", "ed.op.silences": "Αφαίρεση σιωπών", "ed.f.silences.gap": "μικρότερη παύση (δ.)", "ed.op.transcribe": "Απομαγνητοφώνηση αρχείου", "ed.f.transcribe.from": "αρχείο", "ed.f.begin": "από το δευτερόλεπτο", "ed.f.end.montage": "έως το δευτερόλεπτο", "ed.f.model": "μοντέλο", "ed.f.clear.montage": "πρώτα σβήνονται οι υπότιτλοι εκεί", "ed.v.model.tiny": "Whisper tiny (το πιο γρήγορο)", "ed.v.model.base": "Whisper base", "ed.v.model.small": "Whisper small (το πιο ακριβές)", "ed.v.lang.de": "Γερμανικά", "ed.v.fmt.srt": "υπότιτλοι SRT", "ed.v.fmt.vtt": "υπότιτλοι WebVTT", "ed.op.macro": "Μακροεντολή", "ed.op.review": "Έλεγχος παρτιτούρας", "ed.f.dromos": "δρόμος", "ed.f.tonic": "στο", "ed.f.all": "ευρήματα", "ed.v.all.on": "όλα (έως 40)", "ed.v.all.off": "τα πρώτα 8", "ed.v.dromos.major": "ματζόρε", "ed.v.dromos.minor": "φυσικό μινόρε", "ed.v.dromos.niaventi": "νιαβέντ (αρμονικό μινόρε)", "ed.v.dromos.rast": "ραστ", "ed.v.dromos.usak": "ουσάκ / κιουρντί", "ed.v.dromos.hijaz": "χιτζάζ", "ed.v.dromos.hijazkiar": "χιτζαζκιάρ", "ed.v.dromos.sabah": "σαμπάχ", "ed.v.dromos.pireotikos": "πειραιώτικο", "ed.v.dromos.nikriz": "νικρίζ", "ed.note.noTheory": "Ο έλεγχος παρτιτούρας δεν φορτώθηκε.", "ed.f.name.studio": "μακροεντολή", "ed.f.template": "πρότυπο καναλιού", "ed.note.noTemplate": "Κανένα πρότυπο καναλιού δεν έχει αυτό το όνομα.", "ed.note.noMacro": "Καμία μακροεντολή δεν έχει αυτό το όνομα.", "ed.note.badMacro": "Αυτή η μακροεντολή έχει εντολή που το Studio δεν μπορεί να εκτελέσει.", "ed.op.compose": "Σύνθεση μέρους", "ed.op.part": "Γράψιμο μέρους", "ed.f.role": "μέρος", "ed.f.density": "πυκνότητα", "ed.f.register": "περιοχή", "ed.f.seed": "εκδοχή", "ed.f.notes": "νότες", "ed.v.role.bass": "μπάσο", "ed.v.role.chords": "συγχορδίες", "ed.v.role.arp": "αρπέζ", "ed.v.role.melody": "μελωδία", "ed.v.role.drums": "ντραμς", "ed.v.register.low": "χαμηλά", "ed.v.register.mid": "στη μέση", "ed.v.register.high": "ψηλά", "ed.note.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "ed.note.noNotes": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "ed.note.notMidi": "Αυτό το κανάλι δεν είναι κανάλι οργάνου.", "ed.note.noComposer": "Ο συνθέτης του Studio δεν φορτώθηκε.", "ed.note.composedSong": "Το μέρος ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "ed.note.composedKey": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: το μέρος ακολουθεί την τονικότητα του έργου.", "ed.note.composedC": "Το έργο δεν έχει τονικότητα και κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: το μέρος είναι σε Ντο μείζονα.", "ed.note.unknownFx": "Κάποια εφέ δεν προστέθηκαν: το Studio δεν ξέρει αυτό το εφέ.", "ed.note.maxFx": "Κάποια εφέ δεν προστέθηκαν: η αλυσίδα είναι γεμάτη.", "ed.note.noSlot": "Κάποιες αλυσίδες δεν έχουν εφέ σε εκείνη τη θέση.", "ed.note.sendLoop": "Ένα send δεν προστέθηκε: θα έπαιζε πίσω στον εαυτό του.", "ed.note.noLane": "Κάποια κανάλια δεν έχουν τέτοια λωρίδα.", "ed.note.maxPts": "Κάποιες λωρίδες κράτησαν μόνο τα πρώτα τους σημεία.", "ed.note.audioOnly": "Ταχύτητα, τόνος, επανάληψη και αντιστροφή είναι για clips ήχου· τα clips MIDI έμειναν όπως ήταν.", "ed.note.noFolder": "Κάποια κανάλια δεν μετακινήθηκαν: ο προορισμός δεν είναι κανάλι-φάκελος.", "ed.op.send": "Send", "ed.op.fx": "Εφέ", "ed.op.auto": "Αυτοματισμός", "ed.op.comp": "Χρήση λήψης", "ed.f.take": "λήψη", "ed.f.end": "έως", "ed.note.noTake": "Κάποια κανάλια δεν έχουν λωρίδα λήψης με αυτόν τον αριθμό.", "ed.op.measure": "Μέτρηση της μίξης", "ed.op.match": "Ταίριασμα σε στόχο έντασης", "ed.f.target": "στόχος", "ed.f.lufs": "LUFS", "ed.f.tp": "true peak (dBTP)", "ed.v.target.spotify": "Spotify (-14 LUFS)", "ed.v.target.apple": "Apple Music (-16 LUFS)", "ed.v.target.youtube": "YouTube (-14 LUFS)", "ed.v.target.podcast": "Podcast (-16 LUFS)", "ed.v.target.ebu": "EBU R128 (-23 LUFS)", "ed.v.target.custom": "δικός σου", "ed.f.rate": "ταχύτητα", "ed.f.keeppitch": "κράτα τον τόνο", "ed.f.formants": "κράτα τη χροιά", "ed.f.to_slot": "στη θέση", "ed.f.stems": "stems", "ed.f.dry": "χωρίς εφέ", "ed.f.region": "περιοχή", "ed.v.stems.on": "ναι", "ed.v.stems.off": "όχι", "ed.v.dry.on": "ναι", "ed.v.dry.off": "όχι", "ed.op.stems.studio": "Διαχωρισμός τραγουδιού σε μέρη", "ed.op.tomidi.studio": "Ήχος σε MIDI", "ed.f.stems.from": "αρχείο", "ed.f.tomidi.from": "αρχείο", "ed.f.pieces": "μέρη", "ed.f.chords": "πολλές νότες μαζί", "ed.f.sens": "ευαισθησία", "ed.f.quant": "κβάντιση σε 1/", "ed.v.chords.on": "ναι", "ed.v.chords.off": "όχι", "ed.f.key": "τονικότητα", "ed.f.follow": "ακολουθεί το tempo", "ed.f.reverse": "ανάποδα", "ed.f.fis": "σχήμα εισόδου", "ed.f.fos": "σχήμα σβησίματος", "ed.f.into": "παίζει μέσα σε", "ed.f.phase": "αντιστροφή πολικότητας", "ed.f.width": "εύρος %", "ed.f.pre": "πριν από το fader", "ed.f.add": "πρόσθεσε", "ed.f.slot": "εφέ αρ.", "ed.f.wet": "wet %", "ed.f.params": "ρυθμίσεις", "ed.f.sidechain": "κανάλι κλειδιού (sidechain)", "ed.f.keyfollow": "ακολουθεί το κλειδί (ρυθμιστικό:βάθος)", "ed.f.parallel": "δίπλα στο προηγούμενο εφέ", "ed.v.parallel.on": "ναι", "ed.v.parallel.off": "όχι", "ed.note.keyLoop": "Ένα κλειδί δεν ορίστηκε: εκείνο το κανάλι ήδη ακούει αυτό.", "ed.op.section.studio": "Τμήμα του τραγουδιού", "ed.f.before.studio": "πριν από", "ed.v.act.duplicate": "διπλασιασμός", "ed.v.act.move": "μετακίνηση", "ed.v.act.copy": "αντιγραφή", "ed.note.noRegion": "Καμία περιοχή δεν έχει αυτό το όνομα ή τον αριθμό.", "ed.note.noMove": "Το τμήμα είναι ήδη εκεί, ή η θέση είναι μέσα του.", "ed.f.lane": "λωρίδα", "ed.f.points": "σημεία", "ed.v.keeppitch.on": "ναι", "ed.v.keeppitch.off": "όχι", "ed.v.formants.on": "ναι", "ed.v.formants.off": "όχι", "ed.v.follow.on": "ναι", "ed.v.follow.off": "όχι", "ed.v.reverse.on": "ναι", "ed.v.reverse.off": "όχι", "ed.v.fis.lin": "ευθεία", "ed.v.fis.exp": "αργή αρχή", "ed.v.fis.log": "γρήγορη αρχή", "ed.v.fis.s": "καμπύλη S", "ed.v.fos.lin": "ευθεία", "ed.v.fos.exp": "αργή αρχή", "ed.v.fos.log": "γρήγορη αρχή", "ed.v.fos.s": "καμπύλη S", "ed.v.folder.on": "ναι", "ed.v.folder.off": "όχι", "ed.v.phase.on": "ναι", "ed.v.phase.off": "όχι", "ed.v.pre.on": "ναι", "ed.v.pre.off": "όχι", "ed.v.remove.on": "ναι", "ed.v.remove.off": "όχι", "ed.v.master.on": "το master", "ed.v.master.off": "τα κανάλια", "ed.v.on.on": "ενεργό", "ed.v.on.off": "ανενεργό (παράκαμψη)", "ed.v.clear.on": "ναι", "ed.v.clear.off": "όχι", "ed.v.each.on": "και κάθε κανάλι", "ed.v.each.off": "μόνο η μίξη",
+      "ed.op.subtitles": "Υπότιτλοι από την ομιλία", "ed.op.silences": "Αφαίρεση σιωπών", "ed.f.silences.gap": "μικρότερη παύση (δ.)", "ed.op.transcribe": "Απομαγνητοφώνηση αρχείου", "ed.f.transcribe.from": "αρχείο", "ed.f.begin": "από το δευτερόλεπτο", "ed.f.end.montage": "έως το δευτερόλεπτο", "ed.f.model": "μοντέλο", "ed.f.clear.montage": "πρώτα σβήνονται οι υπότιτλοι εκεί", "ed.v.model.tiny": "Whisper tiny (το πιο γρήγορο)", "ed.v.model.base": "Whisper base", "ed.v.model.small": "Whisper small (το πιο ακριβές)", "ed.v.lang.de": "Γερμανικά", "ed.v.fmt.srt": "υπότιτλοι SRT", "ed.v.fmt.vtt": "υπότιτλοι WebVTT", "ed.op.macro": "Μακροεντολή", "ed.op.review": "Έλεγχος παρτιτούρας", "ed.f.dromos": "δρόμος", "ed.f.tonic": "στο", "ed.f.all": "ευρήματα", "ed.v.all.on": "όλα (έως 40)", "ed.v.all.off": "τα πρώτα 8", "ed.v.dromos.major": "ματζόρε", "ed.v.dromos.minor": "φυσικό μινόρε", "ed.v.dromos.niaventi": "νιαβέντ (αρμονικό μινόρε)", "ed.v.dromos.rast": "ραστ", "ed.v.dromos.usak": "ουσάκ / κιουρντί", "ed.v.dromos.hijaz": "χιτζάζ", "ed.v.dromos.hijazkiar": "χιτζαζκιάρ", "ed.v.dromos.sabah": "σαμπάχ", "ed.v.dromos.pireotikos": "πειραιώτικο", "ed.v.dromos.nikriz": "νικρίζ", "ed.note.noTheory": "Ο έλεγχος παρτιτούρας δεν φορτώθηκε.", "ed.f.name.studio": "μακροεντολή", "ed.f.template": "πρότυπο καναλιού", "ed.note.noTemplate": "Κανένα πρότυπο καναλιού δεν έχει αυτό το όνομα.", "ed.note.noMacro": "Καμία μακροεντολή δεν έχει αυτό το όνομα.", "ed.note.badMacro": "Αυτή η μακροεντολή έχει εντολή που το Studio δεν μπορεί να εκτελέσει.", "ed.op.compose": "Σύνθεση μέρους", "ed.op.part": "Γράψιμο μέρους", "ed.f.role": "μέρος", "ed.f.density": "πυκνότητα", "ed.f.register": "περιοχή", "ed.f.seed": "εκδοχή", "ed.f.notes": "νότες", "ed.v.role.bass": "μπάσο", "ed.v.role.chords": "συγχορδίες", "ed.v.role.arp": "αρπέζ", "ed.v.role.melody": "μελωδία", "ed.v.role.drums": "ντραμς", "ed.v.register.low": "χαμηλά", "ed.v.register.mid": "στη μέση", "ed.v.register.high": "ψηλά", "ed.note.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "ed.note.noNotes": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "ed.note.notMidi": "Αυτό το κανάλι δεν είναι κανάλι οργάνου.", "ed.note.noComposer": "Ο συνθέτης του Studio δεν φορτώθηκε.", "ed.note.composedSong": "Το μέρος ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "ed.note.composedKey": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: το μέρος ακολουθεί την τονικότητα του έργου.", "ed.note.composedC": "Το έργο δεν έχει τονικότητα και κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: το μέρος είναι σε Ντο μείζονα.", "ed.note.unknownFx": "Κάποια εφέ δεν προστέθηκαν: το Studio δεν ξέρει αυτό το εφέ.", "ed.note.maxFx": "Κάποια εφέ δεν προστέθηκαν: η αλυσίδα είναι γεμάτη.", "ed.note.noSlot": "Κάποιες αλυσίδες δεν έχουν εφέ σε εκείνη τη θέση.", "ed.note.sendLoop": "Ένα send δεν προστέθηκε: θα έπαιζε πίσω στον εαυτό του.", "ed.note.noLane": "Κάποια κανάλια δεν έχουν τέτοια λωρίδα.", "ed.note.maxPts": "Κάποιες λωρίδες κράτησαν μόνο τα πρώτα τους σημεία.", "ed.note.audioOnly": "Ταχύτητα, τόνος, επανάληψη και αντιστροφή είναι για clips ήχου· τα clips MIDI έμειναν όπως ήταν.", "ed.note.noFolder": "Κάποια κανάλια δεν μετακινήθηκαν: ο προορισμός δεν είναι κανάλι-φάκελος.", "ed.op.send": "Send", "ed.op.fx": "Εφέ", "ed.op.auto": "Αυτοματισμός", "ed.op.comp": "Χρήση λήψης", "ed.f.take": "λήψη", "ed.f.end": "έως", "ed.note.noTake": "Κάποια κανάλια δεν έχουν λωρίδα λήψης με αυτόν τον αριθμό.", "ed.op.measure": "Μέτρηση της μίξης", "ed.op.match": "Ταίριασμα σε στόχο έντασης", "ed.f.target": "στόχος", "ed.f.lufs": "LUFS", "ed.f.tp": "true peak (dBTP)", "ed.v.target.spotify": "Spotify (-14 LUFS)", "ed.v.target.apple": "Apple Music (-16 LUFS)", "ed.v.target.youtube": "YouTube (-14 LUFS)", "ed.v.target.podcast": "Podcast (-16 LUFS)", "ed.v.target.ebu": "EBU R128 (-23 LUFS)", "ed.v.target.custom": "δικός σου", "ed.f.rate": "ταχύτητα", "ed.f.keeppitch": "κράτα τον τόνο", "ed.f.formants": "κράτα τη χροιά", "ed.f.to_slot": "στη θέση", "ed.f.stems": "stems", "ed.f.dry": "χωρίς εφέ", "ed.f.region": "περιοχή", "ed.v.stems.on": "ναι", "ed.v.stems.off": "όχι", "ed.v.dry.on": "ναι", "ed.v.dry.off": "όχι", "ed.f.chapters": "κεφάλαια από τα σημάδια", "ed.f.episode": "το αρχείο του επεισοδίου podcast", "ed.f.kbps": "kbit/s", "ed.f.ch": "κανάλια", "ed.v.chapters.on": "ναι", "ed.v.chapters.off": "όχι", "ed.v.episode.on": "ναι", "ed.v.episode.off": "όχι", "ed.op.stems.studio": "Διαχωρισμός τραγουδιού σε μέρη", "ed.op.tomidi.studio": "Ήχος σε MIDI", "ed.f.stems.from": "αρχείο", "ed.f.tomidi.from": "αρχείο", "ed.f.pieces": "μέρη", "ed.f.chords": "πολλές νότες μαζί", "ed.f.sens": "ευαισθησία", "ed.f.quant": "κβάντιση σε 1/", "ed.v.chords.on": "ναι", "ed.v.chords.off": "όχι", "ed.f.key": "τονικότητα", "ed.f.follow": "ακολουθεί το tempo", "ed.f.reverse": "ανάποδα", "ed.f.fis": "σχήμα εισόδου", "ed.f.fos": "σχήμα σβησίματος", "ed.f.into": "παίζει μέσα σε", "ed.f.phase": "αντιστροφή πολικότητας", "ed.f.width": "εύρος %", "ed.f.pre": "πριν από το fader", "ed.f.add": "πρόσθεσε", "ed.f.slot": "εφέ αρ.", "ed.f.wet": "wet %", "ed.f.params": "ρυθμίσεις", "ed.f.sidechain": "κανάλι κλειδιού (sidechain)", "ed.f.keyfollow": "ακολουθεί το κλειδί (ρυθμιστικό:βάθος)", "ed.f.parallel": "δίπλα στο προηγούμενο εφέ", "ed.v.parallel.on": "ναι", "ed.v.parallel.off": "όχι", "ed.note.keyLoop": "Ένα κλειδί δεν ορίστηκε: εκείνο το κανάλι ήδη ακούει αυτό.", "ed.op.section.studio": "Τμήμα του τραγουδιού", "ed.f.before.studio": "πριν από", "ed.v.act.duplicate": "διπλασιασμός", "ed.v.act.move": "μετακίνηση", "ed.v.act.copy": "αντιγραφή", "ed.note.noRegion": "Καμία περιοχή δεν έχει αυτό το όνομα ή τον αριθμό.", "ed.note.noMove": "Το τμήμα είναι ήδη εκεί, ή η θέση είναι μέσα του.", "ed.f.lane": "λωρίδα", "ed.f.points": "σημεία", "ed.v.keeppitch.on": "ναι", "ed.v.keeppitch.off": "όχι", "ed.v.formants.on": "ναι", "ed.v.formants.off": "όχι", "ed.v.follow.on": "ναι", "ed.v.follow.off": "όχι", "ed.v.reverse.on": "ναι", "ed.v.reverse.off": "όχι", "ed.v.fis.lin": "ευθεία", "ed.v.fis.exp": "αργή αρχή", "ed.v.fis.log": "γρήγορη αρχή", "ed.v.fis.s": "καμπύλη S", "ed.v.fos.lin": "ευθεία", "ed.v.fos.exp": "αργή αρχή", "ed.v.fos.log": "γρήγορη αρχή", "ed.v.fos.s": "καμπύλη S", "ed.v.folder.on": "ναι", "ed.v.folder.off": "όχι", "ed.v.phase.on": "ναι", "ed.v.phase.off": "όχι", "ed.v.pre.on": "ναι", "ed.v.pre.off": "όχι", "ed.v.remove.on": "ναι", "ed.v.remove.off": "όχι", "ed.v.master.on": "το master", "ed.v.master.off": "τα κανάλια", "ed.v.on.on": "ενεργό", "ed.v.on.off": "ανενεργό (παράκαμψη)", "ed.v.clear.on": "ναι", "ed.v.clear.off": "όχι", "ed.v.each.on": "και κάθε κανάλι", "ed.v.each.off": "μόνο η μίξη",
       "ed.will.studio": "Αλλάζουν {n} στοιχεία σε {d} έργα.", "ed.did.studio": "Άλλαξαν {n} στοιχεία σε {d} έργα.", "ed.sureDel.studio": "Αφαιρούνται clip ή κανάλια. Η Αναίρεση στην κάρτα τα επαναφέρει.", "ed.op.notes.studio": "Νότες MIDI", "ed.op.remove.studio": "Αφαίρεση clip", "ed.op.track": "Ρυθμίσεις καναλιού", "ed.op.addtrack": "Νέο κανάλι", "ed.op.deltrack": "Διαγραφή καναλιών", "ed.f.tracks": "κανάλια", "ed.f.ids.studio": "clip:", "ed.f.gain": "ενίσχυση dB", "ed.f.fi.studio": "σταδιακή είσοδος", "ed.f.secs.studio": "διάρκεια σε δευτερόλεπτα", "ed.f.bar": "στο μέτρο", "ed.f.semis": "ημιτόνια", "ed.f.vel": "δύναμη", "ed.f.feel": "αίσθηση", "ed.f.lyrics": "στίχοι", "ed.v.feel.tight": "σφιχτό", "ed.v.feel.medium": "μέτριο", "ed.v.feel.loose": "χαλαρό", "ed.v.feel.lofi": "lo-fi", "ed.v.feel.laiko": "λαϊκό", "ed.f.vol.studio": "ένταση dB", "ed.f.pan": "πανοραμική", "ed.f.solo": "σόλο", "ed.f.inst": "όργανο", "ed.f.bpm": "τέμπο BPM", "ed.f.sig": "χτύποι στο μέτρο", "ed.f.loop": "επανάληψη", "ed.f.bars": "μέτρα", "ed.v.what.audio.studio": "ήχος", "ed.v.what.midi": "MIDI", "ed.v.add.audio": "κανάλι ήχου", "ed.v.add.midi": "κανάλι οργάνου", "ed.v.solo.on": "ναι", "ed.v.solo.off": "όχι", "ed.v.loop.on": "ναι", "ed.v.loop.off": "όχι", "ed.v.inst.piano": "πιάνο", "ed.v.inst.epiano": "ηλεκτρικό πιάνο", "ed.v.inst.organ": "όργανο", "ed.v.inst.strings": "έγχορδα", "ed.v.inst.lead": "συνθεσάιζερ lead", "ed.v.inst.bass": "μπάσο", "ed.v.inst.drums": "ντραμς", "ed.note.noTrack": "Κάποια κανάλια που ονομάζουν οι εντολές δεν βρέθηκαν.", "ed.note.noTracks": "Σε κάποια έργα δεν ταίριαξε κανένα κανάλι.", "ed.note.maxTracks": "Κάποια κανάλια δεν προστέθηκαν: ένα έργο έχει έως 8 κανάλια.", "ed.note.short": "Κάποια clip ήχου βγήκαν πιο σύντομα: δεν μπορούν να ξεπεράσουν την ηχογράφησή τους.", "ed.note.drums": "Τα κανάλια ντραμς δεν μεταφέρθηκαν: οι νότες τους είναι κρουστά.", "ed.note.range": "Κάποιες νότες έφτασαν στο όριο του MIDI και έμειναν εκεί.", "ed.note.noLoop": "Η επανάληψη χρειάζεται μέτρα· μένει κλειστή.",
       "ed.will.whiteboard": "Αλλάζουν {n} στοιχεία σε {d} πίνακες.", "ed.did.whiteboard": "Άλλαξαν {n} στοιχεία σε {d} πίνακες.", "ed.sureDel.whiteboard": "Αφαιρούνται αντικείμενα από τον πίνακα. Η Αναίρεση στην κάρτα τα επαναφέρει.", "ed.op.connect": "Σύνδεση με βέλος", "ed.op.style.whiteboard": "Εμφάνιση", "ed.op.arrange.whiteboard": "Τακτοποίηση σε πλέγμα", "ed.op.layout.whiteboard": "Τακτοποίηση ως διάγραμμα", "ed.op.mermaid": "Σχεδίαση από κείμενο Mermaid", "ed.note.mermaid": "Κάποιο κείμενο Mermaid δεν σχεδιάστηκε: διαβάζονται μόνο διαγράμματα ροής.", "ed.note.mermaidCut": "Ένα διάγραμμα Mermaid κόπηκε: έως 500 κουτιά και 1000 συνδέσεις.", "ed.op.align.whiteboard": "Στοίχιση ή ίσες αποστάσεις", "ed.f.kind.whiteboard": "ως", "ed.v.kind.tree.whiteboard": "δέντρο", "ed.v.kind.flow.whiteboard": "ροή", "ed.f.dir.whiteboard": "κατεύθυνση", "ed.op.remove.whiteboard": "Αφαίρεση αντικειμένων", "ed.f.ids.whiteboard": "αντικείμενα:", "ed.f.frame": "στο πλαίσιο", "ed.f.dash": "διακεκομμένο", "ed.f.ends": "μύτες", "ed.f.n.whiteboard": "στήλες", "ed.f.sw.whiteboard": "πάχος πένας", "ed.f.size.whiteboard": "μέγεθος γραμμάτων", "ed.f.to.whiteboard": "προς", "ed.shp.tri": "τρίγωνο", "ed.f.route": "γραμμή", "ed.f.starthead": "μύτη στην αρχή", "ed.f.endhead": "μύτη στο τέλος", "ed.v.route.line": "ευθεία", "ed.v.route.elbow": "ορθές γωνίες", "ed.v.route.curve": "καμπύλη", "ed.v.starthead.arrow": "βέλος", "ed.v.starthead.open": "ανοιχτό βέλος", "ed.v.starthead.tri": "κενό τρίγωνο", "ed.v.starthead.dia": "γεμάτος ρόμβος", "ed.v.starthead.odia": "κενός ρόμβος", "ed.v.starthead.dot": "τελεία", "ed.v.starthead.none": "καμία", "ed.v.endhead.arrow": "βέλος", "ed.v.endhead.open": "ανοιχτό βέλος", "ed.v.endhead.tri": "κενό τρίγωνο", "ed.v.endhead.dia": "γεμάτος ρόμβος", "ed.v.endhead.odia": "κενός ρόμβος", "ed.v.endhead.dot": "τελεία", "ed.v.endhead.none": "καμία", "ed.shp.process": "βήμα διαδικασίας", "ed.shp.decision": "απόφαση", "ed.shp.terminator": "αρχή ή τέλος", "ed.shp.data": "δεδομένα (είσοδος ή έξοδος)", "ed.shp.document": "έγγραφο", "ed.shp.documents": "πολλά έγγραφα", "ed.shp.predefined": "προκαθορισμένη διαδικασία", "ed.shp.manual-input": "χειροκίνητη εισαγωγή", "ed.shp.manual-op": "χειροκίνητη ενέργεια", "ed.shp.preparation": "προετοιμασία", "ed.shp.database": "βάση δεδομένων", "ed.shp.delay": "καθυστέρηση", "ed.shp.off-page": "σύνδεση με άλλη σελίδα", "ed.shp.connector": "σημείο σύνδεσης", "ed.shp.merge": "συγχώνευση", "ed.shp.person": "κάρτα προσώπου", "ed.shp.unit": "ομάδα ή τμήμα", "ed.shp.class": "κλάση UML", "ed.shp.interface": "διεπαφή UML", "ed.shp.actor": "χειριστής", "ed.shp.usecase": "περίπτωση χρήσης", "ed.shp.package": "πακέτο", "ed.shp.component": "στοιχείο λογισμικού", "ed.shp.comment": "σχόλιο", "ed.shp.node": "κόμβος (συσκευή)", "ed.shp.start": "σημείο έναρξης", "ed.shp.end": "σημείο τέλους", "ed.shp.arrow-right": "βέλος-μπλοκ", "ed.shp.arrow-both": "διπλό βέλος-μπλοκ", "ed.shp.cloud": "σύννεφο", "ed.shp.callout": "συννεφάκι λόγου", "ed.shp.server": "διακομιστής", "ed.shp.router": "δρομολογητής", "ed.shp.switch": "μεταγωγέας δικτύου", "ed.shp.firewall": "τείχος προστασίας", "ed.shp.internet": "διαδίκτυο", "ed.shp.laptop": "φορητός υπολογιστής", "ed.shp.desktop": "επιτραπέζιος υπολογιστής", "ed.shp.phone": "κινητό", "ed.shp.tablet": "tablet", "ed.shp.db-server": "διακομιστής βάσης δεδομένων", "ed.shp.storage": "αποθηκευτικός χώρος", "ed.shp.user": "χρήστης", "ed.shp.printer": "εκτυπωτής", "ed.shp.wifi": "σημείο πρόσβασης Wi-Fi", "ed.v.add.note": "ένα αυτοκόλλητο", "ed.v.add.frame": "ένα πλαίσιο", "ed.v.what.note": "αυτοκόλλητα", "ed.v.what.arrow": "βέλη", "ed.v.what.pen": "σχέδια", "ed.v.what.frame": "πλαίσια", "ed.v.dash.on": "ναι", "ed.v.dash.off": "όχι", "ed.v.ends.end": "στο τέλος", "ed.v.ends.both": "και στις δύο άκρες", "ed.v.ends.none": "καμία", "ed.v.fill.none": "χωρίς", "ed.v.fill.soft": "απαλό", "ed.v.fill.solid": "συμπαγές", "ed.note.full": "Κάποια αντικείμενα δεν προστέθηκαν: ένας πίνακας χωράει έως 2000.", "ed.note.noEnd": "Κάποια βέλη δεν σχεδιάστηκαν: δεν βρέθηκε αντικείμενο που ενώνουν.", "ed.note.noFrame": "Κάποια πλαίσια που ονομάζουν οι εντολές δεν βρέθηκαν.",
       "ed.will.mindmap": "Αλλάζουν {n} στοιχεία σε {d} χάρτες.", "ed.did.mindmap": "Άλλαξαν {n} στοιχεία σε {d} χάρτες.", "ed.sureDel.mindmap": "Αφαιρούνται ιδέες μαζί με ό,τι έχουν από κάτω. Η Αναίρεση στην κάρτα τις επαναφέρει.", "ed.op.add.mindmap": "Προσθήκη ιδεών", "ed.op.node": "Εμφάνιση και στοιχεία ιδεών", "ed.op.move.mindmap": "Μετακίνηση ιδεών", "ed.op.sort.mindmap": "Ταξινόμηση Α-Ω", "ed.op.link": "Σύνδεσμος ανάμεσα σε ιδέες", "ed.op.frame": "Πλαίσιο", "ed.op.remove.mindmap": "Αφαίρεση ιδεών", "ed.op.map": "Διάταξη χάρτη", "ed.op.rename.mindmap": "Νέος τίτλος", "ed.f.ids.mindmap": "ιδέες:", "ed.f.branch": "στο κλαδί", "ed.f.level": "επίπεδο", "ed.f.add.to": "κάτω από", "ed.f.move.to": "κάτω από", "ed.f.link.to": "προς", "ed.f.emoji": "emoji", "ed.f.note": "σημείωση", "ed.f.url": "σύνδεσμος", "ed.f.done": "ολοκληρώθηκε", "ed.f.nodesize": "μέγεθος", "ed.f.kind": "είδος", "ed.f.sides": "κλαδιά", "ed.f.title.mindmap": "τίτλος", "ed.shp.pill": "χάπι", "ed.shp.hex": "εξάγωνο", "ed.shp.line": "υπογράμμιση", "ed.shp.none": "χωρίς σχήμα", "ed.v.fill.tint": "απαλή απόχρωση", "ed.v.border.thin": "λεπτό", "ed.v.border.thick": "χοντρό", "ed.v.border.dashed": "διακεκομμένο", "ed.v.done.on": "ναι", "ed.v.done.off": "όχι", "ed.v.nodesize.s": "μικρό", "ed.v.nodesize.m": "κανονικό", "ed.v.nodesize.l": "μεγάλο", "ed.v.kind.box": "ένα πλαίσιο", "ed.v.kind.brace": "ένα άγκιστρο σύνοψης", "ed.v.layout.map": "γύρω από το κέντρο", "ed.v.layout.org": "οργανόγραμμα", "ed.v.layout.tree": "δέντρο", "ed.v.layout.time": "χρονολόγιο", "ed.v.sides.both": "και στις δύο πλευρές", "ed.v.sides.right": "μόνο δεξιά", "ed.note.noIdea": "Κάποιες ιδέες που ονομάζουν οι εντολές δεν βρέθηκαν.", "ed.note.loop": "Κάποιες ιδέες δεν μετακινήθηκαν: ένα κλαδί δεν μπαίνει μέσα στον εαυτό του.", "ed.note.centre": "Το κέντρο ενός χάρτη μένει: τον χάρτη τον σβήνεις στον ίδιο τον Νοητικό χάρτη.", "ed.note.mapFull": "Κάποιες ιδέες δεν προστέθηκαν: ο χάρτης έφτασε το όριό του.", "ed.note.frameMax": "Ένα πλαίσιο χωράει έως 50 ιδέες· μπήκαν οι πρώτες 50.",
@@ -2059,11 +2143,15 @@
   function modelOf(pid) { return provConf(pid).model || (C.PROVIDERS[pid] && C.PROVIDERS[pid].model) || ""; }
   // The settings a call uses on this device: this computer's own local
   // AI may answer in place of a synced address that does not (AS-SYSAI 2).
-  function useConf(pid) { return C.localUse(pid, provConf(pid)); }
+  function useConf(pid) {
+    var pc = C.localUse(pid, provConf(pid));
+    // AS-CFAI: a relay service gets the relay's address for this call
+    return C.PROVIDERS[pid] && C.PROVIDERS[pid].relay ? C.withRelay(pid, pc, localStorage) : pc;
+  }
   function baseOf(pid) { return C.provBase(pid, useConf(pid)); }
   function setProvConf(pid, patch) {
     var cur = provConf(pid);
-    var next = { m: Math.max(Date.now(), cur.m + 1), base: cur.base, model: cur.model, vis: cur.vis ? 1 : 0, free: cur.free ? 1 : 0, kit: cur.kit || "", nt: cur.nt ? 1 : 0, fast: cur.fast ? 1 : 0, tm: cur.tm || "" };
+    var next = { m: Math.max(Date.now(), cur.m + 1), base: cur.base, model: cur.model, vis: cur.vis ? 1 : 0, free: cur.free ? 1 : 0, kit: cur.kit || "", nt: cur.nt ? 1 : 0, fast: cur.fast ? 1 : 0, tm: cur.tm || "", acct: cur.acct || "" };
     Object.keys(patch).forEach(function (k) { next[k] = patch[k]; });
     data.provs[pid] = next;
     saveData();
@@ -2492,6 +2580,7 @@
     if (C.PROVIDERS[pid].builtin) return builtinState() !== "none";
     if (C.PROVIDERS[pid].kind === "webllm") return wlState(modelOf(pid)) === "ok";
     if (C.PROVIDERS[pid].local) return !!baseOf(pid);
+    if (C.PROVIDERS[pid].relay && !baseOf(pid)) return false;    // AS-CFAI: account id and relay
     return !!(keyCache[pid] && keyCache[pid].key);
   }
   // Automatic order: every key and in-browser model state read once at
@@ -2542,7 +2631,7 @@
       if (p.key === "yes" && !(k && k.key)) throw new C.ProviderError("nokey");
       function send(o) {
         var pc = useConf(pid), tm = turnModel(pid);
-        var req = C.buildRequest(pid, { key: k && !pc.sys ? k.key : "", base: pc.base, model: tm || pc.model || modelOf(pid), vis: tm ? 0 : pc.vis, nt: tm ? 0 : pc.nt, fast: pc.fast }, msgs, o);
+        var req = C.buildRequest(pid, { key: k && !pc.sys ? k.key : "", base: pc.base, rl: pc.rl, acct: pc.acct, model: tm || pc.model || modelOf(pid), vis: tm ? 0 : pc.vis, nt: tm ? 0 : pc.nt, fast: pc.fast }, msgs, o);
         return fetch(req.url, {
           method: "POST", headers: req.headers, body: JSON.stringify(req.body), signal: signal,
           credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer"
@@ -8171,12 +8260,13 @@
   // AS-ADD8 (GATE-PAR P4): invoice drafts and new quotes, same file, with
   // Invoices' and Quote's own cores.
   // BASE-1 B4b: a record of a table in Base, same file, with Base's core.
-  var ADD3_IDS = ["habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "invoices", "quote", "wiki", "flashcards", "split", "base"];
+  var ADD3_IDS = ["habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "invoices", "quote", "wiki", "flashcards", "split", "base", "feeds"];   // FEED-ADD: Reader's feeds
   var ADD3_CORES = { habits: ["OrosHabitsModel", "../habits/model.js"], plants: ["OrosPlantsCore", "../plants/core.js"],
                      petcare: ["OrosPetcareCore", "../petcare/core.js"], garage: ["OrosGarageCore", "../garage/core.js"],
                      publish: ["OrosPublishCore", "../publish/core.js"], invoices: ["OrosInvoicesCore", "../invoices/core.js"],
                      quote: ["OrosQuoteCore", "../quote/core.js"], wiki: ["WikiCore", "../wiki/core.js"],
-                     flashcards: ["FlashcardsCore", "../flashcards/core.js"], base: ["OrosBaseCore", "../base/core.js"] };
+                     flashcards: ["FlashcardsCore", "../flashcards/core.js"], base: ["OrosBaseCore", "../base/core.js"],
+                     feeds: ["orosFeedsCore", "../feeds/core.js"] };
   ADD_IDS = ADD_IDS.concat(ADD2_IDS, TRAVEL_ADD, TS_ADD, ADD3_IDS);
   var addScripts = {};
   function loadOnce(src) {
@@ -10515,7 +10605,7 @@
     var plan = C.briefPlan(summaryIds(apps), kind);
     if (!plan.length) { showToast(t("brief.noApps")); return; }
     var today = ymdNow();
-    var label = kind === "ask" ? q : t(kind === "evening" ? "brief.msgEve" : kind === "week" ? "brief.msgWeek" : kind === "plan" ? "brief.msgPlan" : kind === "meet" ? "brief.msgMeet" : "brief.msg", { date: briefDate() });
+    var label = kind === "ask" ? q : t(kind === "evening" ? "brief.msgEve" : kind === "week" ? "brief.msgWeek" : kind === "plan" ? "brief.msgPlan" : kind === "meet" ? "brief.msgMeet" : kind === "weekplan" ? "brief.msgWeekPlan" : kind === "cook" ? "brief.msgCook" : "brief.msg", { date: briefDate() });
     var c = { id: newId(), m: Date.now(), title: C.chatTitle(label), msgs: [], refs: {}, refN: 0 };
     var prev = chat;
     chat = c;
@@ -10524,7 +10614,9 @@
     var sums = [];
     var steps = plan.reduce(function (pr, x) {
       return pr.then(function () {
-        return buildSummary({ app: x.app, month: today.slice(0, 7), days: x.days, brief: true }, today).then(function (s) {
+        var sq = { app: x.app, month: today.slice(0, 7), days: x.days, brief: true };
+        if (kind === "cook") sq.brief = false;   // "What can I cook?": Meal Planner whole (recipes, pantry), not only today's plan
+        return buildSummary(sq, today).then(function (s) {
           if (C.briefKeep(s)) sums.push({ app: byId[x.app], sum: s });
         }, function () {});
       });
@@ -11092,6 +11184,59 @@
 
   // AS-THREADS: the welcome of a new conversation offers to continue
   // the last one (the AS-FRESH opening stays a new conversation).
+  // RT-START wave 3 (Chris 2026-12-27, proposals 16-20): one-tap jobs
+  // on the welcome of a new conversation. Meeting, week and cooking are
+  // briefings (the summaries are worked out on the device and shared
+  // with the same consent as a briefing); "Empty my head" and the
+  // receipt only fill in the message, which the person sends.
+  function welJobs() {
+    var box = $("wel-jobs");
+    if (!box) return;
+    box.textContent = "";
+    if (MINI || GATE || RTN) { box.hidden = true; return; }
+    box.appendChild(el("div", "wel-jobs-title", t("job.title")));
+    var row = el("div", "wel-jobs-row");
+    function job(key, fn) { var b = button(t("job." + key), "", fn); b.id = "job-" + key; row.appendChild(b); }
+    job("dump", function () { jobFill(t("job.dumpText")); });
+    if (briefCan()) {
+      job("meet", function () { startBriefing({ kind: "meet" }); });
+      job("week", function () { startBriefing({ kind: "weekplan" }); });
+      job("cook", function () {
+        if (!readableApps().some(function (a) { return a.id === "meals"; })) { showToast(t("job.noMeals")); return; }
+        startBriefing({ kind: "cook" });
+      });
+    }
+    if (attAllowed()) job("receipt", jobReceipt);
+    box.appendChild(row);
+    box.hidden = false;
+  }
+  function jobFill(text) {
+    var box = $("input");
+    box.value = text + (box.value ? box.value : "");
+    autosize();
+    box.focus();
+    try { box.setSelectionRange(box.value.length, box.value.length); } catch (e) {}
+  }
+  // 18: a photo or PDF of a receipt (the phone offers its camera), then
+  // the words that ask to check the bank line first.
+  function jobReceipt() {
+    var f = $("att-file");
+    if (!f) return;
+    var acc = f.accept, dev = f.dataset.dev;
+    f.accept = "image/*,application/pdf";
+    f.dataset.dev = "";
+    // capture: before the box's own handler, which empties the picker
+    f.addEventListener("change", function once() {
+      f.removeEventListener("change", once, true);
+      var got = !!(f.files && f.files.length);
+      setTimeout(function () {
+        f.accept = acc || "";
+        if (dev) f.dataset.dev = dev;
+        if (got) jobFill(t("job.receiptText"));
+      }, 0);
+    }, true);
+    f.click();
+  }
   function welResume() {
     var b = $("wel-resume"), c = MINI ? null : TH.resume(chats);
     b.hidden = !c;
@@ -11122,6 +11267,7 @@
       $("wel-setup").hidden = false;
       $("wel-brief").hidden = true;
       $("wel-brief-hint").hidden = true;
+      $("wel-jobs").hidden = true;
       welResume();
       host.hidden = true;
       return;
@@ -11135,6 +11281,7 @@
       $("wel-webllm").hidden = true;
       $("wel-brief").hidden = !briefCan();
       $("wel-brief-hint").hidden = !briefCan();
+      welJobs();
       welResume();
       if (!busy) return;
     } else {
@@ -12367,6 +12514,30 @@
         paintFb();
         }
       }
+      // AS-CFAI: the Cloudflare account the calls go to (32 hex
+      // characters); the relay the calls go through is shown under it.
+      if (P.relay) {
+        label(provBox, "as-acct", t("set.acct"));
+        var acct = el("input", "dlg-input");
+        acct.id = "as-acct";
+        acct.maxLength = 32;
+        acct.autocapitalize = "off";
+        acct.autocomplete = "off";
+        acct.spellcheck = false;
+        acct.inputMode = "text";
+        acct.placeholder = "0123456789abcdef0123456789abcdef";
+        acct.value = provConf(pid).acct || "";
+        acct.addEventListener("change", function () {
+          var v = acct.value.trim().toLowerCase();
+          if (v && !C.CFAI_ACCT.test(v)) { acct.setCustomValidity(t("set.acctBad")); acct.reportValidity(); return; }
+          acct.setCustomValidity("");
+          setProvConf(pid, { acct: v });
+          renderAll();
+        });
+        provBox.appendChild(acct);
+        var rl = C.relayFrom(localStorage);
+        provBox.appendChild(el("p", "dlg-hint", rl ? t("set.acctHint", { host: hostOf(rl) }) : t("set.acctStrict")));
+      }
       // Key
       label(provBox, "as-key", P.key === "opt" ? t("set.keyOpt") : t("set.key"));
       var status = el("p", "key-status");
@@ -12406,7 +12577,8 @@
         keyActs.appendChild(get);
       }
       provBox.appendChild(keyActs);
-      if (!P.local) provBox.appendChild(el("p", "dlg-hint", t(P.free ? "set.keyHintFree" : "set.keyHint", { host: hostOf(P.base), name: P.name })));
+      if (P.relay) provBox.appendChild(el("p", "dlg-hint", t("set.keyHintCfai")));
+      else if (!P.local) provBox.appendChild(el("p", "dlg-hint", t(P.free ? "set.keyHintFree" : "set.keyHint", { host: hostOf(P.base), name: P.name })));
       if (NOTE_PROVS[pid]) provBox.appendChild(el("p", "dlg-hint", t("set.note." + pid)));
       if (TRAIN_PROVS[pid] || P.free) provBox.appendChild(el("p", "dlg-hint train-note", t("set.trainFree", { name: P.name })));
       function drawKey() {
@@ -12526,6 +12698,13 @@
         return shown;
       }
       function loadModels() {
+        // AS-CFAI: the relay carries chat only, so the list is fixed
+        if (P.relay) {
+          models = C.CFAI_MODELS.map(function (m) { return { id: m.id, name: m.name }; });
+          fillModels();
+          mstat.textContent = t("set.modelsCfai", { n: models.length });
+          return;
+        }
         lm.disabled = true;
         mstat.classList.remove("err");
         mstat.textContent = t("set.modelsBusy");
@@ -13811,6 +13990,14 @@
     sec.appendChild(llab);
     sec.appendChild(lsel);
     voAsr().then(function (ASR) {
+      // LANG-DL Λ4: the languages added in Settings › Languages, each in its own name
+      (ASR.speakAdded ? ASR.speakAdded() : []).forEach(function (c) {
+        var nm = c;
+        try { nm = new Intl.DisplayNames([c], { type: "language" }).of(c) || c; } catch (e) {}
+        var o = el("option", "", nm.charAt(0).toLocaleUpperCase(c) + nm.slice(1));
+        o.value = c;
+        lsel.appendChild(o);
+      });
       if (ASR.speakChoice) lsel.value = ASR.speakChoice();
       lsel.addEventListener("change", function () { if (ASR.setSpeakLang) ASR.setSpeakLang(lsel.value); });
     }).catch(function () { lsel.disabled = true; });
@@ -14049,9 +14236,13 @@
     try { return new Date(2026, 10, 1 + ((d - 0 + 7) % 7)).toLocaleDateString(loc(), { weekday: "short" }); }   // 1 Nov 2026 is a Sunday
     catch (e) { return String(d); }
   }
+  function rtMonName(m) {
+    try { return new Date(2026, m - 1, 15).toLocaleDateString(loc(), { month: "short" }); }
+    catch (e) { return String(m); }
+  }
   function rtSchedText(s) {
     if (s.k === "week") return t("rt.s.week", { days: s.dow.map(rtDayName).join(", "), time: rtTime(s.h, s.mi) });
-    if (s.k === "month") return t("rt.s.month", { d: s.dom, time: rtTime(s.h, s.mi) });
+    if (s.k === "month") return t("rt.s.month", { d: s.dom, time: rtTime(s.h, s.mi) }) + (s.mon ? " (" + s.mon.map(rtMonName).join(", ") + ")" : "");
     if (s.k === "hour") return t("rt.s.hour", { n: s.n, mi: (s.mi < 10 ? "0" : "") + s.mi });
     if (s.k === "file") return t("rt.s.file", { pat: s.pat, dir: s.dir });
     return t("rt.s.day", { time: rtTime(s.h, s.mi) });
@@ -14074,6 +14265,7 @@
     else if (run.st === "skip") parts.push(t("rt.lastSkip", { when: rtWhen(run.at), why: rtWhy(run.why) }));
     else if (run.at) parts.push(t("rt.lastOk", { when: rtWhen(run.at) }));
     else parts.push(t("rt.never"));
+    if (r.w) parts.push(t("rt.whenOn"));   // RT-WHEN
     if (r.mtok) parts.push(t("rt.month", { n: fmtNum(RT.monthUsed(run, now)), max: fmtNum(r.mtok) }));   // AH-10
     var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) : 0;
     if (nx) parts.push(t("rt.next", { when: rtWhen(nx) }));
@@ -14125,6 +14317,21 @@
       saveData();
       draw();
     });
+    // RT-START: the AI service for every routine that names none
+    label(dlg, "rt-pv", t("rt.pv"));
+    var pv = el("select", "dlg-input");
+    pv.id = "rt-pv";
+    var pv0 = el("option", "", t("rt.pv.auto")); pv0.value = ""; pv.appendChild(pv0);
+    var pv1 = el("option", "", t("rt.pv.free")); pv1.value = "free"; pv.appendChild(pv1);
+    var pvNow = data.rpv && data.rpv.prov || "";
+    rtProvOptions(pv, pvNow === "free" ? "" : pvNow);
+    pv.value = pvNow;
+    pv.addEventListener("change", function () {
+      data.rpv = { m: Math.max(Date.now(), (data.rpv && data.rpv.m || 0) + 1), prov: pv.value };
+      saveData();
+    });
+    dlg.appendChild(pv);
+    dlg.appendChild(el("p", "hint", t("rt.pv.hint")));
     var list = el("div", "rt-list");
     dlg.appendChild(list);
     function draw() {
@@ -14171,6 +14378,10 @@
     draw();
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    acts.appendChild(button(t("rt.tpl"), "", function () {   // RT-START
+      if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
+      routineTemplates();
+    }));
     acts.appendChild(button(t("rt.new"), "primary", function () {
       if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
       routineEdit(null);
@@ -14180,10 +14391,94 @@
     dlg.showModal();
   }
 
-  // The editor of one routine (null = a new one).
-  function routineEdit(r0) {
-    var r = r0 ? JSON.parse(JSON.stringify(r0)) : RT.normRoutine({ id: rtNewId(), name: "—", sched: { k: "day", h: 8, mi: 0 }, at: Date.now() });
-    if (!r0) r.name = "";
+  // RT-START: the services of a select, grouped by what they cost
+  // (C.provTier: 0-2 own devices, 3 free, 4 paid); only the ones set up
+  // here, plus keep (the value already chosen).
+  function rtProvOptions(sel, keep) {
+    var groups = [["local", [0, 1]], ["free", [3]], ["paid", [4]]];
+    groups.forEach(function (g) {
+      var og = el("optgroup");
+      og.label = t("rt.pv.g." + g[0]);
+      Object.keys(C.PROVIDERS).forEach(function (pid) {
+        if (g[1].indexOf(C.provTier(pid, data.provs && data.provs[pid])) < 0) return;
+        if (!provReady(pid) && pid !== keep) return;
+        var o = el("option", "", provName(pid)); o.value = pid; og.appendChild(o);
+      });
+      if (og.children.length) sel.appendChild(og);
+    });
+  }
+  // The service a routine runs with: its own, else the one for all
+  // routines; "free" = the first ready one on the person's own devices or
+  // free (in the order of use); "" = the assistant's choice; null = only
+  // free ones may be used and none is ready here.
+  function rtProvOf(r) {
+    if (r.prov) return r.prov;
+    var d = data.rpv && data.rpv.prov || "";
+    if (d !== "free") return d;
+    var pick = C.chainOrder(data).filter(function (p) {
+      var tier = C.provTier(p, data.provs && data.provs[p]);
+      return (tier <= 1 || tier === 3) && provReady(p);
+    });
+    return pick.length ? pick[0] : null;
+  }
+
+  // RT-START (Chris 2026-12-27): the ready-made routines are there by
+  // default, switched off; each one only once per person (rs, synced),
+  // so one they deleted does not come back.
+  function rtSeed() {
+    if (!RT || typeof RT.seedTemplates !== "function") return;
+    try {
+      var sd = RT.seedTemplates(data.rt, data.rs, LANG, Date.now());
+      if (!sd.rs || (data.rs && sd.rs.keys.length === (data.rs.keys || []).length)) return;
+      data.rt = sd.rt;
+      data.rs = sd.rs;
+      saveData();
+    } catch (e) {}
+  }
+
+  // RT-START: the ready-made routines; Use fills in a new routine's
+  // editor (saved switched off, like every template).
+  function routineTemplates() {
+    var dlg = makeDialog("as-rt-tpl");
+    dlg.classList.add("rt-dlg");
+    dlg.appendChild(el("div", "dlg-title", t("rt.tplTitle")));
+    dlg.appendChild(el("p", "hint", t("rt.tplIntro")));
+    var have = {};
+    rtList().forEach(function (r) { if (r.tpl) have[r.tpl] = 1; });
+    var list = el("div", "rt-list");
+    RT.TEMPLATES.forEach(function (tp) {
+      var L = LANG === "el" ? "el" : "en";
+      var row = el("div", "rt-row rt-tpl");
+      var head = el("div", "rt-head");
+      head.appendChild(el("span", "rt-name", tp.name[L]));
+      row.appendChild(head);
+      row.appendChild(el("div", "rt-sched", rtSchedText(RT.normSched(tp.sched))));
+      row.appendChild(el("p", "rt-about", tp.about[L]));
+      var acts = el("div", "rt-acts");
+      if (have[tp.key]) acts.appendChild(el("span", "rt-stat", t("rt.tplHave")));
+      acts.appendChild(button(t("rt.tplAdd"), have[tp.key] ? "" : "primary", function () {
+        if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
+        var pre = RT.fromTemplate(tp.key, L, rtNewId(), Date.now());
+        if (!pre) return;
+        dlg.close();
+        routineEdit(null, pre);
+      }));
+      row.appendChild(acts);
+      list.appendChild(row);
+    });
+    dlg.appendChild(list);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  // The editor of one routine (null = a new one; pre = a new one filled
+  // in from a template, RT-START).
+  function routineEdit(r0, pre) {
+    var r = r0 ? JSON.parse(JSON.stringify(r0)) : pre || RT.normRoutine({ id: rtNewId(), name: "—", sched: { k: "day", h: 8, mi: 0 }, at: Date.now() });
+    if (!r0 && !pre) r.name = "";
     var dlg = makeDialog("as-rt-edit");
     dlg.classList.add("rt-dlg");
     dlg.appendChild(el("div", "dlg-title", t("rt.editTitle")));
@@ -14222,7 +14517,7 @@
     var timeBox = el("div", "rt-when");
     dlg.appendChild(timeBox);
     var time = input("time", rtTime(s.h != null ? s.h : 8, s.mi != null ? s.mi : 0));
-    var dows = [], dom = input("number", s.dom || 1), hrs = input("number", s.n || 6), min = input("number", s.mi || 0);
+    var dows = [], mons = [], dom = input("number", s.dom || 1), hrs = input("number", s.n || 6), min = input("number", s.mi || 0);
     dom.min = 1; dom.max = 31; hrs.min = 1; hrs.max = 24; min.min = 0; min.max = 59;
     var dir = input("text", s.dir || ""), pat = input("text", s.pat || "*");
     dir.placeholder = "Claude/…";
@@ -14246,7 +14541,23 @@
         });
         timeBox.appendChild(days);
       }
-      if (k === "month") add("rt-dom", t("rt.f.dom"), dom);
+      if (k === "month") {
+        add("rt-dom", t("rt.f.dom"), dom);
+        // RT-WHEN: only in some months (a quarter's, a season's)
+        timeBox.appendChild(el("div", "dlg-lbl", t("rt.f.mons")));
+        var mb = el("div", "rt-days");
+        mons = [];
+        for (var mo = 1; mo <= 12; mo++) {
+          var ml = el("label", "rt-day"), mc = el("input");
+          mc.type = "checkbox"; mc.value = String(mo);
+          mc.checked = (s.mon || []).indexOf(mo) >= 0;
+          mons.push(mc);
+          ml.appendChild(mc);
+          ml.appendChild(el("span", "", rtMonName(mo)));
+          mb.appendChild(ml);
+        }
+        timeBox.appendChild(mb);
+      }
       if (k === "day" || k === "week" || k === "month") add("rt-time", t("rt.f.time"), time);
       if (k === "hour") { add("rt-hrs", t("rt.f.hours"), hrs); add("rt-min", t("rt.f.min"), min); }
       if (k === "file") { add("rt-dir", t("rt.f.dir"), dir); add("rt-pat", t("rt.f.pat"), pat); }
@@ -14269,6 +14580,47 @@
       appBox.appendChild(l);
     });
     dlg.appendChild(appBox);
+    // RT-WHEN: "Run only when", a check on the device with no AI
+    var w0 = r.w || {};
+    var wk = field("rt-wk", t("rt.f.wk"), el("select", "dlg-input"));
+    ["", "agenda", "event", "unbilled"].forEach(function (k) {
+      var o = el("option", "", t(k ? "rt.wk." + k : "rt.wk.none"));
+      o.value = k;
+      wk.appendChild(o);
+    });
+    wk.value = w0.k || "";
+    dlg.appendChild(el("p", "hint", t("rt.f.wkHint")));
+    var wBox = el("div", "rt-when");
+    dlg.appendChild(wBox);
+    var wDays = input("number", w0.days || 1), wFrom = input("number", w0.from || 0), wMins = input("number", w0.mins || 0), wWord = input("text", w0.word || "");
+    wDays.min = 1; wDays.max = 31; wFrom.min = 0; wFrom.max = 30; wMins.min = 0; wMins.max = 1440; wMins.step = 15; wWord.maxLength = 60;
+    var wAppCbs = [];
+    function drawWk() {
+      wBox.textContent = "";
+      var k = wk.value;
+      function add(id, lbl, node) { label(wBox, id, lbl); node.id = id; wBox.appendChild(node); }
+      if (!k || k === "unbilled") return;
+      if (k === "agenda") {
+        wBox.appendChild(el("div", "dlg-lbl", t("rt.wk.apps")));
+        var ab = el("div", "rt-apps"), ag = agendaIds();
+        wAppCbs = [];
+        appList().filter(function (a) { return ag.indexOf(a.id) >= 0 && !RT_NEVER[a.id] && !C.NEVER_APPS[a.id]; }).forEach(function (a) {
+          var l = el("label", "rt-app"), cb = el("input");
+          cb.type = "checkbox"; cb.value = a.id;
+          cb.checked = (w0.apps || []).indexOf(a.id) >= 0;
+          wAppCbs.push(cb);
+          l.appendChild(cb);
+          l.appendChild(el("span", "", a.name));
+          ab.appendChild(l);
+        });
+        wBox.appendChild(ab);
+      }
+      add("rt-wdays", t("rt.wk.days"), wDays);
+      if (k === "event") { add("rt-wfrom", t("rt.wk.from"), wFrom); add("rt-wmins", t("rt.wk.mins"), wMins); }
+      add("rt-wword", t("rt.wk.word"), wWord);
+    }
+    wk.addEventListener("change", drawWk);
+    drawWk();
     var web = r.web, local = r.local, on = r.on;
     checkbox(dlg, "rt-web", t("rt.f.web"), !!web, function (v) { web = v ? 1 : 0; });
     var gh = r.gh;
@@ -14279,10 +14631,8 @@
     if (sbrMem || sb) checkbox(dlg, "rt-sb", t("rt.f.sb"), !!sb, function (v) { sb = v ? 1 : 0; });   // AS-SBR
     // Service, budgets, device
     var prov = field("rt-prov", t("rt.f.prov"), el("select", "dlg-input"));
-    var o0 = el("option", "", t("rt.f.provAuto")); o0.value = ""; prov.appendChild(o0);
-    Object.keys(C.PROVIDERS).filter(function (pid) { return provReady(pid) || pid === r.prov; }).forEach(function (pid) {
-      var o = el("option", "", provName(pid)); o.value = pid; prov.appendChild(o);
-    });
+    var o0 = el("option", "", t("rt.f.provDef")); o0.value = ""; prov.appendChild(o0);
+    rtProvOptions(prov, r.prov);   // RT-START: grouped by cost
     prov.value = r.prov;
     checkbox(dlg, "rt-local", t("rt.f.local"), !!local, function (v) { local = v ? 1 : 0; });
     var rounds = field("rt-rounds", t("rt.f.rounds"), input("number", r.rounds));
@@ -14304,6 +14654,8 @@
       var ox = el("option", "", r.dev); ox.value = r.dev; dev.appendChild(ox);
     }
     dev.value = r0 ? r.dev : me;
+    var quiet = r.q;
+    checkbox(dlg, "rt-quiet", t("rt.f.quiet"), !!quiet, function (v) { quiet = v ? 1 : 0; });   // RT-START
     checkbox(dlg, "rt-on", t("rt.f.on"), !!on, function (v) { on = v ? 1 : 0; });
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.cancel"), "", function () { dlg.close(); }));
@@ -14311,7 +14663,10 @@
       var k = kind.value, tm = /^(\d{1,2}):(\d{2})/.exec(time.value || "") || [0, 8, 0];
       var sched = { k: k, h: +tm[1], mi: +tm[2] };
       if (k === "week") sched.dow = dows.filter(function (c) { return c.checked; }).map(function (c) { return +c.value; });
-      if (k === "month") sched.dom = +dom.value;
+      if (k === "month") {
+        sched.dom = +dom.value;
+        sched.mon = mons.filter(function (c) { return c.checked; }).map(function (c) { return +c.value; });
+      }
       if (k === "hour") { sched.n = +hrs.value; sched.mi = +min.value; }
       if (k === "file") { sched.dir = dir.value; sched.pat = pat.value; }
       var next = RT.normRoutine({
@@ -14320,9 +14675,13 @@
         apps: appCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
         prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
-        cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0
+        cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0,
+        q: quiet ? 1 : 0, tpl: r.tpl,
+        w: wk.value ? { k: wk.value, apps: wAppCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
+                        days: +wDays.value, from: wk.value === "event" ? +wFrom.value : 0, mins: wk.value === "event" ? +wMins.value : 0, word: wWord.value } : null
       });
       if (!next) { showToast(t("rt.needName")); name.focus(); return; }
+      if (wk.value && !next.w) { showToast(t("rt.needWhenApp")); wk.focus(); return; }
       if (!next.text && !next.file) { showToast(t("rt.needWhat")); text.focus(); return; }
       if (next.sched.k === "file" && !next.sched.dir) { showToast(t("rt.needDir")); return; }
       // A routine edited after failing in a row starts afresh.
@@ -14468,6 +14827,18 @@
           resolve({ ok: false, why: "month" });
           return;
         }
+      }
+      // RT-WHEN: "Run only when": look on the device first, no AI (a
+      // scheduled or Automations run; Run now and file runs always run)
+      var pre = !job.manual && !job.file && r.w ? rtWhenOk(r, now) : Promise.resolve(true);
+      pre.then(function (ok) {
+      if (!job.manual) {
+        if (!ok) {
+          data.rr[job.id] = RT.skip(run, now, "nothing");
+          saveData();
+          resolve({ ok: false, why: "nothing" });
+          return;
+        }
         data.rr[job.id] = run;
         saveData();
       }
@@ -14490,11 +14861,12 @@
           var mLeft = job.manual ? -1 : RT.monthLeft(r, prev, now);   // AH-10
           rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve,
                     lim: mLeft >= 0 && mLeft < r.tok ? mLeft : r.tok, limM: mLeft >= 0 && mLeft < r.tok };
-          var keys = [data.set.prov, r.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
+          var keys = [data.set.prov, r.prov, data.rpv && data.rpv.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
           return Promise.all(keys.map(function (p) { return loadKey(p).catch(function () {}); })).then(function () {
-            var keep = false;
+            var keep = false, rp = rtProvOf(r);   // RT-START: the routine's, else the one for all routines
             fbUse = "";
-            if (r.prov && C.PROVIDERS[r.prov] && provReady(r.prov)) { fbUse = r.prov === data.set.prov ? "" : r.prov; keep = true; }
+            if (rp === null) { c.msgs.push({ r: "note", kind: "err", text: t("rt.noFree") }); rtEnd(c); return; }
+            if (rp && C.PROVIDERS[rp] && provReady(rp)) { fbUse = rp === data.set.prov ? "" : rp; keep = true; }
             if (!keep && !ready()) { c.msgs.push({ r: "note", kind: "err", text: t("ph.noSetup") }); rtEnd(c); return; }
             runTurn(c, 0, keep);
           });
@@ -14503,7 +14875,46 @@
         if (rtCtx) { rtEnd(rtCtx.c); return; }
         resolve({ ok: false, why: "error" });
       });
+      });
     });
+  }
+  // RT-WHEN: what the routine's check reads on this device, as rows
+  // { date, time, title, text, label, more }; null when it cannot tell
+  // (Today is not in this window, Sensitive work hides it, an error),
+  // and then the routine runs as before.
+  function rtWhenRows(w) {
+    var T = shell() && shell().orosToday;
+    if (!T || !w) return Promise.resolve(null);
+    try {
+      if (w.k === "event") {
+        if (typeof T.nextEvents !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.nextEvents(Math.min(60, w.days + 1))).then(function (l) {
+          if (!Array.isArray(l)) return null;
+          return l.map(function (x) { return { date: x.date, time: x.start, title: x.title, text: [x.place, x.note].join(" "), label: x.label }; });
+        });
+      }
+      if (w.k === "unbilled") {
+        if (typeof T.unbilled !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.unbilled()).then(function (u) {
+          if (u === null) return [];                       // Timesheet is off: nothing to invoice
+          if (!u || !Array.isArray(u.rows)) return null;   // Sensitive work: cannot tell
+          return u.rows.map(function (x) { return { title: String(x.name || "") }; });
+        });
+      }
+      if (typeof T.agenda !== "function") return Promise.resolve(null);
+      return Promise.all(w.apps.map(function (id) { return Promise.resolve(T.agenda(id, w.days)); })).then(function (all) {
+        var rows = [];
+        all.forEach(function (l) {
+          (Array.isArray(l) ? l : []).forEach(function (x) {
+            if (x && typeof x.title === "string") rows.push({ date: x.due, time: x.time, title: x.title, text: x.text, more: x.more });
+          });
+        });
+        return rows;
+      });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function rtWhenOk(r, now) {
+    return rtWhenRows(r.w).then(function (rows) { return RT.whenMatch(r.w, rows, now); }, function () { return true; });
   }
   // AH-2 (wave 3): ask_owner leaves a card that waits for the owner;
   // notify_owner sends a notice now (NOTE_MAX a run).
@@ -14618,7 +15029,8 @@
     saveChat(c);
     rtBroadcast(c.id);
     var waiting = x.asks ? Math.min(x.asks, RT.ASK_MAX) : 0;
-    rtNotice("rt:" + String(x.job.key || x.r.id).slice(0, 200),
+    // RT-START: a quiet routine says nothing when nothing needs the owner
+    if (RT.wantsNotice(rtGet(x.r.id) || x.r, { ok: ok, stopped: stopped, asks: waiting })) rtNotice("rt:" + String(x.job.key || x.r.id).slice(0, 200),
              t(stopped ? "rt.nStop" : waiting ? "rt.nWait" : ok ? "rt.nOk" : "rt.nFail", { name: x.r.name }),
              waiting ? t("rt.nWaitBody", { n: waiting }) : t("rt.nBody"), c.id);
     x.resolve({ ok: ok, why: why });
@@ -14991,7 +15403,7 @@
   // GATE-UPD-BG: the shell asks before an update restart whether a job still runs here
   try { if (GATE && shell()) shell().__orosGateBusy = function () { return gateJobs.some(function (j) { return j.state === "running"; }); }; } catch (e) {}
   // AI-JOB: the image AI steps that may wait minutes, per app
-  var AI_SLOW = { photolab: ["generate", "fill", "expand", "upscale", "nobg", "portrait", "colorize", "smartselect"], atelier: ["cutout"] };
+  var AI_SLOW = { photolab: ["generate", "fill", "expand", "upscale", "nobg", "portrait", "colorize", "smartselect"], atelier: ["cutout", "enlarge", "translate"] };
   function jobsForModel() {
     var now = Date.now(), wp = attStore.rbp && typeof attStore.rbp === "object" ? attStore.rbp : {};
     // MT-ASR: a long job stays listed while it runs and for an hour after it ended
@@ -15435,6 +15847,7 @@
   function boot() {
     load();
     loadPrefs();
+    rtSeed();
     sysAIWatch();
     applyI18n();
     wire();

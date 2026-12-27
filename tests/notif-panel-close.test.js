@@ -39,7 +39,7 @@ test("openTarget reports whether a window or app was opened", () => {
 });
 
 test("panel item click closes the panel when the notice opened something", () => {
-  const start = src.indexOf("  function renderPanelItems(container) {");
+  const start = src.indexOf("  function panelItem(item, container) {");
   const body = src.slice(start, src.indexOf("\n  function ", start + 10));
   assert.match(body, /const opened = openTarget\(item\);/);
   assert.match(body, /if \(opened\) closeNotificationPanel\(\);/);

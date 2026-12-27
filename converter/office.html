@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>orOS · LibreOffice</title>
+  <link rel="stylesheet" href="../fonts.css?v=10.66.00">
+  <link rel="stylesheet" href="office.css?v=10.66.00">
+</head>
+<body>
+  <main>
+    <h1 data-i18n="office.title">Exact layout (LibreOffice)</h1>
+    <p id="state" role="status" aria-live="polite" data-i18n="office.starting">Starting…</p>
+    <progress id="bar" max="1" hidden></progress>
+    <ul id="jobs" aria-label="Files"></ul>
+    <p class="hint" data-i18n="office.hint">This window turns files into PDF or other office formats with LibreOffice, on this computer. Nothing leaves it. Keep it open while the Converter works; it closes by itself when it has had nothing to do for 10 minutes.</p>
+    <button id="close" type="button" data-i18n="office.close">Close</button>
+  </main>
+  <script src="../i18n.js?v=10.66.00" data-app="converter"></script>
+  <script src="../packs.js?v=10.66.00"></script>
+  <script src="office.js?v=10.66.00"></script>
+</body>
+</html>

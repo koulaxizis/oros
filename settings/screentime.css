@@ -21,3 +21,10 @@
 .st-day { min-width: 44px; min-height: 40px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border);
   background: none; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .st-day.on { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+
+/* BRK-HOURS: from–to times and the days, wrapping from 360 px */
+.st-brk-hours { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.st-brk-hours input[type=time] { min-height: 40px; padding: 0 8px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font: inherit; }
+.st-brk-days { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 8px; }
+.st-brk-day { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; }
+.st-brk-day input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }

@@ -107,7 +107,7 @@ test("NOTIF-ACT: a press on a program's notice opens it in the program", { skip:
     // a press in the notification centre goes to the program and closes the panel
     await page.evaluate(() => window.orosNotifs.openNotificationPanel());
     assert.equal(await page.evaluate(() => {
-      const el = [...document.querySelectorAll("#oros-notif-panel .notif-items > div")].find((d) => d.textContent.includes("Claude: Koulaxizis"));
+      const el = [...document.querySelectorAll("#oros-notif-panel .notif-item")].find((d) => d.textContent.includes("Claude: Koulaxizis"));
       if (el) el.click();
       return !!el && !document.getElementById("oros-notif-panel");
     }), true);

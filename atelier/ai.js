@@ -45,7 +45,7 @@
       "ai.cutNeed": "Runs on this device: the picture is not sent anywhere. The first time, Atelier downloads the tool (about {mb} MB); after that it works offline.",
       "ai.cutHq": "High quality (BiRefNet, on the graphics card): finer hair and edges", "ai.cutHqNeed": "The first time it downloads about {mb} MB; after that it works offline.",
       "ai.cutGo": "Download and remove", "ai.cutLoad": "Downloading the tool… {p}%", "ai.cutRun": "Removing the background…",
-      "ai.cutEdge": "Keep more · keep less", "ai.cutDone": "Background removed", "ai.cutFail": "The background could not be removed ({why}).",
+      "ai.cutEdge": "Keep more · keep less", "ai.cutDone": "Background removed", "ai.blurGo": "Blur the background instead", "ai.blurDone": "Background blurred", "ai.cutFail": "The background could not be removed ({why}).",
       "ai.cutVideo": "Not for videos.", "sp.pickBtn": "Pick an object", "sp.colorBtn": "Colourize", "ai.cutLittle": "Hardly anything was left: try “Keep more”.",
       "ai.cutReady": "The background tool is on this device ({mb} MB).", "ai.cutForget": "Remove the picture tools",
       "ai.cutGone": "The picture tools were removed from this device.", "ai.cutMissing": "Downloads once (about {mb} MB) the first time you use it.",
@@ -78,7 +78,7 @@
       "ai.cutNeed": "Γίνεται σε αυτή τη συσκευή: η εικόνα δεν στέλνεται πουθενά. Την πρώτη φορά το Ατελιέ κατεβάζει το εργαλείο (περίπου {mb} MB)· μετά δουλεύει και χωρίς σύνδεση.",
       "ai.cutHq": "Υψηλή ποιότητα (BiRefNet, στην κάρτα γραφικών): πιο λεπτά μαλλιά και άκρες", "ai.cutHqNeed": "Την πρώτη φορά κατεβάζει περίπου {mb} MB· μετά δουλεύει χωρίς σύνδεση.",
       "ai.cutGo": "Λήψη και αφαίρεση", "ai.cutLoad": "Λήψη του εργαλείου… {p}%", "ai.cutRun": "Αφαιρώ το φόντο…",
-      "ai.cutEdge": "Κράτα περισσότερο · λιγότερο", "ai.cutDone": "Το φόντο αφαιρέθηκε", "ai.cutFail": "Το φόντο δεν αφαιρέθηκε ({why}).",
+      "ai.cutEdge": "Κράτα περισσότερο · λιγότερο", "ai.cutDone": "Το φόντο αφαιρέθηκε", "ai.blurGo": "Θόλωσε το φόντο αντί γι' αυτό", "ai.blurDone": "Το φόντο θόλωσε", "ai.cutFail": "Το φόντο δεν αφαιρέθηκε ({why}).",
       "ai.cutVideo": "Όχι για βίντεο.", "sp.pickBtn": "Πιάσε αντικείμενο", "sp.colorBtn": "Χρωματισμός", "ai.cutLittle": "Δεν έμεινε σχεδόν τίποτα: δοκίμασε «Κράτα περισσότερο».",
       "ai.cutReady": "Το εργαλείο φόντου είναι σε αυτή τη συσκευή ({mb} MB).", "ai.cutForget": "Αφαίρεση των εργαλείων εικόνας",
       "ai.cutGone": "Τα εργαλεία εικόνας αφαιρέθηκαν από τη συσκευή.", "ai.cutMissing": "Κατεβαίνει μία φορά (περίπου {mb} MB) την πρώτη φορά που θα το χρησιμοποιήσεις.",
@@ -568,8 +568,11 @@
         var act = el("div", "dlg-actions");
         var c = el("button", "btn", t("btn.cancel")); c.type = "button";
         var go = el("button", "btn primary", have ? t("ai.cut") : t("ai.cutGo")); go.type = "button";
+        // PBLUR-1: the same cut, used to blur what is behind the subject
+        var blurB = el("button", "btn", t("ai.blurGo")); blurB.type = "button"; blurB.hidden = true;
         c.addEventListener("click", close);
-        act.appendChild(c); act.appendChild(go);
+        act.appendChild(c); act.appendChild(blurB); act.appendChild(go);
+        var srcImg = null;
         var needP = have ? null : body.appendChild(el("p", "hint", t("ai.cutNeed", { mb: CUT.APPROX_MB })));
         // AI-HQ (image tools study P4): BiRefNet on the graphics card, where
         // the browser has one; the choice is shared with Photo Lab
@@ -610,6 +613,7 @@
           stat.textContent = have ? t("ai.cutRun") : t("ai.cutLoad", { p: 0 });
           A.load(it.a).then(function (img) {
             if (!img) throw new Error(t("ai.noPic"));
+            srcImg = img;
             hqBox.hidden = true;
             return (hq ? CUT.cutHQ : CUT.cut)(img, {
               signal: ctl.signal,
@@ -624,35 +628,66 @@
             stage.hidden = false; edge.hidden = false;
             preview();
             go.textContent = t("ai.use"); go.disabled = false;
+            blurB.hidden = false;
           }, function (e) {
             if (ctl.signal.aborted) return;
             stat.textContent = t("ai.cutFail", { why: String(e && e.message || e).slice(0, 120) });
             go.disabled = false;
           });
         }
-        go.addEventListener("click", function () {
-          if (!res) { start(); return; }
-          go.disabled = true;
-          var cv = res.render(lo);
+        function useCanvas(cv, blur) {
+          go.disabled = true; blurB.disabled = true;
           cv.toBlob(function (blob) {
-            if (!blob) { stat.textContent = t("ai.cutFail", { why: "PNG" }); go.disabled = false; return; }
-            var nm = (it.nm || "picture").replace(/\.[a-z0-9]+$/i, "") + "-cutout.png";
-            A.importFile(new File([blob], nm, { type: "image/png" })).then(function (r) {
+            if (!blob) { stat.textContent = t("ai.cutFail", { why: "PNG" }); go.disabled = false; blurB.disabled = false; return; }
+            var base = (it.nm || "picture").replace(/\.[a-z0-9]+$/i, "");
+            var nm = blur ? base + "-blur.jpg" : base + "-cutout.png";
+            A.importFile(new File([blob], nm, { type: blur ? "image/jpeg" : "image/png" })).then(function (r) {
               close();
               AT.noteUpload(r.id);
               AT.editItems([id], function (x) { x.a = r.id; x.iw = r.w; x.ih = r.h; });
-              AT.emit("rc-note", { op: "cutout" });
-              AT.toast(t("ai.cutDone"), t("btn.undo"), AT.undo);
+              if (!blur) AT.emit("rc-note", { op: "cutout" });
+              AT.toast(t(blur ? "ai.blurDone" : "ai.cutDone"), t("btn.undo"), AT.undo);
             }, function (e) {
               stat.textContent = t("ai.cutFail", { why: e && e.message === "nofs" ? t("img.nofs") : String(e && e.message || e).slice(0, 120) });
-              go.disabled = false;
+              go.disabled = false; blurB.disabled = false;
             });
-          }, "image/png");
+          }, blur ? "image/jpeg" : "image/png", 0.92);
+        }
+        go.addEventListener("click", function () {
+          if (!res) { start(); return; }
+          useCanvas(res.render(lo), false);
+        });
+        blurB.addEventListener("click", function () {
+          if (!res || !srcImg) return;
+          useCanvas(blurBehind(srcImg, res.render(lo)), true);
         });
         if (have) start();
       }, true);
       dlg.addEventListener("close", function () { ctl.abort(); }, { once: true });
     });
+  }
+
+  // PBLUR-1: the photo blurred (radius 1/60 of its long side), drawn a
+  // little larger so the blur has no see-through edge, with the cut-out
+  // subject sharp on top, at the photo's own size.
+  function blurBehind(img, subj) {
+    var w = subj.width, h = subj.height;
+    var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    var g = cv.getContext("2d"), r = Math.max(2, Math.round(Math.max(w, h) / 60));
+    if ("filter" in g) {
+      g.filter = "blur(" + r + "px)";
+      g.drawImage(img, -r * 2, -r * 2, w + r * 4, h + r * 4);
+      g.filter = "none";
+    } else {                    // no canvas filter (Safari): down and up again
+      var sm = document.createElement("canvas"), k = Math.max(1, r / 2);
+      sm.width = Math.max(1, Math.round(w / k)); sm.height = Math.max(1, Math.round(h / k));
+      var gs = sm.getContext("2d"); gs.imageSmoothingQuality = "high";
+      gs.drawImage(img, 0, 0, sm.width, sm.height);
+      g.imageSmoothingQuality = "high";
+      g.drawImage(sm, 0, 0, w, h);
+    }
+    g.drawImage(subj, 0, 0, w, h);
+    return cv;
   }
 
   // ---------- 5b. Pick an object, Colourize (smartpick.js, loaded when first used) ----------
@@ -690,6 +725,8 @@
   var cutHave = null;
   function view(body) {
     var cf = conf();
+    // ASK-1: say what should change (chat.js)
+    if (AT.chat && AT.doc) AT.chat.section(body);
     // ideas
     var s1 = sec(t("ai.ideas"), t("ai.ideasHint"));
     var f = el("label", "fld");
@@ -758,6 +795,11 @@
           s3.appendChild(button("btn block", t("ai.expand"), function () { AT.magic.expand(one.id); }));
         }
       }
+      // PAI-1: Enlarge with AI (photoai.js)
+      if (AT.photoAI) {
+        s3.appendChild(button("btn block", t("pa.big"), function () { AT.photoAI.enlarge(one.id); }));
+        s3.appendChild(button("btn block", t("pa.grab"), function () { AT.photoAI.grabText(one.id); }));
+      }
     } else s3.appendChild(el("p", "hint", t("ai.cutHint")));
     var st = el("p", "hint");
     s3.appendChild(st);
@@ -772,6 +814,15 @@
     if (cutHave === null) CUT.ready().then(function (h) { cutHave = h; showHave(); });
     else showHave();
     body.appendChild(s3);
+    // PAI-1: the photo's description (alt text)
+    if (AT.photoAI && one && one.ax.k === "photo" && one.a && !one.ax.vid) AT.photoAI.altBox(body, one);
+
+    // DCHK-1: Check the design (check.js, no AI)
+    if (AT.check && AT.doc) AT.check.section(body);
+    // DTR-1: Translate the design (translate.js, on the device)
+    if (AT.translateDesign && AT.doc) AT.translateDesign.section(body, function (title) { return sec(title); });
+    // VOX-1: Voice-over and captions (voice.js, on the device)
+    if (AT.voice && AT.doc) AT.voice.section(body, function (title) { return sec(title); }, one);
 
     // which AI
     var s4 = sec();

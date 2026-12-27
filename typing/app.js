@@ -297,11 +297,66 @@
     catch (e) { /* the next boot registers again */ }
   }
 
-  // The layout in use: the saved one, else the app language's.
+  // The layout in use: the saved one (while it is on this device),
+  // else the app language's.
   function lay() {
-    if (data.set.lay) return data.set.lay;
+    if (data.set.lay && K.LAYOUTS[data.set.lay]) return data.set.lay;
     var base = String(LANG).slice(0, 2);
     return base === "el" ? "el" : "en";
+  }
+
+  // ---------- 2b. Keyboards of other languages (LANG-DL Λ3) ----------
+  // A language's keyboard added in Settings › Language & search ›
+  // Languages for your texts: read back from this device by ../langs.js
+  // (size and SHA-256), checked again by TypingLayouts.fromPack, its
+  // words, sentences and texts by packPractice (data only, shown as text).
+  var W = window.TypingWords;
+  var packsGot = [];
+  function chosenKeyboards() {
+    try {
+      var m = JSON.parse(localStorage.getItem("oros-langs") || "{}");
+      return Object.keys(m && typeof m === "object" ? m : {}).filter(function (c) {
+        return /^[a-z]{2,3}$/.test(c) && Array.isArray(m[c]) && m[c].indexOf("keyboard") !== -1;
+      }).sort();
+    } catch (e) { return []; }
+  }
+  function langsApi() {
+    if (window.OrosLangs) return Promise.resolve(window.OrosLangs);
+    return new Promise(function (res, rej) {
+      var s = document.createElement("script");
+      s.src = "../langs.js";
+      s.onload = function () { window.OrosLangs ? res(window.OrosLangs) : rej(new Error("langs")); };
+      s.onerror = function () { rej(new Error("langs")); };
+      document.head.appendChild(s);
+    });
+  }
+  function loadKeyboards() {
+    var want = chosenKeyboards();
+    if (!want.length) return;
+    langsApi().then(function (L) { return L.load().then(function (list) {
+      return Promise.all(list.filter(function (l) {
+        return want.indexOf(l.code) !== -1 && l.parts.keyboard && l.parts.keyboard.typing !== false;
+      }).map(function (l) {
+        if (K.LAYOUTS[l.code] && !K.LAYOUTS[l.code].pack) { packsGot.push(l.code); return null; }   // German: built in
+        return L.json(l, "keyboard").then(function (d) {
+          if (!K.register(l.code, d[0])) return;
+          var p = K.packPractice(l.code, d[0]);
+          W.WORDS[l.code] = p.words;
+          W.SENTENCES[l.code] = p.sentences;
+          p.texts.forEach(function (x) { if (!TX.libText(x.id)) TX.LIB.push(x); });
+          packsGot.push(l.code);
+        }, function () {});
+      }));
+    }); }).then(function () { if (packsGot.length && !run && !game) render(); }, function () {});
+  }
+  // The layouts the picker lists: the built-in ones (German only when
+  // its language was added or it is the one in use) and the downloaded.
+  function listedLayouts() {
+    var cur = lay();
+    return K.LAYOUT_IDS.filter(function (id) {
+      if (id === "de") return cur === "de" || packsGot.indexOf("de") !== -1;
+      return !!K.LAYOUTS[id];
+    });
   }
 
   // ---------- 3. Palette (G3) ----------
@@ -450,7 +505,7 @@
   function fillLaySelect(sel) {
     var cur = lay();
     sel.textContent = "";
-    K.LAYOUT_IDS.forEach(function (id) {
+    listedLayouts().forEach(function (id) {
       var o = el("option", "", K.get(id).name);
       o.value = id;
       sel.appendChild(o);
@@ -1117,7 +1172,7 @@
     var lib = $("lib");
     lib.textContent = "";
     TX.library(L).forEach(function (x) {
-      textRow(lib, "l:" + x.id, x.w, t("tx.by", { a: x.a, y: x.yd || x.y }) + " · " + lenText(x.t));
+      textRow(lib, "l:" + x.id, x.w, (x.yd || x.y ? t("tx.by", { a: x.a, y: x.yd || x.y }) : x.a) + " · " + lenText(x.t));   // a downloaded text may have no year
     });
     var box = $("mine");
     box.textContent = "";
@@ -1547,6 +1602,7 @@
     watchPalette();
     show("home");
     render();
+    loadKeyboards();
     if (!takePending()) askWho();
   }
   boot();

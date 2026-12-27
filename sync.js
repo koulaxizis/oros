@@ -2522,7 +2522,29 @@
     else { try { localStorage.removeItem(key); } catch (e) {} }
   }
   function isDeferred(name) { return flagHas(DEFER_KEY, name); }
-  var mergeBroken = {};         // SY-D6: name -> true while that slice's merge function throws
+  var mergeBroken = {};         // SY-D6: name -> { at, msg } while that slice's merge function throws
+  // MERGE-NOTE (Σ4, improvement study wave A, 2026-12-26; Bible A69a):
+  // a slice whose merge throws stops syncing (SY-D6 keeps both copies),
+  // and until now said so only in the console. Now the person hears it:
+  // brokenMerges() → [{ name, at, msg }], and onMergeBroken(fn(list))
+  // is told each time an app joins the list (the shell turns it into
+  // one notice a day that opens Settings › Sync, which lists them).
+  var mergeListeners = [];
+  function brokenMerges() {
+    return Object.keys(mergeBroken).sort().map(function (n) {
+      var b = mergeBroken[n] || {};
+      return { name: n, at: +b.at || 0, msg: String(b.msg || "") };
+    });
+  }
+  function noteMergeBroken(name, e) {
+    var was = !!mergeBroken[name];
+    var msg = "";
+    try { msg = String((e && (e.message || e.name)) || e || "").slice(0, 200); } catch (e2) {}
+    mergeBroken[name] = { at: was && mergeBroken[name].at ? mergeBroken[name].at : Date.now(), msg: msg };
+    if (was) return;
+    var list = brokenMerges();
+    mergeListeners.forEach(function (fn) { try { fn(list.slice()); } catch (e3) {} });
+  }
   function deferredNames() { return Object.keys(readJson(DEFER_KEY) || {}); }
 
   // SY-AD (5.96.00): another part of orOS (the Assistant, orOS Gate)
@@ -3102,16 +3124,23 @@
         var local = null;
         try { local = slices[name].get(); } catch (e) { local = null; }
 
+        var threw = false;
         if (slices[name].merge && local !== null && data !== null) {
           try {
             var merged = slices[name].merge(
               JSON.parse(JSON.stringify(local)), JSON.parse(JSON.stringify(data)));
             if (merged !== null && typeof merged !== "undefined") data = merged;
           } catch (e) {
-            // Bad merge on replay: keep local, drop the parked copy —
-            // local is authoritative and already marked dirty below
-            // if it still diverges.
+            // MERGE-NOTE (Σ4): a bad merge on replay keeps local AND the
+            // parked copy (SY-D6). Before, the parked cloud copy itself
+            // was set over local here, the very loss SY-D6 rules out.
+            threw = true;
+            noteMergeBroken(name, e);
           }
+        }
+        if (threw) {
+          try { console.error("[orOS sync] merge failed for \"" + name + "\" on open — local kept, cloud copy stays parked:"); } catch (e2) {}
+        } else if (slices[name].merge && local !== null && data !== null) {
           var localStr = JSON.stringify(local);
           var dataStr  = JSON.stringify(data);
           if (dataStr !== localStr) markDirty();
@@ -3367,7 +3396,7 @@
         // the failure is in the console. The slice simply does not
         // sync until its merge works again.
         try { console.error("[orOS sync] merge failed for \"" + name + "\" — local kept, cloud copy relayed:", e); } catch (e2) {}
-        mergeBroken[name] = true;
+        noteMergeBroken(name, e);   // MERGE-NOTE (Σ4)
         parkRemote(name, remoteData);
         return {
           changed: false,
@@ -5271,6 +5300,11 @@
     heldSlices:         heldList,
     releaseHeld:        releaseHeld,
     onHeld:             function (fn) { if (typeof fn === "function") holdListeners.push(fn); },
+    // MERGE-NOTE (Σ4): apps whose merge threw, so they do not sync now
+    // (both copies are kept). brokenMerges() → [{ name, at, msg }];
+    // onMergeBroken(fn(list)) when one joins the list.
+    brokenMerges:       brokenMerges,
+    onMergeBroken:      function (fn) { if (typeof fn === "function") mergeListeners.push(fn); },
     setIntervalMinutes: setIntervalMinutes,
     isDirty:           isDirty,
 

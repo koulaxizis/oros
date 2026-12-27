@@ -1,0 +1,18 @@
+# KiCad
+KiCad designs electronic circuits and printed circuit boards.
+
+Licence: GPL-3.0-or-later. Home page: [https://www.kicad.org](https://www.kicad.org).
+
+## Without it
+[Whiteboard](app:whiteboard) sketches ideas and block diagrams. orOS has no circuit or board editor.
+
+## What it adds
+Schematics with real parts, the board layout, a 3D view of the board and Gerber files to order it made.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick KiCad and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts KiCad and never runs its plugins; you open it yourself.

@@ -1,0 +1,18 @@
+# OBS Studio
+OBS Studio records and streams scenes made of cameras, screens and sounds.
+
+Licence: GPL-2.0-or-later. Home page: [https://obsproject.com](https://obsproject.com).
+
+## Without it
+[Capture](app:capture) records the screen, a window or a camera with your voice, and [Montage](app:montage) cuts and finishes the video.
+
+## What it adds
+Live streams (Owncast, PeerTube or any RTMP server) and scenes that mix several cameras, screens, pictures and sounds while you record. Bring the recording into Montage to finish it.
+
+## Install it
+- On orOS USB: open the `Software Center`, go to `Tools`, pick OBS Studio and press `Install` (from Flathub).
+- On Windows (orOS Portable or installed orOS): the same `Software Center` installs it through winget.
+- `Remove` takes it away again. orOS works the same without it.
+
+## Safe by design
+orOS never starts OBS Studio; you open it yourself. A live stream goes only where you point it.

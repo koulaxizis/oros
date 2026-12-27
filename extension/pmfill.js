@@ -12,7 +12,8 @@
    click (or Enter on a focused button).
    readLogin() (PW-AF3) is the other injected function: after a click
    on "Save the login from this page" it reads the password the person
-   typed (and the user name before it) from the top frame only. */
+   typed (and the user name before it) from the top frame only.
+   strong() (PW-AF9) makes the password offered in a sign-up field. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.OrosFill = factory();
@@ -366,5 +367,22 @@
              pw: String(pick.value).slice(0, 4096), title: String(document.title || "").slice(0, 200) };
   }
 
-  return { fits: fits, siteOf: siteOf, loginFrames: loginFrames, matches: matches, payload: payload, fillInPage: fillInPage, framesInPage: framesInPage, readLogin: readLogin, hostOf: function (s) { return hostOf(urlOf(s)); } };
+  /* PW-AF9: a strong password for a sign-up field, from the same
+     generator as orOS Passwords (PwCore, a copy in pm/). 20 characters
+     of letters, digits and the symbols most sites take, no look-alike
+     characters; a field's maxlength / minlength change the length
+     (never under 8 unless the field allows no more). null when the
+     field allows fewer than 4 characters. */
+  var GEN_SYMBOLS = "!#$%&*+-=?@_";
+  function strong(PwCore, f) {
+    f = f || {};
+    var max = Math.floor(Number(f.max)), min = Math.floor(Number(f.min)), len = 20;
+    if (min > len) len = Math.min(min, 64);
+    if (max > 0 && max < len) len = max;
+    if (!(len >= 4)) return null;
+    return PwCore.genPassword({ length: len, lower: true, upper: true, digits: true, symbols: len >= 8,
+      custom: GEN_SYMBOLS, noAmbig: true }).value;
+  }
+
+  return { fits: fits, strong: strong, siteOf: siteOf, loginFrames: loginFrames, matches: matches, payload: payload, fillInPage: fillInPage, framesInPage: framesInPage, readLogin: readLogin, hostOf: function (s) { return hostOf(urlOf(s)); } };
 });

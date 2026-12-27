@@ -83,6 +83,8 @@ Each list's look is set on the list card (`Edit`): theme and colour, and also th
 - Without a shop, make the code in your shop yourself before you send.
 - orOS can only look up and create coupons in your shop, never change or delete them.
 
+Fixed book price: when this device has Publishing, `Check` warns if a coupon goes over 10% off, or a product block shows a book still inside its 18 months under the fixed book price at more than 10% off its price. Leave those books out of the coupon in your shop. orOS never changes a price.
+
 ## Purchases and segments
 With a WooCommerce shop connected, `Subscribers` › `Purchases from the shop` reads the shop's paid orders (processing and completed; nothing is written to the shop) and keeps, for each subscriber with the same e-mail, the number of orders, what they spent and their first and last order. They stay on your devices and sync with the list. Read them again whenever you want them fresh.
 - A segment's `Purchases` rules pick people by orders (none yet, exactly one, at least one, at least a number), by what they spent and by how long ago they last ordered.
@@ -133,6 +135,8 @@ Subscribers follow the same rules as any import (nobody who left is brought back
 
 ## Subscribe and unsubscribe by e-mail
 Every issue has an unsubscribe link that opens a ready e-mail. `Subscribe link` gives a link and HTML for your site that does the same for new subscribers. Newsletter reads these e-mails from the Inbox of the list's account (`Check Inbox`, every few minutes while orOS is open, and before each send), applies them, and files them in a folder called Newsletter. Delivery-failure reports mark addresses as bounced.
+
+Fewer e-mails instead of leaving: the unsubscribe page in every issue (when the list has one-click unsubscribe) also offers `At most one a month` and `Pause for 3 months`. The unsubscribe button stays first and a mail client's one-click unsubscribe still unsubscribes. Someone once a month gets only the list's first issue of each month; someone paused gets no issues and no series mails until the pause ends. The subscriber's row shows their choice.
 
 ## Sign-up form on your site
 In `Subscribe link`, `Set up the form` makes a form for your own website: copy its HTML into any page. People type their e-mail and name, and orOS's relay keeps the sign-up, encrypted so only your Newsletter can read it, until orOS collects it, every few minutes while it is open. Each new subscriber then gets a confirmation request. You can set a `Thank-you page` on your site where people land afterwards. `Pop-up (any site)` under it gives the same form as a pop-up to paste once into your site's pages (for example at the end of the page) in place of a hosted platform's pop-up: pick when it shows and for how many days it stays hidden after someone closes it or signs up. It sets no cookies, loads nothing from anywhere, keeps the same spam guard, follows the list's language and the visitor's light or dark mode, and people still confirm by e-mail.
