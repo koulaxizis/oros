@@ -294,6 +294,8 @@ A routine is a job the assistant does by itself on a schedule, like a colleague 
 ### Ready-made routines
 Twenty-four routines are already in your list, switched off: Morning briefing, End of the day, Weekly review, Renewals and expiry dates, Spending check, Who owes me, Receipts in the Scans folder, Next week's meals, Birthdays and anniversaries, News digest, Home today, Before a trip, orOS check-up, Today's sales, My month's pattern, Ready for the meeting, Sound job in two days, Hours not invoiced yet, Pack for the accountant, Publishing this week, Signatures waiting, New form answers, Work standing still and Newsletter coming up. Turn on the ones you want with their switch, and change their time, apps and words with `Edit`; delete the ones you never want.
 - A routine you deleted does not come back. To put one back, or make a second one from the same template, press `From a template` in Routines.
+- Claude can propose how to set your routines (for example which ones it now runs itself and which ones run here without AI). The proposal shows at the top of Routines, with what each routine would change. Nothing changes until you press `Apply`; only on/off, «no AI» and the check's label change, never the instructions. `Not now` hides it on this device. A routine meant to run without AI is left as it is when it has no «Run only when» check, so it never starts with a model by mistake.
+- `Send to Claude for a check` (at the bottom of Routines) writes, only when you press it, how each routine is set up (name, time, on/off, service, model, «no AI», last run) to Claude's shared folder, so Claude can check them with you. It never writes a routine's instructions, its files, your chats or results, keys or service addresses.
 - Each one has a monthly token limit. The ones marked `Notify me only when something needs me` send no notice when all is fine: they tell you only when they leave a card for you, or when a run did not finish.
 - `My month's pattern` reads Mood, Habits, Water, Workouts and Health only with a model on your own computer, and only the apps you did not set to `Never`.
 - Nothing is changed by a routine: what it finds comes as cards you answer.
@@ -303,6 +305,7 @@ A routine can first look at your data on the device, without AI, and call the mo
 - `Ready for the meeting` runs every hour at half past and works only when an event starts within the hour.
 - `Sound job in two days` looks for the label `Sound`: change it to your own label (for example `Work`) in `Run only when`.
 - A month routine can run only in some months (`Pack for the accountant`: January, April, July and October).
+- `Without AI` makes a routine call no AI at all: when its check finds something, you get one notice with what it found (for example the renewals of the next 60 days, or the event with your label), in your apps' own words; when it finds nothing, nothing happens. It needs a `Run only when` check (`Today lists a renewal or expiry date` is one of them).
 
 ### Quick jobs
 A new conversation shows `Quick jobs`, one tap each:
@@ -314,11 +317,16 @@ Nothing is saved before you confirm.
 ### Which AI does the routines
 `AI service for routines` in Routines sets the service for every routine that does not name its own: `The assistant's own choice`, `Only my own devices and free services` (a model on your computer or in the browser, or a free service such as Groq; nothing is charged), or one service you have set up, grouped as on your own devices, free, or paid with your own key (Claude, ChatGPT and others). A routine's own `AI service` (`As set for all routines` by default) wins.
 
+### Routine log
+After every run, orOS writes one line to a log in your folders for Claude on the orOS disk: the one named `orOS` if you have it, otherwise the first one, in `Logs`, one file a month for each device (for example `Claude/orOS/Logs/routines-2026-12-….log`). A line says when, which routine, on which device, which service and model, whether it worked, was skipped (and why) or failed (and the error), the tokens and how long it took. It never holds what the routine read or answered. So Claude can check through orOS Gate that your routines ran, even with orOS closed. Without a folder for Claude the lines stay on this device only.
+
 ## Site checks
 With web search on, ask "is noxpress.tech up?", "what are the MX records of glarolykoi.net?" or "how many pages does the sitemap of useoros.online list?". The page is checked through the orOS relay, DNS through Cloudflare. Only sites you named (or that a search found) are checked. A routine checks sites when it may search the web.
 
 ## Exact sums
 For totals, VAT, percentages, dates and loans the assistant uses the formulas of [Spreadsheet](app:spreadsheet) instead of counting in its head ("what is 24% VAT on these 38 lines?", "how many working days in December?"). It can also give the SHA-256 of a file on the orOS disk, to check a download; Claude can ask for it through orOS Gate too, in Claude's folders, while orOS is open.
+
+The assistant can also make a copy of a picture in another kind on the orOS disk: a .jfif, .avif, .bmp, .gif or .png becomes a .jpg, .png or .webp next to it ("make that .jfif a .jpg"). The original stays as it is, the copy is a new file you can undo, and Claude can do the same through orOS Gate. Layout itself takes .jfif pictures as the JPEG they are.
 
 ## Text from pictures and scans
 The assistant reads the text of a picture or a scanned PDF on the orOS disk on your device (Greek and English), also in a routine ("what is the total on the receipt in Drive/Scans?"). In a PDF it reads the pages that are scans and leaves pages with their own text as they are: the first 5 such pages, or up to 15 when you ask for more. Pictures in orOS Drive's folders that are in the cloud only are fetched first (up to 60 MB). Nothing leaves your device for this.

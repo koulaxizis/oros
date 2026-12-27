@@ -1919,6 +1919,22 @@
     openLink: function (dl) { return openTarget({ deepLink: String(dl || '') }); },
     openNotificationPanel,
     closeNotificationPanel,
+    // BR-TODAY-90: the inbox's groups (NOTIF-GRP), names and counts only,
+    // for the Dashboard card; never a notice's title or text.
+    groups: function () {
+      var items = state.slice && Array.isArray(state.slice.items) ? state.slice.items : [];
+      return panelGroups(items).map(function (g) {
+        return { key: g.key, label: g.label, n: g.items.length, unread: g.unread, last: g.items.length ? g.items[0].createdAt : 0 };
+      });
+    },
+    // BR-TODAY-90: open the inbox showing one group ('' = all of them).
+    openPanel: function (src) {
+      panelView.src = typeof src === 'string' ? src.slice(0, 90) : '';
+      var p = document.getElementById('oros-notif-panel');
+      var c = p ? p.querySelector('.notif-items') : null;
+      if (c) { renderPanelItems(c); return; }
+      openNotificationPanel();
+    },
     updateBadge,
     // Do Not Disturb (Quick settings): { on, until } (until 0 = until off)
     dnd: () => getDnd(Date.now()),
