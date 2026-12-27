@@ -914,6 +914,20 @@
       }
     }
 
+    // MAG-1: the magnifier (magnifier.js); an older shell sends no mag.
+    if ("mag" in a && a.mags) {
+      var cm = card(t("ac.mag"), "a11y");
+      var mdec = LANG === "en" ? "." : ",";
+      cm.appendChild(row(t("ac.mag.on"), switchBtn(!!a.mag, "magOn", function (v) { set("magnifier", v ? a.magLast : 0); }, t("ac.mag.on")),
+        { hint: t("ac.mag.hint") }));
+      cm.appendChild(segRow(t("ac.mag.zoom"), segmented(a.mags.map(function (n) {
+        return { value: n, label: String(n).replace(".", mdec) + "\u00d7" };
+      }), a.mag || a.magLast, "magZoom", function (v) { set("magnifier", Number(v)); }, t("ac.mag.zoom"))));
+      cm.appendChild(row(t("ac.mag.focus"), switchBtn(a.magFocus, "magFocus", function (v) { set("magFocus", v); }, t("ac.mag.focus")),
+        { hint: t("ac.mag.focus.hint") }));
+      host.appendChild(cm);
+    }
+
     // READ-1: Read aloud (shell.js window.orosRead, readaloud.js), off by
     // default, this device only; older shells send no s.read.
     var r = s.read;
@@ -935,13 +949,13 @@
           // VOICE-3: a language may have more than one (English: Heart, Michael)
           var natOpt = !nv ? [] : (nv.voices || [{ id: nv.id, name: nv.name, ready: nv.ready }]).filter(function (v) { return v.ready; })
             .map(function (v) { return { value: "oros:" + v.id, label: t("ac.read.nat.opt", { name: v.name }) }; });
-          var vr = row(t("ac.read.voice." + g.lang), null, g.list.length || natOpt.length ? null : { hint: t("ac.read.novoices") });
+          var vr = row(voiceLabel(g.lang), null, g.list.length || natOpt.length ? null : { hint: t("ac.read.novoices") });
           if (g.list.length || natOpt.length) {
             var opts = [{ value: "", label: t("ac.read.auto") }].concat(natOpt, g.list.map(function (v) {
               return { value: v.uri, label: v.name + (v.lang ? " (" + v.lang + ")" : "") };
             }));
             var sel = select(opts, g.pick, "readVoice-" + g.lang, function (val) { set("readVoice", { lang: g.lang, uri: val }); });
-            sel.setAttribute("aria-label", t("ac.read.voice." + g.lang));
+            sel.setAttribute("aria-label", voiceLabel(g.lang));
             vr.appendChild(actions(sel, button(t("ac.read.test"), "readTest-" + g.lang, function () { act("read.test", g.lang); })));
           }
           c7.appendChild(vr);
@@ -954,6 +968,14 @@
       host.appendChild(c7);
     }
 
+    // LANG-DL Λ4: a language added in Settings › Languages has no label of
+    // its own: "Spanish voice" / "Φωνή για ισπανικά" from the browser's names.
+    function voiceLabel(l) {
+      if (/^(en|el|de)$/.test(l)) return t("ac.read.voice." + l);
+      var nm = l;
+      try { nm = new Intl.DisplayNames([LANG], { type: "language" }).of(l) || l; } catch (e) {}
+      return t("ac.read.voice.x", { name: LANG === "el" ? nm.toLocaleLowerCase("el") : nm });
+    }
     // VOICE-1: download, progress and removal of a natural voice. The
     // licence is said before the download (CC BY-NC 4.0 for Joy, CC0 for Thorsten).
     function natRow(nv) {
@@ -1882,7 +1904,7 @@
       }, function () { gateWaitBusy = false; gateWaitMsg = t("gt.wait.fail"); render(); });
     };
     var when = function (ms) { return ms ? gateWhen(ms) : "…"; };
-    ["folder", "delete", "screen"].forEach(function (kind) {
+    ["folder", "delete", "labels", "screen"].forEach(function (kind) {
       var items = list.filter(function (it) { return it.kind === kind; });
       if (!items.length) return;
       var gh = el("div", "gt-wait-head");
@@ -1895,11 +1917,13 @@
         var r = el("div", "gt-wait-row");
         var what = kind === "folder" ? t(it.write ? "gt.wait.k.write" : "gt.wait.k.read")
           : kind === "delete" ? (it.tool === "files_delete" ? t("gt.wait.k.delFiles", { n: it.n || 0 }) : t("gt.wait.k.del", { n: it.n || 0, app: appLabel(it.app) }))
+          : kind === "labels" ? (it.n >= 2 ? t("gt.wait.k.lblMany", { n: it.n, app: appLabel(it.app) }) : t("gt.wait.k.lblMake", { app: appLabel(it.app) }))   // GATE-LBL
           : t("gt.wait.k.screen", { tool: it.tool, app: appLabel(it.app) });
         r.appendChild(el("div", "gt-wait-what", what));
-        var detail = kind === "folder" ? it.path : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
+        var detail = kind === "folder" ? it.path : kind === "labels" ? (it.names || []).join(", ") : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
         if (detail) r.appendChild(el("div", "gt-wait-path", detail));
         if (it.rm) r.appendChild(el("div", "hint", t("gt.wait.rm")));   // GATE-YES
+        if (kind === "labels") r.appendChild(el("div", "hint", t(it.mk ? "gt.wait.lblHint" : "gt.wait.lblHintMany")));   // GATE-LBL
         if (it.by) r.appendChild(el("div", "hint", t("gt.wait.by", { who: it.by })));
         if (it.why) r.appendChild(el("div", "hint", t("gt.wait.why", { why: it.why })));
         r.appendChild(el("div", "hint", t("gt.wait.when", { when: when(it.asked), exp: when(it.exp) })));
@@ -4546,6 +4570,7 @@
     });
     host.appendChild(c1);
 
+    secTextLangs(host);
     if (s.osk) secOsk(host, s.osk);
     if (textRepl()) secTextRepl(host);
 
@@ -4590,6 +4615,26 @@
 
     if (window.OrosTranslate) secTranslation(host);
     else txLoad();
+  }
+
+  // LANG-DL (Λ1): Languages for your texts. settings/langs.js loads on
+  // the first open only (Settings size budget) and draws the card from
+  // ../langs.js (the oros-models catalogue) with these helpers.
+  var lgLoad = null;
+  function lgCtx() {
+    return { LANG: LANG, t: t, el: el, card: card, row: row, actions: actions, button: button,
+             confirmBtn: confirmBtn, render: render, loadScript: loadScript };
+  }
+  function secTextLangs(host) {
+    if (window.SettingsLangs) { window.SettingsLangs.draw(host, lgCtx()); return; }
+    var c = card(t("lg.title"), "device");
+    var wait = el("p", "hint", t("lg.loading"));
+    c.appendChild(wait);
+    host.appendChild(c);
+    if (!lgLoad) {
+      lgLoad = loadScript("langs.js");
+      lgLoad.then(function () { render(); }, function () { lgLoad = null; wait.textContent = t("dv.loadFail"); });
+    }
   }
 
   // Search by meaning (MEANING-1, the shell's semantic.js through
@@ -6391,6 +6436,7 @@
     if (need === "textrepl") return !!textRepl();
     if (need === "a11yfx") return !!(s.a11y && s.a11y.fx);
     if (need === "a11yfine") return !!(s.a11y && s.a11y.fx && s.a11y.fine);
+    if (need === "a11ymag") return !!(s.a11y && s.a11y.mags);   // MAG-1
     if (need === "push") { var W = webPush(); return !!W && !phone() && !(W.local && W.local()); }
     if (need === "deskbg") return !!(bgNotif && (bgNotif.can || bgNotif.why));
     if (need === "translate") return !!(window.orosI18n && window.orosI18n.LANGS.some(function (l) { return l.code !== "en" && l.code !== "el"; }));

@@ -24,6 +24,14 @@ jobs:
       - name: The script parses (Windows PowerShell 5.1 and pwsh)
         shell: pwsh
         run: |
+          # ASCII only: 5.1 reads a file without a BOM as ANSI, and one
+          # curly quote of a UTF-8 arrow ends a string (first PC run 2026-12-26).
+          $bad = Select-String -Path tools/pc-tests/run-pc-tests.ps1 -Pattern '[^\x00-\x7F]' -Encoding utf8
+          if ($bad) { $bad | ForEach-Object { Write-Host "$($_.LineNumber): non-ASCII" }; exit 1 }
+          # 5.1 without -UseBasicParsing parses pages with the IE engine and
+          # fails where it is gone (second PC run 2026-12-26).
+          $iwr = Select-String -Path tools/pc-tests/run-pc-tests.ps1 -Pattern 'Invoke-WebRequest' | Where-Object { $_.Line -notmatch '-UseBasicParsing' }
+          if ($iwr) { $iwr | ForEach-Object { Write-Host "$($_.LineNumber): Invoke-WebRequest without -UseBasicParsing" }; exit 1 }
           $f = 'tools/pc-tests/run-pc-tests.ps1'
           $e = $null
           [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$e) | Out-Null

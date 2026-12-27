@@ -17,8 +17,43 @@
 
   var AT = window.AT, A = AT.A, t = AT.t, el = AT.el, ED = AT.ed;
   var MEDIA = window.orosDK && window.orosDK.media;
-  var KINDS = ["photo", "illus", "icon"];
-  var DEFAULT_SRC = { photo: "openverse", illus: "openverse", icon: "iconify" };
+  var KINDS = ["photo", "illus", "icon", "video", "audio"];
+  var DEFAULT_SRC = { photo: "openverse", illus: "openverse", icon: "iconify", video: "pexels", audio: "openverse" };
+  // ideas to start from (MEDIA-AV): a tap searches the open library
+  // in English (the libraries are tagged in English), labelled in the
+  // app's language
+  var TOPICS = {
+    photo: ["sea", "nature", "food", "coffee", "city", "flowers", "people", "office", "sky", "texture", "christmas", "travel"],
+    illus: ["flowers", "animals", "leaves", "stars", "map", "pattern"],
+    icon: ["arrow", "heart", "star", "home", "phone", "music"],
+    video: ["sea", "clouds", "city", "snow", "fire", "forest"],
+    audio: ["piano", "guitar", "ambient", "birds", "rain", "applause"]
+  };
+  var STR = {
+    en: {
+      "src.k.video": "Videos", "src.k.audio": "Sounds", "src.ideas": "Ideas to start from",
+      "src.videoKey": "Videos come from Wikimedia Commons; add your own free Pexels or Pixabay key (below) for many more.",
+      "src.useSound": "Use as the page's sound",
+      "src.tp.sea": "Sea", "src.tp.nature": "Nature", "src.tp.food": "Food", "src.tp.coffee": "Coffee", "src.tp.city": "City", "src.tp.flowers": "Flowers",
+      "src.tp.people": "People", "src.tp.office": "Work", "src.tp.sky": "Sky", "src.tp.texture": "Textures", "src.tp.christmas": "Christmas", "src.tp.travel": "Travel",
+      "src.tp.animals": "Animals", "src.tp.leaves": "Leaves", "src.tp.stars": "Stars", "src.tp.map": "Maps", "src.tp.pattern": "Patterns",
+      "src.tp.arrow": "Arrows", "src.tp.heart": "Hearts", "src.tp.star": "Stars", "src.tp.home": "Home", "src.tp.phone": "Phone", "src.tp.music": "Music",
+      "src.tp.clouds": "Clouds", "src.tp.snow": "Snow", "src.tp.fire": "Fire", "src.tp.forest": "Forest",
+      "src.tp.piano": "Piano", "src.tp.guitar": "Guitar", "src.tp.ambient": "Calm", "src.tp.birds": "Birds", "src.tp.rain": "Rain", "src.tp.applause": "Applause"
+    },
+    el: {
+      "src.k.video": "Βίντεο", "src.k.audio": "Ήχοι", "src.ideas": "Ιδέες για αρχή",
+      "src.videoKey": "Τα βίντεο έρχονται από το Wikimedia Commons· βάλε το δικό σου δωρεάν κλειδί Pexels ή Pixabay (πιο κάτω) για πολύ περισσότερα.",
+      "src.useSound": "Βάλ' το ήχο της σελίδας",
+      "src.tp.sea": "Θάλασσα", "src.tp.nature": "Φύση", "src.tp.food": "Φαγητό", "src.tp.coffee": "Καφές", "src.tp.city": "Πόλη", "src.tp.flowers": "Λουλούδια",
+      "src.tp.people": "Άνθρωποι", "src.tp.office": "Δουλειά", "src.tp.sky": "Ουρανός", "src.tp.texture": "Υφές", "src.tp.christmas": "Χριστούγεννα", "src.tp.travel": "Ταξίδια",
+      "src.tp.animals": "Ζώα", "src.tp.leaves": "Φύλλα", "src.tp.stars": "Αστέρια", "src.tp.map": "Χάρτες", "src.tp.pattern": "Μοτίβα",
+      "src.tp.arrow": "Βέλη", "src.tp.heart": "Καρδιές", "src.tp.star": "Αστέρια", "src.tp.home": "Σπίτι", "src.tp.phone": "Τηλέφωνο", "src.tp.music": "Μουσική",
+      "src.tp.clouds": "Σύννεφα", "src.tp.snow": "Χιόνι", "src.tp.fire": "Φωτιά", "src.tp.forest": "Δάσος",
+      "src.tp.piano": "Πιάνο", "src.tp.guitar": "Κιθάρα", "src.tp.ambient": "Ήρεμο", "src.tp.birds": "Πουλιά", "src.tp.rain": "Βροχή", "src.tp.applause": "Χειροκρότημα"
+    }
+  };
+  AT.addStrings(STR);
 
   var st = { kind: "photo", src: "", q: "", restricted: false, page: 1, items: [], more: false, busy: false, error: "", seq: 0, keysOpen: false };
   var mem = {};
@@ -77,6 +112,17 @@
       if (it.thumb && it.thumb !== it.full && e && e.message === "offline") return MEDIA.fetchMedia(it, E, it.thumb);
       throw e;
     });
+    if (it.kind === "video" || it.kind === "audio") {
+      get.then(function (blob) {
+        var ext = (/webm/.test(blob.type) ? ".webm" : /ogg/.test(blob.type) ? ".ogg" : /wav/.test(blob.type) ? ".wav" : /mpeg|mp3/.test(blob.type) ? ".mp3" : it.kind === "audio" ? ".m4a" : ".mp4");
+        if (!AT.video) throw new Error("fail");
+        return AT.video.addFile(new File([blob], (it.title || it.src).slice(0, 60) + ext, { type: blob.type }), MEDIA.normCredit(it));
+      }).then(null, function (e) {
+        var m = e && e.message;
+        AT.toast(m === "size" ? t("src.tooBig") : m === "offline" ? t("src.offline") : t("src.fail"));
+      });
+      return;
+    }
     get.then(function (blob) {
       var ext = blob.type === "image/svg+xml" ? ".svg" : blob.type === "image/png" ? ".png" : ".jpg";
       return A.importFile(new File([blob], (it.title || it.src).slice(0, 60) + ext, { type: blob.type }));
@@ -170,6 +216,16 @@
     lim.appendChild(cb);
     lim.appendChild(el("span", "", t("src.restricted")));
     s.appendChild(lim);
+    var tp = el("div", "chips src-topics");
+    tp.setAttribute("role", "group"); tp.setAttribute("aria-label", t("src.ideas"));
+    (TOPICS[st.kind] || []).forEach(function (w) {
+      var on = st.q === w;
+      var c = btn("chip-btn" + (on ? " on" : ""), t("src.tp." + w), function () { if (st.q === w) return; st.q = w; run(false); });
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+      tp.appendChild(c);
+    });
+    s.appendChild(el("div", "pn-h", t("src.ideas")));
+    s.appendChild(tp);
     body.appendChild(s);
 
     var r = el("div", "pn-sec");
@@ -177,17 +233,28 @@
     if (st.error) r.appendChild(el("p", "hint warn", t("src.err." + (["offline", "rate", "key", "server"].indexOf(st.error) >= 0 ? st.error : "server"))));
     if (!st.q) r.appendChild(el("p", "hint", t("src.intro")));
     else if (!st.busy && !st.items.length && !st.error) r.appendChild(el("p", "hint", t("src.none")));
-    var grid = el("div", "src-grid" + (st.kind === "icon" ? " icons" : ""));
+    if (st.kind === "video" && !keys().pexels && !keys().pixabay) r.appendChild(el("p", "hint", t("src.videoKey")));
+    var grid = el("div", "src-grid" + (st.kind === "icon" ? " icons" : st.kind === "audio" ? " sounds" : ""));
     st.items.forEach(function (it) {
       var b = el("button", "src-tile");
       b.type = "button";
       var lab = (it.title || t("src.untitled")) + (it.author ? " · " + it.author : "") + " · " + licLabel(it);
       b.title = lab; b.setAttribute("aria-label", lab);
-      var img = el("img");
-      img.alt = ""; img.loading = "lazy"; img.decoding = "async";
-      img.referrerPolicy = "no-referrer";
-      img.src = it.thumb;
-      b.appendChild(img);
+      if (it.thumb) {
+        var img = el("img");
+        img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        img.src = it.thumb;
+        b.appendChild(img);
+      }
+      if (it.kind === "audio" || it.kind === "video") {
+        // what it is, how long: a sound has no picture to go by
+        var cap = el("span", "src-cap");
+        if (it.kind === "audio") cap.appendChild(el("span", "src-cap-t", it.title || t("src.untitled")));
+        if (it.dur) cap.appendChild(el("span", "src-cap-d", Math.floor(it.dur / 60) + ":" + ("0" + Math.round(it.dur % 60)).slice(-2)));
+        b.appendChild(cap);
+        if (it.kind === "audio") b.title = b.title + " · " + t("src.useSound");
+      }
       if (!MEDIA.allowed(it, { restricted: false })) b.appendChild(el("span", "src-badge", t("src.limited")));
       b.addEventListener("click", function () { place(it); });
       grid.appendChild(b);

@@ -50,6 +50,7 @@ import { handlePreview } from "./preview.js";
 import { validShl, runShl, ShlError } from "./short.js";
 import { handleGate, isGatePath, LOCAL_ORIGINS } from "./gate.js";
 import { handlePm } from "./pm.js";
+import { handleAi } from "./ai.js";
 
 export const LIMITS = {
   bodyBytes: 64 * 1024,        // request JSON
@@ -323,6 +324,13 @@ export async function handle(request, env, connectFn, now, fetchFn) {
   // Protomaps build, which sends no CORS headers; orOS's origins only.
   if (url.pathname.startsWith("/pm/")) {
     return handlePm(request, url, okOrigin || localOrigin, request.headers.get("CF-Connecting-IP") || "", now || Date.now(),
+                    fetchFn, (name, ip) => edgeLimited(env, name, ip));
+  }
+
+  // Assistant: one chat request to the person's own Cloudflare Workers AI
+  // (relay/ai.js, AS-CFAI), which answers no browser; orOS's origins only.
+  if (url.pathname.startsWith("/ai/")) {
+    return handleAi(request, url, okOrigin || localOrigin, request.headers.get("CF-Connecting-IP") || "", now || Date.now(),
                     fetchFn, (name, ip) => edgeLimited(env, name, ip));
   }
 

@@ -588,7 +588,10 @@
     "  box-shadow: 0 4px 16px var(--shadow); box-sizing: border-box;",
     "  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }",
     "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar #sb-zone-c { padding: 0 6px; height: 34px; top: calc(env(safe-area-inset-top, 0px) + 3px); bottom: auto; }",
-    "html[data-oros-transparency] :is(#sb-isl > i, #oros-bar #sb-zone-c) { background: var(--panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }",
+    // ISL-3: "less transparency" makes the islands solid in the islands look
+    // only, and outweighs the island rule above (one more attribute), so the
+    // centre island turns solid too; other looks keep their centre zone.
+    "html[data-oros-transparency][data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) :is(#sb-isl > i, #oros-bar #sb-zone-c:not([hidden])) { background: var(--panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }",
     "html[data-oros-bar=\"islands\"]:not([data-oros-contrast=\"high\"]) #oros-bar [data-isl-gap] { margin-left: 20px !important; }",
     // Room between the two sides (inside the right side, so the bar's
     // fit counts it); on a tight bar Internet and Tor keep their icons.
