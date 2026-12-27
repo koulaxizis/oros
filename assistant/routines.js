@@ -75,7 +75,13 @@
       d = d.filter(function (v, i) { return d.indexOf(v) === i; }).sort();
       s.dow = d.length ? d : [1];
     }
-    if (k === "month") s.dom = int(x.dom, 1, 31, 1);
+    if (k === "month") {
+      s.dom = int(x.dom, 1, 31, 1);
+      // RT-WHEN: only in these months (1-12), e.g. a quarter's [1, 4, 7, 10]
+      var mon = (Array.isArray(x.mon) ? x.mon : []).map(function (v) { return int(v, 1, 12, 0); })
+        .filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+      if (mon.length && mon.length < 12) s.mon = mon;
+    }
     if (k === "hour") s.n = int(x.n, 1, 24, 1);
     if (k === "file") {
       // AH-PNJ-2: runs when a file whose name fits pat lands (new or
@@ -141,7 +147,7 @@
     if (x.del) return { id: id, m: m, del: 1 };
     var name = line(x.name, NAME_MAX);
     if (!name) return null;
-    return {
+    var o = {
       id: id, m: m, name: name,
       text: str(x.text, TEXT_MAX).trim(),
       file: line(x.file, PATH_MAX),
@@ -167,6 +173,9 @@
       tpl: typeof x.tpl === "string" && TPL_RE.test(x.tpl) ? x.tpl : "",   // RT-START: made from this template
       at: stamp(x.at)                       // created
     };
+    var w = normWhen(x.w, o.apps);           // RT-WHEN: run only when a local check finds something
+    if (w) o.w = w;
+    return o;
   }
   function normRun(x) {
     if (!isObj(x)) return null;
@@ -261,7 +270,7 @@
       var y = day.getFullYear(), mo = day.getMonth(), dd = day.getDate();
       var ok = s.k === "day" ||
                (s.k === "week" && s.dow.indexOf(day.getDay()) >= 0) ||
-               (s.k === "month" && dd === Math.min(s.dom, daysIn(y, mo)));
+               (s.k === "month" && dd === Math.min(s.dom, daysIn(y, mo)) && (!s.mon || s.mon.indexOf(mo + 1) >= 0));
       if (!ok) continue;
       var c2 = at(y, mo, dd, s.h, s.mi);
       if (c2 <= t) return c2;
@@ -362,6 +371,71 @@
   }
   // FAIL_STOP failures in a row → the routine pauses itself.
   function shouldStop(run) { run = normRun(run); return !!(run && run.st === "fail" && run.n >= FAIL_STOP); }
+
+  // RT-WHEN (wave 2, Chris 2026-12-27, idea (a)): "Run only when". A
+  // scheduled run first looks, on the device and with no AI, at what
+  // Today lists; it calls the model only when that finds something.
+  //   { k: "agenda", apps: [ids], days, word? }  rows of these apps' Today
+  //   { k: "event", days, mins?, word? }          Calendar events (label too)
+  //   { k: "unbilled" }                           Timesheet time not invoiced
+  // Only apps the routine may read count; mins > 0 = an event with a
+  // time that starts within the next mins minutes.
+  var WHEN_K = { agenda: 1, event: 1, unbilled: 1 };
+  function normWhen(x, apps) {
+    if (!isObj(x) || !WHEN_K[x.k]) return null;
+    apps = Array.isArray(apps) ? apps : [];
+    var w = { k: x.k };
+    if (x.k === "unbilled") return apps.indexOf("timesheet") >= 0 ? w : null;
+    if (x.k === "event" && apps.indexOf("calendar") < 0) return null;
+    if (x.k === "agenda") {
+      w.apps = normApps(x.apps).filter(function (a) { return apps.indexOf(a) >= 0; }).slice(0, 8);
+      if (!w.apps.length) return null;
+    }
+    w.days = int(x.days, 1, 31, 1);
+    var mins = int(x.mins, 0, 1440, 0);
+    if (mins && x.k === "event") { w.mins = mins; w.days = Math.max(w.days, Math.ceil(mins / 1440) + 1); }
+    var from = Math.min(int(x.from, 0, 30, 0), w.days - 1);   // only rows from this many days on
+    if (from > 0) w.from = from;
+    var word = line(x.word, 60);
+    if (word) w.word = word;
+    return w;
+  }
+  function fold(v) {
+    return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u03c2/g, "\u03c3");
+  }
+  function ymdOf(t) {
+    var d = new Date(t);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  // rows [{ date?, time?, title, text?, label?, more? }] as the device
+  // read them for w → does the routine have something to do?
+  function whenMatch(w, rows, now) {
+    if (!w) return true;
+    if (!Array.isArray(rows)) return true;             // could not tell: run
+    var today = ymdOf(now);
+    var last = ymdOf(new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + (w.days || 1) - 1).getTime());
+    var word = w.word ? fold(w.word) : "";
+    var first = w.from ? ymdOf(new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + w.from).getTime()) : "";
+    return rows.some(function (r) {
+      if (!isObj(r)) return false;
+      var date = typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : "";
+      if (w.k === "event" && !date) return false;
+      if (date && date > last) return false;
+      if (w.k === "event" && date < today) return false;
+      if (first && (!date || date < first)) return false;
+      if (w.mins) {
+        var tm = /^(\d{2}):(\d{2})$/.exec(typeof r.time === "string" ? r.time : "");
+        if (!tm) return false;
+        var p = date.split("-");
+        var at = new Date(+p[0], +p[1] - 1, +p[2], +tm[1], +tm[2], 0, 0).getTime();
+        if (!(at > now && at <= now + w.mins * 60000)) return false;
+      }
+      if (!word) return true;
+      var hay = [r.title, r.text, r.label].concat(Array.isArray(r.more) ? r.more : []).map(fold).join(" \n ");
+      return hay.indexOf(word) >= 0;
+    });
+  }
 
   // RT-START: does the end of a run send a notice? A quiet routine (q)
   // only when it left a card, did not finish or paused itself.
@@ -504,7 +578,35 @@
       "sales.text": "For my online shop today: number of orders and sales, the best sellers, orders waiting for me (on hold, to ship), and products whose stock is at or under their limit in Stock or the shop. Name orders by number only, never a customer's name or details. Leave one card with ask_owner for orders that wait or products to reorder.",
       "pattern.name": "My month's pattern (on this computer)",
       "pattern.about": "On the 1st, with a model on this computer only: what goes together with your good days.",
-      "pattern.text": "Look at last month in the apps you may read (Mood, Habits, Water, Workouts, Health): which habits, workouts, water or sleep went together with my good days and which with the bad ones. Write it kindly and briefly, at most 5 lines and 3 ideas for this month. This is not medical advice; say so in one line when health data is part of it."
+      "pattern.text": "Look at last month in the apps you may read (Mood, Habits, Water, Workouts, Health): which habits, workouts, water or sleep went together with my good days and which with the bad ones. Write it kindly and briefly, at most 5 lines and 3 ideas for this month. This is not medical advice; say so in one line when health data is part of it.",
+      "meeting.name": "Ready for the meeting",
+      "meeting.about": "Within the hour before a calendar event: who it is with, the last notes, open cards and money between you.",
+      "meeting.text": "An event in my Calendar starts within the next hour. For each such event: who it is with (Contacts, CRM), the last notes and the open Kanban cards about them or the event, an offer or invoice still open between us, and the place with the time to leave. At most 8 lines per event. When an event is only personal (no one else and no work), say so in one line and stop.",
+      "sound.name": "Sound job in two days",
+      "sound.about": "Two days before an event with your label: equipment, arrival and set-up, the venue's contact, the client's offer or invoice.",
+      "sound.text": "In two days there is an event in my Calendar with the label \"{word}\". For each one: the equipment list (Stock, Notes), when to arrive and set up, the venue's contact, and the client's offer or invoice with what is still unpaid. End with what is missing, as a short checklist. Change nothing; when a To-Do would help, leave one card with ask_owner.",
+      "sound.word": "Sound",
+      "unbilled.name": "Hours not invoiced yet",
+      "unbilled.about": "Last day of the month: Timesheet hours per client that are not on an invoice, with a draft invoice.",
+      "unbilled.text": "Which hours in Timesheet are not on an invoice yet, per client, with the amount? For each client, leave one card with ask_owner with the draft invoice lines (description, hours, rate). Never issue or send an invoice. Clients whose CRM card says \"no reminders\" are left out.",
+      "accountant.name": "Pack for the accountant",
+      "accountant.about": "Around the 20th of January, April, July and October: the quarter's invoices issued and received, what is missing or unpaid, totals.",
+      "accountant.text": "Prepare the quarter that just ended for my accountant: the invoices I issued and the ones I received (Invoices), totals with VAT, and a short list of what is missing (a number gap, a received invoice without its file) or still unpaid. Write it as a list I can forward; send nothing.",
+      "publishing.name": "Publishing this week",
+      "publishing.about": "Monday: the steps of your publishing plans that are due this week or late.",
+      "publishing.text": "Which steps of my titles in Publishing (and their Kanban cards) are due this week or late? Per title: the step, its date, and what holds it up when you can see it. At most 10 lines; end with the one step that matters most.",
+      "signatures.name": "Signatures waiting",
+      "signatures.about": "Thursday: signature requests of Scan PDF that have waited more than 7 days or end soon.",
+      "signatures.text": "Which signature requests in Scan PDF have waited more than 7 days or end within 7 days? Per request: the document, who still has to sign, since when. When it helps, write a short, polite reminder as a draft only; send nothing.",
+      "forms.name": "New form answers",
+      "forms.about": "Friday: how many new answers each form has, without reading what people wrote.",
+      "forms.text": "How many new answers did each of my Forms get this week (counts only, never what people wrote)? List the forms with new answers, most first, and end with the form that waits longest for a look.",
+      "songs.name": "Work standing still",
+      "songs.about": "On the 1st: Studio projects and project cards that have not changed in 30 days, with a next step for each.",
+      "songs.text": "Which of my Studio projects and Kanban cards of my projects have not changed in 30 days? For each one, one line: what it is, when it last changed, and one small next step. At most 10, oldest first.",
+      "newsletter.name": "Newsletter coming up",
+      "newsletter.about": "When an issue of a Newsletter series goes out within 3 days and its draft is not ready.",
+      "newsletter.text": "An issue of my Newsletter goes out within 3 days. For each one: its series and date, and whether its draft is ready (subject, content, list). When it is not ready, say what is missing and propose three subject lines; change and send nothing."
     },
     el: {
       "morning.name": "Πρωινή ενημέρωση",
@@ -551,7 +653,35 @@
       "sales.text": "Για το e-shop μου σήμερα: αριθμός παραγγελιών και πωλήσεις, τα πιο δημοφιλή, παραγγελίες που με περιμένουν (σε αναμονή, για αποστολή), και προϊόντα με απόθεμα στο όριο ή κάτω από αυτό στο Απόθεμα ή στο shop. Παραγγελίες μόνο με τον αριθμό τους, ποτέ όνομα ή στοιχεία πελάτη. Άφησε μία κάρτα με ask_owner για παραγγελίες που περιμένουν ή προϊόντα να ξαναπαραγγελθούν.",
       "pattern.name": "Το μοτίβο του μήνα μου (σε αυτόν τον υπολογιστή)",
       "pattern.about": "Την 1η του μήνα, μόνο με μοντέλο σε αυτόν τον υπολογιστή: τι συνδυάζεται με τις καλές σου μέρες.",
-      "pattern.text": "Κοίτα τον προηγούμενο μήνα στις εφαρμογές που μπορείς να διαβάσεις (Διάθεση, Συνήθειες, Νερό, Προπόνηση, Υγεία): ποιες συνήθειες, προπονήσεις, νερό ή ύπνος συνδυάστηκαν με τις καλές μου μέρες και ποιες με τις κακές. Γράψ' το ζεστά και σύντομα, το πολύ 5 γραμμές και 3 ιδέες για αυτόν τον μήνα. Δεν είναι ιατρική συμβουλή· πες το σε μία γραμμή όταν μετράνε στοιχεία υγείας."
+      "pattern.text": "Κοίτα τον προηγούμενο μήνα στις εφαρμογές που μπορείς να διαβάσεις (Διάθεση, Συνήθειες, Νερό, Προπόνηση, Υγεία): ποιες συνήθειες, προπονήσεις, νερό ή ύπνος συνδυάστηκαν με τις καλές μου μέρες και ποιες με τις κακές. Γράψ' το ζεστά και σύντομα, το πολύ 5 γραμμές και 3 ιδέες για αυτόν τον μήνα. Δεν είναι ιατρική συμβουλή· πες το σε μία γραμμή όταν μετράνε στοιχεία υγείας.",
+      "meeting.name": "Έτοιμος για τη συνάντηση",
+      "meeting.about": "Την ώρα πριν από ένα γεγονός του Ημερολογίου: με ποιον είναι, οι τελευταίες σημειώσεις, ανοιχτές κάρτες και τα οικονομικά μεταξύ σας.",
+      "meeting.text": "Ένα γεγονός στο Ημερολόγιό μου ξεκινά μέσα στην επόμενη ώρα. Για κάθε τέτοιο γεγονός: με ποιον είναι (Επαφές, CRM), οι τελευταίες σημειώσεις και οι ανοιχτές κάρτες Kanban γι' αυτόν ή το γεγονός, μια προσφορά ή ένα τιμολόγιο που μένει ανοιχτό, και ο τόπος με την ώρα που πρέπει να φύγω. Το πολύ 8 γραμμές ανά γεγονός. Όταν ένα γεγονός είναι μόνο προσωπικό (κανείς άλλος και καμία δουλειά), πες το σε μία γραμμή και σταμάτα.",
+      "sound.name": "Δουλειά ήχου σε δύο μέρες",
+      "sound.about": "Δύο μέρες πριν από γεγονός με την ετικέτα σου: εξοπλισμός, άφιξη και στήσιμο, η επαφή του χώρου, η προσφορά ή το τιμολόγιο του πελάτη.",
+      "sound.text": "Σε δύο μέρες έχω γεγονός στο Ημερολόγιο με την ετικέτα «{word}». Για καθένα: η λίστα εξοπλισμού (Απόθεμα, Σημειώσεις), πότε φτάνω και στήνω, η επαφή του χώρου, και η προσφορά ή το τιμολόγιο του πελάτη με ό,τι μένει απλήρωτο. Κλείσε με ό,τι λείπει, ως σύντομη λίστα ελέγχου. Μην αλλάξεις τίποτα· όταν μια εργασία θα βοηθούσε, άφησε μία κάρτα με ask_owner.",
+      "sound.word": "Ήχος",
+      "unbilled.name": "Ώρες χωρίς τιμολόγιο",
+      "unbilled.about": "Τελευταία μέρα του μήνα: ώρες στις Ώρες εργασίας ανά πελάτη που δεν είναι σε τιμολόγιο, με πρόχειρο τιμολογίου.",
+      "unbilled.text": "Ποιες ώρες στις Ώρες εργασίας δεν είναι ακόμα σε τιμολόγιο, ανά πελάτη, με το ποσό; Για κάθε πελάτη άφησε μία κάρτα με ask_owner με τις γραμμές του πρόχειρου τιμολογίου (περιγραφή, ώρες, χρέωση). Ποτέ μην εκδώσεις ή στείλεις τιμολόγιο. Πελάτες που η κάρτα τους στο CRM λέει «χωρίς υπενθυμίσεις» μένουν έξω.",
+      "accountant.name": "Φάκελος για τον λογιστή",
+      "accountant.about": "Γύρω στις 20 Ιανουαρίου, Απριλίου, Ιουλίου και Οκτωβρίου: τα τιμολόγια του τριμήνου που εξέδωσες και έλαβες, ό,τι λείπει ή δεν πληρώθηκε, σύνολα.",
+      "accountant.text": "Ετοίμασε για τον λογιστή μου το τρίμηνο που μόλις τελείωσε: τα τιμολόγια που εξέδωσα και όσα έλαβα (Τιμολόγια), σύνολα με ΦΠΑ, και μια σύντομη λίστα με ό,τι λείπει (κενό στην αρίθμηση, ληφθέν τιμολόγιο χωρίς το αρχείο του) ή δεν έχει πληρωθεί. Γράψ' το ως λίστα που μπορώ να προωθήσω· μη στείλεις τίποτα.",
+      "publishing.name": "Οι εκδόσεις αυτή την εβδομάδα",
+      "publishing.about": "Δευτέρα: τα βήματα των πλάνων έκδοσης που λήγουν αυτή την εβδομάδα ή καθυστερούν.",
+      "publishing.text": "Ποια βήματα των τίτλων μου στο Publishing (και οι κάρτες Kanban τους) λήγουν αυτή την εβδομάδα ή καθυστερούν; Ανά τίτλο: το βήμα, η ημερομηνία του και τι το κρατά όταν φαίνεται. Το πολύ 10 γραμμές· κλείσε με το ένα βήμα που μετράει περισσότερο.",
+      "signatures.name": "Υπογραφές που περιμένουν",
+      "signatures.about": "Πέμπτη: αιτήματα υπογραφής του Scan PDF που περιμένουν πάνω από 7 μέρες ή λήγουν σύντομα.",
+      "signatures.text": "Ποια αιτήματα υπογραφής στο Scan PDF περιμένουν πάνω από 7 μέρες ή λήγουν μέσα σε 7 μέρες; Ανά αίτημα: το έγγραφο, ποιος μένει να υπογράψει, από πότε. Όταν βοηθά, γράψε μια σύντομη, ευγενική υπενθύμιση μόνο ως πρόχειρο· μη στείλεις τίποτα.",
+      "forms.name": "Νέες απαντήσεις φορμών",
+      "forms.about": "Παρασκευή: πόσες νέες απαντήσεις έχει κάθε φόρμα, χωρίς να διαβάζει τι έγραψαν.",
+      "forms.text": "Πόσες νέες απαντήσεις πήρε αυτή την εβδομάδα κάθε Φόρμα μου (μόνο αριθμοί, ποτέ τι έγραψαν); Γράψε τις φόρμες με νέες απαντήσεις, πρώτα όσες έχουν τις περισσότερες, και κλείσε με τη φόρμα που περιμένει περισσότερο καιρό να τη δω.",
+      "songs.name": "Δουλειές που δεν προχωρούν",
+      "songs.about": "Την 1η του μήνα: έργα του Studio και κάρτες έργων που δεν άλλαξαν 30 μέρες, με ένα επόμενο βήμα για το καθένα.",
+      "songs.text": "Ποια από τα έργα μου στο Studio και τις κάρτες Kanban των έργων μου δεν άλλαξαν 30 μέρες; Για καθένα μία γραμμή: τι είναι, πότε άλλαξε τελευταία φορά και ένα μικρό επόμενο βήμα. Το πολύ 10, πρώτα τα παλαιότερα.",
+      "newsletter.name": "Newsletter που έρχεται",
+      "newsletter.about": "Όταν ένα τεύχος σειράς του Newsletter βγαίνει μέσα σε 3 μέρες και το πρόχειρό του δεν είναι έτοιμο.",
+      "newsletter.text": "Ένα τεύχος του Newsletter μου βγαίνει μέσα σε 3 μέρες. Για καθένα: η σειρά και η ημερομηνία του, και αν το πρόχειρο είναι έτοιμο (θέμα, περιεχόμενο, λίστα). Όταν δεν είναι, πες τι λείπει και πρότεινε τρία θέματα· μην αλλάξεις και μη στείλεις τίποτα."
     }
   };
   var TEMPLATES = [
@@ -563,17 +693,27 @@
     { key: "owed", sched: {k: "week", dow: [1], h: 10, mi: 0}, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["invoices","crm","contacts"] },
     { key: "receipts", sched: {k: "file", dir: "/Drive/Scans", pat: "*"}, q: 1, mtok: 600000, tok: 60000, rounds: 8, apps: ["files","budget","invoices"] },
     { key: "meals", sched: {k: "week", dow: [5], h: 17, mi: 0}, mtok: 600000, tok: 80000, rounds: 10, apps: ["meals","todo","calendar"] },
-    { key: "birthdays", sched: {k: "week", dow: [1], h: 8, mi: 30}, q: 1, mtok: 400000, tok: 60000, rounds: 8, apps: ["contacts","calendar","todo"] },
+    { key: "birthdays", sched: {k: "week", dow: [1], h: 8, mi: 30}, w: {k: "agenda", apps: ["contacts"], days: 8}, q: 1, mtok: 400000, tok: 60000, rounds: 8, apps: ["contacts","calendar","todo"] },
     { key: "news", sched: {k: "day", h: 8, mi: 0}, mtok: 2000000, tok: 120000, rounds: 10, apps: ["feeds","music"] },
-    { key: "home", sched: {k: "day", h: 8, mi: 15}, q: 1, mtok: 1000000, tok: 60000, rounds: 8, apps: ["chores","plants","household","todo"] },
-    { key: "trip", sched: {k: "day", h: 19, mi: 0}, web: 1, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["travel","calendar","todo","files"] },
+    { key: "home", sched: {k: "day", h: 8, mi: 15}, w: {k: "agenda", apps: ["chores","plants","household"], days: 1}, q: 1, mtok: 1000000, tok: 60000, rounds: 8, apps: ["chores","plants","household","todo"] },
+    { key: "trip", sched: {k: "day", h: 19, mi: 0}, w: {k: "agenda", apps: ["travel"], days: 7}, web: 1, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["travel","calendar","todo","files"] },
     { key: "health", sched: {k: "week", dow: [0], h: 11, mi: 0}, q: 1, mtok: 400000, tok: 80000, rounds: 10, apps: ["automations","files"] },
     { key: "sales", sched: {k: "day", h: 22, mi: 0}, q: 1, mtok: 1000000, tok: 100000, rounds: 12, apps: ["shop","stock","invoices"] },
-    { key: "pattern", sched: {k: "month", dom: 1, h: 10, mi: 0}, prov: "local", local: 1, mtok: 400000, tok: 100000, rounds: 10, apps: ["mood","habits","water","fitness","health"] }
+    { key: "pattern", sched: {k: "month", dom: 1, h: 10, mi: 0}, prov: "local", local: 1, mtok: 400000, tok: 100000, rounds: 10, apps: ["mood","habits","water","fitness","health"] },
+    // Wave 2 (Chris 2026-12-27, proposals 17 and 21-28)
+    { key: "meeting", sched: {k: "hour", n: 1, mi: 30}, w: {k: "event", mins: 60}, mtok: 1000000, tok: 60000, rounds: 8, apps: ["calendar","contacts","crm","notes","kanban","invoices"] },
+    { key: "sound", sched: {k: "day", h: 9, mi: 0}, w: {k: "event", from: 2, days: 3, word: "{word}"}, mtok: 600000, tok: 80000, rounds: 10, apps: ["calendar","stock","notes","contacts","crm","invoices"] },
+    { key: "unbilled", sched: {k: "month", dom: 31, h: 17, mi: 0}, w: {k: "unbilled"}, q: 1, mtok: 400000, tok: 80000, rounds: 10, apps: ["timesheet","invoices","crm"] },
+    { key: "accountant", sched: {k: "month", dom: 20, h: 10, mi: 0, mon: [1, 4, 7, 10]}, mtok: 400000, tok: 120000, rounds: 12, apps: ["invoices","files"] },
+    { key: "publishing", sched: {k: "week", dow: [1], h: 9, mi: 30}, w: {k: "agenda", apps: ["publish"], days: 7}, q: 1, mtok: 400000, tok: 80000, rounds: 10, apps: ["publish","kanban"] },
+    { key: "signatures", sched: {k: "week", dow: [4], h: 9, mi: 30}, w: {k: "agenda", apps: ["scanpdf"], days: 7}, q: 1, mtok: 300000, tok: 50000, rounds: 8, apps: ["scanpdf"] },
+    { key: "forms", sched: {k: "week", dow: [5], h: 17, mi: 0}, w: {k: "agenda", apps: ["forms"], days: 7}, q: 1, mtok: 300000, tok: 50000, rounds: 8, apps: ["forms"] },
+    { key: "songs", sched: {k: "month", dom: 1, h: 11, mi: 0}, q: 1, mtok: 400000, tok: 80000, rounds: 10, apps: ["studio","kanban"] },
+    { key: "newsletter", sched: {k: "day", h: 9, mi: 15}, w: {k: "agenda", apps: ["newsletter"], days: 3}, q: 1, mtok: 400000, tok: 60000, rounds: 8, apps: ["newsletter"] }
   ];
   TEMPLATES.forEach(function (tp) {
-    ["name", "about", "text"].forEach(function (f) {
-      tp[f] = { en: TPL_STR.en[tp.key + "." + f], el: TPL_STR.el[tp.key + "." + f] };
+    ["name", "about", "text", "word"].forEach(function (f) {
+      if (TPL_STR.en[tp.key + "." + f] !== undefined) tp[f] = { en: TPL_STR.en[tp.key + "." + f], el: TPL_STR.el[tp.key + "." + f] };
     });
   });
   function templateKeys() { return TEMPLATES.map(function (x) { return x.key; }); }
@@ -624,8 +764,12 @@
     TEMPLATES.forEach(function (x) { if (x.key === key) tp = x; });
     if (!tp || !isId(id)) return null;
     var L = lang === "el" ? "el" : "en";
+    // "{word}": the label a check looks for, in the person's language
+    var word = tp.word ? tp.word[L] : "";
+    var w = tp.w ? JSON.parse(JSON.stringify(tp.w)) : null;
+    if (w && w.word === "{word}") w.word = word;
     return normRoutine({
-      id: id, m: stamp(now), at: stamp(now), name: tp.name[L], text: tp.text[L], sched: tp.sched,
+      id: id, m: stamp(now), at: stamp(now), name: tp.name[L], text: tp.text[L].replace(/\{word\}/g, word), sched: tp.sched, w: w,
       apps: tp.apps, web: tp.web ? 1 : 0, q: tp.q ? 1 : 0, prov: tp.prov || "", local: tp.local ? 1 : 0,
       rounds: tp.rounds || ROUNDS_DEF, tok: tp.tok || TOK_DEF, mtok: tp.mtok || 0, on: 0, tpl: tp.key
     });
@@ -639,7 +783,7 @@
     FILE_DAY_MAX: FILE_DAY_MAX, normDir: normDir, normRefs: normRefs, REFS_MAX: REFS_MAX, fits: fits, filesDue: filesDue,
     due: due, claim: claim, finish: finish, fileDone: fileDone,
     TOOLS: [TOOL_ASK, TOOL_NOTIFY], ASK_MAX: ASK_MAX, NOTE_MAX: NOTE_MAX, normAsk: normAsk, normNotify: normNotify, shouldStop: shouldStop, runPrompt: runPrompt,
-    wantsNotice: wantsNotice, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
+    wantsNotice: wantsNotice, normWhen: normWhen, whenMatch: whenMatch, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
     templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

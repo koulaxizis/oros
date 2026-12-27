@@ -291,11 +291,17 @@ A routine is a job the assistant does by itself on a schedule, like a colleague 
 - `Kanban board` and `column` (optional): a card that waits for you then has `To Kanban`, which opens Kanban's own new-card field filled in; you save it.
 
 ### Ready-made routines
-Fifteen routines are already in your list, switched off: Morning briefing, End of the day, Weekly review, Renewals and expiry dates, Spending check, Who owes me, Receipts in the Scans folder, Next week's meals, Birthdays and anniversaries, News digest, Home today, Before a trip, orOS check-up, Today's sales and My month's pattern. Turn on the ones you want with their switch, and change their time, apps and words with `Edit`; delete the ones you never want.
+Twenty-four routines are already in your list, switched off: Morning briefing, End of the day, Weekly review, Renewals and expiry dates, Spending check, Who owes me, Receipts in the Scans folder, Next week's meals, Birthdays and anniversaries, News digest, Home today, Before a trip, orOS check-up, Today's sales, My month's pattern, Ready for the meeting, Sound job in two days, Hours not invoiced yet, Pack for the accountant, Publishing this week, Signatures waiting, New form answers, Work standing still and Newsletter coming up. Turn on the ones you want with their switch, and change their time, apps and words with `Edit`; delete the ones you never want.
 - A routine you deleted does not come back. To put one back, or make a second one from the same template, press `From a template` in Routines.
 - Each one has a monthly token limit. The ones marked `Notify me only when something needs me` send no notice when all is fine: they tell you only when they leave a card for you, or when a run did not finish.
 - `My month's pattern` reads Mood, Habits, Water, Workouts and Health only with a model on your own computer, and only the apps you did not set to `Never`.
 - Nothing is changed by a routine: what it finds comes as cards you answer.
+
+### Run only when
+A routine can first look at your data on the device, without AI, and call the model only when there is something to do: `Run only when` in its editor, with `Today lists something from these apps`, `The Calendar has an event` (within some days, from some days on, or starting within some minutes, with a word or label) or `Timesheet has time not invoiced`. When the check finds nothing, the run is skipped and uses no tokens; its line says why. `Run now` always runs. The check reads only apps the routine may read.
+- `Ready for the meeting` runs every hour at half past and works only when an event starts within the hour.
+- `Sound job in two days` looks for the label `Sound`: change it to your own label (for example `Work`) in `Run only when`.
+- A month routine can run only in some months (`Pack for the accountant`: January, April, July and October).
 
 ### Which AI does the routines
 `AI service for routines` in Routines sets the service for every routine that does not name its own: `The assistant's own choice`, `Only my own devices and free services` (a model on your computer or in the browser, or a free service such as Groq; nothing is charged), or one service you have set up, grouped as on your own devices, free, or paid with your own key (Claude, ChatGPT and others). A routine's own `AI service` (`As set for all routines` by default) wins.

@@ -231,6 +231,21 @@
       "rt.tplAdd": "Use",
       "rt.tplHave": "Added already",
       "rt.f.quiet": "Notify me only when something needs me",
+      "rt.f.mons": "Only in these months (none ticked = every month)",
+      "rt.f.wk": "Run only when",
+      "rt.f.wkHint": "Checked on this device first, without AI: when it finds nothing, the run is skipped and uses no tokens. Run now always runs.",
+      "rt.wk.none": "Always (no check)",
+      "rt.wk.agenda": "Today lists something from these apps",
+      "rt.wk.event": "The Calendar has an event",
+      "rt.wk.unbilled": "Timesheet has time not invoiced",
+      "rt.wk.apps": "Apps it looks at",
+      "rt.wk.days": "Within this many days (1–31)",
+      "rt.wk.from": "Starting this many days from today (0 = today)",
+      "rt.wk.mins": "Starting within this many minutes (0 = any time on those days)",
+      "rt.wk.word": "With this word or label (empty = any)",
+      "rt.needWhenApp": "The check reads an app that is not ticked under Apps. Tick it there first.",
+      "rt.why.nothing": "its check found nothing to do",
+      "rt.whenOn": "only when there is something",
       "rt.pv": "AI service for routines",
       "rt.pv.hint": "Used by every routine that does not name its own service. A model on your own devices costs nothing and keeps your data with you; free services have daily limits; a paid service (Claude, ChatGPT…) is charged to your own key.",
       "rt.pv.auto": "The assistant's own choice",
@@ -1121,6 +1136,21 @@
       "rt.tplAdd": "Χρήση",
       "rt.tplHave": "Υπάρχει ήδη",
       "rt.f.quiet": "Ειδοποίησέ με μόνο όταν κάτι με χρειάζεται",
+      "rt.f.mons": "Μόνο αυτούς τους μήνες (κανένας = κάθε μήνα)",
+      "rt.f.wk": "Τρέχει μόνο όταν",
+      "rt.f.wkHint": "Ελέγχεται πρώτα σε αυτή τη συσκευή, χωρίς AI: όταν δεν βρει τίποτα, η εκτέλεση παραλείπεται και δεν ξοδεύει tokens. Το «Τρέξε τώρα» τρέχει πάντα.",
+      "rt.wk.none": "Πάντα (χωρίς έλεγχο)",
+      "rt.wk.agenda": "Το Σήμερα δείχνει κάτι από αυτές τις εφαρμογές",
+      "rt.wk.event": "Το Ημερολόγιο έχει γεγονός",
+      "rt.wk.unbilled": "Οι Ώρες εργασίας έχουν ώρες χωρίς τιμολόγιο",
+      "rt.wk.apps": "Εφαρμογές που κοιτάζει",
+      "rt.wk.days": "Μέσα σε τόσες μέρες (1–31)",
+      "rt.wk.from": "Από τόσες μέρες μετά από σήμερα (0 = σήμερα)",
+      "rt.wk.mins": "Ξεκινά μέσα σε τόσα λεπτά (0 = οποιαδήποτε ώρα εκείνες τις μέρες)",
+      "rt.wk.word": "Με αυτή τη λέξη ή ετικέτα (κενό = οποιοδήποτε)",
+      "rt.needWhenApp": "Ο έλεγχος διαβάζει εφαρμογή που δεν είναι επιλεγμένη στις Εφαρμογές. Επίλεξέ την πρώτα εκεί.",
+      "rt.why.nothing": "ο έλεγχός της δεν βρήκε κάτι να κάνει",
+      "rt.whenOn": "μόνο όταν υπάρχει κάτι",
       "rt.pv": "Υπηρεσία AI για τις ρουτίνες",
       "rt.pv.hint": "Τη χρησιμοποιεί κάθε ρουτίνα που δεν ορίζει δική της. Ένα μοντέλο στις δικές σου συσκευές δεν κοστίζει τίποτα και τα δεδομένα μένουν σε σένα· οι δωρεάν υπηρεσίες έχουν ημερήσια όρια· μια πληρωμένη (Claude, ChatGPT…) χρεώνεται στο δικό σου κλειδί.",
       "rt.pv.auto": "Η επιλογή του βοηθού",
@@ -14092,9 +14122,13 @@
     try { return new Date(2026, 10, 1 + ((d - 0 + 7) % 7)).toLocaleDateString(loc(), { weekday: "short" }); }   // 1 Nov 2026 is a Sunday
     catch (e) { return String(d); }
   }
+  function rtMonName(m) {
+    try { return new Date(2026, m - 1, 15).toLocaleDateString(loc(), { month: "short" }); }
+    catch (e) { return String(m); }
+  }
   function rtSchedText(s) {
     if (s.k === "week") return t("rt.s.week", { days: s.dow.map(rtDayName).join(", "), time: rtTime(s.h, s.mi) });
-    if (s.k === "month") return t("rt.s.month", { d: s.dom, time: rtTime(s.h, s.mi) });
+    if (s.k === "month") return t("rt.s.month", { d: s.dom, time: rtTime(s.h, s.mi) }) + (s.mon ? " (" + s.mon.map(rtMonName).join(", ") + ")" : "");
     if (s.k === "hour") return t("rt.s.hour", { n: s.n, mi: (s.mi < 10 ? "0" : "") + s.mi });
     if (s.k === "file") return t("rt.s.file", { pat: s.pat, dir: s.dir });
     return t("rt.s.day", { time: rtTime(s.h, s.mi) });
@@ -14117,6 +14151,7 @@
     else if (run.st === "skip") parts.push(t("rt.lastSkip", { when: rtWhen(run.at), why: rtWhy(run.why) }));
     else if (run.at) parts.push(t("rt.lastOk", { when: rtWhen(run.at) }));
     else parts.push(t("rt.never"));
+    if (r.w) parts.push(t("rt.whenOn"));   // RT-WHEN
     if (r.mtok) parts.push(t("rt.month", { n: fmtNum(RT.monthUsed(run, now)), max: fmtNum(r.mtok) }));   // AH-10
     var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) : 0;
     if (nx) parts.push(t("rt.next", { when: rtWhen(nx) }));
@@ -14368,7 +14403,7 @@
     var timeBox = el("div", "rt-when");
     dlg.appendChild(timeBox);
     var time = input("time", rtTime(s.h != null ? s.h : 8, s.mi != null ? s.mi : 0));
-    var dows = [], dom = input("number", s.dom || 1), hrs = input("number", s.n || 6), min = input("number", s.mi || 0);
+    var dows = [], mons = [], dom = input("number", s.dom || 1), hrs = input("number", s.n || 6), min = input("number", s.mi || 0);
     dom.min = 1; dom.max = 31; hrs.min = 1; hrs.max = 24; min.min = 0; min.max = 59;
     var dir = input("text", s.dir || ""), pat = input("text", s.pat || "*");
     dir.placeholder = "Claude/…";
@@ -14392,7 +14427,23 @@
         });
         timeBox.appendChild(days);
       }
-      if (k === "month") add("rt-dom", t("rt.f.dom"), dom);
+      if (k === "month") {
+        add("rt-dom", t("rt.f.dom"), dom);
+        // RT-WHEN: only in some months (a quarter's, a season's)
+        timeBox.appendChild(el("div", "dlg-lbl", t("rt.f.mons")));
+        var mb = el("div", "rt-days");
+        mons = [];
+        for (var mo = 1; mo <= 12; mo++) {
+          var ml = el("label", "rt-day"), mc = el("input");
+          mc.type = "checkbox"; mc.value = String(mo);
+          mc.checked = (s.mon || []).indexOf(mo) >= 0;
+          mons.push(mc);
+          ml.appendChild(mc);
+          ml.appendChild(el("span", "", rtMonName(mo)));
+          mb.appendChild(ml);
+        }
+        timeBox.appendChild(mb);
+      }
       if (k === "day" || k === "week" || k === "month") add("rt-time", t("rt.f.time"), time);
       if (k === "hour") { add("rt-hrs", t("rt.f.hours"), hrs); add("rt-min", t("rt.f.min"), min); }
       if (k === "file") { add("rt-dir", t("rt.f.dir"), dir); add("rt-pat", t("rt.f.pat"), pat); }
@@ -14415,6 +14466,47 @@
       appBox.appendChild(l);
     });
     dlg.appendChild(appBox);
+    // RT-WHEN: "Run only when", a check on the device with no AI
+    var w0 = r.w || {};
+    var wk = field("rt-wk", t("rt.f.wk"), el("select", "dlg-input"));
+    ["", "agenda", "event", "unbilled"].forEach(function (k) {
+      var o = el("option", "", t(k ? "rt.wk." + k : "rt.wk.none"));
+      o.value = k;
+      wk.appendChild(o);
+    });
+    wk.value = w0.k || "";
+    dlg.appendChild(el("p", "hint", t("rt.f.wkHint")));
+    var wBox = el("div", "rt-when");
+    dlg.appendChild(wBox);
+    var wDays = input("number", w0.days || 1), wFrom = input("number", w0.from || 0), wMins = input("number", w0.mins || 0), wWord = input("text", w0.word || "");
+    wDays.min = 1; wDays.max = 31; wFrom.min = 0; wFrom.max = 30; wMins.min = 0; wMins.max = 1440; wMins.step = 15; wWord.maxLength = 60;
+    var wAppCbs = [];
+    function drawWk() {
+      wBox.textContent = "";
+      var k = wk.value;
+      function add(id, lbl, node) { label(wBox, id, lbl); node.id = id; wBox.appendChild(node); }
+      if (!k || k === "unbilled") return;
+      if (k === "agenda") {
+        wBox.appendChild(el("div", "dlg-lbl", t("rt.wk.apps")));
+        var ab = el("div", "rt-apps"), ag = agendaIds();
+        wAppCbs = [];
+        appList().filter(function (a) { return ag.indexOf(a.id) >= 0 && !RT_NEVER[a.id] && !C.NEVER_APPS[a.id]; }).forEach(function (a) {
+          var l = el("label", "rt-app"), cb = el("input");
+          cb.type = "checkbox"; cb.value = a.id;
+          cb.checked = (w0.apps || []).indexOf(a.id) >= 0;
+          wAppCbs.push(cb);
+          l.appendChild(cb);
+          l.appendChild(el("span", "", a.name));
+          ab.appendChild(l);
+        });
+        wBox.appendChild(ab);
+      }
+      add("rt-wdays", t("rt.wk.days"), wDays);
+      if (k === "event") { add("rt-wfrom", t("rt.wk.from"), wFrom); add("rt-wmins", t("rt.wk.mins"), wMins); }
+      add("rt-wword", t("rt.wk.word"), wWord);
+    }
+    wk.addEventListener("change", drawWk);
+    drawWk();
     var web = r.web, local = r.local, on = r.on;
     checkbox(dlg, "rt-web", t("rt.f.web"), !!web, function (v) { web = v ? 1 : 0; });
     var gh = r.gh;
@@ -14457,7 +14549,10 @@
       var k = kind.value, tm = /^(\d{1,2}):(\d{2})/.exec(time.value || "") || [0, 8, 0];
       var sched = { k: k, h: +tm[1], mi: +tm[2] };
       if (k === "week") sched.dow = dows.filter(function (c) { return c.checked; }).map(function (c) { return +c.value; });
-      if (k === "month") sched.dom = +dom.value;
+      if (k === "month") {
+        sched.dom = +dom.value;
+        sched.mon = mons.filter(function (c) { return c.checked; }).map(function (c) { return +c.value; });
+      }
       if (k === "hour") { sched.n = +hrs.value; sched.mi = +min.value; }
       if (k === "file") { sched.dir = dir.value; sched.pat = pat.value; }
       var next = RT.normRoutine({
@@ -14467,9 +14562,12 @@
         prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
         cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0,
-        q: quiet ? 1 : 0, tpl: r.tpl
+        q: quiet ? 1 : 0, tpl: r.tpl,
+        w: wk.value ? { k: wk.value, apps: wAppCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
+                        days: +wDays.value, from: wk.value === "event" ? +wFrom.value : 0, mins: wk.value === "event" ? +wMins.value : 0, word: wWord.value } : null
       });
       if (!next) { showToast(t("rt.needName")); name.focus(); return; }
+      if (wk.value && !next.w) { showToast(t("rt.needWhenApp")); wk.focus(); return; }
       if (!next.text && !next.file) { showToast(t("rt.needWhat")); text.focus(); return; }
       if (next.sched.k === "file" && !next.sched.dir) { showToast(t("rt.needDir")); return; }
       // A routine edited after failing in a row starts afresh.
@@ -14615,6 +14713,18 @@
           resolve({ ok: false, why: "month" });
           return;
         }
+      }
+      // RT-WHEN: "Run only when": look on the device first, no AI (a
+      // scheduled or Automations run; Run now and file runs always run)
+      var pre = !job.manual && !job.file && r.w ? rtWhenOk(r, now) : Promise.resolve(true);
+      pre.then(function (ok) {
+      if (!job.manual) {
+        if (!ok) {
+          data.rr[job.id] = RT.skip(run, now, "nothing");
+          saveData();
+          resolve({ ok: false, why: "nothing" });
+          return;
+        }
         data.rr[job.id] = run;
         saveData();
       }
@@ -14651,7 +14761,46 @@
         if (rtCtx) { rtEnd(rtCtx.c); return; }
         resolve({ ok: false, why: "error" });
       });
+      });
     });
+  }
+  // RT-WHEN: what the routine's check reads on this device, as rows
+  // { date, time, title, text, label, more }; null when it cannot tell
+  // (Today is not in this window, Sensitive work hides it, an error),
+  // and then the routine runs as before.
+  function rtWhenRows(w) {
+    var T = shell() && shell().orosToday;
+    if (!T || !w) return Promise.resolve(null);
+    try {
+      if (w.k === "event") {
+        if (typeof T.nextEvents !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.nextEvents(Math.min(60, w.days + 1))).then(function (l) {
+          if (!Array.isArray(l)) return null;
+          return l.map(function (x) { return { date: x.date, time: x.start, title: x.title, text: [x.place, x.note].join(" "), label: x.label }; });
+        });
+      }
+      if (w.k === "unbilled") {
+        if (typeof T.unbilled !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.unbilled()).then(function (u) {
+          if (u === null) return [];                       // Timesheet is off: nothing to invoice
+          if (!u || !Array.isArray(u.rows)) return null;   // Sensitive work: cannot tell
+          return u.rows.map(function (x) { return { title: String(x.name || "") }; });
+        });
+      }
+      if (typeof T.agenda !== "function") return Promise.resolve(null);
+      return Promise.all(w.apps.map(function (id) { return Promise.resolve(T.agenda(id, w.days)); })).then(function (all) {
+        var rows = [];
+        all.forEach(function (l) {
+          (Array.isArray(l) ? l : []).forEach(function (x) {
+            if (x && typeof x.title === "string") rows.push({ date: x.due, time: x.time, title: x.title, text: x.text, more: x.more });
+          });
+        });
+        return rows;
+      });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function rtWhenOk(r, now) {
+    return rtWhenRows(r.w).then(function (rows) { return RT.whenMatch(r.w, rows, now); }, function () { return true; });
   }
   // AH-2 (wave 3): ask_owner leaves a card that waits for the owner;
   // notify_owner sends a notice now (NOTE_MAX a run).

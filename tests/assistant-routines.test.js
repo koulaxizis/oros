@@ -256,11 +256,11 @@ test("wave 4: wiring (newest report, To Kanban opens Kanban's own form, Pause al
 
 // RT-START (Chris 2026-12-27): ready-made routines, defaults, quiet notices,
 // the AI service for all routines.
-test("RT-START: 15 templates, both languages, all off, valid", function () {
+test("RT-START: 24 templates, both languages, all off, valid", function () {
   var R = require("../assistant/routines.js");
-  assert.strictEqual(R.TEMPLATES.length, 15);
+  assert.strictEqual(R.TEMPLATES.length, 24);
   var keys = R.templateKeys();
-  assert.strictEqual(new Set(keys).size, 15);
+  assert.strictEqual(new Set(keys).size, 24);
   R.TEMPLATES.forEach(function (tp) {
     ["en", "el"].forEach(function (L) {
       assert.ok(tp.name[L] && tp.about[L] && tp.text[L], tp.key + " " + L);
@@ -271,6 +271,9 @@ test("RT-START: 15 templates, both languages, all off, valid", function () {
       assert.strictEqual(r.name, tp.name[L]);
       assert.ok(r.mtok > 0, tp.key + " has a monthly limit");
       assert.ok(r.apps.every(function (a) { return !R.NEVER[a]; }));
+      assert.ok(r.text.indexOf("{word}") < 0, tp.key + " fills {word}");
+      // a template's check reads only apps the routine may read, and is kept
+      if (tp.w) assert.ok(r.w && r.w.k === tp.w.k, tp.key + " keeps its check");
     });
   });
   assert.strictEqual(R.fromTemplate("nope", "en", "rabcdefg", 1), null);
@@ -284,8 +287,8 @@ test("RT-START: defaults go in once per person and a deleted one stays gone", fu
   var R = require("../assistant/routines.js");
   var C = require("../assistant/core.js");
   var s = R.seedTemplates({}, null, "el", 1000);
-  assert.strictEqual(s.added, 15);
-  assert.strictEqual(s.rs.keys.length, 15);
+  assert.strictEqual(s.added, 24);
+  assert.strictEqual(s.rs.keys.length, 24);
   Object.keys(s.rt).forEach(function (id) { assert.strictEqual(s.rt[id].on, 0); assert.strictEqual(s.rt[id].m, 1); });
   // the person deletes one and turns another on
   var rt = JSON.parse(JSON.stringify(s.rt)), now = Date.now();
@@ -296,7 +299,7 @@ test("RT-START: defaults go in once per person and a deleted one stays gone", fu
   var merged = C.mergeAssist({ rt: rt, rs: s.rs }, { rt: other.rt, rs: other.rs });
   assert.ok(merged.rt.rtplmorning.del, "the deletion wins");
   assert.strictEqual(merged.rt.rtplweek.on, 1, "the person's change wins");
-  assert.strictEqual(merged.rs.keys.length, 15);
+  assert.strictEqual(merged.rs.keys.length, 24);
   var again = R.seedTemplates(merged.rt, merged.rs, "el", 9000);
   assert.strictEqual(again.added, 0);
   assert.ok(again.rt.rtplmorning.del);
@@ -328,4 +331,76 @@ test("RT-START: the AI service for all routines syncs, newer wins", function () 
   assert.strictEqual(R.normRpv({ m: 3, prov: "<x>" }).prov, "");
   var m = C.mergeAssist({ rpv: { m: 5, prov: "groq" } }, { rpv: { m: 9, prov: "free" } });
   assert.strictEqual(m.rpv.prov, "free");
+});
+
+// RT-WHEN (wave 2, Chris 2026-12-27): "Run only when", a check on the
+// device with no AI; quarter months; the wave 2 templates.
+test("RT-WHEN: a check reads only the routine's apps and is cleaned", function () {
+  assert.strictEqual(R.normWhen({ k: "agenda", apps: ["contacts"] }, ["calendar"]), null);
+  assert.strictEqual(R.normWhen({ k: "agenda", apps: ["mail", "passwords"] }, ["mail", "passwords"]), null);
+  assert.deepStrictEqual(R.normWhen({ k: "agenda", apps: ["contacts", "todo"], days: 9, word: "  x  " }, ["contacts"]),
+    { k: "agenda", apps: ["contacts"], days: 9, word: "x" });
+  assert.strictEqual(R.normWhen({ k: "event" }, ["todo"]), null);
+  assert.strictEqual(R.normWhen({ k: "unbilled" }, ["invoices"]), null);
+  assert.deepStrictEqual(R.normWhen({ k: "unbilled", days: 5 }, ["timesheet"]), { k: "unbilled" });
+  assert.strictEqual(R.normWhen({ k: "eval", code: "x" }, ["calendar"]), null);
+  var e = R.normWhen({ k: "event", mins: 60, from: 9 }, ["calendar"]);
+  assert.deepStrictEqual(e, { k: "event", days: 2, mins: 60, from: 1 });
+  // kept on the routine only when it is valid
+  var r = R.normRoutine({ id: "rabc1234", name: "x", apps: ["calendar"], w: { k: "event", days: 3 } });
+  assert.deepStrictEqual(r.w, { k: "event", days: 3 });
+  assert.ok(!("w" in R.normRoutine({ id: "rabc1234", name: "x", apps: ["todo"], w: { k: "event" } })));
+});
+
+test("RT-WHEN: what counts as something to do", function () {
+  var now = new Date(2026, 11, 27, 9, 30).getTime();
+  var soon = R.normWhen({ k: "event", mins: 60 }, ["calendar"]);
+  assert.strictEqual(R.whenMatch(soon, [{ date: "2026-12-27", time: "10:00", title: "Client" }], now), true);
+  assert.strictEqual(R.whenMatch(soon, [{ date: "2026-12-27", time: "10:31", title: "Client" }], now), false);
+  assert.strictEqual(R.whenMatch(soon, [{ date: "2026-12-27", time: "09:30", title: "Started" }], now), false);
+  assert.strictEqual(R.whenMatch(soon, [{ date: "2026-12-27", title: "All day" }], now), false);
+  // two days on, with a label, accents and case left out
+  var job = R.normWhen({ k: "event", from: 2, days: 3, word: "Ήχος" }, ["calendar"]);
+  assert.strictEqual(R.whenMatch(job, [{ date: "2026-12-29", title: "Γάμος", label: "ΗΧΟΣ" }], now), true);
+  assert.strictEqual(R.whenMatch(job, [{ date: "2026-12-28", title: "Γάμος", label: "Ήχος" }], now), false);
+  assert.strictEqual(R.whenMatch(job, [{ date: "2026-12-29", title: "Γάμος", label: "Work" }], now), false);
+  // agenda rows: undated and late rows count, later ones do not
+  var ag = R.normWhen({ k: "agenda", apps: ["contacts"], days: 8 }, ["contacts"]);
+  assert.strictEqual(R.whenMatch(ag, [], now), false);
+  assert.strictEqual(R.whenMatch(ag, [{ title: "Sign" }], now), true);
+  assert.strictEqual(R.whenMatch(ag, [{ date: "2027-01-04", title: "Birthday" }], now), false);
+  assert.strictEqual(R.whenMatch(ag, [{ date: "2027-01-03", title: "Birthday" }], now), true);
+  // cannot tell: the routine runs as before
+  assert.strictEqual(R.whenMatch(ag, null, now), true);
+  assert.strictEqual(R.whenMatch(null, [], now), true);
+});
+
+test("RT-WHEN: a month routine can run only in some months", function () {
+  var s = R.normSched({ k: "month", dom: 20, h: 10, mi: 0, mon: [10, 1, 4, 7, 4, 13] });
+  assert.deepStrictEqual(s.mon, [1, 4, 7, 10]);
+  assert.ok(!("mon" in R.normSched({ k: "month", dom: 1, mon: [1,2,3,4,5,6,7,8,9,10,11,12] })));
+  assert.strictEqual(R.lastOcc(s, new Date(2027, 2, 25, 12).getTime()), 0);          // March: none within 40 days
+  assert.strictEqual(R.lastOcc(s, new Date(2027, 3, 21, 12).getTime()), new Date(2027, 3, 20, 10, 0).getTime());
+  assert.strictEqual(R.nextOcc(s, new Date(2027, 3, 1).getTime()), new Date(2027, 3, 20, 10, 0).getTime());
+});
+
+test("RT-WHEN: wave 2 templates say what Chris approved", function () {
+  var m = R.fromTemplate("meeting", "en", "rtplmeeting", 1);
+  assert.strictEqual(m.sched.k, "hour");
+  assert.deepStrictEqual(m.w, { k: "event", days: 2, mins: 60 });
+  var el = R.fromTemplate("sound", "el", "rtplsound", 1), en = R.fromTemplate("sound", "en", "rtplsound", 1);
+  assert.strictEqual(el.w.word, "Ήχος");
+  assert.strictEqual(en.w.word, "Sound");
+  assert.ok(el.text.indexOf("«Ήχος»") >= 0);
+  assert.strictEqual(R.fromTemplate("unbilled", "en", "rtplunbilled", 1).w.k, "unbilled");
+  assert.deepStrictEqual(R.fromTemplate("accountant", "en", "rtplaccountant", 1).sched.mon, [1, 4, 7, 10]);
+  ["meeting", "sound", "unbilled", "accountant", "publishing", "signatures", "forms", "songs", "newsletter"].forEach(function (k) {
+    var r = R.fromTemplate(k, "en", R.templateId(k), 1);
+    assert.strictEqual(r.on, 0, k);
+    assert.ok(r.apps.indexOf("mail") < 0 && r.apps.indexOf("passwords") < 0, k);
+  });
+  // drafts only, nothing sent
+  ["unbilled", "signatures", "newsletter", "accountant"].forEach(function (k) {
+    assert.ok(/send|issue/i.test(R.fromTemplate(k, "en", R.templateId(k), 1).text), k + " says it sends nothing");
+  });
 });
