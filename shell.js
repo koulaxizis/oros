@@ -3601,6 +3601,86 @@
     ctcrmTimer = setTimeout(function () { try { if (enginesMayRun()) contactCrmSync(); } catch (err) {} }, 1500);
   });
 
+  // CD-1 — creator details from the Author Portal (Revenue Splitter
+  // 1.31). The CRM app pulls the requests and keeps its own part; when
+  // the person presses Apply it asks the shell to write Contacts and
+  // Newsletter here, on their stored copies (the apps may be closed),
+  // each by its own rules (crm/contactsync.js OrosCrmDetails: the same
+  // file CRM runs; Contacts' field stamps; Newsletter's normalize). An
+  // app never opened on this device takes the cloud's copy first
+  // (SY-CA); with no copy at all nothing is created (the cloud may hold
+  // data this device has not seen). An open app re-reads its copy.
+  // o: { contact, create: { given, family } | null, fields, email,
+  // name, list, now } → { ct, changed, nl, lists, list }
+  //   ct: ok | same | noapp | gone | none | err
+  //   nl: OrosCrmDetails.nlPlan's res | noapp | err
+  var NL_DATA_KEY = "oros-newsletter-data";
+  function cdRead(k) {
+    var raw = null;
+    try {
+      raw = localStorage.getItem(k);
+      if (raw === null && window.orosSync && typeof window.orosSync.carryAdopt === "function" && window.orosSync.carryAdopt(k)) raw = localStorage.getItem(k);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function cdWrite(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return false; }
+    try { if (window.orosSync && typeof window.orosSync.adoptKey === "function") window.orosSync.adoptKey(k); } catch (e) {}
+    return true;
+  }
+  function creatorDetailsApply(o) {
+    var D = window.OrosCrmDetails, MG = window.OrosContactsMerge, NC = window.OrosNewsletterCore;
+    var out = { ct: "none", changed: [], nl: "none", lists: [], list: "" };
+    if (!D || !o || typeof o !== "object") { out.ct = "err"; return out; }
+    var now = typeof o.now === "number" && o.now > 0 ? o.now : Date.now(), fields = o.fields && typeof o.fields === "object" ? o.fields : {};
+    var parts = D.split(fields), email = typeof o.email === "string" ? o.email : "", wrote = false;
+    var wantCt = Object.keys(parts.ct).length > 0 || !!o.create;
+    var ctd = wantCt || parts.nl === "yes" ? cdRead(CT_DATA_KEY) : null, ct = null;
+    if (ctd && Array.isArray(ctd.contacts) && typeof o.contact === "string") {
+      ctd.contacts.forEach(function (c) { if (c && c.id === o.contact) ct = c; });
+    }
+    if (wantCt) {
+      if (!MG) out.ct = "err";
+      else if (!ctd || !Array.isArray(ctd.contacts)) out.ct = "noapp";
+      else if (!ct && !(o.create && typeof o.contact === "string" && /^[A-Za-z0-9_.:-]{1,80}$/.test(o.contact))) out.ct = "gone";
+      else if (!ct && (Array.isArray(ctd.deleted) ? ctd.deleted : []).some(function (x) { return x && x.id === o.contact; })) out.ct = "gone";
+      else {
+        var fresh = !ct, prev = fresh ? null : JSON.parse(JSON.stringify(ct));
+        if (fresh) { ct = D.newContact(o.contact, o.create.given, o.create.family, now); ctd.contacts.push(ct); }
+        out.changed = D.contactPatch(ct, fields);
+        if (fresh || out.changed.length) {
+          MG.restamp(prev, ct, now);
+          if (cdWrite(CT_DATA_KEY, ctd)) { out.ct = "ok"; wrote = true; ctcrmReload("contacts"); }
+          else out.ct = "err";
+        } else out.ct = "same";
+      }
+    }
+    if (parts.nl === "yes" || parts.nl === "no") {
+      if (ct && Array.isArray(ct.emails) && ct.emails[0] && typeof ct.emails[0].v === "string" && ct.emails[0].v) email = ct.emails[0].v;
+      var nraw = NC ? cdRead(NL_DATA_KEY) : null;
+      if (!NC) out.nl = "err";
+      else if (!nraw) out.nl = "noapp";
+      else {
+        var r = D.nlPlan(NC, nraw, { want: parts.nl, email: email, name: o.name, list: o.list, now: now });
+        out.nl = r.res; out.lists = r.lists; out.list = r.list || "";
+        if (r.data) {
+          if (cdWrite(NL_DATA_KEY, r.data)) { wrote = true; ctcrmReload("newsletter"); }
+          else out.nl = "err";
+        }
+      }
+    }
+    if (wrote && window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+    return out;
+  }
+  // CRM's prefill reads the linked contacts (read only)
+  function creatorDetailsContacts(ids) {
+    var ctd = cdRead(CT_DATA_KEY), out = {};
+    if (!ctd || !Array.isArray(ctd.contacts) || !Array.isArray(ids)) return out;
+    ctd.contacts.forEach(function (c) { if (c && ids.indexOf(c.id) >= 0) out[c.id] = JSON.parse(JSON.stringify(c)); });
+    return out;
+  }
+  window.orosCreatorDetails = { apply: creatorDetailsApply, contacts: creatorDetailsContacts };
+
   // Contacts — keep in touch. Reads "oros-contacts-data" directly
   // (works with the app CLOSED) and asks contacts/keep.js (loaded by
   // index.html, the SAME file the app runs) who is due. Off by

@@ -260,6 +260,66 @@
       "pf.send": "Send",
       "pf.defBio": "Your page has been updated. Thank you!",
       "pf.defCopies": "Your author copies are on their way.",
+      "dt.fup": "Check the details {n} sent from the Author Portal",
+      "dt.head": "Sent new details from the Author Portal (a proposal until you apply it):",
+      "dt.cleared": "(cleared)",
+      "dt.pay": "The payment details changed.",
+      "dt.toast": "Creator details from the Author Portal: {n} (in Agenda)",
+      "dt.left": "Details requests for a beneficiary no partner here is linked to:",
+      "dt.noWrite": "{shop} refused the contracts key, so the details requests could not be marked. Replace the key in Settings › Connected services.",
+      "dt.view": "Check the details",
+      "dt.dlgT": "Details from the Author Portal",
+      "dt.loading": "Reading the request from the shop…",
+      "dt.gone": "This request is no longer waiting on the shop (it was applied or declined there), or the shop could not be reached right now.",
+      "dt.colNow": "In orOS now", "dt.colNew": "New",
+      "dt.to.ct": "Goes to Contacts (the birthday also shows in Calendar, on your devices only)",
+      "dt.to.crm": "Goes to CRM (hidden values stay masked on the card)",
+      "dt.to.nl": "Goes to Newsletter",
+      "dt.show": "Show hidden values", "dt.hide": "Hide values",
+      "dt.empty": "—",
+      "dt.nlList": "Newsletter list",
+      "dt.nlPick": "Choose a list",
+      "dt.reply": "Reply to the creator (up to 500 characters)",
+      "dt.defApply": "Thank you, your details are updated.",
+      "dt.hint": "Apply writes the new details in orOS, and the shop then keeps them in the portal. Decline changes nothing; the creator reads your reply.",
+      "dt.apply": "Apply", "dt.decline": "Decline", "dt.later": "Later",
+      "dt.ansDone": "Details from the Author Portal applied.",
+      "dt.ansDecl": "Details from the Author Portal declined.",
+      "dt.noShell": "Contacts and Newsletter are updated only with CRM open inside orOS; here only CRM changes.",
+      "dt.res.crm": "CRM updated",
+      "dt.res.ct.ok": "Contacts updated", "dt.res.ct.same": "Contacts already had them", "dt.res.ct.noapp": "Contacts not updated: open Contacts once on this device first",
+      "dt.res.ct.gone": "Contacts not updated: the linked contact was deleted", "dt.res.ct.err": "Contacts could not be saved",
+      "dt.res.nl.sub": "Newsletter: subscribed", "dt.res.nl.again": "Newsletter: back on the list", "dt.res.nl.unsub": "Newsletter: unsubscribed",
+      "dt.res.nl.same": "Newsletter: nothing to change", "dt.res.nl.nolist": "Newsletter: no list chosen, nothing changed",
+      "dt.res.nl.noemail": "Newsletter: this partner has no e-mail, nothing changed",
+      "dt.res.nl.left": "Newsletter: the address bounced or complained earlier, so it was not added",
+      "dt.res.nl.supp": "Newsletter: the address was deleted for good earlier, so it was not added",
+      "dt.res.nl.noapp": "Newsletter not updated: open Newsletter once on this device first", "dt.res.nl.err": "Newsletter could not be saved",
+      "dt.cdSec": "Details from the Author Portal",
+      "dt.grp.who": "Person", "dt.grp.addr": "Address", "dt.grp.phone": "Phones", "dt.grp.tax": "Tax", "dt.grp.pay": "Payment",
+      "dt.grp.reg": "Registries", "dt.grp.social": "Social and website", "dt.grp.nl": "Newsletter",
+      "dt.pm.iban": "Bank transfer (IBAN)", "dt.pm.iris": "IRIS", "dt.pm.other": "Other",
+      "dt.nl.yes": "Yes", "dt.nl.no": "No",
+      "dtf.birth_date": "Date of birth", "dtf.first_name": "First name", "dtf.last_name": "Last name", "dtf.father_name": "Father's name",
+      "dtf.street": "Street and number", "dtf.city": "City", "dtf.area": "Area", "dtf.postcode": "Postcode",
+      "dtf.phone_land": "Landline", "dtf.phone_mobile": "Mobile", "dtf.viber": "Viber", "dtf.occupation": "Occupation",
+      "dtf.afm": "Tax number (ΑΦΜ)", "dtf.doy": "Tax office (ΔΟΥ)", "dtf.pay_method": "Payment method", "dtf.iban": "IBAN",
+      "dtf.bank": "Bank", "dtf.iban_holder": "Account holder", "dtf.iris": "IRIS", "dtf.pay_note": "Payment note",
+      "dtf.reg_nlg": "National Library of Greece", "dtf.reg_biblionet": "Biblionet", "dtf.reg_osdel": "OSDEL", "dtf.reg_goodreads": "Goodreads",
+      "dtf.facebook": "Facebook", "dtf.instagram": "Instagram", "dtf.tiktok": "TikTok", "dtf.youtube": "YouTube", "dtf.spotify": "Spotify",
+      "dtf.other_social": "Other social network", "dtf.website": "Website", "dtf.newsletter": "Newsletter",
+      "dt.preT": "Fill the portal's forms from orOS",
+      "dt.preHint": "Sends what orOS knows about each linked creator (name, address, phones, tax and payment details, registries, links), so their form in the Author Portal starts filled in. Check first: nothing is saved then.",
+      "dt.preOver": "Also replace what creators already filled in",
+      "dt.preCheck": "Check (nothing is saved)",
+      "dt.preSend": "Fill the forms",
+      "dt.preN": "Creators with details to send: {n}",
+      "dt.preNone": "No linked creator has details in orOS yet.",
+      "dt.preAsk": "Send the details of {n} creators to {shop}? They will see them in the Author Portal.",
+      "dt.preDone": "{shop} saved the details: {r}",
+      "dt.preDry": "{shop} would save: {r}",
+      "dt.preErr": "{shop} did not take the details.",
+      "dt.preOld": "{shop} has no details forms yet (Revenue Splitter before 1.31).",
       "pf.ansDone": "Answer in the Author Portal (done):",
       "pf.ansDecl": "Answer in the Author Portal (declined):",
       "pf.view": "See the request",
@@ -603,6 +663,66 @@
       "pf.send": "Αποστολή",
       "pf.defBio": "Η σελίδα σου ενημερώθηκε. Ευχαριστούμε!",
       "pf.defCopies": "Τα αντίτυπά σου ετοιμάζονται και έρχονται.",
+      "dt.fup": "Έλεγξε τα στοιχεία που έστειλε {n} από το Author Portal",
+      "dt.head": "Έστειλε νέα στοιχεία από το Author Portal (πρόταση μέχρι να την εφαρμόσεις):",
+      "dt.cleared": "(διαγράφηκε)",
+      "dt.pay": "Άλλαξαν τα στοιχεία πληρωμής.",
+      "dt.toast": "Στοιχεία δημιουργών από το Author Portal: {n} (στην Ατζέντα)",
+      "dt.left": "Αιτήματα στοιχείων για δικαιούχο που δεν είναι συνδεδεμένος με κανέναν συνεργάτη εδώ:",
+      "dt.noWrite": "Το {shop} δεν δέχτηκε το κλειδί συμφωνητικών, οπότε τα αιτήματα στοιχείων δεν σημειώθηκαν. Άλλαξε το κλειδί στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.",
+      "dt.view": "Έλεγχος στοιχείων",
+      "dt.dlgT": "Στοιχεία από το Author Portal",
+      "dt.loading": "Διαβάζω το αίτημα από το κατάστημα…",
+      "dt.gone": "Το αίτημα δεν περιμένει πια στο κατάστημα (εφαρμόστηκε ή απορρίφθηκε εκεί) ή το κατάστημα δεν απαντά αυτή τη στιγμή.",
+      "dt.colNow": "Τώρα στο orOS", "dt.colNew": "Νέο",
+      "dt.to.ct": "Πάνε στις Επαφές (τα γενέθλια φαίνονται και στο Ημερολόγιο, μόνο στις συσκευές σου)",
+      "dt.to.crm": "Πάνε στο CRM (οι κρυφές τιμές μένουν κρυμμένες στην καρτέλα)",
+      "dt.to.nl": "Πάει στο Newsletter",
+      "dt.show": "Εμφάνιση κρυφών τιμών", "dt.hide": "Απόκρυψη τιμών",
+      "dt.empty": "—",
+      "dt.nlList": "Λίστα Newsletter",
+      "dt.nlPick": "Διάλεξε λίστα",
+      "dt.reply": "Απάντηση στον δημιουργό (έως 500 χαρακτήρες)",
+      "dt.defApply": "Ευχαριστούμε, τα στοιχεία σου ενημερώθηκαν.",
+      "dt.hint": "Η Εφαρμογή γράφει τα νέα στοιχεία στο orOS και το κατάστημα τα κρατά μετά στο portal. Η Απόρριψη δεν αλλάζει τίποτα· ο δημιουργός διαβάζει την απάντησή σου.",
+      "dt.apply": "Εφαρμογή", "dt.decline": "Απόρριψη", "dt.later": "Αργότερα",
+      "dt.ansDone": "Τα στοιχεία από το Author Portal εφαρμόστηκαν.",
+      "dt.ansDecl": "Τα στοιχεία από το Author Portal απορρίφθηκαν.",
+      "dt.noShell": "Οι Επαφές και το Newsletter ενημερώνονται μόνο με το CRM ανοιχτό μέσα στο orOS· εδώ αλλάζει μόνο το CRM.",
+      "dt.res.crm": "Το CRM ενημερώθηκε",
+      "dt.res.ct.ok": "Οι Επαφές ενημερώθηκαν", "dt.res.ct.same": "Οι Επαφές τα είχαν ήδη", "dt.res.ct.noapp": "Οι Επαφές δεν ενημερώθηκαν: άνοιξε πρώτα μία φορά τις Επαφές σε αυτή τη συσκευή",
+      "dt.res.ct.gone": "Οι Επαφές δεν ενημερώθηκαν: η συνδεδεμένη επαφή έχει διαγραφεί", "dt.res.ct.err": "Οι Επαφές δεν αποθηκεύτηκαν",
+      "dt.res.nl.sub": "Newsletter: εγγράφηκε", "dt.res.nl.again": "Newsletter: ξανά στη λίστα", "dt.res.nl.unsub": "Newsletter: διαγράφηκε από τη λίστα",
+      "dt.res.nl.same": "Newsletter: τίποτα για αλλαγή", "dt.res.nl.nolist": "Newsletter: δεν διάλεξες λίστα, δεν άλλαξε τίποτα",
+      "dt.res.nl.noemail": "Newsletter: ο συνεργάτης δεν έχει e-mail, δεν άλλαξε τίποτα",
+      "dt.res.nl.left": "Newsletter: η διεύθυνση είχε επιστροφές ή παράπονο, οπότε δεν προστέθηκε",
+      "dt.res.nl.supp": "Newsletter: η διεύθυνση είχε διαγραφεί οριστικά, οπότε δεν προστέθηκε",
+      "dt.res.nl.noapp": "Το Newsletter δεν ενημερώθηκε: άνοιξε πρώτα μία φορά το Newsletter σε αυτή τη συσκευή", "dt.res.nl.err": "Το Newsletter δεν αποθηκεύτηκε",
+      "dt.cdSec": "Στοιχεία από το Author Portal",
+      "dt.grp.who": "Πρόσωπο", "dt.grp.addr": "Διεύθυνση", "dt.grp.phone": "Τηλέφωνα", "dt.grp.tax": "Φορολογικά", "dt.grp.pay": "Πληρωμή",
+      "dt.grp.reg": "Μητρώα", "dt.grp.social": "Κοινωνικά δίκτυα και ιστότοπος", "dt.grp.nl": "Newsletter",
+      "dt.pm.iban": "Τραπεζική μεταφορά (IBAN)", "dt.pm.iris": "IRIS", "dt.pm.other": "Άλλο",
+      "dt.nl.yes": "Ναι", "dt.nl.no": "Όχι",
+      "dtf.birth_date": "Ημερομηνία γέννησης", "dtf.first_name": "Όνομα", "dtf.last_name": "Επώνυμο", "dtf.father_name": "Πατρώνυμο",
+      "dtf.street": "Οδός και αριθμός", "dtf.city": "Πόλη", "dtf.area": "Περιοχή", "dtf.postcode": "Ταχυδρομικός κώδικας",
+      "dtf.phone_land": "Σταθερό", "dtf.phone_mobile": "Κινητό", "dtf.viber": "Viber", "dtf.occupation": "Επάγγελμα",
+      "dtf.afm": "ΑΦΜ", "dtf.doy": "ΔΟΥ", "dtf.pay_method": "Τρόπος πληρωμής", "dtf.iban": "IBAN",
+      "dtf.bank": "Τράπεζα", "dtf.iban_holder": "Δικαιούχος λογαριασμού", "dtf.iris": "IRIS", "dtf.pay_note": "Σημείωση πληρωμής",
+      "dtf.reg_nlg": "Εθνική Βιβλιοθήκη", "dtf.reg_biblionet": "Biblionet", "dtf.reg_osdel": "ΟΣΔΕΛ", "dtf.reg_goodreads": "Goodreads",
+      "dtf.facebook": "Facebook", "dtf.instagram": "Instagram", "dtf.tiktok": "TikTok", "dtf.youtube": "YouTube", "dtf.spotify": "Spotify",
+      "dtf.other_social": "Άλλο κοινωνικό δίκτυο", "dtf.website": "Ιστότοπος", "dtf.newsletter": "Newsletter",
+      "dt.preT": "Συμπλήρωση των φορμών του portal από το orOS",
+      "dt.preHint": "Στέλνει ό,τι ξέρει το orOS για κάθε συνδεδεμένο δημιουργό (όνομα, διεύθυνση, τηλέφωνα, φορολογικά και στοιχεία πληρωμής, μητρώα, συνδέσμους), ώστε η φόρμα του στο Author Portal να ξεκινά συμπληρωμένη. Έλεγξε πρώτα: τότε δεν αποθηκεύεται τίποτα.",
+      "dt.preOver": "Αντικατάσταση και όσων έχουν ήδη συμπληρώσει οι δημιουργοί",
+      "dt.preCheck": "Έλεγχος (δεν αποθηκεύεται τίποτα)",
+      "dt.preSend": "Συμπλήρωση φορμών",
+      "dt.preN": "Δημιουργοί με στοιχεία για αποστολή: {n}",
+      "dt.preNone": "Κανένας συνδεδεμένος δημιουργός δεν έχει ακόμη στοιχεία στο orOS.",
+      "dt.preAsk": "Αποστολή των στοιχείων {n} δημιουργών στο {shop}; Θα τα δουν στο Author Portal.",
+      "dt.preDone": "Το {shop} αποθήκευσε τα στοιχεία: {r}",
+      "dt.preDry": "Το {shop} θα αποθήκευε: {r}",
+      "dt.preErr": "Το {shop} δεν δέχτηκε τα στοιχεία.",
+      "dt.preOld": "Το {shop} δεν έχει ακόμη φόρμες στοιχείων (Revenue Splitter πριν το 1.31).",
       "pf.ansDone": "Απάντηση στο Author Portal (έγινε):",
       "pf.ansDecl": "Απάντηση στο Author Portal (απορρίφθηκε):",
       "pf.view": "Δες το αίτημα",
@@ -1027,6 +1147,8 @@
     upsert("fups", Object.assign({}, cur, { done: todayYmd() }));
     // RS-PF: a creator's request asks what to answer them
     if (window.OrosCrmRs && window.OrosCrmRs.pfKind(cur.id) === "fup") { pfAnswer(cur.id); return; }
+    // CD-1: a creator's details wait for Apply or Decline
+    if (window.OrosCrmDetails && window.OrosCrmDetails.dtKind(cur.id) === "fup" && !dtAnswered(cur.id)) { dtReview(cur.id); return; }
     actionToast(t("toast.done", { text: cur.text }), t("toast.logIt"), function () {
       logEditor(null, cur.cust, { text: cur.text, deal: cur.deal || "" });
     }, function () {
@@ -1364,6 +1486,7 @@
       if (Object.keys(x.pub.adv).length) line(sp, t("ov.adv", { v: curList(x.pub.adv, function (cur, v) { return curMoney(v, cur); }) }));
     }
     renderRs(pane, c);
+    renderCd(pane, c);
     if (x.budget.n) {
       var sbu = sec(t("ov.budget"), "budget", {});
       line(sbu, t("ov.budYear", { i: curMoney(x.budget.year.i, x.budget.cur), o: curMoney(x.budget.year.o, x.budget.cur) }),
@@ -2384,6 +2507,12 @@
         pl.slice(0, 20).forEach(function (q) { line([q.ben, q.type === "copies" ? q.title : ""].filter(Boolean).join(" · ")); });
       }
       if (pfNoWrite[shop.id]) line(t("pf.noWrite", { shop: shop.name || shop.site }), "late");
+      var dl = dtLeft[shop.id] || [];
+      if (dl.length) {
+        line(t("dt.left"), "late");
+        dl.slice(0, 20).forEach(function (q) { line(q.ben); });
+      }
+      if (dtNoWrite[shop.id]) line(t("dt.noWrite", { shop: shop.name || shop.site }), "late");
       if (send) send.textContent = t("cx.portalSend", { n: x.body.contracts.length });
     }
     if (shopSel) shopSel.addEventListener("change", function () { shop = rsShop({ a: shopSel.value }, list); draw(); });
@@ -2401,6 +2530,7 @@
       });
     });
     acts.appendChild(send);
+    dtPrefillBlock(dlg, function () { return shop; });
     dlg.appendChild(acts);
     showDialog(dlg);
     draw();
@@ -2424,10 +2554,14 @@
     return hasRsKey(shop).then(function (k) {
       // no contracts key: nothing to pull. RS-PF (1.18.0): the creator
       // requests come in the same call (an older shop answers them 404)
-      return k ? L.call(shop.id, [RS.REQ_RQ_NEW, RS.REQ_RQ_OROS, RS.REQ_PF_NEW, RS.REQ_PF_OROS]) : null;
+      // CD-1 (1.31.0): the details requests too
+      var D = window.OrosCrmDetails, reqs = [RS.REQ_RQ_NEW, RS.REQ_RQ_OROS, RS.REQ_PF_NEW, RS.REQ_PF_OROS];
+      if (D) reqs = reqs.concat([D.REQ_DT_NEW, D.REQ_DT_OROS]);
+      return k ? L.call(shop.id, reqs) : null;
     }).then(function (res) {
       if (!res) return;
-      return pullContracts(shop, res).then(function () { return pullProfile(shop, res.slice(2)); });
+      return pullContracts(shop, res).then(function () { return pullProfile(shop, res.slice(2)); })
+        .then(function () { return pullDetails(shop, res.slice(4)); });
     });
   }
   function pullContracts(shop, res) {
@@ -2576,6 +2710,349 @@
         });
       });
     }, Promise.resolve(true));
+  }
+  // ----- Creator details from the Author Portal (CD-1, Revenue Splitter 1.31.0) -----
+  // Each new request becomes a follow-up and a note on the partner's card
+  // (hidden values masked), committed BEFORE the shop is told ("oros").
+  // Nothing else changes until the person presses Apply in the follow-up:
+  // the request is read again from the shop then, CRM keeps its part
+  // (tax number and office on the customer, the rest in cd), and the
+  // shell writes Contacts and Newsletter (shell.js orosCreatorDetails).
+  // The answer is a CRM note (ids from the request), sent at once and
+  // again on the next pull until the shop has it.
+  var dtLeft = {}, dtNoWrite = {};
+  function dtLabel(k) { return t("dtf." + k); }
+  function dtWords() { return { head: t("dt.head"), cleared: t("dt.cleared"), pay: t("dt.pay"), note: t("pf.note") }; }
+  function pullDetails(shop, res) {
+    var D = window.OrosCrmDetails, L = shopLinks();
+    if (!D || !res || !res.length) return Promise.resolve();
+    var fresh = res[0] && !L.statusCode(res[0]) ? D.parseDtRequests(res[0].data) : null;
+    var taken = res[1] && !L.statusCode(res[1]) ? D.parseDtRequests(res[1].data) : null;
+    if (!fresh && !taken) return Promise.resolve();   // Revenue Splitter before 1.31.0
+    var marks = [];
+    if (fresh) {
+      var x = D.dtImportPlan(C, data, shop.id, firstShop(), fresh.reqs), added = 0, today = todayYmd();
+      x.plan.forEach(function (it) {
+        if (it.have) return;
+        putRow("fups", { id: it.ids.fup, cust: it.cust.id, d: today, text: C.cleanText(t("dt.fup", { n: C.custName(it.cust) }), 300) });
+        putRow("acts", { id: it.ids.act, cust: it.cust.id, k: "note", at: it.req.at || Date.now(), who: it.req.ben,
+                         text: C.cleanText(D.actText(it.req, dtWords(), dtLabel, dtValue), 2000, true) });
+        added++;
+      });
+      if (added && !commit()) return Promise.resolve();   // nothing is marked: the next pull tries again
+      if (added) showToast(t("dt.toast", { n: added }));
+      x.plan.forEach(function (it) { marks.push({ id: it.req.id, state: "oros" }); });
+      dtLeft[shop.id] = x.left;
+    }
+    if (taken) marks = marks.concat(D.dtCloseList(C, data, shop.id, taken.reqs));
+    return markDetails(shop, marks);
+  }
+  function markDetails(shop, marks) {
+    var D = window.OrosCrmDetails, L = shopLinks();
+    if (!D || !L || !marks.length || dtNoWrite[shop.id]) return Promise.resolve();
+    var chunks = [];
+    for (var i = 0; i < marks.length; i += 10) chunks.push(marks.slice(i, i + 10));
+    return chunks.reduce(function (p, ch) {
+      return p.then(function (go) {
+        if (!go) return false;
+        return Promise.resolve(L.call(shop.id, ch.map(function (m) { return D.reqDtMark(m.id, m.state, m.reply); }))).then(function (res) {
+          // 409: already closed on the site, 404: gone there (both: nothing more to send)
+          if ((res || []).some(function (r) { return L.statusCode(r) === "auth"; })) {
+            dtNoWrite[shop.id] = true;
+            showToast(t("dt.noWrite", { shop: shop.name || shop.site }));
+            return false;
+          }
+          return true;
+        });
+      });
+    }, Promise.resolve(true));
+  }
+  function dtAnswered(fupId) {
+    var ids = window.OrosCrmDetails.dtIdsOf(fupId);
+    return !ids || !!(C.byId(data.acts, ids.done) || C.byId(data.acts, ids.decl));
+  }
+  function dtShell() {
+    try { var p = window.parent; return p && p !== window && p.orosCreatorDetails && typeof p.orosCreatorDetails.apply === "function" ? p.orosCreatorDetails : null; }
+    catch (e) { return null; }
+  }
+  // the contact a partner IS (its first linked person), or ""
+  function dtContactOf(c) {
+    var p = (c && c.people || []).filter(function (x) { return x && x.c; })[0];
+    return p ? p.c : "";
+  }
+  function dtNewContactId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  // Newsletter's lists, read only (oros-newsletter-data)
+  function nlLists() {
+    try {
+      var d = JSON.parse(localStorage.getItem("oros-newsletter-data") || "null");
+      return (d && Array.isArray(d.lists) ? d.lists : []).filter(function (l) {
+        return l && !l.del && typeof l.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(l.id) && typeof l.name === "string";
+      }).map(function (l) { return { id: l.id, name: l.name.slice(0, 60) }; });
+    } catch (e) { return []; }
+  }
+  // what orOS holds now, in the portal's fields (the contact through the shell, read only)
+  function dtNow(c) {
+    var D = window.OrosCrmDetails, sh = dtShell(), id = dtContactOf(c), ct = null;
+    if (sh && id && typeof sh.contacts === "function") { try { ct = sh.contacts([id])[id] || null; } catch (e) { ct = null; } }
+    var it = D.prefillItem(C, data, c, ct, "x");
+    return it ? it.fields : {};
+  }
+  function dtValue(k, v) {
+    if (k === "pay_method" && v) return t("dt.pm." + v);
+    if (k === "newsletter" && v) return t("dt.nl." + v);
+    return v;
+  }
+  // a value shown masked until the person taps «Show» (secrets only)
+  function dtCell(k, v, meta, reveal) {
+    var D = window.OrosCrmDetails;
+    if (v === undefined || v === "") return el("span", "hint", v === "" ? t("dt.cleared") : t("dt.empty"));
+    var sp = el("span", "", D.isSecret(k, meta) ? D.mask(v, k) : dtValue(k, v));
+    if (D.isSecret(k, meta)) reveal.push(function (on) { sp.textContent = on ? dtValue(k, v) : D.mask(v, k); });
+    return sp;
+  }
+  function dtResult(r) {
+    var out = [t("dt.res.crm")];
+    if (!r) out.push(t("dt.noShell"));
+    else {
+      if (r.ct !== "none") out.push(t("dt.res.ct." + r.ct));
+      if (r.nl !== "none") out.push(t("dt.res.nl." + r.nl));
+    }
+    return out;
+  }
+  function dtReview(fupId) {
+    var D = window.OrosCrmDetails, L = shopLinks(), ids = D && D.dtIdsOf(fupId), f = C.byId(data.fups, fupId);
+    if (!D || !L || !ids || !f) return;
+    var cust = C.byId(data.cust, f.cust);
+    var dlg = makeDialog("crm-dt", true);
+    dlg.appendChild(el("h2", "dlg-title", t("dt.dlgT")));
+    if (cust) dlg.appendChild(el("p", "hint", C.custName(cust)));
+    var body = el("div", "");
+    body.appendChild(el("p", "hint", t("dt.loading")));
+    dlg.appendChild(body);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("dt.later"), "", function () { dlg.close(); }));
+    dlg.appendChild(acts);
+    showDialog(dlg);
+    var found = null, foundShop = null, meta = {};
+    rsShops().reduce(function (p, shop) {
+      return p.then(function () {
+        if (found) return;
+        return hasRsKey(shop).then(function (k) {
+          if (!k) return;
+          return Promise.resolve(L.call(shop.id, [D.REQ_DT_OROS])).then(function (res) {
+            var got = res && res[0] && !L.statusCode(res[0]) ? D.parseDtRequests(res[0].data) : null;
+            (got ? got.reqs : []).some(function (q) {
+              if (D.dtIds(shop.id, q.id).fup === fupId) { found = q; foundShop = shop; meta = got.meta; return true; }
+              return false;
+            });
+          });
+        });
+      }).catch(function () {});
+    }, Promise.resolve()).then(function () { if (dlg.isConnected) show(); });
+    function show() {
+      body.innerHTML = "";
+      if (!found || !cust) { body.appendChild(el("p", "hint late", t("dt.gone"))); return; }
+      var now = dtNow(cust), reveal = [], shownOn = false, parts = D.split(found.fields);
+      var groups = {};
+      D.FIELDS.forEach(function (fd) {
+        if (!Object.prototype.hasOwnProperty.call(found.fields, fd.k)) return;
+        (groups[fd.g] = groups[fd.g] || []).push(fd);
+      });
+      ["who", "addr", "phone", "tax", "pay", "reg", "social", "nl"].forEach(function (g) {
+        if (!groups[g]) return;
+        body.appendChild(el("h3", "dlg-lbl", t("dt.grp." + g)));
+        groups[g].forEach(function (fd) {
+          var r = el("div", "person"), m = el("div", "row-main");
+          m.appendChild(el("div", "row-title", dtLabel(fd.k)));
+          var sub = el("div", "row-sub");
+          sub.appendChild(el("span", "", t("dt.colNow") + ": "));
+          sub.appendChild(dtCell(fd.k, now[fd.k], meta, reveal));
+          sub.appendChild(el("span", "", " → " + t("dt.colNew") + ": "));
+          sub.appendChild(dtCell(fd.k, found.fields[fd.k], meta, reveal));
+          m.appendChild(sub);
+          r.appendChild(m);
+          body.appendChild(r);
+        });
+      });
+      if (Object.keys(parts.ct).length) body.appendChild(el("p", "hint", t("dt.to.ct")));
+      if (Object.keys(parts.crm).length) body.appendChild(el("p", "hint", t("dt.to.crm")));
+      if (parts.nl) body.appendChild(el("p", "hint", t("dt.to.nl")));
+      if (reveal.length) {
+        var tg = button(t("dt.show"), "", function () {
+          shownOn = !shownOn;
+          reveal.forEach(function (fn) { fn(shownOn); });
+          tg.textContent = t(shownOn ? "dt.hide" : "dt.show");
+        });
+        body.appendChild(tg);
+      }
+      var listSel = null, lists = parts.nl === "yes" ? nlLists() : [];
+      if (lists.length > 1) {
+        var cs = data.cset || {}, opts = [["", t("dt.nlPick")]].concat(lists.map(function (l) { return [l.id, l.name]; }));
+        listSel = field(body, t("dt.nlList"), selectEl(opts, lists.some(function (l) { return l.id === cs.nl; }) ? cs.nl : ""));
+      }
+      if (found.note) body.appendChild(el("p", "hint", t("pf.note") + " " + found.note));
+      if (!dtShell() && (Object.keys(parts.ct).length || parts.nl)) body.appendChild(el("p", "hint late", t("dt.noShell")));
+      var reply = field(body, t("dt.reply"), area(t("dt.defApply"), 500));
+      reply.rows = 3;
+      body.appendChild(el("p", "hint", t("dt.hint")));
+      acts.innerHTML = "";
+      acts.appendChild(button(t("dt.later"), "", function () { dlg.close(); }));
+      acts.appendChild(button(t("dt.decline"), "", function () {
+        var r = D.reply(reply.value === t("dt.defApply") ? "" : reply.value);
+        dlg.close();
+        dtAnswer(foundShop, found, ids, f, false, r, []);
+      }));
+      acts.appendChild(button(t("dt.apply"), "primary", function () {
+        var list = listSel ? listSel.value : "";
+        dlg.close();
+        dtApply(foundShop, found, ids, f, cust, D.reply(reply.value), list);
+      }));
+    }
+  }
+  function dtApply(shop, q, ids, f, cust, rp, list) {
+    var D = window.OrosCrmDetails, parts = D.split(q.fields), sh = dtShell();
+    var cur = C.byId(data.cust, cust.id);
+    if (!cur) return;
+    // the contact the details go to: the linked one, else a new one linked now
+    var ctId = dtContactOf(cur), create = null, next = JSON.parse(JSON.stringify(cur));
+    if (sh && Object.keys(parts.ct).length && !ctId && (next.people || []).length < 20) {
+      ctId = dtNewContactId();
+      var w = C.custName(cur).split(/\s+/);
+      create = { given: q.fields.first_name || (w.length > 1 ? w.slice(0, -1).join(" ") : w[0]), family: q.fields.last_name || (w.length > 1 ? w[w.length - 1] : "") };
+      next.people = (next.people || []).concat([{ c: ctId, n: C.cleanText([create.given, create.family].join(" "), 80) || C.custName(cur).slice(0, 80) }]);
+    }
+    var cp = D.crmPatch(C, data, next, q.fields);
+    if (cp.cust) next = cp.cust;
+    if (JSON.stringify(next) !== JSON.stringify(cur)) putRow("cust", next);
+    if (cp.cd) putRow("cd", cp.cd);
+    if (list && list !== ((data.cset || {}).nl || "")) {
+      data.cset = C.normCset(Object.assign({}, data.cset || {}, { m: stamp(data.cset || null), nl: list })) || data.cset;
+    }
+    if (!commit()) return;
+    var r = null;
+    if (sh && (Object.keys(parts.ct).length || parts.nl)) {
+      try {
+        r = sh.apply({ contact: ctId, create: create, fields: q.fields, email: cur.email || "", name: C.custName(cur),
+                       list: list || ((data.cset || {}).nl || ""), now: Date.now() });
+      } catch (e) { r = { ct: "err", nl: parts.nl ? "err" : "none" }; }
+    }
+    dtAnswer(shop, q, ids, f, true, rp, dtResult(r));
+  }
+  function dtAnswer(shop, q, ids, f, ok, rp, lines) {
+    var head = t(ok ? "dt.ansDone" : "dt.ansDecl");
+    putRow("acts", { id: ok ? ids.done : ids.decl, cust: f.cust, k: "note", at: Date.now(),
+                     text: C.cleanText(head + "\n" + rp + (lines.length ? "\n\n" + lines.join("\n") : ""), 2000, true) });
+    var fu = C.byId(data.fups, f.id);
+    if (fu && !fu.done) putRow("fups", Object.assign({}, fu, { done: todayYmd() }));
+    if (!commit()) return;
+    if (lines.length) showToast(lines.join(" · "));
+    markDetails(shop, [{ id: q.id, state: ok ? "applied" : "declined", reply: rp }]).catch(function () {});
+  }
+  // the partner card: what CRM keeps from the portal (hidden values masked)
+  function renderCd(pane, c) {
+    var D = window.OrosCrmDetails;
+    if (!D) return;
+    var cd = C.cdOf(data, c), vals = {};
+    Object.keys(cd).forEach(function (k) { vals[k] = cd[k]; });
+    if (!Object.keys(vals).length) return;
+    if (c.afm) vals.afm = c.afm;
+    if (c.doy) vals.doy = c.doy;
+    var s = el("div", "sec"), h = secHead(t("dt.cdSec")), reveal = [], on = false;
+    s.appendChild(h);
+    D.FIELDS.forEach(function (fd) {
+      if (!vals[fd.k]) return;
+      var r = el("div", "person"), m = el("div", "row-main");
+      m.appendChild(el("div", "row-sub", dtLabel(fd.k)));
+      var v = el("div", "row-title");
+      v.appendChild(dtCell(fd.k, vals[fd.k], null, reveal));
+      m.appendChild(v);
+      r.appendChild(m);
+      s.appendChild(r);
+    });
+    if (reveal.length) {
+      h.appendChild(el("span", "spacer"));
+      var b = el("button", "link-btn", t("dt.show"));
+      b.type = "button";
+      b.addEventListener("click", function () {
+        on = !on;
+        reveal.forEach(function (fn) { fn(on); });
+        b.textContent = t(on ? "dt.hide" : "dt.show");
+      });
+      h.appendChild(b);
+    }
+    pane.appendChild(s);
+  }
+  // Prefill (POST /rs/details): what orOS knows of each linked creator.
+  // Only on the person's yes; the check (dry_run) saves nothing.
+  function dtPrefillItems(shop) {
+    var D = window.OrosCrmDetails, sh = dtShell(), P = window.OrosCrmProd, all = shops().map(function (a) { return a.id; });
+    var rows = [], ctIds = [];
+    (data.rsl || []).forEach(function (r) {
+      var c = C.byId(data.cust, r.id);
+      if (!c || !r.n || !r.n.length) return;
+      var a = P && P.rsShopOf ? P.rsShopOf(r, all, firstShop()) : (r.a || firstShop());
+      if (a !== shop.id) return;
+      var id = dtContactOf(c);
+      if (id) ctIds.push(id);
+      rows.push({ c: c, ben: r.n[0], ct: id });
+    });
+    var cts = {};
+    if (sh && typeof sh.contacts === "function" && ctIds.length) { try { cts = sh.contacts(ctIds) || {}; } catch (e) { cts = {}; } }
+    var items = [], seen = {};
+    rows.forEach(function (x) {
+      if (seen[x.ben]) return;
+      var it = D.prefillItem(C, data, x.c, x.ct ? cts[x.ct] || null : null, x.ben);
+      if (it) { seen[x.ben] = 1; items.push(it); }
+    });
+    return items;
+  }
+  function dtPrefill(shop, dry, over) {
+    var D = window.OrosCrmDetails, L = shopLinks(), items = dtPrefillItems(shop);
+    if (!D || !L || !items.length) return Promise.resolve({ n: 0 });
+    return Promise.resolve(L.call(shop.id, [D.reqPrefill(items, over, dry)])).then(function (res) {
+      var r = res && res[0], code = L.statusCode(r);
+      if (code) return { err: code === "notfound" ? "old" : code };
+      var got = D.parsePrefill(r.data);
+      return { n: items.length, got: got };
+    }, function () { return { err: "other" }; });
+  }
+  function dtPrefillBlock(dlg, getShop) {
+    var D = window.OrosCrmDetails;
+    if (!D) return;
+    dlg.appendChild(el("h3", "dlg-lbl", t("dt.preT")));
+    dlg.appendChild(el("p", "hint", t("dt.preHint")));
+    var over = el("input");
+    over.type = "checkbox";
+    var lb = el("label", "chk");
+    lb.appendChild(over);
+    lb.appendChild(el("span", "", " " + t("dt.preOver")));
+    dlg.appendChild(lb);
+    var out = el("div", "");
+    dlg.appendChild(out);
+    function say(text, late) { out.innerHTML = ""; out.appendChild(el("p", "hint" + (late ? " late" : ""), text)); }
+    function nums(got) {
+      if (!got) return "";
+      return Object.keys(got.n).map(function (k) { return k.replace(/_/g, " ") + " " + got.n[k]; }).join(", ") || String(got.items.length);
+    }
+    var row = el("div", "dlg-actions"), busy = false;
+    function run(dry) {
+      if (busy) return;
+      var shop = getShop(), name = shop.name || shop.site, n = dtPrefillItems(shop).length;
+      if (!n) { say(t("dt.preNone")); return; }
+      function go() {
+        busy = true;
+        say(t("dt.preN", { n: n }));
+        dtPrefill(shop, dry, over.checked).then(function (r) {
+          busy = false;
+          if (r.err) say(t(r.err === "old" ? "dt.preOld" : "dt.preErr", { shop: name }), true);
+          else say(t(dry ? "dt.preDry" : "dt.preDone", { shop: name, r: nums(r.got) || String(r.n) }));
+        });
+      }
+      if (dry) go(); else confirmDialog(t("dt.preAsk", { n: n, shop: name }), t("dt.preSend"), false, go);
+    }
+    row.appendChild(button(t("dt.preCheck"), "", function () { run(true); }));
+    row.appendChild(button(t("dt.preSend"), "", function () { run(false); }));
+    dlg.appendChild(row);
   }
   // ----- Production stage in the Author Portal (RS-PROD, Revenue Splitter 1.18.0) -----
   // The chosen cards of a Kanban board (Settings: cset.pb board name,
@@ -2953,7 +3430,9 @@
     if (cs.kb && boards.indexOf(cs.kb) < 0) kbOpts.push([cs.kb, cs.kb]);   // a board this device has not seen yet
     var kb = field(dlg, t("cx.kb"), selectEl(kbOpts, cs.kb || ""));
     function save() {
-      var next = C.normCset({ m: 1, lbl: lbl.value, kb: kb.value });
+      // the other settings in cset (Author Portal board, phases, cards,
+      // Newsletter list) stay as they are
+      var next = C.normCset(Object.assign({}, data.cset || {}, { m: 1, lbl: lbl.value, kb: kb.value }));
       if ((next.lbl || "") === (cs.lbl || "") && (next.kb || "") === (cs.kb || "")) return;
       next.m = stamp(data.cset || null);
       data.cset = next;
@@ -3978,6 +4457,7 @@
     item("clock", t("ag.snooze7"), function () { snooze(f, 7); });
     item("edit", t("ag.edit"), function () { fupEditor(f, f.cust); });
     if (window.OrosCrmRs && window.OrosCrmRs.pfKind(f.id) === "fup") item("note", t("pf.view"), function () { pfView(f.id); });
+    if (window.OrosCrmDetails && window.OrosCrmDetails.dtKind(f.id) === "fup" && !dtAnswered(f.id)) item("note", t("dt.view"), function () { dtReview(f.id); });
     if (c) item("users", c.name, function () { selectCust(c.id); });
     if (canTodo()) item("todo", t("ag.todo"), function () { sendToTodo(f); });
     dlg.appendChild(list);
