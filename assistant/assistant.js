@@ -14899,6 +14899,7 @@
         if (RT.monthLeft(r, prev, now) === 0) {
           data.rr[job.id] = RT.skip(run, now, "month");
           saveData();
+          rtLog(r, { at: now, st: "skip", why: "month" });
           rtNotice("rt:month:" + r.id + ":" + RT.monthOf(now), t("rt.nMonth", { name: r.name }), t("rt.nMonthBody", { n: fmtNum(r.mtok) }), RT.chatIdOf(r.id));
           resolve({ ok: false, why: "month" });
           return;
@@ -14915,6 +14916,7 @@
           if (!hit || !hit.length) {
             var why = hit ? "nothing" : "noai";
             if (run) { data.rr[job.id] = RT.skip(run, now, why); saveData(); }
+            rtLog(r, { at: now, st: "skip", why: why, man: job.manual });
             if (job.manual) showToast(t(hit ? "rt.nmNothing" : "rt.nmCannot"));
             resolve({ ok: false, why: why });
             return;
@@ -14923,6 +14925,7 @@
           data.rr = data.rr || {};
           data.rr[job.id] = RT.finish(base, true, now, 0, "");
           saveData();
+          rtLog(r, { at: now, st: "ok", tok: 0, ms: 0, why: "noai", man: job.manual });
           resolve({ ok: true });
         });
         return;
@@ -14935,6 +14938,7 @@
         if (!ok) {
           data.rr[job.id] = RT.skip(run, now, "nothing");
           saveData();
+          rtLog(r, { at: now, st: "skip", why: "nothing" });
           resolve({ ok: false, why: "nothing" });
           return;
         }
@@ -14958,7 +14962,7 @@
           saveChat(c);
           rtBroadcast(c.id);
           var mLeft = job.manual ? -1 : RT.monthLeft(r, prev, now);   // AH-10
-          rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve,
+          rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve, t0: Date.now(),
                     lim: mLeft >= 0 && mLeft < r.tok ? mLeft : r.tok, limM: mLeft >= 0 && mLeft < r.tok };
           var keys = [data.set.prov, r.prov, data.rpv && data.rpv.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
           return Promise.all(keys.map(function (p) { return loadKey(p).catch(function () {}); })).then(function () {
@@ -14972,6 +14976,7 @@
         });
       }).catch(function () {
         if (rtCtx) { rtEnd(rtCtx.c); return; }
+        rtLog(r, { at: now, st: "fail", why: "error", man: job.manual });
         resolve({ ok: false, why: "error" });
       });
       });
@@ -15101,6 +15106,51 @@
     host.appendChild(card);
   }
 
+  // RT-LOG (Chris 2026-12-27): one technical line a run (routines.js
+  // logLine: never the routine's text, data or answer) in Claude/…/Logs
+  // on the orOS disk (the owner's folder named orOS, else the first of
+  // Claude's folders; one file a month and device), so a run can be
+  // checked through orOS Gate. Without a Claude folder the lines stay on
+  // this device (localStorage, the newest RT.LOG_LOCAL). Best effort: a
+  // log that cannot be written never stops a run.
+  var RT_LOG_KEY = "oros-rt-log", rtLogQ = Promise.resolve();
+  function rtLog(r, o) {
+    if (!RT || typeof RT.logLine !== "function" || !r) return;
+    var l;
+    try {
+      l = RT.logLine({ at: o.at || Date.now(), id: r.id, name: r.name, dev: devId(), prov: o.prov || "", model: o.model || "",
+                       st: o.st, tok: o.tok || 0, ms: typeof o.ms === "number" ? o.ms : -1, why: o.why || "", man: !!o.man });
+    } catch (e) { return; }
+    rtLogQ = rtLogQ.then(function () { return rtLogFile(l); }).then(function (done) {
+      if (!done) rtLogLocal(l);
+    }, function () { rtLogLocal(l); });
+  }
+  function rtLogLocal(l) {
+    try {
+      var a = JSON.parse(localStorage.getItem(RT_LOG_KEY) || "[]");
+      if (!Array.isArray(a)) a = [];
+      a.push(l);
+      localStorage.setItem(RT_LOG_KEY, JSON.stringify(a.slice(-RT.LOG_LOCAL)));
+    } catch (e) {}
+  }
+  // → Promise<true> when the line is in the file
+  function rtLogFile(l) {
+    var fs = fsApi();
+    if (!fs) return Promise.resolve(false);
+    return cfMod().then(function (CF) {
+      if (!CF) return false;
+      var folders = cfFolders(CF);
+      var path = CF.normPath(RT.logPath(RT.logFolder(folders), Date.now(), devId()));
+      if (!path || CF.reach(path, folders)) return false;
+      return Promise.resolve().then(function () { return fs.readText(path); }).then(function (txt) { return typeof txt === "string" ? txt : ""; }, function (e) {
+        if (e && e.code === "ENOENT") return "";
+        throw e;
+      }).then(function (txt) {
+        return Promise.resolve(fs.writeText(path, RT.logAppend(txt, l))).then(function () { return true; });
+      });
+    }).catch(function () { return false; });
+  }
+
   // The turn ended (runTurnNow / runTurn): the run state, the report
   // line, the notice.
   function rtEnd(c) {
@@ -15133,6 +15183,9 @@
       data.rr[x.r.id] = mr;
       saveData();
     }
+    var lp = curProv();
+    rtLog(x.r, { at: now, st: ok ? "ok" : "fail", tok: x.tok, ms: now - (x.t0 || now), why: why, man: x.job.manual,
+                 prov: lp, model: lp ? modelOf(lp) : "" });
     c.msgs.push({ r: "note", kind: "info", text: t("rt.done", { tok: fmtNum(x.tok) }) });
     saveChat(c);
     rtBroadcast(c.id);

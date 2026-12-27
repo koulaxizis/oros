@@ -315,6 +315,9 @@ Nothing is saved before you confirm.
 ### Which AI does the routines
 `AI service for routines` in Routines sets the service for every routine that does not name its own: `The assistant's own choice`, `Only my own devices and free services` (a model on your computer or in the browser, or a free service such as Groq; nothing is charged), or one service you have set up, grouped as on your own devices, free, or paid with your own key (Claude, ChatGPT and others). A routine's own `AI service` (`As set for all routines` by default) wins.
 
+### Routine log
+After every run, orOS writes one line to a log in your folders for Claude on the orOS disk: the one named `orOS` if you have it, otherwise the first one, in `Logs`, one file a month for each device (for example `Claude/orOS/Logs/routines-2026-12-….log`). A line says when, which routine, on which device, which service and model, whether it worked, was skipped (and why) or failed (and the error), the tokens and how long it took. It never holds what the routine read or answered. So Claude can check through orOS Gate that your routines ran, even with orOS closed. Without a folder for Claude the lines stay on this device only.
+
 ## Site checks
 With web search on, ask "is noxpress.tech up?", "what are the MX records of glarolykoi.net?" or "how many pages does the sitemap of useoros.online list?". The page is checked through the orOS relay, DNS through Cloudflare. Only sites you named (or that a search found) are checked. A routine checks sites when it may search the web.
 
