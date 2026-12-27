@@ -71,7 +71,7 @@
       if (!hit) miss.push(n); else if (out.indexOf(hit.id) < 0) out.push(hit.id);
     });
     if (miss.length) return { err: appName + " has no label named \"" + miss.join("\", \"") + "\"" + (where ? " in " + where : "") + ". " +
-      (list.length ? "Its labels: " + list.map(function (l) { return l.name; }).join(", ") + "." : "It has none.") + " New labels are made in " + appName + "." };
+      (list.length ? "Its labels: " + list.map(function (l) { return l.name; }).join(", ") + "." : "It has none.") + " New labels are made in " + appName + (appName === "Notes" ? ", or call again with create_labels: true, which makes them once the owner approves." : ".") };
     return { ids: out };
   }
   // Whole-record rows (m): undo puts the row back as it was, with a

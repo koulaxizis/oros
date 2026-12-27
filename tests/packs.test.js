@@ -28,7 +28,7 @@ test("packs.json: each pack has a name and text in English and Greek, real apps 
 
 test("packs.json: local files match the files (else run node .github/scripts/packs.js)", () => {
   for (const p of D.packs) for (const l of p.local || []) {
-    assert.match(l.p, /^vendor\/(ort|tesseract|bergamot)\//, l.p);
+    assert.match(l.p, /^vendor\/(ort|tesseract|bergamot|libreoffice)\//, l.p);
     const b = fs.readFileSync(path.join(ROOT, l.p));
     assert.equal(l.size, b.length, l.p + ": run node .github/scripts/packs.js");
     assert.equal(l.sha, crypto.createHash("sha256").update(b).digest("hex"), l.p + ": run node .github/scripts/packs.js");

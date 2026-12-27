@@ -185,9 +185,21 @@
       if (a.blob.size > BLOB_BYTES) return bad("The file is " + a.blob.size + " bytes; an upload takes at most " + BLOB_BYTES + " (512 MB, the relay's upTotal).");
       var eb = validName(baseName(p));
       if (eb) return bad(eb);
-      if (a.mode != null && a.mode !== "" && a.mode !== "create") return bad("An upload makes a new file (mode create).");
       if (folders.indexOf(p) >= 0) return bad("\"" + show(p) + "\" is one of Claude's folders itself, not a file.");
-      if (cur && cur.st) return bad("\"" + show(p) + "\" already exists" + (cur.st.dir ? " (a folder)" : " (version " + (cur.v || "?") + ")") + ". Pick another name.");
+      // GATE-UPREP (Chris 2026-12-24): mode replace takes an upload too, with
+      // the same guarantees as a text replace (if_version, old content to
+      // Files' Trash, notified, Undo while nothing changed since)
+      if (a.mode === "replace") {
+        var sb = cur && cur.st;
+        if (!sb) return bad("\"" + show(p) + "\" is not there to replace. Leave mode out (create) for a new file.");
+        if (sb.dir) return bad("\"" + show(p) + "\" is a folder.");
+        var wb = ver(a.if_version);
+        if (!wb) return bad("mode replace needs if_version: the version files_read or files_list gave for \"" + show(p) + "\".");
+        if (wb !== cur.v) return bad("\"" + show(p) + "\" changed since that version (now " + cur.v + "). Read it again; nothing was written.");
+        return { ok: true, step: { k: "replace", path: p, blob: a.blob, was: { size: sb.size, mtime: sb.mtime || 0 }, v: cur.v, trash: trashOf(p, false, now, rnd, 0) } };
+      }
+      if (a.mode != null && a.mode !== "" && a.mode !== "create") return bad("An upload makes a new file (mode create) or replaces one (mode replace with if_version).");
+      if (cur && cur.st) return bad("\"" + show(p) + "\" already exists" + (cur.st.dir ? " (a folder)" : " (version " + (cur.v || "?") + ")") + ". Use mode replace with its if_version, or another name.");
       return { ok: true, step: { k: "make", path: p, blob: a.blob } };
     }
     if (a.mode === "append" || a.mode === "edit") return planAddEdit(a, p, cur, folders, now, rnd);
@@ -369,8 +381,9 @@
               .then(function (r) { done.push({ k: "unmake", path: x.path, st: r[0], v: r[1] }); });
           }
           if (x.k === "replace") {
+            if (x.blob && typeof fs.write !== "function") { fail = "This device's orOS cannot write files of this kind yet."; return; }
             return toTrash(fs, x.path, x.trash).then(function () {
-              return Promise.resolve(fs.writeText(x.path, x.text)).catch(function (e) {
+              return Promise.resolve(x.blob ? fs.write(x.path, x.blob) : fs.writeText(x.path, x.text)).catch(function (e) {
                 // could not write the new content: the old one comes back
                 return fromTrash(fs, x.trash.meta, x.trash.to, x.path).then(function () { throw e; });
               });

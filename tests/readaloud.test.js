@@ -208,6 +208,23 @@ test("engine: sentence by sentence with a local voice, next, pause, play, stop",
   assert.equal(x.E.active(), false);
 });
 
+test("engine: onDone only when the text was read to its end (READER-R4)", () => {
+  const x = engine();
+  let done = 0;
+  assert.equal(x.E.read({ text: "One. Two.", lang: "", app: "feeds", onDone: () => done++ }), true);
+  x.end();
+  assert.equal(done, 0);
+  x.end();
+  assert.equal(done, 1, "the end tells the app");
+  x.E.read({ text: "One. Two.", lang: "", app: "feeds", onDone: () => done++ });
+  x.E.stop();
+  assert.equal(done, 1, "Stop does not");
+  x.E.read({ text: "One. Two.", lang: "", app: "feeds", onDone: () => done++ });
+  x.E.read({ text: "Other.", lang: "", app: "notes" });
+  x.end();
+  assert.equal(done, 1, "a new reading does not either");
+});
+
 test("engine: refused texts, no local voice, Sensitive work and the lock", () => {
   let x = engine();
   assert.equal(x.E.read(null), false);

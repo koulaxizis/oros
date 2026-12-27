@@ -197,7 +197,8 @@ test("ai.js only reads the Assistant's settings and keys, never writes them", ()
   const STR = new Function("return " + s.slice(i + "  var STR = ".length, j + 4).replace(/;\s*$/, ""))();
   assert.deepEqual(Object.keys(STR.el).sort(), Object.keys(STR.en).sort());
   const used = [...s.matchAll(/\bt\("([a-zA-Z0-9.]+)"/g)].map((m) => m[1]);
-  const core = fs.readFileSync(path.join(ROOT, "atelier/core.js"), "utf8");
+  // keys of the core and of the AI tab's own sections (photo tools, check, chat)
+  const core = ["core.js", "photoai.js", "check.js", "chat.js"].map((f) => fs.readFileSync(path.join(ROOT, "atelier", f), "utf8")).join("\n");
   AIT.KINDS.forEach((k) => assert.ok("ai.k." + k in STR.en, k));
   used.filter((k) => !k.endsWith(".")).forEach((k) => assert.ok(k in STR.en || core.includes('"' + k + '":'), k));
 });

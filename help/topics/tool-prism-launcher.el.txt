@@ -1,0 +1,18 @@
+# Prism Launcher
+Το Prism Launcher ξεκινά το Minecraft: Java Edition με χωριστές εγκαταστάσεις και mods.
+
+Άδεια: GPL-3.0-only. Ιστοσελίδα: [https://prismlauncher.org](https://prismlauncher.org).
+
+## Χωρίς αυτό
+Το [Κέντρο παιχνιδιών](app:gamecenter) έχει τα παιχνίδια του orOS. Το Minecraft δεν είναι ένα από αυτά.
+
+## Τι προσθέτει
+Κάθε έκδοση ή πακέτο mods στον δικό του φάκελο, mods από το Modrinth ή το CurseForge με ένα κλικ. Συνδέεσαι με τον δικό σου λογαριασμό Microsoft που έχει το Minecraft.
+
+## Εγκατάσταση
+- Στο orOS USB: άνοιξε το `Software Center`, πήγαινε στα `Εργαλεία`, διάλεξε το Prism Launcher και πάτα `Εγκατάσταση` (από το Flathub).
+- Στα Windows (orOS Portable ή εγκατεστημένο orOS): το ίδιο `Software Center` το εγκαθιστά μέσω winget.
+- Η `Αφαίρεση` το βγάζει πάλι. Το orOS δουλεύει το ίδιο και χωρίς αυτό.
+
+## Ασφαλές από τη σχεδίαση
+Το orOS δεν ξεκινά ποτέ το Prism Launcher και δεν βλέπει ποτέ τη σύνδεσή σου στη Microsoft· το ανοίγεις εσύ.
