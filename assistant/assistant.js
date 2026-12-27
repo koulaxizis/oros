@@ -230,6 +230,7 @@
       "rp.title": "Claude proposes changes to {n} routines", "rp.title1": "Claude proposes a change to 1 routine", "rp.hint": "Nothing changes until you press Apply. Only on/off, «no AI» and the check's label change; you can change any routine again later.",
       "rp.on": "turn on", "rp.off": "turn off", "rp.nm1": "no AI (a notice of what the check finds)", "rp.nm0": "with AI", "rp.word": "label «{w}»",
       "rp.nocheck": "{name}: «no AI» needs a «Run only when» check, left as it is", "rp.wait": "{name}: waits for the «no AI» update of the Assistant, left as it is", "rp.apply": "Apply", "rp.later": "Not now", "rp.done": "{n} routines changed",
+      "rc.send": "Send to Claude for a check", "rc.hint": "Writes only how each routine is set up (name, time, on/off, service, model, «no AI», last run) to Claude's shared folder, never its text, chats or results.", "rc.done": "Sent: Claude can now check {n} routines", "rc.fail": "Could not write the file for Claude",
       "rt.tplTitle": "Ready-made routines",
       "rt.tplIntro": "These routines are already in your list, switched off. Here you put back one you deleted, or make another from the same template: check its time and apps, then save. Each one has a monthly token limit and stays off until you turn it on.",
       "rt.tplAdd": "Use",
@@ -1148,6 +1149,7 @@
       "rp.title": "Ο Claude προτείνει αλλαγές σε {n} ρουτίνες", "rp.title1": "Ο Claude προτείνει μία αλλαγή σε 1 ρουτίνα", "rp.hint": "Τίποτα δεν αλλάζει μέχρι να πατήσεις Εφαρμογή. Αλλάζουν μόνο το άναμμα, το «χωρίς AI» και η ετικέτα του ελέγχου· κάθε ρουτίνα αλλάζει ξανά όποτε θέλεις.",
       "rp.on": "άναμμα", "rp.off": "σβήσιμο", "rp.nm1": "χωρίς AI (ειδοποίηση με ό,τι βρει ο έλεγχος)", "rp.nm0": "με AI", "rp.word": "ετικέτα «{w}»",
       "rp.nocheck": "{name}: το «χωρίς AI» θέλει έλεγχο «Τρέξε μόνο όταν», μένει όπως είναι", "rp.wait": "{name}: περιμένει την ενημέρωση «χωρίς AI» του Βοηθού, μένει όπως είναι", "rp.apply": "Εφαρμογή", "rp.later": "Όχι τώρα", "rp.done": "Άλλαξαν {n} ρουτίνες",
+      "rc.send": "Στείλε στον Claude για έλεγχο", "rc.hint": "Γράφει στον κοινό φάκελο του Claude μόνο πώς είναι ρυθμισμένη κάθε ρουτίνα (όνομα, ώρα, ενεργή ή όχι, υπηρεσία, μοντέλο, «χωρίς AI», τελευταία εκτέλεση), ποτέ το κείμενό της, συζητήσεις ή αποτελέσματα.", "rc.done": "Στάλθηκε: ο Claude μπορεί να ελέγξει {n} ρουτίνες", "rc.fail": "Δεν γράφτηκε το αρχείο για τον Claude",
       "rt.tplTitle": "Έτοιμες ρουτίνες",
       "rt.tplIntro": "Αυτές οι ρουτίνες είναι ήδη στη λίστα σου, σβηστές. Από εδώ ξαναβάζεις μία που έσβησες ή φτιάχνεις άλλη από το ίδιο πρότυπο: έλεγξε την ώρα και τις εφαρμογές και αποθήκευσε. Καθεμία έχει όριο tokens τον μήνα και μένει σβηστή μέχρι να την ανάψεις.",
       "rt.tplAdd": "Χρήση",
@@ -14442,6 +14444,12 @@
     draw();
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    var rcF = rtCheckFS();
+    if (rcF) {   // RT-CHECK: only on this press, only the set-up
+      var rcb = button(t("rc.send"), "", function () { rtCheckSend(rcF); });
+      rcb.title = t("rc.hint");
+      acts.appendChild(rcb);
+    }
     acts.appendChild(button(t("rt.tpl"), "", function () {   // RT-START
       if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
       routineTemplates();
@@ -14509,6 +14517,21 @@
       }));
       box.appendChild(acts);
     }).catch(function () {});
+  }
+
+  // RT-CHECK (Chris 2026-12-27): how the routines are set up, written
+  // for Claude only when the person presses the button (rtplan.js
+  // snapshot: no text, chats, results, keys or addresses).
+  function rtCheckFS() {
+    var F = null;
+    try { F = window.parent && window.parent !== window ? window.parent.orosFS : null; } catch (e) { F = null; }
+    return RP && RT && typeof RP.snapshot === "function" && F && typeof F.writeText === "function" ? F : null;
+  }
+  function rtCheckSend(F) {
+    var snap = RP.snapshot(data, RT.normRoutine, RT.normRun, C.chainOrder(data), Date.now());
+    Promise.resolve().then(function () { return F.mkdir ? F.mkdir("/internal/" + RP.DIR) : null; }).catch(function () {})
+      .then(function () { return F.writeText("/internal/" + RP.CHECK, JSON.stringify(snap, null, 1)); })
+      .then(function () { showToast(t("rc.done", { n: snap.rt.length })); }, function () { showToast(t("rc.fail")); });
   }
 
   // RT-START: the services of a select, grouped by what they cost

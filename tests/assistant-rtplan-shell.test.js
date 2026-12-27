@@ -69,6 +69,12 @@ async function run() {
     r.after = await fr.evaluate(() => [...document.querySelectorAll(".rt-row")].filter((x) => /Spending|Sound|Birthdays/i.test(x.textContent))
       .map((x) => x.querySelector(".rt-name").textContent + "=" + x.querySelector(".rt-sw").checked));
     r.gone = await fr.evaluate(() => !document.querySelector(".rt-plan"));
+    // RT-CHECK: the set-up goes to Claude's folder only on this press
+    r.before = await page.evaluate(async () => { try { await window.orosFS.readText("/internal/Claude/Κοινό/routines/assistant-check.json"); return true; } catch (e) { return false; } });
+    await fr.evaluate(() => [...document.querySelectorAll(".rt-dlg .dlg-actions button")].find((b) => /Send to Claude/.test(b.textContent)).click());
+    await fr.waitForTimeout(800);
+    r.check = await page.evaluate(async () => JSON.parse(await window.orosFS.readText("/internal/Claude/Κοινό/routines/assistant-check.json")));
+    r.acts = await fr.evaluate(() => { const b = document.querySelector(".rt-dlg .dlg-actions").getBoundingClientRect(); return b.right <= window.innerWidth + 1; });
     r.errs = errs;
     return r;
   } finally { await br.close(); srv.close(); }
@@ -85,4 +91,10 @@ test("RT-PLAN in the real shell: Claude's proposal shows in Routines and changes
   assert.ok(r.wide, "fits 360 px");
   assert.ok(r.gone);
   assert.ok(r.after.some((x) => /=true$/.test(x)), r.after.join(" | "));
+  assert.equal(r.before, false, "nothing is sent before the press");
+  assert.equal(r.check.v, 1);
+  assert.ok(r.check.rt.length >= 20, String(r.check.rt.length));
+  assert.ok(r.check.rt.every((x) => !("text" in x) && !("file" in x) && !("refs" in x)));
+  assert.ok(r.check.rt.some((x) => x.id === "rtplspending" && x.on === 1));
+  assert.ok(r.acts, "buttons fit 360 px");
 });

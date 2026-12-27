@@ -16,6 +16,21 @@
 // changes until the person presses Apply, and then only on, nm (no AI,
 // needs a "Run only when" check) and the check's label word. The file
 // says nothing about prompts, chats or results, and nothing goes back.
+//
+// RT-CHECK (Chris 2026-12-27: «θέλω να τα δεις λεπτομερώς»): only when
+// the person presses «Send to Claude for a check», the Routines window
+// writes how the routines are SET UP next to it:
+//
+//   Claude/Κοινό/routines/assistant-check.json
+//   { v: 1, at: ISO, paused: 0|1, rpv: "<routines' service>",
+//     chain: ["<service>", …], models: { "<service>": "<model>" },
+//     rt: [{ id, tpl, name, on, sched, prov, model, nm, w: { k, word? },
+//            apps: [ids], web, gh, pf, sb, local, q, tok, mtok,
+//            last: { st, at, tok, mt } }] }
+//
+// Never a routine's text, its files, references, folders or boards,
+// never a chat, a result, a key or a service address. The file is
+// replaced on each press and nothing is read back from it.
 // ============================================================
 (function (root) {
   "use strict";
@@ -105,7 +120,43 @@
     return out;
   }
 
-  var api = { DIR: DIR, PATH: PATH, parse: parse, diff: diff, apply: apply, tplId: tplId };
+  var CHECK = DIR + "/assistant-check.json";
+  var ID_OK = /^[A-Za-z0-9_-]{1,40}$/;
+  function bit(v) { return v === 1 ? 1 : 0; }
+  function num(v) { return typeof v === "number" && isFinite(v) && v >= 0 ? Math.floor(v) : 0; }
+  function iso(ms) { return num(ms) ? new Date(num(ms)).toISOString() : ""; }
+  // d: the Assistant's synced data (rt, rr, rp, rpv, provs, set);
+  // norm/normRun: the routines' own; chain: the services in the order
+  // they answer here. Pure: the same input gives the same file.
+  function snapshot(d, norm, normRun, chain, now) {
+    d = isObj(d) ? d : {};
+    var rt = isObj(d.rt) ? d.rt : {}, rr = isObj(d.rr) ? d.rr : {}, provs = isObj(d.provs) ? d.provs : {};
+    var ch = (Array.isArray(chain) ? chain : []).filter(function (p) { return typeof p === "string" && ID_OK.test(p); }).slice(0, 20);
+    var models = {};
+    ch.forEach(function (p) { var m = isObj(provs[p]) ? line(provs[p].model, 120) : ""; if (m) models[p] = m; });
+    var list = [];
+    Object.keys(rt).sort().forEach(function (id) {
+      var r = typeof norm === "function" ? norm(rt[id], id) : null;
+      if (!r || r.del) return;
+      var raw = rt[id];
+      var o = {
+        id: r.id, tpl: r.tpl || "", name: r.name, on: r.on, sched: r.sched,
+        prov: r.prov || "", model: r.model || "", nm: bit(raw.nm),
+        apps: (Array.isArray(r.apps) ? r.apps : []).filter(function (a) { return typeof a === "string" && ID_OK.test(a); }),
+        web: r.web, gh: r.gh, pf: r.pf, sb: r.sb, local: r.local, q: r.q, tok: r.tok, mtok: r.mtok
+      };
+      if (r.w) { o.w = { k: line(r.w.k, 20) }; if (r.w.k === "event" && r.w.word) o.w.word = line(r.w.word, 60); }
+      var run = typeof normRun === "function" ? normRun(rr[id]) : null;
+      if (run) o.last = { st: run.st, at: iso(run.at), tok: num(run.tok), mt: num(run.mt) };
+      list.push(o);
+    });
+    return {
+      v: 1, at: iso(now), paused: bit(isObj(d.rp) ? d.rp.on : 0),
+      rpv: isObj(d.rpv) ? line(d.rpv.prov, 40) : "", chain: ch, models: models, rt: list.slice(0, 200)
+    };
+  }
+
+  var api = { DIR: DIR, PATH: PATH, CHECK: CHECK, parse: parse, diff: diff, apply: apply, tplId: tplId, snapshot: snapshot };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OrosRoutinePlan = api;
 })(typeof self !== "undefined" ? self : this);

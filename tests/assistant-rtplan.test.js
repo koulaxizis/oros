@@ -82,3 +82,32 @@ test("RT-PLAN in the Assistant: read from Claude's folder, Apply only, text thro
     assert.equal(a.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
   }
 });
+
+const RP = P;
+// RT-CHECK: the set-up only, never a routine's text, files, keys or addresses.
+test("RT-CHECK snapshot holds the set-up and nothing private", function () {
+  var RT = require("../assistant/routines.js");
+  var d = {
+    rt: {
+      rtplsound: { id: "rtplsound", name: "Sound", text: "PRIVATE PROMPT", file: "Notes/x.md", refs: ["Notes/y.md"], cmp: "Claude/z", kb: "Board", sched: { k: "day", h: 8, mi: 0 }, apps: ["calendar"], on: 1, nm: 1, w: { k: "event", word: "Work" }, m: 5 },
+      gone: { id: "gone", m: 9, del: 1 }
+    },
+    rr: { rtplsound: { st: "ok", at: 1798000000000, tok: 12, m: 1 } },
+    rp: { on: 1, m: 1 }, rpv: { prov: "anthropic", m: 1 },
+    provs: { anthropic: { model: "claude-haiku-5-5", base: "https://secret.example" } }
+  };
+  var s = RP.snapshot(d, RT.normRoutine, RT.normRun, ["anthropic", "bad id!"], 1798375000000);
+  var txt = JSON.stringify(s);
+  assert.equal(s.v, 1);
+  assert.equal(s.paused, 1);
+  assert.equal(s.rpv, "anthropic");
+  assert.deepEqual(s.chain, ["anthropic"]);
+  assert.deepEqual(s.models, { anthropic: "claude-haiku-5-5" });
+  assert.equal(s.rt.length, 1);
+  assert.equal(s.rt[0].nm, 1);
+  assert.deepEqual(s.rt[0].w, { k: "event", word: "Work" });
+  assert.equal(s.rt[0].last.st, "ok");
+  ["PRIVATE", "Notes/", "Claude/z", "Board", "secret.example"].forEach(function (x) { assert.ok(txt.indexOf(x) < 0, x); });
+  assert.equal(JSON.stringify(RP.snapshot(d, RT.normRoutine, RT.normRun, ["anthropic"], 1798375000000)), JSON.stringify(RP.snapshot(d, RT.normRoutine, RT.normRun, ["anthropic"], 1798375000000)));
+  assert.equal(RP.CHECK, RP.DIR + "/assistant-check.json");
+});
