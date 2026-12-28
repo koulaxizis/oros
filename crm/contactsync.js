@@ -402,7 +402,7 @@
 //   REQ_DT_NEW, REQ_DT_OROS, reqDtMark(id, state, reply), reqPrefill(items, overwrite, dry)
 //   parseDtRequests(json) → { reqs: [{ id, ben, at, state, changed, pay, note, fields }], meta } | null
 //   parsePrefill(json) → { dry, items: [{ ben, ok, set, skipped, bad, unknown, key }], n } | null
-//   REQ_DT_ALL, parseDetails(json) → { ben: { at, by, keys, key } } | null (GET rs/details, no ben)
+//   REQ_DT_ALL, parseDetails(json) → { ben: { at, by, keys, key } } | null (GET rs/details?keys=1, no ben)
 //   dtIds(shopId, reqId) → { fup, act, done, decl }; dtIdsOf(fupId); dtKind(rowId)
 //   dtImportPlan(C, data, shopId, firstShopId, reqs) → { plan: [{ req, cust, ids, have }], left: [req] }
 //   dtOutcome(C, data, ids) → { state, reply } | null; dtCloseList(C, data, shopId, reqs) → [{ id, state, reply }]
@@ -533,12 +533,13 @@
     });
     return { dry: j.dry_run === true, items: items, n: n };
   }
-  // GET rs/details (no ben: names never go into a URL): [{ ben, updated,
-  // by, fields, unreadable? }] (or { items: [...] }) → { ben: { at, by,
-  // keys, key } } — only what the prefill dialog needs, never the values
-  var REQ_DT_ALL = { m: "GET", path: "/rs/details" };
+  // GET rs/details?keys=1 (no ben: names never go into a URL; keys=1:
+  // only which keys are filled, never a value): { v: 1, fields, details:
+  // [{ ben, updated, by, filled: [keys] | unreadable: true }] } → { ben:
+  // { at, by, keys, key } } | null
+  var REQ_DT_ALL = { m: "GET", path: "/rs/details?keys=1" };
   function parseDetails(j) {
-    var list = Array.isArray(j) ? j : (isObj(j) && Array.isArray(j.items) ? j.items : null);
+    var list = isObj(j) && Array.isArray(j.details) ? j.details : null;
     if (!list) return null;
     var out = {};
     list.slice(0, 5000).forEach(function (x) {
@@ -546,7 +547,7 @@
       var b = line(x.ben, 200);
       if (!b) return;
       out[b] = { at: line(x.updated, 40), by: line(x.by, 40), key: x.unreadable === true,
-                 keys: isObj(x.fields) ? Object.keys(x.fields).filter(function (k) { return BY[k] && x.fields[k] !== ""; }) : [] };
+                 keys: (Array.isArray(x.filled) ? x.filled : []).filter(function (k) { return typeof k === "string" && BY[k]; }) };
     });
     return out;
   }

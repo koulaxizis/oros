@@ -43,7 +43,10 @@ const CASES = [
   [prefill([]), "body"],
   [prefill([{ ben: "a", fields: { iban: "1" } }], { extra: 1 }), "body"],
   [{ m: "GET", path: "/rs/details?ben=%CE%91" }, "path"],                                           // names never in a URL
-  [{ m: "GET", path: "/rs/details" }, ""],                                                             // all of them, no ben
+  [{ m: "GET", path: "/rs/details?keys=1" }, ""],                                                      // filled keys only, no ben
+  [{ m: "GET", path: "/rs/details" }, "query"],                                                        // never the values
+  [{ m: "GET", path: "/rs/details?keys=0" }, "query"],
+  [{ m: "GET", path: "/rs/details?keys=1&keys=1" }, "query"],
   [{ m: "GET", path: "/rs/details?ben=a" }, "query"],
   [{ m: "POST", path: "/rs/details/x", body: { items: [] } }, "path"]
 ];
@@ -287,9 +290,10 @@ test("prefill: what orOS knows, in the portal's fields, without empty values", (
   assert.equal(pr.dry, true);
   assert.deepEqual(pr.n, { items: 4, ok: 1, set: 1, skipped: 1, bad: 1, unknown: 1, key: 1 });
   assert.deepEqual(pr.items[1], { ben: "Νίκος", ok: false, set: [], skipped: [], bad: ["afm"], unknown: false, key: false });
-  assert.deepEqual(D.parseDetails([{ ben: "Άννα", updated: "2026-12-27", by: "creator", fields: { iban: "GR16", city: "", zz: "1" } },
-    { ben: "Μαρία", unreadable: true }, { ben: "" }]),
+  assert.deepEqual(D.parseDetails({ v: 1, fields: [], details: [{ ben: "Άννα", updated: "2026-12-27", by: "creator", filled: ["iban", "zz", 5] },
+    { ben: "Μαρία", unreadable: true }, { ben: "" }] }),
     { "Άννα": { at: "2026-12-27", by: "creator", key: false, keys: ["iban"] }, "Μαρία": { at: "", by: "", key: true, keys: [] } });
+  assert.equal(D.parseDetails([{ ben: "Άννα", fields: { iban: "GR16" } }]), null);   // the values form is not read
   assert.equal(D.parseDetails({ x: 1 }), null);
   assert.equal(L.checkReq("woo", D.REQ_DT_ALL), "");
   assert.equal(D.parsePrefill({ ok: "yes" }), null);
