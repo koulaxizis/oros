@@ -42,7 +42,10 @@ const CASES = [
   [prefill([{ ben: "a", fields: { iban: "1" } }, { ben: "a", fields: { bank: "x" } }]), "body"],    // one item per name
   [prefill([]), "body"],
   [prefill([{ ben: "a", fields: { iban: "1" } }], { extra: 1 }), "body"],
-  [{ m: "GET", path: "/rs/details?ben=%CE%91" }, "path"]                                            // names never in a URL
+  [{ m: "GET", path: "/rs/details?ben=%CE%91" }, "path"],                                           // names never in a URL
+  [{ m: "GET", path: "/rs/details" }, ""],                                                             // all of them, no ben
+  [{ m: "GET", path: "/rs/details?ben=a" }, "query"],
+  [{ m: "POST", path: "/rs/details/x", body: { items: [] } }, "path"]
 ];
 
 test("allowlist: the app and the relay agree on every details route", () => {
@@ -273,10 +276,21 @@ test("prefill: what orOS knows, in the portal's fields, without empty values", (
     events: [{ day: "03-15", year: 1980, type: "birthday", label: "" }] }), "Άννα Παπά");
   assert.equal(it.ben, "Άννα Παπά");
   assert.deepEqual(it.fields, { first_name: "Άννα", last_name: "Παπά", street: "Παλιά 1", city: "Αθήνα", postcode: "10551", phone_land: "2101234567",
-    viber: "697", facebook: "https://www.facebook.com/old", website: "https://anna.gr", birth_date: "1980-03-15", afm: "123456789", iban: "GR16", reg_nlg: "123" });
+    viber: "697", facebook: "https://www.facebook.com/old", website: "https://anna.gr", birth_date: "15/03/1980", afm: "123456789", iban: "GR16", reg_nlg: "123" });
   assert.equal(L.checkReq("woo", D.reqPrefill([it], false, true)), "");
   assert.equal(D.prefillItem(C, d1, d1.cust[1], null, "Νίκος"), null);
-  assert.deepEqual(D.parsePrefill({ saved: 3, skipped: 1, items: [{ ben: "Άννα", changed: ["iban", "zz"] }] }),
-    { n: { saved: 3, skipped: 1 }, items: [{ ben: "Άννα", why: "", changed: ["iban"] }] });
+  const pr = D.parsePrefill({ dry_run: true, items: [
+    { ben: "Άννα", set: ["iban", "zz"], skipped: ["city"], errors: {}, ok: true },
+    { ben: "Νίκος", set: ["afm"], skipped: [], errors: { afm: "bad", zz: "unknown" }, ok: false },
+    { ben: "Ξένος", ok: false, error: "unknown_ben" },
+    { ben: "Μαρία", set: [], skipped: [], errors: { _: "key" }, ok: false }] });
+  assert.equal(pr.dry, true);
+  assert.deepEqual(pr.n, { items: 4, ok: 1, set: 1, skipped: 1, bad: 1, unknown: 1, key: 1 });
+  assert.deepEqual(pr.items[1], { ben: "Νίκος", ok: false, set: [], skipped: [], bad: ["afm"], unknown: false, key: false });
+  assert.deepEqual(D.parseDetails([{ ben: "Άννα", updated: "2026-12-27", by: "creator", fields: { iban: "GR16", city: "", zz: "1" } },
+    { ben: "Μαρία", unreadable: true }, { ben: "" }]),
+    { "Άννα": { at: "2026-12-27", by: "creator", key: false, keys: ["iban"] }, "Μαρία": { at: "", by: "", key: true, keys: [] } });
+  assert.equal(D.parseDetails({ x: 1 }), null);
+  assert.equal(L.checkReq("woo", D.REQ_DT_ALL), "");
   assert.equal(D.parsePrefill({ ok: "yes" }), null);
 });

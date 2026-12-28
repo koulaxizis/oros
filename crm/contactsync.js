@@ -401,7 +401,8 @@
 //   FIELDS [{ k, g, s, to }], KEYS, field(k), isSecret(k, meta)
 //   REQ_DT_NEW, REQ_DT_OROS, reqDtMark(id, state, reply), reqPrefill(items, overwrite, dry)
 //   parseDtRequests(json) → { reqs: [{ id, ben, at, state, changed, pay, note, fields }], meta } | null
-//   parsePrefill(json) → { n: { key: number }, items: [{ ben, why|changed }] } | null
+//   parsePrefill(json) → { dry, items: [{ ben, ok, set, skipped, bad, unknown, key }], n } | null
+//   REQ_DT_ALL, parseDetails(json) → { ben: { at, by, keys, key } } | null (GET rs/details, no ben)
 //   dtIds(shopId, reqId) → { fup, act, done, decl }; dtIdsOf(fupId); dtKind(rowId)
 //   dtImportPlan(C, data, shopId, firstShopId, reqs) → { plan: [{ req, cust, ids, have }], left: [req] }
 //   dtOutcome(C, data, ids) → { state, reply } | null; dtCloseList(C, data, shopId, reqs) → [{ id, state, reply }]
@@ -507,20 +508,47 @@
     });
     return { reqs: reqs, meta: parseMeta(j.fields) };
   }
-  // The prefill's answer, read loosely (the numbers it gives, and the
-  // items it names) → { n: { key: number }, items } | null
+  // The prefill's answer (RS 1.31): { dry_run, items: [{ ben, set[],
+  // skipped[], errors { key: "unknown"|"bad", "_": "key" }, ok }] }, an
+  // unknown name { ben, ok: false, error: "unknown_ben" }; an item with
+  // any error sets nothing → { dry, items: [{ ben, ok, set, skipped,
+  // bad, unknown, key }], n: { items, ok, set, skipped, bad, unknown, key } } | null
   function parsePrefill(j) {
-    if (!isObj(j)) return null;
-    var n = {}, items = [];
-    Object.keys(j).slice(0, 30).forEach(function (k) {
-      if (/^[a-z_]{1,30}$/.test(k) && typeof j[k] === "number" && isFinite(j[k]) && j[k] >= 0) n[k] = Math.floor(j[k]);
-    });
-    (Array.isArray(j.items) ? j.items : []).slice(0, 2000).forEach(function (x) {
+    if (!isObj(j) || !Array.isArray(j.items)) return null;
+    var n = { items: 0, ok: 0, set: 0, skipped: 0, bad: 0, unknown: 0, key: 0 }, items = [];
+    function keys(a) { return (Array.isArray(a) ? a : []).filter(function (k) { return typeof k === "string" && BY[k]; }); }
+    j.items.slice(0, 2000).forEach(function (x) {
       if (!isObj(x)) return;
-      items.push({ ben: line(x.ben, 120), why: line(x.why || x.status || "", 40),
-                   changed: (Array.isArray(x.changed) ? x.changed : []).filter(function (k) { return typeof k === "string" && BY[k]; }) });
+      var er = isObj(x.errors) ? x.errors : {}, bad = Object.keys(er).filter(function (k) { return BY[k]; }).slice(0, 40);
+      var it = { ben: line(x.ben, 200), ok: x.ok === true, set: keys(x.set), skipped: keys(x.skipped), bad: bad,
+                 unknown: x.error === "unknown_ben", key: has(er, "_") || x.unreadable === true };
+      if (!it.ok) it.set = [];
+      items.push(it);
+      n.items++;
+      if (it.ok) n.ok++;
+      n.set += it.set.length; n.skipped += it.skipped.length;
+      if (bad.length) n.bad++;
+      if (it.unknown) n.unknown++;
+      if (it.key) n.key++;
     });
-    return Object.keys(n).length || items.length ? { n: n, items: items } : null;
+    return { dry: j.dry_run === true, items: items, n: n };
+  }
+  // GET rs/details (no ben: names never go into a URL): [{ ben, updated,
+  // by, fields, unreadable? }] (or { items: [...] }) → { ben: { at, by,
+  // keys, key } } — only what the prefill dialog needs, never the values
+  var REQ_DT_ALL = { m: "GET", path: "/rs/details" };
+  function parseDetails(j) {
+    var list = Array.isArray(j) ? j : (isObj(j) && Array.isArray(j.items) ? j.items : null);
+    if (!list) return null;
+    var out = {};
+    list.slice(0, 5000).forEach(function (x) {
+      if (!isObj(x)) return;
+      var b = line(x.ben, 200);
+      if (!b) return;
+      out[b] = { at: line(x.updated, 40), by: line(x.by, 40), key: x.unreadable === true,
+                 keys: isObj(x.fields) ? Object.keys(x.fields).filter(function (k) { return BY[k] && x.fields[k] !== ""; }) : [] };
+    });
+    return out;
   }
 
   // ---------- Ids (the same on every device) ----------
@@ -862,7 +890,7 @@
       });
       var b = null;
       (Array.isArray(ct.events) ? ct.events : []).forEach(function (e) { if (!b && isObj(e) && e.type === "birthday" && e.year) b = e; });
-      if (b) put("birth_date", b.year + "-" + b.day);
+      if (b) put("birth_date", b.day.slice(3) + "/" + b.day.slice(0, 2) + "/" + b.year);  // the portal keeps DD/MM/YYYY
     }
     put("afm", cust.afm); put("doy", cust.doy);
     var cd = C.cdOf(data, cust);
@@ -872,7 +900,7 @@
 
   var API = { FIELDS: FIELDS, KEYS: KEYS, field: field, isSecret: isSecret,
               REQ_DT_NEW: REQ_DT_NEW, REQ_DT_OROS: REQ_DT_OROS, reqDtMark: reqDtMark, reqPrefill: reqPrefill, reply: reply,
-              parseDtRequests: parseDtRequests, parsePrefill: parsePrefill,
+              parseDtRequests: parseDtRequests, parsePrefill: parsePrefill, REQ_DT_ALL: REQ_DT_ALL, parseDetails: parseDetails,
               dtIds: dtIds, dtIdsOf: dtIdsOf, dtKind: dtKind, dtImportPlan: dtImportPlan, dtOutcome: dtOutcome, dtCloseList: dtCloseList,
               mask: mask, shown: shown, actText: actText, split: split, crmPatch: crmPatch,
               contactPatch: contactPatch, newContact: newContact, linkOf: linkOf, nlPlan: nlPlan, prefillItem: prefillItem };

@@ -494,6 +494,7 @@ export const PLATFORMS = {
       // CD-1 (1.31.0): creator details requests (read, "oros", then
       // "applied" / "declined" with a reply) and the prefill
       ["GET", /^\/rs\/details-requests$/, { state: RS_RQ_Q }, null],
+      ["GET", /^\/rs\/details$/, null, null],
       ["POST", /^\/rs\/details-requests\/[A-Za-z0-9_-]{1,64}$/, null, { state: "rsdtst", reply: "rsreply" }, "rsdt"],
       ["POST", /^\/rs\/details$/, null, { items: "rsdtitems", overwrite: "bool", dry_run: "bool" }, "rsdi"],
       // RS-PF W2: the creator's new photo, GET alone in its call, no query

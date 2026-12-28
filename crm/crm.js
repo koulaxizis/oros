@@ -320,6 +320,11 @@
       "dt.preDry": "{shop} would save: {r}",
       "dt.preErr": "{shop} did not take the details.",
       "dt.preOld": "{shop} has no details forms yet (Revenue Splitter before 1.31).",
+      "dt.preRes": "{ok} of {n} creators, new fields: {set}, fields the creators had already filled in: {skip}",
+      "dt.preBad": "Not taken, because a value was refused (nothing was set for them): {names}",
+      "dt.preUnk": "Names the portal does not know: {names}",
+      "dt.preKey": "Saved details the portal cannot read with its current key: {names}",
+      "dt.preHave": "The portal already has details for {have} of the {n} creators.",
       "pf.ansDone": "Answer in the Author Portal (done):",
       "pf.ansDecl": "Answer in the Author Portal (declined):",
       "pf.view": "See the request",
@@ -723,6 +728,11 @@
       "dt.preDry": "Το {shop} θα αποθήκευε: {r}",
       "dt.preErr": "Το {shop} δεν δέχτηκε τα στοιχεία.",
       "dt.preOld": "Το {shop} δεν έχει ακόμη φόρμες στοιχείων (Revenue Splitter πριν το 1.31).",
+      "dt.preRes": "{ok} από {n} δημιουργούς, νέα πεδία: {set}, πεδία που είχαν ήδη συμπληρώσει οι δημιουργοί: {skip}",
+      "dt.preBad": "Δεν πέρασαν, επειδή μια τιμή απορρίφθηκε (δεν ορίστηκε τίποτα γι' αυτούς): {names}",
+      "dt.preUnk": "Ονόματα που δεν γνωρίζει το portal: {names}",
+      "dt.preKey": "Αποθηκευμένα στοιχεία που το portal δεν μπορεί να διαβάσει με το τρέχον κλειδί: {names}",
+      "dt.preHave": "Το portal έχει ήδη στοιχεία για {have} από τους {n} δημιουργούς.",
       "pf.ansDone": "Απάντηση στο Author Portal (έγινε):",
       "pf.ansDecl": "Απάντηση στο Author Portal (απορρίφθηκε):",
       "pf.view": "Δες το αίτημα",
@@ -2023,10 +2033,15 @@
       var e = el("div", "empty");
       e.appendChild(el("p", "", t("cx.emptyAll")));
       box.appendChild(e);
-      // The production stage needs no contract: keep its button reachable
-      if (shops().length && window.OrosCrmProd) {
+      // The production stage and the creator details need no contract:
+      // keep their buttons reachable
+      if (shops().length) {
         var ec = el("div", "chips");
-        ec.appendChild(prodBtn());
+        var es = el("button", "link-btn", t("cx.portal"));
+        es.type = "button";
+        es.addEventListener("click", portalDialog);
+        ec.appendChild(es);
+        if (window.OrosCrmProd) ec.appendChild(prodBtn());
         box.appendChild(ec);
       }
       return;
@@ -2513,7 +2528,12 @@
         dl.slice(0, 20).forEach(function (q) { line(q.ben); });
       }
       if (dtNoWrite[shop.id]) line(t("dt.noWrite", { shop: shop.name || shop.site }), "late");
-      if (send) send.textContent = t("cx.portalSend", { n: x.body.contracts.length });
+      if (send) {
+        send.textContent = t("cx.portalSend", { n: x.body.contracts.length });
+        // Reached without contracts (for the creator details): never send
+        // an empty list over the shop's
+        send.hidden = !x.body.contracts.length;
+      }
     }
     if (shopSel) shopSel.addEventListener("change", function () { shop = rsShop({ a: shopSel.value }, list); draw(); });
     var acts = el("div", "dlg-actions");
@@ -3009,11 +3029,16 @@
   function dtPrefill(shop, dry, over) {
     var D = window.OrosCrmDetails, L = shopLinks(), items = dtPrefillItems(shop);
     if (!D || !L || !items.length) return Promise.resolve({ n: 0 });
+    // The prefill goes alone in its call (the relay takes it only so);
+    // a check also reads which creators already have details there.
+    var have = dry ? Promise.resolve(L.call(shop.id, [D.REQ_DT_ALL])).then(function (res) {
+      var r = res && res[0];
+      return L.statusCode(r) ? null : D.parseDetails(r.data);
+    }, function () { return null; }) : Promise.resolve(null);
     return Promise.resolve(L.call(shop.id, [D.reqPrefill(items, over, dry)])).then(function (res) {
       var r = res && res[0], code = L.statusCode(r);
       if (code) return { err: code === "notfound" ? "old" : code };
-      var got = D.parsePrefill(r.data);
-      return { n: items.length, got: got };
+      return have.then(function (h) { return { n: items.length, items: items, got: D.parsePrefill(r.data), have: h }; });
     }, function () { return { err: "other" }; });
   }
   function dtPrefillBlock(dlg, getShop) {
@@ -3023,16 +3048,31 @@
     dlg.appendChild(el("p", "hint", t("dt.preHint")));
     var over = el("input");
     over.type = "checkbox";
-    var lb = el("label", "chk");
+    var lb = el("label", "check-row");
     lb.appendChild(over);
-    lb.appendChild(el("span", "", " " + t("dt.preOver")));
+    lb.appendChild(el("span", "", t("dt.preOver")));
     dlg.appendChild(lb);
     var out = el("div", "");
     dlg.appendChild(out);
     function say(text, late) { out.innerHTML = ""; out.appendChild(el("p", "hint" + (late ? " late" : ""), text)); }
-    function nums(got) {
-      if (!got) return "";
-      return Object.keys(got.n).map(function (k) { return k.replace(/_/g, " ") + " " + got.n[k]; }).join(", ") || String(got.items.length);
+    function add(text) { out.appendChild(el("p", "hint", text)); }
+    function names(got, f) { return got.items.filter(f).map(function (x) { return x.ben; }).slice(0, 20).join(", "); }
+    function report(r) {
+      var g = r.got;
+      if (!g) return String(r.n);
+      return t("dt.preRes", { ok: g.n.ok, n: g.n.items || r.n, set: g.n.set, skip: g.n.skipped });
+    }
+    function extras(r) {
+      var g = r.got;
+      if (r.have) {
+        var hv = 0;
+        r.items.forEach(function (x) { if (r.have[x.ben] && r.have[x.ben].keys.length) hv++; });
+        add(t("dt.preHave", { have: hv, n: r.n }));
+      }
+      if (!g) return;
+      if (g.n.bad) add(t("dt.preBad", { names: names(g, function (x) { return x.bad.length; }) }));
+      if (g.n.unknown) add(t("dt.preUnk", { names: names(g, function (x) { return x.unknown; }) }));
+      if (g.n.key) add(t("dt.preKey", { names: names(g, function (x) { return x.key; }) }));
     }
     var row = el("div", "dlg-actions"), busy = false;
     function run(dry) {
@@ -3044,8 +3084,9 @@
         say(t("dt.preN", { n: n }));
         dtPrefill(shop, dry, over.checked).then(function (r) {
           busy = false;
-          if (r.err) say(t(r.err === "old" ? "dt.preOld" : "dt.preErr", { shop: name }), true);
-          else say(t(dry ? "dt.preDry" : "dt.preDone", { shop: name, r: nums(r.got) || String(r.n) }));
+          if (r.err) { say(t(r.err === "old" ? "dt.preOld" : "dt.preErr", { shop: name }), true); return; }
+          say(t(dry ? "dt.preDry" : "dt.preDone", { shop: name, r: report(r) }));
+          extras(r);
         });
       }
       if (dry) go(); else confirmDialog(t("dt.preAsk", { n: n, shop: name }), t("dt.preSend"), false, go);
