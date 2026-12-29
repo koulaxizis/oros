@@ -65,7 +65,11 @@ jobs:
         with:
           gradle-version: 9.6.0
       - name: TEMP wrapper checksum
-        run: curl -sL https://services.gradle.org/distributions/gradle-9.6.0-bin.zip | sha256sum
+        run: |
+          curl -sL -o "$RUNNER_TEMP/g.zip" https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+          ls -l "$RUNNER_TEMP/g.zip"
+          echo "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01  $RUNNER_TEMP/g.zip" | sha256sum -c
+          unzip -l "$RUNNER_TEMP/g.zip" | grep -m1 'gradle-9.6.0/bin/gradle$'
 
       # orOS Drive (DRIVE-APP): koulaxizis/oros-drive at a pinned commit
       # (.github/oros-drive.env), its Go core bound with gomobile into
