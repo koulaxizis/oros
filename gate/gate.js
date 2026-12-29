@@ -4030,7 +4030,7 @@
                          "mockup_render"]);   // GATE-PL10: a picture into Claude's folders or a local folder, never over a file
   var ACT_TOOLS = ["search_data", "read_item", "app_summary", "list_fonts", "read_in_app", "edit_in_app", "do_action", "change_item", "create_items", "link_contact", "link_items", "change_history", "undo_change",
                    "propose_entry", "propose_automation", "propose_rule", "newsletter_add", "newsletter_check", "book_cover",
-                   "rebuild_in_layout", "learn_house_style", "layout_book", "add_house_rule", "export_epub", "export_pdf"].concat(FILE_READ, FILE_WRITE, ["mockup_render", "music_rhythms"]);   // MUSIC-RHY: read only, NULL JSFX rhythm reference
+                   "rebuild_in_layout", "learn_house_style", "layout_book", "add_house_rule", "export_epub", "export_pdf"].concat(FILE_READ, FILE_WRITE, ["mockup_render", "music_rhythms"]).concat(["projects_bench"]);   // BENCH-1: read only, the project bench   // MUSIC-RHY: read only, NULL JSFX rhythm reference
   // GATE-PAR P3: tools that open an app on the owner's screen with the
   // work (= core.js GATE_OPEN); like do_action they need an app Claude
   // may change, no pause, and the frame checks the target app.
@@ -4327,8 +4327,13 @@
   //   "assistant" the Assistant only: the Gate is off on every device and
   //               cannot be turned on;
   //   "claude"    Claude only: the Assistant leaves the menu and every way
-  //               into it opens Claude (desktop or claude.ai) instead.
-  var HELPERS = ["both", "assistant", "claude"];
+  //               into it opens Claude (desktop or claude.ai) instead;
+  //   "first"     Claude first (HELPER-3, Chris 2026-12-27): every "ask the
+  //               AI" opens Claude, as with "claude", but the Assistant stays
+  //               in the menu for the times the owner opens it; the Gate as
+  //               with "both". Last in the list, so on a tie it wins, and an
+  //               older device that does not know it reads "both".
+  var HELPERS = ["both", "assistant", "claude", "first"];
   function helperClean(o) {
     var v = isObj(o) && HELPERS.indexOf(o.v) >= 0 ? o.v : "both";
     var m = isObj(o) && typeof o.m === "number" && isFinite(o.m) && o.m > 0 ? o.m : 0;
@@ -5057,6 +5062,8 @@
         calls.push(["budget_plan", { year: d.getFullYear() + 1 }]);
       }
     });
+    // BENCH-1: the project bench (Studio, Montage, Layout, Writer), read with orOS closed
+    if (["studio", "montage", "layout", "writer"].some(function (id) { return ok.indexOf(id) >= 0; })) calls.push(["projects_bench", {}]);
     // 6.05.02: what Claude changed (the last 30 days), as the default answer
     calls.push(["change_history", { _def: 1 }]);
     var ans = {}, size = 0, skipped = 0;
@@ -5225,6 +5232,7 @@
     var st = null;
     try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
     if (!st || !st.usable) return !hadVault();
+    if (typeof st.synced === "boolean") return st.synced;   // PUSH-SYNCED: the vault's own rule (vault.js synced())
     if (!(st.lastOkAt > 0)) return false;               // no pass has ended on this page yet
     return typeof st.lastFailed !== "number" || st.lastFailed <= SYNCED_FAIL_MAX;
   }
@@ -5457,7 +5465,7 @@
               if (x.n === "edit_in_app" && !res.ok && askLast === "none" && editRemoves(x.a)) {
                 res = { ok: false, c: "Asked on the device and nobody answered. A queued change that removes things is never run twice, so it is not kept: check the document (read_in_app) and send it again if it is still needed." };
               }
-              else if ((x.n === "files_delete" || x.n === "local_folders_request" || x.n === "claude_folders_request" || ((x.n === "edit_in_app" || core.lblAsk(x.n, x.a)) && !res.ok)) && askLast === "none") { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // asked, nobody answered (GATE-LBL: labels too)
+              else if (((x.n === "files_delete" || x.n === "local_folders_request" || x.n === "claude_folders_request" || (x.n === "edit_in_app" && !res.ok)) && askLast === "none") || (core.lblAsk(x.n, x.a) && !res.ok && lblHeld(res))) { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // asked, nobody answered (GATE-LBL: labels too)
               delete cqHeld[it.id];
               var entry = { t: Date.now(), n: String(x.n).slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0, q: 1 };
               if (res.u) entry.u = res.u;
@@ -7118,7 +7126,7 @@
       lbAsked = nl.length > 0;
       var lbAsk = nl.length ? askLabels({ app: names.kanban || "Kanban", make: nl }) : Promise.resolve(true);
       return lbAsk.then(function (lyes) {
-        if (!lyes) return { ok: false, c: askLast === "none" ? "The new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + " need the owner's yes on the device, and nobody answered there yet; nothing was changed." : "The owner did not approve the new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + "; nothing was changed." };
+        if (!lyes) return { ok: false, c: lyes === 0 ? "The new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + " need the owner's yes on the device, and nobody answered there yet; nothing was changed." : "The owner did not approve the new label" + (nl.length === 1 ? " " : "s ") + nl.join(", ") + "; nothing was changed." };
         // KB-SUBDEL: removing subtasks is a deletion: always the owner's Delete here first
         var nr = Array.isArray(r.removed) ? r.removed.length : 0;
         if (!nr) return kbSave(r);
@@ -7184,6 +7192,10 @@
   // (preLb) is not asked again. askLast as askDelete: "none" = nobody at
   // this screen or no answer in 20 s (the call then waits in the list).
   var preLb = 0;
+  // GATE-LBL-HOLD: a labels call whose own question nobody answered: its
+  // answer says so (LBL_NONE in the Assistant's and Kanban's texts)
+  var LBL_NONE = "nobody answered there yet";
+  function lblHeld(res) { return !!(res && !res.ok && typeof res.c === "string" && res.c.indexOf(LBL_NONE) >= 0); }
   function askLabels(o) {
     o = isObj(o) ? o : {};
     var mk = (Array.isArray(o.make) ? o.make : []).filter(function (x) { return typeof x === "string" && x; }).slice(0, 20);
@@ -7193,7 +7205,13 @@
     if (preLb) { preLb = 0; askLast = "yes"; return Promise.resolve(true); }
     return new Promise(function (ok) {
       var settled = false, wrap = null;
-      function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
+      // GATE-LBL-HOLD (Koulaxizis 2026-12-27, 11 of 13 label batches lost):
+      // askLast is shared by every call on this device, and a call that came
+      // in meanwhile (callRun clears it) or another question answered "yes"
+      // overwrote it before this call was judged, so an unanswered question
+      // was taken as a refusal and dropped. "none" now resolves 0, this
+      // question's own answer; false stays the owner's "no".
+      function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(how === "none" ? 0 : v); }
       if (away() || document.visibilityState !== "visible" || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
       var body = [];
       if (mk.length) body.push(tr("gate.lbl.make").replace("{app}", app).replace("{names}", mk.map(function (x) { return "\u201c" + x.slice(0, 40) + "\u201d"; }).join(", ")));
@@ -8427,7 +8445,7 @@
       // GATE-YES (inbox 2026-12-21: three files_delete refused at once with
       // "owner did not confirm", no question seen): a file deletion the
       // device could not ask about waits in the approvals list too
-      if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app" || q.n === "files_delete" || core.lblAsk(q.n, q.a))) {   // TRAY-3: Layout's removals too; GATE-LBL: labels
+      if (res && !res.ok && ((askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app" || q.n === "files_delete")) || (core.lblAsk(q.n, q.a) && lblHeld(res)))) {   // TRAY-3: Layout's removals too; GATE-LBL: labels
         try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "__held" })); } catch (e) {}
         return;
       }
@@ -8478,6 +8496,35 @@
     waitingRefresh: function () { waitingAsk(); },
     waitingAnswer: function (ids, yes) { return waitingAnswer(ids, yes); },
     waitingSeen: function (ids) { waitingSeen(ids); },
+    // PIN-NOTE (Πίνακας Λ6, Chris 2026-12-23 «Ναι σε όλα»): the owner's
+    // one-line test note from the Dashboard goes to a project's inbox
+    // file (Claude/<folder>/inbox/<name>.md, a Markdown file inside
+    // Claude's folders) as a keyed append, the same append files_write
+    // makes (GATE-APPEND: a key already in the file adds nothing), and
+    // only once this device's copy of that file is as the cloud has it
+    // (GATE-FRESH / GATE-PATH; else nothing is written and the Dashboard
+    // keeps the note to send later). It is the owner's own press, not
+    // Claude's change: it is not in Claude's change list.
+    // → Promise<{ ok } | { ok: false, why: "off"|"path"|"stale"|"tools"|"write", c? }>
+    note: function (path, text, key) {
+      var p = pref();
+      if (!p.on) return Promise.resolve({ ok: false, why: "off" });
+      path = typeof path === "string" ? path.normalize("NFC") : "";
+      if (!/^Claude\/[^/\\]{1,60}\/inbox\/[^/\\]{1,60}\.md$/.test(path) || /(^|\/)\.\.?(\/|$)/.test(path) || /[\u0000-\u001f]/.test(path))
+        return Promise.resolve({ ok: false, why: "path" });
+      if (typeof text !== "string" || !text || text.length > 4000 || typeof key !== "string" || !/^[A-Za-z0-9._-]{8,80}$/.test(key) || text.indexOf(key) < 0)
+        return Promise.resolve({ ok: false, why: "path" });
+      var a = { path: path, text: text, mode: "append", key: key };
+      return addEditFresh(a, Date.now(), LIVE_WAIT_MS).then(function (fresh) {
+        if (!fresh) return { ok: false, why: "stale" };
+        return actFrame().then(function (AF) {
+          if (!AF) return { ok: false, why: "tools" };
+          return AF.run("files_write", a).then(function (r) {
+            return r && r.ok ? { ok: true } : { ok: false, why: "write", c: String(r && r.c || "").slice(0, 300) };
+          }, function () { return { ok: false, why: "write" }; });
+        });
+      }, function () { return { ok: false, why: "stale" }; });
+    },
     // F2: drop Claude's closed copy now (Sensitive work, Settings) → Promise<{ ok }>;
     // rejects with e.code "gate-off" | "offline" | "locked"
     dropCopy: function () { return dropCopyNow(); },
@@ -8706,7 +8753,7 @@
       changed();
       return { ok: true, n: r.n, kept: r.kept };
     },
-    // HELPER-1: "both" | "assistant" | "claude" (synced).
+    // HELPER-1: "both" | "assistant" | "claude" | "first" (synced).
     helper: function () { return helperRead().v; },
     setHelper: function (v) {
       if (HELPERS.indexOf(v) < 0) return false;

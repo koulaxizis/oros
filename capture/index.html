@@ -7,8 +7,8 @@
   <script>if (window.top === window.self && (!/[?&]standalone\b/.test(location.search) || localStorage.getItem("oros-lock"))) location.replace("../?open=capture" + (location.search || location.hash ? "&app-at=" + encodeURIComponent(location.search + location.hash) : ""));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Screen Capture · orOS</title>
-  <link rel="stylesheet" href="../fonts.css?v=11.05.01">
-  <link rel="stylesheet" href="app.css?v=11.05.01">
+  <link rel="stylesheet" href="../fonts.css?v=11.45.00">
+  <link rel="stylesheet" href="app.css?v=11.45.00">
 </head>
 <body>
 
@@ -91,6 +91,8 @@
           <button type="button" class="chip" data-tool="arrow" role="radio" data-i18n="tool.arrow">Arrow</button>
           <button type="button" class="chip" data-tool="box" role="radio" data-i18n="tool.box">Box</button>
           <button type="button" class="chip" data-tool="blur" role="radio" data-i18n="tool.blur">Blur</button>
+          <button type="button" class="chip" data-tool="text" role="radio" data-i18n="tool.text">Text</button>
+          <button type="button" class="chip" data-tool="step" role="radio" data-i18n="tool.step">Steps</button>
         </div>
         <button type="button" id="b-unmark" class="chip" data-i18n="btn.unmark" disabled>Undo mark</button>
       </div>
@@ -98,6 +100,7 @@
         <div id="crop-box">
           <canvas id="shot"></canvas>
           <div id="sel" hidden></div>
+          <input type="text" id="mark-text" class="mark-text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Words on the picture" hidden>
         </div>
       </div>
       <p id="size" class="hint"></p>
@@ -131,10 +134,10 @@
 
   <div id="toast" role="status"></div>
 
-  <script src="../i18n.js?v=11.05.01" data-app="capture"></script>
-  <script src="core.js?v=11.05.01"></script>
-  <script src="app.js?v=11.05.01"></script>
+  <script src="../i18n.js?v=11.45.00" data-app="capture"></script>
+  <script src="core.js?v=11.45.00"></script>
+  <script src="app.js?v=11.45.00"></script>
 
-  <script src="../pickers.js?v=11.05.01" defer></script>
+  <script src="../pickers.js?v=11.45.00" defer></script>
 </body>
 </html>

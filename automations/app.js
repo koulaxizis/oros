@@ -28,6 +28,14 @@
       "btn.remove": "Remove step", "btn.do": "Open in {app}", "btn.use": "Use",
       "standalone": "Opened outside orOS: rules are saved, but they run only inside orOS.",
       "sec.rules": "My rules", "sec.log": "Recent runs on this device",
+      "cr.title": "Claude's routines", "cr.hint": "Routines that run in Claude on their own schedule and report here after every run. Pause one or ask for an extra run: Claude reads your choice before each run. An extra run starts with Claude's daily check (around 19:00); for one right away, press Run in the Claude app.",
+      "cr.none": "No routine has reported yet.", "cr.last": "Last run {when}", "cr.next": "next {when}",
+      "cr.s.ok": "OK", "cr.s.failed": "Failed", "cr.s.late": "Late", "cr.s.paused": "Paused", "cr.s.asked": "Extra run asked", "cr.s.new": "No run yet",
+      "cr.o.clean": "nothing found", "cr.o.findings": "found something", "cr.o.failed": "failed", "cr.o.stopped": "stopped",
+      "cr.o.paused": "paused", "cr.o.skipped": "skipped",
+      "cr.pause": "Pause", "cr.resume": "Resume", "cr.ask": "Ask for a run", "cr.unask": "Cancel the run",
+      "cr.report": "Result", "cr.thread": "In Claude", "cr.saved": "Saved. Claude reads it before its next run.",
+      "cr.err": "Could not save on the orOS disk. Try again.", "cr.aria": "{name}: {state}",
       "gate.tag": "From Claude", "gate.all": "Turn on Claude's rules ({n})", "gate.done": "{n} rules turned on.",
       "start.title": "First steps", "start.text": "Here are three example rules, all off. Open one to see how it reads: when something happens, what orOS does. Turn it on, change it to suit you, or delete it, and make your own with New rule.", "start.tag": "Example, off",
       "empty": "No rules yet. A rule says when something happens and what orOS does then. Start from a ready-made one or make your own.",
@@ -43,7 +51,8 @@
       "nth.pick.1": "The first", "nth.pick.2": "The second", "nth.pick.3": "The third", "nth.pick.4": "The fourth", "nth.pick.-1": "The last",
       "f.dir": "Only from this folder (optional)", "f.dirHint": "e.g. C:\\Users\\…\\Documents\\Invoices",
       "w.manual": "Only when I tap Run", "btn.run": "Run", "btn.runAria": "Run {name} now", "ev.aheadPick": "Some days before an event in Calendar",
-      "f.days": "Days before", "err.days": "Days: from 1 to {n}.",
+      "f.days": "Days before", "err.days": "Days: from 1 to {n}.", "f.daysOpen": "Days still open", "ev.openPick": "A task still open some days later in To-Do",
+      "f.daysWait": "Days without a reply", "ev.noreplyPick": "An e-mail I sent has no reply after some days", "f.att": "Only with an attachment",
       "w.notice": "When an app posts a notice", "w.event": "When something happens",
       "f.app": "App", "f.anyApp": "Any app", "f.ev": "What", "f.word": "Only when it says (optional)",
       "f.if": "Only on these days and hours (optional)", "f.from": "From", "f.to": "Until",
@@ -67,6 +76,9 @@
       "wh.exp": "Renewed by itself while orOS is used; it stops after 30 days without orOS on this device.", "wh.until": "Without orOS on this device it stops on {date}.", "wh.lost": "The last address expired on {date}. Turn it on again and give the new address to the services that call it.", "wh.copied": "Address copied",
       "wh.rotAsk": "The old address stops working at once and anything waiting is deleted. Make a new one?",
       "wh.err": "The relay could not be reached. Try again later.",
+      "wh.gh": "GitHub secret", "wh.ghOff": "Remove GitHub secret", "wh.ghKey": "GitHub secret (paste it in the webhook's Secret field)",
+      "wh.ghOn": "GitHub: only posts signed with this device's secret are accepted.", "wh.ghNone": "GitHub: make a secret here to accept GitHub's signed webhooks.",
+      "wh.ghCopied": "Secret copied. Paste it in GitHub's webhook Secret field, with Content type application/json.", "wh.ghAsk": "GitHub webhooks signed with the old secret stop working until you paste the new one. Make a new secret?",
       "x.text": "Text", "x.items": "Tasks, one per line", "x.newList": "In a new list named (optional)",
       "x.title": "Title", "x.off": "Days after the run", "x.start": "Start time (optional)", "x.to": "To (optional)",
       "x.subject": "Subject", "x.body": "Message", "x.kind": "Kind", "x.out": "Expense", "x.in": "Income",
@@ -81,6 +93,28 @@
       "log.run": "You opened it", "gone": "This rule was deleted.", "badRule": "This rule cannot be opened here.",
       "conf.del": "Delete this rule?",
       "a.file": "Open the file in an app", "a.print": "Print the file",
+      "a.move": "Move or copy the file", "a.verify": "Check it against its .sha256", "a.archive": "Archive old files",
+      "x.mvDo": "Do", "x.mvMove": "Move", "x.mvCopy": "Copy (the original stays)", "x.mvDir": "Into the folder",
+      "x.mvSame": "The same folder it is in", "x.mvSub": "Folder inside it (optional)",
+      "x.mvSubHint": "Write folders with /. {kind} = Documents, Pictures, Audio…; {yyyy} {mm} {dd} = the file's year, month, day; {invoices} {archive} {renders} = those folders in the rule's language.",
+      "x.mvKinds": "Only these kinds (none ticked = every kind)", "x.mvWords": "Only names with one of these words (one per line, optional)",
+      "x.mvTop": "Only files directly in the folder, not in the folders inside it",
+      "x.mvHint": "orOS Bridge does it by itself, with no tap, on the computer the file is on. It never deletes or replaces a file (a taken name becomes “name (2)”), moves at most 30 files a minute, and every move can be undone in Computer folders › Moves.",
+      "x.dirPick": "Only folders you added in Computer folders can be used. A name like Downloads|Λήψεις finds that folder on every computer.",
+      "x.arDir": "Folder to tidy", "x.arFrom": "Only the folder inside it (optional)", "x.arDays": "Not changed for (days)",
+      "x.arDeep": "Also the folders directly inside it", "x.arSub": "Archive folder inside it",
+      "x.arHint": "Runs on every computer whose orOS Bridge watches that folder, at most 40 files a run; nothing is deleted or replaced.",
+      "x.vfHint": "When a new “file.sha256” arrives, orOS Bridge checks the file beside it (it only reads). A mismatch stays in your notices.",
+      "run.tidy": "{step}: orOS Bridge does it by itself on the computer",
+      "log.moved": "Moved by orOS Bridge", "log.copied": "Copied by orOS Bridge", "log.moveSkip": "Skipped: the file had moved or changed",
+      "log.moveErr": "orOS Bridge could not do it", "log.pick": "Waiting: the folder is not watched on this computer",
+      "log.oldBridge": "Update orOS Bridge to 0.19 for file rules", "log.sumOk": "Checksum matches", "log.sumBad": "Checksum does NOT match", "log.sumNo": "Nothing to compare",
+      "mv.title": "Moves by your rules", "mv.empty": "No moves yet.", "mv.undo": "Undo", "mv.undone": "Undone", "mv.copy": "copy",
+      "mv.back": "Back in its folder as {name}.", "mv.cant": "It cannot go back: {why}.",
+      "mv.why.changed": "it was changed or moved after the rule moved it", "mv.why.badfolder": "its old folder is no longer watched",
+      "mv.why.done": "it is back already", "mv.why.copy": "a copy left the original where it was", "mv.why.other": "orOS Bridge said no",
+      "tpl.files": "File rules (orOS Bridge on a computer, off until you turn them on)",
+      "err.archive": "Archiving old files runs at set times: pick a time above, not an event.",
       "x.fileTo": "Open in", "x.printHint": "It prints on the computer the file arrived on, with that computer's printer.",
       "a.pause": "Pause sounds", "ev.soonPick": "Some minutes before an event of my day", "a.sound": "Play a sound", "a.focus": "Focus mode", "a.cards": "Smart bar cards", "x.cards": "Show only these cards in the top bar:", "h.cards": "Happens by itself on this device; it replaces the cards ticked in Settings › Appearance › Smart bar. Make one rule for the morning and one for the evening.", "h.cardsNone": "Open Automations inside orOS to pick the cards.", "x.focusMode": "Mode", "x.focusOff": "Off", "x.focusMin": "Minutes (0 = until turned off)", "h.focus": "Runs on this device with no tap; the mode then holds on every device.", "f.min": "Minutes before", "f.amount": "Amount",
       "h.local": "Happens by itself on every device the rule runs on, without a tap.", "btn.now": "Try it", "run.local": "{step}: done by itself",
@@ -91,7 +125,7 @@
       "k.call": "Call", "k.mail": "E-mail", "k.meet": "Meeting", "k.msg": "Message", "k.note": "Note",
       "x.tapHint": "The app opens with this filled in; nothing is saved until you save it there.",
       "btn.pc": "Computer folders", "pc.title": "Folders on this computer",
-      "pc.hint": "With orOS Bridge on this computer, a new PDF or photo in a folder you choose can start a rule: open it in Scan PDF, Files or Billing, or print it. Only you choose the folders, on this computer.",
+      "pc.hint": "With orOS Bridge on this computer, a new PDF or photo in a folder you choose can start a rule: open it in Scan PDF, Files or Billing, print it, or move or copy it into another of your folders. Only you choose the folders, on this computer.",
       "pc.on": "Watch folders on this computer", "pc.st.off": "Off on this device.",
       "pc.st.nobridge": "orOS Bridge is not running on this computer. Start it, or get it below.",
       "pc.st.old": "Update orOS Bridge to 0.11 or newer to watch folders.",
@@ -114,6 +148,14 @@
       "btn.remove": "Αφαίρεση βήματος", "btn.do": "Άνοιγμα στο {app}", "btn.use": "Χρήση",
       "standalone": "Άνοιξε έξω από το orOS: οι κανόνες αποθηκεύονται, αλλά τρέχουν μόνο μέσα στο orOS.",
       "sec.rules": "Οι κανόνες μου", "sec.log": "Πρόσφατες εκτελέσεις σε αυτή τη συσκευή",
+      "cr.title": "Ρουτίνες του Claude", "cr.hint": "Ρουτίνες που τρέχουν στον Claude με δικό τους πρόγραμμα και γράφουν εδώ μετά από κάθε εκτέλεση. Βάλε μία σε παύση ή ζήτα μια επιπλέον εκτέλεση: ο Claude διαβάζει την επιλογή σου πριν από κάθε εκτέλεση. Η επιπλέον εκτέλεση ξεκινά με τον ημερήσιο έλεγχο του Claude (γύρω στις 19:00)· για αμέσως, πάτησε Run στην εφαρμογή Claude.",
+      "cr.none": "Καμία ρουτίνα δεν έχει γράψει ακόμα.", "cr.last": "Τελευταία εκτέλεση {when}", "cr.next": "επόμενη {when}",
+      "cr.s.ok": "Εντάξει", "cr.s.failed": "Απέτυχε", "cr.s.late": "Καθυστερεί", "cr.s.paused": "Σε παύση", "cr.s.asked": "Ζητήθηκε εκτέλεση", "cr.s.new": "Καμία εκτέλεση ακόμα",
+      "cr.o.clean": "τίποτα νέο", "cr.o.findings": "βρήκε κάτι", "cr.o.failed": "απέτυχε", "cr.o.stopped": "σταμάτησε",
+      "cr.o.paused": "σε παύση", "cr.o.skipped": "παραλείφθηκε",
+      "cr.pause": "Παύση", "cr.resume": "Συνέχεια", "cr.ask": "Ζήτα εκτέλεση", "cr.unask": "Ακύρωση εκτέλεσης",
+      "cr.report": "Αποτέλεσμα", "cr.thread": "Στον Claude", "cr.saved": "Αποθηκεύτηκε. Ο Claude το διαβάζει πριν από την επόμενη εκτέλεση.",
+      "cr.err": "Δεν αποθηκεύτηκε στον δίσκο του orOS. Δοκίμασε ξανά.", "cr.aria": "{name}: {state}",
       "gate.tag": "Από το Claude", "gate.all": "Άναψε τους κανόνες του Claude ({n})", "gate.done": "Άναψαν {n} κανόνες.",
       "start.title": "Πρώτα βήματα", "start.text": "Εδώ είναι τρεις κανόνες για παράδειγμα, όλοι κλειστοί. Άνοιξε έναν για να δεις πώς διαβάζεται: πότε συμβαίνει κάτι, τι κάνει τότε το orOS. Άναψέ τον, άλλαξέ τον όπως σε βολεύει ή σβήσ' τον, και φτιάξε δικούς σου με το Νέος κανόνας.", "start.tag": "Παράδειγμα, κλειστός",
       "empty": "Δεν υπάρχουν κανόνες ακόμα. Ένας κανόνας λέει πότε συμβαίνει κάτι και τι κάνει τότε το orOS. Ξεκίνα από έναν έτοιμο ή φτιάξε τον δικό σου.",
@@ -129,7 +171,8 @@
       "nth.pick.1": "Η πρώτη", "nth.pick.2": "Η δεύτερη", "nth.pick.3": "Η τρίτη", "nth.pick.4": "Η τέταρτη", "nth.pick.-1": "Η τελευταία",
       "f.dir": "Μόνο από αυτόν τον φάκελο (προαιρετικό)", "f.dirHint": "π.χ. C:\\Users\\…\\Documents\\Τιμολόγια",
       "w.manual": "Μόνο όταν πατώ Εκτέλεση", "btn.run": "Εκτέλεση", "btn.runAria": "Εκτέλεση του {name} τώρα", "ev.aheadPick": "Λίγες μέρες πριν από ένα γεγονός του Ημερολογίου",
-      "f.days": "Μέρες πριν", "err.days": "Μέρες: από 1 έως {n}.",
+      "f.days": "Μέρες πριν", "err.days": "Μέρες: από 1 έως {n}.", "f.daysOpen": "Μέρες ακόμη ανοιχτή", "ev.openPick": "Μια εργασία ακόμη ανοιχτή λίγες μέρες μετά στο To-Do",
+      "f.daysWait": "Μέρες χωρίς απάντηση", "ev.noreplyPick": "Ένα e-mail που έστειλα δεν έχει απάντηση μετά από λίγες μέρες", "f.att": "Μόνο με συνημμένο",
       "w.notice": "Όταν μια εφαρμογή στέλνει ειδοποίηση", "w.event": "Όταν συμβαίνει κάτι",
       "f.app": "Εφαρμογή", "f.anyApp": "Οποιαδήποτε εφαρμογή", "f.ev": "Τι", "f.word": "Μόνο όταν γράφει (προαιρετικό)",
       "f.if": "Μόνο αυτές τις μέρες και ώρες (προαιρετικό)", "f.from": "Από", "f.to": "Έως",
@@ -153,6 +196,9 @@
       "wh.exp": "Ανανεώνεται μόνο του όσο χρησιμοποιείς το orOS· σταματά μετά από 30 μέρες χωρίς orOS σε αυτή τη συσκευή.", "wh.until": "Χωρίς orOS σε αυτή τη συσκευή σταματά στις {date}.", "wh.lost": "Η προηγούμενη διεύθυνση έληξε στις {date}. Ενεργοποίησέ το ξανά και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.", "wh.copied": "Η διεύθυνση αντιγράφηκε",
       "wh.rotAsk": "Η παλιά διεύθυνση σταματά αμέσως και ό,τι περιμένει διαγράφεται. Να φτιαχτεί νέα;",
       "wh.err": "Το relay δεν απαντά. Δοκίμασε ξανά αργότερα.",
+      "wh.gh": "Μυστικό GitHub", "wh.ghOff": "Αφαίρεση μυστικού GitHub", "wh.ghKey": "Μυστικό GitHub (επικόλλησέ το στο πεδίο Secret του webhook)",
+      "wh.ghOn": "GitHub: γίνονται δεκτά μόνο μηνύματα υπογεγραμμένα με το μυστικό αυτής της συσκευής.", "wh.ghNone": "GitHub: φτιάξε εδώ ένα μυστικό για να δέχεσαι τα υπογεγραμμένα webhooks του GitHub.",
+      "wh.ghCopied": "Το μυστικό αντιγράφηκε. Επικόλλησέ το στο πεδίο Secret του webhook στο GitHub, με Content type application/json.", "wh.ghAsk": "Τα webhooks του GitHub με το παλιό μυστικό σταματούν μέχρι να επικολλήσεις το νέο. Να φτιαχτεί νέο μυστικό;",
       "x.text": "Κείμενο", "x.items": "Εργασίες, μία σε κάθε γραμμή", "x.newList": "Σε νέα λίστα με όνομα (προαιρετικό)",
       "x.title": "Τίτλος", "x.off": "Μέρες μετά την εκτέλεση", "x.start": "Ώρα έναρξης (προαιρετικό)", "x.to": "Προς (προαιρετικό)",
       "x.subject": "Θέμα", "x.body": "Μήνυμα", "x.kind": "Είδος", "x.out": "Έξοδο", "x.in": "Έσοδο",
@@ -167,6 +213,28 @@
       "log.run": "Το άνοιξες", "gone": "Αυτός ο κανόνας διαγράφηκε.", "badRule": "Αυτός ο κανόνας δεν ανοίγει εδώ.",
       "conf.del": "Διαγραφή αυτού του κανόνα;",
       "a.file": "Άνοιγμα του αρχείου σε εφαρμογή", "a.print": "Εκτύπωση του αρχείου",
+      "a.move": "Μετακίνηση ή αντιγραφή του αρχείου", "a.verify": "Έλεγχος με το .sha256 του", "a.archive": "Αρχειοθέτηση παλιών αρχείων",
+      "x.mvDo": "Ενέργεια", "x.mvMove": "Μετακίνηση", "x.mvCopy": "Αντιγραφή (το αρχικό μένει)", "x.mvDir": "Στον φάκελο",
+      "x.mvSame": "Τον ίδιο φάκελο όπου είναι", "x.mvSub": "Φάκελος μέσα του (προαιρετικό)",
+      "x.mvSubHint": "Γράψε φακέλους με /. {kind} = Έγγραφα, Εικόνες, Ήχος…· {yyyy} {mm} {dd} = έτος, μήνας, μέρα του αρχείου· {invoices} {archive} {renders} = αυτοί οι φάκελοι στη γλώσσα του κανόνα.",
+      "x.mvKinds": "Μόνο αυτά τα είδη (κανένα τσεκαρισμένο = όλα)", "x.mvWords": "Μόνο ονόματα με μία από αυτές τις λέξεις (μία ανά γραμμή, προαιρετικό)",
+      "x.mvTop": "Μόνο αρχεία κατευθείαν στον φάκελο, όχι στους φακέλους μέσα του",
+      "x.mvHint": "Το κάνει μόνο του το orOS Bridge, χωρίς πάτημα, στον υπολογιστή όπου είναι το αρχείο. Ποτέ δεν σβήνει ούτε αντικαθιστά αρχείο (ένα πιασμένο όνομα γίνεται «όνομα (2)»), μετακινεί έως 30 αρχεία το λεπτό, και κάθε μετακίνηση αναιρείται στο Φάκελοι υπολογιστή › Μετακινήσεις.",
+      "x.dirPick": "Μόνο φάκελοι που πρόσθεσες στο Φάκελοι υπολογιστή μπορούν να χρησιμοποιηθούν. Ένα όνομα όπως Downloads|Λήψεις βρίσκει αυτόν τον φάκελο σε κάθε υπολογιστή.",
+      "x.arDir": "Φάκελος για τακτοποίηση", "x.arFrom": "Μόνο ο φάκελος μέσα του (προαιρετικό)", "x.arDays": "Δεν άλλαξαν για (μέρες)",
+      "x.arDeep": "Και οι φάκελοι κατευθείαν μέσα του", "x.arSub": "Φάκελος αρχείου μέσα του",
+      "x.arHint": "Τρέχει σε κάθε υπολογιστή που το orOS Bridge του παρακολουθεί αυτόν τον φάκελο, έως 40 αρχεία τη φορά· τίποτα δεν σβήνεται ούτε αντικαθίσταται.",
+      "x.vfHint": "Όταν έρχεται νέο «αρχείο.sha256», το orOS Bridge ελέγχει το αρχείο δίπλα του (μόνο διαβάζει). Μια αναντιστοιχία μένει στις ειδοποιήσεις σου.",
+      "run.tidy": "{step}: το κάνει μόνο του το orOS Bridge στον υπολογιστή",
+      "log.moved": "Μετακινήθηκε από το orOS Bridge", "log.copied": "Αντιγράφηκε από το orOS Bridge", "log.moveSkip": "Παραλείφθηκε: το αρχείο είχε μετακινηθεί ή αλλάξει",
+      "log.moveErr": "Το orOS Bridge δεν μπόρεσε", "log.pick": "Περιμένει: ο φάκελος δεν παρακολουθείται σε αυτόν τον υπολογιστή",
+      "log.oldBridge": "Ενημέρωσε το orOS Bridge στο 0.19 για κανόνες αρχείων", "log.sumOk": "Το checksum ταιριάζει", "log.sumBad": "Το checksum ΔΕΝ ταιριάζει", "log.sumNo": "Τίποτα για σύγκριση",
+      "mv.title": "Μετακινήσεις από τους κανόνες σου", "mv.empty": "Καμία μετακίνηση ακόμα.", "mv.undo": "Αναίρεση", "mv.undone": "Αναιρέθηκε", "mv.copy": "αντίγραφο",
+      "mv.back": "Ξανά στον φάκελό του ως {name}.", "mv.cant": "Δεν μπορεί να γυρίσει: {why}.",
+      "mv.why.changed": "άλλαξε ή μετακινήθηκε αφού το μετακίνησε ο κανόνας", "mv.why.badfolder": "ο παλιός του φάκελος δεν παρακολουθείται πια",
+      "mv.why.done": "έχει ήδη γυρίσει", "mv.why.copy": "η αντιγραφή άφησε το αρχικό στη θέση του", "mv.why.other": "το orOS Bridge είπε όχι",
+      "tpl.files": "Κανόνες αρχείων (orOS Bridge σε υπολογιστή, κλειστοί μέχρι να τους ανάψεις)",
+      "err.archive": "Η αρχειοθέτηση παλιών αρχείων τρέχει σε ορισμένες ώρες: διάλεξε ώρα επάνω, όχι γεγονός.",
       "x.fileTo": "Άνοιγμα στο", "x.printHint": "Εκτυπώνεται στον υπολογιστή όπου ήρθε το αρχείο, με τον εκτυπωτή του.",
       "a.pause": "Παύση ήχων", "ev.soonPick": "Λίγα λεπτά πριν από ένα ραντεβού της ημέρας μου", "a.sound": "Ένας ήχος", "a.focus": "Λειτουργία συγκέντρωσης", "a.cards": "Κάρτες της έξυπνης μπάρας", "x.cards": "Δείξε στη γραμμή μόνο αυτές τις κάρτες:", "h.cards": "Γίνεται μόνο του σε αυτή τη συσκευή· αντικαθιστά τις κάρτες που έχεις επιλέξει στις Ρυθμίσεις › Εμφάνιση › Έξυπνη μπάρα. Φτιάξε έναν κανόνα για το πρωί και έναν για το βράδυ.", "h.cardsNone": "Άνοιξε τους Αυτοματισμούς μέσα στο orOS για να διαλέξεις κάρτες.", "x.focusMode": "Λειτουργία", "x.focusOff": "Κλειστή", "x.focusMin": "Λεπτά (0 = μέχρι να την κλείσεις)", "h.focus": "Γίνεται σε αυτή τη συσκευή χωρίς πάτημα· η λειτουργία ισχύει μετά σε όλες τις συσκευές.", "f.min": "Λεπτά πριν", "f.amount": "Ποσό",
       "h.local": "Γίνεται μόνο του σε κάθε συσκευή όπου τρέχει ο κανόνας, χωρίς πάτημα.", "btn.now": "Δοκιμή", "run.local": "{step}: έγινε μόνο του",
@@ -177,7 +245,7 @@
       "k.call": "Κλήση", "k.mail": "E-mail", "k.meet": "Συνάντηση", "k.msg": "Μήνυμα", "k.note": "Σημείωση",
       "x.tapHint": "Η εφαρμογή ανοίγει συμπληρωμένη· δεν αποθηκεύεται τίποτα πριν το αποθηκεύσεις εσύ εκεί.",
       "btn.pc": "Φάκελοι υπολογιστή", "pc.title": "Φάκελοι σε αυτόν τον υπολογιστή",
-      "pc.hint": "Με το orOS Bridge σε αυτόν τον υπολογιστή, ένα νέο PDF ή μια νέα φωτογραφία σε φάκελο που διαλέγεις μπορεί να ξεκινήσει έναν κανόνα: να ανοίξει στο Scan PDF, στα Αρχεία ή στην Τιμολόγηση, ή να εκτυπωθεί. Τους φακέλους τους διαλέγεις μόνο εσύ, σε αυτόν τον υπολογιστή.",
+      "pc.hint": "Με το orOS Bridge σε αυτόν τον υπολογιστή, ένα νέο PDF ή μια νέα φωτογραφία σε φάκελο που διαλέγεις μπορεί να ξεκινήσει έναν κανόνα: να ανοίξει στο Scan PDF, στα Αρχεία ή στην Τιμολόγηση, να εκτυπωθεί, ή να μετακινηθεί ή να αντιγραφεί σε άλλον φάκελό σου. Τους φακέλους τους διαλέγεις μόνο εσύ, σε αυτόν τον υπολογιστή.",
       "pc.on": "Παρακολούθηση φακέλων σε αυτόν τον υπολογιστή", "pc.st.off": "Κλειστό σε αυτή τη συσκευή.",
       "pc.st.nobridge": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή. Άνοιξέ το ή κατέβασέ το παρακάτω.",
       "pc.st.old": "Ενημέρωσε το orOS Bridge στο 0.11 ή νεότερο για να παρακολουθεί φακέλους.",
@@ -359,6 +427,91 @@
     $("log-empty").hidden = items.length > 0;
   }
 
+  // ---------- 5b. Claude's routines (CR-1, automations/claude.js) ----------
+  // Read from the orOS disk (the shell's orosFS): every runs/<project>/
+  // <slug>.json and control.json. Only control.json is ever written here.
+  var CR = window.OrosClaudeRoutines, crRuns = [], crCtl = null, crBusy = false;
+  function fsApi() {
+    try { var F = window.parent && window.parent !== window ? window.parent.orosFS : null; return F && typeof F.ls === "function" ? F : null; } catch (e) { return null; }
+  }
+  function diskPath(p) { return "/internal/" + p; }
+  function crLoad() {
+    var F = fsApi();
+    if (!F || !CR || crBusy) return;
+    crBusy = true;
+    CR.loadAll(F).then(function (x) {
+      crRuns = x.runs;
+      crCtl = x.ctl;
+      crBusy = false;
+      renderClaude();
+    }, function () { crBusy = false; });
+  }
+  function crSave(change) {
+    var F = fsApi();
+    if (!F || !CR) return;
+    CR.saveControl(F, crCtl, change).then(function (next) { crCtl = next; renderClaude(); toast(t("cr.saved")); }, function () { toast(t("cr.err")); });
+  }
+  function openReport(p) {
+    try { window.parent.__orosOpenAt("files", { path: diskPath(p) }); } catch (e) {}
+  }
+  function renderClaude() {
+    var sec = $("cr-sec"), list = $("cr-list");
+    if (!sec || !list) return;
+    if (!fsApi() || !CR) { sec.hidden = true; return; }
+    sec.hidden = false;
+    list.textContent = "";
+    var now = Date.now();
+    CR.sortRuns(crRuns, crCtl, now).forEach(function (x) {
+      var r = x.r, e = CR.entry(crCtl, r.key);
+      var li = el("li", "cr cr-" + x.s);
+      li.dataset.key = r.key;
+      var main = el("div", "rule");
+      var head = el("span", "name", r.name);
+      main.appendChild(head);
+      var st = el("span", "cr-state", t("cr.s." + x.s));
+      main.appendChild(st);
+      var bits = [r.project];
+      if (r.sched) bits.push(r.sched);
+      main.appendChild(el("span", "sub dim", bits.join(" · ")));
+      if (r.last) {
+        var ln = t("cr.last", { when: fmtTime(r.last.at) }) + " · " + t("cr.o." + r.last.out);
+        if (r.next) ln += " · " + t("cr.next", { when: fmtTime(r.next) });
+        main.appendChild(el("span", "sub", ln));
+        if (r.last.line) main.appendChild(el("span", "sub dim", r.last.line));
+      }
+      li.setAttribute("aria-label", t("cr.aria", { name: r.name, state: t("cr.s." + x.s) }));
+      var acts = el("div", "row wrap cr-acts");
+      if (r.last && r.last.report) {
+        var rb = el("button", "chip small", t("cr.report"));
+        rb.type = "button";
+        rb.addEventListener("click", function () { openReport(r.last.report); });
+        acts.appendChild(rb);
+      }
+      if (r.last && r.last.url) {
+        var a = el("a", "chip small", t("cr.thread"));
+        a.href = r.last.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        acts.appendChild(a);
+      }
+      var asked = x.s === "asked";
+      var ab = el("button", "chip small", t(asked ? "cr.unask" : "cr.ask"));
+      ab.type = "button";
+      ab.disabled = !!e.p;
+      ab.addEventListener("click", function () { crSave(function (c) { return CR.askRun(c, r.key, Date.now(), asked); }); });
+      acts.appendChild(ab);
+      var pb = el("button", "chip small" + (e.p ? " pri" : ""), t(e.p ? "cr.resume" : "cr.pause"));
+      pb.type = "button";
+      pb.setAttribute("aria-pressed", e.p ? "true" : "false");
+      pb.addEventListener("click", function () { var on = !e.p; crSave(function (c) { return CR.setPause(c, r.key, on, Date.now()); }); });
+      acts.appendChild(pb);
+      main.appendChild(acts);
+      li.appendChild(main);
+      list.appendChild(li);
+    });
+    $("cr-none").hidden = crRuns.length > 0;
+  }
+
   // FIRST-STEPS: a list that never held a rule gets three example
   // rules, off (core seedStarters; nothing runs until the person turns one on).
   function seedStarters() {
@@ -370,7 +523,9 @@
   function showTemplates() {
     var ul = $("tpl-list");
     ul.textContent = "";
+    var headed = false;
     C.templates(BASE).forEach(function (tp) {
+      if (tp.files && !headed) { headed = true; ul.appendChild(el("li", "hint", t("tpl.files"))); }   // FILES-1
       var li = el("li");
       var b = el("button", "rule");
       b.type = "button";
@@ -401,6 +556,7 @@
     var withFile = $("f-when").value === "event" && C.bridgeEvent($("f-ev").value);
     return C.ACTIONS.filter(function (a) {
       if (C.FILE_ACTS[a]) return withFile;           // item 25: only after a new file on the computer
+      if (a === "archive") return ["event", "notice"].indexOf($("f-when").value) < 0;   // FILES-1: on a clock
       var need = a === "open" || a === "file" ? "" : C.needs({ a: a });
       return !need || !apps.length || apps.indexOf(need) >= 0;
     });
@@ -431,7 +587,7 @@
     var wdn = $("f-wdn");
     WD_ORDER.forEach(function (n) { wdn.appendChild(new Option(C.STRINGS[LANG] && C.STRINGS[LANG]["wd." + n] || C.STRINGS.en["wd." + n], String(n))); });
     var ev = $("f-ev");
-    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
+    C.EVENTS.forEach(function (n) { ev.appendChild(new Option(n === "event.soon" ? t("ev.soonPick") : n === "event.ahead" ? t("ev.aheadPick") : n === "todo.open" ? t("ev.openPick") : n === "mail.noreply" ? t("ev.noreplyPick") : C.whenText({ t: "event", ev: n }, BASE), n)); });
     var iw = $("if-wd");
     WD_ORDER.forEach(function (n) {
       var lab = el("label", "wdbox");
@@ -480,7 +636,11 @@
     $("ev-row").hidden = k !== "event";
     var ev = k === "event" ? $("f-ev").value : "";
     $("min-row").hidden = ev !== "event.soon";
-    $("days-row").hidden = ev !== "event.ahead";
+    $("days-row").hidden = ev !== "event.ahead" && ev !== "todo.open" && ev !== "mail.noreply";
+    // Β7 / B4: the same field counts the days a task stays open, or an e-mail waits for its reply.
+    $("days-lbl").textContent = t(ev === "todo.open" ? "f.daysOpen" : ev === "mail.noreply" ? "f.daysWait" : "f.days");
+    $("f-days").max = String(ev === "todo.open" ? C.OPEN_MAX : ev === "mail.noreply" ? C.WAIT_MAX : C.AHEAD_MAX);
+    $("att-row").hidden = ev !== "mail.in";
     $("dir-row").hidden = !C.bridgeEvent(ev);
     $("amount-row").hidden = !C.GOALS[ev];
     $("word-row").hidden = !sig || !!C.GOALS[ev];
@@ -512,7 +672,8 @@
     if (w.t === "event") $("f-ev").value = w.ev;
     $("f-word").value = w.word || "";
     $("f-min").value = String(w.min || 10);
-    $("f-days").value = String(w.days || C.AHEAD_DEF);
+    $("f-days").value = String(w.days || (w.ev === "todo.open" ? C.OPEN_DEF : w.ev === "mail.noreply" ? C.WAIT_DEF : C.AHEAD_DEF));
+    $("f-att").checked = w.att === true;
     $("f-amount").value = w.amount ? (w.amount / 100).toFixed(2).replace(/\.00$/, "") : "";
     var cond = src["if"] || {};
     [].forEach.call($("if-wd").querySelectorAll("input"), function (cb) {
@@ -526,6 +687,7 @@
     fillAddSelect();
     showWhen();
     renderActs();
+    loadDirs();
     openDlg($("ed-dlg"));
     $("f-name").focus();
   }
@@ -550,6 +712,31 @@
     a.rows = rows || 3;
     a.value = v || "";
     return a;
+  }
+  // FILES-1: a folder field with this computer's watched folders to pick
+  // from (datalist "dir-list"); "same" adds "the folder it is in" (dir "").
+  var watchedDirs = [];
+  function loadDirs() {
+    var h = host();
+    if (!h || typeof h.bridge !== "function") return;
+    h.bridge().then(function (W) {
+      if (!W.on()) return;
+      return W.connect().then(function (st) { return st === "ok" ? W.folders() : []; });
+    }).then(function (l) {
+      watchedDirs = (l || []).map(function (f) { return f.path; });
+      var dl = $("dir-list");
+      if (!dl) return;
+      dl.textContent = "";
+      watchedDirs.forEach(function (p) { dl.appendChild(new Option(p, p)); });
+    }, function () {});
+  }
+  function dirField(li, label, a, k, same) {
+    var inp = textIn(a[k], 1024);
+    inp.setAttribute("list", "dir-list");
+    inp.spellcheck = false;
+    if (same) inp.placeholder = t("x.mvSame");
+    field(li, label, inp).addEventListener("input", function (ev) { a[k] = ev.target.value.trim(); });
+    li.appendChild(el("p", "hint small", t("x.dirPick")));
   }
   function renderActs() {
     var ul = $("acts");
@@ -661,6 +848,52 @@
         li.appendChild(el("p", "hint", t("x.fileHint")));
       } else if (a.a === "print") {
         li.appendChild(el("p", "hint", t("x.printHint")));
+      } else if (a.a === "move") {            // FILES-1
+        var md0 = el("select");
+        md0.appendChild(new Option(t("x.mvMove"), "move"));
+        md0.appendChild(new Option(t("x.mvCopy"), "copy"));
+        md0.value = a.copy ? "copy" : "move";
+        field(li, t("x.mvDo"), md0).addEventListener("change", function (ev) { a.copy = ev.target.value === "copy"; });
+        dirField(li, t("x.mvDir"), a, "dir", true);
+        inp = field(li, t("x.mvSub"), textIn(a.sub, 400)); inp.addEventListener("input", set("sub"));
+        li.appendChild(el("p", "hint small", t("x.mvSubHint")));
+        var kb = el("div", "cards-pick");
+        C.KINDS.forEach(function (k) {
+          var lb = el("label", "wdbox"), cb = el("input");
+          cb.type = "checkbox"; cb.checked = Array.isArray(a.kinds) && a.kinds.indexOf(k) >= 0;
+          cb.addEventListener("change", function () {
+            a.kinds = (Array.isArray(a.kinds) ? a.kinds : []).filter(function (x) { return x !== k; });
+            if (cb.checked) a.kinds.push(k);
+          });
+          lb.appendChild(cb); lb.appendChild(el("span", "", C.word(BASE, "kind." + k)));
+          kb.appendChild(lb);
+        });
+        li.appendChild(el("p", "", t("x.mvKinds")));
+        li.appendChild(kb);
+        inp = field(li, t("x.mvWords"), area((a.words || []).join("\n"), 800, 3));
+        inp.addEventListener("input", function (ev) { a.words = ev.target.value.split("\n"); });
+        var tl = el("label", "check"), tc = el("input");
+        tc.type = "checkbox"; tc.checked = !!a.top;
+        tc.addEventListener("change", function () { a.top = tc.checked; });
+        tl.appendChild(tc); tl.appendChild(el("span", "", " " + t("x.mvTop")));
+        li.appendChild(tl);
+        li.appendChild(el("p", "hint", t("x.mvHint")));
+      } else if (a.a === "verify") {
+        li.appendChild(el("p", "hint", t("x.vfHint")));
+      } else if (a.a === "archive") {
+        dirField(li, t("x.arDir"), a, "dir", false);
+        inp = field(li, t("x.arFrom"), textIn(a.from, 400)); inp.addEventListener("input", set("from"));
+        inp = field(li, t("x.arDays"), textIn(a.days || C.ARCHIVE_DEF, 0, "number")); inp.min = "7"; inp.max = "3650";
+        inp.addEventListener("input", function (ev) { a.days = Math.floor(+ev.target.value) || 0; });
+        var dl = el("label", "check"), dc = el("input");
+        dc.type = "checkbox"; dc.checked = a.depth === 1;
+        dc.addEventListener("change", function () { a.depth = dc.checked ? 1 : 0; });
+        dl.appendChild(dc); dl.appendChild(el("span", "", " " + t("x.arDeep")));
+        li.appendChild(dl);
+        if (a.sub === undefined) a.sub = "{archive}/{yyyy}";
+        inp = field(li, t("x.arSub"), textIn(a.sub, 400)); inp.addEventListener("input", set("sub"));
+        li.appendChild(el("p", "hint small", t("x.mvSubHint")));
+        li.appendChild(el("p", "hint", t("x.arHint")));
       } else if (a.a === "focus") {          // Focus F4 (D5)
         var fsel = el("select"), F = null;
         try { F = window.parent && window.parent !== window ? window.parent.orosFocus : null; } catch (e) { F = null; }
@@ -772,7 +1005,8 @@
       var ev = $("f-ev").value;
       when = { t: "event", ev: ev, word: C.GOALS[ev] ? "" : $("f-word").value.trim() };
       if (ev === "event.soon") when.min = Math.floor(+$("f-min").value) || 0;
-      if (ev === "event.ahead") when.days = Math.floor(+$("f-days").value) || 0;
+      if (ev === "event.ahead" || ev === "todo.open" || ev === "mail.noreply") when.days = Math.floor(+$("f-days").value) || 0;
+      if (ev === "mail.in" && $("f-att").checked) when.att = true;
       if (C.bridgeEvent(ev) && $("f-dir").value.trim()) when.dir = $("f-dir").value.trim();
       if (C.GOALS[ev]) when.amount = Math.round(parseFloat(String($("f-amount").value).replace(",", ".")) * 100) || 0;
     }
@@ -793,10 +1027,13 @@
     if (r.when.t === "event" && C.GOALS[r.when.ev] && !(r.when.amount > 0)) return t("err.amount");
     if (r.when.t === "event" && r.when.ev === "event.soon" && !(r.when.min >= 1 && r.when.min <= C.SOON_MAX)) return t("err.min", { n: C.SOON_MAX });
     if (r.when.t === "event" && r.when.ev === "event.ahead" && !(r.when.days >= 1 && r.when.days <= C.AHEAD_MAX)) return t("err.days", { n: C.AHEAD_MAX });
+    if (r.when.t === "event" && r.when.ev === "todo.open" && !(r.when.days >= 1 && r.when.days <= C.OPEN_MAX)) return t("err.days", { n: C.OPEN_MAX });
+    if (r.when.t === "event" && r.when.ev === "mail.noreply" && !(r.when.days >= 1 && r.when.days <= C.WAIT_MAX)) return t("err.days", { n: C.WAIT_MAX });
     var bad = r["do"].some(function (a) { return !C.cleanAction(a); });
     if (!r["do"].length || bad) return t("err.acts");
     var fileWhen = r.when.t === "event" && C.bridgeEvent(r.when.ev);
     if (!fileWhen && r["do"].some(function (a) { return C.FILE_ACTS[a.a]; })) return t("err.fileWhen");
+    if ((r.when.t === "event" || r.when.t === "notice") && r["do"].some(function (a) { return a.a === "archive"; })) return t("err.archive");
     return "";
   }
   function onSave(ev) {
@@ -840,6 +1077,17 @@
       var li = el("li", "act");
       if (a.a === "notify") { li.appendChild(el("span", "", t("run.notice", { text: C.fill(a.text, at, BASE, h && h.said ? h.said(key) : "") }))); ul.appendChild(li); return; }
       var manual = typeof key === "string" && key.indexOf(rule.id + "@m") === 0;   // Β5: tapped Run, so this device does them now
+      if (C.TIDY[a.a] && !(a.a === "archive" && manual && rule.id !== "try")) { li.appendChild(el("span", "", t("run.tidy", { step: C.actText(a, BASE, appName) }))); ul.appendChild(li); return; }
+      if (a.a === "archive") {                 // FILES-1: Run does it now on this computer
+        li.appendChild(el("span", "grow", C.actText(a, BASE, appName)));
+        var ab = el("button", "chip pri", t("btn.now"));
+        ab.type = "button";
+        ab.disabled = !h;
+        ab.addEventListener("click", function () { if (h) { h.runAction(a, at, "", key); ab.disabled = true; } });
+        li.appendChild(ab);
+        ul.appendChild(li);
+        return;
+      }
       if ((C.LOCAL[a.a] || C.SELF[a.a]) && rule.id !== "try" && !manual) { li.appendChild(el("span", "", t("run.local", { step: t("a." + a.a) }))); ul.appendChild(li); return; }
       if (C.LOCAL[a.a] || C.SELF[a.a]) {
         li.appendChild(el("span", "grow", C.SELF[a.a] ? C.actText(a, BASE, appName) : t("a." + a.a)));
@@ -879,7 +1127,8 @@
     $("pc-pair").hidden = st !== "pair";
     $("pc-get").hidden = st !== "nobridge" && st !== "old";
     $("pc-folders-box").hidden = st !== "ok";
-    if (st === "ok") pcFolders(W);
+    $("pc-moves-box").hidden = st !== "ok" || !(W && typeof W.files === "function" && W.files());
+    if (st === "ok") { pcFolders(W); pcMoves(W); }
   }
   function pcList(list, W) {
     var ul = $("pc-folders");
@@ -897,6 +1146,37 @@
       li.appendChild(b);
       ul.appendChild(li);
     });
+  }
+  // FILES-1: what the rules moved on this computer (the Bridge's log), newest first, with Undo
+  function pcMoves(W) {
+    if (!W || typeof W.moves !== "function" || !W.files()) return;
+    W.moves().then(function (list) {
+      var ul = $("pc-moves");
+      ul.textContent = "";
+      var items = list.slice(-40).reverse();
+      $("pc-moves-empty").hidden = items.length > 0;
+      items.forEach(function (m) {
+        if (!m || !m.from || !m.to) return;
+        var li = el("li", "act row");
+        var to = [m.to.folder, m.to.sub, m.to.name].filter(function (x) { return x; }).join("/");
+        li.appendChild(el("span", "grow path", String(m.from.name || "") + (m.op === "copy" ? " (" + t("mv.copy") + ")" : "") + " \u2192 " + to + " \u00b7 " + fmtTime(m.at)));
+        if (m.undone) li.appendChild(el("span", "dim", t("mv.undone")));
+        else if (m.op === "move" && !m.kept) {
+          var b = el("button", "chip small", t("mv.undo"));
+          b.type = "button";
+          b.addEventListener("click", function () {
+            b.disabled = true;
+            W.undo(m.id).then(function (r) { toast(t("mv.back", { name: r.name || m.from.name })); pcMoves(W); }, function (e) {
+              var c = e && e.code, k = ["changed", "notfound", "badfolder", "done", "copy"].indexOf(c) >= 0 ? (c === "notfound" ? "changed" : c) : "other";
+              toast(t("mv.cant", { why: t("mv.why." + k) }));
+              b.disabled = false;
+            });
+          });
+          li.appendChild(b);
+        }
+        ul.appendChild(li);
+      });
+    }, function () {});
   }
   function pcFolders(W) { W.folders().then(function (l) { pcList(l, W); }, function () {}); }
   function openPc() {
@@ -997,6 +1277,11 @@
     var dt = function (ms) { try { return new Date(ms).toLocaleDateString(LANG, { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return new Date(ms).toDateString(); } };
     $("wh-exp").textContent = st.on ? t("wh.exp") + (st.exp ? " " + t("wh.until", { date: dt(st.exp) }) : "")
       : st.lost ? t("wh.lost", { date: dt(st.lost) }) : "";
+    // B6: GitHub's signed webhooks need this device's own secret.
+    var ghOk = !!H.ghNew;
+    $("wh-gh").hidden = !ghOk;
+    $("wh-ghoff").hidden = !ghOk || !st.gh;
+    $("wh-ghst").textContent = ghOk ? t(st.gh ? "wh.ghOn" : "wh.ghNone") : "";
   }
   function hookDo(fn) {
     var H = hookApi();
@@ -1015,6 +1300,27 @@
       window.OrosPick.ask({ text: t("wh.rotAsk"), danger: true }).then(function (yes) {
         if (yes) hookDo(function (H) { return H.rotate(); });
       });
+    });
+    $("wh-gh").addEventListener("click", function () {
+      var H = hookApi();
+      if (!H || !H.ghNew) return;
+      var make = function () {
+        var k = H.ghNew();
+        renderHook();
+        if (!k) { toast(t("wh.err")); return; }
+        $("wh-ghrow").hidden = false;
+        $("wh-ghkey").value = k;
+        try { navigator.clipboard.writeText(k).then(function () { toast(t("wh.ghCopied")); }, function () { $("wh-ghkey").select(); }); } catch (e) { $("wh-ghkey").select(); }
+      };
+      if (!H.state().gh) { make(); return; }
+      if (!window.OrosPick || !window.OrosPick.ask) { toast(t("wh.err")); return; }
+      window.OrosPick.ask({ text: t("wh.ghAsk"), danger: true }).then(function (yes) { if (yes) make(); });
+    });
+    $("wh-ghoff").addEventListener("click", function () {
+      var H = hookApi();
+      if (H && H.ghOff) H.ghOff();
+      $("wh-ghrow").hidden = true; $("wh-ghkey").value = "";
+      renderHook();
     });
     $("wh-copy").addEventListener("click", function () {
       var v = $("wh-url").value;
@@ -1081,6 +1387,9 @@
     seedStarters();
     render();
     takePending();
+    crLoad();
+    // CR-1: a routine writes its run file through orOS Gate or sync; look again when the window comes back
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) crLoad(); });
   }
   boot();
 })();

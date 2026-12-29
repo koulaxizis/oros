@@ -56,7 +56,7 @@ The pointer clicks as it passes each segment and plays a short tune at the end. 
 - The `×1` button next to a row sets the option's chance: tap it for `×2` (double) or `×3` (triple), and once more to go back to `×1`. A weighted option gets a wider slice of the wheel, so you can see its bigger chance. Weights are kept with saved wheels and sync with them.
 
 ### Ready sets and your wheels
-`Ready sets` has wheels to start from: `Yes / No`, `What to eat`, `Days of the week`, `Numbers 1–10`, `Heads or tails`, `Chores`, `Movie night`, `What to do` and `Who goes first`. A set opens as a new, unsaved wheel, so your saved ones are never changed.
+`Ready sets` has wheels to start from: `Yes / No`, `What to eat`, `Days of the week`, `Numbers 1–10`, `Heads or tails`, `Chores`, `Movie night`, `What to do` and `Who goes first`, and four tables for role-playing games: `RPG: what happens` (an event on the road), `RPG: treasure`, `RPG: names` and `RPG: weather on the road`. Spin one when the game needs a surprise; `Remove from the wheel` keeps the same treasure from coming up twice. A set opens as a new, unsaved wheel, so your saved ones are never changed.
 
 `Save wheel` gives the open wheel a name and keeps it under `My wheels` (up to 40). Changes to a saved wheel are saved automatically as you type. Next to each saved wheel you can rename it, make a copy or delete it; a delete can be undone for a few seconds. `New wheel` starts an empty one.
 

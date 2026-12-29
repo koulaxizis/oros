@@ -231,6 +231,9 @@
       "rn.late": "since {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Nothing expires or renews in the next {n} days",
       "w.recent": "Recent work", "d.recent": "The Studio projects and Layout documents you changed last, to pick up where you left off",
       "rw.today": "today, {t}", "rw.yday": "yesterday, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Nothing yet: your Studio projects and Layout documents show here",
+      "w.bench": "Project bench", "d.bench": "Songs and montages in progress, Layout documents and Writer texts, with how long they are and when you last worked on them, and a shelf with the music of each project",
+      "bn.active": "in progress", "bn.resting": "resting", "bn.empty": "empty", "bn.all": "All", "bn.shelf": "Music shelf", "bn.songs": "Songs", "bn.parts": "parts: {n}", "bn.clips": "music clips: {n}",
+      "bn.pages": "{n} pages", "bn.words": "{n} words", "bn.none": "Nothing yet: your songs in Studio, videos in Montage, documents in Layout and texts in Writer show here", "bn.row": "{t}, {a}, {s}, {l}, {w}",
       "w.pubplan": "Titles in the works", "d.pubplan": "Each title's late and next release-plan step and its release day, from Publishing",
       "pp.late": "late: {s}", "pp.lateN": "{n} steps late", "pp.next": "{s}, {d}", "pp.steps": "{a} of {b} steps done", "pp.rel": "release {d}",
       "pp.kb": "steps on its Kanban card", "pp.row": "{t}: {a}", "pp.empty": "No title in the works: add one in Publishing",
@@ -243,10 +246,20 @@
       "mc.hint": "Clients are the emails in CRM and Billing. Counted from what Mail last fetched on this device.",
       "w.consign": "Bookstore consignments", "d.consign": "The shops that hold your books on consignment: copies there, what they should bring, and the next settlement day",
       "cn.due": "settle by {d}", "cn.late": "settlement due since {d}", "cn.none": "no set settlement day", "cn.held": "{n} copies there", "cn.held1": "1 copy there",
-      "cn.value": "≈ {a} to collect", "cn.last": "last settled {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "No books on consignment",
+      "cn.value": "≈ {a} to collect", "cn.last": "last settled {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "No books on consignment", "cn.reprint": "Reprint soon: {l}",
       "w.returns": "Cancellations and refunds", "d.returns": "Your shop's cancelled and refunded orders this month and this year, against the completed ones",
       "rt.mo": "This month", "rt.yr": "This year", "rt.line": "{c} cancelled · {r} refunded", "rt.amt": "{a} refunded", "rt.rate": "{p} of orders",
       "rt.none": "No cancellations or refunds this month", "rt.see": "See them", "rt.seeFor": "See the cancelled and refunded orders of {s}",
+      "w.autos": "Automations", "d.autos": "What your automations did on this device in the last 7 days, runs per day and the ones that went wrong",
+      "au.runs": "{n} runs in 7 days", "au.runs1": "1 run in 7 days", "au.none": "Nothing ran in the last 7 days", "au.ok": "Nothing went wrong",
+      "au.fails": "{n} went wrong", "au.fail1": "1 went wrong", "au.rules": "{on} of {all} rules on", "au.noRules": "No rules yet: Automations has ready ones",
+      "au.more": "{n} more in Automations", "au.full": "Only the last 50 runs on this device are kept", "au.open": "Open Automations",
+      "au.day": "{d}: {n} runs, {f} went wrong", "au.rule": "A rule", "au.openFor": "Open the rule {n}",
+      "au.w.skip": "Skipped: an app is missing", "au.w.outErr": "Push or webhook not delivered", "au.w.moveErr": "orOS Bridge could not do it",
+      "au.w.sumBad": "Checksum does NOT match", "au.w.oldBridge": "Update orOS Bridge to 0.19 for file rules",
+      "w.notifs": "Notifications", "d.notifs": "Your notification inbox by source, as the inbox groups it, unread first (names and counts only)",
+      "nf.unread": "{n} unread", "nf.unread1": "1 unread", "nf.none": "No notifications", "nf.allRead": "All read", "nf.of": "{u} of {n}",
+      "nf.open": "Open the notifications", "nf.openFor": "Open the notifications of {g}", "nf.more": "{n} more sources",
       "w.gatechg": "Claude's changes today", "d.gatechg": "What Claude changed through orOS Gate today, on every device, with Undo",
       "gc.none": "Claude changed nothing today", "gc.items": "{n} items", "gc.item1": "1 item", "gc.undo": "Undo", "gc.undoFor": "Undo {w}", "gc.done": "Undone",
       "gc.more": "{n} more in Settings › orOS Gate", "gc.hint": "Undo opens Settings › orOS Gate and undoes that change there.", "gc.n": "{n} changes", "gc.n1": "1 change",
@@ -559,6 +572,9 @@
       "rn.late": "από {d}", "rn.on": "{d}", "rn.row": "{t}, {d}, {a}", "rn.empty": "Τίποτα δεν λήγει ούτε ανανεώνεται τις επόμενες {n} μέρες",
       "w.recent": "Πρόσφατη δουλειά", "d.recent": "Τα έργα του Studio και τα έγγραφα του Layout που άλλαξες τελευταία, για να συνεχίσεις από εκεί που σταμάτησες",
       "rw.today": "σήμερα, {t}", "rw.yday": "χθες, {t}", "rw.row": "{t}, {a}, {w}", "rw.empty": "Τίποτα ακόμη: εδώ φαίνονται τα έργα σου στο Studio και τα έγγραφα στο Layout",
+      "w.bench": "Πάγκος έργων", "d.bench": "Τραγούδια και μοντάζ σε εξέλιξη, έγγραφα του Layout και κείμενα του Writer, με τη διάρκειά τους και πότε τα δούλεψες τελευταία, και ένα ράφι με τη μουσική κάθε project",
+      "bn.active": "σε εξέλιξη", "bn.resting": "σε αναμονή", "bn.empty": "άδειο", "bn.all": "Όλα", "bn.shelf": "Ράφι μουσικής", "bn.songs": "Τραγούδια", "bn.parts": "μέρη: {n}", "bn.clips": "κλιπ μουσικής: {n}",
+      "bn.pages": "{n} σελίδες", "bn.words": "{n} λέξεις", "bn.none": "Τίποτα ακόμη: εδώ φαίνονται τα τραγούδια σου στο Studio, τα βίντεο στο Montage, τα έγγραφα στο Layout και τα κείμενα στο Writer", "bn.row": "{t}, {a}, {s}, {l}, {w}",
       "w.pubplan": "Τίτλοι σε εξέλιξη", "d.pubplan": "Για κάθε τίτλο, το βήμα του πλάνου έκδοσης που άργησε, το επόμενο και η μέρα κυκλοφορίας, από τις Εκδόσεις",
       "pp.late": "καθυστερεί: {s}", "pp.lateN": "{n} βήματα καθυστερούν", "pp.next": "{s}, {d}", "pp.steps": "{a} από {b} βήματα έγιναν", "pp.rel": "κυκλοφορία {d}",
       "pp.kb": "τα βήματα είναι στην κάρτα Kanban", "pp.row": "{t}: {a}", "pp.empty": "Κανένας τίτλος σε εξέλιξη: πρόσθεσε έναν στις Εκδόσεις",
@@ -571,10 +587,20 @@
       "mc.hint": "Πελάτες είναι τα email στο CRM και στην Τιμολόγηση. Μετριούνται από ό,τι έφερε τελευταία η Αλληλογραφία σε αυτή τη συσκευή.",
       "w.consign": "Παρακαταθήκες βιβλιοπωλείων", "d.consign": "Τα καταστήματα που έχουν τα βιβλία σου σε παρακαταθήκη: αντίτυπα εκεί, τι πρέπει να φέρουν και η επόμενη εκκαθάριση",
       "cn.due": "εκκαθάριση έως {d}", "cn.late": "η εκκαθάριση εκκρεμεί από {d}", "cn.none": "χωρίς ορισμένη εκκαθάριση", "cn.held": "{n} αντίτυπα εκεί", "cn.held1": "1 αντίτυπο εκεί",
-      "cn.value": "≈ {a} για είσπραξη", "cn.last": "τελευταία εκκαθάριση {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "Κανένα βιβλίο σε παρακαταθήκη",
+      "cn.value": "≈ {a} για είσπραξη", "cn.last": "τελευταία εκκαθάριση {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "Κανένα βιβλίο σε παρακαταθήκη", "cn.reprint": "Ανατύπωση σύντομα: {l}",
       "w.returns": "Ακυρώσεις και επιστροφές", "d.returns": "Οι ακυρωμένες παραγγελίες και οι επιστροφές χρημάτων του καταστήματός σου τον μήνα και τη χρονιά, απέναντι στις ολοκληρωμένες",
       "rt.mo": "Αυτόν τον μήνα", "rt.yr": "Φέτος", "rt.line": "{c} ακυρωμένες · {r} με επιστροφή", "rt.amt": "{a} επιστράφηκαν", "rt.rate": "{p} των παραγγελιών",
       "rt.none": "Καμία ακύρωση ή επιστροφή αυτόν τον μήνα", "rt.see": "Δες τες", "rt.seeFor": "Δες τις ακυρωμένες παραγγελίες και τις επιστροφές του {s}",
+      "w.autos": "Αυτοματισμοί", "d.autos": "Τι έκαναν οι αυτοματισμοί σου σε αυτή τη συσκευή τις τελευταίες 7 μέρες, εκτελέσεις ανά μέρα και όσες πήγαν στραβά",
+      "au.runs": "{n} εκτελέσεις σε 7 μέρες", "au.runs1": "1 εκτέλεση σε 7 μέρες", "au.none": "Δεν έτρεξε τίποτα τις τελευταίες 7 μέρες", "au.ok": "Τίποτα δεν πήγε στραβά",
+      "au.fails": "{n} πήγαν στραβά", "au.fail1": "1 πήγε στραβά", "au.rules": "{on} από {all} κανόνες ανοιχτοί", "au.noRules": "Δεν υπάρχουν κανόνες ακόμη: οι Αυτοματισμοί έχουν έτοιμους",
+      "au.more": "{n} ακόμη στους Αυτοματισμούς", "au.full": "Κρατιούνται μόνο οι τελευταίες 50 εκτελέσεις αυτής της συσκευής", "au.open": "Άνοιγμα Αυτοματισμών",
+      "au.day": "{d}: {n} εκτελέσεις, {f} πήγαν στραβά", "au.rule": "Ένας κανόνας", "au.openFor": "Άνοιγμα του κανόνα {n}",
+      "au.w.skip": "Παραλείφθηκε: λείπει μια εφαρμογή", "au.w.outErr": "Η ειδοποίηση ή το webhook δεν παραδόθηκε", "au.w.moveErr": "Το orOS Bridge δεν μπόρεσε",
+      "au.w.sumBad": "Το checksum ΔΕΝ ταιριάζει", "au.w.oldBridge": "Ενημέρωσε το orOS Bridge στο 0.19 για κανόνες αρχείων",
+      "w.notifs": "Ειδοποιήσεις", "d.notifs": "Τα εισερχόμενα των ειδοποιήσεων ανά πηγή, όπως τα ομαδοποιούν, πρώτα τα αδιάβαστα (μόνο ονόματα και αριθμοί)",
+      "nf.unread": "{n} αδιάβαστες", "nf.unread1": "1 αδιάβαστη", "nf.none": "Καμία ειδοποίηση", "nf.allRead": "Όλες διαβασμένες", "nf.of": "{u} από {n}",
+      "nf.open": "Άνοιγμα των ειδοποιήσεων", "nf.openFor": "Άνοιγμα των ειδοποιήσεων: {g}", "nf.more": "{n} ακόμη πηγές",
       "w.gatechg": "Αλλαγές του Claude σήμερα", "d.gatechg": "Ό,τι άλλαξε σήμερα ο Claude μέσω του orOS Gate, σε κάθε συσκευή, με Αναίρεση",
       "gc.none": "Ο Claude δεν άλλαξε τίποτα σήμερα", "gc.items": "{n} στοιχεία", "gc.item1": "1 στοιχείο", "gc.undo": "Αναίρεση", "gc.undoFor": "Αναίρεση: {w}", "gc.done": "Αναιρέθηκε",
       "gc.more": "{n} ακόμη στις Ρυθμίσεις › orOS Gate", "gc.hint": "Η Αναίρεση ανοίγει τις Ρυθμίσεις › orOS Gate και αναιρεί εκεί αυτή την αλλαγή.", "gc.n": "{n} αλλαγές", "gc.n1": "1 αλλαγή",
@@ -725,9 +751,17 @@
   };
   if (window.orosI18n) window.orosI18n.table(I18N, "today", LANG);
   function t(k, vars) {
-    var s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
+    var s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || vgT(k);
     if (vars) Object.keys(vars).forEach(function (v) { s = s.split("{" + v + "}").join(String(vars[v])); });
     return s;
+  }
+  // Πίνακας Λ5–Λ28 (BR-TODAY-88): the Village rows keep their own
+  // words (today/village.js); their names show in Customise too.
+  // BR-TODAY-91: the office cards (today/office.js) the same way.
+  function vgT(k) {
+    if (!/^[wd]\./.test(k)) return k;
+    var V = window.OrosTodayVillage, O = window.OrosTodayOffice, s = V ? V.t(k) : k;
+    return s === k && O ? O.t(k) : s;
   }
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -951,6 +985,29 @@
       }
     } catch (e) {}
   })();
+  // BR-TODAY-90: Automations and Notifications join a saved layout once,
+  // after Claude's changes today.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-autos")) return;
+      localStorage.setItem("oros-today-autos", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["autos", "notifs"], ["gatechg", "sync", "usage"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // BENCH-1: the Project bench joins a saved layout once, after Recent work.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-bench")) return;
+      localStorage.setItem("oros-today-bench", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["bench"], ["recent", "pubplan", "soon"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας proposal 29: Recent work joins a saved layout once, after
   // Titles in the works.
   (function () {
@@ -995,6 +1052,55 @@
       localStorage.setItem("oros-today-mailcli", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["mailcli"], ["tax", "mail", "inbox"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας Λ5–Λ28 (BR-TODAY-88): the Village rows join a saved layout
+  // once, after Sync (a row with nothing to show stays hidden).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-village")) return;
+      localStorage.setItem("oros-today-village", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, L.VILLAGE, ["sync", "gatechg", "usage"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας ⇄ Village parity (BR-TODAY-91): the office cards join a
+  // saved layout once, after Attention (a card with no office files
+  // stays hidden).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards")) return;
+      localStorage.setItem("oros-today-office-cards", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, L.OFFICE, ["attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // BR-TODAY-92: the post office, town hall, shared notebook and
+  // repeated asks join a saved layout once, after the office cards.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-2")) return;
+      localStorage.setItem("oros-today-office-cards-2", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["postoffice", "hall", "line", "rules"], ["next24", "queue", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // AI-1 / CR-1 (Chris 2026-12-27): Routines joins a saved layout once,
+  // after Ready material (a card with nothing to show stays hidden).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-routines")) return;
+      localStorage.setItem("oros-today-routines", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["routines"], ["material", "boards", "sync"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1408,9 +1514,12 @@
       newsLoad(res);
       pubplanLoad(res);
       recentLoad(res);
+      benchLoad(res);   // BENCH-1
       renewLoad(res);
       reportLoad(res);
       aiLoad(res);
+      if (window.OrosTodayVillage) window.OrosTodayVillage.load(villageCtx(), L.ids(layout), false);   // BR-TODAY-88
+      if (window.OrosTodayOffice) window.OrosTodayOffice.load(villageCtx(), L.ids(layout), false);   // BR-TODAY-91
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
         window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
@@ -1887,6 +1996,8 @@
     if (id === "tax") return taxWidget(it, res);
     if (id === "sync") return syncWidget(it);
     if (id === "gatechg") return gatechgWidget(it);
+    if (id === "autos") return autosWidget(it);     // BR-TODAY-90
+    if (id === "notifs") return notifsWidget(it);   // BR-TODAY-90
     if (id === "returns") return returnsWidget(it, res);
     if (id === "coupons") return couponsWidget(it, res);
     if (id === "carts") return cartsWidget(it, res);
@@ -1895,8 +2006,11 @@
     if (id === "news") return newsWidget(it);
     if (id === "pubplan") return pubplanWidget(it);
     if (id === "recent") return recentWidget(it);
+    if (id === "bench") return benchWidget(it);   // BENCH-1
     if (id === "renew") return renewWidget(it);
     if (id === "report") return reportWidget(it);
+    if (L.VILLAGE.indexOf(id) >= 0) return window.OrosTodayVillage ? window.OrosTodayVillage.widget(id, it, villageCtx()) : null;   // BR-TODAY-88
+    if (L.OFFICE.indexOf(id) >= 0) return window.OrosTodayOffice ? window.OrosTodayOffice.widget(id, it, villageCtx()) : null;   // BR-TODAY-91
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -1950,6 +2064,13 @@
              check: checkRow, res: last, focus: sets.mode === "focus", tab: rowLens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
              showAll: function () { setSimple(false); if (last) render(); },
              openSources: function () { setPane = "src"; settingsDialog(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
+  }
+
+  // Πίνακας Λ5–Λ28 (BR-TODAY-88): the Village rows' context.
+  function villageCtx() {
+    var c = attnCtx();
+    c.editing = function () { return editing; };
+    return c;
   }
 
   // Πίνακας items 9 + 12 (BR-TODAY-53): the lines grouped by tab
@@ -4686,7 +4807,7 @@
   var roRes, roSeq = 0;
   function runoutLoad(res) {
     var H = host(), my = ++roSeq;
-    if (!H || typeof H.runout !== "function" || L.ids(layout).indexOf("runout") < 0) return;
+    if (!H || typeof H.runout !== "function" || (L.ids(layout).indexOf("runout") < 0 && L.ids(layout).indexOf("consign") < 0)) return;   // Λ13: consignments warn of a reprint too
     H.runout().then(function (o) {
       if (my !== roSeq) return;
       var was = JSON.stringify(roRes);
@@ -5035,6 +5156,91 @@
     return box;
   }
 
+  // ---------- BENCH-1 (village list Λ16): the project bench ----------
+  // Studio songs and audiobook parts, Montage videos and Layout documents
+  // (host benchWork over today/bench.js: names, times, lengths and counts,
+  // never contents), newest first, with a filter by state; on the large
+  // sizes the music shelf (each audiobook, the songs, each video with
+  // music). A row opens the project in its app. Hidden during Sensitive
+  // work. Read only.
+  var bnRes, bnSeq = 0, bnState = "";
+  function benchLoad(res) {
+    var H = host(), my = ++bnSeq;
+    if (!H || typeof H.benchWork !== "function" || L.ids(layout).indexOf("bench") < 0) return;
+    H.benchWork().then(function (o) {
+      if (my !== bnSeq) return;
+      var was = JSON.stringify(bnRes);
+      bnRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(bnRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function bnLen(x) {
+    if (typeof x.pages === "number") return t("bn.pages", { n: x.pages });
+    if (typeof x.words === "number") return t("bn.words", { n: x.words });
+    if (typeof x.sec !== "number" || !(x.sec > 0)) return "";
+    var s0 = Math.round(x.sec), h = Math.floor(s0 / 3600), m = Math.floor(s0 / 60) % 60, sec = s0 % 60;
+    return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+  }
+  function bnAppName(id) { return ({ studio: "Studio", montage: "Montage", layout: "Layout", writer: "Writer" })[id] || id; }
+  function benchWidget(it) {
+    var H = host();
+    if (!H || typeof H.benchWork !== "function") return null;
+    var r = bnRes ? bnRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "rw-w bn-w", t("w.bench"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    var list = r && Array.isArray(r.projects) ? r.projects : [];
+    if (!list.length) { box.appendChild(el("div", "more", t("bn.none"))); return box; }
+    var bar = el("div", "bn-states");
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", t("w.bench"));
+    ["", "active", "resting", "empty"].forEach(function (st) {
+      var n = st ? list.filter(function (x) { return x.state === st; }).length : list.length;
+      if (st && !n) return;
+      var b = el("button", "det-act bn-st", (st ? t("bn." + st) : t("bn.all")) + " " + n);
+      b.type = "button";
+      b.setAttribute("aria-pressed", bnState === st ? "true" : "false");
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (editing) return; bnState = st; render(); });
+      bar.appendChild(b);
+    });
+    box.appendChild(bar);
+    var open = function (app, target) { return function () { if (!editing) H.open(app, target); }; };
+    var ul = el("ul", "rs-list");
+    list.filter(function (x) { return !bnState || x.state === bnState; }).slice(0, it.size === "M" ? 5 : it.size === "L" ? 8 : 20).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n"), w = rwWhen(x.edited), len = bnLen(x), an = bnAppName(x.app);
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.name));
+      b.appendChild(el("span", "rs-a", len));
+      b.appendChild(el("span", "rs-p" + (x.state === "active" ? " bn-on" : ""), [an, t("bn." + x.state), w].filter(Boolean).join(" · ")));
+      b.setAttribute("aria-label", t("bn.row", { t: x.name, a: an, s: t("bn." + x.state), l: len, w: w }));
+      b.addEventListener("click", open(x.app, x.target));
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    var shelf = r && Array.isArray(r.shelf) ? r.shelf : [];
+    if (it.size !== "M" && shelf.length) {
+      box.appendChild(el("div", "tile-label bn-shelf", t("bn.shelf")));
+      var sh = el("ul", "rs-list");
+      shelf.slice(0, it.size === "L" ? 4 : 12).forEach(function (g) {
+        var li = el("li", "rs-row"), b = el("button", "rs-n"), len = bnLen(g);
+        var nm = g.kind === "songs" ? t("bn.songs") : g.name;
+        var parts = g.kind === "video" ? t("bn.clips", { n: g.parts }) : t("bn.parts", { n: g.parts });
+        b.type = "button";
+        b.appendChild(el("span", "rs-name", nm));
+        b.appendChild(el("span", "rs-a", len));
+        b.appendChild(el("span", "rs-p", [bnAppName(g.app), parts].join(" · ")));
+        b.setAttribute("aria-label", [nm, bnAppName(g.app), parts, len].filter(Boolean).join(", "));
+        b.addEventListener("click", open(g.app, g.target));
+        li.appendChild(b);
+        sh.appendChild(li);
+      });
+      box.appendChild(sh);
+    }
+    return box;
+  }
+
   // ---------- Πίνακας proposal 25 (BR-TODAY-83): titles in the works ----------
   // Publishing's provider stages (host.pubStages): per title not out of
   // print, its first late release-plan step (red), else the next one,
@@ -5238,6 +5444,16 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+    // Πίνακας Λ13 (BR-TODAY-88): the titles that run out within 30 days
+    // (Stock's runout, the same rows as Runs out soon) under the shelves
+    // of the partners, so a reprint is ordered in time.
+    var ro = roRes && Array.isArray(roRes.v) ? roRes.v.filter(function (x) { return x.out || x.days <= 30; }) : [];
+    if (ro.length && it.size !== "S") {
+      var rp = el("button", "more cn-reprint late", t("cn.reprint", { l: ro.slice(0, 3).map(function (x) { return x.n; }).join(", ") }));
+      rp.type = "button";
+      rp.addEventListener("click", function () { if (!editing) H.open("stock", { view: "reorder" }); });
+      box.appendChild(rp);
+    }
     return box;
   }
 
@@ -5334,6 +5550,100 @@
     box.appendChild(ul);
     if (l.length > cap) box.appendChild(el("div", "more", t("gc.more", { n: l.length - cap })));
     else if (it.size === "L" && l.some(function (e) { return e.undo; })) box.appendChild(el("div", "more", t("gc.hint")));
+    return box;
+  }
+
+  // ---------- BR-TODAY-90: Automations ----------
+  // This device's Automations runs of the last 7 days (host.autoRuns over
+  // orosAutomations.log, the list the app's Recent and orOS Gate's
+  // app_summary read): a bar per day (the wrong ones in red), the rules
+  // on, and the runs that went wrong with their rule (its name hidden
+  // during Sensitive work). A row opens the rule in Automations; the
+  // card never runs or changes a rule.
+  function auDay(ymd) {
+    try { return new Date(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)).toLocaleDateString(loc(), { weekday: "short" }); } catch (e) { return ymd.slice(5); }
+  }
+  function autosWidget(it) {
+    var H = host();
+    if (!H || typeof H.autoRuns !== "function") return null;
+    var r = H.autoRuns();
+    if (!r || (!r.total && !r.runs && !editing)) return null;
+    var head = t("w.autos") + (r.fail ? " · " + (r.fail === 1 ? t("au.fail1") : t("au.fails", { n: r.fail })) : "");
+    var box = chartShell(it, "au-w", head, "automations");
+    var sum = el("div", "au-sum" + (r.fail ? " late" : ""), (r.runs ? (r.runs === 1 ? t("au.runs1") : t("au.runs", { n: r.runs })) : t("au.none")) +
+      " · " + (r.total ? t("au.rules", { on: r.on, all: r.total }) : t("au.noRules")));
+    box.appendChild(sum);
+    var max = 1;
+    r.days.forEach(function (d) { if (d.n > max) max = d.n; });
+    var bars = el("div", "au-bars");
+    bars.setAttribute("role", "img");
+    bars.setAttribute("aria-label", r.days.map(function (d) { return t("au.day", { d: auDay(d.d), n: d.n, f: d.f }); }).join("; "));
+    r.days.forEach(function (d) {
+      var col = el("div", "au-col");
+      var bar = el("div", "au-bar");
+      bar.style.height = Math.round(d.n / max * 100) + "%";
+      if (d.f) { var bad = el("div", "au-bad"); bad.style.height = Math.round(d.f / d.n * 100) + "%"; bar.appendChild(bad); }
+      col.appendChild(bar);
+      col.appendChild(el("div", "au-lbl", auDay(d.d)));
+      bars.appendChild(col);
+    });
+    box.appendChild(bars);
+    if (it.size === "S") return box;
+    if (!r.fail) { if (r.runs) box.appendChild(el("div", "more", t("au.ok"))); return box; }
+    var cap = it.size === "M" ? 3 : 8, ul = el("ul", "rs-list");
+    r.fails.slice(0, cap).forEach(function (f) {
+      var li = el("li", "rs-row au-row");
+      var tx = el("span", "gc-t");
+      tx.appendChild(el("span", "gc-time", auDay(auYmd(f.t)) + " " + gcTime(f.t)));
+      tx.appendChild(el("span", "rs-name", f.n || t("au.rule")));
+      tx.appendChild(el("span", "rs-p late", t("au.w." + f.w)));
+      li.appendChild(tx);
+      if (f.r) {
+        var b = el("button", "det-act rs-pay", t("au.open"));
+        b.type = "button";
+        b.setAttribute("aria-label", t("au.openFor", { n: f.n || t("au.rule") }));
+        b.addEventListener("click", function () { if (!editing) H.open("automations", { rule: f.r }); });
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (r.fail > cap) box.appendChild(el("div", "more", t("au.more", { n: r.fail - cap })));
+    else if (r.full && it.size === "L") box.appendChild(el("div", "more", t("au.full")));
+    return box;
+  }
+  function auYmd(ms) { var d = new Date(ms); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+
+  // ---------- BR-TODAY-90: Notifications ----------
+  // The notification inbox by group as the inbox shows it since NOTIF-GRP
+  // (host.notifGroups: names and counts, never a notice's text), unread
+  // first. A row opens the inbox showing that group; the card marks
+  // nothing read.
+  function notifsWidget(it) {
+    var H = host();
+    if (!H || typeof H.notifGroups !== "function") return null;
+    var g = H.notifGroups();
+    if (!g) return null;
+    var unread = 0;
+    g.forEach(function (x) { unread += x.unread; });
+    if (!g.length && !editing) return null;
+    var box = chartShell(it, "nf-w", t("w.notifs") + (unread ? " · " + (unread === 1 ? t("nf.unread1") : t("nf.unread", { n: unread })) : ""), "");
+    if (!g.length) { box.appendChild(el("div", "more", t("nf.none"))); return box; }
+    var cap = it.size === "S" ? 3 : it.size === "M" ? 6 : 12, ul = el("ul", "rs-list");
+    g.slice(0, cap).forEach(function (x) {
+      var li = el("li", "rs-row nf-row");
+      var b = el("button", "nf-b" + (x.unread ? " un" : ""));
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.label));
+      b.appendChild(el("span", "rs-a", x.unread ? t("nf.of", { u: x.unread, n: x.n }) : String(x.n)));
+      b.setAttribute("aria-label", t("nf.openFor", { g: x.label }) + ", " + (x.unread === 1 ? t("nf.unread1") : t("nf.unread", { n: x.unread })));
+      b.addEventListener("click", function () { if (!editing) H.openNotifs(x.key); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (g.length > cap) box.appendChild(el("div", "more", t("nf.more", { n: g.length - cap })));
+    else if (!unread) box.appendChild(el("div", "more", t("nf.allRead")));
     return box;
   }
 

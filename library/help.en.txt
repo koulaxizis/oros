@@ -16,6 +16,8 @@ The first time, Library tells you what goes online: only the pages you open and 
 ## Offline encyclopedias (ZIM)
 Library reads ZIM files, the format of Kiwix: Wikipedia, Wiktionary, Wikivoyage, Project Gutenberg and many more, made to work with no internet. `Add` → `Offline encyclopedia (ZIM)…` → `Find encyclopedias at Kiwix` opens the Kiwix library in your browser; download one there (small editions without pictures exist too), then come back and press `Open a ZIM file…`.
 
+An encyclopedia can be gigabytes, so keep it out of the folders orOS Drive mirrors (Documents, Downloads, Desktop…). orOS Drive leaves ZIM files, offline maps and AI models where they are by default (each folder has `Sync library files too` if you want them in the cloud). On orOS USB, Kiwix Desktop and Library can share the library folder `~/.local/share/oros-library/kiwix`.
+
 The file stays where it is on this device and is read in place, so even a very big one opens at once. It is never copied to the orOS disk or synced. Your encyclopedias are listed at the top of the library under `Encyclopedias on this device`. In Chrome and Edge Library remembers the file and only asks once to read it again; other browsers ask you to pick the file again, and the encyclopedia opens on the page you left.
 
 In an encyclopedia, type in `Search titles…` and pick a title, or press Enter for the first one. The buttons at the top go back and forward, to the main page and to a random page; links inside open in place, and links to websites are asked first. Search finds titles only, not words inside pages, and very old ZIM files (xz) can't be read yet: download a newer copy. Pages are shown like book chapters: nothing in them runs and nothing loads from the internet.

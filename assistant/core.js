@@ -76,6 +76,17 @@
       keyUrl: "https://console.groq.com/keys",
       model: "llama-3.3-70b-versatile"
     },
+    // AS-CFAI: the person's own Cloudflare account (free daily
+    // allowance of neurons). Workers AI answers no browser, so the call
+    // goes through the orOS relay (relay/ai.js, /ai/cf/<account>): the
+    // address is the relay's plus the account id (conf.acct), the key
+    // a Workers AI token. Model ids are fixed (CFAI_MODELS): the relay
+    // carries chat requests only, so no model list is fetched.
+    cfai: {
+      name: "Cloudflare Workers AI", kind: "openai", key: "yes", free: 1, relay: 1,
+      base: "https://api.cloudflare.com", keyUrl: "https://dash.cloudflare.com/profile/api-tokens",
+      model: "@cf/mistralai/mistral-small-3.1-24b-instruct", att: { img: 1 }
+    },
     cerebras: {
       name: "Cerebras", kind: "openai", key: "yes", free: 1,
       base: "https://api.cerebras.ai/v1",
@@ -135,7 +146,7 @@
       base: "", builtin: true, device: true, model: "built-in"
     }
   };
-  var PROV_IDS = ["anthropic", "openai", "gemini", "mistral", "openrouter", "groq", "cerebras", "github",
+  var PROV_IDS = ["anthropic", "openai", "gemini", "mistral", "openrouter", "groq", "cfai", "cerebras", "github",
                   "cohere", "huggingface", "sambanova", "pollinations", "local", "webllm", "browser"];
   // Models offered for WebLLM (all in its prebuilt list for 0.2.86;
   // mb = graphics memory it needs, about the download size). No
@@ -153,6 +164,55 @@
     { id: "Hermes-3-Llama-3.1-8B-q4f16_1-MLC", name: "Hermes 3 (Llama 3.1 8B)", mb: 4876 },
     { id: "Qwen3.5-9B-q4f16_1-MLC", name: "Qwen 3.5 9B", mb: 6433 }
   ];
+  // AS-CFAI: Workers AI models with function calling and a context
+  // that holds the Assistant's tools (Workers AI model catalog,
+  // 2026-12). No Google (Gemma) models, per the no-Google rule.
+  var CFAI_MODELS = [
+    { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", name: "Mistral Small 3.1 24B (128k)" },
+    { id: "@cf/qwen/qwen3.8-27b", name: "Qwen 3.8 27B (262k)" },
+    { id: "@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash (1M)" },
+    { id: "@cf/openai/gpt-oss-120b", name: "gpt-oss 120B" },
+    { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", name: "Llama 3.3 70B fast (24k: chat, few tools)" }
+  ];
+  var CFAI_ACCT = /^[0-9a-f]{32}$/;
+  // The relay address a relay provider's requests go to: conf.rl (the
+  // person's relay, put in by the Assistant), else "".
+  function relayBase(conf) {
+    var u = normBase(conf && conf.rl);
+    return /^https:\/\//.test(u) ? u : "";
+  }
+  // The relay for a relay service on this device, read from storage
+  // (ls: localStorage): the person's own (Mail's relay address, as
+  // Reader uses it), else dflt (orOS's shared relay); "" under
+  // Sensitive work (lock.js "oros-strict": nothing through the relay).
+  var RELAY_SHARED = "https://oros-mail-relay.koulaxizis.workers.dev";   // = shell.js RELAY_SHARED
+  function relayFrom(ls, dflt) {
+    try {
+      var st = JSON.parse(ls.getItem("oros-strict") || "null");
+      if (st && st.v === 1 && (st.level === "on" || st.level === "hard")) return "";
+    } catch (e) { /* no setting */ }
+    var own = "";
+    try {
+      var m = JSON.parse(ls.getItem("oros-mail-data") || "null");
+      own = m && m.relay && typeof m.relay.url === "string" ? m.relay.url.trim().replace(/\/+$/, "") : "";
+    } catch (e) { own = ""; }
+    return /^https:\/\/[^\s\/?#@]+$/.test(own) ? own : (dflt === undefined ? RELAY_SHARED : dflt);
+  }
+  // A copy of a relay service's settings with the relay in (rl).
+  function withRelay(pid, pc, ls) {
+    var o = {};
+    Object.keys(pc || {}).forEach(function (k) { o[k] = pc[k]; });
+    if (PROVIDERS[pid] && PROVIDERS[pid].relay) o.rl = ls ? relayFrom(ls) : "";
+    return o;
+  }
+  // WL-RM (Chris 2026-12-27, "removed three times, still downloaded"):
+  // WebLLM's own delete fetches tensor-cache.json to learn the shard
+  // names and leaves it in "webllm/model", so a key of the model's folder
+  // is no proof the model is here. Only a weight shard (.bin) is.
+  function webllmKeyOf(url, model) { return !!model && String(url || "").indexOf("/" + model + "/") >= 0; }
+  function webllmHas(urls, model) {
+    return (urls || []).some(function (u) { return webllmKeyOf(u, model) && /\.bin(\?|$)/.test(String(u)); });
+  }
   function webllmModel(id) {
     for (var i = 0; i < WEBLLM_MODELS.length; i++) if (WEBLLM_MODELS[i].id === id) return WEBLLM_MODELS[i];
     return null;
@@ -499,6 +559,14 @@
     var p = PROVIDERS[pid];
     if (!p) return "";
     if (p.local) return normBase(conf && conf.base) || p.defaultBase;
+    // AS-CFAI: "" until both the relay and the account id are there
+    if (p.relay) {
+      var rb = relayBase(conf), acct = String(conf && conf.acct || "");
+      if (rb) return CFAI_ACCT.test(acct) ? rb + "/ai/cf/" + acct : "";
+      // an address provBase already made (Reader passes base on)
+      var made = normBase(conf && conf.base);
+      return /^https:\/\/[^\s\/?#@]+\/ai\/cf\/[0-9a-f]{32}$/.test(made) ? made : "";
+    }
     return p.base;
   }
 
@@ -769,6 +837,7 @@
       if (P.device) return Promise.resolve(o.device ? o.device(pid) : false).then(function (v) { return !!v; }, function () { return false; });
       if (!(pc.model || P.model)) return Promise.resolve(false);
       if (P.local) return provBase(pid, pc) ? probeLocal(pid, pc, readKey, o.sys) : Promise.resolve(false);
+      if (P.relay && !CFAI_ACCT.test(String(pc.acct || ""))) return Promise.resolve(false);
       if (P.key !== "yes") return Promise.resolve(true);
       return Promise.resolve(readKey(pid)).then(function (k) { return !!k; }, function () { return false; });
     }
@@ -806,7 +875,7 @@
     if (!isObj(x)) return null;
     return { m: stamp(x.m), base: normBase(x.base), model: str(x.model, 200).trim(), vis: x.vis ? 1 : 0, free: x.free ? 1 : 0,
              kit: KIT_IDS.indexOf(x.kit) >= 0 ? x.kit : "", nt: x.nt ? 1 : 0, fast: x.fast ? 1 : 0,
-             tm: str(x.tm, 200).trim() };
+             tm: str(x.tm, 200).trim(), acct: CFAI_ACCT.test(String(x.acct || "")) ? x.acct : "" };
   }
   // The model a local service without tools hands a turn that needs
   // them (AS-GREEK 2: krikri-el chats, qwen3:8b makes the entries), or
@@ -884,8 +953,12 @@
       out.rt = R.mergeRt(a.rt, b.rt);
       out.rr = R.mergeRr(a.rr, b.rr, out.rt);
       out.rp = better(R.normPause(a.rp), R.normPause(b.rp)) || { m: 0, on: 0 };
+      var rs = R.mergeSeeded ? R.mergeSeeded(a.rs, b.rs) : null;   // RT-START: defaults put in
+      if (rs) out.rs = rs;
+      var rpv = R.normRpv ? better(R.normRpv(a.rpv), R.normRpv(b.rpv)) : null;   // RT-START: routines' AI service
+      if (rpv) out.rpv = rpv;
     } else {
-      ["rt", "rr", "rp"].forEach(function (k) { var v = isObj(a[k]) ? a[k] : isObj(b[k]) ? b[k] : null; if (v) out[k] = v; });
+      ["rt", "rr", "rp", "rs", "rpv"].forEach(function (k) { var v = isObj(a[k]) ? a[k] : isObj(b[k]) ? b[k] : null; if (v) out[k] = v; });
     }
     return out;
   }
@@ -1133,8 +1206,9 @@
   //   summaries). The question rides on the message as brief.q.
   // W4b (Π20, Π25): plan (the rest of today in the free stretches),
   // meet (a card for the next meeting with other people).
-  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet"];
+  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet", "weekplan", "cook"];
   var MEET_FIRST = ["calendar", "crm", "contacts", "todo", "invoices"];
+  var WEEK_FIRST = ["calendar", "todo", "kanban"];
   var BRIEF_Q_MAX = 500;
   function briefKind(k) { return BRIEF_KINDS.indexOf(k) >= 0 ? k : "day"; }
   function briefQ(q) {
@@ -1151,12 +1225,15 @@
     ids.forEach(function (id) {
       if (typeof id === "string" && /^[a-z0-9_-]{1,40}$/.test(id) && !BRIEF_SKIP[id]) have[id] = 1;
     });
-    (kind === "meet" ? MEET_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
+    // RT-START wave 3 (Chris 2026-12-27, proposal 19): "What can I cook?"
+    // reads Meal Planner alone (its recipes and the pantry by date).
+    if (kind === "cook") return have.meals ? [{ app: "meals", days: 7 }] : [];
+    (kind === "meet" ? MEET_FIRST : kind === "weekplan" ? WEEK_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     ids.forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     return out.slice(0, BRIEF_MAX).map(function (id) {
       var d = BRIEF_DAYS[id] || 1;
       if (kind === "evening") d = Math.max(d, 2);
-      if (kind === "week" || kind === "ask") d = 7;
+      if (kind === "week" || kind === "ask" || kind === "weekplan") d = 7;
       if (kind === "meet") d = Math.max(d, 2);
       return { app: id, days: d };
     });
@@ -1166,6 +1243,7 @@
     if (!isObj(s)) return false;
     if (s.app === "budget") return s.entries > 0;
     if (s.app === "todo" && s.open > 0) return true;
+    if (s.app === "meals" && ((Array.isArray(s.pantry_soon) && s.pantry_soon.length) || s.ready_recipes > 0)) return true;
     return Array.isArray(s.items) && s.items.length > 0;
   }
   // dev = a model without tools (phase 5 wave 5): no entries to offer,
@@ -1200,6 +1278,16 @@
       "- who, when and where;",
       "- what is open with them (CRM, tasks, invoices, contracts) and any date of theirs coming up (a birthday, a name day);",
       "- at most 3 points to raise. If there is no such meeting, say so in one line."
+    ] : kind === "weekplan" ? [
+      "[Week plan] The user asked to organise their week" + (date ? " (from " + date + ")" : "") + ". From the summaries below, worked out on their device, in the user's language:",
+      "- keep every event with a time where it is and never put anything on top of one;",
+      "- put what is late, the tasks and the Kanban cards due in the next 7 days into the free stretches as blocks of time (day, start–end), the most urgent first, at most 3 blocks a day and none late in the evening;",
+      "- then offer the blocks as Calendar events with propose_entry, so the user ticks the ones to keep; say what does not fit this week."
+    ] : kind === "cook" ? [
+      "[What to cook] The user asked what to cook" + (date ? " (" + date + ")" : "") + ". From Meal Planner below (their recipes, this week's plan and the pantry by best-before date), in the user's language and at most 10 short lines:",
+      "- suggest up to 3 dishes, their own recipes first, that use the pantry items nearest their date (say which), with what is missing;",
+      "- name the items already past their date so they can be checked;",
+      "- where it helps, offer the dish for the plan or the missing items for the shopping list with propose_entry."
     ] : kind === "ask" ? [
       "[Ask the Dashboard] The user asked on their Dashboard" + (date ? " on " + date : "") + ": " + JSON.stringify(q),
       "Answer that question from the summaries below, worked out on their device, in the user's language, short and to the point. Say so when the summaries don't hold the answer."
@@ -2308,6 +2396,7 @@
         label: { type: "string", description: "calendar: list the events with this label, or \"none\" for the events without one. contacts: only the contacts with this label (\"none\": without one)." },
         list: { type: "string", description: "todo: one list's name: every task in it (open first) with a ref." },
         notebook: { type: "string", description: "notes: one notebook's name: only its pages." },
+        offset: { type: "integer", minimum: 0, description: "Rows with refs come 200 a call; next_offset (in the answer) is the next call's offset." },
         folder: { type: "string", description: "bookmarks: a folder's name or whole path (\"Work › Tools\"): its bookmarks and those of its subfolders." },
         tag: { type: "string", description: "bookmarks, shelf, library: only the items with this tag." },
         kind: { type: "string", "enum": ["book", "film", "series", "album", "podcast", "game"], description: "shelf: only this kind (album = music)." },
@@ -2364,6 +2453,28 @@
         query: { type: "string", maxLength: 80, description: "Part of a rhythm's name (English or Greek), id or region, e.g. 'zeibekiko', 'καλαματιανός', 'Crete'." },
         style: { type: "string", maxLength: 80, description: "A style (band) id or name, e.g. 'crete', 'laiko', 'balkan_brass'." },
         meter: { type: "string", maxLength: 80, description: "A meter, e.g. '9/8', '7/8'." }
+      }
+    }
+  };
+  // BENCH-1 (village list Λ16, Chris 2026-12-23 «Για τον πίνακα έργων»):
+  // the work in progress in Studio, Montage and Layout, read only, names,
+  // times and counts (today/bench.js; the Dashboard's Project bench card
+  // reads the same). Through orOS Gate also with orOS closed (the copy
+  // keeps its answer without arguments).
+  var TOOL_BENCH = {
+    name: "projects_bench",
+    description: "The owner's project bench: songs and audiobook parts in Studio, videos in Montage, documents in Layout and texts in Writer, newest first, " +
+      "each with its name, app, last edit, state (active = edited in the last 14 days, resting = older, empty = nothing in it yet), " +
+      "length (seconds, Layout pages or Writer words), a few counts (tracks, clips, tempo and key; music and voice clips; book, editions; a Writer word goal) and a ref that opens it. " +
+      "shelf lists the music of each project: every Studio audiobook, the Studio songs together, every Montage video with music. " +
+      "Read only; never the contents (no notes, words or files). Use it for questions like 'what am I working on?' or 'which songs are waiting?'.",
+    params: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        app: { type: "string", "enum": ["studio", "montage", "layout", "writer"], description: "Only this app." },
+        state: { type: "string", "enum": ["active", "resting", "empty"], description: "Only projects in this state." },
+        limit: { type: "integer", minimum: 1, maximum: 60, description: "At most this many projects (default 30)." }
       }
     }
   };
@@ -2675,13 +2786,15 @@
     flashcards: "flashcards = a new note (card) in Flashcards: front and back, or cloze text with {{c1::gaps}}",
     split: "split = a shared expense in one of the user's Split groups, split equally",
     // BASE-1 B4b (assistant/additems3.js)
+    // FEED-ADD (2026-12-25, assistant/additems3.js)
+    feeds: "feeds = a feed to follow in Reader: the http(s) address of its RSS, Atom or JSON feed (an address already followed is left as it is)",
     base: "base = a record (row) in a table of Base, the user's own databases: fields by the names app_summary base lists (a choice label not there yet becomes a new choice)"
   };
   // [field, apps it is for, schema]
   var CR_FIELDS = [
     ["name", ["contacts", "crm", "timesheet_project"], { type: "string", description: "Full name (a person), or the company's name (a CRM company). timesheet_project: the project's name (required)." }],
-    ["title", ["todo", "calendar", "budget", "notes", "bookmarks", "kanban", "crm_followup", "crm_deal", "crm_contract", "timesheet", "meals", "travel_plan", "travel_pack",
-               "habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "wiki", "split"], { type: "string", description: "The task, event, note, bookmark, card, follow-up, deal, recipe, itinerary entry, packing item, habit, workout, plant, shelf title or published book's title (budget: use note; timesheet: what was done; garage: what was done, e.g. Oil change, or what expires, e.g. Insurance; petcare: the vaccine, medicine or visit reason, none for a weight; split: what was paid for)." }],
+    ["title", ["todo", "calendar", "budget", "notes", "bookmarks", "feeds", "kanban", "crm_followup", "crm_deal", "crm_contract", "timesheet", "meals", "travel_plan", "travel_pack",
+               "habits", "fitness", "garage", "plants", "petcare", "shelf", "publish", "wiki", "split"], { type: "string", description: "The task, event, note, bookmark, card, follow-up, deal, recipe, itinerary entry, packing item, habit, workout, plant, shelf title or published book's title (budget: use note; timesheet: what was done; garage: what was done, e.g. Oil change, or what expires, e.g. Insurance; petcare: the vaccine, medicine or visit reason, none for a weight; split: what was paid for; feeds: the feed's name, default its site)." }],
     ["days", ["habits"], { type: "array", items: { type: "integer" }, description: "habits: weekdays, 0 = Monday … 6 = Sunday (leave out for any day)." }],
     ["per_week", ["habits"], { type: "integer", description: "habits: times a week, instead of days." }],
     ["per_month", ["habits"], { type: "integer", description: "habits: times a month, instead of days." }],
@@ -2803,8 +2916,8 @@
     ["shared_by", ["split"], { type: "array", items: { type: "string" }, description: "split: names of the group's people it is split between, equally (default: everyone in the group)." }],
     ["deck", ["flashcards"], { type: "string", description: "flashcards: the name of a deck the user already has (default: the Default deck)." }],
     ["notebook", ["notes"], { type: "string", description: "notes: an existing notebook's name (default the first)." }],
-    ["url", ["bookmarks", "meals"], { type: "string", description: "bookmarks: the http(s) address. meals: where the recipe comes from." }],
-    ["folder", ["bookmarks"], { type: "string", description: "bookmarks: an existing folder's name (default Unsorted)." }],
+    ["url", ["bookmarks", "meals", "feeds"], { type: "string", description: "bookmarks: the http(s) address. meals: where the recipe comes from. feeds: the feed's own http(s) address (required)." }],
+    ["folder", ["bookmarks", "feeds"], { type: "string", description: "bookmarks: an existing folder's name (default Unsorted). feeds: one of the user's Reader folders (default none)." }],
     ["board", ["kanban"], { type: "string", description: "kanban: an existing board's name; required when there are several boards. To move existing cards use change_item move, never add them again." }],
     ["column", ["kanban"], { type: "string", description: "kanban: an existing column's name (default the first)." }],
     ["plan_start", ["kanban"], { type: "string", description: "kanban: the card's planned first day on the Timeline (Gantt) YYYY-MM-DD, at most its due date (date)." }],
@@ -3023,13 +3136,17 @@
       "Without if_version, also with orOS closed (a shared log or inbox): mode append adds text at the end of the file as it is when the change runs (a new line first; no file yet = made; " +
       "with key, nothing is added when the file already holds that key, so a retry never doubles it); mode edit changes old_text, which must be found exactly once then, into new_text. " +
       "Both work on text files up to 1 MB (not json, xml, html, svg, ics, vcf, eml) and keep the old content in Files' Trash. " +
+      "Through orOS Gate, upload (from files_upload) instead of text writes a file of any kind: a new one, or with mode replace and if_version the new content of a file that is there (the old one to Files' Trash, as above). " +
+      "from instead of text converts a picture: from is a picture on the orOS disk (jpg, jfif, png, webp, gif, bmp, avif, ico) and path the new file, ending in .jpg, .png or .webp (the kind made); the original stays as it is, e.g. a .jfif or .avif that an app does not take becomes a .jpg it does. " +
       "The user may be asked first. The owner is notified of the change and can undo it." + FILES_WHERE,
     params: {
       type: "object",
       properties: {
         path: { type: "string", description: "The file, e.g. \"Drive/ckdesktop/Instagram/Αποφθέγματα/2026-11-14.md\"." },
         text: { type: "string", description: "The whole content of the file (append: the text to add, at most 64 KB)." },
-        upload: { type: "string", description: "Through orOS Gate, instead of text: the id files_upload gave, once its file was PUT there (any kind of file, a new one)." },
+        upload: { type: "string", description: "Through orOS Gate, instead of text: the id files_upload gave, once its file was PUT there (any kind of file): a new file, or with mode replace and if_version the file's new content, the old one to Files' Trash." },
+        from: { type: "string", description: "Instead of text: a picture on the orOS disk to convert into path's kind (.jpg, .png or .webp); a new file, the picture itself stays." },
+        quality: { type: "number", description: "from with .jpg or .webp: 50–100 (default 92)." },
         mode: { type: "string", enum: ["create", "replace", "append", "edit"], description: "create (default), replace, append or edit." },
         if_version: { type: "string", description: "replace: the version the file had when read." },
         key: { type: "string", description: "append: a short text the added text holds (e.g. an entry id); when the file already holds it, nothing is added." },
@@ -3143,12 +3260,14 @@
   // where they check and save it; nothing is saved by this call.
   // Passwords is never a source or a target (AUTO-4).
   var RULE_WHEN = ["day", "month", "year", "once", "open", "notice", "event", "manual"];
-  var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record"];
+  var RULE_DO = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "file", "print", "track", "pause", "sound", "card", "crm", "record", "move", "verify", "archive"];
   // BR-EV-2 (2026-11-17): events of Forms, Billing, Kanban, Stock, Scan PDF and Transfer.
   var RULE_EVENTS = ["todo.done", "habits.done", "water.goal", "fitness.done", "webhook.in", "bridge.pdf", "bridge.photo", "bridge.file",
                      "timesheet.start", "timesheet.stop", "event.soon", "goal.sales", "goal.spent", "base.add", "base.change",
                      "forms.answer", "invoices.paid", "invoices.overdue", "kanban.done", "stock.low", "scanpdf.signed", "transfer.received",
-                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict"];   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
+                     "kanban.enter", "event.ahead", "sync.error", "sync.conflict", "feeds.new",   // automations survey 2026-12-24 (Γ1, Β3, Γ5/Β13)
+                     "todo.open",                                                   // Β7 (2026-12-25)
+                     "mail.in", "mail.noreply"];                                    // B4 (2026-12-25)
   var TOOL_RULE = {
     name: "propose_rule",
     description: "Write an automation rule for the Automations app: when something happens, do some steps. " +
@@ -3156,15 +3275,21 @@
       "once (date YYYY-MM-DD; at), open (when orOS opens), manual (only when the owner taps Run), notice (a notice arrives from app, any app when app is empty; word = only when it has this word), " +
       "event (event: todo.done = a task is done, habits.done = a habit is ticked, water.goal = the water goal is reached, fitness.done = a workout ends, webhook.in = the incoming webhook set up in Automations gets a message, bridge.pdf / bridge.photo / bridge.file = a new PDF, photo or other file lands in a folder Bridge watches on the computer; timesheet.start / timesheet.stop = a Timesheet timer starts / stops; event.soon = minutes_before (1-120) an event of the day starts; goal.sales = today's till sales in Stock reach goal; goal.spent = this month's spending in Budget passes goal (goal in money units, required for goal.*); base.add / base.change = a record is added / a field changes in Base, text 'Base › Table · Title · Field: value'; " +
       "forms.answer = a form gets a new answer (text: the form's title); invoices.paid = an invoice is paid in full (text 'number · client · total'); " +
-      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); " +
-      "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); " +
+      "invoices.overdue = an invoice becomes overdue (same text with what is still owed); kanban.done = a card reaches a done column (text 'Board › Column · card'); kanban.enter = a card arrives in any column (same text: word = the column's name picks it); feeds.new = a new article arrives in Reader (text 'feed · title': word picks the articles); " +
+      "event.ahead = days_before (1-60, default 7) or fewer days before a Calendar event (text 'title · YYYY-MM-DD', once per event); sync.error = files have not synced for a while on this device (once a day); sync.conflict = sync kept two copies of a file (text: the file's name); todo.open = a To-Do task is still open days_open (1-365, default 7) days after it was made (text 'List · task', once per task); " +
+      "mail.in = a new e-mail arrives in Mail's Inbox on this device (text 'Sender <address> · subject'; attachment_only true = only with an attachment); mail.noreply = an e-mail sent from this device has no reply after days_waiting (1-60, default 3) days (text 'Recipient · subject', once per e-mail); " +
       "stock.low = a product falls to its reorder level in Stock (text 'product · quantity'); scanpdf.signed = a signature request comes back signed (text 'document · signer'); " +
       "transfer.received = files arrive through Transfer (text 'files · from'); word optional, matched in the file name for bridge.* (folder = only files from that watched folder, e.g. C:\\Users\\me\\Documents\\Invoices) and in the text for base.*, matched in the title for event.soon and event.ahead, not used for goal.*). " +
       "For notice and event rules only_days and from/to (HH:MM) limit when it runs. " +
-      "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional), event (title, days_later, start HH:MM: a Calendar event), " +
+      "Steps (do): notify (text: the notice), todo (items, list = a new list name, optional; an item ending in @-14 / @+3 / @0 is due that many days from the date of a base.add record with a date field, else from the run's day), event (title, days_later, start HH:MM: a Calendar event), " +
       "note (title, text), mail (subject, body, to: a draft), budget (amount in euros, income true for money in, note), open (app id), timer (minutes, label), ask (text: a question for the Assistant), " +
       "file (to: scanpdf, files or invoices: hand the new file to that app) and print (print the new file on the computer), both only after a bridge.* event. " +
       "track (a Timesheet timer: title = what is worked on, project = one of the user's project names, optional; or stop true = stop the running timer). " +
+      "move (after a bridge.* event, by itself within orOS Bridge's limits: it never deletes or replaces, a taken name gets \"(2)\", 30 files a minute, each move can be undone in Automations; " +
+      "folder = a watched folder as its path or as names that fit any computer, e.g. Downloads|Λήψεις; empty = the folder the file is in; subfolder = a folder inside it, may use {kind} (Documents, Pictures…), {yyyy} {mm} {dd} (the file's date), {invoices} {archive} {renders}; " +
+      "copy true = copy instead of move; kinds = only these kinds: doc, img, audio, video, zip, app, other; words = only file names with one of these words; top_only true = only files directly in the watched folder), " +
+      "verify (after a bridge.* event: check the new file against its .sha256 and tell the owner when it does not match), " +
+      "archive (only on a day, month, year, once, open or manual rule: move files of folder untouched for days (7-3650, default 90) into subfolder (default {archive}/{yyyy}); from = only a folder inside it; depth 1 = also one level of folders below). " +
       "pause (pause everything playing in orOS: music, podcasts, radio, Sound Mixer) and sound (a short chime): both happen by themselves, no fields. " +
       "card (a Kanban card: title, board and column = names, optional, note), crm (a CRM history entry: text, kind = call, mail, meet, msg or note, customer = a name, optional; " +
       "without one CRM guesses it from the text), record (a Base record: text = its name, table = a table name, optional): the app opens filled in and the user saves it there. " +
@@ -3188,6 +3313,9 @@
           event: { type: "string", "enum": RULE_EVENTS.slice() },
           minutes_before: { type: "number", description: "event.soon: 1-120, default 10." },
           days_before: { type: "number", description: "event.ahead: 1-60, default 7." },
+          days_open: { type: "number", description: "todo.open: 1-365, default 7." },
+          days_waiting: { type: "number", description: "mail.noreply: 1-60, default 3." },
+          attachment_only: { type: "boolean", description: "mail.in: only e-mails with an attachment." },
           goal: { type: "number", description: "goal.sales / goal.spent: the amount in money units (euros)." },
           word: { type: "string" },
           only_days: { type: "array", items: { type: "number" } },
@@ -3203,7 +3331,13 @@
           app: { type: "string" }, minutes: { type: "number" }, label: { type: "string" },
           project: { type: "string" }, stop: { type: "boolean" },
           board: { type: "string" }, column: { type: "string" }, kind: { type: "string", "enum": ["call", "mail", "meet", "msg", "note"] },
-          customer: { type: "string" }, table: { type: "string" }
+          customer: { type: "string" }, table: { type: "string" },
+          folder: { type: "string", description: "move, archive: the watched folder (a path, or names like Downloads|Λήψεις)." },
+          subfolder: { type: "string", description: "move, archive: a folder inside it, '/' between names; placeholders as above." },
+          copy: { type: "boolean" }, top_only: { type: "boolean" },
+          kinds: { type: "array", items: { type: "string", "enum": ["doc", "img", "audio", "video", "zip", "app", "other"] } },
+          words: { type: "array", items: { type: "string" } },
+          days: { type: "number", description: "archive: 7-3650, default 90." }, from: { type: "string" }, depth: { type: "number" }
         }, required: ["do"] } }
       },
       required: ["when", "steps"]
@@ -3396,7 +3530,7 @@
   // Publisher P3b: a book cover set up in Layout (layout/cover.js, the
   // deep link { cover }). The card names the pictures; the user opens
   // the Book cover window there, where everything stays editable.
-  var COVER_PIC = /\.(jpe?g|png|webp|gif)$/i;
+  var COVER_PIC = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif)$/i;
   var COVER_SIZES = ["105x170", "120x190", "125x190", "130x200", "135x210", "140x210", "148x210", "150x230", "170x240", "210x297", "215x215"];
   var TOOL_COVER = {
     name: "book_cover",
@@ -4127,7 +4261,7 @@
   // print PDF" (layout/rebuild.js), run on the device when the user
   // presses the card's button. The model never gets the files, only the
   // report, which comes back into the card's result.
-  var RB_PICS = /\.(jpe?g|png|webp|tiff?|gif)$/i, RB_TEXT = /\.(txt|md|markdown|html?)$/i, RB_AF = /\.af$/i, RB_MAX = 400;
+  var RB_PICS = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|tiff?|gif)$/i, RB_TEXT = /\.(txt|md|markdown|html?)$/i, RB_AF = /\.af$/i, RB_MAX = 400;
   var TOOL_REBUILD = {
     name: "rebuild_in_layout",
     description: "Rebuild a printed book, magazine or brochure in Layout from its print PDF: the result is a new, editable Layout document " +
@@ -4339,7 +4473,7 @@
   ];
   var BOOK_SECTIONS = ["prologue", "thanks", "notes", "bio", "links"], BOOK_AT = ["front", "back", "out"];
   var BOOK_PARTS = ["body", "title", "part", "toc", "colophon", "thanks", "links", "ded", "cap"];
-  var BOOK_PICS = /\.(jpe?g|png|webp|gif)$/i, BOOK_PICS_MAX = 300;
+  var BOOK_PICS = /\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif)$/i, BOOK_PICS_MAX = 300;
   var TOOL_HS_LEARN = {
     name: "learn_house_style",
     description: "Learn a house style in Layout from earlier books of a series that are Layout documents (rebuilt from print PDFs, opened from Scribus files or made in Layout; " +
@@ -4677,7 +4811,7 @@
     var body = /^local:/i.test(img) ? img.slice(6) : img.indexOf("/internal/") === 0 ? img.slice(10) : null;
     if (!img || img.length > 1030 || body === null || /[\\\u0000-\u001f\u007f]/.test(img) || body.split("/").some(function (x) { return !x || x === "." || x === ".."; }))
       return bad("image: a picture's /internal/… path on the orOS disk or local:<root>/<path>.");
-    if (!/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(img)) return bad("image must be a JPG, PNG, WebP, GIF, BMP or AVIF picture.");
+    if (!/\.(jpe?g|jpe|jfif|pjpe?g|pjp|png|webp|gif|bmp|avif)$/i.test(img)) return bad("image must be a JPG (or JFIF), PNG, WebP, GIF, BMP or AVIF picture.");
     var slot = a.slot === undefined || a.slot === "" ? "" : String(a.slot);
     if (slot && !/^[a-zA-Z]{1,12}$/.test(slot)) return bad("slot: front, back, spine, wrap or a product's own place.");
     var fmt = a.format === undefined || a.format === "" ? "" : String(a.format);
@@ -5487,6 +5621,7 @@
     if (opts.data && opts.summary) out.push(TOOL_SUMMARY);
     if (opts.fonts) out.push(TOOL_FONTS);
     if (opts.music) out.push(TOOL_RHYTHMS);   // MUSIC-RHY
+    if (opts.bench) out.push(TOOL_BENCH);     // BENCH-1
     if (opts.entries) out.push(TOOL_ENTRY);
     if (opts.openFile) out.push(TOOL_OPEN_FILE);
     if (opts.rebuild) out.push(TOOL_REBUILD);
@@ -5546,7 +5681,7 @@
   var GATE_TOOLS = ["search_data", "read_item", "app_summary", "list_fonts", "read_in_app", "edit_in_app", "do_action", "change_item", "create_items", "link_contact", "link_items", "change_history", "undo_change",
                     "propose_entry", "propose_automation", "propose_rule", "newsletter_add", "newsletter_check", "book_cover",
                     "rebuild_in_layout", "learn_house_style", "layout_book", "add_house_rule", "export_epub", "export_pdf",
-                    "files_list", "files_read", "file_hash", "files_write", "files_move", "files_delete", "mockup_render", "music_rhythms"];   // MUSIC-RHY   // AS-GHASH: file_hash, the Gate twin (read only)
+                    "files_list", "files_read", "file_hash", "files_write", "files_move", "files_delete", "mockup_render", "music_rhythms", "projects_bench"];   // MUSIC-RHY   // BENCH-1   // AS-GHASH: file_hash, the Gate twin (read only)
   // GATE-PAR P3 (2026-11-08): the Assistant's tools that hand work to an
   // app's own window. Through the gate the app opens on the owner's
   // screen with it at once (Layout does its work and reports; a form is
@@ -5615,7 +5750,7 @@
       if (x.name === "mockup_render") x.description = x.description.replace("The user presses a button on a card first; Mockups makes it on the device and its report (the saved path, size) comes back.",   // GATE-PL10
         "Through orOS Gate it needs Mockups allowed (read is enough) and, on the orOS disk, a folder of Claude's folders with Files at «may change» (Mockups/Claude is one by itself); nothing is ever replaced. Bring the picture in first with files_upload and files_write. It runs where orOS is on screen or on the owner's computer in the tray; with nobody there (or orOS closed) it waits, encrypted, after a check against the copy, and its report comes then (files_list shows the picture). The report gives the saved path and size.");
       walk(x.params);
-      var ro = /^(search_data|read_item|app_summary|list_fonts|read_in_app|change_history|files_list|files_read|file_hash|music_rhythms)$/.test(x.name);
+      var ro = /^(search_data|read_item|app_summary|list_fonts|read_in_app|change_history|files_list|files_read|file_hash|music_rhythms|projects_bench)$/.test(x.name);
       return { name: x.name, description: x.description, inputSchema: x.params || { type: "object", properties: {} },
                annotations: { readOnlyHint: ro, destructiveHint: /^(change_item|undo_change|edit_in_app|files_write|files_move|files_delete)$/.test(x.name) } };
     });
@@ -5884,6 +6019,9 @@
       lines.push("Items in several apps have labels or tags (events, tasks, cards, contacts, notes, bookmarks); each search result lists its labels. For questions about labels (which items have one, which have none) call search_data with label (\"none\" = no label), never guess from titles.");
       // AS-STRUCT: the real names of an app's groups, never guessed.
       lines.push("Before you name or use a list, notebook, folder, board, label or shelf of an app (To-Do, Notes, Bookmarks, Contacts, Media Shelf, Library, Kanban), get its real names with app_summary for that app; never guess a name, and never put an item somewhere else than where the user asked. If the name the user gave is not there, say so and list the ones that are.");
+      // CANDO-1 (Chris 2026-12-26: «I can't convert it» while files_write could)
+      lines.push("Before you tell the user you can't do something, or ask them to do a step by hand, look through your tools: when one of them can do the step (convert a file, write it, move it, read it), do it yourself and say what you did. Say you can't only when no tool can, and then say which app or step does it.");
+      if (opts.diskWrite) lines.push("When an app refuses a picture because of its kind (a .jfif, .avif, .bmp, .gif or other), make a copy it takes with files_write from (e.g. from \"…/cover.jfif\", path \"…/cover.jpg\") and use the copy; the original stays. Never tell the user that you can't write pictures or convert them.");
       if (opts.apps.some(function (a) { return /\(calendar\)$/.test(a); })) {
         lines.push("For Calendar, app_summary also counts the events of each label and lists them by label or month.");
       }
@@ -5905,6 +6043,7 @@
     if (opts.epub) lines.push("When the user wants an e-book (EPUB) of a book they set in Layout, call export_epub with the document's name or its Publishing title; never make an EPUB by hand with other tools. Pick layout only when the user asks or the book is clearly a picture book or comic (fixed); otherwise the edition decides. When the report comes back, say honestly what came out: the check's errors (stores would refuse the file) and warnings, pictures without a description and their pages, fonts missing, no ISBN or a small cover, and where the file is; to fix a missing description or an ISBN, the user does it in Layout (Properties › Description) or Publishing, then exports again.");
     if (opts.house) lines.push("For books of a series in Layout: learn_house_style learns the series' house style from earlier books that are Layout documents (rebuild them first with rebuild_in_layout when the user has only print PDFs or Scribus files); layout_book lays out a new book from its manuscript in that house style; add_house_rule adds a rule of the user's own. Give layout_book the title; Layout fills the author, ISBN and year from the Publishing app's title of that name, so ask for them only when the user has no such title there. Before layout_book, ask the book's questions in one short message instead of laying it out at once: is everything as in the series, or does something differ (page size and margins, where chapters start, parts, chapter titles and first paragraphs, scene breaks, page numbers, contents, sections such as acknowledgements, dedication and motto, the type of each part, hyphenation and widows, and, when there are photos, where they go, their size, captions and black and white)? Ask only about what the material has; put only the answers that differ into layout_book (answers, margins, sections, typography…), never guess one, and pass attached photos that are not in the manuscript as photos. The card also offers the user every question in Layout. When a report comes back, say honestly what came out (pages, titles, titles that were guessed, quotes and dashes fixed, photos placed or left out, text that does not fit, pages to check); words are never changed, only quotes, dashes, ellipses and spaces.");
     // MUSIC-RHY: the rhythm reference is offered in every chat
+    lines.push("For what the owner is working on in Studio, Montage, Layout or Writer (songs, audiobook parts, videos, documents, texts in progress), projects_bench lists them with their state and length.");
     lines.push("For music (drums, a bass line, a strum, a band for a style; Greek and world rhythms such as zeibekiko, kalamatianos, aksak, maqsum): music_rhythms gives NULL JSFX's rhythm reference; read it before writing such parts for Studio and say that its patterns are starting points to check by ear.");
     var canChange = !opts.builtin && !opts.chatOnly && opts.apps && opts.apps.length && opts.changes && opts.changes.length;
     if (opts.files && canChange && opts.changes.some(function (a) { return /^(contacts|crm)$|\((contacts|crm)\)$/.test(a); })) {
@@ -7048,6 +7187,9 @@
     var when = { t: wn.type, at: wn.at, wd: wn.weekdays, md: wn.day_of_month, date: wn.date, app: wn.app || "", ev: wn.event, word: wn.word };
     if (wn.event === "event.soon" && wn.minutes_before !== undefined) when.min = wn.minutes_before;
     if (wn.event === "event.ahead" && wn.days_before !== undefined) when.days = wn.days_before;
+    if (wn.event === "todo.open" && wn.days_open !== undefined) when.days = wn.days_open;
+    if (wn.event === "mail.noreply" && wn.days_waiting !== undefined) when.days = wn.days_waiting;
+    if (wn.event === "mail.in" && wn.attachment_only === true) when.att = true;
     if (wn.type === "month" && wn.week_of_month !== undefined && wn.week_of_month !== null) { when.nth = wn.week_of_month; when.wdn = wn.weekday; delete when.md; }
     if (typeof wn.folder === "string" && wn.folder.trim()) when.dir = wn.folder;
     if (AC.GOALS && AC.GOALS[wn.event]) when.amount = typeof wn.goal === "number" && wn.goal > 0 ? Math.round(wn.goal * 100) : 0;
@@ -7072,7 +7214,10 @@
       else if (a.a === "card") { a.title = x.title; a.board = x.board; a.column = x.column; a.note = x.note || x.text; }
       else if (a.a === "crm") { a.text = x.text; a.k = x.kind; a.who = x.customer; }
       else if (a.a === "record") { a.text = x.text || x.title; a.table = x.table; }
+      else if (a.a === "move") { a.dir = x.folder; a.sub = x.subfolder; a.copy = x.copy === true; a.kinds = x.kinds; a.words = x.words; a.top = x.top_only === true; a.lang = /[\u0370-\u03ff]/.test(String(args.name || "")) ? "el" : "en"; }   // FILES-1
+      else if (a.a === "archive") { a.dir = x.folder; if (x.subfolder) a.sub = x.subfolder; a.days = x.days; a.from = x.from; a.depth = x.depth; a.lang = /[\u0370-\u03ff]/.test(String(args.name || "")) ? "el" : "en"; }
       var c = AC.cleanAction(a);
+      if (c && c.a === "archive" && (when.t === "event" || when.t === "notice")) { bad.push("step " + (i + 1) + " (archive) needs a timed rule (day, month, year, once, open or manual)."); return; }
       if (c && AC.FILE_ACTS && AC.FILE_ACTS[c.a] && !(when.t === "event" && AC.bridgeEvent(when.ev))) {
         bad.push("step " + (i + 1) + " (" + c.a + ") needs a bridge.pdf, bridge.photo or bridge.file event."); return;
       }
@@ -7217,7 +7362,7 @@
     voiceText: voiceText, voiceJoin: voiceJoin,
     DATA_VER: DATA_VER, PROVIDERS: PROVIDERS, PROV_IDS: PROV_IDS,
     searchWords: searchWords, mergeHits: mergeHits, PRE_WORDS: PRE_WORDS, FOUND_MAX: FOUND_MAX, BRIEF_DEV: BRIEF_DEV,
-    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
+    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, webllmKeyOf: webllmKeyOf, webllmHas: webllmHas, CFAI_MODELS: CFAI_MODELS, CFAI_ACCT: CFAI_ACCT, relayBase: relayBase, relayFrom: relayFrom, withRelay: withRelay, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
     LOCAL_KITS: LOCAL_KITS, KIT_IDS: KIT_IDS, TOOLS: TOOLS,
     GREEK_AI: GREEK_AI, ollamaRoot: ollamaRoot, greekSteps: greekSteps, ollamaProgress: ollamaProgress, localTraits: localTraits, toolModel: toolModel,
     LOCAL_DEFAULT: LOCAL_DEFAULT, localFocus: localFocus, localApps: localApps, leanTools: leanTools, estTokens: estTokens, localCut: localCut,
@@ -7234,7 +7379,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey, PRICES: PRICES, estCost: estCost, orBalance: orBalance,
-    toolsFor: toolsFor, TOOL_RHYTHMS: TOOL_RHYTHMS, rhythmsAnswer: rhythmsAnswer, RHY_MAX: RHY_MAX, RHY_BYTES: RHY_BYTES, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_INV_RECEIVED: TOOL_INV_RECEIVED, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_RHYTHMS: TOOL_RHYTHMS, TOOL_BENCH: TOOL_BENCH, rhythmsAnswer: rhythmsAnswer, RHY_MAX: RHY_MAX, RHY_BYTES: RHY_BYTES, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_INV_RECEIVED: TOOL_INV_RECEIVED, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histSaved: histSaved, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,

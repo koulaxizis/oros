@@ -246,7 +246,7 @@ test("mcp: 401 with resource metadata, then initialize and tools/list", async ()
   const list = await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 2, method: "tools/list" })).json();
   assert.deepEqual(list.result.tools.map((x) => x.name), ["list_apps", "search_data", "app_summary", "budget_lines",
     "invoice_list", "stock_items", "publish_titles", "mail_list", "mail_attachment", "budget_add", "budget_change", "budget_areas", "budget_categories", "budget_rules", "budget_plan", "budget_month", "budget_transfer", "budget_balances", "budget_refresh", "budget_delete",
-    "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "invoices_record", "invoices_received", "invoices_payment", "stock_count", "stock_shop_sync", "newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues", "publish_link_kanban", "portal_push", "files_link", "files_upload", "claude_folders_request", "studio_import", "studio_stems", "studio_to_midi", "transcribe", "montage_import", "photolab_import", "oros_update", "gate_tools", "gate_call"]);
+    "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "invoices_record", "invoices_received", "invoices_payment", "stock_count", "stock_shop_sync", "newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues", "publish_link_kanban", "portal_push", "files_link", "files_upload", "claude_folders_request", "studio_import", "studio_stems", "studio_export", "studio_to_midi", "transcribe", "montage_import", "photolab_import", "oros_update", "gate_tools", "gate_call"]);
   const ro = list.result.tools.filter((x) => x.annotations.readOnlyHint).map((x) => x.name);
   assert.equal(ro.length, 12, "only the budget_*, kanban_* and invoices_record writers are not read-only (+ files_link, GATE-FILES F2; gate_tools GL-5; oros_update GL-7; files_upload GL-8; mail_list MAIL-GATE is read-only; mail_attachment A1 is not: save writes a copy)");
   assert.equal(list.result.tools.find((x) => x.name === "budget_delete").annotations.destructiveHint, true);
@@ -851,6 +851,40 @@ test("a deletion nobody could answer on screen waits for a screen, it is not ref
   assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 0, "gone once a device decided it");
 });
 
+test("GATE-LBL-WORD: a labels change nobody answered waits for Approve and is not called a deletion (Koulaxizis 2026-12-27)", async () => {
+  // change_item on 2+ Notes pages with create_labels: the device asks, nobody answers (__held)
+  assert.equal(G.isLabelAsk("change_item", { refs: ["r1", "r2"], labels: ["a"] }), true);
+  assert.equal(G.isLabelAsk("change_item", { refs: ["r1"], labels: ["a"], create_labels: true }), true);
+  assert.equal(G.isLabelAsk("change_item", { refs: ["r1"], labels: ["a"] }), false, "one item, known labels: no question");
+  assert.equal(G.isLabelAsk("change_item", { refs: ["r1", "r2"], action: "delete" }), false, "a deletion stays a deletion");
+  assert.equal(G.isLabelAsk("change_item", { changes: [{ ref: "r1", labels: ["a"] }, { ref: "r2", label: "b" }] }), true);
+  assert.equal(G.isLabelAsk("kanban_add_board", { name: "x", labels: [{ name: "a" }] }), true);
+  const w = world();
+  await newGate(w);
+  const b = w.boxes.get(ID);
+  const K = crypto.randomBytes(32), KS = b64u(K);
+  const sock = { sent: [], __g: { th: hex(TOK), v: 1, at: 1 }, send(x) {
+    this.sent.push(x);
+    const q = JSON.parse(x);
+    if (q.q && q.n === "_key") setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: true, c: KS })), 1);
+    else if (q.q && q.n === "change_item") setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: false, c: "__held" })), 1);
+  }, close() {} };
+  b.socks.push(sock);
+  const t = await tokens(w);
+  const obj = { type: "object", properties: {} };
+  await b.st.storage.put("devtools", [{ name: "change_item", description: "c", inputSchema: obj, annotations: { readOnlyHint: false, destructiveHint: true } }]);
+  const r = (await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "change_item", arguments: { refs: ["r85148", "r85149"], labels: ["Πλανόδιο"], create_labels: true } } })).json()).result;
+  assert.equal(r.isError, false, r.content[0].text);
+  const out = JSON.parse(r.content[0].text);
+  assert.equal(out.queued, true);
+  assert.match(out.note, /labels change waits/);
+  assert.match(out.note, /It deletes nothing/);
+  assert.doesNotMatch(out.note, /deletion|owner's Delete/);
+  const rows = [...(await b.st.storage.list({ prefix: "q:" })).values()];
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].hd, 1, "marked as waiting for a screen");
+});
+
 test("GATE-SCREEN: Layout's work with nobody at a screen waits for one, live or closed (Chris 2026-11-19)", async () => {
   // «Τα εγκρίνω και τα 3»: a hidden tab or the background host answers __screen; orOS closed queues it from the copy
   const w = world();
@@ -1098,6 +1132,66 @@ test("GL-7: oros_update asks every open orOS to update; a device's Update asks t
   const g = require("fs").readFileSync(require("path").join(__dirname, "..", "gate/gate.js"), "utf8");
   assert.match(g, /fetch\("\/__oros\/update", \{ method: "POST"/);
   assert.match(g, /if \(ev\.data\.indexOf\('\{"upd"'\) === 0\) \{ onUpd\(\); return; \}/);
+});
+
+// GATE-BACK (Γλαρόλυκοι 2026-12-26): studio_import sent to an orOS window not
+// on screen timed out after 25 s, then the closed check refused the file a
+// live files_write had just written ("neither in the copy … nor waiting").
+test("GATE-BACK: screen tools wait longer off screen, and a file written live counts as there", async () => {
+  const off = { __g: { v: 0, b: 1 } }, on = { __g: { v: 1 } };
+  assert.equal(G.waitFor("edit_in_app", { app: "studio", steps: [] }, off), G.GATE_LIMITS.slowMs);
+  assert.equal(G.waitFor("edit_in_app", { app: "studio", steps: [] }, on), G.GATE_LIMITS.callMs);
+  assert.equal(G.waitFor("edit_in_app", { app: "studio", dry_run: true, steps: [] }, off), G.GATE_LIMITS.callMs, "a dry run is quick");
+  assert.equal(G.waitFor("create_items", {}, off), G.GATE_LIMITS.callMs);
+  assert.ok(G.GATE_LIMITS.slowMs > G.GATE_LIMITS.callMs && G.GATE_LIMITS.slowMs <= 50000, "still under an MCP client's minute");
+  const to = { ok: false, e: "timeout", rid: "x", ms: 45000 };
+  Object.defineProperty(to, "__ws", { value: off, enumerable: false });
+  assert.match(G.byNote(G.whoGot(to)), /did not answer within 45 s \(a window not on screen runs slowly; with every orOS window closed, the orOS in the tray answers/);
+
+  const w = world();
+  await newGate(w);
+  const b = w.boxes.get(ID);
+  const K = crypto.randomBytes(32), KS = b64u(K);
+  const sent = [];
+  const sock = { sent, closed: false, __g: { th: hex(TOK), v: 0, at: 1 }, send(x) {
+    sent.push(x);
+    const q = JSON.parse(x);
+    if (q.q) setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: true, c: q.n === "_key" ? KS : "{\"ok\":true}" })), 1);
+  }, close() {} };
+  b.socks.push(sock);
+  const t = await tokens(w);
+  const obj = { type: "object", properties: {} };
+  await b.st.storage.put("devtools", ["edit_in_app", "files_write", "files_move"].map((name) => ({ name, description: "c", inputSchema: obj, annotations: { readOnlyHint: false } })));
+  const tc = async (name, args) => (await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args || {} } })).json()).result;
+  const SC = require("../studio/commands.js"), ops = {};
+  Object.keys(SC.CATALOG).forEach((op) => { ops[op] = JSON.parse(JSON.stringify(SC.CATALOG[op].args || {})); });
+  const pack = { studio: { max: SC.MAX_STEPS, ops, docs: [], open: "" } };
+  // written live (orOS open): the box keeps only a hash of its name
+  let r = await tc("files_write", { path: "Studio/Gl/Song.orosstudio", text: "{}" });
+  assert.equal(r.isError, false, r.content[0].text);
+  r = await tc("files_move", { from: "Studio/Gl/Old.orosstudio", to: "/internal/Studio/Gl/Moved.orosstudio" });
+  assert.equal(r.isError, false, r.content[0].text);
+  const lw = await b.st.storage.get("lw");
+  assert.equal(lw.length, 2);
+  assert.ok(!JSON.stringify(lw).includes("Song"), "no file name in the box");
+  // the copy from before the write does not list it; orOS goes away
+  await b.box.webSocketMessage(sock, JSON.stringify({ snap: await G.sealText(K, JSON.stringify({ at: 1e12, lv: { studio: "write", files: "write" }, hold: 0, ans: { __edit: JSON.stringify(pack) } })) }));
+  const idx = { v: 1, at: 1e12, w: 1, f: ["/internal/Studio/Gl"], files: [{ p: "/internal/Studio/Gl/Other.orosstudio", s: 10, m: 1, v: "0123456789abcdef" }] };
+  await b.st.storage.put("x:0", await G.sealText(K, JSON.stringify(idx)));
+  await b.st.storage.put("fidx", { n: 1, at: 1e12 });
+  sock.closed = true;
+  b.socks.length = 0;
+  r = await tc("studio_import", { path: "/internal/Studio/Gl/Song.orosstudio" });
+  assert.equal(r.isError, false, r.content[0].text);
+  r = await tc("studio_import", { path: "/internal/Studio/Gl/Moved.orosstudio" });
+  assert.equal(r.isError, false, r.content[0].text);
+  r = await tc("studio_import", { path: "/internal/Studio/Gl/Never.orosstudio" });
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /neither in the copy of Claude's folders nor waiting in a files_write/);
+  // an old mark counts for nothing
+  await b.st.storage.put("lw", lw.map((x) => ({ h: x.h, t: Date.now() - G.GATE_LIMITS.lwMs - 1 })));
+  r = await tc("studio_import", { path: "/internal/Studio/Gl/Song.orosstudio" });
+  assert.equal(r.isError, true, "past lwMs the copy decides again");
 });
 
 // GATE-PL11 (Chris 2026-11-22, «Πλανόδιο» item 11): with every orOS closed

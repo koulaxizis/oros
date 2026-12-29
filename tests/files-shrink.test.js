@@ -77,7 +77,7 @@ test("EXIF: found, made upright, put back after JFIF", () => {
 test("wired: row menu, originals kept, prefs on this device, DE strings", () => {
   assert.match(SRC, /mkItem\("", "menu\.shrink", shrinkDialog\)/);
   const one = SRC.slice(SRC.indexOf("function shrinkOne("), SRC.indexOf("function shrinkRun("));
-  assert.match(one, /uniqueName\(S\.outName\(name, o\.fmt\)/, "a new name, never over a file");
+  assert.match(one, /uniqueName\(S\.outName\(name, o\.fmt, d\.inDir\)/, "a new name, never over a file");
   assert.doesNotMatch(one, /io\.write\(path/, "the original is never written");
   assert.match(one, /!o\.strip && o\.fmt === "jpg" \? S\.upright\(S\.exifApp1\(src\)\)/);
   const dlg = SRC.slice(SRC.indexOf("function shrinkDialog("), SRC.indexOf("function shrinkEncode("));
@@ -85,4 +85,15 @@ test("wired: row menu, originals kept, prefs on this device, DE strings", () => 
   assert.match(dlg, /savePrefs\(\)/);
   const keys = [...SRC.matchAll(/"(shrink\.[a-zA-Z0-9]+)":/g)].map((m) => m[1]);
   assert.ok(keys.length >= 20);
+});
+
+// SHRINK-DIR (Soffitta round 2): into the "Small" folder the name stays.
+test("outName same: the name stays, the extension follows the format", function () {
+  const SC = require("../files/shrink-core.js");
+  assert.equal(SC.outName("Beach.jpg", "jpg", true), "Beach.jpg");
+  assert.equal(SC.outName("Beach.png", "webp", true), "Beach.webp");
+  assert.equal(SC.outName("Beach.jpg", "jpg"), "Beach (small).jpg");
+  const src = fs.readFileSync(path.join(__dirname, "..", "files", "files.js"), "utf8");
+  assert.match(src, /join\(parent, "Small"\)/);
+  assert.match(src, /if \(st\) return parent;/, "a file named Small: back beside the originals");
 });
