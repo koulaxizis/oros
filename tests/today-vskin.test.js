@@ -151,3 +151,19 @@ test("EXPORT-1: only a Village export of version 1; only known fields, cleaned",
   assert.match(v, /ta\.value = "";\s+\/\/ the text is not kept anywhere/);
   assert.doesNotMatch(v, /console\.(log|info|warn|error)\(/, "the pasted text is never logged");
 });
+
+// VIL-SCROLL (Chris 2026-12-30, Android): the page itself never scrolls
+// (body 100dvh, overflow hidden), so the Village box scrolls like #main,
+// and nothing scrolls the page and hides the toolbar (📊 back, ⚙️).
+test("VIL-SCROLL: the Village scrolls inside its box and keeps the toolbar", () => {
+  const css = read("today/today.css");
+  const rule = (css.match(/\.sk-vil \{[^}]*\}/) || [""])[0];
+  assert.match(rule, /overflow-y:\s*auto/);
+  assert.match(rule, /flex:\s*1/);
+  assert.match(rule, /min-height:\s*0/);
+  const js = read("today/vskin.js");
+  assert.doesNotMatch(js, /root\.scroll(Y|To)/);
+  assert.doesNotMatch(js, /block:\s*"(start|center)"/);
+  assert.match(js, /box\.scrollTop = 0/);
+  assert.match(read("today/skin.js"), /se\.scrollTop = 0/);
+});
