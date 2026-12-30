@@ -9241,6 +9241,9 @@
     if (tg.edit || tg.editUndo) { assistRun(tg); return; }
     // a search hit (search.js)
     if (typeof tg.project === "string") { var hit = C.find(data, "projects", tg.project); if (hit) openProject(hit); return; }
+    // the single app's icon shortcuts (solo.js SOLO-ST)
+    if (tg.newSong === true) { newProject(); if (!(Pocket && Pocket.isOpen()) && touchOnly()) openPocket(); return; }
+    if (tg.pocket === true) { if (!(Pocket && Pocket.isOpen())) openPocket(); return; }
     if (tg.openFile) openFileTarget(tg.openFile);
     // a file from orOS Files by its path (fileopen.js INSIDE): a REAPER project, or an .orosstudio
     if (typeof tg.openPath === "string" && /^\/internal\/./.test(tg.openPath) && tg.openPath.indexOf("..") < 0) {

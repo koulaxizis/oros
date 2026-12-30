@@ -206,7 +206,8 @@
       "warn.st.none":   "No country found for {city}: warnings cover Europe only.",
       "warn.st.ok":     "{c}: {n} warnings in force, checked {t}.",
       "warn.st.err":    "MeteoAlarm could not be reached.",
-      "warn.st.cors":   "The browser can't read MeteoAlarm directly. Set up the orOS relay in Settings › Connected services to get warnings.",
+      "warn.st.cors":   "The browser can't read MeteoAlarm directly. Warnings can come through orOS's relay, or your own relay set in Settings › Connected services.",
+      "warn.st.relay":  "Read through orOS's relay",
       "warn.st.wait":   "Not checked yet.",
       "warn.attrib":    "Warnings: MeteoAlarm (EUMETNET) and the national weather services. Their own pages are the official source.",
       "now.title":      "Next 2 hours",
@@ -283,7 +284,8 @@
       "warn.st.none":   "Δεν βρέθηκε χώρα για: {city}. Οι προειδοποιήσεις καλύπτουν μόνο την Ευρώπη.",
       "warn.st.ok":     "{c}: {n} ενεργές προειδοποιήσεις, έλεγχος {t}.",
       "warn.st.err":    "Δεν ήταν δυνατή η σύνδεση με το MeteoAlarm.",
-      "warn.st.cors":   "Ο φυλλομετρητής δεν μπορεί να διαβάσει απευθείας το MeteoAlarm. Ρύθμισε το relay του orOS στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες για να έρχονται οι προειδοποιήσεις.",
+      "warn.st.cors":   "Ο φυλλομετρητής δεν μπορεί να διαβάσει απευθείας το MeteoAlarm. Οι προειδοποιήσεις μπορούν να έρχονται μέσω του relay του orOS ή μέσω δικού σου relay στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.",
+      "warn.st.relay":  "Ανάγνωση μέσω του relay του orOS",
       "warn.st.wait":   "Δεν έγινε έλεγχος ακόμα.",
       "warn.attrib":    "Προειδοποιήσεις: MeteoAlarm (EUMETNET) και οι εθνικές μετεωρολογικές υπηρεσίες. Επίσημη πηγή είναι οι δικές τους σελίδες.",
       "now.title":      "Επόμενες 2 ώρες",
@@ -1509,18 +1511,36 @@
   // One GET: the Reader's shared network layer when loaded (direct,
   // then the Mail relay's "web" op when the site sends no CORS
   // headers), else a plain fetch.
-  function getText(url) {
+  // RELAY-ASK (Chris 2026-12-27): without a relay of one's own,
+  // MeteoAlarm (no CORS) goes through orOS's shared relay once the
+  // shell's one question for it got a yes (orosRelay.ask, kept on this
+  // device; Sensitive work answers no). Without ask only an earlier
+  // yes counts, so opening the app or a background refresh never asks.
+  function sharedRelayFor(url, ask) {
+    var R = null;
+    try { var p = window.parent; R = p && p !== window && p.orosRelay && typeof p.orosRelay.ask === "function" ? p.orosRelay : null; } catch (e) {}
+    if (!R || R.mine()) return Promise.resolve("");
+    var ok = ask ? R.ask(url, { read: true }) : Promise.resolve(R.allowed(url));
+    return ok.then(function (yes) { return yes ? R.url() : ""; }, function () { return ""; });
+  }
+  function getText(url, ask) {
     var F = window.orosFeedsFetch;
     if (F && typeof F.fetchOne === "function") {
-      return F.fetchOne(url, { accept: "application/atom+xml, application/cap+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5" })
-        .then(function (r) { return { status: r.status, text: r.text || "", via: r.via }; });
+      var acc = "application/atom+xml, application/cap+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5";
+      return F.fetchOne(url, { accept: acc }).catch(function (e) {
+        if (!e || (e.code !== "cors" && e.code !== "norelay")) throw e;
+        return sharedRelayFor(url, ask).then(function (rel) {
+          if (!rel || !F.relayAvailable({ relay: rel })) throw e;
+          return F.fetchOne(url, { accept: acc, via: "relay", relay: rel });
+        });
+      }).then(function (r) { return { status: r.status, text: r.text || "", via: r.via }; });
     }
     return fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" })
       .then(function (r) { return r.text().then(function (x) { return { status: r.status, text: x, via: "direct" }; }); },
             function () { throw { code: "cors" }; });
   }
   var warnBusy = {};
-  function maybeFetchWarnings(city, p, force) {
+  function maybeFetchWarnings(city, p, force, ask) {
     if (!C || !city) return Promise.resolve(false);
     var pr = readPrefs();
     if (!pr.warnOn) return Promise.resolve(false);
@@ -1529,7 +1549,7 @@
     var cur = readWarn().feeds[slug];
     if (!force && cur && Date.now() - (cur.at || 0) < WARN_GAP) return Promise.resolve(false);
     warnBusy[slug] = true;
-    return getText(url).then(function (r) {
+    return getText(url, ask).then(function (r) {
       var list = (r.status >= 200 && r.status < 300) ? C.parseAtom(r.text) : null;
       if (!list) throw { code: r.status === 404 ? "notfound" : ((r.status >= 200 && r.status < 300) ? "parse" : "http") };
       var now = Date.now();
@@ -1710,7 +1730,7 @@
       q.warnOn = cb.checked;
       writePrefs(q);
       var c = activeCity();
-      if (cb.checked && c) maybeFetchWarnings(c, readPayload(), false).then(function () { renderWarnSettings(); scheduleRender(); });
+      if (cb.checked && c) maybeFetchWarnings(c, readPayload(), false, true).then(function () { renderWarnSettings(); scheduleRender(); });
       renderWarnSettings();
       scheduleRender();
     });
@@ -1739,17 +1759,27 @@
 
     var city = activeCity();
     if (!city || !pr.warnOn) return;
-    var p = readPayload(), slug = citySlug(city, p), msg;
+    var p = readPayload(), slug = citySlug(city, p), msg, rb = null;
     if (!slug) msg = fill("warn.st.none", { city: city.label });
     else {
       var f = readWarn().feeds[slug];
       if (!f) msg = t("warn.st.wait");
-      else if (f.err === "norelay" || f.err === "cors") msg = t("warn.st.cors");
+      else if (f.err === "norelay" || f.err === "cors") {
+        msg = t("warn.st.cors");
+        rb = mk("button", "btn-secondary", t("warn.st.relay"));
+        rb.type = "button";
+        rb.id = "warn-relay";
+        rb.addEventListener("click", function () {
+          rb.disabled = true;
+          maybeFetchWarnings(activeCity(), readPayload(), true, true).then(function () { renderWarnSettings(); scheduleRender(); });
+        });
+      }
       else if (f.err) msg = t("warn.st.err");
       else msg = fill("warn.st.ok", { c: countryName(city, p), n: String(C.activeList(f.list, Date.now()).length),
         t: new Date(f.ok).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) });
     }
     host.appendChild(mk("p", "hint", msg));
+    if (rb) host.appendChild(rb);
   }
 
   // --- Rain in the next 2 hours ---

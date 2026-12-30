@@ -264,7 +264,7 @@ var STRINGS = {
     "src.badurl":     "Enter an http or https address",
     "src.epgAuto":    "The playlist's guide was added too",
     "src.err.offline": "Offline",
-    "src.err.cors":   "This site doesn't let the browser read it. Set up the orOS relay in Settings › Connected services, or download the file and open it.",
+    "src.err.cors":   "This site doesn't let the browser read it. Press refresh and allow orOS's relay, set your own relay in Settings › Connected services, or download the file and open it.",
     "src.err.http":   "The server answered {n}",
     "src.err.empty":  "No channels or programmes found in it",
     "src.err.big":    "Too big or unreadable",
@@ -500,7 +500,7 @@ var STRINGS = {
     "src.badurl":     "Γράψε μια διεύθυνση http ή https",
     "src.epgAuto":    "Προστέθηκε και ο οδηγός της λίστας",
     "src.err.offline": "Εκτός σύνδεσης",
-    "src.err.cors":   "Αυτός ο ιστότοπος δεν επιτρέπει την ανάγνωση από τον περιηγητή. Ρύθμισε το relay του orOS στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες ή κατέβασε το αρχείο και άνοιξέ το.",
+    "src.err.cors":   "Αυτός ο ιστότοπος δεν επιτρέπει την ανάγνωση από τον περιηγητή. Πάτα ανανέωση και επίτρεψε το relay του orOS, βάλε δικό σου relay στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες ή κατέβασε το αρχείο και άνοιξέ το.",
     "src.err.http":   "Ο διακομιστής απάντησε {n}",
     "src.err.empty":  "Δεν βρέθηκαν κανάλια ή προγράμματα",
     "src.err.big":    "Πολύ μεγάλο ή μη αναγνώσιμο",
@@ -1209,12 +1209,31 @@ function csDrop(prefix, keep){
 
 function SrcError(code, n){ this.code = code; this.n = n || 0; }
 
-function fetchBytes(url){
+// RELAY-ASK (Chris 2026-12-27): without a relay of one's own, a site
+// the browser cannot read goes through orOS's shared relay once the
+// shell's one question for it got a yes (orosRelay.ask, kept on this
+// device; Sensitive work answers no). Without ask only an earlier yes
+// counts, so loading the sources on start never asks.
+function sharedRelayFor(url, ask){
+  var R = null;
+  try{ var w = window.parent; R = w && w !== window && w.orosRelay && typeof w.orosRelay.ask === "function" ? w.orosRelay : null; }catch(e){}
+  if(!R || R.mine()) return Promise.resolve("");
+  var ok = ask ? R.ask(url, { read: true }) : Promise.resolve(R.allowed(url));
+  return ok.then(function(yes){ return yes ? R.url() : ""; }, function(){ return ""; });
+}
+
+function fetchBytes(url, ask){
   if(state.offline) return Promise.reject(new SrcError("offline"));
   var F = window.orosFeedsFetch;
   var p;
   if(F && typeof F.fetchOne === "function"){
-    p = F.fetchOne(url, { timeout: 60000 }).then(function(r){
+    p = F.fetchOne(url, { timeout: 60000 }).catch(function(e){
+      if(!e || (e.code !== "cors" && e.code !== "norelay")) throw e;
+      return sharedRelayFor(url, ask).then(function(rel){
+        if(!rel || !F.relayAvailable({ relay: rel })) throw e;
+        return F.fetchOne(url, { timeout: 60000, via: "relay", relay: rel });
+      });
+    }).then(function(r){
       if(r.status < 200 || r.status >= 300) throw new SrcError("http", r.status);
       return r.bytes || new Uint8Array(0);
     }, function(e){
@@ -1304,7 +1323,7 @@ function loadPlaylist(src, force){
   return csGet(key).then(function(hit){
     if(hit && (src.file || (!force && Date.now() - hit.ts < API_TTL_MS))) return { r: hit.data };
     if(src.file) throw new SrcError("gone");
-    return fetchBytes(src.url).then(bytesToText).then(function(txt){
+    return fetchBytes(src.url, !!force).then(bytesToText).then(function(txt){
       var r = C.parseM3U(txt);
       if(!r.channels.length) throw new SrcError("empty");
       csPut(key, r);
@@ -1331,7 +1350,7 @@ function loadGuide(src, force){
   return csGet(key).then(function(hit){
     if(hit && (src.file || !force)) return { g: hit.data };
     if(src.file) throw new SrcError("gone");
-    return fetchBytes(src.url).then(bytesToText).then(function(txt){
+    return fetchBytes(src.url, !!force).then(bytesToText).then(function(txt){
       var g = C.parseXMLTV(txt, { from: w.from, to: w.to, lang: activeLang() });
       if(!g.count) throw new SrcError("empty");
       csPut(key, g);

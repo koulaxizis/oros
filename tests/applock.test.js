@@ -121,7 +121,7 @@ test("strings EN / EL / DE", () => {
 
 test("W2 hidden apps: out of every list until the PIN shows them for a minute", () => {
   const sh = read("shell.js");
-  assert.match(sh, /function appHiddenNow\(id\) \{\n\s+var A = appLockApi\(\);\n\s+try \{ return !!\(A && A\.state\(id\) === "hide" && !A\.allowed\(id\)\); \} catch \(e\) \{ return true; \}/);
+  assert.match(sh, /function appHiddenNow\(id\) \{\n(?:\s+if \(id === "assistant" && noaiOn\(\)\) return true;[^\n]*\n)?\s+var A = appLockApi\(\);\n\s+try \{ return !!\(A && A\.state\(id\) === "hide" && !A\.allowed\(id\)\); \} catch \(e\) \{ return true; \}/);
   assert.match(sh, /if \(appHiddenNow\(app\.id\)\) return;\s+\/\/ APPLOCK-1 W2: a hidden app is not even found/);
   for (const re of [/apps: function \(\) \{ return shownApps\(\); \},\s+\/\/ APPLOCK-1 W2: no hidden app on the desktop or the Dock/,
                     /function cmdApps\(\) \{\n\s+return shownApps\(\)/, /window\.orosTodayEnv = \{\n\s+apps: function \(\) \{\n\s+return shownApps\(\)/]) assert.match(sh, re);

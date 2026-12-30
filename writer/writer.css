@@ -1407,6 +1407,20 @@ sup.fn-ref:hover { text-decoration: underline; }
   margin: 1em 0;
 }
 
+/* WR-CAP: numbered captions, cross-references, lists of figures/tables */
+.cap-num { font-weight: 600; }
+a.xref { color: var(--accent); text-decoration: none; border-bottom: 1px dotted currentColor; cursor: pointer; }
+.lof-inline { border: 1px solid var(--border); border-radius: 8px; padding: 0.6em 1em; margin: 1em 0; background: var(--panel-bg, transparent); }
+.lof-inline .lof-title { font-weight: 600; margin: 0 0 0.3em; }
+.lof-inline ol { padding-left: 1.6em; margin: 0.3em 0; }
+.lof-inline a { color: var(--accent); text-decoration: none; }
+.lof-inline .lof-empty { color: var(--text-dim); font-size: 0.9em; margin: 0; }
+table > caption { caption-side: top; padding: 0.3em 0; font-size: 0.9em; color: var(--text-dim); }
+.xr-h { margin: 0.8em 0 0.2em; font-size: 13px; }
+.xr-h:first-child { margin-top: 0; }
+.xr-hint { margin: 0 0 0.5em; font-size: 12px; color: var(--text-dim); }
+.xr-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.xr-list { max-height: 40vh; overflow-y: auto; }
 .toc-inline ol { padding-left: 1.6em; margin: 0.4em 0; }
 .toc-inline a { color: var(--accent); text-decoration: none; }
 .toc-inline a:hover { text-decoration: underline; }

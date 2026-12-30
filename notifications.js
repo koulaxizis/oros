@@ -851,10 +851,18 @@
     // Automations — "automations:run:<ruleId>@<when>": a run with steps
     // opens the step (one) or the run sheet (several), through
     // automations/host.js; "automations:open" just opens the app.
+    // <when> is a time (YYYYMMDD[HH[MM]]) for a rule on a clock, or
+    // "s" + a base-36 hash for a rule that follows something happening
+    // (core.js matches: webhook, notice, Kanban, file...). AUTO-TAP
+    // (Chris 2026-12-27): only the first shape was let through, so a tap
+    // on every "something happened" notice did nothing; a key of neither
+    // shape now opens the app instead of nothing.
     automations: function (key) {
-      if (key === 'open') { if (typeof window.__orosOpenAt === 'function') window.__orosOpenAt('automations', null); return; }
+      var open = function () { if (typeof window.__orosOpenAt === 'function') window.__orosOpenAt('automations', null); };
+      if (key === 'open') { open(); return; }
       var A = window.orosAutomations;
-      if (/^[A-Za-z0-9_-]{1,64}@\d{8,12}$/.test(String(key)) && A && typeof A.openRun === 'function') A.openRun(String(key));
+      if (/^[A-Za-z0-9_-]{1,64}@(\d{8,12}|s[0-9a-z]{1,13})$/.test(String(key)) && A && typeof A.openRun === 'function') A.openRun(String(key));
+      else open();
     },
     // Assistant routines (AS-RT) — "assistant:chat:<chat id>": a run's
     // notice opens the routine's own conversation.
@@ -1546,6 +1554,7 @@
       `;
       
       if (newerElsewhere(item)) addUpdateNow(el);
+      addItemActs(item, el);
 
       el.addEventListener('click', () => {
         // real per-app bridges (A7 router)
@@ -1565,6 +1574,180 @@
       });
       
       return el;
+  }
+
+  // NOTIF-TASK K1 (Chris 2026-12-27, «συνέδεσε όλα τα apps με εργασίες»):
+  // every notice, wherever it comes from, gets a ⋯ button with what can
+  // be done with it: a To-Do task, a note, a Kanban card or a Calendar
+  // event (each opens that app prefilled through Automations' own
+  // bridges, AUTO-2: nothing is written until the person saves there),
+  // «Send to Claude» (the text goes to the clipboard and Claude opens,
+  // as everywhere else in orOS: never in an address), «Open the thread»
+  // when the notice carries a claude.ai link, and «Always do this», which
+  // opens Automations with a ready rule (a notice from this source → the
+  // step picked), off until the person saves it. Locked apps' notices
+  // and Passwords never get the menu (AUTO-4, APPLOCK-1).
+  var ACT_STEPS = [
+    { k: 'todo', app: 'todo', icon: '\u2611', fb: 'To-Do task' },
+    { k: 'note', app: 'notes', icon: '\u270e', fb: 'Note' },
+    { k: 'card', app: 'kanban', icon: '\u25a6', fb: 'Kanban card' },
+    { k: 'event', app: 'calendar', icon: '\u25f7', fb: 'Calendar event' }
+  ];
+  var ACT_TASK = { k: 'task', app: 'todo', icon: '\u2713', fb: 'Task (where tasks go)' };
+  var CLAUDE_LINK = /https:\/\/claude\.ai\/[A-Za-z0-9\-._~\/?#=&%]{1,400}/;
+  function actText(item) {
+    var ti = String(shownTitle(item) || '').trim(), bo = String(shownBody(item) || '').replace(/\s+/g, ' ').trim();
+    return (bo && bo !== ti ? ti + (ti ? ': ' : '') + bo : ti).slice(0, 1500);
+  }
+  // The claude.ai thread a notice is about: its own url (K4) or the
+  // first claude.ai link in its text. Only https://claude.ai/.
+  function claudeLink(item) {
+    if (!item) return '';
+    if (typeof item.url === 'string' && /^https:\/\/claude\.ai\//.test(item.url) && item.url.length <= 400) return item.url;
+    var m = CLAUDE_LINK.exec(String(item.title || '') + ' ' + String(item.body || ''));
+    return m ? m[0].replace(/[).,;]+$/, '') : '';
+  }
+  function fromClaude(item) {
+    if (!item) return false;
+    if (claudeLink(item)) return true;
+    return item.ns === 'programs' && /^claude\s*:/i.test(String(item.title || ''));
+  }
+  function actsAllowed(item) {
+    return !!item && item.ns !== 'passwords' && !lockHidesNs(item.ns) && !(item.ns === 'system' && item.type === 'update');
+  }
+  function actApps() {
+    var A = window.orosAutomations;
+    try { return A && typeof A.installed === 'function' ? A.installed() : []; } catch (e) { return []; }
+  }
+  // The step for one kind; the notice's text comes in through {text}.
+  function actStep(k, item) {
+    var title = String(shownTitle(item) || '').slice(0, 120) || '{text}';
+    if (k === 'todo') return { a: 'todo', items: ['{text}'] };
+    if (k === 'note') return { a: 'note', title: title.replace(/[{}]/g, ''), text: '{text}' };
+    if (k === 'card') return { a: 'card', title: '{text}' };
+    if (k === 'task') return { a: 'task', text: '{text}' };          // K2: wherever tasks go
+    return { a: 'event', title: '{text}', off: 0 };
+  }
+  function actRun(k, item) {
+    var A = window.orosAutomations;
+    if (!A || typeof A.runAction !== 'function') return false;
+    var said = k === 'todo' || k === 'card' || k === 'event' ? actText(item).slice(0, 200) : actText(item);
+    try { return !!A.runAction(actStep(k, item), Date.now(), said); } catch (e) { return false; }
+  }
+  // The rule «Always do this» proposes: notices from this source (a
+  // program by its name, as the inbox groups it) → the step.
+  function actRule(k, item) {
+    var g = groupOf(item), when = { t: 'notice', app: item.ns || 'system' };
+    if (item.ns === 'programs' && g.key.indexOf('prog:') === 0) when.word = g.label.slice(0, 60);
+    var st = ACT_STEPS.concat([ACT_TASK]).filter(function (s) { return s.k === k; })[0];
+    var step = actStep(k, item);
+    if (k === 'note') step.title = g.label.slice(0, 60) + ' \u00b7 {date}';
+    return { name: (g.label + ' \u2192 ' + tx('notifs.act.' + k, st ? st.fb : k)).slice(0, 80), when: when, 'do': [step] };
+  }
+  function actDone(item, container, opened) {
+    if (!item.readAt) {
+      item.readAt = Date.now();
+      noteChange();
+      saveSliceThrottled(200);
+      updateBadge();
+    }
+    if (opened) closeNotificationPanel();
+    else if (container) renderPanelItems(container, true);
+  }
+  function actBtn(label, cls, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'notif-act ' + cls;
+    b.style.cssText = 'min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface,transparent);color:var(--text);font:inherit;font-size:0.85em;cursor:pointer;max-width:100%;overflow-wrap:anywhere;';
+    b.textContent = label;
+    b.addEventListener('click', function (e) { e.stopPropagation(); onClick(b); });
+    return b;
+  }
+  function addItemActs(item, el) {
+    if (!actsAllowed(item)) return;
+    var head = el.firstElementChild;
+    if (!head) return;
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'notif-more';
+    more.textContent = '\u22ef';
+    more.title = tx('notifs.act.more', 'What to do with it');
+    more.setAttribute('aria-label', more.title);
+    more.setAttribute('aria-expanded', 'false');
+    more.style.cssText = 'flex:0 0 auto;min-width:32px;min-height:32px;margin:-6px -8px -6px 0;background:none;border:0;color:var(--text-dim);font-size:1.2em;line-height:1;cursor:pointer;border-radius:6px;';
+    head.appendChild(more);
+    var row = null;
+    more.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (row) { row.remove(); row = null; more.setAttribute('aria-expanded', 'false'); return; }
+      row = actRow(item, el);
+      el.appendChild(row);
+      more.setAttribute('aria-expanded', 'true');
+      var first = row.querySelector('button');
+      if (first) first.focus();
+    });
+  }
+  function actRow(item, el) {
+    var row = document.createElement('div');
+    row.className = 'notif-acts';
+    row.setAttribute('role', 'group');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
+    row.addEventListener('click', function (e) { e.stopPropagation(); });
+    var apps = actApps();
+    var steps = ACT_STEPS.filter(function (s) { return apps.indexOf(s.app) >= 0; });
+    steps.forEach(function (s) {
+      row.appendChild(actBtn(s.icon + ' ' + tx('notifs.act.' + s.k, s.fb), 'act-' + s.k, function () {
+        actDone(item, null, actRun(s.k, item));
+      }));
+    });
+    var H = window.orosAiHelper;
+    if (H && typeof H.claude === 'function') {
+      row.appendChild(actBtn('\u2726 ' + tx('notifs.act.claude', 'Send to Claude'), 'act-claude', function () {
+        var g = groupOf(item);
+        var lead = tx('notifs.act.claudeLead', 'An orOS notice from {src}:').replace('{src}', g.label);
+        var link = claudeLink(item);
+        H.claude(lead + '\n\n' + actText(item) + (link && actText(item).indexOf(link) < 0 ? '\n' + link : ''));
+        actDone(item, null, true);
+      }));
+    }
+    var link = claudeLink(item);
+    if (link) {
+      row.appendChild(actBtn('\u2197 ' + tx('notifs.act.thread', 'Open the thread'), 'act-thread', function () {
+        window.open(link, '_blank', 'noopener');
+        actDone(item, null, true);
+      }));
+    } else if (item.ns === 'programs' && fromClaude(item) && typeof item.deepLink === 'string' && /^programs:act:/.test(item.deepLink)) {
+      // K4: Claude desktop's own notice opens its thread there (NOTIF-ACT)
+      row.appendChild(actBtn('\u2197 ' + tx('notifs.act.thread', 'Open the thread'), 'act-thread', function () {
+        actDone(item, null, openTarget(item));
+      }));
+    }
+    var A = window.orosAutomations;
+    if (steps.length && apps.indexOf('automations') >= 0 && item.ns !== 'automations' && A && typeof window.__orosOpenAt === 'function') {
+      row.appendChild(actBtn('\u21bb ' + tx('notifs.act.always', 'Always do this…'), 'act-always', function (b) {
+        // the same row, now the steps the rule can take
+        while (row.firstChild) row.removeChild(row.firstChild);
+        var say = document.createElement('div');
+        say.style.cssText = 'flex:1 0 100%;font-size:0.85em;color:var(--text-dim);';
+        say.textContent = tx('notifs.act.alwaysAsk', 'For every notice from {src}:').replace('{src}', groupOf(item).label);
+        row.appendChild(say);
+        [ACT_TASK].concat(steps).forEach(function (s) {
+          row.appendChild(actBtn(s.icon + ' ' + tx('notifs.act.' + s.k, s.fb), 'always-' + s.k, function () {
+            window.__orosOpenAt('automations', { newRule: actRule(s.k, item) });
+            actDone(item, null, true);
+          }));
+        });
+        var f = row.querySelector('.always-task');
+        if (f) f.focus();
+      }));
+    }
+    if (!row.firstChild) {
+      var none = document.createElement('div');
+      none.style.cssText = 'font-size:0.85em;color:var(--text-dim);';
+      none.textContent = tx('notifs.act.none', 'Nothing to do with this one here.');
+      row.appendChild(none);
+    }
+    return row;
   }
 
   function formatDate(ts) {
@@ -1617,9 +1800,16 @@
 
   function numOrNull(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
 
+  // NOTIF-TASK K4: a notice may carry the claude.ai thread it is about
+  // (webhooks and routines from Claude). Only https://claude.ai/, ≤ 400;
+  // anything else is dropped. Items without one keep their old shape
+  // (no key), so the slice of every device stays byte for byte the same.
+  var ITEM_URL_RE = /^https:\/\/claude\.ai\/[A-Za-z0-9\-._~\/?#=&%]{0,390}$/;
+  function itemUrl(v) { return typeof v === 'string' && ITEM_URL_RE.test(v) ? v : ''; }
+  function withUrl(out, v) { var u = itemUrl(v); if (u) out.url = u; return out; }
   function itemCanon(it) {
     if (!it || typeof it !== 'object' || typeof it.id !== 'string' || !it.id) return null;
-    return {
+    return withUrl({
       id: it.id,
       dedupKey: (typeof it.dedupKey === 'string' && it.dedupKey) ? it.dedupKey : null,
       ns: (typeof it.ns === 'string') ? it.ns : '',
@@ -1631,7 +1821,7 @@
       firedAt: numOrNull(it.firedAt),
       readAt: numOrNull(it.readAt),
       expiresAt: numOrNull(it.expiresAt)
-    };
+    }, it.url);
   }
 
   function maxOrNull(a, b) {
@@ -1653,14 +1843,14 @@
   // never be undone by a stale replica (latest stamp wins).
   function itemJoin(a, b) {
     var base = itemFirst(a, b);
-    return {
+    return withUrl({
       id: base.id, dedupKey: base.dedupKey, ns: base.ns, type: base.type,
       title: base.title, body: base.body, deepLink: base.deepLink,
       createdAt: base.createdAt,
       firedAt: maxOrNull(a.firedAt, b.firedAt),
       readAt: maxOrNull(a.readAt, b.readAt),
       expiresAt: base.expiresAt
-    };
+    }, base.url);
   }
 
   // Canonical slice — ONE builder for the getter, the merge and the
@@ -1825,6 +2015,7 @@
       expiresAt: cand.ttlDays ? now + cand.ttlDays * 86400000
                               : now + 7 * 86400000
     };
+    withUrl(item, cand.url);           // K4: the claude.ai thread, when it has one
     state.slice.items.unshift(item);
     // Wave 6 — local hard cap (parity with notifSliceSet's 300):
     // engine emissions must never balloon the slice beyond the

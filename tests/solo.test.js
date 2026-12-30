@@ -650,3 +650,26 @@ test("Koulaxizis Apps in the orOS repository (APPS-M3): metadata, release APK, q
   // The single app window does not hand mgr to the app inside
   assert.ok(!/mgr/.test(S.frameSrc("notes", "?apk=7071000&mgr=1")));
 });
+
+test("wave 11 (SOLO-ST): orOS Studio on its own, Pocket and New song shortcuts, .orosstudio opens with it", () => {
+  const pk = JSON.parse(read("android/solo-apps.json")).apps;
+  assert.equal(pk.studio, "online.useoros.studio");
+  assert.equal(S.pkgOf("studio"), "online.useoros.studio");
+  assert.equal(S.nameOf("studio", "en"), "orOS Studio");
+  assert.equal(S.nameOf("studio", "el"), "orOS Studio");
+  assert.deepEqual(S.APPS.studio.shortcuts.map((x) => x.do), ["pocket", "new"]);
+  assert.deepEqual(S.shortcut("studio", "pocket").target, { pocket: true });
+  assert.deepEqual(S.shortcut("studio", "new").target, { newSong: true });
+  const js = read("studio/studio.js");
+  assert.match(js, /if \(tg\.pocket === true\) \{ if \(!\(Pocket && Pocket\.isOpen\(\)\)\) openPocket\(\); return; \}/);
+  assert.match(js, /if \(tg\.newSong === true\) \{ newProject\(\);/);
+  // no text shares: a shared text is no song
+  assert.equal(S.shareTarget("studio", { url: "https://example.org/", title: "", text: "hello" }, new Date()), null);
+  const m = S.manifestFor("studio", F.table(), BASE);
+  assert.equal(m.file_handlers[0].action, "/studio/solo.html?file-open=studio");
+  assert.deepEqual(m.file_handlers[0].accept, { "application/x-oros-studio": [".orosstudio"] });
+  assert.ok(read(".well-known/assetlinks.json").includes('"online.useoros.studio"'));
+  assert.ok(read("download/index.html").includes("android-apks/oros-studio.apk"));
+  const t = JSON.parse(read("tools/fdroid/studio/texts.json"));
+  ["en", "el"].forEach((l) => assert.ok([...t[l].summary].length <= 80 && t[l].description.length > 200, l));
+});

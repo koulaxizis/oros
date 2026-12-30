@@ -3994,7 +3994,8 @@
   // and Files (tests/gate-act.test.js). Base: BASE-1 B4b.
   var ACT = ["base", "bookmarks", "calendar", "chores", "contacts", "crm", "feeds", "flashcards", "garage", "habits", "invoices",
              "library", "meals", "music", "notes", "plants", "podcasts", "publish", "quote", "shelf", "split", "stickies", "stock",
-             "timesheet", "todo", "travel", "wiki"];
+             "timesheet", "todo", "travel", "wiki",
+             "automations"];   // AUTO-GATE (Chris 2026-12-27): change_item renames, turns on/off and deletes rules
   // W5 (2026-11-08, Chris: "Ναι, ορατά στην οθόνη"): the documents the
   // Assistant changes with edit_in_app (assistant.js EDIT_SRC). The app
   // opens on the owner's screen and applies the commands there.

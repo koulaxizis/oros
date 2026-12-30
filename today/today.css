@@ -1266,6 +1266,11 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .of-w .of-pre { flex: 1 1 100%; max-height: 10em; overflow: auto; margin: 0; padding: 6px 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .78em; background: var(--input-bg, rgba(127,127,127,.08)); border: 1px solid var(--border); border-radius: 6px; }
 .of-w .of-dim { opacity: .75; }
 .of-w > .of-unconf { margin: 2px 12px 4px; align-self: flex-start; text-align: start; white-space: normal; }
+.of-w .of-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14em, 1fr)); gap: 6px; margin: 2px 12px 6px; }
+.of-w .of-card { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere; opacity: .7; }
+.of-w .of-card.open { opacity: 1; border-color: var(--accent, #d4b13a); }
+.of-w .of-card-h { font-size: .78em; font-weight: 700; color: var(--text-dim); }
+.of-w .of-card-b { font-size: .9em; }
 .of-w .of-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 12px 8px; color: var(--text-dim); font-size: .9em; }
 .cn-w .cn-reprint { display: block; margin: 0 12px 6px; padding: 4px 6px; text-align: start; font: inherit; font-size: .85em; background: none; border: 0; border-radius: 6px; cursor: pointer; color: var(--warn, #c0392b); }
 .cn-w .cn-reprint:hover { background: var(--accent-soft); }
@@ -1282,3 +1287,16 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .ct-w .rt-k { color: var(--text-dim); }
 .ct-w .rt-v { font-weight: 600; text-align: end; }
 .ct-w .ct-since { margin: 0 12px 8px; }
+/* BR-TODAY-93: the «new since your last visit» glow (P26), stillness (P30), the Village view (P35) */
+.of-w .of-new > .rs-n { box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft); animation: of-glow 2.4s ease-out 1; }
+@keyframes of-glow { from { box-shadow: inset 3px 0 0 var(--accent), 0 0 0 3px var(--accent-soft); } to { box-shadow: inset 3px 0 0 var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .of-w .of-new > .rs-n { animation: none; } }
+html.td-still *, html.td-still *::before, html.td-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.sk-times { display: flex; flex-wrap: wrap; gap: 12px; }
+.sk-times input { margin-left: 4px; }
+/* VIL-SCROLL: body does not scroll (100dvh, overflow hidden); the Village
+   is the scroller, as #main is for the Dashboard, so the toolbar stays. */
+.sk-vil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.sk-vil > .more { margin: 12px; }
+.sk-view { font-size: 1.05rem; line-height: 1; }
+.of-w .of-env { margin-top: 0; }
