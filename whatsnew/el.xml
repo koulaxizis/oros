@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.56.00: Οι ειδοποιήσεις γίνονται εργασίες, όπου θέλεις</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Οι ειδοποιήσεις γίνονται εργασίες, όπου θέλεις.&lt;/b&gt; Ένα κουμπί ⋯ σε κάθε ειδοποίηση φτιάχνει εργασία στις Εργασίες, σημείωση, κάρτα Kanban ή γεγονός στο Ημερολόγιο, τη στέλνει στον Claude ή ανοίγει το νήμα της στον Claude. Στους Αυτοματισμούς, το «Πού πάνε οι εργασίες» διαλέγει Εργασίες, πίνακα Kanban ή σημείωση, και 24 έτοιμοι κανόνες κάνουν εργασίες τις υπενθυμίσεις των εφαρμογών σου.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.56.00: Οι ειδοποιήσεις γίνονται εργασίες, όπου θέλεις: Ένα κουμπί ⋯ σε κάθε ειδοποίηση φτιάχνει εργασία στις Εργασίες, σημείωση, κάρτα Kanban ή γεγονός στο Ημερολόγιο, τη στέλνει στον Claude ή ανοίγει το νήμα της στον Claude. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.55.00: Πίνακας και Χωριό: κάθε γραμμή ανοίγει αυτό που αφορά</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.55.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Χώρος για όλα τα δεδομένα των εφαρμογών σου.&lt;/b&gt; Κάθε εφαρμογή κρατά πλέον τα δεδομένα της στη βάση δεδομένων της συσκευής αντί για τον μικρό κοινό χώρο του browser, οπότε δεν μπορεί πια να γεμίσει. Πριν μεταφερθεί οτιδήποτε, κρατήθηκε αντίγραφο για 30 ημέρες: από Ρυθμίσεις › Συσκευή μπορείς να το κατεβάσεις. Μια αποθήκευση λίγο πριν από επαναφόρτωση δεν χάνεται πια.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.33.00: Χώρος για όλα τα δεδομένα των εφαρμογών σου: Κάθε εφαρμογή κρατά πλέον τα δεδομένα της στη βάση δεδομένων της συσκευής αντί για τον μικρό κοινό χώρο του browser, οπότε δεν μπορεί πια να γεμίσει. Πριν μεταφερθεί οτιδήποτε, κρατήθηκε… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.32.00: Ασφάλεια δεδομένων</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.32.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ασφάλεια δεδομένων.&lt;/b&gt; Όταν σε έναν συγχρονισμό θα διαγράφονταν πάνω από 50 αρχεία (ή το ένα πέμπτο ενός φακέλου), το orOS πλέον περιμένει και δείχνει τη λίστα στις Ρυθμίσεις › Συγχρονισμός, με «Κράτησε τα αρχεία» και «Διάγραψέ τα». Ένας δίσκος που δεν καταφέρνει να κατεβάσει τα αρχεία του δεν ανεβάζει πια τα παλιά του αντίγραφα, και αν σταματήσει ο συγχρονισμός μιας εφαρμογής βλέπεις ειδοποίηση αντί να χαθούν δεδομένα σιωπηλά.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.32.00: Ασφάλεια δεδομένων: Όταν σε έναν συγχρονισμό θα διαγράφονταν πάνω από 50 αρχεία (ή το ένα πέμπτο ενός φακέλου), το orOS πλέον περιμένει και δείχνει τη λίστα στις Ρυθμίσεις › Συγχρονισμός, με «Κράτησε τα αρχεία» και «Διάγραψέ τα». https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
