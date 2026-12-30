@@ -119,6 +119,11 @@
       "a.pause": "Pause sounds", "ev.soonPick": "Some minutes before an event of my day", "a.sound": "Play a sound", "a.focus": "Focus mode", "a.cards": "Smart bar cards", "x.cards": "Show only these cards in the top bar:", "h.cards": "Happens by itself on this device; it replaces the cards ticked in Settings › Appearance › Smart bar. Make one rule for the morning and one for the evening.", "h.cardsNone": "Open Automations inside orOS to pick the cards.", "x.focusMode": "Mode", "x.focusOff": "Off", "x.focusMin": "Minutes (0 = until turned off)", "h.focus": "Runs on this device with no tap; the mode then holds on every device.", "f.min": "Minutes before", "f.amount": "Amount",
       "h.local": "Happens by itself on every device the rule runs on, without a tap.", "btn.now": "Try it", "run.local": "{step}: done by itself",
       "x.fileHint": "The file opens there and nothing is saved until you save it.",
+      "tpl.tasks": "Tasks from your apps: each goes where \u201cWhere tasks go\u201d says.", "a.task": "Add a task (where tasks go)", "x.taskHint": "It goes where “Where tasks go” says: To-Do, a Kanban board or a note.",
+      "dest.title": "Where tasks go", "dest.hint": "The step \u201cAdd a task\u201d and the ready-made task rules send each task here. Change it whenever you like: every rule follows.",
+      "dest.to": "Tasks go to", "dest.todo": "To-Do", "dest.card": "A Kanban board", "dest.note": "A new note in Notes",
+      "dest.list": "To-Do list (empty: the list open in To-Do)", "dest.board": "Board (empty: the board open in Kanban)",
+      "dest.column": "Column (empty: its first column)", "dest.save": "Save", "dest.saved": "Tasks now go to: {to}",
       "a.card": "Add a card to Kanban", "a.crm": "Log it in CRM", "a.record": "Add a record to Base",
       "x.board": "Board (name, optional)", "x.column": "Column (name, optional)", "x.crmKind": "Kind",
       "x.crmWho": "Customer (name, optional)", "x.table": "Table (name, optional)", "x.recName": "Name of the record",
@@ -239,6 +244,11 @@
       "a.pause": "Παύση ήχων", "ev.soonPick": "Λίγα λεπτά πριν από ένα ραντεβού της ημέρας μου", "a.sound": "Ένας ήχος", "a.focus": "Λειτουργία συγκέντρωσης", "a.cards": "Κάρτες της έξυπνης μπάρας", "x.cards": "Δείξε στη γραμμή μόνο αυτές τις κάρτες:", "h.cards": "Γίνεται μόνο του σε αυτή τη συσκευή· αντικαθιστά τις κάρτες που έχεις επιλέξει στις Ρυθμίσεις › Εμφάνιση › Έξυπνη μπάρα. Φτιάξε έναν κανόνα για το πρωί και έναν για το βράδυ.", "h.cardsNone": "Άνοιξε τους Αυτοματισμούς μέσα στο orOS για να διαλέξεις κάρτες.", "x.focusMode": "Λειτουργία", "x.focusOff": "Κλειστή", "x.focusMin": "Λεπτά (0 = μέχρι να την κλείσεις)", "h.focus": "Γίνεται σε αυτή τη συσκευή χωρίς πάτημα· η λειτουργία ισχύει μετά σε όλες τις συσκευές.", "f.min": "Λεπτά πριν", "f.amount": "Ποσό",
       "h.local": "Γίνεται μόνο του σε κάθε συσκευή όπου τρέχει ο κανόνας, χωρίς πάτημα.", "btn.now": "Δοκιμή", "run.local": "{step}: έγινε μόνο του",
       "x.fileHint": "Το αρχείο ανοίγει εκεί και δεν αποθηκεύεται τίποτα πριν το αποθηκεύσεις εσύ.",
+      "tpl.tasks": "Εργασίες από τις εφαρμογές σου: η καθεμιά πηγαίνει εκεί που λέει το «Πού πάνε οι εργασίες».", "a.task": "Νέα εργασία (εκεί που πάνε οι εργασίες)", "x.taskHint": "Πηγαίνει εκεί που λέει το «Πού πάνε οι εργασίες»: στο To-Do, σε πίνακα Kanban ή σε σημείωση.",
+      "dest.title": "Πού πάνε οι εργασίες", "dest.hint": "Το βήμα «Νέα εργασία» και οι έτοιμοι κανόνες εργασιών στέλνουν κάθε εργασία εδώ. Άλλαξέ το όποτε θέλεις: όλοι οι κανόνες ακολουθούν.",
+      "dest.to": "Οι εργασίες πάνε", "dest.todo": "Στο To-Do", "dest.card": "Σε πίνακα Kanban", "dest.note": "Σε νέα σημείωση στις Σημειώσεις",
+      "dest.list": "Λίστα του To-Do (κενό: η λίστα που είναι ανοιχτή στο To-Do)", "dest.board": "Πίνακας (κενό: ο πίνακας που είναι ανοιχτός στο Kanban)",
+      "dest.column": "Στήλη (κενό: η πρώτη του στήλη)", "dest.save": "Αποθήκευση", "dest.saved": "Οι εργασίες πάνε τώρα: {to}",
       "a.card": "Νέα κάρτα στο Kanban", "a.crm": "Καταγραφή στο CRM", "a.record": "Νέα εγγραφή στη Βάση",
       "x.board": "Πίνακας (όνομα, προαιρετικά)", "x.column": "Στήλη (όνομα, προαιρετικά)", "x.crmKind": "Είδος",
       "x.crmWho": "Πελάτης (όνομα, προαιρετικά)", "x.table": "Πίνακας (όνομα, προαιρετικά)", "x.recName": "Όνομα της εγγραφής",
@@ -299,6 +309,7 @@
     if (h) return h.save(next) !== false;
     try { localStorage.setItem(STORAGE_KEY, C.serialize(next)); return true; } catch (e) { return false; }
   }
+  function dest() { return C.destOf(rules()); }
   function installed() {
     var h = host();
     if (h) { try { return h.installed(); } catch (e) {} }
@@ -376,7 +387,8 @@
       main.appendChild(el("span", "sub", C.whenText(r.when, BASE, appName) + " → " +
         r["do"].map(function (a) { return a.a === "notify" ? t("a.notify").toLowerCase() : C.actText(a, BASE, appName); }).join(", ")));
       var missing = "";
-      r["do"].forEach(function (a) { var n = C.needs(a); if (n && apps.length && apps.indexOf(n) < 0 && !missing) missing = n; });
+      var dd = dest();
+      r["do"].forEach(function (a) { var n = C.needs(a, dd); if (n && apps.length && apps.indexOf(n) < 0 && !missing) missing = n; });
       if (C.isStarter(r)) main.appendChild(el("span", "sub dim", t("start.tag")));
       if (r.src === "gate") main.appendChild(el("span", "sub dim", t("gate.tag")));
       if (missing) main.appendChild(el("span", "sub warn", t("needs", { app: missing })));
@@ -523,8 +535,12 @@
   function showTemplates() {
     var ul = $("tpl-list");
     ul.textContent = "";
-    var headed = false;
+    var headed = false, tasked = false, apps = installed();
     C.templates(BASE).forEach(function (tp) {
+      // K2/K3: a task rule for an app that is not here is left out
+      var na = tp.rule.when && tp.rule.when.t === "notice" ? tp.rule.when.app : "";
+      if (tp.tasks && na && na !== "programs" && apps.length && apps.indexOf(na) < 0) return;
+      if (tp.tasks && !tasked) { tasked = true; ul.appendChild(el("li", "hint", t("tpl.tasks"))); }
       if (tp.files && !headed) { headed = true; ul.appendChild(el("li", "hint", t("tpl.files"))); }   // FILES-1
       var li = el("li");
       var b = el("button", "rule");
@@ -557,7 +573,7 @@
     return C.ACTIONS.filter(function (a) {
       if (C.FILE_ACTS[a]) return withFile;           // item 25: only after a new file on the computer
       if (a === "archive") return ["event", "notice"].indexOf($("f-when").value) < 0;   // FILES-1: on a clock
-      var need = a === "open" || a === "file" ? "" : C.needs({ a: a });
+      var need = a === "open" || a === "file" ? "" : a === "task" ? "" : C.needs({ a: a });   // K2: a task may go to any of three apps
       return !need || !apps.length || apps.indexOf(need) >= 0;
     });
   }
@@ -763,6 +779,9 @@
         inp = field(li, t("x.off"), textIn(a.off || 0, 0, "number")); inp.min = "0"; inp.max = "365";
         inp.addEventListener("input", function (ev) { a.off = Math.floor(+ev.target.value) || 0; });
         inp = field(li, t("x.start"), textIn(a.start, 0, "time")); inp.addEventListener("input", set("start"));
+      } else if (a.a === "task") {
+        inp = field(li, t("x.text"), textIn(a.text, 200)); inp.addEventListener("input", set("text"));
+        li.appendChild(el("p", "hint", t("x.taskHint")));
       } else if (a.a === "note") {
         inp = field(li, t("x.title"), textIn(a.title, 120)); inp.addEventListener("input", set("title"));
         inp = field(li, t("x.text"), area(a.text, 2000, 4)); inp.addEventListener("input", set("text"));
@@ -1099,7 +1118,7 @@
         ul.appendChild(li);
         return;
       }
-      var app = C.needs(a);
+      var app = C.needs(a, dest());
       li.appendChild(el("span", "grow", C.actText(a, BASE, appName)));
       var b = el("button", "chip pri", a.a === "print" ? t("a.print") : t("btn.do", { app: appName(app) }));
       b.type = "button";
@@ -1332,8 +1351,41 @@
     renderHook();
   }
 
+  // ---------- 9c. Where tasks go (NOTIF-TASK K2) ----------
+  function renderDest() {
+    var d = dest(), apps = installed(), sel = $("dest-to");
+    if (!sel) return;
+    sel.textContent = "";
+    Object.keys(C.DEST_TO).forEach(function (k) {
+      if (apps.length && apps.indexOf(C.DEST_TO[k]) < 0 && k !== d.to) return;
+      sel.appendChild(new Option(t("dest." + k), k));
+    });
+    sel.value = d.to;
+    $("dest-list").value = d.list || "";
+    $("dest-board").value = d.board || "";
+    $("dest-col").value = d.column || "";
+    showDest();
+  }
+  function showDest() {
+    var k = $("dest-to").value;
+    $("dest-list-row").hidden = k !== "todo";
+    $("dest-kb-row").hidden = k !== "card";
+  }
+  function wireDest() {
+    $("dest-to").addEventListener("change", showDest);
+    $("dest-save").addEventListener("click", function () {
+      var k = $("dest-to").value, h = host();
+      var nd = { to: k, list: $("dest-list").value, board: $("dest-board").value, column: $("dest-col").value };
+      var ok = h && h.setDest ? h.setDest(nd) : save(C.setDest(rules(), nd, Date.now()));
+      if (ok) { toast(t("dest.saved", { to: t("dest." + k) })); render(); }
+      renderDest();
+    });
+    renderDest();
+  }
+
   // ---------- 10. Wiring + boot ----------
   function wire() {
+    wireDest();
     $("new-btn").addEventListener("click", function () { edit(null); });
     wireHook();
     $("tpl-btn").addEventListener("click", showTemplates);

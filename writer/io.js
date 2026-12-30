@@ -993,12 +993,83 @@
     return res;
   }
 
+  // WR-CAP: Word's caption numbers (SEQ Figure / SEQ Table) and the
+  // cross-references to them (REF <bookmark>) → Writer's numbered
+  // captions and references (writer.js renumberCaptions). Simple and
+  // complex fields; the bookmark around a number names it.
+  function ioDxCapId(bm) {
+    const m = /^_Ref_([a-z0-9]{1,16})$/.exec(bm || '');
+    if (m) return 'cap-' + m[1];
+    const s = String(bm || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16);
+    return s ? 'cap-' + s : '';
+  }
+  function ioDxField(instr, result, out, bm) {
+    const seq = /^\s*SEQ\s+(Figure|Table|Εικόνα|Πίνακας|Illustration|Picture)\b/i.exec(instr);   // i18n-inline-ok: Word's Greek SEQ field names
+    if (seq) {
+      const kind = /^(Table|Πίνακας)$/i.test(seq[1]) ? 'tbl' : 'fig';   // i18n-inline-ok: Word's Greek SEQ field names
+      // the word before the number, written as a run of its own
+      const w = /([^\s<>;&]+)(?:\s|&nbsp;)+$/.exec(out.s);
+      let word = kind === 'tbl' ? 'Table' : 'Figure';
+      if (w && !/[<>]/.test(w[1])) { word = w[1]; out.s = out.s.slice(0, w.index); }
+      const id = ioDxCapId(bm) || ('cap-' + Math.random().toString(36).slice(2, 9));
+      out.s += '<span class="cap-num" data-cap="' + kind + '" data-word="' + escAttr(word) + '" id="' + escAttr(id) +
+        '" contenteditable="false">' + esc(word + ' ' + String(result || '').trim()) + '</span>';
+      return true;
+    }
+    const ref = /^\s*REF\s+(\S+)/i.exec(instr);
+    if (ref && /^_Ref/i.test(ref[1])) {
+      const id = ioDxCapId(ref[1]);
+      if (!id) return false;
+      out.s += '<a class="xref" href="#' + escAttr(id) + '" contenteditable="false">' + esc(String(result || '').trim()) + '</a>';
+      return true;
+    }
+    return false;
+  }
+
   function ioDxRuns(node, base, styles) {
-    let out = '';
+    const acc = { s: '' };
+    let fld = null, bm = '';
     base = base || {};
     Array.from(node.childNodes).forEach(n => {
       if (n.nodeType !== 1) return;
       const ln = n.localName;
+      if (ln === 'bookmarkStart') { bm = ioDxAttr(n, 'name'); return; }
+      if (ln === 'fldSimple') {
+        const instr = ioDxAttr(n, 'instr');
+        if (/^\s*(SEQ|REF)\s/i.test(instr)) {
+          const res = ioDxRuns(n, base, styles).replace(/<[^>]*>/g, '');
+          if (ioDxField(instr, res.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), acc, bm)) return;
+        }
+      }
+      if (ln === 'r') {
+        // complex fields: begin … instrText … separate … result … end
+        const fc = ioDxKid(n, 'fldChar'), it = ioDxKid(n, 'instrText');
+        if (fc) {
+          const ty = ioDxAttr(fc, 'fldCharType');
+          if (ty === 'begin') { fld = fld ? Object.assign(fld, { deep: (fld.deep || 0) + 1 }) : { instr: '', res: '', phase: 'i', deep: 0 }; return; }
+          if (fld && ty === 'separate' && !fld.deep) { fld.phase = 'r'; fld.mark = acc.s.length; return; }
+          if (fld && ty === 'end') {
+            if (fld.deep) { fld.deep--; return; }
+            const f0 = fld; fld = null;
+            if (/^\s*(SEQ|REF)\s/i.test(f0.instr) && f0.phase === 'r') {
+              const res = acc.s.slice(f0.mark).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+              const keep = acc.s;
+              acc.s = acc.s.slice(0, f0.mark);
+              if (!ioDxField(f0.instr, res, acc, bm)) acc.s = keep;
+            }
+            return;
+          }
+        }
+        if (it && fld && fld.phase === 'i') { fld.instr += it.textContent; return; }
+        if (fld && fld.phase === 'i') return;
+      }
+      acc.s += ioDxRun(n, ln, base, styles);
+    });
+    return acc.s;
+  }
+  function ioDxRun(n, ln, base, styles) {
+    let out = '';
+    {
       if (ln === 'r') {
         let txt = '', mark = '';
         const f = Object.assign({}, base);
@@ -1022,7 +1093,7 @@
             mark += '<sup class="fn-ref" data-fn="' + id + '">' + nt.out.length + '</sup>';
           }
         });
-        if (!txt) { out += mark; return; }
+        if (!txt) { out += mark; return out; }
         let h = esc(txt).replace(/\n/g, '<br>').replace(/\t/g, '&nbsp;&nbsp;&nbsp;&nbsp;');
         if (f.s)   h = '<del>' + h + '</del>';
         if (f.u)   h = '<u>' + h + '</u>';
@@ -1033,7 +1104,7 @@
       } else if ((ln === 'ins' || ln === 'del') && root.WriterTrack) {
         // tracked changes (wave 22) → <ins class="tc"> / <del class="tc">
         const inner = ioDxRuns(n, base, styles);
-        if (!inner) return;
+        if (!inner) return out;
         const c = root.WriterTrack.cleanAttrs(ioDxAttr(n, 'author'), root.WriterTrack.parseDocxDate(ioDxAttr(n, 'date')), '');
         out += '<' + ln + ' class="tc" data-tc="tc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) +
           '" data-au="' + escAttr(c.au) + '" data-ts="' + c.ts + '">' + inner + '</' + ln + '>';
@@ -1043,7 +1114,7 @@
         out += '<br>';
       }
       // moveFrom / pPr / bookmarks … → nothing
-    });
+    }
     return out;
   }
 

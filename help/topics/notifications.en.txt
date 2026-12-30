@@ -6,6 +6,8 @@ New notifications pop up on screen for a few seconds (bottom right by default). 
 
 The inbox groups notifications by where they came from: one group per app, and one per program on the computer by its name (for example `Claude`), the newest group first. Tap a group's name to fold or unfold it; orOS remembers it on this device. A group with unread ones shows their number and `Mark read`. At the top, `Filter notifications` finds a word in what they say (accents and capitals do not matter), the list next to it shows one source only, `Unread only` hides what you have read, and `Fold all` folds every group. A filter always shows what it finds, even inside a folded group. The button with two arrows shows the inbox in full size, over the whole screen under the top bar; press it again for the smaller one.
 
+Every notification in the inbox has a `⋯` button: `What to do with it`. `To-Do task`, `Note`, `Kanban card` and `Calendar event` open that app with the notification's text filled in; nothing is saved until you save it there. `Send to Claude` copies the notification's text with where it came from and opens Claude (Claude desktop when it is here, otherwise claude.ai): paste it and send. When the notification has a link to a claude.ai conversation, `Open the thread` opens it. `Always do this…` asks for one of the four steps and opens [Automations](app:automations) with a ready rule: every notification from the same source (a program by its name, such as `Claude`) does that step. The rule is off until you look at it, change it if you like, and save it with its switch on. Notifications from Passwords and from locked apps have no such button.
+
 ## Notification settings
 Open the menu, choose `Settings` and go to `Notifications`:
 

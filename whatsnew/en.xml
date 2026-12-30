@@ -9,6 +9,146 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.57.00: Studio Pocket: chords and effect knobs</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.57.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio Pocket: chords and effect knobs.&lt;/b&gt; The Keys tab has Notes | Chords: NULL Changes picks the chords by key, mood and length, the chord pads play them, and three lead zones give 12 pads that fit the chord in play. Filter, Drive, Echo and Space knobs put NULL JSFX effects on the beat.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.56.04: Studio Pocket on tablets and sideways phones</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.04</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio Pocket on tablets and sideways phones.&lt;/b&gt; From 640 px wide in landscape the patterns, tabs and transport sit in a side column and the pads, steps and keys fill the rest; upright tablets get one wider column with larger pad labels.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.56.03: Five apps read blocked servers after one question</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.03</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Five apps read blocked servers after one question.&lt;/b&gt; Calendar subscriptions, Weather's MeteoAlarm warnings, Television playlists and guides, Library catalogs and Fitness pictures ask once per server before they read it through orOS's shared relay; Sensitive work never uses it, and your own relay works as before.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.56.02: AI usage: Claude Code's status line in one click</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.02</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;AI usage: Claude Code's status line in one click.&lt;/b&gt; In installed orOS and Portable, Settings › Connected services › AI usage shows «Claude plan on this computer» and can set up Claude Code's status line when it has none; another status line is never replaced.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.56.01: Dashboard: the Village view scrolls on phones</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the Village view scrolls on phones.&lt;/b&gt; The Village view now scrolls on its own, and the toolbar with the way back to the Dashboard and the settings stays on screen.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.56.00: Notices become tasks, wherever you want them</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Notices become tasks, wherever you want them.&lt;/b&gt; A ⋯ button on every notice makes a To-Do task, a note, a Kanban card or a Calendar event, sends it to Claude or opens its Claude thread. In Automations, «Where tasks go» chooses To-Do, a Kanban board or a note, and 24 ready-made rules turn the reminders of your apps into tasks.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.55.00: Dashboard and Village: every row opens what it is about</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.55.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard and Village: every row opens what it is about.&lt;/b&gt; Its Claude thread, the order on your shop's site, an orOS item or a file; in Orders to send, tap an order to handle it on the site.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.54.00: Village: the staff, your business roles and imported settings</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.54.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Village: the staff, your business roles and imported settings.&lt;/b&gt; In the Village, the headquarters show the village staff and the projects waiting at your desk, the business building shows your office's roles, and Settings can import the old Village page's settings once.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.53.00: Dashboard: your marks and Village settings on every device</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.53.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: your marks and Village settings on every device.&lt;/b&gt; Done, Seen and Not now in the queue, and the Village's settings, now travel with your sync to all your devices.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.52.00: Automations: every notice opens when you tap it</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.52.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: every notice opens when you tap it.&lt;/b&gt; Notices of rules that follow something happening (a webhook, a notice, Kanban, a file, mail) now open their run; any other notice opens Automations. Claude can rename, switch on or off and delete your rules through orOS Gate, never turning on a rule that acts outward without you.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.51.00: Dashboard: the Village is a look of the Dashboard</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.51.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the Village is a look of the Dashboard.&lt;/b&gt; Switch with View in Settings or the 🏘 button: the same cards, drawn as a village with buildings, seasons, the square's clock and your business wing.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.50.01: Top bar: the cards stay clear of the music island</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.50.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Top bar: the cards stay clear of the music island.&lt;/b&gt; What plays at the top centre no longer covers the bar's cards: they fold before they reach it, and the island narrows with an ellipsis when room is short.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.50.00: orOS Studio as an app of its own</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.50.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Studio as an app of its own.&lt;/b&gt; orOS Studio is now an app of its own on Android (APK and F-Droid) and can be installed on its own elsewhere: it opens in Pocket on phones, with icon shortcuts Pocket and New song.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.49.00: Monthly ideas of December</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.49.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Monthly ideas of December.&lt;/b&gt; To-Do: one date for every selected task, with Undo. Calendar: a default length and a break for new events. Photo Lab: Reduce noise for ordinary photos. Writer: numbered captions, cross-references and a list of figures, also in .docx. QR: Connect to a scanned Wi‑Fi on orOS USB. Settings: «No AI» hides every AI button on all your devices.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.48.00: Dashboard: financial plan and the business wing</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.48.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: financial plan and the business wing.&lt;/b&gt; Financial plan shows the plan the Γλαρόλυκοι finance routines keep (open and overdue deadlines, figures, debts, plans, analyses; amounts follow Hide amounts); the Γλαρόλυκοι wing shows their press, announcements, today's posts and products.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.47.00: Dashboard: morning news, quiet hours and the Village view</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.47.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: morning news, quiet hours and the Village view.&lt;/b&gt; Morning news once a day outside your quiet hours, with what is new since your last visit glowing in the queue; quiet hours and 🍃 stillness in Settings; a Village view you can switch to from the header; Claude threads open on half of the screen beside orOS, also when the Village asks.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.46.00: Assistant: Routines in your language, with search</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.46.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: Routines in your language, with search.&lt;/b&gt; Ready-made routines show their names in the language orOS is set to. A search box and All / On / Off filters sit above the list; rows are compact with ⋯ for actions, a «Need you» filter, groups (Every day, Work, Money, Home, My own), Select to switch several on or off, and «Back to the template» for a changed ready-made routine.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.45.00: Dashboard: post office, town hall, shared notebook and repeated asks</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.45.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: post office, town hall, shared notebook and repeated asks.&lt;/b&gt; Post office shows every project's inbox with what is new and in progress, and lets you write to one after a preview. Town hall shows this week's work, the next 7 days, your load against your hours, the announcements calendar with clash days and the shared rules. Shared notebook shows the office notebook as cards. Repeated asks proposes a standing rule when the same ask comes again.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.44.01: Studio: NULL JSFX 4.8</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.01</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio: NULL JSFX 4.8.&lt;/b&gt; Studio's effects follow NULL JSFX 4.8, with the new offline render runtime and NULL Changes.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.44.00: Dashboard: the office cards of the Village</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.00</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the office cards of the Village.&lt;/b&gt; A projects overview with each project's detail, one queue of what waits on you in four tabs (decisions, last step, outside the team, ready) with Done, Seen, Not now and What happened?, today's three, who waits for whom, the IT and accounts rooms and the next 24 hours.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.43.02: Assistant: removing the model on this device works</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.02</guid>
@@ -77,146 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.37.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Your own API keys on every device.&lt;/b&gt; Your YouTube, Europeana and DPLA keys (Music and Television) and your TMDB key (Shelf) are entered once and reach all your devices, encrypted with your sync passphrase. Removing one removes it everywhere.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.36.01: Claude with orOS behind other windows</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.36.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude with orOS behind other windows.&lt;/b&gt; A Studio import, a Layout change or another task Claude sends through orOS Gate to an orOS window that is not on screen now gets 45 seconds instead of 25, and a file Claude has just written counts as there even before your copy has it, so the task waits instead of being refused.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.36.00: Play every game with a controller</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.36.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Play every game with a controller.&lt;/b&gt; Xbox, PlayStation, 8BitDo and most USB or Bluetooth pads work in all 51 games: D-pad or stick, A, B, X, Y, LB/RB and Start. Game Center › On this device can switch it off.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Colour-blind-safe colours in the games.&lt;/b&gt; A switch in Game Center gives Bubble Shooter, Tetris, Flow, Simon, Connect 4 and Dots and Boxes colours that red-green and blue-yellow colour blindness can tell apart; Wordle starts in high contrast (its high-contrast colours work again).&lt;/li&gt;&lt;li&gt;&lt;b&gt;More in many apps.&lt;/b&gt; Game Center has a &amp;quot;This week&amp;quot; line. Wiki lists Orphaned articles. Typewriter saves as PDF in a typewriter face, Greek too. Chance › Wheel has four RPG tables. Score Keeper shows stats by period and nights played. Water asks for more on hot days, from the Weather forecast. Micro-Zen's &amp;quot;How do you feel now?&amp;quot; opens Mood's check-in. Pixel Avatar saves a blinking GIF. Typing Tutor has code texts for programmers. Sound Mixer has Through the day, a mix that follows the hour.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Shop, Passwords and the museum.&lt;/b&gt; Shop tells new orders in the bell. Today reminds you once a year of the password check and opens it. One-Minute Museum has History, Art, Science and Nature halls.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.35.00: Faster start</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.35.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Faster start.&lt;/b&gt; The screen pet, the seasonal decorations, the clipboard history and Now playing load right after the desktop appears, and Studio loads Remote and the podcast publisher the first time you use them, so orOS and Studio open sooner, also on older phones and the USB.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.34.00: System health in Settings</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.34.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;System health in Settings.&lt;/b&gt; Settings › System now opens with one line for each thing orOS depends on here (space, sync, backups, uploads, Claude's link, memory, errors), with a coloured dot and an arrow to the page that fixes it. Apps can go fullscreen in Firefox and Safari too, and at night a notice that answers your own click still shows while you use orOS.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.33.00: Room for all your app data</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.33.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Room for all your app data.&lt;/b&gt; Every app now keeps its data in this device's database instead of the small shared browser storage, so it can no longer fill up. Before anything moved, a copy was kept for 30 days: Settings › Device lets you download it. A save made just before a reload is no longer lost.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.32.00: Data safety</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.32.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Data safety.&lt;/b&gt; When more than 50 files (or a fifth of a folder) would be deleted in one sync, orOS now waits and shows the list in Settings › Sync, with “Keep the files” and “Delete them”. A disk whose download keeps failing no longer sends its old copies up, and if an app's sync stops working you get a notice instead of silent loss.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.31.00: Files: Space remembers</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.31.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Files: Space remembers.&lt;/b&gt; After a scan, the next one says how much each place grew since, and &lt;code&gt;Clean&lt;/code&gt; shows the free space before and after. See [Files](help:a/files).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Files: tidy names, a Small folder, SHA256SUMS.&lt;/b&gt; &lt;code&gt;Rename all&lt;/code&gt; can turn spaces into dashes, drop accents and write Greek in Latin letters; &lt;code&gt;Make smaller&lt;/code&gt; can put the copies in a new &lt;code&gt;Small&lt;/code&gt; folder; a folder can get a &lt;code&gt;SHA256SUMS&lt;/code&gt; file, and such a file can be checked.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Screen Capture: Text and Steps.&lt;/b&gt; Write words on a screenshot, or tap places in order to number them 1, 2, 3. See [Screen Capture](help:a/capture).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Time: what you work on.&lt;/b&gt; Pomodoro has &lt;code&gt;What I am working on&lt;/code&gt;, which names the Timesheet entry, and seven bars for this week's sessions.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Breaks only in working hours.&lt;/b&gt; Eye and stand-up reminders can keep to the hours and days you choose (Settings › Screen time).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Small helpers.&lt;/b&gt; Clipboard history pastes with keys 1–9; Pick a colour shows five shades; Keep awake can work only on the charger; QR reads a picture you drop on it; Settings › System opens a problem report on GitHub with the version and browser filled in; the Computer card shows the battery's health and charge cycles (orOS Portable and orOS USB).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.30.02: Release news follows by itself</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.02</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Release news follows by itself.&lt;/b&gt; Every new round of orOS releases now carries its news in English and Greek, waits until each part has its release notes, and hands the news on for the koulaxizis.gr Updates feed once it is out.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.30.01: Behind the scenes: fewer manual steps</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Behind the scenes: fewer manual steps.&lt;/b&gt; New versions are now numbered and noted automatically, the order of waiting changes is kept by GitHub, the live site is checked after every change, and a test that fails by chance runs once more. Nothing changes in the apps.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.30.00: A strong password when you sign up</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A strong password when you sign up.&lt;/b&gt; With the orOS add-on 2.6 for Chrome, Edge, Brave and Firefox, a click into the password field of a sign-up or change-password form offers &lt;code&gt;Use a strong password&lt;/code&gt; (20 letters, digits and symbols, made on your computer; &lt;code&gt;↻&lt;/code&gt; shows another). Pick it and it goes into the password and confirm fields. After you send the form, the add-on asks &lt;code&gt;Save the login for … in orOS Passwords?&lt;/code&gt;; &lt;code&gt;Save&lt;/code&gt; opens it in Passwords, where you press Save. On an Android phone, autofill offers the same strong password first in sign-up forms, and Android then asks to save it.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.29.00: Cloudflare Workers AI in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.29.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Cloudflare Workers AI in the Assistant.&lt;/b&gt; A new free service on your own Cloudflare account, with a free daily allowance: put your &lt;code&gt;Cloudflare account ID&lt;/code&gt; and a token that can only use Workers AI, and pick a model (Mistral Small 3.1 by default). Cloudflare answers no web page, so each message goes through your orOS relay, which passes it on and keeps nothing; with Sensitive work on it isn't used. It can do routines too, for things that aren't private. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.28.00: Quick jobs in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.28.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Quick jobs in the Assistant.&lt;/b&gt; A new conversation offers one-tap jobs: &lt;code&gt;Empty my head&lt;/code&gt; (write what is on your mind and get tasks, events, notes and expenses on one card), &lt;code&gt;Ready for the meeting&lt;/code&gt;, &lt;code&gt;Plan my week&lt;/code&gt; (blocks of time around your events, offered as Calendar events), &lt;code&gt;What can I cook?&lt;/code&gt; (from your recipes and what in the pantry is nearest its date) and &lt;code&gt;Receipt → expense&lt;/code&gt; (a photo or PDF, checked against Budget's bank lines first). Nothing is saved before you confirm. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.27.00: Ready-made routines in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.27.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ready-made routines in the Assistant.&lt;/b&gt; Twenty-four routines are already in Routines, switched off until you turn one on: a morning briefing, the end of the day, a weekly review, renewals, spending, who owes you, receipts, meals, birthdays, news, home, trips, an orOS check-up, sales, your month's pattern, a meeting coming up, a sound job in two days, hours not invoiced, a pack for the accountant, publishing, signatures, form answers, work standing still and a newsletter coming up. Change, delete or add whatever you like; &lt;code&gt;From a template&lt;/code&gt; brings one back. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Only when there is something to do.&lt;/b&gt; A routine can look at your data on the device first, without AI, and skip the run when nothing matches (no meeting in the next hour, no event with your label), so it uses no tokens. A routine can also notify you only when something needs you, and a month routine can run only in some months.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Which AI does the routines.&lt;/b&gt; Choose for all routines: the Assistant's own choice, only your own devices and free services, or one service (paid ones with your own key); a routine can still pick its own.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.26.00: Reader: highlights and notes</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.26.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader: highlights and notes.&lt;/b&gt; Select words in an article to highlight them in a colour and add a note. &lt;code&gt;Highlights&lt;/code&gt; lists them all, and you can copy them as Markdown or save them to Notes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Any page in Read later.&lt;/b&gt; &lt;code&gt;Read later&lt;/code&gt; takes a link from any page, and Share or Send from other apps can put a link there too. Reader keeps the page's text for reading.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Listen.&lt;/b&gt; An article, or all of a list one after the other, read aloud with the voices on your device.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Digest.&lt;/b&gt; With your own AI, Reader groups the unread articles by subject in a short overview, and a subject you do not want can become a rule that hides it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On the Dashboard and in Automations.&lt;/b&gt; The Dashboard shows how many articles wait, and an automation can start when a new article arrives (for example, add it to To-Do).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Titles in my language.&lt;/b&gt; Titles in other languages can be shown translated, with Translate's models on your device only.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Share your feeds.&lt;/b&gt; Send a folder of feeds as a link or an .opml file; whoever opens it chooses which feeds to follow.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.25.00: Studio Pocket: keys, the song order, the mic</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.25.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio Pocket: keys, the song order, the mic.&lt;/b&gt; &lt;code&gt;Keys&lt;/code&gt; plays notes of a dromos or scale on a track of its own (piano, electric piano, organ, strings, lead, bass; major, minor, hijaz, rast, usak and more), recorded live or placed on steps. &lt;code&gt;Song order&lt;/code&gt; under &lt;code&gt;More&lt;/code&gt; sets which patterns play and how often, and &lt;code&gt;Export the song…&lt;/code&gt; opens the export. &lt;code&gt;Mic&lt;/code&gt; records your voice or an instrument over a pattern, and the take plays wherever the pattern is in the song. What you change in the full Studio comes back into Pocket. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.24.00: Studio export through orOS Gate</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.24.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio export through orOS Gate.&lt;/b&gt; Claude can now export a [Studio](help:a/studio) project (WAV, FLAC, MP3, Opus) through its own NULL JSFX chains into one of Claude's folders: an MP3 with the markers as chapters, its bitrate and mono, or the podcast episode's own file with its tags. Exports keep going in a window that is not on screen.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.23.00: Automations: file rules</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.23.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: file rules.&lt;/b&gt; Rules in [Automations](help:a/automations) can now move or copy a new file that orOS Bridge sees, for example sort Downloads by kind or put invoices into Documents/Invoices/2027-01. They run by themselves within fixed limits: nothing is ever deleted or replaced (a taken name gets &amp;quot;(2)&amp;quot;), at most 30 files a minute, and every move can be undone in &lt;code&gt;Computer folders&lt;/code&gt; › &lt;code&gt;Moves&lt;/code&gt;. Needs orOS Bridge 0.19.0.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Automations: seven ready-made file rules, off until you turn them on.&lt;/b&gt; Sort Downloads or the Desktop by kind, receipts into Documents, archive downloads untouched for 90 days, check downloads against their .sha256, screenshots into a folder per month, copy audio renders into Music. Claude can write such rules for you through orOS Gate too.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.22.00: Automations: more moments to act on</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.22.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: more moments to act on.&lt;/b&gt; New rules in [Automations](help:a/automations): a To-Do task still open some days later, a new e-mail in Mail (by sender or subject, or only with an attachment), and an e-mail you sent with no reply after some days. A To-Do step can count back from a date: &lt;code&gt;Send the master @-14&lt;/code&gt; after a Base record with the release day gives a task due two weeks before.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Automations: folders inside folders and GitHub.&lt;/b&gt; Rules for a folder that orOS Bridge watches also hear the folders inside it (Bridge 0.19.0). GitHub webhooks are accepted when signed with this device's own &lt;code&gt;GitHub secret&lt;/code&gt;, which never leaves the device.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.21.00: Reader: Telegram, YouTube and social networks</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.21.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader: Telegram, YouTube and social networks.&lt;/b&gt; Public Telegram channels and more sites (Lemmy, PeerTube, Pixelfed, Tumblr, Substack) are found by their address. A YouTube channel gives three choices: everything, videos without Shorts, or Shorts only. Facebook, Instagram, X and others come through your own RSSHub or RSS-Bridge, set in [Reader](help:a/feeds) &lt;code&gt;Settings&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Reader: a feed from any page.&lt;/b&gt; &lt;code&gt;Add a feed&lt;/code&gt; › &lt;code&gt;Feed from a page without one&lt;/code&gt; follows a list of links on a page as articles, or tells you when the page changes, with what was added and removed.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.20.00: Notebooks in Pad</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.20.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Notebooks in Pad.&lt;/b&gt; Jupyter notebooks (&lt;code&gt;.ipynb&lt;/code&gt;) open in [Pad](help:a/pad) as code and text cells with their results. JavaScript and SQL cells run in a sealed box ([[Shift+Enter]]), and &lt;code&gt;More&lt;/code&gt; › &lt;code&gt;New notebook…&lt;/code&gt; starts one. The results are saved the way Jupyter saves them.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Python in Pad notebooks.&lt;/b&gt; Python 3.14 runs on this device in the same sealed box, with the standard library. The first time, Pad asks to download it (13.5 MB, once); after that it works without internet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Converter: exact layout with LibreOffice on computers.&lt;/b&gt; PDF that looks like Word, Excel or PowerPoint, old &lt;code&gt;.doc&lt;/code&gt;/&lt;code&gt;.xls&lt;/code&gt;/&lt;code&gt;.ppt&lt;/code&gt;, and Office ↔ OpenDocument. It downloads once (about 77 MB) only when you use it; then it works without internet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;13 more programs in Tools.&lt;/b&gt; [Tools](help:t/tools) and &lt;code&gt;Settings&lt;/code&gt; › &lt;code&gt;System&lt;/code&gt; › &lt;code&gt;Tools&lt;/code&gt; list programs you use on their own (darktable, OBS Studio, FreeCAD, KiCad, QGIS, NVDA and others), each with the gap it fills and a guide; the Software Center installs them.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

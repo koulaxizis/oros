@@ -3,6 +3,66 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.57.00
+- **Studio Pocket: chords and effect knobs.** The Keys tab has Notes | Chords: NULL Changes picks the chords by key, mood and length, the chord pads play them, and three lead zones give 12 pads that fit the chord in play. Filter, Drive, Echo and Space knobs put NULL JSFX effects on the beat.
+
+## Version 11.56.04
+- **Studio Pocket on tablets and sideways phones.** From 640 px wide in landscape the patterns, tabs and transport sit in a side column and the pads, steps and keys fill the rest; upright tablets get one wider column with larger pad labels.
+
+## Version 11.56.03
+- **Five apps read blocked servers after one question.** Calendar subscriptions, Weather's MeteoAlarm warnings, Television playlists and guides, Library catalogs and Fitness pictures ask once per server before they read it through orOS's shared relay; Sensitive work never uses it, and your own relay works as before.
+
+## Version 11.56.02
+- **AI usage: Claude Code's status line in one click.** In installed orOS and Portable, Settings › Connected services › AI usage shows «Claude plan on this computer» and can set up Claude Code's status line when it has none; another status line is never replaced.
+
+## Version 11.56.01
+- **Dashboard: the Village view scrolls on phones.** The Village view now scrolls on its own, and the toolbar with the way back to the Dashboard and the settings stays on screen.
+
+## Version 11.56.00
+- **Notices become tasks, wherever you want them.** A ⋯ button on every notice makes a To-Do task, a note, a Kanban card or a Calendar event, sends it to Claude or opens its Claude thread. In Automations, «Where tasks go» chooses To-Do, a Kanban board or a note, and 24 ready-made rules turn the reminders of your apps into tasks.
+
+## Version 11.55.00
+- **Dashboard and Village: every row opens what it is about.** Its Claude thread, the order on your shop's site, an orOS item or a file; in Orders to send, tap an order to handle it on the site.
+
+## Version 11.54.00
+- **Village: the staff, your business roles and imported settings.** In the Village, the headquarters show the village staff and the projects waiting at your desk, the business building shows your office's roles, and Settings can import the old Village page's settings once.
+
+## Version 11.53.00
+- **Dashboard: your marks and Village settings on every device.** Done, Seen and Not now in the queue, and the Village's settings, now travel with your sync to all your devices.
+
+## Version 11.52.00
+- **Automations: every notice opens when you tap it.** Notices of rules that follow something happening (a webhook, a notice, Kanban, a file, mail) now open their run; any other notice opens Automations. Claude can rename, switch on or off and delete your rules through orOS Gate, never turning on a rule that acts outward without you.
+
+## Version 11.51.00
+- **Dashboard: the Village is a look of the Dashboard.** Switch with View in Settings or the 🏘 button: the same cards, drawn as a village with buildings, seasons, the square's clock and your business wing.
+
+## Version 11.50.01
+- **Top bar: the cards stay clear of the music island.** What plays at the top centre no longer covers the bar's cards: they fold before they reach it, and the island narrows with an ellipsis when room is short.
+
+## Version 11.50.00
+- **orOS Studio as an app of its own.** orOS Studio is now an app of its own on Android (APK and F-Droid) and can be installed on its own elsewhere: it opens in Pocket on phones, with icon shortcuts Pocket and New song.
+
+## Version 11.49.00
+- **Monthly ideas of December.** To-Do: one date for every selected task, with Undo. Calendar: a default length and a break for new events. Photo Lab: Reduce noise for ordinary photos. Writer: numbered captions, cross-references and a list of figures, also in .docx. QR: Connect to a scanned Wi‑Fi on orOS USB. Settings: «No AI» hides every AI button on all your devices.
+
+## Version 11.48.00
+- **Dashboard: financial plan and the business wing.** Financial plan shows the plan the Γλαρόλυκοι finance routines keep (open and overdue deadlines, figures, debts, plans, analyses; amounts follow Hide amounts); the Γλαρόλυκοι wing shows their press, announcements, today's posts and products.
+
+## Version 11.47.00
+- **Dashboard: morning news, quiet hours and the Village view.** Morning news once a day outside your quiet hours, with what is new since your last visit glowing in the queue; quiet hours and 🍃 stillness in Settings; a Village view you can switch to from the header; Claude threads open on half of the screen beside orOS, also when the Village asks.
+
+## Version 11.46.00
+- **Assistant: Routines in your language, with search.** Ready-made routines show their names in the language orOS is set to. A search box and All / On / Off filters sit above the list; rows are compact with ⋯ for actions, a «Need you» filter, groups (Every day, Work, Money, Home, My own), Select to switch several on or off, and «Back to the template» for a changed ready-made routine.
+
+## Version 11.45.00
+- **Dashboard: post office, town hall, shared notebook and repeated asks.** Post office shows every project's inbox with what is new and in progress, and lets you write to one after a preview. Town hall shows this week's work, the next 7 days, your load against your hours, the announcements calendar with clash days and the shared rules. Shared notebook shows the office notebook as cards. Repeated asks proposes a standing rule when the same ask comes again.
+
+## Version 11.44.01
+- **Studio: NULL JSFX 4.8.** Studio's effects follow NULL JSFX 4.8, with the new offline render runtime and NULL Changes.
+
+## Version 11.44.00
+- **Dashboard: the office cards of the Village.** A projects overview with each project's detail, one queue of what waits on you in four tabs (decisions, last step, outside the team, ready) with Done, Seen, Not now and What happened?, today's three, who waits for whom, the IT and accounts rooms and the next 24 hours.
+
 ## Version 11.43.02
 - **Assistant: removing the model on this device works.** `Remove from this device` in the Assistant's settings now removes the in-browser model for good. Before, the space was freed but a small leftover file made the settings show the model as downloaded and ready again. If it was your chosen assistant, the first online service you set up with a key takes its place.
 

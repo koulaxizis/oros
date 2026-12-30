@@ -7,8 +7,14 @@ name: Merge queue
 # when its body has a ```stamp block (.github/scripts/merge-queue.js).
 # It merges nothing.
 
+# QUEUE-2 (Chris 2026-12-29): GitHub blocks pull_request_target in public
+# repositories by default since 2026-12-02 (every run was startup_failure
+# from 12-27), so PR events come through pull_request. Our PRs come from
+# branches of this repository, whose token gets the permissions below; a
+# fork PR's read-only token cannot change the board, and the hourly run
+# puts it right.
 on:
-  pull_request_target:
+  pull_request:
     types: [labeled, unlabeled, closed, reopened, ready_for_review, converted_to_draft]
   schedule:
     - cron: '17 * * * *'
@@ -29,8 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # pull_request_target runs the workflow of main, never the PR's code:
-      # the checkout is main, and no PR file is executed.
+      # The checkout is main, never the PR's code: no PR file is executed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main

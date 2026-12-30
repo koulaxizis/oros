@@ -51,9 +51,14 @@
   var NB = 1025;           // bins of Noise Reduction's and Room Tone's 2048-point FFT
   var MARK = 1312;         // @serialize mark of Noise Reduction and Room Tone
   var DM_TRACKS = 10, DM_STEPS = 16, DM_PATTERN = DM_TRACKS * DM_STEPS + DM_TRACKS, DM_SONG = 16, DM_SECTIONS = 8;
+  var DM_STEPSTATE = 2 * DM_TRACKS * DM_STEPS + DM_TRACKS; // Drum Machine "steps" (4.8)
+  // options of the Pattern slider (Off, User, the factory patterns): a song section is one of
+  // them (0 = End); native nulldrum::kNumPatternOptions, web/test/state_check.js checks the slider
+  var DM_PATTERNS = 51;
   var SE_MARK = 1313, SE_MAX = 256;
   var SM_MARK = 7351, SM_MAX = 4096;
   var RF_MARK = 1314, RF_N = 160;
+  var PM_N = 576, PM_MAX = 262143;
 
   var conv = {
     // JSFX: 1312, 1, source (0 none, 1 file, 2 Learn), rate, length, Use Noise File, cut, then NB
@@ -90,11 +95,13 @@
       }
     },
 
-    // JSFX: version (1 or 2), the User pattern (170: 10 tracks x 16 steps, then 10 lengths), then
-    // with version 2 the song (8 sections, then 8 bar counts). Native "pattern" and "song": the
-    // same integers separated by spaces (drum_machine/Plugin.cpp encode, decode, decodeSong).
+    // JSFX: version (1, 2 or 3), the User pattern (170: 10 tracks x 16 steps, then 10 lengths),
+    // then with version 2 the song (8 sections, then 8 bar counts), with version 3 (4.8) the
+    // step conditions (160, 0..10), ratchets (160, 0..3) and track speeds (10, 0..3). Native
+    // "pattern", "song" and "steps": the same integers separated by spaces (drum_machine/Plugin.cpp
+    // encode, decode, decodeSong, decodeSteps).
     drum_machine: {
-      keys: ["pattern", "song"],
+      keys: ["pattern", "song", "steps"],
       toDpf: function (a) {
         if (!a || a.length < 1 + DM_PATTERN) return null;
         var ver = num(a, 0), p = [], k;
@@ -105,8 +112,14 @@
         if (ver >= 2 && a.length >= 1 + DM_PATTERN + DM_SONG) {
           var s = [];
           for (k = 0; k < DM_SONG; k++)
-            s.push(k >= DM_SECTIONS ? clampInt(num(a, 1 + DM_PATTERN + k), 1, 16) : clampInt(num(a, 1 + DM_PATTERN + k), 0, 19));
+            s.push(k >= DM_SECTIONS ? clampInt(num(a, 1 + DM_PATTERN + k), 1, 16) : clampInt(num(a, 1 + DM_PATTERN + k), 0, DM_PATTERNS - 1));
           out.song = s.join(" ");
+          if (ver >= 3 && a.length >= 1 + DM_PATTERN + DM_SONG + DM_STEPSTATE) {
+            var q = [];
+            for (k = 0; k < DM_STEPSTATE; k++)
+              q.push(clampInt(num(a, 1 + DM_PATTERN + DM_SONG + k), 0, k < DM_TRACKS * DM_STEPS ? 10 : 3));
+            out.steps = q.join(" ");
+          }
         }
         return out;
       },
@@ -118,8 +131,12 @@
         var s = ints(st.song, DM_SONG);
         if (!s) return [1].concat(p);
         for (k = 0; k < DM_SONG; k++)
-          s[k] = k >= DM_SECTIONS ? Math.max(1, Math.min(16, s[k])) : Math.max(0, Math.min(19, s[k]));
-        return [2].concat(p, s);
+          s[k] = k >= DM_SECTIONS ? Math.max(1, Math.min(16, s[k])) : Math.max(0, Math.min(DM_PATTERNS - 1, s[k]));
+        var q = ints(st.steps, DM_STEPSTATE);
+        if (!q) return [2].concat(p, s);
+        for (k = 0; k < DM_STEPSTATE; k++)
+          q[k] = Math.max(0, Math.min(k < DM_TRACKS * DM_STEPS ? 10 : 3, q[k]));
+        return [3].concat(p, s, q);
       }
     },
 
@@ -200,6 +217,28 @@
           a.push(k === 1 ? clampInt(x, 0, 63) : k === 2 ? clampInt(x, 0, 1000) : x !== 0 ? 1 : 0);
         }
         return a;
+      }
+    },
+
+    // JSFX: version 1, then patterns A and B, 32 steps of 9 each (count, then up to 8 notes as
+    // note + 128 x velocity + 16384 x channel). Native "patterns": "1" and the same 576 numbers
+    // as integers separated by spaces (PatternMorphSliders.hpp encode/decode).
+    pattern_morph: {
+      keys: ["patterns"],
+      toDpf: function (a) {
+        if (!a || a.length < 1 + PM_N || +a[0] !== 1) return null;
+        var o = ["1"];
+        for (var i = 0; i < PM_N; i++) o.push(String(clampInt(num(a, 1 + i) + 0.5, 0, PM_MAX)));
+        return { patterns: o.join(" ") };
+      },
+      fromDpf: function (st) {
+        var v = ints(st && st.patterns, PM_N + 1);
+        if (!v || v[0] !== 1) return null;
+        for (var i = 0; i < PM_N; i++) {
+          if (v[1 + i] < 0 || v[1 + i] > PM_MAX) return null;
+          if (i % 9 === 0 && v[1 + i] > 8) return null;
+        }
+        return v;
       }
     },
 
