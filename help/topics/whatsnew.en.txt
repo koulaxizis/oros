@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.56.04
+- **Studio Pocket on tablets and sideways phones.** From 640 px wide in landscape the patterns, tabs and transport sit in a side column and the pads, steps and keys fill the rest; upright tablets get one wider column with larger pad labels.
+
 ## Version 11.56.03
 - **Five apps read blocked servers after one question.** Calendar subscriptions, Weather's MeteoAlarm warnings, Television playlists and guides, Library catalogs and Fitness pictures ask once per server before they read it through orOS's shared relay; Sensitive work never uses it, and your own relay works as before.
 

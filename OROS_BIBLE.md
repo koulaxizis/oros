@@ -17221,3 +17221,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.56.03 — Calendar, Weather, Television, Library, Fitness: orOS's shared relay after one question (RELAY-ASK) (#1739)
 - **Changes:** RELAY-ASK (Chris 2026-12-27 «Ναι, με μία ερώτηση»): calendar.js, weather.js (new «Read through orOS's relay» button), television.js, library/catalog.js, fitness/wger.js ask through `orosRelay.ask` (one per server, kept per device) with the read-only wording `relay.ask.read`; timed refreshes use only an earlier yes. No relay change. Test `tests/relay-ask-apps.test.js`; real shell.
 - **Not tested:** real MeteoAlarm/wger/OPDS servers through the live relay, a real phone, Safari.
+
+### 2026-12-30 — orOS 11.56.04 — Studio Pocket: tablet and sideways phone layout (POCKET-1 P5) (#1740)
+- **Changes:** POCKET-1 P5: `studio/studio.css` landscape layout from 640 px (side column, rows clamp 44–150 px, only the grid scrolls), upright tablets up to 760 px; help EN/EL. No script, data or sync change.
+- **Not tested:** a real tablet or phone, Safari/iPad.
