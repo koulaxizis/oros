@@ -5414,8 +5414,24 @@
     aiuClaudeBlock(c);
     host.appendChild(c);
   }
+  // NOAI-1: «No AI», kept by the shell (window.orosNoAI, synced "noai" slice).
+  function secNoAi(host) {
+    var p = parentWin(), N = null;
+    try { N = p && p.orosNoAI; } catch (e) { N = null; }
+    if (!N || typeof N.on !== "function") return;
+    var on = false;
+    try { on = !!N.on(); } catch (e) {}
+    var c = card(t("na.title"), "noai");
+    c.appendChild(row(t("na.switch"), switchBtn(on, "noai", function (v) {
+      try { N.set(v); } catch (e) {}
+      render();
+    }, t("na.switch")), { hint: t("na.hint") }));
+    if (on) c.appendChild(el("p", "msg msg-dim", t("na.on")));
+    host.appendChild(c);
+  }
   function secServices(host) {
     secPhoneHealth(host);
+    secNoAi(host);
     secAiCard(host);
     secRelay(host);
     secAiUse(host);

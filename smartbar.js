@@ -52,7 +52,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.18.0";
+  var VER = "1.18.1";
   var KEY = "oros-smartbar";
   var KINDS = ["event", "focus", "tasks", "water", "budget", "sales",
                "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude", "alarm", "bill", "cloud",
@@ -142,6 +142,22 @@
       runs.push({ g: it.g, from: i, to: i });
     });
     return { runs: runs, gaps: gaps };
+  }
+  // CENTRE-FIT (Chris 2026-12-27: the music island covered the cards):
+  // the island and the centre zone float at the bar's centre, outside
+  // the flow, so the fit must keep both sides clear of them. need = the
+  // width kept free at the centre (0 = nothing there); gap = room on
+  // each side. → does the bar fit? / how wide may the island grow?
+  var CENTRE_GAP = 8;
+  var ISLAND_MIN = 200;                    // the island keeps at least this much at the centre
+  function centreFits(avail, leftW, rightW, need, gap) {
+    if (!(need > 0)) return leftW + rightW + 4 <= avail;
+    var half = avail / 2 - need / 2 - (gap || 0);
+    return leftW <= half && rightW <= half;
+  }
+  function centreRoom(avail, leftW, rightW, gap) {
+    var side = Math.min(avail / 2 - leftW, avail / 2 - rightW) - (gap || 0);
+    return Math.max(0, Math.floor(side * 2));
   }
   function islandSplit(rowList, on) {
     if (!on) return { row: rowList.slice(), isl: [] };
@@ -365,7 +381,8 @@
                 LIVE: LIVE, liveOf: liveOf, rowOf: rowOf, liveWanted: liveWanted,
                 ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf, hiddenToday: hiddenToday,
                 ISLAND_W: ISLAND_W, islandOf: islandOf, islandShown: islandShown, islandSplit: islandSplit,
-                islGroup: islGroup, islRuns: islRuns, ISL_ORDER: ISL_ORDER, ISL_LEFT: ISL_LEFT };
+                islGroup: islGroup, islRuns: islRuns, ISL_ORDER: ISL_ORDER, ISL_LEFT: ISL_LEFT,
+                CENTRE_GAP: CENTRE_GAP, ISLAND_MIN: ISLAND_MIN, centreFits: centreFits, centreRoom: centreRoom };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
 
@@ -602,7 +619,7 @@
     // it keeps its own dark colours (like the Midnight bar) in every
     // theme; high contrast gives it the theme's colours and a border.
     "#sb-island { position: absolute; z-index: 5; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 4px); transform: translateX(-50%);",
-    "  display: flex; flex-direction: row; align-items: center; gap: 4px; min-width: 120px; max-width: min(34vw, 420px); box-sizing: border-box;",
+    "  display: flex; flex-direction: row; align-items: center; gap: 4px; min-width: 120px; max-width: min(34vw, 420px, var(--sbi-room, 420px)); box-sizing: border-box;",
     "  padding: 0 6px; border-radius: 16px; background: var(--sbi-bg, rgba(8, 10, 16, 0.96)); color: var(--text); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);",
     "  --text: #eef1f7; --text-dim: #aab3c2; --accent-soft: rgba(255, 255, 255, 0.10); --border: rgba(255, 255, 255, 0.14);",
     "  transition: max-width var(--oros-pop-ms, 200ms) var(--oros-pop-ease, ease), border-radius var(--oros-pop-ms, 200ms) ease; }",
@@ -1505,7 +1522,7 @@
     var liveShown = !lk && Array.prototype.some.call(islLive.children, function (c) { return !c.hidden; });
     islLive.hidden = !liveShown;
     var show = media || liveShown;
-    if (islEl.hidden === show) islEl.hidden = !show;
+    if (islEl.hidden === show) { islEl.hidden = !show; call(function () { host.fit(); }); }   // CENTRE-FIT: the sides make room
   }
   // SBZ-1 zones: on when the bar is not in the Dock, not folded, wide.
   var zonesWide = false;
@@ -1930,6 +1947,21 @@
     move: function (kind, dir) {
       if (!host || KINDS.indexOf(kind) === -1) return;
       save(step(list(), kind, dir));
+    },
+    // CENTRE-FIT: the width the fit keeps free at the bar's centre (the
+    // shown island at its smallest, the centre zone as it stands), and
+    // afterwards the room the island may take there.
+    centreNeed: function () {
+      var need = 0;
+      if (islEl && !islEl.hidden) need = Math.max(need, ISLAND_MIN);
+      var zc = doc.getElementById("sb-zone-c");
+      if (zc && !zc.hidden && zc.offsetParent !== null) need = Math.max(need, Math.ceil(zc.getBoundingClientRect().width));
+      return need;
+    },
+    centreRoom: function (px) {
+      if (!islEl) return;
+      var v = Math.max(ISLAND_MIN, Math.floor(+px || 0)) + "px";
+      if (islEl.style.getPropertyValue("--sbi-room") !== v) islEl.style.setProperty("--sbi-room", v);
     },
     // fitBar(): show every chip again before measuring …
     // On a phone every chip folds into the button at once.

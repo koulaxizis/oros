@@ -84,9 +84,13 @@ if (fs.existsSync(rhySrc)) {
 } else if (fs.existsSync(rhyDst)) { fs.unlinkSync(rhyDst); log.push("removed rhythms.json"); }
 
 // sw.js: replace the contiguous run of "studio/nullfx/..." precache lines.
+// "studio/nullfx/rhythms.json" is not this script's: the sync never adds it
+// (lazy), but sw.js lists it among the Studio files so Studio's rhythm panel
+// works offline (#1616); it stays where it stands (NFX-RHY, a 4.8 sync
+// stopped on "not contiguous" because of it).
 const swPath = path.join(ROOT, "sw.js");
 const lines = fs.readFileSync(swPath, "utf8").split("\n");
-const isFx = (l) => /^\s*"studio\/nullfx\//.test(l);
+const isFx = (l) => /^\s*"studio\/nullfx\//.test(l) && !/^\s*"studio\/nullfx\/rhythms\.json"/.test(l);
 const first = lines.findIndex(isFx);
 if (first < 0) fail("sw.js has no studio/nullfx precache lines");
 let last = first;

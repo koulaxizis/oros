@@ -86,6 +86,19 @@
     if (s && typeof s.markDirty === "function") s.markDirty();
     return true;                                // the Dashboard draws itself
   }
+  // BR-TODAY-96: the office queue's marks and the Village look's
+  // settings, in the same synced slice.
+  function save(next, cur) {
+    if (JSON.stringify(next) === JSON.stringify(cur)) return true;
+    if (!write(next)) return false;
+    var s = S();
+    if (s && typeof s.markDirty === "function") s.markDirty();
+    return true;
+  }
+  function marks() { return A.marksOf(read()); }
+  function setMarks(m) { var cur = read(); return save(A.setMarks(cur, m, Date.now()), cur); }
+  function vk() { return A.vkOf(read()); }
+  function setVk(patch) { var cur = read(); return save(A.setVk(cur, patch, Date.now()), cur); }
   function registerSlice() {
     var s = S();
     if (!s || typeof s.registerSlice !== "function") { setTimeout(registerSlice, 100); return; }
@@ -292,6 +305,46 @@
     var tot = Math.round(parseFloat(o.total) * 100);
     return { id: o.id, no: shipText(String(o.number || o.id), 30), at: shipText(String(o.date_created || ""), 16).replace("T", " "),
              n: n, total: isFinite(tot) ? tot : 0, cur: /^[A-Z]{3}$/.test(o.currency || "") ? o.currency : "EUR" };
+  }
+  // OPEN-1: the hosts of the person's connected sites (Links), for the
+  // Dashboard's check of a `web` target, and the admin page of a shop
+  // order (the same post.php form Publish uses; WooCommerce HPOS
+  // forwards it to its own order screen).
+  function siteHost(a) {
+    try { return a && a.d !== 1 && a.site ? new URL(/^https?:\/\//.test(a.site) ? a.site : "https://" + a.site).hostname.toLowerCase().replace(/^www\./, "") : ""; } catch (e) { return ""; }
+  }
+  function sites() {
+    var Lk = root.orosLinks, out = [];
+    try { (Lk && typeof Lk.list === "function" ? Lk.list() || [] : []).forEach(function (a) { var h = siteHost(a); if (h && out.indexOf(h) < 0) out.push(h); }); } catch (e) {}
+    return out;
+  }
+  function orderUrl(acct, id) {
+    var Lk = root.orosLinks, a = null;
+    if (!(typeof id === "number" && id > 0 && id < 1e12)) return "";
+    try { a = Lk && typeof Lk.get === "function" ? Lk.get(String(acct)) : null; } catch (e) { a = null; }
+    var h = a && a.p === "woo" ? siteHost(a) : "";
+    if (!h) return "";
+    var base = String(a.site).replace(/\/+$/, "");
+    if (!/^https:\/\//.test(base)) base = "https://" + base.replace(/^http:\/\//, "");
+    return base + "/wp-admin/post.php?post=" + id + "&action=edit";
+  }
+  // OPEN-1 `oros`: an app and the item's title. Gate refs live only for
+  // a session, so the item is found again by its title in that app's
+  // search; no hit opens the app itself.
+  function openItem(appId, title) {
+    appId = String(appId || "");
+    if (!A.ID_RE.test(appId)) return Promise.resolve(false);
+    var q = String(title || "").trim().slice(0, 120);
+    if (!q || typeof root.orosAssistSearch !== "function" || typeof root.orosAssistOpen !== "function") { open(appId); return Promise.resolve(true); }
+    function fold(v) { return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(); }
+    return Promise.resolve(root.orosAssistSearch(q, [appId])).then(function (groups) {
+      var hits = [];
+      (Array.isArray(groups) ? groups : []).forEach(function (g) { if (g && g.id === appId && Array.isArray(g.hits)) hits = hits.concat(g.hits); });
+      var h = hits.filter(function (x) { return x && fold(x.title) === fold(q); })[0] || hits[0];
+      if (h) root.orosAssistOpen(appId, h.target === undefined ? null : h.target);
+      else open(appId);
+      return true;
+    }, function () { open(appId); return true; });
   }
   function ship(fresh) {
     if (strictOn()) return Promise.resolve({ strict: true });
@@ -1182,6 +1235,10 @@
     setSetting: setSetting,
     attn: attn,
     setAttn: setAttn,
+    marks: marks,
+    setMarks: setMarks,
+    vk: vk,
+    setVk: setVk,
     cash: cash,
     stats: stats,
     timer: timer,
@@ -1206,6 +1263,7 @@
     board: board,
     aiUse: aiUse,
     ship: ship,
+    sites: sites, orderUrl: orderUrl, openItem: openItem,   // OPEN-1
     boards: boards,
     stickyNotes: stickyNotes,
     tsWeek: tsWeek,
