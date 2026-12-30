@@ -116,8 +116,8 @@ test("device: askLabels, held when nobody answers, the approvals group, Kanban a
   assert.match(src, /function askLabels\(o\)/);
   assert.match(src, /if \(core\.lblAsk\(x\.n, x\.a\)\) return "labels";/);
   assert.match(src, /preset === "yes" && core\.lblAsk\(x\.n, x\.a\)\) preLb = 1;/);
-  assert.match(src, /\(x\.n === "edit_in_app" \|\| core\.lblAsk\(x\.n, x\.a\)\) && !res\.ok\)\) && askLast === "none"\) \{ ranDrop/);
-  assert.match(src, /core\.lblAsk\(q\.n, q\.a\)\)\) \{   \/\/ TRAY-3/);
+  assert.match(src, /\(x\.n === "edit_in_app" && !res\.ok\)\) && askLast === "none"\) \|\| \(core\.lblAsk\(x\.n, x\.a\) && !res\.ok && lblHeld\(res\)\)\) \{ ranDrop/);
+  assert.match(src, /\(core\.lblAsk\(q\.n, q\.a\) && lblHeld\(res\)\)\)\) \{   \/\/ TRAY-3/);
   assert.match(src, /var nl = kbNewLabels\(kd, r\.data\);/);
   assert.match(src, /askLabels: function \(o\) \{ return askLabels\(o\); \}/);
   const st = read("settings/settings.js");
@@ -139,4 +139,22 @@ test("the tools say so: create_labels on create_items and change_item", () => {
   assert.match(src, /create_labels: \{ type: "boolean", description: "true: labels the items name/);
   assert.match(src, /create_labels: \{ type: "boolean", description: "update with label \/ labels: true makes/);
   assert.ok(C);
+});
+
+test("GATE-LBL-HOLD: an unanswered labels question keeps its call waiting by its own answer, not the shared askLast (Koulaxizis 2026-12-27)", () => {
+  // 13 label batches: only the 2 Chris approved at once were applied; the 11
+  // left unanswered were taken as refused (askLast cleared by the next call
+  // or set by another answer) and nothing waited in the approvals list
+  const src = read("gate/gate.js");
+  const ask = src.slice(src.indexOf("function askLabels(o)"), src.indexOf("// KB GATE-LBL: the labels a Kanban change makes"));
+  assert.match(ask, /ok\(how === "none" \? 0 : v\)/, "nobody answered resolves 0, a no resolves false");
+  assert.match(src, /var LBL_NONE = "nobody answered there yet";/);
+  assert.match(src, /function lblHeld\(res\) \{ return !!\(res && !res\.ok && typeof res\.c === "string" && res\.c\.indexOf\(LBL_NONE\) >= 0\); \}/);
+  assert.match(src, /c: lyes === 0 \? "The new label/, "Kanban judges by its own answer");
+  const lblHeld = new Function("var LBL_NONE = \"nobody answered there yet\"; " + src.match(/function lblHeld\(res\) \{[^\n]+\}/)[0] + " return lblHeld;")();
+  const asst = read("assistant/assistant.js");
+  const none = asst.match(/yes === 0 \? "Approving " \+ what \+ " ([^"]+)"/)[1];
+  assert.equal(lblHeld({ ok: false, c: "Approving labels on 14 items " + none }), true, "the Assistant's unanswered text keeps the call waiting");
+  assert.equal(lblHeld({ ok: false, c: "The owner did not approve labels on 14 items on the device; nothing was changed." }), false, "a no is a no");
+  assert.equal(lblHeld({ ok: true, c: "nobody answered there yet" }), false);
 });
