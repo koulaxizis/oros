@@ -65,15 +65,15 @@ async function run() {
     for (let i = 0; i < 60 && !fr; i++) { await page.waitForTimeout(250); fr = page.frames().find((f) => /\/today\//.test(f.url())); }
     await fr.waitForSelector(".vg-w .vg-row", { timeout: 20000 });
     const r = {};
-    const rows = () => fr.evaluate(() => [...document.querySelectorAll(".vg-w .vg-row")].map((li) => ({
+    const rows = () => fr.evaluate(() => [...document.querySelectorAll("[data-id=\"routines\"] .vg-row")].map((li) => ({
       name: li.querySelector(".rs-name").textContent, state: li.querySelector(".rs-a").textContent, text: li.textContent,
       html: li.innerHTML.indexOf("<b>") >= 0, acts: [...li.querySelectorAll(".vg-acts button")].map((b) => b.textContent) })));
     r.rows = await rows();
-    r.big = await fr.evaluate(() => document.querySelector(".vg-w .cash-big").textContent);
+    r.big = await fr.evaluate(() => document.querySelector("[data-id=\"routines\"] .cash-big").textContent);
     r.wide = await fr.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-    await fr.evaluate(() => [...document.querySelectorAll(".vg-w .vg-row")].find((li) => /Morning/.test(li.textContent)).querySelector(".vg-acts button").click());
+    await fr.evaluate(() => [...document.querySelectorAll("[data-id=\"routines\"] .vg-row")].find((li) => /Morning/.test(li.textContent)).querySelector(".vg-acts button").click());
     await page.waitForTimeout(800);
-    await fr.evaluate(() => [...document.querySelectorAll(".vg-w .vg-row")].find((li) => /CI health/.test(li.textContent)).querySelectorAll(".vg-acts button")[1].click());
+    await fr.evaluate(() => [...document.querySelectorAll("[data-id=\"routines\"] .vg-row")].find((li) => /CI health/.test(li.textContent)).querySelectorAll(".vg-acts button")[1].click());
     await page.waitForTimeout(800);
     r.ctl = JSON.parse(await page.evaluate(() => window.orosFS.readText("/internal/Claude/Κοινό/routines/control.json")));
     r.after = (await rows()).map((x) => x.name + "=" + x.state);
