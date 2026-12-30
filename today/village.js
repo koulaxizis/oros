@@ -52,6 +52,9 @@
   var OLD_FILE_MS = 8 * 86400000;            // the contract: written at least every 7 days
   var KINDS = ["decide", "test", "paste", "sign-in", "publish", "send", "reply", "review", "pc", "listen", "see", "device"];
   var PR_STATES = ["review", "ci-red", "queue"];
+  // GL-ROLES-1 (CONTRACT-v1, 2026-12-27): the 22 fixed role ids of the Γλαρόλυκοι wing.
+  var GL_ROLES = ["agorakritos", "angelos", "apellis", "archimidis", "argos", "aristarchos", "atlas", "efkleidis", "icho", "ifaistos", "iris",
+                  "kalliopi", "kleio", "mnimosyni", "nestor", "odysseas", "pinelopi", "prometheus", "talos", "thalis", "themis", "xenia"];
   var PRESS_KINDS = ["review", "interview", "mention", "listing", "radio", "tv"];
   var ROUTINE_RES = ["ok", "issues", "failed", "skipped"];
   var SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -176,6 +179,17 @@
       return { title: plain(x.title, 120), outlet: plain(x.outlet, 60), date: ymd(x.date), link: https(x.link),
                kind: PRESS_KINDS.indexOf(k) >= 0 ? k : "", about: plain(x.about, 80), quote: plain(x.quote, 200) };
     }).filter(function (x) { return x.title && x.date; });
+    // GL-ROLES-1: roles, office/glarolykoi.json only; fixed ids, each once.
+    var seenRole = {};
+    out.roles = o.project !== "glarolykoi" ? [] : list(o.roles, 30).map(function (x) {
+      var id = typeof x.id === "string" ? x.id : "", st = ["wait", "work", "done", "off"].indexOf(x.state) >= 0 ? x.state : "";
+      if (GL_ROLES.indexOf(id) < 0 || !st || seenRole[id]) return null;
+      seenRole[id] = true;
+      return { id: id, name: plain(x.name, 60) || id, state: st, kind: st === "wait" && KINDS.indexOf(x.kind) >= 0 ? x.kind : "",
+               minutes: typeof x.minutes === "number" && x.minutes >= 1 && x.minutes <= 600 ? Math.round(x.minutes) : 0,
+               deadline: ymd(x.deadline), thread: typeof x.thread === "string" && /^cmsg_[A-Za-z0-9]{8,80}$/.test(x.thread) ? x.thread : "",
+               at: when(x.at), checked: when(x.checked), note: plain(x.note, 160) };
+    }).filter(Boolean);
     return out;
   }
   function dayDiff(a, b) {

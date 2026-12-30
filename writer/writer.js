@@ -192,6 +192,21 @@ const STRINGS = {
     'cmt.empty.quote': 'Deleted text',
     'cmt.delete': 'Delete comment',
     'tt.toc': 'Table of contents',
+    'tt.xref': 'Captions and cross-references',
+    'cap.fig': 'Figure', 'cap.tbl': 'Table',
+    'xr.title': 'Captions and cross-references',
+    'xr.number': 'Number a caption',
+    'xr.numHint': 'Put the caret in a picture\u2019s caption, in a table or where the caption goes. Numbers count up through the document and change by themselves when you move or delete one.',
+    'xr.numFig': 'Figure number here', 'xr.numTbl': 'Table number here',
+    'xr.ref': 'Insert a cross-reference',
+    'xr.refHint': 'Click a caption to put \u201cFigure 3\u201d at the caret. It follows the number if it changes.',
+    'xr.none': 'No numbered captions yet.',
+    'xr.lists': 'Lists',
+    'xr.lof': 'List of figures', 'xr.lot': 'List of tables',
+    'xr.gone': '(caption deleted)',
+    'xr.added': 'Caption numbered',
+    'xr.listEmpty': 'No numbered captions of that kind yet.',
+    'img.number': 'Number it (Figure 1, 2, \u2026)',
     'tt.meta': 'Document metadata',
     'tt.page': 'Page settings',
     'tt.templates': 'Templates',
@@ -781,6 +796,21 @@ const STRINGS = {
     'cmt.empty.quote': 'Διαγραμμένο κείμενο',
     'cmt.delete': 'Διαγραφή σχολίου',
     'tt.toc': 'Πίνακας περιεχομένων',
+    'tt.xref': 'Λεζάντες και παραπομπές',
+    'cap.fig': 'Εικόνα', 'cap.tbl': 'Πίνακας',
+    'xr.title': 'Λεζάντες και παραπομπές',
+    'xr.number': 'Αρίθμηση λεζάντας',
+    'xr.numHint': 'Βάλε τον κέρσορα στη λεζάντα μιας εικόνας, σε έναν πίνακα ή εκεί που μπαίνει η λεζάντα. Οι αριθμοί μετρούν από την αρχή του εγγράφου και αλλάζουν μόνοι τους όταν μετακινείς ή σβήνεις κάποια.',
+    'xr.numFig': 'Αριθμός εικόνας εδώ', 'xr.numTbl': 'Αριθμός πίνακα εδώ',
+    'xr.ref': 'Εισαγωγή παραπομπής',
+    'xr.refHint': 'Πάτησε μια λεζάντα για να μπει «Εικόνα 3» στη θέση του κέρσορα. Ακολουθεί τον αριθμό αν αλλάξει.',
+    'xr.none': 'Δεν υπάρχουν ακόμη αριθμημένες λεζάντες.',
+    'xr.lists': 'Κατάλογοι',
+    'xr.lof': 'Κατάλογος εικόνων', 'xr.lot': 'Κατάλογος πινάκων',
+    'xr.gone': '(η λεζάντα σβήστηκε)',
+    'xr.added': 'Η λεζάντα αριθμήθηκε',
+    'xr.listEmpty': 'Δεν υπάρχουν ακόμη αριθμημένες λεζάντες αυτού του είδους.',
+    'img.number': 'Με αρίθμηση (Εικόνα 1, 2, \u2026)',
     'tt.meta': 'Μεταδεδομένα εγγράφου',
     'tt.page': 'Ρυθμίσεις σελίδας',
     'tt.templates': 'Πρότυπα',
@@ -1315,6 +1345,7 @@ const ICONS = {
   next:   '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6,3 11,8 6,13"/></svg>',
   fn:     '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V4.5a2 2 0 0 1 2-2h4"/><path d="M3.5 12.5a2 2 0 0 0 2 2h4"/><path d="M7.5 3.5h5"/><path d="M7.5 6h3"/><text x="12.5" y="12.5" font-size="6" fill="currentColor" stroke="none" text-anchor="middle" font-weight="700">1</text></svg>',
   cmt:    '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v8h-6l-3.5 2.5v-2.5h-1.5z"/><path d="M5 6.5h6M5 8.5h4"/></svg>',
+  xref:   '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="7" height="5.5" rx="1"/><path d="M2 10.5h7M2 13h5"/><path d="M11.5 4.5h2.5v8h-2.5M12.5 10.5l-1.5 2 1.5 2" transform="translate(0 -2)"/></svg>',
   toc:    '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="9" y2="6"/><line x1="3" y1="9" x2="11" y2="9"/><line x1="3" y1="12" x2="8" y2="12"/></svg>',
   meta:   '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="10" height="10" rx="2"/><path d="M6 6h4M6 10h4"/><circle cx="9" cy="14" r="1"/></svg>',
   page:   '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12" rx="1"/><line x1="6" y1="5" x2="10" y2="5"/><line x1="6" y1="9" x2="10" y2="9"/><line x1="6" y1="13" x2="10" y2="13"/></svg>',
@@ -1357,7 +1388,7 @@ function paintIcons() {
       'hr': 'hr', 'pagebreak': 'pageBreak',
       'find': 'find', 'chars': 'chars',
       'footnotes': 'fn', 'comments': 'cmt',
-      'toc': 'toc', 'meta': 'meta', 'page': 'page',
+      'toc': 'toc', 'xref': 'xref', 'meta': 'meta', 'page': 'page',
       'templates': 'tpl', 'versions': 'versions', 'goal': 'goal',
       'export': 'export', 'import': 'import', 'lorem': 'lorem', 'settings': 'settings',
       'insert': 'insert', 'view': 'view', 'review': 'review'
@@ -2491,6 +2522,7 @@ function bindToolbar() {
   binds['btn-footnotes'] = () => toggleFootnotesPanel();
   binds['btn-comments'] = () => toggleCommentsPanel();
   binds['btn-toc'] = () => toggleTocPanel();
+  binds['btn-xref'] = () => openXrefDialog();
   binds['btn-meta'] = () => openMetadataDialog();
   binds['btn-page'] = () => openPageSettings();
   binds['btn-templates'] = () => openTemplates();
@@ -3036,6 +3068,7 @@ function boot() {
     wireEvents();
     bindShortcuts();
     wireFootnoteRefClicks();
+    wireXrefClicks();
     wireCommentMarkEvents();
     startFootnoteObserver();
     wireGoalBar();
@@ -4010,9 +4043,10 @@ function openImageDialog() {
       <input type="url" class="w-field" id="img-url" placeholder="https://…">
       <input type="file" accept="image/*" id="img-file" class="w-field" style="height:auto;padding:6px;">
       <input type="text" class="w-field" id="img-cap" placeholder="${escAttr(t('img.caption'))}">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="img-capnum"> ${esc(t('img.number'))}</label>
       <textarea class="w-field" id="img-alt" rows="2" maxlength="600" style="height:auto;resize:vertical;" placeholder="${escAttr(t('img.alt'))}" aria-label="${escAttr(t('img.alt'))}"></textarea>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-        <button type="button" class="fb-btn" id="img-alt-auto">${esc(t('img.altAuto'))}</button>
+        <button type="button" class="fb-btn oros-ai" id="img-alt-auto">${esc(t('img.altAuto'))}</button>
         <span id="img-alt-note" role="status" style="font-size:12px;color:var(--text-dim);flex:1 1 200px;"></span>
       </div>
     </div>
@@ -4108,14 +4142,17 @@ function doInsertImage(dlg) {
   img.alt = alt;
   img.style.maxWidth = '100%';
   fig.appendChild(img);
-  if (cap) {
+  const capNum = dlg.querySelector('#img-capnum') && dlg.querySelector('#img-capnum').checked;
+  if (cap || capNum) {
     const c = document.createElement('figcaption');
     c.textContent = cap;
+    if (capNum) { c.insertBefore(document.createTextNode(cap ? '. ' : ''), c.firstChild); c.insertBefore(makeCapNum('fig'), c.firstChild); }
     c.style.fontSize = '0.85em';
     c.style.color = 'var(--text-dim)';
     fig.appendChild(c);
   }
   insertNodeAtCursor(fig);
+  if (capNum) renumberCaptions();
   scheduleSave();
   dlg.close();
 }
@@ -5153,6 +5190,7 @@ function startFootnoteObserver() {
     fnCleanupTimer = setTimeout(() => {
       cleanupFootnotes();
       cleanupComments();
+      if (renumberCaptions()) { drainObserver(); scheduleSave(); }
     }, 300);
   });
   fnObserver.observe(EL.editor, {
@@ -5170,6 +5208,7 @@ function drainObserver() {
    whose refs were edited/deleted elsewhere in the meantime) ----- */
 function footnotesAfterRender() {
   renumberFootnotes();
+  if (renumberCaptions()) drainObserver();
   if (fnPanel && !fnPanel.hidden) renderFootnotesPanel();
 }
 
@@ -5924,6 +5963,214 @@ function toggleTocPanel() {
     ul.appendChild(li);
   });
   body.appendChild(ul);
+}
+
+/* ----- CAPTIONS AND CROSS-REFERENCES (WR-CAP, monthly idea 12-27) -----
+   The idea of Layout's cross-references (layout/notes.js) in Writer's
+   HTML:
+     number: <span class="cap-num" data-cap="fig|tbl" data-word="Figure"
+               id="cap-…" contenteditable="false">Figure 3</span>
+             (at the start of a <figcaption>, a table's <caption> or any
+             paragraph; the word is the document's, kept as written)
+     ref:    <a class="xref" href="#cap-…" contenteditable="false">Figure 3</a>
+     list:   <div class="lof-inline" data-lof="fig|tbl"
+               contenteditable="false"><p class="lof-title">…</p><ol>…</ol></div>
+   renumberCaptions() counts each kind in document order, then brings
+   every reference and list up to date (after each edit, with the
+   footnotes). .docx: SEQ fields in bookmarks and REF fields
+   (docxout.js), so Word goes on numbering them. */
+const CAP_KINDS = ['fig', 'tbl'];
+// Pure: caps [{ id, kind, word }] in document order → { id: label }.
+function capLabels(caps) {
+  const n = { fig: 0, tbl: 0 }, out = {};
+  caps.forEach(c => {
+    const k = CAP_KINDS.indexOf(c.kind) >= 0 ? c.kind : 'fig';
+    n[k]++;
+    out[c.id] = (String(c.word || '').trim() || (k === 'tbl' ? 'Table' : 'Figure')) + ' ' + n[k];
+  });
+  return out;
+}
+// A caption's own words, without its number ("Figure 3. A map" → "A map").
+function capText(span) {
+  const host = span.closest('figcaption, caption, p, li, td, th, div') || span.parentNode;
+  if (!host) return '';
+  const c = host.cloneNode(true);
+  c.querySelectorAll('.cap-num, .xref, sup.fn-ref').forEach(x => x.remove());
+  return c.textContent.replace(/\s+/g, ' ').replace(/^[\s.:\u2013\u2014-]+/, '').trim().slice(0, 200);
+}
+function makeCapNum(kind) {
+  const s = document.createElement('span');
+  s.className = 'cap-num';
+  s.setAttribute('data-cap', kind);
+  s.setAttribute('data-word', t(kind === 'tbl' ? 'cap.tbl' : 'cap.fig'));
+  s.setAttribute('contenteditable', 'false');
+  let id;
+  do { id = 'cap-' + Math.random().toString(36).slice(2, 9); } while (document.getElementById(id));
+  s.id = id;
+  s.textContent = s.getAttribute('data-word') + ' 1';
+  return s;
+}
+function capSpans() {
+  return EL.editor ? Array.from(EL.editor.querySelectorAll('span.cap-num')) : [];
+}
+function renumberCaptions() {
+  if (!EL.editor) return false;
+  let changed = false;
+  const used = new Set();
+  const spans = capSpans().filter(s => !s.closest('.lof-inline'));
+  spans.forEach(s => {
+    // a pasted copy of a caption gets an id of its own
+    if (!s.id || used.has(s.id) || !/^cap-[a-z0-9]{1,16}$/.test(s.id)) {
+      let id;
+      do { id = 'cap-' + Math.random().toString(36).slice(2, 9); } while (document.getElementById(id) || used.has(id));
+      s.id = id; changed = true;
+    }
+    used.add(s.id);
+    if (s.getAttribute('contenteditable') !== 'false') { s.setAttribute('contenteditable', 'false'); changed = true; }
+  });
+  const labels = capLabels(spans.map(s => ({ id: s.id, kind: s.getAttribute('data-cap'), word: s.getAttribute('data-word') })));
+  spans.forEach(s => { if (s.textContent !== labels[s.id]) { s.textContent = labels[s.id]; changed = true; } });
+  EL.editor.querySelectorAll('a.xref').forEach(a => {
+    const id = String(a.getAttribute('href') || '').replace(/^#/, '');
+    const want = labels[id] || t('xr.gone');
+    if (a.textContent !== want) { a.textContent = want; changed = true; }
+  });
+  EL.editor.querySelectorAll('div.lof-inline').forEach(box => {
+    const kind = box.getAttribute('data-lof') === 'tbl' ? 'tbl' : 'fig';
+    const next = lofNodes(kind, spans, labels, box);
+    if (box.innerHTML !== next.innerHTML) { box.replaceChildren(...next.childNodes); changed = true; }
+  });
+  return changed;
+}
+function lofNodes(kind, spans, labels, box) {
+  const title = box && box.querySelector('.lof-title') ? box.querySelector('.lof-title').textContent : t(kind === 'tbl' ? 'xr.lot' : 'xr.lof');
+  const out = document.createElement('div');
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  out.appendChild(mk('p', 'lof-title', title));
+  const rows = spans.filter(s => (s.getAttribute('data-cap') === 'tbl' ? 'tbl' : 'fig') === kind);
+  if (!rows.length) { out.appendChild(mk('p', 'lof-empty', t('xr.listEmpty'))); return out; }
+  const ol = mk('ol');
+  rows.forEach(s => {
+    const txt = capText(s);
+    const a = mk('a', null, labels[s.id] + (txt ? '. ' + txt : ''));
+    a.setAttribute('href', '#' + s.id);
+    const li = mk('li'); li.appendChild(a); ol.appendChild(li);
+  });
+  out.appendChild(ol);
+  return out;
+}
+// Where a number goes: the caption the caret is in (made when the
+// caret is in a picture or a table without one), else the caret.
+function numberCaptionHere(kind) {
+  if (isLocked()) return;
+  const r = lastEditorRange && EL.editor.contains(lastEditorRange.commonAncestorContainer) ? lastEditorRange : null;
+  const at = r ? (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode) : null;
+  let host = at && at.closest ? at.closest('figcaption, caption') : null;
+  if (!host && at && at.closest) {
+    const fig = at.closest('figure'), tbl = at.closest('table');
+    if (fig && EL.editor.contains(fig)) {
+      host = fig.querySelector('figcaption') || fig.appendChild(document.createElement('figcaption'));
+      kind = 'fig';
+    } else if (tbl && EL.editor.contains(tbl)) {
+      host = tbl.querySelector('caption') || tbl.insertBefore(document.createElement('caption'), tbl.firstChild);
+      kind = 'tbl';
+    }
+  }
+  if (host && host.nodeName === 'CAPTION') kind = 'tbl';
+  if (host && host.nodeName === 'FIGCAPTION' && !host.closest('table')) kind = kind || 'fig';
+  const span = makeCapNum(kind);
+  if (host) {
+    if (host.querySelector('.cap-num')) { renumberCaptions(); return; }
+    const rest = host.textContent.trim();
+    host.insertBefore(document.createTextNode(rest ? '. ' : '\u00a0'), host.firstChild);
+    host.insertBefore(span, host.firstChild);
+  } else {
+    insertNodeAtCursor(span);
+    insertNodeAtCursor(document.createTextNode('. '));
+  }
+  renumberCaptions();
+  drainObserver();
+  scheduleSave();
+  showToast(t('xr.added'));
+}
+function insertXref(id) {
+  if (isLocked()) return;
+  const a = document.createElement('a');
+  a.className = 'xref';
+  a.href = '#' + id;
+  a.setAttribute('contenteditable', 'false');
+  a.textContent = '…';
+  insertNodeAtCursor(a);
+  insertNodeAtCursor(document.createTextNode('\u00a0'));
+  renumberCaptions();
+  drainObserver();
+  scheduleSave();
+}
+function insertLof(kind) {
+  if (isLocked()) return;
+  const box = document.createElement('div');
+  box.className = 'lof-inline';
+  box.setAttribute('data-lof', kind);
+  box.setAttribute('contenteditable', 'false');
+  box.innerHTML = '<p class="lof-title">' + esc(t(kind === 'tbl' ? 'xr.lot' : 'xr.lof')) + '</p>';
+  insertNodeAtCursor(box);
+  renumberCaptions();
+  drainObserver();
+  scheduleSave();
+}
+function openXrefDialog() {
+  renumberCaptions();
+  const spans = capSpans().filter(s => !s.closest('.lof-inline'));
+  const dlg = openDialog(t('xr.title'), '', [
+    { class: 'fb-btn primary', label: t('wx.done'), onClick: () => dlg.close() }
+  ]);
+  const body = dlg.querySelector('.w-dialog-body');
+  const sect = (title, hint) => {
+    const h = document.createElement('h4'); h.className = 'xr-h'; h.textContent = title; body.appendChild(h);
+    if (hint) { const p = document.createElement('p'); p.className = 'xr-hint'; p.textContent = hint; body.appendChild(p); }
+  };
+  const row = (btns) => {
+    const d = document.createElement('div'); d.className = 'xr-row';
+    btns.forEach(([label, fn]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fb-btn'; b.textContent = label;
+      b.addEventListener('click', () => { dlg.close(); fn(); });
+      d.appendChild(b);
+    });
+    body.appendChild(d);
+  };
+  sect(t('xr.number'), t('xr.numHint'));
+  row([[t('xr.numFig'), () => numberCaptionHere('fig')], [t('xr.numTbl'), () => numberCaptionHere('tbl')]]);
+  sect(t('xr.ref'), spans.length ? t('xr.refHint') : t('xr.none'));
+  if (spans.length) {
+    const ul = document.createElement('ul');
+    ul.className = 'toc-list xr-list';
+    spans.forEach(s => {
+      const li = document.createElement('li');
+      li.className = 'toc-item';
+      li.tabIndex = 0;
+      li.setAttribute('role', 'button');
+      const a = document.createElement('span'); a.className = 'toc-level'; a.textContent = s.textContent;
+      const b = document.createElement('span'); b.className = 'toc-title'; b.textContent = capText(s);
+      li.append(a, b);
+      const go = () => { dlg.close(); insertXref(s.id); };
+      li.addEventListener('click', go);
+      li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+  }
+  sect(t('xr.lists'));
+  row([[t('xr.lof'), () => insertLof('fig')], [t('xr.lot'), () => insertLof('tbl')]]);
+}
+function wireXrefClicks() {
+  EL.editor.addEventListener('click', e => {
+    const a = e.target && e.target.closest ? e.target.closest('a.xref, .lof-inline a') : null;
+    if (!a || !EL.editor.contains(a)) return;
+    e.preventDefault();
+    const id = String(a.getAttribute('href') || '').replace(/^#/, '');
+    const target = id && document.getElementById(id);
+    if (target && EL.editor.contains(target)) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
 }
 
 // ===== SECTION 19: TEMPLATES & VERSION HISTORY =====
