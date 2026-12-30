@@ -17200,3 +17200,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.54.00 — Dashboard Village skin: the staff, the business roles and Import settings (BR-TODAY-97) (#1734)
 - **Changes:** BR-TODAY-97: HQ staff (six winds, staffState) + desk queue, business roles floor (bizOffice, roleLink), «Import settings» parseExport (house settings → vk "hm.<name>"). No new files. Tests `tests/today-vskin.test.js`; real shell.
 - **Not tested:** a real phone, Safari, a real export of the old Village page.
+
+### 2026-12-30 — orOS 11.56.00 — NOTIF-TASK: notices and every app's events become tasks, Claude actions (K1–K4) (#1735)
+- **Changes:** NOTIF-TASK K1–K4 (Chris 2026-12-27, card «Ναι, όλα τα κύματα»): K1 ⋯ actions on every notice (never Passwords, locked apps, the update notice); K2 step `task` + slice field `dest` (LWW by m), «Where tasks go»; K3 24 `*-task` ready rules, guard test for new reminder sources; K4 notification `url` (claude.ai only), webhook `url`/`thread_url`/`open.claude`, event `claude.run` (CR-1 run files, ≤36 h). Send to Claude stays clipboard + Claude, never the Κοινό inbox. Tests `tests/notif-task.test.js`, `tests/auto-task.test.js`.
+- **Not tested:** a real phone, Safari, Dropbox sync between two devices, Claude desktop on USB.
