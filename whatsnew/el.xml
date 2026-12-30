@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.56.02: Χρήση AI: η γραμμή κατάστασης του Claude Code με ένα κλικ</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.02</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Χρήση AI: η γραμμή κατάστασης του Claude Code με ένα κλικ.&lt;/b&gt; Στο εγκατεστημένο orOS και στο Portable, οι Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › Χρήση AI δείχνουν «Πλάνο Claude σε αυτόν τον υπολογιστή» και στήνουν τη γραμμή κατάστασης του Claude Code όταν δεν έχει· μια άλλη γραμμή κατάστασης δεν αντικαθίσταται ποτέ.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.56.02: Χρήση AI: η γραμμή κατάστασης του Claude Code με ένα κλικ: Στο εγκατεστημένο orOS και στο Portable, οι Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › Χρήση AI δείχνουν «Πλάνο Claude σε αυτόν τον υπολογιστή» και στήνουν τη γραμμή κατάστασης του Claude… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.56.01: Πίνακας: η προβολή Χωριού κυλάει στα κινητά</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.01</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πιο γρήγορη εκκίνηση.&lt;/b&gt; Το κατοικίδιο της οθόνης, τα εποχικά στολίδια, το ιστορικό προχείρου και το «Τώρα παίζει» φορτώνουν αμέσως μόλις φανεί η επιφάνεια εργασίας, και το Studio φορτώνει το Remote και τη δημοσίευση podcast την πρώτη φορά που τα χρησιμοποιείς, οπότε το orOS και το Studio ανοίγουν νωρίτερα, και σε παλιά κινητά και στο USB.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.35.00: Πιο γρήγορη εκκίνηση: Το κατοικίδιο της οθόνης, τα εποχικά στολίδια, το ιστορικό προχείρου και το «Τώρα παίζει» φορτώνουν αμέσως μόλις φανεί η επιφάνεια εργασίας, και το Studio φορτώνει το Remote και τη δημοσίευση podcast την πρώτη φορά που… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.34.00: Υγεία συστήματος στις Ρυθμίσεις</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.34.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Υγεία συστήματος στις Ρυθμίσεις.&lt;/b&gt; Οι Ρυθμίσεις › Σύστημα ανοίγουν τώρα με μία γραμμή για καθετί από το οποίο εξαρτάται εδώ το orOS (χώρος, συγχρονισμός, αντίγραφα, ανεβάσματα, σύνδεση του Claude, μνήμη, σφάλματα), με μια χρωματιστή κουκκίδα και βέλος προς τη σελίδα που το διορθώνει. Οι εφαρμογές ανοίγουν σε πλήρη οθόνη και σε Firefox και Safari, και τη νύχτα μια ειδοποίηση που απαντά στο δικό σου κλικ φαίνεται όσο χρησιμοποιείς το orOS.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.34.00: Υγεία συστήματος στις Ρυθμίσεις: Οι Ρυθμίσεις › Σύστημα ανοίγουν τώρα με μία γραμμή για καθετί από το οποίο εξαρτάται εδώ το orOS (χώρος, συγχρονισμός, αντίγραφα, ανεβάσματα, σύνδεση του Claude, μνήμη, σφάλματα), με μια χρωματιστή κουκκίδα… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
