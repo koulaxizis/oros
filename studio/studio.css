@@ -1417,7 +1417,6 @@ html.pk-open, html.pk-open body { overflow: hidden; }
 .pk-chain { min-height: 28px; display: flex; flex-wrap: wrap; gap: 6px; }
 .pk-link { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 13px; }
 .pk-link.empty { background: var(--panel-bg); color: inherit; opacity: .7; }
-<<<<<<< HEAD
 /* POCKET-1 C1, C2: NULL Changes in the Keys tab: chord pads, lead pads lit on the chord's notes */
 .pk-wrapline { flex-wrap: wrap; align-items: center; }
 .pk-chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -1436,7 +1435,6 @@ html.pk-open, html.pk-open body { overflow: hidden; }
 .pk-knob .pk-val { min-width: 0; color: var(--text-dim); }
 @media (min-width: 700px) { .pk-knobs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pk-knob .pk-range { flex: none; width: 100%; min-height: 36px; }
-=======
 /* POCKET-1 P5: tablets and phones held sideways. Wide and landscape: the pattern row, tabs and
    transport go in a side column; the pads take the rest, as wide as it is and as tall as the height allows. */
 @media (orientation: landscape) and (min-width: 640px) {
@@ -1461,4 +1459,3 @@ html.pk-open, html.pk-open body { overflow: hidden; }
   .pk-pad, .pk-step { font-size: 15px; padding: 12px; }
   .pk-pads, .pk-big { gap: 14px; }
 }
->>>>>>> origin/main
