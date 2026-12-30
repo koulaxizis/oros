@@ -17213,3 +17213,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.56.01 — Dashboard Village view: scrolls on phones, toolbar stays (VIL-SCROLL) (#1748)
 - **Changes:** VIL-SCROLL (Chris's Android test after #1731): `.sk-vil` is a flex child that scrolls (`flex: 1; min-height: 0; overflow-y: auto`) like `#main`; vskin.js redraws keep the box's own scrollTop, a room opens at the box's top, room detail uses `scrollIntoView({block: "nearest"})`; skin.js resets page scroll on a view switch. Test `tests/today-vskin.test.js` VIL-SCROLL.
 - **Not tested:** a real Android phone (touch scroll), Safari.
+
+### 2026-12-30 — orOS 11.56.02 — AI usage: set up Claude Code's status line from Settings (AIQ-1 wave 4) (#1738)
+- **Changes:** AIQ-1 wave 4: settings card asks the launcher (`/__oros/ai-usage/claude/setup`, GET with `X-Oros-AI: 1`, same origin; POST only in state `none`), states ours/added/none/other/error, an older launcher (404) asks to update. Needs oros-portable #83 (released). Test `tests/aiquota.test.js`; real shell with a mock launcher.
+- **Not tested:** a real launcher with Claude Code on a PC, a real phone, Safari.
