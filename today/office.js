@@ -706,13 +706,51 @@
   var IDS = ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules", "finplan", "glwing"];
   var MARKS_KEY = "oros-today-office";
   var ui = { tab: "dec", open: "", form: "", draft: "", project: "", unconf: false, po: "", rp: "" };
-  function marksRead() { try { return cleanMarks(JSON.parse(localStorage.getItem(MARKS_KEY) || "null")); } catch (e) { return cleanMarks(null); } }
+  // BR-TODAY-96: done and snooze follow the person to every device
+  // (the synced "today" slice, host.marks / host.setMarks, each item on
+  // its own, newest wins). This device's marks from before go up once
+  // (MARKS_UP); after that the slice is what counts, so a mark taken
+  // back on another device does not come back from here. The day's
+  // reminder (remind) stays on this device.
+  var MARKS_UP = "oros-today-office-up";
+  function syncHost() {
+    try { var p = root.parent, h = p && p !== root ? p.orosToday : null; return h && typeof h.marks === "function" && typeof h.setMarks === "function" ? h : null; } catch (e) { return null; }
+  }
+  function localMarks() { try { return cleanMarks(JSON.parse(localStorage.getItem(MARKS_KEY) || "null")); } catch (e) { return cleanMarks(null); } }
+  function marksRead() {
+    var loc = localMarks(), H = syncHost();
+    if (!H) return loc;
+    var up = false;
+    try { up = localStorage.getItem(MARKS_UP) === "1"; } catch (e) { up = true; }
+    if (!up) {
+      var ok = false;
+      try { ok = H.setMarks(mergedUp(H.marks(), loc)); } catch (e) { ok = false; }
+      if (ok) { try { localStorage.setItem(MARKS_UP, "1"); } catch (e) {} }
+      else return loc;
+    }
+    var sy;
+    try { sy = H.marks(); } catch (e) { return loc; }
+    var m = cleanMarks({ done: sy.done, snooze: sy.snooze });
+    m.remind = loc.remind;
+    return m;
+  }
+  // The first upload: what the slice has, plus this device's own.
+  function mergedUp(sy, loc) {
+    var out = { done: {}, snooze: {} };
+    ["done", "snooze"].forEach(function (f) {
+      Object.keys((sy && sy[f]) || {}).forEach(function (k) { out[f][k] = sy[f][k]; });
+      Object.keys(loc[f]).forEach(function (k) { if (out[f][k] === undefined) out[f][k] = loc[f][k]; });
+    });
+    return out;
+  }
   function marksWrite(m) {
     var now = Date.now();
     Object.keys(m.snooze).forEach(function (k) { if (m.snooze[k] <= now) delete m.snooze[k]; });
     var dk = Object.keys(m.done);
     if (dk.length > 300) dk.slice(0, dk.length - 300).forEach(function (k) { delete m.done[k]; });
     try { localStorage.setItem(MARKS_KEY, JSON.stringify(m)); } catch (e) {}
+    var H = syncHost();
+    if (H) { try { H.setMarks({ done: m.done, snooze: m.snooze }); } catch (e) {} }
   }
   // P21 «what you use»: a card used (a tap or a key inside it) counts once a day.
   var USE_KEY = "oros-today-use";

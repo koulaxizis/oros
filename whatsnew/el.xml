@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.53.00: Πίνακας: τα σημάδια και οι ρυθμίσεις του Χωριού σε κάθε συσκευή</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.53.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: τα σημάδια και οι ρυθμίσεις του Χωριού σε κάθε συσκευή.&lt;/b&gt; Τα Έγινε, Το είδα και Όχι τώρα στην ουρά, και οι ρυθμίσεις του Χωριού, ταξιδεύουν πλέον με τον συγχρονισμό σε όλες τις συσκευές σου.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.53.00: Πίνακας: τα σημάδια και οι ρυθμίσεις του Χωριού σε κάθε συσκευή: Τα Έγινε, Το είδα και Όχι τώρα στην ουρά, και οι ρυθμίσεις του Χωριού, ταξιδεύουν πλέον με τον συγχρονισμό σε όλες τις συσκευές σου. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.52.00: Αυτοματισμοί: κάθε ειδοποίηση ανοίγει όταν την πατάς</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.52.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τα νέα των εκδόσεων ακολουθούν μόνα τους.&lt;/b&gt; Κάθε νέος γύρος εκδόσεων του orOS έχει πια τα νέα του στα αγγλικά και στα ελληνικά, περιμένει μέχρι κάθε κομμάτι να έχει τις σημειώσεις έκδοσής του και, μόλις βγει, δίνει τα νέα για το Updates feed του koulaxizis.gr.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.30.02: Τα νέα των εκδόσεων ακολουθούν μόνα τους: Κάθε νέος γύρος εκδόσεων του orOS έχει πια τα νέα του στα αγγλικά και στα ελληνικά, περιμένει μέχρι κάθε κομμάτι να έχει τις σημειώσεις έκδοσής του και, μόλις βγει, δίνει τα νέα για το Updates feed… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.30.01: Στο παρασκήνιο: λιγότερα χειροκίνητα βήματα</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.30.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Στο παρασκήνιο: λιγότερα χειροκίνητα βήματα.&lt;/b&gt; Οι νέες εκδόσεις αριθμούνται και καταγράφονται πλέον αυτόματα, τη σειρά των αλλαγών που περιμένουν την κρατά το GitHub, ο ζωντανός ιστότοπος ελέγχεται μετά από κάθε αλλαγή, και ένα τεστ που αποτυγχάνει κατά τύχη τρέχει άλλη μία φορά. Στις εφαρμογές δεν αλλάζει τίποτα.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.30.01: Στο παρασκήνιο: λιγότερα χειροκίνητα βήματα: Οι νέες εκδόσεις αριθμούνται και καταγράφονται πλέον αυτόματα, τη σειρά των αλλαγών που περιμένουν την κρατά το GitHub, ο ζωντανός ιστότοπος ελέγχεται μετά από κάθε αλλαγή, και ένα τεστ που… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

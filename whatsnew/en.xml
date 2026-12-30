@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.53.00: Dashboard: your marks and Village settings on every device</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.53.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: your marks and Village settings on every device.&lt;/b&gt; Done, Seen and Not now in the queue, and the Village's settings, now travel with your sync to all your devices.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.52.00: Automations: every notice opens when you tap it</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.52.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.02</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Release news follows by itself.&lt;/b&gt; Every new round of orOS releases now carries its news in English and Greek, waits until each part has its release notes, and hands the news on for the koulaxizis.gr Updates feed once it is out.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.30.01: Behind the scenes: fewer manual steps</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Behind the scenes: fewer manual steps.&lt;/b&gt; New versions are now numbered and noted automatically, the order of waiting changes is kept by GitHub, the live site is checked after every change, and a test that fails by chance runs once more. Nothing changes in the apps.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
