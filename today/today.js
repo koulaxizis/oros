@@ -1715,10 +1715,26 @@
   // The Village (today/vskin.js) is another look of this board: it asks
   // for the same cards by id, drawn by the same code from the same data,
   // so every feature exists once. Nothing here is the Village's own.
-  function skinCards(ids) {
+  // HM-FILT: keep(row) (the Village house's own rules) leaves rows out
+  // of the line groups those cards are drawn from; nothing is changed.
+  function keepGroups(g, keep) {
+    var o = {};
+    function ok(r) { try { return keep(r) !== false; } catch (e) { return true; } }
+    Object.keys(g || {}).forEach(function (k) {
+      var v = g[k];
+      if (!Array.isArray(v)) { o[k] = v; return; }
+      o[k] = v.map(function (x) {
+        return x && Array.isArray(x.rows) ? { day: x.day, rows: x.rows.filter(ok) } : x;
+      }).filter(function (x) { return !(x && Array.isArray(x.rows)) || x.rows.length; });
+      o[k] = o[k].filter(function (x) { return !x || Array.isArray(x.rows) || typeof x.title !== "string" || ok(x); });
+    });
+    return o;
+  }
+  function skinCards(ids, keep) {
     var res = last, out = {};
     if (!res || !Array.isArray(ids)) return out;
     ids = ids.filter(function (id) { return typeof id === "string" && L.WIDGETS[id]; });
+    if (typeof keep === "function") res = Object.assign({}, res, { groups: keepGroups(res.groups, keep) });
     var parts = L.partsInTab(L.distribute(res.groups, ids), "all", areaOf);
     ids.forEach(function (id) {
       var W = L.WIDGETS[id], it = { id: id, size: W.sizes.indexOf("L") >= 0 ? "L" : W.def };
