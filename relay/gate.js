@@ -184,6 +184,21 @@ export const TOOLS = [
     annotations: { readOnlyHint: true }
   },
   {
+    // DOCS-ASK E3 (Chris 2026-12-27; Mail thread OK 21:04Z): read only, only with an open orOS
+    name: "doc_passages",
+    description: "Finds the passages of the owner's documents (Files › Archive: contracts, insurance policies, warranties, receipts, bills) that answer a question, each with its document, page number and a ref that opens the PDF at that page. Use it for what a document says (terms, deadlines, cover, amounts); search_data only finds a document's details. Answer only from the passages; after each claim put its number and page, e.g. [2, p. 4]. If they do not answer, say so; never guess. Private and Sensitive documents are never searched. Needs Files allowed and an open orOS (it is never answered from the copy and never waits).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", maxLength: 500, description: "The question or its key words, in the language the documents are probably written in." },
+        max: { type: "integer", minimum: 1, maximum: 20, description: "At most this many passages (default 8; at most 12 come back)." }
+      },
+      required: ["query"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: true }
+  },
+  {
     name: "search_data",
     description: "Searches the allowed orOS apps (the same search as the orOS menu). Returns matching items with their app, id, title, date, text and, for apps Claude may change, a ref (r1, r2…) that change_item and the other change tools take.",
     inputSchema: {
@@ -1425,6 +1440,8 @@ export function neverIn(args) {
   const ids = [].concat(typeof a.app === "string" ? [a.app] : [], Array.isArray(a.apps) ? a.apps : []);
   return ids.some((x) => NEVER_APPS.indexOf(String(x).toLowerCase()) >= 0);
 }
+// DOCS-ASK E3: doc_passages only while an orOS device is open (no copy, no queue)
+export const DOCS_CLOSED = "orOS is closed: passages of the owner's documents are read only on an open orOS (the documents' texts are never in the copy), so nothing was read and nothing waits. search_data finds a document's details in the copy. Ask the owner to open orOS, or try again later.";
 // MAIL-GATE M3: Mail is read only while an orOS device is open (no copy, no queue)
 export const MAIL_CLOSED = "Mail is read only while an orOS device is open (for example the owner's computer with orOS in the tray): it is never in the copy Claude reads while orOS is closed, and nothing waits. Nothing was read. Ask the owner to open orOS, or try again later.";
 export function mailClosed(name, args) {
@@ -1437,7 +1454,7 @@ export function mailClosed(name, args) {
 // The device tools whose changes wait in the queue by item refs.
 export const REF_QUEUED = ["change_item", "link_items", "link_contact"];
 // BK-AO: relay change tools that never wait for orOS to open (closedCall refuses them)
-export const LIVE_ONLY = ["budget_refresh", "mail_attachment", "portal_push", "newsletter_subscribers"];   // NL-SUBS: subscriber addresses never wait at the relay   // KB-PORTAL: the portal list is made and sent on a device
+export const LIVE_ONLY = ["budget_refresh", "mail_attachment", "portal_push", "newsletter_subscribers", "doc_passages"];   // DOCS-ASK E3: document passages only from an open device   // NL-SUBS: subscriber addresses never wait at the relay   // KB-PORTAL: the portal list is made and sent on a device
 // MAIL-GATE A1 (Mail thread review of #1442): save_to is checked here too,
 // as studio_stems' out (#1430), not only on the device. → "" | why not
 export function mailSaveTo(args) {
@@ -1784,6 +1801,7 @@ export function pendApp(n, a, byRef) {
   if (n === "newsletter_groups" || n === "newsletter_subscribers" || n === "newsletter_series" || n === "newsletter_issues") return "newsletter";   // NL-GROUPS, NL-SUBS
   if (n === "publish_link_kanban") return "publish";   // KB-LINK2
   if (/^files_/.test(n)) return "files";
+  if (n === "doc_passages") return "files";            // DOCS-ASK E3
   if (FOLDER_ASKS.indexOf(n) >= 0) return "files";     // FOLDER-WAIT: a folder question is about the owner's files
   if (SCREEN_TOOLS[n]) return SCREEN_TOOLS[n];         // GATE-SCREEN: Layout's own tools…
   if (n === "edit_in_app") return typeof o.app === "string" ? o.app.toLowerCase() : "";
@@ -2368,7 +2386,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["studio_export", "newsletter_series", "newsletter_issues", "budget_plan", "newsletter_subscribers", "transcribe", "publish_link_kanban", "portal_push"];   // SX3: studio_export pushed newsletter_groups out   // NL-TOOLS pushed budget_month and budget_rules out (gate_tools still lists them)   // YP-1 pushed stock_count (9.84) out;   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
+export const NEW_TOOLS = ["doc_passages", "studio_export", "newsletter_series", "newsletter_issues", "budget_plan", "newsletter_subscribers", "transcribe", "publish_link_kanban"];   // DOCS-ASK E3: doc_passages pushed portal_push out   // SX3: studio_export pushed newsletter_groups out   // NL-TOOLS pushed budget_month and budget_rules out (gate_tools still lists them)   // YP-1 pushed stock_count (9.84) out;   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -3182,7 +3200,8 @@ export function queueFor(q, now, ver, th) {
 // The orOS a queued change needs at least (verNum), 0 = any.
 // NL-TOOLS: the orOS version that answers newsletter_series / newsletter_issues (10.87.00)
 const NL_TOOLS_MV = 108700;
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, newsletter_series: NL_TOOLS_MV, newsletter_issues: NL_TOOLS_MV, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+export const DOCS_ASK_MV = 115800;             // DOCS-ASK E3: the orOS that answers doc_passages (11.58.00)
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, newsletter_series: NL_TOOLS_MV, newsletter_issues: NL_TOOLS_MV, publish_link_kanban: 103900, portal_push: 103900, doc_passages: DOCS_ASK_MV };   // DOCS-ASK E3   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const UPREP_MV = 111300;                // GATE-UPREP: the orOS whose files_write replaces a file with an upload (11.13.00)
 export const CONV_MV = 113800;                 // IMG-CONV: the orOS whose files_write converts a picture (from) (11.38.00)
@@ -4527,6 +4546,8 @@ export class GateBox {
     if (name === "budget_refresh") return { ok: false, c: "orOS is closed: the banks can be read only from an open device (the bank key stays there), so nothing was read and nothing waits. When orOS opens, Budget reads the banks by itself (Budget › More › Banks › Automatic updates). Use budget_lines for what is in the copy." };
     // MAIL-GATE M3 (Chris 2026-12-08, card «Μόνο με ανοιχτό orOS»): Mail is never in the copy and nothing of it waits
     if (mailClosed(name, args)) return { ok: false, c: MAIL_CLOSED };
+    // DOCS-ASK E3: document passages are read only on an open device, never from the copy, never queued
+    if (name === "doc_passages") return { ok: false, c: DOCS_CLOSED };
     if (name === "files_list" || name === "files_read") return await this.closedFiles(name, args, kRaw);
     if (FILE_CHANGE[name]) return await this.closedFileChange(name, args, kRaw, now, qidWant);
     if (!kRaw) return { ok: false, c: "orOS is closed and there is no copy Claude may read yet. Ask the owner to open orOS once on a device with the gate on." };

@@ -46,14 +46,31 @@
       });
     return netP;
   }
+  // RELAY-ASK (Chris 2026-12-27): without a relay of one's own, a
+  // catalog the browser cannot read goes through orOS's shared relay
+  // once the shell's one question for its server got a yes
+  // (orosRelay.ask, kept on this device; Sensitive work answers no).
+  // Catalogs are opened only by hand, so it may ask.
+  function sharedRelay(url) {
+    var R = null;
+    try { var w = window.parent; R = w && w !== window && w.orosRelay && typeof w.orosRelay.ask === "function" ? w.orosRelay : null; } catch (e) {}
+    if (!R || R.mine()) return Promise.resolve("");
+    return R.ask(url, { read: true }).then(function (yes) { return yes ? R.url() : ""; }, function () { return ""; });
+  }
   // GET → { status, url, type, bytes } straight, else through the relay.
   function getBytes(url, opts) {
     return net().then(function (F) {
       if (navigator.onLine === false) throw { code: "offline" };
       return F.direct(url, opts).then(function (r) { r.via = "direct"; return r; }, function (e) {
         if (!e || e.code !== "cors") throw e;
-        if (!F.relayAvailable()) throw { code: "norelay" };
-        return F.relay([{ url: url }], opts).then(function (list) {
+        var rel = F.relayAvailable() ? Promise.resolve(opts) : sharedRelay(url).then(function (u) {
+          if (!u || !F.relayAvailable({ relay: u })) throw { code: "norelay" };
+          var o = {};
+          Object.keys(opts || {}).forEach(function (k) { o[k] = opts[k]; });
+          o.relay = u;
+          return o;
+        });
+        return rel.then(function (o) { return F.relay([{ url: url }], o); }).then(function (list) {
           var r = list[0];
           if (!r || r.err) throw { code: r && r.err === "too-big" ? "relayBig" : (r && r.err) || "relay" };
           r.via = "relay";

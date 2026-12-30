@@ -14,13 +14,15 @@
 
   var PROVIDER = {
     id: "files",
-    keys: [KEY],
+    keys: [KEY, "oros-garage-data"],
     collect: function (ctx) {
       var D = root.OrosDocsDue, raw = ctx.readJSON(KEY);
       if (!D || !raw || !Array.isArray(raw.docs) || !raw.docs.length) return [];
       var out = [];
-      D.alerts(raw, ctx.today).forEach(function (a) {
-        if (a.kind === "ex") {
+      // DOCS-ASK E4: notice deadlines are dated tasks like expiries; an
+      // expiry Garage already shows (linked renewal, same date) stays out.
+      D.alerts(raw, ctx.today, { garage: ctx.readJSON("oros-garage-data") }).forEach(function (a) {
+        if (a.kind === "ex" || a.kind === "nt") {
           if (a.left > ctx.horizon) return;
           out.push({ id: a.key, due: a.date, title: D.alertLine(a, raw, ctx.lang), kind: "task", target: { doc: a.id } });
         } else {

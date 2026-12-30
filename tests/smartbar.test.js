@@ -971,3 +971,24 @@ test("ISL-3: less transparency makes the islands solid in the islands look only"
   assert.ok(rule[0].includes("#sb-isl > i"));
   assert.ok(src.indexOf(rule[0]) > src.indexOf('#oros-bar #sb-zone-c:not([hidden]) {'));
 });
+
+test("CENTRE-FIT: the island and the centre zone keep both sides clear of the centre", () => {
+  // nothing at the centre: the old rule (both sides plus 4 px)
+  assert.strictEqual(M.centreFits(1000, 600, 390, 0, 8), true);
+  assert.strictEqual(M.centreFits(1000, 600, 400, 0, 8), false);
+  // the island at the centre: the long left side may not run under it
+  assert.strictEqual(M.centreFits(1896, 1100, 600, M.ISLAND_MIN, M.CENTRE_GAP), false);
+  assert.strictEqual(M.centreFits(1896, 700, 600, M.ISLAND_MIN, M.CENTRE_GAP), true);
+  assert.strictEqual(M.centreFits(1000, 392, 392, 200, 8), true);
+  assert.strictEqual(M.centreFits(1000, 393, 100, 200, 8), false);
+  // the room the island may take: twice the free side nearest the centre
+  assert.strictEqual(M.centreRoom(1000, 392, 100, 8), 200);
+  assert.strictEqual(M.centreRoom(1000, 100, 100, 8), 784);
+  assert.strictEqual(M.centreRoom(100, 90, 90, 8), 0);
+  // the shell measures through them and the island's width follows the room
+  const shell = read("shell.js"), sb = read("smartbar.js");
+  assert.match(shell, /M\.centreFits\(avail\(\), lw, rw, need, gap\)/);
+  assert.match(shell, /SB\.centreRoom\(M\.centreRoom\(/);
+  assert.match(sb, /max-width: min\(34vw, 420px, var\(--sbi-room, 420px\)\)/);
+  assert.match(sb, /islEl\.hidden = !show; call\(function \(\) \{ host\.fit\(\); \}\)/);
+});

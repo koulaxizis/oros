@@ -167,3 +167,19 @@ test("Files search provider: a tag name finds its files; the Assistant and Gate 
   assert.match(read("gate/gate.js"), /also show their tag names/);
   delete global.OrosDocsDue; delete global.orosFS;
 });
+
+// DOCS-ASK E2: «Sensitive» keeps a document out of the universal search
+// (and so the Assistant and orOS Gate), title, details and text alike.
+test("a sensitive document is left out of search hits; its text is not even read", () => {
+  const raw = { v: 1, docs: [
+    { id: "d-s", m: 5, p: "/internal/Documents/lease.pdf", t: "Lease", tg: [], ln: [], x: { sn: 1, tx: { at: 5, n: 10 } } },
+    { id: "d-o", m: 5, p: "/internal/Documents/other.pdf", t: "Other", tg: [], ln: [], x: { tx: { at: 5, n: 10 } } }
+  ], types: [], tags: [], corr: [], tombs: {} };
+  const asked = [];
+  const hits = D.searchHits(raw, "en", (id) => { asked.push(id); return "text"; });
+  assert.deepEqual(hits.map((h) => h.title || h.name || h.text).some((x) => /Lease/.test(String(x))), false);
+  assert.ok(!asked.includes("d-s"));
+  assert.equal(D.isSensitive(raw.docs[0]), true);
+  const src = fs.readFileSync(path.join(__dirname, "..", "files/search.js"), "utf8");
+  assert.match(src, /!\(D\.isSensitive && D\.isSensitive\(d\)\)/);
+});

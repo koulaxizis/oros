@@ -1287,3 +1287,16 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .ct-w .rt-k { color: var(--text-dim); }
 .ct-w .rt-v { font-weight: 600; text-align: end; }
 .ct-w .ct-since { margin: 0 12px 8px; }
+/* BR-TODAY-93: the «new since your last visit» glow (P26), stillness (P30), the Village view (P35) */
+.of-w .of-new > .rs-n { box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft); animation: of-glow 2.4s ease-out 1; }
+@keyframes of-glow { from { box-shadow: inset 3px 0 0 var(--accent), 0 0 0 3px var(--accent-soft); } to { box-shadow: inset 3px 0 0 var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .of-w .of-new > .rs-n { animation: none; } }
+html.td-still *, html.td-still *::before, html.td-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.sk-times { display: flex; flex-wrap: wrap; gap: 12px; }
+.sk-times input { margin-left: 4px; }
+/* VIL-SCROLL: body does not scroll (100dvh, overflow hidden); the Village
+   is the scroller, as #main is for the Dashboard, so the toolbar stays. */
+.sk-vil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.sk-vil > .more { margin: 12px; }
+.sk-view { font-size: 1.05rem; line-height: 1; }
+.of-w .of-env { margin-top: 0; }

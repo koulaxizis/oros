@@ -580,6 +580,12 @@
       body.push(mono);
     }
     else if (kind === "median") slider("r", t("f.radius"), 1, 1, 10);
+    else if (kind === "denoise") {
+      slider("lum", t("flt.dnLum"), 40, 0, 100);
+      slider("col", t("flt.dnCol"), 50, 0, 100);
+      slider("detail", t("flt.dnDetail"), 30, 0, 100);
+      body.push(hint(t("hint.denoise")));
+    }
     else if (kind === "pixelate") slider("s", t("flt.cell"), 10, 2, 200);
     else if (kind === "emboss") { slider("a", t("flt.angle"), 135, -180, 180); slider("h", t("flt.height"), 3, 1, 10); slider("amt", t("flt.amountPct"), 100, 1, 500); }
     else if (kind === "vignette") { slider("amt", t("flt.amountVig"), -50, -100, 100); slider("size", t("flt.size"), 50, 0, 100); }
@@ -1166,9 +1172,9 @@
       { id: "resize", k: "Ctrl+Alt+I", run: resizeDialog, on: has },
       { id: "canvas", k: "Ctrl+Alt+C", run: canvasDialog, on: has },
       { id: "enlarge", run: function () { PL.enlargeTool().then(function (E) { E.open(); }, function () { PL.toast(t("msg.upFail", { why: t("subject.noLoader") })); }); }, on: has },
-      { id: "aiPicture", run: aiPictureDialog, on: has },
-      { id: "aiFill", run: aiFillDialog, on: hasSel },
-      { id: "aiExpand", run: aiExpandDialog, on: has },
+      { id: "aiPicture", run: aiPictureDialog, on: has, ai: true },
+      { id: "aiFill", run: aiFillDialog, on: hasSel, ai: true },
+      { id: "aiExpand", run: aiExpandDialog, on: has, ai: true },
       "-",
       { id: "rotCw", run: function () { ops().rotateImage(1); }, on: has },
       { id: "rotCcw", run: function () { ops().rotateImage(3); }, on: has },
@@ -1251,6 +1257,7 @@
       "-",
       { id: "fUnsharp", run: function () { adjustDialog("unsharp"); }, on: has },
       "-",
+      { id: "fDenoise", run: function () { adjustDialog("denoise"); }, on: has },
       { id: "fNoise", run: function () { adjustDialog("noise"); }, on: has },
       { id: "fMedian", run: function () { adjustDialog("median"); }, on: has },
       "-",
@@ -1304,7 +1311,7 @@
     list.setAttribute("role", "menu");
     m.items.forEach(function (it) {
       if (it === "-") { list.appendChild(el("hr")); return; }
-      var b = el("button", "menu-item");
+      var b = el("button", "menu-item" + (it.ai ? " oros-ai" : ""));   // NOAI-1: «No AI» hides it
       b.type = "button"; b.setAttribute("role", it.checked ? "menuitemcheckbox" : "menuitem");
       if (it.checked) {
         var on = !!it.checked();
