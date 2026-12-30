@@ -52,8 +52,8 @@ import javax.net.ssl.X509TrustManager;
 
 /**
  * Files nearby on the phone (ΑΥΤ-7 wave 3, NEAR-A): LocalSend protocol v2
- * (https://github.com/localsend/protocol), the same as orOS Bridge 0.19
- * (oros-bridge DESIGN decision 26), so the phone sends to and receives
+ * (https://github.com/localsend/protocol), the same as orOS Bridge 0.20
+ * (oros-bridge DESIGN decision 27), so the phone sends to and receives
  * from LocalSend on any system, orOS Bridge computers included, on the
  * same Wi-Fi, with no internet or account.
  *
