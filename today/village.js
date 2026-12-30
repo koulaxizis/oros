@@ -181,9 +181,13 @@
     }).filter(function (x) { return x.title && x.date; });
     // GL-ROLES-1: roles, office/glarolykoi.json only; fixed ids, each once.
     var seenRole = {};
-    out.roles = o.project !== "glarolykoi" ? [] : list(o.roles, 30).map(function (x) {
+    // ROLES-ANY-1 (CONTRACT-v1 2026-12-27): any office file may list roles;
+    // office/glarolykoi.json keeps the 22 fixed ids, the others take ids
+    // of [a-z0-9-]{2,32}, each once per file.
+    var gl = o.project === "glarolykoi";
+    out.roles = list(o.roles, 30).map(function (x) {
       var id = typeof x.id === "string" ? x.id : "", st = ["wait", "work", "done", "off"].indexOf(x.state) >= 0 ? x.state : "";
-      if (GL_ROLES.indexOf(id) < 0 || !st || seenRole[id]) return null;
+      if ((gl ? GL_ROLES.indexOf(id) < 0 : !/^[a-z0-9-]{2,32}$/.test(id)) || !st || seenRole[id]) return null;
       seenRole[id] = true;
       return { id: id, name: plain(x.name, 60) || id, state: st, kind: st === "wait" && KINDS.indexOf(x.kind) >= 0 ? x.kind : "",
                minutes: typeof x.minutes === "number" && x.minutes >= 1 && x.minutes <= 600 ? Math.round(x.minutes) : 0,

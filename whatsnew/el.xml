@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.51.00: Πίνακας: το Χωριό είναι μια όψη του Πίνακα</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.51.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: το Χωριό είναι μια όψη του Πίνακα.&lt;/b&gt; Άλλαξέ το από την Προβολή στις Ρυθμίσεις ή με το κουμπί 🏘: οι ίδιες κάρτες, ζωγραφισμένες ως χωριό με κτίρια, εποχές, το ρολόι της πλατείας και την πτέρυγα της επιχείρησής σου.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.51.00: Πίνακας: το Χωριό είναι μια όψη του Πίνακα: Άλλαξέ το από την Προβολή στις Ρυθμίσεις ή με το κουμπί 🏘: οι ίδιες κάρτες, ζωγραφισμένες ως χωριό με κτίρια, εποχές, το ρολόι της πλατείας και την πτέρυγα της επιχείρησής σου. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.50.01: Μπάρα: οι κάρτες δεν κρύβονται πίσω από τη μουσική</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.50.01</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ισχυρός κωδικός στις εγγραφές.&lt;/b&gt; Με το πρόσθετο orOS 2.6 για Chrome, Edge, Brave και Firefox, ένα κλικ στο πεδίο κωδικού μιας φόρμας εγγραφής ή αλλαγής κωδικού προτείνει &lt;code&gt;Χρήση ισχυρού κωδικού&lt;/code&gt; (20 γράμματα, ψηφία και σύμβολα, που φτιάχνονται στον υπολογιστή σου· το &lt;code&gt;↻&lt;/code&gt; δείχνει άλλον). Διάλεξέ τον και μπαίνει στο πεδίο κωδικού και στο πεδίο επιβεβαίωσης. Αφού στείλεις τη φόρμα, το πρόσθετο ρωτά &lt;code&gt;Αποθήκευση του λογαριασμού για το … στους Κωδικούς του orOS;&lt;/code&gt;· το &lt;code&gt;Αποθήκευση&lt;/code&gt; τον ανοίγει στους Κωδικούς, όπου πατάς Αποθήκευση. Σε κινητό Android, η αυτόματη συμπλήρωση προτείνει πρώτα τον ίδιο ισχυρό κωδικό στις φόρμες εγγραφής και μετά το Android ρωτά αν θα τον αποθηκεύσεις.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.30.00: Ισχυρός κωδικός στις εγγραφές: Με το πρόσθετο orOS 2.6 για Chrome, Edge, Brave και Firefox, ένα κλικ στο πεδίο κωδικού μιας φόρμας εγγραφής ή αλλαγής κωδικού προτείνει «Χρήση ισχυρού κωδικού» (20 γράμματα, ψηφία και σύμβολα, που φτιάχνονται… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.29.00: Cloudflare Workers AI στον Βοηθό</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.29.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Cloudflare Workers AI στον Βοηθό.&lt;/b&gt; Μια νέα δωρεάν υπηρεσία στον δικό σου λογαριασμό Cloudflare, με δωρεάν ημερήσια ποσότητα: βάλε το &lt;code&gt;Account ID του Cloudflare&lt;/code&gt; και ένα token που μπορεί μόνο να χρησιμοποιεί το Workers AI, και διάλεξε μοντέλο (προεπιλογή το Mistral Small 3.1). Το Cloudflare δεν απαντά σε ιστοσελίδες, γι' αυτό κάθε μήνυμα περνά από το relay του orOS, που το προωθεί και δεν κρατά τίποτα· με την Ευαίσθητη εργασία ανοιχτή δεν χρησιμοποιείται. Κάνει και ρουτίνες, για ό,τι δεν είναι προσωπικό. Δες [Βοηθός](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.29.00: Cloudflare Workers AI στον Βοηθό: Μια νέα δωρεάν υπηρεσία στον δικό σου λογαριασμό Cloudflare, με δωρεάν ημερήσια ποσότητα: βάλε το «Account ID του Cloudflare» και ένα token που μπορεί μόνο να χρησιμοποιεί το Workers AI, και διάλεξε μοντέλο… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
