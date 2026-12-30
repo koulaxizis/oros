@@ -9,6 +9,20 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.56.00: Notices become tasks, wherever you want them</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Notices become tasks, wherever you want them.&lt;/b&gt; A ⋯ button on every notice makes a To-Do task, a note, a Kanban card or a Calendar event, sends it to Claude or opens its Claude thread. In Automations, «Where tasks go» chooses To-Do, a Kanban board or a note, and 24 ready-made rules turn the reminders of your apps into tasks.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.55.00: Dashboard and Village: every row opens what it is about</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.55.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard and Village: every row opens what it is about.&lt;/b&gt; Its Claude thread, the order on your shop's site, an orOS item or a file; in Orders to send, tap an order to handle it on the site.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.54.00: Village: the staff, your business roles and imported settings</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.54.00</guid>
@@ -203,20 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.33.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Room for all your app data.&lt;/b&gt; Every app now keeps its data in this device's database instead of the small shared browser storage, so it can no longer fill up. Before anything moved, a copy was kept for 30 days: Settings › Device lets you download it. A save made just before a reload is no longer lost.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.32.00: Data safety</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.32.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Data safety.&lt;/b&gt; When more than 50 files (or a fifth of a folder) would be deleted in one sync, orOS now waits and shows the list in Settings › Sync, with “Keep the files” and “Delete them”. A disk whose download keeps failing no longer sends its old copies up, and if an app's sync stops working you get a notice instead of silent loss.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.31.00: Files: Space remembers</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.31.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Files: Space remembers.&lt;/b&gt; After a scan, the next one says how much each place grew since, and &lt;code&gt;Clean&lt;/code&gt; shows the free space before and after. See [Files](help:a/files).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Files: tidy names, a Small folder, SHA256SUMS.&lt;/b&gt; &lt;code&gt;Rename all&lt;/code&gt; can turn spaces into dashes, drop accents and write Greek in Latin letters; &lt;code&gt;Make smaller&lt;/code&gt; can put the copies in a new &lt;code&gt;Small&lt;/code&gt; folder; a folder can get a &lt;code&gt;SHA256SUMS&lt;/code&gt; file, and such a file can be checked.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Screen Capture: Text and Steps.&lt;/b&gt; Write words on a screenshot, or tap places in order to number them 1, 2, 3. See [Screen Capture](help:a/capture).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Time: what you work on.&lt;/b&gt; Pomodoro has &lt;code&gt;What I am working on&lt;/code&gt;, which names the Timesheet entry, and seven bars for this week's sessions.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Breaks only in working hours.&lt;/b&gt; Eye and stand-up reminders can keep to the hours and days you choose (Settings › Screen time).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Small helpers.&lt;/b&gt; Clipboard history pastes with keys 1–9; Pick a colour shows five shades; Keep awake can work only on the charger; QR reads a picture you drop on it; Settings › System opens a problem report on GitHub with the version and browser filled in; the Computer card shows the battery's health and charge cycles (orOS Portable and orOS USB).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

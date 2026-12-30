@@ -216,6 +216,15 @@
                      "hideNotes", "keepNotes", "secretWords", "famWords"];
   var HOUSE_TEXT = { name: null, ownDay: /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, sign: null, activityFile: null, quietFrom: /^([01]\d|2[0-3]):[0-5]\d$/, quietTo: /^([01]\d|2[0-3]):[0-5]\d$/ };
   function plainText(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : ""; }
+  // «My sites»: a typed list → plain host names, at most 20
+  function hostList(v) {
+    var out = [];
+    String(v || "").split(/[\s,;]+/).forEach(function (w) {
+      var h = w.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[\/?#].*$/, "").replace(/^www\./, "");
+      if (/^(?=.{3,80}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h) && out.indexOf(h) < 0 && out.length < 20) out.push(h);
+    });
+    return out;
+  }
   function parseExport(text) {
     var o;
     if (typeof text !== "string" || !text.trim() || text.length > 500000) return { ok: false, why: "empty" };
@@ -267,7 +276,7 @@
     hall: ["hall", "rules"]
   };
   var core = { VERSION: VERSION, KEY: KEY, hm: hm, easter: easter, holidays: holidays, parts: parts, seasonOf: seasonOf, nightOf: nightOf,
-               clean: clean, bizName: bizName, clock: clock, lookOf: lookOf, figure: figure, parseExport: parseExport, HOUSE_LISTS: HOUSE_LISTS, staffState: staffState, bizOffice: bizOffice, roleLink: roleLink, STAFF: STAFF, badges: badges, wings: wings, PLACES: PLACES, ROOMS: ROOMS };
+               clean: clean, bizName: bizName, clock: clock, lookOf: lookOf, figure: figure, parseExport: parseExport, hostList: hostList, HOUSE_LISTS: HOUSE_LISTS, staffState: staffState, bizOffice: bizOffice, roleLink: roleLink, STAFF: STAFF, badges: badges, wings: wings, PLACES: PLACES, ROOMS: ROOMS };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   // ---------- 2. Words ----------
@@ -306,6 +315,7 @@
       "vs.imp": "Import settings", "vs.impHint": "Paste the export of the old Village page (⚙️ › Export settings). The text is not kept or sent.", "vs.impGo": "Import",
       "vs.impOk": "Imported. House settings: {n}.", "vs.impBad.empty": "Paste the export first.", "vs.impBad.json": "That is not an export (not JSON).",
       "vs.impBad.kind": "That is not a Village export.", "vs.impBad.version": "That export is from a newer Village; it was not imported.",
+      "vs.sites": "My sites", "vs.sitesHint": "Sites an office file may open for you, besides your connected sites, github.com and claude.ai (for example myshop.gr, separated by commas).",
       "sn.newyear": "🎆 Happy new year", "sn.toXmas": "🎄 {n} days to Christmas", "sn.xmasEve": "🎄 Christmas tomorrow", "sn.xmas": "🎄 Merry Christmas",
       "sn.fest": "✨ Happy holidays", "sn.easter1": "🐣 Easter in 1 day", "sn.easterN": "🐣 Easter in {n} days", "sn.risen": "🐣 Christ is risen",
       "sn.off": "🏖️ Holiday today: {h}. The routines run as usual; clients and banks do not.", "sn.next": "📅 Next holiday: {h}, {d}",
@@ -347,6 +357,7 @@
       "vs.imp": "Εισαγωγή ρυθμίσεων", "vs.impHint": "Επικόλλησε την εξαγωγή της παλιάς σελίδας του Χωριού (⚙️ › Εξαγωγή ρυθμίσεων). Το κείμενο δεν κρατιέται και δεν στέλνεται.", "vs.impGo": "Εισαγωγή",
       "vs.impOk": "Έγινε η εισαγωγή. Ρυθμίσεις σπιτιού: {n}.", "vs.impBad.empty": "Επικόλλησε πρώτα την εξαγωγή.", "vs.impBad.json": "Αυτό δεν είναι εξαγωγή (δεν είναι JSON).",
       "vs.impBad.kind": "Αυτό δεν είναι εξαγωγή του Χωριού.", "vs.impBad.version": "Η εξαγωγή είναι από νεότερο Χωριό· δεν έγινε εισαγωγή.",
+      "vs.sites": "Δικά μου sites", "vs.sitesHint": "Sites που μπορεί να σου ανοίξει ένα αρχείο γραφείου, εκτός από τα συνδεδεμένα, το github.com και το claude.ai (π.χ. myshop.gr, με κόμματα).",
       "sn.newyear": "🎆 Καλή χρονιά", "sn.toXmas": "🎄 {n} μέρες ως τα Χριστούγεννα", "sn.xmasEve": "🎄 Αύριο Χριστούγεννα", "sn.xmas": "🎄 Καλά Χριστούγεννα",
       "sn.fest": "✨ Καλές γιορτές", "sn.easter1": "🐣 Πάσχα σε 1 μέρα", "sn.easterN": "🐣 Πάσχα σε {n} μέρες", "sn.risen": "🐣 Χριστός Ανέστη",
       "sn.off": "🏖️ Αργία σήμερα: {h}. Οι ρουτίνες τρέχουν κανονικά, οι πελάτες και οι τράπεζες όχι.", "sn.next": "📅 Επόμενη αργία: {h}, {d}",
@@ -767,6 +778,11 @@
     });
     main.appendChild(sec);
   }
+  // what OrosTodayOffice.targets needs to know of the page
+  function goCtx() {
+    return { host: function () { try { var p = root.parent; return p && p !== root ? p.orosToday || null : null; } catch (e) { return null; } },
+             editing: function () { return false; }, toast: null };
+  }
   function floor(main) {
     var o = bizOffice(offices()), sec = el("section", "vs-floor");
     sec.appendChild(el("h2", "", t("vs.roles")));
@@ -774,11 +790,19 @@
     var g = el("div", "vs-staff");
     var ord = { wait: 0, work: 1, done: 2, off: 3 };
     o.roles.slice().sort(function (a, b) { return ord[a.state] - ord[b.state] || (a.name < b.name ? -1 : 1); }).forEach(function (r) {
-      var u = roleLink(o, r), d = el(u ? "button" : "div", "vs-mate " + r.state);
-      if (u) { d.type = "button"; d.addEventListener("click", function () { openLink(u); }); d.title = t("vs.open"); }
-      d.appendChild(person(lookOf(o.p + ":" + r.id), r.state === "wait" ? "!" : r.state === "work" ? "…" : r.state === "off" ? "z" : "", r.state));
-      d.appendChild(el("b", "", r.name));
-      d.appendChild(el("small", "", t({ wait: "vs.roleW", work: "vs.roleK", done: "vs.roleD", off: "vs.roleO" }[r.state]) + (r.note ? " · " + r.note : "")));
+      // OPEN-1: the role's targets (its thread, an order, an orOS item…)
+      var Of = root.OrosTodayOffice, cx = goCtx(), op = r.open || (roleLink(o, r) ? { claude: roleLink(o, r) } : null);
+      var many = Of && typeof Of.targets === "function" ? Of.targets(cx, op, r.name) : [];
+      var d = el("div", "vs-mate " + r.state), face = el(many.length ? "button" : "div", "vs-face");
+      if (many.length) {
+        face.type = "button";
+        face.title = many.length === 1 ? many[0].label : t("vs.open");
+        face.addEventListener("click", function () { Of.goTo(cx, d, op, r.name, null); });
+      }
+      face.appendChild(person(lookOf(o.p + ":" + r.id), r.state === "wait" ? "!" : r.state === "work" ? "…" : r.state === "off" ? "z" : "", r.state));
+      face.appendChild(el("b", "", r.name));
+      face.appendChild(el("small", "", t({ wait: "vs.roleW", work: "vs.roleK", done: "vs.roleD", off: "vs.roleO" }[r.state]) + (r.note ? " · " + r.note : "")));
+      d.appendChild(face);
       g.appendChild(d);
     });
     sec.appendChild(g);
@@ -847,6 +871,25 @@
     bi.addEventListener("change", function () { put({ biz: bi.value }); bi.value = readCfg().biz; });
     br.appendChild(bl); br.appendChild(bi);
     pane.appendChild(br);
+    // OPEN-1 «My sites»: hosts an office file may send you to, beside
+    // the connected sites, github.com and claude.ai (synced as vk.sites)
+    var sr = el("div", "set-row sk-biz");
+    var sl = el("label");
+    sl.htmlFor = "vs-sites";
+    sl.appendChild(document.createTextNode(t("vs.sites")));
+    sl.appendChild(el("span", "hint", t("vs.sitesHint")));
+    var si = el("input");
+    si.id = "vs-sites"; si.type = "text"; si.maxLength = 400; si.spellcheck = false; si.autocomplete = "off";
+    var Hs = syncHost(), cur = [];
+    try { cur = Hs && Array.isArray(Hs.vk().sites) ? Hs.vk().sites : []; } catch (e) { cur = []; }
+    si.value = cur.join(", ");
+    si.addEventListener("change", function () {
+      var L = hostList(si.value), H2 = syncHost();
+      if (H2) { try { H2.setVk({ sites: L.length ? L : null }); } catch (e) {} }
+      si.value = L.join(", ");
+    });
+    sr.appendChild(sl); sr.appendChild(si);
+    pane.appendChild(sr);
     // EXPORT-1: «Import settings» from the old Village page, once.
     var ir = el("div", "set-row sk-biz");
     var il = el("label");
