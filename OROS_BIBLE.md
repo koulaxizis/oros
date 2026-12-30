@@ -17192,3 +17192,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.53.00 — Dashboard: queue marks and Village settings follow you to every device (BR-TODAY-96) (#1733)
 - **Changes:** BR-TODAY-96: the synced slice `oros-today-data` gains `om` (queue marks) and `vk` (Village settings), one entry each, newest stamp wins (ties: larger JSON), older slices keep their bytes; host marks/setMarks/vk/setVk; one-time upload flag `oros-today-office-up`. Tests `tests/today-*.test.js`; real shell.
 - **Not tested:** a real phone, Safari, Dropbox sync between two real devices.
+
+### 2026-12-30 — orOS 11.54.00 — Dashboard Village skin: the staff, the business roles and Import settings (BR-TODAY-97) (#1734)
+- **Changes:** BR-TODAY-97: HQ staff (six winds, staffState) + desk queue, business roles floor (bizOffice, roleLink), «Import settings» parseExport (house settings → vk "hm.<name>"). No new files. Tests `tests/today-vskin.test.js`; real shell.
+- **Not tested:** a real phone, Safari, a real export of the old Village page.
