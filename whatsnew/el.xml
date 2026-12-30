@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.50.01: Μπάρα: οι κάρτες δεν κρύβονται πίσω από τη μουσική</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.50.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μπάρα: οι κάρτες δεν κρύβονται πίσω από τη μουσική.&lt;/b&gt; Ό,τι παίζει στο κέντρο της μπάρας δεν καλύπτει πια τις κάρτες της: διπλώνουν πριν φτάσουν εκεί, και η νησίδα στενεύει με αποσιωπητικά όταν δεν υπάρχει χώρος.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.50.01: Μπάρα: οι κάρτες δεν κρύβονται πίσω από τη μουσική: Ό,τι παίζει στο κέντρο της μπάρας δεν καλύπτει πια τις κάρτες της: διπλώνουν πριν φτάσουν εκεί, και η νησίδα στενεύει με αποσιωπητικά όταν δεν υπάρχει χώρος. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.50.00: Το orOS Studio ως ξεχωριστή εφαρμογή</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.50.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Cloudflare Workers AI στον Βοηθό.&lt;/b&gt; Μια νέα δωρεάν υπηρεσία στον δικό σου λογαριασμό Cloudflare, με δωρεάν ημερήσια ποσότητα: βάλε το &lt;code&gt;Account ID του Cloudflare&lt;/code&gt; και ένα token που μπορεί μόνο να χρησιμοποιεί το Workers AI, και διάλεξε μοντέλο (προεπιλογή το Mistral Small 3.1). Το Cloudflare δεν απαντά σε ιστοσελίδες, γι' αυτό κάθε μήνυμα περνά από το relay του orOS, που το προωθεί και δεν κρατά τίποτα· με την Ευαίσθητη εργασία ανοιχτή δεν χρησιμοποιείται. Κάνει και ρουτίνες, για ό,τι δεν είναι προσωπικό. Δες [Βοηθός](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.29.00: Cloudflare Workers AI στον Βοηθό: Μια νέα δωρεάν υπηρεσία στον δικό σου λογαριασμό Cloudflare, με δωρεάν ημερήσια ποσότητα: βάλε το «Account ID του Cloudflare» και ένα token που μπορεί μόνο να χρησιμοποιεί το Workers AI, και διάλεξε μοντέλο… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.28.00: Γρήγορες δουλειές στον Βοηθό</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.28.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Γρήγορες δουλειές στον Βοηθό.&lt;/b&gt; Μια νέα συζήτηση προσφέρει δουλειές με ένα πάτημα: &lt;code&gt;Άδειασε το κεφάλι μου&lt;/code&gt; (γράψε ό,τι σε απασχολεί και πάρε εργασίες, γεγονότα, σημειώσεις και έξοδα σε μία κάρτα), &lt;code&gt;Ετοίμασε τη συνάντηση&lt;/code&gt;, &lt;code&gt;Οργάνωσε μου την εβδομάδα&lt;/code&gt; (χρόνος γύρω από τα γεγονότα σου, προτεινόμενος ως γεγονότα του Ημερολογίου), &lt;code&gt;Τι να μαγειρέψω;&lt;/code&gt; (από τις συνταγές σου και ό,τι στο ντουλάπι λήγει πρώτο) και &lt;code&gt;Απόδειξη → έξοδο&lt;/code&gt; (φωτογραφία ή PDF, με έλεγχο πρώτα στις κινήσεις τράπεζας των Εσόδων &amp;amp; Εξόδων). Τίποτα δεν σώζεται πριν το επιβεβαιώσεις. Δες [Βοηθός](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.28.00: Γρήγορες δουλειές στον Βοηθό: Μια νέα συζήτηση προσφέρει δουλειές με ένα πάτημα: «Άδειασε το κεφάλι μου» (γράψε ό,τι σε απασχολεί και πάρε εργασίες, γεγονότα, σημειώσεις και έξοδα σε μία κάρτα), «Ετοίμασε τη συνάντηση», «Οργάνωσε μου την… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.50.01: Top bar: the cards stay clear of the music island</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.50.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Top bar: the cards stay clear of the music island.&lt;/b&gt; What plays at the top centre no longer covers the bar's cards: they fold before they reach it, and the island narrows with an ellipsis when room is short.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.50.00: orOS Studio as an app of its own</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.50.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.29.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Cloudflare Workers AI in the Assistant.&lt;/b&gt; A new free service on your own Cloudflare account, with a free daily allowance: put your &lt;code&gt;Cloudflare account ID&lt;/code&gt; and a token that can only use Workers AI, and pick a model (Mistral Small 3.1 by default). Cloudflare answers no web page, so each message goes through your orOS relay, which passes it on and keeps nothing; with Sensitive work on it isn't used. It can do routines too, for things that aren't private. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.28.00: Quick jobs in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.28.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Quick jobs in the Assistant.&lt;/b&gt; A new conversation offers one-tap jobs: &lt;code&gt;Empty my head&lt;/code&gt; (write what is on your mind and get tasks, events, notes and expenses on one card), &lt;code&gt;Ready for the meeting&lt;/code&gt;, &lt;code&gt;Plan my week&lt;/code&gt; (blocks of time around your events, offered as Calendar events), &lt;code&gt;What can I cook?&lt;/code&gt; (from your recipes and what in the pantry is nearest its date) and &lt;code&gt;Receipt → expense&lt;/code&gt; (a photo or PDF, checked against Budget's bank lines first). Nothing is saved before you confirm. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
