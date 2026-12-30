@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Πίνακας — the Village skin (BR-TODAY-95, OrosTodayVillageSkin v1.0.0)
+// orOS Πίνακας — the Village skin (BR-TODAY-95, OrosTodayVillageSkin v1.1.0)
 // ------------------------------------------------------------
 // Chris 2026-12-27 16:20Z: «Πέρνα το χωριό στο orOS Dashboard …
 // Dashboard και Χωριό είναι ουσιαστικά το ίδιο πράγμα με "διαφορετικό
@@ -29,7 +29,7 @@
   "use strict";
 
   // ---------- 1. Pure part ----------
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var KEY = "oros-today-village";
   function hm(s) {
     var m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(s || ""));
@@ -143,6 +143,118 @@
       return { wing: w, rooms: by[w].sort(function (a, b) { return b.wait - a.wait || b.work - a.work || (a.name < b.name ? -1 : 1); }) };
     });
   }
+  // Figures (village-src hq.html sprite(): 12×16, light from the top
+  // left). A project's or a role's look comes from its id, so every
+  // user's projects get their own people.
+  var HAIR = ["#1a1a1a", "#3b2416", "#5a5a5a", "#a0522d", "#d98c3a", "#d9d9d9", "#7a7a7a", "#c8102e", "#3a6ea5", "#e04e8a"];
+  var SKIN = ["#e8b48a", "#f1c29a", "#d9a07a", "#c98f6a", "#e0ac80", "#8d5a3b"];
+  var SHIRT = ["#24405f", "#1d6b4f", "#7f1734", "#5b6b7a", "#ff9f1c", "#6b8e5a", "#4b2a5a", "#222222", "#f2b8c6", "#2f5d8a"];
+  var ACC = [["long"], ["beard"], ["glasses"], ["cap2"], ["long", "bun"], ["phones"], ["glasses", "cardigan"], ["vest"], ["collar"], ["pencil"], ["headset", "long"], ["suit"]];
+  function hash(s) { var h = 2166136261; String(s).split("").forEach(function (c) { h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; }); return h; }
+  function lookOf(id) {
+    var h = hash(id);
+    return { hair: HAIR[h % HAIR.length], skin: SKIN[(h >>> 4) % SKIN.length], shirt: SHIRT[(h >>> 8) % SHIRT.length], acc: ACC[(h >>> 12) % ACC.length] };
+  }
+  var BASE = ["....hhhh....", "...hhhhhh...", "...hssssh...", "...sesses...", "...ssssss...", "....ssss....", ".....ss.....", "..cccccccc..",
+              ".cccccccccc.", ".sccccccccs.", ".sccccccccs.", ".sccccccccs.", "..pppppppp..", "..ppp..ppp..", "..ppp..ppp..", "..bbb..bbb.."];
+  function shade(c) {
+    var m = /^#([0-9a-f]{6})$/i.exec(c || "");
+    if (!m) return c;
+    var n = parseInt(m[1], 16);
+    return "#" + [n >> 16, n >> 8 & 255, n & 255].map(function (v) { var x = Math.round(v * 0.82).toString(16); return x.length < 2 ? "0" + x : x; }).join("");
+  }
+  // → 16 rows of colour letters and the palette, for any drawing code.
+  function figure(L) {
+    var g = BASE.map(function (r) { return r.split(""); }), A = L.acc || [];
+    function set(x, y, c) { if (g[y] && x >= 0 && x < 12) g[y][x] = c; }
+    function has(a) { return A.indexOf(a) >= 0; }
+    var y, x;
+    if (has("long")) for (y = 1; y < 8; y++) { set(2, y, "h"); set(9, y, "h"); }
+    if (has("bun")) { set(5, 0, "h"); set(6, 0, "h"); }
+    if (has("beard")) { [4, 5, 6, 7].forEach(function (x2) { set(x2, 5, "h"); }); set(3, 4, "h"); set(8, 4, "h"); }
+    if (has("glasses")) { [3, 4, 5, 6, 7, 8].forEach(function (x2) { set(x2, 3, "g"); }); set(4, 3, "e"); set(7, 3, "e"); }
+    if (has("captain")) { [3, 4, 5, 6, 7, 8].forEach(function (x2) { set(x2, 0, "K"); set(x2, 1, "W"); }); set(2, 1, "K"); set(9, 1, "K"); }
+    if (has("cap2")) { [3, 4, 5, 6, 7, 8].forEach(function (x2) { set(x2, 0, "R"); }); [3, 4, 5, 6, 7, 8, 9, 10].forEach(function (x2) { set(x2, 1, "R"); }); }
+    if (has("phones")) { [3, 4, 5, 6, 7, 8].forEach(function (x2) { set(x2, 0, "K"); }); [1, 2, 3].forEach(function (y2) { set(2, y2, "K"); set(9, y2, "K"); }); }
+    if (has("headset")) { set(2, 3, "K"); set(2, 4, "K"); set(3, 5, "K"); }
+    if (has("wings")) { set(2, 0, "W"); set(1, 1, "W"); set(10, 1, "W"); set(9, 0, "W"); }
+    if (has("suit")) for (y = 7; y < 12; y++) { set(2, y, "S"); set(3, y, "S"); set(8, y, "S"); set(9, y, "S"); }
+    if (has("collar")) { set(4, 7, "W"); set(7, 7, "W"); }
+    if (has("vest")) for (y = 8; y < 12; y++) { set(2, y, "V"); set(3, y, "V"); set(8, y, "V"); set(9, y, "V"); }
+    if (has("cardigan")) for (y = 7; y < 12; y++) { set(2, y, "V"); set(9, y, "V"); }
+    if (has("smock")) for (y = 9; y < 13; y++) for (x = 3; x < 9; x++) set(x, y, "M");
+    if (has("pencil")) { set(9, 2, "Y"); set(9, 3, "Y"); }
+    for (y = 7; y < 12; y++) { [9, 10].forEach(function (x2) { if (g[y][x2] === "c") g[y][x2] = "D"; }); if (g[y][8] === "M") g[y][8] = "N"; }
+    return { rows: g.map(function (r) { return r.join(""); }),
+             C: { h: L.hair, s: L.skin, e: "#1a1a1a", c: L.shirt, D: shade(L.shirt), p: "#2c2c3a", b: "#1a1a1a", g: "#6b6b6b", K: "#1a1a1a", W: "#ffffff",
+                  R: "#c8102e", Y: "#ffd84d", S: "#141c30", V: "#2f6f73", M: "#e9e2d6", N: "#cfc6b8" } };
+  }
+  // The six winds, the village's own staff.
+  var STAFF = [
+    { id: "maistros", e: "🧭", look: { hair: "#d9d9d9", skin: "#e8b48a", shirt: "#24405f", acc: ["captain", "beard"] } },
+    { id: "levantes", e: "📇", look: { hair: "#d98c3a", skin: "#f1c29a", shirt: "#ffffff", acc: ["long", "headset"] } },
+    { id: "pounentes", e: "🗄", look: { hair: "#5a5a5a", skin: "#d9a07a", shirt: "#5b6b7a", acc: ["glasses", "cardigan"] } },
+    { id: "tramountana", e: "🛡", look: { hair: "#1a1a1a", skin: "#c98f6a", shirt: "#1f2d4a", acc: ["long", "vest"] } },
+    { id: "ostria", e: "📈", look: { hair: "#a0522d", skin: "#f1c29a", shirt: "#1d6b4f", acc: ["long", "suit"] } },
+    { id: "garbis", e: "🔥", look: { hair: "#c8102e", skin: "#e0ac80", shirt: "#ff9f1c", acc: ["glasses", "smock"] } }];
+  // A wind's state at hour h: asleep at night; Μαΐστρος waits while a project waits.
+  function staffState(id, h, waitingProjects) {
+    if (id === "maistros" && waitingProjects) return { k: "wait", b: "!", n: waitingProjects };
+    if (h < 7 || h >= 23) return { k: "sleep", b: "z" };
+    return id === "maistros" || id === "levantes" || id === "pounentes" ? { k: "desk", b: "" } : { k: "off", b: "☕" };
+  }
+  // The business wing's office: the one that lists roles (glarolykoi.json first).
+  function bizOffice(offices) {
+    var L = (Array.isArray(offices) ? offices : []).filter(function (o) { return o && Array.isArray(o.roles) && o.roles.length; });
+    return L.filter(function (o) { return o.p === "glarolykoi"; })[0] || L[0] || null;
+  }
+  function roleLink(o, r) { return o && o.chan && r && r.thread ? "https://claude.ai/code/project/" + o.chan + "?thread=" + r.thread : ""; }
+  // EXPORT-1 (village-src DEPENDENCIES.md): the old Village page's
+  // settings, pasted once. → { ok, why?, cfg, still, house, local }.
+  // Only known fields are kept; the text is never stored or sent.
+  var HOUSE_LISTS = ["hideLabels", "keepLabels", "soundLabels", "hideLists", "keepLists", "hideAreas", "keepAreas", "soundAreas", "hideWords", "keepWords",
+                     "hideNotes", "keepNotes", "secretWords", "famWords"];
+  var HOUSE_TEXT = { name: null, ownDay: /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, sign: null, activityFile: null, quietFrom: /^([01]\d|2[0-3]):[0-5]\d$/, quietTo: /^([01]\d|2[0-3]):[0-5]\d$/ };
+  function plainText(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : ""; }
+  function parseExport(text) {
+    var o;
+    if (typeof text !== "string" || !text.trim() || text.length > 500000) return { ok: false, why: "empty" };
+    try { o = JSON.parse(text); } catch (e) { return { ok: false, why: "json" }; }
+    if (!o || typeof o !== "object" || o.kind !== "oros-village-export") return { ok: false, why: "kind" };
+    if (typeof o.v !== "number" || o.v < 1 || o.v > 1) return { ok: false, why: "version" };
+    var out = { ok: true, cfg: {}, still: null, house: {}, local: {} };
+    var sk = o.skin && typeof o.skin === "object" ? o.skin : {}, c = sk.cfg && typeof sk.cfg === "object" ? sk.cfg : {};
+    if (typeof sk.still === "boolean") out.still = sk.still;
+    ["decor", "night", "life"].forEach(function (k) { if (typeof c[k] === "boolean") out.cfg[k] = c[k]; });
+    if (hm(c.workFrom) >= 0) out.cfg.from = c.workFrom;
+    if (hm(c.workTo) >= 0) out.cfg.to = c.workTo;
+    var hs = o.house && typeof o.house === "object" && o.house.settings && typeof o.house.settings === "object" ? o.house.settings : {};
+    HOUSE_LISTS.forEach(function (k) {
+      if (!Array.isArray(hs[k])) return;
+      var L = hs[k].map(function (x) { return plainText(x, 80); }).filter(Boolean).slice(0, 60);
+      out.house[k] = L;
+    });
+    ["calm", "notesAsk"].forEach(function (k) { if (typeof hs[k] === "boolean") out.house[k] = hs[k]; });
+    if (typeof hs.leaveMin === "number" && hs.leaveMin >= 0 && hs.leaveMin <= 600) out.house.leaveMin = Math.round(hs.leaveMin);
+    Object.keys(HOUSE_TEXT).forEach(function (k) {
+      var v = plainText(hs[k], k === "activityFile" ? 200 : 80);
+      if (v && (!HOUSE_TEXT[k] || HOUSE_TEXT[k].test(v))) out.house[k] = v;
+    });
+    ["asks", "run"].forEach(function (k) { if (o[k] && typeof o[k] === "object" && !Array.isArray(o[k])) out.local[k] = o[k]; });
+    if (typeof o.hours === "number" && o.hours >= 0 && o.hours <= 80) out.local.hours = o.hours;
+    if (o.gl && typeof o.gl === "object") {
+      var gl = {};
+      ["looks", "trust", "decisions"].forEach(function (k) { if (o.gl[k] && typeof o.gl[k] === "object" && !Array.isArray(o.gl[k])) gl[k] = o.gl[k]; });
+      if (Object.keys(gl).length) out.local.gl = gl;
+    }
+    if (o.house && typeof o.house === "object") {
+      var h2 = {};
+      ["decide", "checks"].forEach(function (k) { if (o.house[k] && typeof o.house[k] === "object" && !Array.isArray(o.house[k])) h2[k] = o.house[k]; });
+      if (Object.keys(h2).length) out.local.house = h2;
+    }
+    if (JSON.stringify(out.local).length > 200000) out.local = {};
+    return out;
+  }
   // The buildings and the cards each room shows (PARITY: the same cards).
   var PLACES = ["map", "queue", "gl", "hm", "kx", "line", "post", "hall"];
   var ROOMS = {
@@ -155,7 +267,7 @@
     hall: ["hall", "rules"]
   };
   var core = { VERSION: VERSION, KEY: KEY, hm: hm, easter: easter, holidays: holidays, parts: parts, seasonOf: seasonOf, nightOf: nightOf,
-               clean: clean, bizName: bizName, clock: clock, badges: badges, wings: wings, PLACES: PLACES, ROOMS: ROOMS };
+               clean: clean, bizName: bizName, clock: clock, lookOf: lookOf, figure: figure, parseExport: parseExport, HOUSE_LISTS: HOUSE_LISTS, staffState: staffState, bizOffice: bizOffice, roleLink: roleLink, STAFF: STAFF, badges: badges, wings: wings, PLACES: PLACES, ROOMS: ROOMS };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   // ---------- 2. Words ----------
@@ -185,6 +297,15 @@
       "vs.night": "Day and night with your working hours", "vs.nightHint": "After work the offices go dark and the house is lit.",
       "vs.from": "Work from", "vs.to": "to", "vs.bizSet": "Business name", "vs.bizHint": "On the business wing. Empty: the connected shop's name, or «Your business».",
       "vs.lifeSet": "«Life in the village» under the map", "vs.lifeHint": "Today's late and due lines, one click to open each.",
+      "st.maistros": "Maistros", "st.levantes": "Levantes", "st.pounentes": "Pounentes", "st.tramountana": "Tramountana", "st.ostria": "Ostria", "st.garbis": "Garbis",
+      "sj.maistros": "coordination, inboxes, routing", "sj.levantes": "secretary: updates, mail", "sj.pounentes": "copies, memory, routine health",
+      "sj.tramountana": "security of the sites", "sj.ostria": "the money picture, amounts hidden", "sj.garbis": "research and trying things out",
+      "ss.wait1": "1 project waits for you", "ss.waitN": "{n} projects wait for you", "ss.sleep": "asleep", "ss.desk": "at the desk", "ss.off": "on a break",
+      "vs.staff": "The village staff", "vs.atrium": "Waiting at your desk", "vs.atriumNone": "Nobody waits at your desk.",
+      "vs.roles": "The roles", "vs.roleW": "waits for you", "vs.roleK": "working", "vs.roleD": "done", "vs.roleO": "away", "vs.noRoles": "No office file lists roles yet. A project lists them in its office file (roles), and they come in here.",
+      "vs.imp": "Import settings", "vs.impHint": "Paste the export of the old Village page (⚙️ › Export settings). The text is not kept or sent.", "vs.impGo": "Import",
+      "vs.impOk": "Imported. House settings: {n}.", "vs.impBad.empty": "Paste the export first.", "vs.impBad.json": "That is not an export (not JSON).",
+      "vs.impBad.kind": "That is not a Village export.", "vs.impBad.version": "That export is from a newer Village; it was not imported.",
       "sn.newyear": "🎆 Happy new year", "sn.toXmas": "🎄 {n} days to Christmas", "sn.xmasEve": "🎄 Christmas tomorrow", "sn.xmas": "🎄 Merry Christmas",
       "sn.fest": "✨ Happy holidays", "sn.easter1": "🐣 Easter in 1 day", "sn.easterN": "🐣 Easter in {n} days", "sn.risen": "🐣 Christ is risen",
       "sn.off": "🏖️ Holiday today: {h}. The routines run as usual; clients and banks do not.", "sn.next": "📅 Next holiday: {h}, {d}",
@@ -217,6 +338,15 @@
       "vs.night": "Μέρα και νύχτα με το πρόγραμμά σου", "vs.nightHint": "Μετά τη δουλειά τα γραφεία σβήνουν και φωτίζει το σπίτι.",
       "vs.from": "Δουλειά από", "vs.to": "ως", "vs.bizSet": "Όνομα επιχείρησης", "vs.bizHint": "Στην πτέρυγα της επιχείρησης. Κενό: το όνομα του καταστήματος που συνδέθηκε, ή «Η επιχείρησή σου».",
       "vs.lifeSet": "«Ζωή στο χωριό» κάτω από τον χάρτη", "vs.lifeHint": "Τα εκπρόθεσμα και τα σημερινά, ένα κλικ για το καθένα.",
+      "st.maistros": "Μαΐστρος", "st.levantes": "Λεβάντες", "st.pounentes": "Πουνέντες", "st.tramountana": "Τραμουντάνα", "st.ostria": "Όστρια", "st.garbis": "Γαρμπής",
+      "sj.maistros": "συντονισμός, inbox, routing", "sj.levantes": "γραμματέας: ενημερώσεις, mail", "sj.pounentes": "αντίγραφα, μνήμη, υγεία ρουτινών",
+      "sj.tramountana": "ασφάλεια των sites", "sj.ostria": "εικόνα χρημάτων, ποσά κρυφά", "sj.garbis": "έρευνα και δοκιμές",
+      "ss.wait1": "σε περιμένει 1 project", "ss.waitN": "σε περιμένουν {n} projects", "ss.sleep": "κοιμάται", "ss.desk": "στο γραφείο", "ss.off": "διάλειμμα",
+      "vs.staff": "Το προσωπικό του χωριού", "vs.atrium": "Περιμένουν στο γραφείο σου", "vs.atriumNone": "Κανείς δεν περιμένει στο γραφείο σου.",
+      "vs.roles": "Οι ρόλοι", "vs.roleW": "σε περιμένει", "vs.roleK": "δουλεύει", "vs.roleD": "έγινε", "vs.roleO": "λείπει", "vs.noRoles": "Κανένα αρχείο γραφείου δεν έχει ρόλους ακόμα. Ένα project τους γράφει στο αρχείο γραφείου του (roles) και έρχονται εδώ.",
+      "vs.imp": "Εισαγωγή ρυθμίσεων", "vs.impHint": "Επικόλλησε την εξαγωγή της παλιάς σελίδας του Χωριού (⚙️ › Εξαγωγή ρυθμίσεων). Το κείμενο δεν κρατιέται και δεν στέλνεται.", "vs.impGo": "Εισαγωγή",
+      "vs.impOk": "Έγινε η εισαγωγή. Ρυθμίσεις σπιτιού: {n}.", "vs.impBad.empty": "Επικόλλησε πρώτα την εξαγωγή.", "vs.impBad.json": "Αυτό δεν είναι εξαγωγή (δεν είναι JSON).",
+      "vs.impBad.kind": "Αυτό δεν είναι εξαγωγή του Χωριού.", "vs.impBad.version": "Η εξαγωγή είναι από νεότερο Χωριό· δεν έγινε εισαγωγή.",
       "sn.newyear": "🎆 Καλή χρονιά", "sn.toXmas": "🎄 {n} μέρες ως τα Χριστούγεννα", "sn.xmasEve": "🎄 Αύριο Χριστούγεννα", "sn.xmas": "🎄 Καλά Χριστούγεννα",
       "sn.fest": "✨ Καλές γιορτές", "sn.easter1": "🐣 Πάσχα σε 1 μέρα", "sn.easterN": "🐣 Πάσχα σε {n} μέρες", "sn.risen": "🐣 Χριστός Ανέστη",
       "sn.off": "🏖️ Αργία σήμερα: {h}. Οι ρουτίνες τρέχουν κανονικά, οι πελάτες και οι τράπεζες όχι.", "sn.next": "📅 Επόμενη αργία: {h}, {d}",
@@ -341,6 +471,18 @@
     var b = el("span", two ? "t3" : "t2"); b.appendChild(sprite(TREE, GC, 4, 9)); g.appendChild(b);
     g.appendChild(sprite(two ? FLOWER : FLOWER2, GC, 4, 0));
     return g;
+  }
+
+  function person(look, bubble, cls) {
+    var f = figure(look), w = el("span", "vs-pp" + (cls ? " " + cls : ""));
+    var s = sv("svg", { viewBox: "-1 -2 14 21", "aria-hidden": "true", "class": "vs-px vs-sp" });
+    var g = sv("g", { "class": "vs-body" });
+    f.rows.forEach(function (row, y) { row.split("").forEach(function (ch, x) { if (ch !== "." && f.C[ch]) rect(g, x, y, 1, 1, f.C[ch]); }); });
+    s.appendChild(g);
+    rect(s, -1, 16, 14, 3, "#8a5a2b"); rect(s, -1, 16, 14, 1, "#a87447");
+    w.appendChild(s);
+    if (bubble) w.appendChild(el("span", "vs-b", bubble));
+    return w;
   }
 
   // ---------- 5. The view ----------
@@ -556,7 +698,41 @@
     d.appendChild(ul);
     return d;
   }
+  function staffRow(main) {
+    var W2 = wings(offices()), waitP = 0, h = new Date().getHours();
+    W2.forEach(function (w) { w.rooms.forEach(function (r) { if (r.wait) waitP++; }); });
+    var sec = el("section", "vs-atrium");
+    sec.appendChild(el("h2", "", t("vs.atrium")));
+    var q = el("div", "vs-queue");
+    W2.forEach(function (w) {
+      w.rooms.forEach(function (r) {
+        if (!r.wait) return;
+        var b = el("button", "vs-walker");
+        b.type = "button";
+        b.appendChild(person(lookOf(r.p), String(r.wait)));
+        b.appendChild(el("small", "", r.name));
+        b.setAttribute("aria-label", r.name + ": " + t(r.wait === 1 ? "vs.wait1" : "vs.waitN", { n: r.wait }));
+        b.addEventListener("click", function () { room = r.p; draw(); var d = box && box.querySelector(".vs-detail"); if (d) { try { d.scrollIntoView({ block: "center" }); } catch (e) {} } });
+        q.appendChild(b);
+      });
+    });
+    if (!q.childNodes.length) q.appendChild(el("p", "more", t("vs.atriumNone")));
+    sec.appendChild(q);
+    sec.appendChild(el("h3", "", t("vs.staff")));
+    var st = el("div", "vs-staff");
+    STAFF.forEach(function (x) {
+      var k = staffState(x.id, h, waitP);
+      var d = el("div", "vs-mate " + k.k);
+      d.appendChild(person(x.look, k.b, k.k));
+      d.appendChild(el("b", "", x.e + " " + t("st." + x.id)));
+      d.appendChild(el("small", "", (k.k === "wait" ? t(k.n === 1 ? "ss.wait1" : "ss.waitN", { n: k.n }) : t("ss." + k.k)) + " · " + t("sj." + x.id)));
+      st.appendChild(d);
+    });
+    sec.appendChild(st);
+    main.appendChild(sec);
+  }
   function hq(main) {
+    staffRow(main);
     var W2 = wings(offices());
     var sec = el("section", "vs-wings");
     sec.appendChild(el("h2", "", t("vs.wings")));
@@ -569,8 +745,11 @@
         var b = el("button", "vs-room" + (r.wait ? " wait" : "") + (room === r.p ? " on" : ""));
         b.type = "button";
         b.setAttribute("aria-expanded", room === r.p ? "true" : "false");
-        b.appendChild(el("b", "", r.name));
-        b.appendChild(el("small", "", t("vs.room", { w: r.wait, k: r.work, d: r.done })));
+        b.appendChild(person(lookOf(r.p), r.wait ? "!" : ""));
+        var tx = el("span", "vs-rt");
+        tx.appendChild(el("b", "", r.name));
+        tx.appendChild(el("small", "", t("vs.room", { w: r.wait, k: r.work, d: r.done })));
+        b.appendChild(tx);
         b.addEventListener("click", function () { room = room === r.p ? "" : r.p; draw(); });
         g.appendChild(b);
       });
@@ -588,6 +767,23 @@
     });
     main.appendChild(sec);
   }
+  function floor(main) {
+    var o = bizOffice(offices()), sec = el("section", "vs-floor");
+    sec.appendChild(el("h2", "", t("vs.roles")));
+    if (!o) { sec.appendChild(el("p", "more", t("vs.noRoles"))); main.appendChild(sec); return; }
+    var g = el("div", "vs-staff");
+    var ord = { wait: 0, work: 1, done: 2, off: 3 };
+    o.roles.slice().sort(function (a, b) { return ord[a.state] - ord[b.state] || (a.name < b.name ? -1 : 1); }).forEach(function (r) {
+      var u = roleLink(o, r), d = el(u ? "button" : "div", "vs-mate " + r.state);
+      if (u) { d.type = "button"; d.addEventListener("click", function () { openLink(u); }); d.title = t("vs.open"); }
+      d.appendChild(person(lookOf(o.p + ":" + r.id), r.state === "wait" ? "!" : r.state === "work" ? "…" : r.state === "off" ? "z" : "", r.state));
+      d.appendChild(el("b", "", r.name));
+      d.appendChild(el("small", "", t({ wait: "vs.roleW", work: "vs.roleK", done: "vs.roleD", off: "vs.roleO" }[r.state]) + (r.note ? " · " + r.note : "")));
+      g.appendChild(d);
+    });
+    sec.appendChild(g);
+    main.appendChild(sec);
+  }
   function draw() {
     if (!box) return;
     var keep = root.scrollY || 0, B = counts();
@@ -598,6 +794,7 @@
     else {
       main.appendChild(roomHead(at));
       if (at === "kx") hq(main);
+      if (at === "gl") floor(main);
       main.appendChild(cardsOf(ROOMS[at] || []));
       var back = el("button", "txt-btn vs-back", "🗺️ " + t("vs.back"));
       back.type = "button";
@@ -650,6 +847,45 @@
     bi.addEventListener("change", function () { put({ biz: bi.value }); bi.value = readCfg().biz; });
     br.appendChild(bl); br.appendChild(bi);
     pane.appendChild(br);
+    // EXPORT-1: «Import settings» from the old Village page, once.
+    var ir = el("div", "set-row sk-biz");
+    var il = el("label");
+    il.htmlFor = "vs-imp";
+    il.appendChild(document.createTextNode(t("vs.imp")));
+    il.appendChild(el("span", "hint", t("vs.impHint")));
+    var ta = el("textarea", "vs-imp");
+    ta.id = "vs-imp"; ta.rows = 3; ta.spellcheck = false; ta.autocomplete = "off";
+    var ib = el("button", "txt-btn", t("vs.impGo"));
+    ib.type = "button";
+    var msg = el("div", "more");
+    msg.setAttribute("role", "status");
+    ib.addEventListener("click", function () {
+      var r = parseExport(ta.value);
+      ta.value = "";                                   // the text is not kept anywhere
+      if (!r.ok) { msg.textContent = t("vs.impBad." + r.why); return; }
+      applyImport(r);
+      msg.textContent = t("vs.impOk", { n: Object.keys(r.house).length });
+      redraw();
+    });
+    ir.appendChild(il); ir.appendChild(ta); ir.appendChild(ib); ir.appendChild(msg);
+    pane.appendChild(ir);
+  }
+  function applyImport(r) {
+    var c = readCfg();
+    Object.keys(r.cfg).forEach(function (k) { c[k] = r.cfg[k]; });
+    saveCfg(c);
+    var S = skin();
+    if (S && r.still !== null) S.set({ still: r.still });
+    // the house settings follow the person (synced vk, "hm.<name>")
+    var H = syncHost(), patch = {};
+    Object.keys(r.house).forEach(function (k) { patch["hm." + k] = Array.isArray(r.house[k]) && !r.house[k].length ? null : r.house[k]; });
+    if (H && Object.keys(patch).length) { try { H.setVk(patch); } catch (e) {} }
+    var o = localCfg();
+    if (!o || typeof o !== "object" || Array.isArray(o)) o = {};
+    Object.keys(r.local).forEach(function (k) { o[k] = r.local[k]; });
+    o.house = o.house && typeof o.house === "object" ? o.house : {};
+    o.house.settings = r.house;
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
   }
 
   root.OrosTodayVillageSkin = { VERSION: VERSION, core: core, render: render, destroy: destroy, redraw: redraw, settings: settings, go: go, t: t };

@@ -91,3 +91,30 @@ html.td-still .vs *, html.td-still .vs .vs-cn { animation: none !important; }
 .sk-biz input { flex: 1 1 100%; min-width: 0; }
 .vs-lnk { font: inherit; text-align: left; padding: 2px 0; min-height: 32px; border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .vs-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* figures: the staff, the projects waiting at your desk, the roles */
+.vs-pp { position: relative; display: inline-block; flex: none; }
+.vs-sp { width: 36px; height: auto; }
+.vs-b { position: absolute; top: -6px; right: -10px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #fff; color: #1a1a1a; border: 1px solid #1a1a1a; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+.vs-pp.wait .vs-b, .vs-walker .vs-b { background: #c8102e; color: #fff; border-color: #c8102e; }
+.vs-pp.sleep .vs-sp, .vs-pp.off .vs-sp { opacity: .7; }
+.vs-pp.work .vs-body { animation: vs-bob 1.2s steps(2) infinite; }
+@keyframes vs-bob { 50% { transform: translateY(-1px); } }
+.vs-atrium, .vs-floor { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--vs-card); border: 1px solid var(--vs-line); }
+.vs-atrium h2, .vs-floor h2 { margin: 0 0 8px; font-size: 17px; }
+.vs-atrium h3 { margin: 14px 0 6px; font-size: 15px; }
+.vs-queue { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.vs-walker { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 76px; padding: 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.vs-walker small { font-size: 12px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.vs-walker:focus-visible, .vs-mate:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vs-staff { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr)); gap: 8px; }
+.vs-mate { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--vs-line); background: transparent; color: inherit; font: inherit; }
+button.vs-mate { cursor: pointer; }
+.vs-mate b { font-size: 14px; }
+.vs-mate small { font-size: 12px; color: var(--vs-mute); line-height: 1.25; }
+.vs-mate.wait { border-color: #c8102e; }
+.vs-room { flex-direction: row; align-items: center; gap: 10px; }
+.vs-room .vs-sp { width: 28px; }
+.vs-rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vs-room .vs-b { right: -8px; font-size: 10px; min-width: 14px; line-height: 14px; }
+.vs-room .vs-pp { margin-right: 6px; }
+.vs-imp { flex: 1 1 100%; min-width: 0; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); }
