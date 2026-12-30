@@ -3119,7 +3119,8 @@
       vault: vaultApi,
       dialogHost: dialogHost,
       uniqueName: uniqueName,
-      preview: function (p) { recentsTouch(p); openPreview(p); },
+      // DOCS-ASK E1: o.page opens a PDF at that page
+      preview: function (p, src, o) { recentsTouch(p); openPreview(p, src, o); },
       openFile: openFileAt,
       setJob: setJob,
       zip: { crc32: CORE.crc32, build: CORE.zipBuild },
@@ -8730,10 +8731,12 @@
   // apps' own readers (files/docview.js draws them). Nothing is saved.
   var DOC_MAX = 100 * 1024 * 1024;
   function sv() { return SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : ""; }
-  function openBookPreview(path) {
+  function openBookPreview(path, page) {
     if (path.indexOf(ROOT + "/") !== 0) return false;
     recentsTouch(path);
-    try { window.parent.__orosOpenAt("library", { preview: { path: path } }); return true; } catch (e) { return false; }
+    var pv = { path: path };
+    if (page > 1 && page <= 100000 && /\.pdf$/i.test(path)) pv.page = Math.floor(page);   // DOCS-ASK E1
+    try { window.parent.__orosOpenAt("library", { preview: pv }); return true; } catch (e) { return false; }
   }
   function dvLoad(kind) {
     var v = sv(), has = function (k, k2) { return function () { return !!(window[k] && (!k2 || window[k][k2])); }; };
@@ -8831,8 +8834,8 @@
   }
 
   // src: where to read (see pvSrc); left out = the orOS disk.
-  function openPreview(path, src) {
-    var name = baseName(path);
+  function openPreview(path, src, o) {
+    var name = baseName(path), page = o && Number(o.page) || 0;
     pvSrc = src || null;
     PV().stat(path).then(function (st) {
       var size = (st && (st.size || st.bytes)) || 0;
@@ -8856,7 +8859,7 @@
       }
       // OPEN-ALL V3: books and PDF in Library (not added), the other
       // documents read-only here
-      if (vk === "book" && pvDisk() && openBookPreview(path)) return;
+      if (vk === "book" && pvDisk() && openBookPreview(path, page)) return;
       if (vk === "document" || vk === "sheet" || vk === "slides") {
         buildPreviewShell(path, name, size, mtime);
         injectOpenButton(path, name);
@@ -11865,7 +11868,10 @@
     if (CORE.isTrashPath(p)) { openView("trash"); return; }
     if (t.dir) { navigate(p); return; }
     navigate(p.slice(0, p.lastIndexOf("/")) || ROOT);
-    openPreview(p);
+    // DOCS-ASK E3: { path, page } (a passage the Assistant cited) opens
+    // a PDF at that page (openBookPreview keeps it to 2–100000).
+    var pg = Number(t.page);
+    openPreview(p, null, isFinite(pg) && pg > 1 ? { page: Math.floor(pg) } : undefined);
   }
   window.__orosOpenAt = openSearchTarget;
 

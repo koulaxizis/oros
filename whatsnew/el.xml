@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.58.00: Αρχεία › Αρχείο: ρώτα τα έγγραφά σου</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.58.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αρχεία › Αρχείο: ρώτα τα έγγραφά σου.&lt;/b&gt; Κάνε μια ερώτηση και το orOS βρίσκει τα αποσπάσματα από τα συμβόλαια, τα ασφαλιστήρια και τις εγγυήσεις σου που απαντούν, με τη σελίδα τους, και ο Claude απαντά μόνο από αυτά, λέγοντας τη σελίδα. Τα έγγραφα με σήμανση Ευαίσθητο δεν πάνε ποτέ σε AI. Νέα πεδία προθεσμιών: προειδοποίηση καταγγελίας, ανανεώνεται μόνο του, μήνες εγγύησης, με υπενθυμίσεις. Το βρίσκεις στο μενού ως «Έγγραφα».&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.58.00: Αρχεία › Αρχείο: ρώτα τα έγγραφά σου: Κάνε μια ερώτηση και το orOS βρίσκει τα αποσπάσματα από τα συμβόλαια, τα ασφαλιστήρια και τις εγγυήσεις σου που απαντούν, με τη σελίδα τους, και ο Claude απαντά μόνο από αυτά, λέγοντας τη σελίδα. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.57.01: Πρόσθετο προγράμματος περιήγησης 2.6.1: σωστή ειδοποίηση ενημέρωσης</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.57.01</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout και Atelier: οι διαβαθμίσεις που σβήνουν μένουν διάφανες στο PDF.&lt;/b&gt; Μια διαβάθμιση που σβήνει στις άκρες (διαφάνεια στάσεων) μένει πλέον διάφανη στα PDF που εξάγονται, και στο PDF/X-4, αντί να κρύβει την εικόνα από κάτω.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.38.01: Layout και Atelier: οι διαβαθμίσεις που σβήνουν μένουν διάφανες στο PDF: Μια διαβάθμιση που σβήνει στις άκρες (διαφάνεια στάσεων) μένει πλέον διάφανη στα PDF που εξάγονται, και στο PDF/X-4, αντί να κρύβει την εικόνα από κάτω. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.38.00: Layout και Βοηθός: εικόνες κάθε είδους</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.38.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout και Βοηθός: εικόνες κάθε είδους.&lt;/b&gt; Το Layout δέχεται τις εικόνες .jfif όπως είναι, ως JPEG, και ο Βοηθός (και το Claude μέσω του orOS Gate) φτιάχνει αντίγραφο .jpg, .png ή .webp μιας εικόνας που δεν δέχεται μια εφαρμογή. Το αρχικό μένει, και το αντίγραφο αναιρείται. Ο Βοηθός δοκιμάζει πλέον τα εργαλεία του πριν πει ότι δεν μπορεί να κάνει κάτι.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.38.00: Layout και Βοηθός: εικόνες κάθε είδους: Το Layout δέχεται τις εικόνες .jfif όπως είναι, ως JPEG, και ο Βοηθός (και το Claude μέσω του orOS Gate) φτιάχνει αντίγραφο .jpg, .png ή .webp μιας εικόνας που δεν δέχεται μια εφαρμογή. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

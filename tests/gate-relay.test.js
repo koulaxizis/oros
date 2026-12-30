@@ -244,11 +244,11 @@ test("mcp: 401 with resource metadata, then initialize and tools/list", async ()
   const note = await rpc(w, t.access_token, { jsonrpc: "2.0", method: "notifications/initialized" });
   assert.equal(note.status, 202);
   const list = await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 2, method: "tools/list" })).json();
-  assert.deepEqual(list.result.tools.map((x) => x.name), ["list_apps", "search_data", "app_summary", "budget_lines",
+  assert.deepEqual(list.result.tools.map((x) => x.name), ["list_apps", "doc_passages", "search_data", "app_summary", "budget_lines",
     "invoice_list", "stock_items", "publish_titles", "mail_list", "mail_attachment", "budget_add", "budget_change", "budget_areas", "budget_categories", "budget_rules", "budget_plan", "budget_month", "budget_transfer", "budget_balances", "budget_refresh", "budget_delete",
     "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "invoices_record", "invoices_received", "invoices_payment", "stock_count", "stock_shop_sync", "newsletter_groups", "newsletter_subscribers", "newsletter_series", "newsletter_issues", "publish_link_kanban", "portal_push", "files_link", "files_upload", "claude_folders_request", "studio_import", "studio_stems", "studio_export", "studio_to_midi", "transcribe", "montage_import", "photolab_import", "oros_update", "gate_tools", "gate_call"]);
   const ro = list.result.tools.filter((x) => x.annotations.readOnlyHint).map((x) => x.name);
-  assert.equal(ro.length, 12, "only the budget_*, kanban_* and invoices_record writers are not read-only (+ files_link, GATE-FILES F2; gate_tools GL-5; oros_update GL-7; files_upload GL-8; mail_list MAIL-GATE is read-only; mail_attachment A1 is not: save writes a copy)");
+  assert.equal(ro.length, 13, "DOCS-ASK E3: doc_passages reads; only the budget_*, kanban_* and invoices_record writers are not read-only (+ files_link, GATE-FILES F2; gate_tools GL-5; oros_update GL-7; files_upload GL-8; mail_list MAIL-GATE is read-only; mail_attachment A1 is not: save writes a copy)");
   assert.equal(list.result.tools.find((x) => x.name === "budget_delete").annotations.destructiveHint, true);
   const unk = await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 3, method: "resources/list" })).json();
   assert.equal(unk.error.code, -32601);
@@ -1386,4 +1386,29 @@ test("Z6 device: the command list goes into the copy first, a phone waits 60 s, 
   assert.match(a, /cats = editCats\(ga\.write, true\)/, "every app Claude may change, also one off this device's menu");
   assert.match(fs.readFileSync(path.join(__dirname, "..", "relay/gate.js"), "utf8"), /keys\.push\("copy", "fidx", "fadd", "ep"\);/, "dropping the copy drops the kept list");
   assert.match(fs.readFileSync(path.join(__dirname, "..", "relay/gate.js"), "utf8"), /"fsn:", "ep:"\] : \["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:", "ep:"\]/, "and its pieces");
+});
+
+// DOCS-ASK E3 (Mail thread OK 2026-12-27): doc_passages reads only on an open device
+test("doc_passages: read only, live only, schema limits, refused with orOS closed", async () => {
+  const R = await import("../relay/gate.js");
+  const tl = R.TOOLS.find((x) => x.name === "doc_passages");
+  assert.ok(tl);
+  assert.equal(tl.annotations.readOnlyHint, true);
+  assert.equal(tl.inputSchema.additionalProperties, false);
+  assert.deepEqual(tl.inputSchema.required, ["query"]);
+  assert.equal(tl.inputSchema.properties.query.type, "string");
+  assert.equal(tl.inputSchema.properties.query.maxLength, 500);
+  assert.deepEqual([tl.inputSchema.properties.max.type, tl.inputSchema.properties.max.minimum, tl.inputSchema.properties.max.maximum], ["integer", 1, 20]);
+  assert.deepEqual(Object.keys(tl.inputSchema.properties).sort(), ["max", "query"], "no folder or path argument");
+  assert.ok(R.LIVE_ONLY.indexOf("doc_passages") >= 0);
+  assert.equal(R.NEW_TOOLS.length, 8);
+  assert.equal(R.NEW_TOOLS[0], "doc_passages");
+  assert.equal(R.minVer("doc_passages", {}), R.DOCS_ASK_MV);
+  const w = world();
+  await newGate(w);
+  const t = await tokens(w);
+  const closed = await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "doc_passages", arguments: { query: "notice" } } })).json();
+  assert.equal(closed.result.isError, true);
+  assert.match(closed.result.content[0].text, /orOS is closed: passages of the owner's documents are read only on an open orOS/);
+  assert.match(closed.result.content[0].text, /nothing waits/);
 });

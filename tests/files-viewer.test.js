@@ -288,8 +288,10 @@ test("docview: text in through textContent, frames sandboxed with no script", ()
 
 test("Files: books open in Library without being added; other documents read-only here", () => {
   const src = read("files/files.js");
-  assert.match(src, /if \(vk === "book" && pvDisk\(\) && openBookPreview\(path\)\) return;/);
-  assert.match(src, /__orosOpenAt\("library", \{ preview: \{ path: path \} \}\)/);
+  assert.match(src, /if \(vk === "book" && pvDisk\(\) && openBookPreview\(path, page\)\) return;/);
+  assert.match(src, /var pv = \{ path: path \};[\s\S]{0,200}__orosOpenAt\("library", \{ preview: pv \}\)/);
+  // DOCS-ASK E1: a page only for a PDF, a whole number in range
+  assert.match(src, /if \(page > 1 && page <= 100000 && \/\\\.pdf\$\/i\.test\(path\)\) pv\.page = Math\.floor\(page\);/);
   assert.match(src, /renderDocPreview\(path, name, vk, size\)/);
   // Slides' reader needs designkit's model and text (else text boxes vanish)
   assert.match(src, /"\.\.\/designkit\/model\.js"[\s\S]{0,200}"\.\.\/slides\/dk\.js"[\s\S]{0,80}"\.\.\/slides\/pptx\.js"/);
@@ -323,7 +325,7 @@ test("archives and fonts: kinds, and every archive opens in the Preview", () => 
 
 test("the Preview reads from other places, and keeps disk-only buttons on the disk", () => {
   const src = read("files/files.js");
-  assert.match(src, /function openPreview\(path, src\) \{\n    var name = baseName\(path\);\n    pvSrc = src \|\| null;\n    PV\(\)\.stat\(path\)/);
+  assert.match(src, /function openPreview\(path, src, o\) \{\n    var name = baseName\(path\), page = o && Number\(o\.page\) \|\| 0;\n    pvSrc = src \|\| null;\n    PV\(\)\.stat\(path\)/);
   // Edit, Open in… and the playable copy write to the orOS disk: never elsewhere
   assert.match(src, /if \(!acts \|\| acts\.dataset\.hasEdit \|\| !pvDisk\(\)\) return;/);
   assert.match(src, /if \(!pvDisk\(\)\) return;\n    if \(!acts \|\| acts\.dataset\.hasOpen/);
@@ -339,4 +341,12 @@ test("the Preview reads from other places, and keeps disk-only buttons on the di
   // a card for anything else: Download, Open with…, Open as text
   assert.match(src, /function renderFileCard\(path, name, size, vk, note\)/);
   assert.match(src, /renderTextPreview\(path, true, size\)/);
+});
+
+// DOCS-ASK E1: Files › Documents opens a PDF at a page in Library.
+test("Library's preview opens a PDF at the page it is given, and only a PDF", () => {
+  const lib = read("library/app.js");
+  assert.match(lib, /LIB\.preview\(pv\.path, pv\.page\)/);
+  assert.match(lib, /var loc = bk\.fmt === "pdf" && isFinite\(n\) && n > 1 && n <= 100000 \? C\.makeLoc\("p", n, 0\) : null;/);
+  assert.match(lib, /LIB\.reader\.open\(bk, path, loc\);/);
 });

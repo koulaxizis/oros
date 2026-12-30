@@ -1315,6 +1315,12 @@
   ],
   "aliases": [
     {
+      "id": "documents",
+      "name": "Documents",
+      "to": "files",
+      "target": { "docs": "all" }
+    },
+    {
       "id": "textcase",
       "name": "Case Converter",
       "to": "texttools",

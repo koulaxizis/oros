@@ -7,8 +7,11 @@
 // /internal/.docs/text/<id>.txt, so every device searches it without
 // reading it again (Vault Drive syncs that file like any other).
 //
-// clean(raw, max)   -> the text as stored: NFC, no control characters,
-//                      at most `max` characters (default 200,000).
+// clean(raw, max)   -> the text as stored: NFC, no control characters
+//                      but the form feed between pages, at most `max`
+//                      characters (default 1,000,000).
+// pages / hasPages / pageAt / findPage / withHeads: the pages of a
+//                      stored text (DOCS-ASK E1, below).
 // dates(text)       -> [{ iso, at }] every calendar date found
 //                      (day first, like the rest of Europe; a second
 //                      number over 12 makes it month first).
@@ -22,17 +25,56 @@
   "use strict";
 
   var CORE = (typeof module !== "undefined" && module.exports) ? require("./docs-core.js") : root.OrosDocsCore;
-  var MAX_TEXT = 200000;
+  var MAX_TEXT = 1000000;                       // DOCS-ASK E1: up to 500 pages (was 200,000)
   var fold = CORE.fold;
 
+  // A form feed (\f) between two pages stays (DOCS-ASK E1): it is how
+  // the stored text says where each page starts. Spaces and blank lines
+  // around it go, so every page starts with its own text.
   function clean(raw, max) {
     var s = String(raw == null ? "" : raw);
     if (s.normalize) s = s.normalize("NFC");
     s = s.replace(/\r\n?/g, "\n").replace(/\t/g, " ")
-         .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\ufeff]/g, "")
-         .replace(/[ \u00a0]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+         .replace(/[\u0000-\u0008\u000b\u000e-\u001f\u007f-\u009f\u2028\u2029\ufeff]/g, "")
+         .replace(/[ \u00a0]+\n/g, "\n").replace(/\n{3,}/g, "\n\n")
+         .replace(/[ \u00a0\n]*\f[ \u00a0\n]*/g, "\f")
+         .replace(/^[ \u00a0\n]+|[ \u00a0\n]+$/g, "");   // not trim(): a blank first page keeps its place
+    if (!/[^\f]/.test(s)) s = "";
     var m = max > 0 ? max : MAX_TEXT;
     return s.length > m ? s.slice(0, m) : s;
+  }
+
+  // ---------- pages (DOCS-ASK E1) ----------
+  // pages(text)        -> ["page 1 text", "page 2 text", …]; a text
+  //                       without form feeds (read before E1, or not a
+  //                       PDF) is one page.
+  // hasPages(text)     -> true when the text says where its pages start.
+  // pageAt(text, at)   -> the page (from 1) that holds character `at`.
+  // findPage(text, q)  -> the first page whose folded text holds the
+  //                       folded words of q (all of them), or 0.
+  // withHeads(text, label) -> the text for reading, each page under a
+  //                       line made by label(n) ("— Page 3 —").
+  function pages(text) { return String(text == null ? "" : text).split("\f"); }
+  function hasPages(text) { return String(text == null ? "" : text).indexOf("\f") !== -1; }
+  function pageAt(text, at) {
+    var s = String(text == null ? "" : text), n = 1, k = Math.max(0, Math.min(s.length, Math.floor(Number(at) || 0)));
+    for (var i = 0; i < k; i++) if (s.charCodeAt(i) === 12) n++;
+    return n;
+  }
+  function findPage(text, q) {
+    var words = fold(q).split(" ").filter(Boolean);
+    if (!words.length) return 0;
+    var ps = pages(text);
+    for (var i = 0; i < ps.length; i++) {
+      var f = fold(ps[i]);
+      if (words.every(function (w) { return f.indexOf(w) !== -1; })) return i + 1;
+    }
+    return 0;
+  }
+  function withHeads(text, label) {
+    var ps = pages(text);
+    if (ps.length < 2) return ps[0] || "";
+    return ps.map(function (p, i) { return label(i + 1) + "\n" + p; }).join("\n\n");
   }
 
   // ---------- dates ----------
@@ -200,6 +242,35 @@
     return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
   }
 
+  // DOCS-ASK E4: deadlines a contract or policy states, on the folded
+  // text: a notice period ("two months' notice", or the Greek words for
+  // notice and months before the end), renewal by itself, and a warranty's months or years.
+  var NUMS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12,
+               "\u03b5\u03bd\u03b1": 1, "\u03bc\u03b9\u03b1": 1, "\u03b5\u03bd\u03b1\u03bd": 1, "\u03b4\u03c5\u03bf": 2, "\u03c4\u03c1\u03b5\u03b9\u03c2": 3, "\u03c4\u03c1\u03b9\u03b1": 3, "\u03c4\u03b5\u03c3\u03c3\u03b5\u03c1\u03b9\u03c2": 4, "\u03c4\u03b5\u03c3\u03c3\u03b5\u03c1\u03b1": 4, "\u03c0\u03b5\u03bd\u03c4\u03b5": 5, "\u03b5\u03be\u03b9": 6, "\u03b4\u03c9\u03b4\u03b5\u03ba\u03b1": 12 };
+  var NUM_RE = "(\\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|twelve|\u03b5\u03bd\u03b1|\u03bc\u03b9\u03b1|\u03b5\u03bd\u03b1\u03bd|\u03b4\u03c5\u03bf|\u03c4\u03c1\u03b5\u03b9\u03c2|\u03c4\u03c1\u03b9\u03b1|\u03c4\u03b5\u03c3\u03c3\u03b5\u03c1\u03b9\u03c2|\u03c4\u03b5\u03c3\u03c3\u03b5\u03c1\u03b1|\u03c0\u03b5\u03bd\u03c4\u03b5|\u03b5\u03be\u03b9|\u03b4\u03c9\u03b4\u03b5\u03ba\u03b1)";
+  var DAY_RE = "(days?|\u03b7\u03bc\u03b5\u03c1[\u03b1-\u03c9]*|\u03bc\u03b5\u03c1[\u03b1-\u03c9]*)", MONTH_RE = "(months?|\u03bc\u03b7\u03bd[\u03b1-\u03c9]*)", YEAR_RE = "(years?|\u03b5\u03c4[\u03b1-\u03c9]*|\u03c7\u03c1\u03bf\u03bd[\u03b1-\u03c9]*)";
+  var NOTICE_KEYS = /notice|cancel|terminat|\u03ba\u03b1\u03c4\u03b1\u03b3\u03b3\u03b5\u03bb|\u03c0\u03c1\u03bf\u03b5\u03b9\u03b4\u03bf\u03c0\u03bf\u03b9\u03b7\u03c3|\u03c0\u03c1\u03bf\u03b8\u03b5\u03c3\u03bc\u03b9\u03b1 \u03ba\u03b1\u03c4\u03b1\u03b3\u03b3\u03b5\u03bb/;
+  var RENEW_RE = /renews? (itself )?automatically|automatic(ally)? renew|auto-?renew|tacit(ly)? renew|\u03b1\u03bd\u03b1\u03bd\u03b5\u03c9\u03bd\u03b5\u03c4\u03b1\u03b9 (\u03c3\u03b9\u03c9\u03c0\u03b7\u03c1\u03b1|\u03b1\u03c5\u03c4\u03bf\u03bc\u03b1\u03c4\u03b1)|\u03b1\u03c5\u03c4\u03bf\u03bc\u03b1\u03c4\u03b7 \u03b1\u03bd\u03b1\u03bd\u03b5\u03c9\u03c3\u03b7|\u03c3\u03b9\u03c9\u03c0\u03b7\u03c1\u03b7 \u03b1\u03bd\u03b1\u03bd\u03b5\u03c9\u03c3\u03b7/;
+  var WARRANTY_RE = new RegExp("(warranty|guarantee|\u03b5\u03b3\u03b3\u03c5\u03b7\u03c3\u03b7)[^.\\n]{0,40}?" + NUM_RE + "\\s*(" + MONTH_RE.slice(1, -1) + "|" + YEAR_RE.slice(1, -1) + ")");
+  function numOf(w) { var n = Number(w); return isFinite(n) ? n : NUMS[w] || 0; }
+  function deadlines(f) {
+    var out = {};
+    var unit = new RegExp(NUM_RE + "\\s*(" + DAY_RE.slice(1, -1) + "|" + MONTH_RE.slice(1, -1) + ")", "g"), m;
+    while ((m = unit.exec(f))) {
+      var around = f.slice(Math.max(0, m.index - 90), m.index + m[0].length + 60);
+      if (!NOTICE_KEYS.test(around)) continue;
+      var n = numOf(m[1]), u = new RegExp("^" + MONTH_RE).test(m[2]) ? "m" : "d";
+      if (n >= 1 && n <= (u === "m" ? 60 : 1830)) { out.nt = { n: n, u: u }; break; }
+    }
+    if (RENEW_RE.test(f)) out.ar = 1;
+    var w = WARRANTY_RE.exec(f);
+    if (w) {
+      var wn = numOf(w[2]), months = new RegExp("^" + YEAR_RE).test(w[3]) ? wn * 12 : wn;
+      if (months >= 1 && months <= 240) out.wm = months;
+    }
+    return out;
+  }
+
   function suggest(text, s, opts) {
     opts = opts || {};
     s = CORE.norm(s);
@@ -232,10 +303,14 @@
       if (!cur) am.some(function (a) { if (a.cur) { cur = a.cur; return true; } return false; });
       if (cur) out.cur = cur;
     }
+    var dl = deadlines(f);
+    if (dl.nt) out.nt = dl.nt;
+    if (dl.ar) out.ar = 1;
+    if (dl.wm) out.wm = dl.wm;
     return out;
   }
 
-  var API = { MAX_TEXT: MAX_TEXT, clean: clean, dates: dates, amounts: amounts, suggest: suggest };
+  var API = { MAX_TEXT: MAX_TEXT, clean: clean, pages: pages, hasPages: hasPages, pageAt: pageAt, findPage: findPage, withHeads: withHeads, dates: dates, amounts: amounts, deadlines: deadlines, suggest: suggest };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.OrosDocsText = API;
 })(this);

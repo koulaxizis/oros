@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.58.00: Files › Archive: ask your documents</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.58.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Files › Archive: ask your documents.&lt;/b&gt; Ask a question and orOS finds the passages of your contracts, policies and warranties that answer it, with their page, and Claude answers only from them, citing the page. Documents marked Sensitive never go to any AI. New deadline fields: notice period, renews by itself, warranty months, with reminders. Find it in the menu as «Documents».&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.57.01: Browser add-on 2.6.1: honest update notice</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.57.01</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.38.01</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout and Atelier: gradients that fade stay see-through in PDF.&lt;/b&gt; A gradient whose ends fade (stop opacity) now stays transparent in exported PDFs, PDF/X-4 included, instead of covering the picture beneath.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.38.00: Layout and the Assistant: pictures of any kind</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.38.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout and the Assistant: pictures of any kind.&lt;/b&gt; Layout takes .jfif pictures as the JPEG they are, and the Assistant (and Claude through orOS Gate) makes a .jpg, .png or .webp copy of a picture an app does not take. The original stays, and the copy can be undone. The Assistant now tries its own tools before it says it can't do something.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

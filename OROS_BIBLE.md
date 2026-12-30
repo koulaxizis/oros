@@ -17235,3 +17235,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.57.01 — Add-on: update notice names only a downloadable version, popup shows the installed one (ADDON-REL) (#1742)
 - **Changes:** ADDON-REL: add-on 2.6.1 names a newer version only when the `browser-addon` GitHub release title says it (no answer = no notice), checks on `runtime.onInstalled`, popup shows the installed version. PRIVACY.md, README, Bible IV + IX.
 - **Not tested:** real Brave, Firefox, the live GitHub API from inside the add-on.
+
+### 2026-12-30 — orOS 11.58.00 — Files › Archive: ask the documents page by page, Claude only, deadlines (DOCS-ASK) (#1743)
+- **Changes:** DOCS-ASK E1–E4 (Chris «Προχώρα όπως είναι» 2026-12-27): pages kept with form feeds, `files/docs-ask.js` passages + Ask dialog (Claude only via orosAiHelper), `x.sn` Sensitive, Assistant `doc_passages` only with Claude, Gate `doc_passages` (Mail thread OK, LIVE_ONLY, DOCS_ASK_MV set to this version), deadlines `x.nt`/`x.ar`/`x.wm`, docs-due 1.3.0, rule `doc-notice`. Menu alias `documents` → files `{ docs: "all" }` («Έγγραφα»). Precache `files/docs-ask.js`.
+- **Not tested:** a real Claude answer through the Assistant, a real phone, Safari, Dropbox sync between two devices.

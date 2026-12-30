@@ -363,6 +363,7 @@
    "app": "files",
    "files": [
     "files/computer.js",
+    "files/docs-ask.js",
     "files/docs-due.js",
     "files/docs-links.js",
     "files/docs.js",

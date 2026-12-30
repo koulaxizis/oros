@@ -99,6 +99,38 @@
       "doc.tx.title":     "Text",
       "doc.tx.none":      "The text has not been read yet.",
       "doc.tx.at":        "Text read {date}: {n} characters.",
+      "doc.tx.atPages":   "Text read {date}: {n} characters on {p} pages.",
+      "doc.tx.page":      "— Page {n} —",
+      "doc.tx.openAt":    "Open at this page",
+      "doc.f.sens":       "Sensitive: never to an AI",
+      "doc.f.sensHint":   "Stays out of the Assistant, Claude and orOS Gate. Medical and ID documents always are.",
+      "doc.f.warranty":   "Warranty, months",
+      "doc.f.warrantyHint": "With the document date, it fills in Expires.",
+      "doc.f.notice":     "Notice to cancel",
+      "doc.f.noticeN":    "How long before it ends",
+      "doc.f.days":       "days before the end",
+      "doc.f.months":     "months before the end",
+      "doc.f.renews":     "Renews by itself unless you cancel",
+      "doc.f.noticeOn":   "Last day to give notice: {date}. orOS reminds you 30 and 7 days before and on the day.",
+      "doc.f.noticeNoEx": "Fill in Expires (the end date) to count the last day to give notice.",
+      "doc.ask":          "Ask the documents",
+      "doc.ask.title":    "Ask your documents",
+      "doc.ask.ph":       "For example: When can I cancel the electricity contract?",
+      "doc.ask.scope":    "Looks in the {n} documents shown now, on this device.",
+      "doc.ask.find":     "Find",
+      "doc.ask.none":     "No passage holds these words. Try other words, or read the text of more documents (⋯).",
+      "doc.ask.noText":   "None of these documents has its text read yet: open one and press Read text, or ⋯ › Read the text of all documents.",
+      "doc.ask.page":     "page {n}",
+      "doc.ask.open":     "Open at page {n}",
+      "doc.ask.local":    "Stays on this device",
+      "doc.ask.claude":   "Ask Claude",
+      "doc.ask.claudeN":  "Ask Claude with {n} passages",
+      "doc.ask.claude1":  "Ask Claude with 1 passage",
+      "doc.ask.hint":     "Claude gets only your question and the passages marked with a number, with their document and page; private and sensitive documents never. The request is copied: paste it in Claude and send it there.",
+      "doc.ask.noneAi":   "These passages are all from private or sensitive documents: they stay on this device.",
+      "doc.ask.copied":   "Copied: paste it in Claude.",
+      "doc.ask.copyFail": "The request could not be copied. Select it below and copy it.",
+      "doc.ask.reqTitle": "The request for Claude",
       "doc.tx.empty":     "No text was found in this file.",
       "doc.tx.wants":     "Only the PDF's own text was read; its pages are pictures. Read again to recognise them.",
       "doc.tx.kind":      "Text can be read from PDFs, pictures and text files.",
@@ -123,6 +155,10 @@
       "doc.sg.use":       "Fill in",
       "doc.sg.hint":      "Fills only the empty fields.",
       "doc.sg.expires":   "expires {date}",
+      "doc.sg.noticeD":   "notice {n} days before the end",
+      "doc.sg.noticeM":   "notice {n} months before the end",
+      "doc.sg.renews":    "renews by itself",
+      "doc.sg.warranty":  "warranty {n} months",
       "doc.all.read":     "Read the text of all documents",
       "doc.all.stop":     "Stop reading texts",
       "doc.all.job":      "Reading texts: {i} of {n}",
@@ -272,6 +308,38 @@
       "doc.tx.title":     "Κείμενο",
       "doc.tx.none":      "Το κείμενο δεν έχει διαβαστεί ακόμα.",
       "doc.tx.at":        "Το κείμενο διαβάστηκε {date}: {n} χαρακτήρες.",
+      "doc.tx.atPages":   "Το κείμενο διαβάστηκε {date}: {n} χαρακτήρες σε {p} σελίδες.",
+      "doc.tx.page":      "— Σελίδα {n} —",
+      "doc.tx.openAt":    "Άνοιγμα σε αυτή τη σελίδα",
+      "doc.f.sens":       "Ευαίσθητο: ποτέ σε AI",
+      "doc.f.sensHint":   "Μένει έξω από τον Βοηθό, το Claude και το orOS Gate. Τα ιατρικά και τα έγγραφα ταυτότητας μένουν πάντα.",
+      "doc.f.warranty":   "Εγγύηση, μήνες",
+      "doc.f.warrantyHint": "Με την ημερομηνία του εγγράφου, συμπληρώνει τη Λήξη.",
+      "doc.f.notice":     "Προθεσμία καταγγελίας",
+      "doc.f.noticeN":    "Πόσο πριν τη λήξη",
+      "doc.f.days":       "μέρες πριν τη λήξη",
+      "doc.f.months":     "μήνες πριν τη λήξη",
+      "doc.f.renews":     "Ανανεώνεται μόνο του αν δεν το καταγγείλεις",
+      "doc.f.noticeOn":   "Τελευταία μέρα για καταγγελία: {date}. Το orOS σού το θυμίζει 30 και 7 μέρες πριν και την ίδια μέρα.",
+      "doc.f.noticeNoEx": "Συμπλήρωσε τη Λήξη (την ημερομηνία που τελειώνει) για να μετρηθεί η τελευταία μέρα καταγγελίας.",
+      "doc.ask":          "Ρώτα τα έγγραφα",
+      "doc.ask.title":    "Ρώτα τα έγγραφά σου",
+      "doc.ask.ph":       "Για παράδειγμα: Πότε μπορώ να καταγγείλω το συμβόλαιο του ρεύματος;",
+      "doc.ask.scope":    "Ψάχνει στα {n} έγγραφα που φαίνονται τώρα, σε αυτή τη συσκευή.",
+      "doc.ask.find":     "Εύρεση",
+      "doc.ask.none":     "Κανένα απόσπασμα δεν έχει αυτές τις λέξεις. Δοκίμασε άλλες λέξεις ή διάβασε το κείμενο περισσότερων εγγράφων (⋯).",
+      "doc.ask.noText":   "Κανένα από αυτά τα έγγραφα δεν έχει διαβασμένο κείμενο ακόμα: άνοιξε ένα και πάτησε «Ανάγνωση κειμένου», ή ⋯ › «Ανάγνωση κειμένου όλων των εγγράφων».",
+      "doc.ask.page":     "σελίδα {n}",
+      "doc.ask.open":     "Άνοιγμα στη σελίδα {n}",
+      "doc.ask.local":    "Μένει σε αυτή τη συσκευή",
+      "doc.ask.claude":   "Ρώτα το Claude",
+      "doc.ask.claudeN":  "Ρώτα το Claude με {n} αποσπάσματα",
+      "doc.ask.claude1":  "Ρώτα το Claude με 1 απόσπασμα",
+      "doc.ask.hint":     "Το Claude παίρνει μόνο την ερώτησή σου και τα αποσπάσματα με αριθμό, με το έγγραφο και τη σελίδα τους· τα ιδιωτικά και τα ευαίσθητα έγγραφα ποτέ. Το αίτημα αντιγράφεται: επικόλλησέ το στο Claude και στείλ' το εκεί.",
+      "doc.ask.noneAi":   "Όλα αυτά τα αποσπάσματα είναι από ιδιωτικά ή ευαίσθητα έγγραφα: μένουν σε αυτή τη συσκευή.",
+      "doc.ask.copied":   "Αντιγράφηκε: επικόλλησέ το στο Claude.",
+      "doc.ask.copyFail": "Το αίτημα δεν αντιγράφηκε. Επίλεξέ το παρακάτω και αντίγραψέ το.",
+      "doc.ask.reqTitle": "Το αίτημα για το Claude",
       "doc.tx.empty":     "Δεν βρέθηκε κείμενο σε αυτό το αρχείο.",
       "doc.tx.wants":     "Διαβάστηκε μόνο το κείμενο του ίδιου του PDF· οι σελίδες του είναι εικόνες. Πάτησε «Νέα ανάγνωση» για αναγνώριση.",
       "doc.tx.kind":      "Κείμενο διαβάζεται από PDF, εικόνες και αρχεία κειμένου.",
@@ -296,6 +364,10 @@
       "doc.sg.use":       "Συμπλήρωση",
       "doc.sg.hint":      "Συμπληρώνει μόνο τα κενά πεδία.",
       "doc.sg.expires":   "λήγει {date}",
+      "doc.sg.noticeD":   "καταγγελία {n} μέρες πριν τη λήξη",
+      "doc.sg.noticeM":   "καταγγελία {n} μήνες πριν τη λήξη",
+      "doc.sg.renews":    "ανανεώνεται μόνο του",
+      "doc.sg.warranty":  "εγγύηση {n} μήνες",
       "doc.all.read":     "Ανάγνωση κειμένου όλων των εγγράφων",
       "doc.all.stop":     "Διακοπή ανάγνωσης κειμένων",
       "doc.all.job":      "Ανάγνωση κειμένων: {i} από {n}",
@@ -389,6 +461,7 @@
   }
 
   var ICON = {
+    ask:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.5 8.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1M12 14.5h.01"/></svg>',
     doc:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h5"/></svg>',
     box:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>',
     image:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
@@ -696,6 +769,10 @@
       var next = JSON.parse(JSON.stringify(cur));
       var tx = { at: Date.now(), src: r.src || "pdf", n: text.length };
       if (h) tx.h = h;
+      // DOCS-ASK E1: pg = the pages the text marks (form feeds), so
+      // "Read the text of all documents" knows which PDFs, read before
+      // pages were kept, to read once more.
+      if (T.hasPages && T.hasPages(text)) tx.pg = T.pages(text).length;
       if (r.needOcr) tx.w = 1;
       next.x = Object.assign({}, next.x || {}, { tx: tx });
       if (h && !next.h) next.h = h;
@@ -774,12 +851,15 @@
     readMod().then(function (R) {
       var ids = state.docs.filter(function (d) {
         var x = txOf(d);
-        return R.canRead(d.p) && !missing[d.p] && (!x || (x.w && flag));
+        return R.canRead(d.p) && !missing[d.p] && (!x || (x.w && flag) || needsPages(d, x));
       }).map(function (d) { return d.id; });
       if (!ids.length) { toast(t("doc.all.none")); return; }
       ocrAllowed(true).then(function () { enqueue(ids); });
     }, function () { toast(t("doc.tx.offline")); });
   }
+  // A PDF read before DOCS-ASK E1 has its text but not where its pages
+  // start: reading it again (its own text, quick) adds the pages.
+  function needsPages(d, x) { return !!x && !x.pg && x.n > 0 && /\.pdf$/i.test(d.p); }
   function autoRead() { return lsGet(AUTO_LS) === "1"; }
   // Scanner & PDF › Save › In Files › "Also add it to Documents".
   function takeInbox() {
@@ -815,6 +895,7 @@
     inp.addEventListener("input", function () { q.text = inp.value; paintList(); });
     sw.appendChild(inp);
     bar.appendChild(sw);
+    bar.appendChild(iconBtn("tool", ICON.ask, t("doc.ask"), openAsk));
     bar.appendChild(iconBtn("tool", ICON.plus, t("doc.add"), pickAndAdd));
     var more = iconBtn("tool", ICON.more, t("doc.more"), function (e) { openMore(e.currentTarget); });
     more.id = "doc-more";
@@ -1285,6 +1366,65 @@
     var fEx = input("date", d.ex || "");
     form.appendChild(field(t("doc.f.expires"), fEx));
 
+    // DOCS-ASK E4: warranty months (fill in Expires), the notice period
+    // before the end date and renewal by itself, in the row's x bag.
+    var D0 = due(), x0 = d.x || {};
+    var fWm = input("number", D0 && D0.warrantyMonths(d) ? String(D0.warrantyMonths(d)) : "", { min: "1", max: "240", step: "1", inputmode: "numeric" });
+    var wmField = field(t("doc.f.warranty"), fWm);
+    wmField.appendChild(el("small", "doc-hint", t("doc.f.warrantyHint")));
+    form.appendChild(wmField);
+    var lastWarranty = "";
+    function fillWarranty() {
+      var D = due(), n = Number(fWm.value);
+      if (!D || !fDate.value || !(n >= 1 && n <= 240) || Math.floor(n) !== n) return;
+      if (fEx.value && fEx.value !== lastWarranty) return;          // a date the person set stays
+      lastWarranty = fEx.value = D.warrantyEnd(fDate.value, n);
+      paintNotice();
+    }
+    fWm.addEventListener("change", fillWarranty);
+    fDate.addEventListener("change", function () { if (fWm.value && (!fEx.value || fEx.value === lastWarranty)) fillWarranty(); });
+
+    var ntNow = D0 ? D0.notice(d) : null;
+    var ntWrap = el("div", "doc-field wide doc-notice");
+    ntWrap.appendChild(el("span", "doc-lbl", t("doc.f.notice")));
+    var ntRow = el("div", "doc-nt-row");
+    var fNtN = input("number", ntNow ? String(ntNow.n) : "", { min: "1", max: "1830", step: "1", inputmode: "numeric", "aria-label": t("doc.f.noticeN") });
+    var fNtU = el("select");
+    fNtU.setAttribute("aria-label", t("doc.f.noticeN"));
+    [["m", t("doc.f.months")], ["d", t("doc.f.days")]].forEach(function (o) {
+      var op = el("option", "", o[1]);
+      op.value = o[0];
+      fNtU.appendChild(op);
+    });
+    fNtU.value = ntNow ? ntNow.u : "m";
+    ntRow.appendChild(fNtN);
+    ntRow.appendChild(fNtU);
+    ntWrap.appendChild(ntRow);
+    var renLbl = el("label", "doc-check");
+    var fAr = input("checkbox");
+    fAr.checked = x0.ar === 1;
+    renLbl.appendChild(fAr);
+    renLbl.appendChild(el("span", "", t("doc.f.renews")));
+    ntWrap.appendChild(renLbl);
+    var ntHint = el("small", "doc-hint");
+    ntWrap.appendChild(ntHint);
+    form.appendChild(ntWrap);
+    function noticeVal() {
+      var n = Number(fNtN.value);
+      return fNtN.value !== "" && Math.floor(n) === n && n >= 1 && n <= (fNtU.value === "m" ? 60 : 1830) ? { n: n, u: fNtU.value === "d" ? "d" : "m" } : null;
+    }
+    function paintNotice() {
+      var D = due(), nt = noticeVal();
+      if (!nt || !D) { ntHint.textContent = ""; ntHint.hidden = true; return; }
+      var nd = fEx.value ? D.noticeDate({ ex: fEx.value, x: { nt: nt } }) : "";
+      ntHint.textContent = nd ? t("doc.f.noticeOn", { date: fmtDay(nd) }) : t("doc.f.noticeNoEx");
+      ntHint.hidden = false;
+    }
+    fNtN.addEventListener("input", paintNotice);
+    fNtU.addEventListener("change", paintNotice);
+    fEx.addEventListener("change", paintNotice);
+    paintNotice();
+
     var keepWrap = el("div", "doc-field");
     keepWrap.appendChild(el("span", "doc-lbl", t("doc.f.keep")));
     var fKeep = input("date", d.kp && d.kp !== CORE.FOREVER ? d.kp : "", { "aria-label": t("doc.f.keep") });
@@ -1325,6 +1465,17 @@
     fNote.maxLength = 2000;
     fNote.value = d.no || "";
     form.appendChild(field(t("doc.f.note"), fNote, "wide"));
+
+    // DOCS-ASK E2: «Sensitive» keeps it away from every AI (x.sn)
+    var sensRow = el("div", "doc-field wide");
+    var sensLbl = el("label", "doc-check");
+    var fSens = input("checkbox");
+    fSens.checked = CORE.isSensitive(d);
+    sensLbl.appendChild(fSens);
+    sensLbl.appendChild(el("span", "", t("doc.f.sens")));
+    sensRow.appendChild(sensLbl);
+    sensRow.appendChild(el("small", "doc-hint", t("doc.f.sensHint")));
+    form.appendChild(sensRow);
 
     // Links (W4): items of Budget, Invoices, Garage, Health, CRM. Those
     // apps show the document back (files/docs-links.js); a link to an
@@ -1404,6 +1555,7 @@
       bRead.textContent = t(x ? "doc.tx.again" : "doc.tx.read");
       bText.hidden = !(x && x.n);
       txStat.textContent = !x ? t("doc.tx.none") : x.w ? t("doc.tx.wants") : !x.n ? t("doc.tx.empty")
+        : x.pg > 1 ? t("doc.tx.atPages", { date: fmtDay(CORE.isoDay(x.at)), n: x.n.toLocaleString(LOC), p: x.pg.toLocaleString(LOC) })
         : t("doc.tx.at", { date: fmtDay(CORE.isoDay(x.at)), n: x.n.toLocaleString(LOC) });
       if (!x || !x.n || !window.OrosDocsText) { sug.hidden = true; return; }
       textOf(id).then(function (s) { if (dlg.open) paintSuggest(s); });
@@ -1420,6 +1572,9 @@
       if (g.d && (!fDate.value || (fileDay && g.d !== fDate.value))) take.d = g.d;
       if (g.ex && !fEx.value) take.ex = g.ex;
       if (g.amt != null && fAmt.value === "") { take.amt = g.amt; take.cur = !fCur.value.trim() && g.cur ? g.cur : ""; }
+      if (g.nt && fNtN.value === "") take.nt = g.nt;                // DOCS-ASK E4
+      if (g.ar && !fAr.checked) take.ar = 1;
+      if (g.wm && fWm.value === "") take.wm = g.wm;
       sug.innerHTML = "";
       var parts = [];
       if (take.ty) { var ty = CORE.typeOf(state, take.ty, LANG); if (ty) parts.push(ty.name); }
@@ -1427,6 +1582,9 @@
       if (take.d) parts.push(fmtDay(take.d));
       if (take.amt != null) parts.push(fmtAmount({ amt: take.amt, cur: take.cur || fCur.value.trim().toUpperCase() || undefined }));
       if (take.ex) parts.push(t("doc.sg.expires", { date: fmtDay(take.ex) }));
+      if (take.nt) parts.push(t(take.nt.u === "d" ? "doc.sg.noticeD" : "doc.sg.noticeM", { n: take.nt.n.toLocaleString(LOC) }));
+      if (take.ar) parts.push(t("doc.sg.renews"));
+      if (take.wm) parts.push(t("doc.sg.warranty", { n: take.wm.toLocaleString(LOC) }));
       if (!parts.length) { sug.hidden = true; return; }
       sug.appendChild(el("span", "doc-sug-t", t("doc.sg.title") + " " + parts.join(" · ")));
       var use = textBtn("doc-sug-use", t("doc.sg.use"), function () {
@@ -1435,6 +1593,10 @@
         if (take.ex) fEx.value = take.ex;
         if (take.amt != null) { fAmt.value = String(take.amt); if (take.cur) fCur.value = take.cur; }
         if (take.ty) fType.value = take.ty;
+        if (take.nt) { fNtN.value = String(take.nt.n); fNtU.value = take.nt.u; }
+        if (take.ar) fAr.checked = true;
+        if (take.wm) { fWm.value = String(take.wm); fillWarranty(); }
+        paintNotice();
         // the type's keep-until suggestion follows the new type and dates
         fType.dispatchEvent(new Event("change"));
         sug.hidden = true;
@@ -1485,6 +1647,15 @@
       next.kp = fForever.checked ? CORE.FOREVER : (fKeep.value || undefined);
       next.no = fNote.value.trim() || undefined;
       next.ln = links;
+      if (fSens.checked) next.x = Object.assign({}, next.x || {}, { sn: 1 });
+      else if (next.x && next.x.sn) { delete next.x.sn; if (!Object.keys(next.x).length) delete next.x; }
+      // DOCS-ASK E4: deadlines in x (nt, ar, wm); an empty field takes its key away
+      var nt = noticeVal(), wm = Number(fWm.value);
+      next.x = Object.assign({}, next.x || {});
+      if (nt) next.x.nt = nt; else delete next.x.nt;
+      if (fAr.checked) next.x.ar = 1; else delete next.x.ar;
+      if (fWm.value !== "" && Math.floor(wm) === wm && wm >= 1 && wm <= 240) next.x.wm = wm; else delete next.x.wm;
+      if (!Object.keys(next.x).length) delete next.x;
       st = CORE.putDoc(st, next, now);
       if (commit(st)) toast(t("doc.saved"));
       dlg.close();
@@ -1494,23 +1665,177 @@
     fTitle.focus();
   }
 
+  // ---------- Ask the documents (DOCS-ASK E2) ----------
+  // The passages that hold the question's words, found on this device
+  // in the documents shown now (the chips and lists above), each with
+  // its page. «Ask Claude» copies a request with the passages that may
+  // reach an AI (never private or «Sensitive» documents, CORE.noAi)
+  // and opens Claude (the shell's orosAiHelper: Claude desktop where
+  // orOS has it, else claude.ai). Nothing is sent by orOS itself.
+  var askP = null;
+  function askMod() {
+    if (window.OrosDocsAsk) return Promise.resolve(window.OrosDocsAsk);
+    if (askP) return askP;
+    askP = new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "docs-ask.js" + verQ();
+      sc.onload = function () { window.OrosDocsAsk ? res(window.OrosDocsAsk) : rej(new Error("ask")); };
+      sc.onerror = function () { askP = null; sc.remove(); rej(new Error("ask")); };
+      document.body.appendChild(sc);
+    });
+    return askP;
+  }
+  var ASK_DOCS = 400;                               // documents read for one question at most
+  function openAsk() {
+    var scope = CORE.filter(state, q, today(), LANG, function (d) { return texts[d.id] || ""; });
+    var dlg = modal("doc-ask");
+    dlg.appendChild(el("h3", "", t("doc.ask.title")));
+    var form = el("form", "doc-ask-form");
+    var inp = el("input");
+    inp.type = "search";
+    inp.maxLength = 500;
+    inp.placeholder = t("doc.ask.ph");
+    inp.setAttribute("aria-label", t("doc.ask.title"));
+    inp.autocomplete = "off";
+    form.appendChild(inp);
+    var bFind = textBtn("primary", t("doc.ask.find"), function () {});
+    bFind.type = "submit";
+    form.appendChild(bFind);
+    dlg.appendChild(form);
+    dlg.appendChild(el("p", "doc-hint", t("doc.ask.scope", { n: scope.length.toLocaleString(LOC) })));
+    var out = el("div", "doc-ask-out");
+    out.setAttribute("aria-live", "polite");
+    dlg.appendChild(out);
+    var row = el("menu", "dlg-row");
+    var bClaude = textBtn("", t("doc.ask.claude"), function () { toClaude(); });
+    bClaude.hidden = true;
+    row.appendChild(bClaude);
+    row.appendChild(el("span", "spacer"));
+    row.appendChild(textBtn("primary", t("doc.close"), function () { dlg.close(); }));
+    dlg.appendChild(row);
+    var hits = [], asked = "", token = 0;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var question = inp.value.trim();
+      if (!question) { inp.focus(); return; }
+      var my = ++token;
+      bFind.disabled = true;
+      out.textContent = "";
+      Promise.all([askMod(), readScope(scope)]).then(function (r) {
+        if (my !== token || !dlg.open) return;
+        var A = r[0], docs = r[1];
+        bFind.disabled = false;
+        if (!docs.length) { out.appendChild(el("p", "doc-hint", t("doc.ask.noText"))); bClaude.hidden = true; return; }
+        hits = A.rank(question, docs, { n: 8, perDoc: 3 });
+        asked = question;
+        paintHits(A);
+      }, function () { bFind.disabled = false; toast(t("doc.tx.offline")); });
+    });
+    function paintHits(A) {
+      out.textContent = "";
+      if (!hits.length) { out.appendChild(el("p", "doc-hint", t("doc.ask.none"))); bClaude.hidden = true; return; }
+      var ol = el("ol", "doc-ask-list"), n = 0;
+      hits.forEach(function (h) {
+        var li = el("li", "doc-ask-hit" + (h.ai ? "" : " local"));
+        var head = el("div", "doc-ask-head");
+        head.appendChild(el("span", "doc-ask-no", h.ai && n < A.MAX_PROMPT_HITS ? "[" + (++n) + "]" : "•"));
+        head.appendChild(el("strong", "", h.title));
+        head.appendChild(el("span", "doc-ask-pg", t("doc.ask.page", { n: h.pg.toLocaleString(LOC) })));
+        if (!h.ai) head.appendChild(el("small", "doc-ask-lock", t("doc.ask.local")));
+        li.appendChild(head);
+        li.appendChild(el("p", "doc-ask-s", h.s));
+        var d = CORE.getDoc(state, h.id);
+        if (d && ctx && ctx.preview) {
+          li.appendChild(textBtn("doc-ask-open", t("doc.ask.open", { n: h.pg.toLocaleString(LOC) }), function () {
+            dlg.close();
+            ctx.preview(d.p, null, { page: h.pg });
+          }));
+        }
+        ol.appendChild(li);
+      });
+      out.appendChild(ol);
+      bClaude.hidden = !n;
+      if (n) {
+        bClaude.textContent = n === 1 ? t("doc.ask.claude1") : t("doc.ask.claudeN", { n: n.toLocaleString(LOC) });
+        out.appendChild(el("p", "doc-hint", t("doc.ask.hint")));
+      } else out.appendChild(el("p", "doc-hint", t("doc.ask.noneAi")));
+    }
+    function toClaude() {
+      askMod().then(function (A) {
+        var text = A.request(asked, hits, LANG);
+        if (!text) return;
+        var helper = null;
+        try { helper = window.parent && window.parent !== window ? window.parent.orosAiHelper : null; } catch (e) { helper = null; }
+        var open = function () { if (helper && typeof helper.claude === "function") helper.claude(""); else window.open("https://claude.ai/new", "_blank", "noopener"); };
+        var shown = function () {
+          // the request in a box, to copy by hand where the clipboard refused
+          var ta = el("textarea", "doc-ask-req");
+          ta.readOnly = true;
+          ta.rows = 8;
+          ta.value = text;
+          ta.setAttribute("aria-label", t("doc.ask.reqTitle"));
+          out.appendChild(ta);
+          ta.focus();
+          ta.select();
+        };
+        var cb = navigator.clipboard && typeof navigator.clipboard.writeText === "function" ? navigator.clipboard.writeText(text) : Promise.reject(new Error("clip"));
+        cb.then(function () { toast(t("doc.ask.copied")); open(); }, function () { toast(t("doc.ask.copyFail")); shown(); });
+      });
+    }
+    dlg.showModal();
+    inp.focus();
+  }
+  // The texts of the documents in scope that have one (all of each
+  // text, not the folded start kept for the list's search).
+  function readScope(scope) {
+    var list = scope.filter(function (d) { var x = txOf(d); return x && x.n > 0; }).slice(0, ASK_DOCS), out = [], i = 0;
+    function next() {
+      if (i >= list.length) return Promise.resolve();
+      var d = list[i++];
+      return textOf(d.id).then(function (s) {
+        if (s) out.push({ id: d.id, title: d.t || baseName(d.p), text: s, ai: !CORE.noAi(state, d) });
+        return next();
+      });
+    }
+    return Promise.all([next(), next(), next(), next()]).then(function () { return out; });
+  }
+
   // The text as read, to look at or copy (read-only: it is the file's).
+  // A text with pages (DOCS-ASK E1) shows each page under its number,
+  // and "Open at this page" opens the file at the page the caret is in.
   function showText(id, name) {
     textOf(id).then(function (s) {
+      var T = window.OrosDocsText, d = CORE.getDoc(state, id);
+      var paged = !!(T && T.hasPages && T.hasPages(s));
+      var shown = paged ? T.withHeads(s, function (n) { return t("doc.tx.page", { n: n.toLocaleString(LOC) }); }) : s;
       var dlg = modal("doc-textview");
       dlg.appendChild(el("h3", "", t("doc.tx.dlgTitle", { name: name })));
       var ta = el("textarea");
       ta.readOnly = true;
       ta.rows = 14;
-      ta.value = s;
+      ta.value = shown;
       ta.setAttribute("aria-label", t("doc.tx.title"));
       dlg.appendChild(ta);
       var row = el("menu", "dlg-row");
       row.appendChild(textBtn("", t("doc.tx.copy"), function () {
         var done = function () { toast(t("doc.tx.copied")); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, function () { ta.select(); });
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shown).then(done, function () { ta.select(); });
         else ta.select();
       }));
+      if (paged && d && /\.pdf$/i.test(d.p) && ctx && ctx.preview) {
+        var heads = [], k = 0, ps = T.pages(s);
+        ps.forEach(function (p, i) { heads.push(k); k += t("doc.tx.page", { n: (i + 1).toLocaleString(LOC) }).length + 1 + p.length + 2; });
+        var pageAtCaret = function () {
+          var at = ta.selectionStart || 0, n = 1;
+          for (var i = 0; i < heads.length; i++) if (heads[i] <= at) n = i + 1;
+          return n;
+        };
+        row.appendChild(textBtn("", t("doc.tx.openAt"), function () {
+          var n = pageAtCaret();
+          dlg.close();
+          ctx.preview(d.p, null, { page: n });
+        }));
+      }
       row.appendChild(el("span", "spacer"));
       row.appendChild(textBtn("primary", t("doc.tx.close"), function () { dlg.close(); }));
       dlg.appendChild(row);

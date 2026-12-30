@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.58.00
+- **Files › Archive: ask your documents.** Ask a question and orOS finds the passages of your contracts, policies and warranties that answer it, with their page, and Claude answers only from them, citing the page. Documents marked Sensitive never go to any AI. New deadline fields: notice period, renews by itself, warranty months, with reminders. Find it in the menu as «Documents».
+
 ## Version 11.57.01
 - **Browser add-on 2.6.1: honest update notice.** The add-on says a new version is out only when it can be downloaded, and its popup always shows the version you have.
 
