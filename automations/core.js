@@ -121,6 +121,14 @@
   // first fetch, at most 20 per fetch; the word picks the articles).
   EVENTS.push("feeds.new");
   EVENT_APP["feeds.new"] = "feeds";
+  // NOTIF-TASK K4 (Chris 2026-12-27): claude.run = one of Claude's
+  // routines reports findings or a failure in its run file (CR-1,
+  // automations/claude.js; host.js watchClaude every 10 minutes, only
+  // while a rule wants it; key claude:<project>/<slug>:<last.at>, text
+  // "name · project · line", the run's claude.ai url rides on the notice
+  // so «Open the thread» opens it). Runs older than 36 h never count.
+  EVENTS.push("claude.run");
+  EVENT_APP["claude.run"] = "automations";
   var AHEAD_MIN = 1, AHEAD_MAX = 60, AHEAD_DEF = 7;
   // Β7 (automations survey, Frigoplus; Chris 2026-12-25 "next wave"):
   // todo.open = a To-Do task is still open when.days (1-365, default 7)
@@ -155,7 +163,7 @@
   var WORD_MAX = 60;
   var DIR_MAX = 1024;   // DIR-1, the bridge's own limit for a folder path
   var SIG_KEY_MAX = 200;
-  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards", "move", "verify", "archive"];
+  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards", "move", "verify", "archive", "task"];
   // SB2: steps this device does by itself, with no tap and no data
   // written anywhere: pause what plays in orOS (music, podcasts, radio,
   // Sound Mixer) and a short chime. Every device the rule runs on does
@@ -329,11 +337,49 @@
   // Apps an action needs (the shell offers the action only when it is installed).
   var NEEDS = { todo: "todo", event: "calendar", note: "notes", mail: "mail", budget: "budget",
                 timer: "time", ask: "assistant", track: "timesheet",
-                card: "kanban", crm: "crm", record: "base", routine: "assistant" };       // BR-EV-2 tap steps
+                card: "kanban", crm: "crm", record: "base", routine: "assistant", task: "todo" };       // BR-EV-2 tap steps
   // BR-EV-2: what a CRM history entry can be (crm/core.js ACT_KINDS).
   var CRM_KINDS = ["call", "mail", "meet", "msg", "note"];
   // AUTO-4: never offered, never run.
   var BLOCKED_APPS = { passwords: true };
+  // NOTIF-TASK K2 (Chris 2026-12-27: «someone may prefer a Kanban board,
+  // or a new note instead of To-Do»): the step "task" { text } goes where
+  // the person says tasks go, kept in the slice as dest:
+  //   { to: "todo" | "card" | "note", list? (To-Do list, ≤ 60),
+  //     board?, column? (Kanban, ≤ 80), m }   (LWW by m, like a rule)
+  // No dest = To-Do. The step is turned into a todo / card / note step
+  // when it runs (taskStep), so it opens that app prefilled (AUTO-2).
+  var DEST_TO = { todo: "todo", card: "kanban", note: "notes" };
+  function cleanDest(x) {
+    if (!x || typeof x !== "object" || !DEST_TO[x.to]) return null;
+    var d = { to: x.to, m: ms(x.m) };
+    if (x.to === "todo") { var li = line(x.list, 60); if (li) d.list = li; }
+    if (x.to === "card") {
+      var bo = line(x.board, 80), co = line(x.column, 80);
+      if (bo) d.board = bo;
+      if (co) d.column = co;
+    }
+    return d;
+  }
+  function destOf(d) { return d && d.dest && DEST_TO[d.dest.to] ? d.dest : { to: "todo", m: 0 }; }
+  function taskStep(a, dest) {
+    var to = dest && DEST_TO[dest.to] ? dest.to : "todo", text = a && a.text ? a.text : "";
+    if (to === "card") {
+      var c = { a: "card", title: text };
+      if (dest.board) c.board = dest.board;
+      if (dest.column) c.column = dest.column;
+      return c;
+    }
+    if (to === "note") return { a: "note", title: text.slice(0, 120), text: text };
+    var t1 = { a: "todo", items: [text] };
+    if (dest && dest.list) t1.newList = dest.list;
+    return t1;
+  }
+  function setDest(d, dest, now) {
+    var out = normalize(d), c = cleanDest(Object.assign({}, dest || {}, { m: now }));
+    if (c) out.dest = c; else delete out.dest;
+    return out;
+  }
 
   function empty() { return { ver: VER, rules: [], tombs: {} }; }
   function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
@@ -475,6 +521,11 @@
       var pj = line(x.project, 80);
       if (pj) tr.project = pj;
       return tr;
+    }
+    // NOTIF-TASK K2: a task, wherever tasks go (dest)
+    if (a === "task") {
+      var tk = line(x.text);
+      return tk ? { a: a, text: tk } : null;
     }
     // BR-EV-2 tap steps (AUTO-2: the app opens prefilled, the person saves)
     if (a === "card") {
@@ -691,9 +742,11 @@
   function byId(a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }
 
   function mergeLists(list) {
-    var rules = {}, tombs = {};
+    var rules = {}, tombs = {}, dest = null;
     list.forEach(function (d) {
       if (!d || typeof d !== "object") return;
+      var dd = cleanDest(d.dest);                        // K2: LWW by m, a tie to the larger JSON
+      if (dd && (!dest || dd.m > dest.m || (dd.m === dest.m && JSON.stringify(dd) > JSON.stringify(dest)))) dest = dd;
       (Array.isArray(d.rules) ? d.rules : []).forEach(function (raw) {
         var r = cleanRule(raw);
         if (r && (!rules[r.id] || newer(r, rules[r.id]))) rules[r.id] = r;
@@ -709,6 +762,7 @@
       .filter(function (r) { return !(tombs[r.id] >= r.m); })
       .sort(byId).slice(0, MAX_RULES);
     Object.keys(tombs).sort().forEach(function (id) { out.tombs[id] = tombs[id]; });
+    if (dest) out.dest = dest;
     return out;
   }
   function normalize(d) { return mergeLists([d]); }
@@ -851,7 +905,7 @@
       "when.monthLast": "On the last day of every month", "when.year": "Every year on {date}",
       "when.once": "Once, on {date}", "when.open": "When orOS opens", "when.at": " at {at}",
       "notice.tap": "Tap to continue: {what}",
-      "act.todo": "add {n} to To-Do", "act.event": "add to Calendar", "act.note": "add a note",
+      "act.todo": "add {n} to To-Do", "act.event": "add to Calendar", "act.note": "add a note", "act.task": "add a task",
       "act.mail": "write an e-mail", "act.budget": "add to Budget", "act.open": "open {app}",
       "act.timer": "start a {n} min timer", "act.ask": "ask the Assistant", "act.routine": "run the routine “{name}”",
       "act.track": "Timesheet: start \u201c{t}\u201d", "act.trackStop": "Timesheet: stop the timer",
@@ -893,6 +947,7 @@
       "file.printed": "Sent to the printer: {name}", "file.noprint": "This computer could not print the file.",
       "tpl.mail-todo": "Urgent e-mail to To-Do", "tpl.mail-todo.word": "urgent", "tpl.mail-todo.item": "{text}",
       "tpl.doc-renew": "Expiring document to To-Do", "tpl.doc-renew.word": "expire", "tpl.doc-renew.item": "{text}",
+      "tpl.doc-notice": "Last day to cancel to To-Do", "tpl.doc-notice.word": "notice", "tpl.doc-notice.item": "{text}",
       "tpl.habit-cheer": "Cheer for a habit", "tpl.habit-cheer.text": "Well done: {text}. Keep the streak going.",
       "tpl.workout-log": "After a workout", "tpl.workout-log.text": "Workout done: {text}. Drink some water.",
       "tpl.water-goal": "Water goal reached", "tpl.water-goal.text": "You drank {text} today. Well done.",
@@ -903,7 +958,7 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
-      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.feeds.new": "When a new article arrives in Reader", "tpl.feeds-todo": "Article with a word to To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Read: {text}", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do", "ev.mail.in": "When a new e-mail arrives in Mail", "ev.mail.noreply": "When an e-mail I sent has no reply after {n} days", "when.att": " (with an attachment)",
+      "ev.kanban.enter": "When a card arrives in a column in Kanban", "ev.feeds.new": "When a new article arrives in Reader", "ev.claude.run": "When one of Claude's routines reports findings or a failure", "tpl.claude-run-task": "Claude's findings to tasks", "tpl.claude-run-task.item": "Claude: {text}", "tpl.feeds-todo": "Article with a word to To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Read: {text}", "ev.event.ahead": "{n} days before an event in Calendar", "ev.todo.open": "When a task is still open {n} days later in To-Do", "ev.mail.in": "When a new e-mail arrives in Mail", "ev.mail.noreply": "When an e-mail I sent has no reply after {n} days", "when.att": " (with an attachment)",
       "ev.sync.error": "When files have not synced for a while", "ev.sync.conflict": "When sync keeps two copies of a file",
       "when.manual": "Only when I tap Run",
       "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
@@ -913,6 +968,30 @@
       "tpl.form-answer": "New form answer", "tpl.form-answer.text": "New answer: {text}",
       "tpl.invoice-paid": "Paid invoice into CRM", "tpl.invoice-paid.text": "Paid: {text}",
       "tpl.invoice-overdue": "Overdue invoice to To-Do", "tpl.invoice-overdue.item": "Chase payment: {text}",
+      "tpl.ahead-task": "Event coming up to a task", "tpl.ahead-task.item": "Prepare: {text}",
+      "tpl.noreply-task": "No reply to a task", "tpl.noreply-task.item": "Follow up: {text}",
+      "tpl.mailatt-task": "E-mail with an attachment to a task", "tpl.mailatt-task.item": "Save the attachment: {text}",
+      "tpl.form-task": "Form answer to a task", "tpl.form-task.item": "Answer: {text}",
+      "tpl.signed-task": "Signed document to a task", "tpl.signed-task.item": "File the signed document: {text}",
+      "tpl.transfer-task": "Files received to a task", "tpl.transfer-task.item": "Sort the files: {text}",
+      "tpl.conflict-task": "Conflict copy to a task", "tpl.conflict-task.item": "Check the conflict copy: {text}",
+      "tpl.claude-task": "Claude's notices to tasks",
+      "tpl.garage-task": "Garage reminders to tasks",
+      "tpl.petcare-task": "Pet care reminders to tasks",
+      "tpl.plants-task": "Plants reminders to tasks",
+      "tpl.household-task": "Household reminders to tasks",
+      "tpl.crm-task": "CRM reminders to tasks",
+      "tpl.travel-task": "Travel reminders to tasks",
+      "tpl.budget-task": "Budget reminders to tasks",
+      "tpl.storage-task": "Storage reminders to tasks",
+      "tpl.chores-task": "Chores to tasks",
+      "tpl.contacts-task": "Keep in touch to tasks",
+      "tpl.meals-task": "Use-by dates to tasks",
+      "tpl.shop-task": "New orders to tasks",
+      "tpl.shelf-task": "Reading to tasks",
+      "tpl.flashcards-task": "Flashcards review to tasks",
+      "tpl.timesheet-task": "Timesheet to tasks",
+      "tpl.contacts-task.item": "Get in touch: {text}", "tpl.meals-task.item": "Use up: {text}", "tpl.shop-task.item": "Pack and send: {text}",
       "tpl.stock-low": "Low stock to To-Do", "tpl.stock-low.item": "Order more: {text}",
       "tpl.card-done": "Card done", "tpl.card-done.text": "Done: {text}",
       "tpl.signed-in": "Signed document back", "tpl.signed-in.text": "Signed: {text}",
@@ -945,7 +1024,7 @@
       "when.monthLast": "Την τελευταία μέρα κάθε μήνα", "when.year": "Κάθε χρόνο στις {date}",
       "when.once": "Μία φορά, στις {date}", "when.open": "Όταν ανοίγει το orOS", "when.at": " στις {at}",
       "notice.tap": "Πάτησε για να συνεχίσεις: {what}",
-      "act.todo": "{n} στο To-Do", "act.event": "στο Ημερολόγιο", "act.note": "νέα σημείωση",
+      "act.todo": "{n} στο To-Do", "act.event": "στο Ημερολόγιο", "act.note": "νέα σημείωση", "act.task": "νέα εργασία",
       "act.mail": "νέο e-mail", "act.budget": "στον Προϋπολογισμό", "act.open": "άνοιγμα: {app}",
       "act.timer": "χρονόμετρο {n} λεπτών", "act.ask": "ερώτηση στον Βοηθό", "act.routine": "εκτέλεση της ρουτίνας «{name}»",
       "act.track": "Timesheet: έναρξη «{t}»", "act.trackStop": "Timesheet: διακοπή χρονομέτρου",
@@ -987,6 +1066,7 @@
       "file.printed": "Στάλθηκε στον εκτυπωτή: {name}", "file.noprint": "Αυτός ο υπολογιστής δεν μπόρεσε να εκτυπώσει το αρχείο.",
       "tpl.mail-todo": "Επείγον e-mail στο To-Do", "tpl.mail-todo.word": "επείγον", "tpl.mail-todo.item": "{text}",
       "tpl.doc-renew": "Έγγραφο που λήγει στο To-Do", "tpl.doc-renew.word": "λήγει", "tpl.doc-renew.item": "{text}",
+      "tpl.doc-notice": "Τελευταία μέρα καταγγελίας στο To-Do", "tpl.doc-notice.word": "καταγγελία", "tpl.doc-notice.item": "{text}",
       "tpl.habit-cheer": "Μπράβο για μια συνήθεια", "tpl.habit-cheer.text": "Μπράβο: {text}. Συνέχισε το σερί.",
       "tpl.workout-log": "Μετά την προπόνηση", "tpl.workout-log.text": "Η προπόνηση τελείωσε: {text}. Πιες λίγο νερό.",
       "tpl.water-goal": "Ο στόχος για νερό", "tpl.water-goal.text": "Ήπιες {text} σήμερα. Μπράβο.",
@@ -996,7 +1076,7 @@
       "ev.invoices.overdue": "Όταν ένα τιμολόγιο γίνεται ληξιπρόθεσμο", "ev.kanban.done": "Όταν μια κάρτα φτάνει σε στήλη ολοκλήρωσης στο Kanban",
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
-      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.feeds.new": "Όταν φτάνει νέο άρθρο στον Αναγνώστη", "tpl.feeds-todo": "Άρθρο με μια λέξη στο To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Διάβασε: {text}", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do", "ev.mail.in": "Όταν έρχεται νέο e-mail στο Mail", "ev.mail.noreply": "Όταν ένα e-mail που έστειλα δεν έχει απάντηση μετά από {n} μέρες", "when.att": " (με συνημμένο)",
+      "ev.kanban.enter": "Όταν μια κάρτα μπαίνει σε στήλη στο Kanban", "ev.feeds.new": "Όταν φτάνει νέο άρθρο στον Αναγνώστη", "ev.claude.run": "Όταν μια ρουτίνα του Claude αναφέρει ευρήματα ή αποτυχία", "tpl.claude-run-task": "Ευρήματα του Claude σε εργασίες", "tpl.claude-run-task.item": "Claude: {text}", "tpl.feeds-todo": "Άρθρο με μια λέξη στο To-Do", "tpl.feeds-todo.word": "orOS", "tpl.feeds-todo.item": "Διάβασε: {text}", "ev.event.ahead": "{n} μέρες πριν από ένα γεγονός του Ημερολογίου", "ev.todo.open": "Όταν μια εργασία είναι ακόμη ανοιχτή {n} μέρες μετά στο To-Do", "ev.mail.in": "Όταν έρχεται νέο e-mail στο Mail", "ev.mail.noreply": "Όταν ένα e-mail που έστειλα δεν έχει απάντηση μετά από {n} μέρες", "when.att": " (με συνημμένο)",
       "ev.sync.error": "Όταν τα αρχεία δεν συγχρονίζονται για αρκετή ώρα", "ev.sync.conflict": "Όταν ο συγχρονισμός κρατά δύο αντίγραφα ενός αρχείου",
       "when.manual": "Μόνο όταν πατώ Εκτέλεση",
       "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
@@ -1007,6 +1087,30 @@
       "tpl.form-answer": "Νέα απάντηση σε φόρμα", "tpl.form-answer.text": "Νέα απάντηση: {text}",
       "tpl.invoice-paid": "Εξοφλημένο τιμολόγιο στο CRM", "tpl.invoice-paid.text": "Εξοφλήθηκε: {text}",
       "tpl.invoice-overdue": "Ληξιπρόθεσμο τιμολόγιο στο To-Do", "tpl.invoice-overdue.item": "Υπενθύμιση πληρωμής: {text}",
+      "tpl.ahead-task": "Συμβάν που πλησιάζει σε εργασία", "tpl.ahead-task.item": "Προετοιμασία: {text}",
+      "tpl.noreply-task": "Χωρίς απάντηση σε εργασία", "tpl.noreply-task.item": "Υπενθύμιση: {text}",
+      "tpl.mailatt-task": "E-mail με συνημμένο σε εργασία", "tpl.mailatt-task.item": "Αποθήκευση συνημμένου: {text}",
+      "tpl.form-task": "Απάντηση φόρμας σε εργασία", "tpl.form-task.item": "Απάντηση: {text}",
+      "tpl.signed-task": "Υπογεγραμμένο έγγραφο σε εργασία", "tpl.signed-task.item": "Αρχειοθέτηση υπογεγραμμένου: {text}",
+      "tpl.transfer-task": "Αρχεία που ήρθαν σε εργασία", "tpl.transfer-task.item": "Τακτοποίηση αρχείων: {text}",
+      "tpl.conflict-task": "Αντίγραφο σύγκρουσης σε εργασία", "tpl.conflict-task.item": "Έλεγχος αντιγράφου σύγκρουσης: {text}",
+      "tpl.claude-task": "Ειδοποιήσεις του Claude σε εργασίες",
+      "tpl.garage-task": "Υπενθυμίσεις: Γκαράζ σε εργασίες",
+      "tpl.petcare-task": "Υπενθυμίσεις: Κατοικίδια σε εργασίες",
+      "tpl.plants-task": "Υπενθυμίσεις: Φυτά σε εργασίες",
+      "tpl.household-task": "Υπενθυμίσεις: Νοικοκυριό σε εργασίες",
+      "tpl.crm-task": "Υπενθυμίσεις: CRM σε εργασίες",
+      "tpl.travel-task": "Υπενθυμίσεις: Ταξίδια σε εργασίες",
+      "tpl.budget-task": "Υπενθυμίσεις: Προϋπολογισμός σε εργασίες",
+      "tpl.storage-task": "Υπενθυμίσεις: Αποθήκη σε εργασίες",
+      "tpl.chores-task": "Δουλειές του σπιτιού σε εργασίες",
+      "tpl.contacts-task": "Επικοινωνία με φίλους σε εργασίες",
+      "tpl.meals-task": "Ημερομηνίες λήξης σε εργασίες",
+      "tpl.shop-task": "Νέες παραγγελίες σε εργασίες",
+      "tpl.shelf-task": "Διάβασμα σε εργασίες",
+      "tpl.flashcards-task": "Επανάληψη καρτών σε εργασίες",
+      "tpl.timesheet-task": "Ωρολόγιο σε εργασίες",
+      "tpl.contacts-task.item": "Επικοινωνία: {text}", "tpl.meals-task.item": "Να καταναλωθεί: {text}", "tpl.shop-task.item": "Συσκευασία και αποστολή: {text}",
       "tpl.stock-low": "Χαμηλό απόθεμα στο To-Do", "tpl.stock-low.item": "Παραγγελία: {text}",
       "tpl.card-done": "Κάρτα ολοκληρώθηκε", "tpl.card-done.text": "Έγινε: {text}",
       "tpl.signed-in": "Υπογεγραμμένο έγγραφο επέστρεψε", "tpl.signed-in.text": "Υπογράφηκε: {text}",
@@ -1072,8 +1176,9 @@
     var text = s.slice(0, m.index).trim();
     return text ? { text: text, due: ymdOf(d.getTime()) } : { text: s };
   }
-  function call(action, at, lang, from, said, sday) {
+  function call(action, at, lang, from, said, sday, dest) {
     var a = cleanAction(action);
+    if (a && a.a === "task") return call(taskStep(a, dest), at, lang, from, said, sday);
     if (!a || a.a === "notify" || OUT[a.a] || LOCAL[a.a] || SELF[a.a] || TIDY[a.a]) return null;
     var f = function (s) { return fill(s, at, lang, said); };
     if (a.a === "todo") {
@@ -1131,16 +1236,17 @@
     }
     return { fn: "openAt", app: "assistant", arg: { ask: f(a.text).slice(0, 2000) } };
   }
-  function needs(action) {
+  function needs(action, dest) {
     if (!action) return "";
+    if (action.a === "task") return DEST_TO[dest && dest.to] || "todo";
     if (action.a === "file") return FILE_TO.indexOf(action.to) >= 0 ? action.to : "";
     return action.a === "open" ? action.app : NEEDS[action.a] || "";
   }
   // Can this rule run on a device with these apps? (AUTO-5)
-  function runnable(rule, installed) {
+  function runnable(rule, installed, dest) {
     var ok = true;
     (rule && rule["do"] || []).forEach(function (a) {
-      var app = needs(a);
+      var app = needs(a, dest);
       if (app && installed.indexOf(app) < 0) ok = false;
     });
     return ok;
@@ -1195,6 +1301,7 @@
   }
   function actText(a, lang, appName) {
     if (a.a === "todo") return sub(w(lang, "act.todo"), { n: a.items.length });
+    if (a.a === "task") return w(lang, "act.task");
     if (a.a === "open") return sub(w(lang, "act.open"), { app: appName ? appName(a.app) : a.app });
     if (a.a === "timer") return sub(w(lang, "act.timer"), { n: a.min });
     if (a.a === "track") return a.stop ? w(lang, "act.trackStop") : sub(w(lang, "act.track"), { t: a.title });
@@ -1364,6 +1471,9 @@
       "do": [{ a: "todo", items: "@tpl.feeds-todo.item" }] },
     { id: "doc-renew", when: { t: "notice", app: "files", word: "@tpl.doc-renew.word" },
       "do": [{ a: "todo", items: "@tpl.doc-renew.item" }] },
+    // DOCS-ASK E4: Files' reminder of the last day to give notice
+    { id: "doc-notice", when: { t: "notice", app: "files", word: "@tpl.doc-notice.word" },
+      "do": [{ a: "todo", items: "@tpl.doc-notice.item" }] },
     { id: "habit-cheer", when: { t: "event", ev: "habits.done" }, "do": [{ a: "notify", text: "@tpl.habit-cheer.text" }] },
     { id: "workout-log", when: { t: "event", ev: "fitness.done" },
       "do": [{ a: "notify", text: "@tpl.workout-log.text" }, { a: "open", app: "water" }] },
@@ -1389,6 +1499,34 @@
       "do": [{ a: "notify", text: "@tpl.signed-in.text" }, { a: "card", title: "@tpl.signed-in.text" }] },
     { id: "transfer-in", when: { t: "event", ev: "transfer.received" },
       "do": [{ a: "notify", text: "@tpl.transfer-in.text" }, { a: "open", app: "files" }] },
+    // NOTIF-TASK K2 (Chris 2026-12-27): every app's reminders and events
+    // can become tasks; the step "task" goes where tasks go (dest).
+    { id: "ahead-task", when: { t: "event", ev: "event.ahead", days: 3 }, "do": [{ a: "task", text: "@tpl.ahead-task.item" }] },
+    { id: "noreply-task", when: { t: "event", ev: "mail.noreply", days: 3 }, "do": [{ a: "task", text: "@tpl.noreply-task.item" }] },
+    { id: "mailatt-task", when: { t: "event", ev: "mail.in", att: true }, "do": [{ a: "task", text: "@tpl.mailatt-task.item" }] },
+    { id: "form-task", when: { t: "event", ev: "forms.answer" }, "do": [{ a: "task", text: "@tpl.form-task.item" }] },
+    { id: "signed-task", when: { t: "event", ev: "scanpdf.signed" }, "do": [{ a: "task", text: "@tpl.signed-task.item" }] },
+    { id: "transfer-task", when: { t: "event", ev: "transfer.received" }, "do": [{ a: "task", text: "@tpl.transfer-task.item" }] },
+    { id: "conflict-task", when: { t: "event", ev: "sync.conflict" }, "do": [{ a: "task", text: "@tpl.conflict-task.item" }] },
+    { id: "claude-run-task", when: { t: "event", ev: "claude.run" }, "do": [{ a: "task", text: "@tpl.claude-run-task.item" }] },
+    { id: "claude-task", when: { t: "notice", app: "programs", word: "Claude" }, "do": [{ a: "task", text: "{text}" }] },
+    // K3: every app that posts reminders has a task rule (personal apps
+    // aside: Health, Diary, Baby, Habits, Water, Together, Mood).
+    { id: "chores-task", when: { t: "notice", app: "chores" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "contacts-task", when: { t: "notice", app: "contacts" }, "do": [{ a: "task", text: "@tpl.contacts-task.item" }] },
+    { id: "meals-task", when: { t: "notice", app: "meals" }, "do": [{ a: "task", text: "@tpl.meals-task.item" }] },
+    { id: "shop-task", when: { t: "notice", app: "shop" }, "do": [{ a: "task", text: "@tpl.shop-task.item" }] },
+    { id: "shelf-task", when: { t: "notice", app: "shelf" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "flashcards-task", when: { t: "notice", app: "flashcards" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "timesheet-task", when: { t: "notice", app: "timesheet" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "garage-task", when: { t: "notice", app: "garage" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "petcare-task", when: { t: "notice", app: "petcare" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "plants-task", when: { t: "notice", app: "plants" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "household-task", when: { t: "notice", app: "household" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "crm-task", when: { t: "notice", app: "crm" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "travel-task", when: { t: "notice", app: "travel" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "budget-task", when: { t: "notice", app: "budget" }, "do": [{ a: "task", text: "{text}" }] },
+    { id: "storage-task", when: { t: "notice", app: "storage" }, "do": [{ a: "task", text: "{text}" }] },
     // FILES-1 (Chris 2026-12-25): the seven file jobs, carried out by orOS
     // Bridge; ready-made and OFF until the person turns one on. Folder
     // names work on every computer (Windows keeps "Downloads" in Greek too).
@@ -1428,7 +1566,7 @@
     return r;
   }
   function templates(lang) {
-    return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), files: !!tp.files, rule: fromTemplate(tp.id, lang) }; });
+    return TEMPLATES.map(function (tp) { return { id: tp.id, name: w(lang, "tpl." + tp.id), files: !!tp.files, tasks: /-task$/.test(tp.id), rule: fromTemplate(tp.id, lang) }; });
   }
   function from(lang) { return w(lang, "from"); }
   // FIRST-STEPS (AUTO-START, Chris 2026-12-24): three ready-made rules,
@@ -1463,6 +1601,7 @@
     empty: empty, normalize: normalize, merge: merge, serialize: serialize,
     cleanRule: cleanRule, cleanAction: cleanAction, cleanWhen: cleanWhen,
     put: put, remove: remove, setOn: setOn, find: find,
+    DEST_TO: DEST_TO, cleanDest: cleanDest, destOf: destOf, taskStep: taskStep, setDest: setDest,
     lastAt: lastAt, nextAt: nextAt, due: due, fill: fill, call: call, needs: needs, runnable: runnable,
     whenText: whenText, actText: actText, notice: notice, pending: pending,
     OUT: OUT, cleanUrl: cleanUrl, hostOf: hostOf, outbound: outbound, outSteps: outSteps,

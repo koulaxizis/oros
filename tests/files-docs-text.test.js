@@ -102,3 +102,31 @@ test("wiring: text reading loads on demand; Files hides .docs; Scanner hands PDF
   assert.match(scan, /DOCS_INBOX = "oros-files-docs-inbox"/);
   assert.match(scan, /prefs\.docs === "on" && toDocsInbox\(path\)/);
 });
+
+// DOCS-ASK E1: the stored text keeps where each page starts.
+test("clean keeps the form feed between pages, also around a blank first page", () => {
+  assert.equal(T.clean("one \n\f\n two\fthree"), "one\ftwo\fthree");
+  assert.equal(T.clean(" \fpage two\f"), "\fpage two\f");
+  assert.equal(T.clean("\f\f \n"), "");
+  assert.equal(T.MAX_TEXT, 1000000);
+});
+test("pages, pageAt, findPage, withHeads", () => {
+  const s = "Ασφαλιστήριο\fΆρθρο 4: Καταγγελία δύο μήνες πριν\fΥπογραφές";
+  assert.deepEqual(T.pages(s), ["Ασφαλιστήριο", "Άρθρο 4: Καταγγελία δύο μήνες πριν", "Υπογραφές"]);
+  assert.equal(T.hasPages(s), true);
+  assert.equal(T.hasPages("one page"), false);
+  assert.deepEqual(T.pages("one page"), ["one page"]);
+  assert.equal(T.pageAt(s, 0), 1);
+  assert.equal(T.pageAt(s, s.indexOf("Καταγγελία")), 2);
+  assert.equal(T.pageAt(s, 1e9), 3);
+  assert.equal(T.findPage(s, "καταγγελια μηνες"), 2);
+  assert.equal(T.findPage(s, "υπογραφες"), 3);
+  assert.equal(T.findPage(s, "τίποτα"), 0);
+  assert.equal(T.findPage(s, "  "), 0);
+  assert.equal(T.withHeads(s, (n) => "— " + n + " —"), "— 1 —\nΑσφαλιστήριο\n\n— 2 —\nΆρθρο 4: Καταγγελία δύο μήνες πριν\n\n— 3 —\nΥπογραφές");
+  assert.equal(T.withHeads("one", (n) => "x"), "one");
+});
+test("dates and suggestions read across a page break", () => {
+  const g = T.dates("Λήξη: 31/12/2027\fσελίδα 2");
+  assert.equal(g[0].iso, "2027-12-31");
+});

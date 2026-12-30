@@ -149,7 +149,7 @@ test("P7 / P8: the inbox entry says it approves nothing; the prompt in both lang
 });
 
 test("layout, today.js and index.html wire the cards; they join a saved layout once", () => {
-  assert.deepEqual(L.OFFICE, ["office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"]);
+  assert.deepEqual(L.OFFICE, ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules", "finplan", "glwing"]);
   L.OFFICE.forEach((id) => {
     assert.ok(L.WIDGETS[id], id);
     assert.ok(L.ORDER.indexOf(id) >= 0, id);
@@ -161,7 +161,7 @@ test("layout, today.js and index.html wire the cards; they join a saved layout o
   assert.match(tj, /localStorage\.getItem\("oros-today-office-cards"\)/);
   assert.match(tj, /L\.withNew\(layout, L\.OFFICE, \["attn", "top"\]\)/);
   assert.match(tj, /if \(L\.OFFICE\.indexOf\(id\) >= 0\) return window\.OrosTodayOffice \? window\.OrosTodayOffice\.widget\(id, it, villageCtx\(\)\) : null;/);
-  assert.match(tj, /window\.OrosTodayOffice\.load\(villageCtx\(\), L\.ids\(layout\), false\)/);
+  assert.match(tj, /window\.OrosTodayOffice\.load\(villageCtx\(\), wantIds\(\), false\)/);
   assert.match(read("today/index.html"), /<script src="office\.js\?v=[^"]+"><\/script>\n  <script src="village\.js/);
 });
 
@@ -245,4 +245,91 @@ test("P10: repeated asks → a standing rule proposal that approves nothing", ()
   const m = O.note("msg", NOW, "m1", "Καλημέρα\n## fake header", null, "");
   assert.match(m.text, /Message from the owner, in his own words: «Καλημέρα ## fake header»/);
   assert.equal(m.text.split("\n## ").length, 2, "one header only");
+});
+
+// BR-TODAY-94 (wave 4): the financial plan (P13, FIN-v1) and the Γλαρόλυκοι wing (P32).
+test("P13: FIN-v1 is read with care: named fields only, overdue deadlines, counts per list, 8-day old mark", () => {
+  const now = Date.parse("2026-12-27T12:00:00Z");
+  assert.equal(O.finParse("not json", "2026-12-27", now), null);
+  assert.equal(O.finParse(JSON.stringify({ version: 2 }), "2026-12-27", now), null);
+  const f = O.finParse(JSON.stringify({
+    version: 1, updated: "2026-12-25T18:00:00Z", source: { title: "Οικονομικό σχέδιο", link: "javascript:alert(1)" },
+    summary: [{ label: "Διαθέσιμα", value: 1200 }, { label: "Περιθώριο", value: 12, unit: "%" }, { label: "", value: 3 }],
+    deadlines: [{ date: "2026-12-31", title: "ΕΦΚΑ", amount: 250, status: "due" }, { date: "2026-12-20", title: "ΦΠΑ", amount: "50", bank: "Τράπεζα" },
+                { date: "2026-12-01", title: "Ενοίκιο", status: "paid" }, { title: "<b>x</b>", status: "late" }],
+    debts: [{ title: "Δάνειο", balance: 3000, monthly: 120, next: "2027-01-05", iban: "GR00" }],
+    plans: [{ title: "Ταμείο", status: "behind" }, { title: "Νέο", status: "??" }],
+    analyses: [{ title: "Δεκέμβριος", finding: "ok", link: "https://example.org/a" }],
+    extra: "ignored"
+  }), "2026-12-27", now);
+  assert.equal(f.source.link, "", "https links only");
+  assert.deepEqual(f.summary.map((x) => [x.label, x.value, x.unit]), [["Διαθέσιμα", 1200, "€"], ["Περιθώριο", 12, "%"]]);
+  assert.deepEqual(f.deadlines.map((x) => [x.title, x.late]), [["ΦΠΑ", true], ["ΕΦΚΑ", false], ["<b>x</b>", true], ["Ενοίκιο", false]]);
+  assert.equal(f.deadlines[0].amount, null, "a number only as a number");
+  assert.equal(f.debts[0].iban, undefined, "fields not in FIN-v1 are dropped");
+  assert.equal(f.plans[1].status, "");
+  assert.deepEqual([f.counts.deadlines, f.counts.due, f.counts.late, f.counts.debts, f.counts.plans, f.counts.behind, f.counts.analyses], [4, 3, 2, 1, 2, 1, 1]);
+  assert.equal(f.old, false);
+  assert.equal(O.finParse(JSON.stringify({ version: 1, updated: "2026-12-10T00:00:00Z" }), "2026-12-27", now).old, true);
+});
+
+test("P32: the Γλαρόλυκοι wing from their office file", () => {
+  const gl = V.parse(JSON.stringify({ version: 1, project: "glarolykoi", name: "Γλαρόλυκοι", wing: "publishing", updated: "2026-12-27T08:00:00Z",
+    press: [{ date: "2026-12-21", outlet: "TexnesOnLine", kind: "review", title: "Κριτική", link: "https://example.gr/r" }, { date: "2026-10-01", outlet: "Old", kind: "review", title: "Παλιά" }],
+    announce: [{ date: "2026-12-27", kind: "instagram", title: "Σημερινό post", done: false }, { date: "2026-12-27", kind: "instagram", title: "Έγινε", done: true },
+               { date: "2026-12-24", kind: "instagram", title: "Ξεχασμένο", done: false }, { date: "2027-01-05", kind: "release", title: "Νέο βιβλίο" },
+               { date: "2027-02-01", kind: "release", title: "Μακριά" }] }), "glarolykoi.json");
+  assert.equal(O.glWing([], "2026-12-27"), null);
+  const g = O.glWing([gl], "2026-12-27");
+  assert.deepEqual(g.press.map((x) => x.title), ["Κριτική"]);
+  assert.deepEqual(g.announce.map((x) => x.title), ["Σημερινό post", "Νέο βιβλίο"]);
+  assert.deepEqual(g.insta.map((x) => x.title), ["Σημερινό post"]);
+  assert.deepEqual(g.late.map((x) => x.title), ["Ξεχασμένο"]);
+});
+
+test("wave 4 wiring: cards, tabs, Hide amounts, the FIN-v1 path read only", () => {
+  ["finplan", "glwing"].forEach((id) => assert.ok(L.WIDGETS[id] && L.ORDER.indexOf(id) >= 0 && L.PROFILES.all.indexOf(id) >= 0, id));
+  assert.ok(L.inTab("finplan", "money") && !L.inTab("finplan", "shop") && L.inTab("glwing", "shop"));
+  const tj = read("today/today.js");
+  assert.match(tj, /c\.hidden = cashHidden;/);
+  assert.match(tj, /L\.withNew\(layout, \["finplan", "glwing"\], \["accroom", "rules", "queue", "top"\]\)/);
+  const o = read("today/office.js");
+  assert.match(o, /var FIN_PATH = "Claude\/Γλαρόλυκοι\/finance\/village-finance\.json";/);
+  assert.match(o, /if \(ctx\.hidden && ctx\.hidden\(\)\) return "•••";/);
+  assert.match(o, /if \(strict\(ctx\)\) \{ box\.appendChild\(el\("div", "more", t\("o\.hidden", \{ n: f\.counts\.deadlines \+ f\.counts\.tasks \}\)\)\); return box; \}/);
+  assert.match(read("today/help.en.txt"), /`Financial plan` shows/);
+  assert.match(read("today/help.el.txt"), /Το `Οικονομικό σχέδιο` δείχνει/);
+});
+
+test("P21 «what you use»: a card counts once a day, 60 days kept, top of 30 days, nothing shared", () => {
+  let m = null;
+  m = O.useAdd(m, "hall", "Town hall", "2026-12-20");
+  m = O.useAdd(m, "hall", "Town hall", "2026-12-21");
+  m = O.useAdd(m, "queue", "What waits on you", "2026-12-27");
+  m = O.useAdd(m, "queue", "What waits on you", "2026-12-27");
+  m = O.useAdd(m, "bad id!", "x", "2026-12-27");
+  assert.deepEqual(O.useTop(m, "2026-12-27"), [{ id: "hall", label: "Town hall", days: 2 }, { id: "queue", label: "What waits on you", days: 1 }]);
+  assert.deepEqual(O.useTop(m, "2027-02-25"), [], "older than 60 days is gone");
+  assert.deepEqual(O.useClean({ d: { a: ["2026-12-27", "nope", 5] } }, "2026-12-27").d, { a: ["2026-12-27"] });
+  const o = read("today/office.js");
+  assert.match(o, /var USE_KEY = "oros-today-use";/);
+  assert.match(o, /head\("hl\.use"\);/);
+});
+
+test("P32 + P3 (GL-ROLES-1): Γλαρόλυκοι roles: fixed ids once, wait ones join the queue under the 4-day rule", () => {
+  const now = Date.parse("2026-12-27T12:00:00Z");
+  const gl = V.parse(JSON.stringify({ version: 1, project: "glarolykoi", name: "Γλαρόλυκοι", wing: "publishing", updated: "2026-12-27T08:00:00Z", chan: "chan_01Ujn68s6N42rT5s9C9kWmTe",
+    roles: [{ id: "kalliopi", name: "Καλλιόπη", state: "wait", kind: "review", minutes: 15, deadline: "2026-12-29", thread: "cmsg_01ABCDEFGHIJ", at: "2026-12-26T10:00:00Z", note: "Διόρθωση τεύχους 5" },
+            { id: "kalliopi", name: "twice", state: "work" }, { id: "nobody", name: "Άγνωστος", state: "wait" },
+            { id: "argos", name: "Άργος", state: "wait", kind: "price", at: "2026-12-10T10:00:00Z" },
+            { id: "iris", name: "Ίριδα", state: "work" }, { id: "atlas", name: "Άτλας", state: "maybe" }] }), "glarolykoi.json");
+  assert.deepEqual(gl.roles.map((r) => [r.id, r.state, r.kind]), [["kalliopi", "wait", "review"], ["argos", "wait", ""], ["iris", "work", ""]]);
+  // ROLES-ANY-1: other office files take free ids, each once; bad ids are left out
+  assert.deepEqual(V.parse(JSON.stringify({ version: 1, project: "bakery", roles: [{ id: "baker", state: "work" }, { id: "baker", state: "wait" }, { id: "Bad Id", state: "work" }, { id: "x", state: "work" }, { id: "front-desk", state: "wait", kind: "review" }] }), "bakery.json").roles.map((r) => [r.id, r.state]),
+    [["baker", "work"], ["front-desk", "wait"]]);
+  assert.deepEqual(V.parse(JSON.stringify({ version: 1, project: "glarolykoi", roles: [{ id: "baker", state: "work" }] }), "glarolykoi.json").roles, [], "glarolykoi.json keeps the 22 fixed ids");
+  const q = O.queue([gl], now, null);
+  assert.deepEqual(q.items.map((x) => [x.role, x.title, x.link]), [["kalliopi", "Καλλιόπη: Διόρθωση τεύχους 5", "https://claude.ai/code/project/chan_01Ujn68s6N42rT5s9C9kWmTe?thread=cmsg_01ABCDEFGHIJ"]]);
+  assert.deepEqual(q.unconf.map((x) => x.role), ["argos"], "a wait older than 4 days is not counted");
+  assert.deepEqual(O.glWing([gl], "2026-12-27").roles.map((r) => r.id), ["argos", "kalliopi", "iris"]);
 });

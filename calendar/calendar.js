@@ -644,6 +644,15 @@
       "mm.free": "Share free times…",
       // CZ-1: time zones side by side (Day view hours, Week view line)
       "mm.zones": "Time zones…",
+      // CAL-LEN: default event length + break
+      "mm.evlen": "Event length…",
+      "el.title": "Length of new events",
+      "el.text": "A new event at a time you tap or type gets this length. With a break, it ends that much earlier, so back-to-back events leave you a few minutes, and Share free times keeps the same break around your events. Kept on this device.",
+      "el.len": "Default length",
+      "el.brk": "Break after",
+      "el.nobrk": "No break",
+      "el.brkN": "End {n} min early",
+      "el.sum": "A new event at 09:00 ends at {e}.",
       "zn.title": "Time zones next to your hours",
       "zn.text": "Pick up to 3 places from the World clock of the Time app. The Day view shows their hours next to yours, the Week view how far ahead or behind they are. Every device of yours shows the same.",
       "zn.open": "Open World clock",
@@ -684,7 +693,7 @@
       "subs.never": "Not read yet",
       "subs.more": "{n} more left out (oldest first)",
       "subs.err.offline": "You're offline. The last copy is shown.",
-      "subs.err.norelay": "This calendar's server doesn't let a browser read it directly. It needs the orOS relay: set its address in Settings › Connected services › orOS relay.",
+      "subs.err.norelay": "This calendar's server doesn't let a browser read it directly. Press Refresh and allow orOS's relay, or set your own relay in Settings › Connected services › orOS relay.",
       "subs.err.http": "The server answered with an error ({n}).",
       "subs.err.notics": "That address didn't return a calendar (.ics).",
       "subs.err.big": "That calendar is too big to read (5 MB at most).",
@@ -758,6 +767,14 @@
       "ev.dav.ro": "Αυτό το συμβάν έρχεται από το ημερολόγιο του server σου και το orOS δεν μπορεί να δείξει όλα του τα στοιχεία, οπότε εδώ είναι μόνο για ανάγνωση. Άλλαξέ το στον server.",
       "mm.free": "Κοινοποίηση ελεύθερων ωρών…",
       "mm.zones": "Ζώνες ώρας…",
+      "mm.evlen": "Διάρκεια συμβάντων…",
+      "el.title": "Διάρκεια νέων συμβάντων",
+      "el.text": "Ένα νέο συμβάν σε ώρα που πατάς ή γράφεις παίρνει αυτή τη διάρκεια. Με διάλειμμα τελειώνει τόσο νωρίτερα, ώστε τα συνεχόμενα συμβάντα να σου αφήνουν λίγα λεπτά, και η Κοινοποίηση ελεύθερων ωρών κρατά το ίδιο διάλειμμα γύρω από τα συμβάντα σου. Φυλάγεται σε αυτή τη συσκευή.",
+      "el.len": "Προεπιλεγμένη διάρκεια",
+      "el.brk": "Διάλειμμα μετά",
+      "el.nobrk": "Χωρίς διάλειμμα",
+      "el.brkN": "Λήξη {n}′ νωρίτερα",
+      "el.sum": "Ένα νέο συμβάν στις 09:00 τελειώνει στις {e}.",
       "zn.title": "Ζώνες ώρας δίπλα στις ώρες σου",
       "zn.text": "Διάλεξε έως 3 τόπους από την Παγκόσμια ώρα της εφαρμογής Ώρα. Η προβολή Ημέρα δείχνει τις ώρες τους δίπλα στις δικές σου, η προβολή Εβδομάδα πόσο μπροστά ή πίσω είναι. Όλες οι συσκευές σου δείχνουν τα ίδια.",
       "zn.open": "Άνοιγμα Παγκόσμιας ώρας",
@@ -798,7 +815,7 @@
       "subs.never": "Δεν έχει διαβαστεί ακόμα",
       "subs.more": "Άλλα {n} έμειναν έξω (πρώτα τα παλαιότερα)",
       "subs.err.offline": "Είσαι εκτός σύνδεσης. Φαίνεται το τελευταίο αντίγραφο.",
-      "subs.err.norelay": "Ο server αυτού του ημερολογίου δεν αφήνει έναν browser να το διαβάσει απευθείας. Χρειάζεται το relay του orOS: βάλε τη διεύθυνσή του στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › Relay του orOS.",
+      "subs.err.norelay": "Ο server αυτού του ημερολογίου δεν αφήνει έναν browser να το διαβάσει απευθείας. Πάτα Ανανέωση και επίτρεψε το relay του orOS ή βάλε δικό σου relay στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › Relay του orOS.",
       "subs.err.http": "Ο server απάντησε με σφάλμα ({n}).",
       "subs.err.notics": "Αυτή η διεύθυνση δεν έδωσε ημερολόγιο (.ics).",
       "subs.err.big": "Το ημερολόγιο είναι πολύ μεγάλο (έως 5 MB).",
@@ -4686,6 +4703,76 @@ function transientNote(title, body) {
     });
   }
 
+  /* ---------- 4b2y. Length of new events (CAL-LEN) ----------
+     Monthly idea 12-27: a default length (15–120 min, 60 as always)
+     and a break that ends a new event 5 or 10 minutes early. Device-
+     local (EVLEN_KEY). Share free times keeps the break as its gap. */
+  var EVLEN_KEY = "oros-cal-evlen";
+  var EVLEN_LENS = [15, 30, 45, 60, 90, 120];
+  var EVLEN_BRKS = [0, 5, 10];
+  function readEvLen(raw) {
+    var o = raw && typeof raw === "object" ? raw : {};
+    return { len: EVLEN_LENS.indexOf(o.len) >= 0 ? o.len : 60,
+             brk: EVLEN_BRKS.indexOf(o.brk) >= 0 ? o.brk : 0 };
+  }
+  function evLen() {
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem(EVLEN_KEY) || "null"); } catch (e) {}
+    return readEvLen(v);
+  }
+  // "HH:MM" end of a new event that starts at hm; "" when it would
+  // run past midnight onto the start itself.
+  function defaultEnd(hm, p) {
+    p = p || evLen();
+    var s = hmMin(hm), e = Math.min(s + p.len - p.brk, 23 * 60 + 59);
+    return e > s ? fmtMin(e) : "";
+  }
+  function evLenIsDefault(p) { return p.len === 60 && p.brk === 0; }
+  var autoEnd = null;      // the end this code filled in, while untouched
+  function setAutoEnd(hm) {
+    var e = defaultEnd(hm);
+    $("ev-end").value = e;
+    autoEnd = e || null;
+  }
+  function followStart() {
+    if (autoEnd === null || $("ev-end").value !== autoEnd) { autoEnd = null; return; }
+    var hm = $("ev-start").value;
+    if (/^\d{2}:\d{2}$/.test(hm)) setAutoEnd(hm);
+  }
+  function openEvLenDlg() {
+    var p = evLen();
+    var lens = EVLEN_LENS.map(function (n) {
+      return { v: n, l: n < 60 || n % 60 ? t("fr.min").replace("{n}", n) : t("fr.hours").replace("{n}", n / 60) };
+    });
+    var brks = EVLEN_BRKS.map(function (n) { return { v: n, l: n ? t("el.brkN").replace("{n}", n) : t("el.nobrk") }; });
+    fillSel($("el-len"), lens, p.len);
+    fillSel($("el-brk"), brks, p.brk);
+    renderEvLenSum();
+    $("evlen-dlg").showModal();
+  }
+  function renderEvLenSum() {
+    var p = readEvLen({ len: +$("el-len").value, brk: +$("el-brk").value });
+    $("el-sum").textContent = t("el.sum").replace("{e}", defaultEnd("09:00", p));
+    return p;
+  }
+  if ($("evlen-dlg")) {
+    ["el-len", "el-brk"].forEach(function (id) {
+      $(id).addEventListener("change", function () {
+        var p = renderEvLenSum();
+        try {
+          if (evLenIsDefault(p)) localStorage.removeItem(EVLEN_KEY);
+          else localStorage.setItem(EVLEN_KEY, JSON.stringify(p));
+        } catch (e) {}
+      });
+    });
+    $("el-done").addEventListener("click", function () { $("evlen-dlg").close(); });
+  }
+  if ($("ev-start")) {
+    $("ev-start").addEventListener("change", followStart);
+    $("ev-start").addEventListener("input", followStart);
+  }
+  if ($("ev-end")) $("ev-end").addEventListener("input", function () { autoEnd = null; });
+
   function newEventAt(day, hm) {
     selDate = day;
     renderDay();
@@ -4693,7 +4780,7 @@ function transientNote(title, body) {
     $("ev-allday").checked = false;
     $("ev-allday").dispatchEvent(new Event("change"));
     $("ev-start").value = hm;
-    $("ev-end").value = fmtMin(hmMin(hm) + 60);
+    setAutoEnd(hm);
   }
 
   /* ---------- 4b3. Year view (wave 5): 12 small months ----------
@@ -6205,6 +6292,10 @@ function transientNote(title, body) {
     if ($("ev-date-end")) $("ev-date-end").value = span ? dAdd(dDate, span) : "";
     $("ev-start").value = existing && existing.start ? existing.start : "09:00";
     $("ev-end").value = existing && existing.end ? existing.end : "";
+    autoEnd = null;
+    // CAL-LEN: a new event gets its end from the set length (60 min
+    // and no break keep the old open end, which also counts an hour).
+    if (!existing && mode !== "occ" && !evLenIsDefault(evLen())) setAutoEnd("09:00");
     $("ev-allday").checked = existing ? existing.start === null : false;
     fillTzSelect(existing && existing.start ? existing.tz : "");
     $("ev-allday").dispatchEvent(new Event("change"));
@@ -7839,7 +7930,9 @@ function transientNote(title, body) {
         $("ev-allday").dispatchEvent(new Event("change"));
         $("ev-start").value = p.start;
         // From the phone's "add to calendar" (BR-PHONE v2): an end too.
-        if (typeof p.end === "string" && /^\d{2}:\d{2}$/.test(p.end)) $("ev-end").value = p.end;
+        if (typeof p.end === "string" && /^\d{2}:\d{2}$/.test(p.end)) { $("ev-end").value = p.end; autoEnd = null; }
+        else if (!evLenIsDefault(evLen())) setAutoEnd(p.start);
+        else $("ev-end").value = "";
       }
       if (typeof p.dateEnd === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.dateEnd) && p.dateEnd > p.date && $("ev-date-end")) {
         $("ev-date-end").value = p.dateEnd;
@@ -7973,7 +8066,19 @@ function transientNote(title, body) {
       return e && typeof e.v === "string" ? e.v : "";
     } catch (err) { return ""; }
   }
-  function refreshSub(x) {
+  // RELAY-ASK (Chris 2026-12-27): without a relay of one's own, a
+  // server the browser cannot read goes through orOS's shared relay
+  // once the shell's one question for it got a yes (orosRelay.ask,
+  // kept on this device; Sensitive work answers no). Without ask only
+  // an earlier yes counts, so a background refresh never asks.
+  function sharedRelayFor(url, ask) {
+    var R = null;
+    try { var p = window.parent; R = p && p !== window && p.orosRelay && typeof p.orosRelay.ask === "function" ? p.orosRelay : null; } catch (e) {}
+    if (!R || R.mine()) return Promise.resolve("");
+    var ok = ask ? R.ask(url, { read: true }) : Promise.resolve(R.allowed(url));
+    return ok.then(function (yes) { return yes ? R.url() : ""; }, function () { return ""; });
+  }
+  function refreshSub(x, ask) {
     if (!SUBS || !x || subBusy[x.id]) return Promise.resolve();
     var id = x.id, url = x.url, now = Date.now();
     var prev = subCache[id] && subCache[id].url === url ? subCache[id] : null;
@@ -7981,7 +8086,14 @@ function transientNote(title, body) {
     renderSubsList();
     return feedsLib().then(function (F) {
       if (!F) throw { code: "lib" };
-      return F.fetchOne(url, { accept: "text/calendar, text/plain;q=0.9, */*;q=0.5", timeout: 20000, relay: readerRelay });
+      var o = { accept: "text/calendar, text/plain;q=0.9, */*;q=0.5", timeout: 20000, relay: readerRelay };
+      return F.fetchOne(url, o).catch(function (e) {
+        if (!e || (e.code !== "cors" && e.code !== "norelay")) throw e;
+        return sharedRelayFor(url, ask).then(function (rel) {
+          if (!rel || !F.relayAvailable({ relay: rel })) throw e;
+          return F.fetchOne(url, { accept: o.accept, timeout: o.timeout, via: "relay", relay: rel });
+        });
+      });
     }).then(function (r) {
       if (r.status < 200 || r.status > 299) throw { code: "http", n: r.status };
       var text = r.text || "";
@@ -8189,7 +8301,7 @@ function transientNote(title, body) {
       rf.className = "btn";
       rf.textContent = t("subs.refresh");
       rf.disabled = !!subBusy[x.id];
-      rf.addEventListener("click", function () { refreshSub(x); });
+      rf.addEventListener("click", function () { refreshSub(x, true); });
       var rm = document.createElement("button");
       rm.type = "button";
       rm.className = "btn danger";
@@ -8231,7 +8343,7 @@ function transientNote(title, body) {
     renderSubColors();
     subMsg("");
     renderSubsList();
-    refreshSub(x);
+    refreshSub(x, true);
   }
   if ($("sub-add")) {
     $("sub-add").addEventListener("click", addSub);
@@ -8371,7 +8483,8 @@ function transientNote(title, body) {
     return { from: todayYMD(), days: +$("fr-days").value, len: +$("fr-len").value,
              dayStart: $("fr-from").value, dayEnd: $("fr-to").value,
              wdays: $("fr-wknd").checked ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5],
-             nowMin: now.getHours() * 60 + now.getMinutes() + 15, max: 400 };
+             nowMin: now.getHours() * 60 + now.getMinutes() + 15, max: 400,
+             gap: evLen().brk };
   }
   function freeEvents() {
     var list = state.events.slice();
@@ -8398,7 +8511,7 @@ function transientNote(title, body) {
     var p = freePrefs(), me = mailIdentity();
     fillSel($("fr-len"), FREE_LENS.map(function (n) {
       return { v: n, l: n < 60 || n % 60 ? t("fr.min").replace("{n}", n) : t("fr.hours").replace("{n}", n / 60) };
-    }), FREE_LENS.indexOf(p.len) >= 0 ? p.len : 30);
+    }), FREE_LENS.indexOf(p.len) >= 0 ? p.len : (evLenIsDefault(evLen()) ? 30 : evLen().len));
     fillSel($("fr-days"), FREE_DAYS.map(function (n) { return { v: n, l: t("fr.dayN").replace("{n}", n) }; }),
             FREE_DAYS.indexOf(p.days) >= 0 ? p.days : 7);
     fillSel($("fr-from"), halfHours(5 * 60, 23 * 60), /^\d{2}:\d{2}$/.test(p.from || "") ? p.from : "09:00");
@@ -8679,6 +8792,9 @@ function transientNote(title, body) {
     if ($("mm-zones")) {
       $("mm-zones").hidden = !ZN;
       $("mm-zones").addEventListener("click", function () { setMore(false); openZonesDlg(); });
+    }
+    if ($("mm-evlen")) {
+      $("mm-evlen").addEventListener("click", function () { setMore(false); openEvLenDlg(); });
     }
     $("mm-send").hidden = !shareApi();
     $("mm-send").addEventListener("click", function () { setMore(false); openScal(); });

@@ -588,14 +588,17 @@
     // CBZ or CBR of the orOS disk); the reader keeps no place, marks
     // or time until "Add to Library"
     var pv = target.preview;
-    if (pv && typeof pv === "object" && typeof pv.path === "string" && PREVIEW_RE.test(pv.path) && !/\/\.\.?(\/|$)/.test(pv.path) && C.formatOf(pv.path)) LIB.preview(pv.path);
+    if (pv && typeof pv === "object" && typeof pv.path === "string" && PREVIEW_RE.test(pv.path) && !/\/\.\.?(\/|$)/.test(pv.path) && C.formatOf(pv.path)) LIB.preview(pv.path, pv.page);
   }
   var PREVIEW_RE = /^\/internal\/(?:[^/]{1,200}\/){0,40}[^/]{1,200}$/;
-  LIB.preview = function (path) {
+  // page (DOCS-ASK E1, Files › Documents): a PDF opens at that page
+  LIB.preview = function (path, page) {
     var name = path.split("/").pop().replace(/\.(epub|pdf|fb2|fb2\.zip|cbz|cbr)$/i, "");
     var kind = C.kindOf(path), bk = { id: "preview", fmt: C.formatOf(path), title: name, preview: true };
     if (C.isComic && C.isComic(kind)) bk.kind = kind;
-    LIB.reader.open(bk, path, null);
+    var n = Math.floor(Number(page));
+    var loc = bk.fmt === "pdf" && isFinite(n) && n > 1 && n <= 100000 ? C.makeLoc("p", n, 0) : null;
+    LIB.reader.open(bk, path, loc);
   };
   window.__orosOpenAt = function (target) { openTarget(target); };
 

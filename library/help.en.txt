@@ -11,7 +11,7 @@ Tap a cover to read. The `Continue reading` row at the top takes you back to whe
 
 To add another catalogue, type its OPDS address (OPDS 1 or 2) under `Add a catalogue`, with a name if you like. Your own catalogues follow you to your other devices; the bin button next to one removes it.
 
-The first time, Library tells you what goes online: only the pages you open and the words you search for, sent to that catalogue's website. Some sites don't let a browser read them directly; Library then reads them through the orOS relay, if you've set one up in [Settings](app:settings) › Connected services › `orOS relay`. Without a relay, those catalogues say so and can't be read.
+The first time, Library tells you what goes online: only the pages you open and the words you search for, sent to that catalogue's website. Some sites don't let a browser read them directly; Library then reads them through a relay: your own, if you've set one in [Settings](app:settings) › Connected services › `orOS relay`, or else orOS's shared relay, after one question per site the first time (the answer is kept on this device; with Sensitive work on, nothing goes through a relay). If you say no, those catalogues say so and can't be read.
 
 ## Offline encyclopedias (ZIM)
 Library reads ZIM files, the format of Kiwix: Wikipedia, Wiktionary, Wikivoyage, Project Gutenberg and many more, made to work with no internet. `Add` → `Offline encyclopedia (ZIM)…` → `Find encyclopedias at Kiwix` opens the Kiwix library in your browser; download one there (small editions without pictures exist too), then come back and press `Open a ZIM file…`.

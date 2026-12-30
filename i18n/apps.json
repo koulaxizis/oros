@@ -363,6 +363,7 @@
    "app": "files",
    "files": [
     "files/computer.js",
+    "files/docs-ask.js",
     "files/docs-due.js",
     "files/docs-links.js",
     "files/docs.js",
@@ -1225,9 +1226,11 @@
    "files": [
     "today/agg.js",
     "today/office.js",
+    "today/skin.js",
     "today/tips.js",
     "today/today.js",
-    "today/village.js"
+    "today/village.js",
+    "today/vskin.js"
    ]
   },
   {

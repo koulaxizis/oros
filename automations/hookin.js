@@ -92,6 +92,17 @@
     return String(t).replace(/\s+/g, " ").trim().slice(0, 300);
   }
 
+  // NOTIF-TASK K4: the claude.ai thread a post is about, so its notice
+  // can open it: "url", "thread_url" or "open": { "claude": … } (the
+  // Village's office items use the same names). Only https://claude.ai/.
+  var CLAUDE_URL = /^https:\/\/claude\.ai\/[A-Za-z0-9\-._~\/?#=&%]{0,390}$/;
+  function linkOf(o) {
+    if (!o || typeof o !== "object") return "";
+    var c = [o.url, o.thread_url, o.open && typeof o.open === "object" ? o.open.claude : ""];
+    for (var i = 0; i < c.length; i++) if (typeof c[i] === "string" && CLAUDE_URL.test(c[i].trim())) return c[i].trim();
+    return "";
+  }
+
   // ---------- B6: GitHub-signed webhooks ----------
   function hex(u) { return Array.prototype.map.call(u, function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join(""); }
   function same(a, b) {
@@ -130,7 +141,7 @@
     });
   }
 
-  var api = { decrypt: decrypt, textOf: textOf, sha256hex: sha256hex, ghItem: ghItem, ghText: ghText, RELAY: RELAY };
+  var api = { decrypt: decrypt, textOf: textOf, linkOf: linkOf, sha256hex: sha256hex, ghItem: ghItem, ghText: ghText, RELAY: RELAY };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!root || !root.document) return;
 
@@ -231,7 +242,8 @@
               // B6: only a post signed with this device's GitHub secret counts.
               return ghItem(o, s.gh).then(function (g) { if (g) { H.signal("event", "webhook.in", key, g.text); n++; } });
             }
-            H.signal("event", "webhook.in", key, textOf(o));
+            var link = linkOf(o);
+            H.signal("event", "webhook.in", key, textOf(o), link ? { url: link } : null);
             n++;
           }).then(null, function () { /* unreadable (an older key): acked and dropped */ }).then(function () { done.push(it.i); });
         });

@@ -523,7 +523,8 @@
   // or none of them.
   // RS-PF / RS-PROD (Revenue Splitter 1.18.0): the Author Portal's page
   // and author-copy requests and the production stage take the same key.
-  var RS_ROUTE = /^\/rs\/(contract(s|-requests)|profile-requests|production)(\/|\?|$)/;
+  // CD-1 (Revenue Splitter 1.31.0): the creator details requests and the prefill
+  var RS_ROUTE = /^\/rs\/(contract(s|-requests)|profile-requests|production|details(-requests)?)(\/|\?|$)/;
   function rsRoute(p, path) { return p === "woo" && typeof path === "string" && RS_ROUTE.test(path); }
   // RS-PF W2: a creator's photo (binary). Its type comes only from its
   // first bytes: JPEG, PNG or WebP (= relay/ext.js photoType).
@@ -549,7 +550,7 @@
   // RS_RELAY_BYTES, its CPU budget) is sent only straight to the shop
   function relayTooBig(p, reqs) {
     return p === "woo" && Array.isArray(reqs) && reqs.some(function (r) {
-      return r && r.m === "POST" && (r.path === "/rs/contracts" || r.path === "/rs/production") && r.body !== undefined &&
+      return r && r.m === "POST" && (r.path === "/rs/contracts" || r.path === "/rs/production" || r.path === "/rs/details") && r.body !== undefined &&
         JSON.stringify(r.body).length > RS_RELAY_BYTES;
     });
   }
@@ -761,7 +762,12 @@
       RS_WORK_KEYS = ["id", "ben", "title", "phase", "since", "release", "note"], RS_WORKS = 500,
       // AP-FLOW (RS 1.21.0, v 2): the publisher's own steps per board
       RS_WORK2_KEYS = ["id", "ben", "title", "flow", "step", "since", "release", "note", "products"],
-      RS_STEP_KEYS = ["id", "name", "name_en", "about", "about_en"], RS_FLOWS = 50, RS_STEPS = 60;
+      RS_STEP_KEYS = ["id", "name", "name_en", "about", "about_en"], RS_FLOWS = 50, RS_STEPS = 60,
+      // CD-1 (RS 1.31.0): the Author Portal's creator details fields (= crm/contactsync.js OrosCrmDetails)
+      RS_DT_KEYS = ["birth_date", "first_name", "last_name", "father_name", "street", "city", "area", "postcode", "phone_land",
+                    "phone_mobile", "viber", "occupation", "afm", "doy", "pay_method", "iban", "bank", "iban_holder", "iris", "pay_note",
+                    "reg_nlg", "reg_biblionet", "reg_osdel", "reg_goodreads", "facebook", "instagram", "tiktok", "youtube", "spotify",
+                    "other_social", "website", "newsletter"], RS_DT_MAX = 2000;
   function rsText(v, max) { return typeof v === "string" && v.length > 0 && v.length <= max && v.trim() === v && !/[\u0000-\u001f\u007f<>]/.test(v); }
   function okRsCtr(x) {
     if (!onlyKeys(x, RS_CTR_KEYS.concat("renewals"))) return false;
@@ -791,6 +797,14 @@
     if (typeof x.since !== "string" || !RS_DAY.test(x.since)) return false;
     if (x.release !== "" && !(typeof x.release === "string" && RS_DAY.test(x.release))) return false;
     return rsLong(x.note, 1000);
+  }
+  // CD-1: one prefill item { ben, fields: { known key: one line ≤ 500 } }
+  function okRsDtItem(x) {
+    if (!onlyKeys(x, ["ben", "fields"]) || !rsText(x.ben, 200)) return false;
+    var f = x.fields;
+    if (!f || typeof f !== "object" || Array.isArray(f)) return false;
+    var ks = Object.keys(f);
+    return ks.length > 0 && ks.length <= RS_DT_KEYS.length && ks.every(function (k) { return RS_DT_KEYS.indexOf(k) >= 0 && rsText(f[k], 500); });
   }
   // AP-FLOW: a flow { id, steps[1-60 { id, name ≤ 80, name_en "" | ≤ 80, about / about_en ≤ 600 }] }
   function okRsStep(x) {
@@ -868,6 +882,18 @@
     rsrq: function (b) { return Object.keys(b).length === 1; },
     // RS-PF: "oros" alone; done / declined may carry the creator's reply (one line, ≤ 500)
     rspf: function (b) { return has(b, "state") && (b.state !== "oros" || Object.keys(b).length === 1); },
+    // CD-1: a details request: "oros" alone; applied / declined may carry the reply
+    rsdt: function (b) { return has(b, "state") && (b.state !== "oros" || Object.keys(b).length === 1); },
+    // CD-1: the prefill always says whether it is a dry run; one item per name, ≤ 1 MB
+    rsdi: function (b) {
+      if (!has(b, "items") || !has(b, "dry_run")) return false;
+      var seen = {};
+      for (var i = 0; i < b.items.length; i++) {
+        if (has(seen, b.items[i].ben)) return false;
+        seen[b.items[i].ben] = 1;
+      }
+      return utf8Len(JSON.stringify(b)) <= RS_BYTES;
+    },
     // RS-PROD: all three parts, unique ids, ≤ 1 MB
     // AP-FLOW v 2: flows too (unique ids), each work in a flow and a step it names
     rsp: function (b) {
@@ -1023,6 +1049,14 @@
       // "oros", closed "done" / "declined" with a reply for the creator
       ["GET", /^\/rs\/profile-requests$/, { state: RS_RQ_Q }, null],
       ["POST", /^\/rs\/profile-requests\/[A-Za-z0-9_-]{1,64}$/, null, { state: "rspfst", reply: "rsreply" }, "rspf"],
+      // CD-1 (1.31.0): the creators' details requests, read, then marked
+      // "oros", closed "applied" / "declined" with a reply; and the
+      // prefill (only on the person's yes; dry_run always said)
+      ["GET", /^\/rs\/details-requests$/, { state: RS_RQ_Q }, null],
+      // keys=1 is required: only which keys are filled, never the values
+      ["GET", /^\/rs\/details$/, { keys: /^1$/ }, null, null, function (q) { return q.keys === "1"; }],
+      ["POST", /^\/rs\/details-requests\/[A-Za-z0-9_-]{1,64}$/, null, { state: "rsdtst", reply: "rsreply" }, "rsdt"],
+      ["POST", /^\/rs\/details$/, null, { items: "rsdtitems", overwrite: "bool", dry_run: "bool" }, "rsdi"],
       // RS-PF W2: the creator's new photo (binary, alone in its call)
       ["GET", RS_PHOTO, null, null],
       // RS-PROD (1.18.0): the production stage of the works (the whole
@@ -1256,6 +1290,8 @@
     if (kind === "rsrqst") return v === "oros" || v === "closed";
     if (kind === "rspfst") return v === "oros" || v === "done" || v === "declined";
     if (kind === "rsreply") return rsText(v, 500);
+    if (kind === "rsdtst") return v === "oros" || v === "applied" || v === "declined";
+    if (kind === "rsdtitems") return listOf(v, 1, RS_DT_MAX, okRsDtItem);
     if (kind === "rsworks") return listOf(v, 0, RS_WORKS, okRsWork);
     if (kind === "rspv") return v === 1 || v === 2;
     if (kind === "rsflows") return listOf(v, 0, RS_FLOWS, okRsFlow);
