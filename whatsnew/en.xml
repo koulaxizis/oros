@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.56.03: Five apps read blocked servers after one question</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.03</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Five apps read blocked servers after one question.&lt;/b&gt; Calendar subscriptions, Weather's MeteoAlarm warnings, Television playlists and guides, Library catalogs and Fitness pictures ask once per server before they read it through orOS's shared relay; Sensitive work never uses it, and your own relay works as before.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.56.02: AI usage: Claude Code's status line in one click</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.02</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.36.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Play every game with a controller.&lt;/b&gt; Xbox, PlayStation, 8BitDo and most USB or Bluetooth pads work in all 51 games: D-pad or stick, A, B, X, Y, LB/RB and Start. Game Center › On this device can switch it off.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Colour-blind-safe colours in the games.&lt;/b&gt; A switch in Game Center gives Bubble Shooter, Tetris, Flow, Simon, Connect 4 and Dots and Boxes colours that red-green and blue-yellow colour blindness can tell apart; Wordle starts in high contrast (its high-contrast colours work again).&lt;/li&gt;&lt;li&gt;&lt;b&gt;More in many apps.&lt;/b&gt; Game Center has a &amp;quot;This week&amp;quot; line. Wiki lists Orphaned articles. Typewriter saves as PDF in a typewriter face, Greek too. Chance › Wheel has four RPG tables. Score Keeper shows stats by period and nights played. Water asks for more on hot days, from the Weather forecast. Micro-Zen's &amp;quot;How do you feel now?&amp;quot; opens Mood's check-in. Pixel Avatar saves a blinking GIF. Typing Tutor has code texts for programmers. Sound Mixer has Through the day, a mix that follows the hour.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Shop, Passwords and the museum.&lt;/b&gt; Shop tells new orders in the bell. Today reminds you once a year of the password check and opens it. One-Minute Museum has History, Art, Science and Nature halls.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.35.00: Faster start</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.35.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Faster start.&lt;/b&gt; The screen pet, the seasonal decorations, the clipboard history and Now playing load right after the desktop appears, and Studio loads Remote and the podcast publisher the first time you use them, so orOS and Studio open sooner, also on older phones and the USB.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

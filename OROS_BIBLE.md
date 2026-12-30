@@ -17217,3 +17217,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.56.02 — AI usage: set up Claude Code's status line from Settings (AIQ-1 wave 4) (#1738)
 - **Changes:** AIQ-1 wave 4: settings card asks the launcher (`/__oros/ai-usage/claude/setup`, GET with `X-Oros-AI: 1`, same origin; POST only in state `none`), states ours/added/none/other/error, an older launcher (404) asks to update. Needs oros-portable #83 (released). Test `tests/aiquota.test.js`; real shell with a mock launcher.
 - **Not tested:** a real launcher with Claude Code on a PC, a real phone, Safari.
+
+### 2026-12-30 — orOS 11.56.03 — Calendar, Weather, Television, Library, Fitness: orOS's shared relay after one question (RELAY-ASK) (#1739)
+- **Changes:** RELAY-ASK (Chris 2026-12-27 «Ναι, με μία ερώτηση»): calendar.js, weather.js (new «Read through orOS's relay» button), television.js, library/catalog.js, fitness/wger.js ask through `orosRelay.ask` (one per server, kept per device) with the read-only wording `relay.ask.read`; timed refreshes use only an earlier yes. No relay change. Test `tests/relay-ask-apps.test.js`; real shell.
+- **Not tested:** real MeteoAlarm/wger/OPDS servers through the live relay, a real phone, Safari.
