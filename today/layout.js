@@ -111,6 +111,7 @@
     routines: { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // AI-1 / CR-1: Claude's and the projects' routines (pause, once more at L)
     coupons: { kind: "tile", sizes: ["S", "M", "L"], def: "M" },  // Πίνακας proposal 18 (BR-TODAY-87): the shop's active coupons and their use
     carts:   { kind: "tile", sizes: ["S", "M"], def: "S" },       // Πίνακας proposal 19 (BR-TODAY-87): abandoned carts, counts and value only
+    morning:  { kind: "tile", sizes: ["S", "M", "L"], def: "M" },       // P26 the morning news (BR-TODAY-93)
     office:   { kind: "tile", sizes: ["S", "M", "L", "F"], def: "L" },  // P1 + P2 the projects overview and a project's detail
     queue:    { kind: "tile", sizes: ["M", "L", "F"], def: "L" },       // P3–P5, P7, P8 one queue of what waits on you, in tabs
     three:    { kind: "tile", sizes: ["S", "M", "L"], def: "M" },       // P6 today's three + the reminder of what waits 3+ days
@@ -128,7 +129,8 @@
   };
   // Πίνακας ⇄ Village parity (BR-TODAY-91, Chris 2026-12-27, PARITY P1–P13, P27): the office overview and the one queue (today/office.js)
   // BR-TODAY-92 (P20, P21, P22, P10): post office, town hall, shared notebook, repeated asks
-  var OFFICE = ["office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"];
+  // BR-TODAY-93 (P26): the morning news
+  var OFFICE = ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"];
   var VILLAGE = ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material", "routines"];
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
@@ -905,7 +907,7 @@
     listen: ["work"], devices: ["work"], gateok: ["work"], gig: ["work"], posts: ["work", "shop"], press: ["work", "shop"],
     releases: ["work"], roads: ["work"], prs: ["work"], shopgate: ["shop", "work"], rest: ["life"], fridge: ["work", "life"],
     hours: ["work"], boards: ["work"], material: ["work"], routines: ["work"],
-    office: ["work"], queue: "*", three: "*", waitsfor: ["work"], itroom: ["work"], accroom: ["money", "work"], next24: ["work"],
+    morning: "*", office: ["work"], queue: "*", three: "*", waitsfor: ["work"], itroom: ["work"], accroom: ["money", "work"], next24: ["work"],
     postoffice: ["work"], hall: ["work"], line: ["work"], rules: ["work"]
   };
   // Πίνακας W26: the number row joins a saved layout once, under

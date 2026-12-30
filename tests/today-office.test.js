@@ -149,7 +149,7 @@ test("P7 / P8: the inbox entry says it approves nothing; the prompt in both lang
 });
 
 test("layout, today.js and index.html wire the cards; they join a saved layout once", () => {
-  assert.deepEqual(L.OFFICE, ["office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"]);
+  assert.deepEqual(L.OFFICE, ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules"]);
   L.OFFICE.forEach((id) => {
     assert.ok(L.WIDGETS[id], id);
     assert.ok(L.ORDER.indexOf(id) >= 0, id);
