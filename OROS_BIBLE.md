@@ -17165,6 +17165,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** BR-TODAY-94 (Dashboard ⇄ Village parity P13, P32, P21): `today/office.js` cards finplan (FIN-v1 village-finance.json, memory only, amounts hidden with Hide amounts) and glwing (glarolykoi.json, GL-ROLES-1 roles in the queue); own per-card daily use count (oros-today-use). Tests `tests/today-office.test.js`; real shell.
 - **Not tested:** a real phone, Safari, real office files over Gate.
 
+
 ### 2026-12-30 — orOS 11.51.00 — Dashboard: the Village as a look of the Dashboard (BR-TODAY-95) (#1731)
 - **Changes:** BR-TODAY-95 (Chris 2026-12-27 16:20Z): `today/vskin.js` + `vskin.css` (OrosTodayVillageSkin 1.0.0, lazy via skin.js, precached), rooms show the Dashboard's own cards through `OrosTodayCards.cards(ids)` + `wantIds()`, business wing «Your business» for every user, ROLES-ANY-1 in village.js; the framed Village page and its address setting removed. Tests `tests/today-vskin.test.js`; real shell EL 1280, EN/EL 360.
 - **Not tested:** a real phone, Safari, real office files over Gate.
