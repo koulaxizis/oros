@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.46.00: Βοηθός: Οι ρουτίνες στη γλώσσα σου, με αναζήτηση</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.46.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Βοηθός: Οι ρουτίνες στη γλώσσα σου, με αναζήτηση.&lt;/b&gt; Οι έτοιμες ρουτίνες δείχνουν τα ονόματά τους στη γλώσσα του orOS. Πάνω από τη λίστα υπάρχει πλαίσιο αναζήτησης και φίλτρα Όλες / Ενεργές / Ανενεργές· οι γραμμές είναι μικρές με ⋯ για τις ενέργειες, φίλτρο «Σε χρειάζονται», ομάδες (Κάθε μέρα, Δουλειά, Χρήματα, Σπίτι, Δικές μου), Επιλογή για να ανοίξεις ή να κλείσεις πολλές μαζί, και «Πίσω στο πρότυπο» για μια έτοιμη ρουτίνα που άλλαξες.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.46.00: Βοηθός: Οι ρουτίνες στη γλώσσα σου, με αναζήτηση: Οι έτοιμες ρουτίνες δείχνουν τα ονόματά τους στη γλώσσα του orOS. Πάνω από τη λίστα υπάρχει πλαίσιο αναζήτησης και φίλτρα Όλες / Ενεργές / Ανενεργές· οι γραμμές είναι μικρές με ⋯ για τις… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.45.00: Πίνακας: Ταχυδρομείο, Δημαρχείο, Κοινό τετράδιο και Επαναλαμβανόμενες ερωτήσεις</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.45.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Εξαγωγή Studio μέσω orOS Gate.&lt;/b&gt; Ο Claude μπορεί πλέον να κάνει εξαγωγή ενός έργου του [Studio](help:a/studio) (WAV, FLAC, MP3, Opus) μέσα από τις δικές του αλυσίδες NULL JSFX σε φάκελο του Claude: MP3 με τα σημάδια ως κεφάλαια, bitrate και μονοφωνικό, ή το ίδιο το αρχείο του επεισοδίου podcast με τις ετικέτες του. Οι εξαγωγές συνεχίζουν και σε παράθυρο που δεν φαίνεται.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.24.00: Εξαγωγή Studio μέσω orOS Gate: Ο Claude μπορεί πλέον να κάνει εξαγωγή ενός έργου του Studio (WAV, FLAC, MP3, Opus) μέσα από τις δικές του αλυσίδες NULL JSFX σε φάκελο του Claude: MP3 με τα σημάδια ως κεφάλαια, bitrate και μονοφωνικό, ή το… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.23.00: Αυτοματισμοί: κανόνες αρχείων</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.23.00</guid>
-      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: κανόνες αρχείων.&lt;/b&gt; Οι κανόνες στους [Αυτοματισμούς](help:a/automations) μετακινούν ή αντιγράφουν πλέον ένα νέο αρχείο που βλέπει το orOS Bridge, για παράδειγμα ταξινομούν τις Λήψεις ανά είδος ή βάζουν τα τιμολόγια στα Έγγραφα/Τιμολόγια/2027-01. Τρέχουν μόνοι τους μέσα σε σταθερά όρια: τίποτα δεν σβήνεται ούτε αντικαθίσταται (ένα πιασμένο όνομα παίρνει «(2)»), έως 30 αρχεία το λεπτό, και κάθε μετακίνηση αναιρείται στο &lt;code&gt;Φάκελοι υπολογιστή&lt;/code&gt; › &lt;code&gt;Μετακινήσεις&lt;/code&gt;. Χρειάζεται το orOS Bridge 0.19.0.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: επτά έτοιμοι κανόνες αρχείων, κλειστοί μέχρι να τους ανάψεις.&lt;/b&gt; Ταξινόμηση των Λήψεων ή της Επιφάνειας εργασίας ανά είδος, αποδείξεις στα Έγγραφα, αρχειοθέτηση λήψεων που δεν άλλαξαν 90 μέρες, έλεγχος λήψεων με το .sha256 τους, στιγμιότυπα οθόνης σε φάκελο ανά μήνα, αντιγραφή εξαγωγών ήχου στη Μουσική. Τέτοιους κανόνες μπορεί να σου γράψει και ο Claude μέσω του orOS Gate.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.23.00: Αυτοματισμοί: κανόνες αρχείων. Αυτοματισμοί: επτά έτοιμοι κανόνες αρχείων, κλειστοί μέχρι να τους ανάψεις: Ταξινόμηση των Λήψεων ή της Επιφάνειας εργασίας ανά είδος, αποδείξεις στα Έγγραφα, αρχειοθέτηση λήψεων που δεν άλλαξαν 90 μέρες… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
