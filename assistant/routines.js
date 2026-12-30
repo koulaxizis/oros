@@ -139,6 +139,7 @@
   }
 
   // → a clean routine, or a tombstone { id, m, del: 1 }, or null
+  var GROUPS = ["day", "work", "money", "home", "mine"];
   function normRoutine(x, id) {
     if (!isObj(x)) return null;
     id = id || x.id;
@@ -170,7 +171,9 @@
       kb: line(x.kb, 80),                   // AH-PWaymark-5: Kanban board for hand-off cards
       kbc: line(x.kbc, 80),                 //   and its column (e.g. "For Claude")
       q: x.q === 1 ? 1 : 0,                 // RT-START: the end notice only when something needs the owner
+      nm: x.nm === 1 ? 1 : 0,               // RT-NOAI: never a model; with a check, a notice of what it found
       tpl: typeof x.tpl === "string" && TPL_RE.test(x.tpl) ? x.tpl : "",   // RT-START: made from this template
+      g: GROUPS.indexOf(x.g) >= 0 ? x.g : "",   // RT-GRP: the group the person put it in ("" = its template's, else "mine")
       at: stamp(x.at)                       // created
     };
     var w = normWhen(x.w, o.apps);           // RT-WHEN: run only when a local check finds something
@@ -380,13 +383,19 @@
   //   { k: "unbilled" }                           Timesheet time not invoiced
   // Only apps the routine may read count; mins > 0 = an event with a
   // time that starts within the next mins minutes.
-  var WHEN_K = { agenda: 1, event: 1, unbilled: 1 };
+  //   { k: "renew", days }                        Today's renewals and expiry dates (RT-NOAI)
+  var WHEN_K = { agenda: 1, event: 1, unbilled: 1, renew: 1 };
   function normWhen(x, apps) {
     if (!isObj(x) || !WHEN_K[x.k]) return null;
     apps = Array.isArray(apps) ? apps : [];
     var w = { k: x.k };
     if (x.k === "unbilled") return apps.indexOf("timesheet") >= 0 ? w : null;
     if (x.k === "event" && apps.indexOf("calendar") < 0) return null;
+    if (x.k === "renew") {
+      var ra = ["garage", "files", "budget"].filter(function (a) { return apps.indexOf(a) >= 0; });
+      if (!ra.length) return null;
+      return { k: "renew", apps: ra, days: int(x.days, 7, 120, 60) };
+    }
     if (x.k === "agenda") {
       w.apps = normApps(x.apps).filter(function (a) { return apps.indexOf(a) >= 0; }).slice(0, 8);
       if (!w.apps.length) return null;
@@ -413,11 +422,17 @@
   function whenMatch(w, rows, now) {
     if (!w) return true;
     if (!Array.isArray(rows)) return true;             // could not tell: run
+    return whenRows(w, rows, now).length > 0;
+  }
+  // the rows that count for w (RT-NOAI shows them), [] when w is null
+  function whenRows(w, rows, now) {
+    if (!w || !Array.isArray(rows)) return [];
+    if (w.k === "renew") w = { k: "renew", days: w.days };   // dates are within days already
     var today = ymdOf(now);
     var last = ymdOf(new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + (w.days || 1) - 1).getTime());
     var word = w.word ? fold(w.word) : "";
     var first = w.from ? ymdOf(new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + w.from).getTime()) : "";
-    return rows.some(function (r) {
+    return rows.filter(function (r) {
       if (!isObj(r)) return false;
       var date = typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : "";
       if (w.k === "event" && !date) return false;
@@ -434,6 +449,16 @@
       if (!word) return true;
       var hay = [r.title, r.text, r.label].concat(Array.isArray(r.more) ? r.more : []).map(fold).join(" \n ");
       return hay.indexOf(word) >= 0;
+    });
+  }
+  // RT-NOAI: the notice a no-AI routine sends: at most 8 lines
+  // "date time · title", soonest first (the words are the apps' own).
+  function noAiLines(rows) {
+    return (Array.isArray(rows) ? rows : []).filter(isObj).slice().sort(function (a, b) {
+      var x = (a.date || "") + (a.time || ""), y = (b.date || "") + (b.time || "");
+      return x < y ? -1 : x > y ? 1 : 0;
+    }).slice(0, 8).map(function (r) {
+      return [r.date || "", r.time || "", "·", line(r.title, 120)].filter(Boolean).join(" ").replace(/^· /, "");
     });
   }
 
@@ -688,7 +713,7 @@
     { key: "morning", sched: {k: "day", h: 7, mi: 30}, web: 1, mtok: 2000000, tok: 80000, rounds: 10, apps: ["calendar","todo","kanban","contacts","budget","habits","stickies","chores","travel","garage","plants"] },
     { key: "evening", sched: {k: "day", h: 21, mi: 0}, mtok: 2000000, tok: 80000, rounds: 10, apps: ["calendar","todo","kanban","timesheet","habits"] },
     { key: "week", sched: {k: "week", dow: [0], h: 18, mi: 0}, mtok: 1000000, tok: 150000, rounds: 14, apps: ["calendar","todo","kanban","habits","timesheet","budget"] },
-    { key: "renewals", sched: {k: "month", dom: 1, h: 9, mi: 0}, q: 1, mtok: 600000, tok: 120000, rounds: 14, apps: ["garage","petcare","crm","calendar","notes","budget","todo","automations"] },
+    { key: "renewals", sched: {k: "month", dom: 1, h: 9, mi: 0}, w: {k: "renew", days: 60}, q: 1, mtok: 600000, tok: 120000, rounds: 14, apps: ["garage","petcare","crm","calendar","notes","budget","todo","automations"] },
     { key: "spending", sched: {k: "week", dow: [1], h: 9, mi: 0}, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["budget"] },
     { key: "owed", sched: {k: "week", dow: [1], h: 10, mi: 0}, q: 1, mtok: 600000, tok: 100000, rounds: 12, apps: ["invoices","crm","contacts"] },
     { key: "receipts", sched: {k: "file", dir: "/Drive/Scans", pat: "*"}, q: 1, mtok: 600000, tok: 60000, rounds: 8, apps: ["files","budget","invoices"] },
@@ -711,6 +736,16 @@
     { key: "songs", sched: {k: "month", dom: 1, h: 11, mi: 0}, q: 1, mtok: 400000, tok: 80000, rounds: 10, apps: ["studio","kanban"] },
     { key: "newsletter", sched: {k: "day", h: 9, mi: 15}, w: {k: "agenda", apps: ["newsletter"], days: 3}, q: 1, mtok: 400000, tok: 60000, rounds: 8, apps: ["newsletter"] }
   ];
+  // RT-GRP (Chris 2026-12-27): groups in the Routines list. A template's
+  // routine is in its template's group unless the person moved it; the
+  // person's own routines are in "mine" unless they chose a group.
+  var TPL_GROUP = {
+    morning: "day", evening: "day", week: "day", birthdays: "day", news: "day", health: "day", pattern: "day",
+    meeting: "work", sound: "work", publishing: "work", signatures: "work", forms: "work", songs: "work", newsletter: "work",
+    spending: "money", owed: "money", receipts: "money", sales: "money", unbilled: "money", accountant: "money",
+    renewals: "home", meals: "home", home: "home", trip: "home"
+  };
+  TEMPLATES.forEach(function (tp) { tp.g = TPL_GROUP[tp.key] || "mine"; });
   TEMPLATES.forEach(function (tp) {
     ["name", "about", "text", "word"].forEach(function (f) {
       if (TPL_STR.en[tp.key + "." + f] !== undefined) tp[f] = { en: TPL_STR.en[tp.key + "." + f], el: TPL_STR.el[tp.key + "." + f] };
@@ -775,6 +810,123 @@
     });
   }
 
+  // RT-LANG (Chris 2026-12-27): a ready-made routine keeps the words of
+  // the language it was put in with (a default may come from a device
+  // set to English). While its name, text or check word are still the
+  // template's own in either language, they are shown and run in the
+  // language shown now; words the person changed stay as they are.
+  // → r itself when nothing differs, else a copy.
+  function localize(r, lang) {
+    if (!isObj(r) || !r.tpl) return r;
+    var tp = null;
+    TEMPLATES.forEach(function (x) { if (x.key === r.tpl) tp = x; });
+    if (!tp || !tp.name) return r;
+    var L = lang === "el" ? "el" : "en", out = null;
+    function word(l) { return tp.word ? tp.word[l] || "" : ""; }
+    function text(l) { return tp.text ? tp.text[l].replace(/\{word\}/g, word(l)) : ""; }
+    function set(f, v) { if (!out) out = JSON.parse(JSON.stringify(r)); out[f] = v; }
+    if (r.name !== tp.name[L] && (r.name === tp.name.en || r.name === tp.name.el)) set("name", tp.name[L]);
+    if (tp.text && r.text !== text(L) && (r.text === text("en") || r.text === text("el"))) set("text", text(L));
+    if (tp.word && r.w && r.w.word && r.w.word !== word(L) && (r.w.word === word("en") || r.w.word === word("el"))) {
+      if (!out) out = JSON.parse(JSON.stringify(r));
+      out.w.word = word(L);
+    }
+    return out || r;
+  }
+  function tplOf(key) {
+    var tp = null;
+    TEMPLATES.forEach(function (x) { if (x.key === key) tp = x; });
+    return tp;
+  }
+  // RT-GRP: → one of GROUPS
+  function groupOf(r) {
+    if (!isObj(r)) return "mine";
+    if (r.g && GROUPS.indexOf(r.g) >= 0) return r.g;
+    var tp = r.tpl ? tplOf(r.tpl) : null;
+    return tp ? tp.g : "mine";
+  }
+  // RT-RESET (Chris 2026-12-27): what a reset to its template brings
+  // back: words, schedule, check, apps and limits as the template has
+  // them (in lang). Kept: the id, on/off, the device it runs on, the
+  // group and «no AI». → null when the routine has no template.
+  var RESET_KEYS = ["name", "text", "sched", "w", "apps", "web", "q", "prov", "local", "rounds", "tok", "mtok"];
+  function resetToTemplate(r, lang, now) {
+    if (!isObj(r) || !r.tpl || !isId(r.id)) return null;
+    var fresh = fromTemplate(r.tpl, lang, r.id, now);
+    if (!fresh) return null;
+    var out = JSON.parse(JSON.stringify(r));
+    RESET_KEYS.forEach(function (k) {
+      if (fresh[k] === undefined) delete out[k];
+      else out[k] = JSON.parse(JSON.stringify(fresh[k]));
+    });
+    ["file", "model", "refs", "cmp", "kb", "kbc", "gh", "pf", "sb"].forEach(function (k) { delete out[k]; });
+    out.m = Math.max(stamp(now), stamp(r.m) + 1);
+    return normRoutine(out, r.id);
+  }
+  // → true when a template routine differs from its template (in either
+  // language), so the editor offers the reset.
+  function tplChanged(r) {
+    if (!isObj(r) || !r.tpl || !tplOf(r.tpl)) return false;
+    var same = ["en", "el"].some(function (l) {
+      var a = resetToTemplate(r, l, 1);
+      if (!a) return false;
+      var b = normRoutine(r, r.id);
+      return RESET_KEYS.every(function (k) { return JSON.stringify(a[k]) === JSON.stringify(b[k]); });
+    });
+    return !same;
+  }
+  // RT-FIND (Chris 2026-12-27): text for the Routines search, case and
+  // accents ignored (Greek final sigma too); every word must be found.
+  function findMatch(hay, q) {
+    var words = fold(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    var h = fold(Array.isArray(hay) ? hay.join(" \n ") : hay);
+    return words.every(function (w) { return h.indexOf(w) >= 0; });
+  }
+
+  // RT-LOG (Chris 2026-12-27): one technical line a run, so a run can be
+  // checked without the screen. Never the routine's text, the data it
+  // read or its answer: only when, which routine, where, which service,
+  // how it ended, tokens, time taken and the error.
+  var LOG_LOCAL = 200;
+  // The Claude folder the log goes in: one whose own name is "orOS"
+  // (any case), else the first of the owner's folders; "" = none.
+  function logFolder(folders) {
+    var l = (Array.isArray(folders) ? folders : []).filter(function (f) { return typeof f === "string" && f; });
+    for (var i = 0; i < l.length; i++) if (/(^|\/)oros$/i.test(l[i])) return l[i];
+    return l[0] || "";
+  }
+  // One file a month and device, so two devices never write one file.
+  function logPath(folder, now, dev) {
+    if (!folder) return "";
+    var d = String(dev || "").replace(/[^a-z0-9]/gi, "").slice(0, 8) || "device";
+    var m = ymdhm(now);
+    return folder.replace(/\/+$/, "") + "/Logs/routines-" + m.slice(0, 4) + "-" + m.slice(4, 6) + "-" + d + ".log";
+  }
+  // o = { at, id, name, dev, prov, model, st, tok, ms, why, man } → one line
+  function logLine(o) {
+    o = isObj(o) ? o : {};
+    var t = new Date(typeof o.at === "number" ? o.at : 0);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    var off = -t.getTimezoneOffset(), sg = off < 0 ? "-" : "+";
+    var when = t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T" + p(t.getHours()) + ":" + p(t.getMinutes()) + ":" + p(t.getSeconds()) +
+               sg + p(Math.floor(Math.abs(off) / 60)) + ":" + p(Math.abs(off) % 60);
+    var ms = typeof o.ms === "number" && o.ms >= 0 ? Math.round(o.ms / 100) / 10 + "s" : "-";
+    var tok = typeof o.tok === "number" && o.tok >= 0 ? String(Math.round(o.tok)) : "0";
+    var st = /^(ok|fail|skip)$/.test(o.st) ? o.st : "fail";
+    var f = [when, line(o.name, NAME_MAX) || "-", isId(o.id) ? o.id : "-", o.man ? "manual" : "scheduled",
+             line(o.dev, 40) || "-", line(o.prov, 40) || "-", line(o.model, 120) || "-", st, "tok=" + tok, ms, line(o.why, 300) || "-"];
+    return f.map(function (x) { return String(x).replace(/\|/g, "/"); }).join(" | ");
+  }
+  // The file's text with the line added (a missing file starts with a
+  // header line).
+  function logAppend(text, l) {
+    var head = "# orOS routines log: when | routine | id | how | device | service | model | result | tokens | time | reason\n";
+    var s = typeof text === "string" && text ? text : head;
+    if (s.charAt(s.length - 1) !== "\n") s += "\n";
+    return s + l + "\n";
+  }
+
   var api = {
     RT_MAX: RT_MAX, NAME_MAX: NAME_MAX, TEXT_MAX: TEXT_MAX, ROUNDS_DEF: ROUNDS_DEF, ROUNDS_MAX: ROUNDS_MAX,
     TOK_DEF: TOK_DEF, MTOK_MAX: MTOK_MAX, skip: skip, monthOf: monthOf, monthUsed: monthUsed, monthAdd: monthAdd, monthLeft: monthLeft, CATCH_UP: CATCH_UP, RUN_STALE: RUN_STALE, RETRY: RETRY, FAIL_STOP: FAIL_STOP, NEVER: NEVER,
@@ -783,8 +935,10 @@
     FILE_DAY_MAX: FILE_DAY_MAX, normDir: normDir, normRefs: normRefs, REFS_MAX: REFS_MAX, fits: fits, filesDue: filesDue,
     due: due, claim: claim, finish: finish, fileDone: fileDone,
     TOOLS: [TOOL_ASK, TOOL_NOTIFY], ASK_MAX: ASK_MAX, NOTE_MAX: NOTE_MAX, normAsk: normAsk, normNotify: normNotify, shouldStop: shouldStop, runPrompt: runPrompt,
-    wantsNotice: wantsNotice, normWhen: normWhen, whenMatch: whenMatch, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
-    templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates
+    wantsNotice: wantsNotice, normWhen: normWhen, whenMatch: whenMatch, whenRows: whenRows, noAiLines: noAiLines, TEMPLATES: TEMPLATES, templateKeys: templateKeys, fromTemplate: fromTemplate,
+    templateId: templateId, normSeeded: normSeeded, mergeSeeded: mergeSeeded, seedTemplates: seedTemplates, localize: localize, fold: fold, findMatch: findMatch,
+    GROUPS: GROUPS, groupOf: groupOf, resetToTemplate: resetToTemplate, tplChanged: tplChanged,
+    LOG_LOCAL: LOG_LOCAL, logFolder: logFolder, logPath: logPath, logLine: logLine, logAppend: logAppend
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosAssistRoutines = api;
