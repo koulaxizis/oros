@@ -17154,6 +17154,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.46.00 — Assistant Routines: Greek names, search, groups, compact list (RT-LANG, RT-FIND) (#1730)
 - **Changes:** RT-LANG `routines.localize(r, lang)` shows a template routine's name, text and check word in the shown language while still the template's own (display and run only, nothing rewritten); RT-FIND search + All/On/Off + count, template search; RT-LAYOUT list first, settings folded; compact rows with ⋯; RT-NEED filter + order; RT-GRP groups (synced `g`); RT-BULK select; RT-RESET back to the template. Tests `tests/assistant-routines.test.js`, real shell `tests/assistant-rtfind-shell.test.js`.
 - **Not tested:** a real phone, Safari.
+
 ### 2026-12-30 — orOS 11.47.00 — Dashboard: morning news, quiet hours, stillness, Village view, Claude beside orOS (BR-TODAY-93) (#1724)
 - **Changes:** BR-TODAY-93 (Dashboard ⇄ Village parity): `today/skin.js` (key oros-today-skin: quiet hours, stillness, view, visit clock), card «morning», Village view + split protocol (oros:hello / oros:open-split, claude.ai/code only → half-screen window). today/skin.js precached. Tests `tests/today-office.test.js`; real shell.
 - **Not tested:** a real phone, Safari, real office files over Gate.
