@@ -176,7 +176,9 @@ line of `background.js`.
 - Chrome/Edge/Brave: unzip into a folder you keep, `chrome://extensions`
   (`edge://extensions`, `brave://extensions`) → Developer mode → Load
   unpacked → that folder. To update: unzip the new zip over it and press
-  the reload arrow.
+  the reload arrow. The popup shows the installed version at the bottom;
+  the "is out" notice names only the version of the zip on the download
+  page (the GitHub release title, ADDON-REL).
 - Firefox: `about:debugging#/runtime/this-firefox` → Load Temporary
   Add-on → `manifest.json` from the unzipped `oros-addon-firefox.zip` (it stays until
   Firefox closes; a permanent install needs the signed version from

@@ -1585,9 +1585,22 @@
     var out = [];
     msgs = Array.isArray(msgs) ? msgs : [];
     var sendable = attBudget(msgs, pid, conf);
+    // DOCS-ASK E3: an answer written from document passages (a turn that
+    // called doc_passages) goes to Claude only; another service gets a
+    // note in its place. (The calls and passages themselves never go to
+    // another service: only native calls are sent.)
+    var toClaude = claudeProv(pid), fromDocs = false;
     for (var i = 0; i < msgs.length; i++) {
       var m = msgs[i];
       if (!m) continue;
+      if (m.r === "user" && !m.cont) fromDocs = false;
+      if (m.r === "asst" && Array.isArray(m.tools) && m.tools.some(function (c) { return c && c.name === TOOL_PASSAGES.name; })) fromDocs = true;
+      if (m.r === "asst" && fromDocs && !toClaude) {
+        var last = out[out.length - 1];
+        if (!(last && last.r === "asst" && last.text === DOCS_HELD)) out.push({ r: "asst", text: DOCS_HELD });
+        while (msgs[i + 1] && msgs[i + 1].r === "tool") i++;
+        continue;
+      }
       if (m.r === "user") {
         var u = userOut(m, pid, sendable, conf);
         if (u.att.length) out.push({ r: "user", text: u.text, att: u.att });
@@ -1645,6 +1658,8 @@
     }
     return hist;
   }
+
+  var DOCS_HELD = "(An answer from passages of the user's documents. It is shared only with Claude, so it is left out here.)";
 
   // conf = { key, base, model }; tools = neutral tool list (section 7).
   // → { url, headers, body } (body is an object; the caller stringifies).
@@ -2218,6 +2233,45 @@
       required: ["ref"]
     }
   };
+  // DOCS-ASK E3 (Chris 2026-12-27): passages of the user's documents
+  // (Files › Archive) with their page, offered only while the answer
+  // comes from Claude (claudeProv). Private and Sensitive documents are
+  // never searched; the user sees the passages first (Files' permission).
+  var TOOL_PASSAGES = {
+    name: "doc_passages",
+    description: "Find the passages of the user's own documents (Files › Archive: contracts, insurance policies, warranties, receipts, bills) " +
+      "that answer a question, each with its document and page number. Use it for questions about what a document says " +
+      "(terms, deadlines, cover, amounts); search_data only finds a document's details. Ask with the question's key words. " +
+      "Answer only from the passages returned; after each claim put its number and page, e.g. [2, p. 4], and link the passage's ref " +
+      "so the user can open the page. If the passages do not answer, say so; never guess. Write dates, amounts and deadlines exactly " +
+      "as they are written. Private and Sensitive documents are never searched.",
+    params: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "The question or its key words, in the language the documents are probably written in." },
+        max: { type: "integer", description: "At most this many passages (1-12, default 8)." }
+      },
+      required: ["query"]
+    }
+  };
+  // Claude itself (Anthropic's API, not a local server that speaks it).
+  function claudeProv(pid) {
+    var p = PROVIDERS[pid];
+    return !!(p && p.kind === "anthropic" && !p.local);
+  }
+  // hits [{ ref, title, pg, s, n }] → the doc_passages result.
+  function passagesResult(query, hits, info) {
+    info = info || {};
+    var out = { query: String(query || "").slice(0, 500) };
+    // Mail thread (relay owner): at most 12 passages of 1,200 characters, far under 64 KB
+    out.passages = (Array.isArray(hits) ? hits : []).slice(0, 12).map(function (h) {
+      return { n: h.n, ref: h.ref, document: String(h.title || "").slice(0, 200), page: h.pg, text: String(h.s || "").slice(0, 1200) };
+    });
+    if (info.declined) out.note = "The user chose not to share " + info.declined + " passage(s).";
+    if (!out.passages.length && !out.note) out.note = "No passage of the user's documents answers this. Say so; do not guess.";
+    return JSON.stringify(out);
+  }
+
   // Pad's languages (pad/core.js LANGS ids; tests/pad.test.js keeps
   // the two lists equal).
   var PAD_LANGS = ["text", "javascript", "typescript", "jsx", "tsx", "json", "html", "css", "xml", "php", "markdown", "python", "go", "rust",
@@ -5619,6 +5673,7 @@
     opts = opts || {};
     var out = [];
     if (opts.data) out.push(TOOL_SEARCH, TOOL_APPS, TOOL_READ);
+    if (opts.data && opts.passages) out.push(TOOL_PASSAGES);   // DOCS-ASK E3: only with Claude
     if (opts.data && opts.summary) out.push(TOOL_SUMMARY);
     if (opts.fonts) out.push(TOOL_FONTS);
     if (opts.music) out.push(TOOL_RHYTHMS);   // MUSIC-RHY
@@ -5682,7 +5737,7 @@
   var GATE_TOOLS = ["search_data", "read_item", "app_summary", "list_fonts", "read_in_app", "edit_in_app", "do_action", "change_item", "create_items", "link_contact", "link_items", "change_history", "undo_change",
                     "propose_entry", "propose_automation", "propose_rule", "newsletter_add", "newsletter_check", "book_cover",
                     "rebuild_in_layout", "learn_house_style", "layout_book", "add_house_rule", "export_epub", "export_pdf",
-                    "files_list", "files_read", "file_hash", "files_write", "files_move", "files_delete", "mockup_render", "music_rhythms", "projects_bench"];   // MUSIC-RHY   // BENCH-1   // AS-GHASH: file_hash, the Gate twin (read only)
+                    "files_list", "files_read", "file_hash", "files_write", "files_move", "files_delete", "mockup_render", "music_rhythms", "projects_bench", "doc_passages"];   // MUSIC-RHY   // BENCH-1   // DOCS-ASK E3   // AS-GHASH: file_hash, the Gate twin (read only)
   // GATE-PAR P3 (2026-11-08): the Assistant's tools that hand work to an
   // app's own window. Through the gate the app opens on the owner's
   // screen with it at once (Layout does its work and reports; a form is
@@ -5751,7 +5806,7 @@
       if (x.name === "mockup_render") x.description = x.description.replace("The user presses a button on a card first; Mockups makes it on the device and its report (the saved path, size) comes back.",   // GATE-PL10
         "Through orOS Gate it needs Mockups allowed (read is enough) and, on the orOS disk, a folder of Claude's folders with Files at «may change» (Mockups/Claude is one by itself); nothing is ever replaced. Bring the picture in first with files_upload and files_write. It runs where orOS is on screen or on the owner's computer in the tray; with nobody there (or orOS closed) it waits, encrypted, after a check against the copy, and its report comes then (files_list shows the picture). The report gives the saved path and size.");
       walk(x.params);
-      var ro = /^(search_data|read_item|app_summary|list_fonts|read_in_app|change_history|files_list|files_read|file_hash|music_rhythms|projects_bench)$/.test(x.name);
+      var ro = /^(search_data|read_item|app_summary|list_fonts|read_in_app|change_history|files_list|files_read|file_hash|music_rhythms|projects_bench|doc_passages)$/.test(x.name);
       return { name: x.name, description: x.description, inputSchema: x.params || { type: "object", properties: {} },
                annotations: { readOnlyHint: ro, destructiveHint: /^(change_item|undo_change|edit_in_app|files_write|files_move|files_delete)$/.test(x.name) } };
     });
@@ -7377,6 +7432,7 @@
     makeSSE: makeSSE, makeReducer: makeReducer, ProviderError: ProviderError, errorFrom: errorFrom,
     modelsRequest: modelsRequest, parseModels: parseModels,
     packHits: packHits, searchResult: searchResult, ymd: ymd,
+    TOOL_PASSAGES: TOOL_PASSAGES, claudeProv: claudeProv, passagesResult: passagesResult, DOCS_HELD: DOCS_HELD,
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey, PRICES: PRICES, estCost: estCost, orBalance: orBalance,

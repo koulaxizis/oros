@@ -1,5 +1,5 @@
 // ============================================================
-// orOS CRM — core.js (shared logic, v1.11.0)
+// orOS CRM — core.js (shared logic, v1.12.0)
 // One file holds the model, the merge and every derived number,
 // so the app, the universal search provider, the shell reminder,
 // the Calendar feed, the Today provider, Contacts and (later)
@@ -87,6 +87,14 @@
 //     rt?: [{ id = contract id, m, tpl?, grant?, cov?, r?, ter?, ext?,
 //     so?, cd?, cc?, ccp?, rev?, src?, chk?, note? }] (see normRt). Its
 //     own list like cx; a row whose contract is gone leaves with it.
+// Creator details (1.12, CD-1, Revenue Splitter 1.31 Author Portal):
+//   CD_KEYS, normCd, cdOf(data, c) → { key: value } (a copy, {} when
+//   none), cdRow(data, custId, f) → the cd row to save; cd?: [{ id =
+//   customer id, m, f?: { key: text } }] the details a creator gave in
+//   the Author Portal that CRM keeps (father's name, payment, the
+//   registries); tax number and tax office stay on the customer (afm,
+//   doy). Its own list like rsl, so an older device can't strip it; an
+//   emptied row stays. Applied only when the person says so (crm.js).
 // Data (synced slice "crm", key oros-crm-data):
 //   { ver: 1, cust, deals, acts, fups, tags, stg: [row…] each
 //     sorted by id, pt?: partners (1.5), ctr?: contracts (1.6), rsl?: Revenue Splitter links (1.7), prefs: { pm, cur, forget }, wf?: web form,
@@ -105,7 +113,7 @@
   var DAY_MS = 86400000;
   var TOMB_DAYS = 365;
   var VAL_MAX = 99999999999;          // cents: just under a billion
-  var LIMITS = { cust: 2000, deals: 5000, acts: 20000, fups: 10000, tags: 50, stg: 20, people: 20, custTags: 10, openStages: 8, links: 30, pt: 2000, ctr: 5000, cx: 5000, rt: 5000, rsl: 2000, rsNames: 5, cs: 2000, csOld: 5, ix: 2000, items: 50 };
+  var LIMITS = { cust: 2000, deals: 5000, acts: 20000, fups: 10000, tags: 50, stg: 20, people: 20, custTags: 10, openStages: 8, links: 30, pt: 2000, ctr: 5000, cx: 5000, rt: 5000, rsl: 2000, rsNames: 5, cs: 2000, csOld: 5, ix: 2000, items: 50, cd: 2000 };
   var STAGES = ["new", "contact", "proposal", "nego", "won", "lost"];
   var OPEN_STAGES = ["new", "contact", "proposal", "nego"];      // the built-in open stages
   var STAGE_PROB = { "new": 10, contact: 25, proposal: 50, nego: 75, won: 100, lost: 0 };
@@ -113,7 +121,7 @@
   var ACT_KINDS = ["call", "mail", "meet", "msg", "note"];
   var CUST_ST = ["lead", "active", "past"];
   var CURRENCIES = ["EUR", "USD", "GBP", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "BGN", "TRY", "CAD", "AUD", "JPY"];
-  var LIST_KEYS = ["cust", "deals", "acts", "fups", "tags", "stg", "pt", "ctr", "cx", "rt", "rsl", "cs", "ix"];
+  var LIST_KEYS = ["cust", "deals", "acts", "fups", "tags", "stg", "pt", "ctr", "cx", "rt", "rsl", "cs", "ix", "cd"];
 
   // ---------- Small helpers ----------
   function isInt(n) { return typeof n === "number" && isFinite(n) && Math.floor(n) === n; }
@@ -375,6 +383,41 @@
     var it = normItems(x.it);
     if (it.length) o.it = it;
     return o;
+  }
+  // ---------- Creator details (1.12, CD-1) ----------
+  // The Author Portal fields CRM keeps beside the customer (the rest go
+  // to Contacts and Newsletter, crm/contactsync.js OrosCrmDetails).
+  // Values are plain one-line text; pay_method is one of three words.
+  var CD_KEYS = ["father_name", "pay_method", "iban", "bank", "iban_holder", "iris", "pay_note",
+                 "reg_nlg", "reg_biblionet", "reg_osdel", "reg_goodreads"];
+  var CD_MAX = { pay_note: 500 };
+  function cdVal(k, v) {
+    var t = cleanText(v, CD_MAX[k] || 200);
+    if (k === "pay_method") return t === "iban" || t === "iris" || t === "other" ? t : "";
+    if (k === "iban") return t.replace(/\s+/g, "").toUpperCase().slice(0, 40);
+    return t;
+  }
+  function normCd(x) {
+    if (!x || typeof x !== "object" || !ID_RE.test(x.id) || !stamp(x)) return null;
+    var o = { id: x.id, m: x.m }, f = {}, n = 0;
+    if (x.f && typeof x.f === "object" && !Array.isArray(x.f)) {
+      CD_KEYS.forEach(function (k) {
+        var v = cdVal(k, x.f[k]);
+        if (v) { f[k] = v; n++; }
+      });
+    }
+    if (n) o.f = f;
+    return o;
+  }
+  function cdOf(data, c) {
+    var r = c && data ? byId(data.cd, c.id) : null, out = {};
+    if (r && r.f) Object.keys(r.f).forEach(function (k) { out[k] = r.f[k]; });
+    return out;
+  }
+  // f: { key: value } as it should be ("" or absent = none)
+  function cdRow(data, custId, f) {
+    var prev = data ? byId(data.cd, custId) : null;
+    return normCd({ id: custId, m: prev ? prev.m : 1, f: f || {} }) || { id: custId, m: prev ? prev.m : 1 };
   }
   function itemsOf(data, c) {
     var r = c && data ? byId(data.ix, c.id) : null;
@@ -1104,6 +1147,9 @@
       }).sort().slice(0, 1000);
       if (pc.length) o.pc = pc;
     }
+    // CD-1: the Newsletter list a creator who says "yes" in the Author
+    // Portal goes to (absent = the only list, else asked)
+    if (typeof x.nl === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x.nl)) o.nl = x.nl;
     return o;
   }
 
@@ -1191,7 +1237,7 @@
     return o;
   }
 
-  var LISTS = { cust: normCust, deals: normDeal, acts: normAct, fups: normFup, tags: normTag, stg: normStg, pt: normPt, ctr: normCtr, cx: normCx, rt: normRt, rsl: normRsl, cs: normCs, ix: normIx };
+  var LISTS = { cust: normCust, deals: normDeal, acts: normAct, fups: normFup, tags: normTag, stg: normStg, pt: normPt, ctr: normCtr, cx: normCx, rt: normRt, rsl: normRsl, cs: normCs, ix: normIx, cd: normCd };
 
   // The web form (crm/webform.js, relay /crm/f/<k>): one record, last
   // writer wins by m. { m, k, sec, priv (RSA-OAEP-256 private JWK),
@@ -1285,11 +1331,11 @@
         if (id in tombs && tombs[id] >= x.m) return;
         // an emptied pt, rsl or ix row stays: dropping it would let another
         // device's older copy bring the link back
-        if (k === "cx" || k === "rt" ? !aliveCtr[x.id] : (k === "pt" || k === "rsl" || k === "cs" || k === "ix" ? !aliveCust[x.id] : (k !== "cust" && k !== "tags" && k !== "stg" && !aliveCust[x.cust]))) return;
+        if (k === "cx" || k === "rt" ? !aliveCtr[x.id] : (k === "pt" || k === "rsl" || k === "cs" || k === "ix" || k === "cd" ? !aliveCust[x.id] : (k !== "cust" && k !== "tags" && k !== "stg" && !aliveCust[x.cust]))) return;
         if (list.length >= LIMITS[k]) return;
         list.push(x);
       });
-      if ((k !== "pt" && k !== "ctr" && k !== "cx" && k !== "rt" && k !== "rsl" && k !== "cs" && k !== "ix") || list.length) out[k] = list;
+      if ((k !== "pt" && k !== "ctr" && k !== "cx" && k !== "rt" && k !== "rsl" && k !== "cs" && k !== "ix" && k !== "cd") || list.length) out[k] = list;
       if (k === "cust") list.forEach(function (c) { aliveCust[c.id] = true; });
       if (k === "ctr") list.forEach(function (c) { aliveCtr[c.id] = true; });
     });
@@ -1837,6 +1883,7 @@
     reminders: reminders, reminderText: reminderText, calendarOn: calendarOn, custsForContact: custsForContact,
     ROLES: ROLES, LINK_KINDS: LINK_KINDS, normRoles: normRoles, normLinks: normLinks, pubKey: pubKey,
     ITEM_KINDS: ITEM_KINDS, ITEM_APP: ITEM_APP, normIx: normIx, normItems: normItems, itemsOf: itemsOf, itemKey: itemKey, itemTarget: itemTarget, itemsRow: itemsRow,
+    CD_KEYS: CD_KEYS, normCd: normCd, cdOf: cdOf, cdRow: cdRow,
     normRsl: normRsl, CS_FIELDS: CS_FIELDS, normCs: normCs, csJoin: csJoin, rsOf: rsOf, rsRow: rsRow, normCtr: normCtr, ctrRemindDay: ctrRemindDay, contractsOf: contractsOf, ctrState: ctrState, balance: balance,
     SOON_DAYS: SOON_DAYS, CX_KINDS: CX_KINDS, normCx: normCx, normCset: normCset, cxOf: cxOf, cxRow: cxRow, ctrFmt: ctrFmt, ctrBook: ctrBook, addYears: addYears,
     ctrFupId: ctrFupId, ctrSnooze: ctrSnooze, ctrFupDay: ctrFupDay, ctrInfo: ctrInfo, ctrAll: ctrAll, ctrDash: ctrDash, ctrTitle: ctrTitle, ctrForTitle: ctrForTitle,

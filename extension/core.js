@@ -79,10 +79,23 @@
     return false;
   }
 
+  /* ADDON-REL: the version the download page hands out is the one in
+     the title of the GitHub release "browser-addon" ("orOS browser
+     add-on 2.6.0", written by .github/workflows/addon.yml after Chris's
+     Approve). Main can be ahead of it while a release waits, so the
+     notice names only a version that can be downloaded. Anything but
+     that exact title gives "". */
+  function releasedVersion(title) {
+    var m = /^orOS browser add-on (\d{1,5}(?:\.\d{1,5}){0,3})$/.exec(String(title == null ? "" : title).trim());
+    return m ? m[1] : "";
+  }
+
   return {
     DEFAULT_BASE: DEFAULT_BASE,
     DOWNLOAD_URL: "https://useoros.online/download/#addon",
+    RELEASE_API: "https://api.github.com/repos/koulaxizis/oros/releases/tags/browser-addon",
     newerVersion: newerVersion,
+    releasedVersion: releasedVersion,
     askUrl: askUrl,
     normBase: normBase,
     isSavable: isSavable,

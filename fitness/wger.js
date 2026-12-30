@@ -139,6 +139,16 @@
     }
     return feedsP;
   }
+  // RELAY-ASK (Chris 2026-12-27): without a relay of one's own, wger.de
+  // goes through orOS's shared relay once the shell's one question for
+  // it got a yes (orosRelay.ask, kept on this device; Sensitive work
+  // answers no). Pictures are fetched only on request, so it may ask.
+  function sharedRelay(url) {
+    var R = null;
+    try { var w = root.parent; R = w && w !== root && w.orosRelay && typeof w.orosRelay.ask === "function" ? w.orosRelay : null; } catch (e) {}
+    if (!R || R.mine()) return Promise.resolve("");
+    return R.ask(url, { read: true }).then(function (yes) { return yes ? R.url() : ""; }, function () { return ""; });
+  }
   function getJson(url) {
     var direct = root.fetch(url, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer",
                                    headers: { Accept: "application/json" } })
@@ -149,8 +159,16 @@
     return direct.catch(function (e) {
       if (e && e.http) throw e;                          // the server answered: no relay
       return feeds().then(function (F) {
-        if (!F || !F.relayAvailable()) throw e;
-        return F.fetchOne(url, { via: "relay", accept: "application/json" }).then(function (r) {
+        if (!F) throw e;
+        var rel = F.relayAvailable() ? Promise.resolve("") : sharedRelay(url).then(function (u) {
+          if (!u || !F.relayAvailable({ relay: u })) throw e;
+          return u;
+        });
+        return rel.then(function (u) {
+          var o = { via: "relay", accept: "application/json" };
+          if (u) o.relay = u;
+          return F.fetchOne(url, o);
+        }).then(function (r) {
           if (r.status !== 200) throw { http: r.status };
           return JSON.parse(r.text);
         });

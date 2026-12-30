@@ -1027,7 +1027,7 @@
       "f.customer": "Customer", "f.channel": "How", "f.who": "With", "f.deal": "Deal", "f.stage": "Stage", "f.close": "Expected close", "f.probability": "Chance", "f.reason": "Why lost", "f.roles": "Roles", "f.rs": "Revenue Splitter", "f.rtpl": "Template", "f.rtgrant": "Grant", "f.rtcovers": "Covers", "f.rtprint": "Print", "f.rtebook": "E-book", "f.rtaudio": "Audio", "f.rttransl": "Translation", "f.rtadapt": "Stage, film, TV", "f.rtmerch": "Merchandise", "f.rtfree": "Free digital posting", "f.rtpromo": "Excerpts, promotion", "f.rtterr": "Territory", "f.rtext": "Extension", "f.rtselloff": "Sell-off months", "f.rtcease": "Sales stop (days)", "f.rtcc": "Creative Commons", "f.rtrev": "Rights return if out of print", "f.rtsource": "Source", "f.rtchecked": "Checked", "f.rtnote": "Rights note", "rt.v.grant.all": "every economic right", "rt.v.grant.excl": "exclusive licence", "rt.v.grant.free": "free digital posting only", "rt.v.cov.p": "print", "rt.v.cov.e": "digital", "rt.v.st.granted": "granted", "rt.v.st.consent": "with consent", "rt.v.st.free": "free only", "rt.v.st.none": "not mentioned", "rt.v.ter.gr": "Greece", "rt.v.ter.none": "not set", "rt.v.ext.agree": "by mutual agreement", "rt.v.ext.none": "not mentioned", "rt.v.cc.yes": "CC BY-NC-SA", "rt.v.cc.ever": "CC BY-NC-SA, for ever", "rt.v.yes": "yes", "rt.v.src.pdf": "the PDF", "rt.v.src.oral": "oral agreement", "rt.v.src.lost": "paper not found", "cr.v.ch.call": "Call", "cr.v.ch.mail": "E-mail", "cr.v.ch.meet": "Meeting", "cr.v.ch.msg": "Message", "cr.v.ch.note": "Note", "cr.v.role.cust": "Customer", "cr.v.role.sup": "Supplier", "cr.v.role.shop": "Consignment shop", "cr.v.role.auth": "Author / contributor", "cr.v.role.assoc": "Associate",
       "cr.rem.m": "{n} min before", "cr.rem.h": "{n} h before", "cr.rem.d": "{n} days before",
       "f.notebook": "Notebook", "f.folder": "Folder", "f.inlist": "List", "cr.rem.d1": "1 day before",
-      "lbl.search": "label: {label}", "lbl.none": "no label", "f.priority": "Priority",
+      "lbl.search": "label: {label}", "lbl.none": "no label", "dp.page": "page {n}", "f.priority": "Priority",
       "v.done": "done", "v.open": "not done", "v.empty": "(none)", "v.income": "income", "v.expense": "expense",
       "f.title": "Title", "f.done": "Status", "f.due": "Due", "f.plan": "Starts", "f.ms": "Milestone", "f.deps": "Depends on", "f.end": "Ends", "f.note": "Note", "f.kind": "Type",
       "f.watered": "Last watered", "f.labels": "Labels", "f.subtasks": "Subtasks", "f.position": "Position"
@@ -1971,7 +1971,7 @@
       "f.customer": "Πελάτης", "f.channel": "Τρόπος", "f.who": "Με", "f.deal": "Ευκαιρία", "f.stage": "Στάδιο", "f.close": "Αναμενόμενο κλείσιμο", "f.probability": "Πιθανότητα", "f.reason": "Γιατί χάθηκε", "f.roles": "Ρόλοι", "f.rs": "Revenue Splitter", "f.rtpl": "Πρότυπο", "f.rtgrant": "Παραχώρηση", "f.rtcovers": "Καλύπτει", "f.rtprint": "Έντυπο", "f.rtebook": "Ebook", "f.rtaudio": "Ηχητικό", "f.rttransl": "Μετάφραση", "f.rtadapt": "Θέατρο, κινηματογράφος, TV", "f.rtmerch": "Εμπορικά", "f.rtfree": "Δωρεάν ψηφιακή ανάρτηση", "f.rtpromo": "Αποσπάσματα, προώθηση", "f.rtterr": "Περιοχή", "f.rtext": "Επέκταση", "f.rtselloff": "Μήνες διάθεσης αποθέματος", "f.rtcease": "Παύση πωλήσεων (μέρες)", "f.rtcc": "Creative Commons", "f.rtrev": "Επιστροφή αν εξαντληθεί", "f.rtsource": "Πηγή", "f.rtchecked": "Έλεγχος", "f.rtnote": "Σημείωση δικαιωμάτων", "rt.v.grant.all": "όλα τα περιουσιακά δικαιώματα", "rt.v.grant.excl": "αποκλειστική άδεια", "rt.v.grant.free": "μόνο δωρεάν ψηφιακή ανάρτηση", "rt.v.cov.p": "έντυπο", "rt.v.cov.e": "ψηφιακό", "rt.v.st.granted": "παραχωρείται", "rt.v.st.consent": "με συναίνεση", "rt.v.st.free": "μόνο δωρεάν", "rt.v.st.none": "δεν αναφέρεται", "rt.v.ter.gr": "Ελλάδα", "rt.v.ter.none": "δεν ορίζεται", "rt.v.ext.agree": "με αμοιβαία συμφωνία", "rt.v.ext.none": "δεν αναφέρεται", "rt.v.cc.yes": "CC BY-NC-SA", "rt.v.cc.ever": "CC BY-NC-SA, για πάντα", "rt.v.yes": "ναι", "rt.v.src.pdf": "το PDF", "rt.v.src.oral": "προφορική συμφωνία", "rt.v.src.lost": "το έντυπο δεν βρίσκεται", "cr.v.ch.call": "Κλήση", "cr.v.ch.mail": "Email", "cr.v.ch.meet": "Συνάντηση", "cr.v.ch.msg": "Μήνυμα", "cr.v.ch.note": "Σημείωση", "cr.v.role.cust": "Πελάτης", "cr.v.role.sup": "Προμηθευτής", "cr.v.role.shop": "Κατάστημα παρακαταθήκης", "cr.v.role.auth": "Συγγραφέας / συντελεστής", "cr.v.role.assoc": "Συνεργάτης",
       "cr.rem.m": "{n} λεπτά πριν", "cr.rem.h": "{n} ώρες πριν", "cr.rem.d": "{n} ημέρες πριν",
       "f.notebook": "Σημειωματάριο", "f.folder": "Φάκελος", "f.inlist": "Λίστα", "cr.rem.d1": "1 ημέρα πριν",
-      "lbl.search": "ετικέτα: {label}", "lbl.none": "χωρίς ετικέτα", "f.priority": "Προτεραιότητα",
+      "lbl.search": "ετικέτα: {label}", "lbl.none": "χωρίς ετικέτα", "dp.page": "σελίδα {n}", "f.priority": "Προτεραιότητα",
       "v.done": "έγινε", "v.open": "εκκρεμεί", "v.empty": "(κενό)", "v.income": "έσοδο", "v.expense": "έξοδο",
       "f.title": "Τίτλος", "f.done": "Κατάσταση", "f.due": "Προθεσμία", "f.plan": "Έναρξη", "f.ms": "Ορόσημο", "f.deps": "Εξαρτάται από", "f.end": "Λήξη", "f.note": "Σημείωση", "f.kind": "Είδος",
       "f.watered": "Τελευταίο πότισμα", "f.labels": "Ετικέτες", "f.subtasks": "Υποεργασίες", "f.position": "Θέση"
@@ -4084,11 +4084,13 @@
       if (!saidWord(/site ?bridge|wordpress|woo/i)) sbTools = [];
     }
     if (ro) kinds = [];
+    // DOCS-ASK E3: passages of documents only while Claude answers
+    var dpOn = !builtin && !ro && !lean && C.claudeProv(curProv()) && apps.some(function (a) { return a.id === "files"; });
     var tools = builtin ? [] : C.toolsFor({ shop: shops.length ? "write" : "", data: apps.length > 0, summary: sumIds.length > 0, entries: kinds.length > 0,
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
-                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), invReceived: ivbOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode, music: true, bench: benchOn(apps) });
+                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), invReceived: ivbOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, passages: dpOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode, music: true, bench: benchOn(apps) });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
@@ -4425,6 +4427,7 @@
     if (call.name === "web_check") return webCheck(c, call.args);
     if (call.name === "file_hash") return fileHash(call.args, apps);
     if (call.name === "read_page") return readPage(c, call.args);
+    if (call.name === "doc_passages") return docPassages(c, call.args, apps);   // DOCS-ASK E3
     // Claude knows Anthropic's own page tool as web_fetch: the same
     // page, under read_page's rules (TV-PAGE).
     if (WEB_FETCH_NAMES.test(call.name) && webMode(curProv())) return readPage(c, call.args);
@@ -8508,6 +8511,45 @@
   // item keeps its ref and the refs are kept on the device
   // (oros-gate-refs), so a ref from the closed-orOS copy still names its
   // item when the queued change runs later, after a reload.
+  // DOCS-ASK E3: doc_passages, the passages of the user's documents that
+  // answer a question, each with its page. Only Claude gets them (the
+  // tool is offered only then, and this checks again); Files must be an
+  // app the assistant may read, and with "ask" the user picks first.
+  function docPassages(c, args, apps) {
+    var q = String(args && args.query || "").replace(/\s+/g, " ").trim().slice(0, 500);
+    if (!q) return Promise.resolve({ content: "Error: query is empty.", err: 1, ui: { k: "toolErr", why: "empty" } });
+    if (c !== gateConv && !C.claudeProv(curProv())) {
+      return Promise.resolve({ content: "Error: passages of the user's documents are shared only with Claude.", err: 1, ui: { k: "toolErr", why: "unknown", name: "doc_passages" } });
+    }
+    var fa = apps.filter(function (a) { return a.id === "files"; })[0];
+    if (!fa) return Promise.resolve({ content: "Error: the user does not let the assistant read Files.", err: 1, ui: { k: "toolErr", why: "unknown", name: "doc_passages" } });
+    var p = shell(), max = Math.max(1, Math.min(12, Math.floor(Number(args && args.max) || 8)));
+    var find = p && typeof p.orosDocsPassages === "function" ? Promise.resolve(p.orosDocsPassages(q, { n: max })) : Promise.resolve([]);
+    return find.then(function (hits) {
+      hits = Array.isArray(hits) ? hits : [];
+      var items = hits.map(function (h) {
+        return { app: "files", appName: fa.name, id: "doc:" + h.id + ":" + h.pg + ":" + h.n,
+                 title: String(h.title || "").slice(0, 160) + " · " + t("dp.page", { n: h.pg }), text: String(h.s || ""), hit: h };
+      });
+      var choice = fa.perm === "always" || c === gateConv ? Promise.resolve({ chosen: items, always: [] })
+        : items.length ? askConsent(q, items) : Promise.resolve({ chosen: [], always: [] });
+      return choice.then(function (ch) {
+        if (!ch) ch = { chosen: [], always: [] };
+        ch.always.forEach(function (id) { setPerm(id, "always"); });
+        var shared = ch.chosen.map(function (it, k) {
+          var h = it.hit, target = h.path ? { path: h.path, page: h.pg } : { doc: h.id };
+          return { n: k + 1, title: h.title, pg: h.pg, s: h.s,
+                   ref: refFor(c, { app: "files", target: target, title: h.title, q: h.title, id: "doc:" + h.id }) };
+        });
+        return {
+          content: C.passagesResult(q, shared, { declined: items.length - shared.length }),
+          ui: { k: "search", q: q, n: shared.length, held: items.length - shared.length, found: items.length, apps: shared.length ? [fa.name] : [] }
+        };
+      });
+    }, function () {
+      return { content: "Error: the documents could not be searched.", err: 1, ui: { k: "err" } };
+    });
+  }
   function refFor(c, rec) {
     if (c === gateConv) {
       rec.u = Date.now();                            // GATE-REFKEEP: last handed out (the trim keeps the newest)
@@ -15815,6 +15857,7 @@
     var on = wr.length > 0, rd = {}, have = installed();
     ga.read.forEach(function (a) { if (have[a.id]) rd[a.id] = 1; });
     var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true, bench: !!(rd.studio || rd.montage || rd.layout || rd.writer),
+                             passages: !!rd.files,   // DOCS-ASK E3: Claude through the gate
                              changes: chg.length > 0, creates: crIds,
                              links: crIds.indexOf("crm") >= 0 && crIds.indexOf("contacts") >= 0,
                              partnerLinks: partnerLinksOn(crIds, wr), history: ga.write.length > 0,

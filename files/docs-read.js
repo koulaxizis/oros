@@ -3,6 +3,8 @@
 // (Documents wave W2, DOCS-1). Loaded by docs.js on first use.
 // ------------------------------------------------------------
 // read(path, opts) -> Promise<{ text, src, pages, needOcr }>
+//   A PDF's text holds a form feed (\f) between its pages: page k is
+//   the k-th part (docs-text.js pages()). Other kinds are one page.
 //   src "txt"  plain text files (txt, md, csv, json, xml, html…)
 //       "pdf"  the PDF's own text (PDF.js, through ctx.pdfOpen)
 //       "ocr"  on-device text recognition: Tesseract.js, vendored in
@@ -22,8 +24,9 @@
   var OCR_CACHE = "oros-scanpdf-ocr";           // shared with Scanner & PDF: one download
   var TEXT_EXT = ["txt", "md", "markdown", "csv", "tsv", "json", "xml", "html", "htm", "log", "ini", "yaml", "yml", "rtf"];
   var IMG_EXT = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "avif"];
-  var PDF_PAGES = 60;                           // pages whose own text is read
-  var OCR_PAGES = 10;                           // pages recognised at most
+  var PDF_PAGES = 500;                          // pages whose own text is read (DOCS-ASK E1, was 60)
+  var OCR_PAGES = 200;                          // pages recognised at most (was 10)
+  var PAGE_SEP = "\f";                          // between two pages in the stored text
   var OCR_SIDE = 2400;                          // pixels on the long side for recognition
   var MAX_BYTES = 80 * 1048576;
   var MIN_PER_PAGE = 25;                        // fewer characters: a scan, not a text PDF
@@ -112,6 +115,11 @@
     return s.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")
             .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
   }
+  // Each page is read on its own and the pages are joined with a form
+  // feed (PAGE_SEP), so an answer can name its page (DOCS-ASK E1). A
+  // page with almost no text of its own (a scanned page, also inside a
+  // PDF that has text elsewhere) is recognised when opts.ocr allows it,
+  // OCR_PAGES of them at most; the others stay as they are.
   function readPdf(blob, o) {
     if (typeof o.pdfOpen !== "function") return Promise.reject(err("kind"));
     return blob.arrayBuffer().then(function (buf) { return o.pdfOpen(new Uint8Array(buf)); }).then(function (doc) {
@@ -121,25 +129,35 @@
           if (stopped(o)) return;
           step(o, "pdf", k, n);
           return doc.getPage(k).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
-            parts.push((tc.items || []).map(function (it) { return (it.str || "") + (it.hasEOL ? "\n" : " "); }).join(""));
-          }, function () { parts.push(""); });
+            parts[k - 1] = (tc.items || []).map(function (it) { return (it.str || "") + (it.hasEOL ? "\n" : " "); }).join("");
+          }, function () { parts[k - 1] = ""; });
         });
       })(i);
       return chain.then(function () {
-        var own = parts.join("\n\n");
-        var thin = own.replace(/\s+/g, "").length < MIN_PER_PAGE * Math.max(1, n);
-        if (!thin || stopped(o)) return finish(doc, { text: own, src: "pdf", pages: doc.numPages, needOcr: false });
-        if (!o.ocr) return finish(doc, { text: own, src: "pdf", pages: doc.numPages, needOcr: true });
-        var m = Math.min(doc.numPages, OCR_PAGES), read = [], c2 = Promise.resolve();
-        for (var j = 1; j <= m; j++) (function (k) {
+        for (var z = 0; z < n; z++) if (parts[z] == null) parts[z] = "";
+        var thinPages = [];
+        parts.forEach(function (s, j) { if (s.replace(/\s+/g, "").length < MIN_PER_PAGE) thinPages.push(j); });
+        var anyOwn = thinPages.length < n;
+        var src = anyOwn ? "pdf" : "ocr";
+        if (!thinPages.length || stopped(o)) return finish(doc, { text: parts.join(PAGE_SEP), src: "pdf", pages: doc.numPages, needOcr: false });
+        // Without recognition, a few blank pages of a text PDF do not make
+        // it "waiting": only a PDF that is mostly pictures (as before E1:
+        // little text over all, or a quarter of its pages or more).
+        if (!o.ocr) {
+          var total = parts.join("").replace(/\s+/g, "").length;
+          var wants = total < MIN_PER_PAGE * n || thinPages.length * 4 >= n;
+          return finish(doc, { text: parts.join(PAGE_SEP), src: "pdf", pages: doc.numPages, needOcr: wants });
+        }
+        var todo = thinPages.slice(0, OCR_PAGES), c2 = Promise.resolve(), m = todo.length;
+        todo.forEach(function (j, q) {
           c2 = c2.then(function () {
             if (stopped(o)) return;
-            step(o, "ocr", k, m);
-            return doc.getPage(k).then(pageCanvas).then(recognise).then(function (t) { read.push(t); });
+            step(o, "ocr", q + 1, m);
+            return doc.getPage(j + 1).then(pageCanvas).then(recognise).then(function (t) { parts[j] = t; });
           });
-        })(j);
+        });
         return c2.then(function () {
-          return finish(doc, { text: read.join("\n\n"), src: "ocr", pages: doc.numPages, needOcr: false });
+          return finish(doc, { text: parts.join(PAGE_SEP), src: src, pages: doc.numPages, needOcr: thinPages.length > todo.length });
         }, function (e) { finish(doc, null); throw e; });
       });
     });

@@ -3,6 +3,30 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.59.01
+- **Transfer: Nearby needs orOS Bridge 0.20.** The texts now say the right Bridge version for Nearby.
+
+## Version 11.59.00
+- **CRM: creator details from the Author Portal.** Details creators send in your shop's Author Portal arrive as a follow-up to check; Apply fills CRM, Contacts and (only on their yes) Newsletter, and you can fill the portal's forms from orOS.
+
+## Version 11.58.00
+- **Files › Archive: ask your documents.** Ask a question and orOS finds the passages of your contracts, policies and warranties that answer it, with their page, and Claude answers only from them, citing the page. Documents marked Sensitive never go to any AI. New deadline fields: notice period, renews by itself, warranty months, with reminders. Find it in the menu as «Documents».
+
+## Version 11.57.01
+- **Browser add-on 2.6.1: honest update notice.** The add-on says a new version is out only when it can be downloaded, and its popup always shows the version you have.
+
+## Version 11.57.00
+- **Studio Pocket: chords and effect knobs.** The Keys tab has Notes | Chords: NULL Changes picks the chords by key, mood and length, the chord pads play them, and three lead zones give 12 pads that fit the chord in play. Filter, Drive, Echo and Space knobs put NULL JSFX effects on the beat.
+
+## Version 11.56.04
+- **Studio Pocket on tablets and sideways phones.** From 640 px wide in landscape the patterns, tabs and transport sit in a side column and the pads, steps and keys fill the rest; upright tablets get one wider column with larger pad labels.
+
+## Version 11.56.03
+- **Five apps read blocked servers after one question.** Calendar subscriptions, Weather's MeteoAlarm warnings, Television playlists and guides, Library catalogs and Fitness pictures ask once per server before they read it through orOS's shared relay; Sensitive work never uses it, and your own relay works as before.
+
+## Version 11.56.02
+- **AI usage: Claude Code's status line in one click.** In installed orOS and Portable, Settings › Connected services › AI usage shows «Claude plan on this computer» and can set up Claude Code's status line when it has none; another status line is never replaced.
+
 ## Version 11.56.01
 - **Dashboard: the Village view scrolls on phones.** The Village view now scrolls on its own, and the toolbar with the way back to the Dashboard and the settings stays on screen.
 

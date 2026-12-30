@@ -9,6 +9,70 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.59.01: Μεταφορά: το Κοντινά θέλει orOS Bridge 0.20</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.59.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μεταφορά: το Κοντινά θέλει orOS Bridge 0.20.&lt;/b&gt; Τα κείμενα λένε πλέον τη σωστή έκδοση του Bridge για το Κοντινά.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.59.01: Μεταφορά: το Κοντινά θέλει orOS Bridge 0.20: Τα κείμενα λένε πλέον τη σωστή έκδοση του Bridge για το Κοντινά. https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.59.00: CRM: στοιχεία δημιουργών από την Πύλη Συγγραφέων</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.59.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;CRM: στοιχεία δημιουργών από την Πύλη Συγγραφέων.&lt;/b&gt; Τα στοιχεία που στέλνουν οι δημιουργοί στην Πύλη Συγγραφέων του καταστήματός σου έρχονται ως εκκρεμότητα για έλεγχο· η Εφαρμογή συμπληρώνει CRM, Επαφές και (μόνο με το ναι τους) Newsletter, και μπορείς να συμπληρώσεις τις φόρμες της πύλης από το orOS.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.59.00: CRM: στοιχεία δημιουργών από την Πύλη Συγγραφέων: Τα στοιχεία που στέλνουν οι δημιουργοί στην Πύλη Συγγραφέων του καταστήματός σου έρχονται ως εκκρεμότητα για έλεγχο· η Εφαρμογή συμπληρώνει CRM, Επαφές και (μόνο με το ναι τους) Newsletter… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.58.00: Αρχεία › Αρχείο: ρώτα τα έγγραφά σου</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.58.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αρχεία › Αρχείο: ρώτα τα έγγραφά σου.&lt;/b&gt; Κάνε μια ερώτηση και το orOS βρίσκει τα αποσπάσματα από τα συμβόλαια, τα ασφαλιστήρια και τις εγγυήσεις σου που απαντούν, με τη σελίδα τους, και ο Claude απαντά μόνο από αυτά, λέγοντας τη σελίδα. Τα έγγραφα με σήμανση Ευαίσθητο δεν πάνε ποτέ σε AI. Νέα πεδία προθεσμιών: προειδοποίηση καταγγελίας, ανανεώνεται μόνο του, μήνες εγγύησης, με υπενθυμίσεις. Το βρίσκεις στο μενού ως «Έγγραφα».&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.58.00: Αρχεία › Αρχείο: ρώτα τα έγγραφά σου: Κάνε μια ερώτηση και το orOS βρίσκει τα αποσπάσματα από τα συμβόλαια, τα ασφαλιστήρια και τις εγγυήσεις σου που απαντούν, με τη σελίδα τους, και ο Claude απαντά μόνο από αυτά, λέγοντας τη σελίδα. https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.57.01: Πρόσθετο προγράμματος περιήγησης 2.6.1: σωστή ειδοποίηση ενημέρωσης</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.57.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πρόσθετο προγράμματος περιήγησης 2.6.1: σωστή ειδοποίηση ενημέρωσης.&lt;/b&gt; Το πρόσθετο λέει ότι βγήκε νέα έκδοση μόνο όταν μπορεί να κατέβει, και το παράθυρό του δείχνει πάντα την έκδοση που έχεις.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.57.01: Πρόσθετο προγράμματος περιήγησης 2.6.1: σωστή ειδοποίηση ενημέρωσης: Το πρόσθετο λέει ότι βγήκε νέα έκδοση μόνο όταν μπορεί να κατέβει, και το παράθυρό του δείχνει πάντα την έκδοση που έχεις. https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.57.00: Τσέπη του Studio: συγχορδίες και κουμπιά εφέ</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.57.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τσέπη του Studio: συγχορδίες και κουμπιά εφέ.&lt;/b&gt; Η καρτέλα Πλήκτρα έχει Νότες | Συγχορδίες: το NULL Changes διαλέγει συγχορδίες με βάση την τονικότητα, τη διάθεση και τη διάρκεια, τα pads τις παίζουν, και τρεις ζώνες μελωδίας δίνουν 12 pads που ταιριάζουν στη συγχορδία που παίζει. Τα κουμπιά Φίλτρο, Οδήγηση, Ηχώ και Χώρος βάζουν εφέ NULL JSFX στον ρυθμό.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.57.00: Τσέπη του Studio: συγχορδίες και κουμπιά εφέ: Η καρτέλα Πλήκτρα έχει Νότες | Συγχορδίες: το NULL Changes διαλέγει συγχορδίες με βάση την τονικότητα, τη διάθεση και τη διάρκεια, τα pads τις παίζουν, και τρεις ζώνες μελωδίας δίνουν 12 pads… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.56.04: Η Τσέπη του Studio σε tablet και σε οριζόντιο κινητό</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.04</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Η Τσέπη του Studio σε tablet και σε οριζόντιο κινητό.&lt;/b&gt; Από 640 px πλάτος σε οριζόντια θέση, τα patterns, οι καρτέλες και τα χειριστήρια μπαίνουν σε πλαϊνή στήλη και τα pads, τα βήματα και τα πλήκτρα γεμίζουν τα υπόλοιπα· τα όρθια tablet παίρνουν μία φαρδύτερη στήλη με μεγαλύτερα ονόματα στα pads.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.56.04: Η Τσέπη του Studio σε tablet και σε οριζόντιο κινητό: Από 640 px πλάτος σε οριζόντια θέση, τα patterns, οι καρτέλες και τα χειριστήρια μπαίνουν σε πλαϊνή στήλη και τα pads, τα βήματα και τα πλήκτρα γεμίζουν τα υπόλοιπα· τα όρθια tablet… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.56.03: Πέντε εφαρμογές διαβάζουν μπλοκαρισμένους servers μετά από μία ερώτηση</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.03</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πέντε εφαρμογές διαβάζουν μπλοκαρισμένους servers μετά από μία ερώτηση.&lt;/b&gt; Οι συνδρομές του Ημερολογίου, οι προειδοποιήσεις MeteoAlarm του Καιρού, οι λίστες και οι οδηγοί της Τηλεόρασης, οι κατάλογοι της Βιβλιοθήκης και οι εικόνες της Προπόνησης ρωτούν μία φορά ανά server πριν τον διαβάσουν μέσω του κοινού relay του orOS· η Ευαίσθητη δουλειά δεν το χρησιμοποιεί ποτέ, και το δικό σου relay δουλεύει όπως πριν.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.56.03: Πέντε εφαρμογές διαβάζουν μπλοκαρισμένους servers μετά από μία ερώτηση: Οι συνδρομές του Ημερολογίου, οι προειδοποιήσεις MeteoAlarm του Καιρού, οι λίστες και οι οδηγοί της Τηλεόρασης, οι κατάλογοι της Βιβλιοθήκης και οι εικόνες της… https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.56.02: Χρήση AI: η γραμμή κατάστασης του Claude Code με ένα κλικ</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.02</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Χρήση AI: η γραμμή κατάστασης του Claude Code με ένα κλικ.&lt;/b&gt; Στο εγκατεστημένο orOS και στο Portable, οι Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › Χρήση AI δείχνουν «Πλάνο Claude σε αυτόν τον υπολογιστή» και στήνουν τη γραμμή κατάστασης του Claude Code όταν δεν έχει· μια άλλη γραμμή κατάστασης δεν αντικαθίσταται ποτέ.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.56.02: Χρήση AI: η γραμμή κατάστασης του Claude Code με ένα κλικ: Στο εγκατεστημένο orOS και στο Portable, οι Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › Χρήση AI δείχνουν «Πλάνο Claude σε αυτόν τον υπολογιστή» και στήνουν τη γραμμή κατάστασης του Claude… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.56.01: Πίνακας: η προβολή Χωριού κυλάει στα κινητά</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.01</guid>
@@ -183,70 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Βοηθός: ημερολόγιο ρουτινών.&lt;/b&gt; Κάθε φορά που μια ρουτίνα τρέχει, παραλείπεται ή αποτυγχάνει, ο Βοηθός γράφει μία τεχνική γραμμή (ώρα, ρουτίνα, συσκευή, υπηρεσία, μοντέλο, αποτέλεσμα, tokens, διάρκεια, λόγος) σε ένα μηνιαίο αρχείο στον φάκελο του Claude, Logs/routines-ΕΕΕΕ-ΜΜ-(συσκευή).log, ώστε ο Claude να ελέγχει μέσα από το orOS Gate ότι οι ρουτίνες σου έτρεξαν. Η γραμμή δεν κρατά ποτέ τι διάβασε ή απάντησε η ρουτίνα· χωρίς φάκελο για τον Claude, μένει σε αυτή τη συσκευή.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.40.00: Βοηθός: ημερολόγιο ρουτινών: Κάθε φορά που μια ρουτίνα τρέχει, παραλείπεται ή αποτυγχάνει, ο Βοηθός γράφει μία τεχνική γραμμή (ώρα, ρουτίνα, συσκευή, υπηρεσία, μοντέλο, αποτέλεσμα, tokens, διάρκεια, λόγος) σε ένα μηνιαίο αρχείο στον φάκελο… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.39.00: Πίνακας: Αυτοματισμοί και Ειδοποιήσεις</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.39.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: Αυτοματισμοί και Ειδοποιήσεις.&lt;/b&gt; Μια νέα κάρτα Αυτοματισμών δείχνει τι έκαναν οι αυτοματισμοί σου σε αυτή τη συσκευή τις τελευταίες 7 μέρες, μια μπάρα ανά μέρα, και κάθε εκτέλεση που πήγε στραβά με τον κανόνα της και το γιατί· ένα πάτημα ανοίγει τον κανόνα. Μια κάρτα Ειδοποιήσεων δείχνει τα εισερχόμενα ανά πηγή, πρώτα τα αδιάβαστα, και τα ανοίγει σε εκείνη την πηγή.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.39.00: Πίνακας: Αυτοματισμοί και Ειδοποιήσεις: Μια νέα κάρτα Αυτοματισμών δείχνει τι έκαναν οι αυτοματισμοί σου σε αυτή τη συσκευή τις τελευταίες 7 μέρες, μια μπάρα ανά μέρα, και κάθε εκτέλεση που πήγε στραβά με τον κανόνα της και το γιατί· ένα… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.38.01: Layout και Atelier: οι διαβαθμίσεις που σβήνουν μένουν διάφανες στο PDF</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.38.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout και Atelier: οι διαβαθμίσεις που σβήνουν μένουν διάφανες στο PDF.&lt;/b&gt; Μια διαβάθμιση που σβήνει στις άκρες (διαφάνεια στάσεων) μένει πλέον διάφανη στα PDF που εξάγονται, και στο PDF/X-4, αντί να κρύβει την εικόνα από κάτω.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.38.01: Layout και Atelier: οι διαβαθμίσεις που σβήνουν μένουν διάφανες στο PDF: Μια διαβάθμιση που σβήνει στις άκρες (διαφάνεια στάσεων) μένει πλέον διάφανη στα PDF που εξάγονται, και στο PDF/X-4, αντί να κρύβει την εικόνα από κάτω. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.38.00: Layout και Βοηθός: εικόνες κάθε είδους</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.38.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout και Βοηθός: εικόνες κάθε είδους.&lt;/b&gt; Το Layout δέχεται τις εικόνες .jfif όπως είναι, ως JPEG, και ο Βοηθός (και το Claude μέσω του orOS Gate) φτιάχνει αντίγραφο .jpg, .png ή .webp μιας εικόνας που δεν δέχεται μια εφαρμογή. Το αρχικό μένει, και το αντίγραφο αναιρείται. Ο Βοηθός δοκιμάζει πλέον τα εργαλεία του πριν πει ότι δεν μπορεί να κάνει κάτι.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.38.00: Layout και Βοηθός: εικόνες κάθε είδους: Το Layout δέχεται τις εικόνες .jfif όπως είναι, ως JPEG, και ο Βοηθός (και το Claude μέσω του orOS Gate) φτιάχνει αντίγραφο .jpg, .png ή .webp μιας εικόνας που δεν δέχεται μια εφαρμογή. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.37.00: Τα δικά σου κλειδιά API σε κάθε συσκευή</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.37.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τα δικά σου κλειδιά API σε κάθε συσκευή.&lt;/b&gt; Τα κλειδιά σου για YouTube, Europeana και DPLA (Music και Τηλεόραση) και για TMDB (Ράφι) μπαίνουν μία φορά και φτάνουν σε όλες τις συσκευές σου, κρυπτογραφημένα με τη φράση συγχρονισμού. Αν αφαιρέσεις ένα, φεύγει από παντού.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.37.00: Τα δικά σου κλειδιά API σε κάθε συσκευή: Τα κλειδιά σου για YouTube, Europeana και DPLA (Music και Τηλεόραση) και για TMDB (Ράφι) μπαίνουν μία φορά και φτάνουν σε όλες τις συσκευές σου, κρυπτογραφημένα με τη φράση συγχρονισμού. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.36.01: Το Claude με το orOS πίσω από άλλα παράθυρα</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.36.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Claude με το orOS πίσω από άλλα παράθυρα.&lt;/b&gt; Μια εισαγωγή στο Studio, μια αλλαγή στη Σελιδοποίηση ή άλλη εργασία που στέλνει το Claude μέσω του orOS Gate σε παράθυρο του orOS που δεν είναι στην οθόνη έχει πια 45 δευτερόλεπτα αντί για 25, και ένα αρχείο που μόλις έγραψε το Claude μετράει ως υπαρκτό πριν φτάσει στο αντίγραφό σου, οπότε η εργασία περιμένει αντί να απορρίπτεται.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.36.01: Το Claude με το orOS πίσω από άλλα παράθυρα: Μια εισαγωγή στο Studio, μια αλλαγή στη Σελιδοποίηση ή άλλη εργασία που στέλνει το Claude μέσω του orOS Gate σε παράθυρο του orOS που δεν είναι στην οθόνη έχει πια 45 δευτερόλεπτα αντί για 25… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.36.00: Παίξε κάθε παιχνίδι με χειριστήριο</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.36.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Παίξε κάθε παιχνίδι με χειριστήριο.&lt;/b&gt; Xbox, PlayStation, 8BitDo και τα περισσότερα USB ή Bluetooth χειριστήρια δουλεύουν και στα 51 παιχνίδια: σταυρός ή μοχλός, A, B, X, Y, LB/RB και Start. Το Game Center › Σε αυτή τη συσκευή μπορεί να το κλείσει.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Χρώματα ασφαλή για αχρωματοψία στα παιχνίδια.&lt;/b&gt; Ένας διακόπτης στο Game Center δίνει στα Bubble Shooter, Tetris, Flow, Simon, Τέσσερα στη σειρά και Τελείες και κουτιά χρώματα που ξεχωρίζουν και με αχρωματοψία κόκκινου-πράσινου ή μπλε-κίτρινου· η Λεξούλα ξεκινά με υψηλή αντίθεση (τα χρώματα υψηλής αντίθεσης δουλεύουν ξανά).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Περισσότερα σε πολλές εφαρμογές.&lt;/b&gt; Το Game Center έχει μια γραμμή «Αυτή την εβδομάδα». Το Wiki δείχνει τα Ορφανά άρθρα. Η Γραφομηχανή αποθηκεύει σε PDF με γραμματοσειρά γραφομηχανής, και με ελληνικά. Η Τύχη › Τροχός έχει τέσσερις πίνακες RPG. Το Score Keeper δείχνει στατιστικά ανά περίοδο και βραδιές. Το Νερό ζητά περισσότερο τις ζεστές μέρες, από την πρόγνωση του Καιρού. Το «Πώς νιώθεις τώρα;» του Micro-Zen ανοίγει το check-in της Διάθεσης. Το Pixel Avatar αποθηκεύει GIF που ανοιγοκλείνει τα μάτια. Το Typing Tutor έχει κείμενα κώδικα για προγραμματιστές. Ο Μίκτης ήχων έχει το Όλη τη μέρα, έναν συνδυασμό που ακολουθεί την ώρα.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Κατάστημα, Κωδικοί και μουσείο.&lt;/b&gt; Το Κατάστημα λέει τις νέες παραγγελίες στο κουδουνάκι. Το Σήμερα σού θυμίζει μία φορά τον χρόνο τον έλεγχο των κωδικών και τον ανοίγει. Το Μουσείο του λεπτού έχει αίθουσες Ιστορία, Τέχνη, Επιστήμη και Φύση.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.36.00: Παίξε κάθε παιχνίδι με χειριστήριο. Χρώματα ασφαλή για αχρωματοψία στα παιχνίδια. Περισσότερα σε πολλές εφαρμογές: Το Game Center έχει μια γραμμή «Αυτή την εβδομάδα». Το Wiki δείχνει τα Ορφανά άρθρα. Κατάστημα, Κωδικοί και μουσείο. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.35.00: Πιο γρήγορη εκκίνηση</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.35.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πιο γρήγορη εκκίνηση.&lt;/b&gt; Το κατοικίδιο της οθόνης, τα εποχικά στολίδια, το ιστορικό προχείρου και το «Τώρα παίζει» φορτώνουν αμέσως μόλις φανεί η επιφάνεια εργασίας, και το Studio φορτώνει το Remote και τη δημοσίευση podcast την πρώτη φορά που τα χρησιμοποιείς, οπότε το orOS και το Studio ανοίγουν νωρίτερα, και σε παλιά κινητά και στο USB.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.35.00: Πιο γρήγορη εκκίνηση: Το κατοικίδιο της οθόνης, τα εποχικά στολίδια, το ιστορικό προχείρου και το «Τώρα παίζει» φορτώνουν αμέσως μόλις φανεί η επιφάνεια εργασίας, και το Studio φορτώνει το Remote και τη δημοσίευση podcast την πρώτη φορά που… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.34.00: Υγεία συστήματος στις Ρυθμίσεις</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.34.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Υγεία συστήματος στις Ρυθμίσεις.&lt;/b&gt; Οι Ρυθμίσεις › Σύστημα ανοίγουν τώρα με μία γραμμή για καθετί από το οποίο εξαρτάται εδώ το orOS (χώρος, συγχρονισμός, αντίγραφα, ανεβάσματα, σύνδεση του Claude, μνήμη, σφάλματα), με μια χρωματιστή κουκκίδα και βέλος προς τη σελίδα που το διορθώνει. Οι εφαρμογές ανοίγουν σε πλήρη οθόνη και σε Firefox και Safari, και τη νύχτα μια ειδοποίηση που απαντά στο δικό σου κλικ φαίνεται όσο χρησιμοποιείς το orOS.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.34.00: Υγεία συστήματος στις Ρυθμίσεις: Οι Ρυθμίσεις › Σύστημα ανοίγουν τώρα με μία γραμμή για καθετί από το οποίο εξαρτάται εδώ το orOS (χώρος, συγχρονισμός, αντίγραφα, ανεβάσματα, σύνδεση του Claude, μνήμη, σφάλματα), με μια χρωματιστή κουκκίδα… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

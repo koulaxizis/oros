@@ -218,8 +218,11 @@
   "optForgetRemembered": {
     "message": "Ξέχασέ τον"
   },
-  "addonNew": {
-    "message": "Βγήκε η έκδοση $1 του πρόσθετου."
+  "addonNew2": {
+    "message": "Βγήκε η έκδοση $1 του πρόσθετου (αυτό είναι $2)."
+  },
+  "addonVer": {
+    "message": "Πρόσθετο orOS $1"
   },
   "addonGet": {
     "message": "Λήψη"

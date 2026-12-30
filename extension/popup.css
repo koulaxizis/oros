@@ -32,6 +32,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .foot .hint { margin: 0; }
 [hidden] { display: none !important; }
 .newver { margin: 0; padding: 8px 12px; font-size: 13px; background: #d4af3733; border-bottom: 1px solid var(--line); }
+.ver { margin: 0; padding: 4px 12px 8px; font-size: 11px; text-align: right; }
 .newver a { color: inherit; font-weight: 700; }
 /* PW-AF8: a login's details (user name, password, 2FA code) with Copy */
 .list li:not(.none) { display: block; padding: 0; }

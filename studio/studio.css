@@ -1395,7 +1395,7 @@ dialog .sc-opt select { width: auto; }
 .pk-range { flex: 1 1 140px; min-width: 0; min-height: 44px; accent-color: var(--accent); }
 .pk-val { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 html.pk-open, html.pk-open body { overflow: hidden; }
-@media (min-width: 600px) { .pk { padding-left: max(24px, calc(50% - 300px)); padding-right: max(24px, calc(50% - 300px)); } }
+@media (min-width: 600px) and (orientation: portrait) { .pk { padding-left: max(24px, calc(50% - 380px)); padding-right: max(24px, calc(50% - 380px)); } }
 @media (prefers-reduced-motion: reduce) { .pk-pad:active { filter: none; } }
 /* POCKET-1 P2: keys */
 .pk-krow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
@@ -1417,3 +1417,45 @@ html.pk-open, html.pk-open body { overflow: hidden; }
 .pk-chain { min-height: 28px; display: flex; flex-wrap: wrap; gap: 6px; }
 .pk-link { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 13px; }
 .pk-link.empty { background: var(--panel-bg); color: inherit; opacity: .7; }
+/* POCKET-1 C1, C2: NULL Changes in the Keys tab: chord pads, lead pads lit on the chord's notes */
+.pk-wrapline { flex-wrap: wrap; align-items: center; }
+.pk-chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pk-chord { min-height: 56px; border: 0; border-radius: 14px; background: var(--panel-bg); font-size: 15px; font-weight: 600; touch-action: none; overflow-wrap: anywhere; padding: 6px; }
+.pk-chord.on { background: var(--accent); color: var(--accent-ink, #fff); }
+.pk-chord:active { filter: brightness(1.4); }
+.pk-leads { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.pk-lead { aspect-ratio: 4 / 3; }
+.pk-lead:disabled { opacity: 0.35; }
+.pk-ccell { font-size: 11px; color: var(--accent-ink, #fff); }
+@media (prefers-reduced-motion: reduce) { .pk-chord:active { filter: none; } }
+/* POCKET-1 P3: the knobs, four NULL JSFX effects on the beat */
+.pk-knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.pk-knob { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pk-knob-top { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; }
+.pk-knob .pk-val { min-width: 0; color: var(--text-dim); }
+@media (min-width: 700px) { .pk-knobs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pk-knob .pk-range { flex: none; width: 100%; min-height: 36px; }
+/* POCKET-1 P5: tablets and phones held sideways. Wide and landscape: the pattern row, tabs and
+   transport go in a side column; the pads take the rest, as wide as it is and as tall as the height allows. */
+@media (orientation: landscape) and (min-width: 640px) {
+  .pk { display: grid; gap: 12px 16px; align-content: stretch; overflow: hidden;
+    padding-left: max(20px, env(safe-area-inset-left), calc(50% - 620px)); padding-right: max(20px, env(safe-area-inset-right), calc(50% - 620px));
+    grid-template-columns: clamp(220px, 34%, 340px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "head head" "pats main" "tabs main" ". main" "transport main"; }
+  .pk > .pk-head { grid-area: head; }
+  .pk > .pk-pats { grid-area: pats; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pk > .pk-tabs { grid-area: tabs; }
+  .pk > .pk-main { grid-area: main; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  .pk > .pk-transport { grid-area: transport; margin-top: 0; }
+  .pk > .pk-empty { grid-column: 1 / -1; justify-self: center; }
+  .pk-pads, .pk-big { grid-auto-rows: clamp(44px, calc((100dvh - 250px) / 4), 150px); }
+  .pk-pad, .pk-step { aspect-ratio: auto; overflow-wrap: normal; padding: 6px 10px; }
+  .pk-key { aspect-ratio: auto; height: clamp(44px, calc((100dvh - 250px) / 2.5), 150px); }
+  .pk-keys, .pk-krow { margin: 4px 0; }
+}
+/* tablets upright: the same column (at most 760 px wide, above), bigger pad labels */
+@media (orientation: portrait) and (min-width: 700px) {
+  .pk-pad, .pk-step { font-size: 15px; padding: 12px; }
+  .pk-pads, .pk-big { gap: 14px; }
+}

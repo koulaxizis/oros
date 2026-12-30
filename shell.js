@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.56.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.59.01";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -3615,6 +3615,86 @@
     ctcrmTimer = setTimeout(function () { try { if (enginesMayRun()) contactCrmSync(); } catch (err) {} }, 1500);
   });
 
+  // CD-1 — creator details from the Author Portal (Revenue Splitter
+  // 1.31). The CRM app pulls the requests and keeps its own part; when
+  // the person presses Apply it asks the shell to write Contacts and
+  // Newsletter here, on their stored copies (the apps may be closed),
+  // each by its own rules (crm/contactsync.js OrosCrmDetails: the same
+  // file CRM runs; Contacts' field stamps; Newsletter's normalize). An
+  // app never opened on this device takes the cloud's copy first
+  // (SY-CA); with no copy at all nothing is created (the cloud may hold
+  // data this device has not seen). An open app re-reads its copy.
+  // o: { contact, create: { given, family } | null, fields, email,
+  // name, list, now } → { ct, changed, nl, lists, list }
+  //   ct: ok | same | noapp | gone | none | err
+  //   nl: OrosCrmDetails.nlPlan's res | noapp | err
+  var NL_DATA_KEY = "oros-newsletter-data";
+  function cdRead(k) {
+    var raw = null;
+    try {
+      raw = localStorage.getItem(k);
+      if (raw === null && window.orosSync && typeof window.orosSync.carryAdopt === "function" && window.orosSync.carryAdopt(k)) raw = localStorage.getItem(k);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function cdWrite(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return false; }
+    try { if (window.orosSync && typeof window.orosSync.adoptKey === "function") window.orosSync.adoptKey(k); } catch (e) {}
+    return true;
+  }
+  function creatorDetailsApply(o) {
+    var D = window.OrosCrmDetails, MG = window.OrosContactsMerge, NC = window.OrosNewsletterCore;
+    var out = { ct: "none", changed: [], nl: "none", lists: [], list: "" };
+    if (!D || !o || typeof o !== "object") { out.ct = "err"; return out; }
+    var now = typeof o.now === "number" && o.now > 0 ? o.now : Date.now(), fields = o.fields && typeof o.fields === "object" ? o.fields : {};
+    var parts = D.split(fields), email = typeof o.email === "string" ? o.email : "", wrote = false;
+    var wantCt = Object.keys(parts.ct).length > 0 || !!o.create;
+    var ctd = wantCt || parts.nl === "yes" ? cdRead(CT_DATA_KEY) : null, ct = null;
+    if (ctd && Array.isArray(ctd.contacts) && typeof o.contact === "string") {
+      ctd.contacts.forEach(function (c) { if (c && c.id === o.contact) ct = c; });
+    }
+    if (wantCt) {
+      if (!MG) out.ct = "err";
+      else if (!ctd || !Array.isArray(ctd.contacts)) out.ct = "noapp";
+      else if (!ct && !(o.create && typeof o.contact === "string" && /^[A-Za-z0-9_.:-]{1,80}$/.test(o.contact))) out.ct = "gone";
+      else if (!ct && (Array.isArray(ctd.deleted) ? ctd.deleted : []).some(function (x) { return x && x.id === o.contact; })) out.ct = "gone";
+      else {
+        var fresh = !ct, prev = fresh ? null : JSON.parse(JSON.stringify(ct));
+        if (fresh) { ct = D.newContact(o.contact, o.create.given, o.create.family, now); ctd.contacts.push(ct); }
+        out.changed = D.contactPatch(ct, fields);
+        if (fresh || out.changed.length) {
+          MG.restamp(prev, ct, now);
+          if (cdWrite(CT_DATA_KEY, ctd)) { out.ct = "ok"; wrote = true; ctcrmReload("contacts"); }
+          else out.ct = "err";
+        } else out.ct = "same";
+      }
+    }
+    if (parts.nl === "yes" || parts.nl === "no") {
+      if (ct && Array.isArray(ct.emails) && ct.emails[0] && typeof ct.emails[0].v === "string" && ct.emails[0].v) email = ct.emails[0].v;
+      var nraw = NC ? cdRead(NL_DATA_KEY) : null;
+      if (!NC) out.nl = "err";
+      else if (!nraw) out.nl = "noapp";
+      else {
+        var r = D.nlPlan(NC, nraw, { want: parts.nl, email: email, name: o.name, list: o.list, now: now });
+        out.nl = r.res; out.lists = r.lists; out.list = r.list || "";
+        if (r.data) {
+          if (cdWrite(NL_DATA_KEY, r.data)) { wrote = true; ctcrmReload("newsletter"); }
+          else out.nl = "err";
+        }
+      }
+    }
+    if (wrote && window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+    return out;
+  }
+  // CRM's prefill reads the linked contacts (read only)
+  function creatorDetailsContacts(ids) {
+    var ctd = cdRead(CT_DATA_KEY), out = {};
+    if (!ctd || !Array.isArray(ctd.contacts) || !Array.isArray(ids)) return out;
+    ctd.contacts.forEach(function (c) { if (c && ids.indexOf(c.id) >= 0) out[c.id] = JSON.parse(JSON.stringify(c)); });
+    return out;
+  }
+  window.orosCreatorDetails = { apply: creatorDetailsApply, contacts: creatorDetailsContacts };
+
   // Contacts — keep in touch. Reads "oros-contacts-data" directly
   // (works with the app CLOSED) and asks contacts/keep.js (loaded by
   // index.html, the SAME file the app runs) who is due. Off by
@@ -3810,7 +3890,9 @@
     if (!(N && typeof N.emit === "function")) return;
     if (todayAbsorbs("files")) return;                  // said in today's summary
     var today = sysYmd();
-    var all = D.alerts(raw, today);
+    var garage = null;                                  // DOCS-ASK E4: Garage says its own renewals
+    try { garage = JSON.parse(localStorage.getItem("oros-garage-data")); } catch (e) { garage = null; }
+    var all = D.alerts(raw, today, { garage: garage });
     var fresh = D.toNotify(all, notified);
     try { localStorage.setItem(D.NOTIFIED_KEY, JSON.stringify(D.nextNotified(all, fresh, notified))); } catch (e) {}
     if (!fresh.length) return;
@@ -6749,6 +6831,22 @@
     }).then(function (groups) {
       return JSON.parse(JSON.stringify(groups || []));
     });
+  };
+  // DOCS-ASK E3: passages of Files › Archive documents that answer q,
+  // each with its page (files/search.js passages; private and Sensitive
+  // documents are never read). For the Assistant's doc_passages (only
+  // with Claude) and orOS Gate. Never while Files is locked (APPLOCK-1).
+  window.orosDocsPassages = function (q, opts) {
+    var S = window.orosSearch;
+    if (!S || appLockSet("files")) return Promise.resolve([]);
+    var apps = searchApps().filter(function (a) { return a.id === "files"; });
+    if (!apps.length) return Promise.resolve([]);
+    if (!searchReader) searchReader = S.makeReader(localStorage);
+    return S.load(apps, APP_VERSION).then(function () {
+      var pv = (window.orosSearchProviders || []).filter(function (x) { return x && x.id === "files"; })[0];
+      if (!pv || typeof pv.passages !== "function") return [];
+      return pv.passages({ lang: langBase(), code: state.lang, readJSON: searchReader, v: APP_VERSION }, String(q || ""), opts || {});
+    }).then(function (l) { return JSON.parse(JSON.stringify(Array.isArray(l) ? l : [])); }, function () { return []; });
   };
   // AS-RB2 (Chris 2026-11-27, «Οι κάρτες εφαρμόστηκαν, δεν ξέρω γιατί
   // δεν έφυγαν»): an app's report for an Assistant card (rb[key]) is also
@@ -9833,7 +9931,7 @@
     url: function () { return relayOwn() || RELAY_SHARED; },
     mine: function () { return !!relayOwn(); },
     set: relaySet,                                   // → bool
-    ask: relayAsk,                                   // (server url) → Promise<bool>
+    ask: relayAsk,                                   // (server url[, { read: true }]) → Promise<bool>
     allowed: function (u) { var h = relayHostOf(u); return !!h && !!relayOkMap()[h]; },
     onChange: function (fn) {
       if (typeof fn !== "function") return function () {};
@@ -9852,7 +9950,11 @@
   }
   function relayHostOf(u) { try { return new URL(String(u)).host.toLowerCase(); } catch (e) { return ""; } }
   var relayAsking = null;
-  function relayAsk(server) {
+  // RELAY-ASK (12-27): { read: true } = a page or file that is only
+  // read (Calendar, Weather, Television, Library, Fitness), so the
+  // question does not speak of a password.
+  function relayAsk(server, opts) {
+    var readOnly = !!(opts && opts.read);
     var host = relayHostOf(server);
     if (!host) return Promise.resolve(false);
     try { if (strictLevelNow()) return Promise.resolve(false); } catch (e) {}
@@ -9869,7 +9971,7 @@
       h.textContent = window.t("relay.ask.title");
       var p = document.createElement("p");
       p.style.cssText = "font-size:13px;line-height:1.5;margin:0 0 16px;";
-      p.textContent = window.t("relay.ask.text").split("{server}").join(host).split("{relay}").join(relayHostOf(window.orosRelay.url()));
+      p.textContent = window.t(readOnly ? "relay.ask.read" : "relay.ask.text").split("{server}").join(host).split("{relay}").join(relayHostOf(window.orosRelay.url()));
       var row = document.createElement("div");
       row.style.cssText = "display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;";
       var no = document.createElement("button");
