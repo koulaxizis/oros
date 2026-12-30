@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.57.00: Studio Pocket: chords and effect knobs</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.57.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio Pocket: chords and effect knobs.&lt;/b&gt; The Keys tab has Notes | Chords: NULL Changes picks the chords by key, mood and length, the chord pads play them, and three lead zones give 12 pads that fit the chord in play. Filter, Drive, Echo and Space knobs put NULL JSFX effects on the beat.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.56.04: Studio Pocket on tablets and sideways phones</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.04</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.37.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Your own API keys on every device.&lt;/b&gt; Your YouTube, Europeana and DPLA keys (Music and Television) and your TMDB key (Shelf) are entered once and reach all your devices, encrypted with your sync passphrase. Removing one removes it everywhere.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.36.01: Claude with orOS behind other windows</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.36.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude with orOS behind other windows.&lt;/b&gt; A Studio import, a Layout change or another task Claude sends through orOS Gate to an orOS window that is not on screen now gets 45 seconds instead of 25, and a file Claude has just written counts as there even before your copy has it, so the task waits instead of being refused.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

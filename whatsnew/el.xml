@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.57.00: Τσέπη του Studio: συγχορδίες και κουμπιά εφέ</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.57.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τσέπη του Studio: συγχορδίες και κουμπιά εφέ.&lt;/b&gt; Η καρτέλα Πλήκτρα έχει Νότες | Συγχορδίες: το NULL Changes διαλέγει συγχορδίες με βάση την τονικότητα, τη διάθεση και τη διάρκεια, τα pads τις παίζουν, και τρεις ζώνες μελωδίας δίνουν 12 pads που ταιριάζουν στη συγχορδία που παίζει. Τα κουμπιά Φίλτρο, Οδήγηση, Ηχώ και Χώρος βάζουν εφέ NULL JSFX στον ρυθμό.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.57.00: Τσέπη του Studio: συγχορδίες και κουμπιά εφέ: Η καρτέλα Πλήκτρα έχει Νότες | Συγχορδίες: το NULL Changes διαλέγει συγχορδίες με βάση την τονικότητα, τη διάθεση και τη διάρκεια, τα pads τις παίζουν, και τρεις ζώνες μελωδίας δίνουν 12 pads… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.56.04: Η Τσέπη του Studio σε tablet και σε οριζόντιο κινητό</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.04</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Τα δικά σου κλειδιά API σε κάθε συσκευή.&lt;/b&gt; Τα κλειδιά σου για YouTube, Europeana και DPLA (Music και Τηλεόραση) και για TMDB (Ράφι) μπαίνουν μία φορά και φτάνουν σε όλες τις συσκευές σου, κρυπτογραφημένα με τη φράση συγχρονισμού. Αν αφαιρέσεις ένα, φεύγει από παντού.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.37.00: Τα δικά σου κλειδιά API σε κάθε συσκευή: Τα κλειδιά σου για YouTube, Europeana και DPLA (Music και Τηλεόραση) και για TMDB (Ράφι) μπαίνουν μία φορά και φτάνουν σε όλες τις συσκευές σου, κρυπτογραφημένα με τη φράση συγχρονισμού. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.36.01: Το Claude με το orOS πίσω από άλλα παράθυρα</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.36.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Claude με το orOS πίσω από άλλα παράθυρα.&lt;/b&gt; Μια εισαγωγή στο Studio, μια αλλαγή στη Σελιδοποίηση ή άλλη εργασία που στέλνει το Claude μέσω του orOS Gate σε παράθυρο του orOS που δεν είναι στην οθόνη έχει πια 45 δευτερόλεπτα αντί για 25, και ένα αρχείο που μόλις έγραψε το Claude μετράει ως υπαρκτό πριν φτάσει στο αντίγραφό σου, οπότε η εργασία περιμένει αντί να απορρίπτεται.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.36.01: Το Claude με το orOS πίσω από άλλα παράθυρα: Μια εισαγωγή στο Studio, μια αλλαγή στη Σελιδοποίηση ή άλλη εργασία που στέλνει το Claude μέσω του orOS Gate σε παράθυρο του orOS που δεν είναι στην οθόνη έχει πια 45 δευτερόλεπτα αντί για 25… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
