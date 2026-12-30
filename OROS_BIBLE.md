@@ -17150,10 +17150,6 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** BR-TODAY-92 (Dashboard ⇄ Village parity P20, P21, P22, P10): `today/office.js` cards postoffice, hall, line, rules; QA first-open budget for today updated (the office cards; the Village skin stays lazy). Tests `tests/today-office.test.js`; real shell.
 - **Not tested:** a real phone, Safari, real inboxes over Gate.
 
-### 2026-12-27 — orOS 11.46.00 — Dashboard: morning news, quiet hours, stillness, Village view (BR-TODAY-93) (#1724)
-- **Changes:** BR-TODAY-93 (Dashboard ⇄ Village parity P26, P29, P30, P35, P36): `today/skin.js` (quiet hours, stillness, view, visit clock), card `morning`, Claude links beside orOS (split). Tests `tests/today-skin.test.js`; real shell.
-- **Not tested:** a real phone, Safari.
-
 ### 2026-12-30 — orOS 11.47.00 — Dashboard: morning news, quiet hours, stillness, Village view, Claude beside orOS (BR-TODAY-93) (#1724)
 - **Changes:** BR-TODAY-93 (Dashboard ⇄ Village parity): `today/skin.js` (key oros-today-skin: quiet hours, stillness, view, visit clock), card «morning», Village view + split protocol (oros:hello / oros:open-split, claude.ai/code only → half-screen window). today/skin.js precached. Tests `tests/today-office.test.js`; real shell.
 - **Not tested:** a real phone, Safari, real office files over Gate.
