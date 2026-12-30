@@ -2603,6 +2603,7 @@ var PRECACHE_URLS = [
   "feeds/sources.js",
   "feeds/today.js",
   "files/files-core.js",
+  "files/docs-ask.js",
   "fitness/gps-core.js",
   "fitness/plan-core.js",
   "fitness/wger.js",

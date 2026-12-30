@@ -3200,7 +3200,7 @@ export function queueFor(q, now, ver, th) {
 // The orOS a queued change needs at least (verNum), 0 = any.
 // NL-TOOLS: the orOS version that answers newsletter_series / newsletter_issues (10.87.00)
 const NL_TOOLS_MV = 108700;
-export const DOCS_ASK_MV = 114600;             // DOCS-ASK E3: the orOS that answers doc_passages (set at stamp)
+export const DOCS_ASK_MV = 115800;             // DOCS-ASK E3: the orOS that answers doc_passages (11.58.00)
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 106200, newsletter_groups: 103600, newsletter_subscribers: 104800, newsletter_series: NL_TOOLS_MV, newsletter_issues: NL_TOOLS_MV, publish_link_kanban: 103900, portal_push: 103900, doc_passages: DOCS_ASK_MV };   // DOCS-ASK E3   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const UPREP_MV = 111300;                // GATE-UPREP: the orOS whose files_write replaces a file with an upload (11.13.00)
