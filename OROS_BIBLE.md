@@ -17149,3 +17149,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-27 — orOS 11.45.00 — Dashboard: post office, town hall, shared notebook, repeated asks (BR-TODAY-92) (#1723)
 - **Changes:** BR-TODAY-92 (Dashboard ⇄ Village parity P20, P21, P22, P10): `today/office.js` cards postoffice, hall, line, rules; QA first-open budget for today updated (the office cards; the Village skin stays lazy). Tests `tests/today-office.test.js`; real shell.
 - **Not tested:** a real phone, Safari, real inboxes over Gate.
+
+### 2026-12-30 — orOS 11.46.00 — Assistant Routines: Greek names, search, groups, compact list (RT-LANG, RT-FIND) (#1730)
+- **Changes:** RT-LANG `routines.localize(r, lang)` shows a template routine's name, text and check word in the shown language while still the template's own (display and run only, nothing rewritten); RT-FIND search + All/On/Off + count, template search; RT-LAYOUT list first, settings folded; compact rows with ⋯; RT-NEED filter + order; RT-GRP groups (synced `g`); RT-BULK select; RT-RESET back to the template. Tests `tests/assistant-routines.test.js`, real shell `tests/assistant-rtfind-shell.test.js`.
+- **Not tested:** a real phone, Safari.
