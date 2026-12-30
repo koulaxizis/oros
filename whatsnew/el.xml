@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.56.03: Πέντε εφαρμογές διαβάζουν μπλοκαρισμένους servers μετά από μία ερώτηση</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.03</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πέντε εφαρμογές διαβάζουν μπλοκαρισμένους servers μετά από μία ερώτηση.&lt;/b&gt; Οι συνδρομές του Ημερολογίου, οι προειδοποιήσεις MeteoAlarm του Καιρού, οι λίστες και οι οδηγοί της Τηλεόρασης, οι κατάλογοι της Βιβλιοθήκης και οι εικόνες της Προπόνησης ρωτούν μία φορά ανά server πριν τον διαβάσουν μέσω του κοινού relay του orOS· η Ευαίσθητη δουλειά δεν το χρησιμοποιεί ποτέ, και το δικό σου relay δουλεύει όπως πριν.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.56.03: Πέντε εφαρμογές διαβάζουν μπλοκαρισμένους servers μετά από μία ερώτηση: Οι συνδρομές του Ημερολογίου, οι προειδοποιήσεις MeteoAlarm του Καιρού, οι λίστες και οι οδηγοί της Τηλεόρασης, οι κατάλογοι της Βιβλιοθήκης και οι εικόνες της… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.56.02: Χρήση AI: η γραμμή κατάστασης του Claude Code με ένα κλικ</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.02</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Παίξε κάθε παιχνίδι με χειριστήριο.&lt;/b&gt; Xbox, PlayStation, 8BitDo και τα περισσότερα USB ή Bluetooth χειριστήρια δουλεύουν και στα 51 παιχνίδια: σταυρός ή μοχλός, A, B, X, Y, LB/RB και Start. Το Game Center › Σε αυτή τη συσκευή μπορεί να το κλείσει.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Χρώματα ασφαλή για αχρωματοψία στα παιχνίδια.&lt;/b&gt; Ένας διακόπτης στο Game Center δίνει στα Bubble Shooter, Tetris, Flow, Simon, Τέσσερα στη σειρά και Τελείες και κουτιά χρώματα που ξεχωρίζουν και με αχρωματοψία κόκκινου-πράσινου ή μπλε-κίτρινου· η Λεξούλα ξεκινά με υψηλή αντίθεση (τα χρώματα υψηλής αντίθεσης δουλεύουν ξανά).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Περισσότερα σε πολλές εφαρμογές.&lt;/b&gt; Το Game Center έχει μια γραμμή «Αυτή την εβδομάδα». Το Wiki δείχνει τα Ορφανά άρθρα. Η Γραφομηχανή αποθηκεύει σε PDF με γραμματοσειρά γραφομηχανής, και με ελληνικά. Η Τύχη › Τροχός έχει τέσσερις πίνακες RPG. Το Score Keeper δείχνει στατιστικά ανά περίοδο και βραδιές. Το Νερό ζητά περισσότερο τις ζεστές μέρες, από την πρόγνωση του Καιρού. Το «Πώς νιώθεις τώρα;» του Micro-Zen ανοίγει το check-in της Διάθεσης. Το Pixel Avatar αποθηκεύει GIF που ανοιγοκλείνει τα μάτια. Το Typing Tutor έχει κείμενα κώδικα για προγραμματιστές. Ο Μίκτης ήχων έχει το Όλη τη μέρα, έναν συνδυασμό που ακολουθεί την ώρα.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Κατάστημα, Κωδικοί και μουσείο.&lt;/b&gt; Το Κατάστημα λέει τις νέες παραγγελίες στο κουδουνάκι. Το Σήμερα σού θυμίζει μία φορά τον χρόνο τον έλεγχο των κωδικών και τον ανοίγει. Το Μουσείο του λεπτού έχει αίθουσες Ιστορία, Τέχνη, Επιστήμη και Φύση.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.36.00: Παίξε κάθε παιχνίδι με χειριστήριο. Χρώματα ασφαλή για αχρωματοψία στα παιχνίδια. Περισσότερα σε πολλές εφαρμογές: Το Game Center έχει μια γραμμή «Αυτή την εβδομάδα». Το Wiki δείχνει τα Ορφανά άρθρα. Κατάστημα, Κωδικοί και μουσείο. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.35.00: Πιο γρήγορη εκκίνηση</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.35.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πιο γρήγορη εκκίνηση.&lt;/b&gt; Το κατοικίδιο της οθόνης, τα εποχικά στολίδια, το ιστορικό προχείρου και το «Τώρα παίζει» φορτώνουν αμέσως μόλις φανεί η επιφάνεια εργασίας, και το Studio φορτώνει το Remote και τη δημοσίευση podcast την πρώτη φορά που τα χρησιμοποιείς, οπότε το orOS και το Studio ανοίγουν νωρίτερα, και σε παλιά κινητά και στο USB.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.35.00: Πιο γρήγορη εκκίνηση: Το κατοικίδιο της οθόνης, τα εποχικά στολίδια, το ιστορικό προχείρου και το «Τώρα παίζει» φορτώνουν αμέσως μόλις φανεί η επιφάνεια εργασίας, και το Studio φορτώνει το Remote και τη δημοσίευση podcast την πρώτη φορά που… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

@@ -693,7 +693,7 @@
       "subs.never": "Not read yet",
       "subs.more": "{n} more left out (oldest first)",
       "subs.err.offline": "You're offline. The last copy is shown.",
-      "subs.err.norelay": "This calendar's server doesn't let a browser read it directly. It needs the orOS relay: set its address in Settings › Connected services › orOS relay.",
+      "subs.err.norelay": "This calendar's server doesn't let a browser read it directly. Press Refresh and allow orOS's relay, or set your own relay in Settings › Connected services › orOS relay.",
       "subs.err.http": "The server answered with an error ({n}).",
       "subs.err.notics": "That address didn't return a calendar (.ics).",
       "subs.err.big": "That calendar is too big to read (5 MB at most).",
@@ -815,7 +815,7 @@
       "subs.never": "Δεν έχει διαβαστεί ακόμα",
       "subs.more": "Άλλα {n} έμειναν έξω (πρώτα τα παλαιότερα)",
       "subs.err.offline": "Είσαι εκτός σύνδεσης. Φαίνεται το τελευταίο αντίγραφο.",
-      "subs.err.norelay": "Ο server αυτού του ημερολογίου δεν αφήνει έναν browser να το διαβάσει απευθείας. Χρειάζεται το relay του orOS: βάλε τη διεύθυνσή του στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › Relay του orOS.",
+      "subs.err.norelay": "Ο server αυτού του ημερολογίου δεν αφήνει έναν browser να το διαβάσει απευθείας. Πάτα Ανανέωση και επίτρεψε το relay του orOS ή βάλε δικό σου relay στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › Relay του orOS.",
       "subs.err.http": "Ο server απάντησε με σφάλμα ({n}).",
       "subs.err.notics": "Αυτή η διεύθυνση δεν έδωσε ημερολόγιο (.ics).",
       "subs.err.big": "Το ημερολόγιο είναι πολύ μεγάλο (έως 5 MB).",
@@ -8066,7 +8066,19 @@ function transientNote(title, body) {
       return e && typeof e.v === "string" ? e.v : "";
     } catch (err) { return ""; }
   }
-  function refreshSub(x) {
+  // RELAY-ASK (Chris 2026-12-27): without a relay of one's own, a
+  // server the browser cannot read goes through orOS's shared relay
+  // once the shell's one question for it got a yes (orosRelay.ask,
+  // kept on this device; Sensitive work answers no). Without ask only
+  // an earlier yes counts, so a background refresh never asks.
+  function sharedRelayFor(url, ask) {
+    var R = null;
+    try { var p = window.parent; R = p && p !== window && p.orosRelay && typeof p.orosRelay.ask === "function" ? p.orosRelay : null; } catch (e) {}
+    if (!R || R.mine()) return Promise.resolve("");
+    var ok = ask ? R.ask(url, { read: true }) : Promise.resolve(R.allowed(url));
+    return ok.then(function (yes) { return yes ? R.url() : ""; }, function () { return ""; });
+  }
+  function refreshSub(x, ask) {
     if (!SUBS || !x || subBusy[x.id]) return Promise.resolve();
     var id = x.id, url = x.url, now = Date.now();
     var prev = subCache[id] && subCache[id].url === url ? subCache[id] : null;
@@ -8074,7 +8086,14 @@ function transientNote(title, body) {
     renderSubsList();
     return feedsLib().then(function (F) {
       if (!F) throw { code: "lib" };
-      return F.fetchOne(url, { accept: "text/calendar, text/plain;q=0.9, */*;q=0.5", timeout: 20000, relay: readerRelay });
+      var o = { accept: "text/calendar, text/plain;q=0.9, */*;q=0.5", timeout: 20000, relay: readerRelay };
+      return F.fetchOne(url, o).catch(function (e) {
+        if (!e || (e.code !== "cors" && e.code !== "norelay")) throw e;
+        return sharedRelayFor(url, ask).then(function (rel) {
+          if (!rel || !F.relayAvailable({ relay: rel })) throw e;
+          return F.fetchOne(url, { accept: o.accept, timeout: o.timeout, via: "relay", relay: rel });
+        });
+      });
     }).then(function (r) {
       if (r.status < 200 || r.status > 299) throw { code: "http", n: r.status };
       var text = r.text || "";
@@ -8282,7 +8301,7 @@ function transientNote(title, body) {
       rf.className = "btn";
       rf.textContent = t("subs.refresh");
       rf.disabled = !!subBusy[x.id];
-      rf.addEventListener("click", function () { refreshSub(x); });
+      rf.addEventListener("click", function () { refreshSub(x, true); });
       var rm = document.createElement("button");
       rm.type = "button";
       rm.className = "btn danger";
@@ -8324,7 +8343,7 @@ function transientNote(title, body) {
     renderSubColors();
     subMsg("");
     renderSubsList();
-    refreshSub(x);
+    refreshSub(x, true);
   }
   if ($("sub-add")) {
     $("sub-add").addEventListener("click", addSub);
