@@ -553,7 +553,13 @@
     return null;
   }
   function labelOf(app) { return host && host.label ? host.label(app) : app.name; }
-  function hasAssistant() { return !!appById("assistant"); }
+  // NOAI-1 (shell.js window.orosNoAI): with «No AI» on there is no
+  // Assistant here: no Ask AI, no selection actions, no quick ask.
+  function noAI() {
+    var N = root.orosNoAI;
+    try { return !!(N && N.on()); } catch (e) { return false; }
+  }
+  function hasAssistant() { return !noAI() && !!appById("assistant"); }
   // HELPER-1 "Claude only" / HELPER-3 "Claude first" (shell.js orosAiHelper):
   // an ask opens Claude. An older shell has no asks(): only "claude" counts.
   function helperAsksClaude() {

@@ -47,7 +47,7 @@ test("helper: Claude only sends every way into the Assistant to Claude", () => {
   const sh = read("shell.js");
   assert.match(sh, /window\.__orosOpenAt = function \(appId, target\) \{[\s\S]{0,400}appId === "assistant" && \(aiHelper\(\) === "claude"/);
   assert.match(sh, /function openApp\(app, at\) \{[\s\S]{0,1200}app\.id === "assistant" && aiHelper\(\) === "claude"\) \{ claudeInstead\(""\); return; \}/);
-  assert.match(sh, /function openAssistant\(q\) \{\n\s+if \(!hasApp\("assistant"\)\) return;\n\s+if \(claudeAsks\(\)\) \{ claudeInstead\(q\); return; \}/);
+  assert.match(sh, /function openAssistant\(q\) \{\n(?:\s+if \(noaiOn\(\)\) return;[^\n]*\n)?\s+if \(!hasApp\("assistant"\)\) return;\n\s+if \(claudeAsks\(\)\) \{ claudeInstead\(q\); return; \}/);
   assert.match(sh, /if \(claudeOnly && app\.id === "assistant"\) return;/);
   // A question goes to the clipboard, never into claude.ai's address.
   const fn = /function claudeInstead\(q\) \{[\s\S]*?\n  \}/.exec(sh)[0];

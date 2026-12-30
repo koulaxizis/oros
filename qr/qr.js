@@ -153,7 +153,10 @@
       "kind.url": "Link", "kind.wifi": "WiFi network", "kind.vcard": "Contact", "kind.event": "Event", "kind.email": "Email",
       "kind.phone": "Phone number", "kind.sms": "SMS", "kind.geo": "Location", "kind.text": "Text",
       "res.opens": "This link opens:", "res.open": "Open link", "res.copy": "Copy text", "res.copyPass": "Copy password",
-      "res.copySsid": "Copy network name", "res.contacts": "Add to Contacts", "res.vcf": "Save contact file",
+      "res.copySsid": "Copy network name", "res.join": "Connect", "res.joining": "Connecting to {n}…",
+      "res.joined": "Connected to {n}.", "res.joinFail": "Could not connect: {e}", "res.joinBusy": "Another connection is under way. Try again in a moment.",
+      "res.joinBad": "This network name or password cannot be used.", "res.joinNone": "No answer from the system. Try the Wi-Fi panel of the System button.",
+      "res.contacts": "Add to Contacts", "res.vcf": "Save contact file",
       "res.calendar": "Add to Calendar", "res.ics": "Save event file", "res.make": "Make a QR code from this",
       "res.copied": "Copied", "res.copyFail": "Could not copy", "res.network": "Network", "res.security": "Security",
       "res.password": "Password", "res.hidden": "Hidden network", "res.yes": "yes", "res.name": "Name", "res.org": "Company",
@@ -251,7 +254,10 @@
       "kind.url": "Σύνδεσμος", "kind.wifi": "Δίκτυο WiFi", "kind.vcard": "Επαφή", "kind.event": "Συμβάν", "kind.email": "Email",
       "kind.phone": "Αριθμός τηλεφώνου", "kind.sms": "SMS", "kind.geo": "Τοποθεσία", "kind.text": "Κείμενο",
       "res.opens": "Ο σύνδεσμος ανοίγει:", "res.open": "Άνοιγμα συνδέσμου", "res.copy": "Αντιγραφή κειμένου", "res.copyPass": "Αντιγραφή κωδικού",
-      "res.copySsid": "Αντιγραφή ονόματος δικτύου", "res.contacts": "Προσθήκη στις Επαφές", "res.vcf": "Αποθήκευση αρχείου επαφής",
+      "res.copySsid": "Αντιγραφή ονόματος δικτύου", "res.join": "Σύνδεση", "res.joining": "Σύνδεση με {n}…",
+      "res.joined": "Συνδέθηκε με {n}.", "res.joinFail": "Η σύνδεση δεν έγινε: {e}", "res.joinBusy": "Γίνεται ήδη άλλη σύνδεση. Δοκίμασε ξανά σε λίγο.",
+      "res.joinBad": "Αυτό το όνομα δικτύου ή ο κωδικός δεν μπορούν να χρησιμοποιηθούν.", "res.joinNone": "Δεν απάντησε το σύστημα. Δοκίμασε το Wi-Fi στο κουμπί Σύστημα.",
+      "res.contacts": "Προσθήκη στις Επαφές", "res.vcf": "Αποθήκευση αρχείου επαφής",
       "res.calendar": "Προσθήκη στο Ημερολόγιο", "res.ics": "Αποθήκευση αρχείου συμβάντος", "res.make": "Δημιουργία QR από αυτό",
       "res.copied": "Αντιγράφηκε", "res.copyFail": "Η αντιγραφή απέτυχε", "res.network": "Δίκτυο", "res.security": "Ασφάλεια",
       "res.password": "Κωδικός", "res.hidden": "Κρυφό δίκτυο", "res.yes": "ναι", "res.name": "Όνομα", "res.org": "Εταιρεία",
@@ -1446,6 +1452,36 @@
   function shellWin() {
     try { return window.parent && window.parent !== window ? window.parent : null; } catch (e) { return null; }
   }
+  // The shell's document when its system can join a Wi-Fi network
+  // (orOS USB / Portable with Wi-Fi: data-oros-wifi="1"), else null.
+  function wifiDoc() {
+    var w = shellWin() || window;
+    try {
+      var d = w.document;
+      return d && d.documentElement.getAttribute("data-oros-wifi") === "1" ? d : null;
+    } catch (e) { return null; }
+  }
+  // → Promise<{ ok, error? }>; nmcli waits up to 30 s, so 45 s here.
+  function joinWifi(doc, r) {
+    return new Promise(function (resolve) {
+      var done = false, timer = null;
+      function on(e) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        doc.removeEventListener("oros-wifi-join-done", on);
+        var o = null;
+        try { o = JSON.parse(typeof e.detail === "string" ? e.detail : ""); } catch (err) { o = null; }
+        resolve(o && typeof o === "object" ? { ok: o.ok === true, error: typeof o.error === "string" ? o.error.slice(0, 120) : "" } : { ok: false, error: "timeout" });
+      }
+      doc.addEventListener("oros-wifi-join-done", on);
+      timer = setTimeout(function () { on({ detail: "" }); }, 45000);
+      try {
+        var W = doc.defaultView || window;
+        doc.dispatchEvent(new W.CustomEvent("oros-wifi-join", { detail: JSON.stringify({ ssid: String(r.ssid || ""), pass: r.sec === "nopass" ? "" : String(r.pass || "") }) }));
+      } catch (e) { on({ detail: "" }); }
+    });
+  }
 
   // ---------- 8c. Scanner ----------
   // BarcodeDetector where the browser has it with "qr_code" (Chrome on
@@ -1591,8 +1627,26 @@
         row("res.security", r.sec === "nopass" ? t("sec.nopass") : t("sec." + r.sec));
         row("res.password", r.pass, "res-mono");
         if (r.hidden) row("res.hidden", t("res.yes"));
-        if (r.pass) act(t("res.copyPass"), true, function () { copyText(r.pass); });
-        act(t("res.copySsid"), !r.pass, function () { copyText(r.ssid); });
+        // QR-WIFI (monthly idea 12-27): on orOS USB / Portable, whose
+        // System button marks the shell with data-oros-wifi, Connect
+        // joins the network through it (oros-usb content.js).
+        var wdoc = wifiDoc();
+        var joinMsg = null;
+        if (wdoc) {
+          var jb = act(t("res.join"), true, function () {
+            if (!joinMsg) { joinMsg = el("p", "res-note"); joinMsg.setAttribute("role", "status"); box.insertBefore(joinMsg, acts); }
+            jb.disabled = true;
+            joinMsg.textContent = t("res.joining", { n: r.ssid });
+            joinWifi(wdoc, r).then(function (o) {
+              jb.disabled = false;
+              joinMsg.textContent = o.ok ? t("res.joined", { n: r.ssid }) :
+                o.error === "busy" ? t("res.joinBusy") : o.error === "bad" ? t("res.joinBad") :
+                o.error === "timeout" ? t("res.joinNone") : t("res.joinFail", { e: o.error || "?" });
+            });
+          });
+        }
+        if (r.pass) act(t("res.copyPass"), !wdoc, function () { copyText(r.pass); });
+        act(t("res.copySsid"), !wdoc && !r.pass, function () { copyText(r.ssid); });
         break;
       case "vcard":
         row("res.name", r.name);

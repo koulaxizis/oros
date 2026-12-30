@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.48.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.49.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -2001,6 +2001,8 @@
     "html[data-oros-motion] *, html[data-oros-motion] *::before, html[data-oros-motion] *::after {" +
     " animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;" +
     " transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }\n" +
+    // NOAI-1: «No AI» hides every AI button (class "oros-ai") in every app.
+    "html[data-oros-noai] .oros-ai { display: none !important; }\n" +
     // Reduce transparency (W2): no blur behind panels.
     "html[data-oros-transparency] *, html[data-oros-transparency] *::before, html[data-oros-transparency] *::after {" +
     " -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }\n" +
@@ -2072,6 +2074,7 @@
     a11yAttr(r, "data-oros-focus", a11y.focus ? "on" : null);
     a11yAttr(r, "data-oros-motion", a11y.motion ? "reduce" : null);
     a11yAttr(r, "data-oros-transparency", a11yLessTransp() ? "reduce" : null);
+    a11yAttr(r, "data-oros-noai", noaiOn() ? "on" : null);   // NOAI-1
     // matchMedia follows the switch (i18n.js); an app without i18n.js gets it now.
     var w = doc.defaultView;
     if (w && !w.__orosMotion && window.__orosMotionShim) { try { window.__orosMotionShim(w); } catch (e) {} }
@@ -6896,8 +6899,64 @@
   var CLAUDE_INTENT = "intent://claude.ai/new#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url=https%3A%2F%2Fclaude.ai%2Fnew;end";
   window.orosAiHelper = { mode: aiHelper, asks: claudeAsks, claude: claudeInstead };
   window.addEventListener("oros-ai-helper", function () { try { renderMenu(); } catch (e) {} });
+  // NOAI-1 (monthly ideas 2026-12 #14, Chris 2026-12-27): Settings ›
+  // Connected services › «No AI». On, every AI button leaves every app:
+  // the Assistant leaves the menu, the Dock and the menu search's ask
+  // row, the selection menu drops Ask AI, and each app's AI buttons
+  // (class "oros-ai") are hidden by the data-oros-noai mark that
+  // a11yMark puts on every document. Generative AI only: on-device
+  // tools (background removal, OCR, smart select, upscale) stay. Off by
+  // default; synced ("noai" slice, {on, m}, the newer choice wins).
+  // Nothing is deleted, and the Assistant's routines without AI
+  // (RT-NOAI) still run.
+  var NOAI_KEY = "oros-noai";
+  function noaiRead() {
+    try {
+      var o = JSON.parse(localStorage.getItem(NOAI_KEY) || "null");
+      if (o && typeof o === "object") return { on: o.on === true, m: Number(o.m) > 0 ? Math.floor(Number(o.m)) : 0 };
+    } catch (e) {}
+    return { on: false, m: 0 };
+  }
+  function noaiOn() { return noaiRead().on; }
+  function noaiMerge(a, b) {
+    function o(x) { return x && typeof x === "object" && !Array.isArray(x) ? { on: x.on === true, m: Number(x.m) > 0 ? Math.floor(Number(x.m)) : 0 } : { on: false, m: 0 }; }
+    a = o(a); b = o(b);
+    if (b.m > a.m) return b;
+    if (a.m > b.m) return a;
+    return a.on || b.on ? { on: true, m: a.m } : a;   // a tie: the safer side (no AI) wins on both devices
+  }
+  function noaiChanged() {
+    try { a11yApply(); } catch (e) {}
+    try { renderMenu(); } catch (e) {}
+    try { var L = window.orosLauncher; if (L) { if (L.refreshDock) L.refreshDock(); if (L.refresh) L.refresh(); } } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("oros-noai", { detail: { on: noaiOn() } })); } catch (e) {}
+  }
+  window.orosNoAI = {
+    on: noaiOn,
+    set: function (v) {
+      var d = { on: v === true, m: Date.now() };
+      var cur = noaiRead();
+      if (d.m <= cur.m) d.m = cur.m + 1;
+      try { localStorage.setItem(NOAI_KEY, JSON.stringify(d)); } catch (e) { return false; }
+      if (window.orosSync && typeof window.orosSync.markDirty === "function") { try { window.orosSync.markDirty(); } catch (e) {} }
+      noaiChanged();
+      return true;
+    },
+    merge: noaiMerge
+  };
+  function registerNoaiSlice() {
+    var S = window.orosSync;
+    if (!S || typeof S.registerSlice !== "function") return;
+    S.registerSlice("noai", function () { return noaiRead(); }, function (d) {
+      var was = noaiOn();
+      var n = noaiMerge(d, null);
+      try { localStorage.setItem(NOAI_KEY, JSON.stringify(n)); } catch (e) {}
+      if (n.on !== was) noaiChanged();
+    }, NOAI_KEY, noaiMerge);
+  }
   // Ctrl+Alt+Shift+A and the menu search's "Ask the Assistant" row.
   function openAssistant(q) {
+    if (noaiOn()) return;   // NOAI-1
     if (!hasApp("assistant")) return;
     if (claudeAsks()) { claudeInstead(q); return; }   // HELPER-1, HELPER-3: an ask goes to Claude
     if (typeof q === "string" && q.trim()) {
@@ -7815,7 +7874,7 @@
     // Assistant (it only fills the assistant's message box; nothing is
     // sent until the user presses Send there).
     function appendAsk(host, q) {
-      if (!hasApp("assistant")) return;
+      if (!hasApp("assistant") || noaiOn()) return;   // NOAI-1
       var b = document.createElement("button");
       b.type = "button";
       b.className = "menu-hit-more menu-ask";
@@ -12977,7 +13036,7 @@
     { id: "cmdbar",     key: "k", label: "sc.desc.cmdbar",     fn: function() { openCmdBar(); } },
     { id: "switcher",   key: "w", label: "sc.desc.switcher",   fn: function() { mtSwitcher(); } },
     { id: "overview",   key: "e", label: "sc.desc.overview",   fn: function() { ovOpen(); } },
-    { id: "quickask",   key: "q", label: "sc.desc.quickask",   fn: function() { if (window.orosQuick && !claudeAsks()) window.orosQuick.mini(); else openAssistant(); } },
+    { id: "quickask",   key: "q", label: "sc.desc.quickask",   fn: function() { if (noaiOn()) return; if (window.orosQuick && !claudeAsks()) window.orosQuick.mini(); else openAssistant(); } },
     { id: "qs",         key: "m", label: "sc.desc.qs",         fn: function() { if (window.orosQS) window.orosQS.toggle(); } },
     { id: "clip", key: "v", label: "sc.desc.cliphist",   fn: function() { if (window.orosClip) window.orosClip.toggle(); } },
     { id: "emoji", code: "Period", label: "sc.desc.emoji", fn: function() { if (window.orosEmoji) window.orosEmoji.toggle(); } },
@@ -13914,6 +13973,7 @@
     registerMeSlice();
     registerLookSlice();     // LOOK-1: computers only, while the switch is on
     registerAiqSlice();      // AIQ-1
+    registerNoaiSlice();     // NOAI-1
     // WPPIC-1: a pulled picture shows once Vault Drive brought its file
     if (window.orosVault && typeof window.orosVault.onStatus === "function") {
       window.orosVault.onStatus(function (k) { if (k === "done" || k === "fetched") wppicFetch(); });
@@ -17175,6 +17235,7 @@
   // W2: set as hidden and not unlocked now: out of every list (menu,
   // menu search, Dock, desktop, desktop menu, command bar, suggestions).
   function appHiddenNow(id) {
+    if (id === "assistant" && noaiOn()) return true;   // NOAI-1: the Assistant leaves every list
     var A = appLockApi();
     try { return !!(A && A.state(id) === "hide" && !A.allowed(id)); } catch (e) { return true; }
   }

@@ -2615,7 +2615,7 @@
       li.appendChild(dn);
     }
     if (canAsk(info)) {
-      var a = el("button", "ask");
+      var a = el("button", "ask oros-ai");
       a.type = "button";
       a.innerHTML = SVG.ask;
       a.title = t("ask");
@@ -3496,8 +3496,14 @@
     if (!data.set || !data.set.prov) return null;          // not set up yet
     return { C: C, data: data, today: res.today };
   }
+  // NOAI-1: «No AI» (shell.js window.orosNoAI) leaves out every way to
+  // the Assistant here: ask, briefings, the question box.
+  function noAI() {
+    var p = parentWin();
+    try { return !!(p && p.orosNoAI && p.orosNoAI.on()); } catch (e) { return false; }
+  }
   function canAsk(info) {
-    if (!assist) return false;
+    if (!assist || noAI()) return false;
     var p = assist.C.permFor(assist.data, { id: info.id, sensitive: !!info.sensitive });
     return p === "ask" || p === "always";
   }
@@ -3506,7 +3512,7 @@
   // shows its card for "Ask first" apps and sends one message. Hidden
   // when the assistant may not read data (Chat only).
   function canBrief() {
-    if (!assist) return false;
+    if (!assist || noAI()) return false;
     var pv = assist.C.PROVIDERS[assist.data.set.prov];
     return !!pv && !assist.data.set.chat;
   }

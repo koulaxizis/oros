@@ -32,6 +32,7 @@
             <button id="mm-dav" type="button" data-i18n="mm.dav"></button>
             <button id="mm-free" type="button" data-i18n="mm.free"></button>
             <button id="mm-zones" type="button" data-i18n="mm.zones"></button>
+            <button id="mm-evlen" type="button" data-i18n="mm.evlen"></button>
             <button id="mm-send" type="button" data-i18n="mm.send" hidden></button>
             <button id="mm-google" type="button" data-i18n="mm.google" hidden></button>
             <button id="mm-print" type="button" data-i18n="mm.print"></button>
@@ -302,6 +303,28 @@
   </dialog>
 
   <!-- Subscribed calendars (wave 8) -->
+  <!-- CAL-LEN: default length of a new event and a break after it -->
+  <dialog id="evlen-dlg" aria-labelledby="evlen-dlg-title">
+    <h3 id="evlen-dlg-title" data-i18n="el.title"></h3>
+    <p class="del-text" data-i18n="el.text"></p>
+    <div class="ev-form">
+      <div class="date-pair">
+        <div>
+          <label for="el-len" data-i18n="el.len"></label>
+          <select id="el-len"></select>
+        </div>
+        <div>
+          <label for="el-brk" data-i18n="el.brk"></label>
+          <select id="el-brk"></select>
+        </div>
+      </div>
+      <p id="el-sum" class="del-text" aria-live="polite"></p>
+    </div>
+    <div class="dlg-row">
+      <button id="el-done" type="button" class="btn prim" data-i18n="lbl.done"></button>
+    </div>
+  </dialog>
+
   <!-- CZ-1: up to 3 World clock places next to the hours -->
   <dialog id="zn-dlg" aria-labelledby="zn-dlg-title">
     <h3 id="zn-dlg-title" data-i18n="zn.title"></h3>
