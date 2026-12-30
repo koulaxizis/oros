@@ -17240,3 +17240,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.58.00 — Files › Archive: ask the documents page by page, Claude only, deadlines (DOCS-ASK) (#1743)
 - **Changes:** DOCS-ASK E1–E4 (Chris «Προχώρα όπως είναι» 2026-12-27): pages kept with form feeds, `files/docs-ask.js` passages + Ask dialog (Claude only via orosAiHelper), `x.sn` Sensitive, Assistant `doc_passages` only with Claude, Gate `doc_passages` (Mail thread OK, LIVE_ONLY, DOCS_ASK_MV set to this version), deadlines `x.nt`/`x.ar`/`x.wm`, docs-due 1.3.0, rule `doc-notice`. Menu alias `documents` → files `{ docs: "all" }` («Έγγραφα»). Precache `files/docs-ask.js`.
 - **Not tested:** a real Claude answer through the Assistant, a real phone, Safari, Dropbox sync between two devices.
+
+### 2026-12-30 — orOS 11.59.00 — CRM: creator details from the Author Portal (CD-1) (#1744)
+- **Changes:** CD-1: `rs/details-requests` pull on the contracts pull, review dialog (masked), Apply → CRM `afm`/`doy` + list `cd`, contact via `orosCreatorDetails.apply`, Newsletter only on yes/no; prefill `POST rs/details` with dry run first, `GET rs/details?keys=1` only; allowlist in links/core.js + relay/ext.js (Mail thread OK at c5c45d0f). Fix: Contracts settings Save kept `pb/pm/pc`.
+- **Not tested:** the real shop (Revenue Splitter 1.31 not live), a real phone, Safari, Dropbox sync between devices.
