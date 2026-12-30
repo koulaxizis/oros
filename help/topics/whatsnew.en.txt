@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.59.01
+- **Transfer: Nearby needs orOS Bridge 0.20.** The texts now say the right Bridge version for Nearby.
+
 ## Version 11.59.00
 - **CRM: creator details from the Author Portal.** Details creators send in your shop's Author Portal arrive as a follow-up to check; Apply fills CRM, Contacts and (only on their yes) Newsletter, and you can fill the portal's forms from orOS.
 
