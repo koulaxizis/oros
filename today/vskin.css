@@ -118,3 +118,7 @@ button.vs-mate { cursor: pointer; }
 .vs-room .vs-b { right: -8px; font-size: 10px; min-width: 14px; line-height: 14px; }
 .vs-room .vs-pp { margin-right: 6px; }
 .vs-imp { flex: 1 1 100%; min-width: 0; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); }
+.vs-face { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; }
+button.vs-face { cursor: pointer; border-radius: 8px; }
+button.vs-face:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vs-mate .of-go { justify-content: center; margin-top: 6px; }
