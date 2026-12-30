@@ -757,7 +757,12 @@
   }
   // Πίνακας Λ5–Λ28 (BR-TODAY-88): the Village rows keep their own
   // words (today/village.js); their names show in Customise too.
-  function vgT(k) { var V = window.OrosTodayVillage; return V && /^[wd]\./.test(k) ? V.t(k) : k; }
+  // BR-TODAY-91: the office cards (today/office.js) the same way.
+  function vgT(k) {
+    if (!/^[wd]\./.test(k)) return k;
+    var V = window.OrosTodayVillage, O = window.OrosTodayOffice, s = V ? V.t(k) : k;
+    return s === k && O ? O.t(k) : s;
+  }
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -1059,6 +1064,53 @@
       localStorage.setItem("oros-today-village", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, L.VILLAGE, ["sync", "gatechg", "usage"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας ⇄ Village parity (BR-TODAY-91): the office cards join a
+  // saved layout once, after Attention (a card with no office files
+  // stays hidden).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards")) return;
+      localStorage.setItem("oros-today-office-cards", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, L.OFFICE, ["attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // BR-TODAY-92: the post office, town hall, shared notebook and
+  // repeated asks join a saved layout once, after the office cards.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-2")) return;
+      localStorage.setItem("oros-today-office-cards-2", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["postoffice", "hall", "line", "rules"], ["next24", "queue", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // BR-TODAY-93 (P26): the morning news joins a saved layout once, after At a glance.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-3")) return;
+      localStorage.setItem("oros-today-office-cards-3", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["morning"], ["top", "attn"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // BR-TODAY-94 (P13, P32): the financial plan and the Γλαρόλυκοι wing join a saved layout once.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-4")) return;
+      localStorage.setItem("oros-today-office-cards-4", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["finplan", "glwing"], ["accroom", "rules", "queue", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1455,6 +1507,14 @@
 
   // ---------- 2. Drawing ----------
   var last = null, oldDay = "", seq = 0, assist = null;
+  // BR-TODAY-95: the cards whose data is read: the board's, and in the
+  // Village view also every room's (the Village shows them all).
+  function wantIds() {
+    var ids = L.ids(layout), S = window.OrosTodaySkin, V = window.OrosTodayVillageSkin;
+    if (!S || !V || S.get().view !== "village") return ids;
+    Object.keys(V.core.ROOMS).forEach(function (r) { V.core.ROOMS[r].forEach(function (id) { if (ids.indexOf(id) < 0 && L.WIDGETS[id]) ids.push(id); }); });
+    return ids;
+  }
 
   function refresh() {
     if (followLang()) return;
@@ -1488,9 +1548,10 @@
       renewLoad(res);
       reportLoad(res);
       aiLoad(res);
-      if (window.OrosTodayVillage) window.OrosTodayVillage.load(villageCtx(), L.ids(layout), false);   // BR-TODAY-88
+      if (window.OrosTodayVillage) window.OrosTodayVillage.load(villageCtx(), wantIds(), false);   // BR-TODAY-88
+      if (window.OrosTodayOffice) window.OrosTodayOffice.load(villageCtx(), wantIds(), false);   // BR-TODAY-91
       $("brief-btn").hidden = !canBrief();
-      if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
+      if (window.OrosTodayAttn && wantIds().indexOf("feeds") + wantIds().indexOf("attn") > -2) {
         window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
         window.OrosTodayAttn.refreshUrls(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
       }
@@ -1644,7 +1705,45 @@
     paintClocks();
     flow();
     main.scrollTop = keepScroll;
+    // BR-TODAY-95: the Village view draws the same cards again
+    if (window.OrosTodaySkin && typeof window.OrosTodaySkin.redraw === "function") window.OrosTodaySkin.redraw();
   }
+
+  // ---------- BR-TODAY-95: the cards for the Village view ----------
+  // The Village (today/vskin.js) is another look of this board: it asks
+  // for the same cards by id, drawn by the same code from the same data,
+  // so every feature exists once. Nothing here is the Village's own.
+  function skinCards(ids) {
+    var res = last, out = {};
+    if (!res || !Array.isArray(ids)) return out;
+    ids = ids.filter(function (id) { return typeof id === "string" && L.WIDGETS[id]; });
+    var parts = L.partsInTab(L.distribute(res.groups, ids), "all", areaOf);
+    ids.forEach(function (id) {
+      var W = L.WIDGETS[id], it = { id: id, size: W.sizes.indexOf("L") >= 0 ? "L" : W.def };
+      try {
+        var n = widget(it, parts, res, false, 0);
+        if (n) out[id] = win(n, it);
+      } catch (e) {}
+    });
+    return out;
+  }
+  // The day's late and due lines, for the Village's «life in the village» strip.
+  function skinDay() {
+    var res = last, out = [];
+    if (!res || !res.groups) return out;
+    [["overdue", true], ["today", false]].forEach(function (p) {
+      (res.groups[p[0]] || []).forEach(function (r) {
+        if (!r || typeof r.title !== "string" || out.length >= 12) return;
+        var info = appInfo(r.app);
+        if (info.sensitive) return;
+        out.push({ app: String(r.app || ""), text: r.title, sub: info.name + (r.time ? " · " + r.time : ""), late: p[1], when: r.time || "",
+                   open: function () { var H = host(); if (H) H.open(r.app, r.target); } });
+      });
+    });
+    return out;
+  }
+  window.OrosTodayCards = { cards: skinCards, day: skinDay, reload: function () { refresh(); }, today: function () { return last ? last.today : ""; },
+    nowCount: function () { var A = window.OrosTodayAttn; try { return last && A && typeof A.nowCount === "function" ? A.nowCount(attnCtx()) : 0; } catch (e) { return 0; } } };
 
   // ---------- Πίνακας 11 + 14: Needs you is the one place ----------
   // When «Χρειάζονται εσένα» is on the board (and in this tab), the
@@ -1979,6 +2078,7 @@
     if (id === "renew") return renewWidget(it);
     if (id === "report") return reportWidget(it);
     if (L.VILLAGE.indexOf(id) >= 0) return window.OrosTodayVillage ? window.OrosTodayVillage.widget(id, it, villageCtx()) : null;   // BR-TODAY-88
+    if (L.OFFICE.indexOf(id) >= 0) return window.OrosTodayOffice ? window.OrosTodayOffice.widget(id, it, villageCtx()) : null;   // BR-TODAY-91
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -2038,6 +2138,7 @@
   function villageCtx() {
     var c = attnCtx();
     c.editing = function () { return editing; };
+    c.hidden = cashHidden;                             // BR-TODAY-94: Hide amounts
     return c;
   }
 
@@ -2560,7 +2661,7 @@
       li.appendChild(dn);
     }
     if (canAsk(info)) {
-      var a = el("button", "ask");
+      var a = el("button", "ask oros-ai");
       a.type = "button";
       a.innerHTML = SVG.ask;
       a.title = t("ask");
@@ -3441,8 +3542,14 @@
     if (!data.set || !data.set.prov) return null;          // not set up yet
     return { C: C, data: data, today: res.today };
   }
+  // NOAI-1: «No AI» (shell.js window.orosNoAI) leaves out every way to
+  // the Assistant here: ask, briefings, the question box.
+  function noAI() {
+    var p = parentWin();
+    try { return !!(p && p.orosNoAI && p.orosNoAI.on()); } catch (e) { return false; }
+  }
   function canAsk(info) {
-    if (!assist) return false;
+    if (!assist || noAI()) return false;
     var p = assist.C.permFor(assist.data, { id: info.id, sensitive: !!info.sensitive });
     return p === "ask" || p === "always";
   }
@@ -3451,7 +3558,7 @@
   // shows its card for "Ask first" apps and sends one message. Hidden
   // when the assistant may not read data (Chat only).
   function canBrief() {
-    if (!assist) return false;
+    if (!assist || noAI()) return false;
     var pv = assist.C.PROVIDERS[assist.data.set.prov];
     return !!pv && !assist.data.set.chat;
   }
@@ -3898,7 +4005,7 @@
   var focusRes = null, focusSeq = 0, focusTick = 0, FOCUS_TASKS = 12;
   function focusLoad(res) {
     var H = host(), my = ++focusSeq;
-    if (!H || typeof H.timer !== "function" || L.ids(layout).indexOf("focus") < 0) return;
+    if (!H || typeof H.timer !== "function" || wantIds().indexOf("focus") < 0) return;
     H.timer().then(function (o) {
       if (my !== focusSeq) return;
       var was = JSON.stringify(focusRes);
@@ -4029,7 +4136,7 @@
   var glanceRes = null, glanceSeq = 0, glDrag = false;
   function glanceLoad(res) {
     var H = host(), my = ++glanceSeq;
-    if (!H || typeof H.days !== "function" || L.ids(layout).indexOf("glance") < 0) return;
+    if (!H || typeof H.days !== "function" || wantIds().indexOf("glance") < 0) return;
     H.days(GL_DAYS).then(function (o) {
       if (my !== glanceSeq) return;
       var was = JSON.stringify(glanceRes);
@@ -4438,7 +4545,7 @@
   var shipRes, shipSeq = 0;
   function shipLoad(res, fresh) {
     var H = host(), my = ++shipSeq;
-    if (!H || typeof H.ship !== "function" || L.ids(layout).indexOf("ship") < 0) return;
+    if (!H || typeof H.ship !== "function" || wantIds().indexOf("ship") < 0) return;
     H.ship(!!fresh).then(function (o) {
       if (my !== shipSeq) return;
       var was = JSON.stringify(shipRes);
@@ -4643,7 +4750,7 @@
   var billRes, billSeq = 0;
   function billLoad(res) {
     var H = host(), my = ++billSeq;
-    if (!H || typeof H.unbilled !== "function" || L.ids(layout).indexOf("bill") < 0) return;
+    if (!H || typeof H.unbilled !== "function" || wantIds().indexOf("bill") < 0) return;
     H.unbilled().then(function (o) {
       if (my !== billSeq) return;
       var was = JSON.stringify(billRes);
@@ -4708,7 +4815,7 @@
   var preRuns = [], preSeq = 0;
   function preLoad(res) {
     var H = host(), my = ++preSeq;
-    if (!H || typeof H.runs !== "function" || L.ids(layout).indexOf("pre") < 0) return;
+    if (!H || typeof H.runs !== "function" || wantIds().indexOf("pre") < 0) return;
     H.runs().then(function (l) {
       if (my !== preSeq) return;
       var was = JSON.stringify(preRuns);
@@ -4775,7 +4882,7 @@
   var roRes, roSeq = 0;
   function runoutLoad(res) {
     var H = host(), my = ++roSeq;
-    if (!H || typeof H.runout !== "function" || (L.ids(layout).indexOf("runout") < 0 && L.ids(layout).indexOf("consign") < 0)) return;   // Λ13: consignments warn of a reprint too
+    if (!H || typeof H.runout !== "function" || (wantIds().indexOf("runout") < 0 && wantIds().indexOf("consign") < 0)) return;   // Λ13: consignments warn of a reprint too
     H.runout().then(function (o) {
       if (my !== roSeq) return;
       var was = JSON.stringify(roRes);
@@ -4961,7 +5068,7 @@
   var rpRes, rpSeq = 0;
   function reportLoad(res) {
     var H = host(), my = ++rpSeq;
-    if (!H || typeof H.weekReport !== "function" || L.ids(layout).indexOf("report") < 0) return;
+    if (!H || typeof H.weekReport !== "function" || wantIds().indexOf("report") < 0) return;
     H.weekReport().then(function (o) {
       if (my !== rpSeq) return;
       var was = JSON.stringify(rpRes);
@@ -5038,7 +5145,7 @@
   var rnRes, rnSeq = 0;
   function renewLoad(res) {
     var H = host(), my = ++rnSeq;
-    if (!H || typeof H.renewals !== "function" || L.ids(layout).indexOf("renew") < 0) return;
+    if (!H || typeof H.renewals !== "function" || wantIds().indexOf("renew") < 0) return;
     H.renewals(60).then(function (o) {
       if (my !== rnSeq) return;
       var was = JSON.stringify(rnRes);
@@ -5080,7 +5187,7 @@
   var rwRes, rwSeq = 0;
   function recentLoad(res) {
     var H = host(), my = ++rwSeq;
-    if (!H || typeof H.recentWork !== "function" || L.ids(layout).indexOf("recent") < 0) return;
+    if (!H || typeof H.recentWork !== "function" || wantIds().indexOf("recent") < 0) return;
     H.recentWork().then(function (o) {
       if (my !== rwSeq) return;
       var was = JSON.stringify(rwRes);
@@ -5134,7 +5241,7 @@
   var bnRes, bnSeq = 0, bnState = "";
   function benchLoad(res) {
     var H = host(), my = ++bnSeq;
-    if (!H || typeof H.benchWork !== "function" || L.ids(layout).indexOf("bench") < 0) return;
+    if (!H || typeof H.benchWork !== "function" || wantIds().indexOf("bench") < 0) return;
     H.benchWork().then(function (o) {
       if (my !== bnSeq) return;
       var was = JSON.stringify(bnRes);
@@ -5217,7 +5324,7 @@
   var ppRes, ppSeq = 0;
   function pubplanLoad(res) {
     var H = host(), my = ++ppSeq;
-    if (!H || typeof H.pubStages !== "function" || L.ids(layout).indexOf("pubplan") < 0) return;
+    if (!H || typeof H.pubStages !== "function" || wantIds().indexOf("pubplan") < 0) return;
     H.pubStages().then(function (o) {
       if (my !== ppSeq) return;
       var was = JSON.stringify(ppRes);
@@ -5264,7 +5371,7 @@
   var nwRes, nwSeq = 0;
   function newsLoad(res) {
     var H = host(), my = ++nwSeq;
-    if (!H || typeof H.newsPulse !== "function" || L.ids(layout).indexOf("news") < 0) return;
+    if (!H || typeof H.newsPulse !== "function" || wantIds().indexOf("news") < 0) return;
     H.newsPulse().then(function (o) {
       if (my !== nwSeq) return;
       var was = JSON.stringify(nwRes);
@@ -5329,7 +5436,7 @@
   var mcRes, mcSeq = 0;
   function mailcliLoad(res) {
     var H = host(), my = ++mcSeq;
-    if (!H || typeof H.mailClients !== "function" || L.ids(layout).indexOf("mailcli") < 0) return;
+    if (!H || typeof H.mailClients !== "function" || wantIds().indexOf("mailcli") < 0) return;
     H.mailClients().then(function (o) {
       if (my !== mcSeq) return;
       var was = JSON.stringify(mcRes);
@@ -5376,7 +5483,7 @@
   var cnRes, cnSeq = 0;
   function consignLoad(res) {
     var H = host(), my = ++cnSeq;
-    if (!H || typeof H.consign !== "function" || L.ids(layout).indexOf("consign") < 0) return;
+    if (!H || typeof H.consign !== "function" || wantIds().indexOf("consign") < 0) return;
     H.consign().then(function (o) {
       if (my !== cnSeq) return;
       var was = JSON.stringify(cnRes);
@@ -5678,7 +5785,7 @@
   function taxItem() { return (layout.items || []).filter(function (x) { return x.id === "tax"; })[0] || null; }
   function taxLoad(res) {
     var H = host(), my = ++txSeq;
-    if (!H || typeof H.tax !== "function" || L.ids(layout).indexOf("tax") < 0) return;
+    if (!H || typeof H.tax !== "function" || wantIds().indexOf("tax") < 0) return;
     var vp = L.opt(taxItem(), "vp") || "q";
     H.tax(vp).then(function (o) {
       if (my !== txSeq) return;
@@ -6308,7 +6415,7 @@
   }
   function cashLoad(res) {
     var H = host(), my = ++cashSeq;
-    if (!H || typeof H.cash !== "function" || (L.ids(layout).indexOf("cash") < 0 && L.ids(layout).indexOf("tips") < 0)) return;
+    if (!H || typeof H.cash !== "function" || (wantIds().indexOf("cash") < 0 && wantIds().indexOf("tips") < 0)) return;
     var days = cashDays();
     H.cash(days).then(function (o) {
       if (my !== cashSeq) return;
@@ -6439,7 +6546,7 @@
   var aiRes = null, aiSeq = 0;
   function aiLoad(res) {
     var H = host(), my = ++aiSeq;
-    if (!H || typeof H.aiUse !== "function" || L.ids(layout).indexOf("ai") < 0) return;
+    if (!H || typeof H.aiUse !== "function" || wantIds().indexOf("ai") < 0) return;
     H.aiUse().then(function (o) {
       if (my !== aiSeq) return;
       var was = JSON.stringify(aiRes);
@@ -6696,6 +6803,7 @@
     var gen = el("div", "set-pane"), attn = el("div", "set-pane"), src = el("div", "set-pane"), notes = el("div", "set-pane");
     var PANES = [["gen", gen], ["attn", attn], ["src", src], ["notes", notes]];
     gen.appendChild(check(t("sv.on"), t("sv.onHint"), simple, function (v) { setSimple(v); if (last) render(); }));
+    if (window.OrosTodaySkin) window.OrosTodaySkin.settings(gen, check, refresh);   // BR-TODAY-93: quiet hours, stillness, Village view
     notes.appendChild(check(t("s.on"), t("s.onHint"), s.on.v, function (v) { save("on", v); }));
     var hr = el("div", "set-row");
     var hl = el("label");

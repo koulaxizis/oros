@@ -104,7 +104,7 @@
     var r = $("rail");
     r.innerHTML = "";
     RAIL.forEach(function (id) {
-      var b = el("button", "rail-btn" + (view === id ? " on" : ""));
+      var b = el("button", "rail-btn" + (view === id ? " on" : "") + (id === "ai" ? " oros-ai" : ""));   // NOAI-1
       b.type = "button";
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", view === id ? "true" : "false");
@@ -1569,7 +1569,7 @@
     bar.appendChild(btn("ctx-txt" + (view === "effects" ? " on" : ""), t("ctx.effects"), function () { openView("effects"); }));
     if (AX.tpOf(it)) bar.appendChild(tool("textpath", PEs("pe.textPath"), function () { openView("effects"); }, view === "effects"));
     bar.appendChild(tool("edit", t("ctx.edit"), function () { ED.enterText(it.id); }));
-    if (AT.ai) bar.appendChild(tool("ai", t("ai.menu"), function (b) { AT.ai.textMenu(b, it); }));
+    if (AT.ai) { var aiT = tool("ai", t("ai.menu"), function (b) { AT.ai.textMenu(b, it); }); aiT.classList.add("oros-ai"); bar.appendChild(aiT); }   // NOAI-1
   }
 
   function shapeTools(bar, it) {
