@@ -125,6 +125,11 @@
       days = n;
     }
     var out = { ok: true, app: app, month: month, days: days };
+    if (args.offset !== undefined && args.offset !== null && args.offset !== "") {   // SUM-PAGE
+      var off = typeof args.offset === "number" ? args.offset : parseInt(args.offset, 10);
+      if (!(off >= 0) || Math.floor(off) !== off || off > 1000000) return { ok: false, err: "offset must be a whole number ≥ 0 (next_offset of the last answer)." };
+      out.offset = off;
+    }
     if (app === "crm" && typeof args.partner === "string" && args.partner.trim()) {
       out.partner = args.partner.replace(/\s+/g, " ").trim().slice(0, 120);
     }
@@ -707,6 +712,22 @@
     out.items = items.slice(0, MAX_EVENTS);
     out.listed = items.length;
     if (items.length > MAX_EVENTS) out.more_items = items.length - MAX_EVENTS;
+    // SUM-PAGE (Koulaxizis 2026-12-27, 200 of 257 Notes pages): every row,
+    // for app_summary's offset; not enumerable, so no JSON carries it
+    try { Object.defineProperty(out, "_all", { value: items, enumerable: false, configurable: true }); } catch (e) {}
+    return out;
+  }
+  // SUM-PAGE: the page of rows from offset (MAX_EVENTS a page), with
+  // next_offset when more follow. A summary without every row stays as it is.
+  function pageItems(out, offset) {
+    var all = out && Array.isArray(out._all) ? out._all : null;
+    var off = typeof offset === "number" && offset > 0 ? Math.floor(offset) : 0;
+    if (!all) return out;
+    out.items = all.slice(off, off + MAX_EVENTS);
+    out.listed = all.length;
+    delete out.more_items;
+    if (off) out.offset = off;
+    if (off + MAX_EVENTS < all.length) { out.more_items = all.length - off - MAX_EVENTS; out.next_offset = off + MAX_EVENTS; }
     return out;
   }
   function capList(out, key, max) {
@@ -1933,7 +1954,7 @@
   var API = {
     VERSION: "1.3.0", layoutDocs: layoutDocs, OWN: OWN, SEED_NAMES: SEED_NAMES,
     normArgs: normArgs, budgetMonth: budgetMonth, timesheetMonth: timesheetMonth, stockMonth: stockMonth,
-    todoLists: todoLists, todoList: todoList, kanbanBoards: kanbanBoards, kanbanNameHits: kanbanNameHits, notesBooks: notesBooks,
+    pageItems: pageItems, todoLists: todoLists, todoList: todoList, kanbanBoards: kanbanBoards, kanbanNameHits: kanbanNameHits, notesBooks: notesBooks,
     bookmarksFolders: bookmarksFolders, contactsLabels: contactsLabels, shelfItems: shelfItems, libraryBooks: libraryBooks, automationsRules: automationsRules, recipesList: recipesList, studioShows: studioShows, calendarEvents: calendarEvents, crmPartner: crmPartner, crmContracts: crmContracts, formsSummary: formsSummary, baseTables: baseTables,
     mealsPlan: mealsPlan, travelTrips: travelTrips, plantsList: plantsList, garageVehicles: garageVehicles, habitsList: habitsList,
     scanpdfSigns: scanpdfSigns, transferHistory: transferHistory, whiteboardBoards: whiteboardBoards, agenda: agenda, preview: preview, addDays: addDays, lastDay: lastDay

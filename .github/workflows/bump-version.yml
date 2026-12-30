@@ -102,6 +102,16 @@ jobs:
         run: |
           node .github/scripts/stamp-assets.js
 
+      # The Greek welcome page, llms.txt and the What's new feeds are
+      # generated from the stamped files (tools/site-gen.js). Without
+      # this step el/welcome kept the old pickers.js?v after each sync
+      # and tests/site-gen.test.js went red on main until the next PR
+      # ran site-gen by hand (SITE-GEN-SYNC).
+      - name: Regenerate site files (site-gen)
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          node tools/site-gen.js
+
       - name: Check for changes
         if: steps.guard.outputs.skip != 'true'
         id: diff
