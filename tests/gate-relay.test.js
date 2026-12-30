@@ -851,6 +851,40 @@ test("a deletion nobody could answer on screen waits for a screen, it is not ref
   assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 0, "gone once a device decided it");
 });
 
+test("GATE-LBL-WORD: a labels change nobody answered waits for Approve and is not called a deletion (Koulaxizis 2026-12-27)", async () => {
+  // change_item on 2+ Notes pages with create_labels: the device asks, nobody answers (__held)
+  assert.equal(G.isLabelAsk("change_item", { refs: ["r1", "r2"], labels: ["a"] }), true);
+  assert.equal(G.isLabelAsk("change_item", { refs: ["r1"], labels: ["a"], create_labels: true }), true);
+  assert.equal(G.isLabelAsk("change_item", { refs: ["r1"], labels: ["a"] }), false, "one item, known labels: no question");
+  assert.equal(G.isLabelAsk("change_item", { refs: ["r1", "r2"], action: "delete" }), false, "a deletion stays a deletion");
+  assert.equal(G.isLabelAsk("change_item", { changes: [{ ref: "r1", labels: ["a"] }, { ref: "r2", label: "b" }] }), true);
+  assert.equal(G.isLabelAsk("kanban_add_board", { name: "x", labels: [{ name: "a" }] }), true);
+  const w = world();
+  await newGate(w);
+  const b = w.boxes.get(ID);
+  const K = crypto.randomBytes(32), KS = b64u(K);
+  const sock = { sent: [], __g: { th: hex(TOK), v: 1, at: 1 }, send(x) {
+    this.sent.push(x);
+    const q = JSON.parse(x);
+    if (q.q && q.n === "_key") setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: true, c: KS })), 1);
+    else if (q.q && q.n === "change_item") setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: false, c: "__held" })), 1);
+  }, close() {} };
+  b.socks.push(sock);
+  const t = await tokens(w);
+  const obj = { type: "object", properties: {} };
+  await b.st.storage.put("devtools", [{ name: "change_item", description: "c", inputSchema: obj, annotations: { readOnlyHint: false, destructiveHint: true } }]);
+  const r = (await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "change_item", arguments: { refs: ["r85148", "r85149"], labels: ["Πλανόδιο"], create_labels: true } } })).json()).result;
+  assert.equal(r.isError, false, r.content[0].text);
+  const out = JSON.parse(r.content[0].text);
+  assert.equal(out.queued, true);
+  assert.match(out.note, /labels change waits/);
+  assert.match(out.note, /It deletes nothing/);
+  assert.doesNotMatch(out.note, /deletion|owner's Delete/);
+  const rows = [...(await b.st.storage.list({ prefix: "q:" })).values()];
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].hd, 1, "marked as waiting for a screen");
+});
+
 test("GATE-SCREEN: Layout's work with nobody at a screen waits for one, live or closed (Chris 2026-11-19)", async () => {
   // «Τα εγκρίνω και τα 3»: a hidden tab or the background host answers __screen; orOS closed queues it from the copy
   const w = world();

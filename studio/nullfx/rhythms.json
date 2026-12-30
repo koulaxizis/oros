@@ -2667,6 +2667,154 @@
     "tumba": "X.....x..X..",
     "bongo_hi": "x..x.sx..s.."
    }
+  },
+  {
+   "id": "zagorisios",
+   "name": "Zagorisios",
+   "region": "Greece: Epirus (Zagori)",
+   "meter": "5/4",
+   "grouping": "5 quarter beats",
+   "steps": 20,
+   "steps_per_beat": 4,
+   "tempo": [
+    60,
+    90
+   ],
+   "confidence": "medium",
+   "sources": [
+    "http://www.greekfolkmusicanddance.com/bookdance.php",
+    "https://folkdancefootnotes.org/dance/a-real-folk-dance-what-is-it/1st-generation-dances/zagorisios-valle-zagorishte-zagori-greece-albania/"
+   ],
+   "note": "Men's dance of the Zagori villages; meter confirmed by two sources, the pattern is drafted by rule (beta, check by ear)",
+   "tracks": {
+    "davul": "X...s...x...s...s...",
+    "defi": "x.g.g.g.x.g.g.g.g.g."
+   },
+   "name_el": "Ζαγορίσιος",
+   "parts": {
+    "bass": "r.......l.......f...",
+    "strum": "D...U...d...U...U..."
+   },
+   "style": "epirus",
+   "fill": {
+    "davul": "X...s...x.x.ggggsssX",
+    "defi": "x.g.g.g.x.g.X......."
+   },
+   "ending": {
+    "davul": "X...s...x...X...X...",
+    "defi": "x.g.g.g.x.g.g......."
+   }
+  },
+  {
+   "id": "beratis",
+   "name": "Beratis",
+   "region": "Greece: Epirus",
+   "meter": "8/4",
+   "grouping": "3+2+3 (slow, quick, slow)",
+   "steps": 32,
+   "steps_per_beat": 4,
+   "tempo": [
+    50,
+    70
+   ],
+   "confidence": "medium",
+   "sources": [
+    "http://www.greekfolkmusicanddance.com/bookdance.php",
+    "https://folkdancemusings.blogspot.com/2015/10/beratis-greece.html"
+   ],
+   "note": "Slow, heavy men's dance, a relative of the Tsamiko; some Thessalian versions are in 2/4 or 7/8 (pattern drafted by rule, beta)",
+   "tracks": {
+    "davul": "X.......s...x...s...x.......s...",
+    "defi": "x...g...g...x...g...x...g...g..."
+   },
+   "name_el": "Μπεράτης",
+   "parts": {
+    "bass": "r...........l.......f...........",
+    "strum": "D.......U...d.......D.......U..."
+   },
+   "style": "epirus",
+   "fill": {
+    "davul": "X.......s...x...s...x.x.ggggsssX",
+    "defi": "x...g...g...x...g...x...X......."
+   },
+   "ending": {
+    "davul": "X.......s...x...s...X.......X...",
+    "defi": "x...g...g...x...g...x..........."
+   }
+  },
+  {
+   "id": "leventikos",
+   "name": "Leventikos",
+   "region": "Greece: Macedonia",
+   "meter": "12/8 (7/8 + 5/8)",
+   "grouping": "3+2+2+3+2",
+   "steps": 24,
+   "steps_per_beat": 4,
+   "tempo": [
+    80,
+    110
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Leventikos",
+    "http://www.greekfolkmusicanddance.com/bookdance.php"
+   ],
+   "note": "Steps slow-quick-quick-slow-quick; the beat lengths vary between villages (pattern drafted by rule, beta)",
+   "tracks": {
+    "davul": "X.....s...s...x.....s...",
+    "defi": "x.g.g.x.g.x.g.x.g.g.x.g."
+   },
+   "name_el": "Λεβέντικος",
+   "parts": {
+    "bass": "r.....l...f...r.....l...",
+    "strum": "D...U.d.U.d.U.D...U.d.U."
+   },
+   "style": "macedonia_brass",
+   "fill": {
+    "davul": "X.....s...s...x.x.ggsssX",
+    "defi": "x.g.g.x.g.x.g.x.g.X....."
+   },
+   "ending": {
+    "davul": "X.....s...s...X.....X...",
+    "defi": "x.g.g.x.g.x.g.x.g......."
+   }
+  },
+  {
+   "id": "mandilatos",
+   "name": "Mandilatos",
+   "region": "Greece: Thrace",
+   "meter": "7/8",
+   "grouping": "2+2+3",
+   "steps": 14,
+   "steps_per_beat": 4,
+   "tempo": [
+    100,
+    130
+   ],
+   "confidence": "medium",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Greek_dances",
+    "https://songlines.co.uk/review/thrace-the-paths-of-dionysus"
+   ],
+   "note": "Couples' wedding dance with a handkerchief; also given as 7/16 (pattern drafted by rule, beta)",
+   "tracks": {
+    "davul": "X...s...x...s.",
+    "defi": "x.g.x.g.x.g.g."
+   },
+   "name_el": "Μαντηλάτος",
+   "parts": {
+    "bass": "r...f...l.....",
+    "strum": "D.U.d.U.D...U."
+   },
+   "style": "thrace",
+   "fill": {
+    "davul": "X...s...x.ggsX",
+    "defi": "x.g.x.g.X....."
+   },
+   "ending": {
+    "davul": "X...s...X...X.",
+    "defi": "x.g.x.g.x....."
+   }
   }
  ]
 }

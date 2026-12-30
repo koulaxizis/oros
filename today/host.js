@@ -473,6 +473,61 @@
     try { if (window.orosMonitor && typeof window.orosMonitor.onChange === "function") return window.orosMonitor.onChange(fn); } catch (x) {}
     return function () {};
   }
+  // BR-TODAY-90 (Chris 2026-12-27, «the Dashboard keeps up with the new
+  // features»): the Automations runs of the last 7 days on this device,
+  // from the same list the Automations app's Recent and orOS Gate's
+  // app_summary automations read (orosAutomations.log, the last 50 runs
+  // here). Per day: runs and the ones that went wrong; the wrong ones
+  // with their rule's name (none during Sensitive work), what came of
+  // it and when; rules on and in all. Never what a step said.
+  // → null without Automations.
+  var AUTO_FAIL = { skip: 1, outErr: 1, moveErr: 1, sumBad: 1, oldBridge: 1 };
+  var AUTO_LOG_MAX = 50;
+  function autoRuns() {
+    var H = root.orosAutomations, C = root.OrosAutoCore, log = [], rules = [], byId = {};
+    if (!H || typeof H.log !== "function") return null;
+    try { log = H.log(); } catch (x) { return null; }
+    if (!Array.isArray(log)) log = [];
+    try { var d = readJSON("oros-automations-data"); rules = C && typeof C.normalize === "function" ? C.normalize(d).rules : []; } catch (x) { rules = []; }
+    if (!Array.isArray(rules)) rules = [];
+    rules.forEach(function (r) { if (r && typeof r.id === "string") byId[r.id] = r; });
+    var hide = strictOn(), now = Date.now(), today = A.ymdOf(new Date(now)), from = A.addDays(today, -6), days = [], at = {};
+    for (var i = 0; i < 7; i++) { var dd = A.addDays(from, i); at[dd] = i; days.push({ d: dd, n: 0, f: 0 }); }
+    var fails = [], runs = 0, oldest = 0;
+    log.forEach(function (x) {
+      if (!x || typeof x.r !== "string" || typeof x.at !== "number" || typeof x.w !== "string") return;
+      var t = typeof x.t === "number" ? x.t : x.at, day = A.ymdOf(new Date(t));
+      oldest = t;
+      if (!Object.prototype.hasOwnProperty.call(at, day)) return;
+      var bad = AUTO_FAIL[x.w] === 1, slot = days[at[day]];
+      slot.n++; runs++;
+      if (!bad) return;
+      slot.f++;
+      var r = byId[x.r];
+      fails.push({ r: r ? x.r.slice(0, 40) : "", n: hide ? "" : String(r ? r.name || "" : x.n || "").slice(0, 80), w: x.w, t: t });
+    });
+    return { on: rules.filter(function (r) { return r && r.on; }).length, total: rules.length, runs: runs, fail: fails.length,
+             days: days, fails: fails.slice(0, 20), full: log.length >= AUTO_LOG_MAX && !!oldest && A.ymdOf(new Date(oldest)) >= from, strict: hide };
+  }
+  // BR-TODAY-90: the notification inbox in the groups it shows since
+  // NOTIF-GRP (orosNotifs.groups: by app, or by program name), unread
+  // first; names and counts only, never a notice's text. null without it.
+  function notifGroups() {
+    var N = root.orosNotifs, g = null;
+    if (!N || typeof N.groups !== "function") return null;
+    try { g = N.groups(); } catch (x) { return null; }
+    if (!Array.isArray(g)) return null;
+    var out = g.filter(function (x) { return x && typeof x.key === "string" && typeof x.n === "number" && x.n > 0; }).map(function (x) {
+      return { key: x.key.slice(0, 90), label: String(x.label || "").slice(0, 60), n: Math.floor(x.n), unread: typeof x.unread === "number" && x.unread > 0 ? Math.floor(x.unread) : 0,
+               last: typeof x.last === "number" ? x.last : 0 };
+    });
+    out.sort(function (a, b) { return (b.unread > 0) - (a.unread > 0) || b.last - a.last; });
+    return out.slice(0, 30);
+  }
+  function openNotifs(key) {
+    var N = root.orosNotifs;
+    try { if (N && typeof N.openPanel === "function") N.openPanel(typeof key === "string" ? key : ""); } catch (x) {}
+  }
   // Πίνακας proposal 22 (BR-TODAY-80): Stock's consignment shops
   // (provider consign(ctx)), or null when Stock is off.
   function consign() {
@@ -1154,6 +1209,9 @@
     syncInfo: syncInfo,
     onSync: onSync,
     gateChanges: gateChanges,
+    autoRuns: autoRuns,           // BR-TODAY-90
+    notifGroups: notifGroups,     // BR-TODAY-90
+    openNotifs: openNotifs,       // BR-TODAY-90
     consign: consign,
     mailClients: mailClients,
     newsPulse: newsPulse,
