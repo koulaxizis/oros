@@ -17231,3 +17231,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.57.00 — Studio Pocket: chords with NULL Changes, effect knobs (POCKET-1 C1-C2, P3) (#1741)
 - **Changes:** POCKET-1 C1–C2 + P3 (Chris 2026-12-23 «Προχώρα, C1–C3»): Keys `Notes | Chords`, NULL Changes run on the page one 128-frame block at a time (no worklet, PHONE-1); `pk.cg` voicings, chord lane and lead per pattern as MIDI clips on three own tracks; read back leaves chords/bass changed in full Studio (`cg.x`) until "Use Pocket's chords again". Knobs = `dj_filter`, `saturation`, `delay`, `reverb` in Pocket-owned slots (`fpk…`) at the end of the drum chain, heard via OfflineAudioContext + `NULLRender` worker loop. C3 needs no code (NULL Changes is a Studio MIDI effect since 4.8). `pocketcore.js` 1.3.0, `pocket.js` 1.1.0.
 - **Not tested:** a real phone (sound, timing, render speed), Safari/iPhone, Dropbox sync of `pk.cg`.
+
+### 2026-12-30 — orOS 11.57.01 — Add-on: update notice names only a downloadable version, popup shows the installed one (ADDON-REL) (#1742)
+- **Changes:** ADDON-REL: add-on 2.6.1 names a newer version only when the `browser-addon` GitHub release title says it (no answer = no notice), checks on `runtime.onInstalled`, popup shows the installed version. PRIVACY.md, README, Bible IV + IX.
+- **Not tested:** real Brave, Firefox, the live GitHub API from inside the add-on.
