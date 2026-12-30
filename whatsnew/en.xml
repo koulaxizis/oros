@@ -16,6 +16,20 @@
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the Village is a look of the Dashboard.&lt;/b&gt; Switch with View in Settings or the 🏘 button: the same cards, drawn as a village with buildings, seasons, the square's clock and your business wing.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
     <item>
+      <title>orOS 11.50.00: orOS Studio as an app of its own</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.50.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Studio as an app of its own.&lt;/b&gt; orOS Studio is now an app of its own on Android (APK and F-Droid) and can be installed on its own elsewhere: it opens in Pocket on phones, with icon shortcuts Pocket and New song.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.49.00: Monthly ideas of December</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.49.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Monthly ideas of December.&lt;/b&gt; To-Do: one date for every selected task, with Undo. Calendar: a default length and a break for new events. Photo Lab: Reduce noise for ordinary photos. Writer: numbered captions, cross-references and a list of figures, also in .docx. QR: Connect to a scanned Wi‑Fi on orOS USB. Settings: «No AI» hides every AI button on all your devices.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.48.00: Dashboard: financial plan and the business wing</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.48.00</guid>
@@ -203,20 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.29.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Cloudflare Workers AI in the Assistant.&lt;/b&gt; A new free service on your own Cloudflare account, with a free daily allowance: put your &lt;code&gt;Cloudflare account ID&lt;/code&gt; and a token that can only use Workers AI, and pick a model (Mistral Small 3.1 by default). Cloudflare answers no web page, so each message goes through your orOS relay, which passes it on and keeps nothing; with Sensitive work on it isn't used. It can do routines too, for things that aren't private. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.28.00: Quick jobs in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.28.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Quick jobs in the Assistant.&lt;/b&gt; A new conversation offers one-tap jobs: &lt;code&gt;Empty my head&lt;/code&gt; (write what is on your mind and get tasks, events, notes and expenses on one card), &lt;code&gt;Ready for the meeting&lt;/code&gt;, &lt;code&gt;Plan my week&lt;/code&gt; (blocks of time around your events, offered as Calendar events), &lt;code&gt;What can I cook?&lt;/code&gt; (from your recipes and what in the pantry is nearest its date) and &lt;code&gt;Receipt → expense&lt;/code&gt; (a photo or PDF, checked against Budget's bank lines first). Nothing is saved before you confirm. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.27.00: Ready-made routines in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.27.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ready-made routines in the Assistant.&lt;/b&gt; Twenty-four routines are already in Routines, switched off until you turn one on: a morning briefing, the end of the day, a weekly review, renewals, spending, who owes you, receipts, meals, birthdays, news, home, trips, an orOS check-up, sales, your month's pattern, a meeting coming up, a sound job in two days, hours not invoiced, a pack for the accountant, publishing, signatures, form answers, work standing still and a newsletter coming up. Change, delete or add whatever you like; &lt;code&gt;From a template&lt;/code&gt; brings one back. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Only when there is something to do.&lt;/b&gt; A routine can look at your data on the device first, without AI, and skip the run when nothing matches (no meeting in the next hour, no event with your label), so it uses no tokens. A routine can also notify you only when something needs you, and a month routine can run only in some months.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Which AI does the routines.&lt;/b&gt; Choose for all routines: the Assistant's own choice, only your own devices and free services, or one service (paid ones with your own key); a routine can still pick its own.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

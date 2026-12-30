@@ -6,6 +6,12 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 11.51.00
 - **Dashboard: the Village is a look of the Dashboard.** Switch with View in Settings or the 🏘 button: the same cards, drawn as a village with buildings, seasons, the square's clock and your business wing.
 
+## Version 11.50.00
+- **orOS Studio as an app of its own.** orOS Studio is now an app of its own on Android (APK and F-Droid) and can be installed on its own elsewhere: it opens in Pocket on phones, with icon shortcuts Pocket and New song.
+
+## Version 11.49.00
+- **Monthly ideas of December.** To-Do: one date for every selected task, with Undo. Calendar: a default length and a break for new events. Photo Lab: Reduce noise for ordinary photos. Writer: numbered captions, cross-references and a list of figures, also in .docx. QR: Connect to a scanned Wi‑Fi on orOS USB. Settings: «No AI» hides every AI button on all your devices.
+
 ## Version 11.48.00
 - **Dashboard: financial plan and the business wing.** Financial plan shows the plan the Γλαρόλυκοι finance routines keep (open and overdue deadlines, figures, debts, plans, analyses; amounts follow Hide amounts); the Γλαρόλυκοι wing shows their press, announcements, today's posts and products.
 

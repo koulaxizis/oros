@@ -26,7 +26,7 @@
     theme: "all", skin: "all", icons: "all", wallpaper: "all", pet: "all", seasonal: "all", me: "all", greet: "device", tips: "device", zoom: "computers", wpaccent: "computers", menuicon: "computers", gamemode: "device",
     notifications: "all", relay: "all", syncInterval: "all", autoexport: "all", lang: "all", menu: "all",
     aiquota: "all", folder: "device", search: "device", passphrase: "device", dock: "computers", files: "device",
-    fopen: "all", keys: "all", multitask: "device", continue: "device", pcfiles: "device", clip: "device", read: "device", textrepl: "all", a11y: "device", lock: "device", sensitive: "device", osk: "device", widgets: "computers", smartbar: "computers", night: "device", screentime: "device", backupenc: "device", caldav: "device", gate: "device", helper: "all",
+    fopen: "all", keys: "all", multitask: "device", continue: "device", pcfiles: "device", clip: "device", read: "device", textrepl: "all", a11y: "device", lock: "device", sensitive: "device", osk: "device", widgets: "computers", smartbar: "computers", night: "device", screentime: "device", backupenc: "device", caldav: "device", gate: "device", helper: "all", noai: "all",
     // LOOK-1: shared between computers (the shell's "look" slice); "This device" on a phone or with the switch off
     uisounds: "computers", "sb-island": "computers", look: "computers", glass: "computers"
   };
@@ -163,6 +163,7 @@
     ["solo", "solo", "so.apps"],
     ["solo-updates", "solo", "so.upd"],
     ["services", "services", "v.add"],
+    ["noai", "services", "na.switch", "na.title"],            // NOAI-1
     ["helper", "services", "hp.title"],
     ["relay", "services", "rl.field", "rl.title"],
     ["aiusage", "services", "aiu.iv", "aiu.title"],          // AIQ-1
@@ -622,6 +623,10 @@
       "n.phone.exact": "Android may ring them a few minutes late. Allow alarms for exact times.",
       "hp.title": "Who helps with your data",
       "aic.title": "Assistant and Claude",
+      "na.title": "No AI",
+      "na.switch": "Hide every AI button",
+      "na.hint": "On, the AI leaves every app: the Assistant leaves the menu and the Dock, “Ask the AI to…” leaves the menus, and the AI buttons of the apps go (Reader's digest and summary, Atelier's AI, Photo Lab's AI picture, fill and expand, Writer's automatic description, the dashboard's questions). Tools that work on this device without making text or pictures stay: background removal, smart select, text recognition, enlarging. Nothing is deleted, and off brings everything back. The choice reaches all your devices.",
+      "na.on": "AI is hidden in every app.",
       "more.opts": "More options",
       "hp.hint": "Choose who may work with your orOS data: the Assistant here in orOS, Claude through orOS Gate (on claude.ai and in Claude desktop), or both. The choice reaches all your devices.",
       "hp.both": "Both",
@@ -2084,6 +2089,7 @@
       "w.gate-wait": "claude gate approvals approve questions waiting pending folder requests deletions inbox",
       "w.claude": "claude anthropic ai assistant desktop app download install chat",
       "w.helper": "assistant claude ai helper both only gate who data choose",
+      "w.noai": "no ai off hide artificial intelligence assistant ask buttons disable without",
       "w.relay": "relay worker cloudflare proxy own shared address mail feeds gate server",
       "w.aiusage": "ai usage limits left quota claude api cloudflare groq neurons cost budget refresh widget",
       "w.hc": "health steps sleep android",
@@ -2537,6 +2543,10 @@
       "n.phone.exact": "Το Android μπορεί να τις χτυπήσει λίγα λεπτά αργότερα. Επίτρεψε τα ξυπνητήρια για ακριβή ώρα.",
       "hp.title": "Ποιος βοηθά με τα δεδομένα σου",
       "aic.title": "Βοηθός και Claude",
+      "na.title": "Χωρίς AI",
+      "na.switch": "Απόκρυψη όλων των κουμπιών AI",
+      "na.hint": "Όταν είναι ανοιχτό, η τεχνητή νοημοσύνη φεύγει από όλες τις εφαρμογές: ο Βοηθός φεύγει από το μενού και το Dock, το «Ζήτα από το AI να…» φεύγει από τα μενού και φεύγουν τα κουμπιά AI των εφαρμογών (η σύνοψη και η περίληψη του Reader, το AI του Atelier, η εικόνα AI, το γέμισμα και η επέκταση του Photo Lab, η αυτόματη περιγραφή του Writer, οι ερωτήσεις του Πίνακα). Μένουν τα εργαλεία που δουλεύουν σε αυτή τη συσκευή χωρίς να φτιάχνουν κείμενο ή εικόνες: αφαίρεση φόντου, έξυπνη επιλογή, αναγνώριση κειμένου, μεγέθυνση. Δεν σβήνεται τίποτα, και όταν το κλείσεις όλα επιστρέφουν. Η επιλογή φτάνει σε όλες τις συσκευές σου.",
+      "na.on": "Η τεχνητή νοημοσύνη είναι κρυμμένη σε όλες τις εφαρμογές.",
       "more.opts": "Περισσότερες επιλογές",
       "hp.hint": "Διάλεξε ποιος μπορεί να δουλεύει με τα δεδομένα σου στο orOS: ο Βοηθός εδώ στο orOS, ο Claude μέσω του orOS Gate (στο claude.ai και στο Claude desktop), ή και οι δύο. Η επιλογή φτάνει σε όλες τις συσκευές σου.",
       "hp.both": "Και οι δύο",
@@ -3998,6 +4008,7 @@
       "w.gate-wait": "claude gate εγκρίσεις έγκριση ερωτήσεις εκκρεμείς αναμονή φάκελοι διαγραφές approvals",
       "w.claude": "claude anthropic τεχνητή νοημοσύνη βοηθός εφαρμογή desktop λήψη εγκατάσταση συνομιλία",
       "w.helper": "βοηθός claude τεχνητή νοημοσύνη και οι δύο μόνο gate ποιος δεδομένα επιλογή",
+      "w.noai": "χωρίς ai τεχνητή νοημοσύνη απόκρυψη κλείσιμο βοηθός ρώτα κουμπιά",
       "w.relay": "relay worker cloudflare διακομιστής μεσολάβησης δικός κοινός διεύθυνση mail ροές gate",
       "w.aiusage": "χρήση ai όρια υπόλοιπο claude api cloudflare groq neurons κόστος μηνιαίο όριο ανανέωση widget",
       "w.hc": "υγεία βήματα ύπνος android",
