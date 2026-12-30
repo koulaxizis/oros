@@ -175,6 +175,17 @@
       "menu.select":    "Select",
       "sel.count":      "{n} selected",
       "sel.act":        "Priority / Move…",
+      "sel.date":       "Date…",
+      "seld.today":     "Today",
+      "seld.tomorrow":  "Tomorrow",
+      "seld.d3":        "In 3 days",
+      "seld.w1":        "In a week",
+      "seld.m1":        "In a month",
+      "seld.pick":      "Pick a date…",
+      "seld.none":      "No date",
+      "seld.set":       "Set",
+      "toast.dated":    "Date changed on {n} tasks",
+      "toast.dated1":   "Date changed",
       "toast.moved":    "Moved to {list}",
       "toast.movedN":   "{n} tasks moved to {list}",
       "toast.addedTo":  "Added to {list}",
@@ -369,6 +380,17 @@
       "menu.select":    "Επιλογή",
       "sel.count":      "Επιλεγμένες: {n}",
       "sel.act":        "Προτεραιότητα / Μετακίνηση…",
+      "sel.date":       "Ημερομηνία…",
+      "seld.today":     "Σήμερα",
+      "seld.tomorrow":  "Αύριο",
+      "seld.d3":        "Σε 3 μέρες",
+      "seld.w1":        "Σε μία εβδομάδα",
+      "seld.m1":        "Σε έναν μήνα",
+      "seld.pick":      "Επιλογή ημερομηνίας…",
+      "seld.none":      "Χωρίς ημερομηνία",
+      "seld.set":       "Ορισμός",
+      "toast.dated":    "Άλλαξε η ημερομηνία σε {n} εργασίες",
+      "toast.dated1":   "Άλλαξε η ημερομηνία",
       "toast.moved":    "Μετακινήθηκε στη λίστα «{list}»",
       "toast.movedN":   "{n} εργασίες μετακινήθηκαν στη λίστα «{list}»",
       "toast.addedTo":  "Προστέθηκε στη λίστα «{list}»",
@@ -3088,6 +3110,95 @@
     li.addEventListener("pointercancel", cancel);
   }
 
+  // TD-BDATE (monthly idea 12-27): one due date for every selected
+  // task, with one Undo that puts back each task's own earlier date.
+  // Only the "due" field is stamped, so a sync merges it like an edit
+  // in the task dialog.
+  function shiftISO(days, months) {
+    var d = isoToDate(todayISO());
+    if (months) {
+      var day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + months);
+      var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, last));
+    }
+    if (days) d.setDate(d.getDate() + days);
+    return dateToISO(d);
+  }
+  function setDueMany(pairs, iso) {
+    var back = [];
+    iso = iso || "";
+    pairs.forEach(function (p) {
+      var was = p.item.due || "";
+      if (was === iso) return;
+      back.push({ id: p.item.id, due: was });
+      if (iso) p.item.due = iso; else delete p.item.due;
+      touchField(p.item, "due");
+    });
+    if (!back.length) return 0;
+    save(); scheduleRender();
+    undoSnapshot = null;
+    undoFn = function () {
+      back.forEach(function (b) {
+        var hit = findItem(b.id);
+        if (!hit) return;
+        if (b.due) hit.item.due = b.due; else delete hit.item.due;
+        touchField(hit.item, "due");
+      });
+      save(); renderAll();
+      showToast(t("toast.undone"), false);
+    };
+    undoViewList = view.activeList;
+    showToast(back.length === 1 ? t("toast.dated1") : t("toast.dated").replace("{n}", back.length), true);
+    return back.length;
+  }
+  function openDateMenu(x, y, get) {
+    closeMenu();
+    var m = document.createElement("div");
+    m.id = "row-menu";
+    m.setAttribute("role", "menu");
+    var body = document.createElement("div");
+    body.className = "rm-body";
+    m.appendChild(body);
+    function apply(iso) {
+      var pairs = get();
+      closeMenu();
+      setDueMany(pairs, iso);
+      endSelection();
+    }
+    [["seld.today", 0, 0], ["seld.tomorrow", 1, 0], ["seld.d3", 3, 0], ["seld.w1", 7, 0], ["seld.m1", 0, 1]].forEach(function (o) {
+      menuButton(body, t(o[0]), null, function () { apply(shiftISO(o[1], o[2])); });
+    });
+    menuButton(body, t("seld.pick"), null, function () {
+      body.innerHTML = "";
+      var row = document.createElement("div");
+      row.className = "rm-date";
+      var inp = document.createElement("input");
+      inp.type = "date";
+      inp.value = todayISO();
+      inp.setAttribute("aria-label", t("seld.pick"));
+      var ok = document.createElement("button");
+      ok.type = "button";
+      ok.className = "rm-item";
+      ok.textContent = t("seld.set");
+      ok.addEventListener("click", function () { if (/^\d{4}-\d{2}-\d{2}$/.test(inp.value)) apply(inp.value); });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ok.click(); } });
+      row.appendChild(inp);
+      row.appendChild(ok);
+      body.appendChild(row);
+      inp.focus();
+    });
+    menuButton(body, t("seld.none"), null, function () { apply(""); });
+    document.body.appendChild(m);
+    var w = m.offsetWidth, h = m.offsetHeight;
+    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    m.style.left = Math.max(8, Math.min(x, vw - w - 8)) + "px";
+    m.style.top = Math.max(8, Math.min(y - h, vh - h - 8)) + "px";
+    var first = m.querySelector("button");
+    if (first) first.focus();
+  }
+
   function closeMenu() {
     var m = $("row-menu");
     if (m) m.remove();
@@ -4180,6 +4291,10 @@
     $("sel-move").addEventListener("click", function () {
       var r = this.getBoundingClientRect();
       openRowMenu(r.left, r.top - 8, null, null, selectedPairs);
+    });
+    $("sel-date").addEventListener("click", function () {
+      var r = this.getBoundingClientRect();
+      openDateMenu(r.left, r.top - 8, selectedPairs);
     });
     $("sel-cancel").addEventListener("click", endSelection);
     $("f-sub-add").addEventListener("click", function () { addSub(); $("f-sub-new").focus(); });

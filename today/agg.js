@@ -492,7 +492,13 @@
     // only once one exists, so older slices keep their exact bytes.
     var att = normMap(raw.att, ATT_MAX, 200, attEntry);
     var mute = normMap(raw.mute, MUTE_MAX, 80, function (v) { return v === 1 ? 1 : null; });
-    if (eve.m > 0 || names.m > 0 || night.m > 0 || feed.m > 0 || btns.m > 0 || goals.m > 0 || Object.keys(att).length || Object.keys(mute).length) {
+    // `om` / `vk` (BR-TODAY-96): the office queue's marks (done, snooze)
+    // and the Village look's settings follow the person to every device;
+    // kept only once one exists.
+    var om = normMap(raw.om, OM_MAX, 120, omEntry);
+    var vk = normMap(raw.vk, VK_MAX, 40, vkValue);
+    if (eve.m > 0 || names.m > 0 || night.m > 0 || feed.m > 0 || btns.m > 0 || goals.m > 0 || Object.keys(att).length || Object.keys(mute).length ||
+        Object.keys(om).length || Object.keys(vk).length) {
       var o = { ver: out.ver, on: out.on, hour: out.hour, absorb: out.absorb };
       if (eve.m > 0) o.eve = eve;
       if (names.m > 0) o.names = names;
@@ -502,6 +508,8 @@
       if (goals.m > 0) o.goals = { v: goals.v.map(function (g) { var x = { k: g.k, p: g.p, t: g.t }; if (g.k === "habit") x.h = g.h; return x; }), m: goals.m };
       if (Object.keys(att).length) o.att = att;
       if (Object.keys(mute).length) o.mute = mute;
+      if (Object.keys(om).length) o.om = om;
+      if (Object.keys(vk).length) o.vk = vk;
       o.apps = apps;
       out = o;
     }
@@ -589,6 +597,90 @@
     d.att = att; d.mute = mu;
     return normData(d);
   }
+  // ---------- The office marks and the Village settings (BR-TODAY-96) ----------
+  // om: { key: { v: {d?, s?} | 0, m } }  d = the office file's stamp the
+  //     item was done at, s = snoozed until (ms); 0 = taken back.
+  // vk: { name: { v: value | 0, m } }  a Village setting: a boolean, a
+  //     number, a string ≤ 200, or ≤ 60 strings ≤ 80 each; 0 = unset.
+  // Each key on its own: newest m wins (as att above).
+  var OM_MAX = 300, VK_MAX = 60, OM_DAYS = 60;
+  function okMs(v) { return typeof v === "number" && isFinite(v) && v > 0 && v <= 8.64e15 ? Math.floor(v) : 0; }
+  function omEntry(e) {
+    if (!isObj(e)) return null;
+    var x = {};
+    if (okMs(e.d)) x.d = okMs(e.d);
+    if (okMs(e.s)) x.s = okMs(e.s);
+    return x.d || x.s ? x : null;
+  }
+  function vkText(v, n) { return typeof v === "string" && v.length <= n && !/[\u0000-\u001f\u007f\u2028\u2029]/.test(v); }
+  function vkValue(v) {
+    if (v === true || v === false) return v;
+    if (typeof v === "number") return isFinite(v) && Math.abs(v) <= 1e12 ? v : null;
+    if (typeof v === "string") return v !== "" && vkText(v, 200) ? v : null;
+    if (Array.isArray(v)) return v.length <= 60 && v.every(function (x) { return vkText(x, 80); }) ? v.slice() : null;
+    return null;
+  }
+  // → { done: {key: d}, snooze: {key: s} } as office.js keeps them.
+  function marksOf(data) {
+    var d = normData(data), out = { done: {}, snooze: {} };
+    Object.keys(d.om || {}).forEach(function (k) {
+      var v = d.om[k].v;
+      if (!v) return;
+      if (v.d) out.done[k] = v.d;
+      if (v.s) out.snooze[k] = v.s;
+    });
+    return out;
+  }
+  // The whole new marks → only the keys that changed are stamped; a
+  // snooze that ended is left as it is (no device writes it away).
+  function setMarks(data, marks, now) {
+    var d = normData(data), m = Math.max(okStamp(now), 1), lim = m - OM_DAYS * 86400000;
+    var om = mergeMap(d.om, {}), changed = false, want = {};
+    marks = isObj(marks) ? marks : {};
+    function stamp(cur) { return cur ? Math.max(m, cur.m + 1) : m; }
+    ["done", "snooze"].forEach(function (f) {
+      var src = isObj(marks[f]) ? marks[f] : {};
+      Object.keys(src).forEach(function (k) {
+        if (k.length > 120 || !okMs(src[k]) || (f === "snooze" && src[k] <= m)) return;
+        (want[k] = want[k] || {})[f === "done" ? "d" : "s"] = okMs(src[k]);
+      });
+    });
+    Object.keys(want).forEach(function (k) {
+      var cur = om[k];
+      if (cur && cur.v && JSON.stringify(cur.v) === JSON.stringify(want[k])) return;
+      // a snooze that ended elsewhere is not brought back by an old copy
+      om[k] = { v: want[k], m: stamp(cur) }; changed = true;
+    });
+    Object.keys(om).forEach(function (k) {
+      var cur = om[k];
+      if (!cur.v || has(want, k) || cur.m < lim) return;
+      if (!cur.v.d && cur.v.s && cur.v.s <= m) return;     // ended by itself
+      om[k] = { v: 0, m: stamp(cur) }; changed = true;
+    });
+    if (!changed) return d;
+    Object.keys(om).forEach(function (k) { if (om[k].m < lim) delete om[k]; });
+    d.om = om;
+    return normData(d);
+  }
+  function vkOf(data) {
+    var d = normData(data), out = {};
+    Object.keys(d.vk || {}).forEach(function (k) { if (d.vk[k].v !== 0) out[k] = d.vk[k].v; });
+    return out;
+  }
+  // Some Village settings changed: { name: value | null (unset) }.
+  function setVk(data, patch, now) {
+    var d = normData(data), m = Math.max(okStamp(now), 1), vk = mergeMap(d.vk, {}), changed = false;
+    Object.keys(isObj(patch) ? patch : {}).forEach(function (k) {
+      if (!k || k.length > 40) return;
+      var cur = vk[k], v = patch[k] === null ? 0 : vkValue(patch[k]);
+      if (v === null) return;
+      if (cur ? JSON.stringify(cur.v) === JSON.stringify(v) : v === 0) return;
+      vk[k] = { v: v, m: cur ? Math.max(m, cur.m + 1) : m }; changed = true;
+    });
+    if (!changed) return d;
+    d.vk = vk;
+    return normData(d);
+  }
   function better(a, b) {
     if (a.m !== b.m) return a.m > b.m ? a : b;
     return JSON.stringify(a.v) >= JSON.stringify(b.v) ? a : b;
@@ -609,7 +701,7 @@
                       night: better(a.night || no, b.night || no), feed: better(a.feed || empty, b.feed || empty),
                       btns: better(a.btns || { v: [], m: 0 }, b.btns || { v: [], m: 0 }),
                       goals: better(a.goals || { v: [], m: 0 }, b.goals || { v: [], m: 0 }), att: mergeMap(a.att, b.att),
-                      mute: mergeMap(a.mute, b.mute), apps: apps });
+                      mute: mergeMap(a.mute, b.mute), om: mergeMap(a.om, b.om), vk: mergeMap(a.vk, b.vk), apps: apps });
   }
   // One real change, stamped at the change (R27). Same value → same data.
   function setField(data, name, value, now, appId) {
@@ -706,7 +798,7 @@
     ymdOf: ymdOf, isYmd: isYmd, addDays: addDays, diff: diff,
     ACTS: ACTS, cleanRow: cleanRow, cleanAct: cleanAct, collectFacts: collectFacts, group: group, trim: trim, counts: counts, worthNotice: worthNotice,
     namesOf: namesOf, nightOf: nightOf, feedOf: feedOf, btnsOf: btnsOf, BTN_MAX: BTN_MAX, goalsOf: goalsOf, GOAL_MAX: GOAL_MAX, noticeText: noticeText, tomorrowRows: tomorrowRows, eveText: eveText, NOTICE_NAMES: NOTICE_NAMES, run: run,
-    normData: normData, merge: merge, setField: setField, attnOf: attnOf, setAttn: setAttn, ATT_MAX: ATT_MAX, eveOf: eveOf, appOn: appOn, appOnDefault: appOnDefault,
+    normData: normData, merge: merge, setField: setField, attnOf: attnOf, setAttn: setAttn, ATT_MAX: ATT_MAX, marksOf: marksOf, setMarks: setMarks, vkOf: vkOf, setVk: setVk, OM_MAX: OM_MAX, eveOf: eveOf, appOn: appOn, appOnDefault: appOnDefault,
     decide: decide, settled: settled, askText: askText, todayFiles: todayFiles
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

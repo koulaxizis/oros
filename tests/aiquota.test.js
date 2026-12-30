@@ -220,6 +220,26 @@ test("wiring: slice, widget, bar card, settings and strings in EN/EL", () => {
                    "aiu.model", "aiu.model.hint", "aiu.cap", "aiu.cap.hint", "aiu.save", "aiu.saved", "aiu.err.model", "aiu.err.cap", "aiu.err.save"]) {
     assert.strictEqual(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
   }
+  // wave 4: the Claude Code set-up button (every state the launcher can answer)
+  const ss = read("settings/settings.js");
+  assert.match(ss, /"\/__oros\/ai-usage\/claude\/setup"/);
+  assert.match(ss, /aiuClaudeBlock\(c\);/);
+  for (const k of ["title", "notPc", "checking", "ours", "added", "none", "other", "old", "error", "network", "add", "retry"]) {
+    assert.strictEqual(core.split('"aiu.cc.' + k + '":').length - 1, 2, "aiu.cc." + k + " in EN and EL");
+  }
+});
+
+// Wave 4: the set-up asks once, writes only on the button, and maps answers.
+test("Claude Code set-up: GET once on show, POST only from the button, odd answers are errors", async () => {
+  const src = read("settings/settings.js");
+  const blk = src.slice(src.indexOf("function aiuClaudeSetup"), src.indexOf("function secAiUse"));
+  assert.match(blk, /method: write \? "POST" : "GET"/);
+  assert.match(blk, /"X-Oros-AI": "1"/);
+  assert.match(blk, /aiuClaudeSetup\(false\)/, "showing the card only reads");
+  assert.match(blk, /aiuClaudeSetup\(st === "none"\)/, "only a missing status line is written");
+  assert.match(blk, /r\.status === 404\) return \{ state: "old" \}/);
+  assert.match(blk, /AIU_CC\[j\.state\] \? j\.state : "error"/);
+  assert.ok(!/innerHTML/.test(blk), "textContent only");
 });
 
 // Wave 2: the relay's "cfai" row (relay/ext.js), the same rules as links.
