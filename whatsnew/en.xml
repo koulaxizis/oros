@@ -16,6 +16,34 @@
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: every notice opens when you tap it.&lt;/b&gt; Notices of rules that follow something happening (a webhook, a notice, Kanban, a file, mail) now open their run; any other notice opens Automations. Claude can rename, switch on or off and delete your rules through orOS Gate, never turning on a rule that acts outward without you.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
     <item>
+      <title>orOS 11.50.00: orOS Studio as an app of its own</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.50.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Studio as an app of its own.&lt;/b&gt; orOS Studio is now an app of its own on Android (APK and F-Droid) and can be installed on its own elsewhere: it opens in Pocket on phones, with icon shortcuts Pocket and New song.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.49.00: Monthly ideas of December</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.49.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Monthly ideas of December.&lt;/b&gt; To-Do: one date for every selected task, with Undo. Calendar: a default length and a break for new events. Photo Lab: Reduce noise for ordinary photos. Writer: numbered captions, cross-references and a list of figures, also in .docx. QR: Connect to a scanned Wi‑Fi on orOS USB. Settings: «No AI» hides every AI button on all your devices.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.48.00: Dashboard: financial plan and the business wing</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.48.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: financial plan and the business wing.&lt;/b&gt; Financial plan shows the plan the Γλαρόλυκοι finance routines keep (open and overdue deadlines, figures, debts, plans, analyses; amounts follow Hide amounts); the Γλαρόλυκοι wing shows their press, announcements, today's posts and products.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.47.00: Dashboard: morning news, quiet hours and the Village view</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.47.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: morning news, quiet hours and the Village view.&lt;/b&gt; Morning news once a day outside your quiet hours, with what is new since your last visit glowing in the queue; quiet hours and 🍃 stillness in Settings; a Village view you can switch to from the header; Claude threads open on half of the screen beside orOS, also when the Village asks.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.46.00: Assistant: Routines in your language, with search</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.46.00</guid>
@@ -189,34 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.29.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Cloudflare Workers AI in the Assistant.&lt;/b&gt; A new free service on your own Cloudflare account, with a free daily allowance: put your &lt;code&gt;Cloudflare account ID&lt;/code&gt; and a token that can only use Workers AI, and pick a model (Mistral Small 3.1 by default). Cloudflare answers no web page, so each message goes through your orOS relay, which passes it on and keeps nothing; with Sensitive work on it isn't used. It can do routines too, for things that aren't private. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.28.00: Quick jobs in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.28.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Quick jobs in the Assistant.&lt;/b&gt; A new conversation offers one-tap jobs: &lt;code&gt;Empty my head&lt;/code&gt; (write what is on your mind and get tasks, events, notes and expenses on one card), &lt;code&gt;Ready for the meeting&lt;/code&gt;, &lt;code&gt;Plan my week&lt;/code&gt; (blocks of time around your events, offered as Calendar events), &lt;code&gt;What can I cook?&lt;/code&gt; (from your recipes and what in the pantry is nearest its date) and &lt;code&gt;Receipt → expense&lt;/code&gt; (a photo or PDF, checked against Budget's bank lines first). Nothing is saved before you confirm. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.27.00: Ready-made routines in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.27.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ready-made routines in the Assistant.&lt;/b&gt; Twenty-four routines are already in Routines, switched off until you turn one on: a morning briefing, the end of the day, a weekly review, renewals, spending, who owes you, receipts, meals, birthdays, news, home, trips, an orOS check-up, sales, your month's pattern, a meeting coming up, a sound job in two days, hours not invoiced, a pack for the accountant, publishing, signatures, form answers, work standing still and a newsletter coming up. Change, delete or add whatever you like; &lt;code&gt;From a template&lt;/code&gt; brings one back. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Only when there is something to do.&lt;/b&gt; A routine can look at your data on the device first, without AI, and skip the run when nothing matches (no meeting in the next hour, no event with your label), so it uses no tokens. A routine can also notify you only when something needs you, and a month routine can run only in some months.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Which AI does the routines.&lt;/b&gt; Choose for all routines: the Assistant's own choice, only your own devices and free services, or one service (paid ones with your own key); a routine can still pick its own.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.26.00: Reader: highlights and notes</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.26.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Reader: highlights and notes.&lt;/b&gt; Select words in an article to highlight them in a colour and add a note. &lt;code&gt;Highlights&lt;/code&gt; lists them all, and you can copy them as Markdown or save them to Notes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Any page in Read later.&lt;/b&gt; &lt;code&gt;Read later&lt;/code&gt; takes a link from any page, and Share or Send from other apps can put a link there too. Reader keeps the page's text for reading.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Listen.&lt;/b&gt; An article, or all of a list one after the other, read aloud with the voices on your device.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Digest.&lt;/b&gt; With your own AI, Reader groups the unread articles by subject in a short overview, and a subject you do not want can become a rule that hides it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On the Dashboard and in Automations.&lt;/b&gt; The Dashboard shows how many articles wait, and an automation can start when a new article arrives (for example, add it to To-Do).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Titles in my language.&lt;/b&gt; Titles in other languages can be shown translated, with Translate's models on your device only.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Share your feeds.&lt;/b&gt; Send a folder of feeds as a link or an .opml file; whoever opens it chooses which feeds to follow.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.25.00: Studio Pocket: keys, the song order, the mic</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.25.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio Pocket: keys, the song order, the mic.&lt;/b&gt; &lt;code&gt;Keys&lt;/code&gt; plays notes of a dromos or scale on a track of its own (piano, electric piano, organ, strings, lead, bass; major, minor, hijaz, rast, usak and more), recorded live or placed on steps. &lt;code&gt;Song order&lt;/code&gt; under &lt;code&gt;More&lt;/code&gt; sets which patterns play and how often, and &lt;code&gt;Export the song…&lt;/code&gt; opens the export. &lt;code&gt;Mic&lt;/code&gt; records your voice or an instrument over a pattern, and the take plays wherever the pattern is in the song. What you change in the full Studio comes back into Pocket. See [Studio](help:a/studio).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

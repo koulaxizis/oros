@@ -18,13 +18,14 @@
 //   pixelate { s 2-200 }           emboss { a, h 1-10, amt 1-500 }
 //   edges {}                       vignette { amt -100..100, size 0-100 }
 //   lens { r 1-60 }
+//   denoise { lum 0-100, col 0-100, detail 0-100 }   (PL-DN)
 //
 // UMD: module.exports in Node (tests), window.PhotoLab.filters in the app.
 // ============================================================
 (function (root) {
   "use strict";
 
-  var IDS = ["gauss", "motion", "unsharp", "noise", "median", "pixelate", "emboss", "edges", "vignette", "lens"];
+  var IDS = ["gauss", "motion", "unsharp", "noise", "denoise", "median", "pixelate", "emboss", "edges", "vignette", "lens"];
   var MAX_REACH = 300;
 
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -178,6 +179,112 @@
     return { w: w, h: h, data: out };
   }
 
+  // ---------- Reduce noise (PL-DN, monthly idea 12-27) ----------
+  // Ordinary photos (JPEG/PNG/HEIC), on the device. The picture is
+  // split into brightness (Y) and colour (Cb, Cr), which are smoothed
+  // apart: brightness with an edge-keeping guided filter (He, Sun,
+  // Tang 2010) on itself, so flat areas lose grain while edges stay;
+  // colour with the same filter guided by brightness and a wider
+  // reach, so colour blotches go without colour bleeding over edges.
+  // "detail" puts part of the fine brightness texture back. Linear in
+  // the pixel count (box means), run in the worker like every filter.
+  function boxMean(src, w, h, r, tmp, dst) {
+    // separable running mean, edges repeated
+    var k = 1 / (2 * r + 1), x, y, i, acc;
+    for (y = 0; y < h; y++) {
+      var o = y * w;
+      acc = src[o] * (r + 1);
+      for (i = 1; i <= r; i++) acc += src[o + Math.min(w - 1, i)];
+      for (x = 0; x < w; x++) {
+        tmp[o + x] = acc * k;
+        acc += src[o + Math.min(w - 1, x + r + 1)] - src[o + Math.max(0, x - r)];
+      }
+    }
+    for (x = 0; x < w; x++) {
+      acc = tmp[x] * (r + 1);
+      for (i = 1; i <= r; i++) acc += tmp[Math.min(h - 1, i) * w + x];
+      for (y = 0; y < h; y++) {
+        dst[y * w + x] = acc * k;
+        acc += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x];
+      }
+    }
+    return dst;
+  }
+  // q = guided filter of p with guide I (same buffer: self-guided).
+  // Buffers are reused as soon as they are free.
+  function guided(I, p, w, h, r, eps) {
+    var n = w * h, tmp = new Float32Array(n), self = I === p, i;
+    var mI = boxMean(I, w, h, r, tmp, new Float32Array(n));
+    var mp = self ? mI : boxMean(p, w, h, r, tmp, new Float32Array(n));
+    var A = new Float32Array(n), B = self ? null : new Float32Array(n);
+    for (i = 0; i < n; i++) { A[i] = I[i] * p[i]; if (B) B[i] = I[i] * I[i]; }
+    var mIp = boxMean(A, w, h, r, tmp, new Float32Array(n));
+    var mII = self ? mIp : boxMean(B, w, h, r, tmp, new Float32Array(n));
+    if (!B) B = new Float32Array(n);
+    for (i = 0; i < n; i++) {
+      var aa = (mIp[i] - mI[i] * mp[i]) / (mII[i] - mI[i] * mI[i] + eps);
+      A[i] = aa; B[i] = mp[i] - aa * mI[i];
+    }
+    var ma = boxMean(A, w, h, r, tmp, mIp), mb = boxMean(B, w, h, r, tmp, mI);
+    for (i = 0; i < n; i++) A[i] = ma[i] * I[i] + mb[i];
+    return A;
+  }
+  function dnRadii(p) {
+    var lum = num(p.lum, 0, 100, 40), col = num(p.col, 0, 100, 50);
+    return { lum: lum, col: col, detail: num(p.detail, 0, 100, 30),
+             rl: lum > 0 ? 1 + Math.round(lum / 34) : 0,      // 1..3
+             rc: col > 0 ? 2 + Math.round(col / 14) : 0 };    // 2..9
+  }
+  function denoiseCore(img, o) {
+    var w = img.w, h = img.h, d = img.data, n = w * h;
+    var out = new Uint8ClampedArray(d);
+    var Y = new Float32Array(n), Cb = new Float32Array(n), Cr = new Float32Array(n), i, j;
+    for (i = 0, j = 0; i < n; i++, j += 4) {
+      var r = d[j], g = d[j + 1], b = d[j + 2];
+      Y[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+      Cb[i] = -0.168736 * r - 0.331264 * g + 0.5 * b;
+      Cr[i] = 0.5 * r - 0.418688 * g - 0.081312 * b;
+    }
+    if (o.rc) {
+      // colour first, guided by the brightness as it came
+      var sc = 4 + o.col / 100 * 26;
+      Cb = guided(Y, Cb, w, h, o.rc, sc * sc);
+      Cr = guided(Y, Cr, w, h, o.rc, sc * sc);
+    }
+    var Yq = Y;
+    if (o.rl) {
+      // eps: the variance below which texture counts as grain
+      var sl = o.lum / 100 * 22;
+      Yq = guided(Y, Y, w, h, o.rl, sl * sl + 1);
+      var keep = o.detail / 100 * 0.6;
+      if (keep > 0) for (i = 0; i < n; i++) Yq[i] += (Y[i] - Yq[i]) * keep;
+    }
+    for (i = 0, j = 0; i < n; i++, j += 4) {
+      if (!d[j + 3]) continue;
+      var yy = Yq[i], cb = Cb[i], cr = Cr[i];
+      out[j] = yy + 1.402 * cr;
+      out[j + 1] = yy - 0.344136 * cb - 0.714136 * cr;
+      out[j + 2] = yy + 1.772 * cb;
+    }
+    return out;
+  }
+  // In strips of DN_ROWS rows (with the filter's reach above and
+  // below), so a 24-megapixel photo never needs more than a strip's
+  // worth of working buffers; the result is the same as in one piece.
+  var DN_ROWS = 256;
+  function denoise(img, p) {
+    var o = dnRadii(p || {}), w = img.w, h = img.h, d = img.data;
+    if (!w || !h || (!o.rl && !o.rc)) return { w: w, h: h, data: new Uint8ClampedArray(d) };
+    if (h <= DN_ROWS * 1.5) return { w: w, h: h, data: denoiseCore(img, o) };
+    var pad = 2 * Math.max(o.rl, o.rc) + 1, out = new Uint8ClampedArray(d.length);
+    for (var y0 = 0; y0 < h; y0 += DN_ROWS) {
+      var y1 = Math.min(h, y0 + DN_ROWS), a = Math.max(0, y0 - pad), z = Math.min(h, y1 + pad);
+      var part = denoiseCore({ w: w, h: z - a, data: d.subarray(a * w * 4, z * w * 4) }, o);
+      out.set(part.subarray((y0 - a) * w * 4, (y1 - a) * w * 4), y0 * w * 4);
+    }
+    return { w: w, h: h, data: out };
+  }
+
   // Pixelate: average squares on a grid fixed to the canvas.
   function pixelate(img, p, at) {
     var s = Math.round(num(p.s, 2, 200, 10)), w = img.w, h = img.h, f = premul(img), out = new Float32Array(f.length);
@@ -297,6 +404,7 @@
       case "unsharp": r = Math.ceil(num(p.r, 0.1, 250, 1) * 3); break;
       case "motion": r = Math.ceil(num(p.d, 1, 500, 10) / 2) + 1; break;
       case "median": r = Math.round(num(p.r, 1, 10, 1)); break;
+      case "denoise": var dr = dnRadii(p); r = 2 * Math.max(dr.rl, dr.rc) + 1; break;
       case "lens": r = Math.round(num(p.r, 1, 60, 5)); break;
       case "emboss": r = Math.ceil(num(p.h, 1, 10, 3)) + 1; break;
       case "edges": r = 1; break;
@@ -312,6 +420,7 @@
       case "unsharp": return unsharp(img, p);
       case "noise": return noise(img, p, at);
       case "median": return median(img, p);
+      case "denoise": return denoise(img, p);
       case "pixelate": return pixelate(img, p, at);
       case "emboss": return emboss(img, p);
       case "edges": return edges(img);

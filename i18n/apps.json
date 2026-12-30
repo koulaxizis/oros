@@ -1225,6 +1225,7 @@
    "files": [
     "today/agg.js",
     "today/office.js",
+    "today/skin.js",
     "today/tips.js",
     "today/today.js",
     "today/village.js"
