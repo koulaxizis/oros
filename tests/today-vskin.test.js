@@ -152,6 +152,48 @@ test("EXPORT-1: only a Village export of version 1; only known fields, cleaned",
   assert.doesNotMatch(v, /console\.(log|info|warn|error)\(/, "the pasted text is never logged");
 });
 
+// HM-FILT (BR-TODAY-99): the house applies the imported house settings
+// (house.html classify order) to the lines its cards are drawn from.
+test("HM-FILT: secret notes never show, hide beats keep, notes wait for notesAsk", () => {
+  const R = V.houseRule;
+  const S = { set: true, hideWords: ["Γλαρόλυκοι"], keepWords: ["γιατρός"], keepNotes: ["Συνταγή"], hideNotes: ["Έργο"] };
+  assert.equal(R({ app: "notes", title: "Κωδικοί τράπεζας" }, {}), "hide");          // default secret words, no settings
+  assert.equal(R({ app: "notes", title: "Wi-Fi password" }, S), "hide");
+  assert.equal(R({ app: "notes", title: "Έργο: εξώφυλλο" }, S), "hide");
+  assert.equal(R({ app: "calendar", title: "Γιατρός", text: "Γλαρόλυκοι παρουσίαση" }, S), "hide");
+  assert.equal(R({ app: "calendar", title: "Ραντεβού", more: ["γιατρός"] }, S), "keep");
+  assert.equal(R({ app: "notes", title: "Συνταγή για πίτα" }, S), "keep");
+  assert.equal(R({ app: "notes", title: "Ιδέες" }, S), "rest");
+  assert.equal(R({ app: "notes", title: "Ιδέες" }, Object.assign({}, S, { notesAsk: true })), "");
+  assert.equal(R({ app: "notes", title: "Ιδέες" }, {}), "");                          // nothing imported: as before
+  assert.equal(R({ app: "todo", title: "Γάλα" }, S), "");
+  assert.equal(R({ app: "notes", title: "Κλειδί" }, { secretWords: ["κλειδί"] }), "hide");
+  assert.equal(V.mmdd(new Date(2027, 0, 5)), "01-05");
+});
+test("HM-FILT: today.js draws the house cards from the kept lines only", () => {
+  const js = read("today/today.js");
+  assert.match(js, /function skinCards\(ids, keep\)/);
+  assert.match(js, /groups: keepGroups\(res\.groups, keep\)/);
+  const vs = read("today/vskin.js");
+  assert.match(vs, /if \(at === "hm"\) house\(main\);/);
+  ["vs.hmDay", "vs.hmOut", "vs.hmHide", "vs.hmSecret"].forEach((k) => assert.ok(vs.split("\"" + k + "\"").length - 1 >= 2, k));
+});
+test("HM-FILT: keepGroups leaves out only the rows keep refuses, and empty days", () => {
+  const js = read("today/today.js");
+  const src = js.slice(js.indexOf("  function keepGroups(g, keep) {"), js.indexOf("  function skinCards(ids, keep) {"));
+  const keepGroups = new Function(src + "; return keepGroups;")();
+  const g = { info: [], overdue: [{ app: "notes", title: "PIN κάρτας" }, { app: "todo", title: "Γάλα" }],
+    today: [{ app: "calendar", title: "ΕΦΚΑ" }], soon: [{ day: "2027-01-02", rows: [{ app: "calendar", title: "ΕΦΚΑ" }] }, { day: "2027-01-03", rows: [{ app: "todo", title: "Ψωμί" }] }] };
+  const S = { set: true, hideWords: ["ΕΦΚΑ"] };
+  const o = keepGroups(g, (r) => !/hide|rest/.test(V.houseRule(r, S)));
+  assert.deepEqual(o.overdue.map((r) => r.title), ["Γάλα"]);
+  assert.deepEqual(o.today, []);
+  assert.deepEqual(o.soon.map((d) => d.day), ["2027-01-03"]);
+  assert.equal(g.overdue.length, 2);   // the board's own lines are not changed
+  const boom = keepGroups(g, () => { throw new Error("x"); });
+  assert.equal(boom.overdue.length, 2);  // a failing rule keeps the line
+});
+
 // VIL-SCROLL (Chris 2026-12-30, Android): the page itself never scrolls
 // (body 100dvh, overflow hidden), so the Village box scrolls like #main,
 // and nothing scrolls the page and hides the toolbar (📊 back, ⚙️).

@@ -122,3 +122,7 @@ button.vs-mate { cursor: pointer; }
 button.vs-face { cursor: pointer; border-radius: 8px; }
 button.vs-face:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .vs-mate .of-go { justify-content: center; margin-top: 6px; }
+/* HM-FILT (BR-TODAY-99): the house's own day, its note, and calm */
+.vs-own { margin: 8px 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--vs-line); background: var(--vs-card); font-weight: 700; }
+.vs-hmnote { margin-top: 8px; }
+.vs-calm *, .vs-calm *::before, .vs-calm *::after { animation: none !important; transition: none !important; }

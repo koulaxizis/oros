@@ -29,7 +29,7 @@
   "use strict";
 
   // ---------- 1. Pure part ----------
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   var KEY = "oros-today-village";
   function hm(s) {
     var m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(s || ""));
@@ -266,6 +266,31 @@
   }
   // The buildings and the cards each room shows (PARITY: the same cards).
   var PLACES = ["map", "queue", "gl", "hm", "kx", "line", "post", "hall"];
+  // HM-FILT (BR-TODAY-99): the house applies the house settings that came
+  // with «Import settings» (house.html classify, same order): a note whose
+  // title has a secret word never shows, then hideNotes, hideWords, then
+  // keepWords and keepNotes keep; with house settings in hand a note no
+  // rule keeps stays out unless notesAsk. Labels, lists and areas are not
+  // on the Dashboard's lines, so those lists wait for the apps to send them.
+  // i18n-inline-ok: secret-word match data (house.html default list), never shown
+  var SECRET = ["κωδικ", "password", "passphrase", "pass", "token", "TOTP", "2FA", "Client ID", "Key", "wallet", "λογαριασμ", "PIN", "seed", "backup codes"];
+  function lowT(x) { return String(x || "").toLowerCase(); }
+  function hasW(text, words) { var s = lowT(text); return (Array.isArray(words) ? words : []).some(function (w) { return w && s.indexOf(lowT(w)) >= 0; }); }
+  function startsW(text, words) { var s = lowT(text).trim(); return (Array.isArray(words) ? words : []).some(function (w) { return w && s.indexOf(lowT(w)) === 0; }); }
+  function houseRule(r, S) {
+    S = S && typeof S === "object" ? S : {};
+    if (!r || typeof r.title !== "string") return "";
+    var note = r.app === "notes", all = [r.title, r.text || ""].concat(Array.isArray(r.more) ? r.more : []).join(" ");
+    if (note && hasW(r.title, Array.isArray(S.secretWords) ? S.secretWords : SECRET)) return "hide";
+    if (note && startsW(r.title, S.hideNotes)) return "hide";
+    if (hasW(all, S.hideWords)) return "hide";
+    if (hasW(all, S.keepWords)) return "keep";
+    if (note && startsW(r.title, S.keepNotes)) return "keep";
+    if (note && S.set && !S.notesAsk) return "rest";
+    return "";
+  }
+  // "MM-DD" of today, for the house's own day.
+  function mmdd(d) { d = d || new Date(); return String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   var ROOMS = {
     queue: ["morning", "three", "queue", "attn", "waitsfor"],
     gl: ["glwing", "finplan", "titles", "pubplan", "press", "releases", "consign", "returns", "coupons", "carts", "shopgate"],
@@ -276,7 +301,7 @@
     hall: ["hall", "rules"]
   };
   var core = { VERSION: VERSION, KEY: KEY, hm: hm, easter: easter, holidays: holidays, parts: parts, seasonOf: seasonOf, nightOf: nightOf,
-               clean: clean, bizName: bizName, clock: clock, lookOf: lookOf, figure: figure, parseExport: parseExport, hostList: hostList, HOUSE_LISTS: HOUSE_LISTS, staffState: staffState, bizOffice: bizOffice, roleLink: roleLink, STAFF: STAFF, badges: badges, wings: wings, PLACES: PLACES, ROOMS: ROOMS };
+               clean: clean, bizName: bizName, clock: clock, lookOf: lookOf, figure: figure, parseExport: parseExport, hostList: hostList, HOUSE_LISTS: HOUSE_LISTS, houseRule: houseRule, mmdd: mmdd, staffState: staffState, bizOffice: bizOffice, roleLink: roleLink, STAFF: STAFF, badges: badges, wings: wings, PLACES: PLACES, ROOMS: ROOMS };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   // ---------- 2. Words ----------
@@ -289,7 +314,8 @@
       "vs.post": "Post office", "vs.postS": "messages", "vs.hall": "Town hall", "vs.hallS": "rules, load",
       "vs.title": "The village", "vs.lead": "Every building in one place. Pick where to go in; «Village» at the top always brings you back here.",
       "vs.queueL": "Whatever waits from every building, with the day's three.", "vs.glL": "Shop, publishing, studio: the roles and what they wait for.",
-      "vs.hmL": "Your personal things, apart from the work.", "vs.kxL": "The projects' wings, their IT and their accounts.",
+      "vs.hmL": "Your personal things, apart from the work.", "vs.hmDay": "Today is your day. Have a lovely one!",
+      "vs.hmOut": "Kept out of the house: {n}.", "vs.hmHide": "Hidden: what mentions {w}, and notes that look like a password.", "vs.hmSecret": "Notes that look like a password never show here.", "vs.kxL": "The projects' wings, their IT and their accounts.",
       "vs.lineL": "The buildings' shared notebook.", "vs.postL": "Messages between the projects: which wait, and how long.",
       "vs.hallL": "The shared rules and the week's load.", "vs.in": "Go in →", "vs.read": "Read →",
       "vs.wait1": "1 waits for you", "vs.waitN": "{n} wait for you",
@@ -331,7 +357,8 @@
       "vs.post": "Ταχυδρομείο", "vs.postS": "μηνύματα", "vs.hall": "Δημαρχείο", "vs.hallS": "κανόνες, φόρτος",
       "vs.title": "Το χωριό", "vs.lead": "Όλα τα κτίρια σε ένα μέρος. Διάλεξε πού θα μπεις. Το «Χωριό» πάνω σε φέρνει πάντα πίσω εδώ.",
       "vs.queueL": "Ό,τι περιμένει από όλα τα κτίρια, με τα 3 της ημέρας.", "vs.glL": "Κατάστημα, εκδόσεις, στούντιο: οι ρόλοι και τι περιμένουν.",
-      "vs.hmL": "Τα προσωπικά σου, χωριστά από τα έργα.", "vs.kxL": "Οι πτέρυγες των projects, το IT και το λογιστήριό τους.",
+      "vs.hmL": "Τα προσωπικά σου, χωριστά από τα έργα.", "vs.hmDay": "Σήμερα είναι η μέρα σου. Να την χαρείς!",
+      "vs.hmOut": "Έξω από το σπίτι μένουν: {n}.", "vs.hmHide": "Κρύβω: ό,τι αναφέρει {w}, και σημειώσεις που μοιάζουν με κωδικό.", "vs.hmSecret": "Σημειώσεις που μοιάζουν με κωδικό δεν εμφανίζονται ποτέ εδώ.", "vs.kxL": "Οι πτέρυγες των projects, το IT και το λογιστήριό τους.",
       "vs.lineL": "Το κοινό τετράδιο των κτιρίων.", "vs.postL": "Τα μηνύματα ανάμεσα στα projects: ποια περιμένουν και πόσο.",
       "vs.hallL": "Οι κοινοί κανόνες και ο φόρτος της εβδομάδας.", "vs.in": "Μπες →", "vs.read": "Διάβασε →",
       "vs.wait1": "1 σε περιμένει", "vs.waitN": "{n} σε περιμένουν",
@@ -404,6 +431,16 @@
     o = o && typeof o === "object" && !Array.isArray(o) ? o : {};
     if (H) { try { var v = H.vk(); CFG.forEach(function (k) { if (v[k] !== undefined) o[k] = v[k]; }); } catch (e) {} }
     return clean(o);
+  }
+  // The house settings: synced "hm.<name>" first, this device's import second.
+  function houseSettings() {
+    var o = localCfg(), S = {}, H = syncHost();
+    var loc = o && o.house && o.house.settings && typeof o.house.settings === "object" ? o.house.settings : {};
+    Object.keys(loc).forEach(function (k) { S[k] = loc[k]; });
+    if (H) { try { var v = H.vk() || {}; Object.keys(v).forEach(function (k) { if (k.indexOf("hm.") === 0) S[k.slice(3)] = v[k]; }); } catch (e) {} }
+    Object.keys(S).forEach(function (k) { if (S[k] === null) delete S[k]; });
+    S.set = Object.keys(S).length > 0;
+    return S;
   }
   function saveCfg(c) {
     var o = localCfg();
@@ -675,13 +712,14 @@
     if (BLD[id]) h.appendChild(building(id));
     var tx = el("div");
     var p = place(id);
-    tx.appendChild(el("h1", "", p[0] + " " + label(id)));
+    var hn = id === "hm" ? plainText(houseSettings().name, 40) : "";
+    tx.appendChild(el("h1", "", p[0] + " " + label(id) + (hn ? " · " + hn : "")));
     tx.appendChild(el("p", "vs-lead", t("vs." + id + "L")));
     h.appendChild(tx);
     return h;
   }
-  function cardsOf(ids) {
-    var C = cardsApi(), got = C ? C.cards(ids) : {}, wrap = el("div", "vs-cards");
+  function cardsOf(ids, keep) {
+    var C = cardsApi(), got = C ? C.cards(ids, keep) : {}, wrap = el("div", "vs-cards");
     ids.forEach(function (id) { if (got[id]) wrap.appendChild(got[id]); });
     if (!wrap.childNodes.length) wrap.appendChild(el("p", "more", t("vs.empty")));
     return wrap;
@@ -783,6 +821,17 @@
     return { host: function () { try { var p = root.parent; return p && p !== root ? p.orosToday || null : null; } catch (e) { return null; } },
              editing: function () { return false; }, toast: null };
   }
+  function house(main) {
+    var S = houseSettings(), out = 0;
+    if (S.calm) main.classList.add("vs-calm");
+    if (S.ownDay && S.ownDay === mmdd()) main.appendChild(el("p", "vs-own", "🎉 " + t("vs.hmDay")));
+    var cards = cardsOf(ROOMS.hm, function (r) { var c = houseRule(r, S); if (c === "hide" || c === "rest") { out++; return false; } return true; });
+    main.appendChild(cards);
+    if (S.set || out) {
+      var words = (Array.isArray(S.hideWords) ? S.hideWords : []).slice(0, 8).join(", ");
+      main.appendChild(el("p", "more vs-hmnote", (out ? t("vs.hmOut").replace("{n}", out) + " " : "") + (words ? t("vs.hmHide").replace("{w}", words) : t("vs.hmSecret"))));
+    }
+  }
   function floor(main) {
     var o = bizOffice(offices()), sec = el("section", "vs-floor");
     sec.appendChild(el("h2", "", t("vs.roles")));
@@ -819,7 +868,8 @@
       main.appendChild(roomHead(at));
       if (at === "kx") hq(main);
       if (at === "gl") floor(main);
-      main.appendChild(cardsOf(ROOMS[at] || []));
+      if (at === "hm") house(main);
+      else main.appendChild(cardsOf(ROOMS[at] || []));
       var back = el("button", "txt-btn vs-back", "🗺️ " + t("vs.back"));
       back.type = "button";
       back.addEventListener("click", function () { go("map"); });

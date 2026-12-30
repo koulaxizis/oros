@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.60.00: Dashboard Village: your house settings apply</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.60.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard Village: your house settings apply.&lt;/b&gt; The house room now follows the house settings you imported: hidden and kept words and notes, secret words, your name and own day, and calm mode. A last line says how many lines stayed out.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.59.01: Transfer: Nearby needs orOS Bridge 0.20</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.59.01</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.41.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: routines without AI.&lt;/b&gt; A routine with a &amp;quot;Run only when&amp;quot; check can now run without any AI: when the check finds something, you get one notice listing what it found (date, time and title, at most 8 lines), and no model is called, not even for Run now. When nothing is found, it stays quiet. A new check, &amp;quot;Today lists a renewal or expiry date&amp;quot;, looks at Garage, Files and Budget for the coming days; the ready-made &amp;quot;Renewals and expiry dates&amp;quot; routine uses it (60 days).&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.40.00: Assistant: a log of routine runs</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.40.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: a log of routine runs.&lt;/b&gt; Each time a routine runs, is skipped or fails, the Assistant adds one technical line (time, routine, device, service, model, result, tokens, duration, reason) to a monthly file in Claude's folder, Logs/routines-YYYY-MM-(device).log, so Claude can check through orOS Gate that your routines ran. The line never holds what the routine read or answered; with no folder for Claude, it stays on this device.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

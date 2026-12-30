@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.60.00
+- **Dashboard Village: your house settings apply.** The house room now follows the house settings you imported: hidden and kept words and notes, secret words, your name and own day, and calm mode. A last line says how many lines stayed out.
+
 ## Version 11.59.01
 - **Transfer: Nearby needs orOS Bridge 0.20.** The texts now say the right Bridge version for Nearby.
 
