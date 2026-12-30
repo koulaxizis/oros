@@ -1093,6 +1093,28 @@
       }
     } catch (e) {}
   })();
+  // BR-TODAY-93 (P26): the morning news joins a saved layout once, after At a glance.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-3")) return;
+      localStorage.setItem("oros-today-office-cards-3", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["morning"], ["top", "attn"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // BR-TODAY-94 (P13, P32): the financial plan and the Γλαρόλυκοι wing join a saved layout once.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-4")) return;
+      localStorage.setItem("oros-today-office-cards-4", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["finplan", "glwing"], ["accroom", "rules", "queue", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // AI-1 / CR-1 (Chris 2026-12-27): Routines joins a saved layout once,
   // after Ready material (a card with nothing to show stays hidden).
   (function () {
@@ -2070,6 +2092,7 @@
   function villageCtx() {
     var c = attnCtx();
     c.editing = function () { return editing; };
+    c.hidden = cashHidden;                             // BR-TODAY-94: Hide amounts
     return c;
   }
 
@@ -6734,6 +6757,7 @@
     var gen = el("div", "set-pane"), attn = el("div", "set-pane"), src = el("div", "set-pane"), notes = el("div", "set-pane");
     var PANES = [["gen", gen], ["attn", attn], ["src", src], ["notes", notes]];
     gen.appendChild(check(t("sv.on"), t("sv.onHint"), simple, function (v) { setSimple(v); if (last) render(); }));
+    if (window.OrosTodaySkin) window.OrosTodaySkin.settings(gen, check, refresh);   // BR-TODAY-93: quiet hours, stillness, Village view
     notes.appendChild(check(t("s.on"), t("s.onHint"), s.on.v, function (v) { save("on", v); }));
     var hr = el("div", "set-row");
     var hl = el("label");
