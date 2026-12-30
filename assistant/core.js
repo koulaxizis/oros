@@ -2596,7 +2596,8 @@
       "status / date = the release date / release_month = YYYY-MM or only YYYY when the day is not known / fixed_price = applies, magazine or free / by, translator, illustrator, editor, cover_designer, narrator, other = that role's whole new list of names " +
       "(comma separated; \"\" clears it) / formats = the editions to change or add, each found by its isbn, else by its format (an edition not there is added; none is removed) / " +
       "royalties = the title's whole new list of royalty terms (replaces); a music release instead of formats: release_type / record_label / genre / p_line / c_line / " +
-      "tracks = the tracks to change or add (found by isrc, else title; credits, writers and masters per track) / editions = found by upc, else edition). Never guess a ref.",
+      "tracks = the tracks to change or add (found by isrc, else title; credits, writers and masters per track) / editions = found by upc, else edition) · " +
+      "automations (a rule from app_summary automations: update: title = rename, complete = turn it on, reopen = turn it off, delete; a rule with steps that act without a tap or send outward (move, verify, archive, push, hook) is turned on only by the owner). Never guess a ref.",
     params: {
       type: "object",
       properties: {

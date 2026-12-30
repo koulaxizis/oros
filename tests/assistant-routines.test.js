@@ -445,3 +445,82 @@ test("RT-NOAI: a routine without AI, its rows and its notice lines", function ()
   assert.strictEqual(R.noAiLines(new Array(20).fill({ title: "a" })).length, 8);
   assert.deepStrictEqual(R.fromTemplate("renewals", "en", "rtplrenewals", 1).w.k, "renew");
 });
+
+// RT-LANG (Chris 2026-12-27): defaults put in by an English device show
+// in Greek on a Greek one while the person has not changed their words.
+test("RT-LANG: a ready-made routine shows in the language shown now", () => {
+  var en = R.seedTemplates({}, null, "en", 1000).rt;
+  var ids = Object.keys(en);
+  assert.ok(ids.length >= 15);
+  ids.forEach(function (id) {
+    var r = R.normRoutine(en[id], id), tp = R.TEMPLATES.filter((x) => x.key === r.tpl)[0];
+    var el = R.localize(r, "el");
+    assert.strictEqual(el.name, tp.name.el, r.tpl);
+    assert.notStrictEqual(el, r, "a copy, the stored routine is untouched");
+    assert.strictEqual(r.name, tp.name.en);
+    var back = R.localize(el, "en");
+    assert.strictEqual(back.name, tp.name.en);
+    assert.strictEqual(back.text, r.text);
+    assert.strictEqual(R.localize(r, "en"), r, "nothing to change → the same object");
+  });
+  var snd = R.normRoutine(en[R.templateId("sound")], R.templateId("sound"));
+  assert.strictEqual(snd.w.word, "Sound");
+  var sndEl = R.localize(snd, "el");
+  assert.strictEqual(sndEl.w.word, "Ήχος");
+  assert.match(sndEl.text, /Ήχος/);
+  assert.strictEqual(snd.w.word, "Sound", "the stored check word stays");
+});
+
+test("RT-LANG: words the person changed stay as they are", () => {
+  var id = R.templateId("morning");
+  var r = R.normRoutine(R.seedTemplates({}, null, "en", 1000).rt[id], id);
+  var mine = Object.assign({}, r, { name: "My mornings" });
+  var el = R.localize(mine, "el");
+  assert.strictEqual(el.name, "My mornings");
+  assert.notStrictEqual(el.text, r.text, "untouched text still follows the language");
+  var both = Object.assign({}, mine, { text: "Only my calendar" });
+  assert.strictEqual(R.localize(both, "el"), both);
+  var own = R.normRoutine({ id: "rabcdef9", name: "Morning briefing", text: "x", sched: { k: "day", h: 8, mi: 0 } });
+  assert.strictEqual(R.localize(own, "el"), own, "a routine not made from a template is never renamed");
+});
+
+test("RT-FIND: search ignores case, accents and final sigma; every word must match", () => {
+  assert.ok(R.findMatch("Πρωινή ενημέρωση", "πρωινη"));
+  assert.ok(R.findMatch("Πρωινή ενημέρωση", "ΕΝΗΜΕΡΩΣΗ πρω"));
+  assert.ok(R.findMatch(["Λογαριασμός", "x"], "λογαριασμοσ"));
+  assert.ok(R.findMatch("Morning briefing", "  "));
+  assert.ok(!R.findMatch("Morning briefing", "morning invoices"));
+  assert.ok(R.findMatch(["Unbilled hours", "Every month"], "month unbilled"));
+});
+
+test("RT-GRP: every template has a group, a routine's own choice wins, own routines are «mine»", () => {
+  R.TEMPLATES.forEach((tp) => assert.ok(R.GROUPS.indexOf(tp.g) >= 0 && tp.g !== "mine", tp.key));
+  var id = R.templateId("meals");
+  var r = R.normRoutine(R.seedTemplates({}, null, "el", 1000).rt[id], id);
+  assert.strictEqual(R.groupOf(r), "home");
+  assert.strictEqual(R.groupOf(R.normRoutine(Object.assign({}, r, { g: "money" }))), "money");
+  assert.strictEqual(R.normRoutine(Object.assign({}, r, { g: "<b>" })).g, "");
+  assert.strictEqual(R.groupOf(rt()), "mine");
+  assert.strictEqual(R.groupOf(rt({ g: "work" })), "work");
+});
+
+test("RT-RESET: a changed template routine goes back to its template, keeping on, device, group and «no AI»", () => {
+  var id = R.templateId("sound");
+  var r = R.normRoutine(R.seedTemplates({}, null, "en", 1000).rt[id], id);
+  assert.strictEqual(R.tplChanged(r), false);
+  assert.strictEqual(R.tplChanged(R.localize(r, "el")), false, "the same template in Greek is not a change");
+  var mine = R.normRoutine(Object.assign({}, r, { name: "Gigs", text: "Only gigs", apps: ["calendar"], on: 1, g: "home", nm: 1, dev: "dev1", file: "Claude/x.md", m: 5000 }));
+  assert.strictEqual(R.tplChanged(mine), true);
+  var back = R.resetToTemplate(mine, "el", 9000);
+  assert.strictEqual(back.name, "Δουλειά ήχου σε δύο μέρες");
+  assert.strictEqual(back.on, 1);
+  assert.strictEqual(back.g, "home");
+  assert.strictEqual(back.nm, 1);
+  assert.strictEqual(back.dev, "dev1");
+  assert.strictEqual(back.file, "");
+  assert.strictEqual(back.w.word, "Ήχος");
+  assert.ok(back.m > mine.m);
+  assert.strictEqual(R.tplChanged(back), false);
+  assert.strictEqual(R.resetToTemplate(rt(), "el", 9000), null, "no template, no reset");
+  assert.strictEqual(R.tplChanged(rt()), false);
+});
