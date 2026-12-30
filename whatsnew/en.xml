@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.59.01: Transfer: Nearby needs orOS Bridge 0.20</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.59.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Transfer: Nearby needs orOS Bridge 0.20.&lt;/b&gt; The texts now say the right Bridge version for Nearby.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.59.00: CRM: creator details from the Author Portal</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.59.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.40.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: a log of routine runs.&lt;/b&gt; Each time a routine runs, is skipped or fails, the Assistant adds one technical line (time, routine, device, service, model, result, tokens, duration, reason) to a monthly file in Claude's folder, Logs/routines-YYYY-MM-(device).log, so Claude can check through orOS Gate that your routines ran. The line never holds what the routine read or answered; with no folder for Claude, it stays on this device.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.39.00: Dashboard: Automations and Notifications</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.39.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: Automations and Notifications.&lt;/b&gt; A new Automations card shows what your automations did on this device in the last 7 days, a bar per day, and each run that went wrong with its rule and why; a tap opens the rule. A Notifications card shows your inbox by source, unread first, and opens the inbox on that source.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

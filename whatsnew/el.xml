@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.59.01: Μεταφορά: το Κοντινά θέλει orOS Bridge 0.20</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.59.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μεταφορά: το Κοντινά θέλει orOS Bridge 0.20.&lt;/b&gt; Τα κείμενα λένε πλέον τη σωστή έκδοση του Bridge για το Κοντινά.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.59.01: Μεταφορά: το Κοντινά θέλει orOS Bridge 0.20: Τα κείμενα λένε πλέον τη σωστή έκδοση του Bridge για το Κοντινά. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.59.00: CRM: στοιχεία δημιουργών από την Πύλη Συγγραφέων</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.59.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Βοηθός: ημερολόγιο ρουτινών.&lt;/b&gt; Κάθε φορά που μια ρουτίνα τρέχει, παραλείπεται ή αποτυγχάνει, ο Βοηθός γράφει μία τεχνική γραμμή (ώρα, ρουτίνα, συσκευή, υπηρεσία, μοντέλο, αποτέλεσμα, tokens, διάρκεια, λόγος) σε ένα μηνιαίο αρχείο στον φάκελο του Claude, Logs/routines-ΕΕΕΕ-ΜΜ-(συσκευή).log, ώστε ο Claude να ελέγχει μέσα από το orOS Gate ότι οι ρουτίνες σου έτρεξαν. Η γραμμή δεν κρατά ποτέ τι διάβασε ή απάντησε η ρουτίνα· χωρίς φάκελο για τον Claude, μένει σε αυτή τη συσκευή.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.40.00: Βοηθός: ημερολόγιο ρουτινών: Κάθε φορά που μια ρουτίνα τρέχει, παραλείπεται ή αποτυγχάνει, ο Βοηθός γράφει μία τεχνική γραμμή (ώρα, ρουτίνα, συσκευή, υπηρεσία, μοντέλο, αποτέλεσμα, tokens, διάρκεια, λόγος) σε ένα μηνιαίο αρχείο στον φάκελο… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.39.00: Πίνακας: Αυτοματισμοί και Ειδοποιήσεις</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.39.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: Αυτοματισμοί και Ειδοποιήσεις.&lt;/b&gt; Μια νέα κάρτα Αυτοματισμών δείχνει τι έκαναν οι αυτοματισμοί σου σε αυτή τη συσκευή τις τελευταίες 7 μέρες, μια μπάρα ανά μέρα, και κάθε εκτέλεση που πήγε στραβά με τον κανόνα της και το γιατί· ένα πάτημα ανοίγει τον κανόνα. Μια κάρτα Ειδοποιήσεων δείχνει τα εισερχόμενα ανά πηγή, πρώτα τα αδιάβαστα, και τα ανοίγει σε εκείνη την πηγή.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.39.00: Πίνακας: Αυτοματισμοί και Ειδοποιήσεις: Μια νέα κάρτα Αυτοματισμών δείχνει τι έκαναν οι αυτοματισμοί σου σε αυτή τη συσκευή τις τελευταίες 7 μέρες, μια μπάρα ανά μέρα, και κάθε εκτέλεση που πήγε στραβά με τον κανόνα της και το γιατί· ένα… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

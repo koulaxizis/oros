@@ -1,7 +1,7 @@
 // ============================================================
 // orOS Transfer — Nearby (ΑΥΤ-7 wave 2, Chris 2026-12-21): files to and
 // from phones and computers on the same network that run LocalSend or
-// orOS, with no internet and no account, through orOS Bridge 0.19.0+
+// orOS, with no internet and no account, through orOS Bridge 0.20.0+
 // (koulaxizis/oros-bridge, DESIGN decision 26: LocalSend v2).
 // ------------------------------------------------------------
 // Runs in the SHELL window (index.html loads it; it connects only
