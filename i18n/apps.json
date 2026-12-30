@@ -1228,7 +1228,8 @@
     "today/skin.js",
     "today/tips.js",
     "today/today.js",
-    "today/village.js"
+    "today/village.js",
+    "today/vskin.js"
    ]
   },
   {
