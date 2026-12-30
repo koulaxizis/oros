@@ -3,6 +3,45 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.48.00
+- **Dashboard: financial plan and the business wing.** Financial plan shows the plan the Γλαρόλυκοι finance routines keep (open and overdue deadlines, figures, debts, plans, analyses; amounts follow Hide amounts); the Γλαρόλυκοι wing shows their press, announcements, today's posts and products.
+
+## Version 11.47.00
+- **Dashboard: morning news, quiet hours and the Village view.** Morning news once a day outside your quiet hours, with what is new since your last visit glowing in the queue; quiet hours and 🍃 stillness in Settings; a Village view you can switch to from the header; Claude threads open on half of the screen beside orOS, also when the Village asks.
+
+## Version 11.45.00
+- **Dashboard: post office, town hall, shared notebook and repeated asks.** Post office shows every project's inbox with what is new and in progress, and lets you write to one after a preview. Town hall shows this week's work, the next 7 days, your load against your hours, the announcements calendar with clash days and the shared rules. Shared notebook shows the office notebook as cards. Repeated asks proposes a standing rule when the same ask comes again.
+
+## Version 11.44.01
+- **Studio: NULL JSFX 4.8.** Studio's effects follow NULL JSFX 4.8, with the new offline render runtime and NULL Changes.
+
+## Version 11.44.00
+- **Dashboard: the office cards of the Village.** A projects overview with each project's detail, one queue of what waits on you in four tabs (decisions, last step, outside the team, ready) with Done, Seen, Not now and What happened?, today's three, who waits for whom, the IT and accounts rooms and the next 24 hours.
+
+## Version 11.43.02
+- **Assistant: removing the model on this device works.** `Remove from this device` in the Assistant's settings now removes the in-browser model for good. Before, the space was freed but a small leftover file made the settings show the model as downloaded and ready again. If it was your chosen assistant, the first online service you set up with a key takes its place.
+
+## Version 11.43.01
+- **Greek everywhere, also for screen readers.** Every app now tells the browser the language it is shown in, so a screen reader reads Greek with a Greek voice (Time, Files, Weather, Storage, Bookmarks, Pet World and Television said English before). The sign-in key fields have Greek names (for example «Κλειδί API (API key)»), and the Greek Bookmarks guide names the relay in Settings.
+
+## Version 11.43.00
+- **orOS Gate: label changes wait for you.** When Claude asks to add labels and you don't answer at once, the change waits in Settings › Connected services › orOS Gate › Waiting approvals › Labels instead of being dropped, and Claude is told it waits for your Approve, not that something would be deleted. Approve only adds the labels Claude asked for.
+- **orOS Gate: steadier item refs.** An item keeps the same ref every time Claude reads an app's summary, so Claude's next changes still find it, and long lists (for example every page of Notes) come 200 at a time.
+
+## Version 11.42.00
+- **Claude first.** Settings › Connected services has a new choice for how orOS asks AI: "Claude first" sends every ask to your Claude (copied, ready to paste, or the Claude app on Android), and the Assistant stays in the menu for when you open it. The choice syncs to your devices.
+- **Automations: Claude's routines.** When Claude runs routines for you, Automations lists them with their schedule and last run, read from Claude's folder. You can pause one or ask for an extra run; Claude sees it on its next run. The Dashboard has a Routines card too.
+- **Assistant: a proposed set-up for your routines.** When Claude leaves a plan for your Assistant routines, Assistant › Routines shows what it would turn on or off, and nothing changes until you press Apply. "Send to Claude for a check" writes only the set-up of your routines (names, schedules, services, switches), never their text or what they read, so Claude can check it.
+
+## Version 11.41.00
+- **Assistant: routines without AI.** A routine with a "Run only when" check can now run without any AI: when the check finds something, you get one notice listing what it found (date, time and title, at most 8 lines), and no model is called, not even for Run now. When nothing is found, it stays quiet. A new check, "Today lists a renewal or expiry date", looks at Garage, Files and Budget for the coming days; the ready-made "Renewals and expiry dates" routine uses it (60 days).
+
+## Version 11.40.00
+- **Assistant: a log of routine runs.** Each time a routine runs, is skipped or fails, the Assistant adds one technical line (time, routine, device, service, model, result, tokens, duration, reason) to a monthly file in Claude's folder, Logs/routines-YYYY-MM-(device).log, so Claude can check through orOS Gate that your routines ran. The line never holds what the routine read or answered; with no folder for Claude, it stays on this device.
+
+## Version 11.39.00
+- **Dashboard: Automations and Notifications.** A new Automations card shows what your automations did on this device in the last 7 days, a bar per day, and each run that went wrong with its rule and why; a tap opens the rule. A Notifications card shows your inbox by source, unread first, and opens the inbox on that source.
+
 ## Version 11.38.01
 - **Layout and Atelier: gradients that fade stay see-through in PDF.** A gradient whose ends fade (stop opacity) now stays transparent in exported PDFs, PDF/X-4 included, instead of covering the picture beneath.
 

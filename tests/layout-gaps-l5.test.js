@@ -99,7 +99,7 @@ test("GAPS 17/27: the guide names the limits; a command that changed nothing is 
 test("chat-20261212-7: a queued edit that removes things never runs twice", () => {
   const g = read("gate/gate.js");
   assert.match(g, /function editRemoves\(a\) \{[\s\S]{0,200}st\.op === "delpages" \|\| st\.op === "delete" \|\| \(st\.op === "framemod" && !!st\.del\)/);
-  assert.match(g, /if \(x\.n === "edit_in_app" && !res\.ok && askLast === "none" && editRemoves\(x\.a\)\) \{[\s\S]{0,300}never run twice[\s\S]{0,300}\}\s*else if \(\(x\.n === "files_delete"/);
+  assert.match(g, /if \(x\.n === "edit_in_app" && !res\.ok && askLast === "none" && editRemoves\(x\.a\)\) \{[\s\S]{0,300}never run twice[\s\S]{0,300}\}\s*else if \(\(\(x\.n === "files_delete"/);
 });
 
 test("glr-20261214-lyf120: a name with a folder path keeps up to 1000 characters, a plain name 120", () => {
