@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.52.00: Automations: every notice opens when you tap it</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.52.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: every notice opens when you tap it.&lt;/b&gt; Notices of rules that follow something happening (a webhook, a notice, Kanban, a file, mail) now open their run; any other notice opens Automations. Claude can rename, switch on or off and delete your rules through orOS Gate, never turning on a rule that acts outward without you.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.51.00: Dashboard: the Village is a look of the Dashboard</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.51.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.01</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Behind the scenes: fewer manual steps.&lt;/b&gt; New versions are now numbered and noted automatically, the order of waiting changes is kept by GitHub, the live site is checked after every change, and a test that fails by chance runs once more. Nothing changes in the apps.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.30.00: A strong password when you sign up</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A strong password when you sign up.&lt;/b&gt; With the orOS add-on 2.6 for Chrome, Edge, Brave and Firefox, a click into the password field of a sign-up or change-password form offers &lt;code&gt;Use a strong password&lt;/code&gt; (20 letters, digits and symbols, made on your computer; &lt;code&gt;↻&lt;/code&gt; shows another). Pick it and it goes into the password and confirm fields. After you send the form, the add-on asks &lt;code&gt;Save the login for … in orOS Passwords?&lt;/code&gt;; &lt;code&gt;Save&lt;/code&gt; opens it in Passwords, where you press Save. On an Android phone, autofill offers the same strong password first in sign-up forms, and Android then asks to save it.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
