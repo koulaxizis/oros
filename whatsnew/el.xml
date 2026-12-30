@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.56.04: Η Τσέπη του Studio σε tablet και σε οριζόντιο κινητό</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.04</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Η Τσέπη του Studio σε tablet και σε οριζόντιο κινητό.&lt;/b&gt; Από 640 px πλάτος σε οριζόντια θέση, τα patterns, οι καρτέλες και τα χειριστήρια μπαίνουν σε πλαϊνή στήλη και τα pads, τα βήματα και τα πλήκτρα γεμίζουν τα υπόλοιπα· τα όρθια tablet παίρνουν μία φαρδύτερη στήλη με μεγαλύτερα ονόματα στα pads.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.56.04: Η Τσέπη του Studio σε tablet και σε οριζόντιο κινητό: Από 640 px πλάτος σε οριζόντια θέση, τα patterns, οι καρτέλες και τα χειριστήρια μπαίνουν σε πλαϊνή στήλη και τα pads, τα βήματα και τα πλήκτρα γεμίζουν τα υπόλοιπα· τα όρθια tablet… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.56.03: Πέντε εφαρμογές διαβάζουν μπλοκαρισμένους servers μετά από μία ερώτηση</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.56.03</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Το Claude με το orOS πίσω από άλλα παράθυρα.&lt;/b&gt; Μια εισαγωγή στο Studio, μια αλλαγή στη Σελιδοποίηση ή άλλη εργασία που στέλνει το Claude μέσω του orOS Gate σε παράθυρο του orOS που δεν είναι στην οθόνη έχει πια 45 δευτερόλεπτα αντί για 25, και ένα αρχείο που μόλις έγραψε το Claude μετράει ως υπαρκτό πριν φτάσει στο αντίγραφό σου, οπότε η εργασία περιμένει αντί να απορρίπτεται.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.36.01: Το Claude με το orOS πίσω από άλλα παράθυρα: Μια εισαγωγή στο Studio, μια αλλαγή στη Σελιδοποίηση ή άλλη εργασία που στέλνει το Claude μέσω του orOS Gate σε παράθυρο του orOS που δεν είναι στην οθόνη έχει πια 45 δευτερόλεπτα αντί για 25… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.36.00: Παίξε κάθε παιχνίδι με χειριστήριο</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.36.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Παίξε κάθε παιχνίδι με χειριστήριο.&lt;/b&gt; Xbox, PlayStation, 8BitDo και τα περισσότερα USB ή Bluetooth χειριστήρια δουλεύουν και στα 51 παιχνίδια: σταυρός ή μοχλός, A, B, X, Y, LB/RB και Start. Το Game Center › Σε αυτή τη συσκευή μπορεί να το κλείσει.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Χρώματα ασφαλή για αχρωματοψία στα παιχνίδια.&lt;/b&gt; Ένας διακόπτης στο Game Center δίνει στα Bubble Shooter, Tetris, Flow, Simon, Τέσσερα στη σειρά και Τελείες και κουτιά χρώματα που ξεχωρίζουν και με αχρωματοψία κόκκινου-πράσινου ή μπλε-κίτρινου· η Λεξούλα ξεκινά με υψηλή αντίθεση (τα χρώματα υψηλής αντίθεσης δουλεύουν ξανά).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Περισσότερα σε πολλές εφαρμογές.&lt;/b&gt; Το Game Center έχει μια γραμμή «Αυτή την εβδομάδα». Το Wiki δείχνει τα Ορφανά άρθρα. Η Γραφομηχανή αποθηκεύει σε PDF με γραμματοσειρά γραφομηχανής, και με ελληνικά. Η Τύχη › Τροχός έχει τέσσερις πίνακες RPG. Το Score Keeper δείχνει στατιστικά ανά περίοδο και βραδιές. Το Νερό ζητά περισσότερο τις ζεστές μέρες, από την πρόγνωση του Καιρού. Το «Πώς νιώθεις τώρα;» του Micro-Zen ανοίγει το check-in της Διάθεσης. Το Pixel Avatar αποθηκεύει GIF που ανοιγοκλείνει τα μάτια. Το Typing Tutor έχει κείμενα κώδικα για προγραμματιστές. Ο Μίκτης ήχων έχει το Όλη τη μέρα, έναν συνδυασμό που ακολουθεί την ώρα.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Κατάστημα, Κωδικοί και μουσείο.&lt;/b&gt; Το Κατάστημα λέει τις νέες παραγγελίες στο κουδουνάκι. Το Σήμερα σού θυμίζει μία φορά τον χρόνο τον έλεγχο των κωδικών και τον ανοίγει. Το Μουσείο του λεπτού έχει αίθουσες Ιστορία, Τέχνη, Επιστήμη και Φύση.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.36.00: Παίξε κάθε παιχνίδι με χειριστήριο. Χρώματα ασφαλή για αχρωματοψία στα παιχνίδια. Περισσότερα σε πολλές εφαρμογές: Το Game Center έχει μια γραμμή «Αυτή την εβδομάδα». Το Wiki δείχνει τα Ορφανά άρθρα. Κατάστημα, Κωδικοί και μουσείο. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
