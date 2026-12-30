@@ -6,6 +6,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 11.51.00
 - **Dashboard: the Village is a look of the Dashboard.** Switch with View in Settings or the 🏘 button: the same cards, drawn as a village with buildings, seasons, the square's clock and your business wing.
 
+## Version 11.50.01
+- **Top bar: the cards stay clear of the music island.** What plays at the top centre no longer covers the bar's cards: they fold before they reach it, and the island narrows with an ellipsis when room is short.
+
 ## Version 11.50.00
 - **orOS Studio as an app of its own.** orOS Studio is now an app of its own on Android (APK and F-Droid) and can be installed on its own elsewhere: it opens in Pocket on phones, with icon shortcuts Pocket and New song.
 

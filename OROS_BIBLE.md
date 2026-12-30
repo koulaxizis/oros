@@ -17174,6 +17174,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** orOS Studio as a single app and APK (SOLO-ST, SOLO-1 wave 11): /studio/solo.html, package online.useoros.studio, F-Droid listing, download page tiles; Studio takes { pocket } and { newSong }. Precache studio/solo.html, studio/manifest.webmanifest, icons/solo/studio*.
 - **Not tested:** a real phone install of the APK, Safari.
 
+### 2026-12-30 — orOS 11.50.01 — Top bar: the cards stay clear of the music island (CENTRE-FIT) (#1729)
+- **Changes:** CENTRE-FIT: smartbar.js 1.18.1 `centreFits`/`centreRoom`, `orosSmartBar.centreNeed()` and `centreRoom(px)` (`--sbi-room` caps the collapsed island); shell.js `fitBar()` keeps both sides 8 px clear of the centre reservation (`fitLevels`). Test `tests/smartbar.test.js`; real shell 1920/1280/800/360 px.
+- **Not tested:** a real Windows Portable window, a phone, Safari.
+
 ### 2026-12-30 — orOS 11.51.00 — Dashboard: the Village as a look of the Dashboard (BR-TODAY-95) (#1731)
 - **Changes:** BR-TODAY-95 (Chris 2026-12-27 16:20Z): `today/vskin.js` + `vskin.css` (OrosTodayVillageSkin 1.0.0, lazy via skin.js, precached), rooms show the Dashboard's own cards through `OrosTodayCards.cards(ids)` + `wantIds()`, business wing «Your business» for every user, ROLES-ANY-1 in village.js; the framed Village page and its address setting removed. Tests `tests/today-vskin.test.js`; real shell EL 1280, EN/EL 360.
 - **Not tested:** a real phone, Safari, real office files over Gate.
