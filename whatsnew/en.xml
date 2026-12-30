@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.57.01: Browser add-on 2.6.1: honest update notice</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.57.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Browser add-on 2.6.1: honest update notice.&lt;/b&gt; The add-on says a new version is out only when it can be downloaded, and its popup always shows the version you have.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.57.00: Studio Pocket: chords and effect knobs</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.57.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.38.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Layout and the Assistant: pictures of any kind.&lt;/b&gt; Layout takes .jfif pictures as the JPEG they are, and the Assistant (and Claude through orOS Gate) makes a .jpg, .png or .webp copy of a picture an app does not take. The original stays, and the copy can be undone. The Assistant now tries its own tools before it says it can't do something.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.37.00: Your own API keys on every device</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.37.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Your own API keys on every device.&lt;/b&gt; Your YouTube, Europeana and DPLA keys (Music and Television) and your TMDB key (Shelf) are entered once and reach all your devices, encrypted with your sync passphrase. Removing one removes it everywhere.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
