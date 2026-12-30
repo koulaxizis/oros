@@ -373,9 +373,12 @@ $("saveLogin").addEventListener("click", async () => {
 api.storage.local.get("addonNew").then((g) => {
   const v = g && g.addonNew;
   if (!v || !OrosExt.newerVersion(v, api.runtime.getManifest().version)) return;
-  $("addonNewTxt").textContent = msg("addonNew", [v]);
+  $("addonNewTxt").textContent = msg("addonNew2", [v, api.runtime.getManifest().version]);
   $("addonNew").hidden = false;
 }, () => {});
+/* ADDON-REL: the installed version, always shown, so a reload that did
+   not take is visible. */
+$("addonVer").textContent = msg("addonVer", [api.runtime.getManifest().version]);
 $("addonGet").addEventListener("click", (ev) => {
   ev.preventDefault();
   api.tabs.create({ url: OrosExt.DOWNLOAD_URL }).then(() => window.close());

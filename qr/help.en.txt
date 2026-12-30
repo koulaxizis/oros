@@ -40,7 +40,7 @@ The app warns you when the contrast is low, the colours are inverted or there's 
 
 The scanner shows what the code says and what you can do with it:
 - A link: you see the full address and the site's name first, then `Open link` opens it in a new tab. Only `http` and `https` links open from here.
-- A WiFi network: the network name, security and password, with `Copy password`.
+- A WiFi network: the network name, security and password, with `Copy password`. On orOS USB and orOS Portable with Wi-Fi, `Connect` joins the network straight away, as the Wi-Fi panel of the System button does.
 - A contact (vCard or MECARD): `Add to Contacts` opens [Contacts](app:contacts), which shows what it will import and asks first.
 - An event: `Add to Calendar` opens a new event in [Calendar](app:calendar), filled in; it is saved only when you press Save there.
 - Any code: `Copy text`, and `Make a QR code from this` to open it here as a new code.

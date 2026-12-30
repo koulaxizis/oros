@@ -95,6 +95,14 @@ test("locales: en and el have the same keys, every key used exists", () => {
   assert.ok(en.extDesc.message.length <= 132 && el.extDesc.message.length <= 132);
 });
 
+test("releasedVersion: only the exact browser-addon release title counts (ADDON-REL)", () => {
+  const E = require(path.join(__dirname, "..", "extension", "core.js"));
+  assert.equal(E.releasedVersion("orOS browser add-on 2.6.0"), "2.6.0");
+  assert.equal(E.releasedVersion(" orOS browser add-on 2.5.1 "), "2.5.1");
+  for (const bad of ["", null, undefined, "orOS browser add-on", "orOS browser add-on 2.6.0-beta", "x orOS browser add-on 2.6.0", "orOS browser add-on <b>9</b>"]) assert.equal(E.releasedVersion(bad), "", String(bad));
+  assert.equal(E.RELEASE_API, "https://api.github.com/repos/koulaxizis/oros/releases/tags/browser-addon");
+});
+
 test("newerVersion: numeric parts, junk is never newer (add-on update notice, PW-AF5)", () => {
   const E = require(path.join(__dirname, "..", "extension", "core.js"));
   assert.equal(E.newerVersion("2.1.0", "2.0.1"), true);

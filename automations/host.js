@@ -140,6 +140,10 @@
       var list = e ? e.apps() : [];
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
     } catch (x) {}
+    // NOTIF-TASK K1: notice sources that are not apps (rules made from
+    // a notice's «Always do this»): programs on the computer, orOS itself.
+    if (id === "system") return "orOS";
+    if (id === "programs" && typeof root.t === "function") { var pg = root.t("notifs.grp.programs"); if (pg && pg !== "notifs.grp.programs") return pg; }
     return id;
   }
   function registered() { return installed().indexOf("automations") >= 0; }
@@ -169,7 +173,7 @@
       if (arch.length) tidyAdd(arch.map(function (a) { return { r: rule.id, k: d.key, s: a, rank: 4 }; }));   // FILES-1: each computer its own folders
       if (C.quiet(rule)) return;                               // FILES-1: only file and local steps, no notice (the outcome is logged)
       if (inboxHas("automations:" + d.key)) return;           // another device ran it
-      if (!C.runnable(rule, apps)) { log(rule, d.key, d.at, "skip"); return; }   // AUTO-5
+      if (!C.runnable(rule, apps, C.destOf(data))) { log(rule, d.key, d.at, "skip"); return; }   // AUTO-5
       var txt = C.notice(rule, d.at, l, appName);
       var id = N.emit({
         ns: "automations",
@@ -249,7 +253,7 @@
   var todayRes = null, todayAt = 0, todayBusy = false, posLoad = 0;
   function wants(data) {
     var o = {};
-    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$|todo\.open$|mail\.noreply$)/.test(r.when.ev)) o[r.when.ev] = true; });
+    data.rules.forEach(function (r) { if (r.on && r.when.t === "event" && /^(event\.soon|event\.ahead|sync\.|goal\.|invoices\.overdue$|todo\.open$|mail\.noreply$|claude\.run$)/.test(r.when.ev)) o[r.when.ev] = true; });
     return o;
   }
   function strictOn() { try { return !!(root.orosStrict && root.orosStrict.level()); } catch (e) { return false; } }
@@ -267,6 +271,7 @@
     if (w["event.ahead"]) watchAhead(data, now);
     if (w["todo.open"]) watchTodoOpen(now);
     if (w["mail.noreply"]) watchNoReply(now);
+    if (w["claude.run"]) watchClaude(now);
     if (w["sync.error"] || w["sync.conflict"]) watchSync(w, now);
     if (w["goal.spent"]) {
       var SB = root.orosSmartBar && root.orosSmartBar.model;
@@ -349,6 +354,44 @@
   // B4 mail.noreply: the device-local list mail.js fills when it sends
   // (read-only here), at most every 10 minutes.
   var noReplyAt = 0;
+  // NOTIF-TASK K4: Claude's routine runs (CR-1 run files on the orOS
+  // disk), read every 10 minutes while a rule follows claude.run;
+  // automations/claude.js is loaded the first time (same ?v as this file).
+  var crAt = 0, crBusy = false, crLoad = 0;
+  var CLAUDE_EV_MAX = 36 * 3600000;
+  function claudeRuns(cb) {
+    if (root.OrosClaudeRoutines) return cb(root.OrosClaudeRoutines);
+    if (crLoad) return;
+    crLoad = 1;
+    var v = (document.querySelector('script[src*="automations/host.js"]') || {}).src || "";
+    var m = /[?&]v=([^&#]+)/.exec(v);
+    var sc = document.createElement("script");
+    sc.src = "automations/claude.js" + (m ? "?v=" + m[1] : "");
+    sc.onload = function () { if (root.OrosClaudeRoutines) cb(root.OrosClaudeRoutines); };
+    sc.onerror = function () { crLoad = 0; };
+    document.head.appendChild(sc);
+  }
+  function watchClaude(now) {
+    var F = root.orosFS;
+    if (crBusy || now - crAt < 600000 || !F || typeof F.ls !== "function") return;
+    crBusy = true;
+    crAt = now;
+    claudeRuns(function (CR) {
+      CR.loadAll(F).then(function (x) {
+        crBusy = false;
+        claudeSignals(x && x.runs, Date.now());
+      }, function () { crBusy = false; });
+    });
+    if (!root.OrosClaudeRoutines && crLoad) setTimeout(function () { if (!root.OrosClaudeRoutines) crBusy = false; }, 15000);
+  }
+  function claudeSignals(runs, now) {
+    (Array.isArray(runs) ? runs : []).forEach(function (r) {
+      var l = r && r.last;
+      if (!l || (l.out !== "findings" && l.out !== "failed") || !l.at || now - l.at > CLAUDE_EV_MAX || l.at > now + 600000) return;
+      var text = [r.name, r.project, l.line].filter(function (x) { return x; }).join(" \u00b7 ");
+      signal("event", "claude.run", "claude:" + r.key + ":" + l.at, text, l.url ? { url: l.url } : null);
+    });
+  }
   function watchNoReply(now) {
     if (now - noReplyAt < 600000) return;
     noReplyAt = now;
@@ -491,6 +534,7 @@
     if (typeof num === "number" && isFinite(num)) sig.n = num;
     if (ref && C.bridgeEvent(name) && typeof ref.folder === "string") sig.dir = ref.folder.slice(0, 1024);   // DIR-1
     if (ref && ref.att === true) sig.att = true;                                                              // B4 mail.in
+    var link = ref && typeof ref.url === "string" && /^https:\/\/claude\.ai\//.test(ref.url) ? ref.url.slice(0, 400) : "";   // K4
     var data = read(), local = readLocal(), now = Date.now(), apps = installed(), l = lang(), n = 0, jobs = [];
     var today = C.ymdOf(now);
     if (local.day !== today) { local.day = today; local.cnt = {}; }
@@ -507,13 +551,15 @@
       if (inboxHas("automations:" + rk)) return;
       if ((local.cnt[rule.id] || 0) >= DAY_CAP) return;
       local.cnt[rule.id] = (local.cnt[rule.id] || 0) + 1;
-      if (!C.runnable(rule, apps)) { log(rule, rk, now, "skip"); return; }
+      if (!C.runnable(rule, apps, C.destOf(data))) { log(rule, rk, now, "skip"); return; }
       keepSaid(rk, said);
       if (ref && C.bridgeEvent(name)) keepRef(rk, ref);
       if (ref && typeof ref.day === "string" && C.validYmd(ref.day)) keepSaid(rk + "#day", ref.day);   // Β9
       var txt = C.notice(rule, now, l, appName, said);
-      var id = N.emit({ ns: "automations", key: rk, type: "reminder", title: txt.title, body: txt.body,
-                        deepLink: C.pending(rule).length ? "automations:run:" + rk : "automations:open" });
+      var cand = { ns: "automations", key: rk, type: "reminder", title: txt.title, body: txt.body,
+                   deepLink: C.pending(rule).length ? "automations:run:" + rk : "automations:open" };
+      if (link) cand.url = link;                               // K4: the bell's «Open the thread»
+      var id = N.emit(cand);
       log(rule, rk, now, id ? "sent" : "off");
       if (id) sendOut(rule, rk, now, l, said);
       n++;
@@ -562,7 +608,7 @@
       return true;
     }
     if (action && C.SELF && C.SELF[action.a]) return routineStep(action, key || "now" + Date.now());
-    var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said, key ? saidFor(key + "#day") : "");
+    var c = C.call(action, at || Date.now(), lang(), C.from(lang()), said, key ? saidFor(key + "#day") : "", C.destOf(read()));   // K2: a task goes where tasks go
     if (c && (c.fn === "bridgeFile" || c.fn === "bridgePrint")) return fileStep(c, refFor(key));
     if (!c || installed().indexOf(c.app) < 0) return false;
     if (c.fn === "calendarNew") {
@@ -819,13 +865,19 @@
   root.orosAutomations = {
     VERSION: "1.4.0",
     rules: function () { return read(); },
+    // NOTIF-TASK K2: where the "task" step sends a task (this person's
+    // choice, synced with the rules). set → false when it was not saved.
+    dest: function () { return C.destOf(read()); },
+    setDest: function (dest) { return save(C.setDest(read(), dest, Date.now())) !== false; },
     save: save,
     tick: tick,
     runAction: runAction,
     openRun: openRun,
     signal: signal,
     bridge: bridge,
-    tidyQueue: function () { return readQ(); },   // FILES-1: jobs waiting for the Bridge on this computer
+    tidyQueue: function () { return readQ(); },
+    claudeSignals: claudeSignals,                 // K4: tests hand run files in
+   // FILES-1: jobs waiting for the Bridge on this computer
     notice: function (ns, key, text) { return signal("notice", ns, key, text); },
     said: saidFor,
     log: readLog,

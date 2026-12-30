@@ -1,11 +1,13 @@
 # orOS add-on: privacy
 
 The orOS add-on does not collect, sell or send any personal data and
-has no analytics. Its only network request of its own: once a day it
+has no analytics. Its only network requests of its own: once a day it
 reads `extension/manifest.json` from your orOS address (by default
-useoros.online) to see whether a newer add-on is out, and then shows
-"↑" on its button and a download link in its window. Nothing about you
-is sent with it.
+useoros.online) to see whether a newer add-on is out; only when there
+is one, it also reads the title of the GitHub release the download page
+takes the zip from (api.github.com, no cookies), so it names only a
+version you can download. Then it shows "↑" on its button and a
+download link in its window. Nothing about you is sent with them.
 
 - When you press "Save this page to orOS", use its shortcut or its
   right-click menu, it reads the address and title of that one page (or
