@@ -92,14 +92,12 @@ test("P36: only claude.ai/code links open beside orOS, from the Village's own me
   assert.equal(S.originOf("https://village.example/a/b?c"), "https://village.example");
 });
 
-test("skin.js: text only, the Village's messages only from its frame and origin, hello only to its origin", () => {
+test("skin.js: text only; the Village look loads from its own folder and version, nothing framed", () => {
   const v = read("today/skin.js");
-  assert.doesNotMatch(v, /innerHTML|insertAdjacentHTML|eval\(|new Function|fetch\(|XMLHttpRequest/);
-  assert.match(v, /if \(!frameEl \|\| !e \|\| e\.source !== frameEl\.contentWindow\) return;\n    if \(e\.origin !== originOf\(state\.village\)\) return;/);
-  assert.match(v, /f\.contentWindow\.postMessage\(hello\(\), origin\)/);
+  assert.doesNotMatch(v, /innerHTML|insertAdjacentHTML|eval\(|new Function|fetch\(|XMLHttpRequest|iframe/);
   assert.doesNotMatch(v, /postMessage\([^)]*"\*"\)/, "never to any origin");
-  assert.match(v, /f\.setAttribute\("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"\)/);
-  assert.match(v, /f\.setAttribute\("referrerpolicy", "no-referrer"\)/);
+  assert.match(v, /return "vskin\." \+ ext \+ \(v \? "\?v=" \+ v : ""\);/);
+  assert.match(v, /if \(vwant\) showVillage\(main\); else hideVillage\(\);/);
   assert.match(v, /popup=yes,noopener,noreferrer/);
   const W = v.slice(v.indexOf("var W = {"), v.indexOf("var LANG"));
   const keys = (lang) => [...W.slice(W.indexOf(lang + ": {")).split(/\n    \}/)[0].matchAll(/"(sk\.[a-zA-Z]+)":/g)].map((m) => m[1]).sort();

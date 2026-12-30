@@ -2825,11 +2825,22 @@
     // and before the weekday, the date or the language go.
     var SB = window.orosSmartBar && window.orosSmartBar.fitDrop ? window.orosSmartBar : null;
     if (SB) SB.fitReset();
-    function fits() {
+    // CENTRE-FIT (2026-12-27): the island (what plays) and the centre
+    // zone float at the centre; both sides stay clear of them.
+    var M = SB && SB.model && SB.model.centreFits ? SB.model : null;
+    var need = M && SB.centreNeed ? SB.centreNeed() : 0, gap = M ? M.CENTRE_GAP : 0;
+    function avail() {
       var cs = getComputedStyle(bar);
-      var avail = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      return left.getBoundingClientRect().width + right.getBoundingClientRect().width + 4 <= avail;
+      return bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     }
+    function fits() {
+      var lw = left.getBoundingClientRect().width, rw = right.getBoundingClientRect().width;
+      return M ? M.centreFits(avail(), lw, rw, need, gap) : lw + rw + 4 <= avail();
+    }
+    fitLevels(fits, SB);
+    if (M && SB.centreRoom) SB.centreRoom(M.centreRoom(avail(), left.getBoundingClientRect().width, right.getBoundingClientRect().width, gap));
+  }
+  function fitLevels(fits, SB) {
     // The first chip stays until the last level: the person asked for it.
     var max = BAR_FIT_MAX, qs = !!document.getElementById("qs-btn");
     for (var lvl = 0; ; lvl++) {

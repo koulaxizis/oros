@@ -1294,14 +1294,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 html.td-still *, html.td-still *::before, html.td-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .sk-times { display: flex; flex-wrap: wrap; gap: 12px; }
 .sk-times input { margin-left: 4px; }
-.sk-addr-row { flex-wrap: wrap; }
-.sk-addr-row label { flex: 1 1 100%; }
-.sk-addr-row input { flex: 1 1 100%; min-width: 0; }
-.sk-vil { display: flex; flex-direction: column; min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); }
-.sk-frame { flex: 1 1 auto; width: 100%; min-height: 420px; border: 0; background: var(--panel-bg); }
-.sk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid var(--border); }
-.sk-vil > .more, .sk-vil > .sk-addr { margin: 12px; }
-.sk-addr { display: flex; flex-wrap: wrap; gap: 8px; }
-.sk-addr input { flex: 1 1 14em; min-width: 0; }
+.sk-vil { min-height: calc(100vh - 60px); }
+.sk-vil > .more { margin: 12px; }
 .sk-view { font-size: 1.05rem; line-height: 1; }
 .of-w .of-env { margin-top: 0; }

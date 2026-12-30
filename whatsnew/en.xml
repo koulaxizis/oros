@@ -16,6 +16,20 @@
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Automations: every notice opens when you tap it.&lt;/b&gt; Notices of rules that follow something happening (a webhook, a notice, Kanban, a file, mail) now open their run; any other notice opens Automations. Claude can rename, switch on or off and delete your rules through orOS Gate, never turning on a rule that acts outward without you.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
     <item>
+      <title>orOS 11.51.00: Dashboard: the Village is a look of the Dashboard</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.51.00</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the Village is a look of the Dashboard.&lt;/b&gt; Switch with View in Settings or the 🏘 button: the same cards, drawn as a village with buildings, seasons, the square's clock and your business wing.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.50.01: Top bar: the cards stay clear of the music island</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.50.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Top bar: the cards stay clear of the music island.&lt;/b&gt; What plays at the top centre no longer covers the bar's cards: they fold before they reach it, and the island narrows with an ellipsis when room is short.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.50.00: orOS Studio as an app of its own</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.50.00</guid>
@@ -203,20 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.01</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Behind the scenes: fewer manual steps.&lt;/b&gt; New versions are now numbered and noted automatically, the order of waiting changes is kept by GitHub, the live site is checked after every change, and a test that fails by chance runs once more. Nothing changes in the apps.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.30.00: A strong password when you sign up</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.30.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;A strong password when you sign up.&lt;/b&gt; With the orOS add-on 2.6 for Chrome, Edge, Brave and Firefox, a click into the password field of a sign-up or change-password form offers &lt;code&gt;Use a strong password&lt;/code&gt; (20 letters, digits and symbols, made on your computer; &lt;code&gt;↻&lt;/code&gt; shows another). Pick it and it goes into the password and confirm fields. After you send the form, the add-on asks &lt;code&gt;Save the login for … in orOS Passwords?&lt;/code&gt;; &lt;code&gt;Save&lt;/code&gt; opens it in Passwords, where you press Save. On an Android phone, autofill offers the same strong password first in sign-up forms, and Android then asks to save it.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.29.00: Cloudflare Workers AI in the Assistant</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.29.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Cloudflare Workers AI in the Assistant.&lt;/b&gt; A new free service on your own Cloudflare account, with a free daily allowance: put your &lt;code&gt;Cloudflare account ID&lt;/code&gt; and a token that can only use Workers AI, and pick a model (Mistral Small 3.1 by default). Cloudflare answers no web page, so each message goes through your orOS relay, which passes it on and keeps nothing; with Sensitive work on it isn't used. It can do routines too, for things that aren't private. See [Assistant](help:a/assistant).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

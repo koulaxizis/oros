@@ -161,7 +161,7 @@ test("layout, today.js and index.html wire the cards; they join a saved layout o
   assert.match(tj, /localStorage\.getItem\("oros-today-office-cards"\)/);
   assert.match(tj, /L\.withNew\(layout, L\.OFFICE, \["attn", "top"\]\)/);
   assert.match(tj, /if \(L\.OFFICE\.indexOf\(id\) >= 0\) return window\.OrosTodayOffice \? window\.OrosTodayOffice\.widget\(id, it, villageCtx\(\)\) : null;/);
-  assert.match(tj, /window\.OrosTodayOffice\.load\(villageCtx\(\), L\.ids\(layout\), false\)/);
+  assert.match(tj, /window\.OrosTodayOffice\.load\(villageCtx\(\), wantIds\(\), false\)/);
   assert.match(read("today/index.html"), /<script src="office\.js\?v=[^"]+"><\/script>\n  <script src="village\.js/);
 });
 
@@ -324,7 +324,10 @@ test("P32 + P3 (GL-ROLES-1): Γλαρόλυκοι roles: fixed ids once, wait on
             { id: "argos", name: "Άργος", state: "wait", kind: "price", at: "2026-12-10T10:00:00Z" },
             { id: "iris", name: "Ίριδα", state: "work" }, { id: "atlas", name: "Άτλας", state: "maybe" }] }), "glarolykoi.json");
   assert.deepEqual(gl.roles.map((r) => [r.id, r.state, r.kind]), [["kalliopi", "wait", "review"], ["argos", "wait", ""], ["iris", "work", ""]]);
-  assert.deepEqual(V.parse(JSON.stringify({ version: 1, project: "oros", roles: [{ id: "iris", state: "work" }] }), "oros.json").roles, [], "roles only in glarolykoi.json");
+  // ROLES-ANY-1: other office files take free ids, each once; bad ids are left out
+  assert.deepEqual(V.parse(JSON.stringify({ version: 1, project: "bakery", roles: [{ id: "baker", state: "work" }, { id: "baker", state: "wait" }, { id: "Bad Id", state: "work" }, { id: "x", state: "work" }, { id: "front-desk", state: "wait", kind: "review" }] }), "bakery.json").roles.map((r) => [r.id, r.state]),
+    [["baker", "work"], ["front-desk", "wait"]]);
+  assert.deepEqual(V.parse(JSON.stringify({ version: 1, project: "glarolykoi", roles: [{ id: "baker", state: "work" }] }), "glarolykoi.json").roles, [], "glarolykoi.json keeps the 22 fixed ids");
   const q = O.queue([gl], now, null);
   assert.deepEqual(q.items.map((x) => [x.role, x.title, x.link]), [["kalliopi", "Καλλιόπη: Διόρθωση τεύχους 5", "https://claude.ai/code/project/chan_01Ujn68s6N42rT5s9C9kWmTe?thread=cmsg_01ABCDEFGHIJ"]]);
   assert.deepEqual(q.unconf.map((x) => x.role), ["argos"], "a wait older than 4 days is not counted");
