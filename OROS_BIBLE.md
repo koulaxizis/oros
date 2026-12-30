@@ -17158,3 +17158,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.47.00 — Dashboard: morning news, quiet hours, stillness, Village view, Claude beside orOS (BR-TODAY-93) (#1724)
 - **Changes:** BR-TODAY-93 (Dashboard ⇄ Village parity): `today/skin.js` (key oros-today-skin: quiet hours, stillness, view, visit clock), card «morning», Village view + split protocol (oros:hello / oros:open-split, claude.ai/code only → half-screen window). today/skin.js precached. Tests `tests/today-office.test.js`; real shell.
 - **Not tested:** a real phone, Safari, real office files over Gate.
+
+### 2026-12-30 — orOS 11.48.00 — Dashboard: financial plan (FIN-v1) and the Γλαρόλυκοι wing (BR-TODAY-94) (#1725)
+- **Changes:** BR-TODAY-94 (Dashboard ⇄ Village parity P13, P32, P21): `today/office.js` cards finplan (FIN-v1 village-finance.json, memory only, amounts hidden with Hide amounts) and glwing (glarolykoi.json, GL-ROLES-1 roles in the queue); own per-card daily use count (oros-today-use). Tests `tests/today-office.test.js`; real shell.
+- **Not tested:** a real phone, Safari, real office files over Gate.
