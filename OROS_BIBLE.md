@@ -17249,3 +17249,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.59.01 — Transfer Nearby needs orOS Bridge 0.20 (NEAR-V20) (#1746)
 - **Changes:** NEAR-V20: Transfer texts, help, CREDITS, android comments and Bible NEAR-1/CREDITS-SVC2 say Bridge 0.20.0+ (0.19.x shipped without Nearby), DESIGN decision 27. No logic change (orOS checks `hello.nearby`).
 - **Not tested:** a real LocalSend phone with Bridge 0.20.0 (not released yet), Android, Safari, Dropbox.
+
+### 2026-12-30 — orOS 11.60.00 — Dashboard Village: the house applies the imported house settings (HM-FILT, BR-TODAY-99) (#1749)
+- **Changes:** HM-FILT BR-TODAY-99: vskin.js 1.2.0 `houseSettings()` (synced vk "hm.<name>" first), `houseRule` in house.html's classify order (secret words always hide), `name`/`ownDay`/`calm`; today.js `skinCards(ids, keep)` with `keepGroups` (a throwing rule keeps the line). Labels/Lists/Areas and facts cards not filtered yet.
+- **Not tested:** row filtering in the real shell (unit tests only), a real phone, Safari.
