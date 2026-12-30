@@ -425,3 +425,23 @@ test("Wave 3: week plan and what to cook read what they need", function () {
   assert.match(k, /^\[What to cook\]/);
   assert.match(k, /nearest their date/);
 });
+
+// RT-NOAI (Chris 2026-12-27, AI-1): routines that need no AI run in
+// orOS: with a check, the rows it found go out as a notice, no model.
+test("RT-NOAI: a routine without AI, its rows and its notice lines", function () {
+  var r = R.normRoutine({ id: "rabc1234", name: "x", nm: 1, apps: ["garage", "passwords", "budget"], w: { k: "renew", days: 500 } });
+  assert.strictEqual(r.nm, 1);
+  assert.deepStrictEqual(r.w, { k: "renew", apps: ["garage", "budget"], days: 60 });
+  assert.strictEqual(R.normRoutine({ id: "rabc1234", name: "x", nm: 2 }).nm, 0);
+  assert.strictEqual(R.normWhen({ k: "renew" }, ["todo"]), null);
+  var now = new Date(2026, 11, 27, 9).getTime();
+  var rows = [{ date: "2027-03-30", title: "Far" }, { date: "2027-01-20", title: "MOT" }, { date: "2027-01-02", title: "Insurance" }];
+  var hit = R.whenRows(r.w, rows, now);
+  assert.deepStrictEqual(hit.map(function (x) { return x.title; }), ["MOT", "Insurance"]);
+  assert.deepStrictEqual(R.noAiLines(hit), ["2027-01-02 · Insurance", "2027-01-20 · MOT"]);
+  assert.deepStrictEqual(R.whenRows(r.w, null, now), []);
+  var ev = R.normWhen({ k: "event", mins: 60 }, ["calendar"]);
+  assert.deepStrictEqual(R.noAiLines(R.whenRows(ev, [{ date: "2026-12-27", time: "10:00", title: "Client" }], now)), ["2026-12-27 10:00 · Client"]);
+  assert.strictEqual(R.noAiLines(new Array(20).fill({ title: "a" })).length, 8);
+  assert.deepStrictEqual(R.fromTemplate("renewals", "en", "rtplrenewals", 1).w.k, "renew");
+});

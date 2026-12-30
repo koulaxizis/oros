@@ -560,6 +560,14 @@
     try { return !!(N && N.on()); } catch (e) { return false; }
   }
   function hasAssistant() { return !noAI() && !!appById("assistant"); }
+  // HELPER-1 "Claude only" / HELPER-3 "Claude first" (shell.js orosAiHelper):
+  // an ask opens Claude. An older shell has no asks(): only "claude" counts.
+  function helperAsksClaude() {
+    var H = root.orosAiHelper;
+    if (!H || typeof H.claude !== "function") return false;
+    if (typeof H.asks === "function") return !!H.asks();
+    return typeof H.mode === "function" && H.mode() === "claude";
+  }
   // Read aloud (READ-1, shell.js window.orosRead) is on for this device.
   function readOn() {
     var R = root.orosRead;
@@ -1097,9 +1105,12 @@
   function mini(target) {
     if (!host || !hasAssistant()) return;
     closeMenu(false);
-    var H = root.orosAiHelper;                // HELPER-1: "Claude only" opens Claude instead
-    if (H && typeof H.mode === "function" && H.mode() === "claude") {
-      H.claude(target && typeof target.ask === "string" ? target.ask : "");
+    // HELPER-1 "Claude only": everything opens Claude. HELPER-3 "Claude
+    // first": an ask (or the empty quick-ask box) does; the brief and the
+    // Assistant's own items still open it.
+    var H = root.orosAiHelper, askQ = target && typeof target.ask === "string" ? target.ask : null;
+    if (helperAsksClaude() && (askQ !== null || !target || H.mode() === "claude")) {
+      H.claude(askQ || "");
       return;
     }
     if (panel) {
@@ -1425,10 +1436,7 @@
   function aiGet() { return load().ai || { on: 0, pers: 0, m: 0 }; }
   function aiPut(on, pers, who) { change(aiSet(load(), on, pers, Date.now(), who)); if (!on) closeAiBox(false); }
   // W5: the request goes to Claude (this switch, or HELPER-1 "Claude only")
-  function aiClaude() {
-    var H = root.orosAiHelper;
-    return aiGet().who === "claude" || !!(H && typeof H.mode === "function" && H.mode() === "claude");
-  }
+  function aiClaude() { return aiGet().who === "claude" || helperAsksClaude(); }
   function askId() {
     var b = new Uint8Array(8);
     try { root.crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 8; i++) b[i] = Math.floor(Math.random() * 256); }
@@ -1449,10 +1457,7 @@
     return { head: tr("ai.ctx"), ids: tr("ai.ctxIds"), doc: tr("ai.ctxDoc"), ref: tr("ai.ctxRef"), ro: tr("ai.ro"), whole: tr("ai.whole"),
              page: tr("ai.page"), quote: tr("ai.quote"), kinds: kinds };
   }
-  function aiWho() {
-    var H = root.orosAiHelper;
-    return aiClaude() || (H && typeof H.mode === "function" && H.mode() === "claude") ? "Claude" : appName("assistant");
-  }
+  function aiWho() { return aiClaude() ? "Claude" : appName("assistant"); }
   function closeAiBox(refocus) {
     if (!aiBox) return;
     var back = aiBox.back;
