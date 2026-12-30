@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.38.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.54.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -2001,6 +2001,8 @@
     "html[data-oros-motion] *, html[data-oros-motion] *::before, html[data-oros-motion] *::after {" +
     " animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;" +
     " transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }\n" +
+    // NOAI-1: «No AI» hides every AI button (class "oros-ai") in every app.
+    "html[data-oros-noai] .oros-ai { display: none !important; }\n" +
     // Reduce transparency (W2): no blur behind panels.
     "html[data-oros-transparency] *, html[data-oros-transparency] *::before, html[data-oros-transparency] *::after {" +
     " -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }\n" +
@@ -2072,6 +2074,7 @@
     a11yAttr(r, "data-oros-focus", a11y.focus ? "on" : null);
     a11yAttr(r, "data-oros-motion", a11y.motion ? "reduce" : null);
     a11yAttr(r, "data-oros-transparency", a11yLessTransp() ? "reduce" : null);
+    a11yAttr(r, "data-oros-noai", noaiOn() ? "on" : null);   // NOAI-1
     // matchMedia follows the switch (i18n.js); an app without i18n.js gets it now.
     var w = doc.defaultView;
     if (w && !w.__orosMotion && window.__orosMotionShim) { try { window.__orosMotionShim(w); } catch (e) {} }
@@ -2822,11 +2825,22 @@
     // and before the weekday, the date or the language go.
     var SB = window.orosSmartBar && window.orosSmartBar.fitDrop ? window.orosSmartBar : null;
     if (SB) SB.fitReset();
-    function fits() {
+    // CENTRE-FIT (2026-12-27): the island (what plays) and the centre
+    // zone float at the centre; both sides stay clear of them.
+    var M = SB && SB.model && SB.model.centreFits ? SB.model : null;
+    var need = M && SB.centreNeed ? SB.centreNeed() : 0, gap = M ? M.CENTRE_GAP : 0;
+    function avail() {
       var cs = getComputedStyle(bar);
-      var avail = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      return left.getBoundingClientRect().width + right.getBoundingClientRect().width + 4 <= avail;
+      return bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     }
+    function fits() {
+      var lw = left.getBoundingClientRect().width, rw = right.getBoundingClientRect().width;
+      return M ? M.centreFits(avail(), lw, rw, need, gap) : lw + rw + 4 <= avail();
+    }
+    fitLevels(fits, SB);
+    if (M && SB.centreRoom) SB.centreRoom(M.centreRoom(avail(), left.getBoundingClientRect().width, right.getBoundingClientRect().width, gap));
+  }
+  function fitLevels(fits, SB) {
     // The first chip stays until the last level: the person asked for it.
     var max = BAR_FIT_MAX, qs = !!document.getElementById("qs-btn");
     for (var lvl = 0; ; lvl++) {
@@ -5484,8 +5498,9 @@
     var al = appAlias(appId);    // APP-ALIAS: the old id opens its new home
     if (al) { appId = al.to; target = aliasTarget(al, target); }
     else target = hostTarget(appId, target);   // AUDIO-1: the host's own tab
-    if (appId === "assistant" && aiHelper() === "claude") {   // HELPER-1
-      claudeInstead(target && typeof target === "object" && typeof target.ask === "string" ? target.ask : "");
+    var askQ = target && typeof target === "object" && typeof target.ask === "string" ? target.ask : null;
+    if (appId === "assistant" && (aiHelper() === "claude" || (askQ !== null && aiHelper() === "first"))) {   // HELPER-1, HELPER-3: an ask from an app
+      claudeInstead(askQ || "");
       return;
     }
     var app = null;
@@ -6860,14 +6875,18 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-sys-soft"] });
   } catch (e) {}
   // HELPER-1 (Settings › Connected services, synced through gate/gate.js):
-  // "both" | "assistant" | "claude". With "claude" the Assistant leaves
-  // the menu and every way into it opens Claude instead.
+  // "both" | "assistant" | "claude" | "first". With "claude" the
+  // Assistant leaves the menu and every way into it opens Claude instead.
+  // HELPER-3 "first" (Claude first, Chris 2026-12-27): every ask opens
+  // Claude, but the Assistant stays in the menu and opens when the owner
+  // opens it (the menu, the Dock, a chat or a routine of its own).
   function aiHelper() {
     try {
       var o = JSON.parse(localStorage.getItem("oros-ai-helper") || "null");
-      return o && (o.v === "assistant" || o.v === "claude") ? o.v : "both";
+      return o && (o.v === "assistant" || o.v === "claude" || o.v === "first") ? o.v : "both";
     } catch (e) { return "both"; }
   }
+  function claudeAsks() { var v = aiHelper(); return v === "claude" || v === "first"; }
   // Claude in place of the Assistant: Claude desktop when the System
   // extension has it here, else claude.ai in a window. A question goes
   // to the clipboard (never into an address, which browsers keep), and
@@ -6881,14 +6900,76 @@
     if (document.documentElement.getAttribute("data-oros-sys-claude") === "ready") {
       try { document.dispatchEvent(new CustomEvent("oros-claude", { detail: "open" })); return; } catch (e) {}
     }
-    window.open("https://claude.ai/new", "_blank", "noopener");
+    window.open(claudeUrl(navigator.userAgent), "_blank", "noopener");
   }
-  window.orosAiHelper = { mode: aiHelper, claude: claudeInstead };
+  // HELPER-3: on Android the Claude app (its package), else claude.ai.
+  // Without the app Android opens the fallback, claude.ai, in the browser.
+  function claudeUrl(ua) {
+    return /Android/i.test(String(ua || "")) ? CLAUDE_INTENT : "https://claude.ai/new";
+  }
+  var CLAUDE_INTENT = "intent://claude.ai/new#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url=https%3A%2F%2Fclaude.ai%2Fnew;end";
+  window.orosAiHelper = { mode: aiHelper, asks: claudeAsks, claude: claudeInstead };
   window.addEventListener("oros-ai-helper", function () { try { renderMenu(); } catch (e) {} });
+  // NOAI-1 (monthly ideas 2026-12 #14, Chris 2026-12-27): Settings ›
+  // Connected services › «No AI». On, every AI button leaves every app:
+  // the Assistant leaves the menu, the Dock and the menu search's ask
+  // row, the selection menu drops Ask AI, and each app's AI buttons
+  // (class "oros-ai") are hidden by the data-oros-noai mark that
+  // a11yMark puts on every document. Generative AI only: on-device
+  // tools (background removal, OCR, smart select, upscale) stay. Off by
+  // default; synced ("noai" slice, {on, m}, the newer choice wins).
+  // Nothing is deleted, and the Assistant's routines without AI
+  // (RT-NOAI) still run.
+  var NOAI_KEY = "oros-noai";
+  function noaiRead() {
+    try {
+      var o = JSON.parse(localStorage.getItem(NOAI_KEY) || "null");
+      if (o && typeof o === "object") return { on: o.on === true, m: Number(o.m) > 0 ? Math.floor(Number(o.m)) : 0 };
+    } catch (e) {}
+    return { on: false, m: 0 };
+  }
+  function noaiOn() { return noaiRead().on; }
+  function noaiMerge(a, b) {
+    function o(x) { return x && typeof x === "object" && !Array.isArray(x) ? { on: x.on === true, m: Number(x.m) > 0 ? Math.floor(Number(x.m)) : 0 } : { on: false, m: 0 }; }
+    a = o(a); b = o(b);
+    if (b.m > a.m) return b;
+    if (a.m > b.m) return a;
+    return a.on || b.on ? { on: true, m: a.m } : a;   // a tie: the safer side (no AI) wins on both devices
+  }
+  function noaiChanged() {
+    try { a11yApply(); } catch (e) {}
+    try { renderMenu(); } catch (e) {}
+    try { var L = window.orosLauncher; if (L) { if (L.refreshDock) L.refreshDock(); if (L.refresh) L.refresh(); } } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("oros-noai", { detail: { on: noaiOn() } })); } catch (e) {}
+  }
+  window.orosNoAI = {
+    on: noaiOn,
+    set: function (v) {
+      var d = { on: v === true, m: Date.now() };
+      var cur = noaiRead();
+      if (d.m <= cur.m) d.m = cur.m + 1;
+      try { localStorage.setItem(NOAI_KEY, JSON.stringify(d)); } catch (e) { return false; }
+      if (window.orosSync && typeof window.orosSync.markDirty === "function") { try { window.orosSync.markDirty(); } catch (e) {} }
+      noaiChanged();
+      return true;
+    },
+    merge: noaiMerge
+  };
+  function registerNoaiSlice() {
+    var S = window.orosSync;
+    if (!S || typeof S.registerSlice !== "function") return;
+    S.registerSlice("noai", function () { return noaiRead(); }, function (d) {
+      var was = noaiOn();
+      var n = noaiMerge(d, null);
+      try { localStorage.setItem(NOAI_KEY, JSON.stringify(n)); } catch (e) {}
+      if (n.on !== was) noaiChanged();
+    }, NOAI_KEY, noaiMerge);
+  }
   // Ctrl+Alt+Shift+A and the menu search's "Ask the Assistant" row.
   function openAssistant(q) {
+    if (noaiOn()) return;   // NOAI-1
     if (!hasApp("assistant")) return;
-    if (aiHelper() === "claude") { claudeInstead(q); return; }
+    if (claudeAsks()) { claudeInstead(q); return; }   // HELPER-1, HELPER-3: an ask goes to Claude
     if (typeof q === "string" && q.trim()) {
       closeMenu();
       window.__orosOpenAt("assistant", { ask: q.trim().slice(0, 2000) });
@@ -7804,11 +7885,11 @@
     // Assistant (it only fills the assistant's message box; nothing is
     // sent until the user presses Send there).
     function appendAsk(host, q) {
-      if (!hasApp("assistant")) return;
+      if (!hasApp("assistant") || noaiOn()) return;   // NOAI-1
       var b = document.createElement("button");
       b.type = "button";
       b.className = "menu-hit-more menu-ask";
-      b.textContent = window.t(aiHelper() === "claude" ? "search.askClaude" : "search.ask").replace("{q}", q.length > 60 ? q.slice(0, 59) + "…" : q);
+      b.textContent = window.t(claudeAsks() ? "search.askClaude" : "search.ask").replace("{q}", q.length > 60 ? q.slice(0, 59) + "…" : q);
       b.addEventListener("click", function () { openAssistant(q); });
       host.appendChild(b);
     }
@@ -12966,7 +13047,7 @@
     { id: "cmdbar",     key: "k", label: "sc.desc.cmdbar",     fn: function() { openCmdBar(); } },
     { id: "switcher",   key: "w", label: "sc.desc.switcher",   fn: function() { mtSwitcher(); } },
     { id: "overview",   key: "e", label: "sc.desc.overview",   fn: function() { ovOpen(); } },
-    { id: "quickask",   key: "q", label: "sc.desc.quickask",   fn: function() { if (window.orosQuick && aiHelper() !== "claude") window.orosQuick.mini(); else openAssistant(); } },
+    { id: "quickask",   key: "q", label: "sc.desc.quickask",   fn: function() { if (noaiOn()) return; if (window.orosQuick && !claudeAsks()) window.orosQuick.mini(); else openAssistant(); } },
     { id: "qs",         key: "m", label: "sc.desc.qs",         fn: function() { if (window.orosQS) window.orosQS.toggle(); } },
     { id: "clip", key: "v", label: "sc.desc.cliphist",   fn: function() { if (window.orosClip) window.orosClip.toggle(); } },
     { id: "emoji", code: "Period", label: "sc.desc.emoji", fn: function() { if (window.orosEmoji) window.orosEmoji.toggle(); } },
@@ -13903,6 +13984,7 @@
     registerMeSlice();
     registerLookSlice();     // LOOK-1: computers only, while the switch is on
     registerAiqSlice();      // AIQ-1
+    registerNoaiSlice();     // NOAI-1
     // WPPIC-1: a pulled picture shows once Vault Drive brought its file
     if (window.orosVault && typeof window.orosVault.onStatus === "function") {
       window.orosVault.onStatus(function (k) { if (k === "done" || k === "fetched") wppicFetch(); });
@@ -17164,6 +17246,7 @@
   // W2: set as hidden and not unlocked now: out of every list (menu,
   // menu search, Dock, desktop, desktop menu, command bar, suggestions).
   function appHiddenNow(id) {
+    if (id === "assistant" && noaiOn()) return true;   // NOAI-1: the Assistant leaves every list
     var A = appLockApi();
     try { return !!(A && A.state(id) === "hide" && !A.allowed(id)); } catch (e) { return true; }
   }

@@ -205,6 +205,14 @@
     if (PROVIDERS[pid] && PROVIDERS[pid].relay) o.rl = ls ? relayFrom(ls) : "";
     return o;
   }
+  // WL-RM (Chris 2026-12-27, "removed three times, still downloaded"):
+  // WebLLM's own delete fetches tensor-cache.json to learn the shard
+  // names and leaves it in "webllm/model", so a key of the model's folder
+  // is no proof the model is here. Only a weight shard (.bin) is.
+  function webllmKeyOf(url, model) { return !!model && String(url || "").indexOf("/" + model + "/") >= 0; }
+  function webllmHas(urls, model) {
+    return (urls || []).some(function (u) { return webllmKeyOf(u, model) && /\.bin(\?|$)/.test(String(u)); });
+  }
   function webllmModel(id) {
     for (var i = 0; i < WEBLLM_MODELS.length; i++) if (WEBLLM_MODELS[i].id === id) return WEBLLM_MODELS[i];
     return null;
@@ -2388,6 +2396,7 @@
         label: { type: "string", description: "calendar: list the events with this label, or \"none\" for the events without one. contacts: only the contacts with this label (\"none\": without one)." },
         list: { type: "string", description: "todo: one list's name: every task in it (open first) with a ref." },
         notebook: { type: "string", description: "notes: one notebook's name: only its pages." },
+        offset: { type: "integer", minimum: 0, description: "Rows with refs come 200 a call; next_offset (in the answer) is the next call's offset." },
         folder: { type: "string", description: "bookmarks: a folder's name or whole path (\"Work › Tools\"): its bookmarks and those of its subfolders." },
         tag: { type: "string", description: "bookmarks, shelf, library: only the items with this tag." },
         kind: { type: "string", "enum": ["book", "film", "series", "album", "podcast", "game"], description: "shelf: only this kind (album = music)." },
@@ -2587,7 +2596,8 @@
       "status / date = the release date / release_month = YYYY-MM or only YYYY when the day is not known / fixed_price = applies, magazine or free / by, translator, illustrator, editor, cover_designer, narrator, other = that role's whole new list of names " +
       "(comma separated; \"\" clears it) / formats = the editions to change or add, each found by its isbn, else by its format (an edition not there is added; none is removed) / " +
       "royalties = the title's whole new list of royalty terms (replaces); a music release instead of formats: release_type / record_label / genre / p_line / c_line / " +
-      "tracks = the tracks to change or add (found by isrc, else title; credits, writers and masters per track) / editions = found by upc, else edition). Never guess a ref.",
+      "tracks = the tracks to change or add (found by isrc, else title; credits, writers and masters per track) / editions = found by upc, else edition) · " +
+      "automations (a rule from app_summary automations: update: title = rename, complete = turn it on, reopen = turn it off, delete; a rule with steps that act without a tap or send outward (move, verify, archive, push, hook) is turned on only by the owner). Never guess a ref.",
     params: {
       type: "object",
       properties: {
@@ -7353,7 +7363,7 @@
     voiceText: voiceText, voiceJoin: voiceJoin,
     DATA_VER: DATA_VER, PROVIDERS: PROVIDERS, PROV_IDS: PROV_IDS,
     searchWords: searchWords, mergeHits: mergeHits, PRE_WORDS: PRE_WORDS, FOUND_MAX: FOUND_MAX, BRIEF_DEV: BRIEF_DEV,
-    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, CFAI_MODELS: CFAI_MODELS, CFAI_ACCT: CFAI_ACCT, relayBase: relayBase, relayFrom: relayFrom, withRelay: withRelay, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
+    WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, webllmKeyOf: webllmKeyOf, webllmHas: webllmHas, CFAI_MODELS: CFAI_MODELS, CFAI_ACCT: CFAI_ACCT, relayBase: relayBase, relayFrom: relayFrom, withRelay: withRelay, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
     LOCAL_KITS: LOCAL_KITS, KIT_IDS: KIT_IDS, TOOLS: TOOLS,
     GREEK_AI: GREEK_AI, ollamaRoot: ollamaRoot, greekSteps: greekSteps, ollamaProgress: ollamaProgress, localTraits: localTraits, toolModel: toolModel,
     LOCAL_DEFAULT: LOCAL_DEFAULT, localFocus: localFocus, localApps: localApps, leanTools: leanTools, estTokens: estTokens, localCut: localCut,

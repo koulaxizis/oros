@@ -123,8 +123,8 @@ test("hourglass, next live job and ready material", () => {
   assert.deepEqual(m.map((x) => [x.name, x.kind]), [["y.wav", "a"], ["x.zip", "z"]]);
 });
 
-test("layout: fifteen S/M/L tiles at the end of the all profile, tabs, joins once", () => {
-  assert.deepEqual(L.VILLAGE, ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material"]);
+test("layout: sixteen S/M/L tiles at the end of the all profile, tabs, joins once", () => {
+  assert.deepEqual(L.VILLAGE, ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material", "routines"]);
   L.VILLAGE.forEach((id) => {
     assert.ok(L.WIDGETS[id], id);
     assert.ok(L.WIDGETS[id].sizes.every((s) => ["S", "M", "L"].indexOf(s) >= 0), id);
@@ -202,4 +202,47 @@ test("words in EN and EL, help in both, Bible", () => {
   assert.match(read("today/help.en.txt"), /`Listening corner`/);
   assert.match(read("today/help.el.txt"), /`Γωνιά ακρόασης`/);
   assert.match(read("OROS_BIBLE.md"), /BR-TODAY-88 · the Village rows/);
+});
+
+// AI-1 / CR-1 (Chris 2026-12-27 «να είναι πλήρως ισότιμα»): the Routines card.
+test("Routines: Claude's run files first, office routines of other projects, problems first", () => {
+  const CR = require("../automations/claude.js");
+  const now = Date.parse("2026-12-27T12:00:00Z");
+  const run = (slug, out, next, extra) => CR.parseRun(JSON.stringify(Object.assign({ v: 1, name: slug, next, last: { at: "2026-12-27T05:40:00Z", out, line: "line " + slug } }, extra || {})), "orOS", slug);
+  const runs = [run("ai-morning", "findings", "2026-12-28T05:37:00Z"), run("backup-weekly", "clean", "2027-01-03T01:17:00Z"),
+    run("ci-health", "failed", "2026-12-29T12:41:00Z"), run("deps-cve", "clean", "2026-12-26T07:46:00Z")];
+  const ctl = CR.askRun(CR.setPause(CR.cleanControl(null), "orOS/backup-weekly", true, now), "orOS/ai-morning", now);
+  const oros = V.parse(JSON.stringify({ version: 1, project: "oros", name: "orOS", updated: "2026-12-27T10:00:00Z",
+    routines: [{ name: "Old orOS line", last: "2026-12-26T10:00:00Z", result: "ok" }] }), "oros.json");
+  const nj = V.parse(office({ routines: [{ name: "Weekly CI", next: "2026-12-30T10:00:00+02:00", last: "2026-12-23T10:00:00+02:00", result: "issues", note: "two red\u0000 runs", thread: "cmsg_01URrAevEQETNmN5AgSDLaD2SfGkqyimyKmdUjxm1hXVRA" },
+    { name: "Bad", result: "maybe" }, { result: "ok" }] }), "null-jsfx.json");
+  assert.equal(nj.routines.length, 2);
+  assert.equal(nj.routines[0].note, "two red runs");
+  assert.match(nj.routines[0].link, /^https:\/\/claude\.ai\/code\/project\/chan_/);
+  assert.equal(nj.routines[1].result, "");
+  const rows = V.routines([oros, nj], runs, ctl, now, CR);
+  // orOS has run files, so its office routines[] stays out (no double rows)
+  assert.ok(!rows.some((x) => x.name === "Old orOS line"));
+  assert.deepEqual(rows.map((x) => x.name + ":" + x.state), ["ci-health:failed", "deps-cve:late", "Weekly CI:issues", "ai-morning:asked", "backup-weekly:paused", "Bad:new"]);
+  const am = rows.find((x) => x.name === "ai-morning");
+  assert.equal(am.asked, true);
+  assert.equal(rows.find((x) => x.name === "backup-weekly").paused, true);
+  // findings with nothing asked = «found something»
+  const rows2 = V.routines([], runs, CR.cleanControl(null), now, CR);
+  assert.equal(rows2.find((x) => x.name === "ai-morning").state, "issues");
+});
+
+test("Routines: in the Village list, layout, words, Automations uses the same reading code", () => {
+  assert.ok(L.VILLAGE.includes("routines"));
+  assert.ok(L.spec("routines"));
+  const src = read("today/village.js");
+  const html = read("today/index.html");
+  assert.ok(html.indexOf("../automations/claude.js") > 0 && html.indexOf("../automations/claude.js") < html.indexOf("village.js?"));
+  assert.match(src, /CR\.saveControl\(F, crs\.ctl/);
+  assert.match(read("automations/app.js"), /CR\.loadAll\(F\)/);
+  assert.match(read("automations/app.js"), /CR\.saveControl\(F, crCtl/);
+  assert.match(read("today/today.js"), /oros-today-routines/);
+  for (const k of ["w.routines", "d.routines", "ru.need", "ru.pause", "ru.again", "ru.s.issues", "ru.manage"]) {
+    assert.equal(src.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
+  }
 });

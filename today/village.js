@@ -21,6 +21,13 @@
 //     device's copy is as the cloud has it); never an approval. A note
 //     that cannot go yet waits here (device-local "oros-today-notes")
 //     and is sent on a later read.
+//   - Routines (AI-1 / CR-1, Chris 2026-12-27 «να είναι πλήρως
+//     ισότιμα»): Claude's routines from their run files (Claude/Κοινό/
+//     routines/runs/<project>/<slug>.json, read and paused / asked
+//     again through automations/claude.js, the same code Automations
+//     uses) and the office files' routines[] of projects with no run
+//     files. Problems first; pause and «once more» write only
+//     control.json, as in Automations.
 //   - orOS's own apps through the shell (today/host.js): Λ8 Gate
 //     approvals (orosGate.waiting), Λ9 next live job (Calendar),
 //     Λ22 next break (Screen time › Breaks), Λ24 the fridge (Sticky
@@ -49,6 +56,7 @@
   var GL_ROLES = ["agorakritos", "angelos", "apellis", "archimidis", "argos", "aristarchos", "atlas", "efkleidis", "icho", "ifaistos", "iris",
                   "kalliopi", "kleio", "mnimosyni", "nestor", "odysseas", "pinelopi", "prometheus", "talos", "thalis", "themis", "xenia"];
   var PRESS_KINDS = ["review", "interview", "mention", "listing", "radio", "tv"];
+  var ROUTINE_RES = ["ok", "issues", "failed", "skipped"];
   var SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
   var YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
   var CTRL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g;
@@ -215,6 +223,7 @@
       var k = plain(x.kind, 30).toLowerCase(), tm = /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time) ? x.time : "";
       return { date: ymd(x.date), title: plain(x.title, 120), kind: k, time: tm, link: https(x.link), done: x.done === true, open: openOf(x, x.link) };
     }).filter(function (x) { return x.date && x.title; });
+    // routines (CONTRACT-v1): parsed above with the rest of the office lists (service kept for the IT and accounts rooms).
     // press (Λ15, CONTRACT-v1 «Press and Instagram»): [{ date, outlet,
     // kind, title, about, link, quote? }], newest first, at most 20.
     out.press = list(o.press, 20).map(function (x) {
@@ -327,6 +336,37 @@
       return a.date < b.date ? -1 : a.date > b.date ? 1 : (b.insta - a.insta) || (a.time < b.time ? -1 : a.time > b.time ? 1 : 0) || byName(a, b);
     });
   }
+  // Routines: Claude's run files (CR, the shared code in
+  // automations/claude.js, passed in as cr) and the office files'
+  // routines[] of every project that has no run file. state: failed |
+  // late | issues (a run that found something for the owner) | asked |
+  // paused | new | ok. Problems first, then by name.
+  var R_RANK = { failed: 0, late: 1, issues: 2, asked: 3, paused: 4, "new": 5, ok: 6 };
+  var R_LATE_MS = 6 * 3600000;
+  function fold0(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function routines(offices, runs, ctl, now, cr) {
+    var out = [], seen = {};
+    (Array.isArray(runs) ? runs : []).forEach(function (r) {
+      var st = cr ? cr.status(r, ctl, now) : (r.last ? "ok" : "new");
+      if (st === "ok" && r.last && r.last.out === "findings") st = "issues";
+      seen[fold0(r.project)] = true;
+      out.push({ src: "cr", key: r.key, name: r.name, project: r.project, state: st, at: r.last ? r.last.at : 0, next: r.next,
+                 out: r.last ? r.last.out : "", line: r.last ? r.last.line : "", report: r.last ? r.last.report : "", url: r.last ? r.last.url : "",
+                 paused: !!(cr && cr.entry(ctl, r.key).p), asked: st === "asked" });
+    });
+    (Array.isArray(offices) ? offices : []).forEach(function (o) {
+      if (seen[fold0(o.p)] || seen[fold0(o.name)]) return;
+      (o.routines || []).forEach(function (x) {
+        var st = !x.last && !x.result ? "new" : x.result === "failed" ? "failed" : x.result === "issues" ? "issues" :
+          x.next && x.next + R_LATE_MS < now ? "late" : "ok";
+        out.push({ src: "office", key: o.p + "/" + x.name, name: x.name, project: o.name, state: st, at: x.last, next: x.next,
+                   out: x.result, line: x.note, report: "", url: x.link, updated: o.updated });
+      });
+    });
+    return out.sort(function (a, b) {
+      return R_RANK[a.state] - R_RANK[b.state] || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+    });
+  }
   // Λ15: the newest press items of the last 30 days, newest first.
   function press(offices, today) {
     var out = [];
@@ -404,7 +444,7 @@
     }).sort(function (a, b) { return b.mtime - a.mtime || (a.name < b.name ? -1 : 1); });
   }
   var core = { VERSION: VERSION, FOLDER: FOLDER, KINDS: KINDS, parse: parse, threadLink: threadLink, openOf: openOf, webOk: webOk, openOrder: openOrder, OPEN_APPS: OPEN_APPS, waits: waits, releases: releases,
-               roads: roads, prs: prs, shops: shops, posts: posts, press: press, inboxPath: inboxPath, noteEntry: noteEntry,
+               roads: roads, prs: prs, shops: shops, routines: routines, posts: posts, press: press, inboxPath: inboxPath, noteEntry: noteEntry,
                hourglass: hourglass, gig: gig, material: material, dayDiff: dayDiff, OLD_FILE_MS: OLD_FILE_MS };
   if (typeof module !== "undefined" && module.exports) module.exports = core;
   if (!root || !root.document) return;
@@ -427,6 +467,7 @@
       "w.hours": "Week's hourglass", "d.hours": "The hours Timesheet tracked each day of this week, no score",
       "w.boards": "Notice boards", "d.boards": "One board per Kanban board: cards per column and what is late",
       "w.material": "Ready material", "d.material": "Music, renders and archives ready to use in the shared folder",
+      "w.routines": "Routines", "d.routines": "Claude's routines and the projects' routines: what failed, is late or found something, with pause and «once more»",
       "v.wait": "Reading…", "v.none": "Nothing here now.", "v.nofolder": "No office files in {f} yet.",
       "v.upd": "file {d}", "v.old": "file {d}, older than a week", "v.chk": "checked {d}", "v.chkOld": "checked {d}, may be old",
       "v.open": "Open", "v.since": "since {d}", "v.by": "by {d}", "v.min": "≈ {n} min", "v.last": "last step",
@@ -450,6 +491,10 @@
       "h.total": "This week: {d}", "h.goal": "goal {g} a day", "h.none": "No time tracked this week.",
       "bd.cards": "{n} cards", "bd.late": "{n} late", "bd.today": "{n} today", "bd.board": "Board {n}",
       "mt.none": "No ready material in {f}.",
+      "ru.need": "{n} need you", "ru.fine": "All well", "ru.n": "{n} routines", "ru.none": "No routine has written a run file yet.",
+      "ru.s.failed": "failed", "ru.s.late": "late", "ru.s.issues": "found something", "ru.s.asked": "once more asked", "ru.s.paused": "paused", "ru.s.new": "no run yet", "ru.s.ok": "ok",
+      "ru.last": "last {d}", "ru.pause": "Pause", "ru.resume": "Resume", "ru.again": "Once more", "ru.unask": "Take back",
+      "ru.saved": "Saved. The routine reads it on its next start.", "ru.err": "Could not save (Files is not reachable).", "ru.manage": "Automations",
       "k.a": "audio", "k.v": "video", "k.i": "picture", "k.3": "3D", "k.z": "archive", "k.m": "music"
     },
     el: {
@@ -468,6 +513,7 @@
       "w.hours": "Κλεψύδρα της εβδομάδας", "d.hours": "Οι ώρες του Timesheet κάθε μέρα της εβδομάδας, χωρίς βαθμολογία",
       "w.boards": "Πίνακες ανακοινώσεων", "d.boards": "Ένας πίνακας για κάθε board του Kanban: κάρτες ανά στήλη και τι αργεί",
       "w.material": "Υλικό έτοιμο για χρήση", "d.material": "Μουσική, renders και αρχεία zip έτοιμα για χρήση στον κοινό φάκελο",
+      "w.routines": "Ρουτίνες", "d.routines": "Οι ρουτίνες του Claude και των projects: τι απέτυχε, αργεί ή βρήκε κάτι, με παύση και «άλλη μία φορά»",
       "v.wait": "Διάβασμα…", "v.none": "Τίποτα εδώ τώρα.", "v.nofolder": "Δεν υπάρχουν ακόμα αρχεία γραφείου στο {f}.",
       "v.upd": "αρχείο {d}", "v.old": "αρχείο {d}, πάνω από εβδομάδα", "v.chk": "έλεγχος {d}", "v.chkOld": "έλεγχος {d}, ίσως παλιό",
       "v.open": "Άνοιγμα", "v.since": "από {d}", "v.by": "ως {d}", "v.min": "≈ {n} λεπτά", "v.last": "τελευταίο βήμα",
@@ -491,6 +537,10 @@
       "h.total": "Αυτή την εβδομάδα: {d}", "h.goal": "στόχος {g} τη μέρα", "h.none": "Καμία ώρα αυτή την εβδομάδα.",
       "bd.cards": "{n} κάρτες", "bd.late": "{n} αργούν", "bd.today": "{n} σήμερα", "bd.board": "Πίνακας {n}",
       "mt.none": "Δεν υπάρχει έτοιμο υλικό στο {f}.",
+      "ru.need": "{n} θέλουν εσένα", "ru.fine": "Όλα καλά", "ru.n": "{n} ρουτίνες", "ru.none": "Καμία ρουτίνα δεν έχει γράψει ακόμα αρχείο εκτέλεσης.",
+      "ru.s.failed": "απέτυχε", "ru.s.late": "αργεί", "ru.s.issues": "βρήκε κάτι", "ru.s.asked": "ζητήθηκε άλλη μία", "ru.s.paused": "σε παύση", "ru.s.new": "δεν έτρεξε ακόμα", "ru.s.ok": "εντάξει",
+      "ru.last": "τελευταία {d}", "ru.pause": "Παύση", "ru.resume": "Συνέχεια", "ru.again": "Άλλη μία φορά", "ru.unask": "Ακύρωση",
+      "ru.saved": "Αποθηκεύτηκε. Η ρουτίνα το διαβάζει στην επόμενη εκκίνησή της.", "ru.err": "Δεν αποθηκεύτηκε (τα Αρχεία δεν απαντούν).", "ru.manage": "Αυτοματοποιήσεις",
       "k.a": "ήχος", "k.v": "βίντεο", "k.i": "εικόνα", "k.3": "3D", "k.z": "αρχείο zip", "k.m": "μουσική"
     }
   };
@@ -503,11 +553,22 @@
   function loc() { return root.orosI18n ? root.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
 
   // ---------- 3. Reading ----------
-  var IDS = ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material"];
-  var OFFICE_IDS = ["listen", "devices", "posts", "press", "releases", "roads", "prs", "shopgate"];
+  var IDS = ["listen", "devices", "gateok", "gig", "posts", "press", "releases", "roads", "prs", "shopgate", "rest", "fridge", "hours", "boards", "material", "routines"];
+  var OFFICE_IDS = ["listen", "devices", "posts", "press", "releases", "roads", "prs", "shopgate", "routines"];
   var NOTES_KEY = "oros-today-notes", NOTES_MAX = 20, NOTE_DAYS = 7;
   var office = { at: 0, busy: null, list: null, missing: false };
   var mat = { at: 0, busy: null, list: null };
+  var crs = { at: 0, busy: null, runs: null, ctl: null };   // Claude's routines (CR-1)
+  function crApi() { return root.OrosClaudeRoutines || null; }
+  function readRuns(force, onDone) {
+    var F = fsApi(), CR = crApi();
+    if (!F || !CR) { crs = { at: Date.now(), busy: null, runs: [], ctl: null }; return; }
+    if (crs.busy || (!force && crs.runs && Date.now() - crs.at < READ_EVERY_MS)) return;
+    crs.busy = CR.loadAll(F).then(function (x) {
+      crs = { at: Date.now(), busy: null, runs: x.runs, ctl: x.ctl };
+      if (onDone) onDone();
+    }, function () { crs.busy = null; });
+  }
   var loc0 = {};                                // host results by widget id
   function parentWin() { try { return (root.parent && root.parent !== root) ? root.parent : null; } catch (e) { return null; } }
   function fsApi() {
@@ -598,6 +659,7 @@
     var on = function (id) { return ids.indexOf(id) >= 0; };
     if (OFFICE_IDS.some(on)) readOffice(force, ctx.render);
     if (on("material")) readMaterial(force, ctx.render);
+    if (on("routines")) readRuns(force, ctx.render);
     if (on("gateok")) hostLoad(ctx, "gateok", "gateWaiting");
     if (on("gig")) hostLoad(ctx, "gig", "nextEvents", [30]);
     if (on("rest")) hostLoad(ctx, "rest", "breakNext");
@@ -993,6 +1055,55 @@
     box.appendChild(ul);
     return box;
   }
+  function routinesWidget(ctx, it) {
+    var box = shell(ctx, it, t("w.routines")), H = ctx.host(), CR = crApi();
+    if (!office.list || !crs.runs) { box.appendChild(el("div", "more", t("v.wait"))); return box; }
+    var now = Date.now(), rows = routines(office.list, crs.runs, crs.ctl, now, CR);
+    if (!rows.length) {
+      if (!ctx.editing()) return null;
+      box.appendChild(el("div", "more", t("ru.none")));
+      return box;
+    }
+    var need = rows.filter(function (x) { return x.state === "failed" || x.state === "late" || x.state === "issues"; }).length;
+    box.appendChild(el("div", "cash-big" + (need ? " vg-warn" : ""), need ? t("ru.need", { n: need }) : t("ru.fine")));
+    box.appendChild(el("div", "more", t("ru.n", { n: rows.length })));
+    if (it.size !== "S") {
+      var hide = strict(ctx), F = fsApi();
+      var ul = el("ul", "rs-list vg-list");
+      rows.slice(0, cap(it)).forEach(function (x) {
+        var li = el("li", "rs-row vg-row vg-ro-" + x.state);
+        var bt = button("rs-n", "", function () {
+          if (ctx.editing()) return;
+          if (x.url) openUrl(x.url);
+          else if (x.report && H) H.open("files", { path: "/internal/" + x.report });
+        });
+        bt.appendChild(el("span", "rs-name", x.name));
+        bt.appendChild(el("span", "rs-a" + (x.state === "failed" || x.state === "late" || x.state === "issues" ? " late" : ""), t("ru.s." + x.state)));
+        var sub = [x.project, x.at ? t("ru.last", { d: ago(x.at) }) : ""];
+        if (!hide && x.line) sub.push(x.line);
+        bt.appendChild(el("span", "rs-p", sub.filter(Boolean).join(" · ")));
+        li.appendChild(bt);
+        if (it.size !== "M" && x.src === "cr" && CR && F) {
+          var acts = el("div", "vg-acts");
+          function save(change) {
+            CR.saveControl(F, crs.ctl, change).then(function (next) { crs.ctl = next; ctx.toast(t("ru.saved")); ctx.render(); },
+              function () { ctx.toast(t("ru.err")); });
+          }
+          acts.appendChild(button("det-act", t(x.paused ? "ru.resume" : "ru.pause"), function () {
+            if (!ctx.editing()) save(function (c) { return CR.setPause(c, x.key, !x.paused, Date.now()); });
+          }));
+          if (!x.paused) acts.appendChild(button("det-act", t(x.asked ? "ru.unask" : "ru.again"), function () {
+            if (!ctx.editing()) save(function (c) { return CR.askRun(c, x.key, Date.now(), x.asked); });
+          }));
+          li.appendChild(acts);
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    box.appendChild(button("det-act", t("ru.manage"), function () { if (!ctx.editing() && H) H.open("automations", {}); }));
+    return box;
+  }
   function widget(id, it, ctx) {
     if (id === "listen") return waitWidget(ctx, it, ["listen", "see"], t("w.listen"));
     if (id === "devices") return waitWidget(ctx, it, ["device", "test"], t("w.devices"));
@@ -1009,6 +1120,7 @@
     if (id === "hours") return hoursWidget(ctx, it);
     if (id === "boards") return boardsWidget(ctx, it);
     if (id === "material") return materialWidget(ctx, it);
+    if (id === "routines") return routinesWidget(ctx, it);
     return null;
   }
   function names() {

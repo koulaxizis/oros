@@ -46,6 +46,13 @@
   function clean(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ""); }
   function twips(mm) { return Math.round((Number(mm) || 0) * TWIP_MM); }
 
+  // a Word bookmark name from a caption id: letters, digits, _; ≤ 40
+  // (cap-abc → _Ref_abc, which io.js reads back as cap-abc)
+  function bmName(id) {
+    var m = /^cap-([a-z0-9]{1,16})$/.exec(String(id));
+    return m ? "_Ref_" + m[1] : ("_Ref" + String(id).replace(/[^A-Za-z0-9_]/g, "_")).slice(0, 40);
+  }
+
   /* ----- runs ----- */
   function run(text, pr) {
     pr = pr || {};
@@ -122,6 +129,7 @@
     this.rels = [];           // [{ id, type, target }]
     this.imgs = new Map();    // src → { rid, w, h } (filled by prepare)
     this.drawN = 0;
+    this.bmN = 0;             // bookmarks of numbered captions (WR-CAP)
     var pg = this.o.page || { w: 210, h: 297 }, m = this.o.margins || {};
     this.colEmu = Math.max(EMU_MM * 20, (pg.w - (m.left || 0) - (m.right || 0)) * EMU_MM);
   }
@@ -200,6 +208,25 @@
         return;
       }
       if (ch.nodeName === "BR") { out += "<w:r><w:br/></w:r>"; return; }
+      // WR-CAP: a numbered caption is Word's own "Figure {SEQ}" inside a
+      // bookmark, and a cross-reference a REF field to that bookmark, so
+      // Word keeps them up to date too (F9). The numbers shown are
+      // Writer's own, the same Word would count.
+      if (ch.classList && ch.classList.contains("cap-num") && ch.id) {
+        var m = /^(.*?)\s*(\d+)$/.exec(ch.textContent || "") || [null, ch.textContent || "", "1"];
+        var seq = ch.getAttribute("data-cap") === "tbl" ? "Table" : "Figure", bid = ++self.bmN;
+        out += "<w:bookmarkStart w:id=\"" + bid + "\" w:name=\"" + bmName(ch.id) + "\"/>" +
+          (m[1] ? run(m[1] + " ", pr) : "") +
+          "<w:fldSimple w:instr=\" SEQ " + seq + " \\* ARABIC \">" + run(m[2], pr) + "</w:fldSimple>" +
+          "<w:bookmarkEnd w:id=\"" + bid + "\"/>";
+        return;
+      }
+      if (ch.nodeName === "A" && ch.classList && ch.classList.contains("xref")) {
+        var to = String(ch.getAttribute("href") || "").replace(/^#/, "");
+        out += to ? "<w:fldSimple w:instr=\" REF " + bmName(to) + " \\h \">" + run(ch.textContent || "", pr) + "</w:fldSimple>"
+                  : run(ch.textContent || "", pr);
+        return;
+      }
       if (ch.nodeName === "IMG") { out += self.drawing(ch, pr); return; }
       var f = MAP[ch.nodeName];
       out += self.runs(ch, f ? Object.assign({}, pr, (function () { var o = {}; o[f] = true; return o; })()) : pr);
@@ -255,7 +282,12 @@
           break;
         case "HR": out += para("", { border: true }); break;
         case "UL": case "OL": out += self.list(ch); break;
-        case "TABLE": out += self.table(ch); break;
+        case "TABLE": {
+          var tcap = ch.querySelector("caption");
+          if (tcap) out += para(self.runs(tcap, {}), { jc: jcOf(tcap) || "center", style: "Caption" });
+          out += self.table(ch);
+          break;
+        }
         case "FIGURE": {
           var cap = ch.querySelector("figcaption"), im = ch.querySelector("img");
           out += para(im ? self.drawing(im, {}) : self.runs(ch, {}), { jc: jc || "center" });
