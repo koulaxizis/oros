@@ -508,7 +508,7 @@
     at = PLACES.indexOf(id) >= 0 ? id : "map";
     room = "";
     draw();
-    if (box) { try { box.scrollIntoView({ block: "start" }); } catch (e) {} }
+    if (box) box.scrollTop = 0;
   }
   function strip(B) {
     var nav = el("nav", "vs-strip");
@@ -723,7 +723,7 @@
         b.appendChild(person(lookOf(r.p), String(r.wait)));
         b.appendChild(el("small", "", r.name));
         b.setAttribute("aria-label", r.name + ": " + t(r.wait === 1 ? "vs.wait1" : "vs.waitN", { n: r.wait }));
-        b.addEventListener("click", function () { room = r.p; draw(); var d = box && box.querySelector(".vs-detail"); if (d) { try { d.scrollIntoView({ block: "center" }); } catch (e) {} } });
+        b.addEventListener("click", function () { room = r.p; draw(); var d = box && box.querySelector(".vs-detail"); if (d) { try { d.scrollIntoView({ block: "nearest" }); } catch (e) {} } });
         q.appendChild(b);
       });
     });
@@ -810,7 +810,7 @@
   }
   function draw() {
     if (!box) return;
-    var keep = root.scrollY || 0, B = counts();
+    var keep = box.scrollTop || 0, B = counts();
     box.textContent = "";
     box.appendChild(strip(B));
     var main = el("div", "vs-main");
@@ -826,7 +826,7 @@
       main.appendChild(back);
     }
     box.appendChild(main);
-    try { if (root.scrollY !== keep) root.scrollTo(0, keep); } catch (e) {}
+    if (box.scrollTop !== keep) box.scrollTop = keep;
   }
   // The board drew again (new data): the open place follows, unless
   // something in it is being typed in.
