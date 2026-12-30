@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.48.00
+- **Dashboard: financial plan and the business wing.** Financial plan shows the plan the Γλαρόλυκοι finance routines keep (open and overdue deadlines, figures, debts, plans, analyses; amounts follow Hide amounts); the Γλαρόλυκοι wing shows their press, announcements, today's posts and products.
+
 ## Version 11.47.00
 - **Dashboard: morning news, quiet hours and the Village view.** Morning news once a day outside your quiet hours, with what is new since your last visit glowing in the queue; quiet hours and 🍃 stillness in Settings; a Village view you can switch to from the header; Claude threads open on half of the screen beside orOS, also when the Village asks.
 

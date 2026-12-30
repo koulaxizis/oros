@@ -123,5 +123,5 @@ test("wiring: the morning card, settings, the header button and the help", () =>
   assert.match(read("today/today.css"), /html\.td-still \*/);
   assert.match(read("today/help.en.txt"), /`Morning news` comes once a day/);
   assert.match(read("today/help.el.txt"), /Τα `Πρωινά νέα` έρχονται μία φορά τη μέρα/);
-  assert.equal(O.VERSION, "1.2.0");
+  assert.equal(O.VERSION, "1.3.0");
 });
