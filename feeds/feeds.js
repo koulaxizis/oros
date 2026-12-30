@@ -1528,7 +1528,7 @@
       tools.appendChild(mk);
     }
     if (!saved && !(search && search.q) && unread >= 2) {
-      var dg = svgBtn("icon-btn sm", UI.spark, t("dg.btn"));
+      var dg = svgBtn("icon-btn sm oros-ai", UI.spark, t("dg.btn"));   // NOAI-1: «No AI» hides it
       dg.id = "digest-btn";
       dg.addEventListener("click", function () { digestDialog(listItems()); });
       tools.appendChild(dg);
@@ -1849,7 +1849,7 @@
       acts.appendChild(bFull);
     }
     var sm = sums[openItem.id];
-    var bSum = svgBtn("icon-btn" + (sm && !sm.hidden ? " on" : ""), UI.spark, sm && !sm.hidden && sm.state === "done" ? t("ai.hide") : t("ai.sum"));
+    var bSum = svgBtn("icon-btn oros-ai" + (sm && !sm.hidden ? " on" : ""), UI.spark, sm && !sm.hidden && sm.state === "done" ? t("ai.hide") : t("ai.sum"));
     bSum.id = "sum-btn";
     bSum.addEventListener("click", function () { summarise(openItem.id); });
     acts.appendChild(bSum);
