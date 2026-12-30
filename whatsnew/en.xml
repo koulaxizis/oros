@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.56.01: Dashboard: the Village view scrolls on phones</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.01</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the Village view scrolls on phones.&lt;/b&gt; The Village view now scrolls on its own, and the toolbar with the way back to the Dashboard and the settings stays on screen.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.56.00: Notices become tasks, wherever you want them</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.56.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.34.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;System health in Settings.&lt;/b&gt; Settings › System now opens with one line for each thing orOS depends on here (space, sync, backups, uploads, Claude's link, memory, errors), with a coloured dot and an arrow to the page that fixes it. Apps can go fullscreen in Firefox and Safari too, and at night a notice that answers your own click still shows while you use orOS.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.33.00: Room for all your app data</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.33.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Room for all your app data.&lt;/b&gt; Every app now keeps its data in this device's database instead of the small shared browser storage, so it can no longer fill up. Before anything moved, a copy was kept for 30 days: Settings › Device lets you download it. A save made just before a reload is no longer lost.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

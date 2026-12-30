@@ -17209,3 +17209,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.56.00 — NOTIF-TASK: notices and every app's events become tasks, Claude actions (K1–K4) (#1735)
 - **Changes:** NOTIF-TASK K1–K4 (Chris 2026-12-27, card «Ναι, όλα τα κύματα»): K1 ⋯ actions on every notice (never Passwords, locked apps, the update notice); K2 step `task` + slice field `dest` (LWW by m), «Where tasks go»; K3 24 `*-task` ready rules, guard test for new reminder sources; K4 notification `url` (claude.ai only), webhook `url`/`thread_url`/`open.claude`, event `claude.run` (CR-1 run files, ≤36 h). Send to Claude stays clipboard + Claude, never the Κοινό inbox. Tests `tests/notif-task.test.js`, `tests/auto-task.test.js`.
 - **Not tested:** a real phone, Safari, Dropbox sync between two devices, Claude desktop on USB.
+
+### 2026-12-30 — orOS 11.56.01 — Dashboard Village view: scrolls on phones, toolbar stays (VIL-SCROLL) (#1748)
+- **Changes:** VIL-SCROLL (Chris's Android test after #1731): `.sk-vil` is a flex child that scrolls (`flex: 1; min-height: 0; overflow-y: auto`) like `#main`; vskin.js redraws keep the box's own scrollTop, a room opens at the box's top, room detail uses `scrollIntoView({block: "nearest"})`; skin.js resets page scroll on a view switch. Test `tests/today-vskin.test.js` VIL-SCROLL.
+- **Not tested:** a real Android phone (touch scroll), Safari.
