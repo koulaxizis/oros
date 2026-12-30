@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.50.00
+- **orOS Studio as an app of its own.** orOS Studio is now an app of its own on Android (APK and F-Droid) and can be installed on its own elsewhere: it opens in Pocket on phones, with icon shortcuts Pocket and New song.
+
 ## Version 11.46.00
 - **Assistant: Routines in your language, with search.** Ready-made routines show their names in the language orOS is set to. A search box and All / On / Off filters sit above the list; rows are compact with ⋯ for actions, a «Need you» filter, groups (Every day, Work, Money, Home, My own), Select to switch several on or off, and «Back to the template» for a changed ready-made routine.
 
