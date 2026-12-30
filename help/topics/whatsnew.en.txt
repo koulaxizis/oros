@@ -6,6 +6,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 11.56.00
 - **Notices become tasks, wherever you want them.** A ⋯ button on every notice makes a To-Do task, a note, a Kanban card or a Calendar event, sends it to Claude or opens its Claude thread. In Automations, «Where tasks go» chooses To-Do, a Kanban board or a note, and 24 ready-made rules turn the reminders of your apps into tasks.
 
+## Version 11.55.00
+- **Dashboard and Village: every row opens what it is about.** Its Claude thread, the order on your shop's site, an orOS item or a file; in Orders to send, tap an order to handle it on the site.
+
 ## Version 11.54.00
 - **Village: the staff, your business roles and imported settings.** In the Village, the headquarters show the village staff and the projects waiting at your desk, the business building shows your office's roles, and Settings can import the old Village page's settings once.
 
