@@ -174,6 +174,13 @@
                   { do: "podcasts", target: { tab: "podcasts", find: true } }],
       share: "audio"
     },
+    // Wave 11 (SOLO-ST, Chris 2026-12-27): Studio on its own, so a
+    // phone opens straight into Pocket (beats, keys, takes) and .orosstudio
+    // files open with it (fileopen.js table). No text shares.
+    studio: {
+      shortcuts: [{ do: "pocket", target: { pocket: true } },
+                  { do: "new", target: { newSong: true } }]
+    },
     photolab: {
       // (no "Open a picture": a file picker needs a tap inside the page)
       shortcuts: [{ do: "new", target: { newPic: true } }]
@@ -331,6 +338,9 @@
           "sc.music.shuffle": "Shuffle my music",
           "sc.music.radio": "Radio: the last station",
           "sc.music.podcasts": "Podcasts: find a podcast",
+          "name.studio": "orOS Studio",
+          "sc.studio.pocket": "Pocket: make a beat",
+          "sc.studio.new": "New song",
           "name.photolab": "orOS Photo Lab",
           "sc.photolab.new": "New picture",
           "name.invoices": "orOS Billing",
@@ -447,6 +457,9 @@
           "sc.music.shuffle": "Τυχαία από τη μουσική μου",
           "sc.music.radio": "Ραδιόφωνο: ο τελευταίος σταθμός",
           "sc.music.podcasts": "Podcasts: εύρεση podcast",
+          "name.studio": "orOS Studio",
+          "sc.studio.pocket": "Τσέπη: φτιάξε ένα beat",
+          "sc.studio.new": "Νέο τραγούδι",
           "name.photolab": "orOS Εργαστήριο εικόνας",
           "sc.photolab.new": "Νέα εικόνα",
           "name.invoices": "orOS Τιμολόγηση",

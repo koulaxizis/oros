@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.50.00
+- **orOS Studio as an app of its own.** orOS Studio is now an app of its own on Android (APK and F-Droid) and can be installed on its own elsewhere: it opens in Pocket on phones, with icon shortcuts Pocket and New song.
+
 ## Version 11.49.00
 - **Monthly ideas of December.** To-Do: one date for every selected task, with Undo. Calendar: a default length and a break for new events. Photo Lab: Reduce noise for ordinary photos. Writer: numbered captions, cross-references and a list of figures, also in .docx. QR: Connect to a scanned Wi‑Fi on orOS USB. Settings: «No AI» hides every AI button on all your devices.
 

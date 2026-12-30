@@ -1,0 +1,11 @@
+{
+  "category": "Multimedia",
+  "en": {
+    "summary": "Make beats, record and mix songs on your phone, offline and with no account",
+    "description": "orOS Studio is the orOS music studio on its own. On a phone it opens in Pocket: pads, a 16-step beat grid with patterns A to H, ready drum kits (boom bap, trap, lo-fi, house and a Greek kit), keys in a scale or a Greek dromos, and microphone takes.\n\nEverything you make is a normal Studio song: open the same project in full Studio on your tablet or computer to arrange, edit, add NULL JSFX effects and instruments, mix and export to WAV, MP3, FLAC or stems. A phone mode plays heavy songs without crackles.\n\nOpen .orosstudio project files from your file manager with orOS Studio. Icon shortcuts: Pocket (make a beat) and New song.\n\nWorks offline, with no account, no ads, no cookies and no tracking. Sync is optional and end-to-end encrypted, using your own Dropbox or Nextcloud.\n\nThe app's content updates by itself from useoros.online; a new APK only comes when the Android shell changes. Free and open source (MIT), free forever."
+  },
+  "el": {
+    "summary": "Beats, ηχογράφηση και μίξη στο κινητό, χωρίς σύνδεση και λογαριασμό",
+    "description": "Το orOS Studio είναι το μουσικό στούντιο του orOS μόνο του. Στο κινητό ανοίγει στην Τσέπη: pads, πλέγμα 16 βημάτων με μοτίβα A έως H, έτοιμα σετ τυμπάνων (boom bap, trap, lo-fi, house και ένα ελληνικό σετ), πλήκτρα σε κλίμακα ή ελληνικό δρόμο και λήψεις από το μικρόφωνο.\n\nΌ,τι φτιάχνεις είναι κανονικό τραγούδι του Studio: άνοιξε το ίδιο έργο στο πλήρες Studio στο tablet ή στον υπολογιστή για ενορχήστρωση, επεξεργασία, εφέ και όργανα NULL JSFX, μίξη και εξαγωγή σε WAV, MP3, FLAC ή stems. Η λειτουργία κινητού παίζει βαριά τραγούδια χωρίς κοψίματα.\n\nΆνοιξε αρχεία έργων .orosstudio από τη διαχείριση αρχείων με το orOS Studio. Συντομεύσεις στο εικονίδιο: Τσέπη (φτιάξε ένα beat) και Νέο τραγούδι.\n\nΔουλεύει χωρίς σύνδεση, χωρίς λογαριασμό, διαφημίσεις, cookies ή παρακολούθηση. Ο συγχρονισμός είναι προαιρετικός και κρυπτογραφημένος από άκρο σε άκρο, μέσω του δικού σου Dropbox ή Nextcloud.\n\nΤο περιεχόμενο της εφαρμογής ενημερώνεται μόνο του από το useoros.online· νέο APK βγαίνει μόνο όταν αλλάζει το κέλυφος Android. Δωρεάν και ανοιχτού κώδικα (MIT), δωρεάν για πάντα."
+  }
+}

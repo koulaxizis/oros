@@ -1,0 +1,99 @@
+{
+  "name": "orOS Studio",
+  "short_name": "Studio",
+  "description": "orOS Studio: the orOS app on its own. Works offline, no cookies, no tracking; encrypted sync only if you turn it on.",
+  "id": "/studio/solo.html",
+  "start_url": "/studio/solo.html",
+  "scope": "/studio/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14120d",
+  "theme_color": "#1b1a18",
+  "icons": [
+    {
+      "src": "/icons/solo/studio.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/solo/studio-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/solo/studio-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/solo/studio-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Pocket: make a beat",
+      "short_name": "Pocket: make a beat",
+      "url": "/studio/solo.html?do=pocket",
+      "icons": [
+        {
+          "src": "/icons/solo/studio-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "New song",
+      "short_name": "New song",
+      "url": "/studio/solo.html?do=new",
+      "icons": [
+        {
+          "src": "/icons/solo/studio-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/studio/solo.html?file-open=studio",
+      "accept": {
+        "application/x-oros-studio": [
+          ".orosstudio"
+        ]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "/studio/solo.html?share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "application/x-oros-studio",
+            ".orosstudio"
+          ]
+        }
+      ]
+    }
+  }
+}
