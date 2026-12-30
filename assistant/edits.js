@@ -2861,7 +2861,9 @@
     music:     { key: "oros-music-data",     actions: ["update"], src: ["../music/core.js"], g: "OrosMusicCore", file: "edits4.js" },
     flashcards: { key: "disk:flashcards",    actions: ["update", "move"], src: ["../flashcards/core.js"], g: "FlashcardsCore", file: "edits4.js" },
     // PB-CHG (Chris 2026-11-08): a Publishing title's fields, editions and royalty terms.
-    publish:   { key: "oros-publish-data",   actions: ["update"], src: ["../publish/core.js"], g: "OrosPublishCore", file: "edits4.js" }
+    publish:   { key: "oros-publish-data",   actions: ["update"], src: ["../publish/core.js"], g: "OrosPublishCore", file: "edits4.js" },
+    // AUTO-GATE (Chris 2026-12-27): an Automations rule, renamed, on, off or deleted.
+    automations: { key: "oros-automations-data", actions: ["complete", "reopen", "update", "delete"], src: ["../automations/core.js"], g: "OrosAutoCore", file: "edits4.js" }
   };
   Object.keys(LAZY).forEach(function (id) {
     APPS[id] = { key: LAZY[id].key, actions: LAZY[id].actions };

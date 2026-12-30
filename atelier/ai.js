@@ -171,7 +171,9 @@
     return caches.has("webllm/model").then(function (has) {
       if (!has) return false;
       return caches.open("webllm/model").then(function (c) { return c.keys(); }).then(function (keys) {
-        return keys.some(function (r) { return r.url.indexOf("/" + model + "/") >= 0; });
+        // A weight shard, not only tensor-cache.json (WL-RM: WebLLM's
+        // delete leaves that file behind).
+        return keys.some(function (r) { return r.url.indexOf("/" + model + "/") >= 0 && /\.bin(\?|$)/.test(r.url); });
       });
     }).catch(function () { return false; });
   }

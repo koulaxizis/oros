@@ -76,6 +76,7 @@
   // it reads and merges storage), only reading tools. See "12r".
   var RTN = /[?&]routine=1\b/.test(location.search);
   var RT = window.OrosAssistRoutines || null;
+  var RP = window.OrosRoutinePlan || null;   // RT-PLAN: Claude's proposal for the routines
 
   // ---------- 1. Constants, i18n, helpers ----------
   // orosI18n (../i18n.js): the full language code, a pack language included.
@@ -120,6 +121,21 @@
       "rt.title": "Routines",
       "rt.intro": "A routine is a job the assistant does by itself on a schedule: it reads the apps you tick, writes a report in its own conversation and tells you. It only reads; what it would change comes as numbered proposals.",
       "rt.none": "No routines yet.",
+      "rt.find": "Search routines", "rt.tplFind": "Search templates", "rt.findNone": "No routine matches the search.",
+      "rt.count": "{n} of {all} routines", "rt.show": "Show", "rt.show.all": "All", "rt.show.on": "Switched on", "rt.show.off": "Switched off",
+      "rt.show.need": "Need you", "rt.needNone": "No routine needs you now.",
+      "rt.need.stop": "Paused itself after failed runs: check it and switch it on again", "rt.need.fail": "The last run did not finish: open it to see why",
+      "rt.need.card": "A card in its conversation waits for you",
+      "rt.sort": "Order", "rt.sort.grp": "By group", "rt.sort.name": "By name", "rt.sort.next": "Next to run",
+      "rt.grp.day": "Every day", "rt.grp.work": "Work", "rt.grp.money": "Money", "rt.grp.home": "Home", "rt.grp.mine": "My own",
+      "rt.grpOn": "{n} of {all} on", "rt.f.grp": "Group",
+      "rt.settings": "Settings", "rt.allPaused": "All routines are paused (Settings below).",
+      "rt.more": "More for {name}",
+      "rt.bulk": "Select", "rt.bulk.n": "{n} selected", "rt.bulk.all": "Select all shown", "rt.bulk.none": "Clear the selection",
+      "rt.bulk.on": "Switch on", "rt.bulk.off": "Switch off", "rt.bulk.end": "Done", "rt.bulk.pick": "Select {name}",
+      "rt.bulk.done": "{n} routines changed.",
+      "rt.reset": "Back to the template", "rt.resetAsk": "Put «{name}» back as its template has it (name, text, schedule, check, apps and limits)? On or off, its group and the device it runs on stay.",
+      "rt.resetDone": "Back to its template.",
       "rt.new": "New routine",
       "rt.pauseAll": "Pause all routines (every device)",
       "rt.on": "On",
@@ -226,6 +242,10 @@
       "rt.nWait": "Routine needs you: {name}",
       "rt.nWaitBody": "{n} card(s) wait for your answer in its conversation.",
       "rt.tpl": "From a template",
+      "rp.title": "Claude proposes changes to {n} routines", "rp.title1": "Claude proposes a change to 1 routine", "rp.hint": "Nothing changes until you press Apply. Only on/off, «no AI» and the check's label change; you can change any routine again later.",
+      "rp.on": "turn on", "rp.off": "turn off", "rp.nm1": "no AI (a notice of what the check finds)", "rp.nm0": "with AI", "rp.word": "label «{w}»",
+      "rp.nocheck": "{name}: «no AI» needs a «Run only when» check, left as it is", "rp.wait": "{name}: waits for the «no AI» update of the Assistant, left as it is", "rp.apply": "Apply", "rp.later": "Not now", "rp.done": "{n} routines changed",
+      "rc.send": "Send to Claude for a check", "rc.hint": "Writes only how each routine is set up (name, time, on/off, service, model, «no AI», last run) to Claude's shared folder, never its text, chats or results.", "rc.done": "Sent: Claude can now check {n} routines", "rc.fail": "Could not write the file for Claude",
       "rt.tplTitle": "Ready-made routines",
       "rt.tplIntro": "These routines are already in your list, switched off. Here you put back one you deleted, or make another from the same template: check its time and apps, then save. Each one has a monthly token limit and stays off until you turn it on.",
       "rt.tplAdd": "Use",
@@ -246,6 +266,13 @@
       "rt.needWhenApp": "The check reads an app that is not ticked under Apps. Tick it there first.",
       "rt.why.nothing": "its check found nothing to do",
       "rt.whenOn": "only when there is something",
+      "rt.f.nm": "Without AI: only notify me what the check found (needs “Run only when”)",
+      "rt.nmNothing": "Its check found nothing right now.",
+      "rt.nmCannot": "Its check could not read the apps on this device, and it runs without AI.",
+      "rt.needWhenNm": "Without AI, a routine needs a “Run only when” check.",
+      "rt.why.noai": "its check could not read the apps on this device (no AI)",
+      "rt.noaiOn": "without AI",
+      "rt.wk.renew": "Today lists a renewal or expiry date",
       "rt.pv": "AI service for routines",
       "rt.pv.hint": "Used by every routine that does not name its own service. A model on your own devices costs nothing and keeps your data with you; free services have daily limits; a paid service (Claude, ChatGPT…) is charged to your own key.",
       "rt.pv.auto": "The assistant's own choice",
@@ -1035,6 +1062,21 @@
       "rt.title": "Ρουτίνες",
       "rt.intro": "Η ρουτίνα είναι μια δουλειά που κάνει μόνος του ο βοηθός σε πρόγραμμα: διαβάζει τις εφαρμογές που επιλέγεις, γράφει αναφορά στη δική της συζήτηση και σε ειδοποιεί. Μόνο διαβάζει· ό,τι θα άλλαζε έρχεται ως αριθμημένες προτάσεις.",
       "rt.none": "Δεν υπάρχουν ακόμα ρουτίνες.",
+      "rt.find": "Αναζήτηση ρουτινών", "rt.tplFind": "Αναζήτηση προτύπων", "rt.findNone": "Καμία ρουτίνα δεν ταιριάζει με την αναζήτηση.",
+      "rt.count": "{n} από {all} ρουτίνες", "rt.show": "Εμφάνιση", "rt.show.all": "Όλες", "rt.show.on": "Ενεργές", "rt.show.off": "Ανενεργές",
+      "rt.show.need": "Θέλουν εσένα", "rt.needNone": "Καμία ρουτίνα δεν σε χρειάζεται τώρα.",
+      "rt.need.stop": "Μπήκε σε παύση μόνη της μετά από αποτυχίες: έλεγξέ τη και άναψέ τη ξανά", "rt.need.fail": "Η τελευταία εκτέλεση δεν ολοκληρώθηκε: άνοιξέ τη για να δεις γιατί",
+      "rt.need.card": "Μια κάρτα στη συζήτησή της σε περιμένει",
+      "rt.sort": "Σειρά", "rt.sort.grp": "Κατά ομάδα", "rt.sort.name": "Κατά όνομα", "rt.sort.next": "Επόμενη εκτέλεση",
+      "rt.grp.day": "Καθημερινά", "rt.grp.work": "Δουλειά", "rt.grp.money": "Χρήματα", "rt.grp.home": "Σπίτι", "rt.grp.mine": "Δικές μου",
+      "rt.grpOn": "{n} από {all} ενεργές", "rt.f.grp": "Ομάδα",
+      "rt.settings": "Ρυθμίσεις", "rt.allPaused": "Όλες οι ρουτίνες είναι σε παύση (Ρυθμίσεις πιο κάτω).",
+      "rt.more": "Περισσότερα για {name}",
+      "rt.bulk": "Επιλογή", "rt.bulk.n": "{n} επιλεγμένες", "rt.bulk.all": "Επιλογή όσων φαίνονται", "rt.bulk.none": "Καθαρισμός επιλογής",
+      "rt.bulk.on": "Ενεργοποίηση", "rt.bulk.off": "Απενεργοποίηση", "rt.bulk.end": "Τέλος", "rt.bulk.pick": "Επιλογή: {name}",
+      "rt.bulk.done": "Άλλαξαν {n} ρουτίνες.",
+      "rt.reset": "Επαναφορά στο πρότυπο", "rt.resetAsk": "Να γυρίσει η «{name}» όπως την έχει το πρότυπό της (όνομα, κείμενο, πρόγραμμα, έλεγχος, εφαρμογές και όρια); Το αν είναι ενεργή, η ομάδα της και η συσκευή όπου τρέχει μένουν ίδια.",
+      "rt.resetDone": "Επέστρεψε στο πρότυπο.",
       "rt.new": "Νέα ρουτίνα",
       "rt.pauseAll": "Παύση όλων των ρουτινών (σε κάθε συσκευή)",
       "rt.on": "Ενεργή",
@@ -1141,6 +1183,10 @@
       "rt.nWait": "Η ρουτίνα σε χρειάζεται: {name}",
       "rt.nWaitBody": "{n} κάρτα(-ες) περιμένουν απάντηση στη συζήτησή της.",
       "rt.tpl": "Από πρότυπο",
+      "rp.title": "Ο Claude προτείνει αλλαγές σε {n} ρουτίνες", "rp.title1": "Ο Claude προτείνει μία αλλαγή σε 1 ρουτίνα", "rp.hint": "Τίποτα δεν αλλάζει μέχρι να πατήσεις Εφαρμογή. Αλλάζουν μόνο το άναμμα, το «χωρίς AI» και η ετικέτα του ελέγχου· κάθε ρουτίνα αλλάζει ξανά όποτε θέλεις.",
+      "rp.on": "άναμμα", "rp.off": "σβήσιμο", "rp.nm1": "χωρίς AI (ειδοποίηση με ό,τι βρει ο έλεγχος)", "rp.nm0": "με AI", "rp.word": "ετικέτα «{w}»",
+      "rp.nocheck": "{name}: το «χωρίς AI» θέλει έλεγχο «Τρέξε μόνο όταν», μένει όπως είναι", "rp.wait": "{name}: περιμένει την ενημέρωση «χωρίς AI» του Βοηθού, μένει όπως είναι", "rp.apply": "Εφαρμογή", "rp.later": "Όχι τώρα", "rp.done": "Άλλαξαν {n} ρουτίνες",
+      "rc.send": "Στείλε στον Claude για έλεγχο", "rc.hint": "Γράφει στον κοινό φάκελο του Claude μόνο πώς είναι ρυθμισμένη κάθε ρουτίνα (όνομα, ώρα, ενεργή ή όχι, υπηρεσία, μοντέλο, «χωρίς AI», τελευταία εκτέλεση), ποτέ το κείμενό της, συζητήσεις ή αποτελέσματα.", "rc.done": "Στάλθηκε: ο Claude μπορεί να ελέγξει {n} ρουτίνες", "rc.fail": "Δεν γράφτηκε το αρχείο για τον Claude",
       "rt.tplTitle": "Έτοιμες ρουτίνες",
       "rt.tplIntro": "Αυτές οι ρουτίνες είναι ήδη στη λίστα σου, σβηστές. Από εδώ ξαναβάζεις μία που έσβησες ή φτιάχνεις άλλη από το ίδιο πρότυπο: έλεγξε την ώρα και τις εφαρμογές και αποθήκευσε. Καθεμία έχει όριο tokens τον μήνα και μένει σβηστή μέχρι να την ανάψεις.",
       "rt.tplAdd": "Χρήση",
@@ -1161,6 +1207,13 @@
       "rt.needWhenApp": "Ο έλεγχος διαβάζει εφαρμογή που δεν είναι επιλεγμένη στις Εφαρμογές. Επίλεξέ την πρώτα εκεί.",
       "rt.why.nothing": "ο έλεγχός της δεν βρήκε κάτι να κάνει",
       "rt.whenOn": "μόνο όταν υπάρχει κάτι",
+      "rt.f.nm": "Χωρίς AI: απλώς ειδοποίησέ με τι βρήκε ο έλεγχος (θέλει «Τρέχει μόνο όταν»)",
+      "rt.nmNothing": "Ο έλεγχός της δεν βρήκε τίποτα αυτή τη στιγμή.",
+      "rt.nmCannot": "Ο έλεγχός της δεν μπόρεσε να διαβάσει τις εφαρμογές σε αυτή τη συσκευή, και τρέχει χωρίς AI.",
+      "rt.needWhenNm": "Χωρίς AI, μια ρουτίνα θέλει έλεγχο «Τρέχει μόνο όταν».",
+      "rt.why.noai": "ο έλεγχός της δεν μπόρεσε να διαβάσει τις εφαρμογές σε αυτή τη συσκευή (χωρίς AI)",
+      "rt.noaiOn": "χωρίς AI",
+      "rt.wk.renew": "Το Σήμερα δείχνει ανανέωση ή λήξη",
       "rt.pv": "Υπηρεσία AI για τις ρουτίνες",
       "rt.pv.hint": "Τη χρησιμοποιεί κάθε ρουτίνα που δεν ορίζει δική της. Ένα μοντέλο στις δικές σου συσκευές δεν κοστίζει τίποτα και τα δεδομένα μένουν σε σένα· οι δωρεάν υπηρεσίες έχουν ημερήσια όρια· μια πληρωμένη (Claude, ChatGPT…) χρεώνεται στο δικό σου κλειδί.",
       "rt.pv.auto": "Η επιλογή του βοηθού",
@@ -2769,10 +2822,37 @@
     return caches.has("webllm/model").then(function (has) {
       if (!has) return false;
       return caches.open("webllm/model").then(function (c) { return c.keys(); }).then(function (keys) {
-        return keys.some(function (r) { return r.url.indexOf("/" + model + "/") >= 0; });
+        return C.webllmHas(keys.map(function (r) { return r.url; }), model);
       });
     }).then(function (yes) { wl.cached[model] = !!yes; return wlState(model); },
             function () { wl.cached[model] = false; return wlState(model); });
+  }
+  // Removes every file of `model` from WebLLM's caches: the library's
+  // own delete first, then whatever it leaves (tensor-cache.json, WL-RM).
+  // The sweep runs even when the library's delete fails.
+  function wlRemove(model) {
+    var libErr = null;
+    return wlLib().then(function (lib) { return lib.deleteModelAllInfoInCache(model); })
+      .catch(function (e) { libErr = e; })
+      .then(function () {
+        if (typeof caches === "undefined") return;
+        return Promise.all(["webllm/model", "webllm/config"].map(function (name) {
+          return caches.has(name).then(function (has) {
+            if (!has) return;
+            return caches.open(name).then(function (c) {
+              return c.keys().then(function (keys) {
+                return Promise.all(keys.filter(function (r) { return C.webllmKeyOf(r.url, model); })
+                  .map(function (r) { return c.delete(r); }));
+              });
+            });
+          });
+        }));
+      })
+      .then(function () { return wlCheck(model); })
+      .then(function (st) {
+        if (st === "ok") throw libErr || new Error("still cached");
+        wl.cached[model] = false;
+      });
   }
   function wlLib() {
     if (!wl.lib) wl.lib = import(WL_SRC).catch(function (e) { wl.lib = null; throw e; });
@@ -8430,6 +8510,7 @@
   // item when the queued change runs later, after a reload.
   function refFor(c, rec) {
     if (c === gateConv) {
+      rec.u = Date.now();                            // GATE-REFKEEP: last handed out (the trim keeps the newest)
       var k = gateKey(rec), old = gateKeys[k];
       if (old && c.refs[old]) { c.refs[old] = rec; return old; }
     }
@@ -9667,18 +9748,19 @@
       var okP = app.perm === "always" ? Promise.resolve(true) : askSummary(app.name, lines);
       return okP.then(function (ok) {
         if (!ok) return { content: JSON.stringify({ app: app.id, note: "The user chose not to share this summary." }), ui: { k: "sumNo", app: app.name } };
+        // SUM-PAGE: offset pages through the rows (200 a page, next_offset)
+        if (typeof S.pageItems === "function") S.pageItems(sum, a.offset);
         // Rows that open an item get a ref, like search results.
+        // GATE-REFKEEP (Koulaxizis 2026-12-27): through refFor, so an item
+        // keeps the ref it already has (search, the copy's index, an earlier
+        // summary) instead of a new number on every read.
         (sum.items || []).forEach(function (it) {
           if (it.target === undefined) return;
-          c.refN = (c.refN || 0) + 1;
-          it.ref = "r" + c.refN;
-          c.refs[it.ref] = { app: app.id, target: it.target, title: it.title };
+          it.ref = refFor(c, { app: app.id, target: it.target, title: it.title });
           delete it.target;
         });
         if (sum.target !== undefined) {   // CRM: the partner's card
-          c.refN = (c.refN || 0) + 1;
-          sum.ref = "r" + c.refN;
-          c.refs[sum.ref] = { app: app.id, target: sum.target, title: sum.name || app.name };
+          sum.ref = refFor(c, { app: app.id, target: sum.target, title: sum.name || app.name });
           delete sum.target;
         }
         sum.app_name = app.name;
@@ -12828,8 +12910,18 @@
         var m = ms.value;
         rm.disabled = true;
         if (wl.model === m) wlDrop();
-        wlLib().then(function (lib) { return lib.deleteModelAllInfoInCache(m); }).then(function () {
-          wl.cached[m] = false;
+        wlRemove(m).then(function () {
+          // Removed while it was the chosen assistant: the first other
+          // one set up on this device takes its place, so nothing points
+          // at a model that is gone (WL-RM).
+          if (data.set.prov !== "webllm") return;
+          var order = C.chainOrder({ set: { auto: 1, prov: "", skip: data.set.skip || [] }, provs: data.provs })
+            .filter(function (q) { return q !== "webllm" && !C.PROVIDERS[q].builtin && !C.PROVIDERS[q].local; });
+          return Promise.all(order.map(function (q) { return loadKey(q).catch(function () {}); })).then(function () {
+            var next = order.filter(provReady)[0];
+            if (next && data.set.prov === "webllm") setSetting({ prov: next });
+          });
+        }).then(function () {
           showToast(t("wl.removed"));
         }, function () { showToast(t("toast.storage")); }).then(function () { rm.disabled = false; paint(); renderAll(); });
       });
@@ -14261,11 +14353,43 @@
   try { rtBC = typeof BroadcastChannel === "function" ? new BroadcastChannel("oros-assistant-chats") : null; } catch (e) { rtBC = null; }
   function rtList() {
     var rt = data.rt && typeof data.rt === "object" ? data.rt : {};
-    return Object.keys(rt).map(function (id) { return RT ? RT.normRoutine(rt[id], id) : null; })
+    return Object.keys(rt).map(function (id) { return RT ? rtLoc(RT.normRoutine(rt[id], id)) : null; })
       .filter(function (r) { return r && !r.del; })
       .sort(function (a, b) { return a.name.localeCompare(b.name, loc()); });
   }
-  function rtGet(id) { var r = data.rt && data.rt[id]; return RT && r ? RT.normRoutine(r, id) : null; }
+  function rtGet(id) { var r = data.rt && data.rt[id]; return RT && r ? rtLoc(RT.normRoutine(r, id)) : null; }
+  // RT-LANG: a ready-made routine's own words in the language shown now
+  function rtLoc(r) { return r && RT && typeof RT.localize === "function" ? RT.localize(r, LANG) : r; }
+  function rtNormLoc(x, id) { return rtLoc(RT.normRoutine(x, id)); }
+  // RT-FIND: does the search text q find this routine / template?
+  function rtFind(hay, q) {
+    if (RT && typeof RT.findMatch === "function") return RT.findMatch(hay, q);
+    return String(hay).toLowerCase().indexOf(String(q || "").toLowerCase().trim()) >= 0;
+  }
+  // The search box and the All / On / Off choice above a list of routines.
+  function rtFindBar(dlg, ph, withShow, onInput) {
+    var bar = el("div", "rt-find");
+    var q = el("input", "dlg-input rt-q");
+    q.type = "search";
+    q.placeholder = ph;
+    q.setAttribute("aria-label", ph);
+    q.autocomplete = "off";
+    q.addEventListener("input", onInput);
+    q.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && q.value) { e.preventDefault(); e.stopPropagation(); q.value = ""; onInput(); }
+    });
+    bar.appendChild(q);
+    var show = null;
+    if (withShow) {
+      show = el("select", "dlg-input rt-show");
+      show.setAttribute("aria-label", t("rt.show"));
+      ["all", "on", "off"].forEach(function (k) { var o = el("option", "", t("rt.show." + k)); o.value = k; show.appendChild(o); });
+      show.addEventListener("change", onInput);
+      bar.appendChild(show);
+    }
+    dlg.appendChild(bar);
+    return { q: q, show: show };
+  }
   function rtApps() {
     var want = {};
     (rtCtx ? rtCtx.r.apps : []).forEach(function (id) { want[id] = 1; });
@@ -14322,6 +14446,7 @@
     else if (run.at) parts.push(t("rt.lastOk", { when: rtWhen(run.at) }));
     else parts.push(t("rt.never"));
     if (r.w) parts.push(t("rt.whenOn"));   // RT-WHEN
+    if (r.nm) parts.push(t("rt.noaiOn"));   // RT-NOAI
     if (r.mtok) parts.push(t("rt.month", { n: fmtNum(RT.monthUsed(run, now)), max: fmtNum(r.mtok) }));   // AH-10
     var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) : 0;
     if (nx) parts.push(t("rt.next", { when: rtWhen(nx) }));
@@ -14361,20 +14486,68 @@
 
   // The list (sidebar "Routines").
   var rtRedraw = function () {};
+  // RT-NEED (Chris 2026-12-27): why a routine needs the person now, or
+  // "": it paused itself, its last run failed, or its conversation holds
+  // a card waiting for a press.
+  function rtNeed(r) {
+    var run = RT.normRun(data.rr && data.rr[r.id]);
+    if (RT.shouldStop(run) && !r.on) return t("rt.need.stop");
+    if (run && run.st === "fail") return t("rt.need.fail");
+    var cid = RT.chatIdOf(r.id), c = chats.filter(function (x) { return x.id === cid; })[0];
+    if (c && TH && typeof TH.waits === "function" && TH.waits(c)) return t("rt.need.card");
+    return "";
+  }
+  // The short line under a routine's name: when it runs and, while it is
+  // on, the next time (or what needs the person).
+  function rtShort(r, need) {
+    if (need) return need;
+    var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, Date.now()) : 0;
+    return rtSchedText(r.sched) + (nx ? " · " + t("rt.next", { when: rtWhen(nx) }) : "");
+  }
+  var RT_VIEW = "oros-assistant-rt-view";
   function routinesDialog() {
     var dlg = makeDialog("as-rt");
     dlg.classList.add("rt-dlg");
     dlg.appendChild(el("div", "dlg-title", t("rt.title")));
-    dlg.appendChild(el("p", "hint", t("rt.intro")));
     if (!prefs.keep) dlg.appendChild(el("p", "hint warn", t("rt.noKeep")));
-    var paused = data.rp && data.rp.on;
-    checkbox(dlg, "rt-pause", t("rt.pauseAll"), !!paused, function (v) {
+    rtPlanBox(dlg, function () { if (rtRedraw) rtRedraw(); });   // RT-PLAN
+    // RT-LAYOUT: the list first; the intro, Pause all and the AI service
+    // under «Settings» (a line says so while everything is paused).
+    var pausedLine = el("p", "hint warn rt-paused", t("rt.allPaused"));
+    dlg.appendChild(pausedLine);
+    var fb = rtFindBar(dlg, t("rt.find"), true, function () { saveView(); draw(); });   // RT-FIND
+    var sort = el("select", "dlg-input rt-sort");
+    sort.setAttribute("aria-label", t("rt.sort"));
+    ["grp", "name", "next"].forEach(function (k) { var o = el("option", "", t("rt.sort." + k)); o.value = k; sort.appendChild(o); });
+    sort.addEventListener("change", function () { saveView(); draw(); });
+    fb.show.parentNode.appendChild(sort);
+    var needOpt = el("option", "", t("rt.show.need")); needOpt.value = "need"; fb.show.appendChild(needOpt);
+    try {
+      var v = JSON.parse(localStorage.getItem(RT_VIEW) || "{}");
+      if (/^(all|on|off|need)$/.test(v.show)) fb.show.value = v.show;
+      if (/^(grp|name|next)$/.test(v.sort)) sort.value = v.sort;
+    } catch (e) {}
+    function saveView() { try { localStorage.setItem(RT_VIEW, JSON.stringify({ show: fb.show.value, sort: sort.value })); } catch (e) {} }
+    // RT-BULK: pick routines, then switch them on or off together
+    var pick = null;   // null = not picking; else { id: 1 }
+    var bulk = el("div", "rt-bulk");
+    bulk.hidden = true;
+    var count = el("div", "rt-count");
+    count.setAttribute("aria-live", "polite");
+    dlg.appendChild(count);
+    dlg.appendChild(bulk);
+    var list = el("div", "rt-list");
+    dlg.appendChild(list);
+    var set = el("details", "rt-set");
+    set.appendChild(el("summary", "", t("rt.settings")));
+    set.appendChild(el("p", "hint", t("rt.intro")));
+    checkbox(set, "rt-pause", t("rt.pauseAll"), !!(data.rp && data.rp.on), function (v) {
       data.rp = { m: Math.max(Date.now(), (data.rp && data.rp.m || 0) + 1), on: v ? 1 : 0 };
       saveData();
       draw();
     });
     // RT-START: the AI service for every routine that names none
-    label(dlg, "rt-pv", t("rt.pv"));
+    label(set, "rt-pv", t("rt.pv"));
     var pv = el("select", "dlg-input");
     pv.id = "rt-pv";
     var pv0 = el("option", "", t("rt.pv.auto")); pv0.value = ""; pv.appendChild(pv0);
@@ -14386,54 +14559,142 @@
       data.rpv = { m: Math.max(Date.now(), (data.rpv && data.rpv.m || 0) + 1), prov: pv.value };
       saveData();
     });
-    dlg.appendChild(pv);
-    dlg.appendChild(el("p", "hint", t("rt.pv.hint")));
-    var list = el("div", "rt-list");
-    dlg.appendChild(list);
-    function draw() {
-      list.textContent = "";
-      var all = rtList();
-      if (!all.length) list.appendChild(el("p", "hint", t("rt.none")));
-      all.forEach(function (r) {
-        var row = el("div", "rt-row" + (r.on ? "" : " off"));
-        var head = el("div", "rt-head");
-        head.appendChild(el("span", "rt-name", r.name));
-        var sw = el("input");
-        sw.type = "checkbox";
-        sw.className = "rt-sw";
-        sw.checked = !!r.on;
-        sw.setAttribute("aria-label", r.name + ": " + t(r.on ? "rt.on" : "rt.off"));
-        sw.addEventListener("change", function () {
-          var cur = rtGet(r.id);
-          if (!cur) return;
-          cur.on = sw.checked ? 1 : 0;
-          cur.m = Math.max(Date.now(), cur.m + 1);
-          rtSave(cur);
+    set.appendChild(pv);
+    set.appendChild(el("p", "hint", t("rt.pv.hint")));
+    dlg.appendChild(set);
+    var open = {};   // rows whose actions are shown
+    function setOn(ids, on) {
+      var now = Date.now(), n = 0;
+      ids.forEach(function (id) {
+        var cur = rtGet(id);
+        if (!cur || (cur.on ? 1 : 0) === (on ? 1 : 0)) return;
+        cur.on = on ? 1 : 0;
+        cur.m = Math.max(now, cur.m + 1);
+        data.rt[id] = cur;
+        n++;
+      });
+      if (n) {
+        saveData();
+        var H = rtHost();
+        if (H && typeof H.tick === "function") { try { H.tick(); } catch (e) {} }
+      }
+      return n;
+    }
+    function drawBulk(shown) {
+      bulk.textContent = "";
+      bulk.hidden = !pick;
+      if (!pick) return;
+      var ids = Object.keys(pick);
+      bulk.appendChild(el("span", "rt-bulk-n", t("rt.bulk.n", { n: ids.length })));
+      var allShown = shown.length && shown.every(function (r) { return pick[r.id]; });
+      bulk.appendChild(button(t(allShown ? "rt.bulk.none" : "rt.bulk.all"), "", function () {
+        shown.forEach(function (r) { if (allShown) delete pick[r.id]; else pick[r.id] = 1; });
+        draw();
+      }));
+      var bOn = button(t("rt.bulk.on"), "primary", function () {
+        var n = setOn(ids, true); pick = null; showToast(t("rt.bulk.done", { n: n })); draw();
+      });
+      var bOff = button(t("rt.bulk.off"), "", function () {
+        var n = setOn(ids, false); pick = null; showToast(t("rt.bulk.done", { n: n })); draw();
+      });
+      bOn.disabled = bOff.disabled = !ids.length;
+      bulk.appendChild(bOn);
+      bulk.appendChild(bOff);
+      bulk.appendChild(button(t("rt.bulk.end"), "", function () { pick = null; draw(); }));
+    }
+    function row(r, need) {
+      var row = el("div", "rt-row" + (r.on ? "" : " off") + (need ? " need" : ""));
+      row.setAttribute("data-id", r.id);
+      var head = el("div", "rt-head");
+      if (pick) {
+        var pc = el("input");
+        pc.type = "checkbox";
+        pc.className = "rt-pick";
+        pc.checked = !!pick[r.id];
+        pc.setAttribute("aria-label", t("rt.bulk.pick", { name: r.name }));
+        pc.addEventListener("change", function () { if (pc.checked) pick[r.id] = 1; else delete pick[r.id]; draw(); });
+        head.appendChild(pc);
+      }
+      var nm = el("div", "rt-main");
+      nm.appendChild(el("span", "rt-name", r.name));
+      nm.appendChild(el("div", "rt-sched" + (need ? " warn" : ""), rtShort(r, need)));
+      head.appendChild(nm);
+      var sw = el("input");
+      sw.type = "checkbox";
+      sw.className = "rt-sw";
+      sw.checked = !!r.on;
+      sw.setAttribute("aria-label", r.name + ": " + t(r.on ? "rt.on" : "rt.off"));
+      sw.addEventListener("change", function () { setOn([r.id], sw.checked); draw(); });
+      head.appendChild(sw);
+      var more = button("\u22ef", "rt-more", function () {
+        if (open[r.id]) delete open[r.id]; else open[r.id] = 1;
+        draw();
+        var b = list.querySelector('.rt-row[data-id="' + r.id + '"] .rt-more');
+        if (b) b.focus();
+      });
+      more.setAttribute("aria-label", t("rt.more", { name: r.name }));
+      more.setAttribute("aria-expanded", open[r.id] ? "true" : "false");
+      head.appendChild(more);
+      row.appendChild(head);
+      if (!open[r.id]) return row;
+      row.appendChild(el("div", "rt-stat", rtStatus(r)));
+      var acts = el("div", "rt-acts");
+      acts.appendChild(button(t("rt.runNow"), "", function () { rtRunNow(r); }));
+      acts.appendChild(button(t("rt.open"), "", function () { rtOpenChat(r); }));
+      acts.appendChild(button(t("rt.edit"), "", function () { routineEdit(r); }));
+      if (RT.tplChanged && RT.tplChanged(r)) acts.appendChild(button(t("rt.reset"), "", function () { rtReset(r, draw); }));
+      acts.appendChild(button(t("rt.del"), "danger", function () {
+        confirmDialog(t("rt.del"), t("rt.delAsk", { name: r.name }), t("rt.del"), function () {
+          data.rt[r.id] = { id: r.id, m: Math.max(Date.now(), r.m + 1), del: 1 };
+          saveData();
           draw();
         });
-        head.appendChild(sw);
-        row.appendChild(head);
-        row.appendChild(el("div", "rt-sched", rtSchedText(r.sched)));
-        row.appendChild(el("div", "rt-stat", rtStatus(r)));
-        var acts = el("div", "rt-acts");
-        acts.appendChild(button(t("rt.runNow"), "", function () { rtRunNow(r); }));
-        acts.appendChild(button(t("rt.open"), "", function () { rtOpenChat(r); }));
-        acts.appendChild(button(t("rt.edit"), "", function () { routineEdit(r); }));
-        acts.appendChild(button(t("rt.del"), "danger", function () {
-          confirmDialog(t("rt.del"), t("rt.delAsk", { name: r.name }), t("rt.del"), function () {
-            data.rt[r.id] = { id: r.id, m: Math.max(Date.now(), r.m + 1), del: 1 };
-            saveData();
-            draw();
-          });
-        }));
-        row.appendChild(acts);
-        list.appendChild(row);
+      }));
+      row.appendChild(acts);
+      return row;
+    }
+    function draw() {
+      list.textContent = "";
+      pausedLine.hidden = !(data.rp && data.rp.on);
+      var all = rtList(), q = fb.q.value, show = fb.show.value, now = Date.now(), need = {}, nNeed = 0;
+      all.forEach(function (r) { need[r.id] = rtNeed(r); if (need[r.id]) nNeed++; });
+      needOpt.textContent = t("rt.show.need") + (nNeed ? " (" + nNeed + ")" : "");
+      var shown = all.filter(function (r) {
+        if (show === "on" && !r.on) return false;
+        if (show === "off" && r.on) return false;
+        if (show === "need" && !need[r.id]) return false;
+        return rtFind([r.name, r.text, rtSchedText(r.sched), rtStatus(r), t("rt.grp." + RT.groupOf(r))], q);
       });
+      if (sort.value === "next") {
+        var nx = {};
+        shown.forEach(function (r) { nx[r.id] = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) || Infinity : Infinity; });
+        shown.sort(function (a, b) { return nx[a.id] - nx[b.id] || a.name.localeCompare(b.name, loc()); });
+      }
+      count.textContent = all.length && shown.length < all.length ? t("rt.count", { n: shown.length, all: all.length }) : "";
+      drawBulk(shown);
+      if (!all.length) list.appendChild(el("p", "hint", t("rt.none")));
+      else if (!shown.length) list.appendChild(el("p", "hint", t(show === "need" && !q ? "rt.needNone" : "rt.findNone")));
+      if (sort.value === "grp") {
+        RT.GROUPS.forEach(function (g) {
+          var inG = shown.filter(function (r) { return RT.groupOf(r) === g; });
+          if (!inG.length) return;
+          var on = inG.filter(function (r) { return r.on; }).length;
+          list.appendChild(el("div", "rt-grp", t("rt.grp." + g) + " · " + t("rt.grpOn", { n: on, all: inG.length })));
+          inG.forEach(function (r) { list.appendChild(row(r, need[r.id])); });
+        });
+      } else shown.forEach(function (r) { list.appendChild(row(r, need[r.id])); });
     }
     rtRedraw = function () { if (dlg.open) draw(); };
     draw();
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.close"), "", function () { dlg.close(); }));
+    acts.appendChild(button(t("rt.bulk"), "", function () { pick = pick ? null : {}; draw(); }));   // RT-BULK
+    var rcF = rtCheckFS();
+    if (rcF) {   // RT-CHECK: only on this press, only the set-up
+      var rcb = button(t("rc.send"), "", function () { rtCheckSend(rcF); });
+      rcb.title = t("rc.hint");
+      acts.appendChild(rcb);
+    }
     acts.appendChild(button(t("rt.tpl"), "", function () {   // RT-START
       if (rtList().length >= RT.RT_MAX) { showToast(t("rt.full", { n: RT.RT_MAX })); return; }
       routineTemplates();
@@ -14445,6 +14706,88 @@
     dlg.appendChild(acts);
     document.body.appendChild(dlg);
     dlg.showModal();
+  }
+  // RT-RESET: back to its template (in the language shown), on a yes
+  function rtReset(r, after) {
+    confirmDialog(t("rt.reset"), t("rt.resetAsk", { name: r.name }), t("rt.reset"), function () {
+      var cur = rtGet(r.id);
+      var nr = cur && RT.resetToTemplate(cur, LANG, Date.now());
+      if (!nr) return;
+      rtSave(nr);
+      showToast(t("rt.resetDone"));
+      if (after) after();
+    });
+  }
+
+  // RT-PLAN (AI-1, Chris 2026-12-27): Claude's proposal for the
+  // routines (assistant/rtplan.js), read from Claude's shared folder and
+  // shown here; nothing changes until Apply. «Not now» hides this one
+  // proposal on this device.
+  var RP_NO = "oros-assistant-plan-no";
+  function rtPlanBox(dlg, redraw) {
+    var box = el("div", "rt-plan");
+    box.hidden = true;
+    dlg.appendChild(box);
+    var F = null;
+    try { F = window.parent && window.parent !== window ? window.parent.orosFS : null; } catch (e) { F = null; }
+    if (!RP || !RT || !F || typeof F.readText !== "function") return;
+    Promise.resolve().then(function () { return F.readText("/internal/" + RP.PATH); }).then(function (txt) {
+      var plan = RP.parse(txt);
+      if (!plan) return;
+      try { if (localStorage.getItem(RP_NO) === plan.id) return; } catch (e) {}
+      var d = RP.diff(data.rt, plan, rtNormLoc);
+      if (!d.change.length) return;
+      box.hidden = false;
+      box.appendChild(el("div", "rt-plan-t", d.change.length === 1 ? t("rp.title1") : t("rp.title", { n: d.change.length })));
+      if (plan.note) box.appendChild(el("p", "hint", plan.note));
+      box.appendChild(el("p", "hint", t("rp.hint")));
+      var ul = el("ul", "rt-plan-l");
+      d.change.forEach(function (c) {
+        var bits = [];
+        if (c.on) bits.push(t(c.on[1] ? "rp.on" : "rp.off"));
+        if (c.nm) bits.push(t(c.nm[1] ? "rp.nm1" : "rp.nm0"));
+        if (c.word) bits.push(t("rp.word", { w: c.word[1] }));
+        ul.appendChild(el("li", "", c.name + ": " + bits.join(", ")));
+      });
+      d.skip.forEach(function (x) {
+        var r = x.why !== "gone" ? rtGet(RP.tplId(x.key)) : null;
+        if (r) ul.appendChild(el("li", "dim", t(x.why === "later" ? "rp.wait" : "rp.nocheck", { name: r.name })));
+      });
+      box.appendChild(ul);
+      var acts = el("div", "rt-acts");
+      acts.appendChild(button(t("rp.apply"), "primary", function () {
+        var now = RP.diff(data.rt, plan, rtNormLoc);   // as the routines are now
+        var ch = RP.apply(data.rt, now.change, Date.now());
+        data.rt = data.rt || {};
+        Object.keys(ch).forEach(function (id) { data.rt[id] = ch[id]; });
+        saveData();
+        var H = rtHost();
+        if (H && typeof H.tick === "function") { try { H.tick(); } catch (e) {} }
+        box.remove();
+        showToast(t("rp.done", { n: Object.keys(ch).length }));
+        redraw();
+      }));
+      acts.appendChild(button(t("rp.later"), "", function () {
+        try { localStorage.setItem(RP_NO, plan.id); } catch (e) {}
+        box.remove();
+      }));
+      box.appendChild(acts);
+    }).catch(function () {});
+  }
+
+  // RT-CHECK (Chris 2026-12-27): how the routines are set up, written
+  // for Claude only when the person presses the button (rtplan.js
+  // snapshot: no text, chats, results, keys or addresses).
+  function rtCheckFS() {
+    var F = null;
+    try { F = window.parent && window.parent !== window ? window.parent.orosFS : null; } catch (e) { F = null; }
+    return RP && RT && typeof RP.snapshot === "function" && F && typeof F.writeText === "function" ? F : null;
+  }
+  function rtCheckSend(F) {
+    var snap = RP.snapshot(data, RT.normRoutine, RT.normRun, C.chainOrder(data), Date.now());
+    Promise.resolve().then(function () { return F.mkdir ? F.mkdir("/internal/" + RP.DIR) : null; }).catch(function () {})
+      .then(function () { return F.writeText("/internal/" + RP.CHECK, JSON.stringify(snap, null, 1)); })
+      .then(function () { showToast(t("rc.done", { n: snap.rt.length })); }, function () { showToast(t("rc.fail")); });
   }
 
   // RT-START: the services of a select, grouped by what they cost
@@ -14501,10 +14844,20 @@
     dlg.appendChild(el("p", "hint", t("rt.tplIntro")));
     var have = {};
     rtList().forEach(function (r) { if (r.tpl) have[r.tpl] = 1; });
+    var L = LANG === "el" ? "el" : "en";
+    var rows = [];
+    var none = el("p", "hint", t("rt.findNone"));
+    none.hidden = true;
+    var fb = rtFindBar(dlg, t("rt.tplFind"), false, function () {   // RT-FIND
+      var n = 0;
+      rows.forEach(function (x) { x.row.hidden = !rtFind(x.hay, fb.q.value); if (!x.row.hidden) n++; });
+      none.hidden = n > 0;
+    });
     var list = el("div", "rt-list");
+    list.appendChild(none);
     RT.TEMPLATES.forEach(function (tp) {
-      var L = LANG === "el" ? "el" : "en";
       var row = el("div", "rt-row rt-tpl");
+      rows.push({ row: row, hay: [tp.name.en, tp.name.el, tp.about[L], rtSchedText(RT.normSched(tp.sched))] });
       var head = el("div", "rt-head");
       head.appendChild(el("span", "rt-name", tp.name[L]));
       row.appendChild(head);
@@ -14542,6 +14895,9 @@
     function input(type, val) { var i = el("input", "dlg-input"); i.type = type; i.value = val == null ? "" : String(val); return i; }
     var name = field("rt-name", t("rt.f.name"), input("text", r.name));
     name.maxLength = RT.NAME_MAX;
+    var grp = field("rt-grp", t("rt.f.grp"), el("select", "dlg-input"));   // RT-GRP
+    RT.GROUPS.forEach(function (g) { var o = el("option", "", t("rt.grp." + g)); o.value = g; grp.appendChild(o); });
+    grp.value = RT.groupOf(r);
     var text = field("rt-text", t("rt.f.text"), el("textarea", "dlg-input rt-text"));
     text.value = r.text;
     text.maxLength = RT.TEXT_MAX;
@@ -14639,7 +14995,7 @@
     // RT-WHEN: "Run only when", a check on the device with no AI
     var w0 = r.w || {};
     var wk = field("rt-wk", t("rt.f.wk"), el("select", "dlg-input"));
-    ["", "agenda", "event", "unbilled"].forEach(function (k) {
+    ["", "agenda", "event", "unbilled", "renew"].forEach(function (k) {
       var o = el("option", "", t(k ? "rt.wk." + k : "rt.wk.none"));
       o.value = k;
       wk.appendChild(o);
@@ -14656,6 +15012,8 @@
       var k = wk.value;
       function add(id, lbl, node) { label(wBox, id, lbl); node.id = id; wBox.appendChild(node); }
       if (!k || k === "unbilled") return;
+      if (k === "renew") { wDays.max = 120; add("rt-wdays", t("rt.wk.days"), wDays); return; }
+      wDays.max = 31;
       if (k === "agenda") {
         wBox.appendChild(el("div", "dlg-lbl", t("rt.wk.apps")));
         var ab = el("div", "rt-apps"), ag = agendaIds();
@@ -14710,11 +15068,16 @@
       var ox = el("option", "", r.dev); ox.value = r.dev; dev.appendChild(ox);
     }
     dev.value = r0 ? r.dev : me;
+    var nm = r.nm;
+    checkbox(dlg, "rt-nm", t("rt.f.nm"), !!nm, function (v) { nm = v ? 1 : 0; });   // RT-NOAI
     var quiet = r.q;
     checkbox(dlg, "rt-quiet", t("rt.f.quiet"), !!quiet, function (v) { quiet = v ? 1 : 0; });   // RT-START
     checkbox(dlg, "rt-on", t("rt.f.on"), !!on, function (v) { on = v ? 1 : 0; });
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.cancel"), "", function () { dlg.close(); }));
+    if (r0 && RT.tplChanged && RT.tplChanged(r0)) {   // RT-RESET
+      acts.appendChild(button(t("rt.reset"), "", function () { rtReset(r0, function () { dlg.close(); if (rtRedraw) rtRedraw(); }); }));
+    }
     acts.appendChild(button(t("rt.save"), "primary", function () {
       var k = kind.value, tm = /^(\d{1,2}):(\d{2})/.exec(time.value || "") || [0, 8, 0];
       var sched = { k: k, h: +tm[1], mi: +tm[2] };
@@ -14732,12 +15095,13 @@
         prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
         cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0,
-        q: quiet ? 1 : 0, tpl: r.tpl,
+        q: quiet ? 1 : 0, tpl: r.tpl, nm: nm ? 1 : 0, g: grp.value === RT.groupOf({ tpl: r.tpl }) ? "" : grp.value,
         w: wk.value ? { k: wk.value, apps: wAppCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
                         days: +wDays.value, from: wk.value === "event" ? +wFrom.value : 0, mins: wk.value === "event" ? +wMins.value : 0, word: wWord.value } : null
       });
       if (!next) { showToast(t("rt.needName")); name.focus(); return; }
       if (wk.value && !next.w) { showToast(t("rt.needWhenApp")); wk.focus(); return; }
+      if (next.nm && !next.w) { showToast(t("rt.needWhenNm")); wk.focus(); return; }
       if (!next.text && !next.file) { showToast(t("rt.needWhat")); text.focus(); return; }
       if (next.sched.k === "file" && !next.sched.dir) { showToast(t("rt.needDir")); return; }
       // A routine edited after failing in a row starts afresh.
@@ -14879,10 +15243,36 @@
         if (RT.monthLeft(r, prev, now) === 0) {
           data.rr[job.id] = RT.skip(run, now, "month");
           saveData();
+          rtLog(r, { at: now, st: "skip", why: "month" });
           rtNotice("rt:month:" + r.id + ":" + RT.monthOf(now), t("rt.nMonth", { name: r.name }), t("rt.nMonthBody", { n: fmtNum(r.mtok) }), RT.chatIdOf(r.id));
           resolve({ ok: false, why: "month" });
           return;
         }
+      }
+      // RT-NOAI (Chris 2026-12-27, AI-1: routines that need no AI run in
+      // orOS): never a model. With a check, the rows it found go out as
+      // one notice in the apps' own words; nothing found = skipped.
+      if (r.nm) {
+        var nmRows = r.w ? rtWhenRows(r.w) : Promise.resolve(null);
+        nmRows.then(function (rows) { return rows; }, function () { return null; }).then(function (rows) {
+          var hit = r.w && Array.isArray(rows) ? RT.whenRows(r.w, rows, now) : null;
+          var base = run || RT.normRun(prev) || null;
+          if (!hit || !hit.length) {
+            var why = hit ? "nothing" : "noai";
+            if (run) { data.rr[job.id] = RT.skip(run, now, why); saveData(); }
+            rtLog(r, { at: now, st: "skip", why: why, man: job.manual });
+            if (job.manual) showToast(t(hit ? "rt.nmNothing" : "rt.nmCannot"));
+            resolve({ ok: false, why: why });
+            return;
+          }
+          rtNotice("rt:noai:" + r.id + ":" + (job.key || now), r.name, RT.noAiLines(hit).join("\n"), RT.chatIdOf(r.id));
+          data.rr = data.rr || {};
+          data.rr[job.id] = RT.finish(base, true, now, 0, "");
+          saveData();
+          rtLog(r, { at: now, st: "ok", tok: 0, ms: 0, why: "noai", man: job.manual });
+          resolve({ ok: true });
+        });
+        return;
       }
       // RT-WHEN: "Run only when": look on the device first, no AI (a
       // scheduled or Automations run; Run now and file runs always run)
@@ -14892,6 +15282,7 @@
         if (!ok) {
           data.rr[job.id] = RT.skip(run, now, "nothing");
           saveData();
+          rtLog(r, { at: now, st: "skip", why: "nothing" });
           resolve({ ok: false, why: "nothing" });
           return;
         }
@@ -14915,7 +15306,7 @@
           saveChat(c);
           rtBroadcast(c.id);
           var mLeft = job.manual ? -1 : RT.monthLeft(r, prev, now);   // AH-10
-          rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve,
+          rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve, t0: Date.now(),
                     lim: mLeft >= 0 && mLeft < r.tok ? mLeft : r.tok, limM: mLeft >= 0 && mLeft < r.tok };
           var keys = [data.set.prov, r.prov, data.rpv && data.rpv.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
           return Promise.all(keys.map(function (p) { return loadKey(p).catch(function () {}); })).then(function () {
@@ -14929,6 +15320,7 @@
         });
       }).catch(function () {
         if (rtCtx) { rtEnd(rtCtx.c); return; }
+        rtLog(r, { at: now, st: "fail", why: "error", man: job.manual });
         resolve({ ok: false, why: "error" });
       });
       });
@@ -14947,6 +15339,15 @@
         return Promise.resolve(T.nextEvents(Math.min(60, w.days + 1))).then(function (l) {
           if (!Array.isArray(l)) return null;
           return l.map(function (x) { return { date: x.date, time: x.start, title: x.title, text: [x.place, x.note].join(" "), label: x.label }; });
+        });
+      }
+      if (w.k === "renew") {
+        if (typeof T.renewals !== "function") return Promise.resolve(null);
+        return Promise.resolve(T.renewals(w.days)).then(function (l) {
+          if (l === null) return [];                       // none of those apps is on
+          if (!Array.isArray(l)) return null;
+          return l.filter(function (x) { return x && (w.apps || []).indexOf(x.app) >= 0; })
+                  .map(function (x) { return { date: x.due, title: x.title }; });
         });
       }
       if (w.k === "unbilled") {
@@ -15049,6 +15450,51 @@
     host.appendChild(card);
   }
 
+  // RT-LOG (Chris 2026-12-27): one technical line a run (routines.js
+  // logLine: never the routine's text, data or answer) in Claude/…/Logs
+  // on the orOS disk (the owner's folder named orOS, else the first of
+  // Claude's folders; one file a month and device), so a run can be
+  // checked through orOS Gate. Without a Claude folder the lines stay on
+  // this device (localStorage, the newest RT.LOG_LOCAL). Best effort: a
+  // log that cannot be written never stops a run.
+  var RT_LOG_KEY = "oros-rt-log", rtLogQ = Promise.resolve();
+  function rtLog(r, o) {
+    if (!RT || typeof RT.logLine !== "function" || !r) return;
+    var l;
+    try {
+      l = RT.logLine({ at: o.at || Date.now(), id: r.id, name: r.name, dev: devId(), prov: o.prov || "", model: o.model || "",
+                       st: o.st, tok: o.tok || 0, ms: typeof o.ms === "number" ? o.ms : -1, why: o.why || "", man: !!o.man });
+    } catch (e) { return; }
+    rtLogQ = rtLogQ.then(function () { return rtLogFile(l); }).then(function (done) {
+      if (!done) rtLogLocal(l);
+    }, function () { rtLogLocal(l); });
+  }
+  function rtLogLocal(l) {
+    try {
+      var a = JSON.parse(localStorage.getItem(RT_LOG_KEY) || "[]");
+      if (!Array.isArray(a)) a = [];
+      a.push(l);
+      localStorage.setItem(RT_LOG_KEY, JSON.stringify(a.slice(-RT.LOG_LOCAL)));
+    } catch (e) {}
+  }
+  // → Promise<true> when the line is in the file
+  function rtLogFile(l) {
+    var fs = fsApi();
+    if (!fs) return Promise.resolve(false);
+    return cfMod().then(function (CF) {
+      if (!CF) return false;
+      var folders = cfFolders(CF);
+      var path = CF.normPath(RT.logPath(RT.logFolder(folders), Date.now(), devId()));
+      if (!path || CF.reach(path, folders)) return false;
+      return Promise.resolve().then(function () { return fs.readText(path); }).then(function (txt) { return typeof txt === "string" ? txt : ""; }, function (e) {
+        if (e && e.code === "ENOENT") return "";
+        throw e;
+      }).then(function (txt) {
+        return Promise.resolve(fs.writeText(path, RT.logAppend(txt, l))).then(function () { return true; });
+      });
+    }).catch(function () { return false; });
+  }
+
   // The turn ended (runTurnNow / runTurn): the run state, the report
   // line, the notice.
   function rtEnd(c) {
@@ -15081,6 +15527,9 @@
       data.rr[x.r.id] = mr;
       saveData();
     }
+    var lp = curProv();
+    rtLog(x.r, { at: now, st: ok ? "ok" : "fail", tok: x.tok, ms: now - (x.t0 || now), why: why, man: x.job.manual,
+                 prov: lp, model: lp ? modelOf(lp) : "" });
     c.msgs.push({ r: "note", kind: "info", text: t("rt.done", { tok: fmtNum(x.tok) }) });
     saveChat(c);
     rtBroadcast(c.id);
@@ -15179,7 +15628,10 @@
     var keys = Object.keys(gateConv.refs).filter(function (r) { return !(keep && keep[r]); });
     var over = Object.keys(gateConv.refs).length - max;
     if (over <= 0 || !keys.length) return false;
-    keys.sort(function (a, b) { return +a.slice(1) - +b.slice(1); }).slice(0, over).forEach(function (r) {
+    // GATE-REFKEEP: the refs handed out longest ago go first (a ref the
+    // copy's index or a summary just gave again stays, whatever its number)
+    var used = function (r) { var x = gateConv.refs[r]; return x && typeof x.u === "number" ? x.u : 0; };
+    keys.sort(function (a, b) { return used(a) - used(b) || +a.slice(1) - +b.slice(1); }).slice(0, over).forEach(function (r) {
       delete gateKeys[gateKey(gateConv.refs[r])]; delete gateConv.refs[r];
     });
     return true;
@@ -15322,7 +15774,10 @@
     if (mk.length || ln) {
       if (typeof g.askLabels !== "function") { gateNote = "New labels and labels on several items need the owner's yes on the device, and this orOS cannot ask. Nothing was changed."; return Promise.resolve(false); }
       return Promise.resolve(g.askLabels({ app: appName, make: mk, n: ln, titles: lab.titles || [] })).then(function (yes) {
-        if (!yes) gateNote = "The owner did not approve " + (mk.length ? "the new label" + (mk.length === 1 ? " " : "s ") + mk.join(", ") : "labels on " + ln + " items") + " on the device; nothing was changed.";
+        // GATE-LBL-HOLD: 0 = nobody answered this question (gate.js keeps the
+        // call waiting by these words, «nobody answered there yet»); false = no
+        var what = mk.length ? "the new label" + (mk.length === 1 ? " " : "s ") + mk.join(", ") : "labels on " + ln + " items";
+        if (!yes) gateNote = yes === 0 ? "Approving " + what + " needs the owner's yes on the device, and nobody answered there yet; nothing was changed." : "The owner did not approve " + what + " on the device; nothing was changed.";
         return !!yes;
       });
     }

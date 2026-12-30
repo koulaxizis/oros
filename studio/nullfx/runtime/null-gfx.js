@@ -363,6 +363,9 @@
     if (!m) return;
     if (m.live) this.fx.inst.setLive(m.live);
     if (m.mem) this.fx.inst.mem.write(m.mem.base, m.mem.data);
+    // FX.view: memory the audio keeps up to date (Changes' progression, lead notes, notes sounding)
+    var inst = this.fx.inst;
+    (m.view || []).forEach(function (f) { inst.mem.write(f.base, f.data); });
     // FX.flash: what the audio wrote since the last peek; zeros leave the page's (fading) value
     var mem = this.fx.inst.mem;
     (m.flash || []).forEach(function (f) {

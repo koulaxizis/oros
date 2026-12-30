@@ -33,7 +33,7 @@
   var has = H.has, isObj = H.isObj, clone = H.clone, bad = H.bad, stampAfter = H.stampAfter;
 
   var CORES = { music: ["OrosMusicCore", "../music/core.js"], flashcards: ["FlashcardsCore", "../flashcards/core.js"],
-                publish: ["OrosPublishCore", "../publish/core.js"] };
+                publish: ["OrosPublishCore", "../publish/core.js"], automations: ["OrosAutoCore", "../automations/core.js"] };
   function core(app) {
     var c = CORES[app];
     if (root[c[0]]) return root[c[0]];
@@ -674,10 +674,77 @@
     return { ok: true };
   }
 
+  // ---------- 4. Automations rules (automations/core.js put, remove, setOn) ----------
+  // AUTO-GATE (Chris 2026-12-27 «Κάνε το εσύ, σβήσ' τους εσύ»): a rule
+  // from app_summary automations (target { rule }) is renamed (update:
+  // title), turned on (complete), turned off (reopen) or deleted (a
+  // tombstone, as the app's Delete). Turning on is refused for a rule
+  // whose steps act without a tap (move, verify, archive: orOS Bridge
+  // moves files) or send outward (push, hook): only the owner turns
+  // those on, in Automations (RULE-KEEP). Undo puts the rule back as it
+  // was, with a newer stamp (so it also beats its own tombstone).
+  var AU_NAME = 80;
+  var AU_OWNER_ON = { move: 1, verify: 1, archive: 1, push: 1, hook: 1 };
+  function auView(r) { return { title: r.name || "", on: r.on ? "on" : "off" }; }
+  function auStrip(r) { var c = clone(r); delete c.m; return c; }
+  function automationsChange(d, target, ch, now) {
+    var C = core("automations");
+    if (!C) return bad("Automations is not available.");
+    if (!isObj(target) || typeof target.rule !== "string") return bad("Only a rule from app_summary automations can be changed here.");
+    adopt(d, C.normalize(d));
+    var r = C.find(d, target.rule);
+    if (!r) return bad("That rule is no longer in Automations.");
+    var before = auView(r), prev = clone(r), e, nd;
+    if (ch.action === "delete") {
+      adopt(d, C.remove(d, r.id, stampAfter(now, r.m)));
+      return { ok: true, title: before.title, before: before, after: null, del: true,
+               undo: { t: "set", app: "automations", prev: prev, next: null } };
+    }
+    if (ch.action === "complete" || ch.action === "reopen") {
+      var on = ch.action === "complete";
+      if (r.on === on) return nothing("rule");
+      if (on) {
+        var own = r["do"].filter(function (a) { return a && AU_OWNER_ON[a.a]; }).map(function (a) { return a.a; });
+        if (own.length) return bad("This rule has steps that act without a tap or send outward (" + own.join(", ") + "): only the owner turns it on, in Automations.");
+      }
+      nd = C.setOn(d, r.id, on, stampAfter(now, r.m));
+    } else {
+      if ((e = only(ch, ["title"], "A rule"))) return e;
+      if (!has(ch.set, "title")) return bad("Give title, the rule's new name.");
+      if ((e = tooLong("The name", ch.set.title, AU_NAME, "Automations"))) return e;
+      if (ch.set.title === r.name) return nothing("rule");
+      var draft = clone(r);
+      draft.name = ch.set.title;
+      var res = C.put(d, draft, stampAfter(now, r.m));
+      if (!res.rule) return bad("Automations did not take that name.");
+      nd = res.data;
+    }
+    adopt(d, nd);
+    var nr = C.find(d, r.id);
+    if (!nr) return bad("Automations did not take the change.");
+    var after = auView(nr);
+    if (same(after, before)) return nothing("rule");
+    return { ok: true, title: after.title || before.title, before: before, after: after, del: false,
+             undo: { t: "set", app: "automations", prev: prev, next: clone(nr) } };
+  }
+  function automationsUndo(d, u, now) {
+    var C = core("automations");
+    if (!C || !isObj(u.prev)) return bad("bad undo");
+    adopt(d, C.normalize(d));
+    var cur = C.find(d, u.prev.id);
+    if (u.next ? !(cur && same(auStrip(cur), auStrip(u.next))) : !!cur) return bad("The rule changed since; nothing was undone.");
+    var m0 = Math.max(u.prev.m || 0, cur ? cur.m : 0, (d.tombs && d.tombs[u.prev.id]) || 0);
+    var res = C.put(d, u.prev, stampAfter(now, m0));
+    if (!res.rule) return bad("The rule could not be put back.");
+    adopt(d, res.data);
+    return { ok: true };
+  }
+
   var MODS = {
     music:      { settable: { title: 1, playlist: 1, from_playlist: 1 }, change: musicChange, undo: musicUndo },
     flashcards: { settable: { title: 1, front: 1, back: 1, label: 1, labels: 1, deck: 1 }, change: flashcardsChange, undo: flashcardsUndo },
-    publish:    { settable: PB_KEYS.reduce(function (o, k) { o[k] = 1; return o; }, {}), change: publishChange, undo: publishUndo }
+    publish:    { settable: PB_KEYS.reduce(function (o, k) { o[k] = 1; return o; }, {}), change: publishChange, undo: publishUndo },
+    automations: { settable: { title: 1 }, change: automationsChange, undo: automationsUndo }
   };
   E.extend(MODS);
   var api = { MODS: MODS, setCache: setCache };
