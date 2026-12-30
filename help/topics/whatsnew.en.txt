@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.55.00
+- **Dashboard and Village: every row opens what it is about.** Its Claude thread, the order on your shop's site, an orOS item or a file; in Orders to send, tap an order to handle it on the site.
+
 ## Version 11.54.00
 - **Village: the staff, your business roles and imported settings.** In the Village, the headquarters show the village staff and the projects waiting at your desk, the business building shows your office's roles, and Settings can import the old Village page's settings once.
 

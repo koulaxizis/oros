@@ -17197,3 +17197,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.54.00 — Dashboard Village skin: the staff, the business roles and Import settings (BR-TODAY-97) (#1734)
 - **Changes:** BR-TODAY-97: HQ staff (six winds, staffState) + desk queue, business roles floor (bizOffice, roleLink), «Import settings» parseExport (house settings → vk "hm.<name>"). No new files. Tests `tests/today-vskin.test.js`; real shell.
 - **Not tested:** a real phone, Safari, a real export of the old Village page.
+
+### 2026-12-30 — orOS 11.55.00 — Dashboard and Village: every item opens its exact issue (OPEN-1, BR-TODAY-98) (#1736)
+- **Changes:** OPEN-1 (Chris 2026-12-27 «όλα να οδηγούν παντού», CONTRACT-v1 optional `open` {claude, oros:{app,ref}, web, file, label}): village.js openOf/webOk/openOrder, office.js targets/goTo (one target opens at once, several → a small menu), host sites/orderUrl/openItem, vk.sites «My sites»; web hosts limited to connected sites, github.com, claude.ai and the person's own list. No new files. Tests `tests/today-*.test.js`; real shell.
+- **Not tested:** a real phone, Safari, real shop orders.
