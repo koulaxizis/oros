@@ -238,6 +238,9 @@
     if (vwant) showVillage(main); else hideVillage();
     if (main) main.hidden = vwant;
     de.classList.toggle("td-village", vwant);
+    // VIL-SCROLL: the page itself never scrolls (the toolbar stays on top).
+    var se = document.scrollingElement || de;
+    if (se.scrollTop) se.scrollTop = 0;
     paintBtn();
   }
   function header() {

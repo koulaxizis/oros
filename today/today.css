@@ -1294,7 +1294,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 html.td-still *, html.td-still *::before, html.td-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .sk-times { display: flex; flex-wrap: wrap; gap: 12px; }
 .sk-times input { margin-left: 4px; }
-.sk-vil { min-height: calc(100vh - 60px); }
+/* VIL-SCROLL: body does not scroll (100dvh, overflow hidden); the Village
+   is the scroller, as #main is for the Dashboard, so the toolbar stays. */
+.sk-vil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .sk-vil > .more { margin: 12px; }
 .sk-view { font-size: 1.05rem; line-height: 1; }
 .of-w .of-env { margin-top: 0; }
