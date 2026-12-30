@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.57.00
+- **Studio Pocket: chords and effect knobs.** The Keys tab has Notes | Chords: NULL Changes picks the chords by key, mood and length, the chord pads play them, and three lead zones give 12 pads that fit the chord in play. Filter, Drive, Echo and Space knobs put NULL JSFX effects on the beat.
+
 ## Version 11.56.04
 - **Studio Pocket on tablets and sideways phones.** From 640 px wide in landscape the patterns, tabs and transport sit in a side column and the pads, steps and keys fill the rest; upright tablets get one wider column with larger pad labels.
 
