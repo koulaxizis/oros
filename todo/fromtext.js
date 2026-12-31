@@ -502,9 +502,10 @@
       var st = el("div", "ft-status");
       st.setAttribute("aria-live", "polite");
       body.appendChild(st);
-      var aiRow = el("label", "ft-ai"), aiCb = el("input"), aiHint = el("p", "hint ft-aihint");
+      // NOAI-2: with «No AI» the row is hidden (class oros-ai) and the rules split the text.
+      var aiRow = el("label", "ft-ai oros-ai"), aiCb = el("input"), aiHint = el("p", "hint ft-aihint oros-ai");
       aiCb.type = "checkbox";
-      aiCb.checked = prefs().ai === 1;
+      aiCb.checked = prefs().ai === 1 && !document.documentElement.hasAttribute("data-oros-noai");
       aiRow.appendChild(aiCb); aiRow.appendChild(el("span", "", t("ft.ai")));
       body.appendChild(aiRow); body.appendChild(aiHint);
       var conf = null;

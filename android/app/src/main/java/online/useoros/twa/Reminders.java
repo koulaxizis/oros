@@ -90,6 +90,17 @@ final class Reminders {
         arm(c);
     }
 
+    /** GATE-PHONE GP-3: the phone already rings this one (its dedupKey). */
+    static boolean rings(Context c, String id) {
+        if (id == null || id.isEmpty()) return false;
+        JSONArray all = stored(c);
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject x = all.optJSONObject(i);
+            if (x != null && id.equals(x.optString("id"))) return true;
+        }
+        return false;
+    }
+
     private static JSONArray stored(Context c) {
         try {
             return new JSONArray(sp(c).getString(KEY, "[]"));

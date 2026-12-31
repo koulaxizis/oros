@@ -4624,8 +4624,11 @@
         go("crm", { log: log });
       });
     }
-    item(t("to.sum"), t("to.aiHint"), function () { go("assistant", { ask: ask(t("ai.sum")) }); });
-    item(t("to.reply"), t("to.aiHint"), function () { go("assistant", { ask: ask(t("ai.reply")) }); });
+    // NOAI-2: with «No AI» (the shell's data-oros-noai mark) no way to the Assistant
+    if (!document.documentElement.hasAttribute("data-oros-noai")) {
+      item(t("to.sum"), t("to.aiHint"), function () { go("assistant", { ask: ask(t("ai.sum")) }); });
+      item(t("to.reply"), t("to.aiHint"), function () { go("assistant", { ask: ask(t("ai.reply")) }); });
+    }
     // "Send to an app" (shell send/, BR-SEND): every other app that takes text.
     if (sh.orosSend && typeof sh.orosSend.open === "function") {
       item(t("to.other"), t("to.otherHint"), function () {

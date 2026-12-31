@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "11.62.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "11.64.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -5581,6 +5581,7 @@
     if (al) { appId = al.to; target = aliasTarget(al, target); }
     else target = hostTarget(appId, target);   // AUDIO-1: the host's own tab
     var askQ = target && typeof target === "object" && typeof target.ask === "string" ? target.ask : null;
+    if (appId === "assistant" && noaiOn() && target && typeof target === "object" && (askQ !== null || target.brief || target.edit)) return false;   // NOAI-2
     if (appId === "assistant" && (aiHelper() === "claude" || (askQ !== null && aiHelper() === "first"))) {   // HELPER-1, HELPER-3: an ask from an app
       claudeInstead(askQ || "");
       return;
@@ -7393,7 +7394,7 @@
         openApp: openAppById,
         history: cmdHistory,
         forget: cmdForget,
-        ask: hasApp("assistant") ? function (q) { openAssistant(q); } : null,
+        ask: hasApp("assistant") && !noaiOn() ? function (q) { openAssistant(q); } : null,
         addTask: hasApp("todo") ? cmdAddTask : null,
         data: cmdData,
         scoped: cmdScoped,

@@ -70,6 +70,12 @@ after a reboot or an update and checks every 15 minutes that it still
 answers (10 quiet minutes: started again, or a notification "orOS Gate
 stopped" asks for a tap); `intent://battery#Intent;scheme=oros-gate`
 asks Android to let the app run without battery limits.
+GP-3: the same hidden orOS can also run for Settings › Notifications
+"Notifications with orOS closed (this phone)" (`op` `on`/`off` carry
+`what: "gate" | "notify"`; off without `what` stops both and erases). Its
+notices come as `GET /__oros/notify` and `GateHostReceiver` shows them on
+channel `gate-host-note`, never while orOS is on screen or twice for a
+reminder the phone already rings.
 OROS_BIBLE.md Part VI "GATE-PHONE".
 
 ## Files nearby (ΑΥΤ-7 NEAR-A)

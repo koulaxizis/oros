@@ -55,7 +55,8 @@ async function run(MODE) {
   const KIND = MODE === "lock" ? "lock" : "bg", WIN = MODE === "lock" || MODE === "wrong";
   // GATE-PHONE: the orOS Android app's WebView says orOSGateHost/1 and the
   // app answers phone:true (with the handed-over sign-in until it is taken).
-  const PHONE_UA = MODE === "phone" || MODE === "phone-nophone", PHONE_ANS = MODE === "phone" || MODE === "bg-phone";
+  const PHONE_UA = MODE === "phone" || MODE === "phone-nophone" || MODE === "phone-notify", PHONE_ANS = MODE === "phone" || MODE === "bg-phone" || MODE === "phone-notify";
+  const NOTIFY_ONLY = MODE === "phone-notify";   // GP-3: the hidden orOS runs only for the phone's notifications
   const srv = await serve();
   const base = "http://127.0.0.1:" + srv.address().port + "/";
   const br = await chromiumLaunch();
@@ -86,7 +87,8 @@ async function run(MODE) {
     await page.route(/\/__oros\/gate-host/, (r) => {
       const u = r.request().url(), me = u.indexOf("n=" + NONCE) > 0;
       if (/[?&]took=1/.test(u)) took.push(u);
-      const o = { can: true, on: true, running: true, host: me, kind: KIND };
+      const o = { can: true, on: !NOTIFY_ONLY, running: true, host: me && !NOTIFY_ONLY, kind: KIND };
+      if (NOTIFY_ONLY) { o.notify = true; o.notifyHost = me; }
       if (PHONE_ANS) { o.phone = true; if (me && !took.length) o.pair = { v: 1, p: "dropbox", r: "R".repeat(20), a: "wnohlxz79ie8w3e", pw: "a long test phrase" }; }
       r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) });
     });
@@ -100,6 +102,12 @@ async function run(MODE) {
       localStorage.setItem("oros-gate-refs", JSON.stringify({ n: 1, refs: { r1: { app: "contacts", target: "c-anna", title: "Anna Pappa", id: "c-anna" } } }));
       localStorage.setItem("oros-lock", lockRec);
     }, [ID, TOK, KS, now, lockRec]);
+    const notes = [];
+    await page.route(/\/__oros\/notify/, (r) => {
+      const u = new URL(r.request().url());
+      if (u.searchParams.has("title")) notes.push({ method: r.request().method(), q: Object.fromEntries(u.searchParams) });
+      r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: NOTIFY_ONLY }) });
+    });
     // the handed-over sign-in reaches sync.js pairAdopt (faked: no Dropbox here)
     await page.addInitScript(() => {
       let S;
@@ -112,25 +120,41 @@ async function run(MODE) {
     await page.goto(MODE !== "plain" ? base + "?standalone&gate-host=" + NONCE : base + "?standalone");
     const locked = (await page.evaluate(() => new Promise((ok) => setTimeout(() => ok(window.orosLock && window.orosLock.isLocked()), 1500))));
     for (let i = 0; i < (MODE === "plain" || MODE === "wrong" ? 16 : 60) && !acks; i++) await page.waitForTimeout(500);
+    if (NOTIFY_ONLY || MODE === "phone") {
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => window.orosNotifs.fireToast({ id: "n1", ns: "todo", type: "reminder", title: "Buy milk", body: "Before 6", dedupKey: "todo:due-1", deepLink: "todo:item:i1" }, false));
+      await page.waitForTimeout(800);
+    }
     const adopted = await page.evaluate(() => window.__adopted);
     const out = await page.evaluate(() => ({
       contacts: JSON.parse(localStorage.getItem("oros-contacts-data")).contacts,
       chg: JSON.parse(localStorage.getItem("oros-gate-changes") || "[]"),
       log: JSON.parse(localStorage.getItem("oros-gate-log") || "[]").slice(-3)
     }));
-    return { adopted, locked, acks, contacts: out.contacts, active: await page.evaluate(() => !!(window.orosGate && window.orosGate.host && window.orosGate.host.active())), errs };
+    return { notes, adopted, locked, acks, contacts: out.contacts, active: await page.evaluate(() => !!(window.orosGate && window.orosGate.host && window.orosGate.host.active())), errs };
   } finally { await br.close(); srv.close(); }
 }
 
 const opt = { skip: PW ? false : "Playwright / Chromium not installed", timeout: 120000 };
-for (const [mode, applies] of [["host", true], ["lock", true], ["wrong", false], ["plain", false], ["phone", true], ["phone-nophone", false], ["bg-phone", false]]) {
+for (const [mode, applies] of [["host", true], ["lock", true], ["wrong", false], ["plain", false], ["phone", true], ["phone-nophone", false], ["bg-phone", false], ["phone-notify", false]]) {
   test("GATE-HOST " + mode + ": queued changes " + (applies ? "apply behind the lock" : "wait for the owner"), opt, async () => {
     const r = await run(mode);
     assert.equal(r.locked, true, "the screen lock is on");
     assert.deepEqual(r.errs, []);
     assert.equal(r.active, applies);
-    if (mode === "phone") assert.deepEqual(r.adopted[0], ["dropbox", "a long test phrase", false], "GATE-PHONE: the sign-in is adopted, not kept for the session only");
-    else assert.deepEqual(r.adopted, [], "only the phone host takes a handed-over sign-in");
+    if (mode === "phone" || mode === "phone-notify") assert.deepEqual(r.adopted[0], ["dropbox", "a long test phrase", false], "GATE-PHONE: the sign-in is adopted, not kept for the session only");
+    if (mode === "phone-notify") {
+      // GP-3: a notice goes to the app as a GET with this page's nonce (the app reads no POST body)
+      assert.ok(r.notes.length >= 1, JSON.stringify(r.notes));
+      const nt = r.notes.find((x) => x.q.tag === "todo:due-1"); assert.ok(nt, JSON.stringify(r.notes)); r.notes[0] = nt;
+      assert.equal(nt.method, "GET");
+      assert.equal(r.notes[0].q.n, "N".repeat(24));
+      assert.equal(r.notes[0].q.title.indexOf("Buy milk") >= 0 || r.notes[0].q.title.length > 0, true);
+      assert.equal(r.notes[0].q.tag, "todo:due-1");
+      assert.equal(r.notes[0].q.link, "todo:item:i1");
+    }
+    if (mode === "phone") assert.equal(r.notes.length, 0, "notifications switch off: the app said ok:false, nothing sent");
+    else if (mode !== "phone-notify") assert.deepEqual(r.adopted, [], "only the phone host takes a handed-over sign-in");
     if (applies) {
       assert.deepEqual(r.acks, ["A".repeat(16), "B".repeat(16), "C".repeat(16)]);
       const nikos = r.contacts.find((c) => c.given === "Nikos");
