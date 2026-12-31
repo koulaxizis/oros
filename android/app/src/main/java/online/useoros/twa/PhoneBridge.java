@@ -660,12 +660,12 @@ public class PhoneBridge {
                     final JSONObject b = m.optJSONObject("b");
                     final String tap = m.optString("n");
                     // GP-3: what = "gate" or "notify"; an off without it turns everything off
-                    final String what = "notify".equals(m.optString("what")) ? "notify" : "gate".equals(m.optString("what")) ? "gate" : null;
+                    final String use = "notify".equals(m.optString("what")) ? "notify" : "gate".equals(m.optString("what")) ? "gate" : null;
                     keyIo.execute(() -> {
                         try {
-                            if ("on".equals(op)) GateHost.enable(app, b, tap, what);
-                            else if (what == null) GateHost.disable(app);
-                            else GateHost.disable(app, what);
+                            if ("on".equals(op)) GateHost.enable(app, b, tap, use);
+                            else if (use == null) GateHost.disable(app);
+                            else GateHost.disable(app, use);
                             diag("gate-host " + op);
                         } catch (Exception e) {
                             diag("gate-host " + op + " failed: " + e.getClass().getSimpleName());

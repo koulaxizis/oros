@@ -255,7 +255,7 @@ test("GATE-PHONE GP-3: notifications.js sends to the app as a GET only after it 
   assert.match(rc, /VISIBILITY_PRIVATE/);
   assert.match(gh, /static boolean gateOn\(JSONObject st\) \{ return st\.optBoolean\("on"\) && st\.optBoolean\("gate", true\); \}/, "a GP-1/GP-2 state is the Gate");
   assert.match(gh, /if \(what == null \|\| \(!gate && !notify\)\) \{ disable\(c\); return; \}/, "with neither use left, everything is erased");
-  assert.match(br, /else if \(what == null\) GateHost\.disable\(app\);/);
+  assert.match(br, /else if \(use == null\) GateHost\.disable\(app\);/);
   assert.match(gj, /o\.host !== true && o\.notifyHost === true\) \{\n\s*if \(strictOn\(\)\) \{ hostSet\(false\); return false; \}\n\s*if \(isObj\(o\.pair\)\) phoneAdopt\(o\.pair\);\n\s*return false;/);
   for (const v of ["values", "values-el"]) {
     const s = read("android", "app", "src", "main", "res", v, "strings.xml");
