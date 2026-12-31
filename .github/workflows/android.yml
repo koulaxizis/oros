@@ -293,6 +293,21 @@ jobs:
           if ! gh release view android-apks >/dev/null 2>&1; then
             gh release create android-apks --target "$GITHUB_SHA" --prerelease --latest=false --title "orOS Android apps" --notes "$notes"
           fi
-          gh release upload android-apks "$RUNNER_TEMP"/apks/*.apk "$RUNNER_TEMP"/apks/*.apk.sha256 --clobber
+          # One file at a time, up to 3 tries each (UP-RETRY, 2026-12-31):
+          # --clobber deletes the old asset first, and GitHub answered that
+          # delete with HTTP 500 twice in a row (the asset was gone anyway),
+          # which ended the step with the .sha256 files left old or missing
+          # and kept fdroid.yml from starting. A retry finds the name free.
+          bad=0
+          for f in "$RUNNER_TEMP"/apks/*.apk "$RUNNER_TEMP"/apks/*.apk.sha256; do
+            ok=0
+            for try in 1 2 3; do
+              if gh release upload android-apks "$f" --clobber; then ok=1; break; fi
+              echo "::warning::upload of $(basename "$f") failed (try $try), retrying"
+              sleep $((try * 5))
+            done
+            [ "$ok" = 1 ] || { echo "::error::could not upload $(basename "$f")"; bad=1; }
+          done
+          [ "$bad" = 0 ] || exit 1
           gh release edit android-apks --title "orOS Android apps $ver" --notes "$notes"
           ls -l "$RUNNER_TEMP/apks"
