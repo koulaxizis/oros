@@ -71,7 +71,7 @@ test("GATE-PHONE phone.js: no switch from an app that never said gh, nor from a 
 test("GATE-PHONE phone.js: on = want with n, the app's link in the tap, then the sign-in with the same n", async () => {
   const { root, P, sent, fromApp } = boot();
   fromApp({ t: "state", gh: { can: true, on: false, running: false } });
-  assert.deepEqual(JSON.parse(JSON.stringify(P.gateHost.info())), { can: true, on: false, running: false, seen: 0, batt: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(P.gateHost.info())), { can: true, on: false, notify: false, running: false, seen: 0, batt: false });
   const done = P.gateHost.set(true);
   const want = sent.find((m) => m.t === "gate-host" && m.op === "want");
   assert.ok(want && /^[0-9a-f]{32}$/.test(want.n), "announced before the link");
@@ -83,7 +83,7 @@ test("GATE-PHONE phone.js: on = want with n, the app's link in the tap, then the
   assert.equal(on.b.pw, "a long test phrase");
   assert.ok(on.seq > 0);
   fromApp({ t: "state", gh: { can: true, on: true, running: false } });
-  assert.deepEqual(JSON.parse(JSON.stringify(await done)), { can: true, on: true, running: false, seen: 0, batt: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(await done)), { can: true, on: true, notify: false, running: false, seen: 0, batt: false });
 });
 
 test("GATE-PHONE phone.js: off; no answer resolves null; no sync = gh-nosync, nothing sent", async () => {
@@ -174,7 +174,7 @@ test("GATE-PHONE manifest: the orOS app only; strings EN + EL", () => {
 test("GATE-PHONE GP-2 phone.js: seen and batt in the state; the battery question only while on and limited", () => {
   const { root, P, fromApp } = boot();
   fromApp({ t: "state", gh: { can: true, on: true, running: true, seen: 1767182400000, batt: false } });
-  assert.deepEqual(JSON.parse(JSON.stringify(P.gateHost.info())), { can: true, on: true, running: true, seen: 1767182400000, batt: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(P.gateHost.info())), { can: true, on: true, notify: false, running: true, seen: 1767182400000, batt: false });
   assert.equal(P.gateHost.battery(), true);
   assert.equal(root.location.href, "intent://battery#Intent;scheme=oros-gate;package=online.useoros.twa;end");
   root.location.href = "";
@@ -214,4 +214,53 @@ test("GATE-PHONE GP-2 Android: boot, the 15-minute check, the stopped notice, th
   for (const k of ["gt.host.phone.seen", "gt.host.phone.quiet", "gt.host.phone.batt", "gt.host.phone.batt.hint"]) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
   }
+});
+
+// GP-3: the phone's notifications from the hidden orOS, its own switch.
+test("GATE-PHONE GP-3 phone.js: setNotify = want + on with what notify; off with what; Sensitive work turns everything off", async () => {
+  const { root, P, sent, fromApp, setStrict } = boot();
+  fromApp({ t: "state", gh: { can: true, on: false, notify: false } });
+  const done = P.gateHost.setNotify(true);
+  const want = sent.find((m) => m.op === "want");
+  assert.ok(want && root.location.href.indexOf("intent://on?n=" + want.n) === 0, "the app's link inside the tap");
+  await tick(); await tick();
+  const on = sent.find((m) => m.op === "on");
+  assert.equal(on.what, "notify");
+  assert.equal(on.n, want.n);
+  fromApp({ t: "state", gh: { can: true, on: false, notify: true, running: true } });
+  assert.equal((await done).notify, true);
+  P.gateHost.setNotify(false);
+  assert.ok(sent.some((m) => m.op === "off" && m.what === "notify"), "only that use");
+  P.gateHost.set(false);
+  assert.ok(sent.some((m) => m.op === "off" && m.what === "gate"));
+  fromApp({ t: "state", gh: { can: true, on: false, notify: true, running: true } });
+  setStrict(1);
+  assert.ok(sent.some((m) => m.op === "off" && m.what === undefined), "Sensitive work: everything off, the notifications too");
+});
+
+test("GATE-PHONE GP-3: notifications.js sends to the app as a GET only after it said ok; Android shows them once", () => {
+  const nj = read("notifications.js"), svc = read(...JAVA, "GateHostService.java"), rc = read(...JAVA, "GateHostReceiver.java");
+  const gh = read(...JAVA, "GateHost.java"), br = read(...JAVA, "PhoneBridge.java"), gj = read("gate", "gate.js");
+  assert.match(nj, /BG\.phone = !!\(m && \/\\borOSGateHost\\\/1\\b\/\.test\(ua\)\)/);
+  assert.match(nj, /if \(BG\.phone\) \{[\s\S]{0,900}fetch\('\/__oros\/notify' \+ q/);
+  assert.match(nj, /!osPrivate\(item\) && typeof item\.deepLink === 'string'/, "a private notice carries no link");
+  assert.match(nj, /if \(\(!deskOrigin\(\) && !BG\.phone\) \|\| typeof fetch !== 'function'\) return;/);
+  assert.match(svc, /"\/__oros\/notify"\.equals\(u\.getPath\(\)\)/);
+  assert.match(svc, /if \(title == null\) \{ o\.put\("ok", on\); return json\(o\); \}/);
+  assert.match(svc, /!"GET"\.equalsIgnoreCase\(r\.getMethod\(\)\) \|\| !me \|\| !on/);
+  assert.match(svc, /o\.put\("notifyHost", me && GateHost\.notifyOn\(st\)\)/);
+  assert.match(svc, /o\.put\("host", me && GateHost\.gateOn\(st\)\)/);
+  assert.match(rc, /if \(PhoneBridge\.pageOnScreen\(\)\) return;/, "not while orOS is on screen");
+  assert.match(rc, /if \(Reminders\.rings\(c, tag\)\) return;/, "not what the phone already rings");
+  assert.match(rc, /VISIBILITY_PRIVATE/);
+  assert.match(gh, /static boolean gateOn\(JSONObject st\) \{ return st\.optBoolean\("on"\) && st\.optBoolean\("gate", true\); \}/, "a GP-1/GP-2 state is the Gate");
+  assert.match(gh, /if \(what == null \|\| \(!gate && !notify\)\) \{ disable\(c\); return; \}/, "with neither use left, everything is erased");
+  assert.match(br, /else if \(what == null\) GateHost\.disable\(app\);/);
+  assert.match(gj, /o\.host !== true && o\.notifyHost === true\) \{\n\s*if \(strictOn\(\)\) \{ hostSet\(false\); return false; \}\n\s*if \(isObj\(o\.pair\)\) phoneAdopt\(o\.pair\);\n\s*return false;/);
+  for (const v of ["values", "values-el"]) {
+    const s = read("android", "app", "src", "main", "res", v, "strings.xml");
+    for (const k of ["channel_gate_host_note", "gh_running_notify", "gh_running_notify_text"]) assert.match(s, new RegExp('name="' + k + '"'), v + " " + k);
+  }
+  const core = read("settings", "core.js");
+  for (const k of ["n.os.bg.phone", "n.os.bg.phone.hint"]) assert.equal(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
 });

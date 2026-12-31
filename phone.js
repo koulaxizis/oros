@@ -77,8 +77,11 @@
 //                 hidden orOS open in the app for the Gate while orOS is
 //                 closed; b = orosSync.pairBundle(), handed to that orOS
 //                 once, sealed with a Keystore key until it took it)
-//               {t:"gate-host", op:"off", seq}  (v16: stop it and erase
-//                 everything it held; also sent under Sensitive work)
+//                 (GP-3: what "gate" | "notify", the use it is turned on for)
+//               {t:"gate-host", op:"off", what?, seq}  (v16: stop it and erase
+//                 everything it held; GP-3: with what, only that use, the
+//                 hidden orOS staying for the other; without what, as
+//                 sent under Sensitive work, everything)
 //   app → page: {t:"state", v, contacts, calendar, reminders, exact,
 //                widgets, wcal, wtodo, health, drive, app}  (drive: the
 //                orOS Drive app is installed, DRIVE-APP; widgets, wcal,
@@ -109,7 +112,7 @@
 //               {t:"done"|"error", what:"clip", seq, op}  (v14: the copy
 //                 was made or cleared; state and af-state carry clip:true
 //                 when the app knows how)
-//               state carries gh: {can, on, running, seen, batt} (v16, GATE-PHONE:
+//               state carries gh: {can, on, notify, running, seen, batt} (v16, GATE-PHONE:
 //                 can = this app keeps a hidden orOS for the Gate)
 // v13 (PW-AF6): in the orOS app with orOS Passwords installed, af-keys
 // are orOS Passwords' keys and af carries via:"pass": the orOS app hands
@@ -1494,7 +1497,9 @@
   function ghState(g) {
     if (!g || typeof g !== "object" || g.can !== true) return null;
     var seen = typeof g.seen === "number" && isFinite(g.seen) && g.seen > 0 ? g.seen : 0;
-    return { can: true, on: g.on === true, running: g.running === true, seen: seen, batt: g.batt === true };   // GP-2: last asked, no battery limits
+    // GP-2: last asked, no battery limits; GP-3: notify = the phone's
+    // notifications from the hidden orOS (its own switch)
+    return { can: true, on: g.on === true, notify: g.notify === true, running: g.running === true, seen: seen, batt: g.batt === true };
   }
   var ghWait = [], ghHooked = false;
   function ghSettle() {
@@ -1508,7 +1513,8 @@
       var S = root && root.orosStrict;
       if (S && typeof S.onChange === "function") { ghHooked = true; try { S.onChange(ghStrictCheck); } catch (e) {} }
     }
-    if (port && appState && appState.gh && appState.gh.on && ghStrict()) send({ t: "gate-host", op: "off", seq: ++seq });
+    var g = appState && appState.gh;
+    if (port && g && (g.on || g.notify) && ghStrict()) send({ t: "gate-host", op: "off", seq: ++seq });   // everything off
   }
   function ghAsk(msg) {
     return new Promise(function (ok) {
@@ -1518,9 +1524,10 @@
       ghWait.push(f);
     });
   }
-  function ghSet(on) {
+  function ghSet(on, what) {
+    what = what === "notify" ? "notify" : "gate";
     if (!port || !appState || !appState.gh) return Promise.reject(new Error("gh-none"));
-    if (!on) return ghAsk({ t: "gate-host", op: "off", seq: ++seq });
+    if (!on) return ghAsk({ t: "gate-host", op: "off", what: what, seq: ++seq });
     if (ghStrict()) return Promise.reject(new Error("gh-strict"));
     var S = root && root.orosSync;
     if (!S || typeof S.pairBundle !== "function" || (typeof S.isConnected === "function" && !S.isConnected())) return Promise.reject(new Error("gh-nosync"));
@@ -1531,7 +1538,7 @@
     if (!send({ t: "gate-host", op: "want", n: n })) return Promise.reject(new Error("gh-none"));
     try { root.location.href = "intent://on?n=" + n + "#Intent;scheme=oros-gate;package=online.useoros.twa;end"; } catch (e) {}
     return S.pairBundle().then(function (b) {
-      return ghAsk({ t: "gate-host", op: "on", seq: ++seq, b: b, n: n });
+      return ghAsk({ t: "gate-host", op: "on", what: what, seq: ++seq, b: b, n: n });
     }, function () { throw new Error("gh-nosync"); });
   }
   function pushAll(force) {
@@ -2145,10 +2152,13 @@
     // (sync is not connected and unlocked here: nothing to hand over).
     gateHost: {
       info: function () { return appState && appState.gh || null; },
-      set: function (on) { return ghSet(!!on); },
+      set: function (on) { return ghSet(!!on, "gate"); },
+      // GP-3: the phone's notifications from the hidden orOS (same tap rule)
+      setNotify: function (on) { return ghSet(!!on, "notify"); },
       // GP-2: Android's own "no battery limits" question; must run inside a tap
       battery: function () {
-        if (!port || !appState || !appState.gh || !appState.gh.on || appState.gh.batt) return false;
+        var g = appState && appState.gh;
+        if (!port || !g || !(g.on || g.notify) || g.batt) return false;
         try { root.location.href = "intent://battery#Intent;scheme=oros-gate;package=online.useoros.twa;end"; } catch (e) { return false; }
         return true;
       }

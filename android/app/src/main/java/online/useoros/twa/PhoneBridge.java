@@ -651,17 +651,21 @@ public class PhoneBridge {
                     // v16 (GATE-PHONE): op "want" with n announces the tap's link
                     // (GateHostActivity); op "on" with b, the page's PAIR-1 bundle
                     // (sealed with a Keystore key until the hidden orOS took it);
-                    // op "off" stops it and erases what it kept. The answer is
+                    // op "off" stops it and erases what it kept (GP-3: with what,
+                    // only that use; the hidden orOS stays for the other one). The answer is
                     // the next state (gh); the bundle is never written to the trail.
                     String op = m.optString("op");
                     if ("want".equals(op)) { GateHost.want(m.optString("n")); return; }   // the tap's link follows
                     if (!"on".equals(op) && !"off".equals(op)) return;
                     final JSONObject b = m.optJSONObject("b");
                     final String tap = m.optString("n");
+                    // GP-3: what = "gate" or "notify"; an off without it turns everything off
+                    final String what = "notify".equals(m.optString("what")) ? "notify" : "gate".equals(m.optString("what")) ? "gate" : null;
                     keyIo.execute(() -> {
                         try {
-                            if ("on".equals(op)) GateHost.enable(app, b, tap);
-                            else GateHost.disable(app);
+                            if ("on".equals(op)) GateHost.enable(app, b, tap, what);
+                            else if (what == null) GateHost.disable(app);
+                            else GateHost.disable(app, what);
                             diag("gate-host " + op);
                         } catch (Exception e) {
                             diag("gate-host " + op + " failed: " + e.getClass().getSimpleName());
