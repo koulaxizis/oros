@@ -17281,3 +17281,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-31 — orOS 11.62.00 — orOS Gate on the phone keeps going (GATE-PHONE GP-2) (#1753)
 - **Changes:** GATE-PHONE GP-2: android `GateHostReceiver` (boot / package replaced, 15-minute check, 10 quiet minutes → start again with `reload`, refused start → notification "orOS Gate stopped" whose tap starts it), `GateHost.stale`/`battFree`, `GateHostActivity` `battery` (Android's no-battery-limits question, permission `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, only while on); bridge `gh.seen`/`gh.batt`, `orosPhone.gateHost.battery()`, `orosGate.host.battery()`; Settings last-answered line, quiet warning, "Let it run in the background" + OEM hint, help EN/EL; gen.js receiver + permission (single apps remove them).
 - **Not tested:** a real phone (no Android SDK in the container; the APK builds in CI), real reboots, Doze and OEM battery killers, Safari.
+
+### 2026-12-31 — orOS 11.62.01 — Gate: one approvals notice per waiting question (ASK-NOTE) (#1754)
+- **Changes:** ASK-NOTE: `waitingNotice` keys the notice by the newest waiting question's id (was a 15-minute bucket kept only in the page), so the synced inbox dedup shows it once per question across reloads and devices; older `gate-wait:` notices are marked read (`orosNotifs.keyed(ns, prefix)`), all of them once nothing waits. No relay change. Test `tests/gate-ask-note.test.js`.
+- **Not tested:** a real Android phone.
