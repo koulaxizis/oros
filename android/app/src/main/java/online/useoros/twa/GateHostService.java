@@ -87,7 +87,9 @@ public class GateHostService extends Service {
         }
         String n = st.optString("n");
         if (!n.matches("[A-Za-z0-9_-]{32}")) { end(); return START_NOT_STICKY; }
-        if (web == null || !n.equals(nonce)) { nonce = n; open(); }
+        boolean reload = intent != null && intent.getBooleanExtra("reload", false) && GateHost.stale(this, GateHostReceiver.STALE);
+        if (web == null || !n.equals(nonce) || reload) { nonce = n; open(); }   // GP-2: a page that stopped asking opens again
+        GateHostReceiver.clearWarn(this);
         return START_STICKY;
     }
 

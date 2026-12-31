@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.62.00: orOS Gate on your phone keeps going</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.62.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate on your phone keeps going.&lt;/b&gt; The background orOS of the orOS app for Android starts again by itself after the phone restarts or the app updates, and the app checks every 15 minutes that it still answers. Settings shows when it last answered, warns you after 10 quiet minutes, and &lt;code&gt;Let it run in the background&lt;/code&gt; lets Android stop limiting it to save battery.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.61.01: Files: the right-click menu opens again</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.61.01</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.01</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Greek everywhere, also for screen readers.&lt;/b&gt; Every app now tells the browser the language it is shown in, so a screen reader reads Greek with a Greek voice (Time, Files, Weather, Storage, Bookmarks, Pet World and Television said English before). The sign-in key fields have Greek names (for example «Κλειδί API (API key)»), and the Greek Bookmarks guide names the relay in Settings.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.43.00: orOS Gate: label changes wait for you</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate: label changes wait for you.&lt;/b&gt; When Claude asks to add labels and you don't answer at once, the change waits in Settings › Connected services › orOS Gate › Waiting approvals › Labels instead of being dropped, and Claude is told it waits for your Approve, not that something would be deleted. Approve only adds the labels Claude asked for.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Gate: steadier item refs.&lt;/b&gt; An item keeps the same ref every time Claude reads an app's summary, so Claude's next changes still find it, and long lists (for example every page of Notes) come 200 at a time.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
