@@ -166,3 +166,21 @@ test("Files offers Convert to another format…; the Converter starts from a for
   assert.match(files, /"menu\.convertAny"/);
   assert.match(read("converter/converter.js"), /target\.any && A/);
 });
+
+// CONV-EXT: the browser object is what Files' right-click menu and
+// selection bar read; a name they use that it lacks throws and no menu opens.
+test("the browser object has every anyformat name Files and the Converter use", () => {
+  const vm = require("node:vm");
+  const win = { location: { href: "https://useoros.online/files/" } };
+  vm.runInNewContext(read("converter/anyformat.js"), { window: win, Blob: function () {}, Uint8Array, URL, Promise });
+  const B = win.OrosConvert.anyformat;
+  assert.equal(typeof B.extOf, "function");
+  assert.equal(B.extOf("Βιβλίο.DOCX"), ".docx");
+  assert.equal(B.extOf("noext"), "");
+  const used = new Set();
+  const files = read("files/files.js");
+  const s = files.indexOf("window.OrosConvert && window.OrosConvert.anyformat");
+  for (const m of files.slice(s, s + 3000).matchAll(/\bA\.([A-Za-z_]+)/g)) used.add(m[1]);
+  assert.ok(used.has("extOf"));
+  for (const n of used) assert.ok(n in B, "files.js uses A." + n);
+});

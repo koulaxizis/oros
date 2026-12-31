@@ -480,7 +480,7 @@
   root.OrosConvert = root.OrosConvert || {};
   root.OrosConvert.anyformat = {
     from: api.from, to: api.to, convert: convert, plan: plan,
-    docTo: api.docTo, picTo: api.picTo, avTo: api.avTo, officeTo: api.officeTo, fromFor: fromFor, suggest: suggest,
+    docTo: api.docTo, picTo: api.picTo, avTo: api.avTo, officeTo: api.officeTo, fromFor: fromFor, suggest: suggest, extOf: extOf,
     prepare: prepare, onComputer: function () { return computer(root); },
     mimeFor: function (ext) { var w = WRITE[ext] || OFFICE_WRITE[ext] || PIC_WRITE[ext] || AV_WRITE[ext]; return w ? w[1] : "application/octet-stream"; }
   };

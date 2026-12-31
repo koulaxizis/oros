@@ -6,6 +6,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 11.62.00
 - **orOS Gate on your phone keeps going.** The background orOS of the orOS app for Android starts again by itself after the phone restarts or the app updates, and the app checks every 15 minutes that it still answers. Settings shows when it last answered, warns you after 10 quiet minutes, and `Let it run in the background` lets Android stop limiting it to save battery.
 
+## Version 11.61.01
+- **Files: the right-click menu opens again.** Right-clicking a file, and the bar for selected files, showed no menu after a recent update. Both work again.
+
 ## Version 11.61.00
 - **orOS Gate on your phone while orOS is closed.** In the orOS app for Android, Settings › orOS Gate › More options can now keep the Gate open on the phone while orOS is closed (off by default): a second orOS runs in the background with a lasting notification, so Claude gets live answers and its changes are made at once. Turning it off, or Stop in the notification, erases everything it kept.
 
