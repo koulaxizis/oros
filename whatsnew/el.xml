@@ -9,6 +9,22 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.62.00: Η πύλη orOS στο κινητό σου δεν σταματά</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.62.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Η πύλη orOS στο κινητό σου δεν σταματά.&lt;/b&gt; Το orOS του παρασκηνίου στην εφαρμογή orOS για Android ξεκινά ξανά μόνο του όταν το κινητό επανεκκινηθεί ή η εφαρμογή ενημερωθεί, και η εφαρμογή ελέγχει κάθε 15 λεπτά ότι απαντά ακόμα. Οι Ρυθμίσεις δείχνουν πότε απάντησε τελευταία φορά, σε προειδοποιούν μετά από 10 λεπτά σιωπής, και το &lt;code&gt;Να τρέχει στο παρασκήνιο&lt;/code&gt; ζητά από το Android να μην το περιορίζει για την μπαταρία.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.62.00: Η πύλη orOS στο κινητό σου δεν σταματά: Το orOS του παρασκηνίου στην εφαρμογή orOS για Android ξεκινά ξανά μόνο του όταν το κινητό επανεκκινηθεί ή η εφαρμογή ενημερωθεί, και η εφαρμογή ελέγχει κάθε 15 λεπτά ότι απαντά ακόμα. https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.61.01: Αρχεία: το μενού του δεξιού κλικ ανοίγει ξανά</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.61.01</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Αρχεία: το μενού του δεξιού κλικ ανοίγει ξανά.&lt;/b&gt; Το δεξί κλικ σε ένα αρχείο, και η γραμμή για τα επιλεγμένα αρχεία, δεν έδειχναν μενού μετά από μια πρόσφατη ενημέρωση. Τώρα δουλεύουν ξανά.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.61.01: Αρχεία: το μενού του δεξιού κλικ ανοίγει ξανά: Το δεξί κλικ σε ένα αρχείο, και η γραμμή για τα επιλεγμένα αρχεία, δεν έδειχναν μενού μετά από μια πρόσφατη ενημέρωση. Τώρα δουλεύουν ξανά. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.61.00: Η πύλη orOS στο κινητό σου όσο το orOS είναι κλειστό</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.61.00</guid>
@@ -231,22 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ελληνικά παντού, και για τους αναγνώστες οθόνης.&lt;/b&gt; Κάθε εφαρμογή λέει πλέον στον browser σε ποια γλώσσα εμφανίζεται, οπότε ο αναγνώστης οθόνης διαβάζει τα ελληνικά με ελληνική φωνή (τα Ώρα, Αρχεία, Καιρός, Αποθήκη, Σελιδοδείκτες, Pet World και Τηλεόραση έλεγαν πριν αγγλικά). Τα πεδία των κλειδιών σύνδεσης έχουν ελληνικά ονόματα (π.χ. «Κλειδί API (API key)») και ο ελληνικός οδηγός των Σελιδοδεικτών δείχνει τον διακομιστή αναμετάδοσης στις Ρυθμίσεις.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.43.01: Ελληνικά παντού, και για τους αναγνώστες οθόνης: Κάθε εφαρμογή λέει πλέον στον browser σε ποια γλώσσα εμφανίζεται, οπότε ο αναγνώστης οθόνης διαβάζει τα ελληνικά με ελληνική φωνή (τα Ώρα, Αρχεία, Καιρός, Αποθήκη, Σελιδοδείκτες, Pet World… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.43.00: orOS Gate: οι αλλαγές ετικετών σε περιμένουν</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.43.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate: οι αλλαγές ετικετών σε περιμένουν.&lt;/b&gt; Όταν ο Claude ζητά να βάλει ετικέτες και δεν απαντάς αμέσως, η αλλαγή περιμένει στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › orOS Gate › Εγκρίσεις σε αναμονή › Ετικέτες, αντί να χάνεται. Ο Claude μαθαίνει ότι περιμένει την Έγκρισή σου, όχι ότι θα σβηστεί κάτι. Η Έγκριση βάζει μόνο τις ετικέτες που ζήτησε ο Claude.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Gate: σταθερότερα refs.&lt;/b&gt; Ένα στοιχείο κρατά το ίδιο ref κάθε φορά που ο Claude διαβάζει τη σύνοψη μιας εφαρμογής, ώστε οι επόμενες αλλαγές του να το βρίσκουν. Οι μεγάλες λίστες (π.χ. όλες οι σελίδες των Σημειώσεων) έρχονται ανά 200.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.43.00: orOS Gate: οι αλλαγές ετικετών σε περιμένουν. orOS Gate: σταθερότερα refs: Ένα στοιχείο κρατά το ίδιο ref κάθε φορά που ο Claude διαβάζει τη σύνοψη μιας εφαρμογής, ώστε οι επόμενες αλλαγές του να το βρίσκουν. Οι μεγάλες λίστες (π.χ. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.42.00: Πρώτα ο Claude</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.42.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πρώτα ο Claude.&lt;/b&gt; Στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες υπάρχει νέα επιλογή για το πώς ρωτά το orOS το AI: το «Πρώτα ο Claude» στέλνει κάθε ερώτηση στον Claude σου (αντιγραμμένη, έτοιμη για επικόλληση, ή στην εφαρμογή Claude στο Android), και ο Βοηθός μένει στο μενού για όταν τον ανοίγεις. Η επιλογή συγχρονίζεται στις συσκευές σου.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Αυτοματισμοί: οι ρουτίνες του Claude.&lt;/b&gt; Όταν ο Claude τρέχει ρουτίνες για σένα, οι Αυτοματισμοί τις δείχνουν με το πρόγραμμά τους και την τελευταία εκτέλεση, από τον φάκελο του Claude. Μπορείς να βάλεις μία σε παύση ή να ζητήσεις μια επιπλέον εκτέλεση· ο Claude το βλέπει στην επόμενη εκτέλεσή του. Και ο Πίνακας έχει κάρτα Ρουτίνες.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Βοηθός: προτεινόμενη ρύθμιση των ρουτινών σου.&lt;/b&gt; Όταν ο Claude αφήνει ένα σχέδιο για τις ρουτίνες του Βοηθού, το Βοηθός › Ρουτίνες δείχνει τι θα άνοιγε ή θα έκλεινε, και τίποτα δεν αλλάζει μέχρι να πατήσεις Εφαρμογή. Το «Στείλε στον Claude για έλεγχο» γράφει μόνο τη ρύθμιση των ρουτινών σου (ονόματα, προγράμματα, υπηρεσίες, διακόπτες), ποτέ το κείμενό τους ή ό,τι διαβάζουν, ώστε να την ελέγξει ο Claude.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.42.00: Πρώτα ο Claude. Αυτοματισμοί: οι ρουτίνες του Claude. Βοηθός: προτεινόμενη ρύθμιση των ρουτινών σου: Όταν ο Claude αφήνει ένα σχέδιο για τις ρουτίνες του Βοηθού, το Βοηθός › Ρουτίνες δείχνει τι θα άνοιγε ή θα έκλεινε, και τίποτα δεν αλλάζει… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

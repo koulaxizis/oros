@@ -2246,6 +2246,26 @@
             : usb
             ? t("gt.host.usb.hint") + " " + (strict ? t("gt.host.strict") : gateHost.on ? t("gt.host.usb.on") : t("gt.host.usb.off"))
             : t("gt.host.hint") + " " + (strict ? t("gt.host.strict") : gateHost.on ? (gateHost.running ? t("gt.host.running") : t("gt.host.waiting")) : t("gt.host.off"))));
+          // GATE-PHONE GP-2: when it last answered, a warning after 10 quiet
+          // minutes, and Android's own "no battery limits" question
+          if (ph && gateHost.on && !strict) {
+            var quiet = gateHost.seen ? Date.now() - gateHost.seen : 0;
+            if (gateHost.seen) m.appendChild(el("div", quiet > 600000 ? "hint warn" : "hint",
+              t(quiet > 600000 ? "gt.host.phone.quiet" : "gt.host.phone.seen", { when: gateWhen(gateHost.seen) })));
+            if (!gateHost.batt && typeof G.host.battery === "function") {
+              m.appendChild(el("div", "hint", t("gt.host.phone.batt.hint")));
+              m.appendChild(button(t("gt.host.phone.batt"), "gt.host.phone.batt", function () {
+                if (!G.host.battery()) { gateNote = "gt.host.phone.fail"; render(); return; }
+                // Android's question covers orOS: read the answer when orOS is back on screen
+                var back = function () {
+                  if (document.hidden) return;
+                  document.removeEventListener("visibilitychange", back);
+                  setTimeout(function () { gateHost = null; gateHostAsked = 0; render(); }, 1500);
+                };
+                document.addEventListener("visibilitychange", back);
+              }, "btn-sm"));
+            }
+          }
         }
       }
       var writers = G.apps().filter(function (a) { return a.write; }).map(function (a) { return a.name; });

@@ -18,7 +18,10 @@ public class OrosApp extends Application {
             return;
         }
         bridge = new PhoneBridge(this);
-        if (PhoneBridge.FULL) GateHost.wipe(this);   // a switch-off whose erase did not finish
+        if (PhoneBridge.FULL) {
+            GateHost.wipe(this);   // a switch-off whose erase did not finish
+            if (GateHost.can() && GateHost.state(this).optBoolean("on")) GateHostReceiver.arm(this);   // GP-2: the 15-minute check
+        }
         if (BuildConfig.DIAG) diagnostics();
         dropOldDriveCache();
         // PW-AF6: with orOS Passwords installed, its autofill is the
