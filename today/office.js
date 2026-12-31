@@ -360,6 +360,25 @@
     });
     return out.sort(function (a, b) { return (b.open - a.open) || b.n - a.n; });
   }
+  // WREV-1 (Chris 2026-12-31): the weekly review of all projects that a
+  // Sunday routine appends to shared/office/weekly-review.md from
+  // 2027-01-10, in blocks «## YYYY-MM-DD review»: the newest block only,
+  // its lines as plain text (list marks and ** taken off), at most 40.
+  function reviewParse(text) {
+    var best = null;
+    if (typeof text !== "string") return null;
+    text.split(/\n(?=## )/).forEach(function (chunk) {
+      var m = /^## (\d{4}-\d{2}-\d{2}) review\b[^\n]*/i.exec(chunk.replace(/^\s+/, ""));
+      if (!m || (best && best.date >= m[1])) return;
+      var lines = [];
+      chunk.replace(/^\s+/, "").split("\n").slice(1).forEach(function (l) {
+        var x = l.replace(/^\s*(?:[-*+]|\d{1,2}[.)])\s+/, "").replace(/\*\*|__|`/g, "").replace(/^#{3,6}\s+/, "").trim();
+        if (x && lines.length < 40) lines.push({ text: cut(x, 240), head: /^\s*#{3,6}\s/.test(l) });
+      });
+      best = { date: m[1], lines: lines };
+    });
+    return best;
+  }
   // P21: the shared rules («1. Day check first. …» → its first sentence).
   function rulesParse(text) {
     var out = [];
@@ -548,7 +567,7 @@
   var core = { VERSION: VERSION, PROJECTS: PROJECTS, NAMES: NAMES, TABS: TABS, FRESH_MS: FRESH_MS, keyOf: keyOf, hash: hash,
                confirmed: confirmed, cleanMarks: cleanMarks, queue: queue, three: three, old: old, overview: overview, detail: detail,
                waitsFor: waitsFor, room: room, next24: next24, entry: entry, prompt: prompt, days: days,
-               inboxParse: inboxParse, postOffice: postOffice, lineParse: lineParse, rulesParse: rulesParse, hall: hall, words: words,
+               inboxParse: inboxParse, postOffice: postOffice, lineParse: lineParse, rulesParse: rulesParse, reviewParse: reviewParse, hall: hall, words: words,
                repeats: repeats, note: note, addDay: addDay, finParse: finParse, glWing: glWing, FIN_LISTS: FIN_LISTS, useClean: useClean, useAdd: useAdd, useTop: useTop };
   if (typeof module !== "undefined" && module.exports) module.exports = core;
   if (!root || !root.document) return;
@@ -606,6 +625,8 @@
       "hl.clash": "two projects on one day", "hl.rules": "Shared rules ({n})", "hl.openRules": "Open the rules",
       "hl.k.announce": "announce", "hl.k.milestone": "milestone", "hl.k.deadline": "deadline", "hl.none": "Nothing planned.", "hl.use": "What you use (30 days)", "hl.useN": "{n} days", "hl.use1": "1 day", "hl.use0": "Nothing counted yet: each card you use counts once a day, on this device.",
       "ln.open": "{n} open", "ln.done": "{n} done", "ln.openFile": "Open the notebook", "ln.none": "No entries.",
+      "w.review": "Weekly review", "d.review": "The newest weekly review of all projects (shared/office/weekly-review.md)",
+      "rv.of": "Week of {d}", "rv.open": "Open the reviews", "rv.more": "{n} more lines in the file", "rv.none": "No weekly review yet. The first one comes on a Sunday evening.",
       "ln.t.gap": "gap", "ln.t.bug": "bug", "ln.t.improvement": "improvement", "ln.t.question": "question", "ln.t.done": "done", "ln.t.experience": "experience",
       "rq.times": "{n} times", "rq.kind": "{n} asks of the kind «{k}»", "rq.propose": "Propose a standing rule", "rq.ph": "What you would like the rule to say (optional)",
       "rq.none": "No ask repeats.", "rq.to": "This goes to the end of Koulaxizis's inbox:",
@@ -676,6 +697,8 @@
       "hl.clash": "δύο projects την ίδια μέρα", "hl.rules": "Κοινοί κανόνες ({n})", "hl.openRules": "Άνοιξε τους κανόνες",
       "hl.k.announce": "ανακοίνωση", "hl.k.milestone": "ορόσημο", "hl.k.deadline": "προθεσμία", "hl.none": "Τίποτα προγραμματισμένο.", "hl.use": "Τι χρησιμοποιείς (30 μέρες)", "hl.useN": "{n} μέρες", "hl.use1": "1 μέρα", "hl.use0": "Τίποτα μετρημένο ακόμα: κάθε κάρτα που χρησιμοποιείς μετρά μία φορά τη μέρα, σε αυτή τη συσκευή.",
       "ln.open": "{n} ανοιχτές", "ln.done": "{n} έγιναν", "ln.openFile": "Άνοιξε το τετράδιο", "ln.none": "Καμία εγγραφή.",
+      "w.review": "Εβδομαδιαία ανασκόπηση", "d.review": "Η νεότερη εβδομαδιαία ανασκόπηση όλων των projects (shared/office/weekly-review.md)",
+      "rv.of": "Εβδομάδα {d}", "rv.open": "Άνοιξε τις ανασκοπήσεις", "rv.more": "Άλλες {n} γραμμές στο αρχείο", "rv.none": "Δεν υπάρχει ακόμα εβδομαδιαία ανασκόπηση. Η πρώτη έρχεται μια Κυριακή βράδυ.",
       "ln.t.gap": "κενό", "ln.t.bug": "σφάλμα", "ln.t.improvement": "βελτίωση", "ln.t.question": "ερώτηση", "ln.t.done": "έγινε", "ln.t.experience": "εμπειρία",
       "rq.times": "{n} φορές", "rq.kind": "{n} ερωτήσεις του είδους «{k}»", "rq.propose": "Πρότεινε μόνιμο κανόνα", "rq.ph": "Τι θα ήθελες να λέει ο κανόνας (προαιρετικά)",
       "rq.none": "Καμία ερώτηση δεν επαναλαμβάνεται.", "rq.to": "Αυτό μπαίνει στο τέλος του inbox του Koulaxizis:",
@@ -705,7 +728,7 @@
   function loc() { return root.orosI18n ? root.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
 
   // ---------- 3. State on this device ----------
-  var IDS = ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules", "finplan", "glwing"];
+  var IDS = ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules", "finplan", "glwing", "review"];
   var MARKS_KEY = "oros-today-office";
   var ui = { tab: "dec", open: "", form: "", draft: "", project: "", unconf: false, po: "", rp: "" };
   // BR-TODAY-96: done and snooze follow the person to every device
@@ -775,7 +798,7 @@
   // shell's orosFS (read only), at most every 10 minutes, only for the
   // cards in the layout; kept in memory only.
   var READ_MS = 10 * 60000, TEXT_MAX = 1024 * 1024, INBOX_MAX = 30;
-  var texts = { inbox: null, line: null, rules: null, fin: null, at: {}, busy: {} };
+  var texts = { inbox: null, line: null, rules: null, fin: null, review: null, at: {}, busy: {} };
   var FIN_PATH = "Claude/Γλαρόλυκοι/finance/village-finance.json";   // i18n-inline-ok: a path on the disk (FIN-v1), not shown text
   function fsApi() {
     var p = parentWin();
@@ -802,7 +825,7 @@
         }, Promise.resolve([]));
       }, function () { return []; });
     } else if (which === "fin") job = readOne(F, "/internal/" + FIN_PATH).then(function (t0) { return t0 || ""; });
-    else job = readOne(F, base + (which === "line" ? "/shared/office/LINE.md" : "/routines/RUN-RULES.md")).then(function (t0) { return t0 || ""; });
+    else job = readOne(F, base + (which === "line" ? "/shared/office/LINE.md" : which === "review" ? "/shared/office/weekly-review.md" : "/routines/RUN-RULES.md")).then(function (t0) { return t0 || ""; });
     texts.busy[which] = true;
     job.then(function (v) {
       var was = JSON.stringify(texts[which]);
@@ -817,6 +840,7 @@
     if (on("postoffice")) readTexts("inbox", force, ctx.render);
     if (on("line")) readTexts("line", force, ctx.render);
     if (on("finplan")) readTexts("fin", force, ctx.render);
+    if (on("review")) readTexts("review", force, ctx.render);
     if (on("hall")) {
       readTexts("rules", force, ctx.render);
       var H = ctx.host();
@@ -1342,6 +1366,22 @@
     box.appendChild(button("det-act", t("ln.openFile"), function () { openFile(ctx, shared() + "/shared/office/LINE.md"); }));
     return box;
   }
+  // WREV-1 the weekly review card
+  function reviewWidget(ctx, it) {
+    var v = texts.review, box = shell(ctx, it, t("w.review")), st = textFrame(ctx, box, v);
+    if (st !== false) return st;
+    var r = reviewParse(v);
+    if (!r) { if (!ctx.editing()) return null; box.appendChild(el("div", "more", t("rv.none"))); return box; }
+    box.appendChild(el("div", "cash-big", t("rv.of", { d: dShort(r.date) })));
+    if (it.size !== "S") {
+      var ul = el("ul", "rs-list vg-list"), n = it.size === "M" ? 6 : it.size === "L" ? 14 : 40;
+      r.lines.slice(0, n).forEach(function (x) { ul.appendChild(line("", x.text, "", "")); });
+      box.appendChild(ul);
+      if (r.lines.length > n) box.appendChild(el("div", "more", t("rv.more", { n: r.lines.length - n })));
+    }
+    box.appendChild(button("det-act", t("rv.open"), function () { openFile(ctx, shared() + "/shared/office/weekly-review.md"); }));
+    return box;
+  }
   // P21 the town hall
   function hallWidget(ctx, it) {
     var l = offices(), box = shell(ctx, it, t("w.hall")), st = frame(ctx, box, (l || []).length);
@@ -1573,6 +1613,7 @@
     if (id === "hall") return hallWidget(ctx, it);
     if (id === "line") return lineWidget(ctx, it);
     if (id === "rules") return rulesWidget(ctx, it);
+    if (id === "review") return reviewWidget(ctx, it);
     return null;
   }
   function names() {

@@ -149,7 +149,7 @@ test("P7 / P8: the inbox entry says it approves nothing; the prompt in both lang
 });
 
 test("layout, today.js and index.html wire the cards; they join a saved layout once", () => {
-  assert.deepEqual(L.OFFICE, ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules", "finplan", "glwing"]);
+  assert.deepEqual(L.OFFICE, ["morning", "office", "queue", "three", "waitsfor", "itroom", "accroom", "next24", "postoffice", "hall", "line", "rules", "finplan", "glwing", "review"]);
   L.OFFICE.forEach((id) => {
     assert.ok(L.WIDGETS[id], id);
     assert.ok(L.ORDER.indexOf(id) >= 0, id);
@@ -332,4 +332,24 @@ test("P32 + P3 (GL-ROLES-1): Γλαρόλυκοι roles: fixed ids once, wait on
   assert.deepEqual(q.items.map((x) => [x.role, x.title, x.link]), [["kalliopi", "Καλλιόπη: Διόρθωση τεύχους 5", "https://claude.ai/code/project/chan_01Ujn68s6N42rT5s9C9kWmTe?thread=cmsg_01ABCDEFGHIJ"]]);
   assert.deepEqual(q.unconf.map((x) => x.role), ["argos"], "a wait older than 4 days is not counted");
   assert.deepEqual(O.glWing([gl], "2026-12-27").roles.map((r) => r.id), ["argos", "kalliopi", "iris"]);
+});
+
+// WREV-1 (Chris 2026-12-31 «Ναι σε όλα»): the weekly review card shows
+// the newest «## YYYY-MM-DD review» block of shared/office/weekly-review.md.
+test("WREV-1: the newest review block, its lines as plain text", () => {
+  const P = O.reviewParse;
+  assert.equal(P(""), null);
+  assert.equal(P("# Reviews\n\nnothing yet\n"), null);
+  const md = "# Weekly reviews\n\n## 2027-01-10 review\n- **orOS:** 3 PRs merged\n- Waymark beta\n\n## 2027-01-17 review\n### Done\n1. Studio APK\n- `Drive` 0.13 out\n\n## 2027-01-03 review\nold\n";
+  const r = P(md);
+  assert.equal(r.date, "2027-01-17");
+  assert.deepEqual(r.lines.map((x) => x.text), ["Done", "Studio APK", "Drive 0.13 out"]);
+  assert.equal(r.lines[0].head, true);
+  assert.equal(P("## 2027-01-10 review\n" + "- x\n".repeat(60)).lines.length, 40);
+  const tj = read("today/today.js");
+  assert.match(tj, /oros-today-office-cards-5/);
+  assert.ok(L.inTab("review", "work"));
+  const of = read("today/office.js");
+  ["d.review", "rv.of", "rv.open", "rv.more", "rv.none"].forEach((k) => assert.ok(of.split("\"" + k + "\"").length - 1 >= 2, k));
+  assert.match(read("today/vskin.js"), /hall: \["hall", "review", "rules"\]/);
 });

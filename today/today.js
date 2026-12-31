@@ -1117,6 +1117,17 @@
       }
     } catch (e) {}
   })();
+  // WREV-1 (BR-TODAY-100): the weekly review joins a saved layout once, after the town hall.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-5")) return;
+      localStorage.setItem("oros-today-office-cards-5", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["review"], ["hall", "rules", "line", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // AI-1 / CR-1 (Chris 2026-12-27): Routines joins a saved layout once,
   // after Ready material (a card with nothing to show stays hidden).
   (function () {
