@@ -17271,3 +17271,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-31 — orOS 11.61.00 — orOS Gate on the phone while orOS is closed (GATE-PHONE GP-1) (#1751)
 - **Changes:** GATE-PHONE GP-1: android `GateHost`, `GateHostService` (specialUse FGS, process `:gate`, WebView folder `app_webview_gate`, answers `/__oros/gate-host` with `phone:true`), `GateHostActivity` (scheme `oros-gate`, started from the tap), Keystore-sealed PAIR-1 bundle, Off erases everything; phone bridge v16 (`gh` state, `gate-host` want/on/off); gate.js `HOST.phone`, `phoneAdopt`, `sit()` behind the lock for the host; Settings `gt.host.phone` row + help EN/EL; gen.js manifest (single apps remove it); Part VI GATE-PHONE, Part IX decision (reverses the 11-16 "Rejected c").
 - **Not tested:** a real phone (no Android SDK in the container; the APK builds in CI), battery and memory, the hidden orOS's Dropbox sign-in, Safari.
+
+### 2026-12-31 — orOS 11.61.01 — Files: the right-click menu opens again (CONV-EXT)
+- **Changes:** CONV-EXT: `converter/anyformat.js` browser object `OrosConvert.anyformat` exports `extOf` (Files' row menu and selection bar call `A.extOf` since #1745; it threw "A.extOf is not a function", no menu). Test in `tests/converter-anyformat.test.js` loads the browser object and checks every `A.<name>` Files uses.
+- **Not tested:** a real phone, Safari, Dropbox.
