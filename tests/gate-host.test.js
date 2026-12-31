@@ -53,6 +53,9 @@ async function run(MODE) {
   function seal(obj) { const iv = crypto.randomBytes(12); const c = crypto.createCipheriv("aes-256-gcm", K, iv); const ct = Buffer.concat([c.update(JSON.stringify(obj)), c.final(), c.getAuthTag()]); return b64u(iv) + "." + b64u(ct); }
   const ID = "GaTeBoX0123456789_-abc", TOK = "T".repeat(43), QA = "A".repeat(16), QB = "B".repeat(16), QC = "C".repeat(16);
   const KIND = MODE === "lock" ? "lock" : "bg", WIN = MODE === "lock" || MODE === "wrong";
+  // GATE-PHONE: the orOS Android app's WebView says orOSGateHost/1 and the
+  // app answers phone:true (with the handed-over sign-in until it is taken).
+  const PHONE_UA = MODE === "phone" || MODE === "phone-nophone", PHONE_ANS = MODE === "phone" || MODE === "bg-phone";
   const srv = await serve();
   const base = "http://127.0.0.1:" + srv.address().port + "/";
   const br = await chromiumLaunch();
@@ -63,7 +66,7 @@ async function run(MODE) {
       await p0.goto(base + "?standalone"); await p0.waitForFunction(() => window.orosLock && window.orosLock.enable);
       await p0.evaluate(() => window.orosLock.enable("pin", "482916"));
       lockRec = await p0.evaluate(() => localStorage.getItem("oros-lock")); await c0.close(); }
-    const ctx = await br.newContext({ serviceWorkers: "block", userAgent: WIN ? WIN_UA : undefined, viewport: { width: 1280, height: 800 }, locale: "en-US" });
+    const ctx = await br.newContext({ serviceWorkers: "block", userAgent: PHONE_UA ? WIN_UA + " orOSGateHost/1" : WIN ? WIN_UA : undefined, viewport: { width: 1280, height: 800 }, locale: "en-US" });
     const page = await ctx.newPage();
     const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
     const now = Date.now(), asked = now - 3 * 3600000;
@@ -79,7 +82,14 @@ async function run(MODE) {
     });
     await page.route(/relay\.test/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"data":{"ok":true}}' }));
     const NONCE = "N".repeat(24);
-    await page.route(/\/__oros\/gate-host/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ can: true, on: true, running: true, host: r.request().url().indexOf("n=" + NONCE) > 0, kind: KIND }) }));
+    const took = [];
+    await page.route(/\/__oros\/gate-host/, (r) => {
+      const u = r.request().url(), me = u.indexOf("n=" + NONCE) > 0;
+      if (/[?&]took=1/.test(u)) took.push(u);
+      const o = { can: true, on: true, running: true, host: me, kind: KIND };
+      if (PHONE_ANS) { o.phone = true; if (me && !took.length) o.pair = { v: 1, p: "dropbox", r: "R".repeat(20), a: "wnohlxz79ie8w3e", pw: "a long test phrase" }; }
+      r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) });
+    });
     await page.addInitScript(([ID, TOK, KS, now, lockRec]) => {
       if (sessionStorage.getItem("seeded")) return;
       sessionStorage.setItem("seeded", "1");
@@ -90,25 +100,37 @@ async function run(MODE) {
       localStorage.setItem("oros-gate-refs", JSON.stringify({ n: 1, refs: { r1: { app: "contacts", target: "c-anna", title: "Anna Pappa", id: "c-anna" } } }));
       localStorage.setItem("oros-lock", lockRec);
     }, [ID, TOK, KS, now, lockRec]);
+    // the handed-over sign-in reaches sync.js pairAdopt (faked: no Dropbox here)
+    await page.addInitScript(() => {
+      let S;
+      window.__adopted = [];
+      Object.defineProperty(window, "orosSync", { configurable: true, get: () => S, set: (v) => {
+        S = v;
+        if (v && typeof v.pairAdopt === "function") v.pairAdopt = (b, o) => { window.__adopted.push([b.p, b.pw, o && o.session]); return Promise.resolve(null); };
+      } });
+    });
     await page.goto(MODE !== "plain" ? base + "?standalone&gate-host=" + NONCE : base + "?standalone");
     const locked = (await page.evaluate(() => new Promise((ok) => setTimeout(() => ok(window.orosLock && window.orosLock.isLocked()), 1500))));
     for (let i = 0; i < (MODE === "plain" || MODE === "wrong" ? 16 : 60) && !acks; i++) await page.waitForTimeout(500);
+    const adopted = await page.evaluate(() => window.__adopted);
     const out = await page.evaluate(() => ({
       contacts: JSON.parse(localStorage.getItem("oros-contacts-data")).contacts,
       chg: JSON.parse(localStorage.getItem("oros-gate-changes") || "[]"),
       log: JSON.parse(localStorage.getItem("oros-gate-log") || "[]").slice(-3)
     }));
-    return { locked, acks, contacts: out.contacts, active: await page.evaluate(() => !!(window.orosGate && window.orosGate.host && window.orosGate.host.active())), errs };
+    return { adopted, locked, acks, contacts: out.contacts, active: await page.evaluate(() => !!(window.orosGate && window.orosGate.host && window.orosGate.host.active())), errs };
   } finally { await br.close(); srv.close(); }
 }
 
 const opt = { skip: PW ? false : "Playwright / Chromium not installed", timeout: 120000 };
-for (const [mode, applies] of [["host", true], ["lock", true], ["wrong", false], ["plain", false]]) {
+for (const [mode, applies] of [["host", true], ["lock", true], ["wrong", false], ["plain", false], ["phone", true], ["phone-nophone", false], ["bg-phone", false]]) {
   test("GATE-HOST " + mode + ": queued changes " + (applies ? "apply behind the lock" : "wait for the owner"), opt, async () => {
     const r = await run(mode);
     assert.equal(r.locked, true, "the screen lock is on");
     assert.deepEqual(r.errs, []);
     assert.equal(r.active, applies);
+    if (mode === "phone") assert.deepEqual(r.adopted[0], ["dropbox", "a long test phrase", false], "GATE-PHONE: the sign-in is adopted, not kept for the session only");
+    else assert.deepEqual(r.adopted, [], "only the phone host takes a handed-over sign-in");
     if (applies) {
       assert.deepEqual(r.acks, ["A".repeat(16), "B".repeat(16), "C".repeat(16)]);
       const nikos = r.contacts.find((c) => c.given === "Nikos");

@@ -50,6 +50,23 @@ with a notification that has Stop. The bridge state's `rec` says the app
 can record (and whether it does). The orOS app only; single apps remove
 both.
 
+## orOS Gate with orOS closed (GATE-PHONE)
+
+Settings › orOS Gate › "Keep the Gate open on this phone while orOS is
+closed" (off by default) keeps a hidden orOS for Claude: the page
+announces a one-time n over the bridge (`{t:"gate-host", op:"want", n}`)
+and opens `intent://on?n=<n>#Intent;scheme=oros-gate` inside the tap
+(`GateHostActivity`, because Android 12+ starts a foreground service only
+from the app's own screen), then sends the sync sign-in
+(`{op:"on", b, n}`, sealed with a Keystore key until the hidden orOS took
+it). `GateHostService` (foreground service, type specialUse, process
+`:gate`, WebView folder `app_webview_gate`) opens
+`https://useoros.online/?gate-host=<nonce>` with the user agent token
+`orOSGateHost/1` and answers `/__oros/gate-host` as orOS Portable's
+launcher does. Off (the switch or the notification's Stop) erases its
+WebView folder, the sealed sign-in and the key. The orOS app only, Android
+9+; single apps remove all of it. OROS_BIBLE.md Part VI "GATE-PHONE".
+
 ## Files nearby (ΑΥΤ-7 NEAR-A)
 
 `NearbyActivity` + `Nearby` speak LocalSend v2 (the same protocol as orOS

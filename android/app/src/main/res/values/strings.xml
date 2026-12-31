@@ -86,6 +86,10 @@
     <string name="rec_stop">Stop</string>
     <string name="rec_saved">Screen recording saved</string>
     <string name="rec_saved_text">In Movies › orOS. Tap to watch it.</string>
+    <string name="channel_gate_host">orOS Gate in the background</string>
+    <string name="gh_running">orOS Gate is open</string>
+    <string name="gh_running_text">Claude can reach your orOS while it is closed. Tap Stop to turn it off and erase what it kept.</string>
+    <string name="gh_stop">Stop</string>
     <string name="nfc_title">Read the card</string>
     <string name="nfc_hold">Hold the card flat against the back of the phone and keep it there. Only its number and expiry date are read; nothing is paid.</string>
     <string name="nfc_reading">Reading… keep the card still.</string>
