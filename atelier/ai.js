@@ -103,6 +103,8 @@
   }
   // → { pid, name, model, base, p } | null (nothing chosen)
   function conf(pidIn) {
+    // NOAI-2: with «No AI» (the shell's data-oros-noai mark) there is no AI here
+    if (document.documentElement.hasAttribute("data-oros-noai")) return null;
     var core = C();
     if (!core) return null;
     var d = assistData(core);
