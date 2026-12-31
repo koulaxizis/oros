@@ -1300,3 +1300,8 @@ html.td-still *, html.td-still *::before, html.td-still *::after { animation: no
 .sk-vil > .more { margin: 12px; }
 .sk-view { font-size: 1.05rem; line-height: 1; }
 .of-w .of-env { margin-top: 0; }
+/* OPEN-2 (BR-TODAY-102): coupon and cart rows open what they are about */
+.go-row { cursor: pointer; border-radius: 8px; }
+.go-row:hover { background: var(--accent-soft); }
+.go-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.go-row > .ship-go { grid-column: 1 / -1; margin-top: 4px; }

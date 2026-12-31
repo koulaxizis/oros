@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.67.00
+- **Dashboard: coupons and carts open what they are about.** In the business cards a coupon opens that coupon on your shop's site or in Shop, «The coupons on the site» opens the whole list, and abandoned carts open Shop.
+
 ## Version 11.66.00
 - **Village house: labels, lists and areas apply.** The house in the Dashboard's Village view now also follows the imported Calendar labels, To-Do lists and Budget areas, and its note names what it hid.
 

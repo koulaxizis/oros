@@ -55,7 +55,11 @@ test("the widgets are on the board and read only", () => {
   const i = tj.indexOf("  // ---------- Πίνακας proposals 18 and 19 (BR-TODAY-87)"), j = tj.indexOf("  // ---------- Πίνακας proposal 32 (BR-TODAY-86)");
   assert.ok(i > 0 && j > i);
   const w = tj.slice(i, j);
-  assert.doesNotMatch(w, /localStorage|innerHTML|fetch\(|H\.act\(|H\.open\(/);
+  // OPEN-2 (Chris 2026-12-31): a row opens the coupon on the site or the Shop app; nothing else.
+  assert.doesNotMatch(w, /localStorage|innerHTML|fetch\(|H\.act\(/);
+  assert.deepEqual(w.match(/H\.open\([^)]*\)/g), ['H.open("shop")']);
+  assert.match(w, /H\.couponUrl\(x\.a, c\.c\)/);
+  assert.match(w, /X\.openUrl\(u\)/);
   assert.match(w, /cashMoney\(c\.dm, cur\)/);
   assert.match(tj, /localStorage\.getItem\("oros-today-coupons"\)/);
   assert.match(tj, /if \(id === "coupons"\) return couponsWidget\(it, res\);/);

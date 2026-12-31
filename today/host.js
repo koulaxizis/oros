@@ -318,15 +318,28 @@
     try { (Lk && typeof Lk.list === "function" ? Lk.list() || [] : []).forEach(function (a) { var h = siteHost(a); if (h && out.indexOf(h) < 0) out.push(h); }); } catch (e) {}
     return out;
   }
-  function orderUrl(acct, id) {
+  // The connected WooCommerce site's https base, "" for any other account.
+  function wooBase(acct) {
     var Lk = root.orosLinks, a = null;
-    if (!(typeof id === "number" && id > 0 && id < 1e12)) return "";
     try { a = Lk && typeof Lk.get === "function" ? Lk.get(String(acct)) : null; } catch (e) { a = null; }
     var h = a && a.p === "woo" ? siteHost(a) : "";
     if (!h) return "";
     var base = String(a.site).replace(/\/+$/, "");
     if (!/^https:\/\//.test(base)) base = "https://" + base.replace(/^http:\/\//, "");
-    return base + "/wp-admin/post.php?post=" + id + "&action=edit";
+    return base;
+  }
+  function orderUrl(acct, id) {
+    if (!(typeof id === "number" && id > 0 && id < 1e12)) return "";
+    var base = wooBase(acct);
+    return base ? base + "/wp-admin/post.php?post=" + id + "&action=edit" : "";
+  }
+  // OPEN-2 (Chris 2026-12-31): a coupon in the shop's own coupon list
+  // (WooCommerce, searched by its code), or the list itself.
+  function couponUrl(acct, code) {
+    var base = wooBase(acct);
+    if (!base) return "";
+    var c = typeof code === "string" ? code.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 60) : "";
+    return base + "/wp-admin/edit.php?post_type=shop_coupon" + (c ? "&s=" + encodeURIComponent(c) : "");
   }
   // OPEN-1 `oros`: an app and the item's title. Gate refs live only for
   // a session, so the item is found again by its title in that app's
@@ -1263,7 +1276,7 @@
     board: board,
     aiUse: aiUse,
     ship: ship,
-    sites: sites, orderUrl: orderUrl, openItem: openItem,   // OPEN-1
+    sites: sites, orderUrl: orderUrl, couponUrl: couponUrl, openItem: openItem,   // OPEN-1, OPEN-2
     boards: boards,
     stickyNotes: stickyNotes,
     tsWeek: tsWeek,
