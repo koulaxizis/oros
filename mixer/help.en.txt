@@ -50,6 +50,15 @@ The sound keeps playing after you close Sound Mixer, while you use other apps. A
 
 The sound stops when you close or reload orOS itself.
 
+## Breathe
+Under `Breathe`, pick a pattern: `Box 4-4-4-4`, `4-7-8 to sleep` or `Calm 5-5`, and tap `Start`. Follow the circle: it grows while you breathe in, stays while you hold and shrinks while you breathe out, and the seconds count down inside it. The count of breaths shows below. Tick `Guide notes` to hear a soft note at each step. The sounds keep playing. With reduced motion on in your system, the circle doesn't move; the words and seconds still lead you.
+
+## From other apps
+- **Search**: the orOS search finds the ready mixes, your saved mixes and every sound by name, in English and Greek. Choosing one opens Sound Mixer and plays it.
+- **Assistant and Claude**: ask "play rain" or "play my Night mix"; the [Assistant](app:assistant) and Claude through orOS Gate find it and play it here.
+- **Pomodoro**: in [Time](app:time) › Pomodoro, `Sound while focusing` plays the mix on the desk or a saved mix during each focus session and fades it out when the session ends.
+- **Automations**: the step `Play a Sound Mixer mix` in [Automations](app:automations) plays the desk mix or a saved one, for some minutes or until stopped. With the event `When a focus mode starts`, you get sound whenever you focus.
+
 ## Sync and backup
 Your saved mixes sync between your devices through [orOS sync](help:t/sync). The mix on the desk, the volume, mute and the last timer choice stay on this device. There's no import or export; the orOS [backup](help:t/backup) includes your mixes.
 

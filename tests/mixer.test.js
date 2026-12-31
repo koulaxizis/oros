@@ -22,7 +22,7 @@ const MX = new Function(
   block("  var STORAGE_KEY", "  // ---------- 1.") +
   block("  function cmpStr(", "  function newId(") +
   block("  // ---------- 2. Mix model", "  // ---------- 4. Storage") +
-  "\nreturn { okTimer, normTone, toneOn, mixToHash, hashToMix, randomMix, BANDS, dayBand, CATS, CHANNELS, NOISE_COLORS, FADE_MS, PRESETS, PRESET_IDS, normMix, mixOf, sameMix, anyOn," +
+  "\nreturn { breathAt, BREATHS, BREATH_IDS, okTimer, normTone, toneOn, mixToHash, hashToMix, randomMix, BANDS, dayBand, CATS, CHANNELS, NOISE_COLORS, FADE_MS, PRESETS, PRESET_IDS, normMix, mixOf, sameMix, anyOn," +
   " levelGain, fadeFactor, fmtClock, normSaved, mergeMixer };")();
 
 const ID = "abc123def";
@@ -320,4 +320,61 @@ test("M3: a shared link asks before it plays and the page never sends it anywher
   assert.doesNotMatch(fn.slice(0, fn.indexOf("function renderShared")), /applyMix/);
   assert.doesNotMatch(fn, /innerHTML\s*=\s*[^\s"]/);
   assert.doesNotMatch(src, /fetch\(/);
+});
+
+test("M4: breathing follows its pattern step by step", () => {
+  const b = (id, s) => MX.breathAt(id, s * 1000);
+  assert.deepEqual([b("box", 0).phase, b("box", 4).phase, b("box", 8).phase, b("box", 12).phase, b("box", 16).phase],
+    ["in", "hold", "out", "hold", "in"]);
+  assert.equal(b("box", 16).n, 1);
+  assert.equal(b("box", 0.2).left, 4);
+  assert.equal(b("478", 4.5).phase, "hold");
+  assert.equal(b("478", 11.5).phase, "out");
+  assert.equal(b("478", 19).n, 1);
+  assert.equal(b("calm", 7).phase, "out");
+  assert.equal(b("nope", 5).phase, "hold");                 // unknown → box
+  MX.BREATH_IDS.forEach((id) => assert.ok(MX.BREATHS[id]));
+  assert.match(src, /"br\.478": "[^"]+"[^]*"br\.478": "[^"]+"/);
+});
+
+test("M4: the search provider lists ready mixes, saved mixes and sounds with the app's own names", () => {
+  const P = require(path.join(ROOT, "mixer/search.js"));
+  ["en", "el"].forEach((lang) => {
+    const L = P.NAMES[lang];
+    assert.deepEqual(Object.keys(L.p), MX.PRESET_IDS);
+    assert.deepEqual(Object.keys(L.ch), MX.CHANNELS);
+    const tbl = src.slice(src.indexOf(lang === "en" ? "    en: {" : "    el: {"));
+    Object.keys(L.ch).forEach((id) => assert.ok(tbl.includes('"ch.' + id + '": "' + L.ch[id] + '"'), lang + " " + id));
+    Object.keys(L.p).forEach((id) => assert.ok(tbl.includes('"pr.' + id + '": "' + L.p[id] + '"'), lang + " " + id));
+  });
+  const saved = { ver: 1, mixes: [{ id: "abc123def", m: 5, name: " Night ", mix: {} }, { id: "zzz999zzz", m: 2, name: "Gone", mix: {} }],
+                  tombs: { zzz999zzz: 3 } };
+  const hits = P.search({ lang: "el", readJSON: () => saved });
+  assert.equal(hits.length, MX.PRESET_IDS.length + 1 + MX.CHANNELS.length);
+  assert.deepEqual(hits.find((h) => h.id === "s-abc123def").target, { s: "abc123def" });
+  assert.ok(!hits.some((h) => h.id === "s-zzz999zzz"));
+  assert.deepEqual(hits.find((h) => h.id === "p-summer").target, { p: "summer" });
+  assert.equal(hits.find((h) => h.id === "c-cicadas").title, "Τζιτζίκια");
+  assert.equal(P.search({ lang: "en", readJSON: () => null }).length, MX.PRESET_IDS.length + MX.CHANNELS.length);
+  const apps = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8"));
+  const row = (apps.apps || apps).find((a) => a.id === "mixer");
+  assert.equal(row.search, "search.js");
+});
+
+test("M4: opened at a target, the app plays it; Time plays a mix during focus", () => {
+  const fn = src.slice(src.indexOf("function openTarget"), src.indexOf("window.__orosOpenAt = openTarget"));
+  assert.match(fn, /PRESETS\[tg\.p\]/);
+  assert.match(fn, /applyMix\(m\)/);
+  assert.match(src, /__orosTakeTarget\("mixer"\)/);
+  const tm = fs.readFileSync(path.join(ROOT, "time/time.js"), "utf8");
+  assert.match(tm, /by: "pomodoro"/);
+  assert.match(tm, /until: until/);
+  assert.match(tm, /h\.state\(\)\.by === "pomodoro"\) h\.pause\(\)/);   // stops only its own sound
+  assert.match(tm, /pmLogStart\(\);\n    pmSoundStart\(\);/);
+  assert.doesNotMatch(tm.slice(tm.indexOf("var PMSOUND_KEY"), tm.indexOf("POMO-TASK")), /setItem\("oros-mixer/);
+  const w = fakeHost(), h = w.__orosMixerHost;
+  assert.equal(h.play({ mix: MX.mixOf({ rain: 50 }), until: Date.now() + 25 * 60000, by: "pomodoro" }), "noaudio");
+  assert.equal(h.state().playing, false);                  // no audio: nothing claims to play
+  assert.match(eng, /o\.until < Date\.now\(\) \+ 720 \* 60000/);
+  assert.equal(h.cue("in", 40), false);                    // no audio here: answers, never throws
 });

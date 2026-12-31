@@ -202,6 +202,7 @@
       if (a.a === "pause" && typeof root.__orosPauseAll === "function") { try { root.__orosPauseAll(); } catch (e) {} }
       if (a.a === "sound") chime();
       if (a.a === "focus") focusStep(a);
+      if (a.a === "mix") mixStep(a);
       if (a.a === "cards" && root.orosSmartBar && typeof root.orosSmartBar.showOnly === "function") {   // CARD-SETS
         try { root.orosSmartBar.showOnly(a.kinds); } catch (e) {}
       }
@@ -218,6 +219,45 @@
       if (a.mode === "off") F.stop();
       else F.start(a.mode, { until: a.min ? now + a.min * 60000 : 0 });
     } catch (e) {}
+  }
+  // MIX-M4: play the Sound Mixer's desk mix or a saved one on
+  // this device (the engine lives in this window, so it keeps playing
+  // when no app is open). Reads the Mixer's data, never writes it.
+  // "off" pauses only what an Automations step started.
+  function mixStep(a) {
+    var N = root.orosNotifs;
+    try { if (a.mix !== "off" && N && N.silent && N.silent("automations")) return; } catch (e) {}
+    var rd = function (k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+    var prefs = rd("oros-mixer-prefs") || {}, mix = null, label = a.name || "";
+    if (a.mix === "desk") mix = prefs.mix;
+    else if (a.mix.indexOf("s:") === 0) {
+      var d = rd("oros-mixer-data"), id = a.mix.slice(2), tombs = d && d.tombs && typeof d.tombs === "object" ? d.tombs : {};
+      ((d && Array.isArray(d.mixes)) ? d.mixes : []).forEach(function (x) {
+        if (x && x.id === id && x.mix && !(tombs[id] >= x.m)) { mix = x.mix; label = String(x.name || label).slice(0, 40); }
+      });
+    }
+    withMixer(function (h) {
+      try {
+        if (a.mix === "off") { if (h.state().playing && h.state().by === "auto") h.pause(); return; }
+        var o = { vol: typeof prefs.vol === "number" ? prefs.vol : 70, mute: 0, label: label, by: "auto" };
+        if (a.min) o.until = Date.now() + a.min * 60000;
+        if (!mix || typeof mix !== "object") return;
+        o.mix = JSON.parse(JSON.stringify(mix));
+        h.play(o);
+      } catch (e) {}
+    });
+  }
+  function withMixer(done) {
+    if (root.__orosMixerHost) { done(root.__orosMixerHost); return; }
+    if (typeof document === "undefined") return;
+    var tag = document.querySelector("script[data-oros-mixer]"), sc = tag || document.createElement("script");
+    sc.addEventListener("load", function () { if (root.__orosMixerHost) done(root.__orosMixerHost); });
+    if (tag) return;
+    var v = (document.querySelector('script[src*="automations/host.js"]') || {}).src || "";
+    var m = /[?&]v=([^&#]+)/.exec(v);
+    sc.setAttribute("data-oros-mixer", "1");
+    sc.src = "mixer/engine.js" + (m ? "?v=" + m[1] : "");
+    document.head.appendChild(sc);
   }
   var audio = null;
   function chime() {

@@ -116,7 +116,7 @@
       "tpl.files": "File rules (orOS Bridge on a computer, off until you turn them on)",
       "err.archive": "Archiving old files runs at set times: pick a time above, not an event.",
       "x.fileTo": "Open in", "x.printHint": "It prints on the computer the file arrived on, with that computer's printer.",
-      "a.pause": "Pause sounds", "ev.soonPick": "Some minutes before an event of my day", "a.sound": "Play a sound", "a.focus": "Focus mode", "a.cards": "Smart bar cards", "x.cards": "Show only these cards in the top bar:", "h.cards": "Happens by itself on this device; it replaces the cards ticked in Settings › Appearance › Smart bar. Make one rule for the morning and one for the evening.", "h.cardsNone": "Open Automations inside orOS to pick the cards.", "x.focusMode": "Mode", "x.focusOff": "Off", "x.focusMin": "Minutes (0 = until turned off)", "h.focus": "Runs on this device with no tap; the mode then holds on every device.", "f.min": "Minutes before", "f.amount": "Amount",
+      "a.pause": "Pause sounds", "ev.soonPick": "Some minutes before an event of my day", "a.sound": "Play a sound", "a.focus": "Focus mode", "a.mix": "Play a Sound Mixer mix", "x.mix": "Mix", "x.mixDesk": "The mix on the Mixer's desk", "x.mixOff": "Stop (what a rule started)", "x.mixMin": "Minutes (0 = until stopped)", "h.mix": "Plays on this device with no tap; pick a Focus mode start as the event to have sound while you focus.", "a.cards": "Smart bar cards", "x.cards": "Show only these cards in the top bar:", "h.cards": "Happens by itself on this device; it replaces the cards ticked in Settings › Appearance › Smart bar. Make one rule for the morning and one for the evening.", "h.cardsNone": "Open Automations inside orOS to pick the cards.", "x.focusMode": "Mode", "x.focusOff": "Off", "x.focusMin": "Minutes (0 = until turned off)", "h.focus": "Runs on this device with no tap; the mode then holds on every device.", "f.min": "Minutes before", "f.amount": "Amount",
       "h.local": "Happens by itself on every device the rule runs on, without a tap.", "btn.now": "Try it", "run.local": "{step}: done by itself",
       "x.fileHint": "The file opens there and nothing is saved until you save it.",
       "tpl.tasks": "Tasks from your apps: each goes where \u201cWhere tasks go\u201d says.", "a.task": "Add a task (where tasks go)", "x.taskHint": "It goes where “Where tasks go” says: To-Do, a Kanban board or a note.",
@@ -241,7 +241,7 @@
       "tpl.files": "Κανόνες αρχείων (orOS Bridge σε υπολογιστή, κλειστοί μέχρι να τους ανάψεις)",
       "err.archive": "Η αρχειοθέτηση παλιών αρχείων τρέχει σε ορισμένες ώρες: διάλεξε ώρα επάνω, όχι γεγονός.",
       "x.fileTo": "Άνοιγμα στο", "x.printHint": "Εκτυπώνεται στον υπολογιστή όπου ήρθε το αρχείο, με τον εκτυπωτή του.",
-      "a.pause": "Παύση ήχων", "ev.soonPick": "Λίγα λεπτά πριν από ένα ραντεβού της ημέρας μου", "a.sound": "Ένας ήχος", "a.focus": "Λειτουργία συγκέντρωσης", "a.cards": "Κάρτες της έξυπνης μπάρας", "x.cards": "Δείξε στη γραμμή μόνο αυτές τις κάρτες:", "h.cards": "Γίνεται μόνο του σε αυτή τη συσκευή· αντικαθιστά τις κάρτες που έχεις επιλέξει στις Ρυθμίσεις › Εμφάνιση › Έξυπνη μπάρα. Φτιάξε έναν κανόνα για το πρωί και έναν για το βράδυ.", "h.cardsNone": "Άνοιξε τους Αυτοματισμούς μέσα στο orOS για να διαλέξεις κάρτες.", "x.focusMode": "Λειτουργία", "x.focusOff": "Κλειστή", "x.focusMin": "Λεπτά (0 = μέχρι να την κλείσεις)", "h.focus": "Γίνεται σε αυτή τη συσκευή χωρίς πάτημα· η λειτουργία ισχύει μετά σε όλες τις συσκευές.", "f.min": "Λεπτά πριν", "f.amount": "Ποσό",
+      "a.pause": "Παύση ήχων", "ev.soonPick": "Λίγα λεπτά πριν από ένα ραντεβού της ημέρας μου", "a.sound": "Ένας ήχος", "a.focus": "Λειτουργία συγκέντρωσης", "a.mix": "Συνδυασμός του Μίκτη ήχων", "x.mix": "Συνδυασμός", "x.mixDesk": "Ο συνδυασμός που έχει τώρα ο Μίκτης", "x.mixOff": "Σταμάτημα (ό,τι ξεκίνησε κανόνας)", "x.mixMin": "Λεπτά (0 = μέχρι να σταματήσει)", "h.mix": "Παίζει σε αυτή τη συσκευή χωρίς πάτημα· διάλεξε ως συμβάν την έναρξη μιας λειτουργίας συγκέντρωσης για να έχεις ήχο όσο εστιάζεις.", "a.cards": "Κάρτες της έξυπνης μπάρας", "x.cards": "Δείξε στη γραμμή μόνο αυτές τις κάρτες:", "h.cards": "Γίνεται μόνο του σε αυτή τη συσκευή· αντικαθιστά τις κάρτες που έχεις επιλέξει στις Ρυθμίσεις › Εμφάνιση › Έξυπνη μπάρα. Φτιάξε έναν κανόνα για το πρωί και έναν για το βράδυ.", "h.cardsNone": "Άνοιξε τους Αυτοματισμούς μέσα στο orOS για να διαλέξεις κάρτες.", "x.focusMode": "Λειτουργία", "x.focusOff": "Κλειστή", "x.focusMin": "Λεπτά (0 = μέχρι να την κλείσεις)", "h.focus": "Γίνεται σε αυτή τη συσκευή χωρίς πάτημα· η λειτουργία ισχύει μετά σε όλες τις συσκευές.", "f.min": "Λεπτά πριν", "f.amount": "Ποσό",
       "h.local": "Γίνεται μόνο του σε κάθε συσκευή όπου τρέχει ο κανόνας, χωρίς πάτημα.", "btn.now": "Δοκιμή", "run.local": "{step}: έγινε μόνο του",
       "x.fileHint": "Το αρχείο ανοίγει εκεί και δεν αποθηκεύεται τίποτα πριν το αποθηκεύσεις εσύ.",
       "tpl.tasks": "Εργασίες από τις εφαρμογές σου: η καθεμιά πηγαίνει εκεί που λέει το «Πού πάνε οι εργασίες».", "a.task": "Νέα εργασία (εκεί που πάνε οι εργασίες)", "x.taskHint": "Πηγαίνει εκεί που λέει το «Πού πάνε οι εργασίες»: στο To-Do, σε πίνακα Kanban ή σε σημείωση.",
@@ -929,6 +929,29 @@
         inp = field(minBox, t("x.focusMin"), textIn(a.min || 0, 0, "number")); inp.min = "0"; inp.max = String(C.FOCUS_MAX_MIN);
         inp.addEventListener("input", function (ev) { a.min = Math.max(0, Math.floor(+ev.target.value) || 0); });
         li.appendChild(el("p", "hint", t("h.focus")));
+      } else if (a.a === "mix") {             // MIX-M4
+        var msel = el("select"), md = null, mtomb = {};
+        try { md = JSON.parse(localStorage.getItem("oros-mixer-data") || "null"); } catch (e) { md = null; }
+        if (md && md.tombs && typeof md.tombs === "object") mtomb = md.tombs;
+        msel.appendChild(new Option(t("x.mixDesk"), "desk"));
+        ((md && Array.isArray(md.mixes)) ? md.mixes : []).forEach(function (x) {
+          if (x && typeof x.id === "string" && typeof x.name === "string" && !(mtomb[x.id] >= x.m)) msel.appendChild(new Option(x.name.slice(0, 40), "s:" + x.id));
+        });
+        msel.appendChild(new Option(t("x.mixOff"), "off"));
+        if (a.mix && !Array.prototype.some.call(msel.options, function (o) { return o.value === a.mix; })) msel.appendChild(new Option(a.name || a.mix, a.mix));
+        if (a.mix) msel.value = a.mix; else a.mix = msel.value;
+        var mmBox = el("div");
+        field(li, t("x.mix"), msel).addEventListener("change", function (ev) {
+          a.mix = ev.target.value;
+          var op = ev.target.options[ev.target.selectedIndex];
+          if (a.mix.indexOf("s:") === 0 && op) a.name = op.textContent; else delete a.name;
+          mmBox.hidden = a.mix === "off";
+        });
+        li.appendChild(mmBox);
+        mmBox.hidden = a.mix === "off";
+        inp = field(mmBox, t("x.mixMin"), textIn(a.min || 0, 0, "number")); inp.min = "0"; inp.max = String(C.MIX_MAX_MIN);
+        inp.addEventListener("input", function (ev) { a.min = Math.max(0, Math.floor(+ev.target.value) || 0); });
+        li.appendChild(el("p", "hint", t("h.mix")));
       } else if (a.a === "cards") {           // CARD-SETS (smart cards 31)
         var SB = null, kl = [];
         try { SB = window.parent && window.parent !== window ? window.parent.orosSmartBar : null; } catch (e) { SB = null; }

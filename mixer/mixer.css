@@ -306,6 +306,29 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 #tone-v { flex: 1 1 160px; width: auto; }
 .chip-rnd { border-style: dashed; }
 
+.br-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.br-stage { position: relative; width: 170px; height: 170px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+@media (max-width: 480px) { .br-stage { margin: 0 auto; } }
+.br-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+  transform: scale(0.55);
+  transition: transform 0.2s linear;
+  opacity: 0.5;
+}
+.br-ring.in, .br-ring.out, .br-ring.hold { opacity: 1; }
+.br-mid { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+#br-word { font-size: 16px; font-weight: 800; }
+#br-count { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.br-side { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.br-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+#br-go.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.br-cue { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.br-cue input { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); }
+
 /* ---------- 5. Mix chips ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips:empty { display: none; }
@@ -459,6 +482,7 @@ dialog.mm-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
 /* ---------- 9. Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ch.live .ch-ic { animation: none; }
+  .br-ring { transition: none; }
   .ch, .icon-btn, .play-btn { transition: none; }
 }
 

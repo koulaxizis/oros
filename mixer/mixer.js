@@ -105,6 +105,9 @@
       "shared.title": "A shared mix", "shared.play": "Play it", "shared.save": "Save", "shared.close": "Not now",
       "shared.bad": "This link holds no mix this orOS knows.",
       "timer.other": "Other…", "timer.ask": "Minutes (1–720)", "timer.set": "Set",
+      "sec.breathe": "Breathe", "br.box": "Box 4-4-4-4", "br.478": "4-7-8 to sleep", "br.calm": "Calm 5-5",
+      "br.start": "Start", "br.stop": "Stop", "br.in": "Breathe in", "br.hold": "Hold", "br.out": "Breathe out",
+      "br.cue": "Guide notes", "br.rounds": "{n} breaths", "br.hint": "Follow the circle: it grows as you breathe in and shrinks as you breathe out. The sounds keep playing.",
       "nc.pink": "Pink", "nc.brown": "Brown", "nc.white": "White", "nc.label": "Noise colour: {c}",
       "sec.sounds": "Sounds", "sec.presets": "Ready mixes", "sec.mine": "My mixes",
       "pr.rainnight": "Rainy night", "pr.cafe": "Café", "pr.forest": "Forest",
@@ -157,6 +160,9 @@
       "shared.title": "Ένας συνδυασμός που σου έστειλαν", "shared.play": "Παίξ' τον", "shared.save": "Αποθήκευση", "shared.close": "Όχι τώρα",
       "shared.bad": "Αυτός ο σύνδεσμος δεν έχει συνδυασμό που ξέρει αυτό το orOS.",
       "timer.other": "Άλλο…", "timer.ask": "Λεπτά (1–720)", "timer.set": "Ορισμός",
+      "sec.breathe": "Ανάσες", "br.box": "Κουτί 4-4-4-4", "br.478": "4-7-8 για ύπνο", "br.calm": "Ηρεμία 5-5",
+      "br.start": "Έναρξη", "br.stop": "Διακοπή", "br.in": "Εισπνοή", "br.hold": "Κράτα", "br.out": "Εκπνοή",
+      "br.cue": "Νότες-οδηγοί", "br.rounds": "{n} ανάσες", "br.hint": "Ακολούθησε τον κύκλο: μεγαλώνει όσο εισπνέεις και μικραίνει όσο εκπνέεις. Οι ήχοι συνεχίζουν να παίζουν.",
       "nc.pink": "Ροζ", "nc.brown": "Καφέ", "nc.white": "Λευκός", "nc.label": "Χρώμα θορύβου: {c}",
       "sec.sounds": "Ήχοι", "sec.presets": "Έτοιμοι συνδυασμοί", "sec.mine": "Οι συνδυασμοί μου",
       "pr.rainnight": "Βροχερή νύχτα", "pr.cafe": "Καφέ", "pr.forest": "Δάσος",
@@ -346,6 +352,25 @@
     return mixOf(levels);
   }
 
+  // M4 breathing patterns: [phase, seconds] repeated.
+  var BREATHS = {
+    box:  [["in", 4], ["hold", 4], ["out", 4], ["hold", 4]],
+    "478": [["in", 4], ["hold", 7], ["out", 8]],
+    calm: [["in", 5], ["out", 5]]
+  };
+  var BREATH_IDS = ["box", "478", "calm"];
+  // Where a breathing run is after ms: { i (step), phase, left (s), n (breaths done) }
+  function breathAt(id, ms) {
+    var pat = BREATHS[id] || BREATHS.box, cyc = 0;
+    pat.forEach(function (p) { cyc += p[1]; });
+    var s = Math.max(0, ms) / 1000, n = Math.floor(s / cyc), r = s - n * cyc;
+    for (var i = 0; i < pat.length; i++) {
+      if (r < pat[i][1]) return { i: i, phase: pat[i][0], left: Math.ceil(pat[i][1] - r), n: n, len: pat[i][1], into: r };
+      r -= pat[i][1];
+    }
+    return { i: 0, phase: pat[0][0], left: pat[0][1], n: n + 1, len: pat[0][1], into: 0 };
+  }
+
   function fmtClock(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000));
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
@@ -445,6 +470,8 @@
       mute: p.mute === 1 ? 1 : 0,
       timer: okTimer(p.timer),
       tone: normTone(p.tone),
+      br: BREATHS[p.br] ? p.br : "box",
+      brCue: p.brCue === 1 ? 1 : 0,
       // favourites and the view stay on this device (an older orOS
       // would drop new fields from the synced mixes)
       fav: Array.isArray(p.fav) ? CHANNELS.filter(function (id) { return p.fav.indexOf(id) >= 0; }) : [],
@@ -849,6 +876,7 @@
 
   function renderAll() {
     renderTones();
+    renderBreathe();
     renderTransport();
     renderPresets();
     renderMine();
@@ -1153,6 +1181,89 @@
     inp.select();
   }
 
+  // ---------- 6c. M4: breathing ----------
+  var br = { id: "box", t0: 0, timer: null, last: -1 };
+  function buildBreathe() {
+    var host = $("br-pat");
+    host.innerHTML = "";
+    BREATH_IDS.forEach(function (id) {
+      var b = el("button", "chip", t("br." + id));
+      b.type = "button";
+      b.setAttribute("data-b", id);
+      b.addEventListener("click", function () { prefs.br = id; savePrefs(); if (br.t0) breatheStart(); else renderBreathe(); });
+      host.appendChild(b);
+    });
+    $("br-go").addEventListener("click", function () { if (br.t0) breatheStop(); else breatheStart(); });
+    $("br-cue").addEventListener("change", function () { prefs.brCue = $("br-cue").checked ? 1 : 0; savePrefs(); });
+    $("br-cue-l").textContent = t("br.cue");
+    $("br-hint").textContent = t("br.hint");
+  }
+  function breatheStart() {
+    br.id = BREATHS[prefs.br] ? prefs.br : "box";
+    br.t0 = Date.now();
+    br.last = -1;
+    clearInterval(br.timer);
+    br.timer = setInterval(breatheTick, 200);
+    breatheTick();
+  }
+  function breatheStop() {
+    br.t0 = 0;
+    clearInterval(br.timer);
+    br.timer = null;
+    renderBreathe();
+  }
+  function breatheTick() {
+    if (!br.t0) return;
+    var at = breathAt(br.id, Date.now() - br.t0), step = at.n * 10 + at.i;
+    if (step !== br.last) {
+      br.last = step;
+      if (prefs.brCue && eng && typeof eng.cue === "function") { try { eng.cue(at.phase, 45); } catch (e) {} }
+      live2(t("br." + at.phase));
+    }
+    renderBreathe(at);
+  }
+  function renderBreathe(at) {
+    [].forEach.call(document.querySelectorAll("#br-pat .chip"), function (b) {
+      var on = b.getAttribute("data-b") === (prefs.br || "box");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var go = $("br-go"), ring = $("br-ring");
+    go.textContent = t(br.t0 ? "br.stop" : "br.start");
+    go.classList.toggle("on", !!br.t0);
+    $("br-cue").checked = !!prefs.brCue;
+    if (!br.t0 || !at) {
+      $("br-word").textContent = "";
+      $("br-count").textContent = "";
+      ring.style.transform = "";
+      ring.className = "br-ring";
+      return;
+    }
+    $("br-word").textContent = t("br." + at.phase);
+    $("br-count").textContent = String(at.left) + (at.n ? " · " + t("br.rounds", { n: at.n }) : "");
+    var k = at.into / at.len, sc;
+    if (at.phase === "in") sc = 0.55 + 0.45 * k;
+    else if (at.phase === "out") sc = 1 - 0.45 * k;
+    else { var prev = (BREATHS[br.id][(at.i + BREATHS[br.id].length - 1) % BREATHS[br.id].length] || [])[0]; sc = prev === "in" ? 1 : 0.55; }
+    ring.className = "br-ring " + at.phase;
+    var still = false;
+    try { still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    ring.style.transform = still ? "" : "scale(" + sc.toFixed(3) + ")";
+  }
+
+  // ---------- 6d. M4: opened at a target (search, Assistant, orOS Gate) ----------
+  // { p: <ready mix id> } | { s: <saved mix id> } | { ch: <sound id> }:
+  // that mix (or that sound alone) on the desk, playing.
+  function openTarget(tg) {
+    if (!tg || typeof tg !== "object") return;
+    var m = null;
+    if (typeof tg.p === "string" && PRESETS[tg.p]) m = PRESETS[tg.p];
+    else if (typeof tg.s === "string") data.mixes.forEach(function (x) { if (x.id === tg.s) m = x.mix; });
+    else if (typeof tg.ch === "string" && CHANNELS.indexOf(tg.ch) >= 0) { var lv = {}; lv[tg.ch] = 60; m = mixOf(lv); }
+    if (m) applyMix(m);
+  }
+  window.__orosOpenAt = openTarget;
+
   // ---------- 7. Dialogs + toasts ----------
   function button(label, cls, fn) {
     var b = el("button", "dlg-btn" + (cls ? " " + cls : ""), label);
@@ -1390,6 +1501,7 @@
     buildChannels();
     buildPresets();
     buildTones();
+    buildBreathe();
     wire();
     registerSync();
     inheritPalette();
@@ -1409,6 +1521,12 @@
         savePrefs();
       }
       renderAll();
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") {
+          var pending = window.parent.__orosTakeTarget("mixer");
+          if (pending) openTarget(pending);
+        }
+      } catch (e) {}
     });
   }
 

@@ -795,6 +795,7 @@
       "category": "Sound",
       "icon": "mixer",
       "url": "mixer/",
+      "search": "search.js",
       "type": "internal"
     },
     {

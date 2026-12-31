@@ -6,7 +6,8 @@
 // window.__orosMixerHost. Every sound is synthesized live with Web
 // Audio: no audio files, no network.
 // Host API (plain JSON in and out; nothing keeps the app's objects):
-//   play({ mix, vol, mute, timer, label, tone }) → "ok" | "none" | "noaudio"
+//   play({ mix, vol, mute, timer, label, tone, until?, by? }) → "ok" | "none" | "noaudio"
+//   cue("in" | "out" | "hold", level) breathing guide note
 //   pause(reason) · toggle() · stop() (pause + the chip goes away)
 //   update({ mix?, vol?, mute?, label?, tone? })  live changes
 //   setTimer(minutes)                      0 = off, else 1–720; restarts while playing
@@ -1201,6 +1202,7 @@
   var schedTimer = null, tickTimer = null, endAt = 0;
   var cur = { mix: copyMix(null), vol: 70, mute: 0, timer: 0, label: "", tone: copyTone(null) };
   var toneLive = null;
+  var by = "";                                        // M4: who started this play ("pomodoro", "auto", "")
   var subs = [];
 
   function emit(ev) {
@@ -1371,7 +1373,12 @@
     playing = true;
     active = true;
     if (ctx.state === "suspended" && ctx.resume) ctx.resume();
-    if (cur.timer && !endAt) endAt = Date.now() + cur.timer * 60000;
+    // M4: until = an exact end (ms) from Time's Pomodoro or an Automations step
+    if (o && typeof o.until === "number" && isFinite(o.until) && o.until > Date.now() && o.until < Date.now() + 720 * 60000) {
+      endAt = Math.floor(o.until);
+      cur.timer = 0;
+    } else if (cur.timer && !endAt) endAt = Date.now() + cur.timer * 60000;
+    by = o && typeof o.by === "string" ? o.by.slice(0, 20) : "";
     syncChannels();
     applyMaster(0.6);                                // M3: about 2 s fade in
     w.clearInterval(schedTimer);
@@ -1421,6 +1428,23 @@
     play: play,
     pause: function (reason) { pause(typeof reason === "string" ? reason : ""); },
     toggle: function () { if (playing) pause(); else play(); },
+    // M4 breathing guide: a soft cue, "in" (rising), "out" (falling) or
+    // "hold" (a short low note), at a level of its own (0–100).
+    cue: function (kind, level) {
+      if (!ensureCtx()) return false;
+      if (ctx.state === "suspended" && ctx.resume) ctx.resume();
+      var g = levelGain(clampInt(level, 0, 100, 40)) * 0.3;
+      if (!(g > 0)) return true;
+      var out = ctx.createGain();
+      out.gain.value = g;
+      out.connect(ctx.destination);
+      var at = ctx.currentTime + 0.02;
+      if (kind === "in") tone(ctx, out, at, { f0: 330, f1: 440, d: 0.9, peak: 0.5, a: 0.25 });
+      else if (kind === "out") tone(ctx, out, at, { f0: 440, f1: 330, d: 0.9, peak: 0.5, a: 0.25 });
+      else tone(ctx, out, at, { f0: 294, d: 0.35, peak: 0.35, a: 0.05 });
+      w.setTimeout(function () { try { out.disconnect(); } catch (e) {} }, 2000);
+      return true;
+    },
     stop: function () { pause(); active = false; emit("change"); },
     update: function (o) {
       take(o);
@@ -1440,7 +1464,7 @@
     },
     state: function () {
       return { active: active, playing: playing, endAt: endAt, mix: JSON.parse(JSON.stringify(cur.mix)),
-               vol: cur.vol, mute: cur.mute, timer: cur.timer, label: cur.label, tone: copyTone(cur.tone) };
+               vol: cur.vol, mute: cur.mute, timer: cur.timer, label: cur.label, tone: copyTone(cur.tone), by: by };
     },
     subscribe: function (fn) {
       if (typeof fn !== "function") return function () {};
