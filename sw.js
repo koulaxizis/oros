@@ -2003,6 +2003,7 @@ var PRECACHE_URLS = [
   "mixer/mixer.css",
   "mixer/mixer.js",
   "mixer/engine.js",
+  "mixer/search.js",
   "ringtones/",
   "ringtones/index.html",
   "ringtones/ringtones.css",

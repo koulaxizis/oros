@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.68.00: Sound Mixer: 46 sounds and more</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.68.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Sound Mixer: 46 sounds and more.&lt;/b&gt; 33 new sounds in eight groups with search, favourites and five new ready mixes; binaural and isochronic tones; share a mix by link; a random mix and your own sleep timer; a Breathe panel; and Time's Pomodoro and Automations can play a mix while you focus. All made live on your device, works offline.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.67.00: Dashboard: coupons and carts open what they are about</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.67.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.48.00</guid>
       <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: financial plan and the business wing.&lt;/b&gt; Financial plan shows the plan the Γλαρόλυκοι finance routines keep (open and overdue deadlines, figures, debts, plans, analyses; amounts follow Hide amounts); the Γλαρόλυκοι wing shows their press, announcements, today's posts and products.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.47.00: Dashboard: morning news, quiet hours and the Village view</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.47.00</guid>
-      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: morning news, quiet hours and the Village view.&lt;/b&gt; Morning news once a day outside your quiet hours, with what is new since your last visit glowing in the queue; quiet hours and 🍃 stillness in Settings; a Village view you can switch to from the header; Claude threads open on half of the screen beside orOS, also when the Village asks.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

@@ -482,7 +482,7 @@ body {
   outline: none;
 }
 .frm select:focus { border-color: var(--accent); }
-#pm-log-hint { text-align: center; font-size: 12px; color: var(--text-dim); margin: 0 auto 8px; max-width: 420px; }
+#pm-log-hint, #pm-sound-hint { text-align: center; font-size: 12px; color: var(--text-dim); margin: 0 auto 8px; max-width: 420px; }
 .chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
 .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
 

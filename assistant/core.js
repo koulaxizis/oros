@@ -6848,7 +6848,7 @@
   // args = the model's input; opts = { has(appId) → installed,
   // refOf(ref) → { app, target, title } | null }.
   // → { ok, kind, app, call: { fn: "openAt" | "assistOpen", args }, view }
-  var PLAY_APPS = { music: 1, radio: 1, podcasts: 1 };
+  var PLAY_APPS = { music: 1, radio: 1, podcasts: 1, mixer: 1 };   // mixer: MIX-M4
   function hms(sec) {
     var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
     function p2(n) { return (n < 10 ? "0" : "") + n; }
@@ -6948,8 +6948,9 @@
     if (kind === "play") {
       var ok = PLAY_APPS[r.app] && (r.app === "radio" ? typeof target === "string" && !!target :
         r.app === "music" ? isObj(target) && (typeof target.track === "string" || typeof target.mbartist === "string") :
+        r.app === "mixer" ? isObj(target) && (typeof target.p === "string" || typeof target.s === "string" || typeof target.ch === "string") :
         isObj(target) && typeof target.show === "string" && typeof target.ep === "string");
-      if (!ok) return bad("play takes a Music track, a Radio station or a Podcasts episode (search_data in that app), or a Music artist you follow (artist radio); open other items with open.");
+      if (!ok) return bad("play takes a Music track, a Radio station, a Podcasts episode or a Sound Mixer mix or sound (search_data in that app), or a Music artist you follow (artist radio); open other items with open.");
       if (r.app === "podcasts") target.play = true;
       if (r.app === "music" && typeof target.mbartist === "string") target.radio = 1;
     }

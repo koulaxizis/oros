@@ -28,18 +28,54 @@
       <input type="range" id="vol" min="0" max="100" step="1">
       <select id="timer"></select>
       <button type="button" class="txt-btn" id="save-btn"></button>
+      <button type="button" class="txt-btn" id="share-btn"></button>
     </div>
   </header>
 
   <main id="main">
+    <div id="shared" class="shared" role="region" aria-live="polite" hidden></div>
     <section class="sec">
       <h2 data-i18n="sec.sounds">Sounds</h2>
+      <div class="find-row">
+        <input type="search" id="find" autocomplete="off" spellcheck="false">
+        <div id="show" class="chips"></div>
+      </div>
       <div id="channels"></div>
+      <p class="hint" id="ch-empty" hidden></p>
     </section>
 
     <section class="sec">
       <h2 data-i18n="sec.presets">Ready mixes</h2>
       <div id="presets" class="chips"></div>
+    </section>
+
+    <section class="sec">
+      <h2 data-i18n="sec.tones">Tones</h2>
+      <div id="tone-kind" class="chips" role="group"></div>
+      <div id="tone-more" hidden>
+        <div id="tone-bands" class="chips" role="group"></div>
+        <div class="tone-row">
+          <label><span id="tone-beat-l"></span><input type="number" id="tone-beat" min="0.5" max="45" step="0.5"></label>
+          <label><span id="tone-car-l"></span><input type="number" id="tone-car" min="60" max="600" step="1"></label>
+          <input type="range" id="tone-v" min="0" max="100" step="1">
+        </div>
+        <p class="hint" id="tone-hint"></p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 data-i18n="sec.breathe">Breathe</h2>
+      <div class="br-wrap">
+        <div class="br-stage" aria-hidden="true"><div id="br-ring" class="br-ring"></div><div class="br-mid"><span id="br-word"></span><span id="br-count"></span></div></div>
+        <div class="br-side">
+          <div id="br-pat" class="chips" role="group"></div>
+          <div class="br-acts">
+            <button type="button" class="txt-btn" id="br-go"></button>
+            <label class="br-cue"><input type="checkbox" id="br-cue"><span id="br-cue-l"></span></label>
+          </div>
+          <p class="hint" id="br-hint"></p>
+        </div>
+      </div>
     </section>
 
     <section class="sec">

@@ -20,7 +20,9 @@ const REFS = {
   r2: { ref: "r2", app: "radio", target: "uuid-jazz", title: "Jazz FM" },
   r3: { ref: "r3", app: "podcasts", target: { show: "s1", ep: "e1" }, title: "Episode 1" },
   r4: { ref: "r4", app: "notes", target: { page: "p1" }, title: "Plan" },
-  r5: { ref: "r5", app: "podcasts", target: { show: "s1" }, title: "A show" }
+  r5: { ref: "r5", app: "podcasts", target: { show: "s1" }, title: "A show" },
+  r6: { ref: "r6", app: "mixer", target: { p: "summer" }, title: "Greek summer" },
+  r7: { ref: "r7", app: "mixer", target: { nope: 1 }, title: "Odd" }
 };
 const ALL = () => true;
 const act = (args, has) => C.normAction(args, { has: has || ALL, refOf: (r) => REFS[r] || null });
@@ -46,9 +48,11 @@ test("do_action open and play: refs only, the right kind of item, Podcasts plays
   assert.deepEqual(act({ kind: "play", ref: "oros:r2" }).call, { fn: "assistOpen", args: ["radio", "uuid-jazz"] });
   assert.deepEqual(act({ kind: "play", ref: "r3" }).call.args[1], { show: "s1", ep: "e1", play: true });
   assert.equal(REFS.r3.target.play, undefined, "the conversation's ref stays as it was");
-  assert.match(act({ kind: "play", ref: "r4" }).err, /Music track, a Radio station or a Podcasts episode/);
+  assert.match(act({ kind: "play", ref: "r4" }).err, /Music track, a Radio station, a Podcasts episode or a Sound Mixer mix or sound/);
   assert.match(act({ kind: "play", ref: "r5" }).err, /Podcasts episode/);
   assert.match(act({ kind: "play", ref: "r9" }).err, /needs the ref/);
+  assert.deepEqual(act({ kind: "play", ref: "r6" }).call, { fn: "assistOpen", args: ["mixer", { p: "summer" }] });   // MIX-M4
+  assert.match(act({ kind: "play", ref: "r7" }).err, /Sound Mixer/);
   const o = act({ kind: "open", ref: "r4" });
   assert.deepEqual(o.call, { fn: "assistOpen", args: ["notes", { page: "p1" }] });
   assert.equal(o.view.title, "Plan");

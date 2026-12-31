@@ -182,12 +182,17 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .hint { font-size: 12px; color: var(--text-dim); line-height: 1.4; margin-top: 6px; }
 
 /* ---------- 4. Channels ---------- */
-#channels {
+.find-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+#find { flex: 1 1 200px; width: auto; }
+.cat { margin-bottom: 14px; }
+.cat-name { font-size: 13px; font-weight: 800; color: var(--text); margin: 4px 0 8px; }
+.ch-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
 }
 .ch {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -223,7 +228,16 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   0%, 100% { transform: scale(1); opacity: 0.85; }
   50% { transform: scale(1.08); opacity: 1; }
 }
-.ch-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ch-name {
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
 .ch-key {
   position: absolute;
   top: 2px;
@@ -233,6 +247,27 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   color: var(--text-dim);
   opacity: 0.6;
 }
+.ch-fav {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-dim);
+  opacity: 0.55;
+}
+.ch-fav svg { width: 15px; height: 15px; }
+.ch-fav:hover, .ch-fav:focus-visible { opacity: 1; color: var(--accent); }
+.ch-fav:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ch.fav .ch-fav { opacity: 1; color: var(--accent); }
+.ch.fav .ch-fav svg { fill: currentColor; }
+.ch-name { padding: 0 14px; }
 .ch-lvl { width: 100%; }
 .ch:not(.on) .ch-lvl { opacity: 0.5; }
 .nc-btn {
@@ -247,6 +282,52 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   color: var(--text-dim);
 }
 .nc-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- 4b. M3: shared link, tones ---------- */
+.shared {
+  max-width: 980px;
+  margin: 10px auto 0;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.shared-txt { flex: 1 1 220px; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.shared-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.shared .dlg-btn { flex: 0 0 auto; }
+#tone-more { margin-top: 10px; }
+.tone-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 10px; }
+.tone-row label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text-dim); }
+.tone-row input[type="number"] { width: 110px; }
+#tone-v { flex: 1 1 160px; width: auto; }
+.chip-rnd { border-style: dashed; }
+
+.br-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.br-stage { position: relative; width: 170px; height: 170px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+@media (max-width: 480px) { .br-stage { margin: 0 auto; } }
+.br-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+  transform: scale(0.55);
+  transition: transform 0.2s linear;
+  opacity: 0.5;
+}
+.br-ring.in, .br-ring.out, .br-ring.hold { opacity: 1; }
+.br-mid { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+#br-word { font-size: 16px; font-weight: 800; }
+#br-count { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.br-side { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.br-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+#br-go.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.br-cue { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.br-cue input { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); }
 
 /* ---------- 5. Mix chips ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -377,13 +458,15 @@ dialog.mm-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
   .tb-row { display: flex; align-items: center; gap: 8px; }
   #vol { flex: 1 1 auto; width: auto; }
   #main { padding-left: 10px; padding-right: 10px; }
-  #channels { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ch-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 }
 @media (max-width: 480px) {
   #toolbar { padding-left: 8px; padding-right: 8px; }
   input, select { font-size: 16px; }   /* ≥16px: no iOS zoom */
   dialog.mm-dlg { width: calc(100vw - 20px); padding: 14px; }
-  #save-btn span { display: none; }
+  #save-btn span, #share-btn span { display: none; }
+  #vol { flex: 1 1 70px; min-width: 60px; }
+  #timer { flex: 1 1 0; min-width: 116px; width: 0; padding-left: 6px; padding-right: 4px; }
 }
 @media (pointer: coarse) {
   .icon-btn, .txt-btn, .dlg-btn, .chip, select, input:not([type="range"]) { min-height: 44px; }
@@ -391,6 +474,7 @@ dialog.mm-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
   .mini { width: 44px; height: 44px; }
   .ch-key { display: none; }
   .nc-btn { min-height: 44px; }
+  .ch-fav { width: 40px; height: 40px; top: 0; left: 0; }
   input[type="range"] { min-height: 44px; }
   #toast button { min-height: 44px; }
 }
@@ -398,6 +482,7 @@ dialog.mm-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
 /* ---------- 9. Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ch.live .ch-ic { animation: none; }
+  .br-ring { transition: none; }
   .ch, .icon-btn, .play-btn { transition: none; }
 }
 

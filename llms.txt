@@ -115,7 +115,7 @@ orOS is made by one person and stays free: nothing is locked, there is no Premiu
 - [Lyric Sync](https://useoros.online/lyricsync/): Lyric Sync times the words of a song to the music, line by line, the way distributors and streaming services want them.
 - [Music](https://useoros.online/music/): Music plays the songs on your device, in the way you know from the big streaming apps: Home, Search, Your library, albums, artists, playlists, Liked songs and a queue with shuffle and repeat. The player keeps going after you close the app.
 - [Ringtone Composer](https://useoros.online/ringtones/): Write a melody note by note, like on the old phones, hear it, and take it with you as a ringtone.
-- [Sound Mixer](https://useoros.online/mixer/): Sound Mixer plays relaxing background sounds you can mix: rain, thunder, wind, waves, a stream, a fireplace, a café, crickets, birds, noise, a train, a keyboard and a ticking clock.
+- [Sound Mixer](https://useoros.online/mixer/): Sound Mixer plays relaxing background sounds you can mix: 46 sounds in eight groups, Rain, Nature, Animals, City, Places, Transport, Things and Noise.
 - [Studio](https://useoros.online/studio/): A small multitrack studio: put audio clips on tracks, write notes for built-in instruments in a piano roll, start from ready loops, record over a click, add effects, draw automation, play a MIDI keyboard, mix and export the song as WAV,…
 
 ## Apps: Learning

@@ -183,3 +183,24 @@ test("CARD-SETS: a cards step keeps known-looking kinds, runs on this device and
     assert.equal(A.split('"' + k + '":').length - 1, 2, k);
   });
 });
+
+test("MIX-M4: the Sound Mixer step plays on this device, the desk or a saved mix", () => {
+  assert.ok(C.ACTIONS.includes("mix") && C.LOCAL.mix);
+  assert.deepEqual(C.cleanAction({ a: "mix" }), { a: "mix", mix: "desk" });
+  assert.deepEqual(C.cleanAction({ a: "mix", mix: "s:abc123def", min: 25, name: " Night " }), { a: "mix", mix: "s:abc123def", min: 25, name: "Night" });
+  assert.deepEqual(C.cleanAction({ a: "mix", mix: "off", min: 25, name: "x" }), { a: "mix", mix: "off" });
+  assert.deepEqual(C.cleanAction({ a: "mix", mix: "<b>", min: 99999 }), { a: "mix", mix: "desk" });
+  assert.equal(C.cleanAction({ a: "mix", mix: "desk", min: 720 }).min, undefined);   // over the engine's limit
+  assert.equal(C.actText({ a: "mix", mix: "desk" }, "en"), "play the mix on its desk in the Sound Mixer");
+  assert.equal(C.actText({ a: "mix", mix: "s:abc123def", name: "Night", min: 25 }, "el"), "παίξιμο του «Night» στον Μίκτη ήχων για 25 λεπτά");
+  assert.equal(C.actText({ a: "mix", mix: "off" }, "en"), "stop the Sound Mixer");
+  assert.equal(C.needs({ a: "mix" }), "mixer");
+  const host = fs.readFileSync(path.join(__dirname, "../automations/host.js"), "utf8");
+  const fn = host.slice(host.indexOf("function mixStep"), host.indexOf("function withMixer"));
+  assert.match(fn, /by: "auto"/);
+  assert.match(fn, /h\.state\(\)\.by === "auto"\) h\.pause\(\)/);   // off stops only what a rule started
+  assert.doesNotMatch(fn, /setItem/);
+  const app = fs.readFileSync(path.join(__dirname, "../automations/app.js"), "utf8");
+  ["a.mix", "x.mix", "x.mixDesk", "x.mixOff", "x.mixMin", "h.mix"].forEach((k) =>
+    assert.equal(app.split('"' + k + '": "').length, 3, k));
+});

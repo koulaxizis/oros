@@ -163,7 +163,7 @@
   var WORD_MAX = 60;
   var DIR_MAX = 1024;   // DIR-1, the bridge's own limit for a folder path
   var SIG_KEY_MAX = 200;
-  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards", "move", "verify", "archive", "task"];
+  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards", "move", "verify", "archive", "task", "mix"];
   // SB2: steps this device does by itself, with no tap and no data
   // written anywhere: pause what plays in orOS (music, podcasts, radio,
   // Sound Mixer) and a short chime. Every device the rule runs on does
@@ -174,7 +174,7 @@
   // CARD-SETS (smart cards 31, Chris 2026-12-13): cards = show these
   // smart bar cards (kinds, in this order) on this device, e.g. one set
   // in the morning and another in the evening.
-  var LOCAL = { pause: true, sound: true, focus: true, cards: true };
+  var LOCAL = { pause: true, sound: true, focus: true, cards: true, mix: true };   // mix: MIX-M4
   var CARDS_MAX = 20;
   function cardKinds(v) {
     var out = [];
@@ -190,6 +190,7 @@
   var SELF = { routine: true };
   var RT_ID = /^r[a-z0-9]{6,24}$/;
   var FOCUS_MAX_MIN = 1440;
+  var MIX_MAX_MIN = 719;                              // the Sound Mixer's own end limit (< 12 h)
   var FILE_ACTS = { file: true, print: true, move: true, verify: true };
   // FILES-1 (Chris 2026-12-25, cards «Automations, τους τρέχει το Bridge»
   // and «Ναι, με τα όρια»): file rules made here and carried out by orOS
@@ -335,7 +336,7 @@
   var OUT = { push: true, hook: true };
   var URL_MAX = 500;
   // Apps an action needs (the shell offers the action only when it is installed).
-  var NEEDS = { todo: "todo", event: "calendar", note: "notes", mail: "mail", budget: "budget",
+  var NEEDS = { mix: "mixer", todo: "todo", event: "calendar", note: "notes", mail: "mail", budget: "budget",
                 timer: "time", ask: "assistant", track: "timesheet",
                 card: "kanban", crm: "crm", record: "base", routine: "assistant", task: "todo" };       // BR-EV-2 tap steps
   // BR-EV-2: what a CRM history entry can be (crm/core.js ACT_KINDS).
@@ -588,6 +589,14 @@
       return fo;
     }
     if (a === "cards") { var ck = cardKinds(x.kinds); return ck.length ? { a: a, kinds: ck } : null; }
+    if (a === "mix") {                                // MIX-M4: play a Sound Mixer mix on this device
+      var mx = { a: a, mix: typeof x.mix === "string" && /^(desk|off|s:[a-z0-9]{6,40})$/.test(x.mix) ? x.mix : "desk" };
+      var mm = int(x.min, 0, MIX_MAX_MIN);
+      if (mx.mix !== "off" && mm) mx.min = mm;
+      var mnm = line(x.name, 40);
+      if (mnm && mx.mix.indexOf("s:") === 0) mx.name = mnm;
+      return mx;
+    }
     if (LOCAL[a]) return { a: a };
     if (a === "routine") {
       if (typeof x.r !== "string" || !RT_ID.test(x.r)) return null;
@@ -963,6 +972,8 @@
       "when.manual": "Only when I tap Run",
       "hook.gone.t": "Incoming webhook stopped", "hook.gone.b": "Its address expired after a long time without orOS on this device. Turn it on again in Automations and give the new address to the services that call it.",
       "act.cards": "show {n} smart bar cards", "act.cards1": "show 1 smart bar card",
+      "act.mix": "play {name} in the Sound Mixer", "act.mixMin": "play {name} in the Sound Mixer for {n} min",
+      "act.mixOff": "stop the Sound Mixer", "act.mixDesk": "the mix on its desk",
       "act.focus": "turn on the focus mode {mode}", "act.focusMin": "turn on the focus mode {mode} for {n} min", "act.focusOff": "turn the focus mode off",
       "act.card": "add a card to Kanban", "act.crm": "log it in CRM", "act.record": "add a record to Base",
       "tpl.form-answer": "New form answer", "tpl.form-answer.text": "New answer: {text}",
@@ -1082,6 +1093,8 @@
       "hook.gone.t": "Το εισερχόμενο webhook σταμάτησε", "hook.gone.b": "Η διεύθυνσή του έληξε μετά από πολύ καιρό χωρίς orOS σε αυτή τη συσκευή. Ενεργοποίησέ το ξανά στους Αυτοματισμούς και δώσε τη νέα διεύθυνση στις υπηρεσίες που το καλούν.",
       "ev.focus.start": "Όταν ξεκινά μια λειτουργία συγκέντρωσης", "ev.focus.end": "Όταν τελειώνει μια λειτουργία συγκέντρωσης",
       "act.cards": "εμφάνιση {n} καρτών στην έξυπνη μπάρα", "act.cards1": "εμφάνιση 1 κάρτας στην έξυπνη μπάρα",
+      "act.mix": "παίξιμο του {name} στον Μίκτη ήχων", "act.mixMin": "παίξιμο του {name} στον Μίκτη ήχων για {n} λεπτά",
+      "act.mixOff": "σταμάτημα του Μίκτη ήχων", "act.mixDesk": "συνδυασμού που έχει τώρα",
       "act.focus": "άνοιγμα της λειτουργίας συγκέντρωσης {mode}", "act.focusMin": "άνοιγμα της λειτουργίας συγκέντρωσης {mode} για {n} λεπτά", "act.focusOff": "κλείσιμο της λειτουργίας συγκέντρωσης",
       "act.card": "νέα κάρτα στο Kanban", "act.crm": "καταγραφή στο CRM", "act.record": "νέα εγγραφή στη Βάση",
       "tpl.form-answer": "Νέα απάντηση σε φόρμα", "tpl.form-answer.text": "Νέα απάντηση: {text}",
@@ -1312,6 +1325,12 @@
     }
     if (a.a === "archive") return sub(w(lang, "act.archive"), { n: a.days, dir: dirShown(a.dir, lang) });
     if (a.a === "cards") return sub(w(lang, (a.kinds || []).length === 1 ? "act.cards1" : "act.cards"), { n: (a.kinds || []).length });
+    if (a.a === "mix") {
+      if (a.mix === "off") return w(lang, "act.mixOff");
+      var mxn = a.mix === "desk" ? w(lang, "act.mixDesk")
+        : (lang === "el" ? "\u00ab" : "\u201c") + (a.name || a.mix.slice(2)) + (lang === "el" ? "\u00bb" : "\u201d");
+      return sub(w(lang, a.min ? "act.mixMin" : "act.mix"), { name: mxn, n: a.min || 0 });
+    }
     if (a.a === "focus") {
       if (a.mode === "off") return w(lang, "act.focusOff");
       var mname = focusName(a.mode);
@@ -1605,7 +1624,7 @@
     lastAt: lastAt, nextAt: nextAt, due: due, fill: fill, call: call, needs: needs, runnable: runnable,
     whenText: whenText, actText: actText, notice: notice, pending: pending,
     OUT: OUT, cleanUrl: cleanUrl, hostOf: hostOf, outbound: outbound, outSteps: outSteps,
-    LOCAL: LOCAL, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
+    LOCAL: LOCAL, MIX_MAX_MIN: MIX_MAX_MIN, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
     EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, inDir: inDir, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
     templates: templates, fromTemplate: fromTemplate, seedStarters: seedStarters, isStarter: isStarter, STARTERS: STARTERS.slice(), ymdOf: ymdOf, from: from, STRINGS: STRINGS,
     TIDY: TIDY, KINDS: KINDS.slice(), kindOf: kindOf, cleanSub: cleanSub, dirSpec: dirSpec, pickDir: pickDir, fits: fits, destSub: destSub,

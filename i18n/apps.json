@@ -705,7 +705,8 @@
   {
    "app": "mixer",
    "files": [
-    "mixer/mixer.js"
+    "mixer/mixer.js",
+    "mixer/search.js"
    ]
   },
   {

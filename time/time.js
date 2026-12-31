@@ -96,6 +96,8 @@
       "pm.today": "Today {n}", "pm.today.goal": "Today {n} of {g}", "pm.goal": "Daily goal",
       "pm.paused": "Paused on the desktop Focus timer",
       "pm.log": "Log focus in Timesheet", "pm.log.off": "Don't log", "pm.log.none": "No project",
+      "pm.sound": "Sound while focusing", "pm.sound.off": "No sound", "pm.sound.desk": "Sound Mixer: the mix on its desk",
+      "pm.sound.hint": "The Sound Mixer plays during each focus session and fades out when it ends. Stopping the session stops it.",
       "pm.log.hint": "Each focus session is added to Timesheet as the task you wrote in “What I am working on” (else “Pomodoro”). Stopping early logs the minutes you focused.",
       "pm.task": "What I am working on", "pm.task.ph": "e.g. Chapter 3", "pm.week": "Focus sessions this week",
       "sn.title": "Snooze", "sn.5": "5 min", "sn.10": "10 min", "sn.15": "15 min",
@@ -144,6 +146,8 @@
       "pm.today": "Σήμερα {n}", "pm.today.goal": "Σήμερα {n} από {g}", "pm.goal": "Ημερήσιος στόχος",
       "pm.paused": "Σε παύση από το χρονόμετρο Εστίασης της επιφάνειας",
       "pm.log": "Καταγραφή στις Ώρες εργασίας", "pm.log.off": "Χωρίς καταγραφή", "pm.log.none": "Χωρίς έργο",
+      "pm.sound": "Ήχος όσο εστιάζεις", "pm.sound.off": "Χωρίς ήχο", "pm.sound.desk": "Μίκτης ήχων: ο συνδυασμός που έχει τώρα",
+      "pm.sound.hint": "Ο Μίκτης ήχων παίζει σε κάθε περίοδο εστίασης και σβήνει σιγά σιγά όταν τελειώνει. Αν σταματήσεις την περίοδο, σταματά κι αυτός.",
       "pm.log.hint": "Κάθε περίοδος εστίασης προστίθεται στις Ώρες εργασίας ως η εργασία που έγραψες στο «Τι δουλεύω» (αλλιώς «Pomodoro»). Αν σταματήσεις νωρίτερα, γράφονται τα λεπτά που δούλεψες.",
       "pm.task": "Τι δουλεύω", "pm.task.ph": "π.χ. Κεφάλαιο 3", "pm.week": "Περίοδοι εστίασης αυτή την εβδομάδα",
       "sn.title": "Αναβολή", "sn.5": "5 λεπτά", "sn.10": "10 λεπτά", "sn.15": "15 λεπτά",
@@ -1780,6 +1784,83 @@
       $("pm-log-hint").hidden = !this.value;
     });
   }
+  // POMO-MIX (Sound Mixer M4, Chris 2026-12-31): a mix of the Sound
+  // Mixer plays during each focus leg started here, ending with the leg
+  // (the engine's own fade, `until`). Device-local pref: "" off, "desk"
+  // = the mix on the Mixer's desk, "s:<id>" = a saved mix. Time only
+  // reads the Mixer's data; legs the desktop widget starts play nothing.
+  var PMSOUND_KEY = "oros-time-pmsound";
+  function pmSoundPref() { try { return localStorage.getItem(PMSOUND_KEY) || ""; } catch (e) { return ""; } }
+  function pmMixes() {
+    var d = null, out = [];
+    try { d = JSON.parse(localStorage.getItem("oros-mixer-data") || "null"); } catch (e) { d = null; }
+    if (!d || !Array.isArray(d.mixes)) return out;
+    var tombs = d.tombs && typeof d.tombs === "object" ? d.tombs : {};
+    d.mixes.forEach(function (x) {
+      if (x && typeof x.id === "string" && /^[a-z0-9]{6,40}$/.test(x.id) && typeof x.name === "string" && x.name.trim() &&
+          x.mix && typeof x.mix === "object" && !(tombs[x.id] >= x.m)) out.push({ id: x.id, name: x.name.trim().slice(0, 40), mix: x.mix });
+    });
+    return out.sort(function (a, b) { return a.name.localeCompare(b.name, locTag()); });
+  }
+  function pmSoundFill() {
+    var sel = $("pm-sound");
+    if (!sel) return;
+    var cur = pmSoundPref();
+    sel.innerHTML = "";
+    var add = function (v, label) { var o = document.createElement("option"); o.value = v; o.textContent = label; sel.appendChild(o); };
+    add("", t("pm.sound.off"));
+    add("desk", t("pm.sound.desk"));
+    pmMixes().forEach(function (m) { add("s:" + m.id, m.name); });
+    sel.value = cur;
+    if (sel.value !== cur) sel.value = "";
+    $("pm-sound-hint").hidden = !sel.value;
+  }
+  function pmMixerHost(done) {
+    var w = window;
+    try { if (window.parent && window.parent !== window) w = window.parent; } catch (e) { w = window; }
+    try {
+      if (w.__orosMixerHost) { done(w.__orosMixerHost); return; }
+      var tag = w.document.querySelector("script[data-oros-mixer]");
+      var sc = tag || w.document.createElement("script");
+      sc.addEventListener("load", function () { done(w.__orosMixerHost || null); });
+      sc.addEventListener("error", function () { done(null); });
+      if (!tag) {
+        sc.setAttribute("data-oros-mixer", "1");
+        sc.src = new URL("../mixer/engine.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : ""), location.href).href;
+        w.document.head.appendChild(sc);
+      }
+    } catch (e) { done(null); }
+  }
+  function pmSoundStart() {
+    var v = pmSoundPref();
+    if (!v || pmPhase !== "work") return;
+    var prefs = null, mix = null, label = "";
+    try { prefs = JSON.parse(localStorage.getItem("oros-mixer-prefs") || "null"); } catch (e) { prefs = null; }
+    if (v === "desk") mix = prefs && prefs.mix;
+    else pmMixes().forEach(function (m) { if ("s:" + m.id === v) { mix = m.mix; label = m.name; } });
+    if (!mix) return;
+    var until = pmEnd;
+    pmMixerHost(function (h) {
+      if (!h || !pmRunning || pmPhase !== "work") return;
+      try {
+        h.play({ mix: JSON.parse(JSON.stringify(mix)), vol: prefs && typeof prefs.vol === "number" ? prefs.vol : 70, mute: 0,
+                 label: label || t("tab.pomodoro"), until: until, by: "pomodoro" });
+      } catch (e) {}
+    });
+  }
+  function pmSoundStop() {
+    var h = null;
+    try { h = (window.parent && window.parent.__orosMixerHost) || window.__orosMixerHost || null; } catch (e) { h = null; }
+    try { if (h && h.state().playing && h.state().by === "pomodoro") h.pause(); } catch (e) {}
+  }
+  if ($("pm-sound")) {
+    pmSoundFill();
+    $("pm-sound").addEventListener("focus", pmSoundFill);
+    $("pm-sound").addEventListener("change", function () {
+      try { if (this.value) localStorage.setItem(PMSOUND_KEY, this.value); else localStorage.removeItem(PMSOUND_KEY); } catch (e) {}
+      $("pm-sound-hint").hidden = !this.value;
+    });
+  }
   // POMO-TASK (Soffitta round 2, Chris 2026-12-25): "What I am working
   // on" (device-local) names the focus leg in Timesheet; empty =
   // "Pomodoro" as before.
@@ -1853,7 +1934,7 @@
     pmWeek();
   }
   function pmStop() {
-    if (pmRunning) pmLogStop();
+    if (pmRunning) { pmLogStop(); pmSoundStop(); }
     pmRunning = false;
     pmLeft = 0;
     if (pmAlarmId) { alarmsApi.remove(pmAlarmId); pmAlarmId = null; }
@@ -1873,6 +1954,7 @@
     pmRunning = true;
     pmAlarmId = id;
     pmLogStart();
+    pmSoundStart();   // POMO-MIX
     pmRunSave();      // T4: the leg must survive an app close
     pmPaint();
   });
