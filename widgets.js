@@ -791,7 +791,10 @@
   var gateWas = false, gateTick = 0;
   function gate() { var G = root.orosGate; return G && typeof G.state === "function" ? G : null; }
   function gateOn() { var G = gate(); return !!(G && call(function () { return G.state().on; })); }
-  function shownNow(kind) { return kind !== "claude" || gateOn(); }
+  // NOAI-2: with «No AI» (shell.js orosNoAI) the AI use and Claude cards are not shown or offered.
+  function noAI() { var N = root.orosNoAI; return !!(N && call(function () { return N.on(); })); }
+  function aiKind(kind) { return kind === "aiuse" || kind === "claude"; }
+  function shownNow(kind) { if (aiKind(kind) && noAI()) return false; return kind !== "claude" || gateOn(); }
   function covered() { return !!call(function () { return host.running(); }); }
 
   function render() {
@@ -986,7 +989,7 @@
   function bar() { var B = root.orosSmartBar; return B && typeof B.snapshot === "function" && B.snapshot() ? B : null; }
   function galItems() {
     var l = list(), out = [];
-    l.concat(KINDS.filter(function (k) { return l.indexOf(k) === -1; })).forEach(function (k) {
+    l.concat(KINDS.filter(function (k) { return l.indexOf(k) === -1; })).filter(function (k) { return !(aiKind(k) && noAI()); }).forEach(function (k) {
       out.push({ place: "desk", id: k, name: nameOf(k), on: l.indexOf(k) !== -1, i: l.indexOf(k), n: l.length });
     });
     var B = bar(), snap = B ? B.snapshot() : null;
@@ -1939,6 +1942,7 @@
       paintAll(false);
     }, 1000);
     if (root.orosToday && root.orosToday.onChange) root.orosToday.onChange(function () { todayAt = 0; });
+    call(function () { root.addEventListener("oros-noai", function () { render(); }); });   // NOAI-2
     setTimeout(function () { if (gateOn()) clLoad(); }, 5000);   // CLAUDE-W: ready for the bar's panel
     // The desktop menu (quickmenu.js) lists "Widgets…".
     (root.__orosDeskItems = root.__orosDeskItems || []).push(function () {

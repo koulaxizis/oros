@@ -95,6 +95,8 @@ While orOS runs on your computer with its icon in the tray, its notifications al
 
 `Reminders with orOS closed (this computer)` is off until you turn it on, on an installed orOS. With it on, the tray keeps orOS running in the background without a window while every orOS window is closed, so alarms and reminders still reach the computer's notifications. Nothing leaves the computer and no push service is involved. It uses some memory (about 200 to 300 MB) and turns on `Start with the computer` in the tray menu.
 
+`Notifications with orOS closed (this phone)` is off until you turn it on, in the orOS app for Android (Android 9 or newer). With it on, the app keeps a second orOS running in the background on the phone, without a window, so orOS's own notices (Automations, routines, the apps' reminders) reach the phone's notifications while orOS is closed. Reminders the phone already rings come once, and nothing is shown twice while orOS is on screen. Private apps go without text, and the lock screen shows only orOS. It is the same background orOS that keeps orOS Gate open on the phone: it signs in once with this phone's sync sign-in, shows a lasting notification with `Stop`, uses battery and a few hundred MB of memory, and turns off under Sensitive work. Turning off both switches erases everything it kept.
+
 On orOS for the computer (installed, Portable or USB), `Notifications with orOS closed` is not offered: the orOS relay sends push notifications only to orOS at useoros.online. There this switch does the job. If it is missing, Settings says why in its place: an older orOS program (it updates itself, the switch appears after a start), orOS USB (its window stays open, so reminders arrive anyway), or a Portable copy that is not installed.
 
 ## Game mode

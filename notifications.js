@@ -433,11 +433,16 @@
   }
   // The background orOS of the tray (headless, ?gate-host=<nonce>): it
   // has no screen, so every notice it makes goes to the computer.
-  var BG = { n: '', on: false };
+  // GATE-PHONE GP-3: the orOS Android app's hidden orOS (user agent
+  // orOSGateHost/1) is the same kind of page; the app answers
+  // /__oros/notify itself and shows the notices as the phone's own.
+  var BG = { n: '', on: false, phone: false };
   (function () {
     try {
       var m = /[?&]gate-host=([A-Za-z0-9_-]{16,64})(?:&|$)/.exec(location.search || '');
-      if (m && /HeadlessChrome/.test(navigator.userAgent || '')) BG.n = m[1];
+      var ua = navigator.userAgent || '';
+      BG.phone = !!(m && /\borOSGateHost\/1\b/.test(ua));
+      if (m && (/HeadlessChrome/.test(ua) || BG.phone)) BG.n = m[1];
     } catch (e) {}
   })();
   function lookingAt() {
@@ -450,7 +455,7 @@
     try { return /^http:\/\/(localhost|127\.0\.0\.1):47800$/.test(String(location.origin || '')); } catch (e) { return false; }
   }
   function deskCheck() {
-    if (!deskOrigin() || typeof fetch !== 'function') return;
+    if ((!deskOrigin() && !BG.phone) || typeof fetch !== 'function') return;
     var now = Date.now();
     if (now - desk.at < 60000) return;
     desk.at = now;
@@ -461,6 +466,18 @@
   var APP_RE = /^[a-z0-9-]{1,40}$/;
   function deskSend(item, tx) {
     var app = item && typeof item.ns === 'string' && item.ns !== 'system' && APP_RE.test(item.ns) && !lockHidesNs(item.ns, true) ? item.ns : '';
+    if (BG.phone) {
+      // The app reads no POST body: a GET to the app itself (never sent
+      // unless the app answered {ok:true} to deskCheck, so it never
+      // reaches the web server). A private notice carries no link.
+      var q = '?n=' + encodeURIComponent(BG.n) + '&title=' + encodeURIComponent(String(tx.title || 'orOS').slice(0, 63)) +
+        '&body=' + encodeURIComponent(String(tx.body || '').slice(0, 250)) + '&app=' + encodeURIComponent(app) +
+        '&tag=' + encodeURIComponent(String(item.dedupKey || '').slice(0, 160)) +
+        (!osPrivate(item) && typeof item.deepLink === 'string' && item.deepLink.length <= 200 ? '&link=' + encodeURIComponent(item.deepLink) : '');
+      return fetch('/__oros/notify' + q, { cache: 'no-store', credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json().then(function (o) { if (!o || o.ok !== true) desk.ok = false; return !!(o && o.ok); }) : false; },
+          function () { desk.ok = false; return false; });
+    }
     var body = JSON.stringify({ title: String(tx.title || 'orOS'), body: String(tx.body || ''), app: app, tag: String(item.dedupKey || '').slice(0, 160) });
     return fetch('/__oros/notify', { method: 'POST', cache: 'no-store', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Oros-Notify': '1' }, body: body })
@@ -501,7 +518,13 @@
   // instead (PUSH-DESK, 2026-11-30): "update" (a launcher older than
   // 0.10.0), "usb" (orOS USB: its window never closes) or "none"
   // (Portable that is not installed, or several orOS users).
+  function bgPhone() {
+    try { var P = window.orosPhone; return P && P.gateHost && typeof P.gateHost.info === 'function' && P.gateHost.info() ? P.gateHost : null; } catch (e) { return null; }
+  }
   function bgState() {
+    // GP-3: in the orOS Android app, its hidden orOS (phone: true)
+    var ph = BG.n ? null : bgPhone();
+    if (ph) { var g = ph.info(); return Promise.resolve({ can: true, on: !!g.notify, phone: true }); }
     if (!deskOrigin() || typeof fetch !== 'function') return Promise.resolve(null);
     var off = function (why) { return { can: false, on: false, why: why }; };
     return fetch('/__oros/gate-host', { cache: 'no-store', credentials: 'same-origin' })
@@ -519,6 +542,11 @@
       }, function () { return null; });
   }
   function bgSet(on) {
+    var ph = BG.n ? null : bgPhone();
+    if (ph && typeof ph.setNotify === 'function') {
+      // must be called inside the tap (the app's link opens for "on")
+      return ph.setNotify(!!on).then(function (g) { return !!(g && g.notify === !!on); }, function (e) { var x = new Error(String(e && e.message || 'gh-fail')); throw x; });
+    }
     if (typeof fetch !== 'function') return Promise.resolve(false);
     return fetch('/__oros/gate-host', { method: 'POST', cache: 'no-store', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Oros-Gate': '1' }, body: JSON.stringify({ notify: !!on }) })
@@ -2104,6 +2132,14 @@
     // Manual operations
     fireToast,
     markAsRead,
+    // ASK-NOTE: the notices whose key starts with ns:prefix (id, key and
+    // read time only), so a caller can mark its own older ones read.
+    keyed: function (ns, prefix) {
+      var k = String(ns || '') + ':' + String(prefix || '');
+      var items = state.slice && Array.isArray(state.slice.items) ? state.slice.items : [];
+      return items.filter(function (i) { return typeof i.dedupKey === 'string' && i.dedupKey.indexOf(k) === 0; })
+        .map(function (i) { return { id: i.id, dedupKey: i.dedupKey, readAt: i.readAt || null }; });
+    },
     emit: emitCandidate,
     transient: transientToast,
     // Opens a deep link ("todo:<list>") as a click on its item would.
@@ -2141,7 +2177,7 @@
     },
     
     // NOTIF-OS: the computer's notifications (Settings shows its switches)
-    desk: () => ({ ok: desk.ok, origin: deskOrigin() }),
+    desk: () => ({ ok: desk.ok, origin: deskOrigin(), phone: !BG.n && !!bgPhone() }),
     bgState: bgState,
     bgSet: bgSet,
     osText: (item) => osText(item),

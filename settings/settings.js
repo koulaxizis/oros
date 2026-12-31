@@ -1695,7 +1695,7 @@
       { hint: t(D.ok ? "n.os.hint.desk" : "n.os.hint.web") }));
     c.appendChild(row(t("n.os.private"), switchBtn(N.getSetting("osShowPrivate", false) === true, "n.os.private", function (v) { nSet("osShowPrivate", v); }, t("n.os.private")),
       { hint: t("n.os.private.hint") }));
-    if (D.origin && typeof N.bgState === "function") {
+    if ((D.origin || D.phone) && typeof N.bgState === "function") {
       if (Date.now() - bgNotifAt > 5000) {
         bgNotifAt = Date.now();
         N.bgState().then(function (st) {
@@ -1705,15 +1705,22 @@
         });
       }
       if (bgNotif && bgNotif.can) {
-        c.appendChild(row(t("n.os.bg"), switchBtn(bgNotif.on, "n.os.bg", function (v) {
+        // GATE-PHONE GP-3: in the orOS Android app, its hidden orOS
+        var bk = bgNotif.phone ? "n.os.bg.phone" : "n.os.bg";
+        c.appendChild(row(t(bk), switchBtn(bgNotif.on && !(bgNotif.phone && strictLevel()), bk, function (v) {
           bgNotifNote = "";
           N.bgSet(v).then(function (ok) {
-            if (ok) bgNotif = { can: true, on: !!v };
+            if (ok) bgNotif = { can: true, on: !!v, phone: bgNotif.phone };
             else bgNotifNote = "n.os.bg.failed";
             bgNotifAt = 0;
             render();
+          }, function (e) {
+            var m = String(e && e.message || "");
+            bgNotifNote = m === "gh-nosync" ? "gt.host.phone.nosync" : m === "gh-strict" ? "gt.host.strict" : "n.os.bg.failed";
+            bgNotifAt = 0;
+            render();
           });
-        }, t("n.os.bg")), { hint: t("n.os.bg.hint") }));
+        }, t(bk)), { hint: t(bk + ".hint") }));
         if (bgNotifNote) c.appendChild(el("div", "hint", t(bgNotifNote)));
       } else if (bgNotif && bgNotif.why) {
         // PUSH-DESK: no Web Push here (the relay serves useoros.online),
