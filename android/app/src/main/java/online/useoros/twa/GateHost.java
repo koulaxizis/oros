@@ -62,7 +62,8 @@ final class GateHost {
         try {
             o.put("can", can());
             JSONObject st = state(c);
-            o.put("on", can() && st.optBoolean("on"));
+            o.put("on", can() && gateOn(st));
+            o.put("notify", can() && notifyOn(st));   // GP-3: the phone's notifications from the hidden orOS
             o.put("running", can() && st.optBoolean("on") && st.optLong("seen", 0) > System.currentTimeMillis() - 5 * 60_000L);
             // GP-2: when the hidden orOS last asked (ms, 0 = never), and
             // whether Android lets the app run without battery limits
@@ -72,6 +73,11 @@ final class GateHost {
         }
         return o;
     }
+
+    /** The hidden orOS runs ("on") for the Gate, for notifications (GP-3), or both.
+     *  A state from GP-1/GP-2 (no "gate") is the Gate. */
+    static boolean gateOn(JSONObject st) { return st.optBoolean("on") && st.optBoolean("gate", true); }
+    static boolean notifyOn(JSONObject st) { return st.optBoolean("on") && st.optBoolean("notify", false); }
 
     static JSONObject state(Context c) {
         String s = read(new File(c.getNoBackupFilesDir(), STATE_FILE));
@@ -118,8 +124,9 @@ final class GateHost {
         if (wantN != null && wantN.equals(n)) wantOn = true;
     }
 
-    /** Turn on with the visible orOS's PAIR-1 bundle (n: the tap's announcement). */
-    static void enable(Context c, JSONObject bundle, String tap) throws Exception {
+    /** Turn on with the visible orOS's PAIR-1 bundle (n: the tap's announcement);
+     *  what: "gate" (default) or "notify" (GP-3); the other one stays as it was. */
+    static void enable(Context c, JSONObject bundle, String tap, String what) throws Exception {
         if (!can()) throw new IllegalStateException("gate-host unavailable");
         if (bundle == null || bundle.optInt("v") != 1 || bundle.optString("pw").isEmpty()) throw new IllegalArgumentException("bad bundle");
         JSONObject st = state(c);
@@ -127,7 +134,11 @@ final class GateHost {
         sealPair(c, bundle.toString());
         String n = was && st.optString("n").matches("[A-Za-z0-9_-]{32}") ? st.optString("n") : nonce();
         JSONObject ns = new JSONObject();
+        boolean notify = "notify".equals(what);
         ns.put("on", true);
+        ns.put("gate", !notify || (was && gateOn(st)));
+        ns.put("notify", notify || (was && notifyOn(st)));
+        if (was && st.has("seen")) ns.put("seen", st.optLong("seen"));
         ns.put("n", n);
         ns.put("at", System.currentTimeMillis());
         writeState(c, ns);
@@ -137,6 +148,21 @@ final class GateHost {
             start(c);   // allowed when the app is in front; else GateHostActivity starts it
         } catch (RuntimeException ignored) {
         }
+    }
+
+    /** Turn one use off (GP-3): the hidden orOS keeps running for the other
+     *  one; with neither left, everything is turned off and erased. */
+    static void disable(Context c, String what) {
+        JSONObject st = state(c);
+        boolean gate = gateOn(st) && !"gate".equals(what), notify = notifyOn(st) && !"notify".equals(what);
+        if (what == null || (!gate && !notify)) { disable(c); return; }
+        try {
+            st.put("gate", gate);
+            st.put("notify", notify);
+        } catch (JSONException ignored) {
+        }
+        writeState(c, st);
+        try { start(c); } catch (RuntimeException ignored) { }   // the page opens again for what is left
     }
 
     /** Turn off and erase everything the hidden orOS kept. */

@@ -63,6 +63,7 @@ public class GateHostService extends Service {
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView web;
     private String nonce = "";
+    private String uses = "";   // GP-3: "gate", "notify" or both; a change opens the page again
     private boolean stopping;
 
     @Override
@@ -88,7 +89,8 @@ public class GateHostService extends Service {
         String n = st.optString("n");
         if (!n.matches("[A-Za-z0-9_-]{32}")) { end(); return START_NOT_STICKY; }
         boolean reload = intent != null && intent.getBooleanExtra("reload", false) && GateHost.stale(this, GateHostReceiver.STALE);
-        if (web == null || !n.equals(nonce) || reload) { nonce = n; open(); }   // GP-2: a page that stopped asking opens again
+        String now = (GateHost.gateOn(st) ? "gate" : "") + (GateHost.notifyOn(st) ? "+notify" : "");
+        if (web == null || !n.equals(nonce) || reload || !now.equals(uses)) { nonce = n; uses = now; open(); }   // GP-2: a page that stopped asking opens again
         GateHostReceiver.clearWarn(this);
         return START_STICKY;
     }
@@ -147,9 +149,10 @@ public class GateHostService extends Service {
         return u != null && "https".equals(u.getScheme()) && GateHost.HOST.equals(u.getHost()) && u.getPort() == -1;
     }
 
-    /** /__oros/gate-host for the page (any thread). */
+    /** /__oros/gate-host and /__oros/notify for the page (any thread). */
     private WebResourceResponse answer(WebResourceRequest r) {
         Uri u = r.getUrl();
+        if (ours(u) && "/__oros/notify".equals(u.getPath())) return notify(r, u);
         if (!ours(u) || !"/__oros/gate-host".equals(u.getPath())) return null;
         String n = u.getQueryParameter("n");
         boolean me = n != null && !nonce.isEmpty() && nonce.equals(n);
@@ -160,12 +163,15 @@ public class GateHostService extends Service {
         }
         JSONObject o = new JSONObject();
         try {
-            boolean on = GateHost.state(this).optBoolean("on");
+            JSONObject st = GateHost.state(this);
+            boolean on = st.optBoolean("on");
             o.put("can", true);
-            o.put("on", on);
+            o.put("on", GateHost.gateOn(st));
+            o.put("notify", GateHost.notifyOn(st));
             o.put("running", true);
             o.put("tray", false);
-            o.put("host", me && on);
+            o.put("host", me && GateHost.gateOn(st));
+            o.put("notifyHost", me && GateHost.notifyOn(st));   // GP-3: notifications.js bgStart
             o.put("kind", "bg");
             o.put("bg", true);
             o.put("phone", true);
@@ -181,6 +187,40 @@ public class GateHostService extends Service {
         } catch (JSONException ignored) {
         }
         return json(o);
+    }
+
+    /** GP-3: the hidden orOS's notices as the phone's own (notifications.js
+     *  deskCheck / deskSend, phone form: a GET, since a POST body cannot be
+     *  read here). Without title: {ok} = the notifications switch is on.
+     *  With title and this page's n: handed to the main process
+     *  (GateHostReceiver), which leaves out what the phone already rings
+     *  and everything while orOS is on screen. */
+    private WebResourceResponse notify(WebResourceRequest r, Uri u) {
+        JSONObject o = new JSONObject();
+        boolean on = GateHost.notifyOn(GateHost.state(this));
+        String title = u.getQueryParameter("title");
+        try {
+            if (title == null) { o.put("ok", on); return json(o); }
+            String n = u.getQueryParameter("n");
+            boolean me = n != null && !nonce.isEmpty() && nonce.equals(n);
+            if (!"GET".equalsIgnoreCase(r.getMethod()) || !me || !on) { o.put("ok", false); return json(o); }
+            Intent i = new Intent(this, GateHostReceiver.class).setAction(GateHostReceiver.ACT_NOTE)
+                    .putExtra("title", cut(title, 63))
+                    .putExtra("body", cut(u.getQueryParameter("body"), 250))
+                    .putExtra("app", cut(u.getQueryParameter("app"), 40))
+                    .putExtra("tag", cut(u.getQueryParameter("tag"), 160))
+                    .putExtra("link", cut(u.getQueryParameter("link"), 200));
+            sendBroadcast(i);
+            o.put("ok", true);
+        } catch (JSONException ignored) {
+        }
+        return json(o);
+    }
+
+    private static String cut(String s, int n) {
+        if (s == null) return "";
+        s = s.replaceAll("[\\u0000-\\u001f\\u007f]", " ");
+        return s.length() > n ? s.substring(0, n) : s;
     }
 
     private static WebResourceResponse json(JSONObject o) {
@@ -224,6 +264,7 @@ public class GateHostService extends Service {
     }
 
     private Notification note() {
+        boolean gate = GateHost.gateOn(GateHost.state(this));   // GP-3: only the notifications use it
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm.getNotificationChannel(CH) == null) {
@@ -239,8 +280,8 @@ public class GateHostService extends Service {
                 new Intent(this, LauncherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), f);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         return b.setSmallIcon(R.drawable.ic_stat_oros)
-                .setContentTitle(getString(R.string.gh_running))
-                .setContentText(getString(R.string.gh_running_text))
+                .setContentTitle(getString(gate ? R.string.gh_running : R.string.gh_running_notify))
+                .setContentText(getString(gate ? R.string.gh_running_text : R.string.gh_running_notify_text))
                 .setOngoing(true)
                 .setShowWhen(false)
                 .setContentIntent(openApp)

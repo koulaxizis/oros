@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.64.00: orOS for Android: notifications with orOS closed</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.64.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS for Android: notifications with orOS closed.&lt;/b&gt; Settings › Notifications has «Notifications with orOS closed (this phone)» (off by default): orOS's own notices (Automations, routines, the apps' reminders) reach the phone's notifications while orOS is closed. A private app's notice shows no text.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.63.00: No AI now means no AI everywhere</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.63.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.01</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio: NULL JSFX 4.8.&lt;/b&gt; Studio's effects follow NULL JSFX 4.8, with the new offline render runtime and NULL Changes.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.44.00: Dashboard: the office cards of the Village</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the office cards of the Village.&lt;/b&gt; A projects overview with each project's detail, one queue of what waits on you in four tabs (decisions, last step, outside the team, ready) with Done, Seen, Not now and What happened?, today's three, who waits for whom, the IT and accounts rooms and the next 24 hours.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

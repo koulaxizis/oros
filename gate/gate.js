@@ -7635,7 +7635,16 @@
     return fetch("/__oros/gate-host?n=" + encodeURIComponent(HOST.n), { cache: "no-store", credentials: "same-origin" }).then(function (r) {
       return r.ok ? r.json() : null;
     }).then(function (o) {
-      if (!isObj(o) || o.host !== true) return false;
+      if (!isObj(o)) return false;
+      // GATE-PHONE GP-3: the hidden orOS may run only for the phone's
+      // notifications (notifyHost): it still signs in and still stops
+      // under Sensitive work, but is no Gate host then.
+      if (HOST.phone && o.phone === true && o.host !== true && o.notifyHost === true) {
+        if (strictOn()) { hostSet(false); return false; }
+        if (isObj(o.pair)) phoneAdopt(o.pair);
+        return false;
+      }
+      if (o.host !== true) return false;
       if (strictOn()) { hostSet(false); return false; }
       HOST.kind = o.kind === "lock" ? "lock" : "bg";
       if (HOST.bg !== (HOST.kind === "bg")) return false;   // a window never acts as the background host
@@ -7674,7 +7683,7 @@
     return P && P.gateHost && typeof P.gateHost.info === "function" ? P.gateHost : null;
   }
   function phoneHostState(g) {
-    return g && g.can ? { can: true, on: !!g.on, running: !!g.running, tray: false, bg: true, phone: true, seen: g.seen || 0, batt: !!g.batt } : null;
+    return g && g.can ? { can: true, on: !!g.on, running: !!g.running, tray: false, bg: true, phone: true, notify: !!g.notify, seen: g.seen || 0, batt: !!g.batt } : null;
   }
   // → Promise of { can, on, running, tray } from this computer's orOS
   // Portable / orOS USB, or null where it has none (a web browser).
@@ -9039,6 +9048,10 @@
     if (HOST.n && !HOST.bg) { hostCheck(); startOpen(); return; }   // a lock-rule window
     if (HOST.n) {
       hostCheck().then(function (ok) {
+        if (!ok && HOST.phone) {                       // GP-3: notifications only: sign-in and Sensitive work every minute
+          var again = function () { hostCheck().then(function (ok2) { if (!ok2) setTimeout(again, 60000); }); };
+          setTimeout(again, 60000);
+        }
         if (!ok || HOST.kind !== "bg") return;
         if (!pref().on && !HOST.phone) return;         // a computer without the Gate: nothing to do
         // (GATE-PHONE: a new phone host joins through the seat sync brings)
