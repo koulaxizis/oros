@@ -17314,3 +17314,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-31 — orOS 11.67.00 — Dashboard: coupons and abandoned carts open what they are about (OPEN-2, BR-TODAY-102) (#1760)
 - **Changes:** OPEN-2 BR-TODAY-102: host.js `wooBase(acct)` (orderUrl uses it) and `couponUrl(acct, code)` (`<site>/wp-admin/edit.php?post_type=shop_coupon&s=<code>`, encoded, ≤ 60 chars, WooCommerce only); today.js `goRow` for coupon and carts rows (only `H.open("shop")` and `OrosTodayExt.openUrl`, a tap only opens, no writes); Village business building gets the same. Tests `tests/today-open.test.js` OPEN-2.
 - **Not tested:** a real shop, a real phone, Safari.
+
+### 2026-12-31 — orOS 11.68.00 — Sound Mixer: 46 sounds, groups, tones, breathing, focus sound (MIX-M1, M3, M4) (#1761)
+- **Changes:** MIX-M1/M3/M4 (Chris approved M1–M4 2026-12-31; M2 CC0 pack later): 46 synthesized sounds, groups, search (accents folded), favourites (device-local), five ready mixes; saved mixes keep unknown channel ids (≤ 40); tones (binaural/isochronic, device-local, never shared); share link in the URL fragment only, opened with «Play it / Save / Not now»; random mix, fades, sleep timer 1–720 min; Breathe panel; Time Pomodoro «Sound while focusing» (engine `until`/`by`); Automations step «Play a Sound Mixer mix»; search provider `mixer/search.js`, Assistant/Gate `do_action` play. Precache `mixer/search.js`.
+- **Not tested:** listening on a real phone, Safari, speakers or headphones; an Automations rule on a real focus-mode start; Gate against a live orOS.
