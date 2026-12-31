@@ -90,6 +90,11 @@
       "find": "Find a sound", "find.none": "No sound matches “{q}”.", "fav.none": "Star a sound to keep it here.",
       "on.none": "No sound is on.",
       "show.all": "All", "show.fav": "Favourites", "show.on": "On now",
+      "rec.on": "Real recordings where there are some", "rec.credits": "Recording credits", "rec.badge": "Recording",
+      "rec.hint": "Sounds marked with a dot play a real recording instead of the synthesized sound. Each one downloads once (about {mb} MB in all), the first time you turn it on, then plays offline.",
+      "rec.none": "The list of recordings could not be loaded. The synthesized sounds play meanwhile.",
+      "rec.title": "Recording credits", "rec.text": "Field recordings from Wikimedia Commons, each free for any use (CC0 or public domain). Thank you to the people who recorded them.",
+      "rec.by": "By {by}", "rec.open": "Open on Wikimedia Commons", "rec.close": "Close",
       "fav.add": "Add {ch} to favourites", "fav.del": "Remove {ch} from favourites",
       "pr.summer": "Greek summer", "pr.village": "Mountain village", "pr.cabin": "Snowed-in cabin",
       "pr.study": "Study", "pr.flight": "Night flight",
@@ -145,6 +150,11 @@
       "find": "Βρες έναν ήχο", "find.none": "Κανένας ήχος δεν ταιριάζει με «{q}».", "fav.none": "Βάλε αστέρι σε έναν ήχο για να τον κρατήσεις εδώ.",
       "on.none": "Κανένας ήχος δεν είναι ανοιχτός.",
       "show.all": "Όλοι", "show.fav": "Αγαπημένοι", "show.on": "Ανοιχτοί τώρα",
+      "rec.on": "Αληθινές ηχογραφήσεις όπου υπάρχουν", "rec.credits": "Ποιοι ηχογράφησαν", "rec.badge": "Ηχογράφηση",
+      "rec.hint": "Οι ήχοι με την τελεία παίζουν αληθινή ηχογράφηση αντί για τον συνθετικό ήχο. Κάθε ηχογράφηση κατεβαίνει μία φορά (περίπου {mb} MB συνολικά), την πρώτη φορά που την ανοίγεις, και μετά παίζει χωρίς σύνδεση.",
+      "rec.none": "Η λίστα των ηχογραφήσεων δεν φορτώθηκε. Στο μεταξύ παίζουν οι συνθετικοί ήχοι.",
+      "rec.title": "Ποιοι ηχογράφησαν", "rec.text": "Ηχογραφήσεις από το Wikimedia Commons, ελεύθερες για κάθε χρήση (CC0 ή κοινό κτήμα). Ευχαριστούμε όσους τις ηχογράφησαν.",
+      "rec.by": "Από {by}", "rec.open": "Άνοιγμα στο Wikimedia Commons", "rec.close": "Κλείσιμο",
       "fav.add": "Προσθήκη στα αγαπημένα: {ch}", "fav.del": "Αφαίρεση από τα αγαπημένα: {ch}",
       "pr.summer": "Ελληνικό καλοκαίρι", "pr.village": "Ορεινό χωριό", "pr.cabin": "Χιονισμένη καλύβα",
       "pr.study": "Διάβασμα", "pr.flight": "Νυχτερινή πτήση",
@@ -472,6 +482,7 @@
       tone: normTone(p.tone),
       br: BREATHS[p.br] ? p.br : "box",
       brCue: p.brCue === 1 ? 1 : 0,
+      rec: p.rec === 1 ? 1 : 0,                // M2: real recordings where there are some
       // favourites and the view stay on this device (an older orOS
       // would drop new fields from the synced mixes)
       fav: Array.isArray(p.fav) ? CHANNELS.filter(function (id) { return p.fav.indexOf(id) >= 0; }) : [],
@@ -536,10 +547,11 @@
       }
     }
     if (ev === "timer") showToast(t("toast.timerEnd"));
+    if (ev === "rec") { renderRec(); return; }
     if (ev !== "tick") renderTransport();
   }
   function payload() {
-    return copy({ mix: prefs.mix, vol: prefs.vol, mute: prefs.mute, timer: prefs.timer, label: mixLabel(), tone: prefs.tone });
+    return copy({ mix: prefs.mix, vol: prefs.vol, mute: prefs.mute, timer: prefs.timer, label: mixLabel(), tone: prefs.tone, rec: !!prefs.rec });
   }
 
   function play() {
@@ -743,6 +755,62 @@
     if (i >= 0) prefs.fav.splice(i, 1); else prefs.fav.push(id);
     savePrefs();
     renderChannels();
+  }
+
+  // ---------- M2: recordings ----------
+  function recState() {
+    var r = null;
+    try { r = eng && typeof eng.recInfo === "function" ? eng.recInfo() : null; } catch (e) { r = null; }
+    return r;
+  }
+  function renderRec() {
+    var box = $("rec-on");
+    if (!box) return;
+    var r = recState();
+    box.disabled = !r;
+    box.checked = !!prefs.rec;
+    var has = {}, bytes = 0;
+    if (r) r.list.forEach(function (x) { has[x.id] = 1; bytes += x.bytes; });
+    CHANNELS.forEach(function (id) {
+      var card = document.querySelector('.ch[data-ch="' + id + '"]');
+      if (!card) return;
+      var on = !!(prefs.rec && has[id]);
+      card.classList.toggle("rec", on);
+      card.querySelector(".ch-sw").title = t("ch." + id) + (on ? " \u00b7 " + t("rec.badge") : "");
+    });
+    var hint = $("rec-hint");
+    hint.hidden = !prefs.rec;
+    if (prefs.rec) hint.textContent = r && r.known ? t("rec.hint", { mb: Math.max(1, Math.round(bytes / 1e6)) }) : t("rec.none");
+    $("rec-credits").hidden = !(r && r.list.length);
+  }
+  function setRec(on) {
+    prefs.rec = on ? 1 : 0;
+    savePrefs();
+    try { if (eng && typeof eng.setRec === "function") eng.setRec(!!on); } catch (e) {}
+    renderRec();
+  }
+  function recCredits() {
+    var r = recState();
+    if (!r || !r.list.length) return;
+    var dlg = makeDialog("mx-rec");
+    dlg.appendChild(el("div", "dlg-title", t("rec.title")));
+    dlg.appendChild(el("p", "dlg-sub", t("rec.text")));
+    var ul = el("ul", "rec-list");
+    r.list.slice().sort(function (a, b) { return t("ch." + a.id).localeCompare(t("ch." + b.id), LANG); }).forEach(function (x) {
+      var li = el("li");
+      li.appendChild(el("strong", "", t("ch." + x.id)));
+      li.appendChild(el("span", "", " \u00b7 " + x.title + (x.by ? " \u00b7 " + t("rec.by", { by: x.by }) : "") + " \u00b7 " + x.lic + " "));
+      var a = el("a", "", t("rec.open"));
+      a.href = x.src; a.target = "_blank"; a.rel = "noopener noreferrer";
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    dlg.appendChild(ul);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("rec.close"), "primary", function () { dlg.close(); }));
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
   }
 
   function renderChannels() {
@@ -1195,6 +1263,8 @@
     });
     $("br-go").addEventListener("click", function () { if (br.t0) breatheStop(); else breatheStart(); });
     $("br-cue").addEventListener("change", function () { prefs.brCue = $("br-cue").checked ? 1 : 0; savePrefs(); });
+    $("rec-on").addEventListener("change", function () { setRec($("rec-on").checked); });
+    $("rec-credits").addEventListener("click", recCredits);
     $("br-cue-l").textContent = t("br.cue");
     $("br-hint").textContent = t("br.hint");
   }
@@ -1520,7 +1590,9 @@
         if (st.tone) prefs.tone = normTone(st.tone);
         savePrefs();
       }
+      try { if (typeof eng.setRec === "function" && prefs.rec) eng.setRec(true); } catch (e) {}
       renderAll();
+      renderRec();
       try {
         if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") {
           var pending = window.parent.__orosTakeTarget("mixer");
