@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.65.00: Dashboard: weekly review card</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.65.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: weekly review card.&lt;/b&gt; A new Work card shows the newest weekly review of all your projects, read from the shared office folder, with a button that opens all the reviews. In the Village it sits in the town hall.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.64.00: orOS for Android: notifications with orOS closed</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.64.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.45.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: post office, town hall, shared notebook and repeated asks.&lt;/b&gt; Post office shows every project's inbox with what is new and in progress, and lets you write to one after a preview. Town hall shows this week's work, the next 7 days, your load against your hours, the announcements calendar with clash days and the shared rules. Shared notebook shows the office notebook as cards. Repeated asks proposes a standing rule when the same ask comes again.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.44.01: Studio: NULL JSFX 4.8</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio: NULL JSFX 4.8.&lt;/b&gt; Studio's effects follow NULL JSFX 4.8, with the new offline render runtime and NULL Changes.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

@@ -17296,3 +17296,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-31 — orOS 11.64.00 — GATE-PHONE GP-3: the phone's notifications from the hidden orOS (#1757)
 - **Changes:** GATE-PHONE GP-3: one hidden orOS for both uses (`gate`, `notify`; bridge on/off carry `what`, an off without it stops both and erases everything), notifications.js sends notices to `/__oros/notify` as GET (never to the web server, private apps without text or link), Android `GateHostService` + `GateHostReceiver` channel `gate-host-note` (VISIBILITY_PRIVATE, skipped while orOS is on screen or when `Reminders.rings`), gate.js notifications-only page adopts the sign-in and stops under Sensitive work. Tests `gate-host.test.js`, `gate-phone.test.js` GP-3.
 - **Not tested:** a real Android phone (the APK builds in CI), Safari, Dropbox.
+
+### 2026-12-31 — orOS 11.65.00 — Dashboard: weekly review card (WREV-1, BR-TODAY-100) (#1758)
+- **Changes:** WREV-1 BR-TODAY-100: card `review` reads `Claude/Κοινό/shared/office/weekly-review.md` read-only (≤ every 10 min, memory only, skip > 1 MB), shows the newest `## YYYY-MM-DD review` block (≤ 40 lines, textContent), hidden when there is none; joins saved layouts once (`oros-today-office-cards-5`); Village town hall. Test `tests/today-office.test.js` WREV-1.
+- **Not tested:** the real file (from 2027-01-10), a real phone, Safari.
