@@ -65,7 +65,12 @@ it). `GateHostService` (foreground service, type specialUse, process
 `orOSGateHost/1` and answers `/__oros/gate-host` as orOS Portable's
 launcher does. Off (the switch or the notification's Stop) erases its
 WebView folder, the sealed sign-in and the key. The orOS app only, Android
-9+; single apps remove all of it. OROS_BIBLE.md Part VI "GATE-PHONE".
+9+; single apps remove all of it. GP-2: `GateHostReceiver` starts it again
+after a reboot or an update and checks every 15 minutes that it still
+answers (10 quiet minutes: started again, or a notification "orOS Gate
+stopped" asks for a tap); `intent://battery#Intent;scheme=oros-gate`
+asks Android to let the app run without battery limits.
+OROS_BIBLE.md Part VI "GATE-PHONE".
 
 ## Files nearby (ΑΥΤ-7 NEAR-A)
 

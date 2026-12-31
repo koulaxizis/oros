@@ -71,7 +71,7 @@ test("GATE-PHONE phone.js: no switch from an app that never said gh, nor from a 
 test("GATE-PHONE phone.js: on = want with n, the app's link in the tap, then the sign-in with the same n", async () => {
   const { root, P, sent, fromApp } = boot();
   fromApp({ t: "state", gh: { can: true, on: false, running: false } });
-  assert.deepEqual(JSON.parse(JSON.stringify(P.gateHost.info())), { can: true, on: false, running: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(P.gateHost.info())), { can: true, on: false, running: false, seen: 0, batt: false });
   const done = P.gateHost.set(true);
   const want = sent.find((m) => m.t === "gate-host" && m.op === "want");
   assert.ok(want && /^[0-9a-f]{32}$/.test(want.n), "announced before the link");
@@ -83,7 +83,7 @@ test("GATE-PHONE phone.js: on = want with n, the app's link in the tap, then the
   assert.equal(on.b.pw, "a long test phrase");
   assert.ok(on.seq > 0);
   fromApp({ t: "state", gh: { can: true, on: true, running: false } });
-  assert.deepEqual(JSON.parse(JSON.stringify(await done)), { can: true, on: true, running: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(await done)), { can: true, on: true, running: false, seen: 0, batt: false });
 });
 
 test("GATE-PHONE phone.js: off; no answer resolves null; no sync = gh-nosync, nothing sent", async () => {
@@ -165,6 +165,53 @@ test("GATE-PHONE manifest: the orOS app only; strings EN + EL", () => {
   }
   const core = read("settings", "core.js");
   for (const k of ["gt.host.phone", "gt.host.phone.hint", "gt.host.phone.running", "gt.host.phone.starting", "gt.host.phone.off", "gt.host.phone.nosync", "gt.host.phone.fail"]) {
+    assert.equal(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
+  }
+});
+
+// GP-2 (endurance): back after boot and updates, a 15-minute check that
+// starts it again or asks with a notification, Android's battery question.
+test("GATE-PHONE GP-2 phone.js: seen and batt in the state; the battery question only while on and limited", () => {
+  const { root, P, fromApp } = boot();
+  fromApp({ t: "state", gh: { can: true, on: true, running: true, seen: 1767182400000, batt: false } });
+  assert.deepEqual(JSON.parse(JSON.stringify(P.gateHost.info())), { can: true, on: true, running: true, seen: 1767182400000, batt: false });
+  assert.equal(P.gateHost.battery(), true);
+  assert.equal(root.location.href, "intent://battery#Intent;scheme=oros-gate;package=online.useoros.twa;end");
+  root.location.href = "";
+  fromApp({ t: "state", gh: { can: true, on: true, running: true, seen: "x", batt: true } });
+  assert.equal(P.gateHost.info().seen, 0, "a bad seen is no time");
+  assert.equal(P.gateHost.battery(), false, "already without limits");
+  fromApp({ t: "state", gh: { can: true, on: false, batt: false } });
+  assert.equal(P.gateHost.battery(), false, "not while off");
+  assert.equal(root.location.href, "");
+});
+
+test("GATE-PHONE GP-2 Android: boot, the 15-minute check, the stopped notice, the battery question", () => {
+  const rc = read(...JAVA, "GateHostReceiver.java"), gh = read(...JAVA, "GateHost.java"), act = read(...JAVA, "GateHostActivity.java");
+  const svc = read(...JAVA, "GateHostService.java"), app = read(...JAVA, "OrosApp.java"), gen = read("android", "tools", "gen.js");
+  assert.match(rc, /ACTION_BOOT_COMPLETED[\s\S]{0,80}ACTION_MY_PACKAGE_REPLACED/);
+  assert.match(rc, /if \(!GateHost\.state\(c\)\.optBoolean\("on"\)\) \{ disarm\(c\); return; \}/, "nothing runs while off");
+  assert.match(rc, /EVERY = 15 \* 60_000L/);
+  assert.match(rc, /STALE = 10 \* 60_000L/);
+  assert.match(rc, /catch \(RuntimeException e\) \{[^\n]*\n\s*warn\(c\)/, "a refused start asks for a tap");
+  assert.match(rc, /PendingIntent\.getForegroundService/);
+  assert.match(gh, /GateHostReceiver\.arm\(c\)/);
+  assert.match(gh, /GateHostReceiver\.disarm\(c\)/);
+  assert.match(gh, /isIgnoringBatteryOptimizations/);
+  assert.match(act, /"battery"\.equals\(d\.getHost\(\)\)/);
+  assert.match(act, /GateHost\.state\(this\)\.optBoolean\("on"\) && !GateHost\.battFree\(this\)/, "only while on");
+  assert.match(svc, /getBooleanExtra\("reload", false\) && GateHost\.stale\(this, GateHostReceiver\.STALE\)/);
+  assert.match(app, /GateHostReceiver\.arm\(this\)/);
+  assert.match(gen, /<receiver android:name="\.GateHostReceiver" android:exported="false">/);
+  assert.match(gen, /REQUEST_IGNORE_BATTERY_OPTIMIZATIONS/);
+  assert.match(gen, /\["receiver", "\.GateHostReceiver"\]\]/);
+  assert.match(gen, /REMOVE_PERMS = \[[^\]]*"REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/);
+  for (const v of ["values", "values-el"]) {
+    const s = read("android", "app", "src", "main", "res", v, "strings.xml");
+    for (const k of ["channel_gate_host_warn", "gh_stopped", "gh_stopped_text"]) assert.match(s, new RegExp('name="' + k + '"'), v + " " + k);
+  }
+  const core = read("settings", "core.js");
+  for (const k of ["gt.host.phone.seen", "gt.host.phone.quiet", "gt.host.phone.batt", "gt.host.phone.batt.hint"]) {
     assert.equal(core.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
   }
 });

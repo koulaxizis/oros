@@ -109,7 +109,7 @@
 //               {t:"done"|"error", what:"clip", seq, op}  (v14: the copy
 //                 was made or cleared; state and af-state carry clip:true
 //                 when the app knows how)
-//               state carries gh: {can, on, running} (v16, GATE-PHONE:
+//               state carries gh: {can, on, running, seen, batt} (v16, GATE-PHONE:
 //                 can = this app keeps a hidden orOS for the Gate)
 // v13 (PW-AF6): in the orOS app with orOS Passwords installed, af-keys
 // are orOS Passwords' keys and af carries via:"pass": the orOS app hands
@@ -1493,7 +1493,8 @@
   // Off by default; never under Sensitive work (turned off at once).
   function ghState(g) {
     if (!g || typeof g !== "object" || g.can !== true) return null;
-    return { can: true, on: g.on === true, running: g.running === true };
+    var seen = typeof g.seen === "number" && isFinite(g.seen) && g.seen > 0 ? g.seen : 0;
+    return { can: true, on: g.on === true, running: g.running === true, seen: seen, batt: g.batt === true };   // GP-2: last asked, no battery limits
   }
   var ghWait = [], ghHooked = false;
   function ghSettle() {
@@ -2144,7 +2145,13 @@
     // (sync is not connected and unlocked here: nothing to hand over).
     gateHost: {
       info: function () { return appState && appState.gh || null; },
-      set: function (on) { return ghSet(!!on); }
+      set: function (on) { return ghSet(!!on); },
+      // GP-2: Android's own "no battery limits" question; must run inside a tap
+      battery: function () {
+        if (!port || !appState || !appState.gh || !appState.gh.on || appState.gh.batt) return false;
+        try { root.location.href = "intent://battery#Intent;scheme=oros-gate;package=online.useoros.twa;end"; } catch (e) { return false; }
+        return true;
+      }
     },
     // PW-K6 (v15): read a contactless card (number, "MM/YY", name if the
     // chip has one) in the orOS app or orOS Passwords. nfc() = "ok" |

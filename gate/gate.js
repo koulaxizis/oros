@@ -7291,7 +7291,7 @@
   // it everywhere. One notice for all of them ("N approvals are waiting"),
   // replaced, not stacked, at most once per 15 minutes.
   var preCf = "", preFd = 0, preEd = 0, wqPre = {}, FOLDER_ASKS_D = ["claude_folders_request", "local_folders_request"];
-  var WQ = { list: [], rows: {}, at: 0 }, wqNoteId = "", wqNoteAt = 0, wqNoteN = 0, WQ_GAP = 15 * 60000;
+  var WQ = { list: [], rows: {}, at: 0 }, wqNoteId = "", wqNoteKey = "";
   function wqKind(x) {
     if (!isObj(x) || typeof x.n !== "string") return "";
     if (FOLDER_ASKS_D.indexOf(x.n) >= 0) return "folder";
@@ -7346,17 +7346,27 @@
       try { root.dispatchEvent(new CustomEvent("oros-gate-waiting", { detail: WQ.list.length })); } catch (e) {}
     });
   }
+  // ASK-NOTE (Chris 2026-12-31): one notice per waiting question, ever.
+  // The key is the newest waiting question's id, the same on every device
+  // and after a reload, so the inbox's own dedup stops a repeat (the old
+  // key changed every 15 minutes and lived only in this page: an orOS
+  // reconnecting in the background posted the same notice again and
+  // again). A newer question gets its own notice; older ones, and all of
+  // them once nothing waits, are marked read.
   function waitingNotice() {
-    var N = root.orosNotifs, n = WQ.list.length, now = Date.now();
+    var N = root.orosNotifs, n = WQ.list.length;
     if (!N || typeof N.emit !== "function") return;
-    var drop = function () { if (wqNoteId && typeof N.markAsRead === "function") { try { N.markAsRead(wqNoteId); } catch (e) {} } wqNoteId = ""; };
-    if (!n) { drop(); wqNoteN = 0; return; }
-    if (n <= wqNoteN && wqNoteId) { wqNoteN = n; return; }       // nothing new
-    if (wqNoteId && now - wqNoteAt < WQ_GAP) return;               // at most one per 15 minutes
-    drop();
-    var id = N.emit({ ns: "system", key: "gate-wait:" + Math.floor(now / WQ_GAP), type: "gate-ask",
+    var last = null;
+    WQ.list.forEach(function (it) { if (!last || it.asked > last.asked || (it.asked === last.asked && it.id > last.id)) last = it; });
+    var key = last ? "gate-wait:" + last.id : "";
+    if (typeof N.keyed === "function") {
+      N.keyed("system", "gate-wait:").forEach(function (it) { if (!it.readAt && it.dedupKey !== "system:" + key && typeof N.markAsRead === "function") { try { N.markAsRead(it.id); } catch (e) {} } });
+    } else if (wqNoteId && wqNoteKey !== key && typeof N.markAsRead === "function") { try { N.markAsRead(wqNoteId); } catch (e) {} wqNoteId = ""; }
+    if (!n || key === wqNoteKey) return;
+    var id = N.emit({ ns: "system", key: key, type: "gate-ask",
       title: n === 1 ? tr("gate.wait.note1") : tr("gate.wait.note").replace("{n}", String(n)), body: tr("gate.wait.body"), deepLink: "gate:asks", ttlDays: 14 });
-    if (id) { wqNoteId = id; wqNoteAt = now; wqNoteN = n; }
+    wqNoteKey = key;                                 // emitted now, or already in the inbox (dedup)
+    if (id) wqNoteId = id;
   }
   // ids answered yes (true) or no (false) → Promise<[ids handled]>, with
   // .why = { held, elsewhere, busy, later: how many still wait, and why }.
@@ -7664,7 +7674,7 @@
     return P && P.gateHost && typeof P.gateHost.info === "function" ? P.gateHost : null;
   }
   function phoneHostState(g) {
-    return g && g.can ? { can: true, on: !!g.on, running: !!g.running, tray: false, bg: true, phone: true } : null;
+    return g && g.can ? { can: true, on: !!g.on, running: !!g.running, tray: false, bg: true, phone: true, seen: g.seen || 0, batt: !!g.batt } : null;
   }
   // → Promise of { can, on, running, tray } from this computer's orOS
   // Portable / orOS USB, or null where it has none (a web browser).
@@ -8919,7 +8929,8 @@
       att: function (args) { return mailAttGet(args, ["mail"], true); }
     },
     // GATE-HOST: this computer's background Gate (orOS Portable / USB)
-    host: { state: function () { return hostState(); }, set: function (on) { return hostSet(on); }, active: function () { return HOST.ok; } },
+    host: { state: function () { return hostState(); }, set: function (on) { return hostSet(on); }, active: function () { return HOST.ok; },
+      battery: function () { var ph = phoneGh(); return !!(ph && typeof ph.battery === "function" && ph.battery()); } },   // GATE-PHONE GP-2
     log: function () { var l = readJSON(LOG_KEY); return Array.isArray(l) ? l.slice().reverse() : []; },
     clearLog: function () { try { localStorage.removeItem(LOG_KEY); } catch (e) {} changed(); },
     onChange: function (fn) {

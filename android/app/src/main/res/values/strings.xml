@@ -90,6 +90,9 @@
     <string name="gh_running">orOS Gate is open</string>
     <string name="gh_running_text">Claude can reach your orOS while it is closed. Tap Stop to turn it off and erase what it kept.</string>
     <string name="gh_stop">Stop</string>
+    <string name="channel_gate_host_warn">orOS Gate stopped</string>
+    <string name="gh_stopped">orOS Gate stopped</string>
+    <string name="gh_stopped_text">Android stopped the background orOS, so Claude\'s changes wait. Tap to start it again. To keep it going, allow the orOS app to run in the background in Android\'s battery settings.</string>
     <string name="nfc_title">Read the card</string>
     <string name="nfc_hold">Hold the card flat against the back of the phone and keep it there. Only its number and expiry date are read; nothing is paid.</string>
     <string name="nfc_reading">Reading… keep the card still.</string>

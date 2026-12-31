@@ -9,6 +9,22 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.62.01: orOS Gate: μία ειδοποίηση για κάθε έγκριση σε αναμονή</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.62.01</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate: μία ειδοποίηση για κάθε έγκριση σε αναμονή.&lt;/b&gt; Η ειδοποίηση ότι ο Claude περιμένει την έγκρισή σου έρχεται μία φορά για κάθε ερώτηση, σε κάθε συσκευή, αντί να ξανάρχεται κάθε λίγα λεπτά.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.62.01: orOS Gate: μία ειδοποίηση για κάθε έγκριση σε αναμονή: Η ειδοποίηση ότι ο Claude περιμένει την έγκρισή σου έρχεται μία φορά για κάθε ερώτηση, σε κάθε συσκευή, αντί να ξανάρχεται κάθε λίγα λεπτά. https://useoros.online</kx:summary>
+    </item>
+    <item>
+      <title>orOS 11.62.00: Η πύλη orOS στο κινητό σου δεν σταματά</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.62.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Η πύλη orOS στο κινητό σου δεν σταματά.&lt;/b&gt; Το orOS του παρασκηνίου στην εφαρμογή orOS για Android ξεκινά ξανά μόνο του όταν το κινητό επανεκκινηθεί ή η εφαρμογή ενημερωθεί, και η εφαρμογή ελέγχει κάθε 15 λεπτά ότι απαντά ακόμα. Οι Ρυθμίσεις δείχνουν πότε απάντησε τελευταία φορά, σε προειδοποιούν μετά από 10 λεπτά σιωπής, και το &lt;code&gt;Να τρέχει στο παρασκήνιο&lt;/code&gt; ζητά από το Android να μην το περιορίζει για την μπαταρία.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.62.00: Η πύλη orOS στο κινητό σου δεν σταματά: Το orOS του παρασκηνίου στην εφαρμογή orOS για Android ξεκινά ξανά μόνο του όταν το κινητό επανεκκινηθεί ή η εφαρμογή ενημερωθεί, και η εφαρμογή ελέγχει κάθε 15 λεπτά ότι απαντά ακόμα. https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.61.01: Αρχεία: το μενού του δεξιού κλικ ανοίγει ξανά</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.61.01</guid>
@@ -231,22 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Βοηθός: η αφαίρεση του μοντέλου της συσκευής δουλεύει.&lt;/b&gt; Το &lt;code&gt;Αφαίρεση από αυτή τη συσκευή&lt;/code&gt; στις ρυθμίσεις του Βοηθού αφαιρεί πλέον οριστικά το μοντέλο του browser. Πριν, ο χώρος ελευθερωνόταν, αλλά ένα μικρό αρχείο που έμενε πίσω έκανε τις ρυθμίσεις να δείχνουν το μοντέλο ξανά κατεβασμένο και έτοιμο. Αν ήταν ο επιλεγμένος σου βοηθός, τη θέση του παίρνει η πρώτη online υπηρεσία που έχεις ρυθμίσει με κλειδί.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.43.02: Βοηθός: η αφαίρεση του μοντέλου της συσκευής δουλεύει: Το «Αφαίρεση από αυτή τη συσκευή» στις ρυθμίσεις του Βοηθού αφαιρεί πλέον οριστικά το μοντέλο του browser. Πριν, ο χώρος ελευθερωνόταν, αλλά ένα μικρό αρχείο που έμενε πίσω έκανε τις… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.43.01: Ελληνικά παντού, και για τους αναγνώστες οθόνης</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.43.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ελληνικά παντού, και για τους αναγνώστες οθόνης.&lt;/b&gt; Κάθε εφαρμογή λέει πλέον στον browser σε ποια γλώσσα εμφανίζεται, οπότε ο αναγνώστης οθόνης διαβάζει τα ελληνικά με ελληνική φωνή (τα Ώρα, Αρχεία, Καιρός, Αποθήκη, Σελιδοδείκτες, Pet World και Τηλεόραση έλεγαν πριν αγγλικά). Τα πεδία των κλειδιών σύνδεσης έχουν ελληνικά ονόματα (π.χ. «Κλειδί API (API key)») και ο ελληνικός οδηγός των Σελιδοδεικτών δείχνει τον διακομιστή αναμετάδοσης στις Ρυθμίσεις.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.43.01: Ελληνικά παντού, και για τους αναγνώστες οθόνης: Κάθε εφαρμογή λέει πλέον στον browser σε ποια γλώσσα εμφανίζεται, οπότε ο αναγνώστης οθόνης διαβάζει τα ελληνικά με ελληνική φωνή (τα Ώρα, Αρχεία, Καιρός, Αποθήκη, Σελιδοδείκτες, Pet World… https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.43.00: orOS Gate: οι αλλαγές ετικετών σε περιμένουν</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.43.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate: οι αλλαγές ετικετών σε περιμένουν.&lt;/b&gt; Όταν ο Claude ζητά να βάλει ετικέτες και δεν απαντάς αμέσως, η αλλαγή περιμένει στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες › orOS Gate › Εγκρίσεις σε αναμονή › Ετικέτες, αντί να χάνεται. Ο Claude μαθαίνει ότι περιμένει την Έγκρισή σου, όχι ότι θα σβηστεί κάτι. Η Έγκριση βάζει μόνο τις ετικέτες που ζήτησε ο Claude.&lt;/li&gt;&lt;li&gt;&lt;b&gt;orOS Gate: σταθερότερα refs.&lt;/b&gt; Ένα στοιχείο κρατά το ίδιο ref κάθε φορά που ο Claude διαβάζει τη σύνοψη μιας εφαρμογής, ώστε οι επόμενες αλλαγές του να το βρίσκουν. Οι μεγάλες λίστες (π.χ. όλες οι σελίδες των Σημειώσεων) έρχονται ανά 200.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.43.00: orOS Gate: οι αλλαγές ετικετών σε περιμένουν. orOS Gate: σταθερότερα refs: Ένα στοιχείο κρατά το ίδιο ref κάθε φορά που ο Claude διαβάζει τη σύνοψη μιας εφαρμογής, ώστε οι επόμενες αλλαγές του να το βρίσκουν. Οι μεγάλες λίστες (π.χ. https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
