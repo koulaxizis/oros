@@ -378,3 +378,31 @@ test("M4: opened at a target, the app plays it; Time plays a mix during focus", 
   assert.match(eng, /o\.until < Date\.now\(\) \+ 720 \* 60000/);
   assert.equal(h.cue("in", 40), false);                    // no audio here: answers, never throws
 });
+
+test("M2: recordings come only from Commons, CC0 or public domain, for a known sound", () => {
+  const h = fakeHost().__orosMixerHost;
+  const ok = { id: "rain", file: "rain.mp3", bytes: 500000, lic: "CC0 1.0", by: "Someone", title: "Rain on leaves",
+               src: "https://commons.wikimedia.org/wiki/File:Rain_on_leaves.ogg", g: 1.2 };
+  assert.deepEqual(h.recClean(ok), ok);
+  assert.equal(h.recClean(Object.assign({}, ok, { id: "nope" })), null);
+  assert.equal(h.recClean(Object.assign({}, ok, { file: "../x.mp3" })), null);
+  assert.equal(h.recClean(Object.assign({}, ok, { lic: "CC BY-SA 4.0" })), null);
+  assert.equal(h.recClean(Object.assign({}, ok, { src: "https://example.com/File:x" })), null);
+  assert.equal(h.recClean(Object.assign({}, ok, { bytes: 7e6 })), null);
+  assert.equal(h.recClean(Object.assign({}, ok, { g: 9 })).g, 1);
+  assert.equal(h.recClean(Object.assign({}, ok, { lic: "Public domain" })).lic, "Public domain");
+  const info = h.recInfo();
+  assert.equal(info.on, false);
+  assert.deepEqual(info.list, []);
+  // the synthesis stays the fallback: a recording replaces it only once decoded
+  assert.match(eng, /function recWant\(id\) \{ return !!\(rec\.on && rec\.bufs\[id\]\); \}/);
+  assert.match(eng, /live\[id\]\.rec !== recWant\(id\)/);
+  assert.match(eng, /caches\.open\("oros-sounds"\)/);
+  // the app keeps the choice on this device and shows credits through the DOM only
+  assert.match(src, /rec: p\.rec === 1 \? 1 : 0/);
+  const cr = src.slice(src.indexOf("function recCredits"), src.indexOf("function renderChannels"));
+  assert.doesNotMatch(cr, /innerHTML/);
+  assert.match(cr, /rel = "noopener noreferrer"/);
+  ["rec.on", "rec.credits", "rec.hint", "rec.none", "rec.title", "rec.text", "rec.by", "rec.open", "rec.close", "rec.badge"].forEach((k) =>
+    assert.equal(src.split('"' + k + '": "').length, 3, k));
+});

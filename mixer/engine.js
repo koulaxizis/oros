@@ -1240,18 +1240,107 @@
     master.gain.setTargetAtTime(playing ? masterTarget() : 0, ctx.currentTime, tc || 0.15);
   }
 
-  function chanTarget(id) { return levelGain(cur.mix.ch[id].v); }
+  function chanTarget(id) { return levelGain(cur.mix.ch[id].v) * (live[id] && live[id].rec ? live[id].rg : 1); }
+
+  // ---------- M2: recorded sounds (oros-sounds ambient/, CC0 / public domain) ----------
+  // Device-local choice (oros-mixer-prefs.rec). A sound with a recording
+  // plays it as a loop instead of its synthesis; the file is fetched the
+  // first time that sound plays with recordings on, kept in the Cache
+  // Storage "oros-sounds" (kept by sw.js across releases), then plays
+  // offline. Until it is ready, or if it cannot come, the synthesis plays.
+  var REC_BASE = "https://koulaxizis.github.io/oros-sounds/ambient/";
+  var REC_MAX = 6e6;
+  var rec = { on: false, index: null, idx: null, bufs: {}, busy: {}, bad: {} };
+  function recCache() {
+    try { return w.caches ? w.caches.open("oros-sounds") : Promise.resolve(null); } catch (e) { return Promise.resolve(null); }
+  }
+  function recFile(url, fresh) {
+    return recCache().catch(function () { return null; }).then(function (c) {
+      var net = function () {
+        return w.fetch(url, { cache: "no-cache", credentials: "omit" }).then(function (r) {
+          if (!r.ok) throw new Error("http " + r.status);
+          if (c) c.put(url, r.clone()).catch(function () {});
+          return r;
+        });
+      };
+      if (!c) return net();
+      return c.match(url).then(function (hit) {
+        if (hit && !fresh) return hit;
+        return hit ? net().catch(function () { return hit; }) : net();
+      });
+    });
+  }
+  // One entry of ambient/index.json, or null.
+  function recClean(x) {
+    if (!x || typeof x !== "object" || CHANNELS.indexOf(x.id) < 0) return null;
+    if (typeof x.file !== "string" || !/^[a-z0-9][a-z0-9-]{0,39}\.(mp3|m4a)$/.test(x.file)) return null;
+    if (!(x.bytes > 0 && x.bytes <= REC_MAX)) return null;
+    var src = typeof x.src === "string" && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^\s<>"]{1,250}$/.test(x.src) ? x.src : "";
+    var lic = typeof x.lic === "string" ? x.lic.slice(0, 40) : "";
+    if (!src || !/^(CC0 1\.0|Public domain)$/.test(lic)) return null;
+    return { id: x.id, file: x.file, bytes: Math.floor(x.bytes), lic: lic, src: src,
+             by: typeof x.by === "string" ? x.by.slice(0, 120) : "", title: typeof x.title === "string" ? x.title.slice(0, 120) : "",
+             g: typeof x.g === "number" && x.g > 0 && x.g <= 4 ? x.g : 1 };
+  }
+  function recLoadIndex() {
+    if (rec.idx) return rec.idx;
+    rec.idx = recFile(REC_BASE + "index.json", true).then(function (r) { return r.json(); }).then(function (d) {
+      var o = {};
+      ((d && Array.isArray(d.sounds)) ? d.sounds : []).forEach(function (x) { var c = recClean(x); if (c && !o[c.id]) o[c.id] = c; });
+      rec.index = o;
+      emit("rec");
+      return o;
+    }, function () { rec.idx = null; return null; });
+    return rec.idx;
+  }
+  function recWant(id) { return !!(rec.on && rec.bufs[id]); }
+  // Fetch and decode the recording of a sound that is on (once).
+  function recFetch(id) {
+    if (!rec.on || rec.bufs[id] || rec.busy[id] || rec.bad[id] || !ctx) return;
+    rec.busy[id] = 1;
+    recLoadIndex().then(function (ix) {
+      var e = ix && ix[id];
+      if (!e) return null;
+      return recFile(REC_BASE + e.file, false).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+        if (ab.byteLength > REC_MAX) throw new Error("too big");
+        return new Promise(function (ok, no) { ctx.decodeAudioData(ab, ok, no); });
+      }).then(function (buf) {
+        rec.bufs[id] = buf;
+        emit("rec");
+        syncChannels();                              // the synthesis gives way to the recording
+      });
+    }).catch(function (e) {
+      rec.bad[id] = 1;                               // this session keeps the synthesis
+      try { console.warn("[orOS] mixer recording " + id + ": " + (e && e.message || e)); } catch (x) {}
+    }).then(function () { delete rec.busy[id]; });
+  }
+  function recPrefOn() {
+    try { var p = JSON.parse(w.localStorage.getItem("oros-mixer-prefs") || "null"); return !!(p && p.rec === 1); } catch (e) { return false; }
+  }
+  // A recording as a channel: a loop from a random point, nothing to tick.
+  function recInstance(ctx, out, buf) {
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(out);
+    src.start(ctx.currentTime + 0.02, Math.random() * Math.max(0, buf.duration - 1));
+    return { tick: function () {}, stop: function (at) { try { src.stop(at); } catch (e) {} } };
+  }
 
   function startChannel(id) {
     var g = ctx.createGain();
     g.gain.value = 0;
     g.connect(master);
-    var inst = BUILD[id](ctx, g, Math.random, { nc: cur.mix.nc });
+    var r = recWant(id);
+    var inst = r ? recInstance(ctx, g, rec.bufs[id]) : BUILD[id](ctx, g, Math.random, { nc: cur.mix.nc });
+    inst.rec = r;
+    inst.rg = r && rec.index && rec.index[id] ? rec.index[id].g : 1;
     inst.out = g;
     inst.until = ctx.currentTime;
     inst.nc = cur.mix.nc;
     live[id] = inst;
     g.gain.setTargetAtTime(chanTarget(id), ctx.currentTime, 0.25);
+    if (rec.on && !r) recFetch(id);
     inst.tick(inst.until, ctx.currentTime + 0.4);
     inst.until = ctx.currentTime + 0.4;
   }
@@ -1329,6 +1418,7 @@
     CHANNELS.forEach(function (id) {
       var on = cur.mix.ch[id].o === 1 && cur.mix.ch[id].v > 0;
       if (on && live[id] && id === "noise" && live[id].nc !== cur.mix.nc) stopChannel(id);
+      if (on && live[id] && live[id].rec !== recWant(id)) stopChannel(id);   // M2: recording ⇄ synthesis
       if (on && !live[id]) startChannel(id);
       else if (!on && live[id]) stopChannel(id);
       else if (on) live[id].out.gain.setTargetAtTime(chanTarget(id), ctx.currentTime, 0.15);
@@ -1379,6 +1469,7 @@
       cur.timer = 0;
     } else if (cur.timer && !endAt) endAt = Date.now() + cur.timer * 60000;
     by = o && typeof o.by === "string" ? o.by.slice(0, 20) : "";
+    rec.on = o && typeof o.rec === "boolean" ? o.rec : recPrefOn();   // M2: the app says it; others go by its prefs
     syncChannels();
     applyMaster(0.6);                                // M3: about 2 s fade in
     w.clearInterval(schedTimer);
@@ -1446,6 +1537,20 @@
       return true;
     },
     stop: function () { pause(); active = false; emit("change"); },
+    // M2: recordings on or off (the app also keeps it in its prefs).
+    setRec: function (on) {
+      rec.on = !!on;
+      if (rec.on) { rec.bad = {}; recLoadIndex(); }
+      syncChannels();
+      emit("rec");
+    },
+    // M2: what recordings exist and which are ready (plain JSON).
+    recInfo: function () {
+      if (rec.on && !rec.index) recLoadIndex();
+      var ix = rec.index || {}, list = Object.keys(ix).map(function (k) { var e = ix[k]; return { id: e.id, bytes: e.bytes, lic: e.lic, src: e.src, by: e.by, title: e.title }; });
+      return { on: rec.on, known: !!rec.index, list: list, ready: Object.keys(rec.bufs), busy: Object.keys(rec.busy) };
+    },
+    recClean: recClean,
     update: function (o) {
       take(o);
       if (o && (o.mix || o.tone)) {

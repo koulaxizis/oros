@@ -487,3 +487,10 @@ dialog.mm-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
 }
 
 [hidden] { display: none !important; }
+
+/* M2: real recordings */
+.rec-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 2px 0 8px; }
+.ch.rec .ch-sw::after { content: ""; position: absolute; top: 6px; left: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.rec-list { list-style: none; margin: 0 0 12px; padding: 0; max-height: 50vh; overflow: auto; font-size: 13px; line-height: 1.45; }
+.rec-list li { padding: 6px 0; border-bottom: 1px solid var(--border, rgba(127,127,127,.25)); overflow-wrap: anywhere; }
+.rec-list a { color: var(--accent); }

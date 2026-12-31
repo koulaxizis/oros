@@ -17,6 +17,9 @@ The bar at the top has the play/pause button, the name of what's playing, the `V
 - `Ready mixes` has eleven starting points: `Rainy night`, `Café`, `Forest`, `Seaside`, `Storm`, `Focus`, `Greek summer`, `Mountain village`, `Snowed-in cabin`, `Study` and `Night flight`. Tap one to load and play it, then adjust it as you wish.
 - `Through the day` (after them) lets the hour choose: `Forest` in the morning (6:00–12:00), `Café` in the afternoon (until 17:00), `Seaside` in the evening (until 21:00) and `Rainy night` at night, changing by itself while it plays. Touch a sound, a slider or another mix and the mix is yours again.
 
+## Real recordings
+Under the search box, tick `Real recordings where there are some`. Sounds with a real field recording then show a small dot, and play the recording instead of the synthesized sound. Each recording downloads once, the first time that sound plays with the box ticked, and then plays offline; until it has arrived, or if it can't, the synthesized sound plays. The choice stays on this device. The recordings come from Wikimedia Commons, each free for any use (CC0 or public domain); `Recording credits` lists who recorded each one, with a link to its page.
+
 ## Random mix
 `Random mix`, the first of the `Ready mixes`, plays two to four sounds from different groups at gentle levels. Press it again for another one, or press [[R]].
 
