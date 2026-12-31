@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.64.00: orOS για Android: ειδοποιήσεις με κλειστό το orOS</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.64.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS για Android: ειδοποιήσεις με κλειστό το orOS.&lt;/b&gt; Οι Ρυθμίσεις › Ειδοποιήσεις έχουν «Ειδοποιήσεις με κλειστό το orOS (αυτό το κινητό)» (κλειστό από προεπιλογή): οι ειδοποιήσεις του orOS (Αυτοματισμοί, ρουτίνες, υπενθυμίσεις των εφαρμογών) φτάνουν στις ειδοποιήσεις του κινητού ενώ το orOS είναι κλειστό. Η ειδοποίηση μιας ιδιωτικής εφαρμογής δεν δείχνει κείμενο.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.64.00: orOS για Android: ειδοποιήσεις με κλειστό το orOS: Οι Ρυθμίσεις › Ειδοποιήσεις έχουν «Ειδοποιήσεις με κλειστό το orOS (αυτό το κινητό)» (κλειστό από προεπιλογή): οι ειδοποιήσεις του orOS (Αυτοματισμοί, ρουτίνες, υπενθυμίσεις των εφαρμογών)… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.63.00: Χωρίς AI σημαίνει πλέον χωρίς AI παντού</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.63.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio: NULL JSFX 4.8.&lt;/b&gt; Τα εφέ του Studio ακολουθούν το NULL JSFX 4.8, με το νέο runtime απόδοσης εκτός σύνδεσης και το NULL Changes.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.44.01: Studio: NULL JSFX 4.8: Τα εφέ του Studio ακολουθούν το NULL JSFX 4.8, με το νέο runtime απόδοσης εκτός σύνδεσης και το NULL Changes. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.44.00: Πίνακας: οι κάρτες γραφείου του Χωριού</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.44.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: οι κάρτες γραφείου του Χωριού.&lt;/b&gt; Επισκόπηση projects με τις λεπτομέρειες κάθε project, μία ουρά για ό,τι περιμένει εσένα σε τέσσερις καρτέλες (αποφάσεις, τελευταίο βήμα, εκτός ομάδας, έτοιμα) με Έγινε, Το είδα, Όχι τώρα και Τι έγινε;, τα 3 της ημέρας, ποιος περιμένει ποιον, η αίθουσα IT και το λογιστήριο, και οι επόμενες 24 ώρες.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.44.00: Πίνακας: οι κάρτες γραφείου του Χωριού: Επισκόπηση projects με τις λεπτομέρειες κάθε project, μία ουρά για ό,τι περιμένει εσένα σε τέσσερις καρτέλες (αποφάσεις, τελευταίο βήμα, εκτός ομάδας, έτοιμα) με Έγινε, Το είδα, Όχι τώρα και Τι… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>

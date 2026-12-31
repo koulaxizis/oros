@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.64.00
+- **orOS for Android: notifications with orOS closed.** Settings › Notifications has «Notifications with orOS closed (this phone)» (off by default): orOS's own notices (Automations, routines, the apps' reminders) reach the phone's notifications while orOS is closed. A private app's notice shows no text.
+
 ## Version 11.63.00
 - **No AI now means no AI everywhere.** With Settings › Connected services › No AI on, Writer, Mail, Library, To-Do, Text Tools, Atelier, Reader, the command bar, the top bar and the desktop widgets show no AI either. **Your AI chats as text files:** in Files, a Claude, ChatGPT or Gemini export (.zip or .json) has «Save the AI chats as text files», which writes them as Markdown in a new folder next to it.
 
