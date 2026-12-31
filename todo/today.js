@@ -63,6 +63,7 @@
           due: it.due,
           title: typeof it.text === "string" ? it.text : "",
           text: typeof x.list.name === "string" ? x.list.name : "",
+          tags: typeof x.list.name === "string" && x.list.name ? [x.list.name] : [],   // HM-TAGS: the list, for the Village house
           kind: "task",
           target: { list: x.list.id, item: it.id },
           done: { list: x.list.id, item: it.id },

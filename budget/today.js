@@ -49,7 +49,8 @@
             title: r.name || KIND[lang][r.k],
             text: (r.k === "o" ? "−" : "+") + money(r.a, r.cur, lang),
             kind: "event",
-            target: { rec: r.id }
+            target: { rec: r.id },
+            tags: r.area ? [r.area] : []   // HM-TAGS: the Budget area, for the Village house
           });
         });
       }

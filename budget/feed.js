@@ -121,6 +121,16 @@
     return (SEED_NAMES[lang] || SEED_NAMES.en)[id] || "";
   }
 
+  // HM-TAGS: the Budget area (data.area, a category's dm) of a category,
+  // for the Dashboard's Village house (keep/hide areas). "" without one.
+  function areaNameOf(data, id) {
+    if (typeof id !== "string" || !id) return "";
+    var cats = Array.isArray(data.cats) ? data.cats : [], areas = Array.isArray(data.area) ? data.area : [], dm = "";
+    for (var i = 0; i < cats.length; i++) if (cats[i] && cats[i].id === id && typeof cats[i].dm === "string") { dm = cats[i].dm; break; }
+    if (!dm) return "";
+    for (var j = 0; j < areas.length; j++) if (areas[j] && areas[j].id === dm && typeof areas[j].n === "string") return text(areas[j].n, 40);
+    return "";
+  }
   function rowsOn(data, ymd, today, lang) {
     if (!data || typeof data !== "object" || !Array.isArray(data.rec) || !parseYmd(ymd)) return [];
     if (typeof today === "string" && ymd < today) return [];
@@ -131,12 +141,14 @@
       if (!okRec(r) || Object.prototype.hasOwnProperty.call(tombs, "rec:" + r.id)) return;
       if (!occurrences(r, ymd, ymd).length) return;
       if (Object.prototype.hasOwnProperty.call(tombs, "tx:" + recTxId(r.id, ymd))) return;
-      out.push({ id: r.id, k: r.k, a: r.a, name: text(r.n, 140) || catNameOf(data, r.c, lang), cur: cur });
+      var row = { id: r.id, k: r.k, a: r.a, name: text(r.n, 140) || catNameOf(data, r.c, lang), cur: cur }, ar = areaNameOf(data, r.c);
+      if (ar) row.area = ar;
+      out.push(row);
     });
     return out;
   }
 
-  var api = { occurrences: occurrences, rowsOn: rowsOn, catNameOf: catNameOf, SEED_NAMES: SEED_NAMES };
+  var api = { occurrences: occurrences, rowsOn: rowsOn, catNameOf: catNameOf, areaNameOf: areaNameOf, SEED_NAMES: SEED_NAMES };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OrosBudgetFeed = api;
 })(typeof window !== "undefined" ? window : this);

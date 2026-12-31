@@ -65,8 +65,13 @@
       var cal = OCC ? ctx.readJSON("oros-calendar-data") : null;
       // calendars shared with a household (calendar/house.js mirror)
       var hh = OCC ? ctx.readJSON("oros-calendar-hh") : null;
-      var own = {};
+      var own = {}, lbls = {};
       if (cal && Array.isArray(cal.events)) cal.events.forEach(function (x) { if (x && typeof x.id === "string") own[x.id] = 1; });
+      // HM-TAGS: label id → name (own and household labels)
+      [cal, hh].forEach(function (src) {
+        (src && Array.isArray(src.labels) ? src.labels : []).forEach(function (l) { if (l && typeof l.id === "string" && typeof l.name === "string") lbls[l.id] = l.name.slice(0, 40); });
+      });
+      function labelOf(ev) { return ev && typeof ev.labelId === "string" && Object.prototype.hasOwnProperty.call(lbls, ev.labelId) ? lbls[ev.labelId] : ""; }
       if (hh && Array.isArray(hh.events) && hh.events.length) {
         cal = { events: (cal && Array.isArray(cal.events) ? cal.events : []).concat(hh.events),
                 deleted: cal && Array.isArray(cal.deleted) ? cal.deleted : [] };
@@ -102,6 +107,7 @@
                        time: start, end: end,
                        title: title,
                        text: place,
+                       tags: labelOf(ev) ? [labelOf(ev)] : [],   // HM-TAGS: the label, for the Village house
                        target: { ev: ev.id, date: occ },
                        more: more, tip: tip, acts: acts });
           });
