@@ -1,15 +1,15 @@
 // ============================================================
-// orOS Sound Mixer — audio engine (v1.1.0)
+// orOS Sound Mixer — audio engine (v1.2.0)
 // Runs in the SHELL window (the Sound Mixer app loads it there), so
 // the sound keeps playing after the app closes; the taskbar chip
 // (shell mixerTrayTick) and the app both drive it through
 // window.__orosMixerHost. Every sound is synthesized live with Web
 // Audio: no audio files, no network.
 // Host API (plain JSON in and out; nothing keeps the app's objects):
-//   play({ mix, vol, mute, timer, label }) → "ok" | "none" | "noaudio"
+//   play({ mix, vol, mute, timer, label, tone }) → "ok" | "none" | "noaudio"
 //   pause(reason) · toggle() · stop() (pause + the chip goes away)
-//   update({ mix?, vol?, mute?, label? })  live changes
-//   setTimer(minutes)                      0 = off; restarts while playing
+//   update({ mix?, vol?, mute?, label?, tone? })  live changes
+//   setTimer(minutes)                      0 = off, else 1–720; restarts while playing
 //   state() → { active, playing, endAt, mix, vol, mute, timer, label }
 //   subscribe(fn(event)) → unsubscribe; events "play" | "pause" |
 //     "change" | "timer" (the sleep timer ended) | "tick" (1/s playing)
@@ -36,7 +36,6 @@
                   "chimes", "bowl", "heartbeat", "vinyl"];
   var NOISE_COLORS = ["pink", "brown", "white"];
   var FADE_MS = 30000;                               // sleep-timer fade-out
-  var TIMERS = [0, 15, 30, 60, 90];
 
   function clampInt(v, lo, hi, dflt) {
     if (typeof v !== "number" || !isFinite(v)) return dflt;
@@ -54,6 +53,21 @@
     return { ch: ch, nc: NOISE_COLORS.indexOf(m.nc) >= 0 ? m.nc : "pink" };
   }
   function anyOn(m) { return CHANNELS.some(function (id) { return m.ch[id].o === 1 && m.ch[id].v > 0; }); }
+  // M3: a steady tone under the mix, device-local (never in saved
+  // mixes): binaural (a different pitch in each ear, for headphones)
+  // or isochronic (one pitch pulsing). beat = the difference or the
+  // pulse rate in Hz, car = the pitch in Hz, v = level.
+  var TONE_MODES = ["off", "binaural", "iso"];
+  function copyTone(x) {
+    x = (x && typeof x === "object") ? x : {};
+    var beat = typeof x.beat === "number" && isFinite(x.beat) ? Math.round(x.beat * 10) / 10 : 10;
+    return { mode: TONE_MODES.indexOf(x.mode) >= 0 ? x.mode : "off",
+             beat: beat < 0.5 ? 0.5 : (beat > 45 ? 45 : beat),
+             car: clampInt(x.car, 60, 600, 200), v: clampInt(x.v, 0, 100, 40) };
+  }
+  function toneOn(x) { return x.mode !== "off" && x.v > 0; }
+  // A sleep timer: one of the menu's choices or own minutes, 1–720.
+  function okTimer(m) { return typeof m === "number" && isFinite(m) && Math.floor(m) === m && m >= 0 && m <= 720 ? m : 0; }
   // Perceived loudness: level² (a slider at half sounds about half).
   function levelGain(v) { var x = clampInt(v, 0, 100, 0) / 100; return x * x; }
   // Sleep-timer fade: 1 until the last 30 s, then linear to 0.
@@ -1185,7 +1199,8 @@
   // ---------- 3. Engine ----------
   var ctx = null, master = null, live = {}, playing = false, active = false;
   var schedTimer = null, tickTimer = null, endAt = 0;
-  var cur = { mix: copyMix(null), vol: 70, mute: 0, timer: 0, label: "" };
+  var cur = { mix: copyMix(null), vol: 70, mute: 0, timer: 0, label: "", tone: copyTone(null) };
+  var toneLive = null;
   var subs = [];
 
   function emit(ev) {
@@ -1249,9 +1264,66 @@
     w.setTimeout(function () { try { inst.out.disconnect(); } catch (e) {} }, 2000);
   }
 
+  // The tone: rebuilt when its kind or pitch changes, level live.
+  function toneGain(x) { return levelGain(x.v) * 0.25; }
+  function startTone() {
+    var g = ctx.createGain();
+    g.gain.value = 0;
+    g.connect(master);
+    var oscs = toneNodes(ctx, g, cur.tone);
+    g.gain.setTargetAtTime(toneGain(cur.tone), ctx.currentTime, 0.4);
+    toneLive = { g: g, oscs: oscs, key: cur.tone.mode + ":" + cur.tone.beat + ":" + cur.tone.car };
+  }
+  // Works on an OfflineAudioContext too (selfTest "tone").
+  function toneNodes(ctx, g, x) {
+    var oscs = [];
+    if (x.mode === "binaural") {
+      var merge = ctx.createChannelMerger(2);
+      [x.car - x.beat / 2, x.car + x.beat / 2].forEach(function (f, i) {
+        var o = ctx.createOscillator();
+        o.frequency.value = f;
+        o.connect(merge, 0, i);
+        o.start(0);
+        oscs.push(o);
+      });
+      merge.connect(g);
+    } else {
+      var c = ctx.createOscillator(), am = ctx.createGain(), lfo = ctx.createOscillator();
+      var sm = ctx.createBiquadFilter(), dep = ctx.createGain();
+      c.frequency.value = x.car;
+      am.gain.value = 0.5;
+      lfo.type = "square";
+      lfo.frequency.value = x.beat;
+      sm.type = "lowpass";
+      sm.frequency.value = Math.max(8, x.beat * 4);     // soft edges: no clicks
+      dep.gain.value = 0.5;
+      chain(lfo, sm, dep);
+      dep.connect(am.gain);
+      chain(c, am, g);
+      c.start(0); lfo.start(0);
+      oscs.push(c, lfo);
+    }
+    return oscs;
+  }
+  function stopTone() {
+    var t0 = toneLive;
+    if (!t0) return;
+    toneLive = null;
+    t0.g.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
+    t0.oscs.forEach(function (o) { try { o.stop(ctx.currentTime + 1.5); } catch (e) {} });
+    w.setTimeout(function () { try { t0.g.disconnect(); } catch (e) {} }, 2000);
+  }
+  function syncTone() {
+    var x = cur.tone, key = x.mode + ":" + x.beat + ":" + x.car;
+    if (toneLive && (!toneOn(x) || toneLive.key !== key)) stopTone();
+    if (toneOn(x) && !toneLive) startTone();
+    else if (toneLive) toneLive.g.gain.setTargetAtTime(toneGain(x), ctx.currentTime, 0.15);
+  }
+
   // Bring the running channels in line with the mix.
   function syncChannels() {
     if (!ctx || !playing) return;
+    syncTone();
     CHANNELS.forEach(function (id) {
       var on = cur.mix.ch[id].o === 1 && cur.mix.ch[id].v > 0;
       if (on && live[id] && id === "noise" && live[id].nc !== cur.mix.nc) stopChannel(id);
@@ -1287,20 +1359,21 @@
     if (o.mix) cur.mix = copyMix(JSON.parse(JSON.stringify(o.mix)));
     if (o.vol !== undefined) cur.vol = clampInt(o.vol, 0, 100, cur.vol);
     if (o.mute !== undefined) cur.mute = o.mute ? 1 : 0;
-    if (o.timer !== undefined) cur.timer = TIMERS.indexOf(o.timer) >= 0 ? o.timer : 0;
+    if (o.timer !== undefined) cur.timer = okTimer(o.timer);
+    if (o.tone !== undefined) cur.tone = copyTone(o.tone);
     if (typeof o.label === "string") cur.label = o.label.slice(0, 60);
   }
 
   function play(o) {
     take(o);
-    if (!anyOn(cur.mix)) return "none";
+    if (!anyOn(cur.mix) && !toneOn(cur.tone)) return "none";
     if (!ensureCtx()) return "noaudio";
     playing = true;
     active = true;
     if (ctx.state === "suspended" && ctx.resume) ctx.resume();
     if (cur.timer && !endAt) endAt = Date.now() + cur.timer * 60000;
     syncChannels();
-    applyMaster(0.3);
+    applyMaster(0.6);                                // M3: about 2 s fade in
     w.clearInterval(schedTimer);
     schedTimer = w.setInterval(schedule, 100);
     w.clearInterval(tickTimer);
@@ -1317,13 +1390,14 @@
     w.clearInterval(schedTimer); schedTimer = null;
     w.clearInterval(tickTimer); tickTimer = null;
     if (ctx) {
-      applyMaster(0.12);
+      applyMaster(0.35);                             // M3: about 1.5 s fade out
       var c = ctx;
       w.setTimeout(function () {
         if (playing || c !== ctx) return;
         Object.keys(live).forEach(stopChannel);
+        stopTone();
         if (c.suspend) c.suspend();
-      }, 600);
+      }, 2000);
     }
     mediaSession();
     if (reason !== "timer") emit("pause");
@@ -1350,9 +1424,9 @@
     stop: function () { pause(); active = false; emit("change"); },
     update: function (o) {
       take(o);
-      if (o && o.mix) {
+      if (o && (o.mix || o.tone)) {
         syncChannels();
-        if (playing && !anyOn(cur.mix)) pause();
+        if (playing && !anyOn(cur.mix) && !toneOn(cur.tone)) pause();
       }
       applyMaster(0.08);
       if (o && o.label !== undefined) mediaSession();
@@ -1366,7 +1440,7 @@
     },
     state: function () {
       return { active: active, playing: playing, endAt: endAt, mix: JSON.parse(JSON.stringify(cur.mix)),
-               vol: cur.vol, mute: cur.mute, timer: cur.timer, label: cur.label };
+               vol: cur.vol, mute: cur.mute, timer: cur.timer, label: cur.label, tone: copyTone(cur.tone) };
     },
     subscribe: function (fn) {
       if (typeof fn !== "function") return function () {};
@@ -1376,14 +1450,20 @@
     // Renders one channel offline and reports its level (harness).
     selfTest: function (id, seconds, nc) {
       var O = w.OfflineAudioContext || w.webkitOfflineAudioContext;
-      if (!O || !BUILD[id]) return Promise.resolve(null);
+      var tone = id === "tone" ? copyTone(nc) : null;     // selfTest("tone", s, { mode, beat, car, v })
+      if (!O || (!BUILD[id] && !tone)) return Promise.resolve(null);
       var sr = 22050, oc = new O(2, Math.floor(sr * seconds), sr);
       var g = oc.createGain();
       g.connect(oc.destination);
-      var inst = BUILD[id](oc, g, Math.random, { nc: nc || "pink" });
-      inst.tick(0, seconds);
+      if (tone) { g.gain.value = toneGain(tone); toneNodes(oc, g, tone); }
+      else BUILD[id](oc, g, Math.random, { nc: nc || "pink" }).tick(0, seconds);
       return oc.startRendering().then(function (buf) {
-        var sum = 0, peak = 0, nan = 0, n = 0;
+        var sum = 0, peak = 0, nan = 0, n = 0, lr = 0;
+        if (buf.numberOfChannels === 2) {                // how different the ears are
+          var L = buf.getChannelData(0), R = buf.getChannelData(1);
+          for (var k = 0; k < L.length; k++) lr += Math.abs(L[k] - R[k]);
+          lr /= Math.max(1, L.length);
+        }
         for (var c = 0; c < buf.numberOfChannels; c++) {
           var d = buf.getChannelData(c);
           for (var i = 0; i < d.length; i++) {
@@ -1393,7 +1473,7 @@
             if (Math.abs(v) > peak) peak = Math.abs(v);
           }
         }
-        return { rms: Math.sqrt(sum / Math.max(1, n)), peak: peak, nan: nan };
+        return { rms: Math.sqrt(sum / Math.max(1, n)), peak: peak, nan: nan, lr: lr };
       });
     }
   };

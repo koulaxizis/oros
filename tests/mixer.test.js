@@ -22,7 +22,7 @@ const MX = new Function(
   block("  var STORAGE_KEY", "  // ---------- 1.") +
   block("  function cmpStr(", "  function newId(") +
   block("  // ---------- 2. Mix model", "  // ---------- 4. Storage") +
-  "\nreturn { dayBand, CATS, CHANNELS, NOISE_COLORS, FADE_MS, PRESETS, PRESET_IDS, normMix, mixOf, sameMix, anyOn," +
+  "\nreturn { okTimer, normTone, toneOn, mixToHash, hashToMix, randomMix, BANDS, dayBand, CATS, CHANNELS, NOISE_COLORS, FADE_MS, PRESETS, PRESET_IDS, normMix, mixOf, sameMix, anyOn," +
   " levelGain, fadeFactor, fmtClock, normSaved, mergeMixer };")();
 
 const ID = "abc123def";
@@ -176,14 +176,18 @@ test("engine host: state, update, timer and stop without audio", () => {
   h.update({ vol: 140, mute: 1 });
   assert.equal(h.state().vol, 100);
   assert.equal(h.state().mute, 1);
-  h.setTimer(17);                                   // not a timer choice
+  h.setTimer(17);                                   // own minutes (M3)
+  assert.equal(h.state().timer, 17);
+  h.setTimer(721);                                  // beyond 12 hours
+  assert.equal(h.state().timer, 0);
+  h.setTimer(2.5);
   assert.equal(h.state().timer, 0);
   h.stop();
   assert.equal(h.state().active, false);
   assert.ok(events.includes("change"));
   unsub();
   h.update({ vol: 10 });
-  assert.equal(events.filter((e) => e === "change").length, 3);
+  assert.equal(events.filter((e) => e === "change").length, 5);
   h.subscribe(() => { throw new Error("closed frame"); });
   h.update({ vol: 20 });                            // a dead listener is dropped, not fatal
   // A second load keeps the first engine (one per shell).
@@ -252,4 +256,68 @@ test("M1: an older copy of a mix with the new sounds stripped does not win a tie
   const r1 = MX.mergeMixer(data([full]), data([old])), r2 = MX.mergeMixer(data([old]), data([full]));
   assert.deepEqual(r1, r2);
   assert.deepEqual(r1.mixes[0].mix.ch.cicadas, { o: 1, v: 55 });
+});
+
+test("M3: a tone is kept in shape and needs a level to count", () => {
+  assert.deepEqual(MX.normTone(null), { mode: "off", beat: 10, car: 200, v: 40 });
+  assert.deepEqual(MX.normTone({ mode: "iso", beat: 99, car: 5, v: 200 }), { mode: "iso", beat: 45, car: 60, v: 100 });
+  assert.equal(MX.normTone({ beat: 0.04 }).beat, 0.5);
+  assert.equal(MX.normTone({ beat: 7.25 }).beat, 7.3);
+  assert.equal(MX.normTone({ mode: "loud" }).mode, "off");
+  assert.ok(MX.toneOn(MX.normTone({ mode: "binaural" })));
+  assert.ok(!MX.toneOn(MX.normTone({ mode: "binaural", v: 0 })));
+  MX.BANDS.forEach(([, hz]) => assert.ok(hz >= 0.5 && hz <= 45));
+  const w = fakeHost(), h = w.__orosMixerHost;
+  assert.equal(h.play({ mix: MX.mixOf({}), tone: { mode: "binaural", beat: 6 } }), "noaudio");   // a tone alone may play
+  assert.deepEqual(h.state().tone, { mode: "binaural", beat: 6, car: 200, v: 40 });
+});
+
+test("M3: own sleep-timer minutes", () => {
+  assert.equal(MX.okTimer(45), 45);
+  assert.equal(MX.okTimer(0), 0);
+  assert.equal(MX.okTimer(720), 720);
+  assert.equal(MX.okTimer(721), 0);
+  assert.equal(MX.okTimer(-3), 0);
+  assert.equal(MX.okTimer("30"), 0);
+});
+
+test("M3: a share link holds the mix and reads back only known sounds", () => {
+  const m = MX.mixOf({ rain: 65, thunder: 30, noise: 40 }, "brown");
+  const h = MX.mixToHash(m, "Night & rain");
+  assert.match(h, /^#mix=rain_65\.thunder_30\.noise_40&nc=brown&n=Night%20%26%20rain$/);
+  const back = MX.hashToMix(h);
+  assert.ok(MX.sameMix(back.mix, m));
+  assert.equal(back.name, "Night & rain");
+  assert.equal(MX.hashToMix("#mix=bogus_50"), null);
+  assert.equal(MX.hashToMix("#other=1"), null);
+  assert.equal(MX.hashToMix("#mix=rain_0"), null);
+  assert.equal(MX.hashToMix("#mix=rain_101"), null);
+  const odd = MX.hashToMix("#mix=rain_20.rain_90.<script>_1.waves_40&nc=green&n=%E0%A4%A");
+  assert.deepEqual(odd.mix.ch.rain, { o: 1, v: 20 });              // first wins
+  assert.deepEqual(odd.mix.ch.waves, { o: 1, v: 40 });
+  assert.equal(odd.mix.nc, "pink");
+  assert.equal(odd.name, "");
+  assert.equal(MX.hashToMix("#mix=" + "rain_5.".repeat(400)), null);  // too long
+});
+
+test("M3: a random mix has two to four sounds from different groups", () => {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 200; i++) {
+    const m = MX.randomMix(rnd);
+    const on = MX.CHANNELS.filter((id) => m.ch[id].o === 1);
+    assert.ok(on.length >= 2 && on.length <= 4, on.join());
+    assert.ok(!on.includes("noise"));
+    const groups = on.map((id) => MX.CATS.find((c) => c[1].includes(id))[0]);
+    assert.equal(new Set(groups).size, groups.length);
+    on.forEach((id) => assert.ok(m.ch[id].v >= 30 && m.ch[id].v <= 70));
+  }
+});
+
+test("M3: a shared link asks before it plays and the page never sends it anywhere", () => {
+  const fn = src.slice(src.indexOf("function takeSharedLink"), src.indexOf("function fillTimer"));
+  assert.match(fn, /history\.replaceState/);
+  assert.doesNotMatch(fn.slice(0, fn.indexOf("function renderShared")), /applyMix/);
+  assert.doesNotMatch(fn, /innerHTML\s*=\s*[^\s"]/);
+  assert.doesNotMatch(src, /fetch\(/);
 });

@@ -17,11 +17,28 @@ The bar at the top has the play/pause button, the name of what's playing, the `V
 - `Ready mixes` has eleven starting points: `Rainy night`, `Café`, `Forest`, `Seaside`, `Storm`, `Focus`, `Greek summer`, `Mountain village`, `Snowed-in cabin`, `Study` and `Night flight`. Tap one to load and play it, then adjust it as you wish.
 - `Through the day` (after them) lets the hour choose: `Forest` in the morning (6:00–12:00), `Café` in the afternoon (until 17:00), `Seaside` in the evening (until 21:00) and `Rainy night` at night, changing by itself while it plays. Touch a sound, a slider or another mix and the mix is yours again.
 
+## Random mix
+`Random mix`, the first of the `Ready mixes`, plays two to four sounds from different groups at gentle levels. Press it again for another one, or press [[R]].
+
+## Tones
+Under `Tones` you can add a steady tone below the sounds, or play it alone:
+- `Binaural beats` play a slightly different pitch in each ear. They need headphones.
+- `Isochronic tones` play one pitch that pulses, so they work on speakers too.
+- Pick a band: `Delta · deep sleep` (2 Hz), `Theta · meditation` (6 Hz), `Alpha · calm` (10 Hz), `Beta · focus` (18 Hz) or `Gamma · alertness` (40 Hz). You can also type your own `Beat (Hz)`, from 0.5 to 45, and `Pitch (Hz)`, from 60 to 600, and set the tone level with its slider.
+- `Off` stops the tone. The tone stays on this device and isn't part of saved or shared mixes.
+
+Keep the level low. Skip tones if you have epilepsy or a pacemaker, and never use them while driving.
+
+## Share a mix
+Press `Share mix` (the share button at the top) to get a link to the mix that's playing. `Copy link` copies it, and `Send…` opens your device's share menu where there is one. The mix is written inside the link itself, so nothing is uploaded anywhere.
+
+When you open a shared link, orOS asks first: `Play it`, `Save` it under `My mixes`, or `Not now`. Your own mix isn't replaced until you choose. Sounds this orOS doesn't know are left out.
+
 ## Save your mixes
 When you like a mix, press `Save mix`, give it a `Name` and `Save`. It appears under `My mixes`; tap it to play it again. Each saved mix has buttons to rename or delete it. After a delete, `Undo` appears for a few seconds. You can keep up to 40 mixes.
 
 ## Sleep timer
-Pick 15, 30, 60 or 90 minutes in the timer menu. The time left shows next to the mix name, the sound fades out over the last 30 seconds, and then playback pauses. Choose `Timer off` to cancel it.
+Pick 15, 30, 60 or 90 minutes in the timer menu, or `Other…` to type your own, from 1 to 720 minutes. The time left shows next to the mix name, the sound fades out over the last 30 seconds, and then playback pauses. Choose `Timer off` to cancel it.
 
 ## Keep listening with the app closed
 The sound keeps playing after you close Sound Mixer, while you use other apps. A mixer button then appears on the orOS taskbar, next to the language button. Tap it to:
@@ -39,10 +56,12 @@ Your saved mixes sync between your devices through [orOS sync](help:t/sync). The
 ## Keyboard shortcuts
 - [[Space]] plays or pauses.
 - [[M]] mutes or unmutes.
+- [[R]] plays a random mix.
 - [[1]] to [[9]] and [[0]] switch on or off the ten sounds that show a small number in their corner (Rain, Thunder, Wind, Waves, Stream, Fireplace, Café, Crickets, Birds and Noise).
 
 ## Tips
 - Turning on a sound while paused starts playback; switching off the last one pauses it.
+- Playing and pausing fade in and out gently, over a second or two.
 - Your media keys and the system's media controls can also play and pause the mix.
 
 ## Limits

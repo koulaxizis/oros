@@ -93,6 +93,18 @@
       "fav.add": "Add {ch} to favourites", "fav.del": "Remove {ch} from favourites",
       "pr.summer": "Greek summer", "pr.village": "Mountain village", "pr.cabin": "Snowed-in cabin",
       "pr.study": "Study", "pr.flight": "Night flight",
+      "sec.tones": "Tones", "tone.off": "Off", "tone.binaural": "Binaural beats", "tone.iso": "Isochronic tones",
+      "tone.kind": "Kind of tone", "tone.band": "Band", "tone.beat": "Beat (Hz)", "tone.car": "Pitch (Hz)", "tone.level": "Tone level",
+      "band.delta": "Delta · deep sleep", "band.theta": "Theta · meditation", "band.alpha": "Alpha · calm",
+      "band.beta": "Beta · focus", "band.gamma": "Gamma · alertness",
+      "tone.hint": "Binaural beats need headphones: each ear hears a slightly different pitch. Isochronic tones pulse and work on speakers too. Keep the level low; skip them if you have epilepsy or a pacemaker, or while driving.",
+      "tone.label": "{kind} {beat} Hz",
+      "btn.random": "Random mix", "btn.share": "Share mix", "toast.copied": "Link copied",
+      "toast.noCopy": "Could not copy the link", "share.title": "Share mix", "share.text": "Anyone with orOS who opens this link hears this mix. Nothing is uploaded: the mix is written in the link itself.",
+      "share.copy": "Copy link", "share.send": "Send…",
+      "shared.title": "A shared mix", "shared.play": "Play it", "shared.save": "Save", "shared.close": "Not now",
+      "shared.bad": "This link holds no mix this orOS knows.",
+      "timer.other": "Other…", "timer.ask": "Minutes (1–720)", "timer.set": "Set",
       "nc.pink": "Pink", "nc.brown": "Brown", "nc.white": "White", "nc.label": "Noise colour: {c}",
       "sec.sounds": "Sounds", "sec.presets": "Ready mixes", "sec.mine": "My mixes",
       "pr.rainnight": "Rainy night", "pr.cafe": "Café", "pr.forest": "Forest",
@@ -133,6 +145,18 @@
       "fav.add": "Προσθήκη στα αγαπημένα: {ch}", "fav.del": "Αφαίρεση από τα αγαπημένα: {ch}",
       "pr.summer": "Ελληνικό καλοκαίρι", "pr.village": "Ορεινό χωριό", "pr.cabin": "Χιονισμένη καλύβα",
       "pr.study": "Διάβασμα", "pr.flight": "Νυχτερινή πτήση",
+      "sec.tones": "Τόνοι", "tone.off": "Κλειστό", "tone.binaural": "Binaural beats", "tone.iso": "Ισοχρονικοί τόνοι",
+      "tone.kind": "Είδος τόνου", "tone.band": "Ζώνη", "tone.beat": "Παλμός (Hz)", "tone.car": "Τόνος (Hz)", "tone.level": "Ένταση τόνου",
+      "band.delta": "Δέλτα · βαθύς ύπνος", "band.theta": "Θήτα · διαλογισμός", "band.alpha": "Άλφα · ηρεμία",
+      "band.beta": "Βήτα · συγκέντρωση", "band.gamma": "Γάμμα · εγρήγορση",
+      "tone.hint": "Τα binaural beats θέλουν ακουστικά: κάθε αυτί ακούει λίγο διαφορετικό τόνο. Οι ισοχρονικοί τόνοι πάλλονται και ακούγονται και από ηχεία. Κράτα την ένταση χαμηλά· απόφυγέ τους αν έχεις επιληψία ή βηματοδότη, ή όσο οδηγείς.",
+      "tone.label": "{kind} {beat} Hz",
+      "btn.random": "Τυχαίος συνδυασμός", "btn.share": "Μοίρασμα συνδυασμού", "toast.copied": "Ο σύνδεσμος αντιγράφηκε",
+      "toast.noCopy": "Ο σύνδεσμος δεν αντιγράφηκε", "share.title": "Μοίρασμα συνδυασμού", "share.text": "Όποιος έχει orOS και ανοίξει αυτόν τον σύνδεσμο ακούει αυτόν τον συνδυασμό. Δεν ανεβαίνει τίποτα: ο συνδυασμός είναι γραμμένος μέσα στον σύνδεσμο.",
+      "share.copy": "Αντιγραφή συνδέσμου", "share.send": "Αποστολή…",
+      "shared.title": "Ένας συνδυασμός που σου έστειλαν", "shared.play": "Παίξ' τον", "shared.save": "Αποθήκευση", "shared.close": "Όχι τώρα",
+      "shared.bad": "Αυτός ο σύνδεσμος δεν έχει συνδυασμό που ξέρει αυτό το orOS.",
+      "timer.other": "Άλλο…", "timer.ask": "Λεπτά (1–720)", "timer.set": "Ορισμός",
       "nc.pink": "Ροζ", "nc.brown": "Καφέ", "nc.white": "Λευκός", "nc.label": "Χρώμα θορύβου: {c}",
       "sec.sounds": "Ήχοι", "sec.presets": "Έτοιμοι συνδυασμοί", "sec.mine": "Οι συνδυασμοί μου",
       "pr.rainnight": "Βροχερή νύχτα", "pr.cafe": "Καφέ", "pr.forest": "Δάσος",
@@ -258,6 +282,70 @@
     return remainingMs >= FADE_MS ? 1 : remainingMs / FADE_MS;
   }
 
+  // M3: own sleep-timer minutes (1–720) besides the menu's choices.
+  function okTimer(m) { return isInt(m) && m >= 0 && m <= 720 ? m : 0; }
+
+  // M3 tone (device-local, never in saved mixes): binaural / isochronic.
+  var TONE_MODES = ["off", "binaural", "iso"];
+  var BANDS = [["delta", 2], ["theta", 6], ["alpha", 10], ["beta", 18], ["gamma", 40]];
+  function normTone(x) {
+    x = (x && typeof x === "object") ? x : {};
+    var beat = typeof x.beat === "number" && isFinite(x.beat) ? Math.round(x.beat * 10) / 10 : 10;
+    return { mode: TONE_MODES.indexOf(x.mode) >= 0 ? x.mode : "off",
+             beat: beat < 0.5 ? 0.5 : (beat > 45 ? 45 : beat),
+             car: clampInt(x.car, 60, 600, 200), v: clampInt(x.v, 0, 100, 40) };
+  }
+  function toneOn(x) { return x.mode !== "off" && x.v > 0; }
+
+  // M3 share link: the mix written in the link's #fragment (never sent
+  // to a server): #mix=rain_65.thunder_30&nc=brown&n=<name>.
+  function mixToHash(m, name) {
+    m = normMix(m);
+    var parts = [];
+    Object.keys(m.ch).forEach(function (id) {
+      if (m.ch[id].o === 1 && m.ch[id].v > 0) parts.push(id + "_" + m.ch[id].v);
+    });
+    var h = "mix=" + parts.join(".");
+    if (m.nc !== "pink") h += "&nc=" + m.nc;
+    name = normName(name);
+    if (name) h += "&n=" + encodeURIComponent(name);
+    return "#" + h;
+  }
+  // → { mix, name } or null. Only known sounds count; nothing else is read.
+  function hashToMix(h) {
+    h = String(h || "").replace(/^#/, "");
+    if (!h || h.length > 2000) return null;
+    var q = {};
+    h.split("&").forEach(function (kv) {
+      var i = kv.indexOf("=");
+      if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} }
+    });
+    if (typeof q.mix !== "string") return null;
+    var levels = {}, n = 0;
+    q.mix.split(".").forEach(function (part) {
+      var mm = /^([a-z][a-z0-9]{1,23})_(\d{1,3})$/.exec(part);
+      if (!mm || CHANNELS.indexOf(mm[1]) < 0) return;
+      var v = parseInt(mm[2], 10);
+      if (v < 1 || v > 100 || mm[1] in levels) return;
+      levels[mm[1]] = v; n++;
+    });
+    if (!n) return null;
+    return { mix: mixOf(levels, NOISE_COLORS.indexOf(q.nc) >= 0 ? q.nc : "pink"), name: normName(q.n || "") };
+  }
+
+  // M3 random mix: two to four sounds from different groups, never
+  // the noise alone, levels 30–70.
+  function randomMix(rnd) {
+    rnd = rnd || Math.random;
+    var cats = CATS.filter(function (c) { return c[0] !== "noise"; }).map(function (c) { return c[1]; });
+    var n = 2 + Math.floor(rnd() * 3), levels = {};
+    for (var k = 0; k < n && cats.length; k++) {
+      var ci = Math.floor(rnd() * cats.length), ids = cats.splice(ci, 1)[0];
+      levels[ids[Math.floor(rnd() * ids.length)]] = 30 + Math.floor(rnd() * 41);
+    }
+    return mixOf(levels);
+  }
+
   function fmtClock(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000));
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
@@ -355,7 +443,8 @@
       mix: p.mix ? normMix(p.mix) : normMix(PRESETS.rainnight),
       vol: clampInt(p.vol, 0, 100, 70),
       mute: p.mute === 1 ? 1 : 0,
-      timer: TIMERS.indexOf(p.timer) >= 0 ? p.timer : 0,
+      timer: okTimer(p.timer),
+      tone: normTone(p.tone),
       // favourites and the view stay on this device (an older orOS
       // would drop new fields from the synced mixes)
       fav: Array.isArray(p.fav) ? CHANNELS.filter(function (id) { return p.fav.indexOf(id) >= 0; }) : [],
@@ -423,11 +512,11 @@
     if (ev !== "tick") renderTransport();
   }
   function payload() {
-    return copy({ mix: prefs.mix, vol: prefs.vol, mute: prefs.mute, timer: prefs.timer, label: mixLabel() });
+    return copy({ mix: prefs.mix, vol: prefs.vol, mute: prefs.mute, timer: prefs.timer, label: mixLabel(), tone: prefs.tone });
   }
 
   function play() {
-    if (!anyOn(prefs.mix)) { showToast(t("toast.needOne")); return; }
+    if (!anyOn(prefs.mix) && !toneOn(prefs.tone)) { showToast(t("toast.needOne")); return; }
     var r = "noaudio";
     try { if (eng) r = eng.play(payload()); } catch (e) { r = "noaudio"; }
     if (r === "none") { showToast(t("toast.needOne")); return; }
@@ -535,7 +624,7 @@
 
   // What the current mix is called: a ready mix, a saved one, or yours.
   function mixLabel() {
-    if (!anyOn(prefs.mix)) return t("mix.none");
+    if (!anyOn(prefs.mix)) return toneOn(prefs.tone) ? toneLabel() : t("mix.none");
     for (var i = 0; i < PRESET_IDS.length; i++) {
       if (sameMix(PRESETS[PRESET_IDS[i]], prefs.mix)) return t("pr." + PRESET_IDS[i]);
     }
@@ -672,6 +761,11 @@
   function buildPresets() {
     var host = $("presets");
     host.innerHTML = "";
+    var rnd = el("button", "chip chip-rnd", t("btn.random"));
+    rnd.type = "button";
+    rnd.title = t("btn.random") + " (R)";
+    rnd.addEventListener("click", playRandom);
+    host.appendChild(rnd);
     PRESET_IDS.forEach(function (pid) {
       var b = el("button", "chip", t("pr." + pid));
       b.type = "button";
@@ -690,6 +784,7 @@
   function renderPresets() {
     [].forEach.call(document.querySelectorAll("#presets .chip"), function (b) {
       var pid = b.getAttribute("data-p");
+      if (!pid) return;                       // Random mix: never "on"
       var on = pid === "day" ? dayAuto : (!dayAuto && sameMix(PRESETS[pid], prefs.mix));
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -739,6 +834,7 @@
     m.classList.toggle("on", !!prefs.mute);
     var v = $("vol");
     if (document.activeElement !== v) v.value = prefs.vol;
+    fillTimer();
     $("timer").value = String(prefs.timer);
     $("now").textContent = mixLabel();
     renderTimerLeft();
@@ -752,6 +848,7 @@
   }
 
   function renderAll() {
+    renderTones();
     renderTransport();
     renderPresets();
     renderMine();
@@ -788,7 +885,7 @@
     live2(t(c.o ? "live.on" : "live.off", { ch: t("ch." + id) }));
     mixChanged();
     if (c.o && !playing) play();              // turning a sound on means "let me hear it"
-    else if (playing && !anyOn(prefs.mix)) pause();
+    else if (playing && !anyOn(prefs.mix) && !toneOn(prefs.tone)) pause();
   }
 
   function applyMix(m) {
@@ -798,7 +895,7 @@
   }
 
   // Saved mixes
-  function nameDialog(existing) {
+  function nameDialog(existing, suggest) {
     if (!existing && data.mixes.length >= MAX_MIXES) { showToast(t("toast.maxMixes", { n: MAX_MIXES })); return; }
     if (!existing && !anyOn(prefs.mix)) { showToast(t("toast.needOne")); return; }
     var dlg = makeDialog("mx-name");
@@ -810,7 +907,7 @@
     var inp = el("input");
     inp.id = "mx-name-in";
     inp.maxLength = NAME_LEN;
-    inp.value = existing ? existing.name : (mixLabel() === t("mix.custom") ? "" : mixLabel());
+    inp.value = existing ? existing.name : (suggest || (mixLabel() === t("mix.custom") ? "" : mixLabel()));
     inp.autocomplete = "off";
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("dlg.cancel"), "", function () { dlg.close(); }));
@@ -859,6 +956,201 @@
       saveNow();
       renderAll();
     });
+  }
+
+  // ---------- 6b. M3: tones, random mix, share link, own timer ----------
+  function toneLabel() {
+    return t("tone.label", { kind: t("tone." + prefs.tone.mode), beat: String(prefs.tone.beat) });
+  }
+
+  function buildTones() {
+    var kinds = $("tone-kind");
+    kinds.innerHTML = "";
+    TONE_MODES.forEach(function (k) {
+      var b = el("button", "chip", t("tone." + k));
+      b.type = "button";
+      b.setAttribute("data-k", k);
+      b.addEventListener("click", function () { setTone({ mode: k }); });
+      kinds.appendChild(b);
+    });
+    var bands = $("tone-bands");
+    bands.innerHTML = "";
+    BANDS.forEach(function (bd) {
+      var b = el("button", "chip", t("band." + bd[0]));
+      b.type = "button";
+      b.setAttribute("data-b", String(bd[1]));
+      b.addEventListener("click", function () { setTone({ beat: bd[1], mode: prefs.tone.mode === "off" ? "binaural" : prefs.tone.mode }); });
+      bands.appendChild(b);
+    });
+    $("tone-beat").addEventListener("change", function () { setTone({ beat: parseFloat($("tone-beat").value) }); });
+    $("tone-car").addEventListener("change", function () { setTone({ car: parseInt($("tone-car").value, 10) }); });
+    $("tone-v").addEventListener("input", function () { setTone({ v: parseInt($("tone-v").value, 10) }); });
+  }
+
+  function setTone(o) {
+    var was = toneOn(prefs.tone), x = {};
+    Object.keys(prefs.tone).forEach(function (k) { x[k] = o[k] !== undefined && o[k] === o[k] ? o[k] : prefs.tone[k]; });
+    prefs.tone = normTone(x);
+    savePrefs();
+    if (eng) { try { eng.update({ tone: copy(prefs.tone), label: mixLabel() }); } catch (e) {} pull(); }
+    if (toneOn(prefs.tone) && !was && !playing) play();
+    else if (playing && !anyOn(prefs.mix) && !toneOn(prefs.tone)) pause();
+    renderTones();
+    renderTransport();
+  }
+
+  function renderTones() {
+    var x = prefs.tone;
+    [].forEach.call(document.querySelectorAll("#tone-kind .chip"), function (b) {
+      var on = b.getAttribute("data-k") === x.mode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    [].forEach.call(document.querySelectorAll("#tone-bands .chip"), function (b) {
+      var on = x.mode !== "off" && parseFloat(b.getAttribute("data-b")) === x.beat;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("tone-more").hidden = x.mode === "off";
+    if (document.activeElement !== $("tone-beat")) $("tone-beat").value = String(x.beat);
+    if (document.activeElement !== $("tone-car")) $("tone-car").value = String(x.car);
+    if (document.activeElement !== $("tone-v")) $("tone-v").value = String(x.v);
+  }
+
+  function playRandom() { applyMix(randomMix()); }
+
+  function shareUrl() {
+    var base = "https://useoros.online/mixer/";
+    try { if (/^https?:$/.test(location.protocol)) base = new URL("./", location.href).href; } catch (e) {}
+    var name = mixLabel();
+    if (name === t("mix.custom") || name === t("mix.none")) name = "";
+    return base + mixToHash(prefs.mix, name);
+  }
+
+  function shareDialog() {
+    if (!anyOn(prefs.mix)) { showToast(t("toast.needOne")); return; }
+    var url = shareUrl();
+    var dlg = makeDialog("mx-share");
+    dlg.appendChild(el("div", "dlg-title", t("share.title")));
+    dlg.appendChild(el("p", "dlg-sub", t("share.text")));
+    var inp = el("input");
+    inp.readOnly = true;
+    inp.value = url;
+    inp.setAttribute("aria-label", t("share.title"));
+    dlg.appendChild(inp);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("dlg.cancel"), "", function () { dlg.close(); }));
+    if (navigator.share) {
+      acts.appendChild(button(t("share.send"), "", function () {
+        navigator.share({ title: mixLabel(), url: url }).then(function () { dlg.close(); }, function () {});
+      }));
+    }
+    acts.appendChild(button(t("share.copy"), "primary", function () {
+      var done = function () { showToast(t("toast.copied")); dlg.close(); };
+      try {
+        navigator.clipboard.writeText(url).then(done, function () { inp.select(); showToast(t("toast.noCopy")); });
+      } catch (e) { inp.select(); showToast(t("toast.noCopy")); }
+    }));
+    dlg.appendChild(acts);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    inp.focus();
+    inp.select();
+  }
+
+  // A link with #mix=… asks first; it never replaces your mix by itself.
+  var shared = null;
+  function takeSharedLink() {
+    var h = "";
+    try { h = location.hash; } catch (e) {}
+    if (!/^#mix=/.test(h)) return;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    shared = hashToMix(h);
+    renderShared(!shared);
+  }
+  function renderShared(bad) {
+    var box = $("shared");
+    box.innerHTML = "";
+    box.hidden = !shared && !bad;
+    if (box.hidden) return;
+    if (bad) {
+      box.appendChild(el("p", "shared-txt", t("shared.bad")));
+      box.appendChild(button(t("shared.close"), "", function () { box.hidden = true; }));
+      return;
+    }
+    var names = CHANNELS.filter(function (id) { return shared.mix.ch[id].o === 1; }).map(function (id) { return t("ch." + id); });
+    var txt = el("p", "shared-txt");
+    txt.appendChild(el("strong", "", shared.name || t("shared.title")));
+    txt.appendChild(document.createTextNode(" · " + names.join(", ")));
+    box.appendChild(txt);
+    var acts = el("div", "shared-acts");
+    acts.appendChild(button(t("shared.close"), "", function () { shared = null; renderShared(false); }));
+    acts.appendChild(button(t("shared.save"), "", function () {
+      applyMix(shared.mix);
+      var keep = shared;
+      shared = null; renderShared(false);
+      nameDialog(null, keep.name);
+    }));
+    acts.appendChild(button(t("shared.play"), "primary", function () {
+      applyMix(shared.mix);
+      shared = null; renderShared(false);
+    }));
+    box.appendChild(acts);
+  }
+
+  function fillTimer() {
+    var sel = $("timer"), list = TIMERS.slice();
+    if (list.indexOf(prefs.timer) < 0) list.push(prefs.timer);
+    list.sort(function (a, b) { return a - b; });
+    if (sel.getAttribute("data-list") === list.join(",")) return;
+    sel.setAttribute("data-list", list.join(","));
+    sel.innerHTML = "";
+    list.forEach(function (m) {
+      var o = el("option", "", m ? t("timer.min", { n: m }) : t("timer.off"));
+      o.value = String(m);
+      sel.appendChild(o);
+    });
+    var other = el("option", "", t("timer.other"));
+    other.value = "-1";
+    sel.appendChild(other);
+  }
+  function setTimer(m) {
+    prefs.timer = okTimer(m);
+    savePrefs();
+    try { if (eng) eng.setTimer(prefs.timer); } catch (e) {}
+    pull();
+    renderTransport();
+  }
+  function timerDialog() {
+    var dlg = makeDialog("mx-timer");
+    dlg.appendChild(el("div", "dlg-title", t("timer")));
+    var form = el("form");
+    form.method = "dialog";
+    var lab = el("label", "dlg-lbl", t("timer.ask"));
+    lab.setAttribute("for", "mx-timer-in");
+    var inp = el("input");
+    inp.id = "mx-timer-in";
+    inp.type = "number"; inp.min = "1"; inp.max = "720"; inp.step = "1";
+    inp.value = String(prefs.timer || 45);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("dlg.cancel"), "", function () { dlg.close(); }));
+    var ok = button(t("timer.set"), "primary", null);
+    ok.type = "submit";
+    acts.appendChild(ok);
+    form.appendChild(lab); form.appendChild(inp); form.appendChild(acts);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var m = parseInt(inp.value, 10);
+      if (!(m >= 1 && m <= 720)) { inp.focus(); return; }
+      setTimer(m);
+      dlg.close();
+    });
+    dlg.addEventListener("close", function () { renderTransport(); });
+    dlg.appendChild(form);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    inp.focus();
+    inp.select();
   }
 
   // ---------- 7. Dialogs + toasts ----------
@@ -954,6 +1246,7 @@
         e.preventDefault(); togglePlay(); return;
       }
       if (e.key === "m" || e.key === "M") { e.preventDefault(); toggleMute(); return; }
+      if (e.key === "r" || e.key === "R") { e.preventDefault(); playRandom(); return; }
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
         toggleChannel(CHANNELS[(parseInt(e.key, 10) + 9) % 10]);
@@ -1044,15 +1337,20 @@
     $("find").setAttribute("aria-label", t("find"));
     $("find").placeholder = t("find");
     $("timer").setAttribute("aria-label", t("timer"));
-    var sel = $("timer");
-    sel.innerHTML = "";
-    TIMERS.forEach(function (m) {
-      var o = el("option", "", m ? t("timer.min", { n: m }) : t("timer.off"));
-      o.value = String(m);
-      sel.appendChild(o);
-    });
+    fillTimer();
     var sv = $("save-btn");
     sv.innerHTML = UI.save + "<span>" + t("btn.save") + "</span>";
+    var sh = $("share-btn");
+    sh.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+    sh.appendChild(el("span", "", t("btn.share")));
+    sh.title = t("btn.share");
+    sv.title = t("btn.save");
+    $("tone-hint").textContent = t("tone.hint");
+    $("tone-beat-l").textContent = t("tone.beat");
+    $("tone-car-l").textContent = t("tone.car");
+    $("tone-v").setAttribute("aria-label", t("tone.level"));
+    $("tone-kind").setAttribute("aria-label", t("tone.kind"));
+    $("tone-bands").setAttribute("aria-label", t("tone.band"));
   }
 
   function wire() {
@@ -1066,13 +1364,13 @@
       renderTransport();
     });
     $("timer").addEventListener("change", function () {
-      prefs.timer = parseInt($("timer").value, 10) || 0;
-      savePrefs();
-      try { if (eng) eng.setTimer(prefs.timer); } catch (e) {}
-      pull();
-      renderTransport();
+      var m = parseInt($("timer").value, 10) || 0;
+      if (m < 0) { timerDialog(); return; }
+      setTimer(m);
     });
     $("save-btn").addEventListener("click", function () { nameDialog(null); });
+    $("share-btn").addEventListener("click", shareDialog);
+    window.addEventListener("hashchange", takeSharedLink);
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") savePrefsNow();
     });
@@ -1091,11 +1389,13 @@
     applyI18n();
     buildChannels();
     buildPresets();
+    buildTones();
     wire();
     registerSync();
     inheritPalette();
     watchPalette();
     renderAll();
+    takeSharedLink();
     loadEngine(function (h) {
       eng = h;
       if (!eng) return;
@@ -1105,6 +1405,7 @@
       if (st && st.active) {
         prefs.mix = normMix(st.mix);
         prefs.vol = st.vol; prefs.mute = st.mute; prefs.timer = st.timer;
+        if (st.tone) prefs.tone = normTone(st.tone);
         savePrefs();
       }
       renderAll();

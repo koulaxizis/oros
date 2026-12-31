@@ -283,6 +283,29 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 }
 .nc-btn:hover { border-color: var(--accent); color: var(--accent); }
 
+/* ---------- 4b. M3: shared link, tones ---------- */
+.shared {
+  max-width: 980px;
+  margin: 10px auto 0;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.shared-txt { flex: 1 1 220px; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.shared-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.shared .dlg-btn { flex: 0 0 auto; }
+#tone-more { margin-top: 10px; }
+.tone-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 10px; }
+.tone-row label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text-dim); }
+.tone-row input[type="number"] { width: 110px; }
+#tone-v { flex: 1 1 160px; width: auto; }
+.chip-rnd { border-style: dashed; }
+
 /* ---------- 5. Mix chips ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips:empty { display: none; }
@@ -418,7 +441,9 @@ dialog.mm-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
   #toolbar { padding-left: 8px; padding-right: 8px; }
   input, select { font-size: 16px; }   /* ≥16px: no iOS zoom */
   dialog.mm-dlg { width: calc(100vw - 20px); padding: 14px; }
-  #save-btn span { display: none; }
+  #save-btn span, #share-btn span { display: none; }
+  #vol { flex: 1 1 70px; min-width: 60px; }
+  #timer { flex: 1 1 0; min-width: 116px; width: 0; padding-left: 6px; padding-right: 4px; }
 }
 @media (pointer: coarse) {
   .icon-btn, .txt-btn, .dlg-btn, .chip, select, input:not([type="range"]) { min-height: 44px; }
