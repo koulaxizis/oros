@@ -451,6 +451,7 @@ public class PhoneBridge {
             o.put("af", afState());
             o.put("clip", true);   // v14 (PW-CLIP): secrets copy through the app
             o.put("nfc", nfcState(app));   // v15 (PW-K6): card reading
+            o.put("gh", GateHost.info(app));   // v16 (GATE-PHONE): the Gate open while orOS is closed
         } catch (JSONException ignored) {
         }
         return o;
@@ -646,6 +647,29 @@ public class PhoneBridge {
                 case "af-state":
                     send(afStateMsg());
                     return;
+                case "gate-host": {
+                    // v16 (GATE-PHONE): op "want" with n announces the tap's link
+                    // (GateHostActivity); op "on" with b, the page's PAIR-1 bundle
+                    // (sealed with a Keystore key until the hidden orOS took it);
+                    // op "off" stops it and erases what it kept. The answer is
+                    // the next state (gh); the bundle is never written to the trail.
+                    String op = m.optString("op");
+                    if ("want".equals(op)) { GateHost.want(m.optString("n")); return; }   // the tap's link follows
+                    if (!"on".equals(op) && !"off".equals(op)) return;
+                    final JSONObject b = m.optJSONObject("b");
+                    final String tap = m.optString("n");
+                    keyIo.execute(() -> {
+                        try {
+                            if ("on".equals(op)) GateHost.enable(app, b, tap);
+                            else GateHost.disable(app);
+                            diag("gate-host " + op);
+                        } catch (Exception e) {
+                            diag("gate-host " + op + " failed: " + e.getClass().getSimpleName());
+                        }
+                        send(state());
+                    });
+                    return;
+                }
                 case "nfc": {
                     // v15 (PW-K6): the page announces the tap that opens NfcActivity
                     if (!BIO) return;

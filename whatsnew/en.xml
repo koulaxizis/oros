@@ -9,6 +9,13 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.61.00: orOS Gate on your phone while orOS is closed</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.61.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate on your phone while orOS is closed.&lt;/b&gt; In the orOS app for Android, Settings › orOS Gate › More options can now keep the Gate open on the phone while orOS is closed (off by default): a second orOS runs in the background with a lasting notification, so Claude gets live answers and its changes are made at once. Turning it off, or Stop in the notification, erases everything it kept.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.60.00: Dashboard Village: your house settings apply</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.60.00</guid>
@@ -210,13 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.42.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Claude first.&lt;/b&gt; Settings › Connected services has a new choice for how orOS asks AI: &amp;quot;Claude first&amp;quot; sends every ask to your Claude (copied, ready to paste, or the Claude app on Android), and the Assistant stays in the menu for when you open it. The choice syncs to your devices.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Automations: Claude's routines.&lt;/b&gt; When Claude runs routines for you, Automations lists them with their schedule and last run, read from Claude's folder. You can pause one or ask for an extra run; Claude sees it on its next run. The Dashboard has a Routines card too.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Assistant: a proposed set-up for your routines.&lt;/b&gt; When Claude leaves a plan for your Assistant routines, Assistant › Routines shows what it would turn on or off, and nothing changes until you press Apply. &amp;quot;Send to Claude for a check&amp;quot; writes only the set-up of your routines (names, schedules, services, switches), never their text or what they read, so Claude can check it.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.41.00: Assistant: routines without AI</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.41.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: routines without AI.&lt;/b&gt; A routine with a &amp;quot;Run only when&amp;quot; check can now run without any AI: when the check finds something, you get one notice listing what it found (date, time and title, at most 8 lines), and no model is called, not even for Run now. When nothing is found, it stays quiet. A new check, &amp;quot;Today lists a renewal or expiry date&amp;quot;, looks at Garage, Files and Budget for the coming days; the ready-made &amp;quot;Renewals and expiry dates&amp;quot; routine uses it (60 days).&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

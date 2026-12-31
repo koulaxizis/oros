@@ -5702,7 +5702,7 @@
     var p = pref(), seat = seatRead();
     if (sitBusy || p.on || !seat || (!force && (p.out || p.sf === seat.m))) return Promise.resolve(false);
     if (helperRead().v === "assistant") return Promise.resolve(false);   // HELPER-1
-    if (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked() && !force) return Promise.resolve(false);
+    if (locked() && !force) return Promise.resolve(false);   // the background host (GATE-HOST, GATE-PHONE) joins behind the lock too
     sitBusy = true;
     var tok = randomB64u(32);
     return sha256hex(tok).then(function (th) { return devCall({ act: "sit", id: seat.id, ss: seat.ss, th: th }, seat.r); }).then(function (d) {
@@ -7604,11 +7604,21 @@
   // Two kinds (the launcher says which): "bg", the headless browser above;
   // "lock", an orOS window on orOS USB (which never closes), where the
   // same opt-in only lets the Gate work behind the screen lock.
-  var HOST = { ok: false, n: "", kind: "", bg: false };
+  // GATE-PHONE (Chris 2026-12-31 «Προχώρα»): the orOS Android app keeps
+  // the same background host in a WebView of its own (android
+  // GateHostService, user agent "orOSGateHost/1"); the app answers
+  // /__oros/gate-host itself, as the launcher does on a computer. Its
+  // storage is not Chrome's, so it is a sync device of its own: the
+  // first answer carries the sign-in and passphrase the visible orOS
+  // handed over (PAIR-1 bundle), taken once (phoneAdopt), and the Gate
+  // joins by itself through the synced seat (sit).
+  var HOST = { ok: false, n: "", kind: "", bg: false, phone: false };
   (function () {
     var m = typeof location !== "undefined" ? /[?&]gate-host=([A-Za-z0-9_-]{16,64})(?:&|$)/.exec(location.search || "") : null;
     if (m) HOST.n = m[1];
-    HOST.bg = !!(m && typeof navigator !== "undefined" && /HeadlessChrome/.test(navigator.userAgent || ""));
+    var ua = typeof navigator !== "undefined" ? String(navigator.userAgent || "") : "";
+    HOST.phone = !!(m && /\borOSGateHost\/1\b/.test(ua));
+    HOST.bg = !!(m && (/HeadlessChrome/.test(ua) || HOST.phone));
   })();
   function hostCheck() {
     if (!HOST.n || typeof fetch !== "function") return Promise.resolve(false);
@@ -7619,18 +7629,55 @@
       if (strictOn()) { hostSet(false); return false; }
       HOST.kind = o.kind === "lock" ? "lock" : "bg";
       if (HOST.bg !== (HOST.kind === "bg")) return false;   // a window never acts as the background host
+      if (HOST.phone !== (o.phone === true)) return false;  // GATE-PHONE: only the app's own WebView
       HOST.ok = true;
+      if (HOST.phone && isObj(o.pair)) phoneAdopt(o.pair);
       return true;
     }, function () { return false; });
+  }
+  // GATE-PHONE: sign this orOS in with the handed-over bundle, then pull
+  // and remember the passphrase (the shell's syncUnlock, without its
+  // screen). The app forgets the bundle once told it was taken.
+  var phoneAdopting = false;
+  function phoneAdopt(b) {
+    var S = root.orosSync;
+    if (phoneAdopting || !S || typeof S.pairAdopt !== "function") return;
+    var took = function () { fetch("/__oros/gate-host?n=" + encodeURIComponent(HOST.n) + "&took=1", { cache: "no-store", credentials: "same-origin" }).then(null, function () {}); };
+    if (typeof S.isConnected === "function" && S.isConnected() && typeof S.hasPassphrase === "function" && S.hasPassphrase()) { took(); return; }
+    phoneAdopting = true;
+    var unlock = function (pw) {
+      S.setPassphrase(pw, false);
+      return S.pull().then(function () { S.setPassphrase(pw, true); took(); }, function (e) {
+        if (typeof S.errorKey === "function" && S.errorKey(e) === "sync.err.passphrase") { S.forgetPassphrase(); return; }   // a wrong passphrase is never remembered
+        S.setPassphrase(pw, true); took();            // offline: kept, the next pull checks it
+      });
+    };
+    var p = typeof S.isConnected === "function" && S.isConnected()
+      ? Promise.resolve({ pw: b.pw })
+      : S.pairAdopt(b, { session: false });
+    p.then(function (r) { return r && typeof r.pw === "string" ? unlock(r.pw) : null; }).then(function () { phoneAdopting = false; }, function () { phoneAdopting = false; });
+  }
+  // GATE-PHONE: this phone's app (the visible orOS talks to it through
+  // the phone bridge, phone.js v16).
+  function phoneGh() {
+    var P = root.orosPhone;
+    return P && P.gateHost && typeof P.gateHost.info === "function" ? P.gateHost : null;
+  }
+  function phoneHostState(g) {
+    return g && g.can ? { can: true, on: !!g.on, running: !!g.running, tray: false, bg: true, phone: true } : null;
   }
   // → Promise of { can, on, running, tray } from this computer's orOS
   // Portable / orOS USB, or null where it has none (a web browser).
   function hostState() {
+    var ph = HOST.ok ? null : phoneGh();
+    if (ph && ph.info()) return Promise.resolve(phoneHostState(ph.info()));
     if (typeof fetch !== "function" || !/^http:\/\/(localhost|127\.0\.0\.1):47800$/.test(String(location.origin || ""))) return Promise.resolve(null);
     return fetch("/__oros/gate-host", { cache: "no-store", credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (o) { return isObj(o) && typeof o.can === "boolean" ? o : null; }, function () { return null; });
   }
   function hostSet(on) {
+    var ph = HOST.ok ? null : phoneGh();
+    if (ph && ph.info()) return ph.set(on).then(phoneHostState, function (e) { var o = phoneHostState(ph.info()) || { can: true, on: false, phone: true }; o.err = String(e && e.message || "gh-fail"); return o; });
     if (typeof fetch !== "function") return Promise.resolve(null);
     return fetch("/__oros/gate-host", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Oros-Gate": "1" }, body: JSON.stringify({ on: !!on }) })
       .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
@@ -8982,7 +9029,8 @@
     if (HOST.n) {
       hostCheck().then(function (ok) {
         if (!ok || HOST.kind !== "bg") return;
-        if (!pref().on) return;                        // a computer without the Gate: nothing to do
+        if (!pref().on && !HOST.phone) return;         // a computer without the Gate: nothing to do
+        // (GATE-PHONE: a new phone host joins through the seat sync brings)
         connect();
         chgSlice(0); digSlice(0); foldersSlice(0); seatSlice(0); helperSlice(0); helperApply();
         setTimeout(appFoldersMake, 12000);             // GATE-PL9
@@ -8996,7 +9044,10 @@
           if (!HOST.ok) return;
           fetch("/__oros/gate-host?n=" + encodeURIComponent(HOST.n), { cache: "no-store", credentials: "same-origin" })
             .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (h) { if (h && (h.yield || !h.host)) { clearInterval(yieldT); hostBye(); } }, function () {});
+            .then(function (h) {
+              if (h && (h.yield || !h.host)) { clearInterval(yieldT); hostBye(); return; }
+              if (h && HOST.phone && isObj(h.pair)) phoneAdopt(h.pair);   // GATE-PHONE: not taken yet (offline at first)
+            }, function () {});
         }, 2000);
         clearInterval(digTimer);
         digTimer = setInterval(digCheck, 10 * 60000);

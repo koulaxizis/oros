@@ -1,6 +1,7 @@
 package online.useoros.twa;
 
 import android.app.Application;
+import android.os.Build;
 
 /** Holds the phone bridge for the whole process: the TWA session and
  *  its postMessage channel outlive the short-lived LauncherActivity. */
@@ -10,7 +11,14 @@ public class OrosApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // GATE-PHONE: the hidden orOS's own process keeps its WebView storage
+        // in its own folder (app_webview_gate) and runs nothing else.
+        if (Build.VERSION.SDK_INT >= 28 && processName().endsWith(GateHost.PROCESS_SUFFIX)) {
+            android.webkit.WebView.setDataDirectorySuffix(GateHost.DIR_SUFFIX);
+            return;
+        }
         bridge = new PhoneBridge(this);
+        if (PhoneBridge.FULL) GateHost.wipe(this);   // a switch-off whose erase did not finish
         if (BuildConfig.DIAG) diagnostics();
         dropOldDriveCache();
         // PW-AF6: with orOS Passwords installed, its autofill is the
@@ -58,6 +66,11 @@ public class OrosApp extends Application {
         } catch (RuntimeException e) {
             android.util.Log.w("orOS", "diag shortcut", e);   // shortcut limit reached
         }
+    }
+
+    private static String processName() {
+        if (Build.VERSION.SDK_INT >= 28) return Application.getProcessName();
+        return "";
     }
 
     public static PhoneBridge bridge(android.content.Context c) {

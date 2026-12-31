@@ -71,6 +71,14 @@
 //                 shows dots in its copy preview, and clears it after ms
 //                 even when orOS is not on screen)
 //               {t:"clip", op:"clear", seq}    (v14: clear that copy now)
+//               {t:"gate-host", op:"want", n}  (v16: announces the tap's
+//                 intent://on?n=<n> (scheme oros-gate), GateHostActivity)
+//               {t:"gate-host", op:"on", seq, b, n}  (v16, GATE-PHONE: keep a
+//                 hidden orOS open in the app for the Gate while orOS is
+//                 closed; b = orosSync.pairBundle(), handed to that orOS
+//                 once, sealed with a Keystore key until it took it)
+//               {t:"gate-host", op:"off", seq}  (v16: stop it and erase
+//                 everything it held; also sent under Sensitive work)
 //   app → page: {t:"state", v, contacts, calendar, reminders, exact,
 //                widgets, wcal, wtodo, health, drive, app}  (drive: the
 //                orOS Drive app is installed, DRIVE-APP; widgets, wcal,
@@ -101,6 +109,8 @@
 //               {t:"done"|"error", what:"clip", seq, op}  (v14: the copy
 //                 was made or cleared; state and af-state carry clip:true
 //                 when the app knows how)
+//               state carries gh: {can, on, running} (v16, GATE-PHONE:
+//                 can = this app keeps a hidden orOS for the Gate)
 // v13 (PW-AF6): in the orOS app with orOS Passwords installed, af-keys
 // are orOS Passwords' keys and af carries via:"pass": the orOS app hands
 // the sealed copy to orOS Passwords, the phone's only autofill.
@@ -1325,7 +1335,7 @@
       else root.location.href = url;
     });
   }
-  var CLIP_WAIT_MS = 3000, CLIP_MAX = 100000;
+  var CLIP_WAIT_MS = 3000, CLIP_MAX = 100000, GH_WAIT_MS = 8000;
   function clipCan() { var h = bioHost(); return clipOk && (!!port || !!(h && h.available())); }
   function clipDone(m) {
     var w = clipWait[m.seq];
@@ -1477,6 +1487,51 @@
     veilHooked = true;
     var was = strictVeil();
     try { S.onChange(function () { var now = strictVeil(); if (now !== was) { was = now; pushReminders(true); pushToday(true); pushAgenda(true); } }); } catch (e) {}
+  }
+  // GATE-PHONE (v16, Chris 2026-12-31 «Προχώρα»): the app keeps a hidden
+  // orOS open for the Gate while orOS is closed (android GateHostService).
+  // Off by default; never under Sensitive work (turned off at once).
+  function ghState(g) {
+    if (!g || typeof g !== "object" || g.can !== true) return null;
+    return { can: true, on: g.on === true, running: g.running === true };
+  }
+  var ghWait = [], ghHooked = false;
+  function ghSettle() {
+    var w = ghWait; ghWait = [];
+    w.forEach(function (f) { try { f(appState && appState.gh); } catch (e) {} });
+    ghStrictCheck();
+  }
+  function ghStrict() { try { var S = root && root.orosStrict; return !!(S && typeof S.level === "function" && S.level()); } catch (e) { return false; } }
+  function ghStrictCheck() {
+    if (!ghHooked) {
+      var S = root && root.orosStrict;
+      if (S && typeof S.onChange === "function") { ghHooked = true; try { S.onChange(ghStrictCheck); } catch (e) {} }
+    }
+    if (port && appState && appState.gh && appState.gh.on && ghStrict()) send({ t: "gate-host", op: "off", seq: ++seq });
+  }
+  function ghAsk(msg) {
+    return new Promise(function (ok) {
+      if (!send(msg)) { ok(null); return; }
+      var done = false, f = function (g) { if (!done) { done = true; clearTimeout(tm); ok(g || null); } };
+      var tm = setTimeout(function () { ghWait = ghWait.filter(function (x) { return x !== f; }); f(null); }, GH_WAIT_MS);
+      ghWait.push(f);
+    });
+  }
+  function ghSet(on) {
+    if (!port || !appState || !appState.gh) return Promise.reject(new Error("gh-none"));
+    if (!on) return ghAsk({ t: "gate-host", op: "off", seq: ++seq });
+    if (ghStrict()) return Promise.reject(new Error("gh-strict"));
+    var S = root && root.orosSync;
+    if (!S || typeof S.pairBundle !== "function" || (typeof S.isConnected === "function" && !S.isConnected())) return Promise.reject(new Error("gh-nosync"));
+    // Android starts the background service only from the app's own screen:
+    // inside this tap, announce a one-time n and open the app's link
+    // (GateHostActivity), which waits for the "on" with the same n.
+    var n = bioNonce();
+    if (!send({ t: "gate-host", op: "want", n: n })) return Promise.reject(new Error("gh-none"));
+    try { root.location.href = "intent://on?n=" + n + "#Intent;scheme=oros-gate;package=online.useoros.twa;end"; } catch (e) {}
+    return S.pairBundle().then(function (b) {
+      return ghAsk({ t: "gate-host", op: "on", seq: ++seq, b: b, n: n });
+    }, function () { throw new Error("gh-nosync"); });
   }
   function pushAll(force) {
     hookVeil(); push("contacts", force); push("calendar", force); pushReminders(force); pushToday(force); pushAgenda(force); pushHealth(force); }
@@ -1828,11 +1883,13 @@
         drive: m.drive === true,
         rec: typeof m.rec === "boolean" ? m.rec : null,   // QS-REC-1: null = an app that cannot record
         app: typeof m.app === "string" ? m.app.slice(0, 20) : "",
-        af: afState(m.af)
+        af: afState(m.af),
+        gh: ghState(m.gh)
       };
       clipOk = m.clip === true;
       nfcCan = ["ok", "off", "none"].indexOf(m.nfc) >= 0 ? m.nfc : "";
       emit();
+      ghSettle();
       pushAll(true);
     } else if (m.t === "pw-bio") {
       bioIn(m);
@@ -2081,6 +2138,14 @@
       });
     },
     clipClear: function () { return clipOk && bioSend({ t: "clip", op: "clear", seq: ++seq }); },
+    // GATE-PHONE (v16): the hidden orOS for the Gate. info() = null (an
+    // app without it) | {can, on, running}; set(on) resolves the new
+    // info (null: no answer), rejects gh-none | gh-strict | gh-nosync
+    // (sync is not connected and unlocked here: nothing to hand over).
+    gateHost: {
+      info: function () { return appState && appState.gh || null; },
+      set: function (on) { return ghSet(!!on); }
+    },
     // PW-K6 (v15): read a contactless card (number, "MM/YY", name if the
     // chip has one) in the orOS app or orOS Passwords. nfc() = "ok" |
     // "off" (NFC turned off) | "none" | "" (no app). nfcRead() must run
