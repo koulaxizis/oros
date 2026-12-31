@@ -209,3 +209,40 @@ test("VIL-SCROLL: the Village scrolls inside its box and keeps the toolbar", () 
   assert.match(js, /box\.scrollTop = 0/);
   assert.match(read("today/skin.js"), /se\.scrollTop = 0/);
 });
+
+// HM-TAGS (BR-TODAY-101, Chris 2026-12-31 «Ναι σε όλα»): Calendar labels,
+// To-Do lists and Budget areas reach the house as the lines' tags.
+test("HM-TAGS: labels, lists and areas hide or keep a line in the house", () => {
+  const R = V.houseRule;
+  const S = { set: true, hideLabels: ["Γλαρόλυκοι"], keepLabels: ["Οικογένεια"], soundLabels: ["Ηχοληψία"], hideLists: ["Έργα"], keepLists: ["Σπίτι"],
+    hideAreas: ["Εκδόσεις"], soundAreas: ["Ήχος"], keepAreas: ["Προσωπικά"], hideWords: ["ΕΦΚΑ"] };
+  assert.equal(R({ app: "calendar", title: "Παρουσίαση", tags: ["Γλαρόλυκοι"] }, S), "hide");
+  assert.equal(R({ app: "calendar", title: "Γενέθλια", tags: ["Οικογένεια"] }, S), "keep");
+  assert.equal(R({ app: "calendar", title: "ΕΦΚΑ", tags: ["Οικογένεια"] }, S), "keep");     // a kept label beats a hidden word, as in house.html
+  assert.equal(R({ app: "calendar", title: "Συναυλία", tags: ["Ηχοληψία"] }, S), "keep");
+  assert.equal(R({ app: "todo", title: "Εξώφυλλο", tags: ["Έργα"] }, S), "hide");
+  assert.equal(R({ app: "todo", title: "Γάλα", tags: ["Σπίτι"] }, S), "keep");
+  assert.equal(R({ app: "todo", title: "ΕΦΚΑ", tags: ["Σπίτι"] }, S), "hide");               // a hidden word beats a kept list
+  assert.equal(R({ app: "budget", title: "Τυπογραφείο", tags: ["Εκδόσεις"] }, S), "hide");
+  assert.equal(R({ app: "budget", title: "Κονσόλα", tags: ["Ήχος"] }, S), "hide");
+  assert.equal(R({ app: "budget", title: "Ενοίκιο", tags: ["Προσωπικά"] }, S), "keep");
+  assert.equal(R({ app: "todo", title: "Γάλα", tags: ["Γλαρόλυκοι"] }, S), "");               // a label name on another app's line does nothing
+  assert.equal(R({ app: "calendar", title: "x", tags: ["γλαρόλυκοι"] }, S), "");             // exact names
+});
+test("HM-TAGS: the apps and agg carry tags only when there is one", () => {
+  const A = require("../today/agg.js");
+  const F = require("../budget/feed.js");
+  const d = { cats: [{ id: "c1", name: "Rent", dm: "a1" }, { id: "c2", name: "Food" }], area: [{ id: "a1", n: "Προσωπικά" }] };
+  assert.equal(F.areaNameOf(d, "c1"), "Προσωπικά");
+  assert.equal(F.areaNameOf(d, "c2"), "");
+  assert.equal(F.areaNameOf(d, "zz"), "");
+  assert.match(read("calendar/today.js"), /tags: labelOf\(ev\) \? \[labelOf\(ev\)\] : \[\]/);
+  assert.match(read("todo/today.js"), /tags: typeof x\.list\.name === "string" && x\.list\.name \? \[x\.list\.name\] : \[\]/);
+  assert.match(read("budget/today.js"), /tags: r\.area \? \[r\.area\] : \[\]/);
+  const ag = read("today/agg.js");
+  assert.match(ag, /if \(tags\.length\) row\.tags = tags;/);
+  const ct = new Function(ag.slice(ag.indexOf("  function str(v, n) {"), ag.indexOf("  // A small JSON value only")) + ag.slice(ag.indexOf("  function cleanTags(list) {"), ag.indexOf("  // APPLOCK-1")) + "; return cleanTags;")();
+  assert.deepEqual(ct(["a", "a", " b ", 5, "", "c", "d", "e"]), ["a", "b", "c", "d"]);
+  assert.deepEqual(ct("x"), []);
+  void A;
+});

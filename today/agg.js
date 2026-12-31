@@ -147,7 +147,7 @@
     if (!title) return null;
     var kind = typeof r.kind === "string" && has(KINDS, r.kind) ? r.kind : "task";
     var id = str(r.id, 120) || title;
-    return {
+    var row = {
       key: app + ":" + id,
       app: app,
       id: id,
@@ -163,6 +163,20 @@
       tip: str(r.tip, TIP_LEN),
       acts: cleanActs(r.acts, app)
     };
+    // HM-TAGS: a label, list or area name the row belongs to (at most 4,
+    // 40 characters each), only when the app gives one.
+    var tags = cleanTags(r.tags);
+    if (tags.length) row.tags = tags;
+    return row;
+  }
+  function cleanTags(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 4; i++) {
+      var s = str(list[i], 40);
+      if (s && out.indexOf(s) < 0) out.push(s);
+    }
+    return out;
   }
   // APPLOCK-1: a locked app gives nothing while it is locked (lock.js
   // orosLock.apps, in the shell). set = true: nothing from an app set

@@ -2556,7 +2556,7 @@ function bindToolbar() {
     const askBtn = document.createElement('button');
     askBtn.type = 'button';
     askBtn.id = 'btn-ask';
-    askBtn.className = 'tb-btn';
+    askBtn.className = 'tb-btn oros-ai';   // NOAI-2
     askBtn.title = t('tt.ask');
     askBtn.setAttribute('aria-label', t('tt.ask'));
     askBtn.setAttribute('aria-haspopup', 'menu');

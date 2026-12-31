@@ -77,9 +77,26 @@ test("the UI: one target opens at once, several show a menu; a click only opens"
   assert.deepEqual(V.openOf({ open: { oros: { app: "shop", title: "#1234" } } }, "").oros, { app: "shop", ref: "", title: "#1234" });
   assert.match(of, /H\.open\("files", \{ path: "\/internal\/" \+ op\.file \}\)/);
   const h = read("today/host.js");
-  assert.match(h, /return base \+ "\/wp-admin\/post\.php\?post=" \+ id \+ "&action=edit";/, "orders open on the shop's own admin page");
-  assert.match(h, /sites: sites, orderUrl: orderUrl, openItem: openItem/);
+  assert.match(h, /return base \? base \+ "\/wp-admin\/post\.php\?post=" \+ id \+ "&action=edit" : "";/, "orders open on the shop's own admin page");
+  assert.match(h, /sites: sites, orderUrl: orderUrl, couponUrl: couponUrl, openItem: openItem/);
   assert.match(read("today/today.js"), /H\.orderUrl\(s\.acct, o\.id\)/);
   assert.match(read("today/vskin.js"), /Of\.goTo\(cx, d, op, r\.name, null\)/);
   ["go.claude", "go.oros", "go.web", "go.file", "go.more", "go.fail"].forEach((k) => assert.equal(of.split('"' + k + '":').length - 1, 2, k + " EN+EL"));
+});
+
+// OPEN-2 (Chris 2026-12-31 «Ναι σε όλα»): coupons open in the shop's own
+// coupon list (WooCommerce only), carts and coupons also open Shop.
+test("OPEN-2: a coupon's link is the shop's coupon list searched by its code", () => {
+  const h = read("today/host.js");
+  const src = h.slice(h.indexOf("  function wooBase(acct) {"), h.indexOf("  // OPEN-1 `oros`"));
+  const mk = (acct) => new Function("root", "siteHost", src + "; return couponUrl;")({ orosLinks: { get: (id) => acct[id] || null } }, (a) => a && a.site ? "x" : "");
+  const cu = mk({ w: { p: "woo", site: "shop.example.gr/" }, s: { p: "shopify", site: "s.example" } });
+  assert.equal(cu("w", "XMAS10"), "https://shop.example.gr/wp-admin/edit.php?post_type=shop_coupon&s=XMAS10");
+  assert.equal(cu("w", "a b&c"), "https://shop.example.gr/wp-admin/edit.php?post_type=shop_coupon&s=a%20b%26c");
+  assert.equal(cu("w", ""), "https://shop.example.gr/wp-admin/edit.php?post_type=shop_coupon");
+  assert.equal(cu("s", "X"), "");
+  assert.equal(cu("none", "X"), "");
+  const tj = read("today/today.js");
+  assert.match(tj, /goRow\(li, t\("ct\.go", \{ k: t\(k\[1\]\) \}\), null, openShop\)/);
+  ["cp.go", "cp.site", "cp.all", "ct.go"].forEach((k) => assert.equal(tj.split('"' + k + '":').length - 1, 2, k));
 });

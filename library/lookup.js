@@ -40,6 +40,7 @@
   }
 
   function canAsk() {
+    if (document.documentElement.hasAttribute("data-oros-noai")) return false;   // NOAI-2
     var p = LIB.parentWin();
     try { return !!(p && typeof p.__orosOpenAt === "function"); } catch (e) { return false; }
   }

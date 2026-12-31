@@ -219,9 +219,9 @@
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
       "w.coupons": "Coupons", "d.coupons": "Your shop's active coupons: how often each was used this month and this year, the discount it gave, uses left and the last day",
       "cp.use": "{n} uses this month", "cp.use1": "1 use this month", "cp.yr": "{n} this year", "cp.disc": "{a} off this month", "cp.left": "{n} uses left", "cp.left1": "1 use left",
-      "cp.ends": "ends {d}", "cp.soon": "ends {d}, soon", "cp.none": "No active coupons", "cp.old": "Your shop sends its coupons with Store Pulse 1.11 and orOS Connect 1.10",
+      "cp.ends": "ends {d}", "cp.soon": "ends {d}, soon", "cp.none": "No active coupons", "cp.go": "Coupon {c}: open", "cp.site": "The coupon on the site", "cp.all": "Coupons on the site", "cp.old": "Your shop sends its coupons with Store Pulse 1.11 and orOS Connect 1.10",
       "w.carts": "Abandoned carts", "d.carts": "Carts left with products for over an hour, counted by your shop without names or emails: how many and their value",
-      "ct.wk": "Last 7 days", "ct.mo": "This month", "ct.line": "{n} carts · {a}", "ct.line1": "1 cart · {a}", "ct.zero": "none", "ct.since": "Counted since {d}",
+      "ct.wk": "Last 7 days", "ct.mo": "This month", "ct.line": "{n} carts · {a}", "ct.line1": "1 cart · {a}", "ct.zero": "none", "ct.since": "Counted since {d}", "ct.go": "{k}: open in Shop",
       "ct.off": "Cart counting is off in Store Pulse's settings", "ct.nos": "This site has no WooCommerce sessions to count", "ct.old": "Your shop counts abandoned carts with Store Pulse 1.11 and orOS Connect 1.10",
       "w.report": "Your week", "d.report": "This week from Monday against all of last week: money in and out, invoiced, shop sales, hours and habits. On Sunday it is the week's report",
       "rp.sun": "Sunday report", "rp.range": "{a} – {b}", "rp.in": "Money in", "rp.out": "Money out", "rp.inv": "Invoiced", "rp.shop": "Shop sales",
@@ -561,9 +561,9 @@
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
       "w.coupons": "Κουπόνια", "d.coupons": "Τα ενεργά κουπόνια του καταστήματός σου: πόσες φορές χρησιμοποιήθηκε το καθένα αυτόν τον μήνα και φέτος, την έκπτωση που έδωσε, πόσες χρήσεις μένουν και την τελευταία μέρα",
       "cp.use": "{n} χρήσεις αυτόν τον μήνα", "cp.use1": "1 χρήση αυτόν τον μήνα", "cp.yr": "{n} φέτος", "cp.disc": "{a} έκπτωση αυτόν τον μήνα", "cp.left": "μένουν {n} χρήσεις", "cp.left1": "μένει 1 χρήση",
-      "cp.ends": "λήγει {d}", "cp.soon": "λήγει {d}, σύντομα", "cp.none": "Κανένα ενεργό κουπόνι", "cp.old": "Το κατάστημα στέλνει τα κουπόνια του με το Store Pulse 1.11 και το orOS Connect 1.10",
+      "cp.ends": "λήγει {d}", "cp.soon": "λήγει {d}, σύντομα", "cp.none": "Κανένα ενεργό κουπόνι", "cp.go": "Κουπόνι {c}: άνοιγμα", "cp.site": "Το κουπόνι στο site", "cp.all": "Τα κουπόνια στο site", "cp.old": "Το κατάστημα στέλνει τα κουπόνια του με το Store Pulse 1.11 και το orOS Connect 1.10",
       "w.carts": "Εγκαταλελειμμένα καλάθια", "d.carts": "Καλάθια που έμειναν με προϊόντα πάνω από μία ώρα, μετρημένα από το κατάστημά σου χωρίς ονόματα ή email: πόσα και η αξία τους",
-      "ct.wk": "Τελευταίες 7 μέρες", "ct.mo": "Αυτόν τον μήνα", "ct.line": "{n} καλάθια · {a}", "ct.line1": "1 καλάθι · {a}", "ct.zero": "κανένα", "ct.since": "Μετράει από {d}",
+      "ct.wk": "Τελευταίες 7 μέρες", "ct.mo": "Αυτόν τον μήνα", "ct.line": "{n} καλάθια · {a}", "ct.line1": "1 καλάθι · {a}", "ct.zero": "κανένα", "ct.since": "Μετράει από {d}", "ct.go": "{k}: άνοιγμα στο Κατάστημα",
       "ct.off": "Η μέτρηση καλαθιών είναι κλειστή στις ρυθμίσεις του Store Pulse", "ct.nos": "Αυτός ο ιστότοπος δεν έχει συνεδρίες WooCommerce για μέτρηση", "ct.old": "Το κατάστημα μετρά τα εγκαταλελειμμένα καλάθια με το Store Pulse 1.11 και το orOS Connect 1.10",
       "w.report": "Η εβδομάδα σου", "d.report": "Αυτή η εβδομάδα από τη Δευτέρα απέναντι σε όλη την προηγούμενη: έσοδα και έξοδα, τιμολογήσεις, πωλήσεις καταστήματος, ώρες και συνήθειες. Την Κυριακή είναι η αναφορά της εβδομάδας",
       "rp.sun": "Αναφορά Κυριακής", "rp.range": "{a} – {b}", "rp.in": "Έσοδα", "rp.out": "Έξοδα", "rp.inv": "Τιμολογήσεις", "rp.shop": "Πωλήσεις καταστήματος",
@@ -1113,6 +1113,17 @@
       localStorage.setItem("oros-today-office-cards-4", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["finplan", "glwing"], ["accroom", "rules", "queue", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // WREV-1 (BR-TODAY-100): the weekly review joins a saved layout once, after the town hall.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-office-cards-5")) return;
+      localStorage.setItem("oros-today-office-cards-5", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["review"], ["hall", "rules", "line", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -5035,7 +5046,7 @@
     box.appendChild(el("div", "more", t(e === "sp_carts_off" ? "ct.off" : e === "sp_no_sessions" ? "ct.nos" : old)));
   }
   function couponsWidget(it, res) {
-    var r = statsOf(res);
+    var r = statsOf(res), H = host() || {};
     var box = chartShell(it, "cp-w", t("w.coupons"), "");
     var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return x.coupons || x.couponsErr; }); });
     if (st !== false) return st;
@@ -5063,12 +5074,40 @@
         var late = c.ex && soon && c.ex <= soon;
         if (c.ex) sub.push(t(late ? "cp.soon" : "cp.ends", { d: cnDate(c.ex) }));
         if (sub.length) li.appendChild(el("span", "cp-p" + (late || c.lf === 0 ? " late" : ""), sub.join(" · ")));
+        // OPEN-2: the coupon in the shop's own list, or the Shop app
+        var u = typeof H.couponUrl === "function" ? H.couponUrl(x.a, c.c) : "";
+        goRow(li, t("cp.go", { c: c.c }), u ? [[t("cp.site"), function () { openWeb(u); }], [t("sh.inShop"), openShop]] : null, openShop);
         ul.appendChild(li);
       });
       box.appendChild(ul);
+      var all = typeof H.couponUrl === "function" ? H.couponUrl(x.a, "") : "";
+      if (all && it.size !== "S") box.appendChild(actBtn(t("cp.all"), function () { openWeb(all); }));
     });
     staleNote(box, shops);
     return box;
+  }
+  // OPEN-2: a row that opens what it is about. One way opens at once,
+  // several show a small menu under the row (as Orders to send).
+  function openWeb(u) { var X = window.OrosTodayExt; if (!editing && u && X && typeof X.openUrl === "function") X.openUrl(u); }
+  function openShop() { var H = host(); if (!editing && H) H.open("shop"); }
+  function actBtn(label, fn) { var b = el("button", "det-act", label); b.type = "button"; b.addEventListener("click", function (e) { e.stopPropagation(); fn(); }); return b; }
+  function goRow(li, label, ways, one) {
+    li.classList.add("go-row");
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
+    li.setAttribute("aria-label", label);
+    function act() {
+      if (editing) return;
+      if (!ways) { one(); return; }
+      var old = li.querySelector(".ship-go");
+      if (old) { old.remove(); return; }
+      var m = el("div", "det-acts ship-go");
+      ways.forEach(function (w) { m.appendChild(actBtn(w[0], w[1])); });
+      li.appendChild(m);
+      m.firstChild.focus();
+    }
+    li.addEventListener("click", function (e) { if (!(e.target.closest && e.target.closest(".ship-go"))) act(); });
+    li.addEventListener("keydown", function (e) { if (e.target === li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); act(); } });
   }
   function cartsWidget(it, res) {
     var r = statsOf(res);
@@ -5086,6 +5125,7 @@
         var li = el("li", "rt-row");
         li.appendChild(el("span", "rt-k", t(k[1])));
         li.appendChild(el("span", "rt-v", !p.n ? t("ct.zero") : t(p.n === 1 ? "ct.line1" : "ct.line", { n: p.n, a: cashMoney(p.v, cur) })));
+        goRow(li, t("ct.go", { k: t(k[1]) }), null, openShop);   // OPEN-2: the carts are counted in Shop
         ul.appendChild(li);
       });
       box.appendChild(ul);

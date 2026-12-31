@@ -70,6 +70,10 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 - `Compress to ZIP` packs the selected files and folders into one .zip next to them, named after the item (or "Archive.zip" for several). Text and other files are compressed where the browser can; photos, videos and other already compressed files are stored as they are.
 - Open a .zip, .7z, .rar or .tar (also .tgz, .tar.gz, .tar.xz, .tar.bz2 and a lone .gz) to see what is inside, and tap a file in the list to look at it in the preview: pictures, videos, songs, documents and text open there straight from the archive, nothing is written. `Back to …` returns to the list and `Extract this file` puts just that one next to the archive. `Extract` (or `Extract here` in the menu) unpacks everything into a new folder next to it. A file never overwrites anything: names that are taken get " (1)". An archive locked with a password can't be opened.
 
+### Your data from AI services
+- Asked Claude, ChatGPT or Gemini for your data? Right-click the .zip they send (or its `conversations.json`, or Google Takeout's `MyActivity.json`) and choose `Save the AI chats as text files`. A new folder next to it gets every conversation as a Markdown file (`Conversations`, one file each, with the date), Claude's projects with their instructions and documents (`Projects`), Claude's memory (`Memory`), your Gemini activity by month (`Gemini`) and any text or Markdown file the export holds (`Files`). The files are yours: search finds them, Notes and Writer open them, and they stay without internet and with `No AI` on. Nothing is sent anywhere and nothing in the export is run: web pages in it become plain text.
+- Where to ask: Claude › Settings › Privacy › Export data; ChatGPT › Settings › Data controls › Export data; Gemini › Google Takeout › My Activity › Gemini Apps.
+
 ## Trash
 `Delete` moves items into the `Trash` instead of erasing them. You can get them back for 30 days.
 

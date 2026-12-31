@@ -29,7 +29,7 @@
   "use strict";
 
   // ---------- 1. Pure part ----------
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
   var KEY = "oros-today-village";
   function hm(s) {
     var m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(s || ""));
@@ -270,8 +270,8 @@
   // with «Import settings» (house.html classify, same order): a note whose
   // title has a secret word never shows, then hideNotes, hideWords, then
   // keepWords and keepNotes keep; with house settings in hand a note no
-  // rule keeps stays out unless notesAsk. Labels, lists and areas are not
-  // on the Dashboard's lines, so those lists wait for the apps to send them.
+  // rule keeps stays out unless notesAsk. HM-TAGS (BR-TODAY-101): Calendar
+  // labels, To-Do lists and Budget areas come on the lines as `tags`.
   // i18n-inline-ok: secret-word match data (house.html default list), never shown
   var SECRET = ["κωδικ", "password", "passphrase", "pass", "token", "TOTP", "2FA", "Client ID", "Key", "wallet", "λογαριασμ", "PIN", "seed", "backup codes"];
   function lowT(x) { return String(x || "").toLowerCase(); }
@@ -283,7 +283,16 @@
     var note = r.app === "notes", all = [r.title, r.text || ""].concat(Array.isArray(r.more) ? r.more : []).join(" ");
     if (note && hasW(r.title, Array.isArray(S.secretWords) ? S.secretWords : SECRET)) return "hide";
     if (note && startsW(r.title, S.hideNotes)) return "hide";
+    // HM-TAGS: the row's label (Calendar), list (To-Do) or area (Budget), exact names
+    var tags = Array.isArray(r.tags) ? r.tags : [], app = r.app;
+    function inL(k) { var L = Array.isArray(S[k]) ? S[k] : []; return tags.some(function (x) { return L.indexOf(x) >= 0; }); }
+    if (app === "calendar" && inL("hideLabels")) return "hide";
+    if (app === "calendar" && (inL("keepLabels") || inL("soundLabels"))) return "keep";
+    if (app === "todo" && inL("hideLists")) return "hide";
+    if (app === "budget" && (inL("hideAreas") || inL("soundAreas"))) return "hide";
     if (hasW(all, S.hideWords)) return "hide";
+    if (app === "todo" && inL("keepLists")) return "keep";
+    if (app === "budget" && inL("keepAreas")) return "keep";
     if (hasW(all, S.keepWords)) return "keep";
     if (note && startsW(r.title, S.keepNotes)) return "keep";
     if (note && S.set && !S.notesAsk) return "rest";
@@ -298,7 +307,7 @@
     kx: ["office", "routines", "bench", "itroom", "accroom", "next24", "prs", "sites", "gateok", "devices", "sync"],
     line: ["line"],
     post: ["postoffice", "mailcli"],
-    hall: ["hall", "rules"]
+    hall: ["hall", "review", "rules"]
   };
   var core = { VERSION: VERSION, KEY: KEY, hm: hm, easter: easter, holidays: holidays, parts: parts, seasonOf: seasonOf, nightOf: nightOf,
                clean: clean, bizName: bizName, clock: clock, lookOf: lookOf, figure: figure, parseExport: parseExport, hostList: hostList, HOUSE_LISTS: HOUSE_LISTS, houseRule: houseRule, mmdd: mmdd, staffState: staffState, bizOffice: bizOffice, roleLink: roleLink, STAFF: STAFF, badges: badges, wings: wings, PLACES: PLACES, ROOMS: ROOMS };
@@ -828,7 +837,7 @@
     var cards = cardsOf(ROOMS.hm, function (r) { var c = houseRule(r, S); if (c === "hide" || c === "rest") { out++; return false; } return true; });
     main.appendChild(cards);
     if (S.set || out) {
-      var words = (Array.isArray(S.hideWords) ? S.hideWords : []).slice(0, 8).join(", ");
+      var words = ["hideWords", "hideLabels", "hideLists", "hideAreas"].reduce(function (a, k) { return a.concat(Array.isArray(S[k]) ? S[k] : []); }, []).slice(0, 8).join(", ");
       main.appendChild(el("p", "more vs-hmnote", (out ? t("vs.hmOut").replace("{n}", out) + " " : "") + (words ? t("vs.hmHide").replace("{w}", words) : t("vs.hmSecret"))));
     }
   }
