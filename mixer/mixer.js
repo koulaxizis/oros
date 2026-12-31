@@ -1,9 +1,9 @@
 // ============================================================
-// orOS Sound Mixer — App logic (v1.0.0)
+// orOS Sound Mixer — App logic (v1.1.0)
 // Ambient sounds, every one synthesized live with Web Audio: no
-// audio files, no network. Thirteen channels (rain, thunder, wind,
-// waves, stream, fireplace, café, crickets, birds, noise, train,
-// keyboard, clock), each with its own switch and level; master play /
+// audio files, no network. 46 channels in eight groups (rain, nature,
+// animals, city, places, transport, things, noise), with search and
+// favourites, each with its own switch and level; master play /
 // pause, volume, mute; sleep timer with a 30 s fade; six ready mixes
 // and your own (synced).
 //   - small random variations everywhere, so nothing loops audibly
@@ -37,9 +37,28 @@
   var NAME_LEN    = 40;
   var FADE_MS     = 30000;          // sleep-timer fade-out
   var TIMERS      = [0, 15, 30, 60, 90];
+  // The first thirteen keep their place (number keys, older saved
+  // mixes); M1 (Moodist level, 2026-12-31) added the rest.
   var CHANNELS    = ["rain", "thunder", "wind", "waves", "stream",
                      "fire", "cafe", "crickets", "birds", "noise",
-                     "train", "keyboard", "clock"];
+                     "train", "keyboard", "clock",
+                     "heavyrain", "window", "tent", "roof", "river", "waterfall", "underwater",
+                     "snow", "leaves", "cave", "cicadas", "owl", "frogs", "seagulls", "wolves",
+                     "purr", "goatbells", "traffic", "crowd", "bells", "library", "office",
+                     "airplane", "boat", "car", "typewriter", "pages", "fan", "washer",
+                     "chimes", "bowl", "heartbeat", "vinyl"];
+  // How the app shows them: eight groups, in this order.
+  var CATS = [
+    ["rain",      ["rain", "heavyrain", "window", "tent", "roof", "thunder"]],
+    ["nature",    ["wind", "waves", "stream", "river", "waterfall", "underwater", "snow", "leaves", "cave", "fire"]],
+    ["animals",   ["birds", "crickets", "cicadas", "owl", "frogs", "seagulls", "wolves", "purr", "goatbells"]],
+    ["city",      ["traffic", "crowd", "bells"]],
+    ["places",    ["cafe", "library", "office"]],
+    ["transport", ["train", "airplane", "boat", "car"]],
+    ["things",    ["keyboard", "typewriter", "clock", "pages", "fan", "washer", "chimes", "bowl", "heartbeat", "vinyl"]],
+    ["noise",     ["noise"]]
+  ];
+  var MAX_EXTRA   = 40;             // channels from a newer orOS, kept as they are
   var NOISE_COLORS = ["pink", "brown", "white"];
 
   // ---------- 1. Constants, i18n, helpers ----------
@@ -58,6 +77,22 @@
       "ch.stream": "Stream", "ch.fire": "Fireplace", "ch.cafe": "Café", "ch.crickets": "Crickets",
       "ch.birds": "Birds", "ch.noise": "Noise",
       "ch.train": "Train", "ch.keyboard": "Keyboard", "ch.clock": "Clock",
+      "ch.heavyrain": "Heavy rain", "ch.window": "Rain on a window", "ch.tent": "Rain on a tent", "ch.roof": "Rain on a tin roof",
+      "ch.river": "River", "ch.waterfall": "Waterfall", "ch.underwater": "Under water", "ch.snow": "Snow storm",
+      "ch.leaves": "Leaves", "ch.cave": "Cave drips", "ch.cicadas": "Cicadas", "ch.owl": "Owl", "ch.frogs": "Frogs",
+      "ch.seagulls": "Seagulls", "ch.wolves": "Wolves", "ch.purr": "Cat purring", "ch.goatbells": "Goat bells",
+      "ch.traffic": "Traffic", "ch.crowd": "Crowd", "ch.bells": "Church bells", "ch.library": "Library", "ch.office": "Office",
+      "ch.airplane": "Airplane", "ch.boat": "Sailing boat", "ch.car": "Night drive", "ch.typewriter": "Typewriter",
+      "ch.pages": "Turning pages", "ch.fan": "Fan", "ch.washer": "Washing machine", "ch.chimes": "Wind chimes",
+      "ch.bowl": "Singing bowl", "ch.heartbeat": "Heartbeat", "ch.vinyl": "Vinyl crackle",
+      "cat.rain": "Rain", "cat.nature": "Nature", "cat.animals": "Animals", "cat.city": "City", "cat.places": "Places",
+      "cat.transport": "Transport", "cat.things": "Things", "cat.noise": "Noise",
+      "find": "Find a sound", "find.none": "No sound matches “{q}”.", "fav.none": "Star a sound to keep it here.",
+      "on.none": "No sound is on.",
+      "show.all": "All", "show.fav": "Favourites", "show.on": "On now",
+      "fav.add": "Add {ch} to favourites", "fav.del": "Remove {ch} from favourites",
+      "pr.summer": "Greek summer", "pr.village": "Mountain village", "pr.cabin": "Snowed-in cabin",
+      "pr.study": "Study", "pr.flight": "Night flight",
       "nc.pink": "Pink", "nc.brown": "Brown", "nc.white": "White", "nc.label": "Noise colour: {c}",
       "sec.sounds": "Sounds", "sec.presets": "Ready mixes", "sec.mine": "My mixes",
       "pr.rainnight": "Rainy night", "pr.cafe": "Café", "pr.forest": "Forest",
@@ -82,6 +117,22 @@
       "ch.rain": "Βροχή", "ch.thunder": "Βροντές", "ch.wind": "Άνεμος", "ch.waves": "Κύματα",
       "ch.stream": "Ρυάκι", "ch.fire": "Τζάκι", "ch.cafe": "Καφέ", "ch.crickets": "Τριζόνια",
       "ch.birds": "Πουλιά", "ch.noise": "Θόρυβος", "ch.train": "Τρένο", "ch.keyboard": "Πληκτρολόγιο", "ch.clock": "Ρολόι",
+      "ch.heavyrain": "Δυνατή βροχή", "ch.window": "Βροχή στο τζάμι", "ch.tent": "Βροχή στη σκηνή", "ch.roof": "Βροχή σε τσίγκο",
+      "ch.river": "Ποτάμι", "ch.waterfall": "Καταρράκτης", "ch.underwater": "Κάτω από το νερό", "ch.snow": "Χιονοθύελλα",
+      "ch.leaves": "Φύλλα", "ch.cave": "Σταγόνες σε σπηλιά", "ch.cicadas": "Τζιτζίκια", "ch.owl": "Κουκουβάγια", "ch.frogs": "Βάτραχοι",
+      "ch.seagulls": "Γλάροι", "ch.wolves": "Λύκοι", "ch.purr": "Γάτα που γουργουρίζει", "ch.goatbells": "Κουδούνια κατσικιών",
+      "ch.traffic": "Κίνηση", "ch.crowd": "Κόσμος", "ch.bells": "Καμπάνες", "ch.library": "Βιβλιοθήκη", "ch.office": "Γραφείο",
+      "ch.airplane": "Αεροπλάνο", "ch.boat": "Ιστιοφόρο", "ch.car": "Νυχτερινή διαδρομή", "ch.typewriter": "Γραφομηχανή",
+      "ch.pages": "Σελίδες που γυρίζουν", "ch.fan": "Ανεμιστήρας", "ch.washer": "Πλυντήριο", "ch.chimes": "Ανεμοσήμαντρα",
+      "ch.bowl": "Μπολ που τραγουδά", "ch.heartbeat": "Καρδιά", "ch.vinyl": "Βινύλιο",
+      "cat.rain": "Βροχή", "cat.nature": "Φύση", "cat.animals": "Ζώα", "cat.city": "Πόλη", "cat.places": "Μέρη",
+      "cat.transport": "Μεταφορές", "cat.things": "Αντικείμενα", "cat.noise": "Θόρυβος",
+      "find": "Βρες έναν ήχο", "find.none": "Κανένας ήχος δεν ταιριάζει με «{q}».", "fav.none": "Βάλε αστέρι σε έναν ήχο για να τον κρατήσεις εδώ.",
+      "on.none": "Κανένας ήχος δεν είναι ανοιχτός.",
+      "show.all": "Όλοι", "show.fav": "Αγαπημένοι", "show.on": "Ανοιχτοί τώρα",
+      "fav.add": "Προσθήκη στα αγαπημένα: {ch}", "fav.del": "Αφαίρεση από τα αγαπημένα: {ch}",
+      "pr.summer": "Ελληνικό καλοκαίρι", "pr.village": "Ορεινό χωριό", "pr.cabin": "Χιονισμένη καλύβα",
+      "pr.study": "Διάβασμα", "pr.flight": "Νυχτερινή πτήση",
       "nc.pink": "Ροζ", "nc.brown": "Καφέ", "nc.white": "Λευκός", "nc.label": "Χρώμα θορύβου: {c}",
       "sec.sounds": "Ήχοι", "sec.presets": "Έτοιμοι συνδυασμοί", "sec.mine": "Οι συνδυασμοί μου",
       "pr.rainnight": "Βροχερή νύχτα", "pr.cafe": "Καφέ", "pr.forest": "Δάσος",
@@ -152,8 +203,16 @@
       var c = (src[id] && typeof src[id] === "object") ? src[id] : {};
       ch[id] = { o: c.o === 1 || c.o === true ? 1 : 0, v: clampInt(c.v, 0, 100, 50) };
     });
+    // A sound a newer orOS added stays in the mix as it came (sorted,
+    // capped), so this device never drops it from a synced mix.
+    Object.keys(src).filter(function (id) {
+      return !(id in ch) && EXTRA_RE.test(id) && src[id] && typeof src[id] === "object";
+    }).sort(cmpStr).slice(0, MAX_EXTRA).forEach(function (id) {
+      ch[id] = { o: src[id].o === 1 || src[id].o === true ? 1 : 0, v: clampInt(src[id].v, 0, 100, 50) };
+    });
     return { ch: ch, nc: NOISE_COLORS.indexOf(m.nc) >= 0 ? m.nc : "pink" };
   }
+  var EXTRA_RE = /^[a-z][a-z0-9]{1,23}$/;
 
   function mixOf(levels, nc) {            // { rain: 60, … } → mix
     var ch = {};
@@ -166,14 +225,20 @@
   function sameMix(a, b) { return JSON.stringify(normMix(a)) === JSON.stringify(normMix(b)); }
   function anyOn(m) { m = normMix(m); return CHANNELS.some(function (id) { return m.ch[id].o === 1; }); }
 
-  var PRESET_IDS = ["rainnight", "cafe", "forest", "seaside", "storm", "focus"];
+  var PRESET_IDS = ["rainnight", "cafe", "forest", "seaside", "storm", "focus",
+                    "summer", "village", "cabin", "study", "flight"];
   var PRESETS = {
     rainnight: mixOf({ rain: 65, thunder: 30, crickets: 20 }),
     cafe:      mixOf({ cafe: 70, rain: 25 }),
     forest:    mixOf({ birds: 60, wind: 30, stream: 45 }),
     seaside:   mixOf({ waves: 75, wind: 25, birds: 15 }),
     storm:     mixOf({ rain: 80, thunder: 70, wind: 55 }),
-    focus:     mixOf({ noise: 45, rain: 30 }, "brown")
+    focus:     mixOf({ noise: 45, rain: 30 }, "brown"),
+    summer:    mixOf({ cicadas: 55, waves: 35, wind: 15 }),
+    village:   mixOf({ goatbells: 45, wind: 30, birds: 30, bells: 25 }),
+    cabin:     mixOf({ fire: 65, snow: 40, clock: 20 }),
+    study:     mixOf({ library: 55, window: 40, pages: 30 }),
+    flight:    mixOf({ airplane: 70, noise: 20 }, "brown")
   };
 
   // DAY-1 (Wave E): "Through the day" plays the ready mix that suits
@@ -290,7 +355,11 @@
       mix: p.mix ? normMix(p.mix) : normMix(PRESETS.rainnight),
       vol: clampInt(p.vol, 0, 100, 70),
       mute: p.mute === 1 ? 1 : 0,
-      timer: TIMERS.indexOf(p.timer) >= 0 ? p.timer : 0
+      timer: TIMERS.indexOf(p.timer) >= 0 ? p.timer : 0,
+      // favourites and the view stay on this device (an older orOS
+      // would drop new fields from the synced mixes)
+      fav: Array.isArray(p.fav) ? CHANNELS.filter(function (id) { return p.fav.indexOf(id) >= 0; }) : [],
+      show: ["all", "fav", "on"].indexOf(p.show) >= 0 ? p.show : "all"
     };
   }
 
@@ -409,7 +478,40 @@
     noise:    '<path d="M2 12h2l1.5-5 2 10 2-12 2 14 2-10 2 7 1.5-4H22"/>',
     train:    '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 14h.01M15 14h.01M8 21l2-4M16 21l-2-4"/>',
     keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
-    clock:    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+    clock:    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    heavyrain: '<path d="M7 13a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 6a3.5 3.5 0 0 1 0 7z"/><path d="M7 16l-1.5 5M11 16l-1.5 5M15 16l-1.5 5M19 16l-1.5 5"/>',
+    window:   '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h16M8 6v2M16 14v2M9 15v1.5"/>',
+    tent:     '<path d="M3 20L12 5l9 15z"/><path d="M12 5v15M9.5 20L12 15l2.5 5"/>',
+    roof:     '<path d="M2 12L12 4l10 8"/><path d="M5 10v10h14V10"/><path d="M8 15l-.6 2M12 15l-.6 2M16 15l-.6 2"/>',
+    river:    '<path d="M3 6c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M3 12c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M3 18c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/>',
+    waterfall: '<path d="M3 4h18"/><path d="M7 4v12M12 4v14M17 4v12"/><path d="M4 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 4-1.5"/>',
+    underwater: '<circle cx="8" cy="15" r="3"/><circle cx="15" cy="9" r="2"/><circle cx="17" cy="16" r="1.4"/><circle cx="11" cy="5" r="1.2"/>',
+    snow:     '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+    leaves:   '<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z"/><path d="M5 19L14 10"/>',
+    cave:     '<path d="M2 20c0-9 4-15 10-15s10 6 10 15z"/><path d="M12 9v3M9 12v1.5M15 11v2"/>',
+    cicadas:  '<path d="M12 6c2 0 3 2 3 5v5c0 2-1.3 4-3 4s-3-2-3-4v-5c0-3 1-5 3-5z"/><path d="M9 10L3 14l6 1M15 10l6 4-6 1M10 6L8 3M14 6l2-3"/>',
+    owl:      '<path d="M5 9c0-3 3-6 7-6s7 3 7 6v6a7 7 0 0 1-14 0z"/><circle cx="9" cy="10" r="2"/><circle cx="15" cy="10" r="2"/><path d="M11 14l1 1.5 1-1.5M5 3l2 3M19 3l-2 3"/>',
+    frogs:    '<path d="M4 15c0-4 3.5-6 8-6s8 2 8 6-3.5 5-8 5-8-1-8-5z"/><circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><path d="M9 16c2 1 4 1 6 0"/>',
+    seagulls: '<path d="M2 10c3-3 6-3 9 1 3-4 6-4 9-1"/><path d="M8 17c2-2 3-2 4 0 1-2 2-2 4 0"/>',
+    wolves:   '<path d="M5 21l2-7-3-4 3-1 2-6 3 4 4-1-1 4 4 3-4 1-1 7"/><circle cx="18" cy="5" r="2"/>',
+    purr:     '<path d="M5 20v-8l-1-7 4 3h8l4-3-1 7v8z"/><path d="M9 13h.01M15 13h.01M11 16h2M2 15h4M18 15h4"/>',
+    goatbells: '<path d="M8 4h8M9 4c0 2-3 4-3 9v3h12v-3c0-5-3-7-3-9"/><path d="M5 16h14M12 16v2.5"/><circle cx="12" cy="20" r="1.3"/>',
+    traffic:  '<path d="M3 15l2-6a2 2 0 0 1 2-1.5h10a2 2 0 0 1 2 1.5l2 6v3H3z"/><path d="M3 13h18"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+    crowd:    '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 14.5c3.5-1 7 1 7 4.5"/>',
+    bells:    '<path d="M12 2v3M7 17c0-6 1-10 5-10s5 4 5 10z"/><path d="M5 17h14"/><circle cx="12" cy="20" r="1.5"/>',
+    library:  '<path d="M4 4h4v16H4zM9 4h4v16H9z"/><path d="M14 5l3.5-1 3 15.5-3.5 1z"/>',
+    office:   '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+    airplane: '<path d="M10 21l2-1 2 1v-2l-1.5-1.5V13L21 16v-2l-8.5-5V4a1.5 1.5 0 0 0-3 0v5L1 14v2l8.5-3v4.5L8 19z"/>',
+    boat:     '<path d="M12 3v13M12 3l7 11h-7M12 6L6 14h6"/><path d="M3 18h18l-2 3H5z"/>',
+    car:      '<path d="M4 14l1.5-4.5A2 2 0 0 1 7.4 8h9.2a2 2 0 0 1 1.9 1.5L20 14v4H4z"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/><path d="M2 21h20"/>',
+    typewriter: '<rect x="3" y="11" width="18" height="9" rx="2"/><path d="M7 11V4h10v7M7 15h.01M10 15h.01M13 15h.01M16 15h.01M8 18h8"/>',
+    pages:    '<path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1z"/><path d="M12 6c3-2 6-2 9-1v14c-3-1-6-1-9 1"/>',
+    fan:      '<circle cx="12" cy="10" r="1.5"/><path d="M12 8.5c0-3 1-5.5 3.5-5.5S17 7 13.4 9.5M13.3 10.8c2.6 1.5 4.3 3.6 3 5.8s-4.6-.4-5-4.3M10.6 10.6C8 12 5.5 12.4 4.3 10.2S6.6 6.6 10.5 8.8"/><path d="M12 11.5V21M8 21h8"/>',
+    washer:   '<rect x="4" y="2.5" width="16" height="19" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M10 6h4M9.5 14c1.5-1.5 3.5 1 5 -.5"/>',
+    chimes:   '<path d="M4 3h16M7 3v11M11 3v15M15 3v9M19 3v12"/><circle cx="7" cy="15.5" r="1"/><circle cx="11" cy="19.5" r="1"/><circle cx="15" cy="13.5" r="1"/>',
+    bowl:     '<path d="M3 11h18c0 5-4 9-9 9s-9-4-9-9z"/><path d="M8 7c1-2 3-2 4 0s3 2 4 0"/>',
+    heartbeat: '<path d="M20.5 8.5c0 5.5-8.5 11-8.5 11S3.5 14 3.5 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.5 2.5z"/><path d="M6 12h3l1.5-3 2 6 1.5-3h4"/>',
+    vinyl:    '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.3"/>'
   };
   var UI = {
     play:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
@@ -443,49 +545,103 @@
     return t("mix.custom");
   }
 
+  // Search folds case, accents and final sigma, in Greek and English.
+  function fold(x) {
+    return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u03c2/g, "\u03c3");   // final sigma as sigma
+  }
+  function catOf(id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i][1].indexOf(id) >= 0) return CATS[i][0];
+    return "";
+  }
+  function words(id) {
+    var en = STRINGS.en, gr = STRINGS.el, c = catOf(id);
+    return fold([t("ch." + id), en["ch." + id], gr["ch." + id], t("cat." + c), en["cat." + c], gr["cat." + c]].join(" "));
+  }
+
+  function makeCard(id) {
+    var card = el("div", "ch");
+    card.setAttribute("data-ch", id);
+    var sw = el("button", "ch-sw");
+    sw.type = "button";
+    sw.setAttribute("aria-pressed", "false");
+    var key = CHANNELS.indexOf(id);
+    sw.innerHTML = '<span class="ch-ic">' + chIcon(id) + '</span><span class="ch-name"></span>' +
+      (key < 10 ? '<span class="ch-key">' + ((key + 1) % 10) + "</span>" : "");
+    sw.querySelector(".ch-name").textContent = t("ch." + id);
+    sw.title = t("ch." + id);
+    sw.addEventListener("click", function () { toggleChannel(id); });
+    var fav = el("button", "ch-fav");
+    fav.type = "button";
+    fav.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>';
+    fav.addEventListener("click", function () { toggleFav(id); });
+    var lvl = el("input", "ch-lvl");
+    lvl.type = "range"; lvl.min = "0"; lvl.max = "100"; lvl.step = "1";
+    lvl.setAttribute("aria-label", t("level", { ch: t("ch." + id) }));
+    lvl.addEventListener("input", function () {
+      prefs.mix.ch[id].v = parseInt(lvl.value, 10);
+      if (!prefs.mix.ch[id].o && prefs.mix.ch[id].v > 0) prefs.mix.ch[id].o = 1;
+      mixChanged();
+    });
+    card.appendChild(sw);
+    card.appendChild(fav);
+    card.appendChild(lvl);
+    if (id === "noise") {
+      var nc = el("button", "nc-btn");
+      nc.type = "button";
+      nc.addEventListener("click", function () {
+        prefs.mix.nc = NOISE_COLORS[(NOISE_COLORS.indexOf(prefs.mix.nc) + 1) % NOISE_COLORS.length];
+        mixChanged();
+      });
+      card.appendChild(nc);
+    }
+    return card;
+  }
+
   function buildChannels() {
     var host = $("channels");
     host.innerHTML = "";
-    CHANNELS.forEach(function (id, i) {
-      var card = el("div", "ch");
-      card.setAttribute("data-ch", id);
-      var sw = el("button", "ch-sw");
-      sw.type = "button";
-      sw.setAttribute("aria-pressed", "false");
-      sw.innerHTML = '<span class="ch-ic">' + chIcon(id) + '</span><span class="ch-name"></span>' +
-        (i < 10 ? '<span class="ch-key">' + ((i + 1) % 10) + "</span>" : "");
-      sw.querySelector(".ch-name").textContent = t("ch." + id);
-      sw.addEventListener("click", function () { toggleChannel(id); });
-      var lvl = el("input", "ch-lvl");
-      lvl.type = "range"; lvl.min = "0"; lvl.max = "100"; lvl.step = "1";
-      lvl.setAttribute("aria-label", t("level", { ch: t("ch." + id) }));
-      lvl.addEventListener("input", function () {
-        prefs.mix.ch[id].v = parseInt(lvl.value, 10);
-        if (!prefs.mix.ch[id].o && prefs.mix.ch[id].v > 0) prefs.mix.ch[id].o = 1;
-        mixChanged();
-      });
-      card.appendChild(sw);
-      card.appendChild(lvl);
-      if (id === "noise") {
-        var nc = el("button", "nc-btn");
-        nc.type = "button";
-        nc.addEventListener("click", function () {
-          prefs.mix.nc = NOISE_COLORS[(NOISE_COLORS.indexOf(prefs.mix.nc) + 1) % NOISE_COLORS.length];
-          mixChanged();
-        });
-        card.appendChild(nc);
-      }
-      host.appendChild(card);
+    CATS.forEach(function (c) {
+      var box = el("div", "cat");
+      box.setAttribute("data-cat", c[0]);
+      box.appendChild(el("h3", "cat-name", t("cat." + c[0])));
+      var grid = el("div", "ch-grid");
+      c[1].forEach(function (id) { grid.appendChild(makeCard(id)); });
+      box.appendChild(grid);
+      host.appendChild(box);
     });
+    var show = $("show");
+    show.innerHTML = "";
+    SHOWS.forEach(function (k) {
+      var b = el("button", "chip", t("show." + k));
+      b.type = "button";
+      b.setAttribute("data-show", k);
+      b.addEventListener("click", function () { prefs.show = k; savePrefs(); renderChannels(); });
+      show.appendChild(b);
+    });
+    $("find").addEventListener("input", renderChannels);
+  }
+
+  var SHOWS = ["all", "fav", "on"];
+  function toggleFav(id) {
+    var i = prefs.fav.indexOf(id);
+    if (i >= 0) prefs.fav.splice(i, 1); else prefs.fav.push(id);
+    savePrefs();
+    renderChannels();
   }
 
   function renderChannels() {
+    var q = fold($("find").value).trim(), shown = 0;
     CHANNELS.forEach(function (id) {
       var card = document.querySelector('.ch[data-ch="' + id + '"]');
-      var c = prefs.mix.ch[id];
+      var c = prefs.mix.ch[id], fav = prefs.fav.indexOf(id) >= 0;
       card.classList.toggle("on", c.o === 1);
       card.classList.toggle("live", playing && c.o === 1 && c.v > 0);
+      card.classList.toggle("fav", fav);
       card.querySelector(".ch-sw").setAttribute("aria-pressed", c.o ? "true" : "false");
+      var fb = card.querySelector(".ch-fav");
+      fb.setAttribute("aria-pressed", fav ? "true" : "false");
+      fb.setAttribute("aria-label", t(fav ? "fav.del" : "fav.add", { ch: t("ch." + id) }));
+      fb.title = fb.getAttribute("aria-label");
       var lvl = card.querySelector(".ch-lvl");
       if (document.activeElement !== lvl) lvl.value = c.v;
       if (id === "noise") {
@@ -494,7 +650,23 @@
         nc.setAttribute("aria-label", t("nc.label", { c: t("nc." + prefs.mix.nc) }));
         nc.title = nc.getAttribute("aria-label");
       }
+      var vis = (!q || words(id).indexOf(q) >= 0) &&
+                (prefs.show === "all" || (prefs.show === "fav" ? fav : c.o === 1));
+      card.hidden = !vis;
+      if (vis) shown++;
     });
+    [].forEach.call(document.querySelectorAll("#channels .cat"), function (box) {
+      box.hidden = !box.querySelector(".ch:not([hidden])");
+    });
+    [].forEach.call(document.querySelectorAll("#show .chip"), function (b) {
+      var on = b.getAttribute("data-show") === prefs.show;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var hint = $("ch-empty");
+    hint.hidden = shown > 0;
+    hint.textContent = q ? t("find.none", { q: $("find").value.trim() })
+                         : t(prefs.show === "fav" ? "fav.none" : "on.none");
   }
 
   function buildPresets() {
@@ -869,6 +1041,8 @@
       n.textContent = t(n.getAttribute("data-i18n"));
     });
     $("vol").setAttribute("aria-label", t("vol"));
+    $("find").setAttribute("aria-label", t("find"));
+    $("find").placeholder = t("find");
     $("timer").setAttribute("aria-label", t("timer"));
     var sel = $("timer");
     sel.innerHTML = "";

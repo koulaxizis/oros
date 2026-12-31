@@ -22,7 +22,7 @@ const MX = new Function(
   block("  var STORAGE_KEY", "  // ---------- 1.") +
   block("  function cmpStr(", "  function newId(") +
   block("  // ---------- 2. Mix model", "  // ---------- 4. Storage") +
-  "\nreturn { dayBand, CHANNELS, NOISE_COLORS, FADE_MS, PRESETS, PRESET_IDS, normMix, mixOf, sameMix, anyOn," +
+  "\nreturn { dayBand, CATS, CHANNELS, NOISE_COLORS, FADE_MS, PRESETS, PRESET_IDS, normMix, mixOf, sameMix, anyOn," +
   " levelGain, fadeFactor, fmtClock, normSaved, mergeMixer };")();
 
 const ID = "abc123def";
@@ -30,7 +30,7 @@ function saved(id, m, name, levels) { return { id, m, name, mix: MX.mixOf(levels
 function data(mixes, tombs) { return { ver: 1, mixes: mixes || [], tombs: tombs || {} }; }
 
 test("normMix fills every channel in order and clamps", () => {
-  const m = MX.normMix({ ch: { rain: { o: true, v: 140 }, wind: { o: 1, v: -5 }, bogus: { o: 1, v: 3 } }, nc: "green" });
+  const m = MX.normMix({ ch: { rain: { o: true, v: 140 }, wind: { o: 1, v: -5 }, "Bad id": { o: 1, v: 3 }, bogus: 7 }, nc: "green" });
   assert.deepEqual(Object.keys(m.ch), MX.CHANNELS);
   assert.deepEqual(m.ch.rain, { o: 1, v: 100 });
   assert.deepEqual(m.ch.wind, { o: 1, v: 0 });
@@ -42,7 +42,7 @@ test("normMix fills every channel in order and clamps", () => {
 });
 
 test("ready mixes are valid, distinct and each has a sound on", () => {
-  assert.equal(MX.PRESET_IDS.length, 6);
+  assert.equal(MX.PRESET_IDS.length, 11);
   MX.PRESET_IDS.forEach((id) => {
     const p = MX.PRESETS[id];
     assert.deepEqual(MX.normMix(p), p, id);
@@ -147,8 +147,11 @@ function fakeHost() {
 test("engine and app list the same channels, and every channel has a sound", () => {
   const w = fakeHost();
   assert.deepEqual(w.__orosMixerHost.CHANNELS, MX.CHANNELS);
-  assert.equal(MX.CHANNELS.length, 13);
-  ["train", "keyboard", "clock"].forEach((id) => {
+  assert.equal(MX.CHANNELS.length, 46);
+  // the first thirteen never move (number keys, older saved mixes)
+  assert.deepEqual(MX.CHANNELS.slice(0, 13), ["rain", "thunder", "wind", "waves", "stream", "fire", "cafe",
+    "crickets", "birds", "noise", "train", "keyboard", "clock"]);
+  MX.CHANNELS.forEach((id) => {
     assert.ok(MX.CHANNELS.includes(id), id);
     assert.match(eng, new RegExp("\\n    " + id + ": function \\(ctx, out, rnd"), "BUILD." + id);
     assert.match(src, new RegExp('"ch\\.' + id + '": "[^"]+"[^]*"ch\\.' + id + '": "[^"]+"'), "strings " + id);
@@ -216,4 +219,37 @@ test("through the day: the hour picks a ready mix", () => {
   const want = { 0: "rainnight", 5: "rainnight", 6: "forest", 11: "forest", 12: "cafe", 16: "cafe", 17: "seaside", 20: "seaside", 21: "rainnight", 23: "rainnight", 24: "rainnight", "-1": "rainnight" };
   for (const h of Object.keys(want)) assert.equal(MX.dayBand(+h), want[h], h);
   for (let h = 0; h < 24; h++) assert.ok(MX.PRESETS[MX.dayBand(h)], h);
+});
+
+test("M1: every sound sits in exactly one group, with an icon and names in both languages", () => {
+  const seen = [];
+  MX.CATS.forEach(([cat, ids]) => {
+    assert.match(src, new RegExp('"cat\\.' + cat + '": "[^"]+"[^]*"cat\\.' + cat + '": "[^"]+"'), "cat " + cat);
+    ids.forEach((id) => seen.push(id));
+  });
+  assert.deepEqual(seen.slice().sort(), MX.CHANNELS.slice().sort());
+  assert.equal(new Set(seen).size, seen.length);
+  MX.CHANNELS.forEach((id) => assert.match(src, new RegExp("\\n    " + id + ":\\s+'<"), "icon " + id));
+});
+
+test("M1: a sound from a newer orOS stays in a mix, so sync never drops it", () => {
+  const m = MX.normMix({ ch: { rain: { o: 1, v: 40 }, zz9future: { o: 1, v: 70 }, "Bad id": { o: 1, v: 3 } } });
+  assert.deepEqual(m.ch.zz9future, { o: 1, v: 70 });
+  assert.equal(m.ch["Bad id"], undefined);
+  assert.deepEqual(Object.keys(m.ch).slice(0, MX.CHANNELS.length), MX.CHANNELS);
+  assert.deepEqual(MX.normMix(m), m);
+  const a = data([{ id: ID, m: 5, name: "Mine", mix: m }]);
+  const merged = MX.mergeMixer(a, data());
+  assert.deepEqual(merged.mixes[0].mix.ch.zz9future, { o: 1, v: 70 });
+  const many = { ch: {} };
+  for (let i = 0; i < 60; i++) many.ch["x" + String(i).padStart(2, "0")] = { o: 1, v: 10 };
+  assert.equal(Object.keys(MX.normMix(many).ch).length, MX.CHANNELS.length + 40);
+});
+
+test("M1: an older copy of a mix with the new sounds stripped does not win a tie", () => {
+  const full = saved(ID, 9, "Summer", { cicadas: 55, waves: 35 });
+  const old = { id: ID, m: 9, name: "Summer", mix: { ch: { waves: { o: 1, v: 35 } }, nc: "pink" } };
+  const r1 = MX.mergeMixer(data([full]), data([old])), r2 = MX.mergeMixer(data([old]), data([full]));
+  assert.deepEqual(r1, r2);
+  assert.deepEqual(r1.mixes[0].mix.ch.cicadas, { o: 1, v: 55 });
 });

@@ -1,15 +1,20 @@
 # Sound Mixer
-Sound Mixer plays relaxing background sounds you can mix: rain, thunder, wind, waves, a stream, a fireplace, a café, crickets, birds, noise, a train, a keyboard and a ticking clock. Every sound is made live on your device, so it works offline and never loops audibly.
+Sound Mixer plays relaxing background sounds you can mix: 46 sounds in eight groups, `Rain`, `Nature`, `Animals`, `City`, `Places`, `Transport`, `Things` and `Noise`. There's rain on a window or a tent, rivers and waterfalls, cicadas and goat bells, church bells, a library, a night drive, a typewriter, a singing bowl and much more. Every sound is made live on your device, so it works offline, needs no download and never loops audibly.
 
 ## Getting started
 Tap or click a sound under `Sounds` to switch it on; playback starts by itself. Tap it again to switch it off. The slider under each sound sets its level.
 
 The bar at the top has the play/pause button, the name of what's playing, the `Volume` slider, mute, the sleep timer and `Save mix`. Nothing plays until you start it.
 
+## Find a sound
+- Type in `Find a sound` to see only the sounds whose name or group matches, in English or Greek.
+- `All`, `Favourites` and `On now` choose which sounds show. Tap the star on a sound to add it to `Favourites`, and again to take it out.
+- Favourites and the view you picked stay on this device.
+
 ## Mix sounds
 - Turn on as many sounds as you like and balance them with their sliders.
 - `Noise` has a small button that switches its colour between `Pink`, `Brown` and `White`.
-- `Ready mixes` has six starting points: `Rainy night`, `Café`, `Forest`, `Seaside`, `Storm` and `Focus`. Tap one to load and play it, then adjust it as you wish.
+- `Ready mixes` has eleven starting points: `Rainy night`, `Café`, `Forest`, `Seaside`, `Storm`, `Focus`, `Greek summer`, `Mountain village`, `Snowed-in cabin`, `Study` and `Night flight`. Tap one to load and play it, then adjust it as you wish.
 - `Through the day` (after them) lets the hour choose: `Forest` in the morning (6:00–12:00), `Café` in the afternoon (until 17:00), `Seaside` in the evening (until 21:00) and `Rainy night` at night, changing by itself while it plays. Touch a sound, a slider or another mix and the mix is yours again.
 
 ## Save your mixes
@@ -34,7 +39,7 @@ Your saved mixes sync between your devices through [orOS sync](help:t/sync). The
 ## Keyboard shortcuts
 - [[Space]] plays or pauses.
 - [[M]] mutes or unmutes.
-- [[1]] to [[9]] and [[0]] switch the first ten sounds on or off, in the order shown.
+- [[1]] to [[9]] and [[0]] switch on or off the ten sounds that show a small number in their corner (Rain, Thunder, Wind, Waves, Stream, Fireplace, Café, Crickets, Birds and Noise).
 
 ## Tips
 - Turning on a sound while paused starts playback; switching off the last one pauses it.
