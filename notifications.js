@@ -2132,6 +2132,14 @@
     // Manual operations
     fireToast,
     markAsRead,
+    // ASK-NOTE: the notices whose key starts with ns:prefix (id, key and
+    // read time only), so a caller can mark its own older ones read.
+    keyed: function (ns, prefix) {
+      var k = String(ns || '') + ':' + String(prefix || '');
+      var items = state.slice && Array.isArray(state.slice.items) ? state.slice.items : [];
+      return items.filter(function (i) { return typeof i.dedupKey === 'string' && i.dedupKey.indexOf(k) === 0; })
+        .map(function (i) { return { id: i.id, dedupKey: i.dedupKey, readAt: i.readAt || null }; });
+    },
     emit: emitCandidate,
     transient: transientToast,
     // Opens a deep link ("todo:<list>") as a click on its item would.

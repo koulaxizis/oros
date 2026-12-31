@@ -9,6 +9,20 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.63.00: No AI now means no AI everywhere</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.63.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;No AI now means no AI everywhere.&lt;/b&gt; With Settings › Connected services › No AI on, Writer, Mail, Library, To-Do, Text Tools, Atelier, Reader, the command bar, the top bar and the desktop widgets show no AI either. &lt;b&gt;Your AI chats as text files:&lt;/b&gt; in Files, a Claude, ChatGPT or Gemini export (.zip or .json) has «Save the AI chats as text files», which writes them as Markdown in a new folder next to it.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.62.01: orOS Gate: one notice per waiting approval</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.62.01</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate: one notice per waiting approval.&lt;/b&gt; The notice that Claude waits for your approval comes once per question, on every device, instead of again every few minutes.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.62.00: orOS Gate on your phone keeps going</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.62.00</guid>
@@ -203,20 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.00</guid>
       <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the office cards of the Village.&lt;/b&gt; A projects overview with each project's detail, one queue of what waits on you in four tabs (decisions, last step, outside the team, ready) with Done, Seen, Not now and What happened?, today's three, who waits for whom, the IT and accounts rooms and the next 24 hours.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.43.02: Assistant: removing the model on this device works</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.02</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: removing the model on this device works.&lt;/b&gt; &lt;code&gt;Remove from this device&lt;/code&gt; in the Assistant's settings now removes the in-browser model for good. Before, the space was freed but a small leftover file made the settings show the model as downloaded and ready again. If it was your chosen assistant, the first online service you set up with a key takes its place.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.43.01: Greek everywhere, also for screen readers</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Greek everywhere, also for screen readers.&lt;/b&gt; Every app now tells the browser the language it is shown in, so a screen reader reads Greek with a Greek voice (Time, Files, Weather, Storage, Bookmarks, Pet World and Television said English before). The sign-in key fields have Greek names (for example «Κλειδί API (API key)»), and the Greek Bookmarks guide names the relay in Settings.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>
