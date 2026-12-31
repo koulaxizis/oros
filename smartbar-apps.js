@@ -1315,8 +1315,11 @@
     function whenText(ms, L) {
       return call(function () { return new Date(ms).toLocaleString(L, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }) || "";
     }
+    // NOAI-2: with «No AI» (shell.js orosNoAI) no AI or Claude card in the bar.
+    function noAI() { var N = root.orosNoAI; return !!call(function () { return N && N.on(); }); }
+    call(function () { root.addEventListener("oros-noai", function () { api.repaint(["ai", "claude"]); }); });
     function aiNow(now) {
-      if (appLocked("assistant")) return null;            // nothing while the Assistant is locked or hidden
+      if (noAI() || appLocked("assistant")) return null;            // nothing while the Assistant is locked or hidden
       var prefs = null;
       try { prefs = JSON.parse(localStorage.getItem("oros-assistant-prefs") || "null"); } catch (e) {}
       return aiSummary(prefs, ymdOf(new Date(now)).slice(0, 7), now);
@@ -1325,6 +1328,7 @@
     // its changes repaint the card). → { pies, views, tight } | null
     var aiqSt = { busy: false, hooked: false };
     function aiqNow(now) {
+      if (noAI()) return null;
       var Q = root.orosAIQuota;
       if (!Q) {
         if (!aiqSt.busy && typeof api.script === "function") {
@@ -1366,6 +1370,7 @@
               function () { cloudSt.busy = false; });
     }
     function claudeNow() {
+      if (noAI()) return null;
       var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
       var G = root.orosGate, d = new Date();
       var w = call(function () { return G.waiting().length; }) || 0;

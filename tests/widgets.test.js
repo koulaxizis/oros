@@ -259,7 +259,7 @@ test("CLAUDE-W model (widgets-claude.js): approvals not set aside, at most 3; ne
 test("CLAUDE-W wiring: only while the Gate is on, the Gate's own calls, text only through textContent, the bar's panel", () => {
   const src = read("widgets.js");
   assert.match(src, /var l = list\(\)\.filter\(shownNow\);/);
-  assert.match(src, /function shownNow\(kind\) \{ return kind !== "claude" \|\| gateOn\(\); \}/);
+  assert.match(src, /function shownNow\(kind\) \{ (?:if \(aiKind\(kind\) && noAI\(\)\) return false; )?return kind !== "claude" \|\| gateOn\(\); \}/);
   const blk = read("widgets-claude.js");   // loaded when first needed (start-up budget)
   const tr = read("translations.js"), en = tr.slice(0, tr.indexOf("\n  el: {")), el = tr.slice(tr.indexOf("\n  el: {"));
   for (const k of new Set((blk.match(/"wg\.[a-z.]+"/g) || []).map((x) => x.slice(1, -1)))) {

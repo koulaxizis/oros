@@ -658,7 +658,12 @@
     try { var p = JSON.parse(root.localStorage.getItem(PREFS) || "null"); return p && typeof p === "object" ? p : {}; }
     catch (e) { return {}; }
   }
-  function aiOn() { return prefs().ai === 1; }
+  // NOAI-2: with «No AI» (the shell's data-oros-noai mark on this
+  // document) the Assistant's AI never translates, whatever the choice.
+  function noAI() {
+    try { return !!(root.document && root.document.documentElement.hasAttribute("data-oros-noai")); } catch (e) { return false; }
+  }
+  function aiOn() { return prefs().ai === 1 && !noAI(); }
   function aiSet(v) {
     var p = prefs();
     p.ai = v ? 1 : 0;

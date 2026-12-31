@@ -63,6 +63,7 @@
   }
   // → { pid, name, model, base, p } | null (nothing chosen)
   function conf(C, d, pid) {
+    if (root.document && root.document.documentElement.hasAttribute("data-oros-noai")) return null;   // NOAI-2
     pid = pid || (d.set && d.set.prov);
     var p = pid && C.PROVIDERS[pid];
     if (!p) return null;
