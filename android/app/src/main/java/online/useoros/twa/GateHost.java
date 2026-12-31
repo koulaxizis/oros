@@ -64,6 +64,10 @@ final class GateHost {
             JSONObject st = state(c);
             o.put("on", can() && st.optBoolean("on"));
             o.put("running", can() && st.optBoolean("on") && st.optLong("seen", 0) > System.currentTimeMillis() - 5 * 60_000L);
+            // GP-2: when the hidden orOS last asked (ms, 0 = never), and
+            // whether Android lets the app run without battery limits
+            o.put("seen", can() && st.optBoolean("on") ? st.optLong("seen", 0) : 0);
+            o.put("batt", can() && battFree(c));
         } catch (JSONException ignored) {
         }
         return o;
@@ -128,6 +132,7 @@ final class GateHost {
         ns.put("at", System.currentTimeMillis());
         writeState(c, ns);
         turnedOn(tap);
+        GateHostReceiver.arm(c);
         try {
             start(c);   // allowed when the app is in front; else GateHostActivity starts it
         } catch (RuntimeException ignored) {
@@ -140,6 +145,7 @@ final class GateHost {
         try { st.put("on", false); st.put("wipe", true); } catch (JSONException ignored) { }
         writeState(c, st);
         dropPair(c);
+        GateHostReceiver.disarm(c);
         try {
             c.startService(new Intent(c, GateHostService.class).setAction(GateHostService.ACT_STOP));
         } catch (RuntimeException ignored) {   // a background start refused: the process is not running then
@@ -161,6 +167,24 @@ final class GateHost {
             try { done.put("on", false); } catch (JSONException ignored) { }
             if (!state(c).optBoolean("on")) writeState(c, done);
         }, "gate-wipe").start();
+    }
+
+    /** The app is on Android's list of apps without battery limits. */
+    static boolean battFree(Context c) {
+        try {
+            android.os.PowerManager pm = c.getSystemService(android.os.PowerManager.class);
+            return pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName());
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** True when the hidden orOS should run but has not asked for a while. */
+    static boolean stale(Context c, long ms) {
+        JSONObject st = state(c);
+        if (!can() || !st.optBoolean("on")) return false;
+        long seen = Math.max(st.optLong("seen", 0), st.optLong("at", 0));
+        return System.currentTimeMillis() - seen > ms;
     }
 
     static void start(Context c) {

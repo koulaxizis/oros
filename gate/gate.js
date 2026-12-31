@@ -7664,7 +7664,7 @@
     return P && P.gateHost && typeof P.gateHost.info === "function" ? P.gateHost : null;
   }
   function phoneHostState(g) {
-    return g && g.can ? { can: true, on: !!g.on, running: !!g.running, tray: false, bg: true, phone: true } : null;
+    return g && g.can ? { can: true, on: !!g.on, running: !!g.running, tray: false, bg: true, phone: true, seen: g.seen || 0, batt: !!g.batt } : null;
   }
   // → Promise of { can, on, running, tray } from this computer's orOS
   // Portable / orOS USB, or null where it has none (a web browser).
@@ -8919,7 +8919,8 @@
       att: function (args) { return mailAttGet(args, ["mail"], true); }
     },
     // GATE-HOST: this computer's background Gate (orOS Portable / USB)
-    host: { state: function () { return hostState(); }, set: function (on) { return hostSet(on); }, active: function () { return HOST.ok; } },
+    host: { state: function () { return hostState(); }, set: function (on) { return hostSet(on); }, active: function () { return HOST.ok; },
+      battery: function () { var ph = phoneGh(); return !!(ph && typeof ph.battery === "function" && ph.battery()); } },   // GATE-PHONE GP-2
     log: function () { var l = readJSON(LOG_KEY); return Array.isArray(l) ? l.slice().reverse() : []; },
     clearLog: function () { try { localStorage.removeItem(LOG_KEY); } catch (e) {} changed(); },
     onChange: function (fn) {

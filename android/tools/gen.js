@@ -146,6 +146,7 @@ function build(manifest) {
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Passwords' fingerprint unlock (PW-BIO) and autofill (PW-AF2):
          BiometricManager and BiometricPrompt throw without it. -->
@@ -397,6 +398,15 @@ ${aliases}
                 android:value="Keeps the user's own web workspace (orOS) running without a window, so the user's AI assistant can read and change it while the app is closed. Turned on by the user, shows this notification with Stop." />
         </service>
 
+        <!-- GATE-PHONE GP-2: back after a reboot or an update, and a check
+             every 15 minutes that the hidden orOS still answers. -->
+        <receiver android:name=".GateHostReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Files nearby (ΑΥΤ-7 NEAR-A): LocalSend v2 while this screen is
              open; opened by Transfer › Nearby ("intent://open#Intent;scheme=oros-near;…")
              or from the share sheet with the files to send. The orOS app only. -->
@@ -619,7 +629,7 @@ ${aliases}
 // catches links under /<id>/ (the orOS app keeps the rest).
 const SOLO_LIST = path.join(__dirname, "..", "solo-apps.json");
 const SOLO_GEN = path.join(__dirname, "..", "app", "solo-gen");
-const REMOVE_PERMS = ["ACCESS_WIFI_STATE", "CHANGE_WIFI_MULTICAST_STATE", "FOREGROUND_SERVICE_MEDIA_PROJECTION", "FOREGROUND_SERVICE_MICROPHONE", "FOREGROUND_SERVICE_SPECIAL_USE", "RECORD_AUDIO", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED", "READ_CONTACTS", "WRITE_CONTACTS",
+const REMOVE_PERMS = ["ACCESS_WIFI_STATE", "CHANGE_WIFI_MULTICAST_STATE", "FOREGROUND_SERVICE_MEDIA_PROJECTION", "FOREGROUND_SERVICE_MICROPHONE", "FOREGROUND_SERVICE_SPECIAL_USE", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "RECORD_AUDIO", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED", "READ_CONTACTS", "WRITE_CONTACTS",
   "READ_CALENDAR", "WRITE_CALENDAR", "READ_SYNC_SETTINGS", "WRITE_SYNC_SETTINGS", "GET_ACCOUNTS",
   "health.READ_STEPS", "health.READ_HYDRATION", "health.WRITE_HYDRATION", "health.READ_EXERCISE",
   "health.WRITE_EXERCISE", "health.READ_WEIGHT", "health.READ_RESTING_HEART_RATE", "health.READ_SLEEP",
@@ -630,7 +640,7 @@ const REMOVE_NODES = [["activity", ".AddActivity"], ["activity", ".DiagActivity"
   ["service", ".AuthenticatorService"], ["service", ".ContactsSyncService"], ["service", ".CalendarSyncService"],
   ["service", ".OrosAutofillService"], ["activity", ".AfAuthActivity"], ["receiver", ".AfFeedReceiver"],
   ["activity", ".ScreenRecordActivity"], ["service", ".ScreenRecordService"], ["activity", ".NearbyActivity"],
-  ["activity", ".GateHostActivity"], ["service", ".GateHostService"]];
+  ["activity", ".GateHostActivity"], ["service", ".GateHostService"], ["receiver", ".GateHostReceiver"]];
 // orOS Passwords keeps its autofill (PW-AF2/3: the service, the
 // confirm screen, and the one link that opens Android's autofill
 // setting); every other single or page app removes them.
