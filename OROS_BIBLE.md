@@ -17267,3 +17267,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-30 — orOS 11.60.00 — Dashboard Village: the house applies the imported house settings (HM-FILT, BR-TODAY-99) (#1749)
 - **Changes:** HM-FILT BR-TODAY-99: vskin.js 1.2.0 `houseSettings()` (synced vk "hm.<name>" first), `houseRule` in house.html's classify order (secret words always hide), `name`/`ownDay`/`calm`; today.js `skinCards(ids, keep)` with `keepGroups` (a throwing rule keeps the line). Labels/Lists/Areas and facts cards not filtered yet.
 - **Not tested:** row filtering in the real shell (unit tests only), a real phone, Safari.
+
+### 2026-12-31 — orOS 11.61.00 — orOS Gate on the phone while orOS is closed (GATE-PHONE GP-1) (#1751)
+- **Changes:** GATE-PHONE GP-1: android `GateHost`, `GateHostService` (specialUse FGS, process `:gate`, WebView folder `app_webview_gate`, answers `/__oros/gate-host` with `phone:true`), `GateHostActivity` (scheme `oros-gate`, started from the tap), Keystore-sealed PAIR-1 bundle, Off erases everything; phone bridge v16 (`gh` state, `gate-host` want/on/off); gate.js `HOST.phone`, `phoneAdopt`, `sit()` behind the lock for the host; Settings `gt.host.phone` row + help EN/EL; gen.js manifest (single apps remove it); Part VI GATE-PHONE, Part IX decision (reverses the 11-16 "Rejected c").
+- **Not tested:** a real phone (no Android SDK in the container; the APK builds in CI), battery and memory, the hidden orOS's Dropbox sign-in, Safari.

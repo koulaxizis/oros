@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 11.61.00
+- **orOS Gate on your phone while orOS is closed.** In the orOS app for Android, Settings › orOS Gate › More options can now keep the Gate open on the phone while orOS is closed (off by default): a second orOS runs in the background with a lasting notification, so Claude gets live answers and its changes are made at once. Turning it off, or Stop in the notification, erases everything it kept.
+
 ## Version 11.60.00
 - **Dashboard Village: your house settings apply.** The house room now follows the house settings you imported: hidden and kept words and notes, secret words, your name and own day, and calm mode. A last line says how many lines stayed out.
 
