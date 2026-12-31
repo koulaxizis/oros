@@ -279,5 +279,9 @@ jobs:
           [ -n "$v" ] || { echo "::error::APP_VERSION not found"; exit 1; }
           if git rev-parse -q --verify "refs/tags/android-v$v" >/dev/null; then echo "android-v$v exists"; exit 0; fi
           git tag "android-v$v" HEAD
-          git push -q origin "android-v$v"
-          echo "Tagged android-v$v"
+          # The tag only marks the shell for a later official F-Droid build
+          # (paused): the repository above is already published. GitHub
+          # refuses this token a tag on a commit that changed a workflow
+          # (2026-12-31, android.yml UP-RETRY), so a refused push warns.
+          if git push -q origin "android-v$v"; then echo "Tagged android-v$v"
+          else echo "::warning::could not push the tag android-v$v (the F-Droid repository is published)"; fi
