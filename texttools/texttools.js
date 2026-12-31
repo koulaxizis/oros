@@ -1233,7 +1233,7 @@
     var list = el("div", "tr-list");
     list.id = "tr-list";
     host.appendChild(list);
-    var ai = el("label", "check tr-ai");
+    var ai = el("label", "check tr-ai oros-ai");   // NOAI-2
     var cb = el("input");
     cb.type = "checkbox";
     cb.id = "tr-ai";
@@ -1247,7 +1247,7 @@
     ai.appendChild(cb);
     ai.appendChild(el("span", "", t("tr.ai")));
     host.appendChild(ai);
-    host.appendChild(el("p", "hint", t("tr.ai.hint")));
+    host.appendChild(el("p", "hint oros-ai", t("tr.ai.hint")));
     trRefresh();
   }
 

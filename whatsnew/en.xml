@@ -9,6 +9,41 @@
     <atom:link href="https://useoros.online/whatsnew/en.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: What's new</title><link>https://useoros.online/help/#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.66.00: Village house: labels, lists and areas apply</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.66.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Village house: labels, lists and areas apply.&lt;/b&gt; The house in the Dashboard's Village view now also follows the imported Calendar labels, To-Do lists and Budget areas, and its note names what it hid.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.65.00: Dashboard: weekly review card</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.65.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: weekly review card.&lt;/b&gt; A new Work card shows the newest weekly review of all your projects, read from the shared office folder, with a button that opens all the reviews. In the Village it sits in the town hall.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.64.00: orOS for Android: notifications with orOS closed</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.64.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS for Android: notifications with orOS closed.&lt;/b&gt; Settings › Notifications has «Notifications with orOS closed (this phone)» (off by default): orOS's own notices (Automations, routines, the apps' reminders) reach the phone's notifications while orOS is closed. A private app's notice shows no text.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.63.00: No AI now means no AI everywhere</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.63.00</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;No AI now means no AI everywhere.&lt;/b&gt; With Settings › Connected services › No AI on, Writer, Mail, Library, To-Do, Text Tools, Atelier, Reader, the command bar, the top bar and the desktop widgets show no AI either. &lt;b&gt;Your AI chats as text files:&lt;/b&gt; in Files, a Claude, ChatGPT or Gemini export (.zip or .json) has «Save the AI chats as text files», which writes them as Markdown in a new folder next to it.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>orOS 11.62.01: orOS Gate: one notice per waiting approval</title>
+      <link>https://useoros.online/help/#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/en/11.62.01</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;orOS Gate: one notice per waiting approval.&lt;/b&gt; The notice that Claude waits for your approval comes once per question, on every device, instead of again every few minutes.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>orOS 11.62.00: orOS Gate on your phone keeps going</title>
       <link>https://useoros.online/help/#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.62.00</guid>
@@ -182,41 +217,6 @@
       <guid isPermaLink="false">useoros.online/whatsnew/en/11.46.00</guid>
       <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: Routines in your language, with search.&lt;/b&gt; Ready-made routines show their names in the language orOS is set to. A search box and All / On / Off filters sit above the list; rows are compact with ⋯ for actions, a «Need you» filter, groups (Every day, Work, Money, Home, My own), Select to switch several on or off, and «Back to the template» for a changed ready-made routine.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.45.00: Dashboard: post office, town hall, shared notebook and repeated asks</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.45.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: post office, town hall, shared notebook and repeated asks.&lt;/b&gt; Post office shows every project's inbox with what is new and in progress, and lets you write to one after a preview. Town hall shows this week's work, the next 7 days, your load against your hours, the announcements calendar with clash days and the shared rules. Shared notebook shows the office notebook as cards. Repeated asks proposes a standing rule when the same ask comes again.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.44.01: Studio: NULL JSFX 4.8</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Studio: NULL JSFX 4.8.&lt;/b&gt; Studio's effects follow NULL JSFX 4.8, with the new offline render runtime and NULL Changes.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.44.00: Dashboard: the office cards of the Village</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.44.00</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Dashboard: the office cards of the Village.&lt;/b&gt; A projects overview with each project's detail, one queue of what waits on you in four tabs (decisions, last step, outside the team, ready) with Done, Seen, Not now and What happened?, today's three, who waits for whom, the IT and accounts rooms and the next 24 hours.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.43.02: Assistant: removing the model on this device works</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.02</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Assistant: removing the model on this device works.&lt;/b&gt; &lt;code&gt;Remove from this device&lt;/code&gt; in the Assistant's settings now removes the in-browser model for good. Before, the space was freed but a small leftover file made the settings show the model as downloaded and ready again. If it was your chosen assistant, the first online service you set up with a key takes its place.&lt;/li&gt;&lt;/ul&gt;</description>
-    </item>
-    <item>
-      <title>orOS 11.43.01: Greek everywhere, also for screen readers</title>
-      <link>https://useoros.online/help/#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/en/11.43.01</guid>
-      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Greek everywhere, also for screen readers.&lt;/b&gt; Every app now tells the browser the language it is shown in, so a screen reader reads Greek with a Greek voice (Time, Files, Weather, Storage, Bookmarks, Pet World and Television said English before). The sign-in key fields have Greek names (for example «Κλειδί API (API key)»), and the Greek Bookmarks guide names the relay in Settings.&lt;/li&gt;&lt;/ul&gt;</description>
     </item>
   </channel>
 </rss>

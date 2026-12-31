@@ -87,10 +87,13 @@
     <string name="channel_gate_host">Πύλη orOS στο παρασκήνιο</string>
     <string name="gh_running">Η πύλη orOS είναι ανοιχτή</string>
     <string name="gh_running_text">Ο Claude φτάνει στο orOS σου όσο είναι κλειστό. Πάτα Διακοπή για να το κλείσεις και να σβήσει ό,τι κράτησε.</string>
+    <string name="gh_running_notify">Το orOS είναι έτοιμο για ειδοποιήσεις</string>
+    <string name="gh_running_notify_text">Οι ειδοποιήσεις του orOS φτάνουν στο κινητό όσο το orOS είναι κλειστό. Πάτα Διακοπή για να το κλείσεις και να σβήσει ό,τι κράτησε.</string>
     <string name="gh_stop">Διακοπή</string>
     <string name="channel_gate_host_warn">Η πύλη orOS σταμάτησε</string>
     <string name="gh_stopped">Η πύλη orOS σταμάτησε</string>
     <string name="gh_stopped_text">Το Android σταμάτησε το orOS του παρασκηνίου, οπότε οι αλλαγές του Claude περιμένουν. Πάτα για να ξεκινήσει ξανά. Για να μη σταματά, επέτρεψε στην εφαρμογή orOS να τρέχει στο παρασκήνιο από τις ρυθμίσεις μπαταρίας του Android.</string>
+    <string name="channel_gate_host_note">Ειδοποιήσεις orOS με κλειστό orOS</string>
     <string name="nfc_title">Ανάγνωση κάρτας</string>
     <string name="nfc_hold">Κράτησε την κάρτα ίσια στην πίσω πλευρά του κινητού και άφησέ την εκεί. Διαβάζονται μόνο ο αριθμός και η λήξη της· δεν γίνεται καμία πληρωμή.</string>
     <string name="nfc_reading">Διαβάζω… κράτα την κάρτα ακίνητη.</string>

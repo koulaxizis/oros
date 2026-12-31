@@ -539,6 +539,17 @@
       "search.skipped":       "{n} files were too big or unreadable and were skipped",
       "menu.zip":      "Compress to ZIP",
       "menu.extract":  "Extract here",
+      "menu.aiArchive": "Save the AI chats as text files",
+      "aia.working": "Reading the export…",
+      "aia.writing": "Saving text files… {n} of {t}",
+      "aia.done": "{n} text files saved in «{name}»",
+      "aia.none": "No conversations, projects or memory from Claude, ChatGPT or Gemini were found in this file.",
+      "aia.over": "Only the first {n} files were saved.",
+      "aia.folder": "{name} (text)",
+      "aia.untitled": "Untitled",
+      "aia.you": "You",
+      "aia.memory": "Memory",
+      "aia.instructions": "Instructions",
       "menu.convert":  "Convert to orOS",
       "menu.convertAny": "Convert to another format…",
       "menu.pdfTools": "Open in Scanner & PDF",
@@ -1187,6 +1198,17 @@
       "search.skipped":       "{n} αρχεία ήταν πολύ μεγάλα ή δεν διαβάστηκαν και παραλείφθηκαν",
       "menu.zip":      "Συμπίεση σε ZIP",
       "menu.extract":  "Αποσυμπίεση εδώ",
+      "menu.aiArchive": "Αποθήκευση των συνομιλιών AI ως αρχεία κειμένου",
+      "aia.working": "Διάβασμα της εξαγωγής…",
+      "aia.writing": "Αποθήκευση αρχείων κειμένου… {n} από {t}",
+      "aia.done": "{n} αρχεία κειμένου αποθηκεύτηκαν στο «{name}»",
+      "aia.none": "Δεν βρέθηκαν σε αυτό το αρχείο συνομιλίες, projects ή μνήμη από Claude, ChatGPT ή Gemini.",
+      "aia.over": "Αποθηκεύτηκαν μόνο τα πρώτα {n} αρχεία.",
+      "aia.folder": "{name} (κείμενο)",
+      "aia.untitled": "Χωρίς τίτλο",
+      "aia.you": "Εσύ",
+      "aia.memory": "Μνήμη",
+      "aia.instructions": "Οδηγίες",
       "menu.convert":  "Μετατροπή σε orOS",
       "menu.convertAny": "Μετατροπή σε άλλη μορφή…",
       "menu.pdfTools": "Άνοιγμα στο Σαρωτής & PDF",
@@ -7726,6 +7748,10 @@
         zipExtract(p.path);
       }));
     }
+    // AI-DATA: an AI service's export (Claude, ChatGPT, Gemini) as text files
+    if (view !== "trash" && !p.dir && !many && AIA_RX.test(p.name)) {
+      ctxMenu.appendChild(mkItem(DOCS_SVG, "menu.aiArchive", function () { aiArchive(p.path); }));
+    }
     if (convertiblePaths().length) {
       ctxMenu.appendChild(mkItem(CONVERT_SVG, "menu.convert", convertSelection));
     }
@@ -11135,6 +11161,73 @@
     }).then(function () {
       if (zz && zz.close) zz.close();
       zipBusy = false;
+      setJob("");
+      io.refresh();
+    });
+  }
+
+  // ---------- AI-DATA (plan «orOS offline and without AI», wave 2) ----------
+  // The export of an AI service (a ZIP, conversations.json or Takeout's
+  // MyActivity.json) becomes Markdown files in a new folder next to it:
+  // conversations, Claude's projects (instructions and documents) and
+  // memory, Gemini's activity by month (files/aiarchive.js). Shown with
+  // «No AI» too: it is the person's own data. Nothing is overwritten.
+  var AIA_RX = /(\.zip$|^conversations\.json$|^myactivity\.json$|^projects\.json$|^memories\.json$)/i;
+  var aiaBusy = false;
+  function aiaLibs() {
+    return cleanScript("../importkit.js", function () { return !!window.OrosImportKit; }).then(function () {
+      return cleanScript("../assistant/import.js", function () { return !!window.OrosAssistantImport; });
+    }).then(function () {
+      return cleanScript("aiarchive.js", function () { return !!window.OrosAIArchive; });
+    });
+  }
+  function aiArchive(path, io) {
+    io = io || DISK_IO;
+    if (aiaBusy) return;
+    aiaBusy = true;
+    var name = baseName(path), parent = io.parent(path), zz = null;
+    setJob(t("aia.working"));
+    var srcP = /\.zip$/i.test(name)
+      ? zipOpen(path, io).then(function (z) {
+          zz = z;
+          return { names: z.names.slice(), text: function (n, max) {
+            if (typeof z.text === "function") return z.text(n, max);
+            return z.bytes(n).then(function (b) { return new TextDecoder().decode(b); });
+          } };
+        })
+      : io.read(path).then(function (blob) { return blob.text(); }).then(function (txt) {
+          return { names: [name], text: function () { return Promise.resolve(txt); } };
+        });
+    Promise.all([srcP, aiaLibs()]).then(function (got) {
+      return window.OrosAIArchive.build(got[0], window.OrosAssistantImport, {
+        untitled: t("aia.untitled"), you: t("aia.you"), memory: t("aia.memory"), instructions: t("aia.instructions")
+      });
+    }).then(function (res) {
+      if (!res.files.length) { transientNote(t("aia.none")); return null; }
+      return io.list(parent).then(function (list) {
+        var folder = uniqueName(tfmt("aia.folder", { name: name.replace(/\.(zip|json)$/i, "") }), list.map(function (e) { return e.name; }));
+        var dest = join(parent, folder);
+        return io.mkdir(dest).then(function () {
+          var ok = 0, chain = Promise.resolve();
+          res.files.forEach(function (f) {
+            chain = chain.then(function () {
+              return io.write(dest + "/" + f.rel, new Blob([f.text], { type: "text/markdown" }));
+            }).then(function () { ok++; }, function () {}).then(function () {
+              setJob(tfmt("aia.writing", { n: ok, t: res.files.length }));
+            });
+          });
+          return chain.then(function () {
+            transientNote(tfmt("aia.done", { n: ok, name: folder }));
+            if (res.over) transientNote(tfmt("aia.over", { n: window.OrosAIArchive.MAX_FILES }));
+            io.done(null);
+          });
+        });
+      });
+    }).catch(function (e) {
+      transientNote(zipErrorText(e));
+    }).then(function () {
+      if (zz && zz.close) zz.close();
+      aiaBusy = false;
       setJob("");
       io.refresh();
     });

@@ -210,9 +210,8 @@ test("device wiring: the list, answers through the queue's own rules, one notice
   assert.match(DEV, /if \(preFd\) \{ preFd = 0; askLast = "yes"; return Promise\.resolve\(true\); \}/);
   // a folder request already covered runs even with nobody at the screen (claudeAsk answers it)
   assert.match(DEV, /return !cfCovered\(args\) && \(offScreen\(\)/);
-  // one grouped notice, replaced, at most once per 15 minutes
-  assert.match(DEV, /key: "gate-wait:" \+ Math\.floor\(now \/ WQ_GAP\)/);
-  assert.match(DEV, /if \(wqNoteId && now - wqNoteAt < WQ_GAP\) return;/);
+  // one notice per waiting question (ASK-NOTE, tests/gate-ask-note.test.js)
+  assert.match(DEV, /var key = last \? "gate-wait:" \+ last\.id : "";/);
   assert.match(DEV, /P\.wakePacket\("gate:asks", "orOS Gate", PUSH_ASK\[lang\] \|\| PUSH_ASK\.en, "gate:asks", "gate"\)/);
   const N = fs.readFileSync(path.join(__dirname, "..", "notifications.js"), "utf8");
   assert.match(N, /item: what === 'asks' \? 'gate-wait' : 'gate'/);
