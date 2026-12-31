@@ -298,7 +298,7 @@
     kx: ["office", "routines", "bench", "itroom", "accroom", "next24", "prs", "sites", "gateok", "devices", "sync"],
     line: ["line"],
     post: ["postoffice", "mailcli"],
-    hall: ["hall", "rules"]
+    hall: ["hall", "review", "rules"]
   };
   var core = { VERSION: VERSION, KEY: KEY, hm: hm, easter: easter, holidays: holidays, parts: parts, seasonOf: seasonOf, nightOf: nightOf,
                clean: clean, bizName: bizName, clock: clock, lookOf: lookOf, figure: figure, parseExport: parseExport, hostList: hostList, HOUSE_LISTS: HOUSE_LISTS, houseRule: houseRule, mmdd: mmdd, staffState: staffState, bizOffice: bizOffice, roleLink: roleLink, STAFF: STAFF, badges: badges, wings: wings, PLACES: PLACES, ROOMS: ROOMS };
