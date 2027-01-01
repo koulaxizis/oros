@@ -9,6 +9,14 @@
     <atom:link href="https://useoros.online/whatsnew/el.xml" rel="self" type="application/rss+xml"/>
     <image><url>https://useoros.online/icons/icon-192.png</url><title>orOS: Τι νέο υπάρχει</title><link>https://useoros.online/help/?lang=el#t/whatsnew</link></image>
     <item>
+      <title>orOS 11.68.01: Πύλη orOS: οι αλλαγές που περίμεναν το orOS περνούν τώρα και στο κινητό</title>
+      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
+      <guid isPermaLink="false">useoros.online/whatsnew/el/11.68.01</guid>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πύλη orOS: οι αλλαγές που περίμεναν το orOS περνούν τώρα και στο κινητό.&lt;/b&gt; Οι αλλαγές που έστειλε ο Claude με κλειστό orOS (αρχεία, Budget) περίμεναν το κινητό να διαβάσει όλο το orOS Drive, κάτι που σπάνια προλαβαίνει όσο το orOS είναι στην οθόνη, κι έτσι καμία δεν περνούσε. Τώρα ένα αρχείο που είναι όπως το έχει το cloud, ή ένα καινούριο, γράφεται αμέσως, και ακολουθούν όσες είναι πίσω του.&lt;/li&gt;&lt;/ul&gt;</description>
+      <kx:summary>orOS 11.68.01: Πύλη orOS: οι αλλαγές που περίμεναν το orOS περνούν τώρα και στο κινητό: Οι αλλαγές που έστειλε ο Claude με κλειστό orOS (αρχεία, Budget) περίμεναν το κινητό να διαβάσει όλο το orOS Drive, κάτι που σπάνια προλαβαίνει όσο το orOS είναι στην… https://useoros.online</kx:summary>
+    </item>
+    <item>
       <title>orOS 11.68.00: Μίκτης ήχων: 46 ήχοι και άλλα</title>
       <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
       <guid isPermaLink="false">useoros.online/whatsnew/el/11.68.00</guid>
@@ -239,14 +247,6 @@
       <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Μηνιαίες ιδέες Δεκεμβρίου.&lt;/b&gt; Εργασίες: μία ημερομηνία για όλες τις επιλεγμένες, με Αναίρεση. Ημερολόγιο: προεπιλεγμένη διάρκεια και διάλειμμα για τα νέα γεγονότα. Photo Lab: Μείωση θορύβου για συνηθισμένες φωτογραφίες. Writer: αριθμημένες λεζάντες, παραπομπές και κατάλογος εικόνων, και στο .docx. QR: Σύνδεση σε Wi‑Fi που σάρωσες στο orOS USB. Ρυθμίσεις: το «Χωρίς AI» κρύβει κάθε κουμπί AI σε όλες τις συσκευές σου.&lt;/li&gt;&lt;/ul&gt;</description>
       <kx:summary>orOS 11.49.00: Μηνιαίες ιδέες Δεκεμβρίου: Εργασίες: μία ημερομηνία για όλες τις επιλεγμένες, με Αναίρεση. Ημερολόγιο: προεπιλεγμένη διάρκεια και διάλειμμα για τα νέα γεγονότα. Photo Lab: Μείωση θορύβου για συνηθισμένες φωτογραφίες. https://useoros.online</kx:summary>
-    </item>
-    <item>
-      <title>orOS 11.48.00: Πίνακας: οικονομικό σχέδιο και η πτέρυγα της επιχείρησης</title>
-      <link>https://useoros.online/help/?lang=el#t/whatsnew</link>
-      <guid isPermaLink="false">useoros.online/whatsnew/el/11.48.00</guid>
-      <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
-      <description>&lt;ul&gt;&lt;li&gt;&lt;b&gt;Πίνακας: οικονομικό σχέδιο και η πτέρυγα της επιχείρησης.&lt;/b&gt; Το Οικονομικό σχέδιο δείχνει το σχέδιο που κρατούν οι ρουτίνες οικονομικών των Γλαρόλυκων (ανοιχτές και εκπρόθεσμες προθεσμίες, ποσά, χρέη, σχέδια, αναλύσεις· τα ποσά ακολουθούν την Απόκρυψη ποσών)· η Πτέρυγα Γλαρόλυκων δείχνει τον τύπο, τις ανακοινώσεις, τις σημερινές αναρτήσεις και τα προϊόντα τους.&lt;/li&gt;&lt;/ul&gt;</description>
-      <kx:summary>orOS 11.48.00: Πίνακας: οικονομικό σχέδιο και η πτέρυγα της επιχείρησης: Το Οικονομικό σχέδιο δείχνει το σχέδιο που κρατούν οι ρουτίνες οικονομικών των Γλαρόλυκων (ανοιχτές και εκπρόθεσμες προθεσμίες, ποσά, χρέη, σχέδια, αναλύσεις· τα ποσά ακολουθούν την… https://useoros.online</kx:summary>
     </item>
   </channel>
 </rss>
