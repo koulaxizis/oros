@@ -1,7 +1,8 @@
 "use strict";
 // User journeys as permanent tests (Chris 2026-12-18): the journeys of
 // the weekly user-journeys routine that were green for four weeks
-// (J1-J8 and J10 since 2026-12-18, J11-J15 since 2026-12-25) run
+// (J1-J8 and J10 since 2026-12-18, J11-J15 since 2026-12-25, J16-J17
+// since 2027-01-01) run
 // here against this checkout, in Playwright Chromium, with every outside
 // host refused (the songs are WAVs the test serves itself, sync runs on
 // a local fake WebDAV server, never Dropbox).
@@ -27,6 +28,12 @@
 //   J14 Notes ?standalone and inside orOS: no false sync error (UJ-1)
 //   J15 Tux dark: text on accent fills in the widgets gallery is at
 //       least 4.5:1 (TUX-CONTRAST)
+//   J16 Calendar: an older backup imported while Calendar is closed
+//       merges in and keeps the newer event, on device and in the
+//       cloud (SY-IMP, fake WebDAV, 1366 EN only)
+//   J17 Sync guard: Budget data a device cannot read is not uploaded
+//       over the cloud copy, and the cloud's copy brings it back
+//       (SY-HOLD, two devices on fake WebDAV, 1366 EN only)
 // Each runs at 360x800 and 1366x768, EN and EL, unless the journey says
 // otherwise (tests/journeys/flows/J*.js).
 //
