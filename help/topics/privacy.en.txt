@@ -44,8 +44,8 @@ Before anything leaves your device, orOS encrypts it with your encryption passph
 orOS itself runs from your device, but some apps need the internet for what they show. They contact these services only when you use that feature:
 - Weather (and the weather in the top bar): Open-Meteo, for forecasts, city search and air quality (Copernicus CAMS), MeteoAlarm for official warnings, and, only when you open the rain map, NASA GIBS (satellite rain pictures, IMERG) with OpenStreetMap map tiles.
 - [Radio](app:radio): Radio Browser, a community list of stations. The stations play from their own servers.
-- [Maps](app:maps): OpenStreetMap, OpenTopoMap, CyclOSM, Waymarked Trails and Esri map images, Photon place search, OSRM and FOSSGIS routes, BRouter walking and cycling routes, Transitous for public transport, and AWS Terrain Tiles for the elevation of a track you plan. `Discover` asks the Overpass API, Wikipedia and Panoramax about the area you're looking at. Notes, place edits, quests and GPS trace uploads talk to the OpenStreetMap API and the Overpass API, only when you use them; writing needs your own OpenStreetMap account. `Offline maps` downloads an area you choose from Protomaps' builds of OpenStreetMap. The Maps help lists what each one receives.
-- [Television](app:television): iptv-org, a community list of channels. The channels play from their own servers.
+- [Maps](app:maps): OpenStreetMap, OpenTopoMap, CyclOSM, Waymarked Trails and Esri map images, Photon place search, OSRM and FOSSGIS routes, BRouter walking and cycling routes, Transitous for public transport, and AWS Terrain Tiles for the elevation of a track you plan. `Discover` asks the Overpass API, Wikipedia and Panoramax about the area you're looking at. Notes, place edits, quests and GPS trace uploads talk to the OpenStreetMap API and the Overpass API, only when you use them; writing needs your own OpenStreetMap account. `Offline maps` downloads an area you choose from Protomaps' builds of OpenStreetMap, through the orOS relay, which keeps nothing. The Maps help lists what each one receives.
+- [Television](app:television): iptv-org, a community list of channels. The channels play from their own servers. Films come from Wikimedia Commons, Internet Archive, NASA, Open Images and PeerTube, and from Europeana only with your own key.
 - [Atelier](app:atelier): Openverse, Wikimedia Commons, Iconify and Fontsource for free photos, icons and fonts; Pixabay and Pexels only with your own key.
 - [Media Shelf](app:shelf): Open Library and MusicBrainz, only when you tap `Find details online`. Only the title and creator you typed are sent. Details and pictures can also come from Wikidata and Wikimedia Commons; films and series from TMDB only with your own key.
 - [Calculator › Convert](app:units): Frankfurter, for the European Central Bank's currency rates, only when you open `Currency` or tap `Update rates`.
@@ -62,7 +62,9 @@ orOS itself runs from your device, but some apps need the internet for what they
 - [Library](app:library): Wiktionary, only for `Look up` and only after you agree; only the word is sent. `Online catalogues` reads Project Gutenberg, Standard Ebooks or an OPDS catalogue you add.
 - [Newsletter](app:newsletter): your own mail account or sending provider, via the orOS mail relay; `Check domain` asks Cloudflare's public DNS for your domain's SPF, DKIM and DMARC records.
 - [CRM](app:crm): only if you make a `Web form`, what visitors send with it goes through the orOS relay, encrypted for your CRM, and is kept there at most 30 days until your CRM picks it up.
-- [Assistant](app:assistant): only the AI service you choose, with your own key, straight from your browser.
+- [Assistant](app:assistant): only the AI service you choose, with your own key, straight from your browser. Cloudflare Workers AI answers no web page, so its messages pass through the orOS relay, which keeps nothing.
+
+Calendar subscriptions, Weather's MeteoAlarm warnings, Television playlists and guides, Library catalogues and Workouts' exercise pictures ask once before they use orOS's shared relay, which passes them through and keeps nothing. With a relay of your own, they use yours.
 - [Chess](app:chess): Chess.com's public data, only when you open `Online accounts`; only the username you type is sent, never a password. Lichess, only when you use it there: you sign in on lichess.org (orOS never sees the password), the sign-in is sealed on this device and never synced, and a game goes to Lichess only when you press `Analyse this game on Lichess` or play on Lichess (after you press `Allow playing`).
 - Sync: Dropbox or your own WebDAV or Nextcloud server, only if you connect it. When a WebDAV server doesn't answer browsers, requests pass through the orOS relay, which keeps nothing.
 
@@ -75,6 +77,7 @@ Some apps can also work with accounts you already have elsewhere, but only after
 - [To-Do](app:todo): your Todoist account (projects and tasks) or your GitHub account (the open issues assigned to you), read only.
 - [Kanban](app:kanban): your Trello account (a board) or your GitHub account (a repository's issues), read only.
 - [Bookmarks](app:bookmarks): your Raindrop.io account, read to bring bookmarks in.
+- [Assistant](app:assistant): your Printful store (products, orders, catalogue), read only.
 - [Notes](app:notes), [Spreadsheet](app:spreadsheet) and [Kanban](app:kanban): your Notion integration, read to bring in the pages and databases you shared with it.
 
 orOS talks to them straight from your browser, or through the orOS relay when the service doesn't answer browsers. Mailchimp, HubSpot, Stripe and Notion always go through the relay, which keeps nothing. Your keys stay in Connected services.

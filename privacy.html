@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-+czkySc8+R4GRPFtWfqRvKZxkyihfUoyQTwFeVqO9AQ='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-FHuPXGtrMlTxnIkQEmYMAbLyDUt5l5hGR5c14vLazpc='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy policy · orOS</title>
   <meta name="description" content="How orOS (useoros.online) handles your data: no accounts, no cookies, no tracking; your data stays on your device.">
@@ -46,6 +46,7 @@
     .lang button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
     .box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
     .tw { overflow-x: auto; margin: 12px 0; }
+    main { overflow-wrap: break-word; }
     table { border-collapse: collapse; width: 100%; font-size: 14px; }
     th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: var(--panel); }
@@ -64,7 +65,7 @@
 
   <!-- ===================== English ===================== -->
   <article lang="en" id="en">
-    <p class="dim">Applies to orOS at <a href="https://useoros.online">useoros.online</a>, its installed app (PWA), the orOS Android app and the single-app Android apps, Koulaxizis Apps, orOS Portable, the bootable orOS USB, orOS Drive, the orOS relay, and the support page (donations and paid services). Last updated: 5 December 2026.</p>
+    <p class="dim">Applies to orOS at <a href="https://useoros.online">useoros.online</a>, its installed app (PWA), the orOS Android app and the single-app Android apps, Koulaxizis Apps, orOS Portable, the bootable orOS USB, orOS Drive, the orOS relay, and the support page (donations and paid services). Last updated: 1 January 2027.</p>
 
     <div class="box">
       <p><strong>In short:</strong> orOS has no accounts, no cookies, no ads and no tracking or analytics. What you create stays on your own device. The few things that pass through our servers are listed below, with how long they stay.</p>
@@ -90,7 +91,7 @@
     <div class="tw" tabindex="0" role="region" aria-label="What the relay keeps"><table>
       <thead><tr><th>Feature</th><th>What the relay keeps</th><th>How long</th></tr></thead>
       <tbody>
-        <tr><td>Mail, Newsletter sending, connected services, Reader, Canva, Maps bus times</td><td>Nothing: it passes the request through</td><td>Only while the request runs</td></tr>
+        <tr><td>Mail, Newsletter sending, connected services, Reader, Canva, Maps bus times and offline map packs, Cloudflare Workers AI in the Assistant, and the calendar subscriptions, weather warnings, TV playlists and guides, library catalogues and workout pictures you allow once</td><td>Nothing: it passes the request through</td><td>Only while the request runs</td></tr>
         <tr><td>Newsletter sign-up and unsubscribe forms</td><td>The sign-up, sealed with the list owner's key so we cannot read it; for unsubscribes only a random token</td><td>Until the owner's orOS picks it up (at most 2,000 per list); a sign-up not picked up within 90 days is deleted</td></tr>
         <tr><td>CRM contact forms and Forms</td><td>The answers, sealed for the owner's device</td><td>Until picked up, at most 30 days</td></tr>
         <tr><td>Send to someone (shared files)</td><td>Encrypted pieces</td><td>Until they expire (at most 30 days, signature requests 120) or are revoked</td></tr>
@@ -116,7 +117,7 @@
     <p>Off by default and switched on per device. Your reminders are encrypted on your device and sent at their time by Web Push, which goes through your browser maker's push service (Google for Chrome and Edge on Android, Microsoft for Edge on Windows, Mozilla for Firefox, Apple for Safari). They see only an encrypted message.</p>
 
     <h2>Assistant and AI</h2>
-    <p>The Assistant is a chat with an AI service you choose, with your own key (or a model that runs on your computer). Answers in the Assistant come from AI, and the Assistant says which model and service answered. What you send, and what the Assistant finds in the apps you allow, goes straight from your browser to that service and is covered by its own terms and privacy policy; we never see it. Some free plans may use what you send to train their models: check the service's terms before you send anything private. Pictures made with AI are saved with a label inside the file that says they were made by AI. Text recognition, background removal, noise reduction, translation and Montage subtitles run on your device; your pictures, sound and text do not leave it.</p>
+    <p>The Assistant is a chat with an AI service you choose, with your own key (or a model that runs on your computer). Answers in the Assistant come from AI, and the Assistant says which model and service answered. What you send, and what the Assistant finds in the apps you allow, goes straight from your browser to that service and is covered by its own terms and privacy policy; we never see it. Cloudflare Workers AI answers no web page, so messages for it pass through the orOS relay, which keeps nothing. Some free plans may use what you send to train their models: check the service's terms before you send anything private. Pictures made with AI are saved with a label inside the file that says they were made by AI. Text recognition, background removal, noise reduction, translation and Montage subtitles run on your device; your pictures, sound and text do not leave it.</p>
 
     <h2>orOS Gate</h2>
     <p>If you connect Claude to your own orOS as a custom connector, Claude reads and changes what you allow through your own open device, via the relay (see the table). Gate never reads Passwords, Mail, Diary, Mood, Cycle, Health, Baby, Assistant or Workouts.</p>
@@ -177,7 +178,7 @@
 
   <!-- ===================== Ελληνικά ===================== -->
   <article lang="el" id="el" hidden>
-    <p class="dim">Ισχύει για το orOS στο <a href="https://useoros.online">useoros.online</a>, την εγκατεστημένη εφαρμογή του (PWA), την εφαρμογή orOS για Android και τις μεμονωμένες εφαρμογές Android, τις Εφαρμογές Koulaxizis, το orOS Portable, το bootable orOS USB, το orOS Drive, το relay του orOS και τη σελίδα στήριξης (δωρεές και πληρωμένες υπηρεσίες). Τελευταία ενημέρωση: 5 Δεκεμβρίου 2026.</p>
+    <p class="dim">Ισχύει για το orOS στο <a href="https://useoros.online">useoros.online</a>, την εγκατεστημένη εφαρμογή του (PWA), την εφαρμογή orOS για Android και τις μεμονωμένες εφαρμογές Android, τις Εφαρμογές Koulaxizis, το orOS Portable, το bootable orOS USB, το orOS Drive, το relay του orOS και τη σελίδα στήριξης (δωρεές και πληρωμένες υπηρεσίες). Τελευταία ενημέρωση: 1 Ιανουαρίου 2027.</p>
 
     <div class="box">
       <p><strong>Με λίγα λόγια:</strong> το orOS δεν έχει λογαριασμούς, cookies, διαφημίσεις, παρακολούθηση ή στατιστικά. Ό,τι δημιουργείς μένει στη δική σου συσκευή. Τα λίγα που περνούν από τους servers μας τα βλέπεις παρακάτω, μαζί με το πόσο μένουν.</p>
@@ -203,7 +204,7 @@
     <div class="tw" tabindex="0" role="region" aria-label="Τι κρατά το relay"><table>
       <thead><tr><th>Λειτουργία</th><th>Τι κρατά το relay</th><th>Για πόσο</th></tr></thead>
       <tbody>
-        <tr><td>Mail, αποστολή Newsletter, συνδεδεμένες υπηρεσίες, Reader, Canva, λεωφορεία στους Χάρτες</td><td>Τίποτα: προωθεί το αίτημα</td><td>Μόνο όσο τρέχει το αίτημα</td></tr>
+        <tr><td>Mail, αποστολή Newsletter, συνδεδεμένες υπηρεσίες, Reader, Canva, λεωφορεία και πακέτα χαρτών εκτός σύνδεσης στους Χάρτες, Cloudflare Workers AI στον Βοηθό, και οι συνδρομές ημερολογίου, οι προειδοποιήσεις καιρού, οι λίστες και οδηγοί TV, οι κατάλογοι βιβλιοθήκης και οι εικόνες ασκήσεων που επιτρέπεις μία φορά</td><td>Τίποτα: προωθεί το αίτημα</td><td>Μόνο όσο τρέχει το αίτημα</td></tr>
         <tr><td>Φόρμες εγγραφής και διαγραφής Newsletter</td><td>Την εγγραφή, σφραγισμένη με το κλειδί του κατόχου της λίστας ώστε να μην μπορούμε να τη διαβάσουμε· για διαγραφές μόνο ένα τυχαίο token</td><td>Μέχρι να την παραλάβει το orOS του κατόχου (έως 2.000 ανά λίστα)· μια εγγραφή που δεν παραλήφθηκε σε 90 ημέρες διαγράφεται</td></tr>
         <tr><td>Φόρμες επικοινωνίας CRM και Φόρμες</td><td>Τις απαντήσεις, σφραγισμένες για τη συσκευή του κατόχου</td><td>Μέχρι να τις παραλάβει, έως 30 μέρες</td></tr>
         <tr><td>Στείλε σε κάποιον (κοινά αρχεία)</td><td>Κρυπτογραφημένα κομμάτια</td><td>Μέχρι να λήξουν (έως 30 μέρες, αιτήματα υπογραφής 120) ή να ανακληθούν</td></tr>
@@ -229,7 +230,7 @@
     <p>Κλειστές από προεπιλογή, ανοίγουν χωριστά σε κάθε συσκευή. Οι υπενθυμίσεις σου κρυπτογραφούνται στη συσκευή σου και στέλνονται την ώρα τους με Web Push, που περνά από την υπηρεσία ειδοποιήσεων του browser σου (Google για Chrome και Edge στο Android, Microsoft για Edge στα Windows, Mozilla για Firefox, Apple για Safari). Αυτές βλέπουν μόνο ένα κρυπτογραφημένο μήνυμα.</p>
 
     <h2>Βοηθός και AI</h2>
-    <p>Ο Βοηθός είναι συνομιλία με μια υπηρεσία AI που διαλέγεις εσύ, με δικό σου κλειδί (ή με μοντέλο που τρέχει στον υπολογιστή σου). Οι απαντήσεις του Βοηθού έρχονται από AI, και ο Βοηθός γράφει ποιο μοντέλο και ποια υπηρεσία απάντησε. Ό,τι στέλνεις, και ό,τι βρίσκει ο Βοηθός στις εφαρμογές που επιτρέπεις, πηγαίνει απευθείας από τον browser σου σε αυτή την υπηρεσία και ισχύουν οι όροι και η πολιτική απορρήτου της· εμείς δεν τα βλέπουμε ποτέ. Κάποια δωρεάν πλάνα μπορεί να χρησιμοποιούν ό,τι στέλνεις για εκπαίδευση των μοντέλων τους: δες τους όρους της υπηρεσίας πριν στείλεις κάτι ιδιωτικό. Οι εικόνες που φτιάχνονται με AI αποθηκεύονται με ετικέτα μέσα στο αρχείο ότι φτιάχτηκαν από AI. Η αναγνώριση κειμένου, η αφαίρεση φόντου, η μείωση θορύβου, η μετάφραση και οι υπότιτλοι του Μοντάζ τρέχουν στη συσκευή σου· οι εικόνες, ο ήχος και το κείμενό σου δεν φεύγουν από αυτήν.</p>
+    <p>Ο Βοηθός είναι συνομιλία με μια υπηρεσία AI που διαλέγεις εσύ, με δικό σου κλειδί (ή με μοντέλο που τρέχει στον υπολογιστή σου). Οι απαντήσεις του Βοηθού έρχονται από AI, και ο Βοηθός γράφει ποιο μοντέλο και ποια υπηρεσία απάντησε. Ό,τι στέλνεις, και ό,τι βρίσκει ο Βοηθός στις εφαρμογές που επιτρέπεις, πηγαίνει απευθείας από τον browser σου σε αυτή την υπηρεσία και ισχύουν οι όροι και η πολιτική απορρήτου της· εμείς δεν τα βλέπουμε ποτέ. Το Cloudflare Workers AI δεν απαντά σε ιστοσελίδες, γι' αυτό τα μηνύματα προς αυτό περνούν από το relay του orOS, που δεν κρατά τίποτα. Κάποια δωρεάν πλάνα μπορεί να χρησιμοποιούν ό,τι στέλνεις για εκπαίδευση των μοντέλων τους: δες τους όρους της υπηρεσίας πριν στείλεις κάτι ιδιωτικό. Οι εικόνες που φτιάχνονται με AI αποθηκεύονται με ετικέτα μέσα στο αρχείο ότι φτιάχτηκαν από AI. Η αναγνώριση κειμένου, η αφαίρεση φόντου, η μείωση θορύβου, η μετάφραση και οι υπότιτλοι του Μοντάζ τρέχουν στη συσκευή σου· οι εικόνες, ο ήχος και το κείμενό σου δεν φεύγουν από αυτήν.</p>
 
     <h2>orOS Gate</h2>
     <p>Αν συνδέσεις το Claude με το δικό σου orOS ως custom connector, το Claude διαβάζει και αλλάζει ό,τι επιτρέπεις μέσα από τη δική σου ανοιχτή συσκευή, μέσω του relay (δες τον πίνακα). Το Gate δεν διαβάζει ποτέ Κωδικούς, Mail, Ημερολόγιο, Διάθεση, Κύκλο, Υγεία, Μωρό, Βοηθό ή Προπονήσεις.</p>
@@ -307,7 +308,9 @@
   var m = /[?&]lang=(en|el|de)\b/.exec(location.search);
   var start = m ? m[1] : location.hash === "#el" ? "el" : "";
   if (!start) {
-    start = "en";
+    // LANG-BROWSER (legal check 2027-01-01): with no choice yet, a Greek
+    // browser opens the Greek text.
+    start = /^el\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "el" : "en";
     try { var saved = localStorage.getItem("oros-lang"); if (LANGS.indexOf(saved) >= 0) start = saved; } catch (e) {}
   }
   set(start);
