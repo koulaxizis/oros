@@ -284,3 +284,26 @@ test("vault status says how many files the last pass could not apply", () => {
   assert.match(gate, /if \(typeof st\.synced === "boolean"\) return st\.synced;/);
   assert.match(src, /var lastFailed = -1;/);
 });
+// Q-PHONE (Chris 2027-01-01): on a phone a whole pass does not end while
+// orOS is on screen; 50 queued files_write waited 60 s each and none ran.
+test("gate Q-PHONE: a queued files_write whose file is as the cloud has it goes without the whole pass", async () => {
+  const st = { now: { usable: true, busy: false, lastOkAt: 0, lastFailed: -1 } };
+  const asked = [];
+  const K = freshKit(st, (p) => { asked.push(p); return Promise.resolve("fresh"); }, { connected: true });
+  const t = Date.now();
+  assert.equal(await K.vaultFresh({ n: "files_write", a: { path: "Claude/x/report.md" } }), true);
+  assert.ok(Date.now() - t < 1000, "no wait");
+  assert.deepEqual(asked, ["/internal/Claude/x/report.md"]);
+  assert.equal(await K.syncedSoon(0), false, "files_move still waits for the pass");
+});
+test("gate Q-PHONE: after one wait ran out, the next queued file changes wait only a moment", async () => {
+  const st = { now: { usable: true, busy: false, lastOkAt: 0, lastFailed: -1 } };
+  const K = freshKit(st, () => Promise.resolve("stale"), { connected: true });
+  assert.equal(await K.syncedSoon(0), false);
+  const t = Date.now();
+  assert.equal(await K.vaultFresh({ n: "files_write", a: { path: "a.md" } }), false);
+  const took = Date.now() - t;
+  assert.ok(took >= 2500 && took < 6000, "a short wait, not 60 s: " + took);
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
+  assert.match(src, /var syncedMissAt = 0, SYNCED_GAP_MS = 5 \* 60000, SYNCED_SHORT_MS = 3000;/);
+});

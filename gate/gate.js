@@ -5298,16 +5298,32 @@
     if (!isObj(x)) return Promise.resolve(true);
     var t0 = Date.now();
     // GATE-SYNCED: a queued file change waits for this orOS's first whole pass
-    if (!isAddEdit(x.n, x.a)) return FILE_WRITE.indexOf(x.n) < 0 || syncedHere() ? Promise.resolve(true) : syncedSoon(VAULT_WAIT_MS);
+    if (!isAddEdit(x.n, x.a)) {
+      if (FILE_WRITE.indexOf(x.n) < 0 || syncedHere()) return Promise.resolve(true);
+      // Q-PHONE (Chris 2027-01-01 «πρέπει να φτιαχτεί οπωσδήποτε»): on a phone
+      // with a big orOS Drive a whole pass does not end in the minutes orOS is
+      // on screen, so every queued files_write waited 60 s in turn and the
+      // queue never moved (50 waiting since 2026-12-27). A files_write whose
+      // one file is as the cloud has it (or new on both sides) goes at once
+      // (vault.js pathFresh, as GATE-PATH does for appends); files_move and
+      // files_delete still wait for the pass.
+      var one = x.n === "files_write" ? fileFresh(x.a, VAULT_WAIT_MS) : Promise.resolve(false);
+      return one.then(function (ok) { return ok || syncedSoon(VAULT_WAIT_MS); });
+    }
     return addEditFresh(x.a, t0, VAULT_WAIT_MS);
   }
-  // true once syncedHere(), false after `ms` (asks for a pass meanwhile)
+  // true once syncedHere(), false after `ms` (asks for a pass meanwhile).
+  // Q-PHONE: after one wait ran out, the next ones in the next
+  // SYNCED_GAP_MS wait only SYNCED_SHORT_MS (each would hold the queue
+  // 60 s): they go back and staleLater runs them after the pass.
+  var syncedMissAt = 0, SYNCED_GAP_MS = 5 * 60000, SYNCED_SHORT_MS = 3000;
   function syncedSoon(ms) {
+    if (syncedMissAt && Date.now() - syncedMissAt < SYNCED_GAP_MS) ms = Math.min(ms, SYNCED_SHORT_MS);
     var until = Date.now() + ms;
     return new Promise(function (done) {
       (function look() {
-        if (syncedHere()) { done(true); return; }
-        if (Date.now() >= until) { done(false); return; }
+        if (syncedHere()) { syncedMissAt = 0; done(true); return; }
+        if (Date.now() >= until) { syncedMissAt = Date.now(); done(false); return; }
         var st = vaultState(PAGE_T0); if (st !== "fresh" && !st.busy) vaultKick();
         setTimeout(look, 1000);
       })();
