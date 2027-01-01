@@ -104,6 +104,11 @@ export const GATE_LIMITS = {
   // GATE-PIPE (Chris 2026-12-05): a link whose file comes straight from the open device
   pipeBytes: 20 * 1048576,
   pipeIdleMs: 20000,              // no frame for this long: the download stops
+  // GATE-FIRST (relay check 2027-01: 12 GateBox exceptions in December were
+  // downloads whose body broke after a 200): the response waits this long
+  // for the first frame, so a refusal or a device that never starts is a
+  // plain error answer and the link is not used up.
+  pipeFirstMs: 45000,
   // GATE-BIG (Chris 2026-12-07 «να μη σε περιορίζει πια στο μέγεθος»): a
   // file over partBytes travels in parts of partBytes, each its own one-time
   // download (files_link) or PUT (files_upload); bigBytes is what one file
@@ -4331,27 +4336,39 @@ export class GateBox {
       note: "One download, within 15 minutes, while orOS stays open on the owner's device: the file comes straight from it through orOS Gate (not through Dropbox), with POST: curl -fL -X POST -o <name> <url>. If it changes before then, make a new link." }) };
   }
   // GATE-PIPE: the download of such a link; the device's binary frames go straight into it
-  pipeDownload(row, pt) {
+  // GATE-FIRST: resolves once the first frame came (ok), or with why the
+  // download stopped before any byte (nothing was sent, so the caller can
+  // answer with a plain error instead of a 200 whose body then breaks).
+  async pipeDownload(row, pt) {
     const s = pt ? pt.len : row.pipe.s, name = String(row.p).slice(String(row.p).lastIndexOf("/") + 1) + (pt ? ".part" + pt.i : "");
     const live = pickOrder(this.awake(Date.now()));
-    if (!live.length) return new Response("orOS is not open on the owner's device now, so the file cannot be sent; make a new link while it is open.", { status: 503 });
+    if (!live.length) return { res: new Response("orOS is not open on the owner's device now, so the file cannot be sent. Nothing was sent, so this link still works: try it again once orOS is open.", { status: 503 }), back: true };
     const ws = live[0], rid = rand43().slice(0, 16);
     const ts = typeof FixedLengthStream === "function" && s > 0 ? new FixedLengthStream(s) : new TransformStream();
-    const st = { w: ts.writable.getWriter(), ws: ws, got: 0, s: s, chain: Promise.resolve(), timer: null };
+    const st = { w: ts.writable.getWriter(), ws: ws, got: 0, s: s, chain: Promise.resolve(), timer: null, first: null };
+    const first = new Promise((res) => { st.first = res; });
     st.bump = () => { clearTimeout(st.timer); st.timer = setTimeout(() => this.pipeStop(rid, "idle"), GATE_LIMITS.pipeIdleMs); };
     if (!this.pipes) this.pipes = new Map();
     this.pipes.set(rid, st);
-    st.bump();
+    st.timer = setTimeout(() => this.pipeStop(rid, "first"), GATE_LIMITS.pipeFirstMs);
     const pa = { path: row.p, v: row.pipe.v };
     if (pt) { pa.off = pt.off; pa.len = pt.len; }               // GATE-BIG: only this part
-    try { ws.send(JSON.stringify({ q: rid, n: "__fpipe", a: pa, dl: Date.now() + GATE_LIMITS.pipeIdleMs })); }
+    try { ws.send(JSON.stringify({ q: rid, n: "__fpipe", a: pa, dl: Date.now() + GATE_LIMITS.pipeFirstMs })); }
     catch (e) { this.pipeStop(rid, "closed"); }
-    return new Response(ts.readable, { status: 200, headers: {
+    const f = await first;
+    if (!f.ok) {
+      const why = f.why;
+      if (why === "first" || why === "late") return { res: new Response("orOS did not start sending the file within " + Math.round(GATE_LIMITS.pipeFirstMs / 1000) + " s (is its window asleep or behind others?). Nothing was sent, so this link still works: try it again.", { status: 504 }), back: true };
+      if (why === "closed") return { res: new Response("orOS closed its link to the relay before sending the file. Nothing was sent, so this link still works: try it again while orOS is open.", { status: 503 }), back: true };
+      if (why === "too long") return { res: new Response("orOS sent more bytes than the link promised; make a new link.", { status: 502 }), back: false };
+      return { res: new Response("orOS did not send the file: " + why, { status: 409 }), back: false };   // the device's own refusal (changed, not allowed)
+    }
+    return { res: new Response(ts.readable, { status: 200, headers: {
       "Content-Type": "application/octet-stream",
       "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(name),
       "Content-Length": String(s),
       "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"
-    } });
+    } }), back: false };
   }
   // one binary frame: 16 characters of the call's id, then the bytes (only the socket that was asked)
   pipeChunk(ws, msg) {
@@ -4365,6 +4382,7 @@ export class GateBox {
     if (st.got > st.s || st.got > Math.max(GATE_LIMITS.pipeBytes, GATE_LIMITS.partBytes)) { this.pipeStop(rid, "too long"); return; }
     st.bump();
     st.chain = st.chain.then(() => st.w.write(part));
+    if (st.first) { st.first({ ok: true }); st.first = null; }   // GATE-FIRST: the 200 goes out now
   }
   pipeEnd(ws, o) {
     const st = this.pipes.get(o.r);
@@ -4372,6 +4390,7 @@ export class GateBox {
     if (o.ok === true && o.end === 1 && st.got === st.s) {
       clearTimeout(st.timer);
       this.pipes.delete(o.r);
+      if (st.first) { st.first({ ok: true }); st.first = null; }
       st.chain = st.chain.then(() => st.w.close()).catch(() => {});
     } else this.pipeStop(o.r, typeof o.c === "string" ? o.c.slice(0, 200) : "refused");
   }
@@ -4380,7 +4399,19 @@ export class GateBox {
     if (!st) return;
     clearTimeout(st.timer);
     this.pipes.delete(rid);
+    if (st.first) { st.first({ ok: false, why: why }); st.first = null; return; }   // GATE-FIRST: no byte went out, no body to break
     st.chain.then(() => st.w.abort(new Error(why))).catch(() => {});
+  }
+  // GATE-FIRST: a download that sent no byte gives its use back (the whole
+  // link, or its one part), unless the link expired meanwhile.
+  async linkBack(key, row, part, now) {
+    if (!row || row.exp <= now) return;
+    if (part < 0) { await this.st.put(key, row); return; }
+    const cur = (await this.st.get(key)) || Object.assign({}, row, { u: "1".repeat(row.np) });
+    const u = String(cur.u || "0".repeat(cur.np)).split("");
+    u[part] = "0";
+    cur.u = u.join("");
+    await this.st.put(key, cur);
   }
   // GET /gate/f/<gate>/<secret>: the file, opened piece by piece as it streams.
   async fileDownload(sec, now, partStr) {
@@ -4409,7 +4440,9 @@ export class GateBox {
     } catch (e) { return new Response("This link does not open.", { status: 410 }); }
     if (row.pipe && typeof row.pipe === "object") {             // GATE-PIPE
       if (part >= 0) { off = part * row.pipe.ps; len = Math.min(row.pipe.ps, row.pipe.s - off); }
-      return this.pipeDownload(row, part >= 0 ? { off: off, len: len, i: part, n: row.np } : null);
+      const pd = await this.pipeDownload(row, part >= 0 ? { off: off, len: len, i: part, n: row.np } : null);
+      if (pd.back) await this.linkBack(key, row, part, now);
+      return pd.res;
     }
     // GATE-LINK: a link made live carries its own entry
     let le = null;
@@ -4424,11 +4457,22 @@ export class GateBox {
     const size = part >= 0 ? Math.min(GATE_LIMITS.partBytes, e.s - part * GATE_LIMITS.partBytes) : e.s;
     if (part >= 0) name += ".part" + part;
     // Workers: FixedLengthStream keeps Content-Length honest (Mail thread review); Node tests: a plain TransformStream.
+    // GATE-FIRST: the first piece is opened before the 200, so a copy that
+    // cannot be read now is a plain error and the link is not used up.
+    let head = null;
+    if (from < to) {
+      try { head = await openPiece(kRaw, e.h, "c", from, await fetchPiece(e.c[from], fetchFn)); }
+      catch (x) {
+        await this.linkBack(key, row, part, now);
+        return new Response("The file's copy in the cloud could not be read now. Nothing was sent, so this link still works: try it again in a minute.", { status: 502 });
+      }
+    }
     const ts = typeof FixedLengthStream === "function" && size > 0 ? new FixedLengthStream(size) : new TransformStream();
     (async () => {
       const w = ts.writable.getWriter();
       try {
-        for (let i = from; i < to; i++) await w.write(await openPiece(kRaw, e.h, "c", i, await fetchPiece(e.c[i], fetchFn)));
+        if (head) await w.write(head);
+        for (let i = from + 1; i < to; i++) await w.write(await openPiece(kRaw, e.h, "c", i, await fetchPiece(e.c[i], fetchFn)));
         await w.close();
       } catch (x) { try { await w.abort(x); } catch (y) {} }
     })();
