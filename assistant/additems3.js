@@ -1530,51 +1530,75 @@
     var C = wikiCore();
     return d == null ? C.empty() : isObj(d) && Array.isArray(d.arts) && Array.isArray(d.wikis) ? C.merge(d, null) : null;
   }
-  function wkWiki(C, d, name) {
+  // WIKI-NEW (Chris 2027-01-01 «Ζήτα από το orOS τα εργαλεία για να τα
+  // κάνεις εσύ»): with no wiki yet (Wiki never opened, or every wiki
+  // deleted) the first articles make one, named as the items name it or
+  // as Wiki's own welcome does ("My wiki" / "Το wiki μου"), its main page
+  // the first new article. { fresh: name } stands for it until apply.
+  var WK_DEFAULT = { en: "My wiki", el: "Το wiki μου" };
+  function wkWiki(C, d, name, ctx) {
     var ws = d.wikis;
-    if (!ws.length) return { err: "Wiki has no wiki yet. Ask the user to open Wiki once." };
+    if (!ws.length) return { v: { fresh: String(name || WK_DEFAULT[ctx && ctx.lang === "el" ? "el" : "en"]).replace(/\s+/g, " ").trim().slice(0, 80) } };
     if (!name) return ws.length === 1 ? { v: ws[0] } : { err: "wiki: the user has several wikis (" + ws.map(function (x) { return x.n || x.id; }).join(", ") + "); give wiki." };
     var hit = ws.filter(function (x) { return C.fold(x.n) === C.fold(name); });
     return hit.length ? { v: hit[0] } : { err: "wiki " + name + " is not one of the user's wikis: " + ws.map(function (x) { return x.n || x.id; }).join(", ") + "." };
   }
-  function wkPlanOf(d, items) {
-    var C = wikiCore(), out = [];
+  function wkPlanOf(d, items, ctx) {
+    var C = wikiCore(), out = [], fresh = null;
     var room0 = C.live(d).length;
     if (room0 + items.length > C.MAX_ARTS) return { err: "Wiki keeps " + C.MAX_ARTS + " articles and has " + room0 + "; add fewer." };
     for (var i = 0; i < items.length; i++) {
-      var wr = wkWiki(C, d, items[i].wiki);
+      var wr = wkWiki(C, d, items[i].wiki, ctx);
       if (wr.err) return { err: "items[" + i + "]: " + wr.err };
+      if (wr.v.fresh !== undefined) {
+        // one new wiki per call: the first name given (or the default)
+        if (!fresh) fresh = wkWiki(C, d, (items.filter(function (o) { return o.wiki; })[0] || {}).wiki, ctx).v;
+        if (items[i].wiki && C.fold(items[i].wiki) !== C.fold(fresh.fresh)) return { err: "items[" + i + "]: the user has no wiki yet; one new wiki (" + fresh.fresh + ") is made per call, so give every item the same wiki or none." };
+        out.push(fresh);
+        continue;
+      }
       var idx = C.titleIndex(d, wr.v.id), had = idx[C.fold(items[i].t)];
       if (had) return { err: "items[" + i + "]: " + (wr.v.n || "the wiki") + " already has an article “" + had.t + "”. Change it with change_item (find it with search_data in wiki), or give another title." };
       out.push(wr.v);
     }
-    return { w: out };
+    return { w: out, fresh: fresh };
   }
-  function wkPlan(d, items) {
+  function wkPlan(d, items, ctx) {
     var C = wikiCore();
     if (!C) return bad("Wiki is not available right now.");
     d = wkBase(d);
     if (!d) return notOpened("Wiki");
-    var r = wkPlanOf(d, items);
+    var r = wkPlanOf(d, items, ctx);
     if (r.err) return bad(r.err);
     return { ok: true, rows: items.map(function (o, i) {
       var f = [];
-      if (d.wikis.length > 1) f.push(["wiki", r.w[i].n]);
+      if (r.fresh && i === 0) f.push(["new wiki", r.fresh.fresh]);
+      else if (d.wikis.length > 1) f.push(["wiki", r.w[i].n]);
       f.push(["text", preview(C.snippet(o.x, 300) || o.x, 300)]);
       return { title: o.t, fields: f, dup: null };
     }) };
   }
-  function wkApply(d, items, now, skip) {
+  function wkApply(d, items, now, skip, ctx) {
     var C = wikiCore();
     d = wkBase(d);
-    var r = wkPlanOf(d, items);
+    var r = wkPlanOf(d, items, ctx);
     if (r.err) return bad(r.err);
-    var made = [], undo = { app: "wiki", t: "new", items: [] }, disk = [];
+    var made = [], undo = { app: "wiki", t: "new", items: [] }, disk = [], nw = null;
     items.forEach(function (o, i) {
       if (skip && skip[i]) return;
+      var w = r.w[i];
+      if (w.fresh !== undefined) {
+        if (!nw) {
+          nw = { id: C.uid("w"), m: stampAfter(now, 0), n: w.fresh, main: "" };
+          d.wikis.push(nw);
+          undo.wiki = nw.id;
+        }
+        w = nw;
+      }
       var m = stampAfter(now + i, 0);
-      var a = C.normArt({ id: C.uid("a"), m: m, w: r.w[i].id, t: o.t, x: o.x, r: C.uid("r"), anc: [], alt: [], c: m });
+      var a = C.normArt({ id: C.uid("a"), m: m, w: w.id, t: o.t, x: o.x, r: C.uid("r"), anc: [], alt: [], c: m });
       d.arts.push(a);
+      if (w === nw && !nw.main) nw.main = a.id;
       made.push({ i: i, id: a.id, title: a.t, target: { w: a.w, a: a.id } });
     });
     d = C.merge(d, null);
@@ -1597,6 +1621,14 @@
       var a = C.byId(d, it.id);
       if (a) d.tombs[a.id] = stampAfter(now, Math.max(d.tombs[a.id] || 0, a.m));
     });
+    // WIKI-NEW: the wiki this add made goes too, only while nothing
+    // else is in it (an article written there since keeps it)
+    if (typeof u.wiki === "string") {
+      var gone = {};
+      u.items.forEach(function (it) { gone[it.id] = 1; });
+      var nwk = d.wikis.filter(function (x) { return x.id === u.wiki; })[0];
+      if (nwk && !d.arts.some(function (a) { return a.w === nwk.id && !gone[a.id]; })) d.tombs[nwk.id] = stampAfter(now, Math.max(d.tombs[nwk.id] || 0, nwk.m));
+    }
     return { ok: true, data: C.merge(d, null) };
   }
 

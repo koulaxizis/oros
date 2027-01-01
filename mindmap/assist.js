@@ -101,24 +101,36 @@
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
     var chk = K.check(rq && rq.steps);
-    var ids = rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && has(H.data(), id); }).slice(0, 300) : [];
-    var held = busy || H.busy();
-    if (!chk.ok || !ids.length || held) {
+    // MM-NEW: create first makes one new map; the commands after it fill it
+    var mk = chk.ok && chk.steps[0].op === "create";
+    var ids = mk ? [] : rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && has(H.data(), id); }).slice(0, 300) : [];
+    var held = busy || H.busy(), full = mk && H.data().maps.length >= C.MAX_MAPS;
+    if (!chk.ok || (!ids.length && !mk) || held || full) {
       H.toast(t("as.bad"));
-      back(key, { failed: 1, why: !chk.ok ? "bad" : held ? "busy" : "gone" });
+      back(key, { failed: 1, why: !chk.ok ? "bad" : held ? "busy" : full ? "full" : "gone" });
       return;
     }
     busy = true;
     var notes = [], per = [], perIds = [], total = 0, err = null;
-    var rec = { tok: newTok(), at: Date.now(), maps: [] }, next = H.data();
+    var rec = { tok: newTok(), at: Date.now(), maps: [] }, next = H.data(), steps = chk.steps, nid = "";
     try {
       var env = { notes: notes, now: Date.now(), newId: H.newId, untitled: t("untitled") };
+      if (mk) {
+        // the new map, as New map writes it; Undo brings back "no map"
+        nid = H.newId();
+        var none = JSON.stringify(K.snapshot(next, nid));
+        next = C.merge(next, K.fresh(nid, steps[0].title, env.now));
+        rec.maps.push({ id: nid, before: JSON.parse(none) });
+        ids = [nid];
+        steps = steps.slice(1);
+      }
       ids.forEach(function (id) {
-        var w = K.work(next, id), k = 0, was = JSON.stringify(K.snapshot(next, id));
-        chk.steps.forEach(function (s) { k += K.apply(w, s, env); });
-        if (!k || JSON.stringify(K.snapshot(w.data, id)) === was) return;
-        rec.maps.push({ id: id, before: JSON.parse(was) });
+        var w = K.work(next, id), k = 0, was = JSON.stringify(K.snapshot(next, id)), isNew = id === nid;
+        steps.forEach(function (s) { k += K.apply(w, s, env); });
+        if (!isNew && (!k || JSON.stringify(K.snapshot(w.data, id)) === was)) return;
+        if (!isNew) rec.maps.push({ id: id, before: JSON.parse(was) });
         next = C.merge(next, w.data);
+        if (isNew) k++;
         per.push({ name: C.title(C.resolve(next, id).root.text, 120) || t("untitled"), n: k }); perIds.push(id); total += k;
       });
     } catch (e) {
@@ -134,7 +146,7 @@
     var ex = null;
     (changed ? put(rec) : Promise.resolve()).then(function () {
       // GX-3: the export steps: each map opens and is made as by Export
-      return window.orosRecipes.runOuts(ids, chk.steps, function (id, st) {
+      return window.orosRecipes.runOuts(ids, steps, function (id, st) {
         if (H.pid() !== id) H.open(id);
         return new Promise(function (ok) { setTimeout(ok, 200); }).then(function () { return H.exportAs(st.fmt); }).then(function (x) { return x ? [x] : []; });
       }).then(function (r) { ex = r; });
@@ -144,6 +156,7 @@
       if (perIds.length === 1 && perIds[0] !== H.pid() && !document.querySelector("dialog[open]")) H.open(perIds[0]);
       var rep = err && !changed ? { failed: 1, why: "error" }
         : { ok: 1, n: changed ? total : 0, d: changed ? per.length : 0, per: changed ? per.slice(0, 50) : [], cut: 0, notes: notes.slice(), tok: changed ? rec.tok : "" };
+      if (changed && nid) rep.made = 1;   // MM-NEW: the card says «New maps: 1»
       window.orosRecipes.outRep(rep, ex);
       back(key, rep);
       var msg = !changed ? t("as.done0") : per.length === 1 ? t("as.done1", { n: total }) : t("as.done", { n: total, d: per.length });

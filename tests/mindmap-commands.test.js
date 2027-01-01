@@ -169,7 +169,14 @@ test("view, targets, preview and the outline for the AI", () => {
   assert.match(CMD.targets(vw, null, "", "open").err, /no map is open/);
   assert.equal(CMD.targets(vw, null, "", "named", "launch").docs[0].id, MID);
   assert.match(CMD.targets(vw, null, "", "named", "x").err, /no map is called/);
-  assert.match(CMD.targets(vw, null, "", "new").err, /made in Mind map itself/);
+  assert.deepEqual(CMD.targets(vw, null, "", "new", "Lessons"), { ok: true, docs: [{ id: "", name: "Lessons" }], fresh: 1 });
+  // MM-NEW: a new map, filled by the commands after create
+  const pn = CMD.preview(vw, [""], CMD.check([{ op: "create", title: "Μαθήματα" }, { op: "add", text: "- A\n- B" }]).steps);
+  assert.deepEqual([pn.made, pn.d, pn.per[0].name], [1, 1, "Μαθήματα"]);
+  assert.ok(pn.n >= 3);
+  assert.equal(CMD.preview(vw, [""], CMD.check([{ op: "create", title: "Empty" }]).steps).made, 1, "an empty map is just create");
+  assert.match(CMD.check([{ op: "add", text: "a" }, { op: "create", title: "X" }]).err, /create must be the first/);
+  assert.match(CMD.check([{ op: "create" }]).err, /title is missing/);
   const pv = CMD.preview(vw, [MID, "mother"], CMD.check([{ op: "add", text: "a" }, { op: "rename", title: "X" }]).steps);
   assert.deepEqual([pv.n, pv.d], [5, 2]);
   assert.equal(vw.data.nodes.length, 5, "the preview works on copies");
@@ -221,6 +228,27 @@ test("Mind map applies the commands, merges them into its data and reports to th
   assert.equal(undoPushed, 1);
   await A.undo({ key: "k5", tok: "mm-00" });
   assert.equal(J(ctx.window.parent.orosAssistAtt.rb.k5), J({ failed: 1, why: "gone" }));
+  // MM-NEW: create makes one new map (empty, or filled by the commands after it) and opens it
+  const mapsBefore = state.maps.length;
+  A.edit({ key: "k6", docs: [""], steps: [{ op: "create", title: "Μαθήματα" }] });
+  await new Promise((r) => setTimeout(r, 20));
+  const r6 = ctx.window.parent.orosAssistAtt.rb.k6;
+  assert.deepEqual([r6.ok, r6.made, r6.d, r6.per[0].name], [1, 1, 1, "Μαθήματα"]);
+  assert.equal(state.maps.length, mapsBefore + 1);
+  const nid = state.maps.map((x) => x.id).find((id) => M.resolve(state, id).root.text === "Μαθήματα");
+  assert.ok(nid && !M.resolve(state, nid).root.virtual, "the centre is a real row, as New map writes it");
+  assert.equal(mid, nid, "the new map opens");
+  assert.equal(J(M.merge(state, {})), J(state), "opening Mind map rewrites nothing");
+  A.edit({ key: "k7", docs: [], steps: [{ op: "create", title: "Plan" }, { op: "add", text: "- One\n  - Two" }] });
+  await new Promise((r) => setTimeout(r, 20));
+  const r7 = ctx.window.parent.orosAssistAtt.rb.k7;
+  assert.equal(r7.made, 1);
+  const pid = state.maps.map((x) => x.id).find((id) => M.resolve(state, id).root.text === "Plan");
+  assert.equal(M.resolve(state, pid).count, 3);
+  // Undo (restore to the snapshot of no map) takes the new map away
+  const back = CMD.restore(state, pid, CMD.snapshot({ maps: [], nodes: [] }, pid), Date.now() + 10);
+  assert.ok(!back.maps.some((x) => x.id === pid));
+  assert.ok(!back.nodes.some((x) => x.map === pid));
 });
 
 test("wiring: Mind map loads the catalog on the first request and writes through its own Undo", () => {

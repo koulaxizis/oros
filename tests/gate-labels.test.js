@@ -94,7 +94,8 @@ test("a made label is found by the app's own change: To-Do labels on a task", ()
 });
 
 test("gate core: which calls may ask about labels", () => {
-  assert.equal(G.lblAsk("create_items", { app: "todo", items: [], create_labels: true }), true);
+  assert.equal(G.lblAsk("create_items", { app: "todo", items: [{}, {}], create_labels: true }), true, "new labels with 2 items or more ask");
+  assert.equal(G.lblAsk("create_items", { app: "notes", items: [{ labels: ["Μαθήματα"] }], create_labels: true }), false, "LBL-ONE: one item's new label goes at once");
   assert.equal(G.lblAsk("create_items", { app: "todo", items: [] }), false);
   assert.equal(G.lblAsk("change_item", { ref: "r1", action: "update", label: "A" }), false, "one item, a label it has: no question");
   assert.equal(G.lblAsk("change_item", { refs: ["r1", "r2"], action: "update", label: "A" }), true, "bulk");
@@ -102,9 +103,12 @@ test("gate core: which calls may ask about labels", () => {
   assert.equal(G.lblAsk("change_item", { refs: ["r1", "r1"], action: "update", labels: ["A"] }), false, "the same ref twice is one item");
   assert.equal(G.lblAsk("change_item", { changes: [{ ref: "r1", label: "A" }, { ref: "r2", labels: ["B"] }] }), true);
   assert.equal(G.lblAsk("change_item", { changes: [{ ref: "r1", label: "A" }, { ref: "r2", title: "x" }] }), false);
-  assert.equal(G.lblAsk("kanban_add_cards", { board: "B", cards: [], create_labels: true }), true);
-  assert.equal(G.lblAsk("kanban_add_columns", { board: "B", add_labels: [{ name: "X" }] }), true);
-  assert.equal(G.lblAsk("kanban_add_board", { name: "B", labels: ["X"] }), true);
+  assert.equal(G.lblAsk("kanban_add_cards", { board: "B", cards: [{}, {}], create_labels: true }), true);
+  assert.equal(G.lblAsk("kanban_add_cards", { board: "B", cards: [{}], create_labels: true }), false, "LBL-ONE: one card");
+  assert.equal(G.lblAsk("change_item", { ref: "r1", action: "update", label: "New", create_labels: true }), false, "LBL-ONE: one item");
+  assert.equal(G.lblAsk("change_item", { refs: ["r1", "r2"], action: "update", label: "New", create_labels: true }), true);
+  assert.equal(G.lblAsk("kanban_add_columns", { board: "B", add_labels: [{ name: "X" }] }), false, "LBL-ONE: a board's own labels, on no card");
+  assert.equal(G.lblAsk("kanban_add_board", { name: "B", labels: ["X"] }), false);
   assert.equal(G.lblAsk("kanban_add_board", { name: "B" }), false);
   assert.deepEqual(G.lblNames({ app: "calendar", items: [{ label: "Α" }, { labels: ["Β", "Α"] }] }), ["Α", "Β"]);
   assert.deepEqual(G.lblNames({ add_labels: [{ name: "Χ", color: "#fff" }] }), ["Χ"]);

@@ -170,7 +170,40 @@ test("wiki: new articles as Wiki writes them, with their first revision file; ti
   const d2 = WC.merge(Object.assign(clone(d), { wikis: d.wikis.concat([{ id: "wabcdef2", m: 5, n: "Work", main: "" }]) }), null);
   assert.match(A.plan("wiki", d2, witems([{ title: "X", text: "y" }]), CTX).err, /several wikis/);
   assert.equal(A.plan("wiki", d2, witems([{ title: "X", text: "y", wiki: "work" }]), CTX).ok, true);
-  assert.match(A.plan("wiki", null, witems([{ title: "X", text: "y" }]), CTX).err, /no wiki yet/);
+});
+test("wiki: with no wiki yet the first articles make one (WIKI-NEW); Undo takes it away only while it is empty", () => {
+  for (const base of [null, WC.empty()]) {
+    const it = witems([{ title: "Μάθημα 1", text: "Πρώτο." }, { title: "Μάθημα 2", text: "Δεύτερο." }]);
+    const p = A.plan("wiki", clone(base), it, Object.assign({}, CTX, { lang: "el" }));
+    assert.equal(p.ok, true, p.err);
+    assert.deepEqual(p.rows[0].fields[0], ["new wiki", "Το wiki μου"]);
+    const r = A.apply("wiki", clone(base), it, NOW, [false, false], Object.assign({}, CTX, { lang: "el" }));
+    assert.equal(r.ok, true, r.err);
+    assert.equal(r.data.wikis.length, 1, "one wiki for the whole call");
+    const w = r.data.wikis[0];
+    assert.equal(w.n, "Το wiki μου");
+    assert.equal(w.main, r.made[0].id, "the first article is its main page");
+    assert.ok(r.data.arts.every((a) => a.w === w.id));
+    assert.equal(JSON.stringify(WC.merge(r.data, null)), JSON.stringify(r.data), "opening Wiki rewrites nothing");
+    assert.equal(r.undo.wiki, w.id);
+    const u = A.undo("wiki", clone(r.data), r.undo, NOW + 1000);
+    assert.equal(u.ok, true, u.err);
+    assert.equal(u.data.wikis.length, 0, "the empty new wiki goes with its articles");
+    assert.equal(WC.merge(r.data, u.data).wikis.length, 0);
+    // an article written there since keeps the wiki
+    const later = WC.merge(Object.assign(clone(r.data), { arts: r.data.arts.concat([{ id: "aown0001", m: NOW + 500, w: w.id, t: "Own", x: "Mine.", r: "rown0001", anc: [], alt: [] }]) }), null);
+    const u2 = A.undo("wiki", later, r.undo, NOW + 1000);
+    assert.equal(u2.ok, true, u2.err);
+    assert.deepEqual(u2.data.wikis.map((x) => x.id), [w.id]);
+    assert.deepEqual(u2.data.arts.map((x) => x.t), ["Own"]);
+  }
+  // the name given names the new wiki (English default otherwise)
+  const named = A.apply("wiki", null, witems([{ title: "A", text: "a", wiki: "Lessons" }, { title: "B", text: "b" }]), NOW, null, CTX);
+  assert.equal(named.ok, true, named.err);
+  assert.deepEqual(named.data.wikis.map((x) => x.n), ["Lessons"]);
+  assert.equal(A.apply("wiki", null, witems([{ title: "A", text: "a" }]), NOW, null, CTX).data.wikis[0].n, "My wiki");
+  // one new wiki per call
+  assert.match(A.plan("wiki", null, witems([{ title: "A", text: "a", wiki: "One" }, { title: "B", text: "b", wiki: "Two" }]), CTX).err, /one new wiki/);
 });
 
 // ---------- Flashcards (AS-ADD9) ----------

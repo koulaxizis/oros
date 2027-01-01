@@ -2606,7 +2606,7 @@
       "conversation, by its ref. The user sees exactly what would change (before → after) and must press " +
       "Apply; they may refuse. The result says whether it was applied. To make the same update to several " +
       "items of one app (e.g. give 16 events the same label), pass refs instead of ref: the user sees one " +
-      "card for all of them (through orOS Gate, labels on 2 items or more at once wait for the owner's yes on the device). A label the user does not have yet is made with create_labels: true (To-Do, Calendar, Notes, Contacts; the owner approves it). To make DIFFERENT updates to several items of one app (e.g. several people " +
+      "card for all of them (through orOS Gate, labels on 2 items or more at once wait for the owner's yes on the device). A label the user does not have yet is made with create_labels: true (To-Do, Calendar, Notes, Contacts; for one item at once, through orOS Gate the owner approves it only when it goes on 2 items or more). To make DIFFERENT updates to several items of one app (e.g. several people " +
       "from an attached list, form or business cards, each with their own phone, address…), pass changes " +
       "instead: one card, the user can untick rows. Apps and actions: " +
       "todo (complete, reopen, reschedule: date, update: title / date / note / labels / priority, move: list = another list, delete) · " +
@@ -2671,7 +2671,7 @@
         location: { type: "string", description: "calendar: new location; stock: where the product is kept." },
         label: { type: "string", description: "One label's name: calendar sets THE event's label; todo, kanban, contacts, bookmarks, feeds ADD it to the item's labels. \"none\" takes the label(s) off. Only labels the user has (search results show them), unless create_labels is true; bookmarks tags are free words." },
         labels: { type: "array", items: { type: "string" }, description: "todo, kanban, contacts, bookmarks, feeds, flashcards (tags), notes: the item's whole new list of label names (replaces the old list; [] = none)." },
-        create_labels: { type: "boolean", description: "update with label / labels: true makes the labels the app does not have yet (To-Do, Calendar, Notes in the page's notebook, Contacts), once the user approves them; Undo takes them away again while nothing else uses them." },
+        create_labels: { type: "boolean", description: "update with label / labels: true makes the labels the app does not have yet (To-Do, Calendar, Notes in the page's notebook, Contacts), once the user approves them (through orOS Gate: at once for one item, the owner's yes for 2 items or more); Undo takes them away again while nothing else uses them." },
         priority: { type: "integer", description: "todo: 1 urgent, 2 high, 3 medium, 4 none." },
         note: { type: "string", description: "New note (replaces the old one; empty clears it; at most 1000 characters)." },
         text: { type: "string", description: "notes, wiki: the page's or article's whole new text (Markdown or wiki text; replaces it)." },
@@ -2837,7 +2837,7 @@
     invoices: "invoices = a new invoice DRAFT in Invoices (saved as a draft; the user issues it in Invoices, which gives it its number)",
     quote: "quote = a new quote (offer) in Quote, saved as a draft with its OFF number; the user sends it from Quote",
     // AS-ADD9 (GATE-PAR P4 wave 2)
-    wiki: "wiki = a new article in Wiki (an article already there is changed with change_item)",
+    wiki: "wiki = a new article in Wiki (an article already there is changed with change_item; with no wiki yet the first articles make one)",
     flashcards: "flashcards = a new note (card) in Flashcards: front and back, or cloze text with {{c1::gaps}}",
     split: "split = a shared expense in one of the user's Split groups, split equally",
     // BASE-1 B4b (assistant/additems3.js)
@@ -2955,7 +2955,7 @@
     ["amount", ["budget", "crm_deal", "crm_contract", "garage", "petcare", "split"], { type: "number", description: "budget, crm_deal, crm_contract, garage, petcare visit: the amount (cost) in the app's currency, e.g. 12.5. split: the whole amount paid, in the group's currency." }],
     ["category", ["budget", "split"], { type: "string", description: "budget: groceries, eating-out, bills, home, transport, health, fun, clothes, gift, salary, freelance, other, or the name of one of the user's own categories. split: food, groceries, stay, transport, bills, fun or other." }],
     ["text", ["notes", "stickies", "wiki"], { type: "string", description: "notes: the page's text (Markdown). stickies: the note (up to 1000 characters, line breaks kept). wiki: the article in Wiki's Markdown, [[Other article]] links allowed (200000 characters)." }],
-    ["wiki", ["wiki"], { type: "string", description: "wiki: the wiki's name (may be left out when the user has one)." }],
+    ["wiki", ["wiki"], { type: "string", description: "wiki: the wiki's name (may be left out when the user has one). With no wiki yet the first articles make one, named this or My wiki (Το wiki μου), so Wiki never needs opening first." }],
     ["base", ["base"], { type: "string", description: "base: the base's name (may be left out when the user has one)." }],
     ["table", ["base"], { type: "string", description: "base: the table's name in that base (may be left out when the base has one)." }],
     ["fields", ["base"], { type: "array", description: "base: the record's values, one entry per field (app_summary base gives the fields and their types). Formula, lookup, rollup, count, autonumber, link and attachment fields are refused.",
@@ -3049,7 +3049,7 @@
           app: { type: "string", "enum": apps, description: apps.map(function (a) { return CR_APPS[a]; }).join("; ") + "." },
           items: { type: "array", description: "The new items, each with its own details.", items: { type: "object", properties: props } },
           // GATE-LBL (Chris 2026-12-22)
-          create_labels: { type: "boolean", description: "true: labels the items name that the app does not have yet are made with them (To-Do, Calendar, Notes in the item's notebook, Contacts). The user approves the new labels (on the card, or through orOS Gate on their device); Undo takes them away again while nothing else uses them." }
+          create_labels: { type: "boolean", description: "true: labels the items name that the app does not have yet are made with them (To-Do, Calendar, Notes in the item's notebook, Contacts). The user approves the new labels on the card; through orOS Gate they are made at once for one item and need the owner's yes on their device for 2 items or more; Undo takes them away again while nothing else uses them." }
         },
         required: ["app", "items"]
       }
@@ -5087,7 +5087,7 @@
         type: "object",
         properties: {
           app: { type: "string", "enum": apps },
-          designs: { type: "string", "enum": ["open", "named", "folder", "all", "new"], description: "Which documents: open (the one open in the app, the default without a name), named (by name; the default when a name is given), folder (every design in the Atelier folder `name`), all, or new (a new Atelier design: the first command is create). For Photo Lab the documents are pictures (projects), for Slides presentations, for Writer texts, for Spreadsheet the workbook's sheets, for Montage video projects, for Studio song projects, for Whiteboard boards, for Mind map maps, for Mockups book mockups: open, named or all (Photo Lab and Mockups also new, with create first)." },
+          designs: { type: "string", "enum": ["open", "named", "folder", "all", "new"], description: "Which documents: open (the one open in the app, the default without a name), named (by name; the default when a name is given), folder (every design in the Atelier folder `name`), all, or new (a new document where the app has create, such as an Atelier design or a Mind map map: the first command is create). For Photo Lab the documents are pictures (projects), for Slides presentations, for Writer texts, for Spreadsheet the workbook's sheets, for Montage video projects, for Studio song projects, for Whiteboard boards, for Mind map maps, for Mockups book mockups: open, named or all (Photo Lab and Mockups also new, with create first)." },
           name: { type: "string", description: "designs named or folder: the design's or the folder's name." },
           steps: { type: "array", description: "The commands in order, at most 40.", items: { type: "object", properties: editFields(cats), required: ["op"] } },
           dry_run: { type: "boolean", description: "Only through orOS Gate: say what the commands would change (per document, with notes) without changing anything. With every orOS closed it checks the commands, fields, values, documents' names and files against the owner's encrypted copy (counts come only with orOS open); every edit_in_app is checked that way before it waits for orOS." }
