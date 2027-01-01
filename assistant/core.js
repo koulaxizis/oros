@@ -2615,7 +2615,7 @@
       "bookmarks (update: title / note / labels = tags, move: folder = another folder, delete) · " +
       "contacts (update: title = name / nickname / org / job_title / phone, email, website = add one, or with " +
       "old_phone / old_email / old_website replace that one / address (address_replace: true replaces the address " +
-      "of that type) / date = birthday / labels / note = replace the note / note_add = add a line to the note, delete) · " +
+      "of that type) / date = birthday (or MM-DD) / labels / note = replace the note / note_add = add a line to the note, delete) · " +
       "crm (a customer, update: title = name / nickname = alias / job_title / tax_id = VAT or tax number / tax_office / " +
       "phone, email, website, address = fill when empty, replace with old_phone… / address_replace / note / note_add / roles / rs_beneficiary; bank " +
       "details or a bio go in note_add; a deal, update: title / amount / date = expected close / stage / probability / reason / note, " +
@@ -2955,7 +2955,7 @@
     ["amount", ["budget", "crm_deal", "crm_contract", "garage", "petcare", "split"], { type: "number", description: "budget, crm_deal, crm_contract, garage, petcare visit: the amount (cost) in the app's currency, e.g. 12.5. split: the whole amount paid, in the group's currency." }],
     ["category", ["budget", "split"], { type: "string", description: "budget: groceries, eating-out, bills, home, transport, health, fun, clothes, gift, salary, freelance, other, or the name of one of the user's own categories. split: food, groceries, stay, transport, bills, fun or other." }],
     ["text", ["notes", "stickies", "wiki"], { type: "string", description: "notes: the page's text (Markdown). stickies: the note (up to 1000 characters, line breaks kept). wiki: the article in Wiki's Markdown, [[Other article]] links allowed (200000 characters)." }],
-    ["wiki", ["wiki"], { type: "string", description: "wiki: the wiki's name (may be left out when the user has one)." }],
+    ["wiki", ["wiki"], { type: "string", description: "wiki: the wiki's name (may be left out when the user has one). With no wiki yet, one is made." }],
     ["base", ["base"], { type: "string", description: "base: the base's name (may be left out when the user has one)." }],
     ["table", ["base"], { type: "string", description: "base: the table's name in that base (may be left out when the base has one)." }],
     ["fields", ["base"], { type: "array", description: "base: the record's values, one entry per field (app_summary base gives the fields and their types). Formula, lookup, rollup, count, autonumber, link and attachment fields are refused.",
@@ -5087,7 +5087,7 @@
         type: "object",
         properties: {
           app: { type: "string", "enum": apps },
-          designs: { type: "string", "enum": ["open", "named", "folder", "all", "new"], description: "Which documents: open (the one open in the app, the default without a name), named (by name; the default when a name is given), folder (every design in the Atelier folder `name`), all, or new (a new Atelier design: the first command is create). For Photo Lab the documents are pictures (projects), for Slides presentations, for Writer texts, for Spreadsheet the workbook's sheets, for Montage video projects, for Studio song projects, for Whiteboard boards, for Mind map maps, for Mockups book mockups: open, named or all (Photo Lab and Mockups also new, with create first)." },
+          designs: { type: "string", "enum": ["open", "named", "folder", "all", "new"], description: "Which documents: open (the one open in the app, the default without a name), named (by name; the default when a name is given), folder (every design in the Atelier folder `name`), all, or new (a new Atelier design or Mind map map: the first command is create). For Photo Lab the documents are pictures (projects), for Slides presentations, for Writer texts, for Spreadsheet the workbook's sheets, for Montage video projects, for Studio song projects, for Whiteboard boards, for Mind map maps, for Mockups book mockups: open, named or all (Photo Lab and Mockups also new, with create first)." },
           name: { type: "string", description: "designs named or folder: the design's or the folder's name." },
           steps: { type: "array", description: "The commands in order, at most 40.", items: { type: "object", properties: editFields(cats), required: ["op"] } },
           dry_run: { type: "boolean", description: "Only through orOS Gate: say what the commands would change (per document, with notes) without changing anything. With every orOS closed it checks the commands, fields, values, documents' names and files against the owner's encrypted copy (counts come only with orOS open); every edit_in_app is checked that way before it waits for orOS." }

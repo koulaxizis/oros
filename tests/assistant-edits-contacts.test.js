@@ -231,3 +231,21 @@ test("target from search.js (a bare id) and {id} both work", () => {
   assert.equal(E.plan("contacts", d, hit.target, ok({ ref: "r1", action: "update", note: "a" }), NOW).ok, true);
   assert.equal(E.plan("contacts", d, { id: "c2" }, ok({ ref: "r1", action: "update", note: "a" }), NOW).ok, true);
 });
+
+// BDAY-MD (Chris 2027-01-01 «Το έτος γέννησης δεν είναι υποχρεωτικό»)
+test("birthday without a year: MM-DD or --MM-DD sets day with year null; other apps refuse it", () => {
+  for (const date of ["01-01", "--01-01"]) {
+    const d = data();
+    const { p, a } = run(d, "c1", { ref: "r1", action: "update", date });
+    assert.equal(p.after.birthday, "--01-01");
+    assert.deepEqual(find(a.data, "c1").events.filter((e) => e.type === "birthday"), [{ day: "01-01", year: null, type: "birthday", label: "" }]);
+  }
+  const d2 = data();
+  find(d2, "c1").events.push({ day: "07-07", year: 1990, type: "birthday", label: "x" });
+  const { a: a2 } = run(d2, "c1", { ref: "r1", action: "update", date: "02-29" });
+  assert.deepEqual(find(a2.data, "c1").events.filter((e) => e.type === "birthday"), [{ day: "02-29", year: null, type: "birthday", label: "x" }]);
+  assert.equal(E.normArgs({ ref: "r1", action: "update", date: "02-30" }).ok, false);
+  assert.equal(E.normArgs({ ref: "r1", action: "update", date: "13-01" }).ok, false);
+  const td = { ver: 3, lists: [{ id: "L1", name: "Inbox", items: [{ id: "i1", text: "Call", done: false, labels: [], mtime: 1, fm: {} }] }], labels: [], deleted: {} };
+  assert.match(E.plan("todo", td, { list: "L1", item: "i1" }, ok({ ref: "r1", action: "update", date: "01-01" }), NOW).err, /only a contact's birthday/);
+});

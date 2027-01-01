@@ -44,8 +44,12 @@
     return o;
   }
 
-  // kind: "doc" (every command edits a map)
+  // kind: "doc" (the command edits a map) | "new" (create: a new map)
   var CATALOG = {
+    // MM-NEW (Chris 2027-01-01 «Ζήτα από το orOS τα εργαλεία για να τα
+    // κάνεις εσύ»): a new map, as Mind map's New map does (its centre's
+    // text is the title); the commands after it fill it
+    create: { kind: "new", args: { title: { t: "str", max: 2000, req: 1 } } },
     replace: { kind: "doc", args: sel({ find: { t: "str", max: 500, req: 1 }, repl: { t: "str", max: 500 }, cs: { t: "bool" }, word: { t: "bool" } }) },
     settext: { kind: "doc", args: sel({ text: { t: "str", max: 2000, req: 1 } }) },
     add: { kind: "doc", args: { text: { t: "str", max: 20000, req: 1 }, to: { t: "str", max: 200 }, c: { t: "color" }, emoji: { t: "str", max: 16 }, note: { t: "str", max: 10000 } } },
@@ -68,7 +72,7 @@
   var COLOR_LIST = M.COLOR_KEYS.map(function (k) { return k + " " + M.COLORS[k]; }).join(", ");
   // What each command does, for the model (English, short). Every op
   // and field is named here (a test checks it).
-  var GUIDE = "Mind map commands (documents are maps; the map's title is the text of its centre; ideas are picked with ids (idea ids from read_in_app, comma separated), has (words in an idea's text), " +
+  var GUIDE = "Mind map commands (documents are maps; a new map: designs new with create first; the map's title is the text of its centre; ideas are picked with ids (idea ids from read_in_app, comma separated), has (words in an idea's text), " +
     "branch (an idea's id or words: it and everything under it) and level (1 = the main branches around the centre, 2 = theirs, …); `to`, `from` and `branch` name one idea by id or by words of its text (the centre by the map's title); " +
     "colours are given as #rrggbb and snap to the map's branch colours (" + COLOR_LIST + "); null or \"\" leaves a field as it is):\n" + [
     "replace: find → repl in the text of the picked ideas (cs = match case, word = whole words)",
@@ -82,6 +86,7 @@
     "frame: a boundary (kind box) or a summary brace (kind brace) around the picked ideas, labelled `text`, colour c (at most 50 ideas)",
     "remove: delete the picked ideas with everything under them (needs ids, has, branch or level; never the centre)",
     "map: layout map (around the centre)|org (org chart)|tree (a list going down)|time (a timeline); sides both|right (where a map's branches go)",
+    "create: a NEW map (only as the first command, with designs new): `title` is its centre's text; the commands after it (add, node, map…) fill the new map; an empty map is just create. Nothing that exists changes, and Undo removes it",
     "rename: the map's title (its centre's text) becomes `title`",
     "export: the whole map as a file, saved into `out` (a folder of Claude's on the orOS disk such as Drive/Maps with Files at «may change»; never over a file): fmt png | svg | md (outline) | opml | json | oros (.orosmind); changes nothing"
   ].join("\n");
@@ -132,6 +137,7 @@
       else steps.push(r.step);
     });
     if (errs.length) return { ok: false, err: errs.slice(0, 6).join(". ") };
+    if (steps.some(function (st, k) { return st.op === "create" && k > 0; })) return { ok: false, err: "create must be the first command (one new map per list)" };
     return { ok: true, steps: steps };
   }
 
@@ -148,6 +154,16 @@
     return { mid: mid, data: M.merge(part, {}) };
   }
   function tree(w) { return M.resolve(w.data, w.mid); }
+  // MM-NEW: a new map mid with its centre (create's title), as Mind
+  // map's New map writes it; → the map's rows ({ maps, nodes })
+  function fresh(mid, title, now) {
+    var part = { ver: M.VER, tombs: {} };
+    LISTS.forEach(function (key) { part[key] = []; });
+    part.maps = [M.normMap({ id: mid, m: now, sides: "both" })];
+    part.nodes = [M.normNode({ id: M.rootId(mid), m: now, map: mid, parent: "", ord: "", text: title })];
+    return part;
+  }
+  function workNew(mid, title, now) { return { mid: mid, data: M.merge(fresh(mid, title, now), {}) }; }
   function stampFor(w, key, id, now) {
     var old = null;
     w.data[key].forEach(function (x) { if (x.id === id) old = x; });
@@ -260,6 +276,7 @@
   // the map has none yet }.
   function apply(w, st, env) {
     if (CATALOG[st.op] && CATALOG[st.op].kind === "out") return 0;   // GX-3: assist.js makes the file
+    if (st.op === "create") return 0;   // MM-NEW: the new map is made before (workNew, assist.js)
     env = env || {};
     var now = env.now || Date.now(), T = tree(w);
     if (!T.map) return 0;
@@ -451,7 +468,7 @@
   // designs: open | named | all.
   function targets(data, folders, open, designs, name) {
     var docs = data && Array.isArray(data.docs) ? data.docs : [];
-    if (designs === "new") return { ok: false, err: "a new map is made in Mind map itself; use open, named or all" };
+    if (designs === "new") return { ok: true, docs: [{ id: "", name: String(name || "") }], fresh: 1 };
     if (designs === "folder") return { ok: false, err: "Mind map has no folders; use open, named or all" };
     if (!docs.length) return { ok: false, err: "the user has no maps in Mind map yet" };
     var out = [];
@@ -480,6 +497,14 @@
     var out = { n: 0, d: 0, per: [], cut: 0, notes: [] }, recs = {}, seq = 0;
     ((data && data.docs) || []).forEach(function (d) { recs[d.id] = d.store; });
     var env = { notes: out.notes, now: Date.now(), newId: function () { seq++; return "zzpreview" + seq; } };
+    if (steps.length && steps[0].op === "create") {
+      // MM-NEW: one new map, filled by the commands after create
+      var nw = workNew("zzpreviewmap", steps[0].title, env.now), kn = 1;
+      steps.slice(1).forEach(function (st) { kn += apply(nw, st, env); });
+      out.made = 1; out.n = kn; out.d = 1; out.per.push({ id: "", name: title(tree(nw)), n: kn });
+      if (R.outFiles(steps, 1)) out.files = R.outFiles(steps, 1);
+      return out;
+    }
     ids.forEach(function (id) {
       if (!recs[id]) return;
       var w = work(recs[id], id), k = 0;
@@ -524,7 +549,7 @@
 
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS,
-    check: check, pick: pick, work: work, apply: apply, snapshot: snapshot, restore: restore, nearestColor: nearestColor,
+    check: check, pick: pick, work: work, fresh: fresh, apply: apply, snapshot: snapshot, restore: restore, nearestColor: nearestColor,
     view: view, targets: targets, preview: preview, outline: outline
   };
   if (node) module.exports = api;

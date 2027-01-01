@@ -4383,12 +4383,16 @@
     if (Array.isArray(a.changes)) return a.changes.filter(function (c) { return isObj(c) && (typeof c.label === "string" || Array.isArray(c.labels)); }).length;
     return 0;
   }
+  // LBL-ONE (Chris 2027-01-01 «Ζήτα από το orOS τα εργαλεία για να τα
+  // κάνεις εσύ»): new labels for ONE item (a board's or columns' own labels
+  // too) go without the question, shown in the notice with Undo; new
+  // labels with 2 items or more, and labels on several items, still ask.
   function lblAsk(name, a) {
     if (!isObj(a)) return false;
-    if (name === "create_items" || name === "change_item") return a.create_labels === true || (name === "change_item" && lblMany(a) >= 2);
-    if (name === "kanban_add_cards") return a.create_labels === true;
-    if (name === "kanban_add_columns") return Array.isArray(a.add_labels) && a.add_labels.length > 0;
-    if (name === "kanban_add_board") return Array.isArray(a.labels) && a.labels.length > 0;
+    var many = function (k) { return Array.isArray(a[k]) && a[k].length >= 2; };
+    if (name === "create_items") return a.create_labels === true && many("items");
+    if (name === "change_item") return lblMany(a) >= 2 || (a.create_labels === true && (refsOf(a).length >= 2 || many("changes")));
+    if (name === "kanban_add_cards") return a.create_labels === true && many("cards");
     return false;
   }
   function refsOf(a) {
@@ -7140,6 +7144,10 @@
       if (r.noop) return { ok: true, a: ["kanban"], k: 0, c: JSON.stringify({ done: r.text, ids: r.ids, updated: r.updated, unchanged: true }) };   // KB-KEY: a sync with nothing new
       // GATE-LBL (Chris 2026-12-22, Kanban too): new labels are the owner's yes here first
       var nl = kbNewLabels(kd, r.data);
+      // LBL-ONE (Chris 2027-01-01): new labels for one card (or a board's or
+      // columns' own labels, on no card) go without the question; new
+      // labels with 2 cards or more still ask
+      if (!(op === "add_cards" && Array.isArray(args.cards) && args.cards.length >= 2)) nl = [];
       lbAsked = nl.length > 0;
       var lbAsk = nl.length ? askLabels({ app: names.kanban || "Kanban", make: nl }) : Promise.resolve(true);
       return lbAsk.then(function (lyes) {
