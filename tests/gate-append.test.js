@@ -270,7 +270,7 @@ test("gate synced: a queued file write waits for the first pass; other tools do 
 test("gate synced: live files calls on a device that has not read the cloud go to another orOS (__nodrive); no closed copy from it", () => {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
   assert.match(src, /var notSynced = \(FILE_READ\.indexOf\(q\.n\) >= 0 \|\| FILE_WRITE\.indexOf\(q\.n\) >= 0\) && !syncedHere\(\);/);
-  assert.match(src, /\(notSynced \? Promise\.resolve\(true\) : driveMiss\(q\.n, q\.a\)\)\.then\(function \(miss\) \{\n\s+if \(miss\) \{ try \{ sock\.send\(JSON\.stringify\(\{ r: q\.q, ok: false, c: "__nodrive"/);
+  assert.match(src, /return notSynced \? true : driveMiss\(q\.n, q\.a\);\n\s+\}\)\.then\(function \(miss\) \{\n\s+if \(miss\) \{ try \{ sock\.send\(JSON\.stringify\(\{ r: q\.q, ok: false, c: "__nodrive"/);
   const fc = src.slice(src.indexOf("  function fileCopy() {"), src.indexOf("var fr = foldersRead(), eff = foldersEff();      // GATE-PL9"));
   assert.match(fc, /if \(!syncedHere\(\)\) \{ fileCopySoon\(60000\); return Promise\.resolve\(false\); \}/);
 });
