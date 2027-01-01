@@ -353,6 +353,15 @@
   }
 
   // ---------- 2. Preferences ----------
+  // LANG-BROWSER (legal check 2027-01-01): the very first start, with no
+  // ?lang= and no stored choice, follows the browser: Greek for a Greek
+  // browser, English otherwise. Some users speak no English.
+  function browserLangFirst() {
+    try {
+      var l = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      return /^el\b/i.test(l) ? "el" : "en";
+    } catch (e) { return "en"; }
+  }
   function initPrefs() {
     var params = new URLSearchParams(window.location.search);
 
@@ -360,7 +369,7 @@
     var storedLang = localStorage.getItem("oros-lang");
     state.lang     = langKnown(urlLang) ? urlLang
                    : langKnown(storedLang) ? storedLang
-                   : "en";
+                   : browserLangFirst();
     // Χ2: persist — wxFetch trayfail copy and wxBriefTick (plus iframe
     // apps) read localStorage["oros-lang"] directly; a URL-param lang
     // left them stale until the first toggle/pull ever ran.

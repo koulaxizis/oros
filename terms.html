@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-ZUbXQjbgP6/pKTr43M3MMoPVaZqt8Fz6brY6V1vt97E='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-zcdRVImM4oA2FXsw5pdeb1AT1kkW1co/K+AcXoLED1M='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terms · orOS</title>
   <meta name="description" content="The terms for using orOS and its online features, and for the paid services, donations and merch on the support page.">
@@ -46,6 +46,7 @@
     .lang button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
     .box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
     .tw { overflow-x: auto; margin: 12px 0; }
+    main { overflow-wrap: break-word; }
     table { border-collapse: collapse; width: 100%; font-size: 14px; }
     th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: var(--panel); }
@@ -187,7 +188,9 @@
   var m = /[?&]lang=(en|el|de)\b/.exec(location.search);
   var start = m ? m[1] : location.hash === "#el" ? "el" : "";
   if (!start) {
-    start = "en";
+    // LANG-BROWSER (legal check 2027-01-01): with no choice yet, a Greek
+    // browser opens the Greek text.
+    start = /^el\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "el" : "en";
     try { var saved = localStorage.getItem("oros-lang"); if (LANGS.indexOf(saved) >= 0) start = saved; } catch (e) {}
   }
   set(start);
