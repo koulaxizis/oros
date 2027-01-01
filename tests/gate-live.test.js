@@ -343,14 +343,26 @@ test("GATE-PIPE: a device refusal or too many bytes stops the download; a closed
   }, close() {} };
   b.socks.push(live);
   const link = async () => JSON.parse((await b.box.fileLink({ path: "Claude/B/p1.png" }, K, ID, "https://relay.example", Date.now(), true, null)).c).url.split("/").pop();
-  for (mode of ["refuse", "long"]) {
-    const res = await b.box.fileDownload(await link(), Date.now());
-    await assert.rejects(res.arrayBuffer(), mode);
-    assert.equal(b.box.pipes.size, 0, mode);
-  }
+  // GATE-FIRST: a refusal before any byte is a plain answer, not a 200 whose body breaks
+  mode = "refuse";
+  const rs = await b.box.fileDownload(await link(), Date.now());
+  assert.equal(rs.status, 409);
+  assert.match(await rs.text(), /The file changed after the link was made/);
+  assert.equal(b.box.pipes.size, 0, "refuse");
+  mode = "long";
+  const rl = await b.box.fileDownload(await link(), Date.now());
+  assert.equal(rl.status, 502, "more bytes than promised in the first frame");
+  assert.equal(b.box.pipes.size, 0, "long");
   const sec = await link();
   live.closed = true;
-  assert.equal((await b.box.fileDownload(sec, Date.now())).status, 503);
+  const r503 = await b.box.fileDownload(sec, Date.now());
+  assert.equal(r503.status, 503);
+  assert.match(await r503.text(), /this link still works/);
+  // nothing was sent: the link was not used up
+  live.closed = false;
+  mode = "refuse";
+  assert.equal((await b.box.fileDownload(sec, Date.now())).status, 409, "the same link is tried again");
+  assert.equal((await b.box.fileDownload(sec, Date.now())).status, 410, "a refusal uses it up");
   // the device's own refusal (outside Claude's folders, too big) is the answer
   live.closed = false;
   live.send = function (x) { const q = JSON.parse(x); if (q.q) setTimeout(() => b.box.webSocketMessage(live, JSON.stringify({ r: q.q, ok: false, c: q.n === "__fpre" ? "\"Claude/B/big.mov\" is over 20 MB; a link from orOS Gate can't carry it." : "Dropbox did not take the file" })), 1); };
@@ -359,6 +371,59 @@ test("GATE-PIPE: a device refusal or too many bytes stops the download; a closed
   assert.match(r.c, /over 20 MB/);
   assert.equal(G.pipeEntry(JSON.stringify({ p: "/internal/Claude/B/x.png", s: 21 * 1048576, v: "0123456789abcdef" }), "Claude/B/x.png"), null);
   assert.equal(G.pipeEntry(JSON.stringify({ p: "/internal/Claude/B/y.png", s: 4, v: "0123456789abcdef" }), "Claude/B/x.png"), null, "only the asked path");
+});
+
+// GATE-FIRST (relay check 2027-01: all 12 GateBox exceptions of December
+// were downloads whose body broke after the 200, 7 of them a device gone
+// quiet mid-stream, 5 of them before any byte): the 200 waits for the first
+// frame; a device that never starts is a 504 and the link still works; once
+// bytes went out, a stall still breaks the body (a cut file must not look whole).
+test("GATE-FIRST: no first frame in time → 504 and the link works again; a stall after bytes still breaks the body", async () => {
+  const w = world();
+  const { b, K } = await opened(w);
+  b.socks[0].closed = true;
+  const was = { f: G.GATE_LIMITS.pipeFirstMs, i: G.GATE_LIMITS.pipeIdleMs };
+  Object.assign(G.GATE_LIMITS, { pipeFirstMs: 60, pipeIdleMs: 40 });
+  let mode = "silent";
+  const data = crypto.randomBytes(300 * 1024), v = hex(data).slice(0, 16);
+  const live = { sent: [], closed: false, __g: { th: hex(TOK), v: 1, at: 3 }, send(x) {
+    const q = JSON.parse(x);
+    if (!q.q) return;
+    const ans = (o) => setTimeout(() => b.box.webSocketMessage(live, JSON.stringify(Object.assign({ r: q.q }, o))), 1);
+    if (q.n === "__flink") ans({ ok: false, c: "Dropbox did not take the file" });
+    if (q.n === "__fpre") ans({ ok: true, c: JSON.stringify({ p: "/internal/Claude/B/p1.png", s: data.length, v }) });
+    if (q.n === "__fpipe") {
+      if (mode === "silent") return;
+      if (mode === "late") return ans({ ok: false, c: "late" });
+      setTimeout(async () => {
+        const part = Buffer.concat([Buffer.from(q.q), data.subarray(0, mode === "stall" ? 1000 : data.length)]);
+        await b.box.webSocketMessage(live, part.buffer.slice(part.byteOffset, part.byteOffset + part.length));
+        if (mode === "whole") await b.box.webSocketMessage(live, JSON.stringify({ r: q.q, ok: true, end: 1, s: data.length }));
+      }, 1);
+    }
+  }, close() {} };
+  b.socks.push(live);
+  try {
+    const sec = JSON.parse((await b.box.fileLink({ path: "Claude/B/p1.png" }, K, ID, "https://relay.example", Date.now(), true, null)).c).url.split("/").pop();
+    const r1 = await b.box.fileDownload(sec, Date.now());
+    assert.equal(r1.status, 504);
+    assert.match(await r1.text(), /did not start sending the file .*this link still works/);
+    assert.equal(b.box.pipes.size, 0);
+    mode = "late";
+    assert.equal((await b.box.fileDownload(sec, Date.now())).status, 504, "a call the device read too late: the same");
+    mode = "whole";
+    const r2 = await b.box.fileDownload(sec, Date.now());
+    assert.equal(r2.status, 200);
+    assert.ok(Buffer.from(await r2.arrayBuffer()).equals(data), "the same link, the exact bytes");
+    assert.equal((await b.box.fileDownload(sec, Date.now())).status, 410, "now it is used up");
+    mode = "stall";
+    const sec2 = JSON.parse((await b.box.fileLink({ path: "Claude/B/p1.png" }, K, ID, "https://relay.example", Date.now(), true, null)).c).url.split("/").pop();
+    const r3 = await b.box.fileDownload(sec2, Date.now());
+    assert.equal(r3.status, 200);
+    await assert.rejects(r3.arrayBuffer(), "a file cut mid-way never reads as whole");
+    assert.equal(b.box.pipes.size, 0);
+    assert.equal((await b.box.fileDownload(sec2, Date.now())).status, 410, "bytes went out: used");
+  } finally { Object.assign(G.GATE_LIMITS, { pipeFirstMs: was.f, pipeIdleMs: was.i }); }
 });
 
 test("GATE-PIPE device: same checks as files_link, the version must match, binary frames with the call's id, not logged", () => {

@@ -340,6 +340,40 @@ test("GATE-BIG link: a Dropbox entry over partBytes comes in parts of whole piec
   assert.ok(Buffer.concat(got).equals(data));
 });
 
+// GATE-FIRST: the copy's first piece is read before the 200, so a cloud
+// that cannot give it now is a plain 502 and the part is not used up.
+test("GATE-FIRST: a copy piece that cannot be fetched → 502 and the part can be asked again", async () => {
+  Object.assign(G.GATE_LIMITS, { partBytes: 2 * 1048576 });
+  const { b, K } = await gate();
+  const data = crypto.randomBytes(3 * 1048576 + 5), h = hex(data);
+  const store = new Map(), links = [];
+  for (let i = 0; i * 1048576 < data.length; i++) {
+    const u = "https://dl.dropboxusercontent.com/scl/fi/q" + i + "/x?rlkey=k" + i;
+    store.set(u, Buffer.from(await FC.seal(K, h, "c", i, data.subarray(i * 1048576, (i + 1) * 1048576))));
+    links.push(u);
+  }
+  let down = true;
+  b.box.fetchFn = async (u) => { const buf = down ? null : store.get(u); return { ok: !!buf, status: buf ? 200 : 503, url: u, headers: new Map([["Content-Length", String(buf ? buf.length : 0)]]), arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) }; };
+  const ent = { p: "/internal/Studio/Podcasts/mix2.wav", s: data.length, h, c: links };
+  const live = { closed: false, __g: { th: hex(TOK), v: 1, at: 3 }, send(x) { const q = JSON.parse(x); if (q.q && q.n === "__flink") setTimeout(() => b.box.webSocketMessage(live, JSON.stringify({ r: q.q, ok: true, c: JSON.stringify(ent) })), 1); }, close() {} };
+  b.socks.push(live);
+  const o = JSON.parse((await b.box.fileLink({ path: "Studio/Podcasts/mix2.wav" }, K, ID, BASE, Date.now(), true, null)).c);
+  assert.equal(o.parts.length, 2);
+  const sec = o.parts[0].url.split("/").slice(-2)[0];
+  const r1 = await b.box.fileDownload(sec, Date.now(), "1");
+  assert.equal(r1.status, 502);
+  assert.match(await r1.text(), /this link still works/);
+  down = false;
+  const got = [];
+  for (const i of [1, 0]) {
+    const res = await b.box.fileDownload(sec, Date.now(), String(i));
+    assert.equal(res.status, 200, "part " + i);
+    got[i] = Buffer.from(await res.arrayBuffer());
+  }
+  assert.ok(Buffer.concat(got).equals(data));
+  assert.equal((await b.box.fileDownload(sec, Date.now(), "1")).status, 410, "each part once");
+});
+
 test("GATE-BIG device: pipe parts, part hashes, kept file, upload joined in a Blob and hashed piece by piece", () => {
   const g = read("gate/gate.js");
   assert.match(g, /var PIPE_BIG = 2 \* 1073741824, PIPE_PART = 16 \* 1048576, PIPE_CHUNK = 256 \* 1024, PIPE_KEEP = 10 \* 60000;/);
