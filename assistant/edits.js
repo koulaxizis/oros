@@ -183,7 +183,12 @@
     }
     if (has(args, "date") && args.date !== null && args.date !== undefined && args.date !== "") {
       var d = realDate(args.date);
-      if (!d) return bad("date must be a real date as YYYY-MM-DD.");
+      // BDAY-MD (Chris 2027-01-01 «Το έτος γέννησης δεν είναι υποχρεωτικό»):
+      // a contact's birthday may be MM-DD (or --MM-DD), without a year;
+      // kept as "--MM-DD", and plan() refuses it for every other app
+      var md = typeof args.date === "string" ? /^(?:--)?(\d{2})-(\d{2})$/.exec(args.date.trim()) : null;
+      if (!d && md && realDate("2000-" + md[1] + "-" + md[2])) d = "--" + md[1] + "-" + md[2];
+      if (!d) return bad("date must be a real date as YYYY-MM-DD (a contact's birthday may also be MM-DD, without a year).");
       set.date = d;
     }
     ["start", "end"].forEach(function (k) {
@@ -1416,8 +1421,9 @@
       }
     }
     if (has(s, "date")) {
-      var y = +s.date.slice(0, 4), day = s.date.slice(5);
-      if (y < 1850 || y > 2200) return bad("A birthday year must be between 1850 and 2200.");
+      // BDAY-MD: "--MM-DD" is a birthday without a year (year null, as Contacts keeps it)
+      var noYear = s.date.indexOf("--") === 0, y = noYear ? null : +s.date.slice(0, 4), day = noYear ? s.date.slice(2) : s.date.slice(5);
+      if (!noYear && (y < 1850 || y > 2200)) return bad("A birthday year must be between 1850 and 2200.");
       var evs = (Array.isArray(c.events) ? c.events : []).map(clone), done = false;
       evs.forEach(function (e) {
         if (done || !isObj(e) || e.type !== "birthday") return;
@@ -2770,6 +2776,7 @@
     }
     if (ch.action === "complete" && Object.keys(ch.set).length && appId !== "invoices") return bad("complete takes only ref; leave out " + Object.keys(ch.set).join(", ") + ".");
     if (!CHANGE[appId]) return bad("Changes to this app are not loaded yet.");
+    if (ch.set && typeof ch.set.date === "string" && ch.set.date.indexOf("--") === 0 && appId !== "contacts") return bad("date must be a real date as YYYY-MM-DD (only a contact's birthday may be MM-DD, without a year).");   // BDAY-MD
     var r = CHANGE[appId](clone(data) || {}, target, ch, now || 0);
     if (!r.ok) return r;
     var po = { ok: true, app: appId, title: r.title, before: r.before, after: r.after, del: r.del,
@@ -2785,6 +2792,7 @@
     if (APPS[appId].actions.indexOf(ch.action) < 0) return bad("not allowed");
     if (ch.action === "complete" && Object.keys(ch.set).length && appId !== "invoices") return bad("complete takes only ref.");
     if (!CHANGE[appId]) return bad("not loaded");
+    if (ch.set && typeof ch.set.date === "string" && ch.set.date.indexOf("--") === 0 && appId !== "contacts") return bad("not allowed");   // BDAY-MD
     var d = clone(data) || {};
     var r = CHANGE[appId](d, target, ch, now);
     if (!r.ok) return r;
