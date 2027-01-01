@@ -17319,3 +17319,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 ### 2026-12-31 — orOS 11.68.00 — Sound Mixer: 46 sounds, groups, tones, breathing, focus sound (MIX-M1, M3, M4) (#1761)
 - **Changes:** MIX-M1/M3/M4 (Chris approved M1–M4 2026-12-31; M2 CC0 pack later): 46 synthesized sounds, groups, search (accents folded), favourites (device-local), five ready mixes; saved mixes keep unknown channel ids (≤ 40); tones (binaural/isochronic, device-local, never shared); share link in the URL fragment only, opened with «Play it / Save / Not now»; random mix, fades, sleep timer 1–720 min; Breathe panel; Time Pomodoro «Sound while focusing» (engine `until`/`by`); Automations step «Play a Sound Mixer mix»; search provider `mixer/search.js`, Assistant/Gate `do_action` play. Precache `mixer/search.js`.
 - **Not tested:** listening on a real phone, Safari, speakers or headphones; an Automations rule on a real focus-mode start; Gate against a live orOS.
+
+### 2027-01-01 — orOS 11.68.01 — Gate: queued files_write on a phone goes when its file is fresh (Q-PHONE) (#1765)
+- **Changes:** a queued `files_write` asks `vault.pathFresh` for its one file before waiting for a whole pass (GATE-SYNCED); after one wait runs out, the next ones within 5 minutes wait only 3 s and go back to `staleLater`. Chris's phone had 50 queued changes since 2026-12-27 that never ran (each files_write held the ordered queue 60 s). Part VI GATE-SYNCED note.
+- **Not tested:** a real phone (the queue in Chris's gate), Safari, Dropbox.
