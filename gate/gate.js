@@ -8488,11 +8488,21 @@
     // answers from the closed copy, and says which device answered.
     // GATE-SYNCED: files tools only on an orOS that has read the cloud
     var notSynced = (FILE_READ.indexOf(q.n) >= 0 || FILE_WRITE.indexOf(q.n) >= 0) && !syncedHere();
-    (notSynced ? Promise.resolve(true) : driveMiss(q.n, q.a)).then(function (miss) {
+    // PHONE-BG (Chris 2027-01-01, the background orOS on the phone): a hidden
+    // orOS on a phone may not end a whole pass for hours (its first one reads
+    // the whole orOS disk), and it refused every live read, even of the files
+    // it had just written for Claude. One file that is as the cloud has it
+    // (vault.js pathFresh, as Q-PHONE does for the queue) is answered here;
+    // a folder list, a move and a deletion still wait for the pass.
+    var oneOk = notSynced && ONE_FILE.indexOf(q.n) >= 0 ? fileFresh(q.a, ONE_FILE_MS) : Promise.resolve(false);
+    oneOk.then(function (ok) { if (ok) notSynced = false; }, function () {}).then(function () {
+      return notSynced ? true : driveMiss(q.n, q.a);
+    }).then(function (miss) {
       if (miss) { try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "__nodrive", dv: devName() })); } catch (e) {} return; }
       callRun(sock, q, done);
     }, function () { callRun(sock, q, done); });
   }
+  var ONE_FILE = ["files_read", "file_hash", "files_write"], ONE_FILE_MS = 8000;   // PHONE-BG: inside the box's 25 s
   var DRIVE_DIR = "/internal/Drive";
   function driveMiss(name, a) {
     if (FILE_READ.indexOf(name) < 0 || !isObj(a) || typeof a.path !== "string") return Promise.resolve(false);
@@ -8508,6 +8518,38 @@
   // (ranSet), so a copy that comes later is acknowledged with it, not
   // "without details".
   var liveBusy = {};
+  // PHONE-BG (Chris 2027-01-01 «να είμαστε σίγουροι πάντα ότι το orOS
+  // δουλεύει στο κινητό στο background»): change_history also says how the
+  // orOS that answers is doing, so the weekly phone check (and Claude) can
+  // tell a background orOS that answers but never finished reading the cloud
+  // from one that is well: where it runs, its version, whether its disk is
+  // synced, the last whole pass, files it could not apply, uploads and
+  // deletions that wait, and when the closed copy of Claude's folders was
+  // made. Read only; no file names.
+  function hostHealth() {
+    var st = null, w = whoAmI(), fc = {};
+    try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
+    try { fc = fcState(); } catch (e) { fc = {}; }
+    var iso = function (t) { return typeof t === "number" && t > 0 ? new Date(t).toISOString() : null; };
+    var o = { device: w.dv, version: w.v, runs: w.k === "tray" ? (HOST.phone ? "phone, in the background" : "in the background") : w.k === "back" ? "window not on screen" : "on screen",
+      disk_synced: syncedHere(), files_copy_of: iso(fc.at) };
+    if (st && st.usable) {
+      o.sync = { running: !!st.busy, last_whole_pass: iso(st.lastOkAt), files_not_applied: typeof st.lastFailed === "number" && st.lastFailed >= 0 ? st.lastFailed : null,
+        uploads_waiting: st.queued || 0, deletions_held: st.heldDeletes || 0, last_error: st.lastError ? String(st.lastError).slice(0, 160) : "" };
+    } else o.sync = hadVault() ? { signed_in: false } : { local_only: true };
+    return o;
+  }
+  function hostHealthAdd(res) {
+    if (!res || typeof res.c !== "string") return res;
+    var h;
+    try { h = hostHealth(); } catch (e) { return res; }
+    var c = res.c, o = null;
+    try { o = JSON.parse(c); } catch (e) { o = null; }
+    if (isObj(o)) { o.this_orOS = h; c = JSON.stringify(o); }
+    else c = c + "\n[this orOS] " + JSON.stringify(h);
+    var r = {}; Object.keys(res).forEach(function (k) { r[k] = res[k]; }); r.c = c;
+    return r;
+  }
   function callRun(sock, q, done) {
     askLast = "";
     var meta = q.n === "__tools" || q.n === "__flink" || q.n === "__fpre";
@@ -8523,6 +8565,7 @@
       // seconds, so files_link finds it (it was 60 s and more)
       if (res && res.ok && FRESH_COPY.indexOf(q.n) >= 0) fileCopySoon(3000);
       if (res && res.ok && FILE_READ.indexOf(q.n) >= 0) fcHotAdd(q.n, q.a);   // GATE-HOT
+      if (res && res.ok && q.n === "change_history") res = hostHealthAdd(res);   // PHONE-BG
       // 7.48.00: a deletion this screen could not ask about (nobody here)
       // is handed back to the box, which queues it for a device on screen.
       // GATE-YES (inbox 2026-12-21: three files_delete refused at once with
