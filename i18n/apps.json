@@ -340,6 +340,7 @@
   {
    "app": "feeds",
    "files": [
+    "feeds/catalog.js",
     "feeds/feeds.js",
     "feeds/package.js",
     "feeds/search.js",

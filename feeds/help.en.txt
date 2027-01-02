@@ -4,6 +4,9 @@ Reader follows news sites, blogs and channels through their RSS, Atom or JSON fe
 ## Getting started
 Press `Add a feed` and type a site or feed address, even a YouTube channel, then `Find`. Reader looks for the feeds itself, including those of YouTube, Reddit, Mastodon, Bluesky, Lemmy, PeerTube, Pixelfed, Tumblr, Substack and GitHub. Pick one under `Feeds found`, choose a `Folder` if you like, and press `Subscribe`.
 
+## Suggested sources
+`Suggested sources` (in `Add a feed`, in the side panel and on the first screen) shows ready feeds in tabs by subject: Greek news, economy, sport, technology, open source and Linux, books and culture, Greece in English, world news, technology, open source, company and service updates (Proton, Mozilla, Meta, Signal, GitHub…), science, music and comics. Each card says what the source is, its language (EL or EN) and its site; `Follow` subscribes at once and the first articles follow. Nothing is added until you press it. With `Put each source in a folder named after its tab` on, the feed goes into a folder with the tab's name (made the first time). `Search the suggestions` looks through every tab. Like any other site, these feeds need the orOS relay in the browser (Settings › Connected services); installed orOS reads them directly.
+
 ## A page without a feed
 Type the page's address in `Add a feed` and press `Feed from a page without one`. Reader reads the page and shows the lists of links it found, each with its first titles: pick the one that holds the articles and press `Subscribe`; from then on every new link in that list arrives as an article. Or pick `Tell me when this page changes`: each change of the page becomes an article that shows what was added and what was removed (menus, header and footer are left out). The pattern is kept in the feed's address, so it syncs like any feed; the site sees only an ordinary visit.
 

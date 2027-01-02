@@ -31,6 +31,7 @@
     <nav id="side" aria-label="Subscriptions">
       <div id="side-list"></div>
       <button type="button" class="side-add" id="side-add"></button>
+      <button type="button" class="side-add side-explore" id="side-explore"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
     </nav>
     <div id="scrim" hidden></div>
 
@@ -65,6 +66,7 @@
         <h1 data-i18n="wel.title">Your news, inside orOS</h1>
         <p data-i18n="wel.text">Add a site or a feed address.</p>
         <button type="button" class="dlg-btn primary" id="wel-add" data-i18n="btn.add">Add a feed</button>
+        <button type="button" class="dlg-btn" id="wel-explore" data-i18n="xp.btn">Suggested sources</button>
         <button type="button" class="link-btn" id="wel-import" data-i18n="wel.import">Import from another reader (OPML)</button>
         <button type="button" class="link-btn" id="wel-server" data-i18n="wel.server">Import from FreshRSS or Miniflux</button>
         <button type="button" class="link-btn" id="wel-mail" data-i18n="wel.mail">Newsletters from Mail</button>
@@ -82,6 +84,7 @@
   <script src="fetch.js?v=11.68.01"></script>
   <script src="extract.js?v=11.68.01"></script>
   <script src="sources.js?v=11.68.01"></script>
+  <script src="catalog.js?v=11.68.01"></script>
   <script src="ai.js?v=11.68.01"></script>
   <script src="../google-import.js?v=11.68.01"></script>
   <script src="youtube.js?v=11.68.01"></script>
