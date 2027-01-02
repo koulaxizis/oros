@@ -1,0 +1,41 @@
+name: Reader suggested sources
+
+# SUGGEST-1 (Chris 2027-01-02): every address in feeds/catalog.js must
+# still be a live feed the Reader reads. Runs on every change of the
+# catalogue and weekly, so a site that moves its feed shows up.
+# Read-only, no secrets. "Run workflow" in the Actions tab checks at once.
+
+on:
+  pull_request:
+    paths:
+      - 'feeds/catalog.js'
+      - 'feeds/core.js'
+      - '.github/scripts/feeds-catalog.js'
+      - '.github/workflows/feeds-catalog.yml'
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feeds-catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      - run: node .github/scripts/feeds-catalog.js feeds-catalog.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: feeds-catalog
+          path: feeds-catalog.json
+          retention-days: 14
