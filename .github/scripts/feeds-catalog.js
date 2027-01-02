@@ -5,9 +5,9 @@
 // Usage: node .github/scripts/feeds-catalog.js [outFile]
 // Writes a JSON result (default feeds-catalog.json), a Markdown table
 // to $GITHUB_STEP_SUMMARY when set, and exits 1 when any source fails.
-// A site that refuses automated readers (HTTP 403/429 from a firewall)
-// is listed as "blocked" and counted apart: a person's browser or relay
-// still reads it, so it is a warning, not a failure.
+// A site that refuses automated readers (HTTP 403/406/429/503) or does
+// not answer, twice, is listed as "blocked" and counted apart: it is a
+// warning, not a failure.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -19,7 +19,21 @@ const OUT = process.argv[2] || "feeds-catalog.json";
 const UA = "Mozilla/5.0 (X11; Linux x86_64) orOS-Reader-catalog-check";
 const PAR = 8, TIMEOUT = 25000;
 
+// One more try after a network error or a refusal, then a refusal
+// (403/406/429/503) or a site that does not answer counts as "blocked":
+// sites often turn away data-centre addresses for a while, which says
+// nothing about the feed. A wrong address (404, 410, not a feed, no
+// articles) fails.
 async function check(s) {
+  const r = await checkOnce(s);
+  if (r.state !== "blocked" && !(r.state === "fail" && !r.status)) return r;
+  await new Promise((ok) => setTimeout(ok, 5000));
+  const again = await checkOnce(s);
+  if (again.state === "fail" && !again.status) again.state = "blocked";
+  return again;
+}
+
+async function checkOnce(s) {
   const r = { id: s.id, tab: s.tab, url: s.url };
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT);
@@ -29,7 +43,7 @@ async function check(s) {
     r.status = res.status;
     r.final = res.url;
     const text = await res.text();
-    if (!res.ok) { r.state = res.status === 403 || res.status === 429 || res.status === 503 ? "blocked" : "fail"; return r; }
+    if (!res.ok) { r.state = [403, 406, 429, 503].indexOf(res.status) >= 0 ? "blocked" : "fail"; return r; }
     const p = C.parseFeed(text, res.url, Date.now());
     if (!p) { r.state = /<html/i.test(text.slice(0, 2000)) && /cloudflare|captcha|challenge/i.test(text.slice(0, 20000)) ? "blocked" : "fail"; r.why = "not a feed"; return r; }
     r.title = p.title || "";
