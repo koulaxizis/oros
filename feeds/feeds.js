@@ -445,6 +445,11 @@
       "set.osave": "Αρχείο orOS (.orosfeeds)", "set.oopen": "Άνοιγμα αρχείου orOS…", "set.ofolder": "Αποσυμπιεσμένος φάκελος orOS…"
     }
   };
+  // SUGGEST-1: the suggested sources' texts live with the catalogue.
+  var XP = window.orosFeedsCatalog || null;
+  if (XP) ["en", "el"].forEach(function (l) {
+    Object.keys(XP.STRINGS[l]).forEach(function (k) { if (!(k in STRINGS[l])) STRINGS[l][k] = XP.STRINGS[l][k]; });
+  });
   if (window.orosI18n) window.orosI18n.table(STRINGS, "feeds", LANG);
 
   var UI = {
@@ -605,6 +610,8 @@
         prefs.font = p.font === 1 || p.font === 3 ? p.font : 2;
         prefs.width = p.width === 1 || p.width === 3 ? p.width : 2;
         prefs.trt = p.trt === 1 ? 1 : 0;   // R6: translate titles (this device)
+        if (p.xpFolders === 0) prefs.xpFolders = 0;   // SUGGEST-1: a folder per tab (this device)
+        if (typeof p.xpTab === "string" && /^[a-z-]{2,20}$/.test(p.xpTab)) prefs.xpTab = p.xpTab;
         if (p.closed && typeof p.closed === "object") Object.keys(p.closed).forEach(function (k) { if (/^d[a-z0-9]+$/.test(k)) prefs.closed[k] = 1; });
       }
     } catch (e) {}
@@ -2958,6 +2965,13 @@
     var res = el("div", "found");
     dlg.appendChild(res);
     var other = el("div", "add-other");
+    if (XP) {
+      var bx = el("button", "link-btn", t("xp.btn"));
+      bx.type = "button";
+      bx.id = "add-explore";
+      bx.addEventListener("click", function () { dlg.close(); exploreDialog(""); });
+      other.appendChild(bx);
+    }
     var bm = el("button", "link-btn", t("mailf.btn"));
     bm.type = "button";
     bm.id = "add-mail";
@@ -3079,6 +3093,132 @@
     dlg.showModal();
     inp.focus();
     if (prefill) find.click();
+  }
+
+  // ---------- SUGGEST-1: suggested sources ----------
+  // Tabs by subject with a card per source; Follow subscribes at once
+  // (the first read follows), nothing is ever added without a press.
+  function exploreDialog(startTab) {
+    if (!XP) return;
+    var dlg = makeDialog("xp-dlg");
+    dlg.classList.add("wide", "xp-dlg");
+    dlg.appendChild(el("h2", "dlg-title", t("xp.title")));
+    dlg.appendChild(el("p", "dlg-hint", t("xp.hint")));
+    var q = el("input");
+    q.type = "search";
+    q.id = "xp-q";
+    q.className = "xp-q";
+    q.placeholder = t("xp.search");
+    q.setAttribute("aria-label", t("xp.search"));
+    q.autocomplete = "off";
+    dlg.appendChild(q);
+    var tabs = el("div", "xp-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", t("xp.title"));
+    dlg.appendChild(tabs);
+    var panel = el("div", "xp-grid");
+    panel.id = "xp-panel";
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-live", "polite");
+    dlg.appendChild(panel);
+    var opt = el("label", "xp-opt");
+    var cb = el("input");
+    cb.type = "checkbox";
+    cb.id = "xp-folders";
+    cb.checked = prefs.xpFolders !== 0;
+    cb.addEventListener("change", function () { prefs.xpFolders = cb.checked ? 1 : 0; savePrefs(); });
+    opt.appendChild(cb);
+    opt.appendChild(el("span", "", t("xp.folders")));
+    dlg.appendChild(opt);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(button(t("xp.close"), "", function () { dlg.close(); }));
+    dlg.appendChild(acts);
+
+    var order = XP.tabsFor(LANG);
+    var cur = order.indexOf(startTab) >= 0 ? startTab : (order.indexOf(prefs.xpTab) >= 0 ? prefs.xpTab : order[0]);
+    function desc(s) { return t("xp.s." + s.id); }
+    function have(s) { return !!C.feedById(data, C.feedId(s.url)); }
+    function drawTabs() {
+      tabs.innerHTML = "";
+      var searching = !!q.value.trim();
+      order.forEach(function (id) {
+        var b = el("button", "chip xp-tab" + (!searching && id === cur ? " on" : ""), t("xp.t." + id));
+        b.type = "button";
+        b.id = "xp-tab-" + id;
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", !searching && id === cur ? "true" : "false");
+        b.setAttribute("aria-controls", "xp-panel");
+        b.tabIndex = !searching && id === cur ? 0 : -1;
+        b.addEventListener("click", function () {
+          cur = id; prefs.xpTab = id; savePrefs();
+          q.value = "";
+          draw();
+          b = $("xp-tab-" + id);
+          if (b) { b.focus(); b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+        });
+        tabs.appendChild(b);
+      });
+    }
+    tabs.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      var i = order.indexOf(cur) + (e.key === "ArrowRight" ? 1 : -1);
+      var b = $("xp-tab-" + order[(i + order.length) % order.length]);
+      if (b) b.click();
+    });
+    function card(s) {
+      var c = el("div", "xp-card");
+      var head = el("div", "xp-head");
+      head.appendChild(el("span", "xp-name", s.name));
+      var lg = el("span", "xp-lang", s.lang.toUpperCase());
+      lg.title = t("xp.lang." + s.lang);
+      lg.setAttribute("aria-label", t("xp.lang." + s.lang));
+      head.appendChild(lg);
+      c.appendChild(head);
+      c.appendChild(el("p", "xp-desc", desc(s)));
+      var foot = el("div", "xp-foot");
+      foot.appendChild(el("span", "xp-host", XP.host(s.url)));
+      var on = have(s);
+      var b = el("button", "dlg-btn small" + (on ? " xp-on" : " primary"), on ? "✓ " + t("xp.following") : "+ " + t("xp.follow"));
+      b.type = "button";
+      b.setAttribute("data-xp", s.id);
+      b.disabled = on;
+      b.setAttribute("aria-label", (on ? t("xp.following") : t("xp.follow")) + ": " + s.name);
+      b.addEventListener("click", function () { follow(s, b); });
+      foot.appendChild(b);
+      c.appendChild(foot);
+      return c;
+    }
+    function draw() {
+      drawTabs();
+      panel.innerHTML = "";
+      var list = XP.pick(cur, q.value, desc);
+      panel.setAttribute("aria-labelledby", q.value.trim() ? "xp-q" : "xp-tab-" + cur);
+      if (!list.length) { panel.appendChild(el("p", "dlg-hint", t("xp.none"))); return; }
+      list.forEach(function (s) { panel.appendChild(card(s)); });
+    }
+    function follow(s, b) {
+      if (have(s)) return;
+      var folder = cb.checked ? folderByName(t("xp.t." + s.tab), true) : "";
+      b.disabled = true;
+      subscribe({ id: C.feedId(s.url), url: s.url, title: s.name, parsed: null }, folder).then(function (feed) {
+        if (!feed) { b.disabled = false; return; }
+        saveData();
+        b.className = "dlg-btn small xp-on";
+        b.textContent = "✓ " + t("xp.following");
+        b.setAttribute("aria-label", t("xp.following") + ": " + s.name);
+        showToast(t("xp.done", { name: s.name }));
+        renderAll();
+        refresh([feed.id], true);
+      });
+    }
+    var qt = null;
+    q.addEventListener("input", function () { clearTimeout(qt); qt = setTimeout(draw, 120); });
+    draw();
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    var sel = $("xp-tab-" + cur);
+    if (sel) { sel.focus(); sel.scrollIntoView({ block: "nearest", inline: "nearest" }); }
   }
 
   // R2: a feed from any page: pick the group of links that are its
@@ -4754,6 +4894,11 @@
     var sa = $("side-add");
     sa.innerHTML = UI.plus;
     sa.appendChild(el("span", "", t("side.add")));
+    var sx = $("side-explore");
+    while (sx.childNodes.length > 1) sx.removeChild(sx.lastChild);   // the icon is in index.html
+    sx.appendChild(el("span", "", t("xp.btn")));
+    sx.hidden = !XP;
+    $("wel-explore").hidden = !XP;
     $("wel-icon").innerHTML = UI.big;
   }
 
@@ -4770,6 +4915,8 @@
     $("add-btn").addEventListener("click", function () { addDialog(""); });
     $("side-add").addEventListener("click", function () { addDialog(""); });
     $("wel-add").addEventListener("click", function () { addDialog(""); });
+    $("wel-explore").addEventListener("click", function () { exploreDialog(""); });
+    $("side-explore").addEventListener("click", function () { exploreDialog(""); });
     $("wel-import").addEventListener("click", importOpml);
     $("wel-server").addEventListener("click", function () { importDialog(); });
     $("wel-mail").addEventListener("click", function () { mailDialog(); });

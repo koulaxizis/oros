@@ -715,3 +715,37 @@ blockquote.hl-quote { cursor: default; }
 .fs-txt { display: flex; flex-direction: column; min-width: 0; }
 .fs-name { font-weight: 600; overflow-wrap: anywhere; }
 .fs-url { font-size: 12px; opacity: .7; overflow-wrap: anywhere; }
+
+/* SUGGEST-1: suggested sources */
+.side-add.side-explore { margin-top: 6px; }
+.side-explore svg { width: 16px; height: 16px; }
+dialog.mm-dlg.xp-dlg { width: min(880px, calc(100vw - 24px)); max-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+dialog.mm-dlg.xp-dlg:not([open]) { display: none; }
+.mm-dlg input.xp-q {
+  width: 100%; min-height: 40px; padding: 0 10px; margin-top: 10px;
+  border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 15px;
+}
+.xp-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 8px; flex-shrink: 0; scrollbar-width: thin; }
+.xp-tab { flex-shrink: 0; }
+.xp-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+  overflow-y: auto; min-height: 120px; flex: 1 1 auto; padding: 2px;
+}
+.xp-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg); min-width: 0;
+}
+.xp-head { display: flex; align-items: flex-start; gap: 8px; }
+.xp-name { flex: 1; min-width: 0; font-weight: 800; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.xp-lang {
+  flex-shrink: 0; font-size: 10px; font-weight: 800; letter-spacing: .5px; padding: 2px 6px;
+  border-radius: 6px; border: 1px solid var(--border); color: var(--text-dim);
+}
+.xp-desc { flex: 1; font-size: 12px; line-height: 1.45; color: var(--text-dim); }
+.xp-foot { display: flex; align-items: center; gap: 8px; }
+.xp-host { flex: 1; min-width: 0; font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg-btn.xp-on { color: var(--accent); border-color: var(--accent-soft); }
+.xp-opt { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; min-height: 36px; }
+.xp-opt input { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+@media (max-width: 480px) { .xp-grid { grid-template-columns: 1fr; } }
+@media (min-width: 700px) { .xp-tabs { flex-wrap: wrap; overflow-x: visible; } }
