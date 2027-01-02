@@ -180,8 +180,7 @@
     S("comics", "qc", "Questionable Content", "https://www.questionablecontent.net/QCRSS.xml", "en"),
     S("comics", "existential", "Existential Comics", "https://existentialcomics.com/rss.xml", "en"),
     S("comics", "savagechickens", "Savage Chickens", "https://www.savagechickens.com/feed", "en"),
-    S("comics", "wondermark", "Wondermark", "https://wondermark.com/feed/", "en"),
-    S("comics", "luben", "Luben", "https://luben.tv/feed/", "el")
+    S("comics", "wondermark", "Wondermark", "https://wondermark.com/feed/", "en")
   ];
 
   var STRINGS = {
@@ -337,8 +336,7 @@
       "xp.s.qc": "Long-running slice-of-life webcomic.",
       "xp.s.existential": "Philosophy in comics.",
       "xp.s.savagechickens": "Cartoons on sticky notes.",
-      "xp.s.wondermark": "Victorian pictures, modern jokes.",
-      "xp.s.luben": "Greek satire and humour."
+      "xp.s.wondermark": "Victorian pictures, modern jokes."
     },
     el: {
       "xp.title": "Προτεινόμενες πηγές", "xp.btn": "Προτεινόμενες πηγές",
@@ -492,8 +490,7 @@
       "xp.s.qc": "Μακροχρόνιο κόμικ καθημερινής ζωής.",
       "xp.s.existential": "Φιλοσοφία σε κόμικς.",
       "xp.s.savagechickens": "Σκίτσα πάνω σε αυτοκόλλητα χαρτάκια.",
-      "xp.s.wondermark": "Βικτοριανές εικόνες, σύγχρονα αστεία.",
-      "xp.s.luben": "Ελληνική σάτιρα και χιούμορ."
+      "xp.s.wondermark": "Βικτοριανές εικόνες, σύγχρονα αστεία."
     }
   };
 
